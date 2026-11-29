@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=0b7787b1';
+export const VERZE_DAT = '?v=d03780ad';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -236,6 +236,15 @@ export function vytvorStyl() {
     mereni: { type: 'geojson', data: PRAZDNE },
     porovnani: { type: 'geojson', data: PRAZDNE },
     'kviz-pomoc': { type: 'geojson', data: PRAZDNE },
+    'stopy-trasa': { type: 'geojson', data: PRAZDNE },
+    'vyprava-trasa': { type: 'geojson', data: PRAZDNE },
+    'planeta-mista': { type: 'geojson', data: PRAZDNE },
+    denik: { type: 'geojson', data: PRAZDNE },
+    dejiny: {
+      type: 'geojson', data: PRAZDNE, tolerance: 0.5,
+      attribution: 'Mapy minulosti: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a> (Seshat, CC BY 4.0)',
+    },
+    pocasi: { type: 'geojson', data: PRAZDNE, attribution: 'Počasí: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)' },
     dem: {
       type: 'raster-dem', tileSize: 256, maxzoom: 14, encoding: 'terrarium',
       tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -272,6 +281,27 @@ export function vytvorStyl() {
     { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'] } },
     // Přírodní krajiny (biomy) a teplotní pásy.
     { id: 'biomy-plochy', type: 'fill', source: 'biomy', layout: vis(false), paint: { 'fill-color': ['get', 'barva'], 'fill-opacity': 0.62, 'fill-antialias': false } },
+    // Mapy minulosti: státy vybarvené tak, aby sousedé měli jinou barvu; velké říše čárkovaně.
+    {
+      id: 'dejiny-plochy', type: 'fill', source: 'dejiny', filter: ['has', 'c'],
+      paint: {
+        'fill-color': ['match', ['get', 'c'], 0, '#e9b9a6', 1, '#b7d7a8', 2, '#f3d58b', 3, '#a9c7e8', 4, '#d7b4d9', 5, '#f2b880', 6, '#c9dca0', '#d9d0c0'],
+        'fill-opacity': 0.78,
+      },
+    },
+    { id: 'dejiny-hranice', type: 'line', source: 'dejiny', filter: ['has', 'c'], paint: { 'line-color': 'rgba(70, 45, 25, 0.75)', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } },
+    // Tematické mapy: barvu státu nastaví aplikace přes feature-state „tema“.
+    {
+      id: 'tema-plochy', type: 'fill', source: 'staty', layout: vis(false),
+      paint: {
+        'fill-color': ['to-color', ['coalesce', ['feature-state', 'tema'], 'rgba(0,0,0,0)']],
+        'fill-opacity': ['case', ['!=', ['feature-state', 'tema'], null], 0.84, 0],
+      },
+    },
+    {
+      id: 'dejiny-risse', type: 'line', source: 'dejiny', filter: ['has', 'risse'], layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#7a1f1f', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.4, 5, 2.6], 'line-dasharray': [2, 1.4] },
+    },
     {
       id: 'pasy-plochy', type: 'fill', source: 'pasy', layout: vis(false),
       paint: { 'fill-color': ['match', ['get', 'pas'], 'tropicky', '#ff7a45', 'mirny', '#58c26a', '#7cc3ff'], 'fill-opacity': 0.26, 'fill-antialias': false },
@@ -364,8 +394,8 @@ export function vytvorStyl() {
     {
       id: 'sit-popisky', type: 'symbol', source: 'sit', filter: ['has', 'name'], layout: {
         ...vis(false), 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': PISMO_KURZIVA,
-        'text-size': 11, 'symbol-spacing': 520, 'text-letter-spacing': 0.04,
-      }, paint: { 'text-color': '#ffdf8a', 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1.2 },
+        'text-size': ['case', ['has', 'stupne'], 10.5, 11], 'symbol-spacing': 420, 'text-letter-spacing': 0.04,
+      }, paint: { 'text-color': ['case', ['has', 'stupne'], '#e6f0ff', '#ffdf8a'], 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1.2 },
     },
     {
       id: 'pasma-popisky', type: 'symbol', source: 'pasma-popisky', layout: {
@@ -618,6 +648,78 @@ export function vytvorStyl() {
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(120,60,0,0.9)', 'text-halo-width': 2 },
     },
     { id: 'kviz-pomoc-cara', type: 'line', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [2, 2] } },
+    // Počasí teď u hlavních měst (Česko má přednost, ať je vidět u nás).
+    {
+      id: 'pocasi-ikony', type: 'symbol', source: 'pocasi',
+      layout: {
+        ...vis(false), 'icon-image': ['concat', 'pocasi-', ['get', 'typ']], 'icon-size': 0.9, 'symbol-sort-key': ['-', 1, ['get', 'cz']],
+        'text-field': ['concat', ['to-string', ['get', 't']], '°'], 'text-font': PISMO_TUCNE, 'text-size': 13, 'text-offset': [0, 1.25], 'text-anchor': 'top',
+        'icon-padding': 4,
+      },
+      paint: {
+        'text-color': ['interpolate', ['linear'], ['get', 't'], -20, '#9fd0ff', 0, '#e8f6ff', 15, '#fff3c4', 25, '#ffc96b', 35, '#ff8a5c'],
+        'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.6,
+      },
+    },
+    // Objevné plavby: trasa lodi.
+    {
+      id: 'vyprava-trasa-zbyva', type: 'line', source: 'vyprava-trasa', filter: ['==', ['get', 'druh'], 'zbyva'], layout: { 'line-cap': 'round' },
+      paint: { 'line-color': 'rgba(255, 255, 255, 0.7)', 'line-width': 2, 'line-dasharray': [1.5, 2] },
+    },
+    {
+      id: 'vyprava-trasa-hotovo', type: 'line', source: 'vyprava-trasa', filter: ['==', ['get', 'druh'], 'hotovo'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffd45c', 'line-width': 3.5 },
+    },
+    // Stopovačka: kudy letěl papoušek.
+    {
+      id: 'stopy-cara', type: 'line', source: 'stopy-trasa', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' },
+      paint: { 'line-color': '#ffb02e', 'line-width': 3, 'line-dasharray': [1.2, 1.6] },
+    },
+    {
+      id: 'stopy-body', type: 'circle', source: 'stopy-trasa', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': 6, 'circle-color': '#ffb02e', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
+    },
+    // Můj deník cestovatele: ✓ = byl/a jsem tu, ⭐ = chci se tam podívat.
+    {
+      id: 'denik-body', type: 'circle', source: 'denik',
+      paint: {
+        'circle-radius': 8, 'circle-color': ['match', ['get', 'druh'], 'byl', '#2fbf63', '#ffc531'],
+        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.2,
+      },
+    },
+    {
+      id: 'denik-popisky', type: 'symbol', source: 'denik',
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 12.5, // značky ✓/★ písmo glóbu nemá – druh ukazuje barva tečky
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.6 },
+    },
+    // Měsíc a Mars: zajímavá místa a přistání sond (povrch se přidá až při přepnutí planety).
+    {
+      id: 'planeta-mista-body', type: 'circle', source: 'planeta-mista', layout: vis(false),
+      paint: {
+        'circle-radius': 6.5, 'circle-color': ['match', ['get', 'druh'], 'pristani', '#ff9f2e', '#ffffff'],
+        'circle-stroke-color': '#1a1a1a', 'circle-stroke-width': 1.5,
+      },
+    },
+    {
+      id: 'planeta-mista-popisky', type: 'symbol', source: 'planeta-mista',
+      layout: {
+        ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 13, 'text-offset': [0, 0.9], 'text-anchor': 'top',
+        'text-max-width': 8,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.6 },
+    },
+    {
+      id: 'dejiny-popisky', type: 'symbol', source: 'dejiny', filter: ['has', 'popisek'],
+      layout: {
+        'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-max-width': 7, 'symbol-sort-key': ['-', 0, ['get', 'km2']],
+        'text-size': ['interpolate', ['linear'], ['get', 'km2'], 20000, 10.5, 500000, 12.5, 3000000, 15],
+        'text-padding': 3,
+      },
+      paint: { 'text-color': '#2b1a0c', 'text-halo-color': 'rgba(255, 248, 232, 0.9)', 'text-halo-width': 1.6 },
+    },
     {
       id: 'kviz-pomoc-body', type: 'circle', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'Point'],
       paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'druh'], 'cil', '#2fbf63', '#ff5a4a'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
@@ -734,6 +836,13 @@ export const TEMA = [
 ];
 
 // Teplotní pásy: tropický mezi obratníky, mírné mezi obratníky a polárními kruhy, studené za polárními kruhy.
+// Souřadnice slovy: 50,1° s. š. / 14,4° v. d.
+export const souradniceText = (hodnota, osa) => {
+  const v = Math.round(Math.abs(hodnota) * 10) / 10;
+  const cislo = String(v).replace('.', ',');
+  if (osa === 'sirka') return v === 0 ? '0° (rovník)' : `${cislo}° ${hodnota > 0 ? 's. š.' : 'j. š.'}`;
+  return v === 0 ? '0° (nultý poledník)' : v === 180 ? '180°' : `${cislo}° ${hodnota > 0 ? 'v. d.' : 'z. d.'}`;
+};
 export function teplotniPasy() {
   const E = 23.44, P = 66.56;
   const pas = (od, doo, druh, nazev) => {
@@ -763,8 +872,9 @@ export function zemepisnaSit() {
   const line = (coords, props) => features.push({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
   const parallel = (lat) => Array.from({ length: 361 }, (_, i) => [-180 + i, lat]);
   const meridian = (lon) => Array.from({ length: 171 }, (_, i) => [lon, -85 + i]);
-  for (let lat = -75; lat <= 75; lat += 15) if (lat !== 0) line(parallel(lat), { druh: 'sit' });
-  for (let lon = -165; lon <= 180; lon += 15) if (lon !== 0 && lon !== 180) line(meridian(lon), { druh: 'sit' });
+  // Popisky se stupni (30° s. š., 45° v. d.) – podle nich jde hledat místo podle souřadnic.
+  for (let lat = -75; lat <= 75; lat += 15) if (lat !== 0) line(parallel(lat), { druh: 'sit', name: souradniceText(lat, 'sirka'), stupne: 1 });
+  for (let lon = -165; lon <= 180; lon += 15) if (lon !== 0 && lon !== 180) line(meridian(lon), { druh: 'sit', name: souradniceText(lon, 'delka'), stupne: 1 });
   const E = 23.44, P = 66.56;
   line(parallel(0), { druh: 'rovnik', name: 'rovník 0°' });
   line(parallel(E), { druh: 'obratnik', name: 'obratník Raka 23,4° s. š.' });

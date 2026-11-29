@@ -32,15 +32,33 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány, přírodní krajiny** a pro **Česko kraje,
     krajská města, řeky a hory**,
   - *Najdi na mapě* (ukáže se název, klikneš na mapu, 3 pokusy) nebo *Poznej* (místo svítí, vybereš ze 4 názvů),
-  - **Fotokvíz „Kde to je?“** (fotka památky nebo zvířete) a **Rekordy Země / Česka** – klikneš na mapu a kvíz
-    spočítá, o kolik kilometrů ses minul,
+  - **Fotokvíz „Kde to je?“** (fotka památky nebo zvířete), **Rekordy Země / Česka** a **Souřadnice**
+    („Najdi místo 45° s. š. a 15° v. d.“) – klikneš na mapu a kvíz spočítá, o kolik kilometrů ses minul,
+  - **Obrysy států** (poznej stát podle tvaru) a **Hymny** (poznej stát podle hymny),
+  - **Stopovačka s papouškem** 🦜 – papoušek Kuba létá po světě a podle stop (světadíl, jazyk, památka, zvíře,
+    sousedé) hádáš, kde přistál; na glóbu se kreslí jeho trasa,
   - oblast (světadíl nebo celý svět), obtížnost, rekordy, **„Procvič chyby“** (kvíz si pamatuje, co se plete) a předčítání otázek,
   - po kole jde **vyzvat kamaráda** – odkaz otevře úplně stejné otázky a ukáže, kolik bodů měl ten, kdo výzvu poslal.
 - **Výpravy s průvodcem** (tlačítko Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
   *Za zvířaty světa*, *Na sever a na jih* a *Česko za jeden den*. Glóbus sám přeletí na každé místo, ukáže fotku
   a průvodce řekne zajímavost (i nahlas).
-- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje a 17 odznaků (Znalec Evropy, Průzkumník,
-  Bystré oko…). Ukládá se jen v prohlížeči, nikam se neposílá.
+- **Objevné plavby** jako výpravy s trasou lodi na glóbu: Kolumbus (1492), první plavba kolem světa (Magalhães
+  a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
+- **Otázka dne** (tlačítko vedle názvu): každý den jedna nová otázka, série dní v řadě a odznaky za 3, 7 a 30 dní.
+- **Mapy minulosti** (panel Vrstvy → Dějiny a vesmír): 12 období od Římské říše po rozdělení Československa,
+  státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás.
+- **Měsíc a Mars místo Země:** glóbus se promění v Měsíc nebo Mars – fakta pro děti, moře a krátery, Olympus Mons,
+  Valles Marineris a místa přistání (Apollo 11, Lunochod, Curiosity, Perseverance…).
+- **Počasí teď a podnebí:** vrstva s aktuálním počasím u hlavních měst a v kartě státu podnebný diagram
+  (teploty a srážky po měsících), typ podnebí a srovnání s Prahou.
+- **Tematické mapy:** hustota zalidnění, počet obyvatel, rozloha, jazyky, kde se platí eurem a kde se jezdí vlevo.
+- **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
+- **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
+- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje a 20 odznaků (Znalec Evropy, Průzkumník,
+  Bystré oko, Celý týden…). Ukládá se jen v prohlížeči, nikam se neposílá.
+- **Deník cestovatele:** v kartě místa „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“ (i s poznámkou), místa
+  jsou vidět na glóbu a v pasu. **Pas i deník jde přenést na jiné zařízení** odkazem nebo QR kódem – data jsou
+  přímo v odkazu, žádný server.
 - **Měření a porovnání:** pravítko změří vzdálenost po povrchu Země i s odhadem cesty letadlem, autem a pěšky;
   *Porovnat velikost* v kartě státu ukáže jeho skutečný obrys, který jde přetáhnout kamkoli na glóbu (Grónsko vs. Afrika).
 - **Sdílení odkazem:** `?stat=FRA`, `?kraj=…` nebo `?vyprava=vltava` otevře rovnou stát, kraj nebo výpravu.
@@ -102,6 +120,11 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 - Přírodní krajiny vznikají z Ecoregions 2017 (`Ecoregions2017.zip` rozbalený do `tools/zdroje/biomy/`), sloučené
   do 15 školních krajin a zjednodušené, aby se glóbus i na tabletu vykreslil rychle.
 - Ikony aplikace (PWA) kreslí `tools/ikony.py`.
+- Podnebí hlavních a krajských měst: `tools/build_podnebi.py` (NASA POWER, uložené v `tools/podnebi_cache.json`).
+- Mapy minulosti: `tools/build_dejiny.py` z datasetu Cliopatria (`cliopatria.geojson` do `tools/zdroje/cliopatria/`),
+  české názvy z Wikidat (`tools/dejiny_wikidata.json`) a ruční doplňky v `tools/dejiny_nazvy.json`.
+- Povrch Měsíce a Marsu: `tools/planety.py` (zdrojové mapy do `tools/zdroje/planety/`).
+- Strana jízdy: `tools/build_jizda.py` (Wikidata), hlasy zvířat: `tools/build_zvuky.py` (Wikidata → Wikimedia Commons).
 - `tools/build_cesko.py` stáhne přes Overpass API data o Česku z OpenStreetMap (kraje, řeky, nádrže, pohoří,
   národní parky, vrcholy, města) a doplní je z Wikidat.
 - Krym je stejně jako na tištěných mapách součástí Ukrajiny.
@@ -111,8 +134,9 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 Web nemá žádný build krok – `index.html` + `assets/` + `data/` + `mapy/` se servírují tak, jak jsou.
 **Nasazení** dělá GitHub Actions (`.github/workflows/nasazeni.yml`): doplní k odkazům verzi podle obsahu (`tools/verze.py`,
 aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), otevře web v prohlížeči bez okna
-(`tools/test_web.cjs` – glóbus, Česko, hledání, karta státu, porovnání, měření, výpravy, pas, všechny druhy kvízu,
-výzva, tisk, stroj času a odkazy) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
+(`tools/test_web.cjs` – glóbus, Česko, hledání, karta státu, porovnání, měření, výpravy a plavby, pas a deník,
+všechny druhy kvízu včetně stopovačky, otázka dne, tematické mapy, mapy minulosti, Měsíc a Mars, výzva, přenos pasu,
+tisk, stroj času a odkazy) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
@@ -129,11 +153,19 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
 - Časová pásma: tzdata (public domain) a Natural Earth.
+- Počasí teď: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Podnebné průměry 2001–2025:
+  [NASA POWER](https://power.larc.nasa.gov/) (reanalýza MERRA-2).
+- Mapy minulosti: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) © Seshat Global History
+  Databank (CC BY 4.0), zjednodušené hranice; české názvy z Wikidat.
+- Měsíc: NASA, Lunar Reconnaissance Orbiter (LROC, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)) – volné dílo.
+  Mars: NASA a USGS, barevná mozaika ze sond Viking (MDIM 2.1) – volné dílo.
+- Hlasy zvířat: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na soubor s licencí).
 - Přírodní krajiny: [Ecoregions 2017 © RESOLVE](https://ecoregions.appspot.com/) (CC BY 4.0), sloučené do školních kategorií.
 - České názvy památek UNESCO: seznamy světového dědictví na [české Wikipedii](https://cs.wikipedia.org/) (CC BY-SA).
 - Výškový model pro 3D terén, reliéf a mapu Česka s výškami: [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/).
 - Fotky a texty se načítají živě z Wikimedia Commons, Wikipedie a iNaturalist; u každé fotky je uveden autor a licence.
 - Vlajky: [flagcdn.com](https://flagcdn.com/) (public domain).
 - Knihovny: [MapLibre GL JS](https://maplibre.org/) 6.18.0 (BSD-3), [d3-geo](https://d3js.org/d3-geo) 3.1.1 (ISC),
+  [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4 (MIT),
   písmo Noto Sans (SIL OFL).
 - Koláže v mapách 03 byly vytvořeny generátorem obrázků (AI), ostatní mapy jsou vykreslené ze skutečných dat.

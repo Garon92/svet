@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Mapy minulosti: státy a říše ve vybraných letech z datasetu Cliopatria (© Seshat Global History Databank, CC BY 4.0).
+
+Vstup: tools/zdroje/cliopatria/cliopatria.geojson
+       (https://github.com/Seshat-Global-History-Databank/cliopatria – cliopatria.geojson.zip rozbalit).
+Výstup: data/dejiny/<rok>.json – vybarvené státy (bez překryvů) + obrysy velkých říší složených z více částí.
+České názvy a články se berou z Wikidat (uložené v tools/dejiny_wikidata.json).
+Spuštění: python3 tools/build_dejiny.py
+"""
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+import shapely
+from shapely.geometry import mapping, shape
+from shapely.ops import unary_union
+
+ROOT = Path(__file__).resolve().parent.parent
+ZDROJ = ROOT / 'tools' / 'zdroje' / 'cliopatria' / 'cliopatria.geojson'
+WD_CACHE = ROOT / 'tools' / 'dejiny_wikidata.json'
+VYSTUP = ROOT / 'data' / 'dejiny'
+UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
+ROKY = [117, 800, 880, 1270, 1378, 1500, 1648, 1812, 1914, 1925, 1960, 1993]
+TOLERANCE = 0.08
+BARVY = 7
+
+
+def wikidata(ids):
+    cache = json.loads(WD_CACHE.read_text()) if WD_CACHE.exists() else {}
+    chybi = [i for i in sorted(ids) if i and i not in cache]
+    for k in range(0, len(chybi), 50):
+        davka = chybi[k:k + 50]
+        url = 'https://www.wikidata.org/w/api.php?' + urllib.parse.urlencode({
+            'action': 'wbgetentities', 'ids': '|'.join(davka), 'props': 'labels|sitelinks', 'languages': 'cs',
+            'sitefilter': 'cswiki', 'format': 'json'})
+        d = None
+        for pokus in range(6):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=60) as r:
+                    d = json.load(r)
+                break
+            except urllib.error.HTTPError as e:
+                cekej = int(e.headers.get('Retry-After') or 0) or 10 * (pokus + 1)
+                print('  Wikidata', e.code, '– čekám', cekej, 's')
+                time.sleep(cekej)
+            except Exception as e:  # noqa: BLE001
+                print('  opakuji', e)
+                time.sleep(5 * (pokus + 1))
+        if d is None:
+            print('  dávku přeskakuji – doplní se při dalším spuštění')
+            continue
+        for qid in davka:
+            e = d.get('entities', {}).get(qid, {})
+            cache[qid] = {
+                'cs': e.get('labels', {}).get('cs', {}).get('value'),
+                'wiki': e.get('sitelinks', {}).get('cswiki', {}).get('title'),
+            }
+        WD_CACHE.write_text(json.dumps(cache, ensure_ascii=False, indent=0))
+        time.sleep(1.5)
+    return cache
+
+
+def zjednodus(g):
+    g = shapely.make_valid(g).simplify(TOLERANCE, preserve_topology=True)
+    casti = [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area >= 0.01]
+    if not casti:
+        return None
+    return unary_union(casti)
+
+
+def obarvi(staty):
+    """Sousedé dostanou různé barvy (hladově, od největších)."""
+    poradi = sorted(range(len(staty)), key=lambda i: -staty[i]['geom'].area)
+    obalky = [shapely.prepared.prep(s['geom'].buffer(0.15)) for s in staty]
+    barva = {}
+    for i in poradi:
+        pouzite = {barva[j] for j in barva if obalky[i].intersects(staty[j]['geom'])}
+        barva[i] = next((b for b in range(BARVY) if b not in pouzite), i % BARVY)
+    return barva
+
+
+def main():
+    d = json.loads(ZDROJ.read_text())
+    radky = [f for f in d['features'] if f['properties']['Type'] == 'POLITY' and f.get('geometry')]
+    # Celkové trvání každého státu (přes všechny jeho řádky).
+    trvani = defaultdict(lambda: [10_000, -10_000])
+    for f in radky:
+        p = f['properties']
+        t = trvani[p['Name']]
+        t[0] = min(t[0], p['FromYear'])
+        t[1] = max(t[1], p['ToYear'])
+    vybrane = {rok: [f for f in radky if f['properties']['FromYear'] <= rok <= f['properties']['ToYear']] for rok in ROKY}
+    wd = wikidata({f['properties'].get('Wikidata') for r in vybrane.values() for f in r})
+    nazvy = json.loads((ROOT / 'tools' / 'dejiny_nazvy.json').read_text())
+    VYSTUP.mkdir(parents=True, exist_ok=True)
+    for rok, rows in vybrane.items():
+        staty, risse = [], []
+        for f in rows:
+            p = f['properties']
+            g = zjednodus(shape(f['geometry']))
+            if g is None:
+                continue
+            info = wd.get(p.get('Wikidata') or '', {})
+            zaznam = {
+                'geom': g, 'en': p['Name'].strip('()'), 'cs': info.get('cs') or nazvy.get(p['Name'].strip('()')), 'wiki': info.get('wiki'),
+                'od': trvani[p['Name']][0], 'do': trvani[p['Name']][1], 'km2': round(p.get('Area') or 0),
+            }
+            (risse if p['Name'].startswith('(') else staty).append(zaznam)
+        barvy = obarvi(staty)
+        features = []
+        for i, s in enumerate(staty):
+            features.append({'type': 'Feature', 'properties': {
+                'id': i, 'n': s['cs'], 'en': s['en'], 'w': s['wiki'], 'od': s['od'], 'do': s['do'], 'km2': s['km2'], 'c': barvy[i],
+            }, 'geometry': mapping(s['geom'])})
+        # Popisky: bod uvnitř největší části, větší státy dostanou přednost.
+        for i, s in enumerate(staty):
+            if not s['cs']:
+                continue
+            nejvetsi = max(getattr(s['geom'], 'geoms', [s['geom']]), key=lambda x: x.area)
+            bod = nejvetsi.representative_point()
+            features.append({'type': 'Feature', 'properties': {'id': i, 'n': s['cs'], 'km2': s['km2'], 'popisek': 1},
+                             'geometry': {'type': 'Point', 'coordinates': [round(bod.x, 3), round(bod.y, 3)]}})
+        # Velké říše složené z více částí jen jako čárkovaný obrys (jinak by se překrývaly se svými členy).
+        for s in risse:
+            if s['km2'] < 300_000:
+                continue
+            features.append({'type': 'Feature', 'properties': {'n': s['cs'] or s['en'], 'w': s['wiki'], 'od': s['od'], 'do': s['do'], 'km2': s['km2'], 'risse': 1},
+                             'geometry': mapping(s['geom'].boundary.simplify(TOLERANCE))})
+        out = {'type': 'FeatureCollection', 'rok': rok, 'features': features}
+        text = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
+        text = shapely_zaokrouhli(text)
+        (VYSTUP / f'{rok}.json').write_text(text)
+        bez = sum(1 for s in staty if not s['cs'])
+        print(rok, len(staty), 'států', len([r for r in risse if r['km2'] >= 300_000]), 'říší', f'{len(text) / 1024:.0f} kB', 'bez českého názvu:', bez)
+
+
+def shapely_zaokrouhli(text):
+    """Souřadnice na 3 desetinná místa (≈ 100 m) – soubory budou výrazně menší."""
+    import re
+    return re.sub(r'(-?\d+\.\d{3})\d+', r'\1', text)
+
+
+if __name__ == '__main__':
+    import shapely.prepared  # noqa: F401 – kvůli shapely.prepared.prep
+    main()

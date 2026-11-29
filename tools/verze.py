@@ -23,7 +23,7 @@ def main():
     for p in soubory:
         h.update(VERZE.sub('', p.read_text()).encode())
     # I data a katalog map – nová data se tak nikdy nepotkají se starým skriptem a naopak.
-    for p in sorted((ROOT / 'data').glob('*.json')) + [ROOT / 'mapy' / 'katalog.json']:
+    for p in sorted((ROOT / 'data').glob('*.json')) + sorted((ROOT / 'data').glob('*/*.json')) + [ROOT / 'mapy' / 'katalog.json']:
         h.update(p.read_bytes())
     v = h.hexdigest()[:8]
 

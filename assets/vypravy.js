@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=0b7787b1';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=0b7787b1';
+import { h } from './dom.js?v=d03780ad';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=d03780ad';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -96,7 +96,89 @@ export const VYPRAVY = [
       { nadpis: 'Šumava', bod: [13.8121, 48.9771], zoom: 11, wiki: 'Boubínský prales', text: 'Šumava je náš největší národní park. V Boubínském pralese rostou stromy staré stovky let a les se tu nechává růst bez lidí.' },
     ],
   },
+  // ---------------------------------------------------------------- objevné plavby (s trasou lodi na glóbu)
+  {
+    id: 'kolumbus', nazev: 'Kolumbus objevuje Ameriku', ikona: '⛵', plavba: true, popis: 'První plavba Kryštofa Kolumba přes Atlantský oceán v roce 1492.',
+    kroky: [
+      { nadpis: 'Palos, Španělsko', bod: [-6.89, 37.23], zoom: 6, wiki: 'Kryštof Kolumbus', text: '3. srpna 1492 vyplul Kryštof Kolumbus ze španělského přístavu Palos se třemi loděmi: Santa María, Pinta a Niña. Chtěl doplout na západ až do Indie.' },
+      { nadpis: 'Kanárské ostrovy', bod: [-17.11, 28.09], zoom: 6, pres: [[-9.5, 35.6], [-13.8, 30.6]], wiki: 'Kanárské ostrovy', text: 'Na Kanárských ostrovech lodě doplnily vodu a jídlo a opravily kormidlo Pinty. 6. září vyrazily na otevřený oceán.' },
+      { nadpis: 'Atlantský oceán', bod: [-45, 26.5], zoom: 2.8, pres: [[-25, 27.5]], wiki: 'Atlantský oceán', text: 'Pět týdnů plavby a kolem jen voda. Námořníci se báli, že pevninu už nikdy nespatří. Kolumbus si prý vedl dva deníky – v tom pro posádku psal menší vzdálenosti, aby se tolik nebáli.' },
+      { nadpis: 'San Salvador', bod: [-74.5, 24.05], zoom: 6, pres: [[-66, 25.4]], wiki: 'San Salvador (Bahamy)', text: '12. října 1492 uviděl námořník z Pinty pevninu. Kolumbus přistál na ostrově, který pojmenoval San Salvador. Myslel si, že je v Indii – proto místním lidem říkal Indiáni.' },
+      { nadpis: 'Kuba', bod: [-75.7, 21.1], zoom: 6, pres: [[-75.2, 22.9]], wiki: 'Kuba', text: '28. října doplul ke Kubě. Kolumbus si myslel, že je to pobřeží Asie.' },
+      { nadpis: 'Hispaniola', bod: [-72.15, 19.85], zoom: 6, pres: [[-74.3, 20.4]], wiki: 'Hispaniola', text: 'O Vánocích 1492 najela Santa María na mělčinu a rozbila se. Ze dřeva lodi postavili osadu La Navidad – první evropskou osadu v Americe od dob Vikingů.' },
+      { nadpis: 'Návrat do Španělska', bod: [-6.89, 37.23], zoom: 3.5, pres: [[-68, 21.5], [-60, 33], [-31, 37.5], [-12, 38]], wiki: 'První výprava Kryštofa Kolumba', text: 'V březnu 1493 se Kolumbus vrátil do Palosu. Do Ameriky se pak plavil ještě třikrát, ale až do smrti věřil, že doplul do Asie.' },
+    ],
+  },
+  {
+    id: 'magalhaes', nazev: 'První plavba kolem světa', ikona: '🌍', plavba: true, popis: 'Výprava Fernão de Magalhãese a Juana Sebastiána Elcana v letech 1519–1522.',
+    kroky: [
+      { nadpis: 'Sanlúcar, Španělsko', bod: [-6.35, 36.78], zoom: 6, wiki: 'Fernão de Magalhães', text: '20. září 1519 vyplulo ze Španělska pět lodí s více než dvěma sty muži. Vedl je portugalský mořeplavec Fernão de Magalhães – u nás se mu říká i Magellan.' },
+      { nadpis: 'Rio de Janeiro', bod: [-43.2, -22.95], zoom: 5, pres: [[-17.5, 15], [-28, -2], [-36, -12]], wiki: 'Rio de Janeiro', text: 'V prosinci 1519 připluli k dnešnímu Riu de Janeiro v Brazílii a doplnili zásoby.' },
+      { nadpis: 'Magalhãesův průliv', bod: [-70.9, -53.4], zoom: 5, pres: [[-50, -33], [-62, -42], [-66.5, -50], [-68.4, -52.4]], wiki: 'Magalhãesův průliv', text: 'Na konci roku 1520 našli úzký průliv na jihu Ameriky – dnes nese Magalhãesovo jméno. Proplouvali jím 38 dní. Ohně domorodců na pobřeží daly jméno Ohňové zemi.' },
+      { nadpis: 'Tichý oceán', bod: [-118, -20], zoom: 2.6, pres: [[-76.5, -52], [-84, -38]], wiki: 'Tichý oceán', text: 'Za průlivem se otevřel nekonečný oceán. Byl tak klidný, že ho Magalhães nazval Tichý. Plavba přes něj trvala přes tři měsíce – námořníci hladověli a jedli i kůži z lodního vybavení.' },
+      { nadpis: 'Guam', bod: [144.79, 13.44], zoom: 5, pres: [[-150, -6], [175, 8]], wiki: 'Guam', text: 'V březnu 1521 konečně přistáli na ostrově Guam a dostali čerstvé jídlo.' },
+      { nadpis: 'Mactan, Filipíny', bod: [123.98, 10.31], zoom: 6, pres: [[132, 11.5]], wiki: 'Mactan', text: 'Na Filipínách se Magalhães zapletl do sporu místních vládců. 27. dubna 1521 v bitvě na ostrově Mactan zahynul.' },
+      { nadpis: 'Moluky – ostrovy koření', bod: [127.4, 0.68], zoom: 5, pres: [[125.5, 6]], wiki: 'Moluky', text: 'V listopadu 1521 doplula zbylá posádka na Moluky. Hřebíček a další koření bylo v Evropě tak drahé, že náklad jediné lodi zaplatil celou výpravu.' },
+      { nadpis: 'Mys Dobré naděje', bod: [18.47, -34.6], zoom: 5, pres: [[118, -12], [80, -32], [40, -37]], wiki: 'Mys Dobré naděje', text: 'Poslední loď Victoria pod velením Juana Sebastiána Elcana přeplula Indický oceán a obeplula jižní cíp Afriky.' },
+      { nadpis: 'Zpátky ve Španělsku', bod: [-6.35, 36.78], zoom: 3.5, pres: [[4, -15], [-15, 6], [-23, 15], [-17, 30]], wiki: 'Juan Sebastián Elcano', text: '6. září 1522 se do Španělska vrátila jediná loď s 18 muži. Byla to první plavba kolem celé Země – dokázali, že se Země dá obeplout dokola.' },
+    ],
+  },
+  {
+    id: 'gama', nazev: 'Vasco da Gama do Indie', ikona: '🚢', plavba: true, popis: 'První cesta z Evropy do Indie po moři kolem Afriky (1497–1499).',
+    kroky: [
+      { nadpis: 'Lisabon', bod: [-9.14, 38.7], zoom: 6, wiki: 'Vasco da Gama', text: '8. července 1497 vyplul Vasco da Gama se čtyřmi loděmi z Lisabonu. Chtěl najít cestu do Indie po moři – kolem Afriky.' },
+      { nadpis: 'Mys Dobré naděje', bod: [18.47, -34.6], zoom: 5, pres: [[-19, 15], [-26, -8], [-12, -30]], wiki: 'Mys Dobré naděje', text: 'V listopadu 1497 obeplul jižní cíp Afriky. Předtím se plavil přes tři měsíce po oceánu bez pohledu na pevninu – déle než kterýkoli Evropan před ním.' },
+      { nadpis: 'Mosambik', bod: [40.73, -15.03], zoom: 6, pres: [[33, -35.5], [41, -25]], wiki: 'Mosambik (ostrov)', text: 'Na východním pobřeží Afriky potkali arabské obchodníky, kteří obchodovali se zlatem, slonovinou a kořením.' },
+      { nadpis: 'Malindi', bod: [40.12, -3.22], zoom: 6, pres: [[42, -10]], wiki: 'Malindi', text: 'V přístavu Malindi v dnešní Keni získal zkušeného lodivoda, který znal cestu přes Indický oceán.' },
+      { nadpis: 'Kalikat, Indie', bod: [75.78, 11.25], zoom: 6, pres: [[52, 2.5], [66, 8]], wiki: 'Kóžikkót', text: '20. května 1498 doplul do Kalikatu v Indii. Byl to první Evropan, který se do Indie dostal po moři kolem Afriky.' },
+      { nadpis: 'Návrat do Lisabonu', bod: [-9.14, 38.7], zoom: 3.2, pres: [[58, 2], [42, -9], [35, -36], [10, -32], [-12, -2], [-21, 16]], wiki: 'Lisabon', text: 'Cesta zpět byla velmi těžká – mnoho námořníků zemřelo na kurděje, nemoc z nedostatku vitamínu C. Do Portugalska se vrátil v roce 1499.' },
+    ],
+  },
+  {
+    id: 'cook', nazev: 'Kapitán Cook v Tichomoří', ikona: '⚓', plavba: true, popis: 'První plavba Jamese Cooka na lodi Endeavour (1768–1771).',
+    kroky: [
+      { nadpis: 'Plymouth, Anglie', bod: [-4.14, 50.37], zoom: 6, wiki: 'James Cook', text: '26. srpna 1768 vyplul kapitán James Cook z Anglie na lodi Endeavour. Měl pozorovat vzácný přechod Venuše přes Slunce a pátrat po neznámé jižní pevnině.' },
+      { nadpis: 'Mys Horn', bod: [-67.27, -55.98], zoom: 5, pres: [[-14, 32], [-25, 5], [-40, -24], [-56, -42], [-64.5, -54]], wiki: 'Mys Horn', text: 'V lednu 1769 obeplul mys Horn, jižní cíp Ameriky. Bývají tu obrovské vlny a bouře.' },
+      { nadpis: 'Tahiti', bod: [-149.57, -17.53], zoom: 6, pres: [[-90, -45], [-130, -25]], wiki: 'Tahiti', text: 'V dubnu 1769 dorazil na Tahiti. 3. června tu vědci pozorovali, jak Venuše přechází přes Slunce – z takových měření se dá spočítat, jak daleko je Země od Slunce.' },
+      { nadpis: 'Nový Zéland', bod: [178.02, -38.67], zoom: 5, pres: [[-160, -30], [-176, -37]], wiki: 'Nový Zéland', text: 'V říjnu 1769 doplul k Novému Zélandu. Za půl roku obeplul a zmapoval oba jeho hlavní ostrovy.' },
+      { nadpis: 'Botany Bay, Austrálie', bod: [151.2, -34.0], zoom: 6, pres: [[171, -41], [160, -38]], wiki: 'Botanický záliv', text: 'V dubnu 1770 přistál na východním pobřeží Austrálie. Zátoku nazval Botany Bay – podle spousty neznámých rostlin, které tu sbírali přírodovědci.' },
+      { nadpis: 'Velký bariérový útes', bod: [145.25, -15.47], zoom: 6, pres: [[154, -28], [151.5, -20]], wiki: 'Velký bariérový útes', text: 'V červnu 1770 Endeavour narazil na korálový útes a začal nabírat vodu. Posádka loď zachránila a pak ji celé týdny opravovala na břehu.' },
+      { nadpis: 'Zpátky v Anglii', bod: [1.4, 51.22], zoom: 3.2, pres: [[142.5, -10.5], [106.8, -6.0], [80, -22], [19, -35.5], [-6, -12], [-22, 15], [-12, 44]], wiki: 'HMS Endeavour', text: 'Přes Batávii (dnešní Jakartu) a kolem Afriky se Cook v červenci 1771 vrátil do Anglie. Na cestě kolem světa strávil skoro tři roky.' },
+    ],
+  },
+  {
+    id: 'amundsen', nazev: 'Amundsen na jižním pólu', ikona: '🛷', plavba: true, popis: 'Závod o jižní pól: Roald Amundsen v letech 1910–1912.',
+    kroky: [
+      { nadpis: 'Norsko', bod: [7.99, 58.15], zoom: 5, wiki: 'Roald Amundsen', text: 'V srpnu 1910 vyplul Roald Amundsen z Norska na lodi Fram. Všichni si mysleli, že pluje k severnímu pólu.' },
+      { nadpis: 'Madeira', bod: [-16.91, 32.65], zoom: 6, pres: [[-5, 50], [-12, 42]], wiki: 'Funchal', text: 'Až na Madeiře prozradil posádce, že poplují na jih – k jižnímu pólu. Chtěl tam být první, dřív než britská výprava Roberta Scotta.' },
+      { nadpis: 'Základna Framheim', bod: [-163.7, -78.5], zoom: 4, pres: [[-22, 5], [5, -38], [60, -50], [140, -55], [178, -70]], wiki: 'Rossův šelfový ledovec', text: 'V lednu 1911 přistáli u obrovského ledového šelfu v Antarktidě a postavili základnu Framheim. Tady přečkali polární zimu, kdy slunce vůbec nevychází.' },
+      { nadpis: 'Cesta k pólu', bod: [-170, -84], zoom: 4, wiki: 'Antarktida', text: '19. října 1911 vyrazilo pět mužů se čtyřmi saněmi a 52 psy. Museli přejít ledovce a vysoké hory.' },
+      { nadpis: 'Jižní pól', bod: [0, -85], zoom: 2.6, wiki: 'Jižní pól', text: '14. prosince 1911 stanuli jako první lidé na jižním pólu. Scottova výprava sem dorazila o pět týdnů později.' },
+      { nadpis: 'Návrat na základnu', bod: [-163.7, -78.5], zoom: 4, pres: [[-170, -84]], wiki: 'Fram', text: '25. ledna 1912 se všech pět mužů vrátilo zdraví zpátky do Framheimu. Cesta k pólu a zpět jim trvala 99 dní.' },
+    ],
+  },
 ];
+
+const PRAZDNE = { type: 'FeatureCollection', features: [] };
+
+// Čáru rozdělí na 180. poledníku, aby se na glóbu nekreslila přes celou Zemi.
+function useky(body) {
+  const out = [[body[0]]];
+  for (let i = 1; i < body.length; i++) {
+    const [x0, y0] = body[i - 1];
+    const [x1, y1] = body[i];
+    const dx = x1 - x0;
+    if (Math.abs(dx) > 180) {
+      const x1u = dx > 0 ? x1 - 360 : x1 + 360;
+      const okraj = dx > 0 ? -180 : 180;
+      const y = y0 + ((okraj - x0) / (x1u - x0)) * (y1 - y0);
+      out[out.length - 1].push([okraj, y]);
+      out.push([[-okraj, y]]);
+    }
+    out[out.length - 1].push(body[i]);
+  }
+  return out.filter((u) => u.length >= 2);
+}
 
 export class Vypravy {
   /** @param {object} api – map, panel, zapniVrstvy(ids) → vrátí funkci na vrácení, onKonec(id), posun() */
@@ -130,6 +212,7 @@ export class Vypravy {
   zavri() {
     this.stop();
     this.uklid();
+    this.map.getSource('vyprava-trasa')?.setData(PRAZDNE);
     this.vratVrstvy?.();
     this.vratVrstvy = null;
     this.vyprava = null;
@@ -147,20 +230,24 @@ export class Vypravy {
   seznam() {
     this.stop();
     this.uklid();
+    this.map.getSource('vyprava-trasa')?.setData(PRAZDNE);
     this.vratVrstvy?.();
     this.vratVrstvy = null;
     this.vyprava = null;
     const hotove = this.api.dokoncene?.() || {};
+    const karty = (seznam) => h('div', { class: 'vypravy-seznam' }, ...seznam.map((v) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(v) },
+      h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, v.ikona),
+      h('span', { class: 'vyprava-text' },
+        h('strong', {}, v.nazev, hotove[v.id] ? ' ✓' : ''),
+        h('small', {}, `${v.popis} · ${v.kroky.length} zastávek`)))));
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Výpravy s průvodcem'),
       h('h2', {}, 'Kam se vydáme?'),
       h('p', { class: 'vyprava-uvod' }, 'Glóbus poletí z místa na místo a u každé zastávky ti něco poví.',
         umiCesky() ? ' Texty umí i přečíst nahlas.' : ''),
-      h('div', { class: 'vypravy-seznam' }, ...VYPRAVY.map((v) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(v) },
-        h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, v.ikona),
-        h('span', { class: 'vyprava-text' },
-          h('strong', {}, v.nazev, hotove[v.id] ? ' ✓' : ''),
-          h('small', {}, `${v.popis} · ${v.kroky.length} zastávek`))))));
+      karty(VYPRAVY.filter((v) => !v.plavba)),
+      h('h3', { class: 'vypravy-nadpis' }, '⛵ Objevné plavby'),
+      karty(VYPRAVY.filter((v) => v.plavba)));
   }
 
   start(v) {
@@ -204,7 +291,19 @@ export class Vypravy {
     this.znacka = new maplibregl.Marker({ element: h('div', { class: 'kviz-pulz-obal', 'aria-hidden': 'true' }, h('div', { class: 'kviz-pulz' })) })
       .setLngLat(k.bod).addTo(this.map);
     if (k.reka) this.zvyrazniReku(k.reka);
+    if (v.plavba) this.nakresliTrasu(v, this.krok);
     if (this.prehrava) this.prectiAPokracuj(k);
+  }
+
+  // Objevné plavby: proplutá část trasy plnou čarou, zbytek čárkovaně.
+  nakresliTrasu(v, krok) {
+    const body = (k) => [...(k.pres || []), k.bod];
+    const vse = v.kroky.flatMap(body);
+    const hotovo = v.kroky.slice(0, krok + 1).flatMap(body).length;
+    const cara = (druh, b) => (b.length >= 2 ? [{ type: 'Feature', properties: { druh }, geometry: { type: 'MultiLineString', coordinates: useky(b) } }] : []);
+    this.map.getSource('vyprava-trasa')?.setData({
+      type: 'FeatureCollection', features: [...cara('hotovo', vse.slice(0, hotovo)), ...cara('zbyva', vse.slice(hotovo - 1))],
+    });
   }
 
   prectiAPokracuj(k) {
@@ -254,6 +353,7 @@ export class Vypravy {
     const v = this.vyprava;
     this.stop();
     this.uklid();
+    if (v.plavba) this.nakresliTrasu(v, v.kroky.length - 1);
     this.api.onKonec?.(v.id);
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Výprava dokončena'),

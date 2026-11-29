@@ -11,12 +11,14 @@
   <link rel="icon" href="assets/ikona.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/ikona-180.png">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=0b7787b1">
+  <link rel="stylesheet" href="assets/app.css?v=d03780ad">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <script type="module" src="assets/app.js?v=0b7787b1"></script>
+  <script type="module" src="assets/app.js?v=d03780ad"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,6 +43,9 @@
         <h1>Glóbus</h1>
         <p>Atlas světa česky</p>
       </div>
+      <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne">
+        <span aria-hidden="true">☀️</span><span class="den-popisek">Otázka dne</span><span class="den-serie" hidden></span><span class="den-tecka" hidden></span>
+      </button>
     </div>
     <div class="hledani">
       <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
@@ -80,6 +85,8 @@
   <aside id="kviz" class="panel info kviz" aria-label="Kvíz" hidden></aside>
   <aside id="vyprava" class="panel info kviz vyprava" aria-label="Výprava s průvodcem" aria-live="polite" hidden></aside>
 
+  <section id="planety-panel" class="panel cas-panel dejiny-panel" aria-label="Měsíc a Mars" hidden></section>
+  <section id="dejiny-panel" class="panel cas-panel dejiny-panel" aria-label="Mapy minulosti" hidden></section>
   <section id="cas-panel" class="panel cas-panel" aria-label="Stroj času – den a noc" hidden>
     <div class="cas-hlava">
       <strong>☀️ Stroj času</strong>
@@ -121,6 +128,7 @@
   </div>
 
   <div id="stav" class="panel stav" role="status" hidden></div>
+  <div id="souradnice" class="panel souradnice" aria-live="off" hidden></div>
   <div id="tooltip" class="tooltip" hidden></div>
 
   <dialog id="stahovani" class="dialog dialog-stahovani" aria-labelledby="stahovani-nadpis">
@@ -166,6 +174,10 @@
         <button id="tisk-pdf" class="tlacitko-start" type="button">Stáhnout PDF na A4</button>
       </div>
     </div>
+  </dialog>
+
+  <dialog id="den" class="dialog dialog-den" aria-label="Otázka dne">
+    <div id="den-obsah"></div>
   </dialog>
 
   <dialog id="pas" class="dialog dialog-pas" aria-label="Cestovatelský pas">

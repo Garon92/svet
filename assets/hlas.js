@@ -45,3 +45,25 @@ export function tlacitkoHlas(h, text, popis = 'Přečíst nahlas') {
     onclick: (e) => { e.stopPropagation(); mluv(typeof text === 'function' ? text() : text); },
   }, '🔊');
 }
+
+// Přečte text v cizím jazyce, když na to má zařízení hlas (jinak vrací false).
+function hlasPro(jazyk) {
+  if (!podpora) return null;
+  const kod = jazyk.toLowerCase();
+  const zaklad = kod.split('-')[0];
+  const vsechny = speechSynthesis.getVoices();
+  const norm = (v) => v.lang?.toLowerCase().replace('_', '-') || '';
+  return vsechny.find((v) => norm(v) === kod) || vsechny.find((v) => norm(v).split('-')[0] === zaklad) || null;
+}
+export const umiJazyk = (jazyk) => !!hlasPro(jazyk);
+export function mluvJazykem(text, jazyk) {
+  const hlas = hlasPro(jazyk);
+  if (!hlas || !text) return false;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = hlas.lang;
+  u.voice = hlas;
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+  return true;
+}

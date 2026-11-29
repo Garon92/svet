@@ -1,0 +1,3210 @@
+{
+"Q1000": {
+"cs": "Gabon",
+"wiki": "Gabon"
+},
+"Q1005": {
+"cs": "Gambie",
+"wiki": "Gambie"
+},
+"Q1006": {
+"cs": "Guinea",
+"wiki": "Guinea"
+},
+"Q1007": {
+"cs": "Guinea-Bissau",
+"wiki": "Guinea-Bissau"
+},
+"Q1008": {
+"cs": "Pobřeží slonoviny",
+"wiki": "Pobřeží slonoviny"
+},
+"Q1009": {
+"cs": "Kamerun",
+"wiki": "Kamerun"
+},
+"Q1011": {
+"cs": "Kapverdy",
+"wiki": "Kapverdy"
+},
+"Q1013": {
+"cs": "Lesotho",
+"wiki": "Lesotho"
+},
+"Q1014": {
+"cs": "Libérie",
+"wiki": "Libérie"
+},
+"Q1019": {
+"cs": "Madagaskar",
+"wiki": "Madagaskar"
+},
+"Q1020": {
+"cs": "Malawi",
+"wiki": "Malawi"
+},
+"Q1025": {
+"cs": "Mauritánie",
+"wiki": "Mauritánie"
+},
+"Q1028": {
+"cs": "Maroko",
+"wiki": "Maroko"
+},
+"Q1029": {
+"cs": "Mosambik",
+"wiki": "Mosambik"
+},
+"Q1030": {
+"cs": "Namibie",
+"wiki": "Namibie"
+},
+"Q1032": {
+"cs": "Niger",
+"wiki": "Niger"
+},
+"Q1033": {
+"cs": "Nigérie",
+"wiki": "Nigérie"
+},
+"Q1036": {
+"cs": "Uganda",
+"wiki": "Uganda"
+},
+"Q1037": {
+"cs": "Rwanda",
+"wiki": "Rwanda"
+},
+"Q1039": {
+"cs": "Svatý Tomáš a Princův ostrov",
+"wiki": "Svatý Tomáš a Princův ostrov"
+},
+"Q1041": {
+"cs": "Senegal",
+"wiki": "Senegal"
+},
+"Q1042": {
+"cs": "Seychely",
+"wiki": "Seychely"
+},
+"Q1044": {
+"cs": "Sierra Leone",
+"wiki": "Sierra Leone"
+},
+"Q1045": {
+"cs": "Somálsko",
+"wiki": "Somálsko"
+},
+"Q1050": {
+"cs": "Svazijsko",
+"wiki": "Svazijsko"
+},
+"Q105092": {
+"cs": "Mercijské království",
+"wiki": "Mercie"
+},
+"Q1051600": {
+"cs": "Neapolské vévodství",
+"wiki": null
+},
+"Q105313": {
+"cs": "Wessexské království",
+"wiki": "Wessex"
+},
+"Q1057118": {
+"cs": "Čenijské království",
+"wiki": null
+},
+"Q1059707": {
+"cs": "Lan Na",
+"wiki": "Lan Na"
+},
+"Q1061057": {
+"cs": "Acežský sultanát",
+"wiki": "Sultanát Aceh"
+},
+"Q1062422": {
+"cs": "Dynastie Konbaung",
+"wiki": "Dynastie Konbaung"
+},
+"Q1065299": {
+"cs": "Salernské knížectví",
+"wiki": null
+},
+"Q1069959": {
+"cs": "Imeretské království",
+"wiki": "Imeretské království"
+},
+"Q1071439": {
+"cs": "Imerina",
+"wiki": "Imerina"
+},
+"Q107299": {
+"cs": "Northumbrijské království",
+"wiki": "Northumbrie"
+},
+"Q1077630": {
+"cs": "Republika sedmi ostrovů",
+"wiki": "Republika sedmi ostrovů"
+},
+"Q1078602": {
+"cs": "Nepálské království",
+"wiki": null
+},
+"Q10800789": {
+"cs": "Dynastie Lê",
+"wiki": "Dynastie Lê"
+},
+"Q10921634": {
+"cs": "Chošúdský chanát",
+"wiki": "Chošúdský chanát"
+},
+"Q10957559": {
+"cs": "Moldavské knížectví",
+"wiki": "Moldavské knížectví"
+},
+"Q111471": {
+"cs": "Dál Riata",
+"wiki": "Dál Riata"
+},
+"Q1122980": {
+"cs": "Venaissinské hrabství",
+"wiki": "Venaissinské hrabství"
+},
+"Q1124402": {
+"cs": "Dynastie Tughlakovců",
+"wiki": "Dynastie Tughlakovců"
+},
+"Q1132786": {
+"cs": "Wadajská říše",
+"wiki": "Wadajská říše"
+},
+"Q1136188": {
+"cs": "Saadové",
+"wiki": "Saadové"
+},
+"Q1138904": {
+"cs": "Afghánské království",
+"wiki": "Afghánské království"
+},
+"Q1139762": {
+"cs": "Kanem-bornuská říše",
+"wiki": null
+},
+"Q114": {
+"cs": "Keňa",
+"wiki": "Keňa"
+},
+"Q1142049": {
+"cs": "Severozápadní společnost",
+"wiki": "Severozápadní společnost"
+},
+"Q115": {
+"cs": "Etiopie",
+"wiki": "Etiopie"
+},
+"Q1150344": {
+"cs": "Johorský sultanát",
+"wiki": null
+},
+"Q1154406": {
+"cs": "Ašikagský šógunát",
+"wiki": "Šógunát Ašikaga"
+},
+"Q1155700": {
+"cs": "Rattanakosinské království",
+"wiki": "Rattanakosinské království"
+},
+"Q1158126": {
+"cs": "Dynastie al-Chalífa",
+"wiki": "Ál Chalífa"
+},
+"Q117": {
+"cs": "Ghana",
+"wiki": "Ghana"
+},
+"Q1191125": {
+"cs": "Moghulistán",
+"wiki": "Moghulistán"
+},
+"Q11938308": {
+"cs": "Nabhánovci",
+"wiki": "Nabhánovci"
+},
+"Q1198163": {
+"cs": "Jižní Ming",
+"wiki": "Dynastie Jižní Ming"
+},
+"Q1209676": {
+"cs": "Mexičané",
+"wiki": "Mexičané"
+},
+"Q1209822": {
+"cs": "Kachetské království",
+"wiki": "Kachetské království"
+},
+"Q12183875": {
+"cs": "Šarifská říše",
+"wiki": null
+},
+"Q121932": {
+"cs": "Bulharská lidová republika",
+"wiki": "Bulharská lidová republika"
+},
+"Q122293": {
+"cs": "Lucemburkové",
+"wiki": "Lucemburkové"
+},
+"Q1232887": {
+"cs": "Savojské hrabství",
+"wiki": "Savojské hrabství"
+},
+"Q1235737": {
+"cs": "Aragonské hrabství",
+"wiki": null
+},
+"Q1241847": {
+"cs": "Arborejský judikát",
+"wiki": null
+},
+"Q12491027": {
+"cs": "Balijská království",
+"wiki": "Balijská království"
+},
+"Q124943": {
+"cs": "Egyptské království",
+"wiki": "Egyptské království"
+},
+"Q12536": {
+"cs": "Abbásovský chalífát",
+"wiki": "Abbásovský chalífát"
+},
+"Q12544": {
+"cs": "Byzantská říše",
+"wiki": "Byzantská říše"
+},
+"Q12548": {
+"cs": "Svatá říše římská",
+"wiki": "Svatá říše římská"
+},
+"Q12557": {
+"cs": "Mongolská říše",
+"wiki": "Mongolská říše"
+},
+"Q12560": {
+"cs": "Osmanská říše",
+"wiki": "Osmanská říše"
+},
+"Q12567": {
+"cs": "vikingové",
+"wiki": "Vikingové"
+},
+"Q1264808": {
+"cs": "Dulkadirský bejlik",
+"wiki": "Dulkadirský bejlik"
+},
+"Q1280122": {
+"cs": "Capujské knížectví",
+"wiki": null
+},
+"Q129286": {
+"cs": "Britská Indie",
+"wiki": "Britská Indie"
+},
+"Q1297894": {
+"cs": "Hrabství Ribagorza",
+"wiki": "Ribagorzské hrabství"
+},
+"Q130875": {
+"cs": "Štaufové",
+"wiki": "Štaufové"
+},
+"Q13107370": {
+"cs": "Srbské knížectví",
+"wiki": "Srbské knížectví (středověk)"
+},
+"Q13131807": {
+"cs": "Morgannwg (království)",
+"wiki": "Morgannwg (království)"
+},
+"Q131404661": {
+"cs": "Baasistická Sýrie",
+"wiki": "Baasistická Sýrie"
+},
+"Q131621": {
+"cs": "Wittelsbachové",
+"wiki": "Wittelsbachové"
+},
+"Q1317991": {
+"cs": "Dynastie Mạc",
+"wiki": "Dynastie Mạc"
+},
+"Q131964": {
+"cs": "Rakouské císařství",
+"wiki": "Rakouské císařství"
+},
+"Q1324889": {
+"cs": "Germijanovci",
+"wiki": "Germijanovci"
+},
+"Q133032": {
+"cs": "Maďaři",
+"wiki": "Maďaři"
+},
+"Q1332305": {
+"cs": "Lavoské království",
+"wiki": null
+},
+"Q1335260": {
+"cs": "Afghánský emirát",
+"wiki": "Afghánský emirát"
+},
+"Q1337854": {
+"cs": "Córdobský emirát",
+"wiki": "Córdobský emirát"
+},
+"Q13426199": {
+"cs": "Čínská republika",
+"wiki": "Čínská republika (1912–1949)"
+},
+"Q13474305": {
+"cs": "Frankistické Španělsko",
+"wiki": "Frankistické Španělsko"
+},
+"Q1365493": {
+"cs": "Pisánská republika",
+"wiki": "Pisánská republika"
+},
+"Q136884": {
+"cs": "Lazika",
+"wiki": "Lazika"
+},
+"Q13695": {
+"cs": "Tenochtitlán",
+"wiki": "Tenochtitlán"
+},
+"Q139377": {
+"cs": "Aksumské království",
+"wiki": "Aksumské království"
+},
+"Q139708": {
+"cs": "Francouzský mandát Sýrie a Libanonu",
+"wiki": "Francouzský mandát Sýrie a Libanonu"
+},
+"Q1400572": {
+"cs": "Bejlik Menteše",
+"wiki": "Bejlik Menteše"
+},
+"Q140446": {
+"cs": "Zagwe",
+"wiki": "Zagwe"
+},
+"Q1407718": {
+"cs": "Irská konfederace",
+"wiki": "Irská konfederace"
+},
+"Q1411349": {
+"cs": "Armagnacké hrabství",
+"wiki": null
+},
+"Q1433867": {
+"cs": "Kazašský chanát",
+"wiki": "Kazašský chanát"
+},
+"Q145": {
+"cs": "Spojené království",
+"wiki": "Spojené království"
+},
+"Q14551680": {
+"cs": "Lippské knížectví",
+"wiki": "Knížectví Lippe"
+},
+"Q146246": {
+"cs": "Franská říše",
+"wiki": "Franská říše"
+},
+"Q1469100": {
+"cs": "Karamanovci",
+"wiki": "Karamanovci"
+},
+"Q1474791": {
+"cs": "Dárfúrský sultanát",
+"wiki": "Dárfúrský sultanát"
+},
+"Q1475713": {
+"cs": "Sennarský sultanát",
+"wiki": "Sennarský sultanát"
+},
+"Q147909": {
+"cs": "Bulharské království",
+"wiki": "Bulharské carství"
+},
+"Q148": {
+"cs": "Čína",
+"wiki": "Čína"
+},
+"Q1481436": {
+"cs": "Hrabství Foix",
+"wiki": "Hrabství Foix"
+},
+"Q1483495": {
+"cs": "Smolenské knížectví",
+"wiki": "Smolenské knížectví"
+},
+"Q148499": {
+"cs": "Braniborské markrabství",
+"wiki": "Braniborské markrabství"
+},
+"Q148540": {
+"cs": "Florentská republika",
+"wiki": "Florentská republika"
+},
+"Q149846": {
+"cs": "Falckrabství Kefalonia a Zakynthos",
+"wiki": "Falckrabství Kefalonia a Zakynthos"
+},
+"Q1514510": {
+"cs": "Urgelské hrabství",
+"wiki": null
+},
+"Q1515009": {
+"cs": "Velkopolské knížectví",
+"wiki": "Velkopolské knížectví"
+},
+"Q151536": {
+"cs": "Novgorodská republika",
+"wiki": "Novgorodská republika"
+},
+"Q15180": {
+"cs": "Sovětský svaz",
+"wiki": "Sovětský svaz"
+},
+"Q152115": {
+"cs": "Varšavské knížectví",
+"wiki": "Varšavské knížectví"
+},
+"Q153015": {
+"cs": "Saské království",
+"wiki": "Saské království"
+},
+"Q153080": {
+"cs": "Východofranská říše",
+"wiki": "Východofranská říše"
+},
+"Q153136": {
+"cs": "Habsburská monarchie",
+"wiki": "Habsburská monarchie"
+},
+"Q153529": {
+"cs": "Milánské vévodství",
+"wiki": "Milánské vévodství"
+},
+"Q153943": {
+"cs": "Vestfálské království",
+"wiki": "Vestfálské království"
+},
+"Q154195": {
+"cs": "Bavorské království",
+"wiki": "Bavorské království"
+},
+"Q154667": {
+"cs": "Gruzínské království",
+"wiki": "Gruzínské království"
+},
+"Q154741": {
+"cs": "Rýnský spolek",
+"wiki": "Rýnský spolek"
+},
+"Q154816": {
+"cs": "Bagratovská Ibérie",
+"wiki": "Bagratovská Ibérie"
+},
+"Q154849": {
+"cs": "Toskánské velkovévodství",
+"wiki": "Toskánské velkovévodství"
+},
+"Q155": {
+"cs": "Brazílie",
+"wiki": "Brazílie"
+},
+"Q155019": {
+"cs": "Lotrinské vévodství",
+"wiki": "Lotrinské vévodství"
+},
+"Q155570": {
+"cs": "Sasko-výmarsko-eisenašské vévodství",
+"wiki": "Sasko-výmarsko-eisenašské vévodství"
+},
+"Q156108": {
+"cs": "Obodrité",
+"wiki": "Obodrité"
+},
+"Q156199": {
+"cs": "Saské kurfiřtství",
+"wiki": "Saské kurfiřtství"
+},
+"Q156418": {
+"cs": "Havajské království",
+"wiki": "Havajské království"
+},
+"Q157013": {
+"cs": "Hohenzollernsko-sigmaringenské knížectví",
+"wiki": null
+},
+"Q157070": {
+"cs": "Flanderské hrabství",
+"wiki": "Flanderské hrabství"
+},
+"Q1572529": {
+"cs": "Hanthawaddy",
+"wiki": "Hanthawaddy"
+},
+"Q157367": {
+"cs": "Braniborsko-Prusko",
+"wiki": "Braniborsko-Prusko"
+},
+"Q157734": {
+"cs": "Maskat a Omán",
+"wiki": "Maskat a Omán"
+},
+"Q158151": {
+"cs": "Sasko-altenburské vévodství",
+"wiki": "Sasko-altenburské vévodství"
+},
+"Q159": {
+"cs": "Rusko",
+"wiki": "Rusko"
+},
+"Q159631": {
+"cs": "Württemberské království",
+"wiki": "Württemberské království"
+},
+"Q159766": {
+"cs": "Sjednocená východoindická společnost",
+"wiki": "Sjednocená východoindická společnost"
+},
+"Q159856": {
+"cs": "Brabantské vévodství",
+"wiki": "Brabantské vévodství"
+},
+"Q16": {
+"cs": "Kanada",
+"wiki": "Kanada"
+},
+"Q160440": {
+"cs": "Krymský chanát",
+"wiki": "Krymský chanát"
+},
+"Q16056854": {
+"cs": "Uherské království",
+"wiki": "Uherské království (1301–1526)"
+},
+"Q161205": {
+"cs": "Safíovci",
+"wiki": "Safíovci"
+},
+"Q1627675": {
+"cs": "Městské státy Pyu",
+"wiki": "Městské státy Pyu"
+},
+"Q163268": {
+"cs": "Tverské knížectví",
+"wiki": "Tverské knížectví"
+},
+"Q16410": {
+"cs": "Maďarská lidová republika",
+"wiki": "Maďarská lidová republika"
+},
+"Q16550783": {
+"cs": "Anhaltské vévodství",
+"wiki": "Anhaltské vévodství"
+},
+"Q165763": {
+"cs": "Waldecké knížectví",
+"wiki": "Waldecko-pyrmontské knížectví"
+},
+"Q167360": {
+"cs": "První portugalská republika",
+"wiki": "První portugalská republika"
+},
+"Q167639": {
+"cs": "Vidžajanagárská říše",
+"wiki": "Vidžajanagarská říše"
+},
+"Q168352": {
+"cs": "Askánci",
+"wiki": "Askánci"
+},
+"Q16933165": {
+"cs": "Sandoměřské knížectví",
+"wiki": null
+},
+"Q16957": {
+"cs": "Německá demokratická republika",
+"wiki": "Německá demokratická republika"
+},
+"Q17": {
+"cs": "Japonsko",
+"wiki": "Japonsko"
+},
+"Q170072": {
+"cs": "Spojené provincie nizozemské",
+"wiki": "Spojené provincie nizozemské"
+},
+"Q170174": {
+"cs": "Papežský stát",
+"wiki": "Papežský stát"
+},
+"Q170468": {
+"cs": "Sjednocená arabská republika",
+"wiki": "Sjednocená arabská republika"
+},
+"Q170604": {
+"cs": "Nová Francie",
+"wiki": "Nová Francie"
+},
+"Q170770": {
+"cs": "Moskevské velkoknížectví",
+"wiki": "Moskevské velkoknížectví"
+},
+"Q1709185": {
+"cs": "Napoleonské Španělsko",
+"wiki": "Napoleonské Španělsko"
+},
+"Q171150": {
+"cs": "Uhersko",
+"wiki": "Uhersko"
+},
+"Q1716871": {
+"cs": "Valois-Anjouovci",
+"wiki": null
+},
+"Q172107": {
+"cs": "Polsko-litevská unie",
+"wiki": "Polsko-litevská unie (1569–1795)"
+},
+"Q172579": {
+"cs": "Italské království",
+"wiki": "Italské království"
+},
+"Q172613": {
+"cs": "Teotihuacán",
+"wiki": "Teotihuacán"
+},
+"Q172640": {
+"cs": "Vietnamská demokratická republika",
+"wiki": "Vietnamská demokratická republika"
+},
+"Q173065": {
+"cs": "Neapolské království",
+"wiki": "Neapolské království"
+},
+"Q173282": {
+"cs": "Chazaři",
+"wiki": "Chazaři"
+},
+"Q174193": {
+"cs": "Spojené království Velké Británie a Irska",
+"wiki": "Spojené království Velké Británie a Irska"
+},
+"Q174306": {
+"cs": "Janovská republika",
+"wiki": "Janovská republika"
+},
+"Q174994": {
+"cs": "Besarábie",
+"wiki": "Besarábie"
+},
+"Q1760473": {
+"cs": "Abcházské knížectví",
+"wiki": "Abchazské knížectví"
+},
+"Q177076": {
+"cs": "Albánie",
+"wiki": "Kavkazská Albánie"
+},
+"Q17765809": {
+"cs": "Třetí Helénská republika",
+"wiki": "Třetí Helénská republika"
+},
+"Q178897": {
+"cs": "Latinské císařství",
+"wiki": "Latinské císařství"
+},
+"Q178913": {
+"cs": "Trapezuntské císařství",
+"wiki": "Trapezuntské císařství"
+},
+"Q179023": {
+"cs": "Francouzské kolonie",
+"wiki": "Francouzská koloniální říše"
+},
+"Q1794352": {
+"cs": "Trevírské kurfiřtství",
+"wiki": "Trevírské kurfiřtství"
+},
+"Q1796223": {
+"cs": "Lundská říše",
+"wiki": "Lundská říše"
+},
+"Q179848": {
+"cs": "Dělení Afriky",
+"wiki": "Dělení Afriky"
+},
+"Q179876": {
+"cs": "Anglické království",
+"wiki": "Anglické království"
+},
+"Q180573": {
+"cs": "Vietnamská republika",
+"wiki": "Vietnamská republika"
+},
+"Q181254": {
+"cs": "Nikájské císařství",
+"wiki": "Nikájské císařství"
+},
+"Q183": {
+"cs": "Německo",
+"wiki": "Německo"
+},
+"Q184": {
+"cs": "Bělorusko",
+"wiki": "Bělorusko"
+},
+"Q184536": {
+"cs": "Malijská říše",
+"wiki": "Malijská říše"
+},
+"Q1852345": {
+"cs": "Smluvní státy",
+"wiki": null
+},
+"Q185488": {
+"cs": "Volžské Bulharsko",
+"wiki": "Volžské Bulharsko"
+},
+"Q185682": {
+"cs": "Francouzská Indočína",
+"wiki": "Francouzská Indočína"
+},
+"Q185944": {
+"cs": "Kelantan",
+"wiki": "Kelantan"
+},
+"Q186096": {
+"cs": "Ruské carství",
+"wiki": "Ruské carství"
+},
+"Q186320": {
+"cs": "Bádenské velkovévodství",
+"wiki": "Bádenské velkovévodství"
+},
+"Q186537": {
+"cs": "Kazaňský chanát",
+"wiki": "Kazaňský chanát"
+},
+"Q187684": {
+"cs": "Epirský despotát",
+"wiki": "Epirský despotát"
+},
+"Q187830": {
+"cs": "dějiny Rakouska",
+"wiki": "Dějiny Rakouska"
+},
+"Q187897": {
+"cs": "Toltékové",
+"wiki": "Toltékové"
+},
+"Q187985": {
+"cs": "Tibeťané",
+"wiki": "Tibeťané"
+},
+"Q188161": {
+"cs": "Nizozemská východní Indie",
+"wiki": "Nizozemská východní Indie"
+},
+"Q188586": {
+"cs": "Sicilské království",
+"wiki": "Sicilské království"
+},
+"Q188712": {
+"cs": "Japonské císařství",
+"wiki": "Japonské císařství"
+},
+"Q188836": {
+"cs": "Siungnuové",
+"wiki": "Siungnuové"
+},
+"Q189": {
+"cs": "Island",
+"wiki": "Island"
+},
+"Q189326": {
+"cs": "Kádžárovci",
+"wiki": "Kádžárovci"
+},
+"Q190513": {
+"cs": "Sibiřský chanát",
+"wiki": "Sibiřský chanát"
+},
+"Q19083": {
+"cs": "Ibérské království",
+"wiki": "Ibérské království"
+},
+"Q191": {
+"cs": "Estonsko",
+"wiki": "Estonsko"
+},
+"Q191077": {
+"cs": "Jugoslávské království",
+"wiki": "Království Jugoslávie"
+},
+"Q1923401": {
+"cs": "Džúngarský chanát",
+"wiki": "Džungarský chanát"
+},
+"Q193152": {
+"cs": "Velkomoravská říše",
+"wiki": "Velkomoravská říše"
+},
+"Q193292": {
+"cs": "období Heian",
+"wiki": "Období Heian"
+},
+"Q19336869": {
+"cs": "Hrabství Blois",
+"wiki": "Hrabství Blois"
+},
+"Q194355": {
+"cs": "Jagellonci",
+"wiki": "Jagellonci"
+},
+"Q195972": {
+"cs": "Kartlijské království",
+"wiki": "Kartlijské království"
+},
+"Q1968654": {
+"cs": "Saruhanovci",
+"wiki": "Saruhanovci"
+},
+"Q19805959": {
+"cs": "Golkondský sultanát",
+"wiki": null
+},
+"Q1986139": {
+"cs": "Parthská říše",
+"wiki": "Parthská říše"
+},
+"Q1991742": {
+"cs": "Alba",
+"wiki": "Alba (království)"
+},
+"Q19955992": {
+"cs": "Viennoiské hrabství",
+"wiki": null
+},
+"Q20": {
+"cs": "Norsko",
+"wiki": "Norsko"
+},
+"Q200229": {
+"cs": "Savojští",
+"wiki": "Savojští"
+},
+"Q200262": {
+"cs": "Navarrské království",
+"wiki": "Navarrské království"
+},
+"Q200464": {
+"cs": "Portugalská koloniální říše",
+"wiki": "Portugalská koloniální říše"
+},
+"Q200686": {
+"cs": "Pátá Francouzská republika",
+"wiki": "Pátá Francouzská republika"
+},
+"Q20135": {
+"cs": "Hesenské velkovévodství",
+"wiki": "Hesenské velkovévodství"
+},
+"Q201705": {
+"cs": "Khmérské království",
+"wiki": "Khmérská říše"
+},
+"Q202687": {
+"cs": "Songhajská říše",
+"wiki": "Songhajská říše"
+},
+"Q203493": {
+"cs": "Rumunské království",
+"wiki": "Rumunské království"
+},
+"Q203817": {
+"cs": "První bulharská říše",
+"wiki": "První bulharská říše"
+},
+"Q204023": {
+"cs": "Období Sengoku",
+"wiki": "Období Sengoku"
+},
+"Q2047652": {
+"cs": "Texcoco",
+"wiki": "Texcoco (altepetl)"
+},
+"Q204920": {
+"cs": "Aragonská koruna",
+"wiki": "Aragonská koruna"
+},
+"Q204989": {
+"cs": "Svatý Kryštof",
+"wiki": "Svatý Kryštof (ostrov)"
+},
+"Q205662": {
+"cs": "Tokugawský šógunát",
+"wiki": "Šógunát Tokugawa"
+},
+"Q206696": {
+"cs": "Helvétská republika",
+"wiki": "Helvétská republika"
+},
+"Q206789": {
+"cs": "Ghanská říše",
+"wiki": "Ghanská říše"
+},
+"Q2070440": {
+"cs": "Neverské vévodství",
+"wiki": "Neverské vévodství"
+},
+"Q207272": {
+"cs": "druhá Polská republika",
+"wiki": "Druhá Polská republika"
+},
+"Q207521": {
+"cs": "Etiopské císařství",
+"wiki": "Etiopské císařství"
+},
+"Q207600": {
+"cs": "Aghlabovci",
+"wiki": "Aghlabovci"
+},
+"Q207991": {
+"cs": "Pahlavíové",
+"wiki": "Dynastie Pahlaví"
+},
+"Q208169": {
+"cs": "Dubrovnická republika",
+"wiki": "Republika Dubrovník"
+},
+"Q2086608": {
+"cs": "Západní kšatrapové",
+"wiki": "Západní kšatrapové"
+},
+"Q209065": {
+"cs": "Řecké království",
+"wiki": "Řecké království"
+},
+"Q210163": {
+"cs": "Astrachaňský chanát",
+"wiki": "Astrachaňský chanát"
+},
+"Q211": {
+"cs": "Lotyšsko",
+"wiki": "Lotyšsko"
+},
+"Q2114397": {
+"cs": "Yogyakartský sultanát",
+"wiki": null
+},
+"Q212": {
+"cs": "Ukrajina",
+"wiki": "Ukrajina"
+},
+"Q212056": {
+"cs": "Mongolská lidová republika",
+"wiki": "Mongolská lidová republika"
+},
+"Q213": {
+"cs": "Česko",
+"wiki": "Česko"
+},
+"Q2132267": {
+"cs": "Rasúlovci",
+"wiki": "Rasúlovci"
+},
+"Q213510": {
+"cs": "Belgické Kongo",
+"wiki": "Belgické Kongo"
+},
+"Q213638": {
+"cs": "Kyperské království",
+"wiki": "Kyperské království"
+},
+"Q213649": {
+"cs": "věk vikingů",
+"wiki": null
+},
+"Q213893": {
+"cs": "Negeri Sembilan",
+"wiki": "Negeri Sembilan"
+},
+"Q214": {
+"cs": "Slovensko",
+"wiki": "Slovensko"
+},
+"Q215": {
+"cs": "Slovinsko",
+"wiki": "Slovinsko"
+},
+"Q215443": {
+"cs": "Švédská říše",
+"wiki": "Švédská říše"
+},
+"Q216173": {
+"cs": "Svobodné město Gdaňsk",
+"wiki": "Svobodné město Gdaňsk"
+},
+"Q216632": {
+"cs": "Federace Mali",
+"wiki": "Federace Mali"
+},
+"Q216786": {
+"cs": "Čampa",
+"wiki": "Čampa"
+},
+"Q217": {
+"cs": "Moldavsko",
+"wiki": "Moldavsko"
+},
+"Q217196": {
+"cs": "Kastilská koruna",
+"wiki": "Kastilská koruna"
+},
+"Q218": {
+"cs": "Rumunsko",
+"wiki": "Rumunsko"
+},
+"Q219": {
+"cs": "Bulharsko",
+"wiki": "Bulharsko"
+},
+"Q2195101": {
+"cs": "Gurijské knížectví",
+"wiki": null
+},
+"Q221": {
+"cs": "Severní Makedonie",
+"wiki": "Severní Makedonie"
+},
+"Q222": {
+"cs": "Albánie",
+"wiki": "Albánie"
+},
+"Q223": {
+"cs": "Grónsko",
+"wiki": "Grónsko"
+},
+"Q223936": {
+"cs": "Italské království",
+"wiki": "Italské království (1805–1814)"
+},
+"Q224": {
+"cs": "Chorvatsko",
+"wiki": "Chorvatsko"
+},
+"Q225": {
+"cs": "Bosna a Hercegovina",
+"wiki": "Bosna a Hercegovina"
+},
+"Q225890": {
+"cs": "Strathclydské království",
+"wiki": "Strathclyde (království)"
+},
+"Q2261321": {
+"cs": "Adanský bejlik",
+"wiki": "Ramazánovci"
+},
+"Q227": {
+"cs": "Ázerbájdžán",
+"wiki": "Ázerbájdžán"
+},
+"Q2273304": {
+"cs": "Moravské Srbsko",
+"wiki": "Moravské Srbsko"
+},
+"Q2277": {
+"cs": "Římská říše",
+"wiki": "Římská říše"
+},
+"Q228": {
+"cs": "Andorra",
+"wiki": "Andorra"
+},
+"Q2281221": {
+"cs": "Oranžské knížectví",
+"wiki": "Oranžské knížectví"
+},
+"Q229": {
+"cs": "Kypr",
+"wiki": "Kypr"
+},
+"Q229411": {
+"cs": "Dillíský sultanát",
+"wiki": "Dillíský sultanát"
+},
+"Q2295939": {
+"cs": "Gaskoňské vévodství",
+"wiki": "Gaskoňské vévodství"
+},
+"Q230": {
+"cs": "Gruzie",
+"wiki": "Gruzie"
+},
+"Q230791": {
+"cs": "Skotské království",
+"wiki": "Skotské království"
+},
+"Q231392": {
+"cs": "Asturské království",
+"wiki": "Asturské království"
+},
+"Q232": {
+"cs": "Kazachstán",
+"wiki": "Kazachstán"
+},
+"Q233": {
+"cs": "Malta",
+"wiki": "Malta"
+},
+"Q2331954": {
+"cs": "Artský despotát",
+"wiki": "Artský despotát"
+},
+"Q234197": {
+"cs": "Šrívidžaja",
+"wiki": "Šrívidžaja"
+},
+"Q2342282": {
+"cs": "Imamát Omán",
+"wiki": "Imamát Omán"
+},
+"Q235": {
+"cs": "Monako",
+"wiki": "Monako"
+},
+"Q235030": {
+"cs": "Antiochijské knížectví",
+"wiki": "Antiochijské knížectví"
+},
+"Q2361927": {
+"cs": "Mazovské knížectví",
+"wiki": "Mazovské knížectví"
+},
+"Q2365048": {
+"cs": "Adalský sultanát",
+"wiki": "Adalský sultanát"
+},
+"Q23681": {
+"cs": "Severní Kypr",
+"wiki": "Severní Kypr"
+},
+"Q238445": {
+"cs": "Granadský emirát",
+"wiki": "Granadský emirát"
+},
+"Q240123": {
+"cs": "Indoskythové",
+"wiki": "Indoskythové"
+},
+"Q241": {
+"cs": "Kuba",
+"wiki": "Kuba"
+},
+"Q2415003": {
+"cs": "Srbské království",
+"wiki": "Srbské království (středověk)"
+},
+"Q241748": {
+"cs": "Srbské království",
+"wiki": "Srbské království"
+},
+"Q241790": {
+"cs": "Kuš",
+"wiki": null
+},
+"Q242": {
+"cs": "Belize",
+"wiki": "Belize"
+},
+"Q2431480": {
+"cs": "Tibetská říše",
+"wiki": "Tibetská říše"
+},
+"Q244": {
+"cs": "Barbados",
+"wiki": "Barbados"
+},
+"Q2444884": {
+"cs": "Tibet",
+"wiki": "Tibet (1912–1951)"
+},
+"Q2456191": {
+"cs": "Seisyllwg",
+"wiki": "Seisyllwg"
+},
+"Q2460755": {
+"cs": "Švédské království (středověk)",
+"wiki": "Švédské království (středověk)"
+},
+"Q2475921": {
+"cs": "Mongolsko",
+"wiki": "Mongolský chanát"
+},
+"Q249428": {
+"cs": "Bergské velkovévodství",
+"wiki": "Velkovévodství Berg"
+},
+"Q252": {
+"cs": "Indonésie",
+"wiki": "Indonésie"
+},
+"Q25227": {
+"cs": "Nizozemské Antily",
+"wiki": "Nizozemské Antily"
+},
+"Q2576305": {
+"cs": "Chorvatské knížectví",
+"wiki": "Chorvatské knížectví"
+},
+"Q2577303": {
+"cs": "Sardinské království",
+"wiki": null
+},
+"Q258": {
+"cs": "Jihoafrická republika",
+"wiki": "Jihoafrická republika"
+},
+"Q2594661": {
+"cs": "Gwentské království",
+"wiki": "Gwent (království)"
+},
+"Q25979": {
+"cs": "Kušánská říše",
+"wiki": "Kušánská říše"
+},
+"Q2605410": {
+"cs": "Taraskové",
+"wiki": "Taraskové"
+},
+"Q2608489": {
+"cs": "Aztécká říše",
+"wiki": "Aztécká říše"
+},
+"Q262": {
+"cs": "Alžírsko",
+"wiki": "Alžírsko"
+},
+"Q2638486": {
+"cs": "Kambodžské království",
+"wiki": null
+},
+"Q265": {
+"cs": "Uzbekistán",
+"wiki": "Uzbekistán"
+},
+"Q265824": {
+"cs": "Druhá Helénská republika",
+"wiki": "Druhá Helénská republika"
+},
+"Q2662372": {
+"cs": "Minské knížectví",
+"wiki": null
+},
+"Q266923": {
+"cs": "Maisúrské království",
+"wiki": "Maisúrské království"
+},
+"Q267816": {
+"cs": "Beneventské vévodství",
+"wiki": null
+},
+"Q269109": {
+"cs": "Rjazaňské knížectví",
+"wiki": "Rjazaňské knížectví"
+},
+"Q272033": {
+"cs": "Tripolské hrabství",
+"wiki": "Tripolské hrabství"
+},
+"Q2751106": {
+"cs": "Meklenbursko-střelické vévodství",
+"wiki": null
+},
+"Q27842": {
+"cs": "Singapurské království",
+"wiki": null
+},
+"Q28": {
+"cs": "Maďarsko",
+"wiki": "Maďarsko"
+},
+"Q28025": {
+"cs": "Království Rjúkjú",
+"wiki": "Království Rjúkjú"
+},
+"Q28057": {
+"cs": "Tamna",
+"wiki": "Tamna"
+},
+"Q28084": {
+"cs": "Kaja",
+"wiki": "Kaja (kmenový svaz)"
+},
+"Q28179": {
+"cs": "Dynastie Čoson",
+"wiki": "Dynastie Čoson"
+},
+"Q28208": {
+"cs": "Korjo",
+"wiki": "Korjo"
+},
+"Q282428": {
+"cs": "Mamlúcký sultanát",
+"wiki": "Mamlúcký sultanát"
+},
+"Q2829270": {
+"cs": "Spoletské vévodství",
+"wiki": "Spoletské vévodství"
+},
+"Q28322": {
+"cs": "Parhä",
+"wiki": "Parhe"
+},
+"Q28370": {
+"cs": "Kogurjŏ",
+"wiki": "Kogurjŏ"
+},
+"Q28411": {
+"cs": "Avarský kaganát",
+"wiki": null
+},
+"Q28513": {
+"cs": "Rakousko-Uhersko",
+"wiki": "Rakousko-Uhersko"
+},
+"Q28567": {
+"cs": "Mayská civilizace",
+"wiki": "Mayská civilizace"
+},
+"Q28573": {
+"cs": "Incká říše",
+"wiki": "Incká říše"
+},
+"Q289577": {
+"cs": "Himjár",
+"wiki": null
+},
+"Q29": {
+"cs": "Španělsko",
+"wiki": "Španělsko"
+},
+"Q2907860": {
+"cs": "Mingrelské knížectví",
+"wiki": "Megrelské knížectví"
+},
+"Q298": {
+"cs": "Chile",
+"wiki": "Chile"
+},
+"Q2991012": {
+"cs": "hrabě z Desmondu",
+"wiki": null
+},
+"Q30": {
+"cs": "Spojené státy americké",
+"wiki": "Spojené státy americké"
+},
+"Q3037": {
+"cs": "Káthmándú",
+"wiki": "Káthmándú"
+},
+"Q3045696": {
+"cs": "Osmanské Alžírsko",
+"wiki": "Osmanský Alžír"
+},
+"Q307697": {
+"cs": "Zajjánovci",
+"wiki": "Zajjánovci"
+},
+"Q309197": {
+"cs": "Bretonci",
+"wiki": "Bretonci"
+},
+"Q31": {
+"cs": "Belgie",
+"wiki": "Belgie"
+},
+"Q31113": {
+"cs": "Kuomintang",
+"wiki": "Kuomintang"
+},
+"Q313136": {
+"cs": "Dumnonie",
+"wiki": "Dumnonie"
+},
+"Q31454": {
+"cs": "Libyjské království",
+"wiki": "Libyjské království"
+},
+"Q317078": {
+"cs": "Pskovská republika",
+"wiki": "Pskovská republika"
+},
+"Q31747": {
+"cs": "Irský svobodný stát",
+"wiki": "Irský svobodný stát"
+},
+"Q32": {
+"cs": "Lucembursko",
+"wiki": "Lucembursko"
+},
+"Q321371": {
+"cs": "Bosporská říše",
+"wiki": "Bosporská říše"
+},
+"Q322187": {
+"cs": "Nové Švédsko",
+"wiki": "Nové Švédsko"
+},
+"Q324470": {
+"cs": "Karakojunluská říše",
+"wiki": "Karakojunluská říše"
+},
+"Q3271735": {
+"cs": "druhé Burgundské království",
+"wiki": "Druhé Burgundské království"
+},
+"Q3284315": {
+"cs": "Pasai",
+"wiki": "Pasai"
+},
+"Q33": {
+"cs": "Finsko",
+"wiki": "Finsko"
+},
+"Q330362": {
+"cs": "Anglická republika",
+"wiki": "Anglická republika"
+},
+"Q332005": {
+"cs": "Achajské knížectví",
+"wiki": "Achajské knížectví"
+},
+"Q33242": {
+"cs": "Dolní Burgundsko",
+"wiki": "Dolní Burgundsko"
+},
+"Q33296": {
+"cs": "Mughalská říše",
+"wiki": "Mughalská říše"
+},
+"Q3332217": {
+"cs": "Gurkhské království",
+"wiki": null
+},
+"Q334": {
+"cs": "Singapur",
+"wiki": "Singapur"
+},
+"Q334714": {
+"cs": "Athénské vévodství",
+"wiki": "Athénské vévodství"
+},
+"Q335088": {
+"cs": "Arménské království v Kilíkii",
+"wiki": "Arménské království v Kilíkii"
+},
+"Q33698": {
+"cs": "livonština",
+"wiki": "Livonština"
+},
+"Q339271": {
+"cs": "Danelaw",
+"wiki": "Danelaw"
+},
+"Q33946": {
+"cs": "Československo",
+"wiki": "Československo"
+},
+"Q34": {
+"cs": "Švédsko",
+"wiki": "Švédsko"
+},
+"Q34266": {
+"cs": "Ruské impérium",
+"wiki": "Ruské impérium"
+},
+"Q347": {
+"cs": "Lichtenštejnsko",
+"wiki": "Lichtenštejnsko"
+},
+"Q3480281": {
+"cs": "Kuvajtský šejchát",
+"wiki": null
+},
+"Q3497642": {
+"cs": "Mezinárodní zóna Tanger",
+"wiki": null
+},
+"Q35": {
+"cs": "Dánsko",
+"wiki": "Dánsko"
+},
+"Q36": {
+"cs": "Polsko",
+"wiki": "Polsko"
+},
+"Q3627069": {
+"cs": "Bosenský banát",
+"wiki": "Bosenský banát"
+},
+"Q37": {
+"cs": "Litva",
+"wiki": "Litva"
+},
+"Q37024": {
+"cs": "Srbsko a Černá Hora",
+"wiki": "Srbsko a Černá Hora"
+},
+"Q370736": {
+"cs": "Kapská kolonie",
+"wiki": "Kapská kolonie"
+},
+"Q37102": {
+"cs": "Rífská republika",
+"wiki": "Rífská republika"
+},
+"Q373988": {
+"cs": "Bejlik Teke",
+"wiki": "Bejlik Teke"
+},
+"Q38": {
+"cs": "Itálie",
+"wiki": "Itálie"
+},
+"Q382593": {
+"cs": "Nové Nizozemí",
+"wiki": "Nové Nizozemí"
+},
+"Q386496": {
+"cs": "Černohorské království",
+"wiki": "Černohorské království"
+},
+"Q389004": {
+"cs": "Valašské knížectví",
+"wiki": "Valašské knížectví"
+},
+"Q39": {
+"cs": "Švýcarsko",
+"wiki": "Švýcarsko"
+},
+"Q398": {
+"cs": "Bahrajn",
+"wiki": "Bahrajn"
+},
+"Q399": {
+"cs": "Arménie",
+"wiki": "Arménie"
+},
+"Q49322": {
+"cs": "Demacký sultanát",
+"wiki": "Sultanát Demak"
+},
+"Q49326": {
+"cs": "Madžapahit",
+"wiki": "Madžapahit"
+},
+"Q4948": {
+"cs": "Benátská republika",
+"wiki": "Benátská republika"
+},
+"Q49683": {
+"cs": "Litevské velkoknížectví",
+"wiki": "Litevské velkoknížectví"
+},
+"Q503623": {
+"cs": "Zlatonosné pobřeží",
+"wiki": "Zlatonosné pobřeží"
+},
+"Q518101": {
+"cs": "První Rakouská republika",
+"wiki": "První Rakouská republika"
+},
+"Q5187": {
+"cs": "Čečensko",
+"wiki": "Čečensko"
+},
+"Q519718": {
+"cs": "Taunnguská dynastie",
+"wiki": "Taunnguská dynastie"
+},
+"Q521263": {
+"cs": "Dějiny Tibetu",
+"wiki": "Dějiny Tibetu"
+},
+"Q5257": {
+"cs": "Sátaváhanové",
+"wiki": "Sátaváhanové"
+},
+"Q546266": {
+"cs": "Hrabství Champagne",
+"wiki": "Hrabství Champagne"
+},
+"Q55": {
+"cs": "Nizozemsko",
+"wiki": "Nizozemsko"
+},
+"Q55502": {
+"cs": "Jeruzalémské království",
+"wiki": "Jeruzalémské království"
+},
+"Q5555325": {
+"cs": "Ghanské dominium",
+"wiki": null
+},
+"Q555994": {
+"cs": "Akkojunluská říše",
+"wiki": "Akkojunluská říše"
+},
+"Q568638": {
+"cs": "Slezské knížectví",
+"wiki": null
+},
+"Q5724": {
+"cs": "Anuradhapura",
+"wiki": "Anuradhápura"
+},
+"Q5769444": {
+"cs": "Sultán z Terengganu",
+"wiki": "Sultán z Terengganu"
+},
+"Q577668": {
+"cs": "Bucharský chanát",
+"wiki": "Bucharský chanát"
+},
+"Q580188": {
+"cs": "Jemenské království",
+"wiki": "Jemenské království"
+},
+"Q580447": {
+"cs": "Štýrské vévodství",
+"wiki": "Štýrské vévodství"
+},
+"Q582861": {
+"cs": "Marínovci",
+"wiki": "Marínovci"
+},
+"Q58389": {
+"cs": "Bourboni",
+"wiki": "Bourboni"
+},
+"Q600524": {
+"cs": "Sokotský sultanát",
+"wiki": "Sokotský sultanát"
+},
+"Q603771": {
+"cs": "Krétský emirát",
+"wiki": "Krétský emirát"
+},
+"Q605051": {
+"cs": "Touraine",
+"wiki": "Touraine"
+},
+"Q62389": {
+"cs": "Islandské společenství",
+"wiki": "Islandské společenství"
+},
+"Q62567": {
+"cs": "Islandské království",
+"wiki": "Islandské království"
+},
+"Q62623": {
+"cs": "Kalmarská unie",
+"wiki": "Kalmarská unie"
+},
+"Q62651": {
+"cs": "Dánsko-Norsko",
+"wiki": "Dánsko-Norsko"
+},
+"Q631210": {
+"cs": "Nogajská horda",
+"wiki": "Nogajská horda"
+},
+"Q638064": {
+"cs": "Širvan",
+"wiki": null
+},
+"Q639100": {
+"cs": "Reussko-gerské knížectví",
+"wiki": null
+},
+"Q642314": {
+"cs": "Burgundské hrabství",
+"wiki": "Burgundské hrabství"
+},
+"Q646374": {
+"cs": "Francouzská Indie",
+"wiki": "Francouzská Indie"
+},
+"Q6500483": {
+"cs": "Dynastie Nguyễn",
+"wiki": "Dynastie Nguyễn"
+},
+"Q6500954": {
+"cs": "Zair",
+"wiki": "Zair"
+},
+"Q655621": {
+"cs": "Sedmihradské knížectví",
+"wiki": "Sedmihradské knížectví"
+},
+"Q657": {
+"cs": "Čad",
+"wiki": "Čad"
+},
+"Q65968": {
+"cs": "Habsburkové",
+"wiki": "Habsburkové"
+},
+"Q661980": {
+"cs": "Opolské knížectví",
+"wiki": "Opolské knížectví"
+},
+"Q664": {
+"cs": "Nový Zéland",
+"wiki": "Nový Zéland"
+},
+"Q668": {
+"cs": "Indie",
+"wiki": "Indie"
+},
+"Q668412": {
+"cs": "Pálovci",
+"wiki": "Pálovci"
+},
+"Q684030": {
+"cs": "Srbské knížectví",
+"wiki": "Srbské knížectví"
+},
+"Q684501": {
+"cs": "Hlohovské knížectví",
+"wiki": "Hlohovské knížectví"
+},
+"Q685": {
+"cs": "Šalomounovy ostrovy",
+"wiki": "Šalomounovy ostrovy"
+},
+"Q68518": {
+"cs": "Irokézové",
+"wiki": "Irokézové"
+},
+"Q686": {
+"cs": "Vanuatu",
+"wiki": "Vanuatu"
+},
+"Q691": {
+"cs": "Papua Nová Guinea",
+"wiki": "Papua Nová Guinea"
+},
+"Q696241": {
+"cs": "Kokandský chanát",
+"wiki": "Kokandský chanát"
+},
+"Q698089": {
+"cs": "Würzburské velkovévodství",
+"wiki": "Würzburské velkovévodství"
+},
+"Q699964": {
+"cs": "Rakouské arcivévodství",
+"wiki": "Rakouské arcivévodství"
+},
+"Q701969": {
+"cs": "Řezenské knížectví",
+"wiki": "Řezenské knížectví"
+},
+"Q702": {
+"cs": "Mikronésie",
+"wiki": "Federativní státy Mikronésie"
+},
+"Q70802": {
+"cs": "Třetí Francouzská republika",
+"wiki": "Třetí Francouzská republika"
+},
+"Q70972": {
+"cs": "Francouzské království",
+"wiki": "Francouzské království"
+},
+"Q71084": {
+"cs": "první Francouzské císařství",
+"wiki": "První Francouzské císařství"
+},
+"Q711": {
+"cs": "Mongolsko",
+"wiki": "Mongolsko"
+},
+"Q712": {
+"cs": "Fidži",
+"wiki": "Fidži"
+},
+"Q713750": {
+"cs": "Západní Německo",
+"wiki": "Západní Německo"
+},
+"Q715257": {
+"cs": "Sjednocená Silla",
+"wiki": "Sjednocená Silla"
+},
+"Q717": {
+"cs": "Venezuela",
+"wiki": "Venezuela"
+},
+"Q717112": {
+"cs": "Ajdinský bejlik",
+"wiki": "Ajdinský bejlik"
+},
+"Q71747": {
+"cs": "Bretaňské vévodství",
+"wiki": "Bretaňské vévodství"
+},
+"Q7209": {
+"cs": "Chan",
+"wiki": "Dynastie Chan"
+},
+"Q722071": {
+"cs": "Ašantská říše",
+"wiki": "Ašantská říše"
+},
+"Q730": {
+"cs": "Surinam",
+"wiki": "Surinam"
+},
+"Q733": {
+"cs": "Paraguay",
+"wiki": "Paraguay"
+},
+"Q734": {
+"cs": "Guyana",
+"wiki": "Guyana"
+},
+"Q736": {
+"cs": "Ekvádor",
+"wiki": "Ekvádor"
+},
+"Q736839": {
+"cs": "Kamakurský šógunát",
+"wiki": "Šógunát Kamakura"
+},
+"Q738144": {
+"cs": "Sjednocené provincie La Platy",
+"wiki": "Spojené provincie La Platy"
+},
+"Q739": {
+"cs": "Kolumbie",
+"wiki": "Kolumbie"
+},
+"Q7462": {
+"cs": "Sung",
+"wiki": "Říše Sung"
+},
+"Q746558": {
+"cs": "Bucharský emirát",
+"wiki": "Bucharský emirát"
+},
+"Q750": {
+"cs": "Bolívie",
+"wiki": "Bolívie"
+},
+"Q752662": {
+"cs": "Hafsidé",
+"wiki": "Hafsidé"
+},
+"Q754": {
+"cs": "Trinidad a Tobago",
+"wiki": "Trinidad a Tobago"
+},
+"Q756617": {
+"cs": "Dánské království",
+"wiki": "Dánské království"
+},
+"Q757": {
+"cs": "Svatý Vincenc a Grenadiny",
+"wiki": "Svatý Vincenc a Grenadiny"
+},
+"Q760": {
+"cs": "Svatá Lucie",
+"wiki": "Svatá Lucie"
+},
+"Q762084": {
+"cs": "Bambarská říše",
+"wiki": null
+},
+"Q762943": {
+"cs": "Holandské hrabství",
+"wiki": "Holandské hrabství"
+},
+"Q766": {
+"cs": "Jamajka",
+"wiki": "Jamajka"
+},
+"Q769": {
+"cs": "Grenada",
+"wiki": "Grenada"
+},
+"Q769782": {
+"cs": "Powyské království",
+"wiki": "Powys (království)"
+},
+"Q77": {
+"cs": "Uruguay",
+"wiki": "Uruguay"
+},
+"Q7703611": {
+"cs": "Akvitánské vévodství",
+"wiki": "Akvitánské vévodství"
+},
+"Q770833": {
+"cs": "Dánské zlaté pobřeží",
+"wiki": "Dánské zlaté pobřeží"
+},
+"Q771193": {
+"cs": "Bretaňské království",
+"wiki": "Bretaňské království"
+},
+"Q774": {
+"cs": "Guatemala",
+"wiki": "Guatemala"
+},
+"Q777981": {
+"cs": "Vévodství Naxos",
+"wiki": "Vévodství Naxos"
+},
+"Q778": {
+"cs": "Bahamy",
+"wiki": "Bahamy"
+},
+"Q778266": {
+"cs": "Hrabství Artois",
+"wiki": "Hrabství Artois"
+},
+"Q781": {
+"cs": "Antigua a Barbuda",
+"wiki": "Antigua a Barbuda"
+},
+"Q783": {
+"cs": "Honduras",
+"wiki": "Honduras"
+},
+"Q784": {
+"cs": "Dominika",
+"wiki": "Dominika"
+},
+"Q784963": {
+"cs": "Anglosaská Anglie",
+"wiki": "Anglosaská Anglie"
+},
+"Q786": {
+"cs": "Dominikánská republika",
+"wiki": "Dominikánská republika"
+},
+"Q79": {
+"cs": "Egypt",
+"wiki": "Egypt"
+},
+"Q790": {
+"cs": "Haiti",
+"wiki": "Haiti"
+},
+"Q7903": {
+"cs": "Casablanca",
+"wiki": "Casablanca"
+},
+"Q792": {
+"cs": "Salvador",
+"wiki": "Salvador"
+},
+"Q794": {
+"cs": "Írán",
+"wiki": "Írán"
+},
+"Q796": {
+"cs": "Irák",
+"wiki": "Irák"
+},
+"Q796583": {
+"cs": "Konžské království",
+"wiki": "Konžské království"
+},
+"Q79965": {
+"cs": "Zlatá horda",
+"wiki": "Zlatá horda"
+},
+"Q800": {
+"cs": "Kostarika",
+"wiki": "Kostarika"
+},
+"Q801": {
+"cs": "Izrael",
+"wiki": "Izrael"
+},
+"Q804": {
+"cs": "Panama",
+"wiki": "Panama"
+},
+"Q805": {
+"cs": "Jemen",
+"wiki": "Jemen"
+},
+"Q80702": {
+"cs": "Španělské impérium",
+"wiki": "Španělské impérium"
+},
+"Q810": {
+"cs": "Jordánsko",
+"wiki": "Jordánsko"
+},
+"Q811": {
+"cs": "Nikaragua",
+"wiki": "Nikaragua"
+},
+"Q813": {
+"cs": "Kyrgyzstán",
+"wiki": "Kyrgyzstán"
+},
+"Q816814": {
+"cs": "Gwyneddské království",
+"wiki": "Gwynedd (království)"
+},
+"Q817": {
+"cs": "Kuvajt",
+"wiki": "Kuvajt"
+},
+"Q818666": {
+"cs": "Berárský sultanát",
+"wiki": null
+},
+"Q819": {
+"cs": "Laos",
+"wiki": "Laos"
+},
+"Q822": {
+"cs": "Libanon",
+"wiki": "Libanon"
+},
+"Q824489": {
+"cs": "Estado Novo",
+"wiki": "Estado Novo"
+},
+"Q8272919": {
+"cs": "Litevská první republika",
+"wiki": "Litevská první republika"
+},
+"Q829356": {
+"cs": "Makúrie",
+"wiki": "Makúrie"
+},
+"Q831218": {
+"cs": "Ujgurský kaganát",
+"wiki": "Ujgurský kaganát"
+},
+"Q83142": {
+"cs": "Jenisejští Kyrgyzové",
+"wiki": "Jenisejští Kyrgyzové"
+},
+"Q83164": {
+"cs": "Britská Východoindická společnost",
+"wiki": "Britská Východoindická společnost"
+},
+"Q83286": {
+"cs": "Socialistická federativní republika Jugoslávie",
+"wiki": "Socialistická federativní republika Jugoslávie"
+},
+"Q833": {
+"cs": "Malajsie",
+"wiki": "Malajsie"
+},
+"Q83546": {
+"cs": "Vladimirsko-suzdalské knížectví",
+"wiki": "Vladimirsko-suzdalské knížectví"
+},
+"Q83572": {
+"cs": "Sikhská říše",
+"wiki": "Sikhská říše"
+},
+"Q836": {
+"cs": "Myanmar",
+"wiki": "Myanmar"
+},
+"Q836169": {
+"cs": "Kasimovský chanát",
+"wiki": "Kasimovský chanát"
+},
+"Q83618": {
+"cs": "Maráthská říše",
+"wiki": "Maráthská říše"
+},
+"Q836680": {
+"cs": "Nasavské vévodství",
+"wiki": "Nasavské vévodství"
+},
+"Q836894": {
+"cs": "Aquilejský patriarchát",
+"wiki": null
+},
+"Q83821": {
+"cs": "Bidžápurský sultanát",
+"wiki": "Bídžápurský sultanát"
+},
+"Q841364": {
+"cs": "Ajutthajské království",
+"wiki": "Ajutthajské království"
+},
+"Q842": {
+"cs": "Omán",
+"wiki": "Omán"
+},
+"Q842323": {
+"cs": "Chalchové",
+"wiki": "Chalchové"
+},
+"Q842794": {
+"cs": "Rumunská socialistická republika",
+"wiki": "Rumunská socialistická republika"
+},
+"Q843": {
+"cs": "Pákistán",
+"wiki": "Pákistán"
+},
+"Q846": {
+"cs": "Katar",
+"wiki": "Katar"
+},
+"Q849623": {
+"cs": "Říše Oyo",
+"wiki": "Říše Oyo"
+},
+"Q849967": {
+"cs": "Britové",
+"wiki": "Britonové"
+},
+"Q851": {
+"cs": "Saúdská Arábie",
+"wiki": "Saúdská Arábie"
+},
+"Q853477": {
+"cs": "Lan Xang",
+"wiki": "Lan Xang"
+},
+"Q854": {
+"cs": "Srí Lanka",
+"wiki": "Srí Lanka"
+},
+"Q854062": {
+"cs": "Wu-sunové",
+"wiki": "Wusunové"
+},
+"Q856361": {
+"cs": "Šejbanidové",
+"wiki": null
+},
+"Q861054": {
+"cs": "Sienpejové",
+"wiki": null
+},
+"Q863": {
+"cs": "Tádžikistán",
+"wiki": "Tádžikistán"
+},
+"Q863279": {
+"cs": "Sukhothajské království",
+"wiki": null
+},
+"Q865": {
+"cs": "Tchaj-wan",
+"wiki": "Tchaj-wan"
+},
+"Q866716": {
+"cs": "Džalájirovský sultanát",
+"wiki": "Džalájirovský sultanát"
+},
+"Q867778": {
+"cs": "Kampučská lidová republika",
+"wiki": "Kampučská lidová republika"
+},
+"Q867782": {
+"cs": "Funan",
+"wiki": "Funan"
+},
+"Q8680": {
+"cs": "Britské impérium",
+"wiki": "Britské impérium"
+},
+"Q869": {
+"cs": "Thajsko",
+"wiki": "Thajsko"
+},
+"Q870055": {
+"cs": "Laoské království",
+"wiki": "Laoské království"
+},
+"Q8733": {
+"cs": "Čching",
+"wiki": "Říše Čching"
+},
+"Q874": {
+"cs": "Turkmenistán",
+"wiki": "Turkmenistán"
+},
+"Q874954": {
+"cs": "Theodorské knížectví",
+"wiki": "Theodorské knížectví"
+},
+"Q877155": {
+"cs": "Čérové",
+"wiki": "Čérové"
+},
+"Q878": {
+"cs": "Spojené arabské emiráty",
+"wiki": "Spojené arabské emiráty"
+},
+"Q881": {
+"cs": "Vietnam",
+"wiki": "Vietnam"
+},
+"Q884": {
+"cs": "Jižní Korea",
+"wiki": "Jižní Korea"
+},
+"Q887803": {
+"cs": "Brunejský sultanát",
+"wiki": "Brunejský sultanát"
+},
+"Q888574": {
+"cs": "Pugam",
+"wiki": "Pugamská říše"
+},
+"Q8890160": {
+"cs": "Polské království",
+"wiki": null
+},
+"Q891": {
+"cs": "Nižnij Novgorod",
+"wiki": "Nižnij Novgorod"
+},
+"Q8959": {
+"cs": "Severní Jüan",
+"wiki": "Říše Severní Jüan"
+},
+"Q902": {
+"cs": "Bangladéš",
+"wiki": "Bangladéš"
+},
+"Q912": {
+"cs": "Mali",
+"wiki": "Mali"
+},
+"Q912382": {
+"cs": "Dánská Indie",
+"wiki": "Dánská Indie"
+},
+"Q917": {
+"cs": "Bhútán",
+"wiki": "Bhútán"
+},
+"Q921": {
+"cs": "Brunej",
+"wiki": "Brunej"
+},
+"Q924": {
+"cs": "Tanzanie",
+"wiki": "Tanzanie"
+},
+"Q926295": {
+"cs": "Italské kolonie",
+"wiki": "Italská říše"
+},
+"Q927154": {
+"cs": "Vidinské carství",
+"wiki": "Vidinské carství"
+},
+"Q928": {
+"cs": "Filipíny",
+"wiki": "Filipíny"
+},
+"Q929": {
+"cs": "Středoafrická republika",
+"wiki": "Středoafrická republika"
+},
+"Q939200": {
+"cs": "Anjouovci",
+"wiki": null
+},
+"Q945": {
+"cs": "Togo",
+"wiki": "Togo"
+},
+"Q948": {
+"cs": "Tunisko",
+"wiki": "Tunisko"
+},
+"Q950240": {
+"cs": "Svobodné a hanzovní město Lübeck",
+"wiki": "Svobodné a hanzovní město Lübeck"
+},
+"Q953": {
+"cs": "Zambie",
+"wiki": "Zambie"
+},
+"Q954": {
+"cs": "Zimbabwe",
+"wiki": "Zimbabwe"
+},
+"Q954585": {
+"cs": "Brycheiniogské království",
+"wiki": "Brycheiniog"
+},
+"Q956357": {
+"cs": "Hidžázské království",
+"wiki": "Hidžázské království"
+},
+"Q96": {
+"cs": "Mexiko",
+"wiki": "Mexiko"
+},
+"Q962": {
+"cs": "Benin",
+"wiki": "Benin"
+},
+"Q963": {
+"cs": "Botswana",
+"wiki": "Botswana"
+},
+"Q965": {
+"cs": "Burkina Faso",
+"wiki": "Burkina Faso"
+},
+"Q967": {
+"cs": "Burundi",
+"wiki": "Burundi"
+},
+"Q9676": {
+"cs": "Man",
+"wiki": "Man (ostrov)"
+},
+"Q9683": {
+"cs": "Tchang",
+"wiki": "Říše Tchang"
+},
+"Q970799": {
+"cs": "Vattásovci",
+"wiki": "Vattásovci"
+},
+"Q971": {
+"cs": "Konžská republika",
+"wiki": "Konžská republika"
+},
+"Q974": {
+"cs": "Konžská demokratická republika",
+"wiki": "Konžská demokratická republika"
+},
+"Q977": {
+"cs": "Džibutsko",
+"wiki": "Džibutsko"
+},
+"Q983": {
+"cs": "Rovníková Guinea",
+"wiki": "Rovníková Guinea"
+},
+"Q986": {
+"cs": "Eritrea",
+"wiki": "Eritrea"
+},
+"Q9903": {
+"cs": "Ming",
+"wiki": "Říše Ming"
+},
+"Q1000124": {
+"cs": null,
+"wiki": null
+},
+"Q1044536": {
+"cs": null,
+"wiki": null
+},
+"Q1045322": {
+"cs": null,
+"wiki": null
+},
+"Q1062415": {
+"cs": null,
+"wiki": null
+},
+"Q106809413": {
+"cs": null,
+"wiki": null
+},
+"Q10791211": {
+"cs": null,
+"wiki": null
+},
+"Q1141632": {
+"cs": null,
+"wiki": null
+},
+"Q11709": {
+"cs": null,
+"wiki": null
+},
+"Q118780154": {
+"cs": null,
+"wiki": null
+},
+"Q1194765": {
+"cs": null,
+"wiki": null
+},
+"Q123027565": {
+"cs": null,
+"wiki": null
+},
+"Q1311219": {
+"cs": null,
+"wiki": null
+},
+"Q1317579": {
+"cs": null,
+"wiki": null
+},
+"Q13576027": {
+"cs": null,
+"wiki": null
+},
+"Q13639109": {
+"cs": null,
+"wiki": null
+},
+"Q1408641": {
+"cs": null,
+"wiki": null
+},
+"Q146871": {
+"cs": null,
+"wiki": null
+},
+"Q1469742": {
+"cs": null,
+"wiki": null
+},
+"Q14759030": {
+"cs": null,
+"wiki": null
+},
+"Q1479726": {
+"cs": null,
+"wiki": null
+},
+"Q14905932": {
+"cs": null,
+"wiki": null
+},
+"Q1530838": {
+"cs": null,
+"wiki": null
+},
+"Q1541699": {
+"cs": null,
+"wiki": null
+},
+"Q1541787": {
+"cs": null,
+"wiki": null
+},
+"Q157727": {
+"cs": null,
+"wiki": null
+},
+"Q1588434": {
+"cs": null,
+"wiki": null
+},
+"Q1589163": {
+"cs": null,
+"wiki": null
+},
+"Q15953263": {
+"cs": null,
+"wiki": null
+},
+"Q1642472": {
+"cs": null,
+"wiki": null
+},
+"Q1660566": {
+"cs": null,
+"wiki": null
+},
+"Q1679856": {
+"cs": null,
+"wiki": null
+},
+"Q17061755": {
+"cs": null,
+"wiki": null
+},
+"Q1709007": {
+"cs": null,
+"wiki": null
+},
+"Q1709337": {
+"cs": null,
+"wiki": null
+},
+"Q1734616": {
+"cs": null,
+"wiki": null
+},
+"Q1752110": {
+"cs": null,
+"wiki": null
+},
+"Q1761381": {
+"cs": null,
+"wiki": null
+},
+"Q1794655": {
+"cs": null,
+"wiki": null
+},
+"Q1929987": {
+"cs": null,
+"wiki": null
+},
+"Q1931074": {
+"cs": null,
+"wiki": null
+},
+"Q1947408": {
+"cs": null,
+"wiki": null
+},
+"Q19746028": {
+"cs": null,
+"wiki": null
+},
+"Q1990528": {
+"cs": null,
+"wiki": null
+},
+"Q19951607": {
+"cs": null,
+"wiki": null
+},
+"Q2011891": {
+"cs": null,
+"wiki": null
+},
+"Q2029317": {
+"cs": null,
+"wiki": null
+},
+"Q2039087": {
+"cs": null,
+"wiki": null
+},
+"Q2060657": {
+"cs": null,
+"wiki": null
+},
+"Q207017": {
+"cs": null,
+"wiki": null
+},
+"Q2077648": {
+"cs": null,
+"wiki": null
+},
+"Q2086556": {
+"cs": null,
+"wiki": null
+},
+"Q2096678": {
+"cs": null,
+"wiki": null
+},
+"Q2118293": {
+"cs": null,
+"wiki": null
+},
+"Q2122499": {
+"cs": null,
+"wiki": null
+},
+"Q21808755": {
+"cs": null,
+"wiki": null
+},
+"Q2208280": {
+"cs": null,
+"wiki": null
+},
+"Q2249661": {
+"cs": null,
+"wiki": null
+},
+"Q2267508": {
+"cs": null,
+"wiki": null
+},
+"Q2297073": {
+"cs": null,
+"wiki": null
+},
+"Q2301908": {
+"cs": null,
+"wiki": null
+},
+"Q2301972": {
+"cs": null,
+"wiki": null
+},
+"Q2314963": {
+"cs": null,
+"wiki": null
+},
+"Q2342941": {
+"cs": null,
+"wiki": null
+},
+"Q2379418": {
+"cs": null,
+"wiki": null
+},
+"Q2477776": {
+"cs": null,
+"wiki": null
+},
+"Q248572": {
+"cs": null,
+"wiki": null
+},
+"Q2500952": {
+"cs": null,
+"wiki": null
+},
+"Q250515": {
+"cs": null,
+"wiki": null
+},
+"Q2553863": {
+"cs": null,
+"wiki": null
+},
+"Q255931": {
+"cs": null,
+"wiki": null
+},
+"Q2649311": {
+"cs": null,
+"wiki": null
+},
+"Q2658979": {
+"cs": null,
+"wiki": null
+},
+"Q2662180": {
+"cs": null,
+"wiki": null
+},
+"Q2723760": {
+"cs": null,
+"wiki": null
+},
+"Q27260": {
+"cs": null,
+"wiki": null
+},
+"Q2817348": {
+"cs": null,
+"wiki": null
+},
+"Q287996": {
+"cs": null,
+"wiki": null
+},
+"Q2919545": {
+"cs": null,
+"wiki": null
+},
+"Q2984183": {
+"cs": null,
+"wiki": null
+},
+"Q3048747": {
+"cs": null,
+"wiki": null
+},
+"Q3057606": {
+"cs": null,
+"wiki": null
+},
+"Q3109927": {
+"cs": null,
+"wiki": null
+},
+"Q3136869": {
+"cs": null,
+"wiki": null
+},
+"Q3136880": {
+"cs": null,
+"wiki": null
+},
+"Q3300409": {
+"cs": null,
+"wiki": null
+},
+"Q338248": {
+"cs": null,
+"wiki": null
+},
+"Q3402317": {
+"cs": null,
+"wiki": null
+},
+"Q3446232": {
+"cs": null,
+"wiki": null
+},
+"Q3503555": {
+"cs": null,
+"wiki": null
+},
+"Q3532146": {
+"cs": null,
+"wiki": null
+},
+"Q3532152": {
+"cs": null,
+"wiki": null
+},
+"Q369778": {
+"cs": null,
+"wiki": null
+},
+"Q374521": {
+"cs": null,
+"wiki": null
+},
+"Q3818611": {
+"cs": null,
+"wiki": null
+},
+"Q39047075": {
+"cs": null,
+"wiki": null
+},
+"Q400998": {
+"cs": null,
+"wiki": null
+},
+"Q402145": {
+"cs": null,
+"wiki": null
+},
+"Q402580": {
+"cs": null,
+"wiki": null
+},
+"Q408": {
+"cs": "Austrálie",
+"wiki": "Austrálie"
+},
+"Q4083686": {
+"cs": "Bengálský sultanát",
+"wiki": null
+},
+"Q4116181": {
+"cs": null,
+"wiki": null
+},
+"Q41304": {
+"cs": "Výmarská republika",
+"wiki": "Výmarská republika"
+},
+"Q414": {
+"cs": "Argentina",
+"wiki": "Argentina"
+},
+"Q419": {
+"cs": "Peru",
+"wiki": "Peru"
+},
+"Q4202331": {
+"cs": null,
+"wiki": null
+},
+"Q420759": {
+"cs": "Druhá bulharská říše",
+"wiki": "Druhá Bulharská říše"
+},
+"Q4210248": {
+"cs": "Kalmycký chanát",
+"wiki": "Kalmycký chanát"
+},
+"Q42193": {
+"cs": "Gótové",
+"wiki": "Gótové"
+},
+"Q422065": {
+"cs": null,
+"wiki": null
+},
+"Q423": {
+"cs": "Severní Korea",
+"wiki": "Severní Korea"
+},
+"Q42585": {
+"cs": "České království",
+"wiki": "České království"
+},
+"Q426025": {
+"cs": "Savojské vévodství",
+"wiki": "Savojské vévodství"
+},
+"Q42759": {
+"cs": "mudžáhid",
+"wiki": "Mudžáhid"
+},
+"Q43": {
+"cs": "Turecko",
+"wiki": "Turecko"
+},
+"Q430309": {
+"cs": null,
+"wiki": null
+},
+"Q43100": {
+"cs": "Kašmír",
+"wiki": "Kašmír"
+},
+"Q431575": {
+"cs": "Idrísové",
+"wiki": "Idrísové"
+},
+"Q43287": {
+"cs": "Německé císařství",
+"wiki": "Německé císařství"
+},
+"Q435583": {
+"cs": "Stará švýcarská konfederace",
+"wiki": "Stará švýcarská konfederace"
+},
+"Q4401026": {
+"cs": null,
+"wiki": null
+},
+"Q4401071": {
+"cs": null,
+"wiki": null
+},
+"Q449639": {
+"cs": "Alódie",
+"wiki": "Alódie"
+},
+"Q45": {
+"cs": "Portugalsko",
+"wiki": "Portugalsko"
+},
+"Q45310": {
+"cs": "Saffárovci",
+"wiki": "Saffárovci"
+},
+"Q45670": {
+"cs": "Portugalské království",
+"wiki": "Portugalské království"
+},
+"Q45813": {
+"cs": "Hunové",
+"wiki": "Hunové"
+},
+"Q459188": {
+"cs": "Království Man a Ostrovů",
+"wiki": "Království Man a Ostrovů"
+},
+"Q46370": {
+"cs": "Západofranská říše",
+"wiki": "Západofranská říše"
+},
+"Q465960": {
+"cs": "Jezuitské misie u kmene Guaraní",
+"wiki": "Jezuitské misie na území Guaraní"
+},
+"Q466433": {
+"cs": null,
+"wiki": null
+},
+"Q46652": {
+"cs": "Malacký sultanát",
+"wiki": "Malacký sultanát"
+},
+"Q466581": {
+"cs": "Hojsalové",
+"wiki": "Hojsalové"
+},
+"Q466803": {
+"cs": null,
+"wiki": null
+},
+"Q467627": {
+"cs": "Durránská říše",
+"wiki": "Durránská říše"
+},
+"Q467864": {
+"cs": "Albánská socialistická lidová republika",
+"wiki": "Albánská socialistická lidová republika"
+},
+"Q47261": {
+"cs": "Bavorské vévodství",
+"wiki": "Bavorské vévodství"
+},
+"Q4765854": {
+"cs": null,
+"wiki": null
+},
+"Q478805": {
+"cs": "Anasaziové",
+"wiki": "Anasaziové"
+},
+"Q48189": {
+"cs": "Řád německých rytířů",
+"wiki": "Řád německých rytířů"
+},
+"Q484195": {
+"cs": "Tímúrovská říše",
+"wiki": "Tímúrovská říše"
+},
+"Q4843701": {
+"cs": "Velká libyjská arabská lidová socialistická džamáhíríje",
+"wiki": "Velká libyjská arabská lidová socialistická džamáhíríje"
+},
+"Q48779892": {
+"cs": "Neapolské království",
+"wiki": null
+},
+"Q487829": {
+"cs": "Čagatajský chanát",
+"wiki": "Čagatajský chanát"
+},
+"Q4899891": {
+"cs": "Tuniský bejlik",
+"wiki": "Tuniský bejlik"
+},
+"Q491106": {
+"cs": "Chivský chanát",
+"wiki": "Chivský chanát"
+},
+"Q4919413": {
+"cs": "Kambodžské království (1431–1863)",
+"wiki": "Kambodžské království (1431–1863)"
+},
+"Q494354": {
+"cs": null,
+"wiki": null
+},
+"Q5261548": {
+"cs": null,
+"wiki": null
+},
+"Q5306909": {
+"cs": null,
+"wiki": null
+},
+"Q5324": {
+"cs": null,
+"wiki": null
+},
+"Q5334383": {
+"cs": null,
+"wiki": null
+},
+"Q5362837": {
+"cs": null,
+"wiki": null
+},
+"Q542165": {
+"cs": null,
+"wiki": null
+},
+"Q5519387": {
+"cs": null,
+"wiki": null
+},
+"Q5551337": {
+"cs": null,
+"wiki": null
+},
+"Q55521": {
+"cs": null,
+"wiki": null
+},
+"Q55522": {
+"cs": null,
+"wiki": null
+},
+"Q55523": {
+"cs": null,
+"wiki": null
+},
+"Q5636647": {
+"cs": null,
+"wiki": null
+},
+"Q56376885": {
+"cs": null,
+"wiki": null
+},
+"Q5790": {
+"cs": null,
+"wiki": null
+},
+"Q581741": {
+"cs": null,
+"wiki": null
+},
+"Q582948": {
+"cs": null,
+"wiki": null
+},
+"Q584435": {
+"cs": null,
+"wiki": null
+},
+"Q5864743": {
+"cs": null,
+"wiki": null
+},
+"Q5866720": {
+"cs": null,
+"wiki": null
+},
+"Q606377": {
+"cs": null,
+"wiki": null
+},
+"Q6151113": {
+"cs": null,
+"wiki": null
+},
+"Q617219": {
+"cs": null,
+"wiki": null
+},
+"Q6412581": {
+"cs": null,
+"wiki": null
+},
+"Q6412614": {
+"cs": null,
+"wiki": null
+},
+"Q644979": {
+"cs": null,
+"wiki": null
+},
+"Q669317": {
+"cs": null,
+"wiki": null
+},
+"Q6806806": {
+"cs": null,
+"wiki": null
+},
+"Q6806847": {
+"cs": null,
+"wiki": null
+},
+"Q701273": {
+"cs": null,
+"wiki": null
+},
+"Q704278": {
+"cs": null,
+"wiki": null
+},
+"Q713393": {
+"cs": null,
+"wiki": null
+},
+"Q713397": {
+"cs": null,
+"wiki": null
+},
+"Q726798": {
+"cs": null,
+"wiki": null
+},
+"Q734867": {
+"cs": null,
+"wiki": null
+},
+"Q752431": {
+"cs": null,
+"wiki": null
+},
+"Q7636765": {
+"cs": null,
+"wiki": null
+},
+"Q770776": {
+"cs": null,
+"wiki": null
+},
+"Q844750": {
+"cs": null,
+"wiki": null
+},
+"Q844910": {
+"cs": null,
+"wiki": null
+},
+"Q847420": {
+"cs": null,
+"wiki": null
+},
+"Q856691": {
+"cs": null,
+"wiki": null
+},
+"Q877670": {
+"cs": null,
+"wiki": null
+},
+"Q892292": {
+"cs": null,
+"wiki": null
+},
+"Q911440": {
+"cs": null,
+"wiki": null
+},
+"Q918153": {
+"cs": null,
+"wiki": null
+},
+"Q940123": {
+"cs": null,
+"wiki": null
+},
+"Q97704156": {
+"cs": null,
+"wiki": null
+}
+}

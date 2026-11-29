@@ -1,0 +1,146 @@
+// Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
+// Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
+import { h } from './dom.js?v=d03780ad';
+
+export const ERY = [
+  {
+    rok: 117, titul: 'Římská říše',
+    text: 'Za císaře Trajána byla Římská říše největší ve svých dějinách – od Británie až po Mezopotámii. Na našem území tehdy žili germánští Markomani a Kvádové.',
+  },
+  {
+    rok: 800, titul: 'Karel Veliký',
+    text: 'O Vánocích roku 800 byl franský král Karel Veliký korunován císařem. Jeho říše zabírala velkou část západní a střední Evropy. U nás žili Slované. Na Blízkém východě vládl mocný Abbásovský chalífát.',
+  },
+  {
+    rok: 880, titul: 'Velká Morava',
+    text: 'Za knížete Svatopluka byla Velkomoravská říše nejmocnějším slovanským státem. Od roku 863 tu působili Konstantin (Cyril) a Metoděj, kteří přinesli slovanské písmo – hlaholici.',
+  },
+  {
+    rok: 1270, titul: 'Král železný a zlatý',
+    text: 'Přemysl Otakar II. vládl kromě Čech a Moravy i Rakousku, Štýrsku, Korutanům a Kraňsku – jeho země sahaly až k Jadranu. Mongolové tehdy ovládali obrovské území od Číny až po východní Evropu.',
+  },
+  {
+    rok: 1378, titul: 'Karel IV.',
+    text: 'Karel IV. byl českým králem a římským císařem a Praha byla jeho sídelním městem. Založil tu univerzitu (1348) a Nové Město a začal stavět Karlův most. Zemřel v roce 1378.',
+  },
+  {
+    rok: 1500, titul: 'Objevné plavby',
+    text: 'Kryštof Kolumbus doplul roku 1492 do Ameriky a Vasco da Gama roku 1498 do Indie. V Americe ještě vládly říše Inků a Aztéků. V Čechách vládl král Vladislav II. Jagellonský.',
+  },
+  {
+    rok: 1648, titul: 'Po třicetileté válce',
+    text: 'Vestfálský mír ukončil třicetiletou válku (1618–1648), která začala v Praze. České země patřily habsburské monarchii. Evropské státy zakládaly kolonie v Americe, Africe i Asii.',
+  },
+  {
+    rok: 1812, titul: 'Napoleon',
+    text: 'Francouzský císař Napoleon ovládl většinu Evropy a roku 1812 táhl na Rusko. Roku 1805 vyhrál bitvu tří císařů u Slavkova u Brna. České země byly součástí Rakouského císařství.',
+  },
+  {
+    rok: 1914, titul: 'Před první světovou válkou',
+    text: 'Velkou část světa ovládaly koloniální říše – Britské impérium bylo největší říší světa. Naše země patřily do Rakouska-Uherska. V létě 1914 začala první světová válka.',
+  },
+  {
+    rok: 1925, titul: 'Československo',
+    text: '28. října 1918 vzniklo Československo a jeho prvním prezidentem byl Tomáš Garrigue Masaryk. Po válce vznikly v Evropě i další nové státy, například Polsko a Jugoslávie.',
+  },
+  {
+    rok: 1960, titul: 'Studená válka',
+    text: 'Evropu rozdělovala železná opona: na západě demokratické státy, na východě státy ovládané Sovětským svazem – i Československo. Roku 1960, „roku Afriky“, získalo nezávislost 17 afrických zemí.',
+  },
+  {
+    rok: 1993, titul: 'Česko a Slovensko',
+    text: 'Sovětský svaz se na konci roku 1991 rozpadl na 15 států. 1. ledna 1993 se Československo pokojně rozdělilo na Česko a Slovensko.',
+  },
+];
+
+const PRAZDNE = { type: 'FeatureCollection', features: [] };
+const cislo = new Intl.NumberFormat('cs-CZ');
+export const rokText = (r) => (r < 0 ? `${-r} př. n. l.` : String(r));
+
+export class Dejiny {
+  /** @param {object} api – map, data(soubor), schovej(), obnov(), onZavri(), karta(f, rok) */
+  constructor(api) {
+    this.api = api;
+    this.map = api.map;
+    this.panel = document.getElementById('dejiny-panel');
+    this.otevreno = false;
+    this.era = null;
+  }
+
+  otevri(rok = 1914) {
+    if (!this.otevreno) {
+      this.otevreno = true;
+      this.panel.hidden = false;
+      document.body.classList.add('dejiny-otevrene');
+      this.api.schovej();
+    }
+    return this.ukaz(rok);
+  }
+
+  zavri() {
+    if (!this.otevreno) return;
+    this.otevreno = false;
+    this.panel.hidden = true;
+    document.body.classList.remove('dejiny-otevrene');
+    this.map.getSource('dejiny')?.setData(PRAZDNE);
+    this.api.obnov();
+  }
+
+  async ukaz(rok) {
+    const era = ERY.find((e) => e.rok === rok) || ERY[0];
+    this.era = era;
+    this.vykresli();
+    try {
+      const d = await this.api.data(`dejiny/${era.rok}.json`);
+      if (this.era !== era || !this.otevreno) return;
+      this.map.getSource('dejiny')?.setData(d);
+    } catch {
+      this.zprava.textContent = 'Mapu se nepodařilo načíst – zkontroluj připojení k internetu.';
+    }
+  }
+
+  vykresli() {
+    const era = this.era;
+    const i = ERY.indexOf(era);
+    this.zprava = h('p', { class: 'dejiny-text' }, era.text);
+    this.panel.replaceChildren(
+      h('div', { class: 'cas-hlava' },
+        h('strong', {}, '📜 Mapy minulosti'), h('span', {}, `rok ${rokText(era.rok)} · ${era.titul}`),
+        h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít mapy minulosti', onclick: () => this.api.onZavri() }, '×')),
+      h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Období' }, ...ERY.map((e) => h('button', {
+        type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.rok),
+      }, rokText(e.rok)))),
+      this.zprava,
+      h('div', { class: 'dejiny-ovladani' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY[i - 1].rok) }, '◀ Dřív'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.map.flyTo({ center: [15.5, 49.8], zoom: 4.6, pitch: 0, duration: 1600 }) }, '📍 Kde je Česko?'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY.length - 1, onclick: () => this.ukaz(ERY[i + 1].rok) }, 'Později ▶')),
+      h('p', { class: 'dejiny-zdroj' }, 'Hranice: Cliopatria (Seshat Global History Databank, CC BY 4.0) – kde se historici neshodnou, jsou jen přibližné.'));
+  }
+
+  // Kliknutí do mapy: karta státu z té doby.
+  klik(e) {
+    const vrstvy = ['dejiny-popisky', 'dejiny-risse', 'dejiny-plochy'].filter((l) => this.map.getLayer(l));
+    const b = 5;
+    const f = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: vrstvy })
+      .sort((a, c) => vrstvy.indexOf(a.layer.id) - vrstvy.indexOf(c.layer.id))[0];
+    if (!f) return;
+    let p = f.properties;
+    if (p.popisek) {
+      const plocha = this.map.querySourceFeatures('dejiny').find((x) => x.properties.id === p.id && !x.properties.popisek && !x.properties.risse);
+      if (plocha) p = plocha.properties;
+    }
+    this.api.karta(p, this.era.rok);
+  }
+}
+
+// Fakta do karty státu z minulosti.
+export function faktaDejin(p, rok) {
+  const od = rokText(p.od);
+  const doRoku = p.do >= 2024 ? 'dodnes' : rokText(p.do);
+  return [
+    ['V mapě je', p.risse ? 'říše složená z více zemí (čárkovaný obrys)' : 'samostatný stát nebo území'],
+    ['Období v těchto mapách', p.od === p.do ? od : `${od} – ${doRoku}`],
+    p.km2 ? [`Rozloha v roce ${rokText(rok)}`, `asi ${cislo.format(Math.round(p.km2 / 1000) * 1000)} km²`] : null,
+  ].filter(Boolean);
+}

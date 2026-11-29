@@ -1,0 +1,125 @@
+// Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
+// A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
+import { h } from './dom.js?v=d03780ad';
+
+const KLIC = 'globus-denik';
+const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
+
+function nacti() {
+  try { return JSON.parse(localStorage.getItem(KLIC) || '[]'); } catch { return []; }
+}
+
+export class Denik {
+  /** @param {object} api – map, onZmena() */
+  constructor(api) {
+    this.api = api;
+    this.map = api.map;
+    this.mista = nacti();
+  }
+
+  uloz() {
+    try { localStorage.setItem(KLIC, JSON.stringify(this.mista)); } catch { /* soukromé okno */ }
+    this.nakresli();
+    this.api.onZmena?.();
+  }
+
+  nakresli() {
+    this.map?.getSource('denik')?.setData({
+      type: 'FeatureCollection',
+      features: this.mista.map((m) => ({ type: 'Feature', properties: { id: m.id, n: m.n, druh: m.druh }, geometry: { type: 'Point', coordinates: m.bod } })),
+    });
+  }
+
+  pridej({ n, bod, druh, pozn = '' }) {
+    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const blizko = this.mista.find((m) => m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
+    if (blizko) Object.assign(blizko, { druh, pozn: pozn || blizko.pozn });
+    else this.mista.push({ id, n: n.slice(0, 60), bod: bod.map((x) => Math.round(x * 1e4) / 1e4), druh, pozn: pozn.slice(0, 140), datum: new Date().toISOString().slice(0, 10) });
+    this.uloz();
+  }
+
+  smaz(id) {
+    this.mista = this.mista.filter((m) => m.id !== id);
+    this.uloz();
+  }
+
+  najdi(id) { return this.mista.find((m) => m.id === id); }
+
+  // Tlačítka „Byl jsem tu / Chci se tam podívat“ do karty místa. `bod` může být i funkce, která polohu teprve zjistí.
+  tlacitka(n, bodNeboFunkce) {
+    const el = h('div', { class: 'denik-pridat' });
+    let bod = null;
+    const ukaz = () => {
+      const zapsano = this.mista.find((m) => m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
+      const pozn = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 140, placeholder: 'Poznámka (nepovinné): s kým, kdy, co se líbilo…', value: zapsano?.pozn || '' });
+      const zapis = (druh) => { this.pridej({ n, bod, druh, pozn: pozn.value.trim() }); ukaz(); };
+      el.replaceChildren(
+        h('p', { class: 'denik-nadpis' }, '📔 Můj deník', zapsano ? h('small', {}, zapsano.druh === 'byl' ? ' – tady jsi byl/a ✓' : ' – sem se chceš podívat ⭐') : null),
+        pozn,
+        h('div', { class: 'stitky' },
+          h('button', { type: 'button', class: `stitek${zapsano?.druh === 'byl' ? ' aktivni' : ''}`, onclick: () => zapis('byl') }, '✓ Byl/a jsem tu'),
+          h('button', { type: 'button', class: `stitek${zapsano?.druh === 'chci' ? ' aktivni' : ''}`, onclick: () => zapis('chci') }, '⭐ Chci se tam podívat'),
+          zapsano ? h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(zapsano.id); ukaz(); } }, '× Smazat z deníku') : null));
+    };
+    Promise.resolve(typeof bodNeboFunkce === 'function' ? bodNeboFunkce() : bodNeboFunkce).then((b) => {
+      bod = b;
+      if (bod) ukaz();
+    }).catch(() => {});
+    return el;
+  }
+
+  // Seznam do pasu.
+  seznam({ onMisto, onPridat }) {
+    const byl = this.mista.filter((m) => m.druh === 'byl').length;
+    return h('section', { class: 'pas-denik' },
+      h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)),
+      this.mista.length
+        ? h('ul', { class: 'denik-seznam' }, ...[...this.mista].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map((m) => h('li', {},
+          h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${m.druh === 'byl' ? '✓' : '⭐'} ${m.n}`),
+          m.pozn ? h('small', {}, ` – ${m.pozn}`) : null,
+          h('small', { class: 'denik-datum' }, ` ${new Date(m.datum).toLocaleDateString('cs-CZ')}`))))
+        : h('p', { class: 'poznamka' }, 'Zatím prázdný. V kartě státu nebo místa klikni na „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“.'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPridat }, '📍 Přidat místo kliknutím do mapy'));
+  }
+}
+
+// ---------------------------------------------------------------- přenos pasu (odkaz / QR kód)
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const zB64url = (t) => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+
+async function proud(bytes, Trida, format) {
+  const s = new Blob([bytes]).stream().pipeThrough(new Trida(format));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+
+// Data → krátký text do odkazu (zkomprimovaný, když to prohlížeč umí).
+export async function zabal(data) {
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  if (typeof CompressionStream === 'function') return `z${b64url(await proud(bytes, CompressionStream, 'deflate-raw'))}`;
+  return `j${b64url(bytes)}`;
+}
+export async function rozbal(text) {
+  const bytes = zB64url(text.slice(1));
+  const json = text[0] === 'z' ? await proud(bytes, DecompressionStream, 'deflate-raw') : bytes;
+  return JSON.parse(new TextDecoder().decode(json));
+}
+
+let qrP = null;
+export function qrKod(text) {
+  qrP ||= new Promise((ok, chyba) => {
+    if (window.qrcode) return ok(window.qrcode);
+    const s = document.createElement('script');
+    s.src = 'assets/vendor/qrcode/qrcode.min.js';
+    s.onload = () => ok(window.qrcode);
+    s.onerror = chyba;
+    document.head.append(s);
+  });
+  return qrP.then((qrcode) => {
+    const q = qrcode(0, 'L');
+    q.addData(text);
+    q.make();
+    return q.createSvgTag({ cellSize: 3, margin: 3, scalable: true });
+  });
+}
+
+export const velikostOdkazu = (url) => `${cislo.format(url.length / 1000)} tisíc znaků`;

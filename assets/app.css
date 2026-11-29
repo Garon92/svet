@@ -464,6 +464,21 @@ body.vyprava-otevrena .stav { display: none; }
 /* ------------------------------------------------------------------ kvíz: doplňky 2 */
 .kviz-foto { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; display: block; margin: 0 0 10px; background: #000; }
 .kviz-ikona { font-size: 40px; line-height: 1; flex: none; }
+/* Obrysy států, hymny a stopovačka */
+.kviz-ukol-sloupec { flex-direction: column; align-items: stretch; }
+.kviz-silueta { display: block; flex: none; width: 100%; height: clamp(110px, 22vh, 180px); margin: 2px 0 4px; }
+.kviz-silueta path { fill: #ffd45c; stroke: #fff3c4; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
+.kviz-hymna { width: 100%; height: 44px; margin: 2px 0 6px; }
+.stopy-seznam { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 6px; }
+.stopy-seznam li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--cara); font-size: 15px; font-weight: 650; }
+.stopy-seznam li small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-tlumeny); text-transform: uppercase; letter-spacing: 0.04em; }
+.stopy-seznam li.nova { animation: nova-stopa 0.6s ease-out; border-color: rgba(255, 176, 46, 0.7); }
+.stopa-ikona { font-size: 22px; flex: none; width: 28px; text-align: center; }
+@keyframes nova-stopa { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.papousek-obal { pointer-events: none; }
+.papousek { font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); animation: papousek 1.8s ease-in-out infinite; }
+@keyframes papousek { 50% { transform: translateY(-6px) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .papousek, .stopy-seznam li.nova { animation: none; } }
 .kviz-vyzva { font-weight: 700; color: var(--zluta); }
 .tlacitko-vyzva {
   margin-top: 12px; width: 100%; border: 1px dashed rgba(255, 207, 90, 0.6); background: rgba(255, 207, 90, 0.08);
@@ -533,3 +548,120 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .pas-odznak strong { font-size: 13.5px; }
 .pas-odznak small { font-size: 11.5px; color: var(--text-tlumeny); line-height: 1.3; }
 .pas-pata { margin-top: 18px; font-size: 12.5px; }
+
+/* ------------------------------------------------------------------ otázka dne */
+.den-tlacitko {
+  margin-left: auto; position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
+  border-radius: 999px; border: 1px solid rgba(255, 207, 90, 0.5); background: rgba(255, 207, 90, 0.1); font-size: 13px; font-weight: 700;
+}
+.den-tlacitko:hover { border-color: var(--zluta); }
+.den-serie { font-size: 12.5px; color: var(--zluta); }
+.den-tecka { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--cervena); box-shadow: 0 0 0 2px var(--panel-plny); }
+@media (max-width: 520px) { .den-popisek { display: none; } }
+.dialog-den { width: min(540px, calc(100vw - 24px)); }
+.den-telo { padding: 4px 22px 22px; overflow: auto; }
+.den-otazka { font-size: 21px; margin: 6px 0 14px; line-height: 1.3; }
+.den-vlajka { display: block; margin: 8px auto 6px; }
+.den-zprava { font-size: 15px; line-height: 1.45; margin: 12px 0 8px; }
+.dialog-hlava .den-serie-text { color: var(--zluta); font-weight: 650; }
+.kviz-moznosti.dve { grid-template-columns: 1fr 1fr; }
+
+/* ------------------------------------------------------------------ počasí a podnebí */
+.podnebi:empty { display: none; }
+.podnebi { margin: 14px 0 6px; padding: 12px 12px 6px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.podnebi h3 { margin: 0 0 6px; font-size: 15px; }
+.pocasi-ted { margin: 0 0 6px; font-size: 14.5px; display: flex; align-items: center; gap: 6px; }
+.pocasi-ted:empty { display: none; }
+.pocasi-ikona { font-size: 22px; }
+.podnebi-typ { margin: 0 0 4px; font-size: 13.5px; color: var(--text-tlumeny); }
+.podnebi-typ strong { color: var(--text); }
+.diagram-podnebi { display: block; width: 100%; height: auto; margin: 4px 0 2px; }
+.diagram-podnebi .mriz { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+.diagram-podnebi .mriz.nula { stroke: rgba(255, 255, 255, 0.35); stroke-dasharray: 3 3; }
+.diagram-podnebi .osa-t { fill: #ff9a8a; font-size: 10px; }
+.diagram-podnebi .osa-p { fill: #7fd3ff; font-size: 10px; }
+.diagram-podnebi .mesic { fill: var(--text-tlumeny); font-size: 10.5px; font-weight: 700; }
+.diagram-podnebi .sloupec { fill: rgba(88, 196, 255, 0.55); }
+.diagram-podnebi .teplota { fill: none; stroke: #ff6b5a; stroke-width: 2.5; stroke-linejoin: round; }
+.diagram-podnebi .teplota-bod { fill: #ff6b5a; stroke: #1a1010; stroke-width: 1; }
+.podnebi-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 4px; font-size: 12px; color: var(--text-tlumeny); }
+.podnebi-legenda .leg-p::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(88, 196, 255, 0.7); margin-right: 5px; }
+.podnebi-legenda .leg-t::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: #ff6b5a; margin-right: 5px; vertical-align: middle; }
+
+/* ------------------------------------------------------------------ mapy minulosti */
+.dejiny-panel { width: min(640px, calc(100vw - 2 * var(--okraj))); }
+.dejiny-ery { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 6px; }
+.dejiny-era { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: 12.5px; font-weight: 700; }
+.dejiny-era[aria-checked="true"] { background: rgba(255, 207, 90, 0.2); border-color: var(--zluta); color: var(--zluta); }
+.dejiny-text { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
+.dejiny-ovladani { display: flex; flex-wrap: wrap; gap: 6px; }
+.dejiny-ovladani .tlacitko-sekundarni { margin: 0; }
+.dejiny-zdroj { margin: 8px 0 0; font-size: 11px; color: var(--text-tlumeny); }
+.vypravy-nadpis { margin: 14px 0 6px; font-size: 15px; }
+
+/* ------------------------------------------------------------------ Měsíc a Mars */
+.planeta-fakta { margin: 4px 0 8px; }
+.planeta-mista { margin: 6px 0 2px; max-height: 128px; overflow: auto; }
+.popis-mista { font-size: 15px; line-height: 1.5; }
+.planeta-detail { margin: 2px 0 6px; }
+.planeta-detail summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--akcent); padding: 4px 0; }
+
+/* ------------------------------------------------------------------ tematické mapy */
+.tema-vyber { width: 100%; height: 38px; margin: 2px 0 6px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-plny); font-size: 14px; }
+.legenda-tema .legenda-polozka { cursor: default; }
+.legenda-tema small { color: var(--text-tlumeny); font-weight: 500; }
+.legenda-tema { margin-left: 0; }
+
+/* ------------------------------------------------------------------ zeměpisná síť */
+.souradnice {
+  position: fixed; right: calc(var(--okraj) + 56px); bottom: calc(var(--okraj) + 4px + env(safe-area-inset-bottom)); z-index: 4;
+  padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-planeta .souradnice { display: none; }
+@media (max-width: 899px) { .souradnice { right: auto; left: var(--okraj); bottom: calc(var(--okraj) + 64px + env(safe-area-inset-bottom)); } }
+
+/* ------------------------------------------------------------------ zvuky světa */
+.pozdrav { margin: 10px 0 4px; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pozdrav-text { font-size: 17px; font-weight: 700; color: var(--zluta); }
+.pozdrav small { color: var(--text-tlumeny); }
+.tlacitko-hlas.viditelne { display: inline-grid; place-items: center; }
+.zvuk-zvirete:empty { display: none; }
+.zvuk-zvirete { margin: 10px 0 6px; }
+.zvuk-zvirete p { margin: 0 0 4px; }
+.zvuk-zvirete audio { width: 100%; height: 40px; }
+
+/* ------------------------------------------------------------------ deník a přenos pasu */
+.denik-pridat { margin: 12px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255, 207, 90, 0.45); }
+.denik-nadpis { margin: 0 0 6px; font-weight: 700; }
+.denik-nadpis small { font-weight: 600; color: var(--zluta); }
+.denik-poznamka { width: 100%; height: 36px; margin: 0 0 6px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); font-size: 13.5px; }
+.stitek.aktivni { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); color: var(--zluta); }
+.pas-denik { margin-top: 14px; }
+.denik-seznam { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; }
+.denik-seznam li { font-size: 14px; }
+.denik-seznam small { color: var(--text-tlumeny); }
+.denik-datum { font-size: 11.5px; }
+.pas-prenos { margin: 16px 0 0; }
+.prenos { display: grid; gap: 10px; justify-items: stretch; }
+.prenos-qr { justify-self: center; width: min(340px, 78vw); background: #fff; border-radius: 12px; padding: 6px; }
+.prenos-qr svg { display: block; width: 100%; height: auto; }
+.denik-pridat:empty { display: none; }
+
+/* ------------------------------------------------------------------ tablet a dotyk */
+.diagram-podnebi { max-width: 440px; }
+@media (max-width: 1099px) {
+  /* Oznámení dole, ať nezakrývá hlavičku s tlačítky. */
+  .oznameni { top: auto; bottom: calc(var(--okraj) + 70px + env(safe-area-inset-bottom)); }
+  @keyframes oznameni { from { transform: translate(-50%, 30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+}
+@media (pointer: coarse) {
+  button, a, label, summary { -webkit-tap-highlight-color: transparent; }
+  .nastroj { height: 42px; }
+  .den-tlacitko { height: 40px; }
+  .zavrit { min-width: 40px; min-height: 40px; }
+  body.hlas-ok .tlacitko-hlas, .tlacitko-hlas.viditelne { width: 38px; height: 38px; }
+  .stitek { min-height: 38px; padding-inline: 12px; }
+  .kviz-volba, .kviz-moznost, .dejiny-era { min-height: 40px; }
+  .maplibregl-ctrl-group button { width: 38px; height: 38px; }
+  .prepinac { min-height: 40px; }
+}

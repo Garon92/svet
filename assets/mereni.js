@@ -116,6 +116,23 @@ function rotace(z, na) {
   };
 }
 
+const stredRingu = (ring) => {
+  const soucet = [0, 0, 0];
+  for (const p of ring) vektor(p).forEach((x, i) => { soucet[i] += x; });
+  return zVektoru(soucet);
+};
+
+// Hlavní části státu bez dalekých zámořských území (Francouzská Guyana, Réunion, Bouvetův ostrov…).
+// Vrací i střed největší části a její „poloměr“ v km.
+export function hlavniCasti(polygony) {
+  const nejvetsi = polygony.reduce((a, b) => (b[0].length > a[0].length ? b : a));
+  const stred = stredRingu(nejvetsi[0]);
+  let polomer = 0;
+  for (const p of nejvetsi[0]) polomer = Math.max(polomer, vzdalenost(stred, p));
+  const dosah = Math.max(1500, 2 * polomer);
+  return { stred, polomer, casti: polygony.filter((p) => p === nejvetsi || vzdalenost(stred, stredRingu(p[0])) <= dosah) };
+}
+
 export class Porovnani {
   constructor(map, { onStav } = {}) {
     this.map = map;
@@ -153,19 +170,10 @@ export class Porovnani {
   // sousedy kousek vedle. Obrys jde pak přetáhnout kamkoli. Vrací true, když je obrys nad Českem.
   ukaz(feature, nazev) {
     const g = feature.geometry;
-    const polygony = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    // Střed = průměr bodů největší části (na kouli, přes vektory).
-    const stredRingu = (ring) => {
-      const soucet = [0, 0, 0];
-      for (const p of ring) vektor(p).forEach((x, i) => { soucet[i] += x; });
-      return zVektoru(soucet);
-    };
-    const nejvetsi = polygony.reduce((a, b) => (b[0].length > a[0].length ? b : a));
-    this.stred = stredRingu(nejvetsi[0]);
-    // Zámořská území daleko od pevniny (Francouzská Guyana, Réunion, Bouvetův ostrov…) by při porovnání jen mátla.
-    const polomer = Math.max(...nejvetsi[0].map((p) => vzdalenost(this.stred, p)));
-    const dosah = Math.max(1500, 2 * polomer);
-    this.geometrie = polygony.filter((p) => p === nejvetsi || vzdalenost(this.stred, stredRingu(p[0])) <= dosah);
+    // Střed = průměr bodů největší části (na kouli, přes vektory); daleká zámořská území by při porovnání jen mátla.
+    const { stred, casti } = hlavniCasti(g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+    this.stred = stred;
+    this.geometrie = casti;
     this.nazev = nazev;
     const nadCeskem = vzdalenost(this.stred, CESKO) > 700;
     this.posun(nadCeskem ? CESKO : [this.stred[0] + 25, this.stred[1] - 5]);

@@ -1,0 +1,235 @@
+// Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
+// a série dní v řadě. Pamatuje si to prohlížeč.
+import { h } from './dom.js?v=d03780ad';
+import { mluv, tlacitkoHlas } from './hlas.js?v=d03780ad';
+
+const KLIC = 'globus-den';
+const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+const SVETADILY = {
+  evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie',
+};
+const cislo = new Intl.NumberFormat('cs-CZ');
+const dni = (n) => (n === 1 ? '1 den' : n >= 2 && n <= 4 ? `${n} dny` : `${n} dní`);
+
+const datum = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function vcera() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return datum(d);
+}
+// Náhoda podle data: z textu číslo (FNV-1a), z čísla posloupnost (mulberry32).
+function nahodaPro(text) {
+  let s = 2166136261;
+  for (const z of text) s = Math.imul(s ^ z.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const vyber = (rng, pole) => pole[Math.floor(rng() * pole.length)];
+function zamichej(rng, pole) {
+  const a = [...pole];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function vPolygonu(g, [x, y]) {
+  let uvnitr = false;
+  for (const polygon of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+    for (const ring of polygon) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) uvnitr = !uvnitr;
+      }
+    }
+  }
+  return uvnitr;
+}
+
+function nacti() {
+  try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; }
+}
+
+export class OtazkaDne {
+  /** @param {object} api – info(), data(soubor), ukazStat(id), ukazBod([lon, lat], zoom), onOdpoved(serie) */
+  constructor(api) {
+    this.api = api;
+    this.d = nacti();
+  }
+
+  uloz() {
+    try { localStorage.setItem(KLIC, JSON.stringify(this.d)); } catch { /* soukromé okno */ }
+  }
+
+  // Série platí, když byla odpověď dnes nebo včera (jinak už se přerušila).
+  get serie() { return this.d.posledni === datum() || this.d.posledni === vcera() ? this.d.serie || 0 : 0; }
+  get nejdelsi() { return this.d.nejdelsi || 0; }
+  get hotovo() { return this.d.dnes?.datum === datum(); }
+
+  // Připomenout jednou denně (vrací true jen poprvé za den).
+  pripomenout() {
+    if (this.hotovo || this.d.pripomenuto === datum()) return false;
+    this.d.pripomenuto = datum();
+    this.uloz();
+    return true;
+  }
+
+  // Dnešní otázka – pro stejné datum vždy stejná.
+  async otazka(den = datum()) {
+    if (this.cache?.den === den) return this.cache.otazka;
+    const rng = nahodaPro(`globus-${den}`);
+    const info = this.api.info();
+    const staty = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.length && (s.obyvatel || 0) >= 300_000)
+      .map(([id, s]) => ({ id, ...s }));
+    const druhy = ['mesto', 'vlajka', 'vetsi', 'lide', 'rekord', 'zvire', 'kraj'];
+    let otazka = null;
+    for (let pokus = 0; !otazka && pokus < 12; pokus++) {
+      otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
+    }
+    this.cache = { den, otazka };
+    return otazka;
+  }
+
+  async sestav(druh, rng, staty) {
+    const zKontinentu = (kont, bez) => staty.filter((s) => s.kont === kont && s.id !== bez);
+    if (druh === 'mesto' || druh === 'vlajka') {
+      const s = vyber(rng, druh === 'vlajka' ? staty.filter((x) => x.iso2) : staty);
+      const jine = zamichej(rng, zKontinentu(s.kont, s.id).filter((x) => (druh === 'vlajka' ? x.iso2 : x.mesta[0] !== s.mesta[0]))).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [s, ...jine]);
+      return druh === 'mesto'
+        ? {
+          text: `Jaké je hlavní město státu ${s.name}?`, moznosti: moznosti.map((x) => x.mesta[0]), spravne: moznosti.indexOf(s),
+          vysvetleni: `${s.mesta[0]} je hlavní město státu ${s.name}.`, stat: s.id,
+        }
+        : {
+          text: 'Čí je tahle vlajka?', vlajka: s.iso2, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(s),
+          vysvetleni: `Je to vlajka státu ${s.name}${s.mesta?.[0] ? ` – hlavní město ${s.mesta[0]}` : ''}.`, stat: s.id,
+        };
+    }
+    if (druh === 'vetsi' || druh === 'lide') {
+      const a = vyber(rng, staty);
+      const klic = druh === 'vetsi' ? 'rozloha' : 'obyvatel';
+      const b = vyber(rng, zKontinentu(a.kont, a.id).filter((x) => x[klic] && a[klic] && Math.max(x[klic], a[klic]) / Math.min(x[klic], a[klic]) >= 1.3));
+      if (!b) return null;
+      const moznosti = zamichej(rng, [a, b]);
+      const vitez = a[klic] > b[klic] ? a : b;
+      const hodnota = (s) => (druh === 'vetsi' ? `${cislo.format(Math.round(s.rozloha))} km²` : `${cislo.format(Math.round(s.obyvatel / 1000) * 1000)} lidí`);
+      return {
+        text: druh === 'vetsi' ? 'Který stát je větší?' : 'Ve kterém státě žije víc lidí?', moznosti: moznosti.map((x) => x.name),
+        spravne: moznosti.indexOf(vitez), vysvetleni: `${a.name}: ${hodnota(a)}, ${b.name}: ${hodnota(b)}.`, stat: vitez.id,
+      };
+    }
+    if (druh === 'rekord') {
+      const d = await this.api.data('rekordy.json');
+      const r = vyber(rng, d.features);
+      const stejne = d.features.filter((f) => f.properties.skupina === r.properties.skupina && f !== r);
+      const moznosti = zamichej(rng, [r, ...zamichej(rng, stejne).slice(0, 3)]);
+      const pp = r.properties;
+      return {
+        text: `Čím je výjimečné místo „${pp.misto}“?`, moznosti: moznosti.map((f) => f.properties.nazev), spravne: moznosti.indexOf(r),
+        vysvetleni: `${pp.misto}: ${pp.nazev.toLowerCase()} – ${pp.hodnota}.`, bod: r.geometry.coordinates, zoom: 5,
+      };
+    }
+    if (druh === 'zvire') {
+      const [z, geo] = await Promise.all([this.api.data('zvirata.json'), this.api.data('staty_hruby.json')]);
+      const info = this.api.info();
+      const zvirata = new Map();
+      for (const f of z.features) (zvirata.get(f.properties.name) || zvirata.set(f.properties.name, []).get(f.properties.name)).push(f);
+      const [jmeno, body] = vyber(rng, [...zvirata.entries()]);
+      // Na kterých světadílech zvíře žije (podle bodů v datech).
+      const staty = body.map((f) => geo.features.find((s) => {
+        const [w, so, e, n] = info[s.properties.id]?.bbox || [-180, -90, 180, 90];
+        const [x, y] = f.geometry.coordinates;
+        return x >= w && x <= e && y >= so && y <= n && vPolygonu(s.geometry, f.geometry.coordinates);
+      })?.properties.id);
+      const kontinenty = staty.map((id) => (id ? info[id]?.kont : null));
+      // Jen zvířata z jednoho světadílu a mimo státy na dvou světadílech – jinak by odpověď nebyla jednoznačná
+      // (medvěd hnědý žije v Evropě, Asii i Americe).
+      const spravny = kontinenty.find(Boolean);
+      if (!spravny || kontinenty.some((k) => k && k !== spravny) || staty.some((id) => ['RUS', 'KAZ', 'TUR', 'EGY', 'AZE', 'GEO'].includes(id))) return null;
+      const jine = zamichej(rng, Object.keys(SVETADILY).filter((k) => !kontinenty.includes(k))).slice(0, 3);
+      const moznosti = zamichej(rng, [spravny, ...jine]);
+      const f = body[kontinenty.indexOf(spravny)];
+      return {
+        text: `Na kterém světadílu žije ${f.properties.ikona} ${jmeno.toLowerCase()}?`, moznosti: moznosti.map((k) => SVETADILY[k]),
+        spravne: moznosti.indexOf(spravny), vysvetleni: `${jmeno}: ${f.properties.zije}.`, bod: f.geometry.coordinates, zoom: 3.5,
+      };
+    }
+    if (druh === 'kraj') {
+      const [m, p] = await Promise.all([this.api.data('cesko_mesta.json'), this.api.data('cesko_popisky.json')]);
+      const kraje = new Map(p.features.filter((f) => f.properties.vrstva === 'kraj').map((f) => [f.properties.id, f.properties.name]));
+      const mesto = vyber(rng, m.features.filter((f) => f.properties.kraj && f.properties.kraj !== 'CZ-10'));
+      const jine = zamichej(rng, [...kraje.keys()].filter((k) => k !== mesto.properties.kraj && k !== 'CZ-10')).slice(0, 3);
+      const moznosti = zamichej(rng, [mesto.properties.kraj, ...jine]);
+      return {
+        text: `Ve kterém kraji leží ${mesto.properties.name}?`, moznosti: moznosti.map((k) => kraje.get(k)), spravne: moznosti.indexOf(mesto.properties.kraj),
+        vysvetleni: `${mesto.properties.name} leží v kraji: ${kraje.get(mesto.properties.kraj)}.`, bod: mesto.geometry.coordinates, zoom: 8,
+      };
+    }
+    return null;
+  }
+
+  odpovez(i, o) {
+    if (this.hotovo) return;
+    const ok = i === o.spravne;
+    const dnes = datum();
+    const serie = this.d.posledni === vcera() ? (this.d.serie || 0) + 1 : 1;
+    Object.assign(this.d, {
+      posledni: dnes, serie, nejdelsi: Math.max(this.nejdelsi, serie), celkem: (this.d.celkem || 0) + 1,
+      spravne: (this.d.spravne || 0) + (ok ? 1 : 0), dnes: { datum: dnes, volba: i, ok },
+    });
+    this.uloz();
+    this.api.onOdpoved?.(serie, ok);
+  }
+
+  // Obsah dialogu s otázkou dne.
+  async vykresli(el, { onZavri }) {
+    const ted = new Date();
+    const hlava = (...navic) => h('div', { class: 'dialog-hlava' },
+      h('div', {}, h('h2', {}, `☀️ Otázka dne · ${ted.getDate()}. ${MESICE[ted.getMonth()]}`), ...navic),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít', onclick: onZavri }, '×')));
+    el.replaceChildren(hlava(h('p', {}, 'Chystám otázku…')));
+    const o = await this.otazka();
+    if (!o) {
+      el.replaceChildren(hlava(h('p', {}, 'Otázku se nepodařilo připravit – zkus to za chvíli.')));
+      return;
+    }
+    const serieText = () => (this.serie ? `🔥 Série: ${dni(this.serie)} v řadě` : 'Odpovídej každý den a sbírej sérii dní v řadě 🔥');
+    const stav = h('p', { class: 'den-serie-text' }, serieText());
+    const zprava = h('p', { class: 'den-zprava', 'aria-live': 'polite' });
+    const ukaz = h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', hidden: true,
+      onclick: () => { onZavri(); if (o.stat) this.api.ukazStat(o.stat); else if (o.bod) this.api.ukazBod(o.bod, o.zoom); },
+    }, '🌍 Ukázat na mapě');
+    const tlacitka = o.moznosti.map((text, i) => h('button', { type: 'button', class: 'kviz-moznost', onclick: () => vyhodnot(i) }, text));
+    const vyhodnot = (i, uzDrive = false) => {
+      if (!uzDrive) this.odpovez(i, o);
+      const ok = i === o.spravne;
+      tlacitka.forEach((b, j) => {
+        b.disabled = true;
+        if (j === o.spravne) b.classList.add('ok');
+        else if (j === i) b.classList.add('spatne');
+      });
+      zprava.replaceChildren(h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : 'Kdepak. '), o.vysvetleni);
+      stav.textContent = `${serieText()}. Zítra přijde nová otázka.`;
+      ukaz.hidden = false;
+      if (!uzDrive && ok) mluv(`Správně! ${o.vysvetleni}`);
+    };
+    el.replaceChildren(
+      hlava(stav),
+      h('div', { class: 'den-telo' },
+        o.vlajka ? h('img', { class: 'vlajka vlajka-velka den-vlajka', src: `data/vlajky/${o.vlajka}.png`, alt: 'Vlajka' }) : null,
+        h('h3', { class: 'den-otazka' }, o.text, tlacitkoHlas(h, o.text)),
+        h('div', { class: `kviz-moznosti${o.moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka),
+        zprava,
+        h('div', { class: 'kviz-tlacitka' }, ukaz)));
+    if (this.hotovo) vyhodnot(this.d.dnes.volba, true);
+  }
+}

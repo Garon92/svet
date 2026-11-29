@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=0b7787b1';
+import { h } from './dom.js?v=d03780ad';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -24,6 +24,9 @@ const ODZNAKY = [
   { id: 'vypravy', ikona: '🗺️', nazev: 'Velký průzkumník', popis: 'Dokonči všechny výpravy.', splneno: (s) => s.vypravyCelkem > 0 && s.vypravy >= s.vypravyCelkem },
   { id: 'foto', ikona: '📷', nazev: 'Bystré oko', popis: 'Ve fotokvízu se 10× trefi.', splneno: (s) => s.foto >= 10 },
   { id: 'rekordy', ikona: '🏅', nazev: 'Lovec rekordů', popis: 'Najdi v kvízu 10 rekordů Země.', splneno: (s) => s.rekordy >= 10 },
+  { id: 'serie-3', ikona: '🔥', nazev: 'Tři dny v řadě', popis: 'Odpověz na otázku dne tři dny po sobě.', splneno: (s) => s.serie >= 3 },
+  { id: 'serie-7', ikona: '📅', nazev: 'Celý týden', popis: 'Odpověz na otázku dne sedm dní po sobě.', splneno: (s) => s.serie >= 7 },
+  { id: 'serie-30', ikona: '🌟', nazev: 'Měsíc v kuse', popis: 'Odpověz na otázku dne třicet dní po sobě.', splneno: (s) => s.serie >= 30 },
 ];
 
 function nacti() {
@@ -35,7 +38,7 @@ function nacti() {
 }
 
 export class Pas {
-  /** @param {object} api – info() → údaje o státech, vypravyCelkem, onOdznak(odznak) */
+  /** @param {object} api – info() → údaje o státech, vypravyCelkem, serie() → nejdelší série otázek dne, onOdznak(odznak) */
   constructor(api) {
     this.api = api;
     this.d = nacti();
@@ -57,7 +60,7 @@ export class Pas {
     return {
       staty: staty.filter(([id]) => this.d.staty[id]).length, celkem: staty.length, kont,
       kraje: Object.keys(this.d.kraje).length, kvizy3: this.d.kvizy3, foto: this.d.foto, rekordy: this.d.rekordy,
-      vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0,
+      vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0, serie: this.api.serie?.() || 0,
     };
   }
 
@@ -109,8 +112,20 @@ export class Pas {
     return this.d.vypravy;
   }
 
+  // Sloučí pas z jiného zařízení: razítka a odznaky se sečtou (z data se vezme dřívější), počty se nezdvojí.
+  slouc(jiny) {
+    const d = this.d;
+    for (const [id, jak] of Object.entries(jiny?.staty || {})) d.staty[id] = Math.max(d.staty[id] || 0, jak);
+    for (const id of Object.keys(jiny?.kraje || {})) d.kraje[id] = 1;
+    for (const [id, datum] of Object.entries(jiny?.vypravy || {})) if (!d.vypravy[id] || datum < d.vypravy[id]) d.vypravy[id] = datum;
+    for (const k of ['kvizy3', 'foto', 'rekordy']) d[k] = Math.max(d[k] || 0, jiny?.[k] || 0);
+    for (const [id, datum] of Object.entries(jiny?.odznaky || {})) if (!d.odznaky[id] || datum < d.odznaky[id]) d.odznaky[id] = datum;
+    this.uloz();
+    this.zkontroluj();
+  }
+
   // Obsah dialogu s pasem.
-  vykresli(el, { onStat, onZavri }) {
+  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null }) {
     const info = this.api.info();
     const s = this.souhrn();
     const pocetOdznaku = ODZNAKY.filter((o) => this.d.odznaky[o.id]).length;
@@ -130,7 +145,8 @@ export class Pas {
       h('div', { class: 'dialog-hlava' },
         h('div', {},
           h('h2', {}, '🛂 Můj cestovatelský pas'),
-          h('p', {}, `Objeveno ${s.staty} ze ${s.celkem} států · ${s.kraje} ze 14 krajů Česka · ${pocetOdznaku} z ${ODZNAKY.length} odznaků. `,
+          h('p', {}, `Objeveno ${s.staty} ze ${s.celkem} států · ${s.kraje} ze 14 krajů Česka · ${pocetOdznaku} z ${ODZNAKY.length} odznaků`,
+            s.serie ? ` · nejdelší série otázek dne: ${s.serie} 🔥. ` : '. ',
             'Stát objevíš, když otevřeš jeho kartu nebo ho správně najdeš v kvízu.')),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít', onclick: onZavri }, '×'))),
       h('div', { class: 'pas-telo' },
@@ -140,14 +156,16 @@ export class Pas {
             class: `pas-odznak${this.d.odznaky[o.id] ? ' ziskany' : ''}`, title: o.popis,
           }, h('span', { class: 'pas-odznak-ikona', 'aria-hidden': 'true' }, this.d.odznaky[o.id] ? o.ikona : '🔒'),
           h('strong', {}, o.nazev), h('small', {}, this.d.odznaky[o.id] ? `Získáno ${new Date(this.d.odznaky[o.id]).toLocaleDateString('cs-CZ')}` : o.popis))))),
+        denik,
         ...radky,
+        onPrenos ? h('p', { class: 'pas-prenos' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení')) : null,
         h('p', { class: 'pas-pata' },
           h('button', {
             type: 'button', class: 'odkaz-tlacitko', onclick: () => {
               if (window.confirm('Opravdu smazat celý pas? Razítka i odznaky zmizí.')) {
                 this.d = { staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {} };
                 this.uloz();
-                this.vykresli(el, { onStat, onZavri });
+                this.vykresli(el, { onStat, onZavri, denik, onPrenos });
               }
             },
           }, 'Začít nový pas (smazat razítka)'))));
