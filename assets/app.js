@@ -1,10 +1,10 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, obloha, PODKLADY, TEMA, DATA } from './styl.js';
-import { Fotky, popisFotky } from './fotky.js';
-import { Hledani } from './hledani.js';
-import { Kviz } from './kviz.js';
-import { $, h } from './dom.js';
+import { vytvorStyl, obloha, PODKLADY, TEMA, DATA } from './styl.js?v=4f248ef2';
+import { Fotky, popisFotky } from './fotky.js?v=4f248ef2';
+import { Hledani } from './hledani.js?v=4f248ef2';
+import { Kviz } from './kviz.js?v=4f248ef2';
+import { $, h } from './dom.js?v=4f248ef2';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));

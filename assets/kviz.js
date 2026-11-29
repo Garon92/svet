@@ -3,7 +3,7 @@
 //   * Poznej stát – stát se zvýrazní, hráč vybere správný název ze čtyř možností.
 // Během kvízu jsou skryté názvy států a měst a podkladem je politická mapa.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js';
+import { h } from './dom.js?v=4f248ef2';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;

@@ -65,6 +65,8 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
   zobrazení a výřezy jsou v `tools/cartography_config.json`.
 
 Web nemá žádný build krok – `index.html` + `assets/` + `data/` + `mapy/` se servírují tak, jak jsou.
+Po změně skriptů nebo stylů v `assets/` spusť `python3 tools/verze.py` – doplní k odkazům verzi podle obsahu,
+aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti (GitHub Pages ji drží 10 minut).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
 ## Zdroje a licence
