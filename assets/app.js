@@ -593,7 +593,7 @@ function ukazNahled(m, oblast) {
 $('#stahnout').addEventListener('click', () => {
   const z = map?.getZoom() ?? 0;
   let sl = '07_Cely_svet';
-  if (map && z > 1.9) {
+  if (map && z > zoomCeleZeme() + 0.7) {
     const c = map.getCenter();
     let best = Infinity;
     for (const [k, o] of Object.entries(OBLASTI)) {
