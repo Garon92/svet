@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { DATA } from './styl.js?v=4f248ef2';
+import { dataUrl } from './styl.js?v=f9548c42';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -8,14 +8,18 @@ const DRUH = {
   ocean: ['oceán', 1], more: ['moře / záliv', 4], pohori: ['pohoří', 4], vrchol: ['hora', 5], jezero: ['jezero', 5],
   reka: ['řeka', 5], poust: ['poušť', 5], krajina: ['krajina', 6], ostrov: ['ostrov', 6], poloostrov: ['poloostrov', 6],
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
+  kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
+  nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3],
 };
 
 export class Hledani {
-  constructor({ input, seznam, info, onVyber }) {
+  /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
+  constructor({ input, seznam, info, onVyber, doplnky }) {
     this.input = input;
     this.seznam = seznam;
     this.info = info;
     this.onVyber = onVyber;
+    this.doplnky = doplnky;
     this.index = null;
     this.vysledky = [];
     this.aktivni = -1;
@@ -29,7 +33,7 @@ export class Hledani {
     if (this.index) return this.index;
     this.index = (async () => {
       const [labels, mesta, priroda, reky] = await Promise.all(
-        ['staty_popisky.json', 'mesta.json', 'priroda_popisky.json', 'reky_rejstrik.json'].map((f) => fetch(DATA + f).then((r) => r.json())),
+        ['staty_popisky.json', 'mesta.json', 'priroda_popisky.json', 'reky_rejstrik.json'].map((f) => fetch(dataUrl(f)).then((r) => r.json())),
       );
       const out = [];
       const add = (name, druh, lng, lat, extra = {}) => {
@@ -51,6 +55,13 @@ export class Hledani {
         add(f.properties.name, f.properties.vrstva, lng, lat, { vaha: -(f.properties.sr ?? 9), wiki: f.properties.wiki, vyska: f.properties.vyska });
       }
       for (const r of reky) add(r.name, 'reka', r.bod[0], r.bod[1], { vaha: -r.sr, wiki: r.wiki, bbox: r.bbox });
+      if (this.doplnky) {
+        try {
+          for (const e of await this.doplnky()) add(e.name, e.druh, e.lng, e.lat, e);
+        } catch (err) {
+          console.warn('hledání – doplňky', err);
+        }
+      }
       return out;
     })();
     return this.index;
@@ -74,7 +85,8 @@ export class Hledani {
       .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0))
       .map((x) => x.e)
       .filter((e) => {
-        const k = `${e.norm}|${e.popis}`;
+        // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou.
+        const k = `${e.norm}|${e.druh === 'reka' ? 'reka' : e.popis}`;
         if (videne.has(k)) return false;
         videne.add(k);
         return true;

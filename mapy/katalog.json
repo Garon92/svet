@@ -671,6 +671,57 @@
      "dpi": 300
     }
    ]
+  },
+  {
+   "slozka": "08_Cesko",
+   "nazev": "Česko",
+   "mapy": [
+    {
+     "cislo": "05",
+     "druh": "slepa_mapa",
+     "nazev": "Slepá mapa",
+     "popis": "Kraje, řeky, nádrže a tečky krajských měst – bez názvů.",
+     "verze": 1,
+     "png": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v1.png",
+     "png_mb": 1.2,
+     "pdf": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v1_A4.pdf",
+     "pdf_mb": 1.2,
+     "nahled": "mapy/nahledy/08_Cesko_05_slepa_mapa_v1_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_05_slepa_mapa_v1_v.jpg",
+     "px": "3600 × 2400",
+     "dpi": 300
+    },
+    {
+     "cislo": "06",
+     "druh": "obrysova_mapa",
+     "nazev": "Obrysová mapa",
+     "popis": "Jen obrysy krajů – k vybarvení.",
+     "verze": 1,
+     "png": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v1.png",
+     "png_mb": 0.7,
+     "pdf": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v1_A4.pdf",
+     "pdf_mb": 0.7,
+     "nahled": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v1_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v1_v.jpg",
+     "px": "3600 × 2400",
+     "dpi": 300
+    },
+    {
+     "cislo": "07",
+     "druh": "slepa_mapa_vyskova",
+     "nazev": "Slepá mapa s výškami",
+     "popis": "Barvy podle nadmořské výšky, řeky a nádrže – k učení hor a nížin.",
+     "verze": 1,
+     "png": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v1.png",
+     "png_mb": 3.7,
+     "pdf": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v1_A4.pdf",
+     "pdf_mb": 3.7,
+     "nahled": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v1_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v1_v.jpg",
+     "px": "3600 × 2400",
+     "dpi": 300
+    }
+   ]
   }
  ]
 }

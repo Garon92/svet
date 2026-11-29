@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
-  <meta name="description" content="Interaktivní 3D glóbus s českými názvy států, hlavních měst, řek, pohoří a moří. Fotky z Wikimedia Commons, články z Wikipedie a mapy i slepé mapy ke stažení pro tisk.">
+  <meta name="description" content="Interaktivní 3D glóbus s českými názvy států, hlavních měst, řek, pohoří a moří, podrobné Česko s kraji, kvíz, živá Země, fotky z Wikimedia Commons a mapy i slepé mapy ke stažení pro tisk.">
   <meta name="theme-color" content="#050a14">
   <meta property="og:title" content="Glóbus – atlas světa česky">
   <meta property="og:description" content="3D glóbus s českými názvy, fotkami z celého světa a mapami ke stažení.">
   <link rel="icon" href="assets/ikona.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=4f248ef2">
+  <link rel="stylesheet" href="assets/app.css?v=f9548c42">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <script type="module" src="assets/app.js?v=4f248ef2"></script>
+  <script type="module" src="assets/app.js?v=f9548c42"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -21,6 +21,7 @@
     <symbol id="i-otacet" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-zeme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-kviz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-tisk" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-hledat" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -67,6 +68,9 @@
     <button id="kviz-tlacitko" class="panel tlacitko-kviz" type="button" title="Kvíz – slepá mapa">
       <svg aria-hidden="true"><use href="#i-kviz"/></svg><span>Kvíz</span>
     </button>
+    <button id="tisk-tlacitko" class="panel tlacitko-kulate" type="button" title="Vytisknout tento výřez (slepá mapa, pracovní list)" aria-label="Vytisknout tento výřez">
+      <svg aria-hidden="true"><use href="#i-tisk"/></svg>
+    </button>
     <button id="otacet" class="panel tlacitko-kulate" type="button" aria-pressed="true" title="Otáčet Zemí" aria-label="Otáčet Zemí">
       <svg aria-hidden="true"><use href="#i-otacet"/></svg>
     </button>
@@ -90,8 +94,36 @@
     <div id="stahovani-zalozky" class="zalozky" role="tablist" aria-label="Oblast"></div>
     <div id="stahovani-mapy" class="mapy-mrizka"></div>
     <div class="dialog-pata">
-      <button id="stahovani-ukazat" class="tlacitko-sekundarni" type="button">Ukázat na glóbu</button>
+      <div class="dialog-pata-tlacitka">
+        <button id="stahovani-ukazat" class="tlacitko-sekundarni" type="button">Ukázat na glóbu</button>
+        <button id="stahovani-vlastni" class="tlacitko-sekundarni" type="button">🖨 Vlastní výřez k tisku…</button>
+      </div>
       <p>Mapy: Natural Earth (public domain), vlajky flagcdn.com, koláže vytvořené AI. Tisk: celý obrázek bez ořezu.</p>
+    </div>
+  </dialog>
+
+  <dialog id="tisk" class="dialog dialog-tisk" aria-labelledby="tisk-nadpis">
+    <div class="dialog-hlava">
+      <div>
+        <h2 id="tisk-nadpis">Vytisknout tento výřez</h2>
+        <p>Z toho, co je teď vidět na glóbu, udělám mapu na <strong>A4 na šířku</strong> – slepou mapu, mapu s názvy,
+          nebo <strong>pracovní list</strong> s čísly (v PDF je pak i list k doplnění a řešení).</p>
+      </div>
+      <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
+    </div>
+    <div class="tisk-telo">
+      <div id="tisk-volby" class="tisk-volby"></div>
+      <div class="tisk-nahled">
+        <canvas id="tisk-nahled" width="702" height="496" aria-label="Náhled mapy k tisku"></canvas>
+        <p id="tisk-stav" class="tisk-stav" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="dialog-pata">
+      <p>Tip: nejdřív na glóbu nastav výřez (třeba Česko a sousedy) a pak klikni na tlačítko s tiskárnou.</p>
+      <div class="dialog-pata-tlacitka">
+        <button id="tisk-png" class="tlacitko-sekundarni" type="button">Stáhnout PNG</button>
+        <button id="tisk-pdf" class="tlacitko-start" type="button">Stáhnout PDF na A4</button>
+      </div>
     </div>
   </dialog>
 

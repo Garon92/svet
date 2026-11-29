@@ -340,7 +340,214 @@ def png_to_a4_pdf(png_path: Path, pdf_path: Path, title: str):
 
 
 NAZEV = {'europe': 'Evropa', 'africa': 'Afrika', 'asia': 'Asie', 'north_america': 'Severní Amerika',
-         'south_america': 'Jižní Amerika', 'oceania': 'Austrálie a Oceánie', 'world': 'Celý svět'}
+         'south_america': 'Jižní Amerika', 'oceania': 'Austrálie a Oceánie', 'world': 'Celý svět', 'cesko': 'Česko'}
+
+
+# --------------------------------------------------------------------------- Česko
+CESKO = {
+    'folder': '08_Cesko', 'key': 'cesko', 'latitude': 49.8, 'longitude': 15.45,
+    'proj': '+proj=laea +lat_0=49.8 +lon_0=15.45 +datum=WGS84 +units=m +no_defs',
+    'extent': [-275000, 275000, -183333, 183333],
+}
+DEM_ZOOM = 9
+DEM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
+# Barvy výškopisu jako ve školním atlase: nížiny zeleně, vrchoviny žlutohnědě, hory hnědě.
+VYSKY = [(100, (92, 160, 96)), (200, (150, 196, 112)), (350, (212, 222, 142)), (500, (238, 216, 146)),
+         (700, (222, 174, 108)), (900, (198, 136, 84)), (1200, (164, 104, 72)), (1600, (128, 82, 62))]
+LEGENDA = [('do 200 m', 150), ('200–500 m', 350), ('500–1 000 m', 750), ('nad 1 000 m', 1250)]
+
+
+def dem_mozaika(w, s, e, n):
+    """Výškopis z Terrarium dlaždic (AWS, volně dostupné) – mozaika v pixelech Web Mercatoru."""
+    import io
+    import urllib.request
+    zdroj = TOOLS / 'zdroje' / 'cesko' / 'dem'
+    zdroj.mkdir(parents=True, exist_ok=True)
+    k = 2 ** DEM_ZOOM
+
+    def tile_xy(lon, lat):
+        x = (lon + 180) / 360 * k
+        y = (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2 * k
+        return x, y
+    x0, y0 = (int(v) for v in tile_xy(w, n))
+    x1, y1 = (int(v) for v in tile_xy(e, s))
+    mozaika = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256), dtype=np.float32)
+    for tx in range(x0, x1 + 1):
+        for ty in range(y0, y1 + 1):
+            cesta = zdroj / f'{DEM_ZOOM}_{tx}_{ty}.png'
+            if not cesta.exists():
+                req = urllib.request.Request(DEM_URL.format(z=DEM_ZOOM, x=tx, y=ty), headers={'User-Agent': build_data.wikidata.UA})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    cesta.write_bytes(r.read())
+            rgb = np.asarray(Image.open(io.BytesIO(cesta.read_bytes())).convert('RGB'), dtype=np.float32)
+            vyska = rgb[..., 0] * 256 + rgb[..., 1] + rgb[..., 2] / 256 - 32768
+            mozaika[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = vyska
+    return mozaika, x0 * 256, y0 * 256, k * 256
+
+
+def vyskopis(proj, w, h, mozaika, ox, oy, svet):
+    """Nadmořská výška pro každý pixel výstupu (bilineárně z mozaiky)."""
+    xs = (np.arange(w) + 0.5 - w / 2) / (proj.scale / SS) + proj.cx
+    ys = proj.cy - (np.arange(h) + 0.5 - h / 2) / (proj.scale / SS)
+    X, Y = np.meshgrid(xs, ys)
+    lon, lat = Transformer.from_crs(proj.tr.target_crs, 'EPSG:4326', always_xy=True).transform(X, Y)
+    px = (lon + 180) / 360 * svet - ox
+    py = (1 - np.log(np.tan(np.radians(lat)) + 1 / np.cos(np.radians(lat))) / np.pi) / 2 * svet - oy
+    x0 = np.clip(np.floor(px).astype(int), 0, mozaika.shape[1] - 2)
+    y0 = np.clip(np.floor(py).astype(int), 0, mozaika.shape[0] - 2)
+    fx = np.clip(px - x0, 0, 1)
+    fy = np.clip(py - y0, 0, 1)
+    m = mozaika
+    return ((m[y0, x0] * (1 - fx) + m[y0, x0 + 1] * fx) * (1 - fy) + (m[y0 + 1, x0] * (1 - fx) + m[y0 + 1, x0 + 1] * fx) * fy)
+
+
+def barvy_vysek(vyska):
+    out = np.zeros(vyska.shape + (3,), dtype=np.float32)
+    meze = [v for v, _ in VYSKY]
+    for c in range(3):
+        out[..., c] = np.interp(vyska, meze, [b[c] for _, b in VYSKY])
+    return out
+
+
+def stin(vyska, metru_na_px, prevyseni=2.2):
+    """Stínovaný reliéf (světlo od severozápadu)."""
+    dy, dx = np.gradient(vyska * prevyseni, metru_na_px)
+    sklon = np.arctan(np.hypot(dx, dy))
+    smer = np.arctan2(-dx, dy)
+    zenit, azimut = math.radians(45), math.radians(315)
+    hs = np.cos(zenit) * np.cos(sklon) + np.sin(zenit) * np.sin(sklon) * np.cos(azimut - smer)
+    return np.clip(hs, 0, 1)
+
+
+def carkovane(d, body, barva, sirka, carka, mezera):
+    """PIL neumí přerušované čáry – nakreslí je po kouscích."""
+    zbyva, kreslim = carka, True
+    for (x1, y1), (x2, y2) in zip(body, body[1:]):
+        delka = math.hypot(x2 - x1, y2 - y1)
+        pozice = 0.0
+        while pozice < delka:
+            krok = min(zbyva, delka - pozice)
+            if kreslim:
+                t1, t2 = pozice / delka, (pozice + krok) / delka
+                d.line([(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1), (x1 + (x2 - x1) * t2, y1 + (y2 - y1) * t2)], fill=barva, width=sirka)
+            pozice += krok
+            zbyva -= krok
+            if zbyva <= 0:
+                kreslim = not kreslim
+                zbyva = carka if kreslim else mezera
+
+
+def render_cesko(cz, countries, styl, dem=None):
+    """Tři mapy Česka: slepá (kraje, řeky, krajská města), obrysová (kraje k vybarvení)
+    a slepá s výškopisem (barvy podle nadmořské výšky, řeky, nádrže)."""
+    proj = Projekce(CESKO)
+    print(f'  08_Cesko – {styl}', flush=True)
+    cesko = shape(cz['obrys']['features'][0]['geometry'])
+    m_cz = mask_from([pp for part in polygon_parts(cesko) if (pp := project_polygon(part, proj)) is not None])
+    rgb = np.empty((H2, W2, 3), dtype=np.uint8)
+    rgb[:] = (234, 234, 231) if styl != 'obrys' else (240, 240, 240)
+    if styl == 'vysky':
+        mozaika, ox, oy, svet = dem
+        v = vyskopis(proj, W, H, mozaika, ox, oy, svet)
+        barvy = barvy_vysek(v) * (0.62 + 0.38 * stin(v, 1 / (proj.scale / SS)))[..., None]
+        velke = np.asarray(Image.fromarray(np.clip(barvy, 0, 255).astype(np.uint8)).resize((W2, H2), Image.BILINEAR))
+        rgb[m_cz] = velke[m_cz]
+    else:
+        rgb[m_cz] = (255, 255, 255)
+    img = Image.fromarray(rgb)
+    d = ImageDraw.Draw(img)
+
+    # Sousední státy: jen hranice mezi nimi, světle. Úseky podél Česka vynechat – hranice Natural Earth
+    # vede kousek vedle hranice z OSM a byla by z toho dvojitá čára.
+    kolem = cesko.buffer(0.03)
+    for f, g in countries:
+        if f['properties']['ADM0_A3'] == 'CZE' or not g.intersects(kolem.buffer(1.5)):
+            continue
+        cary = g.boundary.difference(kolem)
+        for part in getattr(cary, 'geoms', [cary]):
+            if part.is_empty or part.geom_type != 'LineString':
+                continue
+            for run in line_runs(np.asarray(part.coords), proj):
+                d.line(run, fill=(170, 170, 170), width=3 * SS // 2 + 1, joint='curve')
+
+    if styl != 'obrys':
+        for f in cz['vody']['features']:
+            for part in polygon_parts(shape(f['geometry'])):
+                pp = project_polygon(part, proj)
+                if pp is not None and not pp.is_empty:
+                    d.polygon([tuple(q) for q in pp.exterior.coords], fill=(190, 222, 244), outline=(60, 130, 190))
+        for f in sorted(cz['reky']['features'], key=lambda f: -f['properties']['r']):
+            r = f['properties']['r']
+            if styl == 'vysky' and r == 3:
+                continue
+            g = shape(f['geometry'])
+            sirka = {1: 6, 2: 4, 3: 3}[r] * SS // 2 + 1
+            for part in getattr(g, 'geoms', [g]):
+                for run in line_runs(np.asarray(part.coords), proj):
+                    d.line(run, fill=(40, 120, 200), width=sirka, joint='curve')
+
+    if styl != 'vysky':
+        for f in cz['hranice']['features']:
+            g = shape(f['geometry'])
+            for part in getattr(g, 'geoms', [g]):
+                for run in line_runs(np.asarray(part.coords), proj):
+                    if styl == 'obrys':
+                        d.line(run, fill=(40, 40, 40), width=5 * SS // 2 + 1, joint='curve')
+                    else:
+                        carkovane(d, run, (110, 110, 110), 4 * SS // 2 + 1, 18 * SS, 10 * SS)
+    for ring in rings(cesko):
+        for run in line_runs(ring, proj):
+            d.line(run, fill=(30, 30, 30), width=(8 if styl == 'obrys' else 7) * SS // 2 + 1, joint='curve')
+
+    if styl != 'obrys':
+        for f in cz['mesta']['features']:
+            p = f['properties']
+            if p['typ'] == 'mesto':
+                continue
+            pts, ok = proj([f['geometry']['coordinates']])
+            x, y = pts[0]
+            r = (13 if p['typ'] == 'hl' else 10) * SS
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255), outline=(25, 25, 25), width=3 * SS)
+            if p['typ'] == 'hl':
+                r2 = 5 * SS
+                d.ellipse((x - r2, y - r2, x + r2, y + r2), fill=(25, 25, 25))
+
+    if styl == 'vysky':
+        # Legenda výšek (čísla nejsou názvy – slepá mapa zůstává slepá).
+        from PIL import ImageFont
+        try:
+            pismo = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 26 * SS)
+        except OSError:
+            pismo = ImageFont.load_default()
+        x0, y0 = (M + 40) * SS, (H - M - 40 - 4 * 52) * SS
+        d.rounded_rectangle((x0 - 20 * SS, y0 - 20 * SS, x0 + 300 * SS, y0 + 4 * 52 * SS + 6 * SS), radius=14 * SS, fill=(255, 255, 255), outline=(190, 190, 190), width=2 * SS)
+        for i, (text, vyska) in enumerate(LEGENDA):
+            barva = tuple(int(c) for c in barvy_vysek(np.array([vyska], dtype=np.float32))[0])
+            y = y0 + i * 52 * SS
+            d.rectangle((x0, y, x0 + 60 * SS, y + 36 * SS), fill=barva, outline=(120, 120, 120), width=SS)
+            d.text((x0 + 76 * SS, y + 4 * SS), text, fill=(40, 40, 40), font=pismo)
+
+    d.rectangle((0, 0, W2 - 1, H2 - 1), outline=(255, 255, 255), width=M * SS)
+    d.rectangle(((M - 10) * SS, (M - 10) * SS, (W - M + 9) * SS, (H - M + 9) * SS), outline=(190, 190, 190), width=2 * SS)
+    return img.resize((W, H), Image.LANCZOS)
+
+
+def main_cesko():
+    print('Česko…', flush=True)
+    data = ROOT / 'data'
+    cz = {k: json.loads((data / f'cesko_{s}.json').read_text()) for k, s in
+          (('obrys', 'obrys'), ('hranice', 'hranice_kraju'), ('reky', 'reky'), ('vody', 'vody'), ('mesta', 'mesta'))}
+    countries = [(f, shape(f['geometry'])) for f in build_data.staty_geometrie()]
+    folder = ROOT / 'mapy' / CESKO['folder']
+    folder.mkdir(parents=True, exist_ok=True)
+    dem = dem_mozaika(11.5, 48.2, 19.5, 51.4)
+    for styl, soubor, druh in (('slepa', '05_slepa_mapa_v1', 'Slepá mapa'), ('obrys', '06_obrysova_mapa_v1', 'Obrysová mapa'),
+                               ('vysky', '07_slepa_mapa_vyskova_v1', 'Slepá mapa s výškami')):
+        img = render_cesko(cz, countries, styl, dem if styl == 'vysky' else None)
+        png = folder / f"{CESKO['folder']}_{soubor}.png"
+        img.save(png, dpi=(300, 300), compress_level=9)
+        png_to_a4_pdf(png, png.with_name(png.stem + '_A4.pdf'), f'{druh} – Česko')
+        print(f'    {png.name}: {png.stat().st_size / 1e6:.1f} MB', flush=True)
 
 
 def main():
@@ -355,6 +562,10 @@ def main():
                        for r in CFG['regions']},
     }
     keys = sys.argv[1:]
+    if not keys or 'cesko' in keys:
+        main_cesko()
+        if keys == ['cesko']:
+            return
     for region in CFG['regions']:
         if keys and region['key'] not in keys:
             continue

@@ -4,6 +4,7 @@ Výsledky se ukládají do tools/wikidata_cs.json, takže opakovaný build fungu
 i bez sítě a je reprodukovatelný. Data z Wikidat jsou CC0.
 """
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -120,6 +121,114 @@ def country_facts(qids, cache_path: Path):
     if todo:
         cache_path.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=0))
     return cache
+
+
+def _qid(uri):
+    return uri.rsplit('/', 1)[1]
+
+
+def _soubor_commons(uri):
+    """http://commons.wikimedia.org/wiki/Special:FilePath/Czech%20anthem.ogg → 'Czech anthem.ogg'."""
+    return urllib.parse.unquote(uri.rsplit('/', 1)[1]).replace('_', ' ')
+
+
+def _aktualni(rows):
+    """Řádky podle položky; když má položka preferované hodnoty, nechá jen ty."""
+    out = {}
+    for r in rows:
+        q = _qid(r['item']['value'])
+        pref = r['rank']['value'].endswith('PreferredRank')
+        out.setdefault(q, []).append((pref, r))
+    return {q: [r for p, r in vals if p or not any(pp for pp, _ in vals)] for q, vals in out.items()}
+
+
+def country_extra(qids, cache_path: Path):
+    """Úřední jazyky, měna, nejvyšší bod a hymna (i s nahrávkou z Wikimedia Commons)."""
+    cache = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    todo = sorted({q for q in qids if q and q not in cache})
+    nazev = '''OPTIONAL {{ ?v rdfs:label ?cs FILTER(LANG(?cs) = "cs") }}
+               OPTIONAL {{ ?v rdfs:label ?en FILTER(LANG(?en) = "en") }}'''
+    for i in range(0, len(todo), 100):
+        chunk = todo[i:i + 100]
+        values = ' '.join(f'wd:{q}' for q in chunk)
+        dotazy = {}
+        for klic, prop, navic in (('jazyky', 'P37', ''), ('meny', 'P38', ''),
+                                   ('hymna', 'P85', 'OPTIONAL { ?v wdt:P51 ?audio }'),
+                                   ('vrchol', 'P610', 'OPTIONAL { ?v wdt:P2044 ?el }')):
+            dotazy[klic] = _aktualni(sparql(f'''
+                SELECT ?item ?v ?cs ?en ?rank ?audio ?el WHERE {{
+                  VALUES ?item {{ {values} }}
+                  ?item p:{prop} ?st . ?st ps:{prop} ?v ; wikibase:rank ?rank .
+                  FILTER(?rank != wikibase:DeprecatedRank)
+                  FILTER NOT EXISTS {{ ?st pq:P582 ?konec }}
+                  {navic}
+                  {nazev.format()}
+                }}'''))
+            time.sleep(1)
+
+        def jm(r):
+            return (r.get('cs') or r.get('en') or {}).get('value')
+        for q in chunk:
+            d = {'jazyky': [], 'meny': [], 'hymna': None, 'vrchol': None}
+            for klic in ('jazyky', 'meny'):
+                d[klic] = list(dict.fromkeys(n for n in (jm(r) for r in dotazy[klic].get(q, [])) if n))[:6]
+            h = dotazy['hymna'].get(q)
+            if h:
+                # Skutečná nahrávka má přednost před MIDI (to zní jako zvonkohra).
+                s_audio = [x for x in h if 'audio' in x]
+                r = next((x for x in s_audio if not x['audio']['value'].lower().endswith(('.mid', '.midi'))),
+                         s_audio[0] if s_audio else h[0])
+                # Název hymny jen česky – anglický název („third stanza of the Deutschlandlied“) by dítě mátl.
+                d['hymna'] = {'nazev': r['cs']['value'] if 'cs' in r else None,
+                              'soubor': _soubor_commons(r['audio']['value']) if 'audio' in r else None}
+            v = dotazy['vrchol'].get(q)
+            if v:
+                r = next((x for x in v if 'el' in x), v[0])
+                el = r.get('el', {}).get('value')
+                d['vrchol'] = {'nazev': jm(r), 'vyska': round(float(el)) if el else None}
+            cache[q] = d
+        print(f'  Wikidata (jazyky, měny, hymny): {min(i + 100, len(todo))}/{len(todo)}', flush=True)
+    if todo:
+        cache_path.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, indent=0))
+    return cache
+
+
+def unesco(cache_path: Path):
+    """Památky světového dědictví UNESCO: poloha, fotka, český název a článek."""
+    if cache_path.exists():
+        return json.loads(cache_path.read_text())
+    rows = sparql('''
+        SELECT ?site ?id ?coord ?img ?cs ?en ?wiki ?stat WHERE {
+          ?site wdt:P757 ?id . FILTER(REGEX(?id, "^[0-9]+(bis|ter)?$"))
+          ?site p:P1435 ?st . ?st ps:P1435 wd:Q9259 .
+          FILTER NOT EXISTS { ?st pq:P582 ?konec }
+          ?site wdt:P625 ?coord .
+          OPTIONAL { ?site wdt:P18 ?img }
+          OPTIONAL { ?site wdt:P17 ?stat }
+          OPTIONAL { ?site rdfs:label ?cs FILTER(LANG(?cs) = "cs") }
+          OPTIONAL { ?site rdfs:label ?en FILTER(LANG(?en) = "en") }
+          OPTIONAL { ?wiki schema:about ?site ; schema:isPartOf <https://cs.wikipedia.org/> }
+        }''')
+    out = {}
+    for r in rows:
+        q = _qid(r['site']['value'])
+        m = re.match(r'Point\(([-\d.eE]+) ([-\d.eE]+)\)', r['coord']['value'])
+        if not m:
+            continue
+        d = out.setdefault(q, {'unesco': r['id']['value'], 'bod': [round(float(m[1]), 4), round(float(m[2]), 4)],
+                               'cs': None, 'en': None, 'wiki': None, 'foto': None, 'stat': None})
+        if 'cs' in r:
+            d['cs'] = r['cs']['value']
+        if 'en' in r:
+            d['en'] = r['en']['value']
+        if 'wiki' in r:
+            d['wiki'] = urllib.parse.unquote(r['wiki']['value'].rsplit('/wiki/', 1)[1]).replace('_', ' ')
+        if 'img' in r and not d['foto']:
+            d['foto'] = _soubor_commons(r['img']['value'])
+        if 'stat' in r and not d['stat']:
+            d['stat'] = _qid(r['stat']['value'])
+    cache_path.write_text(json.dumps(dict(sorted(out.items())), ensure_ascii=False, indent=0))
+    return out
 
 
 def fill_mul(cache_path: Path):

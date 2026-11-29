@@ -2,8 +2,8 @@
 """Doplní ke skriptům a stylům verzi (?v=…) podle jejich obsahu.
 
 GitHub Pages nechává soubory 10 minut v mezipaměti prohlížeče. Bez verze by se po
-aktualizaci mohla nová stránka potkat se starým skriptem. Spusť po každé změně
-v assets/*.js nebo assets/*.css (před commitem):
+aktualizaci mohla nová stránka potkat se starým skriptem. Při nasazení ho spouští GitHub Actions
+(.github/workflows/nasazeni.yml); ručně:
     python3 tools/verze.py
 """
 import hashlib
@@ -21,7 +21,16 @@ def main():
     h = hashlib.sha1()
     for p in soubory:
         h.update(VERZE.sub('', p.read_text()).encode())
+    # I data a katalog map – nová data se tak nikdy nepotkají se starým skriptem a naopak.
+    for p in sorted((ROOT / 'data').glob('*.json')) + [ROOT / 'mapy' / 'katalog.json']:
+        h.update(p.read_bytes())
     v = h.hexdigest()[:8]
+
+    styl = ASSETS / 'styl.js'
+    text = styl.read_text()
+    novy = re.sub(r"export const VERZE_DAT = '[^']*';", f"export const VERZE_DAT = '?v={v}';", text)
+    if novy != text:
+        styl.write_text(novy)
 
     # Importy vlastních modulů – všude stejně, jinak by se modul načetl dvakrát.
     vzor = re.compile(r"""(from\s+['"]\./)(%s)(\?v=[0-9a-f]+)?(['"])""" % '|'.join(re.escape(m) for m in MODULY))

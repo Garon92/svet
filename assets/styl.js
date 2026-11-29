@@ -1,12 +1,19 @@
 // Styl mapy: zdroje, vrstvy a barevná témata pro tmavé (satelit) a světlé podklady.
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
+// Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
+export const VERZE_DAT = '?v=f9548c42';
+export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
 const PISMO_TUCNE = ['Noto Sans Bold'];
 const PISMO_KURZIVA = ['Noto Sans Italic'];
+const PRAZDNE = { type: 'FeatureCollection', features: [] };
 
-// Podkladové mapy. `tema` určuje barvy popisků.
+// Včerejší den (UTC) – denní snímek Země z družice je za celý den hotový až druhý den.
+export const VCERA = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+
+// Podkladové mapy. `tema` určuje barvy popisků, `vektor` = podrobná mapa skládaná z vrstev níže.
 export const PODKLADY = {
   satelit: {
     nazev: 'Satelit', popis: 'Snímky Země z vesmíru', tema: 'tmave',
@@ -17,20 +24,21 @@ export const PODKLADY = {
     },
   },
   politicka: { nazev: 'Politická', popis: 'Státy barevně jako v atlase', tema: 'svetle', zdroj: null },
+  podrobna: { nazev: 'Podrobná', popis: 'Města, silnice, lesy – česky (OpenStreetMap)', tema: 'svetle', zdroj: null, vektor: true },
+  vcera: {
+    nazev: 'Včera z vesmíru', popis: 'Snímek celé Země i s mraky (NASA)', tema: 'tmave',
+    zdroj: {
+      type: 'raster', tileSize: 256, maxzoom: 9,
+      tiles: [`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/${VCERA}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`],
+      attribution: `<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA GIBS</a> – VIIRS NOAA-20, ${VCERA}`,
+    },
+  },
   priroda: {
     nazev: 'Přírodní', popis: 'Blue Marble – krajina a mořské dno', tema: 'tmave',
     zdroj: {
       type: 'raster', tileSize: 256, maxzoom: 8,
       tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg'],
       attribution: '<a href="https://earthdata.nasa.gov/gibs" target="_blank" rel="noopener">NASA Blue Marble (GIBS)</a>',
-    },
-  },
-  podrobna: {
-    nazev: 'Podrobná', popis: 'Ulice a místa z OpenStreetMap', tema: 'svetle',
-    zdroj: {
-      type: 'raster', tileSize: 256, maxzoom: 19,
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a>',
     },
   },
   noc: {
@@ -51,13 +59,29 @@ export const SVETADILY_BARVY = {
   jizni_amerika: '#a466d6', oceanie: '#2fb8c4', antarktida: '#c9d6e3',
 };
 const KONT_BARVA = ['match', ['get', 'kont'], ...Object.entries(SVETADILY_BARVY).flat(), '#999999'];
-// Stav státu v kvízu (feature-state „kviz“). Pozor: `match` nad feature-state MapLibre 6 neumí – proto `case` a `==`.
+// Stav v kvízu (feature-state „kviz“). Pozor: `match` nad feature-state MapLibre 6 neumí – proto `case` a `==`.
 const kvizJe = (hodnota) => ['==', ['feature-state', 'kviz'], hodnota];
 const KVIZ_ZNACENY = ['any', kvizJe('spravne'), kvizJe('spatne'), kvizJe('cil')];
 const KVIZ_BARVA = ['case', kvizJe('spravne'), '#2fbf63', kvizJe('spatne'), '#ff5a4a', kvizJe('cil'), '#ffc531', '#000000'];
+const kvizPlocha = (id, source) => [
+  { id: `${id}-plocha`, type: 'fill', source, paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': ['case', KVIZ_ZNACENY, 0.6, 0] } },
+  { id: `${id}-obrys`, type: 'line', source, layout: { 'line-join': 'round' }, paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, 3, 0] } },
+];
+const kvizCara = (id, source, sirka = 5.5, pruhledna = 1) => ({
+  id, type: 'line', source, layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, sirka, 0], 'line-opacity': pruhledna },
+});
+const kvizBod = (id, source) => ({
+  id, type: 'circle', source,
+  paint: {
+    'circle-radius': ['case', KVIZ_ZNACENY, 9, 0], 'circle-color': KVIZ_BARVA,
+    'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['case', KVIZ_ZNACENY, 2.5, 0],
+  },
+});
 
 export const STATY_PASMA = [[-1, 2.5, 0], [2.5, 3.5, 1.5], [3.5, 4.5, 2.5], [4.5, 99, 3.5]];
 const zoomSize = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+const vis = (on) => ({ visibility: on ? 'visible' : 'none' });
 
 // Záře atmosféry jen při pohledu na celou Zemi – po přiblížení by bělila mapu.
 // Na světlé (politické) mapě je slabší, jinak by přesvětlila osvětlenou stranu glóbu.
@@ -70,16 +94,138 @@ export function obloha(svetla) {
   };
 }
 
+// ---------------------------------------------------------------- podrobná mapa (OpenFreeMap)
+// Vektorové dlaždice OpenStreetMap ve schématu OpenMapTiles mají i české názvy (name:cs).
+const JMENO_CS = ['coalesce', ['get', 'name:cs'], ['get', 'name:latin'], ['get', 'name']];
+const OMT = 'podrobna';
+export const PODROBNA_VRSTVY = [];
+function podrobnaVrstvy() {
+  const L = (id, type, sourceLayer, def) => {
+    const v = { id: `podrobna-${id}`, type, source: OMT, 'source-layer': sourceLayer, ...def, layout: { visibility: 'none', ...(def.layout || {}) } };
+    PODROBNA_VRSTVY.push(v.id);
+    return v;
+  };
+  const silnice = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'];
+  return [
+    L('les', 'fill', 'landcover', {
+      filter: ['match', ['get', 'class'], ['wood', 'forest'], true, false],
+      paint: { 'fill-color': '#add19e', 'fill-opacity': zoomSize(4, 0.5, 10, 0.85) },
+    }),
+    L('trava', 'fill', 'landcover', {
+      filter: ['match', ['get', 'class'], ['grass', 'farmland', 'wetland', 'sand', 'ice', 'rock'], true, false],
+      paint: {
+        'fill-color': ['match', ['get', 'class'], 'grass', '#cdebb0', 'farmland', '#eef0d5', 'wetland', '#d6eddc', 'sand', '#f5e9c6', 'ice', '#ffffff', '#e5ddd3'],
+        'fill-opacity': 0.8,
+      },
+    }),
+    L('zastavba', 'fill', 'landuse', {
+      minzoom: 7,
+      filter: ['match', ['get', 'class'], ['residential', 'suburb', 'neighbourhood', 'commercial', 'industrial', 'retail', 'cemetery', 'pitch', 'stadium'], true, false],
+      paint: {
+        'fill-color': ['match', ['get', 'class'], ['commercial', 'retail'], '#f2dad9', 'industrial', '#ebdbe8', 'cemetery', '#aacbaf', ['pitch', 'stadium'], '#aae0cb', '#e0dfdf'],
+        'fill-opacity': zoomSize(7, 0.4, 11, 1),
+      },
+    }),
+    L('parky', 'fill', 'park', { paint: { 'fill-color': '#b9e3b4', 'fill-opacity': zoomSize(4, 0.25, 12, 0.5) } }),
+    L('voda', 'fill', 'water', { filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#aad3df' } }),
+    L('toky', 'line', 'waterway', {
+      filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#8cc6e8', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, ['match', ['get', 'class'], 'river', 1, 0.3], 14, ['match', ['get', 'class'], 'river', 5, ['canal'], 3, 1.2]] },
+    }),
+    L('budovy', 'fill', 'building', { minzoom: 13, paint: { 'fill-color': '#d9d0c9', 'fill-outline-color': '#c4b6ab' } }),
+    L('cesty-male', 'line', 'transportation', {
+      minzoom: 12, filter: ['match', ['get', 'class'], ['minor', 'service'], true, false],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': zoomSize(12, 1, 16, 6) },
+    }),
+    L('pesiny', 'line', 'transportation', {
+      minzoom: 13, filter: ['match', ['get', 'class'], ['track', 'path'], true, false],
+      paint: { 'line-color': '#b69e7c', 'line-width': zoomSize(13, 0.8, 16, 2), 'line-dasharray': [2, 1] },
+    }),
+    L('silnice-obrys', 'line', 'transportation', {
+      minzoom: 6, filter: ['match', ['get', 'class'], silnice, true, false], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#b0a38f', 'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, ['match', ['get', 'class'], ['motorway', 'trunk'], 1.6, 0.8], 14, ['match', ['get', 'class'], ['motorway', 'trunk'], 12, 9]] },
+    }),
+    L('silnice', 'line', 'transportation', {
+      minzoom: 6, filter: ['match', ['get', 'class'], silnice, true, false], layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ['match', ['get', 'class'], 'motorway', '#e892a2', 'trunk', '#f9b29c', 'primary', '#fcd6a4', 'secondary', '#f7fabf', '#ffffff'],
+        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, ['match', ['get', 'class'], ['motorway', 'trunk'], 1, 0.4], 14, ['match', ['get', 'class'], ['motorway', 'trunk'], 9, 7]],
+      },
+    }),
+    L('zeleznice', 'line', 'transportation', {
+      minzoom: 9, filter: ['==', ['get', 'class'], 'rail'],
+      paint: { 'line-color': '#8f8f8f', 'line-width': zoomSize(9, 0.6, 15, 2), 'line-dasharray': [3, 3] },
+    }),
+    L('hranice-kraju', 'line', 'boundary', {
+      minzoom: 4, filter: ['all', ['==', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]],
+      paint: { 'line-color': '#a08cb0', 'line-width': zoomSize(4, 0.6, 10, 1.6), 'line-dasharray': [3, 2] },
+    }),
+    L('nazvy-vod', 'symbol', 'water_name', {
+      minzoom: 7, filter: ['match', ['get', 'class'], ['lake', 'bay', 'strait'], true, false],
+      layout: { 'text-field': JMENO_CS, 'text-font': PISMO_KURZIVA, 'text-size': 12, 'text-max-width': 6 },
+      paint: { 'text-color': '#2c6fa6', 'text-halo-color': 'rgba(255,255,255,0.8)', 'text-halo-width': 1.2 },
+    }),
+    L('nazvy-toku', 'symbol', 'waterway', {
+      minzoom: 10, filter: ['==', ['get', 'class'], 'river'],
+      layout: { 'symbol-placement': 'line', 'text-field': JMENO_CS, 'text-font': PISMO_KURZIVA, 'text-size': 12, 'symbol-spacing': 400 },
+      paint: { 'text-color': '#2c6fa6', 'text-halo-color': 'rgba(255,255,255,0.8)', 'text-halo-width': 1.2 },
+    }),
+    L('nazvy-ulic', 'symbol', 'transportation_name', {
+      minzoom: 13,
+      layout: { 'symbol-placement': 'line', 'text-field': JMENO_CS, 'text-font': PISMO, 'text-size': zoomSize(13, 10, 17, 13) },
+      paint: { 'text-color': '#555555', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
+    }),
+    L('vrcholy', 'symbol', 'mountain_peak', {
+      minzoom: 11, filter: ['has', 'name'],
+      layout: { 'text-field': ['concat', JMENO_CS, '\n', ['to-string', ['coalesce', ['get', 'ele'], '']], ' m'], 'text-font': PISMO, 'text-size': 11, 'text-max-width': 8 },
+      paint: { 'text-color': '#7a4a1e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
+    }),
+    L('mista', 'symbol', 'place', {
+      minzoom: 6,
+      filter: ['match', ['get', 'class'], ['city', 'town', 'village', 'suburb', 'quarter', 'neighbourhood', 'hamlet'], true, false],
+      layout: {
+        'text-field': JMENO_CS, 'text-font': ['match', ['get', 'class'], ['city', 'town'], ['literal', PISMO_TUCNE], ['literal', PISMO]],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'class'], 'city', 13, 'town', 11, 10], 14, ['match', ['get', 'class'], 'city', 20, 'town', 16, 13]],
+        'text-max-width': 8, 'symbol-sort-key': ['coalesce', ['get', 'rank'], 99],
+      },
+      // Vesnice a části měst až po přiblížení.
+      paint: {
+        'text-color': '#2b2b2b', 'text-halo-color': 'rgba(255,255,255,0.9)', 'text-halo-width': 1.4,
+        'text-opacity': ['step', ['zoom'], ['match', ['get', 'class'], ['city', 'town'], 1, 0], 10, ['match', ['get', 'class'], ['city', 'town', 'village'], 1, 0], 12, 1],
+      },
+    }),
+  ];
+}
+
+// ---------------------------------------------------------------- styl
 export function vytvorStyl() {
   const sources = {
-    staty: { type: 'geojson', data: DATA + 'staty_hruby.json', promoteId: 'id', tolerance: 0.45 },
-    'staty-popisky': { type: 'geojson', data: DATA + 'staty_popisky.json' },
-    mesta: { type: 'geojson', data: DATA + 'mesta.json' },
-    reky: { type: 'geojson', data: DATA + 'reky.json', tolerance: 0.6 },
-    jezera: { type: 'geojson', data: DATA + 'jezera.json', tolerance: 0.5 },
-    pohori: { type: 'geojson', data: DATA + 'pohori.json' },
-    priroda: { type: 'geojson', data: DATA + 'priroda_popisky.json' },
+    staty: { type: 'geojson', data: dataUrl('staty_hruby.json'), promoteId: 'id', tolerance: 0.45 },
+    'staty-popisky': { type: 'geojson', data: dataUrl('staty_popisky.json') },
+    mesta: { type: 'geojson', data: dataUrl('mesta.json'), promoteId: 'mid' },
+    reky: { type: 'geojson', data: dataUrl('reky.json'), tolerance: 0.6, promoteId: 'rid' },
+    jezera: { type: 'geojson', data: dataUrl('jezera.json'), tolerance: 0.5 },
+    pohori: { type: 'geojson', data: dataUrl('pohori.json'), promoteId: 'pid' },
+    priroda: { type: 'geojson', data: dataUrl('priroda_popisky.json') },
     sit: { type: 'geojson', data: zemepisnaSit() },
+    // Česko – načte se až po přiblížení (assets/app.js → nactiCesko).
+    'cz-kraje': { type: 'geojson', data: PRAZDNE, promoteId: 'id' },
+    'cz-hranice': { type: 'geojson', data: PRAZDNE },
+    'cz-mesta': { type: 'geojson', data: PRAZDNE, promoteId: 'cid' },
+    'cz-reky': { type: 'geojson', data: PRAZDNE, promoteId: 'rid' },
+    'cz-vody': { type: 'geojson', data: PRAZDNE },
+    'cz-pohori': { type: 'geojson', data: PRAZDNE, promoteId: 'pid' },
+    'cz-chranene': { type: 'geojson', data: PRAZDNE },
+    'cz-popisky': { type: 'geojson', data: PRAZDNE },
+    // Zajímavosti a živá data – načtou se, až je někdo zapne.
+    unesco: { type: 'geojson', data: PRAZDNE },
+    zvirata: { type: 'geojson', data: PRAZDNE },
+    noc: { type: 'geojson', data: PRAZDNE },
+    pasma: { type: 'geojson', data: PRAZDNE },
+    'pasma-popisky': { type: 'geojson', data: PRAZDNE },
+    zemetreseni: { type: 'geojson', data: PRAZDNE },
+    iss: { type: 'geojson', data: PRAZDNE },
     dem: {
       type: 'raster-dem', tileSize: 256, maxzoom: 14, encoding: 'terrarium',
       tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -89,27 +235,50 @@ export function vytvorStyl() {
       type: 'raster-dem', tileSize: 256, maxzoom: 12, encoding: 'terrarium',
       tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
     },
+    [OMT]: {
+      type: 'vector', url: 'https://tiles.openfreemap.org/planet',
+      attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a>',
+    },
   };
   for (const [id, p] of Object.entries(PODKLADY)) if (p.zdroj) sources[`podklad-${id}`] = p.zdroj;
+  PODROBNA_VRSTVY.length = 0;
 
-  const vis = (on) => ({ visibility: on ? 'visible' : 'none' });
   const layers = [
     { id: 'pozadi', type: 'background', paint: { 'background-color': '#0b1d33' } },
     ...Object.entries(PODKLADY).filter(([, p]) => p.zdroj).map(([id]) => ({
       id: `podklad-${id}`, type: 'raster', source: `podklad-${id}`, layout: vis(id === 'satelit'),
       paint: { 'raster-fade-duration': 200, ...(id === 'satelit' ? { 'raster-saturation': 0.08 } : {}) },
     })),
+    ...podrobnaVrstvy(),
     // Politická mapa: pastelové státy + jemný stínovaný reliéf.
     { id: 'politicka-staty', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': PASTEL, 'fill-antialias': false } },
     { id: 'politicka-jezera', type: 'fill', source: 'jezera', layout: vis(false), paint: { 'fill-color': '#a8d5f2' } },
+    { id: 'politicka-vody-cz', type: 'fill', source: 'cz-vody', layout: vis(false), paint: { 'fill-color': '#a8d5f2' } },
     {
       id: 'politicka-relief', type: 'hillshade', source: 'dem-stin', layout: vis(false),
       paint: { 'hillshade-exaggeration': 0.32, 'hillshade-shadow-color': 'rgba(70,52,30,0.55)', 'hillshade-highlight-color': 'rgba(255,255,255,0.25)', 'hillshade-accent-color': 'rgba(70,52,30,0.2)' },
     },
     { id: 'svetadily-barvy', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': KONT_BARVA, 'fill-opacity': 0.42 } },
-    { id: 'pohori-plochy', type: 'fill', source: 'pohori', layout: vis(false), paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
+    { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'] } },
+    { id: 'pohori-plochy', type: 'fill', source: 'pohori', layout: vis(false), filter: ['!=', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
+    { id: 'pohori-plochy-cz', type: 'fill', source: 'pohori', maxzoom: 5, layout: vis(false), filter: ['==', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
+    // Pohoří Česka: rozmazaný pruh podél hřebene (v OSM jsou jen osy, ne obrysy).
+    {
+      id: 'cz-pohori-pasy', type: 'line', source: 'cz-pohori', minzoom: 5, filter: ['==', ['get', 'druh'], 'hlavni'],
+      layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#9a6b3f', 'line-opacity': 0.2, 'line-blur': zoomSize(5, 4, 9, 14), 'line-width': zoomSize(5, 10, 9, 46) },
+    },
+    {
+      id: 'cz-chranene-plochy', type: 'fill', source: 'cz-chranene', minzoom: 5, layout: vis(false),
+      paint: { 'fill-color': ['match', ['get', 'druh'], 'np', '#2fae55', '#8fd16a'], 'fill-opacity': ['match', ['get', 'druh'], 'np', 0.24, 0.14] },
+    },
+    {
+      id: 'cz-chranene-obrys', type: 'line', source: 'cz-chranene', minzoom: 5, layout: vis(false),
+      paint: { 'line-color': ['match', ['get', 'druh'], 'np', '#36c46a', '#a2dd7a'], 'line-width': ['match', ['get', 'druh'], 'np', 1.8, 1.1], 'line-dasharray': [3, 2] },
+    },
     { id: 'jezera-plochy', type: 'fill', source: 'jezera', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': 0.35 } },
     { id: 'jezera-obrys', type: 'line', source: 'jezera', layout: vis(false), paint: { 'line-color': '#7fd3ff', 'line-width': zoomSize(1, 0.4, 6, 1.1) } },
+    { id: 'cz-vody', type: 'fill', source: 'cz-vody', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': 0.55 } },
     {
       id: 'reky-cary', type: 'line', source: 'reky', layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
       paint: {
@@ -121,12 +290,25 @@ export function vytvorStyl() {
         'line-opacity': ['case', ['==', ['get', 'int'], 1], 0.5, 0.95],
       },
     },
+    // Řeky Česka podle důležitosti: hlavní toky hned, menší po přiblížení.
+    ...[[1, 3.2], [2, 5.8], [3, 7.3]].map(([r, minzoom]) => ({
+      id: `cz-reky-${r}`, type: 'line', source: 'cz-reky', minzoom, filter: ['==', ['get', 'r'], r],
+      layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#7fd3ff', 'line-width': zoomSize(minzoom, r === 1 ? 1.6 : 0.9, 9, r === 1 ? 4 : r === 2 ? 2.6 : 1.8) },
+    })),
     { id: 'sit-cary', type: 'line', source: 'sit', layout: vis(false), filter: ['==', ['get', 'druh'], 'sit'], paint: { 'line-color': 'rgba(255,255,255,0.28)', 'line-width': 0.7 } },
     {
       id: 'sit-hlavni', type: 'line', source: 'sit', layout: vis(false), filter: ['!=', ['get', 'druh'], 'sit'],
       paint: { 'line-color': ['match', ['get', 'druh'], 'rovnik', '#ffcf5a', 'poledník', '#ffcf5a', '#ff9f7a'], 'line-width': 1.3, 'line-dasharray': [4, 3] },
     },
+    { id: 'pasma-cary', type: 'line', source: 'pasma', layout: vis(false), paint: { 'line-color': 'rgba(255,214,120,0.55)', 'line-width': 0.8 } },
+    { id: 'cz-kraje-hranice', type: 'line', source: 'cz-hranice', minzoom: 4.5, layout: { ...vis(false), 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.55, 'line-width': zoomSize(5, 0.7, 9, 1.8), 'line-dasharray': [3, 2] } },
     { id: 'hranice', type: 'line', source: 'staty', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffe08a', 'line-opacity': 0.75, 'line-width': zoomSize(1, 0.5, 4, 1, 8, 1.8) } },
+    // Kraje: neviditelná plocha pro klikání a zvýraznění vybraného kraje.
+    {
+      id: 'cz-kraje-plocha', type: 'fill', source: 'cz-kraje', minzoom: 4.5, layout: vis(false),
+      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0] },
+    },
     {
       id: 'stat-vyber-plocha', type: 'fill', source: 'staty',
       paint: { 'fill-color': '#ffcf5a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.22, ['boolean', ['feature-state', 'hover'], false], 0.1, 0] },
@@ -135,12 +317,15 @@ export function vytvorStyl() {
       id: 'stat-vyber', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
       paint: { 'line-color': '#ffcf5a', 'line-width': ['case', ['boolean', ['feature-state', 'vybrany'], false], 2.6, ['boolean', ['feature-state', 'hover'], false], 1.4, 0] },
     },
-    // Kvíz: zeleně správně, červeně špatně, žlutě hledaný stát.
-    { id: 'kviz-plocha', type: 'fill', source: 'staty', paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': ['case', KVIZ_ZNACENY, 0.62, 0] } },
-    {
-      id: 'kviz-obrys', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
-      paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, 3, 0] },
-    },
+    // Noc: stín tam, kde právě nesvítí slunce (počítá assets/zive.js).
+    { id: 'noc', type: 'fill', source: 'noc', layout: vis(false), paint: { 'fill-color': '#020817', 'fill-opacity': ['match', ['get', 'stupen'], 0, 0.28, 1, 0.16, 0.12], 'fill-antialias': false } },
+    // Kvíz: zeleně správně, červeně špatně, žlutě hledané místo.
+    ...kvizPlocha('kviz', 'staty'),
+    ...kvizPlocha('kviz-pohori', 'pohori'),
+    ...kvizPlocha('kviz-cz-kraje', 'cz-kraje'),
+    kvizCara('kviz-reky', 'reky'),
+    kvizCara('kviz-cz-reky', 'cz-reky'),
+    kvizCara('kviz-cz-pohori', 'cz-pohori', 18, 0.75),
 
     // ---------------------------------------------------------------- popisky
     {
@@ -150,11 +335,22 @@ export function vytvorStyl() {
         'symbol-sort-key': ['get', 'sr'], 'text-max-angle': 30,
       }, paint: { 'text-color': '#a8e2ff', 'text-halo-color': 'rgba(0,20,40,0.85)', 'text-halo-width': 1.4 },
     },
+    ...[[6, ['<=', ['get', 'r'], 2]], [8, ['==', ['get', 'r'], 3]]].map(([minzoom, filter], i) => ({
+      id: `cz-reky-popisky${i ? '-male' : ''}`, type: 'symbol', source: 'cz-reky', minzoom, filter, layout: {
+        ...vis(false), 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': PISMO_KURZIVA,
+        'text-size': zoomSize(6, 11, 10, 14), 'symbol-spacing': 320, 'text-letter-spacing': 0.06, 'symbol-sort-key': ['get', 'r'], 'text-max-angle': 30,
+      }, paint: { 'text-color': '#a8e2ff', 'text-halo-color': 'rgba(0,20,40,0.85)', 'text-halo-width': 1.4 },
+    })),
     {
       id: 'sit-popisky', type: 'symbol', source: 'sit', filter: ['has', 'name'], layout: {
         ...vis(false), 'symbol-placement': 'line', 'text-field': ['get', 'name'], 'text-font': PISMO_KURZIVA,
         'text-size': 11, 'symbol-spacing': 520, 'text-letter-spacing': 0.04,
       }, paint: { 'text-color': '#ffdf8a', 'text-halo-color': 'rgba(0,0,0,0.7)', 'text-halo-width': 1.2 },
+    },
+    {
+      id: 'pasma-popisky', type: 'symbol', source: 'pasma-popisky', layout: {
+        ...vis(false), 'text-field': ['get', 'text'], 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-allow-overlap': false, 'text-padding': 6,
+      }, paint: { 'text-color': '#ffe3a3', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.5 },
     },
     {
       id: 'oceany-popisky', type: 'symbol', source: 'priroda', filter: ['==', ['get', 'vrstva'], 'ocean'], layout: {
@@ -185,6 +381,12 @@ export function vytvorStyl() {
       }, paint: { 'text-color': ['match', ['get', 'vrstva'], 'poust', '#ffd59a', '#e6f2c9'], 'text-halo-color': 'rgba(30,20,5,0.75)', 'text-halo-width': 1.2 },
     },
     {
+      id: 'cz-niziny-popisky', type: 'symbol', source: 'cz-popisky', minzoom: 6.3, filter: ['==', ['get', 'vrstva'], 'nizina'], layout: {
+        ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_KURZIVA, 'text-size': zoomSize(6.3, 11, 9, 14),
+        'text-letter-spacing': 0.1, 'text-max-width': 8,
+      }, paint: { 'text-color': '#e6f2c9', 'text-halo-color': 'rgba(30,20,5,0.75)', 'text-halo-width': 1.2 },
+    },
+    {
       id: 'zajimavosti', type: 'symbol', source: 'priroda', minzoom: 2,
       filter: ['match', ['get', 'vrstva'], ['vodopad', 'pol', 'proluka'], true, false], layout: {
         ...vis(false), 'icon-image': ['match', ['get', 'vrstva'], 'vodopad', 'ikona-vodopad', 'pol', 'ikona-pol', 'ikona-proluka'],
@@ -206,34 +408,57 @@ export function vytvorStyl() {
       }, paint: { 'text-color': '#a8e2ff', 'text-halo-color': 'rgba(0,20,40,0.85)', 'text-halo-width': 1.3 },
     },
     {
-      id: 'pohori-popisky', type: 'symbol', source: 'priroda', minzoom: 1.8, filter: ['==', ['get', 'vrstva'], 'pohori'], layout: {
-        ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-transform': 'uppercase',
-        'text-size': ['interpolate', ['linear'], ['zoom'], 1.8, ['case', ['<=', ['get', 'sr'], 2], 10.5, 9], 7, ['case', ['<=', ['get', 'sr'], 2], 15, 12]],
-        'text-letter-spacing': 0.25, 'text-rotate': ['coalesce', ['get', 'rot'], 0], 'text-rotation-alignment': 'map',
-        'text-max-width': 30, 'symbol-sort-key': ['get', 'sr'],
-      }, paint: { 'text-color': '#ffd2a1', 'text-halo-color': 'rgba(40,20,0,0.8)', 'text-halo-width': 1.2 },
+      id: 'cz-vody-popisky', type: 'symbol', source: 'cz-vody', minzoom: 7.5, layout: {
+        ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_KURZIVA, 'text-size': 11.5, 'text-max-width': 7,
+      }, paint: { 'text-color': '#a8e2ff', 'text-halo-color': 'rgba(0,20,40,0.85)', 'text-halo-width': 1.3 },
     },
     {
+      id: 'pohori-popisky', type: 'symbol', source: 'priroda', minzoom: 1.8,
+      filter: ['all', ['==', ['get', 'vrstva'], 'pohori'], ['!=', ['get', 'cz'], 1]], layout: pohoriPopisek(['get', 'sr'], 2),
+      paint: { 'text-color': '#ffd2a1', 'text-halo-color': 'rgba(40,20,0,0.8)', 'text-halo-width': 1.2 },
+    },
+    {
+      id: 'pohori-popisky-cz', type: 'symbol', source: 'priroda', minzoom: 1.8, maxzoom: 5.5,
+      filter: ['all', ['==', ['get', 'vrstva'], 'pohori'], ['==', ['get', 'cz'], 1]], layout: pohoriPopisek(['get', 'sr'], 2),
+      paint: { 'text-color': '#ffd2a1', 'text-halo-color': 'rgba(40,20,0,0.8)', 'text-halo-width': 1.2 },
+    },
+    ...[[1, 5.5], [2, 6.4], [3, 7.4]].map(([r, minzoom]) => ({
+      id: `cz-pohori-popisky-${r}`, type: 'symbol', source: 'cz-popisky', minzoom,
+      filter: ['all', ['==', ['get', 'vrstva'], 'pohori'], ['==', ['get', 'r'], r]], layout: pohoriPopisek(['get', 'r'], 1),
+      paint: { 'text-color': '#ffd2a1', 'text-halo-color': 'rgba(40,20,0,0.8)', 'text-halo-width': 1.2 },
+    })),
+    {
       id: 'vrcholy', type: 'symbol', source: 'priroda', minzoom: 2.5,
-      filter: ['all', ['==', ['get', 'vrstva'], 'vrchol'], ['<=', ['get', 'sr'], 4]], layout: {
-        ...vis(false), 'icon-image': 'ikona-vrchol', 'icon-size': 0.5, 'icon-allow-overlap': false,
-        'text-field': ['concat', ['get', 'name'], '\n', ['to-string', ['get', 'vyska']], ' m'],
-        'text-font': PISMO, 'text-size': 11, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'symbol-sort-key': ['get', 'sr'],
-      }, paint: { 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
+      filter: ['all', ['==', ['get', 'vrstva'], 'vrchol'], ['<=', ['get', 'sr'], 4]], layout: vrcholPopisek(0.5, 11),
+      paint: { 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
     },
     {
       id: 'vrcholy-male', type: 'symbol', source: 'priroda', minzoom: 5,
-      filter: ['all', ['==', ['get', 'vrstva'], 'vrchol'], ['>', ['get', 'sr'], 4]], layout: {
-        ...vis(false), 'icon-image': 'ikona-vrchol', 'icon-size': 0.42,
-        'text-field': ['concat', ['get', 'name'], '\n', ['to-string', ['get', 'vyska']], ' m'],
-        'text-font': PISMO, 'text-size': 10.5, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'symbol-sort-key': ['get', 'sr'],
-      }, paint: { 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
+      filter: ['all', ['==', ['get', 'vrstva'], 'vrchol'], ['>', ['get', 'sr'], 4]], layout: vrcholPopisek(0.42, 10.5),
+      paint: { 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
+    },
+    {
+      id: 'cz-vrcholy', type: 'symbol', source: 'cz-popisky', minzoom: 6.4, filter: ['==', ['get', 'vrstva'], 'vrchol'], layout: vrcholPopisek(0.46, 11),
+      paint: { 'text-color': '#ffe2c2', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
+    },
+    {
+      id: 'cz-chranene-popisky', type: 'symbol', source: 'cz-popisky', minzoom: 6.4,
+      filter: ['match', ['get', 'vrstva'], ['np', 'chko'], true, false], layout: {
+        ...vis(false), 'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'vrstva'], 'np', ['literal', PISMO_TUCNE], ['literal', PISMO_KURZIVA]],
+        'text-size': ['match', ['get', 'vrstva'], 'np', 12.5, 11], 'text-max-width': 8, 'symbol-sort-key': ['get', 'r'],
+      }, paint: { 'text-color': '#bdf5c8', 'text-halo-color': 'rgba(0,30,10,0.8)', 'text-halo-width': 1.3 },
     },
     {
       id: 'svetadily-popisky', type: 'symbol', source: 'priroda', maxzoom: 3.2, filter: ['==', ['get', 'vrstva'], 'svetadil'], layout: {
         ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(0, 15, 3, 22),
         'text-transform': 'uppercase', 'text-letter-spacing': 0.3, 'text-allow-overlap': true,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.55)', 'text-halo-width': 2, 'text-opacity': zoomSize(2.4, 1, 3.2, 0) },
+    },
+    {
+      id: 'cz-kraje-popisky', type: 'symbol', source: 'cz-popisky', minzoom: 6, maxzoom: 9.5, filter: ['==', ['get', 'vrstva'], 'kraj'], layout: {
+        ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-transform': 'uppercase',
+        'text-size': zoomSize(6, 10, 9, 14), 'text-letter-spacing': 0.12, 'text-max-width': 8, 'text-padding': 6,
+      }, paint: { 'text-color': '#ffe7b0', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.4, 'text-opacity': 0.9 },
     },
     // Názvy států ve čtyřech pásmech podle velikosti – malé státy se ukážou až po přiblížení.
     ...STATY_PASMA.map(([od, doo, minzoom], i) => ({
@@ -260,6 +485,23 @@ export function vytvorStyl() {
         'symbol-sort-key': ['-', 0, ['get', 'pop']],
       }, paint: { 'text-color': '#f3f4f6', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
     },
+    // Krajská a další města Česka. Praha má popisek mezi hlavními městy, tečku i tady (kvíz na ni kliká).
+    ...[['', ['match', ['get', 'typ'], ['hl', 'kraj'], true, false], 5.3], ['-male', ['==', ['get', 'typ'], 'mesto'], 6.8]].flatMap(([k, filter, minzoom]) => [
+      {
+        id: `cz-mesta-body${k}`, type: 'circle', source: 'cz-mesta', minzoom, filter, layout: vis(false),
+        paint: {
+          'circle-radius': k ? 2.8 : 4.2, 'circle-color': '#ffffff',
+          'circle-stroke-color': k ? '#1f2937' : '#ff5b5b', 'circle-stroke-width': k ? 1 : 1.8,
+        },
+      },
+      {
+        id: `cz-mesta-popisky${k}`, type: 'symbol', source: 'cz-mesta', minzoom, filter: k ? filter : ['==', ['get', 'typ'], 'kraj'], layout: {
+          ...vis(false), 'text-field': ['get', 'name'], 'text-font': k ? PISMO : PISMO_TUCNE,
+          'text-size': k ? 11 : 12.5, 'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+          'text-radial-offset': 0.6, 'text-justify': 'auto', 'symbol-sort-key': ['-', 0, ['get', 'pop']],
+        }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
+      },
+    ]),
     {
       id: 'hlavni2-body', type: 'circle', source: 'mesta', minzoom: 4, filter: ['match', ['get', 'typ'], ['hl2', 'reg'], true, false],
       paint: { 'circle-radius': zoomSize(4, 3, 9, 4.5), 'circle-color': '#ffffff', 'circle-stroke-color': '#ff5b5b', 'circle-stroke-width': 1.6 },
@@ -268,6 +510,8 @@ export function vytvorStyl() {
       id: 'hlavni-body', type: 'circle', source: 'mesta', minzoom: 1.8, filter: ['==', ['get', 'typ'], 'hl'],
       paint: { 'circle-radius': zoomSize(1.8, 2.2, 5, 4, 9, 5.5), 'circle-color': '#ff5b5b', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.4 },
     },
+    kvizBod('kviz-mesta', 'mesta'),
+    kvizBod('kviz-cz-mesta', 'cz-mesta'),
     {
       id: 'hlavni2-popisky', type: 'symbol', source: 'mesta', minzoom: 4, filter: ['match', ['get', 'typ'], ['hl2', 'reg'], true, false],
       layout: {
@@ -280,6 +524,36 @@ export function vytvorStyl() {
       layout: {
         'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(2.6, 10.5, 6, 13, 10, 15),
         'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto',
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
+    },
+    // Zajímavosti a živá data nad ostatním.
+    {
+      id: 'unesco-ikony', type: 'symbol', source: 'unesco', minzoom: 2.6, layout: {
+        ...vis(false), 'icon-image': 'ikona-unesco', 'icon-size': zoomSize(2.6, 0.34, 6, 0.5), 'icon-padding': 2,
+        'text-field': ['step', ['zoom'], '', 6, ['get', 'name']], 'text-font': PISMO, 'text-size': 11, 'text-max-width': 9,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['-', 1, ['get', 'cesky']],
+      }, paint: { 'text-color': '#ffe9b8', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 },
+    },
+    {
+      id: 'zvirata-ikony', type: 'symbol', source: 'zvirata', layout: {
+        ...vis(false), 'icon-image': ['concat', 'zvire-', ['to-string', ['get', 'zid']]], 'icon-size': zoomSize(1, 0.5, 5, 0.8),
+        'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 3.5, ['get', 'name']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 8,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.4 },
+    },
+    {
+      id: 'zemetreseni', type: 'circle', source: 'zemetreseni', layout: vis(false),
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['get', 'mag'], 2.5, 3, 5, 7, 7, 15, 9, 26],
+        'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
+        'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
+      },
+    },
+    { id: 'iss-draha', type: 'line', source: 'iss', filter: ['==', ['geometry-type'], 'LineString'], layout: vis(false), paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } },
+    {
+      id: 'iss', type: 'symbol', source: 'iss', filter: ['==', ['geometry-type'], 'Point'], layout: {
+        ...vis(false), 'icon-image': 'ikona-iss', 'icon-size': 0.6, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'text-field': 'ISS', 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-allow-overlap': true,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
     },
   ];
@@ -297,50 +571,91 @@ export function vytvorStyl() {
   };
 }
 
+function pohoriPopisek(dulezitost, hranice) {
+  return {
+    ...vis(false), 'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-transform': 'uppercase',
+    'text-size': ['interpolate', ['linear'], ['zoom'], 1.8, ['case', ['<=', dulezitost, hranice], 10.5, 9], 7, ['case', ['<=', dulezitost, hranice], 15, 12]],
+    'text-letter-spacing': 0.25, 'text-rotate': ['coalesce', ['get', 'rot'], 0], 'text-rotation-alignment': 'map',
+    'text-max-width': 30, 'symbol-sort-key': dulezitost,
+  };
+}
+
+function vrcholPopisek(ikona, pismo) {
+  return {
+    ...vis(false), 'icon-image': 'ikona-vrchol', 'icon-size': ikona,
+    'text-field': ['concat', ['get', 'name'], '\n', ['to-string', ['get', 'vyska']], ' m'],
+    'text-font': PISMO, 'text-size': pismo, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'symbol-sort-key': ['coalesce', ['get', 'sr'], 0],
+  };
+}
+
 // Barvy, které se liší podle tmavého / světlého podkladu: [vrstva, vlastnost, tmavé, světlé].
+const REKY_POPISKY = ['reky-popisky', 'cz-reky-popisky', 'cz-reky-popisky-male', 'jezera-popisky', 'cz-vody-popisky'];
+const POHORI_POPISKY = ['pohori-popisky', 'pohori-popisky-cz', 'cz-pohori-popisky-1', 'cz-pohori-popisky-2', 'cz-pohori-popisky-3'];
+const VRCHOLY = ['vrcholy', 'vrcholy-male', 'cz-vrcholy'];
 export const TEMA = [
   ...STATY_PASMA.flatMap((_, i) => [
     [`staty-popisky-${i + 1}`, 'text-color', '#ffffff', '#3b2f2a'],
     [`staty-popisky-${i + 1}`, 'text-halo-color', 'rgba(0,0,0,0.78)', 'rgba(255,255,255,0.85)'],
   ]),
-  ['hlavni-popisky', 'text-color', '#ffffff', '#1f2937'],
-  ['hlavni-popisky', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
-  ['hlavni2-popisky', 'text-color', '#ffffff', '#1f2937'],
-  ['hlavni2-popisky', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
+  ...['hlavni-popisky', 'hlavni2-popisky', 'cz-mesta-popisky', 'cz-mesta-popisky-male'].flatMap((l) => [
+    [l, 'text-color', '#ffffff', '#1f2937'],
+    [l, 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
+  ]),
   ['mesta-popisky', 'text-color', '#f3f4f6', '#374151'],
   ['mesta-popisky', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['hranice', 'line-color', '#ffe08a', '#8a7a8f'],
   ['hranice', 'line-opacity', 0.75, 0.9],
+  ['cz-kraje-hranice', 'line-color', '#ffffff', '#8a7a8f'],
+  ['cz-kraje-hranice', 'line-opacity', 0.55, 0.8],
+  ['cz-kraje-popisky', 'text-color', '#ffe7b0', '#7a5a3a'],
+  ['cz-kraje-popisky', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.85)'],
   ['reky-cary', 'line-color', '#7fd3ff', '#3f8fd2'],
+  ...[1, 2, 3].map((r) => [`cz-reky-${r}`, 'line-color', '#7fd3ff', '#3f8fd2']),
   ['jezera-plochy', 'fill-color', '#7cc4f0', '#a9d6f5'],
   ['jezera-plochy', 'fill-opacity', 0.35, 1],
+  ['cz-vody', 'fill-color', '#7cc4f0', '#a9d6f5'],
+  ['cz-vody', 'fill-opacity', 0.55, 1],
   ['jezera-obrys', 'line-color', '#7fd3ff', '#5aa2d8'],
-  ['reky-popisky', 'text-color', '#a8e2ff', '#1f5f99'],
-  ['reky-popisky', 'text-halo-color', 'rgba(0,20,40,0.85)', 'rgba(255,255,255,0.85)'],
-  ['jezera-popisky', 'text-color', '#a8e2ff', '#1f5f99'],
-  ['jezera-popisky', 'text-halo-color', 'rgba(0,20,40,0.85)', 'rgba(255,255,255,0.85)'],
+  ...REKY_POPISKY.flatMap((l) => [
+    [l, 'text-color', '#a8e2ff', '#1f5f99'],
+    [l, 'text-halo-color', 'rgba(0,20,40,0.85)', 'rgba(255,255,255,0.85)'],
+  ]),
   ['oceany-popisky', 'text-color', '#9fdcff', '#2c6fa6'],
   ['oceany-popisky', 'text-halo-color', 'rgba(0,25,50,0.6)', 'rgba(255,255,255,0.6)'],
   ['more-popisky', 'text-color', '#9fdcff', '#2c6fa6'],
   ['more-popisky', 'text-halo-color', 'rgba(0,25,50,0.7)', 'rgba(255,255,255,0.7)'],
   ['more-popisky-male', 'text-color', '#9fdcff', '#2c6fa6'],
   ['more-popisky-male', 'text-halo-color', 'rgba(0,25,50,0.7)', 'rgba(255,255,255,0.7)'],
-  ['pohori-popisky', 'text-color', '#ffd2a1', '#7a4a1e'],
-  ['pohori-popisky', 'text-halo-color', 'rgba(40,20,0,0.8)', 'rgba(255,255,255,0.8)'],
-  ['pohori-plochy', 'fill-opacity', 0.16, 0.22],
-  ['vrcholy', 'text-color', '#ffe2c2', '#5b3714'],
-  ['vrcholy', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
-  ['vrcholy-male', 'text-color', '#ffe2c2', '#5b3714'],
-  ['vrcholy-male', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
+  ...POHORI_POPISKY.flatMap((l) => [
+    [l, 'text-color', '#ffd2a1', '#7a4a1e'],
+    [l, 'text-halo-color', 'rgba(40,20,0,0.8)', 'rgba(255,255,255,0.8)'],
+  ]),
+  ...['pohori-plochy', 'pohori-plochy-cz'].map((l) => [l, 'fill-opacity', 0.16, 0.22]),
+  ['cz-pohori-pasy', 'line-opacity', 0.2, 0.3],
+  ...VRCHOLY.flatMap((l) => [
+    [l, 'text-color', '#ffe2c2', '#5b3714'],
+    [l, 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
+  ]),
   ['krajiny-popisky', 'text-color', ['match', ['get', 'vrstva'], 'poust', '#ffd59a', '#e6f2c9'], ['match', ['get', 'vrstva'], 'poust', '#9a5b12', '#4f6b2a']],
   ['krajiny-popisky', 'text-halo-color', 'rgba(30,20,5,0.75)', 'rgba(255,255,255,0.85)'],
+  ['cz-niziny-popisky', 'text-color', '#e6f2c9', '#4f6b2a'],
+  ['cz-niziny-popisky', 'text-halo-color', 'rgba(30,20,5,0.75)', 'rgba(255,255,255,0.85)'],
+  ['cz-chranene-popisky', 'text-color', '#bdf5c8', '#1f6b35'],
+  ['cz-chranene-popisky', 'text-halo-color', 'rgba(0,30,10,0.8)', 'rgba(255,255,255,0.85)'],
   ['ostrovy-popisky', 'text-color', '#ffe9c7', '#5b4636'],
   ['ostrovy-popisky', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.85)'],
   ['zajimavosti', 'text-color', '#ffffff', '#1f2937'],
   ['zajimavosti', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.9)'],
+  ['unesco-ikony', 'text-color', '#ffe9b8', '#6b3b00'],
+  ['unesco-ikony', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
+  ['zvirata-ikony', 'text-color', '#ffffff', '#1f2937'],
+  ['zvirata-ikony', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['sit-cary', 'line-color', 'rgba(255,255,255,0.28)', 'rgba(40,70,110,0.28)'],
   ['sit-popisky', 'text-color', '#ffdf8a', '#8a4b00'],
   ['sit-popisky', 'text-halo-color', 'rgba(0,0,0,0.7)', 'rgba(255,255,255,0.85)'],
+  ['pasma-cary', 'line-color', 'rgba(255,214,120,0.55)', 'rgba(150,90,0,0.45)'],
+  ['pasma-popisky', 'text-color', '#ffe3a3', '#6b3d00'],
+  ['pasma-popisky', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['svetadily-popisky', 'text-color', '#ffffff', '#1f2937'],
   ['svetadily-popisky', 'text-halo-color', 'rgba(0,0,0,0.55)', 'rgba(255,255,255,0.75)'],
 ];

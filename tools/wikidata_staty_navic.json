@@ -1,0 +1,4075 @@
+{
+"Q1000": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "La Concorde.ogg"
+},
+"vrchol": {
+"nazev": "Mont Bengoué",
+"vyska": 1070
+}
+},
+"Q1005": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Gambijský dalasi"
+],
+"hymna": {
+"nazev": "gambijská hymna",
+"soubor": null
+},
+"vrchol": null
+},
+"Q1006": {
+"jazyky": [
+"francouzština",
+"languages of Guinea"
+],
+"meny": [
+"Guinejský frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Liberté.oga"
+},
+"vrchol": {
+"nazev": "Mont Richard-Molard",
+"vyska": 1752
+}
+},
+"Q1007": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Monte Torin",
+"vyska": 262
+}
+},
+"Q1008": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": "Hymna Pobřeží slonoviny",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mont Richard-Molard",
+"vyska": 1752
+}
+},
+"Q1009": {
+"jazyky": [
+"francouzština",
+"angličtina"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": "Kamerunská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Kamerunská hora",
+"vyska": 4095
+}
+},
+"Q1011": {
+"jazyky": [
+"Kapverdská kreolština",
+"portugalština"
+],
+"meny": [
+"Kapverdské escudo"
+],
+"hymna": {
+"nazev": "Kapverdská hymna",
+"soubor": "Cântico da Liberdade (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Pico do Fogo",
+"vyska": 2829
+}
+},
+"Q1013": {
+"jazyky": [
+"angličtina",
+"sotština"
+],
+"meny": [
+"jihoafrický rand",
+"Lesothský loti"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Lesotho, performed by the U.S. Navy Band.wav"
+},
+"vrchol": {
+"nazev": "Thabana Ntlenyana",
+"vyska": 3482
+}
+},
+"Q1014": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"liberijský dolar"
+],
+"hymna": {
+"nazev": "Liberijská hymna",
+"soubor": "Liberia National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Mount Wuteve",
+"vyska": 1440
+}
+},
+"Q1016": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"Libyjský dinár"
+],
+"hymna": {
+"nazev": "Libyjská hymna",
+"soubor": "Libya, Libya, Libya instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Bikku Bitti",
+"vyska": 2267
+}
+},
+"Q1019": {
+"jazyky": [
+"francouzština",
+"malgaština"
+],
+"meny": [
+"Malgašský ariary"
+],
+"hymna": {
+"nazev": "Madagaskarská hymna",
+"soubor": "Ry Tanindrazanay malala ô! (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Maromokotro",
+"vyska": 2876
+}
+},
+"Q1020": {
+"jazyky": [
+"angličtina",
+"čičevština",
+"Tumbukština"
+],
+"meny": [
+"malawiská kwacha"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Malawian national anthem.oga"
+},
+"vrchol": {
+"nazev": "Mulanje Massif",
+"vyska": 3002
+}
+},
+"Q1025": {
+"jazyky": [
+"francouzština",
+"arabština"
+],
+"meny": [
+"Mauritánská ukíjá"
+],
+"hymna": {
+"nazev": "Hymna Mauritánie",
+"soubor": "United States Navy Band - Bilāda l-ʾubāti l-hudāti l-kirām.ogg"
+},
+"vrchol": {
+"nazev": "Kediet Ijill",
+"vyska": 915
+}
+},
+"Q1027": {
+"jazyky": [
+"francouzština",
+"angličtina"
+],
+"meny": [
+"Mauricijská rupie"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Motherland (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Piton de la Petite Rivière Noire",
+"vyska": 828
+}
+},
+"Q1028": {
+"jazyky": [
+"arabština",
+"Standard Moroccan Tamazight"
+],
+"meny": [
+"marocký dirham"
+],
+"hymna": {
+"nazev": "Marocká hymna",
+"soubor": "National Anthem of Morocco.ogg"
+},
+"vrchol": {
+"nazev": "Džabal Tubkal",
+"vyska": 4167
+}
+},
+"Q1029": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"mosambický metical"
+],
+"hymna": {
+"nazev": "Mosambická hymna",
+"soubor": "Mozambican national anthem, performed by the United States Navy Band.wav"
+},
+"vrchol": {
+"nazev": "Monte Binga",
+"vyska": 2436
+}
+},
+"Q1030": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"jihoafrický rand",
+"Namibijský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Namibia, Land of the Brave (OGG).ogg"
+},
+"vrchol": {
+"nazev": "Brandberg",
+"vyska": 2573
+}
+},
+"Q1031467": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q1032": {
+"jazyky": [
+"hauština"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "THE HONOR OF THE FATHERLAND.ogg"
+},
+"vrchol": {
+"nazev": "Mont Idoukal-n-Taghès",
+"vyska": 2022
+}
+},
+"Q1033": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"nigerijská naira"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Nigeria We Hail Thee.ogg"
+},
+"vrchol": {
+"nazev": "Chappal Waddi",
+"vyska": 2419
+}
+},
+"Q1036": {
+"jazyky": [
+"angličtina",
+"svahilština"
+],
+"meny": [
+"Ugandský šilink"
+],
+"hymna": {
+"nazev": "Hymna Ugandy",
+"soubor": "Ugandan national anthem, performed by the U.S. Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Mount Stanley",
+"vyska": 5109
+}
+},
+"Q1037": {
+"jazyky": [
+"francouzština",
+"angličtina",
+"svahilština",
+"rwandština"
+],
+"meny": [
+"Rwandský frank"
+],
+"hymna": {
+"nazev": "Rwandská hymna",
+"soubor": "Hymne National du Rwanda.ogg"
+},
+"vrchol": {
+"nazev": "Karisimbi",
+"vyska": 4507
+}
+},
+"Q1039": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"Svatotomášská dobra"
+],
+"hymna": {
+"nazev": "Hymna Svatého Tomáše a Princova ostrova",
+"soubor": "Independência total (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Pico de São Tomé",
+"vyska": 2024
+}
+},
+"Q1041": {
+"jazyky": [
+"francouzština",
+"wolofština",
+"Balanta",
+"Badyara"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Népin Cliff",
+"vyska": 531
+}
+},
+"Q1042": {
+"jazyky": [
+"francouzština",
+"angličtina",
+"Seychelská kreolština"
+],
+"meny": [
+"Seychelská rupie"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Koste Seselwa (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Morne Seychellois",
+"vyska": 905
+}
+},
+"Q1044": {
+"jazyky": [
+"angličtina",
+"Krio"
+],
+"meny": [
+"sierraleonský leone"
+],
+"hymna": {
+"nazev": "Hymna Sierry Leone",
+"soubor": "Sierra Leone's national anthem.ogg"
+},
+"vrchol": {
+"nazev": "Bintumani",
+"vyska": 1945
+}
+},
+"Q1045": {
+"jazyky": [
+"somálština",
+"arabština"
+],
+"meny": [
+"Somálský šilink"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Somali national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Shimbiris",
+"vyska": 2460
+}
+},
+"Q1049": {
+"jazyky": [
+"angličtina",
+"arabština"
+],
+"meny": [
+"súdánská libra"
+],
+"hymna": {
+"nazev": "Súdánská hymna",
+"soubor": "Sudanese national anthem, performed by the U.S. Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Deriba",
+"vyska": 3042
+}
+},
+"Q1050": {
+"jazyky": [
+"angličtina",
+"svazijština"
+],
+"meny": [
+"svazijský lilangeni"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of the Kingdom of Eswatini.ogg"
+},
+"vrchol": {
+"nazev": "Emlembe",
+"vyska": 1862
+}
+},
+"Q114": {
+"jazyky": [
+"angličtina",
+"svahilština"
+],
+"meny": [
+"keňský šilink"
+],
+"hymna": {
+"nazev": "Keňská hymna",
+"soubor": "National anthem of Kenya, performed by the United States Navy Band.wav"
+},
+"vrchol": {
+"nazev": "Mount Kenya",
+"vyska": 5199
+}
+},
+"Q115": {
+"jazyky": [
+"amharština"
+],
+"meny": [
+"Etiopský birr"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Wedefit Gesgeshi Widd Innat Ittyoppya.ogg"
+},
+"vrchol": {
+"nazev": "Ras Dašen",
+"vyska": 4533
+}
+},
+"Q1169008": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q116970": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q117": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Ghanský cedi"
+],
+"hymna": {
+"nazev": "Ghanská hymna",
+"soubor": "National Anthem of Ghana.ogg"
+},
+"vrchol": {
+"nazev": "Mount Afadjato",
+"vyska": 885
+}
+},
+"Q11703": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Regional anthem of the United States Virgin Islands.wav"
+},
+"vrchol": {
+"nazev": "Crown Mountain",
+"vyska": 473
+}
+},
+"Q1183": {
+"jazyky": [
+"španělština",
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "United States Navy Band - La Borinqueña.ogg"
+},
+"vrchol": {
+"nazev": "Cerro de Punta",
+"vyska": 1338
+}
+},
+"Q1246": {
+"jazyky": [
+"albánština",
+"srbština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Hymna Kosova",
+"soubor": "National Anthem of the Republic of Kosovo.ogg"
+},
+"vrchol": {
+"nazev": "Djeravica",
+"vyska": 2656
+}
+},
+"Q1257783": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q126125": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Francouzská hymna",
+"soubor": "La Marseillaise.ogg"
+},
+"vrchol": {
+"nazev": "Pic Paradis",
+"vyska": 424
+}
+},
+"Q129003": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro"
+],
+"hymna": null,
+"vrchol": {
+"nazev": "Mont Ross",
+"vyska": 1850
+}
+},
+"Q131198": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"australský dolar"
+],
+"hymna": null,
+"vrchol": {
+"nazev": "Mawson Peak",
+"vyska": 2745
+}
+},
+"Q13353": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q133888": {
+"jazyky": [
+"angličtina"
+],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q1410": {
+"jazyky": [
+"britská angličtina"
+],
+"meny": [
+"gibraltarská libra"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q142": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro",
+"CFP frank"
+],
+"hymna": {
+"nazev": "Francouzská hymna",
+"soubor": "La Marseillaise.ogg"
+},
+"vrchol": {
+"nazev": "Mont Blanc",
+"vyska": 4806
+}
+},
+"Q145": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"libra šterlinků"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Ben Nevis",
+"vyska": 1345
+}
+},
+"Q14773": {
+"jazyky": [
+"portugalština",
+"kantonština",
+"standardní čínština"
+],
+"meny": [
+"hongkongský dolar",
+"Macajská pataca"
+],
+"hymna": {
+"nazev": "Hymna Čínské lidové republiky",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Coloane Alto",
+"vyska": 171
+}
+},
+"Q148": {
+"jazyky": [
+"Putonghua"
+],
+"meny": [
+"čínský jüan"
+],
+"hymna": {
+"nazev": "Hymna Čínské lidové republiky",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Everest",
+"vyska": 8849
+}
+},
+"Q155": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"Brazilský real"
+],
+"hymna": {
+"nazev": "Brazilská hymna",
+"soubor": "Hino-Nacional-Brasil-instrumental-mec.ogg"
+},
+"vrchol": {
+"nazev": "Pico da Neblina",
+"vyska": 2994
+}
+},
+"Q159": {
+"jazyky": [
+"ruština"
+],
+"meny": [
+"ruský rubl"
+],
+"hymna": {
+"nazev": "Hymna Ruské federace",
+"soubor": "Russian Anthem chorus.ogg"
+},
+"vrchol": {
+"nazev": "Elbrus",
+"vyska": 5642
+}
+},
+"Q16": {
+"jazyky": [
+"francouzština",
+"angličtina"
+],
+"meny": [
+"Kanadský dolar"
+],
+"hymna": {
+"nazev": "Kanadská hymna",
+"soubor": "United States Navy Band - O Canada.ogg"
+},
+"vrchol": {
+"nazev": "Mount Logan",
+"vyska": 5959
+}
+},
+"Q161258": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": {
+"nazev": "Clipperton Rock",
+"vyska": 29
+}
+},
+"Q165413": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": {
+"nazev": "Kosmodrom Bajkonur",
+"vyska": 90
+}
+},
+"Q16635": {
+"jazyky": [
+"angličtina",
+"čamorština"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Lamlam",
+"vyska": 406
+}
+},
+"Q16641": {
+"jazyky": [
+"angličtina",
+"samojština"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "hymna Spojených států amerických",
+"soubor": "Star Spangled Banner instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Lata",
+"vyska": 963
+}
+},
+"Q16644": {
+"jazyky": [
+"angličtina",
+"karolínština",
+"čamorština"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Regional anthem of the Northern Mariana Islands, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Mount Agrihan",
+"vyska": null
+}
+},
+"Q16645": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "hymna Spojených států amerických",
+"soubor": "Star Spangled Banner instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Dunning Hill",
+"vyska": 76
+}
+},
+"Q17": {
+"jazyky": [
+"japonština"
+],
+"meny": [
+"japonský jen"
+],
+"hymna": {
+"nazev": "japonská hymna",
+"soubor": "Kimi ga Yo instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Fudži",
+"vyska": 3777
+}
+},
+"Q172216": {
+"jazyky": [
+"angličtina"
+],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q18221": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Blue Hills",
+"vyska": 49
+}
+},
+"Q183": {
+"jazyky": [
+"němčina"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Germany - U.S. Army 1st Armored Division Band.ogg"
+},
+"vrchol": {
+"nazev": "Zugspitze",
+"vyska": 2962
+}
+},
+"Q184": {
+"jazyky": [
+"ruština",
+"běloruština"
+],
+"meny": [
+"běloruský rubl"
+],
+"hymna": {
+"nazev": "Běloruská hymna",
+"soubor": "My Belarusy.ogg"
+},
+"vrchol": {
+"nazev": "Dzjaržynskaja hara",
+"vyska": 345
+}
+},
+"Q189": {
+"jazyky": [
+"islandština"
+],
+"meny": [
+"Islandská koruna"
+],
+"hymna": {
+"nazev": "Islandská hymna",
+"soubor": "Lofsöngur (first recording).ogg"
+},
+"vrchol": {
+"nazev": "Hvannadalshnjúkur",
+"vyska": 2110
+}
+},
+"Q191": {
+"jazyky": [
+"estonština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Estonská hymna",
+"soubor": "Mu isamaa, mu õnn ja rõõm (first vocal recording).ogg"
+},
+"vrchol": {
+"nazev": "Suur Munamägi",
+"vyska": 317
+}
+},
+"Q20": {
+"jazyky": [
+"norština",
+"nynorsk",
+"bokmål",
+"sámské jazyky"
+],
+"meny": [
+"norská koruna"
+],
+"hymna": {
+"nazev": "Norská hymna",
+"soubor": "Norway (National Anthem).ogg"
+},
+"vrchol": {
+"nazev": "Galdhøpiggen",
+"vyska": 2469
+}
+},
+"Q2093778": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q211": {
+"jazyky": [
+"lotyština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Lotyšská hymna",
+"soubor": "Latvian National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Gaiziņkalns",
+"vyska": 312
+}
+},
+"Q212": {
+"jazyky": [
+"ukrajinština"
+],
+"meny": [
+"ukrajinská hřivna"
+],
+"hymna": {
+"nazev": "ukrajinská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Hoverla",
+"vyska": 2061
+}
+},
+"Q21203": {
+"jazyky": [
+"nizozemština",
+"Papiamento"
+],
+"meny": [
+"Arubský florin"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Aruba Dushi Tera instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Jamanota",
+"vyska": 188
+}
+},
+"Q213": {
+"jazyky": [
+"čeština"
+],
+"meny": [
+"koruna česká"
+],
+"hymna": {
+"nazev": "Kde domov můj",
+"soubor": "Kde domov muj.ogg"
+},
+"vrchol": {
+"nazev": "Sněžka",
+"vyska": 1603
+}
+},
+"Q214": {
+"jazyky": [
+"slovenština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "slovenská hymna",
+"soubor": "Nad Tatrou sa blýska.ogg"
+},
+"vrchol": {
+"nazev": "Gerlachovský štít",
+"vyska": 2654
+}
+},
+"Q215": {
+"jazyky": [
+"slovinština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "slovinská hymna",
+"soubor": "Slovenia's national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Triglav",
+"vyska": 2864
+}
+},
+"Q217": {
+"jazyky": [
+"rumunština"
+],
+"meny": [
+"moldavský lei"
+],
+"hymna": {
+"nazev": "Moldavská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Dealul Bălănești",
+"vyska": 430
+}
+},
+"Q218": {
+"jazyky": [
+"rumunština"
+],
+"meny": [
+"rumunský lei"
+],
+"hymna": {
+"nazev": "Rumunská hymna",
+"soubor": "Desteapta-te, romane!.ogg"
+},
+"vrchol": {
+"nazev": "Moldoveanu",
+"vyska": 2544
+}
+},
+"Q219": {
+"jazyky": [
+"bulharština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Bulharská hymna",
+"soubor": "Mila Rodino.ogg"
+},
+"vrchol": {
+"nazev": "Musala",
+"vyska": 2925
+}
+},
+"Q221": {
+"jazyky": [
+"albánština",
+"makedonština"
+],
+"meny": [
+"Makedonský denár"
+],
+"hymna": {
+"nazev": "Hymna Severní Makedonie",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Velký Korab",
+"vyska": 2764
+}
+},
+"Q222": {
+"jazyky": [
+"albánština"
+],
+"meny": [
+"Albánský lek"
+],
+"hymna": {
+"nazev": "Albánská hymna",
+"soubor": "Hymni i Flamurit instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Velký Korab",
+"vyska": 2764
+}
+},
+"Q223": {
+"jazyky": [
+"grónština"
+],
+"meny": [
+"dánská koruna"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Gunnbjørn",
+"vyska": 3694
+}
+},
+"Q224": {
+"jazyky": [
+"chorvatština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Chorvatská hymna",
+"soubor": "Lijepa nasa domovino instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Sinjal",
+"vyska": 1831
+}
+},
+"Q225": {
+"jazyky": [
+"chorvatština",
+"srbština",
+"bosenština"
+],
+"meny": [
+"Konvertibilní marka"
+],
+"hymna": {
+"nazev": "Bosenskohercegovská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Bosanski Maglić",
+"vyska": 2386
+}
+},
+"Q227": {
+"jazyky": [
+"ázerbájdžánština",
+"Azerbaijani Sign Language"
+],
+"meny": [
+"Ázerbájdžánský manat"
+],
+"hymna": {
+"nazev": "Ázerbájdžánská hymna",
+"soubor": "Azerbaijan national anthem (vocal version).ogg"
+},
+"vrchol": {
+"nazev": "Bazardüzü",
+"vyska": 2706
+}
+},
+"Q228": {
+"jazyky": [
+"katalánština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Andorrská hymna",
+"soubor": "El Gran Carlemany.ogg"
+},
+"vrchol": {
+"nazev": "Coma Pedrosa",
+"vyska": 2942
+}
+},
+"Q229": {
+"jazyky": [
+"turečtina",
+"novořečtina"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Řecká hymna",
+"soubor": "Hymn to liberty instrumental.oga"
+},
+"vrchol": {
+"nazev": "Olympos",
+"vyska": 1952
+}
+},
+"Q230": {
+"jazyky": [
+"gruzínština"
+],
+"meny": [
+"gruzínský lari"
+],
+"hymna": {
+"nazev": "gruzínská hymna",
+"soubor": "Tavisupleba instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Šchara",
+"vyska": 5193
+}
+},
+"Q232": {
+"jazyky": [
+"ruština",
+"kazaština"
+],
+"meny": [
+"Tenge"
+],
+"hymna": {
+"nazev": "Kazachstánská hymna",
+"soubor": "Kazakhstan National Anthem 2012.ogg"
+},
+"vrchol": {
+"nazev": "Chan Tengri",
+"vyska": 7010
+}
+},
+"Q233": {
+"jazyky": [
+"angličtina",
+"maltština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Maltská hymna",
+"soubor": "Malta anthem (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Ta' Dmejrek",
+"vyska": 253
+}
+},
+"Q235": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Monacká hymna",
+"soubor": "Monaco National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Chemin des Révoires",
+"vyska": 162
+}
+},
+"Q236": {
+"jazyky": [
+"černohorština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Černohorská hymna",
+"soubor": "National Anthem of Montenegro.ogg"
+},
+"vrchol": {
+"nazev": "Zla Kolata",
+"vyska": 2534
+}
+},
+"Q23635": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Bermudský dolar"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q23681": {
+"jazyky": [
+"turečtina"
+],
+"meny": [
+"turecká lira"
+],
+"hymna": {
+"nazev": "Turecká hymna",
+"soubor": "Istiklâl Marsi instrumetal.ogg"
+},
+"vrchol": null
+},
+"Q237": {
+"jazyky": [
+"latina",
+"italština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Papežská hymna",
+"soubor": "United States Navy Band - Inno e Marcia Pontificale.ogg"
+},
+"vrchol": {
+"nazev": "Vatikánský pahorek",
+"vyska": 75
+}
+},
+"Q23792": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q238": {
+"jazyky": [
+"italština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Hymna San Marina",
+"soubor": "Inno Nazionale della Repubblica.ogg"
+},
+"vrchol": {
+"nazev": "Monte Titano",
+"vyska": 739
+}
+},
+"Q241": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Kubánské peso"
+],
+"hymna": {
+"nazev": "Kubánská hymna",
+"soubor": "La Bayamesa (1945).ogg"
+},
+"vrchol": {
+"nazev": "Pico Turquino",
+"vyska": 1974
+}
+},
+"Q242": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Belizský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Land of the Free instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Doyle's Delight",
+"vyska": 1124
+}
+},
+"Q244": {
+"jazyky": [
+"angličtina",
+"Bajan Creole"
+],
+"meny": [
+"Barbadoský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "United States Navy Band - In Plenty and In Time of Need.ogg"
+},
+"vrchol": {
+"nazev": "Mount Hillaby",
+"vyska": 340
+}
+},
+"Q252": {
+"jazyky": [
+"indonéština"
+],
+"meny": [
+"Indonéská rupie"
+],
+"hymna": {
+"nazev": "Indonéská hymna",
+"soubor": "Indonesia Raya Simfoni dan Vokal 3 Bait.ogg"
+},
+"vrchol": {
+"nazev": "Puncak Jaya",
+"vyska": 4884
+}
+},
+"Q25228": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q25230": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"libra šterlinků",
+"guernseyská libra"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Le Moulin",
+"vyska": 109
+}
+},
+"Q25279": {
+"jazyky": [
+"angličtina",
+"nizozemština",
+"Papiamento"
+],
+"meny": [
+"Karibský gulden"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Curacaoanthem.ogg"
+},
+"vrchol": null
+},
+"Q25305": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q25362": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Francouzská hymna",
+"soubor": "La Marseillaise.ogg"
+},
+"vrchol": {
+"nazev": "Morne du Vitet",
+"vyska": 286
+}
+},
+"Q258": {
+"jazyky": [
+"angličtina",
+"zuluština",
+"xhoština",
+"afrikánština",
+"Luvendština",
+"severní sotho"
+],
+"meny": [
+"jihoafrický rand"
+],
+"hymna": {
+"nazev": "Hymna Jihoafrické republiky",
+"soubor": "South African national anthem.oga"
+},
+"vrchol": {
+"nazev": "Mafadi",
+"vyska": 3450
+}
+},
+"Q262": {
+"jazyky": [
+"arabština",
+"Standard Algerian Berber"
+],
+"meny": [
+"Alžírský dinár"
+],
+"hymna": {
+"nazev": "Alžírská hymna",
+"soubor": "Kassaman instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Tahat",
+"vyska": 2908
+}
+},
+"Q26273": {
+"jazyky": [
+"angličtina",
+"nizozemština"
+],
+"meny": [
+"Karibský gulden"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Sint Maarten National Anthem (Instrumental) Oh Sweet Sint Maarten Land.ogg"
+},
+"vrchol": null
+},
+"Q265": {
+"jazyky": [
+"uzbečtina"
+],
+"meny": [
+"Uzbecký sum"
+],
+"hymna": {
+"nazev": "Uzbecká hymna",
+"soubor": "Uzbekistan anthem.ogg"
+},
+"vrchol": {
+"nazev": "Chazret Sultan",
+"vyska": 4643
+}
+},
+"Q26988": {
+"jazyky": [
+"angličtina",
+"Cook Islands Maori"
+],
+"meny": [
+"Dolar Cookových ostrovů",
+"Novozélandský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National Anthem of the Cook Islands.ogg"
+},
+"vrchol": {
+"nazev": "Te Manga",
+"vyska": 652
+}
+},
+"Q27": {
+"jazyky": [
+"angličtina",
+"irština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Irská hymna",
+"soubor": "Ireland National Anthem (Amhrán na bhFiann) 1960s.ogg"
+},
+"vrchol": {
+"nazev": "Carrauntoohil",
+"vyska": 1039
+}
+},
+"Q28": {
+"jazyky": [
+"maďarština"
+],
+"meny": [
+"maďarský forint"
+],
+"hymna": {
+"nazev": "maďarská hymna",
+"soubor": "Himnusz 1920s.ogg"
+},
+"vrchol": {
+"nazev": "Kékes",
+"vyska": 1014
+}
+},
+"Q29": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "španělská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Pico de Teide",
+"vyska": 3715
+}
+},
+"Q298": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Chilské peso"
+],
+"hymna": {
+"nazev": "Chilská hymna",
+"soubor": "Gob 2022-2026 Material audiovisual Himno Nacional Cantado.mp3"
+},
+"vrchol": {
+"nazev": "Ojos del Salado",
+"vyska": 6893
+}
+},
+"Q30": {
+"jazyky": [
+"španělština",
+"karolínština",
+"čamorština",
+"havajština",
+"samojština"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "hymna Spojených států amerických",
+"soubor": "Star Spangled Banner instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Denali",
+"vyska": 6190
+}
+},
+"Q30971": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"CFP frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mont Orohena",
+"vyska": 2241
+}
+},
+"Q31": {
+"jazyky": [
+"francouzština",
+"němčina",
+"nizozemština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Belgická hymna",
+"soubor": "La Brabançonne.oga"
+},
+"vrchol": {
+"nazev": "Signal de Botrange",
+"vyska": 694
+}
+},
+"Q31057": {
+"jazyky": [
+"angličtina",
+"Norfolkština"
+],
+"meny": [
+"australský dolar"
+],
+"hymna": {
+"nazev": "Australská hymna",
+"soubor": "Advance Australia Fair (1927).ogg"
+},
+"vrchol": null
+},
+"Q32": {
+"jazyky": [
+"francouzština",
+"němčina",
+"lucemburština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Lucemburská hymna",
+"soubor": "Luxembourg National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Kneiff",
+"vyska": 560
+}
+},
+"Q33": {
+"jazyky": [
+"finština",
+"švédština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Finská hymna",
+"soubor": "United States Navy Band - Maamme.ogg"
+},
+"vrchol": {
+"nazev": "Halti",
+"vyska": 1361
+}
+},
+"Q333946": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q334": {
+"jazyky": [
+"angličtina",
+"tamilština",
+"malajština",
+"standardní čínština"
+],
+"meny": [
+"Singapurský dolar"
+],
+"hymna": {
+"nazev": "Singapurská hymna",
+"soubor": "Majulah Singapura.ogg"
+},
+"vrchol": {
+"nazev": "Bukit Timah",
+"vyska": 164
+}
+},
+"Q33788": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"CFP frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": null
+},
+"Q34": {
+"jazyky": [
+"švédština"
+],
+"meny": [
+"švédská koruna"
+],
+"hymna": {
+"nazev": "Du gamla, du fria",
+"soubor": "Du gamla, du fria.ogg"
+},
+"vrchol": {
+"nazev": "Kebnekaise",
+"vyska": 2097
+}
+},
+"Q34020": {
+"jazyky": [
+"angličtina",
+"Niueština"
+],
+"meny": [
+"Novozélandský dolar",
+"Niue dollar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Ko e Iki he Lagi - Anthem of Niue (Instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Niue Highest Point",
+"vyska": 68
+}
+},
+"Q34497": {
+"jazyky": [
+"angličtina"
+],
+"meny": [],
+"hymna": null,
+"vrchol": {
+"nazev": "Diana's Peak",
+"vyska": 818
+}
+},
+"Q34617": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Francouzská hymna",
+"soubor": "La Marseillaise.ogg"
+},
+"vrchol": {
+"nazev": "Morne de la Grande Montagne",
+"vyska": 240
+}
+},
+"Q347": {
+"jazyky": [
+"němčina"
+],
+"meny": [
+"švýcarský frank"
+],
+"hymna": {
+"nazev": "Lichtenštejnská hymna",
+"soubor": "God Save the King (1927).ogg"
+},
+"vrchol": {
+"nazev": "Grauspitz",
+"vyska": 2599
+}
+},
+"Q34754": {
+"jazyky": [
+"angličtina",
+"somálština",
+"arabština"
+],
+"meny": [
+"Somalilandský šilink"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Shimbiris",
+"vyska": 2460
+}
+},
+"Q35": {
+"jazyky": [
+"dánština"
+],
+"meny": [
+"dánská koruna"
+],
+"hymna": {
+"nazev": "Dánská hymna",
+"soubor": "Der er et yndigt land, Hans Ernst Krøyer, Erik Damskier, 2009-09-30.ogg"
+},
+"vrchol": {
+"nazev": "Møllehøj",
+"vyska": 171
+}
+},
+"Q35086": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"libra šterlinků"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Paget",
+"vyska": 2934
+}
+},
+"Q35555": {
+"jazyky": [
+"francouzština",
+"Futunan",
+"Wallisian"
+],
+"meny": [
+"CFP frank"
+],
+"hymna": {
+"nazev": "Francouzská hymna",
+"soubor": "La Marseillaise.ogg"
+},
+"vrchol": {
+"nazev": "Mont Puke",
+"vyska": 522
+}
+},
+"Q35672": {
+"jazyky": [
+"angličtina",
+"Pitcairnština"
+],
+"meny": [
+"Novozélandský dolar",
+"Pitcairn Islands dollar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National Anthem of Pitcairn Islands.mid"
+},
+"vrchol": null
+},
+"Q36": {
+"jazyky": [
+"polština"
+],
+"meny": [
+"zlotý"
+],
+"hymna": {
+"nazev": "Polská hymna",
+"soubor": "Mazurek Dąbrowskiego (official instrumental).oga"
+},
+"vrchol": {
+"nazev": "Rysy",
+"vyska": 2501
+}
+},
+"Q37": {
+"jazyky": [
+"litevština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Litevská hymna",
+"soubor": "Tautiška giesme instrumental.oga"
+},
+"vrchol": {
+"nazev": "Aukštojas",
+"vyska": 294
+}
+},
+"Q38": {
+"jazyky": [
+"italština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "italská hymna",
+"soubor": "Inno di Mameli instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Mont Blanc",
+"vyska": 4806
+}
+},
+"Q39": {
+"jazyky": [
+"francouzština",
+"němčina",
+"italština",
+"rétorománština"
+],
+"meny": [
+"švýcarský frank"
+],
+"hymna": {
+"nazev": "Švýcarská hymna",
+"soubor": "Swiss Psalm.ogg"
+},
+"vrchol": {
+"nazev": "Dufourspitze",
+"vyska": 4634
+}
+},
+"Q398": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"Bahrajnský dinár"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Bahrainona (vocal).ogg"
+},
+"vrchol": {
+"nazev": "Džabal ad-Duchán",
+"vyska": 134
+}
+},
+"Q399": {
+"jazyky": [
+"arménština"
+],
+"meny": [
+"arménský dram"
+],
+"hymna": {
+"nazev": "Arménská hymna",
+"soubor": "Mer Hayrenik instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Aragac",
+"vyska": 4090
+}
+},
+"Q40": {
+"jazyky": [
+"němčina",
+"Austrian Sign Language"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Rakouská hymna",
+"soubor": "Land der Berge Land am Strome instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Grossglockner",
+"vyska": 3798
+}
+},
+"Q403": {
+"jazyky": [
+"srbština"
+],
+"meny": [
+"Srbský dinár"
+],
+"hymna": {
+"nazev": "Srbská hymna",
+"soubor": "Serbian national anthem, instrumental.oga"
+},
+"vrchol": {
+"nazev": "Rudoka",
+"vyska": 2658
+}
+},
+"Q408": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"australský dolar"
+],
+"hymna": {
+"nazev": "Australská hymna",
+"soubor": "Advance Australia Fair (1927).ogg"
+},
+"vrchol": {
+"nazev": "Mawson Peak",
+"vyska": 2745
+}
+},
+"Q41": {
+"jazyky": [
+"řečtina"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Řecká hymna",
+"soubor": "Hymn to liberty instrumental.oga"
+},
+"vrchol": {
+"nazev": "Olymp",
+"vyska": 2918
+}
+},
+"Q414": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Argentinské peso"
+],
+"hymna": {
+"nazev": "Argentinská hymna",
+"soubor": "Himno Nacional Argentino instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Aconcagua",
+"vyska": 6962
+}
+},
+"Q419": {
+"jazyky": [
+"španělština",
+"kečuánština",
+"ajmarština"
+],
+"meny": [
+"Peruánský sol"
+],
+"hymna": {
+"nazev": "Peruánská hymna",
+"soubor": "United States Navy Band - Marcha Nacional del Perú.ogg"
+},
+"vrchol": {
+"nazev": "Huascarán",
+"vyska": 6768
+}
+},
+"Q423": {
+"jazyky": [
+"korejština",
+"Severokorejský standardní jazyk"
+],
+"meny": [
+"Severokorejský won"
+],
+"hymna": {
+"nazev": "Hymna Severní Koreje",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Pektusan",
+"vyska": 2744
+}
+},
+"Q424": {
+"jazyky": [
+"khmerština"
+],
+"meny": [
+"Kambodžský riel"
+],
+"hymna": {
+"nazev": null,
+"soubor": "United States Navy Band - Nokoreach.ogg"
+},
+"vrchol": {
+"nazev": "Phnom Aural",
+"vyska": 1813
+}
+},
+"Q43": {
+"jazyky": [
+"turečtina"
+],
+"meny": [
+"turecká lira"
+],
+"hymna": {
+"nazev": "Turecká hymna",
+"soubor": "Istiklâl Marsi instrumetal.ogg"
+},
+"vrchol": {
+"nazev": "Ararat",
+"vyska": 5137
+}
+},
+"Q43296": {
+"jazyky": [
+"angličtina"
+],
+"meny": [],
+"hymna": null,
+"vrchol": {
+"nazev": null,
+"vyska": null
+}
+},
+"Q43448": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar",
+"libra šterlinků"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q45": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"euro"
+],
+"hymna": null,
+"vrchol": {
+"nazev": "Ponta do Pico",
+"vyska": 2351
+}
+},
+"Q4628": {
+"jazyky": [
+"dánština",
+"faerština"
+],
+"meny": [
+"dánská koruna",
+"Faerská koruna"
+],
+"hymna": {
+"nazev": "Hymna Faerských ostrovů",
+"soubor": "Tú alfagra land mítt.ogg"
+},
+"vrchol": {
+"nazev": "Slættaratindur",
+"vyska": 880
+}
+},
+"Q4824275": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q51": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": {
+"nazev": "Vinson Massif",
+"vyska": 4892
+}
+},
+"Q55": {
+"jazyky": [
+"nizozemština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "nizozemská hymna",
+"soubor": "Wilhelmus koor.oga"
+},
+"vrchol": {
+"nazev": "Mount Scenery",
+"vyska": 870
+}
+},
+"Q5689": {
+"jazyky": [
+"švédština"
+],
+"meny": [
+"euro"
+],
+"hymna": {
+"nazev": "Alandská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Orrdalsklint",
+"vyska": 127
+}
+},
+"Q574": {
+"jazyky": [
+"portugalština",
+"Tetum"
+],
+"meny": [
+"americký dolar",
+"Východotimorské centavové mince"
+],
+"hymna": {
+"nazev": "Východotimorská hymna",
+"soubor": "East Timorese national anthem.wav"
+},
+"vrchol": {
+"nazev": "Tatamailau",
+"vyska": 2963
+}
+},
+"Q5785": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Dolar Kajmanských ostrovů"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q620634": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q6250": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"marocký dirham",
+"Saharská peseta"
+],
+"hymna": null,
+"vrchol": null
+},
+"Q628716": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q657": {
+"jazyky": [
+"francouzština",
+"arabština"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": "Čadská hymna",
+"soubor": "La Tchadienne (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Emi Koussi",
+"vyska": 3445
+}
+},
+"Q664": {
+"jazyky": [
+"angličtina",
+"New Zealand Sign Language",
+"maorština"
+],
+"meny": [
+"Novozélandský dolar"
+],
+"hymna": {
+"nazev": "Hymna Nového Zélandu",
+"soubor": "God Defend New Zealand instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Mount Cook",
+"vyska": 3724
+}
+},
+"Q668": {
+"jazyky": [
+"hindština",
+"angličtina"
+],
+"meny": [
+"indická rupie"
+],
+"hymna": {
+"nazev": "Indická hymna",
+"soubor": "Jana Gana Mana instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Kančendženga",
+"vyska": 8586
+}
+},
+"Q672": {
+"jazyky": [
+"angličtina",
+"tuvalština"
+],
+"meny": [
+"Tuvalský dolar",
+"australský dolar"
+],
+"hymna": {
+"nazev": "Tuvalská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Niulakita",
+"vyska": 5
+}
+},
+"Q678": {
+"jazyky": [
+"angličtina",
+"tongánština"
+],
+"meny": [
+"Tonžská paʻanga"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Ko e fasi ʻo e tuʻi ʻo e ʻOtu Tonga.ogg"
+},
+"vrchol": {
+"nazev": "Kao",
+"vyska": 1030
+}
+},
+"Q683": {
+"jazyky": [
+"angličtina",
+"samojština"
+],
+"meny": [
+"Samojská tala"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Silisili",
+"vyska": 1858
+}
+},
+"Q685": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Dolar Šalomounových ostrovů"
+],
+"hymna": {
+"nazev": null,
+"soubor": "SMM Anthem Instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Mount Popomanaseu",
+"vyska": 2335
+}
+},
+"Q686": {
+"jazyky": [
+"francouzština",
+"angličtina",
+"bislamština"
+],
+"meny": [
+"Vanuatský vatu"
+],
+"hymna": {
+"nazev": null,
+"soubor": "United States Navy Band - Yumi, Yumi, Yumi.ogg"
+},
+"vrchol": {
+"nazev": "Tabwemasana",
+"vyska": 1879
+}
+},
+"Q691": {
+"jazyky": [
+"angličtina",
+"Hiri motu",
+"tok pisin",
+"Papua New Guinean Sign Language"
+],
+"meny": [
+"Papuánská kina"
+],
+"hymna": {
+"nazev": "Hymna Papuy Nové Guineje",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Wilhelm",
+"vyska": 4509
+}
+},
+"Q695": {
+"jazyky": [
+"angličtina",
+"japonština",
+"palauština"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Ngerchelchuus",
+"vyska": 242
+}
+},
+"Q697": {
+"jazyky": [
+"angličtina",
+"nauruština"
+],
+"meny": [
+"australský dolar"
+],
+"hymna": {
+"nazev": "Hymna Nauru",
+"soubor": "Nauru Bwiema.ogg"
+},
+"vrchol": {
+"nazev": "Command Ridge",
+"vyska": 71
+}
+},
+"Q702": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "Hymna Federativních států Mikronésie",
+"soubor": "Micronesia National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Dolohmwar",
+"vyska": 791
+}
+},
+"Q709": {
+"jazyky": [
+"angličtina",
+"maršálština"
+],
+"meny": [
+"americký dolar",
+"SOV"
+],
+"hymna": {
+"nazev": "Hymna Marshallových ostrovů",
+"soubor": "National Anthem of Marshall Islands by US Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Likiep Atoll",
+"vyska": 10
+}
+},
+"Q710": {
+"jazyky": [
+"angličtina",
+"kiribatština"
+],
+"meny": [
+"australský dolar",
+"Kiribatský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Banaba",
+"vyska": 81
+}
+},
+"Q711": {
+"jazyky": [
+"mongolština"
+],
+"meny": [
+"Tugrik"
+],
+"hymna": {
+"nazev": "Mongolská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Chüjtnij orgil",
+"vyska": 4374
+}
+},
+"Q712": {
+"jazyky": [
+"angličtina",
+"fidžijština",
+"fidžijská hindština"
+],
+"meny": [
+"Fidžijský dolar"
+],
+"hymna": {
+"nazev": "Fidžijská hymna",
+"soubor": "Fiji National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Tomanivi",
+"vyska": 1324
+}
+},
+"Q717": {
+"jazyky": [
+"španělština",
+"Venezuelan Sign Language"
+],
+"meny": [
+"sovereign bolivar"
+],
+"hymna": {
+"nazev": "Venezuelská hymna",
+"soubor": "Gloria al Bravo Pueblo instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Pico Bolívar",
+"vyska": 4978
+}
+},
+"Q730": {
+"jazyky": [
+"nizozemština"
+],
+"meny": [
+"Surinamský dolar"
+],
+"hymna": {
+"nazev": "Surinamská hymna",
+"soubor": "Surinamese national anthem, performed by the U.S. Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Juliana Top",
+"vyska": 1280
+}
+},
+"Q733": {
+"jazyky": [
+"španělština",
+"guaranština"
+],
+"meny": [
+"paraguayský guaraní"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Paraguayan National Anthem.oga"
+},
+"vrchol": {
+"nazev": "Cerro Peró",
+"vyska": 842
+}
+},
+"Q734": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Guyanský dolar"
+],
+"hymna": {
+"nazev": "Guyanská hymna",
+"soubor": "National Anthem of Guyana.ogg"
+},
+"vrchol": {
+"nazev": "Roraima",
+"vyska": 2810
+}
+},
+"Q736": {
+"jazyky": [
+"španělština",
+"šuarština",
+"Northern Quichua"
+],
+"meny": [
+"americký dolar"
+],
+"hymna": {
+"nazev": "Ekvádorská hymna",
+"soubor": "Anthem of Ecuador.ogg"
+},
+"vrchol": {
+"nazev": "Chimborazo",
+"vyska": 6263
+}
+},
+"Q739": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Kolumbijské peso"
+],
+"hymna": {
+"nazev": "Kolumbijská hymna",
+"soubor": "United States Navy Band - ¡Oh, gloria inmarcesible!.ogg"
+},
+"vrchol": {
+"nazev": "Pico Simón Bolívar",
+"vyska": 5775
+}
+},
+"Q750": {
+"jazyky": [
+"španělština",
+"kečuánština",
+"ajmarština",
+"guaranština"
+],
+"meny": [
+"Bolivijský boliviano"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Himno Nacional de Bolivia instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Sajama",
+"vyska": 6542
+}
+},
+"Q754": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Dolar Trinidadu a Tobaga"
+],
+"hymna": {
+"nazev": "Hymna Trinidadu a Tobaga",
+"soubor": null
+},
+"vrchol": {
+"nazev": "El Cerro del Aripo",
+"vyska": 940
+}
+},
+"Q757": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Saint Vincent and the Grenadines, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Soufrière",
+"vyska": 1220
+}
+},
+"Q760": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National Anthem of Saint Lucia.ogg"
+},
+"vrchol": {
+"nazev": "Mount Gimie",
+"vyska": 952
+}
+},
+"Q762570": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q763": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "United States Navy Band - O Land of Beauty.ogg"
+},
+"vrchol": {
+"nazev": "Mount Liamuiga",
+"vyska": 1156
+}
+},
+"Q766": {
+"jazyky": [
+"angličtina",
+"Jamajský patois"
+],
+"meny": [
+"Jamajský dolar"
+],
+"hymna": {
+"nazev": "Jamajská hymna",
+"soubor": "\"Jamaica, Land We Love\", performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Blue Mountain Peak",
+"vyska": 2256
+}
+},
+"Q769": {
+"jazyky": [
+"angličtina",
+"Grenadian Creole English"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "HailGrenada.ogg"
+},
+"vrchol": {
+"nazev": "Mount Saint Catherine",
+"vyska": 840
+}
+},
+"Q77": {
+"jazyky": [],
+"meny": [
+"Uruguayské peso"
+],
+"hymna": {
+"nazev": "Uruguayská hymna",
+"soubor": "HimnoNacionalUruguay.ogg"
+},
+"vrchol": {
+"nazev": "Cerro Catedral",
+"vyska": 514
+}
+},
+"Q774": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"guatemalský quetzal"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Guatemala, by the U.S. Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Tajumulco",
+"vyska": 4203
+}
+},
+"Q778": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Bahamský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of the Bahamas.oga"
+},
+"vrchol": {
+"nazev": "Mount Alvernia",
+"vyska": 63
+}
+},
+"Q781": {
+"jazyky": [
+"španělština",
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Antigua and Barbuda National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Mount Obama",
+"vyska": 402
+}
+},
+"Q783": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Honduraská lempira"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Honduras National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Cerro Las Minas",
+"vyska": 2849
+}
+},
+"Q784": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Východokaribský dolar"
+],
+"hymna": {
+"nazev": "Dominická hymna",
+"soubor": "National Anthem of Dominica by US Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Morne Diablotins",
+"vyska": 1447
+}
+},
+"Q785": {
+"jazyky": [
+"angličtina",
+"jerseyština",
+"Jersey Legal French"
+],
+"meny": [
+"libra šterlinků",
+"jerseyská libra"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": null
+},
+"Q786": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"dominikánské peso"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Dominican Republic National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Pico Duarte",
+"vyska": 3101
+}
+},
+"Q79": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"egyptská libra"
+],
+"hymna": {
+"nazev": "Egyptská hymna",
+"soubor": "Bilady, Bilady, Bilady.ogg"
+},
+"vrchol": {
+"nazev": "hora svaté Kateřiny",
+"vyska": 2629
+}
+},
+"Q790": {
+"jazyky": [
+"francouzština",
+"haitská kreolština"
+],
+"meny": [
+"Haitský gourde"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Haiti National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Pic la Selle",
+"vyska": 2674
+}
+},
+"Q792": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"americký dolar",
+"Bitcoin"
+],
+"hymna": {
+"nazev": null,
+"soubor": "El Salvador National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Cerro El Pital",
+"vyska": 2730
+}
+},
+"Q794": {
+"jazyky": [
+"perština"
+],
+"meny": [
+"íránský rijál"
+],
+"hymna": {
+"nazev": "Íránská hymna",
+"soubor": "Sorud-e Mellí-e Yomhurí-e Eslamí-e Irán (instrumental).oga"
+},
+"vrchol": {
+"nazev": "Damávand",
+"vyska": 5610
+}
+},
+"Q796": {
+"jazyky": [
+"arabština",
+"kurdština"
+],
+"meny": [
+"irácký dinár"
+],
+"hymna": {
+"nazev": "Irácká hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Cheekha Dar",
+"vyska": 3611
+}
+},
+"Q800": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Kostarický colón"
+],
+"hymna": {
+"nazev": "Kostarická hymna",
+"soubor": "Costa Rica National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Cerro Chirripó",
+"vyska": 3820
+}
+},
+"Q801": {
+"jazyky": [
+"hebrejština"
+],
+"meny": [
+"nový izraelský šekel"
+],
+"hymna": {
+"nazev": "izraelská hymna",
+"soubor": "Hatikvah instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Har Meron",
+"vyska": 1208
+}
+},
+"Q804": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"americký dolar",
+"Panamská balboa"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Panama National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Volcán Barú",
+"vyska": 3475
+}
+},
+"Q805": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"jemenský rijál"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National Anthem of the Republic of Yemen.oga"
+},
+"vrchol": {
+"nazev": "Nabí Šu'ajb",
+"vyska": 3666
+}
+},
+"Q810": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"Jordánský dinár"
+],
+"hymna": {
+"nazev": "Jordánská hymna",
+"soubor": "National anthem of Jordan instrumental.ogg"
+},
+"vrchol": {
+"nazev": "džabal Umm ad-Dámí",
+"vyska": 1854
+}
+},
+"Q811": {
+"jazyky": [
+"španělština"
+],
+"meny": [
+"Nikaragujská córdoba"
+],
+"hymna": {
+"nazev": "Nikaragujská hymna",
+"soubor": "National Anthem of Nicaragua by US Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Cerro Mogotón",
+"vyska": 2107
+}
+},
+"Q813": {
+"jazyky": [
+"kyrgyzština"
+],
+"meny": [
+"Kyrgyzský som"
+],
+"hymna": {
+"nazev": "hymna Kyrgyzstánu",
+"soubor": "Kyrgyzstan National Anthem.ogg"
+},
+"vrchol": {
+"nazev": "Džengiš čokusu",
+"vyska": 7439
+}
+},
+"Q817": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"Kuvajtský dinár"
+],
+"hymna": {
+"nazev": "Kuvajtská hymna",
+"soubor": "National anthem of Kuwait (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Mutla",
+"vyska": 140
+}
+},
+"Q819": {
+"jazyky": [
+"laoština"
+],
+"meny": [
+"Laoský kip"
+],
+"hymna": {
+"nazev": "Laoská hymna",
+"soubor": "National Anthem of Laos.ogg"
+},
+"vrchol": {
+"nazev": "Phou Bia",
+"vyska": 2819
+}
+},
+"Q822": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"libanonská libra"
+],
+"hymna": {
+"nazev": "Libanonská hymna",
+"soubor": "Lebanese national anthem.ogg"
+},
+"vrchol": {
+"nazev": "Kurnat as-Saudá",
+"vyska": 3088
+}
+},
+"Q826": {
+"jazyky": [
+"Divehi"
+],
+"meny": [
+"Maledivská rupie"
+],
+"hymna": {
+"nazev": "Hymna Malediv",
+"soubor": "Gaumii salaam.ogg"
+},
+"vrchol": {
+"nazev": "Villingili",
+"vyska": 5
+}
+},
+"Q833": {
+"jazyky": [
+"malajština"
+],
+"meny": [
+"malajsijský ringgit"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Negaraku instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Kinabalu",
+"vyska": 4095
+}
+},
+"Q836": {
+"jazyky": [
+"barmština"
+],
+"meny": [
+"Myanmarský kyat"
+],
+"hymna": {
+"nazev": null,
+"soubor": "U.S. Navy Band - Kaba Ma Kyei.oga"
+},
+"vrchol": {
+"nazev": "Hkakabo Razi",
+"vyska": 5881
+}
+},
+"Q837": {
+"jazyky": [
+"nepálština"
+],
+"meny": [
+"Nepálská rupie"
+],
+"hymna": {
+"nazev": "Nepálská hymna",
+"soubor": "Sayaun Thunga Phool Ka (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Mount Everest",
+"vyska": 8849
+}
+},
+"Q842": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"Ománský rial"
+],
+"hymna": {
+"nazev": "Ománská hymna",
+"soubor": "Peace to the Sultan (نشيد السلام السلطاني).ogg"
+},
+"vrchol": {
+"nazev": "džabal Šams",
+"vyska": 3018
+}
+},
+"Q843": {
+"jazyky": [
+"urdština",
+"angličtina"
+],
+"meny": [
+"Pákistánská rupie"
+],
+"hymna": {
+"nazev": "Pákistánská hymna",
+"soubor": "Pakistani national anthem - United States Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "K2",
+"vyska": 8611
+}
+},
+"Q846": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"katarský rijál"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Qatar.ogg"
+},
+"vrchol": {
+"nazev": "Kurajn Abú al-Baul",
+"vyska": 103
+}
+},
+"Q851": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"saúdský rijál"
+],
+"hymna": {
+"nazev": "Hymna Saúdské Arábie",
+"soubor": "Saudi Arabian national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "džabal Saudá",
+"vyska": 3207
+}
+},
+"Q854": {
+"jazyky": [
+"tamilština",
+"sinhálština"
+],
+"meny": [
+"Srílanská rupie"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Sri Lankan national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Pidurutalagala",
+"vyska": 2524
+}
+},
+"Q858": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"syrská libra"
+],
+"hymna": {
+"nazev": "Syrská hymna",
+"soubor": "National Anthem of Syria.ogg"
+},
+"vrchol": {
+"nazev": "Hermon",
+"vyska": 2814
+}
+},
+"Q863": {
+"jazyky": [
+"tádžičtina"
+],
+"meny": [
+"Tádžický somoni"
+],
+"hymna": {
+"nazev": "Tádžická hymna",
+"soubor": "Tajikistan anthem.ogg"
+},
+"vrchol": {
+"nazev": "štít Ismaila Samaního",
+"vyska": 7495
+}
+},
+"Q8646": {
+"jazyky": [
+"standardní čínština"
+],
+"meny": [
+"hongkongský dolar"
+],
+"hymna": {
+"nazev": "Hymna Čínské lidové republiky",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Tai Mo Shan",
+"vyska": 957
+}
+},
+"Q865": {
+"jazyky": [
+"tchajwanský znakový jazyk",
+"Amis",
+"tchajwanština",
+"Bunun",
+"Rukai",
+"standardní tchajwanská mandarínština"
+],
+"meny": [
+"tchajwanský dolar"
+],
+"hymna": {
+"nazev": "Hymna Čínské republiky",
+"soubor": "National anthem of the Republic of China (Taiwan) 中華民國國歌(演奏版).ogg"
+},
+"vrchol": {
+"nazev": "Jü-šan",
+"vyska": 3952
+}
+},
+"Q869": {
+"jazyky": [
+"thajština"
+],
+"meny": [
+"Thajský baht"
+],
+"hymna": {
+"nazev": "Thajská hymna",
+"soubor": "Phleng Chat Thai (Fine Art Department Orchestra) - Rabbit Gramophone record N.123.ogg"
+},
+"vrchol": {
+"nazev": "Doi Inthanon",
+"vyska": 2565
+}
+},
+"Q874": {
+"jazyky": [
+"turkmenština"
+],
+"meny": [
+"Turkmenský manat"
+],
+"hymna": {
+"nazev": "Turkmenská hymna",
+"soubor": "National anthem of Turkmenistan, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Aýrybaba",
+"vyska": 3139
+}
+},
+"Q878": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"dirham Spojených arabských emirátů"
+],
+"hymna": {
+"nazev": null,
+"soubor": "UAE national anthem.ogg"
+},
+"vrchol": {
+"nazev": "Džabal Bil Ajs",
+"vyska": 1911
+}
+},
+"Q881": {
+"jazyky": [
+"vietnamština"
+],
+"meny": [
+"Vietnamský dong"
+],
+"hymna": {
+"nazev": "Vietnamská hymna",
+"soubor": "Vietnamese Tiến Quân Ca.ogg"
+},
+"vrchol": {
+"nazev": "Fan Si Pan",
+"vyska": 3143
+}
+},
+"Q884": {
+"jazyky": [
+"korejština",
+"Korean Sign Language"
+],
+"meny": [
+"jihokorejský won"
+],
+"hymna": {
+"nazev": "Korejská hymna",
+"soubor": "National anthem of South Korea, performed by the United States Navy Band.wav"
+},
+"vrchol": {
+"nazev": "Halla-san",
+"vyska": 1947
+}
+},
+"Q889": {
+"jazyky": [
+"balúčština",
+"turkmenština",
+"uzbečtina",
+"arabština",
+"pašájština",
+"paštština"
+],
+"meny": [
+"afghánský afghání"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Nošak",
+"vyska": 7492
+}
+},
+"Q902": {
+"jazyky": [
+"bengálština"
+],
+"meny": [
+"Bangladéšská taka"
+],
+"hymna": {
+"nazev": "Bangladéšská hymna",
+"soubor": "Amar Sonar Bangla - official vocal music of the National anthem of Bangladesh.ogg"
+},
+"vrchol": {
+"nazev": "Mowdok Mual",
+"vyska": 1054
+}
+},
+"Q912": {
+"jazyky": [
+"bambarština",
+"fulbština",
+"Senufo",
+"Bozo",
+"Maninka",
+"Minyanka"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": "Hymna Mali",
+"soubor": "Malian national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Hombori Tondo",
+"vyska": 1153
+}
+},
+"Q9143535": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q916": {
+"jazyky": [
+"portugalština"
+],
+"meny": [
+"angolská kwanza"
+],
+"hymna": {
+"nazev": "Angola Avante!",
+"soubor": "Angolan-National-Anthem- US-Navy-Band.ogg"
+},
+"vrchol": {
+"nazev": "Morro do Moco",
+"vyska": 2619
+}
+},
+"Q917": {
+"jazyky": [
+"Dzongkä"
+],
+"meny": [
+"Bhútánský ngultrum"
+],
+"hymna": {
+"nazev": "Bhútánská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Gangkhar Puensum",
+"vyska": 7570
+}
+},
+"Q9206745": {
+"jazyky": [],
+"meny": [],
+"hymna": null,
+"vrchol": null
+},
+"Q921": {
+"jazyky": [
+"britská angličtina",
+"malajština"
+],
+"meny": [
+"Brunejský dolar"
+],
+"hymna": {
+"nazev": "Brunejská hymna",
+"soubor": "United States Navy Band - Allah Peliharakan Sultan.oga"
+},
+"vrchol": {
+"nazev": "Bukit Pagon",
+"vyska": 1850
+}
+},
+"Q924": {
+"jazyky": [
+"angličtina",
+"svahilština"
+],
+"meny": [
+"Tanzanský šilink"
+],
+"hymna": {
+"nazev": "tanzanská hymna",
+"soubor": "Tanzanian national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Kibo",
+"vyska": 5895
+}
+},
+"Q928": {
+"jazyky": [
+"angličtina",
+"filipínština",
+"Taglish"
+],
+"meny": [
+"filipínské peso"
+],
+"hymna": {
+"nazev": "Filipínská hymna",
+"soubor": "Lupang Hinirang instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Apo",
+"vyska": 2954
+}
+},
+"Q929": {
+"jazyky": [
+"francouzština",
+"sanžština"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": "Hymna Středoafrické republiky",
+"soubor": "La Renaissance (1960s recording).ogg"
+},
+"vrchol": {
+"nazev": "Mont Ngaoui",
+"vyska": 1410
+}
+},
+"Q945": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mont Agou",
+"vyska": 986
+}
+},
+"Q948": {
+"jazyky": [
+"arabština"
+],
+"meny": [
+"tuniský dinár"
+],
+"hymna": {
+"nazev": "Humat Al Hima",
+"soubor": "Humat al-Hima.ogg"
+},
+"vrchol": {
+"nazev": "Džabal aš-Šánabí",
+"vyska": 1544
+}
+},
+"Q953": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"Zambijská kwacha"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of Zambia.oga"
+},
+"vrchol": {
+"nazev": "Mafinga Central",
+"vyska": 2339
+}
+},
+"Q954": {
+"jazyky": [
+"angličtina",
+"xhoština",
+"čičevština",
+"šonština",
+"tongština",
+"Kalanga"
+],
+"meny": [
+"euro",
+"americký dolar",
+"japonský jen",
+"libra šterlinků",
+"čínský jüan",
+"indická rupie"
+],
+"hymna": {
+"nazev": "Hymna Zimbabwe",
+"soubor": "National Anthem of Zimbabwe.ogg"
+},
+"vrchol": {
+"nazev": "Nyangani",
+"vyska": 2592
+}
+},
+"Q958": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"jihosúdánská libra"
+],
+"hymna": {
+"nazev": "Hymna Jižního Súdánu",
+"soubor": "South Sudan Oyee! (instrumental).ogg"
+},
+"vrchol": {
+"nazev": "Kinyeti",
+"vyska": 3187
+}
+},
+"Q96": {
+"jazyky": [
+"španělština",
+"nahuatl",
+"Yukatéčtina"
+],
+"meny": [
+"Mexické peso"
+],
+"hymna": {
+"nazev": "Mexická hymna",
+"soubor": "Himno Nacional Mexicano instrumental.ogg"
+},
+"vrchol": {
+"nazev": "Pico de Orizaba",
+"vyska": 5636
+}
+},
+"Q962": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": "Beninská hymna",
+"soubor": "L'Aube Nouvelle.ogg"
+},
+"vrchol": {
+"nazev": "Mont Sokbaro",
+"vyska": 658
+}
+},
+"Q963": {
+"jazyky": [
+"angličtina"
+],
+"meny": [
+"botswanská pula"
+],
+"hymna": {
+"nazev": "Botswanská hymna",
+"soubor": "United States Navy Band - Fatshe leno la rona.ogg"
+},
+"vrchol": {
+"nazev": "Otse Hill",
+"vyska": 1491
+}
+},
+"Q9648": {
+"jazyky": [
+"britská angličtina"
+],
+"meny": [
+"falklandská libra"
+],
+"hymna": {
+"nazev": "God Save the King",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Usborne",
+"vyska": 705
+}
+},
+"Q965": {
+"jazyky": [
+"djula",
+"Mossijština",
+"Bissa"
+],
+"meny": [
+"západoafrický CFA frank"
+],
+"hymna": {
+"nazev": "Hymna Burkiny Faso",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Tena Kourou",
+"vyska": 749
+}
+},
+"Q967": {
+"jazyky": [
+"francouzština",
+"angličtina",
+"kirundi"
+],
+"meny": [
+"Burundský frank"
+],
+"hymna": {
+"nazev": "Burundská hymna",
+"soubor": null
+},
+"vrchol": {
+"nazev": "Heha",
+"vyska": 2684
+}
+},
+"Q9676": {
+"jazyky": [
+"angličtina",
+"manština"
+],
+"meny": [
+"manská libra"
+],
+"hymna": {
+"nazev": "Hymna Ostrova Man",
+"soubor": "Arrane Ashoonagh Vannin.ogg"
+},
+"vrchol": {
+"nazev": "Snaefell",
+"vyska": 621
+}
+},
+"Q970": {
+"jazyky": [
+"francouzština",
+"Komorština",
+"arabština"
+],
+"meny": [
+"Komorský frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of the Comoros, performed by the U.S. Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Karthala",
+"vyska": 2361
+}
+},
+"Q971": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National anthem of the Republic of the Congo.oga"
+},
+"vrchol": {
+"nazev": "Mont Nabemba",
+"vyska": 1020
+}
+},
+"Q974": {
+"jazyky": [
+"francouzština"
+],
+"meny": [
+"Konžský frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": null
+},
+"vrchol": {
+"nazev": "Mount Stanley",
+"vyska": 5109
+}
+},
+"Q977": {
+"jazyky": [
+"francouzština",
+"arabština"
+],
+"meny": [
+"Džibutský frank"
+],
+"hymna": {
+"nazev": "Džibutská hymna",
+"soubor": "Djibouti anthem Somali lyrics.ogg"
+},
+"vrchol": {
+"nazev": "Moussa Ali",
+"vyska": 2028
+}
+},
+"Q983": {
+"jazyky": [
+"francouzština",
+"španělština",
+"portugalština"
+],
+"meny": [
+"Středoafrický frank"
+],
+"hymna": {
+"nazev": null,
+"soubor": "Equatorial Guinea's national anthem, performed by the United States Navy Band.oga"
+},
+"vrchol": {
+"nazev": "Pico Basilé",
+"vyska": 3011
+}
+},
+"Q986": {
+"jazyky": [
+"angličtina",
+"tigrajština",
+"arabština"
+],
+"meny": [
+"Eritrejská nakfa"
+],
+"hymna": {
+"nazev": null,
+"soubor": "National Anthem of Eritrea by US Navy Band.ogg"
+},
+"vrchol": {
+"nazev": "Soira",
+"vyska": 3013
+}
+}
+}

@@ -14,10 +14,14 @@ Spuštění (z kořene repozitáře):
 
 Potřebné balíčky: shapely>=2.1, pillow (viz tools/requirements.txt).
 """
+import hashlib
 import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import math
 import re
 import sys
+import urllib.parse
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -39,8 +43,9 @@ SOURCES = [
     'ne_10m_admin_0_countries', 'ne_10m_admin_0_disputed_areas', 'ne_10m_populated_places',
     'ne_10m_rivers_lake_centerlines_scale_rank', 'ne_10m_rivers_europe', 'ne_10m_lakes',
     'ne_10m_lakes_europe', 'ne_10m_geography_regions_polys', 'ne_10m_geography_regions_points',
-    'ne_10m_geography_regions_elevation_points', 'ne_10m_geography_marine_polys',
+    'ne_10m_geography_regions_elevation_points', 'ne_10m_geography_marine_polys', 'ne_10m_time_zones',
 ]
+ZONE_TAB = Path('/usr/share/zoneinfo/zone.tab')  # časová pásma podle států (tzdata, public domain)
 GEOD = Geod(ellps='WGS84')
 OPRAVY = json.loads((TOOLS / 'nazvy_opravy.json').read_text()) if (TOOLS / 'nazvy_opravy.json').exists() else {}
 
@@ -66,6 +71,41 @@ NESTATY = {'SOL', 'CYN', 'ATA', 'SAH', 'PSX'}
 # Drobné nebo technické celky z Natural Earth, které nemají mít vlastní popisek.
 BEZ_POPISKU = {'BJN', 'SER', 'SCR', 'USG', 'BRI', 'CNM', 'KAB', 'KAS', 'SPI', 'BRT', 'ESB', 'WSB',
                'IOA', 'ATC', 'CSI', 'PGA', 'CLP', 'CYN', 'SOL'}
+# Pro sousedy: technické celky se počítají ke státu, kterému patří.
+SOUSED_ALIAS = {'SOL': 'SOM', 'CYN': 'CYP', 'KAB': 'KAZ', 'CNM': 'CYP', 'ESB': 'CYP', 'WSB': 'CYP', 'USG': 'CUB'}
+
+# Anglické zeměpisné výrazy, které ve Wikidatech zůstaly i v „českých“ názvech (Cree Lake → jezero Cree).
+# Hory s „Mount …“ a „… Peak“ zůstávají – tak se píšou i v češtině (Mount Everest).
+TVARY = [
+    (r'^Lake (.+)$', r'jezero \1', {'jezero'}),
+    (r'^(.+) Lake$', r'jezero \1', {'jezero'}),
+    (r'^(.+) River$', r'\1', {'reka'}),
+    (r'^Bay of (.+)$', r'záliv \1', {'more'}),
+    (r'^(.+) Bay$', r'záliv \1', {'more', 'jezero'}),
+    (r'^(.+) (?:Sound|Strait)$', r'průliv \1', {'more'}),
+    (r'^(.+) Islands$', r'ostrovy \1', {'ostrov'}),
+    (r'^(.+) Island$', r'ostrov \1', {'ostrov'}),
+    (r'^(?:Cape|Point) (.+)$', r'mys \1', {'mys'}),
+    (r'^(.+) (?:Mountains|Range)$', r'pohoří \1', {'pohori'}),
+    (r'^(.+) Plateau$', r'plošina \1', {'krajina'}),
+    (r'^(.+) Desert$', r'poušť \1', {'poust'}),
+    (r'^Delta (.+)$', r'delta \1', {'krajina'}),
+]
+
+
+def cesky_tvar(name, vrstva, wiki=None):
+    """Ruční oprava podle výsledného názvu, jinak pravidla TVARY. Vrací (název, článek)."""
+    if not name:
+        return name, wiki
+    o = OPRAVY.get('nazvy', {}).get(name)
+    if isinstance(o, dict):
+        return o.get('name', name), o.get('wiki', wiki)
+    if o:
+        return o, wiki
+    for vzor, nahrada, vrstvy in TVARY:
+        if vrstva in vrstvy and re.match(vzor, name):
+            return re.sub(vzor, nahrada, name), wiki
+    return name, wiki
 
 
 def zdroj(name):
@@ -200,7 +240,36 @@ def kontinent(f):
     return KONTINENT.get(reg, 'oceanie')
 
 
-def build_staty(lab, fakta, prehled=False):
+def commons_url(soubor, mp3=False):
+    """Přímý odkaz na soubor z Wikimedia Commons (u zvuku i převod do MP3 pro Safari)."""
+    fn = soubor.replace(' ', '_')
+    h = hashlib.md5(fn.encode()).hexdigest()
+    q = urllib.parse.quote(fn)
+    if mp3 and not fn.lower().endswith('.mp3'):
+        return f'https://upload.wikimedia.org/wikipedia/commons/transcoded/{h[0]}/{h[:2]}/{q}/{q}.mp3'
+    return f'https://upload.wikimedia.org/wikipedia/commons/{h[0]}/{h[:2]}/{q}'
+
+
+def male_pismeno(s):
+    """„Islandská koruna“ → „islandská koruna“, „Komorština“ → „komorština“ (názvy jazyků a měn)."""
+    if s and len(s) > 1 and s[1].islower() and re.search(r'(ština|čtina|ský|cký|ská|cká|ské|cké)$', s.split()[0]):
+        return s[0].lower() + s[1:]
+    return s
+
+
+def velke_pismeno(s):
+    return s[0].upper() + s[1:] if s else s
+
+
+def hymna(h):
+    if not h or not h.get('soubor'):
+        return {'nazev': velke_pismeno(h['nazev'])} if h and h.get('nazev') else None
+    q = urllib.parse.quote(h['soubor'].replace(' ', '_'))
+    return {'nazev': velke_pismeno(h.get('nazev')), 'ogg': commons_url(h['soubor']), 'mp3': commons_url(h['soubor'], True),
+            'stranka': f'https://commons.wikimedia.org/wiki/File:{q}'}
+
+
+def build_staty(lab, fakta, extra, prehled=False):
     print('Státy…', flush=True)
     countries = staty_geometrie()
     geoms = [shape(f['geometry']) for f in countries]
@@ -240,12 +309,18 @@ def build_staty(lab, fakta, prehled=False):
         plocha = abs(GEOD.geometry_area_perimeter(shape(f['geometry']))[0]) / 1e6
         if plocha > 1000 and (not fa.get('rozloha') or fa['rozloha'] < plocha * 0.2):
             fa['rozloha'] = round(plocha, -2)
+        ex = extra.get(qid, {})
         info[a3] = {
             'name': name, 'en': P(f, 'NAME'), 'iso2': iso2, 'kont': kont,
             'wiki': OPRAVY.get('wiki_kod', {}).get(a3) or lab.get(qid, {}).get('wiki'),
             'qid': qid, 'typ': P(f, 'TYPE'), 'sov': sov,
-            'atlas': ATLAS[kont] + ATLAS_NAVIC.get(a3, []) + ['07_Cely_svet'],
+            'atlas': ATLAS[kont] + ATLAS_NAVIC.get(a3, []) + (['08_Cesko'] if a3 == 'CZE' else []) + ['07_Cely_svet'],
             'obyvatel': fa.get('obyvatel'), 'rok': fa.get('rok'), 'rozloha': fa.get('rozloha'),
+            'jazyky': [male_pismeno(j) for j in ex.get('jazyky') or []],
+            'meny': [male_pismeno(m) for m in ex.get('meny') or []],
+            'vrchol': ({**ex['vrchol'], 'nazev': velke_pismeno(ex['vrchol']['nazev'])}
+                       if ex.get('vrchol') and ex['vrchol'].get('nazev') else None),
+            'hymna': hymna(ex.get('hymna')),
             # Samostatný stát (pro kvíz): ne závislé území, ne sporné nebo neobydlené celky.
             'stat': (P(f, 'SOVEREIGNT') == P(f, 'ADMIN') and P(f, 'TYPE') != 'Indeterminate'
                      and a3 not in BEZ_POPISKU and a3 not in NESTATY),
@@ -253,9 +328,23 @@ def build_staty(lab, fakta, prehled=False):
             'bbox': [round(v, 2) for v in max(polygon_parts(shape(f['geometry'])), key=lambda q: q.area).bounds],
             'mesta': [],
         }
+        info[a3].update(OPRAVY.get('fakta', {}).get(a3, {}))
         if prehled:
             print(f"  {a3:4} {P(f, 'TYPE')[:10]:10} {P(f, 'NAME')[:28]:28} -> {name:32} | {info[a3]['wiki']}")
-    return polys, polys_lo, labels, info
+
+    # Sousedé po souši – z nezjednodušených hranic (Natural Earth má společné hranice přesně stejné).
+    a3s = [P(f, 'ADM0_A3') for f in countries]
+    tree = shapely.STRtree(geoms)
+    sousede = defaultdict(set)
+    for i, g in enumerate(geoms):
+        ja = SOUSED_ALIAS.get(a3s[i], a3s[i])
+        for j in tree.query(g, predicate='intersects'):
+            on = SOUSED_ALIAS.get(a3s[j], a3s[j])
+            if on != ja and on in info and on not in BEZ_POPISKU:
+                sousede[ja].add(on)
+    for a3, v in info.items():
+        v['sousede'] = sorted(sousede.get(a3, ()))
+    return polys, polys_lo, labels, info, geoms
 
 
 # --------------------------------------------------------------------------- města
@@ -289,6 +378,7 @@ def build_mesta(lab, info, prehled=False):
         if a3 in info:
             if typ == 'hl':
                 info[a3]['mesta'].insert(0, name)
+                info[a3]['_bod'] = (P(f, 'LONGITUDE'), P(f, 'LATITUDE'))
             elif typ == 'hl2':
                 info[a3]['mesta'].append(name)
             elif typ == 'reg':
@@ -304,7 +394,34 @@ def build_mesta(lab, info, prehled=False):
             info[a3]['mesta'] = data
     feats.sort(key=lambda x: ({'hl': 0, 'hl2': 1, 'reg': 2, 'mesto': 3}[x['properties']['typ']],
                               -x['properties']['pop']))
+    for i, f in enumerate(feats):
+        f['properties']['mid'] = i  # jednoznačné číslo (kvíz zvýrazňuje jednotlivá města)
     return feats
+
+
+def casova_pasma_statu(info, countries):
+    """Časové pásmo (IANA) každého státu podle tzdata: zóna nejblíž hlavnímu městu."""
+    zony = defaultdict(list)
+    for line in ZONE_TAB.read_text().splitlines():
+        if line.startswith('#') or not line.strip():
+            continue
+        cc, coord, tz = line.split('\t')[:3]
+        m = re.match(r'([+-]\d{2})(\d{2})(\d{2})?([+-]\d{3})(\d{2})(\d{2})?$', coord)
+        lat = int(m[1]) + math.copysign(int(m[2]) / 60, int(m[1] + '1'))
+        lon = int(m[4]) + math.copysign(int(m[5]) / 60, int(m[4] + '1'))
+        zony[cc.lower()].append((tz, lon, lat))
+    zony['xk'] = [('Europe/Belgrade', 21.17, 42.67)]
+    stred = {P(f, 'ADM0_A3'): (P(f, 'LABEL_X'), P(f, 'LABEL_Y')) for f in countries}
+    for a3, v in info.items():
+        bod = v.pop('_bod', None) or stred.get(a3)
+        kandidati = zony.get(v.get('iso2') or '', [])
+        if not kandidati or not bod or bod[0] is None:
+            v['tz'] = None
+            continue
+        v['tz'] = min(kandidati, key=lambda z: (z[1] - bod[0]) ** 2 + (z[2] - bod[1]) ** 2)[0]
+        # Víc časů jen tam, kde se pásma státu opravdu liší (Německo má dvě zóny, ale stejný čas).
+        posuny = {tuple(datetime(2026, mes, 15, 12, tzinfo=ZoneInfo(z[0])).utcoffset() for mes in (1, 7)) for z in kandidati}
+        v['tz_vic'] = len(posuny) > 1
 
 
 # --------------------------------------------------------------------------- vodstvo
@@ -322,7 +439,7 @@ def build_reky(lab):
             if sr is None or sr > max_rank:
                 continue
             qid = P(f, 'WIKIDATAID')
-            name = jmeno(qid, P(f, 'NAME'), lab, 'reky')
+            name, _ = cesky_tvar(jmeno(qid, P(f, 'NAME'), lab, 'reky'), 'reka')
             key = (source, qid or P(f, 'NAME') or f"anon{P(f, 'NE_ID')}", sr)
             g = shape(f['geometry'])
             groups[key].extend(g.geoms if hasattr(g, 'geoms') else [g])
@@ -340,11 +457,13 @@ def build_reky(lab):
             continue
         feats.append(geojson_feature(simp, meta[key], 3))
     feats.sort(key=lambda x: x['properties']['sr'])
+    for i, f in enumerate(feats):
+        f['properties']['rid'] = i
     return feats
 
 
-def write_rivers_index(reky):
-    """Malý rejstřík řek pro vyhledávání (název, střed, rámeček)."""
+def write_rivers_index(reky, oblast):
+    """Malý rejstřík řek pro vyhledávání a kvíz (název, střed, rámeček, oblasti)."""
     groups = defaultdict(list)
     for f in reky:
         p = f['properties']
@@ -357,7 +476,10 @@ def write_rivers_index(reky):
         w, s, e, n = u.bounds
         longest = max((g for gg in geoms for g in (gg.geoms if hasattr(gg, 'geoms') else [gg])), key=lambda g: g.length)
         mid = longest.interpolate(0.5, normalized=True)
+        delka = sum(GEOD.geometry_length(g) for g in geoms) / 1000
         out.append({'name': name, 'wiki': wiki, 'sr': min(f['properties']['sr'] for f in fs),
+                    'rids': [f['properties']['rid'] for f in fs], 'delka': round(delka),
+                    'atlas': oblast([mid, longest.interpolate(0.15, normalized=True), longest.interpolate(0.85, normalized=True)]),
                     'bod': [round(mid.x, 3), round(mid.y, 3)], 'bbox': [round(w, 2), round(s, 2), round(e, 2), round(n, 2)]})
     out.sort(key=lambda r: r['sr'])
     (OUT / 'reky_rejstrik.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
@@ -386,9 +508,9 @@ def build_jezera(lab):
             feats.append(geojson_feature(simp, {'sr': sr}, 3))
             if name and (qid or name) not in seen:
                 seen.add(qid or name)
+                name, wiki = cesky_tvar(name, 'jezero', lab.get(qid, {}).get('wiki'))
                 points.append(geojson_feature(label_point(g), {
-                    'vrstva': 'jezero', 'name': name, 'sr': sr,
-                    'wiki': lab.get(qid, {}).get('wiki')}, 3))
+                    'vrstva': 'jezero', 'name': name, 'sr': sr, 'wiki': wiki}, 3))
     return feats, points
 
 
@@ -411,7 +533,7 @@ SVETADILY = {  # (lon, lat) popisku
 }
 
 
-def build_priroda(lab):
+def build_priroda(lab, cesko):
     print('Moře, pohoří, krajiny…', flush=True)
     points, ranges = [], []
     # Moře, zálivy, průlivy. Oceány se popisují ručně.
@@ -445,12 +567,16 @@ def build_priroda(lab):
         if not g.is_valid:
             g = shapely.make_valid(g)
         if cls == 'Range/mtn':
-            name = jmeno(qid, P(f, 'NAME'), lab, 'pohori')
-            ranges.append(geojson_feature(g.simplify(0.02, preserve_topology=True), {'sr': P(f, 'SCALERANK')}, 2))
+            name, wiki = cesky_tvar(jmeno(qid, P(f, 'NAME'), lab, 'pohori'), 'pohori', lab.get(qid, {}).get('wiki'))
+            bod = label_point(g)
+            # Pohoří v Česku mají po přiblížení vlastní podrobnou vrstvu (data/cesko_*.json).
+            cz = 1 if cesko.contains(bod) else 0
+            ranges.append(geojson_feature(g.simplify(0.02, preserve_topology=True), {
+                'pid': len(ranges), 'sr': P(f, 'SCALERANK'), 'name': name, 'wiki': wiki, 'cz': cz}, 2))
             if name:
-                points.append(geojson_feature(label_point(g), {
+                points.append(geojson_feature(bod, {
                     'vrstva': 'pohori', 'name': name, 'sr': P(f, 'SCALERANK'), 'minz': P(f, 'MIN_LABEL'),
-                    'rot': axis_rotation(g), 'wiki': lab.get(qid, {}).get('wiki')}, 2))
+                    'rot': axis_rotation(g), 'wiki': wiki, 'cz': cz, 'pid': ranges[-1]['properties']['pid']}, 2))
         elif cls in KRAJINY:
             name = jmeno(qid, P(f, 'NAME'), lab, 'krajiny')
             if not name:
@@ -485,7 +611,84 @@ def build_priroda(lab):
             'vrstva': 'vrchol' if cls == 'mountain' else 'proluka', 'name': name,
             'vyska': int(elev) if elev is not None else None, 'sr': P(f, 'SCALERANK'),
             'minz': P(f, 'MIN_ZOOM'), 'wiki': lab.get(qid, {}).get('wiki')}, 3))
+    for p in points:
+        pr = p['properties']
+        if pr['vrstva'] != 'pohori':
+            pr['name'], pr['wiki'] = cesky_tvar(pr['name'], pr['vrstva'], pr.get('wiki'))
     return points, ranges
+
+
+def bez_vnitrozemi(features, vnitrek):
+    """Odstraní části řek a jezer uvnitř Česka – tam jsou podrobná data z OpenStreetMap."""
+    out = []
+    for f in features:
+        g = shape(f['geometry'])
+        if g.intersects(vnitrek):
+            g = g.difference(vnitrek)
+            if g.is_empty or g.length == 0 and g.area == 0:
+                continue
+            f = geojson_feature(g, f['properties'], 3)
+        out.append(f)
+    return out
+
+
+# --------------------------------------------------------------------------- živá Země
+def build_casova_pasma():
+    print('Časová pásma…', flush=True)
+    feats, by_zone = [], defaultdict(list)
+    for f in zdroj('ne_10m_time_zones'):
+        zone = P(f, 'zone')
+        if zone is None:
+            continue
+        g = shape(f['geometry'])
+        if not g.is_valid:
+            g = shapely.make_valid(g)
+        g = g.simplify(0.04, preserve_topology=True)
+        if g.is_empty:
+            continue
+        props = {'zone': zone, 'nazev': utc_nazev(zone), 'pruh': int(math.floor(zone)) % 2}
+        feats.append(geojson_feature(g, props, 2))
+        by_zone[zone].append(g)
+    body = []
+    for zone, gs in by_zone.items():
+        nejvetsi = max((p for g in gs for p in polygon_parts(g)), key=lambda p: p.area)
+        body.append(geojson_feature(label_point(nejvetsi), {'zone': zone, 'nazev': utc_nazev(zone)}, 2))
+    return feats, body
+
+
+def utc_nazev(zone):
+    h_, m_ = divmod(round(abs(zone) * 60), 60)
+    # Pomlčka místo znaku minus – ten v písmu mapy (Noto Sans, rozsahy glyfů v assets/fonts) není.
+    return 'UTC' if zone == 0 else f"UTC{'+' if zone > 0 else '–'}{h_}" + (f':{m_:02d}' if m_ else '')
+
+
+# --------------------------------------------------------------------------- UNESCO a zvířata
+def build_unesco(lab, a3_podle_qid):
+    print('Památky UNESCO…', flush=True)
+    feats = []
+    for qid, d in wikidata.unesco(TOOLS / 'wikidata_unesco.json').items():
+        name = d.get('cs') or (re.sub(r'\s*\([^)]*\)$', '', d['wiki']) if d.get('wiki') else None) or d.get('en')
+        if not name:
+            continue
+        name = velke_pismeno(name.replace('\xa0', ' '))
+        feats.append(geojson_feature(Point(*d['bod']), {
+            'id': d['unesco'], 'name': name, 'cesky': 1 if (d.get('cs') or d.get('wiki')) else 0,
+            'wiki': d.get('wiki'), 'foto': d.get('foto'),  # název souboru na Wikimedia Commons
+            'stat': a3_podle_qid.get(d.get('stat')),
+        }, 4))
+    feats.sort(key=lambda f: (-f['properties']['cesky'], f['properties']['name']))
+    return feats
+
+
+def build_zvirata():
+    print('Zvířata…', flush=True)
+    feats = []
+    for i, z in enumerate(json.loads((TOOLS / 'zvirata.json').read_text())['zvirata']):
+        for lon, lat in z['kde']:
+            feats.append(geojson_feature(Point(lon, lat), {
+                'zid': i, 'name': z['name'], 'ikona': z['ikona'], 'wiki': z.get('wiki') or z['name'],
+                'zije': z['zije']}, 3))
+    return feats
 
 
 # --------------------------------------------------------------------------- vlajky
@@ -529,15 +732,43 @@ def main():
     print(f'Wikidata: {len(qids)} položek', flush=True)
     wikidata.labels(qids, TOOLS / 'wikidata_cs.json')
     lab = wikidata.fill_mul(TOOLS / 'wikidata_cs.json')
-    fakta = wikidata.country_facts({P(f, 'WIKIDATAID') for f in countries}, TOOLS / 'wikidata_staty.json')
+    qids_staty = {P(f, 'WIKIDATAID') for f in countries}
+    fakta = wikidata.country_facts(qids_staty, TOOLS / 'wikidata_staty.json')
+    extra = wikidata.country_extra(qids_staty, TOOLS / 'wikidata_staty_navic.json')
 
-    polys, polys_lo, labels, info = build_staty(lab, fakta, prehled)
+    polys, polys_lo, labels, info, geoms = build_staty(lab, fakta, extra, prehled)
     mesta = build_mesta(lab, info, prehled)
+    casova_pasma_statu(info, countries)
     if prehled:
         return
+    a3s = [P(f, 'ADM0_A3') for f in countries]
+    tree = shapely.STRtree(geoms)
+
+    def oblast(body):
+        """Oblasti atlasu (složky map) podle státu, ve kterém body leží (nebo k němuž mají nejblíž)."""
+        out = []
+        for b in body:
+            hit = [j for j in tree.query(b, predicate='intersects')] or [tree.nearest(b)]
+            for j in hit:
+                for sl in info.get(a3s[j], {}).get('atlas', []):
+                    if sl not in out and sl != '07_Cely_svet':
+                        out.append(sl)
+        return out
+
+    cesko = next(g for f, g in zip(countries, geoms) if P(f, 'ADM0_A3') == 'CZE')
+    vnitrek = cesko.buffer(-0.02)
     reky = build_reky(lab)
     jezera, jezera_popisky = build_jezera(lab)
-    priroda, pohori = build_priroda(lab)
+    priroda, pohori = build_priroda(lab, cesko)
+    for f in pohori:
+        p = f['properties']
+        p['atlas'] = oblast([label_point(shape(f['geometry']))])
+    for f in priroda:
+        if f['properties']['vrstva'] in ('more', 'ocean'):
+            f['properties']['atlas'] = oblast([shape(f['geometry'])])
+    pasma, pasma_body = build_casova_pasma()
+    unesco = build_unesco(lab, {P(f, 'WIKIDATAID'): P(f, 'ADM0_A3') for f in countries})
+    zvirata = build_zvirata()
 
     print('Zapisuji data/…', flush=True)
     write('staty.json', polys)
@@ -546,12 +777,16 @@ def main():
     write('mesta.json', mesta)
     # Hlavní toky a velká jezera hned, podrobnosti až po přiblížení (viz assets/app.js).
     write('reky.json', [f for f in reky if f['properties']['sr'] <= 6])
-    write('reky_vse.json', reky)
-    write_rivers_index(reky)
+    write('reky_vse.json', bez_vnitrozemi(reky, vnitrek))
+    write_rivers_index(reky, oblast)
     write('jezera.json', [f for f in jezera if f['properties']['sr'] <= 5])
-    write('jezera_vse.json', jezera)
+    write('jezera_vse.json', bez_vnitrozemi(jezera, vnitrek))
     write('pohori.json', pohori)
     write('priroda_popisky.json', jezera_popisky + priroda)
+    write('casova_pasma.json', pasma)
+    write('casova_pasma_popisky.json', pasma_body)
+    write('unesco.json', unesco)
+    write('zvirata.json', zvirata)
     (OUT / 'staty_info.json').write_text(json.dumps(info, ensure_ascii=False, separators=(',', ':')))
     print(f"  staty_info.json: {(OUT / 'staty_info.json').stat().st_size / 1e6:.2f} MB")
     build_vlajky(info)

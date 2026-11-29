@@ -19,7 +19,7 @@ NAHLEDY = MAPY / 'nahledy'
 OBLASTI = [
     ('01_Evropa', 'Evropa'), ('02_Afrika', 'Afrika'), ('03_Asie', 'Asie'),
     ('04_Severni_Amerika', 'Severní Amerika'), ('05_Jizni_Amerika', 'Jižní Amerika'),
-    ('06_Australie_a_Oceanie', 'Austrálie a Oceánie'), ('07_Cely_svet', 'Celý svět'),
+    ('06_Australie_a_Oceanie', 'Austrálie a Oceánie'), ('07_Cely_svet', 'Celý svět'), ('08_Cesko', 'Česko'),
 ]
 DRUHY = {
     'mapa': ('Přírodní mapa', 'Reliéf, řeky, jezera a hranice států – bez popisků.'),
@@ -28,6 +28,14 @@ DRUHY = {
     'mapa_hory_a_stromy': ('Malovaná mapa', 'Hory, lesy, pouště a moře jako obrázky.'),
     'slepa_mapa': ('Slepá mapa', 'Hranice, řeky, jezera a tečky hlavních měst – bez názvů.'),
     'obrysova_mapa': ('Obrysová mapa', 'Jen obrysy států a pobřeží – k vybarvení.'),
+    'slepa_mapa_vyskova': ('Slepá mapa s výškami', 'Barvy podle nadmořské výšky, řeky a nádrže – k učení hor a nížin.'),
+}
+# U Česka jsou místo států kraje.
+DRUHY_OBLAST = {
+    '08_Cesko': {
+        'slepa_mapa': ('Slepá mapa', 'Kraje, řeky, nádrže a tečky krajských měst – bez názvů.'),
+        'obrysova_mapa': ('Obrysová mapa', 'Jen obrysy krajů – k vybarvení.'),
+    },
 }
 PATTERN = re.compile(r'^(?P<folder>\d\d_[A-Za-z_]+?)_(?P<num>\d\d)_(?P<druh>[a-z_]+?)_v(?P<ver>\d+)$')
 
@@ -43,7 +51,7 @@ def main():
                 print('  přeskočeno (neznámý název):', png.name)
                 continue
             druh = m['druh']
-            titul, popis = DRUHY.get(druh, (druh.replace('_', ' ').capitalize(), ''))
+            titul, popis = DRUHY_OBLAST.get(folder, {}).get(druh) or DRUHY.get(druh, (druh.replace('_', ' ').capitalize(), ''))
             with Image.open(png) as im:
                 w, h = im.size
                 dpi = round(im.info.get('dpi', (0, 0))[0] or 0)

@@ -1,0 +1,65 @@
+# Před každým zveřejněním: doplnit verze souborů (aby prohlížeče nemíchaly nový web se starým
+# skriptem z mezipaměti), vyzkoušet web v prohlížeči bez okna a teprve pak nasadit na GitHub Pages.
+# Když kontrola neprojde, zůstane na webu předchozí verze.
+name: Kontrola a nasazení
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verze souborů podle obsahu (?v=…)
+        run: python3 tools/verze.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prohlížeč pro test (Playwright mimo složku webu)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+
+      - name: Test webu v prohlížeči
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/test_web.cjs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  nasazeni:
+    needs: kontrola
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.nasazeni.outputs.page_url }}
+    steps:
+      - id: nasazeni
+        uses: actions/deploy-pages@v4
