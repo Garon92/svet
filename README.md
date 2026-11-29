@@ -16,6 +16,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - zajímavá místa z [české Wikipedie](https://cs.wikipedia.org/),
   - zvířata a rostliny pozorované v okolí z [iNaturalist](https://www.inaturalist.org/) (česká jména, kde existují).
 - **Hledání** států, měst, řek, hor, moří… bez ohledu na diakritiku („vltava“, „cesko“).
+- **Kvíz „slepá mapa“** (tlačítko Kvíz): názvy zmizí a hraje se v 10 otázkách –
+  *Najdi stát* (ukáže se název a vlajka, klikneš na mapu, máš 3 pokusy) nebo *Poznej stát* (stát svítí žlutě, vybereš ze 4 názvů).
+  Volí se oblast (světadíl nebo celý svět) a obtížnost (bez malých států / všechny státy); rekordy si pamatuje prohlížeč.
 - **Mapy ke stažení** pro všech 7 oblastí, včetně nových slepých a obrysových map.
 
 ## Mapy ke stažení

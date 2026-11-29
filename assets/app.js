@@ -1,28 +1,15 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, PODKLADY, TEMA, DATA } from './styl.js';
+import { vytvorStyl, obloha, PODKLADY, TEMA, DATA } from './styl.js';
 import { Fotky, popisFotky } from './fotky.js';
 import { Hledani } from './hledani.js';
+import { Kviz } from './kviz.js';
+import { $, h } from './dom.js';
 
-const $ = (s, el = document) => el.querySelector(s);
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
 const cislo = new Intl.NumberFormat('cs-CZ');
 const cislo1 = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
-
-// Malý pomocník na tvorbu prvků bez innerHTML (texty z Wikipedie apod. se nikdy nevkládají jako HTML).
-function h(tag, attrs = {}, ...deti) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'style') el.style.cssText = v;
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const d of deti.flat()) if (d != null && d !== false) el.append(d.nodeType ? d : String(d));
-  return el;
-}
 
 const KONTINENT = {
   evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika',
@@ -91,10 +78,12 @@ const stav = {
   otaceni: !location.hash.includes('pohled=') && !matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 for (const v of Object.values(VRSTVA)) stav.vrstvy[v.id] = v.sluzba || v.akce ? v.zap : (ulozene.vrstvy?.[v.id] ?? v.zap);
+let predKvizem = null; // nastavení vrstev před spuštěním kvízu (po kvízu se vrátí)
 function uloz() {
   try {
-    const vrstvy = Object.fromEntries(Object.entries(stav.vrstvy).filter(([id]) => VRSTVA[id].vrstvy));
-    localStorage.setItem('globus-nastaveni', JSON.stringify({ podklad: stav.podklad, vrstvy }));
+    const zdroj = predKvizem || stav;
+    const vrstvy = Object.fromEntries(Object.entries(zdroj.vrstvy).filter(([id]) => VRSTVA[id].vrstvy));
+    localStorage.setItem('globus-nastaveni', JSON.stringify({ podklad: zdroj.podklad, vrstvy }));
   } catch { /* soukromé okno apod. */ }
 }
 
@@ -235,7 +224,7 @@ $('#domu').addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------- podklady a vrstvy
-function nastavPodklad(id) {
+function nastavPodklad(id, ulozit = true) {
   stav.podklad = id;
   for (const [pid, p] of Object.entries(PODKLADY)) {
     if (p.zdroj) map.setLayoutProperty(`podklad-${pid}`, 'visibility', pid === id ? 'visible' : 'none');
@@ -244,10 +233,11 @@ function nastavPodklad(id) {
   for (const l of ['politicka-staty', 'politicka-jezera', 'politicka-relief']) map.setLayoutProperty(l, 'visibility', pol ? 'visible' : 'none');
   map.setPaintProperty('pozadi', 'background-color', pol ? '#a8d5f2' : '#0b1d33');
   const svetle = PODKLADY[id].tema === 'svetle';
+  map.setSky(obloha(svetle));
   for (const [l, prop, tmave, svetlo] of TEMA) if (map.getLayer(l)) map.setPaintProperty(l, prop, svetle ? svetlo : tmave);
   document.body.dataset.tema = svetle ? 'svetle' : 'tmave';
   for (const r of document.querySelectorAll('input[name="podklad"]')) r.checked = r.value === id;
-  uloz();
+  if (ulozit) uloz();
 }
 
 function nastavVrstvu(id, zap, ulozit = true) {
@@ -325,7 +315,7 @@ const fotky = map ? new Fotky(map, {
   onStav: (t) => zobrazStav(t),
   onOtevri: (p) => (p.druh === 'wiki' ? ukazClanek(p) : ukazFoto(p)),
 }) : null;
-window.globus = { map, fotky }; // pro ladění v konzoli prohlížeče
+window.globus = { map, fotky }; // pro ladění v konzoli prohlížeče (kvíz se doplní níže)
 
 function ukazFoto(p) {
   const d = $('#foto');
@@ -408,13 +398,31 @@ function vyberStat(id) {
   if (id) map.setFeatureState({ source: 'staty', id }, { vybrany: true });
 }
 
-function priletNaStat(id) {
+// Okraje mapy, které zakrývá panel (info/kvíz vlevo na počítači, dole na mobilu).
+function okrajePanelu() {
+  return window.innerWidth > 900
+    ? { top: 80, bottom: 80, left: 420, right: 120 }
+    : { top: 120, bottom: Math.round(window.innerHeight * 0.45), left: 30, right: 30 };
+}
+
+// O kolik posunout střed pohledu, aby oblast nebyla schovaná pod panelem.
+function posunStredu() {
+  return window.innerWidth > 900 ? [190, 0] : [0, -Math.round(window.innerHeight * 0.22)];
+}
+
+// Přiblíží stát; `oddalit` > 0 nechá kolem něj víc okolí (kvíz „Poznej stát“).
+function priletNaStat(id, maxZoom = 6.5, oddalit = 0) {
   const s = stav.info[id];
   if (!s) return;
   const [w, so, e, n] = s.bbox;
   zastavOtaceni();
-  if (e - w < 180) map.fitBounds([[w, so], [e, n]], { padding: { top: 80, bottom: 80, left: window.innerWidth > 900 ? 420 : 40, right: window.innerWidth > 900 ? 340 : 40 }, maxZoom: 6.5, duration: 1600 });
-  else if (s.bod) map.flyTo({ center: s.bod, zoom: 2.6, duration: 1600 });
+  if (e - w >= 180) {
+    if (s.bod) map.flyTo({ center: s.bod, zoom: 2.6, duration: 1600 });
+    return;
+  }
+  const kamera = map.cameraForBounds([[w, so], [e, n]], { padding: okrajePanelu() });
+  if (!kamera) return;
+  map.flyTo({ center: kamera.center, zoom: Math.min(maxZoom, kamera.zoom - oddalit), pitch: 0, duration: 1600 });
 }
 
 function ukazStat(id, { prelet = false } = {}) {
@@ -471,6 +479,7 @@ const viditelne = () => KLIKACI.filter((id) => map.getLayer(id) && map.getLayout
 
 if (map) {
   map.on('click', (e) => {
+    if (kviz.otevreny) return kviz.klik(e);
     const b = 7;
     const feats = map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: viditelne() });
     if (!feats.length) return;
@@ -497,7 +506,7 @@ if (map) {
     }
     map.getCanvas().style.cursor = feats.length ? 'pointer' : '';
     const nazev = id && stav.info[id]?.name;
-    if (nazev && !stav.vrstvy.staty && matchMedia('(hover: hover)').matches) {
+    if (nazev && !stav.vrstvy.staty && !kviz.otevreny && matchMedia('(hover: hover)').matches) {
       tooltip.textContent = nazev;
       tooltip.style.transform = `translate(${e.point.x + 14}px, ${e.point.y + 14}px)`;
       tooltip.hidden = false;
@@ -607,3 +616,45 @@ $('#stahnout').addEventListener('click', () => {
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
 }
+
+// ---------------------------------------------------------------- kvíz
+const kviz = new Kviz({
+  map,
+  info: () => stav.info,
+  oblasti: OBLASTI,
+  zoomCeleZeme,
+  priletNa: priletNaStat,
+  posun: posunStredu,
+  // Slepá mapa: politický podklad, bez názvů států a měst (ostrovy by názvy prozradily).
+  zapni() {
+    if (predKvizem) return;
+    predKvizem = { podklad: stav.podklad, vrstvy: { ...stav.vrstvy } };
+    zastavOtaceni();
+    zavriInfo();
+    otevriVrstvy(false);
+    nastavPodklad('politicka', false);
+    for (const id of ['staty', 'hlavni', 'mesta', 'ostrovy', 'svetadily']) if (stav.vrstvy[id]) nastavVrstvu(id, false, false);
+    if (!stav.vrstvy.hranice) nastavVrstvu('hranice', true, false);
+    const input = $('#hledat');
+    input.disabled = true;
+    input.dataset.placeholder = input.placeholder;
+    input.placeholder = 'Během kvízu se nehledá 😉';
+  },
+  vypni() {
+    if (!predKvizem) return;
+    const puvodni = predKvizem;
+    predKvizem = null;
+    for (const [id, zap] of Object.entries(puvodni.vrstvy)) {
+      if (VRSTVA[id].vrstvy && stav.vrstvy[id] !== zap) nastavVrstvu(id, zap, false);
+    }
+    nastavPodklad(puvodni.podklad, false);
+    const input = $('#hledat');
+    input.disabled = false;
+    input.placeholder = input.dataset.placeholder || input.placeholder;
+  },
+});
+window.globus.kviz = kviz;
+$('#kviz-tlacitko').addEventListener('click', () => {
+  if (!map) return;
+  if (kviz.otevreny) kviz.zavri(); else kviz.otevri();
+});

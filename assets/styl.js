@@ -51,9 +51,24 @@ export const SVETADILY_BARVY = {
   jizni_amerika: '#a466d6', oceanie: '#2fb8c4', antarktida: '#c9d6e3',
 };
 const KONT_BARVA = ['match', ['get', 'kont'], ...Object.entries(SVETADILY_BARVY).flat(), '#999999'];
+// Stav státu v kvízu (feature-state „kviz“). Pozor: `match` nad feature-state MapLibre 6 neumí – proto `case` a `==`.
+const kvizJe = (hodnota) => ['==', ['feature-state', 'kviz'], hodnota];
+const KVIZ_ZNACENY = ['any', kvizJe('spravne'), kvizJe('spatne'), kvizJe('cil')];
+const KVIZ_BARVA = ['case', kvizJe('spravne'), '#2fbf63', kvizJe('spatne'), '#ff5a4a', kvizJe('cil'), '#ffc531', '#000000'];
 
 export const STATY_PASMA = [[-1, 2.5, 0], [2.5, 3.5, 1.5], [3.5, 4.5, 2.5], [4.5, 99, 3.5]];
 const zoomSize = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+
+// Záře atmosféry jen při pohledu na celou Zemi – po přiblížení by bělila mapu.
+// Na světlé (politické) mapě je slabší, jinak by přesvětlila osvětlenou stranu glóbu.
+export function obloha(svetla) {
+  const sila = svetla ? 0.45 : 1;
+  return {
+    'sky-color': '#5aa9ff', 'horizon-color': '#cfe8ff', 'fog-color': '#cfe8ff',
+    'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.9,
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, sila, 2.2, sila * 0.9, 3.4, 0],
+  };
+}
 
 export function vytvorStyl() {
   const sources = {
@@ -119,6 +134,12 @@ export function vytvorStyl() {
     {
       id: 'stat-vyber', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
       paint: { 'line-color': '#ffcf5a', 'line-width': ['case', ['boolean', ['feature-state', 'vybrany'], false], 2.6, ['boolean', ['feature-state', 'hover'], false], 1.4, 0] },
+    },
+    // Kvíz: zeleně správně, červeně špatně, žlutě hledaný stát.
+    { id: 'kviz-plocha', type: 'fill', source: 'staty', paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': ['case', KVIZ_ZNACENY, 0.62, 0] } },
+    {
+      id: 'kviz-obrys', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
+      paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, 3, 0] },
     },
 
     // ---------------------------------------------------------------- popisky
@@ -268,12 +289,7 @@ export function vytvorStyl() {
     name: 'Glóbus',
     projection: { type: 'globe' },
     glyphs: `${BASE}fonts/{fontstack}/{range}.pbf`,
-    sky: {
-      'sky-color': '#5aa9ff', 'horizon-color': '#cfe8ff', 'fog-color': '#cfe8ff',
-      'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.9,
-      // Záře atmosféry jen při pohledu na celou Zemi – po přiblížení by bělila mapu.
-      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 2.2, 0.9, 3.4, 0],
-    },
+    sky: obloha(false),
     // Světlo vůči obrazovce: Země je vždy hezky nasvícená zleva shora, ať se točí jakkoli.
     light: { anchor: 'viewport', position: [1.5, 200, 40] },
     sources,

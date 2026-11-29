@@ -220,7 +220,11 @@ export class Fotky {
         ev.stopPropagation();
         this.onOtevri(p);
       });
-      const m = new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(this.map);
+      // Zvětšení při najetí je na vnitřním tlačítku – vnější prvek polohuje MapLibre.
+      const obal = document.createElement('div');
+      obal.className = 'znacka-obal';
+      obal.append(el);
+      const m = new maplibregl.Marker({ element: obal }).setLngLat([p.lng, p.lat]).addTo(this.map);
       this.znacky[druh].push(m);
     }
   }

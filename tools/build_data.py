@@ -23,6 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import shapely
+from pyproj import Geod
 from shapely.geometry import shape, mapping, Point, MultiLineString, Polygon, MultiPolygon
 from shapely.ops import linemerge, polylabel, unary_union
 
@@ -40,6 +41,7 @@ SOURCES = [
     'ne_10m_lakes_europe', 'ne_10m_geography_regions_polys', 'ne_10m_geography_regions_points',
     'ne_10m_geography_regions_elevation_points', 'ne_10m_geography_marine_polys',
 ]
+GEOD = Geod(ellps='WGS84')
 OPRAVY = json.loads((TOOLS / 'nazvy_opravy.json').read_text()) if (TOOLS / 'nazvy_opravy.json').exists() else {}
 
 KONTINENT = {
@@ -59,6 +61,8 @@ ATLAS = {
 }
 ATLAS_NAVIC = {'RUS': ['03_Asie'], 'TUR': ['01_Evropa'], 'KAZ': ['01_Evropa'], 'CYP': ['01_Evropa'],
                'CYN': ['01_Evropa'], 'GEO': ['01_Evropa'], 'ARM': ['01_Evropa'], 'AZE': ['01_Evropa']}
+# Celky, které Natural Earth vede jako „stát“, ale do kvízu států nepatří.
+NESTATY = {'SOL', 'CYN', 'ATA', 'SAH', 'PSX'}
 # Drobné nebo technické celky z Natural Earth, které nemají mít vlastní popisek.
 BEZ_POPISKU = {'BJN', 'SER', 'SCR', 'USG', 'BRI', 'CNM', 'KAB', 'KAS', 'SPI', 'BRT', 'ESB', 'WSB',
                'IOA', 'ATC', 'CSI', 'PGA', 'CLP', 'CYN', 'SOL'}
@@ -231,13 +235,20 @@ def build_staty(lab, fakta, prehled=False):
             s = by_admin.get(P(f, 'SOVEREIGNT'))
             if s is not None:
                 sov = jmeno(P(s, 'WIKIDATAID'), P(s, 'NAME'), lab, 'staty') or P(s, 'NAME')
-        fa = fakta.get(qid, {})
+        fa = dict(fakta.get(qid, {}))
+        # Pojistka proti chybným údajům ve Wikidatech (např. Bosna a Hercegovina měla 10 km²).
+        plocha = abs(GEOD.geometry_area_perimeter(shape(f['geometry']))[0]) / 1e6
+        if plocha > 1000 and (not fa.get('rozloha') or fa['rozloha'] < plocha * 0.2):
+            fa['rozloha'] = round(plocha, -2)
         info[a3] = {
             'name': name, 'en': P(f, 'NAME'), 'iso2': iso2, 'kont': kont,
             'wiki': OPRAVY.get('wiki_kod', {}).get(a3) or lab.get(qid, {}).get('wiki'),
             'qid': qid, 'typ': P(f, 'TYPE'), 'sov': sov,
             'atlas': ATLAS[kont] + ATLAS_NAVIC.get(a3, []) + ['07_Cely_svet'],
             'obyvatel': fa.get('obyvatel'), 'rok': fa.get('rok'), 'rozloha': fa.get('rozloha'),
+            # Samostatný stát (pro kvíz): ne závislé území, ne sporné nebo neobydlené celky.
+            'stat': (P(f, 'SOVEREIGNT') == P(f, 'ADMIN') and P(f, 'TYPE') != 'Indeterminate'
+                     and a3 not in BEZ_POPISKU and a3 not in NESTATY),
             # Rámeček hlavní (největší) části státu – zámořská území by pohled zbytečně oddálila.
             'bbox': [round(v, 2) for v in max(polygon_parts(shape(f['geometry'])), key=lambda q: q.area).bounds],
             'mesta': [],
