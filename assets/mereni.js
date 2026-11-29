@@ -1,0 +1,205 @@
+// Pravítko (vzdálenost po povrchu Země) a porovnání skutečné velikosti státu přetažením po glóbu.
+const R = 6371.0088; // poloměr Země v km
+const rad = (d) => (d * Math.PI) / 180;
+const deg = (r) => (r * 180) / Math.PI;
+const PRAZDNE = { type: 'FeatureCollection', features: [] };
+const CESKO = [15.47, 49.82]; // střed Česka
+const cislo = new Intl.NumberFormat('cs-CZ');
+
+export function vzdalenost([lon1, lat1], [lon2, lat2]) {
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+const vektor = ([lon, lat]) => [Math.cos(rad(lat)) * Math.cos(rad(lon)), Math.cos(rad(lat)) * Math.sin(rad(lon)), Math.sin(rad(lat))];
+const zVektoru = ([x, y, z]) => [deg(Math.atan2(y, x)), deg(Math.atan2(z, Math.hypot(x, y)))];
+
+// Délky v čáře „rozbalí“, aby nepřeskakovaly přes 180. poledník (MapLibre si je pak sám zalomí).
+function rozbal(body) {
+  for (let i = 1; i < body.length; i++) {
+    while (body[i][0] - body[i - 1][0] > 180) body[i][0] -= 360;
+    while (body[i][0] - body[i - 1][0] < -180) body[i][0] += 360;
+  }
+  return body;
+}
+
+// Hlavní kružnice mezi dvěma body (nejkratší cesta po povrchu Země).
+export function oblouk(a, b, krok = 1) {
+  const va = vektor(a);
+  const vb = vektor(b);
+  const uhel = Math.acos(Math.min(1, Math.max(-1, va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2])));
+  const n = Math.max(2, Math.ceil(deg(uhel) / krok));
+  const s = Math.sin(uhel) || 1;
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const ka = Math.sin((1 - t) * uhel) / s;
+    const kb = Math.sin(t * uhel) / s;
+    out.push(zVektoru([ka * va[0] + kb * vb[0], ka * va[1] + kb * vb[1], ka * va[2] + kb * vb[2]]));
+  }
+  return rozbal(out);
+}
+
+const dni = (n) => `${cislo.format(n)} ${n === 1 ? 'den' : n < 5 ? 'dny' : 'dní'}`;
+
+function dobaCesty(km) {
+  const hodiny = (h) => {
+    if (h < 1) return `${Math.max(5, Math.round((h * 60) / 5) * 5)} minut`;
+    if (h < 48) return `${cislo.format(Math.round(h * 2) / 2)} h`;
+    return dni(Math.round(h / 24));
+  };
+  // Letadlo ~800 km/h (+ start a přistání), auto ~90 km/h a pěšky 5 km/h po silnicích – ty bývají asi o pětinu delší než vzdušná čára.
+  return {
+    letadlo: hodiny(km / 800 + 0.5),
+    auto: km > 4000 ? null : hodiny((km * 1.2) / 90),
+    pesky: `${dni(Math.max(1, Math.round((km * 1.2) / 5 / 8)))} (8 h chůze denně)`,
+  };
+}
+
+export class Pravitko {
+  /** @param map MapLibre, onVysledek({km, doba}) – volá se po změření, onStav(text) */
+  constructor(map, { onVysledek, onStav } = {}) {
+    this.map = map;
+    this.onVysledek = onVysledek;
+    this.onStav = onStav;
+    this.aktivni = false;
+    this.body = [];
+  }
+
+  zapni() {
+    this.aktivni = true;
+    this.body = [];
+    this.map.getCanvas().style.cursor = 'crosshair';
+    this.map.getSource('mereni')?.setData(PRAZDNE);
+    this.onStav?.('Měření: klikni na místo, odkud měříš, a pak na cíl.');
+  }
+
+  vypni() {
+    this.aktivni = false;
+    this.body = [];
+    this.map.getCanvas().style.cursor = '';
+    this.map.getSource('mereni')?.setData(PRAZDNE);
+  }
+
+  klik(e) {
+    if (this.body.length >= 2) this.body = [];
+    this.body.push([e.lngLat.lng, e.lngLat.lat]);
+    const features = this.body.map((b) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: b } }));
+    if (this.body.length === 2) {
+      const [a, b] = this.body;
+      const km = vzdalenost(a, b);
+      const cara = oblouk(a, b);
+      const stred = cara[Math.floor(cara.length / 2)];
+      features.unshift({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: cara } });
+      features.push({ type: 'Feature', properties: { text: `${cislo.format(Math.round(km))} km` }, geometry: { type: 'Point', coordinates: stred } });
+      this.onVysledek?.({ km, doba: dobaCesty(km) });
+    } else {
+      this.onStav?.('A teď klikni na cíl.');
+    }
+    this.map.getSource('mereni')?.setData({ type: 'FeatureCollection', features });
+  }
+}
+
+// Otočení koule, které přenese bod `z` do bodu `na` (Rodriguesův vzorec) – tvar i velikost zůstanou stejné.
+function rotace(z, na) {
+  const a = vektor(z);
+  const b = vektor(na);
+  let k = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const sinU = Math.hypot(...k);
+  const cosU = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (sinU < 1e-12) return (v) => v;
+  k = k.map((x) => x / sinU);
+  return (v) => {
+    const kxv = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+    const kv = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+    return [0, 1, 2].map((i) => v[i] * cosU + kxv[i] * sinU + k[i] * kv * (1 - cosU));
+  };
+}
+
+export class Porovnani {
+  constructor(map, { onStav } = {}) {
+    this.map = map;
+    this.onStav = onStav;
+    this.geometrie = null;
+    this.tahne = false;
+    const zacni = (e) => {
+      if (!this.geometrie) return;
+      e.preventDefault();
+      this.tahne = true;
+      this.map.getCanvas().style.cursor = 'grabbing';
+    };
+    const tahni = (e) => {
+      if (!this.tahne) return;
+      this.posun([e.lngLat.lng, e.lngLat.lat]);
+    };
+    const pust = () => {
+      if (!this.tahne) return;
+      this.tahne = false;
+      this.map.getCanvas().style.cursor = '';
+    };
+    map.on('mousedown', 'porovnani-plocha', zacni);
+    map.on('touchstart', 'porovnani-plocha', (e) => { if (e.points?.length === 1) zacni(e); });
+    map.on('mousemove', tahni);
+    map.on('touchmove', tahni);
+    map.on('mouseup', pust);
+    map.on('touchend', pust);
+    map.on('mouseenter', 'porovnani-plocha', () => { if (!this.tahne) this.map.getCanvas().style.cursor = 'grab'; });
+    map.on('mouseleave', 'porovnani-plocha', () => { if (!this.tahne) this.map.getCanvas().style.cursor = ''; });
+  }
+
+  get aktivni() { return !!this.geometrie; }
+
+  // Ukáže obrys státu ve skutečné velikosti nad Českem (ať je hned vidět, jak je velký proti nám), Česko a jeho
+  // sousedy kousek vedle. Obrys jde pak přetáhnout kamkoli. Vrací true, když je obrys nad Českem.
+  ukaz(feature, nazev) {
+    const g = feature.geometry;
+    const polygony = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    // Střed = průměr bodů největší části (na kouli, přes vektory).
+    const stredRingu = (ring) => {
+      const soucet = [0, 0, 0];
+      for (const p of ring) vektor(p).forEach((x, i) => { soucet[i] += x; });
+      return zVektoru(soucet);
+    };
+    const nejvetsi = polygony.reduce((a, b) => (b[0].length > a[0].length ? b : a));
+    this.stred = stredRingu(nejvetsi[0]);
+    // Zámořská území daleko od pevniny (Francouzská Guyana, Réunion, Bouvetův ostrov…) by při porovnání jen mátla.
+    const polomer = Math.max(...nejvetsi[0].map((p) => vzdalenost(this.stred, p)));
+    const dosah = Math.max(1500, 2 * polomer);
+    this.geometrie = polygony.filter((p) => p === nejvetsi || vzdalenost(this.stred, stredRingu(p[0])) <= dosah);
+    this.nazev = nazev;
+    const nadCeskem = vzdalenost(this.stred, CESKO) > 700;
+    this.posun(nadCeskem ? CESKO : [this.stred[0] + 25, this.stred[1] - 5]);
+    this.onStav?.(`${nazev} ve skutečné velikosti – chyť obrys a přetáhni ho kamkoli na glóbu.`);
+    return nadCeskem;
+  }
+
+  // Ohraničení přesunutého obrysu [západ, jih, východ, sever] – aby šlo mapu přiblížit tak, aby byl vidět celý.
+  ramecek() {
+    let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+    for (const polygon of this.kopie || []) {
+      for (const [x, y] of polygon[0]) {
+        w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+      }
+    }
+    return [w, s, e, n];
+  }
+
+  posun(cil) {
+    if (!this.geometrie) return;
+    const otoc = rotace(this.stred, cil);
+    const coordinates = this.geometrie.map((polygon) => polygon.map((ring) => rozbal(ring.map((p) => zVektoru(otoc(vektor(p)))))));
+    this.kopie = coordinates;
+    this.map.getSource('porovnani')?.setData({
+      type: 'FeatureCollection', features: [
+        { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates } },
+        { type: 'Feature', properties: { popisek: `${this.nazev} (skutečná velikost)` }, geometry: { type: 'Point', coordinates: cil } },
+      ],
+    });
+  }
+
+  zrus() {
+    this.geometrie = null;
+    this.tahne = false;
+    this.map.getSource('porovnani')?.setData(PRAZDNE);
+  }
+}

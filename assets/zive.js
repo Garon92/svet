@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=f9548c42';
+import { dataUrl } from './styl.js?v=0b7787b1';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -72,7 +72,20 @@ export function noc(datum = new Date()) {
   [0, -6, -12].forEach((vyska, stupen) => {
     for (const ring of nocniPlochy(sl, vyska)) features.push({ type: 'Feature', properties: { stupen }, geometry: { type: 'Polygon', coordinates: [ring] } });
   });
+  // Bod, nad kterým je Slunce právě v nadhlavníku.
+  features.push({ type: 'Feature', properties: { slunce: 1 }, geometry: { type: 'Point', coordinates: [sl.lon, sl.lat] } });
   return { type: 'FeatureCollection', features, slunce: sl };
+}
+
+// Roční období na severní polokouli podle data (přibližně podle rovnodenností a slunovratů).
+export function rocniObdobi(datum) {
+  const m = datum.getUTCMonth() + 1;
+  const d = datum.getUTCDate();
+  const kod = m * 100 + d;
+  if (kod >= 321 && kod < 621) return ['jaro', 'podzim'];
+  if (kod >= 621 && kod < 923) return ['léto', 'zima'];
+  if (kod >= 923 && kod < 1221) return ['podzim', 'jaro'];
+  return ['zima', 'léto'];
 }
 
 const casFmt = new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
@@ -85,6 +98,13 @@ export class ZivaZeme {
     this.casovace = {};
     this.pasmaBody = null;
     this.iss = null;
+    this.cas = null; // null = právě teď; jinak datum ze „stroje času“
+  }
+
+  // Stroj času: ukáže den a noc pro zvolené datum (null = živě teď).
+  nastavCas(datum) {
+    this.cas = datum;
+    if (this.zapnute.has('noc')) this.map.getSource('noc')?.setData(noc(datum || new Date()));
   }
 
   nastav(co, zap) {
@@ -93,7 +113,7 @@ export class ZivaZeme {
     delete this.casovace[co];
     if (!zap) return;
     const opakuj = (fn, ms) => { fn(); this.casovace[co] = setInterval(fn, ms); };
-    if (co === 'noc') opakuj(() => this.map.getSource('noc')?.setData(noc()), 60_000);
+    if (co === 'noc') opakuj(() => { if (!this.cas) this.map.getSource('noc')?.setData(noc()); }, 60_000);
     if (co === 'pasma') opakuj(() => this.pasma(), 30_000);
     if (co === 'zemetreseni') opakuj(() => this.zemetreseni(), 10 * 60_000);
     if (co === 'iss') {
@@ -105,7 +125,7 @@ export class ZivaZeme {
   async pasma() {
     if (!this.pasmaBody) {
       const [plochy, body] = await Promise.all(['casova_pasma.json', 'casova_pasma_popisky.json'].map((f) => fetch(dataUrl(f)).then((r) => r.json())));
-      this.map.getSource('pasma').setData(plochy);
+      this.map.getSource('pasma')?.setData(plochy);
       this.pasmaBody = body;
     }
     const ted = Date.now();
@@ -113,7 +133,7 @@ export class ZivaZeme {
       const cas = casFmt.format(new Date(ted + f.properties.zone * 3600e3));
       f.properties.text = `${f.properties.nazev}\n${cas}`;
     }
-    this.map.getSource('pasma-popisky').setData(this.pasmaBody);
+    this.map.getSource('pasma-popisky')?.setData(this.pasmaBody);
   }
 
   async zemetreseni() {

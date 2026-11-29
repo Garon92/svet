@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=f9548c42';
+export const VERZE_DAT = '?v=0b7787b1';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -226,6 +226,16 @@ export function vytvorStyl() {
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
+    rekordy: { type: 'geojson', data: PRAZDNE },
+    biomy: {
+      type: 'geojson', data: PRAZDNE, promoteId: 'bid',
+      attribution: 'Krajiny: <a href="https://ecoregions.appspot.com/" target="_blank" rel="noopener">Ecoregions 2017 © RESOLVE</a> (CC BY 4.0)',
+    },
+    'biomy-body': { type: 'geojson', data: PRAZDNE },
+    pasy: { type: 'geojson', data: teplotniPasy() },
+    mereni: { type: 'geojson', data: PRAZDNE },
+    porovnani: { type: 'geojson', data: PRAZDNE },
+    'kviz-pomoc': { type: 'geojson', data: PRAZDNE },
     dem: {
       type: 'raster-dem', tileSize: 256, maxzoom: 14, encoding: 'terrarium',
       tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -260,6 +270,12 @@ export function vytvorStyl() {
     },
     { id: 'svetadily-barvy', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': KONT_BARVA, 'fill-opacity': 0.42 } },
     { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'] } },
+    // Přírodní krajiny (biomy) a teplotní pásy.
+    { id: 'biomy-plochy', type: 'fill', source: 'biomy', layout: vis(false), paint: { 'fill-color': ['get', 'barva'], 'fill-opacity': 0.62, 'fill-antialias': false } },
+    {
+      id: 'pasy-plochy', type: 'fill', source: 'pasy', layout: vis(false),
+      paint: { 'fill-color': ['match', ['get', 'pas'], 'tropicky', '#ff7a45', 'mirny', '#58c26a', '#7cc3ff'], 'fill-opacity': 0.26, 'fill-antialias': false },
+    },
     { id: 'pohori-plochy', type: 'fill', source: 'pohori', layout: vis(false), filter: ['!=', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
     { id: 'pohori-plochy-cz', type: 'fill', source: 'pohori', maxzoom: 5, layout: vis(false), filter: ['==', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
     // Pohoří Česka: rozmazaný pruh podél hřebene (v OSM jsou jen osy, ne obrysy).
@@ -323,6 +339,10 @@ export function vytvorStyl() {
     ...kvizPlocha('kviz', 'staty'),
     ...kvizPlocha('kviz-pohori', 'pohori'),
     ...kvizPlocha('kviz-cz-kraje', 'cz-kraje'),
+    ...kvizPlocha('kviz-biomy', 'biomy'),
+    // Porovnání velikosti: obrys státu, který jde přetáhnout kamkoli na glóbu.
+    { id: 'porovnani-plocha', type: 'fill', source: 'porovnani', paint: { 'fill-color': '#ff9f1c', 'fill-opacity': 0.42 } },
+    { id: 'porovnani-obrys', type: 'line', source: 'porovnani', layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffd166', 'line-width': 2.4 } },
     kvizCara('kviz-reky', 'reky'),
     kvizCara('kviz-cz-reky', 'cz-reky'),
     kvizCara('kviz-cz-pohori', 'cz-pohori', 18, 0.75),
@@ -379,6 +399,18 @@ export function vytvorStyl() {
         'text-size': ['interpolate', ['linear'], ['zoom'], 2, ['case', ['<=', ['get', 'sr'], 2], 12, 10], 7, ['case', ['<=', ['get', 'sr'], 2], 16, 13]],
         'text-letter-spacing': 0.1, 'text-max-width': 8, 'symbol-sort-key': ['get', 'sr'],
       }, paint: { 'text-color': ['match', ['get', 'vrstva'], 'poust', '#ffd59a', '#e6f2c9'], 'text-halo-color': 'rgba(30,20,5,0.75)', 'text-halo-width': 1.2 },
+    },
+    {
+      id: 'biomy-popisky', type: 'symbol', source: 'biomy-body', minzoom: 1.6, layout: {
+        ...vis(false), 'text-field': ['get', 'nazev'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(1.6, 10.5, 5, 13.5),
+        'text-max-width': 8, 'text-padding': 6,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.4 },
+    },
+    {
+      id: 'pasy-popisky', type: 'symbol', source: 'pasy', filter: ['==', ['geometry-type'], 'Point'], layout: {
+        ...vis(false), 'text-field': ['get', 'nazev'], 'text-font': PISMO_TUCNE, 'text-size': 12.5, 'text-transform': 'uppercase',
+        'text-letter-spacing': 0.12, 'text-max-width': 12, 'text-allow-overlap': false, 'text-padding': 20,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.5 },
     },
     {
       id: 'cz-niziny-popisky', type: 'symbol', source: 'cz-popisky', minzoom: 6.3, filter: ['==', ['get', 'vrstva'], 'nizina'], layout: {
@@ -549,6 +581,19 @@ export function vytvorStyl() {
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
     },
+    {
+      id: 'rekordy-ikony', type: 'symbol', source: 'rekordy', layout: {
+        ...vis(false), 'icon-image': ['concat', 'rekord-', ['to-string', ['get', 'rid']]], 'icon-size': zoomSize(1, 0.5, 5, 0.75), 'icon-padding': 1,
+        'text-field': ['step', ['zoom'], '', 3, ['get', 'nazev']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9,
+        'symbol-sort-key': ['match', ['get', 'skupina'], 'svet', 0, 1],
+      }, paint: { 'text-color': '#ffe08a', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
+    },
+    {
+      id: 'slunce', type: 'symbol', source: 'noc', filter: ['==', ['geometry-type'], 'Point'], layout: {
+        ...vis(false), 'icon-image': 'ikona-slunce', 'icon-size': 0.62, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      },
+    },
     { id: 'iss-draha', type: 'line', source: 'iss', filter: ['==', ['geometry-type'], 'LineString'], layout: vis(false), paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } },
     {
       id: 'iss', type: 'symbol', source: 'iss', filter: ['==', ['geometry-type'], 'Point'], layout: {
@@ -557,6 +602,27 @@ export function vytvorStyl() {
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
     },
   ];
+
+  // Měření vzdálenosti a pomůcky kvízu „Kde to je?“ (čára od kliknutí k cíli).
+  layers.push(
+    { id: 'mereni-cara', type: 'line', source: 'mereni', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd166', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
+    { id: 'mereni-body', type: 'circle', source: 'mereni', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#ffd166', 'circle-stroke-color': '#1f2937', 'circle-stroke-width': 2 } },
+    {
+      id: 'mereni-popisek', type: 'symbol', source: 'mereni', filter: ['has', 'text'], layout: {
+        'text-field': ['get', 'text'], 'text-font': PISMO_TUCNE, 'text-size': 13, 'text-offset': [0, -1.3], 'text-allow-overlap': true, 'text-ignore-placement': true,
+      }, paint: { 'text-color': '#1f2937', 'text-halo-color': '#ffd166', 'text-halo-width': 3 },
+    },
+    {
+      id: 'porovnani-popisek', type: 'symbol', source: 'porovnani', filter: ['has', 'popisek'], layout: {
+        'text-field': ['get', 'popisek'], 'text-font': PISMO_TUCNE, 'text-size': 13, 'symbol-placement': 'point', 'text-allow-overlap': true,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(120,60,0,0.9)', 'text-halo-width': 2 },
+    },
+    { id: 'kviz-pomoc-cara', type: 'line', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [2, 2] } },
+    {
+      id: 'kviz-pomoc-body', type: 'circle', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'druh'], 'cil', '#2fbf63', '#ff5a4a'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
+    },
+  );
 
   return {
     version: 8,
@@ -656,9 +722,40 @@ export const TEMA = [
   ['pasma-cary', 'line-color', 'rgba(255,214,120,0.55)', 'rgba(150,90,0,0.45)'],
   ['pasma-popisky', 'text-color', '#ffe3a3', '#6b3d00'],
   ['pasma-popisky', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
+  ['biomy-popisky', 'text-color', '#ffffff', '#1f2937'],
+  ['biomy-popisky', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.85)'],
+  ['biomy-plochy', 'fill-opacity', 0.62, 0.8],
+  ['pasy-popisky', 'text-color', '#ffffff', '#1f2937'],
+  ['pasy-popisky', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.85)'],
+  ['rekordy-ikony', 'text-color', '#ffe08a', '#7a4a00'],
+  ['rekordy-ikony', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
   ['svetadily-popisky', 'text-color', '#ffffff', '#1f2937'],
   ['svetadily-popisky', 'text-halo-color', 'rgba(0,0,0,0.55)', 'rgba(255,255,255,0.75)'],
 ];
+
+// Teplotní pásy: tropický mezi obratníky, mírné mezi obratníky a polárními kruhy, studené za polárními kruhy.
+export function teplotniPasy() {
+  const E = 23.44, P = 66.56;
+  const pas = (od, doo, druh, nazev) => {
+    const ring = [];
+    for (let lon = -180; lon <= 180; lon += 5) ring.push([lon, od]);
+    for (let lon = 180; lon >= -180; lon -= 5) ring.push([lon, doo]);
+    ring.push(ring[0]);
+    return { type: 'Feature', properties: { pas: druh, nazev }, geometry: { type: 'Polygon', coordinates: [ring] } };
+  };
+  const features = [
+    pas(-E, E, 'tropicky', 'Tropický (horký) pás'),
+    pas(E, P, 'mirny', 'Severní mírný pás'), pas(-P, -E, 'mirny', 'Jižní mírný pás'),
+    pas(P, 85, 'studeny', 'Severní studený pás'), pas(-85, -P, 'studeny', 'Jižní studený pás'),
+  ];
+  // Popisky na několika poledníkách, ať jsou vidět z každé strany glóbu.
+  for (const lon of [-150, -90, -30, 30, 90, 150]) {
+    for (const [lat, druh, nazev] of [[0, 'tropicky', 'Tropický pás'], [45, 'mirny', 'Mírný pás'], [-45, 'mirny', 'Mírný pás'], [75, 'studeny', 'Studený pás'], [-75, 'studeny', 'Studený pás']]) {
+      features.push({ type: 'Feature', properties: { pas: druh, nazev }, geometry: { type: 'Point', coordinates: [lon, lat] } });
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
 
 // Zeměpisná síť s významnými rovnoběžkami a poledníky (zhuštěné body, aby čáry na glóbu kopírovaly kouli).
 export function zemepisnaSit() {

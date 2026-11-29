@@ -1,11 +1,14 @@
 // Kvíz „slepá mapa“ přímo na glóbu.
 //   * Najdi – zobrazí se název (u vlajek jen vlajka), hráč klikne na mapu.
 //   * Poznej – místo se na mapě zvýrazní, hráč vybere správný název ze čtyř možností.
-// Témata: státy, hlavní města, vlajky, řeky, pohoří, moře a oceány + kraje, krajská města, řeky a hory Česka.
-// Kvíz si pamatuje chyby a umí z nich udělat kolo „Procvič chyby“.
+//   * Kde to je? – fotka nebo otázka (rekordy), hráč klikne na mapu; počítá se vzdálenost.
+// Témata: státy, hlavní města, vlajky, řeky, pohoří, moře, přírodní krajiny, fotokvíz, rekordy
+// + kraje, krajská města, řeky, hory a rekordy Česka.
+// Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=f9548c42';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=f9548c42';
+import { h } from './dom.js?v=0b7787b1';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=0b7787b1';
+import { oblouk, vzdalenost } from './mereni.js?v=0b7787b1';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -13,6 +16,7 @@ const MALY_STAT = 5000; // km² – úroveň „bez malých států“ vynechá 
 const REZIMY = {
   najdi: { nazev: 'Najdi na mapě', popis: 'Ukážu název, ty klikneš na mapu.' },
   poznej: { nazev: 'Poznej', popis: 'Ukážu místo, ty vybereš název.' },
+  kde: { nazev: 'Kde to je?', popis: 'Ukážu fotku nebo otázku, ty klikneš na mapu.' },
 };
 const TEMATA = {
   staty: { nazev: 'Státy', skupina: 'svet', urovne: true, zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6 },
@@ -21,15 +25,20 @@ const TEMATA = {
   reky: { nazev: 'Řeky', skupina: 'svet', zdroj: 'reky', klik: ['reky-cary'], b: 10 },
   pohori: { nazev: 'Pohoří', skupina: 'svet', zdroj: 'pohori', klik: ['pohori-plochy'], b: 3 },
   more: { nazev: 'Moře a oceány', skupina: 'svet', rezimy: ['poznej'], bod: true },
+  krajiny: { nazev: 'Přírodní krajiny', skupina: 'svet', zdroj: 'biomy', klik: ['biomy-plochy'], b: 2, bezOblasti: true },
+  foto: { nazev: 'Fotokvíz', skupina: 'svet', rezimy: ['kde'] },
+  rekordy: { nazev: 'Rekordy Země', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   cz_kraje: { nazev: 'Kraje', skupina: 'cesko', zdroj: 'cz-kraje', klik: ['cz-kraje-plocha'], b: 4 },
   cz_mesta: { nazev: 'Krajská města', skupina: 'cesko', zdroj: 'cz-mesta', klik: ['cz-mesta-body'], b: 12, bod: true },
   cz_reky: { nazev: 'Řeky', skupina: 'cesko', zdroj: 'cz-reky', klik: ['cz-reky-1', 'cz-reky-2'], b: 10 },
   cz_pohori: { nazev: 'Hory', skupina: 'cesko', zdroj: 'cz-pohori', klik: ['cz-pohori-pasy'], b: 3 },
+  cz_rekordy: { nazev: 'Rekordy Česka', skupina: 'cesko', rezimy: ['kde'] },
 };
 const OTAZKA_POZNEJ = {
   staty: 'Co je to za stát?', mesta: 'Které hlavní město svítí?', vlajky: 'Čí je to vlajka?', reky: 'Která řeka svítí žlutě?',
   pohori: 'Které pohoří svítí žlutě?', more: 'Jak se jmenuje moře nebo oceán u kroužku?', cz_kraje: 'Který kraj svítí žlutě?',
   cz_mesta: 'Které krajské město svítí?', cz_reky: 'Která řeka svítí žlutě?', cz_pohori: 'Které hory svítí žlutě?',
+  krajiny: 'Která přírodní krajina svítí žlutě?',
 };
 const RADA_NAJDI = {
   staty: 'Klikni na ten stát na mapě. Můžeš přibližovat a otáčet.',
@@ -41,12 +50,14 @@ const RADA_NAJDI = {
   cz_mesta: 'Klikni na tečku toho města.',
   cz_reky: 'Klikni přímo na modrou čáru řeky.',
   cz_pohori: 'Klikni na hnědou plochu hor.',
+  krajiny: 'Klikni někam, kde je tahle krajina.',
 };
 const MIMO = {
   staty: 'Tady je moře 🌊 – klikni na pevninu.', vlajky: 'Tady je moře 🌊 – klikni na pevninu.',
   mesta: 'Tam žádné hlavní město není – klikni přímo na červenou tečku.', reky: 'Tady žádná řeka není – klikni přímo na modrou čáru.',
   pohori: 'Tady žádné pohoří není – zkus to jinde.', cz_kraje: 'Klikni dovnitř Česka.', cz_mesta: 'Klikni přímo na tečku města.',
   cz_reky: 'Tady žádná řeka není – klikni přímo na modrou čáru.', cz_pohori: 'Tady žádné hory nejsou – zkus to jinde.',
+  krajiny: 'Tady je moře 🌊 – klikni na pevninu.',
 };
 const UROVNE = { lehci: 'Bez malých států', vse: 'Všechny státy' };
 const POCHVALY = ['Správně!', 'Výborně!', 'Paráda!', 'Přesně tak!', 'Skvělé!', 'Bezva!'];
@@ -68,6 +79,10 @@ function uloz(klic, hodnota) {
 }
 const zbyva = (n) => (n === 1 ? 'zbývá 1 pokus' : n >= 2 && n <= 4 ? `zbývají ${n} pokusy` : `zbývá ${n} pokusů`);
 const otazek = (n) => (n === 1 ? '1 otázka' : n >= 2 && n <= 4 ? `${n} otázky` : `${n} otázek`);
+const cislo = new Intl.NumberFormat('cs-CZ');
+// Výzva pro kamaráda: nastavení a otázky zabalené do odkazu (base64url).
+const doOdkazu = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const zOdkazu = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
 
 function bboxGeometrie(g) {
   let w = 180, s = 90, e = -180, n = -90;
@@ -173,8 +188,8 @@ export class Kviz {
       volba('tema-cesko', temata('cesko'), false, 'tema'),
       h('h3', {}, 'Jak'),
       volba('rezim', rezimy, true),
-      this.tema.skupina === 'svet' ? h('h3', {}, 'Oblast') : null,
-      this.tema.skupina === 'svet' ? volba('oblast', oblasti) : null,
+      this.tema.skupina === 'svet' && !this.tema.bezOblasti ? h('h3', {}, 'Oblast') : null,
+      this.tema.skupina === 'svet' && !this.tema.bezOblasti ? volba('oblast', oblasti) : null,
       this.tema.urovne ? h('h3', {}, 'Obtížnost') : null,
       this.tema.urovne ? volba('uroven', UROVNE) : null,
       chybyPocet ? h('h3', {}, 'Otázky') : null,
@@ -231,6 +246,39 @@ export class Kviz {
         id: f.properties.name, klic: f.properties.name, name: f.properties.name, bod: f.geometry.coordinates,
         atlas: f.properties.vrstva === 'ocean' ? Object.keys(this.api.oblasti) : f.properties.atlas, ocean: f.properties.vrstva === 'ocean',
       }));
+    } else if (tema === 'krajiny') {
+      const [d, b] = await Promise.all([this.api.data('biomy.json'), this.api.data('biomy_body.json')]);
+      out = d.features.map((f) => ({
+        id: f.properties.bid, klic: f.properties.nazev, name: f.properties.nazev, popis: f.properties.popis,
+        bod: b.features.find((x) => x.properties.bid === f.properties.bid)?.geometry.coordinates,
+      }));
+    } else if (tema === 'foto') {
+      // Památky UNESCO s fotkou a českým článkem + zvířata (jen pro celý svět – žijí na více světadílech).
+      const [u, z] = await Promise.all([this.api.data('unesco.json'), this.api.data('zvirata.json')]);
+      out = u.features.filter((f) => f.properties.foto && f.properties.cesky && f.properties.wiki).map((f) => {
+        const pp = f.properties;
+        return {
+          id: pp.id, klic: `u:${pp.id}`, name: pp.name, body: [f.geometry.coordinates], dosah: 500, druh: 'unesco',
+          foto: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(pp.foto)}?width=640`,
+          atlas: info[pp.stat]?.atlas || [], stat: info[pp.stat]?.name,
+        };
+      });
+      const zvirata = new Map();
+      for (const f of z.features) {
+        const pp = f.properties;
+        if (!zvirata.has(pp.zid)) zvirata.set(pp.zid, { id: `z${pp.zid}`, klic: `z:${pp.name}`, name: pp.name, body: [], dosah: 1300, druh: 'zvire', wiki: pp.wiki, zije: pp.zije, atlas: ['07_Cely_svet'] });
+        zvirata.get(pp.zid).body.push(f.geometry.coordinates);
+      }
+      out.push(...zvirata.values());
+    } else if (tema === 'rekordy' || tema === 'cz_rekordy') {
+      const d = await this.api.data('rekordy.json');
+      out = d.features.filter((f) => f.properties.skupina === (tema === 'rekordy' ? 'svet' : 'cesko')).map((f) => {
+        const pp = f.properties;
+        return {
+          id: pp.id, klic: pp.id, name: pp.misto, otazka: pp.otazka, body: [f.geometry.coordinates], dosah: pp.polomer,
+          hodnota: pp.hodnota, nazev: pp.nazev, ikona: pp.ikona, wiki: pp.wiki,
+        };
+      });
     } else {
       const cz = await this.api.cesko();
       const body = new Map(cz.popisky.features.map((f) => [`${f.properties.vrstva}:${f.properties.pid ?? f.properties.id}`, f.geometry.coordinates]));
@@ -264,7 +312,7 @@ export class Kviz {
       const chyby = this.chybyDb[tema] || {};
       return vse.filter((p) => chyby[p.klic]);
     }
-    if (TEMATA[tema].skupina === 'svet' && oblast !== '07_Cely_svet') vse = vse.filter((p) => p.atlas?.includes(oblast));
+    if (TEMATA[tema].skupina === 'svet' && !TEMATA[tema].bezOblasti && oblast !== '07_Cely_svet') vse = vse.filter((p) => p.atlas?.includes(oblast));
     if (TEMATA[tema].urovne && uroven === 'lehci') vse = vse.filter((p) => (p.rozloha ?? Infinity) >= MALY_STAT);
     return vse;
   }
@@ -272,30 +320,84 @@ export class Kviz {
   klicRekordu() {
     const { tema, oblast, uroven, vyber } = this.nastaveni;
     const t = TEMATA[tema];
-    return [tema, this.rezim, t.skupina === 'svet' ? oblast : 'cesko', t.urovne ? uroven : '', vyber === 'chyby' ? 'chyby' : ''].join('|');
+    return [tema, this.rezim, t.skupina === 'svet' ? (t.bezOblasti ? 'svet' : oblast) : 'cesko', t.urovne ? uroven : '', vyber === 'chyby' ? 'chyby' : ''].join('|');
   }
 
   // ------------------------------------------------------------ hra
   async start() {
-    this.vsechny = await this.vyberPolozky();
-    if (!this.vsechny.length) return;
     this.pool = await this.polozkyTematu(this.nastaveni.tema);
-    // V kole „Procvič chyby“ přijdou nejdřív ty, které se pletou nejvíc.
-    const chyby = this.chybyDb[this.nastaveni.tema] || {};
-    this.otazky = (this.nastaveni.vyber === 'chyby'
-      ? zamichej(this.vsechny).sort((a, b) => (chyby[b.klic] || 0) - (chyby[a.klic] || 0))
-      : zamichej(this.vsechny)).slice(0, POCET_OTAZEK);
+    this.aktivniVyzva = null;
+    if (this.vyzva) {
+      // Výzva od kamaráda: přesně stejné otázky ve stejném pořadí.
+      const podleKlice = new Map(this.pool.map((p) => [p.klic, p]));
+      this.otazky = this.vyzva.k.map((k) => podleKlice.get(k)).filter(Boolean);
+      this.vsechny = this.pool;
+      this.aktivniVyzva = this.vyzva;
+      this.vyzva = null;
+    } else {
+      this.vsechny = await this.vyberPolozky();
+      if (!this.vsechny.length) return;
+      // V kole „Procvič chyby“ přijdou nejdřív ty, které se pletou nejvíc.
+      const chyby = this.chybyDb[this.nastaveni.tema] || {};
+      this.otazky = (this.nastaveni.vyber === 'chyby'
+        ? zamichej(this.vsechny).sort((a, b) => (chyby[b.klic] || 0) - (chyby[a.klic] || 0))
+        : zamichej(this.vsechny)).slice(0, POCET_OTAZEK);
+    }
+    if (!this.otazky.length) return;
     this.poradi = 0;
     this.body = 0;
     this.chyby = [];
     this.hraje = true;
-    if (this.rezim === 'najdi') this.ukazOblast();
+    if (this.rezim === 'najdi' || this.rezim === 'kde') this.ukazOblast();
     this.otazka();
+  }
+
+  // Odkaz s výzvou: kamarád dostane stejné otázky a uvidí, kolik bodů máš.
+  async sdilejVyzvu(stavEl) {
+    const n = this.nastaveni;
+    const data = { t: n.tema, r: this.rezim, o: n.oblast, u: n.uroven, k: this.otazky.map((p) => p.klic), b: this.body, z: this.otazky.length };
+    const url = `${location.origin}${location.pathname}?vyzva=${doOdkazu(data)}`;
+    const text = `Zkus kvíz „${this.tema.nazev}“ na Glóbu! Mám ${this.body} z ${this.otazky.length} – překonáš mě?`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Glóbus – výzva', text, url });
+        stavEl.textContent = 'Výzva je odeslaná. 👍';
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      stavEl.textContent = 'Odkaz je zkopírovaný – vlož ho kamarádovi do zprávy.';
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      stavEl.replaceChildren('Zkopíruj si odkaz: ', h('input', { class: 'kviz-odkaz', value: url, readonly: true, onfocus: (ev) => ev.target.select() }));
+    }
+  }
+
+  // Otevře kvíz z odkazu s výzvou (?vyzva=…).
+  prijmiVyzvu(token) {
+    let d;
+    try { d = zOdkazu(token); } catch { return false; }
+    if (!d || !TEMATA[d.t] || !Array.isArray(d.k) || !d.k.length) return false;
+    Object.assign(this.nastaveni, { tema: d.t, rezim: d.r, vyber: 'vse', ...(d.o ? { oblast: d.o } : {}), ...(d.u ? { uroven: d.u } : {}) });
+    this.vyzva = d;
+    this.otevreny = true;
+    this.panel.hidden = false;
+    document.body.classList.add('kviz-otevreny');
+    this.api.zapni(d.t);
+    const t = TEMATA[d.t];
+    const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[d.o]?.nazev;
+    this.obrazovka(
+      h('p', { class: 'nadtitul' }, 'Výzva od kamaráda 🤝'),
+      h('h2', {}, `${t.nazev}${oblast ? ` · ${oblast}` : ''}`),
+      h('p', {}, `Kamarád měl ${d.b} z ${d.z}. Dostaneš úplně stejné otázky – překonáš ho?`),
+      h('div', { class: 'kviz-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Přijmout výzvu'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vyzva = null; this.ukazNastaveni(); } }, 'Ne, díky')));
+    return true;
   }
 
   ukazOblast() {
     const t = this.tema;
-    const kod = t.skupina === 'cesko' ? '08_Cesko' : (this.nastaveni.vyber === 'chyby' ? '07_Cely_svet' : this.nastaveni.oblast);
+    const kod = t.skupina === 'cesko' ? '08_Cesko' : (this.nastaveni.vyber === 'chyby' || t.bezOblasti ? '07_Cely_svet' : this.nastaveni.oblast);
     const o = this.api.oblasti[kod];
     this.map.flyTo({
       center: o.center, zoom: this.api.zoomCeleZeme() + (o.zoom - 1.4), pitch: 0, bearing: 0,
@@ -319,7 +421,30 @@ export class Kviz {
     this.tlacitka = h('div', { class: 'kviz-tlacitka' });
     const vlajka = (iso2, velka) => h('img', { class: `vlajka${velka ? ' vlajka-velka' : ''}`, src: `data/vlajky/${iso2}.png`, alt: velka ? 'Vlajka' : '', onerror: (e) => e.target.remove() });
 
-    if (this.rezim === 'najdi') {
+    if (this.rezim === 'kde') {
+      const c = this.cil;
+      const rekord = tema === 'rekordy' || tema === 'cz_rekordy';
+      const nadpis = rekord ? c.otazka : c.druh === 'zvire' ? `Kde žije ${c.name.toLowerCase()}?` : 'Kde je tohle místo?';
+      let foto = null;
+      if (tema === 'foto') {
+        foto = h('img', { class: 'kviz-foto', src: c.foto || '', alt: 'Fotka – kde to je?', onerror: (e) => { e.target.hidden = true; } });
+        if (!c.foto && c.wiki) {
+          this.api.souhrn(c.wiki).then((sh) => { if (sh?.thumbnail?.source) foto.src = sh.thumbnail.source.replace(/\/\d+px-/, '/640px-'); });
+        }
+      }
+      const napoveda = h('p', { class: 'kviz-napoveda' });
+      if (tema === 'foto' && c.druh === 'unesco') {
+        this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: (e) => { napoveda.textContent = `💡 ${c.name}`; e.currentTarget.remove(); } }, '💡 Nápověda'));
+      }
+      this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
+      this.zprava.textContent = 'Klikni na mapu tam, kde si myslíš, že to je. Můžeš přibližovat a otáčet.';
+      this.obrazovka(hlava, prubeh, foto,
+        h('div', { class: 'kviz-ukol' },
+          rekord ? h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, c.ikona) : null,
+          h('div', {}, h('p', { class: 'nadtitul' }, 'Kde to je?'), h('h2', {}, nadpis, tlacitkoHlas(h, nadpis)), napoveda)),
+        this.zprava, this.tlacitka);
+      if (this.nastaveni.predcitat) mluv(nadpis);
+    } else if (this.rezim === 'najdi') {
       const nazev = tema === 'vlajky' ? null : this.cil.name;
       const cteni = tema === 'vlajky' ? 'Čí je to vlajka? Klikni na ten stát.' : `Najdi na mapě: ${this.cil.name}`;
       this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
@@ -364,7 +489,13 @@ export class Kviz {
     const tema = this.nastaveni.tema;
     const c = this.cil;
     if (tema === 'vlajky') return; // vlajka se ukáže v panelu, stát až po odpovědi
+    if (this.rezim === 'kde') return this.ukazOdpovedKde(null);
     if (t.zdroj) this.oznac(c, 'cil');
+    if (tema === 'krajiny') {
+      // Krajina je rozesetá po celém světě – ukázat celou Zemi.
+      this.map.flyTo({ center: c.bod || [20, 10], zoom: this.api.zoomCeleZeme() + 0.2, pitch: 0, offset: this.api.posun(), duration: 1500 });
+      return;
+    }
     if (t.bod || tema === 'staty') this.pulz(c);
     if (tema === 'staty') this.api.priletNa(c.id, 4.8, 1.6);
     else if (c.bbox) this.api.priletNaRamecek(c.bbox, t.skupina === 'cesko' ? 7.5 : 5.5, t.skupina === 'cesko' ? 0.9 : 1.2);
@@ -376,10 +507,13 @@ export class Kviz {
 
   // Kliknutí do mapy (jen v režimu „Najdi“).
   klik(e) {
-    if (!this.hraje || this.vyreseno || this.rezim !== 'najdi') return;
+    if (!this.hraje || this.vyreseno) return;
+    if (this.rezim === 'kde') return this.ukazOdpovedKde([e.lngLat.lng, e.lngLat.lat]);
+    if (this.rezim !== 'najdi') return;
     const t = this.tema;
     const tema = this.nastaveni.tema;
     const vrstvy = t.klik.filter((l) => this.map.getLayer(l));
+    if (!vrstvy.length) return;
     const b = t.b;
     const okoli = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: vrstvy });
     const presne = this.map.queryRenderedFeatures(e.point, { layers: vrstvy });
@@ -406,6 +540,45 @@ export class Kviz {
     const tohle = `Tohle je ${jmeno || 'něco jiného'}.`;
     if (zbyvaPokusu <= 0) this.ukazCil(`${tohle} `);
     else this.zprava.textContent = `${tohle} Zkus to znovu – ${zbyva(zbyvaPokusu)}.`;
+  }
+
+  // „Kde to je?“: změří vzdálenost kliknutí od cíle, ukáže čáru a správné místo.
+  ukazOdpovedKde(bod) {
+    if (this.vyreseno) return;
+    this.vyreseno = true;
+    const c = this.cil;
+    const tema = this.nastaveni.tema;
+    const features = [];
+    let cil = c.body[0];
+    let km = null;
+    if (bod) {
+      cil = c.body.reduce((a, b) => (vzdalenost(bod, b) < vzdalenost(bod, a) ? b : a));
+      km = vzdalenost(bod, cil);
+      features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: oblouk(bod, cil) } });
+      features.push({ type: 'Feature', properties: { druh: 'klik' }, geometry: { type: 'Point', coordinates: bod } });
+    }
+    for (const b of c.body) features.push({ type: 'Feature', properties: { druh: 'cil' }, geometry: { type: 'Point', coordinates: b } });
+    this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features });
+    const ok = km != null && km <= c.dosah;
+    this.zapisChybu(!ok);
+    if (ok) {
+      this.body += 1;
+      this.api.onSpravne?.(tema, c);
+    } else this.chyby.push(c);
+    this.pocitadlo.textContent = `★ ${this.body}`;
+    // Pohled tak, aby bylo vidět kliknutí i cíl.
+    const stred = bod ? oblouk(bod, cil)[Math.floor(oblouk(bod, cil).length / 2)] : cil;
+    const zoom = Math.min(7, Math.max(this.api.zoomCeleZeme(), Math.log2(15000 / Math.max(km ?? 400, 30))));
+    this.map.flyTo({ center: stred, zoom, pitch: 0, offset: this.api.posun(), duration: 1500 });
+    const vysvetleni = tema === 'foto'
+      ? (c.druh === 'zvire' ? `${c.name} – ${c.zije.toLowerCase()}.` : `${c.name}${c.stat ? ` (${c.stat})` : ''}.`)
+      : `${c.nazev}: ${c.name} – ${c.hodnota}.`;
+    const kmText = km == null ? null : km < 1 ? 'přesně na místě' : `${cislo.format(Math.round(km))} km`;
+    this.zprava.replaceChildren(
+      ok ? h('strong', { class: 'kviz-ok' }, `${nahodne(POCHVALY)} ${km < 50 ? 'Skoro přesně!' : `Jen ${kmText} od cíle.`}`)
+        : h('strong', {}, km == null ? 'Tady to je:' : `Vedle o ${kmText}.`),
+      ' ', vysvetleni);
+    this.tlacitkoDalsi();
   }
 
   idCile() {
@@ -455,6 +628,7 @@ export class Kviz {
     this.vyreseno = true;
     const napoprve = this.pokusy === 0;
     this.zapisChybu(!napoprve);
+    this.api.onSpravne?.(this.nastaveni.tema, this.cil);
     if (napoprve) this.body += 1;
     else this.chyby.push(this.cil);
     this.pocitadlo.textContent = `★ ${this.body}`;
@@ -491,6 +665,7 @@ export class Kviz {
     this.zapisChybu(!ok);
     if (ok) {
       this.body += 1;
+      this.api.onSpravne?.(this.nastaveni.tema, this.cil);
       this.pocitadlo.textContent = `★ ${this.body}`;
       if (this.tema.zdroj) this.oznac(this.cil, 'spravne');
       this.zprava.replaceChildren(...this.hodnoceni(true));
@@ -545,14 +720,21 @@ export class Kviz {
     }
     const hodnoceni = ['Nevadí, zkus to znovu – půjde to líp!', 'Dobrý začátek!', 'Moc pěkné!', 'Jsi mistr zeměpisu!'][hvezdy];
     const t = this.tema;
-    const oblast = t.skupina === 'cesko' ? 'Česko' : this.api.oblasti[this.nastaveni.oblast].nazev;
+    const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[this.nastaveni.oblast].nazev;
     const zbyvaChyb = Object.keys(this.chybyDb[this.nastaveni.tema] || {}).length;
     if (hvezdy === 3) mluv(hodnoceni);
+    this.api.onKonec?.(hvezdy);
+    // Výsledek výzvy od kamaráda.
+    const v = this.aktivniVyzva;
+    const vyzva = v ? h('p', { class: 'kviz-vyzva' }, this.body > v.b ? `🎉 Vyhráváš! Kamarád měl ${v.b} z ${v.z}.`
+      : this.body === v.b ? `🤝 Remíza – kamarád měl taky ${v.b} z ${v.z}.` : `Kamarád měl ${v.b} z ${v.z}. Zkus to znovu, třeba ho porazíš!`) : null;
+    const stavSdileni = h('p', { class: 'kviz-info' });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, `Kvíz · ${t.nazev} · ${oblast}`),
-      h('h2', {}, `${this.body} z ${z} napoprvé správně`),
+      h('h2', {}, this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`),
       h('p', { class: 'kviz-hvezdy', 'aria-label': `${hvezdy} ze 3 hvězd` }, '★'.repeat(hvezdy) + '☆'.repeat(3 - hvezdy)),
       h('p', {}, hodnoceni, novyRekord && stary ? ' Nový rekord! 🎉' : ''),
+      vyzva,
       this.chyby.length ? h('div', { class: 'kviz-chyby' }, h('p', {}, 'Na tyhle se ještě podívej (klikni a ukážu ti je):'),
         h('div', { class: 'stitky' }, ...this.chyby.map((p) => h('button', { type: 'button', class: 'stitek', onclick: () => this.ukazPolozku(p) }, p.name)))) : null,
       h('div', { class: 'kviz-tlacitka' },
@@ -561,11 +743,18 @@ export class Kviz {
           type: 'button', class: 'tlacitko-sekundarni',
           onclick: () => { this.nastaveni.vyber = 'chyby'; uloz('globus-kviz', this.nastaveni); this.start(); },
         }, `Procvič chyby (${zbyvaChyb})`) : null,
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Změnit nastavení')));
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Změnit nastavení')),
+      h('button', { type: 'button', class: 'tlacitko-vyzva', onclick: () => this.sdilejVyzvu(stavSdileni) }, '🤝 Vyzvat kamaráda – stejné otázky'),
+      stavSdileni);
   }
 
   ukazPolozku(p) {
     this.uklid();
+    if (this.rezim === 'kde') {
+      this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: p.body.map((b) => ({ type: 'Feature', properties: { druh: 'cil' }, geometry: { type: 'Point', coordinates: b } })) });
+      this.map.flyTo({ center: p.body[0], zoom: Math.max(this.map.getZoom(), 3.5), offset: this.api.posun(), duration: 1500 });
+      return;
+    }
     const puvodni = this.cil;
     this.cil = p;
     if (this.nastaveni.tema === 'vlajky' || this.nastaveni.tema === 'staty') {
@@ -621,6 +810,7 @@ export class Kviz {
   uklid() {
     for (const [source, id] of this.oznaceno) this.map.removeFeatureState({ source, id }, 'kviz');
     this.oznaceno = [];
+    this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [] });
     this.znacka?.remove();
     this.znacka = null;
   }

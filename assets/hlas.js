@@ -16,13 +16,20 @@ if (podpora) {
 
 export const umiCesky = () => hlasy.length > 0;
 
-export function mluv(text) {
+// Přečte text; `onEnd` se zavolá po dočtení (i když čtení selže), vrací false, když číst nejde.
+export function mluv(text, { onEnd } = {}) {
   if (!podpora || !text || !hlasy.length) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'cs-CZ';
   u.voice = hlasy.find((v) => v.localService) || hlasy[0];
   u.rate = 0.9;
+  if (onEnd) {
+    let hotovo = false;
+    const konec = () => { if (!hotovo) { hotovo = true; onEnd(); } };
+    u.onend = konec;
+    u.onerror = konec;
+  }
   speechSynthesis.speak(u);
   return true;
 }

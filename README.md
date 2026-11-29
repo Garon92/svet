@@ -10,7 +10,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Podklady:** satelit (Esri), politická mapa jako ve školním atlase (pastelové státy + stínovaný reliéf),
   **podrobná mapa s českými názvy** (OpenFreeMap – Vídeň, Mnichov, Drážďany až po vesnice a ulice),
   **včerejší snímek celé Země i s mraky** (NASA), přírodní Blue Marble a noční Země se světly měst.
-- **České názvy** států, hlavních měst a velkoměst, moří a oceánů, řek, jezer, pohoří a hor (s výškou), pouští, nížin,
+- **České názvy** států, hlavních měst a 990 velkoměst (v Evropě od 150 000 obyvatel, jinde od milionu), moří a oceánů, řek, jezer, pohoří a hor (s výškou), pouští, nížin,
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
   pohoří s nejvyššími vrcholy, nížiny a pánve, 4 národní parky a 27 CHKO – vše s kartou a článkem z Wikipedie.
@@ -18,13 +18,34 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **srovnání s Českem** („Německo je 4,5× větší…“), **sousedé** (klikací), **hymna k přehrání** a úryvek z Wikipedie.
 - **Živá Země:** stín noci podle toho, kde právě svítí Slunce, časová pásma s aktuálním časem, zemětřesení za posledních
   7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat).
-- **Zajímavosti:** zvířata světa (kde žije lev, klokan, panda…) a 1 200 památek UNESCO s fotkou.
+- **Zajímavosti:** zvířata světa (kde žije lev, klokan, panda…) a 1 237 památek UNESCO s fotkou a českým názvem
+  (podle seznamů na české Wikipedii).
+- **Rekordy Země:** 35 rekordů světa a Česka přímo na glóbu – nejvyšší hora, nejhlubší jezero, nejteplejší a nejstudenější
+  místo, nejdelší řeka, Sněžka, Hranická propast… Každý má kartu s vysvětlením.
+- **Přírodní krajiny a podnebné pásy:** 15 krajin (deštný prales, savana, poušť, tundra…) a teplotní pásy Země
+  s obratníky a polárními kruhy.
+- **Den a noc – stroj času:** posuvníky dne v roce a hodin ukážou den a noc v jakémkoli ročním období, polární den a noc
+  a místo, kde je Slunce v poledne přímo nad hlavou. Vysvětlí, proč se střídají roční období.
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
 - **Hledání** států, měst, krajů, řek, hor, parků, památek i zvířat bez ohledu na diakritiku („vltava“, „snezka“).
 - **Kvíz „slepá mapa“** (tlačítko Kvíz), 10 otázek v kole:
-  - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány** a pro **Česko kraje, krajská města, řeky a hory**,
+  - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány, přírodní krajiny** a pro **Česko kraje,
+    krajská města, řeky a hory**,
   - *Najdi na mapě* (ukáže se název, klikneš na mapu, 3 pokusy) nebo *Poznej* (místo svítí, vybereš ze 4 názvů),
-  - oblast (světadíl nebo celý svět), obtížnost, rekordy, **„Procvič chyby“** (kvíz si pamatuje, co se plete) a předčítání otázek.
+  - **Fotokvíz „Kde to je?“** (fotka památky nebo zvířete) a **Rekordy Země / Česka** – klikneš na mapu a kvíz
+    spočítá, o kolik kilometrů ses minul,
+  - oblast (světadíl nebo celý svět), obtížnost, rekordy, **„Procvič chyby“** (kvíz si pamatuje, co se plete) a předčítání otázek,
+  - po kole jde **vyzvat kamaráda** – odkaz otevře úplně stejné otázky a ukáže, kolik bodů měl ten, kdo výzvu poslal.
+- **Výpravy s průvodcem** (tlačítko Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
+  *Za zvířaty světa*, *Na sever a na jih* a *Česko za jeden den*. Glóbus sám přeletí na každé místo, ukáže fotku
+  a průvodce řekne zajímavost (i nahlas).
+- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje a 17 odznaků (Znalec Evropy, Průzkumník,
+  Bystré oko…). Ukládá se jen v prohlížeči, nikam se neposílá.
+- **Měření a porovnání:** pravítko změří vzdálenost po povrchu Země i s odhadem cesty letadlem, autem a pěšky;
+  *Porovnat velikost* v kartě státu ukáže jeho skutečný obrys, který jde přetáhnout kamkoli na glóbu (Grónsko vs. Afrika).
+- **Sdílení odkazem:** `?stat=FRA`, `?kraj=…` nebo `?vyprava=vltava` otevře rovnou stát, kraj nebo výpravu.
+- **Aplikace do tabletu i bez internetu:** web jde přidat na plochu (PWA) a tlačítko *Uložit do zařízení* v panelu
+  Vrstvy stáhne data, takže politická mapa, kvíz, výpravy a hledání fungují i offline.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
 - **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
@@ -75,8 +96,12 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 - `tools/build_data.py` stáhne Natural Earth (do `tools/zdroje/`, není v gitu), doplní české názvy, jazyky, měny,
   hymny a nejvyšší hory z Wikidat (uložené v `tools/wikidata_*.json`, takže další build funguje i bez sítě),
   spočítá sousedy a časová pásma, zjednoduší geometrii a zapíše `data/*.json` včetně památek UNESCO a zvířat.
-- Ruční opravy jsou v `tools/nazvy_opravy.json` (názvy, např. Böhmerwald → Šumava, a údaje v kartě státu).
-  Zvířata se upravují v `tools/zvirata.json`.
+- Ruční opravy jsou v `tools/nazvy_opravy.json` (názvy, např. Böhmerwald → Šumava, údaje v kartě státu a české názvy
+  památek UNESCO). Zvířata se upravují v `tools/zvirata.json`, rekordy Země a Česka v `tools/rekordy.json`.
+- České názvy památek UNESCO se berou ze seznamů na české Wikipedii (uložené v `tools/unesco_cs_wiki.json`).
+- Přírodní krajiny vznikají z Ecoregions 2017 (`Ecoregions2017.zip` rozbalený do `tools/zdroje/biomy/`), sloučené
+  do 15 školních krajin a zjednodušené, aby se glóbus i na tabletu vykreslil rychle.
+- Ikony aplikace (PWA) kreslí `tools/ikony.py`.
 - `tools/build_cesko.py` stáhne přes Overpass API data o Česku z OpenStreetMap (kraje, řeky, nádrže, pohoří,
   národní parky, vrcholy, města) a doplní je z Wikidat.
 - Krym je stejně jako na tištěných mapách součástí Ukrajiny.
@@ -86,7 +111,9 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 Web nemá žádný build krok – `index.html` + `assets/` + `data/` + `mapy/` se servírují tak, jak jsou.
 **Nasazení** dělá GitHub Actions (`.github/workflows/nasazeni.yml`): doplní k odkazům verzi podle obsahu (`tools/verze.py`,
 aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), otevře web v prohlížeči bez okna
-(`tools/test_web.cjs` – glóbus, Česko, hledání, kvíz, tisk) a teprve když vše projde, zveřejní ho na GitHub Pages.
+(`tools/test_web.cjs` – glóbus, Česko, hledání, karta státu, porovnání, měření, výpravy, pas, všechny druhy kvízu,
+výzva, tisk, stroj času a odkazy) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
+zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
 ## Zdroje a licence
@@ -102,6 +129,8 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
 - Časová pásma: tzdata (public domain) a Natural Earth.
+- Přírodní krajiny: [Ecoregions 2017 © RESOLVE](https://ecoregions.appspot.com/) (CC BY 4.0), sloučené do školních kategorií.
+- České názvy památek UNESCO: seznamy světového dědictví na [české Wikipedii](https://cs.wikipedia.org/) (CC BY-SA).
 - Výškový model pro 3D terén, reliéf a mapu Česka s výškami: [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/).
 - Fotky a texty se načítají živě z Wikimedia Commons, Wikipedie a iNaturalist; u každé fotky je uveden autor a licence.
 - Vlajky: [flagcdn.com](https://flagcdn.com/) (public domain).

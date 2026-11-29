@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=f9548c42';
+import { dataUrl } from './styl.js?v=0b7787b1';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -135,9 +135,9 @@ export class Hledani {
       if (!n) return;
       this.aktivni = (this.aktivni + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
       this.vykresli();
-    } else if (e.key === 'Enter' && this.aktivni >= 0) {
+    } else if (e.key === 'Enter' && this.vysledky.length) {
       e.preventDefault();
-      this.vyber(this.aktivni);
+      this.vyber(Math.max(0, this.aktivni)); // bez výběru šipkami vezme první výsledek
     } else if (e.key === 'Escape') {
       this.zavri();
     }

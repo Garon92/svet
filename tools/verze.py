@@ -9,6 +9,7 @@ aktualizaci mohla nová stránka potkat se starým skriptem. Při nasazení ho s
 import hashlib
 import re
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
@@ -45,7 +46,34 @@ def main():
     novy = re.sub(r'(assets/app\.(?:js|css))(\?v=[0-9a-f]+)?(")', lambda m: f'{m[1]}?v={v}{m[3]}', text)
     if novy != text:
         index.write_text(novy)
+    service_worker(v)
     print(f'Verze souborů: {v}')
+
+
+# Základ = to, co web potřebuje hned po startu (uloží se při instalaci service workeru).
+# Zbytek dat se uloží až po kliknutí na „Uložit do zařízení“.
+ZAKLADNI_DATA = ['staty_hruby.json', 'staty_popisky.json', 'staty_info.json', 'mesta.json', 'reky.json', 'jezera.json',
+                 'pohori.json', 'priroda_popisky.json', 'reky_rejstrik.json']
+
+
+def service_worker(v):
+    url = lambda p: quote(p.relative_to(ROOT).as_posix())  # noqa: E731  (mezery v názvech písma → %20)
+    zaklad = ['./', 'manifest.webmanifest', 'assets/ikona.svg', 'assets/ikona-192.png', f'assets/app.css?v={v}',
+              'assets/vendor/maplibre-gl/maplibre-gl.css', 'assets/vendor/maplibre-gl/maplibre-gl.mjs',
+              'assets/vendor/maplibre-gl/maplibre-gl-worker.mjs', 'assets/vendor/d3/d3-array.min.js', 'assets/vendor/d3/d3-geo.min.js',
+              *[f'assets/{m}?v={v}' for m in MODULY],
+              *[url(p) for p in sorted((ASSETS / 'fonts').rglob('*.pbf'))],
+              *[f'data/{f}?v={v}' for f in ZAKLADNI_DATA], f'mapy/katalog.json?v={v}']
+    vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA]
+    vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
+    sw = ROOT / 'sw.js'
+    text = sw.read_text()
+    seznam = lambda xs: '[\n' + ''.join(f"  '{x}',\n" for x in xs) + ']'  # noqa: E731
+    novy = re.sub(r"const VERZE = '[^']*';", f"const VERZE = '{v}';", text)
+    novy = re.sub(r'const ZAKLAD = \[.*?\];', lambda m: f'const ZAKLAD = {seznam(zaklad)};', novy, flags=re.S)
+    novy = re.sub(r'const VSE = \[.*?\];', lambda m: f'const VSE = {seznam(vse)};', novy, flags=re.S)
+    if novy != text:
+        sw.write_text(novy)
 
 
 if __name__ == '__main__':

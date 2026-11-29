@@ -85,6 +85,18 @@
     "NLD": {"vrchol": {"nazev": "Vaalserberg", "vyska": 322}},
     "TZA": {"vrchol": {"nazev": "Kilimandžáro (Kibo)", "vyska": 5895}}
   },
+  "unesco": {
+    "_poznamka": "České názvy památek UNESCO, které nejsou v seznamech na české Wikipedii (klíč je anglický název z Wikidat).",
+    "Archaeological Site of Panamá Viejo and Historic District of Panamá": "Archeologické naleziště Panamá Viejo a historická čtvrť Panamy",
+    "Chinchorro mummies": "Mumie kultury Chinchorro",
+    "Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region": "Osídlení a umělá mumifikace kultury Chinchorro v oblasti Arica a Parinacota",
+    "Old town of Regensburg with Stadtamhof": "Staré město Řezna se Stadtamhofem",
+    "Palestine: Land of Olives and Vines – Cultural Landscape of Southern Jerusalem, Battir": "Palestina: země oliv a vinic – kulturní krajina jižního Jeruzaléma, Battír",
+    "Saloum Delta": "Delta řeky Saloum",
+    "San Marino Historic Centre and Mount Titano": "Historické centrum San Marina a hora Titano",
+    "Sudanese style mosques in northern Côte d'Ivoire": "Mešity súdánského stylu na severu Pobřeží slonoviny",
+    "Tokaj Wine Region Historic Cultural Landscape": "Historická kulturní krajina vinařské oblasti Tokaj"
+  },
   "more": {},
   "reky": {},
   "jezera": {},

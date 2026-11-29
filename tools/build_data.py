@@ -360,7 +360,11 @@ def build_mesta(lab, info, prehled=False):
         pop = P(f, 'POP_MAX') or 0
         typ = CAPITAL_CLASSES.get(cls)
         if typ is None:
-            if pop < 3_000_000 and not (pop >= 1_200_000 and (P(f, 'SCALERANK') or 9) <= 3):
+            a3x = OPRAVY.get('mesta_kod', {}).get(P(f, 'ADM0_A3'), P(f, 'ADM0_A3'))
+            evropa = info.get(a3x, {}).get('kont') == 'evropa'
+            # Velkoměsta celého světa a v Evropě i menší města (Krakov, Drážďany…).
+            # Česká města mají vlastní podrobnou vrstvu (data/cesko_mesta.json).
+            if a3x == 'CZE' or (pop < 1_000_000 and not (evropa and pop >= 150_000)):
                 continue
             typ = 'mesto'
         typ = OPRAVY.get('mesta_typ', {}).get(P(f, 'NAME'), typ)
@@ -663,21 +667,139 @@ def utc_nazev(zone):
 
 
 # --------------------------------------------------------------------------- UNESCO a zvířata
+UNESCO_SEZNAMY = [
+    'Seznam světového dědictví v Africe', 'Seznam světového dědictví v arabských státech',
+    'Seznam světového dědictví v Asii, A–I', 'Seznam světového dědictví v Asii, J–V',
+    'Seznam světového dědictví v Austrálii a Oceánii', 'Seznam světového dědictví v Evropě, A–Ch',
+    'Seznam světového dědictví v Evropě, I–M', 'Seznam světového dědictví v Evropě, N–R',
+    'Seznam světového dědictví v Evropě, Ř–V', 'Seznam světového dědictví v Latinské Americe a Karibiku, A–K',
+    'Seznam světového dědictví v Latinské Americe a Karibiku, M–V', 'Seznam světového dědictví v Severní Americe',
+]
+
+
+def unesco_ceske_nazvy():
+    """Číslo památky UNESCO → český název ze seznamů na české Wikipedii (výsledek se ukládá do
+    tools/unesco_cs_wiki.json, takže další build funguje i bez sítě)."""
+    cache = TOOLS / 'unesco_cs_wiki.json'
+    if cache.exists():
+        return json.loads(cache.read_text())
+
+    def cisty(t):
+        t = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', t)
+        t = re.sub(r'<[^>]+>', '', t).replace("'''", '').replace("''", '').replace('&nbsp;', ' ')
+        return re.sub(r'\s+', ' ', t).strip(' ,')
+    nazvy = {}
+    for titul in UNESCO_SEZNAMY:
+        url = 'https://cs.wikipedia.org/w/index.php?action=raw&title=' + urllib.parse.quote(titul)
+        req = urllib.request.Request(url, headers={'User-Agent': wikidata.UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            text = r.read().decode('utf-8')
+        for line in text.splitlines():
+            m = re.search(r'whc\.unesco\.org/(?:en/)?list/(\d+)', line)
+            b = re.search(r"'''(.+?)'''", line)
+            if line.startswith('#') and m and b:
+                nazvy.setdefault(m[1], cisty(b[1]))
+    cache.write_text(json.dumps(dict(sorted(nazvy.items(), key=lambda x: int(x[0]))), ensure_ascii=False, indent=0))
+    return nazvy
+
+
 def build_unesco(lab, a3_podle_qid):
     print('Památky UNESCO…', flush=True)
     feats = []
+    ceske = unesco_ceske_nazvy()
+    opravy = OPRAVY.get('unesco', {})
     for qid, d in wikidata.unesco(TOOLS / 'wikidata_unesco.json').items():
-        name = d.get('cs') or (re.sub(r'\s*\([^)]*\)$', '', d['wiki']) if d.get('wiki') else None) or d.get('en')
+        cislo = re.sub(r'\D+', '', str(d['unesco']))
+        name = (opravy.get(d.get('en')) or ceske.get(cislo) or d.get('cs')
+                or (re.sub(r'\s*\([^)]*\)$', '', d['wiki']) if d.get('wiki') else None) or d.get('en'))
         if not name:
             continue
         name = velke_pismeno(name.replace('\xa0', ' '))
         feats.append(geojson_feature(Point(*d['bod']), {
-            'id': d['unesco'], 'name': name, 'cesky': 1 if (d.get('cs') or d.get('wiki')) else 0,
+            'id': d['unesco'], 'name': name,
+            'cesky': 1 if (opravy.get(d.get('en')) or ceske.get(cislo) or d.get('cs') or d.get('wiki')) else 0,
             'wiki': d.get('wiki'), 'foto': d.get('foto'),  # název souboru na Wikimedia Commons
             'stat': a3_podle_qid.get(d.get('stat')),
         }, 4))
     feats.sort(key=lambda f: (-f['properties']['cesky'], f['properties']['name']))
     return feats
+
+
+def build_rekordy():
+    print('Rekordy…', flush=True)
+    feats = []
+    for i, r in enumerate(json.loads((TOOLS / 'rekordy.json').read_text())['rekordy']):
+        props = {k: v for k, v in r.items() if k != 'bod'}
+        props['rid'] = i
+        feats.append(geojson_feature(Point(*r['bod']), props, 3))
+    return feats
+
+
+# Přírodní krajiny (biomy) z Ecoregions 2017 © RESOLVE (CC BY 4.0), sjednocené do školních kategorií.
+BIOMY = {
+    1: ('Tropický deštný les', '#1f8a4c', 'Tropický deštný les', 'Hustý les kolem rovníku, kde je celý rok teplo a hodně prší. Žije tu víc druhů zvířat a rostlin než kdekoli jinde.'),
+    2: ('Suchý tropický les', '#86b04a', 'Tropický střídavě vlhký les', 'Tropický les, který v období sucha shazuje listí, aby ušetřil vodu.'),
+    3: ('Tropický jehličnatý les', '#4f9a6a', 'Jehličnatý les', 'Borovicové a jiné jehličnaté lesy v teplých krajích, hlavně v Mexiku a Střední Americe.'),
+    4: ('Listnatý a smíšený les', '#5fbf6e', 'Listnatý les', 'Lesy s duby, buky a javory, které na podzim barví a shazují listí. Takové lesy rostou i v Česku.'),
+    5: ('Jehličnatý les mírného pásu', '#2f7d5b', 'Jehličnatý les', 'Lesy smrků, jedlí a borovic – třeba v horách nebo na západě Ameriky, kde rostou obří sekvoje.'),
+    6: ('Tajga', '#2b6656', 'Tajga', 'Nekonečné jehličnaté lesy na severu Evropy, Asie a Ameriky. Zimy jsou tu dlouhé a mrazivé.'),
+    7: ('Savana', '#d8c35a', 'Savana', 'Travnatá krajina s osamělými stromy, kde se střídá období dešťů a sucha. Domov lvů, zeber a žiraf.'),
+    8: ('Step a prérie', '#e6d690', 'Step', 'Rovné travnaté pláně skoro bez stromů. V Americe se jim říká prérie, v Asii stepi.'),
+    9: ('Zaplavované travnaté oblasti', '#7cc8d0', 'Mokřad', 'Krajina, kterou část roku zaplavuje voda – třeba Pantanal v Brazílii nebo delta Okavanga.'),
+    10: ('Horské louky a pastviny', '#b8a27c', None, 'Louky vysoko v horách nad hranicí lesa, kde je chladno a fouká vítr.'),
+    11: ('Tundra', '#a9c9c2', 'Tundra', 'Krajina na dalekém severu, kde je půda většinu roku zmrzlá. Rostou tu jen mechy, lišejníky a nízké keříky.'),
+    12: ('Středomořská krajina', '#c9a15a', 'Tvrdolistý les', 'Teplá suchá léta a mírné deštivé zimy. Rostou tu olivovníky, vinná réva a tvrdolisté keře.'),
+    13: ('Poušť a polopoušť', '#f1d59e', 'Poušť', 'Místa, kde skoro neprší. Bývají písečná, kamenitá i ledová.'),
+    14: ('Mangrovy', '#3f8f80', 'Mangrovy', 'Lesy stromů, které rostou ve slané vodě na pobřeží tropických moří.'),
+    15: ('Led a skály', '#eef3f7', 'Ledovec', 'Krajina pokrytá věčným ledem a sněhem, kde skoro nic neroste.'),
+}
+
+
+def build_biomy():
+    import shapefile  # pyshp
+    print('Přírodní krajiny (biomy)…', flush=True)
+    shp = SRC / 'biomy' / 'Ecoregions2017.shp'
+    if not shp.exists():
+        print('  přeskakuji – chybí tools/zdroje/biomy/Ecoregions2017.shp (https://storage.googleapis.com/teow2016/Ecoregions2017.zip)')
+        return None, None
+    # Sloučení stovek ekoregionů je pomalé – výsledek se ukládá do tools/zdroje/biomy/sloucene.json.
+    cache = SRC / 'biomy' / 'sloucene.json'
+    if cache.exists():
+        sloucene = {int(k): shape(v) for k, v in json.loads(cache.read_text()).items()}
+    else:
+        r = shapefile.Reader(str(shp), encoding='latin-1')
+        skupiny = defaultdict(list)
+        for sr in r.iterShapeRecords():
+            rec = sr.record
+            bid = 15 if rec['BIOME_NAME'] in ('N/A', 'Rock and Ice') else int(rec['BIOME_NUM'] or 0)
+            if bid not in BIOMY:
+                continue
+            g = shape(sr.shape.__geo_interface__)
+            if not g.is_valid:
+                g = shapely.make_valid(g)
+            g = g.simplify(0.03, preserve_topology=True)
+            if not g.is_empty:
+                skupiny[bid].append(g)
+        sloucene = {bid: unary_union(gs).simplify(0.04, preserve_topology=True) for bid, gs in skupiny.items()}
+        cache.write_text(json.dumps({str(k): mapping(v) for k, v in sloucene.items()}))
+    feats, body = [], []
+    for bid, u in sorted(sloucene.items()):
+        nazev, barva, wiki, popis = BIOMY[bid]
+        u = u.simplify(0.12, preserve_topology=True)
+        # Tisíce drobných děr (mezery mezi ekoregiony) by mapu při vykreslování zahltily – na glóbu nejsou vidět.
+        casti = []
+        for q in polygon_parts(u):
+            if q.area < 1.0:
+                continue
+            q = Polygon(q.exterior, [i for i in q.interiors if Polygon(i).area >= 2.0])
+            casti.extend(polygon_parts(shapely.make_valid(q)))
+        if not casti:
+            continue
+        g = MultiPolygon(casti) if len(casti) > 1 else casti[0]
+        feats.append(geojson_feature(g, {'bid': bid, 'nazev': nazev, 'barva': barva, 'wiki': wiki, 'popis': popis}, 2))
+        for q in sorted(casti, key=lambda q: -q.area)[:5]:
+            body.append(geojson_feature(label_point(q), {'bid': bid, 'nazev': nazev}, 2))
+    return feats, body
 
 
 def build_zvirata():
@@ -724,7 +846,7 @@ def main():
         for f in zdroj(name):
             if name == 'ne_10m_populated_places':
                 cls = P(f, 'FEATURECLA')
-                if cls not in CAPITAL_CLASSES and (P(f, 'POP_MAX') or 0) < 1_200_000:
+                if cls not in CAPITAL_CLASSES and (P(f, 'POP_MAX') or 0) < 150_000:
                     continue
             qids.add(P(f, 'WIKIDATAID'))
     qids.discard(None)
@@ -769,6 +891,8 @@ def main():
     pasma, pasma_body = build_casova_pasma()
     unesco = build_unesco(lab, {P(f, 'WIKIDATAID'): P(f, 'ADM0_A3') for f in countries})
     zvirata = build_zvirata()
+    rekordy = build_rekordy()
+    biomy, biomy_body = build_biomy()
 
     print('Zapisuji data/…', flush=True)
     write('staty.json', polys)
@@ -787,6 +911,10 @@ def main():
     write('casova_pasma_popisky.json', pasma_body)
     write('unesco.json', unesco)
     write('zvirata.json', zvirata)
+    write('rekordy.json', rekordy)
+    if biomy:
+        write('biomy.json', biomy)
+        write('biomy_body.json', biomy_body)
     (OUT / 'staty_info.json').write_text(json.dumps(info, ensure_ascii=False, separators=(',', ':')))
     print(f"  staty_info.json: {(OUT / 'staty_info.json').stat().st_size / 1e6:.2f} MB")
     build_vlajky(info)
