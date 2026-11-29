@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Glóbus – atlas světa česky</title>
+  <meta name="description" content="Interaktivní 3D glóbus s českými názvy států, hlavních měst, řek, pohoří a moří. Fotky z Wikimedia Commons, články z Wikipedie a mapy i slepé mapy ke stažení pro tisk.">
+  <meta name="theme-color" content="#050a14">
+  <meta property="og:title" content="Glóbus – atlas světa česky">
+  <meta property="og:description" content="3D glóbus s českými názvy, fotkami z celého světa a mapami ke stažení.">
+  <link rel="icon" href="assets/ikona.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="assets/app.css">
+  <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
+  <script type="module" src="assets/app.js"></script>
+</head>
+<body data-tema="tmave">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-stahnout" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-vrstvy" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-otacet" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zeme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-hledat" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <div id="mapa" role="region" aria-label="3D glóbus Země"></div>
+
+  <header class="panel hlavicka">
+    <div class="logo">
+      <svg class="logo-ikona" aria-hidden="true"><use href="#i-zeme"/></svg>
+      <div>
+        <h1>Glóbus</h1>
+        <p>Atlas světa česky</p>
+      </div>
+    </div>
+    <div class="hledani">
+      <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
+      <input id="hledat" type="search" placeholder="Hledej stát, město, řeku, horu…" autocomplete="off" spellcheck="false"
+        role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">
+      <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>
+    </div>
+  </header>
+
+  <button id="vrstvy-prepinac" class="panel tlacitko-vrstvy" type="button" aria-expanded="false" aria-controls="vrstvy">
+    <svg aria-hidden="true"><use href="#i-vrstvy"/></svg><span>Vrstvy</span>
+  </button>
+  <aside id="vrstvy" class="panel vrstvy" aria-label="Vrstvy mapy">
+    <div class="vrstvy-hlava">
+      <h2>Vrstvy</h2>
+      <button class="zavrit" type="button" data-zavrit-vrstvy aria-label="Zavřít vrstvy">×</button>
+    </div>
+    <section>
+      <h3>Podklad</h3>
+      <div id="podklady" class="podklady" role="radiogroup" aria-label="Podkladová mapa"></div>
+    </section>
+    <div id="skupiny"></div>
+  </aside>
+
+  <aside id="info" class="panel info" aria-live="polite" hidden></aside>
+
+  <div class="akce">
+    <button id="stahnout" class="panel tlacitko-hlavni" type="button">
+      <svg aria-hidden="true"><use href="#i-stahnout"/></svg><span>Mapy ke stažení</span>
+    </button>
+    <button id="otacet" class="panel tlacitko-kulate" type="button" aria-pressed="true" title="Otáčet Zemí" aria-label="Otáčet Zemí">
+      <svg aria-hidden="true"><use href="#i-otacet"/></svg>
+    </button>
+    <button id="domu" class="panel tlacitko-kulate" type="button" title="Celá Země" aria-label="Ukázat celou Zemi">
+      <svg aria-hidden="true"><use href="#i-zeme"/></svg>
+    </button>
+  </div>
+
+  <div id="stav" class="panel stav" role="status" hidden></div>
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <dialog id="stahovani" class="dialog dialog-stahovani" aria-labelledby="stahovani-nadpis">
+    <div class="dialog-hlava">
+      <div>
+        <h2 id="stahovani-nadpis">Mapy ke stažení a tisku</h2>
+        <p>Všechny mapy mají <strong>3600 × 2400 px, 300 DPI, poměr 3 : 2</strong> – na fotopapír 30 × 20 cm nebo na A4 na šířku.
+          Slepé a obrysové mapy mají navíc PDF připravené přímo na A4. Mapy jsou bez popisků, aby se daly použít k učení.</p>
+      </div>
+      <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
+    </div>
+    <div id="stahovani-zalozky" class="zalozky" role="tablist" aria-label="Oblast"></div>
+    <div id="stahovani-mapy" class="mapy-mrizka"></div>
+    <div class="dialog-pata">
+      <button id="stahovani-ukazat" class="tlacitko-sekundarni" type="button">Ukázat na glóbu</button>
+      <p>Mapy: Natural Earth (public domain), vlajky flagcdn.com, koláže vytvořené AI. Tisk: celý obrázek bez ořezu.</p>
+    </div>
+  </dialog>
+
+  <dialog id="foto" class="dialog dialog-foto" aria-label="Fotka">
+    <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
+    <div id="foto-obsah"></div>
+  </dialog>
+
+  <noscript><p class="noscript">Glóbus potřebuje zapnutý JavaScript.</p></noscript>
+</body>
+</html>

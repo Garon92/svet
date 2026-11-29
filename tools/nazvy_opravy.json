@@ -1,0 +1,62 @@
+{
+  "_poznamka": "Ruční opravy českých názvů. Klíčem je Wikidata QID nebo anglický název z Natural Earth. Hodnota null znamená bez popisku.",
+  "staty": {
+    "Congo": "Kongo",
+    "Dem. Rep. Congo": "Demokratická republika Kongo",
+    "eSwatini": "Eswatini",
+    "St-Martin": "Svatý Martin",
+    "Sint Maarten": "Sint Maarten",
+    "Spratly Is.": "Spratlyho ostrovy",
+    "Indian Ocean Ter.": "Australská území v Indickém oceánu",
+    "Scarborough Reef": "Scarboroughská mělčina",
+    "U.S. Minor Outlying Is.": "Menší odlehlé ostrovy USA",
+    "Bir Tawil": "Bír Tavíl",
+    "Heard I. and McDonald Is.": "Heardův a McDonaldovy ostrovy",
+    "Fr. S. Antarctic Lands": "Francouzská jižní území"
+  },
+  "wiki_kod": {
+    "PGA": "Spratlyho ostrovy",
+    "COG": "Konžská republika",
+    "COD": "Konžská demokratická republika",
+    "SWZ": "Svazijsko"
+  },
+  "mesta": {
+    "Washington, D.C.": "Washington",
+    "Bir Lehlou": "Bír Lahlú"
+  },
+  "mesta_typ": {
+    "Porto-Novo": "hl",
+    "Cotonou": "hl2",
+    "Yamoussoukro": "hl",
+    "Abidjan": "hl2",
+    "Dodoma": "hl",
+    "Dar es Salaam": "hl2",
+    "Kyoto": "mesto",
+    "Yangon": "mesto",
+    "Johannesburg": "mesto",
+    "Lagos": "mesto",
+    "Tel Aviv": "mesto",
+    "Laayoune": "reg",
+    "Bir Lehlou": "reg",
+    "Hargeisa": "reg",
+    "Baguio": "x",
+    "Amaravati": "x",
+    "Irvine": "x",
+    "Haora": "x"
+  },
+  "mesta_kod": {
+    "SSD": "SDS"
+  },
+  "more": {},
+  "reky": {},
+  "jezera": {},
+  "pohori": {},
+  "vrcholy": {},
+  "krajiny": {
+    "Q3494060": null,
+    "Q169132": null,
+    "Q1043682": null,
+    "Q842763": null,
+    "Q7446846": "mys Datu"
+  }
+}

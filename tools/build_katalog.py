@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Projde složku mapy/, vytvoří náhledy a katalog mapy/katalog.json pro web.
+
+Novou mapu přidáš tak, že PNG (ideálně 3600 × 2400 px, 300 DPI) uložíš do
+složky oblasti, např. mapy/01_Evropa/01_Evropa_07_neco_v1.png, a spustíš:
+    python3 tools/build_katalog.py
+Volitelné PDF pro A4 se jmenuje stejně, jen s příponou _A4.pdf.
+"""
+import json
+import re
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+MAPY = ROOT / 'mapy'
+NAHLEDY = MAPY / 'nahledy'
+
+OBLASTI = [
+    ('01_Evropa', 'Evropa'), ('02_Afrika', 'Afrika'), ('03_Asie', 'Asie'),
+    ('04_Severni_Amerika', 'Severní Amerika'), ('05_Jizni_Amerika', 'Jižní Amerika'),
+    ('06_Australie_a_Oceanie', 'Austrálie a Oceánie'), ('07_Cely_svet', 'Celý svět'),
+]
+DRUHY = {
+    'mapa': ('Přírodní mapa', 'Reliéf, řeky, jezera a hranice států – bez popisků.'),
+    'vlajkova_mapa': ('Vlajková mapa', 'Státy vyplněné jejich vlajkami.'),
+    'kolaz': ('Ilustrovaná koláž', 'Příroda, zvířata, památky a lidé.'),
+    'mapa_hory_a_stromy': ('Malovaná mapa', 'Hory, lesy, pouště a moře jako obrázky.'),
+    'slepa_mapa': ('Slepá mapa', 'Hranice, řeky, jezera a tečky hlavních měst – bez názvů.'),
+    'obrysova_mapa': ('Obrysová mapa', 'Jen obrysy států a pobřeží – k vybarvení.'),
+}
+PATTERN = re.compile(r'^(?P<folder>\d\d_[A-Za-z_]+?)_(?P<num>\d\d)_(?P<druh>[a-z_]+?)_v(?P<ver>\d+)$')
+
+
+def main():
+    NAHLEDY.mkdir(parents=True, exist_ok=True)
+    katalog = {'oblasti': []}
+    for folder, nazev in OBLASTI:
+        mapy = []
+        for png in sorted((MAPY / folder).glob('*.png')):
+            m = PATTERN.match(png.stem)
+            if not m:
+                print('  přeskočeno (neznámý název):', png.name)
+                continue
+            druh = m['druh']
+            titul, popis = DRUHY.get(druh, (druh.replace('_', ' ').capitalize(), ''))
+            with Image.open(png) as im:
+                w, h = im.size
+                dpi = round(im.info.get('dpi', (0, 0))[0] or 0)
+                small, big = NAHLEDY / f'{png.stem}_m.jpg', NAHLEDY / f'{png.stem}_v.jpg'
+                if not small.exists() or small.stat().st_mtime < png.stat().st_mtime:
+                    rgb = im.convert('RGB')
+                    v = rgb.copy()
+                    v.thumbnail((1500, 1000), Image.LANCZOS)
+                    v.save(big, quality=82, optimize=True, progressive=True)
+                    rgb.thumbnail((480, 320), Image.LANCZOS)
+                    rgb.save(small, quality=80, optimize=True, progressive=True)
+            pdf = png.with_name(png.stem + '_A4.pdf')
+            mapy.append({
+                'cislo': m['num'], 'druh': druh, 'nazev': titul, 'popis': popis, 'verze': int(m['ver']),
+                'png': png.relative_to(ROOT).as_posix(), 'png_mb': round(png.stat().st_size / 1e6, 1),
+                'pdf': pdf.relative_to(ROOT).as_posix() if pdf.exists() else None,
+                'pdf_mb': round(pdf.stat().st_size / 1e6, 1) if pdf.exists() else None,
+                'nahled': small.relative_to(ROOT).as_posix(), 'nahled_velky': big.relative_to(ROOT).as_posix(),
+                'px': f'{w} × {h}', 'dpi': dpi,
+            })
+        katalog['oblasti'].append({'slozka': folder, 'nazev': nazev, 'mapy': mapy})
+        print(f'  {nazev}: {len(mapy)} map')
+    (MAPY / 'katalog.json').write_text(json.dumps(katalog, ensure_ascii=False, indent=1))
+    print('Hotovo: mapy/katalog.json')
+
+
+if __name__ == '__main__':
+    main()

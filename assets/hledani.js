@@ -1,0 +1,148 @@
+// Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
+import { DATA } from './styl.js';
+
+export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+const DRUH = {
+  stat: ['stát', 0], hl: ['hlavní město', 1], hl2: ['hlavní město', 2], reg: ['město', 3], mesto: ['velkoměsto', 3],
+  ocean: ['oceán', 1], more: ['moře / záliv', 4], pohori: ['pohoří', 4], vrchol: ['hora', 5], jezero: ['jezero', 5],
+  reka: ['řeka', 5], poust: ['poušť', 5], krajina: ['krajina', 6], ostrov: ['ostrov', 6], poloostrov: ['poloostrov', 6],
+  mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
+};
+
+export class Hledani {
+  constructor({ input, seznam, info, onVyber }) {
+    this.input = input;
+    this.seznam = seznam;
+    this.info = info;
+    this.onVyber = onVyber;
+    this.index = null;
+    this.vysledky = [];
+    this.aktivni = -1;
+    input.addEventListener('focus', () => this.pripravit());
+    input.addEventListener('input', () => this.hledej());
+    input.addEventListener('keydown', (e) => this.klavesy(e));
+    input.addEventListener('blur', () => setTimeout(() => this.zavri(), 150));
+  }
+
+  async pripravit() {
+    if (this.index) return this.index;
+    this.index = (async () => {
+      const [labels, mesta, priroda, reky] = await Promise.all(
+        ['staty_popisky.json', 'mesta.json', 'priroda_popisky.json', 'reky_rejstrik.json'].map((f) => fetch(DATA + f).then((r) => r.json())),
+      );
+      const out = [];
+      const add = (name, druh, lng, lat, extra = {}) => {
+        if (!name) return;
+        const [popis, priorita] = DRUH[druh] || [druh, 8];
+        out.push({ name, norm: bezDiakritiky(name), druh, popis, priorita, lng, lat, ...extra });
+      };
+      for (const f of labels.features) {
+        const [lng, lat] = f.geometry.coordinates;
+        add(f.properties.name, 'stat', lng, lat, { id: f.properties.id, vaha: -f.properties.rank });
+      }
+      for (const f of mesta.features) {
+        const [lng, lat] = f.geometry.coordinates;
+        const st = this.info[f.properties.id];
+        add(f.properties.name, f.properties.typ, lng, lat, { vaha: Math.log10(f.properties.pop + 10), stat: st?.name, idStatu: f.properties.id, pop: f.properties.pop, wiki: f.properties.wiki });
+      }
+      for (const f of priroda.features) {
+        const [lng, lat] = f.geometry.coordinates;
+        add(f.properties.name, f.properties.vrstva, lng, lat, { vaha: -(f.properties.sr ?? 9), wiki: f.properties.wiki, vyska: f.properties.vyska });
+      }
+      for (const r of reky) add(r.name, 'reka', r.bod[0], r.bod[1], { vaha: -r.sr, wiki: r.wiki, bbox: r.bbox });
+      return out;
+    })();
+    return this.index;
+  }
+
+  async hledej() {
+    const q = bezDiakritiky(this.input.value);
+    if (q.length < 2) return this.zavri();
+    const index = await this.pripravit();
+    const skore = (e) => {
+      if (e.norm === q) return 0;
+      if (e.norm.startsWith(q)) return 1;
+      if (e.norm.split(/[\s-]+/).some((w) => w.startsWith(q))) return 2;
+      if (e.norm.includes(q)) return 3;
+      return -1;
+    };
+    const videne = new Set();
+    this.vysledky = index
+      .map((e) => ({ e, s: skore(e) }))
+      .filter((x) => x.s >= 0)
+      .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0))
+      .map((x) => x.e)
+      .filter((e) => {
+        const k = `${e.norm}|${e.popis}`;
+        if (videne.has(k)) return false;
+        videne.add(k);
+        return true;
+      })
+      .slice(0, 8);
+    this.aktivni = this.vysledky.length ? 0 : -1;
+    this.vykresli();
+  }
+
+  vykresli() {
+    this.seznam.innerHTML = '';
+    if (!this.vysledky.length) {
+      const li = document.createElement('li');
+      li.className = 'prazdne';
+      li.textContent = 'Nic jsem nenašel – zkus jiný název.';
+      this.seznam.append(li);
+    }
+    this.vysledky.forEach((e, i) => {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.id = `vysledek-${i}`;
+      li.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
+      const n = document.createElement('span');
+      n.className = 'nazev';
+      n.textContent = e.name;
+      const d = document.createElement('span');
+      d.className = 'druh';
+      d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
+      li.append(n, d);
+      li.addEventListener('mousedown', (ev) => {
+        ev.preventDefault();
+        this.vyber(i);
+      });
+      this.seznam.append(li);
+    });
+    this.seznam.hidden = false;
+    this.input.setAttribute('aria-expanded', 'true');
+    if (this.aktivni >= 0) this.input.setAttribute('aria-activedescendant', `vysledek-${this.aktivni}`);
+  }
+
+  klavesy(e) {
+    if (this.seznam.hidden) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = this.vysledky.length;
+      if (!n) return;
+      this.aktivni = (this.aktivni + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      this.vykresli();
+    } else if (e.key === 'Enter' && this.aktivni >= 0) {
+      e.preventDefault();
+      this.vyber(this.aktivni);
+    } else if (e.key === 'Escape') {
+      this.zavri();
+    }
+  }
+
+  vyber(i) {
+    const e = this.vysledky[i];
+    if (!e) return;
+    this.input.value = e.name;
+    this.zavri();
+    this.input.blur();
+    this.onVyber(e);
+  }
+
+  zavri() {
+    this.seznam.hidden = true;
+    this.input.setAttribute('aria-expanded', 'false');
+    this.input.removeAttribute('aria-activedescendant');
+  }
+}

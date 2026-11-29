@@ -1,0 +1,104 @@
+{
+  "size": [
+    3600,
+    2400
+  ],
+  "dpi": 300,
+  "margin": 60,
+  "paper": "#fff8e9",
+  "ocean": "#d9f0ed",
+  "frame": "#d3c5a3",
+  "regions": [
+    {
+      "folder": "01_Evropa",
+      "key": "europe",
+      "latitude": 55,
+      "longitude": 20,
+      "proj": "+proj=laea +lat_0=55 +lon_0=20 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -4350000.0,
+        4350000.0,
+        -2900000.0,
+        2900000.0
+      ]
+    },
+    {
+      "folder": "02_Afrika",
+      "key": "africa",
+      "latitude": 0,
+      "longitude": 20,
+      "proj": "+proj=laea +lat_0=0 +lon_0=20 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -6600000.0,
+        6600000.0,
+        -4400000.0,
+        4400000.0
+      ]
+    },
+    {
+      "folder": "03_Asie",
+      "key": "asia",
+      "latitude": 35,
+      "longitude": 95,
+      "proj": "+proj=laea +lat_0=35 +lon_0=95 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -8175000,
+        8175000,
+        -4900000,
+        6000000
+      ]
+    },
+    {
+      "folder": "04_Severni_Amerika",
+      "key": "north_america",
+      "latitude": 43,
+      "longitude": -100,
+      "proj": "+proj=laea +lat_0=43 +lon_0=-100 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -7200000.0,
+        7200000.0,
+        -4300000.0,
+        5300000.0
+      ]
+    },
+    {
+      "folder": "05_Jizni_Amerika",
+      "key": "south_america",
+      "latitude": -22,
+      "longitude": -60,
+      "proj": "+proj=laea +lat_0=-22 +lon_0=-60 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -6300000.0,
+        6300000.0,
+        -4200000.0,
+        4200000.0
+      ]
+    },
+    {
+      "folder": "06_Australie_a_Oceanie",
+      "key": "oceania",
+      "latitude": -15,
+      "longitude": 175,
+      "proj": "+proj=laea +lat_0=-15 +lon_0=175 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -7800000.0,
+        8400000.0,
+        -5400000.0,
+        5400000.0
+      ]
+    },
+    {
+      "folder": "07_Cely_svet",
+      "key": "world",
+      "latitude": 0,
+      "longitude": 0,
+      "proj": "+proj=eqearth +lon_0=0 +datum=WGS84 +units=m +no_defs",
+      "extent": [
+        -18000000.0,
+        18000000.0,
+        -12000000.0,
+        12000000.0
+      ]
+    }
+  ]
+}
