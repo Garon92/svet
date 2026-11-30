@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=1d35ae19';
+import { h } from './dom.js?v=b6a54463';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -172,21 +172,40 @@ export function kdyText(x) {
   return `za ${x.za} ${x.za <= 4 ? 'dny' : 'dní'}`;
 }
 
+// Jeden svátek v seznamu (dialog otázky dne, kalendář).
+function polozka(x, onSvatek, { popis = true } = {}) {
+  const ted = x.probiha || x.za === 0;
+  return h('li', { class: `svatek${ted ? ' ted' : ''}` },
+    h('span', { class: 'svatek-ikona', 'aria-hidden': 'true' }, x.s.ikona),
+    h('div', {},
+      h('p', { class: 'svatek-hlava' },
+        onSvatek ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onSvatek(x) }, jmenoSvatku(x)) : h('strong', {}, jmenoSvatku(x)),
+        h('small', {}, ` · ${kdyText(x)}${x.za > 0 ? ` (${datumText(x)})` : ''} · ${x.s.kde}`)),
+      popis ? h('p', { class: 'svatek-popis' }, x.s.co) : null));
+}
+
 // Seznam svátků do dialogu otázky dne: co se slaví dnes a co přijde brzy.
-export function svatkyBlok({ onSvatek } = {}) {
+export function svatkyBlok({ onSvatek, onKalendar } = {}) {
   let seznam = svatkyOd(new Date(), 45).slice(0, 5);
   if (seznam.length < 3) seznam = svatkyOd(new Date(), 120).slice(0, 3);
   if (!seznam.length) return null;
   return h('section', { class: 'svatky' },
     h('h3', {}, '🎉 Svátky ve světě'),
-    h('ul', { class: 'svatky-seznam' }, ...seznam.map((x) => {
-      const ted = x.probiha || x.za === 0;
-      return h('li', { class: `svatek${ted ? ' ted' : ''}` },
-        h('span', { class: 'svatek-ikona', 'aria-hidden': 'true' }, x.s.ikona),
-        h('div', {},
-          h('p', { class: 'svatek-hlava' },
-            onSvatek ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onSvatek(x) }, jmenoSvatku(x)) : h('strong', {}, jmenoSvatku(x)),
-            h('small', {}, ` · ${kdyText(x)}${x.za > 0 ? ` (${datumText(x)})` : ''} · ${x.s.kde}`)),
-          h('p', { class: 'svatek-popis' }, x.s.co)));
-    })));
+    h('ul', { class: 'svatky-seznam' }, ...seznam.map((x) => polozka(x, onSvatek))),
+    onKalendar ? h('p', { class: 'svatky-pata' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onKalendar }, '📅 Kalendář svátků na celý rok')) : null);
+}
+
+const MESICE_1P = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+// Kalendář na dvanáct měsíců dopředu, po měsících (klepnutím na svátek se otevře jeho karta).
+export function kalendarSvatku({ onSvatek } = {}) {
+  const mesice = new Map();
+  for (const x of svatkyOd(new Date(), 364)) {
+    const d = x.probiha ? new Date() : x.datum;
+    const k = `${d.getFullYear()}-${d.getMonth()}`;
+    if (!mesice.has(k)) mesice.set(k, { nazev: `${MESICE_1P[d.getMonth()]} ${d.getFullYear()}`, polozky: [] });
+    mesice.get(k).polozky.push(x);
+  }
+  return h('section', { class: 'svatky kalendar' }, ...[...mesice.values()].map((m) => h('div', { class: 'kalendar-mesic' },
+    h('h3', {}, m.nazev),
+    h('ul', { class: 'svatky-seznam' }, ...m.polozky.map((x) => polozka(x, onSvatek, { popis: false }))))));
 }

@@ -731,3 +731,121 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
 .svatek-hlava .odkaz-tlacitko { font-weight: 800; }
 .svatek-hlava small { color: var(--text-tlumeny); }
 .svatek-popis { margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-tlumeny); }
+
+/* ------------------------------------------------------------------ hry: pexeso, kvarteto, skládačka */
+.tlacitko-hry {
+  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: 15px;
+  background: linear-gradient(180deg, #7fe0a3, #34b36b); color: #052814; border-color: rgba(255, 255, 255, 0.35);
+}
+.tlacitko-hry:hover { filter: brightness(1.06); }
+@media (max-width: 899px) {
+  .tlacitko-hry span { display: none; }
+  .tlacitko-hry { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+  body.skladacka-otevrena .akce { display: none; }
+}
+body.skladacka-otevrena .stav { display: none; }
+.dialog-hry { width: min(860px, calc(100vw - 24px)); }
+#hry-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.hry-telo { overflow: auto; padding: 4px 22px 22px; }
+.hry-hlava-tlacitka { display: flex; align-items: center; gap: 8px; flex: none; }
+.hry-hlava-tlacitka .tlacitko-sekundarni { margin: 0; }
+.hry-volba h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
+.vyprava-text small.hry-rekord { color: var(--zluta); font-weight: 700; }
+.hry-konec h2 { margin: 10px 0; line-height: 1.3; }
+
+.pexeso-info { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px; margin: 6px 0 10px; font-weight: 700; }
+.pexeso-mrizka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; }
+.pexeso-mrizka.pexeso-20 { grid-template-columns: repeat(5, 1fr); max-width: 700px; }
+/* Otočení kartičky: strana se přepne hned (žádné 3D – Safari v tlačítku neumí skrýt rub otočeného prvku),
+   krátké „roztažení“ je jen ozdoba. */
+.pexeso-karta { position: relative; aspect-ratio: 4 / 3; border: 0; padding: 0; background: none; border-radius: 12px; touch-action: manipulation; }
+.pexeso-vnitrek { position: absolute; inset: 0; }
+.pexeso-karta.otocena .pexeso-vnitrek { animation: pexeso-otocka 0.28s ease-out; }
+@keyframes pexeso-otocka { from { transform: scaleX(0.08); } to { transform: scaleX(1); } }
+.pexeso-zadni, .pexeso-predni { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--cara); }
+.pexeso-predni { visibility: hidden; }
+.pexeso-karta.otocena .pexeso-predni { visibility: visible; }
+.pexeso-karta.otocena .pexeso-zadni { visibility: hidden; }
+.pexeso-zadni { background: linear-gradient(135deg, #1f5b8c, #123250); font-size: 30px; }
+.pexeso-karta:not(.otocena):hover .pexeso-zadni { border-color: var(--zluta); }
+.pexeso-predni { background: #f6f3ea; color: #1b2530; padding: 6px; text-align: center; }
+.pexeso-predni img { max-width: 86%; max-height: 78%; object-fit: contain; border-radius: 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+.pexeso-text { display: grid; gap: 3px; font-weight: 800; font-size: 14.5px; line-height: 1.15; overflow-wrap: anywhere; }
+.pexeso-text small { font-weight: 700; font-size: 10px; color: #5b6673; text-transform: uppercase; letter-spacing: 0.06em; }
+.pexeso-karta.nalezena .pexeso-predni { background: #dff7e7; border-color: #3fbf73; box-shadow: 0 0 0 2px rgba(63, 191, 115, 0.55); }
+.pexeso-zprava { min-height: 1.5em; margin: 12px 0 4px; font-size: 15px; line-height: 1.4; }
+.kviz-hrac.na-rade { box-shadow: 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: reduce) { .pexeso-karta.otocena .pexeso-vnitrek { animation: none; } }
+@media (max-width: 560px) {
+  .pexeso-mrizka { gap: 5px; }
+  .pexeso-karta { aspect-ratio: 1; }
+  .pexeso-text { font-size: 11.5px; }
+  .hry-telo { padding: 4px 14px 18px; }
+}
+
+.kvarteto-stav { margin: 4px 0 10px; font-weight: 700; color: var(--text-tlumeny); }
+.kvarteto-stul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.kvarteto-misto .nadtitul { margin: 0 0 6px; }
+.kvarteto-karta {
+  border-radius: 16px; border: 1px solid var(--cara); padding: 12px; min-height: 250px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+}
+.kvarteto-rub {
+  display: grid; place-items: center; align-content: center; gap: 6px; font-size: 56px;
+  background: repeating-linear-gradient(45deg, #17406a, #17406a 10px, #1d4f7a 10px, #1d4f7a 20px);
+}
+.kvarteto-rub small { font-size: 13px; color: #cfe3f5; }
+.kvarteto-hlava { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.kvarteto-hlava .vlajka { height: 28px; width: auto; border-radius: 3px; }
+.kvarteto-hlava strong { font-size: 18px; line-height: 1.2; }
+.kvarteto-vlastnosti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.kvarteto-radek { border-radius: 10px; background: var(--panel-svetly); border: 1px solid transparent; }
+.kvarteto-obsah {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+  font: inherit; font-size: 14px; text-align: left; color: inherit; background: none; border: 0; border-radius: 10px;
+}
+button.kvarteto-obsah { cursor: pointer; }
+button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: rgba(255, 207, 90, 0.16); }
+.kvarteto-radek.vybrana { border-color: var(--zluta); }
+.kvarteto-radek.vyhra { background: rgba(63, 191, 115, 0.26); border-color: #3fbf73; }
+.kvarteto-radek.prohra { background: rgba(255, 107, 90, 0.16); border-color: #ff6b5a; }
+.kvarteto-zprava { min-height: 1.5em; margin: 12px 0 6px; font-size: 15px; line-height: 1.45; }
+@media (pointer: coarse) { .kvarteto-obsah { min-height: 44px; } }
+@media (max-width: 620px) {
+  .kvarteto-stul { grid-template-columns: 1fr; }
+  .kvarteto-karta { min-height: 0; }
+  .kvarteto-rub { min-height: 90px; font-size: 40px; }
+}
+.svatky-pata { margin: 10px 0 0; }
+.kalendar { margin-top: 6px; padding-top: 0; border-top: 0; }
+.kalendar-mesic h3 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--zluta); }
+.kalendar .svatek { padding: 6px 10px; }
+.kalendar .svatek-ikona { font-size: 20px; }
+
+/* ------------------------------------------------------------------ nápověda a novinky */
+.napoveda-tlacitko {
+  flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara); background: var(--panel-svetly);
+  font-size: 17px; font-weight: 800; color: var(--akcent); display: grid; place-items: center;
+}
+.napoveda-tlacitko:hover { border-color: var(--akcent); }
+@media (pointer: coarse) { .napoveda-tlacitko { width: 40px; height: 40px; } }
+.dialog-napoveda { width: min(860px, calc(100vw - 24px)); }
+#napoveda-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.napoveda-telo { overflow: auto; padding: 4px 22px 22px; }
+.napoveda-telo h3 { margin: 16px 0 8px; font-size: 15px; }
+.napoveda-seznam { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
+.napoveda-polozka { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.napoveda-polozka > div { flex: 1; min-width: 0; }
+.napoveda-polozka strong { font-size: 14.5px; }
+.napoveda-polozka p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--text-tlumeny); }
+.napoveda-ikona { font-size: 26px; line-height: 1; flex: none; }
+.napoveda-polozka .tlacitko-sekundarni { margin: 0; flex: none; }
+.napoveda-seznam.kratce { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.napoveda-seznam.kratce .napoveda-polozka { padding: 6px 10px; }
+.napoveda-seznam.kratce .napoveda-ikona { font-size: 20px; }
+.napoveda-pata { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 18px 0 0; }
+.napoveda-pata button { margin: 0; }
+@media (max-width: 560px) {
+  .napoveda-seznam, .napoveda-seznam.kratce { grid-template-columns: 1fr; }
+  .napoveda-telo { padding: 4px 14px 18px; }
+}

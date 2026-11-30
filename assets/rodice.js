@@ -1,13 +1,13 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=1d35ae19';
-import { TEMATA, doOdkazu } from './kviz.js?v=1d35ae19';
+import { h } from './dom.js?v=b6a54463';
+import { TEMATA, doOdkazu } from './kviz.js?v=b6a54463';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];
 const SVETADILY = {
   evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie',
 };
-const TEMATA_VLASTNI = { staty: 'Státy na mapě', vlajky: 'Vlajky', mesta: 'Hlavní města' };
+const TEMATA_VLASTNI = { staty: 'Státy na mapě', vlajky: 'Vlajky', mesta: 'Hlavní města', anglicky: 'Anglické názvy' };
 const zamichej = (pole) => {
   const a = [...pole];
   for (let i = a.length - 1; i > 0; i--) {
@@ -32,7 +32,7 @@ export class Rodice {
   // Jméno položky kvízu podle klíče (státy jsou kódy, hlavní města „KÓD:jméno“, jinde přímo jméno).
   nazev(tema, klic) {
     const info = this.api.info();
-    if (['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla'].includes(tema)) return info[klic]?.name || klic;
+    if (['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla', 'anglicky'].includes(tema)) return info[klic]?.name || klic;
     if (tema === 'mesta') return klic.split(':').slice(1).join(':');
     return klic.replace(/^[a-z]:/, '');
   }

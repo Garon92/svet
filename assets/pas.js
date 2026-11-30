@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=1d35ae19';
+import { h } from './dom.js?v=b6a54463';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -29,13 +29,22 @@ const ODZNAKY = [
   { id: 'serie-30', ikona: '🌟', nazev: 'Měsíc v kuse', popis: 'Odpověz na otázku dne třicet dní po sobě.', splneno: (s) => s.serie >= 30 },
   { id: 'lekce-5', ikona: '🎒', nazev: 'Pilný žák', popis: 'Dokonči pět lekcí ve Škole.', splneno: (s) => s.lekce >= 5 },
   { id: 'lekce-vse', ikona: '🎓', nazev: 'Jednička', popis: 'Dokonči všechny lekce ve Škole na tři hvězdy.', splneno: (s) => s.lekceCelkem > 0 && s.lekceTri >= s.lekceCelkem },
+  { id: 'pexeso', ikona: '🃏', nazev: 'Pexesák', popis: 'Dohraj pexeso.', splneno: (s) => s.hry.pexeso >= 1 },
+  { id: 'kvarteto', ikona: '🂡', nazev: 'Karetní mistr', popis: 'Poraz počítač v kvartetu států.', splneno: (s) => s.hry.kvarteto >= 1 },
+  { id: 'skladacka', ikona: '🧩', nazev: 'Skladatel map', popis: 'Slož celou skládačku.', splneno: (s) => s.hry.skladacka >= 1 },
+  { id: 'anglicky', ikona: '🔤', nazev: 'Angličtinář', popis: 'Získej 3 hvězdy v kvízu Anglicky.', splneno: (s) => !!s.kviz3.anglicky },
+  { id: 'hrady', ikona: '🏰', nazev: 'Kastelán', popis: 'Prohlédni si 10 hradů a zámků.', splneno: (s) => s.objev.hrad >= 10 },
+  { id: 'jidla', ikona: '🍽️', nazev: 'Gurmán', popis: 'Prohlédni si 10 jídel světa.', splneno: (s) => s.objev.jidlo >= 10 },
+  { id: 'svatky', ikona: '🎉', nazev: 'Znalec svátků', popis: 'Prohlédni si 10 svátků ve světě.', splneno: (s) => s.objev.svatek >= 10 },
+  { id: 'pravek', ikona: '🦕', nazev: 'Paleontolog', popis: 'Projdi všech 6 dob pravěké Země.', splneno: (s) => s.objev.pravek >= 6 },
 ];
+const PRAZDNY = () => ({ staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {}, hry: {}, objev: {}, kviz3: {} });
 
 function nacti() {
   try {
-    return { staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {}, ...JSON.parse(localStorage.getItem(KLIC) || '{}') };
+    return { ...PRAZDNY(), ...JSON.parse(localStorage.getItem(KLIC) || '{}') };
   } catch {
-    return { staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {} };
+    return PRAZDNY();
   }
 }
 
@@ -64,6 +73,8 @@ export class Pas {
       kraje: Object.keys(this.d.kraje).length, kvizy3: this.d.kvizy3, foto: this.d.foto, rekordy: this.d.rekordy,
       vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0, serie: this.api.serie?.() || 0,
       lekce: this.api.lekce?.()?.hotovo || 0, lekceTri: this.api.lekce?.()?.tri || 0, lekceCelkem: this.api.lekce?.()?.celkem || 0,
+      hry: this.d.hry || {}, kviz3: this.d.kviz3 || {},
+      objev: Object.fromEntries(Object.entries(this.d.objev || {}).map(([k, v]) => [k, Object.keys(v).length])),
     };
   }
 
@@ -98,11 +109,28 @@ export class Pas {
     this.zkontroluj();
   }
 
-  kviz(hvezdy) {
+  kviz(hvezdy, tema) {
     if (hvezdy >= 3) {
       this.d.kvizy3 += 1;
+      if (tema) (this.d.kviz3 ||= {})[tema] = 1;
       this.zkontroluj();
     }
+  }
+
+  // Dohraná hra (pexeso, kvarteto – výhra, skládačka).
+  hra(druh) {
+    const hry = (this.d.hry ||= {});
+    hry[druh] = (hry[druh] || 0) + 1;
+    this.zkontroluj();
+  }
+
+  // Prohlédnutá věc (hrad, jídlo, svátek, doba pravěku) – počítá se každá jen jednou.
+  objev(druh, id) {
+    if (id == null) return;
+    const v = ((this.d.objev ||= {})[druh] ||= {});
+    if (v[id]) return;
+    v[id] = 1;
+    this.zkontroluj();
   }
 
   trefa(druh) {
@@ -123,6 +151,9 @@ export class Pas {
     for (const [id, datum] of Object.entries(jiny?.vypravy || {})) if (!d.vypravy[id] || datum < d.vypravy[id]) d.vypravy[id] = datum;
     for (const k of ['kvizy3', 'foto', 'rekordy']) d[k] = Math.max(d[k] || 0, jiny?.[k] || 0);
     for (const [id, datum] of Object.entries(jiny?.odznaky || {})) if (!d.odznaky[id] || datum < d.odznaky[id]) d.odznaky[id] = datum;
+    for (const [k, n] of Object.entries(jiny?.hry || {})) (d.hry ||= {})[k] = Math.max(d.hry[k] || 0, n);
+    for (const k of Object.keys(jiny?.kviz3 || {})) (d.kviz3 ||= {})[k] = 1;
+    for (const [druh, v] of Object.entries(jiny?.objev || {})) Object.assign(((d.objev ||= {})[druh] ||= {}), v);
     this.uloz();
     this.zkontroluj();
   }
@@ -168,7 +199,7 @@ export class Pas {
           h('button', {
             type: 'button', class: 'odkaz-tlacitko', onclick: () => {
               if (window.confirm('Opravdu smazat celý pas? Razítka i odznaky zmizí.')) {
-                this.d = { staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {} };
+                this.d = PRAZDNY();
                 this.uloz();
                 this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice });
               }

@@ -14,7 +14,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
   pohoří s nejvyššími vrcholy, nížiny a pánve, 4 národní parky a 27 CHKO – vše s kartou a článkem z Wikipedie.
-- **Karta státu:** vlajka, hlavní město, obyvatelé, rozloha, jazyky, měna, nejvyšší hora, **typické jídlo**, nejbližší **svátek**,
+- **Karta státu:** vlajka, hlavní město, obyvatelé, rozloha, jazyky, měna, nejvyšší hora, **anglický název** (i nahlas),
+  **typické jídlo**, nejbližší **svátek**,
   **místní čas** (i rozdíl oproti nám), **srovnání s Českem** („Německo je 4,5× větší…“), **sousedé** (klikací),
   **hymna k přehrání** a úryvek z Wikipedie.
 - **Živá Země:** stín noci podle toho, kde právě svítí Slunce, časová pásma s aktuálním časem, zemětřesení za posledních
@@ -28,7 +29,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Den a noc – stroj času:** posuvníky dne v roce a hodin ukážou den a noc v jakémkoli ročním období, polární den a noc
   a místo, kde je Slunce v poledne přímo nad hlavou. Vysvětlí, proč se střídají roční období.
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
-- **Hledání** států, měst, krajů, řek, hor, parků, památek, hradů, zvířat, jídel i svátků bez ohledu na diakritiku („vltava“, „snezka“).
+- **Hledání** států, měst, krajů, řek, hor, parků, památek, hradů, zvířat, jídel i svátků bez ohledu na diakritiku („vltava“, „snezka“),
+  s překlepy („francje“, „itlie“), podle přezdívek („Anglie“, „Amerika“, „Holandsko“) i anglicky („Germany“).
 - **Kvíz „slepá mapa“** (tlačítko Kvíz), 10 otázek v kole:
   - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány, přírodní krajiny** a pro **Česko kraje,
     krajská města, řeky a hory**,
@@ -36,12 +38,20 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **Fotokvíz „Kde to je?“** (fotka památky nebo zvířete), **Rekordy Země / Česka** a **Souřadnice**
     („Najdi místo 45° s. š. a 15° v. d.“) – klikneš na mapu a kvíz spočítá, o kolik kilometrů ses minul,
   - **Obrysy států** (poznej stát podle tvaru), **Hymny** (poznej stát podle hymny), **Jídla světa** („Odkud je tohle jídlo?“),
+    **Anglicky** (najdi „Switzerland“, nebo poznej anglický název zvýrazněného státu),
     **Dinosauři** (kde se našel tyranosaurus?) a **Hrady a zámky** Česka podle fotky,
   - **Stopovačka s papouškem** 🦜 – papoušek Kuba létá po světě a podle stop (světadíl, jazyk, památka, zvíře,
     sousedé) hádáš, kde přistál; na glóbu se kreslí jeho trasa,
   - oblast (světadíl nebo celý svět), obtížnost, rekordy, **„Procvič chyby“** (kvíz si pamatuje, co se plete) a předčítání otázek,
   - po kole jde **vyzvat kamaráda** – odkaz otevře úplně stejné otázky a ukáže, kolik bodů měl ten, kdo výzvu poslal,
   - **rodinný kvíz** – 2 až 4 hráči na jednom tabletu se střídají, na konci je tabulka s vítězem.
+- **Hry** (zelené tlačítko dole):
+  - **Pexeso** – vlajka a stát, stát a hlavní město, nebo česky a anglicky; sám, nebo ve dvou,
+  - **Kvarteto států** – karetní hra proti hodnému nebo chytrému počítači (rozloha, obyvatelé, hustota, hory, sousedé),
+  - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu
+    (státy Evropy, Afriky, Asie, Ameriky a kraje Česka; po dvou chybách poradí, kterým směrem).
+- **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
+  pro ty, kdo už web používali.
 - **Škola** (tlačítko Škola): 10 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, teplotní pásy… Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.
@@ -52,7 +62,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
 - **Otázka dne** (tlačítko vedle názvu): každý den jedna nová otázka, série dní v řadě a odznaky za 3, 7 a 30 dní.
   Pod otázkou je přehled **svátků ve světě** – co se kde slaví dnes a co přijde brzy (Mikuláš, Chanuka, Díválí,
-  čínský Nový rok, Den díkůvzdání…), a v den svátku přivítá web oznámením „Dnes se slaví…“.
+  čínský Nový rok, Den díkůvzdání…), **kalendář svátků na celý rok** a v den svátku přivítá web oznámením „Dnes se slaví…“.
 - **Jídla světa:** vrstva s typickým jídlem 64 států (pizza, suši, svíčková…) – karta s fotkou a popisem z Wikipedie.
 - **Mapy minulosti** (panel Vrstvy → Dějiny a vesmír): 12 období od Římské říše po rozdělení Československa,
   státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás.
@@ -74,7 +84,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
 - **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje a odznaky (Znalec Evropy, Průzkumník,
-  Bystré oko, Celý týden, Pilný žák…). Ukládá se jen v prohlížeči, nikam se neposílá.
+  Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář…). Ukládá se jen v prohlížeči,
+  nikam se neposílá.
 - **Pro rodiče** (v pasu): přehled, jak se dítěti daří (kvízy, lekce, série, co se nejčastěji plete), a **vlastní kvíz**
   z vybraných států (třeba „Státy EU na test“) – hrát hned, nebo poslat odkazem.
 - **Deník cestovatele:** v kartě místa „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“ (i s poznámkou), místa
@@ -84,7 +95,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *Porovnat velikost* v kartě státu ukáže jeho skutečný obrys, který jde přetáhnout kamkoli na glóbu (Grónsko vs. Afrika).
 - **Sdílení odkazem:** `?stat=FRA`, `?kraj=…` nebo `?vyprava=vltava` otevře rovnou stát, kraj nebo výpravu.
 - **Aplikace do tabletu i bez internetu:** web jde přidat na plochu (PWA) a tlačítko *Uložit do zařízení* v panelu
-  Vrstvy stáhne data, takže politická mapa, kvíz, výpravy a hledání fungují i offline.
+  Vrstvy stáhne data i povrchy planet, takže politická mapa, kvíz, hry, výpravy, Sluneční soustava a hledání fungují i offline.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
 - **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
@@ -164,8 +175,9 @@ Web nemá žádný build krok – `index.html` + `assets/` + `data/` + `mapy/` s
 aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), otevře web v prohlížeči bez okna
 (`tools/test_web.cjs` – glóbus, Česko, hledání, karta státu, porovnání, měření s výškovým profilem, výpravy a plavby,
 škola, plánovač cesty, „Kde jsem?“, pas, deník a stránka pro rodiče, všechny druhy kvízu včetně stopovačky, jídel,
-hradů a rodinného kvízu, otázka dne se svátky, tematické mapy, mapy minulosti, planety, pravěká Země, hrady a jídla
-na mapě, výzva, přenos pasu, tisk, stroj času a odkazy) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
+angličtiny, hradů a rodinného kvízu, otázka dne se svátky, tematické mapy, mapy minulosti, planety, pravěká Země, hrady
+a jídla na mapě, hry (pexeso, kvarteto, skládačka tažením myší), nápověda s kalendářem svátků, hledání s překlepy,
+výzva, přenos pasu, tisk, stroj času a odkazy; prohlížeč pro test se mezi běhy ukládá) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
@@ -192,6 +204,7 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Pravěká Země: [GPlates Web Service](https://gws.gplates.org/) (EarthByte), deskový model Müller a kol. 2019 (CC BY 4.0).
 - Hrady a zámky: [Wikidata](https://www.wikidata.org/) (CC0), fotky z Wikimedia Commons (u fotky odkaz na autora a licenci).
 - Jídla světa: popisy a fotky se načítají živě z české Wikipedie (CC BY-SA).
+- Anglické názvy států: Natural Earth (public domain), zkratky rozepsané a pár běžnějších názvů opravených ručně.
 - Hlasy zvířat: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na soubor s licencí).
 - Přírodní krajiny: [Ecoregions 2017 © RESOLVE](https://ecoregions.appspot.com/) (CC BY 4.0), sloučené do školních kategorií.
 - České názvy památek UNESCO: seznamy světového dědictví na [české Wikipedii](https://cs.wikipedia.org/) (CC BY-SA).

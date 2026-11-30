@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=1d35ae19';
+import { dataUrl } from './styl.js?v=b6a54463';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -10,8 +10,36 @@ const DRUH = {
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
   kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
   nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
-  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3],
+  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], alias: ['stát', 0], anglicky: ['anglicky', 1],
 };
+
+// Jak se státům běžně říká (a jak je děti často hledají) – ukáže se stát, kterému to patří.
+export const ALIASY = {
+  GBR: ['Anglie', 'Británie', 'Velká Británie', 'Skotsko', 'Wales', 'Severní Irsko'], USA: ['Amerika', 'USA', 'Spojené státy'],
+  NLD: ['Holandsko'], CZE: ['Česká republika', 'ČR', 'Čechy', 'Morava'], SVK: ['Slovenská republika'], DEU: ['SRN'],
+  RUS: ['Ruská federace'], MDA: ['Moldávie'], MKD: ['Makedonie'], SWZ: ['Svazijsko'], MMR: ['Barma'], LKA: ['Cejlon'],
+  IRN: ['Persie'], ARE: ['Emiráty', 'SAE'], KOR: ['Korea'], COD: ['Zair'], CIV: ["Côte d'Ivoire"], BIH: ['Bosna', 'Hercegovina'],
+  TWN: ['Taiwan', 'Formosa'], CPV: ['Kapverdské ostrovy'], TLS: ['Timor'], CHE: ['Helvetie'], CHN: ['Čínská lidová republika'],
+  PNG: ['Papua'], ZAF: ['JAR'], SAU: ['Arábie'], NZL: ['Zéland'], VAT: ['Svatý stolec'], TUR: ['Turkiye'],
+};
+
+// Překlepy: Damerauova–Levenštejnova vzdálenost (prohozená písmena počítá jako jednu chybu), nejvýš `max`.
+function vzdalenost(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let nejmensi = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      nejmensi = Math.min(nejmensi, d[i][j]);
+    }
+    if (nejmensi > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
 
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
@@ -94,6 +122,25 @@ export class Hledani {
         return true;
       })
       .slice(0, 8);
+    // Málo výsledků? Zkusit překlepy („francje“, „itlie“, „londin“) – u kratších slov 1 chyba, u delších 2.
+    if (this.vysledky.length < 4 && q.length >= 4) {
+      const max = q.length >= 7 ? 2 : 1;
+      const uz = new Set(this.vysledky);
+      const opravy = index.filter((e) => !uz.has(e) && e.priorita <= 5).map((e) => {
+        const slova = e.norm.split(/[\s-]+/);
+        const d = Math.min(vzdalenost(q, e.norm, max), ...(slova.length > 1 ? slova.map((w) => vzdalenost(q, w, max)) : [max + 1]));
+        return { e, d };
+      }).filter((x) => x.d <= max)
+        .sort((a, b) => a.d - b.d || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0))
+        .map((x) => x.e)
+        .filter((e) => {
+          const k = `${e.norm}|${e.druh === 'reka' ? 'reka' : e.popis}`;
+          if (videne.has(k)) return false;
+          videne.add(k);
+          return true;
+        });
+      this.vysledky = [...this.vysledky, ...opravy].slice(0, 8);
+    }
     this.aktivni = this.vysledky.length ? 0 : -1;
     this.vykresli();
   }

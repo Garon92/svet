@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=1d35ae19';
+export const VERZE_DAT = '?v=b6a54463';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -244,6 +244,8 @@ export function vytvorStyl() {
     pasy: { type: 'geojson', data: teplotniPasy() },
     mereni: { type: 'geojson', data: PRAZDNE },
     porovnani: { type: 'geojson', data: PRAZDNE },
+    skladacka: { type: 'geojson', data: PRAZDNE },
+    'skladacka-hotove': { type: 'geojson', data: PRAZDNE },
     'kviz-pomoc': { type: 'geojson', data: PRAZDNE },
     'stopy-trasa': { type: 'geojson', data: PRAZDNE },
     'vyprava-trasa': { type: 'geojson', data: PRAZDNE },
@@ -538,8 +540,15 @@ export function vytvorStyl() {
       }, paint: { 'text-color': '#ffe7b0', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.4, 'text-opacity': 0.9 },
     },
     {
+      // Na celé Zemi jen jídla, která se vejdou (malé státy Evropy by se překrývaly); názvy států nikdy neschovávají.
+      id: 'jidla-ikony-svet', type: 'symbol', source: 'jidla', maxzoom: 3, layout: {
+        ...vis(false), 'icon-image': ['concat', 'jidlo-', ['to-string', ['get', 'jid']]], 'icon-size': zoomSize(1, 0.42, 3, 0.65),
+        'icon-offset': [0, 30], 'icon-padding': 3, 'icon-ignore-placement': true,
+      },
+    },
+    {
       // Jídla sedí pod názvem státu (posunutá ikona). Vrstva je pod názvy států, takže názvy mají přednost a název jídla se ukáže, jen když je místo.
-      id: 'jidla-ikony', type: 'symbol', source: 'jidla', layout: {
+      id: 'jidla-ikony', type: 'symbol', source: 'jidla', minzoom: 3, layout: {
         ...vis(false), 'icon-image': ['concat', 'jidlo-', ['to-string', ['get', 'jid']]], 'icon-size': zoomSize(1, 0.42, 3, 0.65, 5, 0.9),
         'icon-offset': [0, 30], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['step', ['zoom'], '', 3.5, ['get', 'n']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
         'text-offset': [0, 3.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 8,
@@ -669,6 +678,25 @@ export function vytvorStyl() {
       id: 'porovnani-popisek', type: 'symbol', source: 'porovnani', filter: ['has', 'popisek'], layout: {
         'text-field': ['get', 'popisek'], 'text-font': PISMO_TUCNE, 'text-size': 13, 'symbol-placement': 'point', 'text-allow-overlap': true,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(120,60,0,0.9)', 'text-halo-width': 2 },
+    },
+    // Skládačka: hotové dílky zeleně, ten, který se právě táhne, oranžově.
+    { id: 'skladacka-hotove-plocha', type: 'fill', source: 'skladacka-hotove', filter: ['==', ['get', 'druh'], 'dilek'], paint: { 'fill-color': '#5fd48a', 'fill-opacity': 0.55 } },
+    { id: 'skladacka-hotove-obrys', type: 'line', source: 'skladacka-hotove', filter: ['==', ['get', 'druh'], 'dilek'], paint: { 'line-color': '#effff4', 'line-width': 1.4 } },
+    { id: 'skladacka-plocha', type: 'fill', source: 'skladacka', filter: ['==', ['get', 'druh'], 'dilek'], paint: { 'fill-color': '#ff9f1c', 'fill-opacity': 0.7 } },
+    {
+      id: 'skladacka-obrys', type: 'line', source: 'skladacka', filter: ['==', ['get', 'druh'], 'dilek'], layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': 2.6 },
+    },
+    {
+      id: 'skladacka-popisky', type: 'symbol', source: 'skladacka-hotove', filter: ['==', ['get', 'druh'], 'popisek'], layout: {
+        'text-field': ['get', 'nazev'], 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-max-width': 8, 'text-padding': 2,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(10,60,30,0.9)', 'text-halo-width': 1.6 },
+    },
+    {
+      id: 'skladacka-popisek', type: 'symbol', source: 'skladacka', filter: ['==', ['get', 'druh'], 'popisek'], layout: {
+        'text-field': ['get', 'nazev'], 'text-font': PISMO_TUCNE, 'text-size': 14, 'text-allow-overlap': true, 'text-ignore-placement': true,
+        'text-anchor': 'bottom', 'text-offset': [0, -0.9],
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(120,60,0,0.95)', 'text-halo-width': 2 },
     },
     { id: 'kviz-pomoc-cara', type: 'line', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [2, 2] } },
     // Počasí teď u hlavních měst (Česko má přednost, ať je vidět u nás).

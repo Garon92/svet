@@ -211,3 +211,92 @@ export class Porovnani {
     this.map.getSource('porovnani')?.setData(PRAZDNE);
   }
 }
+
+// Skládačka: dílek (obrys státu nebo kraje ve skutečné velikosti) jde chytit a táhnout po glóbu – drží se místo,
+// kde se chytil. Po puštění se zavolá onPust(střed dílku). Hotové dílky zůstávají na svém místě.
+export class Skladacka {
+  constructor(map, { onPust } = {}) {
+    this.map = map;
+    this.onPust = onPust;
+    this.dilek = null;
+    this.hotove = [];
+    this.tahne = false;
+    const zacni = (e) => {
+      if (!this.dilek) return;
+      e.preventDefault();
+      this.tahne = true;
+      this.chyceno = [e.lngLat.lng, e.lngLat.lat];
+      this.stredPriChyceni = this.stred;
+      this.map.getCanvas().style.cursor = 'grabbing';
+    };
+    const tahni = (e) => {
+      if (!this.tahne) return;
+      const otoc = rotace(this.chyceno, [e.lngLat.lng, e.lngLat.lat]);
+      this.posun(zVektoru(otoc(vektor(this.stredPriChyceni))));
+    };
+    const pust = () => {
+      if (!this.tahne) return;
+      this.tahne = false;
+      this.map.getCanvas().style.cursor = '';
+      this.onPust?.(this.stred);
+    };
+    map.on('mousedown', 'skladacka-plocha', zacni);
+    map.on('touchstart', 'skladacka-plocha', (e) => { if (e.points?.length === 1) zacni(e); });
+    map.on('mousemove', tahni);
+    map.on('touchmove', tahni);
+    map.on('mouseup', pust);
+    map.on('touchend', pust);
+    map.on('mouseenter', 'skladacka-plocha', () => { if (!this.tahne) this.map.getCanvas().style.cursor = 'grab'; });
+    map.on('mouseleave', 'skladacka-plocha', () => { if (!this.tahne) this.map.getCanvas().style.cursor = ''; });
+  }
+
+  // Nový dílek (bez geometrie = žádný). Zámořská území daleko od hlavní části se vynechají (Aljaška, Kanárské ostrovy…).
+  ukaz(geometrie, start, nazev) {
+    this.tahne = false;
+    if (!geometrie) {
+      this.dilek = null;
+      this.map.getSource('skladacka')?.setData(PRAZDNE);
+      return null;
+    }
+    const polygony = geometrie.type === 'Polygon' ? [geometrie.coordinates] : geometrie.coordinates;
+    const { stred, polomer } = hlavniCasti(polygony);
+    const casti = polygony.filter((p) => vzdalenost(stred, stredRingu(p[0])) <= Math.max(300, 1.5 * polomer));
+    this.dilek = { stred, casti, nazev };
+    if (start) this.posun(start);
+    return { stred, polomer };
+  }
+
+  posun(cil) {
+    if (!this.dilek) return;
+    this.stred = cil;
+    const otoc = rotace(this.dilek.stred, cil);
+    const coordinates = this.dilek.casti.map((polygon) => polygon.map((ring) => rozbal(ring.map((p) => zVektoru(otoc(vektor(p)))))));
+    this.map.getSource('skladacka')?.setData({
+      type: 'FeatureCollection', features: [
+        { type: 'Feature', properties: { druh: 'dilek' }, geometry: { type: 'MultiPolygon', coordinates } },
+        { type: 'Feature', properties: { druh: 'popisek', nazev: this.dilek.nazev }, geometry: { type: 'Point', coordinates: cil } },
+      ],
+    });
+  }
+
+  // Dílek zapadne na své místo a přidá se k hotovým.
+  zapadni() {
+    if (!this.dilek) return;
+    const { casti, stred, nazev } = this.dilek;
+    this.hotove.push(
+      { type: 'Feature', properties: { druh: 'dilek' }, geometry: { type: 'MultiPolygon', coordinates: casti } },
+      { type: 'Feature', properties: { druh: 'popisek', nazev }, geometry: { type: 'Point', coordinates: stred } },
+    );
+    this.map.getSource('skladacka-hotove')?.setData({ type: 'FeatureCollection', features: this.hotove });
+    this.ukaz(null);
+  }
+
+  zrus() {
+    this.tahne = false;
+    this.dilek = null;
+    this.hotove = [];
+    this.map.getSource('skladacka')?.setData(PRAZDNE);
+    this.map.getSource('skladacka-hotove')?.setData(PRAZDNE);
+    this.map.getCanvas().style.cursor = '';
+  }
+}

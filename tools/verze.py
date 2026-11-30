@@ -67,6 +67,7 @@ def service_worker(v):
     vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA]
     vse += [f'data/pravek/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'pravek').glob('*.json'), key=lambda p: -int(p.stem))]
     vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
+    vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.jpg'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
     sw = ROOT / 'sw.js'
     text = sw.read_text()
     seznam = lambda xs: '[\n' + ''.join(f"  '{x}',\n" for x in xs) + ']'  # noqa: E731
