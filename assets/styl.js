@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=879a59c1';
+export const VERZE_DAT = '?v=97674565';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -227,7 +227,8 @@ function politickaDetail(podrobna) {
 }
 
 // Souboj o mapu: území podle hráčů (feature-state „souboj“), žlutý okraj = kam může hráč táhnout, bílý = cíl tahu.
-const SOUBOJ_BARVY = ['#e5484d', '#3e8ef7', '#30a46c', '#f5a524'];
+// Stejné pořadí jako BARVY_SOUBOJE v souboj.js – bez dvojice červená–zelená (rozliší je i lidé s poruchou barvocitu).
+const SOUBOJ_BARVY = ['#e5484d', '#3e8ef7', '#f5a524', '#8e4ec6'];
 function soubojVrstvy(id, zdroj) {
   const hrac = ['coalesce', ['feature-state', 'souboj'], -9];
   return [

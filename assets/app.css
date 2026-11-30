@@ -1132,12 +1132,6 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
 .souboj-pravidla { font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: var(--text-tlumeny); margin: 0 0 6px; }
 .souboj-volba { margin: 10px 0 0; }
 .souboj-volba .nadtitul { margin: 0 0 4px; }
-.souboj-jmena { display: grid; gap: 6px; margin-top: 10px; }
-.souboj-jmeno { display: flex; align-items: center; gap: 8px; }
-.souboj-jmeno input {
-  flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25);
-  color: var(--text); padding: 0 10px; font-size: calc(15px * var(--pismo));
-}
 .souboj-tecka { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid rgba(255, 255, 255, 0.85); vertical-align: -2px; }
 .souboj-tabulka { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 3px; }
 .souboj-tabulka li {
@@ -1166,6 +1160,8 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
   background: var(--barva); border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font-size: 19px; line-height: 1;
 }
 .souboj-hrad small { position: absolute; top: 100%; margin-top: 1px; font-size: 10px; white-space: nowrap; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+/* Při oddálení se značky hlavních měst zmenší (proměnnou nastavuje souboj.js podle zoomu). */
+.souboj-hrad { transform: scale(var(--souboj-meritko, 1)); transition: transform 0.2s; }
 body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 @media (max-width: 899px) {
   body.souboj-otevreny .akce, body.souboj-otevreny .tlacitko-narovnat, body.souboj-otevreny .legenda-mapy { display: none; }
@@ -1211,6 +1207,7 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 .souboj-oprava { border-color: rgba(229, 72, 77, 0.6) !important; }
 .souboj-statistika { margin-top: 10px; }
 .souboj-vysledky small { color: var(--text-tlumeny); font-weight: 500; }
+.souboj-vysledky .souboj-vysledky-detail { display: block; margin-top: 2px; font-size: calc(12.5px * var(--pismo)); }
 .souboj-shrnuti { margin: 12px 0 6px; padding-top: 8px; border-top: 1px solid var(--cara); }
 .kviz .souboj-shrnuti h3 { text-transform: none; letter-spacing: 0; font-size: calc(15px * var(--pismo)); color: var(--text); }
 .souboj-druhy { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0; font-size: calc(12.5px * var(--pismo)); }
@@ -1226,4 +1223,103 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 @media (max-width: 599px) {
   .souboj-hrad { width: 30px; height: 30px; font-size: 15px; border-width: 2px; }
   .souboj-hrad small { font-size: 8px; }
+}
+/* Souboj o mapu – kolo 3: rychlý start, dlaždice map, hráči, deník, přichycené tlačítko Dál */
+.souboj-rychle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 2px; }
+.souboj-rychla {
+  display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px; border-radius: 14px; text-align: center;
+  border: 1px solid rgba(255, 207, 90, 0.45); background: linear-gradient(180deg, rgba(255, 207, 90, 0.16), rgba(255, 207, 90, 0.05)); color: var(--text);
+}
+.souboj-rychla:hover { border-color: var(--zluta); }
+.souboj-rychla-ikona { font-size: calc(24px * var(--pismo)); line-height: 1.1; }
+.souboj-rychla strong { font-size: calc(14px * var(--pismo)); }
+.souboj-rychla small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.25; }
+.souboj-nebo { margin: 14px 0 6px; text-align: center; }
+.souboj-mapy { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.souboj-mapa-dlazdice {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left;
+  padding: 7px 10px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); min-height: 48px;
+}
+.souboj-mapa-dlazdice:hover { border-color: rgba(255, 207, 90, 0.7); }
+.souboj-mapa-dlazdice[aria-checked="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.14); box-shadow: inset 0 0 0 1px var(--zluta); }
+.souboj-mapa-ikona { grid-row: 1 / span 2; font-size: calc(22px * var(--pismo)); }
+.souboj-mapa-dlazdice strong { font-size: calc(13.5px * var(--pismo)); line-height: 1.2; }
+.souboj-mapa-dlazdice small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); }
+.souboj-mista { display: grid; gap: 6px; }
+.souboj-misto {
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 5px 6px 5px 5px;
+  border-radius: 14px; border: 1px solid var(--cara); border-left: 5px solid var(--barva); background: var(--panel-svetly);
+}
+.souboj-misto input {
+  min-width: 0; width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25);
+  color: var(--text); padding: 0 10px; font-size: calc(15px * var(--pismo));
+}
+.souboj-misto span.souboj-avatar { display: grid; place-items: center; cursor: default; }
+.souboj-misto-text { font-weight: 700; font-size: calc(14.5px * var(--pismo)); }
+.souboj-typ { display: inline-flex; border: 1px solid var(--cara); border-radius: 999px; overflow: hidden; }
+.souboj-typ button { width: 40px; height: 36px; border: 0; background: transparent; font-size: calc(17px * var(--pismo)); opacity: 0.45; }
+.souboj-typ button[aria-pressed="true"] { background: rgba(255, 207, 90, 0.22); opacity: 1; }
+.souboj-typ button:hover { opacity: 1; }
+.souboj-odebrat { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--cara); background: transparent; color: var(--text-tlumeny); font-size: 15px; }
+.souboj-odebrat:hover { border-color: var(--cervena); color: var(--text); }
+.souboj-pridat { margin-top: 2px; }
+.souboj-pridat .tlacitko-sekundarni { margin-top: 4px; }
+.souboj-varovani { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(255, 90, 74, 0.14); border: 1px solid rgba(255, 90, 74, 0.45); font-size: calc(13px * var(--pismo)); }
+.souboj-dalsi { margin: 12px 0 0; }
+.souboj-dalsi > summary, .souboj-pravidla-det > summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 40px; display: flex; align-items: center; }
+.souboj-dalsi .poznamka { margin: 0 0 4px; }
+/* Začít souboj / Dál zůstanou vidět u spodního okraje panelu, i když je obsah delší. */
+.souboj-start, .souboj-pata:not(:empty) {
+  position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px -16px; padding: 10px 16px 16px;
+  background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
+}
+.souboj-start { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.souboj-start .poznamka { margin: 0; }
+.souboj-statistika { margin: 26px 0 0; }
+.souboj-pata:not(:empty) { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.souboj-pata .tlacitko-sekundarni { margin-top: 0; }
+.souboj-tip { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(88, 196, 255, 0.12); border: 1px solid rgba(88, 196, 255, 0.35); font-size: calc(13.5px * var(--pismo)); line-height: 1.4; }
+.souboj-hlava-mapa { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.souboj-hlava-tah { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--barva); color: #fff; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis; }
+.souboj:not(.sbaleny) .souboj-hlava-tah { display: none; }
+.souboj-hlava .kviz-body { white-space: nowrap; }
+.souboj-posledni { color: var(--cervena); }
+.souboj-tabulka li strong { white-space: nowrap; }
+.souboj-tabulka-mini { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 40px 2px 0; }
+.souboj-tabulka-mini span {
+  padding: 1px 8px; border-radius: 999px; border: 1px solid var(--cara); border-left: 4px solid var(--barva);
+  font-size: calc(12.5px * var(--pismo)); font-weight: 700; white-space: nowrap;
+}
+.souboj-tabulka-mini .na-tahu { background: rgba(255, 207, 90, 0.16); border-color: rgba(255, 207, 90, 0.6); border-left-color: var(--barva); }
+.souboj-tabulka-mini .ven { opacity: 0.4; text-decoration: line-through; }
+.souboj-legenda { margin: -2px 0 4px; font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); }
+.souboj-log { list-style: none; margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--cara); display: grid; gap: 3px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
+.souboj-oblast-tip { margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: rgba(255, 207, 90, 0.12); font-size: calc(13px * var(--pismo)); font-weight: 600; }
+.souboj-skupina { margin: 8px 0 0; }
+.souboj-skupina .nadtitul { margin: 0 0 4px; }
+.souboj-vice { border-style: dashed; color: var(--akcent); }
+.souboj-protiklad { margin: 6px 0 0; color: var(--text-tlumeny); font-size: calc(13.5px * var(--pismo)); }
+.kviz-moznosti.jeden-sloupec { grid-template-columns: 1fr; }
+.souboj-spendlik { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+@media (max-width: 899px) {
+  /* Spodní panel: v nastavení a ve výsledcích vyšší, u otázky na mapě nižší. */
+  .souboj.vysoky { max-height: 72vh; }
+  .souboj.mapa-ukol { max-height: 40vh; }
+  /* Spodní panel má dole větší odsazení (a místo pro proužek domovské obrazovky) – tlačítko ho překryje celé. */
+  .souboj-start, .souboj-pata:not(:empty) {
+    bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+/* Otázka „klepni do mapy“: panel jen s úkolem, ať je vidět co nejvíc mapy. */
+.souboj.mapa-ukol .souboj-tabulka-mini, .souboj.mapa-ukol .souboj-tip, .souboj.mapa-ukol .souboj-druh { display: none; }
+.souboj.mapa-ukol .souboj-otazka { margin: 6px 0 4px; }
+.souboj.mapa-ukol .kviz-zprava { min-height: 0; margin: 4px 0 0; }
+@media (max-width: 599px) {
+  .souboj-rychle { gap: 6px; }
+  .souboj-rychla { padding: 8px 4px; }
+  .souboj-rychla small { display: none; }
+  .souboj-misto { gap: 6px; }
+  .souboj-typ button { width: 36px; }
+  .souboj.mapa-ukol .souboj-tah p { display: none; }
 }

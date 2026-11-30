@@ -1,32 +1,32 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SVETADILY_BARVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=879a59c1';
-import { Fotky, popisFotky } from './fotky.js?v=879a59c1';
-import { ALIASY, Hledani } from './hledani.js?v=879a59c1';
-import { Kviz, doOdkazu } from './kviz.js?v=879a59c1';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=879a59c1';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=879a59c1';
-import { pozdravStatu } from './pozdravy.js?v=879a59c1';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=879a59c1';
-import { Pas } from './pas.js?v=879a59c1';
-import { OtazkaDne } from './denni.js?v=879a59c1';
-import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=879a59c1';
-import { PLANETY, Planety } from './planety.js?v=879a59c1';
-import { Souboj } from './souboj.js?v=879a59c1';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=879a59c1';
-import { LEKCE, Skola } from './skola.js?v=879a59c1';
-import { ERY_PRAVEK, Pravek } from './pravek.js?v=879a59c1';
-import { vychodZapad, vyska } from './vyska.js?v=879a59c1';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=879a59c1';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=879a59c1';
-import { Hry, SkladackaHra } from './hry.js?v=879a59c1';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=879a59c1';
-import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=879a59c1';
-import { zvuk } from './efekty.js?v=879a59c1';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=879a59c1';
-import { anglicky } from './anglicky.js?v=879a59c1';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=879a59c1';
-import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=879a59c1';
+import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SVETADILY_BARVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=97674565';
+import { Fotky, popisFotky } from './fotky.js?v=97674565';
+import { ALIASY, Hledani } from './hledani.js?v=97674565';
+import { Kviz, doOdkazu } from './kviz.js?v=97674565';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=97674565';
+import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=97674565';
+import { pozdravStatu } from './pozdravy.js?v=97674565';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=97674565';
+import { Pas } from './pas.js?v=97674565';
+import { OtazkaDne } from './denni.js?v=97674565';
+import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=97674565';
+import { PLANETY, Planety } from './planety.js?v=97674565';
+import { Souboj } from './souboj.js?v=97674565';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=97674565';
+import { LEKCE, Skola } from './skola.js?v=97674565';
+import { ERY_PRAVEK, Pravek } from './pravek.js?v=97674565';
+import { vychodZapad, vyska } from './vyska.js?v=97674565';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=97674565';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=97674565';
+import { Hry, SkladackaHra } from './hry.js?v=97674565';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=97674565';
+import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=97674565';
+import { zvuk } from './efekty.js?v=97674565';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=97674565';
+import { anglicky } from './anglicky.js?v=97674565';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=97674565';
+import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=97674565';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -2434,7 +2434,7 @@ function otevriTisk() {
   if (!map) return;
   zastavOtaceni();
   naDnesniZemi();
-  tiskP ||= import('./tisk.js?v=879a59c1').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=97674565').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -3257,7 +3257,7 @@ const denik = new Denik({ map });
 // „Pro rodiče“ (otevírá se z pasu) se načte až při prvním použití.
 let rodiceP = null;
 function ukazRodice() {
-  rodiceP ||= import('./rodice.js?v=879a59c1').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=97674565').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },

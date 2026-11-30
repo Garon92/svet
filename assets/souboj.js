@@ -3,18 +3,18 @@
 //   • každý začíná v hlavním městě (dva životy) – vybere si ho sám, nebo ho rozdělí glóbus,
 //   • na tahu vybere území, které sousedí s jeho územím (nebo opraví poškozené hlavní město),
 //   • volné území získá správnou odpovědí, cizí jen tehdy, když se obránce neubrání,
-//   • kdo dobude cizí hlavní město, získá celou říši poraženého,
+//   • v prvních dvou kolech jsou hlavní města chráněná, pak kdo dobude cizí hlavní město, získá celou říši,
 //   • body: území 1, vlastní hlavní město +2, celá oblast (Benelux, Pobaltí…) +2, hvězda ⭐ +1
 //     (za tři správné odpovědi v řadě a za správné opakování).
-// Učení podle výzkumu paměti: otázky o vybraném území se střídají (různé druhy, žádný dvakrát po sobě),
-// co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení s porovnáním s Českem
-// a zajímavost, žolík „polovička“ pro začátečníky a na konci shrnutí s kartičkami k zopakování.
+// Učení podle výzkumu paměti: otázky o vybraném území se střídají (víc i těch, které hráči nejdou),
+// co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
+// u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=879a59c1';
-import { mluv, tlacitkoHlas } from './hlas.js?v=879a59c1';
-import { oslava, zvuk } from './efekty.js?v=879a59c1';
-import { pozdravStatu } from './pozdravy.js?v=879a59c1';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=879a59c1';
+import { h, nastavSbaleni } from './dom.js?v=97674565';
+import { mluv, tlacitkoHlas } from './hlas.js?v=97674565';
+import { oslava, zvuk } from './efekty.js?v=97674565';
+import { pozdravStatu } from './pozdravy.js?v=97674565';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=97674565';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -25,6 +25,7 @@ export const MAPY_SOUBOJE = {
   oceanie: { nazev: 'Austrálie a Oceánie', ikona: '🦘', oblast: '06_Australie_a_Oceanie', ramecek: [112, -48, 180, -1], max: 2, lekce: ['australie', 'Austrálie a Oceánie'], kviz: ['staty', '06_Australie_a_Oceanie'] },
   svet: { nazev: 'Celý svět', ikona: '🌍', oblast: '07_Cely_svet', lekce: ['svetadily', 'Světadíly a oceány'], kviz: ['staty', '07_Cely_svet'] },
 };
+const POCTY = { cesko: 14, evropa: 39, afrika: 49, asie: 45, amerika: 28, oceanie: 6, svet: 47 };
 // Oblasti za bonus (celá oblast jednomu hráči = +2 body). Svět má světadíly (doplní se podle dat).
 const REGIONY = {
   cesko: {
@@ -59,16 +60,23 @@ const REGIONY = {
 };
 const SVETADILY_NAZVY = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
 const SVETADILY = { evropa: 'v Evropě', asie: 'v Asii', afrika: 'v Africe', severni_amerika: 'v Severní Americe', jizni_amerika: 'v Jižní Americe', oceanie: 'v Austrálii a Oceánii' };
-export const BARVY_SOUBOJE = ['#e5484d', '#3e8ef7', '#30a46c', '#f5a524'];
+// Barvy hráčů rozlišitelné i při poruše barvocitu (bez dvojice červená–zelená); stejné jsou ve styl.js.
+export const BARVY_SOUBOJE = ['#e5484d', '#3e8ef7', '#f5a524', '#8e4ec6'];
+const NAZVY_BAREV = ['červená', 'modrá', 'oranžová', 'fialová'];
 const AVATARY = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐧', '🦉', '🐢', '🦄', '🐙'];
 const DELKA = { kratka: ['Krátká', 8], stredni: ['Střední', 12], dlouha: ['Dlouhá', 18], mapa: ['Do rozdělení mapy', 40] };
 const OBTIZNOST = { lehky: ['Lehký', 0.5], stredni: ['Střední', 0.68], chytry: ['Chytrý', 0.85], vyrovnany: ['Vyrovnaný – jako ty', null] };
+// Rychlost počítače: násobek času na „přemýšlení“ a čtení (rucne = čeká na „Dál“).
+const TEMPO = { normalni: ['Normální', 1], rychle: ['Rychlá', 0.55], rucne: ['Čeká na „Dál“', 1] };
 const NAZVY_DRUHU = {
   mesto: 'Hlavní a krajská města', vlajka: 'Vlajky', soused: 'Sousedé', velikost: 'Rozloha', lidi: 'Kde žije víc lidí', jazyk: 'Jazyky',
   mena: 'Měny', hora: 'Hory', pocet: 'Počet obyvatel', jidlo: 'Jídla', pozdrav: 'Pozdravy', unesco: 'Památky UNESCO', anglicky: 'Anglicky',
   spolecne: 'Porovnávání', cesko: 'Srovnání s Českem', mapa: 'Na mapě', spz: 'Značky aut', obec: 'Města v kraji', hrad: 'Hrady a zámky', svetadil: 'Světadíly',
 };
-// Ve „lehčích otázkách“ se tyhle nepoužijí (a otázky mají tři možnosti místo čtyř).
+// Kvíz, který procvičí druh otázek, co hráčovi nešel (nabídka „Co dál?“).
+const KVIZ_PRO_DRUH = { vlajka: ['vlajky'], mesto: ['mesta'], jazyk: ['jazyky'], soused: ['sousede'], jidlo: ['jidla'], anglicky: ['anglicky'], mapa: ['mesta'] };
+const KVIZ_PRO_DRUH_CZ = { mesto: ['cz_mesta'], obec: ['cz_mesta'], mapa: ['cz_mesta'], hrad: ['cz_hrady'], soused: ['cz_kraje'], spz: ['cz_kraje'] };
+// Pro hráče s „lehčími otázkami“ se tyhle nepoužijí (a otázky mají tři možnosti místo čtyř).
 const TEZKE = ['hora', 'mena', 'unesco', 'pozdrav', 'spolecne'];
 const SPZ = {
   'CZ-10': 'A', 'CZ-20': 'S', 'CZ-31': 'C', 'CZ-32': 'P', 'CZ-41': 'K', 'CZ-42': 'U', 'CZ-51': 'L',
@@ -78,9 +86,19 @@ const LIDI = ['méně než 1 milion', '1 až 10 milionů', '10 až 50 milionů',
 const LIDI_KRAJ = ['méně než 400 tisíc', '400 až 700 tisíc', '700 tisíc až 1 milion', 'víc než 1 milion'];
 const VELIKOST_CESKO = ['menší než Česko', 'asi jako Česko (do dvojnásobku)', '2× až 10× větší než Česko', 'víc než 10× větší než Česko'];
 const CESKO = { rozloha: 78871, obyvatel: 10900000 };
+// Tipy pro první hru (každý se ukáže jednou).
+const TIPY = {
+  hlavni: '👋 Nejdřív si každý vybere hlavní město. Má dva životy a přidá dva body.',
+  tah: '👆 Vyber území se žlutým okrajem. Volné získáš správnou odpovědí, cizí jen tehdy, když se soupeř neubrání.',
+  otazka: '💡 Neboj se chyby – po odpovědi se dozvíš, jak to je, a co nevyjde, přijde za chvíli znovu.',
+  obrana: '🛡️ Někdo útočí na tvoje území. Odpověz správně a ubráníš ho.',
+};
 const KLIC = 'globus-souboj';
 const KLIC_HRA = 'globus-souboj-hra';
 const KLIC_CHYBY = 'globus-souboj-chyby';
+const KLIC_POKROK = 'globus-souboj-pokrok';
+const KLIC_TIPY = 'globus-souboj-tipy';
+const OCHRANA_KOL = 2; // tolik prvních kol jsou hlavní města chráněná
 
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
 const zamichej = (pole) => {
@@ -100,6 +118,15 @@ function vzdalenost(a, b) {
   const x = Math.sin(((b[1] - a[1]) * r) / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(((b[0] - a[0]) * r) / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(x));
 }
+// Kruh kolem bodu (polygon) – nápověda u otázky na mapě.
+function kruh(stred, km, kroku = 48) {
+  const lat = (stred[1] * Math.PI) / 180;
+  const body = Array.from({ length: kroku + 1 }, (_, i) => {
+    const u = (2 * Math.PI * i) / kroku;
+    return [stred[0] + (Math.cos(u) * km) / (111.3 * Math.cos(lat)), stred[1] + (Math.sin(u) * km) / 111.3];
+  });
+  return { type: 'Polygon', coordinates: [body] };
+}
 function cti(klic, vychozi) {
   try { return JSON.parse(localStorage.getItem(klic) || 'null') ?? vychozi; } catch { return vychozi; }
 }
@@ -108,6 +135,14 @@ function zapis(klic, hodnota) {
     if (hodnota == null) localStorage.removeItem(klic);
     else localStorage.setItem(klic, JSON.stringify(hodnota));
   } catch { /* soukromé okno */ }
+}
+// Čtyři místa u stolu: člověk / počítač / nikdo (z dřívějšího nastavení „lidi + počítače“).
+function vychoziMista(n) {
+  const lidi = Math.max(1, Math.min(4, n.lidi || 1));
+  const pc = Math.max(lidi === 1 ? 1 : 0, Math.min(4 - lidi, n.pc ?? 1));
+  return Array.from({ length: 4 }, (_, i) => (i < lidi
+    ? { typ: 'clovek', jmeno: n.jmena?.[i] || '', avatar: n.avatary?.[i] || AVATARY[i], lehci: n.otazky === 'lehci' }
+    : i < lidi + pc ? { typ: 'pc' } : { typ: 'nikdo' }));
 }
 
 // Tři (nebo dvě) jiné hodnoty – bez správné a bez duplicit – na špatné možnosti.
@@ -138,19 +173,29 @@ export class Souboj {
     this.aktivni = false;
     this.casovace = [];
     this.znacky = [];
-    this.nastaveni = {
-      mapa: 'evropa', lidi: 1, pc: 1, obtiznost: 'stredni', delka: 'stredni', otazky: 'tezsi', hlavni: 'vyber', tempo: 'rychle', predcitat: false,
-      jmena: [], avatary: [], ...cti(KLIC, {}),
+    this.pulzy = [];
+    const n = { mapa: 'evropa', obtiznost: 'stredni', delka: 'stredni', hlavni: 'vyber', tempo: 'normalni', predcitat: false, ...cti(KLIC, {}) };
+    // Nastavení z dřívější verze: „rychle“ tehdy znamenalo, že tahy počítače pokračují samy (dnes „normální“).
+    if (!n.verze && n.tempo === 'rychle') n.tempo = 'normalni';
+    n.verze = 3;
+    if (!Array.isArray(n.mista) || n.mista.length !== 4) n.mista = vychoziMista(n);
+    if (!MAPY_SOUBOJE[n.mapa]) n.mapa = 'evropa';
+    if (!OBTIZNOST[n.obtiznost]) n.obtiznost = 'stredni';
+    if (!DELKA[n.delka]) n.delka = 'stredni';
+    if (!TEMPO[n.tempo]) n.tempo = 'normalni';
+    this.nastaveni = n;
+    this.opravMista();
+    // Značky hlavních měst se při oddálení zmenší, ať nezakrývají malé státy.
+    this.meritko = () => {
+      const s = Math.max(0.6, Math.min(1.1, 0.55 + (this.map.getZoom() - this.api.zoomCeleZeme()) * 0.18));
+      this.map.getContainer().style.setProperty('--souboj-meritko', s.toFixed(2));
     };
-    if (!MAPY_SOUBOJE[this.nastaveni.mapa]) this.nastaveni.mapa = 'evropa';
-    if (!OBTIZNOST[this.nastaveni.obtiznost]) this.nastaveni.obtiznost = 'stredni';
-    if (!DELKA[this.nastaveni.delka]) this.nastaveni.delka = 'stredni';
     // Klávesy: 1–4 odpovědi, Enter = Dál.
     document.addEventListener('keydown', (e) => {
       if (!this.aktivni || !this.hra || e.target.closest?.('input, textarea') || document.querySelector('dialog[open]')) return;
       if (/^[1-4]$/.test(e.key)) {
-        const b = [...this.panel.querySelectorAll('.kviz-moznost:not(:disabled)')][Number(e.key) - 1];
-        if (b) { e.preventDefault(); b.click(); }
+        const b = [...this.panel.querySelectorAll('.kviz-moznosti .kviz-moznost')][Number(e.key) - 1];
+        if (b && !b.disabled) { e.preventDefault(); b.click(); }
       } else if (e.key === 'Enter') {
         const dal = this.panel.querySelector('.souboj-dal');
         if (dal && document.activeElement !== dal) { e.preventDefault(); dal.click(); }
@@ -167,10 +212,13 @@ export class Souboj {
   // ------------------------------------------------------------ otevření, zavření, uložená hra
   otevri() {
     if (!this.aktivni) {
+      this.letNaMapu = null;
       this.aktivni = true;
       this.panel.hidden = false;
       document.body.classList.add('souboj-otevreny');
       this.api.zapni();
+      this.map.on('zoom', this.meritko);
+      this.meritko();
     }
     this.uklidHru();
     this.ukazNastaveni();
@@ -184,8 +232,10 @@ export class Souboj {
     this.uklidHru();
     this.aktivni = false;
     this.panel.hidden = true;
+    this.panel.classList.remove('mapa-ukol');
     nastavSbaleni(this.panel, false);
     document.body.classList.remove('souboj-otevreny');
+    this.map.off('zoom', this.meritko);
     this.api.vypni();
   }
 
@@ -202,15 +252,18 @@ export class Souboj {
   }
 
   obrazovka(...obsah) {
+    this.panel.classList.remove('mapa-ukol', 'vysoky');
     this.panel.replaceChildren(
       h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit souboj', onclick: () => this.chceUkoncit() }, '×'),
       ...obsah.filter(Boolean));
+    this.panel.scrollTop = 0;
   }
 
   // Křížek během hry: uložit a odejít, nebo ukončit (rozehraná hra by se jinak ztratila jedním klepnutím).
   chceUkoncit() {
     if (!this.hra || this.hra.konec || this.hra.faze === 'hlavni') return this.zavri({ ulozit: false });
     nastavSbaleni(this.panel, false);
+    this.panel.classList.remove('mapa-ukol');
     const box = this.panel.querySelector('.souboj-ukoncit');
     if (box) return box.remove();
     this.panel.querySelector('.zavrit').after(h('div', { class: 'souboj-ukoncit' },
@@ -219,6 +272,7 @@ export class Souboj {
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.zavri() }, '💾 Odejít – dohraju příště'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri({ ulozit: false }) }, 'Ukončit hru'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: (e) => e.currentTarget.closest('.souboj-ukoncit').remove() }, 'Hrát dál'))));
+    this.panel.scrollTop = 0;
   }
 
   priletNaMapu() {
@@ -231,70 +285,161 @@ export class Souboj {
   }
 
   // ------------------------------------------------------------ nastavení
-  ukazNastaveni() {
+  aktivniMista() { return this.nastaveni.mista.filter((m) => m.typ !== 'nikdo'); }
+
+  // Aspoň jeden člověk a celkem 2 až max hráčů (na malé mapě Oceánie jsou jen dva). Vrátí true, když musela místa ubrat.
+  opravMista() {
     const n = this.nastaveni;
-    const max = MAPY_SOUBOJE[n.mapa].max || 4;
-    n.lidi = Math.max(1, Math.min(max, n.lidi));
-    n.pc = Math.max(n.lidi === 1 ? 1 : 0, Math.min(max - n.lidi, n.pc));
-    const prekresli = () => { this.uloz(); this.ukazNastaveni(); };
+    const max = MAPY_SOUBOJE[n.mapa]?.max || 4;
+    const lide = () => n.mista.filter((m) => m.typ === 'clovek').length;
+    const orez = this.aktivniMista().length > max;
+    if (!lide()) n.mista[0] = { ...n.mista[0], typ: 'clovek', avatar: n.mista[0].avatar || AVATARY[0] };
+    let navic = this.aktivniMista().length - max;
+    for (const typ of ['pc', 'clovek']) {
+      for (let i = 3; i >= 0 && navic > 0; i--) {
+        if (n.mista[i].typ === typ && (typ === 'pc' || lide() > 1)) { n.mista[i] = { ...n.mista[i], typ: 'nikdo' }; navic -= 1; }
+      }
+    }
+    if (this.aktivniMista().length < 2) n.mista[n.mista.findIndex((m) => m.typ === 'nikdo')].typ = 'pc';
+    return orez;
+  }
+
+  ukazNastaveni(zprava = null) {
+    const n = this.nastaveni;
+    const m = MAPY_SOUBOJE[n.mapa];
+    const max = m.max || 4;
+    if (this.opravMista() && !zprava) zprava = `Na mapě ${m.nazev} hrají nejvýš dva.`;
+    // Překreslení po změně volby: otevřené „Další možnosti“ a posunutí panelu zůstanou.
+    const prekresli = (text = null) => {
+      this.uloz();
+      const posun = this.panel.scrollTop;
+      const otevrene = [...this.panel.querySelectorAll('details')].map((d) => d.open);
+      this.ukazNastaveni(text);
+      this.panel.querySelectorAll('details').forEach((d, i) => { d.open = !!otevrene[i]; });
+      this.panel.scrollTop = posun;
+    };
     const volby = (nazev, moznosti, hodnota, zmena) => h('div', { class: 'souboj-volba' }, h('p', { class: 'nadtitul' }, nazev),
-      h('div', { class: 'kviz-volby', role: 'radiogroup', 'aria-label': nazev }, ...moznosti.map(([k, text, zakazano]) => h('button', {
-        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(String(k) === String(hodnota)), disabled: zakazano || null,
+      h('div', { class: 'kviz-volby', role: 'radiogroup', 'aria-label': nazev }, ...moznosti.map(([k, text]) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(String(k) === String(hodnota)),
         onclick: () => { zmena(k); prekresli(); },
       }, text))));
     const prepinac = (popis, klic) => h('label', { class: 'napoveda-prepinac' },
       h('input', { type: 'checkbox', checked: !!n[klic], onchange: (e) => { n[klic] = e.target.checked; this.uloz(); } }), h('span', {}, popis));
-    const hraci = Array.from({ length: n.lidi }, (_, i) => {
-      const avatar = n.avatary[i] || AVATARY[i];
-      return h('div', { class: 'souboj-jmeno' },
-        h('button', {
-          type: 'button', class: 'souboj-avatar', style: `--barva:${BARVY_SOUBOJE[i]}`, title: 'Změnit zvířátko', 'aria-label': `Zvířátko hráče ${i + 1}: ${avatar}`,
-          onclick: () => { n.avatary[i] = AVATARY[(AVATARY.indexOf(avatar) + 1) % AVATARY.length]; prekresli(); },
-        }, avatar),
-        h('input', {
-          type: 'text', maxlength: '16', placeholder: `Hráč ${i + 1}`, value: n.jmena[i] || '', 'aria-label': `Jméno hráče ${i + 1}`,
-          oninput: (e) => { n.jmena[i] = e.target.value; this.uloz(); },
-        }));
-    });
+    // Kdo hraje: řádek za každého hráče (člověk / počítač), přidat a odebrat. Barva patří místu u stolu.
+    const aktivni = this.aktivniMista().length;
+    const lide = n.mista.filter((x) => x.typ === 'clovek').length;
+    const nastavTyp = (i, typ) => {
+      const misto = n.mista[i];
+      if (misto.typ === 'clovek' && typ !== 'clovek' && lide <= 1) return prekresli('Hrát musí aspoň jeden člověk.');
+      if (typ === 'nikdo' && aktivni <= 2) return prekresli('Hrají aspoň dva.');
+      n.mista[i] = { ...misto, typ, avatar: misto.avatar || AVATARY[i] };
+      prekresli();
+    };
+    const pridej = (typ) => {
+      const i = n.mista.findIndex((x) => x.typ === 'nikdo');
+      if (i < 0 || aktivni >= max) return prekresli(`Na téhle mapě hrají nejvýš ${max === 2 ? 'dva' : 'čtyři'}.`);
+      nastavTyp(i, typ);
+    };
+    const mista = n.mista.map((x, i) => (x.typ === 'nikdo' ? null : h('div', { class: `souboj-misto ${x.typ}`, style: `--barva:${BARVY_SOUBOJE[i]}` },
+      x.typ === 'clovek' ? h('button', {
+        type: 'button', class: 'souboj-avatar', title: 'Klepni pro jiné zvířátko', 'aria-label': `Zvířátko ${x.avatar} – klepni pro jiné`,
+        onclick: () => { x.avatar = AVATARY[(AVATARY.indexOf(x.avatar) + 1) % AVATARY.length]; prekresli(); },
+      }, x.avatar || AVATARY[i]) : h('span', { class: 'souboj-avatar', 'aria-hidden': 'true' }, '🤖'),
+      x.typ === 'clovek' ? h('input', {
+        type: 'text', maxlength: '16', placeholder: `Hráč ${i + 1}`, value: x.jmeno || '', 'aria-label': `Jméno hráče ${i + 1}`,
+        oninput: (e) => { x.jmeno = e.target.value; this.uloz(); },
+      }) : h('span', { class: 'souboj-misto-text' }, 'Počítač'),
+      h('div', { class: 'souboj-typ', role: 'group', 'aria-label': `Kdo hraje za barvu: ${NAZVY_BAREV[i]}` },
+        h('button', { type: 'button', 'aria-pressed': String(x.typ === 'clovek'), title: 'Hraje člověk', 'aria-label': 'Člověk', onclick: () => x.typ !== 'clovek' && nastavTyp(i, 'clovek') }, '👤'),
+        h('button', { type: 'button', 'aria-pressed': String(x.typ === 'pc'), title: 'Hraje počítač', 'aria-label': 'Počítač', onclick: () => x.typ !== 'pc' && nastavTyp(i, 'pc') }, '🤖')),
+      aktivni > 2 ? h('button', { type: 'button', class: 'souboj-odebrat', title: 'Odebrat ze hry', 'aria-label': 'Odebrat ze hry', onclick: () => nastavTyp(i, 'nikdo') }, '✕') : null)));
     const ulozena = this.ulozena();
     const s = this.api.statistika?.();
-    const m = MAPY_SOUBOJE[n.mapa];
-    const pocty = { cesko: 14, evropa: 39, afrika: 49, asie: 45, amerika: 28, oceanie: 6, svet: 47 };
+    const pokrok = cti(KLIC_POKROK, {});
+    const hracu = aktivni;
+    const kol = n.delka === 'mapa' ? Math.ceil(POCTY[n.mapa] / hracu) + 4 : DELKA[n.delka][1];
+    const minut = Math.max(5, Math.round((kol * hracu * 24) / 60));
+    const maPc = n.mista.some((x) => x.typ === 'pc');
+    // Rychlý start: hotová hra na jedno klepnutí (jména a zvířátka hráčů zůstanou).
+    const clovek = (i) => ({ ...n.mista[i], typ: 'clovek', avatar: n.mista[i]?.avatar || AVATARY[i] });
+    const rychle = [
+      ['⚡', 'Rychlá hra', 'Kraje Česka, ty a počítač', { mapa: 'cesko', delka: 'kratka', obtiznost: 'lehky', mista: [clovek(0), { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] }],
+      ['👨‍👩‍👧', 'Ve dvou', 'Evropa, dva hráči a počítač', { mapa: 'evropa', delka: 'stredni', obtiznost: 'stredni', mista: [clovek(0), clovek(1), { typ: 'pc' }, { typ: 'nikdo' }] }],
+      ['🌍', 'Velký souboj', 'Celý svět, ty a dva počítače', { mapa: 'svet', delka: 'dlouha', obtiznost: 'stredni', mista: [clovek(0), { typ: 'pc' }, { typ: 'pc' }, { typ: 'nikdo' }] }],
+    ];
+    // Nová hra přes rozehranou: nejdřív se zeptat (rozehraná by se smazala).
+    const nova = (preset = null) => {
+      const spust = () => { if (preset) Object.assign(n, preset); this.uloz(); this.start(); };
+      const box = this.panel.querySelector('.souboj-pokracovat');
+      if (!ulozena || !box) return spust();
+      box.replaceChildren(h('p', {}, h('strong', {}, '⚠️ Nová hra smaže tu rozehranou. Opravdu začít novou?')),
+        h('div', { class: 'kviz-tlacitka' },
+          h('button', { type: 'button', class: 'tlacitko-start', onclick: spust }, 'Ano, nová hra'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Ne, zpátky')));
+      this.panel.scrollTop = 0;
+    };
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Hra o území'),
       h('h2', {}, '⚔️ Souboj o mapu'),
       ulozena ? h('div', { class: 'souboj-pokracovat' },
-        h('p', {}, `💾 Rozehraná hra: ${MAPY_SOUBOJE[ulozena.mapa].nazev}, kolo ${ulozena.kolo} z ${ulozena.kol} (${ulozena.hraci.map((p) => p.jmeno).join(', ')}).`),
+        h('p', {}, `💾 Rozehraná hra: ${MAPY_SOUBOJE[ulozena.mapa].nazev}, kolo ${ulozena.kolo} (${ulozena.hraci.map((p) => p.jmeno).join(', ')}).`),
         h('div', { class: 'kviz-tlacitka' },
           h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pokracuj(ulozena) }, '▶ Pokračovat ve hře'),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { zapis(KLIC_HRA, null); this.ukazNastaveni(); } }, 'Smazat'))) : null,
-      h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Jak se hraje'), this.pravidla()),
-      volby('Mapa', Object.entries(MAPY_SOUBOJE).map(([k, x]) => [k, `${x.ikona} ${x.nazev}`]), n.mapa, (k) => { n.mapa = k; this.priletNaMapu(); }),
-      h('p', { class: 'poznamka' }, `${m.nazev}: ${pocty[n.mapa]} území. `,
-        this.api.lekce ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { this.zavri({ ulozit: false }); this.api.lekce(m.lekce[0]); } }, `📖 Nejdřív si projdi lekci ${m.lekce[1]}`) : null),
-      volby('Hráči na tomhle zařízení', [1, 2, 3, 4].map((k) => [k, String(k), k > max]), n.lidi, (k) => { n.lidi = k; }),
-      h('div', { class: 'souboj-jmena' }, ...hraci),
-      volby('Počítač jako soupeř', [0, 1, 2, 3].map((k) => [k, k ? `${k}×` : 'bez počítače', (n.lidi === 1 && k === 0) || n.lidi + k > max]), n.pc, (k) => { n.pc = k; }),
-      n.pc ? volby('Počítač hraje', Object.entries(OBTIZNOST).map(([k, [t]]) => [k, t]), n.obtiznost, (k) => { n.obtiznost = k; }) : null,
-      n.pc ? volby('Tahy počítače', [['rychle', 'Pokračují samy'], ['rucne', 'Čekají na „Dál“']], n.tempo, (k) => { n.tempo = k; }) : null,
-      volby('Délka hry', Object.entries(DELKA).map(([k, [t, kol]]) => [k, k === 'mapa' ? t : `${t} (${kol} kol)`]), n.delka, (k) => { n.delka = k; }),
-      volby('Otázky', [['lehci', 'Lehčí (3 možnosti)'], ['tezsi', 'Těžší (4 možnosti, víc druhů)']], n.otazky, (k) => { n.otazky = k; }),
-      volby('Hlavní města', [['vyber', 'Vybereme si sami'], ['nahodne', 'Rozdělí je glóbus']], n.hlavni, (k) => { n.hlavni = k; }),
-      h('div', { class: 'souboj-volba' }, prepinac('🔊 Předčítat otázky nahlas', 'predcitat')),
-      m.max ? h('p', { class: 'poznamka' }, `Mapa ${m.nazev} je malá – hrají na ní nejvýš ${m.max}.`) : null,
-      s?.hry ? h('p', { class: 'poznamka souboj-statistika' }, `🏆 Odehráno her: ${s.hry} · výher nad počítačem: ${s.vyhry || 0}${s.celkem ? ` · správných odpovědí ${Math.round((100 * s.ok) / s.celkem)} %` : ''}`) : null,
-      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Začít souboj')));
-    this.priletNaMapu();
+      h('div', { class: 'souboj-rychle' }, ...rychle.map(([ikona, nazev, popis, preset]) => h('button', {
+        type: 'button', class: 'souboj-rychla', onclick: () => nova(preset),
+      }, h('span', { class: 'souboj-rychla-ikona', 'aria-hidden': 'true' }, ikona), h('strong', {}, nazev), h('small', {}, popis)))),
+      h('p', { class: 'nadtitul souboj-nebo' }, 'nebo si nastav vlastní hru'),
+      h('div', { class: 'souboj-mapy', role: 'radiogroup', 'aria-label': 'Mapa' }, ...Object.entries(MAPY_SOUBOJE).map(([k, x]) => {
+        const [ok, celkem] = pokrok[k] || [0, 0];
+        return h('button', {
+          type: 'button', role: 'radio', class: 'souboj-mapa-dlazdice', 'aria-checked': String(k === n.mapa),
+          onclick: () => { if (n.mapa !== k) { n.mapa = k; prekresli(); } },
+        }, h('span', { class: 'souboj-mapa-ikona', 'aria-hidden': 'true' }, x.ikona), h('strong', {}, x.nazev),
+        h('small', {}, `${POCTY[k]} ${k === 'cesko' ? 'krajů' : 'států'}${celkem >= 5 ? ` · umíš ${Math.round((100 * ok) / celkem)} %` : ''}`));
+      })),
+      h('div', { class: 'souboj-volba' }, h('p', { class: 'nadtitul' }, 'Kdo hraje'), h('div', { class: 'souboj-mista' }, ...mista),
+        aktivni < max ? h('div', { class: 'kviz-tlacitka souboj-pridat' },
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => pridej('clovek') }, '➕ Hráč'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => pridej('pc') }, '➕ Počítač')) : null,
+        zprava ? h('p', { class: 'souboj-varovani', role: 'alert' }, zprava) : null),
+      h('details', { class: 'souboj-dalsi' }, h('summary', {}, '⚙️ Další možnosti'),
+        volby('Délka hry', Object.entries(DELKA).map(([k, [t, pocet]]) => [k, k === 'mapa' ? t : `${t} (${pocet} kol)`]), n.delka, (k) => { n.delka = k; }),
+        maPc ? volby('Počítač hraje', Object.entries(OBTIZNOST).map(([k, [t]]) => [k, t]), n.obtiznost, (k) => { n.obtiznost = k; }) : null,
+        maPc ? volby('Tahy počítače', Object.entries(TEMPO).map(([k, [t]]) => [k, t]), n.tempo, (k) => { n.tempo = k; }) : null,
+        volby('Hlavní města', [['vyber', 'Vybereme si sami'], ['nahodne', 'Rozdělí je glóbus']], n.hlavni, (k) => { n.hlavni = k; }),
+        h('div', { class: 'souboj-volba' }, h('p', { class: 'nadtitul' }, '🐣 Lehčí otázky'),
+          h('p', { class: 'poznamka' }, 'Tři možnosti místo čtyř, bez nejtěžších otázek a s žolíkem navíc.'),
+          h('div', { class: 'kviz-volby' }, ...n.mista.map((x, i) => (x.typ !== 'clovek' ? null : h('button', {
+            type: 'button', class: 'kviz-volba', role: 'checkbox', 'aria-checked': String(!!x.lehci),
+            onclick: () => { x.lehci = !x.lehci; prekresli(); },
+          }, `${x.lehci ? '✓ ' : ''}${x.avatar || AVATARY[i]} ${x.jmeno?.trim() || `Hráč ${i + 1}`}`))))),
+        h('div', { class: 'souboj-volba' }, prepinac('🔊 Předčítat otázky nahlas', 'predcitat')),
+        this.api.lekce ? h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { this.zavri({ ulozit: false }); this.api.lekce(m.lekce[0]); } }, `📖 Nejdřív si projdi lekci ${m.lekce[1]}`)) : null),
+      h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Jak se hraje'), this.pravidla(n.mapa)),
+      h('div', { class: 'souboj-start' },
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => nova() }, '⚔️ Začít souboj'),
+        h('span', { class: 'poznamka' }, `${m.ikona} ${m.nazev} · ${hracu} hráči · asi ${minut} min`)),
+      s?.hry ? h('p', { class: 'poznamka souboj-statistika' }, `🏆 Odehráno her: ${s.hry} · výher nad počítačem: ${s.vyhry || 0}${s.celkem ? ` · správných odpovědí ${Math.round((100 * s.ok) / s.celkem)} %` : ''}`) : null);
+    this.panel.classList.add('vysoky');
+    if (this.letNaMapu !== n.mapa) {
+      this.letNaMapu = n.mapa;
+      this.priletNaMapu();
+    }
   }
 
-  pravidla() {
-    return h('ul', { class: 'souboj-pravidla' },
-      h('li', {}, '🏰 Každý začíná v hlavním městě, které má dva životy.'),
-      h('li', {}, '👆 Na tahu vyber území, které sousedí s tvým (má žlutý okraj) – klepnutím do mapy nebo ze seznamu.'),
-      h('li', {}, '🏳️ Volné území získáš správnou odpovědí. ⚔️ Cizí dobudeš, když odpovíš správně ty a obránce ne.'),
-      h('li', {}, '💥 Kdo dobude cizí hlavní město, získá celou říši. Poškozené hlavní město jde opravit správnou odpovědí.'),
-      h('li', {}, '⭐ Body: území 1, vlastní hlavní město +2, celá oblast (třeba Benelux) +2, hvězda +1 za tři správné odpovědi v řadě.'),
-      h('li', {}, '💡 Polovička odebere dvě špatné odpovědi. 🔁 Co se nepovede, přijde za pár tahů znovu jako bonusová otázka.'));
+  pravidla(mapa = this.hra?.mapa) {
+    const regiony = Object.entries(REGIONY[mapa] || {});
+    return h('div', {},
+      h('ul', { class: 'souboj-pravidla' },
+        h('li', {}, '🏰 Každý začíná v hlavním městě, které má dva životy.'),
+        h('li', {}, '👆 Na tahu vyber území, které sousedí s tvým (má žlutý okraj) – klepnutím do mapy nebo ze seznamu.'),
+        h('li', {}, '🏳️ Volné území získáš správnou odpovědí. ⚔️ Cizí dobudeš, když odpovíš správně ty a obránce ne.'),
+        h('li', {}, `🛡️ V prvních ${OCHRANA_KOL} kolech jsou hlavní města chráněná. Pak kdo dobude cizí hlavní město, získá celou říši.`),
+        h('li', {}, '⭐ Body: území 1, vlastní hlavní město +2, celá oblast +2, hvězda +1 za tři správné odpovědi v řadě.'),
+        h('li', {}, '💡 Žolík odebere dvě špatné odpovědi (u otázky na mapě ukáže kruh). 🔁 Co se nepovede, přijde znovu.')),
+      mapa === 'svet' ? h('p', { class: 'poznamka' }, '🏆 Oblasti: celé světadíly.')
+        : regiony.length ? h('p', { class: 'poznamka' }, '🏆 Oblasti: ', regiony.map(([nazev, ids]) => `${nazev} (${ids.length})`).join(', '), '.') : null);
   }
 
   // ------------------------------------------------------------ začátek hry
@@ -322,16 +467,24 @@ export class Souboj {
     try {
       const mapa = await this.nactiMapu(n.mapa);
       if (!this.aktivni) return;
-      const hraci = [
-        ...Array.from({ length: n.lidi }, (_, i) => ({ jmeno: (n.jmena[i] || '').trim() || `Hráč ${i + 1}`, pc: false, avatar: n.avatary[i] || AVATARY[i] })),
-        ...Array.from({ length: n.pc }, (_, i) => ({ jmeno: n.pc > 1 ? `Počítač ${i + 1}` : 'Počítač', pc: true, avatar: '🤖' })),
-      ].map((x, i) => ({ ...x, barva: BARVY_SOUBOJE[i], zivoty: 2, ven: false, i, ok: 0, celkem: 0, serie: 0, hvezdy: 0, zoliky: n.otazky === 'lehci' ? 3 : 2, statistika: {} }));
-      // Kdo začíná, se losuje (test může zvolit).
-      const zacinal = volby.zacinal ?? Math.floor(Math.random() * hraci.length);
+      let pocitace = 0;
+      const pocetPc = n.mista.filter((m) => m.typ === 'pc').length;
+      const hraci = n.mista.map((m, slot) => ({ ...m, slot })).filter((m) => m.typ !== 'nikdo').map((m, i) => {
+        const pc = m.typ === 'pc';
+        if (pc) pocitace += 1;
+        return {
+          i, barva: BARVY_SOUBOJE[m.slot], pc, avatar: pc ? '🤖' : m.avatar || AVATARY[m.slot], lehci: !pc && !!m.lehci,
+          jmeno: pc ? (pocetPc > 1 ? `Počítač ${pocitace}` : 'Počítač') : (m.jmeno || '').trim() || `Hráč ${m.slot + 1}`,
+          zivoty: 2, ven: false, ok: 0, celkem: 0, serie: 0, serieTed: 0, nejdelsi: 0, hvezdy: 0, zoliky: m.lehci ? 3 : 2, statistika: {}, videl: -1,
+        };
+      });
+      // Kdo začíná, se losuje (test nebo odveta může zvolit).
+      const zacinal = Number.isInteger(volby.zacinal) && volby.zacinal < hraci.length ? volby.zacinal : Math.floor(Math.random() * hraci.length);
       this.hra = {
-        mapa: n.mapa, ...mapa, hraci, vlastnik: Object.fromEntries(mapa.uzemi.map((id) => [id, null])),
-        kolo: 1, kol: DELKA[n.delka][1], naTahu: zacinal, zacinal, tah: 0, konec: false, faze: 'hlavni', lehci: n.otazky === 'lehci',
+        verze: 3, mapa: n.mapa, ...mapa, hraci, vlastnik: Object.fromEntries(mapa.uzemi.map((id) => [id, null])),
+        kolo: 1, kol: DELKA[n.delka][1], delka: n.delka, naTahu: zacinal, zacinal, tah: 0, konec: false, faze: 'hlavni',
         obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
+        log: [], posledniHrac: null, mista: JSON.parse(JSON.stringify(n.mista)),
       };
       // Co se nepovedlo v minulých hrách na téhle mapě, přijde znovu jako bonusová otázka (rozložené opakování).
       const stare = (cti(KLIC_CHYBY, {})[n.mapa] || []).slice(-3);
@@ -354,7 +507,17 @@ export class Souboj {
     try {
       const mapa = await this.nactiMapu(u.mapa);
       if (!this.aktivni) return;
-      this.hra = { ...u, ...mapa };
+      this.hra = { log: [], ...u, ...mapa };
+      // Hra uložená dřívější verzí: jiné barvy hráčů a „rychle“ = tahy počítače pokračují samy.
+      if (!u.verze) {
+        if (u.tempo === 'rychle') this.hra.tempo = 'normalni';
+        const pouzite = [];
+        for (const p of this.hra.hraci) {
+          if (!BARVY_SOUBOJE.includes(p.barva) || pouzite.includes(p.barva)) p.barva = BARVY_SOUBOJE.find((b) => !pouzite.includes(b));
+          pouzite.push(p.barva);
+        }
+      }
+      if (!TEMPO[this.hra.tempo]) this.hra.tempo = 'normalni';
       for (const l of [this.vrstva, `${this.vrstva}-obrys`]) this.map.setLayoutProperty(l, 'visibility', 'visible');
       this.zobrazPopiskyKraju(true);
       this.priletNaMapu();
@@ -388,6 +551,15 @@ export class Souboj {
       this.map.setLayerZoomRange('cz-kraje-popisky', 6, 9.5);
       this.popiskyKraju = false;
     }
+  }
+
+  // Tip pro první hry – každý se ukáže jednou (pamatuje si to i pro další hry).
+  tip(klic) {
+    const tipy = cti(KLIC_TIPY, {});
+    if (tipy === true || tipy[klic]) return null;
+    tipy[klic] = true;
+    zapis(KLIC_TIPY, tipy);
+    return h('p', { class: 'souboj-tip' }, TIPY[klic]);
   }
 
   // Hlavní města: lidé si vybírají klepnutím (počítač si vybere sám co nejdál od ostatních).
@@ -429,9 +601,11 @@ export class Souboj {
     this.obrazovka(this.hlava(),
       h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` },
         h('strong', {}, `${p.avatar} ${p.jmeno}: vyber si hlavní město`),
-        h('p', {}, 'Klepni na mapě na území se žlutým okrajem. Hlavní město má dva životy a dává dva body navíc.')),
-      tip ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.nastavHlavni(p, tip) }, '🇨🇿 Chci Česko')) : null,
-      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.nastavHlavni(p, nahodne(povolena)) }, '🎲 Vyber za mě')));
+        h('p', {}, 'Klepni na mapě na území se žlutým okrajem.')),
+      h('div', { class: 'kviz-tlacitka' },
+        tip ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.nastavHlavni(p, tip) }, '🇨🇿 Chci Česko') : null,
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.nastavHlavni(p, nahodne(povolena)) }, '🎲 Vyber za mě')),
+      this.tip('hlavni'));
   }
 
   nastavHlavni(p, id) {
@@ -451,8 +625,9 @@ export class Souboj {
 
   // ------------------------------------------------------------ mapa
   obarvi() {
-    const { uzemi: ids, vlastnik } = this.hra;
-    for (const id of ids) this.map.setFeatureState({ source: this.zdroj, id }, { souboj: vlastnik[id] ?? -1 });
+    const { uzemi: ids, vlastnik, hraci } = this.hra;
+    // Hodnota stavu = číslo barvy (barva patří místu u stolu, styl.js má stejné pořadí barev).
+    for (const id of ids) this.map.setFeatureState({ source: this.zdroj, id }, { souboj: vlastnik[id] == null ? -1 : Math.max(0, BARVY_SOUBOJE.indexOf(hraci[vlastnik[id]].barva)) });
     for (const z of this.znacky) z.remove();
     // Vnější prvek polohuje MapLibre (transform) – vzhled je až na vnitřním, jinak by se značky posouvaly.
     this.znacky = this.hra.hraci.filter((p) => !p.ven && p.hlavni).map((p) => new maplibregl.Marker({
@@ -478,7 +653,8 @@ export class Souboj {
     const bod = this.hra?.body[id];
     if (!bod) return;
     const z = new maplibregl.Marker({ element: h('div', { class: 'kviz-pulz-obal', 'aria-hidden': 'true' }, h('div', { class: 'kviz-pulz' })) }).setLngLat(bod).addTo(this.map);
-    this.pozdeji(() => z.remove(), 1800, true);
+    this.pulzy.push(z);
+    this.pozdeji(() => { z.remove(); this.pulzy = this.pulzy.filter((x) => x !== z); }, 1800, true);
   }
 
   // Když je cíl mimo obrazovku, glóbus se k němu posune.
@@ -505,10 +681,15 @@ export class Souboj {
 
   hlava() {
     const hra = this.hra;
+    const p = hra.hraci[hra.naTahu];
+    const doMapy = hra.kol === DELKA.mapa[1];
     const tlacitko = h('button', { type: 'button', class: 'tlacitko-sbalit', onclick: (e) => { e.stopPropagation(); this.prepniSbaleni(); } });
     const el = h('div', { class: 'kviz-hlava souboj-hlava', onclick: (e) => { if (!e.target.closest('button')) this.prepniSbaleni(); } },
-      h('span', {}, `⚔️ ${this.mapa.nazev}`),
-      h('span', { class: 'kviz-body' }, hra.faze === 'hlavni' ? 'Hlavní města' : `Kolo ${hra.kolo} z ${hra.kol}`),
+      h('span', { class: 'souboj-hlava-mapa' }, `⚔️ ${this.mapa.nazev}`),
+      // Ve schovaném panelu je vidět, kdo je na tahu.
+      hra.faze === 'tah' && p ? h('span', { class: 'souboj-hlava-tah', style: `--barva:${p.barva}` }, `${p.avatar} ${p.jmeno}`) : null,
+      h('span', { class: 'kviz-body' }, hra.faze === 'hlavni' ? 'Hlavní města' : doMapy ? `Kolo ${hra.kolo}` : `Kolo ${hra.kolo} z ${hra.kol}`,
+        hra.faze === 'tah' && !doMapy && hra.kolo === hra.kol ? h('span', { class: 'souboj-posledni' }, ' · poslední!') : null),
       tlacitko);
     queueMicrotask(() => nastavSbaleni(this.panel, this.panel.classList.contains('sbaleny')));
     return el;
@@ -526,29 +707,65 @@ export class Souboj {
       h('span', { class: 'souboj-pruh-volne', style: `width:${(100 * volna) / celkem}%`, title: `Volná území: ${volna}` }));
   }
 
-  tabulka() {
+  // Tabulka hráčů – při otázce jen jeden řádek (víc místa pro otázku).
+  tabulka({ kompaktni = false } = {}) {
     const hra = this.hra;
-    return h('ol', { class: 'souboj-tabulka' }, ...hra.hraci.map((p) => {
-      const regiony = this.regionyHrace(p);
-      const presnost = p.celkem ? Math.round((100 * p.ok) / p.celkem) : null;
-      return h('li', {
-        class: `${p.i === hra.naTahu && !hra.konec && hra.faze === 'tah' ? 'na-tahu' : ''}${p.ven ? ' ven' : ''}`,
-        title: `${p.jmeno}: ${this.uzemiHrace(p)} území${regiony.length ? `, celé oblasti: ${regiony.join(', ')}` : ''}${presnost != null ? `, správně ${presnost} %` : ''}`,
-      },
-      h('span', { class: 'souboj-tecka', style: `background:${p.barva}` }),
-      h('span', { class: 'souboj-jmeno-text' }, `${p.avatar} ${p.jmeno}`),
-      h('span', { class: 'souboj-zivoty', title: 'Životy hlavního města, hvězdy a celé oblasti' },
-        p.ven ? '💥' : '❤️'.repeat(p.zivoty), p.hvezdy ? ` ⭐${p.hvezdy > 1 ? p.hvezdy : ''}` : '', regiony.length ? ` 🏆${regiony.length > 1 ? regiony.length : ''}` : ''),
-      h('strong', {}, bodu(this.body(p))));
-    }));
+    if (kompaktni) {
+      // Jeden řádek: zvířátko, body, 💔 poškozené hlavní město, 💥 vypadl.
+      return h('div', { class: 'souboj-tabulka-mini', role: 'list', 'aria-label': 'Body hráčů' }, ...hra.hraci.map((p) => h('span', {
+        role: 'listitem', class: `${p.i === hra.naTahu && hra.faze === 'tah' && !hra.konec ? 'na-tahu' : ''}${p.ven ? ' ven' : ''}`,
+        style: `--barva:${p.barva}`, title: `${p.jmeno}: ${bodu(this.body(p))}`,
+      }, `${p.avatar}${p.ven ? ' 💥' : p.zivoty < 2 ? ' 💔' : ''} ${this.body(p)}`)));
+    }
+    return h('div', { class: 'souboj-tabulka-obal' },
+      h('ol', { class: 'souboj-tabulka' }, ...hra.hraci.map((p) => {
+        const regiony = this.regionyHrace(p);
+        const presnost = p.celkem ? Math.round((100 * p.ok) / p.celkem) : null;
+        return h('li', {
+          class: `${p.i === hra.naTahu && !hra.konec && hra.faze === 'tah' ? 'na-tahu' : ''}${p.ven ? ' ven' : ''}`,
+          title: `${p.jmeno}: ${this.uzemiHrace(p)} území${regiony.length ? `, celé oblasti: ${regiony.join(', ')}` : ''}${presnost != null ? `, správně ${presnost} %` : ''}`,
+        },
+        h('span', { class: 'souboj-tecka', style: `background:${p.barva}` }),
+        h('span', { class: 'souboj-jmeno-text' }, `${p.avatar} ${p.jmeno}`),
+        h('span', { class: 'souboj-zivoty' },
+          p.ven ? '💥' : '❤️'.repeat(p.zivoty), p.hvezdy ? ` ⭐${p.hvezdy > 1 ? p.hvezdy : ''}` : '', regiony.length ? ` 🏆${regiony.length > 1 ? regiony.length : ''}` : ''),
+        h('strong', {}, bodu(this.body(p))));
+      })),
+      // Legenda značek v prvních kolech.
+      hra.kolo <= 2 && hra.faze === 'tah' ? h('p', { class: 'souboj-legenda' }, '❤️ životy hlavního města · ⭐ hvězdy · 🏆 celé oblasti') : null);
   }
 
   // ------------------------------------------------------------ tah
+  chranene(id) {
+    const hra = this.hra;
+    const v = hra.vlastnik[id];
+    return hra.kolo <= OCHRANA_KOL && v != null && hra.hraci[v].hlavni === id;
+  }
+
   moznosti(p) {
     const { uzemi: ids, sousede, vlastnik } = this.hra;
     const moje = ids.filter((id) => vlastnik[id] === p.i);
-    const okoli = new Set(moje.flatMap((id) => sousede[id] || []).filter((id) => vlastnik[id] !== p.i));
-    return okoli.size ? [...okoli] : ids.filter((id) => vlastnik[id] !== p.i);
+    const okoli = new Set(moje.flatMap((id) => sousede[id] || []).filter((id) => vlastnik[id] !== p.i && !this.chranene(id)));
+    return okoli.size ? [...okoli] : ids.filter((id) => vlastnik[id] !== p.i && !this.chranene(id));
+  }
+
+  // Co se stalo od posledního tahu hráče (tahy počítače a ostatních).
+  coSeStalo(p) {
+    const udalosti = this.hra.log.filter((e) => e.tah > p.videl && e.kdo !== p.i).slice(-3);
+    if (!udalosti.length) return null;
+    return h('ul', { class: 'souboj-log', 'aria-label': 'Co se mezitím stalo' }, ...udalosti.map((e) => h('li', {}, e.text)));
+  }
+
+  // Nápověda k oblastem: chybí jen jedno území, a dá se na něj táhnout.
+  napovedaOblasti(p, moznosti) {
+    const { regiony, vlastnik } = this.hra;
+    for (const [nazev, ids] of Object.entries(regiony)) {
+      const chybi = ids.filter((id) => vlastnik[id] !== p.i);
+      if (chybi.length === 1 && ids.length > 1 && moznosti.includes(chybi[0])) {
+        return h('p', { class: 'souboj-oblast-tip' }, `🏆 Chybí ti jen ${this.jmeno(chybi[0])} k celé oblasti ${nazev} (+2 body)!`);
+      }
+    }
+    return null;
   }
 
   zacniTah({ bezOpakovani = false } = {}) {
@@ -558,6 +775,7 @@ export class Souboj {
     this.utok = null;
     this.mapovaOtazka = null;
     this.zrusAuto();
+    this.odstranSpendlik();
     this.map.getSource('souboj-cary')?.setData({ type: 'FeatureCollection', features: [] });
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [] });
     this.ulozHru();
@@ -576,31 +794,57 @@ export class Souboj {
     }
     if (p.pc) {
       this.zvyrazni([]);
-      this.obrazovka(this.hlava(), this.pruh(), this.tabulka(),
-        h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` }, h('strong', {}, `🤖 ${p.jmeno} je na tahu`), h('p', {}, 'Přemýšlí, kam vyrazí…')));
+      this.obrazovka(this.hlava(), this.pruh(), this.tabulka({ kompaktni: true }),
+        h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` }, h('strong', {}, `🤖 ${p.jmeno} je na tahu`), h('p', {}, 'Přemýšlí, kam vyrazí…')),
+        this.tabulka());
       this.pozdeji(() => {
         const [id, akce] = this.vyberPc(p, moznosti);
         this.vyber(id, akce);
-      }, 1000);
+      }, 1000 * TEMPO[hra.tempo][1]);
       return;
     }
+    // Člověk: po tahu někoho jiného krátký zvuk „jsi na tahu“.
+    if (hra.posledniHrac != null && hra.posledniHrac !== p.i) zvuk('dilek');
+    const log = this.coSeStalo(p);
+    p.videl = hra.tah;
     this.zvyrazni(moznosti);
     const serazene = [...moznosti].sort((a, b) => this.jmeno(a).localeCompare(this.jmeno(b), 'cs'));
+    const volna = serazene.filter((id) => hra.vlastnik[id] == null);
+    const utok = serazene.filter((id) => hra.vlastnik[id] != null);
     const oprava = hra.vlastnik[p.hlavni] === p.i && p.zivoty < 2;
-    this.obrazovka(this.hlava(), this.pruh(), this.tabulka(),
-      h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` },
-        h('strong', {}, `${p.avatar} Na tahu: ${p.jmeno}`),
-        h('p', {}, 'Klepni na mapě na území se žlutým okrajem – nebo ho vyber tady:')),
-      oprava ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni souboj-oprava', onclick: () => this.vyber(p.hlavni, 'oprava') },
-        '🏰 Opravit hlavní město (+1 ❤️)')) : null,
-      h('div', { class: 'stitky souboj-moznosti' }, ...serazene.map((id) => {
-        const v = hra.vlastnik[id];
-        const souper = v != null ? hra.hraci[v] : null;
+    // Skupina tlačítek: dlouhý seznam se zkrátí („+ další“).
+    const skupina = (nadpis, ids) => {
+      if (!ids.length) return null;
+      const tlacitko = (id) => {
+        const souper = hra.vlastnik[id] != null ? hra.hraci[hra.vlastnik[id]] : null;
         return h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(id) },
           souper ? h('span', { class: 'souboj-tecka', style: `background:${souper.barva}` }) : null,
-          `${souper ? (souper.hlavni === id ? '🏰 ' : '⚔️ ') : ''}${this.jmeno(id)}`);
-      })));
-    if (hra.predcitat) mluv(`Na tahu: ${p.jmeno}`);
+          `${souper?.hlavni === id ? '🏰 ' : ''}${this.jmeno(id)}`);
+      };
+      const obal = h('div', { class: 'stitky souboj-moznosti' }, ...ids.slice(0, 8).map(tlacitko));
+      if (ids.length > 8) {
+        obal.append(h('button', {
+          type: 'button', class: 'stitek souboj-vice', onclick: (e) => { e.currentTarget.replaceWith(...ids.slice(8).map(tlacitko)); },
+        }, `+ další (${ids.length - 8})`));
+      }
+      return h('div', { class: 'souboj-skupina' }, h('p', { class: 'nadtitul' }, `${nadpis} (${ids.length})`), obal);
+    };
+    // Nahoře jen to podstatné (kdo je na tahu a co má udělat), celá tabulka je dole.
+    this.obrazovka(this.hlava(), this.pruh(), this.tabulka({ kompaktni: true }),
+      h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` },
+        h('strong', {}, `${p.avatar} ${p.jmeno}, jsi na tahu!`),
+        h('p', {}, 'Klepni na mapě na území se žlutým okrajem – nebo ho vyber tady.')),
+      log,
+      this.tip('tah'),
+      this.napovedaOblasti(p, moznosti),
+      hra.kolo <= OCHRANA_KOL ? h('p', { class: 'poznamka' }, `🛡️ Hlavní města jsou do ${OCHRANA_KOL}. kola chráněná.`) : null,
+      oprava ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni souboj-oprava', onclick: () => this.vyber(p.hlavni, 'oprava') },
+        '🏰 Opravit hlavní město (+1 ❤️)')) : null,
+      skupina('🏳️ Volná území', volna),
+      skupina('⚔️ Útok na soupeře', utok),
+      this.tabulka(),
+      h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Pravidla a oblasti'), this.pravidla()));
+    if (hra.predcitat) mluv(`${p.jmeno}, jsi na tahu.`);
   }
 
   // Počítač: opraví poškozené hlavní město, bere volná území (raději ta, která dokončí oblast), pak útočí –
@@ -608,7 +852,11 @@ export class Souboj {
   vyberPc(p, moznosti) {
     const hra = this.hra;
     const { vlastnik, hraci, regiony } = hra;
-    if (vlastnik[p.hlavni] === p.i && p.zivoty < 2 && Math.random() < 0.6) return [p.hlavni, 'oprava'];
+    if (vlastnik[p.hlavni] === p.i && p.zivoty < 2 && !p.opravoval && Math.random() < 0.6) {
+      p.opravoval = true;
+      return [p.hlavni, 'oprava'];
+    }
+    p.opravoval = false;
     const dokonci = (id) => Object.values(regiony).filter((ids) => ids.includes(id) && ids.every((x) => x === id || vlastnik[x] === p.i)).length;
     const volna = moznosti.filter((id) => vlastnik[id] == null);
     if (volna.length) return [[...volna].sort((a, b) => dokonci(b) - dokonci(a) + (Math.random() - 0.5))[0]];
@@ -626,8 +874,8 @@ export class Souboj {
     const hra = this.hra;
     if (!hra || hra.konec) return;
     if (this.mapovaOtazka) {
-      const { kdo, odpovez } = this.mapovaOtazka;
-      if (!kdo.pc) odpovez([e.lngLat.lng, e.lngLat.lat]);
+      const { kdo, oznac } = this.mapovaOtazka;
+      if (!kdo.pc) oznac([e.lngLat.lng, e.lngLat.lat]);
       return;
     }
     const naTahu = hra.faze === 'hlavni' ? hra.hraci[(hra.zacinal + hra.volba) % hra.hraci.length] : hra.hraci[hra.naTahu];
@@ -644,7 +892,8 @@ export class Souboj {
       if (tah) {
         tah.textContent = hra.faze === 'hlavni' ? `${this.jmeno(id)} je moc blízko jiného hlavního města. Vyber území se žlutým okrajem.`
           : hra.vlastnik[id] === naTahu.i ? `${this.jmeno(id)} už patří tobě. Vyber území se žlutým okrajem.`
-            : `${this.jmeno(id)} nesousedí s tvým územím. Vyber území se žlutým okrajem.`;
+            : this.chranene(id) ? `${this.jmeno(id)} je hlavní město – do ${OCHRANA_KOL + 1}. kola je chráněné.`
+              : `${this.jmeno(id)} nesousedí s tvým územím. Vyber území se žlutým okrajem.`;
       }
       zvuk('chyba');
       return;
@@ -665,6 +914,16 @@ export class Souboj {
     this.otazka(p, akce === 'oprava' ? 'oprava' : obrance ? 'utok' : 'volne');
   }
 
+  // Hot-seat: obránce je jiný člověk – nejdřív předat zařízení (ať nevidí odpověď útočníka napřed).
+  predej(p, dalsi) {
+    nastavSbaleni(this.panel, false);
+    this.obrazovka(this.hlava(), this.tabulka({ kompaktni: true }),
+      h('div', { class: 'souboj-tah souboj-poplach', style: `--barva:${p.barva}` },
+        h('strong', {}, `🔄 Předej zařízení: ${p.avatar} ${p.jmeno}`),
+        h('p', {}, `Někdo útočí na území ${this.jmeno(this.utok.id)} – ${p.jmeno} se teď brání.`)),
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start souboj-dal', onclick: dalsi }, `Jsem tady – ukaž otázku`)));
+  }
+
   // ------------------------------------------------------------ otázka a odpověď
   presnostPc() {
     const hra = this.hra;
@@ -677,12 +936,17 @@ export class Souboj {
     return celkem >= 3 ? Math.max(0.4, Math.min(0.9, ok / celkem)) : 0.65;
   }
 
+  odstranSpendlik() {
+    this.spendlik?.remove();
+    this.spendlik = null;
+  }
+
   async otazka(kdo, druh) {
     const hra = this.hra;
     const id = this.utok.id;
     const vynuceny = druh === 'opakovani' ? this.utok.opakovani.druh : this.staraChyba(id);
     let o = null;
-    for (let pokus = 0; !o && pokus < 10; pokus++) o = await this.sestavOtazku(id, pokus < 2 ? vynuceny : null, druh === 'opakovani').catch(() => null);
+    for (let pokus = 0; !o && pokus < 10; pokus++) o = await this.sestavOtazku(id, pokus < 2 ? vynuceny : null, druh === 'opakovani', kdo).catch(() => null);
     if (!this.aktivni || this.hra !== hra || this.utok?.id !== id) return;
     o ||= this.zalozniOtazka(id);
     o.klic = `${o.druh}|${id}|${o.moznosti?.[o.spravne] ?? o.nazev ?? ''}`;
@@ -690,7 +954,8 @@ export class Souboj {
     hra.pocty[o.druh] = (hra.pocty[o.druh] || 0) + 1;
     hra.posledniDruh = o.druh;
     this.otazkaTed = o; // i pro test v prohlížeči
-    nastavSbaleni(this.panel, false);
+    // Otázka pro člověka panel vždy ukáže (u tahů počítače zůstane schovaný, když si ho někdo schoval).
+    if (!kdo.pc) nastavSbaleni(this.panel, false);
     const p = this.utok.utocnik;
     const obrance = this.utok.obrance;
     const nadpis = {
@@ -701,7 +966,7 @@ export class Souboj {
       opakovani: `🔁 Opakování pro ${kdo.jmeno}: tohle minule nevyšlo`,
     }[druh];
     const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
-    const tlacitka = h('div', { class: 'kviz-tlacitka' });
+    const tlacitka = h('div', { class: 'kviz-tlacitka souboj-pata' });
     let hotovo = false;
     let zolik = null;
     let volby = null;
@@ -709,8 +974,13 @@ export class Souboj {
       if (hotovo) return;
       hotovo = true;
       this.mapovaOtazka = null;
-      if (o.mapa) this.ukazMapovouOdpoved(o, vybrana, ok);
-      else {
+      this.odstranSpendlik();
+      this.panel.classList.remove('mapa-ukol');
+      if (o.mapa) {
+        this.ukazMapovouOdpoved(o, vybrana, ok);
+        // Tlačítka úkolu (Potvrdit, Kde hledat, Nevím) po odpovědi pryč – jen popis, co je na mapě.
+        volby.replaceChildren(h('span', {}, vybrana ? '🟢 Zelená tečka je správné místo, druhá tečka je odpověď.' : '🟢 Správné místo ukazuje zelená tečka.'));
+      } else {
         [...volby.children].forEach((b, j) => {
           b.disabled = true;
           if (j === o.spravne) b.classList.add('ok');
@@ -721,34 +991,78 @@ export class Souboj {
       zolik?.remove();
       this.zapisOdpoved(kdo, o, ok, druh);
       if (!kdo.pc) zvuk(ok ? 'ok' : 'chyba');
+      requestAnimationFrame(() => {
+        if (!volby.isConnected) return;
+        const pata = this.panel.querySelector('.souboj-pata');
+        const vidim = this.panel.clientHeight - (pata?.offsetHeight || 0);
+        const konecZpravy = zprava.offsetTop + zprava.offsetHeight + 8;
+        this.panel.scrollTop = Math.max(0, Math.min(konecZpravy - vidim, volby.offsetTop - 12));
+      });
       const zajimavost = this.zajimavost(id, o);
-      zprava.replaceChildren(
-        h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : kdo.pc ? 'Vedle. ' : 'Kdepak – nevadí, příště to dáš. '), o.vysvetleni),
-        zajimavost ? h('p', { class: 'souboj-zajimavost' }, '💡 ', zajimavost) : null);
+      // U špatné odpovědi i to, co platí pro zvolenou možnost (porovnání pomáhá zapamatovat si obojí).
+      const protiklad = !ok && !o.mapa && vybrana != null ? this.vysvetliVolbu(id, o, o.moznosti[vybrana]) : null;
+      zprava.replaceChildren(...[
+        h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? '✅ Správně! ' : kdo.pc ? '❌ Vedle. ' : '❌ Kdepak – nevadí, příště to dáš. '), o.vysvetleni),
+        protiklad ? h('p', { class: 'souboj-protiklad' }, '↔ ', protiklad) : null,
+        zajimavost ? h('p', { class: 'souboj-zajimavost' }, '💡 ', zajimavost) : null,
+      ].filter(Boolean));
       this.vysledekOtazky(kdo, druh, ok, tlacitka);
     };
-    volby = o.mapa ? h('div', { class: 'souboj-mapa-ukol' }, '👆 Klepni do mapy. ',
-      h('button', { type: 'button', class: 'odkaz-tlacitko', disabled: kdo.pc || null, onclick: () => vyhodnot(false, null) }, 'Nevím – ukaž mi to'))
-      : h('div', { class: `kviz-moznosti${o.vlajky ? ' souboj-vlajky' : ''}${o.moznosti.length === 2 ? ' dve' : ''}` }, ...o.moznosti.map((m, i) => h('button', {
+    if (o.mapa) {
+      // Otázka na mapě: klepnutí ukáže špendlík, odpověď se odešle až „Potvrdit“ (žádná omylem).
+      const stav = h('span', {}, '👆 Klepni do mapy.');
+      const potvrdit = h('button', { type: 'button', class: 'tlacitko-start', hidden: true, disabled: kdo.pc || null, onclick: () => this.mapovaOtazka?.odpovez(this.mapovaOtazka.bod) }, '✓ Potvrdit');
+      const kruhTl = !kdo.pc && kdo.zoliky > 0 ? h('button', {
+        type: 'button', class: 'tlacitko-sekundarni souboj-zolik', onclick: (e) => {
+          kdo.zoliky -= 1;
+          const stred = [o.cil[0] + ((Math.random() - 0.5) * o.tolerance * 2) / (111 * Math.cos((o.cil[1] * Math.PI) / 180)), o.cil[1] + ((Math.random() - 0.5) * o.tolerance * 2) / 111];
+          this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { druh: 'tvar' }, geometry: kruh(stred, o.tolerance * 3) }] });
+          e.currentTarget.remove();
+        },
+      }, `💡 Kde hledat? (zbývá ${kdo.zoliky})`) : null;
+      volby = h('div', { class: 'souboj-mapa-ukol' }, stav,
+        h('div', { class: 'kviz-tlacitka' }, potvrdit, kruhTl,
+          h('button', { type: 'button', class: 'odkaz-tlacitko', disabled: kdo.pc || null, onclick: () => vyhodnot(false, null) }, 'Nevím – ukaž mi to')));
+      if (!kdo.pc) {
+        this.mapovaOtazka = {
+          kdo, bod: null,
+          odpovez: (bod) => vyhodnot(vzdalenost(bod, o.cil) <= o.tolerance, bod),
+          oznac: (bod) => {
+            this.mapovaOtazka.bod = bod;
+            if (!this.spendlik) this.spendlik = new maplibregl.Marker({ element: h('div', { class: 'souboj-spendlik', 'aria-hidden': 'true' }, '📍'), anchor: 'bottom' }).setLngLat(bod).addTo(this.map);
+            else this.spendlik.setLngLat(bod);
+            stav.textContent = '📍 Tady? Potvrď – nebo klepni jinam.';
+            potvrdit.hidden = false;
+          },
+        };
+      }
+    } else {
+      const dlouhe = !o.vlajky && o.moznosti.some((m) => String(m).length > 24);
+      volby = h('div', { class: `kviz-moznosti${o.vlajky ? ' souboj-vlajky' : ''}${o.moznosti.length === 2 ? ' dve' : ''}${dlouhe ? ' jeden-sloupec' : ''}` }, ...o.moznosti.map((m, i) => h('button', {
         type: 'button', class: 'kviz-moznost', disabled: kdo.pc || null, onclick: () => vyhodnot(i === o.spravne, i),
       }, o.vlajky ? h('img', { class: 'vlajka', src: `data/vlajky/${o.vlajky[i]}.png`, alt: `vlajka ${i + 1}` }) : m)));
-    // 💡 Polovička: odebere dvě (u tří možností jednu) špatné odpovědi.
-    zolik = !kdo.pc && !o.mapa && o.moznosti.length > 2 && kdo.zoliky > 0 ? h('button', {
-      type: 'button', class: 'tlacitko-sekundarni souboj-zolik', onclick: (e) => {
-        kdo.zoliky -= 1;
-        const spatne = zamichej([...volby.children].map((_, j) => j).filter((j) => j !== o.spravne)).slice(0, o.moznosti.length - 2);
-        for (const j of spatne) { volby.children[j].disabled = true; volby.children[j].classList.add('vyrazeno'); }
-        e.currentTarget.remove();
-      },
-    }, `💡 Polovička (zbývá ${kdo.zoliky})`) : null;
-    this.obrazovka(this.hlava(), this.pruh(), this.tabulka(),
+      // 💡 Polovička: odebere dvě (u tří možností jednu) špatné odpovědi.
+      zolik = !kdo.pc && o.moznosti.length > 2 && kdo.zoliky > 0 ? h('button', {
+        type: 'button', class: 'tlacitko-sekundarni souboj-zolik', onclick: (e) => {
+          kdo.zoliky -= 1;
+          const spatne = zamichej([...volby.children].map((_, j) => j).filter((j) => j !== o.spravne)).slice(0, o.moznosti.length - 2);
+          for (const j of spatne) { volby.children[j].disabled = true; volby.children[j].classList.add('vyrazeno'); }
+          e.currentTarget.remove();
+        },
+      }, `💡 Polovička (zbývá ${kdo.zoliky})`) : null;
+    }
+    this.obrazovka(this.hlava(), this.tabulka({ kompaktni: true }),
       h('div', { class: `souboj-tah${druh === 'obrana' && !kdo.pc ? ' souboj-poplach' : ''}`, style: `--barva:${kdo.barva}` }, h('strong', {}, nadpis),
         druh === 'obrana' ? h('p', {}, kdo.pc ? `${p.jmeno} odpovídá správně – teď se brání ${kdo.jmeno}.` : `${p.jmeno} odpovídá správně – teď se musíš ubránit ty!`) : null),
       h('h3', { class: 'souboj-otazka' }, h('span', { class: 'souboj-druh' }, NAZVY_DRUHU[o.druh] || ''), o.text, tlacitkoHlas(h, o.text)),
-      volby, zolik ? h('div', { class: 'kviz-tlacitka' }, zolik) : null, zprava, tlacitka);
+      volby, zolik ? h('div', { class: 'kviz-tlacitka' }, zolik) : null,
+      // Tip jen u otázky s možnostmi (u otázky na mapě je panel zmenšený a tip by se neukázal).
+      !kdo.pc && !o.mapa ? this.tip(druh === 'obrana' ? 'obrana' : 'otazka') : null,
+      zprava, tlacitka);
+    // Otázka na mapě: panel jen s úkolem, ať je vidět celá mapa.
+    if (o.mapa && !kdo.pc) this.panel.classList.add('mapa-ukol');
     if (druh === 'obrana' && !kdo.pc) zvuk('dilek');
     if (hra.predcitat && !kdo.pc) mluv(o.text);
-    if (o.mapa && !kdo.pc) this.mapovaOtazka = { kdo, odpovez: (bod) => vyhodnot(vzdalenost(bod, o.cil) <= o.tolerance, bod) };
     if (kdo.pc) {
       // Počítač „přemýšlí“ a odpoví správně s pravděpodobností podle obtížnosti.
       const spravne = Math.random() < this.presnostPc();
@@ -763,7 +1077,7 @@ export class Souboj {
           const i = spravne ? o.spravne : nahodne(spatne);
           vyhodnot(i === o.spravne, i);
         }
-      }, 1400);
+      }, 1400 * TEMPO[hra.tempo][1]);
     }
   }
 
@@ -773,7 +1087,8 @@ export class Souboj {
     if (bod) {
       features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [bod, o.cil] } });
       features.push({ type: 'Feature', properties: { druh: ok ? 'klik-ok' : 'klik' }, geometry: { type: 'Point', coordinates: bod } });
-      o.vysvetleni = `${ok ? 'Trefa' : 'Vedle'} o ${cislo.format(Math.round(vzdalenost(bod, o.cil)))} km. ${o.vysvetleni}`;
+      const km = cislo.format(Math.round(vzdalenost(bod, o.cil)));
+      o.vysvetleni = `${ok ? `Jen ${km} km od cíle.` : `Vedle o ${km} km.`} ${o.vysvetleni}`;
     }
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features });
   }
@@ -785,6 +1100,8 @@ export class Souboj {
     const st = (kdo.statistika[o.druh] ||= [0, 0]);
     st[1] += 1;
     if (ok) st[0] += 1;
+    kdo.serieTed = ok ? (kdo.serieTed || 0) + 1 : 0;
+    kdo.nejdelsi = Math.max(kdo.nejdelsi || 0, kdo.serieTed);
     // ⭐ Série tří správných odpovědí v řadě.
     kdo.serie = ok ? kdo.serie + 1 : 0;
     if (kdo.serie === 3) {
@@ -799,17 +1116,25 @@ export class Souboj {
       // Rozložené opakování: přijde znovu za dvě kola (nejvýš dvakrát) a uloží se i do příští hry.
       const pokusy = (this.utok.opakovani?.pokusy || 0) + 1;
       if (pokusy <= 2) hra.opakovat.push({ ...zaznam, hrac: kdo.i, due: hra.tah + 2 * hra.hraci.filter((p) => !p.ven).length, pokusy });
-      hra.chyby.push({ text: o.text, odpoved: o.mapa ? o.nazev : o.moznosti[o.spravne], vysvetleni: o.vysvetleni, druh: o.druh, kdo: kdo.jmeno });
+      hra.chyby.push({ ...zaznam, text: o.text, odpoved: o.mapa ? o.nazev : o.moznosti[o.spravne], vysvetleni: o.vysvetleni, kdo: kdo.jmeno });
       const vse = cti(KLIC_CHYBY, {});
       const seznam = (vse[hra.mapa] || []).filter((x) => x.id !== zaznam.id || x.druh !== zaznam.druh);
       seznam.push(zaznam);
       vse[hra.mapa] = seznam.slice(-30);
       zapis(KLIC_CHYBY, vse);
-    } else if (druh === 'opakovani' || this.utok.opakovani) {
-      const vse = cti(KLIC_CHYBY, {});
-      vse[hra.mapa] = (vse[hra.mapa] || []).filter((x) => x.id !== zaznam.id || x.druh !== zaznam.druh);
-      zapis(KLIC_CHYBY, vse);
+    } else {
+      // Co se dřív nepovedlo a teď ano, se už opakovat nemusí.
+      this.zapomenChybu(zaznam);
     }
+  }
+
+  zapomenChybu(zaznam) {
+    const vse = cti(KLIC_CHYBY, {});
+    const seznam = vse[this.hra.mapa] || [];
+    const zbyva = seznam.filter((x) => x.id !== zaznam.id || x.druh !== zaznam.druh);
+    if (zbyva.length === seznam.length) return;
+    vse[this.hra.mapa] = zbyva;
+    zapis(KLIC_CHYBY, vse);
   }
 
   // Druh otázky, který se u tohohle území minule nepovedl (aby se vrátil v jiném tahu).
@@ -817,58 +1142,97 @@ export class Souboj {
     return (cti(KLIC_CHYBY, {})[this.hra.mapa] || []).find((x) => x.id === id)?.druh || null;
   }
 
+  // Deník tahů (co se stalo, když hráč nebyl na tahu) – ukáže se mu na začátku jeho tahu.
+  zapisDoDeniku(text, kdo) {
+    const hra = this.hra;
+    hra.log.push({ tah: hra.tah, kdo: kdo.i, text });
+    if (hra.log.length > 40) hra.log.splice(0, hra.log.length - 40);
+  }
+
   vysledekOtazky(kdo, druh, ok, tlacitka) {
     const hra = this.hra;
     const { utocnik, obrance, id } = this.utok;
+    const jm = this.jmeno(id);
     const hvezda = this.hvezda;
     this.hvezda = null;
-    // Pokračuje se tlačítkem „Dál“; tahy počítače (když nikdo z lidí nemusí nic dělat) jdou samy dál.
-    const dal = (text, akce = () => this.dalsiTah(), auto = kdo.pc && hra.tempo !== 'rucne') => {
+    // Pokračuje se tlačítkem „Dál“. Tahy počítače (když nikdo z lidí nemusí nic dělat) jdou samy dál –
+    // tak dlouho, aby se dalo přečíst vysvětlení. Dotyk panelu nebo „Počkat“ odpočet zastaví, „Rychleji“ hned pokračuje.
+    const dal = (text, { akce = () => this.dalsiTah(), auto = kdo.pc && hra.tempo !== 'rucne', denik = null } = {}) => {
+      if (denik) this.zapisDoDeniku(denik, utocnik);
       const tlacitko = h('button', { type: 'button', class: 'tlacitko-start souboj-dal', onclick: () => { this.zrusAuto(); akce(); } }, 'Dál ▶');
-      const pauza = auto ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: (e) => { this.zrusAuto(); e.currentTarget.remove(); } }, '⏸ Počkat') : null;
-      tlacitka.replaceChildren(h('p', { class: 'souboj-vysledek' }, text, hvezda ? h('span', { class: 'souboj-hvezda' }, ` ${hvezda}`) : null), tlacitko, pauza);
+      const pauza = auto ? h('button', {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.zrusAuto(); pauza.remove(); rychleji?.remove(); },
+      }, '⏸ Počkat') : null;
+      const rychleji = auto && hra.tempo === 'normalni' ? h('button', {
+        type: 'button', class: 'tlacitko-sekundarni', title: 'Tahy počítače budou rychlejší', onclick: () => { hra.tempo = 'rychle'; tlacitko.click(); },
+      }, '⏩ Rychleji') : null;
+      // replaceChildren by null vypsal jako text „null“ – proto filter(Boolean).
+      tlacitka.replaceChildren(...[h('p', { class: 'souboj-vysledek' }, text, hvezda ? h('span', { class: 'souboj-hvezda' }, ` ${hvezda}`) : null), tlacitko, pauza, rychleji].filter(Boolean));
       tlacitko.focus({ preventScroll: true });
       this.obnovPrehled();
-      if (auto) this.auto = setTimeout(() => { if (this.aktivni && tlacitko.isConnected) tlacitko.click(); }, 3800);
+      if (auto) {
+        const delka = text.length + (this.panel.querySelector('.kviz-zprava')?.textContent.length || 0);
+        const ms = Math.min(9000, Math.max(3200, 1800 + 32 * delka)) * TEMPO[hra.tempo][1];
+        this.auto = setTimeout(() => { if (this.aktivni && tlacitko.isConnected) tlacitko.click(); }, ms);
+        this.autoStop = new AbortController();
+        this.panel.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.souboj-pata button')) return;
+          this.zrusAuto();
+          pauza?.remove();
+          rychleji?.remove();
+        }, { signal: this.autoStop.signal });
+      }
     };
+    const oslavOblast = (p) => {
+      const nova = this.regionyHrace(p).filter((r) => hra.regiony[r].includes(id));
+      if (nova.length && !p.pc) { zvuk('vyhra'); oslava(); }
+      return nova.length ? ` 🏆 Celá oblast ${nova.join(', ')} (+2 body)!` : '';
+    };
+    const kdoJe = `${utocnik.avatar} ${utocnik.jmeno}`;
     if (druh === 'opakovani') {
       if (ok) {
         kdo.hvezdy += 1;
-        return dal('⭐ Výborně, už to víš! Hvězda navíc (+1 bod). Teď tvůj tah.', () => this.zacniTah({ bezOpakovani: true }));
+        return dal('⭐ Výborně, už to víš! Hvězda navíc (+1 bod). Teď tvůj tah.', { akce: () => this.zacniTah({ bezOpakovani: true }) });
       }
-      return dal('Tohle se ještě vrátí. Teď tvůj tah.', () => this.zacniTah({ bezOpakovani: true }));
+      return dal('Tohle se ještě vrátí. Teď tvůj tah.', { akce: () => this.zacniTah({ bezOpakovani: true }) });
     }
     if (druh === 'oprava') {
       if (ok) {
         kdo.zivoty = Math.min(2, kdo.zivoty + 1);
         this.obarvi();
-        return dal(`🏰 Hlavní město ${this.jmeno(id)} je opravené – má zase ${kdo.zivoty} životy.`);
+        const text = `🏰 ${kdo.jmeno} opravuje hlavní město ${jm} – má zase ${kdo.zivoty} životy.`;
+        return dal(text, { denik: text });
       }
-      return dal(`Oprava se nepovedla – hlavní město ${this.jmeno(id)} má pořád jen ${kdo.zivoty} život.`);
+      return dal(`Oprava se nepovedla – hlavní město ${jm} má pořád jen ${kdo.zivoty} život.`, { denik: `${kdoJe}: oprava hlavního města se nepovedla.` });
     }
     if (druh === 'volne') {
       if (ok) {
         hra.vlastnik[id] = utocnik.i;
         this.obarvi();
         this.pulz(id);
-        const nova = this.regionyHrace(utocnik).filter((r) => hra.regiony[r].includes(id));
-        return dal(`🎉 ${utocnik.jmeno} získává území ${this.jmeno(id)}!${nova.length ? ` 🏆 Celá oblast ${nova.join(', ')} (+2 body)!` : ''}`);
+        const text = `🎉 ${utocnik.jmeno} získává území ${jm}!${oslavOblast(utocnik)}`;
+        return dal(text, { denik: `${kdoJe} získává území ${jm}.${text.includes('🏆') ? ' 🏆 Celá oblast!' : ''}` });
       }
-      return dal(`Území ${this.jmeno(id)} zatím nikomu nepatří.`);
+      return dal(`${utocnik.jmeno}: území ${jm} zatím nikomu nepatří.`, { denik: `${kdoJe}: ${jm} se nepovedlo získat.` });
     }
     if (druh === 'utok') {
-      if (!ok) return dal(`🛡️ Útok se nepovedl – území ${this.jmeno(id)} si drží ${obrance.jmeno}.`);
-      // Útočník odpověděl správně – brání se obránce (jinou otázkou). Když se brání člověk, nečeká se automaticky.
-      return dal(`${obrance.jmeno} se teď musí ubránit.`, () => this.otazka(obrance, 'obrana'), kdo.pc && obrance.pc && hra.tempo !== 'rucne');
+      if (!ok) return dal(`🛡️ Útok se nepovedl – území ${jm} si drží ${obrance.jmeno}.`, { denik: `${kdoJe} útočí na území ${jm} – nepovedlo se.` });
+      // Útočník odpověděl správně – brání se obránce (jinou otázkou). Jiný člověk = nejdřív předat zařízení.
+      const predat = !obrance.pc && !kdo.pc && hra.hraci.filter((x) => !x.pc).length > 1;
+      const obrana = () => this.otazka(obrance, 'obrana');
+      return dal(`${obrance.jmeno} se teď musí ubránit.`, {
+        akce: () => (predat ? this.predej(obrance, obrana) : obrana()), auto: kdo.pc && obrance.pc && hra.tempo !== 'rucne',
+      });
     }
     // obrana
-    if (ok) return dal(`🛡️ Ubráněno! Území ${this.jmeno(id)} si drží ${obrance.jmeno}.`);
+    if (ok) return dal(`🛡️ Ubráněno! Území ${jm} si drží ${obrance.jmeno}.`, { denik: `${kdoJe} útočí na území ${jm} – ${obrance.jmeno}: ubráněno 🛡️.` });
     if (obrance.hlavni === id) {
       obrance.zivoty -= 1;
       if (obrance.zivoty > 0) {
         this.obarvi();
         this.pulz(id);
-        return dal(`🏰 Hlavní město ${this.jmeno(id)} odolalo, ale zbývá mu jen ${obrance.zivoty} život! Dá se opravit správnou odpovědí.`);
+        return dal(`🏰 Hlavní město ${jm} odolalo, ale zbývá mu jen ${obrance.zivoty} život! Dá se opravit správnou odpovědí.`,
+          { denik: `${kdoJe} útočí na hlavní město ${jm} – zbývá mu ${obrance.zivoty} život ❤️.` });
       }
       // Hlavní město padlo: útočník získá všechna území poraženého.
       for (const x of hra.uzemi) if (hra.vlastnik[x] === obrance.i) hra.vlastnik[x] = utocnik.i;
@@ -877,36 +1241,44 @@ export class Souboj {
       this.pulz(id);
       zvuk('vyhra');
       if (!utocnik.pc) oslava();
-      return dal(`💥 Hlavní město ${this.jmeno(id)} padlo! ${utocnik.jmeno} získává celou říši – ${obrance.jmeno} vypadává ze hry.`);
+      const text = `💥 Hlavní město ${jm} padlo! ${utocnik.jmeno} získává celou říši – ${obrance.jmeno} vypadává ze hry.`;
+      return dal(text, { denik: text });
     }
     hra.vlastnik[id] = utocnik.i;
     this.obarvi();
     this.pulz(id);
-    return dal(`⚔️ ${utocnik.jmeno} získává území ${this.jmeno(id)}!`);
+    const text = `⚔️ ${utocnik.jmeno} získává území ${jm}!${oslavOblast(utocnik)}`;
+    return dal(text, { denik: `${kdoJe} dobývá území ${jm} (patřilo: ${obrance.jmeno}).` });
   }
 
   // Po odpovědi obnovit pruh a tabulku (body, hvězdy, oblasti).
   obnovPrehled() {
     this.panel.querySelector('.souboj-pruh')?.replaceWith(this.pruh());
-    this.panel.querySelector('.souboj-tabulka')?.replaceWith(this.tabulka());
+    this.panel.querySelector('.souboj-tabulka-obal')?.replaceWith(this.tabulka());
+    this.panel.querySelector('.souboj-tabulka-mini')?.replaceWith(this.tabulka({ kompaktni: true }));
   }
 
   zrusAuto() {
     clearTimeout(this.auto);
     this.auto = null;
+    this.autoStop?.abort();
+    this.autoStop = null;
   }
 
   dalsiTah() {
     const hra = this.hra;
+    hra.posledniHrac = hra.naTahu;
     this.cil = null;
     this.utok = null;
     this.mapovaOtazka = null;
     this.zrusAuto();
+    this.odstranSpendlik();
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [] });
     hra.tah += 1;
     const veHre = hra.hraci.filter((p) => !p.ven);
     const vse = hra.uzemi.every((id) => hra.vlastnik[id] === veHre[0]?.i);
-    if (veHre.length <= 1 || vse) return this.konec();
+    // Konec: jeden zbyl, má všechno, nebo už nehraje žádný člověk (počítače by hrály samy).
+    if (veHre.length <= 1 || vse || !veHre.some((p) => !p.pc)) return this.konec();
     // „Do rozdělení mapy“: konec tři kola poté, co nezbude volné území.
     if (hra.kol === DELKA.mapa[1] && !hra.konecPoKole && hra.uzemi.every((id) => hra.vlastnik[id] != null)) hra.konecPoKole = hra.kolo + 3;
     let dalsi = hra.naTahu;
@@ -926,6 +1298,7 @@ export class Souboj {
     hra.konec = true;
     zapis(KLIC_HRA, null);
     this.zrusAuto();
+    this.odstranSpendlik();
     this.zvyrazni([]);
     this.obarvi();
     this.map.getSource('souboj-cary')?.setData({ type: 'FeatureCollection', features: [] });
@@ -937,32 +1310,57 @@ export class Souboj {
     const vitezove = poradi.filter((p) => this.body(p) === this.body(prvni) && this.uzemiHrace(p) === this.uzemiHrace(prvni) && presnost(p) === presnost(prvni));
     const text = vitezove.length > 1 ? `Remíza! ${vitezove.map((p) => p.jmeno).join(' a ')} mají stejně bodů.` : `Vyhrává ${prvni.avatar} ${prvni.jmeno}! 🎉`;
     const clovekVyhral = vitezove.some((p) => !p.pc);
+    const lide = hra.hraci.filter((p) => !p.pc);
     if (poprve) {
       if (clovekVyhral) { oslava(); zvuk('vyhra'); }
-      const lide = hra.hraci.filter((p) => !p.pc);
-      this.api.onKonec?.({
-        clovekVyhral, protiPocitaci: hra.hraci.some((p) => p.pc), mapa: hra.mapa,
-        ok: lide.reduce((s, p) => s + p.ok, 0), celkem: lide.reduce((s, p) => s + p.celkem, 0),
-      });
+      const ok = lide.reduce((s, p) => s + p.ok, 0);
+      const celkem = lide.reduce((s, p) => s + p.celkem, 0);
+      // Pokrok na mapě (kolik odpovědí je správně) – ukazuje se v nastavení u dlaždice mapy.
+      const pokrok = cti(KLIC_POKROK, {});
+      const [ok0, c0] = pokrok[hra.mapa] || [0, 0];
+      pokrok[hra.mapa] = [ok0 + ok, c0 + celkem];
+      zapis(KLIC_POKROK, pokrok);
+      this.api.onKonec?.({ clovekVyhral, protiPocitaci: hra.hraci.some((p) => p.pc), mapa: hra.mapa, ok, celkem });
     }
     const medaile = ['🥇', '🥈', '🥉', '🎖️'];
+    // Odveta: začíná ten, kdo skončil poslední.
+    const posledni = poradi[poradi.length - 1];
+    nastavSbaleni(this.panel, false);
+    queueMicrotask(() => nastavSbaleni(this.panel, this.panel.classList.contains('sbaleny')));
     this.obrazovka(
-      h('div', { class: 'kviz-hlava souboj-hlava' }, h('span', {}, `⚔️ Souboj o mapu · ${this.mapa.nazev}`)),
+      // Po „Prohlédnout mapu“ jde výsledky zase ukázat tlačítkem v nadpisu.
+      h('div', { class: 'kviz-hlava souboj-hlava', onclick: (e) => { if (!e.target.closest('button')) this.prepniSbaleni(); } },
+        h('span', { class: 'souboj-hlava-mapa' }, `⚔️ Souboj o mapu · ${this.mapa.nazev}`),
+        h('button', { type: 'button', class: 'tlacitko-sbalit', onclick: (e) => { e.stopPropagation(); this.prepniSbaleni(); } })),
       h('h2', {}, text),
       this.pruh(),
       h('ol', { class: 'kviz-tabulka souboj-vysledky' }, ...poradi.map((p, i) => {
         const regiony = this.regionyHrace(p);
-        return h('li', {},
+        return h('li', { title: regiony.length ? `Celé oblasti: ${regiony.join(', ')}` : '' },
           h('span', {}, `${vitezove.includes(p) ? '🥇' : medaile[Math.min(i, 3)]} `, h('span', { class: 'souboj-tecka', style: `background:${p.barva}` }), ` ${p.avatar} ${p.jmeno}`,
-            h('small', {}, ` · ${this.uzemiHrace(p)} území${regiony.length ? ` · 🏆 ${regiony.join(', ')}` : ''}${p.hvezdy ? ` · ⭐ ${p.hvezdy}` : ''}${p.celkem ? ` · správně ${Math.round(100 * presnost(p))} %` : ''}`)),
+            h('small', { class: 'souboj-vysledky-detail' }, `${this.uzemiHrace(p)} území${regiony.length ? ` · 🏆 ${regiony.length}` : ''}${p.hvezdy ? ` · ⭐ ${p.hvezdy}` : ''}`
+              + `${p.celkem ? ` · ${Math.round(100 * presnost(p))} % správně` : ''}${p.nejdelsi >= 4 ? ` · 🔥 ${p.nejdelsi} v řadě` : ''}`)),
           h('strong', {}, bodu(this.body(p))));
       })),
-      this.shrnutiUceni(),
       h('div', { class: 'kviz-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Jiná mapa'),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.odveta(posledni.i) }, '🔁 Odveta'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastavSbaleni(this.panel, true) }, '🗺️ Prohlédnout mapu'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.otevri() }, 'Jiná hra'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri({ ulozit: false }) }, 'Konec')),
+      this.shrnutiUceni(),
       this.coDal());
+    this.panel.classList.add('vysoky');
+  }
+
+  // Odveta: stejná mapa a stejní hráči (i když se mezitím změnilo nastavení), začíná ten, kdo skončil poslední.
+  odveta(zacinal) {
+    const hra = this.hra;
+    if (hra.mista) {
+      Object.assign(this.nastaveni, { mapa: hra.mapa, mista: JSON.parse(JSON.stringify(hra.mista)), obtiznost: hra.obtiznost });
+      if (DELKA[hra.delka]) this.nastaveni.delka = hra.delka;
+      this.uloz();
+    }
+    this.start({ zacinal });
   }
 
   // Co si odnést: přehled podle druhů otázek a to, co se nepovedlo (se správnou odpovědí) + kartičky k zopakování.
@@ -982,6 +1380,7 @@ export class Souboj {
   }
 
   // Kartičky: nejdřív si zkusit vzpomenout, pak otočit – vybavování posiluje paměť víc než znovu číst.
+  // „Vím“ chybu z opakování vyřadí, „Ještě nevím“ ji nechá na příště.
   karticky(i) {
     const hra = this.hra;
     const c = hra.chyby[i];
@@ -993,7 +1392,7 @@ export class Souboj {
         odpoved.hidden = false;
         otoc.remove();
         tlacitka.append(
-          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.karticky(i + 1) }, '✓ Vím'),
+          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { if (c.id) this.zapomenChybu(c); this.karticky(i + 1); } }, '✓ Vím'),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.karticky(i + 1) }, '✗ Ještě nevím'));
       },
     }, 'Otočit kartičku');
@@ -1004,13 +1403,25 @@ export class Souboj {
       h('p', { class: 'poznamka' }, 'Zkus si odpověď nejdřív vybavit v hlavě, teprve pak kartičku otoč.'),
       tlacitka,
       h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => this.konec() }, '← Zpět na výsledky'));
+    this.panel.classList.add('vysoky');
   }
 
+  // Co dál: lekce, kvíz k mapě a kvíz na druh otázek, který šel nejhůř.
   coDal() {
     const m = this.mapa;
+    const hra = this.hra;
+    const statistika = {};
+    for (const p of hra.hraci.filter((x) => !x.pc)) {
+      for (const [d, [ok, c]] of Object.entries(p.statistika)) {
+        statistika[d] = [(statistika[d]?.[0] || 0) + ok, (statistika[d]?.[1] || 0) + c];
+      }
+    }
+    const tabulka = m.cesko ? KVIZ_PRO_DRUH_CZ : KVIZ_PRO_DRUH;
+    const slaby = Object.entries(statistika).filter(([d, [ok, c]]) => c >= 2 && ok / c < 0.7 && tabulka[d]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0]?.[0];
     const polozky = [
       this.api.lekce ? ['🏫', `Lekce: ${m.lekce[1]}`, () => { this.zavri({ ulozit: false }); this.api.lekce(m.lekce[0]); }] : null,
       this.api.kviz ? ['🎯', `Kvíz: ${m.cesko ? 'kraje Česka' : `státy – ${m.nazev}`}`, () => { this.zavri({ ulozit: false }); this.api.kviz(...m.kviz); }] : null,
+      this.api.kviz && slaby ? ['💪', `Procvič: ${NAZVY_DRUHU[slaby].toLowerCase()}`, () => { this.zavri({ ulozit: false }); this.api.kviz(tabulka[slaby][0], m.kviz[1]); }] : null,
     ].filter(Boolean);
     if (!polozky.length) return null;
     return h('div', { class: 'co-dal' }, h('p', { class: 'nadtitul' }, 'Co dál?'),
@@ -1026,8 +1437,10 @@ export class Souboj {
     for (const t of this.casovace) clearTimeout(t);
     this.casovace = [];
     this.zrusAuto();
-    for (const z of this.znacky) z.remove();
+    this.odstranSpendlik();
+    for (const z of [...this.znacky, ...this.pulzy]) z.remove();
     this.znacky = [];
+    this.pulzy = [];
     if (this.hra) {
       for (const id of this.hra.uzemi) {
         for (const klic of ['souboj', 'moznost', 'cil']) this.map.removeFeatureState({ source: this.zdroj, id }, klic);
@@ -1039,6 +1452,7 @@ export class Souboj {
     this.map.getSource('souboj-cary')?.setData({ type: 'FeatureCollection', features: [] });
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [] });
     this.zobrazPopiskyKraju(false);
+    this.panel.classList.remove('mapa-ukol');
     this.hra = null;
     this.cil = null;
     this.utok = null;
@@ -1047,13 +1461,18 @@ export class Souboj {
   }
 
   // ------------------------------------------------------------ otázky
-  // Zajímavost po odpovědi (zvědavost pomáhá zapamatovat si i to okolo): srovnání s Českem, vlajka, jídlo, pozdrav.
+  // Zajímavost po odpovědi (zvědavost pomáhá zapamatovat si i to okolo): srovnání s Českem, vlajka, jídlo, pozdrav, hrady.
   zajimavost(id, o) {
     if (this.mapa.cesko) {
       const k = this.cz?.kraje[id];
-      if (!k?.obyvatel || id === 'CZ-10') return null;
+      if (!k) return null;
+      const moznosti = [];
       const praha = this.cz.kraje['CZ-10'];
-      return `${k.name} je ${kolikrat(k.rozloha / praha.rozloha)}× větší než Praha, ale žije v něm ${k.obyvatel > praha.obyvatel ? 'víc' : 'míň'} lidí (${cislo.format(Math.round(k.obyvatel / 1000) * 1000)}).`;
+      if (k.obyvatel && id !== 'CZ-10') moznosti.push(`${k.name} je ${kolikrat(k.rozloha / praha.rozloha)}× větší než Praha, ale žije v něm ${k.obyvatel > praha.obyvatel ? 'víc' : 'míň'} lidí (${cislo.format(Math.round(k.obyvatel / 1000) * 1000)}).`);
+      const hrad = this.cz.hrady.find((x) => x.kraj === id);
+      if (hrad && o.druh !== 'hrad') moznosti.push(`Najdeš tu třeba ${hrad.n} (${hrad.typ}).`);
+      if (o.druh !== 'spz') moznosti.push(`Auta odsud mají na značce písmeno ${SPZ[id]}.`);
+      return moznosti.length ? nahodne(moznosti) : null;
     }
     const s = this.api.info()[id];
     if (!s) return null;
@@ -1070,27 +1489,63 @@ export class Souboj {
     return moznosti.length ? nahodne(moznosti) : null;
   }
 
+  // Co platí pro špatně zvolenou možnost (např. „Madrid je hlavní město státu Španělsko“).
+  vysvetliVolbu(id, o, text) {
+    if (this.mapa.cesko) {
+      const { kraje, mesta, hrady } = this.cz;
+      const kraj = (fn) => Object.values(kraje).find(fn);
+      if (o.druh === 'mesto') { const k = kraj((x) => x.mesto === text); return k ? `${text} je krajské město – ${k.name}.` : null; }
+      if (o.druh === 'spz') { const kid = Object.keys(SPZ).find((x) => SPZ[x] === text); return kid ? `Písmeno ${text} mají auta z kraje: ${kraje[kid].name}.` : null; }
+      if (o.druh === 'obec') { const m = mesta.find((x) => x.name === text); return m ? `${text} leží v kraji: ${kraje[m.kraj]?.name}.` : null; }
+      if (o.druh === 'hrad') { const x = hrady.find((y) => y.n.toLowerCase() === String(text).toLowerCase()); return x ? `${text} je v kraji: ${kraje[x.kraj]?.name}.` : null; }
+      if (o.druh === 'soused') return `${text} s krajem ${kraje[id]?.name} nesousedí.`;
+      return null;
+    }
+    const info = this.api.info();
+    const ids = [...this.hra.uzemi, ...Object.keys(info)];
+    const stat = (fn) => { const x = ids.find((y) => info[y]?.stat && fn(info[y])); return x ? info[x] : null; };
+    if (o.druh === 'mesto') { const s = stat((x) => x.mesta?.[0] === text); return s ? `${text} je hlavní město státu ${s.name}.` : null; }
+    if (o.druh === 'jazyk') { const s = stat((x) => x.jazyky?.[0] === text); return s ? `Jazykem ${text} se mluví třeba ve státě ${s.name}.` : null; }
+    if (o.druh === 'mena') { const s = stat((x) => x.meny?.[0] === text); return s ? `Měnou ${text} se platí třeba ve státě ${s.name}.` : null; }
+    if (o.druh === 'hora') { const s = stat((x) => x.vrchol?.nazev === text); return s ? `${text} je nejvyšší hora státu ${s.name}.` : null; }
+    if (o.druh === 'anglicky') { const s = stat((x) => x.en === text); return s ? `${text} je anglicky ${s.name}.` : null; }
+    if (o.druh === 'vlajka') return `Zvolená vlajka patří státu ${text}.`;
+    if (o.druh === 'soused') return `${text} se státem ${info[id]?.name} nesousedí.`;
+    if (o.druh === 'jidlo') { const j = [...(this.jidla?.values() || [])].find((x) => x.n === text); return j ? `${j.ikona} ${text} je typické jídlo státu ${info[j.id]?.name}.` : null; }
+    if (o.druh === 'pozdrav') { const s = stat((x) => { const p = pozdravStatu(x); return p && String(text).startsWith(p.text); }); return s ? `Takhle tě pozdraví třeba ve státě ${s.name}.` : null; }
+    if (o.druh === 'unesco') { const u = this.unesco?.find((x) => x.name === text); return u ? `${text} je ve státě ${info[u.stat]?.name}.` : null; }
+    return null;
+  }
+
   // Druhy otázek se střídají: nejméně použitý (žádný dvakrát po sobě), náhodně mezi rovnými.
-  vyberDruh(dostupne) {
+  // Druh, který hráči nejde (pod 50 %), přijde častěji – procvičí se slabé místo.
+  vyberDruh(dostupne, kdo = null, id = null) {
     const hra = this.hra;
+    // U stejného území v jedné hře jiný druh otázky, než už padl (když ještě nějaký zbývá).
+    const novePro = id ? dostupne.filter((d) => !hra.polozene.some((k) => k.startsWith(`${d}|${id}|`))) : [];
+    if (novePro.length >= 2) dostupne = novePro;
     const volne = dostupne.filter((d) => d !== hra.posledniDruh);
     const z = volne.length ? volne : dostupne;
+    const slabe = kdo && !kdo.pc ? Object.entries(kdo.statistika).filter(([d, [ok, c]]) => c >= 2 && ok / c < 0.5 && z.includes(d)).map(([d]) => d) : [];
+    if (slabe.length && Math.random() < 0.35) return nahodne(slabe);
     const min = Math.min(...z.map((d) => hra.pocty[d] || 0));
     return nahodne(z.filter((d) => (hra.pocty[d] || 0) <= min + 1));
   }
 
-  async sestavOtazku(id, vynuceny = null, opakovani = false) {
+  async sestavOtazku(id, vynuceny = null, opakovani = false, kdo = null) {
     if (!this.jidla && !this.mapa.cesko) {
       const j = await this.api.data('jidla.json').catch(() => null);
       this.jidla = new Map((j?.features || []).map((f) => [f.properties.id, f.properties]));
     }
-    const o = this.mapa.cesko ? await this.otazkaKraje(id, vynuceny) : await this.otazkaStatu(id, vynuceny);
+    const lehci = !!kdo?.lehci;
+    const o = this.mapa.cesko ? await this.otazkaKraje(id, vynuceny, kdo) : await this.otazkaStatu(id, vynuceny, kdo);
     if (!o) return null;
     // Stejná otázka se v jedné hře neopakuje (kromě opakování toho, co nevyšlo).
     const klic = `${o.druh}|${id}|${o.moznosti?.[o.spravne] ?? o.nazev ?? ''}`;
     if (!opakovani && this.hra.polozene.includes(klic)) return null;
-    // Lehčí otázky: tři možnosti místo čtyř.
-    if (this.hra.lehci && o.moznosti?.length === 4 && !o.pevne) {
+    // Lehčí otázky: tři možnosti místo čtyř, u mapy větší tolerance.
+    if (lehci && o.mapa) o.tolerance *= 1.5;
+    if (lehci && o.moznosti?.length === 4 && !o.pevne) {
       const spatna = o.moznosti.map((_, i) => i).filter((i) => i !== o.spravne);
       const pryc = nahodne(spatna);
       const spravna = o.moznosti[o.spravne];
@@ -1101,7 +1556,7 @@ export class Souboj {
     return o;
   }
 
-  async otazkaStatu(id, vynuceny) {
+  async otazkaStatu(id, vynuceny, kdo) {
     const info = this.api.info();
     const s = info[id];
     const vMape = this.hra.uzemi.filter((x) => x !== id && info[x]?.stat);
@@ -1112,8 +1567,8 @@ export class Souboj {
     };
     const vse = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa'];
     if (this.hra.mapa === 'svet') vse.push('svetadil');
-    const dostupne = vse.filter((d) => !(this.hra.lehci && TEZKE.includes(d)) && !(d === 'cesko' && id === 'CZE'));
-    const druh = vynuceny && dostupne.includes(vynuceny) ? vynuceny : this.vyberDruh(dostupne);
+    const dostupne = vse.filter((d) => !(kdo?.lehci && TEZKE.includes(d)) && !(d === 'cesko' && id === 'CZE'));
+    const druh = vynuceny && dostupne.includes(vynuceny) ? vynuceny : this.vyberDruh(dostupne, kdo, id);
     const jm = s.name;
     if (druh === 'mesto' && s.mesta?.[0]) {
       return sestav(druh, `Jaké je hlavní město státu ${jm}?`, s.mesta[0], jine(s.mesta[0], kandidati((x) => info[x].mesta?.[0]), s.mesta), `Hlavní město státu ${jm} je ${s.mesta[0]}.`);
@@ -1188,12 +1643,14 @@ export class Souboj {
       return sestav(druh, `Jak tě pozdraví ve státě ${jm}?`, spravny, jine(spravny, kandidati(text)), `Ve státě ${jm} se zdraví „${p.text}“${p.prepis ? ` – čti ${p.prepis}` : ''}.`);
     }
     if (druh === 'unesco') {
-      const u = await this.api.data('unesco.json').catch(() => null);
-      const pamatky = (u?.features || []).map((f) => f.properties).filter((x) => x.cesky && x.name.length <= 50);
-      const tady = pamatky.filter((x) => x.stat === id);
+      if (!this.unesco) {
+        const u = await this.api.data('unesco.json').catch(() => null);
+        this.unesco = (u?.features || []).map((f) => f.properties).filter((x) => x.cesky && x.name.length <= 50);
+      }
+      const tady = this.unesco.filter((x) => x.stat === id);
       if (!tady.length) return null;
       const pam = nahodne(tady);
-      const jinde = pamatky.filter((x) => x.stat !== id && vMape.includes(x.stat)).map((x) => x.name);
+      const jinde = this.unesco.filter((x) => x.stat !== id && vMape.includes(x.stat)).map((x) => x.name);
       return sestav(druh, `Která památka UNESCO je ve státě ${jm}?`, pam.name, jine(pam.name, jinde, tady.map((x) => x.name)),
         `${pam.name} – ${jm}. Památek UNESCO tu je ${tady.length}.`);
     }
@@ -1242,14 +1699,14 @@ export class Souboj {
     return null;
   }
 
-  async otazkaKraje(id, vynuceny) {
+  async otazkaKraje(id, vynuceny, kdo) {
     await this.pripravCesko();
     const { kraje, mesta, hrady } = this.cz;
     const k = kraje[id];
     const jm = k.name;
     const ostatni = Object.keys(kraje).filter((x) => x !== id);
     const vse = ['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'].filter((d) => !(d === 'mesto' && id === 'CZ-10'));
-    const druh = vynuceny && vse.includes(vynuceny) ? vynuceny : this.vyberDruh(vse);
+    const druh = vynuceny && vse.includes(vynuceny) ? vynuceny : this.vyberDruh(vse, kdo, id);
     if (druh === 'mesto') {
       return sestav(druh, `${jm}: které město je krajské?`, k.mesto, jine(k.mesto, ostatni.map((x) => kraje[x].mesto)), `${jm}: krajské město je ${k.mesto}.`);
     }
@@ -1301,7 +1758,8 @@ export class Souboj {
       };
     }
     if (druh === 'mapa') {
-      const m = mesta.find((x) => x.kraj === id && x.name === k.mesto);
+      // Krajské město (Středočeský kraj má úřad v Praze – ta patří do kraje Praha, proto hledat i bez kraje).
+      const m = mesta.find((x) => x.kraj === id && x.name === k.mesto) || mesta.find((x) => x.name === k.mesto);
       if (!m) return null;
       return {
         druh, mapa: true, text: `Klepni do mapy, kde leží krajské město ${k.mesto} (${jm}).`, cil: m.bod, tolerance: 22, nazev: k.mesto,

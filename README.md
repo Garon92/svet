@@ -81,7 +81,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     a klepnutí do mapy, kde leží hlavní město), co se nepovede, vrátí se za pár tahů a v další hře jako bonusová otázka, po odpovědi
     je vysvětlení se srovnáním s Českem a zajímavost, žolík „polovička“ a lehčí otázky pomůžou začátečníkům a na konci je přehled
     podle druhů otázek a kartičky k zopakování. Počítač umí být lehký, střední, chytrý, nebo „vyrovnaný“ podle úspěšnosti hráče,
-    jeho tahy pokračují samy, rozehraná hra se ukládá a panel jde schovat, ať je vidět celá mapa,
+    jeho tahy pokračují samy (tak dlouho, aby se dalo přečíst vysvětlení; dotyk panelu je zastaví, ⏩ zrychlí), rozehraná hra
+    se ukládá a panel jde schovat, ať je vidět celá mapa. Přehledné ovládání: rychlý start na jedno klepnutí (Rychlá hra,
+    Ve dvou, Velký souboj), dlaždice map s tím, kolik už toho dítě umí, řádek za každého hráče (člověk / počítač, jméno,
+    zvířátko, lehčí otázky zvlášť pro každého), méně častá nastavení schovaná v „Další možnosti“, tipy při první hře,
+    nahoře vždy jen kdo je na tahu a co má udělat, deník „co se mezitím stalo“, území rozdělená na volná a útok,
+    nápověda „chybí ti jen…“ k celé oblasti, hlavní města chráněná v prvních dvou kolech, předání zařízení, když se brání
+    jiný hráč, u otázky na mapě špendlík s potvrzením a nápověda „Kde hledat?“, u špatné odpovědi i co platí pro zvolenou
+    možnost, tlačítko Dál přichycené dole, odveta (začíná poslední) a barvy hráčů rozlišitelné i při poruše barvocitu,
   - **Kvarteto států** – karetní hra proti hodnému nebo chytrému počítači (rozloha, obyvatelé, hustota, hory, sousedé –
     pod kartami je vysvětlené, co která vlastnost znamená),
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu

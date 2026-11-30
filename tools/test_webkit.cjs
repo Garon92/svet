@@ -88,6 +88,24 @@ async function klikni(page, selektor, timeout = 15_000) {
       await page.waitForSelector('#kviz:not([hidden]) .kviz-volba', { timeout: 30_000 });
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.querySelector('#kviz').hidden, null, { timeout: 10_000 });
+
+      krok('Souboj o mapu: rychlá hra, tah a otázka');
+      const souboj = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const s = window.globus.souboj;
+        Object.assign(s.nastaveni, { hlavni: 'nahodne', tempo: 'rychle' });
+        s.otevri();
+        document.querySelector('#souboj .souboj-rychla')?.click();
+        const naTahu = () => s.hra?.faze === 'tah' && !s.hra.hraci[s.hra.naTahu].pc && document.querySelector('#souboj .souboj-moznosti .stitek');
+        for (let i = 0; i < 500 && !naTahu(); i++) await cekej(50);
+        const v = { tah: !!naTahu(), mapa: s.hra?.mapa, hradu: document.querySelectorAll('.souboj-hrad').length };
+        document.querySelector('#souboj .souboj-moznosti .stitek')?.click();
+        for (let i = 0; i < 100 && !s.otazkaTed; i++) await cekej(50);
+        v.otazka = !!s.otazkaTed;
+        s.zavri({ ulozit: false });
+        return v;
+      });
+      ocekavej(souboj.tah && souboj.otazka && souboj.mapa === 'cesko' && souboj.hradu === 2, `Souboj: rychlá hra začne a tah položí otázku (${JSON.stringify(souboj)})`);
     }
 
     krok('nápověda a nastavení');
