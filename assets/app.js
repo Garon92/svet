@@ -1,27 +1,27 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=1b6ed888';
-import { Fotky, popisFotky } from './fotky.js?v=1b6ed888';
-import { Hledani } from './hledani.js?v=1b6ed888';
-import { Kviz, doOdkazu } from './kviz.js?v=1b6ed888';
-import { Rodice } from './rodice.js?v=1b6ed888';
-import { Tisk } from './tisk.js?v=1b6ed888';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=1b6ed888';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=1b6ed888';
-import { pozdravStatu } from './pozdravy.js?v=1b6ed888';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=1b6ed888';
-import { Pas } from './pas.js?v=1b6ed888';
-import { OtazkaDne } from './denni.js?v=1b6ed888';
-import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=1b6ed888';
-import { Planety } from './planety.js?v=1b6ed888';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=1b6ed888';
-import { Skola } from './skola.js?v=1b6ed888';
-import { Pravek } from './pravek.js?v=1b6ed888';
-import { vychodZapad, vyska } from './vyska.js?v=1b6ed888';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=1b6ed888';
-import { Pravitko, Porovnani, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=1b6ed888';
-import { datumText, dnesniSvatky, jmenoSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=1b6ed888';
-import { $, h } from './dom.js?v=1b6ed888';
+import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=1d35ae19';
+import { Fotky, popisFotky } from './fotky.js?v=1d35ae19';
+import { Hledani } from './hledani.js?v=1d35ae19';
+import { Kviz, doOdkazu } from './kviz.js?v=1d35ae19';
+import { Rodice } from './rodice.js?v=1d35ae19';
+import { Tisk } from './tisk.js?v=1d35ae19';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=1d35ae19';
+import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=1d35ae19';
+import { pozdravStatu } from './pozdravy.js?v=1d35ae19';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=1d35ae19';
+import { Pas } from './pas.js?v=1d35ae19';
+import { OtazkaDne } from './denni.js?v=1d35ae19';
+import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=1d35ae19';
+import { Planety } from './planety.js?v=1d35ae19';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=1d35ae19';
+import { Skola } from './skola.js?v=1d35ae19';
+import { Pravek } from './pravek.js?v=1d35ae19';
+import { vychodZapad, vyska } from './vyska.js?v=1d35ae19';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=1d35ae19';
+import { Pravitko, Porovnani, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=1d35ae19';
+import { datumText, dnesniSvatky, jmenoSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=1d35ae19';
+import { $, h } from './dom.js?v=1d35ae19';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -322,10 +322,12 @@ if (map) {
   }
 }
 
+// Ikona do mapy z malého plátna. „willReadFrequently“ = plátno v paměti: čtení pixelů je pak hned,
+// jinak by se každá ikona tahala zpátky z grafické karty (u desítek emoji ikon to byly vteřiny).
 const ikona = (kresli, s = 48) => {
   const c = document.createElement('canvas');
   c.width = c.height = s;
-  const g = c.getContext('2d');
+  const g = c.getContext('2d', { willReadFrequently: true });
   kresli(g, s);
   return g.getImageData(0, 0, s, s);
 };

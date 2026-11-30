@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=1b6ed888';
+import { dataUrl } from './styl.js?v=1d35ae19';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 

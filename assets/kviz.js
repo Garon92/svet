@@ -6,10 +6,10 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=1b6ed888';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=1b6ed888';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1b6ed888';
-import { souradniceText } from './styl.js?v=1b6ed888';
+import { h } from './dom.js?v=1d35ae19';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=1d35ae19';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1d35ae19';
+import { souradniceText } from './styl.js?v=1d35ae19';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;

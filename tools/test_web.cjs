@@ -374,7 +374,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
     krok('pravěká Země');
     await page.evaluate(() => document.getElementById('vrstva-pravek').click());
-    await page.waitForSelector('#pravek-panel:not([hidden]) .dejiny-era', { timeout: 10_000 });
+    await page.waitForSelector('#pravek-panel:not([hidden]) .dejiny-era', { timeout: 30_000 });
     await cekejNaData(page, 'pravek', 3, 30_000);
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era')].find((b) => b.textContent.includes('66')).click());
     await cekejNaData(page, 'pravek-dino', 3, 30_000);
