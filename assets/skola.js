@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=216e1eb6';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=216e1eb6';
-import { oslava, zvuk } from './efekty.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=c7f834b9';
+import { oslava, zvuk } from './efekty.js?v=c7f834b9';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -265,6 +265,46 @@ export const LEKCE = [
       ['Ve kterých dvou státech žije nejvíc lidí?', 'v Indii a v Číně', 'v Česku a na Slovensku', 'v Kanadě a v Austrálii'],
     ],
   },
+  {
+    id: 'evropa-cas', ikona: '📜', nazev: 'Jak se měnila mapa Evropy', trida: '5.–7. třída',
+    zastavky: [
+      { nadpis: 'Římská říše', dejiny: 117, pohled: { center: [15, 44], zoom: 2.4 }, text: 'Před téměř 2 000 lety vládla Římská říše kolem celého Středozemního moře. Na severu ji chránily řeky Rýn a Dunaj – za nimi žili Germáni.' },
+      { nadpis: 'Karel Veliký', dejiny: 800, pohled: { center: [8, 47], zoom: 2.8 }, text: 'Franská říše Karla Velikého zabírala velkou část západní a střední Evropy. Roku 800 ho papež korunoval císařem.' },
+      { nadpis: 'Karel IV. a Praha', dejiny: 1378, pohled: { center: [13, 49], zoom: 3.2 }, text: 'Za Karla IV. byla Praha sídlem římského císaře. Evropa se skládala z mnoha království, vévodství a knížectví.' },
+      { nadpis: 'Napoleon', dejiny: 1812, pohled: { center: [10, 49], zoom: 2.6 }, text: 'Francouzský císař Napoleon ovládl většinu Evropy. Roku 1812 táhl s obrovskou armádou na Rusko – a prohrál.' },
+      { nadpis: 'Velké říše', dejiny: 1914, pohled: { center: [20, 48], zoom: 2.6 }, text: 'Před první světovou válkou ovládaly Evropu velké říše: Německé císařství, Rakousko-Uhersko, Ruské impérium a Osmanská říše.' },
+      { nadpis: 'Nové státy', dejiny: 1925, pohled: { center: [20, 50], zoom: 2.8 }, text: 'Po první světové válce se říše rozpadly. Vzniklo Československo, Polsko, Jugoslávie a další nové státy.' },
+      { nadpis: 'Železná opona', dejiny: 1960, pohled: { center: [18, 50], zoom: 2.6 }, text: 'Po druhé světové válce rozdělila Evropu železná opona: na západě svobodné státy, na východě státy ovládané Sovětským svazem.' },
+      { nadpis: 'Evropa dnes', dejiny: 1993, pohled: { center: [18, 50], zoom: 2.6 }, text: 'Sovětský svaz se rozpadl na 15 států, Jugoslávie na několik dalších a Československo na Česko a Slovensko. Mapa Evropy má teď nejvíc států v dějinách.' },
+    ],
+    otazky: [
+      ['Kdy vzniklo Československo?', 'v roce 1918', 'v roce 1648', 'v roce 1812', 'v roce 1993'],
+      ['Do které říše patřily české země v roce 1914?', 'Rakousko-Uhersko', 'Ruské impérium', 'Osmanská říše', 'Římská říše'],
+      ['Která říše se v roce 1991 rozpadla na 15 států?', 'Sovětský svaz', 'Rakousko-Uhersko', 'Římská říše', 'Franská říše'],
+      ['Kdo táhl roku 1812 s armádou na Rusko?', 'Napoleon', 'Karel Veliký', 'Karel IV.', 'Svatopluk'],
+      ['Které řeky chránily severní hranici Římské říše?', 'Rýn a Dunaj', 'Vltava a Labe', 'Volha a Don', 'Nil a Kongo'],
+    ],
+  },
+  {
+    id: 'vesmir', ikona: '🪐', nazev: 'Sluneční soustava', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Země a její sousedé', pohled: { center: [15, 20], zoom: 1.5 }, text: 'Kolem Slunce obíhá osm planet: Merkur, Venuše, Země, Mars, Jupiter, Saturn, Uran a Neptun. Země je třetí od Slunce a jako jediná má tekutou vodu a život.' },
+      { nadpis: 'Merkur', planeta: 'merkur', pohled: { center: [0, 5], zoom: 1.6 }, text: 'Merkur je nejmenší planeta a nejblíž Slunci. Nemá skoro žádný vzduch, a tak je plný kráterů – ve dne je tam přes 400 °C, v noci −180 °C.' },
+      { nadpis: 'Venuše', planeta: 'venuse', pohled: { center: [0, 5], zoom: 1.6 }, text: 'Venuše je skoro stejně velká jako Země, ale je nejteplejší planetou. Hustý vzduch z oxidu uhličitého drží teplo jako skleník.' },
+      { nadpis: 'Měsíc', planeta: 'mesic', pohled: { center: [10, 10], zoom: 1.6 }, text: 'Měsíc obíhá kolem Země a ukazuje nám pořád stejnou stranu. Tmavé skvrny jsou „moře“ ze ztuhlé lávy. V roce 1969 na něm přistáli první lidé.' },
+      { nadpis: 'Mars', planeta: 'mars', pohled: { center: [-60, 5], zoom: 1.6 }, text: 'Mars je rudá planeta – barvu mu dává rezavý prach. Má největší sopku Sluneční soustavy, Olympus Mons, a jezdí po něm vozítka ze Země.' },
+      { nadpis: 'Jupiter', planeta: 'jupiter', pohled: { center: [0, 5], zoom: 1.6 }, text: 'Jupiter je největší planeta – vešlo by se do něj přes tisíc Zemí. Je to koule plynů a Velká rudá skvrna je bouře větší než celá Země.' },
+      { nadpis: 'Saturn', planeta: 'saturn', pohled: { center: [0, 5], zoom: 1.6 }, text: 'Saturn má nádherné prstence z ledu a kamení. Je tak lehký, že by v obřím bazénu plaval.' },
+      { nadpis: 'Neptun', planeta: 'neptun', pohled: { center: [0, 5], zoom: 1.6 }, text: 'Neptun je nejvzdálenější planeta – světlo ze Slunce k němu letí přes čtyři hodiny. Fouká na něm nejsilnější vítr ve Sluneční soustavě.' },
+    ],
+    otazky: [
+      ['Která planeta je největší?', 'Jupiter', 'Saturn', 'Země', 'Neptun'],
+      ['Která planeta je nejblíž Slunci?', 'Merkur', 'Venuše', 'Mars', 'Země'],
+      ['Která planeta je nejteplejší?', 'Venuše', 'Merkur', 'Mars', 'Jupiter'],
+      ['Kolik planet obíhá kolem Slunce?', 'osm', 'sedm', 'devět', 'dvanáct'],
+      ['Proč je Mars červený?', 'má rezavý prach', 'je na něm láva', 'je moc horký', 'svítí na něj Slunce'],
+    ],
+  },
 ];
 
 const zamichej = (pole) => {
@@ -313,6 +353,7 @@ export class Skola {
     this.otevreno = false;
     this.panel.hidden = true;
     document.body.classList.remove('vyprava-otevrena');
+    this.api.onZavreno?.();
   }
 
   obrazovka(...obsah) {
@@ -374,7 +415,9 @@ export class Skola {
       this.map.setProjection({ type: 'mercator' });
       this.mercator = true;
     }
-    this.map.flyTo({ ...z.pohled, pitch: 0, bearing: 0, offset: this.api.posun(), duration: 2200 });
+    this.api.rezim?.(z);
+    const zoom = this.api.zoomProSirku && !z.mercator ? this.api.zoomProSirku(z.pohled.zoom, z.pohled.center[1]) : z.pohled.zoom;
+    this.map.flyTo({ ...z.pohled, zoom, pitch: 0, bearing: 0, offset: this.api.posun(), duration: 2200 });
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${l.ikona} ${l.nazev}`), h('span', { class: 'kviz-body' }, `${this.krok + 1} / ${l.zastavky.length}`)),
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / (l.zastavky.length + 1)) * 100}%` })),
@@ -394,6 +437,7 @@ export class Skola {
 
   otazky() {
     this.uklid();
+    this.api.rezim?.(null);
     ztlum();
     this.poradi = 0;
     this.spravne = 0;
@@ -447,7 +491,8 @@ export class Skola {
       h('div', { class: 'kviz-tlacitka' },
         dalsiLekce ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start(dalsiLekce) }, `Další lekce: ${dalsiLekce.nazev}`) : null,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce')));
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce')),
+      this.api.coDal?.(l.id));
     if (hvezdy === 3) {
       mluv('Výborně, máš to celé!');
       oslava();

@@ -1,77 +1,49 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=216e1eb6';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=c7f834b9';
+import { OBJEVUJ } from './objevuj.js?v=c7f834b9';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01b';
+export const NOVINKY_ID = '2026-12-01c';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
-const SKUPINY = [
-  {
-    nazev: '🔎 Objevuj', polozky: [
-      ['🔍', 'Hledání', 'Napiš stát, město, řeku, horu, hrad nebo jídlo – poradí si i s překlepem a s „Anglie“ nebo „Amerika“.', 'hledani'],
-      ['🗺️', 'Karta státu', 'Klepni na stát na glóbu: vlajka, hymna, pozdrav, anglický název, typické jídlo, svátek, počasí…', null],
-      ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po Vltavě, k sedmi divům nebo do Alp a Himálaje ve 3D.', 'vypravy'],
-      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí, kolik je tam hodin a co si zabalit.', 'cesta'],
-      ['📍', 'Kde jsem?', 'Ukáže, kde právě jsi, jak vysoko, kdy u tebe vychází Slunce a kde jsou protinožci.', 'kdeJsem'],
-      ['🧩', 'Vrstvy', 'Zvířata, památky UNESCO, rekordy Země, jídla světa, hrady a zámky, počasí, krajiny a další.', 'vrstvy'],
-    ],
-  },
-  {
-    nazev: '🎓 Uč se', polozky: [
-      ['🏫', 'Škola', 'Krátké lekce podle učiva vlastivědy a zeměpisu – s ukázkou na glóbu a otázkami na konec.', 'skola'],
-      ['☀️', 'Otázka dne', 'Každý den jedna nová otázka a přehled svátků ve světě. Sbírej sérii dní v řadě.', 'den'],
-      ['🎯', 'Kvíz', 'Státy, města, vlajky, řeky, hymny, obrysy, jídla, anglické názvy, Česko… I pro celou rodinu.', 'kviz'],
-    ],
-  },
-  {
-    nazev: '🎲 Hraj', polozky: [
-      ['🃏', 'Pexeso', 'Vlajky a státy, státy a hlavní města, nebo česky a anglicky – sám, nebo ve dvou.', 'pexeso'],
-      ['🎴', 'Kvarteto států', 'Karetní hra proti počítači: přebij ho rozlohou, obyvateli nebo horami.', 'kvarteto'],
-      ['🧩', 'Skládačka', 'Přetáhni obrys státu nebo kraje Česka na jeho místo na glóbu.', 'skladacka'],
-    ],
-  },
-  {
-    nazev: '⏳ Čas a vesmír', polozky: [
-      ['🏛️', 'Mapy minulosti', 'Jak vypadal svět za Římanů, za Karla IV. nebo v roce 1918.', 'dejiny'],
-      ['🦖', 'Pravěká Země', 'Pangea, dinosauři a kam se pevniny za miliony let posunuly.', 'pravek'],
-      ['🪐', 'Sluneční soustava', 'Proměň glóbus v Měsíc, Mars, Jupiter, Saturn nebo jinou planetu.', 'planety'],
-      ['🌓', 'Den a noc', 'Kde je teď noc a stroj času, který ukáže roční období.', 'noc'],
-      ['📅', 'Kalendář svátků', 'Co se kde slaví – Vánoce na pláži, svátek barev, svátek světel…', 'kalendar'],
-    ],
-  },
-  {
-    nazev: '🛂 Sbírej a tvoř', polozky: [
-      ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a deník míst, kde jsi byl/a nebo kam chceš.', 'pas'],
-      ['📏', 'Měření', 'Změř vzdálenost mezi dvěma místy. V kartě státu jde porovnat jeho skutečnou velikost.', 'mereni'],
-      ['🖨️', 'Tisk', 'Vytiskni slepou mapu nebo pracovní list z toho, co je zrovna vidět na glóbu.', 'tisk'],
-      ['⤓', 'Mapy ke stažení', 'Hotové mapy světadílů a Česka k tisku – i slepé.', 'stahovani'],
-    ],
-  },
-  {
-    nazev: '👪 Pro rodiče', polozky: [
-      ['👪', 'Přehled a vlastní kvíz', 'Jak se dítěti daří, co se plete, a kvíz na míru (třeba státy EU na test).', 'rodice'],
-      ['📥', 'Bez internetu', 'V panelu Vrstvy jde glóbus uložit do zařízení – pak funguje i offline.', 'vrstvy'],
-    ],
-  },
-];
+// Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
+const JAK_NA_TO = {
+  nazev: '👆 Jak na to', polozky: [
+    ['👆', 'Ovládání glóbu', 'Otáčej prstem, přibližuj dvěma prsty nebo kolečkem myši. Klepni na stát, město, řeku nebo horu a ukáže se karta.', null],
+    ['⬆️', 'Pohled shora', 'Když se mapa naklopí nebo pootočí, tlačítko „⬆️ Pohled shora“ ji srovná. Naklápět jde jen ve 3D horách.', null],
+    ['🔍', 'Hledání', 'Stát, město, řeka, hora, hrad, jídlo – ale i planeta, dinosaurus nebo rok v dějinách. Poradí si i s překlepem.', 'hledani'],
+    ['🗺️', 'Karta státu', 'Vlajka, hymna, pozdrav, jídlo, svátek, počasí, porovnání s Českem – a jak tu vypadal svět v minulosti.', null],
+    ['🧩', 'Vrstvy', 'Co je na mapě vidět: zvířata, UNESCO, rekordy, hrady, časová pásma, podklad satelit nebo 3D hory.', 'vrstvy'],
+    ['🌍', 'Zpět na Zemi', 'Z Měsíce, pravěku nebo minulosti vede zpátky vždy tlačítko „🌍 Zpět“ v horním panelu (nebo klávesa Esc).', null],
+  ],
+};
+const PRO_RODICE = {
+  nazev: '👪 Pro rodiče', polozky: [
+    ['👪', 'Přehled a vlastní kvíz', 'Jak se dítěti daří, co se plete, a kvíz na míru (třeba státy EU na test).', 'rodice'],
+    ['📅', 'Kalendář svátků', 'Co se kde slaví – Vánoce na pláži, svátek barev, svátek světel…', 'kalendar'],
+    ['📥', 'Bez internetu', 'V panelu Vrstvy jde glóbus uložit do zařízení – pak funguje i offline.', 'vrstvy'],
+  ],
+};
+const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
-  ['🛰️', 'Satelitní hádanka', 'Poznej stát podle pohledu z vesmíru – pyramidy, Uluru, Machu Picchu nebo Pražský hrad.', 'kvizSatelit'],
-  ['🤝', 'Kvízy Sousedé a Jazyky', 'Kdo s kým sousedí a kde se mluví maďarsky, japonsky nebo svahilsky.', 'kvizSousede'],
-  ['🌋', 'Výpravy Sopky a Největší řeky', 'Od Vesuvu po Krakatou a od Nilu po Dunaj.', 'vypravy'],
-  ['🏫', 'Tři nové lekce', 'Oceány a moře, Polární kraje a Lidé na Zemi.', 'skola'],
-  ['⚖️', 'Porovnání dvou států', 'V kartě státu „Porovnat s…“ – rozloha, obyvatelé i hory vedle sebe.', null],
-  ['🗺️', 'Moje státy na glóbu a diplom', 'V pasu: objevené státy zeleně na glóbu a diplom cestovatele k vytištění.', 'pas'],
-  ['🎤', 'Hledání hlasem', 'Klepni na mikrofon v hledání a řekni, co chceš najít.', 'hledani'],
-  ['🏳️', 'Vlajky a roční období', 'V kartě státu zajímavost o vlajce a jaké je tam teď roční období.', null],
-  ['🍽️', 'Další jídla a svátky', 'Maté, dolma, kulen… a Den svatého Ondřeje nebo Den krále.', 'jidla'],
+  ['🚀', 'Objevuj', 'Všechno, co glóbus umí, na jednom místě – velké tlačítko vlevo dole. A na konci výprav, lekcí a kvízů „Co dál?“.', 'objevuj'],
+  ['⏳', 'Výprava Cesta časem po Česku', 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu – na mapách minulosti.', 'vypravaCas'],
+  ['🚀', 'Výprava Na Měsíc a na Mars', 'Apollo 11, kráter Tycho, Olympus Mons a Perseverance – Měsíc a Mars teď mají ostré snímky NASA.', 'vypravaVesmir'],
+  ['🕰️', 'Stát v minulosti', 'V kartě státu „V minulosti“: komu tu patřila země. V mapách minulosti zase „Dnes je tu…“ a dnešní hranice.', null],
+  ['🎯', 'Kvízy Mapy minulosti a Planety', 'Která říše svítí žlutě v roce 1914? Poznáš planetu podle povrchu?', 'kvizDejiny'],
+  ['🏞️', 'Rekordy podle skutečného tvaru', 'Nil, Amazonka nebo Vltava se počítají kdekoli na toku a po odpovědi se celé rozsvítí.', 'kvizRekordy'],
+  ['🏫', 'Dvě nové lekce', 'Jak se měnila mapa Evropy a Sluneční soustava.', 'skola'],
+  ['🔍', 'Čitelnější mapa zblízka', 'Barvy se zblízka ztlumí, přibude satelit, silnice a obce. Nakloněnou mapu srovná ⬆️ Pohled shora.', null],
+  ['🦕', 'Česko v pravěku', 'Značka ukáže, kde leželo dnešní Česko před miliony let – z dinosaurů v kvízu se jde rovnou do pravěku.', 'pravek'],
+  ['🧑‍🚀', 'Nové odznaky a razítka', 'Astronaut, Cestovatel časem, Historik a Hvězdář – a razítka z vesmíru a z minulosti v pasu.', 'pas'],
 ];
 const NEDAVNO = [
-  ['🎲', 'Náhodný stát', 'V hledání.', 'hledani'], ['🏰', 'Výprava po hradech', 'Karlštejn, Hluboká…', 'vypravaHrady'],
-  ['🎉', 'Kvíz Svátky světa', 'Kde se co slaví.', 'kvizSvatky'], ['🧩', 'Největší státy', 'Skládačka.', 'skladacka'],
-  ['🔊', 'Zvuky a větší písmo', 'V nápovědě dole.', null], ['🏅', 'Postup u odznaků', 'V pasu.', 'pas'],
-  ['🎴', 'Pexeso s jídly', 'Jídlo + stát.', 'pexeso'], ['🌍', 'Karta státu', 'Od Prahy, pořadí, moře.', null],
+  ['🛰️', 'Satelitní hádanka', 'Kvíz.', 'kvizSatelit'], ['🤝', 'Sousedé a Jazyky', 'Kvízy.', 'kvizSousede'],
+  ['🌋', 'Výprava Sopky', 'Od Vesuvu po Krakatou.', 'vypravy'], ['🏫', 'Oceány a polární kraje', 'Lekce.', 'skola'],
+  ['⚖️', 'Porovnání států', 'V kartě státu.', null], ['🗺️', 'Diplom cestovatele', 'V pasu.', 'pas'],
+  ['🎤', 'Hledání hlasem', 'Mikrofon v hledání.', 'hledani'], ['🍽️', 'Další jídla a svátky', 'Maté, dolma…', 'jidla'],
 ];
 
 function hlava(nadpis, popis) {

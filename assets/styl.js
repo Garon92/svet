@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=216e1eb6';
+export const VERZE_DAT = '?v=c7f834b9';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -60,11 +60,16 @@ export const SVETADILY_BARVY = {
 };
 const KONT_BARVA = ['match', ['get', 'kont'], ...Object.entries(SVETADILY_BARVY).flat(), '#999999'];
 // Stav v kvízu (feature-state „kviz“). Pozor: `match` nad feature-state MapLibre 6 neumí – proto `case` a `==`.
+// 8) Barevné plochy se při přiblížení postupně zeslabí (až zmizí) – přiblížená mapa pod nimi zůstane čitelná.
+// `hodnota` je číslo nebo výraz (podle stavu prvku); od zoomu `od` do `do_` klesne na `zbytek` × hodnota.
+const nasob = (hodnota, k) => (typeof hodnota === 'number' ? hodnota * k : ['*', hodnota, k]);
+export const slabne = (hodnota, od = 3.5, do_ = 7, zbytek = 0) => ['interpolate', ['linear'], ['zoom'], od, hodnota, do_, nasob(hodnota, zbytek)];
+export const BIOMY_PRUHLEDNOST = slabne(0.62, 3.5, 7);
 const kvizJe = (hodnota) => ['==', ['feature-state', 'kviz'], hodnota];
 const KVIZ_ZNACENY = ['any', kvizJe('spravne'), kvizJe('spatne'), kvizJe('cil'), kvizJe('zadani')];
 const KVIZ_BARVA = ['case', kvizJe('spravne'), '#2fbf63', kvizJe('spatne'), '#ff5a4a', kvizJe('cil'), '#ffc531', kvizJe('zadani'), '#3d9bff', '#000000'];
 const kvizPlocha = (id, source) => [
-  { id: `${id}-plocha`, type: 'fill', source, paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': ['case', KVIZ_ZNACENY, 0.6, 0] } },
+  { id: `${id}-plocha`, type: 'fill', source, paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': slabne(['case', KVIZ_ZNACENY, 0.6, 0], 5, 9, 0.5) } },
   { id: `${id}-obrys`, type: 'line', source, layout: { 'line-join': 'round' }, paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, 3, 0] } },
 ];
 const kvizCara = (id, source, sirka = 5.5, pruhledna = 1) => ({
@@ -206,6 +211,21 @@ function podrobnaVrstvy() {
   ];
 }
 
+// Politická mapa po přiblížení (online): zástavba, silnice, železnice a názvy obcí z OpenStreetMap – ať není prázdná.
+export const POLITICKA_DETAIL = [];
+const DETAIL_OD = { zastavba: 7, 'silnice-obrys': 6.5, silnice: 6.5, zeleznice: 9, mista: 7.5 };
+function politickaDetail(podrobna) {
+  POLITICKA_DETAIL.length = 0;
+  return podrobna.filter((v) => DETAIL_OD[v.id.slice(9)] != null).map((v) => {
+    const id = v.id.replace('podrobna-', 'politicka-');
+    POLITICKA_DETAIL.push(id);
+    const kopie = { ...v, id, minzoom: Math.max(v.minzoom || 0, DETAIL_OD[v.id.slice(9)]), layout: { ...v.layout, visibility: 'none' } };
+    // Velká města má glóbus vlastní (s tečkou) – z OpenStreetMap jen menší obce, ať nejsou názvy dvakrát.
+    if (id === 'politicka-mista') kopie.filter = ['match', ['get', 'class'], ['town', 'village', 'suburb', 'hamlet'], true, false];
+    return kopie;
+  });
+}
+
 // ---------------------------------------------------------------- styl
 export function vytvorStyl() {
   const sources = {
@@ -279,13 +299,14 @@ export function vytvorStyl() {
   for (const [id, p] of Object.entries(PODKLADY)) if (p.zdroj) sources[`podklad-${id}`] = p.zdroj;
   PODROBNA_VRSTVY.length = 0;
 
+  const podrobna = podrobnaVrstvy();
   const layers = [
     { id: 'pozadi', type: 'background', paint: { 'background-color': '#0b1d33' } },
     ...Object.entries(PODKLADY).filter(([, p]) => p.zdroj).map(([id]) => ({
       id: `podklad-${id}`, type: 'raster', source: `podklad-${id}`, layout: vis(id === 'satelit'),
       paint: { 'raster-fade-duration': 200, ...(id === 'satelit' ? { 'raster-saturation': 0.08 } : {}) },
     })),
-    ...podrobnaVrstvy(),
+    ...podrobna,
     // Politická mapa: pastelové státy + jemný stínovaný reliéf.
     { id: 'politicka-staty', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': PASTEL, 'fill-antialias': false } },
     { id: 'politicka-jezera', type: 'fill', source: 'jezera', layout: vis(false), paint: { 'fill-color': '#a8d5f2' } },
@@ -294,16 +315,17 @@ export function vytvorStyl() {
       id: 'politicka-relief', type: 'hillshade', source: 'dem-stin', layout: vis(false),
       paint: { 'hillshade-exaggeration': 0.32, 'hillshade-shadow-color': 'rgba(70,52,30,0.55)', 'hillshade-highlight-color': 'rgba(255,255,255,0.25)', 'hillshade-accent-color': 'rgba(70,52,30,0.2)' },
     },
-    { id: 'svetadily-barvy', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': KONT_BARVA, 'fill-opacity': 0.42 } },
-    { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'] } },
+    ...politickaDetail(podrobna),
+    { id: 'svetadily-barvy', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': KONT_BARVA, 'fill-opacity': slabne(0.42) } },
+    { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'], 'fill-opacity': slabne(1, 4, 7.5) } },
     // Přírodní krajiny (biomy) a teplotní pásy.
-    { id: 'biomy-plochy', type: 'fill', source: 'biomy', layout: vis(false), paint: { 'fill-color': ['get', 'barva'], 'fill-opacity': 0.62, 'fill-antialias': false } },
+    { id: 'biomy-plochy', type: 'fill', source: 'biomy', layout: vis(false), paint: { 'fill-color': ['get', 'barva'], 'fill-opacity': BIOMY_PRUHLEDNOST, 'fill-antialias': false } },
     // Mapy minulosti: státy vybarvené tak, aby sousedé měli jinou barvu; velké říše čárkovaně.
     {
       id: 'dejiny-plochy', type: 'fill', source: 'dejiny', filter: ['has', 'c'],
       paint: {
         'fill-color': ['match', ['get', 'c'], 0, '#e9b9a6', 1, '#b7d7a8', 2, '#f3d58b', 3, '#a9c7e8', 4, '#d7b4d9', 5, '#f2b880', 6, '#c9dca0', '#d9d0c0'],
-        'fill-opacity': 0.78,
+        'fill-opacity': slabne(0.78, 4.5, 8, 0.4),
       },
     },
     { id: 'dejiny-hranice', type: 'line', source: 'dejiny', filter: ['has', 'c'], paint: { 'line-color': 'rgba(70, 45, 25, 0.75)', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } },
@@ -312,18 +334,23 @@ export function vytvorStyl() {
       id: 'tema-plochy', type: 'fill', source: 'staty', layout: vis(false),
       paint: {
         'fill-color': ['to-color', ['coalesce', ['feature-state', 'tema'], 'rgba(0,0,0,0)']],
-        'fill-opacity': ['case', ['!=', ['feature-state', 'tema'], null], 0.84, 0],
+        'fill-opacity': slabne(['case', ['!=', ['feature-state', 'tema'], null], 0.84, 0]),
       },
     },
     {
       id: 'dejiny-risse', type: 'line', source: 'dejiny', filter: ['has', 'risse'], layout: { 'line-join': 'round' },
       paint: { 'line-color': '#7a1f1f', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.4, 5, 2.6], 'line-dasharray': [2, 1.4] },
     },
+    // Vybraný stát z minulosti (z karty dnešního státu) – žlutý obrys.
+    {
+      id: 'dejiny-vyber', type: 'line', source: 'dejiny', filter: ['==', ['get', 'id'], -1], layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#ffd84d', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.5, 6, 5] },
+    },
     {
       id: 'pasy-plochy', type: 'fill', source: 'pasy', layout: vis(false),
-      paint: { 'fill-color': ['match', ['get', 'pas'], 'tropicky', '#ff7a45', 'mirny', '#58c26a', '#7cc3ff'], 'fill-opacity': 0.26, 'fill-antialias': false },
+      paint: { 'fill-color': ['match', ['get', 'pas'], 'tropicky', '#ff7a45', 'mirny', '#58c26a', '#7cc3ff'], 'fill-opacity': slabne(0.26), 'fill-antialias': false },
     },
-    { id: 'pohori-plochy', type: 'fill', source: 'pohori', layout: vis(false), filter: ['!=', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
+    { id: 'pohori-plochy', type: 'fill', source: 'pohori', layout: vis(false), filter: ['!=', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': slabne(0.16, 5, 8) } },
     { id: 'pohori-plochy-cz', type: 'fill', source: 'pohori', maxzoom: 5, layout: vis(false), filter: ['==', ['get', 'cz'], 1], paint: { 'fill-color': '#9a6b3f', 'fill-opacity': 0.16 } },
     // Pohoří Česka: rozmazaný pruh podél hřebene (v OSM jsou jen osy, ne obrysy).
     {
@@ -333,15 +360,15 @@ export function vytvorStyl() {
     },
     {
       id: 'cz-chranene-plochy', type: 'fill', source: 'cz-chranene', minzoom: 5, layout: vis(false),
-      paint: { 'fill-color': ['match', ['get', 'druh'], 'np', '#2fae55', '#8fd16a'], 'fill-opacity': ['match', ['get', 'druh'], 'np', 0.24, 0.14] },
+      paint: { 'fill-color': ['match', ['get', 'druh'], 'np', '#2fae55', '#8fd16a'], 'fill-opacity': slabne(['match', ['get', 'druh'], 'np', 0.24, 0.14], 9, 12, 0.3) },
     },
     {
       id: 'cz-chranene-obrys', type: 'line', source: 'cz-chranene', minzoom: 5, layout: vis(false),
       paint: { 'line-color': ['match', ['get', 'druh'], 'np', '#36c46a', '#a2dd7a'], 'line-width': ['match', ['get', 'druh'], 'np', 1.8, 1.1], 'line-dasharray': [3, 2] },
     },
-    { id: 'jezera-plochy', type: 'fill', source: 'jezera', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': 0.35 } },
+    { id: 'jezera-plochy', type: 'fill', source: 'jezera', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': slabne(0.35, 6, 9) } },
     { id: 'jezera-obrys', type: 'line', source: 'jezera', layout: vis(false), paint: { 'line-color': '#7fd3ff', 'line-width': zoomSize(1, 0.4, 6, 1.1) } },
-    { id: 'cz-vody', type: 'fill', source: 'cz-vody', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': 0.55 } },
+    { id: 'cz-vody', type: 'fill', source: 'cz-vody', layout: vis(false), paint: { 'fill-color': '#7cc4f0', 'fill-opacity': slabne(0.55, 9, 12, 0.2) } },
     {
       id: 'reky-cary', type: 'line', source: 'reky', layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
       paint: {
@@ -370,23 +397,23 @@ export function vytvorStyl() {
     // Kraje: neviditelná plocha pro klikání a zvýraznění vybraného kraje.
     {
       id: 'cz-kraje-plocha', type: 'fill', source: 'cz-kraje', minzoom: 4.5, layout: vis(false),
-      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0] },
+      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0], 8, 11, 0.25) },
     },
     // Moje objevené státy z pasu (feature-state „objeveno“ nastavuje app.js).
     {
       id: 'pas-objevene', type: 'fill', source: 'staty', layout: vis(false),
-      paint: { 'fill-color': '#5fd48a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'objeveno'], false], 0.45, 0] },
+      paint: { 'fill-color': '#5fd48a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'objeveno'], false], 0.45, 0]) },
     },
     {
       id: 'stat-vyber-plocha', type: 'fill', source: 'staty',
-      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.22, ['boolean', ['feature-state', 'hover'], false], 0.1, 0] },
+      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'vybrany'], false], 0.22, ['boolean', ['feature-state', 'hover'], false], 0.1, 0], 4, 7, 0.25) },
     },
     {
       id: 'stat-vyber', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
       paint: { 'line-color': '#ffcf5a', 'line-width': ['case', ['boolean', ['feature-state', 'vybrany'], false], 2.6, ['boolean', ['feature-state', 'hover'], false], 1.4, 0] },
     },
     // Noc: stín tam, kde právě nesvítí slunce (počítá assets/zive.js).
-    { id: 'noc', type: 'fill', source: 'noc', layout: vis(false), paint: { 'fill-color': '#020817', 'fill-opacity': ['match', ['get', 'stupen'], 0, 0.28, 1, 0.16, 0.12], 'fill-antialias': false } },
+    { id: 'noc', type: 'fill', source: 'noc', layout: vis(false), paint: { 'fill-color': '#020817', 'fill-opacity': slabne(['match', ['get', 'stupen'], 0, 0.28, 1, 0.16, 0.12], 4, 8, 0.5), 'fill-antialias': false } },
     // Kvíz: zeleně správně, červeně špatně, žlutě hledané místo.
     ...kvizPlocha('kviz', 'staty'),
     ...kvizPlocha('kviz-pohori', 'pohori'),
@@ -705,7 +732,14 @@ export function vytvorStyl() {
         'text-anchor': 'bottom', 'text-offset': [0, -0.9],
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(120,60,0,0.95)', 'text-halo-width': 2 },
     },
-    { id: 'kviz-pomoc-cara', type: 'line', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [2, 2] } },
+    // Tvar rekordu po odpovědi (celá řeka, stát, poušť…) – žlutě, pod čárou od kliknutí.
+    {
+      id: 'kviz-pomoc-tvar-plocha', type: 'fill', source: 'kviz-pomoc',
+      filter: ['all', ['==', ['get', 'druh'], 'tvar'], ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]]],
+      paint: { 'fill-color': '#ffd84d', 'fill-opacity': 0.3 },
+    },
+    { id: 'kviz-pomoc-tvar', type: 'line', source: 'kviz-pomoc', filter: ['==', ['get', 'druh'], 'tvar'], paint: { 'line-color': '#ffd84d', 'line-width': zoomSize(1, 2.5, 6, 4.5) } },
+    { id: 'kviz-pomoc-cara', type: 'line', source: 'kviz-pomoc', filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!=', ['get', 'druh'], 'tvar']], paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [2, 2] } },
     // Počasí teď u hlavních měst (Česko má přednost, ať je vidět u nás).
     {
       id: 'pocasi-ikony', type: 'symbol', source: 'pocasi',
@@ -808,7 +842,7 @@ export function vytvorStyl() {
     },
     {
       id: 'kviz-pomoc-body', type: 'circle', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'Point'],
-      paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'druh'], 'cil', '#2fbf63', '#ff5a4a'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
+      paint: { 'circle-radius': 7, 'circle-color': ['match', ['get', 'druh'], ['cil', 'klik-ok'], '#2fbf63', '#ff5a4a'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5 },
     },
   );
 

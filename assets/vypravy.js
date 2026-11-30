@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=216e1eb6';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=c7f834b9';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -125,7 +125,7 @@ export const VYPRAVY = [
       { nadpis: 'Havaj', bod: [-155.2868, 19.4211], zoom: 10, wiki: 'Kilauea', text: 'Havajské ostrovy postavily sopky uprostřed Tichého oceánu. Kilauea patří k nejčinnějším sopkám světa – její láva teče až do moře a ostrov tak roste.' },
       { nadpis: 'Fudži', bod: [138.7275, 35.3606], zoom: 10, wiki: 'Fudži', text: 'Fudži je nejvyšší hora Japonska (3 776 m) a spící sopka – naposledy vybuchla v roce 1707.' },
       { nadpis: 'Krakatoa', bod: [105.423, -6.102], zoom: 11, wiki: 'Krakatoa', text: 'Výbuch Krakatoy v Indonésii v roce 1883 byl tak hlasitý, že ho slyšeli lidé skoro 5 000 km daleko. Dnes z moře roste nová sopka – Anak Krakatau, Dítě Krakatoy.' },
-      { nadpis: 'Ohnivý kruh', bod: [-165, 8], zoom: 1.6, wiki: 'Ohnivý kruh', text: 'Kolem Tichého oceánu se táhne Ohnivý kruh: leží v něm většina sopek světa a Země se tu třese nejčastěji. Zemětřesení z posledního týdne si můžeš zapnout ve Vrstvách (Živá Země).' },
+      { nadpis: 'Ohnivý kruh', bod: [-165, 8], zoom: 1.6, wiki: 'Ohnivý kruh', vrstvy: ['zemetreseni'], text: 'Kolem Tichého oceánu se táhne Ohnivý kruh: leží v něm většina sopek světa a Země se tu třese nejčastěji. Barevné kroužky jsou skutečná zemětřesení z posledních 7 dní – podívej, jak lemují okraje zemských desek.' },
     ],
   },
   {
@@ -224,6 +224,35 @@ export const VYPRAVY = [
       { nadpis: 'Návrat na základnu', bod: [-163.7, -78.5], zoom: 4, pres: [[-170, -84]], wiki: 'Fram', text: '25. ledna 1912 se všech pět mužů vrátilo zdraví zpátky do Framheimu. Cesta k pólu a zpět jim trvala 99 dní.' },
     ],
   },
+  {
+    id: 'cas-cesko', nazev: 'Cesta časem po Česku', ikona: '⏳',
+    popis: 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu a dnešnímu Česku – na mapách minulosti.',
+    kroky: [
+      { nadpis: 'Římané a Germáni', dejiny: 117, bod: [16.6, 48.9], zoom: 4.4, wiki: 'Římská říše', text: 'Za císaře Trajána sahala Římská říše až k Dunaji. U Mušova na jižní Moravě stávala římská vojenská stanice. Na našem území tehdy žili germánští Markomani a Kvádové – v mapě tu proto žádný stát není.' },
+      { nadpis: 'Velká Morava', dejiny: 880, bod: [17.08, 48.8], zoom: 4.8, wiki: 'Velkomoravská říše', text: 'Za knížete Svatopluka byla Velkomoravská říše nejmocnějším slovanským státem. Jedním z jejích center bylo hradiště Mikulčice. Konstantin a Metoděj sem přinesli slovanské písmo – hlaholici.' },
+      { nadpis: 'Král železný a zlatý', dejiny: 1270, bod: [15.2, 48.6], zoom: 3.9, wiki: 'Přemysl Otakar II.', text: 'Přemysl Otakar II. vládl od Krkonoš až k Jadranu. Říkali mu král železný – pro sílu jeho vojska – a zlatý – pro bohatství ze stříbrných dolů.' },
+      { nadpis: 'Karel IV.', dejiny: 1378, bod: [14.42, 50.09], zoom: 4.6, wiki: 'Karel IV.', text: 'Karel IV. byl českým králem a římským císařem. Praha patřila k největším městům Evropy – založil tu univerzitu a Nové Město a začal stavět Karlův most.' },
+      { nadpis: 'Třicetiletá válka', dejiny: 1648, bod: [14.4, 50.09], zoom: 4.2, wiki: 'Třicetiletá válka', text: 'Válka začala roku 1618 v Praze a trvala třicet let. Skončila Vestfálským mírem v roce 1648. České země pak zůstaly součástí habsburské monarchie.' },
+      { nadpis: 'Bitva tří císařů', dejiny: 1812, bod: [16.76, 49.13], zoom: 4.4, wiki: 'Bitva u Slavkova', text: 'Roku 1805 porazil Napoleon u Slavkova u Brna rakouského a ruského císaře. České země tehdy patřily do Rakouského císařství.' },
+      { nadpis: 'Rakousko-Uhersko', dejiny: 1914, bod: [16.37, 48.21], zoom: 4, wiki: 'Rakousko-Uhersko', text: 'Naše země byly součástí Rakouska-Uherska s hlavním městem Vídní. V létě 1914 začala první světová válka.' },
+      { nadpis: 'Československo', dejiny: 1925, bod: [19, 49], zoom: 4.3, wiki: 'Československo', text: '28. října 1918 vzniklo Československo – od Chebu až po Podkarpatskou Rus. Jeho prvním prezidentem byl Tomáš Garrigue Masaryk.' },
+      { nadpis: 'Za železnou oponou', dejiny: 1960, bod: [14.42, 50.09], zoom: 3.4, wiki: 'Železná opona', text: 'Po druhé světové válce ovládli Československo komunisté a Sovětský svaz. Hranici na západ hlídala železná opona – ostnaté dráty a strážní věže.' },
+      { nadpis: 'Česko', dejiny: 1993, bod: [15.4, 49.8], zoom: 4.8, wiki: 'Rozdělení Československa', text: '1. ledna 1993 se Československo pokojně rozdělilo na Česko a Slovensko. Od roku 2004 jsou obě země v Evropské unii.' },
+    ],
+  },
+  {
+    id: 'vesmir', nazev: 'Na Měsíc a na Mars', ikona: '🚀',
+    popis: 'Z mysu Canaveral za Apollem 11 na Měsíc a pak na Mars – k největší sopce, obřímu kaňonu a vozítku Perseverance.',
+    kroky: [
+      { nadpis: 'Start z Floridy', bod: [-80.6, 28.57], zoom: 8, wiki: 'Apollo 11', text: '16. července 1969 odsud odstartovala obří raketa Saturn V s lodí Apollo 11. K Měsíci, vzdálenému asi 384 000 km, letěla tři dny.' },
+      { nadpis: 'Přistání v Moři klidu', planeta: 'mesic', bod: [23.473, 0.674], zoom: 5, wiki: 'Neil Armstrong', text: '20. července 1969 přistál modul Eagle v Moři klidu. Neil Armstrong jako první člověk vstoupil na Měsíc, po něm Buzz Aldrin.' },
+      { nadpis: 'Kráter Tycho', planeta: 'mesic', bod: [-11.36, -43.31], zoom: 4.6, wiki: 'Tycho (kráter)', text: 'Kráter Tycho je široký asi 85 km. Světlé paprsky, které z něj vybíhají, uvidíš ze Země i obyčejným dalekohledem.' },
+      { nadpis: 'Poslední lidé na Měsíci', planeta: 'mesic', bod: [30.77, 20.19], zoom: 5.5, wiki: 'Apollo 17', text: 'V prosinci 1972 tu byli zatím poslední lidé na Měsíci. Jezdili po něm elektrickým vozítkem a sbírali kameny.' },
+      { nadpis: 'Olympus Mons', planeta: 'mars', bod: [-133.8, 18.65], zoom: 3.6, wiki: 'Olympus Mons', text: 'Olympus Mons je největší sopka ve Sluneční soustavě – asi 22 km vysoká, víc než dvakrát vyšší než Mount Everest. Kdyby stála v Evropě, zakryla by celé Česko.' },
+      { nadpis: 'Valles Marineris', planeta: 'mars', bod: [-59.2, -13.9], zoom: 3.3, wiki: 'Valles Marineris', text: 'Obří soustava kaňonů – dlouhá přes 4 000 km a hluboká až 7 km. Na Zemi by se táhla přes celou Evropu.' },
+      { nadpis: 'Vozítko Perseverance', planeta: 'mars', bod: [77.45, 18.44], zoom: 6, wiki: 'Perseverance', text: 'V kráteru Jezero kdysi opravdu bylo jezero. Od roku 2021 tu jezdí vozítko Perseverance a hledá stopy dávného života. Přivezlo i helikoptéru Ingenuity.' },
+    ],
+  },
 ];
 
 const PRAZDNE = { type: 'FeatureCollection', features: [] };
@@ -277,6 +306,7 @@ export class Vypravy {
   }
 
   otevri() {
+    this.api.onOtevri?.();
     this.otevrena = true;
     this.panel.hidden = false;
     document.body.classList.add('vyprava-otevrena');
@@ -284,7 +314,10 @@ export class Vypravy {
   }
 
   zavri() {
+    const byla = this.otevrena;
     this.drzObrazovku(false);
+    this.vratVrstvyKroku?.();
+    this.vratVrstvyKroku = null;
     this.stop();
     this.uklid();
     this.map.getSource('vyprava-trasa')?.setData(PRAZDNE);
@@ -294,6 +327,7 @@ export class Vypravy {
     this.otevrena = false;
     this.panel.hidden = true;
     document.body.classList.remove('vyprava-otevrena');
+    if (byla) this.api.onZavreno?.();
   }
 
   obrazovka(...obsah) {
@@ -305,6 +339,9 @@ export class Vypravy {
   seznam() {
     this.stop();
     this.uklid();
+    this.vratVrstvyKroku?.();
+    this.vratVrstvyKroku = null;
+    if (this.otevrena) this.api.rezim?.(null);
     this.map.getSource('vyprava-trasa')?.setData(PRAZDNE);
     this.vratVrstvy?.();
     this.vratVrstvy = null;
@@ -380,7 +417,11 @@ export class Vypravy {
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? this.konec() : this.dalsi()) }, posledni ? 'Dokončit ✓' : 'Další ▶')),
       h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-zpet', onclick: () => this.seznam() }, '← Jiná výprava'));
 
-    this.map.flyTo({ center: k.bod, zoom: k.zoom, pitch: k.pitch ?? 0, bearing: k.bearing ?? 0, offset: this.api.posun(), duration: 4200 }); // při „omezeném pohybu“ v systému skočí rovnou
+    this.api.rezim?.(k);
+    this.vratVrstvyKroku?.();
+    this.vratVrstvyKroku = k.vrstvy ? this.api.zapniVrstvy(k.vrstvy) : null;
+    const zoom = this.api.zoomProSirku ? this.api.zoomProSirku(k.zoom, k.bod[1]) : k.zoom;
+    this.map.flyTo({ center: k.bod, zoom, pitch: k.pitch ?? 0, bearing: k.bearing ?? 0, offset: this.api.posun(), duration: 4200 }); // při „omezeném pohybu“ v systému skočí rovnou
     this.znacka = new maplibregl.Marker({ element: h('div', { class: 'kviz-pulz-obal', 'aria-hidden': 'true' }, h('div', { class: 'kviz-pulz' })) })
       .setLngLat(k.bod).addTo(this.map);
     if (k.reka) this.zvyrazniReku(k.reka);
@@ -456,7 +497,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')));
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
+      this.api.coDal?.(v.id));
   }
 
   // Řeka se zvýrazní žlutě (stejně jako v kvízu) – v Česku podrobná, jinde ze světové vrstvy.

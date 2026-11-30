@@ -1,6 +1,10 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
-import { h } from './dom.js?v=216e1eb6';
+import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
+import { h } from './dom.js?v=c7f834b9';
+
+// Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
+export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
 
 export const ERY_PRAVEK = [
   {
@@ -55,6 +59,8 @@ export class Pravek {
     if (!this.otevreno) return;
     this.otevreno = false;
     this.panel.hidden = true;
+    this.znackaCesko?.remove();
+    this.znackaCesko = null;
     this.map.getSource('pravek')?.setData(PRAZDNE);
     this.map.getSource('pravek-dino')?.setData(PRAZDNE);
     this.api.obnov();
@@ -81,14 +87,36 @@ export class Pravek {
     }
   }
 
+  // 📍 Značka „Tady je dnes Česko“ – kde Praha ležela v té době (pevniny se posouvají).
+  ukazCesko() {
+    const bod = CESKO_V_PRAVEKU[this.era.ma];
+    if (!bod) return;
+    if (!this.znackaCesko) {
+      const el = h('div', { class: 'pravek-cesko', title: 'Tady je dnes Česko' }, h('span', { 'aria-hidden': 'true' }, '📍'), h('strong', {}, 'Česko'));
+      this.znackaCesko = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(bod).addTo(this.map);
+    } else this.znackaCesko.setLngLat(bod);
+  }
+
+  kdeCesko() {
+    const bod = CESKO_V_PRAVEKU[this.era.ma];
+    if (!bod) return;
+    this.map.flyTo({ center: bod, zoom: Math.max(this.map.getZoom(), 2.6), pitch: 0, bearing: 0, duration: 1400 });
+    const sirka = Math.abs(Math.round(bod[1]));
+    const kde = sirka < 24 ? 'v teplých tropech u rovníku – jako dnes Sahara nebo Karibik' : sirka < 40 ? 'v teplém subtropickém pásu – jako dnes Středomoří' : 'v mírném pásu, kde je dnes';
+    this.zprava.textContent = this.era.ma
+      ? `Před ${this.era.ma} miliony let leželo území dnešního Česka asi na ${sirka}. rovnoběžce severní šířky – ${kde}. Dnes je na 50. rovnoběžce.`
+      : 'Dnes leží Česko na 50. rovnoběžce severní šířky.';
+  }
+
   vykresli() {
     const era = this.era;
     const i = ERY_PRAVEK.indexOf(era);
+    this.ukazCesko();
     this.zprava = h('p', { class: 'dejiny-text' }, era.text);
     this.panel.replaceChildren(...[
       h('div', { class: 'cas-hlava' },
         h('strong', {}, '🦖 Pravěká Země'), h('span', {}, era.ma ? `před ${era.ma} miliony let · ${era.obdobi}` : 'dnes'),
-        h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít pravěkou Zemi', onclick: () => this.api.onZavri() }, '×')),
+        h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít pravěkou Zemi a vrátit se do dneška', onclick: () => this.api.onZavri() }, '🌍 Zpět do dneška')),
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Doba' }, ...ERY_PRAVEK.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.ma),
       }, e.ma ? `${e.ma} mil. let` : 'dnes'))),
@@ -101,8 +129,17 @@ export class Pravek {
       }, `${f.properties.ikona} ${f.properties.n}`))) : null,
       h('div', { class: 'dejiny-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY_PRAVEK[i - 1].ma) }, '◀ Dřív'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.kdeCesko() }, '📍 Kde bylo Česko?'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY_PRAVEK.length - 1, onclick: () => this.ukaz(ERY_PRAVEK[i + 1].ma) }, 'Později ▶')),
       h('p', { class: 'dejiny-zdroj' }, 'Pevniny: GPlates, model Müller a kol. 2019 (EarthByte, CC BY 4.0) – podle toho, co dnes víme o pohybu zemských desek.')].filter(Boolean));
+  }
+
+  // Dinosaurus z hledání nebo z kvízu: přiletět k jeho nalezišti v té době a ukázat kartičku.
+  ukazDino(nazev) {
+    const f = this.dino.find((x) => x.properties.n === nazev);
+    if (!f) return;
+    this.map.flyTo({ center: f.geometry.coordinates, zoom: Math.max(this.map.getZoom(), 2.4), pitch: 0, bearing: 0, duration: 1400 });
+    this.api.karta(f.properties, this.era);
   }
 
   klik(e) {

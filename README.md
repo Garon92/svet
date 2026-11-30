@@ -6,10 +6,18 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 
 ## Co umí
 
+- **🚀 Objevuj** – rozcestník se vším, co glóbus umí, ve stejných skupinách jako nápověda (cestuj a poznávej, cestuj časem,
+  vesmír, živá Země a příroda, uč se a hraj, moje). Nový návštěvník dostane krátkého průvodce (4 bubliny, jde přeskočit)
+  a na konci výpravy, lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
+  režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc).
 - **3D glóbus** se satelitními snímky, který jde otáčet, přibližovat a naklánět (nebo přepnout na plochou mapu).
 - **Podklady:** satelit (Esri), politická mapa jako ve školním atlase (pastelové státy + stínovaný reliéf),
   **podrobná mapa s českými názvy** (OpenFreeMap – Vídeň, Mnichov, Drážďany až po vesnice a ulice),
   **včerejší snímek celé Země i s mraky** (NASA), přírodní Blue Marble a noční Země se světly měst.
+  Po přiblížení se rozmazané podklady (Včera, Přírodní, Noc) prolnou do ostrých satelitních snímků a politická mapa ukáže
+  silnice, zástavbu a obce z OpenStreetMap. Barevné vrstvy (světadíly, pásy, krajiny, vybraný stát, noc…) se při přiblížení
+  postupně ztlumí, ať je mapa pod nimi čitelná, a státy barví najednou jen jedna vrstva. Naklánět jde jen ve 3D horách
+  a nakloněnou nebo otočenou mapu srovná tlačítko **⬆️ Pohled shora**.
 - **České názvy** států, hlavních měst a 990 velkoměst (v Evropě od 150 000 obyvatel, jinde od milionu), moří a oceánů, řek, jezer, pohoří a hor (s výškou), pouští, nížin,
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
@@ -21,12 +29,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   nejvyšší hora, **anglický název** (i nahlas), **typické jídlo**, nejbližší **svátek** a **další svátky během roku**,
   **místní čas** (i rozdíl oproti nám), **srovnání s Českem** („Německo je 4,5× větší…“), **sousedé** (klikací),
   **hymna k přehrání** a úryvek z Wikipedie. Bez internetu karta řekne, proč chybí článek nebo nahrávka.
+  **🕰️ V minulosti** ukáže, komu tu patřila země ve 12 obdobích (klepnutím se otevře mapa té doby se zvýrazněnou říší),
+  a **Co dál?** nabídne kvíz, lekci a skládačku jeho světadílu.
 - **Živá Země:** stín noci podle toho, kde právě svítí Slunce, časová pásma s aktuálním časem, zemětřesení za posledních
-  7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat).
+  7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat). Co znamenají barvy a kroužky
+  zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout).
 - **Zajímavosti:** zvířata světa (kde žije lev, klokan, panda…) a 1 237 památek UNESCO s fotkou a českým názvem
   (podle seznamů na české Wikipedii).
 - **Rekordy Země:** 35 rekordů světa a Česka přímo na glóbu – nejvyšší hora, nejhlubší jezero, nejteplejší a nejstudenější
-  místo, nejdelší řeka, Sněžka, Hranická propast… Každý má kartu s vysvětlením.
+  místo, nejdelší řeka, Sněžka, Hranická propast… Každý má kartu s vysvětlením. V kvízu se řeky, státy, jezera, pouště,
+  pohoří i Tichý oceán počítají podle **skutečného tvaru** (Nil jde najít kdekoli na jeho toku) a po odpovědi se celý rozsvítí.
 - **Přírodní krajiny a podnebné pásy:** 15 krajin (deštný prales, savana, poušť, tundra…) a teplotní pásy Země
   s obratníky a polárními kruhy.
 - **Den a noc – stroj času:** posuvníky dne v roce a hodin ukážou den a noc v jakémkoli ročním období, polární den a noc
@@ -45,7 +57,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **Obrysy států** (poznej stát podle tvaru), **Hymny** (poznej stát podle hymny), **Jídla světa** („Odkud je tohle jídlo?“),
     **Anglicky** (najdi „Switzerland“, nebo poznej anglický název zvýrazněného státu),
     **Svátky světa** (kde se co slaví), **Sousedé**, **Jazyky**, 🛰️ **Satelitní hádanka** (poznej stát podle pohledu z vesmíru),
-    **Dinosauři** (kde se našel tyranosaurus?) a **Hrady a zámky** Česka podle fotky,
+    **Dinosauři** (kde se našel tyranosaurus? – z výsledku jde rovnou do pravěku), **Hrady a zámky** Česka podle fotky,
+    📜 **Mapy minulosti** (která říše svítí žlutě v roce 1914? – a co je tam dnes) a 🪐 **Planety** (poznej těleso podle povrchu),
+  - u každé otázky se glóbus vrátí na přehled a po odpovědi je cíl vždy vidět (i u pólů a na druhé straně Země),
   - **Stopovačka s papouškem** 🦜 – papoušek Kuba létá po světě a podle stop (světadíl, jazyk, památka, zvíře,
     sousedé) hádáš, kde přistál; na glóbu se kreslí jeho trasa,
   - oblast (světadíl nebo celý svět), obtížnost, rekordy (u každého tématu jsou vidět nejlepší hvězdy), **„Procvič chyby“**
@@ -72,29 +86,35 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
   Oznámení jdou za sebou (nepřepíšou se), místní čas běží i po „← Zpět“ a po návratu do aplikace další den se
   ukáže nová otázka dne. Když vyjde nová verze webu, nabídne se „klepni a načte se“.
-- **Škola** (tlačítko Škola): 17 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6.–7. třída) – světadíly
+- **Škola** (tlačítko Škola): 19 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6.–7. třída) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie, oceány a moře,
-  polární kraje, lidé na Zemi, teplotní pásy…
+  polární kraje, lidé na Zemi, teplotní pásy, **jak se měnila mapa Evropy** (na mapách minulosti) a **Sluneční soustava**
+  (glóbus se sám promění v planety)…
   Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.
 - **Výpravy s průvodcem** (tlačítko Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
   *Za zvířaty světa*, *Na sever a na jih*, *Česko za jeden den*, *Hrady a zámky Česka*, *Sopky a zemětřesení* a *Největší řeky
-  světa*. Obrazovka během výpravy nezhasne a fotka další zastávky se stáhne předem. Glóbus sám přeletí na každé místo, ukáže fotku
+  světa* (se živými zemětřeseními u Ohnivého kruhu), **Cesta časem po Česku** (od Římanů a Velké Moravy po rok 1993 na mapách
+  minulosti) a **Na Měsíc a na Mars** (Apollo 11, kráter Tycho, Olympus Mons, Perseverance). Obrazovka během výpravy nezhasne a fotka další zastávky se stáhne předem. Glóbus sám přeletí na každé místo, ukáže fotku
   a průvodce řekne zajímavost (i nahlas).
 - **Objevné plavby** jako výpravy s trasou lodi na glóbu: Kolumbus (1492), první plavba kolem světa (Magalhães
   a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
 - **Otázka dne** (tlačítko vedle názvu): každý den jedna nová otázka (hlavní města, vlajky, zvířata, kraje, jídla,
-  svátky, hrady, angličtina, sousedé, jazyky…), série dní v řadě a odznaky za 3, 7 a 30 dní.
+  svátky, hrady, angličtina, sousedé, jazyky, vesmír, dějiny a dinosauři – s tlačítkem, které ukáže planetu, mapu té doby
+  nebo pravěk), série dní v řadě a odznaky za 3, 7 a 30 dní.
   Pod otázkou je přehled **svátků ve světě** – co se kde slaví dnes a co přijde brzy (Mikuláš, Chanuka, Díválí,
   čínský Nový rok, Den díkůvzdání…), **kalendář svátků na celý rok** a v den svátku přivítá web oznámením „Dnes se slaví…“.
 - **Jídla světa:** vrstva s typickým jídlem 93 států (pizza, suši, svíčková, pavlova, momo, maté…) – karta s fotkou a popisem z Wikipedie.
-- **Mapy minulosti** (panel Vrstvy → Dějiny a vesmír): 12 období od Římské říše po rozdělení Československa,
-  státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás.
+- **Mapy minulosti** (Objevuj → Cestuj časem): 12 období od Římské říše po rozdělení Československa,
+  státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás. Přes mapu jdou zapnout **dnešní hranice**
+  a karta státu z minulosti řekne, které **dnešní státy** na jeho území leží (klepnutím zpátky do dneška).
 - **Sluneční soustava místo Země:** glóbus se promění v Měsíc, Mars, Merkur, Venuši, Jupiter, Saturn, Uran nebo Neptun –
   fakta pro děti, jak by vypadala obloha, moře a krátery, Olympus Mons, Valles Marineris a místa přistání (Apollo 11,
-  Lunochod, Curiosity, Perseverance…), a model Sluneční soustavy ve zmenšeném měřítku.
+  Lunochod, Curiosity, Perseverance…), a model Sluneční soustavy ve zmenšeném měřítku. Měsíc, Mars a Merkur mají po
+  přiblížení **podrobné snímky z NASA Trek** (krátery, kaňony), u plynných obrů a Venuše je přiblížení omezené.
 - **Pravěká Země a dinosauři:** pevniny před 250, 200, 150, 100 a 66 miliony let (Pangea a její rozpad) a naleziště
-  26 dinosaurů tam, kde v jejich době opravdu ležela; kartička dinosaura ukáže, kde je to místo dnes.
+  26 dinosaurů tam, kde v jejich době opravdu ležela; kartička dinosaura ukáže, kde je to místo dnes. Značka
+  **📍 Česko** ukazuje, kde tehdy leželo území dnešního Česka (před 250 miliony let u rovníku).
 - **Hrady a zámky Česka:** 1 763 hradů, zámků a zřícenin s fotkou a článkem z Wikipedie, výběr podle kraje.
 - **Plánovač cesty „Letíme do…“** (tlačítko Cesta): jak daleko to je, jak dlouho se letí, časový posun, počasí teď,
   jak tam bývá v kterém měsíci a co si zabalit – a čára letu na glóbu.
@@ -107,8 +127,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Tematické mapy:** hustota zalidnění, počet obyvatel, rozloha, jazyky, kde se platí eurem a kde se jezdí vlevo.
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
-- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje a 40 odznaků (Znalec Evropy, Průzkumník,
-  Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář, Rytíř, Vulkanolog, Kosmonaut…);
+- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 44 odznaků (Znalec Evropy, Průzkumník,
+  Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář, Rytíř, Vulkanolog, Kosmonaut,
+  Astronaut, Cestovatel časem, Historik, Hvězdář…);
   získané a nejbližší jsou nahoře a u nezískaných je vidět postup („3 / 10“). **Objevené státy jdou obarvit na glóbu**,
   z pasu jde uložit **diplom cestovatele** (obrázek k tisku) a je vidět, co přibylo naposledy. Smazaný pas jde jednou vrátit
   a celý glóbus (pas, deník, rekordy, hry) jde **zálohovat do souboru** a obnovit. Ukládá se jen v prohlížeči, nikam se neposílá.
@@ -129,7 +150,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
   řeky a hory Česka.
-- **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map.
+- **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map (odkaz je i přímo v okně tisku).
 
 ## Mapy ke stažení
 
@@ -187,7 +208,12 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 - Povrch Měsíce, Marsu, Merkuru, Venuše a Jupiteru: `tools/planety.py` (zdrojové mapy do `tools/zdroje/planety/`),
   pásy Saturnu, Uranu a Neptunu kreslí stejný skript podle barev ze snímků sond. Výstup je ve WebP (o třetinu menší než JPEG).
 - Pravěká Země: `tools/build_pravek.py` (pobřeží a polohy nalezišť z GPlates Web Service, stažené odpovědi
-  v `tools/zdroje/pravek/`).
+  v `tools/zdroje/pravek/`). Poloha Česka v pravěku (bod Praha, stejný model) je přímo v `assets/pravek.js`.
+- Tvary rekordů pro kvíz (Nil, Amazonka, Vltava, Rusko, Sahara, Andy, Tichý oceán…): `tools/build_rekordy_tvary.py`
+  → `data/rekordy_tvary.json` (z řek, jezer, států, pohoří a krajin, které glóbus už má).
+- Propojení dneška s mapami minulosti: `tools/build_dejiny_staty.py` → `data/dejiny_staty.json` (komu patřilo území
+  každého dnešního státu a které dnešní státy leží na území státu z minulosti) a `data/dejiny_kviz.json` (vybrané
+  známé říše pro kvíz Mapy minulosti).
 - Hrady a zámky: `tools/build_hrady.py` (Wikidata, uložené v `tools/hrady_wikidata.json`; kraj se doplní podle polohy).
 - Jídla světa: `tools/build_jidla.py` (tabulka jídel v kódu, názvy článků se ověří na české Wikipedii).
   Svátky jsou přímo v `assets/kultura.js` – svátky podle měsíčního kalendáře (čínský Nový rok, Hólí, Íd al-fitr,
@@ -232,7 +258,9 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Mapy minulosti: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) © Seshat Global History
   Databank (CC BY 4.0), zjednodušené hranice; české názvy z Wikidat.
 - Měsíc: NASA, Lunar Reconnaissance Orbiter (LROC, [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)) – volné dílo.
-  Mars: NASA a USGS, barevná mozaika ze sond Viking (MDIM 2.1) – volné dílo. Merkur (MESSENGER), Venuše (Magellan)
+  Mars: NASA a USGS, barevná mozaika ze sond Viking (MDIM 2.1) – volné dílo. Podrobné snímky po přiblížení:
+  [NASA Trek](https://trek.nasa.gov/) (LRO WAC, Viking MDIM 2.1, MESSENGER MDIS) – volné dílo, přepočtené v prohlížeči
+  do zobrazení glóbu. Merkur (MESSENGER), Venuše (Magellan)
   a Jupiter (Cassini): mapy NASA z [Wikimedia Commons](https://commons.wikimedia.org/) – volné dílo.
 - Pravěká Země: [GPlates Web Service](https://gws.gplates.org/) (EarthByte), deskový model Müller a kol. 2019 (CC BY 4.0).
 - Hrady a zámky: [Wikidata](https://www.wikidata.org/) (CC0), fotky z Wikimedia Commons (u fotky odkaz na autora a licenci).

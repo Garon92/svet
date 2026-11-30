@@ -1,10 +1,11 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h } from './dom.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
+import { TREK, registrujTrek } from './dlazdice.js?v=c7f834b9';
 
 export const PLANETY = {
   merkur: {
-    nazev: 'Merkur', ikona: '🪨', obrazek: 'assets/planety/merkur.webp', zdroj: 'Povrch: NASA, sonda MESSENGER (zvýrazněné barvy)',
+    nazev: 'Merkur', ikona: '🪨', obrazek: 'assets/planety/merkur.webp', maxZoom: 7.5, zdroj: 'Povrch: NASA, sonda MESSENGER (zvýrazněné barvy)',
     uvod: 'Merkur je nejmenší planeta a nejblíž Slunci. Nemá skoro žádný vzduch, takže je plný kráterů jako Měsíc.',
     fakta: [
       ['Průměr', '4 879 km – asi dvě pětiny Země'], ['Od Slunce', 'asi 58 milionů km – nejblíž ze všech'],
@@ -13,7 +14,7 @@ export const PLANETY = {
     mista: [],
   },
   venuse: {
-    nazev: 'Venuše', ikona: '🌕', obrazek: 'assets/planety/venuse.webp', zdroj: 'Povrch: NASA, radar sondy Magellan (barvy jsou umělé)',
+    nazev: 'Venuše', ikona: '🌕', obrazek: 'assets/planety/venuse.webp', maxZoom: 5, zdroj: 'Povrch: NASA, radar sondy Magellan (barvy jsou umělé)',
     obloha: { 'sky-color': '#d8b46a', 'horizon-color': '#f0d08a', 'fog-color': '#f0d08a', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 3, 0] },
     uvod: 'Venuše je skoro stejně velká jako Země, ale je to nejteplejší planeta – hustý vzduch z oxidu uhličitého drží teplo jako skleník. Povrch je schovaný pod mraky, a tak ho sonda Magellan prozkoumala radarem.',
     fakta: [
@@ -23,7 +24,7 @@ export const PLANETY = {
     mista: [],
   },
   jupiter: {
-    nazev: 'Jupiter', ikona: '🟠', obrazek: 'assets/planety/jupiter.webp', zdroj: 'Snímky: NASA, sonda Cassini (2000)',
+    nazev: 'Jupiter', ikona: '🟠', obrazek: 'assets/planety/jupiter.webp', maxZoom: 4.5, zdroj: 'Snímky: NASA, sonda Cassini (2000)',
     obloha: { 'sky-color': '#c9b08a', 'horizon-color': '#e8d6b0', 'fog-color': '#e8d6b0', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
     uvod: 'Jupiter je největší planeta – vešlo by se do něj přes tisíc Zemí. Nemá pevný povrch, je to obrovská koule plynů. Velká rudá skvrna je bouře větší než celá Země, která trvá stovky let.',
     fakta: [
@@ -33,7 +34,7 @@ export const PLANETY = {
     mista: [],
   },
   saturn: {
-    nazev: 'Saturn', ikona: '🪐', obrazek: 'assets/planety/saturn.webp', zdroj: 'Pásy nakreslené podle barev ze snímků sond Voyager a Cassini',
+    nazev: 'Saturn', ikona: '🪐', obrazek: 'assets/planety/saturn.webp', maxZoom: 4.5, zdroj: 'Pásy nakreslené podle barev ze snímků sond Voyager a Cassini',
     obloha: { 'sky-color': '#d8c49a', 'horizon-color': '#efe0b8', 'fog-color': '#efe0b8', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
     uvod: 'Saturn je plynný obr s nádhernými prstenci z ledu a kamení (na glóbu je neukážu). Je lehčí než voda – v obřím bazénu by plaval.',
     fakta: [
@@ -43,7 +44,7 @@ export const PLANETY = {
     mista: [],
   },
   uran: {
-    nazev: 'Uran', ikona: '🔵', obrazek: 'assets/planety/uran.webp', zdroj: 'Barvy podle snímků sondy Voyager 2',
+    nazev: 'Uran', ikona: '🔵', obrazek: 'assets/planety/uran.webp', maxZoom: 4, zdroj: 'Barvy podle snímků sondy Voyager 2',
     obloha: { 'sky-color': '#9fd3d8', 'horizon-color': '#c6eef0', 'fog-color': '#c6eef0', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
     uvod: 'Uran je ledový obr a leží na boku – jeho osa je skoro vodorovně, takže se Slunci kutálí jako sud. Modrozelenou barvu mu dává plyn metan.',
     fakta: [
@@ -52,7 +53,7 @@ export const PLANETY = {
     mista: [],
   },
   neptun: {
-    nazev: 'Neptun', ikona: '🔷', obrazek: 'assets/planety/neptun.webp', zdroj: 'Barvy podle snímků sondy Voyager 2',
+    nazev: 'Neptun', ikona: '🔷', obrazek: 'assets/planety/neptun.webp', maxZoom: 4, zdroj: 'Barvy podle snímků sondy Voyager 2',
     obloha: { 'sky-color': '#3f63c9', 'horizon-color': '#7fa0e8', 'fog-color': '#7fa0e8', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
     uvod: 'Neptun je nejvzdálenější planeta. Fouká na něm nejsilnější vítr ve Sluneční soustavě – přes 2 000 km/h. Astronomové ho v roce 1846 nejdřív vypočítali a teprve pak našli dalekohledem.',
     fakta: [
@@ -61,7 +62,7 @@ export const PLANETY = {
     mista: [],
   },
   mesic: {
-    nazev: 'Měsíc', ikona: '🌕', obrazek: 'assets/planety/mesic.webp', zdroj: 'Povrch: NASA, LRO (LROC)',
+    nazev: 'Měsíc', ikona: '🌕', obrazek: 'assets/planety/mesic.webp', maxZoom: 9, zdroj: 'Povrch: NASA, LRO (LROC)',
     uvod: 'Měsíc ukazuje Zemi pořád stejnou stranu. Tmavé skvrny jsou „moře“ – roviny ze ztuhlé lávy, voda v nich není. Světlá místa jsou hory a krátery.',
     fakta: [
       ['Průměr', '3 474 km – asi čtvrtina Země'],
@@ -87,7 +88,7 @@ export const PLANETY = {
     ],
   },
   mars: {
-    nazev: 'Mars', ikona: '🔴', obrazek: 'assets/planety/mars.webp', zdroj: 'Povrch: NASA a USGS, sondy Viking',
+    nazev: 'Mars', ikona: '🔴', obrazek: 'assets/planety/mars.webp', maxZoom: 8, zdroj: 'Povrch: NASA a USGS, sondy Viking',
     uvod: 'Mars je rudá planeta – rezavou barvu mu dává prach s oxidy železa. Má sopky, kaňony i polární čepičky z ledu. Kdysi na něm tekla voda.',
     fakta: [
       ['Průměr', '6 779 km – asi polovina Země'],
@@ -161,12 +162,18 @@ export class Planety {
           coordinates: [[-180, 85.0511], [180, 85.0511], [180, -85.0511], [-180, -85.0511]],
         });
       }
+      // Měsíc, Mars a Merkur mají po přiblížení i podrobné snímky z NASA Trek (jen online).
+      if (TREK[planeta] && !this.map.getSource(`${zdroj}-detail`)) {
+        registrujTrek();
+        this.map.addSource(`${zdroj}-detail`, { type: 'raster', tiles: [`trek://${planeta}/{z}/{x}/{y}`], tileSize: 256, maxzoom: TREK[planeta].max + 1 });
+      }
       for (const id of Object.keys(PLANETY)) {
         const vrstva = `planeta-obraz-${id}`;
         if (id === planeta && !this.map.getLayer(vrstva)) {
           this.map.addLayer({ id: vrstva, type: 'raster', source: `planeta-${id}`, paint: { 'raster-fade-duration': 0 } }, 'planeta-mista-body');
+          if (TREK[id]) this.map.addLayer({ id: `planeta-detail-${id}`, type: 'raster', source: `planeta-${id}-detail`, minzoom: 3, paint: { 'raster-fade-duration': 300 } }, 'planeta-mista-body');
         }
-        if (this.map.getLayer(vrstva)) this.map.setLayoutProperty(vrstva, 'visibility', id === planeta ? 'visible' : 'none');
+        for (const v of [vrstva, `planeta-detail-${id}`]) if (this.map.getLayer(v)) this.map.setLayoutProperty(v, 'visibility', id === planeta ? 'visible' : 'none');
       }
       this.map.getSource('planeta-mista')?.setData(mistaGeojson(planeta));
       for (const l of ['planeta-mista-body', 'planeta-mista-popisky']) this.map.setLayoutProperty(l, 'visibility', 'visible');
@@ -175,6 +182,7 @@ export class Planety {
         : p.obloha || { 'atmosphere-blend': 0 });
       this.map.easeTo({ center: planeta === 'mesic' ? [10, 10] : planeta === 'mars' ? [-60, 5] : [0, 5], zoom: Math.min(this.map.getZoom(), 2.2), pitch: 0, bearing: 0, duration: 1200 });
     }
+    this.api.onZmena?.(planeta);
     this.vykresli();
   }
 
@@ -188,7 +196,7 @@ export class Planety {
     this.panel.replaceChildren(...[
       h('div', { class: 'cas-hlava' },
         h('strong', {}, '🪐 Sluneční soustava'), h('span', {}, p ? `${p.ikona} ${p.nazev}` : 'zpátky na Zemi'),
-        h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '×')),
+        h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '🌍 Zpět na Zemi')),
       prepinac,
       p ? h('p', { class: 'dejiny-text' }, p.uvod) : h('p', { class: 'dejiny-text' }, 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.'),
       h('details', { class: 'planeta-detail' }, h('summary', {}, '📏 Jak velká je Sluneční soustava?'),
@@ -199,11 +207,11 @@ export class Planety {
       p?.mista.length ? h('div', { class: 'stitky planeta-mista' }, ...p.mista.map((m) => h('button', {
         type: 'button', class: 'stitek', onclick: () => this.ukazMisto(m),
       }, `${m.druh === 'pristani' ? '🚀 ' : ''}${m.n}`))) : null,
-      p ? h('p', { class: 'dejiny-zdroj' }, `${p.zdroj} – volné dílo.`) : null].filter(Boolean));
+      p ? h('p', { class: 'dejiny-zdroj' }, `${p.zdroj}${TREK[this.planeta] ? `; po přiblížení podrobné snímky ${TREK[this.planeta].zdroj}` : ''} – volné dílo.`) : null].filter(Boolean));
   }
 
   ukazMisto(m) {
-    this.map.flyTo({ center: m.bod, zoom: 3.2, pitch: 0, duration: 1500 });
+    this.map.flyTo({ center: m.bod, zoom: TREK[this.planeta] ? 5 : 3.2, pitch: 0, duration: 1500 });
     this.api.karta(m, PLANETY[this.planeta]);
   }
 

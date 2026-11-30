@@ -1,6 +1,6 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h } from './dom.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
 
 export const ERY = [
   {
@@ -65,6 +65,7 @@ export class Dejiny {
     this.panel = document.getElementById('dejiny-panel');
     this.otevreno = false;
     this.era = null;
+    this.dnes = false; // dnešní hranice přes mapu minulosti
   }
 
   otevri(rok = 1914) {
@@ -83,16 +84,39 @@ export class Dejiny {
     this.panel.hidden = true;
     document.body.classList.remove('dejiny-otevrene');
     this.map.getSource('dejiny')?.setData(PRAZDNE);
+    this.oznac(null);
     this.api.obnov();
+  }
+
+  // Zvýrazní stát z minulosti (žlutý obrys) – třeba z karty dnešního státu „V minulosti“.
+  oznac(id) {
+    if (this.map.getLayer('dejiny-vyber')) this.map.setFilter('dejiny-vyber', ['==', ['get', 'id'], id ?? -1]);
+  }
+
+  // Najde stát z minulosti v načtené mapě, zvýrazní ho a ukáže jeho kartu.
+  ukazRisi(id) {
+    const f = this.data?.features.find((x) => x.properties.id === id && !x.properties.popisek && !x.properties.risse);
+    if (!f) return;
+    this.oznac(id);
+    this.api.karta(f.properties, this.era.rok);
+  }
+
+  prepniDnes() {
+    this.dnes = !this.dnes;
+    this.api.dnesniHranice?.(this.dnes);
+    this.vykresli();
   }
 
   async ukaz(rok) {
     const era = ERY.find((e) => e.rok === rok) || ERY[0];
+    if (this.era !== era) this.oznac(null);
     this.era = era;
+    this.api.onEra?.(era.rok);
     this.vykresli();
     try {
       const d = await this.api.data(`dejiny/${era.rok}.json`);
       if (this.era !== era || !this.otevreno) return;
+      this.data = d;
       this.map.getSource('dejiny')?.setData(d);
     } catch {
       this.zprava.textContent = 'Mapu se nepodařilo načíst – zkontroluj připojení k internetu.';
@@ -106,7 +130,7 @@ export class Dejiny {
     this.panel.replaceChildren(...[
       h('div', { class: 'cas-hlava' },
         h('strong', {}, '📜 Mapy minulosti'), h('span', {}, `rok ${rokText(era.rok)} · ${era.titul}`),
-        h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít mapy minulosti', onclick: () => this.api.onZavri() }, '×')),
+        h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít mapy minulosti a vrátit se do dneška', onclick: () => this.api.onZavri() }, '🌍 Zpět do dneška')),
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Období' }, ...ERY.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.rok),
       }, rokText(e.rok)))),
@@ -115,6 +139,8 @@ export class Dejiny {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY[i - 1].rok) }, '◀ Dřív'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.map.flyTo({ center: [15.5, 49.8], zoom: 4.6, pitch: 0, duration: 1600 }) }, '📍 Kde je Česko?'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY.length - 1, onclick: () => this.ukaz(ERY[i + 1].rok) }, 'Později ▶')),
+      h('label', { class: 'napoveda-prepinac dejiny-dnes' },
+        h('input', { type: 'checkbox', checked: this.dnes, onchange: () => this.prepniDnes() }), h('span', {}, '🗺️ Ukázat přes mapu dnešní hranice států')),
       h('p', { class: 'dejiny-zdroj' }, 'Hranice: Cliopatria (Seshat Global History Databank, CC BY 4.0) – kde se historici neshodnou, jsou jen přibližné.')].filter(Boolean));
   }
 

@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=216e1eb6';
-import { mluv, tlacitkoHlas } from './hlas.js?v=216e1eb6';
-import { zvuk } from './efekty.js?v=216e1eb6';
-import { SVATKY } from './kultura.js?v=216e1eb6';
-import { JAZYKY } from './kvizdata.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
+import { mluv, tlacitkoHlas } from './hlas.js?v=c7f834b9';
+import { zvuk } from './efekty.js?v=c7f834b9';
+import { SVATKY } from './kultura.js?v=c7f834b9';
+import { JAZYKY } from './kvizdata.js?v=c7f834b9';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -59,6 +59,39 @@ function nacti() {
   try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; }
 }
 
+// [otázka, správně, [špatně ×3], planeta k ukázání]
+const OTAZKY_VESMIR = [
+  ['Která planeta je největší ve Sluneční soustavě?', 'Jupiter', ['Saturn', 'Neptun', 'Země'], 'jupiter'],
+  ['Která planeta je nejblíž Slunci?', 'Merkur', ['Venuše', 'Mars', 'Země'], 'merkur'],
+  ['Která planeta je nejteplejší?', 'Venuše', ['Merkur', 'Mars', 'Jupiter'], 'venuse'],
+  ['Kam se v roce 1969 poprvé dostali lidé?', 'na Měsíc', ['na Mars', 'na Venuši', 'na Merkur'], 'mesic'],
+  ['Kde je největší sopka Sluneční soustavy – Olympus Mons?', 'na Marsu', ['na Měsíci', 'na Zemi', 'na Venuši'], 'mars'],
+  ['Která planeta leží na boku a kutálí se kolem Slunce jako sud?', 'Uran', ['Neptun', 'Saturn', 'Mars'], 'uran'],
+  ['Na které planetě fouká nejsilnější vítr?', 'Neptun', ['Jupiter', 'Země', 'Merkur'], 'neptun'],
+  ['Která planeta má nejvíc měsíců?', 'Saturn', ['Jupiter', 'Mars', 'Země'], 'saturn'],
+  ['Proč je Mars červený?', 'má rezavý prach', ['je na něm láva', 'je moc horký', 'svítí na něj Slunce'], 'mars'],
+  ['Jak daleko je Měsíc od Země?', 'asi 384 000 km', ['asi 3 840 km', 'asi 38 milionů km', 'asi 1 000 km'], 'mesic'],
+];
+// [otázka, správně, [špatně ×3], rok mapy minulosti]
+const OTAZKY_DEJINY = [
+  ['Ve kterém roce vzniklo Československo?', 'v roce 1918', ['v roce 1648', 'v roce 1812', 'v roce 1993'], 1925],
+  ['Kdo byl prvním prezidentem Československa?', 'Tomáš Garrigue Masaryk', ['Karel IV.', 'Napoleon', 'Přemysl Otakar II.'], 1925],
+  ['Kdy se Československo rozdělilo na Česko a Slovensko?', '1. ledna 1993', ['28. října 1918', 'v roce 1648', 'v roce 1812'], 1993],
+  ['Kdo vyhrál roku 1805 bitvu u Slavkova?', 'Napoleon', ['Karel IV.', 'Karel Veliký', 'Svatopluk'], 1812],
+  ['Kdo přinesl na Velkou Moravu slovanské písmo?', 'Konstantin a Metoděj', ['Karel IV. a Eliška', 'Napoleon a Josefína', 'Masaryk a Beneš'], 880],
+  ['Kde začala roku 1618 třicetiletá válka?', 'v Praze', ['ve Vídni', 'v Paříži', 'v Londýně'], 1648],
+  ['Kdo doplul roku 1492 do Ameriky?', 'Kryštof Kolumbus', ['Vasco da Gama', 'Roald Amundsen', 'Fernão de Magalhães'], 1500],
+  ['Kterému králi se říkalo „železný a zlatý“?', 'Přemyslu Otakarovi II.', ['Karlu IV.', 'Vladislavu Jagellonskému', 'Karlu Velikému'], 1270],
+  ['Který panovník založil v Praze univerzitu?', 'Karel IV.', ['Napoleon', 'Svatopluk', 'Karel Veliký'], 1378],
+];
+const ERA_TEXT = {
+  117: 'Římská říše byla tehdy největší ve svých dějinách.', 880: 'Velkomoravská říše byla nejmocnějším slovanským státem.',
+  1270: 'Přemysl Otakar II. vládl od Krkonoš až k Jadranu.', 1378: 'Praha byla sídlem císaře Karla IV.',
+  1500: 'Evropané právě objevovali Ameriku a cestu do Indie.', 1648: 'Vestfálský mír ukončil třicetiletou válku.',
+  1812: 'Napoleon ovládl většinu Evropy.', 1914: 'Naše země patřily do Rakouska-Uherska.', 1925: 'Československo vzniklo 28. října 1918.',
+  1960: 'Evropu rozdělovala železná opona.', 1993: '1. ledna 1993 vzniklo samostatné Česko.',
+};
+
 export class OtazkaDne {
   /** @param {object} api – info(), data(soubor), ukazStat(id), ukazBod([lon, lat], zoom), onOdpoved(serie) */
   constructor(api) {
@@ -95,6 +128,7 @@ export class OtazkaDne {
     if (den >= '2026-12-01') druhy.push('jidlo');
     if (den >= '2026-12-02') druhy.push('svatek', 'hrad', 'anglicky');
     if (den >= '2026-12-03') druhy.push('soused', 'jazyk');
+    if (den >= '2026-12-04') druhy.push('planeta', 'minulost', 'dino');
     let otazka = null;
     for (let pokus = 0; !otazka && pokus < 12; pokus++) {
       otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
@@ -105,6 +139,49 @@ export class OtazkaDne {
 
   async sestav(druh, rng, staty) {
     const zKontinentu = (kont, bez) => staty.filter((s) => s.kont === kont && s.id !== bez);
+    // Vesmír, minulost a pravěk – po odpovědi tlačítko přepne glóbus na planetu, do mapy té doby nebo do pravěku.
+    if (druh === 'planeta') {
+      const [text, spravne, jine, planeta] = vyber(rng, OTAZKY_VESMIR);
+      const moznosti = zamichej(rng, [spravne, ...jine]);
+      const p = this.api.planety?.[planeta];
+      return {
+        text, moznosti, spravne: moznosti.indexOf(spravne), vysvetleni: p ? `${p.nazev}: ${p.uvod}` : spravne,
+        akce: { planeta }, akceText: `🪐 Ukázat ${p ? `– ${p.nazev}` : 'na glóbu'}`,
+      };
+    }
+    if (druh === 'minulost') {
+      // Buď „kdo tu vládl“ (z map minulosti), nebo otázka z dějin Česka.
+      if (rng() < 0.5) {
+        const [text, spravne, jine, rok] = vyber(rng, OTAZKY_DEJINY);
+        const moznosti = zamichej(rng, [spravne, ...jine]);
+        return { text, moznosti, spravne: moznosti.indexOf(spravne), vysvetleni: `${spravne}. ${ERA_TEXT[rok] || ''}`.trim(), akce: { rok, stat: 'CZE' }, akceText: `📜 Ukázat mapu roku ${rok}` };
+      }
+      const m = await this.api.data('dejiny_staty.json');
+      const radky = m.staty.CZE || [];
+      const roky = m.roky.map((rok, i) => [rok, radky[i]?.[0]]).filter(([, r]) => r);
+      const [rok, [nazev, , rise]] = vyber(rng, roky);
+      const jine = zamichej(rng, [...new Set(roky.map(([, r]) => r[0]).filter((n) => n !== nazev))]).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [nazev, ...jine]);
+      return {
+        text: `Komu patřilo území dnešního Česka v roce ${rok}?`, moznosti, spravne: moznosti.indexOf(nazev),
+        vysvetleni: `V roce ${rok}: ${nazev}. ${ERA_TEXT[rok] || ''}`.trim(), akce: { rok, stat: 'CZE', rise }, akceText: `📜 Ukázat mapu roku ${rok}`,
+      };
+    }
+    if (druh === 'dino') {
+      const dd = await this.api.data('dinosauri.json');
+      const dino = dd.features.filter((f) => !f.properties.jine);
+      const f = vyber(rng, dino);
+      const pp = f.properties;
+      const jine = zamichej(rng, [...new Set(dino.map((x) => x.properties.stat).filter((s) => s && s !== pp.stat))]).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [pp.stat, ...jine]);
+      return {
+        text: `${pp.ikona || '🦕'} Ve kterém státě našli zkameněliny dinosaura ${pp.n.toLowerCase()}?`, moznosti, spravne: moznosti.indexOf(pp.stat),
+        vysvetleni: `${pp.n} – ${pp.misto} (${pp.stat}). Žil asi před ${pp.ma} miliony let. ${pp.fakt || ''}`.trim(),
+        akce: { ma: pp.era, dino: pp.n }, akceText: '🦕 Ukázat v pravěku',
+      };
+    }
     if (druh === 'mesto' || druh === 'vlajka') {
       const s = vyber(rng, druh === 'vlajka' ? staty.filter((x) => x.iso2) : staty);
       const jine = zamichej(rng, zKontinentu(s.kont, s.id).filter((x) => (druh === 'vlajka' ? x.iso2 : x.mesta[0] !== s.mesta[0]))).slice(0, 3);
@@ -299,8 +376,8 @@ export class OtazkaDne {
     const zprava = h('p', { class: 'den-zprava', 'aria-live': 'polite' });
     const ukaz = h('button', {
       type: 'button', class: 'tlacitko-sekundarni', hidden: true,
-      onclick: () => { onZavri(); if (o.stat) this.api.ukazStat(o.stat); else if (o.bod) this.api.ukazBod(o.bod, o.zoom); },
-    }, '🌍 Ukázat na mapě');
+      onclick: () => { onZavri(); if (o.akce) this.api.ukazAkci?.(o.akce); else if (o.stat) this.api.ukazStat(o.stat); else if (o.bod) this.api.ukazBod(o.bod, o.zoom); },
+    }, o.akceText || '🌍 Ukázat na mapě');
     const tlacitka = o.moznosti.map((text, i) => h('button', { type: 'button', class: 'kviz-moznost', onclick: () => vyhodnot(i) }, text));
     const vyhodnot = (i, uzDrive = false) => {
       if (!uzDrive) this.odpovez(i, o);

@@ -116,6 +116,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       .filter((id) => !window.globus.map.getLayer(id)));
     ocekavej(chybi.length === 0, `vrstvy krajin, pásů, rekordů, měření a porovnání (chybí: ${chybi.join(', ')})`);
 
+    krok('průvodce pro nového návštěvníka');
+    await page.waitForSelector('.pruvodce-bublina', { timeout: 30_000 });
+    ocekavej(/1 \/ 4/.test(await page.textContent('.pruvodce-pocet')), 'průvodce má čtyři kroky');
+    await page.evaluate(() => [...document.querySelectorAll('.pruvodce-bublina button')].find((b) => /Další/.test(b.textContent)).click());
+    ocekavej(/2 \/ 4/.test(await page.textContent('.pruvodce-pocet')), 'průvodce jde dál');
+    await page.evaluate(() => [...document.querySelectorAll('.pruvodce-bublina button')].find((b) => b.textContent === 'Přeskočit').click());
+    ocekavej(await page.evaluate(() => !document.querySelector('.pruvodce-bublina') && localStorage.getItem('globus-pruvodce') === '1'), 'průvodce jde přeskočit a příště se neukáže');
+
     krok('Česko po přiblížení');
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15.45, 49.8], zoom: 6.5 }));
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('cz-kraje').length > 0, null, { timeout: 60_000 });
@@ -255,6 +263,44 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaKlid(page);
     }
 
+    krok('rekordy podle tvaru, přehled a kamera po odpovědi');
+    const tvar = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      k.nastaveni.tema = 'rekordy';
+      k.otevri();
+      await k.start();
+      const nil = k.pool.find((p) => p.id === 'nil');
+      k.otazky.splice(k.poradi, 1, nil);
+      k.otazka();
+      // Káhira: Nil tu teče, i když daleko od „středu“ řeky.
+      k.klik({ lngLat: { lng: 31.23, lat: 30.05 }, point: { x: 0, y: 0 } });
+      const ok = !!document.querySelector('#kviz .kviz-ok');
+      const data = await window.globus.map.getSource('kviz-pomoc').getData();
+      const m = window.globus.map;
+      const p = m.project([31.23, 30.05]);
+      const r = m.getCanvas().getBoundingClientRect();
+      k.zavri();
+      return { ok, tvar: data.features.some((f) => f.properties.druh === 'tvar'), vidim: p.x >= 0 && p.y >= 0 && p.x <= r.width && p.y <= r.height };
+    });
+    ocekavej(tvar.ok && tvar.tvar && tvar.vidim, `nejdelší řeka se počítá podle celého toku a cíl je vidět (${JSON.stringify(tvar)})`);
+    await cekejNaKlid(page);
+
+    for (const tema of ['Mapy minulosti', 'Planety']) {
+      krok(`kvíz: ${tema}`);
+      await klikni(page, '#kviz-tlacitko');
+      await klikni(page, `#kviz .kviz-volba:has-text("${tema}")`, 30_000);
+      await page.waitForSelector('#kviz .tlacitko-start:has-text("Začít kvíz")', { timeout: 30_000 });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-moznost', { timeout: 30_000 });
+      if (tema === 'Planety') ocekavej(await page.$('#kviz .kviz-planeta'), 'obrázek planety v kvízu');
+      else ocekavej(await page.evaluate(async () => (await window.globus.map.getSource('kviz-pomoc').getData()).features.some((f) => f.properties.druh === 'tvar')), 'území říše svítí na glóbu');
+      await page.evaluate(() => { const k = window.globus.kviz; [...document.querySelectorAll('#kviz .kviz-moznost')].find((b) => b.dataset.klic === k.cil.klic).click(); });
+      await page.waitForSelector('#kviz .kviz-ok', { timeout: 10_000 });
+      if (tema === 'Mapy minulosti') ocekavej(/Dnes je tu|v roce/.test(await page.textContent('#kviz .kviz-zprava')), 'po odpovědi řekne, co je tam dnes');
+      await klikni(page, '#kviz > .zavrit');
+      await cekejNaKlid(page);
+    }
+
     for (const tema of ['Obrysy států', 'Hymny', 'Jídla světa', 'Anglicky', 'Hrady a zámky', 'Stopovačka', 'Souřadnice']) {
       krok(`kvíz: ${tema}`);
       await klikni(page, '#kviz-tlacitko');
@@ -363,12 +409,35 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('Měsíc a Mars');
     await page.evaluate(() => document.getElementById('vrstva-planety').click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mesic') && window.globus.map.getLayoutProperty('planeta-obraz-mesic', 'visibility') === 'visible', null, { timeout: 15_000 });
+    ocekavej(await page.evaluate(() => !!window.globus.map.getLayer('planeta-detail-mesic') && window.globus.map.getMaxZoom() === 9), 'Měsíc má podrobné snímky z NASA Trek a omezené přiblížení');
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Mars')).click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mars') && window.globus.map.getLayoutProperty('planeta-obraz-mars', 'visibility') === 'visible', null, { timeout: 15_000 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Jupiter')).click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-jupiter') && window.globus.map.getLayoutProperty('planeta-obraz-jupiter', 'visibility') === 'visible', null, { timeout: 15_000 });
     await klikni(page, '#planety-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none' && !document.querySelector('#hledat').disabled), 'návrat na Zemi');
+    ocekavej(await page.evaluate(() => window.globus.map.getMaxZoom() > 20 && window.globus.pas.d.objev?.planeta?.mars), 'po návratu jde zase přiblížit a v pasu je razítko z Marsu');
+
+    krok('výpravy a lekce přepínají minulost a planety');
+    const casem = await page.evaluate(async () => {
+      const g = window.globus;
+      const { VYPRAVY } = await import(`./assets/vypravy.js${new URL(document.querySelector('script[type=module]').src).search}`);
+      g.vypravy.otevri();
+      g.vypravy.start(VYPRAVY.find((v) => v.id === 'cas-cesko'));
+      await new Promise((r) => setTimeout(r, 300));
+      const krok1 = { dejiny: g.dejiny.otevreno, rok: g.dejiny.era?.rok, vyprava: g.vypravy.otevrena, panel: getComputedStyle(document.querySelector('#dejiny-panel')).display };
+      g.vypravy.start(VYPRAVY.find((v) => v.id === 'vesmir'));
+      g.vypravy.dalsi();
+      await new Promise((r) => setTimeout(r, 300));
+      const krok2 = { planeta: g.planety.planeta, dejiny: g.dejiny.otevreno, vyprava: g.vypravy.otevrena };
+      g.vypravy.zavri();
+      await new Promise((r) => setTimeout(r, 300));
+      return { krok1, krok2, potom: { planety: g.planety.otevreno, dejiny: g.dejiny.otevreno, vyprava: g.vypravy.otevrena } };
+    });
+    ocekavej(casem.krok1.dejiny && casem.krok1.rok === 117 && casem.krok1.vyprava && casem.krok1.panel === 'none', `výprava Cesta časem otevře mapu roku 117 (${JSON.stringify(casem.krok1)})`);
+    ocekavej(casem.krok2.planeta === 'mesic' && !casem.krok2.dejiny && casem.krok2.vyprava, `výprava Na Měsíc přepne glóbus na Měsíc (${JSON.stringify(casem.krok2)})`);
+    ocekavej(!casem.potom.planety && !casem.potom.dejiny && !casem.potom.vyprava, `po výpravě je glóbus zpátky na dnešní Zemi (${JSON.stringify(casem.potom)})`);
+    await cekejNaKlid(page);
 
     krok('přenos pasu a deníku');
     await klikni(page, '#pas-tlacitko');
@@ -409,6 +478,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await cekejNaData(page, 'pravek', 3, 30_000);
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era')].find((b) => b.textContent.includes('66')).click());
     await cekejNaData(page, 'pravek-dino', 3, 30_000);
+    ocekavej(await page.$('.pravek-cesko'), 'v pravěku je značka „Tady je dnes Česko“');
+    await page.evaluate(() => [...document.querySelectorAll('#pravek-panel button')].find((b) => /Kde bylo Česko/.test(b.textContent)).click());
+    ocekavej(/rovnoběžce/.test(await page.textContent('#pravek-panel')), 'pravěk řekne, kde leželo Česko');
     await klikni(page, '#pravek-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'návrat do dnešní doby');
 
@@ -525,9 +597,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       for (const [id, , taky = []] of JAZYKY) for (const x of [id, ...taky]) if (!info[x]) chyby.push(`jazyk: neznámý stát ${x}`);
       for (const m of SATELIT_MISTA) if (!info[m.stat] || !(Math.abs(m.bod[0]) <= 180 && Math.abs(m.bod[1]) <= 90)) chyby.push(`satelit: ${m.nazev}`);
       for (const id of Object.keys(ZAJIMAVOSTI_VLAJEK)) if (!info[id]) chyby.push(`vlajka: neznámý stát ${id}`);
+      const [tvary, minulost, kvizMinulosti] = await Promise.all(['rekordy_tvary', 'dejiny_staty', 'dejiny_kviz'].map((s) => fetch(`data/${s}.json${v}`).then((r) => r.json())));
+      if (tvary.features.length < 12) chyby.push('rekordy_tvary.json: málo tvarů');
+      if (!minulost.staty.CZE?.some((r) => r?.[0]?.[0] === 'Československo')) chyby.push('dejiny_staty.json: Česko bez Československa');
+      if (kvizMinulosti.features.length < 40) chyby.push('dejiny_kviz.json: málo otázek');
+      for (const vy of VYPRAVY) for (const k of vy.kroky) if (k.planeta && !window.globus.planety && !k.dejiny) chyby.push(`výprava ${vy.id}: planeta bez glóbu`);
       return chyby;
     });
     ocekavej(!kontrola.length, `data jsou v pořádku:\n  ${kontrola.join('\n  ')}`);
+
+    krok('karta státu: V minulosti a Dnes je tu; legenda na mapě');
+    await page.evaluate(() => window.globus.ukazStat?.('CZE'));
+    await page.waitForSelector('#info:not([hidden]) details.minulost', { timeout: 10_000 });
+    await page.evaluate(() => { const d = document.querySelector('#info details.minulost'); d.open = true; d.dispatchEvent(new Event('toggle')); });
+    await page.waitForFunction(() => /Velkomoravská říše/.test(document.querySelector('#info details.minulost')?.textContent || ''), null, { timeout: 15_000 });
+    ocekavej(await page.$('#info .co-dal'), 'karta státu nabízí, co dál (kvíz, lekce, skládačka)');
+    await page.evaluate(() => [...document.querySelectorAll('#info .minulost-rok')].find((b) => b.textContent.includes('1925')).click());
+    await page.waitForFunction(() => window.globus.dejiny.otevreno && window.globus.dejiny.era?.rok === 1925 && /Dnes/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 20_000 });
+    ocekavej(/Slovensko/.test(await page.textContent('#info')), 'karta Československa ukáže dnešní státy');
+    await klikni(page, '#dejiny-panel .zavrit');
+    await page.evaluate(() => document.getElementById('vrstva-pasy').click());
+    ocekavej(await page.evaluate(() => !document.querySelector('#legenda-mapy').hidden && /Teplotní pásy/.test(document.querySelector('#legenda-mapy').textContent)), 'legenda zapnuté vrstvy na mapě');
+    await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout').click());
+    ocekavej(await page.evaluate(() => document.querySelector('#legenda-mapy').hidden && !document.getElementById('vrstva-pasy').checked), 'křížek v legendě vrstvu vypne');
 
     krok('hledání: nabídka, výpravy a lekce; karta státu a porovnání');
     await page.evaluate(() => { const i = document.querySelector('#hledat'); i.value = ''; i.blur(); });

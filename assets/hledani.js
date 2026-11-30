@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=216e1eb6';
+import { dataUrl } from './styl.js?v=c7f834b9';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -10,7 +10,9 @@ const DRUH = {
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
   kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
   nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
-  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4], alias: ['stát', 0], anglicky: ['anglicky', 1],
+  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4],
+  planeta: ['planeta', 2], 'planeta-misto': ['místo na planetě', 5], era: ['mapa minulosti', 4], pravek: ['pravěká Země', 4],
+  dinosaurus: ['dinosaurus', 3], rezim: ['přepne glóbus', 4], alias: ['stát', 0], anglicky: ['anglicky', 1],
 };
 
 // Jak se státům běžně říká (a jak je děti často hledají) – ukáže se stát, kterému to patří.
@@ -46,7 +48,7 @@ const IKONA = {
   hl: '🏛️', hl2: '🏛️', reg: '🏙️', mesto: '🏙️', cz_mesto: '🏘️', cz_kraj_mesto: '🏙️', kraj: '🗺️', ocean: '🌊', more: '🌊',
   pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
   mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
-  anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫',
+  anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫', planeta: '🪐', 'planeta-misto': '🚀', era: '📜', pravek: '🦕', dinosaurus: '🦖', rezim: '✨',
 };
 
 // Naposledy hledané (jen název a druh – položka se při výběru najde znovu v rejstříku).

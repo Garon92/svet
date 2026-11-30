@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=216e1eb6';
+import { h } from './dom.js?v=c7f834b9';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -50,7 +50,14 @@ const ODZNAKY = [
   { id: 'sopky', ikona: '🌋', nazev: 'Vulkanolog', popis: 'Dokonči výpravu Sopky a zemětřesení.', splneno: (s) => !!s.vypravyId.sopky },
   { id: 'reky', ikona: '🛶', nazev: 'Lodník', popis: 'Dokonči výpravu Největší řeky světa.', splneno: (s) => !!s.vypravyId.reky },
   { id: 'pravek', ikona: '🦕', nazev: 'Paleontolog', popis: 'Projdi všech 6 dob pravěké Země.', splneno: (s) => s.objev.pravek >= 6, postup: (s) => [s.objev.pravek || 0, 6] },
+  { id: 'astronaut', ikona: '🧑‍🚀', nazev: 'Astronaut', popis: 'Navštiv Měsíc a všech 7 dalších planet Sluneční soustavy.', splneno: (s) => s.objev.planeta >= 8, postup: (s) => [s.objev.planeta || 0, 8] },
+  { id: 'cas', ikona: '⏳', nazev: 'Cestovatel časem', popis: 'Projdi všech 12 map minulosti – od Římanů po rok 1993.', splneno: (s) => s.objev.era >= 12, postup: (s) => [s.objev.era || 0, 12] },
+  { id: 'dejiny-kviz', ikona: '📜', nazev: 'Historik', popis: 'Získej 3 hvězdy v kvízu Mapy minulosti.', splneno: (s) => !!s.kviz3.dejiny },
+  { id: 'planety-kviz', ikona: '🔭', nazev: 'Hvězdář', popis: 'Získej 3 hvězdy v kvízu Planety.', splneno: (s) => !!s.kviz3.planety },
 ];
+// Razítka z vesmíru a z minulosti (pořadí a popisky v pasu).
+const VESMIR = [['merkur', '🪨', 'Merkur'], ['venuse', '🌕', 'Venuše'], ['mesic', '🌕', 'Měsíc'], ['mars', '🔴', 'Mars'], ['jupiter', '🟠', 'Jupiter'], ['saturn', '🪐', 'Saturn'], ['uran', '🔵', 'Uran'], ['neptun', '🔷', 'Neptun']];
+const MINULOST = [117, 800, 880, 1270, 1378, 1500, 1648, 1812, 1914, 1925, 1960, 1993];
 const ZALOHA = 'globus-pas-zaloha'; // pas před posledním smazáním
 const PRAZDNY = () => ({ staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {}, hry: {}, objev: {}, kviz3: {} });
 
@@ -312,6 +319,13 @@ export class Pas {
                 h('small', {}, `${Math.min(kolik, zKolika)} / ${zKolika}`)) : null);
           }))),
         denik,
+        h('section', { class: 'pas-kontinent pas-vesmir' },
+          h('h3', {}, '🚀 Razítka z vesmíru a z minulosti'),
+          h('div', { class: 'pas-razitka' },
+            ...VESMIR.map(([id, ikona, nazev]) => (this.d.objev?.planeta?.[id]
+              ? h('span', { class: 'pas-razitko pas-razitko-text', title: nazev }, ikona) : h('span', { class: 'pas-razitko prazdne', title: `${nazev} – ještě nenavštíveno` }, '?'))),
+            ...MINULOST.map((rok) => (this.d.objev?.era?.[rok]
+              ? h('span', { class: 'pas-razitko pas-razitko-text pas-razitko-rok', title: `Mapa roku ${rok}` }, String(rok)) : h('span', { class: 'pas-razitko prazdne', title: `Rok ${rok} – ještě neprošlý` }, '?'))))),
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,

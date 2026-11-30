@@ -24,11 +24,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=216e1eb6">
+  <link rel="stylesheet" href="assets/app.css?v=c7f834b9">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <link rel="preload" href="data/staty_info.json?v=216e1eb6" as="fetch" crossorigin>
-  <link rel="preload" href="data/staty_popisky.json?v=216e1eb6" as="fetch" crossorigin>
-  <script type="module" src="assets/app.js?v=216e1eb6"></script>
+  <link rel="preload" href="data/staty_info.json?v=c7f834b9" as="fetch" crossorigin>
+  <link rel="preload" href="data/staty_popisky.json?v=c7f834b9" as="fetch" crossorigin>
+  <script type="module" src="assets/app.js?v=c7f834b9"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -116,7 +116,7 @@
     <div class="cas-hlava">
       <strong>☀️ Stroj času</strong>
       <span id="cas-popis"></span>
-      <button id="cas-zavrit" class="zavrit" type="button" aria-label="Vypnout den a noc">×</button>
+      <button id="cas-zavrit" class="zavrit rezim-zpet" type="button" aria-label="Vypnout den a noc a vrátit se do dneška">🌍 Zpět do dneška</button>
     </div>
     <label class="cas-posuvnik">Den v roce <input id="cas-den" type="range" min="0" max="364" step="1"></label>
     <label class="cas-posuvnik">Čas u nás <input id="cas-cas" type="range" min="0" max="1435" step="5"></label>
@@ -138,8 +138,8 @@
   <div id="oznameni" class="oznameni" role="status" hidden></div>
 
   <div class="akce">
-    <button id="stahnout" class="panel tlacitko-hlavni" type="button">
-      <svg aria-hidden="true"><use href="#i-stahnout"/></svg><span>Mapy ke stažení</span>
+    <button id="objevuj-tlacitko" class="panel tlacitko-hlavni tlacitko-objevuj" type="button" title="Objevuj – všechno, co tu jde dělat">
+      <span class="objevuj-raketa" aria-hidden="true">🚀</span><span>Objevuj</span>
     </button>
     <button id="kviz-tlacitko" class="panel tlacitko-kviz" type="button" title="Kvíz – slepá mapa">
       <svg aria-hidden="true"><use href="#i-kviz"/></svg><span>Kvíz</span>
@@ -158,7 +158,9 @@
     </button>
   </div>
 
+  <button id="narovnat" class="panel tlacitko-narovnat" type="button" title="Narovnat mapu – pohled shora a sever nahoře" hidden>⬆️ Pohled shora</button>
   <div id="stav" class="panel stav" role="status" hidden></div>
+  <div id="legenda-mapy" class="panel legenda-mapy" aria-label="Legenda zapnutých vrstev" hidden></div>
   <div id="souradnice" class="panel souradnice" aria-live="off" hidden></div>
   <div id="tooltip" class="tooltip" hidden></div>
 
@@ -188,6 +190,7 @@
         <h2 id="tisk-nadpis">Vytisknout tento výřez</h2>
         <p>Z toho, co je teď vidět na glóbu, udělám mapu na <strong>A4 na šířku</strong> – slepou mapu, mapu s názvy,
           nebo <strong>pracovní list</strong> s čísly (v PDF je pak i list k doplnění a řešení).</p>
+        <p><button type="button" id="tisk-hotove" class="odkaz-tlacitko">⤓ Nebo hotové mapy světadílů a Česka ke stažení (i slepé)</button></p>
       </div>
       <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
     </div>
@@ -217,6 +220,10 @@
 
   <dialog id="hry" class="dialog dialog-hry" aria-label="Hry">
     <div id="hry-obsah"></div>
+  </dialog>
+
+  <dialog id="objevuj" class="dialog dialog-objevuj" aria-label="Objevuj">
+    <div id="objevuj-obsah"></div>
   </dialog>
 
   <dialog id="napoveda" class="dialog dialog-napoveda" aria-label="Nápověda">

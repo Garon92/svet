@@ -1,0 +1,137 @@
+// Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
+// Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
+import { h } from './dom.js?v=c7f834b9';
+
+// [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
+export const OBJEVUJ = [
+  {
+    nazev: '🧭 Cestuj a poznávej', polozky: [
+      ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
+      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
+      ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
+      ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
+    ],
+  },
+  {
+    nazev: '⏳ Cestuj časem', polozky: [
+      ['📜', 'Mapy minulosti', 'Od Římské říše po rok 1993 – jak se měnily státy a říše.', 'dejiny'],
+      ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],
+      ['🌗', 'Den a noc', 'Stroj času: kde je den a kde noc v kterýkoli den roku.', 'noc'],
+    ],
+  },
+  {
+    nazev: '🪐 Vesmír', polozky: [
+      ['🌕', 'Měsíc', 'Krátery, měsíční moře a místa přistání Apolla.', 'mesic'],
+      ['🔴', 'Mars', 'Olympus Mons, Valles Marineris a vozítka Curiosity a Perseverance.', 'mars'],
+      ['🪐', 'Sluneční soustava', 'Merkur, Venuše, Jupiter, Saturn, Uran a Neptun.', 'planety'],
+      ['🛰️', 'Vesmírná stanice ISS', 'Kde právě letí – živě.', 'iss'],
+    ],
+  },
+  {
+    nazev: '🌋 Živá Země a příroda', polozky: [
+      ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
+      ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
+      ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra.', 'krajiny'],
+      ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
+      ['🏛️', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],
+      ['🏰', 'Hrady a zámky', 'Přes 1 700 hradů, zámků a zřícenin v Česku.', 'hrady'],
+      ['🍽️', 'Jídla světa', 'Co se kde jí – od pizzy po momo.', 'jidla'],
+    ],
+  },
+  {
+    nazev: '🎓 Uč se a hraj', polozky: [
+      ['🏫', 'Škola', 'Krátké lekce podle učiva s otázkami na konci.', 'skola'],
+      ['🎯', 'Kvíz', 'Slepá mapa, vlajky, satelit, dinosauři, svátky…', 'kviz'],
+      ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],
+      ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
+    ],
+  },
+  {
+    nazev: '🛂 Moje', polozky: [
+      ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
+      ['🖨️', 'Tisk a mapy', 'Slepé mapy, pracovní listy a hotové mapy k tisku.', 'tisk'],
+      ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
+      ['⚙️', 'Nápověda a nastavení', 'Co všechno jde, zvuky, větší písmo, klávesy.', 'napoveda'],
+    ],
+  },
+];
+
+/**
+ * Obsah dialogu Objevuj.
+ * @param {HTMLElement} el
+ * @param {object} api – akce (klíč → funkce), zavri(), aktivni(klíč) → zapnuté vrstvy a režimy se označí
+ */
+export function vykresliObjevuj(el, api) {
+  el.replaceChildren(
+    h('div', { class: 'dialog-hlava' },
+      h('div', {}, h('h2', {}, '🚀 Objevuj'), h('p', {}, 'Všechno, co tu jde dělat. Klepni a jde se na to.')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'objevuj-telo' }, ...OBJEVUJ.map((s) => h('section', {},
+      h('h3', {}, s.nazev),
+      h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([ikona, nazev, popis, klic]) => {
+        const zapnuto = api.aktivni?.(klic);
+        return h('button', {
+          type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}`, onclick: () => { api.zavri(); api.akce[klic](); },
+        }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
+        h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, popis)));
+      }))))));
+}
+
+// ------------------------------------------------------------ průvodce při první návštěvě
+const KLIC_PRUVODCE = 'globus-pruvodce';
+export const pruvodceVidel = () => { try { return localStorage.getItem(KLIC_PRUVODCE) === '1'; } catch { return true; } };
+const pruvodceHotovo = () => { try { localStorage.setItem(KLIC_PRUVODCE, '1'); } catch { /* soukromé okno */ } };
+
+/**
+ * Pár bublin u důležitých tlačítek. Nic neblokuje – mapa i tlačítka fungují dál, bublina jde přeskočit.
+ * @param {Array<{cil: string, text: string}>} kroky
+ */
+export function spustPruvodce(kroky) {
+  const platne = kroky.filter((k) => {
+    const el = document.querySelector(k.cil);
+    return el && el.getClientRects().length;
+  });
+  if (!platne.length) return;
+  let i = 0;
+  const kruh = h('div', { class: 'pruvodce-kruh', 'aria-hidden': 'true' });
+  const text = h('p', {});
+  const pocet = h('span', { class: 'pruvodce-pocet' });
+  const dalsi = h('button', { type: 'button', class: 'tlacitko-start' });
+  const bublina = h('div', { class: 'pruvodce-bublina', role: 'dialog', 'aria-label': 'Průvodce' },
+    text,
+    h('div', { class: 'pruvodce-tlacitka' }, pocet,
+      h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => konec() }, 'Přeskočit'), dalsi));
+  const konec = () => {
+    pruvodceHotovo();
+    kruh.remove();
+    bublina.remove();
+    removeEventListener('resize', umisti);
+    document.removeEventListener('keydown', klavesa);
+  };
+  const klavesa = (e) => { if (e.key === 'Escape') konec(); };
+  const umisti = () => {
+    const el = document.querySelector(platne[i].cil);
+    if (!el) return konec();
+    const r = el.getBoundingClientRect();
+    Object.assign(kruh.style, { left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
+    const sirka = Math.min(320, innerWidth - 24);
+    const vlevo = Math.max(12, Math.min(innerWidth - sirka - 12, r.left + r.width / 2 - sirka / 2));
+    const pod = r.bottom + 12 + 150 < innerHeight;
+    Object.assign(bublina.style, { left: `${vlevo}px`, width: `${sirka}px`, top: pod ? `${r.bottom + 12}px` : 'auto', bottom: pod ? 'auto' : `${innerHeight - r.top + 12}px` });
+  };
+  const ukaz = () => {
+    text.textContent = platne[i].text;
+    pocet.textContent = `${i + 1} / ${platne.length}`;
+    dalsi.textContent = i === platne.length - 1 ? 'Jdu objevovat!' : 'Další →';
+    umisti();
+  };
+  dalsi.addEventListener('click', () => {
+    i += 1;
+    if (i >= platne.length) konec();
+    else ukaz();
+  });
+  addEventListener('resize', umisti);
+  document.addEventListener('keydown', klavesa);
+  document.body.append(kruh, bublina);
+  ukaz();
+}
