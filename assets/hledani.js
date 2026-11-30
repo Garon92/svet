@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=25dda10d';
+import { dataUrl } from './styl.js?v=216e1eb6';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -10,7 +10,7 @@ const DRUH = {
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
   kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
   nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
-  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], alias: ['stát', 0], anglicky: ['anglicky', 1],
+  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4], alias: ['stát', 0], anglicky: ['anglicky', 1],
 };
 
 // Jak se státům běžně říká (a jak je děti často hledají) – ukáže se stát, kterému to patří.
@@ -46,7 +46,7 @@ const IKONA = {
   hl: '🏛️', hl2: '🏛️', reg: '🏙️', mesto: '🏙️', cz_mesto: '🏘️', cz_kraj_mesto: '🏙️', kraj: '🗺️', ocean: '🌊', more: '🌊',
   pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
   mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
-  anglicky: '🔤', nahoda: '🎲',
+  anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫',
 };
 
 // Naposledy hledané (jen název a druh – položka se při výběru najde znovu v rejstříku).
@@ -129,6 +129,7 @@ export class Hledani {
     const q = bezDiakritiky(this.input.value);
     if (q.length < 2) return this.nabidka();
     this.rezimNabidky = false;
+    this.dotaz = q;
     const index = await this.pripravit();
     const skore = (e) => {
       if (e.norm === q) return 0;
@@ -229,7 +230,14 @@ export class Hledani {
       } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || IKONA[e.druh] || '📍';
       const n = document.createElement('span');
       n.className = 'nazev';
-      n.textContent = e.name;
+      // Část názvu, která sedí s hledaným slovem, je zvýrazněná (bez ohledu na háčky a čárky).
+      const od = this.rezimNabidky || !this.dotaz ? -1 : (e.norm || '').indexOf(this.dotaz);
+      if (od >= 0 && e.name.length === e.norm.length) {
+        const zvyrazneni = document.createElement('mark');
+        zvyrazneni.textContent = e.name.slice(od, od + this.dotaz.length);
+        n.append(e.name.slice(0, od), zvyrazneni, e.name.slice(od + this.dotaz.length));
+      } else n.textContent = e.name;
+      if (e.druh === 'anglicky') n.lang = 'en';
       const d = document.createElement('span');
       d.className = 'druh';
       d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;

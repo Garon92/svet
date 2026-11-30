@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -47,11 +47,15 @@ export const SVATKY = [
     co: 'Svátek jara podle měsíčního kalendáře: průvody s draky a lvy, červené lampiony, ohňostroje a velká rodinná hostina. Ve Vietnamu mu říkají Tết, v Koreji Seollal.' },
   { id: 'australie', n: 'Den Austrálie', kdy: '01-26', ikona: '🦘', kde: 'Austrálie', staty: ['AUS'], wiki: 'Den Austrálie',
     co: 'Státní svátek Austrálie: 26. ledna 1788 připluly první lodě s osadníky z Británie. Slaví se grilováním na pláži a ohňostroji – v lednu je tam léto. Pro původní obyvatele, Aboridžince, je to ale smutný den: připomínají si, že přišli o svou zemi.' },
+  { id: 'waitangi', n: 'Den Waitangi', kdy: '02-06', ikona: '🥝', kde: 'Nový Zéland', staty: ['NZL'], wiki: 'Smlouva z Waitangi',
+    co: 'Státní svátek Nového Zélandu: 6. února 1840 podepsali náčelníci Maorů a Britové smlouvu z Waitangi.' },
   { id: 'valentyn', n: 'Svatý Valentýn', kdy: '02-14', ikona: '💌', kde: 'mnoho zemí', wiki: 'Valentýn',
     co: 'Den zamilovaných – lidé si posílají přáníčka se srdíčky a dávají si květiny.' },
   { id: 'masopust', n: 'Masopust a karneval', kdy: (rok) => posun(velikonoce(rok), -47), ikona: '🎭', kde: 'Česko, Brazílie a další',
     staty: ['CZE', 'BRA'], wiki: 'Masopust',
     co: 'Poslední veselý den před postní dobou. U nás chodí vesnicemi masopustní průvody masek, v brazilském Riu de Janeiro tančí na obřím karnevalu samba.' },
+  { id: 'hinamacuri', n: 'Hinamacuri – svátek panenek', kdy: '03-03', ikona: '🎎', kde: 'Japonsko', staty: ['JPN'], wiki: 'Hinamacuri',
+    co: 'Rodiny s dívkami vystavují na schůdky panenky císaře, císařovny a jejich dvora a přejí dcerám zdraví a štěstí.' },
   { id: 'holi', n: 'Hólí – svátek barev', kdy: { 2026: '03-04', 2027: '03-22', 2028: '03-10', 2029: '03-01' }, ikona: '🎨', kde: 'Indie a Nepál', staty: ['IND'], wiki: 'Hólí',
     co: 'Svátek barev a příchodu jara: lidé po sobě házejí barevný prášek a stříkají obarvenou vodu – a nikdo se nezlobí.' },
   { id: 'patrik', n: 'Den svatého Patrika', kdy: '03-17', ikona: '☘️', kde: 'Irsko a Irové po celém světě', staty: ['IRL'], wiki: 'Den svatého Patrika',
@@ -69,6 +73,9 @@ export const SVATKY = [
     wiki: 'Velikonoční pondělí', co: 'Kluci chodí s pomlázkou a koledují, holky jim za to dávají malovaná vajíčka.' },
   { id: 'songkran', n: 'Songkran – thajský Nový rok', kdy: '04-13', trva: 3, ikona: '💦', kde: 'Thajsko', staty: ['THA'], wiki: 'Songkran',
     co: 'Tři dny se lidé na ulicích polévají vodou z kbelíků a vodních pistolí – v dubnu je tam velké horko, takže to všem udělá dobře.' },
+  { id: 'koningsdag', n: 'Den krále', kdy: (rok) => { const d = new Date(rok, 3, 27); return d.getDay() === 0 ? new Date(rok, 3, 26) : d; },
+    ikona: '🧡', kde: 'Nizozemsko', staty: ['NLD'], wiki: 'Koningsdag',
+    co: 'Narozeniny nizozemského krále: celá země se obleče do oranžové a po ulicích jsou bleší trhy a slavnosti. Když 27. dubna vyjde na neděli, slaví se o den dřív.' },
   { id: 'den-zeme', n: 'Den Země', kdy: '04-22', ikona: '🌍', kde: 'celý svět', wiki: 'Den Země',
     co: 'Den, kdy myslíme na naši planetu: sázejí se stromy a uklízí se odpadky v přírodě.' },
   { id: 'carodejnice', n: 'Pálení čarodějnic', kdy: '04-30', ikona: '🧹', kde: 'Česko', staty: ['CZE'], wiki: 'Pálení čarodějnic',
@@ -105,6 +112,8 @@ export const SVATKY = [
     co: 'Francouzský národní svátek: velká přehlídka v Paříži na třídě Champs-Élysées a večer ohňostroj u Eiffelovy věže.' },
   { id: 'indie', n: 'Den nezávislosti Indie', kdy: '08-15', ikona: '🪁', kde: 'Indie', staty: ['IND'], wiki: 'Indie',
     co: 'V roce 1947 se Indie stala samostatnou a přestala patřit Británii. Lidé vyvěšují vlajky a pouštějí na nebe pestrobarevné draky.' },
+  { id: 'snp', n: 'Výročí Slovenského národního povstání', kdy: '08-29', ikona: '🎖️', kde: 'Slovensko', staty: ['SVK'], wiki: 'Slovenské národní povstání',
+    co: 'Státní svátek Slovenska: 29. srpna 1944 se Slováci postavili proti nacistům a jejich spojencům.' },
   { id: 'svycarsko', n: 'Švýcarský národní den', kdy: '08-01', ikona: '🏔️', kde: 'Švýcarsko', staty: ['CHE'],
     co: 'Na kopcích hoří velké ohně, děti chodí s lampiony a večer se pouštějí ohňostroje.' },
   { id: 'tomatina', n: 'La Tomatina – rajčatová bitva', kdy: (rok) => posledni(rok, 8, 3), ikona: '🍅', kde: 'Buñol ve Španělsku', staty: ['ESP'],
@@ -113,6 +122,12 @@ export const SVATKY = [
     co: 'Státní svátek na památku svatého Václava, českého knížete a patrona země. Jeho socha na koni stojí na Václavském náměstí v Praze.' },
   { id: 'den-zvirat', n: 'Světový den zvířat', kdy: '10-04', ikona: '🐾', kde: 'celý svět', wiki: 'František z Assisi',
     co: 'Den, kdy myslíme na zvířata a jejich ochranu. Slaví se na svátek svatého Františka z Assisi, který prý kázal i ptákům.' },
+  { id: 'nemecko', n: 'Den německé jednoty', kdy: '10-03', ikona: '🧱', kde: 'Německo', staty: ['DEU'], wiki: 'Znovusjednocení Německa',
+    co: 'Státní svátek Německa: 3. října 1990 se znovu spojilo západní a východní Německo, které byly po válce rozdělené – i Berlín rozdělovala zeď.' },
+  { id: 'mexiko', n: 'Den nezávislosti Mexika', kdy: '09-16', ikona: '🔔', kde: 'Mexiko', staty: ['MEX'], wiki: 'Mexická válka za nezávislost',
+    co: 'V noci na 16. září 1810 rozezvonil kněz Miguel Hidalgo zvon a vyzval Mexičany k boji za nezávislost. Na náměstích se to každý rok o půlnoci opakuje.' },
+  { id: 'turecko', n: 'Den republiky', kdy: '10-29', ikona: '🌙', kde: 'Turecko', staty: ['TUR'], wiki: 'Den republiky (Turecko)',
+    co: 'Státní svátek Turecka: v roce 1923 vyhlásil Mustafa Kemal Atatürk republiku. Večer se pouštějí ohňostroje.' },
   { id: 'vznik-csr', n: 'Den vzniku Československa', kdy: '10-28', ikona: '🦁', kde: 'Česko', staty: ['CZE'], wiki: 'Den vzniku samostatného československého státu',
     co: 'Státní svátek: 28. října 1918 vzniklo samostatné Československo – společný stát Čechů a Slováků.' },
   { id: 'halloween', n: 'Halloween', kdy: '10-31', ikona: '🎃', kde: 'USA, Irsko, Británie a další', staty: ['USA', 'IRL', 'GBR', 'CAN'], wiki: 'Halloween',
@@ -133,6 +148,8 @@ export const SVATKY = [
     co: 'Rodiny se sejdou u velké večeře s pečeným krocanem a dýňovým koláčem a říkají si, za co jsou vděčné.' },
   { id: 'advent', n: '1. adventní neděle', kdy: advent, ikona: '🕯️', kde: 'Česko a další křesťanské země', staty: ['CZE'], wiki: 'Advent',
     co: 'Začíná advent – čtyři týdny čekání na Vánoce. Na adventním věnci se zapálí první ze čtyř svíček a od 1. prosince se otevírají okénka adventního kalendáře.' },
+  { id: 'ondrej', n: 'Den svatého Ondřeje', kdy: '11-30', ikona: '🦄', kde: 'Skotsko (Spojené království)', staty: ['GBR'], wiki: 'Svatý Ondřej',
+    co: 'Svátek patrona Skotska: hraje se na dudy, tančí se a jí se haggis. Národním zvířetem Skotska je – jednorožec!' },
   { id: 'barbora', n: 'Svatá Barbora', kdy: '12-04', ikona: '🌸', kde: 'Česko', staty: ['CZE'], wiki: 'Barbora z Nikomédie',
     co: 'Do vázy se dávají třešňové větvičky – barborky. Když do Štědrého dne rozkvetou, má to přinést štěstí.' },
   { id: 'chanuka', n: 'Chanuka – svátek světel', kdy: { 2026: '12-04', 2027: '12-24', 2028: '12-12', 2029: '12-01', 2030: '12-20' }, vecer: true, trva: 9, ikona: '🕎', kde: 'Izrael a Židé po celém světě',

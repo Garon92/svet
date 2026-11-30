@@ -4,10 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
-  <meta name="description" content="Interaktivní 3D glóbus s českými názvy států, hlavních měst, řek, pohoří a moří, podrobné Česko s kraji, kvíz, živá Země, fotky z Wikimedia Commons a mapy i slepé mapy ke stažení pro tisk.">
+  <meta name="description" content="Interaktivní 3D glóbus s českými názvy pro děti i dospělé: kvízy a hry, výpravy s průvodcem, lekce do školy, cestovatelský pas, podrobné Česko, živá Země a mapy i slepé mapy k tisku.">
   <meta name="theme-color" content="#050a14">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:url" content="https://garon92.github.io/svet/">
   <meta property="og:title" content="Glóbus – atlas světa česky">
-  <meta property="og:description" content="3D glóbus s českými názvy, fotkami z celého světa a mapami ke stažení.">
+  <meta property="og:description" content="3D glóbus s českými názvy: kvízy, hry, výpravy s průvodcem, lekce do školy a mapy k tisku.">
+  <meta property="og:image" content="https://garon92.github.io/svet/assets/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Glóbus s českými názvy států">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/ikona.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/ikona-180.png">
@@ -16,9 +24,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=25dda10d">
+  <link rel="stylesheet" href="assets/app.css?v=216e1eb6">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <script type="module" src="assets/app.js?v=25dda10d"></script>
+  <link rel="preload" href="data/staty_info.json?v=216e1eb6" as="fetch" crossorigin>
+  <link rel="preload" href="data/staty_popisky.json?v=216e1eb6" as="fetch" crossorigin>
+  <script type="module" src="assets/app.js?v=216e1eb6"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -56,6 +66,7 @@
       <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
       <input id="hledat" type="search" placeholder="Hledej stát, město, řeku, horu…" autocomplete="off" spellcheck="false"
         role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">
+      <button id="hledat-hlasem" class="hledat-hlasem" type="button" aria-label="Hledat hlasem" aria-pressed="false" title="Hledat hlasem – řekni, co mám najít" hidden>🎤</button>
       <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>
     </div>
     <nav class="nastroje" aria-label="Nástroje">
@@ -88,6 +99,7 @@
       <h3>Bez internetu</h3>
       <p class="poznamka">Ulož si glóbus do zařízení – politická mapa, kvíz, hry, výpravy, planety a hledání pak půjdou i offline (asi 25 MB).</p>
       <button id="offline-ulozit" class="tlacitko-sekundarni" type="button">📥 Uložit do zařízení</button>
+      <p id="offline-info" class="poznamka" hidden></p>
     </section>
   </aside>
 

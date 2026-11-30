@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=25dda10d';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=25dda10d';
-import { oslava, zvuk } from './efekty.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=216e1eb6';
+import { oslava, zvuk } from './efekty.js?v=216e1eb6';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -217,6 +217,54 @@ export const LEKCE = [
       ['Co roste v tundře?', 'mechy, lišejníky a nízké keříky', 'vysoké palmy', 'hluboké jehličnaté lesy'],
     ],
   },
+  {
+    id: 'oceany', ikona: '🌊', nazev: 'Oceány a moře', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: 'Modrá planeta', pohled: CELA_ZEME, vrstvy: ['more'], text: 'Voda pokrývá asi 71 % povrchu Země. Oceány jsou čtyři nebo pět: Tichý, Atlantský, Indický, Severní ledový a někdy se počítá i Jižní oceán kolem Antarktidy.' },
+      { nadpis: 'Tichý oceán', pohled: { center: [-160, 5], zoom: 1.6 }, vrstvy: ['more'], text: 'Tichý oceán je největší a nejhlubší. Je v něm Mariánský příkop – nejhlubší místo na Zemi, skoro 11 kilometrů pod hladinou.' },
+      { nadpis: 'Atlantský oceán', pohled: { center: [-35, 25], zoom: 2 }, vrstvy: ['more'], text: 'Atlantský oceán odděluje Evropu a Afriku od Ameriky. Přes něj se v roce 1492 plavil Kryštof Kolumbus.' },
+      { nadpis: 'Moře kolem Evropy', pohled: { center: [15, 46], zoom: 3.2 }, vrstvy: ['more'], text: 'Moře jsou menší části oceánů u pevniny. U Evropy je Středozemní, Severní, Baltské a Černé moře. Česko moře nemá – nejblíž to máme k Baltskému a Jaderskému moři.' },
+    ],
+    otazky: [
+      ['Kolik povrchu Země pokrývá voda?', 'asi 71 %', 'asi 30 %', 'asi 50 %', 'asi 90 %'],
+      ['Který oceán je největší?', 'Tichý', 'Atlantský', 'Indický', 'Severní ledový'],
+      ['Kde je nejhlubší místo na Zemi?', 'v Mariánském příkopu', 'v Baltském moři', 'v jezeře Bajkal', 've Středozemním moři'],
+      ['Který oceán odděluje Evropu od Ameriky?', 'Atlantský', 'Tichý', 'Indický', 'Jižní'],
+      ['Které moře neleží u Evropy?', 'Arabské moře', 'Baltské moře', 'Černé moře', 'Středozemní moře'],
+    ],
+  },
+  {
+    id: 'polarni', ikona: '🐧', nazev: 'Polární kraje', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: 'Arktida', pohled: { center: [0, 82], zoom: 1.8 }, text: 'Kolem severního pólu je Arktida – hlavně zamrzlý Severní ledový oceán. Žijí tu lední medvědi a tuleni a na pobřeží kolem třeba Inuité.' },
+      { nadpis: 'Antarktida', pohled: { center: [0, -82], zoom: 1.6 }, text: 'Antarktida kolem jižního pólu je zamrzlý světadíl. Led je tam místy silný přes 4 kilometry a naměřili tam nejnižší teplotu na Zemi: −89,2 °C.' },
+      { nadpis: 'Tučňáci a vědci', pohled: { center: [-58, -63.8], zoom: 4.5 }, text: 'Kolem Antarktidy žijí tučňáci, ale trvale tu nebydlí žádní lidé – jen vědci na výzkumných stanicích. Česká stanice Mendel stojí na ostrově Jamese Rosse.' },
+      { nadpis: 'Polární den a noc', pohled: CELA_ZEME, vrstvy: ['noc'], text: 'Za polárním kruhem v létě Slunce celý den nezapadá – to je polární den. V zimě zase celý den nevyjde – polární noc.' },
+    ],
+    otazky: [
+      ['Kde žijí lední medvědi?', 'v Arktidě', 'v Antarktidě', 'v Africe', 'v Austrálii'],
+      ['Žijí tučňáci u severního pólu?', 'ne', 'ano'],
+      ['Jak se jmenuje česká vědecká stanice v Antarktidě?', 'Mendel', 'Komenský', 'Masaryk', 'Hus'],
+      ['Co je polární den?', 'Slunce celý den nezapadá', 'Slunce celý den nevyjde', 'celý den prší'],
+      ['Který světadíl je celý pod ledem?', 'Antarktida', 'Evropa', 'Austrálie', 'Afrika'],
+    ],
+  },
+  {
+    id: 'lide', ikona: '👨‍👩‍👧', nazev: 'Lidé na Zemi', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Kolik nás je', pohled: CELA_ZEME, text: 'Na Zemi žije přes 8 miliard lidí. Před sto lety jich byly asi 2 miliardy.' },
+      { nadpis: 'Kde žije nejvíc lidí', pohled: { center: [95, 25], zoom: 2.4 }, staty: ['IND', 'CHN'], text: 'Nejvíc lidí žije v Asii. V Indii a v Číně dohromady skoro tři miliardy – každý třetí člověk na světě.' },
+      { nadpis: 'Velkoměsta', pohled: { center: [110, 22], zoom: 2.6 }, text: 'K největším městům světa patří Tokio, Džakarta, Dháka, Šanghaj nebo Dillí – v každém z nich žijí i s okolím desítky milionů lidí. Víc než v celém Česku.' },
+      { nadpis: 'Jazyky', pohled: CELA_ZEME, text: 'Na světě se mluví asi 7 000 jazyky. K nejrozšířenějším patří angličtina, čínština, hindština a španělština.' },
+    ],
+    otazky: [
+      ['Kolik lidí žije na Zemi?', 'přes 8 miliard', 'asi 1 miliarda', 'asi 100 milionů', 'přes 50 miliard'],
+      ['Na kterém světadílu žije nejvíc lidí?', 'v Asii', 'v Evropě', 'v Africe', 'v Austrálii'],
+      ['Kolika jazyky se na světě mluví?', 'asi 7 000', 'asi 70', 'asi 700', 'asi 70 000'],
+      ['Který z těchto jazyků patří k nejrozšířenějším na světě?', 'čínština', 'islandština', 'maltština', 'estonština'],
+      ['Ve kterých dvou státech žije nejvíc lidí?', 'v Indii a v Číně', 'v Česku a na Slovensku', 'v Kanadě a v Austrálii'],
+    ],
+  },
 ];
 
 const zamichej = (pole) => {
@@ -285,6 +333,14 @@ export class Skola {
         h('span', { class: 'vyprava-text' },
           h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
           h('small', {}, `${l.trida} · ${l.zastavky.length} zastávky a ${l.otazky.length} otázky`))))));
+  }
+
+  // Lekce podle id (z hledání): otevře Školu a rovnou lekci spustí.
+  startId(id) {
+    const l = LEKCE.find((x) => x.id === id);
+    if (!l) return;
+    if (!this.otevreno) this.otevri();
+    this.start(l);
   }
 
   start(l) {

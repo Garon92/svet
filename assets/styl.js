@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=25dda10d';
+export const VERZE_DAT = '?v=216e1eb6';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -61,8 +61,8 @@ export const SVETADILY_BARVY = {
 const KONT_BARVA = ['match', ['get', 'kont'], ...Object.entries(SVETADILY_BARVY).flat(), '#999999'];
 // Stav v kvízu (feature-state „kviz“). Pozor: `match` nad feature-state MapLibre 6 neumí – proto `case` a `==`.
 const kvizJe = (hodnota) => ['==', ['feature-state', 'kviz'], hodnota];
-const KVIZ_ZNACENY = ['any', kvizJe('spravne'), kvizJe('spatne'), kvizJe('cil')];
-const KVIZ_BARVA = ['case', kvizJe('spravne'), '#2fbf63', kvizJe('spatne'), '#ff5a4a', kvizJe('cil'), '#ffc531', '#000000'];
+const KVIZ_ZNACENY = ['any', kvizJe('spravne'), kvizJe('spatne'), kvizJe('cil'), kvizJe('zadani')];
+const KVIZ_BARVA = ['case', kvizJe('spravne'), '#2fbf63', kvizJe('spatne'), '#ff5a4a', kvizJe('cil'), '#ffc531', kvizJe('zadani'), '#3d9bff', '#000000'];
 const kvizPlocha = (id, source) => [
   { id: `${id}-plocha`, type: 'fill', source, paint: { 'fill-color': KVIZ_BARVA, 'fill-opacity': ['case', KVIZ_ZNACENY, 0.6, 0] } },
   { id: `${id}-obrys`, type: 'line', source, layout: { 'line-join': 'round' }, paint: { 'line-color': KVIZ_BARVA, 'line-width': ['case', KVIZ_ZNACENY, 3, 0] } },
@@ -371,6 +371,11 @@ export function vytvorStyl() {
     {
       id: 'cz-kraje-plocha', type: 'fill', source: 'cz-kraje', minzoom: 4.5, layout: vis(false),
       paint: { 'fill-color': '#ffcf5a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0] },
+    },
+    // Moje objevené státy z pasu (feature-state „objeveno“ nastavuje app.js).
+    {
+      id: 'pas-objevene', type: 'fill', source: 'staty', layout: vis(false),
+      paint: { 'fill-color': '#5fd48a', 'fill-opacity': ['case', ['boolean', ['feature-state', 'objeveno'], false], 0.45, 0] },
     },
     {
       id: 'stat-vyber-plocha', type: 'fill', source: 'staty',

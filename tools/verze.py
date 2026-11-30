@@ -43,7 +43,7 @@ def main():
 
     index = ROOT / 'index.html'
     text = index.read_text()
-    novy = re.sub(r'(assets/app\.(?:js|css))(\?v=[0-9a-f]+)?(")', lambda m: f'{m[1]}?v={v}{m[3]}', text)
+    novy = re.sub(r'(assets/app\.(?:js|css)|data/[\w-]+\.json)(\?v=[0-9a-f]+)?(")', lambda m: f'{m[1]}?v={v}{m[3]}', text)
     if novy != text:
         index.write_text(novy)
     service_worker(v)

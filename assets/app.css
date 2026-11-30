@@ -959,3 +959,71 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
   }
   :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena, body.vrstvy-otevrene) .oznameni.vidim { animation-name: oznameni-bok; }
 }
+/* ---------------------------------------------------------------- kolo 9 */
+.kviz-varovani { color: var(--zluta); }
+.zaloha { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--cara); }
+.zaloha h3 { margin: 0 0 4px; font-size: calc(15px * var(--pismo)); }
+#offline-info { margin-top: 6px; }
+/* 9) Hledání hlasem: mikrofon v poli hledání (při kvízu se schová s polem). */
+.hledat-hlasem { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px;
+  background: transparent; font-size: calc(16px * var(--pismo)); line-height: 1; }
+.hledat-hlasem:hover { background: rgba(255, 255, 255, 0.08); }
+.hledat-hlasem.posloucha { background: rgba(255, 91, 91, 0.25); animation: posloucha 1.2s ease-in-out infinite; }
+@keyframes posloucha { 50% { box-shadow: 0 0 0 6px rgba(255, 91, 91, 0.25); } }
+.hledani:has(.hledat-hlasem:not([hidden])) #hledat { padding-right: 44px; }
+#hledat:disabled ~ .hledat-hlasem { display: none; }
+@media (pointer: coarse) { .hledat-hlasem { width: 40px; height: 40px; right: 2px; } }
+/* 10) Na počítači čísla 1–4 u odpovědí (dají se zmáčknout na klávesnici). */
+.kviz-moznosti { counter-reset: volba; }
+.kviz-moznosti .kviz-moznost { counter-increment: volba; }
+@media (hover: hover) and (pointer: fine) {
+  .kviz-moznosti .kviz-moznost::before { content: counter(volba); display: inline-grid; place-items: center; min-width: 1.4em; height: 1.4em; margin-right: 8px;
+    border-radius: 5px; border: 1px solid var(--cara); font-size: 0.8em; color: var(--text-tlumeny); vertical-align: 0.1em; }
+}
+/* 11) Správně a špatně i jinak než barvou (pro barvoslepé). */
+.kviz-moznost.ok::after { content: " ✓"; font-weight: 800; }
+.kviz-moznost.spatne::after { content: " ✗"; font-weight: 800; }
+/* 12) Zvýrazněná shoda ve výsledcích hledání. */
+.vysledky mark { background: rgba(255, 207, 90, 0.28); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* 13) Omezený pohyb (nastavení zařízení): bez animací i v panelech. Přechody úplně vypnout – „transition-duration“
+   by u všech prvků zapnula přechod všech vlastností (výchozí je „all“) a třeba viditelnost by se měnila opožděně. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* 15) Výrazné panely: neprůhledné pozadí. */
+:root.vyrazne-panely { --panel: #0d1524; --panel-svetly: rgba(255, 255, 255, 0.09); --cara: rgba(255, 255, 255, 0.18); }
+:root.vyrazne-panely .panel, :root.vyrazne-panely .dialog { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Karta státu: vlajky u sousedů, zajímavost o vlajce, porovnání dvou států. */
+.stitek-vlajka { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; margin-right: 6px; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.vlajka-zajimavost { line-height: 1.45; }
+.porovnani-vyber { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; font-weight: 600; }
+.porovnani-vyber select { flex: 1 1 180px; }
+.porovnani-statu section { margin: 10px 0 12px; }
+.porovnani-statu h4 { margin: 0 0 6px; font-size: calc(14px * var(--pismo)); }
+.porovnani-statu h4 small { font-weight: 500; color: var(--text-tlumeny); }
+.porovnani-radek { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; align-items: center; gap: 8px; margin: 3px 0; font-size: calc(13px * var(--pismo)); }
+.porovnani-jmeno { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.porovnani-pruh { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.porovnani-pruh span { display: block; height: 100%; background: linear-gradient(90deg, #58c4ff, #5fd48a); border-radius: 5px; }
+/* Pas: akce nahoře, naposledy objevené, diplom. */
+.pas-akce { margin: 0 0 6px; }
+.pas-naposledy h3 { margin: 6px 0; font-size: calc(15px * var(--pismo)); }
+.diplom { display: grid; gap: 10px; }
+.diplom-platno { width: 100%; height: auto; border-radius: 10px; box-shadow: var(--stin); background: #fdf6e3; }
+/* Tisk karty státu (pracovní list): jen karta, světlé barvy, bez tlačítek. */
+.jen-tisk { display: none; }
+@media print {
+  body.tisk-karty { background: #fff !important; color: #000; overflow: visible; }
+  body.tisk-karty > *:not(#info) { display: none !important; }
+  body.tisk-karty #info { position: static !important; display: block !important; inset: auto !important; width: auto !important; max-width: none !important; max-height: none !important;
+    transform: none !important; overflow: visible !important; background: #fff !important; color: #000 !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+  body.tisk-karty #info * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  body.tisk-karty #info button, body.tisk-karty #info .info-ovladani, body.tisk-karty #info audio, body.tisk-karty #info .podnebi,
+  body.tisk-karty #info .denik, body.tisk-karty #info .info-tlacitka, body.tisk-karty #info .info-mapy, body.tisk-karty #info::before { display: none !important; }
+  body.tisk-karty #info .fakta button, body.tisk-karty #info .stitky button { display: inline !important; border: 0 !important; padding: 0 !important; font: inherit; }
+  body.tisk-karty #info .stitky button::after { content: ", "; }
+  body.tisk-karty .jen-tisk { display: block; }
+  .tisk-poznamky { margin-top: 18px; }
+  .tisk-radek { height: 34px; border-bottom: 1px solid #999; }
+}
+.napoveda-novinky-odkaz { margin: 0 0 6px; }

@@ -1,9 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=25dda10d';
-import { mluv, tlacitkoHlas } from './hlas.js?v=25dda10d';
-import { zvuk } from './efekty.js?v=25dda10d';
-import { SVATKY } from './kultura.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
+import { mluv, tlacitkoHlas } from './hlas.js?v=216e1eb6';
+import { zvuk } from './efekty.js?v=216e1eb6';
+import { SVATKY } from './kultura.js?v=216e1eb6';
+import { JAZYKY } from './kvizdata.js?v=216e1eb6';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -93,11 +94,12 @@ export class OtazkaDne {
     // Nové druhy otázek až od data, kdy přibyly – dřívější (i dnešní) otázky se tak nezmění.
     if (den >= '2026-12-01') druhy.push('jidlo');
     if (den >= '2026-12-02') druhy.push('svatek', 'hrad', 'anglicky');
+    if (den >= '2026-12-03') druhy.push('soused', 'jazyk');
     let otazka = null;
     for (let pokus = 0; !otazka && pokus < 12; pokus++) {
       otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
     }
-    this.cache = { den, otazka };
+    if (otazka) this.cache = { den, otazka }; // nepovedenou (bez internetu) zkusit příště znovu
     return otazka;
   }
 
@@ -227,6 +229,29 @@ export class OtazkaDne {
         vysvetleni: `${s.name} se anglicky řekne ${s.en}.`, stat: s.id,
       };
     }
+    if (druh === 'soused') {
+      const s = vyber(rng, staty.filter((x) => (x.sousede || []).some((id) => staty.some((y) => y.id === id))));
+      const sousede = staty.filter((x) => s.sousede.includes(x.id));
+      const spravny = vyber(rng, sousede);
+      const jine = zamichej(rng, zKontinentu(s.kont, s.id).filter((x) => !s.sousede.includes(x.id))).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [spravny, ...jine]);
+      return {
+        text: `🤝 Který stát sousedí se státem ${s.name}?`, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(spravny),
+        vysvetleni: `${s.name} sousedí se státy: ${sousede.map((x) => x.name).join(', ')}.`, stat: s.id,
+      };
+    }
+    if (druh === 'jazyk') {
+      const podleId = new Map(staty.map((x) => [x.id, x]));
+      const [id, jazyk, taky = []] = vyber(rng, JAZYKY.filter(([kod]) => podleId.has(kod)));
+      const s = podleId.get(id);
+      const jine = zamichej(rng, JAZYKY.filter(([kod]) => kod !== id && !taky.includes(kod) && podleId.has(kod))).slice(0, 3).map(([kod]) => podleId.get(kod));
+      const moznosti = zamichej(rng, [s, ...jine]);
+      return {
+        text: `🗣️ Ve kterém státě je hlavním jazykem ${jazyk}?`, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(s),
+        vysvetleni: `${jazyk.charAt(0).toUpperCase()}${jazyk.slice(1)} je hlavním jazykem: ${s.name}.`, stat: s.id,
+      };
+    }
     if (druh === 'kraj') {
       const [m, p] = await Promise.all([this.api.data('cesko_mesta.json'), this.api.data('cesko_popisky.json')]);
       const kraje = new Map(p.features.filter((f) => f.properties.vrstva === 'kraj').map((f) => [f.properties.id, f.properties.name]));
@@ -263,7 +288,10 @@ export class OtazkaDne {
     el.replaceChildren(hlava(h('p', {}, 'Chystám otázku…')));
     const o = await this.otazka();
     if (!o) {
-      el.replaceChildren(hlava(h('p', {}, 'Otázku se nepodařilo připravit – zkus to za chvíli.')), h('div', { class: 'den-telo' }, navic?.()));
+      el.replaceChildren(hlava(h('p', {}, navigator.onLine ? 'Otázku se nepodařilo připravit.' : '📴 Bez internetu se dnešní otázka nepřipravila – potřebuje data, která v zařízení zatím nejsou.')),
+        h('div', { class: 'den-telo' },
+          h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.vykresli(el, { onZavri, navic }) }, '↻ Zkusit znovu')),
+          navic?.()));
       return;
     }
     const serieText = () => (this.serie ? `🔥 Série: ${dni(this.serie)} v řadě` : 'Odpovídej každý den a sbírej sérii dní v řadě 🔥');

@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -44,6 +44,11 @@ const ODZNAKY = [
   { id: 'lekce-svetadily', ikona: '🗺️', nazev: 'Cestovatel po světadílech', popis: 'Dokonči ve Škole lekce Afrika, Asie, Amerika a Austrálie.', splneno: (s) => s.lekceSvetadily >= 4, postup: (s) => [s.lekceSvetadily, 4] },
   { id: 'hry-vse', ikona: '🎲', nazev: 'Hráč', popis: 'Dohraj pexeso, poraz počítač v kvartetu a slož skládačku.', splneno: (s) => s.hry.pexeso >= 1 && s.hry.kvarteto >= 1 && s.hry.skladacka >= 1,
     postup: (s) => [['pexeso', 'kvarteto', 'skladacka'].filter((x) => s.hry[x] >= 1).length, 3] },
+  { id: 'sousede-kviz', ikona: '🤝', nazev: 'Dobrý soused', popis: 'Získej 3 hvězdy v kvízu Sousedé.', splneno: (s) => !!s.kviz3.sousede },
+  { id: 'jazyky-kviz', ikona: '🗣️', nazev: 'Polyglot', popis: 'Získej 3 hvězdy v kvízu Jazyky.', splneno: (s) => !!s.kviz3.jazyky },
+  { id: 'satelit-kviz', ikona: '🛰️', nazev: 'Kosmonaut', popis: 'Získej 3 hvězdy v Satelitní hádance.', splneno: (s) => !!s.kviz3.satelit },
+  { id: 'sopky', ikona: '🌋', nazev: 'Vulkanolog', popis: 'Dokonči výpravu Sopky a zemětřesení.', splneno: (s) => !!s.vypravyId.sopky },
+  { id: 'reky', ikona: '🛶', nazev: 'Lodník', popis: 'Dokonči výpravu Největší řeky světa.', splneno: (s) => !!s.vypravyId.reky },
   { id: 'pravek', ikona: '🦕', nazev: 'Paleontolog', popis: 'Projdi všech 6 dob pravěké Země.', splneno: (s) => s.objev.pravek >= 6, postup: (s) => [s.objev.pravek || 0, 6] },
 ];
 const ZALOHA = 'globus-pas-zaloha'; // pas před posledním smazáním
@@ -80,7 +85,7 @@ export class Pas {
     return {
       staty: staty.filter(([id]) => this.d.staty[id]).length, celkem: staty.length, kont,
       kraje: Object.keys(this.d.kraje).length, kvizy3: this.d.kvizy3, foto: this.d.foto, rekordy: this.d.rekordy,
-      vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0, serie: this.api.serie?.() || 0,
+      vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0, serie: this.api.serie?.() || 0, vypravyId: this.d.vypravy || {},
       lekce: this.api.lekce?.()?.hotovo || 0, lekceTri: this.api.lekce?.()?.tri || 0, lekceCelkem: this.api.lekce?.()?.celkem || 0,
       lekceSvetadily: this.api.lekce?.()?.svetadily || 0,
       hry: this.d.hry || {}, kviz3: this.d.kviz3 || {},
@@ -104,7 +109,12 @@ export class Pas {
   stat(id, jak = 1) {
     if (!id || !this.api.info()[id]?.stat) return;
     if ((this.d.staty[id] || 0) >= jak) return;
+    const novy = !this.d.staty[id];
     this.d.staty[id] = jak;
+    if (novy) {
+      this.d.naposledy = [id, ...(this.d.naposledy || []).filter((x) => x !== id)].slice(0, 12);
+      this.api.onRazitko?.(id);
+    }
     this.zkontroluj();
   }
 
@@ -164,12 +174,97 @@ export class Pas {
     for (const [k, n] of Object.entries(jiny?.hry || {})) (d.hry ||= {})[k] = Math.max(d.hry[k] || 0, n);
     for (const k of Object.keys(jiny?.kviz3 || {})) (d.kviz3 ||= {})[k] = 1;
     for (const [druh, v] of Object.entries(jiny?.objev || {})) Object.assign(((d.objev ||= {})[druh] ||= {}), v);
+    d.naposledy = [...new Set([...(d.naposledy || []), ...(jiny?.naposledy || [])])].slice(0, 12);
     this.uloz();
     this.zkontroluj();
   }
 
+  // Odznaky v pasu: nahoře získané (nejnovější první), pak ty, ke kterým chybí nejméně.
+  serazeneOdznaky(s) {
+    const podil = (o) => {
+      if (!o.postup) return 0;
+      const [kolik, z] = o.postup(s);
+      return z ? Math.min(1, kolik / z) : 0;
+    };
+    return [...ODZNAKY].sort((a, b) => {
+      const da = this.d.odznaky[a.id];
+      const db = this.d.odznaky[b.id];
+      if (da && db) return db.localeCompare(da);
+      if (da || db) return da ? -1 : 1;
+      return podil(b) - podil(a);
+    });
+  }
+
+  // 40) Diplom cestovatele: obrázek k uložení nebo vytištění (jméno se nikam neukládá ani neposílá).
+  diplom(el, zpet) {
+    const s = this.souhrn();
+    const ziskane = ODZNAKY.filter((o) => this.d.odznaky[o.id]);
+    const platno = h('canvas', { class: 'diplom-platno', width: 1600, height: 1130, 'aria-label': 'Diplom cestovatele' });
+    const jmeno = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 32, placeholder: 'Jméno (nepovinné)', 'aria-label': 'Jméno na diplomu' });
+    const tvar = (n, a, b, c) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
+    const kresli = () => {
+      const g = platno.getContext('2d');
+      const W = platno.width;
+      const H = platno.height;
+      g.fillStyle = '#fdf6e3';
+      g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#c9971c';
+      g.lineWidth = 14;
+      g.strokeRect(34, 34, W - 68, H - 68);
+      g.lineWidth = 3;
+      g.strokeRect(62, 62, W - 124, H - 124);
+      g.textAlign = 'center';
+      g.fillStyle = '#7a4f00';
+      g.font = '700 92px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillText('DIPLOM CESTOVATELE', W / 2, 220);
+      g.font = '400 38px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillStyle = '#5a4a2a';
+      g.fillText('Glóbus – atlas světa česky', W / 2, 285);
+      g.font = '700 74px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillStyle = '#1c3d6e';
+      g.fillText(jmeno.value.trim() || '🌍 Cestovatel', W / 2, 430);
+      g.font = '400 42px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillStyle = '#3a3020';
+      g.fillText(`má v cestovatelském pasu razítka z ${s.staty} ${tvar(s.staty, 'státu', 'států', 'států')} světa a z ${s.kraje} ${tvar(s.kraje, 'kraje', 'krajů', 'krajů')} Česka.`, W / 2, 530);
+      g.fillText(`Odznaků ve sbírce: ${ziskane.length} z ${ODZNAKY.length}`, W / 2, 590);
+      g.font = '64px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      const ikony = ziskane.slice(0, 16).map((o) => o.ikona);
+      const krok = 84;
+      ikony.forEach((ik, i) => g.fillText(ik, W / 2 - ((ikony.length - 1) * krok) / 2 + i * krok, 730));
+      g.font = '400 34px system-ui, -apple-system, "Segoe UI", sans-serif';
+      g.fillStyle = '#5a4a2a';
+      g.textAlign = 'left';
+      g.fillText(new Date().toLocaleDateString('cs-CZ'), 140, H - 130);
+      g.textAlign = 'right';
+      g.fillText('garon92.github.io/svet', W - 140, H - 130);
+    };
+    const stav = h('p', { class: 'poznamka' });
+    jmeno.addEventListener('input', kresli);
+    el.replaceChildren(
+      h('div', { class: 'dialog-hlava' },
+        h('div', {}, h('h2', {}, '🎓 Diplom cestovatele'), h('p', {}, 'Můžeš na něj napsat jméno – nikam se neukládá ani neposílá.')),
+        h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+      h('div', { class: 'pas-telo diplom' },
+        jmeno, platno,
+        h('div', { class: 'kviz-tlacitka' },
+          h('button', {
+            type: 'button', class: 'tlacitko-start', onclick: () => platno.toBlob((blob) => {
+              if (!blob) return;
+              const a = h('a', { href: URL.createObjectURL(blob), download: 'diplom-cestovatele.png' });
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+              stav.textContent = '💾 Diplom je uložený jako obrázek – jde vytisknout.';
+            }, 'image/png'),
+          }, '💾 Uložit obrázek'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: zpet }, '← Zpět do pasu')),
+        stav));
+    kresli();
+  }
+
   // Obsah dialogu s pasem.
-  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null }) {
+  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null }) {
     const info = this.api.info();
     const s = this.souhrn();
     const pocetOdznaku = ODZNAKY.filter((o) => this.d.odznaky[o.id]).length;
@@ -196,9 +291,16 @@ export class Pas {
             'Stát objevíš, když otevřeš jeho kartu nebo ho správně najdeš v kvízu.')),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít', onclick: onZavri }, '×'))),
       h('div', { class: 'pas-telo' },
+        h('div', { class: 'kviz-tlacitka pas-akce' },
+          onNaGlobu ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onNaGlobu }, '🗺️ Moje státy na glóbu') : null,
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu })) }, '🎓 Diplom')),
+        this.d.naposledy?.length ? h('section', { class: 'pas-naposledy' },
+          h('h3', {}, '🆕 Naposledy objeveno'),
+          h('div', { class: 'pas-razitka' }, ...this.d.naposledy.filter((id) => info[id]).map((id) => h('button', { type: 'button', class: 'pas-razitko', title: info[id].name, onclick: () => onStat(id) },
+            info[id].iso2 ? h('img', { src: `data/vlajky/${info[id].iso2}.png`, alt: info[id].name, loading: 'lazy' }) : h('span', {}, info[id].name.slice(0, 2)))))) : null,
         h('section', { class: 'pas-odznaky' },
           h('h3', {}, 'Odznaky'),
-          h('div', { class: 'pas-odznaky-mrizka' }, ...ODZNAKY.map((o) => {
+          h('div', { class: 'pas-odznaky-mrizka' }, ...this.serazeneOdznaky(s).map((o) => {
             const ziskany = this.d.odznaky[o.id];
             const [kolik, zKolika] = !ziskany && o.postup ? o.postup(s) : [0, 0];
             return h('div', { class: `pas-odznak${ziskany ? ' ziskany' : ''}`, title: o.popis },
@@ -222,7 +324,7 @@ export class Pas {
                 try { localStorage.setItem(ZALOHA, JSON.stringify({ kdy: new Date().toISOString(), pas: this.d })); } catch { /* soukromé okno */ }
                 this.d = PRAZDNY();
                 this.uloz();
-                this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice });
+                this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu });
               }
             },
           }, 'Začít nový pas (smazat razítka)'),
@@ -231,7 +333,7 @@ export class Pas {
               this.d = { ...PRAZDNY(), ...zaloha.pas };
               this.uloz();
               try { localStorage.removeItem(ZALOHA); } catch { /* soukromé okno */ }
-              this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice });
+              this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu });
             },
           }, `↶ Vrátit smazaný pas (${Object.keys(zaloha.pas?.staty || {}).length} razítek)`) : null)));
   }

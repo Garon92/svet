@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=25dda10d';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=216e1eb6';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -111,6 +111,35 @@ export const VYPRAVY = [
       { nadpis: 'Trosky', bod: [15.2308, 50.5162], zoom: 14.5, wiki: 'Trosky (hrad)', text: 'Zřícenina Trosky v Českém ráji má dvě věže na sopečných skalách. Vyšší se jmenuje Panna a nižší Baba.' },
       { nadpis: 'Loket', bod: [12.7544, 50.187], zoom: 14.5, wiki: 'Loket (hrad)', text: 'Hrad Loket stojí na skále v ohybu řeky Ohře, který připomíná loket – odtud jméno. Rád sem jezdil básník Johann Wolfgang Goethe.' },
       { nadpis: 'Hradů je u nás spousta', bod: [15.45, 49.8], zoom: 6.6, text: 'Česko má jednu z nejhustších sítí hradů a zámků na světě – na glóbu jich je přes 1 700. Najdi si ten nejbližší a vyraz na výlet!' },
+    ],
+  },
+  {
+    id: 'sopky', nazev: 'Sopky a zemětřesení', ikona: '🌋',
+    popis: 'Od sopky u Chebu přes Vesuv a Island až k Ohnivému kruhu kolem Tichého oceánu.',
+    kroky: [
+      { nadpis: 'Komorní hůrka', bod: [12.3364, 50.1006], zoom: 13.5, wiki: 'Komorní hůrka', text: 'I v Česku bývaly sopky. Komorní hůrka u Chebu vybuchovala před statisíci let a zkoumal ji i básník Johann Wolfgang Goethe.' },
+      { nadpis: 'Vesuv a Pompeje', bod: [14.4292, 40.8226], zoom: 11.5, wiki: 'Vesuv', text: 'Vesuv nad Neapolí v Itálii. V roce 79 zasypal popel římské město Pompeje – archeologové ho dnes odkrývají a vypadá, jako by se v něm zastavil čas.' },
+      { nadpis: 'Etna', bod: [14.9932, 37.7508], zoom: 10.5, wiki: 'Etna', text: 'Etna na Sicílii je nejvyšší činná sopka Evropy – měří přes 3 300 metrů a patří k nejaktivnějším sopkám světa.' },
+      { nadpis: 'Island', bod: [-19.6, 63.6333], zoom: 9.5, wiki: 'Eyjafjallajökull', text: 'Island leží tam, kde se od sebe vzdalují dvě zemské desky – proto je tu tolik sopek a gejzírů. V roce 2010 vychrlila sopka Eyjafjallajökull tolik popela, že nad Evropou na několik dní přestala létat letadla.' },
+      { nadpis: 'Yellowstone', bod: [-110.5, 44.6], zoom: 8.5, wiki: 'Yellowstonský národní park', text: 'Pod Yellowstonským parkem v USA je obrovská sopka – supervulkán. Ohřívá podzemní vodu, a tak tu stříkají gejzíry, třeba Old Faithful.' },
+      { nadpis: 'Havaj', bod: [-155.2868, 19.4211], zoom: 10, wiki: 'Kilauea', text: 'Havajské ostrovy postavily sopky uprostřed Tichého oceánu. Kilauea patří k nejčinnějším sopkám světa – její láva teče až do moře a ostrov tak roste.' },
+      { nadpis: 'Fudži', bod: [138.7275, 35.3606], zoom: 10, wiki: 'Fudži', text: 'Fudži je nejvyšší hora Japonska (3 776 m) a spící sopka – naposledy vybuchla v roce 1707.' },
+      { nadpis: 'Krakatoa', bod: [105.423, -6.102], zoom: 11, wiki: 'Krakatoa', text: 'Výbuch Krakatoy v Indonésii v roce 1883 byl tak hlasitý, že ho slyšeli lidé skoro 5 000 km daleko. Dnes z moře roste nová sopka – Anak Krakatau, Dítě Krakatoy.' },
+      { nadpis: 'Ohnivý kruh', bod: [-165, 8], zoom: 1.6, wiki: 'Ohnivý kruh', text: 'Kolem Tichého oceánu se táhne Ohnivý kruh: leží v něm většina sopek světa a Země se tu třese nejčastěji. Zemětřesení z posledního týdne si můžeš zapnout ve Vrstvách (Živá Země).' },
+    ],
+  },
+  {
+    id: 'reky', nazev: 'Největší řeky světa', ikona: '🏞️', vrstvy: ['reky'],
+    popis: 'Nil, Kongo, Amazonka, Jang-c’-ťiang i Dunaj – kudy teče nejvíc vody.',
+    kroky: [
+      { nadpis: 'Nil', bod: [31.2357, 30.0444], zoom: 8.5, wiki: 'Nil', reka: 'Nil', text: 'Nil je jedna z nejdelších řek světa – měří asi 6 650 km. Teče z jezer uprostřed Afriky na sever přes poušť až do Středozemního moře. Bez Nilu by v Egyptě nebyl život.' },
+      { nadpis: 'Kongo', bod: [15.29, -4.29], zoom: 10, wiki: 'Kongo (řeka)', reka: 'Kongo', text: 'Kongo je nejhlubší řeka světa – místy přes 220 metrů. Na jeho březích stojí naproti sobě dvě hlavní města: Kinshasa a Brazzaville.' },
+      { nadpis: 'Amazonka', bod: [-59.85, -3.13], zoom: 10, wiki: 'Amazonka', reka: 'Amazonka', text: 'Amazonka nese víc vody než kterákoli jiná řeka na světě. U Manausu se do ní vlévá tmavá řeka Rio Negro a obě vody tečou kilometry vedle sebe, než se smíchají.' },
+      { nadpis: 'Mississippi', bod: [-89.4, 29.2], zoom: 8, wiki: 'Mississippi (řeka)', reka: 'Mississippi', text: 'Mississippi s přítokem Missouri tvoří nejdelší říční síť Severní Ameriky. Do Mexického zálivu se vlévá deltou, která vypadá jako ptačí pařát.' },
+      { nadpis: 'Jang-c’-ťiang', bod: [111.003, 30.823], zoom: 11, wiki: 'Jang-c’-ťiang', reka: "Jang-c'-ťiang", text: 'Jang-c’-ťiang je nejdelší řeka Asie (asi 6 300 km). Stojí na ní přehrada Tři soutěsky s největší vodní elektrárnou na světě.' },
+      { nadpis: 'Volha', bod: [48.03, 46.35], zoom: 7.5, wiki: 'Volha', reka: 'Volha', text: 'Volha je nejdelší řeka Evropy (asi 3 530 km). Teče evropskou částí Ruska a širokou deltou se vlévá do Kaspického moře.' },
+      { nadpis: 'Dunaj', bod: [19.04, 47.5], zoom: 11, wiki: 'Dunaj', reka: 'Dunaj', text: 'Dunaj protéká deseti státy – víc než kterákoli jiná řeka – a čtyřmi hlavními městy: Vídní, Bratislavou, Budapeští a Bělehradem.' },
+      { nadpis: 'Zpátky doma', bod: [15.45, 49.8], zoom: 5.5, text: 'A jsme doma. Česku se říká střecha Evropy: voda z našich řek teče do tří moří – Labe do Severního, Odra do Baltského a Morava s Dunajem do Černého moře.' },
     ],
   },
   // ---------------------------------------------------------------- hory ve 3D (zapne se terén)
@@ -232,11 +261,18 @@ export class Vypravy {
     this.znacka = null;
     this.zvyraznene = [];
     this.casovac = null;
+    // Po návratu do aplikace zámek obrazovky zase zapnout (prohlížeč ho při skrytí stránky pustí).
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.vyprava) this.drzObrazovku(true); });
     document.addEventListener('keydown', (e) => {
       if (!this.otevrena || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') this.zavri();
       if (this.vyprava && e.key === 'ArrowRight') this.dalsi();
       if (this.vyprava && e.key === 'ArrowLeft') this.zpet();
+      // Mezerník = přehrát / pozastavit (ne když je fokus na tlačítku – to mezerník zmáčkne samo).
+      if (this.vyprava && e.key === ' ' && umiCesky() && !e.target.closest?.('button, input, textarea, select, a')) {
+        e.preventDefault();
+        this.prepniPrehravani();
+      }
     });
   }
 
@@ -248,6 +284,7 @@ export class Vypravy {
   }
 
   zavri() {
+    this.drzObrazovku(false);
     this.stop();
     this.uklid();
     this.map.getSource('vyprava-trasa')?.setData(PRAZDNE);
@@ -288,7 +325,22 @@ export class Vypravy {
       karty(VYPRAVY.filter((v) => v.plavba)));
   }
 
+  // Obrazovka nezhasne, dokud výprava běží (průvodce čte a glóbus letí) – na tabletu by jinak po chvíli usnula.
+  async drzObrazovku(zap) {
+    try {
+      if (zap && !this.zamek && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+        this.zamek = await navigator.wakeLock.request('screen');
+        this.zamek.addEventListener?.('release', () => { this.zamek = null; });
+      } else if (!zap && this.zamek) {
+        const z = this.zamek;
+        this.zamek = null;
+        await z.release();
+      }
+    } catch { /* zařízení to nedovolí – nevadí */ }
+  }
+
   start(v) {
+    this.drzObrazovku(true);
     this.vyprava = v;
     this.krok = 0;
     this.vratVrstvy?.();
@@ -309,6 +361,9 @@ export class Vypravy {
         if (s?.thumbnail?.source && foto.isConnected) foto.replaceChildren(h('img', { src: s.thumbnail.source, alt: '', loading: 'lazy' }));
       });
     }
+    // Fotku další zastávky stáhnout předem – po „Další“ se ukáže hned.
+    const dalsiKrok = v.kroky[this.krok + 1];
+    if (dalsiKrok?.wiki) this.api.souhrn(dalsiKrok.wiki).then((s) => { if (s?.thumbnail?.source) new Image().src = s.thumbnail.source; }).catch(() => {});
     this.tlacitkoPrehrat = h('button', {
       type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.prepniPrehravani(),
       title: 'Číst nahlas a pokračovat samo',
@@ -389,6 +444,7 @@ export class Vypravy {
 
   konec() {
     const v = this.vyprava;
+    this.drzObrazovku(false);
     this.stop();
     this.uklid();
     if (v.plavba) this.nakresliTrasu(v, v.kroky.length - 1);

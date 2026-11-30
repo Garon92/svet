@@ -97,6 +97,15 @@ export function oslava() {
   zvuk('vyhra');
 }
 
+// ------------------------------------------------------------ výrazné panely (neprůhledné pozadí – lépe se čte nad pestrou mapou)
+const KLIC_PANELY = 'globus-panely';
+export const vyraznePanely = () => cti(KLIC_PANELY) === '1';
+export function nastavPanely(zapnout) {
+  zapis(KLIC_PANELY, zapnout ? '1' : '0');
+  document.documentElement.classList.toggle('vyrazne-panely', zapnout);
+}
+document.documentElement.classList.toggle('vyrazne-panely', vyraznePanely());
+
 // ------------------------------------------------------------ větší písmo
 export const vetsiPismo = () => cti(KLIC_PISMO) === '1';
 export function nastavPismo(zapnout) {

@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=25dda10d';
-import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=25dda10d';
-import { vzdalenost } from './mereni.js?v=25dda10d';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=25dda10d';
-import { oslava, zvuk } from './efekty.js?v=25dda10d';
+import { h } from './dom.js?v=216e1eb6';
+import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=216e1eb6';
+import { vzdalenost } from './mereni.js?v=216e1eb6';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=216e1eb6';
+import { oslava, zvuk } from './efekty.js?v=216e1eb6';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -24,6 +24,8 @@ export const SKLADACKY = {
   severni_amerika: { nazev: 'Severní Amerika', kont: ['severni_amerika'], bbox: [-168, 7, -52, 72], min: 20_000, kusu: 8 },
   jizni_amerika: { nazev: 'Jižní Amerika', kont: ['jizni_amerika'], bbox: [-82, -55, -34, 13], min: 50_000, kusu: 10 },
   kraje: { nazev: 'Kraje Česka', bbox: [12.1, 48.55, 18.86, 51.06], kusu: 14, cesko: true },
+  // Česko a sousedé kolem – menší výřez, větší dílky.
+  stredni: { nazev: 'Střední Evropa', bbox: [5.5, 45.2, 24.6, 55.1], vyber: ['CZE', 'DEU', 'POL', 'SVK', 'AUT', 'HUN', 'CHE', 'SVN'], kusu: 8 },
   // Deset největších států (bez Ruska – přes datovou hranici 180° se na glóbu nedá táhnout).
   nejvetsi: { nazev: 'Největší státy světa', bbox: [-150, -45, 150, 70], nejvetsi: 10, bez: ['RUS'], kusu: 10 },
 };
@@ -135,7 +137,7 @@ export class Hry {
     this.el.replaceChildren(
       this.hlava('🃏 Pexeso', 'Otáčej kartičky a hledej dvojice, které k sobě patří.'),
       h('div', { class: 'hry-telo' },
-        this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát' }, n.druh, (v) => zmen('druh', v)),
+        this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát' }, n.druh, (v) => zmen('druh', v)),
         this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
@@ -153,6 +155,11 @@ export class Hry {
       if (druh === 'vlajky') {
         if (!s.iso2) continue;
         pary.push({ id, a: { vlajka: s.iso2, popis: `vlajka – ${s.name}` }, b: { text: s.name }, popis: `Vlajka a stát ${s.name}.` });
+      } else if (druh === 'vlajkymesta') {
+        // Těžší: vlajka a hlavní město (bez názvu státu).
+        const m = s.mesta?.[0];
+        if (!s.iso2 || !m) continue;
+        pary.push({ id, a: { vlajka: s.iso2, popis: `vlajka – ${s.name}` }, b: { text: m, maly: 'hlavní město' }, popis: `Vlajka státu ${s.name} a jeho hlavní město ${m}.` });
       } else if (druh === 'mesta') {
         const m = s.mesta?.[0];
         if (!m || m === s.name) continue;
@@ -160,7 +167,7 @@ export class Hry {
       } else {
         if (!jinakAnglicky(id, s)) continue;
         const en = anglicky(id, s);
-        pary.push({ id, a: { text: s.name, maly: 'česky' }, b: { text: en, maly: 'anglicky' }, popis: `${s.name} se anglicky řekne ${en}.`, en });
+        pary.push({ id, a: { text: s.name, maly: 'česky' }, b: { text: en, maly: 'anglicky', lang: 'en' }, popis: `${s.name} se anglicky řekne ${en}.`, en });
       }
       if (pary.length >= pocet) break;
     }
@@ -213,7 +220,7 @@ export class Hry {
       h('span', { class: 'pexeso-zadni', 'aria-hidden': 'true' }, '🌍'),
       h('span', { class: 'pexeso-predni' }, k.vlajka
         ? h('img', { src: `data/vlajky/${k.vlajka}.png`, alt: '', draggable: 'false' })
-        : h('span', { class: 'pexeso-text' }, k.text, k.maly ? h('small', {}, k.maly) : null)))));
+        : h('span', { class: 'pexeso-text', lang: k.lang || null }, k.text, k.maly ? h('small', { lang: 'cs' }, k.maly) : null)))));
     const otoc = (i) => {
       if (st.zamek || prvky[i].classList.contains('otocena') || st.nalezene === pary.length) return;
       prvky[i].classList.add('otocena');
@@ -489,6 +496,7 @@ export class SkladackaHra {
         const [geo, info] = [await this.api.data('staty_hruby.json'), this.api.info()];
         const staty = geo.features.filter((f) => {
           const s = info[f.properties.id];
+          if (o.vyber) return o.vyber.includes(f.properties.id);
           return s?.stat && (!o.kont || o.kont.includes(s.kont)) && (s.rozloha || 0) >= (o.min || 0) && !(o.bez || []).includes(f.properties.id);
         });
         if (o.nejvetsi) staty.sort((a, b) => info[b.properties.id].rozloha - info[a.properties.id].rozloha).splice(o.nejvetsi);

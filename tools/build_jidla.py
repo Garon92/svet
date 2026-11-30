@@ -106,6 +106,16 @@ JIDLA = {
     'CHL': ('Curanto', 'mořské plody, maso a brambory upečené v jámě v zemi na rozpálených kamenech', 'Curanto', '🦪'),
     'URY': ('Dulce de leche', 'sladká karamelová pomazánka z mléka a cukru', 'Dulce de leche', '🍮'),
     'NZL': ('Pavlova', 'dort z křupavých upečených bílků se šlehačkou a ovocem', 'Pavlova', '🍰'),
+    # Doplněno v kole 9
+    'FIN': ('Leipäjuusto', 'pečený sýr, který vrže mezi zuby – Finové ho jedí s moruškovým džemem', 'Leipäjuusto', '🧀'),
+    'EST': ('Kama', 'směs pražené mouky z ječmene, žita, ovsa a hrachu – míchá se s kefírem nebo jogurtem', 'Kama (jídlo)', '🥣'),
+    'AZE': ('Dolma', 'listy vinné révy nebo zelenina plněné masem s rýží', 'Dolma', '🫑'),
+    'LKA': ('Cejlonský čaj', 'černý čaj z hor Srí Lanky – ostrov se dřív jmenoval Cejlon', 'Cejlonský čaj', '🍵'),
+    'PRK': ('Nengmjon', 'studená polévka z pohankových nudlí – jí se hlavně v létě', 'Nengmjon', '🍜'),
+    'PRY': ('Maté', 'čaj z listů cesmíny, pije se z tykvičky kovovým brčkem', 'Maté', '🧉'),
+    'MDA': ('Mamaliga', 'hustá kukuřičná kaše – podobná italské polentě', 'Polenta', '🌽'),
+    'HRV': ('Kulen', 'pálivá klobása s paprikou ze Slavonie', 'Kulen', '🌭'),
+    'PSX': ('Maklúba', 'rýže se zeleninou a masem, která se při podávání obrátí vzhůru nohama', 'Maklúba', '🍚'),
 }
 
 
@@ -125,6 +135,8 @@ JINDE = {
     'KAZ': ['KGZ', 'MNG'], 'NPL': ['BTN', 'IND'], 'LAO': ['THA'], 'SGP': ['MYS', 'IDN'], 'TUN': ['DZA', 'MAR', 'LBY'],
     'UGA': ['KEN', 'TZA', 'IND'], 'GTM': ['MEX', 'HND', 'SLV'], 'SLV': ['HND'], 'CRI': ['NIC'], 'CHL': ['ARG'],
     'URY': ['ARG', 'PRY'], 'NZL': ['AUS'],
+    'AZE': ['TUR', 'ARM', 'GRC', 'IRN'], 'PRK': ['KOR'], 'PRY': ['ARG', 'URY', 'BRA'], 'MDA': ['ROU', 'ITA'], 'HRV': ['SRB'],
+    'PSX': ['JOR', 'SYR', 'LBN'],
 }
 
 

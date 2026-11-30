@@ -66,14 +66,12 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tools/test_web.cjs
 
-      # Krátký test ve WebKitu (Safari na iPadu). Zatím jen upozorní – nasazení nezastaví, kdyby WebKit
-      # na serveru GitHubu zlobil sám od sebe (chybějící grafika apod.).
+      # Krátký test ve WebKitu (Safari na iPadu). Když neprojde ani na druhý pokus, web se nenasadí.
       - name: Test ve WebKitu (Safari)
-        continue-on-error: true
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PORT: '8766'
-        run: node tools/test_webkit.cjs
+        run: node tools/test_webkit.cjs || (echo "WebKit: druhý pokus" && node tools/test_webkit.cjs)
 
       # Skryté soubory (.github, .gitignore…) se do webu nedávají – nejsou potřeba.
       - uses: actions/upload-pages-artifact@v5
