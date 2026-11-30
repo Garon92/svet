@@ -449,7 +449,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
     krok('hry: skládačka');
     await page.evaluate(() => window.globus.skladacka.start('evropa'));
-    await page.waitForFunction(() => window.globus.skladacka.aktivni && window.globus.skladacka.cil, null, { timeout: 30_000 });
+    // Pod softwarovou grafikou na vytíženém serveru GitHubu trvá přelet a vykreslení dílku i přes půl minuty.
+    await page.waitForFunction(() => window.globus.skladacka.aktivni && window.globus.skladacka.cil, null, { timeout: 60_000 });
     await cekejNaKlid(page);
     // Dílek se táhne myší z místa, kde je, na jeho místo – až když je opravdu vykreslený (jinak by se táhla mapa).
     const tah = await (await page.waitForFunction(() => {
@@ -459,7 +460,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       if (!m.queryRenderedFeatures([a.x, a.y], { layers: ['skladacka-plocha'] }).length) return null;
       const b = m.project(s.cil);
       return [a.x, a.y, b.x, b.y];
-    }, null, { timeout: 30_000, polling: 300 })).jsonValue();
+    }, null, { timeout: 60_000, polling: 300 })).jsonValue();
     await page.mouse.move(tah[0], tah[1]);
     await page.mouse.down();
     for (let k = 1; k <= 8; k++) await page.mouse.move(tah[0] + ((tah[2] - tah[0]) * k) / 8, tah[1] + ((tah[3] - tah[1]) * k) / 8);
@@ -468,7 +469,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const poTahu = await page.textContent('#hry-panel .kviz-zprava');
     ocekavej(/na svém místě/.test(poTahu), `dílek skládačky zapadl na své místo (${poTahu})`);
     await page.evaluate(() => window.globus.skladacka.start('kraje'));
-    await page.waitForFunction(() => window.globus.skladacka.aktivni, null, { timeout: 10_000 });
+    await page.waitForFunction(() => window.globus.skladacka.aktivni, null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
     ocekavej(await page.evaluate(() => document.getElementById('hry-panel').hidden
       && window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'po skládačce jsou zpátky názvy států');
