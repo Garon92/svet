@@ -433,6 +433,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   } catch (e) {
     console.error(e.message);
     if (chyby.length) console.error(chyby.join('\n'));
+    // Co bylo na stránce otevřené – pomůže najít příčinu, když test spadne jen na GitHubu.
+    const stavStranky = await page.evaluate(() => ({
+      body: document.body.className,
+      panely: [...document.querySelectorAll('aside.panel, section.panel, dialog[open]')].filter((el) => !el.hidden).map((el) => el.id || el.className),
+      vrstvy: [...document.querySelectorAll('input[id^="vrstva-"]:checked')].map((el) => el.id),
+      pravek: window.globus?.pravek?.otevreno, kviz: window.globus?.kviz?.otevreny, info: document.querySelector('#info:not([hidden]) h2')?.textContent,
+    })).catch((err) => err.message);
+    console.error('stav stránky:', JSON.stringify(stavStranky));
     await page.screenshot({ path: path.join(require('os').tmpdir(), 'globus-test.png') }).catch(() => {});
     process.exitCode = 1;
   } finally {
