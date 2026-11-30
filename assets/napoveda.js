@@ -1,10 +1,10 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=97674565';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=97674565';
-import { OBJEVUJ } from './objevuj.js?v=97674565';
+import { h } from './dom.js?v=67edc074';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=67edc074';
+import { OBJEVUJ } from './objevuj.js?v=67edc074';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01f';
+export const NOVINKY_ID = '2026-12-01g';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -12,7 +12,7 @@ const JAK_NA_TO = {
   nazev: '👆 Jak na to', polozky: [
     ['👆', 'Ovládání glóbu', 'Otáčej prstem, přibližuj dvěma prsty nebo kolečkem myši. Klepni na stát, město, řeku nebo horu a ukáže se karta.', null],
     ['⬆️', 'Pohled shora', 'Když se mapa naklopí nebo pootočí, tlačítko „⬆️ Pohled shora“ ji srovná. Naklápět jde jen ve 3D horách.', null],
-    ['🔍', 'Hledání', 'Stát, město, řeka, hora, hrad, jídlo – ale i planeta, dinosaurus nebo rok v dějinách. Poradí si i s překlepem.', 'hledani'],
+    ['🔍', 'Hledání', 'Stát, město, každá obec i vesnice v Česku, řeka, hora, hrad, jídlo – ale i planeta, dinosaurus nebo rok v dějinách. Poradí si s překlepem i s nadiktovaným „v Čelákovicích“; co nenajde, zkusí na internetu.', 'hledani'],
     ['🗺️', 'Karta státu', 'Vlajka, hymna, pozdrav, jídlo, svátek, počasí, porovnání s Českem – a jak tu vypadal svět v minulosti.', null],
     ['🧩', 'Vrstvy', 'Co je na mapě vidět: zvířata, UNESCO, rekordy, hrady, časová pásma, podklad satelit nebo 3D hory.', 'vrstvy'],
     ['🌍', 'Zpět na Zemi', 'Z Měsíce, pravěku nebo minulosti vede zpátky vždy tlačítko „🌍 Zpět“ v horním panelu (nebo klávesa Esc).', null],
@@ -28,6 +28,7 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🔍', 'Hledání najde každou obec', 'Všech 6 259 obcí a 9 000 vesnic a čtvrtí Česka i okresy. Rozumí diktování („Najdi Čelákovice“, „v Čelákovicích“), zkratkám a souřadnicím, místo ukáže značkou a co nenajde, zkusí na internetu.', 'hledani'],
   ['⚔️', 'Souboj o mapu – ještě lepší', 'Rychlý start jedním klepnutím, přehledné nastavení hráčů, deník tahů soupeřů, předání zařízení ve dvou, otázky na mapě se špendlíkem a tlačítko Dál vždy po ruce. Hra o území proti počítači nebo ve 2–4 hráčích.', 'souboj'],
   ['🚀', 'Objevuj', 'Všechno, co glóbus umí, na jednom místě – velké tlačítko vlevo dole. A na konci výprav, lekcí a kvízů „Co dál?“.', 'objevuj'],
   ['⏳', 'Výprava Cesta časem po Česku', 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu – na mapách minulosti.', 'vypravaCas'],

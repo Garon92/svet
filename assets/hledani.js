@@ -1,7 +1,15 @@
-// Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=97674565';
+// Vyhledávání na glóbu: státy, města, všechny obce a části obcí Česka, řeky, hory, památky, výpravy…
+// Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
+// i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
+// a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
+import { dataUrl } from './styl.js?v=67edc074';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+// Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
+export const normalizuj = (s) => bezDiakritiky(String(s ?? '')).replace(/['’`´]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+// Jak se to vysloví: y = i, w = v, x = ks, q = kv, ph = f, th = t, zdvojená písmena jednou (děti i diktování se tu pletou).
+const fonetika = (n) => n.replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck/g, 'k').replace(/w/g, 'v').replace(/y/g, 'i')
+  .replace(/x/g, 'ks').replace(/q/g, 'kv').replace(/(\p{L})\1+/gu, '$1');
 
 const DRUH = {
   stat: ['stát', 0], hl: ['hlavní město', 1], hl2: ['hlavní město', 2], reg: ['město', 3], mesto: ['velkoměsto', 3],
@@ -13,34 +21,200 @@ const DRUH = {
   jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4],
   planeta: ['planeta', 2], 'planeta-misto': ['místo na planetě', 5], era: ['mapa minulosti', 4], pravek: ['pravěká Země', 4],
   dinosaurus: ['dinosaurus', 3], rezim: ['přepne glóbus', 4], alias: ['stát', 0], anglicky: ['anglicky', 1],
+  cz_obec: ['obec', 4], cz_cast: ['část obce', 5], okres: ['okres', 4], osm: ['místo', 6], souradnice: ['souřadnice', 0],
 };
+// Obce podle druhu (z dat cesko_obce.json): popis a pořadí ve výsledcích.
+const TYP_OBCE = [['obec', 4], ['městys', 4], ['město', 3], ['statutární město', 3]];
 
 // Jak se státům běžně říká (a jak je děti často hledají) – ukáže se stát, kterému to patří.
 export const ALIASY = {
-  GBR: ['Anglie', 'Británie', 'Velká Británie', 'Skotsko', 'Wales', 'Severní Irsko'], USA: ['Amerika', 'USA', 'Spojené státy'],
-  NLD: ['Holandsko'], CZE: ['Česká republika', 'ČR', 'Čechy', 'Morava'], SVK: ['Slovenská republika'], DEU: ['SRN'],
+  GBR: ['Anglie', 'Británie', 'Velká Británie', 'Skotsko', 'Wales', 'Severní Irsko', 'UK'], USA: ['Amerika', 'USA', 'Spojené státy', 'US'],
+  NLD: ['Holandsko'], CZE: ['Česká republika', 'ČR', 'Čechy', 'Morava', 'CZ'], SVK: ['Slovenská republika', 'SR'], DEU: ['SRN'],
   RUS: ['Ruská federace'], MDA: ['Moldávie'], MKD: ['Makedonie'], SWZ: ['Svazijsko'], MMR: ['Barma'], LKA: ['Cejlon'],
   IRN: ['Persie'], ARE: ['Emiráty', 'SAE'], KOR: ['Korea'], COD: ['Zair'], CIV: ["Côte d'Ivoire"], BIH: ['Bosna', 'Hercegovina'],
   TWN: ['Taiwan', 'Formosa'], CPV: ['Kapverdské ostrovy'], TLS: ['Timor'], CHE: ['Helvetie'], CHN: ['Čínská lidová republika'],
   PNG: ['Papua'], ZAF: ['JAR'], SAU: ['Arábie'], NZL: ['Zéland'], VAT: ['Svatý stolec'], TUR: ['Turkiye'],
 };
 
+// Diktování a dětské dotazy: co na začátku vynechat („najdi mi…“, „kde je…“, „do…“) a druhová slova („město…“).
+const UVOD = ['najdi mi', 'najdi', 'najit', 'hledej mi', 'hledej', 'hledam', 'vyhledej', 'ukaz mi', 'ukaz', 'zobraz', 'chci videt', 'chci jet do',
+  'chci', 'kde je', 'kde jsou', 'kde lezi', 'kde se nachazi', 'kde', 'jedeme do', 'jedu do', 'jak daleko je', 'mapa', 'mapu', 'prosim'];
+const PREDLOZKY = ['v', 've', 'do', 'z', 'ze', 'u', 'na', 'k', 'ke', 'od', 'po', 'pres', 'za', 'pri', 'kolem', 'okolo'];
+const DRUHOVA = ['mesto', 'mestecko', 'mestys', 'obec', 'vesnice', 'vesnicka', 'vesnici', 'ves', 'stat', 'zeme', 'reka', 'rece', 'hora', 'horu',
+  'kopec', 'ostrov', 'jezero', 'more', 'pohori', 'hrad', 'zamek', 'cast', 'ctvrt', 'mestska cast', 'kraj', 'okres', 'misto'];
+const CISLA = {
+  jedna: 1, jeden: 1, dva: 2, dve: 2, tri: 3, ctyri: 4, pet: 5, sest: 6, sedm: 7, osm: 8, devet: 9, deset: 10, jedenact: 11, dvanact: 12,
+  trinact: 13, ctrnact: 14, patnact: 15, sestnact: 16, sedmnact: 17, osmnact: 18, devatenact: 19, dvacet: 20, dvacetjedna: 21, dvacetdva: 22,
+};
+
 // Překlepy: Damerauova–Levenštejnova vzdálenost (prohozená písmena počítá jako jednu chybu), nejvýš `max`.
+// Počítá se přes tři znovu použité řádky – rejstřík má přes 20 000 názvů a hledá se při každém písmenu.
+let radky = [new Int32Array(64), new Int32Array(64), new Int32Array(64)];
 function vzdalenost(a, b, max) {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    let nejmensi = Infinity;
-    for (let j = 1; j <= b.length; j++) {
-      const c = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-      nejmensi = Math.min(nejmensi, d[i][j]);
+  const n = a.length;
+  const m = b.length;
+  if (Math.abs(n - m) > max) return max + 1;
+  if (m + 1 > radky[0].length) radky = [0, 1, 2].map(() => new Int32Array(m + 33));
+  let [pred2, pred, ted] = radky;
+  for (let j = 0; j <= m; j++) pred[j] = j;
+  for (let i = 1; i <= n; i++) {
+    ted[0] = i;
+    let nejmensi = i;
+    const ai = a.charCodeAt(i - 1);
+    for (let j = 1; j <= m; j++) {
+      const bj = b.charCodeAt(j - 1);
+      let v = Math.min(pred[j] + 1, ted[j - 1] + 1, pred[j - 1] + (ai === bj ? 0 : 1));
+      if (i > 1 && j > 1 && ai === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === bj) v = Math.min(v, pred2[j - 2] + 1);
+      ted[j] = v;
+      if (v < nejmensi) nejmensi = v;
     }
     if (nejmensi > max) return max + 1;
+    [pred2, pred, ted] = [pred, ted, pred2];
   }
-  return d[a.length][b.length];
+  return pred[m];
+}
+
+// Dotaz → varianty k porovnání: celý text, bez úvodních slov a předložek, bez druhového slova, s čísly místo slov.
+function varianty(text) {
+  const out = [];
+  const pridej = (norm, pokuta, predlozka = false) => {
+    norm = norm.trim();
+    if (norm.length < 2 || out.some((v) => v.norm === norm)) return;
+    const tokeny = norm.split(' ');
+    const fon = fonetika(norm);
+    out.push({ norm, tokeny, kompakt: norm.replace(/ /g, ''), fon, fonTokeny: fon.split(' '), fonKompakt: fon.replace(/ /g, ''), pokuta, predlozka });
+  };
+  const zaklad = normalizuj(text);
+  pridej(zaklad, 0);
+  let t = zaklad;
+  let predlozka = false;
+  for (let zmena = true; zmena;) {
+    zmena = false;
+    for (const u of UVOD) {
+      if (t.startsWith(`${u} `)) { t = t.slice(u.length + 1); zmena = true; }
+    }
+    const slova = t.split(' ');
+    if (slova.length > 1 && PREDLOZKY.includes(slova[0])) { t = slova.slice(1).join(' '); zmena = true; predlozka = true; }
+  }
+  pridej(t, 0, predlozka);
+  // „Lhota u Kladna“, „Záryby nedaleko Čelákovic“, „Nová Ves okres Kolín“: hledá se první část, druhá je okolí.
+  const okoli = /^(.+?) (?:u|blizko|nedaleko|vedle|kolem|okolo|v okrese|okres|v kraji|kraj) (.+)$/.exec(t);
+  if (okoli) {
+    pridej(okoli[1], 0.2, predlozka);
+    out.okoli = okoli[2];
+  }
+  for (const d of DRUHOVA) if (t.startsWith(`${d} `)) pridej(t.slice(d.length + 1), 0.3, predlozka);
+  const cisla = t.split(' ').map((w) => CISLA[w] ?? w).join(' ');
+  if (cisla !== t) pridej(cisla, 0, predlozka);
+  return out;
+}
+
+// Každé slovo dotazu je začátkem některého slova názvu (ve stejném pořadí) – „usti n l“ najde Ústí nad Labem.
+// `kmen`: slovo může mít jinou koncovku (skloňování: „v Čelákovicích“, „do Prahy“, „z Hradce Králové“).
+// `odZacatku`: první slovo dotazu musí sedět s prvním slovem názvu.
+function slovaSedi(dotaz, nazev, kmen = false, odZacatku = false) {
+  let j = 0;
+  for (let i = 0; i < dotaz.length; i++) {
+    const t = dotaz[i];
+    let nasel = false;
+    while (j < nazev.length) {
+      const w = nazev[j++];
+      if (w.startsWith(t) || (kmen && t.length >= 4 && [1, 2, 3].some((k) => t.length - k >= 3 && w.startsWith(t.slice(0, -k))))) {
+        nasel = true;
+        break;
+      }
+      if (odZacatku && i === 0) return false;
+    }
+    if (!nasel) return false;
+  }
+  return true;
+}
+
+// Jak dobře položka sedí na variantu dotazu (menší = lepší, null = nesedí).
+function shoda(e, v) {
+  if (v.predlozka) {
+    // Po předložce bývá slovo skloňované („do Prahy“, „z Brna“, „na Sněžku“, „ve Vídni“): názvy, které tak začínají,
+    // jdou napřed – čím míň písmen se muselo ubrat a čím významnější místo, tím dřív (Praha před Jílovým u Prahy).
+    const k = e.norm.startsWith(v.norm) ? 0 : kmenZacatku(v.tokeny, e.tokeny);
+    if (k != null) return 1.5 + 0.1 * k - 0.06 * slava(e);
+    const s = shodaPresna(e, v);
+    return s == null ? null : s + 1;
+  }
+  return shodaPresna(e, v);
+}
+// Jak je místo známé (pro skloňované dotazy): státy a velká města víc než vesnice a osady.
+const SLAVA = {
+  stat: 10, alias: 9, hl: 9, hl2: 8, svetadil: 9, ocean: 8, kraj: 8, cz_kraj_mesto: 8, cz_mesto: 7, mesto: 7, reg: 6, more: 6, pohori: 6,
+  reka: 6, vrchol: 6, poust: 6, np: 6, jezero: 5, nadrz: 5, ostrov: 5, poloostrov: 5, chko: 5, hrad: 5, unesco: 5, okres: 5,
+};
+function slava(e) {
+  if (e.druh === 'cz_obec') return Math.log10((e.pop || 0) + 10);
+  if (e.druh === 'cz_cast') return 1.5;
+  return SLAVA[e.druh] ?? 4;
+}
+// Malé obce a části obcí dostanou přirážku podle velikosti (obce, ke které patří): „Hradec“ ukáže napřed Hradec Králové,
+// „Brandýs“ Brandýs nad Labem (ne osadu Brandýs), ale pražský Žižkov je před vesnicí Žižkovo Pole a Ostrov (město) zůstane první.
+function prirazkaMista(e) {
+  const male = (pop) => Math.min(1, Math.max(0, 1 - 0.45 * Math.log10(Math.max(pop || 1, 1) / 1000)));
+  if (e.druh === 'cz_obec') return male(e.pop);
+  if (e.druh === 'cz_cast') return male(e.obecPop) + 0.8;
+  // Hradů a zámků je v rejstříku přes 500 – méně známé (málo odkazů na Wikipedii) až za stejnojmenným městem.
+  if (e.druh === 'hrad') return Math.min(0.8, Math.max(0.1, 0.8 - 0.25 * (e.vaha || 0)));
+  return 0;
+}
+// Kolik písmen z konce slov dotazu se muselo ubrat, aby názvy začínaly stejně (null = nesedí).
+function kmenZacatku(dotaz, nazev) {
+  let nejvic = 0;
+  let j = 0;
+  for (let i = 0; i < dotaz.length; i++) {
+    const t = dotaz[i];
+    let k = null;
+    while (j < nazev.length && k == null) {
+      const w = nazev[j++];
+      if (w.startsWith(t)) k = 0;
+      else if (t.length >= 4) k = [1, 2, 3].find((x) => t.length - x >= 3 && w.startsWith(t.slice(0, -x))) ?? null;
+      if (k == null && i === 0) return null;
+    }
+    if (k == null) return null;
+    nejvic = Math.max(nejvic, k);
+  }
+  return nejvic;
+}
+function shodaPresna(e, v) {
+  if (e.norm === v.norm) return 0;
+  if (e.norm.startsWith(v.norm)) return 1;
+  if (slovaSedi(v.tokeny, e.tokeny)) return 2;
+  if (v.kompakt.length >= 4 && e.kompakt.startsWith(v.kompakt)) return 3;
+  if (v.norm.length >= 3 && e.norm.includes(v.norm)) return 4;
+  if (v.fon.length >= 3 && (e.fon.startsWith(v.fon) || e.fonKompakt.startsWith(v.fonKompakt) || slovaSedi(v.fonTokeny, e.fonTokeny))) return 5;
+  if (v.norm.length >= 4 && slovaSedi(v.tokeny, e.tokeny, true)) return 6;
+  return null;
+}
+
+// Souřadnice: „50.16, 14.75“, „50,16 14,75“, „50°10′ s. š., 14°45′ v. d.“, „33.9 S 18.4 E“.
+const CAST = /(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′’]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')\s*)?(s\.?\s*š\.?|j\.?\s*š\.?|v\.?\s*d\.?|z\.?\s*d\.?|[nsewjzv](?![a-zá-ž]))?/giu;
+export function souradnice(text) {
+  const t = String(text ?? '').trim();
+  if (!/\d/.test(t)) return null;
+  const casti = [...t.matchAll(CAST)].filter((m) => m[0].trim());
+  if (casti.length !== 2) return null;
+  if (t.replace(CAST, '').replace(/[\s,;]+/g, '').length) return null;
+  const hodnota = (m) => {
+    const c = (x) => (x ? Number(x.replace(',', '.')) : 0);
+    const stupne = c(m[1]);
+    return Math.sign(stupne || 1) * (Math.abs(stupne) + c(m[2]) / 60 + c(m[3]) / 3600);
+  };
+  const svet = (m) => bezDiakritiky(m[4] || '').replace(/[.\s]/g, '');
+  let [a, b] = casti;
+  // „14 v. d. 50 s. š.“ – nejdřív délka, pak šířka.
+  if (['vd', 'zd', 'e', 'w', 'v', 'z'].includes(svet(a)) || ['ss', 'js', 'n', 's', 'j'].includes(svet(b))) [a, b] = [b, a];
+  let lat = hodnota(a);
+  let lng = hodnota(b);
+  if (['js', 'j'].includes(svet(a))) lat = -Math.abs(lat);
+  if (['zd', 'w', 'z'].includes(svet(b))) lng = -Math.abs(lng);
+  if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+  const f = (x) => new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 4 }).format(Math.abs(x));
+  return { lat, lng, name: `${f(lat)}° ${lat >= 0 ? 's' : 'j'}. š., ${f(lng)}° ${lng >= 0 ? 'v' : 'z'}. d.` };
 }
 
 // Ikonka u výsledku – ať se v seznamu dá rychle poznat, co je stát, město, řeka…
@@ -49,9 +223,23 @@ const IKONA = {
   pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
   mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
   anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫', planeta: '🪐', 'planeta-misto': '🚀', era: '📜', pravek: '🦕', dinosaurus: '🦖', rezim: '✨',
+  cz_obec: '🏡', cz_cast: '🏠', okres: '🗺️', osm: '🌐', souradnice: '🧭',
 };
 
-// Naposledy hledané (jen název a druh – položka se při výběru najde znovu v rejstříku).
+// Hledání na internetu: OpenStreetMap (Nominatim) – jen po klepnutí nebo Enteru, ne při psaní (pravidla služby).
+const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+const OSM_DRUH = {
+  city: 'město', town: 'město', village: 'vesnice', hamlet: 'osada', suburb: 'čtvrť', quarter: 'čtvrť', neighbourhood: 'čtvrť',
+  isolated_dwelling: 'samota', farm: 'statek', locality: 'místo', island: 'ostrov', islet: 'ostrůvek', peak: 'hora', hill: 'kopec',
+  volcano: 'sopka', river: 'řeka', stream: 'potok', lake: 'jezero', reservoir: 'nádrž', pond: 'rybník', water: 'vodní plocha',
+  castle: 'hrad / zámek', ruins: 'zřícenina', museum: 'muzeum', zoo: 'zoo', attraction: 'zajímavost', viewpoint: 'vyhlídka',
+  monument: 'památník', memorial: 'památník', church: 'kostel', place_of_worship: 'kostel', park: 'park', forest: 'les', wood: 'les',
+  mountain_range: 'pohoří', ridge: 'hřbet', bay: 'záliv', beach: 'pláž', cave_entrance: 'jeskyně', waterfall: 'vodopád',
+  station: 'nádraží', aerodrome: 'letiště', school: 'škola', stadium: 'stadion', administrative: 'území', country: 'stát',
+  state: 'kraj / země', region: 'oblast', county: 'okres', municipality: 'obec', road: 'ulice', residential: 'ulice', street: 'ulice',
+};
+
+// Naposledy hledané – název, druh a poloha (položka se při výběru najde znovu v rejstříku; místa z internetu se uloží celá).
 const NEDAVNE = 'globus-hledano';
 function nactiNedavne() {
   try {
@@ -62,6 +250,8 @@ function nactiNedavne() {
   }
 }
 const NAHODA = { name: 'Náhodný stát', druh: 'nahoda', popis: 'Překvap mě!' };
+const NA_STRANU = 10;
+const pockej = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
@@ -74,32 +264,50 @@ export class Hledani {
     this.onVyber = onVyber;
     this.doplnky = doplnky;
     this.index = null;
+    this.hotovo = null; // rejstřík načtený (pole položek)
+    this.radky = [];
     this.vysledky = [];
     this.aktivni = -1;
+    this.poradi = 0; // pořadí dotazu – výsledky staršího dotazu (pomalé načítání, diktování po kouscích) se zahodí
+    this.vic = false;
     // Prázdné pole po klepnutí nabídne náhodný stát a naposledy hledané.
     // Po výběru zůstane v poli název – klepnutí ho označí (psaní ho přepíše) a taky nabídne naposledy hledané.
     input.addEventListener('focus', () => {
-      this.pripravit();
+      this.pripravit().catch(() => {});
       if (input.value) setTimeout(() => { if (document.activeElement === input) input.select(); }, 0);
       this.nabidka(true);
     });
-    input.addEventListener('input', () => this.hledej());
+    // Diktování vkládá text po kouscích – hledá se chvilku po poslední změně.
+    input.addEventListener('input', () => {
+      this.vic = false;
+      this.online = null;
+      clearTimeout(this.cekani);
+      if (normalizuj(input.value).length < 2) return this.nabidka();
+      if (!this.hotovo) this.ukazStav('⏳ Načítám rejstřík míst…');
+      this.cekani = setTimeout(() => this.hledej(), 70);
+    });
+    input.addEventListener('compositionend', () => input.dispatchEvent(new Event('input')));
+    input.addEventListener('search', () => { if (!input.value) this.nabidka(true); });
     input.addEventListener('keydown', (e) => this.klavesy(e));
     // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).
     input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) this.zavri(); }, 150));
   }
 
+  // ------------------------------------------------------------ rejstřík
   async pripravit() {
     if (this.index) return this.index;
     this.index = (async () => {
-      const [labels, mesta, priroda, reky] = await Promise.all(
-        ['staty_popisky.json', 'mesta.json', 'priroda_popisky.json', 'reky_rejstrik.json'].map((f) => fetch(dataUrl(f)).then((r) => r.json())),
+      const [labels, mesta, priroda, reky, obce] = await Promise.all(
+        ['staty_popisky.json', 'mesta.json', 'priroda_popisky.json', 'reky_rejstrik.json', 'cesko_obce.json'].map((f) => fetch(dataUrl(f)).then((r) => {
+          if (!r.ok) throw new Error(`${f}: ${r.status}`);
+          return r.json();
+        })),
       );
       const out = [];
       const add = (name, druh, lng, lat, extra = {}) => {
         if (!name) return;
         const [popis, priorita] = DRUH[druh] || [druh, 8];
-        out.push({ name, norm: bezDiakritiky(name), druh, popis, priorita, lng, lat, ...extra });
+        out.push({ name, norm: normalizuj(name), druh, popis, priorita, lng, lat, ...extra });
       };
       for (const f of labels.features) {
         const [lng, lat] = f.geometry.coordinates;
@@ -122,127 +330,384 @@ export class Hledani {
           console.warn('hledání – doplňky', err);
         }
       }
+      this.pridejObce(obce, out, add);
+      for (const e of out) this.doplnTvary(e);
+      this.hotovo = out;
+      // Části obcí (vesnice, čtvrti) jsou ve zvláštním souboru – načtou se hned potom.
+      this.nactiCasti().catch((err) => console.warn('hledání – části obcí', err));
       return out;
     })();
+    this.index.catch(() => { this.index = null; });
     return this.index;
   }
 
-  async hledej() {
-    const q = bezDiakritiky(this.input.value);
-    if (q.length < 2) return this.nabidka();
-    this.rezimNabidky = false;
-    this.dotaz = q;
-    const index = await this.pripravit();
-    const skore = (e) => {
-      if (e.norm === q) return 0;
-      if (e.norm.startsWith(q)) return 1;
-      if (e.norm.split(/[\s-]+/).some((w) => w.startsWith(q))) return 2;
-      if (e.norm.includes(q)) return 3;
-      return -1;
-    };
+  doplnTvary(e) {
+    e.tokeny = e.norm.split(' ');
+    e.kompakt = e.norm.replace(/ /g, '');
+    e.fon = fonetika(e.norm);
+    e.fonTokeny = e.fon.split(' ');
+    e.fonKompakt = e.fon.replace(/ /g, '');
+  }
+
+  // Všechny obce Česka a okresy (z dat cesko_obce.json). Velká města, která už v rejstříku jsou, se jen doplní o okres.
+  pridejObce(data, out, add) {
+    if (!data?.obce) return;
+    const kraje = data.kraje.map(([, n]) => n);
+    const okresy = data.okresy.map(([n, k]) => ({ n, kraj: kraje[k], obce: [] }));
+    const mestaCz = new Map();
+    for (const e of out) {
+      if (['cz_mesto', 'cz_kraj_mesto', 'hl'].includes(e.druh)) (mestaCz.get(e.norm) || mestaCz.set(e.norm, []).get(e.norm)).push(e);
+    }
+    this.obce = [];
+    for (const [name, lng, lat, pop, k, o, typ, wiki] of data.obce) {
+      const okres = okresy[o];
+      const zaznam = { name, lng, lat, pop, kraj: kraje[k], okres: okres?.n, typ: TYP_OBCE[typ]?.[0] || 'obec', wiki: wiki || name };
+      this.obce.push(zaznam);
+      okres?.obce.push(zaznam);
+      const stejne = (mestaCz.get(normalizuj(name)) || []).find((e) => Math.abs(e.lng - lng) < 0.08 && Math.abs(e.lat - lat) < 0.05);
+      if (stejne) {
+        stejne.okres ||= okres?.n;
+        stejne.typObce ||= zaznam.typ;
+        continue;
+      }
+      const [popis, priorita] = TYP_OBCE[typ] || TYP_OBCE[0];
+      add(name, 'cz_obec', lng, lat, {
+        popis, priorita, stat: okres ? `okres ${okres.n}` : kraje[k], kraj: kraje[k], okres: okres?.n, typObce: popis, pop,
+        wiki: zaznam.wiki, vaha: Math.log10(pop + 10), cesko: true,
+      });
+    }
+    for (const ok of okresy) {
+      if (!ok.obce.length) continue;
+      let [w, s, e, n] = [180, 90, -180, -90];
+      for (const x of ok.obce) {
+        w = Math.min(w, x.lng); e = Math.max(e, x.lng); s = Math.min(s, x.lat); n = Math.max(n, x.lat);
+      }
+      const obyvatel = ok.obce.reduce((a, x) => a + x.pop, 0);
+      const mesta = [...ok.obce].sort((a, b) => b.pop - a.pop).slice(0, 6);
+      add(`okres ${ok.n}`, 'okres', mesta[0].lng, mesta[0].lat, {
+        stat: ok.kraj, kraj: ok.kraj, bbox: [w - 0.03, s - 0.02, e + 0.03, n + 0.02], pocet: ok.obce.length, obyvatel,
+        mesta: mesta.map((x) => ({ name: x.name, lng: x.lng, lat: x.lat, pop: x.pop, typ: x.typ })), vaha: Math.log10(obyvatel + 10), cesko: true,
+      });
+    }
+  }
+
+  // Části obcí a městské části (Smíchov, Líšeň, Praha 6, vesnice patřící k větší obci).
+  async nactiCasti() {
+    if (this.casti) return this.casti;
+    this.casti = (async () => {
+      const [index, data] = await Promise.all([this.pripravit(), fetch(dataUrl('cesko_casti.json')).then((r) => {
+        if (!r.ok) throw new Error(`cesko_casti.json: ${r.status}`);
+        return r.json();
+      })]);
+      const velka = new Set(['statutární město']);
+      for (const [name, lng, lat, o, mc] of data.casti) {
+        const obec = this.obce?.[o];
+        if (!obec) continue;
+        const ctvrt = velka.has(obec.typ) || obec.name === 'Praha';
+        const mestska = data.mestske_casti[mc];
+        const e = {
+          name, norm: normalizuj(name), druh: 'cz_cast', popis: ctvrt ? 'čtvrť' : 'část obce', priorita: 5, lng, lat,
+          stat: mestska ? `${obec.name}, ${mestska}` : obec.name, obec: obec.name, obecBod: [obec.lng, obec.lat], obecPop: obec.pop, mestskaCast: mestska,
+          kraj: obec.kraj, okres: obec.okres, vaha: Math.log10(obec.pop + 10) - 1, cesko: true,
+        };
+        this.doplnTvary(e);
+        index.push(e);
+      }
+      this.castiHotovo = true;
+      // Kdo mezitím hledal, uvidí i vesnice a čtvrti.
+      if (document.activeElement === this.input && !this.rezimNabidky && normalizuj(this.input.value).length >= 2) this.hledej();
+      return index;
+    })();
+    this.casti.catch(() => { this.casti = null; });
+    return this.casti;
+  }
+
+  // ------------------------------------------------------------ hledání
+  // Najde položky pro varianty dotazu (bez překlepů), seřazené od nejlepší.
+  najdi(index, vars) {
+    const nedavne = new Set(nactiNedavne().map((n) => `${n.name}|${n.druh}`));
+    const nalezene = [];
+    for (const e of index) {
+      let nej = null;
+      const prirazka = prirazkaMista(e);
+      for (const v of vars) {
+        const s = shoda(e, v);
+        if (s != null && (nej == null || s + v.pokuta + prirazka < nej.s)) nej = { s: s + v.pokuta + prirazka, v };
+      }
+      if (nej) nalezene.push({ e, s: nej.s, v: nej.v, nedavne: nedavne.has(`${e.name}|${e.druh}`) ? 1 : 0 });
+    }
+    return this.serad(nalezene);
+  }
+
+  // Překlepy („francje“, „celakovyce“, „londin“): u kratších slov 1 chyba, od 9 písmen 2 (`navic` pro „možná jsi myslel“).
+  preklepy(index, vars, uz, navic = 0) {
+    const nalezene = [];
+    for (const e of index) {
+      if (uz.has(e) || e.priorita > 6) continue;
+      let nej = null;
+      for (const v of vars) {
+        if (v.kompakt.length < 4) continue;
+        const max = (v.kompakt.length >= 9 ? 2 : 1) + navic;
+        let d = Math.min(vzdalenost(v.kompakt, e.kompakt, max), vzdalenost(v.fonKompakt, e.fonKompakt, max));
+        if (e.tokeny.length > 1 && v.tokeny.length === 1) for (const w of e.tokeny) d = Math.min(d, vzdalenost(v.norm, w, max));
+        if (d <= max && (!nej || 7 + d + v.pokuta < nej.s)) nej = { s: 7 + d + v.pokuta, v };
+      }
+      if (nej) nalezene.push({ e, s: nej.s, v: nej.v, nedavne: 0 });
+    }
+    return this.serad(nalezene);
+  }
+
+  serad(nalezene) {
     const videne = new Set();
-    this.vysledky = index
-      .map((e) => ({ e, s: skore(e) }))
-      .filter((x) => x.s >= 0)
-      .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0))
-      .map((x) => x.e)
-      .filter((e) => {
-        // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou.
-        const k = `${e.norm}|${e.druh === 'reka' ? 'reka' : e.popis}`;
+    return nalezene
+      .sort((a, b) => a.s - b.s || b.nedavne - a.nedavne || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
+      .filter(({ e }) => {
+        // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou; stejnojmenné obce v různých okresech zvlášť.
+        const k = e.druh === 'reka' ? `${e.norm}|reka` : `${e.norm}|${e.popis}|${Math.round(e.lng * 20)},${Math.round(e.lat * 20)}`;
         if (videne.has(k)) return false;
         videne.add(k);
         return true;
-      })
-      .slice(0, 8);
-    // Málo výsledků? Zkusit překlepy („francje“, „itlie“, „londin“) – u kratších slov 1 chyba, u delších 2.
-    if (this.vysledky.length < 4 && q.length >= 4) {
-      const max = q.length >= 7 ? 2 : 1;
-      const uz = new Set(this.vysledky);
-      const opravy = index.filter((e) => !uz.has(e) && e.priorita <= 5).map((e) => {
-        const slova = e.norm.split(/[\s-]+/);
-        const d = Math.min(vzdalenost(q, e.norm, max), ...(slova.length > 1 ? slova.map((w) => vzdalenost(q, w, max)) : [max + 1]));
-        return { e, d };
-      }).filter((x) => x.d <= max)
-        .sort((a, b) => a.d - b.d || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0))
-        .map((x) => x.e)
-        .filter((e) => {
-          const k = `${e.norm}|${e.druh === 'reka' ? 'reka' : e.popis}`;
-          if (videne.has(k)) return false;
-          videne.add(k);
-          return true;
-        });
-      this.vysledky = [...this.vysledky, ...opravy].slice(0, 8);
+      });
+  }
+
+  async hledej() {
+    clearTimeout(this.cekani);
+    const poradi = ++this.poradi;
+    const text = this.input.value.trim().replace(/[.?!…]+$/, '');
+    const vars = varianty(text);
+    if (!vars.length) return this.nabidka();
+    this.rezimNabidky = false;
+    this.text = text;
+    let index;
+    try {
+      index = await this.pripravit();
+    } catch (err) {
+      console.warn('hledání', err);
+      if (poradi === this.poradi) this.ukazStav('Rejstřík míst se nepodařilo načíst – zkontroluj připojení k internetu.');
+      return;
     }
-    this.aktivni = this.vysledky.length ? 0 : -1;
-    this.vykresli();
+    if (poradi !== this.poradi) return;
+    this.dotazy = vars;
+    let nalezene = this.najdi(index, vars);
+    // Překlepy jen jako doplněk: když nic dobrého nesedí, nebo pár navíc, když dobrých výsledků je málo.
+    const dobre = nalezene.filter((x) => x.s <= 2).length;
+    if (nalezene.length < 5) nalezene = [...nalezene, ...this.preklepy(index, vars, new Set(nalezene.map((x) => x.e))).slice(0, dobre ? 2 : 8)];
+    // Okolí („Lhota u Kladna“): místa do 30 km od Kladna napřed.
+    if (vars.okoli) {
+      const stred = this.najdi(index, varianty(vars.okoli)).find((x) => x.e.lng != null)?.e;
+      if (stred) {
+        const km = (e) => Math.hypot((e.lng - stred.lng) * 111 * Math.cos((stred.lat * Math.PI) / 180), (e.lat - stred.lat) * 111);
+        for (const x of nalezene) if (x.e !== stred && x.e.lng != null && km(x.e) < 30) x.s -= 0.6;
+        nalezene = this.serad(nalezene);
+      }
+    }
+    const sour = souradnice(text);
+    if (sour) nalezene.unshift({ e: { ...sour, druh: 'souradnice', popis: 'souřadnice', priorita: 0, norm: '' }, s: -1 });
+    this.nalezene = nalezene;
+    const radky = nalezene.slice(0, this.vic ? 40 : NA_STRANU).map((x) => ({ typ: 'polozka', e: x.e, v: x.v }));
+    if (!this.vic && nalezene.length > NA_STRANU) radky.push({ typ: 'akce', akce: 'vice', text: `Ukázat další (${Math.min(nalezene.length, 40) - NA_STRANU})` });
+    if (!nalezene.length) {
+      radky.push({ typ: 'info', text: `Nic jsem nenašel pro „${text}“.` });
+      // Možná jsi myslel: podobné názvy s jednou chybou navíc.
+      const podobne = this.preklepy(index, vars, new Set(), 1).slice(0, 3);
+      if (podobne.length) {
+        radky.push({ typ: 'nadpis', text: 'Možná jsi myslel' });
+        for (const x of podobne) radky.push({ typ: 'polozka', e: x.e, v: x.v, navrh: true });
+      }
+    }
+    if ((nalezene.length < 3 || !nalezene.some((x) => x.s <= 2)) && normalizuj(text).length >= 3 && !sour) radky.push({ typ: 'akce', akce: 'online', text: `Hledat „${text}“ na internetu`, popis: 'OpenStreetMap' });
+    if (!nalezene.length && !this.castiHotovo) radky.push({ typ: 'info', text: '⏳ Ještě načítám vesnice a čtvrti…' });
+    else if (!nalezene.length) radky.push({ typ: 'info', text: 'Tip: stačí napsat začátek názvu, třeba „Čelák“.' });
+    if (this.online?.text === text) radky.push(...this.online.radky);
+    this.nastavRadky(radky);
+  }
+
+  // Nadiktovaný text: rozpoznávání řeči vrátí víc možností – vezme se ta, pro kterou se nejlíp něco najde.
+  async hledejHlasem(prepisy) {
+    const moznosti = prepisy.map((p) => String(p || '').trim().replace(/[.?!…]+$/, '')).filter(Boolean);
+    if (!moznosti.length) return;
+    let nej = { text: moznosti[0], s: Infinity };
+    try {
+      const index = await this.pripravit();
+      for (const [i, text] of moznosti.entries()) {
+        const vars = varianty(text);
+        const prvni = this.najdi(index, vars)[0] || this.preklepy(index, vars, new Set())[0];
+        const s = (prvni ? prvni.s : 50) + i * 0.1;
+        if (s < nej.s) nej = { text, s };
+      }
+    } catch { /* bez rejstříku vezme první přepis */ }
+    this.input.value = nej.text;
+    this.input.focus({ preventScroll: true });
+    this.vic = false;
+    this.online = null;
+    return this.hledej();
+  }
+
+  // Hledání na internetu (OpenStreetMap / Nominatim) – vesnice, ulice a místa po celém světě, i ta, co rejstřík nemá.
+  async hledejOnline() {
+    const text = this.text || this.input.value.trim();
+    if (!text || this.online?.text === text && this.online.hotovo) return;
+    const poradi = this.poradi;
+    this.online = { text, radky: [{ typ: 'info', text: '🌐 Hledám na internetu…' }] };
+    this.nastavRadky([...this.radky.filter((r) => r.akce !== 'online'), ...this.online.radky]);
+    const radky = [{ typ: 'nadpis', text: 'Na internetu (OpenStreetMap)' }];
+    try {
+      // Nejvýš jeden dotaz za sekundu (pravidla služby).
+      const od = Date.now() - (Hledani.posledniOnline || 0);
+      if (od < 1100) await pockej(1100 - od);
+      Hledani.posledniOnline = Date.now();
+      const url = `${NOMINATIM}?${new URLSearchParams({ q: text, format: 'jsonv2', 'accept-language': 'cs', addressdetails: '1', limit: '8' })}`;
+      const odpoved = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!odpoved.ok) throw new Error(`Nominatim ${odpoved.status}`);
+      const data = await odpoved.json();
+      const videne = new Set();
+      for (const r of data) {
+        const a = r.address || {};
+        const name = r.name || r.display_name.split(',')[0];
+        const popis = OSM_DRUH[r.type] || OSM_DRUH[r.addresstype] || 'místo';
+        const kde = a.country_code === 'cz' ? [a.county || a.municipality, a.state].filter(Boolean)[0] : a.country;
+        const k = `${name}|${popis}|${kde}`;
+        if (videne.has(k)) continue;
+        videne.add(k);
+        const bb = (r.boundingbox || []).map(Number);
+        radky.push({
+          typ: 'polozka',
+          e: {
+            name, norm: normalizuj(name), druh: 'osm', popis, priorita: 6, stat: kde, lng: Number(r.lon), lat: Number(r.lat),
+            bbox: bb.length === 4 ? [bb[2], bb[0], bb[3], bb[1]] : null, adresa: r.display_name, osmTyp: r.type, cesko: a.country_code === 'cz',
+          },
+        });
+      }
+      if (radky.length === 1) radky.push({ typ: 'info', text: 'Ani na internetu jsem nic nenašel – zkus jiný zápis.' });
+    } catch (err) {
+      console.warn('hledání na internetu', err);
+      radky.push({ typ: 'info', text: 'Na internetu se teď hledat nepodařilo – zkontroluj připojení.' });
+    }
+    if (poradi !== this.poradi && this.text !== text) return;
+    this.online = { text, radky, hotovo: true };
+    this.nastavRadky([...this.radky.filter((r) => r.akce !== 'online' && !(r.typ === 'info' && r.text.startsWith('🌐'))), ...radky]);
   }
 
   // Nabídka pro prázdné pole: 🎲 náhodný stát a až pět naposledy hledaných míst.
   async nabidka(vynutit = false) {
     const puvodni = this.input.value;
-    if (!vynutit && bezDiakritiky(puvodni).length >= 2) return;
+    if (!vynutit && normalizuj(puvodni).length >= 2) return;
+    this.poradi += 1;
     let index = [];
-    try { index = await this.pripravit(); } catch { /* rejstřík se nenačetl – nabídne aspoň náhodný stát */ }
+    try {
+      index = await this.pripravit();
+      if (nactiNedavne().some((n) => n.druh === 'cz_cast')) await this.nactiCasti().catch(() => {});
+    } catch { /* rejstřík se nenačetl – nabídne aspoň náhodný stát */ }
     if (document.activeElement !== this.input) return;
     // Mezitím se začalo psát → patří tam výsledky hledání.
-    if (bezDiakritiky(this.input.value).length >= 2 && (!vynutit || this.input.value !== puvodni)) return;
-    const nedavne = nactiNedavne().map((n) => index.find((e) => e.name === n.name && e.druh === n.druh)).filter(Boolean).slice(0, 5);
-    this.vysledky = [...(this.onNahoda ? [NAHODA] : []), ...nedavne];
+    if (normalizuj(this.input.value).length >= 2 && (!vynutit || this.input.value !== puvodni)) return;
+    const blizko = (e, n) => n.lng == null || (Math.abs(e.lng - n.lng) < 0.05 && Math.abs(e.lat - n.lat) < 0.05);
+    const nedavne = nactiNedavne().map((n) => index.find((e) => e.name === n.name && e.druh === n.druh && blizko(e, n))
+      || (['osm', 'souradnice'].includes(n.druh) && n.lng != null ? { ...n, norm: normalizuj(n.name), priorita: 6 } : null)).filter(Boolean).slice(0, 5);
     this.rezimNabidky = true;
-    this.aktivni = -1;
-    if (!this.vysledky.length) return this.zavri();
-    this.vykresli();
+    const radky = [];
+    if (this.onNahoda) radky.push({ typ: 'polozka', e: NAHODA });
+    if (nedavne.length) {
+      radky.push({ typ: 'nadpis', text: 'Naposledy hledáno' });
+      for (const e of nedavne) radky.push({ typ: 'polozka', e });
+    }
+    if (!radky.length) return this.zavri();
+    this.hodnotaNabidky = this.input.value;
+    this.nastavRadky(radky, -1);
   }
 
   zapamatuj(e) {
-    const seznam = [{ name: e.name, druh: e.druh }, ...nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh))].slice(0, 8);
+    const ulozit = { name: e.name, druh: e.druh, lng: e.lng, lat: e.lat };
+    if (['osm', 'souradnice'].includes(e.druh)) Object.assign(ulozit, { popis: e.popis, stat: e.stat, bbox: e.bbox, adresa: e.adresa });
+    const seznam = [ulozit, ...nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh))].slice(0, 8);
     try { localStorage.setItem(NEDAVNE, JSON.stringify(seznam)); } catch { /* soukromé okno */ }
+  }
+
+  // ------------------------------------------------------------ seznam výsledků
+  ukazStav(text) {
+    this.rezimNabidky = false;
+    this.nastavRadky([{ typ: 'info', text }], -1);
+  }
+
+  nastavRadky(radky, aktivni = null) {
+    this.radky = radky;
+    this.vysledky = radky.filter((r) => r.typ === 'polozka').map((r) => r.e);
+    const vybratelne = radky.map((r, i) => (r.typ === 'polozka' || r.typ === 'akce' ? i : -1)).filter((i) => i >= 0);
+    this.aktivni = aktivni ?? (this.rezimNabidky ? -1 : vybratelne.find((i) => radky[i].typ === 'polozka' && !radky[i].navrh) ?? -1);
+    this.vykresli();
+  }
+
+  // Zvýraznit, co z názvu sedí s dotazem (každé slovo dotazu; bez ohledu na háčky a čárky).
+  zvyrazni(el, e, v) {
+    const nz = bezDiakritiky(e.name);
+    if (!v || nz.length !== e.name.length) return void (el.textContent = e.name);
+    const znacky = new Array(nz.length).fill(false);
+    for (const t of v.tokeny) {
+      for (let delka = t.length; delka >= Math.min(3, t.length); delka--) {
+        const kus = t.slice(0, delka);
+        const m = new RegExp(`(^|[^\\p{L}\\p{N}])(${kus.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'u').exec(nz);
+        const od = m ? m.index + m[1].length : -1;
+        if (od >= 0) {
+          for (let i = od; i < od + delka; i++) znacky[i] = true;
+          break;
+        }
+      }
+    }
+    let i = 0;
+    while (i < nz.length) {
+      let j = i;
+      while (j < nz.length && znacky[j] === znacky[i]) j++;
+      const kus = e.name.slice(i, j);
+      if (znacky[i]) {
+        const mark = document.createElement('mark');
+        mark.textContent = kus;
+        el.append(mark);
+      } else el.append(kus);
+      i = j;
+    }
   }
 
   vykresli() {
     this.seznam.innerHTML = '';
-    if (!this.vysledky.length) {
+    this.radky.forEach((r, i) => {
       const li = document.createElement('li');
-      li.className = 'prazdne';
-      li.textContent = 'Nic jsem nenašel – zkus jiný název.';
-      this.seznam.append(li);
-    }
-    this.vysledky.forEach((e, i) => {
-      if (this.rezimNabidky && e.druh !== 'nahoda' && (i === 0 || this.vysledky[i - 1].druh === 'nahoda')) {
-        const nadpis = document.createElement('li');
-        nadpis.className = 'nadpis';
-        nadpis.setAttribute('role', 'presentation');
-        nadpis.textContent = 'Naposledy hledáno';
-        this.seznam.append(nadpis);
+      if (r.typ === 'nadpis' || r.typ === 'info') {
+        li.className = r.typ === 'nadpis' ? 'nadpis' : 'prazdne';
+        li.setAttribute('role', 'presentation');
+        li.textContent = r.text;
+        this.seznam.append(li);
+        return;
       }
-      const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.id = `vysledek-${i}`;
       li.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
       const ikona = document.createElement('span');
       ikona.className = 'ikona';
       ikona.setAttribute('aria-hidden', 'true');
-      const iso2 = (e.druh === 'stat' || e.druh === 'alias') && this.info[e.id]?.iso2;
-      if (iso2) {
-        const img = document.createElement('img');
-        img.src = `data/vlajky/${iso2}.png`;
-        img.alt = '';
-        img.onerror = () => img.remove();
-        ikona.append(img);
-      } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || IKONA[e.druh] || '📍';
       const n = document.createElement('span');
       n.className = 'nazev';
-      // Část názvu, která sedí s hledaným slovem, je zvýrazněná (bez ohledu na háčky a čárky).
-      const od = this.rezimNabidky || !this.dotaz ? -1 : (e.norm || '').indexOf(this.dotaz);
-      if (od >= 0 && e.name.length === e.norm.length) {
-        const zvyrazneni = document.createElement('mark');
-        zvyrazneni.textContent = e.name.slice(od, od + this.dotaz.length);
-        n.append(e.name.slice(0, od), zvyrazneni, e.name.slice(od + this.dotaz.length));
-      } else n.textContent = e.name;
-      if (e.druh === 'anglicky') n.lang = 'en';
       const d = document.createElement('span');
       d.className = 'druh';
-      d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
+      if (r.typ === 'akce') {
+        li.classList.add('vysledek-akce');
+        ikona.textContent = r.akce === 'online' ? '🌐' : '⌄';
+        n.textContent = r.text;
+        d.textContent = r.popis || '';
+      } else {
+        const e = r.e;
+        const iso2 = (e.druh === 'stat' || e.druh === 'alias') && this.info[e.id]?.iso2;
+        if (iso2) {
+          const img = document.createElement('img');
+          img.src = `data/vlajky/${iso2}.png`;
+          img.alt = '';
+          img.onerror = () => img.remove();
+          ikona.append(img);
+        } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || (e.druh === 'cz_obec' && e.priorita === 3 ? '🏙️' : IKONA[e.druh]) || '📍';
+        if (this.rezimNabidky || e.druh === 'souradnice') n.textContent = e.name;
+        else this.zvyrazni(n, e, r.v || this.dotazy?.[0]);
+        if (e.druh === 'anglicky') n.lang = 'en';
+        d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
+      }
       li.append(ikona, n, d);
       li.addEventListener('mousedown', (ev) => {
         ev.preventDefault();
@@ -250,30 +715,59 @@ export class Hledani {
       });
       this.seznam.append(li);
     });
-    this.seznam.hidden = false;
-    this.input.setAttribute('aria-expanded', 'true');
-    if (this.aktivni >= 0) this.input.setAttribute('aria-activedescendant', `vysledek-${this.aktivni}`);
+    this.seznam.hidden = !this.radky.length;
+    this.input.setAttribute('aria-expanded', String(!!this.radky.length));
+    if (this.aktivni >= 0) {
+      this.input.setAttribute('aria-activedescendant', `vysledek-${this.aktivni}`);
+      this.seznam.querySelector(`#vysledek-${this.aktivni}`)?.scrollIntoView({ block: 'nearest' });
+    } else this.input.removeAttribute('aria-activedescendant');
   }
 
   klavesy(e) {
+    if (e.key === 'Enter') {
+      // Enter: vybraný řádek, jinak první výsledek; když nic není, hledat na internetu.
+      // Výsledky staršího dotazu (psaní nebo diktování ještě běží) se nevyberou – nejdřív se dohledá.
+      const ted = this.input.value.trim().replace(/[.?!…]+$/, '');
+      const nabidkaPlati = this.rezimNabidky && this.input.value === this.hodnotaNabidky;
+      if (!this.seznam.hidden && this.aktivni >= 0 && (nabidkaPlati || (!this.rezimNabidky && this.text === ted))) {
+        e.preventDefault();
+        return this.vyber(this.aktivni);
+      }
+      if (normalizuj(ted).length < 2) return;
+      e.preventDefault();
+      clearTimeout(this.cekani);
+      return this.hledej().then(() => {
+        const prvni = this.radky.findIndex((r) => r.typ === 'polozka' && !r.navrh);
+        if (prvni >= 0 && !this.radky[prvni].e?.druh?.startsWith('nahoda')) this.vyber(prvni);
+        else if (this.radky.some((r) => r.akce === 'online')) this.hledejOnline();
+      });
+    }
     if (this.seznam.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const n = this.vysledky.length;
-      if (!n) return;
-      this.aktivni = (this.aktivni + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+      const vybratelne = this.radky.map((r, i) => (r.typ === 'polozka' || r.typ === 'akce' ? i : -1)).filter((i) => i >= 0);
+      if (!vybratelne.length) return;
+      const ted = vybratelne.indexOf(this.aktivni);
+      const dalsi = e.key === 'ArrowDown' ? (ted + 1) % vybratelne.length : (ted <= 0 ? vybratelne.length - 1 : ted - 1);
+      this.aktivni = vybratelne[dalsi];
       this.vykresli();
-    } else if (e.key === 'Enter' && this.vysledky.length && (this.aktivni >= 0 || !this.rezimNabidky)) {
-      e.preventDefault();
-      this.vyber(Math.max(0, this.aktivni)); // bez výběru šipkami vezme první výsledek
     } else if (e.key === 'Escape') {
       this.zavri();
     }
   }
 
   vyber(i) {
-    const e = this.vysledky[i];
-    if (!e) return;
+    const r = this.radky[i];
+    if (!r) return;
+    if (r.typ === 'akce') {
+      if (r.akce === 'vice') {
+        this.vic = true;
+        return this.hledej();
+      }
+      if (r.akce === 'online') return this.hledejOnline();
+      return;
+    }
+    const e = r.e;
     if (e.druh === 'nahoda') {
       this.input.value = '';
       this.zavri();

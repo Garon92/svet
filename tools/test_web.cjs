@@ -53,6 +53,9 @@ async function klikni(page, selektor, timeout = 15_000) {
 const OTEVRI = { waitUntil: 'domcontentloaded', timeout: 90_000 };
 
 // Počká, až mapa doběhne (dlaždice načtené, nic se nepřekresluje) – pod softwarovou grafikou to chvíli trvá.
+// Po napsání do hledání počkat na výsledky právě tohoto dotazu (ne na nabídku naposledy hledaných, která se ukáže po klepnutí do pole).
+const cekejNaVysledky = (page, dotaz) => page.waitForFunction((d) => window.globus.hledani?.text === d && !window.globus.hledani.rezimNabidky
+  && document.querySelector('#vysledky li[role="option"]'), dotaz, { timeout: 30_000 });
 const cekejNaKlid = (page) => page.evaluate(() => new Promise((ok) => {
   const m = window.globus.map;
   if (m.loaded() && !m.isMoving()) return ok();
@@ -130,7 +133,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
     krok('hledání');
     await page.fill('#hledat', 'sněžka');
-    await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    await cekejNaVysledky(page, 'sněžka');
     ocekavej((await page.textContent('#vysledky')).includes('Sněžka'), 'hledání najde Sněžku');
     for (const [dotaz, cil] of [['anglie', 'Spojené království'], ['francje', 'Francie'], ['germany', 'Německo']]) {
       await page.fill('#hledat', dotaz);
@@ -140,10 +143,61 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Sněžka'), null, { timeout: 15_000 });
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info:not([hidden]) h2', { timeout: 10_000 });
+    await page.keyboard.press('Escape');
+
+    krok('hledání obcí, diktování, okresu, souřadnic a na internetu');
+    // Všechny obce i části obcí Česka; nadiktovaný text (tečka, „najdi“, skloňování, rozdělené slovo, i/y).
+    const prvni = () => window.globus.hledani.radky.find((r) => r.typ === 'polozka' && !r.navrh)?.e.name;
+    for (const [dotaz, cil] of [['Čelákovice.', 'Čelákovice'], ['najdi čelákovice', 'Čelákovice'], ['v Čelákovicích', 'Čelákovice'],
+      ['čelá kovice', 'Čelákovice'], ['celakovyce', 'Čelákovice'], ['do Prahy', 'Praha'], ['Ústí n. L.', 'Ústí nad Labem'], ['Smíchov', 'Smíchov']]) {
+      await page.fill('#hledat', dotaz);
+      await page.waitForFunction(([d, c, f]) => window.globus.hledani.text === d.replace(/[.?!…]+$/, '') && new Function(`return (${f})()`)() === c,
+        [dotaz, cil, prvni.toString()], { timeout: 30_000 }).catch(async () => {
+        throw new Error(`hledání „${dotaz}“ nenašlo napřed ${cil}: ${await page.textContent('#vysledky')}`);
+      });
+    }
+    await page.fill('#hledat', 'čelákovice');
+    await page.waitForFunction((f) => new Function(`return (${f})()`)() === 'Čelákovice', prvni.toString(), { timeout: 15_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Čelákovice/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
+      && /Praha-východ/.test(document.querySelector('#info .fakta')?.textContent || '') && /Obyvatel/.test(document.querySelector('#info .fakta')?.textContent || ''), null, { timeout: 15_000 });
+    ocekavej(await page.$('.znacka-hledani'), 'hledaná obec má kartu s okresem a značku na mapě');
+    await page.keyboard.press('Escape');
+    ocekavej(!(await page.$('.znacka-hledani')), 'značka zmizí se zavřením karty');
+    await page.fill('#hledat', 'okres nymburk');
+    await page.waitForFunction((f) => new Function(`return (${f})()`)() === 'okres Nymburk', prvni.toString(), { timeout: 15_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Okres Nymburk/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '') && document.querySelectorAll('#info .stitky .stitek').length >= 3, null, { timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await page.fill('#hledat', '50.16 14.75');
+    await page.waitForFunction(() => window.globus.hledani.radky[0]?.e?.druh === 'souradnice', null, { timeout: 15_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /stát Česko/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 20_000 });
+    await page.keyboard.press('Escape');
+    // Hodně stejnojmenných obcí: „Ukázat další“.
+    await page.fill('#hledat', 'Lhota');
+    await page.waitForFunction(() => window.globus.hledani.radky.some((r) => r.akce === 'vice'), null, { timeout: 15_000 });
+    // Hlas: z více přepisů se vezme ten, pro který se něco najde.
+    await page.evaluate(() => window.globus.hledani.hledejHlasem(['čtyři kovice', 'Čelákovice']));
+    await page.waitForFunction(() => document.querySelector('#hledat').value === 'Čelákovice', null, { timeout: 15_000 });
+    // Nic nenalezeno → Enter hledá na internetu (OpenStreetMap; v testu podvržená odpověď, ven se nechodí).
+    await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({
+      status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify([{ lat: '50.1', lon: '14.87', name: 'Testovací Ves', display_name: 'Testovací Ves, okres Praha-východ, Česko', type: 'village', boundingbox: ['50.09', '50.11', '14.86', '14.88'], address: { country_code: 'cz', county: 'okres Praha-východ', country: 'Česko' } }]),
+    }));
+    await page.fill('#hledat', 'Qwertzuio');
+    await page.waitForFunction(() => window.globus.hledani.text === 'Qwertzuio' && window.globus.hledani.radky.some((r) => r.akce === 'online'), null, { timeout: 15_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Testovací Ves/.test(document.querySelector('#vysledky')?.textContent || ''), null, { timeout: 15_000 });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Testovací Ves/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 15_000 });
+    await page.unroute('https://nominatim.openstreetmap.org/**');
+    await page.keyboard.press('Escape');
 
     krok('karta státu a porovnání velikosti');
     await page.fill('#hledat', 'francie');
-    await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    await cekejNaVysledky(page, 'francie');
     ocekavej(await page.$('#vysledky li .ikona img'), 've výsledcích hledání je u státu vlajka');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Francie'), null, { timeout: 15_000 });
@@ -219,6 +273,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Tady jsi/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 20_000 });
     await page.waitForFunction(() => /Česko/.test(document.querySelector('#info').textContent), null, { timeout: 20_000 });
     await page.waitForSelector('.ja-tecka', { timeout: 5_000 });
+    await page.waitForFunction(() => /Nejbližší obec\s*Brno/.test(document.querySelector('#info').textContent), null, { timeout: 20_000 });
 
     krok('cestovatelský pas');
     await klikni(page, '#pas-tlacitko');
@@ -376,7 +431,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
     krok('karta státu: pozdrav, podnebí a deník');
     await page.fill('#hledat', 'japonsko');
-    await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    await cekejNaVysledky(page, 'japonsko');
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info .pozdrav', { timeout: 15_000 });
     await page.waitForSelector('#info .podnebi .diagram-podnebi', { timeout: 20_000 });
@@ -507,7 +562,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate((id) => document.getElementById(`vrstva-${id}`).click(), vrstva);
     }
     await page.fill('#hledat', 'pizza');
-    await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    await cekejNaVysledky(page, 'pizza');
     ocekavej(/typické jídlo/.test(await page.textContent('#vysledky')), 'hledání najde jídlo');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /Pizza/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 10_000 });
@@ -676,6 +731,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const info = window.globus.pas.api.info();
       const jidla = await (await fetch(`data/jidla.json${v}`)).json();
       const chyby = [];
+      // Obce a části obcí pro hledání (tools/build_obce.py).
+      const obce = await (await fetch(`data/cesko_obce.json${v}`)).json();
+      const casti = await (await fetch(`data/cesko_casti.json${v}`)).json();
+      if (obce.obce.length < 6000 || !obce.obce.some((o) => o[0] === 'Čelákovice')) chyby.push(`obcí je jen ${obce.obce.length} (nebo chybí Čelákovice)`);
+      if (obce.okresy.length < 70) chyby.push(`okresů je jen ${obce.okresy.length}`);
+      if (casti.casti.length < 8000 || casti.casti.some((c) => !obce.obce[c[3]])) chyby.push(`části obcí: ${casti.casti.length} nebo odkaz na neznámou obec`);
       const rok = new Date().getFullYear();
       // Svátky podle měsíčního kalendáře mají tabulku let – rok dopředu musí být doplněný.
       for (const s of SVATKY) for (const r of [rok, rok + 1]) if (!datumSvatku(s, r)) chyby.push(`svátek ${s.id} nemá datum na rok ${r} – doplň tabulku v assets/kultura.js`);

@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=97674565';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=97674565';
-import { oslava, zvuk } from './efekty.js?v=97674565';
+import { h } from './dom.js?v=67edc074';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=67edc074';
+import { oslava, zvuk } from './efekty.js?v=67edc074';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };

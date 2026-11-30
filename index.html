@@ -24,11 +24,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=97674565">
+  <link rel="stylesheet" href="assets/app.css?v=67edc074">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <link rel="preload" href="data/staty_info.json?v=97674565" as="fetch" crossorigin>
-  <link rel="preload" href="data/staty_popisky.json?v=97674565" as="fetch" crossorigin>
-  <script type="module" src="assets/app.js?v=97674565"></script>
+  <link rel="preload" href="data/staty_info.json?v=67edc074" as="fetch" crossorigin>
+  <link rel="preload" href="data/staty_popisky.json?v=67edc074" as="fetch" crossorigin>
+  <script type="module" src="assets/app.js?v=67edc074"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -64,7 +64,7 @@
     </div>
     <div class="hledani">
       <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
-      <input id="hledat" type="search" placeholder="Hledej stát, město, řeku, horu…" autocomplete="off" spellcheck="false"
+      <input id="hledat" type="search" placeholder="Hledej stát, město, obec, řeku…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">
       <button id="hledat-hlasem" class="hledat-hlasem" type="button" aria-label="Hledat hlasem" aria-pressed="false" title="Hledat hlasem – řekni, co mám najít" hidden>🎤</button>
       <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>

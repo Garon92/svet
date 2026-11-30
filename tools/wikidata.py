@@ -27,7 +27,7 @@ def _request(req, tries=6):
             wait = int(e.headers.get('Retry-After') or 0) + 3 + attempt * 5
             print(f'  ! HTTP {e.code} — počkám {wait} s', flush=True)
             time.sleep(wait)
-        except urllib.error.URLError as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt == tries - 1:
                 raise
             print(f'  ! {e} — zkusím znovu', flush=True)

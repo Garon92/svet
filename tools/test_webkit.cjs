@@ -83,6 +83,14 @@ async function klikni(page, selektor, timeout = 15_000) {
       ocekavej(!/\bnull\b|undefined/.test(karta), 'v kartě není „null“ ani „undefined“');
       await klikni(page, '#info .zavrit');
 
+      krok('hledání obce (Čelákovice)');
+      await page.fill('#hledat', 'Čelákovice.');
+      await page.waitForFunction(() => window.globus.hledani?.radky?.find((r) => r.typ === 'polozka')?.e.name === 'Čelákovice', null, { timeout: 30_000 });
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => /Čelákovice/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
+      ocekavej(/Praha-východ/.test(await page.textContent('#info .fakta')), 'karta Čelákovic s okresem');
+      await klikni(page, '#info .zavrit');
+
       krok('kvíz');
       await klikni(page, '#kviz-tlacitko');
       await page.waitForSelector('#kviz:not([hidden]) .kviz-volba', { timeout: 30_000 });

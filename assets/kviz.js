@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=97674565';
-import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=97674565';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=97674565';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=97674565';
-import { souradniceText } from './styl.js?v=97674565';
-import { oslava, zvuk } from './efekty.js?v=97674565';
-import { SVATKY, datumSvatku } from './kultura.js?v=97674565';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=97674565';
+import { h } from './dom.js?v=67edc074';
+import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=67edc074';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=67edc074';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=67edc074';
+import { souradniceText } from './styl.js?v=67edc074';
+import { oslava, zvuk } from './efekty.js?v=67edc074';
+import { SVATKY, datumSvatku } from './kultura.js?v=67edc074';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=67edc074';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;

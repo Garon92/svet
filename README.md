@@ -47,8 +47,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
 - **Hledání** států, měst, krajů, řek, hor, parků, památek, hradů, zvířat, jídel i svátků bez ohledu na diakritiku („vltava“, „snezka“),
   s překlepy („francje“, „itlie“), podle přezdívek („Anglie“, „Amerika“, „Holandsko“) i anglicky („Germany“).
-  Prázdné pole nabídne **🎲 náhodný stát** a **naposledy hledaná** místa, najdou se i výpravy a lekce a shoda je zvýrazněná.
-  Kde to zařízení umí, jde hledat i **🎤 hlasem**.
+  Najde i **všech 6 259 obcí Česka** (s okresem, krajem a počtem obyvatel), **8 984 částí obcí a čtvrtí** (Smíchov, Líšeň,
+  vesnice patřící k větší obci), **městské části** (Praha 6) a **77 okresů** (karta s největšími městy). Rozumí nadiktovanému
+  textu („Najdi Čelákovice.“, „Kde jsou Čelákovice?“), skloňování („v Čelákovicích“, „do Prahy“, „z Hradce Králové“),
+  rozděleným a slepeným slovům („čelá kovice“, „frydekmistek“), záměně i/y („celakovyce“), zkratkám („Ústí n. L.“,
+  „Č. Budějovice“), číslům slovy („Praha šest“), okolí („Lhota u Kladna“) i **souřadnicím** („50,16 14,75“, „50°10′ s. š.“).
+  Malé obce a osady se řadí za známá místa („Hradec“ → Hradec Králové), stejnojmenných obcí je víc („Ukázat další“),
+  když nic nesedí, nabídne podobné názvy a **🌐 hledání na internetu** (OpenStreetMap, jen po klepnutí nebo Enteru –
+  hledaný text se pošle službě Nominatim). Hledané místo má na mapě **značku 📍** a kartu nad mapou (na telefonu se mapa
+  posune nad kartu). Prázdné pole nabídne **🎲 náhodný stát** a **naposledy hledaná** místa, najdou se i výpravy a lekce
+  a shoda je zvýrazněná. Kde to zařízení umí, jde hledat i **🎤 hlasem** – z více možných přepisů se vezme ten, pro který
+  se něco najde.
 - **Kvíz „slepá mapa“** (tlačítko Kvíz), 10 otázek v kole:
   - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány, přírodní krajiny** a pro **Česko kraje,
     krajská města, řeky a hory**,
@@ -240,6 +249,9 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
   Svátky jsou přímo v `assets/kultura.js` – svátky podle měsíčního kalendáře (čínský Nový rok, Hólí, Íd al-fitr,
   Díválí, Chanuka) mají tabulku dat do roku 2029–2030, kterou je potřeba jednou za čas prodloužit.
 - Strana jízdy: `tools/build_jizda.py` (Wikidata), hlasy zvířat: `tools/build_zvuky.py` (Wikidata → Wikimedia Commons).
+- Obce pro hledání: `tools/build_obce.py` → `data/cesko_obce.json` (všechny obce Česka s okresem, počtem obyvatel a článkem
+  na Wikipedii; kraj podle polohy) a `data/cesko_casti.json` (části obcí a městské části) z Wikidat (CC0), mezipaměť
+  `tools/wikidata_obce.json.gz`.
 - Mapy pro Souboj o mapu: `tools/build_souboj.py` → `data/souboj.json` (území, sousedé podle společné hranice, přes moře
   do 250 km jen tam, kde spojnice nevede přes jinou pevninu, a spojení odříznutých ostrovů s nejbližším územím).
 - `tools/build_cesko.py` stáhne přes Overpass API data o Česku z OpenStreetMap (kraje, řeky, nádrže, pohoří,

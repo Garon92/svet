@@ -985,6 +985,15 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .kviz-moznost.spatne::after { content: " ✗"; font-weight: 800; }
 /* 12) Zvýrazněná shoda ve výsledcích hledání. */
 .vysledky mark { background: rgba(255, 207, 90, 0.28); color: inherit; border-radius: 3px; padding: 0 1px; }
+/* Hledání: řádky s akcí (další výsledky, hledat na internetu) a značka hledaného místa */
+.vysledky li.vysledek-akce .nazev { color: var(--akcent); font-weight: 700; }
+.vysledky li.vysledek-akce .ikona { font-weight: 800; }
+.vysledky li.prazdne { line-height: 1.4; }
+.vysledky li .druh { max-width: 52%; }
+.znacka-hledani-obal { pointer-events: none; }
+.znacka-hledani { display: block; font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55)); animation: znacka-hledani 0.7s ease-out 2; transform-origin: 50% 100%; }
+@keyframes znacka-hledani { 0% { transform: translateY(-14px) scale(0.9); } 60% { transform: translateY(0) scale(1.08); } 100% { transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .znacka-hledani { animation: none; } }
 /* 13) Omezený pohyb (nastavení zařízení): bez animací i v panelech. Přechody úplně vypnout – „transition-duration“
    by u všech prvků zapnula přechod všech vlastností (výchozí je „all“) a třeba viditelnost by se měnila opožděně. */
 @media (prefers-reduced-motion: reduce) {
