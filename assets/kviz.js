@@ -6,13 +6,13 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=46b2583a';
-import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=46b2583a';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=46b2583a';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=46b2583a';
-import { souradniceText } from './styl.js?v=46b2583a';
-import { oslava, zvuk } from './efekty.js?v=46b2583a';
-import { SVATKY, datumSvatku } from './kultura.js?v=46b2583a';
+import { h } from './dom.js?v=25dda10d';
+import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=25dda10d';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=25dda10d';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=25dda10d';
+import { souradniceText } from './styl.js?v=25dda10d';
+import { oslava, zvuk } from './efekty.js?v=25dda10d';
+import { SVATKY, datumSvatku } from './kultura.js?v=25dda10d';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -258,7 +258,9 @@ export class Kviz {
       }, typeof v === 'string' || v instanceof Node ? v : h('span', {}, h('strong', {}, v.nazev), popisky ? h('small', {}, v.popis) : null))));
     // U tématu nejlepší dosažené hvězdy (ze všech oblastí a obtížností) – ať je vidět, co už jde a co zkusit.
     const hvezdyTematu = (tema) => Object.entries(this.rekordy).reduce((nej, [klic, r]) => {
-      if (!klic.startsWith(`${tema}|`) || !r?.z) return nej;
+      // Starší rekordy (z doby, kdy kvíz měl jen státy) mají klíč bez tématu: „najdi|02_Afrika|vse“.
+      const t = TEMATA[klic.split('|')[0]] ? klic.split('|')[0] : 'staty';
+      if (t !== tema || !r?.z) return nej;
       const p = r.body / r.z;
       return Math.max(nej, p >= 0.9 ? 3 : p >= 0.6 ? 2 : p >= 0.3 ? 1 : 0);
     }, 0);

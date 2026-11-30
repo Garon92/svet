@@ -1,29 +1,29 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=46b2583a';
-import { Fotky, popisFotky } from './fotky.js?v=46b2583a';
-import { ALIASY, Hledani } from './hledani.js?v=46b2583a';
-import { Kviz, doOdkazu } from './kviz.js?v=46b2583a';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=46b2583a';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=46b2583a';
-import { pozdravStatu } from './pozdravy.js?v=46b2583a';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=46b2583a';
-import { Pas } from './pas.js?v=46b2583a';
-import { OtazkaDne } from './denni.js?v=46b2583a';
-import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=46b2583a';
-import { Planety } from './planety.js?v=46b2583a';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=46b2583a';
-import { Skola } from './skola.js?v=46b2583a';
-import { Pravek } from './pravek.js?v=46b2583a';
-import { vychodZapad, vyska } from './vyska.js?v=46b2583a';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=46b2583a';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=46b2583a';
-import { Hry, SkladackaHra } from './hry.js?v=46b2583a';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=46b2583a';
-import { zvuk } from './efekty.js?v=46b2583a';
-import { anglicky } from './anglicky.js?v=46b2583a';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=46b2583a';
-import { $, h } from './dom.js?v=46b2583a';
+import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=25dda10d';
+import { Fotky, popisFotky } from './fotky.js?v=25dda10d';
+import { ALIASY, Hledani } from './hledani.js?v=25dda10d';
+import { Kviz, doOdkazu } from './kviz.js?v=25dda10d';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=25dda10d';
+import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=25dda10d';
+import { pozdravStatu } from './pozdravy.js?v=25dda10d';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=25dda10d';
+import { Pas } from './pas.js?v=25dda10d';
+import { OtazkaDne } from './denni.js?v=25dda10d';
+import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=25dda10d';
+import { Planety } from './planety.js?v=25dda10d';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=25dda10d';
+import { Skola } from './skola.js?v=25dda10d';
+import { Pravek } from './pravek.js?v=25dda10d';
+import { vychodZapad, vyska } from './vyska.js?v=25dda10d';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=25dda10d';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=25dda10d';
+import { Hry, SkladackaHra } from './hry.js?v=25dda10d';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=25dda10d';
+import { zvuk } from './efekty.js?v=25dda10d';
+import { anglicky } from './anglicky.js?v=25dda10d';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=25dda10d';
+import { $, h } from './dom.js?v=25dda10d';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -2086,7 +2086,7 @@ let tiskP = null;
 function otevriTisk() {
   if (!map) return;
   zastavOtaceni();
-  tiskP ||= import('./tisk.js?v=46b2583a').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=25dda10d').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -2618,7 +2618,7 @@ const denik = new Denik({ map });
 // „Pro rodiče“ (otevírá se z pasu) se načte až při prvním použití.
 let rodiceP = null;
 function ukazRodice() {
-  rodiceP ||= import('./rodice.js?v=46b2583a').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=25dda10d').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },
