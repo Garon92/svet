@@ -74,7 +74,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     v hlavním městě 🏰 se dvěma životy, na tahu vybere sousední území (klepnutím do mapy nebo ze seznamu) a odpovídá na otázku
     právě o něm – hlavní město, vlajka, sousedé, jazyk, měna, nejvyšší hora, kolik tam žije lidí, u krajů krajské město,
     obce, hrady a písmeno na SPZ. Volné území získá správná odpověď, cizí jen tehdy, když se obránce neubrání; kdo dobude
-    cizí hlavní město, získá celou říši. Po odpovědi glóbus vysvětlí, jak to je, a vyhrává nejvíc bodů po 8, 12 nebo 18 kolech,
+    cizí hlavní město, získá celou říši. Po odpovědi glóbus vysvětlí, jak to je, a vyhrává nejvíc bodů po 8, 12 nebo 18 kolech
+    (nebo „do rozdělení mapy“). Hlavní město si hráči vyberou sami (tip „Chci Česko“) a poškozené jde opravit; body přidají
+    celé oblasti (Benelux, Pobaltí, regiony Česka, světadíly) a hvězdy za tři správné odpovědi v řadě. Hra je postavená podle
+    výzkumu učení: druhy otázek se střídají (16 druhů – i jídla, pozdravy, památky UNESCO, anglický název, porovnání dvou států
+    a klepnutí do mapy, kde leží hlavní město), co se nepovede, vrátí se za pár tahů a v další hře jako bonusová otázka, po odpovědi
+    je vysvětlení se srovnáním s Českem a zajímavost, žolík „polovička“ a lehčí otázky pomůžou začátečníkům a na konci je přehled
+    podle druhů otázek a kartičky k zopakování. Počítač umí být lehký, střední, chytrý, nebo „vyrovnaný“ podle úspěšnosti hráče,
+    jeho tahy pokračují samy, rozehraná hra se ukládá a panel jde schovat, ať je vidět celá mapa,
   - **Kvarteto států** – karetní hra proti hodnému nebo chytrému počítači (rozloha, obyvatelé, hustota, hory, sousedé –
     pod kartami je vysvětlené, co která vlastnost znamená),
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu

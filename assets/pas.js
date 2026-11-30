@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=221666aa';
+import { h } from './dom.js?v=879a59c1';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -55,6 +55,8 @@ const ODZNAKY = [
   { id: 'dejiny-kviz', ikona: '📜', nazev: 'Historik', popis: 'Získej 3 hvězdy v kvízu Mapy minulosti.', splneno: (s) => !!s.kviz3.dejiny },
   { id: 'planety-kviz', ikona: '🔭', nazev: 'Hvězdář', popis: 'Získej 3 hvězdy v kvízu Planety.', splneno: (s) => !!s.kviz3.planety },
   { id: 'souboj', ikona: '⚔️', nazev: 'Vojevůdce', popis: 'Vyhraj Souboj o mapu proti počítači.', splneno: (s) => s.hry.souboj >= 1 },
+  { id: 'souboj-cesko', ikona: '🇨🇿', nazev: 'Hejtman', popis: 'Vyhraj Souboj o mapu na mapě Kraje Česka proti počítači.', splneno: (s) => s.hry['souboj-cesko'] >= 1 },
+  { id: 'souboj-svet', ikona: '🌍', nazev: 'Vládce světa', popis: 'Vyhraj Souboj o mapu na mapě Celý svět proti počítači.', splneno: (s) => s.hry['souboj-svet'] >= 1 },
 ];
 // Razítka z vesmíru a z minulosti (pořadí a popisky v pasu).
 const VESMIR = [['merkur', '🪨', 'Merkur'], ['venuse', '🌕', 'Venuše'], ['mesic', '🌕', 'Měsíc'], ['mars', '🔴', 'Mars'], ['jupiter', '🟠', 'Jupiter'], ['saturn', '🪐', 'Saturn'], ['uran', '🔵', 'Uran'], ['neptun', '🔷', 'Neptun']];

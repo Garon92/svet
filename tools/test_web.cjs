@@ -571,46 +571,66 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => document.getElementById('hry-panel').hidden
       && window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'po skládačce jsou zpátky názvy států');
 
-    krok('hra Souboj o mapu: Česko proti počítači, útok a obrana');
+    krok('hra Souboj o mapu: tah, polovička, útok a obrana, uložení, mapová otázka, shrnutí');
     const souboj = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
       const s = window.globus.souboj;
-      Object.assign(s.nastaveni, { mapa: 'cesko', lidi: 1, pc: 1, delka: 'kratka' });
+      Object.assign(s.nastaveni, { mapa: 'cesko', lidi: 1, pc: 1, delka: 'kratka', hlavni: 'nahodne', tempo: 'rucne', otazky: 'tezsi' });
       s.otevri();
-      await s.start();
+      await s.start({ zacinal: 0 });
       const hra = s.hra;
       const v = { hracu: hra.hraci.length, hradu: document.querySelectorAll('.souboj-hrad').length, uzemi: hra.uzemi.length };
-      // Člověk: volné sousední území a správná odpověď.
+      const odpovez = (o) => {
+        if (o.mapa) s.mapovaOtazka.odpovez(o.cil);
+        else document.querySelectorAll('#souboj .kviz-moznost')[o.spravne].click();
+      };
+      // Člověk: volné sousední území; u otázky s možnostmi vyzkoušet polovičku; správná odpověď.
       const volne = s.moznosti(hra.hraci[0]).find((id) => hra.vlastnik[id] == null);
       s.vyber(volne);
       for (let i = 0; i < 60 && !s.otazkaTed; i++) await cekej(50);
-      document.querySelectorAll('#souboj .kviz-moznost')[s.otazkaTed.spravne].click();
+      const zolik = document.querySelector('#souboj .souboj-zolik');
+      if (zolik) { zolik.click(); v.zolik = document.querySelectorAll('#souboj .kviz-moznost.vyrazeno').length; }
+      odpovez(s.otazkaTed);
       v.ziskal = hra.vlastnik[volne] === 0;
+      v.vysvetleni = !!document.querySelector('#souboj .kviz-zprava p');
       // Útok na území počítače: správná odpověď, pak se brání počítač.
       s.otazkaTed = null;
       const cil = hra.sousede[volne].find((id) => hra.vlastnik[id] == null) || hra.sousede[volne][0];
       hra.vlastnik[cil] = 1;
       s.vyber(cil);
       for (let i = 0; i < 60 && !s.otazkaTed; i++) await cekej(50);
-      document.querySelectorAll('#souboj .kviz-moznost')[s.otazkaTed.spravne].click();
-      [...document.querySelectorAll('#souboj .kviz-tlacitka button')].find((x) => /Dál/.test(x.textContent)).click();
-      // Počkat na obrazovku obrany a na odpověď počítače (asi 1,5 s).
-      const obrana = () => /brání/.test(document.querySelector('#souboj .souboj-tah strong')?.textContent || '');
+      odpovez(s.otazkaTed);
+      document.querySelector('#souboj .souboj-dal').click();
+      const obrana = () => /braň/.test(document.querySelector('#souboj .souboj-tah strong')?.textContent || '');
       for (let i = 0; i < 100 && !(obrana() && document.querySelector('#souboj .souboj-vysledek')); i++) await cekej(50);
       v.obrana = document.querySelector('#souboj .souboj-tah strong')?.textContent;
       v.text = document.querySelector('#souboj .souboj-vysledek')?.textContent;
-      // Konec hry a úklid mapy.
-      hra.kolo = hra.kol;
-      hra.naTahu = hra.hraci.length - 1;
+      // Odejít (hra se uloží) a pokračovat.
+      const vlastnici = JSON.stringify(hra.vlastnik);
+      s.zavri();
+      v.ulozeno = !!localStorage.getItem('globus-souboj-hra');
+      s.otevri();
+      [...document.querySelectorAll('#souboj button')].find((b) => /Pokračovat ve hře/.test(b.textContent))?.click();
+      for (let i = 0; i < 60 && !s.hra; i++) await cekej(50);
+      v.obnoveno = JSON.stringify(s.hra?.vlastnik) === vlastnici;
+      // Otázka „na mapě“ (krajské město) jde sestavit.
+      const mapova = await s.sestavOtazku(volne, 'mapa', true);
+      v.mapova = !!(mapova?.mapa && mapova.cil && mapova.tolerance);
+      // Konec hry, shrnutí a úklid mapy.
+      s.hra.kolo = s.hra.kol;
+      s.hra.naTahu = s.hra.hraci.length - 1;
       s.dalsiTah();
       v.konec = document.querySelector('#souboj h2')?.textContent;
-      s.zavri();
-      v.uklizeno = document.querySelector('#souboj').hidden && window.globus.map.getLayoutProperty('souboj-kraje', 'visibility') === 'none' && !document.querySelector('#hledat').disabled;
+      v.shrnuti = !!document.querySelector('#souboj .souboj-shrnuti');
+      s.zavri({ ulozit: false });
+      v.uklizeno = document.querySelector('#souboj').hidden && window.globus.map.getLayoutProperty('souboj-kraje', 'visibility') === 'none'
+        && !document.querySelector('#hledat').disabled && !localStorage.getItem('globus-souboj-hra');
       return v;
     });
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
-    ocekavej(souboj.ziskal && /brání/.test(souboj.obrana || '') && /Vyhrává|Remíza/.test(souboj.konec || '') && souboj.uklizeno,
-      `souboj: tah, útok s obranou počítače, konec a úklid (${JSON.stringify(souboj)})`);
+    ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
+    ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
+    ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.uklizeno, `souboj: konec se shrnutím a úklid (${JSON.stringify(souboj)})`);
 
     krok('nápověda a kalendář svátků');
     await klikni(page, '#napoveda-tlacitko');

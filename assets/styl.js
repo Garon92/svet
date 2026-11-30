@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=221666aa';
+export const VERZE_DAT = '?v=879a59c1';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -289,6 +289,7 @@ export function vytvorStyl() {
     skladacka: { type: 'geojson', data: PRAZDNE },
     'skladacka-hotove': { type: 'geojson', data: PRAZDNE },
     'kviz-pomoc': { type: 'geojson', data: PRAZDNE },
+    'souboj-cary': { type: 'geojson', data: PRAZDNE },
     'stopy-trasa': { type: 'geojson', data: PRAZDNE },
     'vyprava-trasa': { type: 'geojson', data: PRAZDNE },
     'planeta-mista': { type: 'geojson', data: PRAZDNE },
@@ -442,6 +443,11 @@ export function vytvorStyl() {
     ...kvizPlocha('kviz-cz-kraje', 'cz-kraje'),
     ...soubojVrstvy('souboj-staty', 'staty'),
     ...soubojVrstvy('souboj-kraje', 'cz-kraje'),
+    // Čára tahu v Souboji o mapu: odkud se útočí.
+    {
+      id: 'souboj-cara', type: 'line', source: 'souboj-cary', layout: { 'line-cap': 'round' },
+      paint: { 'line-color': ['get', 'barva'], 'line-width': 4, 'line-dasharray': [1.2, 1.2], 'line-opacity': 0.95 },
+    },
     ...kvizPlocha('kviz-biomy', 'biomy'),
     // Porovnání velikosti: obrys státu, který jde přetáhnout kamkoli na glóbu.
     { id: 'porovnani-plocha', type: 'fill', source: 'porovnani', paint: { 'fill-color': '#ff9f1c', 'fill-opacity': 0.42 } },

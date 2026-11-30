@@ -1181,3 +1181,49 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
   .souboj-tah { margin: 6px 0; }
   .souboj-moznosti { max-height: 22vh; }
 }
+/* Souboj o mapu – kolo 2: přehled, žolík, opakování, shrnutí, schování panelu */
+.souboj-hlava { cursor: pointer; gap: 8px; }
+.souboj-hlava > span:first-child { flex: 1; }
+.souboj.sbaleny { padding-top: 10px; padding-bottom: 10px; }
+.souboj.sbaleny > :not(.souboj-hlava):not(.zavrit):not(.souboj-pruh) { display: none !important; }
+.souboj-pruh { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 8px 40px 6px 0; background: rgba(255, 255, 255, 0.08); }
+.souboj-pruh > span { display: block; height: 100%; transition: width 0.4s; }
+.souboj-pruh-volne { background: rgba(243, 236, 220, 0.35); }
+.souboj-avatar {
+  width: 40px; height: 40px; flex: none; border-radius: 50%; border: 3px solid var(--barva); background: var(--panel-svetly);
+  font-size: calc(20px * var(--pismo)); line-height: 1; cursor: pointer;
+}
+.souboj-pokracovat { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 207, 90, 0.12); border: 1px solid rgba(255, 207, 90, 0.45); }
+.souboj-pokracovat p { margin: 0 0 4px; font-size: calc(13.5px * var(--pismo)); }
+.souboj-pravidla-det { margin: 4px 0 2px; }
+.souboj-pravidla-det summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 32px; display: flex; align-items: center; }
+.souboj-pravidla { margin: 4px 0 6px; padding-left: 18px; display: grid; gap: 4px; font-size: calc(13px * var(--pismo)); line-height: 1.4; color: var(--text-tlumeny); }
+.souboj-druh { display: block; margin-bottom: 4px; font-size: calc(11px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tlumeny); font-weight: 700; }
+.kviz-moznost.vyrazeno { opacity: 0.25; text-decoration: line-through; }
+.souboj-zolik { margin-top: 6px !important; }
+.souboj-poplach { animation: souboj-poplach 0.9s ease-in-out 2; }
+@keyframes souboj-poplach { 50% { background: rgba(229, 72, 77, 0.28); } }
+.souboj-zajimavost { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(88, 196, 255, 0.1); font-size: calc(13.5px * var(--pismo)); }
+.kviz-zprava p { margin: 0; }
+.souboj-hvezda { color: var(--zluta); }
+.souboj-mapa-ukol { margin: 8px 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255, 207, 90, 0.6); font-weight: 700; }
+.souboj-mapa-ukol .odkaz-tlacitko { font-weight: 600; }
+.souboj-oprava { border-color: rgba(229, 72, 77, 0.6) !important; }
+.souboj-statistika { margin-top: 10px; }
+.souboj-vysledky small { color: var(--text-tlumeny); font-weight: 500; }
+.souboj-shrnuti { margin: 12px 0 6px; padding-top: 8px; border-top: 1px solid var(--cara); }
+.kviz .souboj-shrnuti h3 { text-transform: none; letter-spacing: 0; font-size: calc(15px * var(--pismo)); color: var(--text); }
+.souboj-druhy { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0; font-size: calc(12.5px * var(--pismo)); }
+.souboj-druh-stat { padding: 2px 8px; border-radius: 999px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.souboj-druh-stat.vse { border-color: rgba(47, 191, 99, 0.7); }
+.souboj-druh-stat.slabe { border-color: rgba(255, 90, 74, 0.7); }
+.souboj-chyby summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+.souboj-chyby ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 4px; font-size: calc(13px * var(--pismo)); }
+.souboj-karticka { margin: 10px 0; padding: 14px; border-radius: 14px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.souboj-karticka-odpoved { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--cara); }
+.souboj-karticka-odpoved strong { font-size: calc(17px * var(--pismo)); color: var(--zelena); }
+.souboj-karticka-odpoved p { margin: 4px 0 0; color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); }
+@media (max-width: 599px) {
+  .souboj-hrad { width: 30px; height: 30px; font-size: 15px; border-width: 2px; }
+  .souboj-hrad small { font-size: 8px; }
+}

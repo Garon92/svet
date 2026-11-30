@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=221666aa';
-import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=221666aa';
-import { vzdalenost } from './mereni.js?v=221666aa';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=221666aa';
-import { oslava, zvuk } from './efekty.js?v=221666aa';
+import { h } from './dom.js?v=879a59c1';
+import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=879a59c1';
+import { vzdalenost } from './mereni.js?v=879a59c1';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=879a59c1';
+import { oslava, zvuk } from './efekty.js?v=879a59c1';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -89,10 +89,17 @@ export class Hry {
     clearInterval(this.stopky);
   }
 
-  // Výhra člověka v Souboji o mapu proti počítači (počet je vidět v menu her).
-  zapisSouboj() {
-    this.d.souboj = (this.d.souboj || 0) + 1;
+  // Souboj o mapu: odehrané hry, výhry nad počítačem a úspěšnost odpovědí (ukáže se v menu her a v nastavení hry).
+  zapisSouboj(v) {
+    this.d.soubojHry = (this.d.soubojHry || 0) + 1;
+    if (v.clovekVyhral && v.protiPocitaci) this.d.souboj = (this.d.souboj || 0) + 1;
+    this.d.soubojOk = (this.d.soubojOk || 0) + (v.ok || 0);
+    this.d.soubojCelkem = (this.d.soubojCelkem || 0) + (v.celkem || 0);
     this.uloz();
+  }
+
+  statistikaSouboje() {
+    return { hry: this.d.soubojHry || 0, vyhry: this.d.souboj || 0, ok: this.d.soubojOk || 0, celkem: this.d.soubojCelkem || 0 };
   }
 
   otevri(hra) {
