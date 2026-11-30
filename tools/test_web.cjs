@@ -94,8 +94,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   page.setDefaultTimeout(60_000);
   page.on('pageerror', (e) => chyby.push(`chyba skriptu: ${e.message}`));
   page.on('console', (m) => {
-    // Chyby cizích serverů (dlaždice, Wikipedie…) nás nezajímají – jen naše soubory.
+    // Chyby cizích serverů (dlaždice, Wikipedie…) nás nezajímají – jen naše soubory. Prohlížeč je občas hlásí
+    // s adresou naší stránky (CORS, „Failed to fetch“), proto rozhoduje i adresa v textu chyby.
     const url = m.location()?.url || '';
+    const vTextu = /https?:\/\/[^\s'"()]+/.exec(m.text())?.[0];
+    if (vTextu && !vTextu.startsWith(ADRESA)) return;
     if (m.type() === 'error' && (url.startsWith(ADRESA) || !url)) chyby.push(`konzole: ${m.text()} (${url})`);
   });
   page.on('response', (r) => {
@@ -105,6 +108,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('načtení glóbu');
     await page.goto(`${ADRESA}/#pohled=2.5/48/15`, OTEVRI);
     await cekejNaGlobus(page);
+    await page.waitForFunction(() => !/Načítám glóbus/.test(document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent), null, { timeout: 30_000 });
     const popisky = await page.evaluate(() => window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1', 'staty-popisky-2'] }).map((f) => f.properties.name));
     ocekavej(popisky.some((n) => ['Německo', 'Francie', 'Polsko', 'Itálie', 'Česko', 'Rakousko'].includes(n)), `české názvy států na glóbu (${popisky.slice(0, 8).join(', ')})`);
     const chybi = await page.evaluate(() => ['biomy-plochy', 'pasy-plochy', 'rekordy-ikony', 'slunce', 'mereni-cara', 'porovnani-plocha', 'kviz-pomoc-cara',
@@ -132,8 +136,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('karta státu a porovnání velikosti');
     await page.fill('#hledat', 'francie');
     await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    ocekavej(await page.$('#vysledky li .ikona img'), 've výsledcích hledání je u státu vlajka');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Francie'), null, { timeout: 15_000 });
+    // karta souseda a zpátky tlačítkem „← Zpět“
+    await page.evaluate(() => [...document.querySelectorAll('#info .sousede .stitek')].find((b) => b.textContent === 'Belgie').click());
+    await page.waitForFunction(() => /Belgie/.test(document.querySelector('#info h2')?.textContent || ''), null, { timeout: 10_000 });
+    await klikni(page, '#info .karta-zpet');
+    await page.waitForFunction(() => /Francie/.test(document.querySelector('#info h2')?.textContent || ''), null, { timeout: 10_000 });
     await klikni(page, '#info button:has-text("Porovnat velikost")');
     await page.waitForSelector('#porovnani-lista:not([hidden])', { timeout: 15_000 });
     await cekejNaData(page, 'porovnani');
@@ -422,23 +432,31 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Bereš|Bere počítač|Remíza/.test(document.querySelector('#hry .kvarteto-zprava')?.textContent || ''), null, { timeout: 10_000 });
     await page.keyboard.press('Escape');
 
+    await klikni(page, '#hry-tlacitko');
+    await page.waitForSelector('#hry[open]', { timeout: 10_000 });
+    await page.mouse.click(8, 8);
+    await page.waitForFunction(() => !document.getElementById('hry').open, null, { timeout: 5_000 });
+
     krok('hry: skládačka');
     await page.evaluate(() => window.globus.skladacka.start('evropa'));
     await page.waitForFunction(() => window.globus.skladacka.aktivni && window.globus.skladacka.cil, null, { timeout: 30_000 });
     await cekejNaKlid(page);
-    // Dílek se táhne myší z místa, kde je, na jeho místo.
-    const tah = await page.evaluate(() => {
+    // Dílek se táhne myší z místa, kde je, na jeho místo – až když je opravdu vykreslený (jinak by se táhla mapa).
+    const tah = await (await page.waitForFunction(() => {
       const m = window.globus.map;
       const s = window.globus.skladacka;
       const a = m.project(s.api.presun.stred);
+      if (!m.queryRenderedFeatures([a.x, a.y], { layers: ['skladacka-plocha'] }).length) return null;
       const b = m.project(s.cil);
       return [a.x, a.y, b.x, b.y];
-    });
+    }, null, { timeout: 30_000, polling: 300 })).jsonValue();
     await page.mouse.move(tah[0], tah[1]);
     await page.mouse.down();
     for (let k = 1; k <= 8; k++) await page.mouse.move(tah[0] + ((tah[2] - tah[0]) * k) / 8, tah[1] + ((tah[3] - tah[1]) * k) / 8);
     await page.mouse.up();
-    await page.waitForFunction(() => /na svém místě/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''), null, { timeout: 10_000 });
+    await page.waitForFunction(() => /na svém místě|Ještě ne|blízko/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''), null, { timeout: 10_000 });
+    const poTahu = await page.textContent('#hry-panel .kviz-zprava');
+    ocekavej(/na svém místě/.test(poTahu), `dílek skládačky zapadl na své místo (${poTahu})`);
     await klikni(page, '#hry-panel > .zavrit');
     ocekavej(await page.evaluate(() => document.getElementById('hry-panel').hidden
       && window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'po skládačce jsou zpátky názvy států');
@@ -450,6 +468,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => [...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelector('button').click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 10_000 });
     ocekavej((await page.$$('#info .kalendar-mesic')).length >= 8, 'kalendář svátků na celý rok');
+
+    await page.evaluate(() => document.querySelector('[data-zavrit-vrstvy]').click());
+    ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
 
     krok('aplikace do zařízení');
     const pwa = await page.evaluate(async () => {

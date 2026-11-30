@@ -52,6 +52,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     (státy Evropy, Afriky, Asie, Ameriky a kraje Česka; po dvou chybách poradí, kterým směrem).
 - **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
   pro ty, kdo už web používali.
+- **Pohodlné ovládání na tabletu:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
+  klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
+  pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
+  Panel Vrstvy si pamatuje, jestli byl otevřený, tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
 - **Škola** (tlačítko Škola): 10 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, teplotní pásy… Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.
@@ -177,6 +181,7 @@ aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), 
 škola, plánovač cesty, „Kde jsem?“, pas, deník a stránka pro rodiče, všechny druhy kvízu včetně stopovačky, jídel,
 angličtiny, hradů a rodinného kvízu, otázka dne se svátky, tematické mapy, mapy minulosti, planety, pravěká Země, hrady
 a jídla na mapě, hry (pexeso, kvarteto, skládačka tažením myší), nápověda s kalendářem svátků, hledání s překlepy,
+tlačítko Zpět v kartách, zavření okna klepnutím vedle,
 výzva, přenos pasu, tisk, stroj času a odkazy; prohlížeč pro test se mezi běhy ukládá) a teprve když vše projde, zveřejní ho na GitHub Pages. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.

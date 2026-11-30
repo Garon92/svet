@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=b6a54463';
+import { dataUrl } from './styl.js?v=c7404ece';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -40,6 +40,14 @@ function vzdalenost(a, b, max) {
   }
   return d[a.length][b.length];
 }
+
+// Ikonka u výsledku – ať se v seznamu dá rychle poznat, co je stát, město, řeka…
+const IKONA = {
+  hl: '🏛️', hl2: '🏛️', reg: '🏙️', mesto: '🏙️', cz_mesto: '🏘️', cz_kraj_mesto: '🏙️', kraj: '🗺️', ocean: '🌊', more: '🌊',
+  pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
+  mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
+  anglicky: '🔤',
+};
 
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
@@ -158,13 +166,24 @@ export class Hledani {
       li.setAttribute('role', 'option');
       li.id = `vysledek-${i}`;
       li.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
+      const ikona = document.createElement('span');
+      ikona.className = 'ikona';
+      ikona.setAttribute('aria-hidden', 'true');
+      const iso2 = (e.druh === 'stat' || e.druh === 'alias') && this.info[e.id]?.iso2;
+      if (iso2) {
+        const img = document.createElement('img');
+        img.src = `data/vlajky/${iso2}.png`;
+        img.alt = '';
+        img.onerror = () => img.remove();
+        ikona.append(img);
+      } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || IKONA[e.druh] || '📍';
       const n = document.createElement('span');
       n.className = 'nazev';
       n.textContent = e.name;
       const d = document.createElement('span');
       d.className = 'druh';
       d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
-      li.append(n, d);
+      li.append(ikona, n, d);
       li.addEventListener('mousedown', (ev) => {
         ev.preventDefault();
         this.vyber(i);

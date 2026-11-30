@@ -274,8 +274,6 @@ a { color: var(--akcent); }
   .vrstvy { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 72vh; border-radius: 18px 18px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 8; }
   .info { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 58vh; border-radius: 18px 18px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 7; }
   body.info-otevrene .akce, body.info-otevrene .stav { display: none; }
-  .tlacitko-hlavni span { display: none; }
-  .tlacitko-hlavni { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:not(:first-of-type) { display: none; }
   .stav { bottom: calc(var(--okraj) + 60px + env(safe-area-inset-bottom)); border-radius: 14px; }
   .dialog-hlava { padding: 16px 16px 6px; }
@@ -359,8 +357,6 @@ body.kviz-otevreny .stav { display: none; }
   .kviz { max-height: 46vh; }
   .kviz h2 { font-size: 19px; margin-bottom: 8px; }
   .kviz-ukol h2 { font-size: 21px; }
-  .tlacitko-kviz span { display: none; }
-  .tlacitko-kviz { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
   body.kviz-otevreny .akce { display: none; }
 }
 
@@ -739,8 +735,6 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
 }
 .tlacitko-hry:hover { filter: brightness(1.06); }
 @media (max-width: 899px) {
-  .tlacitko-hry span { display: none; }
-  .tlacitko-hry { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
   body.skladacka-otevrena .akce { display: none; }
 }
 body.skladacka-otevrena .stav { display: none; }
@@ -848,4 +842,55 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
 @media (max-width: 560px) {
   .napoveda-seznam, .napoveda-seznam.kratce { grid-template-columns: 1fr; }
   .napoveda-telo { padding: 4px 14px 18px; }
+}
+
+/* Tlačítka dole: na telefonu jen ikony, na iPadu na výšku i s popisky (ikony samy o sobě děti neznají). */
+@media (max-width: 599px) {
+  .tlacitko-hlavni span, .tlacitko-kviz span, .tlacitko-hry span { display: none; }
+  .tlacitko-hlavni, .tlacitko-kviz, .tlacitko-hry { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .tlacitko-hlavni { padding: 0 14px 0 12px; }
+}
+
+/* Oznámení: klepnutím se zavře; nepřekrývá otevřený panel (na užší obrazovce jde nahoru, na širší se uhne panelu Vrstvy). */
+.oznameni { cursor: pointer; }
+@media (max-width: 899px) {
+  body.info-otevrene .oznameni, body.kviz-otevreny .oznameni, body.vyprava-otevrena .oznameni,
+  body.skladacka-otevrena .oznameni, body.vrstvy-otevrene .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
+}
+@media (min-width: 900px) {
+  body.vrstvy-otevrene .oznameni { left: calc(50% - 170px); max-width: calc(100vw - 400px); }
+}
+
+/* Tlačítko „← Zpět“ v kartě (vedle zavírání). */
+.info > .karta-zpet {
+  position: absolute; top: 10px; right: 52px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cara);
+  background: var(--panel-svetly); font-size: 13px; font-weight: 700; color: var(--text);
+}
+.info > .karta-zpet:hover { border-color: var(--akcent); }
+.info:has(> .karta-zpet) .info-hlava { padding-right: 130px; }
+@media (pointer: coarse) { .info > .karta-zpet { height: 40px; } }
+
+/* iPad: žádné nechtěné zvětšení stránky dvojklepem na tlačítko nebo štípnutím v panelu (mapa si gesta řeší sama). */
+button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action: manipulation; }
+.panel, .dialog { touch-action: pan-x pan-y; }
+
+/* Odkazy v kartách a seznamech: na dotykovém displeji větší plocha pro prst (bez posunu textu). */
+@media (pointer: coarse) {
+  .odkaz-tlacitko { padding: 9px 4px; margin: -9px -4px; }
+}
+.svatek.klikaci { cursor: pointer; }
+.svatek.klikaci:hover { border-color: var(--akcent); }
+
+/* Výsledky hledání s ikonkou nebo vlajkou. */
+.vysledky li { display: flex; align-items: center; gap: 8px; }
+.vysledky li .ikona { flex: none; width: 24px; display: grid; place-items: center; font-size: 16px; line-height: 1; }
+.vysledky li .ikona img { width: 24px; height: auto; max-height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
+.vysledky li .nazev { flex: 1; min-width: 0; }
+
+/* Na užší obrazovce se ovládání mapy (vpravo dole) při otevřeném spodním panelu schová – prosvítalo by přes něj. */
+@media (max-width: 899px) {
+  body.info-otevrene .maplibregl-ctrl-bottom-right, body.kviz-otevreny .maplibregl-ctrl-bottom-right, body.vyprava-otevrena .maplibregl-ctrl-bottom-right,
+  body.skladacka-otevrena .maplibregl-ctrl-bottom-right, body.vrstvy-otevrene .maplibregl-ctrl-bottom-right { visibility: hidden; }
 }

@@ -1,30 +1,30 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=b6a54463';
-import { Fotky, popisFotky } from './fotky.js?v=b6a54463';
-import { ALIASY, Hledani } from './hledani.js?v=b6a54463';
-import { Kviz, doOdkazu } from './kviz.js?v=b6a54463';
-import { Rodice } from './rodice.js?v=b6a54463';
-import { Tisk } from './tisk.js?v=b6a54463';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=b6a54463';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=b6a54463';
-import { pozdravStatu } from './pozdravy.js?v=b6a54463';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=b6a54463';
-import { Pas } from './pas.js?v=b6a54463';
-import { OtazkaDne } from './denni.js?v=b6a54463';
-import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=b6a54463';
-import { Planety } from './planety.js?v=b6a54463';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=b6a54463';
-import { Skola } from './skola.js?v=b6a54463';
-import { Pravek } from './pravek.js?v=b6a54463';
-import { vychodZapad, vyska } from './vyska.js?v=b6a54463';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=b6a54463';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=b6a54463';
-import { Hry, SkladackaHra } from './hry.js?v=b6a54463';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=b6a54463';
-import { anglicky } from './anglicky.js?v=b6a54463';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=b6a54463';
-import { $, h } from './dom.js?v=b6a54463';
+import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=c7404ece';
+import { Fotky, popisFotky } from './fotky.js?v=c7404ece';
+import { ALIASY, Hledani } from './hledani.js?v=c7404ece';
+import { Kviz, doOdkazu } from './kviz.js?v=c7404ece';
+import { Rodice } from './rodice.js?v=c7404ece';
+import { Tisk } from './tisk.js?v=c7404ece';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=c7404ece';
+import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=c7404ece';
+import { pozdravStatu } from './pozdravy.js?v=c7404ece';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=c7404ece';
+import { Pas } from './pas.js?v=c7404ece';
+import { OtazkaDne } from './denni.js?v=c7404ece';
+import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=c7404ece';
+import { Planety } from './planety.js?v=c7404ece';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=c7404ece';
+import { Skola } from './skola.js?v=c7404ece';
+import { Pravek } from './pravek.js?v=c7404ece';
+import { vychodZapad, vyska } from './vyska.js?v=c7404ece';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=c7404ece';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=c7404ece';
+import { Hry, SkladackaHra } from './hry.js?v=c7404ece';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=c7404ece';
+import { anglicky } from './anglicky.js?v=c7404ece';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=c7404ece';
+import { $, h } from './dom.js?v=c7404ece';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -304,7 +304,12 @@ if (map) {
   map.addControl(new maplibregl.FullscreenControl(), 'bottom-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-left');
 
+  // Hláška při načítání (zobrazStav ještě nejde použít – jeho časovač se deklaruje níž).
+  const stavNacitani = document.getElementById('stav');
+  stavNacitani.textContent = '🌍 Načítám glóbus…';
+  stavNacitani.hidden = false;
   map.on('load', () => {
+    if (stavNacitani.textContent.startsWith('🌍 Načítám')) stavNacitani.hidden = true;
     // Zdroje dat sbalit do ikonky „i“, ať nepřekrývají tlačítka (hlavně na mobilu).
     document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
     pridejIkony();
@@ -663,10 +668,21 @@ const prepinacVrstev = $('#vrstvy-prepinac');
 function otevriVrstvy(zap) {
   panelVrstev.classList.toggle('otevreny', zap);
   prepinacVrstev.setAttribute('aria-expanded', String(zap));
+  document.body.classList.toggle('vrstvy-otevrene', zap);
 }
-prepinacVrstev.addEventListener('click', () => otevriVrstvy(!panelVrstev.classList.contains('otevreny')));
-$('[data-zavrit-vrstvy]').addEventListener('click', () => otevriVrstvy(false));
-if (window.innerWidth >= 900) otevriVrstvy(true);
+// Otevřený / zavřený panel si pamatuje prohlížeč (jen když ho přepne uživatel, ne kvíz apod.).
+const ulozPanelVrstev = (zap) => { try { localStorage.setItem('globus-panel-vrstev', zap ? '1' : '0'); } catch { /* soukromé okno */ } };
+prepinacVrstev.addEventListener('click', () => {
+  const zap = !panelVrstev.classList.contains('otevreny');
+  otevriVrstvy(zap);
+  ulozPanelVrstev(zap);
+});
+$('[data-zavrit-vrstvy]').addEventListener('click', () => { otevriVrstvy(false); ulozPanelVrstev(false); });
+{
+  let ulozeny = null;
+  try { ulozeny = localStorage.getItem('globus-panel-vrstev'); } catch { /* soukromé okno */ }
+  if (ulozeny === '1' || (ulozeny === null && window.innerWidth >= 900)) otevriVrstvy(true);
+}
 
 // ---------------------------------------------------------------- stavový řádek
 let stavTimer;
@@ -719,13 +735,33 @@ function wikiSouhrn(title) {
   }
   return souhrny.get(title);
 }
+// Karty jdou za sebou (stát → soused → jídlo…): předchozí obsah se pamatuje a „← Zpět“ se k němu vrátí.
+let obsahKarty = [];
+const historieKaret = [];
+function vykresliKartu(obsah) {
+  obsahKarty = obsah;
+  info.replaceChildren(
+    h('button', { class: 'zavrit', type: 'button', 'aria-label': 'Zavřít', onclick: zavriInfo }, '×'),
+    historieKaret.length ? h('button', { class: 'karta-zpet', type: 'button', 'aria-label': 'Zpět na předchozí kartu', onclick: kartaZpet }, '← Zpět') : null,
+    ...obsah);
+  info.scrollTop = 0;
+}
 function otevriInfo(...obsah) {
   skladackaHra?.ukonci();
   clearInterval(stav.hodiny);
-  info.replaceChildren(h('button', { class: 'zavrit', type: 'button', 'aria-label': 'Zavřít', onclick: zavriInfo }, '×'), ...obsah.filter(Boolean));
+  if (!info.hidden && obsahKarty.length) {
+    historieKaret.push(obsahKarty);
+    if (historieKaret.length > 15) historieKaret.shift();
+  }
+  vykresliKartu(obsah.filter(Boolean));
   info.hidden = false;
-  info.scrollTop = 0;
   document.body.classList.add('info-otevrene');
+}
+function kartaZpet() {
+  const predchozi = historieKaret.pop();
+  if (!predchozi) return;
+  clearInterval(stav.hodiny);
+  vykresliKartu(predchozi);
 }
 function zavriInfo() {
   clearInterval(stav.hodiny);
@@ -734,12 +770,22 @@ function zavriInfo() {
     stav.cestaCara = false;
   }
   info.hidden = true;
+  historieKaret.length = 0;
+  obsahKarty = [];
   document.body.classList.remove('info-otevrene');
   vyberStat(null);
   vyberKraj(null);
   stav.issKarta = false;
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !info.hidden && !document.querySelector('dialog[open]')) zavriInfo(); });
+// Okno se zavře i klepnutím vedle něj (na ztmavené pozadí) – na tabletu je to přirozené.
+for (const d of document.querySelectorAll('dialog.dialog')) {
+  d.addEventListener('click', (e) => {
+    if (e.target !== d) return;
+    const r = d.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+  });
+}
 
 function wikiBlok(title, { obrazek = true, nahradni } = {}) {
   const box = h('div', { class: 'wiki' }, h('p', { class: 'nacitam' }, 'Načítám z Wikipedie…'));
@@ -2061,6 +2107,8 @@ let oznameniTimer;
 function oznam(text, ms = 4500) {
   const el = $('#oznameni');
   el.textContent = text;
+  el.title = 'Klepni a zavře se';
+  el.onclick = () => { el.hidden = true; clearTimeout(oznameniTimer); };
   el.hidden = false;
   el.classList.remove('vidim');
   void el.offsetWidth; // restart animace
@@ -2287,8 +2335,8 @@ infoP.then(() => {
   const novinky = location.search ? false : cekajiNovinky();
   const pripomenout = denni.pripomenout();
   const svatek = svatekKOznameni();
-  const text = [pripomenout ? '☀️ Čeká tě otázka dne – tlačítko nahoře vedle názvu.' : null, svatek,
-    novinky === 'tip' ? '❓ Tip: otazník nahoře ukáže, co všechno tu jde dělat.' : null].filter(Boolean).join(' ');
+  const text = [pripomenout ? '☀️ Čeká tě otázka dne – tlačítko nahoře.' : null, svatek,
+    novinky === 'tip' ? '❓ Tip: otazník nahoře ukáže, co tu všechno jde.' : null].filter(Boolean).join(' ');
   const oznameni = () => { if (text) setTimeout(() => oznam(text, text.length > 80 ? 7500 : 5000), 600); };
   if (novinky === true) {
     setTimeout(() => {

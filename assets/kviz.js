@@ -6,11 +6,11 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=b6a54463';
-import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=b6a54463';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=b6a54463';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=b6a54463';
-import { souradniceText } from './styl.js?v=b6a54463';
+import { h } from './dom.js?v=c7404ece';
+import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=c7404ece';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=c7404ece';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=c7404ece';
+import { souradniceText } from './styl.js?v=c7404ece';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -815,7 +815,8 @@ export class Kviz {
     const tema = this.nastaveni.tema;
     const vrstvy = t.klik.filter((l) => this.map.getLayer(l));
     if (!vrstvy.length) return;
-    const b = t.b;
+    // Prst je méně přesný než myš – na dotykovém displeji se počítá větší okolí (u ploch víc než u teček měst).
+    const b = matchMedia('(pointer: coarse)').matches ? Math.round(t.b * (t.bod ? 1.4 : 2.2)) : t.b;
     const okoli = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: vrstvy });
     const presne = this.map.queryRenderedFeatures(e.point, { layers: vrstvy });
     const klic = (f) => this.klicFeature(f);

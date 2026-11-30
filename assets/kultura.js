@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=b6a54463';
+import { h } from './dom.js?v=c7404ece';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -175,11 +175,12 @@ export function kdyText(x) {
 // Jeden svátek v seznamu (dialog otázky dne, kalendář).
 function polozka(x, onSvatek, { popis = true } = {}) {
   const ted = x.probiha || x.za === 0;
-  return h('li', { class: `svatek${ted ? ' ted' : ''}` },
+  // Klepnout jde kamkoli do řádku (malé dítě netrefí jen název).
+  return h('li', { class: `svatek${ted ? ' ted' : ''}${onSvatek ? ' klikaci' : ''}`, onclick: onSvatek ? () => onSvatek(x) : null },
     h('span', { class: 'svatek-ikona', 'aria-hidden': 'true' }, x.s.ikona),
     h('div', {},
       h('p', { class: 'svatek-hlava' },
-        onSvatek ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onSvatek(x) }, jmenoSvatku(x)) : h('strong', {}, jmenoSvatku(x)),
+        onSvatek ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: (e) => { e.stopPropagation(); onSvatek(x); } }, jmenoSvatku(x)) : h('strong', {}, jmenoSvatku(x)),
         h('small', {}, ` · ${kdyText(x)}${x.za > 0 ? ` (${datumText(x)})` : ''} · ${x.s.kde}`)),
       popis ? h('p', { class: 'svatek-popis' }, x.s.co) : null));
 }

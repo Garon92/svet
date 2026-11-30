@@ -1,7 +1,7 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=b6a54463';
-import { mluv, tlacitkoHlas } from './hlas.js?v=b6a54463';
+import { h } from './dom.js?v=c7404ece';
+import { mluv, tlacitkoHlas } from './hlas.js?v=c7404ece';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
