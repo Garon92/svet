@@ -1,7 +1,7 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h } from './dom.js?v=c7f834b9';
-import { TREK, registrujTrek } from './dlazdice.js?v=c7f834b9';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=42dfc132';
+import { TREK, registrujTrek } from './dlazdice.js?v=42dfc132';
 
 export const PLANETY = {
   merkur: {
@@ -144,6 +144,7 @@ export class Planety {
   zavri() {
     this.otevreno = false;
     this.panel.hidden = true;
+    nastavSbaleni(this.panel, false);
     this.nastav('zeme');
   }
 
@@ -193,9 +194,15 @@ export class Planety {
       ...[['merkur', 'Merkur'], ['venuse', 'Venuše'], ['zeme', '🌍 Země'], ['mesic', 'Měsíc'], ['mars', 'Mars'], ['jupiter', 'Jupiter'], ['saturn', 'Saturn'], ['uran', 'Uran'], ['neptun', 'Neptun']].map(([id, text]) => h('button', {
         type: 'button', role: 'radio', class: 'dejiny-era', 'aria-checked': String(this.planeta === id), onclick: () => this.nastav(id),
       }, text)));
+    // Šipky v sbaleném panelu: další a předchozí těleso (bez Země).
+    const poradi = ['merkur', 'venuse', 'mesic', 'mars', 'jupiter', 'saturn', 'uran', 'neptun'];
+    const kde = poradi.indexOf(this.planeta);
     this.panel.replaceChildren(...[
-      h('div', { class: 'cas-hlava' },
+      hlavaSbalovaci(this.panel,
         h('strong', {}, '🪐 Sluneční soustava'), h('span', {}, p ? `${p.ikona} ${p.nazev}` : 'zpátky na Zemi'),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Předchozí těleso', title: 'Předchozí', disabled: kde <= 0, onclick: () => this.nastav(poradi[kde - 1]) }, '◀'),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Další těleso', title: 'Další', disabled: kde === poradi.length - 1, onclick: () => this.nastav(poradi[kde + 1] || 'merkur') }, '▶'),
+        tlacitkoSbalit(this.panel),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '🌍 Zpět na Zemi')),
       prepinac,
       p ? h('p', { class: 'dejiny-text' }, p.uvod) : h('p', { class: 'dejiny-text' }, 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.'),

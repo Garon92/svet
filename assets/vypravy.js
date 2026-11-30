@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=c7f834b9';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=c7f834b9';
+import { h } from './dom.js?v=42dfc132';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=42dfc132';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.

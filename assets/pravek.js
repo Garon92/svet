@@ -1,7 +1,7 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=c7f834b9';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=42dfc132';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -59,6 +59,7 @@ export class Pravek {
     if (!this.otevreno) return;
     this.otevreno = false;
     this.panel.hidden = true;
+    nastavSbaleni(this.panel, false);
     this.znackaCesko?.remove();
     this.znackaCesko = null;
     this.map.getSource('pravek')?.setData(PRAZDNE);
@@ -114,8 +115,11 @@ export class Pravek {
     this.ukazCesko();
     this.zprava = h('p', { class: 'dejiny-text' }, era.text);
     this.panel.replaceChildren(...[
-      h('div', { class: 'cas-hlava' },
+      hlavaSbalovaci(this.panel,
         h('strong', {}, '🦖 Pravěká Země'), h('span', {}, era.ma ? `před ${era.ma} miliony let · ${era.obdobi}` : 'dnes'),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Dřív', title: 'Dřív', disabled: i === 0, onclick: () => this.ukaz(ERY_PRAVEK[i - 1].ma) }, '◀'),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Později', title: 'Později', disabled: i === ERY_PRAVEK.length - 1, onclick: () => this.ukaz(ERY_PRAVEK[i + 1].ma) }, '▶'),
+        tlacitkoSbalit(this.panel),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít pravěkou Zemi a vrátit se do dneška', onclick: () => this.api.onZavri() }, '🌍 Zpět do dneška')),
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Doba' }, ...ERY_PRAVEK.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.ma),
@@ -145,6 +149,9 @@ export class Pravek {
   klik(e) {
     const b = 10;
     const f = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: ['pravek-dino-ikony'] })[0];
-    if (f) this.api.karta({ ...f.properties, dnes: JSON.parse(f.properties.dnes) }, this.era);
+    if (!f) return;
+    // Nová MapLibre vrací pole (dnešní poloha) rovnou jako pole, starší jako text JSON.
+    const dnes = typeof f.properties.dnes === 'string' ? JSON.parse(f.properties.dnes) : f.properties.dnes;
+    this.api.karta({ ...f.properties, dnes }, this.era);
   }
 }

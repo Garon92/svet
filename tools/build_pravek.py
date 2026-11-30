@@ -54,7 +54,7 @@ DINOSAURI = [
     ['Herrerasaurus', 'Herrerasaurus', 231, 5, 'masožravec', (-68.0, -30.1), 'Argentina', 'Ischigualasto', 'Jeden z vůbec nejstarších známých dinosaurů.', 'Herrerasaurus', '🦖'],
 ]
 # Další místa na pravěkých mapách
-JINE = [['Kráter Chicxulub', 66, (-89.5, 21.4), 'Sem před 66 miliony let dopadla obří planetka – většina dinosaurů pak vymřela.', 'Chicxulub (kráter)', '☄️']]
+JINE = [['Kráter Chicxulub', 66, (-89.5, 21.4), 'Sem před 66 miliony let dopadla obří planetka – většina dinosaurů pak vymřela.', 'Chicxulubský kráter', '☄️']]
 
 
 def stahni(cesta, params, soubor=None):

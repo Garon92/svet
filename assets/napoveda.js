@@ -1,7 +1,7 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=c7f834b9';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=c7f834b9';
-import { OBJEVUJ } from './objevuj.js?v=c7f834b9';
+import { h } from './dom.js?v=42dfc132';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=42dfc132';
+import { OBJEVUJ } from './objevuj.js?v=42dfc132';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 export const NOVINKY_ID = '2026-12-01c';
@@ -38,6 +38,7 @@ const NOVE = [
   ['🔍', 'Čitelnější mapa zblízka', 'Barvy se zblízka ztlumí, přibude satelit, silnice a obce. Nakloněnou mapu srovná ⬆️ Pohled shora.', null],
   ['🦕', 'Česko v pravěku', 'Značka ukáže, kde leželo dnešní Česko před miliony let – z dinosaurů v kvízu se jde rovnou do pravěku.', 'pravek'],
   ['🧑‍🚀', 'Nové odznaky a razítka', 'Astronaut, Cestovatel časem, Historik a Hvězdář – a razítka z vesmíru a z minulosti v pasu.', 'pas'],
+  ['▾', 'Panely jdou schovat', 'Minulost, pravěk, planety i stroj času: „▾ Schovat“ nechá jen jeden řádek se šipkami a je vidět celá mapa.', 'pravek'],
 ];
 const NEDAVNO = [
   ['🛰️', 'Satelitní hádanka', 'Kvíz.', 'kvizSatelit'], ['🤝', 'Sousedé a Jazyky', 'Kvízy.', 'kvizSousede'],

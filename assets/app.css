@@ -1108,3 +1108,22 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
 @media (max-width: 599px) {
   .tlacitko-objevuj .objevuj-raketa { display: inline; font-size: calc(22px * var(--pismo)); }
 }
+/* Panely režimů (minulost, pravěk, planety, stroj času): „▾ Schovat“ je zmenší na jeden řádek, režim zůstane. */
+.cas-panel .cas-hlava { flex-wrap: wrap; row-gap: 6px; cursor: pointer; }
+.cas-panel .cas-hlava span { min-width: 70px; }
+.cas-panel.sbaleny .cas-hlava { gap: 6px; }
+.cas-panel.sbaleny { padding-top: 8px; padding-bottom: 8px; }
+.cas-panel.sbaleny > :not(.cas-hlava) { display: none !important; }
+.cas-panel:not(.sbaleny) .jen-sbaleny { display: none; }
+.tlacitko-sbalit, .tlacitko-sipka {
+  border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); font-weight: 700; cursor: pointer;
+  min-height: 36px; border-radius: 999px; font-size: calc(13px * var(--pismo)); white-space: nowrap;
+}
+.tlacitko-sbalit { padding: 0 12px; }
+.tlacitko-sipka { min-width: 36px; padding: 0 8px; }
+.tlacitko-sbalit:hover, .tlacitko-sipka:hover:not(:disabled) { border-color: var(--zluta); }
+.tlacitko-sipka:disabled { opacity: 0.35; cursor: default; }
+@media (max-width: 599px) {
+  /* Na telefonu ve sbaleném panelu jen to podstatné: doba, šipky, Ukázat a Zpět. */
+  .cas-panel.sbaleny .cas-hlava strong { display: none; }
+}

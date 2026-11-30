@@ -9,7 +9,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **🚀 Objevuj** – rozcestník se vším, co glóbus umí, ve stejných skupinách jako nápověda (cestuj a poznávej, cestuj časem,
   vesmír, živá Země a příroda, uč se a hraj, moje). Nový návštěvník dostane krátkého průvodce (4 bubliny, jde přeskočit)
   a na konci výpravy, lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
-  režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc).
+  režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
+  tlačítkem **„▾ Schovat“** (nebo klepnutím na nadpis) zmenšit na jeden řádek a šipkami ◀ ▶ dál listovat obdobími či planetami.
 - **3D glóbus** se satelitními snímky, který jde otáčet, přibližovat a naklánět (nebo přepnout na plochou mapu).
 - **Podklady:** satelit (Esri), politická mapa jako ve školním atlase (pastelové státy + stínovaný reliéf),
   **podrobná mapa s českými názvy** (OpenFreeMap – Vídeň, Mnichov, Drážďany až po vesnice a ulice),

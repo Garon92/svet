@@ -1,6 +1,6 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h } from './dom.js?v=c7f834b9';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=42dfc132';
 
 export const ERY = [
   {
@@ -82,6 +82,7 @@ export class Dejiny {
     if (!this.otevreno) return;
     this.otevreno = false;
     this.panel.hidden = true;
+    nastavSbaleni(this.panel, false);
     document.body.classList.remove('dejiny-otevrene');
     this.map.getSource('dejiny')?.setData(PRAZDNE);
     this.oznac(null);
@@ -128,8 +129,11 @@ export class Dejiny {
     const i = ERY.indexOf(era);
     this.zprava = h('p', { class: 'dejiny-text' }, era.text);
     this.panel.replaceChildren(...[
-      h('div', { class: 'cas-hlava' },
+      hlavaSbalovaci(this.panel,
         h('strong', {}, '📜 Mapy minulosti'), h('span', {}, `rok ${rokText(era.rok)} · ${era.titul}`),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Dřív', title: 'Dřív', disabled: i === 0, onclick: () => this.ukaz(ERY[i - 1].rok) }, '◀'),
+        h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Později', title: 'Později', disabled: i === ERY.length - 1, onclick: () => this.ukaz(ERY[i + 1].rok) }, '▶'),
+        tlacitkoSbalit(this.panel),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít mapy minulosti a vrátit se do dneška', onclick: () => this.api.onZavri() }, '🌍 Zpět do dneška')),
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Období' }, ...ERY.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.rok),

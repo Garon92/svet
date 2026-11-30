@@ -481,6 +481,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.$('.pravek-cesko'), 'v pravěku je značka „Tady je dnes Česko“');
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel button')].find((b) => /Kde bylo Česko/.test(b.textContent)).click());
     ocekavej(/rovnoběžce/.test(await page.textContent('#pravek-panel')), 'pravěk řekne, kde leželo Česko');
+    // Klepnutí na ikonu dinosaura (MapLibre vrací polohu jako pole – dřív to spadlo na JSON.parse).
+    const dino = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] })[0];
+      if (!f) return 'bez ikony';
+      window.globus.pravek.klik({ point: m.project(f.geometry.coordinates) });
+      await new Promise((r) => setTimeout(r, 300));
+      return document.querySelector('#info:not([hidden]) h2')?.textContent || 'bez karty';
+    });
+    ocekavej(dino !== 'bez karty', `klepnutí na dinosaura otevře kartičku (${dino})`);
+    await page.evaluate(() => document.querySelector('#info:not([hidden]) .zavrit')?.click());
+    await page.evaluate(() => document.querySelector('#pravek-panel .tlacitko-sbalit').click());
+    ocekavej(await page.evaluate(() => document.querySelector('#pravek-panel').classList.contains('sbaleny') && document.querySelector('#pravek-panel').getBoundingClientRect().height < 120), 'panel pravěku jde schovat na jeden řádek');
+    await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .tlacitko-sipka')].find((x) => x.getAttribute('aria-label') === 'Dřív').click());
+    ocekavej(await page.evaluate(() => window.globus.pravek.era.ma === 100 && document.querySelector('#pravek-panel').classList.contains('sbaleny')), 've schovaném panelu jdou doby přepínat šipkami');
+    await page.evaluate(() => document.querySelector('#pravek-panel .tlacitko-sbalit').click());
     await klikni(page, '#pravek-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'návrat do dnešní doby');
 
