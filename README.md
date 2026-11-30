@@ -69,6 +69,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **rodinný kvíz** – 2 až 4 hráči na jednom tabletu se střídají, na konci je tabulka s vítězem.
 - **Hry** (zelené tlačítko dole):
   - **Pexeso** – vlajka a stát, stát a hlavní město, vlajka a hlavní město, česky a anglicky, nebo jídlo a stát; sám, nebo ve dvou,
+  - **⚔️ Souboj o mapu** – hra o území přímo na glóbu: kraje Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie
+    nebo celý svět, proti lehkému či chytrému počítači nebo 2–4 hráči na jednom zařízení (i kombinace). Každý začíná
+    v hlavním městě 🏰 se dvěma životy, na tahu vybere sousední území (klepnutím do mapy nebo ze seznamu) a odpovídá na otázku
+    právě o něm – hlavní město, vlajka, sousedé, jazyk, měna, nejvyšší hora, kolik tam žije lidí, u krajů krajské město,
+    obce, hrady a písmeno na SPZ. Volné území získá správná odpověď, cizí jen tehdy, když se obránce neubrání; kdo dobude
+    cizí hlavní město, získá celou říši. Po odpovědi glóbus vysvětlí, jak to je, a vyhrává nejvíc bodů po 8, 12 nebo 18 kolech,
   - **Kvarteto států** – karetní hra proti hodnému nebo chytrému počítači (rozloha, obyvatelé, hustota, hory, sousedé –
     pod kartami je vysvětlené, co která vlastnost znamená),
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu
@@ -128,9 +134,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Tematické mapy:** hustota zalidnění, počet obyvatel, rozloha, jazyky, kde se platí eurem a kde se jezdí vlevo.
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
-- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 44 odznaků (Znalec Evropy, Průzkumník,
+- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 45 odznaků (Znalec Evropy, Průzkumník,
   Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář, Rytíř, Vulkanolog, Kosmonaut,
-  Astronaut, Cestovatel časem, Historik, Hvězdář…);
+  Astronaut, Cestovatel časem, Historik, Hvězdář, Vojevůdce…);
   získané a nejbližší jsou nahoře a u nezískaných je vidět postup („3 / 10“). **Objevené státy jdou obarvit na glóbu**,
   z pasu jde uložit **diplom cestovatele** (obrázek k tisku) a je vidět, co přibylo naposledy. Smazaný pas jde jednou vrátit
   a celý glóbus (pas, deník, rekordy, hry) jde **zálohovat do souboru** a obnovit. Ukládá se jen v prohlížeči, nikam se neposílá.
@@ -220,6 +226,8 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
   Svátky jsou přímo v `assets/kultura.js` – svátky podle měsíčního kalendáře (čínský Nový rok, Hólí, Íd al-fitr,
   Díválí, Chanuka) mají tabulku dat do roku 2029–2030, kterou je potřeba jednou za čas prodloužit.
 - Strana jízdy: `tools/build_jizda.py` (Wikidata), hlasy zvířat: `tools/build_zvuky.py` (Wikidata → Wikimedia Commons).
+- Mapy pro Souboj o mapu: `tools/build_souboj.py` → `data/souboj.json` (území, sousedé podle společné hranice, přes moře
+  do 250 km jen tam, kde spojnice nevede přes jinou pevninu, a spojení odříznutých ostrovů s nejbližším územím).
 - `tools/build_cesko.py` stáhne přes Overpass API data o Česku z OpenStreetMap (kraje, řeky, nádrže, pohoří,
   národní parky, vrcholy, města) a doplní je z Wikidat.
 - Krym je stejně jako na tištěných mapách součástí Ukrajiny.

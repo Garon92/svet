@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=42dfc132';
-import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=42dfc132';
-import { vzdalenost } from './mereni.js?v=42dfc132';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=42dfc132';
-import { oslava, zvuk } from './efekty.js?v=42dfc132';
+import { h } from './dom.js?v=221666aa';
+import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=221666aa';
+import { vzdalenost } from './mereni.js?v=221666aa';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=221666aa';
+import { oslava, zvuk } from './efekty.js?v=221666aa';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -89,6 +89,12 @@ export class Hry {
     clearInterval(this.stopky);
   }
 
+  // Výhra člověka v Souboji o mapu proti počítači (počet je vidět v menu her).
+  zapisSouboj() {
+    this.d.souboj = (this.d.souboj || 0) + 1;
+    this.uloz();
+  }
+
   otevri(hra) {
     if (!this.dialog.open) this.dialog.showModal();
     if (hra === 'pexeso') return this.nastaveniPexesa();
@@ -125,6 +131,8 @@ export class Hry {
           this.d.pexesoHotovo ? `🏆 Dohráno ${this.d.pexesoHotovo}×` : null, () => this.nastaveniPexesa()),
         karta('🎴', 'Kvarteto států', 'Karetní hra proti počítači: vyber, v čem je tvůj stát silný – rozloha, obyvatelé, hory… – a přebij soupeře.',
           kv ? `🏆 Výhry ${kv.vyhry || 0} · prohry ${kv.prohry || 0}` : null, () => this.nastaveniKvarteta()),
+        karta('⚔️', 'Souboj o mapu', 'Dobývej kraje Česka, státy Evropy, světadíly nebo celý svět správnými odpověďmi – proti počítači nebo ve 2–4 hráčích.',
+          this.d.souboj ? `🏆 Výhry ${this.d.souboj}×` : null, () => { if (this.dialog.open) this.dialog.close(); this.api.onSouboj?.(); }),
         karta('🧩', 'Skládačka', 'Přetáhni obrys státu (nebo kraje Česka) na jeho místo na glóbu. Obrys má skutečnou velikost.',
           this.d.skladackaHotovo ? `🏆 Složeno ${this.d.skladackaHotovo}×` : null, () => this.nastaveniSkladacky()))));
   }

@@ -1,6 +1,6 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=42dfc132';
+import { h } from './dom.js?v=221666aa';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -42,6 +42,7 @@ export const OBJEVUJ = [
     nazev: '🎓 Uč se a hraj', polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva s otázkami na konci.', 'skola'],
       ['🎯', 'Kvíz', 'Slepá mapa, vlajky, satelit, dinosauři, svátky…', 'kviz'],
+      ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
       ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],
       ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
     ],

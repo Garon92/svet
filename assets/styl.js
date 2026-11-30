@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=42dfc132';
+export const VERZE_DAT = '?v=221666aa';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -226,6 +226,28 @@ function politickaDetail(podrobna) {
   });
 }
 
+// Souboj o mapu: území podle hráčů (feature-state „souboj“), žlutý okraj = kam může hráč táhnout, bílý = cíl tahu.
+const SOUBOJ_BARVY = ['#e5484d', '#3e8ef7', '#30a46c', '#f5a524'];
+function soubojVrstvy(id, zdroj) {
+  const hrac = ['coalesce', ['feature-state', 'souboj'], -9];
+  return [
+    {
+      id, type: 'fill', source: zdroj, layout: vis(false),
+      paint: {
+        'fill-color': ['match', hrac, -9, '#11161f', -1, '#f3ecdc', 0, SOUBOJ_BARVY[0], 1, SOUBOJ_BARVY[1], 2, SOUBOJ_BARVY[2], 3, SOUBOJ_BARVY[3], '#999999'],
+        'fill-opacity': ['match', hrac, -9, 0.45, -1, 0.82, 0.72],
+      },
+    },
+    {
+      id: `${id}-obrys`, type: 'line', source: zdroj, layout: { ...vis(false), 'line-join': 'round' },
+      paint: {
+        'line-color': ['case', ['boolean', ['feature-state', 'cil'], false], '#ffffff', ['boolean', ['feature-state', 'moznost'], false], '#ffd84d', 'rgba(60, 50, 40, 0.5)'],
+        'line-width': ['case', ['boolean', ['feature-state', 'cil'], false], 4, ['boolean', ['feature-state', 'moznost'], false], 3, 0.8],
+      },
+    },
+  ];
+}
+
 // ---------------------------------------------------------------- styl
 export function vytvorStyl() {
   const sources = {
@@ -418,6 +440,8 @@ export function vytvorStyl() {
     ...kvizPlocha('kviz', 'staty'),
     ...kvizPlocha('kviz-pohori', 'pohori'),
     ...kvizPlocha('kviz-cz-kraje', 'cz-kraje'),
+    ...soubojVrstvy('souboj-staty', 'staty'),
+    ...soubojVrstvy('souboj-kraje', 'cz-kraje'),
     ...kvizPlocha('kviz-biomy', 'biomy'),
     // Porovnání velikosti: obrys státu, který jde přetáhnout kamkoli na glóbu.
     { id: 'porovnani-plocha', type: 'fill', source: 'porovnani', paint: { 'fill-color': '#ff9f1c', 'fill-opacity': 0.42 } },

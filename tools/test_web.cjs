@@ -515,7 +515,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('hry: pexeso a kvarteto');
     await klikni(page, '#hry-tlacitko');
     await page.waitForSelector('#hry[open] .vyprava-karta', { timeout: 10_000 });
-    ocekavej((await page.$$('#hry .vyprava-karta')).length === 3, 'tři hry v nabídce');
+    ocekavej((await page.$$('#hry .vyprava-karta')).length === 4 && /Souboj o mapu/.test(await page.textContent('#hry')), 'čtyři hry v nabídce (i Souboj o mapu)');
     await page.evaluate(() => document.querySelectorAll('#hry .vyprava-karta')[0].click());
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 10_000 });
@@ -571,6 +571,47 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => document.getElementById('hry-panel').hidden
       && window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'po skládačce jsou zpátky názvy států');
 
+    krok('hra Souboj o mapu: Česko proti počítači, útok a obrana');
+    const souboj = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const s = window.globus.souboj;
+      Object.assign(s.nastaveni, { mapa: 'cesko', lidi: 1, pc: 1, delka: 'kratka' });
+      s.otevri();
+      await s.start();
+      const hra = s.hra;
+      const v = { hracu: hra.hraci.length, hradu: document.querySelectorAll('.souboj-hrad').length, uzemi: hra.uzemi.length };
+      // Člověk: volné sousední území a správná odpověď.
+      const volne = s.moznosti(hra.hraci[0]).find((id) => hra.vlastnik[id] == null);
+      s.vyber(volne);
+      for (let i = 0; i < 60 && !s.otazkaTed; i++) await cekej(50);
+      document.querySelectorAll('#souboj .kviz-moznost')[s.otazkaTed.spravne].click();
+      v.ziskal = hra.vlastnik[volne] === 0;
+      // Útok na území počítače: správná odpověď, pak se brání počítač.
+      s.otazkaTed = null;
+      const cil = hra.sousede[volne].find((id) => hra.vlastnik[id] == null) || hra.sousede[volne][0];
+      hra.vlastnik[cil] = 1;
+      s.vyber(cil);
+      for (let i = 0; i < 60 && !s.otazkaTed; i++) await cekej(50);
+      document.querySelectorAll('#souboj .kviz-moznost')[s.otazkaTed.spravne].click();
+      [...document.querySelectorAll('#souboj .kviz-tlacitka button')].find((x) => /Dál/.test(x.textContent)).click();
+      // Počkat na obrazovku obrany a na odpověď počítače (asi 1,5 s).
+      const obrana = () => /brání/.test(document.querySelector('#souboj .souboj-tah strong')?.textContent || '');
+      for (let i = 0; i < 100 && !(obrana() && document.querySelector('#souboj .souboj-vysledek')); i++) await cekej(50);
+      v.obrana = document.querySelector('#souboj .souboj-tah strong')?.textContent;
+      v.text = document.querySelector('#souboj .souboj-vysledek')?.textContent;
+      // Konec hry a úklid mapy.
+      hra.kolo = hra.kol;
+      hra.naTahu = hra.hraci.length - 1;
+      s.dalsiTah();
+      v.konec = document.querySelector('#souboj h2')?.textContent;
+      s.zavri();
+      v.uklizeno = document.querySelector('#souboj').hidden && window.globus.map.getLayoutProperty('souboj-kraje', 'visibility') === 'none' && !document.querySelector('#hledat').disabled;
+      return v;
+    });
+    ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
+    ocekavej(souboj.ziskal && /brání/.test(souboj.obrana || '') && /Vyhrává|Remíza/.test(souboj.konec || '') && souboj.uklizeno,
+      `souboj: tah, útok s obranou počítače, konec a úklid (${JSON.stringify(souboj)})`);
+
     krok('nápověda a kalendář svátků');
     await klikni(page, '#napoveda-tlacitko');
     await page.waitForSelector('#napoveda[open] .napoveda-polozka', { timeout: 10_000 });
@@ -617,6 +658,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       if (tvary.features.length < 12) chyby.push('rekordy_tvary.json: málo tvarů');
       if (!minulost.staty.CZE?.some((r) => r?.[0]?.[0] === 'Československo')) chyby.push('dejiny_staty.json: Česko bez Československa');
       if (kvizMinulosti.features.length < 40) chyby.push('dejiny_kviz.json: málo otázek');
+      const souboj = await fetch(`data/souboj.json${v}`).then((r) => r.json());
+      for (const [klic, m] of Object.entries(souboj.mapy)) {
+        for (const id of m.uzemi) {
+          if (!m.sousede[id]?.length) chyby.push(`souboj ${klic}: ${id} nemá souseda`);
+          if (klic !== 'cesko' && !info[id]) chyby.push(`souboj ${klic}: neznámý stát ${id}`);
+        }
+      }
       for (const vy of VYPRAVY) for (const k of vy.kroky) if (k.planeta && !window.globus.planety && !k.dejiny) chyby.push(`výprava ${vy.id}: planeta bez glóbu`);
       return chyby;
     });

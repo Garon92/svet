@@ -1127,3 +1127,57 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
   /* Na telefonu ve sbaleném panelu jen to podstatné: doba, šipky, Ukázat a Zpět. */
   .cas-panel.sbaleny .cas-hlava strong { display: none; }
 }
+
+/* ⚔️ Souboj o mapu */
+.souboj-pravidla { font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: var(--text-tlumeny); margin: 0 0 6px; }
+.souboj-volba { margin: 10px 0 0; }
+.souboj-volba .nadtitul { margin: 0 0 4px; }
+.souboj-jmena { display: grid; gap: 6px; margin-top: 10px; }
+.souboj-jmeno { display: flex; align-items: center; gap: 8px; }
+.souboj-jmeno input {
+  flex: 1; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25);
+  color: var(--text); padding: 0 10px; font-size: calc(15px * var(--pismo));
+}
+.souboj-tecka { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2px solid rgba(255, 255, 255, 0.85); vertical-align: -2px; }
+.souboj-tabulka { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 3px; }
+.souboj-tabulka li {
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 4px 8px; border-radius: 10px;
+  font-size: calc(13.5px * var(--pismo));
+}
+.souboj-tabulka li.na-tahu { background: rgba(255, 207, 90, 0.14); box-shadow: inset 0 0 0 1px rgba(255, 207, 90, 0.5); font-weight: 700; }
+.souboj-tabulka li.ven { opacity: 0.45; }
+.souboj-tabulka li.ven .souboj-jmeno-text { text-decoration: line-through; }
+.souboj-zivoty { font-size: calc(11px * var(--pismo)); letter-spacing: -1px; }
+.souboj-tah { border-left: 5px solid var(--barva); padding: 6px 10px; margin: 8px 0; background: rgba(255, 255, 255, 0.05); border-radius: 8px; }
+.souboj-tah strong { font-size: calc(15px * var(--pismo)); }
+.souboj-tah p { margin: 4px 0 0; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
+.kviz .souboj-otazka { font-size: calc(17px * var(--pismo)); text-transform: none; letter-spacing: 0; color: var(--text); margin: 10px 0 8px; line-height: 1.3; }
+.souboj-moznosti { max-height: 28vh; overflow-y: auto; }
+.souboj-moznosti .stitek { display: inline-flex; align-items: center; gap: 6px; }
+.souboj-vlajky .kviz-moznost { display: grid; place-items: center; gap: 4px; padding: 8px; }
+.souboj-vlajky .vlajka { width: 76px; max-height: 52px; }
+.souboj-vlajky small { font-size: calc(11.5px * var(--pismo)); font-weight: 600; }
+.souboj-vysledek { flex: 1 1 100%; margin: 2px 0 0; font-weight: 700; font-size: calc(14px * var(--pismo)); }
+.souboj-ukoncit { margin: 0 0 10px; padding: 10px; border-radius: 12px; background: rgba(229, 72, 77, 0.14); border: 1px solid rgba(229, 72, 77, 0.5); padding-right: 44px; }
+.souboj-ukoncit p { margin: 0 0 4px; font-weight: 700; }
+.souboj-hrad-obal { pointer-events: none; }
+.souboj-hrad {
+  position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; pointer-events: none;
+  background: var(--barva); border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font-size: 19px; line-height: 1;
+}
+.souboj-hrad small { position: absolute; top: 100%; margin-top: 1px; font-size: 10px; white-space: nowrap; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
+@media (max-width: 899px) {
+  body.souboj-otevreny .akce, body.souboj-otevreny .tlacitko-narovnat, body.souboj-otevreny .legenda-mapy { display: none; }
+  body.souboj-otevreny .maplibregl-ctrl-bottom-right { visibility: hidden; }
+  body.souboj-otevreny .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
+}
+@media (max-width: 599px) {
+  /* Na telefonu tabulka hráčů ve dvou sloupcích, ať zbyde místo na otázku. */
+  .souboj-tabulka { grid-template-columns: 1fr 1fr; gap: 3px 6px; }
+  .souboj-tabulka li { grid-template-columns: auto 1fr auto; padding: 3px 6px; font-size: calc(12.5px * var(--pismo)); }
+  .souboj-tabulka .souboj-zivoty { grid-column: 2; grid-row: 2; }
+  .souboj-tabulka li strong { grid-column: 3; grid-row: 1 / span 2; }
+  .souboj-tah { margin: 6px 0; }
+  .souboj-moznosti { max-height: 22vh; }
+}

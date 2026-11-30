@@ -1,10 +1,10 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=42dfc132';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=42dfc132';
-import { OBJEVUJ } from './objevuj.js?v=42dfc132';
+import { h } from './dom.js?v=221666aa';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=221666aa';
+import { OBJEVUJ } from './objevuj.js?v=221666aa';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01c';
+export const NOVINKY_ID = '2026-12-01d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -28,6 +28,7 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['⚔️', 'Souboj o mapu', 'Nová hra o území: dobývej kraje Česka, Evropu, světadíly nebo celý svět správnými odpověďmi – proti počítači nebo ve 2–4 hráčích.', 'souboj'],
   ['🚀', 'Objevuj', 'Všechno, co glóbus umí, na jednom místě – velké tlačítko vlevo dole. A na konci výprav, lekcí a kvízů „Co dál?“.', 'objevuj'],
   ['⏳', 'Výprava Cesta časem po Česku', 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu – na mapách minulosti.', 'vypravaCas'],
   ['🚀', 'Výprava Na Měsíc a na Mars', 'Apollo 11, kráter Tycho, Olympus Mons a Perseverance – Měsíc a Mars teď mají ostré snímky NASA.', 'vypravaVesmir'],
