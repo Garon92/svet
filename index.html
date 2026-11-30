@@ -16,9 +16,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=834c5bfa">
+  <link rel="stylesheet" href="assets/app.css?v=46b2583a">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <script type="module" src="assets/app.js?v=834c5bfa"></script>
+  <script type="module" src="assets/app.js?v=46b2583a"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -47,7 +47,7 @@
         <h1>Glóbus</h1>
         <p>Atlas světa česky</p>
       </div>
-      <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne">
+      <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne" aria-label="Otázka dne">
         <span aria-hidden="true">☀️</span><span class="den-popisek">Otázka dne</span><span class="den-serie" hidden></span><span class="den-tecka" hidden></span>
       </button>
       <button id="napoveda-tlacitko" class="napoveda-tlacitko" type="button" title="Co tu můžu dělat?" aria-label="Co tu můžu dělat? Nápověda">?</button>
@@ -81,6 +81,9 @@
       <div id="podklady" class="podklady" role="radiogroup" aria-label="Podkladová mapa"></div>
     </section>
     <div id="skupiny"></div>
+    <section class="vrstvy-vychozi">
+      <button id="vrstvy-vychozi" class="tlacitko-sekundarni" type="button" title="Vypne, co sis zapnul/a, a vrátí satelitní mapu">↺ Výchozí vrstvy</button>
+    </section>
     <section class="offline">
       <h3>Bez internetu</h3>
       <p class="poznamka">Ulož si glóbus do zařízení – politická mapa, kvíz, hry, výpravy, planety a hledání pak půjdou i offline (asi 25 MB).</p>

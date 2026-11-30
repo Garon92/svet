@@ -1,7 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=834c5bfa';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=46b2583a';
+import { oslava, zvuk } from './efekty.js?v=46b2583a';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -139,6 +140,70 @@ export const LEKCE = [
     ],
   },
   {
+    id: 'afrika', ikona: '🦁', nazev: 'Afrika', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Afrika', pohled: { center: [20, 2], zoom: 2.3 }, vrstvy: ['svetadily'], text: 'Afrika je druhý největší světadíl. Prochází jí rovník a leží v ní 54 států – víc než v kterémkoli jiném světadílu.' },
+      { nadpis: 'Sahara a Nil', pohled: { center: [22, 23], zoom: 2.8 }, staty: ['EGY'], text: 'Sever Afriky zabírá Sahara, největší horká poušť světa. Přes poušť teče Nil, jedna z nejdelších řek Země (asi 6 650 km). U něj stavěli staří Egypťané pyramidy.' },
+      { nadpis: 'Kilimandžáro a savany', pohled: { center: [37.35, -3.07], zoom: 5 }, staty: ['TZA'], text: 'Nejvyšší hora Afriky je Kilimandžáro v Tanzanii (5 895 m). Na vrcholu leží sníh, i když je blízko rovníku. Kolem se táhnou savany, kde žijí sloni, žirafy a lvi.' },
+      { nadpis: 'Největší a nejlidnatější', pohled: { center: [5, 20], zoom: 2.8 }, staty: ['DZA', 'NGA'], text: 'Největší africký stát je Alžírsko. Nejvíc lidí žije v Nigérii – přes 200 milionů, skoro dvacetkrát víc než v Česku.' },
+    ],
+    otazky: [
+      ['Jak se jmenuje největší horká poušť světa?', 'Sahara', 'Gobi', 'Kalahari', 'Atacama'],
+      ['Která hora je nejvyšší v Africe?', 'Kilimandžáro', 'Mont Blanc', 'Mount Everest', 'Elbrus'],
+      ['Která slavná řeka teče Egyptem?', 'Nil', 'Amazonka', 'Dunaj', 'Kongo'],
+      ['Který africký stát je největší?', 'Alžírsko', 'Egypt', 'Nigérie', 'Keňa'],
+      ['Prochází Afrikou rovník?', 'ano', 'ne'],
+    ],
+  },
+  {
+    id: 'asie', ikona: '🐼', nazev: 'Asie', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Asie', pohled: { center: [90, 40], zoom: 1.9 }, vrstvy: ['svetadily'], text: 'Asie je největší světadíl. Zabírá skoro třetinu pevniny a žije v ní přes čtyři miliardy lidí – víc než polovina všech lidí na Zemi.' },
+      { nadpis: 'Himálaj', pohled: { center: [86.9, 27.99], zoom: 5.2 }, staty: ['NPL'], text: 'V Himálaji stojí nejvyšší hora světa Mount Everest (8 849 m) na hranici Nepálu a Číny. V Himálaji a sousedním Karákóramu je všech 14 hor vyšších než 8 000 metrů.' },
+      { nadpis: 'Nejvíc lidí na světě', pohled: { center: [95, 28], zoom: 2.6 }, staty: ['IND', 'CHN'], text: 'Nejvíc lidí na světě žije v Indii a v Číně – v každé z nich přes 1,4 miliardy. Indie Čínu předběhla v roce 2023.' },
+      { nadpis: 'Rusko a Bajkal', pohled: { center: [105, 55], zoom: 2.6 }, staty: ['RUS'], text: 'Největší stát světa, Rusko, leží v Evropě i v Asii. Na Sibiři je jezero Bajkal – nejhlubší jezero na Zemi (1 642 m).' },
+    ],
+    otazky: [
+      ['Jak se jmenuje nejvyšší hora světa?', 'Mount Everest', 'K2', 'Kilimandžáro', 'Mont Blanc'],
+      ['Který světadíl je největší?', 'Asie', 'Afrika', 'Evropa', 'Amerika'],
+      ['Ve kterém státě žije nejvíc lidí na světě?', 'Indie', 'Čína', 'USA', 'Indonésie'],
+      ['Které jezero je nejhlubší na Zemi?', 'Bajkal', 'Kaspické moře', 'Viktoriino jezero', 'Lipno'],
+      ['V jakém pohoří leží Mount Everest?', 'Himálaj', 'Alpy', 'Andy', 'Ural'],
+    ],
+  },
+  {
+    id: 'amerika', ikona: '🦅', nazev: 'Amerika', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Amerika', pohled: { center: [-80, 12], zoom: 1.5 }, vrstvy: ['svetadily'], staty: ['PAN'], text: 'Amerika se táhne od Arktidy skoro až k Antarktidě. Dělí se na Severní a Jižní Ameriku – spojuje je úzká Panamská šíje, přes kterou vede Panamský průplav.' },
+      { nadpis: 'Severní Amerika', pohled: { center: [-100, 50], zoom: 2.2 }, staty: ['CAN', 'USA'], text: 'Největší stát Ameriky je Kanada – po Rusku druhý největší na světě. Nejvíc lidí žije ve Spojených státech. Na severovýchodě leží Grónsko, největší ostrov světa.' },
+      { nadpis: 'Amazonka a prales', pohled: { center: [-60, -5], zoom: 3 }, staty: ['BRA'], text: 'Jižní Ameriku protéká Amazonka, řeka, která nese nejvíc vody na světě. Kolem ní roste největší deštný prales na Zemi. Největší stát Jižní Ameriky je Brazílie.' },
+      { nadpis: 'Andy', pohled: { center: [-70, -25], zoom: 2.8 }, staty: ['ARG'], text: 'Podél západního pobřeží se táhnou Andy, nejdelší pohoří světa (asi 7 000 km). Nejvyšší hora Ameriky je Aconcagua v Argentině (6 961 m).' },
+    ],
+    otazky: [
+      ['Která řeka nese nejvíc vody na světě?', 'Amazonka', 'Nil', 'Mississippi', 'Dunaj'],
+      ['Který stát je největší v Americe?', 'Kanada', 'USA', 'Brazílie', 'Mexiko'],
+      ['Jak se jmenuje nejdelší pohoří světa?', 'Andy', 'Himálaj', 'Alpy', 'Skalisté hory'],
+      ['Jak se jmenuje největší ostrov světa?', 'Grónsko', 'Madagaskar', 'Island', 'Kuba'],
+      ['Co spojuje Severní a Jižní Ameriku?', 'Panamská šíje', 'Beringův průliv', 'Gibraltarský průliv', 'Suezský průplav'],
+    ],
+  },
+  {
+    id: 'australie', ikona: '🦘', nazev: 'Austrálie a Oceánie', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Nejmenší světadíl', pohled: { center: [150, -22], zoom: 2.4 }, vrstvy: ['svetadily'], staty: ['AUS'], text: 'Austrálie a Oceánie je nejmenší světadíl: pevnina Austrálie a tisíce ostrovů v Tichém oceánu, třeba Nový Zéland, Papua Nová Guinea nebo Fidži. Leží na jižní polokouli – když je u nás zima, mají tam léto.' },
+      { nadpis: 'Uluru a outback', pohled: { center: [131.04, -25.34], zoom: 6 }, text: 'Většinu Austrálie zabírá suchá krajina s pouštěmi – Australané jí říkají outback. Uprostřed stojí obří červená skála Uluru, posvátná pro původní obyvatele, Aboridžince.' },
+      { nadpis: 'Velký bariérový útes', pohled: { center: [147.7, -18.3], zoom: 5 }, text: 'U severovýchodního pobřeží leží Velký bariérový útes – největší korálový útes na světě. Měří přes 2 000 km a dá se rozeznat i z vesmíru.' },
+      { nadpis: 'Zvířata', pohled: { center: [135, -28], zoom: 3 }, staty: ['AUS'], text: 'V Austrálii žijí zvířata, která jinde ve volné přírodě nenajdeš: klokani, koaly, vombati nebo ptakopysk, savec, který klade vajíčka. Klokan a pštros emu jsou i ve státním znaku.' },
+    ],
+    otazky: [
+      ['Který světadíl je nejmenší?', 'Austrálie a Oceánie', 'Evropa', 'Antarktida', 'Afrika'],
+      ['Jak se jmenuje obří červená skála uprostřed Austrálie?', 'Uluru', 'Kilimandžáro', 'Matterhorn', 'Fudži'],
+      ['Co je Velký bariérový útes?', 'největší korálový útes', 'nejvyšší hora Austrálie', 'nejdelší řeka', 'poušť'],
+      ['Které zvíře žije ve volné přírodě v Austrálii?', 'klokan', 'lední medvěd', 'tygr', 'žirafa'],
+      ['Jaké roční období je v Austrálii, když je u nás zima?', 'léto', 'zima', 'podzim'],
+    ],
+  },
+  {
     id: 'krajiny', ikona: '🌳', nazev: 'Přírodní krajiny', trida: '6. třída',
     zastavky: [
       { nadpis: 'Deštné pralesy', pohled: { center: [-60, -3], zoom: 2.4 }, vrstvy: ['biomy'], text: 'Kolem rovníku rostou tropické deštné pralesy – prší tam skoro každý den a žije v nich víc druhů zvířat a rostlin než kdekoli jinde.' },
@@ -179,7 +244,10 @@ export class Skola {
 
   souhrn() {
     const hotove = Object.values(this.hvezdy);
-    return { hotovo: hotove.length, tri: hotove.filter((x) => x >= 3).length, celkem: LEKCE.length };
+    return {
+      hotovo: hotove.length, tri: hotove.filter((x) => x >= 3).length, celkem: LEKCE.length,
+      svetadily: ['afrika', 'asie', 'amerika', 'australie'].filter((id) => this.hvezdy[id]).length,
+    };
   }
 
   otevri() {
@@ -287,6 +355,7 @@ export class Skola {
     const tlacitka = moznosti.map((m) => h('button', {
       type: 'button', class: 'kviz-moznost', onclick: (e) => {
         const ok = m === spravna;
+        zvuk(ok ? 'ok' : 'chyba');
         if (ok) this.spravne += 1;
         tlacitka.forEach((b, i) => {
           b.disabled = true;
@@ -323,6 +392,9 @@ export class Skola {
         dalsiLekce ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start(dalsiLekce) }, `Další lekce: ${dalsiLekce.nazev}`) : null,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce')));
-    if (hvezdy === 3) mluv('Výborně, máš to celé!');
+    if (hvezdy === 3) {
+      mluv('Výborně, máš to celé!');
+      oslava();
+    }
   }
 }

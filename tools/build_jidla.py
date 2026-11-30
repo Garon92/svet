@@ -85,6 +85,27 @@ JIDLA = {
     'ARG': ('Empanada', 'pečená taštička z těsta plněná masem, sýrem nebo zeleninou', 'Empanada', '🥟'),
     # Austrálie a Oceánie
     'AUS': ('Lamington', 'piškotové kostky namočené v čokoládě a obalené kokosem', 'Lamington', '🍰'),
+    # Doplněno v kole 8 (státy, které ještě jídlo neměly)
+    'ISL': ('Skyr', 'hustý mléčný výrobek podobný tvarohu, jí se lžičkou jako jogurt', 'Skyr', '🥣'),
+    'MKD': ('Ajvar', 'pomazánka z pečených červených paprik a lilku', 'Ajvar', '🫑'),
+    'ISR': ('Šakšuka', 'vajíčka zapečená v omáčce z rajčat a papriky', 'Šakšúka', '🍳'),
+    'JOR': ('Mansaf', 'jehněčí maso vařené v kyselém jogurtu, podává se na velké míse s rýží', 'Mansaf', '🍖'),
+    'SYR': ('Kibbeh', 'kuličky z mletého masa a pšeničného bulguru, smaží se nebo pečou', 'Kibbeh', '🧆'),
+    'IRN': ('Gorme sabzi', 'dušené maso s bylinkami, fazolemi a sušenými limetkami, k tomu rýže', 'Gorme sabzi', '🍲'),
+    'KAZ': ('Kumys', 'nápoj z kvašeného kobylího mléka – pijí ho kočovníci ve stepích', 'Kumys', '🥛'),
+    'MNG': ('Búz', 'taštičky z těsta plněné mletým masem, vaří se v páře', 'Búz', '🥟'),
+    'NPL': ('Momo', 'malé knedlíčky z těsta plněné masem nebo zeleninou, vaří se v páře', 'Momo', '🥟'),
+    'LAO': ('Larb', 'salát z mletého masa s bylinkami a limetkovou šťávou', 'Larb', '🥗'),
+    'SGP': ('Laksa', 'pálivá kokosová polévka se silnými rýžovými nudlemi', 'Laksa', '🍜'),
+    'TUN': ('Harissa', 'pálivá pasta z chilli papriček, česneku a koření – přidává se skoro do všeho', 'Harissa', '🌶️'),
+    'CMR': ('Ndolé', 'dušené listy hořké zeleniny s arašídy a masem nebo rybou', 'Ndolé', '🥬'),
+    'UGA': ('Čapátí', 'tenká placka z mouky pečená na pánvi – jí se k omáčkám i jen tak', 'Čapátí', '🫓'),
+    'GTM': ('Tamales', 'kukuřičné těsto s náplní zabalené do listů a uvařené v páře', 'Tamales', '🫔'),
+    'SLV': ('Pupusa', 'kukuřičná placka plněná sýrem, fazolemi nebo masem', 'Pupusa', '🫓'),
+    'CRI': ('Gallo pinto', 'rýže smíchaná s černými fazolemi – jí se i k snídani', 'Gallo pinto', '🍚'),
+    'CHL': ('Curanto', 'mořské plody, maso a brambory upečené v jámě v zemi na rozpálených kamenech', 'Curanto', '🦪'),
+    'URY': ('Dulce de leche', 'sladká karamelová pomazánka z mléka a cukru', 'Dulce de leche', '🍮'),
+    'NZL': ('Pavlova', 'dort z křupavých upečených bílků se šlehačkou a ovocem', 'Pavlova', '🍰'),
 }
 
 
@@ -100,6 +121,10 @@ JINDE = {
     'MAR': ['DZA', 'TUN'], 'DZA': ['MAR', 'TUN'], 'NGA': ['GHA', 'SEN'], 'GHA': ['NGA', 'CIV'], 'KEN': ['TZA'], 'TZA': ['KEN'],
     'USA': ['CAN'], 'CAN': ['USA'], 'COL': ['VEN'], 'VEN': ['COL'], 'PER': ['ECU', 'MEX', 'CHL'],
     'ARG': ['CHL', 'URY', 'BOL', 'COL', 'VEN', 'PER', 'ESP'],
+    'MKD': ['SRB', 'BIH', 'HRV', 'MNE'], 'ISR': ['TUN', 'LBY', 'MAR', 'DZA', 'EGY'], 'JOR': ['PSX', 'SAU'], 'SYR': ['LBN', 'IRQ'],
+    'KAZ': ['KGZ', 'MNG'], 'NPL': ['BTN', 'IND'], 'LAO': ['THA'], 'SGP': ['MYS', 'IDN'], 'TUN': ['DZA', 'MAR', 'LBY'],
+    'UGA': ['KEN', 'TZA', 'IND'], 'GTM': ['MEX', 'HND', 'SLV'], 'SLV': ['HND'], 'CRI': ['NIC'], 'CHL': ['ARG'],
+    'URY': ['ARG', 'PRY'], 'NZL': ['AUS'],
 }
 
 

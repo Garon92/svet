@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=834c5bfa';
+import { dataUrl } from './styl.js?v=46b2583a';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -46,13 +46,27 @@ const IKONA = {
   hl: '🏛️', hl2: '🏛️', reg: '🏙️', mesto: '🏙️', cz_mesto: '🏘️', cz_kraj_mesto: '🏙️', kraj: '🗺️', ocean: '🌊', more: '🌊',
   pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
   mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
-  anglicky: '🔤',
+  anglicky: '🔤', nahoda: '🎲',
 };
+
+// Naposledy hledané (jen název a druh – položka se při výběru najde znovu v rejstříku).
+const NEDAVNE = 'globus-hledano';
+function nactiNedavne() {
+  try {
+    const x = JSON.parse(localStorage.getItem(NEDAVNE) || '[]');
+    return Array.isArray(x) ? x.filter((n) => n && typeof n.name === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+const NAHODA = { name: 'Náhodný stát', druh: 'nahoda', popis: 'Překvap mě!' };
 
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
-  constructor({ input, seznam, info, onVyber, doplnky }) {
+  constructor({ input, seznam, info, onVyber, doplnky, onNahoda }) {
     this.input = input;
+    this.onNahoda = onNahoda;
+    this.rezimNabidky = false;
     this.seznam = seznam;
     this.info = info;
     this.onVyber = onVyber;
@@ -60,7 +74,13 @@ export class Hledani {
     this.index = null;
     this.vysledky = [];
     this.aktivni = -1;
-    input.addEventListener('focus', () => this.pripravit());
+    // Prázdné pole po klepnutí nabídne náhodný stát a naposledy hledané.
+    // Po výběru zůstane v poli název – klepnutí ho označí (psaní ho přepíše) a taky nabídne naposledy hledané.
+    input.addEventListener('focus', () => {
+      this.pripravit();
+      if (input.value) setTimeout(() => { if (document.activeElement === input) input.select(); }, 0);
+      this.nabidka(true);
+    });
     input.addEventListener('input', () => this.hledej());
     input.addEventListener('keydown', (e) => this.klavesy(e));
     // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).
@@ -107,7 +127,8 @@ export class Hledani {
 
   async hledej() {
     const q = bezDiakritiky(this.input.value);
-    if (q.length < 2) return this.zavri();
+    if (q.length < 2) return this.nabidka();
+    this.rezimNabidky = false;
     const index = await this.pripravit();
     const skore = (e) => {
       if (e.norm === q) return 0;
@@ -153,6 +174,28 @@ export class Hledani {
     this.vykresli();
   }
 
+  // Nabídka pro prázdné pole: 🎲 náhodný stát a až pět naposledy hledaných míst.
+  async nabidka(vynutit = false) {
+    const puvodni = this.input.value;
+    if (!vynutit && bezDiakritiky(puvodni).length >= 2) return;
+    let index = [];
+    try { index = await this.pripravit(); } catch { /* rejstřík se nenačetl – nabídne aspoň náhodný stát */ }
+    if (document.activeElement !== this.input) return;
+    // Mezitím se začalo psát → patří tam výsledky hledání.
+    if (bezDiakritiky(this.input.value).length >= 2 && (!vynutit || this.input.value !== puvodni)) return;
+    const nedavne = nactiNedavne().map((n) => index.find((e) => e.name === n.name && e.druh === n.druh)).filter(Boolean).slice(0, 5);
+    this.vysledky = [...(this.onNahoda ? [NAHODA] : []), ...nedavne];
+    this.rezimNabidky = true;
+    this.aktivni = -1;
+    if (!this.vysledky.length) return this.zavri();
+    this.vykresli();
+  }
+
+  zapamatuj(e) {
+    const seznam = [{ name: e.name, druh: e.druh }, ...nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh))].slice(0, 8);
+    try { localStorage.setItem(NEDAVNE, JSON.stringify(seznam)); } catch { /* soukromé okno */ }
+  }
+
   vykresli() {
     this.seznam.innerHTML = '';
     if (!this.vysledky.length) {
@@ -162,6 +205,13 @@ export class Hledani {
       this.seznam.append(li);
     }
     this.vysledky.forEach((e, i) => {
+      if (this.rezimNabidky && e.druh !== 'nahoda' && (i === 0 || this.vysledky[i - 1].druh === 'nahoda')) {
+        const nadpis = document.createElement('li');
+        nadpis.className = 'nadpis';
+        nadpis.setAttribute('role', 'presentation');
+        nadpis.textContent = 'Naposledy hledáno';
+        this.seznam.append(nadpis);
+      }
       const li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.id = `vysledek-${i}`;
@@ -203,7 +253,7 @@ export class Hledani {
       if (!n) return;
       this.aktivni = (this.aktivni + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
       this.vykresli();
-    } else if (e.key === 'Enter' && this.vysledky.length) {
+    } else if (e.key === 'Enter' && this.vysledky.length && (this.aktivni >= 0 || !this.rezimNabidky)) {
       e.preventDefault();
       this.vyber(Math.max(0, this.aktivni)); // bez výběru šipkami vezme první výsledek
     } else if (e.key === 'Escape') {
@@ -214,6 +264,14 @@ export class Hledani {
   vyber(i) {
     const e = this.vysledky[i];
     if (!e) return;
+    if (e.druh === 'nahoda') {
+      this.input.value = '';
+      this.zavri();
+      this.input.blur();
+      this.onNahoda?.();
+      return;
+    }
+    this.zapamatuj(e);
     this.input.value = e.name;
     this.zavri();
     this.input.blur();

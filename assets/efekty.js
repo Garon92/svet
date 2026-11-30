@@ -1,0 +1,106 @@
+// Drobné efekty a nastavení zobrazení: zvuky (tóny z Web Audio – žádné soubory ke stažení), konfety při výhře
+// a větší písmo. Zvuky i písmo jdou přepnout v nápovědě (⚙️ Nastavení); pamatuje si to prohlížeč.
+
+const KLIC_ZVUKY = 'globus-zvuky';
+const KLIC_PISMO = 'globus-pismo';
+
+function cti(klic) {
+  try { return localStorage.getItem(klic); } catch { return null; } // soukromé okno
+}
+function zapis(klic, hodnota) {
+  try { localStorage.setItem(klic, hodnota); } catch { /* soukromé okno */ }
+}
+
+// ------------------------------------------------------------ zvuky
+export const zvukyZapnute = () => cti(KLIC_ZVUKY) !== '0';
+export const nastavZvuky = (zapnout) => zapis(KLIC_ZVUKY, zapnout ? '1' : '0');
+
+// [kmitočet Hz, začátek s, délka s]
+const MELODIE = {
+  ok: [[660, 0, 0.1], [880, 0.08, 0.16]],
+  chyba: [[247, 0, 0.12], [196, 0.1, 0.2]],
+  vyhra: [[523, 0, 0.13], [659, 0.12, 0.13], [784, 0.24, 0.13], [1047, 0.36, 0.34]],
+  odznak: [[784, 0, 0.11], [988, 0.1, 0.11], [1319, 0.2, 0.26]],
+  dilek: [[587, 0, 0.08], [784, 0.07, 0.12]],
+};
+let zvukovy = null;
+
+export function zvuk(druh) {
+  const tony = MELODIE[druh];
+  if (!tony || !zvukyZapnute()) return;
+  try {
+    zvukovy ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (zvukovy.state === 'suspended') zvukovy.resume();
+    const t0 = zvukovy.currentTime + 0.02;
+    for (const [f, od, delka] of tony) {
+      const o = zvukovy.createOscillator();
+      const g = zvukovy.createGain();
+      o.type = druh === 'chyba' ? 'triangle' : 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + od);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + od + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + od + delka);
+      o.connect(g).connect(zvukovy.destination);
+      o.start(t0 + od);
+      o.stop(t0 + od + delka + 0.05);
+    }
+  } catch { /* prohlížeč bez Web Audio – hraje se potichu */ }
+}
+
+// ------------------------------------------------------------ konfety
+const BARVY = ['#ffcf5a', '#58c4ff', '#ff5b5b', '#5fd48a', '#c58cff', '#ffa94d'];
+
+export function konfety(pocet = 110) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const platno = document.createElement('canvas');
+  platno.className = 'konfety';
+  platno.setAttribute('aria-hidden', 'true');
+  const w = window.innerWidth;
+  const v = window.innerHeight;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  platno.width = w * dpr;
+  platno.height = v * dpr;
+  document.body.append(platno);
+  const g = platno.getContext('2d');
+  g.scale(dpr, dpr);
+  const kusy = Array.from({ length: pocet }, () => ({
+    x: w * (0.25 + Math.random() * 0.5), y: v * 0.4,
+    vx: (Math.random() - 0.5) * 12, vy: -7 - Math.random() * 9,
+    uhel: Math.random() * Math.PI, toceni: (Math.random() - 0.5) * 0.35,
+    sirka: 6 + Math.random() * 7, vyska: 4 + Math.random() * 5, barva: BARVY[Math.floor(Math.random() * BARVY.length)],
+  }));
+  const start = performance.now();
+  const krok = (t) => {
+    g.clearRect(0, 0, w, v);
+    for (const k of kusy) {
+      k.vy += 0.28;
+      k.vx *= 0.985;
+      k.x += k.vx;
+      k.y += k.vy;
+      k.uhel += k.toceni;
+      g.save();
+      g.translate(k.x, k.y);
+      g.rotate(k.uhel);
+      g.fillStyle = k.barva;
+      g.fillRect(-k.sirka / 2, -k.vyska / 2, k.sirka, k.vyska * Math.abs(Math.cos(k.uhel * 1.7)));
+      g.restore();
+    }
+    if (t - start < 2800) requestAnimationFrame(krok);
+    else platno.remove();
+  };
+  requestAnimationFrame(krok);
+}
+
+// Výhra: konfety a fanfára najednou.
+export function oslava() {
+  konfety();
+  zvuk('vyhra');
+}
+
+// ------------------------------------------------------------ větší písmo
+export const vetsiPismo = () => cti(KLIC_PISMO) === '1';
+export function nastavPismo(zapnout) {
+  zapis(KLIC_PISMO, zapnout ? '1' : '0');
+  document.documentElement.classList.toggle('velke-pismo', zapnout);
+}
+document.documentElement.classList.toggle('velke-pismo', vetsiPismo());

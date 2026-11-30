@@ -1,7 +1,9 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=834c5bfa';
-import { mluv, tlacitkoHlas } from './hlas.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
+import { mluv, tlacitkoHlas } from './hlas.js?v=46b2583a';
+import { zvuk } from './efekty.js?v=46b2583a';
+import { SVATKY } from './kultura.js?v=46b2583a';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -90,6 +92,7 @@ export class OtazkaDne {
     const druhy = ['mesto', 'vlajka', 'vetsi', 'lide', 'rekord', 'zvire', 'kraj'];
     // Nové druhy otázek až od data, kdy přibyly – dřívější (i dnešní) otázky se tak nezmění.
     if (den >= '2026-12-01') druhy.push('jidlo');
+    if (den >= '2026-12-02') druhy.push('svatek', 'hrad', 'anglicky');
     let otazka = null;
     for (let pokus = 0; !otazka && pokus < 12; pokus++) {
       otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
@@ -182,6 +185,48 @@ export class OtazkaDne {
         vysvetleni: `${s.name}: ${j.n.toLowerCase()} – ${j.popis}.`, stat: s.id,
       };
     }
+    if (druh === 'svatek') {
+      // Svátky, které se slaví v jednom až třech státech (ne v Česku – to by bylo moc snadné).
+      const info = this.api.info();
+      const svatky = SVATKY.filter((s) => s.staty?.length && s.staty.length <= 3 && !s.staty.includes('CZE') && info[s.staty[0]]);
+      const s = vyber(rng, svatky);
+      const spravny = staty.find((x) => x.id === s.staty[0]) || { id: s.staty[0], ...info[s.staty[0]] };
+      const blizko = zamichej(rng, staty.filter((x) => !s.staty.includes(x.id) && x.kont === spravny.kont)).slice(0, 2);
+      const daleko = zamichej(rng, staty.filter((x) => !s.staty.includes(x.id) && x.kont !== spravny.kont)).slice(0, 3 - blizko.length);
+      const moznosti = zamichej(rng, [spravny, ...blizko, ...daleko]);
+      if (moznosti.length < 4) return null;
+      const jmeno = typeof s.n === 'function' ? s.n(new Date().getFullYear()) : s.n;
+      return {
+        text: `Ve kterém státě se slaví ${s.ikona} ${jmeno}?`, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(spravny),
+        vysvetleni: [`${jmeno}${s.kde ? ` – ${s.kde}` : ''}.`, s.co].filter(Boolean).join(' '), stat: spravny.id,
+      };
+    }
+    if (druh === 'hrad') {
+      // Jen známé hrady a zámky (nejvíc odkazů na Wikipedii), ať otázka není o neznámé zřícenině.
+      const d = await this.api.data('hrady.json');
+      const slavne = [...d.features].sort((a, b) => b.properties.linky - a.properties.linky || a.properties.hid - b.properties.hid).slice(0, 150);
+      const f = vyber(rng, slavne);
+      const p = f.properties;
+      const kraje = [...new Map(d.features.map((x) => [x.properties.kraj, x.properties.krajNazev])).entries()].filter(([k, n]) => k && n && k !== p.kraj);
+      const moznosti = zamichej(rng, [[p.kraj, p.krajNazev], ...zamichej(rng, kraje).slice(0, 3)]);
+      // „zámek Ratibořice“, „hrad Karlštejn“ – název z dat někdy druh už obsahuje („zámek Kroměříž“).
+      const nazev = /^(hrad|zámek|zřícenina)\s/i.test(p.n) ? p.n.charAt(0).toLowerCase() + p.n.slice(1)
+        : /\s(hrad|zámek)$/i.test(p.n) ? p.n : `${p.typ} ${p.n}`;
+      return {
+        text: `Ve kterém kraji je ${nazev}?`, moznosti: moznosti.map((x) => x[1]), spravne: moznosti.findIndex((x) => x[0] === p.kraj),
+        vysvetleni: `${p.n} (${p.typ}) – ${p.krajNazev}.`, bod: f.geometry.coordinates, zoom: 11,
+      };
+    }
+    if (druh === 'anglicky') {
+      const s = vyber(rng, staty.filter((x) => x.en && x.en !== x.name));
+      const jine = zamichej(rng, zKontinentu(s.kont, s.id).filter((x) => x.en && x.en !== s.en)).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [s, ...jine]);
+      return {
+        text: `🔤 Jak se anglicky řekne ${s.name}?`, moznosti: moznosti.map((x) => x.en), spravne: moznosti.indexOf(s),
+        vysvetleni: `${s.name} se anglicky řekne ${s.en}.`, stat: s.id,
+      };
+    }
     if (druh === 'kraj') {
       const [m, p] = await Promise.all([this.api.data('cesko_mesta.json'), this.api.data('cesko_popisky.json')]);
       const kraje = new Map(p.features.filter((f) => f.properties.vrstva === 'kraj').map((f) => [f.properties.id, f.properties.name]));
@@ -240,6 +285,7 @@ export class OtazkaDne {
       zprava.replaceChildren(h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : 'Kdepak. '), o.vysvetleni);
       stav.textContent = `${serieText()}. Zítra přijde nová otázka.`;
       ukaz.hidden = false;
+      if (!uzDrive) zvuk(ok ? 'ok' : 'chyba');
       if (!uzDrive && ok) mluv(`Správně! ${o.vysvetleni}`);
     };
     el.replaceChildren(

@@ -6,11 +6,13 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=834c5bfa';
-import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=834c5bfa';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=834c5bfa';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=834c5bfa';
-import { souradniceText } from './styl.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
+import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=46b2583a';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=46b2583a';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=46b2583a';
+import { souradniceText } from './styl.js?v=46b2583a';
+import { oslava, zvuk } from './efekty.js?v=46b2583a';
+import { SVATKY, datumSvatku } from './kultura.js?v=46b2583a';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -35,6 +37,7 @@ export const TEMATA = {
   hymny: { nazev: 'Hymny', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'] },
   anglicky: { nazev: 'Anglicky 🔤', skupina: 'svet', urovne: true, zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['najdi', 'poznej'] },
   jidla: { nazev: 'Jídla světa 🍽️', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'], bezOblasti: true },
+  svatky: { nazev: 'Svátky světa 🎉', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'], bezOblasti: true },
   souradnice: { nazev: 'Souřadnice', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   dinosauri: { nazev: 'Dinosauři 🦖', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   stopy: { nazev: 'Stopovačka 🦜', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['stopy'], bezOblasti: true, pocet: 6 },
@@ -49,7 +52,7 @@ const OTAZKA_POZNEJ = {
   staty: 'Co je to za stát?', mesta: 'Které hlavní město svítí?', vlajky: 'Čí je to vlajka?', reky: 'Která řeka svítí žlutě?',
   pohori: 'Které pohoří svítí žlutě?', more: 'Jak se jmenuje moře nebo oceán u kroužku?', cz_kraje: 'Který kraj svítí žlutě?',
   cz_mesta: 'Které krajské město svítí?', cz_reky: 'Která řeka svítí žlutě?', cz_pohori: 'Které hory svítí žlutě?',
-  krajiny: 'Která přírodní krajina svítí žlutě?', siluety: 'Čí je to obrys?', hymny: 'Čí je to hymna?', jidla: 'Odkud je tohle jídlo?', anglicky: 'Jak se tenhle stát řekne anglicky?', cz_hrady: 'Který hrad nebo zámek je na fotce?',
+  krajiny: 'Která přírodní krajina svítí žlutě?', siluety: 'Čí je to obrys?', hymny: 'Čí je to hymna?', jidla: 'Odkud je tohle jídlo?', svatky: 'Kde se slaví tenhle svátek?', anglicky: 'Jak se tenhle stát řekne anglicky?', cz_hrady: 'Který hrad nebo zámek je na fotce?',
 };
 const RADA_NAJDI = {
   staty: 'Klikni na ten stát na mapě. Můžeš přibližovat a otáčet.',
@@ -65,6 +68,7 @@ const RADA_NAJDI = {
   siluety: 'Klikni na stát, který má tenhle obrys.',
   hymny: 'Poslechni si hymnu a klikni na stát, kterému patří.',
   jidla: 'Klikni na stát, odkud to jídlo je.',
+  svatky: 'Klikni na stát, kde se ten svátek slaví.',
   anglicky: 'Klikni na stát, který se anglicky jmenuje takhle.',
   stopy: 'Klikni na stát, kde si myslíš, že papoušek přistál.',
 };
@@ -74,13 +78,15 @@ const MIMO = {
   pohori: 'Tady žádné pohoří není – zkus to jinde.', cz_kraje: 'Klikni dovnitř Česka.', cz_mesta: 'Klikni přímo na tečku města.',
   cz_reky: 'Tady žádná řeka není – klikni přímo na modrou čáru.', cz_pohori: 'Tady žádné hory nejsou – zkus to jinde.',
   krajiny: 'Tady je moře 🌊 – klikni na pevninu.',
-  siluety: 'Tady je moře 🌊 – klikni na pevninu.', hymny: 'Tady je moře 🌊 – klikni na pevninu.', jidla: 'Tady je moře 🌊 – klikni na pevninu.', anglicky: 'Tady je moře 🌊 – klikni na pevninu.',
+  siluety: 'Tady je moře 🌊 – klikni na pevninu.', hymny: 'Tady je moře 🌊 – klikni na pevninu.', jidla: 'Tady je moře 🌊 – klikni na pevninu.', svatky: 'Tady je moře 🌊 – klikni na pevninu.', anglicky: 'Tady je moře 🌊 – klikni na pevninu.',
   stopy: 'Tady je moře 🌊 – papoušek přistál na pevnině.',
 };
 // Témata, kde se klikají / poznávají státy.
-const STATNI = new Set(['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla', 'anglicky']);
+const STATNI = new Set(['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla', 'anglicky', 'svatky']);
 // Témata, kde je nápověda v panelu (vlajka, obrys, hymna) a stát se na mapě ukáže až po odpovědi.
-const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny', 'cz_hrady', 'jidla']);
+const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny', 'cz_hrady', 'jidla', 'svatky']);
+// Název svátku (u čínského Nového roku záleží na roce).
+const jmenoSv = (s) => (typeof s.n === 'function' ? s.n(new Date().getFullYear()) : s.n);
 // Přečte anglický název anglickým hlasem (když ho zařízení má).
 const tlacitkoAnglicky = (text) => (umiJazyk('en') ? h('button', {
   type: 'button', class: 'tlacitko-hlas viditelne', title: 'Přečíst anglicky', 'aria-label': 'Přečíst anglicky',
@@ -249,8 +255,17 @@ export class Kviz {
       ...Object.entries(hodnoty).map(([k, v]) => h('button', {
         type: 'button', role: 'radio', class: 'kviz-volba', 'aria-checked': String(n[klic] === k || (klic === 'rezim' && this.rezim === k)),
         onclick: () => zmen(klic, k),
-      }, typeof v === 'string' ? v : h('span', {}, h('strong', {}, v.nazev), popisky ? h('small', {}, v.popis) : null))));
-    const temata = (skupina) => Object.fromEntries(Object.entries(TEMATA).filter(([, t]) => t.skupina === skupina).map(([k, t]) => [k, t.nazev]));
+      }, typeof v === 'string' || v instanceof Node ? v : h('span', {}, h('strong', {}, v.nazev), popisky ? h('small', {}, v.popis) : null))));
+    // U tématu nejlepší dosažené hvězdy (ze všech oblastí a obtížností) – ať je vidět, co už jde a co zkusit.
+    const hvezdyTematu = (tema) => Object.entries(this.rekordy).reduce((nej, [klic, r]) => {
+      if (!klic.startsWith(`${tema}|`) || !r?.z) return nej;
+      const p = r.body / r.z;
+      return Math.max(nej, p >= 0.9 ? 3 : p >= 0.6 ? 2 : p >= 0.3 ? 1 : 0);
+    }, 0);
+    const temata = (skupina) => Object.fromEntries(Object.entries(TEMATA).filter(([, t]) => t.skupina === skupina).map(([k, t]) => {
+      const hv = hvezdyTematu(k);
+      return [k, hv ? h('span', {}, t.nazev, h('span', { class: 'kviz-hvezdy', title: `Nejlepší výsledek: ${hv} ${hv === 1 ? 'hvězda' : 'hvězdy'}` }, ` ${'★'.repeat(hv)}`)) : t.nazev];
+    }));
     const rezimy = Object.fromEntries((this.tema.rezimy || ['najdi', 'poznej']).map((r) => [r, REZIMY[r]]));
     const oblasti = Object.fromEntries(Object.entries(this.api.oblasti).filter(([k]) => k !== '08_Cesko').map(([k, o]) => [k, o.nazev]));
     const info = h('p', { class: 'kviz-info' }, 'Připravuji otázky…');
@@ -331,6 +346,15 @@ export class Kviz {
           videne.set(j.n, p);
           return true;
         });
+      }
+      if (tema === 'svatky') {
+        // Ke každému státu jeden jeho svátek – jen ty, které se slaví v pár státech (a ne v Česku, to by bylo moc snadné).
+        const svatky = new Map();
+        for (const s of zamichej(SVATKY)) {
+          if (!s.staty?.length || s.staty.length > 3 || s.staty.includes('CZE') || svatky.has(s.staty[0])) continue;
+          svatky.set(s.staty[0], s);
+        }
+        out = out.filter((p) => svatky.has(p.id)).map((p) => Object.assign(p, { svatek: svatky.get(p.id), taky: svatky.get(p.id).staty.slice(1) }));
       }
     } else if (tema === 'mesta') {
       const d = await this.api.data('mesta.json');
@@ -683,11 +707,22 @@ export class Kviz {
         });
         return h('div', { class: 'kviz-jidlo' }, h('p', { class: 'kviz-jidlo-nazev' }, h('span', { 'aria-hidden': 'true' }, j.ikona), ` ${j.n}`), foto);
       }
+      if (tema === 'svatky') {
+        const s = this.cil.svatek;
+        const d = datumSvatku(s, new Date().getFullYear());
+        return h('div', { class: 'kviz-jidlo' }, h('p', { class: 'kviz-jidlo-nazev' }, h('span', { 'aria-hidden': 'true' }, s.ikona), ` ${jmenoSv(s)}`),
+          d ? h('p', { class: 'poznamka' }, `Slaví se ${s.pribl ? 'asi ' : ''}${d.getDate()}. ${d.getMonth() + 1}.`) : null);
+      }
       if (tema === 'hymny') {
         const hy = this.cil.hymna || {};
-        this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto' },
-          hy.mp3 ? h('source', { src: hy.mp3, type: 'audio/mpeg' }) : null, hy.ogg ? h('source', { src: hy.ogg, type: 'audio/ogg' }) : null);
-        return this.audio;
+        const zdroje = [hy.mp3 ? h('source', { src: hy.mp3, type: 'audio/mpeg' }) : null, hy.ogg ? h('source', { src: hy.ogg, type: 'audio/ogg' }) : null].filter(Boolean);
+        this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto' }, ...zdroje);
+        const obal = h('div', { class: 'kviz-hymna-obal' }, this.audio);
+        // Hymny jsou na Wikimedia Commons – bez internetu se nenačtou, tak to aspoň řekne.
+        zdroje.at(-1)?.addEventListener('error', () => {
+          if (!obal.querySelector('.zvuk-chyba')) obal.append(h('p', { class: 'poznamka zvuk-chyba' }, navigator.onLine ? '🔇 Hymnu se nepodařilo přehrát – zkus další otázku.' : '📴 Hymny potřebují internet – teď se nenačtou.'));
+        });
+        return obal;
       }
       return null;
     };
@@ -734,7 +769,7 @@ export class Kviz {
       const skryty = SKRYTY_CIL.has(tema);
       const en = tema === 'anglicky';
       const nazev = skryty ? null : en ? this.cil.en : this.cil.name;
-      const cteni = skryty ? `${OTAZKA_POZNEJ[tema]}${tema === 'jidla' ? ` ${this.cil.jidlo.n}.` : ''} Klikni na ten stát.` : `Najdi na mapě: ${this.cil.name}`;
+      const cteni = skryty ? `${OTAZKA_POZNEJ[tema]}${tema === 'jidla' ? ` ${this.cil.jidlo.n}.` : tema === 'svatky' ? ` ${jmenoSv(this.cil.svatek)}.` : ''} Klikni na ten stát.` : `Najdi na mapě: ${this.cil.name}`;
       this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
       this.zprava.textContent = RADA_NAJDI[tema];
       const napoveda = skryty ? media() : tema === 'staty' && this.cil.iso2 ? vlajka(this.cil.iso2, false) : null;
@@ -758,10 +793,10 @@ export class Kviz {
         type: 'button', class: 'kviz-moznost', 'data-klic': s.klic, lang: tema === 'anglicky' ? 'en' : null, onclick: (e) => this.odpoved(s, e.currentTarget),
       }, tema === 'anglicky' ? s.en : s.name)));
       const otazka = OTAZKA_POZNEJ[tema];
-      const cteniPoznej = tema === 'jidla' ? `${otazka} ${this.cil.jidlo.n}.` : otazka;
+      const cteniPoznej = tema === 'jidla' ? `${otazka} ${this.cil.jidlo.n}.` : tema === 'svatky' ? `${otazka} ${jmenoSv(this.cil.svatek)}.` : otazka;
       this.zprava.textContent = {
         vlajky: 'Vyber stát, kterému vlajka patří.', siluety: 'Vyber stát, který má tenhle obrys.', hymny: 'Poslechni si hymnu a vyber stát.',
-        cz_hrady: 'Vyber správný název – po odpovědi ti ho ukážu na mapě.', jidla: 'Vyber stát, odkud to jídlo je.',
+        cz_hrady: 'Vyber správný název – po odpovědi ti ho ukážu na mapě.', jidla: 'Vyber stát, odkud to jídlo je.', svatky: 'Vyber stát, kde se ten svátek slaví.',
       }[tema] || 'Vyber správný název.';
       const napoveda = SKRYTY_CIL.has(tema) ? media() : null;
       this.obrazovka(hlava, prubeh,
@@ -778,7 +813,7 @@ export class Kviz {
   // Tři špatné možnosti – nejraději ze stejné oblasti, ať to není moc snadné.
   rusiveMoznosti(n) {
     // U jídel ne státy, kde se totéž jídlo běžně jí taky (pirohy i na Slovensku).
-    const jine = (pole) => pole.filter((p) => p.klic !== this.cil.klic && p.name !== this.cil.name && !this.cil.jidlo?.jinde?.includes(p.id));
+    const jine = (pole) => pole.filter((p) => p.klic !== this.cil.klic && p.name !== this.cil.name && !this.cil.jidlo?.jinde?.includes(p.id) && !this.cil.taky?.includes(p.id));
     const blizke = jine(this.vsechny.length >= 4 ? this.vsechny : this.pool);
     const vyber = zamichej(blizke).slice(0, n);
     if (vyber.length < n) vyber.push(...zamichej(jine(this.pool).filter((p) => !vyber.includes(p))).slice(0, n - vyber.length));
@@ -836,6 +871,7 @@ export class Kviz {
       return;
     }
     this.pokusy += 1;
+    zvuk('chyba');
     const jmeno = this.jmenoFeature(trefa);
     this.oznacFeature(trefa, 'spatne', 1100);
     const zbyvaPokusu = POKUSY - this.pokusy;
@@ -867,6 +903,7 @@ export class Kviz {
     for (const b of c.body) features.push({ type: 'Feature', properties: { druh: 'cil' }, geometry: { type: 'Point', coordinates: b } });
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features });
     const ok = km != null && km <= c.dosah;
+    zvuk(ok ? 'ok' : 'chyba');
     this.zapisChybu(!ok);
     if (ok) {
       this.pricti(1);
@@ -937,6 +974,7 @@ export class Kviz {
       cz_pohori: ` ${c.name}${c.vrchol ? ` – nejvyšší vrchol ${c.vrchol}` : ''}.`,
       cz_hrady: ` ${c.name} – ${c.typ}, ${c.kraj}.`,
       jidla: c.jidlo ? ` ${c.name}: ${c.jidlo.n.toLowerCase()} – ${c.jidlo.popis}.` : ` ${c.name}.`,
+      svatky: c.svatek ? ` ${jmenoSv(c.svatek)} – ${c.svatek.kde}. ${c.svatek.co || ''}` : ` ${c.name}.`,
       anglicky: ` ${c.name} se anglicky řekne ${c.en}.`,
     }[tema] ?? ` ${c.name}.`;
     return [pochvala, text];
@@ -944,6 +982,7 @@ export class Kviz {
 
   spravne() {
     this.vyreseno = true;
+    zvuk('ok');
     const napoprve = this.pokusy === 0;
     this.zapisChybu(!napoprve);
     this.api.onSpravne?.(this.nastaveni.tema, this.cil);
@@ -990,6 +1029,7 @@ export class Kviz {
     if (this.vyreseno) return;
     this.vyreseno = true;
     const ok = volba.klic === this.cil.klic;
+    zvuk(ok ? 'ok' : 'chyba');
     for (const b of this.volby.querySelectorAll('button')) {
       b.disabled = true;
       if (b.dataset.klic === this.cil.klic) b.classList.add('ok');
@@ -1059,7 +1099,10 @@ export class Kviz {
     const t = this.tema;
     const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[this.nastaveni.oblast].nazev;
     const zbyvaChyb = Object.keys(this.chybyDb[this.nastaveni.tema] || {}).length;
-    if (hvezdy === 3) mluv(hodnoceni);
+    if (hvezdy === 3) {
+      mluv(hodnoceni);
+      oslava();
+    }
     this.api.onKonec?.(hvezdy, this.nastaveni.tema);
     // Výsledek výzvy od kamaráda.
     const v = this.aktivniVyzva;
@@ -1100,6 +1143,7 @@ export class Kviz {
     const medaile = ['🥇', '🥈', '🥉', '🎖️'];
     const text = vitezove.length > 1 ? `Remíza! ${vitezove.map((x) => x.jmeno).join(' a ')} mají stejně bodů.` : `Vyhrává ${vitezove[0].jmeno}! 🎉`;
     mluv(text);
+    oslava();
     this.obrazovka(
       h('p', { class: 'nadtitul' }, `Rodinný kvíz · ${this.tema.nazev}`),
       h('h2', {}, text),

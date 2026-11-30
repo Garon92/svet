@@ -1,8 +1,9 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
+import { nastavPismo, nastavZvuky, vetsiPismo, zvukyZapnute } from './efekty.js?v=46b2583a';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-11-30';
+export const NOVINKY_ID = '2026-12-01';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 const SKUPINY = [
@@ -26,7 +27,7 @@ const SKUPINY = [
   {
     nazev: '🎲 Hraj', polozky: [
       ['🃏', 'Pexeso', 'Vlajky a státy, státy a hlavní města, nebo česky a anglicky – sám, nebo ve dvou.', 'pexeso'],
-      ['🂡', 'Kvarteto států', 'Karetní hra proti počítači: přebij ho rozlohou, obyvateli nebo horami.', 'kvarteto'],
+      ['🎴', 'Kvarteto států', 'Karetní hra proti počítači: přebij ho rozlohou, obyvateli nebo horami.', 'kvarteto'],
       ['🧩', 'Skládačka', 'Přetáhni obrys státu nebo kraje Česka na jeho místo na glóbu.', 'skladacka'],
     ],
   },
@@ -56,17 +57,21 @@ const SKUPINY = [
 ];
 
 const NOVE = [
-  ['🎲', 'Hry: pexeso, kvarteto a skládačka', 'Najdi dvojice vlajek, přebij počítač v kartách, nebo slož státy na glóbu.', 'hry'],
-  ['🔤', 'Anglicky', 'V kartě státu je anglický název (i nahlas) a v kvízu nové téma Anglicky.', 'kvizAnglicky'],
-  ['📅', 'Kalendář svátků na celý rok', 'Co se kde slaví v příštích dvanácti měsících.', 'kalendar'],
-  ['🔍', 'Chytřejší hledání', 'Najde i „Anglie“, „Amerika“ nebo „Holandsko“ a poradí si s překlepy.', 'hledani'],
-  ['🏅', 'Nové odznaky', 'Za hry, hrady, jídla, svátky, pravěk a angličtinu.', 'pas'],
+  ['🌍', 'Karta státu umí víc', 'Jak daleko je to z Prahy, kolikátý největší je stát na světě, jestli má moře, všechny jeho svátky – a hlavní město jde otevřít.', null],
+  ['🏰', 'Výprava po hradech a zámcích', 'Karlštejn, Hluboká, Český Krumlov, Bouzov a další.', 'vypravaHrady'],
+  ['🏫', 'Čtyři nové lekce ve Škole', 'Afrika, Asie, Amerika a Austrálie s Oceánií.', 'skola'],
+  ['🎉', 'Kvíz Svátky světa', 'Kde se co slaví. V kalendáři přibyly i české státní svátky a Den Austrálie.', 'kvizSvatky'],
+  ['🍽️', 'Dvacet nových jídel a pexeso s jídly', 'Pavlova, momo, pupusa, šakšuka… a v pexesu dvojice jídlo + stát.', 'pexeso'],
+  ['🧩', 'Skládačka Největší státy světa', 'Slož na glóbu deset největších států.', 'skladacka'],
+  ['🎲', 'Náhodný stát a naposledy hledané', 'Klepni do hledání – nabídne náhodný stát i to, co jsi hledal/a naposledy.', 'hledani'],
+  ['🔊', 'Zvuky, konfety a větší písmo', 'Za výhru létají konfety. Zvuky a větší písmo se přepínají v nápovědě (otazník nahoře) úplně dole.', null],
+  ['🏅', 'Postup u odznaků', 'V pasu je vidět, kolik k odznaku ještě chybí – a přibylo pět nových.', 'pas'],
 ];
 const NEDAVNO = [
-  ['🏫', 'Škola', 'Lekce podle učiva.', 'skola'], ['🦖', 'Pravěká Země', 'Dinosauři a Pangea.', 'pravek'],
-  ['🏰', 'Hrady a zámky', 'Přes 1 700 míst v Česku.', 'hrady'], ['🍽️', 'Jídla světa', 'Co se kde jí.', 'jidla'],
-  ['✈️', 'Letíme do…', 'Plánovač cesty.', 'cesta'], ['📍', 'Kde jsem?', 'Tvoje poloha na glóbu.', 'kdeJsem'],
-  ['🪐', 'Sluneční soustava', 'Všechny planety.', 'planety'], ['👪', 'Pro rodiče', 'Přehled a vlastní kvíz.', 'rodice'],
+  ['🎲', 'Hry', 'Pexeso, kvarteto, skládačka.', 'hry'], ['🔤', 'Anglicky', 'Názvy států i kvíz.', 'kvizAnglicky'],
+  ['📅', 'Kalendář svátků', 'Co se kde slaví.', 'kalendar'], ['🏫', 'Škola', 'Lekce podle učiva.', 'skola'],
+  ['🦖', 'Pravěká Země', 'Dinosauři a Pangea.', 'pravek'], ['🏰', 'Hrady a zámky', 'Přes 1 700 míst v Česku.', 'hrady'],
+  ['✈️', 'Letíme do…', 'Plánovač cesty.', 'cesta'], ['🪐', 'Sluneční soustava', 'Všechny planety.', 'planety'],
 ];
 
 function hlava(nadpis, popis) {
@@ -84,10 +89,23 @@ function seznam(polozky, { akce, zavri }, kratce = false) {
     }, 'Vyzkoušet') : null)));
 }
 
+// Nastavení zobrazení – pamatuje si ho prohlížeč (assets/efekty.js).
+function nastaveni(api) {
+  const prepinac = (popis, zapnuto, zmena) => h('label', { class: 'napoveda-prepinac' },
+    h('input', { type: 'checkbox', checked: zapnuto, onchange: (e) => zmena(e.target.checked) }), h('span', {}, popis));
+  return h('section', { class: 'napoveda-nastaveni' },
+    h('h3', {}, '⚙️ Nastavení'),
+    prepinac('🔊 Zvuky v kvízu a ve hrách', zvukyZapnute(), nastavZvuky),
+    prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
+    api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
+    h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
+      h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));
+}
+
 export function vykresliNapovedu(el, api) {
   el.replaceChildren(
     hlava('❓ Co tu můžu dělat?', 'Glóbus jde otáčet prstem, přibližovat dvěma prsty (nebo kolečkem myši) a na všechno se dá klepnout.'),
-    h('div', { class: 'napoveda-telo' }, ...SKUPINY.map((s) => h('section', {}, h('h3', {}, s.nazev), seznam(s.polozky, api)))));
+    h('div', { class: 'napoveda-telo' }, ...SKUPINY.map((s) => h('section', {}, h('h3', {}, s.nazev), seznam(s.polozky, api))), nastaveni(api)));
 }
 
 export function vykresliNovinky(el, api) {

@@ -44,27 +44,36 @@ jobs:
           npm init -y > /dev/null
           npm install --no-audit --no-fund playwright@1.62.1
 
-      # Prohlížeč (~150 MB) se mezi běhy ukládá – stahuje se znovu jen při nové verzi Playwrightu.
-      - name: Uložený prohlížeč
+      # Prohlížeče (Chromium a WebKit = jádro Safari) se mezi běhy ukládají – stahují se znovu jen při nové verzi Playwrightu.
+      - name: Uložené prohlížeče
         id: prohlizec
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-1.62.1-chromium-${{ runner.os }}
+          key: playwright-1.62.1-chromium-webkit-${{ runner.os }}
 
-      - name: Stáhnout prohlížeč
+      - name: Stáhnout prohlížeče
         if: steps.prohlizec.outputs.cache-hit != 'true'
         working-directory: ${{ runner.temp }}/pw
-        run: npx playwright install chromium
+        run: npx playwright install chromium webkit
 
-      - name: Systémové knihovny pro prohlížeč
+      - name: Systémové knihovny pro prohlížeče
         working-directory: ${{ runner.temp }}/pw
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps chromium webkit
 
       - name: Test webu v prohlížeči
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: node tools/test_web.cjs
+
+      # Krátký test ve WebKitu (Safari na iPadu). Zatím jen upozorní – nasazení nezastaví, kdyby WebKit
+      # na serveru GitHubu zlobil sám od sebe (chybějící grafika apod.).
+      - name: Test ve WebKitu (Safari)
+        continue-on-error: true
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          PORT: '8766'
+        run: node tools/test_webkit.cjs
 
       # Skryté soubory (.github, .gitignore…) se do webu nedávají – nejsou potřeba.
       - uses: actions/upload-pages-artifact@v5

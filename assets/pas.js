@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -8,36 +8,45 @@ const KONTINENTY = {
 };
 
 // Odznaky: `splneno(s)` dostane souhrn pasu (počty) a vrací true, když je odznak získaný.
+// `postup(s)` → [kolik, z kolika] – u nezískaného odznaku se ukáže, kolik ještě chybí.
 const ODZNAKY = [
-  { id: 'prvni', ikona: '🎫', nazev: 'První razítko', popis: 'Objev první stát – stačí otevřít jeho kartu.', splneno: (s) => s.staty >= 1 },
-  { id: 'cestovatel', ikona: '🧳', nazev: 'Cestovatel', popis: 'Objev 10 států.', splneno: (s) => s.staty >= 10 },
-  { id: 'pul-sveta', ikona: '🌍', nazev: 'Půl světa', popis: 'Objev polovinu všech států světa.', splneno: (s) => s.staty >= s.celkem / 2 },
-  { id: 'cely-svet', ikona: '🏆', nazev: 'Celý svět', popis: 'Objev všechny státy světa.', splneno: (s) => s.celkem > 0 && s.staty >= s.celkem },
+  { id: 'prvni', ikona: '🎫', nazev: 'První razítko', popis: 'Objev první stát – stačí otevřít jeho kartu.', splneno: (s) => s.staty >= 1, postup: (s) => [s.staty, 1] },
+  { id: 'cestovatel', ikona: '🧳', nazev: 'Cestovatel', popis: 'Objev 10 států.', splneno: (s) => s.staty >= 10, postup: (s) => [s.staty, 10] },
+  { id: 'pul-sveta', ikona: '🌍', nazev: 'Půl světa', popis: 'Objev polovinu všech států světa.', splneno: (s) => s.staty >= s.celkem / 2, postup: (s) => [s.staty, Math.ceil(s.celkem / 2)] },
+  { id: 'cely-svet', ikona: '🏆', nazev: 'Celý svět', popis: 'Objev všechny státy světa.', splneno: (s) => s.celkem > 0 && s.staty >= s.celkem, postup: (s) => [s.staty, s.celkem] },
   ...Object.entries(KONTINENTY).map(([k, [nazev, ikona]]) => ({
     id: `kont-${k}`, ikona, nazev: `Znalec: ${nazev}`, popis: `Objev všechny státy – ${nazev}.`,
     splneno: (s) => s.kont[k] && s.kont[k].objeveno >= s.kont[k].celkem,
+    postup: (s) => [s.kont[k]?.objeveno || 0, s.kont[k]?.celkem || 0],
   })),
-  { id: 'kraje', ikona: '🇨🇿', nazev: 'Znalec Česka', popis: 'Objev všech 14 krajů Česka.', splneno: (s) => s.kraje >= 14 },
-  { id: 'kviz', ikona: '⭐', nazev: 'Hvězda kvízu', popis: 'Získej v kvízu 3 hvězdy.', splneno: (s) => s.kvizy3 >= 1 },
-  { id: 'kviz-10', ikona: '🥇', nazev: 'Kvízový šampion', popis: 'Získej 3 hvězdy v 10 kvízech.', splneno: (s) => s.kvizy3 >= 10 },
+  { id: 'kraje', ikona: '🇨🇿', nazev: 'Znalec Česka', popis: 'Objev všech 14 krajů Česka.', splneno: (s) => s.kraje >= 14, postup: (s) => [s.kraje, 14] },
+  { id: 'kviz', ikona: '⭐', nazev: 'Hvězda kvízu', popis: 'Získej v kvízu 3 hvězdy.', splneno: (s) => s.kvizy3 >= 1, postup: (s) => [s.kvizy3, 1] },
+  { id: 'kviz-10', ikona: '🥇', nazev: 'Kvízový šampion', popis: 'Získej 3 hvězdy v 10 kvízech.', splneno: (s) => s.kvizy3 >= 10, postup: (s) => [s.kvizy3, 10] },
   { id: 'vyprava', ikona: '🧭', nazev: 'Průzkumník', popis: 'Dokonči výpravu s průvodcem.', splneno: (s) => s.vypravy >= 1 },
-  { id: 'vypravy', ikona: '🗺️', nazev: 'Velký průzkumník', popis: 'Dokonči všechny výpravy.', splneno: (s) => s.vypravyCelkem > 0 && s.vypravy >= s.vypravyCelkem },
-  { id: 'foto', ikona: '📷', nazev: 'Bystré oko', popis: 'Ve fotokvízu se 10× trefi.', splneno: (s) => s.foto >= 10 },
-  { id: 'rekordy', ikona: '🏅', nazev: 'Lovec rekordů', popis: 'Najdi v kvízu 10 rekordů Země.', splneno: (s) => s.rekordy >= 10 },
-  { id: 'serie-3', ikona: '🔥', nazev: 'Tři dny v řadě', popis: 'Odpověz na otázku dne tři dny po sobě.', splneno: (s) => s.serie >= 3 },
-  { id: 'serie-7', ikona: '📅', nazev: 'Celý týden', popis: 'Odpověz na otázku dne sedm dní po sobě.', splneno: (s) => s.serie >= 7 },
-  { id: 'serie-30', ikona: '🌟', nazev: 'Měsíc v kuse', popis: 'Odpověz na otázku dne třicet dní po sobě.', splneno: (s) => s.serie >= 30 },
-  { id: 'lekce-5', ikona: '🎒', nazev: 'Pilný žák', popis: 'Dokonči pět lekcí ve Škole.', splneno: (s) => s.lekce >= 5 },
-  { id: 'lekce-vse', ikona: '🎓', nazev: 'Jednička', popis: 'Dokonči všechny lekce ve Škole na tři hvězdy.', splneno: (s) => s.lekceCelkem > 0 && s.lekceTri >= s.lekceCelkem },
+  { id: 'vypravy', ikona: '🗺️', nazev: 'Velký průzkumník', popis: 'Dokonči všechny výpravy.', splneno: (s) => s.vypravyCelkem > 0 && s.vypravy >= s.vypravyCelkem, postup: (s) => [s.vypravy, s.vypravyCelkem] },
+  { id: 'foto', ikona: '📷', nazev: 'Bystré oko', popis: 'Ve fotokvízu se 10× trefi.', splneno: (s) => s.foto >= 10, postup: (s) => [s.foto, 10] },
+  { id: 'rekordy', ikona: '🏅', nazev: 'Lovec rekordů', popis: 'Najdi v kvízu 10 rekordů Země.', splneno: (s) => s.rekordy >= 10, postup: (s) => [s.rekordy, 10] },
+  { id: 'serie-3', ikona: '🔥', nazev: 'Tři dny v řadě', popis: 'Odpověz na otázku dne tři dny po sobě.', splneno: (s) => s.serie >= 3, postup: (s) => [s.serie, 3] },
+  { id: 'serie-7', ikona: '📅', nazev: 'Celý týden', popis: 'Odpověz na otázku dne sedm dní po sobě.', splneno: (s) => s.serie >= 7, postup: (s) => [s.serie, 7] },
+  { id: 'serie-30', ikona: '🌟', nazev: 'Měsíc v kuse', popis: 'Odpověz na otázku dne třicet dní po sobě.', splneno: (s) => s.serie >= 30, postup: (s) => [s.serie, 30] },
+  { id: 'lekce-5', ikona: '🎒', nazev: 'Pilný žák', popis: 'Dokonči pět lekcí ve Škole.', splneno: (s) => s.lekce >= 5, postup: (s) => [s.lekce, 5] },
+  { id: 'lekce-vse', ikona: '🎓', nazev: 'Jednička', popis: 'Dokonči všechny lekce ve Škole na tři hvězdy.', splneno: (s) => s.lekceCelkem > 0 && s.lekceTri >= s.lekceCelkem, postup: (s) => [s.lekceTri, s.lekceCelkem] },
   { id: 'pexeso', ikona: '🃏', nazev: 'Pexesák', popis: 'Dohraj pexeso.', splneno: (s) => s.hry.pexeso >= 1 },
-  { id: 'kvarteto', ikona: '🂡', nazev: 'Karetní mistr', popis: 'Poraz počítač v kvartetu států.', splneno: (s) => s.hry.kvarteto >= 1 },
+  { id: 'kvarteto', ikona: '🎴', nazev: 'Karetní mistr', popis: 'Poraz počítač v kvartetu států.', splneno: (s) => s.hry.kvarteto >= 1 },
   { id: 'skladacka', ikona: '🧩', nazev: 'Skladatel map', popis: 'Slož celou skládačku.', splneno: (s) => s.hry.skladacka >= 1 },
   { id: 'anglicky', ikona: '🔤', nazev: 'Angličtinář', popis: 'Získej 3 hvězdy v kvízu Anglicky.', splneno: (s) => !!s.kviz3.anglicky },
-  { id: 'hrady', ikona: '🏰', nazev: 'Kastelán', popis: 'Prohlédni si 10 hradů a zámků.', splneno: (s) => s.objev.hrad >= 10 },
-  { id: 'jidla', ikona: '🍽️', nazev: 'Gurmán', popis: 'Prohlédni si 10 jídel světa.', splneno: (s) => s.objev.jidlo >= 10 },
-  { id: 'svatky', ikona: '🎉', nazev: 'Znalec svátků', popis: 'Prohlédni si 10 svátků ve světě.', splneno: (s) => s.objev.svatek >= 10 },
-  { id: 'pravek', ikona: '🦕', nazev: 'Paleontolog', popis: 'Projdi všech 6 dob pravěké Země.', splneno: (s) => s.objev.pravek >= 6 },
+  { id: 'hrady', ikona: '🏰', nazev: 'Kastelán', popis: 'Prohlédni si 10 hradů a zámků.', splneno: (s) => s.objev.hrad >= 10, postup: (s) => [s.objev.hrad || 0, 10] },
+  { id: 'jidla', ikona: '🍽️', nazev: 'Gurmán', popis: 'Prohlédni si 10 jídel světa.', splneno: (s) => s.objev.jidlo >= 10, postup: (s) => [s.objev.jidlo || 0, 10] },
+  { id: 'svatky', ikona: '🎉', nazev: 'Znalec svátků', popis: 'Prohlédni si 10 svátků ve světě.', splneno: (s) => s.objev.svatek >= 10, postup: (s) => [s.objev.svatek || 0, 10] },
+  { id: 'svatky-kviz', ikona: '🎊', nazev: 'Oslavenec', popis: 'Získej 3 hvězdy v kvízu Svátky světa.', splneno: (s) => !!s.kviz3.svatky },
+  { id: 'jidla-kviz', ikona: '👨‍🍳', nazev: 'Šéfkuchař', popis: 'Získej 3 hvězdy v kvízu Jídla světa.', splneno: (s) => !!s.kviz3.jidla },
+  { id: 'hrady-30', ikona: '🛡️', nazev: 'Rytíř', popis: 'Prohlédni si 30 hradů a zámků.', splneno: (s) => s.objev.hrad >= 30, postup: (s) => [s.objev.hrad || 0, 30] },
+  { id: 'lekce-svetadily', ikona: '🗺️', nazev: 'Cestovatel po světadílech', popis: 'Dokonči ve Škole lekce Afrika, Asie, Amerika a Austrálie.', splneno: (s) => s.lekceSvetadily >= 4, postup: (s) => [s.lekceSvetadily, 4] },
+  { id: 'hry-vse', ikona: '🎲', nazev: 'Hráč', popis: 'Dohraj pexeso, poraz počítač v kvartetu a slož skládačku.', splneno: (s) => s.hry.pexeso >= 1 && s.hry.kvarteto >= 1 && s.hry.skladacka >= 1,
+    postup: (s) => [['pexeso', 'kvarteto', 'skladacka'].filter((x) => s.hry[x] >= 1).length, 3] },
+  { id: 'pravek', ikona: '🦕', nazev: 'Paleontolog', popis: 'Projdi všech 6 dob pravěké Země.', splneno: (s) => s.objev.pravek >= 6, postup: (s) => [s.objev.pravek || 0, 6] },
 ];
+const ZALOHA = 'globus-pas-zaloha'; // pas před posledním smazáním
 const PRAZDNY = () => ({ staty: {}, kraje: {}, vypravy: {}, kvizy3: 0, foto: 0, rekordy: 0, odznaky: {}, hry: {}, objev: {}, kviz3: {} });
 
 function nacti() {
@@ -73,6 +82,7 @@ export class Pas {
       kraje: Object.keys(this.d.kraje).length, kvizy3: this.d.kvizy3, foto: this.d.foto, rekordy: this.d.rekordy,
       vypravy: Object.keys(this.d.vypravy).length, vypravyCelkem: this.api.vypravyCelkem || 0, serie: this.api.serie?.() || 0,
       lekce: this.api.lekce?.()?.hotovo || 0, lekceTri: this.api.lekce?.()?.tri || 0, lekceCelkem: this.api.lekce?.()?.celkem || 0,
+      lekceSvetadily: this.api.lekce?.()?.svetadily || 0,
       hry: this.d.hry || {}, kviz3: this.d.kviz3 || {},
       objev: Object.fromEntries(Object.entries(this.d.objev || {}).map(([k, v]) => [k, Object.keys(v).length])),
     };
@@ -163,6 +173,8 @@ export class Pas {
     const info = this.api.info();
     const s = this.souhrn();
     const pocetOdznaku = ODZNAKY.filter((o) => this.d.odznaky[o.id]).length;
+    let zaloha = null;
+    try { zaloha = JSON.parse(localStorage.getItem(ZALOHA) || 'null'); } catch { /* soukromé okno */ }
     const radky = Object.entries(KONTINENTY).map(([k, [nazev, ikona]]) => {
       const c = s.kont[k] || { celkem: 0, objeveno: 0 };
       const razitka = Object.entries(info).filter(([, x]) => x.stat && x.kont === k)
@@ -186,10 +198,17 @@ export class Pas {
       h('div', { class: 'pas-telo' },
         h('section', { class: 'pas-odznaky' },
           h('h3', {}, 'Odznaky'),
-          h('div', { class: 'pas-odznaky-mrizka' }, ...ODZNAKY.map((o) => h('div', {
-            class: `pas-odznak${this.d.odznaky[o.id] ? ' ziskany' : ''}`, title: o.popis,
-          }, h('span', { class: 'pas-odznak-ikona', 'aria-hidden': 'true' }, this.d.odznaky[o.id] ? o.ikona : '🔒'),
-          h('strong', {}, o.nazev), h('small', {}, this.d.odznaky[o.id] ? `Získáno ${new Date(this.d.odznaky[o.id]).toLocaleDateString('cs-CZ')}` : o.popis))))),
+          h('div', { class: 'pas-odznaky-mrizka' }, ...ODZNAKY.map((o) => {
+            const ziskany = this.d.odznaky[o.id];
+            const [kolik, zKolika] = !ziskany && o.postup ? o.postup(s) : [0, 0];
+            return h('div', { class: `pas-odznak${ziskany ? ' ziskany' : ''}`, title: o.popis },
+              h('span', { class: 'pas-odznak-ikona', 'aria-hidden': 'true' }, ziskany ? o.ikona : '🔒'),
+              h('strong', {}, o.nazev), h('small', {}, ziskany ? `Získáno ${new Date(ziskany).toLocaleDateString('cs-CZ')}` : o.popis),
+              // Postup k odznaku („3 / 10“) – jen když už je aspoň kousek hotový a cíl je větší než 1.
+              zKolika > 1 && kolik > 0 ? h('span', { class: 'pas-odznak-postup', 'aria-label': `Hotovo ${Math.min(kolik, zKolika)} z ${zKolika}` },
+                h('span', { class: 'pas-prubeh' }, h('span', { style: `width:${Math.min(100, (kolik / zKolika) * 100)}%` })),
+                h('small', {}, `${Math.min(kolik, zKolika)} / ${zKolika}`)) : null);
+          }))),
         denik,
         ...radky,
         h('p', { class: 'pas-prenos' },
@@ -198,12 +217,22 @@ export class Pas {
         h('p', { class: 'pas-pata' },
           h('button', {
             type: 'button', class: 'odkaz-tlacitko', onclick: () => {
-              if (window.confirm('Opravdu smazat celý pas? Razítka i odznaky zmizí.')) {
+              if (window.confirm('Opravdu smazat celý pas? Razítka i odznaky zmizí. (Smazaný pas půjde ještě vrátit.)')) {
+                // Záloha – kdyby to bylo omylem (třeba sourozenec), jde pas vrátit tlačítkem níže.
+                try { localStorage.setItem(ZALOHA, JSON.stringify({ kdy: new Date().toISOString(), pas: this.d })); } catch { /* soukromé okno */ }
                 this.d = PRAZDNY();
                 this.uloz();
                 this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice });
               }
             },
-          }, 'Začít nový pas (smazat razítka)'))));
+          }, 'Začít nový pas (smazat razítka)'),
+          zaloha ? h('button', {
+            type: 'button', class: 'odkaz-tlacitko', onclick: () => {
+              this.d = { ...PRAZDNY(), ...zaloha.pas };
+              this.uloz();
+              try { localStorage.removeItem(ZALOHA); } catch { /* soukromé okno */ }
+              this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice });
+            },
+          }, `↶ Vrátit smazaný pas (${Object.keys(zaloha.pas?.staty || {}).length} razítek)`) : null)));
   }
 }

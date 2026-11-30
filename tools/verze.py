@@ -33,8 +33,8 @@ def main():
     if novy != text:
         styl.write_text(novy)
 
-    # Importy vlastních modulů – všude stejně, jinak by se modul načetl dvakrát.
-    vzor = re.compile(r"""(from\s+['"]\./)(%s)(\?v=[0-9a-f]+)?(['"])""" % '|'.join(re.escape(m) for m in MODULY))
+    # Importy vlastních modulů (i dynamické import('./…')) – všude stejně, jinak by se modul načetl dvakrát.
+    vzor = re.compile(r"""((?:from\s+|import\(\s*)['"]\./)(%s)(\?v=[0-9a-f]+)?(['"])""" % '|'.join(re.escape(m) for m in MODULY))
     for p in ASSETS.glob('*.js'):
         text = p.read_text()
         novy = vzor.sub(lambda m: f'{m[1]}{m[2]}?v={v}{m[4]}', text)
@@ -67,7 +67,7 @@ def service_worker(v):
     vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA]
     vse += [f'data/pravek/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'pravek').glob('*.json'), key=lambda p: -int(p.stem))]
     vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
-    vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.jpg'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
+    vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.webp'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
     sw = ROOT / 'sw.js'
     text = sw.read_text()
     seznam = lambda xs: '[\n' + ''.join(f"  '{x}',\n" for x in xs) + ']'  # noqa: E731

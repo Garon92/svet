@@ -8,7 +8,7 @@ Zdroje (volné dílo):
   Venuše  – NASA Magellan: Commons „Cylindrical Map of Venus.jpg“
   Jupiter – NASA Cassini: Commons „Jupiter Cylindrical Map - Dec 2000 PIA07782.jpg“
   Saturn, Uran a Neptun nemají pevný povrch – jejich pásy se kreslí podle barev ze snímků sond.
-Soubory patří do tools/zdroje/planety/ (mesic.tif, mars.jpg). Výstup: assets/planety/mesic.jpg a mars.jpg.
+Soubory patří do tools/zdroje/planety/ (mesic.tif, mars.jpg). Výstup: assets/planety/*.webp (WebP je o třetinu menší než JPEG – rychlejší načtení i menší offline úložiště).
 Spuštění: python3 tools/planety.py
 """
 from pathlib import Path
@@ -57,22 +57,22 @@ def plynny_obr(barvy, pasy, sum=0.06, seme=1):
 
 def main():
     CIL.mkdir(parents=True, exist_ok=True)
-    zdroje = (('mesic.tif', 'mesic.jpg'), ('mars.jpg', 'mars.jpg'), ('merkur.png', 'merkur.jpg'), ('venuse.jpg', 'venuse.jpg'), ('jupiter.jpg', 'jupiter.jpg'))
+    zdroje = (('mesic.tif', 'mesic.webp'), ('mars.jpg', 'mars.webp'), ('merkur.png', 'merkur.webp'), ('venuse.jpg', 'venuse.webp'), ('jupiter.jpg', 'jupiter.webp'))
     for vstup, vystup in zdroje:
         if not (ZDROJ / vstup).exists():
             print('chybí', vstup)
             continue
         obr = Image.open(ZDROJ / vstup)
         print(vstup, obr.size, obr.mode)
-        merkator(obr).save(CIL / vystup, quality=82, optimize=True, progressive=True)
+        merkator(obr).convert('RGB').save(CIL / vystup, 'WEBP', quality=80, method=6)
         print('  →', CIL / vystup, round((CIL / vystup).stat().st_size / 1024), 'kB')
     plyny = {
-        'saturn.jpg': ([(196, 164, 110), (226, 205, 160), (210, 184, 132), (236, 220, 180), (181, 150, 98)], [(9, 1, 0.3), (23, 0.5, 1.1), (41, 0.25, 2.0)]),
-        'uran.jpg': ([(135, 196, 204), (160, 214, 220), (148, 205, 212), (172, 222, 226)], [(5, 1, 0.2), (17, 0.25, 0.8)]),
-        'neptun.jpg': ([(48, 82, 186), (70, 110, 210), (58, 96, 200), (92, 132, 222), (40, 70, 170)], [(7, 1, 0.5), (19, 0.4, 1.7), (37, 0.2, 0.4)]),
+        'saturn.webp': ([(196, 164, 110), (226, 205, 160), (210, 184, 132), (236, 220, 180), (181, 150, 98)], [(9, 1, 0.3), (23, 0.5, 1.1), (41, 0.25, 2.0)]),
+        'uran.webp': ([(135, 196, 204), (160, 214, 220), (148, 205, 212), (172, 222, 226)], [(5, 1, 0.2), (17, 0.25, 0.8)]),
+        'neptun.webp': ([(48, 82, 186), (70, 110, 210), (58, 96, 200), (92, 132, 222), (40, 70, 170)], [(7, 1, 0.5), (19, 0.4, 1.7), (37, 0.2, 0.4)]),
     }
     for i, (vystup, (barvy, pasy)) in enumerate(plyny.items()):
-        merkator(plynny_obr(barvy, pasy, seme=i + 1)).save(CIL / vystup, quality=82, optimize=True, progressive=True)
+        merkator(plynny_obr(barvy, pasy, seme=i + 1)).convert('RGB').save(CIL / vystup, 'WEBP', quality=80, method=6)
         print('  →', CIL / vystup, round((CIL / vystup).stat().st_size / 1024), 'kB')
 
 

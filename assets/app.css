@@ -5,7 +5,7 @@
   --panel-svetly: rgba(255, 255, 255, 0.06);
   --cara: rgba(255, 255, 255, 0.1);
   --text: #e8eef6;
-  --text-tlumeny: #9aabc0;
+  --text-tlumeny: #b0bfd1;
   --akcent: #58c4ff;
   --akcent-tmavy: #1c8fd0;
   --zluta: #ffcf5a;
@@ -14,6 +14,7 @@
   --radius: 14px;
   --stin: 0 10px 30px rgba(0, 0, 0, 0.45);
   --okraj: 12px;
+  --pismo: 1; /* větší písmo (nápověda → Nastavení) přepne na 1.15 */
   color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
 }
@@ -36,7 +37,7 @@ body {
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
 svg { width: 20px; height: 20px; flex: none; }
 a { color: var(--akcent); }
 
@@ -51,7 +52,7 @@ a { color: var(--akcent); }
 
 .zavrit {
   width: 34px; height: 34px; border-radius: 50%; border: 0;
-  background: var(--panel-svetly); font-size: 22px; line-height: 1; color: var(--text-tlumeny);
+  background: var(--panel-svetly); font-size: calc(22px * var(--pismo)); line-height: 1; color: var(--text-tlumeny);
   display: grid; place-items: center; flex: none;
 }
 .zavrit:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); }
@@ -64,14 +65,14 @@ a { color: var(--akcent); }
 }
 .logo { display: flex; align-items: center; gap: 10px; }
 .logo-ikona { width: 34px; height: 34px; color: var(--akcent); }
-.logo h1 { margin: 0; font-size: 19px; letter-spacing: 0.01em; line-height: 1.1; }
-.logo p { margin: 0; font-size: 12.5px; color: var(--text-tlumeny); }
+.logo h1 { margin: 0; font-size: calc(19px * var(--pismo)); letter-spacing: 0.01em; line-height: 1.1; }
+.logo p { margin: 0; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 
 .hledani { position: relative; }
 .hledani-ikona { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-tlumeny); width: 18px; height: 18px; pointer-events: none; }
 #hledat {
   width: 100%; height: 42px; padding: 0 12px 0 38px; border-radius: 10px;
-  border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); font-size: 15px;
+  border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); font-size: calc(15px * var(--pismo));
 }
 #hledat::placeholder { color: #7d8ea3; }
 #hledat:focus { outline: none; border-color: var(--akcent); background: rgba(0, 0, 0, 0.4); }
@@ -83,7 +84,7 @@ a { color: var(--akcent); }
 .vysledky li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
 .vysledky li[aria-selected="true"], .vysledky li:hover { background: rgba(88, 196, 255, 0.15); }
 .vysledky .nazev { font-weight: 600; }
-.vysledky .druh { font-size: 12px; color: var(--text-tlumeny); text-align: right; }
+.vysledky .druh { font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); text-align: right; }
 .vysledky .prazdne { color: var(--text-tlumeny); cursor: default; }
 
 /* ------------------------------------------------------------------ vrstvy */
@@ -99,9 +100,9 @@ a { color: var(--akcent); }
 }
 .vrstvy.otevreny { display: block; }
 .vrstvy-hlava { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; }
-.vrstvy h2 { margin: 0; font-size: 16px; }
-.vrstvy h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
-.vrstvy .poznamka { margin: -2px 0 6px; font-size: 12px; color: var(--text-tlumeny); }
+.vrstvy h2 { margin: 0; font-size: calc(16px * var(--pismo)); }
+.vrstvy h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
+.vrstvy .poznamka { margin: -2px 0 6px; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
 
 .podklady { display: grid; gap: 6px; }
 .podklad { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
@@ -112,8 +113,8 @@ a { color: var(--akcent); }
 .podklad-nahled { width: 46px; height: 34px; border-radius: 7px; flex: none; background: #345 center / cover; border: 1px solid var(--cara); }
 .podklad-politicka { background: linear-gradient(135deg, #f6d7a7 0 30%, #cfe6b8 30% 52%, #a8d5f2 52% 62%, #f3c2c2 62% 100%); }
 .podklad-text { display: grid; line-height: 1.2; }
-.podklad-text strong { font-size: 14px; }
-.podklad-text small { font-size: 11.5px; color: var(--text-tlumeny); }
+.podklad-text strong { font-size: calc(14px * var(--pismo)); }
+.podklad-text small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); }
 
 .prepinac { display: flex; align-items: center; gap: 10px; padding: 7px 4px; cursor: pointer; border-radius: 8px; }
 .prepinac:hover { background: var(--panel-svetly); }
@@ -123,7 +124,7 @@ a { color: var(--akcent); }
 .prepinac input:checked + .prepinac-ui { background: var(--akcent-tmavy); }
 .prepinac input:checked + .prepinac-ui::after { transform: translateX(14px); }
 .prepinac input:focus-visible + .prepinac-ui { outline: 2px solid var(--akcent); outline-offset: 2px; }
-.prepinac-text { font-size: 14px; }
+.prepinac-text { font-size: calc(14px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ info panel */
 .info {
@@ -137,37 +138,37 @@ a { color: var(--akcent); }
 .info-ovladani > button { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
 .info-hlava { display: flex; gap: 12px; align-items: center; padding-right: 36px; }
 .vlajka { width: 64px; height: auto; max-height: 48px; object-fit: contain; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); flex: none; }
-.nadtitul { margin: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--akcent); }
-.info h2 { margin: 2px 0 0; font-size: 22px; line-height: 1.15; }
-.info .typ { margin: 4px 0 0; font-size: 12.5px; color: var(--text-tlumeny); }
+.nadtitul { margin: 0; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--akcent); }
+.info h2 { margin: 2px 0 0; font-size: calc(22px * var(--pismo)); line-height: 1.15; }
+.info .typ { margin: 4px 0 0; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 .fakta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }
 .fakta div { background: var(--panel-svetly); border-radius: 10px; padding: 8px 10px; }
-.fakta dt { font-size: 11px; color: var(--text-tlumeny); text-transform: uppercase; letter-spacing: 0.06em; }
-.fakta dd { margin: 2px 0 0; font-weight: 600; font-size: 14.5px; }
+.fakta dt { font-size: calc(11px * var(--pismo)); color: var(--text-tlumeny); text-transform: uppercase; letter-spacing: 0.06em; }
+.fakta dd { margin: 2px 0 0; font-weight: 600; font-size: calc(14.5px * var(--pismo)); }
 .fakta small { font-weight: 400; color: var(--text-tlumeny); }
-.wiki { font-size: 14px; line-height: 1.55; color: #d6e0ec; }
+.wiki { font-size: calc(14px * var(--pismo)); line-height: 1.55; color: #d6e0ec; }
 .wiki p { margin: 10px 0; }
 .wiki .nacitam { color: var(--text-tlumeny); font-style: italic; }
 .wiki-obrazek { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 12px; background: #000; }
 .odkaz { font-weight: 600; text-decoration: none; }
 .odkaz:hover { text-decoration: underline; }
 .odkaz-tlacitko { border: 0; background: none; padding: 0; color: var(--akcent); font-weight: 600; text-align: left; }
-.info .poznamka { color: var(--text-tlumeny); font-size: 13px; }
+.info .poznamka { color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); }
 .info-mapy { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cara); }
-.info-mapy p { margin: 0 0 8px; font-size: 13px; color: var(--text-tlumeny); }
+.info-mapy p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
-.stitek { border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+.stitek { border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 6px 12px; font-size: calc(13px * var(--pismo)); font-weight: 600; }
 .stitek:hover { border-color: var(--akcent); color: #fff; }
 .tlacitko-sekundarni {
   margin-top: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 10px;
-  padding: 9px 14px; font-weight: 600; font-size: 14px;
+  padding: 9px 14px; font-weight: 600; font-size: calc(14px * var(--pismo));
 }
 .tlacitko-sekundarni:hover { border-color: var(--akcent); }
 
 /* ------------------------------------------------------------------ dolní ovládání */
 .akce { position: fixed; left: var(--okraj); bottom: calc(var(--okraj) + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 8px; }
 .tlacitko-hlavni {
-  display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 18px 0 14px; font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 18px 0 14px; font-weight: 700; font-size: calc(15px * var(--pismo));
   background: linear-gradient(180deg, #2aa8f0, #1680c4); border-color: rgba(255, 255, 255, 0.25); color: #fff;
 }
 .tlacitko-hlavni:hover { filter: brightness(1.08); }
@@ -181,18 +182,18 @@ a { color: var(--akcent); }
 .stav {
   position: fixed; left: 50%; bottom: calc(var(--okraj) + 4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
   width: max-content; /* jinak by se kvůli left: 50 % na mobilu smrskla na půl obrazovky */
-  padding: 9px 16px; font-size: 13.5px; max-width: min(560px, calc(100vw - 2 * var(--okraj))); text-align: center; border-radius: 999px;
+  padding: 9px 16px; font-size: calc(13.5px * var(--pismo)); max-width: min(560px, calc(100vw - 2 * var(--okraj))); text-align: center; border-radius: 999px;
 }
 .tooltip {
   position: fixed; top: 0; left: 0; z-index: 7; pointer-events: none; padding: 5px 10px; border-radius: 8px;
-  background: rgba(0, 0, 0, 0.78); font-size: 13px; font-weight: 600; white-space: nowrap;
+  background: rgba(0, 0, 0, 0.78); font-size: calc(13px * var(--pismo)); font-weight: 600; white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ značky fotek */
 .znacka {
   width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; padding: 0;
   background: #223 center / cover no-repeat; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-  transition: transform 0.12s, z-index 0s; display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #111;
+  transition: transform 0.12s, z-index 0s; display: grid; place-items: center; font-weight: 800; font-size: calc(18px * var(--pismo)); color: #111;
 }
 .znacka:hover, .znacka:focus-visible { transform: scale(1.35); }
 .znacka-obal:hover, .znacka-obal:focus-within { z-index: 3; }
@@ -208,13 +209,13 @@ a { color: var(--akcent); }
 .dialog::backdrop { background: rgba(2, 5, 12, 0.7); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog-hlava { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 20px 22px 8px; }
-.dialog-hlava h2 { margin: 0 0 6px; font-size: 22px; }
-.dialog-hlava p { margin: 0; color: var(--text-tlumeny); font-size: 14px; line-height: 1.5; max-width: 760px; }
+.dialog-hlava h2 { margin: 0 0 6px; font-size: calc(22px * var(--pismo)); }
+.dialog-hlava p { margin: 0; color: var(--text-tlumeny); font-size: calc(14px * var(--pismo)); line-height: 1.5; max-width: 760px; }
 .dialog-hlava strong { color: var(--text); }
 .zalozky { display: flex; gap: 6px; padding: 10px 22px; overflow-x: auto; flex: none; scrollbar-width: thin; }
 .zalozka {
   border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 8px 14px;
-  font-weight: 600; font-size: 14px; white-space: nowrap;
+  font-weight: 600; font-size: calc(14px * var(--pismo)); white-space: nowrap;
 }
 .zalozka[aria-selected="true"] { background: var(--akcent-tmavy); border-color: var(--akcent); color: #fff; }
 .mapy-mrizka {
@@ -225,33 +226,33 @@ a { color: var(--akcent); }
 .mapa-nahled { position: relative; border: 0; padding: 0; background: #0a0f1a; display: block; aspect-ratio: 3 / 2; }
 .mapa-nahled img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s; }
 .mapa-nahled:hover img { transform: scale(1.04); }
-.novinka { position: absolute; top: 8px; left: 8px; background: var(--zluta); color: #222; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 999px; }
+.novinka { position: absolute; top: 8px; left: 8px; background: var(--zluta); color: #222; font-size: calc(11px * var(--pismo)); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 999px; }
 .mapa-text { padding: 10px 12px 4px; flex: 1; }
-.mapa-text h4 { margin: 0 0 4px; font-size: 15.5px; }
-.mapa-text p { margin: 0 0 4px; font-size: 13px; color: #c3cfdc; line-height: 1.4; }
-.mapa-text .meta { color: var(--text-tlumeny); font-size: 12px; }
+.mapa-text h4 { margin: 0 0 4px; font-size: calc(15.5px * var(--pismo)); }
+.mapa-text p { margin: 0 0 4px; font-size: calc(13px * var(--pismo)); color: #c3cfdc; line-height: 1.4; }
+.mapa-text .meta { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .mapa-tlacitka { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 12px; }
 .tlacitko-stahnout {
-  display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 13.5px;
+  display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: calc(13.5px * var(--pismo));
   padding: 8px 12px; border-radius: 9px; background: var(--akcent-tmavy); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2);
 }
-.tlacitko-stahnout::before { content: "⤓"; font-size: 15px; }
+.tlacitko-stahnout::before { content: "⤓"; font-size: calc(15px * var(--pismo)); }
 .tlacitko-stahnout:hover { filter: brightness(1.12); }
 .tlacitko-stahnout.druhotne { background: transparent; color: var(--text); border-color: var(--cara); }
 .tlacitko-stahnout.druhotne:hover { border-color: var(--akcent); }
 .dialog-pata { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 22px 18px; border-top: 1px solid var(--cara); }
 .dialog-pata .tlacitko-sekundarni { margin: 0; }
-.dialog-pata p { margin: 0; font-size: 12px; color: var(--text-tlumeny); }
+.dialog-pata p { margin: 0; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
 
 .dialog-foto { width: min(1000px, calc(100vw - 24px)); }
 .dialog-foto > form { position: absolute; top: 10px; right: 10px; z-index: 2; }
 .dialog-foto figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
 .dialog-foto img { width: 100%; max-height: calc(100vh - 260px); object-fit: contain; background: #000; display: block; border-radius: 18px 18px 0 0; }
 .dialog-foto figcaption { padding: 14px 20px 18px; }
-.dialog-foto h3 { margin: 0 0 4px; font-size: 18px; padding-right: 40px; }
-.dialog-foto p { margin: 4px 0; font-size: 14px; color: #c9d4e1; line-height: 1.5; }
+.dialog-foto h3 { margin: 0 0 4px; font-size: calc(18px * var(--pismo)); padding-right: 40px; }
+.dialog-foto p { margin: 4px 0; font-size: calc(14px * var(--pismo)); color: #c9d4e1; line-height: 1.5; }
 .dialog-foto .latinsky { font-style: italic; color: var(--text-tlumeny); }
-.dialog-foto .autor { font-size: 12.5px; color: var(--text-tlumeny); }
+.dialog-foto .autor { font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 .dialog-foto .mapa-tlacitka { padding: 8px 0 0; }
 #foto-obsah { overflow: auto; }
 
@@ -263,10 +264,10 @@ a { color: var(--akcent); }
 .maplibregl-ctrl-group button:hover { background: rgba(255, 255, 255, 0.08) !important; }
 .maplibregl-ctrl-bottom-right { bottom: env(safe-area-inset-bottom); }
 .maplibregl-ctrl-bottom-right .maplibregl-ctrl { margin: 0 var(--okraj) 10px 0; }
-.maplibregl-ctrl-attrib { background: rgba(10, 16, 28, 0.75) !important; color: #b7c4d4; font-size: 11px; }
+.maplibregl-ctrl-attrib { background: rgba(10, 16, 28, 0.75) !important; color: #b7c4d4; font-size: calc(11px * var(--pismo)); }
 .maplibregl-ctrl-attrib a { color: #d9e6f5 !important; }
 .maplibregl-ctrl-attrib-button { filter: invert(1); }
-.maplibregl-ctrl-scale { background: rgba(10, 16, 28, 0.6); color: #dbe6f3; border-color: #dbe6f3; font-size: 11px; }
+.maplibregl-ctrl-scale { background: rgba(10, 16, 28, 0.6); color: #dbe6f3; border-color: #dbe6f3; font-size: calc(11px * var(--pismo)); }
 .maplibregl-ctrl-bottom-left { bottom: calc(var(--okraj) + 56px + env(safe-area-inset-bottom)); }
 
 .chyba-webgl { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; gap: 4px; color: var(--text); }
@@ -280,14 +281,14 @@ a { color: var(--akcent); }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:not(:first-of-type) { display: none; }
   .stav { bottom: calc(var(--okraj) + 60px + env(safe-area-inset-bottom)); border-radius: 14px; }
   .dialog-hlava { padding: 16px 16px 6px; }
-  .dialog-hlava h2 { font-size: 19px; }
+  .dialog-hlava h2 { font-size: calc(19px * var(--pismo)); }
   .zalozky, .mapy-mrizka, .dialog-pata { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 520px) {
   :root { --okraj: 10px; }
   .hlavicka { width: calc(100vw - 2 * var(--okraj) - 60px); padding: 10px; gap: 8px; }
   .logo p { display: none; }
-  .logo h1 { font-size: 17px; }
+  .logo h1 { font-size: calc(17px * var(--pismo)); }
   .logo-ikona { width: 28px; height: 28px; }
   .tlacitko-vrstvy span { display: none; }
   .tlacitko-vrstvy { width: 46px; padding: 0; justify-content: center; }
@@ -301,52 +302,52 @@ a { color: var(--akcent); }
 
 /* ------------------------------------------------------------------ kvíz */
 .tlacitko-kviz {
-  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: calc(15px * var(--pismo));
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
 body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.45), var(--stin); }
-.kviz h2 { margin: 2px 0 12px; font-size: 22px; line-height: 1.2; padding-right: 36px; }
-.kviz h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
+.kviz h2 { margin: 2px 0 12px; font-size: calc(22px * var(--pismo)); line-height: 1.2; padding-right: 36px; }
+.kviz h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .kviz > .zavrit { position: absolute; top: 10px; right: 10px; }
 .kviz-volby { display: flex; flex-wrap: wrap; gap: 6px; }
 .kviz-volba {
   border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 10px; padding: 8px 12px;
-  font-size: 13.5px; font-weight: 600; text-align: left;
+  font-size: calc(13.5px * var(--pismo)); font-weight: 600; text-align: left;
 }
 .kviz-volba span { display: grid; gap: 2px; }
-.kviz-volba small { font-weight: 400; color: var(--text-tlumeny); font-size: 12px; }
+.kviz-volba small { font-weight: 400; color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .kviz-volby-rezim .kviz-volba { flex: 1 1 140px; }
 .kviz-volba[aria-checked="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.14); }
 .kviz-volba:hover { border-color: rgba(255, 207, 90, 0.7); }
-.kviz-info { color: var(--text-tlumeny); font-size: 13px; margin: 14px 0 4px; }
+.kviz-info { color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); margin: 14px 0 4px; }
 .tlacitko-start {
-  margin-top: 10px; border: 0; border-radius: 11px; padding: 11px 18px; font-weight: 800; font-size: 15px;
+  margin-top: 10px; border: 0; border-radius: 11px; padding: 11px 18px; font-weight: 800; font-size: calc(15px * var(--pismo));
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; box-shadow: 0 4px 14px rgba(240, 169, 42, 0.3);
 }
 .tlacitko-start:hover { filter: brightness(1.06); }
-.kviz-hlava { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-tlumeny); padding-right: 40px; }
+.kviz-hlava { display: flex; justify-content: space-between; align-items: center; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); padding-right: 40px; }
 .kviz-body { color: var(--zluta); font-weight: 800; }
 .kviz-prubeh { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); margin: 8px 40px 12px 0; overflow: hidden; }
 .kviz-prubeh span { display: block; height: 100%; background: var(--zluta); transition: width 0.3s; }
 .kviz-ukol { display: flex; gap: 12px; align-items: center; }
-.kviz-ukol h2 { margin: 2px 0 0; font-size: 26px; }
-.kviz-zprava { font-size: 14.5px; line-height: 1.5; color: #d6e0ec; min-height: 2.6em; margin: 12px 0 4px; }
+.kviz-ukol h2 { margin: 2px 0 0; font-size: calc(26px * var(--pismo)); }
+.kviz-zprava { font-size: calc(14.5px * var(--pismo)); line-height: 1.5; color: #d6e0ec; min-height: 2.6em; margin: 12px 0 4px; }
 .kviz-ok { color: var(--zelena); }
 .kviz-tlacitka { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .kviz-tlacitka .tlacitko-sekundarni { margin-top: 10px; }
 .kviz-moznosti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .kviz-moznost {
   border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 11px; padding: 12px 10px;
-  font-weight: 700; font-size: 14.5px; min-height: 52px;
+  font-weight: 700; font-size: calc(14.5px * var(--pismo)); min-height: 52px;
 }
 .kviz-moznost:hover:not(:disabled) { border-color: var(--zluta); }
 .kviz-moznost:disabled { cursor: default; opacity: 0.7; }
 .kviz-moznost.ok { background: rgba(47, 191, 99, 0.25); border-color: var(--zelena); opacity: 1; }
 .kviz-moznost.spatne { background: rgba(255, 90, 74, 0.22); border-color: var(--cervena); opacity: 1; }
-.kviz-hvezdy { font-size: 34px; letter-spacing: 6px; color: var(--zluta); margin: 0 0 4px; }
+.kviz-hvezdy { font-size: calc(34px * var(--pismo)); letter-spacing: 6px; color: var(--zluta); margin: 0 0 4px; }
 .kviz-chyby { margin: 12px 0 4px; }
-.kviz-chyby p { margin: 0 0 8px; font-size: 13px; color: var(--text-tlumeny); }
+.kviz-chyby p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .kviz-pulz-obal { pointer-events: none; }
 .kviz-pulz { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #ffc531; box-shadow: 0 0 0 0 rgba(255, 197, 49, 0.7); animation: pulz 1.6s ease-out infinite; pointer-events: none; }
 @keyframes pulz {
@@ -358,35 +359,35 @@ body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.4
 body.kviz-otevreny .stav { display: none; }
 @media (max-width: 899px) {
   .kviz { max-height: 46vh; }
-  .kviz h2 { font-size: 19px; margin-bottom: 8px; }
-  .kviz-ukol h2 { font-size: 21px; }
+  .kviz h2 { font-size: calc(19px * var(--pismo)); margin-bottom: 8px; }
+  .kviz-ukol h2 { font-size: calc(21px * var(--pismo)); }
   body.kviz-otevreny .akce { display: none; }
 }
 
 /* ------------------------------------------------------------------ předčítání */
 .tlacitko-hlas {
   display: none; margin-left: 8px; border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px;
-  width: 30px; height: 30px; font-size: 15px; line-height: 1; vertical-align: middle; padding: 0;
+  width: 30px; height: 30px; font-size: calc(15px * var(--pismo)); line-height: 1; vertical-align: middle; padding: 0;
 }
 body.hlas-ok .tlacitko-hlas { display: inline-grid; place-items: center; }
 .tlacitko-hlas:hover { border-color: var(--akcent); }
 
 /* ------------------------------------------------------------------ karta: doplňky */
 .fakta .siroky { grid-column: 1 / -1; }
-.srovnani { margin: 8px 0 4px; font-size: 13.5px; line-height: 1.45; color: #d6e0ec; background: rgba(88, 196, 255, 0.09); border-radius: 10px; padding: 8px 10px; }
+.srovnani { margin: 8px 0 4px; font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: #d6e0ec; background: rgba(88, 196, 255, 0.09); border-radius: 10px; padding: 8px 10px; }
 .sousede { margin: 10px 0 4px; }
-.sousede > p { margin: 0 0 6px; font-size: 13px; color: var(--text-tlumeny); }
+.sousede > p { margin: 0 0 6px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .hymna { margin: 10px 0 4px; padding: 10px; border-radius: 10px; background: var(--panel-svetly); }
-.hymna p { margin: 0 0 6px; font-size: 13.5px; }
+.hymna p { margin: 0 0 6px; font-size: calc(13.5px * var(--pismo)); }
 .hymna audio { width: 100%; height: 36px; display: block; margin-bottom: 4px; }
-.odkaz.maly { font-size: 12px; font-weight: 500; }
+.odkaz.maly { font-size: calc(12px * var(--pismo)); font-weight: 500; }
 .info-foto { width: 100%; max-height: 240px; object-fit: cover; border-radius: 10px; margin-top: 12px; background: #000; display: block; }
-.varovani { background: rgba(255, 90, 74, 0.18); border: 1px solid rgba(255, 90, 74, 0.5); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; }
+.varovani { background: rgba(255, 90, 74, 0.18); border: 1px solid rgba(255, 90, 74, 0.5); border-radius: 10px; padding: 8px 10px; font-size: calc(13.5px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ kvíz: doplňky */
 .vlajka-velka { width: 120px; max-height: 84px; }
-.kviz-napoveda { margin: 2px 0 0; font-size: 13px; color: var(--text-tlumeny); }
-.kviz-prepinac { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13.5px; cursor: pointer; }
+.kviz-napoveda { margin: 2px 0 0; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
+.kviz-prepinac { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: calc(13.5px * var(--pismo)); cursor: pointer; }
 .kviz .stitek { cursor: pointer; }
 .tlacitko-start:disabled { opacity: 0.6; cursor: progress; }
 body.kviz-otevreny .znacka-obal { display: none; }
@@ -396,14 +397,14 @@ body.kviz-otevreny .znacka-obal { display: none; }
 .tisk-telo { display: grid; grid-template-columns: 290px 1fr; gap: 18px; padding: 8px 22px 12px; overflow: auto; min-height: 0; flex: 1 1 auto; }
 .tisk-volby { display: grid; gap: 10px; align-content: start; }
 .tisk-skupina { border: 1px solid var(--cara); border-radius: 12px; padding: 6px 12px 10px; margin: 0; }
-.tisk-skupina legend { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tlumeny); padding: 0 4px; }
-.tisk-volba { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: 14px; cursor: pointer; }
+.tisk-skupina legend { font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tlumeny); padding: 0 4px; }
+.tisk-volba { display: flex; align-items: center; gap: 6px; padding: 3px 0; font-size: calc(14px * var(--pismo)); cursor: pointer; }
 .tisk-volba input { accent-color: var(--zluta); }
-.tisk-nadpis { width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); padding: 0 10px; font-size: 14.5px; }
+.tisk-nadpis { width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); padding: 0 10px; font-size: calc(14.5px * var(--pismo)); }
 .tisk-nadpis:focus { outline: none; border-color: var(--akcent); }
 .tisk-nahled { display: grid; gap: 8px; align-content: start; }
 .tisk-nahled canvas { width: 100%; height: auto; aspect-ratio: 3508 / 2480; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4); }
-.tisk-stav { margin: 0; font-size: 13px; color: var(--text-tlumeny); min-height: 1.4em; }
+.tisk-stav { margin: 0; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); min-height: 1.4em; }
 .dialog-pata-tlacitka { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .dialog-pata .tlacitko-start { margin: 0; }
 @media (max-width: 899px) {
@@ -415,7 +416,7 @@ body.kviz-otevreny .znacka-obal { display: none; }
 .nastroje { display: flex; gap: 6px; }
 .nastroj {
   flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 8px;
-  border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 10px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 10px; font-size: calc(13px * var(--pismo)); font-weight: 600;
 }
 .nastroj svg { width: 18px; height: 18px; }
 .nastroj:hover { border-color: var(--akcent); }
@@ -429,30 +430,32 @@ body.kviz-otevreny .znacka-obal { display: none; }
 .info-tlacitka .tlacitko-sekundarni { margin-top: 12px; }
 .krajina-barva { width: 26px; height: 26px; border-radius: 7px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); display: inline-block; }
 .legenda { display: grid; gap: 2px; margin: 2px 0 8px 44px; }
-.legenda-polozka { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 3px 4px; border-radius: 6px; font-size: 12.5px; text-align: left; }
+.legenda-polozka { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 3px 4px; border-radius: 6px; font-size: calc(12.5px * var(--pismo)); text-align: left; }
 .legenda-polozka:hover { background: var(--panel-svetly); }
 .legenda .krajina-barva { width: 16px; height: 16px; border-radius: 4px; }
 .offline { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--cara); }
 .offline .tlacitko-sekundarni { margin-top: 4px; width: 100%; }
 body.offline .logo p::after { content: " · bez internetu"; color: var(--zluta); }
+/* Bez internetu: odznak u názvu – vidět i na telefonu, kde se podtitulek schovává. */
+body.offline .logo h1::after { content: "📴"; display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: rgba(255, 207, 90, 0.22); font-size: 0.72em; vertical-align: 0.15em; }
 
 /* ------------------------------------------------------------------ výpravy */
-.vyprava-uvod { color: #d6e0ec; font-size: 14px; line-height: 1.5; margin: 0 0 10px; }
+.vyprava-uvod { color: #d6e0ec; font-size: calc(14px * var(--pismo)); line-height: 1.5; margin: 0 0 10px; }
 .vypravy-seznam { display: grid; gap: 8px; }
 .vyprava-karta {
   display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px;
   border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 12px;
 }
 .vyprava-karta:hover { border-color: var(--zluta); }
-.vyprava-ikona { font-size: 30px; line-height: 1; flex: none; }
+.vyprava-ikona { font-size: calc(30px * var(--pismo)); line-height: 1; flex: none; }
 .vyprava-text { display: grid; gap: 2px; }
-.vyprava-text strong { font-size: 15px; }
-.vyprava-text small { color: var(--text-tlumeny); font-size: 12.5px; line-height: 1.35; }
+.vyprava-text strong { font-size: calc(15px * var(--pismo)); }
+.vyprava-text small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); line-height: 1.35; }
 .vyprava-foto img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; display: block; margin: 6px 0 2px; background: #000; }
-.vyprava-krok-text { font-size: 15px; line-height: 1.55; color: #e3eaf3; }
+.vyprava-krok-text { font-size: calc(15px * var(--pismo)); line-height: 1.55; color: #e3eaf3; }
 .vyprava-ovladani { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .vyprava-ovladani .tlacitko-sekundarni, .vyprava-ovladani .tlacitko-start { margin-top: 4px; }
-.vyprava-zpet { margin-top: 12px; font-size: 13px; }
+.vyprava-zpet { margin-top: 12px; font-size: calc(13px * var(--pismo)); }
 body.vyprava-otevrena .stav { display: none; }
 @media (max-width: 899px) {
   .vyprava { max-height: 50vh; }
@@ -462,29 +465,29 @@ body.vyprava-otevrena .stav { display: none; }
 
 /* ------------------------------------------------------------------ kvíz: doplňky 2 */
 .kviz-foto { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; display: block; margin: 0 0 10px; background: #000; }
-.kviz-ikona { font-size: 40px; line-height: 1; flex: none; }
+.kviz-ikona { font-size: calc(40px * var(--pismo)); line-height: 1; flex: none; }
 /* Obrysy států, hymny a stopovačka */
 .kviz-ukol-sloupec { flex-direction: column; align-items: stretch; }
 .kviz-silueta { display: block; flex: none; width: 100%; height: clamp(110px, 22vh, 180px); margin: 2px 0 4px; }
 .kviz-silueta path { fill: #ffd45c; stroke: #fff3c4; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45)); }
 .kviz-hymna { width: 100%; height: 44px; margin: 2px 0 6px; }
 .stopy-seznam { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 6px; }
-.stopy-seznam li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--cara); font-size: 15px; font-weight: 650; }
-.stopy-seznam li small { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-tlumeny); text-transform: uppercase; letter-spacing: 0.04em; }
+.stopy-seznam li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--cara); font-size: calc(15px * var(--pismo)); font-weight: 650; }
+.stopy-seznam li small { display: block; font-size: calc(11.5px * var(--pismo)); font-weight: 600; color: var(--text-tlumeny); text-transform: uppercase; letter-spacing: 0.04em; }
 .stopy-seznam li.nova { animation: nova-stopa 0.6s ease-out; border-color: rgba(255, 176, 46, 0.7); }
-.stopa-ikona { font-size: 22px; flex: none; width: 28px; text-align: center; }
+.stopa-ikona { font-size: calc(22px * var(--pismo)); flex: none; width: 28px; text-align: center; }
 @keyframes nova-stopa { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .papousek-obal { pointer-events: none; }
-.papousek { font-size: 34px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); animation: papousek 1.8s ease-in-out infinite; }
+.papousek { font-size: calc(34px * var(--pismo)); line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6)); animation: papousek 1.8s ease-in-out infinite; }
 @keyframes papousek { 50% { transform: translateY(-6px) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .papousek, .stopy-seznam li.nova { animation: none; } }
 .kviz-vyzva { font-weight: 700; color: var(--zluta); }
 .tlacitko-vyzva {
   margin-top: 12px; width: 100%; border: 1px dashed rgba(255, 207, 90, 0.6); background: rgba(255, 207, 90, 0.08);
-  border-radius: 11px; padding: 10px 14px; font-weight: 700; font-size: 14px; color: var(--zluta);
+  border-radius: 11px; padding: 10px 14px; font-weight: 700; font-size: calc(14px * var(--pismo)); color: var(--zluta);
 }
 .tlacitko-vyzva:hover { background: rgba(255, 207, 90, 0.16); }
-.kviz-odkaz { width: 100%; margin-top: 4px; height: 34px; border-radius: 8px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.3); padding: 0 8px; font-size: 12px; }
+.kviz-odkaz { width: 100%; margin-top: 4px; height: 34px; border-radius: 8px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.3); padding: 0 8px; font-size: calc(12px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ stroj času */
 .cas-panel {
@@ -492,14 +495,14 @@ body.vyprava-otevrena .stav { display: none; }
   width: min(560px, calc(100vw - 2 * var(--okraj))); padding: 10px 14px 12px;
 }
 .cas-hlava { display: flex; align-items: center; gap: 10px; }
-.cas-hlava span { flex: 1; font-size: 13px; color: var(--text-tlumeny); }
-.cas-hlava .zavrit { width: 28px; height: 28px; font-size: 18px; }
-.cas-posuvnik { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-tlumeny); margin-top: 6px; }
+.cas-hlava span { flex: 1; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
+.cas-hlava .zavrit { width: 28px; height: 28px; font-size: calc(18px * var(--pismo)); }
+.cas-posuvnik { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); margin-top: 6px; }
 .cas-posuvnik input { width: 100%; accent-color: var(--zluta); }
 .cas-tlacitka { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.cas-tlacitka button { border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600; }
+.cas-tlacitka button { border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 5px 10px; font-size: calc(12.5px * var(--pismo)); font-weight: 600; }
 .cas-tlacitka button:hover { border-color: var(--zluta); }
-.cas-info { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: #d6e0ec; }
+.cas-info { margin: 8px 0 0; font-size: calc(13px * var(--pismo)); line-height: 1.45; color: #d6e0ec; }
 body.kviz-otevreny .cas-panel, body.vyprava-otevrena .cas-panel { display: none; }
 @media (max-width: 899px) {
   .cas-panel { bottom: calc(var(--okraj) + 60px + env(safe-area-inset-bottom)); }
@@ -510,12 +513,12 @@ body.kviz-otevreny .cas-panel, body.vyprava-otevrena .cas-panel { display: none;
 .porovnani-lista {
   position: fixed; top: var(--okraj); left: 50%; transform: translateX(-50%); z-index: 6;
   display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; width: max-content; max-width: min(560px, calc(100vw - 2 * var(--okraj)));
-  font-size: 13.5px; border-color: rgba(255, 159, 28, 0.6);
+  font-size: calc(13.5px * var(--pismo)); border-color: rgba(255, 159, 28, 0.6);
 }
 .porovnani-lista .tlacitko-sekundarni { margin: 0; flex: none; }
 .oznameni {
   position: fixed; top: calc(var(--okraj) + 4px); left: 50%; z-index: 20; transform: translateX(-50%);
-  background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; font-weight: 800; font-size: 15px;
+  background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; font-weight: 800; font-size: calc(15px * var(--pismo));
   padding: 10px 18px; border-radius: 999px; box-shadow: var(--stin); width: max-content; max-width: calc(100vw - 24px); text-align: center;
 }
 .oznameni.vidim { animation: oznameni 0.5s ease-out; }
@@ -528,14 +531,14 @@ body.kviz-otevreny .cas-panel, body.vyprava-otevrena .cas-panel { display: none;
 .dialog-pas { width: min(980px, calc(100vw - 24px)); }
 #pas-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .pas-telo { overflow: auto; padding: 4px 22px 18px; }
-.pas-telo h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 6px; font-size: 15px; }
-.pas-pocet { font-size: 13px; color: var(--text-tlumeny); font-weight: 600; }
+.pas-telo h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 6px; font-size: calc(15px * var(--pismo)); }
+.pas-pocet { font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); font-weight: 600; }
 .pas-prubeh { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 8px; }
 .pas-prubeh span { display: block; height: 100%; background: linear-gradient(90deg, #58c4ff, #5fd48a); }
 .pas-razitka { display: flex; flex-wrap: wrap; gap: 6px; }
 .pas-razitko {
   width: 44px; height: 32px; border-radius: 6px; border: 1px solid var(--cara); background: var(--panel-svetly); padding: 0;
-  display: grid; place-items: center; overflow: hidden; font-size: 13px; color: var(--text-tlumeny);
+  display: grid; place-items: center; overflow: hidden; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny);
 }
 .pas-razitko img { width: 100%; height: 100%; object-fit: cover; }
 button.pas-razitko:hover { outline: 2px solid var(--akcent); }
@@ -543,70 +546,70 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .pas-odznaky-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .pas-odznak { display: grid; gap: 2px; padding: 10px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); opacity: 0.55; }
 .pas-odznak.ziskany { opacity: 1; border-color: rgba(255, 207, 90, 0.6); background: rgba(255, 207, 90, 0.1); }
-.pas-odznak-ikona { font-size: 28px; line-height: 1.1; }
-.pas-odznak strong { font-size: 13.5px; }
-.pas-odznak small { font-size: 11.5px; color: var(--text-tlumeny); line-height: 1.3; }
-.pas-pata { margin-top: 18px; font-size: 12.5px; }
+.pas-odznak-ikona { font-size: calc(28px * var(--pismo)); line-height: 1.1; }
+.pas-odznak strong { font-size: calc(13.5px * var(--pismo)); }
+.pas-odznak small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.3; }
+.pas-pata { margin-top: 18px; font-size: calc(12.5px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ otázka dne */
 .den-tlacitko {
   margin-left: auto; position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
-  border-radius: 999px; border: 1px solid rgba(255, 207, 90, 0.5); background: rgba(255, 207, 90, 0.1); font-size: 13px; font-weight: 700;
+  border-radius: 999px; border: 1px solid rgba(255, 207, 90, 0.5); background: rgba(255, 207, 90, 0.1); font-size: calc(13px * var(--pismo)); font-weight: 700;
 }
 .den-tlacitko:hover { border-color: var(--zluta); }
-.den-serie { font-size: 12.5px; color: var(--zluta); }
+.den-serie { font-size: calc(12.5px * var(--pismo)); color: var(--zluta); }
 .den-tecka { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--cervena); box-shadow: 0 0 0 2px var(--panel-plny); }
 @media (max-width: 520px) { .den-popisek { display: none; } }
 .dialog-den { width: min(540px, calc(100vw - 24px)); }
 .den-telo { padding: 4px 22px 22px; overflow: auto; }
-.den-otazka { font-size: 21px; margin: 6px 0 14px; line-height: 1.3; }
+.den-otazka { font-size: calc(21px * var(--pismo)); margin: 6px 0 14px; line-height: 1.3; }
 .den-vlajka { display: block; margin: 8px auto 6px; }
-.den-zprava { font-size: 15px; line-height: 1.45; margin: 12px 0 8px; }
+.den-zprava { font-size: calc(15px * var(--pismo)); line-height: 1.45; margin: 12px 0 8px; }
 .dialog-hlava .den-serie-text { color: var(--zluta); font-weight: 650; }
 .kviz-moznosti.dve { grid-template-columns: 1fr 1fr; }
 
 /* ------------------------------------------------------------------ počasí a podnebí */
 .podnebi:empty { display: none; }
 .podnebi { margin: 14px 0 6px; padding: 12px 12px 6px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
-.podnebi h3 { margin: 0 0 6px; font-size: 15px; }
-.pocasi-ted { margin: 0 0 6px; font-size: 14.5px; display: flex; align-items: center; gap: 6px; }
+.podnebi h3 { margin: 0 0 6px; font-size: calc(15px * var(--pismo)); }
+.pocasi-ted { margin: 0 0 6px; font-size: calc(14.5px * var(--pismo)); display: flex; align-items: center; gap: 6px; }
 .pocasi-ted:empty { display: none; }
-.pocasi-ikona { font-size: 22px; }
-.podnebi-typ { margin: 0 0 4px; font-size: 13.5px; color: var(--text-tlumeny); }
+.pocasi-ikona { font-size: calc(22px * var(--pismo)); }
+.podnebi-typ { margin: 0 0 4px; font-size: calc(13.5px * var(--pismo)); color: var(--text-tlumeny); }
 .podnebi-typ strong { color: var(--text); }
 .diagram-podnebi { display: block; width: 100%; height: auto; margin: 4px 0 2px; }
 .diagram-podnebi .mriz { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
 .diagram-podnebi .mriz.nula { stroke: rgba(255, 255, 255, 0.35); stroke-dasharray: 3 3; }
-.diagram-podnebi .osa-t { fill: #ff9a8a; font-size: 10px; }
-.diagram-podnebi .osa-p { fill: #7fd3ff; font-size: 10px; }
-.diagram-podnebi .mesic { fill: var(--text-tlumeny); font-size: 10.5px; font-weight: 700; }
+.diagram-podnebi .osa-t { fill: #ff9a8a; font-size: calc(10px * var(--pismo)); }
+.diagram-podnebi .osa-p { fill: #7fd3ff; font-size: calc(10px * var(--pismo)); }
+.diagram-podnebi .mesic { fill: var(--text-tlumeny); font-size: calc(10.5px * var(--pismo)); font-weight: 700; }
 .diagram-podnebi .sloupec { fill: rgba(88, 196, 255, 0.55); }
 .diagram-podnebi .teplota { fill: none; stroke: #ff6b5a; stroke-width: 2.5; stroke-linejoin: round; }
 .diagram-podnebi .teplota-bod { fill: #ff6b5a; stroke: #1a1010; stroke-width: 1; }
-.podnebi-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 4px; font-size: 12px; color: var(--text-tlumeny); }
+.podnebi-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 4px; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
 .podnebi-legenda .leg-p::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: rgba(88, 196, 255, 0.7); margin-right: 5px; }
 .podnebi-legenda .leg-t::before { content: ''; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: #ff6b5a; margin-right: 5px; vertical-align: middle; }
 
 /* ------------------------------------------------------------------ mapy minulosti */
 .dejiny-panel { width: min(640px, calc(100vw - 2 * var(--okraj))); }
 .dejiny-ery { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 6px; }
-.dejiny-era { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: 12.5px; font-weight: 700; }
+.dejiny-era { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: calc(12.5px * var(--pismo)); font-weight: 700; }
 .dejiny-era[aria-checked="true"] { background: rgba(255, 207, 90, 0.2); border-color: var(--zluta); color: var(--zluta); }
-.dejiny-text { margin: 4px 0 8px; font-size: 14px; line-height: 1.5; }
+.dejiny-text { margin: 4px 0 8px; font-size: calc(14px * var(--pismo)); line-height: 1.5; }
 .dejiny-ovladani { display: flex; flex-wrap: wrap; gap: 6px; }
 .dejiny-ovladani .tlacitko-sekundarni { margin: 0; }
-.dejiny-zdroj { margin: 8px 0 0; font-size: 11px; color: var(--text-tlumeny); }
-.vypravy-nadpis { margin: 14px 0 6px; font-size: 15px; }
+.dejiny-zdroj { margin: 8px 0 0; font-size: calc(11px * var(--pismo)); color: var(--text-tlumeny); }
+.vypravy-nadpis { margin: 14px 0 6px; font-size: calc(15px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ Měsíc a Mars */
 .planeta-fakta { margin: 4px 0 8px; }
 .planeta-mista { margin: 6px 0 2px; max-height: 128px; overflow: auto; }
-.popis-mista { font-size: 15px; line-height: 1.5; }
+.popis-mista { font-size: calc(15px * var(--pismo)); line-height: 1.5; }
 .planeta-detail { margin: 2px 0 6px; }
-.planeta-detail summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--akcent); padding: 4px 0; }
+.planeta-detail summary { cursor: pointer; font-size: calc(13.5px * var(--pismo)); font-weight: 700; color: var(--akcent); padding: 4px 0; }
 
 /* ------------------------------------------------------------------ tematické mapy */
-.tema-vyber { width: 100%; height: 38px; margin: 2px 0 6px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-plny); font-size: 14px; }
+.tema-vyber { width: 100%; height: 38px; margin: 2px 0 6px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-plny); font-size: calc(14px * var(--pismo)); }
 .legenda-tema .legenda-polozka { cursor: default; }
 .legenda-tema small { color: var(--text-tlumeny); font-weight: 500; }
 .legenda-tema { margin-left: 0; }
@@ -614,14 +617,14 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 /* ------------------------------------------------------------------ zeměpisná síť */
 .souradnice {
   position: fixed; right: calc(var(--okraj) + 56px); bottom: calc(var(--okraj) + 4px + env(safe-area-inset-bottom)); z-index: 4;
-  padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
+  padding: 7px 12px; border-radius: 999px; font-size: calc(13px * var(--pismo)); font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none;
 }
 body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-planeta .souradnice { display: none; }
 @media (max-width: 899px) { .souradnice { right: auto; left: var(--okraj); bottom: calc(var(--okraj) + 64px + env(safe-area-inset-bottom)); } }
 
 /* ------------------------------------------------------------------ zvuky světa */
-.pozdrav { margin: 10px 0 4px; font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.pozdrav-text { font-size: 17px; font-weight: 700; color: var(--zluta); }
+.pozdrav { margin: 10px 0 4px; font-size: calc(14.5px * var(--pismo)); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.pozdrav-text { font-size: calc(17px * var(--pismo)); font-weight: 700; color: var(--zluta); }
 .pozdrav small { color: var(--text-tlumeny); }
 .tlacitko-hlas.viditelne { display: inline-grid; place-items: center; }
 .zvuk-zvirete:empty { display: none; }
@@ -633,13 +636,13 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
 .denik-pridat { margin: 12px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255, 207, 90, 0.45); }
 .denik-nadpis { margin: 0 0 6px; font-weight: 700; }
 .denik-nadpis small { font-weight: 600; color: var(--zluta); }
-.denik-poznamka { width: 100%; height: 36px; margin: 0 0 6px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); font-size: 13.5px; }
+.denik-poznamka { width: 100%; height: 36px; margin: 0 0 6px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); font-size: calc(13.5px * var(--pismo)); }
 .stitek.aktivni { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); color: var(--zluta); }
 .pas-denik { margin-top: 14px; }
 .denik-seznam { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; }
-.denik-seznam li { font-size: 14px; }
+.denik-seznam li { font-size: calc(14px * var(--pismo)); }
 .denik-seznam small { color: var(--text-tlumeny); }
-.denik-datum { font-size: 11.5px; }
+.denik-datum { font-size: calc(11.5px * var(--pismo)); }
 .pas-prenos { margin: 16px 0 0; }
 .prenos { display: grid; gap: 10px; justify-items: stretch; }
 .prenos-qr { justify-self: center; width: min(340px, 78vw); background: #fff; border-radius: 12px; padding: 6px; }
@@ -666,13 +669,13 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
 }
 
 /* ------------------------------------------------------------------ hlavička: šest nástrojů */
-.nastroj { flex-direction: column; gap: 2px; height: 46px; padding: 0 2px; font-size: 11px; min-width: 0; }
+.nastroj { flex-direction: column; gap: 2px; height: 46px; padding: 0 2px; font-size: calc(11px * var(--pismo)); min-width: 0; }
 .nastroj span { white-space: nowrap; }
 @media (pointer: coarse) { .nastroj { height: 50px; } }
 @media (max-width: 520px) { .nastroj { height: 42px; } }
 
 /* ------------------------------------------------------------------ plánovač cesty */
-.cesta-zabalit { margin: 4px 0 6px; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.cesta-zabalit { margin: 4px 0 6px; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: calc(14px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ Kde jsem? */
 .ja-obal { pointer-events: none; }
@@ -692,49 +695,49 @@ button.ja-obal { pointer-events: auto; border: 0; padding: 0; background: none; 
 .kviz-hrac { font-weight: 800; padding: 2px 10px; border-radius: 999px; color: #10151f; }
 .kviz-hrac.hrac-0 { background: #ff8a7a; } .kviz-hrac.hrac-1 { background: #7fd3ff; } .kviz-hrac.hrac-2 { background: #7fe0a3; } .kviz-hrac.hrac-3 { background: #ffd97a; }
 .kviz-tabulka { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
-.kviz-tabulka li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--panel-svetly); font-size: 16px; }
+.kviz-tabulka li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--panel-svetly); font-size: calc(16px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ výškový profil */
 .diagram-profil { display: block; width: 100%; max-width: 440px; height: auto; margin: 4px 0; }
 .diagram-profil .zeme { fill: rgba(196, 160, 100, 0.55); }
 .diagram-profil .more { fill: rgba(88, 196, 255, 0.45); }
 .diagram-profil .obrys { fill: none; stroke: #f0d090; stroke-width: 2; stroke-linejoin: round; }
-.diagram-profil .popis { fill: #f0d090; font-size: 11px; font-weight: 700; }
+.diagram-profil .popis { fill: #f0d090; font-size: calc(11px * var(--pismo)); font-weight: 700; }
 
 /* ------------------------------------------------------------------ pro rodiče */
 .rodice-karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 6px 0 10px; }
 .rodice-karty div { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); display: grid; gap: 2px; }
-.rodice-karty strong { font-size: 22px; }
-.rodice-karty small { color: var(--text-tlumeny); font-size: 12px; }
+.rodice-karty strong { font-size: calc(22px * var(--pismo)); }
+.rodice-karty small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .rodice-seznam { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; }
-.rodice-seznam li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--cara); }
+.rodice-seznam li { display: flex; justify-content: space-between; gap: 10px; font-size: calc(14px * var(--pismo)); padding: 4px 0; border-bottom: 1px solid var(--cara); }
 .rodice-vlastni { margin-top: 16px; }
 .rodice-volby { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
-.rodice-volby label { display: grid; gap: 4px; font-size: 13px; color: var(--text-tlumeny); flex: 1 1 180px; }
+.rodice-volby label { display: grid; gap: 4px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); flex: 1 1 180px; }
 .rodice-kontinent { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cara); }
 .rodice-kontinent summary { cursor: pointer; font-weight: 700; }
-.rodice-staty { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px 10px; margin-top: 6px; font-size: 13.5px; }
+.rodice-staty { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px 10px; margin-top: 6px; font-size: calc(13.5px * var(--pismo)); }
 .pas-prenos { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ------------------------------------------------------------------ jídla a svátky světa */
-.kultura-popis { margin: 8px 0; font-size: 14.5px; line-height: 1.5; }
+.kultura-popis { margin: 8px 0; font-size: calc(14.5px * var(--pismo)); line-height: 1.5; }
 .kviz-jidlo { display: flex; flex-direction: column; gap: 6px; }
-.kviz-jidlo-nazev { margin: 0; font-size: 22px; font-weight: 800; text-align: center; }
-.kviz-jidlo-nazev span { font-size: 34px; vertical-align: -5px; }
+.kviz-jidlo-nazev { margin: 0; font-size: calc(22px * var(--pismo)); font-weight: 800; text-align: center; }
+.kviz-jidlo-nazev span { font-size: calc(34px * var(--pismo)); vertical-align: -5px; }
 .svatky { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--cara); }
-.svatky h3 { margin: 0 0 8px; font-size: 16px; }
+.svatky h3 { margin: 0 0 8px; font-size: calc(16px * var(--pismo)); }
 .svatky-seznam { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .svatek { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
 .svatek.ted { background: rgba(255, 212, 92, 0.14); border-color: rgba(255, 212, 92, 0.55); }
-.svatek-ikona { font-size: 26px; line-height: 1; padding-top: 2px; }
-.svatek-hlava { margin: 0; font-size: 14.5px; }
+.svatek-ikona { font-size: calc(26px * var(--pismo)); line-height: 1; padding-top: 2px; }
+.svatek-hlava { margin: 0; font-size: calc(14.5px * var(--pismo)); }
 .svatek-hlava .odkaz-tlacitko { font-weight: 800; }
 .svatek-hlava small { color: var(--text-tlumeny); }
-.svatek-popis { margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-tlumeny); }
+.svatek-popis { margin: 3px 0 0; font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: var(--text-tlumeny); }
 
 /* ------------------------------------------------------------------ hry: pexeso, kvarteto, skládačka */
 .tlacitko-hry {
-  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: calc(15px * var(--pismo));
   background: linear-gradient(180deg, #7fe0a3, #34b36b); color: #052814; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-hry:hover { filter: brightness(1.06); }
@@ -747,7 +750,7 @@ body.skladacka-otevrena .stav { display: none; }
 .hry-telo { overflow: auto; padding: 4px 22px 22px; }
 .hry-hlava-tlacitka { display: flex; align-items: center; gap: 8px; flex: none; }
 .hry-hlava-tlacitka .tlacitko-sekundarni { margin: 0; }
-.hry-volba h3 { margin: 14px 0 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
+.hry-volba h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .vyprava-text small.hry-rekord { color: var(--zluta); font-weight: 700; }
 .hry-konec h2 { margin: 10px 0; line-height: 1.3; }
 
@@ -764,20 +767,20 @@ body.skladacka-otevrena .stav { display: none; }
 .pexeso-predni { visibility: hidden; }
 .pexeso-karta.otocena .pexeso-predni { visibility: visible; }
 .pexeso-karta.otocena .pexeso-zadni { visibility: hidden; }
-.pexeso-zadni { background: linear-gradient(135deg, #1f5b8c, #123250); font-size: 30px; }
+.pexeso-zadni { background: linear-gradient(135deg, #1f5b8c, #123250); font-size: calc(30px * var(--pismo)); }
 .pexeso-karta:not(.otocena):hover .pexeso-zadni { border-color: var(--zluta); }
 .pexeso-predni { background: #f6f3ea; color: #1b2530; padding: 6px; text-align: center; }
 .pexeso-predni img { max-width: 86%; max-height: 78%; object-fit: contain; border-radius: 3px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
-.pexeso-text { display: grid; gap: 3px; font-weight: 800; font-size: 14.5px; line-height: 1.15; overflow-wrap: anywhere; }
-.pexeso-text small { font-weight: 700; font-size: 10px; color: #5b6673; text-transform: uppercase; letter-spacing: 0.06em; }
+.pexeso-text { display: grid; gap: 3px; font-weight: 800; font-size: calc(14.5px * var(--pismo)); line-height: 1.15; overflow-wrap: anywhere; }
+.pexeso-text small { font-weight: 700; font-size: calc(10px * var(--pismo)); color: #5b6673; text-transform: uppercase; letter-spacing: 0.06em; }
 .pexeso-karta.nalezena .pexeso-predni { background: #dff7e7; border-color: #3fbf73; box-shadow: 0 0 0 2px rgba(63, 191, 115, 0.55); }
-.pexeso-zprava { min-height: 1.5em; margin: 12px 0 4px; font-size: 15px; line-height: 1.4; }
+.pexeso-zprava { min-height: 1.5em; margin: 12px 0 4px; font-size: calc(15px * var(--pismo)); line-height: 1.4; }
 .kviz-hrac.na-rade { box-shadow: 0 0 0 2px #fff; }
 @media (prefers-reduced-motion: reduce) { .pexeso-karta.otocena .pexeso-vnitrek { animation: none; } }
 @media (max-width: 560px) {
   .pexeso-mrizka { gap: 5px; }
   .pexeso-karta { aspect-ratio: 1; }
-  .pexeso-text { font-size: 11.5px; }
+  .pexeso-text { font-size: calc(11.5px * var(--pismo)); }
   .hry-telo { padding: 4px 14px 18px; }
 }
 
@@ -789,58 +792,58 @@ body.skladacka-otevrena .stav { display: none; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
 }
 .kvarteto-rub {
-  display: grid; place-items: center; align-content: center; gap: 6px; font-size: 56px;
+  display: grid; place-items: center; align-content: center; gap: 6px; font-size: calc(56px * var(--pismo));
   background: repeating-linear-gradient(45deg, #17406a, #17406a 10px, #1d4f7a 10px, #1d4f7a 20px);
 }
-.kvarteto-rub small { font-size: 13px; color: #cfe3f5; }
+.kvarteto-rub small { font-size: calc(13px * var(--pismo)); color: #cfe3f5; }
 .kvarteto-hlava { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .kvarteto-hlava .vlajka { height: 28px; width: auto; border-radius: 3px; }
-.kvarteto-hlava strong { font-size: 18px; line-height: 1.2; }
+.kvarteto-hlava strong { font-size: calc(18px * var(--pismo)); line-height: 1.2; }
 .kvarteto-vlastnosti { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .kvarteto-radek { border-radius: 10px; background: var(--panel-svetly); border: 1px solid transparent; }
 .kvarteto-obsah {
   display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
-  font: inherit; font-size: 14px; text-align: left; color: inherit; background: none; border: 0; border-radius: 10px;
+  font: inherit; font-size: calc(14px * var(--pismo)); text-align: left; color: inherit; background: none; border: 0; border-radius: 10px;
 }
 button.kvarteto-obsah { cursor: pointer; }
 button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: rgba(255, 207, 90, 0.16); }
 .kvarteto-radek.vybrana { border-color: var(--zluta); }
 .kvarteto-radek.vyhra { background: rgba(63, 191, 115, 0.26); border-color: #3fbf73; }
 .kvarteto-radek.prohra { background: rgba(255, 107, 90, 0.16); border-color: #ff6b5a; }
-.kvarteto-zprava { min-height: 1.5em; margin: 12px 0 6px; font-size: 15px; line-height: 1.45; }
+.kvarteto-zprava { min-height: 1.5em; margin: 12px 0 6px; font-size: calc(15px * var(--pismo)); line-height: 1.45; }
 @media (pointer: coarse) { .kvarteto-obsah { min-height: 44px; } }
 @media (max-width: 620px) {
   .kvarteto-stul { grid-template-columns: 1fr; }
   .kvarteto-karta { min-height: 0; }
-  .kvarteto-rub { min-height: 90px; font-size: 40px; }
+  .kvarteto-rub { min-height: 90px; font-size: calc(40px * var(--pismo)); }
 }
 .svatky-pata { margin: 10px 0 0; }
 .kalendar { margin-top: 6px; padding-top: 0; border-top: 0; }
-.kalendar-mesic h3 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--zluta); }
+.kalendar-mesic h3 { margin: 14px 0 6px; font-size: calc(13px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--zluta); }
 .kalendar .svatek { padding: 6px 10px; }
-.kalendar .svatek-ikona { font-size: 20px; }
+.kalendar .svatek-ikona { font-size: calc(20px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ nápověda a novinky */
 .napoveda-tlacitko {
   flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara); background: var(--panel-svetly);
-  font-size: 17px; font-weight: 800; color: var(--akcent); display: grid; place-items: center;
+  font-size: calc(17px * var(--pismo)); font-weight: 800; color: var(--akcent); display: grid; place-items: center;
 }
 .napoveda-tlacitko:hover { border-color: var(--akcent); }
 @media (pointer: coarse) { .napoveda-tlacitko { width: 40px; height: 40px; } }
 .dialog-napoveda { width: min(860px, calc(100vw - 24px)); }
 #napoveda-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .napoveda-telo { overflow: auto; padding: 4px 22px 22px; }
-.napoveda-telo h3 { margin: 16px 0 8px; font-size: 15px; }
+.napoveda-telo h3 { margin: 16px 0 8px; font-size: calc(15px * var(--pismo)); }
 .napoveda-seznam { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
 .napoveda-polozka { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
 .napoveda-polozka > div { flex: 1; min-width: 0; }
-.napoveda-polozka strong { font-size: 14.5px; }
-.napoveda-polozka p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--text-tlumeny); }
-.napoveda-ikona { font-size: 26px; line-height: 1; flex: none; }
+.napoveda-polozka strong { font-size: calc(14.5px * var(--pismo)); }
+.napoveda-polozka p { margin: 2px 0 0; font-size: calc(12.5px * var(--pismo)); line-height: 1.4; color: var(--text-tlumeny); }
+.napoveda-ikona { font-size: calc(26px * var(--pismo)); line-height: 1; flex: none; }
 .napoveda-polozka .tlacitko-sekundarni { margin: 0; flex: none; }
 .napoveda-seznam.kratce { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .napoveda-seznam.kratce .napoveda-polozka { padding: 6px 10px; }
-.napoveda-seznam.kratce .napoveda-ikona { font-size: 20px; }
+.napoveda-seznam.kratce .napoveda-ikona { font-size: calc(20px * var(--pismo)); }
 .napoveda-pata { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 18px 0 0; }
 .napoveda-pata button { margin: 0; }
 @media (max-width: 560px) {
@@ -870,7 +873,7 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
 /* Tlačítko „← Zpět“ v kartě (vedle zavírání). */
 .info-ovladani > .karta-zpet {
   height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cara);
-  background: var(--panel-svetly); font-size: 13px; font-weight: 700; color: var(--text);
+  background: var(--panel-svetly); font-size: calc(13px * var(--pismo)); font-weight: 700; color: var(--text);
 }
 .info-ovladani > .karta-zpet:hover { border-color: var(--akcent); }
 .info:has(.karta-zpet) .info-hlava { padding-right: 130px; }
@@ -889,7 +892,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 
 /* Výsledky hledání s ikonkou nebo vlajkou. */
 .vysledky li { display: flex; align-items: center; gap: 8px; }
-.vysledky li .ikona { flex: none; width: 24px; display: grid; place-items: center; font-size: 16px; line-height: 1; }
+.vysledky li .ikona { flex: none; width: 24px; display: grid; place-items: center; font-size: calc(16px * var(--pismo)); line-height: 1; }
 .vysledky li .ikona img { width: 24px; height: auto; max-height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 .vysledky li .nazev { flex: 1; min-width: 0; }
 
@@ -914,3 +917,45 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 }
 /* Záložky v Mapách ke stažení se zalomí – na užší obrazovce by část nebyla vidět. */
 .zalozky { flex-wrap: wrap; overflow-x: visible; }
+
+/* ---------------------------------------------------------------- kolo 8 */
+:root.velke-pismo { --pismo: 1.15; }
+/* Oznámení s akcí (nová verze webu – klepnutím se načte). */
+.oznameni.s-akci { text-decoration: underline; text-underline-offset: 3px; }
+.zvuk-chyba, .wiki-chyba { margin: 6px 0 0; }
+/* Hledání: nadpis „Naposledy hledáno“ v nabídce prázdného pole. */
+.vysledky li.nadpis { display: block; padding: 8px 10px 2px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tlumeny); cursor: default; }
+.vysledky li.nadpis:hover { background: none; }
+/* Kvíz: nejlepší hvězdy u tématu. */
+.kviz-hvezdy { color: var(--zluta); letter-spacing: 1px; }
+/* Pas: postup k odznaku. */
+.pas-odznak-postup { display: grid; gap: 2px; margin-top: 4px; }
+.pas-odznak-postup .pas-prubeh { height: 5px; margin-bottom: 0; }
+.pas-pata { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+/* Kvarteto: vysvětlivky vlastností. */
+.kvarteto-vysvetlivky { margin-top: 14px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
+.kvarteto-vysvetlivky summary { cursor: pointer; color: var(--text); padding: 10px 0; min-height: 40px; }
+.kvarteto-vysvetlivky ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 5px; }
+.kvarteto-vysvetlivky p { margin: 4px 0 0; }
+/* Konfety při výhře. */
+.konfety { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10000; }
+/* Nápověda: nastavení. */
+.napoveda-prepinac { display: flex; align-items: center; gap: 10px; margin: 8px 0; cursor: pointer; }
+.napoveda-prepinac { min-height: 40px; }
+.napoveda-prepinac input { width: 22px; height: 22px; accent-color: var(--akcent); }
+.napoveda-nastaveni kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border: 1px solid var(--cara); border-radius: 5px; background: var(--panel-svetly); text-align: center; font: inherit; font-size: calc(12px * var(--pismo)); }
+/* Vrstvy: tlačítko Výchozí vrstvy. */
+.vrstvy-vychozi { padding-top: 0; }
+.vrstvy-vychozi .tlacitko-sekundarni { width: 100%; }
+/* Karta státu: pořadí ve světě a vysvětlivky pod údajem. */
+.fakta small.poradi { display: block; color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
+.fakta dd .odkaz-tlacitko { font-weight: 600; }
+/* iPad na výšku: s otevřeným spodním panelem je oznámení nahoře mezi hlavičkou a tlačítkem Vrstvy
+   (uprostřed by zakrylo Otázku dne v hlavičce). */
+@keyframes oznameni-bok { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 700px) and (max-width: 899px) {
+  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena, body.vrstvy-otevrene) .oznameni {
+    left: 384px; transform: none; max-width: calc(100vw - 511px); border-radius: 18px;
+  }
+  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena, body.vrstvy-otevrene) .oznameni.vidim { animation-name: oznameni-bok; }
+}

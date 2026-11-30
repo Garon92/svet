@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT) || 8765; // jiný port: PORT=8767 node too
 const ADRESA = `http://localhost:${PORT}`;
 const TYPY = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.pbf': 'application/x-protobuf',
+  '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.pbf': 'application/x-protobuf',
   '.webmanifest': 'application/manifest+json',
 };
 

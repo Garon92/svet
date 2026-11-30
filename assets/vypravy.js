@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=834c5bfa';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=834c5bfa';
+import { h } from './dom.js?v=46b2583a';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=46b2583a';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -94,6 +94,23 @@ export const VYPRAVY = [
       { nadpis: 'Brno', bod: [16.5989, 49.1944], zoom: 13, wiki: 'Špilberk', text: 'Brno je druhé největší město Česka. Na hradě Špilberk bývalo obávané vězení.' },
       { nadpis: 'Lednice a Valtice', bod: [16.775, 48.7758], zoom: 11.5, wiki: 'Lednicko-valtický areál', text: 'Lednicko-valtický areál je obrovský park se zámky, minaretem a rybníky. Je zapsaný mezi památky UNESCO.' },
       { nadpis: 'Šumava', bod: [13.8121, 48.9771], zoom: 11, wiki: 'Boubínský prales', text: 'Šumava je náš největší národní park. V Boubínském pralese rostou stromy staré stovky let a les se tu nechává růst bez lidí.' },
+    ],
+  },
+  {
+    id: 'hrady', nazev: 'Hrady a zámky Česka', ikona: '🏰', vrstvy: ['hrady'],
+    popis: 'Karlštejn, Hluboká, Český Krumlov, Bouzov a další – nejslavnější hrady a zámky.',
+    kroky: [
+      { nadpis: 'Karlštejn', bod: [14.1879, 49.9395], zoom: 14.5, wiki: 'Karlštejn', text: 'Hrad Karlštejn dal ve 14. století postavit císař Karel IV. Ukrývaly se tu korunovační klenoty a vzácné ostatky svatých.' },
+      { nadpis: 'Křivoklát', bod: [13.8725, 50.0378], zoom: 14.5, wiki: 'Křivoklát', text: 'Křivoklát je jeden z nejstarších hradů v Česku. Stojí uprostřed hlubokých lesů, kam jezdili čeští králové na lov.' },
+      { nadpis: 'Konopiště', bod: [14.6567, 49.7794], zoom: 14.5, wiki: 'Konopiště', text: 'Na zámku Konopiště žil arcivévoda František Ferdinand d’Este. Byl vášnivý lovec – na chodbách visí tisíce loveckých trofejí.' },
+      { nadpis: 'Hluboká', bod: [14.4419, 49.0508], zoom: 14.5, wiki: 'Hluboká nad Vltavou (zámek)', text: 'Bílý zámek Hluboká vypadá jako z pohádky. Šlechtický rod Schwarzenbergů ho nechal přestavět podle hradu Windsor v Anglii.' },
+      { nadpis: 'Český Krumlov', bod: [14.3153, 48.8125], zoom: 14.5, wiki: 'Český Krumlov (hrad a zámek)', text: 'Hrad a zámek Český Krumlov je po Pražském hradu druhý největší v Česku. V hradním příkopu odedávna chovají medvědy.' },
+      { nadpis: 'Pernštejn', bod: [16.3189, 49.4508], zoom: 14.5, wiki: 'Pernštejn (hrad)', text: 'Pernštejn stojí na skále nad lesy Vysočiny. Za celou dobu ho nikdo nedobyl.' },
+      { nadpis: 'Bouzov', bod: [16.8897, 49.7044], zoom: 14.5, wiki: 'Bouzov (hrad)', text: 'Bouzov s mnoha věžemi patřil Řádu německých rytířů. Natáčely se tu pohádky, třeba Byl jednou jeden král…' },
+      { nadpis: 'Kroměříž', bod: [17.3931, 49.3003], zoom: 14.5, wiki: 'Arcibiskupský zámek Kroměříž', text: 'Arcibiskupský zámek v Kroměříži má krásné zahrady a je zapsaný na seznamu UNESCO. Natáčel se tu i slavný film Amadeus.' },
+      { nadpis: 'Trosky', bod: [15.2308, 50.5162], zoom: 14.5, wiki: 'Trosky (hrad)', text: 'Zřícenina Trosky v Českém ráji má dvě věže na sopečných skalách. Vyšší se jmenuje Panna a nižší Baba.' },
+      { nadpis: 'Loket', bod: [12.7544, 50.187], zoom: 14.5, wiki: 'Loket (hrad)', text: 'Hrad Loket stojí na skále v ohybu řeky Ohře, který připomíná loket – odtud jméno. Rád sem jezdil básník Johann Wolfgang Goethe.' },
+      { nadpis: 'Hradů je u nás spousta', bod: [15.45, 49.8], zoom: 6.6, text: 'Česko má jednu z nejhustších sítí hradů a zámků na světě – na glóbu jich je přes 1 700. Najdi si ten nejbližší a vyraz na výlet!' },
     ],
   },
   // ---------------------------------------------------------------- hory ve 3D (zapne se terén)
