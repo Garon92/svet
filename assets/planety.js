@@ -1,8 +1,65 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h } from './dom.js?v=d03780ad';
+import { h } from './dom.js?v=1b6ed888';
 
 export const PLANETY = {
+  merkur: {
+    nazev: 'Merkur', ikona: '🪨', obrazek: 'assets/planety/merkur.jpg', zdroj: 'Povrch: NASA, sonda MESSENGER (zvýrazněné barvy)',
+    uvod: 'Merkur je nejmenší planeta a nejblíž Slunci. Nemá skoro žádný vzduch, takže je plný kráterů jako Měsíc.',
+    fakta: [
+      ['Průměr', '4 879 km – asi dvě pětiny Země'], ['Od Slunce', 'asi 58 milionů km – nejblíž ze všech'],
+      ['Rok', '88 dní'], ['Den (od poledne do poledne)', 'asi 176 našich dní'], ['Teplota', 've dne přes 400 °C, v noci −180 °C'], ['Měsíce', 'žádné'],
+    ],
+    mista: [],
+  },
+  venuse: {
+    nazev: 'Venuše', ikona: '🌕', obrazek: 'assets/planety/venuse.jpg', zdroj: 'Povrch: NASA, radar sondy Magellan (barvy jsou umělé)',
+    obloha: { 'sky-color': '#d8b46a', 'horizon-color': '#f0d08a', 'fog-color': '#f0d08a', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.9, 3, 0] },
+    uvod: 'Venuše je skoro stejně velká jako Země, ale je to nejteplejší planeta – hustý vzduch z oxidu uhličitého drží teplo jako skleník. Povrch je schovaný pod mraky, a tak ho sonda Magellan prozkoumala radarem.',
+    fakta: [
+      ['Průměr', '12 104 km – skoro jako Země'], ['Od Slunce', 'asi 108 milionů km'], ['Teplota', 'asi 465 °C – rozpustilo by se tam olovo'],
+      ['Rok', '225 dní'], ['Otočení kolem osy', '243 dní – delší než její rok, a navíc obráceně'], ['Měsíce', 'žádné'],
+    ],
+    mista: [],
+  },
+  jupiter: {
+    nazev: 'Jupiter', ikona: '🟠', obrazek: 'assets/planety/jupiter.jpg', zdroj: 'Snímky: NASA, sonda Cassini (2000)',
+    obloha: { 'sky-color': '#c9b08a', 'horizon-color': '#e8d6b0', 'fog-color': '#e8d6b0', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
+    uvod: 'Jupiter je největší planeta – vešlo by se do něj přes tisíc Zemí. Nemá pevný povrch, je to obrovská koule plynů. Velká rudá skvrna je bouře větší než celá Země, která trvá stovky let.',
+    fakta: [
+      ['Průměr', '139 820 km – 11× víc než Země'], ['Od Slunce', 'asi 778 milionů km'], ['Den', 'necelých 10 hodin – nejkratší ze všech planet'],
+      ['Rok', 'skoro 12 let'], ['Měsíce', 'desítky – největší Ganymed je větší než planeta Merkur'],
+    ],
+    mista: [],
+  },
+  saturn: {
+    nazev: 'Saturn', ikona: '🪐', obrazek: 'assets/planety/saturn.jpg', zdroj: 'Pásy nakreslené podle barev ze snímků sond Voyager a Cassini',
+    obloha: { 'sky-color': '#d8c49a', 'horizon-color': '#efe0b8', 'fog-color': '#efe0b8', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
+    uvod: 'Saturn je plynný obr s nádhernými prstenci z ledu a kamení (na glóbu je neukážu). Je lehčí než voda – v obřím bazénu by plaval.',
+    fakta: [
+      ['Průměr', '116 460 km – 9× víc než Země'], ['Od Slunce', 'asi 1,4 miliardy km'], ['Den', 'asi 10 a půl hodiny'],
+      ['Rok', 'asi 29 let'], ['Měsíce', 'nejvíc ze všech planet – přes 200; Titan má hustou atmosféru a jezera'],
+    ],
+    mista: [],
+  },
+  uran: {
+    nazev: 'Uran', ikona: '🔵', obrazek: 'assets/planety/uran.jpg', zdroj: 'Barvy podle snímků sondy Voyager 2',
+    obloha: { 'sky-color': '#9fd3d8', 'horizon-color': '#c6eef0', 'fog-color': '#c6eef0', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
+    uvod: 'Uran je ledový obr a leží na boku – jeho osa je skoro vodorovně, takže se Slunci kutálí jako sud. Modrozelenou barvu mu dává plyn metan.',
+    fakta: [
+      ['Průměr', '50 724 km – 4× víc než Země'], ['Od Slunce', 'asi 2,9 miliardy km'], ['Rok', '84 let'], ['Den', 'asi 17 hodin'], ['Teplota', 'až −224 °C'],
+    ],
+    mista: [],
+  },
+  neptun: {
+    nazev: 'Neptun', ikona: '🔷', obrazek: 'assets/planety/neptun.jpg', zdroj: 'Barvy podle snímků sondy Voyager 2',
+    obloha: { 'sky-color': '#3f63c9', 'horizon-color': '#7fa0e8', 'fog-color': '#7fa0e8', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] },
+    uvod: 'Neptun je nejvzdálenější planeta. Fouká na něm nejsilnější vítr ve Sluneční soustavě – přes 2 000 km/h. Astronomové ho v roce 1846 nejdřív vypočítali a teprve pak našli dalekohledem.',
+    fakta: [
+      ['Průměr', '49 244 km – skoro 4× víc než Země'], ['Od Slunce', 'asi 4,5 miliardy km'], ['Rok', '165 let'], ['Den', 'asi 16 hodin'],
+    ],
+    mista: [],
+  },
   mesic: {
     nazev: 'Měsíc', ikona: '🌕', obrazek: 'assets/planety/mesic.jpg', zdroj: 'Povrch: NASA, LRO (LROC)',
     uvod: 'Měsíc ukazuje Zemi pořád stejnou stranu. Tmavé skvrny jsou „moře“ – roviny ze ztuhlé lávy, voda v nich není. Světlá místa jsou hory a krátery.',
@@ -115,8 +172,8 @@ export class Planety {
       for (const l of ['planeta-mista-body', 'planeta-mista-popisky']) this.map.setLayoutProperty(l, 'visibility', 'visible');
       this.map.setSky(planeta === 'mars'
         ? { 'sky-color': '#c98b60', 'horizon-color': '#e8b48a', 'fog-color': '#e8b48a', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] }
-        : { 'atmosphere-blend': 0 });
-      this.map.easeTo({ center: planeta === 'mesic' ? [10, 10] : [-60, 5], zoom: Math.min(this.map.getZoom(), 2.2), pitch: 0, bearing: 0, duration: 1200 });
+        : p.obloha || { 'atmosphere-blend': 0 });
+      this.map.easeTo({ center: planeta === 'mesic' ? [10, 10] : planeta === 'mars' ? [-60, 5] : [0, 5], zoom: Math.min(this.map.getZoom(), 2.2), pitch: 0, bearing: 0, duration: 1200 });
     }
     this.vykresli();
   }
@@ -125,21 +182,24 @@ export class Planety {
     if (!this.otevreno) return;
     const p = PLANETY[this.planeta];
     const prepinac = h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Planeta' },
-      ...[['zeme', '🌍 Země'], ['mesic', '🌕 Měsíc'], ['mars', '🔴 Mars']].map(([id, text]) => h('button', {
+      ...[['merkur', 'Merkur'], ['venuse', 'Venuše'], ['zeme', '🌍 Země'], ['mesic', 'Měsíc'], ['mars', 'Mars'], ['jupiter', 'Jupiter'], ['saturn', 'Saturn'], ['uran', 'Uran'], ['neptun', 'Neptun']].map(([id, text]) => h('button', {
         type: 'button', role: 'radio', class: 'dejiny-era', 'aria-checked': String(this.planeta === id), onclick: () => this.nastav(id),
       }, text)));
-    this.panel.replaceChildren(
+    this.panel.replaceChildren(...[
       h('div', { class: 'cas-hlava' },
-        h('strong', {}, '🪐 Měsíc a Mars'), h('span', {}, p ? `${p.ikona} ${p.nazev}` : 'zpátky na Zemi'),
+        h('strong', {}, '🪐 Sluneční soustava'), h('span', {}, p ? `${p.ikona} ${p.nazev}` : 'zpátky na Zemi'),
         h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '×')),
       prepinac,
-      p ? h('p', { class: 'dejiny-text' }, p.uvod) : h('p', { class: 'dejiny-text' }, 'Vyber Měsíc nebo Mars a glóbus se promění v jiné vesmírné těleso.'),
+      p ? h('p', { class: 'dejiny-text' }, p.uvod) : h('p', { class: 'dejiny-text' }, 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.'),
+      h('details', { class: 'planeta-detail' }, h('summary', {}, '📏 Jak velká je Sluneční soustava?'),
+        h('p', { class: 'dejiny-text' }, 'Kdyby Slunce byl míč velký 30 cm, Země by byla zrnko pepře (3 mm) 32 metrů daleko. Jupiter by byl kulička velká 3 cm '
+          + 'asi 170 metrů od míče a Neptun hrášek (1 cm) skoro kilometr daleko. Světlo ze Slunce letí k Zemi asi 8 minut, k Neptunu přes 4 hodiny.')),
       p ? h('details', { class: 'planeta-detail' }, h('summary', {}, `📋 Fakta – ${p.nazev}`),
         h('dl', { class: 'fakta planeta-fakta' }, ...p.fakta.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b))))) : null,
-      p ? h('div', { class: 'stitky planeta-mista' }, ...p.mista.map((m) => h('button', {
+      p?.mista.length ? h('div', { class: 'stitky planeta-mista' }, ...p.mista.map((m) => h('button', {
         type: 'button', class: 'stitek', onclick: () => this.ukazMisto(m),
       }, `${m.druh === 'pristani' ? '🚀 ' : ''}${m.n}`))) : null,
-      p ? h('p', { class: 'dejiny-zdroj' }, `${p.zdroj} – volné dílo.`) : null);
+      p ? h('p', { class: 'dejiny-zdroj' }, `${p.zdroj} – volné dílo.`) : null].filter(Boolean));
   }
 
   ukazMisto(m) {

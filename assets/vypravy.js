@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=d03780ad';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=d03780ad';
+import { h } from './dom.js?v=1b6ed888';
+import { mluv, umiCesky, ztlum } from './hlas.js?v=1b6ed888';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -94,6 +94,27 @@ export const VYPRAVY = [
       { nadpis: 'Brno', bod: [16.5989, 49.1944], zoom: 13, wiki: 'Špilberk', text: 'Brno je druhé největší město Česka. Na hradě Špilberk bývalo obávané vězení.' },
       { nadpis: 'Lednice a Valtice', bod: [16.775, 48.7758], zoom: 11.5, wiki: 'Lednicko-valtický areál', text: 'Lednicko-valtický areál je obrovský park se zámky, minaretem a rybníky. Je zapsaný mezi památky UNESCO.' },
       { nadpis: 'Šumava', bod: [13.8121, 48.9771], zoom: 11, wiki: 'Boubínský prales', text: 'Šumava je náš největší národní park. V Boubínském pralese rostou stromy staré stovky let a les se tu nechává růst bez lidí.' },
+    ],
+  },
+  // ---------------------------------------------------------------- hory ve 3D (zapne se terén)
+  {
+    id: 'alpy', nazev: 'Přelet nad Alpami', ikona: '🏔️', vrstvy: ['teren'], popis: 'Ve 3D nad nejvyššími horami Evropy – Mont Blanc, Matterhorn i ledovce.',
+    kroky: [
+      { nadpis: 'Mont Blanc', bod: [6.865, 45.833], zoom: 11.2, pitch: 65, bearing: 30, wiki: 'Mont Blanc', text: 'Mont Blanc je nejvyšší hora Alp – měří skoro 4 810 metrů. Leží na hranici Francie a Itálie a jeho vrchol je celý rok pod sněhem a ledem.' },
+      { nadpis: 'Matterhorn', bod: [7.6586, 45.9763], zoom: 12.3, pitch: 70, bearing: 200, wiki: 'Matterhorn', text: 'Matterhorn (4 478 m) na hranici Švýcarska a Itálie má tvar ostré pyramidy. Je to jedna z nejslavnějších hor světa.' },
+      { nadpis: 'Aletschský ledovec', bod: [8.03, 46.5], zoom: 11, pitch: 60, bearing: 160, wiki: 'Aletschský ledovec', text: 'Aletschský ledovec ve Švýcarsku je největší ledovec Alp – dlouhý asi 20 kilometrů. Protože se otepluje, každým rokem kus roztaje.' },
+      { nadpis: 'Grossglockner', bod: [12.694, 47.074], zoom: 11.5, pitch: 65, bearing: 330, wiki: 'Grossglockner', text: 'Grossglockner (3 798 m) je nejvyšší hora Rakouska. Pod ním teče ledovec Pasterze.' },
+      { nadpis: 'Dolomity', bod: [12.302, 46.618], zoom: 12.4, pitch: 70, bearing: 20, wiki: 'Tre Cime', text: 'Skalní věže Tre Cime v italských Dolomitech. Dolomity vznikly z dávných korálových útesů – kdysi tu bylo teplé moře.' },
+    ],
+  },
+  {
+    id: 'himalaj', nazev: 'Přelet nad Himálajem', ikona: '🗻', vrstvy: ['teren'], popis: 'Ve 3D k nejvyšším horám světa – Mount Everest, K2 a Tibet.',
+    kroky: [
+      { nadpis: 'Mount Everest', bod: [86.925, 27.988], zoom: 11, pitch: 65, bearing: 200, wiki: 'Mount Everest', text: 'Mount Everest je nejvyšší hora světa – 8 849 metrů. Leží na hranici Nepálu a Číny. Poprvé na jeho vrchol vystoupili v roce 1953 Edmund Hillary a Tenzing Norgay.' },
+      { nadpis: 'Kančendženga', bod: [88.147, 27.703], zoom: 11, pitch: 65, bearing: 300, wiki: 'Kančendženga', text: 'Kančendženga (8 586 m) na hranici Nepálu a Indie je třetí nejvyšší hora světa.' },
+      { nadpis: 'Annapurna', bod: [83.82, 28.596], zoom: 11, pitch: 65, bearing: 10, wiki: 'Annapurna', text: 'Annapurna (8 091 m) v Nepálu byla první osmitisícovka, na kterou lidé vystoupili – v roce 1950.' },
+      { nadpis: 'K2', bod: [76.513, 35.881], zoom: 11, pitch: 65, bearing: 180, wiki: 'K2', text: 'K2 (8 611 m) v pohoří Karákóram je druhá nejvyšší hora světa a jedna z nejtěžších na výstup.' },
+      { nadpis: 'Tibetská náhorní plošina', bod: [88, 32], zoom: 6, pitch: 55, bearing: 0, wiki: 'Tibetská náhorní plošina', text: 'Za Himálajem leží Tibetská náhorní plošina – nejvyšší a největší náhorní plošina světa. Většinou je výš než 4 000 metrů nad mořem.' },
     ],
   },
   // ---------------------------------------------------------------- objevné plavby (s trasou lodi na glóbu)
@@ -287,7 +308,7 @@ export class Vypravy {
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? this.konec() : this.dalsi()) }, posledni ? 'Dokončit ✓' : 'Další ▶')),
       h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-zpet', onclick: () => this.seznam() }, '← Jiná výprava'));
 
-    this.map.flyTo({ center: k.bod, zoom: k.zoom, pitch: 0, bearing: 0, offset: this.api.posun(), duration: 4200 }); // při „omezeném pohybu“ v systému skočí rovnou
+    this.map.flyTo({ center: k.bod, zoom: k.zoom, pitch: k.pitch ?? 0, bearing: k.bearing ?? 0, offset: this.api.posun(), duration: 4200 }); // při „omezeném pohybu“ v systému skočí rovnou
     this.znacka = new maplibregl.Marker({ element: h('div', { class: 'kviz-pulz-obal', 'aria-hidden': 'true' }, h('div', { class: 'kviz-pulz' })) })
       .setLngLat(k.bod).addTo(this.map);
     if (k.reka) this.zvyrazniReku(k.reka);

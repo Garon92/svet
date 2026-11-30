@@ -1,7 +1,8 @@
 // Kontrola webu v prohlížeči bez okna (spouští ji GitHub Actions před každým nasazením):
 // glóbus se vykreslí, v konzoli nejsou chyby z našeho kódu a fungují hlavní části webu – Česko, hledání,
-// karta státu, porovnání velikosti, měření, výpravy, pas, kvízy (i fotokvíz a rekordy), výzva, tisk,
-// stroj času, odkazy na stát a výpravu a soubory pro aplikaci do zařízení.
+// karta státu, porovnání velikosti, měření a výškový profil, výpravy, škola, pas a stránka pro rodiče, kvízy
+// (i fotokvíz, rekordy, dinosauři, hrady, jídla a rodinný kvíz), výzva, tisk, stroj času, pravěká Země, planety,
+// hrady a jídla na mapě, svátky, plánovač cesty, „Kde jsem?“, odkazy na stát a výpravu a soubory pro aplikaci do zařízení.
 // Lokálně:  npm i playwright && npx playwright install chromium && node tools/test_web.cjs
 const http = require('http');
 const fs = require('fs');
@@ -9,7 +10,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const PORT = 8765;
+const PORT = Number(process.env.PORT) || 8765; // jiný port: PORT=8767 node tools/test_web.cjs
 const ADRESA = `http://localhost:${PORT}`;
 const TYPY = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -84,7 +85,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   // Na serverech bez grafiky kreslí WebGL softwarově (SwiftShader).
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   // Omezený pohyb = přelety mapy proběhnou hned (softwarová grafika by jinak každý přelet kreslila desítky sekund).
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  // Poloha pro „Kde jsem?“ je pevně Brno (prohlížeč ji dostane od testu, nikam se neposílá).
+  const kontext = await browser.newContext({
+    viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', geolocation: { latitude: 49.195, longitude: 16.608 }, permissions: ['geolocation'],
+  });
+  const page = await kontext.newPage();
   page.setDefaultTimeout(60_000);
   page.on('pageerror', (e) => chyby.push(`chyba skriptu: ${e.message}`));
   page.on('console', (m) => {
@@ -135,6 +140,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /\d km/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 10_000 });
     const km = await page.evaluate(() => +document.querySelector('#info h2').textContent.replace(/\D/g, ''));
     ocekavej(km > 850 && km < 910, `Praha – Paříž asi 880 km (vyšlo ${km})`);
+    await page.waitForSelector('#info .profil', { timeout: 10_000 });
     await cekejNaData(page, 'mereni', 3);
     await klikni(page, '#info button:has-text("Ukončit měření")');
     ocekavej(await page.isHidden('#info'), 'ukončení měření zavře kartu');
@@ -154,6 +160,31 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 10_000 });
     await klikni(page, '#vyprava .zavrit');
 
+    krok('škola');
+    await klikni(page, '#skola-tlacitko');
+    await page.waitForSelector('#skola:not([hidden]) .vyprava-karta', { timeout: 10_000 });
+    const lekci = await page.$$eval('#skola .vyprava-karta', (b) => b.length);
+    ocekavej(lekci >= 8, `nabídka lekcí (${lekci})`);
+    await klikni(page, '#skola .vyprava-karta');
+    await page.waitForSelector('#skola .vyprava-krok-text', { timeout: 10_000 });
+    await klikni(page, '#skola .vyprava-ovladani .tlacitko-start');
+    await klikni(page, '#skola > .zavrit');
+    ocekavej(await page.isHidden('#skola'), 'zavření školy');
+    await cekejNaKlid(page);
+
+    krok('plánovač cesty');
+    await klikni(page, '#cesta-tlacitko');
+    await klikni(page, '#info .stitek:has-text("Japonsko")');
+    await page.waitForFunction(() => /Letadlem/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 15_000 });
+    await page.waitForSelector('#info .cesta-zabalit li', { timeout: 20_000 });
+    await cekejNaData(page, 'mereni', 1);
+
+    krok('Kde jsem?');
+    await klikni(page, '#kde-jsem');
+    await page.waitForFunction(() => /Tady jsi/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 20_000 });
+    await page.waitForFunction(() => /Česko/.test(document.querySelector('#info').textContent), null, { timeout: 20_000 });
+    await page.waitForSelector('.ja-tecka', { timeout: 5_000 });
+
     krok('cestovatelský pas');
     await klikni(page, '#pas-tlacitko');
     await page.waitForSelector('dialog#pas[open] .pas-odznak', { timeout: 10_000 });
@@ -172,7 +203,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#kviz > .zavrit');
 
     let vyzva = null;
-    for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Rekordy Česka', true]]) {
+    for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Dinosauři', true], ['Rekordy Česka', true]]) {
       krok(`kvíz: ${tema}`);
       await klikni(page, '#kviz-tlacitko');
       await klikni(page, `#kviz .kviz-volba:has-text("${tema}")`, 30_000);
@@ -197,16 +228,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaKlid(page);
     }
 
-    for (const tema of ['Obrysy států', 'Hymny', 'Stopovačka', 'Souřadnice']) {
+    for (const tema of ['Obrysy států', 'Hymny', 'Jídla světa', 'Hrady a zámky', 'Stopovačka', 'Souřadnice']) {
       krok(`kvíz: ${tema}`);
       await klikni(page, '#kviz-tlacitko');
       await klikni(page, `#kviz .kviz-volba:has-text("${tema}")`, 30_000);
-      if (tema === 'Obrysy států' || tema === 'Hymny') await klikni(page, '#kviz .kviz-volby-rezim .kviz-volba:has-text("Poznej")');
+      const poznej = ['Obrysy států', 'Hymny', 'Jídla světa', 'Hrady a zámky'].includes(tema);
+      if (poznej && await page.$('#kviz .kviz-volby-rezim .kviz-volba:has-text("Poznej")')) await klikni(page, '#kviz .kviz-volby-rezim .kviz-volba:has-text("Poznej")');
       await page.waitForSelector('#kviz .tlacitko-start:has-text("Začít kvíz")', { timeout: 30_000 });
       await klikni(page, '#kviz .tlacitko-start');
       await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
-      if (tema === 'Obrysy států') {
-        ocekavej(((await page.getAttribute('#kviz .kviz-silueta path', 'd')) || '').length > 50, 'obrys státu v kvízu');
+      if (tema === 'Obrysy států' || tema === 'Jídla světa' || tema === 'Hrady a zámky') {
+        if (tema === 'Obrysy států') ocekavej(((await page.getAttribute('#kviz .kviz-silueta path', 'd')) || '').length > 50, 'obrys státu v kvízu');
+        if (tema === 'Jídla světa') ocekavej(await page.$('#kviz .kviz-jidlo'), 'jídlo v kvízu');
+        if (tema === 'Hrady a zámky') ocekavej(await page.getAttribute('#kviz .kviz-foto', 'src'), 'fotka hradu v kvízu');
         await page.evaluate(() => { const k = window.globus.kviz; [...document.querySelectorAll('#kviz .kviz-moznost')].find((b) => b.dataset.klic === k.cil.klic).click(); });
         await page.waitForSelector('#kviz .kviz-ok', { timeout: 10_000 });
       } else if (tema === 'Hymny') {
@@ -228,12 +262,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaKlid(page);
     }
 
+    krok('rodinný kvíz');
+    await klikni(page, '#kviz-tlacitko');
+    await klikni(page, '#kviz .kviz-volba:has-text("Státy")', 30_000);
+    await klikni(page, '#kviz .kviz-volby-hraci .kviz-volba:has-text("2 hráči")');
+    await page.waitForSelector('#kviz .kviz-jmena input', { timeout: 10_000 });
+    await klikni(page, '#kviz .tlacitko-start:has-text("Začít kvíz")');
+    await page.waitForSelector('#kviz .kviz-hrac', { timeout: 30_000 });
+    ocekavej(/Na řadě/.test(await page.textContent('#kviz .kviz-hrac')), 'rodinný kvíz ukazuje, kdo je na řadě');
+    await klikni(page, '#kviz > .zavrit');
+    // zpátky na jednoho hráče (nastavení si kvíz pamatuje)
+    await klikni(page, '#kviz-tlacitko');
+    await klikni(page, '#kviz .kviz-volby-hraci .kviz-volba:has-text("Jen já")', 30_000);
+    await klikni(page, '#kviz > .zavrit');
+    await cekejNaKlid(page);
+
     krok('otázka dne');
     await klikni(page, '#den-tlacitko');
     await page.waitForSelector('#den[open] .kviz-moznost', { timeout: 20_000 });
     await page.$eval('#den .kviz-moznost', (b) => b.click());
     await page.waitForFunction(() => (document.querySelector('#den .den-zprava')?.textContent || '').length > 5, null, { timeout: 10_000 });
     ocekavej(await page.evaluate(() => window.globus.denni.serie === 1), 'série otázek dne začala');
+    ocekavej((await page.$$('#den .svatky li')).length >= 1, 'svátky ve světě v okně otázky dne');
     await klikni(page, '#den .zavrit');
 
     krok('tematické mapy');
@@ -254,6 +304,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info .pozdrav', { timeout: 15_000 });
     await page.waitForSelector('#info .podnebi .diagram-podnebi', { timeout: 20_000 });
+    await page.waitForFunction(() => /Suši/.test(document.querySelector('#info').textContent), null, { timeout: 15_000 });
+    ocekavej(/Svátek/.test(await page.textContent('#info')), 'svátek v kartě státu');
     await klikni(page, '#info .denik-pridat .stitek');
     ocekavej(await page.evaluate(() => window.globus.denik.mista.length === 1), 'zápis do deníku');
 
@@ -282,6 +334,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mesic') && window.globus.map.getLayoutProperty('planeta-obraz-mesic', 'visibility') === 'visible', null, { timeout: 15_000 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Mars')).click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mars') && window.globus.map.getLayoutProperty('planeta-obraz-mars', 'visibility') === 'visible', null, { timeout: 15_000 });
+    await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Jupiter')).click());
+    await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-jupiter') && window.globus.map.getLayoutProperty('planeta-obraz-jupiter', 'visibility') === 'visible', null, { timeout: 15_000 });
     await klikni(page, '#planety-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none' && !document.querySelector('#hledat').disabled), 'návrat na Zemi');
 
@@ -294,12 +348,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(odkazPasu.includes('?pas='), 'odkaz s pasem');
     await page.keyboard.press('Escape');
 
+    krok('pro rodiče');
+    await klikni(page, '#pas-tlacitko');
+    await klikni(page, '#pas .pas-prenos button:has-text("Pro rodiče")', 10_000);
+    await page.waitForSelector('#pas .rodice-prehled', { timeout: 10_000 });
+    await klikni(page, '#pas .stitek:has-text("Státy Evropské unie")');
+    ocekavej(/27 vybráno/.test(await page.textContent('#pas .rodice-vlastni')), 'vlastní kvíz: státy EU');
+    await page.keyboard.press('Escape');
+
     krok('tisk');
     await klikni(page, '#tisk-tlacitko');
     await page.waitForFunction(() => /popis|Slepá mapa|nic takového/.test(document.querySelector('#tisk-stav').textContent), null, { timeout: 60_000 });
     await page.keyboard.press('Escape');
 
     krok('živá Země a stroj času');
+    // Celý glóbus – noční stín je tak vidět kdykoli během dne (přiblížené místo může mít zrovna den).
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 20], zoom: 1.4 }));
     await page.evaluate(() => document.getElementById('vrstva-noc').click());
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('noc').length > 0, null, { timeout: 30_000 });
     await page.waitForSelector('#cas-panel:not([hidden])', { timeout: 10_000 });
@@ -307,6 +371,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const leto = await page.textContent('#cas-info');
     ocekavej(/severní polokouli je léto/.test(leto) && /obratníkem Raka/.test(leto), `stroj času v létě (${leto})`);
     await klikni(page, '#cas-zavrit');
+
+    krok('pravěká Země');
+    await page.evaluate(() => document.getElementById('vrstva-pravek').click());
+    await page.waitForSelector('#pravek-panel:not([hidden]) .dejiny-era', { timeout: 10_000 });
+    await cekejNaData(page, 'pravek', 3, 30_000);
+    await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era')].find((b) => b.textContent.includes('66')).click());
+    await cekejNaData(page, 'pravek-dino', 3, 30_000);
+    await klikni(page, '#pravek-panel .zavrit');
+    ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'návrat do dnešní doby');
+
+    krok('hrady a jídla na mapě');
+    for (const [vrstva, zdroj, minimum] of [['hrady', 'hrady', 100], ['jidla', 'jidla', 50]]) {
+      await page.evaluate((id) => document.getElementById(`vrstva-${id}`).click(), vrstva);
+      await cekejNaData(page, zdroj, minimum, 30_000);
+      await page.evaluate((id) => document.getElementById(`vrstva-${id}`).click(), vrstva);
+    }
+    await page.fill('#hledat', 'pizza');
+    await page.waitForSelector('#vysledky li[role="option"]', { timeout: 30_000 });
+    ocekavej(/typické jídlo/.test(await page.textContent('#vysledky')), 'hledání najde jídlo');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Pizza/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 10_000 });
 
     krok('aplikace do zařízení');
     const pwa = await page.evaluate(async () => {

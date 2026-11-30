@@ -42,7 +42,7 @@ export function oblouk(a, b, krok = 1) {
 
 const dni = (n) => `${cislo.format(n)} ${n === 1 ? 'den' : n < 5 ? 'dny' : 'dní'}`;
 
-function dobaCesty(km) {
+export function dobaCesty(km) {
   const hodiny = (h) => {
     if (h < 1) return `${Math.max(5, Math.round((h * 60) / 5) * 5)} minut`;
     if (h < 48) return `${cislo.format(Math.round(h * 2) / 2)} h`;

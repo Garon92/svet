@@ -665,3 +665,69 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
   .maplibregl-ctrl-group button { width: 38px; height: 38px; }
   .prepinac { min-height: 40px; }
 }
+
+/* ------------------------------------------------------------------ hlavička: šest nástrojů */
+.nastroj { flex-direction: column; gap: 2px; height: 46px; padding: 0 2px; font-size: 11px; min-width: 0; }
+.nastroj span { white-space: nowrap; }
+@media (pointer: coarse) { .nastroj { height: 50px; } }
+@media (max-width: 520px) { .nastroj { height: 42px; } }
+
+/* ------------------------------------------------------------------ plánovač cesty */
+.cesta-zabalit { margin: 4px 0 6px; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+
+/* ------------------------------------------------------------------ Kde jsem? */
+.ja-obal { pointer-events: none; }
+.ja-tecka { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; border: 3px solid #fff; box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); animation: ja 1.8s ease-out infinite; }
+@keyframes ja { 70% { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
+@media (prefers-reduced-motion: reduce) { .ja-tecka { animation: none; } }
+
+/* ------------------------------------------------------------------ rodinný kvíz */
+.kviz-jmena { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 4px; }
+.kviz-jmena .poznamka { grid-column: 1 / -1; margin: 0; }
+.kviz-jmena input { margin: 0; }
+.kviz-jmena .hrac-0, .kviz-tabulka .hrac-0 { border-left: 4px solid #ff6b5a; }
+.kviz-jmena .hrac-1, .kviz-tabulka .hrac-1 { border-left: 4px solid #58c4ff; }
+.kviz-jmena .hrac-2, .kviz-tabulka .hrac-2 { border-left: 4px solid #5fd48a; }
+.kviz-jmena .hrac-3, .kviz-tabulka .hrac-3 { border-left: 4px solid #ffcf5a; }
+.kviz-hrac { font-weight: 800; padding: 2px 10px; border-radius: 999px; color: #10151f; }
+.kviz-hrac.hrac-0 { background: #ff8a7a; } .kviz-hrac.hrac-1 { background: #7fd3ff; } .kviz-hrac.hrac-2 { background: #7fe0a3; } .kviz-hrac.hrac-3 { background: #ffd97a; }
+.kviz-tabulka { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.kviz-tabulka li { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--panel-svetly); font-size: 16px; }
+
+/* ------------------------------------------------------------------ výškový profil */
+.diagram-profil { display: block; width: 100%; max-width: 440px; height: auto; margin: 4px 0; }
+.diagram-profil .zeme { fill: rgba(196, 160, 100, 0.55); }
+.diagram-profil .more { fill: rgba(88, 196, 255, 0.45); }
+.diagram-profil .obrys { fill: none; stroke: #f0d090; stroke-width: 2; stroke-linejoin: round; }
+.diagram-profil .popis { fill: #f0d090; font-size: 11px; font-weight: 700; }
+
+/* ------------------------------------------------------------------ pro rodiče */
+.rodice-karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.rodice-karty div { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); display: grid; gap: 2px; }
+.rodice-karty strong { font-size: 22px; }
+.rodice-karty small { color: var(--text-tlumeny); font-size: 12px; }
+.rodice-seznam { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 4px; }
+.rodice-seznam li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 4px 0; border-bottom: 1px solid var(--cara); }
+.rodice-vlastni { margin-top: 16px; }
+.rodice-volby { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.rodice-volby label { display: grid; gap: 4px; font-size: 13px; color: var(--text-tlumeny); flex: 1 1 180px; }
+.rodice-kontinent { margin: 6px 0; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cara); }
+.rodice-kontinent summary { cursor: pointer; font-weight: 700; }
+.rodice-staty { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 2px 10px; margin-top: 6px; font-size: 13.5px; }
+.pas-prenos { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ------------------------------------------------------------------ jídla a svátky světa */
+.kultura-popis { margin: 8px 0; font-size: 14.5px; line-height: 1.5; }
+.kviz-jidlo { display: flex; flex-direction: column; gap: 6px; }
+.kviz-jidlo-nazev { margin: 0; font-size: 22px; font-weight: 800; text-align: center; }
+.kviz-jidlo-nazev span { font-size: 34px; vertical-align: -5px; }
+.svatky { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--cara); }
+.svatky h3 { margin: 0 0 8px; font-size: 16px; }
+.svatky-seznam { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.svatek { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.svatek.ted { background: rgba(255, 212, 92, 0.14); border-color: rgba(255, 212, 92, 0.55); }
+.svatek-ikona { font-size: 26px; line-height: 1; padding-top: 2px; }
+.svatek-hlava { margin: 0; font-size: 14.5px; }
+.svatek-hlava .odkaz-tlacitko { font-weight: 800; }
+.svatek-hlava small { color: var(--text-tlumeny); }
+.svatek-popis { margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--text-tlumeny); }

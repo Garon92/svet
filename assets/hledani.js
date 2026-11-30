@@ -1,5 +1,5 @@
 // Vyhledávání států, měst a přírodních míst (bez ohledu na diakritiku).
-import { dataUrl } from './styl.js?v=d03780ad';
+import { dataUrl } from './styl.js?v=1b6ed888';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
@@ -9,7 +9,8 @@ const DRUH = {
   reka: ['řeka', 5], poust: ['poušť', 5], krajina: ['krajina', 6], ostrov: ['ostrov', 6], poloostrov: ['poloostrov', 6],
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
   kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
-  nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3],
+  nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
+  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3],
 };
 
 export class Hledani {
@@ -26,7 +27,8 @@ export class Hledani {
     input.addEventListener('focus', () => this.pripravit());
     input.addEventListener('input', () => this.hledej());
     input.addEventListener('keydown', (e) => this.klavesy(e));
-    input.addEventListener('blur', () => setTimeout(() => this.zavri(), 150));
+    // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).
+    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) this.zavri(); }, 150));
   }
 
   async pripravit() {

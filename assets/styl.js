@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=d03780ad';
+export const VERZE_DAT = '?v=1b6ed888';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -132,7 +132,15 @@ function podrobnaVrstvy() {
       filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#8cc6e8', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, ['match', ['get', 'class'], 'river', 1, 0.3], 14, ['match', ['get', 'class'], 'river', 5, ['canal'], 3, 1.2]] },
     }),
-    L('budovy', 'fill', 'building', { minzoom: 13, paint: { 'fill-color': '#d9d0c9', 'fill-outline-color': '#c4b6ab' } }),
+    // Budovy ve 3D – při přiblížení vyrostou do skutečné výšky (render_height z OpenStreetMap).
+    L('budovy', 'fill-extrusion', 'building', {
+      minzoom: 13,
+      paint: {
+        'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#e2d9cf', 25, '#d4c6b8', 80, '#b9a594'],
+        'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.5, ['coalesce', ['get', 'render_height'], 6]],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.88,
+      },
+    }),
     L('cesty-male', 'line', 'transportation', {
       minzoom: 12, filter: ['match', ['get', 'class'], ['minor', 'service'], true, false],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -221,6 +229,7 @@ export function vytvorStyl() {
     // Zajímavosti a živá data – načtou se, až je někdo zapne.
     unesco: { type: 'geojson', data: PRAZDNE },
     zvirata: { type: 'geojson', data: PRAZDNE },
+    jidla: { type: 'geojson', data: PRAZDNE },
     noc: { type: 'geojson', data: PRAZDNE },
     pasma: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
@@ -240,6 +249,12 @@ export function vytvorStyl() {
     'vyprava-trasa': { type: 'geojson', data: PRAZDNE },
     'planeta-mista': { type: 'geojson', data: PRAZDNE },
     denik: { type: 'geojson', data: PRAZDNE },
+    pravek: {
+      type: 'geojson', data: PRAZDNE,
+      attribution: 'Pravěké pevniny: <a href="https://www.gplates.org/" target="_blank" rel="noopener">GPlates</a>, model Müller a kol. 2019 (EarthByte, CC BY 4.0)',
+    },
+    'pravek-dino': { type: 'geojson', data: PRAZDNE },
+    hrady: { type: 'geojson', data: PRAZDNE },
     dejiny: {
       type: 'geojson', data: PRAZDNE, tolerance: 0.5,
       attribution: 'Mapy minulosti: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a> (Seshat, CC BY 4.0)',
@@ -522,6 +537,14 @@ export function vytvorStyl() {
         'text-size': zoomSize(6, 10, 9, 14), 'text-letter-spacing': 0.12, 'text-max-width': 8, 'text-padding': 6,
       }, paint: { 'text-color': '#ffe7b0', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.4, 'text-opacity': 0.9 },
     },
+    {
+      // Jídla sedí pod názvem státu (posunutá ikona). Vrstva je pod názvy států, takže názvy mají přednost a název jídla se ukáže, jen když je místo.
+      id: 'jidla-ikony', type: 'symbol', source: 'jidla', layout: {
+        ...vis(false), 'icon-image': ['concat', 'jidlo-', ['to-string', ['get', 'jid']]], 'icon-size': zoomSize(1, 0.42, 3, 0.65, 5, 0.9),
+        'icon-offset': [0, 30], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'text-field': ['step', ['zoom'], '', 3.5, ['get', 'n']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 3.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 8,
+      }, paint: { 'text-color': '#ffe2c4', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.4 },
+    },
     // Názvy států ve čtyřech pásmech podle velikosti – malé státy se ukážou až po přiblížení.
     ...STATY_PASMA.map(([od, doo, minzoom], i) => ({
       id: `staty-popisky-${i + 1}`, type: 'symbol', source: 'staty-popisky', minzoom,
@@ -679,6 +702,34 @@ export function vytvorStyl() {
       id: 'stopy-body', type: 'circle', source: 'stopy-trasa', filter: ['==', ['geometry-type'], 'Point'],
       paint: { 'circle-radius': 6, 'circle-color': '#ffb02e', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
     },
+    // Hrady, zámky a zříceniny Česka (známější mají přednost, popisky až po přiblížení).
+    {
+      id: 'hrady-ikony', type: 'symbol', source: 'hrady', minzoom: 5.2,
+      layout: {
+        ...vis(false),
+        'icon-image': ['match', ['get', 'typ'], 'zřícenina', 'hrad-zricenina', 'zámek', 'hrad-zamek', 'hrad a zámek', 'hrad-hradzamek', 'hrad-hrad'],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 5.2, 0.62, 9, 0.95], 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['get', 'linky']],
+        'text-field': ['step', ['zoom'], '', 8.4, ['get', 'n']], 'text-font': PISMO_TUCNE, 'text-size': 11.5, 'text-offset': [0, 1.3], 'text-anchor': 'top',
+        'text-optional': true, 'text-max-width': 8,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.5 },
+    },
+    // Pravěká Země: pevniny v minulosti, superkontinenty a dinosauři.
+    { id: 'pravek-zeme', type: 'fill', source: 'pravek', filter: ['!', ['has', 'popisek']], layout: vis(false), paint: { 'fill-color': '#7fa35a', 'fill-opacity': 0.95 } },
+    { id: 'pravek-pobrezi', type: 'line', source: 'pravek', filter: ['!', ['has', 'popisek']], layout: vis(false), paint: { 'line-color': '#e8dcae', 'line-width': 1.1 } },
+    {
+      id: 'pravek-popisky', type: 'symbol', source: 'pravek', filter: ['has', 'popisek'],
+      layout: { ...vis(false), 'text-field': ['get', 'popisek'], 'text-font': PISMO_TUCNE, 'text-size': 22, 'text-letter-spacing': 0.25, 'text-allow-overlap': true },
+      paint: { 'text-color': '#fff6d8', 'text-halo-color': 'rgba(40, 30, 10, 0.75)', 'text-halo-width': 2 },
+    },
+    {
+      id: 'pravek-dino-ikony', type: 'symbol', source: 'pravek-dino',
+      layout: {
+        ...vis(false), 'icon-image': ['concat', 'dino-', ['to-string', ['get', 'did']]], 'icon-allow-overlap': true, 'icon-size': 1,
+        'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.5 },
+    },
     // Můj deník cestovatele: ✓ = byl/a jsem tu, ⭐ = chci se tam podívat.
     {
       id: 'denik-body', type: 'circle', source: 'denik',
@@ -818,6 +869,8 @@ export const TEMA = [
   ['unesco-ikony', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['zvirata-ikony', 'text-color', '#ffffff', '#1f2937'],
   ['zvirata-ikony', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
+  ['jidla-ikony', 'text-color', '#ffe2c4', '#7a3410'],
+  ['jidla-ikony', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['sit-cary', 'line-color', 'rgba(255,255,255,0.28)', 'rgba(40,70,110,0.28)'],
   ['sit-popisky', 'text-color', '#ffdf8a', '#8a4b00'],
   ['sit-popisky', 'text-halo-color', 'rgba(0,0,0,0.7)', 'rgba(255,255,255,0.85)'],

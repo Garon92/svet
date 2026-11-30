@@ -1,0 +1,192 @@
+// Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
+// (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
+// Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
+import { h } from './dom.js?v=1b6ed888';
+
+const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
+
+// Velikonoční neděle (gregoriánský kalendář, „anonymní“ algoritmus).
+function velikonoce(rok) {
+  const a = rok % 19;
+  const b = Math.floor(rok / 100);
+  const c = rok % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const hh = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - hh - k) % 7;
+  const m = Math.floor((a + 11 * hh + 22 * l) / 451);
+  const x = hh + l - 7 * m + 114;
+  return new Date(rok, Math.floor(x / 31) - 1, (x % 31) + 1);
+}
+const posun = (d, dni) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dni);
+// n-tý den v týdnu (0 = neděle) v měsíci 1–12.
+const nty = (rok, mesic, den, n) => new Date(rok, mesic - 1, 1 + ((den - new Date(rok, mesic - 1, 1).getDay() + 7) % 7) + 7 * (n - 1));
+function posledni(rok, mesic, den) {
+  const konec = new Date(rok, mesic, 0);
+  return new Date(rok, mesic - 1, konec.getDate() - ((konec.getDay() - den + 7) % 7));
+}
+// 1. adventní neděle = čtvrtá neděle před Vánoci.
+const advent = (rok) => new Date(rok, 11, 25 - (new Date(rok, 11, 25).getDay() || 7) - 21);
+// Švédský Midsommar: pátek mezi 19. a 25. červnem.
+const midsommar = (rok) => new Date(rok, 5, 19 + ((5 - new Date(rok, 5, 19).getDay() + 7) % 7));
+
+// kdy: 'MM-DD', funkce (rok) → Date, nebo tabulka { rok: 'MM-DD' }. staty: kde svátek ukázat v kartě státu.
+export const SVATKY = [
+  { id: 'novy-rok', n: 'Nový rok', kdy: '01-01', ikona: '🎆', kde: 'celý svět', wiki: 'Nový rok',
+    co: 'Začíná nový rok. Jako první ho vítají na ostrovech Kiribati v Tichém oceánu, jako poslední na Americké Samoi.' },
+  { id: 'tri-kralove', n: 'Tři králové', kdy: '01-06', ikona: '👑', kde: 'Česko a další křesťanské země', staty: ['CZE'], wiki: 'Tři králové',
+    co: 'Koledníci převlečení za krále Kašpara, Melichara a Baltazara chodí dům od domu, zpívají a na dveře píšou křídou K + M + B.' },
+  { id: 'cinsky-novy-rok', n: (rok) => `Čínský Nový rok${ROK_ZVIRETE[rok] ? ` – rok ${ROK_ZVIRETE[rok]}` : ''}`, ikona: '🐉',
+    kdy: { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03' },
+    kde: 'Čína a další země východní Asie', staty: ['CHN', 'TWN', 'SGP'], wiki: 'Čínský Nový rok',
+    co: 'Svátek jara podle měsíčního kalendáře: průvody s draky a lvy, červené lampiony, ohňostroje a velká rodinná hostina. Ve Vietnamu mu říkají Tết, v Koreji Seollal.' },
+  { id: 'valentyn', n: 'Svatý Valentýn', kdy: '02-14', ikona: '💌', kde: 'mnoho zemí', wiki: 'Valentýn',
+    co: 'Den zamilovaných – lidé si posílají přáníčka se srdíčky a dávají si květiny.' },
+  { id: 'masopust', n: 'Masopust a karneval', kdy: (rok) => posun(velikonoce(rok), -47), ikona: '🎭', kde: 'Česko, Brazílie a další',
+    staty: ['CZE', 'BRA'], wiki: 'Masopust',
+    co: 'Poslední veselý den před postní dobou. U nás chodí vesnicemi masopustní průvody masek, v brazilském Riu de Janeiro tančí na obřím karnevalu samba.' },
+  { id: 'holi', n: 'Hólí – svátek barev', kdy: { 2026: '03-04', 2027: '03-22', 2028: '03-10' }, ikona: '🎨', kde: 'Indie a Nepál', staty: ['IND'], wiki: 'Hólí',
+    co: 'Svátek barev a příchodu jara: lidé po sobě házejí barevný prášek a stříkají obarvenou vodu – a nikdo se nezlobí.' },
+  { id: 'patrik', n: 'Den svatého Patrika', kdy: '03-17', ikona: '☘️', kde: 'Irsko a Irové po celém světě', staty: ['IRL'], wiki: 'Den svatého Patrika',
+    co: 'Irský národní svátek: průvody, hudba a všude zelená barva a trojlístky. V americkém Chicagu barví na zeleno i řeku.' },
+  { id: 'id-al-fitr', n: 'Íd al-fitr – konec ramadánu', kdy: { 2026: '03-20', 2027: '03-09', 2028: '02-26' }, pribl: true, ikona: '🌙',
+    kde: 'muslimové po celém světě', wiki: 'Svátek přerušení půstu',
+    co: 'Svátek po postním měsíci ramadánu: rodiny se navštěvují, oblékají si nové šaty, dávají si dárky a jedí sladkosti. Přesný den záleží na tom, kdy lidé uvidí na nebi tenký srpek Měsíce.' },
+  { id: 'apríl', n: 'Apríl', kdy: '04-01', ikona: '🤡', kde: 'mnoho zemí', wiki: 'Apríl',
+    co: 'Den vtípků a žertíků. Ve Francii a v Itálii si děti lepí na záda papírové rybičky.' },
+  { id: 'velikonoce', n: 'Velikonoce', kdy: velikonoce, ikona: '🐣', kde: 'křesťanské země', wiki: 'Velikonoce',
+    co: 'Největší křesťanský svátek a zároveň vítání jara: barví se vajíčka, peče se mazanec a beránek. Pravoslavní křesťané slaví Velikonoce často o něco později.' },
+  { id: 'pomlazka', n: 'Velikonoční pondělí', kdy: (rok) => posun(velikonoce(rok), 1), ikona: '🥚', kde: 'Česko a Slovensko', staty: ['CZE', 'SVK'],
+    wiki: 'Velikonoční pondělí', co: 'Kluci chodí s pomlázkou a koledují, holky jim za to dávají malovaná vajíčka.' },
+  { id: 'songkran', n: 'Songkran – thajský Nový rok', kdy: '04-13', trva: 3, ikona: '💦', kde: 'Thajsko', staty: ['THA'], wiki: 'Songkran',
+    co: 'Tři dny se lidé na ulicích polévají vodou z kbelíků a vodních pistolí – v dubnu je tam velké horko, takže to všem udělá dobře.' },
+  { id: 'den-zeme', n: 'Den Země', kdy: '04-22', ikona: '🌍', kde: 'celý svět', wiki: 'Den Země',
+    co: 'Den, kdy myslíme na naši planetu: sázejí se stromy a uklízí se odpadky v přírodě.' },
+  { id: 'carodejnice', n: 'Pálení čarodějnic', kdy: '04-30', ikona: '🧹', kde: 'Česko', staty: ['CZE'], wiki: 'Pálení čarodějnic',
+    co: 'Večer se zapalují ohně a pálí se slaměné čarodějnice. Děti chodí převlečené za čarodějnice a opékají buřty.' },
+  { id: 'kodomo', n: 'Den dětí v Japonsku', kdy: '05-05', ikona: '🎏', kde: 'Japonsko', staty: ['JPN'], wiki: 'Kodomo no hi',
+    co: 'Nad domy vlají barevné látkové ryby – kapři koinobori. Přejí dětem, aby byly silné a statečné jako kapr, který plave proti proudu.' },
+  { id: 'den-matek', n: 'Den matek', kdy: (rok) => nty(rok, 5, 0, 2), ikona: '💐', kde: 'Česko, USA a mnoho dalších zemí', staty: ['CZE', 'USA'],
+    wiki: 'Den matek', co: 'Děti dávají mamince květiny, přáníčka a vlastnoručně vyrobené dárky.' },
+  { id: 'norsko', n: 'Den ústavy Norska', kdy: '05-17', ikona: '🎺', kde: 'Norsko', staty: ['NOR'], wiki: 'Den ústavy (Norsko)',
+    co: 'Norský národní svátek patří hlavně dětem: v každém městě jdou dětské průvody s vlajkami a kapelami a sní se spousta zmrzliny.' },
+  { id: 'afrika', n: 'Den Afriky', kdy: '05-25', ikona: '🥁', kde: 'Afrika', wiki: 'Den Afriky',
+    co: 'Oslava afrických zemí, jejich kultury a spolupráce. Připomíná rok 1963, kdy se africké státy spojily do společné organizace.' },
+  { id: 'den-deti', n: 'Mezinárodní den dětí', kdy: '06-01', ikona: '🎈', kde: 'Česko a mnoho dalších zemí', staty: ['CZE'], wiki: 'Mezinárodní den dětí',
+    co: 'Svátek všech dětí – hry, soutěže, výlety a dobroty.' },
+  { id: 'midsommar', n: 'Midsommar – slavnost slunovratu', kdy: midsommar, ikona: '🌼', kde: 'Švédsko', staty: ['SWE'], wiki: 'Svatojánská noc',
+    co: 'Oslava nejdelších dnů roku, kdy na severu skoro nezapadá slunce: tančí se kolem vysoké tyče ozdobené květinami a nosí se věnečky z kytek.' },
+  { id: 'inti-raymi', n: 'Inti Raymi – slavnost Slunce', kdy: '06-24', ikona: '🌞', kde: 'Peru', staty: ['PER'], wiki: 'Inti Raymi',
+    co: 'V Cuzku, starém hlavním městě Inků, se slaví velká slavnost na počest boha Slunce – s kroji, hudbou a tanci jako za dob Inků.' },
+  { id: 'kanada', n: 'Den Kanady', kdy: '07-01', ikona: '🍁', kde: 'Kanada', staty: ['CAN'], wiki: 'Den Kanady',
+    co: 'Narozeniny Kanady: ohňostroje, průvody a všude červené javorové listy.' },
+  { id: 'usa', n: 'Den nezávislosti USA', kdy: '07-04', ikona: '🎆', kde: 'USA', staty: ['USA'], wiki: 'Den nezávislosti (Spojené státy americké)',
+    co: 'Narozeniny Spojených států – 4. července 1776 vyhlásily nezávislost. Slaví se ohňostroji, průvody a pikniky.' },
+  { id: 'bastila', n: 'Den Bastily', kdy: '07-14', ikona: '🗼', kde: 'Francie', staty: ['FRA'], wiki: 'Dobytí Bastily',
+    co: 'Francouzský národní svátek: velká přehlídka v Paříži na třídě Champs-Élysées a večer ohňostroj u Eiffelovy věže.' },
+  { id: 'svycarsko', n: 'Švýcarský národní den', kdy: '08-01', ikona: '🏔️', kde: 'Švýcarsko', staty: ['CHE'],
+    co: 'Na kopcích hoří velké ohně, děti chodí s lampiony a večer se pouštějí ohňostroje.' },
+  { id: 'tomatina', n: 'La Tomatina – rajčatová bitva', kdy: (rok) => posledni(rok, 8, 3), ikona: '🍅', kde: 'Buñol ve Španělsku', staty: ['ESP'],
+    co: 'V městečku Buñol po sobě lidé hodinu házejí zralá rajčata – je to největší rajčatová bitva na světě. Potom se ulice umyjí hadicemi.' },
+  { id: 'vznik-csr', n: 'Den vzniku Československa', kdy: '10-28', ikona: '🦁', kde: 'Česko', staty: ['CZE'], wiki: 'Den vzniku samostatného československého státu',
+    co: 'Státní svátek: 28. října 1918 vzniklo samostatné Československo – společný stát Čechů a Slováků.' },
+  { id: 'halloween', n: 'Halloween', kdy: '10-31', ikona: '🎃', kde: 'USA, Irsko, Británie a další', staty: ['USA', 'IRL', 'GBR', 'CAN'], wiki: 'Halloween',
+    co: 'Děti v kostýmech strašidel chodí od domu k domu a volají „Trick or treat!“ – dej mi sladkost, nebo ti něco provedu. Svítí se vydlabanými dýněmi.' },
+  { id: 'diwali', n: 'Díválí – svátek světel', kdy: { 2026: '11-08', 2027: '10-29', 2028: '10-17' }, ikona: '🪔', kde: 'Indie a hinduisté po celém světě',
+    staty: ['IND'], wiki: 'Díválí',
+    co: 'V domech a ulicích svítí tisíce lampiček a svíček, kreslí se barevné obrazce rangoli, rodiny jedí sladkosti a pouštějí ohňostroje.' },
+  { id: 'den-mrtvych', n: 'Den mrtvých', kdy: '11-02', ikona: '🏵️', kde: 'Mexiko', staty: ['MEX'], wiki: 'Den mrtvých',
+    co: 'Rodiny vesele vzpomínají na své zemřelé blízké: zdobí oltáře oranžovými květy, svíčkami a cukrovými lebkami a vyprávějí si o nich příběhy.' },
+  { id: 'dusicky', n: 'Dušičky', kdy: '11-02', ikona: '🕯️', kde: 'Česko', staty: ['CZE'], wiki: 'Dušičky',
+    co: 'Lidé chodí na hřbitovy, zdobí hroby věnci a zapalují svíčky na památku zemřelých.' },
+  { id: 'martin', n: 'Svatý Martin', kdy: '11-11', ikona: '🐴', kde: 'Česko, Německo a další', staty: ['CZE', 'DEU'], wiki: 'Martin z Tours',
+    co: 'Říká se, že Martin přijíždí na bílém koni – tedy že přinese první sníh. Peče se martinská husa a v Německu chodí děti večer s lampiony.' },
+  { id: '17-listopad', n: 'Den boje za svobodu a demokracii', kdy: '11-17', ikona: '🔑', kde: 'Česko', staty: ['CZE'],
+    wiki: 'Den boje za svobodu a demokracii a Mezinárodní den studentstva',
+    co: 'Státní svátek: v roce 1989 začala sametová revoluce a lidé si vybojovali svobodu. Na náměstích tehdy zvonili klíči.' },
+  { id: 'diky', n: 'Den díkůvzdání', kdy: (rok) => nty(rok, 11, 4, 4), ikona: '🦃', kde: 'USA', staty: ['USA'], wiki: 'Den díkůvzdání',
+    co: 'Rodiny se sejdou u velké večeře s pečeným krocanem a dýňovým koláčem a říkají si, za co jsou vděčné.' },
+  { id: 'advent', n: '1. adventní neděle', kdy: advent, ikona: '🕯️', kde: 'Česko a další křesťanské země', staty: ['CZE'], wiki: 'Advent',
+    co: 'Začíná advent – čtyři týdny čekání na Vánoce. Na adventním věnci se zapálí první ze čtyř svíček a od 1. prosince se otevírají okénka adventního kalendáře.' },
+  { id: 'barbora', n: 'Svatá Barbora', kdy: '12-04', ikona: '🌸', kde: 'Česko', staty: ['CZE'], wiki: 'Barbora z Nikomédie',
+    co: 'Do vázy se dávají třešňové větvičky – barborky. Když do Štědrého dne rozkvetou, má to přinést štěstí.' },
+  { id: 'chanuka', n: 'Chanuka – svátek světel', kdy: { 2026: '12-04', 2027: '12-24' }, vecer: true, trva: 9, ikona: '🕎', kde: 'Izrael a Židé po celém světě',
+    staty: ['ISR'], wiki: 'Chanuka',
+    co: 'Osm večerů se na zvláštním svícnu zapaluje každý večer o jedno světélko víc. Jedí se smažené koblihy a bramboráky a děti si hrají s káčou.' },
+  { id: 'mikulas', n: 'Mikuláš', kdy: '12-05', ikona: '😇', kde: 'Česko a Slovensko', staty: ['CZE', 'SVK'], wiki: 'Mikuláš (svátek)',
+    co: 'Večer chodí Mikuláš s andělem a čertem. Hodné děti dostanou nadílku – a zlobivé prý uhlí nebo brambory.' },
+  { id: 'sinterklaas', n: 'Sinterklaas', kdy: '12-05', ikona: '🎁', kde: 'Nizozemsko', staty: ['NLD'], wiki: 'Svatý Mikuláš',
+    co: 'Nizozemský Mikuláš připlouvá už v listopadu na parníku a jezdí na bílém koni. Děti mu do bot dávají mrkev pro koně a večer 5. prosince přijdou dárky.' },
+  { id: 'lucie', n: 'Svatá Lucie', kdy: '12-13', ikona: '✨', kde: 'Švédsko', staty: ['SWE'], wiki: 'Svatá Lucie',
+    co: 'Dívky v bílých šatech s věncem svíček na hlavě zpívají v průvodech a přinášejí světlo do nejtmavší části roku. Peče se šafránové pečivo.' },
+  { id: 'stedry-den', n: 'Štědrý den', kdy: '12-24', ikona: '🎄', kde: 'Česko a Slovensko', staty: ['CZE', 'SVK'], wiki: 'Štědrý den',
+    co: 'U nás nosí dárky Ježíšek. K večeři bývá rybí polévka a kapr s bramborovým salátem, a když zazvoní zvoneček, pod stromečkem čekají dárky.' },
+  { id: 'vanoce', n: 'Vánoce', kdy: '12-25', ikona: '🎅', kde: 'mnoho zemí', staty: ['USA', 'GBR', 'IRL', 'CAN', 'AUS'], wiki: 'Vánoce',
+    co: 'V Británii, USA nebo Austrálii nosí dárky v noci Santa Claus a děti je ráno najdou pod stromečkem a v punčochách. V Austrálii je zrovna léto, takže se Vánoce často slaví na pláži.' },
+  { id: 'silvestr', n: 'Silvestr', kdy: '12-31', ikona: '🥳', kde: 'celý svět', wiki: 'Silvestr',
+    co: 'Poslední den roku: o půlnoci se odpočítává, pouštějí se ohňostroje a lidé si přejí šťastný nový rok.' },
+];
+
+export function datumSvatku(s, rok) {
+  if (typeof s.kdy === 'function') return s.kdy(rok);
+  const t = typeof s.kdy === 'string' ? s.kdy : s.kdy[rok];
+  if (!t) return null;
+  const [m, d] = t.split('-').map(Number);
+  return new Date(rok, m - 1, d);
+}
+export const jmenoSvatku = (x) => (typeof x.s.n === 'function' ? x.s.n(x.datum.getFullYear()) : x.s.n);
+const den0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+
+// Svátky od dneška na `dni` dní dopředu (i ty vícedenní, které právě probíhají), seřazené podle data.
+export function svatkyOd(od = new Date(), dni = 45) {
+  const out = [];
+  for (const s of SVATKY) {
+    for (const rok of [od.getFullYear() - 1, od.getFullYear(), od.getFullYear() + 1]) {
+      const datum = datumSvatku(s, rok);
+      if (!datum) continue;
+      const za = Math.round((den0(datum) - den0(od)) / 864e5);
+      if (za > dni || za + (s.trva || 1) - 1 < 0) continue;
+      out.push({ s, datum, za, probiha: za < 0 });
+    }
+  }
+  return out.sort((a, b) => a.za - b.za);
+}
+export const dnesniSvatky = (od = new Date()) => svatkyOd(od, 0).filter((x) => x.za === 0);
+// Nejbližší svátek, který se slaví v daném státě (do roka).
+export const svatekStatu = (id, od = new Date()) => svatkyOd(od, 366).find((x) => x.s.staty?.includes(id)) || null;
+
+export function datumText(x) {
+  const d = `${x.datum.getDate()}. ${MESICE[x.datum.getMonth()]}`;
+  return `${x.s.pribl ? 'asi ' : ''}${d}${x.s.vecer ? ' večer' : ''}`;
+}
+export function kdyText(x) {
+  if (x.probiha) return 'právě probíhá';
+  if (x.za === 0) return x.s.vecer ? 'začíná dnes večer' : 'dnes';
+  if (x.za === 1) return 'zítra';
+  if (x.za === 2) return 'pozítří';
+  return `za ${x.za} ${x.za <= 4 ? 'dny' : 'dní'}`;
+}
+
+// Seznam svátků do dialogu otázky dne: co se slaví dnes a co přijde brzy.
+export function svatkyBlok({ onSvatek } = {}) {
+  let seznam = svatkyOd(new Date(), 45).slice(0, 5);
+  if (seznam.length < 3) seznam = svatkyOd(new Date(), 120).slice(0, 3);
+  if (!seznam.length) return null;
+  return h('section', { class: 'svatky' },
+    h('h3', {}, '🎉 Svátky ve světě'),
+    h('ul', { class: 'svatky-seznam' }, ...seznam.map((x) => {
+      const ted = x.probiha || x.za === 0;
+      return h('li', { class: `svatek${ted ? ' ted' : ''}` },
+        h('span', { class: 'svatek-ikona', 'aria-hidden': 'true' }, x.s.ikona),
+        h('div', {},
+          h('p', { class: 'svatek-hlava' },
+            onSvatek ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onSvatek(x) }, jmenoSvatku(x)) : h('strong', {}, jmenoSvatku(x)),
+            h('small', {}, ` · ${kdyText(x)}${x.za > 0 ? ` (${datumText(x)})` : ''} · ${x.s.kde}`)),
+          h('p', { class: 'svatek-popis' }, x.s.co)));
+    })));
+}

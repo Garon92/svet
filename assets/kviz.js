@@ -6,10 +6,10 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=d03780ad';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=d03780ad';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=d03780ad';
-import { souradniceText } from './styl.js?v=d03780ad';
+import { h } from './dom.js?v=1b6ed888';
+import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=1b6ed888';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1b6ed888';
+import { souradniceText } from './styl.js?v=1b6ed888';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -20,7 +20,7 @@ const REZIMY = {
   kde: { nazev: 'Kde to je?', popis: 'Ukážu fotku nebo otázku, ty klikneš na mapu.' },
   stopy: { nazev: 'Stopovačka', popis: 'Papoušek Kuba létá po světě – podle stop hádáš, kde přistál.' },
 };
-const TEMATA = {
+export const TEMATA = {
   staty: { nazev: 'Státy', skupina: 'svet', urovne: true, zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6 },
   mesta: { nazev: 'Hlavní města', skupina: 'svet', zdroj: 'mesta', klik: ['hlavni-body'], b: 12, bod: true },
   vlajky: { nazev: 'Vlajky', skupina: 'svet', urovne: true, zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6 },
@@ -32,19 +32,22 @@ const TEMATA = {
   rekordy: { nazev: 'Rekordy Země', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   siluety: { nazev: 'Obrysy států', skupina: 'svet', urovne: true, zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'] },
   hymny: { nazev: 'Hymny', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'] },
+  jidla: { nazev: 'Jídla světa 🍽️', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['poznej', 'najdi'], bezOblasti: true },
   souradnice: { nazev: 'Souřadnice', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
+  dinosauri: { nazev: 'Dinosauři 🦖', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   stopy: { nazev: 'Stopovačka 🦜', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['stopy'], bezOblasti: true, pocet: 6 },
   cz_kraje: { nazev: 'Kraje', skupina: 'cesko', zdroj: 'cz-kraje', klik: ['cz-kraje-plocha'], b: 4 },
   cz_mesta: { nazev: 'Krajská města', skupina: 'cesko', zdroj: 'cz-mesta', klik: ['cz-mesta-body'], b: 12, bod: true },
   cz_reky: { nazev: 'Řeky', skupina: 'cesko', zdroj: 'cz-reky', klik: ['cz-reky-1', 'cz-reky-2'], b: 10 },
   cz_pohori: { nazev: 'Hory', skupina: 'cesko', zdroj: 'cz-pohori', klik: ['cz-pohori-pasy'], b: 3 },
   cz_rekordy: { nazev: 'Rekordy Česka', skupina: 'cesko', rezimy: ['kde'] },
+  cz_hrady: { nazev: 'Hrady a zámky', skupina: 'cesko', rezimy: ['poznej'] },
 };
 const OTAZKA_POZNEJ = {
   staty: 'Co je to za stát?', mesta: 'Které hlavní město svítí?', vlajky: 'Čí je to vlajka?', reky: 'Která řeka svítí žlutě?',
   pohori: 'Které pohoří svítí žlutě?', more: 'Jak se jmenuje moře nebo oceán u kroužku?', cz_kraje: 'Který kraj svítí žlutě?',
   cz_mesta: 'Které krajské město svítí?', cz_reky: 'Která řeka svítí žlutě?', cz_pohori: 'Které hory svítí žlutě?',
-  krajiny: 'Která přírodní krajina svítí žlutě?', siluety: 'Čí je to obrys?', hymny: 'Čí je to hymna?',
+  krajiny: 'Která přírodní krajina svítí žlutě?', siluety: 'Čí je to obrys?', hymny: 'Čí je to hymna?', jidla: 'Odkud je tohle jídlo?', cz_hrady: 'Který hrad nebo zámek je na fotce?',
 };
 const RADA_NAJDI = {
   staty: 'Klikni na ten stát na mapě. Můžeš přibližovat a otáčet.',
@@ -59,6 +62,7 @@ const RADA_NAJDI = {
   krajiny: 'Klikni někam, kde je tahle krajina.',
   siluety: 'Klikni na stát, který má tenhle obrys.',
   hymny: 'Poslechni si hymnu a klikni na stát, kterému patří.',
+  jidla: 'Klikni na stát, odkud to jídlo je.',
   stopy: 'Klikni na stát, kde si myslíš, že papoušek přistál.',
 };
 const MIMO = {
@@ -67,13 +71,13 @@ const MIMO = {
   pohori: 'Tady žádné pohoří není – zkus to jinde.', cz_kraje: 'Klikni dovnitř Česka.', cz_mesta: 'Klikni přímo na tečku města.',
   cz_reky: 'Tady žádná řeka není – klikni přímo na modrou čáru.', cz_pohori: 'Tady žádné hory nejsou – zkus to jinde.',
   krajiny: 'Tady je moře 🌊 – klikni na pevninu.',
-  siluety: 'Tady je moře 🌊 – klikni na pevninu.', hymny: 'Tady je moře 🌊 – klikni na pevninu.',
+  siluety: 'Tady je moře 🌊 – klikni na pevninu.', hymny: 'Tady je moře 🌊 – klikni na pevninu.', jidla: 'Tady je moře 🌊 – klikni na pevninu.',
   stopy: 'Tady je moře 🌊 – papoušek přistál na pevnině.',
 };
 // Témata, kde se klikají / poznávají státy.
-const STATNI = new Set(['staty', 'vlajky', 'siluety', 'hymny', 'stopy']);
+const STATNI = new Set(['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla']);
 // Témata, kde je nápověda v panelu (vlajka, obrys, hymna) a stát se na mapě ukáže až po odpovědi.
-const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny']);
+const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny', 'cz_hrady', 'jidla']);
 const SVETADILY = {
   evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie',
 };
@@ -143,7 +147,7 @@ const zbyva = (n) => (n === 1 ? 'zbývá 1 pokus' : n >= 2 && n <= 4 ? `zbývaj�
 const otazek = (n) => (n === 1 ? '1 otázka' : n >= 2 && n <= 4 ? `${n} otázky` : `${n} otázek`);
 const cislo = new Intl.NumberFormat('cs-CZ');
 // Výzva pro kamaráda: nastavení a otázky zabalené do odkazu (base64url).
-const doOdkazu = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const doOdkazu = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const zOdkazu = (t) => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/')))));
 
 function bboxGeometrie(g) {
@@ -170,7 +174,8 @@ export class Kviz {
     this.panel = document.getElementById('kviz');
     this.otevreny = false; // panel kvízu je vidět
     this.hraje = false; // probíhá kolo – kliknutí do mapy patří kvízu
-    this.nastaveni = nacti('globus-kviz', { tema: 'staty', rezim: 'najdi', oblast: '01_Evropa', uroven: 'lehci', vyber: 'vse', predcitat: false });
+    this.nastaveni = nacti('globus-kviz', { tema: 'staty', rezim: 'najdi', oblast: '01_Evropa', uroven: 'lehci', vyber: 'vse', predcitat: false, hraci: '1', jmena: [] });
+    if (!Array.isArray(this.nastaveni.jmena)) this.nastaveni.jmena = [];
     if (!TEMATA[this.nastaveni.tema]) this.nastaveni.tema = 'staty';
     this.rekordy = nacti('globus-kviz-rekordy', {});
     this.chybyDb = nacti('globus-kviz-chyby', {});
@@ -258,6 +263,12 @@ export class Kviz {
       this.tema.urovne ? volba('uroven', UROVNE) : null,
       chybyPocet ? h('h3', {}, 'Otázky') : null,
       chybyPocet ? volba('vyber', { vse: 'Všechny', chyby: `Procvič chyby (${chybyPocet})` }) : null,
+      h('h3', {}, 'Kolik vás hraje?'),
+      volba('hraci', { 1: 'Jen já', 2: '2 hráči', 3: '3 hráči', 4: '4 hráči' }, false, 'hraci'),
+      this.pocetHracu() > 1 ? h('div', { class: 'kviz-jmena' }, ...Array.from({ length: this.pocetHracu() }, (_, i) => h('input', {
+        type: 'text', class: `denik-poznamka hrac-${i}`, maxlength: 16, value: n.jmena[i] || '', placeholder: `Hráč ${i + 1}`, 'aria-label': `Jméno hráče ${i + 1}`,
+        oninput: (e) => { n.jmena[i] = e.target.value; uloz('globus-kviz', n); },
+      })), h('p', { class: 'poznamka' }, 'Hráči se střídají – každý dostane stejný počet otázek. Tablet si předávejte.')) : null,
       umiCesky() ? h('label', { class: 'kviz-prepinac' },
         h('input', { type: 'checkbox', checked: n.predcitat, onchange: (e) => { n.predcitat = e.target.checked; uloz('globus-kviz', n); } }),
         ' 🔊 Předčítat otázky nahlas') : null,
@@ -266,7 +277,7 @@ export class Kviz {
     try {
       const vsechny = await this.vyberPolozky();
       const rekord = this.rekordy[this.klicRekordu()];
-      info.textContent = `${otazek(Math.min(this.tema.pocet || POCET_OTAZEK, vsechny.length))} z ${vsechny.length}${rekord ? ` · tvůj rekord ${rekord.body} z ${rekord.z}` : ''}`;
+      info.textContent = `${otazek(Math.min((this.tema.pocet || POCET_OTAZEK) * this.pocetHracu(), vsechny.length))} z ${vsechny.length}${rekord ? ` · tvůj rekord ${rekord.body} z ${rekord.z}` : ''}`;
     } catch (e) {
       console.warn(e);
       info.textContent = 'Data pro kvíz se nepodařilo načíst – zkontroluj připojení.';
@@ -295,6 +306,22 @@ export class Kviz {
         out = out.filter((p) => p.tvar);
       }
       if (tema === 'stopy') await this.pripravStopy(out);
+      if (tema === 'jidla') {
+        const d = await this.api.data('jidla.json');
+        const podleStatu = new Map(d.features.map((f) => [f.properties.id, f.properties]));
+        const videne = new Map();
+        out = out.filter((p) => {
+          const j = podleStatu.get(p.id);
+          if (!j) return false;
+          if (videne.has(j.n)) {
+            videne.get(j.n).taky.push(p.id);
+            return false;
+          }
+          Object.assign(p, { jidlo: j, taky: [] });
+          videne.set(j.n, p);
+          return true;
+        });
+      }
     } else if (tema === 'mesta') {
       const d = await this.api.data('mesta.json');
       out = d.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat).map((f) => {
@@ -346,6 +373,25 @@ export class Kviz {
         zvirata.get(pp.zid).body.push(f.geometry.coordinates);
       }
       out.push(...zvirata.values());
+    } else if (tema === 'cz_hrady') {
+      // Nejznámější hrady a zámky (podle počtu článků na Wikipedii), každý s fotkou.
+      const d = await this.api.data('hrady.json');
+      out = d.features.slice(0, 80).map((f) => {
+        const pp = f.properties;
+        return {
+          id: pp.hid, klic: `h:${pp.q}`, name: pp.n[0].toUpperCase() + pp.n.slice(1), bod: f.geometry.coordinates, kraj: pp.krajNazev, typ: pp.typ,
+          foto: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(pp.foto)}?width=640`,
+        };
+      });
+    } else if (tema === 'dinosauri') {
+      const d = await this.api.data('dinosauri.json');
+      out = d.features.filter((f) => !f.properties.jine).map((f) => {
+        const pp = f.properties;
+        return {
+          id: pp.did, klic: `d:${pp.n}`, name: pp.n, otazka: `Kde se našel ${pp.n.toLowerCase()}?`, body: [f.geometry.coordinates], dosah: 1500,
+          ikona: pp.ikona, misto: pp.misto, stat: pp.stat, ma: pp.ma,
+        };
+      });
     } else if (tema === 'souradnice') {
       // Průsečíky zeměpisné sítě (po 15°) blízko nějakého hlavního města.
       const d = await this.api.data('mesta.json');
@@ -438,9 +484,13 @@ export class Kviz {
       const chyby = this.chybyDb[this.nastaveni.tema] || {};
       this.otazky = (this.nastaveni.vyber === 'chyby'
         ? zamichej(this.vsechny).sort((a, b) => (chyby[b.klic] || 0) - (chyby[a.klic] || 0))
-        : zamichej(this.vsechny)).slice(0, this.tema.pocet || POCET_OTAZEK);
+        : zamichej(this.vsechny)).slice(0, (this.tema.pocet || POCET_OTAZEK) * this.pocetHracu());
     }
     if (!this.otazky.length) return;
+    const pocet = this.aktivniVyzva ? 1 : this.pocetHracu();
+    // Nevyplněné jméno = „Hráč 1“, „Hráč 2“… (pole jmen může být kratší než počet hráčů).
+    this.hraci = pocet > 1 ? Array.from({ length: pocet }, (_, i) => ({ jmeno: (this.nastaveni.jmena[i] || '').trim() || `Hráč ${i + 1}`, body: 0 })) : null;
+    if (this.hraci) this.otazky = this.otazky.slice(0, Math.floor(this.otazky.length / pocet) * pocet);
     this.poradi = 0;
     this.body = 0;
     this.chyby = [];
@@ -449,6 +499,16 @@ export class Kviz {
     this.nakresliTrasu();
     if (this.rezim !== 'poznej') this.ukazOblast();
     this.otazka();
+  }
+
+  // ------------------------------------------------------------ více hráčů na jednom zařízení
+  pocetHracu() { return Math.min(4, Math.max(1, Number(this.nastaveni.hraci) || 1)); }
+  hrac() { return this.hraci ? this.hraci[this.poradi % this.hraci.length] : null; }
+  pricti(n) {
+    this.body += n;
+    const hrac = this.hrac();
+    if (hrac) hrac.body += n;
+    this.pocitadlo.textContent = `★ ${hrac ? hrac.body : this.body}`;
   }
 
   // ------------------------------------------------------------ stopovačka s papouškem
@@ -561,12 +621,13 @@ export class Kviz {
     this.api.zapni(d.t);
     const t = TEMATA[d.t];
     const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[d.o]?.nazev;
+    const vlastni = d.vlastni ? String(d.vlastni).slice(0, 60) : null;
     this.obrazovka(
-      h('p', { class: 'nadtitul' }, 'Výzva od kamaráda 🤝'),
-      h('h2', {}, `${t.nazev}${oblast ? ` · ${oblast}` : ''}`),
-      h('p', {}, `Kamarád měl ${d.b} z ${d.z}. Dostaneš úplně stejné otázky – překonáš ho?`),
+      h('p', { class: 'nadtitul' }, vlastni ? 'Kvíz připravený pro tebe 🎒' : 'Výzva od kamaráda 🤝'),
+      h('h2', {}, vlastni || `${t.nazev}${oblast ? ` · ${oblast}` : ''}`),
+      h('p', {}, vlastni ? `${t.nazev} – ${otazek(d.k.length)}. Hodně štěstí!` : `Kamarád měl ${d.b} z ${d.z}. Dostaneš úplně stejné otázky – překonáš ho?`),
       h('div', { class: 'kviz-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Přijmout výzvu'),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, vlastni ? 'Začít' : 'Přijmout výzvu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vyzva = null; this.ukazNastaveni(); } }, 'Ne, díky')));
     return true;
   }
@@ -588,9 +649,10 @@ export class Kviz {
     this.pokusy = 0;
     this.vyreseno = false;
     const tema = this.nastaveni.tema;
+    const hrac = this.hrac();
     const hlava = h('div', { class: 'kviz-hlava' },
-      h('span', {}, `Otázka ${this.poradi + 1} z ${this.otazky.length}`),
-      this.pocitadlo = h('span', { class: 'kviz-body' }, `★ ${this.body}`));
+      hrac ? h('span', { class: `kviz-hrac hrac-${this.hraci.indexOf(hrac)}` }, `Na řadě: ${hrac.jmeno}`) : h('span', {}, `Otázka ${this.poradi + 1} z ${this.otazky.length}`),
+      this.pocitadlo = h('span', { class: 'kviz-body' }, `★ ${hrac ? hrac.body : this.body}`));
     const prubeh = h('div', { class: 'kviz-prubeh', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': this.otazky.length, 'aria-valuenow': this.poradi },
       h('span', { style: `width:${(this.poradi / this.otazky.length) * 100}%` }));
     this.zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
@@ -600,6 +662,17 @@ export class Kviz {
     const media = () => {
       if (tema === 'vlajky' && this.cil.iso2) return vlajka(this.cil.iso2, true);
       if (tema === 'siluety') return silueta(this.cil.tvar);
+      if (tema === 'cz_hrady') return h('img', { class: 'kviz-foto', src: this.cil.foto, alt: 'Fotka hradu nebo zámku', onerror: (e) => { e.target.hidden = true; } });
+      if (tema === 'jidla') {
+        const j = this.cil.jidlo;
+        const foto = h('img', { class: 'kviz-foto', alt: j.n, hidden: true, onerror: (e) => { e.target.hidden = true; } });
+        this.api.souhrn(j.wiki).then((sh) => {
+          if (!sh?.thumbnail?.source) return;
+          foto.src = sh.thumbnail.source;
+          foto.hidden = false;
+        });
+        return h('div', { class: 'kviz-jidlo' }, h('p', { class: 'kviz-jidlo-nazev' }, h('span', { 'aria-hidden': 'true' }, j.ikona), ` ${j.n}`), foto);
+      }
       if (tema === 'hymny') {
         const hy = this.cil.hymna || {};
         this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto' },
@@ -625,7 +698,7 @@ export class Kviz {
     } else if (this.rezim === 'kde') {
       const c = this.cil;
       const rekord = tema === 'rekordy' || tema === 'cz_rekordy';
-      const nadpis = rekord || tema === 'souradnice' ? c.otazka : c.druh === 'zvire' ? `Kde žije ${c.name.toLowerCase()}?` : 'Kde je tohle místo?';
+      const nadpis = rekord || tema === 'souradnice' || tema === 'dinosauri' ? c.otazka : c.druh === 'zvire' ? `Kde žije ${c.name.toLowerCase()}?` : 'Kde je tohle místo?';
       let foto = null;
       if (tema === 'foto') {
         foto = h('img', { class: 'kviz-foto', src: c.foto || '', alt: 'Fotka – kde to je?', onerror: (e) => { e.target.hidden = true; } });
@@ -643,14 +716,14 @@ export class Kviz {
         : 'Klikni na mapu tam, kde si myslíš, že to je. Můžeš přibližovat a otáčet.';
       this.obrazovka(hlava, prubeh, foto,
         h('div', { class: 'kviz-ukol' },
-          rekord || tema === 'souradnice' ? h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, rekord ? c.ikona : '🧭') : null,
+          rekord || tema === 'souradnice' || tema === 'dinosauri' ? h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, c.ikona || '🧭') : null,
           h('div', {}, h('p', { class: 'nadtitul' }, 'Kde to je?'), h('h2', {}, nadpis, tlacitkoHlas(h, nadpis)), napoveda)),
         this.zprava, this.tlacitka);
       if (this.nastaveni.predcitat) mluv(nadpis);
     } else if (this.rezim === 'najdi') {
       const skryty = SKRYTY_CIL.has(tema);
       const nazev = skryty ? null : this.cil.name;
-      const cteni = skryty ? `${OTAZKA_POZNEJ[tema]} Klikni na ten stát.` : `Najdi na mapě: ${this.cil.name}`;
+      const cteni = skryty ? `${OTAZKA_POZNEJ[tema]}${tema === 'jidla' ? ` ${this.cil.jidlo.n}.` : ''} Klikni na ten stát.` : `Najdi na mapě: ${this.cil.name}`;
       this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
       this.zprava.textContent = RADA_NAJDI[tema];
       const napoveda = skryty ? media() : tema === 'staty' && this.cil.iso2 ? vlajka(this.cil.iso2, false) : null;
@@ -670,16 +743,18 @@ export class Kviz {
         type: 'button', class: 'kviz-moznost', 'data-klic': s.klic, onclick: (e) => this.odpoved(s, e.currentTarget),
       }, s.name)));
       const otazka = OTAZKA_POZNEJ[tema];
+      const cteniPoznej = tema === 'jidla' ? `${otazka} ${this.cil.jidlo.n}.` : otazka;
       this.zprava.textContent = {
         vlajky: 'Vyber stát, kterému vlajka patří.', siluety: 'Vyber stát, který má tenhle obrys.', hymny: 'Poslechni si hymnu a vyber stát.',
+        cz_hrady: 'Vyber správný název – po odpovědi ti ho ukážu na mapě.', jidla: 'Vyber stát, odkud to jídlo je.',
       }[tema] || 'Vyber správný název.';
       const napoveda = SKRYTY_CIL.has(tema) ? media() : null;
       this.obrazovka(hlava, prubeh,
         h('div', { class: `kviz-ukol${napoveda && tema !== 'vlajky' ? ' kviz-ukol-sloupec' : ''}` },
           napoveda,
-          h('div', {}, h('p', { class: 'nadtitul' }, 'Poznej'), h('h2', {}, otazka, tlacitkoHlas(h, otazka)))),
+          h('div', {}, h('p', { class: 'nadtitul' }, 'Poznej'), h('h2', {}, otazka, tlacitkoHlas(h, cteniPoznej)))),
         this.zprava, this.volby, this.tlacitka);
-      if (this.nastaveni.predcitat && tema !== 'hymny') mluv(otazka);
+      if (this.nastaveni.predcitat && tema !== 'hymny') mluv(cteniPoznej);
     }
     // Hymna hraje hned (kliknutí na „Začít“ / „Další“ prohlížeč bere jako souhlas s přehráním).
     if (tema === 'hymny') this.audio?.play().catch(() => {});
@@ -687,7 +762,8 @@ export class Kviz {
 
   // Tři špatné možnosti – nejraději ze stejné oblasti, ať to není moc snadné.
   rusiveMoznosti(n) {
-    const jine = (pole) => pole.filter((p) => p.klic !== this.cil.klic && p.name !== this.cil.name);
+    // U jídel ne státy, kde se totéž jídlo běžně jí taky (pirohy i na Slovensku).
+    const jine = (pole) => pole.filter((p) => p.klic !== this.cil.klic && p.name !== this.cil.name && !this.cil.jidlo?.jinde?.includes(p.id));
     const blizke = jine(this.vsechny.length >= 4 ? this.vsechny : this.pool);
     const vyber = zamichej(blizke).slice(0, n);
     if (vyber.length < n) vyber.push(...zamichej(jine(this.pool).filter((p) => !vyber.includes(p))).slice(0, n - vyber.length));
@@ -728,7 +804,7 @@ export class Kviz {
     const okoli = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: vrstvy });
     const presne = this.map.queryRenderedFeatures(e.point, { layers: vrstvy });
     const klic = (f) => this.klicFeature(f);
-    if (okoli.some((f) => klic(f) === this.idCile())) return this.spravne();
+    if (okoli.some((f) => klic(f) === this.idCile() || this.cil.taky?.includes(klic(f)))) return this.spravne();
     // U teček vybrat tu nejbližší kliknutí.
     let trefa = presne[0] || okoli[0];
     if (t.bod && okoli.length > 1) {
@@ -747,7 +823,9 @@ export class Kviz {
     const jmeno = this.jmenoFeature(trefa);
     this.oznacFeature(trefa, 'spatne', 1100);
     const zbyvaPokusu = POKUSY - this.pokusy;
-    const tohle = `Tohle je ${jmeno || 'něco jiného'}.`;
+    // Jídlo, které znají i v kliknutém státě: poradit, že hledáme, odkud pochází.
+    const takyTady = tema === 'jidla' && this.cil.jidlo?.jinde?.includes(klic(trefa)) ? ' I tady to jídlo znají, ale hledáme, odkud pochází.' : '';
+    const tohle = `Tohle je ${jmeno || 'něco jiného'}.${takyTady}`;
     if (zbyvaPokusu <= 0) this.ukazCil(`${tohle} `);
     else if (this.rezim === 'stopy') {
       this.ukazStopy(this.pokusy + 1);
@@ -775,10 +853,9 @@ export class Kviz {
     const ok = km != null && km <= c.dosah;
     this.zapisChybu(!ok);
     if (ok) {
-      this.body += 1;
+      this.pricti(1);
       this.api.onSpravne?.(tema, c);
     } else this.chyby.push(c);
-    this.pocitadlo.textContent = `★ ${this.body}`;
     // Pohled tak, aby bylo vidět kliknutí i cíl.
     const stred = bod ? oblouk(bod, cil)[Math.floor(oblouk(bod, cil).length / 2)] : cil;
     const zoom = Math.min(7, Math.max(this.api.zoomCeleZeme(), Math.log2(15000 / Math.max(km ?? 400, 30))));
@@ -786,6 +863,7 @@ export class Kviz {
     const vysvetleni = tema === 'foto'
       ? (c.druh === 'zvire' ? `${c.name} – ${c.zije.toLowerCase()}.` : `${c.name}${c.stat ? ` (${c.stat})` : ''}.`)
       : tema === 'souradnice' ? `${c.name}: nejblíž odtud je hlavní město ${c.mesto} (${c.stat}), asi ${cislo.format(c.km)} km.`
+        : tema === 'dinosauri' ? `${c.name} – naleziště ${c.misto} (${c.stat}), žil asi před ${c.ma} miliony let.`
         : `${c.nazev}: ${c.name} – ${c.hodnota}.`;
     const kmText = km == null ? null : km < 1 ? 'přesně na místě' : `${cislo.format(Math.round(km))} km`;
     this.zprava.replaceChildren(
@@ -836,6 +914,8 @@ export class Kviz {
       cz_mesta: c.praha ? ' Praha je hlavní město Česka.' : ` ${c.name} je krajské město – ${c.kraj}.`,
       cz_reky: ` ${c.name}${c.delka ? ` – dlouhá asi ${c.delka} km` : ''}${c.usti ? `, vlévá se do: ${c.usti}` : ''}.`,
       cz_pohori: ` ${c.name}${c.vrchol ? ` – nejvyšší vrchol ${c.vrchol}` : ''}.`,
+      cz_hrady: ` ${c.name} – ${c.typ}, ${c.kraj}.`,
+      jidla: c.jidlo ? ` ${c.name}: ${c.jidlo.n.toLowerCase()} – ${c.jidlo.popis}.` : ` ${c.name}.`,
     }[tema] ?? ` ${c.name}.`;
     return [pochvala, text];
   }
@@ -848,9 +928,8 @@ export class Kviz {
     this.oznac(this.cil, 'spravne');
     if (this.rezim === 'stopy') {
       const ziskano = Math.max(1, 3 - this.pokusy);
-      this.body += ziskano;
+      this.pricti(ziskano);
       if (!napoprve) this.chyby.push(this.cil);
-      this.pocitadlo.textContent = `★ ${this.body}`;
       this.pristalTady();
       const c = this.cil;
       this.zprava.replaceChildren(h('strong', { class: 'kviz-ok' }, `Našel jsi ho! +${bodu(ziskano)} 🦜`),
@@ -859,9 +938,8 @@ export class Kviz {
       this.tlacitkoDalsi();
       return;
     }
-    if (napoprve) this.body += 1;
+    if (napoprve) this.pricti(1);
     else this.chyby.push(this.cil);
-    this.pocitadlo.textContent = `★ ${this.body}`;
     this.zprava.replaceChildren(...this.hodnoceni(napoprve));
     this.tlacitkoDalsi();
   }
@@ -896,9 +974,8 @@ export class Kviz {
     }
     this.zapisChybu(!ok);
     if (ok) {
-      this.body += 1;
+      this.pricti(1);
       this.api.onSpravne?.(this.nastaveni.tema, this.cil);
-      this.pocitadlo.textContent = `★ ${this.body}`;
       if (this.tema.zdroj) this.oznac(this.cil, 'spravne');
       this.zprava.replaceChildren(...this.hodnoceni(true));
     } else {
@@ -906,7 +983,10 @@ export class Kviz {
       this.chyby.push(this.cil);
       this.zprava.replaceChildren('Kdepak, tohle je ', h('strong', {}, this.cil.name), '.');
     }
-    if (SKRYTY_CIL.has(this.nastaveni.tema)) {
+    if (this.nastaveni.tema === 'cz_hrady') {
+      this.pulz(this.cil);
+      this.map.flyTo({ center: this.cil.bod, zoom: 9, pitch: 0, offset: this.api.posun(), duration: 1500 });
+    } else if (SKRYTY_CIL.has(this.nastaveni.tema)) {
       this.oznac(this.cil, ok ? 'spravne' : 'cil');
       this.api.priletNa(this.cil.id, 5, 1.2);
     }
@@ -940,6 +1020,7 @@ export class Kviz {
   vysledek() {
     this.hraje = false;
     this.uklid();
+    if (this.hraci) return this.vysledekHracu();
     const z = this.otazky.length;
     const stopy = this.rezim === 'stopy';
     const pomer = this.body / (stopy ? 3 * z : z);
@@ -960,7 +1041,8 @@ export class Kviz {
     this.api.onKonec?.(hvezdy);
     // Výsledek výzvy od kamaráda.
     const v = this.aktivniVyzva;
-    const vyzva = v ? h('p', { class: 'kviz-vyzva' }, this.body > v.b ? `🎉 Vyhráváš! Kamarád měl ${v.b} z ${v.z}.`
+    const vyzva = v?.vlastni ? h('p', { class: 'kviz-vyzva' }, `🎒 Kvíz „${String(v.vlastni).slice(0, 60)}“ je hotový.`)
+      : v ? h('p', { class: 'kviz-vyzva' }, this.body > v.b ? `🎉 Vyhráváš! Kamarád měl ${v.b} z ${v.z}.`
       : this.body === v.b ? `🤝 Remíza – kamarád měl taky ${v.b} z ${v.z}.` : `Kamarád měl ${v.b} z ${v.z}. Zkus to znovu, třeba ho porazíš!`) : null;
     const stavSdileni = h('p', { class: 'kviz-info' });
     this.obrazovka(
@@ -986,6 +1068,24 @@ export class Kviz {
       const ys = this.trasa.map((b) => b[1]);
       this.api.priletNaRamecek([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 3.5, 0.4);
     }
+  }
+
+  // Tabulka pro rodinný kvíz.
+  vysledekHracu() {
+    const poradi = [...this.hraci].sort((a, b) => b.body - a.body);
+    const nejvic = poradi[0].body;
+    const vitezove = poradi.filter((x) => x.body === nejvic);
+    const medaile = ['🥇', '🥈', '🥉', '🎖️'];
+    const text = vitezove.length > 1 ? `Remíza! ${vitezove.map((x) => x.jmeno).join(' a ')} mají stejně bodů.` : `Vyhrává ${vitezove[0].jmeno}! 🎉`;
+    mluv(text);
+    this.obrazovka(
+      h('p', { class: 'nadtitul' }, `Rodinný kvíz · ${this.tema.nazev}`),
+      h('h2', {}, text),
+      h('ol', { class: 'kviz-tabulka' }, ...poradi.map((x, i) => h('li', { class: `hrac-${this.hraci.indexOf(x)}` },
+        h('span', {}, `${x.body === nejvic ? '🥇' : medaile[Math.min(i, 3)]} ${x.jmeno}`), h('strong', {}, `${bodu(x.body)}`)))),
+      h('div', { class: 'kviz-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Změnit nastavení')));
   }
 
   ukazPolozku(p) {

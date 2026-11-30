@@ -1,7 +1,7 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=d03780ad';
-import { mluv, tlacitkoHlas } from './hlas.js?v=d03780ad';
+import { h } from './dom.js?v=1b6ed888';
+import { mluv, tlacitkoHlas } from './hlas.js?v=1b6ed888';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -88,6 +88,8 @@ export class OtazkaDne {
     const staty = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.length && (s.obyvatel || 0) >= 300_000)
       .map(([id, s]) => ({ id, ...s }));
     const druhy = ['mesto', 'vlajka', 'vetsi', 'lide', 'rekord', 'zvire', 'kraj'];
+    // Nové druhy otázek až od data, kdy přibyly – dřívější (i dnešní) otázky se tak nezmění.
+    if (den >= '2026-12-01') druhy.push('jidlo');
     let otazka = null;
     for (let pokus = 0; !otazka && pokus < 12; pokus++) {
       otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
@@ -162,6 +164,24 @@ export class OtazkaDne {
         spravne: moznosti.indexOf(spravny), vysvetleni: `${jmeno}: ${f.properties.zije}.`, bod: f.geometry.coordinates, zoom: 3.5,
       };
     }
+    if (druh === 'jidlo') {
+      const d = await this.api.data('jidla.json');
+      const j = vyber(rng, d.features).properties;
+      const s = staty.find((x) => x.id === j.id) || { id: j.id, ...this.api.info()[j.id] };
+      if (!s.name) return null;
+      // Špatné možnosti: jiné státy se svým jídlem, nejraději ze stejného světadílu
+      // (ne ty, kde se totéž jídlo běžně jí taky – arepa je z Kolumbie i Venezuely, guláš známe i u nás).
+      const stejne = new Set([...d.features.filter((f) => f.properties.n === j.n).map((f) => f.properties.id), ...(j.jinde || [])]);
+      const sJidlem = new Set(d.features.map((f) => f.properties.id).filter((id) => !stejne.has(id)));
+      const jine = zamichej(rng, staty.filter((x) => sJidlem.has(x.id) && x.kont === s.kont));
+      const doplnek = zamichej(rng, staty.filter((x) => sJidlem.has(x.id) && !jine.includes(x)));
+      const moznosti = zamichej(rng, [s, ...[...jine, ...doplnek].slice(0, 3)]);
+      if (moznosti.length < 4) return null;
+      return {
+        text: `Odkud je tohle jídlo? ${j.ikona} ${j.n}`, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(s),
+        vysvetleni: `${s.name}: ${j.n.toLowerCase()} – ${j.popis}.`, stat: s.id,
+      };
+    }
     if (druh === 'kraj') {
       const [m, p] = await Promise.all([this.api.data('cesko_mesta.json'), this.api.data('cesko_popisky.json')]);
       const kraje = new Map(p.features.filter((f) => f.properties.vrstva === 'kraj').map((f) => [f.properties.id, f.properties.name]));
@@ -190,7 +210,7 @@ export class OtazkaDne {
   }
 
   // Obsah dialogu s otázkou dne.
-  async vykresli(el, { onZavri }) {
+  async vykresli(el, { onZavri, navic }) {
     const ted = new Date();
     const hlava = (...navic) => h('div', { class: 'dialog-hlava' },
       h('div', {}, h('h2', {}, `☀️ Otázka dne · ${ted.getDate()}. ${MESICE[ted.getMonth()]}`), ...navic),
@@ -198,7 +218,7 @@ export class OtazkaDne {
     el.replaceChildren(hlava(h('p', {}, 'Chystám otázku…')));
     const o = await this.otazka();
     if (!o) {
-      el.replaceChildren(hlava(h('p', {}, 'Otázku se nepodařilo připravit – zkus to za chvíli.')));
+      el.replaceChildren(hlava(h('p', {}, 'Otázku se nepodařilo připravit – zkus to za chvíli.')), h('div', { class: 'den-telo' }, navic?.()));
       return;
     }
     const serieText = () => (this.serie ? `🔥 Série: ${dni(this.serie)} v řadě` : 'Odpovídej každý den a sbírej sérii dní v řadě 🔥');
@@ -229,7 +249,8 @@ export class OtazkaDne {
         h('h3', { class: 'den-otazka' }, o.text, tlacitkoHlas(h, o.text)),
         h('div', { class: `kviz-moznosti${o.moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka),
         zprava,
-        h('div', { class: 'kviz-tlacitka' }, ukaz)));
+        h('div', { class: 'kviz-tlacitka' }, ukaz),
+        navic?.()));
     if (this.hotovo) vyhodnot(this.d.dnes.volba, true);
   }
 }

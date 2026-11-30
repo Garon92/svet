@@ -17,10 +17,12 @@ if (podpora) {
 export const umiCesky = () => hlasy.length > 0;
 
 // Přečte text; `onEnd` se zavolá po dočtení (i když čtení selže), vrací false, když číst nejde.
+const bezEmoji = (t) => t.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, ' ').replace(/\s+/g, ' ').trim();
+
 export function mluv(text, { onEnd } = {}) {
   if (!podpora || !text || !hlasy.length) return false;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(bezEmoji(text));
   u.lang = 'cs-CZ';
   u.voice = hlasy.find((v) => v.localService) || hlasy[0];
   u.rate = 0.9;
