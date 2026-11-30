@@ -550,14 +550,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => window.globus.skladacka.aktivni && window.globus.skladacka.cil, null, { timeout: 60_000 });
     await cekejNaKlid(page);
     // Dílek se táhne myší z místa, kde je, na jeho místo – až když je opravdu vykreslený (jinak by se táhla mapa).
-    const tah = await (await page.waitForFunction(() => {
+    const najdiDilek = async (timeout) => (await page.waitForFunction(() => {
       const m = window.globus.map;
       const s = window.globus.skladacka;
       const a = m.project(s.api.presun.stred);
       if (!m.queryRenderedFeatures([a.x, a.y], { layers: ['skladacka-plocha'] }).length) return null;
       const b = m.project(s.cil);
       return [a.x, a.y, b.x, b.y];
-    }, null, { timeout: 60_000, polling: 300 })).jsonValue();
+    }, null, { timeout, polling: 300 })).jsonValue();
+    // Na vytíženém serveru GitHubu se vykreslení výjimečně zasekne (jednou čekal dílek přes minutu) – pak ho položit znovu.
+    let tah = await najdiDilek(40_000).catch(() => null);
+    if (!tah) {
+      console.log('  (dílek se nevykreslil – pokládám ho znovu)');
+      await page.evaluate(() => window.globus.skladacka.dalsi());
+      await cekejNaKlid(page);
+      tah = await najdiDilek(60_000);
+    }
     await page.mouse.move(tah[0], tah[1]);
     await page.mouse.down();
     for (let k = 1; k <= 8; k++) await page.mouse.move(tah[0] + ((tah[2] - tah[0]) * k) / 8, tah[1] + ((tah[3] - tah[1]) * k) / 8);
