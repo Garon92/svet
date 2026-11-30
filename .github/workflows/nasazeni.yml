@@ -71,7 +71,8 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PORT: '8766'
-        run: node tools/test_webkit.cjs || (echo "WebKit: druhý pokus" && node tools/test_webkit.cjs)
+        run: |
+          node tools/test_webkit.cjs || (echo "WebKit – druhý pokus" && node tools/test_webkit.cjs)
 
       # Skryté soubory (.github, .gitignore…) se do webu nedávají – nejsou potřeba.
       - uses: actions/upload-pages-artifact@v5
