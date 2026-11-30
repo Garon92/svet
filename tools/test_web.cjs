@@ -144,6 +144,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Belgie/.test(document.querySelector('#info h2')?.textContent || ''), null, { timeout: 10_000 });
     await klikni(page, '#info .karta-zpet');
     await page.waitForFunction(() => /Francie/.test(document.querySelector('#info h2')?.textContent || ''), null, { timeout: 10_000 });
+    ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě státu není text „null“');
+    // tlačítko × zůstane vidět i v posunuté dlouhé kartě
+    await page.evaluate(() => { document.getElementById('info').scrollTop = 600; });
+    ocekavej(await page.evaluate(() => {
+      const i = document.getElementById('info').getBoundingClientRect();
+      const z = document.querySelector('#info .zavrit').getBoundingClientRect();
+      return z.top >= i.top - 2 && z.bottom <= i.bottom;
+    }), 'zavírací tlačítko karty zůstane vidět při posouvání');
+    await page.evaluate(() => { document.getElementById('info').scrollTop = 0; });
     await klikni(page, '#info button:has-text("Porovnat velikost")');
     await page.waitForSelector('#porovnani-lista:not([hidden])', { timeout: 15_000 });
     await cekejNaData(page, 'porovnani');
@@ -158,6 +167,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const km = await page.evaluate(() => +document.querySelector('#info h2').textContent.replace(/\D/g, ''));
     ocekavej(km > 850 && km < 910, `Praha – Paříž asi 880 km (vyšlo ${km})`);
     await page.waitForSelector('#info .profil', { timeout: 10_000 });
+    ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě měření není text „null“');
     await cekejNaData(page, 'mereni', 3);
     await klikni(page, '#info button:has-text("Ukončit měření")');
     ocekavej(await page.isHidden('#info'), 'ukončení měření zavře kartu');
@@ -457,7 +467,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /na svém místě|Ještě ne|blízko/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''), null, { timeout: 10_000 });
     const poTahu = await page.textContent('#hry-panel .kviz-zprava');
     ocekavej(/na svém místě/.test(poTahu), `dílek skládačky zapadl na své místo (${poTahu})`);
-    await klikni(page, '#hry-panel > .zavrit');
+    await page.evaluate(() => window.globus.skladacka.start('kraje'));
+    await page.waitForFunction(() => window.globus.skladacka.aktivni, null, { timeout: 10_000 });
+    await page.keyboard.press('Escape');
     ocekavej(await page.evaluate(() => document.getElementById('hry-panel').hidden
       && window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'po skládačce jsou zpátky názvy států');
 

@@ -56,6 +56,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
   Panel Vrstvy si pamatuje, jestli byl otevřený, tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
+  Na iPadu na výšku a na telefonu jde kartu stáhnout prstem dolů, ťuknuté místo se posune nad kartu, tlačítka × a Zpět
+  zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
 - **Škola** (tlačítko Škola): 10 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, teplotní pásy… Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.

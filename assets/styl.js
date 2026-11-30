@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=c7404ece';
+export const VERZE_DAT = '?v=834c5bfa';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -565,6 +565,8 @@ export function vytvorStyl() {
           4, ['case', ['<=', ['get', 'rank'], 2], 15, ['<=', ['get', 'rank'], 4], 13, 11.5],
           7, ['case', ['<=', ['get', 'rank'], 4], 18, 15]],
         'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 4,
+        // Když je uprostřed popisek hlavního města (Brusel, Amsterdam…), název státu se uhne – nezmizí.
+        'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9, 'text-justify': 'auto',
         'symbol-sort-key': ['+', ['*', ['get', 'rank'], 10], ['get', 'minz']],
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.78)', 'text-halo-width': 1.6 },
     })),

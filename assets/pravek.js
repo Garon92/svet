@@ -1,6 +1,6 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
-import { h } from './dom.js?v=c7404ece';
+import { h } from './dom.js?v=834c5bfa';
 
 export const ERY_PRAVEK = [
   {

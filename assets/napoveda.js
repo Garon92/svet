@@ -1,5 +1,5 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=c7404ece';
+import { h } from './dom.js?v=834c5bfa';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 export const NOVINKY_ID = '2026-11-30';

@@ -1,30 +1,30 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=c7404ece';
-import { Fotky, popisFotky } from './fotky.js?v=c7404ece';
-import { ALIASY, Hledani } from './hledani.js?v=c7404ece';
-import { Kviz, doOdkazu } from './kviz.js?v=c7404ece';
-import { Rodice } from './rodice.js?v=c7404ece';
-import { Tisk } from './tisk.js?v=c7404ece';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=c7404ece';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=c7404ece';
-import { pozdravStatu } from './pozdravy.js?v=c7404ece';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=c7404ece';
-import { Pas } from './pas.js?v=c7404ece';
-import { OtazkaDne } from './denni.js?v=c7404ece';
-import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=c7404ece';
-import { Planety } from './planety.js?v=c7404ece';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=c7404ece';
-import { Skola } from './skola.js?v=c7404ece';
-import { Pravek } from './pravek.js?v=c7404ece';
-import { vychodZapad, vyska } from './vyska.js?v=c7404ece';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=c7404ece';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=c7404ece';
-import { Hry, SkladackaHra } from './hry.js?v=c7404ece';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=c7404ece';
-import { anglicky } from './anglicky.js?v=c7404ece';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=c7404ece';
-import { $, h } from './dom.js?v=c7404ece';
+import { vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=834c5bfa';
+import { Fotky, popisFotky } from './fotky.js?v=834c5bfa';
+import { ALIASY, Hledani } from './hledani.js?v=834c5bfa';
+import { Kviz, doOdkazu } from './kviz.js?v=834c5bfa';
+import { Rodice } from './rodice.js?v=834c5bfa';
+import { Tisk } from './tisk.js?v=834c5bfa';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=834c5bfa';
+import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=834c5bfa';
+import { pozdravStatu } from './pozdravy.js?v=834c5bfa';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=834c5bfa';
+import { Pas } from './pas.js?v=834c5bfa';
+import { OtazkaDne } from './denni.js?v=834c5bfa';
+import { Dejiny, faktaDejin, rokText } from './dejiny.js?v=834c5bfa';
+import { Planety } from './planety.js?v=834c5bfa';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=834c5bfa';
+import { Skola } from './skola.js?v=834c5bfa';
+import { Pravek } from './pravek.js?v=834c5bfa';
+import { vychodZapad, vyska } from './vyska.js?v=834c5bfa';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=834c5bfa';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=834c5bfa';
+import { Hry, SkladackaHra } from './hry.js?v=834c5bfa';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=834c5bfa';
+import { anglicky } from './anglicky.js?v=834c5bfa';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=834c5bfa';
+import { $, h } from './dom.js?v=834c5bfa';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -740,10 +740,13 @@ let obsahKarty = [];
 const historieKaret = [];
 function vykresliKartu(obsah) {
   obsahKarty = obsah;
-  info.replaceChildren(
-    h('button', { class: 'zavrit', type: 'button', 'aria-label': 'Zavřít', onclick: zavriInfo }, '×'),
-    historieKaret.length ? h('button', { class: 'karta-zpet', type: 'button', 'aria-label': 'Zpět na předchozí kartu', onclick: kartaZpet }, '← Zpět') : null,
-    ...obsah);
+  // replaceChildren by z null udělal text „null“ – proto jen skutečné prvky.
+  // Tlačítka jsou v přichyceném pruhu – zůstanou vidět i při posouvání dlouhé karty.
+  info.replaceChildren(...[
+    h('div', { class: 'info-ovladani' },
+      historieKaret.length ? h('button', { class: 'karta-zpet', type: 'button', 'aria-label': 'Zpět na předchozí kartu', onclick: kartaZpet }, '← Zpět') : null,
+      h('button', { class: 'zavrit', type: 'button', 'aria-label': 'Zavřít', onclick: zavriInfo }, '×')),
+    ...obsah].filter(Boolean));
   info.scrollTop = 0;
 }
 function otevriInfo(...obsah) {
@@ -777,7 +780,40 @@ function zavriInfo() {
   vyberKraj(null);
   stav.issKarta = false;
 }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !info.hidden && !document.querySelector('dialog[open]')) zavriInfo(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (!info.hidden) zavriInfo();
+  else if (skladackaHra?.aktivni) skladackaHra.ukonci();
+});
+// Kartu na užší obrazovce (spodní panel) jde stáhnout prstem dolů – když je nahoře, posun dolů ji zavře.
+{
+  let start = null;
+  let posun = 0;
+  info.addEventListener('touchstart', (e) => {
+    start = window.innerWidth < 900 && info.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+    posun = 0;
+  }, { passive: true });
+  info.addEventListener('touchmove', (e) => {
+    if (start == null) return;
+    posun = e.touches[0].clientY - start;
+    if (posun < 0 || info.scrollTop > 0) {
+      start = null;
+      info.style.transform = '';
+      return;
+    }
+    info.style.transform = `translateY(${posun}px)`;
+  }, { passive: true });
+  const pustit = () => {
+    if (start == null) return;
+    start = null;
+    info.style.transition = 'transform 0.2s ease-out';
+    info.style.transform = '';
+    if (posun > 110) zavriInfo();
+    setTimeout(() => { info.style.transition = ''; }, 220);
+  };
+  info.addEventListener('touchend', pustit);
+  info.addEventListener('touchcancel', pustit);
+}
 // Okno se zavře i klepnutím vedle něj (na ztmavené pozadí) – na tabletu je to přirozené.
 for (const d of document.querySelectorAll('dialog.dialog')) {
   d.addEventListener('click', (e) => {
@@ -1017,13 +1053,13 @@ function podnebiBlok(stat, jmeno = null) {
     const praha = mesta.find((x) => x.s === 'CZE' && x.n === 'Praha');
     const [typ, popis] = typPodnebi(m.k);
     const ted = h('p', { class: 'pocasi-ted' });
-    el.replaceChildren(
+    el.replaceChildren(...[
       h('h3', {}, `🌡️ Počasí a podnebí – ${m.n}`),
       ted,
       typ ? h('p', { class: 'podnebi-typ' }, 'Podnebí: ', h('strong', {}, typ), ` – ${popis}.`) : null,
       diagramPodnebi(m),
       h('p', { class: 'podnebi-legenda' }, h('span', { class: 'leg-p' }, 'srážky (mm)'), h('span', { class: 'leg-t' }, 'teplota (°C)'), h('span', {}, 'průměry 2001–2025')),
-      h('p', { class: 'poznamka' }, shrnutiPodnebi(m, praha)));
+      h('p', { class: 'poznamka' }, shrnutiPodnebi(m, praha))].filter(Boolean));
     try {
       const [c] = await pocasiTed([m.b]);
       if (c) {
@@ -1095,14 +1131,18 @@ async function ukazKdeJsem(bod) {
   zastavOtaceni();
   odkudCesta = bod;
   znackaJa?.remove();
-  znackaJa = new maplibregl.Marker({ element: h('div', { class: 'ja-obal', 'aria-hidden': 'true' }, h('div', { class: 'ja-tecka' })) }).setLngLat(bod).addTo(map);
+  znackaJa = new maplibregl.Marker({
+    element: h('button', { type: 'button', class: 'ja-obal', title: 'Tady jsi – klepni a ukážu, co tu je', 'aria-label': 'Tady jsi', onclick: (e) => { e.stopPropagation(); ukazKdeJsem(bod); } },
+      h('div', { class: 'ja-tecka' })),
+  }).setLngLat(bod).addTo(map);
   map.flyTo({ center: bod, zoom: 8.5, pitch: 0, offset: posunStredu(), duration: 2200 });
   const [lon, lat] = bod;
   const radky = h('dl', { class: 'fakta' }, fakt('Souřadnice', `${souradniceText(lat, 'sirka')}, ${souradniceText(lon, 'delka')}`));
   const dalsi = h('div', {});
   otevriInfo(hlavicka('Kde jsem?', '📍 Tady jsi', 'Tady jsi'), radky, dalsi,
     h('p', { class: 'poznamka' }, 'Poloha se nikam neukládá – po zavření stránky se zapomene.'),
-    h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: otevriCestu }, '✈️ Naplánovat cestu odsud')));
+    h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: otevriCestu }, '✈️ Naplánovat cestu odsud'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { znackaJa?.remove(); znackaJa = null; zavriInfo(); } }, '✕ Schovat tečku')));
   const pridej = (...x) => radky.append(...x.filter(Boolean));
   const [id, metry, cz, unesco, mesta] = await Promise.all([
     statNaMiste(bod), vyska(bod).catch(() => null), nactiCesko().catch(() => null), data('unesco.json').catch(() => null), data('mesta.json').catch(() => null),
@@ -1129,12 +1169,12 @@ async function ukazKdeJsem(bod) {
   const druhaStrana = [lon > 0 ? lon - 180 : lon + 180, -lat];
   const idDruha = await statNaMiste(druhaStrana);
   const nejUnesco = unesco?.features.map((f) => [f, vzdalenost(bod, f.geometry.coordinates)]).sort((a, b) => a[1] - b[1])[0];
-  dalsi.replaceChildren(
+  dalsi.replaceChildren(...[
     h('p', {}, vzd.join(' · ')),
     h('p', {}, '🔁 Přesně na druhé straně Země (u protinožců) je ', h('strong', {}, idDruha ? stav.info[idDruha]?.name : 'oceán'), idDruha ? '.' : ' – kdybys vykopal/a díru skrz Zemi, vynořil/a by ses ve vodě.'),
     nejUnesco ? h('p', {}, '🏛️ Nejbližší památka UNESCO: ', h('button', {
       type: 'button', class: 'odkaz-tlacitko', onclick: () => ukazUnesco(nejUnesco[0].properties, nejUnesco[0].geometry.coordinates),
-    }, nejUnesco[0].properties.name), ` (asi ${cislo.format(Math.round(nejUnesco[1]))} km)`) : null);
+    }, nejUnesco[0].properties.name), ` (asi ${cislo.format(Math.round(nejUnesco[1]))} km)`) : null].filter(Boolean));
 }
 
 // ---------------------------------------------------------------- plánovač cesty „Letíme do…“
@@ -1695,6 +1735,11 @@ if (map) {
     const stat = feats.find((x) => x.layer.id === 'stat-vyber-plocha');
     feats[0].stat = stat ? (stat.id ?? stat.properties.id) : null;
     klikNaPrvek(feats[0], e);
+    // Na užší obrazovce karta zakryje spodek mapy – ťuknuté místo posunout nad ni.
+    if (!info.hidden && window.innerWidth < 900) {
+      const horniHrana = info.getBoundingClientRect().top;
+      if (e.point.y > horniHrana - 30) map.panBy([0, e.point.y - horniHrana * 0.5], { duration: 600 });
+    }
   });
 
   const tooltip = $('#tooltip');
@@ -2781,14 +2826,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.addEventListener('controllerchange', obnovUlozeni);
 }
 $('#offline-ulozit').addEventListener('click', async (e) => {
+  // Tlačítko si vzít hned – po await už je e.currentTarget prázdné (dřív tu ukládání spadlo a nic se neukázalo).
+  const b = e.currentTarget;
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
   if (!reg?.active) {
     oznam('Uložit do zařízení jde jen na webu garon92.github.io/svet.', 6000);
     return;
   }
   try { localStorage.setItem('globus-offline', '1'); } catch { /* soukromé okno */ }
-  e.currentTarget.disabled = true;
-  e.currentTarget.textContent = 'Ukládám…';
+  b.disabled = true;
+  b.textContent = 'Ukládám…';
   reg.active.postMessage({ typ: 'ulozVse' });
 });
 function prepniOffline() {
