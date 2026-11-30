@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=67edc074';
-import { mluv, umiCesky, ztlum } from './hlas.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=cebbab8e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -405,18 +405,21 @@ export class Vypravy {
       type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.prepniPrehravani(),
       title: 'Číst nahlas a pokračovat samo',
     }, this.prehrava ? '⏸ Pozastavit' : '▶ Přehrávat');
+    const textKroku = h('p', { class: 'vyprava-krok-text' }, k.text);
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${v.ikona} ${v.nazev}`), h('span', { class: 'kviz-body' }, `${this.krok + 1} / ${v.kroky.length}`)),
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / v.kroky.length) * 100}%` })),
-      h('h2', {}, k.nadpis),
+      h('h2', {}, k.nadpis, tlacitkoCti(textKroku, 'Přečíst zastávku', { uvod: k.nadpis })),
       foto,
-      h('p', { class: 'vyprava-krok-text' }, k.text),
+      textKroku,
       h('div', { class: 'vyprava-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: this.krok === 0, onclick: () => this.zpet() }, '◀ Zpět'),
         umiCesky() ? this.tlacitkoPrehrat : null,
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? this.konec() : this.dalsi()) }, posledni ? 'Dokončit ✓' : 'Další ▶')),
       h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-zpet', onclick: () => this.seznam() }, '← Jiná výprava'));
 
+    // Režim „Čti mi nahlas“: krok se přečte sám (při přehrávání ho čte přehrávání).
+    if (!this.prehrava) ctiSam(null, { prvek: textKroku, uvod: k.nadpis, zpozdeni: 900 });
     this.api.rezim?.(k);
     this.vratVrstvyKroku?.();
     this.vratVrstvyKroku = k.vrstvy ? this.api.zapniVrstvy(k.vrstvy) : null;
@@ -452,7 +455,8 @@ export class Vypravy {
           if (this.krok < this.vyprava.kroky.length - 1) this.dalsi(); else this.konec();
         }, 1800);
       };
-      if (!mluv(`${k.nadpis}. ${k.text}`, { onEnd: dal })) dal();
+      const text = this.panel?.querySelector('.vyprava-krok-text');
+      if (!(text ? ctiPrvek(text, { uvod: k.nadpis, onEnd: dal }) : false)) dal();
     }, 3600);
   }
 

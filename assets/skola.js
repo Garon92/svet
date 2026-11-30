@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=67edc074';
-import { mluv, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=67edc074';
-import { oslava, zvuk } from './efekty.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=cebbab8e';
+import { oslava, zvuk } from './efekty.js?v=cebbab8e';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -421,7 +421,7 @@ export class Skola {
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${l.ikona} ${l.nazev}`), h('span', { class: 'kviz-body' }, `${this.krok + 1} / ${l.zastavky.length}`)),
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / (l.zastavky.length + 1)) * 100}%` })),
-      h('h2', {}, z.nadpis, tlacitkoHlas(h, `${z.nadpis}. ${z.text}`)),
+      h('h2', {}, z.nadpis, tlacitkoCti(() => this.panel?.querySelector('.vyprava-krok-text'), 'Přečíst zastávku', { uvod: z.nadpis })),
       h('p', { class: 'vyprava-krok-text' }, z.text),
       h('div', { class: 'vyprava-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: this.krok === 0, onclick: () => { this.krok -= 1; this.ukazZastavku(); } }, '◀ Zpět'),
@@ -432,7 +432,8 @@ export class Skola {
           },
         }, posledni ? 'Otázky ▶' : 'Další ▶')),
       h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-zpet', onclick: () => this.seznam() }, '← Jiná lekce'));
-    if (umiCesky() && this.krok === 0) mluv(`${z.nadpis}. ${z.text}`);
+    // První zastávka se přečte vždycky, další v režimu „Čti mi nahlas“.
+    if (umiCesky() && (this.krok === 0 || ctiNahlas())) ctiPrvek(this.panel?.querySelector('.vyprava-krok-text'), { uvod: z.nadpis });
   }
 
   otazky() {
@@ -463,15 +464,17 @@ export class Skola {
         });
         if (!ok) e.currentTarget.classList.add('spatne');
         zprava.replaceChildren(ok ? h('strong', { class: 'kviz-ok' }, 'Správně! ') : h('strong', {}, 'Kdepak. '), ok ? '' : `Správně je: ${spravna}.`);
+        if (ctiNahlas()) mluv(ok ? 'Správně!' : `Kdepak. Správně je: ${spravna}.`);
         dalsi.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { this.poradi += 1; this.otazka(); } },
           this.poradi + 1 >= this.sada.length ? 'Výsledek' : 'Další otázka →'));
       },
     }, m));
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${l.ikona} ${l.nazev} · otázka ${this.poradi + 1} z ${this.sada.length}`), h('span', { class: 'kviz-body' }, `★ ${this.spravne}`)),
-      h('h2', {}, text, tlacitkoHlas(h, text)),
+      h('h2', {}, text, tlacitkoHlas(h, `${text} ${moznosti.join(', ')}`)),
       h('div', { class: `kviz-moznosti${moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka),
       zprava, dalsi);
+    ctiSam(`${text} ${moznosti.map((m, i) => `${i + 1}: ${m}`).join('. ')}.`, { zpozdeni: 300 });
   }
 
   konec() {

@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=67edc074';
-import { mluv, tlacitkoHlas } from './hlas.js?v=67edc074';
-import { zvuk } from './efekty.js?v=67edc074';
-import { SVATKY } from './kultura.js?v=67edc074';
-import { JAZYKY } from './kvizdata.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiNahlas, ctiSam, mluv, textPrvku, tlacitkoHlas } from './hlas.js?v=cebbab8e';
+import { zvuk } from './efekty.js?v=cebbab8e';
+import { SVATKY } from './kultura.js?v=cebbab8e';
+import { JAZYKY } from './kvizdata.js?v=cebbab8e';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -387,11 +387,12 @@ export class OtazkaDne {
         if (j === o.spravne) b.classList.add('ok');
         else if (j === i) b.classList.add('spatne');
       });
-      zprava.replaceChildren(h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : 'Kdepak. '), o.vysvetleni);
+      zprava.replaceChildren(h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : 'Kdepak. '), o.vysvetleni, ' ',
+        tlacitkoHlas(h, () => textPrvku(zprava), 'Přečíst vysvětlení'));
       stav.textContent = `${serieText()}. Zítra přijde nová otázka.`;
       ukaz.hidden = false;
       if (!uzDrive) zvuk(ok ? 'ok' : 'chyba');
-      if (!uzDrive && ok) mluv(`Správně! ${o.vysvetleni}`);
+      if (!uzDrive && (ok || ctiNahlas())) mluv(`${ok ? 'Správně!' : 'Kdepak.'} ${o.vysvetleni}`);
     };
     el.replaceChildren(
       hlava(stav),
@@ -403,5 +404,6 @@ export class OtazkaDne {
         h('div', { class: 'kviz-tlacitka' }, ukaz),
         navic?.()));
     if (this.hotovo) vyhodnot(this.d.dnes.volba, true);
+    else ctiSam(`Otázka dne. ${o.text} ${o.moznosti.map((m, i) => `${i + 1}: ${m}`).join('. ')}.`, { zpozdeni: 500 });
   }
 }

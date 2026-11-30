@@ -1,32 +1,32 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SVETADILY_BARVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=67edc074';
-import { Fotky, popisFotky } from './fotky.js?v=67edc074';
-import { ALIASY, Hledani } from './hledani.js?v=67edc074';
-import { Kviz, doOdkazu } from './kviz.js?v=67edc074';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=67edc074';
-import { tlacitkoHlas, mluv, mluvJazykem, umiJazyk } from './hlas.js?v=67edc074';
-import { pozdravStatu } from './pozdravy.js?v=67edc074';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=67edc074';
-import { Pas } from './pas.js?v=67edc074';
-import { OtazkaDne } from './denni.js?v=67edc074';
-import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=67edc074';
-import { PLANETY, Planety } from './planety.js?v=67edc074';
-import { Souboj } from './souboj.js?v=67edc074';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=67edc074';
-import { LEKCE, Skola } from './skola.js?v=67edc074';
-import { ERY_PRAVEK, Pravek } from './pravek.js?v=67edc074';
-import { vychodZapad, vyska } from './vyska.js?v=67edc074';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=67edc074';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=67edc074';
-import { Hry, SkladackaHra } from './hry.js?v=67edc074';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=67edc074';
-import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=67edc074';
-import { zvuk } from './efekty.js?v=67edc074';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=67edc074';
-import { anglicky } from './anglicky.js?v=67edc074';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=67edc074';
-import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=67edc074';
+import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SVETADILY_BARVY, TEMA, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=cebbab8e';
+import { Fotky, popisFotky } from './fotky.js?v=cebbab8e';
+import { ALIASY, Hledani } from './hledani.js?v=cebbab8e';
+import { Kviz, doOdkazu } from './kviz.js?v=cebbab8e';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=cebbab8e';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=cebbab8e';
+import { pozdravStatu } from './pozdravy.js?v=cebbab8e';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=cebbab8e';
+import { Pas } from './pas.js?v=cebbab8e';
+import { OtazkaDne } from './denni.js?v=cebbab8e';
+import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=cebbab8e';
+import { PLANETY, Planety } from './planety.js?v=cebbab8e';
+import { Souboj } from './souboj.js?v=cebbab8e';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=cebbab8e';
+import { LEKCE, Skola } from './skola.js?v=cebbab8e';
+import { ERY_PRAVEK, Pravek } from './pravek.js?v=cebbab8e';
+import { vychodZapad, vyska } from './vyska.js?v=cebbab8e';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=cebbab8e';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=cebbab8e';
+import { Hry, SkladackaHra } from './hry.js?v=cebbab8e';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=cebbab8e';
+import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=cebbab8e';
+import { zvuk } from './efekty.js?v=cebbab8e';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=cebbab8e';
+import { anglicky } from './anglicky.js?v=cebbab8e';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=cebbab8e';
+import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cebbab8e';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -906,7 +906,10 @@ function otevriInfo(...obsah) {
   }
   vykresliKartu(obsah.filter(Boolean));
   info.hidden = false;
+  // Skrytý panel se posunout nedá – nová karta musí začít nahoře, i když byla ta předchozí posunutá dolů.
+  info.scrollTop = 0;
   document.body.classList.add('info-otevrene');
+  prectiKartuSama();
 }
 function kartaZpet() {
   const predchozi = historieKaret.pop();
@@ -921,6 +924,8 @@ function zavriInfo() {
   }
   info.hidden = true;
   oznacHledane(null);
+  clearTimeout(cekaniKarty);
+  ztlum();
   historieKaret.length = 0;
   obsahKarty = [];
   document.body.classList.remove('info-otevrene');
@@ -987,10 +992,13 @@ function wikiBlok(title, { obrazek = true, nahradni } = {}) {
       return;
     }
     if (!s || !s.extract) { box.replaceChildren(...(nahradni ? [nahradni] : [])); return; }
+    const odstavec = h('p', {}, zkrat(s.extract, 520));
     box.replaceChildren(...[
       obrazek && s.thumbnail?.source ? h('img', { src: s.thumbnail.source, alt: '', class: 'wiki-obrazek', loading: 'lazy' }) : null,
-      h('p', {}, zkrat(s.extract, 520)),
-      h('a', { href: s.content_urls?.desktop?.page || `https://cs.wikipedia.org/wiki/${encodeURIComponent(title)}`, target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Číst dál na Wikipedii ↗'),
+      odstavec,
+      h('div', { class: 'wiki-ovladani' },
+        tlacitkoCti(odstavec, 'Přečíst text z Wikipedie', { napis: '🔊 Přečíst' }),
+        h('a', { href: s.content_urls?.desktop?.page || `https://cs.wikipedia.org/wiki/${encodeURIComponent(title)}`, target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Číst dál na Wikipedii ↗')),
     ].filter(Boolean));
   });
   return box;
@@ -1012,8 +1020,44 @@ function popisLidi(n) {
 
 const fakt = (nazev, ...hodnota) => h('div', {}, h('dt', {}, nazev), h('dd', {}, ...hodnota));
 const faktSiroky = (nazev, ...hodnota) => h('div', { class: 'siroky' }, h('dt', {}, nazev), h('dd', {}, ...hodnota));
-const hlavicka = (nadtitul, nazev, cteni, ...navic) => h('header', { class: 'info-hlava' }, ...navic,
-  h('div', {}, h('p', { class: 'nadtitul' }, nadtitul), h('h2', {}, nazev, tlacitkoHlas(h, cteni || nazev))));
+// 🔊 v nadpisu karty přečte celou kartu (údaje, text z Wikipedie, zajímavosti) – ne jen název.
+const hlavicka = (nadtitul, nazev, cteni, ...navic) => {
+  const tl = tlacitkoHlas(h, () => (tl.closest('#info') ? textKarty() : '') || cteni || nazev, 'Přečíst kartu');
+  return h('header', { class: 'info-hlava' }, ...navic, h('div', {}, h('p', { class: 'nadtitul' }, nadtitul), h('h2', {}, nazev, tl)));
+};
+// Co přečíst z karty: nadpis, údaje („Hlavní město: Paříž“), text z Wikipedie a zajímavosti; `kratce` = pro čtení samo.
+function textKarty({ kratce = false } = {}) {
+  const casti = [];
+  const hlava = info.querySelector('.info-hlava');
+  const nazev = textPrvku(hlava?.querySelector('h2'));
+  const nadtitul = textPrvku(hlava?.querySelector('.nadtitul'));
+  if (nazev) casti.push(nazev);
+  if (nadtitul && nadtitul.toLowerCase() !== nazev.toLowerCase()) casti.push(nadtitul);
+  const fakta = [...info.querySelectorAll('.fakta > div')].map((d) => [textPrvku(d.querySelector('dt')), textPrvku(d.querySelector('dd'))])
+    .filter(([a, b]) => a && b && b !== '…');
+  for (const [dt, dd] of kratce ? fakta.slice(0, 3) : fakta) casti.push(`${dt}: ${dd}`);
+  for (const el of info.querySelectorAll('.wiki > p:not(.nacitam):not(.wiki-chyba), .vlajka-zajimavost')) {
+    const t = textPrvku(el);
+    if (t) casti.push(kratce ? rozdelNaVety(t).slice(0, 3).join(' ') : t);
+  }
+  return casti.join('. ').replace(/([.!?…:])\.(\s|$)/g, '$1$2').replace(/\s+/g, ' ').trim();
+}
+// Režim „Čti mi nahlas“: otevřená karta se přečte sama (počká na text z Wikipedie, nejvýš 3 s).
+let cekaniKarty = null;
+function prectiKartuSama() {
+  clearTimeout(cekaniKarty);
+  if (!ctiNahlas() || !umiCesky()) return;
+  const od = Date.now();
+  const zkus = () => {
+    if (info.hidden || !ctiNahlas()) return;
+    if (info.querySelector('.wiki .nacitam') && Date.now() - od < 3000) {
+      cekaniKarty = setTimeout(zkus, 300);
+      return;
+    }
+    ctiSam(() => textKarty({ kratce: true }), { zpozdeni: 0 });
+  };
+  cekaniKarty = setTimeout(zkus, 450);
+}
 const tlacitkoPriblizit = (fn, text = 'Přiblížit na mapě') => h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: fn }, text);
 
 // Moje objevené státy: zeleně všechny státy s razítkem v pasu.
@@ -2533,7 +2577,7 @@ function otevriTisk() {
   if (!map) return;
   zastavOtaceni();
   naDnesniZemi();
-  tiskP ||= import('./tisk.js?v=67edc074').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=cebbab8e').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -2730,6 +2774,8 @@ $('#hry-tlacitko').addEventListener('click', () => {
 // Tlačítka „Vyzkoušet“ v nápovědě – co otevřít.
 const AKCE = {
   hledani: () => { zavriInfo(); $('#hledat').focus(); },
+  // Zapnout „Čti mi nahlas“ (z nápovědy a novinek).
+  cteni: () => { if (!ctiNahlas()) $('#cteni-tlacitko').click(); else mluv('Čtení nahlas už je zapnuté. Vypneš ho tlačítkem nahoře.'); },
   vypravy: () => $('#vypravy-tlacitko').click(),
   cesta: () => $('#cesta-tlacitko').click(),
   kdeJsem: () => $('#kde-jsem').click(),
@@ -2913,6 +2959,24 @@ function otevriNapovedu(novinky = false) {
   if (!d.open) d.showModal();
 }
 $('#napoveda-tlacitko').addEventListener('click', () => otevriNapovedu());
+// 🔈/🔊 v horní liště: „Čti mi nahlas“ – karty, otázky, vysvětlení, kroky výprav a oznámení se přečtou samy.
+const tlacitkoCteni = $('#cteni-tlacitko');
+function ukazStavCteni() {
+  const zap = ctiNahlas();
+  tlacitkoCteni.textContent = zap ? '🔊' : '🔈';
+  tlacitkoCteni.setAttribute('aria-pressed', String(zap));
+  tlacitkoCteni.title = zap ? 'Čtu nahlas – klepni a přestanu' : 'Čti mi nahlas';
+  tlacitkoCteni.setAttribute('aria-label', tlacitkoCteni.title);
+}
+tlacitkoCteni.addEventListener('click', () => {
+  const zap = !ctiNahlas();
+  nastavCteni(zap);
+  if (!zap) return oznam('🔈 Čtení nahlas je vypnuté.', 2500);
+  if (!info.hidden) prectiKartuSama();
+  else mluv('Budu ti číst nahlas. Karty, otázky, vysvětlení i výpravy. Vypneš mě stejným tlačítkem.');
+});
+document.addEventListener('globus-cteni', ukazStavCteni);
+ukazStavCteni();
 // 🎤 Hledání hlasem – jen kde to prohlížeč umí (Safari na iPadu, Chrome). Řeč převádí na text prohlížeč, glóbus nic neukládá.
 {
   const Rozpoznani = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2940,7 +3004,11 @@ $('#napoveda-tlacitko').addEventListener('click', () => otevriNapovedu());
           return;
         }
         const prepisy = Array.from({ length: vysledek.length }, (_, i) => vysledek[i]?.transcript).filter(Boolean);
-        hledani.hledejHlasem(prepisy);
+        hledani.hledejHlasem(prepisy).then(() => {
+          const prvni = hledani.radky.find((x) => x.typ === 'polozka' && !x.navrh)?.e;
+          mluv(prvni ? `Našel jsem: ${prvni.name}, ${prvni.popis}${prvni.stat && prvni.druh !== 'stat' ? `, ${prvni.stat}` : ''}. Klepni na něj.`
+            : 'Nic jsem nenašel. Zkus to říct jinak.');
+        });
       };
       r.onerror = (e) => {
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') zobrazStav('🎤 Mikrofon není povolený – povol ho v nastavení prohlížeče.', 5000);
@@ -2999,6 +3067,7 @@ function oznam(text, ms = 4500, klik = null) {
 function ukazOznameni(text, ms, klik) {
   const el = $('#oznameni');
   el.textContent = text;
+  ctiSam(text, { zpozdeni: 700, neprerusovat: true });
   el.title = klik ? 'Klepni sem' : 'Klepni a zavře se';
   el.classList.toggle('s-akci', !!klik);
   el.onclick = () => { clearTimeout(oznameniTimer); if (klik) klik(); dalsiOznameni(); };
@@ -3360,7 +3429,7 @@ const denik = new Denik({ map });
 // „Pro rodiče“ (otevírá se z pasu) se načte až při prvním použití.
 let rodiceP = null;
 function ukazRodice() {
-  rodiceP ||= import('./rodice.js?v=67edc074').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=cebbab8e').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },

@@ -1,6 +1,7 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=67edc074';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cebbab8e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=cebbab8e';
 
 export const ERY = [
   {
@@ -127,7 +128,8 @@ export class Dejiny {
   vykresli() {
     const era = this.era;
     const i = ERY.indexOf(era);
-    this.zprava = h('p', { class: 'dejiny-text' }, era.text);
+    this.zprava = h('p', { class: 'dejiny-text' }, era.text, ' ', tlacitkoCti(() => this.zprava, 'Přečíst'));
+    ctiSam(null, { prvek: () => this.zprava, uvod: era.titul || era.nazev, zpozdeni: 700 });
     this.panel.replaceChildren(...[
       hlavaSbalovaci(this.panel,
         h('strong', {}, '📜 Mapy minulosti'), h('span', {}, `rok ${rokText(era.rok)} · ${era.titul}`),

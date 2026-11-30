@@ -1,6 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=cebbab8e';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -68,7 +69,7 @@ export function vykresliObjevuj(el, api) {
       h('div', {}, h('h2', {}, '🚀 Objevuj'), h('p', {}, 'Všechno, co tu jde dělat. Klepni a jde se na to.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'objevuj-telo' }, ...OBJEVUJ.map((s) => h('section', {},
-      h('h3', {}, s.nazev),
+      h('h3', {}, s.nazev, tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
       h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([ikona, nazev, popis, klic]) => {
         const zapnuto = api.aktivni?.(klic);
         return h('button', {
@@ -100,9 +101,10 @@ export function spustPruvodce(kroky) {
   const dalsi = h('button', { type: 'button', class: 'tlacitko-start' });
   const bublina = h('div', { class: 'pruvodce-bublina', role: 'dialog', 'aria-label': 'Průvodce' },
     text,
-    h('div', { class: 'pruvodce-tlacitka' }, pocet,
+    h('div', { class: 'pruvodce-tlacitka' }, tlacitkoHlas(h, () => text.textContent, 'Přečíst'), pocet,
       h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => konec() }, 'Přeskočit'), dalsi));
   const konec = () => {
+    ztlum();
     pruvodceHotovo();
     kruh.remove();
     bublina.remove();
@@ -122,6 +124,7 @@ export function spustPruvodce(kroky) {
   };
   const ukaz = () => {
     text.textContent = platne[i].text;
+    ctiSam(platne[i].text, { zpozdeni: 400 });
     pocet.textContent = `${i + 1} / ${platne.length}`;
     dalsi.textContent = i === platne.length - 1 ? 'Jdu objevovat!' : 'Další →';
     umisti();

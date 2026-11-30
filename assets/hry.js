@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=67edc074';
-import { mluv, mluvJazykem, umiJazyk } from './hlas.js?v=67edc074';
-import { vzdalenost } from './mereni.js?v=67edc074';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=67edc074';
-import { oslava, zvuk } from './efekty.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=cebbab8e';
+import { vzdalenost } from './mereni.js?v=cebbab8e';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=cebbab8e';
+import { oslava, zvuk } from './efekty.js?v=cebbab8e';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -570,12 +570,13 @@ export class SkladackaHra {
     this.tlacitka = h('div', { class: 'kviz-tlacitka' },
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukaz() }, 'Nevím – ukaž mi to'));
     const otazka = `Kam patří ${d.nazev}?`;
+    ctiSam(`${otazka} Chyť obrys a přetáhni ho na jeho místo.`, { zpozdeni: 600 });
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `Dílek ${this.poradi + 1} z ${this.dilky.length}`), h('span', { class: 'kviz-body' }, `★ ${this.napoprve}`)),
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${(this.poradi / this.dilky.length) * 100}%` })),
       h('div', { class: 'kviz-ukol' },
         d.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${d.iso2}.png`, alt: '' }) : h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, '🧩'),
-        h('div', {}, h('p', { class: 'nadtitul' }, `Skládačka · ${this.o.nazev}`), h('h2', {}, otazka))),
+        h('div', {}, h('p', { class: 'nadtitul' }, `Skládačka · ${this.o.nazev}`), h('h2', {}, otazka, tlacitkoHlas(h, `${otazka} Chyť oranžový obrys a přetáhni ho na jeho místo.`)))),
       this.zprava, this.tlacitka);
   }
 
@@ -588,6 +589,7 @@ export class SkladackaHra {
     const blizko = km <= 3 * this.tolerance;
     const rada = this.pokusy >= 2 || blizko ? ` Posuň ho ${smer(stred, this.cil)}.` : '';
     this.zprava.replaceChildren(h('strong', {}, blizko ? 'Už jsi blízko! ' : 'Ještě ne. '), `Tady ${this.dilky[this.poradi].nazev} není.${rada}`);
+    if (ctiNahlas()) mluv(this.zprava.textContent);
   }
 
   ukaz() {
@@ -605,6 +607,7 @@ export class SkladackaHra {
     this.api.onDilek?.();
     zvuk(sam ? 'dilek' : 'chyba');
     this.zprava.replaceChildren(h('strong', { class: sam ? 'kviz-ok' : '' }, sam ? (napoprve ? 'Přesně tak! ' : 'Sedí! ') : 'Tady je: '), `${d.nazev} je na svém místě.`);
+    if (ctiNahlas()) mluv(this.zprava.textContent);
     this.poradi += 1;
     const posledni = this.poradi >= this.dilky.length;
     const b = h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.dalsi() }, posledni ? 'Výsledek' : 'Další dílek →');

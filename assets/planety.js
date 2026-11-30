@@ -1,7 +1,8 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=67edc074';
-import { TREK, registrujTrek } from './dlazdice.js?v=67edc074';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cebbab8e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=cebbab8e';
+import { TREK, registrujTrek } from './dlazdice.js?v=cebbab8e';
 
 export const PLANETY = {
   merkur: {
@@ -190,6 +191,9 @@ export class Planety {
   vykresli() {
     if (!this.otevreno) return;
     const p = PLANETY[this.planeta];
+    // Úvod o tělese s 🔊 (zvýrazní čtenou větu); v režimu „Čti mi nahlas“ se přečte sám.
+    const uvod = h('p', { class: 'dejiny-text' }, p ? p.uvod : 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.', ' ', tlacitkoCti(() => uvod, 'Přečíst'));
+    if (p) ctiSam(null, { prvek: uvod, uvod: p.nazev, zpozdeni: 700 });
     const prepinac = h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Planeta' },
       ...[['merkur', 'Merkur'], ['venuse', 'Venuše'], ['zeme', '🌍 Země'], ['mesic', 'Měsíc'], ['mars', 'Mars'], ['jupiter', 'Jupiter'], ['saturn', 'Saturn'], ['uran', 'Uran'], ['neptun', 'Neptun']].map(([id, text]) => h('button', {
         type: 'button', role: 'radio', class: 'dejiny-era', 'aria-checked': String(this.planeta === id), onclick: () => this.nastav(id),
@@ -205,7 +209,7 @@ export class Planety {
         tlacitkoSbalit(this.panel),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '🌍 Zpět na Zemi')),
       prepinac,
-      p ? h('p', { class: 'dejiny-text' }, p.uvod) : h('p', { class: 'dejiny-text' }, 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.'),
+      uvod,
       h('details', { class: 'planeta-detail' }, h('summary', {}, '📏 Jak velká je Sluneční soustava?'),
         h('p', { class: 'dejiny-text' }, 'Kdyby Slunce byl míč velký 30 cm, Země by byla zrnko pepře (3 mm) 32 metrů daleko. Jupiter by byl kulička velká 3 cm '
           + 'asi 170 metrů od míče a Neptun hrášek (1 cm) skoro kilometr daleko. Světlo ze Slunce letí k Zemi asi 8 minut, k Neptunu přes 4 hodiny.')),

@@ -716,7 +716,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#napoveda-tlacitko');
     await page.waitForSelector('#napoveda[open] .napoveda-polozka', { timeout: 10_000 });
     ocekavej((await page.$$('#napoveda .napoveda-polozka')).length >= 20, 'nápověda vypíše, co všechno jde dělat');
-    await page.evaluate(() => [...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelector('button').click());
+    await page.evaluate(() => [...[...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelectorAll('button')]
+      .find((b) => /Vyzkoušet/.test(b.textContent)).click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 10_000 });
     ocekavej((await page.$$('#info .kalendar-mesic')).length >= 8, 'kalendář svátků na celý rok');
 
@@ -876,6 +877,59 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { ikony: ikony.filter(Boolean).length, vsech: ikony.length, verze: /const VERZE = '([^']+)'/.exec(sw)?.[1] };
     });
     ocekavej(pwa.vsech >= 3 && pwa.ikony === pwa.vsech && pwa.verze, `manifest, ikony a service worker (${JSON.stringify(pwa)})`);
+
+    krok('předčítání: 🔊 karty, režim „Čti mi nahlas“, nápověda');
+    // Prohlížeč v testu český hlas nemá – podvržený hlas jen zaznamená, co by se četlo.
+    await page.evaluate(() => {
+      const puvodni = window.speechSynthesis;
+      const zaznam = [];
+      window.__cteni = zaznam;
+      const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+      let fronta = [];
+      let mluvi = false;
+      const dalsi = () => {
+        const u = fronta.shift();
+        if (!u) { mluvi = false; return; }
+        mluvi = true;
+        zaznam.push(u.text);
+        setTimeout(() => { u.onstart?.({}); setTimeout(() => { u.onend?.({}); dalsi(); }, 30); }, 5);
+      };
+      window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          getVoices: () => [hlas], speak: (u) => { fronta.push(u); if (!mluvi) dalsi(); },
+          cancel: () => { for (const u of fronta) u.onerror?.({ error: 'interrupted' }); fronta = []; mluvi = false; },
+          get speaking() { return mluvi; }, get pending() { return fronta.length > 0; }, addEventListener() {},
+        },
+      });
+      puvodni?.dispatchEvent?.(new Event('voiceschanged'));
+    });
+    await page.waitForFunction(() => document.body.classList.contains('hlas-ok'), null, { timeout: 5_000 });
+    // 🔊 v nadpisu karty přečte i údaje z karty (ne jen název).
+    await page.fill('#hledat', 'francie');
+    await cekejNaVysledky(page, 'francie');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Francie/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 15_000 });
+    await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#info .info-hlava .tlacitko-hlas').click(); });
+    await page.waitForFunction(() => /Francie/.test(window.__cteni.join(' ')) && /Rozloha/.test(window.__cteni.join(' ')), null, { timeout: 10_000 });
+    await page.keyboard.press('Escape');
+    // Režim „Čti mi nahlas“ (přepínač v horní liště): otevřená karta se přečte sama.
+    await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
+    ocekavej(await page.evaluate(() => document.querySelector('#cteni-tlacitko').getAttribute('aria-pressed') === 'true'), 'přepínač „Čti mi nahlas“ v horní liště');
+    await page.fill('#hledat', 'čelákovice');
+    await cekejNaVysledky(page, 'čelákovice');
+    await page.evaluate(() => { window.__cteni.length = 0; });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Čelákovice/.test(window.__cteni.join(' ')) && /Obyvatel/.test(window.__cteni.join(' ')), null, { timeout: 15_000 });
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
+    // Nápověda: 🔊 u každé položky a v Nastavení rychlost čtení.
+    await klikni(page, '#napoveda-tlacitko');
+    await page.waitForSelector('#napoveda[open] .napoveda-nastaveni', { timeout: 15_000 });
+    ocekavej(await page.evaluate(() => document.querySelectorAll('#napoveda .napoveda-polozka .tlacitko-hlas').length >= 20
+      && document.querySelectorAll('#napoveda .napoveda-rychlost button').length === 3), 'nápověda: 🔊 u položek a rychlost čtení');
+    await page.evaluate(() => document.querySelector('#napoveda').close());
 
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');

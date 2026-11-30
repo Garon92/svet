@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=67edc074';
-import { mluv, tlacitkoHlas } from './hlas.js?v=67edc074';
-import { oslava, zvuk } from './efekty.js?v=67edc074';
-import { pozdravStatu } from './pozdravy.js?v=67edc074';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=67edc074';
+import { h, nastavSbaleni } from './dom.js?v=cebbab8e';
+import { ctiNahlas, mluv, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=cebbab8e';
+import { oslava, zvuk } from './efekty.js?v=cebbab8e';
+import { pozdravStatu } from './pozdravy.js?v=cebbab8e';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=cebbab8e';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -227,6 +227,7 @@ export class Souboj {
   // ulozit = rozehraná hra zůstane uložená (jde v ní pokračovat), jinak se smaže.
   zavri({ ulozit = true } = {}) {
     if (!this.aktivni) return;
+    ztlum();
     if (this.hra && !this.hra.konec && ulozit) this.ulozHru();
     else if (this.hra && !ulozit) zapis(KLIC_HRA, null);
     this.uklidHru();
@@ -430,14 +431,16 @@ export class Souboj {
 
   pravidla(mapa = this.hra?.mapa) {
     const regiony = Object.entries(REGIONY[mapa] || {});
-    return h('div', {},
-      h('ul', { class: 'souboj-pravidla' },
+    const seznam = h('ul', { class: 'souboj-pravidla' },
         h('li', {}, '🏰 Každý začíná v hlavním městě, které má dva životy.'),
         h('li', {}, '👆 Na tahu vyber území, které sousedí s tvým (má žlutý okraj) – klepnutím do mapy nebo ze seznamu.'),
         h('li', {}, '🏳️ Volné území získáš správnou odpovědí. ⚔️ Cizí dobudeš, když odpovíš správně ty a obránce ne.'),
         h('li', {}, `🛡️ V prvních ${OCHRANA_KOL} kolech jsou hlavní města chráněná. Pak kdo dobude cizí hlavní město, získá celou říši.`),
         h('li', {}, '⭐ Body: území 1, vlastní hlavní město +2, celá oblast +2, hvězda +1 za tři správné odpovědi v řadě.'),
-        h('li', {}, '💡 Žolík odebere dvě špatné odpovědi (u otázky na mapě ukáže kruh). 🔁 Co se nepovede, přijde znovu.')),
+        h('li', {}, '💡 Žolík odebere dvě špatné odpovědi (u otázky na mapě ukáže kruh). 🔁 Co se nepovede, přijde znovu.'));
+    return h('div', {},
+      tlacitkoHlas(h, () => textPrvku(seznam), 'Přečíst pravidla', { napis: '🔊 Přečíst pravidla' }),
+      seznam,
       mapa === 'svet' ? h('p', { class: 'poznamka' }, '🏆 Oblasti: celé světadíly.')
         : regiony.length ? h('p', { class: 'poznamka' }, '🏆 Oblasti: ', regiony.map(([nazev, ids]) => `${nazev} (${ids.length})`).join(', '), '.') : null);
   }
@@ -844,7 +847,7 @@ export class Souboj {
       skupina('⚔️ Útok na soupeře', utok),
       this.tabulka(),
       h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Pravidla a oblasti'), this.pravidla()));
-    if (hra.predcitat) mluv(`${p.jmeno}, jsi na tahu.`);
+    if (hra.predcitat || ctiNahlas()) mluv(`${p.jmeno}, jsi na tahu. Vyber území se žlutým okrajem.`);
   }
 
   // Počítač: opraví poškozené hlavní město, bere volná území (raději ta, která dokončí oblast), pak útočí –
@@ -1005,6 +1008,7 @@ export class Souboj {
         h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? '✅ Správně! ' : kdo.pc ? '❌ Vedle. ' : '❌ Kdepak – nevadí, příště to dáš. '), o.vysvetleni),
         protiklad ? h('p', { class: 'souboj-protiklad' }, '↔ ', protiklad) : null,
         zajimavost ? h('p', { class: 'souboj-zajimavost' }, '💡 ', zajimavost) : null,
+        tlacitkoHlas(h, () => textPrvku(zprava), 'Přečíst vysvětlení'),
       ].filter(Boolean));
       this.vysledekOtazky(kdo, druh, ok, tlacitka);
     };
@@ -1062,7 +1066,7 @@ export class Souboj {
     // Otázka na mapě: panel jen s úkolem, ať je vidět celá mapa.
     if (o.mapa && !kdo.pc) this.panel.classList.add('mapa-ukol');
     if (druh === 'obrana' && !kdo.pc) zvuk('dilek');
-    if (hra.predcitat && !kdo.pc) mluv(o.text);
+    if ((hra.predcitat || ctiNahlas()) && !kdo.pc) mluv(o.text);
     if (kdo.pc) {
       // Počítač „přemýšlí“ a odpoví správně s pravděpodobností podle obtížnosti.
       const spravne = Math.random() < this.presnostPc();
@@ -1170,6 +1174,10 @@ export class Souboj {
       tlacitka.replaceChildren(...[h('p', { class: 'souboj-vysledek' }, text, hvezda ? h('span', { class: 'souboj-hvezda' }, ` ${hvezda}`) : null), tlacitko, pauza, rychleji].filter(Boolean));
       tlacitko.focus({ preventScroll: true });
       this.obnovPrehled();
+      if (hra.predcitat || ctiNahlas()) {
+        const vysvetleni = kdo.pc ? '' : textPrvku(this.panel.querySelector('.kviz-zprava'));
+        mluv(`${vysvetleni} ${text}${hvezda ? ` ${hvezda}` : ''}`);
+      }
       if (auto) {
         const delka = text.length + (this.panel.querySelector('.kviz-zprava')?.textContent.length || 0);
         const ms = Math.min(9000, Math.max(3200, 1800 + 32 * delka)) * TEMPO[hra.tempo][1];

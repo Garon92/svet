@@ -1,7 +1,8 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=67edc074';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cebbab8e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=cebbab8e';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -113,7 +114,8 @@ export class Pravek {
     const era = this.era;
     const i = ERY_PRAVEK.indexOf(era);
     this.ukazCesko();
-    this.zprava = h('p', { class: 'dejiny-text' }, era.text);
+    this.zprava = h('p', { class: 'dejiny-text' }, era.text, ' ', tlacitkoCti(() => this.zprava, 'Přečíst'));
+    ctiSam(null, { prvek: () => this.zprava, uvod: era.nazev, zpozdeni: 700 });
     this.panel.replaceChildren(...[
       hlavaSbalovaci(this.panel,
         h('strong', {}, '🦖 Pravěká Země'), h('span', {}, era.ma ? `před ${era.ma} miliony let · ${era.obdobi}` : 'dnes'),

@@ -371,6 +371,27 @@ body.kviz-otevreny .stav { display: none; }
 }
 body.hlas-ok .tlacitko-hlas { display: inline-grid; place-items: center; }
 .tlacitko-hlas:hover { border-color: var(--akcent); }
+/* Čtení: tlačítko s nápisem, ⏹ během čtení, zvýrazněná čtená věta, přepínač „Čti mi nahlas“ v horní liště */
+.tlacitko-hlas.s-textem { width: auto; height: 34px; padding: 0 12px; margin-left: 0; font-size: calc(13.5px * var(--pismo)); font-weight: 700; color: var(--text); }
+body.hlas-ok .tlacitko-hlas.s-textem { display: inline-flex; align-items: center; gap: 4px; }
+.tlacitko-hlas.mluvi { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); animation: hlas-mluvi 1.2s ease-in-out infinite; }
+@keyframes hlas-mluvi { 50% { box-shadow: 0 0 0 4px rgba(255, 207, 90, 0.25); } }
+.veta { border-radius: 4px; transition: background 0.2s; }
+.veta.cte-se { background: rgba(255, 207, 90, 0.28); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.28); }
+.wiki-ovladani { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 6px; }
+.cteni-tlacitko {
+  display: none; flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara); background: var(--panel-svetly);
+  font-size: calc(17px * var(--pismo)); line-height: 1; place-items: center;
+}
+body.hlas-ok .cteni-tlacitko { display: grid; }
+.cteni-tlacitko:hover { border-color: var(--akcent); }
+.cteni-tlacitko[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.35); }
+@media (pointer: coarse) { .cteni-tlacitko { width: 40px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .tlacitko-hlas.mluvi { animation: none; } }
+.napoveda-rychlost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
+.napoveda-polozka strong .tlacitko-hlas, .objevuj-telo h3 .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
+.dejiny-text .tlacitko-hlas { width: 28px; height: 28px; margin-left: 4px; vertical-align: -6px; }
+.pruvodce-tlacitka .tlacitko-hlas { margin-left: 0; }
 
 /* ------------------------------------------------------------------ karta: doplňky */
 .fakta .siroky { grid-column: 1 / -1; }

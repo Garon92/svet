@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=67edc074';
-import { mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=67edc074';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=67edc074';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=67edc074';
-import { souradniceText } from './styl.js?v=67edc074';
-import { oslava, zvuk } from './efekty.js?v=67edc074';
-import { SVATKY, datumSvatku } from './kultura.js?v=67edc074';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { ctiNahlas, mluv, mluvJazykem, textPrvku, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=cebbab8e';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=cebbab8e';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=cebbab8e';
+import { souradniceText } from './styl.js?v=cebbab8e';
+import { oslava, zvuk } from './efekty.js?v=cebbab8e';
+import { SVATKY, datumSvatku } from './kultura.js?v=cebbab8e';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=cebbab8e';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -852,7 +852,7 @@ export class Kviz {
         h('div', { class: 'kviz-ukol' }, h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, '🦜'),
           h('div', {}, h('p', { class: 'nadtitul' }, 'Stopovačka'), h('h2', {}, nadpis, tlacitkoHlas(h, `${nadpis} ${this.stopy[0].map((x) => `${x[1]}: ${x[2]}`).join('. ')}`)))),
         this.stopyEl, this.zprava, this.tlacitka);
-      if (this.nastaveni.predcitat) mluv(`${nadpis} ${this.stopy[0].map((x) => `${x[1]}: ${x[2]}`).join('. ')}`);
+      if (this.cist()) mluv(`${nadpis} ${this.stopy[0].map((x) => `${x[1]}: ${x[2]}`).join('. ')}`);
     } else if (this.rezim === 'kde') {
       const c = this.cil;
       const rekord = tema === 'rekordy' || tema === 'cz_rekordy';
@@ -877,7 +877,7 @@ export class Kviz {
           rekord || tema === 'souradnice' || tema === 'dinosauri' ? h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, c.ikona || '🧭') : null,
           h('div', {}, h('p', { class: 'nadtitul' }, 'Kde to je?'), h('h2', {}, nadpis, tlacitkoHlas(h, nadpis)), napoveda)),
         this.zprava, this.tlacitka);
-      if (this.nastaveni.predcitat) mluv(nadpis);
+      if (this.cist()) mluv(nadpis);
     } else if (this.rezim === 'najdi') {
       const skryty = SKRYTY_CIL.has(tema);
       const en = tema === 'anglicky';
@@ -895,7 +895,7 @@ export class Kviz {
               : h('h2', {}, this.textOtazky(true) || 'Klikni na ten stát', tlacitkoHlas(h, this.textOtazky(true) || cteni)),
             tema === 'mesta' ? h('p', { class: 'kviz-napoveda' }, `hlavní město státu ${this.cil.stat}`) : null)),
         this.zprava, this.tlacitka);
-      if (this.nastaveni.predcitat && tema !== 'hymny') {
+      if (this.cist() && tema !== 'hymny') {
         if (en) mluvJazykem(this.cil.en, 'en-GB');
         else mluv(this.textOtazky(true) || cteni);
       }
@@ -922,7 +922,7 @@ export class Kviz {
           napoveda,
           h('div', {}, h('p', { class: 'nadtitul' }, tema === 'satelit' ? '🛰️ Pohled z vesmíru' : 'Poznej'), h('h2', {}, otazka, tlacitkoHlas(h, cteniPoznej)))),
         this.zprava, this.volby, this.tlacitka);
-      if (this.nastaveni.predcitat && tema !== 'hymny') mluv(cteniPoznej);
+      if (this.cist() && tema !== 'hymny') mluv(cteniPoznej);
       this.ukazZadani();
     }
     // Hymna hraje hned (kliknutí na „Začít“ / „Další“ prohlížeč bere jako souhlas s přehráním).
@@ -1041,6 +1041,7 @@ export class Kviz {
       this.ukazStopy(this.pokusy + 1);
       this.zprava.textContent = `${tohle} Papoušek tam není – přibyla další stopa. Zkus to znovu (${zbyva(zbyvaPokusu)}).`;
     } else this.zprava.textContent = `${tohle} Zkus to znovu – ${zbyva(zbyvaPokusu)}.`;
+    if (this.cist()) mluv(this.zprava.textContent);
   }
 
   // „Kde to je?“: změří vzdálenost kliknutí od cíle (u řek, států a pouští od jejich tvaru) a ukáže správné místo.
@@ -1275,11 +1276,20 @@ export class Kviz {
     uloz('globus-kviz-chyby', this.chybyDb);
   }
 
+  // Předčítat otázky a vysvětlení: volba v kvízu, nebo režim „Čti mi nahlas“ v horní liště.
+  cist() { return this.nastaveni.predcitat || ctiNahlas(); }
+
   tlacitkoDalsi() {
     const posledni = this.poradi + 1 >= this.otazky.length;
     const b = h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.dalsi() }, posledni ? 'Ukázat výsledek' : 'Další otázka →');
     this.tlacitka.replaceChildren(b);
     b.focus({ preventScroll: true });
+    // Vysvětlení po odpovědi: 🔊 k přečtení (a v režimu čtení se přečte samo).
+    const vysvetleni = textPrvku(this.zprava);
+    if (vysvetleni) {
+      this.zprava.append(' ', tlacitkoHlas(h, () => textPrvku(this.zprava), 'Přečíst vysvětlení'));
+      if (this.cist()) mluv(vysvetleni);
+    }
   }
 
   dalsi() {

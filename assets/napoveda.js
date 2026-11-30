@@ -1,10 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=67edc074';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=67edc074';
-import { OBJEVUJ } from './objevuj.js?v=67edc074';
+import { h } from './dom.js?v=cebbab8e';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=cebbab8e';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=cebbab8e';
+import { OBJEVUJ } from './objevuj.js?v=cebbab8e';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01g';
+export const NOVINKY_ID = '2026-12-01h';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -12,6 +13,7 @@ const JAK_NA_TO = {
   nazev: '👆 Jak na to', polozky: [
     ['👆', 'Ovládání glóbu', 'Otáčej prstem, přibližuj dvěma prsty nebo kolečkem myši. Klepni na stát, město, řeku nebo horu a ukáže se karta.', null],
     ['⬆️', 'Pohled shora', 'Když se mapa naklopí nebo pootočí, tlačítko „⬆️ Pohled shora“ ji srovná. Naklápět jde jen ve 3D horách.', null],
+    ['🗣️', 'Čti mi nahlas', 'Tlačítko 🔈 nahoře: karty, otázky, vysvětlení i výpravy se přečtou samy. 🔊 u textu přečte jen ten text, druhé klepnutí zastaví. Rychlost čtení je v Nastavení dole.', 'cteni'],
     ['🔍', 'Hledání', 'Stát, město, každá obec i vesnice v Česku, řeka, hora, hrad, jídlo – ale i planeta, dinosaurus nebo rok v dějinách. Poradí si s překlepem i s nadiktovaným „v Čelákovicích“; co nenajde, zkusí na internetu.', 'hledani'],
     ['🗺️', 'Karta státu', 'Vlajka, hymna, pozdrav, jídlo, svátek, počasí, porovnání s Českem – a jak tu vypadal svět v minulosti.', null],
     ['🧩', 'Vrstvy', 'Co je na mapě vidět: zvířata, UNESCO, rekordy, hrady, časová pásma, podklad satelit nebo 3D hory.', 'vrstvy'],
@@ -28,6 +30,7 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🗣️', 'Čti mi nahlas', 'Tlačítko 🔈 nahoře zapne předčítání: glóbus sám přečte kartu, otázku, vysvětlení po odpovědi, krok výpravy i oznámení. U textů je 🔊 – čtená věta svítí a druhé klepnutí čtení zastaví.', 'cteni'],
   ['🔍', 'Hledání najde každou obec', 'Všech 6 259 obcí a 9 000 vesnic a čtvrtí Česka i okresy. Rozumí diktování („Najdi Čelákovice“, „v Čelákovicích“), zkratkám a souřadnicím, místo ukáže značkou a co nenajde, zkusí na internetu.', 'hledani'],
   ['⚔️', 'Souboj o mapu – ještě lepší', 'Rychlý start jedním klepnutím, přehledné nastavení hráčů, deník tahů soupeřů, předání zařízení ve dvou, otázky na mapě se špendlíkem a tlačítko Dál vždy po ruce. Hra o území proti počítači nebo ve 2–4 hráčích.', 'souboj'],
   ['🚀', 'Objevuj', 'Všechno, co glóbus umí, na jednom místě – velké tlačítko vlevo dole. A na konci výprav, lekcí a kvízů „Co dál?“.', 'objevuj'],
@@ -58,7 +61,7 @@ function hlava(nadpis, popis) {
 function seznam(polozky, { akce, zavri }, kratce = false) {
   return h('ul', { class: `napoveda-seznam${kratce ? ' kratce' : ''}` }, ...polozky.map(([ikona, nazev, popis, klic]) => h('li', { class: 'napoveda-polozka' },
     h('span', { class: 'napoveda-ikona', 'aria-hidden': 'true' }, ikona),
-    h('div', {}, h('strong', {}, nazev), h('p', {}, popis)),
+    h('div', {}, h('strong', {}, nazev, tlacitkoHlas(h, `${nazev}. ${popis}`, `Přečíst: ${nazev}`)), h('p', {}, popis)),
     klic && akce[klic] ? h('button', {
       type: 'button', class: 'tlacitko-sekundarni', onclick: () => { zavri(); akce[klic](); },
     }, 'Vyzkoušet') : null)));
@@ -71,6 +74,19 @@ function nastaveni(api) {
   return h('section', { class: 'napoveda-nastaveni' },
     h('h3', {}, '⚙️ Nastavení'),
     prepinac('🔊 Zvuky v kvízu a ve hrách', zvukyZapnute(), nastavZvuky),
+    umiCesky() ? prepinac('🗣️ Čti mi nahlas – karty, otázky, vysvětlení a výpravy se přečtou samy (taky tlačítko 🔈 nahoře)', ctiNahlas(), (zap) => {
+      nastavCteni(zap);
+      if (zap) mluv('Budu ti číst nahlas.');
+    }) : null,
+    umiCesky() ? h('div', { class: 'napoveda-rychlost', role: 'radiogroup', 'aria-label': 'Rychlost čtení' }, h('span', {}, 'Rychlost čtení:'),
+      ...Object.entries(RYCHLOSTI_CTENI).map(([k, [popis]]) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(rychlostCteni() === k),
+        onclick: (e) => {
+          nastavRychlost(k);
+          for (const b of e.currentTarget.parentElement.querySelectorAll('button')) b.setAttribute('aria-checked', String(b === e.currentTarget));
+          mluv('Takhle rychle budu číst.');
+        },
+      }, popis))) : null,
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,

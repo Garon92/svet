@@ -103,6 +103,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu
     (státy Evropy, Afriky, Asie, Ameriky, Střední Evropa, největší státy světa a kraje Česka; po dvou chybách poradí, kterým směrem),
   - za výhru **konfety a fanfára**; kvíz, hry, škola a otázka dne mají krátké **zvuky** (jdou vypnout).
+- **🗣️ Předčítání** pro děti, které ještě nerady čtou: tlačítko **🔈 Čti mi nahlas** v horní liště zapne režim, ve kterém
+  se samy přečtou otevřené karty (název, hlavní údaje a text z Wikipedie), otázky kvízu, lekcí, otázky dne a Souboje o mapu,
+  vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
+  i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
+  u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
+  v Objevuj. Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
+  čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení. Po hledání hlasem glóbus řekne, co našel.
+  Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
 - **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
   pro ty, kdo už web používali (a kdykoli tlačítkem „🆕 Co je nového“). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
   **výrazné panely** (bez průhlednosti) a návrat mapy a vrstev na začátek. Na počítači fungují **klávesové zkratky** `/` (hledání),
