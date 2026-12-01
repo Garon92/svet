@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=21a0218a';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=21a0218a';
-import { oslava, zvuk } from './efekty.js?v=21a0218a';
+import { h } from './dom.js?v=41516774';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=41516774';
+import { oslava, zvuk } from './efekty.js?v=41516774';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -583,6 +583,7 @@ export class Skola {
     this.hvezdy[l.id] = Math.max(this.hvezdy[l.id] || 0, hvezdy);
     try { localStorage.setItem(KLIC, JSON.stringify(this.hvezdy)); } catch { /* soukromé okno */ }
     this.api.onHotovo?.();
+    this.api.onHotovoLekce?.(l.id);
     const index = LEKCE.indexOf(l);
     const dalsiLekce = LEKCE[index + 1];
     this.obrazovka(

@@ -1,6 +1,6 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=21a0218a';
-import { TEMATA, doOdkazu } from './kviz.js?v=21a0218a';
+import { h } from './dom.js?v=41516774';
+import { TEMATA, doOdkazu } from './kviz.js?v=41516774';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];
@@ -140,14 +140,15 @@ export class Rodice {
       stavEl);
   }
 
-  vykresli(el) {
+  vykresli(el, navic = null) {
     el.replaceChildren(
       h('div', { class: 'dialog-hlava' },
-        h('div', {}, h('h2', {}, '👪 Pro rodiče'), h('p', {}, 'Jak se dítěti daří a vlastní kvízy na míru.')),
+        h('div', {}, h('h2', {}, '👪 Pro rodiče'), h('p', {}, 'Jak se dítěti daří, vlastní kvízy, profily dětí, zámek, přestávky a soukromí.')),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
       h('div', { class: 'pas-telo' },
         this.prehled(),
         this.vlastniKviz(el),
+        ...(navic?.() || []),
         h('p', { class: 'pas-pata' }, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => this.api.zpet() }, '← Zpět do pasu'))));
   }
 }

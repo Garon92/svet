@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=21a0218a';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=21a0218a';
-import { vzdalenost } from './mereni.js?v=21a0218a';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=21a0218a';
-import { oslava, zvuk } from './efekty.js?v=21a0218a';
+import { h } from './dom.js?v=41516774';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=41516774';
+import { vzdalenost } from './mereni.js?v=41516774';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=41516774';
+import { oslava, zvuk } from './efekty.js?v=41516774';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -190,7 +190,8 @@ export class Hry {
         ['planety', 'dinosauri', 'hrady'].includes(n.druh) ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
-        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pexeso() }, 'Začít hru'))));
+        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pexeso() }, 'Začít hru'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.tiskPexesa() }, '🖨️ Vytisknout na papír'))));
   }
 
   dvojice(druh, oblast, pocet) {
@@ -355,6 +356,29 @@ export class Hry {
     setTimeout(() => mluv(text.replace(/[🎉🤝🏆]/gu, '')), 600);
   }
 
+  // Pexeso a kvarteto k vytištění (stejné dvojice / karty jako ve hře).
+  async tiskPexesa() {
+    const n = this.n.pexeso;
+    const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, 12) : n.druh === 'hrady' ? await this.dvojiceHradu(12)
+      : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
+        : this.dvojice(n.druh, n.oblast, 12);
+    const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
+    const m = await import('./rodice-nastroje.js?v=41516774');
+    const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
+    this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
+  }
+
+  async tiskKvarteta() {
+    const n = this.n.kvarteto;
+    await this.kvarteto();
+    const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
+    const m = await import('./rodice-nastroje.js?v=41516774');
+    const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
+      this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
+    this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);
+    this.nastaveniKvarteta();
+  }
+
   // ------------------------------------------------------------ kvarteto
   nastaveniKvarteta() {
     this.uklid();
@@ -367,7 +391,8 @@ export class Hry {
         (n.balicek || 'staty') === 'staty' ? this.volba('Státy', { evropa: 'Evropa', svet: 'Celý svět' }, n.oblast, (v) => zmen('oblast', v)) : null,
         (n.balicek || 'staty') === 'staty' ? this.volba('Počet karet', { 12: '12 – krátká hra', 20: '20', 30: '30 – dlouhá hra' }, n.karet, (v) => zmen('karet', Number(v))) : null,
         this.volba('Soupeř', { hodny: '😊 Hodný počítač', chytry: '🧠 Chytrý počítač' }, n.souper, (v) => zmen('souper', v)),
-        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.kvarteto() }, 'Rozdat karty'))));
+        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.kvarteto() }, 'Rozdat karty'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.tiskKvarteta() }, '🖨️ Vytisknout na papír'))));
   }
 
   async kvarteto() {

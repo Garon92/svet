@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=21a0218a';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=21a0218a';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=21a0218a';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=21a0218a';
-import { souradniceText } from './styl.js?v=21a0218a';
-import { oslava, zvuk } from './efekty.js?v=21a0218a';
-import { SVATKY, datumSvatku } from './kultura.js?v=21a0218a';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=21a0218a';
+import { h } from './dom.js?v=41516774';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=41516774';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=41516774';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=41516774';
+import { souradniceText } from './styl.js?v=41516774';
+import { oslava, zvuk } from './efekty.js?v=41516774';
+import { SVATKY, datumSvatku } from './kultura.js?v=41516774';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=41516774';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -1518,6 +1518,7 @@ export class Kviz {
   }
 
   zapisChybu(chyba) {
+    this.api.onOdpoved?.(!chyba);
     if (chyba && this.nastaveni.vyber === 'chyby' && !this.hraci && !this.casovka && !this.cil.znovu) {
       this.otazky.splice(Math.min(this.otazky.length, this.poradi + 3), 0, { ...this.cil, znovu: true });
     }
@@ -1585,6 +1586,24 @@ export class Kviz {
       : v ? h('p', { class: 'kviz-vyzva' }, this.body > v.b ? `🎉 Vyhráváš! Kamarád měl ${v.b} z ${v.z}.`
       : this.body === v.b ? `🤝 Remíza – kamarád měl taky ${v.b} z ${v.z}.` : `Kamarád měl ${v.b} z ${v.z}. Zkus to znovu, třeba ho porazíš!`) : null;
     const stavSdileni = h('p', { class: 'kviz-info' });
+    // Úkol od učitele (vlastní kvíz odkazem): výsledek jde poslat zpátky odkazem.
+    const ukol = v?.vlastni ? (() => {
+      const jmeno = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 24, placeholder: 'Tvoje jméno (nepovinné)', 'aria-label': 'Jméno pro učitele' });
+      const stav = h('p', { class: 'kviz-info', 'aria-live': 'polite' });
+      return h('div', { class: 'kviz-ukol-vysledek' }, h('p', {}, '📋 Je to úkol? Pošli výsledek učiteli nebo rodiči:'), jmeno,
+        h('button', {
+          type: 'button', class: 'tlacitko-sekundarni', onclick: async () => {
+            const url = await this.api.onVysledekUkolu?.({ nazev: v.vlastni, body: this.body, z, chyby: this.chyby.map((p) => p.name), jmeno: jmeno.value.trim() });
+            if (!url) return;
+            try {
+              if (navigator.share) await navigator.share({ title: `Výsledek: ${v.vlastni}`, url });
+              else { await navigator.clipboard.writeText(url); stav.textContent = '✓ Odkaz s výsledkem je zkopírovaný – pošli ho.'; }
+            } catch (e) {
+              if (e?.name !== 'AbortError') stav.replaceChildren('Zkopíruj odkaz: ', h('input', { class: 'kviz-odkaz', value: url, readonly: true, onfocus: (ev) => ev.target.select() }));
+            }
+          },
+        }, '📤 Poslat výsledek'), stav);
+    })() : null;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, `Kvíz · ${t.nazev} · ${oblast}`),
       h('h2', {}, stopy ? `${bodu(this.body)} z ${3 * z}` : this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`),
@@ -1592,6 +1611,7 @@ export class Kviz {
       h('p', { class: 'kviz-hvezdy', 'aria-label': `${hvezdy} ze 3 hvězd` }, '★'.repeat(hvezdy) + '☆'.repeat(3 - hvezdy)),
       h('p', {}, hodnoceni, novyRekord && stary ? ' Nový rekord! 🎉' : ''),
       vyzva,
+      ukol,
       this.chyby.length ? h('div', { class: 'kviz-chyby' }, h('p', {}, 'Na tyhle se ještě podívej (klikni a ukážu ti je):'),
         h('div', { class: 'stitky' }, ...this.chyby.map((p) => h('button', { type: 'button', class: 'stitek', onclick: () => this.ukazPolozku(p) }, p.name)))) : null,
       this.nastaveni.tema === 'dinosauri' && this.api.ukazPravek ? h('div', { class: 'kviz-chyby' },

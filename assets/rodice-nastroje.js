@@ -1,0 +1,320 @@
+// Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
+// skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
+// výsledek úkolu od učitele a tisk pexesa a kvarteta.
+import { h } from './dom.js?v=41516774';
+import { mluv } from './hlas.js?v=41516774';
+import {
+  IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
+  skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
+} from './rodice-zaklad.js?v=41516774';
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ------------------------------------------------------------------ profily dětí
+export function sekceProfily({ onPrepnuto }) {
+  const d = profily();
+  const seznam = h('div', { class: 'profily' }, ...d.seznam.map((p) => h('div', { class: `profil${p.id === d.aktivni ? ' aktivni' : ''}` },
+    h('span', { class: 'profil-ikona', 'aria-hidden': 'true' }, p.ikona), h('strong', {}, p.jmeno),
+    p.id === d.aktivni ? h('small', {}, ' – teď hraje') : h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (prepniProfil(p.id)) onPrepnuto?.(); },
+    }, 'Přepnout'),
+    p.id !== d.aktivni ? h('button', {
+      type: 'button', class: 'odkaz-tlacitko', onclick: (e) => {
+        const b = e.currentTarget;
+        if (b.dataset.potvrd) { smazProfil(p.id); b.closest('.profil').remove(); return; }
+        b.dataset.potvrd = '1';
+        b.textContent = 'Opravdu smazat? (i pas a deník)';
+      },
+    }, 'Smazat') : null)));
+  const jmeno = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 16, placeholder: 'Jméno dítěte', 'aria-label': 'Jméno nového dítěte' });
+  let ikona = IKONY_PROFILU[d.seznam.length % IKONY_PROFILU.length];
+  const ikony = h('div', { class: 'stitky' }, ...IKONY_PROFILU.map((i) => h('button', {
+    type: 'button', class: `stitek${i === ikona ? ' aktivni' : ''}`, 'aria-label': `Ikonka ${i}`, onclick: (e) => {
+      ikona = i;
+      for (const b of e.currentTarget.parentElement.children) b.classList.toggle('aktivni', b === e.currentTarget);
+    },
+  }, i)));
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '👧👦 Děti na tomhle zařízení'),
+    h('p', { class: 'poznamka' }, 'Každé dítě má svůj pas, deník, sérii otázek dne, kvízy a hry. Jména zůstanou jen v tomhle zařízení.'),
+    seznam,
+    h('div', { class: 'rodice-radek' }, jmeno, h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
+        const n = jmeno.value.trim();
+        if (!n) return jmeno.focus();
+        const dd = profily();
+        const id = `p${Date.now().toString(36)}`;
+        dd.seznam.push({ id, jmeno: n.slice(0, 16), ikona });
+        ulozProfily(dd);
+        seznam.append(h('div', { class: 'profil' }, h('span', { class: 'profil-ikona' }, ikona), h('strong', {}, n),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (prepniProfil(id)) onPrepnuto?.(); } }, 'Přepnout')));
+        jmeno.value = '';
+      },
+    }, '➕ Přidat dítě')), ikony);
+}
+
+// ------------------------------------------------------------------ zámek, přestávka, skrytá témata, projektor
+export function sekceZamek({ onZmena }) {
+  const z = zamek();
+  const pin = h('input', { type: 'password', inputmode: 'numeric', maxlength: 4, pattern: '[0-9]*', class: 'denik-poznamka rodice-pin', placeholder: 'PIN (4 číslice)', 'aria-label': 'PIN pro rodiče' });
+  const zprava = h('p', { class: 'poznamka', 'aria-live': 'polite' }, z.pin ? '🔒 PIN je nastavený.' : 'PIN zatím není – nastavení může měnit kdokoli.');
+  const prepinac = (popis, klic) => h('label', { class: 'napoveda-prepinac' },
+    h('input', { type: 'checkbox', checked: !!z[klic], onchange: (e) => { const zz = zamek(); zz[klic] = e.target.checked; ulozZamek(zz); onZmena?.(); } }), h('span', {}, popis));
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '🔒 Rodičovský zámek'),
+    prepinac('Vypnout věci z internetu: rádia, fotky, články z Wikipedie, starty raket a hru na dvou iPadech', 'bezInternetu'),
+    prepinac('Nastavení a „Pro rodiče“ chránit PINem', 'nastaveni'),
+    h('div', { class: 'rodice-radek' }, pin, h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', onclick: async () => {
+        if (!/^\d{4}$/.test(pin.value)) { zprava.textContent = 'PIN musí mít 4 číslice.'; return; }
+        const zz = zamek();
+        zz.pin = await hashPinu(pin.value);
+        ulozZamek(zz);
+        pin.value = '';
+        zprava.textContent = '🔒 PIN je nastavený. Zapamatujte si ho – zapomenutý PIN jde zrušit jen smazáním dat glóbu.';
+      },
+    }, 'Nastavit PIN'), z.pin ? h('button', {
+      type: 'button', class: 'odkaz-tlacitko', onclick: () => { const zz = zamek(); delete zz.pin; ulozZamek(zz); zprava.textContent = 'PIN je zrušený.'; },
+    }, 'Zrušit PIN') : null),
+    zprava);
+}
+
+export function sekcePrestavka() {
+  const volby = { 0: 'Vypnuto', 20: '20 minut', 30: '30 minut', 45: '45 minut', 60: '1 hodina' };
+  const ted = String(limitPrestavky());
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '⏸️ Připomenout přestávku'),
+    h('p', { class: 'poznamka' }, 'Po nastavené době (počítá se jen čas, kdy je glóbus otevřený) se ukáže „Čas na přestávku“ s nápadem na protažení.'),
+    h('div', { class: 'kviz-volby', role: 'radiogroup', 'aria-label': 'Přestávka po' }, ...Object.entries(volby).map(([k, v]) => h('button', {
+      type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(ted === k), onclick: (e) => {
+        nastavLimitPrestavky(Number(k));
+        vynulujPrestavku();
+        for (const b of e.currentTarget.parentElement.children) b.setAttribute('aria-checked', String(b === e.currentTarget));
+      },
+    }, v))));
+}
+
+export function sekceSkryt({ onZmena }) {
+  const d = skrytaTemata();
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '🙈 Skrýt témata'),
+    h('p', { class: 'poznamka' }, 'Co dítě zatím nemá vidět – zmizí z Objevuj, hledání i vrstev.'),
+    ...Object.entries(TEMATA_SKRYTI).map(([id, t]) => h('label', { class: 'napoveda-prepinac' },
+      h('input', { type: 'checkbox', checked: !!d[id], onchange: (e) => { const dd = skrytaTemata(); dd[id] = e.target.checked; ulozSkryta(dd); onZmena?.(); } }),
+      h('span', {}, t.nazev))));
+}
+
+export function sekceProjektor() {
+  const zap = (() => { try { return localStorage.getItem('globus-projektor') === '1'; } catch { return false; } })();
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '📽️ Školní projektor'),
+    h('label', { class: 'napoveda-prepinac' }, h('input', {
+      type: 'checkbox', checked: zap, onchange: (e) => {
+        try { localStorage.setItem('globus-projektor', e.target.checked ? '1' : '0'); } catch { /* soukromé okno */ }
+        document.body.classList.toggle('projektor', e.target.checked);
+      },
+    }), h('span', {}, 'Velké písmo a bez nastavení – pro výuku na projektoru nebo interaktivní tabuli')),
+    h('p', { class: 'poznamka' }, 'Jde i odkazem: přidejte k adrese ?projektor (třeba …/svet/?projektor).'));
+}
+
+// ------------------------------------------------------------------ týdenní přehled
+export function sekceTyden() {
+  const a = aktivita();
+  const dny = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
+  const hodnoty = dny.map((d) => a[dnesKlic(d)] || {});
+  const max = Math.max(1, ...hodnoty.map((x) => x.minuty || 0));
+  const soucet = (k) => hodnoty.reduce((s, x) => s + (x[k] || 0), 0);
+  const otazky = soucet('otazky');
+  const spravne = soucet('spravne');
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '📅 Tento týden'),
+    h('div', { class: 'tyden-graf', role: 'img', 'aria-label': `Minuty na glóbu za posledních 7 dní: ${hodnoty.map((x) => x.minuty || 0).join(', ')}` },
+      ...dny.map((d, i) => h('div', { class: 'tyden-sloupec' },
+        h('span', { class: 'tyden-pruh', style: `height:${Math.round(((hodnoty[i].minuty || 0) / max) * 100)}%` }),
+        h('small', {}, d.toLocaleDateString('cs-CZ', { weekday: 'short' }))))),
+    h('ul', { class: 'tyden-cisla' },
+      h('li', {}, `⏱️ Na glóbu: ${soucet('minuty')} minut`),
+      h('li', {}, `🎯 Otázek v kvízech: ${otazky}${otazky ? `, správně ${Math.round((spravne / otazky) * 100)} %` : ''}`),
+      h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`),
+      h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
+    h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'));
+}
+
+// ------------------------------------------------------------------ přestávka (okno)
+const NAPADY = ['Postav se a protáhni se – natáhni ruce ke stropu jako žirafa 🦒.', 'Napij se vody 💧 a podívej se z okna na něco hodně daleko.',
+  'Zkus 10 dřepů jako žába 🐸.', 'Zavři oči a napočítej do dvaceti 🙈.', 'Zatancuj si na oblíbenou písničku 💃.'];
+export function ukazPrestavku() {
+  let d = document.getElementById('prestavka');
+  if (!d) {
+    d = h('dialog', { id: 'prestavka', class: 'dialog prestavka', 'aria-labelledby': 'prestavka-nadpis' });
+    document.body.append(d);
+  }
+  const napad = NAPADY[Math.floor(Math.random() * NAPADY.length)];
+  let zbyva = 60;
+  const tl = h('button', { type: 'button', class: 'tlacitko-start', disabled: true, onclick: () => d.close() }, `Za chvíli… (${zbyva} s)`);
+  d.replaceChildren(h('p', { class: 'prestavka-ikona', 'aria-hidden': 'true' }, '🧘'), h('h2', { id: 'prestavka-nadpis' }, 'Čas na přestávku!'), h('p', {}, napad), tl);
+  if (!d.open) d.showModal();
+  mluv(`Čas na přestávku! ${napad}`);
+  const casovac = setInterval(() => {
+    zbyva -= 1;
+    tl.textContent = zbyva > 0 ? `Za chvíli… (${zbyva} s)` : 'Hotovo, jdu zpátky 🌍';
+    if (zbyva <= 0) {
+      clearInterval(casovac);
+      tl.disabled = false;
+    }
+  }, 1000);
+  d.addEventListener('close', () => clearInterval(casovac), { once: true });
+}
+
+// ------------------------------------------------------------------ zámek PINem
+/** Zeptá se na PIN; vrací Promise<boolean>. */
+export function zeptejSeNaPin() {
+  return new Promise((ok) => {
+    const d = h('dialog', { class: 'dialog pin-dialog', 'aria-labelledby': 'pin-nadpis' });
+    const pole = h('input', { type: 'password', inputmode: 'numeric', maxlength: 4, class: 'dva-kod-pole', 'aria-label': 'PIN', autocomplete: 'off' });
+    const zprava = h('p', { class: 'poznamka', 'aria-live': 'polite' }, 'Tohle je jen pro rodiče.');
+    const over = async () => {
+      if (await overPin(pole.value)) { d.close(); ok(true); } else { zprava.textContent = '❌ Špatný PIN.'; pole.value = ''; }
+    };
+    pole.addEventListener('keydown', (e) => { if (e.key === 'Enter') over(); });
+    d.append(h('h2', { id: 'pin-nadpis' }, '🔒 Zadej PIN rodiče'), pole, zprava,
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: over }, 'Odemknout'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { d.close(); ok(false); } }, 'Zpět')));
+    d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+    document.body.append(d);
+    d.showModal();
+    pole.focus();
+  });
+}
+
+// ------------------------------------------------------------------ soukromí
+const KATEGORIE = [
+  ['🛂 Cestovatelský pas a odznaky', ['globus-pas', 'globus-pas-zaloha']], ['📔 Deník (místa, poznámky)', ['globus-denik']],
+  ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-turnaj']], ['☀️ Otázka dne a série', ['globus-den']],
+  ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra']],
+  ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔎 Naposledy hledané', ['globus-hledano']],
+  ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],
+];
+export function otevriSoukromi() {
+  let d = document.getElementById('soukromi');
+  if (!d) {
+    d = h('dialog', { id: 'soukromi', class: 'dialog dialog-nastroj', 'aria-labelledby': 'soukromi-nadpis' });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  const velikost = (klice) => klice.reduce((s, k) => { try { return s + (localStorage.getItem(k)?.length || 0); } catch { return s; } }, 0);
+  const vse = () => { try { return Object.keys(localStorage).filter((k) => k.startsWith('globus-')); } catch { return []; } };
+  const smazat = (klice, text) => h('button', {
+    type: 'button', class: 'odkaz-tlacitko', onclick: (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = `Opravdu smazat ${text}? Nejde to vrátit.`; return; }
+      for (const k of klice) try { localStorage.removeItem(k); } catch { /* nic */ }
+      b.replaceWith(h('span', { class: 'poznamka' }, '✓ Smazáno'));
+    },
+  }, 'Smazat');
+  d.replaceChildren(
+    h('div', { class: 'dialog-hlava' },
+      h('div', {}, h('h2', { id: 'soukromi-nadpis' }, '🔒 Soukromí'), h('p', {}, 'Co si glóbus pamatuje a kam se připojuje.')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'nastroj-obsah' },
+      h('p', {}, 'Glóbus nemá účty ani server: všechno, co si pamatuje, je jen v tomhle prohlížeči na tomhle zařízení. Nic z toho se nikam neposílá.'),
+      h('table', { class: 'soukromi-tabulka' }, h('tbody', {}, ...KATEGORIE.map(([nazev, klice]) => {
+        const v = velikost(klice);
+        return h('tr', {}, h('td', {}, nazev), h('td', {}, v ? `${Math.max(1, Math.round(v / 1024))} kB` : '–'), h('td', {}, v ? smazat(klice, nazev.replace(/^\S+ /, '').toLowerCase()) : null));
+      }))),
+      h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: (e) => {
+        const b = e.currentTarget;
+        if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení)?'; return; }
+        for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
+        location.reload();
+      } }, '🗑️ Smazat všechno')),
+      h('h3', {}, 'Kam se glóbus připojuje'),
+      h('ul', { class: 'soukromi-sluzby' },
+        h('li', {}, 'Mapy a satelitní snímky: Esri, NASA GIBS, OpenFreeMap, AWS (výšky terénu).'),
+        h('li', {}, 'Články a fotky: Wikipedie, Wikimedia Commons, iNaturalist.'),
+        h('li', {}, 'Počasí a vítr: Open-Meteo · radar: RainViewer · zemětřesení: USGS · ISS: wheretheiss.at · starty raket: The Space Devs.'),
+        h('li', {}, 'Rádia: servery jednotlivých rádií (Radio Browser) · hra na dvou iPadech: veřejný MQTT server (jen odpovědi, žádná jména).'),
+        h('li', {}, 'Kvůli připojení vidí tyto služby adresu (IP) zařízení – jako každá webová stránka. Poloha z „Kde jsem?“ se nikam neposílá.')),
+      h('p', { class: 'poznamka' }, 'Žádné reklamy, měření návštěvnosti ani cookies třetích stran.')));
+  if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ technické údaje k nahlášení chyby
+const chybyStranky = [];
+addEventListener('error', (e) => { chybyStranky.push(String(e.message || e.error || '').slice(0, 200)); if (chybyStranky.length > 8) chybyStranky.shift(); });
+addEventListener('unhandledrejection', (e) => { chybyStranky.push(`Promise: ${String(e.reason?.message || e.reason || '').slice(0, 200)}`); if (chybyStranky.length > 8) chybyStranky.shift(); });
+export async function technickeUdaje() {
+  const verze = [...document.querySelectorAll('script[type=module]')].map((s) => s.src).find((s) => /app\.js/.test(s))?.split('v=')[1] || '?';
+  let uloziste = '';
+  try { const o = await navigator.storage?.estimate?.(); if (o) uloziste = `${Math.round((o.usage || 0) / 1e6)} MB z ${Math.round((o.quota || 0) / 1e6)} MB`; } catch { /* nic */ }
+  return [
+    `Glóbus – verze ${verze}`, `Datum: ${new Date().toISOString()}`, `Prohlížeč: ${navigator.userAgent}`,
+    `Obrazovka: ${innerWidth}×${innerHeight} (×${devicePixelRatio || 1}), dotyk: ${navigator.maxTouchPoints || 0}`,
+    `Online: ${navigator.onLine ? 'ano' : 'ne'}, offline kopie: ${navigator.serviceWorker?.controller ? 'ano' : 'ne'}, úložiště: ${uloziste || '?'}`,
+    `WebGL: ${(() => { try { return document.createElement('canvas').getContext('webgl2') ? '2' : 'ne'; } catch { return '?'; } })()}`,
+    `Poslední chyby: ${chybyStranky.length ? chybyStranky.join(' | ') : 'žádné'}`,
+  ].join('\n');
+}
+export async function otevriNahlaseniChyby() {
+  const text = await technickeUdaje();
+  let d = document.getElementById('nahlasit-chybu');
+  if (!d) {
+    d = h('dialog', { id: 'nahlasit-chybu', class: 'dialog dialog-nastroj', 'aria-labelledby': 'chyba-nadpis' });
+    document.body.append(d);
+  }
+  const pole = h('textarea', { class: 'chyba-udaje', readonly: true, rows: 8 }, text);
+  const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' });
+  d.replaceChildren(
+    h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: 'chyba-nadpis' }, '🐞 Nahlásit chybu'), h('p', {}, 'Technické údaje bez osobních věcí – žádná jména, pas ani deník.')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'nastroj-obsah' }, h('p', {}, 'Zkopírujte údaje a pošlete je spolu s popisem, co se stalo, tomu, kdo glóbus spravuje.'), pole,
+      h('div', { class: 'kviz-tlacitka' }, h('button', {
+        type: 'button', class: 'tlacitko-start', onclick: async () => {
+          try { await navigator.clipboard.writeText(text); stav.textContent = '✓ Zkopírováno.'; } catch { pole.select(); stav.textContent = 'Označeno – zkopírujte (Cmd/Ctrl + C).'; }
+        },
+      }, '📋 Zkopírovat')), stav));
+  if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ výsledek úkolu pro učitele
+export function odkazVysledku({ nazev, body, z, chyby, jmeno }) {
+  const data = { n: String(nazev).slice(0, 60), b: body, z, c: chyby.slice(0, 20).map((x) => String(x).slice(0, 40)), j: String(jmeno || '').slice(0, 24), d: dnesKlic() };
+  const token = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${location.origin}${location.pathname}?vysledek=${token}`;
+}
+export function prectiVysledek(token) {
+  try { return JSON.parse(decodeURIComponent(escape(atob(token.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; }
+}
+export function kartaVysledku(v) {
+  return [h('p', { class: 'nadtitul' }, 'Výsledek úkolu'), h('h2', {}, `📋 ${esc(v.n)}`),
+    h('dl', { class: 'fakta' },
+      h('div', {}, h('dt', {}, 'Kdo'), h('dd', {}, v.j || 'bez jména')), h('div', {}, h('dt', {}, 'Kdy'), h('dd', {}, v.d || '?')),
+      h('div', {}, h('dt', {}, 'Správně'), h('dd', {}, `${v.b} z ${v.z}`))),
+    v.c?.length ? h('p', {}, '❌ Nepovedlo se: ', v.c.join(', ')) : h('p', {}, '🎉 Všechno správně!')];
+}
+
+// ------------------------------------------------------------------ pexeso a kvarteto k tisku
+export function tiskniKarty(nadpis, karty) {
+  const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(nadpis)}</title><style>
+body{font-family:system-ui,sans-serif;margin:12mm}h1{font-size:18px;margin:0 0 8px}.mrizka{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+.karta{border:1.5px solid #333;border-radius:4mm;height:52mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3mm;page-break-inside:avoid;font-size:14px}
+.karta img{max-width:90%;max-height:28mm}.karta small{color:#555;font-size:11px}.karta table{font-size:11px;border-collapse:collapse;width:100%}.karta td{padding:1px 2px;text-align:left}
+.karta strong{font-size:15px}p.pozn{font-size:11px;color:#555}</style></head><body><h1>${esc(nadpis)}</h1><p class="pozn">Vystřihni kartičky podél okrajů. Glóbus – atlas světa česky.</p>
+<div class="mrizka">${karty.join('')}</div></body></html>`;
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(html);
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 600);
+  return ram;
+}
+export const kartaHtml = ({ obrazek, text, maly }) => `<div class="karta">${obrazek ? `<img src="${esc(obrazek)}" alt="">` : ''}${text ? `<strong>${esc(text)}</strong>` : ''}${maly ? `<small>${esc(maly)}</small>` : ''}</div>`;
+export const kartaKvartetaHtml = (nazev, obrazek, radky) => `<div class="karta">${obrazek ? `<img src="${esc(obrazek)}" alt="" style="max-height:14mm">` : ''}<strong>${esc(nazev)}</strong><table>${radky.map(([a, b]) => `<tr><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</table></div>`;
+export { KLICE_DITETE };

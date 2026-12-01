@@ -1853,6 +1853,131 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(klav.prvni && klav.druhy && klav.prvni !== klav.druhy && klav.ohlas && klav.role === 'application', `vesmír klávesnicí (${JSON.stringify(klav)})`);
     }
 
+    krok('pro rodiče: profily, PIN, bez internetu, přestávka, skrytá témata, projektor, přehled, soukromí, chyba, úkol, tisk karet');
+    {
+      const modul = (jmeno) => page.evaluate(async (j) => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        window.__m = await import(`/assets/${j}?v=${v}`);
+        return true;
+      }, jmeno);
+      // Pas → Pro rodiče.
+      await page.evaluate(() => { document.getElementById('objevuj-tlacitko').click(); });
+      await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+      await page.evaluate(() => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith('Cestovatelský pas')).click());
+      await page.waitForSelector('dialog#pas[open]', { timeout: 10_000 });
+      await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
+      await cekejNa(page, 'Pro rodiče: sekce nástrojů', () => document.querySelectorAll('#pas .rodice-sekce').length >= 6, null, 15_000);
+      const prehled = await page.evaluate(() => ({ graf: document.querySelectorAll('#pas .tyden-sloupec').length, text: document.querySelector('#pas .tyden-cisla')?.textContent }));
+      ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text), `týdenní přehled (${JSON.stringify(prehled)})`);
+
+      // Skrytá témata: zemětřesení zmizí z Objevuj; projektor.
+      await page.evaluate(() => [...document.querySelectorAll('#pas .rodice-sekce label')].find((l) => /Zemětřesení, sopky/.test(l.textContent)).querySelector('input').click());
+      await page.evaluate(() => [...document.querySelectorAll('#pas .rodice-sekce label')].find((l) => /Velké písmo a bez nastavení/.test(l.textContent)).querySelector('input').click());
+      const skryte = await page.evaluate(async () => {
+        const projektor = document.body.classList.contains('projektor');
+        document.getElementById('pas').close();
+        document.getElementById('objevuj-tlacitko').click();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const nazvy = [...document.querySelectorAll('#objevuj .objevuj-dlazdice strong')].map((x) => x.textContent);
+        document.getElementById('objevuj').close();
+        return { projektor, zemetreseni: nazvy.some((n) => /^Zemětřesení/.test(n)), udalosti: nazvy.some((n) => /Slavné sopky/.test(n)), zbytek: nazvy.length };
+      });
+      await page.evaluate(() => { localStorage.removeItem('globus-skryt'); localStorage.setItem('globus-projektor', '0'); document.body.classList.remove('projektor'); });
+      ocekavej(skryte.projektor && !skryte.zemetreseni && !skryte.udalosti && skryte.zbytek > 40, `skrytá témata a projektor (${JSON.stringify(skryte)})`);
+
+      // Rodičovský zámek: PIN na nastavení a „bez internetu“.
+      await modul('rodice-zaklad.js');
+      await page.evaluate(async () => { const m = window.__m; m.ulozZamek({ pin: await m.hashPinu('1234'), nastaveni: true, bezInternetu: true }); });
+      const zamek = await page.evaluate(async () => {
+        document.getElementById('objevuj-tlacitko').click();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const radia = [...document.querySelectorAll('#objevuj .objevuj-dlazdice strong')].some((x) => /Rádia světa/.test(x.textContent));
+        document.getElementById('objevuj').close();
+        document.getElementById('napoveda-tlacitko').click();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const zamceno = /zamčené rodičovským PINem/.test(document.querySelector('#napoveda .napoveda-nastaveni')?.textContent || '');
+        [...document.querySelectorAll('#napoveda .napoveda-nastaveni button')].find((b) => /Odemknout/.test(b.textContent)).click();
+        return { radia, zamceno };
+      });
+      await page.waitForSelector('dialog.pin-dialog[open] input', { timeout: 10_000 });
+      await page.fill('dialog.pin-dialog input', '9999');
+      await page.keyboard.press('Enter');
+      await cekejNa(page, 'špatný PIN', () => /Špatný PIN/.test(document.querySelector('dialog.pin-dialog')?.textContent || ''), null, 5_000);
+      await page.fill('dialog.pin-dialog input', '1234');
+      await page.keyboard.press('Enter');
+      await cekejNa(page, 'nastavení po odemknutí', () => document.querySelectorAll('#napoveda .napoveda-prepinac').length > 5, null, 10_000);
+      await page.evaluate(() => { localStorage.removeItem('globus-zamek'); document.getElementById('napoveda').close(); });
+      ocekavej(!zamek.radia && zamek.zamceno, `rodičovský zámek (${JSON.stringify(zamek)})`);
+
+      // Přestávka, soukromí a nahlášení chyby.
+      await modul('rodice-nastroje.js');
+      const nastroje = await page.evaluate(async () => {
+        const m = window.__m;
+        m.ukazPrestavku();
+        const d = document.getElementById('prestavka');
+        const v = { prestavka: d.open && /přestávku/.test(d.textContent) && d.querySelector('button').disabled };
+        d.close();
+        localStorage.setItem('globus-hledano', '["test"]');
+        m.otevriSoukromi();
+        const s = document.getElementById('soukromi');
+        v.radku = s.querySelectorAll('.soukromi-tabulka tr').length;
+        const radek = [...s.querySelectorAll('.soukromi-tabulka tr')].find((r) => /Naposledy hledané/.test(r.textContent));
+        radek.querySelector('button').click();
+        radek.querySelector('button').click();
+        v.smazano = localStorage.getItem('globus-hledano') === null;
+        s.close();
+        const udaje = await m.technickeUdaje();
+        v.udaje = /Glóbus – verze/.test(udaje) && /Obrazovka:/.test(udaje) && !/Test – /.test(udaje);
+        return v;
+      });
+      ocekavej(nastroje.prestavka && nastroje.radku >= 8 && nastroje.smazano && nastroje.udaje, `přestávka, soukromí a technické údaje (${JSON.stringify(nastroje)})`);
+
+      // Výsledek úkolu pro učitele: odkaz a karta.
+      const odkaz = await page.evaluate(() => window.__m.odkazVysledku({ nazev: 'Státy EU', body: 7, z: 10, chyby: ['Lotyšsko', 'Slovinsko'], jmeno: 'Testík' }));
+      await page.goto(odkaz.replace(/^https?:\/\/[^/]+/, ADRESA) + '#pohled=2.5/48/15', OTEVRI);
+      await cekejNaGlobus(page);
+      await cekejNa(page, 'karta výsledku úkolu', () => /Výsledek úkolu/.test(document.querySelector('#info:not([hidden])')?.textContent || ''));
+      const karta = await page.textContent('#info');
+      ocekavej(/Státy EU/.test(karta) && /7 z 10/.test(karta) && /Lotyšsko/.test(karta) && /Testík/.test(karta), 'výsledek úkolu z odkazu');
+
+      // Pexeso a kvarteto k tisku.
+      const tisk = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        hry.n.pexeso.druh = 'vlajky';
+        await hry.tiskPexesa();
+        const p = hry.posledniTisk.contentDocument.querySelectorAll('.karta').length;
+        hry.posledniTisk.remove();
+        hry.n.kvarteto.balicek = 'planety';
+        await hry.tiskKvarteta();
+        const k = hry.posledniTisk.contentDocument.querySelectorAll('.karta').length;
+        const radky = hry.posledniTisk.contentDocument.querySelector('.karta table')?.rows.length;
+        hry.posledniTisk.remove();
+        hry.n.kvarteto.balicek = 'staty';
+        return { p, k, radky };
+      });
+      ocekavej(tisk.p === 24 && tisk.k === 10 && tisk.radky === 5, `pexeso a kvarteto k tisku (${JSON.stringify(tisk)})`);
+
+      // Profily dětí: přepnout na nové dítě (prázdný pas) a zpátky (pas se vrátí).
+      const pasPred = await page.evaluate(() => localStorage.getItem('globus-pas'));
+      await modul('rodice-zaklad.js');
+      await page.evaluate(() => {
+        const m = window.__m;
+        const d = m.profily();
+        d.seznam.push({ id: 'ptest', jmeno: 'Test B', ikona: '🐸' });
+        m.ulozProfily(d);
+        m.prepniProfil('ptest');
+      });
+      await page.reload(OTEVRI);
+      await cekejNaGlobus(page);
+      const druhe = await page.evaluate(() => ({ pas: localStorage.getItem('globus-pas'), cip: document.querySelector('.logo p')?.textContent, aktivni: JSON.parse(localStorage.getItem('globus-profily')).aktivni }));
+      await modul('rodice-zaklad.js');
+      await page.evaluate(() => { const m = window.__m; m.prepniProfil('p1'); m.smazProfil('ptest'); localStorage.removeItem('globus-profily'); });
+      await page.reload(OTEVRI);
+      await cekejNaGlobus(page);
+      const zpet = await page.evaluate(() => localStorage.getItem('globus-pas'));
+      ocekavej(druhe.aktivni === 'ptest' && !druhe.pas && /Test B/.test(druhe.cip || '') && zpet === pasPred, `profily dětí: druhé dítě má prázdný pas, po návratu je pas zpátky (${JSON.stringify({ ...druhe, pas: !!druhe.pas, zpet: zpet === pasPred })})`);
+    }
+
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);

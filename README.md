@@ -286,6 +286,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a celý glóbus (pas, deník, rekordy, hry) jde **zálohovat do souboru** a obnovit. Ukládá se jen v prohlížeči, nikam se neposílá.
 - **Pro rodiče** (v pasu): přehled, jak se dítěti daří (kvízy, lekce, série, co se nejčastěji plete), a **vlastní kvíz**
   z vybraných států (třeba „Státy EU na test“) – hrát hned, nebo poslat odkazem.
+  Úkol odkazem má na konci **„📤 Poslat výsledek“** – učitel nebo rodič z odkazu uvidí, kolik dítě mělo správně a co se nepovedlo.
+  Dál tu jsou: **👧👦 profily dětí** (každé dítě má svůj pas, deník, sérii, kvízy a hry; přepnutí jedním klepnutím,
+  jména zůstanou jen v zařízení), **🔒 rodičovský zámek** (PIN na nastavení a „Pro rodiče“, vypnutí věcí z internetu –
+  rádia, fotky, Wikipedie, starty raket, hra na dvou iPadech), **⏸️ připomenutí přestávky** po 20–60 minutách
+  (s nápadem na protažení), **🙈 skrytí témat** (zemětřesení a katastrofy, strašidelné pověsti, ohrožená zvířata,
+  války a dobývání), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
+  a **📅 týdenní přehled** (minuty na glóbu, otázky a úspěšnost, nové státy, lekce).
+- **🔒 Soukromí** (v nápovědě a u rodičů): co si glóbus pamatuje, kolik to zabírá, smazání po částech i všeho a seznam
+  služeb, ke kterým se připojuje. **🐞 Nahlásit chybu** zkopíruje technické údaje (verze, prohlížeč, obrazovka,
+  poslední chyby) – bez jmen, pasu a deníku. **Pexeso a kvarteto jdou vytisknout** a vystřihnout.
 - **Deník cestovatele:** v kartě místa „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“ (i s poznámkou), místa
   jsou vidět na glóbu a v pasu. **Pas i deník jde přenést na jiné zařízení** odkazem nebo QR kódem – data jsou
   přímo v odkazu, žádný server.
