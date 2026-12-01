@@ -186,7 +186,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     (státy Evropy, Afriky, Asie, Ameriky, Střední Evropa, největší státy světa a kraje Česka; po dvou chybách poradí, kterým směrem),
   - za výhru **konfety a fanfára**; kvíz, hry, škola a otázka dne mají krátké **zvuky** (jdou vypnout).
 - **🗣️ Předčítání** pro děti, které ještě nerady čtou: tlačítko **🔈 Čti mi nahlas** v horní liště zapne režim, ve kterém
-  se samy přečtou otevřené karty (název, hlavní údaje a text z Wikipedie), otázky kvízu, lekcí, otázky dne a Souboje o mapu,
+  se samy přečtou otevřené karty (název, hlavní údaje a text z Wikipedie), otázky kvízu, lekcí, otázky dne a Souboje o mapu
+  (🔁 vedle přepínače přečte znovu, co zaznělo naposledy),
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
@@ -386,6 +387,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`). Karta místa ukáže, jak je daleko
   od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.
+- **Odkaz na lekci:** `?lekce=symboly` (id lekce ze `assets/skola.js`) spustí lekci rovnou; na konci lekce je
+  *🔗 Poslat lekci kamarádovi*.
 - **Odkaz na hru:** `?akce=kviz`, `?akce=souboj`, `?akce=den`… otevře rovnou kvíz, Souboj nebo otázku dne (klíče jako
   dlaždice v Objevuj; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
 - **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se

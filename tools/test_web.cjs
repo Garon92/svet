@@ -131,6 +131,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const url = m.location()?.url || '';
     const vTextu = /https?:\/\/[^\s'"()]+/.exec(m.text())?.[0];
     if (vTextu && !vTextu.startsWith(ADRESA)) return;
+    // Úmyslně shozený požadavek z testu opakovaného načtení dat (krok „ovládání“).
+    if (/test-opakovani\.json/.test(`${m.text()} ${url}`)) return;
     if (m.type() === 'error' && (url.startsWith(ADRESA) || !url)) chyby.push(`konzole: ${m.text()} (${url})`);
   });
   page.on('response', (r) => {
@@ -1226,6 +1228,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'Zpět zavře kartu', () => document.getElementById('info').hidden);
       await page.waitForTimeout(300);
       const poZpet = await page.evaluate(() => ({ stranka: location.pathname, c: window.globus.map.getCenter().toArray(), z: window.globus.map.getZoom() }));
+      // Datový soubor: první požadavek spadne (slabá Wi-Fi) → glóbus to po chvíli zkusí znovu.
+      let pokusuDat = 0;
+      await page.route('**/data/test-opakovani.json*', (route) => (++pokusuDat === 1 ? route.abort('failed')
+        : route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":1}' })));
+      const opakovani = await page.evaluate(() => window.globus.hry.api.data('test-opakovani.json').then((d) => d.ok).catch((e) => `chyba: ${e.message}`));
+      await page.unroute('**/data/test-opakovani.json*');
+      ocekavej(opakovani === 1 && pokusuDat === 2, `data: druhý pokus po chybě sítě (${opakovani}, ${pokusuDat} pokusy)`);
       ocekavej(poZpet.stranka === predZpet.stranka && Math.abs(poZpet.c[0] - predZpet.c[0]) < 0.5 && Math.abs(poZpet.c[1] - predZpet.c[1]) < 0.5 && Math.abs(poZpet.z - predZpet.z) < 0.2,
         `Zpět zavře kartu a glóbus zůstane, kde byl (${JSON.stringify({ predZpet, poZpet })})`);
     }
@@ -1384,8 +1393,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         })).catch(() => null);
         throw new Error(`${e.message} – čtení karty Čelákovice: ${JSON.stringify(stav)}`);
       });
+    // 🔁 vedle přepínače (jen při čtení nahlas) přečte poslední text znovu; po vypnutí čtení zmizí.
+    const znovu = await page.evaluate(async () => {
+      const tl = document.getElementById('cteni-znovu');
+      const v = { videt: !tl.hidden && getComputedStyle(tl).display !== 'none' };
+      const pred = window.__cteni.length;
+      tl.click();
+      await new Promise((r) => setTimeout(r, 500));
+      v.precteno = window.__cteni.slice(pred).join(' ').slice(0, 80);
+      return v;
+    });
     await page.keyboard.press('Escape');
     await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
+    znovu.poVypnuti = await page.evaluate(() => getComputedStyle(document.getElementById('cteni-znovu')).display === 'none');
+    ocekavej(znovu.videt && /Čelákovice/.test(znovu.precteno) && znovu.poVypnuti, `🔁 Přečti znovu (${JSON.stringify(znovu)})`);
     // Nápověda: 🔊 u každé položky a v Nastavení rychlost čtení.
     await klikni(page, '#napoveda-tlacitko');
     await page.waitForSelector('#napoveda[open] .napoveda-nastaveni', { timeout: 30_000 });
@@ -3895,6 +3916,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.goto(`${ADRESA}/?akce=kviz#pohled=2.5/48/15`, OTEVRI);
     await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 90_000 });
     await klikni(page, '#kviz > .zavrit');
+    await page.goto(`${ADRESA}/?lekce=symboly#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForFunction(() => /Státní symboly/.test(document.querySelector('#skola:not([hidden])')?.textContent || ''), null, { timeout: 90_000 });
     await page.goto(`${ADRESA}/?akce=nesmysl#pohled=2.5/48/15`, OTEVRI);
     await page.waitForFunction(() => /z odkazu tu nemám/.test(document.getElementById('oznameni')?.textContent || ''), null, { timeout: 90_000 });
     await page.goto(`${ADRESA}/?stat=FRA#pohled=2.5/48/15`, OTEVRI);

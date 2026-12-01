@@ -167,6 +167,9 @@ function normalizujCasti(obsah) {
 // Co se právě čte: tlačítko (ukazuje ⏹) a zvýrazněné věty.
 let aktivni = null;
 let poradi = 0;
+// Poslední přečtený text – „🔁 Přečti znovu“ ho přečte ještě jednou.
+let posledni = null;
+export const zopakuj = () => (posledni ? mluv(posledni.obsah, { casti: posledni.casti }) : false);
 function uvolni() {
   if (aktivni?.tlacitko) {
     const b = aktivni.tlacitko;
@@ -207,6 +210,7 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo } = {}) {
     }
   }
   if (!promluvy.length) return false;
+  posledni = { obsah, casti };
   ztlum();
   const id = ++poradi;
   if (tlacitko) {

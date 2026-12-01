@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=7a7e1c5b';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=7a7e1c5b';
-import { oslava, zvuk } from './efekty.js?v=7a7e1c5b';
+import { h } from './dom.js?v=182f588f';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=182f588f';
+import { oslava, zvuk } from './efekty.js?v=182f588f';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -658,6 +658,18 @@ export class Skola {
   }
 
   // Lekce podle id (z hledání): otevře Školu a rovnou lekci spustí.
+  // Odkaz ?lekce=… – spolužák ho otevře a lekce se rovnou spustí (sdílení, nebo zkopírování do schránky).
+  async posliLekci(l, tlacitko) {
+    const url = `${location.origin}${location.pathname}?lekce=${encodeURIComponent(l.id)}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `Lekce: ${l.nazev}`, url });
+      else { await navigator.clipboard.writeText(url); tlacitko.textContent = '✓ Odkaz je zkopírovaný'; }
+    } catch (e) {
+      if (e?.name !== 'AbortError') tlacitko.replaceWith(h('input', { class: 'kviz-odkaz', value: url, readonly: true, onfocus: (ev) => ev.target.select() }));
+    }
+    return url;
+  }
+
   startId(id) {
     const l = LEKCE.find((x) => x.id === id);
     if (!l) return;
@@ -791,7 +803,8 @@ export class Skola {
         dalsiLekce ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start(dalsiLekce) }, `Další lekce: ${dalsiLekce.nazev}`) : null,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list')),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
       this.api.coDal?.(l.id));
     if (hvezdy === 3) {
       mluv('Výborně, máš to celé!');

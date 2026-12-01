@@ -413,6 +413,7 @@ body.hlas-ok .tlacitko-hlas.s-textem { display: inline-flex; align-items: center
   font-size: calc(17px * var(--pismo)); line-height: 1; place-items: center;
 }
 body.hlas-ok .cteni-tlacitko { display: grid; }
+body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .cteni-tlacitko:hover { border-color: var(--akcent); }
 .cteni-tlacitko[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.35); }
 @media (pointer: coarse) { .cteni-tlacitko { width: 40px; height: 40px; } }
