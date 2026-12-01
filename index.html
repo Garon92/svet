@@ -24,15 +24,16 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=db84219d">
+  <link rel="stylesheet" href="assets/app.css?v=a1684899">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
   <script>
     // Data pro hledání a karty států se začnou stahovat hned, app.js si je převezme (preload Safari nepoužije a stáhl by je dvakrát).
-    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=db84219d"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=db84219d") };
+    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=a1684899"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=a1684899") };
   </script>
-  <script type="module" src="assets/app.js?v=db84219d"></script>
+  <script type="module" src="assets/app.js?v=a1684899"></script>
 </head>
 <body data-tema="tmave">
+  <a class="preskocit" href="#hledat">Přeskočit na hledání</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-stahnout" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-vrstvy" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>

@@ -194,6 +194,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
   (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
   a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).
+- **Přístupnost** (v Nastavení): vysoký kontrast, lepší čitelnost (mezery), bez animací (okamžité přelety, glóbus se netočí),
+  velká tlačítka na mapě, světlé panely a barvy pro barvoslepé; **klávesové zkratky** (O, K, V, H, M, P, D), odkaz
+  „Přeskočit na hledání“ pro klávesnici, **zvětšení vlajky a fotky** klepnutím, **zavření karty tahem dolů** na telefonu,
+  v režimu Čti mi nahlas **předčítání výsledků hledání** a **upozornění při výpadku internetu** (odznak 📴).
 - **🎤 Hlasové povely** u hledání: „Ukaž Francii“, „Kde je Nil“, „Leť do vesmíru“, „Hvězdy“, „Kvíz“, „Domů“, „Přibliž“,
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.

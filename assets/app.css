@@ -1833,3 +1833,19 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .zajimavosti-seznam { padding-left: 0; list-style: none; display: grid; gap: 8px; }
 .zajimavosti-seznam li { padding: 8px 12px; border-radius: 10px; background: var(--panel-svetly); line-height: 1.5; }
 .mistni-nazev { margin: 8px 0; }
+
+/* ------------------------------------------------------------------ přístupnost (dávka 13) */
+.preskocit { position: absolute; left: -9999px; top: 8px; z-index: 100; padding: 8px 12px; border-radius: 8px; background: var(--zluta); color: #2a1a00; font-weight: 800; }
+.preskocit:focus { left: 8px; }
+body.p-kontrast { --panel: #000; --panel-plny: #000; --panel-svetly: #111; --text: #fff; --text-tlumeny: #e6e6e6; --cara: #fff; }
+body.p-kontrast .panel, body.p-kontrast dialog { background: #000 !important; border: 2px solid #fff !important; backdrop-filter: none !important; }
+body.p-kontrast button, body.p-kontrast .stitek { border-color: #fff !important; }
+body.p-citelnost .panel, body.p-citelnost dialog { letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.75; }
+body.p-bezAnimaci *, body.p-bezAnimaci *::before, body.p-bezAnimaci *::after { animation: none !important; transition: none !important; }
+body.p-velkaTlacitka .maplibregl-ctrl-group button { width: 48px; height: 48px; }
+body.p-velkaTlacitka .maplibregl-ctrl-group button .maplibregl-ctrl-icon { background-size: 36px; }
+body.p-svetle { --panel: rgba(255, 255, 255, 0.96); --panel-plny: #fff; --panel-svetly: rgba(20, 40, 70, 0.06); --text: #10202f; --text-tlumeny: #4a5866; --cara: rgba(20, 40, 70, 0.18); }
+body.p-svetle .panel, body.p-svetle dialog { background: rgba(255, 255, 255, 0.96) !important; color: #10202f; }
+dialog.lupa { max-width: min(94vw, 900px); padding: 10px; text-align: center; }
+dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; background: #fff; }
+.offline-odznak { margin-left: 6px; font-size: 14px; }

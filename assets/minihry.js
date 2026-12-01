@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka, Seřaď státy podle velikosti a Odhadni vzdálenost. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=db84219d';
-import { mluv } from './hlas.js?v=db84219d';
-import { oslava, zvuk } from './efekty.js?v=db84219d';
+import { h } from './dom.js?v=a1684899';
+import { mluv } from './hlas.js?v=a1684899';
+import { oslava, zvuk } from './efekty.js?v=a1684899';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -19,6 +19,10 @@ const RAD = Math.PI / 180;
 const km = ([lo1, la1], [lo2, la2]) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(((la2 - la1) * RAD) / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(((lo2 - lo1) * RAD) / 2) ** 2));
 
 let okno = null;
+// Každá nová minihra dostane číslo – zpožděné „další kolo“ staré hry pak nic nepřekreslí
+// a zavřené okno se samo znovu neotevře.
+let generace = 0;
+const dalsiKolo = (g, fn, ms) => setTimeout(() => { if (okno?.open && g === generace) fn(); }, ms);
 function obrazovka(nadpis, popis, ...obsah) {
   if (!okno) {
     okno = h('dialog', { id: 'minihry', class: 'dialog dialog-nastroj', 'aria-labelledby': 'minihry-nadpis' });
@@ -42,6 +46,7 @@ const VLASTNOSTI = [
   ['hora', 'má vyšší nejvyšší horu', (s) => s.vrchol?.vyska, (v) => `${cislo.format(v)} m`],
 ];
 export function vysNiz({ info }) {
+  const g = ++generace;
   const pool = staty(info, 2e6).filter((s) => s.rozloha && s.vrchol?.vyska);
   let serie = 0;
   let nejlepsi = Number((() => { try { return localStorage.getItem('globus-vysniz'); } catch { return 0; } })()) || 0;
@@ -64,7 +69,7 @@ export function vysNiz({ info }) {
           zvuk('ok');
           if (serie > nejlepsi) { nejlepsi = serie; try { localStorage.setItem('globus-vysniz', String(nejlepsi)); } catch { /* nic */ } }
           zprava.textContent = `✅ Správně! Série: ${serie}`;
-          setTimeout(kolo, 1600);
+          dalsiKolo(g, kolo, 1600);
         } else {
           zvuk('chyba');
           zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}. `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, 'Znovu'));
@@ -82,6 +87,7 @@ export function vysNiz({ info }) {
 
 // ------------------------------------------------------------------ Co je dál na sever?
 export async function naSever({ info, data }) {
+  const g = ++generace;
   const m = await data('mesta.json');
   const hlavni = m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
   let body = 0;
@@ -106,7 +112,7 @@ export async function naSever({ info, data }) {
         for (const el of okno.querySelectorAll('.minihra-karta')) el.disabled = true;
         const [x, y] = [a, b].sort((p, q) => hodnota(q.geometry.coordinates) - hodnota(p.geometry.coordinates));
         zprava.textContent = `${ok ? '✅' : '❌'} ${x.properties.name} (${info[x.properties.id].name}) je dál ${smer} než ${y.properties.name}.`;
-        setTimeout(kolo, 2200);
+        dalsiKolo(g, kolo, 2200);
       },
     }, vlajka(info[f.properties.id]), h('strong', {}, f.properties.name), h('small', {}, info[f.properties.id].name));
     obrazovka('🧭 Co je dál…?', `Otázka ${otazka} z 8 · ★ ${body}`, h('p', { class: 'minihra-otazka' }, `Které město je dál ${smer}?`),
@@ -117,6 +123,7 @@ export async function naSever({ info, data }) {
 
 // ------------------------------------------------------------------ Šibenice s balónky
 export function sibenice({ info }) {
+  ++generace;
   const slovo = nahodne(staty(info, 5e6).map((s) => s.name).filter((n) => n.length >= 4 && n.length <= 14 && !/[-–]/.test(n)));
   const hledane = bezDiakritiky(slovo);
   const hadane = new Set();
@@ -146,6 +153,7 @@ export function sibenice({ info }) {
 
 // ------------------------------------------------------------------ Slovní fotbal
 export function slovniFotbal({ info }) {
+  ++generace;
   const nazvy = new Map();
   for (const s of Object.values(info)) {
     if (!s.stat) continue;
@@ -196,6 +204,7 @@ export function slovniFotbal({ info }) {
 
 // ------------------------------------------------------------------ Osmisměrka
 export function osmismerka({ info, kont = 'evropa' }) {
+  ++generace;
   const N = 10;
   const slova = zamichej(staty(info, 1e6).filter((s) => s.kont === kont).map((s) => bezDiakritiky(s.name).replace(/[^A-Z]/g, '')).filter((w) => w.length >= 4 && w.length <= N)).slice(0, 7);
   const mrizka = Array.from({ length: N }, () => Array(N).fill(''));
@@ -257,6 +266,7 @@ export function osmismerka({ info, kont = 'evropa' }) {
 
 // ------------------------------------------------------------------ Seřaď státy podle velikosti
 export function seradStaty({ info }) {
+  ++generace;
   const vyber = zamichej(staty(info, 3e6).filter((s) => s.rozloha)).slice(0, 5);
   const spravne = [...vyber].sort((a, b) => b.rozloha - a.rozloha);
   const poradi = [];
@@ -281,6 +291,7 @@ export function seradStaty({ info }) {
 
 // ------------------------------------------------------------------ Odhadni vzdálenost
 export async function odhadniVzdalenost({ info, data }) {
+  ++generace;
   const m = await data('mesta.json');
   const hlavni = m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
   const PRAHA = [14.42, 50.09];

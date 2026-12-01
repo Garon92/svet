@@ -2327,6 +2327,85 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
     }
 
+    krok('přístupnost: kontrast, bez animací, barvy pro barvoslepé, zkratky, zvětšení vlajky, bez internetu, čtení výsledků hledání');
+    {
+      const prepni = async (popis) => {
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 10_000 });
+        await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
+      };
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+      const VOLBY = ['Vysoký kontrast', 'Lepší čitelnost', 'Velká tlačítka', 'Světlé panely'];
+      for (const v of VOLBY) await prepni(v);
+      const tridy = await page.evaluate(() => ['p-kontrast', 'p-citelnost', 'p-velkaTlacitka', 'p-svetle'].filter((t) => document.body.classList.contains(t)).length);
+      for (const v of VOLBY) await prepni(v);
+      const po = await page.evaluate(() => [...document.body.classList].filter((t) => t.startsWith('p-')).length);
+      ocekavej(tridy === 4 && po === 0, `přepínače přístupnosti (zapnuto ${tridy}, po vypnutí ${po})`);
+
+      // Bez animací: přelet je okamžitý.
+      await prepni('Bez animací');
+      const skok = await page.evaluate(() => { const m = window.globus.map; m.flyTo({ center: [100, 20], zoom: 3, duration: 3000 }); const c = m.getCenter(); return { lng: c.lng, lat: c.lat }; });
+      await prepni('Bez animací');
+      ocekavej(Math.abs(skok.lng - 100) < 0.01 && Math.abs(skok.lat - 20) < 0.01, `bez animací: přelet hned (${JSON.stringify(skok)})`);
+
+      // Barvy pro barvoslepé (mapa světadílů).
+      await prepni('Barvy pro barvoslepé');
+      const barvy = await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('svetadily-barvy', 'fill-color')));
+      await prepni('Barvy pro barvoslepé');
+      const zpet = await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('svetadily-barvy', 'fill-color')));
+      await page.evaluate(() => document.getElementById('napoveda').close());
+      ocekavej(/#0072B2/.test(barvy) && !/#0072B2/.test(zpet), 'barvy pro barvoslepé na mapě světadílů');
+
+      // Klávesové zkratky O a H, odkaz „Přeskočit na hledání“.
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press('o');
+      await page.waitForSelector('dialog#objevuj[open]', { timeout: 10_000 });
+      await page.evaluate(() => document.getElementById('objevuj').close());
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press('h');
+      const fokus = await page.evaluate(() => document.activeElement?.id);
+      await page.evaluate(() => document.activeElement?.blur());
+      const preskocit = await page.evaluate(() => !!document.querySelector('a.preskocit[href="#hledat"]'));
+      ocekavej(fokus === 'hledat' && preskocit, `zkratky O a H, odkaz Přeskočit na hledání (${fokus}, ${preskocit})`);
+
+      // Zvětšení vlajky v kartě klepnutím.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await page.waitForSelector('#info:not([hidden]) img.vlajka', { timeout: 15_000 });
+      await page.evaluate(() => document.querySelector('#info img.vlajka').click());
+      const lupa = await page.evaluate(() => { const d = document.getElementById('lupa'); const v = { open: !!d?.open, src: d?.querySelector('img')?.src || '' }; d?.close(); return v; });
+      ocekavej(lupa.open && /vlajky\/\w+\.png/.test(lupa.src), `zvětšení vlajky (${JSON.stringify(lupa)})`);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+
+      // Bez internetu: upozornění a odznak 📴 (jen události – skutečné odpojení by shodilo i dlaždice).
+      await page.evaluate(() => dispatchEvent(new Event('offline')));
+      await cekejNa(page, 'upozornění bez internetu', () => /Vypadl internet/.test(document.getElementById('stav').textContent) && !document.querySelector('.offline-odznak').hidden);
+      await page.evaluate(() => dispatchEvent(new Event('online')));
+      await cekejNa(page, 'internet je zpátky', () => document.querySelector('.offline-odznak').hidden);
+
+      // Čti mi nahlas: přečte i výsledky hledání (podvržený hlas jen zaznamená, co by se četlo).
+      await page.evaluate(() => {
+        if (window.__cteni) return;
+        const zaznam = [];
+        window.__cteni = zaznam;
+        const puvodni = window.speechSynthesis;
+        const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+        Object.defineProperty(window, 'speechSynthesis', {
+          configurable: true,
+          value: {
+            getVoices: () => [hlas], speak: (u) => { zaznam.push(u.text); setTimeout(() => { u.onstart?.({}); u.onend?.({}); }, 5); },
+            cancel: () => {}, get speaking() { return false; }, get pending() { return false; }, addEventListener() {},
+          },
+        });
+        puvodni?.dispatchEvent?.(new Event('voiceschanged'));
+      });
+      await page.evaluate(() => { window.__cteni.length = 0; if (document.querySelector('#cteni-tlacitko').getAttribute('aria-pressed') !== 'true') document.querySelector('#cteni-tlacitko').click(); });
+      await page.fill('#hledat', 'japonsko');
+      await cekejNaVysledky(page, 'japonsko');
+      await cekejNa(page, 'přečtení výsledků hledání', () => /Našel jsem: .*Japonsko/.test(window.__cteni.join(' ')));
+      await page.evaluate(() => { document.querySelector('#cteni-tlacitko').click(); const v = document.getElementById('hledat'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); });
+    }
+
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);
