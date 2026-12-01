@@ -2,9 +2,9 @@
 // tam, kde opravdu jsou, a obíhají zrychleně) a za ní noční obloha. Na Slunce, planety i Měsíc jde klepnout,
 // přiblížit se a „přistát“ – těleso se pak ukáže jako glóbus. Kreslí se do plátna; vzdálenosti i velikosti jsou
 // upravené, ať je všechno vidět najednou (skutečné poměry řekne karta tělesa).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d53fbbb1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d53fbbb1';
-import { PLANETY } from './planety.js?v=d53fbbb1';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2fd2e55a';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2fd2e55a';
+import { PLANETY } from './planety.js?v=2fd2e55a';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -276,7 +276,13 @@ export class Vesmir {
       this.kam.x = p.x;
       this.kam.y = p.y;
     }
-    this.kresli();
+    // Chyba v jednom snímku nesmí zastavit celý vesmír (další snímek to zkusí znovu).
+    try {
+      this.kresli();
+    } catch (e) {
+      if (!this.chybaHlasena) console.error('vesmír', e);
+      this.chybaHlasena = true;
+    }
     if (cas - (this.posledniPanel || 0) > 500) {
       this.posledniPanel = cas;
       const d = this.panel.querySelector('.vesmir-datum');
@@ -297,26 +303,34 @@ export class Vesmir {
     const ox = (((-this.kam.x * 18) % 1024) + 1024) % 1024;
     const oy = (((-this.kam.y * 18) % 1024) + 1024) % 1024;
     for (let x = ox - 1024; x < this.w; x += 1024) for (let y = oy - 1024; y < this.h; y += 1024) g.drawImage(hv, x, y);
-    // Dráhy planet.
+    // Dráhy planet. Zblízka jsou kružnice obří (desítky tisíc pixelů) – kreslí se jen kus, který je na obrazovce.
     const slunce = this.naObrazovku({ x: 0, y: 0 });
+    const uhlopricka = Math.hypot(this.w, this.h);
+    const kSlunci = Math.hypot(this.c.x - slunce.x, this.c.y - slunce.y);
+    const smer = Math.atan2(this.c.y - slunce.y, this.c.x - slunce.x);
     g.lineWidth = 1;
     for (const t of TELESA) {
       if (!t.a) continue;
+      const r = draha(t.a) * s;
+      if (Math.abs(kSlunci - r) > uhlopricka) continue; // dráha vůbec nevede přes obrazovku
+      const rozpeti = r > uhlopricka ? Math.min(Math.PI, (uhlopricka / r) * 1.6) : Math.PI;
       g.strokeStyle = this.vybrane === t.id ? 'rgba(255, 213, 74, 0.55)' : 'rgba(170, 200, 255, 0.16)';
       g.beginPath();
-      g.arc(slunce.x, slunce.y, draha(t.a) * s, 0, Math.PI * 2);
+      g.arc(slunce.x, slunce.y, r, smer - rozpeti, smer + rozpeti);
       g.stroke();
     }
     this.ukazatele.clear();
-    // Slunce se září.
+    // Slunce se září (jen když je záře na obrazovce).
     const rSlunce = Math.max(7, TELESA[0].R * s);
-    const zare = g.createRadialGradient(slunce.x, slunce.y, rSlunce * 0.6, slunce.x, slunce.y, rSlunce * 3.2);
-    zare.addColorStop(0, 'rgba(255, 200, 80, 0.55)');
-    zare.addColorStop(1, 'rgba(255, 140, 30, 0)');
-    g.fillStyle = zare;
-    g.beginPath();
-    g.arc(slunce.x, slunce.y, rSlunce * 3.2, 0, Math.PI * 2);
-    g.fill();
+    if (kSlunci - rSlunce * 3.2 < uhlopricka) {
+      const zare = g.createRadialGradient(slunce.x, slunce.y, rSlunce * 0.6, slunce.x, slunce.y, rSlunce * 3.2);
+      zare.addColorStop(0, 'rgba(255, 200, 80, 0.55)');
+      zare.addColorStop(1, 'rgba(255, 140, 30, 0)');
+      g.fillStyle = zare;
+      g.beginPath();
+      g.arc(slunce.x, slunce.y, rSlunce * 3.2, 0, Math.PI * 2);
+      g.fill();
+    }
     this.teleso(TELESA[0], { x: 0, y: 0 }, rSlunce, null);
     // Planety (a Měsíc u Země).
     for (const t of TELESA.slice(1)) {

@@ -1,8 +1,8 @@
 // Noční obloha: skutečné snímky celé oblohy (Aladin Lite z CDS Strasbourg – barevná mozaika Mléčné dráhy
 // Axela Mellingera, po přiblížení přehled DSS2), souhvězdí s českými názvy, jasné hvězdy a galaxie, mlhoviny
 // a hvězdokupy s povídáním pro děti. Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d53fbbb1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d53fbbb1';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2fd2e55a';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2fd2e55a';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';

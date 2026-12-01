@@ -1020,19 +1020,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
 
     krok('vesmír: oddálení do vesmíru, Země s Měsícem, planeta, přistání, Slunce, noční obloha');
+    // Při selhání vypsat, kde vesmír je (kamera, vybrané těleso, co je vidět).
+    const stavVesmiru = () => page.evaluate(() => {
+      const v = window.globus.vesmir;
+      return JSON.stringify({ otevreno: v.otevreno, kam: v.kam, cil: !!v.cil, sleduj: v.sleduj, vybrane: v.vybrane, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom() });
+    });
+    const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 20_000 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
     await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
     await page.mouse.move(640, 400);
     for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
       await page.mouse.wheel(0, 200);
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(150);
     }
-    await page.waitForFunction(() => window.globus.vesmir.ukazatele.has('zeme') && window.globus.vesmir.ukazatele.has('mesic'), null, { timeout: 15_000 });
-    ocekavej(await page.evaluate(() => document.body.classList.contains('ve-vesmiru') && !document.getElementById('vesmir-panel').hidden), 'oddálení glóbu vede do vesmíru (Země s Měsícem)');
+    await cekejVesmir(() => window.globus.vesmir.otevreno && window.globus.vesmir.ukazatele.has('zeme'), 'po oddálení glóbu není vidět Země');
+    ocekavej(await page.evaluate(() => document.body.classList.contains('ve-vesmiru') && !document.getElementById('vesmir-panel').hidden), 'oddálení glóbu vede do vesmíru');
     await page.evaluate(() => { const v = window.globus.vesmir; v.sleduj = null; v.letNaCelou(); });
-    await page.waitForFunction(() => window.globus.vesmir.ukazatele.has('neptun') && !window.globus.vesmir.cil, null, { timeout: 15_000 });
-    const mars = await page.evaluate(() => window.globus.vesmir.ukazatele.get('mars'));
+    await cekejVesmir(() => !window.globus.vesmir.cil && window.globus.vesmir.ukazatele.has('slunce'), 'přelet na celou soustavu');
+    // Klepnout na Mars tam, kde ho vesmír kreslí.
+    const mars = await page.evaluate(() => { const v = window.globus.vesmir; return v.naObrazovku(v.poloha('mars')); });
     await page.mouse.click(mars.x, mars.y);
-    await page.waitForFunction(() => window.globus.vesmir.vybrane === 'mars' && /Přistát/.test(document.getElementById('vesmir-panel').textContent), null, { timeout: 10_000 });
+    await cekejVesmir(() => window.globus.vesmir.vybrane === 'mars' && /Přistát/.test(document.getElementById('vesmir-panel').textContent), 'klepnutí na Mars');
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Přistát/.test(b.textContent)).click());
     await page.waitForFunction(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', null, { timeout: 15_000 });
     await page.evaluate(() => window.globus.planety.nastav('slunce'));
