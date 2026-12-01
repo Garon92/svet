@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=9433a91e';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=9433a91e';
+import { h } from './dom.js?v=460bd53f';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=460bd53f';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -25,6 +25,18 @@ export const POJMY = [
   ['Tundra', '🦌', 'Studená krajina na severu bez stromů – jen mechy, lišejníky a nízké keříky. Půda pod ní je pořád zmrzlá.', 'Tundra na severu Kanady a Ruska.', [70, 70, 3.4], 'tundra'],
   ['Prales', '🌳', 'Hustý les, kam člověk skoro nezasáhl. Tropický deštný prales je domovem většiny druhů zvířat.', 'Amazonský prales.', [-62, -4, 4], 'prales'],
   ['Nížina', '🌾', 'Rovná krajina nízko nad mořem. Bývají tu pole a velká města.', 'Polabská nížina u Labe.', [15.2, 50.15, 7.5], 'nizina'],
+  ['Gejzír', '⛲', 'Horký pramen, který čas od času vystříkne vodu a páru vysoko do vzduchu.', 'Strokkur na Islandu.', [-20.27, 64.31, 12], 'gejzir'],
+  ['Kaňon', '🏜️', 'Hluboké a úzké údolí se strmými stěnami, které vyhloubila řeka.', 'Grand Canyon v USA.', [-112.1, 36.1, 9], 'kanon'],
+  ['Vodopád', '💦', 'Místo, kde řeka padá ze skály dolů.', 'Niagarské vodopády.', [-79.07, 43.08, 13], 'vodopad'],
+  ['Útes', '🪨', 'Strmá skála na pobřeží, do které naráží moře.', 'Bílé útesy v Doveru.', [1.36, 51.13, 12], 'utes'],
+  ['Laguna', '🏝️', 'Mělká mořská zátoka oddělená od moře písečným pruhem nebo korálovým útesem.', 'Benátská laguna.', [12.33, 45.42, 10.5], 'laguna'],
+  ['Oáza', '🌴', 'Místo v poušti, kde je voda – rostou tu palmy a žijí lidé.', 'Oáza Síwa v Egyptě.', [25.52, 29.2, 11], 'oaza'],
+  ['Step', '🌾', 'Rovina porostlá trávou, skoro bez stromů. V Americe se jí říká prérie.', 'Mongolská step.', [103, 47, 5.5], 'step'],
+  ['Souostroví', '🏝️', 'Skupina ostrovů blízko u sebe.', 'Japonské ostrovy.', [138, 37, 4.5], 'souostrovi'],
+  ['Mys', '📍', 'Výběžek pevniny, který vybíhá do moře.', 'Mys Dobré naděje.', [18.47, -34.36, 11], 'mys'],
+  ['Náhorní plošina', '🏔️', 'Rovina vysoko v horách.', 'Tibetská náhorní plošina.', [88, 33, 5], 'plosina'],
+  ['Monzun', '🌧️', 'Vítr, který půl roku přináší velké deště a půl roku sucho.', 'Monzuny v Indii.', [80, 22, 4.5], 'monzun'],
+  ['Meandr', '〰️', 'Zákrut řeky, která se klikatí jako had.', 'Vltava u Českého Krumlova.', [14.32, 48.81, 13.5], 'meandr'],
   ['Pohoří', '⛰️', 'Řada hor, které spolu souvisejí. Nejvyšší pohoří světa je Himálaj.', 'Himálaj s Mount Everestem.', [86.9, 28, 5.5], 'pohori'],
   ['Prameniště', '💧', 'Místo, kde vyvěrá voda a začíná řeka.', 'Pramen Vltavy na Šumavě.', [13.82, 48.97, 10], 'pramen'],
   ['Povodí', '🗺️', 'Celé území, ze kterého voda stéká do jedné řeky. Česko leží v povodí tří moří.', 'Povodí Labe.', [14.5, 50.5, 5.5], 'povodi'],

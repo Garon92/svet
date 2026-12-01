@@ -880,8 +880,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.fill('#hledat', 'sopky');
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Sopky a zemětřesení'), null, { timeout: 15_000 });
     await page.fill('#hledat', 'oceány a moře');
-    await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('(lekce)'), null, { timeout: 15_000 });
-    await page.evaluate(() => [...document.querySelectorAll('#vysledky li[role="option"]')].find((li) => li.textContent.includes('(lekce)'))
+    await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Oceány a moře (lekce)'), null, { timeout: 15_000 });
+    await page.evaluate(() => [...document.querySelectorAll('#vysledky li[role="option"]')].find((li) => li.textContent.includes('Oceány a moře (lekce)'))
       .dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
     await page.waitForFunction(() => !document.querySelector('#skola').hidden && document.querySelector('#skola').textContent.includes('Modrá planeta'), null, { timeout: 15_000 });
     await page.keyboard.press('Escape');
@@ -1218,7 +1218,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
     await objevuj('Vítr teď');
     await page.waitForFunction(() => document.querySelector('.vitr-platno') && localStorage.getItem('globus-vitr'), null, { timeout: 30_000 });
-    await page.waitForTimeout(1200);
+    // Čárky větru se kreslí animací – na pomalém stroji (CI) chvíli trvá, než jich je dost.
+    await page.waitForFunction(() => {
+      const c = document.querySelector('.vitr-platno');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4 * 5) if (d[i] > 0) n += 1;
+      return n > 100;
+    }, null, { timeout: 20_000, polling: 250 }).catch(() => {});
     const vitr = await page.evaluate(() => {
       const c = document.querySelector('.vitr-platno');
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -1738,7 +1745,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const v = { lekce: [...document.querySelectorAll('#skola .vyprava-karta strong')].map((x) => x.textContent.replace(/ [★☆]+$/, '')) };
         return v;
       });
-      ocekavej(skola.lekce.length === 5 && skola.lekce.includes('Náš domov Česko') && skola.lekce.includes('Mapa a plán obce'), `škola: lekce pro 1.–3. třídu (${skola.lekce.join(', ')})`);
+      ocekavej(skola.lekce.length >= 7 && skola.lekce.includes('Náš domov Česko') && skola.lekce.includes('Mapa a plán obce') && skola.lekce.includes('Světadíly pro nejmenší')
+        && !skola.lekce.includes('Evropa'), `škola: lekce pro 1.–3. třídu (${skola.lekce.join(', ')})`);
       const list = await page.evaluate(async () => {
         const sk = window.globus.skola;
         [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Náš domov Česko/.test(b.textContent)).click();
@@ -2534,6 +2542,235 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const start = await page.evaluate(() => { const m = window.globus.map; const c = m.getCenter(); return { lng: +c.lng.toFixed(2), lat: +c.lat.toFixed(2), zoom: +m.getZoom().toFixed(1) }; });
       await page.evaluate(() => { localStorage.removeItem('globus-start'); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
       ocekavej(Math.abs(start.lat - 49.8) < 2 && Math.abs(start.lng - 15.45) < 3 && start.zoom > 5, `start na Česku (${JSON.stringify(start)})`);
+    }
+
+    krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');
+    {
+      const objevuj18 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      // Nové vrstvy s kartou.
+      for (const [dlazdice, sada, nadtitul, legenda, pocet] of [['Meteority a krátery', 'meteority', 'Meteorit', 'Meteority', 9], ['Kosmodromy', 'kosmodromy', 'Kosmodrom', 'Kosmodromy', 9],
+        ['Hvězdárny a observatoře', 'observatore', 'Observatoř', 'Hvězdárny', 9]]) {
+        await objevuj18(dlazdice);
+        await cekejNaData(page, `body-${sada}`, pocet);
+        await cekejNaKlid(page);
+        const klik = await page.evaluate((sd) => {
+          const m = window.globus.map;
+          const f = m.queryRenderedFeatures({ layers: [`body-${sd}`] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
+          if (!f) return 'žádná ikonka na obrazovce';
+          const p = m.project(f.geometry.coordinates);
+          m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+          return 'ok';
+        }, sada);
+        if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 10_000 }).catch(() => {});
+        const karta = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent);
+        ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);
+        await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
+      }
+
+      // Vesmírná okna.
+      for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
+        ['Vesmírné sondy', '#sondy .vesmir3-karta', 12], ['Den a rok na planetách', '#den-rok tbody tr', 8], ['Jak se žije na ISS', '#iss-zivot .vesmir3-karta', 6],
+        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
+        await objevuj18(dlazdice);
+        await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
+      }
+      const mesiceKviz = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/vesmir3.js?v=${v}`);
+        const o = m.otazkyMesiceSondy();
+        return { n: o.length, ok: o.every((x) => x.moznosti.includes(x.a) && new Set(x.moznosti).size === x.moznosti.length) };
+      });
+      ocekavej(mesiceKviz.n === 10 && mesiceKviz.ok, `kvíz měsíce a sondy (${JSON.stringify(mesiceKviz)})`);
+      await objevuj18('Kvíz: měsíce a sondy');
+      await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 10_000 });
+      await page.evaluate(() => document.getElementById('kvizy3').close());
+
+      // Škola: nové lekce, opakování chyb.
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); localStorage.removeItem('globus-lekce-chyby'); });
+      await page.evaluate(() => document.getElementById('skola-tlacitko').click());
+      await page.waitForSelector('#skola:not([hidden]) .vyprava-karta', { timeout: 10_000 });
+      const lekce3 = await page.evaluate(() => {
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent)).click();
+        return [...document.querySelectorAll('#skola .vyprava-karta strong')].map((x) => x.textContent).join('|');
+      });
+      ocekavej(['Světadíly pro nejmenší', 'Země a vesmír', 'Mapa a buzola', 'Podnebné pásy a počasí', 'Obyvatelé Česka', 'Jak vznikají hory a sopky'].every((n) => lekce3.includes(n)), 'škola: lekce třetí stovky');
+      // Chybu zapíšeme přímo odpovědí v lekci „Mapa a buzola“.
+      const chyba = await page.evaluate(async () => {
+        const sk = window.globus.skola;
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Mapa a buzola/.test(b.textContent))?.click();
+        await new Promise((ok) => setTimeout(ok, 100));
+        sk.otazky();
+        const [text, spravna] = sk.sada[0];
+        const spatne = [...document.querySelectorAll('#skola .kviz-moznost')].find((b) => b.textContent !== spravna);
+        spatne.click();
+        const ulozeno = JSON.parse(localStorage.getItem('globus-lekce-chyby') || '[]');
+        sk.seznam();
+        const tl = [...document.querySelectorAll('#skola button')].find((b) => /Zopakovat chyby z lekcí \(1\)/.test(b.textContent));
+        tl?.click();
+        const otazka = document.querySelector('#skola h2')?.textContent || '';
+        const dobre = [...document.querySelectorAll('#skola .kviz-moznost')].find((b) => b.textContent === spravna);
+        dobre?.click();
+        return { ulozeno: ulozeno.length, tlacitko: !!tl, stejna: otazka.startsWith(text), po: JSON.parse(localStorage.getItem('globus-lekce-chyby') || '[]').length };
+      });
+      ocekavej(chyba.ulozeno === 1 && chyba.tlacitko && chyba.stejna && chyba.po === 0, `škola: zopakovat chyby (${JSON.stringify(chyba)})`);
+      await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
+
+      // Výpravy, kartičky vlajek, pracovní list.
+      await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
+      await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 10_000 });
+      const vyp3 = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
+      ocekavej(['Po stopách Karla IV.', 'Za českými rekordy', 'Za českými vynálezci a vědci'].every((n) => vyp3.includes(n)), 'výpravy třetí stovky');
+      await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
+      await page.evaluate(() => localStorage.removeItem('globus-karticky-vlajky'));
+      await objevuj18('Kartičky – vlajky');
+      await page.waitForSelector('dialog#karticky[open] .karticka img', { timeout: 10_000 });
+      const kv = await page.evaluate(() => {
+        const okno = document.getElementById('karticky');
+        const otazka = okno.querySelector('.karticka-otazka').textContent;
+        [...okno.querySelectorAll('button')].find((b) => /Otočit/.test(b.textContent)).click();
+        const odpoved = okno.querySelector('.karticka-odpoved')?.textContent;
+        [...okno.querySelectorAll('button')].find((b) => /Nevěděl/.test(b.textContent)).click();
+        const ulozeno = Object.keys(JSON.parse(localStorage.getItem('globus-karticky-vlajky') || '{}')).length;
+        okno.close();
+        return { otazka, odpoved, ulozeno };
+      });
+      ocekavej(/Čí je tahle vlajka/.test(kv.otazka) && kv.odpoved && kv.ulozeno === 1, `kartičky vlajek (${JSON.stringify(kv)})`);
+      await objevuj18('Hlavní města Evropy');
+      await page.waitForFunction(() => window.globus.posledniTiskMest?.contentDocument?.querySelector('ol li'), null, { timeout: 30_000, polling: 'raf' });
+      const list = await page.evaluate(() => {
+        const ram = window.globus.posledniTiskMest;
+        const d = ram.contentDocument;
+        const v = { radky: d.querySelectorAll('body > ol > li').length, klic: d.querySelectorAll('.klic li').length, vlajky: d.querySelectorAll('body > ol img').length };
+        ram.remove();
+        return v;
+      });
+      ocekavej(list.radky >= 40 && list.klic === list.radky && list.vlajky >= 40, `pracovní list hlavní města Evropy (${JSON.stringify(list)})`);
+    }
+
+    krok('třetí stovka A+B: tematické mapy (měny, zásuvky, moře, hory, hranice…), rychlé kvízy, Město–jméno–zvíře, bingo, cesta po sousedech, výzva, tabulka');
+    {
+      // Tematické mapy: barva státu podle vybraného údaje.
+      const tema = (klic) => page.evaluate(async (k) => {
+        const sel = document.getElementById('tema-vyber');
+        sel.value = k;
+        sel.dispatchEvent(new Event('change'));
+        await new Promise((ok) => setTimeout(ok, 400));
+        const m = window.globus.map;
+        const barva = (id) => m.getFeatureState({ source: 'staty', id }).tema;
+        return { CZE: barva('CZE'), DEU: barva('DEU'), FRA: barva('FRA'), USA: barva('USA'), GBR: barva('GBR'), RUS: barva('RUS'), NPL: barva('NPL'), JPN: barva('JPN'),
+          AUS: barva('AUS'), tridy: document.querySelectorAll('#legenda-tema .legenda-trida').length };
+      }, klic);
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+      await page.evaluate(() => window.globus.akce.temaMapa());
+      await page.waitForSelector('#tema-vyber', { timeout: 10_000 });
+      const meny = await tema('meny');
+      ocekavej(meny.CZE === '#1098ad' && meny.USA === '#2f9e44' && meny.FRA === '#2b6fd6' && meny.tridy >= 6, `mapa měn (${JSON.stringify(meny)})`);
+      const zas = await tema('zasuvky');
+      ocekavej(zas.CZE === '#1c7ed6' && zas.GBR === '#e03131' && zas.USA === '#2f9e44' && zas.AUS === '#f59f00', `mapa zásuvek (${JSON.stringify(zas)})`);
+      const more = await tema('more');
+      ocekavej(more.CZE === '#e8a33d' && more.FRA === '#4dabf7', `moře a vnitrozemí (${JSON.stringify(more)})`);
+      const hory = await tema('hory');
+      ocekavej(hory.NPL === '#ffffff' && hory.CZE === '#b5d98f', `nejvyšší hory (${JSON.stringify(hory)})`);
+      const vetsi = await tema('vetsiNezCesko');
+      ocekavej(vetsi.RUS === '#4c2a85' && vetsi.CZE === '#b197fc', `kolikrát větší než Česko (${JSON.stringify(vetsi)})`);
+      const hranice = await tema('hraniceOdCeska');
+      ocekavej(hranice.CZE === '#d6336c' && hranice.DEU === '#f76707' && hranice.FRA === '#fab005' && hranice.GBR === '#dee2e6', `kolik hranic od Česka (${JSON.stringify(hranice)})`);
+      const sous = await tema('sousede');
+      ocekavej(sous.CZE === '#fab005' && sous.JPN === '#a5d8ff', `počet sousedů (${JSON.stringify(sous)})`);
+      const obd = await tema('obdobi');
+      ocekavej(obd.CZE && obd.AUS && obd.CZE !== obd.AUS, `roční období (sever a jih opačně) (${JSON.stringify(obd)})`);
+      const den = await tema('delkaDne');
+      const hod = await tema('hodiny');
+      const pasma = await tema('pasma');
+      const slavi = await tema('slavi');
+      ocekavej(den.CZE && hod.CZE && pasma.RUS === '#7048e8' && slavi.CZE, `délka dne, hodiny, pásma, svátky (${JSON.stringify([den.CZE, hod.CZE, pasma.RUS, slavi.CZE])})`);
+      await page.evaluate(() => { window.globus.kviz.chybyDb = { ...window.globus.kviz.chybyDb, staty: { ...(window.globus.kviz.chybyDb.staty || {}), FRA: 5 } }; });
+      const chyby = await tema('chyby');
+      ocekavej(chyby.FRA === '#e03131', `mapa mých chyb (${JSON.stringify(chyby)})`);
+      await tema('zadne');
+
+      // Rychlé kvízy: každý generátor dá smysluplné otázky (správná odpověď je mezi možnostmi, možnosti se neopakují).
+      const gen = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const jizda = await (await fetch(`data/jizda.json?v=${v}`)).json();
+        const sady = { meny: m.otazkyMeny(info), hory: m.otazkyHory(info), hodiny: m.otazkyHodiny(info), jizda: m.otazkyJizda(info, jizda), pravdaLez: m.otazkyPravdaLez(info),
+          svetadily: m.otazkySvetadily(info), sousede: m.otazkySousede(info), vicNezCesko: m.otazkyVicNezCesko(info) };
+        const spatne = [];
+        for (const [k, o] of Object.entries(sady)) {
+          if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);
+          for (const x of o) if (!x.q || !x.moznosti.includes(x.a) || new Set(x.moznosti).size !== x.moznosti.length) spatne.push(`${k}: ${x.q} → ${x.a} / ${x.moznosti.join('|')}`);
+        }
+        return spatne;
+      });
+      ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      await page.evaluate(() => window.globus.rychlyKviz('pravdaLez'));
+      await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 10_000 });
+      const hra = await page.evaluate(() => {
+        const m = window.globus.kvizy3;
+        m.hrajSadu('Test', [{ q: 'Je Praha hlavní město Česka?', a: '✅ Pravda', moznosti: ['✅ Pravda', '❌ Lež'] }]);
+        [...document.querySelectorAll('#kvizy3 .kviz-moznost')].find((b) => b.textContent === '✅ Pravda').click();
+        return document.querySelector('#kvizy3 .kviz-zprava').textContent;
+      });
+      await cekejNa(page, 'rychlý kvíz: výsledek', () => /1 z 1 správně/.test(document.querySelector('#kvizy3')?.textContent || ''));
+      ocekavej(/Správně/.test(hra), `rychlý kvíz: odpověď (${hra})`);
+
+      // Město, jméno, zvíře: správné odpovědi na vylosované písmeno = 30 bodů.
+      await page.evaluate(() => window.globus.akce.mjz());
+      await page.waitForSelector('dialog#kvizy3[open] .mjz-pismeno', { timeout: 10_000 });
+      const mjz = await page.evaluate(async () => {
+        const p = document.querySelector('#kvizy3 .mjz-pismeno').textContent;
+        const bez = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        const info = window.globus.kviz.api.info();
+        const stat = Object.values(info).find((s) => s.stat && bez(s.name).startsWith(bez(p)))?.name;
+        const mesto = Object.values(info).filter((s) => s.stat).flatMap((s) => s.mesta || []).find((x) => bez(x).startsWith(bez(p)));
+        const z = await (await fetch('data/zvirata.json')).json();
+        const zvire = z.features.map((f) => f.properties.name).find((x) => bez(x).startsWith(bez(p)))
+          || ['bobr', 'čáp', 'delfín', 'emu', 'gorila', 'hroch', 'ježek', 'kočka', 'lev', 'medvěd', 'nosorožec', 'orel', 'panda', 'rys', 'slon', 'tygr', 'užovka', 'vlk', 'zebra', 'ještěrka', 'chobotnice', 'ovce']
+            .find((x) => bez(x).startsWith(bez(p)));
+        const [a, b, c] = document.querySelectorAll('#kvizy3 .vlastni-formular input');
+        a.value = stat; b.value = mesto; c.value = zvire;
+        [...document.querySelectorAll('#kvizy3 button')].find((x) => /Hotovo/.test(x.textContent)).click();
+        return { p, stat, mesto, zvire, body: window.globus.posledniMJZ };
+      });
+      ocekavej(mjz.body === 30, `Město, jméno, zvíře (${JSON.stringify(mjz)})`);
+
+      // Bingo vlajek: klikat na vyvolané vlajky, dokud není BINGO.
+      await page.evaluate(() => window.globus.akce.bingo());
+      await page.waitForSelector('dialog#kvizy3[open] .bingo-policko', { timeout: 10_000 });
+      const bingo = await page.evaluate(() => {
+        const b = window.globus.posledniBingo;
+        for (let i = 0; i < 40 && !window.globus.bingoVyhra; i += 1) {
+          const nazev = document.querySelector('#kvizy3 .bingo-vola').textContent.replace('📣 ', '');
+          const pol = [...document.querySelectorAll('#kvizy3 .bingo-policko')].find((p) => p.getAttribute('aria-label') === nazev);
+          if (pol) pol.click(); else [...document.querySelectorAll('#kvizy3 button')].find((x) => /Nemám ji/.test(x.textContent)).click();
+        }
+        return { vyhra: window.globus.bingoVyhra, karta: b.karta.length };
+      });
+      ocekavej(bingo.vyhra > 0 && bingo.karta === 16, `bingo vlajek (${JSON.stringify(bingo)})`);
+
+      // Cesta po sousedech z Česka do Francie (nejkratší: Česko → Německo → Francie).
+      const cesta = await page.evaluate(() => {
+        const m = window.globus.kvizy3;
+        const c = m.cestaPoSousedech({ info: window.globus.kviz.api.info(), start: 'CZE', cil: 'FRA' });
+        document.querySelector('#kvizy3 .stitek[data-id="DEU"]').click();
+        document.querySelector('#kvizy3 .stitek[data-id="FRA"]').click();
+        return { nejkratsi: c.nejkratsi.join('>'), kroku: window.globus.cestaHotovo };
+      });
+      ocekavej(cesta.nejkratsi === 'CZE>DEU>FRA' && cesta.kroku === 2, `cesta po sousedech (${JSON.stringify(cesta)})`);
+
+      // Denní výzva a rodinná tabulka.
+      await page.evaluate(() => window.globus.akce.denniVyzva());
+      await cekejNa(page, 'denní výzva: tři úkoly', () => document.querySelectorAll('#kvizy3 .vyzva-ukoly li').length === 3);
+      await page.evaluate(() => window.globus.akce.rodinnaTabulka());
+      await cekejNa(page, 'rodinná tabulka', () => document.querySelectorAll('#kvizy3 .rodinna-tabulka li').length >= 1);
+      await page.evaluate(() => document.getElementById('kvizy3').close());
     }
 
     krok('pro radost: hádanka, zvíře a fotka dne, satelitní snímek, poklad, Kuba, album vlajek, počasí doma, cestovatel, razítko s konfetami, medaile');

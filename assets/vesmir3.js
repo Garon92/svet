@@ -1,0 +1,174 @@
+// Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
+// vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
+import { h } from './dom.js?v=460bd53f';
+import { mluv, tlacitkoCti } from './hlas.js?v=460bd53f';
+
+function okno(id, nadpis, popis, ...obsah) {
+  let d = document.getElementById(id);
+  if (!d) {
+    d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),
+    h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))), h('div', { class: 'nastroj-obsah' }, ...obsah));
+  if (!d.open) d.showModal();
+  return d;
+}
+const karty = (polozky) => h('div', { class: 'vesmir3-karty' }, ...polozky.map(([ikona, nazev, podnazev, text]) => {
+  const p = h('p', {}, text);
+  return h('article', { class: 'vesmir3-karta' }, h('h3', {}, `${ikona} ${nazev}`, tlacitkoCti(() => p, 'Přečíst', { uvod: nazev })), podnazev ? h('small', {}, podnazev) : null, p);
+}));
+
+// ------------------------------------------------------------------ měsíce planet
+export const MESICE = [
+  ['🌕', 'Měsíc', 'Země · 3 474 km', 'Jediné místo mimo Zemi, kde stáli lidé. Je vždycky otočený k Zemi stejnou stranou.'],
+  ['🥔', 'Phobos', 'Mars · 22 km', 'Vypadá jako brambora. Pomalu se blíží k Marsu a za miliony let se rozpadne nebo na Mars spadne.'],
+  ['🪨', 'Deimos', 'Mars · 12 km', 'Druhý malý měsíc Marsu – z povrchu Marsu vypadá jen jako jasná hvězda.'],
+  ['🌋', 'Io', 'Jupiter · 3 643 km', 'Nejsopečnatější místo ve sluneční soustavě – stovky sopek chrlí síru, proto je žlutooranžový.'],
+  ['🧊', 'Europa', 'Jupiter · 3 122 km', 'Pod ledovým krunýřem je slaný oceán s víc vodou než na celé Zemi. Možná v něm je život – letí k němu sonda Europa Clipper.'],
+  ['👑', 'Ganymed', 'Jupiter · 5 268 km', 'Největší měsíc sluneční soustavy – je větší než planeta Merkur.'],
+  ['🌑', 'Kallisto', 'Jupiter · 4 821 km', 'Má nejvíc kráterů ze všech těles sluneční soustavy – povrch se nezměnil miliardy let.'],
+  ['🌫️', 'Titan', 'Saturn · 5 150 km', 'Má hustou oranžovou atmosféru a jezera z kapalného metanu. V roce 2005 na něm přistála sonda Huygens.'],
+  ['⛲', 'Enceladus', 'Saturn · 504 km', 'Z prasklin v ledu stříkají gejzíry vody až do vesmíru – pod ledem je oceán.'],
+  ['🔄', 'Triton', 'Neptun · 2 707 km', 'Obíhá Neptun pozpátku – asi to byl kdysi samostatný trpaslík, kterého Neptun chytil.'],
+  ['🤝', 'Charon', 'Pluto · 1 212 km', 'Je skoro poloviční než Pluto – obíhají kolem sebe jako tanečníci.'],
+];
+export function otevriMesice() {
+  okno('mesice-planet', '🌙 Měsíce planet', 'Kolem planet obíhají měsíce – každý je jiný.', karty(MESICE));
+}
+
+// ------------------------------------------------------------------ hvězdy proti Slunci
+// [název, kolikrát větší průměr než Slunce, vzdálenost ve světelných letech, poznámka]
+export const HVEZDY = [
+  ['Proxima Centauri', 0.15, '4,2', 'Nejbližší hvězda ke Slunci – malý červený trpaslík.'],
+  ['Slunce', 1, '—', 'Naše hvězda. Je tak velké, že by se do něj vešlo přes milion Zemí.'],
+  ['Sirius', 1.7, '8,6', 'Nejjasnější hvězda noční oblohy (v zimě nízko na jihu).'],
+  ['Vega', 2.7, '25', 'Jasná hvězda letního nebe, jedna ze tří hvězd Letního trojúhelníku.'],
+  ['Arcturus', 25, '37', 'Oranžový obr – nejjasnější hvězda jarní oblohy.'],
+  ['Aldebaran', 44, '65', 'Červené oko souhvězdí Býka.'],
+  ['Polárka', 46, '430', 'Ukazuje sever – stojí skoro přesně nad severním pólem.'],
+  ['Rigel', 79, '860', 'Modrobílý obr v Orionu – svítí asi 100 000× víc než Slunce.'],
+  ['Antares', 680, '550', 'Rudý veleobr ve Štíru. Kdyby byl místo Slunce, sahal by za Mars.'],
+  ['Betelgeuze', 760, '550', 'Rudé rameno Oriona. Jednou vybuchne jako supernova – ale nejspíš až za mnoho tisíc let.'],
+];
+const cm = (x) => (x < 1 ? `${String(Math.round(x * 10) / 10).replace('.', ',')} cm` : x < 100 ? `${String(Math.round(x * 10) / 10).replace('.', ',')} cm` : `${String(Math.round(x / 10) / 10).replace('.', ',')} m`);
+export function otevriHvezdy() {
+  const max = Math.log10(HVEZDY.at(-1)[1] * 10);
+  okno('hvezdy-velikost', '⭐ Hvězdy proti Slunci', 'Kdyby bylo Slunce kulička velká 1 cm, jak velké by byly jiné hvězdy?',
+    h('ol', { class: 'hvezdy-sloupce' }, ...HVEZDY.map(([n, x, ly, pozn]) => h('li', {},
+      h('div', { class: 'hvezda-radek' }, h('strong', {}, n), h('span', {}, ` ${cm(x)}`), ly !== '—' ? h('small', {}, ` · ${ly} světelných let od nás`) : null),
+      h('span', { class: 'hvezda-pruh', style: `width:${Math.max(2, (Math.log10(x * 10) / max) * 100)}%` }),
+      h('small', { class: 'poznamka' }, pozn)))),
+    h('p', { class: 'poznamka' }, 'Pruhy jsou zkrácené (logaritmicky) – jinak by se Betelgeuze nevešla na obrazovku.'));
+}
+
+// ------------------------------------------------------------------ sondy
+export const SONDY = [
+  ['🛰️', 'Voyager 1', 'start 1977 · mezihvězdný prostor', 'Nejvzdálenější věc, kterou kdy lidé vyrobili. Nese zlatou desku se zvuky Země pro mimozemšťany.', 'hvězdy'],
+  ['🛰️', 'Voyager 2', 'start 1977 · Uran a Neptun', 'Jediná sonda, která navštívila Uran a Neptun.', 'Neptun'],
+  ['🐾', 'New Horizons', 'start 2006 · Pluto 2015', 'Proletěla kolem Pluta a vyfotila na něm ledové srdce.', 'Pluto'],
+  ['🌀', 'Juno', 'start 2011 · Jupiter od 2016', 'Obíhá Jupiter a zkoumá jeho bouře a polární záře.', 'Jupiter'],
+  ['🔥', 'Parker Solar Probe', 'start 2018 · Slunce', 'Nejrychlejší věc, kterou lidé postavili, a sonda, která se dostala nejblíž ke Slunci.', 'Slunce'],
+  ['🔭', 'Vesmírný dalekohled Jamese Webba', 'start 2021 · 1,5 milionu km od Země', 'Největší vesmírný dalekohled. Vidí první galaxie, které vznikly po velkém třesku.', 'galaxie'],
+  ['🚙', 'Perseverance', 'přistála 2021 · Mars', 'Vozítko, které sbírá vzorky hornin na Marsu. Vzalo s sebou i malý vrtulník Ingenuity, který na Marsu létal.', 'Mars'],
+  ['🚙', 'Curiosity', 'přistála 2012 · Mars', 'Vozítko velké jako auto, které na Marsu jezdí už přes deset let.', 'Mars'],
+  ['☿️', 'BepiColombo', 'start 2018 · Merkur', 'Evropská a japonská sonda na cestě k Merkuru.', 'Merkur'],
+  ['🧊', 'JUICE', 'start 2023 · Jupiterovy měsíce', 'Evropská sonda poletí k ledovým měsícům Jupiteru – Ganymedu, Europě a Kallisto.', 'Jupiter'],
+  ['🌊', 'Europa Clipper', 'start 2024 · Europa', 'Bude zkoumat, jestli je v oceánu pod ledem Europy život.', 'Jupiter'],
+  ['☄️', 'Rosetta', 'start 2004 · kometa 2014', 'Doletěla ke kometě a spustila na ni přistávací modul Philae.', 'kometa'],
+];
+export function otevriSondy() {
+  okno('sondy', '🛰️ Vesmírné sondy', 'Roboti, kteří za nás zkoumají sluneční soustavu.', karty(SONDY.map(([i, n, p, t]) => [i, n, p, t])));
+}
+
+// ------------------------------------------------------------------ den a rok na planetách
+// [ikona, planeta, den, rok, měsíce, zajímavost]
+export const PLANETY = [
+  ['☿️', 'Merkur', '59 pozemských dní', '88 dní', 'žádný', 'Ve dne je tu +430 °C, v noci −180 °C.'],
+  ['♀️', 'Venuše', '243 dní', '225 dní', 'žádný', 'Den je delší než rok! A Slunce tu vychází na západě.'],
+  ['🌍', 'Země', '24 hodin', '365 dní', '1', 'Jediná planeta, o které víme, že na ní je život.'],
+  ['🔴', 'Mars', '24 h 37 min', '687 dní', '2', 'Den je skoro stejný jako u nás, ale rok skoro dvakrát delší.'],
+  ['🟠', 'Jupiter', '10 hodin', '12 let', 'přes 90', 'Největší planeta – točí se tak rychle, že je zploštělý.'],
+  ['🪐', 'Saturn', '11 hodin', '29 let', 'přes 270', 'Planeta s nejvíc měsíci a nejkrásnějšími prstenci.'],
+  ['🧊', 'Uran', '17 hodin', '84 let', '29', 'Leží na boku – jeden pól má 42 let den a pak 42 let noc.'],
+  ['🔵', 'Neptun', '16 hodin', '165 let', '16', 'Největrnější planeta – vítr tu fičí přes 2 000 km/h.'],
+];
+export function otevriDenRok() {
+  okno('den-rok', '🕐 Den a rok na planetách', 'Den = jedno otočení planety. Rok = jeden oběh kolem Slunce.',
+    h('table', { class: 'den-rok' }, h('thead', {}, h('tr', {}, h('th', {}, 'Planeta'), h('th', {}, 'Den'), h('th', {}, 'Rok'), h('th', {}, 'Měsíců'))),
+      h('tbody', {}, ...PLANETY.map(([i, n, den, rok, mes, pozn]) => h('tr', { title: pozn }, h('td', {}, `${i} ${n}`), h('td', {}, den), h('td', {}, rok), h('td', {}, mes))))),
+    h('ul', { class: 'zajimavosti-seznam' }, ...PLANETY.map(([i, n, , , , pozn]) => h('li', {}, `${i} ${n}: ${pozn}`))));
+}
+
+// ------------------------------------------------------------------ planeta dne
+export const planetaDne = (d = new Date()) => PLANETY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % PLANETY.length];
+export function otevriPlanetuDne() {
+  const [i, n, den, rok, mes, pozn] = planetaDne();
+  okno('planeta-dne', '🪐 Planeta dne', 'Každý den jedna planeta sluneční soustavy.',
+    h('p', { class: 'planeta-dne-ikona', 'aria-hidden': 'true' }, i), h('h3', { class: 'planeta-dne-nazev' }, n),
+    h('dl', { class: 'fakta' }, h('div', {}, h('dt', {}, 'Den'), h('dd', {}, den)), h('div', {}, h('dt', {}, 'Rok'), h('dd', {}, rok)), h('div', {}, h('dt', {}, 'Měsíců'), h('dd', {}, mes))),
+    h('p', {}, pozn));
+  mluv(`Planeta dne: ${n}. ${pozn}`);
+}
+
+// ------------------------------------------------------------------ kvíz: měsíce a sondy
+export function otazkyMesiceSondy() {
+  const zam = (a) => [...a].sort(() => Math.random() - 0.5);
+  const planety = ['Země', 'Mars', 'Jupiter', 'Saturn', 'Neptun', 'Pluto'];
+  const m = zam(MESICE.filter(([, n]) => n !== 'Měsíc')).slice(0, 5).map(([, n, pod]) => {
+    const a = pod.split(' · ')[0];
+    return { q: `Kolem čeho obíhá měsíc ${n}?`, a, moznosti: zam([a, ...zam(planety.filter((x) => x !== a)).slice(0, 3)]) };
+  });
+  const cile = [...new Set(SONDY.map((s) => s[4]))];
+  const s = zam(SONDY.filter((x) => !['hvězdy', 'galaxie'].includes(x[4]))).slice(0, 5).map(([, n, , , cil]) => ({
+    q: `Co zkoumá (nebo zkoumala) sonda ${n}?`, a: cil, moznosti: zam([cil, ...zam(cile.filter((x) => x !== cil && !['hvězdy', 'galaxie'].includes(x))).slice(0, 3)]),
+  }));
+  return zam([...m, ...s]);
+}
+
+// ------------------------------------------------------------------ vesmírná abeceda
+export const ABECEDA = [
+  ['A', '🧑‍🚀', 'Astronaut', 'člověk, který letí do vesmíru'], ['B', '🔴', 'Betelgeuze', 'obří rudá hvězda v Orionu'], ['C', '🌌', 'Cefeida', 'hvězda, která pravidelně bliká'],
+  ['Č', '🕳️', 'Černá díra', 'místo, odkud neunikne ani světlo'], ['D', '🔭', 'Dalekohled', 'přiblíží vzdálené hvězdy'], ['E', '🧊', 'Europa', 'Jupiterův měsíc s oceánem pod ledem'],
+  ['F', '🌗', 'Fáze Měsíce', 'Měsíc se mění z úplňku na nov a zpátky'], ['G', '🌀', 'Galaxie', 'obří skupina miliard hvězd'], ['H', '⭐', 'Hvězda', 'obří zářící koule plynu, jako Slunce'],
+  ['CH', '☄️', 'Chvost komety', 'svítící ohon z prachu a plynu'], ['I', '🛰️', 'ISS', 'vesmírná stanice, kde bydlí astronauti'], ['J', '🟠', 'Jupiter', 'největší planeta'],
+  ['K', '☄️', 'Kometa', 'špinavá sněhová koule z kraje sluneční soustavy'], ['L', '🌕', 'Lunochod', 'vozítko, které jezdilo po Měsíci'], ['M', '🌌', 'Mléčná dráha', 'naše galaxie'],
+  ['N', '🔵', 'Neptun', 'nejvzdálenější planeta'], ['O', '🔄', 'Oběžná dráha', 'cesta, po které těleso krouží'], ['P', '🪐', 'Planeta', 'velké těleso, které obíhá hvězdu'],
+  ['R', '🚀', 'Raketa', 'dopraví lidi a družice do vesmíru'], ['Ř', '🌠', 'Řada meteorů', 'roj „padajících hvězd“ – třeba Perseidy v srpnu'], ['S', '☀️', 'Slunce', 'naše hvězda'],
+  ['Š', '🧑‍🚀', 'Skafandr', 'oblek, který chrání astronauta ve vesmíru'], ['T', '🌫️', 'Titan', 'Saturnův měsíc s jezery metanu'], ['U', '🧊', 'Uran', 'planeta, která leží na boku'],
+  ['V', '♀️', 'Venuše', 'nejteplejší planeta'], ['Z', '🌍', 'Země', 'naše planeta'], ['Ž', '🔥', 'Žhavé jádro', 'střed Země je skoro stejně horký jako povrch Slunce'],
+];
+export function otevriAbecedu() {
+  okno('vesmirna-abeceda', '🔤 Vesmírná abeceda', 'Od A jako astronaut po Ž jako žhavé jádro.',
+    h('div', { class: 'abeceda' }, ...ABECEDA.map(([p, i, slovo, text]) => h('button', {
+      type: 'button', class: 'abeceda-pismeno', onclick: () => mluv(`${p} jako ${slovo}. ${text}.`), title: `${slovo} – ${text}`,
+    }, h('strong', {}, p), h('span', { 'aria-hidden': 'true' }, i), h('small', {}, slovo)))));
+}
+
+// ------------------------------------------------------------------ souhvězdí podle ročního období
+export const OBDOBI_SOUHVEZDI = [
+  ['zima', '❄️ Zima', 'Orion (lovec s pásem tří hvězd), Býk s Aldebaranem, Blíženci, Velký pes se Siriem – nejjasnější hvězdou noci.'],
+  ['jaro', '🌱 Jaro', 'Lev, Panna a vysoko nad hlavou Velký vůz – podle jeho zadních kol najdeš Polárku.'],
+  ['leto', '☀️ Léto', 'Letní trojúhelník (Vega v Lyře, Deneb v Labuti, Altair v Orlu), nízko na jihu Štír s rudým Antaresem a Mléčná dráha.'],
+  ['podzim', '🍂 Podzim', 'Pegas (velký čtverec), Andromeda s galaxií, kterou jde vidět i bez dalekohledu, Kasiopeja jako písmeno W a Perseus.'],
+];
+export const obdobiTed = (d = new Date()) => ['zima', 'zima', 'jaro', 'jaro', 'jaro', 'leto', 'leto', 'leto', 'podzim', 'podzim', 'podzim', 'zima'][d.getMonth()];
+export function otevriSouhvezdiObdobi() {
+  const ted = obdobiTed();
+  okno('souhvezdi-obdobi', '✨ Co je na obloze v kterém období', 'Během roku se obloha mění – v zimě vidíme jiné hvězdy než v létě.',
+    ...OBDOBI_SOUHVEZDI.map(([k, nazev, text]) => h('article', { class: `deti-karta${k === ted ? ' teď' : ''}` }, h('h3', {}, nazev, k === ted ? h('small', {}, ' · právě teď') : null), h('p', {}, text))));
+}
+
+// ------------------------------------------------------------------ jak se žije na ISS
+export const ISS_ZIVOT = [
+  ['😴', 'Spaní', null, 'Astronauti spí ve spacím pytli připnutém ke stěně, aby neuletěli. Nahoru a dolů tu neexistuje.'],
+  ['🌯', 'Jídlo', null, 'Jí z balíčků a místo chleba mají tortilly – drobky by létaly a mohly by se dostat do přístrojů.'],
+  ['💧', 'Pití', null, 'Pijí brčkem z vaku. Voda se recykluje – i z potu a z moči se znovu udělá čistá voda.'],
+  ['🚽', 'Záchod', null, 'Funguje jako vysavač: proud vzduchu všechno odsaje, protože by to jinak plavalo vzduchem.'],
+  ['🏋️', 'Cvičení', null, 'Cvičí dvě hodiny denně. Bez tíže by jim slábly svaly a kosti.'],
+  ['🌅', 'Šestnáct východů Slunce', null, 'Stanice oběhne Zemi za 90 minut, rychlostí 28 000 km/h – za den uvidí 16 východů a 16 západů Slunce.'],
+];
+export function otevriISS() {
+  okno('iss-zivot', '🛰️ Jak se žije na vesmírné stanici', 'Den astronautů na ISS, 400 km nad Zemí.', karty(ISS_ZIVOT));
+}

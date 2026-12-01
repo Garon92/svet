@@ -131,4 +131,47 @@ export const SADY2 = {
       ['Antarktida', [0, -85], '🧊', 'Největší poušť světa je ledová! Za rok tu napadne tak málo sněhu, že se Antarktida počítá mezi pouště.', 'Antarktida', '14 milionů km²'],
     ],
   },
+  // ---- třetí stovka (236–238): vesmír na Zemi
+  meteority: {
+    nazev: 'Meteority a krátery', ikona: '☄️', barva: '#c0a080', nadtitul: 'Meteorit',
+    body: [
+      ['Příbram', [14.0, 49.67], '📸', 'V roce 1959 sem dopadl meteorit, jehož pád jako první na světě vyfotografovaly dvě kamery. Astronomové z Ondřejova podle snímků spočítali, odkud letěl – a meteorit našli.', 'Příbram (meteorit)', '1959 · Česko'],
+      ['Čeljabinsk', [61.4, 55.15], '💥', 'V roce 2013 tu nad městem explodoval asi dvacetimetrový kus vesmírného kamene. Záblesk byl jasnější než Slunce a tlaková vlna rozbila okna v tisících domů.', 'Čeljabinský meteor', '2013 · Rusko'],
+      ['Tunguska', [101.9, 60.9], '🌲', 'V roce 1908 tu nad tajgou vybuchlo vesmírné těleso a vyvrátilo asi 80 milionů stromů. Kráter nevznikl – výbuch byl ve vzduchu.', 'Tunguský meteorit', '1908 · Rusko'],
+      ['Meteor Crater', [-111.02, 35.03], '🕳️', 'Kráter v Arizoně, široký přes kilometr. Vznikl asi před 50 tisíci lety, když dopadl železný meteorit. Astronauti se tu cvičili před letem na Měsíc.', 'Barringerův kráter', '1,2 km · USA'],
+      ['Chicxulub', [-89.5, 21.3], '🦖', 'Pod poloostrovem Yucatán je zasypaný obří kráter. Před 66 miliony let tu dopadla planetka, která pomohla vyhubit dinosaury.', 'Chicxulub (kráter)', '180 km · Mexiko'],
+      ['Hoba', [17.93, -19.59], '🪨', 'Největší nalezený meteorit na Zemi – železný kvádr těžký asi 60 tun. Leží pořád tam, kde dopadl, a dá se na něj sáhnout.', 'Hoba (meteorit)', '60 t · Namibie'],
+      ['Vredefort', [27.5, -27.0], '⭕', 'Největší známý kráter na Zemi. Je tak starý (2 miliardy let), že z něj zbyl jen obrovský kruh kopců.', 'Vredefortský kráter', 'asi 160 km · Jižní Afrika'],
+      ['Ries', [10.6, 48.88], '🏘️', 'Kráter v Německu, uprostřed kterého stojí celé město Nördlingen. Kostel je postavený z kamene, který vznikl při dopadu.', 'Nördlinger Ries', '24 km · Německo'],
+      ['Sichote-Aliň', [134.65, 46.16], '🌧️', 'V roce 1947 tu pršely železné meteority – na zem dopadly tisíce kousků o váze přes 20 tun.', 'Sichote-Aliňský meteorit', '1947 · Rusko'],
+    ],
+  },
+  kosmodromy: {
+    nazev: 'Kosmodromy – odkud startují rakety', ikona: '🚀', barva: '#ff8787', nadtitul: 'Kosmodrom',
+    body: [
+      ['Bajkonur', [63.31, 45.92], '🛰️', 'Nejstarší kosmodrom světa. Odstartovala odsud první družice Sputnik (1957) i první člověk ve vesmíru Jurij Gagarin (1961).', 'Kosmodrom Bajkonur', 'Kazachstán'],
+      ['Kennedyho vesmírné středisko', [-80.6, 28.57], '🌕', 'Odtud v roce 1969 odstartovala raketa Saturn V s Apollem 11 – první lidé na Měsíci. Startují tu i dnešní rakety.', 'Kennedyho vesmírné středisko', 'Florida · USA'],
+      ['Kourou', [-52.77, 5.24], '🇪🇺', 'Evropský kosmodrom v Jižní Americe, blízko rovníku. Rakety Ariane odsud vynesly třeba vesmírný dalekohled Jamese Webba.', 'Guyanské kosmické centrum', 'Francouzská Guyana'],
+      ['Vostočnyj', [128.33, 51.88], '🚀', 'Nový ruský kosmodrom na Dálném východě.', 'Kosmodrom Vostočnyj', 'Rusko'],
+      ['Ťiou-čchüan', [100.29, 40.96], '🇨🇳', 'Odtud startují čínští kosmonauti na vesmírnou stanici Tchien-kung.', 'Kosmodrom Ťiou-čchüan', 'Čína'],
+      ['Wen-čchang', [110.95, 19.61], '🌴', 'Čínský kosmodrom u moře. Startovaly odsud sondy k Měsíci a na Mars.', 'Kosmodrom Wen-čchang', 'Čína'],
+      ['Tanegašima', [130.97, 30.4], '🏝️', 'Japonský kosmodrom na ostrově – říká se mu nejkrásnější kosmodrom světa.', 'Kosmické středisko Tanegašima', 'Japonsko'],
+      ['Šríharikota', [80.23, 13.72], '🇮🇳', 'Indický kosmodrom. Odstartovala odsud sonda Čandraján-3, která v roce 2023 přistála u jižního pólu Měsíce.', 'Satish Dhawan Space Centre', 'Indie'],
+      ['Starbase', [-97.15, 25.99], '⭐', 'Tady se staví a zkouší obří raketa Starship – největší raketa, jaká kdy letěla.', 'Starbase', 'Texas · USA'],
+    ],
+  },
+  observatore: {
+    nazev: 'Hvězdárny a observatoře', ikona: '🔭', barva: '#91a7ff', nadtitul: 'Observatoř',
+    body: [
+      ['Ondřejov', [14.78, 49.91], '🇨🇿', 'Největší dalekohled v Česku (zrcadlo 2 metry). Astronomové odsud sledují hvězdy, Slunce i padající meteory.', 'Astronomický ústav AV ČR', 'Česko'],
+      ['Kleť', [14.29, 48.86], '☄️', 'Hvězdárna na Šumavě, kde objevili stovky planetek – mnoho z nich nese česká jména.', 'Hvězdárna Kleť', 'Česko'],
+      ['Štefánikova hvězdárna', [14.398, 50.081], '🏰', 'Hvězdárna na Petříně v Praze, kam se může podívat každý. Večer ukazují Měsíc a planety.', 'Štefánikova hvězdárna', 'Praha'],
+      ['Greenwich', [-0.0015, 51.4769], '📏', 'Královská observatoř v Londýně. Vede tudy nultý poledník – můžeš stát jednou nohou na východní a druhou na západní polokouli.', 'Královská observatoř v Greenwichi', 'Spojené království'],
+      ['Mauna Kea', [-155.47, 19.82], '🌋', 'Dalekohledy na vrcholu sopky na Havaji, nad mraky ve výšce 4 200 m – vzduch je tu čistý a suchý.', 'Observatoře na Mauna Kea', 'USA'],
+      ['Paranal', [-70.4, -24.63], '🏜️', 'Evropské obří dalekohledy v poušti Atacama v Chile, kde skoro nikdy neprší. Česko je členem organizace ESO, která je provozuje.', 'Observatoř Paranal', 'Chile'],
+      ['ALMA', [-67.75, -23.03], '📡', 'Šedesát šest antén v Andách ve výšce 5 000 m. Spolu fungují jako jeden obří radioteleskop.', 'Atacama Large Millimeter Array', 'Chile'],
+      ['La Palma', [-17.88, 28.76], '🌌', 'Dalekohledy na Kanárských ostrovech – na ostrově se kvůli hvězdám v noci šetří světlem.', 'Observatoř Roque de los Muchachos', 'Španělsko'],
+      ['FAST', [106.86, 25.65], '🥣', 'Největší radioteleskop na světě: miska o průměru 500 metrů zasazená do údolí v horách.', 'FAST (radioteleskop)', 'Čína'],
+    ],
+  },
 };

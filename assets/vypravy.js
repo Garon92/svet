@@ -1,11 +1,47 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=9433a91e';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=9433a91e';
+import { h } from './dom.js?v=460bd53f';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=460bd53f';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
 export const VYPRAVY = [
+  {
+    id: 'karel4', nazev: 'Po stopách Karla IV.', ikona: '👑', popis: 'Český král a římský císař, který postavil Karlův most a založil univerzitu.',
+    kroky: [
+      { nadpis: 'Pražský hrad', bod: [14.4005, 50.0909], zoom: 15, wiki: 'Karel IV.', text: 'Karel IV. se narodil v Praze roku 1316 a jako dítě se jmenoval Václav. Na Pražském hradě nechal stavět katedrálu svatého Víta.' },
+      { nadpis: 'Univerzita', bod: [14.4234, 50.0861], zoom: 16, wiki: 'Univerzita Karlova', text: 'V roce 1348 založil v Praze první univerzitu ve střední Evropě – dnes se jmenuje Univerzita Karlova.' },
+      { nadpis: 'Nové Město', bod: [14.4250, 50.0790], zoom: 14, wiki: 'Nové Město (Praha)', text: 'Ve stejném roce založil Nové Město pražské s obrovským Karlovým náměstím.' },
+      { nadpis: 'Karlův most', bod: [14.4114, 50.0865], zoom: 16, wiki: 'Karlův most', text: 'Základní kámen kamenného mostu přes Vltavu položili v roce 1357. Most stojí dodnes a říká se mu Karlův.' },
+      { nadpis: 'Karlštejn', bod: [14.1883, 49.9393], zoom: 15, wiki: 'Karlštejn', text: 'Hrad Karlštejn nechal postavit, aby v něm byly v bezpečí korunovační klenoty a vzácné památky.' },
+      { nadpis: 'Karlovy Vary', bod: [12.8811, 50.2310], zoom: 13, wiki: 'Karlovy Vary', text: 'Podle pověsti objevil horký pramen při honu, když jeho pes pronásledoval jelena. Město nese jeho jméno.' },
+      { nadpis: 'Řím', bod: [12.4534, 41.9022], zoom: 11, wiki: 'Svatá říše římská', text: 'V roce 1355 byl v Římě korunován císařem – stal se nejmocnějším panovníkem Evropy.' },
+    ],
+  },
+  {
+    id: 'rekordy-cesko', nazev: 'Za českými rekordy', ikona: '🏅', popis: 'Nejvyšší, nejnižší, nejhlubší a největší místa Česka.',
+    kroky: [
+      { nadpis: 'Sněžka', bod: [15.7399, 50.7360], zoom: 13, wiki: 'Sněžka', text: 'Nejvyšší hora Česka – 1 603 metrů. Za dobrého počasí je z ní vidět až do Polska a na Krkonoše kolem.' },
+      { nadpis: 'Hřensko', bod: [14.2306, 50.8736], zoom: 13, wiki: 'Hřensko', text: 'Nejníže položené místo Česka – hladina Labe u Hřenska, jen 115 metrů nad mořem.' },
+      { nadpis: 'Macocha', bod: [16.7370, 49.3735], zoom: 14, wiki: 'Macocha', text: 'Propast v Moravském krasu hluboká přes 138 metrů. Na dně teče podzemní říčka Punkva.' },
+      { nadpis: 'Hranická propast', bod: [17.7478, 49.5308], zoom: 14, wiki: 'Hranická propast', text: 'Nejhlubší zatopená propast na světě – potápěči a roboti změřili přes 470 metrů a dno pořád nenašli.' },
+      { nadpis: 'Lipno', bod: [14.15, 48.66], zoom: 10, wiki: 'Lipno (přehradní nádrž)', text: 'Největší vodní nádrž Česka. Lidé jí říkají Jihočeské moře.' },
+      { nadpis: 'Černé jezero', bod: [13.1821, 49.1806], zoom: 13, wiki: 'Černé jezero', text: 'Největší přírodní jezero Česka na Šumavě – vzniklo po ledovci.' },
+      { nadpis: 'Praha', bod: [14.42, 50.08], zoom: 10, wiki: 'Praha', text: 'Největší město Česka s přes milionem obyvatel – a s největším hradním areálem na světě.' },
+    ],
+  },
+  {
+    id: 'vynalezci', nazev: 'Za českými vynálezci a vědci', ikona: '💡', popis: 'Hromosvod, lodní šroub, kontaktní čočky i genetika – odkud pocházejí.',
+    kroky: [
+      { nadpis: 'Komenský', bod: [17.6506, 49.0255], zoom: 12, wiki: 'Jan Amos Komenský', text: 'Jan Amos Komenský, učitel národů, napsal první obrázkovou učebnici pro děti. Pochází z jihovýchodní Moravy.' },
+      { nadpis: 'Prokop Diviš', bod: [16.0533, 48.8836], zoom: 13, wiki: 'Prokop Diviš', text: 'Farář Prokop Diviš postavil v Příměticích u Znojma v roce 1754 bleskosvod – zařízení, které chrání před bleskem.' },
+      { nadpis: 'Josef Ressel', bod: [15.7951, 49.9511], zoom: 13, wiki: 'Josef Ressel', text: 'Josef Ressel z Chrudimi vynalezl lodní šroub, který pohání lodě dodnes.' },
+      { nadpis: 'Gregor Mendel', bod: [16.5937, 49.1913], zoom: 15, wiki: 'Gregor Johann Mendel', text: 'V brněnském klášteře zkoumal Gregor Mendel hrách a objevil, jak se vlastnosti dědí z rodičů na děti. Je otcem genetiky.' },
+      { nadpis: 'Viktor Kaplan', bod: [16.6068, 49.2265], zoom: 13, wiki: 'Viktor Kaplan', text: 'V Brně vymyslel Viktor Kaplan vodní turbínu, která vyrábí elektřinu v přehradách po celém světě.' },
+      { nadpis: 'Jaroslav Heyrovský', bod: [14.4227, 50.0745], zoom: 14, wiki: 'Jaroslav Heyrovský', text: 'Pražský chemik Jaroslav Heyrovský vynalezl polarograf a v roce 1959 dostal Nobelovu cenu.' },
+      { nadpis: 'Otto Wichterle', bod: [14.3700, 50.0950], zoom: 13, wiki: 'Otto Wichterle', text: 'Otto Wichterle vynalezl měkké kontaktní čočky – první vyrobil doma na stavebnici Merkur.' },
+    ],
+  },
   {
     id: 'hanzelka', nazev: 'Hanzelka a Zikmund Afrikou', ikona: '🚙', popis: 'Dva čeští cestovatelé projeli v letech 1947–1950 tatrovkou celou Afriku.',
     kroky: [

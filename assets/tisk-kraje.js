@@ -47,3 +47,32 @@ export function tiskniKraje(features) {
   }, 400);
   return ram;
 }
+
+/** Pracovní list: doplň hlavní města evropských států (vlajka + název, linka na odpověď, klíč na druhé straně). */
+export function htmlMestEvropy(info) {
+  const staty = Object.values(info).filter((s) => s.stat && s.kont === 'evropa' && s.mesta?.[0]).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  const vlajka = (s) => (s.iso2 ? `<img src="${esc(new URL(`data/vlajky/${s.iso2}.png`, location.href).href)}" alt="">` : '');
+  const radky = staty.map((s) => `<li>${vlajka(s)}<span>${esc(s.name)}</span><span class="linka"></span></li>`).join('');
+  const klic = staty.map((s) => `<li>${esc(s.name)} – ${esc(s.mesta[0])}</li>`).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Hlavní města Evropy</title><style>
+body{font-family:system-ui,sans-serif;margin:12mm;color:#111}h1{margin:0 0 6px;font-size:22px}.jmeno{border-bottom:1px solid #999;width:60%;padding-bottom:4px;margin:8px 0 12px}
+ol{columns:2;column-gap:10mm;padding-left:0;list-style:none;font-size:13px}li{display:flex;align-items:center;gap:6px;margin-bottom:7px;break-inside:avoid}
+img{width:24px;height:16px;object-fit:cover;border:1px solid #ccc}.linka{flex:1;border-bottom:1px solid #999;height:14px}.klic{page-break-before:always;font-size:12px}
+.klic ol{columns:3}</style></head><body><h1>🏰 Hlavní města Evropy</h1><p class="jmeno">Jméno:</p><ol>${radky}</ol>
+<div class="klic"><h2>Klíč</h2><ol>${klic}</ol></div><p style="font-size:11px;color:#666">Glóbus – atlas světa česky</p></body></html>`;
+}
+export function tiskniMestaEvropy(info) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(htmlMestEvropy(info));
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 600);
+  return ram;
+}

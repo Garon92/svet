@@ -1,14 +1,23 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=9433a91e';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=9433a91e';
-import { oslava, zvuk } from './efekty.js?v=9433a91e';
+import { h } from './dom.js?v=460bd53f';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=460bd53f';
+import { oslava, zvuk } from './efekty.js?v=460bd53f';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
+// Otázky z lekcí, které se nepovedly – Škola je nabídne k zopakování (nejvýš 30, po správné odpovědi zmizí).
+const KLIC_CHYBY = 'globus-lekce-chyby';
+export const chybyLekci = () => { try { return JSON.parse(localStorage.getItem(KLIC_CHYBY) || '[]'); } catch { return []; } };
+function zapisChybuLekce(lekceId, otazka, ok) {
+  const c = chybyLekci().filter(([, q]) => q !== otazka);
+  if (!ok) c.push([lekceId, otazka]);
+  try { localStorage.setItem(KLIC_CHYBY, JSON.stringify(c.slice(-30))); } catch { /* plné úložiště */ }
+}
+
 export const LEKCE = [
   {
     id: 'domov', ikona: '🏡', nazev: 'Náš domov Česko', trida: '1.–2. třída',
@@ -68,6 +77,100 @@ export const LEKCE = [
       ['Kam nakonec doteče řeka?', 'do moře', 'do hor', 'do lesa'],
       ['Odkud se berou mraky?', 'z vypařené vody', 'z kouře', 'z písku'],
       ['Do kterého moře teče Labe?', 'do Severního', 'do Černého', 'do Rudého'],
+    ],
+  },
+  {
+    id: 'kontinenty-mali', ikona: '🧸', nazev: 'Světadíly pro nejmenší', trida: '1. třída',
+    zastavky: [
+      { nadpis: 'Evropa', pohled: { center: [15, 50], zoom: 3.2 }, text: 'Tady v Evropě bydlíme my. Je to malý světadíl, ale žije v něm hodně lidí a je tu spousta hradů.' },
+      { nadpis: 'Asie', pohled: { center: [95, 40], zoom: 2.3 }, text: 'Asie je největší světadíl. Žijí tu pandy, tygři a stojí tu nejvyšší hora světa – Mount Everest.' },
+      { nadpis: 'Afrika', pohled: { center: [20, 3], zoom: 2.5 }, text: 'V Africe žijí lvi, sloni a žirafy. Je tu velká poušť Sahara a dlouhá řeka Nil.' },
+      { nadpis: 'Amerika', pohled: { center: [-80, 15], zoom: 1.8 }, text: 'Amerika má dvě části – Severní a Jižní. V Jižní Americe roste největší prales na světě.' },
+      { nadpis: 'Austrálie', pohled: { center: [134, -25], zoom: 3 }, text: 'V Austrálii skáčou klokani a na stromech spí koaly.' },
+      { nadpis: 'Antarktida', pohled: { center: [0, -80], zoom: 2.2 }, text: 'Antarktida je celá pod ledem. Je tu velká zima a žijí tu tučňáci.' },
+    ],
+    otazky: [
+      ['Na kterém světadílu bydlíme?', 'v Evropě', 'v Africe', 'v Austrálii'],
+      ['Kde skáčou klokani?', 'v Austrálii', 'v Evropě', 'v Antarktidě'],
+      ['Který světadíl je celý pod ledem?', 'Antarktida', 'Afrika', 'Asie'],
+      ['Který světadíl je největší?', 'Asie', 'Evropa', 'Austrálie'],
+    ],
+  },
+  {
+    id: 'vesmir-zeme', ikona: '🌞', nazev: 'Země a vesmír', trida: '2.–3. třída',
+    zastavky: [
+      { nadpis: 'Země je planeta', pohled: { center: [15, 30], zoom: 1.3 }, text: 'Země je planeta – velká koule, která letí vesmírem. Je to jediná planeta, o které víme, že je na ní život.' },
+      { nadpis: 'Den a noc', pohled: { center: [15, 20], zoom: 1.4 }, vrstvy: ['noc'], text: 'Země se otáčí kolem své osy. Jedno otočení trvá den – na straně ke Slunci je den, na druhé straně noc.' },
+      { nadpis: 'Rok', pohled: { center: [15, 20], zoom: 1.4 }, text: 'Země obíhá kolem Slunce. Jeden oběh trvá rok – 365 dní. Proto se střídají roční období.' },
+      { nadpis: 'Měsíc', pohled: { center: [15, 20], zoom: 1.4 }, text: 'Kolem Země obíhá Měsíc. Oběhne ji asi za měsíc – proto se to tak jmenuje. Slunce je hvězda, která nám svítí a hřeje.' },
+    ],
+    otazky: [
+      ['Za jak dlouho oběhne Země kolem Slunce?', 'za rok', 'za den', 'za týden'],
+      ['Proč se střídá den a noc?', 'Země se otáčí', 'Slunce zhasíná', 'Měsíc zakrývá Slunce'],
+      ['Co je Slunce?', 'hvězda', 'planeta', 'měsíc'],
+      ['Co obíhá kolem Země?', 'Měsíc', 'Slunce', 'Mars'],
+    ],
+  },
+  {
+    id: 'buzola', ikona: '🧭', nazev: 'Mapa a buzola', trida: '4. třída',
+    zastavky: [
+      { nadpis: 'Světové strany', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Sever, jih, východ a západ. Na mapě je sever skoro vždycky nahoře, jih dole, východ vpravo a západ vlevo.' },
+      { nadpis: 'Buzola', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Buzola má magnetickou střelku, která ukazuje na sever. Když na buzolu otočíš i mapu, víš, kam jít.' },
+      { nadpis: 'Podle Slunce', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Slunce vychází na východě, v poledne je u nás na jihu a zapadá na západě.' },
+      { nadpis: 'Polárka', pohled: { center: [0, 85], zoom: 2.5 }, text: 'V noci najdeš sever podle Polárky – hvězdy, která stojí skoro přesně nad severním pólem.' },
+    ],
+    otazky: [
+      ['Kam ukazuje střelka buzoly?', 'na sever', 'na jih', 'na východ'],
+      ['Kde je Slunce v poledne u nás?', 'na jihu', 'na severu', 'na západě'],
+      ['Kde Slunce vychází?', 'na východě', 'na západě', 'na severu'],
+      ['Která hvězda v noci ukazuje sever?', 'Polárka', 'Sirius', 'Slunce'],
+    ],
+  },
+  {
+    id: 'podnebi', ikona: '🌦️', nazev: 'Podnebné pásy a počasí', trida: '5. třída',
+    zastavky: [
+      { nadpis: 'Počasí a podnebí', pohled: { center: [15.5, 49.8], zoom: 5.5 }, text: 'Počasí je to, jak je venku teď – prší, svítí, fouká. Podnebí je, jaké počasí bývá na místě obvykle, během mnoha let.' },
+      { nadpis: 'Tropický pás', pohled: { center: [-60, -3], zoom: 3 }, text: 'U rovníku je teplo celý rok a často prší. Rostou tu deštné pralesy, třeba v Amazonii.' },
+      { nadpis: 'Subtropy', pohled: { center: [15, 28], zoom: 3 }, text: 'Kolem obratníků je horko a sucho – leží tu pouště jako Sahara. U Středozemního moře jsou horká léta a mírné zimy.' },
+      { nadpis: 'Mírný pás', pohled: { center: [15.5, 49.8], zoom: 4 }, text: 'V mírném pásu leží Česko. Máme čtyři roční období – jaro, léto, podzim a zimu.' },
+      { nadpis: 'Studený pás', pohled: { center: [-40, 72], zoom: 2.6 }, text: 'U pólů je zima většinu roku. Grónsko a Antarktidu pokrývá silný led.' },
+    ],
+    otazky: [
+      ['Ve kterém podnebném pásu leží Česko?', 'v mírném', 'v tropickém', 've studeném'],
+      ['Kde je teplo celý rok a hodně prší?', 'u rovníku v tropech', 'u pólů', 'v Alpách'],
+      ['Co je počasí?', 'jaké je venku právě teď', 'průměr za mnoho let', 'mapa světa'],
+      ['Kde je nejchladnější podnebí?', 'u pólů', 'u rovníku', 'u Středozemního moře'],
+    ],
+  },
+  {
+    id: 'obyvatele', ikona: '👨‍👩‍👧', nazev: 'Obyvatelé Česka', trida: '5. třída',
+    zastavky: [
+      { nadpis: 'Kolik nás je', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'V Česku žije asi 11 milionů lidí. Na celém světě je to přes 8 miliard.' },
+      { nadpis: 'Praha', pohled: { center: [14.42, 50.08], zoom: 9.5 }, text: 'Největší město je Praha – žije tu přes 1,3 milionu lidí, skoro každý osmý obyvatel Česka.' },
+      { nadpis: 'Další velká města', pohled: { center: [16.6, 49.6], zoom: 6.6 }, text: 'Po Praze jsou největší Brno, Ostrava, Plzeň a Liberec.' },
+      { nadpis: 'Kde žije lidí málo', pohled: { center: [13.6, 49.0], zoom: 8 }, text: 'Nejméně lidí na kilometr čtvereční žije na horách a v lesích – třeba na Šumavě. Nejvíc ve městech.' },
+    ],
+    otazky: [
+      ['Kolik lidí zhruba žije v Česku?', 'asi 11 milionů', 'asi 1 milion', 'asi 100 milionů'],
+      ['Které město v Česku je největší?', 'Praha', 'Brno', 'Ostrava'],
+      ['Které je druhé největší město Česka?', 'Brno', 'Plzeň', 'Liberec'],
+      ['Kde v Česku žije nejméně lidí na km²?', 'na Šumavě', 'v Praze', 'v Brně'],
+    ],
+  },
+  {
+    id: 'hory-sopky', ikona: '🌋', nazev: 'Jak vznikají hory a sopky', trida: '6. třída',
+    zastavky: [
+      { nadpis: 'Desky zemské kůry', pohled: { center: [20, 20], zoom: 1.4 }, text: 'Povrch Země je rozlámaný na obří desky. Pohybují se o pár centimetrů za rok – zhruba tak rychle, jako rostou nehty.' },
+      { nadpis: 'Himálaj', pohled: { center: [85, 29], zoom: 4.5 }, text: 'Indická deska naráží do asijské a zvedá Himálaj. Proto je tu nejvyšší hora světa a hory pořád trochu rostou.' },
+      { nadpis: 'Andy', pohled: { center: [-70, -20], zoom: 3.4 }, text: 'Oceánská deska se tu podsouvá pod Jižní Ameriku. Vznikly tak Andy plné sopek.' },
+      { nadpis: 'Island', pohled: { center: [-19, 64.9], zoom: 5 }, text: 'Na Islandu se dvě desky od sebe vzdalují. Ostrov se pomalu roztahuje a z prasklin vytéká láva.' },
+      { nadpis: 'Havaj', pohled: { center: [-155.5, 19.6], zoom: 6 }, text: 'Havajské ostrovy vznikly nad horkou skvrnou – místem, kde se k povrchu dere žhavé magma.' },
+    ],
+    otazky: [
+      ['Jak vznikl Himálaj?', 'srážkou dvou desek', 'vybuchla sopka', 'vyhloubila ho řeka'],
+      ['Kde se desky od sebe vzdalují?', 'na Islandu', 'v Česku', 'v Himálaji'],
+      ['Co jsou desky zemské kůry?', 'obří kusy povrchu Země', 'mraky', 'oceány'],
+      ['Proč vznikly sopky na Havaji?', 'nad horkou skvrnou', 'kvůli ledovcům', 'kvůli větru'],
     ],
   },
   {
@@ -528,6 +631,8 @@ export class Skola {
       h('h2', {}, 'Lekce zeměpisu'),
       h('p', { class: 'vyprava-uvod' }, `Krátké lekce podle učiva vlastivědy a zeměpisu. Hotovo ${s.hotovo} z ${s.celkem}, na tři hvězdy ${s.tri}.`),
       filtry,
+      chybyLekci().length ? h('button', { type: 'button', class: 'tlacitko-sekundarni skola-opakovani', onclick: () => this.opakuj() },
+        `🔁 Zopakovat chyby z lekcí (${chybyLekci().length})`) : null,
       h('div', { class: 'vypravy-seznam' }, ...LEKCE.filter(sedi).map((l) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(l) },
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
         h('span', { class: 'vyprava-text' },
@@ -595,6 +700,17 @@ export class Skola {
     if (umiCesky() && (this.krok === 0 || ctiNahlas())) ctiPrvek(this.panel?.querySelector('.vyprava-krok-text'), { uvod: z.nadpis });
   }
 
+  /** Pseudo-lekce z otázek, které se v lekcích nepovedly. */
+  opakuj() {
+    const otazky = chybyLekci().map(([id, q]) => {
+      const o = LEKCE.find((x) => x.id === id)?.otazky.find((x) => x[0] === q);
+      return o ? Object.assign([...o], { lekce: id }) : null;
+    }).filter(Boolean);
+    if (!otazky.length) return this.seznam();
+    this.lekce = { id: 'opakovani', ikona: '🔁', nazev: 'Opakování chyb', trida: '', zastavky: [], otazky };
+    this.otazky();
+  }
+
   otazky() {
     this.uklid();
     this.api.rezim?.(null);
@@ -617,6 +733,7 @@ export class Skola {
         const ok = m === spravna;
         zvuk(ok ? 'ok' : 'chyba');
         if (ok) this.spravne += 1;
+        zapisChybuLekce(this.sada[this.poradi].lekce || l.id, text, ok);
         tlacitka.forEach((b, i) => {
           b.disabled = true;
           if (moznosti[i] === spravna) b.classList.add('ok');
@@ -640,12 +757,14 @@ export class Skola {
     const l = this.lekce;
     const z = this.sada.length;
     const hvezdy = this.spravne === z ? 3 : this.spravne >= z - 1 ? 2 : 1;
-    this.hvezdy[l.id] = Math.max(this.hvezdy[l.id] || 0, hvezdy);
-    try { localStorage.setItem(KLIC, JSON.stringify(this.hvezdy)); } catch { /* soukromé okno */ }
+    if (l.id !== 'opakovani') {
+      this.hvezdy[l.id] = Math.max(this.hvezdy[l.id] || 0, hvezdy);
+      try { localStorage.setItem(KLIC, JSON.stringify(this.hvezdy)); } catch { /* soukromé okno */ }
+    }
     this.api.onHotovo?.();
     this.api.onHotovoLekce?.(l.id);
     const index = LEKCE.indexOf(l);
-    const dalsiLekce = LEKCE[index + 1];
+    const dalsiLekce = index >= 0 ? LEKCE[index + 1] : null;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Lekce hotová'),
       h('h2', {}, `${l.ikona} ${l.nazev}`),

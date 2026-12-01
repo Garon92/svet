@@ -1,43 +1,45 @@
 // Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
 // až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
-import { h } from './dom.js?v=9433a91e';
-import { mluv } from './hlas.js?v=9433a91e';
-import { oslava, zvuk } from './efekty.js?v=9433a91e';
+import { h } from './dom.js?v=460bd53f';
+import { mluv } from './hlas.js?v=460bd53f';
+import { oslava, zvuk } from './efekty.js?v=460bd53f';
 
-const KLIC = 'globus-karticky';
+const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky' };
 const ZA_DNI = [0, 1, 3, 7, 14, 30]; // krabička → za kolik dní znovu
 const NA_DEN = 10;
 const dnes = () => Math.floor(Date.now() / 86400000);
-const nacti = () => { try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; } };
-const uloz = (d) => { try { localStorage.setItem(KLIC, JSON.stringify(d)); } catch { /* plné úložiště */ } };
+const nacti = (druh = 'mesta') => { try { return JSON.parse(localStorage.getItem(KLICE[druh]) || '{}'); } catch { return {}; } };
+const uloz = (d, druh = 'mesta') => { try { localStorage.setItem(KLICE[druh], JSON.stringify(d)); } catch { /* plné úložiště */ } };
 
 /** Kartičky na dnes: nejdřív ty, které jsou na řadě, pak nové (velké státy napřed). */
-export function kartickyNaDnes(info, d = nacti()) {
-  const staty = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.[0] && s.mesta[0] !== s.name).sort((a, b) => (b[1].obyvatel || 0) - (a[1].obyvatel || 0));
+export function kartickyNaDnes(info, d = nacti(), druh = 'mesta') {
+  const staty = Object.entries(info).filter(([, s]) => s.stat && (druh === 'vlajky' ? s.iso2 : s.mesta?.[0] && s.mesta[0] !== s.name))
+    .sort((a, b) => (b[1].obyvatel || 0) - (a[1].obyvatel || 0));
   const naRade = staty.filter(([id]) => d[id] && d[id].dalsi <= dnes()).map(([id]) => id);
   const nove = staty.filter(([id]) => !d[id]).map(([id]) => id);
   return [...naRade, ...nove].slice(0, NA_DEN);
 }
 
-export function otevriKarticky({ info }) {
+export function otevriKarticky({ info, druh = 'mesta' }) {
   let okno = document.getElementById('karticky');
   if (!okno) {
     okno = h('dialog', { id: 'karticky', class: 'dialog dialog-nastroj', 'aria-labelledby': 'karticky-nadpis' });
     okno.addEventListener('click', (e) => { if (e.target === okno) okno.close(); });
     document.body.append(okno);
   }
-  const d = nacti();
-  const fronta = kartickyNaDnes(info, d);
+  const d = nacti(druh);
+  const fronta = kartickyNaDnes(info, d, druh);
+  const vlajky = druh === 'vlajky';
   let umel = 0;
   const telo = h('div', { class: 'nastroj-obsah' });
   okno.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'karticky-nadpis' }, '🗂️ Kartičky – hlavní města'), h('p', {}, 'Každý den pár kartiček. Co umíš, přijde zase až za pár dní.')),
+      h('div', {}, h('h2', { id: 'karticky-nadpis' }, vlajky ? '🗂️ Kartičky – vlajky' : '🗂️ Kartičky – hlavní města'), h('p', {}, 'Každý den pár kartiček. Co umíš, přijde zase až za pár dní.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     telo);
   const krabicky = () => {
     const pocty = [0, 0, 0, 0, 0, 0];
-    for (const x of Object.values(nacti())) pocty[Math.min(5, x.k)] += 1;
+    for (const x of Object.values(nacti(druh))) pocty[Math.min(5, x.k)] += 1;
     return h('p', { class: 'karticky-krabicky' }, ...pocty.slice(1).map((n, i) => h('span', { title: `Krabička ${i + 1}` }, `📦${i + 1}: ${n}`)));
   };
   const ukaz = (i) => {
@@ -51,16 +53,17 @@ export function otevriKarticky({ info }) {
     const s = info[id];
     const otocit = h('button', { type: 'button', class: 'tlacitko-start' }, '🔄 Otočit');
     const karta = h('div', { class: 'karticka' }, s.iso2 ? h('img', { class: 'vlajka vlajka-velka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null,
-      h('p', { class: 'karticka-otazka' }, `Hlavní město státu ${s.name}?`));
+      h('p', { class: 'karticka-otazka' }, vlajky ? 'Čí je tahle vlajka?' : `Hlavní město státu ${s.name}?`));
     const tlacitka = h('div', { class: 'kviz-tlacitka' }, otocit);
     otocit.addEventListener('click', () => {
-      karta.append(h('p', { class: 'karticka-odpoved' }, s.mesta[0]));
-      mluv(s.mesta[0]);
+      const odpoved = vlajky ? s.name : s.mesta[0];
+      karta.append(h('p', { class: 'karticka-odpoved' }, odpoved));
+      mluv(odpoved);
       const posun = (umi) => {
-        const dd = nacti();
+        const dd = nacti(druh);
         const k = umi ? Math.min(5, (dd[id]?.k || 0) + 1) : 1;
         dd[id] = { k, dalsi: dnes() + ZA_DNI[k] };
-        uloz(dd);
+        uloz(dd, druh);
         if (umi) umel += 1;
         zvuk(umi ? 'ok' : 'chyba');
         ukaz(i + 1);

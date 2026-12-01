@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=9433a91e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9433a91e';
+import { h } from './dom.js?v=460bd53f';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=460bd53f';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -10,6 +10,9 @@ export const OBJEVUJ = [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
       ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
       ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
+      ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],
+      ['🏅', 'Za českými rekordy', 'Nejvyšší, nejnižší, nejhlubší místa Česka.', 'vypravaRekordy'],
+      ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
       ['🧭', 'Kolem Česka po hranicích', 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo.', 'vypravaHranice'],
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
@@ -38,6 +41,18 @@ export const OBJEVUJ = [
   },
   {
     nazev: '🪐 Vesmír', polozky: [
+      ['🪐', 'Planeta dne', 'Každý den jedna planeta sluneční soustavy.', 'planetaDne'],
+      ['🌙', 'Měsíce planet', 'Io se sopkami, Europa s oceánem, Titan s jezery…', 'mesicePlanet'],
+      ['⭐', 'Hvězdy proti Slunci', 'Jak malé je Slunce proti Betelgeuzi.', 'hvezdyVelikost'],
+      ['🛰️', 'Vesmírné sondy', 'Roboti, kteří zkoumají planety.', 'sondy'],
+      ['🕐', 'Den a rok na planetách', 'Na Venuši je den delší než rok!', 'denRok'],
+      ['🛰️', 'Jak se žije na ISS', 'Spaní, jídlo, záchod a 16 východů Slunce za den.', 'issZivot'],
+      ['✨', 'Souhvězdí podle ročního období', 'Co je na obloze v zimě a co v létě.', 'souhvezdiObdobi'],
+      ['🔤', 'Vesmírná abeceda', 'Od A jako astronaut po Ž jako žhavé jádro.', 'vesmirnaAbeceda'],
+      ['🎯', 'Kvíz: měsíce a sondy', 'Kolem čeho obíhá Titan? Kam letí Juno?', 'kvizMesiceSondy'],
+      ['☄️', 'Meteority a krátery', 'Kde na Zemi dopadly kameny z vesmíru.', 'meteority'],
+      ['🚀', 'Kosmodromy', 'Odkud startují rakety do vesmíru.', 'kosmodromy'],
+      ['🔭', 'Hvězdárny a observatoře', 'Kde stojí velké dalekohledy – i v Česku.', 'observatore'],
       ['🚀', 'Do vesmíru', 'Oddal glóbus až ke Slunci a planetám – obíhají tam, kde právě jsou. Přibliž se k planetě a přistaneš na ní.', 'vesmir'],
       ['🌌', 'Hvězdy a galaxie', 'Od Slunce k nejbližším hvězdám, přes Mléčnou dráhu až k dalekým galaxiím – ve skutečných vzdálenostech.', 'hvezdy'],
       ['🔭', 'Noční obloha dalekohledem', 'Opravdové fotky oblohy: souhvězdí česky, jasné hvězdy, galaxie a mlhoviny – přibliž si Andromedu nebo Orion.', 'obloha'],
@@ -94,6 +109,8 @@ export const OBJEVUJ = [
     nazev: '🎓 Uč se a hraj', polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
       ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
+      ['🏳️', 'Kartičky – vlajky', 'Poznáš vlajku? Každý den pár kartiček.', 'kartickyVlajky'],
+      ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
       ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],
@@ -123,6 +140,30 @@ export const OBJEVUJ = [
       ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jednom tabletu – kdo dřív klepne správně.', 'duel'],
       ['📲', 'Souboj o mapu na dvou iPadech', 'Každý na svém tabletu, spojení kódem – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
       ['🏆', 'Rodinný turnaj', 'Žebříček týdne z rodinného kvízu.', 'turnaj'],
+    ],
+  },
+  {
+    nazev: '⚡ Rychlé kvízy a hry', polozky: [
+      ['💰', 'Kvíz: měny světa', 'Jakými penězi se kde platí?', 'rychly_meny'],
+      ['⛰️', 'Kvíz: nejvyšší hory', 'Která hora je nejvyšší v Itálii nebo v Japonsku?', 'rychly_hory'],
+      ['🕐', 'Kvíz: kolik je tam hodin?', 'Když je u nás ráno, v Japonsku je večer.', 'rychly_hodiny'],
+      ['🚗', 'Kvíz: vlevo, nebo vpravo?', 'Kde jezdí auta po levé straně silnice.', 'rychly_jizda'],
+      ['🤔', 'Pravda, nebo lež?', 'Je Francie větší než Německo? Rozhodni!', 'rychly_pravdaLez'],
+      ['🌍', 'Světadíly pro malé', 'Na kterém světadílu leží…?', 'rychly_svetadily'],
+      ['🤝', 'Kvíz: kolik má sousedů?', 'S kolika státy sousedí?', 'rychly_sousede'],
+      ['👨‍👩‍👧', 'Víc lidí než Česko?', 'Žije tam víc, nebo míň lidí než u nás?', 'rychly_vicNezCesko'],
+      ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz'],
+      ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo'],
+      ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],
+      ['🏅', 'Denní výzva', 'Tři úkoly na dnešek.', 'denniVyzva'],
+      ['🏆', 'Rodinná tabulka', 'Kdo z rodiny má nejvíc odznaků?', 'rodinnaTabulka'],
+      ['💱', 'Mapa: měny světa', 'Státy obarvené podle peněz, kterými se platí.', 'temaMeny'],
+      ['🔌', 'Mapa: zásuvky ve světě', 'Kam si vzít redukci do zásuvky.', 'temaZasuvky'],
+      ['🌙', 'Mapa: kolik je tam teď hodin', 'Kde je teď noc a kde odpoledne.', 'temaHodiny'],
+      ['🍂', 'Mapa: roční období teď', 'Kde je zima a kde léto – právě teď.', 'temaObdobi'],
+      ['🛂', 'Mapa: kolik hranic od Česka', 'Přes kolik států se dá dojet po souši.', 'temaHranice'],
+      ['❌', 'Mapa: moje chyby v kvízech', 'Státy, které se ti pletou – procvič je.', 'temaChyby'],
+      ['🗺️', 'Všechny tematické mapy', 'Hustota, jazyky, hory, délka dne, sousedé a další.', 'temaMapa'],
     ],
   },
   {

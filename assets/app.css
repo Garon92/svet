@@ -1886,3 +1886,45 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .avatar-ikony { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .avatar-ikona { font-size: 30px; width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--cara); background: var(--panel-svetly); cursor: pointer; }
 .avatar-ikona.vybrana { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); }
+
+/* ------------------------------------------------------------------ třetí stovka: kvízy a hry 3 (dávka 17) */
+.kvizy3-otazka { font-size: calc(19px * var(--pismo)); font-weight: 700; line-height: 1.45; margin: 6px 0 10px; }
+.kvizy3-vlajka { height: 40px; width: auto; border-radius: 4px; }
+.kvizy3-vysledek { font-size: 40px; color: var(--zluta); margin: 6px 0; letter-spacing: 4px; }
+.mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
+.mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.mjz-vysledek small { color: var(--text-tlumeny); }
+.bingo-vola { font-size: calc(22px * var(--pismo)); font-weight: 800; text-align: center; min-height: 1.4em; margin: 4px 0 8px; }
+.bingo-karta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 420px; margin: 0 auto; }
+.bingo-policko { aspect-ratio: 3 / 2; padding: 4px; border-radius: 8px; border: 2px solid var(--cara); background: var(--panel-svetly); cursor: pointer; position: relative; }
+.bingo-policko img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.bingo-policko.oznaceno { border-color: var(--zelena); }
+.bingo-policko.oznaceno::after { content: '✔'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; color: #fff; background: rgba(47, 158, 68, 0.55); border-radius: 6px; }
+.cesta-ted { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.vyzva-ukoly { padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.vyzva-ukoly li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--panel-svetly); }
+.vyzva-ukoly li.hotovo { background: rgba(95, 212, 138, 0.16); }
+.rodinna-tabulka { padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.rodinna-tabulka li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: var(--panel-svetly); }
+.rodina-poradi { font-size: 22px; min-width: 1.6em; text-align: center; }
+
+/* ------------------------------------------------------------------ třetí stovka: vesmír a učení (dávka 18) */
+.vesmir3-karty { display: grid; gap: 8px; }
+.vesmir3-karta { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); }
+.vesmir3-karta h3 { margin: 0 0 2px; }
+.vesmir3-karta small { color: var(--text-tlumeny); }
+.vesmir3-karta p { margin: 4px 0 0; line-height: 1.5; }
+.hvezdy-sloupce { padding-left: 0; list-style: none; display: grid; gap: 10px; }
+.hvezda-radek small { color: var(--text-tlumeny); }
+.hvezda-pruh { display: block; height: 10px; margin: 4px 0 2px; border-radius: 5px; background: linear-gradient(90deg, #ffd43b, #ff6b4a); }
+.den-rok { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.den-rok th, .den-rok td { padding: 6px 8px; border-bottom: 1px solid var(--cara); text-align: left; }
+.planeta-dne-ikona { font-size: 64px; text-align: center; margin: 0; }
+.planeta-dne-nazev { text-align: center; margin: 0 0 8px; font-size: calc(24px * var(--pismo)); }
+.abeceda { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.abeceda-pismeno { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; font: inherit; }
+.abeceda-pismeno strong { font-size: 26px; color: var(--zluta); }
+.abeceda-pismeno span { font-size: 24px; }
+.abeceda-pismeno small { font-size: 11px; text-align: center; }
+.deti-karta.teď { outline: 2px solid var(--zluta); }
+.skola-opakovani { margin: 8px 0; }
