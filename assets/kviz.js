@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=1a3aa353';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=1a3aa353';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=1a3aa353';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1a3aa353';
-import { souradniceText } from './styl.js?v=1a3aa353';
-import { oslava, zvuk } from './efekty.js?v=1a3aa353';
-import { SVATKY, datumSvatku } from './kultura.js?v=1a3aa353';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=1a3aa353';
+import { h } from './dom.js?v=ef2daab0';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=ef2daab0';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=ef2daab0';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=ef2daab0';
+import { souradniceText } from './styl.js?v=ef2daab0';
+import { oslava, zvuk } from './efekty.js?v=ef2daab0';
+import { SVATKY, datumSvatku } from './kultura.js?v=ef2daab0';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=ef2daab0';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -46,6 +46,7 @@ export const TEMATA = {
   dinosauri: { nazev: 'Dinosauři 🦖', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   zvirata: { online: true, nazev: 'Kde žije zvíře? 🦁', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   obrysy: { nazev: 'Obrysy řek, ostrovů a hor 🏝️', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true },
+  souhvezdi: { nazev: 'Souhvězdí ✨', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true, pocet: 8 },
   stopy: { nazev: 'Stopovačka 🦜', skupina: 'svet', zdroj: 'staty', klik: ['stat-vyber-plocha'], b: 6, rezimy: ['stopy'], bezOblasti: true, pocet: 6 },
   cz_kraje: { nazev: 'Kraje', skupina: 'cesko', zdroj: 'cz-kraje', klik: ['cz-kraje-plocha'], b: 4 },
   cz_mesta: { nazev: 'Krajská města', skupina: 'cesko', zdroj: 'cz-mesta', klik: ['cz-mesta-body'], b: 12, bod: true },
@@ -57,7 +58,7 @@ export const TEMATA = {
   cz_hrady: { online: true, nazev: 'Hrady a zámky', skupina: 'cesko', rezimy: ['poznej'] },
 };
 const OTAZKA_POZNEJ = {
-  dejiny: 'Která říše nebo stát svítí žlutě?', planety: 'Které vesmírné těleso to je?', obrysy: 'Co má tenhle tvar?',
+  dejiny: 'Která říše nebo stát svítí žlutě?', planety: 'Které vesmírné těleso to je?', obrysy: 'Co má tenhle tvar?', souhvezdi: 'Které souhvězdí to je?',
   staty: 'Co je to za stát?', mesta: 'Které hlavní město svítí?', vlajky: 'Čí je to vlajka?', reky: 'Která řeka svítí žlutě?',
   pohori: 'Které pohoří svítí žlutě?', more: 'Jak se jmenuje moře nebo oceán u kroužku?', cz_kraje: 'Který kraj svítí žlutě?',
   cz_mesta: 'Které krajské město svítí?', cz_reky: 'Která řeka svítí žlutě?', cz_pohori: 'Které hory svítí žlutě?',
@@ -95,7 +96,45 @@ const MIMO = {
 // Témata, kde se klikají / poznávají státy.
 const STATNI = new Set(['staty', 'vlajky', 'siluety', 'hymny', 'stopy', 'jidla', 'anglicky', 'svatky', 'sousede', 'jazyky', 'satelit']);
 // Témata, kde je nápověda v panelu (vlajka, obrys, hymna) a stát se na mapě ukáže až po odpovědi.
-const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny', 'cz_hrady', 'jidla', 'svatky', 'sousede', 'jazyky', 'planety', 'obrysy']);
+const SKRYTY_CIL = new Set(['vlajky', 'siluety', 'hymny', 'cz_hrady', 'jidla', 'svatky', 'sousede', 'jazyky', 'planety', 'obrysy', 'souhvezdi']);
+// Známá souhvězdí pro kvíz (zkratky jako v datech oblohy).
+const ZNAMA_SOUHVEZDI = ['UMa', 'UMi', 'Ori', 'Cas', 'Leo', 'Sco', 'Cyg', 'Lyr', 'Aql', 'Tau', 'Gem', 'Vir', 'Sgr', 'Ari', 'Peg', 'And', 'Per', 'Aur', 'CMa',
+  'Cru', 'Dra', 'Her', 'Boo', 'Cen', 'Cnc', 'Lib', 'Cap', 'Aqr', 'Psc', 'Cep'];
+// Obrázek souhvězdí z čar (rektascenze a deklinace) – hvězdy jako tečky.
+function obrysSouhvezdi(cary) {
+  const body = cary.flat();
+  const ra0 = body[0][0];
+  const narovnej = (ra) => (((ra - ra0 + 540) % 360) - 180);
+  const dec0 = body.reduce((a, b) => a + b[1], 0) / body.length;
+  const k = Math.cos((dec0 * Math.PI) / 180);
+  const proj = ([ra, dec]) => [-narovnej(ra) * k, -dec];
+  const p = cary.map((c) => c.map(proj));
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const c of p) for (const [x, y] of c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const m = 240 / Math.max(x1 - x0, y1 - y0, 1e-6);
+  const xy = ([x, y]) => [(x - x0) * m + 10, (y - y0) * m + 10];
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${((x1 - x0) * m + 20).toFixed(1)} ${((y1 - y0) * m + 20).toFixed(1)}`);
+  svg.setAttribute('class', 'kviz-silueta kviz-souhvezdi');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Souhvězdí');
+  const cesta = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  cesta.setAttribute('d', p.map((c) => `M${c.map((b) => xy(b).map((v) => v.toFixed(1)).join(',')).join('L')}`).join(''));
+  svg.append(cesta);
+  const videne = new Set();
+  for (const c of p) for (const b of c) {
+    const [x, y] = xy(b);
+    const klic = `${Math.round(x)},${Math.round(y)}`;
+    if (videne.has(klic)) continue;
+    videne.add(klic);
+    const kruh = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    kruh.setAttribute('cx', x.toFixed(1));
+    kruh.setAttribute('cy', y.toFixed(1));
+    kruh.setAttribute('r', '4');
+    svg.append(kruh);
+  }
+  return svg;
+}
 // Rychlé prsty: kolik toho najdeš za minutu (jen témata, kde se klepe na mapu).
 const RYCHLE = new Set(['staty', 'mesta', 'vlajky', 'anglicky', 'cz_kraje', 'cz_mesta']);
 const MINUTA = 60_000;
@@ -611,6 +650,11 @@ export class Kviz {
         const n = f.properties.name;
         if (OBRYSY_POHORI.includes(n) && !out.some((x) => x.name === n)) out.push({ id: `p-${n}`, klic: `o:p:${n}`, name: n, druhObrysu: 'pohoří', tvar: f.geometry });
       }
+    } else if (tema === 'souhvezdi') {
+      const d = await this.api.data('obloha.json');
+      out = d.souhvezdi.filter((x) => ZNAMA_SOUHVEZDI.includes(x.id) && x.cary?.length).map((x) => ({
+        id: x.id, klic: `s:${x.id}`, name: x.n.replace(/\u2005/g, ' '), cary: x.cary,
+      }));
     } else if (tema === 'cz_hrady') {
       // Nejznámější hrady a zámky (podle počtu článků na Wikipedii), každý s fotkou.
       const d = await this.api.data('hrady.json');
@@ -1025,6 +1069,9 @@ export class Kviz {
     const media = () => {
       if (tema === 'vlajky' && this.cil.iso2) return vlajka(this.cil.iso2, true);
       if (tema === 'siluety') return silueta(this.cil.tvar);
+      if (tema === 'souhvezdi') {
+        return h('div', { class: 'kviz-obrys' }, obrysSouhvezdi(this.cil.cary), h('p', { class: 'poznamka' }, '✨ Hvězdy spojené čarami – jako v dalekohledu.'));
+      }
       if (tema === 'obrysy') {
         return h('div', { class: 'kviz-obrys' }, this.cil.druhObrysu === 'řeka' ? obrysCary(this.cil.tvar) : silueta(this.cil.tvar),
           h('p', { class: 'poznamka' }, `${IKONA_OBRYSU[this.cil.druhObrysu]} Je to ${this.cil.druhObrysu}.`));
@@ -1463,6 +1510,7 @@ export class Kviz {
     this.chyby.push(this.cil);
     const tema = this.nastaveni.tema;
     if (tema === 'obrysy') this.ukazObrys();
+    else if (tema === 'souhvezdi') { /* jen na obloze */ }
     else if (SKRYTY_CIL.has(tema) || tema === 'stopy') {
       this.oznac(this.cil, 'cil');
       this.pulz(this.cil);
@@ -1506,6 +1554,8 @@ export class Kviz {
       this.oznac(this.cil, ok ? 'spravne' : 'cil');
     } else if (this.nastaveni.tema === 'obrysy') {
       this.ukazObrys();
+    } else if (this.nastaveni.tema === 'souhvezdi') {
+      // nic na glóbu – souhvězdí je na obloze
     } else if (SKRYTY_CIL.has(this.nastaveni.tema)) {
       this.oznac(this.cil, ok ? 'spravne' : 'cil');
       this.api.priletNa(this.cil.id, 5, 1.2);

@@ -1,0 +1,318 @@
+// Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
+// Osmisměrka, Seřaď státy podle velikosti a Odhadni vzdálenost. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=ef2daab0';
+import { mluv } from './hlas.js?v=ef2daab0';
+import { oslava, zvuk } from './efekty.js?v=ef2daab0';
+
+const cislo = new Intl.NumberFormat('cs-CZ');
+const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
+function zamichej(pole) {
+  const a = [...pole];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const RAD = Math.PI / 180;
+const km = ([lo1, la1], [lo2, la2]) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(((la2 - la1) * RAD) / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(((lo2 - lo1) * RAD) / 2) ** 2));
+
+let okno = null;
+function obrazovka(nadpis, popis, ...obsah) {
+  if (!okno) {
+    okno = h('dialog', { id: 'minihry', class: 'dialog dialog-nastroj', 'aria-labelledby': 'minihry-nadpis' });
+    okno.addEventListener('click', (e) => { if (e.target === okno) okno.close(); });
+    document.body.append(okno);
+  }
+  okno.replaceChildren(
+    h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: 'minihry-nadpis' }, nadpis), popis ? h('p', {}, popis) : null),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'nastroj-obsah' }, ...obsah));
+  if (!okno.open) okno.showModal();
+  return okno;
+}
+const staty = (info, min = 1e6) => Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= min).map(([id, s]) => ({ id, ...s }));
+const vlajka = (s) => (s.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null);
+
+// ------------------------------------------------------------------ Výš nebo níž?
+const VLASTNOSTI = [
+  ['rozloha', 'je větší', (s) => s.rozloha, (v) => `${cislo.format(Math.round(v))} km²`],
+  ['obyvatel', 'má víc obyvatel', (s) => s.obyvatel, (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`],
+  ['hora', 'má vyšší nejvyšší horu', (s) => s.vrchol?.vyska, (v) => `${cislo.format(v)} m`],
+];
+export function vysNiz({ info }) {
+  const pool = staty(info, 2e6).filter((s) => s.rozloha && s.vrchol?.vyska);
+  let serie = 0;
+  let nejlepsi = Number((() => { try { return localStorage.getItem('globus-vysniz'); } catch { return 0; } })()) || 0;
+  const kolo = () => {
+    const [vl, otazka, hodnota, text] = nahodne(VLASTNOSTI);
+    let [a, b] = zamichej(pool).slice(0, 2);
+    if (hodnota(a) === hodnota(b)) [a, b] = zamichej(pool).slice(0, 2);
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const karta = (s) => h('button', {
+      type: 'button', class: 'minihra-karta', 'data-id': s.id, onclick: () => {
+        const ok = hodnota(s) >= hodnota(s === a ? b : a);
+        for (const el of okno.querySelectorAll('.minihra-karta')) {
+          el.disabled = true;
+          const x = el.dataset.id === a.id ? a : b;
+          el.append(h('small', {}, text(hodnota(x))));
+          el.classList.add(hodnota(x) >= hodnota(x === a ? b : a) ? 'spravne' : 'spatne');
+        }
+        if (ok) {
+          serie += 1;
+          zvuk('ok');
+          if (serie > nejlepsi) { nejlepsi = serie; try { localStorage.setItem('globus-vysniz', String(nejlepsi)); } catch { /* nic */ } }
+          zprava.textContent = `✅ Správně! Série: ${serie}`;
+          setTimeout(kolo, 1600);
+        } else {
+          zvuk('chyba');
+          zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}. `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, 'Znovu'));
+          if (serie >= 5) oslava();
+          serie = 0;
+        }
+      },
+    }, vlajka(s), h('strong', {}, s.name));
+    obrazovka('⬆️ Výš nebo níž?', `Který stát ${otazka}? Kolik správně za sebou dáš? (rekord ${nejlepsi})`,
+      h('p', { class: 'minihra-otazka' }, `Který ${otazka}?`), h('div', { class: 'minihra-dve' }, karta(a), h('span', { class: 'minihra-vs' }, 'nebo'), karta(b)), zprava);
+    okno.dataset.vlastnost = vl;
+  };
+  kolo();
+}
+
+// ------------------------------------------------------------------ Co je dál na sever?
+export async function naSever({ info, data }) {
+  const m = await data('mesta.json');
+  const hlavni = m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
+  let body = 0;
+  let otazka = 0;
+  const SMERY = [['na sever', (p) => p[1]], ['na jih', (p) => -p[1]], ['na východ', (p) => p[0]], ['na západ', (p) => -p[0]]];
+  const kolo = () => {
+    if (otazka >= 8) {
+      if (body >= 7) oslava();
+      obrazovka('🧭 Co je dál…?', null, h('h3', {}, `${body} z 8 správně`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { body = 0; otazka = 0; kolo(); } }, 'Hrát znovu'));
+      return;
+    }
+    otazka += 1;
+    const [smer, hodnota] = SMERY[otazka % 4];
+    let [a, b] = zamichej(hlavni).slice(0, 2);
+    while (Math.abs(hodnota(a.geometry.coordinates) - hodnota(b.geometry.coordinates)) < 2) [a, b] = zamichej(hlavni).slice(0, 2);
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const karta = (f) => h('button', {
+      type: 'button', class: 'minihra-karta', onclick: () => {
+        const ok = hodnota(f.geometry.coordinates) > hodnota((f === a ? b : a).geometry.coordinates);
+        if (ok) body += 1;
+        zvuk(ok ? 'ok' : 'chyba');
+        for (const el of okno.querySelectorAll('.minihra-karta')) el.disabled = true;
+        const [x, y] = [a, b].sort((p, q) => hodnota(q.geometry.coordinates) - hodnota(p.geometry.coordinates));
+        zprava.textContent = `${ok ? '✅' : '❌'} ${x.properties.name} (${info[x.properties.id].name}) je dál ${smer} než ${y.properties.name}.`;
+        setTimeout(kolo, 2200);
+      },
+    }, vlajka(info[f.properties.id]), h('strong', {}, f.properties.name), h('small', {}, info[f.properties.id].name));
+    obrazovka('🧭 Co je dál…?', `Otázka ${otazka} z 8 · ★ ${body}`, h('p', { class: 'minihra-otazka' }, `Které město je dál ${smer}?`),
+      h('div', { class: 'minihra-dve' }, karta(a), h('span', { class: 'minihra-vs' }, 'nebo'), karta(b)), zprava);
+  };
+  kolo();
+}
+
+// ------------------------------------------------------------------ Šibenice s balónky
+export function sibenice({ info }) {
+  const slovo = nahodne(staty(info, 5e6).map((s) => s.name).filter((n) => n.length >= 4 && n.length <= 14 && !/[-–]/.test(n)));
+  const hledane = bezDiakritiky(slovo);
+  const hadane = new Set();
+  let chyby = 0;
+  const MAX = 7;
+  const vykresli = () => {
+    const odhaleno = [...slovo].map((p, i) => (/[\p{L}]/u.test(p) && !hadane.has(hledane[i]) ? '_' : p)).join(' ');
+    const vyhra = !odhaleno.includes('_');
+    const prohra = chyby >= MAX;
+    const balonky = h('p', { class: 'sibenice-balonky', 'aria-label': `Zbývá ${MAX - chyby} balónků` }, '🎈'.repeat(MAX - chyby) + '💥'.repeat(chyby));
+    const klavesy = h('div', { class: 'sibenice-klavesy' }, ...'AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽ'.split('').filter((p) => p === bezDiakritiky(p) || false)
+      .concat([]).map((p) => h('button', {
+        type: 'button', class: 'stitek', disabled: hadane.has(p) || vyhra || prohra, onclick: () => {
+          hadane.add(p);
+          if (!hledane.includes(p)) { chyby += 1; zvuk('chyba'); } else zvuk('ok');
+          vykresli();
+        },
+      }, p)));
+    if (vyhra) { oslava(); mluv(`Správně, je to ${slovo}!`); }
+    obrazovka('🎈 Hádej stát', 'Hádej písmena. Za každé špatné praskne balónek.', balonky,
+      h('p', { class: 'sibenice-slovo', 'aria-live': 'polite' }, vyhra || prohra ? slovo : odhaleno),
+      vyhra ? h('p', {}, '🎉 Uhodl(a) jsi to!') : prohra ? h('p', {}, `Byl to stát ${slovo}.`) : klavesy,
+      vyhra || prohra ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => sibenice({ info }) }, 'Další stát') : null);
+  };
+  vykresli();
+}
+
+// ------------------------------------------------------------------ Slovní fotbal
+export function slovniFotbal({ info }) {
+  const nazvy = new Map();
+  for (const s of Object.values(info)) {
+    if (!s.stat) continue;
+    nazvy.set(bezDiakritiky(s.name), s.name);
+    for (const m of s.mesta || []) nazvy.set(bezDiakritiky(m), m);
+  }
+  const pouzite = new Set();
+  const historie = [];
+  const posledni = (slovo) => { const p = bezDiakritiky(slovo).replace(/[^A-Z]/g, ''); return p.slice(-1); };
+  const pocitac = (pismeno) => [...nazvy.entries()].find(([k]) => k.startsWith(pismeno) && !pouzite.has(k));
+  let pismeno = nahodne('ABCDEFGHIJKLMNOPRSTUVZ'.split(''));
+  const vykresli = (zprava = '') => {
+    const pole = h('input', { type: 'text', class: 'denik-poznamka', placeholder: `Stát nebo hlavní město na „${pismeno}“`, 'aria-label': 'Tvoje slovo' });
+    const tah = () => {
+      const k = bezDiakritiky(pole.value.trim());
+      if (!k) return;
+      if (!nazvy.has(k)) return vykresli(`❓ „${pole.value.trim()}“ neznám – zkus stát nebo hlavní město.`);
+      if (!k.startsWith(pismeno)) return vykresli(`Musí začínat na „${pismeno}“.`);
+      if (pouzite.has(k)) return vykresli('To už tu bylo!');
+      pouzite.add(k);
+      historie.push(['🧒', nazvy.get(k)]);
+      zvuk('ok');
+      const odpoved = pocitac(posledni(k));
+      if (!odpoved) {
+        oslava();
+        historie.push(['🤖', '…nic mě nenapadá! Vyhráváš!']);
+        return vykresli('🎉 Počítač se vzdal!');
+      }
+      pouzite.add(odpoved[0]);
+      historie.push(['🤖', odpoved[1]]);
+      pismeno = posledni(odpoved[0]);
+      return vykresli();
+    };
+    pole.addEventListener('keydown', (e) => { if (e.key === 'Enter') tah(); });
+    obrazovka('⚽ Slovní fotbal', 'Napiš stát nebo hlavní město na poslední písmeno předchozího. Hraješ proti počítači.',
+      h('ol', { class: 'fotbal-historie' }, ...historie.map(([kdo, t]) => h('li', {}, `${kdo} ${t}`))),
+      h('div', { class: 'rodice-radek' }, pole, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: tah }, 'Kopnout ⚽'),
+        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => {
+          const n = pocitac(pismeno);
+          historie.push(['💡', n ? `Nápověda: třeba ${n[1]}` : 'Na tohle písmeno už nic není.']);
+          vykresli();
+        } }, 'Nevím')),
+      h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, zprava));
+    pole.focus();
+  };
+  vykresli();
+}
+
+// ------------------------------------------------------------------ Osmisměrka
+export function osmismerka({ info, kont = 'evropa' }) {
+  const N = 10;
+  const slova = zamichej(staty(info, 1e6).filter((s) => s.kont === kont).map((s) => bezDiakritiky(s.name).replace(/[^A-Z]/g, '')).filter((w) => w.length >= 4 && w.length <= N)).slice(0, 7);
+  const mrizka = Array.from({ length: N }, () => Array(N).fill(''));
+  const SMERY = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+  const umistena = [];
+  for (const w of slova) {
+    for (let pokus = 0; pokus < 200; pokus += 1) {
+      const [dr, dc] = nahodne(SMERY);
+      const r = Math.floor(Math.random() * N);
+      const c = Math.floor(Math.random() * N);
+      const er = r + dr * (w.length - 1);
+      const ec = c + dc * (w.length - 1);
+      if (er < 0 || er >= N || ec < 0 || ec >= N) continue;
+      if ([...w].every((p, i) => !mrizka[r + dr * i][c + dc * i] || mrizka[r + dr * i][c + dc * i] === p)) {
+        [...w].forEach((p, i) => { mrizka[r + dr * i][c + dc * i] = p; });
+        umistena.push({ w, r, c, dr, dc });
+        break;
+      }
+    }
+  }
+  const ABC = 'ABCDEFGHIJKLMNOPRSTUVYZ';
+  for (const radek of mrizka) for (let c = 0; c < N; c += 1) if (!radek[c]) radek[c] = nahodne(ABC.split(''));
+  const nalezena = new Set();
+  let prvni = null;
+  const tabulka = h('div', { class: 'osmismerka', style: `grid-template-columns: repeat(${N}, 1fr)` });
+  const bunky = [];
+  mrizka.forEach((radek, r) => radek.forEach((p, c) => {
+    const b = h('button', { type: 'button', class: 'osmismerka-pismeno', 'data-r': r, 'data-c': c, onclick: () => klik(r, c) }, p);
+    bunky.push(b);
+    tabulka.append(b);
+  }));
+  const seznam = h('ul', { class: 'osmismerka-slova' });
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Klepni na první a pak na poslední písmeno slova.');
+  const obnovSeznam = () => seznam.replaceChildren(...umistena.map((u) => h('li', { class: nalezena.has(u.w) ? 'nalezeno' : '' }, u.w)));
+  const klik = (r, c) => {
+    const b = bunky[r * N + c];
+    if (!prvni) {
+      prvni = [r, c];
+      b.classList.add('vybrane');
+      return;
+    }
+    const [r0, c0] = prvni;
+    bunky[r0 * N + c0].classList.remove('vybrane');
+    prvni = null;
+    const u = umistena.find((x) => !nalezena.has(x.w) && ((x.r === r0 && x.c === c0 && x.r + x.dr * (x.w.length - 1) === r && x.c + x.dc * (x.w.length - 1) === c)
+      || (x.r === r && x.c === c && x.r + x.dr * (x.w.length - 1) === r0 && x.c + x.dc * (x.w.length - 1) === c0)));
+    if (!u) { zvuk('chyba'); zprava.textContent = 'Tam žádné slovo není – zkus to jinde.'; return; }
+    nalezena.add(u.w);
+    zvuk('ok');
+    for (let i = 0; i < u.w.length; i += 1) bunky[(u.r + u.dr * i) * N + (u.c + u.dc * i)].classList.add('nalezeno');
+    obnovSeznam();
+    zprava.textContent = nalezena.size === umistena.length ? '🎉 Našel jsi všechny státy!' : `✅ ${u.w}! Zbývá ${umistena.length - nalezena.size}.`;
+    if (nalezena.size === umistena.length) oslava();
+  };
+  obnovSeznam();
+  obrazovka('🔤 Osmisměrka', 'Najdi státy Evropy – mohou vést i pozpátku a šikmo.', tabulka, seznam, zprava);
+  return umistena;
+}
+
+// ------------------------------------------------------------------ Seřaď státy podle velikosti
+export function seradStaty({ info }) {
+  const vyber = zamichej(staty(info, 3e6).filter((s) => s.rozloha)).slice(0, 5);
+  const spravne = [...vyber].sort((a, b) => b.rozloha - a.rozloha);
+  const poradi = [];
+  const rada = h('ol', { class: 'poradi-planet' });
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Klepej od největšího státu po nejmenší.');
+  const tlacitka = h('div', { class: 'stitky' }, ...zamichej(vyber).map((s) => h('button', {
+    type: 'button', class: 'stitek', onclick: (e) => {
+      poradi.push(s);
+      e.currentTarget.disabled = true;
+      rada.append(h('li', {}, vlajka(s), ` ${s.name}`));
+      if (poradi.length === spravne.length) {
+        const dobre = poradi.filter((x, i) => x === spravne[i]).length;
+        if (dobre === spravne.length) { oslava(); zvuk('ok'); } else zvuk('chyba');
+        zprava.replaceChildren(dobre === spravne.length ? '🎉 Přesně tak!' : `Správně je: ${spravne.map((x) => `${x.name} (${cislo.format(Math.round(x.rozloha))} km²)`).join(' > ')}.`,
+          ' ', h('button', { type: 'button', class: 'tlacitko-start', onclick: () => seradStaty({ info }) }, 'Další'));
+      }
+    },
+  }, vlajka(s), ` ${s.name}`)));
+  obrazovka('📏 Seřaď podle velikosti', 'Který stát je největší? A který nejmenší?', tlacitka, rada, zprava);
+  return spravne.map((s) => s.id);
+}
+
+// ------------------------------------------------------------------ Odhadni vzdálenost
+export async function odhadniVzdalenost({ info, data }) {
+  const m = await data('mesta.json');
+  const hlavni = m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
+  const PRAHA = [14.42, 50.09];
+  let celkem = 0;
+  let kolo = 0;
+  const dalsi = () => {
+    if (kolo >= 5) {
+      obrazovka('📐 Odhadni vzdálenost', null, h('h3', {}, `Celkem ★ ${celkem} z 15`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, 'Hrát znovu'));
+      if (celkem >= 12) oslava();
+      return;
+    }
+    kolo += 1;
+    const f = nahodne(hlavni);
+    const skutecne = Math.round(km(PRAHA, f.geometry.coordinates));
+    const posuvnik = h('input', { type: 'range', min: 0, max: 20000, step: 100, value: 5000, 'aria-label': 'Odhad v kilometrech' });
+    const hodnota = h('strong', {}, '5 000 km');
+    posuvnik.addEventListener('input', () => { hodnota.textContent = `${cislo.format(Number(posuvnik.value))} km`; });
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const tl = h('button', {
+      type: 'button', class: 'tlacitko-start', onclick: () => {
+        const chyba = Math.abs(Number(posuvnik.value) - skutecne) / skutecne;
+        const body = chyba < 0.1 ? 3 : chyba < 0.25 ? 2 : chyba < 0.5 ? 1 : 0;
+        celkem += body;
+        zvuk(body ? 'ok' : 'chyba');
+        zprava.textContent = `Ve skutečnosti je to ${cislo.format(skutecne)} km. ${['Vedle 🙈', 'Docela blízko!', 'Výborně!', 'Skoro přesně! 🎯'][body]} (+${body})`;
+        tl.textContent = kolo >= 5 ? 'Výsledek' : 'Další →';
+        tl.onclick = dalsi;
+      },
+    }, 'Hádám');
+    obrazovka('📐 Odhadni vzdálenost', `Kolo ${kolo} z 5 · ★ ${celkem}`,
+      h('p', { class: 'minihra-otazka' }, 'Jak daleko je to vzdušnou čarou z Prahy do města ', h('strong', {}, f.properties.name), ` (${info[f.properties.id].name})?`),
+      h('div', { class: 'rocni-ovladani' }, h('span', {}, '0'), posuvnik, h('span', {}, '20 000 km')), h('p', {}, 'Tvůj odhad: ', hodnota), tl, zprava);
+  };
+  dalsi();
+}

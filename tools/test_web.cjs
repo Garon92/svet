@@ -1149,6 +1149,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /dalekohledem/.test(b.textContent)).click());
     await page.waitForFunction(() => window.globus.obloha.otevreno && !/Načítám/.test(document.querySelector('#obloha-panel .obloha-uvod')?.textContent || 'Načítám'), null, { timeout: 60_000, polling: 250 });
     ocekavej(await page.evaluate(() => { const t = document.getElementById('obloha-panel').textContent; return /Andromed|grafickou kartou/.test(t) && /Zpět do vesmíru/.test(t); }), 'dalekohled ukáže Andromedu (nebo vysvětlí, co potřebuje) a nabídne cestu zpět do vesmíru');
+    // Planety a Měsíc v dalekohledu (jen když se dalekohled opravdu načetl – v CI bez grafické karty ne).
+    if (await page.evaluate(() => !!window.globus.obloha.planety)) {
+      await cekejNa(page, 'planety v dalekohledu', () => (window.globus.obloha.planety.getSources?.() || window.globus.obloha.planety.sources || []).length === 8, null, 20_000);
+    }
     await page.keyboard.press('Escape');
     ocekavej(await page.evaluate(() => { const v = window.globus.vesmir; return !window.globus.obloha.otevreno && v.otevreno && v.rezim === 'dal' && v.vybraneDal === 'andromeda'; }), 'Esc z dalekohledu vede zpátky do vesmíru k Andromedě');
     await page.keyboard.press('Escape');
@@ -2046,6 +2050,81 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const fakta = await page.textContent('#info .fakta');
       ocekavej(/od domova/.test(fakta) && /zapadne v/.test(fakta), 'karta státu: od domova a Slunce dnes');
       await page.evaluate((id) => { window.globus.denik.smaz(id); document.querySelector('#info .info-ovladani .zavrit')?.click(); }, domovId);
+    }
+
+    krok('vesmír 2: já ve vesmíru, Voyager, astronauti, deník pozorování, měřítko, seřaď planety, příliv, sluneční hodiny, rekordy, kvíz souhvězdí');
+    {
+      const objevuj10 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      await objevuj10('Já ve vesmíru');
+      await page.waitForSelector('dialog#ja-ve-vesmiru[open] table', { timeout: 10_000 });
+      const ja = await page.evaluate(() => {
+        const v = document.querySelector('#ja-ve-vesmiru input[type=number]');
+        v.value = 30;
+        v.dispatchEvent(new Event('input'));
+        const radek = (n) => [...document.querySelectorAll('#ja-ve-vesmiru tbody tr')].find((r) => r.textContent.includes(n))?.textContent;
+        return { mesic: radek('Měsíc'), mars: radek('Mars'), radku: document.querySelectorAll('#ja-ve-vesmiru tbody tr').length };
+      });
+      ocekavej(/5 kg/.test(ja.mesic) && /11,4 kg/.test(ja.mars) && ja.radku === 11, `já ve vesmíru (${JSON.stringify(ja)})`);
+
+      await objevuj10('Voyager právě teď');
+      await page.waitForSelector('dialog#voyager[open] .voyager-km', { timeout: 10_000 });
+      const v1 = await page.evaluate(() => document.querySelector('#voyager .voyager-km').textContent);
+      await page.waitForFunction((a) => document.querySelector('#voyager .voyager-km').textContent !== a, v1, { timeout: 8_000 }).catch(() => {});
+      const v2 = await page.evaluate(() => document.querySelector('#voyager .voyager-km').textContent);
+      ocekavej(/km od Slunce/.test(v1) && v1 !== v2, `Voyager: počítadlo běží (${v1} → ${v2})`);
+
+      await page.route('https://ll.thespacedevs.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ results: [{ name: 'Testovací Astronautka', agency: { abbrev: 'ESA' }, nationality: 'Czech' }, { name: 'Test Druhý', agency: { abbrev: 'NASA' }, nationality: 'American' }] }) }));
+      await page.evaluate(() => sessionStorage.removeItem('globus-astronauti'));
+      await objevuj10('Kdo je teď ve vesmíru');
+      await cekejNa(page, 'astronauti', () => /Testovací Astronautka/.test(document.querySelector('#astronauti')?.textContent || ''), null, 15_000);
+      ocekavej(/ve vesmíru 2 lidé/.test(await page.textContent('#astronauti')), 'kdo je teď ve vesmíru: počet a jména');
+      await page.unroute('https://ll.thespacedevs.com/**');
+
+      await objevuj10('Můj deník pozorování');
+      await page.waitForSelector('dialog#pozorovani[open] input', { timeout: 10_000 });
+      await page.fill('#pozorovani input', 'Test – úplněk nad lesem');
+      await page.evaluate(() => [...document.querySelectorAll('#pozorovani button')].find((b) => /Zapsat/.test(b.textContent)).click());
+      const poz = await page.evaluate(() => ({ li: document.querySelector('#pozorovani .pozorovani li')?.textContent, ulozeno: JSON.parse(localStorage.getItem('globus-pozorovani') || '[]').length }));
+      await page.evaluate(() => localStorage.removeItem('globus-pozorovani'));
+      ocekavej(/úplněk nad lesem/.test(poz.li) && poz.ulozeno === 1, `deník pozorování (${JSON.stringify(poz)})`);
+
+      await objevuj10('Kdyby Slunce byl míč');
+      ocekavej(await page.evaluate(() => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8), 'měřítko vesmíru: 8 planet');
+
+      await objevuj10('Seřaď planety');
+      const poradi = await page.evaluate(() => {
+        for (const n of ['Merkur', 'Venuše', 'Země', 'Mars', 'Jupiter', 'Saturn', 'Uran', 'Neptun']) [...document.querySelectorAll('#poradi-planet .poradi-tlacitka button')].find((b) => b.textContent.includes(n)).click();
+        return document.querySelector('#poradi-planet .kviz-zprava').textContent;
+      });
+      ocekavej(/Správně/.test(poradi), `seřaď planety (${poradi.slice(0, 40)})`);
+
+      await objevuj10('Příliv a odliv');
+      ocekavej(await page.evaluate(() => !!document.querySelector('#priliv-odliv[open] canvas')), 'příliv a odliv: animace');
+      await objevuj10('Sluneční hodiny');
+      ocekavej(await page.evaluate(() => /°|pod obzorem/.test(document.querySelector('#slunecni-hodiny .rocni-fakta')?.textContent || '')), 'sluneční hodiny: výška Slunce');
+      await objevuj10('Vesmírné rekordy');
+      ocekavej(await page.evaluate(() => document.querySelectorAll('#vesmirne-rekordy li').length === 12), 'vesmírné rekordy');
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+
+      // Kvíz souhvězdí podle tvaru.
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'souhvezdi'; k.nastaveni.rezim = 'poznej'; k.otevri(); });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz svg.kviz-souhvezdi circle', { timeout: 30_000 });
+      const souhv = await page.evaluate(() => {
+        const k = window.globus.kviz;
+        const hvezd = document.querySelectorAll('#kviz svg.kviz-souhvezdi circle').length;
+        document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+        const v = { hvezd, body: k.body, pocet: k.pool.length };
+        k.zavri();
+        return v;
+      });
+      ocekavej(souhv.hvezd >= 3 && souhv.body === 1 && souhv.pocet >= 25, `kvíz souhvězdí (${JSON.stringify(souhv)})`);
     }
 
     krok('odkaz s výzvou pro kamaráda');

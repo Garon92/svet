@@ -61,6 +61,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
+- **Vesmírné hraní:** 🧑‍🚀 **Já ve vesmíru** (váha a věk na planetách), 🛰️ **Voyager právě teď** (živé počítadlo
+  vzdálenosti a jak dlouho od něj letí zpráva), 👩‍🚀 **kdo je teď ve vesmíru** (Launch Library 2), 🔭 **deník pozorování
+  oblohy**, ⚽ **kdyby Slunce byl míč** (měřítko vesmíru), ☀️ **seřaď planety**, 🌊 **příliv a odliv**, 🕐 **sluneční hodiny**,
+  🏆 **vesmírné rekordy** a ✨ **kvíz souhvězdí** podle tvaru. **Dalekohled ukazuje planety a Měsíc** tam, kde jsou
+  na obloze právě teď (spočítané v zařízení).
 - **🕐 Let přes časová pásma:** odkud, kam a kdy odlétáš – kolik bude hodin v cíli (i „přiletíš dřív, než jsi odletěl“).
   Karta státu ukáže **kdy tam dnes vychází a zapadá Slunce** a **jak daleko je to od domova** (místo „Tady bydlím“ z deníku).
 - **📖 Slovníček** (32 pojmů od rovníku po fjord s obrázkem a „Ukaž na glóbu“), **🌍 Proč máme roční období?**

@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=1a3aa353';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=1a3aa353';
+import { h } from './dom.js?v=ef2daab0';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ef2daab0';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -49,6 +49,16 @@ export const OBJEVUJ = [
       ['🪐', 'Sluneční soustava', 'Merkur, Venuše, Jupiter, Saturn, Uran a Neptun.', 'planety'],
       ['🛰️', 'Vesmírná stanice ISS', 'Kde právě letí – živě.', 'iss'],
       ['📅', 'Vesmírný kalendář', 'Zatmění, meteorické roje a starty raket na rok dopředu.', 'vesmirnyKalendar'],
+      ['🧑‍🚀', 'Já ve vesmíru', 'Kolik bys vážil(a) a kolik by ti bylo let na jiných planetách.', 'jaVeVesmiru'],
+      ['🛰️', 'Voyager právě teď', 'Jak daleko jsou nejvzdálenější sondy – živé počítadlo.', 'voyager'],
+      ['👩‍🚀', 'Kdo je teď ve vesmíru', 'Astronauti na ISS a na čínské stanici právě teď.', 'astronauti'],
+      ['🔭', 'Můj deník pozorování', 'Zapiš, co jsi viděl(a) na noční obloze.', 'pozorovani'],
+      ['⚽', 'Kdyby Slunce byl míč', 'Jak malé jsou planety a jak strašně daleko.', 'meritkoVesmiru'],
+      ['☀️', 'Seřaď planety', 'Od Slunce až k Neptunu – zvládneš to?', 'poradiPlanet'],
+      ['✨', 'Kvíz souhvězdí', 'Poznáš Orion nebo Velký vůz podle tvaru?', 'kvizSouhvezdi'],
+      ['🌊', 'Příliv a odliv', 'Jak Měsíc hýbe mořem.', 'prilivOdliv'],
+      ['🕐', 'Sluneční hodiny', 'Stín, který ukazuje čas.', 'slunecniHodiny'],
+      ['🏆', 'Vesmírné rekordy', 'Nejteplejší planeta, nejvyšší hora, nejvzdálenější sonda…', 'vesmirneRekordy'],
     ],
   },
   {

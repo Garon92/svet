@@ -1778,3 +1778,21 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .letovy-formular { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
 .letovy-formular label { display: flex; gap: 6px; align-items: center; font-weight: 700; }
 .letovy-vysledek { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); line-height: 1.5; font-weight: 600; }
+
+/* ------------------------------------------------------------------ druhá stovka: vesmír (dávka 10) */
+.ja-vesmir { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.ja-vesmir th, .ja-vesmir td { padding: 6px 4px; border-bottom: 1px solid var(--cara); text-align: left; }
+.ja-vesmir thead th { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
+.voyager { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
+.voyager h3 { margin: 0 0 4px; }
+.voyager-km { font-size: calc(20px * var(--pismo)); color: var(--zluta); font-variant-numeric: tabular-nums; }
+.astronauti, .pozorovani, .vesmir-rekordy { list-style: none; padding: 0; display: grid; gap: 6px; }
+.astronauti li, .pozorovani li { padding: 6px 10px; border-radius: 10px; background: var(--panel-svetly); }
+.astronauti-pocet { font-weight: 700; background: none !important; }
+.vesmir-rekordy li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+.poradi-slunce { font-size: 40px; margin: 0; text-align: center; }
+.poradi-planet { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 22px; min-height: 30px; }
+.poradi-planet li { margin-right: 14px; font-weight: 700; }
+.kviz-souhvezdi path { fill: none; stroke: #8fb8ff; stroke-width: 2.5; stroke-linecap: round; }
+.kviz-souhvezdi circle { fill: #fff6c7; }
+.kviz-souhvezdi { background: #050a1c; border-radius: 12px; }

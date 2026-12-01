@@ -8,7 +8,8 @@ const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 // Klíče, které patří dítěti (pas, deník, kvízy, série, hry, lekce…). Ostatní (zvuky, písmo, mapa) jsou společné.
 export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-den',
   'globus-hry', 'globus-lekce', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-souboj-tipy', 'globus-vek',
-  'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita'];
+  'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita',
+  'globus-pozorovani'];
 const KLIC_PROFILY = 'globus-profily';
 export const IKONY_PROFILU = ['🦊', '🐻', '🐼', '🦁', '🐸', '🐵', '🦄', '🐙', '🐧', '🐢', '🚀', '⚽'];
 

@@ -3,8 +3,9 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=1a3aa353';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=1a3aa353';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ef2daab0';
+import { nactiAstronomy } from './nebe.js?v=ef2daab0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=ef2daab0';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
@@ -153,8 +154,16 @@ export class Obloha {
     this.aladin.addCatalog(this.objekty);
     this.hvezdy.addSources(data.hvezdy.map((x, i) => A.source(x.bod[0], x.bod[1], { n: x.n, typ: 'hvezda', i })));
     this.objekty.addSources(data.objekty.map((x, i) => A.source(x.bod[0], x.bod[1], { n: x.n, typ: 'objekt', i })));
+    // Planety a Měsíc tam, kde jsou na obloze právě teď (astronomy-engine v zařízení).
+    this.planety = A.catalog({
+      name: 'Planety', shape: 'circle', sourceSize: 20, color: '#ff9f6a', displayLabel: true, labelColumn: 'n',
+      labelColor: '#ffc6a6', labelFont: '700 13px system-ui, sans-serif',
+    });
+    this.aladin.addCatalog(this.planety);
+    this.obnovPlanety();
     this.aladin.on('objectClicked', (o) => {
       const d = o?.data;
+      if (d?.typ === 'planeta') return this.vyber({ n: d.n, bod: [d.ra, d.dec], fov: d.id === 'Moon' ? 3 : 1.5, druh: 'planeta', popis: d.popis }, 'objekt');
       if (d?.typ === 'hvezda') this.vyber(this.data.hvezdy[d.i], 'hvezda');
       else if (d?.typ === 'objekt') this.vyber(this.data.objekty[d.i], 'objekt');
       else if (d?.typ === 'souhvezdi') this.vyber(this.kartaSouhvezdi(this.data.souhvezdi[d.i]), 'objekt');
@@ -171,6 +180,26 @@ export class Obloha {
   }
 
   // Souhvězdí jako objekt pro kartu: postava, pověst, přiblížení na celé souhvězdí.
+  async obnovPlanety() {
+    try {
+      const Ast = await nactiAstronomy();
+      const t = new Date();
+      const pozor = new Ast.Observer(50.08, 14.42, 250);
+      const PL = [['Moon', '🌙 Měsíc', 'Měsíc – náš nejbližší soused. Teď je přesně tady na obloze.'], ['Mercury', '🪨 Merkur', 'Merkur je blízko Slunce, uvidíš ho jen nízko za soumraku.'],
+        ['Venus', '🌕 Venuše', 'Venuše – po Měsíci nejjasnější věc na noční obloze. Říká se jí Večernice nebo Jitřenka.'],
+        ['Mars', '🔴 Mars', 'Mars svítí načervenale – podle barvy ho na obloze poznáš.'], ['Jupiter', '🟠 Jupiter', 'Jupiter – jasný a klidně svítí. Dalekohledem uvidíš i jeho měsíce.'],
+        ['Saturn', '🪐 Saturn', 'Saturn – nažloutlý. Už malým dalekohledem jsou vidět prstence.'], ['Uranus', '🔵 Uran', 'Uran je tak slabý, že ho skoro neuvidíš.'],
+        ['Neptune', '🔷 Neptun', 'Neptun je pouhým okem neviditelný – jen dalekohledem.']];
+      this.planety.removeAll?.();
+      this.planety.addSources(PL.map(([id, n, popis]) => {
+        const eq = Ast.Equator(Ast.Body[id], t, pozor, true, true);
+        return A.source(eq.ra * 15, eq.dec, { n, typ: 'planeta', id, ra: eq.ra * 15, dec: eq.dec, popis });
+      }));
+    } catch (e) {
+      console.warn('planety na obloze', e);
+    }
+  }
+
   kartaSouhvezdi(s) {
     if (POVESTI[s.id]) this.api.onPovest?.(s.id);
     return { n: `${POSTAVY[s.id] || '✳️'} ${s.n.replace(/\u2005/g, ' ')}`, bod: s.bod, fov: 40, druh: 'souhvězdí', popis: POVESTI[s.id] || `Souhvězdí ${s.n.replace(/\u2005/g, ' ')} (latinsky ${s.la}).` };
