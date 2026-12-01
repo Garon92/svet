@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=19ba13b3';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=19ba13b3';
+import { h } from './dom.js?v=a6323071';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=a6323071';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -267,6 +267,19 @@ export const VYPRAVY = [
       { nadpis: 'USA – mléko a sušenky', bod: [-73.9787, 40.7587], zoom: 14, wiki: 'Rockefellerovo centrum', text: 'V USA nechávají děti Santovi na Štědrý večer mléko a sušenky. U Rockefellerova centra v New Yorku svítí obří vánoční strom.' },
       { nadpis: 'Austrálie – Vánoce v létě', bod: [151.2153, -33.8568], zoom: 11, wiki: 'Sydney', text: 'V Austrálii jsou Vánoce uprostřed léta! Spousta rodin jde na pláž, griluje a vánoční stromek stojí vedle slunečníku.' },
       { nadpis: 'Japonsko – svátek světel', bod: [139.69, 35.68], zoom: 10, wiki: 'Tokio', text: 'V Japonsku jsou Vánoce hlavně svátkem světel a dobrot: ulice září a mnoho rodin si dá smažené kuře a jahodový dort.' },
+    ],
+  },
+  {
+    id: 'cesty', nazev: 'Slavné cesty a průplavy', ikona: '🛳️', popis: 'Průplavy a úžiny, kterými plují lodě, nejdelší železnice světa, Route 66 i nejpomalejší rychlík v Alpách.',
+    kroky: [
+      { nadpis: 'Suezský průplav', bod: [32.35, 30.6], zoom: 8, wiki: 'Suezský průplav', text: 'Suezský průplav spojuje Středozemní a Rudé moře. Lodě z Evropy do Asie díky němu nemusí obeplouvat celou Afriku a ušetří tisíce kilometrů.' },
+      { nadpis: 'Bospor v Istanbulu', bod: [29.05, 41.1], zoom: 10, wiki: 'Bospor', text: 'Průliv Bospor protéká Istanbulem a dělí ho na evropskou a asijskou část. Přes vodu vedou mosty z jednoho světadílu na druhý.' },
+      { nadpis: 'Gibraltarský průliv', bod: [-5.6, 36.0], zoom: 8, wiki: 'Gibraltarský průliv', text: 'Gibraltarský průliv odděluje Evropu od Afriky – v nejužším místě má jen 14 km. Za jasného dne je z jednoho břehu vidět druhý.' },
+      { nadpis: 'Glacier Express', bod: [7.7491, 46.0207], zoom: 11, wiki: 'Glacier Express', text: 'Glacier Express je „nejpomalejší rychlík světa“. Ze Zermattu do St. Moritz jede Alpami asi osm hodin a přejede přes 290 mostů.' },
+      { nadpis: 'Transsibiřská magistrála', bod: [104.3, 52.29], zoom: 7, wiki: 'Transsibiřská magistrála', text: 'Nejdelší železnice světa vede z Moskvy do Vladivostoku – přes 9 000 km. Vlak jede skoro týden a cestou se sedmkrát posouvají hodinky.' },
+      { nadpis: 'Route 66', bod: [-111.65, 35.2], zoom: 9, wiki: 'Route 66', text: 'Silnice Route 66 vedla z Chicaga až do Los Angeles napříč celými USA. Dnes je to slavná cesta pro výletníky a motorkáře.' },
+      { nadpis: 'Panamský průplav', bod: [-79.69, 9.08], zoom: 10, wiki: 'Panamský průplav', text: 'Panamský průplav spojuje Atlantský a Tichý oceán. Zdymadla zvednou loď do jezera 26 metrů nad mořem a na druhé straně ji zase spustí dolů.' },
+      { nadpis: 'Panamerická dálnice', bod: [-77.5, 8.0], zoom: 7, wiki: 'Panamerická dálnice', text: 'Panamerická dálnice vede z Aljašky až na jih Argentiny. Jen tady, v pralese mezi Panamou a Kolumbií, chybí kus silnice – auta se musí převézt lodí.' },
     ],
   },
   {

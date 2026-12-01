@@ -188,7 +188,7 @@ export const mluviSe = () => podpora && (speechSynthesis.speaking || speechSynth
 // Přečte text (řetězec nebo části s jazykem) – nebo `casti`: už rozdělené věty kvůli zvýrazňování.
 // `onEnd` se zavolá po dočtení (i když čtení selže nebo se přeruší), `onVeta(i)` při začátku každé věty.
 // Vrací false, když číst nejde.
-export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo } = {}) {
+export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne = false } = {}) {
   if (!podpora || !hlasy.length) return false;
   // Promluvy: věta → česky upravený text a cizí slova zvlášť (s hlasem jejich jazyka).
   const promluvy = [];
@@ -210,7 +210,8 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo } = {}) {
     }
   }
   if (!promluvy.length) return false;
-  posledni = { obsah, casti };
+  // Krátká oznámení (nové razítko, uloženo…) se pro 🔁 Přečti znovu nepamatují – zopakuje se karta nebo otázka.
+  if (!docasne) posledni = { obsah, casti };
   ztlum();
   const id = ++poradi;
   if (tlacitko) {
@@ -359,7 +360,7 @@ export function tlacitkoCti(prvek, popis = 'Přečíst nahlas', { napis, uvod } 
 // V režimu „Čti mi nahlas“ přečíst samo (s malým zpožděním – víc věcí najednou = přečte se ta poslední).
 // `neprerusovat`: nečíst, když se zrovna čte něco jiného (oznámení přes rozečtenou kartu).
 let cekaniSam = null;
-export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod } = {}) {
+export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod, docasne = false } = {}) {
   if (!ctiNahlas() || !umiCesky()) return;
   clearTimeout(cekaniSam);
   cekaniSam = setTimeout(() => {
@@ -368,7 +369,7 @@ export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod
     if (el?.isConnected) ctiPrvek(el, { uvod: typeof uvod === 'function' ? uvod() : uvod });
     else {
       const t = typeof text === 'function' ? text() : text;
-      if (t && (!Array.isArray(t) || t.length)) mluv(t);
+      if (t && (!Array.isArray(t) || t.length)) mluv(t, { docasne });
     }
   }, zpozdeni);
 }
