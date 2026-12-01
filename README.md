@@ -163,8 +163,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **🚀 Do vesmíru – jedna cesta od Země ke galaxiím:** oddalování = dál od Země, přibližování = blíž k tomu, na co ukazuje
   prst nebo myš. Když se glóbus oddálí ještě víc (kolečkem, sevřením prstů nebo tlačítkem −), plynule se z něj stane
   Země s Měsícem (Měsíc má správnou fázi) a dál celá Sluneční soustava. Planety stojí tam, kde opravdu jsou (podle dnešního
-  data), a obíhají zrychleně – jde je zastavit, zrychlit nebo vrátit na dnešek. Vzdálenosti i velikosti jsou upravené, ať je
-  všechno vidět najednou. **Přiblížením k Slunci, planetě nebo Měsíci se na nich přistane** – kamera si těleso pod prstem
+  data), a obíhají zrychleně (zblízka pomaleji, ať jde Měsíc i planeta trefit) – jde je zastavit, zrychlit nebo vrátit na dnešek.
+  Vzdálenosti i velikosti jsou upravené, ať je všechno vidět najednou. **Přiblížením k Slunci, planetě nebo Měsíci se na nich přistane** – kamera si těleso pod prstem
   vezme za cíl, jede za ním a glóbus tělesa naváže na stejnou velikost (Slunce má zrnitý povrch se slunečními skvrnami);
   oddálením glóbu tělesa se zase odletí do vesmíru. Klepnutí ukáže povídání a fakta, tlačítko „Přistát“ funguje taky.
   Za Sluneční soustavou se Slunce zmenší do hvězdy a kolem se objeví **nejbližší hvězdy** (Proxima, Alfa Kentauri, Sirius…),

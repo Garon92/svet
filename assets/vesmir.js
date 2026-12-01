@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=555cdce8';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=555cdce8';
-import { PLANETY } from './planety.js?v=555cdce8';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=555cdce8';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2ac4104e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2ac4104e';
+import { PLANETY } from './planety.js?v=2ac4104e';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=2ac4104e';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -184,6 +184,13 @@ export class Vesmir {
     if (R) this.kd.s = Math.min(w, hgt) / 2 / R;
   }
 
+  // Zblízka čas plyne pomaleji: na celé soustavě 6 dní za sekundu, u Země a Měsíce asi půl dne (Měsíc oběhne
+  // za necelou minutu, ne za 4 sekundy), jinak by se na Měsíc ani na planetu nedalo trefit.
+  zpomaleni() {
+    if (this.rezim !== 'soustava' || !this.w) return 1;
+    return Math.max(0.03, Math.min(1, (this.sMin() * 6) / this.kam.s));
+  }
+
   // Měřítko (pixelů na jednotku kresby): celá soustava se vejde / Země s dráhou Měsíce přes většinu obrazovky.
   sMin() { return Math.min(this.w, this.h) / (2 * OKRAJ_SOUSTAVY); }
   sMax() { return (0.42 * Math.min(this.w, this.h)) / MESIC.vzdalenost; }
@@ -317,7 +324,7 @@ export class Vesmir {
     if (!this.otevreno) return;
     const dt = Math.min(0.1, (cas - this.posledni) / 1000);
     this.posledni = cas;
-    this.den += this.rychlost * dt;
+    this.den += this.rychlost * dt * this.zpomaleni();
     // Střed pohledu se posouvá plynule (když panel změní výšku, obraz neposkočí).
     const stred = this.stred();
     if (!this.c) this.c = stred;
@@ -645,8 +652,9 @@ export class Vesmir {
     return nej?.id || null;
   }
 
-  // novy = začátek přibližování (první otočení kolečkem po chvíli, nebo začátek sevření prstů).
-  zoom(faktor, kolem = null, novy = false) {
+  // novy = začátek přibližování (první otočení kolečkem po chvíli, nebo začátek sevření prstů);
+  // kolecko = kolečko myši nebo touchpad (prsty na iPadu jdou přesně za prsty, bez zrychlení).
+  zoom(faktor, kolem = null, novy = false, kolecko = false) {
     if (this.prechod) return;
     if (this.rezim === 'dal') {
       this.zoomDal(faktor, kolem, novy);
@@ -668,6 +676,8 @@ export class Vesmir {
     if (faktor < 1 && this.sleduj !== 'slunce' && s0 * faktor < this.sMin() * 2.2) this.chyt('slunce');
     const t = this.sleduj ? udaje(this.sleduj) : null;
     const min = Math.min(this.w, this.h);
+    // Kolečkem k tělesu rychleji: z celé soustavy je to k přistání přes stonásobné přiblížení.
+    if (kolecko && faktor > 1 && t) faktor **= 1.5;
     const s1 = Math.max(this.sMin() * 0.6, Math.min(Math.max(this.sMax() * 3, t ? (0.5 * min) / t.R : 0), s0 * faktor));
     if (t) {
       const p = this.poloha(this.sleduj);
@@ -944,7 +954,7 @@ export class Vesmir {
       kde = { x: e.offsetX, y: e.offsetY };
       // Řádky (Firefox) na pixely; sevření prstů na touchpadu (ctrlKey) dává malá čísla.
       const dy = (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * (e.ctrlKey ? 4 : 1);
-      this.zoom(Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0016), kde, novy);
+      this.zoom(Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0016), kde, novy, true);
     }, { passive: false });
     c.addEventListener('dblclick', (e) => this.zoom(2, { x: e.offsetX, y: e.offsetY }, true));
     window.addEventListener('resize', () => { if (this.otevreno) this.velikost(); });
