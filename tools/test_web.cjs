@@ -156,10 +156,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.goto(`${ADRESA}/#pohled=2.5/48/15`, OTEVRI);
     await cekejNaGlobus(page);
     // Rychlost startu: vypsat do logu (porovnání mezi verzemi); spadnout jen při opravdu dlouhém startu.
-    const nacteni = await page.evaluate(() => ({
-      skriptu: performance.getEntriesByType('resource').filter((e) => /\.m?js(\?|$)/.test(e.name)).length,
-      kB: Math.round(performance.getEntriesByType('resource').reduce((s, e) => s + (e.encodedBodySize || 0), 0) / 1024),
-    }));
+    // Rejstřík pro hledání se stahuje předem až 3 s po startu, když glóbus nic nedělá – na vytíženém stroji (pomalý
+    // start) by se jinak započítal do rozpočtu startu, i když ke startu nepatří.
+    const nacteni = await page.evaluate(() => {
+      const PREDEM = /(staty_popisky|mesta|priroda_popisky|reky_rejstrik|cesko_obce|cesko_casti)\.json/;
+      const zdroje = performance.getEntriesByType('resource').filter((e) => !(e.startTime > 2900 && PREDEM.test(e.name)));
+      return {
+        skriptu: zdroje.filter((e) => /\.m?js(\?|$)/.test(e.name)).length,
+        kB: Math.round(zdroje.reduce((s, e) => s + (e.encodedBodySize || 0), 0) / 1024),
+      };
+    });
     console.log(`  start glóbu ${((Date.now() - startNacteni) / 1000).toFixed(1)} s, skriptů ${nacteni.skriptu}, staženo ${nacteni.kB} kB`);
     ocekavej(Date.now() - startNacteni < 90_000, 'glóbus naběhne do 90 s (i v prohlížeči bez grafické karty)');
     // Rozpočet startu: kolik skriptů a dat se stáhne, než je glóbus vidět (hlídá, aby start nebobtnal).
@@ -3449,6 +3455,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return window.globus.omalovankaOk;
       });
       ocekavej(omal === true, 'omalovánka vlajek (Francie)');
+      // Omalovánka na papír: 6 prázdných vlajek s názvem státu a českými jmény barev.
+      await page.evaluate(() => document.querySelector('#omalovanka .omalovanka-tisk').click());
+      await cekejNa(page, 'omalovánka k tisku', () => window.globus.poslednaOmalovankaTisk?.contentDocument?.querySelectorAll('.vlajka').length === 6);
+      const papir = await page.evaluate(() => {
+        const d = window.globus.poslednaOmalovankaTisk.contentDocument;
+        const v = { jmena: [...d.querySelectorAll('.jmeno')].map((x) => x.textContent), barvy: d.querySelector('.barvy')?.textContent };
+        window.globus.poslednaOmalovankaTisk.remove();
+        return v;
+      });
+      ocekavej(papir.jmena.length === 6 && papir.jmena.every((j) => j && !/^[A-Z]{3}$/.test(j)) && /(bílá|černá|červená|oranžová|žlutá|zelená|modrá)/.test(papir.barvy || ''),
+        `omalovánka k tisku (${JSON.stringify(papir)})`);
       await page.evaluate(() => window.globus.akce.koloStesti());
       await page.waitForSelector('dialog#kolo-stesti[open] .kolo-dil', { timeout: 30_000 });
       await page.evaluate(() => [...document.querySelectorAll('#kolo-stesti button')].find((b) => /Zatočit/.test(b.textContent)).click());

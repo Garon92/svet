@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=545540dd';
-import { mluv } from './hlas.js?v=545540dd';
-import { oslava, zvuk } from './efekty.js?v=545540dd';
+import { h } from './dom.js?v=4274b490';
+import { mluv } from './hlas.js?v=4274b490';
+import { oslava, zvuk } from './efekty.js?v=4274b490';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -213,7 +213,32 @@ export const OMALOVANKY = [
   ['NLD', 'h', ['#ae1c28', '#ffffff', '#21468b']], ['RUS', 'h', ['#ffffff', '#0039a6', '#d52b1e']], ['BGR', 'h', ['#ffffff', '#00966e', '#d62612']],
   ['HUN', 'h', ['#cd2a3e', '#ffffff', '#436f4d']], ['EST', 'h', ['#0072ce', '#000000', '#ffffff']], ['LTU', 'h', ['#fdb913', '#006a44', '#c1272d']],
   ['AUT', 'h', ['#ed2939', '#ffffff', '#ed2939']], ['YEM', 'h', ['#ce1126', '#ffffff', '#000000']], ['GAB', 'h', ['#009e60', '#fcd116', '#3a75c4']],
+  ['ARM', 'h', ['#d90012', '#0033a0', '#f2a800']], ['TCD', 'v', ['#002664', '#fecb00', '#c60c30']], ['GIN', 'v', ['#ce1126', '#fcd116', '#009460']],
+  ['LUX', 'h', ['#ed2939', '#ffffff', '#00a1de']], ['SLE', 'h', ['#1eb53a', '#ffffff', '#0072c6']], ['PER', 'v', ['#d91023', '#ffffff', '#d91023']],
+  ['BOL', 'h', ['#d52b1e', '#f9e300', '#007934']],
 ];
+// Česká jména barev pro vytištěnou omalovánku (nejbližší barva podle odstínu).
+const JMENA_BAREV = [['#ffffff', 'bílá'], ['#000000', 'černá'], ['#d0102a', 'červená'], ['#f59a1a', 'oranžová'], ['#fcd116', 'žlutá'],
+  ['#009a49', 'zelená'], ['#0039a6', 'modrá'], ['#00a1de', 'světle modrá']];
+const jmenoBarvy = (hex) => {
+  const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+  const [r, g, b] = c(hex);
+  return JMENA_BAREV.map(([x, n]) => { const [r2, g2, b2] = c(x); return [Math.hypot(r - r2, g - g2, b - b2), n]; }).sort((a, z) => a[0] - z[0])[0][1];
+};
+
+// Omalovánka na papír: A4 se šesti prázdnými vlajkami (pruhy k vybarvení), pod každou název státu a barvy.
+export function tiskOmalovanek({ info }) {
+  const vyber = [...OMALOVANKY].sort(() => Math.random() - 0.5).slice(0, 6);
+  const vlajky = vyber.map(([id, smer, barvy]) => `<div class="kus"><div class="vlajka ${smer}">${barvy.map(() => '<div class="pruh"></div>').join('')}</div>`
+    + `<p class="jmeno">${esc(info[id]?.name || id)}</p><p class="barvy">${barvy.map(jmenoBarvy).join(' – ')}</p></div>`).join('');
+  return tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Vybarvi vlajky</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}h1{font-size:24px;margin:0 0 2mm}
+.uvod{margin:0 0 6mm;color:#444}.mrizka{display:grid;grid-template-columns:1fr 1fr;gap:9mm 12mm}.vlajka{display:flex;height:44mm;border:1.6px solid #000}
+.vlajka.v{flex-direction:row}.vlajka.h{flex-direction:column}.pruh{flex:1;border:0.8px solid #000}.jmeno{font-size:17px;font-weight:700;margin:2mm 0 0}
+.barvy{font-size:13px;color:#444;margin:1mm 0 0}.pata{margin-top:8mm;font-size:11px;color:#777}</style></head><body>
+<h1>🖍️ Vybarvi vlajky</h1><p class="uvod">Vybarvi pruhy podle barev pod vlajkou. Víš, kde ty státy leží? Najdi je na glóbu!</p>
+<div class="mrizka">${vlajky}</div><p class="pata">Glóbus – atlas světa česky</p></body></html>`);
+}
 const PALETA = ['#ffffff', '#000000', '#ce1126', '#ef4135', '#ff883e', '#f77f00', '#fcd116', '#fae042', '#ffce00', '#169b62', '#009246', '#14b53a', '#008751', '#00966e', '#436f4d', '#0055a4', '#002b7f', '#0039a6', '#21468b', '#0072ce', '#3a75c4'];
 const podobne = (a, b) => {
   const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
@@ -242,7 +267,8 @@ export function omalovanka({ info, stat = null }) {
   okno('omalovanka', '🖍️ Omalovánka vlajek', 'Pamatuješ si, jak vlajka vypadá?',
     h('div', { class: `omalovanka-vlajka ${smer === 'v' ? 'svisle' : 'vodorovne'}` }, ...pruhy), paleta,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: zkontroluj }, '✔ Hotovo'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => omalovanka({ info }) }, '↺ Jiná vlajka')), zprava);
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => omalovanka({ info }) }, '↺ Jiná vlajka'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni omalovanka-tisk', onclick: () => { if (window.globus) window.globus.poslednaOmalovankaTisk = tiskOmalovanek({ info }); } }, '🖨️ Vytisknout k vybarvení')), zprava);
   return { id, barvy, zkontroluj };
 }
 
