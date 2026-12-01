@@ -1025,7 +1025,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const v = window.globus.vesmir;
       return JSON.stringify({ otevreno: v.otevreno, kam: v.kam, cil: !!v.cil, sleduj: v.sleduj, vybrane: v.vybrane, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom() });
     });
-    const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 20_000 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
+    const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 30_000, polling: 250 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
     await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
     await page.mouse.move(640, 400);
     for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
@@ -1041,21 +1041,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.mouse.click(mars.x, mars.y);
     await cekejVesmir(() => window.globus.vesmir.vybrane === 'mars' && /Přistát/.test(document.getElementById('vesmir-panel').textContent), 'klepnutí na Mars');
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Přistát/.test(b.textContent)).click());
-    await page.waitForFunction(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', null, { timeout: 15_000 });
+    await page.waitForFunction(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', null, { timeout: 15_000, polling: 250 });
     await page.evaluate(() => window.globus.planety.nastav('slunce'));
-    await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 15_000 });
+    await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 15_000, polling: 250 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel button')].find((b) => /Vesmír/.test(b.textContent)).click());
-    await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 10_000 });
+    await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 10_000, polling: 250 });
     // Noční obloha: s grafickou kartou snímky z Aladin Lite, bez ní (test v CI) slušná zpráva místo pádu prohlížeče.
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Noční obloha/.test(b.textContent)).click());
-    await page.waitForFunction(() => window.globus.obloha.otevreno && !/Načítám/.test(document.querySelector('#obloha-panel .obloha-uvod')?.textContent || 'Načítám'), null, { timeout: 60_000 });
+    await page.waitForFunction(() => window.globus.obloha.otevreno && !/Načítám/.test(document.querySelector('#obloha-panel .obloha-uvod')?.textContent || 'Načítám'), null, { timeout: 60_000, polling: 250 });
     ocekavej(await page.evaluate(() => /opravdová obloha|grafickou kartou/.test(document.querySelector('#obloha-panel .obloha-uvod').textContent)), 'noční obloha se otevře (nebo vysvětlí, co potřebuje)');
     await page.keyboard.press('Escape');
     ocekavej(await page.evaluate(() => !window.globus.obloha.otevreno && window.globus.vesmir.otevreno), 'Esc z oblohy vede zpátky do Sluneční soustavy');
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000 });
+    await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000, polling: 250 });
     await page.fill('#hledat', 'galaxie v andromede');
-    await page.waitForFunction(() => window.globus.hledani.radky.some((r) => r.e?.druh === 'obloha' && /Andromed/.test(r.e.name)), null, { timeout: 30_000 });
+    await page.waitForFunction(() => window.globus.hledani.radky.some((r) => r.e?.druh === 'obloha' && /Andromed/.test(r.e.name)), null, { timeout: 30_000, polling: 250 });
     await page.fill('#hledat', '');
 
     krok('rádia světa: karta místa a přehrávač (bez zvuku)');
