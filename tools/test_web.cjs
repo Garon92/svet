@@ -838,6 +838,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         obrana.push(s.otazkaTed?.druh);
       }
       // Herní režim na počítači: z hlavičky jen řádek s logem, panel otázky začíná výš (MacBook Air bez rolování).
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const panel = document.getElementById('souboj');
       const rozlozeni = { hledani: getComputedStyle(document.querySelector('.hlavicka .hledani')).display, nahore: Math.round(panel.getBoundingClientRect().top),
         roluje: panel.scrollHeight > panel.clientHeight + 2 };
