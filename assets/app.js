@@ -1,35 +1,35 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=2ac4104e';
-import { Fotky, popisFotky } from './fotky.js?v=2ac4104e';
-import { ALIASY, Hledani } from './hledani.js?v=2ac4104e';
-import { Kviz, doOdkazu } from './kviz.js?v=2ac4104e';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=2ac4104e';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=2ac4104e';
-import { pozdravStatu } from './pozdravy.js?v=2ac4104e';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=2ac4104e';
-import { Pas } from './pas.js?v=2ac4104e';
-import { OtazkaDne } from './denni.js?v=2ac4104e';
-import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=2ac4104e';
-import { PLANETY, Planety } from './planety.js?v=2ac4104e';
-import { Souboj } from './souboj.js?v=2ac4104e';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=2ac4104e';
-import { LEKCE, Skola } from './skola.js?v=2ac4104e';
-import { ERY_PRAVEK, Pravek } from './pravek.js?v=2ac4104e';
-import { Radia, pocetRadii } from './radia.js?v=2ac4104e';
-import { Vesmir } from './vesmir.js?v=2ac4104e';
-import { Obloha } from './obloha.js?v=2ac4104e';
-import { vychodZapad, vyska } from './vyska.js?v=2ac4104e';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=2ac4104e';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=2ac4104e';
-import { Hry, SkladackaHra } from './hry.js?v=2ac4104e';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=2ac4104e';
-import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=2ac4104e';
-import { zvuk } from './efekty.js?v=2ac4104e';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=2ac4104e';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=2ac4104e';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=2ac4104e';
-import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2ac4104e';
+import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=21c395f4';
+import { Fotky, popisFotky } from './fotky.js?v=21c395f4';
+import { ALIASY, Hledani } from './hledani.js?v=21c395f4';
+import { Kviz, doOdkazu } from './kviz.js?v=21c395f4';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=21c395f4';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=21c395f4';
+import { pozdravStatu } from './pozdravy.js?v=21c395f4';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=21c395f4';
+import { Pas } from './pas.js?v=21c395f4';
+import { OtazkaDne } from './denni.js?v=21c395f4';
+import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=21c395f4';
+import { PLANETY, Planety } from './planety.js?v=21c395f4';
+import { Souboj } from './souboj.js?v=21c395f4';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=21c395f4';
+import { LEKCE, Skola } from './skola.js?v=21c395f4';
+import { ERY_PRAVEK, Pravek } from './pravek.js?v=21c395f4';
+import { Radia, pocetRadii } from './radia.js?v=21c395f4';
+import { Vesmir } from './vesmir.js?v=21c395f4';
+import { Obloha } from './obloha.js?v=21c395f4';
+import { vychodZapad, vyska } from './vyska.js?v=21c395f4';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=21c395f4';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=21c395f4';
+import { Hry, SkladackaHra } from './hry.js?v=21c395f4';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=21c395f4';
+import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=21c395f4';
+import { zvuk } from './efekty.js?v=21c395f4';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=21c395f4';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=21c395f4';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=21c395f4';
+import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=21c395f4';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -307,7 +307,17 @@ try {
     h('p', {}, 'Zkus aktuální Chrome, Firefox, Safari nebo Edge. Mapy ke stažení fungují i tak – tlačítko vlevo dole.')));
 }
 
-const ziva = map ? new ZivaZeme(map, { onIss: (iss) => aktualizujIss(iss) }) : null;
+const ziva = map ? new ZivaZeme(map, { onIss: (iss) => aktualizujIss(iss), onChyba: (nazev) => sluzbaNejde(nazev) }) : null;
+// Jedna hláška pro výpadky cizích služeb (bez internetu, nebo služba neodpovídá) – stejná všude, každá nejvýš jednou za minutu.
+const hlaseneVypadky = new Map();
+function sluzbaNejde(nazev) {
+  const ted = Date.now();
+  if (ted - (hlaseneVypadky.get(nazev) || 0) < 60_000) return;
+  hlaseneVypadky.set(nazev, ted);
+  zobrazStav(navigator.onLine === false
+    ? `📡 Bez internetu se ${nazev} nenačte. Glóbus, kvízy a hry fungují dál.`
+    : `📡 ${nazev} teď neodpovídá – zkus to za chvíli. Zbytek glóbu funguje dál.`, 6000);
+}
 
 if (map) {
   map.addControl(new maplibregl.AttributionControl({
@@ -2054,7 +2064,7 @@ async function nastavPocasi(zap) {
       });
     } catch (e) {
       console.warn('počasí', e);
-      zobrazStav('Počasí se teď nepodařilo načíst – zkontroluj připojení k internetu.', 5000);
+      sluzbaNejde('počasí (Open-Meteo)');
     }
   };
   await obnov();
@@ -2506,11 +2516,17 @@ if (map) {
 }
 
 // ---------------------------------------------------------------- vyhledávání
-const infoP = fetch(dataUrl('staty_info.json')).then((r) => r.json()).then((d) => {
+// Stahování začalo už v index.html (window.globusPredem) – tady se jen převezme.
+const predem = (soubor) => {
+  const p = window.globusPredem?.[soubor];
+  if (window.globusPredem) delete window.globusPredem[soubor];
+  return (p || Promise.reject()).then((r) => (r.ok ? r : fetch(dataUrl(soubor)))).catch(() => fetch(dataUrl(soubor)));
+};
+const infoP = predem('staty_info.json').then((r) => r.json()).then((d) => {
   stav.info = d;
   // Anglické názvy států (Germany, Japan…) přečte v textu anglický hlas, ne český.
   registrujCizi(Object.entries(d).filter(([id, x]) => x.stat && jinakAnglicky(id, x)).map(([id, x]) => anglicky(id, x)), 'en-GB');
-  return fetch(dataUrl('staty_popisky.json')).then((r) => r.json());
+  return predem('staty_popisky.json').then((r) => r.json());
 }).then((labels) => {
   for (const f of labels.features) if (stav.info[f.properties.id]) stav.info[f.properties.id].bod = f.geometry.coordinates;
 }).catch((e) => console.warn('staty_info', e));
@@ -2809,7 +2825,7 @@ function otevriTisk() {
   if (!map) return;
   zastavOtaceni();
   naDnesniZemi();
-  tiskP ||= import('./tisk.js?v=2ac4104e').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=21c395f4').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -3850,7 +3866,7 @@ const denik = new Denik({ map });
 // „Pro rodiče“ (otevírá se z pasu) se načte až při prvním použití.
 let rodiceP = null;
 function ukazRodice() {
-  rodiceP ||= import('./rodice.js?v=2ac4104e').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=21c395f4').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },

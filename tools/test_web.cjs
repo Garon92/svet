@@ -1028,6 +1028,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 30_000, polling: 250 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
     await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
+    // Sevření prstů na úplně oddáleném glóbu (dotykové události jako z iPadu) poletí do vesmíru, Esc zpátky.
+    await page.evaluate(async () => {
+      const map = window.globus.map;
+      map.jumpTo({ center: [15, 30], zoom: map.getMinZoom() });
+      const el = map.getCanvasContainer();
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dotek = (id, x) => new Touch({ identifier: id, target: el, clientX: x, clientY: cy, pageX: x, pageY: cy });
+      const posli = (typ, a, b) => el.dispatchEvent(new TouchEvent(typ, {
+        touches: typ === 'touchend' ? [] : [a, b], targetTouches: typ === 'touchend' ? [] : [a, b], changedTouches: [a, b], bubbles: true, cancelable: true,
+      }));
+      posli('touchstart', dotek(1, cx - 160), dotek(2, cx + 160));
+      for (let k = 1; k <= 6; k++) {
+        await new Promise((ok) => setTimeout(ok, 20));
+        posli('touchmove', dotek(1, cx - 160 + k * 20), dotek(2, cx + 160 - k * 20));
+      }
+      posli('touchend', dotek(1, cx - 40), dotek(2, cx + 40));
+    });
+    await cekejVesmir(() => window.globus.vesmir.otevreno, 'sevření prstů na oddáleném glóbu poletí do vesmíru');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000, polling: 250 });
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }));
     await page.mouse.move(640, 400);
     for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
       await page.mouse.wheel(0, 200);
@@ -1038,6 +1061,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Celá soustava se zastaveným časem a kolečkem přibližovat Mars: přistane se na něm samo (bez tlačítka).
     await page.evaluate(() => { const v = window.globus.vesmir; v.rychlost = 0; v.sleduj = null; v.letNaCelou(); });
     await cekejVesmir(() => !window.globus.vesmir.cil && window.globus.vesmir.ukazatele.has('mars'), 'přelet na celou soustavu');
+    // Tlačítko ＋ (malé děti bez gest) a sevření prstů ve vesmíru přiblíží.
+    const sPred = await page.evaluate(() => window.globus.vesmir.kam.s);
+    await page.click('#vesmir .vesmir-zoom-tlacitko[aria-label="Přiblížit"]');
+    await page.waitForFunction((s0) => window.globus.vesmir.kam.s > s0 * 1.5 && !window.globus.vesmir.zoomTlacitko, sPred, { timeout: 15_000, polling: 250 }).catch(() => null);
+    const sPoPlus = await page.evaluate(() => window.globus.vesmir.kam.s);
+    ocekavej(sPoPlus > sPred * 1.5, `tlačítko ＋ ve vesmíru přiblíží (${sPred.toFixed(1)} → ${sPoPlus.toFixed(1)})`);
+    await page.evaluate(() => {
+      const c = document.querySelector('#vesmir canvas');
+      const r = c.getBoundingClientRect();
+      const ev = (typ, id, x) => c.dispatchEvent(new PointerEvent(typ, { pointerId: id, pointerType: 'touch', isPrimary: id === 11, clientX: r.left + x, clientY: r.top + 260, bubbles: true }));
+      ev('pointerdown', 11, 560);
+      ev('pointerdown', 12, 620);
+      for (let k = 1; k <= 5; k++) { ev('pointermove', 11, 560 - k * 30); ev('pointermove', 12, 620 + k * 30); }
+      ev('pointerup', 11, 410);
+      ev('pointerup', 12, 770);
+    });
+    const sPoPrstech = await page.evaluate(() => window.globus.vesmir.kam.s);
+    ocekavej(sPoPrstech > sPoPlus * 1.5, `sevření prstů ve vesmíru přiblíží (${sPoPlus.toFixed(1)} → ${sPoPrstech.toFixed(1)})`);
+    await page.evaluate(() => { const v = window.globus.vesmir; v.sleduj = null; v.letNaCelou(); });
+    await cekejVesmir(() => !window.globus.vesmir.cil && window.globus.vesmir.ukazatele.has('mars'), 'zpátky na celou soustavu');
     const mars = await page.evaluate(() => { const v = window.globus.vesmir; return v.naObrazovku(v.poloha('mars')); });
     await page.mouse.move(mars.x, mars.y);
     for (let i = 0; i < 90 && (await page.evaluate(() => window.globus.vesmir.otevreno)); i++) await page.mouse.wheel(0, -120);

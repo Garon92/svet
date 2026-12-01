@@ -138,6 +138,28 @@ async function klikni(page, selektor, timeout = 15_000) {
     await page.waitForSelector('#pas[open] .pas-odznak', { timeout: 15_000 });
     await page.evaluate(() => document.querySelector('#pas').close());
 
+    krok('iPad: nic nepřetéká a panely jsou celé na obrazovce');
+    const rozlozeni = await page.evaluate(() => {
+      const vid = (el) => { const st = getComputedStyle(el); const r = el.getBoundingClientRect(); return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && !el.closest('[hidden]'); };
+      const mimo = [...document.querySelectorAll('.panel, dialog[open]')].filter(vid).filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+      }).map((el) => el.id || el.className);
+      return { pretekani: document.documentElement.scrollWidth > innerWidth + 1, mimo };
+    });
+    ocekavej(!rozlozeni.pretekani && !rozlozeni.mimo.length, `rozložení na iPadu: ${JSON.stringify(rozlozeni)}`);
+    if (mapa) {
+      krok('vesmír na iPadu: tlačítkem ＋ až k přistání na Zemi');
+      await page.evaluate(() => window.globus.vesmir.otevri({ od: 'zeme', polomer: 150 }));
+      await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.ukazatele.has('zeme'), null, { timeout: 30_000, polling: 250 });
+      await page.waitForTimeout(1600);
+      for (let i = 0; i < 12 && (await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
+        await page.$eval('#vesmir .vesmir-zoom-tlacitko[aria-label="Přiblížit"]', (b) => b.click());
+        await page.waitForTimeout(500);
+      }
+      ocekavej(await page.evaluate(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru')), 'tlačítkem ＋ se ve vesmíru přistane na Zemi');
+    }
+
     await page.waitForTimeout(500);
     ocekavej(!chyby.length, `bez chyb ve skriptech:\n  ${chyby.join('\n  ')}`);
     console.log('WebKit: vše v pořádku ✔');

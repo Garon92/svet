@@ -1,0 +1,37 @@
+# Jednou měsíčně: nový seznam rádií z Radio Browser (stanice mizí a mění adresy). Když se seznam změní,
+# uloží se a spustí se běžná kontrola a nasazení webu (nasazeni.yml) – nový seznam se tedy otestuje.
+name: Rádia – měsíční aktualizace
+
+on:
+  schedule:
+    - cron: '17 3 2 * *'   # druhý den v měsíci
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  radia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Stáhnout a ověřit stanice
+        run: python3 tools/build_radia.py --znovu
+      - name: Uložit a nasadit, když se seznam změnil
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/radia.json; then echo "Seznam rádií se nezměnil."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/radia.json
+          git commit -m "Rádia: měsíční aktualizace seznamu stanic"
+          git push
+          gh workflow run nasazeni.yml --ref main

@@ -1,0 +1,26 @@
+# Jednou týdně: odpovídají cizí služby, ze kterých glóbus bere data za běhu (dlaždice, fotky, počasí, rádia,
+# snímky oblohy…)? Když ne, kontrola skončí chybou a GitHub pošle e-mail – web sám výpadek ohlásí jednou
+# hláškou a funguje dál bez té služby.
+name: Kontrola zdrojů
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'   # každé pondělí ráno
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zdroje:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Odpovídají služby?
+        run: python3 tools/kontrola_zdroju.py

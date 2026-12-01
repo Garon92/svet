@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=2ac4104e';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=2ac4104e';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=2ac4104e';
-import { OBJEVUJ } from './objevuj.js?v=2ac4104e';
+import { h } from './dom.js?v=21c395f4';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=21c395f4';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=21c395f4';
+import { OBJEVUJ } from './objevuj.js?v=21c395f4';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01k';
+export const NOVINKY_ID = '2026-12-01l';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -31,6 +31,7 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['➕', 'Vesmír i bez gest', 'Kdo ještě neumí přibližovat dvěma prsty, má ve vesmíru i v dalekohledu vpravo tlačítka ＋ a −. Dvojité klepnutí na planetu přiblíží a zblízka je planeta ostřejší.', 'vesmir'],
   ['🌌', 'Cesta vesmírem až ke galaxiím', 'Oddaluj dál než Sluneční soustava: Slunce se zmenší do hvězdy a kolem se objeví nejbližší hvězdy, pak hvězdy noční oblohy, celá Mléčná dráha a další galaxie – ve skutečných vzdálenostech. Řada ikon v panelu ukazuje, kde právě jsi, a klepnutím tam přeletíš.', 'hvezdy'],
   ['🪐', 'Přistání přiblížením', 'Ve vesmíru se přibliž k planetě, Měsíci nebo Slunci (kolečkem nebo prsty) a přistaneš na nich. Oddálením zase odletíš zpátky do vesmíru.', 'vesmir'],
   ['🔭', 'Dalekohled', 'U hvězdy nebo galaxie klepni na „🔭 Podívej se dalekohledem“ a uvidíš ji na opravdových fotkách oblohy. „← Zpět“ tě vrátí tam, odkud jsi přišel.', 'obloha'],

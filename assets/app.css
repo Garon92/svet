@@ -1500,3 +1500,21 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 @media (max-width: 520px) {
   body:has(.cas-panel:not([hidden])) .radio-prehravac { display: none; }
 }
+
+/* ＋/− ve vesmíru a v dalekohledu (malé děti sevření prstů moc neumí). */
+.vesmir-zoom { position: absolute; right: var(--okraj); top: 42%; transform: translateY(-50%); z-index: 3; display: grid; gap: 8px; }
+.vesmir-zoom-tlacitko {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--cara); background: rgba(16, 24, 40, 0.82);
+  color: var(--text); font-size: 26px; font-weight: 600; line-height: 1; display: grid; place-items: center; cursor: pointer;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.vesmir-zoom-tlacitko:hover { border-color: var(--zluta); }
+.vesmir-zoom-tlacitko:active { transform: scale(0.94); }
+/* Sbalený panel vesmíru: hlavička a řada „kde jsem“ zůstanou. */
+#vesmir-panel.sbaleny > .vesmir-stupne { display: flex !important; }
+/* Malý displej: ve vesmíru a v dalekohledu jen hledání a logo – řádek nástrojů by zakryl půl vesmíru. */
+@media (max-width: 600px), (max-height: 600px) {
+  body.ve-vesmiru .hlavicka .nastroje, body.na-obloze .hlavicka .nastroje { display: none; }
+  body.ve-vesmiru .hlavicka, body.na-obloze .hlavicka { padding: 8px; gap: 6px; }
+  .vesmir-zoom { top: auto; bottom: calc(50% + 10px); transform: none; }
+}

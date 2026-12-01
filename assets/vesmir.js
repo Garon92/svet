@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2ac4104e';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2ac4104e';
-import { PLANETY } from './planety.js?v=2ac4104e';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=2ac4104e';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=21c395f4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=21c395f4';
+import { PLANETY } from './planety.js?v=21c395f4';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=21c395f4';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -114,7 +114,35 @@ export class Vesmir {
     this.hvezdy = null;
     this.ukazatele = new Map();
     this.ukazateleDal = new Map();
+    this.detaily = new Map(); // ostřejší mapa povrchu tělesa, ke kterému se letí
+    // ＋/− pro ty, kdo neumí sevření prstů (malé děti) nebo nemají kolečko.
+    this.el.append(h('div', { class: 'vesmir-zoom', role: 'group', 'aria-label': 'Přiblížení' },
+      h('button', { type: 'button', class: 'vesmir-zoom-tlacitko', 'aria-label': 'Přiblížit', title: 'Přiblížit', onclick: () => this.plynulyZoom(2) }, '+'),
+      h('button', { type: 'button', class: 'vesmir-zoom-tlacitko', 'aria-label': 'Oddálit', title: 'Oddálit', onclick: () => this.plynulyZoom(0.5) }, '−')));
     this.ovladani();
+  }
+
+  // Plynulé přiblížení tlačítkem: za čtvrt vteřiny podle času (i na pomalém tabletu), po krocích – přistání
+  // i přechody fungují jako u kolečka. Přelet nebo tah prstem ho ukončí (this.zoomTlacitko = null).
+  plynulyZoom(faktor) {
+    const trvani = 250;
+    const token = {};
+    this.zoomTlacitko = token;
+    const zacatek = performance.now();
+    let hotovo = 0;
+    const krok = (ted) => {
+      if (!this.otevreno || this.zoomTlacitko !== token) return;
+      const k = Math.min(1, (ted - zacatek) / trvani);
+      if (k > hotovo) {
+        this.zoom(faktor ** (k - hotovo), null, hotovo === 0, true);
+        hotovo = k;
+      }
+      if (k < 1 && this.zoomTlacitko === token) requestAnimationFrame(krok);
+      else if (this.zoomTlacitko === token) this.zoomTlacitko = null;
+    };
+    // Oddalování na kraji Sluneční soustavy chce dvě „otočení“ – tlačítko je jedno klepnutí.
+    if (faktor < 1 && this.rezim === 'soustava' && this.kam.s <= this.sMin() * 0.62) this.preslapnuti = 1;
+    requestAnimationFrame(krok);
   }
 
   // ------------------------------------------------------------------ otevření a zavření
@@ -156,6 +184,7 @@ export class Vesmir {
     this.api.onOtevreno?.(true);
     this.stupen = this.stupenTed();
     this.vykresliPanel();
+    if (!byloOtevreno && !obnov && Math.min(innerWidth, innerHeight) < 560) nastavSbaleni(this.panel, true);
     if (!obnov && !dal) ctiSam('Vesmír. Klepni na Slunce, planetu nebo Měsíc, nebo se přibliž.', { zpozdeni: 600 });
   }
 
@@ -165,6 +194,9 @@ export class Vesmir {
     this.el.hidden = true;
     this.panel.hidden = true;
     nastavSbaleni(this.panel, false);
+    // Nakreslené koule a podrobné mapy povrchu zabírají v tabletu desítky MB – při dalším otevření se udělají znovu.
+    this.sprity.clear();
+    this.detaily.clear();
     this.api.onOtevreno?.(false);
   }
 
@@ -206,8 +238,10 @@ export class Vesmir {
       merkur: 'assets/planety/merkur.webp', mars: 'assets/planety/mars.webp', jupiter: 'assets/planety/jupiter.webp',
       saturn: 'assets/planety/saturn.webp', uran: 'assets/planety/uran.webp', neptun: 'assets/planety/neptun.webp',
     };
+    this.obrazkyPovrchu = new Map();
     for (const [id, url] of Object.entries(soubory)) {
       const obr = new Image();
+      this.obrazkyPovrchu.set(id, obr);
       obr.onload = () => {
         // Zmenšená mapa povrchu stačí (koule má jen pár set pixelů).
         const c = platno(512, 256);
@@ -218,6 +252,19 @@ export class Vesmir {
       };
       obr.src = url;
     }
+  }
+
+  // Podrobná mapa povrchu (1024 × 512) pro těleso zblízka – načte se jednou, než se přistane.
+  detail(id) {
+    if (this.detaily.has(id)) return this.detaily.get(id);
+    const obr = this.obrazkyPovrchu?.get(id);
+    if (!obr?.complete || !obr.naturalWidth) return null;
+    const c = platno(1024, 512);
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(obr, 0, 0, 1024, 512);
+    const d = g.getImageData(0, 0, 1024, 512);
+    this.detaily.set(id, d);
+    return d;
   }
 
   // Obrázek Mléčné dráhy a povídání o hvězdách (z noční oblohy) – až když jsou potřeba.
@@ -238,13 +285,15 @@ export class Vesmir {
 
   // Koule tělesa (s pomalým otáčením). Venuše je zahalená mraky – kreslí se jako nažloutlá koule.
   sprite(teleso, px) {
-    const velikost = px > 300 ? 384 : px > 70 ? 256 : px > 26 ? 128 : 48;
-    const natoceni = teleso.id === 'slunce' ? performance.now() / 40_000 : teleso.id === 'mesic' ? 0 : performance.now() / 9000;
+    const detail = px > 420 ? this.detail(teleso.id) : null;
+    const velikost = detail && px > 700 ? 768 : detail ? 576 : px > 300 ? 384 : px > 70 ? 256 : px > 26 ? 128 : 48;
+    // Zblízka se koule neotáčí (velký obrázek by se překresloval trhaně a zbytečně by zatěžoval tablet).
+    const natoceni = velikost > 384 ? 0 : teleso.id === 'slunce' ? performance.now() / 40_000 : teleso.id === 'mesic' ? 0 : performance.now() / 9000;
     const klic = `${teleso.id}-${velikost}`;
     const ulozeny = this.sprity.get(klic);
     // Otáčení: nová koule nejvýš 8× za sekundu (a jen u větších), jinak stačí uložená.
-    if (ulozeny && (velikost < 128 || performance.now() - ulozeny.cas < (velikost > 256 ? 250 : 125))) return ulozeny.c;
-    const textura = this.textury.get(teleso.id);
+    if (ulozeny && (velikost < 128 || velikost > 384 || performance.now() - ulozeny.cas < (velikost > 256 ? 250 : 125))) return ulozeny.c;
+    const textura = detail || this.textury.get(teleso.id);
     const c = ulozeny?.c || platno(velikost, velikost);
     const g = c.getContext('2d');
     if (textura) g.putImageData(vykresliKouli(textura, velikost, natoceni), 0, 0);
@@ -604,6 +653,7 @@ export class Vesmir {
 
   // ------------------------------------------------------------------ kamera ve Sluneční soustavě
   letNa(id, s1 = null, trvani = 1200, pak = null) {
+    this.zoomTlacitko = null;
     this.cil = { id, x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: s1 ?? this.kam.s, od: performance.now(), trvani, pak };
     this.sleduj = id;
   }
@@ -707,6 +757,7 @@ export class Vesmir {
   }
 
   letNaCelou() {
+    this.zoomTlacitko = null;
     this.cil = { id: 'slunce', x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: this.sMin(), od: performance.now(), trvani: 1400 };
     this.sleduj = 'slunce';
   }
@@ -732,6 +783,7 @@ export class Vesmir {
   }
 
   letDal(x, y, R, trvani = 1400, pak = null) {
+    this.zoomTlacitko = null;
     const pul = Math.min(this.w, this.h) / 2;
     const s1 = pul / Math.max(R_MIN, Math.min(R_MAX, R));
     this.letD = { x0: this.kd.x, y0: this.kd.y, s0: this.kd.s, x1: x, y1: y, s1, od: performance.now(), trvani, pak };
@@ -886,7 +938,7 @@ export class Vesmir {
     let tah = null;
     let stipnuti = null;
     c.addEventListener('pointerdown', (e) => {
-      c.setPointerCapture(e.pointerId);
+      try { c.setPointerCapture(e.pointerId); } catch { /* prst už není (nebo umělá událost) */ }
       prsty.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (prsty.size === 1) {
         const k = this.rezim === 'dal' ? this.kd : this.kam;
@@ -894,6 +946,7 @@ export class Vesmir {
       }
       if (prsty.size === 2) {
         const [a, b] = [...prsty.values()];
+        this.zoomTlacitko = null;
         stipnuti = { d: Math.hypot(a.x - b.x, a.y - b.y), novy: true };
         tah = null;
       }
@@ -914,6 +967,7 @@ export class Vesmir {
         const dy = e.offsetY - tah.y;
         tah.pohyb = Math.max(tah.pohyb, Math.hypot(dx, dy));
         if (tah.pohyb > 6) {
+          this.zoomTlacitko = null;
           if (this.rezim === 'dal') {
             this.letD = null;
             this.kd.x = tah.kx - dx / this.kd.s;
@@ -927,7 +981,19 @@ export class Vesmir {
         }
       }
     });
+    let posledniTuk = null;
     const konec = (e) => {
+      if (tah && tah.pohyb <= 6 && prsty.size === 1 && !this.prechod && e.pointerType === 'touch') {
+        const ted = performance.now();
+        if (posledniTuk && ted - posledniTuk.t < 320 && Math.hypot(e.offsetX - posledniTuk.x, e.offsetY - posledniTuk.y) < 30) {
+          posledniTuk = null;
+          prsty.delete(e.pointerId);
+          tah = null;
+          this.zoom(2, { x: e.offsetX, y: e.offsetY }, true, true);
+          return;
+        }
+        posledniTuk = { t: ted, x: e.offsetX, y: e.offsetY };
+      }
       if (tah && tah.pohyb <= 6 && prsty.size === 1 && !this.prechod) {
         if (this.rezim === 'dal') {
           const id = this.zasahDal(e.offsetX, e.offsetY);
@@ -954,7 +1020,7 @@ export class Vesmir {
       kde = { x: e.offsetX, y: e.offsetY };
       // Řádky (Firefox) na pixely; sevření prstů na touchpadu (ctrlKey) dává malá čísla.
       const dy = (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * (e.ctrlKey ? 4 : 1);
-      this.zoom(Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0016), kde, novy, true);
+      this.zoom(Math.exp(-Math.max(-600, Math.min(600, dy)) * 0.0016), kde, novy, true);
     }, { passive: false });
     c.addEventListener('dblclick', (e) => this.zoom(2, { x: e.offsetX, y: e.offsetY }, true));
     window.addEventListener('resize', () => { if (this.otevreno) this.velikost(); });

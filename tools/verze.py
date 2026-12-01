@@ -7,9 +7,11 @@ aktualizaci mohla nová stránka potkat se starým skriptem. Při nasazení ho s
     python3 tools/verze.py
 """
 import hashlib
+import json
 import re
+import sys
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
@@ -71,6 +73,7 @@ def service_worker(v):
     vse += [url(p) for p in sorted((ROOT / 'data' / 'dino').glob('*.png'))]  # siluety dinosaurů
     vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
     vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.webp'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
+    velikosti(zaklad, vse)
     sw = ROOT / 'sw.js'
     text = sw.read_text()
     seznam = lambda xs: '[\n' + ''.join(f"  '{x}',\n" for x in xs) + ']'  # noqa: E731
@@ -79,6 +82,46 @@ def service_worker(v):
     novy = re.sub(r'const VSE = \[.*?\];', lambda m: f'const VSE = {seznam(vse)};', novy, flags=re.S)
     if novy != text:
         sw.write_text(novy)
+
+
+# Části „Uložit do zařízení“ (stejné dělení je v sw.js): mapy a data, pravěk, planety a vesmír, vlajky.
+def cast(u):
+    if u.startswith(('data/pravek/', 'data/dino/')):
+        return 'pravek'
+    if u.startswith('assets/planety/'):
+        return 'vesmir'
+    if u.startswith('data/vlajky/'):
+        return 'vlajky'
+    return 'data'
+
+
+# Kolik se do zařízení uloží (web to ukáže u „Uložit do zařízení“) – a hlídka: obří soubor zastaví nasazení,
+# ať se do tabletu omylem nestahují desítky MB.
+def velikosti(zaklad, vse):
+    def velikost(u):
+        p = ROOT / 'index.html' if u == './' else ROOT / unquote(u.split('?')[0])
+        return p.stat().st_size if p.is_file() else 0
+    obri = [f'{u} ({velikost(u) / 1e6:.1f} MB)' for u in zaklad + vse if velikost(u) > 6_000_000]
+    if obri:
+        sys.exit('Soubor je moc velký na uložení do zařízení (víc než 6 MB): ' + ', '.join(obri))
+    casti = {'zaklad': sum(velikost(u) for u in zaklad)}
+    for u in vse:
+        casti[cast(u)] = casti.get(cast(u), 0) + velikost(u)
+    celkem = sum(casti.values())
+    if celkem > 250_000_000:
+        sys.exit(f'Uložení do zařízení by mělo {celkem / 1e6:.0f} MB – víc než povolených 250 MB.')
+    print('Do zařízení: ' + ', '.join(f'{k} {v / 1e6:.1f} MB' for k, v in casti.items()) + f' (celkem {celkem / 1e6:.1f} MB)')
+    # Zaokrouhleno na 0,1 MB – drobné změny číslo nemění (a nemění se tím ani verze).
+    mb = json.dumps({k: round(v / 1e5) / 10 for k, v in casti.items()})
+    styl = ASSETS / 'styl.js'
+    text = styl.read_text()
+    radek = f'export const VELIKOST_OFFLINE = {mb};'
+    if 'export const VELIKOST_OFFLINE' in text:
+        novy = re.sub(r'export const VELIKOST_OFFLINE = \{[^}]*\};', radek, text)
+    else:
+        novy = re.sub(r"(export const VERZE_DAT = '[^']*';)", lambda m: f'{m[1]}\n// Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).\n{radek}', text)
+    if novy != text:
+        styl.write_text(novy)
 
 
 if __name__ == '__main__':

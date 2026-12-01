@@ -303,9 +303,10 @@ export function kresliDal(g, v) {
   const R = Math.min(v.w, v.h) / 2 / v.s;
   const slunce = naObr({ x: 0, y: 0 });
   // Mléčná dráha: zblízka slabá záře ramene, ve kterém jsme, zdálky celá Galaxie.
-  if (v.galaxie && R > 200) {
+  if (v.galaxie && R > 2500) {
+    // Zblízka by byl obrázek zvětšený do rozmazaných fleků – ukáže se až od pár tisíc světelných let.
     // Zdálky ji nahradí značka galaxie (prolnutí, ať se nekreslí dvakrát přes sebe).
-    g.globalAlpha = A * (0.25 + 0.75 * hladce(1500, 12_000, R)) * hladce(200, 900, R) * (1 - hladce(150_000, 500_000, R));
+    g.globalAlpha = A * hladce(2500, 10_000, R) * (1 - hladce(150_000, 500_000, R));
     if (GALAXIE_PX * GALAXIE_LY_PX * v.s > 60) mlecnaDraha(g, v, v.galaxie);
   }
   // Kruh vzdálenosti kolem Slunce (např. „10 světelných let“).

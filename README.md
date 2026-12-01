@@ -167,6 +167,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Vzdálenosti i velikosti jsou upravené, ať je všechno vidět najednou. **Přiblížením k Slunci, planetě nebo Měsíci se na nich přistane** – kamera si těleso pod prstem
   vezme za cíl, jede za ním a glóbus tělesa naváže na stejnou velikost (Slunce má zrnitý povrch se slunečními skvrnami);
   oddálením glóbu tělesa se zase odletí do vesmíru. Klepnutí ukáže povídání a fakta, tlačítko „Přistát“ funguje taky.
+  Kdo neumí sevření prstů, má vpravo tlačítka **＋/−** (i v dalekohledu); dvojité klepnutí prstem přiblíží k tělesu.
+  Zblízka se těleso kreslí z podrobnější mapy povrchu, po zavření vesmíru se nakreslené koule z paměti uvolní.
   Za Sluneční soustavou se Slunce zmenší do hvězdy a kolem se objeví **nejbližší hvězdy** (Proxima, Alfa Kentauri, Sirius…),
   dál **hvězdy noční oblohy** s hvězdokupami a mlhovinami, **Mléčná dráha** zeshora se značkou „Slunce – tady jsme“,
   **sousední galaxie** (Magellanova mračna, Andromeda) a **daleké galaxie** (M87, Sombrero, Vír…). Všechno leží
@@ -334,6 +336,14 @@ platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující st
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
+## Údržba
+
+- Jednou týdně GitHub Actions (`.github/workflows/zdroje.yml`) spustí `tools/kontrola_zdroju.py`: odpovídají cizí služby,
+  ze kterých glóbus bere data za běhu (satelit, výšky, Wikipedie, fotky, počasí, zemětřesení, ISS, rádia, snímky oblohy)?
+  Když ne, kontrola skončí chybou a přijde e-mail. Web sám výpadek ohlásí jednou stejnou hláškou a funguje dál.
+- Jednou měsíčně (`.github/workflows/radia.yml`) se znovu stáhne a ověří seznam rádií; když se změní, uloží se a web
+  projde běžnou kontrolou a nasazením.
+
 ## Zdroje a licence
 
 - Geografická data: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
@@ -348,7 +358,7 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
 - Časová pásma: tzdata (public domain) a Natural Earth.
 - Noční obloha: [Aladin Lite](https://aladin.cds.unistra.fr/) (CDS, Université de Strasbourg/CNRS, LGPL-3.0, licence
-  v `assets/vendor/aladin-lite/`); snímky oblohy přes HiPS z CDS – Mellinger Milky Way Panorama (© Axel Mellinger)
+  v `assets/vendor/aladin-lite/`; jediná úprava: vypnuté odesílání statistiky použití na server CDS – funkce `yg.log`); snímky oblohy přes HiPS z CDS – Mellinger Milky Way Panorama (© Axel Mellinger)
   a Digitized Sky Survey 2 (STScI/AURA, Caltech, Palomar, UK Schmidt). Čáry a české názvy souhvězdí:
   [d3-celestial](https://github.com/ofrohn/d3-celestial) (© Olaf Frohn, BSD 3-Clause). Polohy objektů: CDS Sesame/SIMBAD.
 - Země z vesmíru: NASA Blue Marble (volné dílo). Povrch Slunce je kresba (podle snímků sondy SDO), Mléčná dráha zeshora taky

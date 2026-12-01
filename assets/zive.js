@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=2ac4104e';
+import { dataUrl } from './styl.js?v=21c395f4';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -91,9 +91,10 @@ export function rocniObdobi(datum) {
 const casFmt = new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
 export class ZivaZeme {
-  constructor(map, { onIss } = {}) {
+  constructor(map, { onIss, onChyba } = {}) {
     this.map = map;
     this.onIss = onIss;
+    this.onChyba = onChyba; // výpadek služby → jedna hláška pro celý web
     this.zapnute = new Set();
     this.casovace = {};
     this.pasmaBody = null;
@@ -153,6 +154,7 @@ export class ZivaZeme {
       this.map.getSource('zemetreseni')?.setData(d);
     } catch (e) {
       console.warn('USGS', e);
+      this.onChyba?.('mapa zemětřesení (USGS)');
     }
   }
 
@@ -178,6 +180,7 @@ export class ZivaZeme {
       this.onIss?.(this.iss);
     } catch (e) {
       console.warn('ISS', e);
+      this.onChyba?.('poloha ISS');
     }
   }
 }
