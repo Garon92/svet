@@ -28,6 +28,10 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(200, { 'Content-Type': TYPY[path.extname(soubor)] || 'application/octet-stream' });
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
   fs.createReadStream(soubor).pipe(res);
 });
 
@@ -552,9 +556,33 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('tisk');
     await klikni(page, '#tisk-tlacitko');
     await page.waitForFunction(() => /popis|Slepá mapa|nic takového/.test(document.querySelector('#tisk-stav').textContent), null, { timeout: 60_000 });
+    // Stránka na šířku / na výšku: náhled se otočí.
+    const strana = await page.evaluate(() => {
+      const c = document.getElementById('tisk-nahled');
+      const volba = (k) => document.querySelector(`#tisk-volby input[name="tisk-strana"][value="${k}"]`);
+      volba('vyska').click();
+      const vyska = [c.width, c.height, c.classList.contains('na-vysku')];
+      volba('sirka').click();
+      return { vyska, sirka: [c.width, c.height, c.classList.contains('na-vysku')] };
+    });
+    ocekavej(strana.vyska.join() === '496,702,true' && strana.sirka.join() === '702,496,false', `tisk: A4 na výšku i na šířku (${JSON.stringify(strana)})`);
     // Hotové mapy ke stažení (modul se načte až teď).
     await page.evaluate(() => document.getElementById('tisk-hotove').click());
     await page.waitForSelector('#stahovani[open] .mapa-karta .tlacitko-stahnout', { timeout: 30_000 });
+    // Slepé a obrysové mapy jsou přesně na A4 (Jižní Amerika na výšku) a všechny soubory z katalogu existují.
+    await page.evaluate(() => [...document.querySelectorAll('#stahovani-zalozky button')].find((b) => /Jižní Amerika/.test(b.textContent)).click());
+    await cekejNa(page, 'mapy ke stažení: Jižní Amerika na výšku', () => [...document.querySelectorAll('#stahovani .mapa-karta.a4 .meta')].some((p) => /A4 na výšku/.test(p.textContent)));
+    const soubory = await page.evaluate(async () => {
+      const k = await fetch('mapy/katalog.json', { cache: 'no-store' }).then((r) => r.json());
+      const mapy = k.oblasti.flatMap((o) => o.mapy);
+      const a4 = mapy.filter((m) => /^A4/.test(m.format || ''));
+      const cesty = a4.flatMap((m) => [m.png, m.pdf, m.nahled, m.nahled_velky]).filter(Boolean);
+      const chybi = [];
+      await Promise.all(cesty.map((c) => fetch(c, { method: 'HEAD', cache: 'no-store' }).then((r) => { if (!r.ok) chybi.push(c); })));
+      return { a4: a4.length, pdf: a4.filter((m) => m.pdf).length, cesko: a4.filter((m) => m.png.includes('08_Cesko')).map((m) => m.format).join('|'), chybi };
+    });
+    ocekavej(soubory.a4 === 17 && soubory.pdf === 17 && soubory.cesko === 'A4 na šířku|A4 na šířku|A4 na šířku' && !soubory.chybi.length,
+      `mapy ke stažení: slepé mapy na A4 a všechny soubory (${JSON.stringify(soubory)})`);
     await page.evaluate(() => document.getElementById('stahovani').close());
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
@@ -2326,10 +2354,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const ram = window.globus.posledniTiskKraju;
         const d = ram.contentDocument;
         const v = { cesty: d.querySelectorAll('svg path').length, nazvy: d.querySelectorAll('ol li').length, ukoly: /Vybarvi/.test(d.body.textContent) };
+        // Každé číslo leží ve svém kraji (číslo Středočeského kraje dřív padalo do Prahy) a stránka je A4 na šířku.
+        const cesty = [...d.querySelectorAll('svg path')];
+        const bod = (t) => new DOMPoint(Number(t.getAttribute('x')), Number(t.getAttribute('y')));
+        const texty = [...d.querySelectorAll('svg text')];
+        v.veSvem = texty.filter((t, i) => cesty[i].isPointInFill(bod(t))).length;
+        v.dvaVPraze = cesty[0].isPointInFill(bod(texty[1]));
+        v.naSirku = [...d.querySelectorAll('style')].some((st) => /@page\{size:A4 landscape/.test(st.textContent));
         ram.remove();
         return v;
       });
-      ocekavej(kraje.cesty === 14 && kraje.nazvy === 14 && kraje.ukoly, `kraje Česka k vybarvení (${JSON.stringify(kraje)})`);
+      ocekavej(kraje.cesty === 14 && kraje.nazvy === 14 && kraje.ukoly && kraje.veSvem === 14 && !kraje.dvaVPraze && kraje.naSirku,
+        `kraje Česka k vybarvení (${JSON.stringify(kraje)})`);
 
       // Nové lekce a výpravy.
       await page.evaluate(() => document.getElementById('skola-tlacitko').click());

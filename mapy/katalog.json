@@ -17,7 +17,8 @@
      "nahled": "mapy/nahledy/01_Evropa_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/01_Evropa_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -32,7 +33,8 @@
      "nahled": "mapy/nahledy/01_Evropa_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/01_Evropa_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -47,7 +49,8 @@
      "nahled": "mapy/nahledy/01_Evropa_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/01_Evropa_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -62,37 +65,40 @@
      "nahled": "mapy/nahledy/01_Evropa_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/01_Evropa_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/01_Evropa/01_Evropa_05_slepa_mapa_v1.png",
-     "png_mb": 2.5,
-     "pdf": "mapy/01_Evropa/01_Evropa_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 2.5,
-     "nahled": "mapy/nahledy/01_Evropa_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/01_Evropa_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/01_Evropa/01_Evropa_05_slepa_mapa_v2.png",
+     "png_mb": 2.7,
+     "pdf": "mapy/01_Evropa/01_Evropa_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 2.7,
+     "nahled": "mapy/nahledy/01_Evropa_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/01_Evropa_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/01_Evropa/01_Evropa_06_obrysova_mapa_v1.png",
-     "png_mb": 2.0,
-     "pdf": "mapy/01_Evropa/01_Evropa_06_obrysova_mapa_v1_A4.pdf",
-     "pdf_mb": 2.0,
-     "nahled": "mapy/nahledy/01_Evropa_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/01_Evropa_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/01_Evropa/01_Evropa_06_obrysova_mapa_v2.png",
+     "png_mb": 2.1,
+     "pdf": "mapy/01_Evropa/01_Evropa_06_obrysova_mapa_v2_A4.pdf",
+     "pdf_mb": 2.1,
+     "nahled": "mapy/nahledy/01_Evropa_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/01_Evropa_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   },
@@ -113,7 +119,8 @@
      "nahled": "mapy/nahledy/02_Afrika_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/02_Afrika_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -128,7 +135,8 @@
      "nahled": "mapy/nahledy/02_Afrika_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/02_Afrika_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -143,7 +151,8 @@
      "nahled": "mapy/nahledy/02_Afrika_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/02_Afrika_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -158,37 +167,40 @@
      "nahled": "mapy/nahledy/02_Afrika_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/02_Afrika_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/02_Afrika/02_Afrika_05_slepa_mapa_v1.png",
-     "png_mb": 1.5,
-     "pdf": "mapy/02_Afrika/02_Afrika_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 1.5,
-     "nahled": "mapy/nahledy/02_Afrika_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/02_Afrika_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/02_Afrika/02_Afrika_05_slepa_mapa_v2.png",
+     "png_mb": 1.4,
+     "pdf": "mapy/02_Afrika/02_Afrika_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 1.4,
+     "nahled": "mapy/nahledy/02_Afrika_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/02_Afrika_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/02_Afrika/02_Afrika_06_obrysova_mapa_v1.png",
+     "verze": 2,
+     "png": "mapy/02_Afrika/02_Afrika_06_obrysova_mapa_v2.png",
      "png_mb": 1.1,
-     "pdf": "mapy/02_Afrika/02_Afrika_06_obrysova_mapa_v1_A4.pdf",
+     "pdf": "mapy/02_Afrika/02_Afrika_06_obrysova_mapa_v2_A4.pdf",
      "pdf_mb": 1.1,
-     "nahled": "mapy/nahledy/02_Afrika_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/02_Afrika_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "nahled": "mapy/nahledy/02_Afrika_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/02_Afrika_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   },
@@ -209,7 +221,8 @@
      "nahled": "mapy/nahledy/03_Asie_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/03_Asie_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -224,7 +237,8 @@
      "nahled": "mapy/nahledy/03_Asie_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/03_Asie_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -239,7 +253,8 @@
      "nahled": "mapy/nahledy/03_Asie_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/03_Asie_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -254,37 +269,40 @@
      "nahled": "mapy/nahledy/03_Asie_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/03_Asie_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/03_Asie/03_Asie_05_slepa_mapa_v1.png",
-     "png_mb": 3.0,
-     "pdf": "mapy/03_Asie/03_Asie_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 3.0,
-     "nahled": "mapy/nahledy/03_Asie_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/03_Asie_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/03_Asie/03_Asie_05_slepa_mapa_v2.png",
+     "png_mb": 3.1,
+     "pdf": "mapy/03_Asie/03_Asie_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 3.1,
+     "nahled": "mapy/nahledy/03_Asie_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/03_Asie_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/03_Asie/03_Asie_06_obrysova_mapa_v1.png",
-     "png_mb": 2.4,
-     "pdf": "mapy/03_Asie/03_Asie_06_obrysova_mapa_v1_A4.pdf",
-     "pdf_mb": 2.4,
-     "nahled": "mapy/nahledy/03_Asie_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/03_Asie_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/03_Asie/03_Asie_06_obrysova_mapa_v2.png",
+     "png_mb": 2.5,
+     "pdf": "mapy/03_Asie/03_Asie_06_obrysova_mapa_v2_A4.pdf",
+     "pdf_mb": 2.5,
+     "nahled": "mapy/nahledy/03_Asie_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/03_Asie_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   },
@@ -305,7 +323,8 @@
      "nahled": "mapy/nahledy/04_Severni_Amerika_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/04_Severni_Amerika_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -320,7 +339,8 @@
      "nahled": "mapy/nahledy/04_Severni_Amerika_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/04_Severni_Amerika_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -335,7 +355,8 @@
      "nahled": "mapy/nahledy/04_Severni_Amerika_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/04_Severni_Amerika_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -350,37 +371,40 @@
      "nahled": "mapy/nahledy/04_Severni_Amerika_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/04_Severni_Amerika_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v1.png",
-     "png_mb": 2.3,
-     "pdf": "mapy/04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 2.3,
-     "nahled": "mapy/nahledy/04_Severni_Amerika_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/04_Severni_Amerika_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v2.png",
+     "png_mb": 2.8,
+     "pdf": "mapy/04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 2.8,
+     "nahled": "mapy/nahledy/04_Severni_Amerika_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/04_Severni_Amerika_05_slepa_mapa_v2_v.jpg",
+     "px": "2480 × 3508",
+     "dpi": 300,
+     "format": "A4 na výšku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v1.png",
-     "png_mb": 1.9,
-     "pdf": "mapy/04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v1_A4.pdf",
-     "pdf_mb": 1.9,
-     "nahled": "mapy/nahledy/04_Severni_Amerika_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/04_Severni_Amerika_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v2.png",
+     "png_mb": 2.2,
+     "pdf": "mapy/04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v2_A4.pdf",
+     "pdf_mb": 2.2,
+     "nahled": "mapy/nahledy/04_Severni_Amerika_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/04_Severni_Amerika_06_obrysova_mapa_v2_v.jpg",
+     "px": "2480 × 3508",
+     "dpi": 300,
+     "format": "A4 na výšku"
     }
    ]
   },
@@ -401,7 +425,8 @@
      "nahled": "mapy/nahledy/05_Jizni_Amerika_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -416,7 +441,8 @@
      "nahled": "mapy/nahledy/05_Jizni_Amerika_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -431,7 +457,8 @@
      "nahled": "mapy/nahledy/05_Jizni_Amerika_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -446,37 +473,40 @@
      "nahled": "mapy/nahledy/05_Jizni_Amerika_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v1.png",
-     "png_mb": 1.2,
-     "pdf": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 1.2,
-     "nahled": "mapy/nahledy/05_Jizni_Amerika_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v2.png",
+     "png_mb": 1.3,
+     "pdf": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 1.3,
+     "nahled": "mapy/nahledy/05_Jizni_Amerika_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_05_slepa_mapa_v2_v.jpg",
+     "px": "2480 × 3508",
+     "dpi": 300,
+     "format": "A4 na výšku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v1.png",
-     "png_mb": 1.0,
-     "pdf": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v1_A4.pdf",
-     "pdf_mb": 1.0,
-     "nahled": "mapy/nahledy/05_Jizni_Amerika_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v2.png",
+     "png_mb": 0.9,
+     "pdf": "mapy/05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v2_A4.pdf",
+     "pdf_mb": 0.9,
+     "nahled": "mapy/nahledy/05_Jizni_Amerika_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/05_Jizni_Amerika_06_obrysova_mapa_v2_v.jpg",
+     "px": "2480 × 3508",
+     "dpi": 300,
+     "format": "A4 na výšku"
     }
    ]
   },
@@ -497,7 +527,8 @@
      "nahled": "mapy/nahledy/06_Australie_a_Oceanie_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -512,7 +543,8 @@
      "nahled": "mapy/nahledy/06_Australie_a_Oceanie_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -527,7 +559,8 @@
      "nahled": "mapy/nahledy/06_Australie_a_Oceanie_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -542,37 +575,40 @@
      "nahled": "mapy/nahledy/06_Australie_a_Oceanie_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v1.png",
-     "png_mb": 1.4,
-     "pdf": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 1.4,
-     "nahled": "mapy/nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v2.png",
+     "png_mb": 1.2,
+     "pdf": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 1.2,
+     "nahled": "mapy/nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v1.png",
-     "png_mb": 1.2,
-     "pdf": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v1_A4.pdf",
-     "pdf_mb": 1.2,
-     "nahled": "mapy/nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v2.png",
+     "png_mb": 1.0,
+     "pdf": "mapy/06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v2_A4.pdf",
+     "pdf_mb": 1.0,
+     "nahled": "mapy/nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   },
@@ -593,7 +629,8 @@
      "nahled": "mapy/nahledy/07_Cely_svet_01_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/07_Cely_svet_01_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "02",
@@ -608,7 +645,8 @@
      "nahled": "mapy/nahledy/07_Cely_svet_02_vlajkova_mapa_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/07_Cely_svet_02_vlajkova_mapa_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "03",
@@ -623,7 +661,8 @@
      "nahled": "mapy/nahledy/07_Cely_svet_03_kolaz_v1_m.jpg",
      "nahled_velky": "mapy/nahledy/07_Cely_svet_03_kolaz_v1_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "04",
@@ -638,37 +677,40 @@
      "nahled": "mapy/nahledy/07_Cely_svet_04_mapa_hory_a_stromy_v2_m.jpg",
      "nahled_velky": "mapy/nahledy/07_Cely_svet_04_mapa_hory_a_stromy_v2_v.jpg",
      "px": "3600 × 2400",
-     "dpi": 300
+     "dpi": 300,
+     "format": "3 : 2"
     },
     {
      "cislo": "05",
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Hranice, řeky, jezera a tečky hlavních měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/07_Cely_svet/07_Cely_svet_05_slepa_mapa_v1.png",
+     "verze": 2,
+     "png": "mapy/07_Cely_svet/07_Cely_svet_05_slepa_mapa_v2.png",
      "png_mb": 1.8,
-     "pdf": "mapy/07_Cely_svet/07_Cely_svet_05_slepa_mapa_v1_A4.pdf",
+     "pdf": "mapy/07_Cely_svet/07_Cely_svet_05_slepa_mapa_v2_A4.pdf",
      "pdf_mb": 1.8,
-     "nahled": "mapy/nahledy/07_Cely_svet_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/07_Cely_svet_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "nahled": "mapy/nahledy/07_Cely_svet_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/07_Cely_svet_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy států a pobřeží – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v1.png",
+     "verze": 2,
+     "png": "mapy/07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v2.png",
      "png_mb": 1.5,
-     "pdf": "mapy/07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v1_A4.pdf",
+     "pdf": "mapy/07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v2_A4.pdf",
      "pdf_mb": 1.5,
-     "nahled": "mapy/nahledy/07_Cely_svet_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/07_Cely_svet_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "nahled": "mapy/nahledy/07_Cely_svet_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/07_Cely_svet_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   },
@@ -681,45 +723,48 @@
      "druh": "slepa_mapa",
      "nazev": "Slepá mapa",
      "popis": "Kraje, řeky, nádrže a tečky krajských měst – bez názvů.",
-     "verze": 1,
-     "png": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v1.png",
-     "png_mb": 1.2,
-     "pdf": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v1_A4.pdf",
-     "pdf_mb": 1.2,
-     "nahled": "mapy/nahledy/08_Cesko_05_slepa_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/08_Cesko_05_slepa_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v2.png",
+     "png_mb": 1.3,
+     "pdf": "mapy/08_Cesko/08_Cesko_05_slepa_mapa_v2_A4.pdf",
+     "pdf_mb": 1.3,
+     "nahled": "mapy/nahledy/08_Cesko_05_slepa_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_05_slepa_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "06",
      "druh": "obrysova_mapa",
      "nazev": "Obrysová mapa",
      "popis": "Jen obrysy krajů – k vybarvení.",
-     "verze": 1,
-     "png": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v1.png",
+     "verze": 2,
+     "png": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v2.png",
      "png_mb": 0.7,
-     "pdf": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v1_A4.pdf",
+     "pdf": "mapy/08_Cesko/08_Cesko_06_obrysova_mapa_v2_A4.pdf",
      "pdf_mb": 0.7,
-     "nahled": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "nahled": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_06_obrysova_mapa_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     },
     {
      "cislo": "07",
      "druh": "slepa_mapa_vyskova",
      "nazev": "Slepá mapa s výškami",
      "popis": "Barvy podle nadmořské výšky, řeky a nádrže – k učení hor a nížin.",
-     "verze": 1,
-     "png": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v1.png",
-     "png_mb": 3.7,
-     "pdf": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v1_A4.pdf",
-     "pdf_mb": 3.7,
-     "nahled": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v1_m.jpg",
-     "nahled_velky": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v1_v.jpg",
-     "px": "3600 × 2400",
-     "dpi": 300
+     "verze": 2,
+     "png": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v2.png",
+     "png_mb": 4.3,
+     "pdf": "mapy/08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v2_A4.pdf",
+     "pdf_mb": 4.3,
+     "nahled": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v2_m.jpg",
+     "nahled_velky": "mapy/nahledy/08_Cesko_07_slepa_mapa_vyskova_v2_v.jpg",
+     "px": "3508 × 2480",
+     "dpi": 300,
+     "format": "A4 na šířku"
     }
    ]
   }

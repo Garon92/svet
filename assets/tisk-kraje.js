@@ -1,6 +1,47 @@
 // Slepá mapa krajů Česka k vybarvení (na tisk): obrysy krajů s čísly, seznam krajů a úkoly k vybarvení.
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+// Bod uvnitř kraje co nejdál od jeho hranic (jako polylabel): číslo nepadne mimo kraj ani do „díry“
+// – Středočeský kraj obklopuje Prahu a jeho průměrný bod leží právě v Praze.
+function bodUvnitr(rings) {
+  // Na hledání stačí řidší obrys (rychlost na starších iPadech).
+  const ridke = rings.map((r) => r.filter((_, i) => i % Math.max(1, Math.ceil(r.length / 300)) === 0));
+  const vzdalenost = (px, py) => {
+    let uvnitr = false;
+    let min = Infinity;
+    for (const r of ridke) {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [ax, ay] = r[i];
+        const [bx, by] = r[j];
+        if ((ay > py) !== (by > py) && px < ((bx - ax) * (py - ay)) / (by - ay) + ax) uvnitr = !uvnitr;
+        const dx = bx - ax;
+        const dy = by - ay;
+        const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+        min = Math.min(min, (ax + t * dx - px) ** 2 + (ay + t * dy - py) ** 2);
+      }
+    }
+    return (uvnitr ? 1 : -1) * Math.sqrt(min);
+  };
+  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of rings[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  let nej = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, d: -Infinity };
+  let [rx, ry] = [(x1 - x0) / 2, (y1 - y0) / 2];
+  for (let kolo = 0; kolo < 3; kolo++) {
+    const [cx, cy] = [nej.x, nej.y];
+    for (let i = 0; i <= 20; i++) {
+      for (let j = 0; j <= 20; j++) {
+        const x = cx - rx + (rx * i) / 10;
+        const y = cy - ry + (ry * j) / 10;
+        const d = vzdalenost(x, y);
+        if (d > nej.d) nej = { x, y, d };
+      }
+    }
+    rx /= 5;
+    ry /= 5;
+  }
+  return [nej.x, nej.y];
+}
+
 export function svgKraju(features, sirka = 760) {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   const k = Math.cos((49.8 * Math.PI) / 180);
@@ -9,27 +50,42 @@ export function svgKraju(features, sirka = 760) {
   for (const p of polygony) for (const poly of p) for (const [lng, lat] of poly[0]) { const [x, y] = proj([lng, lat]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const m = sirka / (x1 - x0);
   const vyska = (y1 - y0) * m;
-  const xy = (b) => { const [x, y] = proj(b); return [((x - x0) * m).toFixed(1), ((y - y0) * m).toFixed(1)]; };
+  const xy = (b) => { const [x, y] = proj(b); return [(x - x0) * m, (y - y0) * m]; };
   const cesty = polygony.map((p, i) => {
-    const d = p.map((poly) => poly.map((ring) => `M${ring.map((b) => xy(b).join(',')).join('L')}Z`).join('')).join('');
-    // Číslo kraje do středu největšího kousku.
-    const ring = p.reduce((a, b) => (b[0].length > a[0].length ? b : a))[0];
-    const sx = ring.reduce((s, b) => s + b[0], 0) / ring.length;
-    const sy = ring.reduce((s, b) => s + b[1], 0) / ring.length;
-    const [cx, cy] = xy([sx, sy]);
-    return `<path d="${d}" fill="#fff" stroke="#222" stroke-width="1.6"/><text x="${cx}" y="${cy}" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="middle">${i + 1}</text>`;
+    const d = p.map((poly) => poly.map((ring) => `M${ring.map((b) => xy(b).map((v) => v.toFixed(1)).join(',')).join('L')}Z`).join('')).join('');
+    // Číslo kraje do největšího kousku, tam kde je od hranic nejvíc místa.
+    const poly = p.reduce((a, b) => (b[0].length > a[0].length ? b : a));
+    const [cx, cy] = bodUvnitr(poly.map((ring) => ring.map(xy)));
+    // evenodd: díra (Praha uvnitř Středočeského kraje) zůstane dírou a nezakryje Prahu.
+    return `<path d="${d}" fill="#fff" fill-rule="evenodd" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/>`
+      + `<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="central" `
+      + `stroke="#fff" stroke-width="4" paint-order="stroke">${i + 1}</text>`;
   }).join('');
   return `<svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${cesty}</svg>`;
 }
 
+// Stránka k tisku: A4 na šířku, mapa co největší (prohlížeč nepřidá vlastní okraj ani záhlaví, odsazení 6 mm
+// je naše). Strop výšky mapy drží všechno na jedné stránce, i když prohlížeč vyhodnotí tisk jako na výšku
+// (Chromium to dělá ještě před @page) – na výšku (starší Safari) je mapa přes celou šířku.
 export function htmlKraju(features) {
-  const nazvy = features.map((f, i) => `<li>${i + 1}. ${esc(f.properties.nazev || f.properties.name || f.properties.n || '')}</li>`).join('');
+  const nazvy = features.map((f, i) => `<li><b>${i + 1}.</b> ${esc(f.properties.nazev || f.properties.name || f.properties.n || '')}</li>`).join('');
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Kraje Česka k vybarvení</title><style>
-body{font-family:system-ui,sans-serif;margin:14mm;color:#111}h1{margin:0 0 6px;font-size:22px}ol{columns:2;font-size:14px;padding-left:18px;list-style:none}
-.ukoly{font-size:14px;line-height:1.7}.jmeno{border-bottom:1px solid #999;width:60%;padding-bottom:4px;margin:10px 0}</style></head><body>
-<h1>🗺️ Kraje Česka k vybarvení</h1><p class="jmeno">Jméno:</p>${svgKraju(features)}<ul style="list-style:none;padding:0">${''}</ul><ol>${nazvy}</ol>
-<div class="ukoly"><strong>Úkoly:</strong><br>☐ Vybarvi modře kraj, kde bydlíš.<br>☐ Vybarvi červeně Prahu.<br>☐ Vybarvi zeleně kraje, které sousedí s Polskem.<br>
-☐ Vybarvi žlutě kraj se Sněžkou.<br>☐ Napiš ke každému kraji jeho krajské město.</div><p style="font-size:11px;color:#666">Glóbus – atlas světa česky</p></body></html>`;
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,sans-serif;color:#111;padding:6mm;display:flex;flex-direction:column;gap:2.5mm}
+.hlava{display:flex;align-items:flex-end;gap:10mm}h1{margin:0;font-size:21px;white-space:nowrap}
+.jmeno{flex:1;margin:0;border-bottom:1px solid #999;padding-bottom:2px;font-size:13px}
+.mapa svg{display:block;width:100%;height:auto;max-height:150mm}
+.pata{display:grid;grid-template-columns:3fr 2fr;gap:8mm;font-size:12px;line-height:1.35}
+.pata ol{columns:3 40mm;column-gap:5mm;margin:0;padding:0;list-style:none}.pata li{break-inside:avoid}.ukoly{margin:0}
+.zdroj{margin:0;font-size:9px;color:#777}
+@media print and (orientation:landscape){body{height:208mm}.mapa{flex:1 1 0;min-height:0}.mapa svg{height:100%;max-height:none}}
+</style></head><body>
+<div class="hlava"><h1>🗺️ Kraje Česka k vybarvení</h1><p class="jmeno">Jméno:</p></div>
+<div class="mapa">${svgKraju(features)}</div>
+<div class="pata"><ol>${nazvy}</ol><p class="ukoly"><strong>Úkoly:</strong><br>☐ Vybarvi modře kraj, kde bydlíš.<br>☐ Vybarvi červeně Prahu.<br>
+☐ Vybarvi zeleně kraje, které sousedí s Polskem.<br>☐ Vybarvi žlutě kraj se Sněžkou.<br>☐ Napiš ke každému kraji jeho krajské město.</p></div>
+<p class="zdroj">Glóbus – atlas světa česky · hranice krajů © přispěvatelé OpenStreetMap</p></body></html>`;
 }
 
 export function tiskniKraje(features) {

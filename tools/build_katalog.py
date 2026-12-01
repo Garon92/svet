@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Projde složku mapy/, vytvoří náhledy a katalog mapy/katalog.json pro web.
 
-Novou mapu přidáš tak, že PNG (ideálně 3600 × 2400 px, 300 DPI) uložíš do
-složky oblasti, např. mapy/01_Evropa/01_Evropa_07_neco_v1.png, a spustíš:
+Novou mapu přidáš tak, že PNG (300 DPI; plakát 3600 × 2400 px, nebo přesně A4 3508 × 2480 px)
+uložíš do složky oblasti, např. mapy/01_Evropa/01_Evropa_07_neco_v1.png, a spustíš:
     python3 tools/build_katalog.py
-Volitelné PDF pro A4 se jmenuje stejně, jen s příponou _A4.pdf.
+Volitelné PDF pro A4 se jmenuje stejně, jen s příponou _A4.pdf. Formát (A4 na šířku / na výšku, 3 : 2)
+se pozná z rozměrů obrázku.
 """
 import json
 import re
@@ -37,6 +38,17 @@ DRUHY_OBLAST = {
         'obrysova_mapa': ('Obrysová mapa', 'Jen obrysy krajů – k vybarvení.'),
     },
 }
+def format_mapy(w, h):
+    """Jak je obrázek velký na papír: přesně A4 (na šířku / na výšku), nebo plakát 3 : 2."""
+    if abs(w / h - 297 / 210) < 0.01:
+        return 'A4 na šířku'
+    if abs(h / w - 297 / 210) < 0.01:
+        return 'A4 na výšku'
+    if abs(w / h - 1.5) < 0.01:
+        return '3 : 2'
+    return f'{w} : {h}'
+
+
 PATTERN = re.compile(r'^(?P<folder>\d\d_[A-Za-z_]+?)_(?P<num>\d\d)_(?P<druh>[a-z_]+?)_v(?P<ver>\d+)$')
 
 
@@ -59,9 +71,9 @@ def main():
                 if not small.exists() or small.stat().st_mtime < png.stat().st_mtime:
                     rgb = im.convert('RGB')
                     v = rgb.copy()
-                    v.thumbnail((1500, 1000), Image.LANCZOS)
+                    v.thumbnail((1500, 1500) if w < 1.45 * h else (1500, 1000), Image.LANCZOS)
                     v.save(big, quality=82, optimize=True, progressive=True)
-                    rgb.thumbnail((480, 320), Image.LANCZOS)
+                    rgb.thumbnail((480, 480) if w < 1.45 * h else (480, 320), Image.LANCZOS)
                     rgb.save(small, quality=80, optimize=True, progressive=True)
             pdf = png.with_name(png.stem + '_A4.pdf')
             mapy.append({
@@ -70,7 +82,7 @@ def main():
                 'pdf': pdf.relative_to(ROOT).as_posix() if pdf.exists() else None,
                 'pdf_mb': round(pdf.stat().st_size / 1e6, 1) if pdf.exists() else None,
                 'nahled': small.relative_to(ROOT).as_posix(), 'nahled_velky': big.relative_to(ROOT).as_posix(),
-                'px': f'{w} × {h}', 'dpi': dpi,
+                'px': f'{w} × {h}', 'dpi': dpi, 'format': format_mapy(w, h),
             })
         katalog['oblasti'].append({'slozka': folder, 'nazev': nazev, 'mapy': mapy})
         print(f'  {nazev}: {len(mapy)} map')

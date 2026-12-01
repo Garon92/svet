@@ -1,14 +1,15 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=d6ec3244';
-import { $, h } from './dom.js?v=d6ec3244';
+import { dataUrl } from './styl.js?v=afcc91d1';
+import { $, h } from './dom.js?v=afcc91d1';
 
-const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI
+const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm
 const PATA = 64;
 const MAX_CISEL = 40;
 const OBSAH = { sit: 'Zeměpisná síť', reky: 'Řeky', jezera: 'Jezera a nádrže', mesta: 'Tečky hlavních měst', kraje: 'Hranice krajů Česka' };
 const POPISKY = { cisla: 'Čísla – pracovní list', nazvy: 'Názvy – mapa s názvy', nic: 'Nic – slepá mapa' };
+const STRANA = { sirka: 'A4 na šířku', vyska: 'A4 na výšku' };
 const CO = {
   staty: 'Státy', mesta: 'Hlavní města', reky: 'Řeky',
   cz_kraje: 'Kraje Česka', cz_mesta: 'Krajská města', cz_reky: 'Řeky Česka', cz_pohori: 'Pohoří Česka',
@@ -53,10 +54,15 @@ export class Tisk {
     this.dialog = $('#tisk');
     this.nahled = $('#tisk-nahled');
     this.stav = $('#tisk-stav');
-    this.volby = { obsah: { sit: true, reky: true, jezera: true, mesta: true, kraje: true }, popisky: 'cisla', co: 'staty', nadpis: '' };
+    this.volby = { obsah: { sit: true, reky: true, jezera: true, mesta: true, kraje: true }, popisky: 'cisla', co: 'staty', nadpis: '', strana: 'sirka' };
     this.data = null;
     $('#tisk-pdf').addEventListener('click', () => this.stahni('pdf'));
     $('#tisk-png').addEventListener('click', () => this.stahni('png'));
+  }
+
+  // Strana s mapou: A4 na šířku, nebo na výšku (seznam k doplnění a řešení je vždy na šířku).
+  rozmery() {
+    return this.volby.strana === 'vyska' ? { w: A4.h, h: A4.w } : A4;
   }
 
   // Pohled na glóbu převedený na střed a body okraje obrazovky (podle nich se mapa nastaví).
@@ -73,11 +79,13 @@ export class Tisk {
       }
     }
     const s = m.getCenter();
-    return { stred: [s.lng, s.lat], zoom: m.getZoom(), body };
+    return { stred: [s.lng, s.lat], zoom: m.getZoom(), body, pomer: w / Math.max(1, hh) };
   }
 
   async otevri() {
     this.pohled = this.zachytPohled();
+    // Obrazovka na výšku (iPad na výšku, telefon) → i stránka na výšku, ať je výřez na papíře co největší.
+    this.volby.strana = this.pohled.pomer < 1 ? 'vyska' : 'sirka';
     const [lng, lat] = this.pohled.stred;
     this.vCesku = this.pohled.zoom >= 5.2 && lng > 11.5 && lng < 19.5 && lat > 48 && lat < 51.6;
     if (this.vCesku && !this.volby.co.startsWith('cz_')) this.volby.co = 'cz_kraje';
@@ -105,6 +113,7 @@ export class Tisk {
       skupina('Na mapě bude',
         ...Object.entries(OBSAH).filter(([k]) => k !== 'kraje' || this.vCesku).map(([k, popis]) => h('label', { class: 'tisk-volba' },
           h('input', { type: 'checkbox', checked: v.obsah[k], onchange: (e) => { v.obsah[k] = e.target.checked; zmena(); } }), ' ', popis))),
+      skupina('Stránka', ...radio('tisk-strana', STRANA, v.strana, (k) => { v.strana = k; })),
       skupina('Popisky', ...radio('tisk-popisky', POPISKY, v.popisky, (k) => { v.popisky = k; })),
       skupina('Co popsat nebo očíslovat', ...radio('tisk-co', co, v.co, (k) => { v.co = k; })),
       skupina('Nadpis (nepovinný)', h('input', {
@@ -131,7 +140,14 @@ export class Tisk {
   prekresli() {
     if (!this.data) return;
     const c = this.nahled;
-    const k = c.width / A4.w;
+    const A = this.rozmery();
+    const naVysku = A.h > A.w;
+    if (c.width !== (naVysku ? 496 : 702)) {
+      c.width = naVysku ? 496 : 702;
+      c.height = naVysku ? 702 : 496;
+    }
+    c.classList.toggle('na-vysku', naVysku);
+    const k = c.width / A.w;
     const ctx = c.getContext('2d');
     ctx.setTransform(k, 0, 0, k, 0, 0);
     const vysledek = this.kresliMapu(ctx, 1);
@@ -144,13 +160,14 @@ export class Tisk {
   // Kreslí celou stranu s mapou do souřadnic A4 při 300 DPI.
   kresliMapu(ctx) {
     const { d3, data, volby, pohled } = this;
+    const A = this.rozmery();
     const nadpis = volby.nadpis.trim();
     const top = OKRAJ + (nadpis ? 150 : 0);
-    const W = A4.w - 2 * OKRAJ;
-    const H = A4.h - top - OKRAJ - PATA;
+    const W = A.w - 2 * OKRAJ;
+    const H = A.h - top - OKRAJ - PATA;
     ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, A4.w, A4.h);
+    ctx.fillRect(0, 0, A.w, A.h);
     if (nadpis) {
       ctx.fillStyle = '#1f2937';
       ctx.font = '700 78px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
@@ -246,7 +263,7 @@ export class Tisk {
     ctx.fillStyle = '#7a7a7a';
     ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Glóbus – atlas světa česky · garon92.github.io/svet · data Natural Earth, OpenStreetMap', OKRAJ, A4.h - OKRAJ - PATA / 2 + 8);
+    ctx.fillText('Glóbus – atlas světa česky · garon92.github.io/svet · data Natural Earth, OpenStreetMap', OKRAJ, A.h - OKRAJ - PATA / 2 + 8);
     return { polozky };
   }
 
@@ -396,13 +413,13 @@ export class Tisk {
     this.stav.textContent = 'Kreslím mapu v plném rozlišení…';
     await new Promise((r) => setTimeout(r, 30));
     try {
-      const strana = () => {
+      const strana = (A = A4) => {
         const c = document.createElement('canvas');
-        c.width = A4.w;
-        c.height = A4.h;
+        c.width = A.w;
+        c.height = A.h;
         return c;
       };
-      const mapa = strana();
+      const mapa = strana(this.rozmery());
       const { polozky } = this.kresliMapu(mapa.getContext('2d'));
       const jmeno = (this.volby.nadpis.trim() || `mapa-${CO[this.volby.co]}`).toLowerCase()
         .normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mapa';
@@ -480,8 +497,6 @@ async function vytvorPdf(stranky, titul) {
     }
     pis('\nendobj\n');
   };
-  const PW = 841.89;
-  const PH = 595.28;
   pis('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
   const n = stranky.length;
   const kids = stranky.map((_, i) => `${3 + i * 3} 0 R`).join(' ');
@@ -489,6 +504,7 @@ async function vytvorPdf(stranky, titul) {
   objekt(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
   for (let i = 0; i < n; i++) {
     const img = await obrazekStrany(stranky[i]);
+    const [PW, PH] = img.w > img.h ? [841.89, 595.28] : [595.28, 841.89];   // A4 na šířku / na výšku
     const p = 3 + i * 3;
     objekt(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 ${p + 1} 0 R >> >> /Contents ${p + 2} 0 R >>`);
     objekt(p + 1, `<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${img.filtr} /Length ${img.data.length} >>`, img.data);

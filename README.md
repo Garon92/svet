@@ -64,7 +64,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
   *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst) a *Kolem Česka po hranicích*; 🗂️ **kartičky hlavních měst**
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
-  (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk a v kartě státu **jak se hlavní město
+  (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
   řekne místním jazykem** (i nahlas).
 - **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
   🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka**, 📏 **seřaď státy podle velikosti**
@@ -374,7 +374,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
-- **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 – slepou mapu, mapu s názvy, nebo
+- **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 na šířku nebo na výšku
+  (předvolí se podle obrazovky) – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
   řeky a hory Česka.
 - **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map (odkaz je i přímo v okně tisku).
@@ -396,9 +397,12 @@ Složka [`mapy/`](mapy/) – pro Evropu, Afriku, Asii, Severní Ameriku, Jižní
 Česko (`mapy/08_Cesko/`) má slepou mapu s kraji, řekami a krajskými městy, obrysovou mapu krajů k vybarvení
 a slepou mapu s výškopisem (výšky z Terrarium/AWS).
 
-Všechny mapy jsou PNG **3600 × 2400 px, 300 DPI, poměr 3 : 2** (tisk 30 × 20 cm nebo A4 na šířku).
-Slepé a obrysové mapy mají navíc **PDF připravené přímo na A4 na šířku** (`…_A4.pdf`, obrázek se vkládá beze ztráty kvality).
-Slepé mapy používají stejné zobrazení a výřez jako ostatní mapy téže oblasti, takže se dají přímo porovnávat.
+Mapy 01–04 jsou PNG **3600 × 2400 px, 300 DPI, poměr 3 : 2** (tisk 30 × 20 cm nebo A4 na šířku).
+Slepé, obrysové a výšková mapa (05–07) jsou **přesně na A4** (3508 × 2480 px, 300 DPI) a mají i **PDF** (`…_A4.pdf`,
+obrázek přes celou stránku, beze ztráty kvality). Mapa jde až ke krajům papíru: podstatná část (státy oblasti, u Česka
+celé Česko) je zvětšená tak, aby od kraje papíru zbylo jen 6 mm, kam tiskárny běžně dotisknou, a podle tvaru oblasti
+je stránka na šířku, nebo na výšku (Severní a Jižní Amerika). Malé ostrovy bez hlavního města, Havaj a Galapágy výřez
+neurčují. Zobrazení je stejné jako u ostatních map téže oblasti, výřez je jen těsnější.
 
 ### Jak přidat další mapu
 

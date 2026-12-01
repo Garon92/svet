@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Slepé a obrysové mapy k tisku – 7 oblastí, 3600 × 2400 px, 300 DPI, poměr 3:2.
+"""Slepé a obrysové mapy k tisku – 7 oblastí a Česko, přesně na stránku A4 (300 DPI).
 
-Používá stejná zobrazení a výřezy jako tištěné mapy atlasu (cartography_config.json),
-takže slepá mapa přesně odpovídá přírodní, vlajkové i malované mapě téže oblasti.
+Mapa je přes celou stránku až ke krajům papíru (moře, okolní státy). Podstatná část – státy oblasti,
+u Česka celé Česko – se zvětší co nejvíc: od kraje papíru zůstane jen OKRAJ (6 mm), kam běžné
+tiskárny ještě dotisknou. Podle tvaru oblasti se vybere A4 na šířku, nebo na výšku.
+
+Zobrazení (projekce) jsou stejná jako u tištěných map atlasu (cartography_config.json) a jejich výřez
+určuje, kam až oblast sahá (u Evropy třeba jen evropská část Ruska). Malé ostrovy bez hlavního města
+a pár odlehlých území (VYNECHAT) výřez neurčují, aby se kvůli nim celá mapa nezmenšila.
 
 Výstup pro každou oblast (složka mapy/<oblast>/):
-  *_05_slepa_mapa_v1.png      státy, řeky, jezera a tečky hlavních měst, bez názvů
-  *_05_slepa_mapa_v1_A4.pdf   totéž připravené na A4 na šířku (5 mm okraje)
-  *_06_obrysova_mapa_v1.png   jen obrysy států a pobřeží – k vybarvení
-  *_06_obrysova_mapa_v1_A4.pdf
+  *_05_slepa_mapa_v2.png      státy, řeky, jezera a tečky hlavních měst, bez názvů
+  *_05_slepa_mapa_v2_A4.pdf   totéž jako PDF – obrázek přes celou stránku A4
+  *_06_obrysova_mapa_v2.png   jen obrysy států a pobřeží – k vybarvení
+  *_06_obrysova_mapa_v2_A4.pdf
+U Česka jsou místo států kraje a navíc *_07_slepa_mapa_vyskova_v2 (barvy podle nadmořské výšky).
 
-Data: Natural Earth 1 : 10 mil. (public domain). Krym je jako v celém atlasu součástí Ukrajiny.
-Spuštění:  python3 tools/render_slepe_mapy.py [europe africa ...]
+Data: Natural Earth 1 : 10 mil. (public domain), Česko z OpenStreetMap (data/cesko_*.json).
+Krym je jako v celém atlasu součástí Ukrajiny.
+Spuštění:  python3 tools/render_slepe_mapy.py [cesko europe africa ...]   (--meze jen vypíše výřezy)
 """
 import json
 import math
+import re
 import struct
 import sys
-import zlib
 from pathlib import Path
 
 import numpy as np
@@ -26,7 +33,7 @@ from PIL import Image, ImageDraw
 from pyproj import Transformer
 from rasterio.features import rasterize
 from scipy.ndimage import binary_erosion
-from shapely.geometry import shape, Polygon, MultiPolygon, mapping
+from shapely.geometry import shape, box, Point, Polygon, MultiPolygon, mapping
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data  # noqa: E402  (stejná geometrie států včetně úpravy Krymu)
@@ -34,29 +41,36 @@ import build_data  # noqa: E402  (stejná geometrie států včetně úpravy Kry
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / 'tools'
 CFG = json.loads((TOOLS / 'cartography_config.json').read_text())
-W, H = CFG['size']
-M = CFG['margin']
-SS = 2                       # vykreslení ve 2× rozlišení a zmenšení = vyhlazené hrany
-W2, H2 = W * SS, H * SS
-MAX_ANGLE = 150              # body dál než 150° od středu zobrazení jsou na odvrácené straně
+DPI = 300
+A4 = (3508, 2480)                  # A4 na šířku (297 × 210 mm) při 300 DPI
+OKRAJ = round(6 / 25.4 * DPI)      # 71 px = 6 mm: blíž ke kraji papíru podstatná část mapy nesahá
+SS = 2                             # vykreslení ve 2× rozlišení a zmenšení = vyhlazené hrany
+MAX_ANGLE = 150                    # body dál než 150° od středu zobrazení jsou na odvrácené straně
+VERZE = 2
+MIN_PLOCHA = 2500e6                # m²: menší ostrov výřez neurčuje (Azory, Kanárské ostrovy…), leda je na něm hlavní město
+VYNECHAT = {
+    # Odlehlá území, kvůli kterým by se celá mapa zbytečně zmenšila: (z. délka od, z. šířka od, z. délka do, z. šířka do).
+    'north_america': [(-179.99, 15, -150, 30)],    # Havajské ostrovy
+    'south_america': [(-93, -2.5, -88, 2.5)],       # Galapágy
+}
 
 STYLY = {
     'slepa': {
         'paper': (255, 255, 255), 'ocean': (214, 236, 248), 'land': (255, 255, 255),
         'context': (232, 232, 230), 'lake': (214, 236, 248), 'lake_line': (90, 150, 196),
         'river': (60, 140, 200), 'border': (70, 70, 70), 'border_ctx': (165, 165, 165),
-        'coast': (40, 98, 145), 'grid': (150, 190, 214), 'frame': (190, 190, 190),
+        'coast': (40, 98, 145), 'grid': (150, 190, 214),
         'capital': True, 'rivers': True, 'lakes_max_world': 5, 'lakes_max': 7,
     },
     'obrys': {
         'paper': (255, 255, 255), 'ocean': (243, 248, 251), 'land': (255, 255, 255),
         'context': (236, 236, 236), 'lake': (243, 248, 251), 'lake_line': (40, 40, 40),
         'river': None, 'border': (30, 30, 30), 'border_ctx': (150, 150, 150),
-        'coast': (20, 20, 20), 'grid': (205, 205, 205), 'frame': (190, 190, 190),
+        'coast': (20, 20, 20), 'grid': (205, 205, 205),
         'capital': False, 'rivers': False, 'lakes_max_world': 2, 'lakes_max': 3,
     },
 }
-SOUBOR = {'slepa': '05_slepa_mapa_v1', 'obrys': '06_obrysova_mapa_v1'}
+SOUBOR = {'slepa': f'05_slepa_mapa_v{VERZE}', 'obrys': f'06_obrysova_mapa_v{VERZE}'}
 
 
 def target(p, key):
@@ -73,27 +87,44 @@ def target(p, key):
 
 
 class Projekce:
-    def __init__(self, region):
+    """Zobrazení oblasti na stránku A4. `meze` = podstatná část v metrech zobrazení (xmin, xmax, ymin, ymax):
+    vejde se celá a od kraje papíru zůstane OKRAJ, zbytek stránky vyplní okolí. Stránka je na výšku,
+    jen když se na ni mapa vejde výrazně větší než na šířku."""
+
+    def __init__(self, region, meze=None):
         self.key = region['key']
         self.tr = Transformer.from_crs('EPSG:4326', region['proj'], always_xy=True)
-        xmin, xmax, ymin, ymax = region['extent']
-        self.scale = min((W - 2 * M) / (xmax - xmin), (H - 2 * M) / (ymax - ymin)) * SS
-        self.cx, self.cy = (xmin + xmax) / 2, (ymin + ymax) / 2
         self.lon0, self.lat0 = region['longitude'], region['latitude']
         self.azimuthal = 'laea' in region['proj']
+        xmin, xmax, ymin, ymax = meze or region['extent']
+        sirka, vyska = xmax - xmin, ymax - ymin
 
-    def __call__(self, coords):
-        """lon/lat (N×2) -> pixely ve 2× plátně + maska platných bodů."""
+        def meritko(w, h):
+            return min((w - 2 * OKRAJ) / sirka, (h - 2 * OKRAJ) / vyska)
+        self.na_vysku = meritko(A4[1], A4[0]) > 1.03 * meritko(*A4)
+        self.W, self.H = (A4[1], A4[0]) if self.na_vysku else A4
+        self.W2, self.H2 = self.W * SS, self.H * SS
+        self.scale = meritko(self.W, self.H) * SS
+        self.cx, self.cy = (xmin + xmax) / 2, (ymin + ymax) / 2
+
+    def metry(self, coords):
+        """lon/lat (N×2) -> souřadnice zobrazení v metrech + maska bodů na přivrácené straně Země."""
         c = np.asarray(coords, dtype=float)[:, :2]
         x, y = self.tr.transform(c[:, 0], c[:, 1])
-        px = W2 / 2 + (np.asarray(x) - self.cx) * self.scale
-        py = H2 / 2 - (np.asarray(y) - self.cy) * self.scale
-        ok = np.isfinite(px) & np.isfinite(py)
+        x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+        ok = np.isfinite(x) & np.isfinite(y)
         if self.azimuthal:
             la1, la2 = math.radians(self.lat0), np.radians(c[:, 1])
             dl = np.radians(c[:, 0] - self.lon0)
             cosd = math.sin(la1) * np.sin(la2) + math.cos(la1) * np.cos(la2) * np.cos(dl)
             ok &= cosd > math.cos(math.radians(MAX_ANGLE))
+        return x, y, ok
+
+    def __call__(self, coords):
+        """lon/lat (N×2) -> pixely ve 2× plátně + maska platných bodů."""
+        x, y, ok = self.metry(coords)
+        px = self.W2 / 2 + (x - self.cx) * self.scale
+        py = self.H2 / 2 - (y - self.cy) * self.scale
         return np.stack([px, py], axis=1), ok
 
 
@@ -120,9 +151,9 @@ def project_polygon(poly, proj):
     return Polygon(ext, holes)
 
 
-def on_canvas(pts, pad=0):
-    return not (pts[:, 0].max() < -pad or pts[:, 0].min() > W2 + pad or
-                pts[:, 1].max() < -pad or pts[:, 1].min() > H2 + pad)
+def on_canvas(pts, proj, pad=0):
+    return not (pts[:, 0].max() < -pad or pts[:, 0].min() > proj.W2 + pad or
+                pts[:, 1].max() < -pad or pts[:, 1].min() > proj.H2 + pad)
 
 
 def line_runs(coords, proj):
@@ -130,7 +161,8 @@ def line_runs(coords, proj):
     pts, ok = proj(coords)
     if len(pts) < 2:
         return
-    seg_ok = ok[1:] & ok[:-1] & (np.abs(np.diff(pts[:, 0])) < W2 / 3) & (np.abs(np.diff(pts[:, 1])) < H2 / 3)
+    seg_ok = (ok[1:] & ok[:-1] & (np.abs(np.diff(pts[:, 0])) < proj.W2 / 3) &
+              (np.abs(np.diff(pts[:, 1])) < proj.H2 / 3))
     i = 0
     n = len(seg_ok)
     while i < n:
@@ -141,7 +173,7 @@ def line_runs(coords, proj):
         while j < n and seg_ok[j]:
             j += 1
         run = pts[i:j + 1]
-        if on_canvas(run, 50):
+        if on_canvas(run, proj, 50):
             yield [tuple(p) for p in run]
         i = j
 
@@ -153,11 +185,11 @@ def rings(geom):
             yield np.asarray(r.coords)
 
 
-def mask_from(polys):
+def mask_from(polys, proj):
     shapes = [(mapping(p), 255) for p in polys if p is not None and not p.is_empty]
     if not shapes:
-        return np.zeros((H2, W2), dtype=bool)
-    return rasterize(shapes, out_shape=(H2, W2), transform=Affine.identity(), fill=0, dtype='uint8') > 0
+        return np.zeros((proj.H2, proj.W2), dtype=bool)
+    return rasterize(shapes, out_shape=(proj.H2, proj.W2), transform=Affine.identity(), fill=0, dtype='uint8') > 0
 
 
 def graticule(step):
@@ -169,19 +201,60 @@ def graticule(step):
     return lines
 
 
-def world_outline(proj):
-    edge = ([(-180, a) for a in np.linspace(-90, 90, 721)] + [(a, 90) for a in np.linspace(-180, 180, 721)] +
-            [(180, a) for a in np.linspace(90, -90, 721)] + [(a, -90) for a in np.linspace(180, -180, 721)])
-    pts, _ = proj(np.array(edge))
-    return pts
+def okraj_sveta():
+    """Obrys celého světa (lon/lat) – v zobrazení Equal Earth je to „ovál“ mapy světa."""
+    return np.array([(-180, a) for a in np.linspace(-90, 90, 721)] + [(a, 90) for a in np.linspace(-180, 180, 721)] +
+                    [(180, a) for a in np.linspace(90, -90, 721)] + [(a, -90) for a in np.linspace(180, -180, 721)])
+
+
+def podstatne_meze(region, data):
+    """Kam až sahá podstatná část oblasti (metry zobrazení): státy oblasti uvnitř výřezu tištěné mapy atlasu,
+    bez malých ostrovů (pokud na nich není hlavní město) a bez odlehlých území z VYNECHAT."""
+    key = region['key']
+    proj = Projekce(region)
+    if key == 'world':
+        x, y, _ = proj.metry(okraj_sveta())
+        return x.min(), x.max(), y.min(), y.max()
+    xmin, xmax, ymin, ymax = region['extent']
+    vyrez = box(xmin, ymin, xmax, ymax)
+    vynech = [box(*b) for b in VYNECHAT.get(key, [])]
+    mesta = [Point(f['geometry']['coordinates']) for f in data['capitals']
+             if f['properties']['typ'] == 'hl' and f['properties']['id'] in data['target_ids'][key]]
+    mesta = [m for m in mesta if not any(v.contains(m) for v in vynech)]
+    meze = []
+    for f, g in data['countries']:
+        if not target(f['properties'], key):
+            continue
+        for part in polygon_parts(g):
+            if any(v.intersects(part) for v in vynech):
+                continue
+            x, y, ok = proj.metry(part.exterior.coords)
+            if not ok.all():
+                continue
+            pp = Polygon(np.stack([x, y], axis=1))
+            if not pp.is_valid:
+                pp = pp.buffer(0)
+            # Zobrazení jsou plochojevná, takže plocha v metrech je skutečná plocha.
+            if pp.area < MIN_PLOCHA and not any(part.contains(m) for m in mesta):
+                continue
+            cast = pp.intersection(vyrez)
+            if not cast.is_empty:
+                meze.append(cast.bounds)
+    for m in mesta:
+        x, y, ok = proj.metry([m.coords[0]])
+        if ok[0] and vyrez.contains(Point(x[0], y[0])):
+            meze.append((x[0], y[0], x[0], y[0]))
+    b = np.array(meze)
+    return b[:, 0].min(), b[:, 2].max(), b[:, 1].min(), b[:, 3].max()
 
 
 def render(region, data, styl):
     s = STYLY[styl]
     key = region['key']
-    proj = Projekce(region)
+    proj = Projekce(region, data['meze'][key])
+    W2, H2 = proj.W2, proj.H2
     world = key == 'world'
-    print(f'  {region["folder"]} – {styl}', flush=True)
+    print(f'  {region["folder"]} – {styl} ({"na výšku" if proj.na_vysku else "na šířku"})', flush=True)
 
     tpolys, cpolys, t_geoms, c_geoms = [], [], [], []
     for f, g in data['countries']:
@@ -206,7 +279,7 @@ def render(region, data, styl):
             if pp is not None and not pp.is_empty:
                 lpolys.append(pp)
 
-    m_t, m_c, m_l = mask_from(tpolys), mask_from(cpolys), mask_from(lpolys)
+    m_t, m_c, m_l = mask_from(tpolys, proj), mask_from(cpolys, proj), mask_from(lpolys, proj)
     m_c &= ~m_t
     rgb = np.empty((H2, W2, 3), dtype=np.uint8)
     rgb[:] = s['ocean']
@@ -215,8 +288,8 @@ def render(region, data, styl):
     land = m_t | m_c
     rgb[m_l & land] = s['lake']
     if world:
-        outline = world_outline(proj)
-        globe = mask_from([Polygon(outline)])
+        outline, _ = proj(okraj_sveta())
+        globe = mask_from([Polygon(outline)], proj)
         rgb[~globe] = s['paper']
 
     img = Image.fromarray(rgb)
@@ -240,7 +313,7 @@ def render(region, data, styl):
 
     for pp in lpolys:
         for r in [np.asarray(pp.exterior.coords)] + [np.asarray(i.coords) for i in pp.interiors]:
-            if on_canvas(r):
+            if on_canvas(r, proj):
                 d.line([tuple(q) for q in r], fill=s['lake_line'], width=SS + 1)
 
     # Hranice: nejdřív okolní státy (světleji), pak státy oblasti.
@@ -269,7 +342,7 @@ def render(region, data, styl):
             if not ok[0]:
                 continue
             x, y = pts[0]
-            if not (M * SS < x < W2 - M * SS and M * SS < y < H2 - M * SS):
+            if not (r_out < x < W2 - r_out and r_out < y < H2 - r_out):
                 continue
             d.ellipse((x - r_out, y - r_out, x + r_out, y + r_out), fill=(255, 255, 255), outline=(25, 25, 25),
                       width=3 if world else 3 * SS)
@@ -278,16 +351,13 @@ def render(region, data, styl):
         d.line([tuple(q) for q in outline] + [tuple(outline[0])], fill=(120, 150, 170) if styl == 'slepa'
                else (60, 60, 60), width=3, joint='curve')
 
-    # Bílý okraj a jemný rámeček jako u ostatních plakátů.
-    d.rectangle((0, 0, W2 - 1, H2 - 1), outline=s['paper'], width=M * SS)
-    d.rectangle(((M - 10) * SS, (M - 10) * SS, (W - M + 9) * SS, (H - M + 9) * SS), outline=s['frame'], width=2 * SS)
-    out = img.resize((W, H), Image.LANCZOS)
-    return out
+    # Žádný bílý okraj ani rámeček – mapa jde až ke krajům papíru.
+    return img.resize((proj.W, proj.H), Image.LANCZOS)
 
 
 # --------------------------------------------------------------------------- PDF A4
-def png_to_a4_pdf(png_path: Path, pdf_path: Path, title: str):
-    """Vloží PNG beze ztráty (bez překódování) na stránku A4 na šířku s 5mm okraji."""
+def png_do_pdf(png_path: Path, pdf_path: Path, title: str):
+    """Vloží PNG beze ztráty (bez překódování) přes celou stránku A4 – na šířku nebo na výšku podle obrázku."""
     data = png_path.read_bytes()
     assert data[:8] == b'\x89PNG\r\n\x1a\n'
     pos, idat = 8, []
@@ -302,15 +372,8 @@ def png_to_a4_pdf(png_path: Path, pdf_path: Path, title: str):
             idat.append(chunk)
         pos += 12 + length
     img = b''.join(idat)
-    pw, ph = 841.89, 595.28                         # A4 na šířku v bodech
-    margin = 5 / 25.4 * 72
-    iw = pw - 2 * margin
-    ih = iw * h / w
-    if ih > ph - 2 * margin:
-        ih = ph - 2 * margin
-        iw = ih * w / h
-    x, y = (pw - iw) / 2, (ph - ih) / 2
-    content = f'1 g 0 0 {pw} {ph} re f q {iw:.2f} 0 0 {ih:.2f} {x:.2f} {y:.2f} cm /Im0 Do Q'.encode()
+    pw, ph = (841.89, 595.28) if w > h else (595.28, 841.89)      # A4 v bodech
+    content = f'q {pw} 0 0 {ph} 0 0 cm /Im0 Do Q'.encode()
 
     def esc(t):
         return t.replace('\\', '\\\\').replace('(', '\\(').replace(')', '\\)')
@@ -339,6 +402,20 @@ def png_to_a4_pdf(png_path: Path, pdf_path: Path, title: str):
     pdf_path.write_bytes(bytes(out))
 
 
+def uloz(img, folder: Path, soubor: str, titul: str):
+    """PNG s 300 DPI + PDF na A4; staré verze téže mapy (_v1…) smaže i s náhledy."""
+    png = folder / f'{folder.name}_{soubor}.png'
+    img.save(png, dpi=(DPI, DPI), compress_level=9)
+    png_do_pdf(png, png.with_name(png.stem + '_A4.pdf'), titul)
+    zaklad = png.stem.rsplit('_v', 1)[0]
+    vzor = re.compile(rf'^{re.escape(zaklad)}_v(\d+)(\.png|_A4\.pdf|_m\.jpg|_v\.jpg)$')
+    for stary in list(folder.iterdir()) + list((ROOT / 'mapy' / 'nahledy').iterdir()):
+        m = vzor.match(stary.name)
+        if m and int(m[1]) != VERZE:
+            stary.unlink()
+    print(f'    {png.name}: {img.size[0]} × {img.size[1]} px, {png.stat().st_size / 1e6:.1f} MB', flush=True)
+
+
 NAZEV = {'europe': 'Evropa', 'africa': 'Afrika', 'asia': 'Asie', 'north_america': 'Severní Amerika',
          'south_america': 'Jižní Amerika', 'oceania': 'Austrálie a Oceánie', 'world': 'Celý svět', 'cesko': 'Česko'}
 
@@ -355,6 +432,7 @@ DEM_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.p
 VYSKY = [(100, (92, 160, 96)), (200, (150, 196, 112)), (350, (212, 222, 142)), (500, (238, 216, 146)),
          (700, (222, 174, 108)), (900, (198, 136, 84)), (1200, (164, 104, 72)), (1600, (128, 82, 62))]
 LEGENDA = [('do 200 m', 150), ('200–500 m', 350), ('500–1 000 m', 750), ('nad 1 000 m', 1250)]
+LEGENDA_W, LEGENDA_H = 320, len(LEGENDA) * 52 + 26      # rámeček legendy v pixelech výstupu
 
 
 def dem_mozaika(w, s, e, n):
@@ -385,8 +463,9 @@ def dem_mozaika(w, s, e, n):
     return mozaika, x0 * 256, y0 * 256, k * 256
 
 
-def vyskopis(proj, w, h, mozaika, ox, oy, svet):
+def vyskopis(proj, mozaika, ox, oy, svet):
     """Nadmořská výška pro každý pixel výstupu (bilineárně z mozaiky)."""
+    w, h = proj.W, proj.H
     xs = (np.arange(w) + 0.5 - w / 2) / (proj.scale / SS) + proj.cx
     ys = proj.cy - (np.arange(h) + 0.5 - h / 2) / (proj.scale / SS)
     X, Y = np.meshgrid(xs, ys)
@@ -437,18 +516,31 @@ def carkovane(d, body, barva, sirka, carka, mezera):
                 zbyva = carka if kreslim else mezera
 
 
+def roh_legendy(maska, proj):
+    """Levý horní roh legendy (pixely výstupu): roh stránky, kde legenda nejméně zakryje Česko (přednost má vlevo dole)."""
+    w, h = LEGENDA_W, LEGENDA_H
+    rohy = [(OKRAJ, proj.H - OKRAJ - h), (proj.W - OKRAJ - w, proj.H - OKRAJ - h), (OKRAJ, OKRAJ), (proj.W - OKRAJ - w, OKRAJ)]
+
+    def prekryv(roh):
+        x, y = roh
+        return int(maska[y * SS:(y + h) * SS, x * SS:(x + w) * SS].sum())
+    return min(rohy, key=prekryv)
+
+
 def render_cesko(cz, countries, styl, dem=None):
     """Tři mapy Česka: slepá (kraje, řeky, krajská města), obrysová (kraje k vybarvení)
     a slepá s výškopisem (barvy podle nadmořské výšky, řeky, nádrže)."""
-    proj = Projekce(CESKO)
-    print(f'  08_Cesko – {styl}', flush=True)
     cesko = shape(cz['obrys']['features'][0]['geometry'])
-    m_cz = mask_from([pp for part in polygon_parts(cesko) if (pp := project_polygon(part, proj)) is not None])
+    x, y, _ = Projekce(CESKO).metry(np.concatenate([np.asarray(r) for r in rings(cesko)]))
+    proj = Projekce(CESKO, (x.min(), x.max(), y.min(), y.max()))
+    W2, H2 = proj.W2, proj.H2
+    print(f'  08_Cesko – {styl} ({"na výšku" if proj.na_vysku else "na šířku"})', flush=True)
+    m_cz = mask_from([pp for part in polygon_parts(cesko) if (pp := project_polygon(part, proj)) is not None], proj)
     rgb = np.empty((H2, W2, 3), dtype=np.uint8)
     rgb[:] = (234, 234, 231) if styl != 'obrys' else (240, 240, 240)
     if styl == 'vysky':
         mozaika, ox, oy, svet = dem
-        v = vyskopis(proj, W, H, mozaika, ox, oy, svet)
+        v = vyskopis(proj, mozaika, ox, oy, svet)
         barvy = barvy_vysek(v) * (0.62 + 0.38 * stin(v, 1 / (proj.scale / SS)))[..., None]
         velke = np.asarray(Image.fromarray(np.clip(barvy, 0, 255).astype(np.uint8)).resize((W2, H2), Image.BILINEAR))
         rgb[m_cz] = velke[m_cz]
@@ -513,23 +605,23 @@ def render_cesko(cz, countries, styl, dem=None):
                 d.ellipse((x - r2, y - r2, x + r2, y + r2), fill=(25, 25, 25))
 
     if styl == 'vysky':
-        # Legenda výšek (čísla nejsou názvy – slepá mapa zůstává slepá).
+        # Legenda výšek (čísla nejsou názvy – slepá mapa zůstává slepá) v rohu, kde nezakryje Česko.
         from PIL import ImageFont
         try:
             pismo = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 26 * SS)
         except OSError:
             pismo = ImageFont.load_default()
-        x0, y0 = (M + 40) * SS, (H - M - 40 - 4 * 52) * SS
-        d.rounded_rectangle((x0 - 20 * SS, y0 - 20 * SS, x0 + 300 * SS, y0 + 4 * 52 * SS + 6 * SS), radius=14 * SS, fill=(255, 255, 255), outline=(190, 190, 190), width=2 * SS)
+        lx, ly = roh_legendy(m_cz, proj)
+        x0, y0 = (lx + 20) * SS, (ly + 20) * SS
+        d.rounded_rectangle((lx * SS, ly * SS, (lx + LEGENDA_W) * SS, (ly + LEGENDA_H) * SS), radius=14 * SS,
+                            fill=(255, 255, 255), outline=(190, 190, 190), width=2 * SS)
         for i, (text, vyska) in enumerate(LEGENDA):
             barva = tuple(int(c) for c in barvy_vysek(np.array([vyska], dtype=np.float32))[0])
             y = y0 + i * 52 * SS
             d.rectangle((x0, y, x0 + 60 * SS, y + 36 * SS), fill=barva, outline=(120, 120, 120), width=SS)
             d.text((x0 + 76 * SS, y + 4 * SS), text, fill=(40, 40, 40), font=pismo)
 
-    d.rectangle((0, 0, W2 - 1, H2 - 1), outline=(255, 255, 255), width=M * SS)
-    d.rectangle(((M - 10) * SS, (M - 10) * SS, (W - M + 9) * SS, (H - M + 9) * SS), outline=(190, 190, 190), width=2 * SS)
-    return img.resize((W, H), Image.LANCZOS)
+    return img.resize((proj.W, proj.H), Image.LANCZOS)
 
 
 def main_cesko():
@@ -541,43 +633,46 @@ def main_cesko():
     folder = ROOT / 'mapy' / CESKO['folder']
     folder.mkdir(parents=True, exist_ok=True)
     dem = dem_mozaika(11.5, 48.2, 19.5, 51.4)
-    for styl, soubor, druh in (('slepa', '05_slepa_mapa_v1', 'Slepá mapa'), ('obrys', '06_obrysova_mapa_v1', 'Obrysová mapa'),
-                               ('vysky', '07_slepa_mapa_vyskova_v1', 'Slepá mapa s výškami')):
+    for styl, soubor, druh in (('slepa', '05_slepa_mapa', 'Slepá mapa'), ('obrys', '06_obrysova_mapa', 'Obrysová mapa'),
+                               ('vysky', '07_slepa_mapa_vyskova', 'Slepá mapa s výškami')):
         img = render_cesko(cz, countries, styl, dem if styl == 'vysky' else None)
-        png = folder / f"{CESKO['folder']}_{soubor}.png"
-        img.save(png, dpi=(300, 300), compress_level=9)
-        png_to_a4_pdf(png, png.with_name(png.stem + '_A4.pdf'), f'{druh} – Česko')
-        print(f'    {png.name}: {png.stat().st_size / 1e6:.1f} MB', flush=True)
+        uloz(img, folder, f'{soubor}_v{VERZE}', f'{druh} – Česko')
 
 
 def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    jen_meze = '--meze' in sys.argv
+    if (not args or 'cesko' in args) and not jen_meze:
+        main_cesko()
+        if args == ['cesko']:
+            return
     print('Načítám data…', flush=True)
     countries = build_data.staty_geometrie()
     data = {
         'countries': [(f, shape(f['geometry'])) for f in countries],
-        'lakes': [(f, shape(f['geometry'])) for f in build_data.zdroj('ne_10m_lakes')],
-        'rivers': [(f, shape(f['geometry'])) for f in build_data.zdroj('ne_10m_rivers_lake_centerlines_scale_rank')],
         'capitals': json.loads((ROOT / 'data' / 'mesta.json').read_text())['features'],
         'target_ids': {r['key']: {f['properties']['ADM0_A3'] for f in countries if target(f['properties'], r['key'])}
                        for r in CFG['regions']},
     }
-    keys = sys.argv[1:]
-    if not keys or 'cesko' in keys:
-        main_cesko()
-        if keys == ['cesko']:
-            return
-    for region in CFG['regions']:
-        if keys and region['key'] not in keys:
-            continue
+    regiony = [r for r in CFG['regions'] if not args or r['key'] in args]
+    data['meze'] = {r['key']: podstatne_meze(r, data) for r in regiony}
+    for r in regiony:
+        x0, x1, y0, y1 = data['meze'][r['key']]
+        p = Projekce(r, data['meze'][r['key']])
+        puvodni = Projekce(r)
+        print(f'  {r["folder"]}: {(x1 - x0) / 1000:.0f} × {(y1 - y0) / 1000:.0f} km, '
+              f'{"na výšku" if p.na_vysku else "na šířku"}, zvětšení oproti výřezu atlasu {p.scale / puvodni.scale:.2f}×')
+    if jen_meze:
+        return
+    data['lakes'] = [(f, shape(f['geometry'])) for f in build_data.zdroj('ne_10m_lakes')]
+    data['rivers'] = [(f, shape(f['geometry'])) for f in build_data.zdroj('ne_10m_rivers_lake_centerlines_scale_rank')]
+    for region in regiony:
         folder = ROOT / 'mapy' / region['folder']
         folder.mkdir(parents=True, exist_ok=True)
         for styl in ('slepa', 'obrys'):
             img = render(region, data, styl)
-            png = folder / f"{region['folder']}_{SOUBOR[styl]}.png"
-            img.save(png, dpi=(300, 300), compress_level=9)
             druh = 'Slepá mapa' if styl == 'slepa' else 'Obrysová mapa'
-            png_to_a4_pdf(png, png.with_name(png.stem + '_A4.pdf'), f'{druh} – {NAZEV[region["key"]]}')
-            print(f'    {png.name}: {png.stat().st_size / 1e6:.1f} MB', flush=True)
+            uloz(img, folder, SOUBOR[styl], f'{druh} – {NAZEV[region["key"]]}')
 
 
 if __name__ == '__main__':
