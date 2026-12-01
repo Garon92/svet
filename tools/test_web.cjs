@@ -2212,6 +2212,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(slov.vse >= 30 && slov.fjord === 1 && slov.zavreno && slov.norsko, `slovníček (${JSON.stringify(slov)})`);
+      // Kvíz pojmů ze Slovníčku: popis bez samotného slova a 4 možnosti, mezi nimi správný pojem.
+      await objevuj6('Slovníček');
+      await page.waitForSelector('dialog#slovnicek[open] .slovnicek-kviz', { timeout: 30_000 });
+      await page.evaluate(() => document.querySelector('#slovnicek .slovnicek-kviz').click());
+      await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
+      const pojmy = await page.evaluate(() => {
+        const d = document.getElementById('kvizy3');
+        const v = { otazka: d.querySelector('.kvizy3-otazka')?.textContent || '', moznosti: [...d.querySelectorAll('.kviz-moznost')].map((b) => b.textContent) };
+        d.querySelector('.kviz-moznost').click();
+        v.spravne = d.querySelector('.kviz-moznost.ok')?.textContent || '';
+        // Stejný kmen slova jako v kvízu: pojem se v popisu nesmí objevit (je schovaný „…“).
+        const kmen = v.spravne.toLowerCase().slice(0, Math.max(4, v.spravne.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        v.prozrazeno = new RegExp(`(?<!\\p{L})${kmen}`, 'iu').test(v.otazka);
+        d.close();
+        return v;
+      });
+      ocekavej(pojmy.moznosti.length === 4 && pojmy.moznosti.includes(pojmy.spravne) && pojmy.otazka.length > 20 && !pojmy.prozrazeno,
+        `kvíz pojmů ze Slovníčku (${JSON.stringify(pojmy)})`);
 
       // Roční období: délka dne v Praze v červnu a v prosinci.
       await objevuj6('Proč máme roční období?');

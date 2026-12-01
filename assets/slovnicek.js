@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=f476448e';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=f476448e';
+import { h } from './dom.js?v=5695cee0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=5695cee0';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -113,6 +113,25 @@ const KRESBY = {
 };
 
 /** api: { letNa([lng, lat, zoom]) } */
+function zamichej(pole) {
+  const a = [...pole];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Kvíz pojmů: popis pojmu (samotné slovo je schované „…“) → vyber, který pojem to je.
+export function otazkyPojmu(n = 10) {
+  return zamichej(POJMY).slice(0, n).map(([pojem, , text]) => {
+    const kmen = pojem.toLowerCase().slice(0, Math.max(4, pojem.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const maska = new RegExp(`(?<!\\p{L})${kmen}\\p{L}*`, 'giu');
+    const jine = zamichej(POJMY.filter(([p]) => p !== pojem)).slice(0, 3).map(([p]) => p);
+    return { q: text.replace(maska, '…'), a: pojem, moznosti: zamichej([pojem, ...jine]) };
+  });
+}
+
 export function otevriSlovnicek(api, hledat = '') {
   let d = document.getElementById('slovnicek');
   if (!d) {
@@ -140,7 +159,13 @@ export function otevriSlovnicek(api, hledat = '') {
     h('div', { class: 'dialog-hlava' },
       h('div', {}, h('h2', { id: 'slovnicek-nadpis' }, '📖 Slovníček'), h('p', {}, 'Zeměpisné pojmy s obrázkem – klepni na „Ukaž na glóbu“ a uvidíš příklad.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
-    h('div', { class: 'nastroj-obsah' }, pole, seznam));
+    h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
+      type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
+        const hraj = () => import('./kvizy3.js?v=5695cee0').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        d.close();
+        hraj();
+      },
+    }, '🎯 Kvíz pojmů')), seznam));
   vykresli();
   if (!d.open) d.showModal();
   ctiSam('Slovníček zeměpisných pojmů.', { zpozdeni: 300 });

@@ -1,9 +1,9 @@
 // Třetí stovka – kvízy a hry 3: rychlé kvízy z dat o státech (měny, hory, kolik je tam hodin, jízda vlevo,
 // pravda/lež, světadíly, sousedé, víc lidí než Česko), zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=f476448e';
-import { mluv, sHlasem } from './hlas.js?v=f476448e';
-import { oslava, zvuk } from './efekty.js?v=f476448e';
+import { h } from './dom.js?v=5695cee0';
+import { mluv, sHlasem } from './hlas.js?v=5695cee0';
+import { oslava, zvuk } from './efekty.js?v=5695cee0';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

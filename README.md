@@ -77,7 +77,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   na obloze právě teď (spočítané v zařízení).
 - **🕐 Let přes časová pásma:** odkud, kam a kdy odlétáš – kolik bude hodin v cíli (i „přiletíš dřív, než jsi odletěl“).
   Karta státu ukáže **kdy tam dnes vychází a zapadá Slunce** a **jak daleko je to od domova** (místo „Tady bydlím“ z deníku).
-- **📖 Slovníček** (32 pojmů od rovníku po fjord s obrázkem a „Ukaž na glóbu“), **🌍 Proč máme roční období?**
+- **📖 Slovníček** (68 pojmů od rovníku po fjord s obrázkem, „Ukaž na glóbu“ a **🎯 kvízem pojmů**), **🌍 Proč máme roční období?**
   (animace oběhu Země s nakloněnou osou, délka dne a výška Slunce v Praze) a **📅 Vesmírný kalendář** (meteorické roje,
   zatmění Slunce a Měsíce i jestli budou vidět z Česka, rovnodennosti, kdy jsou nejlépe vidět Mars, Jupiter a Saturn
   – spočítané v zařízení – a nejbližší starty raket).
