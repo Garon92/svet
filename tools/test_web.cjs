@@ -237,6 +237,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /\d km/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 10_000 });
     const km = await page.evaluate(() => +document.querySelector('#info h2').textContent.replace(/\D/g, ''));
     ocekavej(km > 850 && km < 910, `Praha – Paříž asi 880 km (vyšlo ${km})`);
+    ocekavej(/Na kole/.test(await page.textContent('#info')), 'měření ukáže i cestu na kole');
     await page.waitForSelector('#info .profil', { timeout: 10_000 });
     ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě měření není text „null“');
     await cekejNaData(page, 'mereni', 3);
@@ -648,13 +649,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => window.globus.skladacka.aktivni && window.globus.skladacka.cil, null, { timeout: 60_000 });
     await cekejNaKlid(page);
     // Dílek se táhne myší z místa, kde je, na jeho místo – až když je opravdu vykreslený (jinak by se táhla mapa).
+    // Chytá se za bod uvnitř dílku – u úzkých států (Norsko, Chorvatsko) leží střed mimo jejich tvar.
     const najdiDilek = async (timeout) => (await page.waitForFunction(() => {
       const m = window.globus.map;
       const s = window.globus.skladacka;
       const a = m.project(s.api.presun.stred);
-      if (!m.queryRenderedFeatures([a.x, a.y], { layers: ['skladacka-plocha'] }).length) return null;
       const b = m.project(s.cil);
-      return [a.x, a.y, b.x, b.y];
+      for (let r = 0; r <= 90; r += 6) {
+        for (let k = 0; k < (r ? 16 : 1); k += 1) {
+          const x = a.x + r * Math.cos((k / 16) * 2 * Math.PI);
+          const y = a.y + r * Math.sin((k / 16) * 2 * Math.PI);
+          if (m.queryRenderedFeatures([x, y], { layers: ['skladacka-plocha'] }).length) return [x, y, x + b.x - a.x, y + b.y - a.y];
+        }
+      }
+      return null;
     }, null, { timeout, polling: 300 })).jsonValue();
     // Na vytíženém serveru GitHubu se vykreslení výjimečně zasekne (jednou čekal dílek přes minutu) – pak ho položit znovu.
     let tah = await najdiDilek(40_000).catch(() => null);
@@ -1176,6 +1184,181 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(radio.radku > 0 && radio.okoli > 0 && radio.hraje === 'hraje' && radio.radek && radio.prehravac && radio.kruh, `rádia: karta místa, ▶ hraje, přehrávač a kroužek na mapě (${JSON.stringify(radio)})`);
     ocekavej(radio.pauza === 'pauza' && radio.konec === 'stop' && radio.skryty, `rádia: pauza a vypnutí (${JSON.stringify(radio)})`);
+
+    krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
+    // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
+    const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const CORS = { 'access-control-allow-origin': '*' };
+    await page.route((u) => u.hostname === 'api.open-meteo.com' && u.search.includes('wind_speed_10m'), (route) => {
+      const n = new URL(route.request().url()).searchParams.get('latitude').split(',').length;
+      route.fulfill({ contentType: 'application/json', headers: CORS,
+        body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ current: { wind_speed_10m: 3 + (i % 17), wind_direction_10m: (i * 37) % 360 } }))) });
+    });
+    await page.route('https://api.rainviewer.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS,
+      body: JSON.stringify({ host: 'https://tilecache.rainviewer.com', radar: { past: Array.from({ length: 13 }, (_, i) => ({ time: 1764590000 + i * 600, path: `/v2/radar/test${i}` })) } }) }));
+    await page.route('https://tilecache.rainviewer.com/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
+    const objevuj = async (nazev) => {
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) > .zavrit')?.click(); });
+      await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+      await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+      await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+    };
+    const vypniZLegendy = (nazev) => page.evaluate((n) => [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].find((b) => b.getAttribute('aria-label').includes(n))?.click(), nazev);
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
+
+    await objevuj('Vítr teď');
+    await page.waitForFunction(() => document.querySelector('.vitr-platno') && localStorage.getItem('globus-vitr'), null, { timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    const vitr = await page.evaluate(() => {
+      const c = document.querySelector('.vitr-platno');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 4 * 5) if (d[i] > 0) n += 1;
+      return { n, legenda: /Vítr teď/.test(document.getElementById('legenda-mapy').textContent), zap: !!document.getElementById('vrstva-vitr')?.checked };
+    });
+    ocekavej(vitr.n > 100 && vitr.legenda && vitr.zap, `vítr: čárky na glóbu, legenda a zaškrtnutá vrstva (${JSON.stringify(vitr)})`);
+    await vypniZLegendy('Vítr');
+    await page.waitForFunction(() => !document.querySelector('.vitr-platno'), null, { timeout: 5_000 });
+
+    await objevuj('Srážkový radar');
+    await page.waitForFunction(() => window.globus.map.getLayer('radar-11'), null, { timeout: 30_000 });
+    const radar = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const ids = m.getStyle().layers.map((l) => l.id);
+      const v = { vrstev: ids.filter((id) => id.startsWith('radar-')).length, posledni: m.getPaintProperty('radar-11', 'raster-opacity'), podNazvy: ids.indexOf('radar-0') < ids.indexOf('staty-popisky-1') };
+      const tl = [...document.querySelectorAll('#legenda-mapy button')].find((b) => /Přehrát/.test(b.textContent));
+      tl.click();
+      await new Promise((ok) => setTimeout(ok, 900));
+      v.prehrava = /⏵/.test(tl.textContent) && m.getPaintProperty('radar-11', 'raster-opacity') === 0;
+      return v;
+    });
+    ocekavej(radar.vrstev === 12 && radar.posledni > 0 && radar.podNazvy && radar.prehrava, `radar: 12 snímků pod názvy, přehrávání (${JSON.stringify(radar)})`);
+    await vypniZLegendy('Srážky');
+    await page.waitForFunction(() => !window.globus.map.getStyle().layers.some((l) => l.id.startsWith('radar-')), null, { timeout: 5_000 });
+
+    await objevuj('Letový provoz');
+    await cekejNaData(page, 'letadla', 40);
+    await cekejNaKlid(page);
+    await page.evaluate(() => {
+      const m = window.globus.map;
+      const f = m.queryRenderedFeatures({ layers: ['letadla'] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 450 && p.x < 1200 && p.y > 120 && p.y < 700; });
+      const p = m.project(f.geometry.coordinates);
+      m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+    });
+    await page.waitForFunction(() => /Letový provoz – ukázka/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 10_000 });
+    ocekavej(/km\/h/.test(await page.textContent('#info')) && /Není to skutečné letadlo/.test(await page.textContent('#info')), 'karta letadla: trasa, rychlost a že jde o ukázku');
+    await vypniZLegendy('Letový');
+
+    await objevuj('Stěhování zvířat');
+    await page.waitForFunction(() => document.querySelectorAll('.trasa-znacka').length >= 6, null, { timeout: 20_000 });
+    await page.evaluate(() => document.querySelector('.trasa-znacka').click());
+    await page.waitForFunction(() => /Stěhování zvířat/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 10_000 });
+    await page.evaluate(() => [...document.querySelectorAll('#info button')].find((b) => /Leť s nimi/.test(b.textContent)).click());
+    await page.waitForSelector('.trasa-panel', { timeout: 10_000 });
+    await cekejNaData(page, 'trasa-stopa', 1);
+    await page.evaluate(() => document.querySelector('.trasa-panel .zavrit').click());
+    ocekavej(await page.evaluate(() => !document.querySelector('.trasa-panel')), 'let se zvířaty jde ukončit');
+    await vypniZLegendy('Stěhování');
+    await page.waitForFunction(() => !document.querySelector('.trasa-znacka'), null, { timeout: 5_000 });
+
+    await objevuj('Pusť kapku');
+    await page.waitForFunction(() => document.querySelectorAll('#info:not([hidden]) .stitky .stitek').length === 3, null, { timeout: 10_000 });
+    await page.evaluate(() => document.querySelector('#info .stitky .stitek').click());
+    await page.waitForFunction(() => /Pramen Vltavy|Lipno|Krumlov/.test(document.querySelector('.trasa-panel .trasa-popisek')?.textContent || ''), null, { timeout: 15_000 });
+    await page.evaluate(() => document.querySelector('.trasa-panel .zavrit').click());
+
+    await objevuj('Časová osa Země');
+    await page.waitForSelector('dialog#casova-osa-zeme[open] .casova-osa-zeme li', { timeout: 10_000 });
+    const osa = await page.evaluate(() => ({ polozek: document.querySelectorAll('#casova-osa-zeme .casova-osa-zeme li').length, den: document.querySelectorAll('#casova-osa-zeme .den-zeme li').length }));
+    ocekavej(osa.polozek >= 10 && osa.den >= 6, `časová osa Země: doby a „jeden den“ (${JSON.stringify(osa)})`);
+    await page.evaluate(() => [...document.querySelectorAll('#casova-osa-zeme .casova-osa-zeme button')].find((b) => b.closest('li').textContent.includes('mil. let')).click());
+    await page.waitForFunction(() => window.globus.pravek?.otevreno, null, { timeout: 30_000 });
+    ocekavej(await page.evaluate(() => !document.getElementById('casova-osa-zeme').open), 'časová osa se po výběru doby zavře a otevře pravěk');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !window.globus.pravek?.otevreno, null, { timeout: 10_000 });
+
+    await objevuj('Dřív a dnes');
+    await page.waitForSelector('.drive-dnes-panel', { timeout: 10_000 });
+    const drive = await page.evaluate(() => {
+      const m = window.globus.map;
+      const v = { vrstvy: !!(m.getLayer('drive-dnes-0') && m.getLayer('drive-dnes-1')), pred: m.getPaintProperty('drive-dnes-1', 'raster-opacity') };
+      const r = document.querySelector('.drive-dnes-panel input[type=range]');
+      r.value = 100;
+      r.dispatchEvent(new Event('input'));
+      v.po = m.getPaintProperty('drive-dnes-1', 'raster-opacity');
+      v.rok = document.querySelector('.drive-dnes-rok').textContent;
+      [...document.querySelectorAll('.drive-dnes-panel .stitek')].find((b) => b.textContent === 'Jezero Mead v USA').click();
+      v.jine = /Colorado/.test(document.querySelector('.drive-dnes-panel').textContent);
+      document.querySelector('.drive-dnes-panel .zavrit').click();
+      v.zavreno = !document.querySelector('.drive-dnes-panel') && !m.getLayer('drive-dnes-0');
+      return v;
+    });
+    ocekavej(drive.vrstvy && drive.pred === 0 && drive.po === 1 && drive.rok === '2024' && drive.jine && drive.zavreno, `dřív a dnes: prolnutí snímků, jiné místo a zavření (${JSON.stringify(drive)})`);
+
+    await objevuj('Slavné sopky a zemětřesení');
+    await cekejNaData(page, 'udalosti', 12);
+    await cekejNaKlid(page);
+    ocekavej(await page.evaluate(() => window.globus.map.hasImage('udalost-sopka') && window.globus.map.hasImage('udalost-zemetreseni')), 'ikony sopek a zemětřesení');
+    await klikNaMapu(page, 14.426, 40.821);
+    await page.waitForFunction(() => /Vesuv/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 10_000 });
+    ocekavej(/79 n\. l\./.test(await page.textContent('#info')) && /Pompeje/.test(await page.textContent('#info')), 'karta Vesuvu: rok a příběh');
+    await vypniZLegendy('Slavné sopky');
+
+    await objevuj('Kreslení po glóbu');
+    await page.waitForSelector('.kresleni-panel', { timeout: 10_000 });
+    const stredPred = await page.evaluate(() => window.globus.map.getCenter().toArray());
+    {
+      const box = await page.locator('.maplibregl-canvas').boundingBox();
+      const y = box.y + box.height * 0.45;
+      await page.mouse.move(box.x + box.width * 0.4, y);
+      await page.mouse.down();
+      for (let i = 1; i <= 12; i += 1) await page.mouse.move(box.x + box.width * 0.4 + i * 18, y + i * 6);
+      await page.mouse.up();
+    }
+    const kresba = await page.evaluate(async (pred) => {
+      const m = window.globus.map;
+      const v = { car: JSON.parse(localStorage.getItem('globus-kresby') || '[]').length, stoji: Math.abs(m.getCenter().lng - pred[0]) < 0.01, prvku: (await m.getSource('kresba').getData()).features.length };
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Zpět/.test(b.textContent)).click();
+      v.poZpet = JSON.parse(localStorage.getItem('globus-kresby') || '[]').length;
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Hotovo/.test(b.textContent)).click();
+      v.hotovo = !document.querySelector('.kresleni-panel') && !document.body.classList.contains('kresli') && m.dragPan.isEnabled();
+      return v;
+    }, stredPred);
+    ocekavej(kresba.car === 1 && kresba.prvku === 1 && kresba.stoji && kresba.poZpet === 0 && kresba.hotovo, `kreslení: čára se uloží, glóbus stojí, zpět a hotovo (${JSON.stringify(kresba)})`);
+
+    await objevuj('Města ve 3D');
+    await page.waitForFunction(() => document.querySelectorAll('#info:not([hidden]) .stitky .stitek').length === 7, null, { timeout: 10_000 });
+    const podkladPred = await page.evaluate(() => document.querySelector('input[name="podklad"]:checked')?.value);
+    await page.evaluate(() => [...document.querySelectorAll('#info .stitky .stitek')].find((b) => b.textContent === 'Praha').click());
+    await page.waitForFunction(() => window.globus.map.getPitch() > 40 && window.globus.map.getZoom() > 15, null, { timeout: 30_000 });
+    const mesto = await page.evaluate(() => ({ budovy: window.globus.map.getLayoutProperty('podrobna-budovy', 'visibility'), podklad: document.querySelector('input[name="podklad"]:checked')?.value }));
+    ocekavej(mesto.budovy === 'visible', `3D: budovy podrobné mapy jsou vidět (${JSON.stringify(mesto)})`);
+    await page.evaluate(() => [...document.querySelectorAll('#info button')].find((b) => /Zpátky z 3D/.test(b.textContent)).click());
+    await page.waitForFunction(() => window.globus.map.getPitch() < 1, null, { timeout: 15_000 });
+    ocekavej(await page.evaluate((p) => document.querySelector('input[name="podklad"]:checked')?.value === p, podkladPred), 'po 3D se vrátí původní podklad');
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
+
+    await objevuj('Kompas');
+    await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 90, beta: 0, gamma: 0, absolute: true })));
+    const natoceni = await page.evaluate(() => window.globus.map.getBearing());
+    await objevuj('Kompas');
+    await page.waitForFunction(() => Math.abs(window.globus.map.getBearing()) < 1, null, { timeout: 10_000 });
+    ocekavej(Math.abs(natoceni + 90) < 1, `kompas natočí glóbus podle tabletu a vypne se (${natoceni})`);
+
+    const zapisy = await page.evaluate(() => {
+      const d = window.globus.denik;
+      d.pridej({ n: 'Test – Paříž', bod: [2.35, 48.86], druh: 'byl' });
+      d.pridej({ n: 'Test – domov', bod: [16.6, 49.2], druh: 'domov' });
+      d.pridej({ n: 'Test – Ulánbátar', bod: [106.9, 47.9], druh: 'chci' });
+      return d.mista.filter((m) => m.n.startsWith('Test – ')).map((m) => m.id);
+    });
+    await objevuj('Kde jsme byli');
+    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).navstiveno === true, null, { timeout: 15_000 });
+    const byli = await page.evaluate(() => ['FRA', 'CZE', 'MNG'].map((id) => !!window.globus.map.getFeatureState({ source: 'staty', id }).navstiveno));
+    ocekavej(JSON.stringify(byli) === '[true,true,false]', `kde jsme byli: Francie a Česko ano, Mongolsko (jen „chci“) ne (${byli})`);
+    await vypniZLegendy('Kde jsme byli');
+    await page.evaluate((ids) => { for (const id of ids) window.globus.denik.smaz(id); }, zapisy);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
 
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');

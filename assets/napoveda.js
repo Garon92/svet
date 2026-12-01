@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=3bb945ff';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=3bb945ff';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=3bb945ff';
-import { OBJEVUJ } from './objevuj.js?v=3bb945ff';
+import { h } from './dom.js?v=ff9c2ed5';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=ff9c2ed5';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=ff9c2ed5';
+import { OBJEVUJ } from './objevuj.js?v=ff9c2ed5';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01n';
+export const NOVINKY_ID = '2026-12-01o';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -31,6 +31,11 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🌬️', 'Vítr, radar a letadla', 'Ve Vrstvách je živý vítr nad celou Zemí, srážkový radar (kde právě prší) a ukázka letového provozu na nejrušnějších trasách.', 'vitr'],
+  ['🐾', 'Stěhování zvířat a Pusť kapku', 'Velryby, čápi, rybáci a pakoně putují po glóbu – klepni na zvíře a leť s ním. Kapka vody ukáže, kudy teče Vltava, Dunaj nebo Nil až do moře.', 'migrace'],
+  ['⏳', 'Časová osa, Dřív a dnes, slavné sopky', 'Jedna osa od vzniku Země po dnešek, satelitní snímky z roku 2000 a dnes (Aralské jezero, prales) a slavné výbuchy sopek a zemětřesení.', 'casovaOsa'],
+  ['🏙️', 'Města ve 3D, kompas a kreslení', 'Budovy Prahy, Paříže nebo New Yorku ve skutečné výšce, glóbus natočený podle tabletu a kreslení prstem po glóbu.', 'mesta3d'],
+  ['🧳', 'Kde jsme byli', 'V deníku jde označit domov, rodinu a oblíbená místa. Vrstva „Kde jsme byli“ obarví státy, kde jste byli. Měření ukáže i cestu na kole.', 'navstivene'],
   ['🌙', 'Dnes večer na obloze', 'Které planety uvidíš a kde, Měsíc a jeho fáze na celý měsíc, kdy přeletí vesmírná stanice ISS a nejbližší zatmění – spočítané pro místo, kde jsi.', 'vecer'],
   ['🪐', 'Měsíce, Pluto a kometa', 'U Jupiteru jsou vidět jeho měsíce, u Saturnu Titan. Přibyly Pluto, Ceres, pás planetek, Halleyova kometa (přeskoč do roku 2061!) a sondy Voyager. Saturn má prstence i na glóbu.', 'vesmir'],
   ['💡', 'Cesta světlem a vesmírné nástroje', 'Cesta světlem od Země až ke vzdáleným galaxiím, porovnání velikostí, jak dlouho bychom kam letěli, lidé ve vesmíru a vesmírný kvíz.', 'cestaSvetlem'],

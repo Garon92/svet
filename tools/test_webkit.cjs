@@ -158,6 +158,42 @@ async function klikni(page, selektor, timeout = 15_000) {
         await page.waitForTimeout(500);
       }
       ocekavej(await page.evaluate(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru')), 'tlačítkem ＋ se ve vesmíru přistane na Zemi');
+
+      krok('iPad: vítr, kreslení a časová osa');
+      await page.route((u) => u.hostname === 'api.open-meteo.com' && u.search.includes('wind_speed_10m'), (route) => {
+        const n = new URL(route.request().url()).searchParams.get('latitude').split(',').length;
+        route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ current: { wind_speed_10m: 5 + (i % 9), wind_direction_10m: (i * 41) % 360 } }))) });
+      });
+      const objevuj = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('objevuj-tlacitko').click(); });
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      const naObrazovce = (sel) => page.evaluate((s) => {
+        const r = document.querySelector(s).getBoundingClientRect();
+        return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+      }, sel);
+      await objevuj('Vítr teď');
+      await page.waitForFunction(() => document.querySelector('.vitr-platno'), null, { timeout: 30_000 });
+      await page.waitForTimeout(1500);
+      const vitr = await page.evaluate(() => {
+        const c = document.querySelector('.vitr-platno');
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4 * 5) if (d[i] > 0) n += 1;
+        document.querySelector('#legenda-mapy .legenda-mapy-vypnout')?.click();
+        return n;
+      });
+      ocekavej(vitr > 100, `vítr se na iPadu kreslí (${vitr} bodů)`);
+      await objevuj('Kreslení po glóbu');
+      await page.waitForSelector('.kresleni-panel', { timeout: 10_000 });
+      ocekavej(await naObrazovce('.kresleni-panel'), 'panel kreslení je celý na obrazovce');
+      await page.evaluate(() => [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Hotovo/.test(b.textContent)).click());
+      await objevuj('Časová osa Země');
+      await page.waitForSelector('dialog#casova-osa-zeme[open]', { timeout: 10_000 });
+      ocekavej(await naObrazovce('dialog#casova-osa-zeme'), 'časová osa je celá na obrazovce');
+      await page.evaluate(() => document.getElementById('casova-osa-zeme').close());
     }
 
     await page.waitForTimeout(500);

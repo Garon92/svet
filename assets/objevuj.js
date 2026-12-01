@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=3bb945ff';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3bb945ff';
+import { h } from './dom.js?v=ff9c2ed5';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ff9c2ed5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -11,6 +11,9 @@ export const OBJEVUJ = [
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
+      ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
+      ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
+      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
     ],
   },
   {
@@ -18,6 +21,9 @@ export const OBJEVUJ = [
       ['📜', 'Mapy minulosti', 'Od Římské říše po rok 1993 – jak se měnily státy a říše.', 'dejiny'],
       ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],
       ['🌗', 'Den a noc', 'Stroj času: kde je den a kde noc v kterýkoli den roku.', 'noc'],
+      ['⏳', 'Časová osa Země', 'Od vzniku Země přes dinosaury a Římany až po dnešek.', 'casovaOsa'],
+      ['🛰️', 'Dřív a dnes', 'Satelit v roce 2000 a teď: vysychající jezera, mizející prales, nová města.', 'driveDnes'],
+      ['💥', 'Slavné sopky a zemětřesení', 'Vesuv, Krakatoa, Tambora… co se kde stalo.', 'udalosti'],
     ],
   },
   {
@@ -41,6 +47,11 @@ export const OBJEVUJ = [
     nazev: '🌋 Živá Země a příroda', polozky: [
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
       ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
+      ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
+      ['🌧️', 'Srážkový radar', 'Kde právě prší nebo sněží.', 'radar'],
+      ['🐾', 'Stěhování zvířat', 'Velryby, rybáci, čápi a pakoně na svých dlouhých cestách.', 'migrace'],
+      ['💧', 'Pusť kapku', 'Kudy teče voda z Vltavy, Dunaje nebo Nilu až do moře.', 'kapka'],
+      ['⛰️', 'Mořské dno a hory v řezu', 'Mariánský příkop, Everest a podmořské hory.', 'rezy'],
       ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
       ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra.', 'krajiny'],
       ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
@@ -63,6 +74,8 @@ export const OBJEVUJ = [
       ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
       ['🖨️', 'Tisk a mapy', 'Slepé mapy, pracovní listy a hotové mapy k tisku.', 'tisk'],
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
+      ['🧳', 'Kde jsme byli', 'Státy, kde jsi byl/a, se obarví – podle deníku.', 'navstivene'],
+      ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
       ['⚙️', 'Nápověda a nastavení', 'Co všechno jde, zvuky, větší písmo, klávesy.', 'napoveda'],
     ],
   },

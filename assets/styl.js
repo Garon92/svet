@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=3bb945ff';
+export const VERZE_DAT = '?v=ff9c2ed5';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 8.1, "data": 11.8, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 8.2, "data": 11.8, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -304,6 +304,7 @@ export function vytvorStyl() {
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
     rekordy: { type: 'geojson', data: PRAZDNE },
+    udalosti: { type: 'geojson', data: PRAZDNE },
     biomy: {
       type: 'geojson', data: PRAZDNE, promoteId: 'bid',
       attribution: 'Krajiny: <a href="https://ecoregions.appspot.com/" target="_blank" rel="noopener">Ecoregions 2017 © RESOLVE</a> (CC BY 4.0)',
@@ -455,6 +456,10 @@ export function vytvorStyl() {
       },
     },
     // Moje objevené státy z pasu (feature-state „objeveno“ nastavuje app.js).
+    {
+      id: 'navstivene', type: 'fill', source: 'staty', layout: vis(false),
+      paint: { 'fill-color': '#ffb347', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'navstiveno'], false], 0.5, 0]) },
+    },
     {
       id: 'pas-objevene', type: 'fill', source: 'staty', layout: vis(false),
       paint: { 'fill-color': '#5fd48a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'objeveno'], false], 0.45, 0]) },
@@ -771,6 +776,12 @@ export function vytvorStyl() {
       },
     },
     {
+      id: 'udalosti-ikony', type: 'symbol', source: 'udalosti', layout: {
+        ...vis(false), 'icon-image': ['concat', 'udalost-', ['get', 'uid']], 'icon-size': zoomSize(1, 0.55, 5, 0.8), 'icon-allow-overlap': true,
+        'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 11.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
+      }, paint: { 'text-color': '#ffb38a', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
+    },
+    {
       id: 'rekordy-ikony', type: 'symbol', source: 'rekordy', layout: {
         ...vis(false), 'icon-image': ['concat', 'rekord-', ['to-string', ['get', 'rid']]], 'icon-size': zoomSize(1, 0.5, 5, 0.75), 'icon-padding': 1,
         'text-field': ['step', ['zoom'], '', 3, ['get', 'nazev']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
@@ -896,7 +907,7 @@ export function vytvorStyl() {
     {
       id: 'denik-body', type: 'circle', source: 'denik',
       paint: {
-        'circle-radius': 8, 'circle-color': ['match', ['get', 'druh'], 'byl', '#2fbf63', '#ffc531'],
+        'circle-radius': 8, 'circle-color': ['match', ['get', 'druh'], 'byl', '#2fbf63', 'domov', '#4fb3ff', 'rodina', '#ff7eb6', 'oblibene', '#ff5d5d', '#ffc531'],
         'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.2,
       },
     },

@@ -1566,3 +1566,35 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 @media (max-width: 900px) { .cesta-svetlem { top: calc(var(--okraj) + 120px + env(safe-area-inset-top)); } }
 /* Prstence Saturnu přes glóbus Saturnu (assets/prstence.js). */
 .prstence { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+/* Stěhování zvířat a Pusť kapku (assets/trasy.js). */
+.trasa-znacka {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; padding: 0; font-size: 20px; line-height: 1;
+  background: rgba(255, 255, 255, 0.92); border: 2px solid #ffb347; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); cursor: pointer;
+}
+.trasa-znacka.velka { width: 46px; height: 46px; font-size: 28px; border-color: #4fb3ff; cursor: default; }
+.trasa-panel {
+  position: fixed; left: 50%; bottom: calc(var(--okraj) + 64px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6;
+  width: min(480px, calc(100vw - 2 * var(--okraj))); padding: 10px 14px 12px;
+}
+.trasa-popisek { margin: 8px 0; line-height: 1.5; min-height: 3em; }
+/* Kreslení po glóbu (assets/kresleni.js). */
+body.kresli .maplibregl-canvas-container, body.kresli .maplibregl-canvas { cursor: crosshair; touch-action: none; }
+.kresleni-panel {
+  position: fixed; left: 50%; top: calc(var(--okraj) + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 7;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; max-width: calc(100vw - 2 * var(--okraj));
+}
+.kresleni-barvy { display: flex; gap: 6px; }
+.kresleni-barva { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.4); padding: 0; }
+.kresleni-barva[aria-checked="true"] { outline: 3px solid var(--zluta); outline-offset: 2px; }
+/* Dřív a dnes (assets/drive-dnes.js). */
+.drive-dnes-ovladani { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; margin: 8px 0; font-weight: 700; }
+.drive-dnes-ovladani input { width: 100%; accent-color: var(--zluta); }
+.drive-dnes-rok { min-width: 3.2em; text-align: center; font-size: calc(20px * var(--pismo)); color: var(--zluta); }
+.drive-dnes-panel .stitky { margin-top: 4px; }
+/* Časová osa Země (assets/historie.js). */
+.den-zeme { margin: 8px 0 12px; padding: 8px 12px; border-radius: 12px; background: var(--panel-svetly); }
+.den-zeme p { margin: 0 0 4px; }
+.den-zeme ul { margin: 0; padding-left: 18px; line-height: 1.6; }
+.casova-osa-zeme li { grid-template-columns: 130px 28px 1fr; }
+.casova-osa-zeme .casova-osa-rok { font-size: calc(13px * var(--pismo)); }
+@media (max-width: 520px) { .casova-osa-zeme li { grid-template-columns: 96px 24px 1fr; } }

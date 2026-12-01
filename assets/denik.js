@@ -1,8 +1,13 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=3bb945ff';
+import { h } from './dom.js?v=ff9c2ed5';
 
 const KLIC = 'globus-denik';
+// Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
+const IKONA_DRUHU = { byl: '✓', chci: '⭐', domov: '🏠', rodina: '👵', oblibene: '❤️' };
+const POPIS_DRUHU = { byl: 'tady jsi byl/a ✓', chci: 'sem se chceš podívat ⭐', domov: 'tady bydlíš 🏠', rodina: 'tady bydlí rodina 👵', oblibene: 'oblíbené místo ❤️' };
+// Druhy, které znamenají „tady jsme opravdu byli“ (vrstva Kde jsme byli).
+export const BYLI_JSME = new Set(['byl', 'domov', 'rodina', 'oblibene']);
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 
 function nacti() {
@@ -54,11 +59,14 @@ export class Denik {
       const pozn = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 140, placeholder: 'Poznámka (nepovinné): s kým, kdy, co se líbilo…', value: zapsano?.pozn || '' });
       const zapis = (druh) => { this.pridej({ n, bod, druh, pozn: pozn.value.trim() }); ukaz(); };
       el.replaceChildren(
-        h('p', { class: 'denik-nadpis' }, '📔 Můj deník', zapsano ? h('small', {}, zapsano.druh === 'byl' ? ' – tady jsi byl/a ✓' : ' – sem se chceš podívat ⭐') : null),
+        h('p', { class: 'denik-nadpis' }, '📔 Můj deník', zapsano ? h('small', {}, ` – ${POPIS_DRUHU[zapsano.druh] || POPIS_DRUHU.chci}`) : null),
         pozn,
         h('div', { class: 'stitky' },
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'byl' ? ' aktivni' : ''}`, onclick: () => zapis('byl') }, '✓ Byl/a jsem tu'),
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'chci' ? ' aktivni' : ''}`, onclick: () => zapis('chci') }, '⭐ Chci se tam podívat'),
+          h('button', { type: 'button', class: `stitek${zapsano?.druh === 'domov' ? ' aktivni' : ''}`, onclick: () => zapis('domov') }, '🏠 Tady bydlím'),
+          h('button', { type: 'button', class: `stitek${zapsano?.druh === 'rodina' ? ' aktivni' : ''}`, onclick: () => zapis('rodina') }, '👵 Tady bydlí rodina'),
+          h('button', { type: 'button', class: `stitek${zapsano?.druh === 'oblibene' ? ' aktivni' : ''}`, onclick: () => zapis('oblibene') }, '❤️ Oblíbené místo'),
           zapsano ? h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(zapsano.id); ukaz(); } }, '× Smazat z deníku') : null));
     };
     Promise.resolve(typeof bodNeboFunkce === 'function' ? bodNeboFunkce() : bodNeboFunkce).then((b) => {
@@ -75,7 +83,7 @@ export class Denik {
       h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)),
       this.mista.length
         ? h('ul', { class: 'denik-seznam' }, ...[...this.mista].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map((m) => h('li', {},
-          h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${m.druh === 'byl' ? '✓' : '⭐'} ${m.n}`),
+          h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${IKONA_DRUHU[m.druh] || '⭐'} ${m.n}`),
           m.pozn ? h('small', {}, ` – ${m.pozn}`) : null,
           h('small', { class: 'denik-datum' }, ` ${new Date(m.datum).toLocaleDateString('cs-CZ')}`))))
         : h('p', { class: 'poznamka' }, 'Zatím prázdný. V kartě státu nebo místa klikni na „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“.'),

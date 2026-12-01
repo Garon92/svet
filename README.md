@@ -36,6 +36,23 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Živá Země:** stín noci podle toho, kde právě svítí Slunce, časová pásma s aktuálním časem, zemětřesení za posledních
   7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat). Co znamenají barvy a kroužky
   zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout).
+- **🌬️ Vítr teď, 🌧️ srážkový radar a ✈️ letový provoz:** tisíce čárek letí po větru nad celou Zemí (Open-Meteo, obnova
+  po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední dvě hodiny (RainViewer). Letadla létají po
+  skutečných nejrušnějších trasách světa a z Prahy, ale jsou to **ukázková letadla** – živá data letadel bez vlastního
+  serveru použít nejde (služby to z webové stránky nepovolují), a karta letadla to říká.
+- **🐾 Stěhování zvířat a 💧 Pusť kapku:** čáp bílý, rybák dlouhoocasý, keporkak, motýl monarcha, sob karibu a pakoně
+  putují po glóbu – klepni na zvíře a „Leť s nimi“. Kapka vody ukáže, kudy teče Vltava (Labem do Severního moře), Dunaj
+  a Nil – kamera ji sleduje a u důležitých míst se ukáže (a v režimu „Čti mi“ přečte) popisek.
+- **⏳ Časová osa Země** (od vzniku Země přes dinosaury a Římany po dnešek, klepnutím se glóbus přepne do té doby,
+  a „kdyby dějiny Země byly jeden den“), **🛰️ Dřív a dnes** (snímky NASA MODIS z roku 2000 a dnes – Aralské jezero,
+  prales v Brazílii, jezero Mead, Urmia a Dubaj; posuvník je prolíná) a vrstva **💥 slavných výbuchů sopek a zemětřesení**
+  (Vesuv, Lisabon, Tambora, Krakatoa… s kartou).
+- **🏙️ Města ve 3D** (budovy z OpenStreetMap ve skutečné výšce – Praha, Paříž, New York, Londýn, Tokio, Dubaj, Řím),
+  **🧭 Kompas** (na tabletu se glóbus natočí podle světových stran), **✏️ Kreslení po glóbu** (prstem nebo myší, šest barev,
+  krok zpět; kresby si pamatuje jen tohle zařízení) a **⛰️ řezy krajinou** (Mariánský příkop, Everest, dno Atlantiku –
+  pravítko s výškovým profilem).
+- **🧳 Kde jsme byli:** v deníku jde místo označit jako 🏠 domov, 👵 rodinu nebo ❤️ oblíbené; vrstva „Kde jsme byli“ obarví
+  státy, kde jste byli. Měření vzdálenosti ukáže kromě letadla, auta a chůze i cestu 🚲 na kole.
 - **Zajímavosti:** zvířata světa (kde žije lev, klokan, panda…) a 1 237 památek UNESCO s fotkou a českým názvem
   (podle seznamů na české Wikipedii).
 - **Rekordy Země:** 35 rekordů světa a Česka přímo na glóbu – nejvyšší hora, nejhlubší jezero, nejteplejší a nejstudenější
@@ -387,6 +404,9 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Podrobná mapa: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/),
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
+- Srážkový radar: [RainViewer](https://www.rainviewer.com/) (zdarma s uvedením zdroje). Vítr: [Open-Meteo](https://open-meteo.com/)
+  (CC BY 4.0). Dřív a dnes: denní snímky NASA MODIS Terra z [NASA GIBS](https://earthdata.nasa.gov/gibs) (volné dílo).
+  Trasy letadel, stěhování zvířat a toku řek jsou zjednodušené ručně podle map (letadla jsou ukázka, ne živá data).
 - Časová pásma: tzdata (public domain) a Natural Earth.
 - Noční obloha: [Aladin Lite](https://aladin.cds.unistra.fr/) (CDS, Université de Strasbourg/CNRS, LGPL-3.0, licence
   v `assets/vendor/aladin-lite/`; jediná úprava: vypnuté odesílání statistiky použití na server CDS – funkce `yg.log`); snímky oblohy přes HiPS z CDS – Mellinger Milky Way Panorama (© Axel Mellinger)

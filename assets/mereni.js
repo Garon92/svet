@@ -53,6 +53,7 @@ export function dobaCesty(km) {
     letadlo: hodiny(km / 800 + 0.5),
     auto: km > 4000 ? null : hodiny((km * 1.2) / 90),
     pesky: `${dni(Math.max(1, Math.round((km * 1.2) / 5 / 8)))} (8 h chůze denně)`,
+    kolo: km > 15_000 ? null : `${dni(Math.max(1, Math.round((km * 1.2) / 15 / 6)))} (6 h na kole denně)`,
   };
 }
 
