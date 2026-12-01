@@ -275,7 +275,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *Za zvířaty světa*, *Na sever a na jih*, *Česko za jeden den*, *Hrady a zámky Česka*, *Sopky a zemětřesení* a *Největší řeky
   světa* (se živými zemětřeseními u Ohnivého kruhu), **Cesta časem po Česku** (od Římanů a Velké Moravy po rok 1993 na mapách
   minulosti) a **Na Měsíc a na Mars** (Apollo 11, kráter Tycho, Olympus Mons, Perseverance). Obrazovka během výpravy nezhasne a fotka další zastávky se stáhne předem. Glóbus sám přeletí na každé místo, ukáže fotku
-  a průvodce řekne zajímavost (i nahlas).
+  a průvodce řekne zajímavost (i nahlas). Karty výprav mají malou mapku trasy a přibližnou délku; rozjetou výpravu
+  nabídne seznam jako **▶ Pokračovat** od zastávky, kde dítě skončilo (`globus-vyprava-rozehrana`, 14 dní).
 - **Objevné plavby** jako výpravy s trasou lodi na glóbu: Kolumbus (1492), první plavba kolem světa (Magalhães
   a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
 - **Otázka dne** (tlačítko vedle názvu): každý den jedna nová otázka (hlavní města, vlajky, zvířata, kraje, jídla,

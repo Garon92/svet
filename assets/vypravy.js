@@ -1,10 +1,39 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=9c473b64';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=9c473b64';
+import { h } from './dom.js?v=2b304822';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=2b304822';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
+// Rozjetá výprava (kde dítě skončilo) – v seznamu výprav nabídne „Pokračovat“ (14 dní).
+const KLIC_ROZEHRANA = 'globus-vyprava-rozehrana';
+const rozehrana = () => {
+  try {
+    const r = JSON.parse(localStorage.getItem(KLIC_ROZEHRANA) || 'null');
+    return r && Date.now() - r.t < 14 * 86400000 ? r : null;
+  } catch { return null; }
+};
+const ulozRozehranou = (r) => { try { if (r) localStorage.setItem(KLIC_ROZEHRANA, JSON.stringify(r)); else localStorage.removeItem(KLIC_ROZEHRANA); } catch { /* soukromé okno */ } };
+
+// Malá mapka trasy do karty výpravy: zastávky spojené čárou (prostá válcová projekce).
+function mapkaTrasy(kroky) {
+  const body = kroky.map((k) => k.bod).filter(Boolean);
+  if (body.length < 2) return null;
+  const xs = body.map((b) => b[0]);
+  const ys = body.map((b) => b[1]);
+  const [w, e, so, n] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const meritko = Math.min(56 / Math.max(e - w, 0.01), 32 / Math.max(n - so, 0.01));
+  const x = (lng) => 4 + (lng - w) * meritko + (56 - (e - w) * meritko) / 2;
+  const y = (lat) => 4 + (n - lat) * meritko + (32 - (n - so) * meritko) / 2;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 64 40');
+  svg.setAttribute('class', 'vyprava-mapka');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<polyline points="${body.map((b) => `${x(b[0]).toFixed(1)},${y(b[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" stroke-linejoin="round"/>`
+    + body.map((b, i) => `<circle cx="${x(b[0]).toFixed(1)}" cy="${y(b[1]).toFixed(1)}" r="${i === 0 || i === body.length - 1 ? 2.6 : 1.7}" fill="${i === 0 ? '#38e07b' : i === body.length - 1 ? '#ffcf5a' : 'currentColor'}"/>`).join('');
+  return svg;
+}
+
 export const VYPRAVY = [
   {
     id: 'karel4', nazev: 'Po stopách Karla IV.', ikona: '👑', popis: 'Český král a římský císař, který postavil Karlův most a založil univerzitu.',
@@ -574,16 +603,25 @@ export class Vypravy {
     this.vratVrstvy = null;
     this.vyprava = null;
     const hotove = this.api.dokoncene?.() || {};
+    // Délka: každá zastávka zabere asi tři čtvrtě minuty (přelet a vyprávění).
+    const minut = (v) => Math.max(2, Math.round(v.kroky.length * 0.75));
     const karty = (seznam) => h('div', { class: 'vypravy-seznam' }, ...seznam.map((v) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(v) },
       h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, v.ikona),
       h('span', { class: 'vyprava-text' },
         h('strong', {}, v.nazev, hotove[v.id] ? ' ✓' : ''),
-        h('small', {}, `${v.popis} · ${v.kroky.length} zastávek`)))));
+        h('small', {}, `${v.popis} · ${v.kroky.length} zastávek · asi ${minut(v)} min`)),
+      mapkaTrasy(v.kroky))));
+    const r = rozehrana();
+    const rv = r && VYPRAVY.find((v) => v.id === r.id);
+    const pokracovat = rv && r.krok > 0 && r.krok < rv.kroky.length - 1 ? h('button', {
+      type: 'button', class: 'tlacitko-start vyprava-pokracovat', onclick: () => this.start(rv, r.krok),
+    }, `▶ Pokračovat: ${rv.ikona} ${rv.nazev} – zastávka ${r.krok + 1} z ${rv.kroky.length}`) : null;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Výpravy s průvodcem'),
       h('h2', {}, 'Kam se vydáme?'),
       h('p', { class: 'vyprava-uvod' }, 'Glóbus poletí z místa na místo a u každé zastávky ti něco poví.',
         umiCesky() ? ' Texty umí i přečíst nahlas.' : ''),
+      pokracovat,
       karty(VYPRAVY.filter((v) => !v.plavba)),
       h('h3', { class: 'vypravy-nadpis' }, '⛵ Objevné plavby'),
       karty(VYPRAVY.filter((v) => v.plavba)));
@@ -603,10 +641,10 @@ export class Vypravy {
     } catch { /* zařízení to nedovolí – nevadí */ }
   }
 
-  start(v) {
+  start(v, odKroku = 0) {
     this.drzObrazovku(true);
     this.vyprava = v;
-    this.krok = 0;
+    this.krok = Math.max(0, Math.min(odKroku, v.kroky.length - 1));
     this.vratVrstvy?.();
     this.vratVrstvy = v.vrstvy ? this.api.zapniVrstvy(v.vrstvy) : null;
     this.prehrava = this.cteni;
@@ -618,6 +656,7 @@ export class Vypravy {
     this.uklid();
     const v = this.vyprava;
     const k = v.kroky[this.krok];
+    ulozRozehranou({ id: v.id, krok: this.krok, t: Date.now() });
     const posledni = this.krok === v.kroky.length - 1;
     const foto = h('div', { class: 'vyprava-foto' });
     if (k.wiki) {
@@ -716,6 +755,7 @@ export class Vypravy {
 
   konec() {
     const v = this.vyprava;
+    ulozRozehranou(null);
     this.drzObrazovku(false);
     this.stop();
     this.uklid();

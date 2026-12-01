@@ -306,6 +306,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     }
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 30_000 });
     await klikni(page, '#vyprava .zavrit');
+    // Rozjetá výprava (3. zastávka) se po zavření nabídne v seznamu jako „Pokračovat“; karty mají mapku a délku.
+    await klikni(page, '#vypravy-tlacitko');
+    await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
+    const pokracovani = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const vp = window.globus.vypravy;
+      const v = { mapky: document.querySelectorAll('#vyprava .vyprava-karta .vyprava-mapka').length, minut: /asi \d+ min/.test(document.querySelector('#vyprava .vyprava-karta small')?.textContent || '') };
+      document.querySelectorAll('#vyprava .vyprava-karta')[1].click();
+      await cekej(300);
+      vp.dalsi();
+      vp.dalsi();
+      await cekej(300);
+      vp.zavri();
+      await cekej(300);
+      vp.otevri();
+      await cekej(300);
+      const tl = document.querySelector('#vyprava .vyprava-pokracovat');
+      v.nabidka = tl?.textContent || '';
+      tl?.click();
+      await cekej(300);
+      v.krok = vp.krok;
+      vp.zavri();
+      localStorage.removeItem('globus-vyprava-rozehrana');
+      return v;
+    });
+    ocekavej(pokracovani.mapky >= 20 && pokracovani.minut && /zastávka 3 z/.test(pokracovani.nabidka) && pokracovani.krok === 2,
+      `výpravy: mapka, délka a Pokračovat (${JSON.stringify(pokracovani)})`);
+    await cekejNaKlid(page);
 
     krok('škola');
     await klikni(page, '#skola-tlacitko');
@@ -2037,8 +2065,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Přistaň s raketou.
       await objevuj5('Přistaň s raketou');
       await page.waitForSelector('dialog#raketa[open] .objevuj-dlazdice', { timeout: 30_000 });
-      await page.evaluate(() => document.querySelector('#raketa .objevuj-dlazdice').click());
-      await page.waitForSelector('#raketa .raketa-platno', { timeout: 5_000 });
+      // Na pomalém GitHubu se nabídka těles občas překreslí až po klepnutí – pak klepnout znovu.
+      for (let pokus = 1; pokus <= 3; pokus += 1) {
+        await page.evaluate(() => document.querySelector('#raketa .objevuj-dlazdice')?.click());
+        if (await page.waitForSelector('#raketa .raketa-platno', { timeout: 10_000 }).then(() => true, () => false)) break;
+        ocekavej(pokus < 3, 'raketa: po klepnutí na těleso se hra spustí');
+      }
       const raketa = await page.evaluate(async () => {
         const r = window.globus.raketa;
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));

@@ -1019,6 +1019,8 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .vrstvy-hledat { height: 38px; }
 .vrstvy > section[hidden], #skupiny > section[hidden], #skupiny .prepinac[hidden], #skupiny .vrstva-rezim[hidden], .vrstvy-nic[hidden] { display: none; }
 .vrstvy-nic { margin: 10px 0; }
+.vyprava-mapka { flex: none; width: 64px; height: 40px; margin-left: auto; color: var(--akcent); opacity: 0.85; }
+.vyprava-pokracovat { width: 100%; margin: 4px 0 10px; }
 .vrstvy-pocet { margin-left: 6px; text-transform: none; letter-spacing: 0; color: var(--akcent); font-weight: 600; }
 .vrstvy-vychozi .tlacitko-sekundarni { flex: 1 1 140px; }
 /* Karta státu: pořadí ve světě a vysvětlivky pod údajem. */
