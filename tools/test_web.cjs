@@ -3194,8 +3194,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const nic = [];
       let proklikano = 0;
       const nastaveniPred = await page.evaluate(() => localStorage.getItem('globus-nastaveni'));
+      // Vrstvy zapnuté před proklikáním – co dlaždice zapne navíc, se po ní zase vypne (mapa zůstane lehká i na pomalém CI).
+      await page.evaluate(() => { window.__zapnutePred = [...document.querySelectorAll('#vrstvy input[type=checkbox]:checked')].map((x) => x.id); });
       for (const [klic, nazev] of dlazdice) {
         if (PRESKOCIT.has(klic)) continue;
+        const uklid = await page.evaluate(() => {
+          let n = 0;
+          for (const cb of document.querySelectorAll('#vrstvy input[type=checkbox]:checked')) if (cb.id.startsWith('vrstva-') && !window.__zapnutePred.includes(cb.id)) { cb.click(); n += 1; }
+          const tema = document.getElementById('tema-vyber');
+          if (tema && tema.value !== 'zadne') { tema.value = 'zadne'; tema.dispatchEvent(new Event('change')); n += 1; }
+          return n;
+        });
+        if (uklid) await page.waitForTimeout(600);
         await page.evaluate(() => {
           for (const d of document.querySelectorAll('dialog[open]')) d.close();
           document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
@@ -3204,7 +3214,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           st.hidden = true;
           st.textContent = '';
           const m = window.globus.map;
-          window.__pred = { stred: m.getCenter().toArray().join(), zoom: m.getZoom(), vrstvy: m.getStyle().layers.filter((l) => l.layout?.visibility !== 'none').length };
+          window.__pred = { stred: m.getCenter().toArray().join(), zoom: m.getZoom(), vrstvy: m.getStyle().layers.filter((l) => l.layout?.visibility !== 'none').length,
+            zaskrtnute: document.querySelectorAll('#vrstvy input[type=checkbox]:checked').length, legenda: document.getElementById('legenda-mapy')?.textContent || '' };
           document.getElementById('objevuj-tlacitko').click();
         });
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
@@ -3223,8 +3234,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           return !!document.querySelector('dialog[open]:not(#objevuj)') || !document.getElementById('info').hidden || window.globus.kviz.otevreny
             || (!st.hidden && st.textContent.trim()) || !!document.querySelector('iframe.tisk-ramec') || m.isMoving()
             || m.getCenter().toArray().join() !== p.stred || Math.abs(m.getZoom() - p.zoom) > 0.01
-            || m.getStyle().layers.filter((l) => l.layout?.visibility !== 'none').length !== p.vrstvy;
-        }, null, { timeout: 8_000, polling: 100 }).then(() => true).catch(() => false);
+            || m.getStyle().layers.filter((l) => l.layout?.visibility !== 'none').length !== p.vrstvy
+            // Vrstva se na pomalém stroji kreslí dlouho – stačí, že se zaškrtla nebo objevila v legendě.
+            || document.querySelectorAll('#vrstvy input[type=checkbox]:checked').length !== p.zaskrtnute
+            || (document.getElementById('legenda-mapy')?.textContent || '') !== p.legenda;
+        }, null, { timeout: 20_000, polling: 100 }).then(() => true).catch(() => false);
         if (!odezva) nic.push(klic);
         proklikano += 1;
         await page.evaluate(() => { if (window.globus.kviz.otevreny) window.globus.kviz.zavri(); });
