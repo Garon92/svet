@@ -336,6 +336,21 @@ platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující st
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
+## Rychlost a bez internetu
+
+- Glóbus startuje bez velkých modulů: Souboj o mapu, vesmír s dalekohledem a mapy ke stažení se načtou až při prvním
+  použití (vesmír už ve chvíli, kdy se glóbus oddaluje k hranici vesmíru, Souboj při otevření nabídky her).
+- Přesné hranice států se stáhnou od přiblížení 3,6, všechny řeky a jezera až od 4,6 – do té doby stačí hrubší data.
+- Pohled z vesmíru používá zmenšené mapy povrchů 1024 × 512 (`tools/planety_male.py`, čtvercové mercatorovské mapy
+  převede do rovnoběžkového zobrazení, ať nejsou póly planet zkreslené); velké zůstávají pro glóbus planety.
+- **Uložit do zařízení** ukáže velikost a jde vybrat, co uložit (pravěk, planety a vesmír, vlajky); `tools/verze.py`
+  velikosti spočítá a zastaví nasazení, kdyby se do zařízení měl ukládat soubor větší než 6 MB. Rozbalovací seznam řekne,
+  co bez internetu funguje a co ne. Service worker si navíc pamatuje až 500 dlaždic z míst, kde dítě bylo (snímky NASA,
+  výšky terénu, podrobná mapa OpenFreeMap; satelit Esri ne – jeho podmínky to nedovolují).
+- **🔋 Úsporný režim** (Nastavení v nápovědě) pro starší tablety: menší rozlišení, glóbus se sám neotáčí, bez animací
+  a průhledných panelů. Na slabém zařízení (málo paměti nebo jader) ho web jednou nabídne.
+- Test vypíše, za jak dlouho glóbus naběhne a kolik skriptů a dat stáhl.
+
 ## Údržba
 
 - Jednou týdně GitHub Actions (`.github/workflows/zdroje.yml`) spustí `tools/kontrola_zdroju.py`: odpovídají cizí služby,

@@ -109,8 +109,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   });
   try {
     krok('načtení glóbu');
+    const startNacteni = Date.now();
     await page.goto(`${ADRESA}/#pohled=2.5/48/15`, OTEVRI);
     await cekejNaGlobus(page);
+    // Rychlost startu: vypsat do logu (porovnání mezi verzemi); spadnout jen při opravdu dlouhém startu.
+    const nacteni = await page.evaluate(() => ({
+      skriptu: performance.getEntriesByType('resource').filter((e) => /\.m?js(\?|$)/.test(e.name)).length,
+      kB: Math.round(performance.getEntriesByType('resource').reduce((s, e) => s + (e.encodedBodySize || 0), 0) / 1024),
+    }));
+    console.log(`  start glóbu ${((Date.now() - startNacteni) / 1000).toFixed(1)} s, skriptů ${nacteni.skriptu}, staženo ${nacteni.kB} kB`);
+    ocekavej(Date.now() - startNacteni < 90_000, 'glóbus naběhne do 90 s (i v prohlížeči bez grafické karty)');
+    ocekavej(await page.evaluate(() => !window.globus.vesmir && !window.globus.souboj), 'vesmír a Souboj o mapu se nenačítají hned při startu');
     await page.waitForFunction(() => !/Načítám glóbus/.test(document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent), null, { timeout: 30_000 });
     const popisky = await page.evaluate(() => window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1', 'staty-popisky-2'] }).map((f) => f.properties.name));
     ocekavej(popisky.some((n) => ['Německo', 'Francie', 'Polsko', 'Itálie', 'Česko', 'Rakousko'].includes(n)), `české názvy států na glóbu (${popisky.slice(0, 8).join(', ')})`);
@@ -531,7 +540,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('tisk');
     await klikni(page, '#tisk-tlacitko');
     await page.waitForFunction(() => /popis|Slepá mapa|nic takového/.test(document.querySelector('#tisk-stav').textContent), null, { timeout: 60_000 });
-    await page.keyboard.press('Escape');
+    // Hotové mapy ke stažení (modul se načte až teď).
+    await page.evaluate(() => document.getElementById('tisk-hotove').click());
+    await page.waitForSelector('#stahovani[open] .mapa-karta .tlacitko-stahnout', { timeout: 20_000 });
+    await page.evaluate(() => document.getElementById('stahovani').close());
+    await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
     krok('živá Země a stroj času');
     // Celý glóbus – noční stín je tak vidět kdykoli během dne (přiblížené místo může mít zrovna den).
@@ -667,7 +680,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('hra Souboj o mapu: nastavení, tah, polovička, útok a obrana, uložení, mapová otázka, shrnutí');
     const souboj = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
-      const s = window.globus.souboj;
+      const s = window.globus.souboj || await window.globus.nactiSouboj(); // modul se načítá až při prvním otevření
       Object.assign(s.nastaveni, {
         mapa: 'cesko', delka: 'kratka', hlavni: 'nahodne', tempo: 'rucne',
         mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }],
@@ -1020,6 +1033,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
 
     krok('vesmír: oddálení do vesmíru, přistání přiblížením, žádný skok zpět, Slunce, hvězdy a galaxie, dalekohled');
+    // Vesmír se načítá až při první cestě do vesmíru – tady rovnou, ať jdou podmínky níž psát přímo.
+    ocekavej(await page.evaluate(async () => !!(await window.globus.nactiVesmir())), 'vesmír se načte (při startu se nenačítá – viz první krok)');
     // Při selhání vypsat, kde vesmír je (kamera, vybrané těleso, co je vidět).
     const stavVesmiru = () => page.evaluate(() => {
       const v = window.globus.vesmir;

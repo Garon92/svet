@@ -113,3 +113,16 @@ export function nastavPismo(zapnout) {
   document.documentElement.classList.toggle('velke-pismo', zapnout);
 }
 document.documentElement.classList.toggle('velke-pismo', vetsiPismo());
+
+// ------------------------------------------------------------ úsporný režim (starší tablety: méně animací a výpočtů)
+const KLIC_USPORA = 'globus-uspora';
+export const usporny = () => cti(KLIC_USPORA) === '1';
+export const uspornyNastaven = () => cti(KLIC_USPORA) !== null;
+export function nastavUsporu(zapnout) {
+  zapis(KLIC_USPORA, zapnout ? '1' : '0');
+  document.documentElement.classList.toggle('uspora', zapnout);
+  dispatchEvent(new CustomEvent('globus-uspora', { detail: zapnout }));
+}
+document.documentElement.classList.toggle('uspora', usporny());
+// Slabší zařízení (málo paměti nebo jader procesoru) – úsporný režim se mu jednou nabídne.
+export const slabeZarizeni = () => (navigator.deviceMemory > 0 && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 2);

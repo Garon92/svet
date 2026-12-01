@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=21c395f4';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=21c395f4';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=21c395f4';
-import { OBJEVUJ } from './objevuj.js?v=21c395f4';
+import { h } from './dom.js?v=7998e99f';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=7998e99f';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=7998e99f';
+import { OBJEVUJ } from './objevuj.js?v=7998e99f';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01l';
+export const NOVINKY_ID = '2026-12-01m';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -31,6 +31,8 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🔋', 'Úsporný režim a rychlejší start', 'Glóbus startuje rychleji (velké hry a vesmír se načtou, až je potřeba). Na starším tabletu zapni v Nastavení úsporný režim – poběží plynuleji.', null],
+  ['📥', 'Uložit do zařízení po částech', 'Ve Vrstvách u „Uložit do zařízení“ je vidět, kolik to zabere, jde vybrat, co uložit, a rozbalit, co bez internetu funguje.', 'vrstvy'],
   ['➕', 'Vesmír i bez gest', 'Kdo ještě neumí přibližovat dvěma prsty, má ve vesmíru i v dalekohledu vpravo tlačítka ＋ a −. Dvojité klepnutí na planetu přiblíží a zblízka je planeta ostřejší.', 'vesmir'],
   ['🌌', 'Cesta vesmírem až ke galaxiím', 'Oddaluj dál než Sluneční soustava: Slunce se zmenší do hvězdy a kolem se objeví nejbližší hvězdy, pak hvězdy noční oblohy, celá Mléčná dráha a další galaxie – ve skutečných vzdálenostech. Řada ikon v panelu ukazuje, kde právě jsi, a klepnutím tam přeletíš.', 'hvezdy'],
   ['🪐', 'Přistání přiblížením', 'Ve vesmíru se přibliž k planetě, Měsíci nebo Slunci (kolečkem nebo prsty) a přistaneš na nich. Oddálením zase odletíš zpátky do vesmíru.', 'vesmir'],
@@ -92,6 +94,7 @@ function nastaveni(api) {
       }, popis))) : null,
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
+    prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));

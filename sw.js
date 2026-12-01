@@ -1,53 +1,56 @@
 // Service worker Glóbusu: web jde nainstalovat jako aplikace a funguje i bez internetu.
 // VERZE a seznamy souborů doplňuje tools/verze.py (při nasazení to dělá GitHub Actions).
-const VERZE = '21c395f4';
+const VERZE = '7998e99f';
 const ZAKLAD = [
   './',
   'manifest.webmanifest',
   'assets/ikona.svg',
   'assets/ikona-192.png',
-  'assets/app.css?v=21c395f4',
+  'assets/app.css?v=7998e99f',
   'assets/vendor/maplibre-gl/maplibre-gl.css',
   'assets/vendor/maplibre-gl/maplibre-gl.mjs',
   'assets/vendor/maplibre-gl/maplibre-gl-worker.mjs',
   'assets/vendor/d3/d3-array.min.js',
   'assets/vendor/d3/d3-geo.min.js',
-  'assets/anglicky.js?v=21c395f4',
-  'assets/app.js?v=21c395f4',
-  'assets/dejiny.js?v=21c395f4',
-  'assets/denik.js?v=21c395f4',
-  'assets/denni.js?v=21c395f4',
-  'assets/dlazdice.js?v=21c395f4',
-  'assets/dom.js?v=21c395f4',
-  'assets/efekty.js?v=21c395f4',
-  'assets/fotky.js?v=21c395f4',
-  'assets/hlas.js?v=21c395f4',
-  'assets/hledani.js?v=21c395f4',
-  'assets/hry.js?v=21c395f4',
-  'assets/kultura.js?v=21c395f4',
-  'assets/kviz.js?v=21c395f4',
-  'assets/kvizdata.js?v=21c395f4',
-  'assets/mereni.js?v=21c395f4',
-  'assets/napoveda.js?v=21c395f4',
-  'assets/objevuj.js?v=21c395f4',
-  'assets/obloha.js?v=21c395f4',
-  'assets/pas.js?v=21c395f4',
-  'assets/planety.js?v=21c395f4',
-  'assets/pocasi.js?v=21c395f4',
-  'assets/pozdravy.js?v=21c395f4',
-  'assets/pravek.js?v=21c395f4',
-  'assets/radia.js?v=21c395f4',
-  'assets/rodice.js?v=21c395f4',
-  'assets/skola.js?v=21c395f4',
-  'assets/souboj.js?v=21c395f4',
-  'assets/styl.js?v=21c395f4',
-  'assets/tisk.js?v=21c395f4',
-  'assets/vesmir-dal.js?v=21c395f4',
-  'assets/vesmir.js?v=21c395f4',
-  'assets/vlajky.js?v=21c395f4',
-  'assets/vypravy.js?v=21c395f4',
-  'assets/vyska.js?v=21c395f4',
-  'assets/zive.js?v=21c395f4',
+  'assets/anglicky.js?v=7998e99f',
+  'assets/app.js?v=7998e99f',
+  'assets/cesta.js?v=7998e99f',
+  'assets/dejiny.js?v=7998e99f',
+  'assets/denik.js?v=7998e99f',
+  'assets/denni.js?v=7998e99f',
+  'assets/dlazdice.js?v=7998e99f',
+  'assets/dom.js?v=7998e99f',
+  'assets/efekty.js?v=7998e99f',
+  'assets/fotky.js?v=7998e99f',
+  'assets/hlas.js?v=7998e99f',
+  'assets/hledani.js?v=7998e99f',
+  'assets/hry.js?v=7998e99f',
+  'assets/kultura.js?v=7998e99f',
+  'assets/kviz.js?v=7998e99f',
+  'assets/kvizdata.js?v=7998e99f',
+  'assets/mereni.js?v=7998e99f',
+  'assets/napoveda.js?v=7998e99f',
+  'assets/objevuj.js?v=7998e99f',
+  'assets/obloha.js?v=7998e99f',
+  'assets/offline.js?v=7998e99f',
+  'assets/pas.js?v=7998e99f',
+  'assets/planety.js?v=7998e99f',
+  'assets/pocasi.js?v=7998e99f',
+  'assets/pozdravy.js?v=7998e99f',
+  'assets/pravek.js?v=7998e99f',
+  'assets/radia.js?v=7998e99f',
+  'assets/rodice.js?v=7998e99f',
+  'assets/skola.js?v=7998e99f',
+  'assets/souboj.js?v=7998e99f',
+  'assets/stahovani.js?v=7998e99f',
+  'assets/styl.js?v=7998e99f',
+  'assets/tisk.js?v=7998e99f',
+  'assets/vesmir-dal.js?v=7998e99f',
+  'assets/vesmir.js?v=7998e99f',
+  'assets/vlajky.js?v=7998e99f',
+  'assets/vypravy.js?v=7998e99f',
+  'assets/vyska.js?v=7998e99f',
+  'assets/zive.js?v=7998e99f',
   'assets/fonts/Noto%20Sans%20Bold/0-255.pbf',
   'assets/fonts/Noto%20Sans%20Bold/256-511.pbf',
   'assets/fonts/Noto%20Sans%20Bold/512-767.pbf',
@@ -66,57 +69,57 @@ const ZAKLAD = [
   'assets/fonts/Noto%20Sans%20Regular/768-1023.pbf',
   'assets/fonts/Noto%20Sans%20Regular/7680-7935.pbf',
   'assets/fonts/Noto%20Sans%20Regular/8192-8447.pbf',
-  'data/staty_hruby.json?v=21c395f4',
-  'data/staty_popisky.json?v=21c395f4',
-  'data/staty_info.json?v=21c395f4',
-  'data/mesta.json?v=21c395f4',
-  'data/reky.json?v=21c395f4',
-  'data/jezera.json?v=21c395f4',
-  'data/pohori.json?v=21c395f4',
-  'data/priroda_popisky.json?v=21c395f4',
-  'data/reky_rejstrik.json?v=21c395f4',
-  'mapy/katalog.json?v=21c395f4',
+  'data/staty_hruby.json?v=7998e99f',
+  'data/staty_popisky.json?v=7998e99f',
+  'data/staty_info.json?v=7998e99f',
+  'data/mesta.json?v=7998e99f',
+  'data/reky.json?v=7998e99f',
+  'data/jezera.json?v=7998e99f',
+  'data/pohori.json?v=7998e99f',
+  'data/priroda_popisky.json?v=7998e99f',
+  'data/reky_rejstrik.json?v=7998e99f',
+  'mapy/katalog.json?v=7998e99f',
 ];
 const VSE = [
-  'data/biomy.json?v=21c395f4',
-  'data/biomy_body.json?v=21c395f4',
-  'data/casova_pasma.json?v=21c395f4',
-  'data/casova_pasma_popisky.json?v=21c395f4',
-  'data/cesko_casti.json?v=21c395f4',
-  'data/cesko_chranene.json?v=21c395f4',
-  'data/cesko_hranice_kraju.json?v=21c395f4',
-  'data/cesko_kraje.json?v=21c395f4',
-  'data/cesko_mesta.json?v=21c395f4',
-  'data/cesko_obce.json?v=21c395f4',
-  'data/cesko_obrys.json?v=21c395f4',
-  'data/cesko_pohori.json?v=21c395f4',
-  'data/cesko_popisky.json?v=21c395f4',
-  'data/cesko_reky.json?v=21c395f4',
-  'data/cesko_vody.json?v=21c395f4',
-  'data/dejiny_kviz.json?v=21c395f4',
-  'data/dejiny_staty.json?v=21c395f4',
-  'data/dinosauri.json?v=21c395f4',
-  'data/hrady.json?v=21c395f4',
-  'data/jezera_vse.json?v=21c395f4',
-  'data/jidla.json?v=21c395f4',
-  'data/jizda.json?v=21c395f4',
-  'data/obloha.json?v=21c395f4',
-  'data/podnebi.json?v=21c395f4',
-  'data/rekordy.json?v=21c395f4',
-  'data/rekordy_tvary.json?v=21c395f4',
-  'data/reky_vse.json?v=21c395f4',
-  'data/souboj.json?v=21c395f4',
-  'data/staty.json?v=21c395f4',
-  'data/unesco.json?v=21c395f4',
-  'data/zvirata.json?v=21c395f4',
-  'data/zvuky.json?v=21c395f4',
-  'data/pravek/250.json?v=21c395f4',
-  'data/pravek/200.json?v=21c395f4',
-  'data/pravek/150.json?v=21c395f4',
-  'data/pravek/100.json?v=21c395f4',
-  'data/pravek/66.json?v=21c395f4',
-  'data/pravek/0.json?v=21c395f4',
-  'data/dino/ikony.json?v=21c395f4',
+  'data/biomy.json?v=7998e99f',
+  'data/biomy_body.json?v=7998e99f',
+  'data/casova_pasma.json?v=7998e99f',
+  'data/casova_pasma_popisky.json?v=7998e99f',
+  'data/cesko_casti.json?v=7998e99f',
+  'data/cesko_chranene.json?v=7998e99f',
+  'data/cesko_hranice_kraju.json?v=7998e99f',
+  'data/cesko_kraje.json?v=7998e99f',
+  'data/cesko_mesta.json?v=7998e99f',
+  'data/cesko_obce.json?v=7998e99f',
+  'data/cesko_obrys.json?v=7998e99f',
+  'data/cesko_pohori.json?v=7998e99f',
+  'data/cesko_popisky.json?v=7998e99f',
+  'data/cesko_reky.json?v=7998e99f',
+  'data/cesko_vody.json?v=7998e99f',
+  'data/dejiny_kviz.json?v=7998e99f',
+  'data/dejiny_staty.json?v=7998e99f',
+  'data/dinosauri.json?v=7998e99f',
+  'data/hrady.json?v=7998e99f',
+  'data/jezera_vse.json?v=7998e99f',
+  'data/jidla.json?v=7998e99f',
+  'data/jizda.json?v=7998e99f',
+  'data/obloha.json?v=7998e99f',
+  'data/podnebi.json?v=7998e99f',
+  'data/rekordy.json?v=7998e99f',
+  'data/rekordy_tvary.json?v=7998e99f',
+  'data/reky_vse.json?v=7998e99f',
+  'data/souboj.json?v=7998e99f',
+  'data/staty.json?v=7998e99f',
+  'data/unesco.json?v=7998e99f',
+  'data/zvirata.json?v=7998e99f',
+  'data/zvuky.json?v=7998e99f',
+  'data/pravek/250.json?v=7998e99f',
+  'data/pravek/200.json?v=7998e99f',
+  'data/pravek/150.json?v=7998e99f',
+  'data/pravek/100.json?v=7998e99f',
+  'data/pravek/66.json?v=7998e99f',
+  'data/pravek/0.json?v=7998e99f',
+  'data/dino/ikony.json?v=7998e99f',
   'data/dino/0.png',
   'data/dino/1.png',
   'data/dino/10.png',
@@ -393,8 +396,22 @@ const VSE = [
   'assets/planety/uran.webp',
   'assets/planety/venuse.webp',
   'assets/planety/zeme.webp',
+  'assets/planety/male/jupiter.webp',
+  'assets/planety/male/mars.webp',
+  'assets/planety/male/merkur.webp',
+  'assets/planety/male/mesic.webp',
+  'assets/planety/male/neptun.webp',
+  'assets/planety/male/saturn.webp',
+  'assets/planety/male/slunce.webp',
+  'assets/planety/male/uran.webp',
+  'assets/planety/male/zeme.webp',
 ];
 const CACHE = `globus-${VERZE}`;
+// Dlaždice z míst, kde dítě bylo (snímky NASA, výšky terénu, podrobná mapa OpenFreeMap) – ať jdou zobrazit i bez
+// internetu. Nejvýš MAX_DLAZDIC, nejstarší se mažou. Satelit Esri se neukládá (jeho podmínky to nepovolují).
+const CACHE_DLAZDICE = 'globus-dlazdice';
+const DLAZDICE = /^https:\/\/(gibs\.earthdata\.nasa\.gov|s3\.amazonaws\.com\/elevation-tiles-prod|tiles\.openfreemap\.org)\/.+\.(png|jpe?g|webp|pbf)(\?|$)/;
+const MAX_DLAZDIC = 500;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ZAKLAD)).then(() => self.skipWaiting()));
@@ -402,7 +419,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((klice) => Promise.all(klice.filter((k) => k.startsWith('globus-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((klice) => Promise.all(klice.filter((k) => k.startsWith('globus-') && k !== CACHE && k !== CACHE_DLAZDICE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -410,7 +427,11 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // dlaždice a služby (Wikipedie, NASA…) jdou rovnou na síť
+  if (url.origin !== self.location.origin) {
+    // Služby (Wikipedie, počasí…) jdou rovnou na síť; dlaždice podkladu se pamatují.
+    if (DLAZDICE.test(req.url)) e.respondWith(dlazdice(req, e));
+    return;
+  }
   if (req.mode === 'navigate') {
     // Stránka: nejdřív síť (ať je hned vidět nová verze), bez internetu uložená.
     e.respondWith(fetch(req).catch(() => caches.match('./')));
@@ -446,3 +467,18 @@ self.addEventListener('message', (e) => {
     klient?.postMessage({ typ: 'ulozeni', tise, hotovo: true });
   })());
 });
+
+async function dlazdice(req, e) {
+  const c = await caches.open(CACHE_DLAZDICE);
+  const ulozena = await c.match(req);
+  if (ulozena) return ulozena; // dlaždice se nemění (denní snímek má datum v adrese)
+  const odpoved = await fetch(req);
+  if (odpoved.ok) e.waitUntil(c.put(req, odpoved.clone()).then(() => prorezat(c)).catch(() => {}));
+  return odpoved;
+}
+
+// Nejstarší dlaždice pryč, ať jich není víc než MAX_DLAZDIC (klíče jsou v pořadí uložení).
+async function prorezat(c) {
+  const klice = await c.keys();
+  if (klice.length > MAX_DLAZDIC) await Promise.all(klice.slice(0, klice.length - MAX_DLAZDIC).map((k) => c.delete(k)));
+}

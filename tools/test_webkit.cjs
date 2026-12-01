@@ -100,7 +100,7 @@ async function klikni(page, selektor, timeout = 15_000) {
       krok('Souboj o mapu: rychlá hra, tah a otázka');
       const souboj = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
-        const s = window.globus.souboj;
+        const s = window.globus.souboj || await window.globus.nactiSouboj(); // modul se načítá až při prvním otevření
         Object.assign(s.nastaveni, { hlavni: 'nahodne', tempo: 'rychle' });
         s.otevri();
         document.querySelector('#souboj .souboj-rychla')?.click();
@@ -150,7 +150,7 @@ async function klikni(page, selektor, timeout = 15_000) {
     ocekavej(!rozlozeni.pretekani && !rozlozeni.mimo.length, `rozložení na iPadu: ${JSON.stringify(rozlozeni)}`);
     if (mapa) {
       krok('vesmír na iPadu: tlačítkem ＋ až k přistání na Zemi');
-      await page.evaluate(() => window.globus.vesmir.otevri({ od: 'zeme', polomer: 150 }));
+      await page.evaluate(async () => (await window.globus.nactiVesmir()).otevri({ od: 'zeme', polomer: 150 }));
       await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.ukazatele.has('zeme'), null, { timeout: 30_000, polling: 250 });
       await page.waitForTimeout(1600);
       for (let i = 0; i < 12 && (await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {

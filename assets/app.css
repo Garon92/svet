@@ -1518,3 +1518,14 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
   body.ve-vesmiru .hlavicka, body.na-obloze .hlavicka { padding: 8px; gap: 6px; }
   .vesmir-zoom { top: auto; bottom: calc(50% + 10px); transform: none; }
 }
+/* Uložit do zařízení: výběr částí a co bez internetu funguje. */
+.offline-casti, .offline-co { margin: 6px 0; font-size: calc(13px * var(--pismo)); }
+.offline-casti summary, .offline-co summary { cursor: pointer; font-weight: 650; color: var(--text-tlumeny); }
+.offline-cast { display: flex; align-items: center; gap: 6px; margin: 4px 0; min-height: 32px; }
+.offline-cast input { width: 20px; height: 20px; accent-color: var(--zluta); }
+.offline-sloupce { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.offline-sloupce ul { margin: 4px 0 0; padding-left: 18px; color: var(--text-tlumeny); }
+@media (max-width: 420px) { .offline-sloupce { grid-template-columns: 1fr; } }
+/* Úsporný režim: žádné animace a přechody (starší tablety). */
+.uspora *, .uspora *::before, .uspora *::after { animation: none !important; transition: none !important; }
+.uspora .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel-plny, #101828); }

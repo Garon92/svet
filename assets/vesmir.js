@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=21c395f4';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=21c395f4';
-import { PLANETY } from './planety.js?v=21c395f4';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=21c395f4';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=7998e99f';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=7998e99f';
+import { PLANETY } from './planety.js?v=7998e99f';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=7998e99f';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -202,7 +202,8 @@ export class Vesmir {
 
   velikost() {
     const R = this.w ? this.R() : null;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Úsporný režim (starší tablet): plátno v základním rozlišení.
+    const dpr = document.documentElement.classList.contains('uspora') ? 1 : Math.min(2, window.devicePixelRatio || 1);
     const w = this.el.clientWidth;
     const hgt = this.el.clientHeight;
     this.w = w;
@@ -233,11 +234,9 @@ export class Vesmir {
   nactiTextury() {
     if (this.texturyNacitani) return;
     this.texturyNacitani = true;
-    const soubory = {
-      slunce: 'assets/planety/slunce.webp', zeme: 'assets/planety/zeme.webp', mesic: 'assets/planety/mesic.webp',
-      merkur: 'assets/planety/merkur.webp', mars: 'assets/planety/mars.webp', jupiter: 'assets/planety/jupiter.webp',
-      saturn: 'assets/planety/saturn.webp', uran: 'assets/planety/uran.webp', neptun: 'assets/planety/neptun.webp',
-    };
+    // Zmenšené rovnoběžkové mapy povrchů (tools/planety_male.py) – velké čtvercové jsou pro glóbus planety.
+    const soubory = Object.fromEntries(['slunce', 'zeme', 'mesic', 'merkur', 'mars', 'jupiter', 'saturn', 'uran', 'neptun']
+      .map((id) => [id, `assets/planety/male/${id}.webp`]));
     this.obrazkyPovrchu = new Map();
     for (const [id, url] of Object.entries(soubory)) {
       const obr = new Image();
@@ -285,7 +284,7 @@ export class Vesmir {
 
   // Koule tělesa (s pomalým otáčením). Venuše je zahalená mraky – kreslí se jako nažloutlá koule.
   sprite(teleso, px) {
-    const detail = px > 420 ? this.detail(teleso.id) : null;
+    const detail = px > 420 && !document.documentElement.classList.contains('uspora') ? this.detail(teleso.id) : null;
     const velikost = detail && px > 700 ? 768 : detail ? 576 : px > 300 ? 384 : px > 70 ? 256 : px > 26 ? 128 : 48;
     // Zblízka se koule neotáčí (velký obrázek by se překresloval trhaně a zbytečně by zatěžoval tablet).
     const natoceni = velikost > 384 ? 0 : teleso.id === 'slunce' ? performance.now() / 40_000 : teleso.id === 'mesic' ? 0 : performance.now() / 9000;
