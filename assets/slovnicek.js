@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=4ae488c5';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=4ae488c5';
+import { h } from './dom.js?v=fc3e0465';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=fc3e0465';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -49,6 +49,31 @@ export const POJMY = [
   ['Světové strany', '🧭', 'Sever, jih, východ a západ. Na mapě je sever skoro vždy nahoře. Slunce vychází na východě a zapadá na západě.', 'Kompas ukazuje k severu.', null, 'strany'],
   ['Časové pásmo', '🕐', 'Pruh Země, kde mají hodiny stejný čas. Když u nás je poledne, v Japonsku je už večer.', 'Na glóbu jdou zapnout ve Vrstvách.', null, 'pasmo'],
   ['Nadmořská výška', '🏔️', 'Jak vysoko je místo nad hladinou moře. Sněžka má 1 603 metrů, Mount Everest 8 849 metrů.', 'Sněžka v Krkonoších.', [15.74, 50.736, 10], 'vyska'],
+  // Další pojmy (dávka 2): krajiny, tvary povrchu, jevy a pojmy o státech – obrázek zastoupí velké emoji.
+  ['Tajga', '🌲', 'Obrovský severský les jehličnatých stromů (smrky, modříny). Zimy jsou tu dlouhé a mrazivé.', 'Tajga pokrývá velkou část Sibiře v Rusku.', [100, 60, 3], null],
+  ['Prérie', '🌾', 'Široké travnaté pláně skoro bez stromů. Dřív se tu proháněla stáda bizonů.', 'Prérie leží uprostřed USA a Kanady.', [-100, 42, 3.5], null],
+  ['Pampa', '🐎', 'Travnatá rovina v Jižní Americe, kde se pasou stáda dobytka a koní.', 'Pampa je hlavně v Argentině.', [-62, -35, 4], null],
+  ['Mangrovy', '🌳', 'Stromy, které rostou na tropických pobřežích přímo ve slané vodě na chůdovitých kořenech.', 'Sundarbany v Bangladéši – největší mangrovový les.', [89.2, 21.9, 7], null],
+  ['Korálový útes', '🪸', 'Útes z vápenitých schránek drobných živočichů – korálů. Žije v něm spousta barevných ryb.', 'Velký bariérový útes u Austrálie je vidět i z vesmíru.', [147, -18, 5], null],
+  ['Šíje', '🏝️', 'Úzký pruh pevniny, který spojuje dvě větší části souše.', 'Panamská šíje spojuje Severní a Jižní Ameriku.', [-80, 9, 6], null],
+  ['Ústí', '🌊', 'Místo, kde řeka končí – vlévá se do moře, jezera nebo jiné řeky.', 'Labe ústí do Severního moře u Cuxhavenu v Německu.', [8.7, 53.9, 7], null],
+  ['Přítok', '💧', 'Řeka nebo potok, který se vlévá do jiné, větší řeky.', 'Vltava je přítok Labe – spojují se u Mělníka.', [14.47, 50.35, 9], null],
+  ['Jezero', '🏞️', 'Voda, která se nashromáždila v prohlubni na souši. Může být sladká i slaná.', 'Bajkal v Rusku je nejhlubší jezero světa.', [108, 53.5, 5], null],
+  ['Mokřad', '🐸', 'Krajina, kde je půda pořád nasáklá vodou – bažiny, rašeliniště, močály. Žije tu spousta ptáků a žab.', 'Pantanal v Brazílii je největší mokřad světa.', [-57, -17, 5], null],
+  ['Vrchovina', '⛰️', 'Kopcovitá krajina vyšší než pahorkatina, ale nižší než hory.', 'Českomoravská vrchovina mezi Čechami a Moravou.', [15.6, 49.5, 7], null],
+  ['Pahorkatina', '🌄', 'Mírně zvlněná krajina s nízkými kopci a širokými údolími.', 'Většina Česka jsou pahorkatiny a vrchoviny.', [14.5, 49.6, 7], null],
+  ['Údolí', '🏞️', 'Protáhlá prohlubeň mezi kopci nebo horami, často s řekou na dně.', 'Údolím Vltavy vede řeka z Šumavy až do Prahy.', [14.4, 49.7, 8], null],
+  ['Soutěska', '🪨', 'Úzké a hluboké údolí se skoro svislými skalními stěnami.', 'Soutěsky Kamenice v Českém Švýcarsku – jezdí se tu na loďkách.', [14.33, 50.86, 11], null],
+  ['Vrchol', '🏔️', 'Nejvyšší bod hory nebo kopce. Na vysokých vrcholech bývá sníh i v létě.', 'Sněžka (1 603 m) je nejvyšší vrchol Česka.', [15.74, 50.74, 11], null],
+  ['Průsmyk', '🛤️', 'Nižší místo v horách, kudy se dá přejít nebo přejet na druhou stranu.', 'Brennerským průsmykem se jezdí z Rakouska do Itálie.', [11.5, 47.0, 9], null],
+  ['Zemětřesení', '🌍', 'Otřesy země, když se kusy zemské kůry (desky) najednou posunou.', 'V Japonsku bývají zemětřesení často – domy se tu staví pružné.', [138, 37, 4.5], null],
+  ['Tektonická deska', '🧩', 'Obrovský kus zemské kůry. Desky se pomalu pohybují – asi jako rostou nehty.', 'Na Islandu se dvě desky od sebe vzdalují a je vidět trhlina v zemi.', [-19, 64.9, 5], null],
+  ['Tsunami', '🌊', 'Obří vlna, kterou způsobí zemětřesení nebo sopka pod mořem. Na pobřeží může zaplavit celá města.', 'Velká tsunami zasáhla pobřeží Indického oceánu v roce 2004.', [95, 4, 4], null],
+  ['Hurikán', '🌀', 'Mohutná tropická bouře s velmi silným větrem a deštěm, točí se kolem klidného „oka“. V Asii se jí říká tajfun.', 'Hurikány často přicházejí do Karibiku a na Floridu.', [-75, 20, 4], null],
+  ['Polární záře', '🌌', 'Barevné světelné závoje na noční obloze u pólů. Vznikají, když do vzduchu narážejí částice ze Slunce.', 'Polární záři jde často vidět v severním Norsku.', [18.9, 69.6, 5], null],
+  ['Permafrost', '🧊', 'Půda, která je trvale zmrzlá – i v létě rozmrzne jen její horní kousek.', 'Permafrost je na velké části Sibiře a Aljašky.', [130, 65, 3], null],
+  ['Hlavní město', '🏛️', 'Město, kde sídlí vláda a parlament státu. Často je to i největší město.', 'Hlavní město Česka je Praha.', [14.42, 50.09, 9], null],
+  ['Enkláva', '🧩', 'Území, které je ze všech stran obklopené jiným státem.', 'Vatikán leží uprostřed Říma a San Marino uprostřed Itálie.', [12.45, 41.9, 12], null],
 ];
 
 // Jednoduché obrázky (SVG) – jedna kresba na pojem.
@@ -101,7 +126,8 @@ export function otevriSlovnicek(api, hledat = '') {
     const q = pole.value.trim().toLowerCase();
     seznam.replaceChildren(...POJMY.filter(([p, , t]) => !q || p.toLowerCase().includes(q) || t.toLowerCase().includes(q)).map(([pojem, ikona, text, priklad, kde, kresba]) => {
       const obr = h('span', { class: 'slovnicek-obrazek', 'aria-hidden': 'true' });
-      obr.innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${KRESBY[kresba] || ''}</svg>`;
+      if (KRESBY[kresba]) obr.innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${KRESBY[kresba]}</svg>`;
+      else { obr.textContent = ikona; obr.classList.add('slovnicek-emoji'); }
       const popis = h('p', {}, text);
       return h('article', { class: 'slovnicek-pojem' }, obr,
         h('div', {}, h('h3', {}, `${ikona} ${pojem}`, tlacitkoCti(() => `${pojem}. ${text} ${priklad}`, 'Přečíst')), popis,

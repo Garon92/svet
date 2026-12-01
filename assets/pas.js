@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=4ae488c5';
+import { h } from './dom.js?v=fc3e0465';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -74,6 +74,20 @@ const ODZNAKY = [
   { id: 'zvirata-kviz', ikona: '🦁', nazev: 'Zoolog', popis: 'Získej 3 hvězdy v kvízu Kde žije zvíře?', splneno: (s) => !!s.kviz3.zvirata },
   { id: 'obrysy-kviz', ikona: '🏝️', nazev: 'Kartograf', popis: 'Získej 3 hvězdy v kvízu Obrysy řek, ostrovů a hor.', splneno: (s) => !!s.kviz3.obrysy },
   { id: 'duel', ikona: '🆚', nazev: 'Soupeř', popis: 'Dohraj souboj dvou hráčů – na jednom tabletu nebo na dvou iPadech.', splneno: (s) => s.hry.duel >= 1 },
+  // Další odznaky (dávka 2) – mezistupně, ať je pořád na co se těšit.
+  { id: 'cestovatel-25', ikona: '🎒', nazev: 'Zvídavý cestovatel', popis: 'Objev 25 států.', splneno: (s) => s.staty >= 25, postup: (s) => [s.staty, 25] },
+  { id: 'cestovatel-50', ikona: '✈️', nazev: 'Letec', popis: 'Objev 50 států.', splneno: (s) => s.staty >= 50, postup: (s) => [s.staty, 50] },
+  { id: 'cestovatel-100', ikona: '🛳️', nazev: 'Mořeplavec', popis: 'Objev 100 států.', splneno: (s) => s.staty >= 100, postup: (s) => [s.staty, 100] },
+  { id: 'kviz-25', ikona: '🏆', nazev: 'Kvízový velmistr', popis: 'Získej 3 hvězdy ve 25 kvízech.', splneno: (s) => s.kvizy3 >= 25, postup: (s) => [s.kvizy3, 25] },
+  { id: 'vlajky-kviz', ikona: '🚩', nazev: 'Vexilolog', popis: 'Získej 3 hvězdy v kvízu Vlajky.', splneno: (s) => !!s.kviz3.vlajky },
+  { id: 'staty-kviz', ikona: '🗺️', nazev: 'Znalec států', popis: 'Získej 3 hvězdy v kvízu Státy.', splneno: (s) => !!s.kviz3.staty },
+  { id: 'mesta-kviz', ikona: '🏙️', nazev: 'Znalec hlavních měst', popis: 'Získej 3 hvězdy v kvízu Hlavní města.', splneno: (s) => !!s.kviz3.mesta },
+  { id: 'siluety-kviz', ikona: '✂️', nazev: 'Stínový detektiv', popis: 'Získej 3 hvězdy v kvízu Obrysy států.', splneno: (s) => !!s.kviz3.siluety },
+  { id: 'hymny-kviz', ikona: '🎺', nazev: 'Hudební cestovatel', popis: 'Získej 3 hvězdy v kvízu Hymny.', splneno: (s) => !!s.kviz3.hymny },
+  { id: 'cz-kraje-kviz', ikona: '🏛️', nazev: 'Krajský odborník', popis: 'Získej 3 hvězdy v kvízu Kraje Česka.', splneno: (s) => !!s.kviz3.cz_kraje },
+  { id: 'cz-reky-kviz', ikona: '🛶', nazev: 'Vodák', popis: 'Získej 3 hvězdy v kvízu Řeky Česka.', splneno: (s) => !!s.kviz3.cz_reky },
+  { id: 'cz-pohori-kviz', ikona: '🥾', nazev: 'Horal', popis: 'Získej 3 hvězdy v kvízu Pohoří Česka.', splneno: (s) => !!s.kviz3.cz_pohori },
+  { id: 'lekce-10', ikona: '📚', nazev: 'Knihomol', popis: 'Dokonči deset lekcí ve Škole.', splneno: (s) => s.lekce >= 10, postup: (s) => [s.lekce, 10] },
 ];
 // Razítka z vesmíru a z minulosti (pořadí a popisky v pasu).
 const VESMIR = [['merkur', '🪨', 'Merkur'], ['venuse', '🌕', 'Venuše'], ['mesic', '🌕', 'Měsíc'], ['mars', '🔴', 'Mars'], ['jupiter', '🟠', 'Jupiter'], ['saturn', '🪐', 'Saturn'], ['uran', '🔵', 'Uran'], ['neptun', '🔷', 'Neptun']];

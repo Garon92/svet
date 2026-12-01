@@ -2045,3 +2045,8 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 .objevuj-hledat:focus { outline: none; border-color: var(--akcent); }
 .objevuj-telo section[hidden], .objevuj-dlazdice[hidden], .objevuj-nic[hidden] { display: none; }
 .objevuj-nic { margin: 8px 0; }
+.pozdrav-dekuji { margin-top: 2px; }
+.hymna-slova { margin: 8px 0 2px; }
+.hymna-slova summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 32px; display: flex; align-items: center; }
+.hymna-text { margin: 6px 0; line-height: 1.6; font-style: italic; }
+.slovnicek-obrazek.slovnicek-emoji { display: grid; place-items: center; font-size: calc(46px * var(--pismo)); line-height: 1; }

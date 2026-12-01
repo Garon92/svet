@@ -74,11 +74,32 @@ const POZDRAVY = {
   turkmenština: ['Salam', null, 'tk-TM', 'turkmensky'],
 };
 
+// Jak se v jazyce řekne „děkuji“: [v původním písmu, přepis pro děti (u latinky jen když se čte jinak)].
+const DEKUJI = {
+  angličtina: ['Thank you', 'senk jú'], francouzština: ['Merci', 'mersí'], španělština: ['Gracias', 'grasias'], portugalština: ['Obrigado', 'obrigádu'],
+  němčina: ['Danke', null], italština: ['Grazie', 'gracie'], nizozemština: ['Dank je', null], ruština: ['Спасибо', 'spasiba'], arabština: ['شكرا', 'šukran'],
+  čínština: ['谢谢', 'sie sie'], Putonghua: ['谢谢', 'sie sie'], japonština: ['ありがとう', 'arigató'], korejština: ['감사합니다', 'kamsahamnida'],
+  hindština: ['धन्यवाद', 'dhanjavád'], turečtina: ['Teşekkürler', 'tešekkürler'], řečtina: ['Ευχαριστώ', 'efcharistó'], novořečtina: ['Ευχαριστώ', 'efcharistó'],
+  čeština: ['Děkuji', null], slovenština: ['Ďakujem', null], polština: ['Dziękuję', 'džeňkuje'], maďarština: ['Köszönöm', 'kösönöm'],
+  rumunština: ['Mulțumesc', 'mulcumesk'], bulharština: ['Благодаря', 'blagodarja'], srbština: ['Хвала', 'hvala'], chorvatština: ['Hvala', null],
+  slovinština: ['Hvala', null], bosenština: ['Hvala', null], makedonština: ['Благодарам', 'blagodaram'], albánština: ['Faleminderit', null],
+  ukrajinština: ['Дякую', 'ďakuju'], běloruština: ['Дзякуй', 'dzjakuj'], litevština: ['Ačiū', 'ačú'], lotyština: ['Paldies', null], estonština: ['Aitäh', null],
+  finština: ['Kiitos', 'kítos'], švédština: ['Tack', 'tak'], norština: ['Takk', 'tak'], dánština: ['Tak', null], islandština: ['Takk', 'tak'],
+  irština: ['Go raibh maith agat', 'go rev mah agat'], maltština: ['Grazzi', 'gracci'], lucemburština: ['Merci', 'mersi'], katalánština: ['Gràcies', 'grásies'],
+  gruzínština: ['მადლობა', 'madloba'], arménština: ['Շնորհակալություն', 'šnorhakalutjun'], ázerbájdžánština: ['Təşəkkür edirəm', 'tešekkür edirem'],
+  kazaština: ['Рахмет', 'rachmet'], uzbečtina: ['Rahmat', 'rachmat'], tádžičtina: ['Ташаккур', 'tašakkur'], kyrgyzština: ['Рахмат', 'rachmat'],
+  mongolština: ['Баярлалаа', 'bajarlala'], perština: ['ممنون', 'mamnún'], hebrejština: ['תודה', 'toda'], svahilština: ['Asante', null],
+  amharština: ['አመሰግናለሁ', 'ameseginalehu'], indonéština: ['Terima kasih', null], malajština: ['Terima kasih', null], vietnamština: ['Cảm ơn', 'kam on'],
+  thajština: ['ขอบคุณ', 'khop khun'], laoština: ['ຂອບໃຈ', 'khop čaj'], tamilština: ['நன்றி', 'nanri'], nepálština: ['धन्यवाद', 'dhanjabád'],
+  urdština: ['شکریہ', 'šukrija'], filipínština: ['Salamat', null], maorština: ['Kia ora', null], afrikánština: ['Dankie', 'danki'],
+  zuluština: ['Ngiyabonga', 'ngijabonga'], xhoština: ['Enkosi', null], turkmenština: ['Sag boluň', null],
+};
+
 // Pozdrav pro stát: první jeho úřední jazyk, který ve slovníku máme.
 export function pozdravStatu(s) {
   for (const j of s?.jazyky || []) {
     const p = POZDRAVY[j];
-    if (p) return { text: p[0], prepis: p[1], jazyk: p[2], jak: p[3] };
+    if (p) return { text: p[0], prepis: p[1], jazyk: p[2], jak: p[3], dekuji: DEKUJI[j] ? { text: DEKUJI[j][0], prepis: DEKUJI[j][1] } : null };
   }
   return null;
 }

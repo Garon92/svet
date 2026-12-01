@@ -491,6 +491,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Suši/.test(document.querySelector('#info').textContent), null, { timeout: 30_000 });
     ocekavej(/Svátek/.test(await page.textContent('#info')), 'svátek v kartě státu');
     ocekavej(/Anglicky: Japan/.test(await page.textContent('#info')), 'anglický název v kartě státu');
+    ocekavej(/Děkuji: ありがとう \(čti arigató\)/.test(await page.textContent('#info')), 'děkuji v místním jazyce v kartě státu');
     await klikni(page, '#info .denik-pridat .stitek');
     ocekavej(await page.evaluate(() => window.globus.denik.mista.length === 1), 'zápis do deníku');
 

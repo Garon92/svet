@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=4ae488c5';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4ae488c5';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=4ae488c5';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4ae488c5';
-import { souradniceText } from './styl.js?v=4ae488c5';
-import { oslava, zvuk } from './efekty.js?v=4ae488c5';
-import { SVATKY, datumSvatku } from './kultura.js?v=4ae488c5';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4ae488c5';
+import { h } from './dom.js?v=fc3e0465';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=fc3e0465';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=fc3e0465';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=fc3e0465';
+import { souradniceText } from './styl.js?v=fc3e0465';
+import { oslava, zvuk } from './efekty.js?v=fc3e0465';
+import { SVATKY, datumSvatku } from './kultura.js?v=fc3e0465';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=fc3e0465';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -280,6 +280,14 @@ function obrysCary(geometrie) {
 }
 const UROVNE = { lehci: 'Bez malých států', vse: 'Všechny státy' };
 const POCHVALY = ['Správně!', 'Výborně!', 'Paráda!', 'Přesně tak!', 'Skvělé!', 'Bezva!'];
+// Vlajky, které se pletou – v kvízu vlajek (od 8 let) přijde mezi možnostmi aspoň jedna, ať se dítě naučí je rozlišit.
+const PODOBNE_VLAJKY = [
+  ['ROU', 'TCD', 'AND', 'MDA'], ['IDN', 'MCO', 'POL', 'SGP'], ['IRL', 'CIV', 'ITA', 'MEX'], ['NLD', 'LUX', 'HRV', 'RUS', 'SVK', 'SVN', 'SRB', 'PRY'],
+  ['AUS', 'NZL', 'FJI', 'TUV'], ['SEN', 'MLI', 'GIN', 'CMR'], ['NOR', 'ISL', 'DNK', 'SWE', 'FIN', 'FRO'], ['COL', 'ECU', 'VEN'], ['HTI', 'LIE'],
+  ['BEL', 'DEU'], ['AUT', 'LVA', 'LBN'], ['SLV', 'NIC', 'HND', 'GTM', 'ARG'], ['JOR', 'PSX', 'PSE', 'SDN', 'ARE', 'KWT'], ['SYR', 'IRQ', 'EGY', 'YEM'],
+  ['BGR', 'HUN', 'IRN', 'TJK'], ['LTU', 'BOL', 'GHA', 'ETH'], ['CZE', 'PHL', 'CUB', 'PRI', 'BHS'], ['CHN', 'VNM'], ['JPN', 'BGD', 'PLW', 'LAO'],
+  ['USA', 'LBR', 'MYS', 'URY'], ['NGA', 'NER', 'IND'], ['TUR', 'TUN'], ['GRC', 'ISR'], ['UKR', 'SWE'], ['EST', 'BWA'], ['ESP', 'COG'],
+];
 
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
 function zamichej(pole) {
@@ -812,6 +820,7 @@ export class Kviz {
     if (this.hraci) this.otazky = this.otazky.slice(0, Math.floor(this.otazky.length / pocet) * pocet);
     this.poradi = 0;
     this.body = 0;
+    this.serie = 0;
     this.chyby = [];
     this.hraje = true;
     this.trasa = [];
@@ -933,7 +942,15 @@ export class Kviz {
     this.body += n;
     const hrac = this.hrac();
     if (hrac) hrac.body += n;
-    this.pocitadlo.textContent = `★ ${hrac ? hrac.body : this.body}`;
+    this.ukazSerii();
+  }
+
+  ukazSerii() {
+    if (!this.pocitadlo) return;
+    const hrac = this.hrac();
+    const serie = !hrac && this.serie >= 3 ? ` · 🔥 ${this.serie}` : '';
+    this.pocitadlo.textContent = `★ ${hrac ? hrac.body : this.body}${serie}`;
+    if (serie) this.pocitadlo.title = `${this.serie}× správně v řadě`;
   }
 
   // ------------------------------------------------------------ stopovačka s papouškem
@@ -1280,6 +1297,15 @@ export class Kviz {
 
   // Tři špatné možnosti – nejraději ze stejné oblasti, ať to není moc snadné.
   rusiveMoznosti(n) {
+    // Vlajky: jedna až dvě vlajky, které se s cílem pletou (Rumunsko × Čad…) – pro nejmenší ne.
+    if (this.nastaveni.tema === 'vlajky' && this.api.vek?.() !== '5-7') {
+      const skupina = new Set(PODOBNE_VLAJKY.filter((g) => g.includes(this.cil.id)).flat());
+      const podobne = zamichej(this.pool.filter((p) => skupina.has(p.id) && p.id !== this.cil.id)).slice(0, Math.min(2, n));
+      if (podobne.length) {
+        const ostatni = zamichej((this.vsechny.length >= 4 ? this.vsechny : this.pool).filter((p) => p.klic !== this.cil.klic && !podobne.includes(p))).slice(0, n - podobne.length);
+        return [...podobne, ...ostatni];
+      }
+    }
     // U jídel ne státy, kde se totéž jídlo běžně jí taky (pirohy i na Slovensku).
     const jine = (pole) => pole.filter((p) => p.klic !== this.cil.klic && p.name !== this.cil.name && !this.cil.jidlo?.jinde?.includes(p.id)
       && !this.cil.taky?.includes(p.id) && !this.cil.nesmi?.includes(p.id) && (!this.cil.druhObrysu || p.druhObrysu === this.cil.druhObrysu));
@@ -1592,6 +1618,7 @@ export class Kviz {
       this.api.onSpravne?.(this.nastaveni.tema, this.cil);
       if (this.tema.zdroj) this.oznac(this.cil, 'spravne');
       this.zprava.replaceChildren(...this.hodnoceni(true));
+      if (this.serie >= 5 && this.serie % 5 === 0 && !this.hraci) this.zprava.append(h('strong', { class: 'kviz-serie' }, ` 🔥 ${this.serie}× v řadě!`));
     } else {
       tlacitko.classList.add('spatne');
       this.chyby.push(this.cil);
@@ -1622,6 +1649,9 @@ export class Kviz {
 
   zapisChybu(chyba) {
     this.api.onOdpoved?.(!chyba);
+    // 🔥 Série správných odpovědí v řadě (ukazuje se u bodů, od 3 v řadě).
+    this.serie = chyba ? 0 : (this.serie || 0) + 1;
+    this.ukazSerii();
     if (chyba && this.nastaveni.vyber === 'chyby' && !this.hraci && !this.casovka && !this.cil.znovu) {
       this.otazky.splice(Math.min(this.otazky.length, this.poradi + 3), 0, { ...this.cil, znovu: true });
     }

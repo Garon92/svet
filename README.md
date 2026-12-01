@@ -376,6 +376,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
   druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání.
+- **Kvíz vlajek** nabízí od 8 let mezi možnostmi i vlajky, které se pletou (Rumunsko × Čad, Irsko × Pobřeží slonoviny…);
+  za správné odpovědi v řadě roste série 🔥. Karta státu ukazuje i „děkuji“ v místním jazyce (s přepisem a poslechem),
+  karta Česka slova hymny; slovníček má 68 pojmů a pas přes 70 odznaků.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
   🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou iPadech) – pozdravy
   a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
