@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=41516774';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=41516774';
-import { vzdalenost } from './mereni.js?v=41516774';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=41516774';
-import { oslava, zvuk } from './efekty.js?v=41516774';
+import { h } from './dom.js?v=e23bdd16';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=e23bdd16';
+import { vzdalenost } from './mereni.js?v=e23bdd16';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=e23bdd16';
+import { oslava, zvuk } from './efekty.js?v=e23bdd16';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -363,7 +363,7 @@ export class Hry {
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
         : this.dvojice(n.druh, n.oblast, 12);
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=41516774');
+    const m = await import('./rodice-nastroje.js?v=e23bdd16');
     const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
@@ -372,7 +372,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=41516774');
+    const m = await import('./rodice-nastroje.js?v=e23bdd16');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);

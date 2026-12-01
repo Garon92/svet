@@ -225,7 +225,7 @@ async function klikni(page, selektor, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('slovnicek').close());
       await objevuj('Proč máme roční období?');
       await page.waitForSelector('dialog#rocni-obdobi[open] canvas', { timeout: 10_000 });
-      ocekavej(await page.evaluate(() => /V Praze trvá den/.test(document.querySelector('#rocni-obdobi .rocni-fakta').textContent)), 'roční období na iPadu počítá délku dne');
+      ocekavej(await page.waitForFunction(() => /V Praze trvá den/.test(document.querySelector('#rocni-obdobi .rocni-fakta')?.textContent || ''), null, { timeout: 10_000 }).then(() => true, () => false), 'roční období na iPadu počítá délku dne');
       await page.evaluate(() => document.getElementById('rocni-obdobi').close());
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await page.waitForFunction(() => /un|deux/.test(document.querySelector('#info .karta-navic')?.textContent || ''), null, { timeout: 15_000 });
