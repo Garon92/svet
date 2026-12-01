@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=13e98711';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=13e98711';
+import { h } from './dom.js?v=9c473b64';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=9c473b64';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -207,6 +207,18 @@ export const VYPRAVY = [
       { nadpis: 'Nejsušší poušť – Atacama', bod: [-69.25, -24.5], zoom: 6, wiki: 'Atacama', text: 'V poušti Atacama v Chile na některých místech celá desetiletí nezaprší. Vědci tu zkoušejí vozítka pro Mars, protože je tu skoro jako na Marsu.' },
       { nadpis: 'Nejtepleji – Údolí smrti', bod: [-116.87, 36.46], zoom: 9, wiki: 'Údolí smrti', text: 'V Údolí smrti v Kalifornii naměřili v roce 1913 rekordních 56,7 °C ve stínu – nejvyšší teplotu vzduchu na Zemi.' },
       { nadpis: 'Nejchladněji – stanice Vostok', bod: [106.8, -78.46], zoom: 5, wiki: 'Vostok (stanice)', text: 'Na ruské stanici Vostok v Antarktidě naměřili v roce 1983 −89,2 °C. Takovou zimu člověk vydrží venku jen chvíli.' },
+    ],
+  },
+  {
+    id: 'dinosauri', nazev: 'Za dinosaury', ikona: '🦖', popis: 'Naleziště dinosaurů po celém světě – od tyranosaura a prvních vajec až po jediného dinosaura z Česka.',
+    kroky: [
+      { nadpis: 'Ischigualasto – první dinosauři', bod: [-67.95, -30.0], zoom: 9, wiki: 'Ischigualasto', text: 'V argentinském údolí Ischigualasto leží kosti jedněch z nejstarších dinosaurů – eoraptora a herrerasaura. Žili před 230 miliony let.' },
+      { nadpis: 'Solnhofen – archeopteryx', bod: [11.0, 48.9], zoom: 10, wiki: 'Archeopteryx', text: 'V jemném vápenci u Solnhofenu v Německu našli archeopteryxe – zvíře s peřím, křídly i zuby, napůl ptáka a napůl dinosaura.' },
+      { nadpis: 'Gobi – vejce dinosaurů', bod: [103.72, 44.14], zoom: 9, wiki: 'Gobi', text: 'U Plamenných útesů v poušti Gobi našla výprava v roce 1923 první vejce dinosaurů, která vědci poznali. O rok později tu popsali i velociraptora.' },
+      { nadpis: 'Liao-ning – dinosauři s peřím', bod: [120.5, 41.5], zoom: 7, wiki: 'Opeření dinosauři', text: 'V čínské provincii Liao-ning našli dinosaury s peřím. Dnes víme, že ptáci jsou potomci dinosaurů – vrabec na zahradě je vlastně malý dinosaurus.' },
+      { nadpis: 'Dinosaur Provincial Park', bod: [-111.5, 50.76], zoom: 10, wiki: 'Dinosaur Provincial Park', text: 'V kaňonu v kanadské Albertě našli kostry desítek druhů dinosaurů. Kosti tu vyčnívají přímo ze skal.' },
+      { nadpis: 'Hell Creek – tyranosaurus', bod: [-106.9, 47.6], zoom: 8, wiki: 'Tyrannosaurus', text: 'Ve skalách Hell Creek v Montaně našli tyranosaura i triceratopse. Žili tu před 66 miliony let – těsně předtím, než dinosauři vymřeli.' },
+      { nadpis: 'Kutná Hora – dinosaurus z Česka', bod: [15.268, 49.948], zoom: 11, wiki: 'Burianosaurus', text: 'Jediný dinosaurus nalezený v Česku: v roce 2003 našli u Kutné Hory jeho stehenní kost. Jmenuje se burianosaurus podle malíře pravěku Zdeňka Buriana.' },
     ],
   },
   {
