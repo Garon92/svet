@@ -1,4 +1,4 @@
-// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/12 … 12/12 node tools/test_casti.cjs
+// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/13 … 13/13 node tools/test_casti.cjs
 // Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, průvodce, podvržené
 // přehrávání zvuku) + svůj souvislý úsek kroků + závěr (žádné chyby v konzoli). Celý test zůstává jeden
 // soubor (CAST=1/1 nebo node tools/test_web.cjs spustí celý); tady se z něj jen vyříznou kroky.
@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Části: od kterého kroku (začátek názvu) do kterého (bez něj; null = do konce) a případně proměnné
-// prostředí pro test. Proklikání dlaždic Objevuj je jeden dlouhý krok – dělí se na dvě poloviny (DLAZDICE).
+// prostředí pro test. Proklikání dlaždic Objevuj je jeden dlouhý krok – dělí se na tři třetiny (DLAZDICE).
 const CASTI = [
   ['načtení glóbu', 'živá Země a stroj času'],
   ['živá Země a stroj času', 'glóbus a mapy: vítr'],
@@ -19,8 +19,9 @@ const CASTI = [
   ['glóbus a mapa 2:', 'vesmír 2:'],
   ['vesmír 2:', 'třetí stovka E+F'],
   ['třetí stovka E+F', 'technika: každá dlaždice'],
-  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '1/2' }],
-  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '2/2' }],
+  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '1/3' }],
+  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '2/3' }],
+  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '3/3' }],
   ['odkaz s výzvou', null],
 ];
 const UVOD = ['načtení glóbu', 'průvodce pro nového návštěvníka'];
