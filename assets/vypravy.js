@@ -1,11 +1,59 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=ab644e34';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=ab644e34';
+import { h } from './dom.js?v=db84219d';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=db84219d';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
 export const VYPRAVY = [
+  {
+    id: 'hanzelka', nazev: 'Hanzelka a Zikmund Afrikou', ikona: '🚙', popis: 'Dva čeští cestovatelé projeli v letech 1947–1950 tatrovkou celou Afriku.',
+    kroky: [
+      { nadpis: 'Start v Praze', bod: [14.42, 50.09], zoom: 9, wiki: 'Jiří Hanzelka a Miroslav Zikmund', text: 'Jiří Hanzelka a Miroslav Zikmund vyrazili v dubnu 1947 ze Zlína a Prahy ve stříbrné Tatře 87. Chtěli ukázat svět a dokázat, že české auto vydrží všechno.' },
+      { nadpis: 'Přes Středomoří do Tunisu', bod: [10.18, 36.8], zoom: 7, wiki: 'Tunis', text: 'Přes Itálii a Středozemní moře se dostali do Tunisu – a do Afriky.' },
+      { nadpis: 'Poušť v Libyi', bod: [20, 30], zoom: 5, wiki: 'Libyjská poušť', text: 'Projeli pouští Libye po stopách války – v písku ještě ležely tanky a miny.' },
+      { nadpis: 'Pyramidy v Egyptě', bod: [31.13, 29.98], zoom: 10, wiki: 'Gízská nekropole', text: 'V Egyptě vyjeli tatrovkou až k pyramidám v Gíze.' },
+      { nadpis: 'Súdán a Etiopie', bod: [38.75, 9.03], zoom: 6, wiki: 'Addis Abeba', text: 'Přes Súdán a hory Etiopie pokračovali na jih. Cesty byly rozbité a mosty často chyběly.' },
+      { nadpis: 'Kilimandžáro', bod: [37.355, -3.066], zoom: 8, wiki: 'Kilimandžáro', text: 'V Tanzanii natáčeli zvířata savany pod Kilimandžárem – jejich filmy pak viděly miliony lidí.' },
+      { nadpis: 'Viktoriiny vodopády', bod: [25.857, -17.925], zoom: 11, wiki: 'Viktoriiny vodopády', text: 'Na řece Zambezi fotografovali Viktoriiny vodopády.' },
+      { nadpis: 'Kapské Město', bod: [18.42, -33.92], zoom: 9, wiki: 'Kapské Město', text: 'Na jihu Afriky dojeli do Kapského Města. Pak se nalodili a pokračovali do Jižní Ameriky. Napsali o cestě knihy, které čte celé Česko.' },
+    ],
+  },
+  {
+    id: 'unesco-cesko', nazev: 'Česko UNESCO', ikona: '🏛️', popis: 'Nejvzácnější místa Česka zapsaná na seznam světového dědictví.',
+    kroky: [
+      { nadpis: 'Praha', bod: [14.4205, 50.0875], zoom: 13, wiki: 'Historické centrum Prahy', text: 'Historické centrum Prahy – Pražský hrad, Karlův most, Staroměstské náměstí s orlojem.' },
+      { nadpis: 'Kutná Hora', bod: [15.268, 49.9485], zoom: 14, wiki: 'Chrám svaté Barbory', text: 'Město stříbra s chrámem svaté Barbory a kostnicí v Sedlci.' },
+      { nadpis: 'Litomyšl', bod: [16.312, 49.869], zoom: 15, wiki: 'Zámek Litomyšl', text: 'Renesanční zámek se sgrafity – v pivovaru se tu narodil Bedřich Smetana.' },
+      { nadpis: 'Telč', bod: [15.4535, 49.1841], zoom: 15, wiki: 'Telč', text: 'Náměstí s barevnými renesančními domy s podloubím.' },
+      { nadpis: 'Třebíč', bod: [15.8775, 49.2156], zoom: 14, wiki: 'Židovská čtvrť v Třebíči', text: 'Židovská čtvrť a bazilika svatého Prokopa.' },
+      { nadpis: 'Zelená hora', bod: [15.9612, 49.5803], zoom: 15, wiki: 'Poutní kostel svatého Jana Nepomuckého (Žďár nad Sázavou)', text: 'Poutní kostel ve tvaru hvězdy od Jana Blažeje Santiniho.' },
+      { nadpis: 'Lednicko-valtický areál', bod: [16.805, 48.8], zoom: 11, wiki: 'Lednicko-valtický areál', text: 'Obří zahrada se zámky, minaretem a rybníky – kdysi jedna velká krajinná zahrada Lichtenštejnů.' },
+      { nadpis: 'Vila Tugendhat', bod: [16.616, 49.207], zoom: 15, wiki: 'Vila Tugendhat', text: 'Moderní vila v Brně z roku 1930 s pohyblivou skleněnou stěnou.' },
+      { nadpis: 'Kroměříž', bod: [17.394, 49.299], zoom: 14, wiki: 'Arcibiskupský zámek a zahrady v Kroměříži', text: 'Arcibiskupský zámek a Květná zahrada s rotundou.' },
+      { nadpis: 'Olomouc', bod: [17.251, 49.594], zoom: 15, wiki: 'Sloup Nejsvětější Trojice', text: 'Sloup Nejsvětější Trojice – nejvyšší barokní sousoší ve střední Evropě.' },
+      { nadpis: 'Holašovice', bod: [14.27, 48.9692], zoom: 15, wiki: 'Holašovice', text: 'Vesnice s domy v selském baroku – jako z pohádky.' },
+      { nadpis: 'Český Krumlov', bod: [14.3152, 48.811], zoom: 14, wiki: 'Český Krumlov', text: 'Zámek nad Vltavou a středověké uličky.' },
+      { nadpis: 'Krušnohoří', bod: [12.84, 50.42], zoom: 9, wiki: 'Hornický region Krušnohoří', text: 'Hornický kraj, kde se kdysi těžilo stříbro, cín a uran.' },
+      { nadpis: 'Kladruby nad Labem', bod: [15.483, 50.06], zoom: 12, wiki: 'Národní hřebčín Kladruby nad Labem', text: 'Krajina pro chov ceremoniálních kočárových koní – starokladrubáků.' },
+      { nadpis: 'Žatec', bod: [13.546, 50.327], zoom: 13, wiki: 'Žatec', text: 'Město chmele – chmel ze Žatecka se vozí do celého světa.' },
+      { nadpis: 'Karlovy Vary', bod: [12.882, 50.226], zoom: 13, wiki: 'Karlovy Vary', text: 'Lázně s horkými prameny – Vřídlo stříká až 12 metrů vysoko.' },
+    ],
+  },
+  {
+    id: 'hranice', nazev: 'Kolem Česka po hranicích', ikona: '🧭', popis: 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo Česka.',
+    kroky: [
+      { nadpis: 'Aš – nejzápadnější cíp', bod: [12.09, 50.25], zoom: 10, wiki: 'Ašský výběžek', text: 'Ašský výběžek je nejzápadnější část Česka – na tři strany je obklopený Německem.' },
+      { nadpis: 'Hřensko – nejnižší místo', bod: [14.24, 50.87], zoom: 12, wiki: 'Hřensko', text: 'Labe u Hřenska je nejníž položené místo Česka – jen 115 m nad mořem. Odtud řeka teče do Německa.' },
+      { nadpis: 'Lobendava – nejsevernější', bod: [14.32, 51.06], zoom: 11, wiki: 'Lobendava', text: 'U Lobendavy ve Šluknovském výběžku je nejsevernější bod Česka.' },
+      { nadpis: 'Sněžka – nejvyšší hora', bod: [15.74, 50.736], zoom: 12, wiki: 'Sněžka', text: 'Na Sněžce (1 603 m) se dá stát jednou nohou v Česku a druhou v Polsku.' },
+      { nadpis: 'Králický Sněžník – tři moře', bod: [16.85, 50.207], zoom: 11, wiki: 'Králický Sněžník', text: 'Na Králickém Sněžníku je rozvodí tří moří – Severního, Baltského a Černého.' },
+      { nadpis: 'Bukovec – nejvýchodnější', bod: [18.86, 49.55], zoom: 11, wiki: 'Bukovec (okres Frýdek-Místek)', text: 'Obec Bukovec u Jablunkova je nejvýchodnější místo Česka, u hranice s Polskem a Slovenskem.' },
+      { nadpis: 'Soutok Moravy a Dyje', bod: [16.94, 48.62], zoom: 11, wiki: 'Soutok Moravy a Dyje', text: 'Na soutoku se stýkají hranice Česka, Slovenska a Rakouska. Lužní lesy tu bývají zaplavené.' },
+      { nadpis: 'Vyšší Brod – nejjižnější', bod: [14.33, 48.55], zoom: 11, wiki: 'Vyšší Brod', text: 'Nejjižnější bod Česka je u Studánek nedaleko Vyššího Brodu na Šumavě.' },
+      { nadpis: 'Zpátky uprostřed', bod: [15.34, 49.74], zoom: 7, wiki: 'Česko', text: 'Hranice Česka měří přes 2 200 km. Uprostřed země leží – podle toho, jak se počítá – nedaleko Číhoště na Vysočině.' },
+    ],
+  },
   {
     id: 'safari', nazev: 'Safari v Africe', ikona: '🦒', popis: 'Savany, sopky a vodopády východní a jižní Afriky – za lvy, slony a pakoni.',
     kroky: [

@@ -1736,7 +1736,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const v = { lekce: [...document.querySelectorAll('#skola .vyprava-karta strong')].map((x) => x.textContent.replace(/ [★☆]+$/, '')) };
         return v;
       });
-      ocekavej(skola.lekce.length === 4 && skola.lekce.includes('Náš domov Česko'), `škola: lekce pro 1.–3. třídu (${skola.lekce.join(', ')})`);
+      ocekavej(skola.lekce.length === 5 && skola.lekce.includes('Náš domov Česko') && skola.lekce.includes('Mapa a plán obce'), `škola: lekce pro 1.–3. třídu (${skola.lekce.join(', ')})`);
       const list = await page.evaluate(async () => {
         const sk = window.globus.skola;
         [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Náš domov Česko/.test(b.textContent)).click();
@@ -2240,6 +2240,91 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(pexeso === 6, `pexeso s obrysy států (${pexeso})`);
+    }
+
+    krok('učení 2: kartičky, děti světa, zajímavosti, jazykové rodiny, místní názvy, kraje k vybarvení, nové lekce a výpravy');
+    {
+      const objevuj12 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+
+      // Kartičky hlavních měst: otočit, „věděl jsem“ a posun do krabičky.
+      await page.evaluate(() => localStorage.removeItem('globus-karticky'));
+      await objevuj12('Kartičky – hlavní města');
+      await page.waitForSelector('dialog#karticky[open] .karticka', { timeout: 10_000 });
+      const kart = await page.evaluate(() => {
+        const okno = document.getElementById('karticky');
+        [...okno.querySelectorAll('button')].find((b) => /Otočit/.test(b.textContent)).click();
+        const odpoved = okno.querySelector('.karticka-odpoved')?.textContent;
+        [...okno.querySelectorAll('button')].find((b) => /Věděl\(a\) jsem/.test(b.textContent)).click();
+        const dalsi = okno.querySelector('.poznamka')?.textContent;
+        const ulozeno = Object.values(JSON.parse(localStorage.getItem('globus-karticky') || '{}'));
+        okno.close();
+        return { odpoved, dalsi, ulozeno };
+      });
+      ocekavej(kart.odpoved && /Kartička 2 z 10/.test(kart.dalsi) && kart.ulozeno.length === 1 && kart.ulozeno[0].k === 1, `kartičky: otočit, umím, další (${JSON.stringify(kart)})`);
+
+      // Den dětí ve světě a „Ukaž na glóbu“.
+      await objevuj12('Den dětí ve světě');
+      await page.waitForSelector('dialog#deti-sveta[open] .deti-karta', { timeout: 10_000 });
+      const deti = await page.evaluate(() => document.querySelectorAll('#deti-sveta .deti-karta').length);
+      ocekavej(deti >= 8, `den dětí ve světě (${deti} dětí)`);
+      await page.evaluate(() => [...document.querySelectorAll('#deti-sveta .deti-karta')].find((a) => /Grónska/.test(a.textContent)).querySelector('.tlacitko-sekundarni').click());
+      await cekejNa(page, 'děti světa: Grónsko na glóbu', () => /Grónsko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+
+      // Věděl jsi, že…?
+      await objevuj12('Věděl jsi, že…?');
+      await page.waitForSelector('dialog#zajimavosti[open] .zajimavosti-seznam li', { timeout: 10_000 });
+      const zaj = await page.evaluate(() => { const n = document.querySelectorAll('#zajimavosti .zajimavosti-seznam li').length; document.getElementById('zajimavosti').close(); return n; });
+      ocekavej(zaj >= 5, `zajímavosti (${zaj})`);
+
+      // Jazykové rodiny na mapě.
+      await objevuj12('Jazykové rodiny');
+      await cekejNa(page, 'vrstva jazykových rodin', () => window.globus.map.getLayer('jazykove-rodiny') && window.globus.map.getLayoutProperty('jazykove-rodiny', 'visibility') === 'visible');
+      const rodiny = await page.evaluate(() => {
+        const m = window.globus.map;
+        const r = (id) => m.getFeatureState({ source: 'staty', id }).rodina;
+        const v = { CZE: r('CZE'), FRA: r('FRA'), DEU: r('DEU'), HUN: r('HUN'), CHN: r('CHN') };
+        const cb = document.getElementById('vrstva-jazykoveRodiny');
+        if (cb?.checked) cb.click();
+        return v;
+      });
+      ocekavej(rodiny.CZE === 'slovanske' && rodiny.FRA === 'romanske' && rodiny.DEU === 'germanske' && rodiny.HUN === 'ugrofinske' && rodiny.CHN === 'cinskotibetske', `jazykové rodiny (${JSON.stringify(rodiny)})`);
+
+      // Karta Francie: jak to řeknou místní.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await cekejNa(page, 'karta Francie: jak to řeknou místní', () => /Paris/.test(document.querySelector('#info .mistni-nazev')?.textContent || ''));
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+
+      // Kraje Česka k vybarvení (tisk).
+      await objevuj12('Kraje Česka k vybarvení');
+      await page.waitForFunction(() => window.globus.posledniTiskKraju?.contentDocument?.querySelector('svg'), null, { timeout: 30_000, polling: 'raf' });
+      const kraje = await page.evaluate(() => {
+        const ram = window.globus.posledniTiskKraju;
+        const d = ram.contentDocument;
+        const v = { cesty: d.querySelectorAll('svg path').length, nazvy: d.querySelectorAll('ol li').length, ukoly: /Vybarvi/.test(d.body.textContent) };
+        ram.remove();
+        return v;
+      });
+      ocekavej(kraje.cesty === 14 && kraje.nazvy === 14 && kraje.ukoly, `kraje Česka k vybarvení (${JSON.stringify(kraje)})`);
+
+      // Nové lekce a výpravy.
+      await page.evaluate(() => document.getElementById('skola-tlacitko').click());
+      await page.waitForSelector('#skola:not([hidden]) .vyprava-karta', { timeout: 10_000 });
+      const lekce = await page.evaluate(() => {
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent)).click();
+        return [...document.querySelectorAll('#skola .vyprava-karta strong')].map((x) => x.textContent).join('|');
+      });
+      ocekavej(['Mapa a plán obce', 'Evropská unie', 'Řeky a jezera světa', 'Co se kde pěstuje'].every((n) => lekce.includes(n)), 'škola: nové lekce');
+      await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
+      await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
+      await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 10_000 });
+      const vypravy2 = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
+      ocekavej(['Hanzelka a Zikmund Afrikou', 'Česko UNESCO', 'Kolem Česka po hranicích'].every((n) => vypravy2.includes(n)), 'výpravy: Hanzelka a Zikmund, UNESCO, hranice');
+      await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
     }
 
     krok('odkaz s výzvou pro kamaráda');

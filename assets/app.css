@@ -1821,3 +1821,15 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .kviz-odpocet span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d5d, #ffd54a); transition: width 0.1s linear; }
 .pexeso-obrys svg { width: 80%; height: auto; max-height: 90%; }
 .pexeso-obrys path { fill: #4fb3ff; }
+
+/* ------------------------------------------------------------------ druhá stovka: učení (dávka 12) */
+.deti-karta { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
+.deti-karta h3 { margin: 0 0 4px; }
+.deti-karta p { margin: 0 0 6px; line-height: 1.5; }
+.karticka { display: grid; justify-items: center; gap: 8px; padding: 16px; border-radius: 16px; background: var(--panel-svetly); text-align: center; }
+.karticka-otazka { font-size: calc(18px * var(--pismo)); font-weight: 700; margin: 0; }
+.karticka-odpoved { font-size: calc(26px * var(--pismo)); font-weight: 800; color: var(--zluta); margin: 0; }
+.karticky-krabicky { display: flex; flex-wrap: wrap; gap: 10px; color: var(--text-tlumeny); }
+.zajimavosti-seznam { padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.zajimavosti-seznam li { padding: 8px 12px; border-radius: 10px; background: var(--panel-svetly); line-height: 1.5; }
+.mistni-nazev { margin: 8px 0; }

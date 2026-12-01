@@ -61,6 +61,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
+- **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
+  *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst) a *Kolem Česka po hranicích*; 🗂️ **kartičky hlavních měst**
+  na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
+  (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk a v kartě státu **jak se hlavní město
+  řekne místním jazykem** (i nahlas).
 - **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
   🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka**, 📏 **seřaď státy podle velikosti**
   a 📐 **odhadni vzdálenost** z Prahy. Kvízy **🔊 zvuky zvířat** a **📸 hlavní města podle fotky**, v režimu Poznej

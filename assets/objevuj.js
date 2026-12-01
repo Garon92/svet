@@ -1,13 +1,16 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ab644e34';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ab644e34';
+import { h } from './dom.js?v=db84219d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=db84219d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
   {
     nazev: '🧭 Cestuj a poznávej', polozky: [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
+      ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
+      ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
+      ['🧭', 'Kolem Česka po hranicích', 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo.', 'vypravaHranice'],
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
@@ -90,6 +93,10 @@ export const OBJEVUJ = [
   {
     nazev: '🎓 Uč se a hraj', polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
+      ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
+      ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
+      ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
+      ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],
       ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],
       ['🌍', 'Proč máme roční období?', 'Animace: Země obíhá Slunce s nakloněnou osou.', 'rocniObdobi'],
       ['🎯', 'Kvíz', 'Slepá mapa, vlajky, satelit, dinosauři, svátky…', 'kviz'],
@@ -122,6 +129,7 @@ export const OBJEVUJ = [
     nazev: '🛂 Moje', polozky: [
       ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
       ['🖨️', 'Tisk a mapy', 'Slepé mapy, pracovní listy a hotové mapy k tisku.', 'tisk'],
+      ['🖍️', 'Kraje Česka k vybarvení', 'Slepá mapa krajů s úkoly na tisk.', 'tiskKraju'],
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
       ['🧳', 'Kde jsme byli', 'Státy, kde jsi byl/a, se obarví – podle deníku.', 'navstivene'],
       ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],

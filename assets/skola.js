@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=ab644e34';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=ab644e34';
-import { oslava, zvuk } from './efekty.js?v=ab644e34';
+import { h } from './dom.js?v=db84219d';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=db84219d';
+import { oslava, zvuk } from './efekty.js?v=db84219d';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -68,6 +68,66 @@ export const LEKCE = [
       ['Kam nakonec doteče řeka?', 'do moře', 'do hor', 'do lesa'],
       ['Odkud se berou mraky?', 'z vypařené vody', 'z kouře', 'z písku'],
       ['Do kterého moře teče Labe?', 'do Severního', 'do Černého', 'do Rudého'],
+    ],
+  },
+  {
+    id: 'plan', ikona: '🗺️', nazev: 'Mapa a plán obce', trida: '3. třída',
+    zastavky: [
+      { nadpis: 'Plán', pohled: { center: [14.4207, 50.087], zoom: 16 }, text: 'Plán je mapa malého místa – třeba náměstí nebo obce. Je na něm vidět každá ulice, náměstí i řeka. Takhle vypadá Staroměstské náměstí v Praze shora.' },
+      { nadpis: 'Ulice a značky', pohled: { center: [14.4207, 50.087], zoom: 15 }, text: 'Na plánu se kreslí značky: kostel křížkem, nádraží, škola, park zeleně. Co která značka znamená, vysvětluje legenda.' },
+      { nadpis: 'Od plánu k mapě', pohled: { center: [14.45, 50.07], zoom: 11 }, text: 'Když se oddálíme, vidíme celé město. Domy už nejsou vidět jednotlivě – mapa je víc zmenšená, má jiné měřítko.' },
+      { nadpis: 'Tvoje obec', pohled: { center: [15.5, 49.8], zoom: 6.6 }, text: 'Najdi si na glóbu svou obec – stačí napsat její jméno do hledání. Přibliž ji a podívej se, jak vypadá tvoje ulice z výšky.' },
+    ],
+    otazky: [
+      ['Jak se jmenuje mapa malého místa, třeba obce?', 'plán', 'glóbus', 'atlas'],
+      ['Co vysvětluje, co znamenají značky na mapě?', 'legenda', 'měřítko', 'kompas'],
+      ['Na plánu obce je vidět…', 'každá ulice', 'jen hlavní města', 'celá Evropa'],
+      ['Když se mapa víc zmenší, vidíme…', 'větší kus krajiny', 'víc podrobností', 'jednotlivé domy'],
+    ],
+  },
+  {
+    id: 'eu', ikona: '🇪🇺', nazev: 'Evropská unie', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: '27 států', pohled: { center: [12, 50], zoom: 3.4 }, vrstvy: ['staty'], text: 'Evropská unie je společenství 27 evropských států, které spolu spolupracují – můžeš jezdit bez hraničních kontrol, obchodovat a studovat v jiných zemích.' },
+      { nadpis: 'Česko v EU', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'Česko je v Evropské unii od roku 2004. Na hranici s Německem, Polskem, Slovenskem a Rakouskem dnes nikdo nekontroluje pasy.' },
+      { nadpis: 'Brusel a Štrasburk', pohled: { center: [4.35, 50.85], zoom: 6.4 }, text: 'Hlavní úřady Unie jsou v Bruselu v Belgii, Evropský parlament zasedá i ve francouzském Štrasburku.' },
+      { nadpis: 'Euro', pohled: { center: [8, 47], zoom: 3.8 }, text: 'Dvacet zemí Unie platí společnými penězi – eurem. Česko zatím platí korunou. Vlajka EU je modrá s kruhem 12 zlatých hvězd.' },
+    ],
+    otazky: [
+      ['Kolik států má Evropská unie?', '27', '12', '50'],
+      ['Od kterého roku je Česko v Evropské unii?', '2004', '1993', '1918'],
+      ['Ve kterém městě jsou hlavní úřady EU?', 'v Bruselu', 'v Praze', 'v Londýně'],
+      ['Kolik hvězd je na vlajce EU?', '12', '27', '50'],
+    ],
+  },
+  {
+    id: 'voda-svet', ikona: '🌊', nazev: 'Řeky a jezera světa', trida: '6. třída',
+    zastavky: [
+      { nadpis: 'Nil a Amazonka', pohled: { center: [0, 0], zoom: 1.5 }, vrstvy: ['reky'], text: 'Nejdelší řeky světa jsou Nil v Africe a Amazonka v Jižní Americe – obě mají přes 6 400 km. Amazonka má ale nejvíc vody ze všech řek.' },
+      { nadpis: 'Velké řeky Asie', pohled: { center: [105, 32], zoom: 3 }, vrstvy: ['reky'], text: 'Jang-c\'-ťiang je nejdelší řeka Asie. Na řece Ganze v Indii stojí posvátné město Váránasí.' },
+      { nadpis: 'Kaspické moře a Bajkal', pohled: { center: [75, 48], zoom: 2.6 }, text: 'Kaspické moře je největší jezero světa, Bajkal nejhlubší – je hluboký přes 1,6 km.' },
+      { nadpis: 'Velká jezera', pohled: { center: [-84, 45], zoom: 4.2 }, text: 'Na hranici USA a Kanady leží pět Velkých jezer. Mezi Erijským a Ontarijským jezerem padají Niagarské vodopády.' },
+    ],
+    otazky: [
+      ['Která řeka má nejvíc vody na světě?', 'Amazonka', 'Nil', 'Dunaj', 'Vltava'],
+      ['Které jezero je nejhlubší na světě?', 'Bajkal', 'Balaton', 'Kaspické moře'],
+      ['Na kterém světadíle teče Nil?', 'v Africe', 'v Asii', 'v Americe'],
+      ['Jaké vodopády jsou mezi Velkými jezery?', 'Niagarské', 'Viktoriiny', 'Iguaçu'],
+    ],
+  },
+  {
+    id: 'pestovani', ikona: '🌾', nazev: 'Co se kde pěstuje', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Rýže v Asii', pohled: { center: [105, 20], zoom: 3.2 }, text: 'Rýže roste na zatopených polích – terasách na svazích hor. Nejvíc jí pěstují Čína a Indie a jí ji polovina lidí na světě.' },
+      { nadpis: 'Káva a kakao', pohled: { center: [-20, 0], zoom: 1.6 }, text: 'Káva a kakao rostou jen v teplých krajích kolem rovníku. Nejvíc kávy pochází z Brazílie, nejvíc kakaa z Pobřeží slonoviny a Ghany.' },
+      { nadpis: 'Pšenice a kukuřice', pohled: { center: [-95, 42], zoom: 3.2 }, text: 'Obilí roste v mírném pásu – na rovinách USA, Kanady, Ukrajiny a Ruska. Z pšenice je mouka na chleba, kukuřice krmí zvířata.' },
+      { nadpis: 'Co roste u nás', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'V Česku se pěstuje pšenice, ječmen (na pivo), řepka (žlutá pole na jaře), kukuřice, brambory a chmel na Žatecku.' },
+    ],
+    otazky: [
+      ['Kde se pěstuje nejvíc rýže?', 'v Asii', 'v Evropě', 'v Austrálii'],
+      ['Ze které země pochází nejvíc kávy?', 'z Brazílie', 'z Česka', 'z Norska'],
+      ['Kde rostou kakaovníky?', 'v teplých krajích u rovníku', 'v horách Evropy', 'v Arktidě'],
+      ['Co se pěstuje na Žatecku?', 'chmel', 'rýže', 'káva'],
     ],
   },
   {
