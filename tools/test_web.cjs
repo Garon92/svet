@@ -638,6 +638,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       && window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f6d8a8', null, { timeout: 30_000, polling: 250 });
     await tema('srazky');
     await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f2deb0', null, { timeout: 30_000, polling: 250 });
+    // Karta státu ukáže, kam stát na zapnuté tematické mapě patří.
+    await page.evaluate(() => window.globus.ukazStat('EGY'));
+    await page.waitForFunction(() => /Srážky za rok/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
+      && /méně než 250 mm/.test(document.querySelector('#info .fakta')?.textContent || ''), null, { timeout: 30_000, polling: 250 });
+    await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
     await tema('zadne');
     ocekavej(!(await vlajkyVNazvech()) && await page.evaluate(() => !document.querySelector('#vrstva-vlajky').checked), 'po vypnutí tematické mapy vlajky zmizí');
     // Vlajky bez názvů států (hádej, čí je vlajka) a obrázek vlajky se nahraje, až ho mapa potřebuje.
