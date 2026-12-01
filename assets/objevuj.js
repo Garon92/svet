@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=7998e99f';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=7998e99f';
+import { h } from './dom.js?v=d4e56bbe';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d4e56bbe';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -25,6 +25,11 @@ export const OBJEVUJ = [
       ['🚀', 'Do vesmíru', 'Oddal glóbus až ke Slunci a planetám – obíhají tam, kde právě jsou. Přibliž se k planetě a přistaneš na ní.', 'vesmir'],
       ['🌌', 'Hvězdy a galaxie', 'Od Slunce k nejbližším hvězdám, přes Mléčnou dráhu až k dalekým galaxiím – ve skutečných vzdálenostech.', 'hvezdy'],
       ['🔭', 'Noční obloha dalekohledem', 'Opravdové fotky oblohy: souhvězdí česky, jasné hvězdy, galaxie a mlhoviny – přibliž si Andromedu nebo Orion.', 'obloha'],
+      ['🌙', 'Dnes večer na obloze', 'Které planety uvidíš a kde, Měsíc a jeho fáze, přelety ISS a nejbližší zatmění.', 'vecer'],
+      ['💡', 'Cesta světlem', 'Od Země přes Slunce a hvězdy až k Andromedě – jak dlouho k nám letí světlo.', 'cestaSvetlem'],
+      ['📏', 'Jak velké to je?', 'Země, planety, Slunce a obří hvězdy vedle sebe.', 'velikosti'],
+      ['🎯', 'Vesmírný kvíz', 'Planety, hvězdy, galaxie a lidé ve vesmíru.', 'vesmirKviz'],
+      ['🧑‍🚀', 'Lidé ve vesmíru', 'Gagarin, Apollo 11, Vladimír Remek a další.', 'lideVesmir'],
       ['☀️', 'Slunce zblízka', 'Naše hvězda: zrnitý povrch a sluneční skvrny.', 'slunce'],
       ['🌕', 'Měsíc', 'Krátery, měsíční moře a místa přistání Apolla.', 'mesic'],
       ['🔴', 'Mars', 'Olympus Mons, Valles Marineris a vozítka Curiosity a Perseverance.', 'mars'],

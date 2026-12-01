@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=7998e99f';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=7998e99f';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=7998e99f';
-import { OBJEVUJ } from './objevuj.js?v=7998e99f';
+import { h } from './dom.js?v=d4e56bbe';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=d4e56bbe';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=d4e56bbe';
+import { OBJEVUJ } from './objevuj.js?v=d4e56bbe';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01m';
+export const NOVINKY_ID = '2026-12-01n';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -31,6 +31,10 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🌙', 'Dnes večer na obloze', 'Které planety uvidíš a kde, Měsíc a jeho fáze na celý měsíc, kdy přeletí vesmírná stanice ISS a nejbližší zatmění – spočítané pro místo, kde jsi.', 'vecer'],
+  ['🪐', 'Měsíce, Pluto a kometa', 'U Jupiteru jsou vidět jeho měsíce, u Saturnu Titan. Přibyly Pluto, Ceres, pás planetek, Halleyova kometa (přeskoč do roku 2061!) a sondy Voyager. Saturn má prstence i na glóbu.', 'vesmir'],
+  ['💡', 'Cesta světlem a vesmírné nástroje', 'Cesta světlem od Země až ke vzdáleným galaxiím, porovnání velikostí, jak dlouho bychom kam letěli, lidé ve vesmíru a vesmírný kvíz.', 'cestaSvetlem'],
+  ['🏹', 'Pověsti souhvězdí', 'V dalekohledu mají souhvězdí postavičky – klepni na název a přečti si pověst.', 'obloha'],
   ['🔋', 'Úsporný režim a rychlejší start', 'Glóbus startuje rychleji (velké hry a vesmír se načtou, až je potřeba). Na starším tabletu zapni v Nastavení úsporný režim – poběží plynuleji.', null],
   ['📥', 'Uložit do zařízení po částech', 'Ve Vrstvách u „Uložit do zařízení“ je vidět, kolik to zabere, jde vybrat, co uložit, a rozbalit, co bez internetu funguje.', 'vrstvy'],
   ['➕', 'Vesmír i bez gest', 'Kdo ještě neumí přibližovat dvěma prsty, má ve vesmíru i v dalekohledu vpravo tlačítka ＋ a −. Dvojité klepnutí na planetu přiblíží a zblízka je planeta ostřejší.', 'vesmir'],

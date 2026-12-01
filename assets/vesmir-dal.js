@@ -54,7 +54,7 @@ const BARVY = { B: '#a8bfff', A: '#e2eaff', F: '#fff4e0', G: '#ffe6a0', K: '#ffc
 // o = jméno v data/obloha.json (odtud povídání a poloha pro dalekohled), ostatní mají vlastní popis.
 // vel = poloměr značky v px, prumer = skutečný průměr (světelné roky), stupen = kde se ukáže mezi tipy.
 export const OBJEKTY = [
-  { id: 'proxima', n: 'Proxima', o: 'Proxima Centauri', ra: 217.4289, dec: -62.6795, ly: 4.25, druh: 'hvezda', typ: 'M', vel: 2.3, stupen: 'blizke' },
+  { id: 'proxima', n: 'Proxima', o: 'Proxima Centauri', ra: 217.4289, dec: -62.6795, ly: 4.24, druh: 'hvezda', typ: 'M', vel: 2.3, stupen: 'blizke', planety: 2 },
   { id: 'alfacen', n: 'Alfa Kentauri', o: 'Alfa Kentauri', ra: 219.9021, dec: -60.834, ly: 4.37, druh: 'hvezda', typ: 'G', vel: 3.6, stupen: 'blizke' },
   { id: 'barnard', n: 'Barnardova hvězda', ra: 269.4521, dec: 4.6934, ly: 5.96, druh: 'hvezda', typ: 'M', vel: 2.2, stupen: 'blizke',
     popis: 'Malý chladný červený trpaslík. Ze všech hvězd se po obloze posouvá nejrychleji – o šířku Měsíce v úplňku za 180 let. Bez dalekohledu ho neuvidíš.' },
@@ -62,15 +62,19 @@ export const OBJEKTY = [
     popis: 'Jedna z nejbližších hvězd – malý a slabý červený trpaslík. Svítí tak málo, že ho uvidíš jen velkým dalekohledem.' },
   { id: 'sirius', n: 'Sirius', o: 'Sirius', ra: 101.2871, dec: -16.7161, ly: 8.6, druh: 'hvezda', typ: 'A', vel: 4.4, stupen: 'blizke' },
   { id: 'epseri', n: 'Epsilon Eridani', ra: 53.2327, dec: -9.4583, ly: 10.5, druh: 'hvezda', typ: 'K', vel: 2.9, stupen: 'blizke',
-    popis: 'Mladší a o něco menší hvězda než Slunce. Obíhá ji planeta podobná Jupiteru a kolem ní je prachový disk.' },
+    popis: 'Mladší a o něco menší hvězda než Slunce. Obíhá ji planeta podobná Jupiteru a kolem ní je prachový disk.', planety: 1 },
   { id: 'procyon', n: 'Procyon', o: 'Procyon', ra: 114.8255, dec: 5.225, ly: 11.46, druh: 'hvezda', typ: 'F', vel: 3.6, stupen: 'blizke' },
   { id: 'cyg61', n: '61 Cygni', ra: 316.7246, dec: 38.7494, ly: 11.4, druh: 'hvezda', typ: 'K', vel: 2.7, stupen: 'blizke',
     popis: 'Dvojice oranžových hvězd v Labuti. Byla to vůbec první hvězda, u které lidé změřili, jak je daleko – v roce 1838.' },
   { id: 'tauceti', n: 'Tau Ceti', ra: 26.017, dec: -15.9375, ly: 11.9, druh: 'hvezda', typ: 'G', vel: 3.1, stupen: 'blizke',
     popis: 'Hvězda hodně podobná Slunci. Na ni a na Epsilon Eridani se lidé v roce 1960 poprvé zaposlouchali rádiovým dalekohledem, jestli odtud nevysílají mimozemšťané.' },
   { id: 'teegarden', n: 'Teegardenova hvězda', ra: 43.2537, dec: 16.8814, ly: 12.5, druh: 'hvezda', typ: 'M', vel: 2.1, stupen: 'blizke',
-    popis: 'Malý červený trpaslík, kolem kterého obíhají planety velké asi jako Země.' },
+    popis: 'Malý červený trpaslík, kolem kterého obíhají planety velké asi jako Země.', planety: 2 },
   { id: 'altair', n: 'Altair', o: 'Altair', ra: 297.6958, dec: 8.8683, ly: 16.7, druh: 'hvezda', typ: 'A', vel: 3.7, stupen: 'blizke' },
+  { id: 'trappist', n: 'TRAPPIST-1', ra: 346.6223, dec: -5.0414, ly: 40.7, druh: 'hvezda', typ: 'M', vel: 2.2, stupen: 'hvezdy', planety: 7,
+    popis: 'Malý chladný červený trpaslík se sedmi planetami velkými asi jako Země. Tři z nich jsou ve vzdálenosti, kde by na povrchu mohla být voda.' },
+  { id: 'peg51', n: '51 Pegasi', ra: 344.3667, dec: 20.7689, ly: 50.6, druh: 'hvezda', typ: 'G', vel: 3, stupen: 'hvezdy', planety: 1,
+    popis: 'U této hvězdy podobné Slunci našli astronomové v roce 1995 vůbec první planetu u jiné hvězdy, než je Slunce – obří planetu blízko hvězdy. Dostali za to Nobelovu cenu.' },
   { id: 'vega', n: 'Vega', o: 'Vega', ra: 279.2347, dec: 38.7837, ly: 25, druh: 'hvezda', typ: 'A', vel: 3.9, stupen: 'hvezdy' },
   { id: 'fomalhaut', n: 'Fomalhaut', o: 'Fomalhaut', ra: 344.4127, dec: -29.6222, ly: 25, druh: 'hvezda', typ: 'A', vel: 3.4, stupen: 'hvezdy' },
   { id: 'pollux', n: 'Pollux', o: 'Pollux', ra: 116.329, dec: 28.026, ly: 34, druh: 'hvezda', typ: 'K', vel: 4.2, stupen: 'hvezdy' },
@@ -168,6 +172,21 @@ function hvezda(g, x, y, r, barva) {
   g.fillStyle = zare;
   g.beginPath();
   g.arc(x, y, r * 2.8, 0, Math.PI * 2);
+  g.fill();
+}
+
+// Hvězda s planetami: slabá dráha a planetka, která po ní obíhá.
+function planetyHvezdy(g, x, y, r, cas, seme) {
+  const d = r * 3.2 + 5;
+  g.strokeStyle = 'rgba(160, 210, 255, 0.45)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.ellipse(x, y, d, d * 0.42, -0.35, 0, Math.PI * 2);
+  g.stroke();
+  const u = cas / 1600 + (seme % 628) / 100;
+  g.fillStyle = '#9fd8ff';
+  g.beginPath();
+  g.arc(x + Math.cos(u) * d * Math.cos(-0.35) - Math.sin(u) * d * 0.42 * Math.sin(-0.35), y + Math.cos(u) * d * Math.sin(-0.35) + Math.sin(u) * d * 0.42 * Math.cos(-0.35), 1.8, 0, Math.PI * 2);
   g.fill();
 }
 
@@ -338,7 +357,10 @@ export function kresliDal(g, v) {
       : o.druh === 'hvezda' ? o.vel : Math.min(pul * 0.45, Math.max(o.vel, skutecny));
     if (p.x < -r * 3 || p.y < -r * 3 || p.x > v.w + r * 3 || p.y > v.h + r * 3) continue;
     g.globalAlpha = A * a;
-    if (o.druh === 'hvezda') hvezda(g, p.x, p.y, r, BARVY[o.typ]);
+    if (o.druh === 'hvezda') {
+      hvezda(g, p.x, p.y, r, BARVY[o.typ]);
+      if (o.planety) planetyHvezdy(g, p.x, p.y, r, v.cas, hash(o.id));
+    }
     else if (o.druh === 'mlhovina') oblak(g, p.x, p.y, r, o.barva, hash(o.id));
     else if (o.druh === 'hvezdokupa') hvezdokupa(g, p.x, p.y, r, o.barva, hash(o.id));
     else if (o.druh === 'kulova') kulova(g, p.x, p.y, r, o.barva);

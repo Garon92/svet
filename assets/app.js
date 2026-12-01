@@ -1,33 +1,34 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=7998e99f';
-import { Fotky, popisFotky } from './fotky.js?v=7998e99f';
-import { ALIASY, Hledani } from './hledani.js?v=7998e99f';
-import { Kviz, doOdkazu } from './kviz.js?v=7998e99f';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=7998e99f';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=7998e99f';
-import { pozdravStatu } from './pozdravy.js?v=7998e99f';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=7998e99f';
-import { Pas } from './pas.js?v=7998e99f';
-import { OtazkaDne } from './denni.js?v=7998e99f';
-import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=7998e99f';
-import { PLANETY, Planety } from './planety.js?v=7998e99f';
-import { Denik, qrKod, rozbal, zabal } from './denik.js?v=7998e99f';
-import { LEKCE, Skola } from './skola.js?v=7998e99f';
-import { ERY_PRAVEK, Pravek } from './pravek.js?v=7998e99f';
-import { Radia, pocetRadii } from './radia.js?v=7998e99f';
-import { vychodZapad, vyska } from './vyska.js?v=7998e99f';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=7998e99f';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=7998e99f';
-import { Hry, SkladackaHra } from './hry.js?v=7998e99f';
-import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=7998e99f';
-import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=7998e99f';
-import { nastavUsporu, slabeZarizeni, usporny, uspornyNastaven, zvuk } from './efekty.js?v=7998e99f';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=7998e99f';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=7998e99f';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=7998e99f';
-import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=7998e99f';
-import { nastavOffline } from './offline.js?v=7998e99f';
+import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=d4e56bbe';
+import { Fotky, popisFotky } from './fotky.js?v=d4e56bbe';
+import { ALIASY, Hledani } from './hledani.js?v=d4e56bbe';
+import { Kviz, doOdkazu } from './kviz.js?v=d4e56bbe';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=d4e56bbe';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=d4e56bbe';
+import { pozdravStatu } from './pozdravy.js?v=d4e56bbe';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=d4e56bbe';
+import { Pas } from './pas.js?v=d4e56bbe';
+import { OtazkaDne } from './denni.js?v=d4e56bbe';
+import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=d4e56bbe';
+import { PLANETY, Planety } from './planety.js?v=d4e56bbe';
+import { Denik, qrKod, rozbal, zabal } from './denik.js?v=d4e56bbe';
+import { LEKCE, Skola } from './skola.js?v=d4e56bbe';
+import { ERY_PRAVEK, Pravek } from './pravek.js?v=d4e56bbe';
+import { Radia, pocetRadii } from './radia.js?v=d4e56bbe';
+import { vychodZapad, vyska } from './vyska.js?v=d4e56bbe';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=d4e56bbe';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, vzdalenost } from './mereni.js?v=d4e56bbe';
+import { Hry, SkladackaHra } from './hry.js?v=d4e56bbe';
+import { cekajiNovinky, vykresliNapovedu, vykresliNovinky } from './napoveda.js?v=d4e56bbe';
+import { pruvodceVidel, spustPruvodce, vykresliObjevuj } from './objevuj.js?v=d4e56bbe';
+import { nastavUsporu, slabeZarizeni, usporny, uspornyNastaven, zvuk } from './efekty.js?v=d4e56bbe';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=d4e56bbe';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=d4e56bbe';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=d4e56bbe';
+import { $, h, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d4e56bbe';
+import { nastavOffline } from './offline.js?v=d4e56bbe';
+import { Prstence } from './prstence.js?v=d4e56bbe';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -1872,10 +1873,10 @@ const apiCesty = () => ({
   cislo, cislo1, hodin, velkym, denik, ukazStat, odkud: () => odkudCesta, praha: PRAHA,
 });
 function otevriCestu() {
-  return import('./cesta.js?v=7998e99f').then((m) => m.otevriCestu(apiCesty()));
+  return import('./cesta.js?v=d4e56bbe').then((m) => m.otevriCestu(apiCesty()));
 }
 function ukazCestu(id, mesic) {
-  return import('./cesta.js?v=7998e99f').then((m) => m.ukazCestu(apiCesty(), id, mesic));
+  return import('./cesta.js?v=d4e56bbe').then((m) => m.ukazCestu(apiCesty(), id, mesic));
 }
 $('#cesta-tlacitko').addEventListener('click', () => otevriCestu());
 
@@ -2459,13 +2460,15 @@ async function doplnkyHledani() {
   for (const e of ERY_PRAVEK) if (e.ma) out.push({ name: e.nazev, druh: 'pravek', ma: e.ma, stat: `před ${e.ma} mil. let`, lng: 0, lat: 0, vaha: 3 });
   for (const [nazev, akce] of [['Pravěká Země a dinosauři', 'pravek'], ['Mapy minulosti', 'dejiny'], ['Sluneční soustava', 'planety'], ['Den a noc – stroj času', 'noc'],
     ['Zemětřesení', 'zemetreseni'], ['Vesmírná stanice ISS', 'iss'], ['Počasí teď', 'pocasi'], ['Vesmír', 'vesmir'], ['Noční obloha – dalekohled', 'obloha'],
-    ['Hvězdy a galaxie', 'hvezdy'], ['Mléčná dráha – naše Galaxie', 'galaxie'], ['Rádia světa', 'radia']]) out.push({ name: nazev, druh: 'rezim', akce, lng: 0, lat: 0, vaha: 4 });
+    ['Hvězdy a galaxie', 'hvezdy'], ['Mléčná dráha – naše Galaxie', 'galaxie'], ['Rádia světa', 'radia'], ['Dnes večer na obloze', 'vecer'],
+    ['Fáze Měsíce', 'vecer'], ['Zatmění Slunce a Měsíce', 'vecer'], ['Přelety ISS', 'vecer'], ['Cesta světlem', 'cestaSvetlem'], ['Jak velké jsou planety a hvězdy', 'velikosti'],
+    ['Jak dlouho bychom letěli', 'jakDlouho'], ['Vesmírný kvíz', 'vesmirKviz'], ['Lidé ve vesmíru – kosmonauti', 'lideVesmir']]) out.push({ name: nazev, druh: 'rezim', akce, lng: 0, lat: 0, vaha: 4 });
   // Noční obloha: galaxie, mlhoviny, hvězdy a souhvězdí („Andromeda“, „Plejády“, „Sirius“, „Orion“).
   try {
     const nebe = await data('obloha.json');
     for (const o of nebe.objekty) out.push({ name: o.n, druh: 'obloha', cil: o, stat: o.druh, lng: 0, lat: 0, vaha: 2 });
     for (const o of nebe.hvezdy) out.push({ name: o.n, druh: 'obloha', cil: o, stat: 'hvězda', lng: 0, lat: 0, vaha: 2 });
-    for (const o of nebe.souhvezdi) out.push({ name: `souhvězdí ${o.n}`, druh: 'obloha', cil: { n: o.n, bod: o.bod, fov: 40 }, stat: 'souhvězdí', lng: 0, lat: 0, vaha: 1 });
+    for (const o of nebe.souhvezdi) out.push({ name: `souhvězdí ${o.n}`, druh: 'obloha', cil: { n: o.n, bod: o.bod, fov: 40, souhvezdi: o.id }, stat: 'souhvězdí', lng: 0, lat: 0, vaha: 1 });
   } catch { /* bez oblohy */ }
   try {
     for (const f of (await data('dinosauri.json')).features) out.push({ name: f.properties.n, druh: 'dinosaurus', dino: f.properties, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], vaha: 2 });
@@ -2663,10 +2666,10 @@ function ukazHledaneSouradnice(e) {
 // Katalog map (PNG a PDF na A4) je v assets/stahovani.js – načte se až při prvním otevření.
 const apiStahovani = () => ({ map, verzeDat: VERZE_DAT, cislo1, zastavOtaceni, oblasti: OBLASTI, zoomCeleZeme, ceskoBbox: CESKO_BBOX });
 function otevriStahovani(slozka) {
-  return import('./stahovani.js?v=7998e99f').then((m) => m.otevriStahovani(apiStahovani(), slozka));
+  return import('./stahovani.js?v=d4e56bbe').then((m) => m.otevriStahovani(apiStahovani(), slozka));
 }
 function otevriMapyKeStazeni() {
-  return import('./stahovani.js?v=7998e99f').then((m) => m.otevriMapyKeStazeni(apiStahovani()));
+  return import('./stahovani.js?v=d4e56bbe').then((m) => m.otevriMapyKeStazeni(apiStahovani()));
 }
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
@@ -2679,7 +2682,7 @@ function otevriTisk() {
   if (!map) return;
   zastavOtaceni();
   naDnesniZemi();
-  tiskP ||= import('./tisk.js?v=7998e99f').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=d4e56bbe').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -2855,7 +2858,7 @@ let souboj = null;
 let soubojP = null;
 function nactiSouboj() {
   if (!map) return Promise.resolve(null);
-  soubojP ||= import('./souboj.js?v=7998e99f').then(({ Souboj }) => {
+  soubojP ||= import('./souboj.js?v=d4e56bbe').then(({ Souboj }) => {
     souboj = vytvorSouboj(Souboj);
     window.globus.souboj = souboj;
     return souboj;
@@ -2955,6 +2958,12 @@ const AKCE = {
   planety: () => nastavVrstvu('planety', true),
   vesmir: () => doVesmiru('zeme'),
   hvezdy: () => doVesmiruNa('blizke'),
+  vecer: () => otevriNebe(),
+  cestaSvetlem: () => nastrojVeVesmiru('svetlo'),
+  velikosti: () => nastrojVeVesmiru('velikosti'),
+  jakDlouho: () => nastrojVeVesmiru('cesta'),
+  vesmirKviz: () => nastrojVeVesmiru('kviz'),
+  lideVesmir: () => nastrojVeVesmiru('lide'),
   galaxie: () => doVesmiruNa('galaxie'),
   obloha: () => doOblohy(),
   slunce: () => pristatNaTelese('slunce'),
@@ -3352,10 +3361,12 @@ window.globus.ukazStat = ukazStat;
 // ---------------------------------------------------------------- Měsíc a Mars
 // Glóbus se promění v jiné těleso: všechny vrstvy Země se schovají a po návratu vrátí přesně, jak byly.
 let predPlanetou = null;
+const prstence = map ? new Prstence(map) : null;
 const planety = map ? new Planety({
   map,
   onZmena(planeta) {
     omezZoom();
+    prstence?.zapni(planeta === 'saturn'); // prstence Saturnu přes glóbus
     // Odznak Astronaut počítá Měsíc a planety – Slunce se do nich nepočítá.
     if (planeta !== 'zeme' && planeta !== 'slunce') pas?.objev('planeta', planeta);
   },
@@ -3423,7 +3434,7 @@ let nocniObloha = null;
 let vesmirP = null;
 function nactiVesmir() {
   if (!map) return Promise.resolve(null);
-  vesmirP ||= Promise.all([import('./vesmir.js?v=7998e99f'), import('./obloha.js?v=7998e99f')]).then(([{ Vesmir }, { Obloha }]) => {
+  vesmirP ||= Promise.all([import('./vesmir.js?v=d4e56bbe'), import('./obloha.js?v=d4e56bbe')]).then(([{ Vesmir }, { Obloha }]) => {
     vesmir = vytvorVesmir(Vesmir);
     nocniObloha = vytvorDalekohled(Obloha);
     window.globus.vesmir = vesmir;
@@ -3443,8 +3454,25 @@ const vytvorVesmir = (Vesmir) => new Vesmir({
   pristat: (id, polomer) => pristatNaTelese(id, polomer),
   naZemi: (polomer) => zpetNaZemi(polomer),
   dalekohled: (cil) => doOblohy(cil),
+  nastroj: (id) => otevriNastroj(id),
   onOtevreno: (zap) => document.body.classList.toggle('ve-vesmiru', zap),
 });
+// Vesmírné nástroje (assets/vesmir-nastroje.js) a „Dnes večer na obloze“ (assets/nebe.js) – načtou se až při použití.
+function otevriNebe() {
+  return import('./nebe.js?v=d4e56bbe').then((m) => m.otevriNebe({ bod: odkudCesta || PRAHA, kde: odkudCesta ? 'z místa, kde jsi' : 'z Prahy' }));
+}
+function otevriNastroj(id) {
+  if (id === 'nebe') return otevriNebe();
+  return import('./vesmir-nastroje.js?v=d4e56bbe').then((m) => m.otevriNastroj(id, { vesmir, pas }));
+}
+// Cesta světlem a ostatní nástroje i z Objevuj a z hledání (vesmír se otevře, je-li potřeba).
+async function nastrojVeVesmiru(id) {
+  if (id === 'svetlo') {
+    await doVesmiru('zeme');
+    if (!vesmir?.otevreno) return;
+  }
+  otevriNastroj(id);
+}
 let navratZDalekohledu = 'zeme'; // 'vesmir' | 'zeme'
 const vytvorDalekohled = (Obloha) => new Obloha({
   data,
@@ -3770,7 +3798,7 @@ const denik = new Denik({ map });
 // „Pro rodiče“ (otevírá se z pasu) se načte až při prvním použití.
 let rodiceP = null;
 function ukazRodice() {
-  rodiceP ||= import('./rodice.js?v=7998e99f').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=d4e56bbe').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },

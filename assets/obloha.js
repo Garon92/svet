@@ -3,12 +3,51 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=7998e99f';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=7998e99f';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d4e56bbe';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=d4e56bbe';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
-const ZNAKY = { galaxie: '🌌', mlhovina: '☁️', hvězdokupa: '✨', 'černá díra': '🕳️', hvezda: '⭐' };
+const ZNAKY = { galaxie: '🌌', mlhovina: '☁️', hvězdokupa: '✨', 'černá díra': '🕳️', hvezda: '⭐', souhvězdí: '✳️' };
+// Postavy souhvězdí (ikonka u názvu) a krátké pověsti – klepnutím na název souhvězdí.
+const POSTAVY = {
+  Ori: '🏹', UMa: '🐻', UMi: '🐻', Sco: '🦂', Leo: '🦁', Tau: '🐂', Gem: '👬', Cnc: '🦀', Vir: '👧', Lib: '⚖️', Sgr: '🏹', Cap: '🐐', Aqr: '🏺',
+  Psc: '🐟', Ari: '🐏', Cyg: '🦢', Aql: '🦅', Lyr: '🎵', Peg: '🐎', Cas: '👑', Cep: '👑', And: '👸', Per: '⚔️', Dra: '🐉', CMa: '🐕', CMi: '🐕',
+  Del: '🐬', Mon: '🦄', Hya: '🐍', Her: '💪', Cru: '✝️', Aur: '🐐', Cet: '🐋', Col: '🕊️', Lup: '🐺', Lep: '🐇', Lyn: '🐈', Cam: '🦒', Vul: '🦊',
+  Car: '⛵', Pup: '⛵', Vel: '⛵', Phe: '🔥', Tuc: '🐦', Pav: '🦚', Gru: '🐦', Crv: '🐦', Equ: '🐴', Sge: '➹', Oph: '🐍', Ser: '🐍', Cen: '🐎', Boo: '🐄',
+};
+const ZVERETNIK = 'Je to jedno z 12 souhvězdí zvířetníku – Slunce jimi během roku postupně prochází.';
+const POVESTI = {
+  Ori: 'Orion byl obří lovec. Na obloze má pás ze tří hvězd a vztyčený kyj. Pronásleduje ho Štír – proto spolu nikdy nejsou na obloze zároveň.',
+  UMa: 'Sedm nejjasnějších hvězd tvoří Velký vůz. Podle řecké báje se v medvědici proměnila nymfa Kallistó.',
+  UMi: 'Na konci jejího ocasu je Polárka – hvězda, která celou noc ukazuje k severu.',
+  Sco: 'Štír, který podle báje uštkl lovce Oriona. Jeho rudé srdce je hvězda Antares. ' + ZVERETNIK,
+  Leo: 'Lev, kterého podle báje přemohl Herkules. Jeho srdce je hvězda Regulus. ' + ZVERETNIK,
+  Tau: 'Býk, ve kterého se proměnil bůh Zeus. Oko Býka je oranžový Aldebaran a na hřbetě nese Plejády. ' + ZVERETNIK,
+  Gem: 'Dvojčata Kastor a Pollux – ve skutečnosti jsou ty dvě hvězdy od sebe daleko. ' + ZVERETNIK,
+  Cyg: 'Labuť, která letí podél Mléčné dráhy. Říká se jí i Severní kříž.',
+  Lyr: 'Lyra pěvce Orfea, který hrál tak krásně, že ho poslouchala i zvířata a stromy. Nejjasnější je modrobílá Vega.',
+  Cas: 'Královna Kasiopeja na trůnu – na obloze tvoří písmeno W.',
+  And: 'Princezna Andromeda, kterou zachránil hrdina Perseus. Je v ní nejbližší velká galaxie.',
+  Per: 'Hrdina Perseus, který porazil Medúzu. Jeho hvězda Algol pravidelně slábne – jako by mrkala.',
+  Her: 'Silák Herkules, který vykonal dvanáct těžkých úkolů. Je v něm slavná kulová hvězdokupa.',
+  CMa: 'Lovecký pes Oriona. Jeho hvězda Sirius je nejjasnější na celé noční obloze.',
+  CMi: 'Malý pes – druhý lovecký pes Oriona. Jeho hvězda Procyon svítí nedaleko Siria.',
+  Peg: 'Okřídlený kůň Pegas. Čtyři jeho hvězdy tvoří na podzimní obloze velký čtverec.',
+  Dra: 'Drak, který podle báje hlídal zlatá jablka. Vine se mezi Velkou a Malou medvědicí.',
+  Cru: 'Malé souhvězdí jižní oblohy – podle něj námořníci hledali jih. Z Česka ho neuvidíš.',
+  Aql: 'Orel, který nosil bohu Diovi blesky. Jeho hvězda Altair je vrcholem Letního trojúhelníku.',
+  Cnc: 'Rak, kterého podle báje rozšlápl Herkules. Je v něm hvězdokupa Jesličky. ' + ZVERETNIK,
+  Vir: 'Panna s klasem obilí – nejjasnější hvězda Spika znamená klas. ' + ZVERETNIK,
+  Lib: 'Váhy – jediné souhvězdí zvířetníku, které není zvíře ani člověk. ' + ZVERETNIK,
+  Sgr: 'Střelec – kentaur s lukem. Směrem k němu je střed naší Galaxie. ' + ZVERETNIK,
+  Cap: 'Kozoroh – napůl koza, napůl ryba. ' + ZVERETNIK,
+  Aqr: 'Vodnář, který lije vodu ze džbánu. ' + ZVERETNIK,
+  Psc: 'Dvě ryby svázané provázkem. ' + ZVERETNIK,
+  Ari: 'Beran se zlatým rounem z báje o Argonautech. ' + ZVERETNIK,
+  Aur: 'Vozka, který v náručí nese kozu – to je jasná žlutá hvězda Kapella.',
+  Mon: 'Jednorožec – slabé souhvězdí uprostřed zimní Mléčné dráhy.',
+};
 const ZACATEK = { ra: 83.8, dec: 2, fov: 95 }; // Orion a okolí – poznají ho i malí hvězdáři
 const FOV_MAX = 130;
 
@@ -41,6 +80,8 @@ export class Obloha {
     }
     if (!this.otevreno) return;
     this.vybrany = null;
+    // Souhvězdí z hledání: s postavou a pověstí.
+    if (cil?.souhvezdi) cil = this.kartaSouhvezdi(this.data.souhvezdi.find((x) => x.id === cil.souhvezdi) || { ...cil, id: cil.souhvezdi, la: cil.n });
     if (cil) this.ukaz(cil);
     else {
       this.aladin.gotoRaDec(ZACATEK.ra, ZACATEK.dec);
@@ -98,7 +139,7 @@ export class Obloha {
       labelColor: '#a9c8ff', labelFont: '600 13px system-ui, sans-serif',
     });
     this.aladin.addCatalog(this.nazvy);
-    this.nazvy.addSources(data.souhvezdi.map((s) => A.source(s.bod[0], s.bod[1], { n: s.n })));
+    this.nazvy.addSources(data.souhvezdi.map((s, i) => A.source(s.bod[0], s.bod[1], { n: POSTAVY[s.id] ? `${POSTAVY[s.id]} ${s.n}` : s.n, typ: 'souhvezdi', i })));
     // Hvězdy (žluté kroužky) a galaxie, mlhoviny, hvězdokupy (zelené) – klepnutím se ukáže povídání.
     this.hvezdy = A.catalog({
       name: 'Hvězdy', shape: 'circle', sourceSize: 16, color: '#ffd76a', displayLabel: true, labelColumn: 'n',
@@ -116,6 +157,7 @@ export class Obloha {
       const d = o?.data;
       if (d?.typ === 'hvezda') this.vyber(this.data.hvezdy[d.i], 'hvezda');
       else if (d?.typ === 'objekt') this.vyber(this.data.objekty[d.i], 'objekt');
+      else if (d?.typ === 'souhvezdi') this.vyber(this.kartaSouhvezdi(this.data.souhvezdi[d.i]), 'objekt');
     });
     this.aladin.on('zoomChanged', (fov) => this.priZoomu(fov));
     this.aladin.setFoVRange?.(0.02, FOV_MAX);
@@ -126,6 +168,11 @@ export class Obloha {
       cekani = setTimeout(() => this.ukazSmer(), 150);
     });
     this.hlidejOddaleni();
+  }
+
+  // Souhvězdí jako objekt pro kartu: postava, pověst, přiblížení na celé souhvězdí.
+  kartaSouhvezdi(s) {
+    return { n: `${POSTAVY[s.id] || '✳️'} ${s.n.replace(/\u2005/g, ' ')}`, bod: s.bod, fov: 40, druh: 'souhvězdí', popis: POVESTI[s.id] || `Souhvězdí ${s.n.replace(/\u2005/g, ' ')} (latinsky ${s.la}).` };
   }
 
   // Souhvězdí, ke kterému se díváš (nejbližší střed souhvězdí ke středu pohledu).

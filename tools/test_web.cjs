@@ -1105,10 +1105,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -100); await page.waitForTimeout(150); }
     await page.waitForTimeout(600);
     ocekavej(await page.evaluate(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars'), `přiblížení glóbu Marsu nevede zpátky do vesmíru (${await stavVesmiru()})`);
+    // Saturn: prstence se kreslí přes glóbus.
+    await page.evaluate(() => window.globus.planety.nastav('saturn'));
+    await page.waitForFunction(() => !!document.querySelector('#mapa canvas.prstence'), null, { timeout: 10_000, polling: 250 });
     await page.evaluate(() => window.globus.planety.nastav('slunce'));
     await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 15_000, polling: 250 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel button')].find((b) => /Vesmír/.test(b.textContent)).click());
     await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 10_000, polling: 250 });
+    ocekavej(await page.evaluate(() => !document.querySelector('#mapa canvas.prstence')), 'prstence Saturnu zmizí, když glóbus není Saturn');
+    // Měsíce Jupiteru, Halleyova kometa a nástroje ve vesmíru.
+    await page.evaluate(() => window.globus.vesmir.vyber('jupiter'));
+    await cekejVesmir(() => window.globus.vesmir.ukazatele.has('io') && window.globus.vesmir.ukazatele.has('ganymed'), 'u Jupiteru jsou vidět jeho měsíce');
+    await page.evaluate(() => window.globus.vesmir.vyber('halley'));
+    await cekejVesmir(() => /2061/.test(document.getElementById('vesmir-panel').textContent), 'karta Halleyovy komety (příště v roce 2061)');
+    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Dnes večer/.test(b.textContent)).click());
+    await page.waitForFunction(() => /Kdy se setmí/.test(document.querySelector('#nebe .nebe-obsah')?.textContent || '') && document.querySelectorAll('#nebe .nebe-den').length === 30, null, { timeout: 30_000, polling: 250 });
+    await page.evaluate(() => document.getElementById('nebe').close());
+    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Vesmírný kvíz/.test(b.textContent)).click());
+    await page.waitForSelector('#nastroj-kviz[open] .kviz-volba', { timeout: 15_000 });
+    await page.evaluate(() => document.querySelector('#nastroj-kviz .kviz-volba').click());
+    ocekavej(await page.evaluate(() => /Správně|Ne tak docela/.test(document.querySelector('#nastroj-kviz .kviz-zprava').textContent)), 'vesmírný kvíz odpoví na volbu');
+    await page.evaluate(() => document.getElementById('nastroj-kviz').close());
+    await page.evaluate(() => window.globus.vesmir.vyber('slunce', { kamera: false }));
     // Hvězdy a galaxie: stupeň „Mléčná dráha“ v řadě „kde jsem“ (přes přechod ze Sluneční soustavy).
     await page.click('.vesmir-stupen[data-stupen="galaxie"]');
     await cekejVesmir(() => { const v = window.globus.vesmir; return v.rezim === 'dal' && !v.prechod && !v.letD && v.stupen === 'galaxie' && v.ukazateleDal.has('stred'); }, 'stupeň Mléčná dráha');

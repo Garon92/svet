@@ -1529,3 +1529,40 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 /* Úsporný režim: žádné animace a přechody (starší tablety). */
 .uspora *, .uspora *::before, .uspora *::after { animation: none !important; transition: none !important; }
 .uspora .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel-plny, #101828); }
+
+/* Dnes večer na obloze a vesmírné nástroje (dialogy). */
+.dialog-nebe, .dialog-nastroj { width: min(760px, calc(100vw - 24px)); }
+.nebe-obsah, .nastroj-obsah { padding: 4px 22px 22px; max-height: min(72vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.nebe-cast { margin: 4px 0 14px; }
+.nebe-cast h3 { margin: 10px 0 6px; font-size: calc(16px * var(--pismo)); }
+.nebe-cast ul { margin: 4px 0; padding-left: 20px; line-height: 1.5; }
+.nebe-dny { display: flex; gap: 4px; overflow-x: auto; padding: 6px 2px 8px; scrollbar-width: thin; }
+.nebe-den { flex: none; width: 40px; display: grid; justify-items: center; gap: 2px; padding: 4px 0; border-radius: 10px; background: var(--panel-svetly); }
+.nebe-den.dnes { outline: 2px solid var(--zluta); }
+.nebe-faze { font-size: 22px; line-height: 1; }
+.nebe-den small { font-size: calc(11px * var(--pismo)); color: var(--text-tlumeny); }
+.nebe-ctvrte { color: var(--text-tlumeny); }
+.nebe-schema svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 4px 0 8px; }
+.velikosti-platno { display: block; width: 100%; height: min(42vh, 320px); border-radius: 12px; margin: 10px 0; }
+.cesta-tabulka-obal { overflow-x: auto; }
+.cesta-tabulka { border-collapse: collapse; width: 100%; font-size: calc(13px * var(--pismo)); }
+.cesta-tabulka th, .cesta-tabulka td { padding: 8px 6px; border-bottom: 1px solid var(--cara); text-align: center; vertical-align: middle; }
+.cesta-tabulka thead th { font-size: 22px; }
+.cesta-tabulka thead small { display: block; font-size: calc(11px * var(--pismo)); color: var(--text-tlumeny); font-weight: 500; }
+.cesta-tabulka tbody th { text-align: left; font-weight: 650; white-space: nowrap; }
+.casova-osa { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 8px; }
+.casova-osa li { display: grid; grid-template-columns: 52px 28px 1fr; align-items: start; gap: 8px; }
+.casova-osa-rok { font-weight: 800; color: var(--zluta); font-variant-numeric: tabular-nums; }
+.casova-osa-ikona { font-size: 20px; line-height: 1.2; }
+.casova-osa p { margin: 0; line-height: 1.45; }
+/* Cesta světlem: karta nahoře nad vesmírem (vesmír pod ní je vidět). */
+.cesta-svetlem {
+  position: absolute; top: calc(var(--okraj) + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 6;
+  width: min(460px, calc(100vw - 2 * var(--okraj))); padding: 10px 14px 12px;
+}
+.cesta-svetlem-hlava { display: flex; align-items: center; gap: 10px; }
+.cesta-svetlem-hlava span { flex: 1; color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); }
+.cesta-svetlem-text { margin: 8px 0; line-height: 1.5; }
+@media (max-width: 900px) { .cesta-svetlem { top: calc(var(--okraj) + 120px + env(safe-area-inset-top)); } }
+/* Prstence Saturnu přes glóbus Saturnu (assets/prstence.js). */
+.prstence { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }

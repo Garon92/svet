@@ -74,6 +74,8 @@ def service_worker(v):
     vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
     vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.webp'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
     vse += [url(p) for p in sorted((ASSETS / 'planety' / 'male').glob('*.webp'))]  # zmenšené pro pohled z vesmíru
+    vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'astronomy').glob('*.js'))]  # výpočty oblohy (Dnes večer) i bez internetu
+    vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'satellite').rglob('*.js'))]
     velikosti(zaklad, vse)
     sw = ROOT / 'sw.js'
     text = sw.read_text()

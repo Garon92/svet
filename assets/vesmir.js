@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=7998e99f';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=7998e99f';
-import { PLANETY } from './planety.js?v=7998e99f';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=7998e99f';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d4e56bbe';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=d4e56bbe';
+import { PLANETY } from './planety.js?v=d4e56bbe';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=d4e56bbe';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -24,10 +24,52 @@ const TELESA = [
   { id: 'neptun', nazev: 'Neptun', a: 30.07, L0: 304.88, n: 0.00598, r: 24_622, R: 0.044, barva: '#4b70dd' },
 ];
 const MESIC = { id: 'mesic', nazev: 'Měsíc', L0: 218.316, n: 13.176396, r: 1737, R: 0.0075, barva: '#c8c8c8', vzdalenost: 0.058 };
-const udaje = (id) => (id === 'mesic' ? MESIC : TELESA.find((t) => t.id === id));
+// Trpasličí planety, měsíce Jupiteru a Saturnu, Halleyova kometa a sondy – bez glóbu (na nich se nepřistává).
+const MALA = [
+  { id: 'ceres', nazev: 'Ceres', a: 2.7675, L0: 249.9, n: 0.21406, r: 470, R: 0.008, barva: '#9a958c' },
+  { id: 'pluto', nazev: 'Pluto', a: 39.48, L0: 238.9, n: 0.003975, r: 1188, R: 0.011, barva: '#d8c2a6' },
+];
+// vzd = vzdálenost od planety v jejích poloměrech, T = oběh ve dnech.
+const MESICE_PLANET = [
+  { id: 'io', nazev: 'Io', planeta: 'jupiter', vzd: 5.9, T: 1.769, L0: 106, r: 1822, barva: '#e8c95a' },
+  { id: 'europa', nazev: 'Europa', planeta: 'jupiter', vzd: 9.4, T: 3.551, L0: 176, r: 1561, barva: '#d9cdb5' },
+  { id: 'ganymed', nazev: 'Ganymed', planeta: 'jupiter', vzd: 15, T: 7.155, L0: 121, r: 2634, barva: '#a89f91' },
+  { id: 'kallisto', nazev: 'Kallisto', planeta: 'jupiter', vzd: 26.3, T: 16.689, L0: 84, r: 2410, barva: '#7d7468' },
+  { id: 'titan', nazev: 'Titan', planeta: 'saturn', vzd: 20.3, T: 15.945, L0: 10, r: 2575, barva: '#d9a05b' },
+];
+for (const m of MESICE_PLANET) {
+  const pl = TELESA.find((t) => t.id === m.planeta);
+  m.R = pl.R * Math.max(0.09, (m.r / pl.r) * 2);
+}
+// Halleyova kometa: skutečné prvky dráhy (průchod přísluním 9. 2. 1986, oběh 75,3 roku).
+const HALLEY = { id: 'halley', nazev: 'Halleyova kometa', a: 17.834, e: 0.96714, i: 162.26, uzel: 58.42, perihel: 111.33, T: Date.UTC(1986, 1, 9), P: 75.32 * 365.25, R: 0.006, barva: '#cfe8ff' };
+// Sondy daleko za Neptunem: směr (ekliptikální délka), vzdálenost k 1. 12. 2026 a rychlost (au za rok).
+const SONDY = [
+  { id: 'voyager1', nazev: 'Voyager 1', lon: 256, au: 172, rychlost: 3.57, start: 1977 },
+  { id: 'voyager2', nazev: 'Voyager 2', lon: 289.5, au: 145, rychlost: 3.25, start: 1977 },
+  { id: 'newhorizons', nazev: 'New Horizons', lon: 290, au: 65, rychlost: 2.9, start: 2006 },
+].map((x) => ({ ...x, R: 0.05 }));
+const SONDY_EPOCHA = Date.UTC(2026, 11, 1);
+const MA_GLOBUS = new Set(['slunce', 'merkur', 'venuse', 'zeme', 'mesic', 'mars', 'jupiter', 'saturn', 'uran', 'neptun']);
+const udaje = (id) => (id === 'mesic' ? MESIC : id === 'halley' ? HALLEY
+  : TELESA.find((t) => t.id === id) || MALA.find((t) => t.id === id) || MESICE_PLANET.find((t) => t.id === id) || SONDY.find((t) => t.id === id));
 // Vzdálenost v kresbě: odmocnina skutečné (jinak by vnitřní planety splynuly se Sluncem a Neptun byl za obrazovkou).
 const draha = (a) => Math.sqrt(a);
-const OKRAJ_SOUSTAVY = draha(30.07) + 0.35;
+const OKRAJ_SOUSTAVY = draha(50) + 0.3; // i s Plutem a Kuiperovým pásem
+// Pás planetek (2,1–3,3 au) a Kuiperův pás (30–50 au): tečky, které obíhají podle Keplerova zákona.
+function pas(pocet, od, doAu, seme) {
+  let x = seme;
+  const nahoda = () => {
+    x = (x * 16807) % 2147483647;
+    return x / 2147483647;
+  };
+  return Array.from({ length: pocet }, () => {
+    const a = od + (doAu - od) * nahoda();
+    return { a, L0: nahoda() * 360, n: 0.98561 / a ** 1.5, jas: 0.25 + nahoda() * 0.5 };
+  });
+}
+const PAS_PLANETEK = pas(520, 2.1, 3.3, 11);
+const KUIPERUV_PAS = pas(420, 30, 50, 23);
 // Těleso je na obrazovce tak velké (poloměr / kratší strana), že se na něm přistane.
 const PRISTANI = 0.3;
 const R_ZACATEK = 11; // první pohled za Sluneční soustavou: Slunce a nejbližší hvězdy kolem
@@ -37,7 +79,29 @@ const UVOD = {
   zeme: 'Země je naše planeta – jediná, o které víme, že na ní je život. Kolem Slunce oběhne za rok a kolem ní obíhá Měsíc.',
   slunce: 'Slunce je hvězda – obrovská koule horkého plynu. Svítí a hřeje celou Sluneční soustavu. Vešel by se do něj víc než milion Zemí.',
 };
+// Tělesa bez vlastního režimu planet: krátké povídání a fakta.
+Object.assign(UVOD, {
+  ceres: 'Ceres je největší těleso v pásu planetek mezi Marsem a Jupiterem – trpasličí planeta. Sonda Dawn na ní objevila zářivé skvrny ze soli.',
+  pluto: 'Pluto je trpasličí planeta na kraji Sluneční soustavy. Do roku 2006 se počítal mezi planety. Sonda New Horizons ho v roce 2015 vyfotila – má ledové srdce.',
+  io: 'Io je nejvíc sopečné místo ve Sluneční soustavě – přes 400 činných sopek. Žlutý je od síry.',
+  europa: 'Europa má pod ledovou krou obří oceán slané vody – možná je v něm život. Letí k ní sonda Europa Clipper.',
+  ganymed: 'Ganymed je největší měsíc ve Sluneční soustavě – větší než planeta Merkur. Jako jediný měsíc má vlastní magnetické pole.',
+  kallisto: 'Kallisto má povrch nejvíc poďobaný krátery – je starý přes 4 miliardy let a skoro se nemění.',
+  titan: 'Titan je jediný měsíc s hustou atmosférou. Prší tam metan a jsou tam jezera a řeky z kapalného metanu. V roce 2004 na něm přistála sonda Huygens.',
+  halley: 'Halleyova kometa se ke Slunci vrací každých 76 let. Naposledy byla vidět v roce 1986, příště to bude v roce 2061. Teď je daleko za Neptunem a pomalu se vrací.',
+  voyager1: 'Voyager 1 je nejvzdálenější věc, kterou kdy lidé vyrobili. Letí od roku 1977, prolétl kolem Jupiteru a Saturnu a teď je už mezi hvězdami.',
+  voyager2: 'Voyager 2 jako jediný navštívil všechny čtyři obří planety – Jupiter, Saturn, Uran i Neptun. Letí od roku 1977.',
+  newhorizons: 'Sonda New Horizons v roce 2015 jako první vyfotila zblízka Pluto a pak i Arrokoth – nejvzdálenější těleso, které kdy sonda navštívila.',
+});
 const FAKTA = {
+  ceres: [['Průměr', '940 km'], ['Od Slunce', 'asi 414 milionů km'], ['Rok', '4,6 našeho roku'], ['Je to', 'trpasličí planeta']],
+  pluto: [['Průměr', '2 377 km – menší než náš Měsíc'], ['Od Slunce', 'asi 5,9 miliardy km'], ['Rok', '248 let'], ['Měsíce', '5 – největší je Cháron']],
+  io: [['Průměr', '3 643 km'], ['Oběhne Jupiter', 'za 1,8 dne'], ['Sopky', 'přes 400 činných']],
+  europa: [['Průměr', '3 122 km'], ['Oběhne Jupiter', 'za 3,6 dne'], ['Pod ledem', 'oceán slané vody']],
+  ganymed: [['Průměr', '5 268 km – víc než Merkur'], ['Oběhne Jupiter', 'za 7,2 dne']],
+  kallisto: [['Průměr', '4 821 km'], ['Oběhne Jupiter', 'za 16,7 dne']],
+  titan: [['Průměr', '5 150 km'], ['Oběhne Saturn', 'za 16 dní'], ['Vzduch', 'hustší než na Zemi']],
+  halley: [['Oběhne Slunce', 'za 75–76 let'], ['Jádro', 'asi 15 × 8 km – špinavá ledová koule'], ['Příště', 'v létě 2061']],
   zeme: [['Průměr', '12 742 km'], ['Od Slunce', '150 milionů km – světlo letí 8 minut'], ['Rok', '365 dní'], ['Měsíce', '1 – Měsíc']],
   slunce: [['Průměr', '1,39 milionu km – 109× víc než Země'], ['Povrch', 'asi 5 500 °C'], ['Od Země', '150 milionů km'], ['Stáří', 'asi 4,6 miliardy let']],
 };
@@ -348,9 +412,51 @@ export class Vesmir {
       const u = this.uhel(MESIC);
       return { x: z.x + Math.cos(u) * MESIC.vzdalenost, y: z.y - Math.sin(u) * MESIC.vzdalenost };
     }
-    const t = TELESA.find((x) => x.id === id);
+    const m = MESICE_PLANET.find((x) => x.id === id);
+    if (m) {
+      const pl = this.poloha(m.planeta);
+      const u = ((m.L0 + (360 / m.T) * this.den) * Math.PI) / 180;
+      const d = udaje(m.planeta).R * (1.5 + 0.55 * Math.sqrt(m.vzd));
+      return { x: pl.x + Math.cos(u) * d, y: pl.y - Math.sin(u) * d };
+    }
+    if (id === 'halley') return this.kometa(this.den).bod;
+    const sonda = SONDY.find((x) => x.id === id);
+    if (sonda) {
+      // Za okrajem kresby – kreslí se u okraje ve svém směru (dál = o kousek dál).
+      const u = (sonda.lon * Math.PI) / 180;
+      const r = OKRAJ_SOUSTAVY - 0.75 + 0.14 * Math.log2(this.sondaAu(sonda) / 40);
+      return { x: Math.cos(u) * r, y: -Math.sin(u) * r };
+    }
+    const t = TELESA.find((x) => x.id === id) || MALA.find((x) => x.id === id);
     const u = this.uhel(t);
     return { x: Math.cos(u) * draha(t.a), y: -Math.sin(u) * draha(t.a) };
+  }
+
+  sondaAu(sonda) {
+    return sonda.au + (sonda.rychlost * (J2000 + this.den * DEN - SONDY_EPOCHA)) / (365.25 * DEN);
+  }
+
+  // Halleyova kometa: poloha z Keplerovy rovnice (výstřednost 0,967), v kresbě vzdálenost odmocninou jako u planet.
+  kometa(den) {
+    const k = HALLEY;
+    let M = (2 * Math.PI * ((J2000 + den * DEN - k.T) / DEN)) / k.P;
+    M = ((M % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let E = Math.PI;
+    for (let i = 0; i < 60; i += 1) E -= (E - k.e * Math.sin(E) - M) / (1 - k.e * Math.cos(E));
+    return this.bodKomety(E);
+  }
+
+  bodKomety(E) {
+    const k = HALLEY;
+    const rad = Math.PI / 180;
+    const r = k.a * (1 - k.e * Math.cos(E));
+    const nu = 2 * Math.atan2(Math.sqrt(1 + k.e) * Math.sin(E / 2), Math.sqrt(1 - k.e) * Math.cos(E / 2));
+    const w = k.perihel * rad + nu;
+    const O = k.uzel * rad;
+    const x = r * (Math.cos(O) * Math.cos(w) - Math.sin(O) * Math.sin(w) * Math.cos(k.i * rad));
+    const y = r * (Math.sin(O) * Math.cos(w) + Math.cos(O) * Math.sin(w) * Math.cos(k.i * rad));
+    const d = Math.sqrt(r) / Math.max(r, 1e-6);
+    return { bod: { x: x * d, y: -y * d }, r };
   }
 
   // Střed pohledu: uprostřed volné plochy nad panelem (panel zakrývá spodek obrazovky).
@@ -536,16 +642,39 @@ export class Vesmir {
     const kSlunci = Math.hypot(this.c.x - slunce.x, this.c.y - slunce.y);
     const smer = Math.atan2(this.c.y - slunce.y, this.c.x - slunce.x);
     g.lineWidth = 1;
-    for (const t of TELESA) {
+    for (const t of [...TELESA, ...MALA]) {
       if (!t.a) continue;
       const r = draha(t.a) * s;
       if (Math.abs(kSlunci - r) > uhlopricka) continue; // dráha vůbec nevede přes obrazovku
       const rozpeti = r > uhlopricka ? Math.min(Math.PI, (uhlopricka / r) * 1.6) : Math.PI;
       g.strokeStyle = this.vybrane === t.id ? 'rgba(255, 213, 74, 0.55)' : 'rgba(170, 200, 255, 0.16)';
+      g.setLineDash(MALA.includes(t) ? [3, 6] : []);
       g.beginPath();
       g.arc(slunce.x, slunce.y, r, smer - rozpeti, smer + rozpeti);
       g.stroke();
     }
+    g.setLineDash([]);
+    // Pás planetek a Kuiperův pás: tečky obíhají (blíž ke Slunci rychleji).
+    g.fillStyle = 'rgb(205, 195, 175)';
+    for (const [pasy, alfa] of [[PAS_PLANETEK, 0.6], [KUIPERUV_PAS, 0.45]]) {
+      for (const b of pasy) {
+        const u = ((b.L0 + b.n * this.den) * Math.PI) / 180;
+        const x = slunce.x + Math.cos(u) * draha(b.a) * s;
+        const y = slunce.y - Math.sin(u) * draha(b.a) * s;
+        if (x < -2 || y < -2 || x > this.w + 2 || y > this.h + 2) continue;
+        g.globalAlpha = A * alfa * b.jas;
+        g.fillRect(x, y, 1.4, 1.4);
+      }
+    }
+    g.globalAlpha = A;
+    // Dráha Halleyovy komety (protáhlá elipsa, v kresbě s odmocninou vzdálenosti).
+    this.drahaKomety ||= Array.from({ length: 241 }, (_, i) => this.bodKomety((i / 240) * 2 * Math.PI).bod);
+    g.strokeStyle = this.vybrane === 'halley' ? 'rgba(255, 213, 74, 0.5)' : 'rgba(160, 210, 255, 0.14)';
+    g.setLineDash([2, 5]);
+    g.beginPath();
+    this.drahaKomety.forEach((b, i) => (i ? g.lineTo(slunce.x + b.x * s, slunce.y + b.y * s) : g.moveTo(slunce.x + b.x * s, slunce.y + b.y * s)));
+    g.stroke();
+    g.setLineDash([]);
     // Slunce se září (jen když je záře na obrazovce).
     const rSlunce = Math.max(7, TELESA[0].R * s);
     if (kSlunci - rSlunce * 3.2 < uhlopricka) {
@@ -576,7 +705,94 @@ export class Vesmir {
         }
       }
     }
+    for (const t of MALA) {
+      const p = this.poloha(t.id);
+      this.teleso(t, p, Math.max(2.5, t.R * s), Math.atan2(p.y, p.x));
+    }
+    // Měsíce Jupiteru a Saturnu – až když je planeta dost velká.
+    for (const m of MESICE_PLANET) {
+      const pl = udaje(m.planeta);
+      if (pl.R * s < 16) continue;
+      const pp = this.naObrazovku(this.poloha(m.planeta));
+      g.strokeStyle = this.vybrane === m.id ? 'rgba(255, 213, 74, 0.45)' : 'rgba(220, 220, 220, 0.13)';
+      g.beginPath();
+      g.arc(pp.x, pp.y, pl.R * (1.5 + 0.55 * Math.sqrt(m.vzd)) * s, 0, Math.PI * 2);
+      g.stroke();
+      const p = this.poloha(m.id);
+      this.teleso(m, p, Math.max(2.2, m.R * s), Math.atan2(p.y, p.x));
+    }
+    this.kresliKometu();
+    this.kresliSondy();
     g.globalAlpha = A;
+  }
+
+  // Popisek pod bodem (kometa, sondy) – stejný jako u těles.
+  popisek(text, x, y, vybrany) {
+    const g = this.g;
+    g.font = '600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'top';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+    g.strokeText(text, x, y);
+    g.fillStyle = vybrany ? '#ffd54a' : '#e8eef8';
+    g.fillText(text, x, y);
+  }
+
+  kresliKometu() {
+    const g = this.g;
+    const k = this.kometa(this.den);
+    const o = this.naObrazovku(k.bod);
+    if (o.x < -80 || o.y < -80 || o.x > this.w + 80 || o.y > this.h + 80) return;
+    // Ohon jen blízko Slunce (led se odpařuje) a vždycky od Slunce.
+    if (k.r < 6) {
+      const sl = this.naObrazovku({ x: 0, y: 0 });
+      const u = Math.atan2(o.y - sl.y, o.x - sl.x);
+      const delka = 14 + (6 - k.r) * 22;
+      const ohon = g.createLinearGradient(o.x, o.y, o.x + Math.cos(u) * delka, o.y + Math.sin(u) * delka);
+      ohon.addColorStop(0, 'rgba(200, 230, 255, 0.75)');
+      ohon.addColorStop(1, 'rgba(200, 230, 255, 0)');
+      g.strokeStyle = ohon;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(o.x, o.y);
+      g.lineTo(o.x + Math.cos(u) * delka, o.y + Math.sin(u) * delka);
+      g.stroke();
+    }
+    g.fillStyle = HALLEY.barva;
+    g.beginPath();
+    g.arc(o.x, o.y, 2.6, 0, Math.PI * 2);
+    g.fill();
+    if (this.vybrane === 'halley') {
+      g.strokeStyle = '#ffd54a';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.arc(o.x, o.y, 8, 0, Math.PI * 2);
+      g.stroke();
+    }
+    this.popisek('Halleyova kometa', o.x, o.y + 7, this.vybrane === 'halley');
+    this.ukazatele.set('halley', { x: o.x, y: o.y, r: 5 });
+  }
+
+  kresliSondy() {
+    const g = this.g;
+    for (const sd of SONDY) {
+      const o = this.naObrazovku(this.poloha(sd.id));
+      if (o.x < -40 || o.y < -40 || o.x > this.w + 40 || o.y > this.h + 40) continue;
+      g.font = '15px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('🛰️', o.x, o.y);
+      if (this.vybrane === sd.id) {
+        g.strokeStyle = '#ffd54a';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(o.x, o.y, 12, 0, Math.PI * 2);
+        g.stroke();
+      }
+      this.popisek(sd.nazev, o.x, o.y + 10, this.vybrane === sd.id);
+      this.ukazatele.set(sd.id, { x: o.x, y: o.y, r: 9 });
+    }
   }
 
   // Jedno těleso: koule, stín na straně od Slunce, prstence Saturnu a jméno.
@@ -671,8 +887,9 @@ export class Vesmir {
     if (id === 'zeme') return this.sMax() * 0.82;
     if (id === 'mesic') return this.sMax() * 1.6;
     if (id === 'slunce') return Math.min(this.w, this.h) / (2 * 1.5);
-    const t = TELESA.find((x) => x.id === id);
-    return Math.min(this.sMax() * 2, (0.18 * Math.min(this.w, this.h)) / t.R);
+    const t = udaje(id);
+    if (SONDY.includes(t)) return this.sMin() * 2.5;
+    return Math.min(MESICE_PLANET.includes(t) ? Infinity : this.sMax() * 2, (0.18 * Math.min(this.w, this.h)) / t.R);
   }
 
   vyber(id, { kamera = true, cti = true } = {}) {
@@ -688,7 +905,15 @@ export class Vesmir {
   popis(id) {
     const t = udaje(id);
     const pl = PLANETY[id];
-    return { nazev: t.nazev, uvod: UVOD[id] || pl?.uvod || '', fakta: FAKTA[id] || pl?.fakta || [] };
+    const sonda = SONDY.find((x) => x.id === id);
+    return { nazev: t.nazev, uvod: UVOD[id] || pl?.uvod || '', fakta: sonda ? this.faktaSondy(sonda) : FAKTA[id] || pl?.fakta || [] };
+  }
+
+  // Sondy letí dál: vzdálenost a doba letu signálu podle data ve vesmíru.
+  faktaSondy(sd) {
+    const au = this.sondaAu(sd);
+    return [['Od Slunce', `asi ${Math.round(au * 0.1496)} miliard km – ${Math.round(au)}× dál než Země`],
+      ['Signál k nám letí', `asi ${Math.round(au * 0.1386)} hodin`], ['Letí od roku', String(sd.start)]];
   }
 
   // Těleso pod prstem nebo myší (i kousek vedle – malé planety se trefují špatně).
@@ -727,7 +952,9 @@ export class Vesmir {
     const min = Math.min(this.w, this.h);
     // Kolečkem k tělesu rychleji: z celé soustavy je to k přistání přes stonásobné přiblížení.
     if (kolecko && faktor > 1 && t) faktor **= 1.5;
-    const s1 = Math.max(this.sMin() * 0.6, Math.min(Math.max(this.sMax() * 3, t ? (0.5 * min) / t.R : 0), s0 * faktor));
+    // Na tělese bez glóbu (Pluto, měsíce, kometa, sondy) se nepřistává – přiblížení se zastaví.
+    const strop = t ? ((MA_GLOBUS.has(this.sleduj) ? 0.5 : 0.3) * min) / t.R : 0;
+    const s1 = Math.max(this.sMin() * 0.6, Math.min(Math.max(this.sMax() * 3, strop), s0 * faktor));
     if (t) {
       const p = this.poloha(this.sleduj);
       this.kam.x = p.x - this.posun.x / s1;
@@ -741,7 +968,7 @@ export class Vesmir {
     }
     this.kam.s = s1;
     // Těleso je už velké skoro jako glóbus → přistát (glóbus naváže na stejnou velikost).
-    if (faktor > 1 && t && t.R * s1 >= PRISTANI * min) {
+    if (faktor > 1 && t && MA_GLOBUS.has(this.sleduj) && t.R * s1 >= PRISTANI * min) {
       this.api.pristat(this.sleduj, t.R * s1);
       return;
     }
@@ -1052,15 +1279,24 @@ export class Vesmir {
       obsah = [
         uvod,
         p.fakta.length ? h('dl', { class: 'fakta planeta-fakta' }, ...p.fakta.slice(0, 4).map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b)))) : null,
+        ['jupiter', 'saturn'].includes(id) ? h('div', { class: 'stitky vesmir-telesa' }, h('span', { class: 'poznamka' }, 'Měsíce:'),
+          ...MESICE_PLANET.filter((m) => m.planeta === id).map((m) => h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(m.id) }, m.nazev))) : null,
         h('div', { class: 'info-tlacitka' },
-          h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.api.pristat(id) },
-            id === 'zeme' ? '🌍 Zpátky na Zemi' : id === 'slunce' ? '🔭 Prohlédnout Slunce zblízka' : `🚀 Přistát: ${p.nazev}`),
+          MA_GLOBUS.has(id) ? h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.api.pristat(id) },
+            id === 'zeme' ? '🌍 Zpátky na Zemi' : id === 'slunce' ? '🔭 Prohlédnout Slunce zblízka' : `🚀 Přistát: ${p.nazev}`) : null,
+          id === 'halley' ? h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => {
+            this.den = (Date.UTC(2061, 6, 28) - J2000) / DEN;
+            this.rychlost = 0;
+            this.letNa('halley', this.sMin() * 3, 1400);
+            this.vykresliPanel();
+          } }, '⏩ Přeskočit do roku 2061') : null,
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vybrane = null; this.sleduj = null; this.cil = null; this.letNaCelou(); this.vykresliPanel(); } }, '🔭 Celá soustava')),
-        h('p', { class: 'vesmir-tip' }, 'Tip: přibliž se k tělesu kolečkem nebo prsty a přistaneš na něm samo.'),
+        h('p', { class: 'vesmir-tip' }, MA_GLOBUS.has(id) ? 'Tip: přibliž se k tělesu kolečkem nebo prsty a přistaneš na něm samo.'
+          : 'Přistát tu zatím nejde – nemáme mapu povrchu. Prohlédni si ho zblízka.'),
       ];
     } else {
       const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, st?.text || '', ' ', tlacitkoCti(() => uvod, 'Přečíst'));
-      obsah = [uvod, h('div', { class: 'stitky vesmir-telesa' }, ...[...TELESA, MESIC].map((t) => h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(t.id) }, t.nazev)))];
+      obsah = [uvod, h('div', { class: 'stitky vesmir-telesa' }, ...[...TELESA, MESIC, ...MALA, HALLEY, SONDY[0]].map((t) => h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(t.id) }, t.nazev)))];
     }
     const casovani = this.rezim === 'soustava' ? h('div', { class: 'vesmir-cas' },
       h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': this.rychlost ? 'Zastavit planety' : 'Pustit planety', onclick: () => { this.rychlost = this.rychlost ? 0 : 6; this.vykresliPanel(); } },
@@ -1075,8 +1311,17 @@ export class Vesmir {
         tlacitkoSbalit(this.panel),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít vesmír a vrátit se na Zemi', onclick: () => this.api.naZemi() }, '🌍 Zpět na Zemi')),
       this.radekStupnu(),
+      this.radekNastroju(),
       ...obsah.filter(Boolean),
       casovani || '');
+  }
+
+  // Nástroje: co je dnes večer na obloze, velikosti, cesta, cesta světlem, kvíz, lidé ve vesmíru.
+  radekNastroju() {
+    return h('div', { class: 'obloha-zajimavosti vesmir-nastroje', role: 'group', 'aria-label': 'Vesmírné nástroje' },
+      ...[['nebe', '🌙 Dnes večer na obloze'], ['svetlo', '💡 Cesta světlem'], ['velikosti', '📏 Jak velké to je?'], ['cesta', '🚀 Jak dlouho letět?'],
+        ['kviz', '🎯 Vesmírný kvíz'], ['lide', '🧑‍🚀 Lidé ve vesmíru']]
+        .map(([id, text]) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.nastroj?.(id) }, text)));
   }
 
   uvodDal(st) {
@@ -1106,7 +1351,7 @@ export class Vesmir {
       mlecna ? ' Jsme uvnitř – Slunce je asi v polovině cesty od středu ke kraji.' : ` Světlo odtud k nám letí ${textRoku(o.ly)}.`,
       ' ', tlacitkoCti(() => uvod, 'Přečíst'));
     return [
-      h('p', { class: 'obloha-druh' }, mlecna ? '🌌 naše Galaxie · tady jsme' : `${DRUHY[o.druh]} · ${textLet(o.ly)} od nás`),
+      h('p', { class: 'obloha-druh' }, mlecna ? '🌌 naše Galaxie · tady jsme' : `${DRUHY[o.druh]} · ${textLet(o.ly)} od nás${o.planety ? ` · 🪐 ${o.planety === 1 ? 'má planetu' : `${o.planety} ${o.planety <= 4 ? 'planety' : 'planet'}`}` : ''}`),
       uvod,
       h('div', { class: 'info-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.api.dalekohled(this.cilDalekohledu(o)) }, '🔭 Podívej se dalekohledem'),

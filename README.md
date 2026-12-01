@@ -176,11 +176,27 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   („10 světelných let“) a žlutá šipka cestu ke Slunci. **Řada „kde jsem“** v panelu (Země, Měsíc, Planety, Blízké hvězdy,
   Hvězdy, Mléčná dráha, Galaxie, Vesmír) svítí u stupně, kde právě jsi, a klepnutím tam přeletí. Karta hvězdy nebo
   galaxie řekne, jak je daleko a jak dlouho k nám letí její světlo; hledání („Sirius“, „Andromeda“) ji na mapě ukáže.
+- **Ve Sluneční soustavě je i víc než planety:** měsíce Jupiteru (Io, Europa, Ganymed, Kallisto) a Saturnův Titan
+  (ukážou se, když se k planetě přiblížíš), trpasličí planety Pluto a Ceres, pás planetek a Kuiperův pás (tečky obíhají
+  podle Keplera), Halleyova kometa na skutečné protáhlé dráze s ohonem u Slunce (tlačítko „⏩ Přeskočit do roku 2061“)
+  a sondy Voyager 1, Voyager 2 a New Horizons u okraje s dnešní vzdáleností a dobou letu signálu. Na tělesech bez mapy
+  povrchu se nepřistává. Glóbus Saturnu má přes MapLibre kreslené **prstence** (sklon podle toho, odkud se díváš;
+  zadní polovinu zakryje planeta – `assets/prstence.js`). U hvězd s planetami (Proxima, TRAPPIST-1, 51 Pegasi…) obíhá
+  na mapě hvězd planetka.
+- **Vesmírné nástroje** (řádek v panelu vesmíru, v Objevuj i v hledání): **🌙 Dnes večer na obloze** – kdy se setmí,
+  které planety a kde uvidíš (večer i ráno), Měsíc a jeho fáze na 30 dní dopředu, nejbližší čtvrti, přelety ISS
+  na 3 dny (kdy, odkud kam, jak vysoko – jen ty, které jsou vidět) a zatmění Slunce a Měsíce, která odsud uvidíš;
+  počítá se v zařízení z místa „Kde jsem?“, jinak z Prahy (`assets/nebe.js`, astronomy-engine a satellite.js,
+  z internetu jen dráha ISS). **💡 Cesta světlem** (výprava od Země k galaxii M87 – jak dlouho letí světlo),
+  **📏 Jak velké to je?** (Země, planety, Slunce a obří hvězdy vedle sebe), **🚀 Jak dlouho bychom letěli?**
+  (pěšky, autem, letadlem, raketou a světlem), **🧑‍🚀 Lidé ve vesmíru** (časová osa od Sputniku po Webbův dalekohled,
+  s Vladimírem Remkem) a **🎯 Vesmírný kvíz** (`assets/vesmir-nastroje.js`).
 - **🔭 Dalekohled – noční obloha** (tlačítko u hvězd a galaxií, v Objevuj i v hledání): opravdové snímky oblohy z dalekohledů
   (Aladin Lite z CDS Strasbourg – barevná Mléčná dráha A. Mellingera, po přiblížení přehled DSS2), čáry a české názvy
   88 souhvězdí, 26 známých hvězd a 27 galaxií, mlhovin a hvězdokup s povídáním pro děti. Díváme se ze Země ven jako
   na planetáriu („rybí oko“, nejvýš 130° najednou – celá obloha jako koule děti mátla), hlavička říká, ke kterému souhvězdí
   se díváš. „← Zpět“ (nebo další oddalování, nebo Esc) dalekohled odloží tam, odkud se otevřel – do vesmíru, nebo na glóbus.
+  Souhvězdí mají u názvu postavičku (🏹 Orion, 🐻 Velká medvědice, 🦂 Štír…) a klepnutím krátkou pověst.
   Potřebuje internet a zařízení s grafickou kartou (WebGL 2); knihovna se stáhne až při prvním otevření.
 - **Sluneční soustava místo Země:** glóbus se promění v Měsíc, Mars, Merkur, Venuši, Jupiter, Saturn, Uran nebo Neptun –
   fakta pro děti, jak by vypadala obloha, moře a krátery, Olympus Mons, Valles Marineris a místa přistání (Apollo 11,
@@ -378,6 +394,8 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
   [d3-celestial](https://github.com/ofrohn/d3-celestial) (© Olaf Frohn, BSD 3-Clause). Polohy objektů: CDS Sesame/SIMBAD.
 - Země z vesmíru: NASA Blue Marble (volné dílo). Povrch Slunce je kresba (podle snímků sondy SDO), Mléčná dráha zeshora taky
   (podle známé stavby Galaxie); vzdálenosti hvězd a galaxií podle Hipparcosu, Gaie a NASA.
+- Výpočty oblohy: [astronomy-engine](https://github.com/cosinekitty/astronomy) (© Don Cross, MIT) a
+  [satellite.js](https://github.com/shashwatak/satellite-js) (MIT) v `assets/vendor/`; dráha ISS (TLE) z wheretheiss.at.
 - Rádia: seznam stanic z komunitní databáze [Radio Browser](https://www.radio-browser.info/); vysílání patří jednotlivým
   rádiím a přehrává se přímo z jejich serverů.
 - Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 21 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard Rich,
