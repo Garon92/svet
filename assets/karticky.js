@@ -1,0 +1,75 @@
+// Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
+// až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
+import { h } from './dom.js?v=ab644e34';
+import { mluv } from './hlas.js?v=ab644e34';
+import { oslava, zvuk } from './efekty.js?v=ab644e34';
+
+const KLIC = 'globus-karticky';
+const ZA_DNI = [0, 1, 3, 7, 14, 30]; // krabička → za kolik dní znovu
+const NA_DEN = 10;
+const dnes = () => Math.floor(Date.now() / 86400000);
+const nacti = () => { try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; } };
+const uloz = (d) => { try { localStorage.setItem(KLIC, JSON.stringify(d)); } catch { /* plné úložiště */ } };
+
+/** Kartičky na dnes: nejdřív ty, které jsou na řadě, pak nové (velké státy napřed). */
+export function kartickyNaDnes(info, d = nacti()) {
+  const staty = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.[0] && s.mesta[0] !== s.name).sort((a, b) => (b[1].obyvatel || 0) - (a[1].obyvatel || 0));
+  const naRade = staty.filter(([id]) => d[id] && d[id].dalsi <= dnes()).map(([id]) => id);
+  const nove = staty.filter(([id]) => !d[id]).map(([id]) => id);
+  return [...naRade, ...nove].slice(0, NA_DEN);
+}
+
+export function otevriKarticky({ info }) {
+  let okno = document.getElementById('karticky');
+  if (!okno) {
+    okno = h('dialog', { id: 'karticky', class: 'dialog dialog-nastroj', 'aria-labelledby': 'karticky-nadpis' });
+    okno.addEventListener('click', (e) => { if (e.target === okno) okno.close(); });
+    document.body.append(okno);
+  }
+  const d = nacti();
+  const fronta = kartickyNaDnes(info, d);
+  let umel = 0;
+  const telo = h('div', { class: 'nastroj-obsah' });
+  okno.replaceChildren(
+    h('div', { class: 'dialog-hlava' },
+      h('div', {}, h('h2', { id: 'karticky-nadpis' }, '🗂️ Kartičky – hlavní města'), h('p', {}, 'Každý den pár kartiček. Co umíš, přijde zase až za pár dní.')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    telo);
+  const krabicky = () => {
+    const pocty = [0, 0, 0, 0, 0, 0];
+    for (const x of Object.values(nacti())) pocty[Math.min(5, x.k)] += 1;
+    return h('p', { class: 'karticky-krabicky' }, ...pocty.slice(1).map((n, i) => h('span', { title: `Krabička ${i + 1}` }, `📦${i + 1}: ${n}`)));
+  };
+  const ukaz = (i) => {
+    if (i >= fronta.length) {
+      if (fronta.length && umel === fronta.length) oslava();
+      telo.replaceChildren(h('h3', {}, fronta.length ? `Hotovo! Uměl(a) jsi ${umel} z ${fronta.length}.` : 'Na dnes nic – přijď zítra!'), krabicky(),
+        h('p', { class: 'poznamka' }, 'Krabička 5 = umíš to výborně. Zítra tu budou další kartičky.'));
+      return;
+    }
+    const id = fronta[i];
+    const s = info[id];
+    const otocit = h('button', { type: 'button', class: 'tlacitko-start' }, '🔄 Otočit');
+    const karta = h('div', { class: 'karticka' }, s.iso2 ? h('img', { class: 'vlajka vlajka-velka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null,
+      h('p', { class: 'karticka-otazka' }, `Hlavní město státu ${s.name}?`));
+    const tlacitka = h('div', { class: 'kviz-tlacitka' }, otocit);
+    otocit.addEventListener('click', () => {
+      karta.append(h('p', { class: 'karticka-odpoved' }, s.mesta[0]));
+      mluv(s.mesta[0]);
+      const posun = (umi) => {
+        const dd = nacti();
+        const k = umi ? Math.min(5, (dd[id]?.k || 0) + 1) : 1;
+        dd[id] = { k, dalsi: dnes() + ZA_DNI[k] };
+        uloz(dd);
+        if (umi) umel += 1;
+        zvuk(umi ? 'ok' : 'chyba');
+        ukaz(i + 1);
+      };
+      tlacitka.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => posun(true) }, '✅ Věděl(a) jsem'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => posun(false) }, '🤔 Nevěděl(a)'));
+    });
+    telo.replaceChildren(h('p', { class: 'poznamka' }, `Kartička ${i + 1} z ${fronta.length}`), karta, tlacitka, krabicky());
+  };
+  ukaz(0);
+  if (!okno.open) okno.showModal();
+}

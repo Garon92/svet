@@ -61,6 +61,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
+- **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
+  🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka**, 📏 **seřaď státy podle velikosti**
+  a 📐 **odhadni vzdálenost** z Prahy. Kvízy **🔊 zvuky zvířat** a **📸 hlavní města podle fotky**, v režimu Poznej
+  **15 sekund na otázku** a **klávesy 1–4**; **🌍 stát dne** a pexeso **obrys státu + název**.
 - **Vesmírné hraní:** 🧑‍🚀 **Já ve vesmíru** (váha a věk na planetách), 🛰️ **Voyager právě teď** (živé počítadlo
   vzdálenosti a jak dlouho od něj letí zpráva), 👩‍🚀 **kdo je teď ve vesmíru** (Launch Library 2), 🔭 **deník pozorování
   oblohy**, ⚽ **kdyby Slunce byl míč** (měřítko vesmíru), ☀️ **seřaď planety**, 🌊 **příliv a odliv**, 🕐 **sluneční hodiny**,

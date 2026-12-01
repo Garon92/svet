@@ -1796,3 +1796,28 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .kviz-souhvezdi path { fill: none; stroke: #8fb8ff; stroke-width: 2.5; stroke-linecap: round; }
 .kviz-souhvezdi circle { fill: #fff6c7; }
 .kviz-souhvezdi { background: #050a1c; border-radius: 12px; }
+
+/* ------------------------------------------------------------------ druhá stovka: hry a kvízy (dávka 11) */
+.minihra-otazka { font-size: calc(18px * var(--pismo)); font-weight: 700; margin: 6px 0 10px; }
+.minihra-dve { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+.minihra-vs { align-self: center; color: var(--text-tlumeny); font-weight: 700; }
+.minihra-karta { display: grid; justify-items: center; gap: 6px; padding: 14px 10px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-svetly); font-size: calc(16px * var(--pismo)); }
+.minihra-karta .vlajka { width: 64px; height: auto; border-radius: 4px; }
+.minihra-karta small { color: var(--text-tlumeny); }
+.minihra-karta.spravne { border-color: var(--zelena); background: rgba(47, 191, 99, 0.2); }
+.minihra-karta.spatne { border-color: var(--cervena); background: rgba(255, 90, 74, 0.15); }
+.sibenice-balonky { font-size: 30px; margin: 4px 0; letter-spacing: 2px; }
+.sibenice-slovo { font-size: calc(28px * var(--pismo)); font-weight: 800; letter-spacing: 0.08em; margin: 8px 0; }
+.sibenice-klavesy { display: flex; flex-wrap: wrap; gap: 6px; }
+.sibenice-klavesy .stitek { min-width: 40px; justify-content: center; }
+.fotbal-historie { max-height: 220px; overflow: auto; line-height: 1.6; }
+.osmismerka { display: grid; gap: 3px; max-width: 420px; margin: 6px auto; }
+.osmismerka-pismeno { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--cara); background: var(--panel-svetly); font-weight: 800; font-size: calc(15px * var(--pismo)); padding: 0; }
+.osmismerka-pismeno.vybrane { outline: 3px solid var(--zluta); }
+.osmismerka-pismeno.nalezeno { background: rgba(47, 191, 99, 0.35); }
+.osmismerka-slova { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; font-weight: 700; }
+.osmismerka-slova li.nalezeno { text-decoration: line-through; color: var(--zelena); }
+.kviz-odpocet { height: 8px; border-radius: 4px; background: var(--panel-svetly); overflow: hidden; margin: 6px 0; }
+.kviz-odpocet span { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d5d, #ffd54a); transition: width 0.1s linear; }
+.pexeso-obrys svg { width: 80%; height: auto; max-height: 90%; }
+.pexeso-obrys path { fill: #4fb3ff; }

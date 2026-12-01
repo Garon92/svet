@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ef2daab0';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ef2daab0';
+import { h } from './dom.js?v=ab644e34';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ab644e34';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -97,6 +97,16 @@ export const OBJEVUJ = [
       ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],
       ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
       ['⚡', 'Rychlé prsty', 'Kolik států najdeš na mapě za jednu minutu?', 'rychlePrsty'],
+      ['🌍', 'Stát dne', 'Každý den jiný stát – co o něm víš?', 'statDne'],
+      ['🔊', 'Zvuky zvířat', 'Poslechni si zvuk a hádej zvíře.', 'kvizZvuky'],
+      ['📸', 'Hlavní města podle fotky', 'Poznáš město na fotce?', 'kvizMestaFoto'],
+      ['⬆️', 'Výš nebo níž?', 'Který stát je větší, lidnatější, má vyšší horu?', 'vysNiz'],
+      ['🧭', 'Co je dál na sever?', 'Které hlavní město je dál na sever, jih, východ nebo západ.', 'naSever'],
+      ['🎈', 'Hádej stát (balónky)', 'Hádej písmena – za chybu praskne balónek.', 'sibenice'],
+      ['⚽', 'Slovní fotbal', 'Stát nebo město na poslední písmeno – proti počítači.', 'slovniFotbal'],
+      ['🔤', 'Osmisměrka', 'Najdi státy Evropy v mřížce písmen.', 'osmismerka'],
+      ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty'],
+      ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost'],
       ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
       ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
       ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],

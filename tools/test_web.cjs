@@ -2127,6 +2127,121 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(souhv.hvezd >= 3 && souhv.body === 1 && souhv.pocet >= 25, `kvíz souhvězdí (${JSON.stringify(souhv)})`);
     }
 
+    krok('hry a kvízy 2: minihry, zvuky zvířat, města s fotkou, odpočet, klávesy 1–4, stát dne, pexeso s obrysy');
+    {
+      const objevuj11 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      await page.evaluate(() => { HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); }; });
+
+      await objevuj11('Výš nebo níž?');
+      await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 10_000 });
+      const vys = await page.evaluate(() => {
+        const info = window.globus.kviz.api.info();
+        const vl = document.getElementById('minihry').dataset.vlastnost;
+        const hodnota = (id) => (vl === 'rozloha' ? info[id].rozloha : vl === 'obyvatel' ? info[id].obyvatel : info[id].vrchol?.vyska);
+        const karty = [...document.querySelectorAll('#minihry .minihra-karta')];
+        karty.sort((a, b) => hodnota(b.dataset.id) - hodnota(a.dataset.id))[0].click();
+        return document.querySelector('#minihry .kviz-zprava').textContent;
+      });
+      ocekavej(/Správně/.test(vys), `výš nebo níž (${vys})`);
+
+      await objevuj11('Co je dál na sever?');
+      await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 10_000 });
+      const sever = await page.evaluate(() => { document.querySelector('#minihry .minihra-karta').click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
+      ocekavej(/je dál (na sever|na jih|na východ|na západ)/.test(sever), `co je dál na sever (${sever})`);
+
+      await objevuj11('Hádej stát (balónky)');
+      await page.waitForSelector('dialog#minihry[open] .sibenice-klavesy', { timeout: 10_000 });
+      const sib = await page.evaluate(() => {
+        for (let i = 0; i < 40; i += 1) {
+          const b = [...document.querySelectorAll('#minihry .sibenice-klavesy button:not(:disabled)')][0];
+          if (!b) break;
+          b.click();
+        }
+        return document.querySelector('#minihry .sibenice-slovo').textContent;
+      });
+      ocekavej(sib && !/_/.test(sib), `hádej stát s balónky – hra skončí a ukáže stát (${sib})`);
+
+      await objevuj11('Slovní fotbal');
+      await page.waitForSelector('dialog#minihry[open] input', { timeout: 10_000 });
+      const fotbal = await page.evaluate(() => {
+        const info = window.globus.kviz.api.info();
+        const pismeno = document.querySelector('#minihry input').placeholder.match(/„(.)“/)[1];
+        const bez = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+        const slovo = Object.values(info).filter((s) => s.stat).flatMap((s) => [s.name, ...(s.mesta || [])]).find((n) => bez(n).startsWith(pismeno));
+        document.querySelector('#minihry input').value = slovo;
+        [...document.querySelectorAll('#minihry button')].find((b) => /Kopnout/.test(b.textContent)).click();
+        return document.querySelectorAll('#minihry .fotbal-historie li').length;
+      });
+      ocekavej(fotbal >= 2, `slovní fotbal: tah a odpověď počítače (${fotbal})`);
+
+      const osm = await page.evaluate(() => {
+        const m = window.globus.minihry;
+        const u = m.osmismerka({ info: window.globus.kviz.api.info() })[0];
+        const bunka = (r, c) => document.querySelector(`#minihry .osmismerka-pismeno[data-r="${r}"][data-c="${c}"]`);
+        bunka(u.r, u.c).click();
+        bunka(u.r + u.dr * (u.w.length - 1), u.c + u.dc * (u.w.length - 1)).click();
+        return { nalezeno: document.querySelectorAll('#minihry .osmismerka-slova li.nalezeno').length, slov: document.querySelectorAll('#minihry .osmismerka-slova li').length };
+      });
+      ocekavej(osm.nalezeno === 1 && osm.slov >= 5, `osmisměrka (${JSON.stringify(osm)})`);
+
+      const serad = await page.evaluate(() => {
+        const m = window.globus.minihry;
+        const info = window.globus.kviz.api.info();
+        const ids = m.seradStaty({ info });
+        for (const id of ids) [...document.querySelectorAll('#minihry .stitky button')].find((b) => b.textContent.trim() === info[id].name).click();
+        return document.querySelector('#minihry .kviz-zprava').textContent;
+      });
+      ocekavej(/Přesně tak/.test(serad), `seřaď státy podle velikosti (${serad.slice(0, 40)})`);
+
+      await objevuj11('Odhadni vzdálenost');
+      await page.waitForSelector('dialog#minihry[open] input[type=range]', { timeout: 10_000 });
+      const odhad = await page.evaluate(() => { [...document.querySelectorAll('#minihry button')].find((b) => /Hádám/.test(b.textContent)).click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
+      ocekavej(/Ve skutečnosti je to/.test(odhad), `odhadni vzdálenost (${odhad.slice(0, 50)})`);
+      await page.evaluate(() => document.getElementById('minihry').close());
+
+      // Kvízy: zvuky zvířat a města podle fotky; odpočet a klávesy 1–4.
+      for (const tema of ['zvuky', 'mestaFoto']) {
+        await page.evaluate((t) => { const k = window.globus.kviz; k.nastaveni.tema = t; k.nastaveni.rezim = 'poznej'; k.nastaveni.odpocet = 'ne'; k.otevri(); }, tema);
+        await klikni(page, '#kviz .tlacitko-start');
+        await page.waitForSelector('#kviz .kviz-moznost', { timeout: 30_000 });
+        const r = await page.evaluate((t) => {
+          const k = window.globus.kviz;
+          const media = t === 'zvuky' ? !!document.querySelector('#kviz audio source[src*="upload.wikimedia.org"]') : !!document.querySelector('#kviz img.kviz-foto');
+          document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+          const v = { media, body: k.body, pocet: k.pool.length };
+          k.zavri();
+          return v;
+        }, tema);
+        ocekavej(r.media && r.body === 1 && r.pocet >= 10, `kvíz ${tema} (${JSON.stringify(r)})`);
+      }
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.rezim = 'poznej'; k.nastaveni.odpocet = 'ano'; k.otevri(); });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-odpocet', { timeout: 30_000 });
+      await page.keyboard.press('1');
+      const klavesa = await page.evaluate(() => { const k = window.globus.kviz; const v = k.vyreseno; k.nastaveni.odpocet = 'ne'; k.zavri(); return v; });
+      ocekavej(klavesa, 'odpočet na otázku a odpověď klávesou 1');
+
+      // Stát dne a pexeso s obrysy.
+      const statDne = await page.evaluate(() => window.globus.kviz.api.info()[window.globus.statDneId()].name);
+      await objevuj11('Stát dne');
+      await cekejNa(page, 'karta státu dne', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n), statDne);
+      const pexeso = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        hry.n.pexeso.druh = 'obrysy';
+        hry.n.pexeso.pary = 6;
+        await hry.pexeso();
+        const v = document.querySelectorAll('#hry-obsah .pexeso-obrys svg').length;
+        hry.n.pexeso.druh = 'vlajky';
+        return v;
+      });
+      ocekavej(pexeso === 6, `pexeso s obrysy států (${pexeso})`);
+    }
+
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);

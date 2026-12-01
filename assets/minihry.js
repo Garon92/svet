@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka, Seřaď státy podle velikosti a Odhadni vzdálenost. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=ef2daab0';
-import { mluv } from './hlas.js?v=ef2daab0';
-import { oslava, zvuk } from './efekty.js?v=ef2daab0';
+import { h } from './dom.js?v=ab644e34';
+import { mluv } from './hlas.js?v=ab644e34';
+import { oslava, zvuk } from './efekty.js?v=ab644e34';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
