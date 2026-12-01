@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=7b9d4a62';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=7b9d4a62';
+import { h } from './dom.js?v=19ba13b3';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=19ba13b3';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -14,6 +14,8 @@ const rozehrana = () => {
   } catch { return null; }
 };
 const ulozRozehranou = (r) => { try { if (r) localStorage.setItem(KLIC_ROZEHRANA, JSON.stringify(r)); else localStorage.removeItem(KLIC_ROZEHRANA); } catch { /* soukromé okno */ } };
+
+const jeAdvent = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
 
 // Malá mapka trasy do karty výpravy: zastávky spojené čárou (prostá válcová projekce).
 function mapkaTrasy(kroky) {
@@ -248,6 +250,23 @@ export const VYPRAVY = [
       { nadpis: 'Dinosaur Provincial Park', bod: [-111.5, 50.76], zoom: 10, wiki: 'Dinosaur Provincial Park', text: 'V kaňonu v kanadské Albertě našli kostry desítek druhů dinosaurů. Kosti tu vyčnívají přímo ze skal.' },
       { nadpis: 'Hell Creek – tyranosaurus', bod: [-106.9, 47.6], zoom: 8, wiki: 'Tyrannosaurus', text: 'Ve skalách Hell Creek v Montaně našli tyranosaura i triceratopse. Žili tu před 66 miliony let – těsně předtím, než dinosauři vymřeli.' },
       { nadpis: 'Kutná Hora – dinosaurus z Česka', bod: [15.268, 49.948], zoom: 11, wiki: 'Burianosaurus', text: 'Jediný dinosaurus nalezený v Česku: v roce 2003 našli u Kutné Hory jeho stehenní kost. Jmenuje se burianosaurus podle malíře pravěku Zdeňka Buriana.' },
+    ],
+  },
+  {
+    id: 'vanoce', nazev: 'Vánoce ve světě', ikona: '🎄', popis: 'Kdo kde nosí dárky a jak se slaví – od Ježíška přes Sinterklaase a čarodějnici Befanu až po Vánoce na pláži.',
+    kroky: [
+      { nadpis: 'Česko – Ježíšek', bod: [14.42, 50.087], zoom: 11, wiki: 'Vánoce v Česku', text: 'U nás nosí dárky Ježíšek a k večeři bývá kapr s bramborovým salátem. Někdo pouští lodičky z ořechových skořápek nebo rozkrojí jablko – když je uvnitř hvězdička, bude zdraví.' },
+      { nadpis: 'Německo – vánoční trhy', bod: [11.0767, 49.4521], zoom: 13, wiki: 'Norimberský vánoční trh', text: 'V Německu začínají Vánoce adventními věnci a vánočními trhy – jeden z nejslavnějších je v Norimberku. Dárky nosí Christkind nebo Weihnachtsmann.' },
+      { nadpis: 'Nizozemsko – Sinterklaas', bod: [4.9, 52.37], zoom: 11, wiki: 'Sinterklaas', text: 'V Nizozemsku chodí už 5. prosince Sinterklaas. Podle pověsti připluje lodí a děti mu nechávají u krbu botu s mrkví pro jeho koně.' },
+      { nadpis: 'Švédsko – svatá Lucie', bod: [18.07, 59.33], zoom: 11, wiki: 'Svatá Lucie', text: 'Ve Švédsku je 13. prosince svátek svaté Lucie: dívky v bílých šatech nosí na hlavě věnec se svíčkami a zpívají v nejtmavších dnech roku.' },
+      { nadpis: 'Finsko – Santa na polárním kruhu', bod: [25.85, 66.54], zoom: 10, wiki: 'Rovaniemi', text: 'U Rovaniemi na polárním kruhu bydlí podle Finů Santa Claus. Každý rok mu sem přijdou statisíce dopisů od dětí z celého světa.' },
+      { nadpis: 'Island – třináct skřítků', bod: [-21.94, 64.15], zoom: 10, wiki: 'Island', text: 'Na Islandu chodí třináct vánočních skřítků. Každou noc před Vánoci přijde jeden a dá dětem do boty dárek – zlobivým prý jen brambor.' },
+      { nadpis: 'Británie – punčochy a crackery', bod: [-0.1276, 51.5072], zoom: 11, wiki: 'Londýn', text: 'V Británii děti věší punčochy na krb a Father Christmas do nich v noci dá dárky. K obědu se trhají crackery – papírové trubičky, které prásknou.' },
+      { nadpis: 'Itálie – čarodějnice Befana', bod: [12.4964, 41.9028], zoom: 11, wiki: 'Befana', text: 'V Itálii nosí dárky dobrá čarodějnice Befana – přilétá na koštěti v noci na 6. ledna. Hodným dětem dá sladkosti, zlobivým kousek uhlí.' },
+      { nadpis: 'Mexiko – piñata', bod: [-99.1332, 19.4326], zoom: 11, wiki: 'Piñata', text: 'V Mexiku se devět večerů před Vánocemi chodí v průvodech a děti se zavázanýma očima rozbíjejí piñatu plnou sladkostí.' },
+      { nadpis: 'USA – mléko a sušenky', bod: [-73.9787, 40.7587], zoom: 14, wiki: 'Rockefellerovo centrum', text: 'V USA nechávají děti Santovi na Štědrý večer mléko a sušenky. U Rockefellerova centra v New Yorku svítí obří vánoční strom.' },
+      { nadpis: 'Austrálie – Vánoce v létě', bod: [151.2153, -33.8568], zoom: 11, wiki: 'Sydney', text: 'V Austrálii jsou Vánoce uprostřed léta! Spousta rodin jde na pláž, griluje a vánoční stromek stojí vedle slunečníku.' },
+      { nadpis: 'Japonsko – svátek světel', bod: [139.69, 35.68], zoom: 10, wiki: 'Tokio', text: 'V Japonsku jsou Vánoce hlavně svátkem světel a dobrot: ulice září a mnoho rodin si dá smažené kuře a jahodový dort.' },
     ],
   },
   {
@@ -622,7 +641,8 @@ export class Vypravy {
       h('p', { class: 'vyprava-uvod' }, 'Glóbus poletí z místa na místo a u každé zastávky ti něco poví.',
         umiCesky() ? ' Texty umí i přečíst nahlas.' : ''),
       pokracovat,
-      karty(VYPRAVY.filter((v) => !v.plavba)),
+      // V prosinci (do Tří králů) jsou Vánoce ve světě první.
+      karty(VYPRAVY.filter((v) => !v.plavba).sort((a, b) => (b.id === 'vanoce' && jeAdvent()) - (a.id === 'vanoce' && jeAdvent()))),
       h('h3', { class: 'vypravy-nadpis' }, '⛵ Objevné plavby'),
       karty(VYPRAVY.filter((v) => v.plavba)));
   }
