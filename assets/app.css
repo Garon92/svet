@@ -1470,6 +1470,27 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 .obloha-zajimavosti > * { flex: none; }
 .obloha-zajimavosti .tlacitko-sekundarni { margin: 0; }
 .cas-panel.sbaleny .vesmir-cas, .cas-panel.sbaleny .obloha-zajimavosti { display: none; }
+/* Kde ve vesmíru jsem: stupně od Země po daleké galaxie spojené čarou, aktuální svítí žlutě. Klepnutím se tam letí. */
+.vesmir-stupne { display: flex; align-items: flex-start; margin: 8px -6px 2px; padding: 0 2px; }
+.vesmir-stupen {
+  flex: 1 1 0; min-width: 0; position: relative; display: grid; justify-items: center; gap: 3px; padding: 0 1px;
+  border: 0; background: none; color: var(--text-tlumeny); font-size: calc(10.5px * var(--pismo)); font-weight: 650; line-height: 1.1; cursor: pointer;
+}
+.vesmir-stupen-ikona {
+  position: relative; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: #18233a; border: 2px solid rgba(150, 185, 255, 0.28); font-size: 17px; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.vesmir-stupen:not(:last-child)::after { content: ''; position: absolute; top: 17px; left: calc(50% + 17px); width: calc(100% - 34px); height: 2px; background: rgba(150, 185, 255, 0.28); }
+.vesmir-stupen-nazev { text-align: center; overflow-wrap: anywhere; }
+.vesmir-stupen:hover .vesmir-stupen-ikona { border-color: rgba(255, 207, 90, 0.6); }
+.vesmir-stupen[aria-current="step"] { color: var(--zluta); }
+.vesmir-stupen[aria-current="step"] .vesmir-stupen-ikona { border-color: var(--zluta); background: #3a3214; box-shadow: 0 0 12px rgba(255, 207, 90, 0.55); }
+.vesmir-tip { margin: 6px 0 0; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
+@media (max-width: 560px) {
+  .vesmir-stupen-ikona { width: 30px; height: 30px; font-size: 15px; }
+  .vesmir-stupen:not(:last-child)::after { top: 15px; left: calc(50% + 15px); width: calc(100% - 30px); }
+  .vesmir-stupen:not([aria-current="step"]) .vesmir-stupen-nazev { visibility: hidden; }
+}
 /* Přehrávač rádia a panely režimů (planety, pravěk, minulost, vesmír, obloha) se na užší obrazovce nepřekrývají:
    přehrávač jde nahoru doprava (ve vesmíru a na obloze, kde není tlačítko Vrstvy, úplně nahoru). */
 @media (max-width: 899px) {

@@ -1,8 +1,8 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2fd2e55a';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2fd2e55a';
-import { TREK, registrujTrek } from './dlazdice.js?v=2fd2e55a';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=555cdce8';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=555cdce8';
+import { TREK, registrujTrek } from './dlazdice.js?v=555cdce8';
 
 export const PLANETY = {
   slunce: {
@@ -145,6 +145,7 @@ export class Planety {
     this.panel = document.getElementById('planety-panel');
     this.planeta = 'zeme';
     this.otevreno = false;
+    this.priOtevreni = null; // { id, zoom } – přistání z vesmíru: rovnou na těleso a na tento zoom
   }
 
   get aktivni() { return this.planeta !== 'zeme'; }
@@ -152,7 +153,9 @@ export class Planety {
   otevri() {
     this.otevreno = true;
     this.panel.hidden = false;
-    this.nastav(this.planeta === 'zeme' ? 'mesic' : this.planeta);
+    const chci = this.priOtevreni;
+    this.priOtevreni = null;
+    this.nastav(chci?.id || (this.planeta === 'zeme' ? 'mesic' : this.planeta), chci || {});
   }
 
   zavri() {
@@ -162,7 +165,8 @@ export class Planety {
     this.nastav('zeme');
   }
 
-  nastav(planeta) {
+  // zoom = kam se glóbus tělesa přiblíží (při přistání z vesmíru celé těleso), jinak nejvýš 2,2.
+  nastav(planeta, { zoom = null } = {}) {
     const predtim = this.planeta;
     this.planeta = planeta;
     if (planeta === 'zeme') {
@@ -195,7 +199,7 @@ export class Planety {
       this.map.setSky(planeta === 'mars'
         ? { 'sky-color': '#c98b60', 'horizon-color': '#e8b48a', 'fog-color': '#e8b48a', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.7, 3, 0] }
         : p.obloha || { 'atmosphere-blend': 0 });
-      this.map.easeTo({ center: planeta === 'mesic' ? [10, 10] : planeta === 'mars' ? [-60, 5] : [0, 5], zoom: Math.min(this.map.getZoom(), 2.2), pitch: 0, bearing: 0, duration: 1200 });
+      this.map.easeTo({ center: planeta === 'mesic' ? [10, 10] : planeta === 'mars' ? [-60, 5] : [0, 5], zoom: zoom ?? Math.min(this.map.getZoom(), 2.2), pitch: 0, bearing: 0, duration: 1200 });
     }
     this.api.onZmena?.(planeta);
     this.vykresli();

@@ -1,16 +1,19 @@
-// Noční obloha: skutečné snímky celé oblohy (Aladin Lite z CDS Strasbourg – barevná mozaika Mléčné dráhy
+// Dalekohled: skutečné snímky noční oblohy (Aladin Lite z CDS Strasbourg – barevná mozaika Mléčné dráhy
 // Axela Mellingera, po přiblížení přehled DSS2), souhvězdí s českými názvy, jasné hvězdy a galaxie, mlhoviny
-// a hvězdokupy s povídáním pro děti. Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2fd2e55a';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2fd2e55a';
+// a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
+// a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
+// odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=555cdce8';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=555cdce8';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
 const ZNAKY = { galaxie: '🌌', mlhovina: '☁️', hvězdokupa: '✨', 'černá díra': '🕳️', hvezda: '⭐' };
 const ZACATEK = { ra: 83.8, dec: 2, fov: 95 }; // Orion a okolí – poznají ho i malí hvězdáři
+const FOV_MAX = 130;
 
 export class Obloha {
-  /** @param {object} api – data(soubor), doVesmiru(), naZemi(), onOtevreno(zap), zobrazStav(text, ms) */
+  /** @param {object} api – data(soubor), zpet(), zpetText(), naZemi(), onOtevreno(zap), zobrazStav(text, ms) */
   constructor(api) {
     this.api = api;
     this.el = document.getElementById('obloha');
@@ -26,6 +29,7 @@ export class Obloha {
     this.otevreno = true;
     this.el.hidden = false;
     this.panel.hidden = false;
+    this.oddaleni = 0;
     this.api.onOtevreno?.(true);
     this.vykresliPanel('nacitam');
     try {
@@ -79,7 +83,7 @@ export class Obloha {
     this.A = A;
     this.data = data;
     this.aladin = A.aladin('#obloha-mapa', {
-      survey: PRUZKUM_SIROKY, fov: ZACATEK.fov, target: `${ZACATEK.ra} ${ZACATEK.dec}`, cooFrame: 'ICRSd', projection: 'SIN',
+      survey: PRUZKUM_SIROKY, fov: ZACATEK.fov, target: `${ZACATEK.ra} ${ZACATEK.dec}`, cooFrame: 'ICRSd', projection: 'STG',
       showReticle: false, showZoomControl: false, showFullscreenControl: false, showLayersControl: false, showGotoControl: false,
       showShareControl: false, showSimbadPointerControl: false, showCooGridControl: false, showProjectionControl: false,
       showSettingsControl: false, showFrame: false, showCooLocation: false, showFov: false, showContextMenu: false, showStatusBar: false,
@@ -114,6 +118,73 @@ export class Obloha {
       else if (d?.typ === 'objekt') this.vyber(this.data.objekty[d.i], 'objekt');
     });
     this.aladin.on('zoomChanged', (fov) => this.priZoomu(fov));
+    this.aladin.setFoVRange?.(0.02, FOV_MAX);
+    // Kam se díváš: souhvězdí nejblíž středu pohledu (v hlavičce panelu).
+    let cekani = null;
+    this.aladin.on('positionChanged', () => {
+      clearTimeout(cekani);
+      cekani = setTimeout(() => this.ukazSmer(), 150);
+    });
+    this.hlidejOddaleni();
+  }
+
+  // Souhvězdí, ke kterému se díváš (nejbližší střed souhvězdí ke středu pohledu).
+  smer() {
+    const [ra, dec] = this.aladin.getRaDec();
+    const r = Math.PI / 180;
+    let nej = null;
+    for (const s of this.data.souhvezdi) {
+      const c = Math.sin(dec * r) * Math.sin(s.bod[1] * r) + Math.cos(dec * r) * Math.cos(s.bod[1] * r) * Math.cos((ra - s.bod[0]) * r);
+      if (!nej || c > nej.c) nej = { c, n: s.n };
+    }
+    return nej?.n || null;
+  }
+
+  ukazSmer() {
+    if (!this.otevreno || this.vybrany || !this.aladin) return;
+    const span = this.panel.querySelector('.cas-hlava span');
+    const n = this.smer();
+    if (span && n) span.textContent = `díváš se k souhvězdí ${n}`;
+  }
+
+  // Oddalování na nejširším pohledu: poprvé nápověda, pak dalekohled odložit (zpátky, odkud se otevřel).
+  hlidejOddaleni() {
+    const el = document.getElementById('obloha-mapa');
+    const naKraji = () => {
+      const f = this.aladin.getFoV();
+      return (Array.isArray(f) ? f[0] : f) >= FOV_MAX - 2;
+    };
+    const oddal = () => {
+      if (!this.otevreno || !naKraji()) {
+        this.oddaleni = 0;
+        return;
+      }
+      const ted = performance.now();
+      if (ted - (this.posledniOddaleni || 0) > 2500) this.oddaleni = 0;
+      this.posledniOddaleni = ted;
+      this.oddaleni += 1;
+      if (this.oddaleni === 1) this.zacatekNaKraji = ted;
+      if (this.oddaleni === 2) this.api.zobrazStav?.('🔭 Víc najednou dalekohled neukáže – hvězdy jsou kolem Země na všech stranách. Oddal ještě a dalekohled odložíš.', 4000);
+      // Odložit až po chvíli oddalování na kraji (touchpad pošle desítky událostí najednou).
+      if (this.oddaleni >= 6 && ted - this.zacatekNaKraji > 900) {
+        this.oddaleni = 0;
+        this.api.zpet();
+      }
+    };
+    el.addEventListener('wheel', (e) => { if (e.deltaY > 0) oddal(); }, { passive: true, capture: true });
+    let stisk = null;
+    el.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 2) { stisk = null; return; }
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      stisk ??= d;
+      if (d / stisk < 0.8) {
+        stisk = d;
+        oddal();
+        oddal();
+        oddal();
+      }
+    }, { passive: true, capture: true });
+    el.addEventListener('touchend', () => { stisk = null; }, { passive: true });
   }
 
   // Zblízka ostřejší snímky (DSS2), zdálky barevná Mléčná dráha; názvy souhvězdí jen zdálky.
@@ -167,11 +238,12 @@ export class Obloha {
   }
 
   vykresliPanel(stav = null) {
+    const zpet = this.api.zpetText?.() || '← Zpět';
     const hlava = hlavaSbalovaci(this.panel,
-      h('strong', {}, '🌌 Noční obloha'), h('span', {}, this.vybrany ? this.vybrany.objekt.n : 'hvězdy, galaxie a mlhoviny'),
+      h('strong', {}, '🔭 Dalekohled'), h('span', {}, this.vybrany ? this.vybrany.objekt.n : (this.aladin && this.data && this.smer() ? `díváš se k souhvězdí ${this.smer()}` : 'noční obloha ze Země')),
       tlacitkoSbalit(this.panel),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.api.doVesmiru() }, '🪐 Planety'),
-      h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít oblohu a vrátit se na Zemi', onclick: () => this.api.naZemi() }, '🌍 Zpět na Zemi'));
+      /vesmír/.test(zpet) ? h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': 'Zavřít dalekohled a vrátit se na Zemi', onclick: () => this.api.naZemi() }, '🌍') : null,
+      h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': `Odložit dalekohled: ${zpet.replace('← ', '')}`, onclick: () => this.api.zpet() }, zpet));
     if (stav === 'nacitam' || stav === 'chyba') {
       this.panel.replaceChildren(hlava, h('p', { class: 'dejiny-text obloha-uvod' }, stav === 'nacitam'
         ? '🔭 Načítám snímky oblohy z dalekohledů…'
@@ -192,8 +264,9 @@ export class Obloha {
       ];
     } else {
       telo = [
-        h('p', { class: 'dejiny-text obloha-uvod' }, 'Tohle je opravdová obloha z fotek dalekohledů. Táhni prstem a přibližuj. '
-          + 'Pás plný hvězd je Mléčná dráha – naše Galaxie, ve které je i Slunce. Žluté kroužky jsou jasné hvězdy, zelené čtverečky galaxie a mlhoviny – klepni na ně.'),
+        h('p', { class: 'dejiny-text obloha-uvod' }, 'Díváš se dalekohledem ze Země na opravdovou noční oblohu – tohle jsou fotky z velkých dalekohledů. '
+          + 'Hvězdy jsou kolem Země na všech stranách: táhnutím prstu se rozhlížíš, roztažením přibližuješ. Modré čáry spojují hvězdy do souhvězdí. '
+          + 'Pás plný hvězd je Mléčná dráha – naše Galaxie zevnitř. Žluté kroužky jsou jasné hvězdy, zelené čtverečky galaxie a mlhoviny – klepni na ně.'),
       ];
     }
     const zajimavosti = this.data ? this.data.objekty : [];

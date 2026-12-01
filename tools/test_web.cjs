@@ -1019,11 +1019,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(satelit.sat === 'visible' && satelit.politicka === 'none', `satelit: názvy měst a vesnic po přiblížení (${JSON.stringify(satelit)})`);
     ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
 
-    krok('vesmír: oddálení do vesmíru, Země s Měsícem, planeta, přistání, Slunce, noční obloha');
+    krok('vesmír: oddálení do vesmíru, přistání přiblížením, žádný skok zpět, Slunce, hvězdy a galaxie, dalekohled');
     // Při selhání vypsat, kde vesmír je (kamera, vybrané těleso, co je vidět).
     const stavVesmiru = () => page.evaluate(() => {
       const v = window.globus.vesmir;
-      return JSON.stringify({ otevreno: v.otevreno, kam: v.kam, cil: !!v.cil, sleduj: v.sleduj, vybrane: v.vybrane, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom() });
+      return JSON.stringify({ otevreno: v.otevreno, rezim: v.rezim, stupen: v.stupen, kam: v.kam, R: v.R(), cil: !!v.cil, letD: !!v.letD, prechod: !!v.prechod, sleduj: v.sleduj, vybrane: v.vybrane,
+        vybraneDal: v.vybraneDal, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom(), planeta: window.globus.planety.planeta });
     });
     const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 30_000, polling: 250 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
     await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
@@ -1034,24 +1035,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     }
     await cekejVesmir(() => window.globus.vesmir.otevreno && window.globus.vesmir.ukazatele.has('zeme'), 'po oddálení glóbu není vidět Země');
     ocekavej(await page.evaluate(() => document.body.classList.contains('ve-vesmiru') && !document.getElementById('vesmir-panel').hidden), 'oddálení glóbu vede do vesmíru');
-    await page.evaluate(() => { const v = window.globus.vesmir; v.sleduj = null; v.letNaCelou(); });
-    await cekejVesmir(() => !window.globus.vesmir.cil && window.globus.vesmir.ukazatele.has('slunce'), 'přelet na celou soustavu');
-    // Klepnout na Mars tam, kde ho vesmír kreslí.
+    // Celá soustava se zastaveným časem a kolečkem přibližovat Mars: přistane se na něm samo (bez tlačítka).
+    await page.evaluate(() => { const v = window.globus.vesmir; v.rychlost = 0; v.sleduj = null; v.letNaCelou(); });
+    await cekejVesmir(() => !window.globus.vesmir.cil && window.globus.vesmir.ukazatele.has('mars'), 'přelet na celou soustavu');
     const mars = await page.evaluate(() => { const v = window.globus.vesmir; return v.naObrazovku(v.poloha('mars')); });
-    await page.mouse.click(mars.x, mars.y);
-    await cekejVesmir(() => window.globus.vesmir.vybrane === 'mars' && /Přistát/.test(document.getElementById('vesmir-panel').textContent), 'klepnutí na Mars');
-    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Přistát/.test(b.textContent)).click());
-    await page.waitForFunction(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', null, { timeout: 15_000, polling: 250 });
+    await page.mouse.move(mars.x, mars.y);
+    for (let i = 0; i < 90 && (await page.evaluate(() => window.globus.vesmir.otevreno)); i++) await page.mouse.wheel(0, -120);
+    await cekejVesmir(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', 'přiblížením k Marsu se na něm přistane');
+    // Hned po přistání: přiblížení glóbu Marsu nesmí hodit zpátky do Sluneční soustavy.
+    await page.waitForTimeout(1500);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -100); await page.waitForTimeout(150); }
+    await page.waitForTimeout(600);
+    ocekavej(await page.evaluate(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars'), `přiblížení glóbu Marsu nevede zpátky do vesmíru (${await stavVesmiru()})`);
     await page.evaluate(() => window.globus.planety.nastav('slunce'));
     await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 15_000, polling: 250 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel button')].find((b) => /Vesmír/.test(b.textContent)).click());
     await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 10_000, polling: 250 });
-    // Noční obloha: s grafickou kartou snímky z Aladin Lite, bez ní (test v CI) slušná zpráva místo pádu prohlížeče.
-    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Noční obloha/.test(b.textContent)).click());
+    // Hvězdy a galaxie: stupeň „Mléčná dráha“ v řadě „kde jsem“ (přes přechod ze Sluneční soustavy).
+    await page.click('.vesmir-stupen[data-stupen="galaxie"]');
+    await cekejVesmir(() => { const v = window.globus.vesmir; return v.rezim === 'dal' && !v.prechod && !v.letD && v.stupen === 'galaxie' && v.ukazateleDal.has('stred'); }, 'stupeň Mléčná dráha');
+    ocekavej(await page.evaluate(() => document.querySelector('.vesmir-stupen[aria-current="step"]')?.dataset.stupen === 'galaxie'), 'řada „kde jsem“ svítí u Mléčné dráhy');
+    // Andromeda: karta se vzdáleností a dalekohled (s grafickou kartou snímky z Aladin Lite, bez ní – test v CI – slušná zpráva).
+    await page.evaluate(() => window.globus.vesmir.ukazDal('andromeda'));
+    await cekejVesmir(() => { const v = window.globus.vesmir; return v.vybraneDal === 'andromeda' && !v.letD && v.stupen === 'skupina' && /2,5 milionu světelných let/.test(v.panel.textContent); }, 'karta Andromedy');
+    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /dalekohledem/.test(b.textContent)).click());
     await page.waitForFunction(() => window.globus.obloha.otevreno && !/Načítám/.test(document.querySelector('#obloha-panel .obloha-uvod')?.textContent || 'Načítám'), null, { timeout: 60_000, polling: 250 });
-    ocekavej(await page.evaluate(() => /opravdová obloha|grafickou kartou/.test(document.querySelector('#obloha-panel .obloha-uvod').textContent)), 'noční obloha se otevře (nebo vysvětlí, co potřebuje)');
+    ocekavej(await page.evaluate(() => { const t = document.getElementById('obloha-panel').textContent; return /Andromed|grafickou kartou/.test(t) && /Zpět do vesmíru/.test(t); }), 'dalekohled ukáže Andromedu (nebo vysvětlí, co potřebuje) a nabídne cestu zpět do vesmíru');
     await page.keyboard.press('Escape');
-    ocekavej(await page.evaluate(() => !window.globus.obloha.otevreno && window.globus.vesmir.otevreno), 'Esc z oblohy vede zpátky do Sluneční soustavy');
+    ocekavej(await page.evaluate(() => { const v = window.globus.vesmir; return !window.globus.obloha.otevreno && v.otevreno && v.rezim === 'dal' && v.vybraneDal === 'andromeda'; }), 'Esc z dalekohledu vede zpátky do vesmíru k Andromedě');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000, polling: 250 });
     await page.fill('#hledat', 'galaxie v andromede');

@@ -160,16 +160,25 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Mapy minulosti** (Objevuj → Cestuj časem): 12 období od Římské říše po rozdělení Československa,
   státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás. Přes mapu jdou zapnout **dnešní hranice**
   a karta státu z minulosti řekne, které **dnešní státy** na jeho území leží (klepnutím zpátky do dneška).
-- **🚀 Do vesmíru:** když se glóbus oddálí ještě víc (kolečkem, sevřením prstů nebo tlačítkem −), plynule se z něj stane
+- **🚀 Do vesmíru – jedna cesta od Země ke galaxiím:** oddalování = dál od Země, přibližování = blíž k tomu, na co ukazuje
+  prst nebo myš. Když se glóbus oddálí ještě víc (kolečkem, sevřením prstů nebo tlačítkem −), plynule se z něj stane
   Země s Měsícem (Měsíc má správnou fázi) a dál celá Sluneční soustava. Planety stojí tam, kde opravdu jsou (podle dnešního
   data), a obíhají zrychleně – jde je zastavit, zrychlit nebo vrátit na dnešek. Vzdálenosti i velikosti jsou upravené, ať je
-  všechno vidět najednou. Klepnutím se na Slunce, planetu nebo Měsíc přiletí, ukáže se povídání a fakta a **„Přistát“** z tělesa
-  udělá glóbus (Slunce také – zrnitý povrch se slunečními skvrnami). Přiblížením k Zemi se glóbus vrátí.
-- **🌌 Noční obloha** (za Sluneční soustavou, v Objevuj i v hledání): opravdové snímky celé oblohy z dalekohledů (Aladin Lite
-  z CDS Strasbourg – barevná Mléčná dráha A. Mellingera, po přiblížení přehled DSS2), čáry a české názvy 88 souhvězdí,
-  26 známých hvězd (Polárka, Sirius, Betelgeuze, Orionův pás…) a 27 galaxií, mlhovin a hvězdokup (Andromeda, Plejády,
-  Mlhovina v Orionu, Krabí mlhovina, Pilíře stvoření, černá díra M87…) s povídáním pro děti a vzdáleností ve světelných
-  letech. Klepnutím glóbus k objektu přiletí a přiblíží ho. Hledání najde „Andromeda“, „Plejády“ i „souhvězdí Orion“.
+  všechno vidět najednou. **Přiblížením k Slunci, planetě nebo Měsíci se na nich přistane** – kamera si těleso pod prstem
+  vezme za cíl, jede za ním a glóbus tělesa naváže na stejnou velikost (Slunce má zrnitý povrch se slunečními skvrnami);
+  oddálením glóbu tělesa se zase odletí do vesmíru. Klepnutí ukáže povídání a fakta, tlačítko „Přistát“ funguje taky.
+  Za Sluneční soustavou se Slunce zmenší do hvězdy a kolem se objeví **nejbližší hvězdy** (Proxima, Alfa Kentauri, Sirius…),
+  dál **hvězdy noční oblohy** s hvězdokupami a mlhovinami, **Mléčná dráha** zeshora se značkou „Slunce – tady jsme“,
+  **sousední galaxie** (Magellanova mračna, Andromeda) a **daleké galaxie** (M87, Sombrero, Vír…). Všechno leží
+  na jedné mapě ve skutečných vzdálenostech (směr podle galaktické délky, střed Galaxie nahoře), kroužek ukazuje měřítko
+  („10 světelných let“) a žlutá šipka cestu ke Slunci. **Řada „kde jsem“** v panelu (Země, Měsíc, Planety, Blízké hvězdy,
+  Hvězdy, Mléčná dráha, Galaxie, Vesmír) svítí u stupně, kde právě jsi, a klepnutím tam přeletí. Karta hvězdy nebo
+  galaxie řekne, jak je daleko a jak dlouho k nám letí její světlo; hledání („Sirius“, „Andromeda“) ji na mapě ukáže.
+- **🔭 Dalekohled – noční obloha** (tlačítko u hvězd a galaxií, v Objevuj i v hledání): opravdové snímky oblohy z dalekohledů
+  (Aladin Lite z CDS Strasbourg – barevná Mléčná dráha A. Mellingera, po přiblížení přehled DSS2), čáry a české názvy
+  88 souhvězdí, 26 známých hvězd a 27 galaxií, mlhovin a hvězdokup s povídáním pro děti. Díváme se ze Země ven jako
+  na planetáriu („rybí oko“, nejvýš 130° najednou – celá obloha jako koule děti mátla), hlavička říká, ke kterému souhvězdí
+  se díváš. „← Zpět“ (nebo další oddalování, nebo Esc) dalekohled odloží tam, odkud se otevřel – do vesmíru, nebo na glóbus.
   Potřebuje internet a zařízení s grafickou kartou (WebGL 2); knihovna se stáhne až při prvním otevření.
 - **Sluneční soustava místo Země:** glóbus se promění v Měsíc, Mars, Merkur, Venuši, Jupiter, Saturn, Uran nebo Neptun –
   fakta pro děti, jak by vypadala obloha, moře a krátery, Olympus Mons, Valles Marineris a místa přistání (Apollo 11,
@@ -300,6 +309,8 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
   z Hipparcosu a galaxií a mlhovin z CDS Sesame; povídání je v kódu skriptu). Povrch Slunce kreslí `tools/slunce.py`
   (buňkový šum = zrnění, skvrny ve dvou pásech). Země pro pohled z vesmíru: NASA Blue Marble (`Land_ocean_ice_2048.jpg`
   z Wikimedia Commons) převedená do `assets/planety/zeme.webp`. Knihovna Aladin Lite 3.9.4 je v `assets/vendor/aladin-lite/`.
+  Mléčnou dráhu zeshora kreslí `tools/galaxie.py` → `assets/planety/galaxie.webp` (příčka, dvě hlavní a dvě slabší ramena
+  a Orionovo rameno se Sluncem 26 000 světelných let od středu); hvězdy a galaxie pro cestu vesmírem jsou v `assets/vesmir-dal.js`.
 - Mapy pro Souboj o mapu: `tools/build_souboj.py` → `data/souboj.json` (území, sousedé podle společné hranice, přes moře
   do 250 km jen tam, kde spojnice nevede přes jinou pevninu, a spojení odříznutých ostrovů s nejbližším územím).
 - `tools/build_cesko.py` stáhne přes Overpass API data o Česku z OpenStreetMap (kraje, řeky, nádrže, pohoří,
@@ -315,7 +326,7 @@ aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), 
 škola, plánovač cesty, „Kde jsem?“, pas, deník a stránka pro rodiče, všechny druhy kvízu včetně stopovačky, jídel,
 angličtiny, hradů a rodinného kvízu, otázka dne se svátky, tematické mapy s vlajkami, mapy minulosti, planety, pravěká Země se siluetami dinosaurů, hrady
 a jídla na mapě, hry (pexeso, kvarteto, skládačka tažením myší), nápověda s kalendářem svátků, hledání s překlepy,
-tlačítko Zpět v kartách, zavření okna klepnutím vedle, výběr otázek v Souboji o mapu, předčítání (čísla, cizí slova), vrstvy, rádia (bez skutečného zvuku), vesmír (oddálení glóbu, planeta, přistání, Slunce, noční obloha),
+tlačítko Zpět v kartách, zavření okna klepnutím vedle, výběr otázek v Souboji o mapu, předčítání (čísla, cizí slova), vrstvy, rádia (bez skutečného zvuku), vesmír (oddálení glóbu, přistání přiblížením a žádný skok zpět po přistání, Slunce, hvězdy a galaxie, dalekohled a návrat z něj),
 výzva, přenos pasu, tisk, stroj času a odkazy; prohlížeč pro test se mezi běhy ukládá), pak krátce i ve WebKitu – jádru
 Safari na iPadu (`tools/test_webkit.cjs`, s jedním opakováním) – a teprve když vše projde, zveřejní ho na GitHub Pages. Součástí
 testu je i **kontrola dat**: svátky podle měsíčního kalendáře musí mít datum na rok dopředu, lekce správné odpovědi, výpravy
@@ -340,7 +351,8 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
   v `assets/vendor/aladin-lite/`); snímky oblohy přes HiPS z CDS – Mellinger Milky Way Panorama (© Axel Mellinger)
   a Digitized Sky Survey 2 (STScI/AURA, Caltech, Palomar, UK Schmidt). Čáry a české názvy souhvězdí:
   [d3-celestial](https://github.com/ofrohn/d3-celestial) (© Olaf Frohn, BSD 3-Clause). Polohy objektů: CDS Sesame/SIMBAD.
-- Země z vesmíru: NASA Blue Marble (volné dílo). Povrch Slunce je kresba (podle snímků sondy SDO).
+- Země z vesmíru: NASA Blue Marble (volné dílo). Povrch Slunce je kresba (podle snímků sondy SDO), Mléčná dráha zeshora taky
+  (podle známé stavby Galaxie); vzdálenosti hvězd a galaxií podle Hipparcosu, Gaie a NASA.
 - Rádia: seznam stanic z komunitní databáze [Radio Browser](https://www.radio-browser.info/); vysílání patří jednotlivým
   rádiím a přehrává se přímo z jejich serverů.
 - Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 21 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard Rich,

@@ -1,10 +1,13 @@
 // Vesmír: když se glóbus oddálí ještě víc, je vidět Země s Měsícem, pak celá Sluneční soustava (planety stojí
-// tam, kde opravdu jsou, a obíhají zrychleně) a za ní noční obloha. Na Slunce, planety i Měsíc jde klepnout,
-// přiblížit se a „přistát“ – těleso se pak ukáže jako glóbus. Kreslí se do plátna; vzdálenosti i velikosti jsou
-// upravené, ať je všechno vidět najednou (skutečné poměry řekne karta tělesa).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2fd2e55a';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2fd2e55a';
-import { PLANETY } from './planety.js?v=2fd2e55a';
+// tam, kde opravdu jsou, a obíhají zrychleně) a dál nejbližší hvězdy, hvězdy noční oblohy, Mléčná dráha a další
+// galaxie (vesmir-dal.js). Jedno pravidlo pro všechno: oddalování = dál od Země, přibližování = blíž k tomu,
+// na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
+// glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
+// Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=555cdce8';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=555cdce8';
+import { PLANETY } from './planety.js?v=555cdce8';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=555cdce8';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -21,9 +24,13 @@ const TELESA = [
   { id: 'neptun', nazev: 'Neptun', a: 30.07, L0: 304.88, n: 0.00598, r: 24_622, R: 0.044, barva: '#4b70dd' },
 ];
 const MESIC = { id: 'mesic', nazev: 'Měsíc', L0: 218.316, n: 13.176396, r: 1737, R: 0.0075, barva: '#c8c8c8', vzdalenost: 0.058 };
+const udaje = (id) => (id === 'mesic' ? MESIC : TELESA.find((t) => t.id === id));
 // Vzdálenost v kresbě: odmocnina skutečné (jinak by vnitřní planety splynuly se Sluncem a Neptun byl za obrazovkou).
 const draha = (a) => Math.sqrt(a);
 const OKRAJ_SOUSTAVY = draha(30.07) + 0.35;
+// Těleso je na obrazovce tak velké (poloměr / kratší strana), že se na něm přistane.
+const PRISTANI = 0.3;
+const R_ZACATEK = 11; // první pohled za Sluneční soustavou: Slunce a nejbližší hvězdy kolem
 
 // Krátké představení těles, která nejsou v režimu planet (Země a Slunce mají vlastní).
 const UVOD = {
@@ -34,6 +41,11 @@ const FAKTA = {
   zeme: [['Průměr', '12 742 km'], ['Od Slunce', '150 milionů km – světlo letí 8 minut'], ['Rok', '365 dní'], ['Měsíce', '1 – Měsíc']],
   slunce: [['Průměr', '1,39 milionu km – 109× víc než Země'], ['Povrch', 'asi 5 500 °C'], ['Od Země', '150 milionů km'], ['Stáří', 'asi 4,6 miliardy let']],
 };
+const hladce = (a, b, v) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const plynule = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 
 function datumText(den) {
   const d = new Date(J2000 + den * DEN);
@@ -77,7 +89,7 @@ function platno(w, hgt) {
 }
 
 export class Vesmir {
-  /** @param {object} api – pristat(id), naZemi(), obloha(), onOtevreno(zap) */
+  /** @param {object} api – pristat(id, polomer), naZemi(polomer), dalekohled(cil), data(soubor), zobrazStav(text, ms), onOtevreno(zap) */
   constructor(api) {
     this.api = api;
     this.el = document.getElementById('vesmir');
@@ -87,45 +99,64 @@ export class Vesmir {
     this.otevreno = false;
     this.den = (Date.now() - J2000) / DEN;
     this.rychlost = 6; // dní za sekundu (rok asi za minutu); 0 = stojí
-    this.vybrane = null;
-    this.sleduj = null;
-    this.kam = { x: 0, y: 0, s: 100 };
-    this.cil = null; // plynulý přelet kamery
+    this.rezim = 'soustava'; // 'soustava' = Slunce a planety, 'dal' = hvězdy a galaxie
+    this.vybrane = null; // těleso Sluneční soustavy
+    this.vybraneDal = null; // hvězda, mlhovina nebo galaxie
+    this.sleduj = null; // těleso, za kterým jede kamera
+    this.posun = { x: 0, y: 0 }; // kde je sledované těleso vůči středu obrazovky (px) – plynule se sune doprostřed
+    this.kam = { x: 0, y: 0, s: 100 }; // Sluneční soustava: střed pohledu a pixely na jednotku kresby
+    this.kd = { x: 0, y: 0, s: 10 }; // hvězdy a galaxie: střed pohledu (světelné roky) a pixely na světelný rok
+    this.cil = null; // plynulý přelet kamery ve Sluneční soustavě
+    this.letD = null; // plynulý přelet mezi hvězdami a galaxiemi
+    this.prechod = null; // Sluneční soustava ↔ hvězdy
     this.sprity = new Map();
     this.textury = new Map();
     this.hvezdy = null;
     this.ukazatele = new Map();
+    this.ukazateleDal = new Map();
     this.ovladani();
   }
 
   // ------------------------------------------------------------------ otevření a zavření
-  // od = těleso, odkud se letí; polomer = jak velká byla Země na glóbu (px) – naváže se na ni; celek = celá soustava.
-  async otevri({ od = 'zeme', polomer = null, celek = false } = {}) {
+  // od = těleso, odkud se letí; polomer = jak velké bylo těleso na glóbu (px) – naváže se na ně; celek = celá soustava;
+  // dal = id hvězdy nebo galaxie, která se má ukázat; obnov = vrátit se tam, kde vesmír byl (z dalekohledu).
+  otevri({ od = 'zeme', polomer = null, celek = false, dal = null, obnov = false } = {}) {
+    const byloOtevreno = this.otevreno;
     this.otevreno = true;
     this.el.hidden = false;
     this.panel.hidden = false;
     this.velikost();
     this.nactiTextury();
-    this.cil = null;
+    this.prechod = null;
     this.preslapnuti = 0;
-    if (celek) {
-      // Z noční oblohy zpátky: celá soustava (a kousek dál, pak se přiblíží).
+    if (obnov && this.zobrazeno) {
+      // Vesmír zůstal, jak byl – jen se znovu ukáže.
+    } else if (dal) {
+      this.ukazDal(dal, { hned: true });
+    } else if (celek) {
+      this.rezim = 'soustava';
       this.kam = { x: 0, y: 0, s: this.sMin() * 0.7 };
       this.vybrane = null;
       this.letNaCelou();
     } else {
+      this.rezim = 'soustava';
       const t = this.poloha(od);
-      const zeme = TELESA.find((x) => x.id === 'zeme');
-      // Z glóbu: Země stejně velká jako glóbus před chvílí, pak se kamera trochu oddálí, ať je vidět i Měsíc.
-      this.kam = { x: t.x, y: t.y, s: polomer ? polomer / zeme.R : this.priblizeniPro(od) * 1.6 };
+      const telo = udaje(od);
+      this.cil = null;
+      // Z glóbu: těleso stejně velké jako glóbus před chvílí, pak se kamera trochu oddálí, ať je vidět i okolí.
+      this.kam = { x: t.x, y: t.y, s: polomer ? polomer / telo.R : this.priblizeniPro(od) * 1.6 };
       this.vybrane = od === 'zeme' ? null : od;
-      this.letNa(od, od === 'zeme' ? Math.min(this.kam.s, this.sMax() * 0.82) : this.priblizeniPro(od), 1400);
+      const kam = od === 'zeme' ? Math.min(this.kam.s, this.sMax() * 0.82) : od === 'mesic' ? this.sMax() * 0.9
+        : od === 'slunce' ? this.priblizeniPro(od) : this.priblizeniPro(od) * 0.55;
+      this.letNa(od, Math.min(this.kam.s, kam), 1400);
     }
+    this.zobrazeno = true;
     this.posledni = performance.now();
-    requestAnimationFrame((t2) => this.snimek(t2));
+    if (!byloOtevreno) requestAnimationFrame((t2) => this.snimek(t2));
     this.api.onOtevreno?.(true);
+    this.stupen = this.stupenTed();
     this.vykresliPanel();
-    ctiSam('Vesmír. Klepni na Slunce, planetu nebo Měsíc.', { zpozdeni: 600 });
+    if (!obnov && !dal) ctiSam('Vesmír. Klepni na Slunce, planetu nebo Měsíc, nebo se přibliž.', { zpozdeni: 600 });
   }
 
   zavri() {
@@ -138,6 +169,7 @@ export class Vesmir {
   }
 
   velikost() {
+    const R = this.w ? this.R() : null;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = this.el.clientWidth;
     const hgt = this.el.clientHeight;
@@ -148,11 +180,15 @@ export class Vesmir {
     this.canvas.height = Math.round(hgt * dpr);
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${hgt}px`;
+    // Hvězdy a galaxie: stejný kus vesmíru i po otočení iPadu.
+    if (R) this.kd.s = Math.min(w, hgt) / 2 / R;
   }
 
   // Měřítko (pixelů na jednotku kresby): celá soustava se vejde / Země s dráhou Měsíce přes většinu obrazovky.
   sMin() { return Math.min(this.w, this.h) / (2 * OKRAJ_SOUSTAVY); }
   sMax() { return (0.42 * Math.min(this.w, this.h)) / MESIC.vzdalenost; }
+  // Hvězdy a galaxie: kolik světelných let je od středu obrazovky ke kratšímu okraji.
+  R() { return Math.min(this.w, this.h) / 2 / this.kd.s; }
 
   // ------------------------------------------------------------------ textury a sprity
   nactiTextury() {
@@ -174,6 +210,22 @@ export class Vesmir {
         this.sprity.delete(id);
       };
       obr.src = url;
+    }
+  }
+
+  // Obrázek Mléčné dráhy a povídání o hvězdách (z noční oblohy) – až když jsou potřeba.
+  nactiDal() {
+    if (!this.galaxieNacitani) {
+      this.galaxieNacitani = true;
+      const obr = new Image();
+      obr.onload = () => { this.galaxie = obr; };
+      obr.src = 'assets/planety/galaxie.webp';
+    }
+    if (!this.oblohaNacitani && this.api.data) {
+      this.oblohaNacitani = this.api.data('obloha.json').then((d) => {
+        this.oblohaData = d;
+        if (this.otevreno && this.vybraneDal) this.vykresliPanel();
+      }).catch(() => { this.oblohaNacitani = null; });
     }
   }
 
@@ -256,33 +308,34 @@ export class Vesmir {
     return { x: this.c.x + (p.x - this.kam.x) * this.kam.s, y: this.c.y + (p.y - this.kam.y) * this.kam.s };
   }
 
-  // ------------------------------------------------------------------ kreslení
+  naObrazovkuDal(p) {
+    return { x: this.c.x + (p.x - this.kd.x) * this.kd.s, y: this.c.y + (p.y - this.kd.y) * this.kd.s };
+  }
+
+  // ------------------------------------------------------------------ snímek
   snimek(cas) {
     if (!this.otevreno) return;
     const dt = Math.min(0.1, (cas - this.posledni) / 1000);
     this.posledni = cas;
     this.den += this.rychlost * dt;
-    // Přelet kamery (plynule), nebo sledování vybraného tělesa.
-    if (this.cil) {
-      const k = Math.min(1, (cas - this.cil.od) / this.cil.trvani);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      const p = this.poloha(this.cil.id);
-      this.kam.x = this.cil.x0 + (p.x - this.cil.x0) * e;
-      this.kam.y = this.cil.y0 + (p.y - this.cil.y0) * e;
-      this.kam.s = Math.exp(Math.log(this.cil.s0) + (Math.log(this.cil.s1) - Math.log(this.cil.s0)) * e);
-      if (k >= 1) this.cil = null;
-    } else if (this.sleduj) {
-      const p = this.poloha(this.sleduj);
-      this.kam.x = p.x;
-      this.kam.y = p.y;
+    // Střed pohledu se posouvá plynule (když panel změní výšku, obraz neposkočí).
+    const stred = this.stred();
+    if (!this.c) this.c = stred;
+    else {
+      const k = 1 - Math.exp(-dt / 0.18);
+      this.c = { x: this.c.x + (stred.x - this.c.x) * k, y: this.c.y + (stred.y - this.c.y) * k };
     }
+    if (this.prechod) this.krokPrechodu(cas);
+    else if (this.rezim === 'dal') this.krokDal(cas);
+    else this.krokSoustavy(cas, dt);
     // Chyba v jednom snímku nesmí zastavit celý vesmír (další snímek to zkusí znovu).
     try {
-      this.kresli();
+      this.kresli(cas);
     } catch (e) {
       if (!this.chybaHlasena) console.error('vesmír', e);
       this.chybaHlasena = true;
     }
+    this.hlidejStupen(cas);
     if (cas - (this.posledniPanel || 0) > 500) {
       this.posledniPanel = cas;
       const d = this.panel.querySelector('.vesmir-datum');
@@ -291,18 +344,137 @@ export class Vesmir {
     requestAnimationFrame((t) => this.snimek(t));
   }
 
-  kresli() {
+  // Přelet kamery (plynule), nebo jízda za sledovaným tělesem, které se pomalu sune doprostřed.
+  krokSoustavy(cas, dt) {
+    if (this.cil) {
+      const k = Math.min(1, (cas - this.cil.od) / this.cil.trvani);
+      const e = plynule(k);
+      const p = this.poloha(this.cil.id);
+      this.kam.x = this.cil.x0 + (p.x - this.cil.x0) * e;
+      this.kam.y = this.cil.y0 + (p.y - this.cil.y0) * e;
+      this.kam.s = Math.exp(Math.log(this.cil.s0) + (Math.log(this.cil.s1) - Math.log(this.cil.s0)) * e);
+      if (k >= 1) {
+        const pak = this.cil.pak;
+        this.cil = null;
+        this.posun = { x: 0, y: 0 };
+        pak?.();
+      }
+    } else if (this.sleduj) {
+      const p = this.poloha(this.sleduj);
+      const k = Math.exp(-dt / 0.35);
+      this.posun.x *= k;
+      this.posun.y *= k;
+      this.kam.x = p.x - this.posun.x / this.kam.s;
+      this.kam.y = p.y - this.posun.y / this.kam.s;
+    }
+  }
+
+  // Přelet mezi hvězdami a galaxiemi: cíl (při přibližování) nebo výchozí místo (při oddalování) se po obrazovce
+  // posouvá rovnoměrně – nic neuteče z obrazovky a není chvíli vidět jen prázdno.
+  krokDal(cas) {
+    const l = this.letD;
+    if (!l) return;
+    const k = Math.min(1, (cas - l.od) / l.trvani);
+    const e = plynule(k);
+    const s = Math.exp(Math.log(l.s0) + (Math.log(l.s1) - Math.log(l.s0)) * e);
+    if (l.s1 >= l.s0) {
+      this.kd.x = l.x1 - (1 - e) * (l.x1 - l.x0) * (l.s0 / s);
+      this.kd.y = l.y1 - (1 - e) * (l.y1 - l.y0) * (l.s0 / s);
+    } else {
+      this.kd.x = l.x0 - e * (l.x0 - l.x1) * (l.s1 / s);
+      this.kd.y = l.y0 - e * (l.y0 - l.y1) * (l.s1 / s);
+    }
+    this.kd.s = s;
+    if (k >= 1) {
+      this.letD = null;
+      l.pak?.();
+    }
+  }
+
+  // Sluneční soustava se zmenší do hvězdy Slunce a kolem se objeví další hvězdy (nebo naopak).
+  krokPrechodu(cas) {
+    const p = this.prechod;
+    const k = Math.min(1, (cas - p.od) / p.trvani);
+    const e = plynule(k);
+    p.k = k;
+    if (p.smer > 0) {
+      this.kam.x = p.x0 * (1 - e);
+      this.kam.y = p.y0 * (1 - e);
+      this.kam.s = Math.exp(Math.log(p.s0) + (Math.log(p.sKonec) - Math.log(p.s0)) * e);
+      this.kd = { x: 0, y: 0, s: Math.exp(Math.log(p.d0) + (Math.log(p.d1) - Math.log(p.d0)) * e) };
+    } else {
+      this.kd.x = p.x0 * (1 - e);
+      this.kd.y = p.y0 * (1 - e);
+      this.kd.s = Math.exp(Math.log(p.d0) + (Math.log(p.d1) - Math.log(p.d0)) * e);
+      this.kam = { x: 0, y: 0, s: p.s1 * 0.012 ** (1 - e) };
+    }
+    if (k < 1) return;
+    this.prechod = null;
+    if (p.smer > 0) {
+      this.rezim = 'dal';
+      this.kd = { x: 0, y: 0, s: p.d1 };
+    } else {
+      this.rezim = 'soustava';
+      this.kam = { x: 0, y: 0, s: p.s1 };
+      this.sleduj = 'slunce';
+      this.posun = { x: 0, y: 0 };
+    }
+    this.vybrane = null;
+    this.vybraneDal = null;
+    this.stupen = this.stupenTed();
+    this.vykresliPanel();
+    // Poprvé za Sluneční soustavou: kde to jsem a jak zpátky.
+    if (p.smer > 0 && !this.napovedaVen) {
+      this.napovedaVen = true;
+      this.api.zobrazStav?.('✨ Jsi za Sluneční soustavou: žlutá hvězda uprostřed je Slunce. Oddaluj dál ke galaxiím, nebo se ke Slunci přibliž a vrátíš se k planetám.', 7000);
+    }
+    if (p.pak) p.pak();
+    else this.ctiStupen();
+  }
+
+  // Průhlednost Sluneční soustavy a hvězd (při přechodu se prolínají).
+  pruhlednosti() {
+    const p = this.prechod;
+    if (!p) return this.rezim === 'dal' ? [0, 1] : [1, 0];
+    const k = p.k || 0;
+    return p.smer > 0 ? [1 - hladce(0.45, 0.9, k), hladce(0.2, 0.75, k)] : [hladce(0.05, 0.5, k), 1 - hladce(0.35, 0.85, k)];
+  }
+
+  // ------------------------------------------------------------------ kreslení
+  kresli(cas) {
     const g = this.g;
-    const { s } = this.kam;
-    this.c = this.stred();
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.globalAlpha = 1;
     g.fillStyle = '#02040b';
     g.fillRect(0, 0, this.w, this.h);
-    // Hvězdy: dlaždice pozadí se jen trochu posouvají (jsou nekonečně daleko).
+    const [aSoustava, aDal] = this.pruhlednosti();
+    // Hvězdy v pozadí: dlaždice se jen trochu posouvají (jsou nekonečně daleko); za Galaxií slábnou.
     const hv = this.pozadi();
-    const ox = (((-this.kam.x * 18) % 1024) + 1024) % 1024;
-    const oy = (((-this.kam.y * 18) % 1024) + 1024) % 1024;
+    const posun = aDal > aSoustava ? { x: -this.kd.x * this.kd.s * 0.02, y: -this.kd.y * this.kd.s * 0.02 } : { x: -this.kam.x * 18, y: -this.kam.y * 18 };
+    const ox = ((posun.x % 1024) + 1024) % 1024;
+    const oy = ((posun.y % 1024) + 1024) % 1024;
+    g.globalAlpha = aSoustava + aDal * (1 - 0.65 * hladce(3000, 60_000, this.R()));
     for (let x = ox - 1024; x < this.w; x += 1024) for (let y = oy - 1024; y < this.h; y += 1024) g.drawImage(hv, x, y);
+    if (aDal > 0.01) {
+      g.globalAlpha = aDal;
+      this.ukazateleDal = kresliDal(g, {
+        w: this.w, h: this.h, c: this.c, x: this.kd.x, y: this.kd.y, s: this.kd.s, cas,
+        dolni: this.panel.hidden ? this.h : this.panel.getBoundingClientRect().top,
+        vybrane: this.vybraneDal, stupen: this.stupen, galaxie: this.galaxie,
+      });
+    } else this.ukazateleDal = new Map();
+    this.ukazatele.clear();
+    if (aSoustava > 0.01) {
+      g.globalAlpha = aSoustava;
+      this.kresliSoustavu();
+    }
+    g.globalAlpha = 1;
+  }
+
+  kresliSoustavu() {
+    const g = this.g;
+    const A = g.globalAlpha;
+    const { s } = this.kam;
     // Dráhy planet. Zblízka jsou kružnice obří (desítky tisíc pixelů) – kreslí se jen kus, který je na obrazovce.
     const slunce = this.naObrazovku({ x: 0, y: 0 });
     const uhlopricka = Math.hypot(this.w, this.h);
@@ -319,7 +491,6 @@ export class Vesmir {
       g.arc(slunce.x, slunce.y, r, smer - rozpeti, smer + rozpeti);
       g.stroke();
     }
-    this.ukazatele.clear();
     // Slunce se září (jen když je záře na obrazovce).
     const rSlunce = Math.max(7, TELESA[0].R * s);
     if (kSlunci - rSlunce * 3.2 < uhlopricka) {
@@ -350,6 +521,7 @@ export class Vesmir {
         }
       }
     }
+    g.globalAlpha = A;
   }
 
   // Jedno těleso: koule, stín na straně od Slunce, prstence Saturnu a jméno.
@@ -423,10 +595,19 @@ export class Vesmir {
     }
   }
 
-  // ------------------------------------------------------------------ ovládání
-  letNa(id, s1 = null, trvani = 1200) {
-    this.cil = { id, x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: s1 ?? this.kam.s, od: performance.now(), trvani };
+  // ------------------------------------------------------------------ kamera ve Sluneční soustavě
+  letNa(id, s1 = null, trvani = 1200, pak = null) {
+    this.cil = { id, x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: s1 ?? this.kam.s, od: performance.now(), trvani, pak };
     this.sleduj = id;
+  }
+
+  // Kamera jede za tělesem: to zůstane, kde na obrazovce je, a pak se plynule sune doprostřed.
+  chyt(id) {
+    if (!this.c) this.c = this.stred();
+    const o = this.naObrazovku(this.poloha(id));
+    this.sleduj = id;
+    this.posun = { x: o.x - this.c.x, y: o.y - this.c.y };
+    this.cil = null;
   }
 
   // Přiblížení vhodné pro těleso: Země s dráhou Měsíce, Měsíc zblízka, planeta s okolím, Slunce s vnitřními planetami.
@@ -438,57 +619,257 @@ export class Vesmir {
     return Math.min(this.sMax() * 2, (0.18 * Math.min(this.w, this.h)) / t.R);
   }
 
-  vyber(id, { kamera = true } = {}) {
+  vyber(id, { kamera = true, cti = true } = {}) {
     this.vybrane = id;
     if (id && kamera) this.letNa(id, this.priblizeniPro(id));
     this.vykresliPanel();
-    if (id) {
+    if (id && cti) {
       const p = this.popis(id);
       ctiSam(null, { prvek: () => this.panel.querySelector('.vesmir-uvod'), uvod: p.nazev, zpozdeni: 500 });
     }
   }
 
   popis(id) {
-    const t = id === 'mesic' ? MESIC : TELESA.find((x) => x.id === id);
+    const t = udaje(id);
     const pl = PLANETY[id];
     return { nazev: t.nazev, uvod: UVOD[id] || pl?.uvod || '', fakta: FAKTA[id] || pl?.fakta || [] };
   }
 
-  zoom(faktor, kolem = null) {
-    const s0 = this.kam.s;
-    const s1 = Math.max(this.sMin() * 0.6, Math.min(this.sMax() * 3, s0 * faktor));
-    if (kolem && !this.sleduj) {
-      // Přibližovat k prstu / myši: bod pod ním zůstane na místě.
-      const c = this.c || this.stred();
-      const wx = this.kam.x + (kolem.x - c.x) / s0;
-      const wy = this.kam.y + (kolem.y - c.y) / s0;
-      this.kam.x = wx - (kolem.x - c.x) / s1;
-      this.kam.y = wy - (kolem.y - c.y) / s1;
-    }
-    this.kam.s = s1;
-    this.cil = null;
-    // Ještě dál než celá soustava → noční obloha; ještě blíž k Zemi → zpátky na glóbus.
-    if (faktor < 1 && s1 <= this.sMin() * 0.62) {
-      this.preslapnuti = (this.preslapnuti || 0) + 1;
-      if (this.preslapnuti > 3) {
-        this.preslapnuti = 0;
-        this.api.obloha();
-      }
-    } else if (faktor > 1 && this.sleduj === 'zeme' && TELESA[3].R * s1 >= 0.3 * Math.min(this.w, this.h)) {
-      // Země už je velká skoro jako glóbus → přistát (glóbus naváže na stejnou velikost).
-      this.api.naZemi(TELESA[3].R * s1);
-    } else this.preslapnuti = 0;
-  }
-
-  zasah(x, y) {
+  // Těleso pod prstem nebo myší (i kousek vedle – malé planety se trefují špatně).
+  blizko(x, y) {
     let nej = null;
     for (const [id, u] of this.ukazatele) {
-      const d = Math.hypot(u.x - x, u.y - y);
-      if (d <= Math.max(u.r + 4, 18) && (!nej || d < nej.d)) nej = { id, d };
+      const d = Math.hypot(u.x - x, u.y - y) - u.r;
+      if (d <= 26 && (!nej || d < nej.d)) nej = { id, d };
     }
     return nej?.id || null;
   }
 
+  // novy = začátek přibližování (první otočení kolečkem po chvíli, nebo začátek sevření prstů).
+  zoom(faktor, kolem = null, novy = false) {
+    if (this.prechod) return;
+    if (this.rezim === 'dal') {
+      this.zoomDal(faktor, kolem, novy);
+      return;
+    }
+    if (!this.c) this.c = this.stred();
+    // Rozpracovaný přelet: kamera zůstane na tělese, kam letěla, a pokračuje od místa, kde zrovna je.
+    if (this.cil) this.chyt(this.cil.id);
+    if (faktor > 1 && kolem && novy) {
+      // Přibližování k tělesu pod prstem nebo myší: kamera si ho vezme za cíl a jede za ním (planety obíhají).
+      const id = this.blizko(kolem.x, kolem.y);
+      if (id) {
+        if (id !== this.sleduj) this.chyt(id);
+        if (id !== this.vybrane) this.vyber(id, { kamera: false, cti: false });
+      } else if (!this.sleduj || this.sleduj === 'slunce') this.sleduj = null; // prázdné místo: přibližovat k němu
+    }
+    const s0 = this.kam.s;
+    // Zdálky se střed vrací ke Slunci (celá soustava kolem něj).
+    if (faktor < 1 && this.sleduj !== 'slunce' && s0 * faktor < this.sMin() * 2.2) this.chyt('slunce');
+    const t = this.sleduj ? udaje(this.sleduj) : null;
+    const min = Math.min(this.w, this.h);
+    const s1 = Math.max(this.sMin() * 0.6, Math.min(Math.max(this.sMax() * 3, t ? (0.5 * min) / t.R : 0), s0 * faktor));
+    if (t) {
+      const p = this.poloha(this.sleduj);
+      this.kam.x = p.x - this.posun.x / s1;
+      this.kam.y = p.y - this.posun.y / s1;
+    } else if (kolem) {
+      // Přibližovat k prstu / myši: bod pod ním zůstane na místě.
+      const wx = this.kam.x + (kolem.x - this.c.x) / s0;
+      const wy = this.kam.y + (kolem.y - this.c.y) / s0;
+      this.kam.x = wx - (kolem.x - this.c.x) / s1;
+      this.kam.y = wy - (kolem.y - this.c.y) / s1;
+    }
+    this.kam.s = s1;
+    // Těleso je už velké skoro jako glóbus → přistát (glóbus naváže na stejnou velikost).
+    if (faktor > 1 && t && t.R * s1 >= PRISTANI * min) {
+      this.api.pristat(this.sleduj, t.R * s1);
+      return;
+    }
+    // Dál než celá soustava → hvězdy kolem Slunce.
+    if (faktor < 1 && s1 <= this.sMin() * 0.62) {
+      this.preslapnuti = (this.preslapnuti || 0) + 1;
+      if (this.preslapnuti >= 2) {
+        this.preslapnuti = 0;
+        this.prechodVen();
+      }
+    } else this.preslapnuti = 0;
+  }
+
+  letNaCelou() {
+    this.cil = { id: 'slunce', x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: this.sMin(), od: performance.now(), trvani: 1400 };
+    this.sleduj = 'slunce';
+  }
+
+  // ------------------------------------------------------------------ hvězdy a galaxie
+  prechodVen(pak = null) {
+    if (this.prechod || this.rezim !== 'soustava') return;
+    const pul = Math.min(this.w, this.h) / 2;
+    this.cil = null;
+    this.sleduj = null;
+    // Soustava se scvrkne až do tečky (i když se letí rovnou od Země), hvězdy přiletí z okrajů.
+    this.prechod = { smer: 1, od: performance.now(), trvani: 1500, x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, sKonec: this.sMin() * 0.012, d0: pul / 0.3, d1: pul / R_ZACATEK, pak };
+    this.kd = { x: 0, y: 0, s: this.prechod.d0 };
+    this.letD = null;
+    this.nactiDal();
+  }
+
+  prechodDovnitr(pak = null) {
+    if (this.prechod || this.rezim !== 'dal') return;
+    const pul = Math.min(this.w, this.h) / 2;
+    this.letD = null;
+    this.prechod = { smer: -1, od: performance.now(), trvani: 1500, x0: this.kd.x, y0: this.kd.y, d0: this.kd.s, d1: pul / 0.3, s1: this.sMin() * 0.9, pak };
+  }
+
+  letDal(x, y, R, trvani = 1400, pak = null) {
+    const pul = Math.min(this.w, this.h) / 2;
+    const s1 = pul / Math.max(R_MIN, Math.min(R_MAX, R));
+    this.letD = { x0: this.kd.x, y0: this.kd.y, s0: this.kd.s, x1: x, y1: y, s1, od: performance.now(), trvani, pak };
+  }
+
+  zoomDal(faktor, kolem, novy) {
+    this.letD = null;
+    const pul = Math.min(this.w, this.h) / 2;
+    const s0 = this.kd.s;
+    const sNejvic = pul / R_MIN;
+    const s1 = Math.max(pul / R_MAX, Math.min(sNejvic, s0 * faktor));
+    if (kolem) {
+      const wx = this.kd.x + (kolem.x - this.c.x) / s0;
+      const wy = this.kd.y + (kolem.y - this.c.y) / s0;
+      this.kd.x = wx - (kolem.x - this.c.x) / s1;
+      this.kd.y = wy - (kolem.y - this.c.y) / s1;
+    }
+    this.kd.s = s1;
+    if (novy) this.napovedaDal = false;
+    // Na nejbližším pohledu a ještě blíž: ke Slunci zpátky do Sluneční soustavy; k jiné hvězdě se doletět nedá.
+    if (faktor > 1 && s1 >= sNejvic * 0.999) {
+      this.preslapnuti = (this.preslapnuti || 0) + 1;
+      if (this.preslapnuti < 2) return;
+      this.preslapnuti = 0;
+      const sl = this.naObrazovkuDal({ x: 0, y: 0 });
+      const naObrazovce = sl.x > 0 && sl.x < this.w && sl.y > 0 && sl.y < this.h;
+      const pod = kolem ? this.zasahDal(kolem.x, kolem.y) : null;
+      if (pod && pod !== 'slunce' && pod !== 'domu') {
+        if (!this.napovedaDal) this.api.zobrazStav?.('🔭 Blíž k hvězdám nedoletíme – jsou moc daleko. Klepni na hvězdu a podívej se na ni dalekohledem.', 5000);
+        this.napovedaDal = true;
+      } else if (naObrazovce) {
+        this.letDal(0, 0, R_MIN, 500, () => this.prechodDovnitr());
+      } else if (!this.napovedaDal) {
+        this.api.zobrazStav?.('☀️ Slunce je tam, kam ukazuje žlutá šipka – klepni na ni a poletíš domů.', 5000);
+        this.napovedaDal = true;
+      }
+    } else this.preslapnuti = 0;
+  }
+
+  zasahDal(x, y) {
+    let nej = null;
+    for (const [id, u] of this.ukazateleDal) {
+      const d = Math.hypot(u.x - x, u.y - y);
+      if (d <= Math.max(u.r + 6, 20) && (!nej || d < nej.d)) nej = { id, d };
+    }
+    return nej?.id || null;
+  }
+
+  // Ukázat hvězdu nebo galaxii (z klepnutí, tipu v panelu nebo z hledání).
+  ukazDal(id, { hned = false } = {}) {
+    const o = OBJEKTY.find((x) => x.id === id);
+    if (!o) return;
+    this.nactiDal();
+    const st = STUPNE.find((s) => s.id === o.stupen);
+    const R = o.druh === 'galaxie' ? o.prumer * 1.25 : Math.min(st.R * 1.4, Math.max(st.R * 0.5, this.rezim === 'dal' ? this.R() : st.R));
+    if (hned || this.rezim !== 'dal') {
+      this.rezim = 'dal';
+      this.prechod = null;
+      this.cil = null;
+      this.letD = null;
+      this.kd = { x: o.x, y: o.y, s: Math.min(this.w, this.h) / 2 / R };
+    } else this.letDal(o.x, o.y, R, 1500);
+    this.vyberDal(id);
+  }
+
+  vyberDal(id) {
+    this.vybraneDal = id;
+    this.stupen = this.stupenTed();
+    this.vykresliPanel();
+    if (id) ctiSam(null, { prvek: () => this.panel.querySelector('.vesmir-uvod'), uvod: id === 'slunce' ? 'Slunce' : OBJEKTY.find((o) => o.id === id)?.n, zpozdeni: 500 });
+  }
+
+  // Hledání: hvězda nebo galaxie podle jména z noční oblohy (vrátí false, když na mapě není).
+  ukazObjekt(nazev) {
+    const o = OBJEKTY.find((x) => x.o === nazev || x.n === nazev);
+    if (!o) return false;
+    if (!this.otevreno) this.otevri({ dal: o.id });
+    else if (this.rezim === 'soustava') this.prechodVen(() => this.ukazDal(o.id));
+    else this.ukazDal(o.id);
+    return true;
+  }
+
+  // Co ukáže dalekohled: záznam z noční oblohy, nebo poloha hvězdy, kterou noční obloha nemá.
+  cilDalekohledu(o) {
+    const z = o.o && this.oblohaData ? [...this.oblohaData.hvezdy, ...this.oblohaData.objekty].find((x) => x.n === o.o) : null;
+    if (z) return z;
+    if (o.dalekohled) return { n: o.n, bod: o.dalekohled.bod, fov: o.dalekohled.fov, druh: 'galaxie', popis: o.popis, vzdalenost: '' };
+    return { n: o.n, bod: [o.ra, o.dec], fov: o.druh === 'hvezda' ? 5 : 2, popis: o.popis || '', vzdalenost: textLet(o.ly), ...(o.druh === 'hvezda' ? {} : { druh: o.druh }) };
+  }
+
+  // ------------------------------------------------------------------ stupně „kde jsem“
+  stupenTed() {
+    if (this.rezim === 'dal') return stupenPodleR(this.R(), Math.hypot(this.kd.x, this.kd.y));
+    const uZeme = this.sleduj === 'zeme' || this.sleduj === 'mesic' || this.cil?.id === 'zeme' || this.cil?.id === 'mesic';
+    return uZeme && this.kam.s >= this.sMax() * 0.3 ? 'mesic' : 'soustava';
+  }
+
+  // Když se stupeň změní (přibližováním nebo oddalováním), řada v panelu se hned přepne a popis se ukáže,
+  // až se pohled chvíli nemění (ať panel při plynulém zoomu neskáče).
+  hlidejStupen(cas) {
+    if (this.prechod) return;
+    const ted = this.stupenTed();
+    if (ted !== this.stupen) {
+      this.stupen = ted;
+      this.zmenaStupne = cas;
+      for (const b of this.panel.querySelectorAll('.vesmir-stupen')) b.setAttribute('aria-current', b.dataset.stupen === ted ? 'step' : 'false');
+      const span = this.panel.querySelector('.cas-hlava span');
+      if (span && !this.vybraneDal && !this.vybrane) span.textContent = STUPNE.find((s) => s.id === ted)?.nazev || '';
+    }
+    if (this.zmenaStupne && cas - this.zmenaStupne > 450) {
+      this.zmenaStupne = 0;
+      if (!this.vybraneDal && !this.vybrane) {
+        this.vykresliPanel();
+        this.ctiStupen();
+      }
+    }
+  }
+
+  ctiStupen() {
+    const st = STUPNE.find((s) => s.id === this.stupen);
+    if (st) ctiSam(null, { prvek: () => this.panel.querySelector('.vesmir-uvod'), uvod: st.nazev, zpozdeni: 400 });
+  }
+
+  // Přelet na stupeň: mezi hvězdami plynule, do Sluneční soustavy a zpátky přes přechod.
+  naStupen(id) {
+    if (this.prechod) return;
+    const min = Math.min(this.w, this.h);
+    this.vybraneDal = null;
+    if (id === 'zeme' || id === 'mesic' || id === 'soustava') {
+      const tam = () => {
+        this.vybrane = null;
+        // Na Zemi: přiletět k ní a přiblížit se, až je velká jako glóbus – pak glóbus naváže.
+        if (id === 'zeme') this.letNa('zeme', (PRISTANI * 1.05 * min) / TELESA[3].R, 1700, () => this.api.naZemi(PRISTANI * 1.05 * min));
+        else if (id === 'mesic') this.letNa('zeme', this.sMax() * 0.82, 1400);
+        else this.letNaCelou();
+        this.vykresliPanel();
+      };
+      if (this.rezim === 'dal') this.letDal(0, 0, R_MIN, 1300, () => this.prechodDovnitr(tam));
+      else tam();
+      return;
+    }
+    const st = STUPNE.find((s) => s.id === id);
+    if (this.rezim === 'soustava') this.prechodVen(() => this.letDal(st.x, st.y, st.R, 1700));
+    else this.letDal(st.x, st.y, st.R, 1700);
+    this.vykresliPanel();
+  }
+
+  // ------------------------------------------------------------------ ovládání
   ovladani() {
     const c = this.canvas;
     const prsty = new Map();
@@ -497,10 +878,13 @@ export class Vesmir {
     c.addEventListener('pointerdown', (e) => {
       c.setPointerCapture(e.pointerId);
       prsty.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-      if (prsty.size === 1) tah = { x: e.offsetX, y: e.offsetY, kx: this.kam.x, ky: this.kam.y, pohyb: 0 };
+      if (prsty.size === 1) {
+        const k = this.rezim === 'dal' ? this.kd : this.kam;
+        tah = { x: e.offsetX, y: e.offsetY, kx: k.x, ky: k.y, pohyb: 0 };
+      }
       if (prsty.size === 2) {
         const [a, b] = [...prsty.values()];
-        stipnuti = { d: Math.hypot(a.x - b.x, a.y - b.y), s: this.kam.s };
+        stipnuti = { d: Math.hypot(a.x - b.x, a.y - b.y), novy: true };
         tah = null;
       }
     });
@@ -510,23 +894,39 @@ export class Vesmir {
       if (stipnuti && prsty.size === 2) {
         const [a, b] = [...prsty.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        this.zoom((stipnuti.s * (d / stipnuti.d)) / this.kam.s, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-      } else if (tah) {
+        if (d > 0 && stipnuti.d > 0 && Math.abs(d / stipnuti.d - 1) > 0.002) {
+          this.zoom(d / stipnuti.d, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, stipnuti.novy);
+          stipnuti.novy = false;
+          stipnuti.d = d;
+        }
+      } else if (tah && !this.prechod) {
         const dx = e.offsetX - tah.x;
         const dy = e.offsetY - tah.y;
         tah.pohyb = Math.max(tah.pohyb, Math.hypot(dx, dy));
         if (tah.pohyb > 6) {
-          this.sleduj = null;
-          this.cil = null;
-          this.kam.x = tah.kx - dx / this.kam.s;
-          this.kam.y = tah.ky - dy / this.kam.s;
+          if (this.rezim === 'dal') {
+            this.letD = null;
+            this.kd.x = tah.kx - dx / this.kd.s;
+            this.kd.y = tah.ky - dy / this.kd.s;
+          } else {
+            this.sleduj = null;
+            this.cil = null;
+            this.kam.x = tah.kx - dx / this.kam.s;
+            this.kam.y = tah.ky - dy / this.kam.s;
+          }
         }
       }
     });
     const konec = (e) => {
-      if (tah && tah.pohyb <= 6 && prsty.size === 1) {
-        const id = this.zasah(e.offsetX, e.offsetY);
-        if (id) this.vyber(id);
+      if (tah && tah.pohyb <= 6 && prsty.size === 1 && !this.prechod) {
+        if (this.rezim === 'dal') {
+          const id = this.zasahDal(e.offsetX, e.offsetY);
+          if (id === 'domu') this.letDal(0, 0, Math.min(this.R(), 40), 1500, () => this.vyberDal('slunce'));
+          else if (id) this.vyberDal(id);
+        } else {
+          const id = this.blizko(e.offsetX, e.offsetY);
+          if (id) this.vyber(id);
+        }
       }
       prsty.delete(e.pointerId);
       if (prsty.size < 2) stipnuti = null;
@@ -534,33 +934,45 @@ export class Vesmir {
     };
     c.addEventListener('pointerup', konec);
     c.addEventListener('pointercancel', (e) => { prsty.delete(e.pointerId); tah = null; stipnuti = null; });
+    let posledniKolecko = 0;
+    let kde = null;
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.zoom(Math.exp(-e.deltaY * 0.0016), { x: e.offsetX, y: e.offsetY });
+      const ted = performance.now();
+      const novy = ted - posledniKolecko > 350 || !kde || Math.hypot(e.offsetX - kde.x, e.offsetY - kde.y) > 24;
+      posledniKolecko = ted;
+      kde = { x: e.offsetX, y: e.offsetY };
+      // Řádky (Firefox) na pixely; sevření prstů na touchpadu (ctrlKey) dává malá čísla.
+      const dy = (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * (e.ctrlKey ? 4 : 1);
+      this.zoom(Math.exp(-Math.max(-300, Math.min(300, dy)) * 0.0016), kde, novy);
     }, { passive: false });
-    c.addEventListener('dblclick', (e) => this.zoom(2, { x: e.offsetX, y: e.offsetY }));
+    c.addEventListener('dblclick', (e) => this.zoom(2, { x: e.offsetX, y: e.offsetY }, true));
     window.addEventListener('resize', () => { if (this.otevreno) this.velikost(); });
   }
 
   // ------------------------------------------------------------------ panel
+  radekStupnu() {
+    return h('div', { class: 'vesmir-stupne', role: 'group', 'aria-label': 'Kde ve vesmíru jsem – klepni a poletíš tam' },
+      ...STUPNE.map((s) => h('button', {
+        type: 'button', class: 'vesmir-stupen', 'data-stupen': s.id, title: s.nazev, 'aria-label': s.nazev,
+        'aria-current': s.id === this.stupen ? 'step' : 'false', onclick: () => this.naStupen(s.id),
+      }, h('span', { class: 'vesmir-stupen-ikona', 'aria-hidden': 'true' }, s.ikona), h('span', { class: 'vesmir-stupen-nazev', 'aria-hidden': 'true' }, s.kratce))));
+  }
+
   vykresliPanel() {
-    const id = this.vybrane;
-    const casovani = h('div', { class: 'vesmir-cas' },
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': this.rychlost ? 'Zastavit planety' : 'Pustit planety', onclick: () => { this.rychlost = this.rychlost ? 0 : 6; this.vykresliPanel(); } },
-        this.rychlost ? '⏸ Zastavit' : '▶ Obíhat'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': 'Rychleji', onclick: () => { this.rychlost = this.rychlost >= 60 ? 6 : 60; this.vykresliPanel(); } },
-        this.rychlost >= 60 ? '🐢 Pomaleji' : '🐇 Rychleji'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.den = (Date.now() - J2000) / DEN; this.rychlost = 0; this.vykresliPanel(); } }, '📅 Dnes'),
-      h('span', { class: 'vesmir-datum', 'aria-live': 'off' }, datumText(this.den)));
+    this.stupen = this.stupenTed();
+    const st = STUPNE.find((s) => s.id === this.stupen);
+    let nadpis = st?.nazev || 'Vesmír';
     let obsah;
-    if (!id) {
-      obsah = [
-        h('p', { class: 'dejiny-text vesmir-uvod' }, 'Sluneční soustava: Slunce a osm planet. Planety stojí tam, kde opravdu jsou, a obíhají zrychleně. '
-          + 'Klepni na Slunce, planetu nebo Měsíc u Země. Oddal se ještě víc a uvidíš noční oblohu s hvězdami a galaxiemi.'),
-        h('div', { class: 'stitky vesmir-telesa' }, ...[...TELESA, MESIC].map((t) => h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(t.id) }, t.nazev))),
-      ];
-    } else {
+    if (this.rezim === 'dal') {
+      if (this.vybraneDal) {
+        obsah = this.kartaDal(this.vybraneDal);
+        nadpis = this.vybraneDal === 'slunce' ? 'Slunce' : OBJEKTY.find((o) => o.id === this.vybraneDal)?.n || nadpis;
+      } else obsah = this.uvodDal(st);
+    } else if (this.vybrane) {
+      const id = this.vybrane;
       const p = this.popis(id);
+      nadpis = p.nazev;
       const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, p.uvod, ' ', tlacitkoCti(() => uvod, 'Přečíst'));
       obsah = [
         uvod,
@@ -569,20 +981,61 @@ export class Vesmir {
           h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.api.pristat(id) },
             id === 'zeme' ? '🌍 Zpátky na Zemi' : id === 'slunce' ? '🔭 Prohlédnout Slunce zblízka' : `🚀 Přistát: ${p.nazev}`),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vybrane = null; this.sleduj = null; this.cil = null; this.letNaCelou(); this.vykresliPanel(); } }, '🔭 Celá soustava')),
+        h('p', { class: 'vesmir-tip' }, 'Tip: přibliž se k tělesu kolečkem nebo prsty a přistaneš na něm samo.'),
       ];
+    } else {
+      const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, st?.text || '', ' ', tlacitkoCti(() => uvod, 'Přečíst'));
+      obsah = [uvod, h('div', { class: 'stitky vesmir-telesa' }, ...[...TELESA, MESIC].map((t) => h('button', { type: 'button', class: 'stitek', onclick: () => this.vyber(t.id) }, t.nazev)))];
     }
+    const casovani = this.rezim === 'soustava' ? h('div', { class: 'vesmir-cas' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': this.rychlost ? 'Zastavit planety' : 'Pustit planety', onclick: () => { this.rychlost = this.rychlost ? 0 : 6; this.vykresliPanel(); } },
+        this.rychlost ? '⏸ Zastavit' : '▶ Obíhat'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': 'Rychleji', onclick: () => { this.rychlost = this.rychlost >= 60 ? 6 : 60; this.vykresliPanel(); } },
+        this.rychlost >= 60 ? '🐢 Pomaleji' : '🐇 Rychleji'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.den = (Date.now() - J2000) / DEN; this.rychlost = 0; this.vykresliPanel(); } }, '📅 Dnes'),
+      h('span', { class: 'vesmir-datum', 'aria-live': 'off' }, datumText(this.den))) : null;
     this.panel.replaceChildren(
       hlavaSbalovaci(this.panel,
-        h('strong', {}, '🚀 Vesmír'), h('span', {}, id ? this.popis(id).nazev : 'Sluneční soustava'),
+        h('strong', {}, '🚀 Vesmír'), h('span', {}, nadpis),
         tlacitkoSbalit(this.panel),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.api.obloha() }, '🌌 Noční obloha'),
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít vesmír a vrátit se na Zemi', onclick: () => this.api.naZemi() }, '🌍 Zpět na Zemi')),
+      this.radekStupnu(),
       ...obsah.filter(Boolean),
-      casovani);
+      casovani || '');
   }
 
-  letNaCelou() {
-    this.cil = { id: 'slunce', x0: this.kam.x, y0: this.kam.y, s0: this.kam.s, s1: this.sMin(), od: performance.now(), trvani: 1400 };
-    this.sleduj = 'slunce';
+  uvodDal(st) {
+    const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, st?.text || '', ' ', tlacitkoCti(() => uvod, 'Přečíst'));
+    const tipy = OBJEKTY.filter((o) => o.stupen === st?.id);
+    return [
+      uvod,
+      h('div', { class: 'obloha-zajimavosti vesmir-tipy', role: 'group', 'aria-label': 'Co tu je' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.api.dalekohled(null) }, '🔭 Dalekohled'),
+        ...tipy.map((o) => h('button', { type: 'button', class: 'stitek', onclick: () => this.ukazDal(o.id) }, `${DRUHY[o.druh].split(' ')[0]} ${o.n}`))),
+    ];
+  }
+
+  kartaDal(id) {
+    const zpet = h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vybraneDal = null; this.vykresliPanel(); } }, '✕ Zavřít');
+    if (id === 'slunce') {
+      const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, 'Slunce je naše hvězda – úplně obyčejná, jen je nám ze všech nejblíž. Jeho světlo k nám letí 8 minut, z další nejbližší hvězdy přes 4 roky. Kolem něj obíhá osm planet.',
+        ' ', tlacitkoCti(() => uvod, 'Přečíst'));
+      return [uvod, h('div', { class: 'info-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.naStupen('soustava') }, '🪐 Do Sluneční soustavy'), zpet)];
+    }
+    const o = OBJEKTY.find((x) => x.id === id);
+    const z = o.o && this.oblohaData ? [...this.oblohaData.hvezdy, ...this.oblohaData.objekty].find((x) => x.n === o.o) : null;
+    const popis = o.popis || z?.popis || '';
+    const mlecna = o.id === 'mlecna';
+    const uvod = h('p', { class: 'dejiny-text vesmir-uvod' }, popis,
+      mlecna ? ' Jsme uvnitř – Slunce je asi v polovině cesty od středu ke kraji.' : ` Světlo odtud k nám letí ${textRoku(o.ly)}.`,
+      ' ', tlacitkoCti(() => uvod, 'Přečíst'));
+    return [
+      h('p', { class: 'obloha-druh' }, mlecna ? '🌌 naše Galaxie · tady jsme' : `${DRUHY[o.druh]} · ${textLet(o.ly)} od nás`),
+      uvod,
+      h('div', { class: 'info-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.api.dalekohled(this.cilDalekohledu(o)) }, '🔭 Podívej se dalekohledem'),
+        zpet),
+    ];
   }
 }
