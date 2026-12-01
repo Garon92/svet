@@ -1,8 +1,8 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d4e56bbe';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d4e56bbe';
-import { TREK, registrujTrek } from './dlazdice.js?v=d4e56bbe';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3bb945ff';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3bb945ff';
+import { TREK, registrujTrek } from './dlazdice.js?v=3bb945ff';
 
 export const PLANETY = {
   slunce: {

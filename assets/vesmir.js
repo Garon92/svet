@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d4e56bbe';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d4e56bbe';
-import { PLANETY } from './planety.js?v=d4e56bbe';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=d4e56bbe';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3bb945ff';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3bb945ff';
+import { PLANETY } from './planety.js?v=3bb945ff';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=3bb945ff';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -889,7 +889,9 @@ export class Vesmir {
     if (id === 'slunce') return Math.min(this.w, this.h) / (2 * 1.5);
     const t = udaje(id);
     if (SONDY.includes(t)) return this.sMin() * 2.5;
-    return Math.min(MESICE_PLANET.includes(t) ? Infinity : this.sMax() * 2, (0.18 * Math.min(this.w, this.h)) / t.R);
+    // Jupiter a Saturn menší, ať jsou kolem nich vidět i jejich měsíce.
+    const velikost = id === 'jupiter' || id === 'saturn' ? 0.085 : 0.18;
+    return Math.min(MESICE_PLANET.includes(t) ? Infinity : this.sMax() * 2, (velikost * Math.min(this.w, this.h)) / t.R);
   }
 
   vyber(id, { kamera = true, cti = true } = {}) {
