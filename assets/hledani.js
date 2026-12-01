@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=8abc5cf7';
+import { dataUrl } from './styl.js?v=4ae488c5';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -287,6 +287,20 @@ export class Hledani {
       this.cekani = setTimeout(() => this.hledej(), 70);
     });
     input.addEventListener('compositionend', () => input.dispatchEvent(new Event('input')));
+    // ✕ v poli: smaže text a nabídne naposledy hledané (na iPadu Safari vlastní křížek nemá).
+    const smazat = document.getElementById('hledat-smazat');
+    if (smazat) {
+      const ukaz = () => { smazat.hidden = !input.value || input.disabled; };
+      input.addEventListener('input', ukaz);
+      input.addEventListener('focus', ukaz);
+      input.addEventListener('blur', () => setTimeout(ukaz, 160));
+      smazat.addEventListener('pointerdown', (e) => e.preventDefault()); // pole neztratí fokus (nabídka se nezavře)
+      smazat.addEventListener('click', () => {
+        input.value = '';
+        input.focus();
+        input.dispatchEvent(new Event('input'));
+      });
+    }
     input.addEventListener('search', () => { if (!input.value) this.nabidka(true); });
     input.addEventListener('keydown', (e) => this.klavesy(e));
     // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).

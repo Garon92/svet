@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=8abc5cf7';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=8abc5cf7';
+import { h } from './dom.js?v=4ae488c5';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4ae488c5';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -173,8 +173,13 @@ export function otevriNavod() {
     ['🏫', 'Škola a tisk', 'Lekce podle učiva od 1. třídy, pracovní listy, slepé mapy a testy s klíčem na tisk.'],
     ['📴', 'Bez internetu', 'Přes „Uložit do zařízení“ funguje glóbus i v letadle. Fotky, rádia a počasí potřebují internet.'],
     ['🔐', 'Soukromí', 'Všechno se ukládá jen v tomto prohlížeči. Žádné účty, žádné reklamy, nic se neposílá na náš server.'],
+    // iPad krok za krokem (nejčastější otázky rodičů).
+    ['📱', 'Glóbus jako aplikace na iPadu', 'V Safari klepněte na Sdílet (čtvereček se šipkou) → „Přidat na plochu“. Glóbus se pak otevírá přes celou obrazovku jako aplikace.'],
+    ['🗣️', 'Český hlas na iPadu', 'Nastavení → Přístupnost → Mluvený obsah → Hlasy → Čeština. Stáhněte hlas (třeba Zuzana nebo Iveta, nejlépe „Vylepšený“) – glóbus pak čte hezčí češtinou.'],
+    ['🧷', 'Aby dítě neodběhlo z glóbu', 'Nastavení → Přístupnost → Řízený přístup → zapnout a nastavit kód. V glóbu pak třikrát stiskněte horní (boční) tlačítko → Start. Ukončí se zase třemi stisky a kódem.'],
+    ['🖨️', 'Tisk z iPadu', 'Slepé mapy a pracovní listy jsou PDF na A4. Otevřete PDF → Sdílet → Tisk (AirPrint). Mapa jde až ke krajům papíru – tiskárna si sama nechá malý okraj.'],
   ];
-  okno('navod-rodice', '👪 Jak glóbus používat – pro rodiče', 'Krátký průvodce v sedmi bodech.',
+  okno('navod-rodice', '👪 Jak glóbus používat – pro rodiče', 'Krátký průvodce – co umí a jak ho nastavit na iPadu.',
     ...body.map(([i, n, t]) => h('article', { class: 'deti-karta' }, h('h3', {}, `${i} ${n}`), h('p', {}, t))));
 }
 export const ZDROJE = [

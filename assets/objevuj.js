@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=8abc5cf7';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8abc5cf7';
+import { h } from './dom.js?v=4ae488c5';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4ae488c5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -207,22 +207,60 @@ export const OBJEVUJ = [
 /**
  * Obsah dialogu Objevuj.
  * @param {HTMLElement} el
- * @param {object} api – akce (klíč → funkce), zavri(), aktivni(klíč) → zapnuté vrstvy a režimy se označí
+ * @param {object} api – akce (klíč → funkce), zavri(), aktivni(klíč) → zapnuté vrstvy a režimy se označí,
+ *   vypni(klíč, jenZjistit) → zapnutou vrstvu druhé klepnutí na dlaždici vypne
  */
+const KLIC_POSLEDNI = 'globus-objevuj-posledni';
+const posledni = () => { try { return JSON.parse(localStorage.getItem(KLIC_POSLEDNI) || '[]'); } catch { return []; } };
+function zapisPosledni(klic) {
+  try { localStorage.setItem(KLIC_POSLEDNI, JSON.stringify([klic, ...posledni().filter((k) => k !== klic)].slice(0, 6))); } catch { /* plné úložiště */ }
+}
+const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 export function vykresliObjevuj(el, api) {
+  const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
+  const dlazdice = ([ikona, nazev, popis, klic]) => {
+    const zapnuto = api.aktivni?.(klic);
+    // Zapnutá vrstva: druhé klepnutí ji vypne (dřív šlo jen přes panel Vrstvy).
+    const vypnout = zapnuto && api.vypni?.(klic, true);
+    return h('button', {
+      type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}`, 'data-hledat': bezDiakritiky(`${nazev} ${popis}`),
+      onclick: () => { api.zavri(); zapisPosledni(klic); if (vypnout) api.vypni(klic); else api.akce[klic](); },
+    }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
+    h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : popis)));
+  };
+  const nedavne = posledni().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
+  const sekce = [...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []), ...OBJEVUJ];
+  const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null },
+    h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
+    h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));
+  // Hledání v dlaždicích (bez diakritiky): „sopky“, „vlajky“, „mars“…
+  const nic = h('p', { class: 'poznamka objevuj-nic', hidden: true }, 'Nic takového tu není – zkus jiné slovo.');
+  const hledat = h('input', {
+    type: 'search', class: 'objevuj-hledat', placeholder: '🔍 Hledej… třeba sopky, vlajky, Mars', 'aria-label': 'Hledat v Objevuj', autocomplete: 'off', enterkeyhint: 'search',
+    oninput: () => {
+      const q = bezDiakritiky(hledat.value.trim());
+      let celkem = 0;
+      for (const sek of telo.querySelectorAll('section')) {
+        let vSekci = 0;
+        for (const b of sek.querySelectorAll('.objevuj-dlazdice')) {
+          const ok = !q || b.dataset.hledat.includes(q);
+          b.hidden = !ok;
+          if (ok) vSekci += 1;
+        }
+        // Při hledání se „Naposledy“ schová – dlaždice by tam byly dvakrát.
+        sek.hidden = !vSekci || (!!q && sek.dataset.nedavne === '1');
+        if (!sek.hidden) celkem += vSekci;
+      }
+      nic.hidden = celkem > 0;
+    },
+  });
+  telo.prepend(h('div', { class: 'objevuj-hledani' }, hledat), nic);
   el.replaceChildren(
     h('div', { class: 'dialog-hlava' },
       h('div', {}, h('h2', {}, '🚀 Objevuj'), h('p', {}, 'Všechno, co tu jde dělat. Klepni a jde se na to.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
-    h('div', { class: 'objevuj-telo' }, ...OBJEVUJ.map((s) => h('section', {},
-      h('h3', {}, s.nazev, tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
-      h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([ikona, nazev, popis, klic]) => {
-        const zapnuto = api.aktivni?.(klic);
-        return h('button', {
-          type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}`, onclick: () => { api.zavri(); api.akce[klic](); },
-        }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
-        h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, popis)));
-      }))))));
+    telo);
 }
 
 // ------------------------------------------------------------ průvodce při první návštěvě

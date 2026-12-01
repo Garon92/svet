@@ -944,6 +944,81 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(!kontrola.length, `data jsou v pořádku:\n  ${kontrola.join('\n  ')}`);
 
+    krok('kvalita: 30 karet států bez „undefined/NaN/null“, obrázky s popisem, odkazy ven s noopener');
+    {
+      const kvalita = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const info = window.globus.kviz.api.info();
+        const ids = Object.keys(info).filter((id) => info[id].stat).sort();
+        const vzorek = ids.filter((_, i) => i % Math.max(1, Math.floor(ids.length / 30)) === 0).slice(0, 30);
+        const spatne = [];
+        for (const id of vzorek) {
+          window.globus.ukazStat(id);
+          await cekej(150);
+          const m = (document.querySelector('#info')?.textContent || '').match(/\b(undefined|NaN|null|\[object Object\])\b/);
+          if (m) spatne.push(`${id}: ${m[1]}`);
+        }
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return {
+          pocet: vzorek.length, spatne,
+          bezAlt: [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => `${i.className}|${i.src.slice(-40)}`).slice(0, 5),
+          odkazy: [...document.querySelectorAll('a[target="_blank"]')].filter((a) => !/noopener/.test(a.rel)).map((a) => a.href).slice(0, 5),
+        };
+      });
+      ocekavej(kvalita.pocet >= 25 && !kvalita.spatne.length, `karty států bez undefined/NaN/null (${JSON.stringify(kvalita.spatne)})`);
+      ocekavej(!kvalita.bezAlt.length, `obrázky bez alt (${kvalita.bezAlt.join(', ')})`);
+      ocekavej(!kvalita.odkazy.length, `odkazy ven bez rel=noopener (${kvalita.odkazy.join(', ')})`);
+    }
+
+    krok('ovládání: ✕ v hledání, hledání v Objevuj, Naposledy, vypnutí vrstvy z dlaždice, jezera');
+    {
+      // ✕ v hledacím poli: ukáže se s textem, smaže ho.
+      await page.fill('#hledat', 'fra');
+      const smazat = await page.evaluate(() => {
+        const tl = document.getElementById('hledat-smazat');
+        const pred = !tl.hidden;
+        tl.click();
+        return { pred, prazdne: document.getElementById('hledat').value === '', schovane: tl.hidden };
+      });
+      await page.evaluate(() => document.getElementById('hledat').blur());
+      ocekavej(smazat.pred && smazat.prazdne && smazat.schovane, `✕ v hledání (${JSON.stringify(smazat)})`);
+      // Jezera a nádrže (plochy) a Největší jezera (ikonky) jsou dvě různé vrstvy.
+      const jezera = await page.evaluate(() => {
+        const cb = document.getElementById('vrstva-jezera');
+        if (!cb.checked) cb.click();
+        const v = { plochy: window.globus.map.getLayoutProperty('jezera-plochy', 'visibility'), duplicitni: document.querySelectorAll('[id="vrstva-jezera"]').length };
+        cb.click();
+        return v;
+      });
+      ocekavej(jezera.plochy === 'visible' && jezera.duplicitni === 1, `vrstva Jezera a nádrže zapne plochy jezer (${JSON.stringify(jezera)})`);
+      // Objevuj: hledání, Naposledy, zapnutá vrstva se druhým klepnutím vypne.
+      await objevuj('Jezera světa');
+      await cekejNa(page, 'jezera světa zapnutá', () => document.getElementById('vrstva-jezeraSveta')?.checked);
+      const obj = await page.evaluate(async () => {
+        document.getElementById('objevuj-tlacitko').click();
+        await new Promise((r) => setTimeout(r, 200));
+        const d = document.getElementById('objevuj');
+        const v = { naposledy: d.querySelector('section[data-nedavne="1"] h3')?.textContent || '' };
+        const tile = [...d.querySelectorAll('section:not([data-nedavne]) .objevuj-dlazdice')].find((b) => /Jezera světa/.test(b.textContent));
+        v.napoveda = tile?.querySelector('small')?.textContent;
+        const hledat = d.querySelector('.objevuj-hledat');
+        hledat.value = 'sopky';
+        hledat.dispatchEvent(new Event('input'));
+        v.viditelne = [...d.querySelectorAll('.objevuj-dlazdice')].filter((b) => !b.hidden && b.offsetParent).map((b) => b.querySelector('strong').textContent);
+        hledat.value = 'xyzxyz';
+        hledat.dispatchEvent(new Event('input'));
+        v.nic = !d.querySelector('.objevuj-nic').hidden;
+        hledat.value = '';
+        hledat.dispatchEvent(new Event('input'));
+        tile.click();
+        await new Promise((r) => setTimeout(r, 200));
+        v.vypnuto = !document.getElementById('vrstva-jezeraSveta').checked;
+        return v;
+      });
+      ocekavej(/Naposledy/.test(obj.naposledy) && /vypneš/.test(obj.napoveda || '') && obj.viditelne.some((n) => /sop/i.test(n)) && obj.viditelne.length < 10
+        && obj.nic && obj.vypnuto, `Objevuj: Naposledy, hledání a vypnutí vrstvy (${JSON.stringify(obj)})`);
+    }
+
     krok('karta státu: V minulosti a Dnes je tu; legenda na mapě');
     await page.evaluate(() => window.globus.ukazStat?.('CZE'));
     await page.waitForSelector('#info:not([hidden]) details.minulost', { timeout: 30_000 });
@@ -2962,7 +3037,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.akce.mujPrehled());
       await cekejNa(page, 'můj přehled', () => document.querySelector('dialog#prehled-cteni[open] .kalendar-aktivity'));
       await page.evaluate(() => window.globus.akce.navodRodice());
-      await cekejNa(page, 'návod pro rodiče', () => document.querySelectorAll('dialog#navod-rodice[open] .deti-karta').length === 7);
+      await cekejNa(page, 'návod pro rodiče', () => document.querySelectorAll('dialog#navod-rodice[open] .deti-karta').length === 11);
       await page.evaluate(() => window.globus.akce.zdroje());
       await cekejNa(page, 'zdroje a licence', () => document.querySelectorAll('dialog#zdroje-licence[open] dt').length >= 8);
       await page.evaluate(() => {

@@ -1027,6 +1027,12 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .hledat-hlasem.posloucha { background: rgba(255, 91, 91, 0.25); animation: posloucha 1.2s ease-in-out infinite; }
 @keyframes posloucha { 50% { box-shadow: 0 0 0 6px rgba(255, 91, 91, 0.25); } }
 .hledani:has(.hledat-hlasem:not([hidden])) #hledat { padding-right: 44px; }
+.hledat-smazat { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--text-tlumeny); font-size: calc(15px * var(--pismo)); line-height: 1; }
+.hledat-smazat:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+.hledani:has(.hledat-hlasem:not([hidden])) .hledat-smazat { right: 41px; }
+.hledani:has(.hledat-smazat:not([hidden])) #hledat { padding-right: 44px; }
+.hledani:has(.hledat-smazat:not([hidden])):has(.hledat-hlasem:not([hidden])) #hledat { padding-right: 80px; }
 #hledat:disabled ~ .hledat-hlasem { display: none; }
 @media (pointer: coarse) { .hledat-hlasem { width: 40px; height: 40px; right: 2px; } }
 /* 10) Na počítači čísla 1–4 u odpovědí (dají se zmáčknout na klávesnici). */
@@ -2033,3 +2039,9 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
 }
+/* Objevuj: hledání v dlaždicích (nahoře, přichycené) a řádek „Naposledy“. */
+.objevuj-hledani { position: sticky; top: -4px; z-index: 2; padding: 6px 0 4px; background: var(--panel-plny); }
+.objevuj-hledat { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); padding: 0 12px; font-size: calc(15px * var(--pismo)); color: var(--text); }
+.objevuj-hledat:focus { outline: none; border-color: var(--akcent); }
+.objevuj-telo section[hidden], .objevuj-dlazdice[hidden], .objevuj-nic[hidden] { display: none; }
+.objevuj-nic { margin: 8px 0; }

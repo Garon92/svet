@@ -374,6 +374,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Bez internetu je u názvu 📴 a když se satelitní nebo jiná podkladová mapa nenačítá, glóbus sám přepne na politickou.
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
+- **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
+  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
   🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou iPadech) – pozdravy
   a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
