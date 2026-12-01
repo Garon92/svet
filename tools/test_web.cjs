@@ -2798,15 +2798,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
       await objevuj11('Výš nebo níž?');
       await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 30_000 });
+      // Karta nese svou hodnotu (rozloha, obyvatelé, hora nebo obyvatelé města) – správná je ta větší.
       const vys = await page.evaluate(() => {
-        const info = window.globus.kviz.api.info();
-        const vl = document.getElementById('minihry').dataset.vlastnost;
-        const hodnota = (id) => (vl === 'rozloha' ? info[id].rozloha : vl === 'obyvatel' ? info[id].obyvatel : info[id].vrchol?.vyska);
         const karty = [...document.querySelectorAll('#minihry .minihra-karta')];
-        karty.sort((a, b) => hodnota(b.dataset.id) - hodnota(a.dataset.id))[0].click();
+        karty.sort((a, b) => Number(b.dataset.hodnota) - Number(a.dataset.hodnota))[0].click();
         return document.querySelector('#minihry .kviz-zprava').textContent;
       });
       ocekavej(/Správně/.test(vys), `výš nebo níž (${vys})`);
+      // Kolo se dvěma městy (vynucené první náhodou < 0,35): u města je i stát, správně je to lidnatější.
+      const mesto = await page.evaluate(async () => {
+        const data = window.globus.hry.api.data;
+        await data('mesta.json');
+        const puvodni = Math.random;
+        let prvni = true;
+        Math.random = () => { if (prvni) { prvni = false; return 0.1; } return puvodni(); };
+        try {
+          await window.globus.minihry.vysNiz({ info: window.globus.kviz.api.info(), data });
+        } finally {
+          Math.random = puvodni;
+        }
+        const d = document.getElementById('minihry');
+        const v = { vl: d.dataset.vlastnost, maly: d.querySelectorAll('.minihra-karta .minihra-maly').length, otazka: d.querySelector('.minihra-otazka')?.textContent };
+        [...d.querySelectorAll('.minihra-karta')].sort((a, b) => Number(b.dataset.hodnota) - Number(a.dataset.hodnota))[0].click();
+        v.zprava = d.querySelector('.kviz-zprava').textContent;
+        return v;
+      });
+      ocekavej(mesto.vl === 'mesto' && mesto.maly === 2 && /Které město/.test(mesto.otazka || '') && /Správně/.test(mesto.zprava), `výš nebo níž: města (${JSON.stringify(mesto)})`);
 
       // Kdo jsem?: jedna nápověda, špatná odpověď odkryje další (pak 5 b.), napoprvé 6 b.; po 5 kolech 29 z 30.
       await objevuj11('Kdo jsem?');

@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka, Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=2aa8f86d';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=2aa8f86d';
-import { oslava, zvuk } from './efekty.js?v=2aa8f86d';
+import { h } from './dom.js?v=875811e3';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=875811e3';
+import { oslava, zvuk } from './efekty.js?v=875811e3';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -45,24 +45,50 @@ const VLASTNOSTI = [
   ['obyvatel', 'má víc obyvatel', (s) => s.obyvatel, (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`],
   ['hora', 'má vyšší nejvyšší horu', (s) => s.vrchol?.vyska, (v) => `${cislo.format(v)} m`],
 ];
-export function vysNiz({ info }) {
+export async function vysNiz({ info, data }) {
   const g = ++generace;
   const pool = staty(info, 2e6).filter((s) => s.rozloha && s.vrchol?.vyska);
+  // Velká města (s okolím, přes milion lidí) – asi třetina kol porovná dvě města.
+  let mesta = [];
+  try {
+    mesta = ((await data?.('mesta.json'))?.features || []).map((f) => f.properties).filter((p) => p.pop >= 1e6 && info[p.id]);
+  } catch { /* bez měst jen státy */ }
+  if (g !== generace) return;
   let serie = 0;
   let nejlepsi = Number((() => { try { return localStorage.getItem('globus-vysniz'); } catch { return 0; } })()) || 0;
   const kolo = () => {
-    const [vl, otazka, hodnota, text] = nahodne(VLASTNOSTI);
-    let [a, b] = zamichej(pool).slice(0, 2);
-    if (hodnota(a) === hodnota(b)) [a, b] = zamichej(pool).slice(0, 2);
+    let vl;
+    let otazka;
+    let polozky;
+    let text;
+    if (mesta.length > 10 && Math.random() < 0.35) {
+      // Dvě města, která se liší aspoň o desetinu – ať je odpověď jasná.
+      let a;
+      let b;
+      do { [a, b] = zamichej(mesta).slice(0, 2); } while (Math.max(a.pop, b.pop) < Math.min(a.pop, b.pop) * 1.1);
+      vl = 'mesto';
+      otazka = 'má víc obyvatel (i s okolím)';
+      text = (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`;
+      polozky = [a, b].map((m) => ({ id: `m${m.mid}`, name: m.name, maly: info[m.id].name, iso2: info[m.id].iso2, hodnota: m.pop }));
+    } else {
+      const [vlastnost, ot, hodnota, txt] = nahodne(VLASTNOSTI);
+      let [a, b] = zamichej(pool).slice(0, 2);
+      if (hodnota(a) === hodnota(b)) [a, b] = zamichej(pool).slice(0, 2);
+      vl = vlastnost;
+      otazka = ot;
+      text = txt;
+      polozky = [a, b].map((s) => ({ id: s.id, name: s.name, iso2: s.iso2, hodnota: hodnota(s) }));
+    }
+    const [a, b] = polozky;
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
-    const karta = (s) => h('button', {
-      type: 'button', class: 'minihra-karta', 'data-id': s.id, onclick: () => {
-        const ok = hodnota(s) >= hodnota(s === a ? b : a);
+    const karta = (x) => h('button', {
+      type: 'button', class: 'minihra-karta', 'data-id': x.id, 'data-hodnota': String(x.hodnota), onclick: () => {
+        const ok = x.hodnota >= (x === a ? b : a).hodnota;
         for (const el of okno.querySelectorAll('.minihra-karta')) {
           el.disabled = true;
-          const x = el.dataset.id === a.id ? a : b;
-          el.append(h('small', {}, text(hodnota(x))));
-          el.classList.add(hodnota(x) >= hodnota(x === a ? b : a) ? 'spravne' : 'spatne');
+          const y = el.dataset.id === a.id ? a : b;
+          el.append(h('small', {}, text(y.hodnota)));
+          el.classList.add(y.hodnota >= (y === a ? b : a).hodnota ? 'spravne' : 'spatne');
         }
         if (ok) {
           serie += 1;
@@ -77,9 +103,10 @@ export function vysNiz({ info }) {
           serie = 0;
         }
       },
-    }, vlajka(s), h('strong', {}, s.name));
-    obrazovka('⬆️ Výš nebo níž?', `Který stát ${otazka}? Kolik správně za sebou dáš? (rekord ${nejlepsi})`,
-      h('p', { class: 'minihra-otazka' }, `Který ${otazka}?`), h('div', { class: 'minihra-dve' }, karta(a), h('span', { class: 'minihra-vs' }, 'nebo'), karta(b)), zprava);
+    }, vlajka(x), h('strong', {}, x.name), x.maly ? h('small', { class: 'minihra-maly' }, x.maly) : null);
+    const ktery = vl === 'mesto' ? 'Které město' : 'Který stát';
+    obrazovka('⬆️ Výš nebo níž?', `Který stát je větší, lidnatější, má vyšší horu – a které město má víc lidí? Kolik správně za sebou dáš? (rekord ${nejlepsi})`,
+      h('p', { class: 'minihra-otazka' }, `${ktery} ${otazka}?`), h('div', { class: 'minihra-dve' }, karta(a), h('span', { class: 'minihra-vs' }, 'nebo'), karta(b)), zprava);
     okno.dataset.vlastnost = vl;
   };
   kolo();

@@ -66,7 +66,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
   (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
   řekne místním jazykem** (i nahlas).
-- **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
+- **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (státy i velká města, série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
   🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka**, 📏 **seřaď státy podle velikosti**
   a 📐 **odhadni vzdálenost** z Prahy. Kvízy **🔊 zvuky zvířat** a **📸 hlavní města podle fotky**, v režimu Poznej
   **15 sekund na otázku** a **klávesy 1–4**; **🌍 stát dne** a pexeso **obrys státu + název**.

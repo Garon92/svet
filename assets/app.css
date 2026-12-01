@@ -373,6 +373,7 @@ body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.4
 .kdojsem-dalsi { margin-bottom: 8px; }
 .kolo-ikona { display: block; font-size: 26px; line-height: 30px; text-align: center; }
 .kolo-druh { justify-content: center; margin-bottom: 8px; }
+.minihra-karta .minihra-maly { display: block; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); font-weight: 600; }
 .nepatri-karta { display: flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: left; }
 .nepatri-karta img.vlajka { width: 34px; height: auto; border-radius: 3px; flex: none; }
 .kviz-moznost.vyrazena { opacity: 0.22; text-decoration: line-through; }
