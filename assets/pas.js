@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=a1684899';
+import { h } from './dom.js?v=ae899ede';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -13,6 +13,11 @@ const ODZNAKY = [
   { id: 'prvni', ikona: '🎫', nazev: 'První razítko', popis: 'Objev první stát – stačí otevřít jeho kartu.', splneno: (s) => s.staty >= 1, postup: (s) => [s.staty, 1] },
   { id: 'cestovatel', ikona: '🧳', nazev: 'Cestovatel', popis: 'Objev 10 států.', splneno: (s) => s.staty >= 10, postup: (s) => [s.staty, 10] },
   { id: 'pul-sveta', ikona: '🌍', nazev: 'Půl světa', popis: 'Objev polovinu všech států světa.', splneno: (s) => s.staty >= s.celkem / 2, postup: (s) => [s.staty, Math.ceil(s.celkem / 2)] },
+  {
+    id: 'vsechny-svetadily', ikona: '🥇', nazev: 'Na všech světadílech', popis: 'Objev aspoň jeden stát na každém obydleném světadílu (6).',
+    splneno: (s) => ['evropa', 'asie', 'afrika', 'severni_amerika', 'jizni_amerika', 'oceanie'].every((k) => (s.kont[k]?.objeveno || 0) > 0),
+    postup: (s) => [['evropa', 'asie', 'afrika', 'severni_amerika', 'jizni_amerika', 'oceanie'].filter((k) => (s.kont[k]?.objeveno || 0) > 0).length, 6],
+  },
   { id: 'cely-svet', ikona: '🏆', nazev: 'Celý svět', popis: 'Objev všechny státy světa.', splneno: (s) => s.celkem > 0 && s.staty >= s.celkem, postup: (s) => [s.staty, s.celkem] },
   ...Object.entries(KONTINENTY).map(([k, [nazev, ikona]]) => ({
     id: `kont-${k}`, ikona, nazev: `Znalec: ${nazev}`, popis: `Objev všechny státy – ${nazev}.`,
@@ -114,6 +119,8 @@ export class Pas {
       objev: Object.fromEntries(Object.entries(this.d.objev || {}).map(([k, v]) => [k, Object.keys(v).length])),
     };
   }
+
+  pocetOdznaku() { return ODZNAKY.filter((o) => this.d.odznaky[o.id]).length; }
 
   // Zkontroluje odznaky a nové oznámí (jen když už jsou načtená data o státech).
   zkontroluj() {

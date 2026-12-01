@@ -1,0 +1,88 @@
+// Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
+// a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
+import { h } from './dom.js?v=ae899ede';
+
+const KLIC = 'globus-avatar';
+export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];
+export const nastaveni = () => { try { return { ikona: '🧒', zap: false, ...JSON.parse(localStorage.getItem(KLIC) || '{}') }; } catch { return { ikona: '🧒', zap: false }; } };
+const uloz = (n) => { try { localStorage.setItem(KLIC, JSON.stringify(n)); } catch { /* soukromé okno */ } };
+
+/** api: { maplibregl, map, data(soubor), bezAnimaci() } */
+export function vytvorAvatar(api) {
+  let marker = null;
+  let bod = null;
+  let let_ = 0;
+  const prvek = () => h('div', { class: 'avatar-na-globu', 'aria-hidden': 'true' }, h('span', {}, nastaveni().ikona));
+  const zobraz = (b) => {
+    bod = b;
+    if (!marker) marker = new api.maplibregl.Marker({ element: prvek(), anchor: 'bottom' }).setLngLat(b).addTo(api.map);
+    else marker.setLngLat(b);
+  };
+  const hlavniMesto = async (id) => {
+    const m = await api.data('mesta.json');
+    const f = m.features.find((x) => x.properties.id === id && x.properties.typ === 'hl') || m.features.find((x) => x.properties.id === id);
+    return f?.geometry.coordinates || null;
+  };
+  return {
+    get bod() { return bod; },
+    /** Zapne/vypne postavičku; začne na `start` (bod) nebo v Praze. */
+    nastav(zap, start = null) {
+      const n = nastaveni();
+      uloz({ ...n, zap });
+      if (!zap) { let_ += 1; marker?.remove(); marker = null; return; }
+      zobraz(start || bod || [14.42, 50.09]);
+    },
+    zmenIkonu(ikona) {
+      uloz({ ...nastaveni(), ikona });
+      if (marker) marker.getElement().firstChild.textContent = ikona;
+    },
+    /** Přeletí do hlavního města státu `id` (po velkém kruhu – stačí přímka v souřadnicích, je to krátká animace). */
+    async presun(id) {
+      if (!nastaveni().zap) return;
+      const cil = await hlavniMesto(id);
+      if (!cil) return;
+      if (!marker || api.bezAnimaci()) { zobraz(cil); return; }
+      const [a, b] = [bod, cil];
+      const dl = ((b[0] - a[0] + 540) % 360) - 180; // kratší cesta přes 180. poledník
+      const muj = ++let_;
+      const start = performance.now();
+      const krok = (t) => {
+        if (muj !== let_ || !marker) return;
+        const k = Math.min(1, (t - start) / 1400);
+        const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        marker.setLngLat([a[0] + dl * e, a[1] + (b[1] - a[1]) * e]);
+        marker.getElement().classList.toggle('leti', k < 1);
+        if (k < 1) requestAnimationFrame(krok);
+        else bod = cil;
+      };
+      requestAnimationFrame(krok);
+    },
+  };
+}
+
+/** Okno s výběrem postavičky a vypínačem. */
+export function otevriVyber({ avatar, onZap }) {
+  let d = document.getElementById('avatar-vyber');
+  if (!d) {
+    d = h('dialog', { id: 'avatar-vyber', class: 'dialog dialog-nastroj', 'aria-labelledby': 'avatar-nadpis' });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  const vykresli = () => {
+    const n = nastaveni();
+    d.replaceChildren(
+      h('div', { class: 'dialog-hlava' },
+        h('div', {}, h('h2', { id: 'avatar-nadpis' }, '🧳 Můj cestovatel na glóbu'), h('p', {}, 'Vyber si postavičku. Stojí tam, kde jsi byl naposledy, a přeletí s tebou do každého státu, který otevřeš.')),
+        h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+      h('div', { class: 'nastroj-obsah' },
+        h('div', { class: 'avatar-ikony', role: 'radiogroup', 'aria-label': 'Postavička' }, ...IKONY.map((ik) => h('button', {
+          type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik),
+          onclick: () => { avatar.zmenIkonu(ik); vykresli(); },
+        }, ik))),
+        h('label', { class: 'napoveda-prepinac' },
+          h('input', { type: 'checkbox', checked: n.zap, onchange: (e) => { onZap(e.target.checked); vykresli(); } }),
+          h('span', {}, 'Ukazovat cestovatele na glóbu'))));
+  };
+  vykresli();
+  if (!d.open) d.showModal();
+}

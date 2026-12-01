@@ -46,10 +46,40 @@ def main():
     index = ROOT / 'index.html'
     text = index.read_text()
     novy = re.sub(r'(assets/app\.(?:js|css)|data/[\w-]+\.json)(\?v=[0-9a-f]+)?(")', lambda m: f'{m[1]}?v={v}{m[3]}', text)
+    novy = predcteni_modulu(novy, v)
     if novy != text:
         index.write_text(novy)
     service_worker(v)
     print(f'Verze souborů: {v}')
+
+
+def staticke_moduly():
+    """Moduly, které app.js potřebuje hned (statické importy, i nepřímé) – v pořadí, jak na sobě závisí."""
+    videno, poradi = set(), []
+
+    def projdi(soubor):
+        if soubor in videno:
+            return
+        videno.add(soubor)
+        for m in re.finditer(r"^import [^;]*? from '\./([\w-]+\.js)\?v=", (ASSETS / soubor).read_text(), re.M):
+            projdi(m.group(1))
+        poradi.append(soubor)
+
+    projdi('app.js')
+    poradi.remove('app.js')
+    return poradi
+
+
+def predcteni_modulu(text, v):
+    """<link rel="modulepreload"> pro moduly ze startu – prohlížeč je stáhne hned, souběžně s app.js
+    (jinak by je objevoval postupně, import po importu)."""
+    radky = ''.join(f'  <link rel="modulepreload" href="assets/{m}?v={v}">\n' for m in staticke_moduly())
+    blok = f'  <!-- moduly ze startu: začátek (doplňuje tools/verze.py) -->\n{radky}  <!-- moduly ze startu: konec -->\n'
+    if '<!-- moduly ze startu: začátek' in text:
+        return re.sub(r'  <!-- moduly ze startu: začátek.*?<!-- moduly ze startu: konec -->\n', lambda m: blok, text, flags=re.S)
+    kotva = '  <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">\n'
+    assert kotva in text, 'index.html: chybí modulepreload MapLibre'
+    return text.replace(kotva, kotva + blok)
 
 
 # Základ = to, co web potřebuje hned po startu (uloží se při instalaci service workeru).

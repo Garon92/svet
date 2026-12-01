@@ -9,7 +9,7 @@ const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-den',
   'globus-hry', 'globus-lekce', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-souboj-tipy', 'globus-vek',
   'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita',
-  'globus-pozorovani', 'globus-karticky'];
+  'globus-pozorovani', 'globus-karticky', 'globus-cile', 'globus-odmena', 'globus-pexeso', 'globus-avatar', 'globus-poklad'];
 const KLIC_PROFILY = 'globus-profily';
 export const IKONY_PROFILU = ['🦊', '🐻', '🐼', '🦁', '🐸', '🐵', '🦄', '🐙', '🐧', '🐢', '🚀', '⚽'];
 
@@ -75,7 +75,13 @@ export const TEMATA_SKRYTI = {
   strasidelne: { nazev: 'Strašidelné pověsti (Drákula, Bílá paní, Golem)', akce: [], vrstvy: [] },
   ohrozena: { nazev: 'Ohrožená zvířata (smutné příběhy)', akce: ['ohrozena'], vrstvy: ['ohrozena'] },
   valky: { nazev: 'Války a dobývání (mapy minulosti, Souboj o mapu)', akce: ['dejiny', 'souboj', 'dvaIpady'], vrstvy: ['dejiny'] },
-  internet: { nazev: 'Věci z internetu (rádia, fotky, Wikipedie)', akce: ['radia', 'radiohra', 'dvaIpady', 'vesmirnyKalendar'], vrstvy: ['radia', 'commons', 'inat', 'wiki'] },
+  hry: {
+    nazev: 'Hry a souboje (jen učení: zůstanou lekce, výpravy a kvízy)',
+    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
+      'cestovatel', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad'],
+    vrstvy: [],
+  },
+  internet: { nazev: 'Věci z internetu (rádia, fotky, Wikipedie)', akce: ['radia', 'radiohra', 'dvaIpady', 'vesmirnyKalendar', 'fotkaDne', 'pocasiDoma'], vrstvy: ['radia', 'commons', 'inat', 'wiki'] },
 };
 const KLIC_SKRYT = 'globus-skryt';
 export const skrytaTemata = () => cti(KLIC_SKRYT, {});

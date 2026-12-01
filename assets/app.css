@@ -1849,3 +1849,40 @@ body.p-svetle .panel, body.p-svetle dialog { background: rgba(255, 255, 255, 0.9
 dialog.lupa { max-width: min(94vw, 900px); padding: 10px; text-align: center; }
 dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; background: #fff; }
 .offline-odznak { margin-left: 6px; font-size: 14px; }
+
+/* ------------------------------------------------------------------ pro rodiče 2 (dávka 14) */
+.cil-radek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.cil-pole { width: 4.5em; }
+.cil-pokrok { display: inline-block; width: 90px; height: 8px; border-radius: 4px; background: var(--panel-svetly); overflow: hidden; }
+.cil-pokrok span { display: block; height: 100%; background: var(--zelena); }
+.odmena-radek { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(255, 207, 90, 0.14); font-weight: 700; }
+.vlastni-formular { display: grid; gap: 6px; margin: 8px 0; }
+.vlastni-otazky li { margin-bottom: 4px; }
+.zaloha-nahrat { position: relative; overflow: hidden; }
+.zaloha-nahrat input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ------------------------------------------------------------------ technika (dávka 15) */
+.chyba-webgl h2 { margin: 4px 0; }
+.chyba-webgl-ikona { font-size: 56px; margin: 0; }
+.chyba-webgl .tlacitko-start { justify-self: center; margin-top: 10px; }
+.nova-verze { margin-left: 8px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--zluta); background: rgba(255, 207, 90, 0.16); color: var(--zluta); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pexeso-rozehrane { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+
+/* ------------------------------------------------------------------ pro radost (dávka 16) */
+.nacitani-fakt { display: block; margin-top: 4px; font-size: 13px; opacity: 0.85; font-weight: 400; }
+.hadanka-otazka { font-size: calc(19px * var(--pismo)); font-weight: 700; line-height: 1.5; }
+.hadanka-odpoved { font-size: calc(24px * var(--pismo)); font-weight: 800; color: var(--zluta); }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.album-vlajka { margin: 0; display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 11px; }
+.album-vlajka img { width: 64px; height: 43px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transform: rotate(-3deg); }
+.album-vlajka.chybi span { display: grid; place-items: center; width: 64px; height: 43px; border-radius: 6px; border: 2px dashed var(--cara); color: var(--text-tlumeny); font-weight: 800; }
+.fotka-dne { max-width: 100%; max-height: 60vh; border-radius: 12px; display: block; margin: 0 auto 8px; }
+.kuba { display: flex; align-items: center; gap: 12px; }
+.kuba-papousek { font-size: 54px; animation: kuba-houpe 2.4s ease-in-out infinite; }
+.kuba-tip { font-size: calc(17px * var(--pismo)); line-height: 1.5; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--panel-svetly); }
+@keyframes kuba-houpe { 50% { transform: rotate(-8deg); } }
+.avatar-na-globu { font-size: 30px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+.avatar-na-globu.leti span { display: inline-block; transform: translateY(-10px) scale(1.15); transition: transform 0.3s; }
+.avatar-ikony { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.avatar-ikona { font-size: 30px; width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--cara); background: var(--panel-svetly); cursor: pointer; }
+.avatar-ikona.vybrana { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); }

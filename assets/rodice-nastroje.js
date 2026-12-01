@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=a1684899';
-import { mluv } from './hlas.js?v=a1684899';
+import { h } from './dom.js?v=ae899ede';
+import { mluv } from './hlas.js?v=ae899ede';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=a1684899';
+} from './rodice-zaklad.js?v=ae899ede';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -194,6 +194,8 @@ const KATEGORIE = [
   ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra']],
   ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔭 Deník pozorování oblohy', ['globus-pozorovani']], ['🔎 Naposledy hledané', ['globus-hledano']],
   ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],
+  ['🗂️ Kartičky hlavních měst', ['globus-karticky']], ['🎯 Cíle, odměna a vlastní otázky', ['globus-cile', 'globus-odmena', 'globus-vlastni-otazky']],
+  ['⚙️ Nastavení rodičů (hodiny, start, přístupnost)', ['globus-hodiny', 'globus-start', 'globus-pristupnost']], ['🌍 Poslední pohled a rozehrané pexeso', ['globus-pohled', 'globus-pexeso']], ['🧳 Cestovatel na glóbu a poklad', ['globus-avatar', 'globus-poklad']],
 ];
 export function otevriSoukromi() {
   let d = document.getElementById('soukromi');

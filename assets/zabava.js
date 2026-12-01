@@ -1,0 +1,135 @@
+// Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
+// papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
+import { h } from './dom.js?v=ae899ede';
+import { mluv } from './hlas.js?v=ae899ede';
+import { oslava, zvuk } from './efekty.js?v=ae899ede';
+
+const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+function okno(id, nadpis, popis, ...obsah) {
+  let d = document.getElementById(id);
+  if (!d) {
+    d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),
+    h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))), h('div', { class: 'nastroj-obsah' }, ...obsah));
+  if (!d.open) d.showModal();
+  return d;
+}
+
+// ------------------------------------------------------------------ hádanka dne
+// [hádanka, odpověď, stát (pro „Ukaž na glóbu“) | null]
+export const HADANKY = [
+  ['Mám tvar boty a kopu do míče jménem Sicílie. Kdo jsem?', 'Itálie', 'ITA'], ['Jsem nejvyšší na světě, ale nemám nohy. Co jsem?', 'Mount Everest', 'NPL'],
+  ['Teču přes jedenáct států a začínám ve Viktoriině jezeře. Kdo jsem?', 'Nil', 'EGY'], ['Jsem největší ostrov, ale skoro celý jsem bílý. Kdo jsem?', 'Grónsko', 'GRL'],
+  ['Mám javorový list na vlajce. Kdo jsem?', 'Kanada', 'CAN'], ['Jsem stát i světadíl zároveň a skáčou po mně klokani. Kdo jsem?', 'Austrálie', 'AUS'],
+  ['Moje hlavní město má Eiffelovu věž. Kdo jsem?', 'Francie', 'FRA'], ['Mám na vlajce slunce a moje hlavní město je Tokio. Kdo jsem?', 'Japonsko', 'JPN'],
+  ['Jsem nejmenší stát světa a bydlí ve mně papež. Kdo jsem?', 'Vatikán', 'VAT'], ['Mám tisíce jezer a vymyslela jsem saunu. Kdo jsem?', 'Finsko', 'FIN'],
+  ['Mám pyramidy a řeku Nil. Kdo jsem?', 'Egypt', 'EGY'], ['Jsem nejsušší místo na Zemi a ležím v Chile. Co jsem?', 'poušť Atacama', 'CHL'],
+  ['Mám 365 ostrovů jako dní v roce? Ne, mám jich přes 17 000! Kdo jsem?', 'Indonésie', 'IDN'], ['Jsem nejhlubší jezero a zamrzám na zimu. Kdo jsem?', 'Bajkal', 'RUS'],
+  ['Máme dvouocasého lva ve znaku a Sněžku. Kdo jsme?', 'Česko', 'CZE'], ['Moje vlajka má hvězdy a pruhy. Kdo jsem?', 'Spojené státy americké', 'USA'],
+  ['Jsem ostrov ohně a ledu – mám sopky i ledovce. Kdo jsem?', 'Island', 'ISL'], ['Ve mně žijí pandy a mám Velkou zeď. Kdo jsem?', 'Čína', 'CHN'],
+  ['Mám nejvíc obyvatel na světě a slavím svátek světel Diválí. Kdo jsem?', 'Indie', 'IND'], ['Jsem největší stát světa. Kdo jsem?', 'Rusko', 'RUS'],
+  ['Mám Amazonku a karneval v Riu. Kdo jsem?', 'Brazílie', 'BRA'], ['Tečou ze mě řeky do tří moří a mám 14 krajů. Kdo jsem?', 'Česko', 'CZE'],
+  ['Jsem sopka a vybuchla jsem na Pompeje. Kdo jsem?', 'Vesuv', 'ITA'], ['Jsem nejvyšší hora Afriky a mám sníh skoro na rovníku. Kdo jsem?', 'Kilimandžáro', 'TZA'],
+  ['Mám fjordy a polární záři. Kdo jsem?', 'Norsko', 'NOR'], ['Jsem království s Big Benem. Kdo jsem?', 'Spojené království', 'GBR'],
+  ['Mám tulipány a větrné mlýny. Kdo jsem?', 'Nizozemsko', 'NLD'], ['Jsem poloostrov s flamencem a paellou. Kdo jsem?', 'Španělsko', 'ESP'],
+  ['Mám tacos a sopku Popocatépetl. Kdo jsem?', 'Mexiko', 'MEX'], ['Jsem modrá planeta a žiješ na mně. Kdo jsem?', 'Země', null],
+];
+export const hadankaDne = (d = new Date()) => HADANKY[denCislo(d) % HADANKY.length];
+export function otevriHadanku(api) {
+  const [q, a, stat] = hadankaDne();
+  const odpoved = h('p', { class: 'hadanka-odpoved', hidden: true }, `👉 ${a}`);
+  okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', h('p', { class: 'hadanka-otazka' }, q), odpoved,
+    h('div', { class: 'kviz-tlacitka' },
+      h('button', { type: 'button', class: 'tlacitko-start', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, '👀 Ukaž odpověď'),
+      stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { document.getElementById('hadanka').close(); api.ukazStat?.(stat); } }, '🌍 Ukaž na glóbu') : null));
+  mluv(q);
+}
+
+// ------------------------------------------------------------------ album vlajek
+export function otevriAlbum({ info, objevene }) {
+  const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2).sort((a, b) => a[1].name.localeCompare(b[1].name, 'cs'));
+  const mam = staty.filter(([id]) => objevene[id]).length;
+  okno('album-vlajek', '🏳️ Album vlajek', `Máš ${mam} z ${staty.length} vlajek. Vlajka se nalepí, když otevřeš kartu státu.`,
+    h('div', { class: 'album' }, ...staty.map(([id, s]) => (objevene[id]
+      ? h('figure', { class: 'album-vlajka' }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('figcaption', {}, s.name))
+      : h('figure', { class: 'album-vlajka chybi', title: 'Ještě nemáš' }, h('span', { 'aria-hidden': 'true' }, '?'), h('figcaption', {}, '…'))))));
+}
+
+// ------------------------------------------------------------------ počasí doma
+const KODY = { 0: '☀️ jasno', 1: '🌤️ skoro jasno', 2: '⛅ polojasno', 3: '☁️ zataženo', 45: '🌫️ mlha', 48: '🌫️ mlha', 51: '🌦️ mrholení', 61: '🌧️ déšť', 63: '🌧️ déšť', 65: '🌧️ silný déšť',
+  71: '🌨️ sněžení', 73: '🌨️ sněžení', 75: '❄️ hustě sněží', 80: '🌦️ přeháňky', 95: '⛈️ bouřka' };
+export async function pocasiDoma(bod) {
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${bod[1].toFixed(2)}&longitude=${bod[0].toFixed(2)}&current=temperature_2m,weather_code&timezone=auto`);
+  if (!r.ok) throw new Error('Open-Meteo');
+  const d = await r.json();
+  return { teplota: Math.round(d.current.temperature_2m), popis: KODY[d.current.weather_code] || '🌡️' };
+}
+
+// ------------------------------------------------------------------ papoušek Kuba s tipy
+export const TIPY = ['Zkus Objevuj → Stát dne – každý den jiný stát!', 'Dvěma prsty glóbus přiblížíš, jedním otočíš.', 'Oddal glóbus úplně a poletíš do vesmíru.',
+  'V kvízu jde odpovídat i hlasem – klepni na 🎤.', 'V deníku si můžeš označit, kde bydlíš a kde jste byli na výletě.', 'Klepni na vlajku v kartě a zvětší se.',
+  'V Hledačce musíš najít místa bez názvů na mapě – teplo, nebo zima?', 'Zkus Výš nebo níž – kolik dáš správně za sebou?', 'Ve vesmíru najdeš sondy Voyager i Halleyovu kometu.',
+  'Za odznaky v pasu může být od rodičů odměna!', 'Večer se podívej na oblohu a zapiš si to do deníku pozorování.', 'Řekni „Ukaž Japonsko“ a glóbus tam poletí.'];
+export function kubovaRada() { return TIPY[Math.floor(Math.random() * TIPY.length)]; }
+export function otevriKubu() {
+  const tip = h('p', { class: 'kuba-tip' }, kubovaRada());
+  okno('kuba', '🦜 Papoušek Kuba radí', 'Kuba zná všechny kouty glóbu.', h('div', { class: 'kuba' }, h('span', { class: 'kuba-papousek', 'aria-hidden': 'true' }, '🦜'), tip),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { tip.textContent = kubovaRada(); mluv(tip.textContent); } }, '🦜 Další tip')));
+  mluv(tip.textContent);
+}
+
+// ------------------------------------------------------------------ satelitní snímek dne
+export const SNIMKY = [
+  ['Delta Nilu', [31, 30.9], 7], ['Grand Canyon', [-112.1, 36.1], 9.5], ['Velký bariérový útes', [146.8, -18.3], 8], ['Palmové ostrovy v Dubaji', [55.14, 25.12], 12],
+  ['Oko Sahary (Richatova struktura)', [-11.4, 21.13], 9.5], ['Fjordy Norska', [6.8, 61.2], 8.5], ['Sopka Fudži', [138.73, 35.36], 11], ['Kráter Meteor', [-111.02, 35.03], 13],
+  ['Amazonka u Manausu', [-60, -3.15], 9.5], ['Ledovec Perito Moreno', [-73.05, -50.48], 11], ['Mrtvé moře', [35.5, 31.5], 9], ['Bahamy – mělké moře', [-77.8, 24.3], 7.5],
+  ['Lake Natron – růžové jezero', [36.03, -2.4], 9.5], ['Himálaj u Everestu', [86.93, 27.99], 10], ['Okavango', [22.9, -19.3], 8], ['Holandské poldry', [5.6, 52.6], 9.5],
+  ['Kanárské ostrovy', [-15.6, 28.3], 7.5], ['Praha z vesmíru', [14.42, 50.08], 11], ['Benátky', [12.33, 45.44], 12.5], ['Uluru', [131.04, -25.34], 12],
+];
+export const snimekDne = (d = new Date()) => SNIMKY[denCislo(d) % SNIMKY.length];
+
+// ------------------------------------------------------------------ tajný poklad týdne
+export const POKLADY = [[2.29, 48.86], [-74.04, 40.69], [139.75, 35.68], [151.21, -33.86], [-43.21, -22.95], [31.13, 29.98], [116.57, 40.43], [77.04, 27.17], [-72.55, -13.16],
+  [28.98, 41.01], [-0.13, 51.5], [12.49, 41.89], [18.42, -33.96], [-99.13, 19.43], [37.62, 55.75], [-122.48, 37.82], [55.27, 25.2], [100.49, 13.75], [-79.38, 43.64], [174.76, -36.85]];
+export function pokladTydne(d = new Date()) {
+  const tyden = Math.floor(denCislo(d) / 7);
+  return POKLADY[(tyden * 7) % POKLADY.length];
+}
+const RAD = Math.PI / 180;
+export const km = ([lo1, la1], [lo2, la2]) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(((la2 - la1) * RAD) / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(((lo2 - lo1) * RAD) / 2) ** 2));
+export function hledejPoklad(bod) {
+  const vzd = km(bod, pokladTydne());
+  if (vzd < 150) {
+    try { localStorage.setItem('globus-poklad', String(Math.floor(denCislo() / 7))); } catch { /* nic */ }
+    oslava();
+    zvuk('ok');
+    return { nalezen: true, text: '💰 Našel jsi tajný poklad týdne! Příští týden bude schovaný jinde.' };
+  }
+  return { nalezen: false, text: vzd < 800 ? '🔥 Horko! Poklad je blízko.' : vzd < 2500 ? '♨️ Teplo.' : vzd < 6000 ? '🌤️ Vlažno.' : '❄️ Zima – poklad je daleko.' };
+}
+export const pokladNalezen = () => { try { return localStorage.getItem('globus-poklad') === String(Math.floor(denCislo() / 7)); } catch { return false; } };
+
+// ------------------------------------------------------------------ fotka dne (Wikimedia Commons)
+export async function fotkaDne(d = new Date()) {
+  const r = await fetch(`https://api.wikimedia.org/feed/v1/wikipedia/cs/featured/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`);
+  if (!r.ok) throw new Error('fotka dne');
+  const j = await r.json();
+  const img = j.image;
+  if (!img) throw new Error('bez fotky');
+  return { src: img.thumbnail?.source || img.image?.source, popis: (img.description?.text || '').replace(/<[^>]+>/g, '').slice(0, 220), odkaz: img.file_page };
+}
+export async function otevriFotkuDne() {
+  const telo = h('div', {}, h('p', {}, navigator.onLine ? '⏳ Načítám…' : '📴 Fotka dne potřebuje internet.'));
+  okno('fotka-dne', '📷 Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', telo);
+  if (!navigator.onLine) return;
+  try {
+    const f = await fotkaDne();
+    telo.replaceChildren(h('img', { class: 'fotka-dne', src: f.src, alt: f.popis || 'Fotka dne' }), f.popis ? h('p', {}, f.popis) : null,
+      h('p', { class: 'poznamka' }, h('a', { href: f.odkaz, target: '_blank', rel: 'noopener' }, 'Autor a licence na Wikimedia Commons ↗')));
+  } catch {
+    telo.replaceChildren(h('p', {}, '😕 Dnešní fotku se nepodařilo načíst.'));
+  }
+}

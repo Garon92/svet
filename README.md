@@ -194,6 +194,20 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
   (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
   a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).
+- **🎉 Pro radost** (Objevuj): 🧩 hádanka dne, 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
+  💰 tajný poklad týdne (teplo/zima, 12 pokusů), 🦜 papoušek Kuba s tipy, 🏳️ album vlajek za objevené státy, 🏡 počasí doma
+  (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu). Při načítání glóbu zajímavost,
+  za nové razítko konfety a medaile 🥇 **Na všech světadílech**.
+- **Technika:** glóbus se otevře **tam, kde dítě minule skončilo** (30 dní; odkaz s pohledem má přednost), moduly ze startu
+  se stahují souběžně (`<link rel="modulepreload">` doplňuje `tools/verze.py`) a spojení na satelitní dlaždice se otevře předem,
+  rejstřík hledání se připraví, když glóbus nic nedělá, v úsporném režimu je menší mezipaměť dlaždic, **rozehrané pexeso**
+  jde dohrát, po výpadku grafiky (WebGL) se glóbus obnoví sám a řekne to, tlačítko **✨ Nová verze** zůstane v liště
+  a přívětivější zpráva, když zařízení 3D neumí. Testy hlídají rozpočet stahování při startu a že každá dlaždice v Objevuj
+  má svou akci.
+- **Pro rodiče 2:** 🎯 cíle na týden (státy, otázky, lekce, minuty), 🎁 odměna za odznaky (ukáže se i v pasu), 💡 co dál
+  procvičit podle chyb a nejoblíbenější činnosti, ✍️ vlastní otázky do kvízu (i odkazem `?otazky=`), 🖨️ test k tisku s klíčem,
+  📊 odkaz s pokrokem bez jména (`?prehled=`), 🌙 hodiny, kdy se dá glóbus používat (mimo ně „Glóbus odpočívá“, odemkne PIN),
+  💾 záloha všeho do souboru a obnovení, 🇨🇿 start rovnou na Česku a skrytí her („jen učení“).
 - **Přístupnost** (v Nastavení): vysoký kontrast, lepší čitelnost (mezery), bez animací (okamžité přelety, glóbus se netočí),
   velká tlačítka na mapě, světlé panely a barvy pro barvoslepé; **klávesové zkratky** (O, K, V, H, M, P, D), odkaz
   „Přeskočit na hledání“ pro klávesnici, **zvětšení vlajky a fotky** klepnutím, **zavření karty tahem dolů** na telefonu,

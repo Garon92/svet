@@ -1,7 +1,7 @@
 // Aplikace do zařízení a bez internetu: service worker, „Uložit do zařízení“ s výběrem částí a velikostí,
 // kolik glóbus v zařízení zabírá, a co bez internetu jde a co ne (při výpadku i jedna jasná hláška).
-import { $, h } from './dom.js?v=a1684899';
-import { VELIKOST_OFFLINE } from './styl.js?v=a1684899';
+import { $, h } from './dom.js?v=ae899ede';
+import { VELIKOST_OFFLINE } from './styl.js?v=ae899ede';
 
 const KLIC = 'globus-offline';
 const KLIC_CASTI = 'globus-offline-casti';
@@ -94,7 +94,12 @@ export function nastavOffline(api) {
     obnovUlozeni();
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       obnovUlozeni();
-      if (bylRidici) api.oznam('✨ Je tu nová verze glóbu – klepni sem a načte se.', 30000, () => location.reload());
+      if (!bylRidici) return;
+      api.oznam('✨ Je tu nová verze glóbu – klepni sem a načte se.', 30000, () => location.reload());
+      // Tlačítko v liště zůstane, i když oznámení zmizí.
+      if (!document.getElementById('nova-verze')) {
+        document.querySelector('.logo div')?.append(h('button', { type: 'button', id: 'nova-verze', class: 'nova-verze', title: 'Načíst novou verzi glóbu', onclick: () => location.reload() }, '✨ Nová verze'));
+      }
     });
   }
   tlacitko.addEventListener('click', async (e) => {

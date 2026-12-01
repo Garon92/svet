@@ -1,0 +1,291 @@
+// Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
+// cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
+// sdílení pokroku odkazem a nejoblíbenější činnosti.
+import { h } from './dom.js?v=ae899ede';
+import { mluv } from './hlas.js?v=ae899ede';
+import { oslava, zvuk } from './efekty.js?v=ae899ede';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=ae899ede';
+
+const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
+const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const zB64 = (t) => { try { return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
+
+// ------------------------------------------------------------------ záloha do souboru
+export function zalohaJson() {
+  const data = {};
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('globus-') && k !== 'globus-vitr') data[k] = localStorage.getItem(k); } catch { /* nic */ }
+  return { aplikace: 'atlas-svet-globus', verze: 1, datum: new Date().toISOString(), data };
+}
+export function stahniZalohu() {
+  const blob = new Blob([JSON.stringify(zalohaJson(), null, 1)], { type: 'application/json' });
+  const a = h('a', { href: URL.createObjectURL(blob), download: `globus-zaloha-${dnesKlic()}.json` });
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+export function obnovZalohu(obsah) {
+  const z = typeof obsah === 'string' ? JSON.parse(obsah) : obsah;
+  if (z?.aplikace !== 'atlas-svet-globus' || !z.data) throw new Error('Tohle není záloha glóbu.');
+  for (const [k, v] of Object.entries(z.data)) if (k.startsWith('globus-') && typeof v === 'string') localStorage.setItem(k, v);
+  return Object.keys(z.data).length;
+}
+export function sekceZaloha() {
+  const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' });
+  const soubor = h('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'Soubor se zálohou', class: 'zaloha-soubor' });
+  soubor.addEventListener('change', async () => {
+    const f = soubor.files?.[0];
+    if (!f) return;
+    try {
+      const n = obnovZalohu(await f.text());
+      stav.textContent = `✓ Obnoveno ${n} položek – glóbus se teď znovu načte.`;
+      setTimeout(() => location.reload(), 1200);
+    } catch (e) {
+      stav.textContent = `😕 ${e.message || 'Soubor nejde načíst.'}`;
+    }
+  });
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💾 Záloha do souboru'),
+    h('p', { class: 'poznamka' }, 'Pas, deník, kvízy, profily dětí i nastavení – všechno do jednoho souboru. Hodí se při výměně tabletu.'),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { stahniZalohu(); stav.textContent = '✓ Soubor se stahuje.'; } }, '⬇️ Stáhnout zálohu'),
+      h('label', { class: 'tlacitko-sekundarni zaloha-nahrat' }, '⬆️ Obnovit ze souboru', soubor)), stav);
+}
+
+// ------------------------------------------------------------------ časový zámek
+const KLIC_HODINY = 'globus-hodiny';
+export const povoleneHodiny = () => cti(KLIC_HODINY, null); // { od: 7, do: 20 }
+export function jeMimoHodiny(d = new Date()) {
+  const h2 = povoleneHodiny();
+  if (!h2) return false;
+  const hod = d.getHours() + d.getMinutes() / 60;
+  return h2.od <= h2.do ? hod < h2.od || hod >= h2.do : hod < h2.od && hod >= h2.do;
+}
+export function sekceHodiny() {
+  const h2 = povoleneHodiny();
+  const od = h('input', { type: 'number', min: 0, max: 23, value: h2?.od ?? 7, class: 'tema-vyber', 'aria-label': 'Od hodiny' });
+  const doo = h('input', { type: 'number', min: 1, max: 24, value: h2?.do ?? 20, class: 'tema-vyber', 'aria-label': 'Do hodiny' });
+  const zap = h('input', { type: 'checkbox', checked: !!h2 });
+  const uloz = () => zapis(KLIC_HODINY, zap.checked ? { od: Number(od.value), do: Number(doo.value) } : null);
+  for (const el of [od, doo, zap]) el.addEventListener('change', uloz);
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🌙 Kdy se dá glóbus používat'),
+    h('label', { class: 'napoveda-prepinac' }, zap, h('span', {}, 'Jen v těchto hodinách:')),
+    h('div', { class: 'letovy-formular' }, h('label', {}, 'od ', od, ' h'), h('label', {}, 'do ', doo, ' h')),
+    h('p', { class: 'poznamka' }, 'Mimo tuto dobu se ukáže „Glóbus teď odpočívá“. S PINem rodiče jde odemknout.'));
+}
+export function ukazOdpocinek(zeptejSeNaPin) {
+  let d = document.getElementById('odpocinek');
+  if (!d) {
+    d = h('dialog', { id: 'odpocinek', class: 'dialog prestavka', 'aria-labelledby': 'odpocinek-nadpis' });
+    d.addEventListener('cancel', (e) => e.preventDefault());
+    document.body.append(d);
+  }
+  const h2 = povoleneHodiny();
+  d.replaceChildren(h('p', { class: 'prestavka-ikona', 'aria-hidden': 'true' }, '🌙'), h('h2', { id: 'odpocinek-nadpis' }, 'Glóbus teď odpočívá'),
+    h('p', {}, `Zase se uvidíme od ${h2?.od ?? 7} hodin. Co si teď zkusit najít opravdovou mapu nebo atlas? 📚`),
+    h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async () => { if (await zeptejSeNaPin()) d.close(); } }, '🔒 Odemknout (rodič)'));
+  if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ cíle na týden a odměny
+const KLIC_CILE = 'globus-cile';
+const CILE = { staty: ['🛂', 'nových států'], otazky: ['🎯', 'otázek v kvízech'], lekce: ['🏫', 'lekcí'], minuty: ['⏱️', 'minut na glóbu'] };
+export function pokrokTydne() {
+  const a = aktivita();
+  const out = {};
+  for (let i = 0; i < 7; i += 1) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const den = a[dnesKlic(d)] || {};
+    for (const k of Object.keys(CILE)) out[k] = (out[k] || 0) + (den[k] || 0);
+  }
+  return out;
+}
+export function sekceCile() {
+  const c = cti(KLIC_CILE, {});
+  const pokrok = pokrokTydne();
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎯 Cíle na týden'),
+    ...Object.entries(CILE).map(([k, [ik, text]]) => {
+      const pole = h('input', { type: 'number', min: 0, max: 500, value: c[k] || '', placeholder: '–', class: 'tema-vyber cil-pole', 'aria-label': `Cíl: ${text}` });
+      pole.addEventListener('change', () => { const cc = cti(KLIC_CILE, {}); cc[k] = Number(pole.value) || 0; zapis(KLIC_CILE, cc); });
+      const hotovo = c[k] ? Math.min(100, Math.round(((pokrok[k] || 0) / c[k]) * 100)) : null;
+      return h('div', { class: 'cil-radek' }, h('span', {}, `${ik} `), pole, h('span', {}, ` ${text}`),
+        hotovo != null ? h('span', { class: 'cil-pokrok' }, h('span', { style: `width:${hotovo}%` })) : null,
+        hotovo != null ? h('small', {}, ` ${pokrok[k] || 0}/${c[k]}${hotovo >= 100 ? ' ✅' : ''}`) : null);
+    }));
+}
+const KLIC_ODMENA = 'globus-odmena';
+export function sekceOdmena(pocetOdznaku) {
+  const o = cti(KLIC_ODMENA, {});
+  const text = h('input', { type: 'text', maxlength: 60, value: o.text || '', class: 'denik-poznamka', placeholder: 'Třeba: výlet do ZOO', 'aria-label': 'Odměna' });
+  const pocet = h('input', { type: 'number', min: 1, max: 99, value: o.pocet || 10, class: 'tema-vyber', 'aria-label': 'Za kolik odznaků' });
+  const uloz = () => zapis(KLIC_ODMENA, text.value.trim() ? { text: text.value.trim(), pocet: Number(pocet.value) || 10 } : {});
+  text.addEventListener('change', uloz);
+  pocet.addEventListener('change', uloz);
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎁 Odměna za odznaky'),
+    h('div', { class: 'rodice-radek' }, text, h('span', {}, 'za'), pocet, h('span', {}, 'odznaků')),
+    o.text ? h('p', { class: 'poznamka' }, `Teď má dítě ${pocetOdznaku} odznaků – ${pocetOdznaku >= o.pocet ? '🎉 odměna je splněná!' : `chybí ${o.pocet - pocetOdznaku}.`}`) : null);
+}
+/** Řádek do pasu: „🎁 Ještě 3 odznaky a bude: výlet do ZOO“. */
+export function radekOdmeny(pocetOdznaku) {
+  const o = cti(KLIC_ODMENA, {});
+  if (!o.text) return null;
+  return h('p', { class: 'odmena-radek' }, pocetOdznaku >= o.pocet ? `🎁 Hurá! Máš ${pocetOdznaku} odznaků – odměna: ${o.text}!` : `🎁 Ještě ${o.pocet - pocetOdznaku} ${o.pocet - pocetOdznaku === 1 ? 'odznak' : o.pocet - pocetOdznaku < 5 ? 'odznaky' : 'odznaků'} a bude: ${o.text}`);
+}
+
+// ------------------------------------------------------------------ doporučení podle chyb a oblíbené činnosti
+export function sekceDoporuceni({ temata, hraj, nazvy = {} }) {
+  const chyby = cti('globus-kviz-chyby', {});
+  const souhrn = Object.entries(chyby).map(([t, d]) => [t, Object.values(d).reduce((s, x) => s + x, 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const a = aktivita();
+  const akce = {};
+  for (const den of Object.values(a)) for (const [k, v] of Object.entries(den)) if (k.startsWith('akce:')) akce[k.slice(5)] = (akce[k.slice(5)] || 0) + v;
+  const oblibene = Object.entries(akce).sort((x, y) => y[1] - x[1]).slice(0, 5);
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💡 Co dál procvičit'),
+    souhrn.length ? h('ul', { class: 'tyden-cisla' }, ...souhrn.map(([t, n]) => h('li', {}, `${temata[t]?.nazev || t}: ${n}× chyba `,
+      h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit')))) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
+    oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null);
+}
+
+// ------------------------------------------------------------------ začínat na Česku
+const KLIC_START = 'globus-start';
+export const startNaCesku = () => { try { return localStorage.getItem(KLIC_START) === 'cesko'; } catch { return false; } };
+export function sekceStart() {
+  const zap = h('input', { type: 'checkbox', checked: startNaCesku() });
+  zap.addEventListener('change', () => { try { if (zap.checked) localStorage.setItem(KLIC_START, 'cesko'); else localStorage.removeItem(KLIC_START); } catch { /* nic */ } });
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🏁 Po spuštění'),
+    h('label', { class: 'napoveda-prepinac' }, zap, h('span', {}, '🇨🇿 Začínat na Česku (jinak tam, kde dítě minule skončilo)')));
+}
+
+/** Sdílení pokroku odkazem (bez jména) a test k tisku. */
+export function sekceSdileni({ souhrn, info }) {
+  const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' });
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '📤 Sdílet a tisknout'),
+    h('p', { class: 'poznamka' }, 'Odkaz ukáže babičce nebo paní učitelce, kolik dítě objevilo – jen čísla, bez jména.'),
+    h('div', { class: 'kviz-tlacitka' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async () => {
+        const url = odkazPokroku(souhrn());
+        window.globus.posledniOdkazPokroku = url;
+        try { await navigator.clipboard.writeText(url); stav.textContent = '✓ Odkaz je zkopírovaný.'; } catch { stav.replaceChildren(h('input', { class: 'kviz-odkaz', value: url, readonly: true })); }
+      } }, '📊 Odkaz s pokrokem'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { window.globus.posledniTest = tiskniTest(info()); } }, '🖨️ Test k tisku (s klíčem)')),
+    stav);
+}
+
+// ------------------------------------------------------------------ sdílení pokroku odkazem
+export function odkazPokroku(souhrn) {
+  return `${location.origin}${location.pathname}?prehled=${b64({ ...souhrn, d: dnesKlic() })}`;
+}
+export const prectiPokrok = (t) => zB64(t);
+export function kartaPokroku(p) {
+  return [h('p', { class: 'nadtitul' }, 'Pokrok dítěte'), h('h2', {}, `📊 ${esc(p.j || 'Přehled')}`),
+    h('dl', { class: 'fakta' },
+      h('div', {}, h('dt', {}, 'Objevené státy'), h('dd', {}, String(p.staty ?? 0))), h('div', {}, h('dt', {}, 'Odznaky'), h('dd', {}, String(p.odznaky ?? 0))),
+      h('div', {}, h('dt', {}, 'Lekce'), h('dd', {}, String(p.lekce ?? 0))), h('div', {}, h('dt', {}, 'Série otázek dne'), h('dd', {}, String(p.serie ?? 0)))),
+    h('p', { class: 'poznamka' }, `Stav k ${p.d || '?'}. Jen pro čtení – nic se tím nemění.`)];
+}
+
+// ------------------------------------------------------------------ test k tisku (více témat)
+export function htmlTestu(nazev, otazky) {
+  const radky = otazky.map((o, i) => `<li><p>${esc(o.q)}</p>${o.moznosti ? `<p class="m">${o.moznosti.map((m) => `<span>☐ ${esc(m)}</span>`).join('')}</p>` : '<p class="linka"></p>'}</li>`).join('');
+  const klic = otazky.map((o, i) => `<li>${i + 1}. ${esc(o.a)}</li>`).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(nazev)}</title><style>body{font-family:system-ui,sans-serif;margin:14mm}
+li{margin-bottom:12px}.m span{display:inline-block;margin-right:18px}.linka{border-bottom:1px solid #999;height:18px;width:70%}.klic{page-break-before:always;font-size:13px;columns:2}
+.jmeno{border-bottom:1px solid #999;width:60%;padding-bottom:4px}</style></head><body><h1>${esc(nazev)}</h1><p class="jmeno">Jméno:</p><ol>${radky}</ol>
+<div class="klic"><h2>Klíč správných odpovědí</h2><ol style="list-style:none;padding:0">${klic}</ol></div></body></html>`;
+}
+export function testZInfo(info, pocet = 12) {
+  const staty = Object.values(info).filter((s) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6 && s.mesta?.[0]);
+  const zam = (a) => [...a].sort(() => Math.random() - 0.5);
+  const out = [];
+  for (const s of zam(staty).slice(0, pocet)) {
+    const typ = out.length % 3;
+    if (typ === 0) out.push({ q: `Jak se jmenuje hlavní město státu ${s.name}?`, a: s.mesta[0] });
+    else if (typ === 1) out.push({ q: `Na kterém světadíle leží ${s.name}?`, a: { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' }[s.kont] || '?',
+      moznosti: ['Evropa', 'Asie', 'Afrika', 'Severní Amerika', 'Jižní Amerika', 'Austrálie a Oceánie'] });
+    else {
+      const jine = zam(staty.filter((x) => x !== s)).slice(0, 3).map((x) => x.mesta[0]);
+      out.push({ q: `Které město je hlavním městem státu ${s.name}?`, a: s.mesta[0], moznosti: zam([s.mesta[0], ...jine]) });
+    }
+  }
+  return out;
+}
+export function tiskniTest(info) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  ram.setAttribute('aria-hidden', 'true');
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(htmlTestu('Zeměpisný test – hlavní města a světadíly', testZInfo(info)));
+  ram.contentDocument.close();
+  setTimeout(() => { try { ram.contentWindow.print(); } catch { /* nic */ } setTimeout(() => ram.remove(), 60_000); }, 400);
+  return ram;
+}
+
+// ------------------------------------------------------------------ kvíz s vlastními otázkami
+const KLIC_OTAZKY = 'globus-vlastni-otazky';
+export const vlastniOtazky = () => cti(KLIC_OTAZKY, []);
+export function sekceVlastniOtazky({ hraj }) {
+  const seznam = h('ol', { class: 'vlastni-otazky' });
+  const q = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Otázka (třeba: Jak se jmenuje naše řeka?)', 'aria-label': 'Otázka' });
+  const a = h('input', { type: 'text', maxlength: 40, class: 'denik-poznamka', placeholder: 'Správná odpověď', 'aria-label': 'Správná odpověď' });
+  const spatne = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Špatné odpovědi oddělené čárkou', 'aria-label': 'Špatné odpovědi' });
+  const vykresli = () => seznam.replaceChildren(...vlastniOtazky().map((o, i) => h('li', {}, `${o.q} – `, h('strong', {}, o.a), ' ',
+    h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { const v = vlastniOtazky(); v.splice(i, 1); zapis(KLIC_OTAZKY, v); vykresli(); } }, 'smazat'))));
+  vykresli();
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '✍️ Vlastní otázky'),
+    h('p', { class: 'poznamka' }, 'Napište dítěti vlastní otázky – třeba o vašem městě nebo o dovolené.'), seznam,
+    h('div', { class: 'vlastni-formular' }, q, a, spatne, h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
+        const sp = spatne.value.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 3);
+        if (!q.value.trim() || !a.value.trim() || !sp.length) return;
+        const v = vlastniOtazky();
+        v.push({ q: q.value.trim(), a: a.value.trim(), s: sp });
+        zapis(KLIC_OTAZKY, v.slice(-30));
+        q.value = ''; a.value = ''; spatne.value = '';
+        vykresli();
+      },
+    }, '➕ Přidat')),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => hraj(vlastniOtazky()) }, '▶ Hrát'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
+        const url = `${location.origin}${location.pathname}?otazky=${b64(vlastniOtazky())}`;
+        try { await navigator.clipboard.writeText(url); e.currentTarget.textContent = '✓ Odkaz zkopírován'; } catch { e.currentTarget.replaceWith(h('input', { class: 'kviz-odkaz', value: url, readonly: true })); }
+      } }, '🔗 Poslat odkazem')));
+}
+export const prectiOtazky = (t) => zB64(t);
+export function hrajOtazky(otazky) {
+  let d = document.getElementById('vlastni-kviz');
+  if (!d) {
+    d = h('dialog', { id: 'vlastni-kviz', class: 'dialog dialog-nastroj', 'aria-labelledby': 'vlastni-kviz-nadpis' });
+    document.body.append(d);
+  }
+  let i = 0;
+  let body = 0;
+  const dalsi = () => {
+    if (i >= otazky.length) {
+      if (body === otazky.length && body) oslava();
+      d.replaceChildren(h('h2', { id: 'vlastni-kviz-nadpis' }, '✍️ Hotovo!'), h('p', {}, `${body} z ${otazky.length} správně.`),
+        h('form', { method: 'dialog' }, h('button', { class: 'tlacitko-start' }, 'Zavřít')));
+      return;
+    }
+    const o = otazky[i];
+    const moznosti = [o.a, ...o.s].sort(() => Math.random() - 0.5);
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    d.replaceChildren(h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length}`), h('h2', { id: 'vlastni-kviz-nadpis' }, o.q),
+      h('div', { class: 'kviz-moznosti' }, ...moznosti.map((m) => h('button', {
+        type: 'button', class: 'kviz-moznost', onclick: (e) => {
+          const ok = m === o.a;
+          if (ok) body += 1;
+          zvuk(ok ? 'ok' : 'chyba');
+          for (const b of d.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.textContent === o.a) b.classList.add('ok'); }
+          if (!ok) e.currentTarget.classList.add('spatne');
+          zprava.textContent = ok ? '✅ Správně!' : `❌ Správně je: ${o.a}`;
+          i += 1;
+          setTimeout(dalsi, 1400);
+        },
+      }, m))), zprava);
+    mluv(o.q);
+  };
+  dalsi();
+  if (!d.open) d.showModal();
+}

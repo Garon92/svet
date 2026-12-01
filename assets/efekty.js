@@ -51,7 +51,7 @@ export function zvuk(druh) {
 const BARVY = ['#ffcf5a', '#58c4ff', '#ff5b5b', '#5fd48a', '#c58cff', '#ffa94d'];
 
 export function konfety(pocet = 110) {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci')) return;
   const platno = document.createElement('canvas');
   platno.className = 'konfety';
   platno.setAttribute('aria-hidden', 'true');
