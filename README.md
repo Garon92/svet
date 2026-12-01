@@ -62,7 +62,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
 - **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Státní symboly České republiky* (3.–5. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
-  *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst), *Kolem Česka po hranicích*, *Po Nilu od pramene k moři*, *Austrálie a její zvířata*, *Island – země ohně a ledu*, *Napříč Saharou* a *Za českými pověstmi*; 🗂️ **kartičky hlavních měst**
+  *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst), *Kolem Česka po hranicích*, *Po Nilu od pramene k moři*, *Austrálie a její zvířata*, *Island – země ohně a ledu*, *Napříč Saharou*, *Za českými pověstmi* a *Rekordy Země*; 🗂️ **kartičky hlavních měst**
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
   (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
   řekne místním jazykem** (i nahlas).

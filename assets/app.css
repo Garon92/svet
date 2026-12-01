@@ -912,10 +912,14 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
   .napoveda-telo { padding: 4px 14px 18px; }
 }
 
-/* Tlačítka dole: na telefonu jen ikony, na iPadu na výšku i s popisky (ikony samy o sobě děti neznají). */
+/* Tlačítka dole: na telefonu ikona a pod ní malý popisek (ikony samy o sobě děti neznají), na iPadu ikona s popiskem vedle. */
 @media (max-width: 599px) {
-  .tlacitko-hlavni span, .tlacitko-kviz span, .tlacitko-hry span { display: none; }
-  .tlacitko-hlavni, .tlacitko-kviz, .tlacitko-hry { width: 48px; padding: 0; justify-content: center; border-radius: 50%; }
+  .tlacitko-hlavni, .tlacitko-kviz, .tlacitko-hry {
+    width: 54px; height: 54px; padding: 3px 0 0; flex-direction: column; justify-content: center; gap: 2px; border-radius: 16px;
+  }
+  .tlacitko-hlavni span:not(.objevuj-raketa), .tlacitko-kviz span, .tlacitko-hry span { font-size: 10.5px; line-height: 1; letter-spacing: -0.01em; }
+  .tlacitko-kviz svg, .tlacitko-hry svg { width: 20px; height: 20px; }
+  .tlacitko-objevuj .objevuj-raketa { font-size: 18px; line-height: 1; }
 }
 @media (min-width: 600px) and (max-width: 899px) {
   .tlacitko-hlavni { padding: 0 14px 0 12px; }
@@ -1189,9 +1193,9 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
   body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena, .vrstvy-otevrene) .legenda-mapy { display: none; }
   .legenda-mapy { max-height: 26vh; }
 }
-/* Na telefonu má Objevuj jen raketu (popisek se schová jako u ostatních tlačítek dole). */
+/* Na telefonu má Objevuj raketu a pod ní malý popisek (stejně jako Kvíz a Hry). */
 @media (max-width: 599px) {
-  .tlacitko-objevuj .objevuj-raketa { display: inline; font-size: calc(22px * var(--pismo)); }
+  .tlacitko-objevuj .objevuj-raketa { display: inline; font-size: calc(18px * var(--pismo)); }
 }
 /* Panely režimů (minulost, pravěk, planety, stroj času): „▾ Schovat“ je zmenší na jeden řádek, režim zůstane. */
 .cas-panel .cas-hlava { flex-wrap: wrap; row-gap: 6px; cursor: pointer; }

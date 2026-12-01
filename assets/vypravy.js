@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=5695cee0';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=5695cee0';
+import { h } from './dom.js?v=13e98711';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=13e98711';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -193,6 +193,20 @@ export const VYPRAVY = [
       { nadpis: 'Oáza Siwa', bod: [25.5195, 29.2032], zoom: 11, wiki: 'Siwa', text: 'V oáze Siwa v Egyptě vyvěrá uprostřed pouště voda z podzemí. Rostou tu datlové palmy a olivovníky.' },
       { nadpis: 'Karavany soli', bod: [-3.98, 22.68], zoom: 9, wiki: 'Velbloud jednohrbý', text: 'Z dolů v Taoudenni v Mali se dodnes vozí sůl na velbloudech. Velbloud vydrží bez pití i týden a v hrbu má tuk jako zásobu – proto se mu říká loď pouště.' },
       { nadpis: 'Timbuktu', bod: [-3.0074, 16.7735], zoom: 12, wiki: 'Timbuktu', text: 'Timbuktu v Mali bylo kdysi slavné město obchodníků – připlouvaly sem karavany se solí a zlatem. Mešity tu jsou postavené z hlíny.' },
+    ],
+  },
+  {
+    id: 'rekordy-zeme', nazev: 'Rekordy Země', ikona: '🏆', popis: 'Nejvyšší hora, nejhlubší místo, největší ostrov, nejvyšší vodopád, nejsušší i nejchladnější místo na Zemi.',
+    kroky: [
+      { nadpis: 'Nejvyšší hora – Mount Everest', bod: [86.925, 27.9881], zoom: 9, wiki: 'Mount Everest', text: 'Mount Everest v Himálaji je s 8 849 metry nejvyšší horou světa. Na vrcholu je tak řídký vzduch, že horolezci většinou dýchají kyslík z lahví.' },
+      { nadpis: 'Nejhlubší místo – Marianský příkop', bod: [142.2, 11.35], zoom: 6, wiki: 'Marianský příkop', text: 'V Marianském příkopu v Tichém oceánu je dno skoro 11 kilometrů pod hladinou. Kdyby tam někdo postavil Mount Everest, jeho vrchol by byl pořád přes 2 km pod vodou.' },
+      { nadpis: 'Největší ostrov – Grónsko', bod: [-42, 72], zoom: 3.4, wiki: 'Grónsko', text: 'Grónsko je největší ostrov světa (Austrálie se počítá jako světadíl). Skoro celé ho pokrývá led, místy silný přes tři kilometry.' },
+      { nadpis: 'Nejvyšší vodopád – Salto Ángel', bod: [-62.5356, 5.9675], zoom: 12, wiki: 'Salto Ángel', text: 'Ve Venezuele padá voda vodopádu Salto Ángel z výšky 979 metrů – skoro kilometr. Než dopadne, velká část se rozpráší na mlhu.' },
+      { nadpis: 'Největší jezero – Kaspické moře', bod: [51, 41.7], zoom: 5, wiki: 'Kaspické moře', text: 'Kaspické moře je ve skutečnosti největší jezero světa. Je slané a tak velké, že by se do něj vešlo Česko skoro pětkrát.' },
+      { nadpis: 'Nejhlubší jezero – Bajkal', bod: [108, 53.5], zoom: 6, wiki: 'Bajkal', text: 'Bajkal na Sibiři je nejhlubší jezero světa – má 1 642 metrů. Je v něm asi pětina všech sladkých vod na povrchu Země.' },
+      { nadpis: 'Nejsušší poušť – Atacama', bod: [-69.25, -24.5], zoom: 6, wiki: 'Atacama', text: 'V poušti Atacama v Chile na některých místech celá desetiletí nezaprší. Vědci tu zkoušejí vozítka pro Mars, protože je tu skoro jako na Marsu.' },
+      { nadpis: 'Nejtepleji – Údolí smrti', bod: [-116.87, 36.46], zoom: 9, wiki: 'Údolí smrti', text: 'V Údolí smrti v Kalifornii naměřili v roce 1913 rekordních 56,7 °C ve stínu – nejvyšší teplotu vzduchu na Zemi.' },
+      { nadpis: 'Nejchladněji – stanice Vostok', bod: [106.8, -78.46], zoom: 5, wiki: 'Vostok (stanice)', text: 'Na ruské stanici Vostok v Antarktidě naměřili v roce 1983 −89,2 °C. Takovou zimu člověk vydrží venku jen chvíli.' },
     ],
   },
   {
