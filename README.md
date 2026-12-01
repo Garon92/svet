@@ -385,7 +385,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
-- **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`). Karta místa ukáže, jak je daleko
+- **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`), a má **🎲 Jiný náhodný stát**.
+  Ve vrstvě *Rovník, obratníky a síť* jde klepnout na rovník, obratníky, polární kruhy a poledníky – karta vysvětlí, co znamenají. Karta místa ukáže, jak je daleko
   od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.
 - **Odkaz na lekci:** `?lekce=symboly` (id lekce ze `assets/skola.js`) spustí lekci rovnou; na konci lekce je
   *🔗 Poslat lekci kamarádovi*.

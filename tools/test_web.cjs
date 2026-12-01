@@ -1197,6 +1197,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(vse.zapnute.length === 0 && vse.popisky === 'none' && vse.zpet && vse.poctyVypnuto === 0 && vse.pocty.some((t) => /zapnut/.test(t)),
         `Vrstvy: Vypnout vše a zpět, počty zapnutých u skupin (${JSON.stringify(vse)})`);
+      // Zeměpisná síť: klepnutí na rovník (nad oceánem, ostatní vrstvy vypnuté) ukáže vysvětlení.
+      await page.evaluate(() => {
+        document.getElementById('vrstvy-vypnout').click();
+        document.getElementById('vrstva-sit').click();
+        window.globus.map.jumpTo({ center: [-20, 0], zoom: 3 });
+      });
+      await cekejNaKlid(page);
+      await klikNaMapu(page, -20, 0);
+      await cekejNa(page, 'karta rovníku', () => /Rovník/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
+        && /40 000 km/.test(document.querySelector('#info .popis-mista')?.textContent || ''));
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); document.getElementById('vrstvy-vychozi').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');
@@ -2206,6 +2217,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/japonský jen/.test(navic) && /Kč/.test(navic), `karta Japonska: měna a zmrzlina v korunách (${navic.slice(0, 120)})`);
       // Na které straně se jezdí (doplní se z data/jizda.json).
       await cekejNa(page, 'karta Japonska: jízda vlevo', () => [...document.querySelectorAll('#info .fakta > div')].some((d) => /Auta jezdí/.test(d.textContent) && /vlevo/.test(d.textContent)));
+      // 🎲 Jiný náhodný stát v kartě otevře kartu jiného státu.
+      await page.evaluate(() => document.querySelector('#info .karta-nahodny').click());
+      await cekejNa(page, 'karta náhodného státu', () => { const n = document.querySelector('#info:not([hidden]) h2')?.textContent || ''; return n && !/Japonsko/.test(n); });
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
 
       // Škola: filtr 1.–3. třída a pracovní list.
