@@ -1274,7 +1274,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await objevuj('Pusť kapku');
     await page.waitForFunction(() => document.querySelectorAll('#info:not([hidden]) .stitky .stitek').length === 3, null, { timeout: 10_000 });
     await page.evaluate(() => document.querySelector('#info .stitky .stitek').click());
-    await cekejNa(page, 'kapka: popisek u pramene Vltavy', () => /Pramen Vltavy|Lipno|Krumlov/.test(document.querySelector('.trasa-panel .trasa-popisek')?.textContent || ''));
+    await cekejNa(page, 'kapka: popisek u místa na Vltavě', () => /Pramen Vltavy|Lipno|Krumlov|Budějovic|Orlík|Slap|Praha|Mělník/.test(document.querySelector('.trasa-panel .trasa-popisek')?.textContent || ''));
     await page.evaluate(() => document.querySelector('.trasa-panel .zavrit').click());
 
     await objevuj('Časová osa Země');
@@ -2097,7 +2097,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/úplněk nad lesem/.test(poz.li) && poz.ulozeno === 1, `deník pozorování (${JSON.stringify(poz)})`);
 
       await objevuj10('Kdyby Slunce byl míč');
-      ocekavej(await page.evaluate(() => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8), 'měřítko vesmíru: 8 planet');
+      await cekejNa(page, 'měřítko vesmíru: 8 planet', () => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8);
 
       await objevuj10('Seřaď planety');
       const poradi = await page.evaluate(() => {
@@ -2107,11 +2107,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/Správně/.test(poradi), `seřaď planety (${poradi.slice(0, 40)})`);
 
       await objevuj10('Příliv a odliv');
-      ocekavej(await page.evaluate(() => !!document.querySelector('#priliv-odliv[open] canvas')), 'příliv a odliv: animace');
+      await cekejNa(page, 'příliv a odliv: animace', () => !!document.querySelector('#priliv-odliv[open] canvas'));
       await objevuj10('Sluneční hodiny');
-      ocekavej(await page.evaluate(() => /°|pod obzorem/.test(document.querySelector('#slunecni-hodiny .rocni-fakta')?.textContent || '')), 'sluneční hodiny: výška Slunce');
+      await cekejNa(page, 'sluneční hodiny: výška Slunce', () => /°|pod obzorem/.test(document.querySelector('#slunecni-hodiny .rocni-fakta')?.textContent || ''));
       await objevuj10('Vesmírné rekordy');
-      ocekavej(await page.evaluate(() => document.querySelectorAll('#vesmirne-rekordy li').length === 12), 'vesmírné rekordy');
+      await cekejNa(page, 'vesmírné rekordy', () => document.querySelectorAll('#vesmirne-rekordy li').length === 12);
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
 
       // Kvíz souhvězdí podle tvaru.

@@ -2,8 +2,8 @@
 // po ní jede značka a kamera ji sleduje; u důležitých míst se ukáže popisek (v režimu „Čti mi nahlas“ se přečte).
 // Trasy jsou zjednodušené (body podle měst a míst, kudy řeka teče nebo kudy zvířata táhnou).
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=ae899ede';
-import { ctiSam } from './hlas.js?v=ae899ede';
+import { h } from './dom.js?v=9433a91e';
+import { ctiSam } from './hlas.js?v=9433a91e';
 
 export const KAPKY = [
   {
@@ -183,7 +183,8 @@ class Trasy {
     this.map.jumpTo({ center: body[0], zoom: trasa.zoom, pitch: 0, bearing: 0 });
     const krok = (cas) => {
       if (!this.prohlidkaBezi) return;
-      const dt = cas - posledni;
+      // Na pomalém zařízení (dlouhé snímky) se pohyb zpomalí, místo aby kapka přeskakovala zastávky.
+      const dt = Math.min(100, cas - posledni);
       posledni = cas;
       if (!stoji) ubehlo += dt;
       const t = Math.min(1, ubehlo / trvani);
