@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=47ac3f68';
+export const VERZE_DAT = '?v=f58df7d3';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 8.9, "data": 11.8, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -459,6 +459,13 @@ export function vytvorStyl() {
     {
       id: 'navstivene', type: 'fill', source: 'staty', layout: vis(false),
       paint: { 'fill-color': '#ffb347', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'navstiveno'], false], 0.5, 0]) },
+    },
+    {
+      id: 'znalosti-plochy', type: 'fill', source: 'staty', layout: vis(false),
+      paint: {
+        'fill-color': ['match', ['coalesce', ['feature-state', 'znalost'], 0], 3, '#2fbf63', 2, '#ffd23f', 1, '#ff6b5a', 'rgba(0,0,0,0)'],
+        'fill-opacity': slabne(['case', ['>', ['coalesce', ['feature-state', 'znalost'], 0], 0], 0.5, 0]),
+      },
     },
     {
       id: 'pas-objevene', type: 'fill', source: 'staty', layout: vis(false),

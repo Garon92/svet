@@ -6,17 +6,19 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=47ac3f68';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=47ac3f68';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=47ac3f68';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=47ac3f68';
-import { souradniceText } from './styl.js?v=47ac3f68';
-import { oslava, zvuk } from './efekty.js?v=47ac3f68';
-import { SVATKY, datumSvatku } from './kultura.js?v=47ac3f68';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=47ac3f68';
+import { h } from './dom.js?v=f58df7d3';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f58df7d3';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=f58df7d3';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f58df7d3';
+import { souradniceText } from './styl.js?v=f58df7d3';
+import { oslava, zvuk } from './efekty.js?v=f58df7d3';
+import { SVATKY, datumSvatku } from './kultura.js?v=f58df7d3';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f58df7d3';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
+// Co už umím: { ISO3: { ok, chyba } } ze všech kvízů, kde je odpovědí stát (vrstva „Co už umím“).
+const KLIC_ZNALOSTI = 'globus-znalosti';
 const POKUSY = 3;
 const MALY_STAT = 5000; // km² – úroveň „bez malých států“ vynechá Vatikán, Monako, ostrůvky…
 const REZIMY = {
@@ -468,6 +470,8 @@ export class Kviz {
       ? h('p', { class: 'poznamka kviz-varovani' }, '📶 Tohle téma potřebuje internet (fotky a nahrávky se stahují). Bez něj vyber jiné.') : null;
     const chybyPocet = Object.keys(this.chybyDb[n.tema] || {}).length;
     n.pocet ||= 'normal';
+    // „∞ do první chyby“ je jen pro jednoho hráče.
+    if (n.pocet === 'nekonecno' && this.pocetHracu() > 1) n.pocet = 'normal';
     // Rychlé prsty běží na minutu – počet otázek tam nehraje roli.
     const sCasovkou = this.rezim === 'najdi' && RYCHLE.has(n.tema) && n.casovka === 'ano';
     if (n.vyber === 'chyby' && !chybyPocet) n.vyber = 'vse';
@@ -489,7 +493,10 @@ export class Kviz {
       this.rezim === 'najdi' && RYCHLE.has(n.tema) ? h('h3', {}, 'Na čas') : null,
       this.rezim === 'najdi' && RYCHLE.has(n.tema) ? volba('casovka', { ne: 'Bez času', ano: '⏱ Rychlé prsty – kolik najdeš za minutu' }) : null,
       sCasovkou ? null : h('h3', {}, 'Kolik otázek'),
-      sCasovkou ? null : volba('pocet', { 5: '5 – rychlovka', normal: `${this.tema.pocet || POCET_OTAZEK} – normálně`, 20: '20 – dlouhý kvíz' }),
+      sCasovkou ? null : volba('pocet', {
+        5: '5 – rychlovka', normal: `${this.tema.pocet || POCET_OTAZEK} – normálně`, 20: '20 – dlouhý kvíz',
+        ...(this.pocetHracu() === 1 ? { nekonecno: '∞ do první chyby' } : {}),
+      }),
       chybyPocet ? h('h3', {}, 'Otázky') : null,
       chybyPocet ? volba('vyber', { vse: 'Všechny', chyby: `Procvič chyby (${chybyPocet})` }) : null,
       h('h3', {}, 'Kolik vás hraje?'),
@@ -507,7 +514,9 @@ export class Kviz {
     try {
       const vsechny = await this.vyberPolozky();
       const rekord = this.rekordy[this.klicRekordu()];
-      info.textContent = `${otazek(Math.min(this.pocetOtazek() * this.pocetHracu(), vsechny.length))} z ${vsechny.length}${rekord ? ` · tvůj rekord ${rekord.body} z ${rekord.z}` : ''}`;
+      info.textContent = this.nekonecny()
+        ? `∞ otázky, dokud neodpovíš špatně (${vsechny.length} v tématu)${rekord ? ` · tvůj rekord ${rekord.body} v řadě` : ''}`
+        : `${otazek(Math.min(this.pocetOtazek() * this.pocetHracu(), vsechny.length))} z ${vsechny.length}${rekord ? ` · tvůj rekord ${rekord.body} z ${rekord.z}` : ''}`;
     } catch (e) {
       console.warn(e);
       info.textContent = 'Data pro kvíz se nepodařilo načíst – zkontroluj připojení.';
@@ -785,10 +794,11 @@ export class Kviz {
     return vse;
   }
 
-  klicRekordu() {
+  klicRekordu(nekonecny = this.nekonecny()) {
     const { tema, oblast, uroven, vyber } = this.nastaveni;
     const t = TEMATA[tema];
-    return [tema, this.rezim, t.skupina === 'svet' ? (t.bezOblasti ? 'svet' : oblast) : 'cesko', t.urovne ? uroven : '', vyber === 'chyby' ? 'chyby' : ''].join('|');
+    return [tema, this.rezim, t.skupina === 'svet' ? (t.bezOblasti ? 'svet' : oblast) : 'cesko', t.urovne ? uroven : '', vyber === 'chyby' ? 'chyby' : '',
+      ...(nekonecny ? ['nekonecno'] : [])].join('|');
   }
 
   // ------------------------------------------------------------ hra
@@ -821,7 +831,8 @@ export class Kviz {
       this.otazky = (this.nastaveni.vyber === 'chyby'
         ? zamichej(this.vsechny).sort((a, b) => (chyby[b.klic] || 0) - (chyby[a.klic] || 0))
         : this.napredNove(zamichej(this.vsechny))).slice(0, this.pocetOtazek() * this.pocetHracu());
-      this.zapamatujPolozene();
+      // U „∞ do první chyby“ se zapamatují až otázky, které opravdu přišly (na konci kvízu).
+      if (!this.nekonecny()) this.zapamatujPolozene();
     }
     if (!this.otazky.length) return;
     clearInterval(this.casovacRychle);
@@ -840,6 +851,7 @@ export class Kviz {
     this.body = 0;
     this.serie = 0;
     this.chyby = [];
+    this.nekonecnyBezi = this.nekonecny() && !this.casovka && !this.aktivniVyzva;
     this.hraje = true;
     this.trasa = [];
     this.nakresliTrasu();
@@ -1126,7 +1138,8 @@ export class Kviz {
     const hrac = this.hrac();
     const hlava = h('div', { class: 'kviz-hlava' },
       this.casovka ? (this.casEl = h('span', { class: 'kviz-cas' }, `⏱ ${Math.max(0, Math.ceil((this.konecCasu - performance.now()) / 1000))} s`))
-        : hrac ? h('span', { class: `kviz-hrac hrac-${this.hraci.indexOf(hrac)}` }, `Na řadě: ${hrac.jmeno}`) : h('span', {}, `Otázka ${this.poradi + 1} z ${this.otazky.length}`),
+        : hrac ? h('span', { class: `kviz-hrac hrac-${this.hraci.indexOf(hrac)}` }, `Na řadě: ${hrac.jmeno}`)
+          : h('span', {}, this.nekonecnyBezi ? `Otázka ${this.poradi + 1} · ∞ do první chyby` : `Otázka ${this.poradi + 1} z ${this.otazky.length}`),
       this.pocitadlo = h('span', { class: 'kviz-body' }, `★ ${hrac ? hrac.body : this.body}`));
     const prubeh = h('div', { class: 'kviz-prubeh', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': this.otazky.length, 'aria-valuenow': this.poradi },
       h('span', { style: `width:${(this.poradi / this.otazky.length) * 100}%` }));
@@ -1334,8 +1347,14 @@ export class Kviz {
 
   // Kolik otázek: volba 5 / normálně / 20 (normálně = podle tématu, většinou 10).
   pocetOtazek() {
+    if (this.nekonecny()) return Infinity;
     const p = Number(this.nastaveni.pocet);
     return p > 0 ? p : (this.tema.pocet || POCET_OTAZEK);
+  }
+
+  // „∞ do první chyby“: otázky jdou, dokud dítě neodpoví špatně (jen jeden hráč, ne v Rychlých prstech a výzvě).
+  nekonecny() {
+    return this.nastaveni.pocet === 'nekonecno' && this.pocetHracu() === 1 && this.nastaveni.vyber !== 'chyby';
   }
 
   rusiveMoznosti(n) {
@@ -1700,6 +1719,7 @@ export class Kviz {
     // 🔥 Série správných odpovědí v řadě (ukazuje se u bodů, od 3 v řadě).
     this.serie = chyba ? 0 : (this.serie || 0) + 1;
     this.ukazSerii();
+    if (chyba && this.nekonecnyBezi) this.otazky.length = this.poradi + 1;
     if (chyba && this.nastaveni.vyber === 'chyby' && !this.hraci && !this.casovka && !this.cil.znovu) {
       this.otazky.splice(Math.min(this.otazky.length, this.poradi + 3), 0, { ...this.cil, znovu: true });
     }
@@ -1712,6 +1732,15 @@ export class Kviz {
       if (db[k] <= 0) delete db[k];
     }
     uloz('globus-kviz-chyby', this.chybyDb);
+    const idStatu = this.cil.id;
+    if (typeof idStatu === 'string' && this.api.info?.()[idStatu]?.stat) {
+      const znalosti = nacti(KLIC_ZNALOSTI, {});
+      const z = (znalosti[idStatu] ||= { ok: 0, chyba: 0 });
+      if (chyba) z.chyba += 1;
+      else z.ok += 1;
+      uloz(KLIC_ZNALOSTI, znalosti);
+      this.api.onZnalost?.(idStatu, z);
+    }
   }
 
   // Předčítat otázky a vysvětlení: volba v kvízu, nebo režim „Čti mi nahlas“ v horní liště.
@@ -1743,16 +1772,29 @@ export class Kviz {
     const z = this.otazky.length;
     const stopy = this.rezim === 'stopy';
     const pomer = this.body / (stopy ? 3 * z : z);
-    const hvezdy = pomer >= 0.9 ? 3 : pomer >= 0.6 ? 2 : pomer >= 0.3 ? 1 : 0;
-    const klic = this.klicRekordu();
+    let hvezdy = pomer >= 0.9 ? 3 : pomer >= 0.6 ? 2 : pomer >= 0.3 ? 1 : 0;
+    const klic = this.klicRekordu(this.nekonecnyBezi);
     const stary = this.rekordy[klic];
     const zMax = stopy ? 3 * z : z;
-    const novyRekord = !stary || this.body / zMax > stary.body / stary.z;
+    // ∞ do první chyby: hvězdy a rekord podle toho, kolik správně v řadě (ne podle poměru).
+    const nekonecny = this.nekonecnyBezi;
+    if (nekonecny) hvezdy = this.body >= 15 ? 3 : this.body >= 7 ? 2 : this.body >= 3 ? 1 : 0;
+    const novyRekord = !stary || (nekonecny ? this.body > stary.body : this.body / zMax > stary.body / stary.z);
+    if (nekonecny) this.zapamatujPolozene();
     if (novyRekord) {
       this.rekordy[klic] = { body: this.body, z: zMax };
       uloz('globus-kviz-rekordy', this.rekordy);
     }
     const hodnoceni = ['Nevadí, zkus to znovu – půjde to líp!', 'Dobrý začátek!', 'Moc pěkné!', 'Jsi mistr zeměpisu!'][hvezdy];
+    // Shrnutí na glóbu: místa z kvízu svítí zeleně (povedlo se) a červeně (ještě se podívat) – do dalšího kola.
+    const spatne = new Set(this.chyby.map((p) => p.klic));
+    const naGlobu = this.tema.zdroj && !stopy && this.rezim !== 'kde' ? this.otazky : [];
+    for (const p of naGlobu) this.oznac(p, spatne.has(p.klic) ? 'spatne' : 'spravne');
+    const ramce = naGlobu.map((p) => p.bbox).filter((b) => Array.isArray(b) && b.length === 4);
+    if (ramce.length) {
+      const [w, so, e, n] = [Math.min(...ramce.map((b) => b[0])), Math.min(...ramce.map((b) => b[1])), Math.max(...ramce.map((b) => b[2])), Math.max(...ramce.map((b) => b[3]))];
+      if (e - w < 180) this.api.priletNaRamecek([w, so, e, n], 5, 0.4);
+    }
     const t = this.tema;
     const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[this.nastaveni.oblast].nazev;
     const zbyvaChyb = Object.keys(this.chybyDb[this.nastaveni.tema] || {}).length;
@@ -1787,10 +1829,13 @@ export class Kviz {
     })() : null;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, `Kvíz · ${t.nazev} · ${oblast}`),
-      h('h2', {}, stopy ? `${bodu(this.body)} z ${3 * z}` : this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`),
+      h('h2', {}, nekonecny ? (this.chyby.length ? `🔥 ${this.body} správně v řadě` : `🏆 Všech ${z} bez chyby!`)
+        : stopy ? `${bodu(this.body)} z ${3 * z}` : this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`),
+      nekonecny ? h('p', {}, this.chyby.length ? `Kvíz „∞ do první chyby“ skončil u ${z}. otázky.${stary && !novyRekord ? ` Tvůj rekord je ${stary.body} v řadě.` : ''}` : 'Celé téma bez jediné chyby – úžasné!') : null,
       stopy ? h('p', {}, `Papoušek Kuba navštívil ${zemi(z)} – celou jeho cestu vidíš na glóbu.`) : null,
       h('p', { class: 'kviz-hvezdy', 'aria-label': `${hvezdy} ze 3 hvězd` }, '★'.repeat(hvezdy) + '☆'.repeat(3 - hvezdy)),
       h('p', {}, hodnoceni, novyRekord && stary ? ' Nový rekord! 🎉' : ''),
+      naGlobu.length ? h('p', { class: 'poznamka kviz-shrnuti' }, '🌍 Na glóbu svítí zeleně, co se povedlo, a červeně, na co se ještě podívat.') : null,
       vyzva,
       ukol,
       this.chyby.length ? h('div', { class: 'kviz-chyby' }, h('p', {}, 'Na tyhle se ještě podívej (klikni a ukážu ti je):'),

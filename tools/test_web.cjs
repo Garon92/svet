@@ -365,6 +365,55 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(dvakrat === 1, `kvíz: dvojí start spustí kvíz jen jednou (${dvakrat})`);
     await klikni(page, '#kviz > .zavrit');
+    // „∞ do první chyby“: dvě správně, pak špatně → konec, „2 správně v řadě“ a rekord pod vlastním klíčem.
+    const nekonecno = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const k = window.globus.kviz;
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', pocet: 'nekonecno', hraci: '1', vyber: 'vse' });
+      localStorage.removeItem('globus-znalosti');
+      const odpovedi = [];
+      k.otevri();
+      await k.start();
+      await cekej(50);
+      const v = { otazek: k.otazky.length, hlava: document.querySelector('#kviz .kviz-hlava')?.textContent };
+      for (let i = 0; i < 2; i += 1) {
+        odpovedi.push([k.cil.id, 2]);
+        document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+        document.querySelector('#kviz .kviz-tlacitka .tlacitko-start').click();
+        await cekej(50);
+      }
+      odpovedi.push([k.cil.id, 1]);
+      [...document.querySelectorAll('#kviz .kviz-moznost')].find((b) => b.dataset.klic !== k.cil.klic).click();
+      v.tlacitko = document.querySelector('#kviz .kviz-tlacitka .tlacitko-start')?.textContent;
+      document.querySelector('#kviz .kviz-tlacitka .tlacitko-start').click();
+      await cekej(50);
+      v.vysledek = document.querySelector('#kviz h2')?.textContent;
+      // Shrnutí na glóbu: dvě zeleně, poslední (špatně) červeně.
+      v.shrnuti = odpovedi.map(([id]) => window.globus.map.getFeatureState({ source: 'staty', id }).kviz).join(',');
+      const klic = Object.keys(k.rekordy).find((kl) => kl.endsWith('|nekonecno'));
+      v.rekord = k.rekordy[klic]?.body;
+      delete k.rekordy[klic];
+      localStorage.setItem('globus-kviz-rekordy', JSON.stringify(k.rekordy));
+      k.nastaveni.pocet = 'normal';
+      localStorage.setItem('globus-kviz', JSON.stringify(k.nastaveni));
+      k.zavri();
+      // Co už umím: dvě správné odpovědi = „učím se“ (2), špatná = „pletu si“ (1) – obarví vrstva.
+      await cekej(100);
+      v.znalosti = Object.keys(JSON.parse(localStorage.getItem('globus-znalosti') || '{}')).length;
+      document.getElementById('vrstva-znalosti').click();
+      await cekej(100);
+      const m = window.globus.map;
+      v.barvy = odpovedi.map(([id, cekam]) => m.getFeatureState({ source: 'staty', id }).znalost === cekam);
+      v.vrstva = m.getLayoutProperty('znalosti-plochy', 'visibility');
+      document.getElementById('vrstva-znalosti').click();
+      localStorage.removeItem('globus-znalosti');
+      return v;
+    });
+    ocekavej(nekonecno.znalosti === 3 && nekonecno.barvy.every(Boolean) && nekonecno.vrstva === 'visible', `Co už umím: zapsané odpovědi a barvy (${JSON.stringify(nekonecno)})`);
+    ocekavej(nekonecno.shrnuti === 'spravne,spravne,spatne', `kvíz: shrnutí na glóbu zeleně a červeně (${JSON.stringify(nekonecno)})`);
+    ocekavej(nekonecno.otazek > 20 && /∞/.test(nekonecno.hlava || '') && /výsledek/i.test(nekonecno.tlacitko || '') && /2 správně v řadě/.test(nekonecno.vysledek || '')
+      && nekonecno.rekord === 2, `kvíz: ∞ do první chyby (${JSON.stringify(nekonecno)})`);
+    await cekejNaKlid(page);
 
     for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Dinosauři', true], ['Rekordy Česka', true]]) {
       krok(`kvíz: ${tema}`);

@@ -383,7 +383,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`).
-- **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně) nebo 20 (dlouhý kvíz); v Rychlých prstech se hraje na minutu.
+- **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se
+  počítá zvlášť – kolik správně v řadě); v Rychlých prstech se hraje na minutu. Po kvízu svítí na glóbu místa z kvízu
+  zeleně (povedlo se) a červeně (ještě se podívat).
+- **🧠 Co už umím** (vrstva, Objevuj → Moje): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
+  zeleně umím (aspoň 2× správně a málo chyb), žlutě se učím, červeně si pletu (`globus-znalosti`, patří k profilu dítěte).
   U otázek s možnostmi je *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
   kvíz začne otázkami, které v posledních kolech nepřišly.
 - **Kvíz vlajek** nabízí od 8 let mezi možnostmi i vlajky, které se pletou (Rumunsko × Čad, Irsko × Pobřeží slonoviny…);
