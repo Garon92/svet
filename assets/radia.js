@@ -1,0 +1,244 @@
+// Rádia světa: živé vysílání internetových rádií jako na radio.garden – zelené tečky na glóbu, karta místa
+// se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
+// Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
+// a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
+import { h } from './dom.js?v=28a94fcf';
+
+const API = 'https://all.api.radio-browser.info';
+const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
+
+const pocetRadii = (n) => `${n} ${n === 1 ? 'rádio' : n < 5 ? 'rádia' : 'rádií'}`;
+
+export class Radia {
+  /** @param {object} api – data(soubor), info() (údaje o státech), zobrazStav(text, ms), priletNa(bod, zoom), ukazMisto(m), onMisto(m | null) */
+  constructor(api) {
+    this.api = api;
+    this.data = null;
+    this.podleMista = new Map();
+    this.audio = null;
+    this.ted = null; // stanice, která hraje nebo se načítá (index)
+    this.stav = 'stop'; // nacita | hraje | pauza | stop
+    this.nefunguje = new Set();
+    this.obnoveno = new Set();
+    this.prehravac = document.getElementById('radio-prehravac');
+    // Hymna nebo hlas zvířete v kartě rádio ztlumí (zastaví) – nehrají přes sebe.
+    document.addEventListener('play', (e) => {
+      if (e.target !== this.audio && this.stav === 'hraje') this.pauza();
+    }, true);
+  }
+
+  async nacti() {
+    if (!this.data) this.nastavData(await this.api.data('radia.json'));
+    return this.data;
+  }
+
+  nastavData(d) {
+    if (this.data) return;
+    this.data = d;
+    d.stanice.forEach((s, i) => {
+      if (!this.podleMista.has(s[0])) this.podleMista.set(s[0], []);
+      this.podleMista.get(s[0]).push(i);
+    });
+  }
+
+  stanice(i) {
+    const s = this.data.stanice[i];
+    const web = s[3] ? (/^https?:\/\//.test(s[3]) ? s[3] : `https://${s[3]}`) : '';
+    return { i, misto: s[0], nazev: s[1], url: s[2], web, stitky: s[4], uuid: s[5] };
+  }
+
+  misto(m) {
+    const f = this.data.mista.features[m];
+    return { ...f.properties, bod: f.geometry.coordinates, stat: this.api.info()[f.properties.s] };
+  }
+
+  // Karta místa: seznam rádií s tlačítkem ▶, rádia v okolí a náhodné rádio.
+  karta(m, { hlavicka }) {
+    const misto = this.misto(m);
+    const seznam = this.podleMista.get(m) || [];
+    const statNazev = misto.stat?.name || '';
+    const vlajka = misto.stat?.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${misto.stat.iso2}.png`, alt: '', onerror: (e) => e.target.remove() }) : null;
+    const okoli = this.okoli(misto.bod, m, 4);
+    return [
+      hlavicka(statNazev && statNazev !== misto.n ? `Rádia · ${statNazev}` : 'Rádia', `📻 ${misto.n}`, `Rádia: ${misto.n}`, vlajka),
+      h('p', { class: 'poznamka' }, `${pocetRadii(seznam.length)} – klepni na ▶ a poslouchej, co tu právě vysílají.`),
+      h('ul', { class: 'radia-seznam' }, ...seznam.map((i) => this.radek(i))),
+      okoli.length ? h('div', { class: 'radia-okoli' }, h('p', { class: 'nadtitul' }, 'Rádia v okolí'),
+        h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i) },
+          `📻 ${x.n}`, h('small', {}, ` ${x.p}`))))) : null,
+      h('div', { class: 'info-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.nahodne() }, '🎲 Náhodné rádio ze světa')),
+      h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
+        '. Zvuk jde přímo z internetu od rádia – co vysílají, glóbus neovlivní.'),
+    ];
+  }
+
+  radek(i) {
+    const s = this.stanice(i);
+    const tl = h('button', {
+      type: 'button', class: 'radio-stanice', 'data-stanice': String(i), onclick: () => (this.ted === i && this.stav !== 'pauza' ? this.pauza() : this.hraj(i)),
+    }, h('span', { class: 'radio-ikona', 'aria-hidden': 'true' }), h('span', { class: 'radio-text' }, h('strong', {}, s.nazev), s.stitky ? h('small', {}, s.stitky) : null));
+    this.oznacRadek(tl);
+    return h('li', {}, tl, s.web ? h('a', { class: 'radio-web', href: s.web, target: '_blank', rel: 'noopener', title: 'Web rádia', 'aria-label': `Web rádia ${s.nazev}` }, '↗') : null);
+  }
+
+  oznacRadek(tl) {
+    const i = Number(tl.dataset.stanice);
+    const moje = this.ted === i;
+    tl.classList.toggle('hraje', moje && this.stav === 'hraje');
+    tl.classList.toggle('nacita', moje && this.stav === 'nacita');
+    tl.classList.toggle('nefunguje', this.nefunguje.has(i));
+    tl.setAttribute('aria-label', `${moje && this.stav === 'hraje' ? 'Zastavit' : 'Poslouchat'} ${this.stanice(i).nazev}`);
+  }
+
+  okoli(bod, bez, kolik) {
+    const cos = Math.cos((bod[1] * Math.PI) / 180);
+    return this.data.mista.features.filter((f) => f.properties.i !== bez)
+      .map((f) => ({ ...f.properties, d: ((f.geometry.coordinates[0] - bod[0]) * cos) ** 2 + (f.geometry.coordinates[1] - bod[1]) ** 2 }))
+      .sort((a, b) => a.d - b.d).slice(0, kolik);
+  }
+
+  hraj(i) {
+    const s = this.stanice(i);
+    if (!this.audio) {
+      this.audio = new Audio();
+      this.audio.preload = 'none';
+      this.audio.addEventListener('playing', () => this.nastavStav('hraje'));
+      this.audio.addEventListener('waiting', () => { if (this.stav === 'hraje') this.nastavStav('nacita'); });
+      this.audio.addEventListener('error', () => { if (this.audio.getAttribute('src')) this.chyba(); });
+    }
+    this.ted = i;
+    this.nefunguje.delete(i);
+    this.audio.src = s.url;
+    this.nastavStav('nacita');
+    const p = this.audio.play();
+    p?.catch?.((e) => {
+      if (e?.name === 'AbortError') return; // přepnuto na jiné rádio
+      if (e?.name === 'NotAllowedError') {
+        this.nastavStav('pauza');
+        this.api.zobrazStav('📻 Klepni na ▶ – prohlížeč chce, aby rádio pustil člověk.', 4000);
+      } else this.chyba();
+    });
+    clearTimeout(this.casovac);
+    this.casovac = setTimeout(() => { if (this.ted === i && this.stav === 'nacita') this.chyba(); }, LIMIT_NACITANI);
+    this.mediaSession(s);
+  }
+
+  // Živé vysílání se při pauze nebufferuje – pauza = odpojit, ▶ = znovu naladit (hraje se, co vysílají teď).
+  pauza() {
+    if (!this.audio || this.ted == null) return;
+    clearTimeout(this.casovac);
+    this.odpoj();
+    this.nastavStav('pauza');
+  }
+
+  zastav() {
+    clearTimeout(this.casovac);
+    this.odpoj();
+    this.ted = null;
+    this.nastavStav('stop');
+  }
+
+  odpoj() {
+    if (!this.audio) return;
+    this.audio.pause();
+    this.audio.removeAttribute('src');
+    this.audio.load();
+  }
+
+  async chyba() {
+    clearTimeout(this.casovac);
+    const i = this.ted;
+    if (i == null) return;
+    const s = this.stanice(i);
+    // Rádio mohlo změnit adresu streamu – zeptat se Radio Browser na aktuální (u každé stanice jen jednou).
+    if (!this.obnoveno.has(i) && navigator.onLine !== false) {
+      this.obnoveno.add(i);
+      try {
+        const r = await fetch(`${API}/json/stations/byuuid/${encodeURIComponent(s.uuid)}`);
+        const nova = (await r.json())?.[0];
+        const url = (nova?.url_resolved || nova?.url || '').trim();
+        if (this.ted === i && url.startsWith('https://') && url !== s.url) {
+          this.data.stanice[i][2] = url;
+          this.hraj(i);
+          return;
+        }
+      } catch { /* bez odpovědi – rádio nehraje */ }
+    }
+    if (this.ted !== i) return;
+    this.nefunguje.add(i);
+    this.odpoj();
+    this.nastavStav('pauza');
+    this.api.zobrazStav(navigator.onLine === false ? '📴 Rádia potřebují internet.' : `📻 ${s.nazev} teď nevysílá – zkus jiné rádio.`, 4500);
+  }
+
+  // Další / předchozí rádio ze stejného místa (a za posledním další místo v okolí).
+  dalsi(smer) {
+    if (this.ted == null) return;
+    const s = this.stanice(this.ted);
+    const seznam = this.podleMista.get(s.misto);
+    const k = seznam.indexOf(this.ted) + smer;
+    if (k >= 0 && k < seznam.length) return this.hraj(seznam[k]);
+    const dalsiMisto = this.okoli(this.misto(s.misto).bod, s.misto, 1)[0];
+    if (!dalsiMisto) return;
+    const nove = this.podleMista.get(dalsiMisto.i);
+    this.api.ukazMisto(dalsiMisto.i, { prelet: true });
+    this.hraj(smer > 0 ? nove[0] : nove[nove.length - 1]);
+  }
+
+  async nahodne() {
+    await this.nacti();
+    const kandidati = this.data.stanice.map((_, i) => i).filter((i) => !this.nefunguje.has(i) && i !== this.ted);
+    const i = kandidati[Math.floor(Math.random() * kandidati.length)];
+    const s = this.stanice(i);
+    this.api.ukazMisto(s.misto, { prelet: true });
+    this.hraj(i);
+  }
+
+  nastavStav(stav) {
+    this.stav = stav;
+    for (const tl of document.querySelectorAll('.radio-stanice[data-stanice]')) this.oznacRadek(tl);
+    this.api.onMisto?.(this.ted == null ? null : this.stanice(this.ted).misto);
+    this.vykresliPrehravac();
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = stav === 'hraje' ? 'playing' : stav === 'pauza' ? 'paused' : 'none';
+  }
+
+  // Přehrávač dole: co hraje, odkud, ⏮ ⏯ ⏭, ukázat místo a vypnout.
+  vykresliPrehravac() {
+    const p = this.prehravac;
+    if (!p) return;
+    if (this.ted == null) {
+      p.hidden = true;
+      document.body.classList.remove('radio-hraje');
+      return;
+    }
+    const s = this.stanice(this.ted);
+    const misto = this.misto(s.misto);
+    const popis = this.stav === 'nacita' ? 'Ladím…' : this.stav === 'pauza' ? (this.nefunguje.has(this.ted) ? 'Teď nevysílá' : 'Pauza') : `${misto.n}${misto.stat ? ` · ${misto.stat.name}` : ''}`;
+    const tlacitko = (text, popisek, onclick, trida = '') => h('button', { type: 'button', class: `radio-tlacitko ${trida}`, title: popisek, 'aria-label': popisek, onclick }, text);
+    p.replaceChildren(
+      h('button', { type: 'button', class: 'radio-info', title: 'Ukázat místo na glóbu', onclick: () => this.api.ukazMisto(s.misto, { prelet: true }) },
+        h('span', { class: `radio-ekvalizer${this.stav === 'hraje' ? ' hraje' : ''}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
+        h('span', { class: 'radio-text' }, h('strong', {}, s.nazev), h('small', {}, popis))),
+      tlacitko('⏮', 'Předchozí rádio', () => this.dalsi(-1)),
+      tlacitko(this.stav === 'pauza' ? '▶' : '⏸', this.stav === 'pauza' ? 'Poslouchat' : 'Pauza', () => (this.stav === 'pauza' ? this.hraj(this.ted) : this.pauza()), 'radio-hlavni'),
+      tlacitko('⏭', 'Další rádio', () => this.dalsi(1)),
+      tlacitko('🎲', 'Náhodné rádio ze světa', () => this.nahodne()),
+      tlacitko('✕', 'Vypnout rádio', () => this.zastav()));
+    p.hidden = false;
+    document.body.classList.add('radio-hraje');
+  }
+
+  // Ovládání ze zamčené obrazovky iPadu a z klávesnice (média).
+  mediaSession(s) {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    const misto = this.misto(s.misto);
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.nazev, artist: `${misto.n}${misto.stat ? `, ${misto.stat.name}` : ''}`, album: 'Rádia světa – Glóbus' });
+    const akce = { play: () => this.hraj(this.ted), pause: () => this.pauza(), stop: () => this.zastav(), nexttrack: () => this.dalsi(1), previoustrack: () => this.dalsi(-1) };
+    for (const [k, f] of Object.entries(akce)) {
+      try { navigator.mediaSession.setActionHandler(k, f); } catch { /* prohlížeč akci nezná */ }
+    }
+  }
+}
+
+export { pocetRadii };

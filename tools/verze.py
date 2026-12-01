@@ -64,8 +64,11 @@ def service_worker(v):
               *[f'assets/{m}?v={v}' for m in MODULY],
               *[url(p) for p in sorted((ASSETS / 'fonts').rglob('*.pbf'))],
               *[f'data/{f}?v={v}' for f in ZAKLADNI_DATA], f'mapy/katalog.json?v={v}']
-    vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA]
+    # Rádia bez internetu stejně nehrají – jejich seznam se do zařízení neukládá.
+    vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA and p.name != 'radia.json']
     vse += [f'data/pravek/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'pravek').glob('*.json'), key=lambda p: -int(p.stem))]
+    vse += [f'data/dino/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'dino').glob('*.json'))]
+    vse += [url(p) for p in sorted((ROOT / 'data' / 'dino').glob('*.png'))]  # siluety dinosaurů
     vse += [url(p) for p in sorted((ROOT / 'data' / 'vlajky').glob('*.png'))]
     vse += [url(p) for p in sorted((ASSETS / 'planety').glob('*.webp'))]  # povrchy planet – ať jde Sluneční soustava i bez internetu
     sw = ROOT / 'sw.js'

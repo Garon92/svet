@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=cebbab8e';
+import { dataUrl } from './styl.js?v=28a94fcf';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -701,6 +701,14 @@ export class Hledani {
           img.src = `data/vlajky/${iso2}.png`;
           img.alt = '';
           img.onerror = () => img.remove();
+          ikona.append(img);
+        } else if (e.druh === 'dinosaurus' && e.dino && e.dino.ikona !== '☄️') {
+          // Silueta dinosaura (data/dino) – ať jde poznat, který to je.
+          const img = document.createElement('img');
+          img.src = `data/dino/${e.dino.did}.png`;
+          img.alt = '';
+          img.className = 'dino-ikonka';
+          img.onerror = () => img.replaceWith(e.dino.ikona || '🦖');
           ikona.append(img);
         } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || (e.druh === 'cz_obec' && e.priorita === 3 ? '🏙️' : IKONA[e.druh]) || '📍';
         if (this.rezimNabidky || e.druh === 'souradnice') n.textContent = e.name;

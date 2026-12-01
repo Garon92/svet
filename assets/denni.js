@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=cebbab8e';
-import { ctiNahlas, ctiSam, mluv, textPrvku, tlacitkoHlas } from './hlas.js?v=cebbab8e';
-import { zvuk } from './efekty.js?v=cebbab8e';
-import { SVATKY } from './kultura.js?v=cebbab8e';
-import { JAZYKY } from './kvizdata.js?v=cebbab8e';
+import { h } from './dom.js?v=28a94fcf';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, tlacitkoHlas } from './hlas.js?v=28a94fcf';
+import { zvuk } from './efekty.js?v=28a94fcf';
+import { SVATKY } from './kultura.js?v=28a94fcf';
+import { JAZYKY } from './kvizdata.js?v=28a94fcf';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -388,7 +388,7 @@ export class OtazkaDne {
         else if (j === i) b.classList.add('spatne');
       });
       zprava.replaceChildren(h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? 'Správně! ' : 'Kdepak. '), o.vysvetleni, ' ',
-        tlacitkoHlas(h, () => textPrvku(zprava), 'Přečíst vysvětlení'));
+        tlacitkoHlas(h, () => castiPrvku(zprava), 'Přečíst vysvětlení'));
       stav.textContent = `${serieText()}. Zítra přijde nová otázka.`;
       ukaz.hidden = false;
       if (!uzDrive) zvuk(ok ? 'ok' : 'chyba');

@@ -16,8 +16,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **podrobná mapa s českými názvy** (OpenFreeMap – Vídeň, Mnichov, Drážďany až po vesnice a ulice),
   **včerejší snímek celé Země i s mraky** (NASA), přírodní Blue Marble a noční Země se světly měst.
   Po přiblížení se rozmazané podklady (Včera, Přírodní, Noc) prolnou do ostrých satelitních snímků a politická mapa ukáže
-  silnice, zástavbu a obce z OpenStreetMap. Barevné vrstvy (světadíly, pásy, krajiny, vybraný stát, noc…) se při přiblížení
-  postupně ztlumí, ať je mapa pod nimi čitelná, a státy barví najednou jen jedna vrstva. Naklánět jde jen ve 3D horách
+  silnice, zástavbu a obce z OpenStreetMap. Na satelitu se po přiblížení ukážou **názvy měst, obcí, vesnic a čtvrtí**
+  (OpenFreeMap). Barevné vrstvy (světadíly, pásy, krajiny, vybraný stát a stát pod myší, noc…) se při přiblížení
+  postupně ztlumí, ať je mapa pod nimi čitelná (zblízka nezežloutne), a státy barví najednou jen jedna vrstva. Naklánět jde jen ve 3D horách
   a nakloněnou nebo otočenou mapu srovná tlačítko **⬆️ Pohled shora**.
 - **České názvy** států, hlavních měst a 990 velkoměst (v Evropě od 150 000 obyvatel, jinde od milionu), moří a oceánů, řek, jezer, pohoří a hor (s výškou), pouští, nížin,
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
@@ -44,7 +45,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   s obratníky a polárními kruhy.
 - **Den a noc – stroj času:** posuvníky dne v roce a hodin ukážou den a noc v jakémkoli ročním období, polární den a noc
   a místo, kde je Slunce v poledne přímo nad hlavou. Vysvětlí, proč se střídají roční období.
+- **📻 Rádia světa** (vrstva, nebo Objevuj → Živá Země): internetová rádia z celého světa jako zelené tečky na glóbu (větší
+  tečka = víc stanic). Klepnutím na tečku se otevře seznam rádií toho místa a ▶ pustí živé vysílání. Přehrávač dole hraje dál,
+  i když se glóbus otočí jinam: předchozí a další rádio, 🎲 **náhodné rádio ze světa** (glóbus k němu přiletí), ovládání i ze
+  zamčené obrazovky iPadu; místo, odkud hraje, má žlutý kroužek a karta nabídne rádia v okolí. Seznam je z komunitní databáze
+  Radio Browser (`tools/build_radia.py`) – jen stanice se zabezpečeným streamem (MP3/AAC, hrají i na iPadu), bez stanic pro
+  dospělé; když stará adresa nehraje, glóbus se databáze zeptá na novou. Zvuk jde přímo od rádia a až po klepnutí, hymna
+  nebo hlas zvířete rádio ztlumí a předčítání přes hrající rádio nemluví. Bez internetu rádia nehrají (do zařízení se neukládají).
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
+  Otevřenou fotku jde **listovat šipkami** ◀ ▶ (i klávesami ← → nebo přejetím prstem) na sousední fotky na obě strany –
+  když dojdou, načtou se další o kus dál, takže se dá „procházet“ krajinou pořád dál.
 - **Hledání** států, měst, krajů, řek, hor, parků, památek, hradů, zvířat, jídel i svátků bez ohledu na diakritiku („vltava“, „snezka“),
   s překlepy („francje“, „itlie“), podle přezdívek („Anglie“, „Amerika“, „Holandsko“) i anglicky („Germany“).
   Najde i **všech 6 259 obcí Česka** (s okresem, krajem a počtem obyvatel), **8 984 částí obcí a čtvrtí** (Smíchov, Líšeň,
@@ -95,6 +105,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     Ve dvou, Velký souboj), dlaždice map s tím, kolik už toho dítě umí, řádek za každého hráče (člověk / počítač, jméno,
     zvířátko, lehčí otázky zvlášť pro každého), méně častá nastavení schovaná v „Další možnosti“, tipy při první hře,
     nahoře vždy jen kdo je na tahu a co má udělat, deník „co se mezitím stalo“, území rozdělená na volná a útok,
+    **výběr druhů otázek** (❓ Otázky: všechny, jen vlajky, jen hlavní města – nebo zaškrtat vlastní výběr),
     nápověda „chybí ti jen…“ k celé oblasti, hlavní města chráněná v prvních dvou kolech, předání zařízení, když se brání
     jiný hráč, u otázky na mapě špendlík s potvrzením a nápověda „Kde hledat?“, u špatné odpovědi i co platí pro zvolenou
     možnost, tlačítko Dál přichycené dole, odveta (začíná poslední) a barvy hráčů rozlišitelné i při poruše barvocitu,
@@ -110,6 +121,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
   v Objevuj. Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení. Po hledání hlasem glóbus řekne, co našel.
+  **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
+  a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
   Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
 - **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
   pro ty, kdo už web používali (a kdykoli tlačítkem „🆕 Co je nového“). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
@@ -119,7 +132,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Pohodlné ovládání na tabletu:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
-  Panel Vrstvy si pamatuje, jestli byl otevřený, tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
+  Panel Vrstvy si pamatuje, jestli byl otevřený, každá vrstva má **ikonku** (rychleji se hledá očima) a nadpis s křížkem
+  zůstává nahoře i v posunutém panelu. Tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
   Na iPadu na výšku a na telefonu jde kartu stáhnout prstem dolů, ťuknuté místo se posune nad kartu, tlačítka × a Zpět
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
   Oznámení jdou za sebou (nepřepíšou se), místní čas běží i po „← Zpět“ a po návratu do aplikace další den se
@@ -139,7 +153,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
 - **Otázka dne** (tlačítko vedle názvu): každý den jedna nová otázka (hlavní města, vlajky, zvířata, kraje, jídla,
   svátky, hrady, angličtina, sousedé, jazyky, vesmír, dějiny a dinosauři – s tlačítkem, které ukáže planetu, mapu té doby
-  nebo pravěk), série dní v řadě a odznaky za 3, 7 a 30 dní.
+  nebo pravěk), série dní v řadě a odznaky za 3, 7 a 30 dní. Neotravuje – nebliká tečkou ani nevyskakuje oznámením.
   Pod otázkou je přehled **svátků ve světě** – co se kde slaví dnes a co přijde brzy (Mikuláš, Chanuka, Díválí,
   čínský Nový rok, Den díkůvzdání…), **kalendář svátků na celý rok** a v den svátku přivítá web oznámením „Dnes se slaví…“.
 - **Jídla světa:** vrstva s typickým jídlem 93 států (pizza, suši, svíčková, pavlova, momo, maté…) – karta s fotkou a popisem z Wikipedie.
@@ -151,7 +165,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Lunochod, Curiosity, Perseverance…), a model Sluneční soustavy ve zmenšeném měřítku. Měsíc, Mars a Merkur mají po
   přiblížení **podrobné snímky z NASA Trek** (krátery, kaňony), u plynných obrů a Venuše je přiblížení omezené.
 - **Pravěká Země a dinosauři:** pevniny před 250, 200, 150, 100 a 66 miliony let (Pangea a její rozpad) a naleziště
-  26 dinosaurů tam, kde v jejich době opravdu ležela; kartička dinosaura ukáže, kde je to místo dnes. Značka
+  26 dinosaurů tam, kde v jejich době opravdu ležela; kartička dinosaura ukáže, kde je to místo dnes. Každý dinosaurus
+  má na mapě, v seznamu i v kartě **vlastní siluetu** (PhyloPic) v kroužku podle potravy – masožravci červeně, býložravci
+  zeleně –, takže jdou na první pohled rozlišit. Značka
   **📍 Česko** ukazuje, kde tehdy leželo území dnešního Česka (před 250 miliony let u rovníku).
 - **Hrady a zámky Česka:** 1 763 hradů, zámků a zřícenin s fotkou a článkem z Wikipedie, výběr podle kraje.
 - **Plánovač cesty „Letíme do…“** (tlačítko Cesta): jak daleko to je, jak dlouho se letí, časový posun, počasí teď,
@@ -163,6 +179,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Počasí teď a podnebí:** vrstva s aktuálním počasím u hlavních měst a v kartě státu podnebný diagram
   (teploty a srážky po měsících), typ podnebí a srovnání s Prahou.
 - **Tematické mapy:** hustota zalidnění, počet obyvatel, rozloha, jazyky, kde se platí eurem a kde se jezdí vlevo.
+  S tematickou mapou se samy zapnou **vlajky u názvů států** a každá barva v legendě jde rozbalit na **vlajky a názvy
+  států** v ní (u čísel od největšího, klepnutím glóbus přeletí ke státu). Vrstva **🏳️ Vlajky u států** jde zapnout
+  i samostatně – a s vypnutými názvy států jsou na mapě jen vlajky (hádej, čí je). Během kvízů a her se vlajky skryjí.
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
 - **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 45 odznaků (Znalec Evropy, Průzkumník,
@@ -257,6 +276,12 @@ python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
   Svátky jsou přímo v `assets/kultura.js` – svátky podle měsíčního kalendáře (čínský Nový rok, Hólí, Íd al-fitr,
   Díválí, Chanuka) mají tabulku dat do roku 2029–2030, kterou je potřeba jednou za čas prodloužit.
 - Strana jízdy: `tools/build_jizda.py` (Wikidata), hlasy zvířat: `tools/build_zvuky.py` (Wikidata → Wikimedia Commons).
+- Rádia světa: `tools/build_radia.py` → `data/radia.json` z [Radio Browser](https://www.radio-browser.info/) (seznam stanic
+  a ověřené https adresy streamů se pamatují v `tools/zdroje/radia/`, `--znovu` stáhne nový). Z každého státu bere
+  nejoblíbenější stanice, které hrají přes https ve formátu MP3/AAC; stanice bez polohy dá do krajského nebo hlavního města.
+- Siluety dinosaurů: `tools/build_dino_ikony.py` → `data/dino/<číslo>.png` a `data/dino/ikony.json` (autor a licence)
+  z [PhyloPic](https://www.phylopic.org/) – bere obrázky s licencí CC0 / Public Domain, jinak CC BY; když PhyloPic rod
+  nemá, vezme příbuzný (Burianosaurus → Rhabdodon). Výběr se pamatuje v `tools/phylopic.json`.
 - Obce pro hledání: `tools/build_obce.py` → `data/cesko_obce.json` (všechny obce Česka s okresem, počtem obyvatel a článkem
   na Wikipedii; kraj podle polohy) a `data/cesko_casti.json` (části obcí a městské části) z Wikidat (CC0), mezipaměť
   `tools/wikidata_obce.json.gz`.
@@ -273,9 +298,9 @@ Web nemá žádný build krok – `index.html` + `assets/` + `data/` + `mapy/` s
 aby prohlížeče nemíchaly novou stránku se starým skriptem z mezipaměti), otevře web v prohlížeči bez okna
 (`tools/test_web.cjs` – glóbus, Česko, hledání, karta státu, porovnání, měření s výškovým profilem, výpravy a plavby,
 škola, plánovač cesty, „Kde jsem?“, pas, deník a stránka pro rodiče, všechny druhy kvízu včetně stopovačky, jídel,
-angličtiny, hradů a rodinného kvízu, otázka dne se svátky, tematické mapy, mapy minulosti, planety, pravěká Země, hrady
+angličtiny, hradů a rodinného kvízu, otázka dne se svátky, tematické mapy s vlajkami, mapy minulosti, planety, pravěká Země se siluetami dinosaurů, hrady
 a jídla na mapě, hry (pexeso, kvarteto, skládačka tažením myší), nápověda s kalendářem svátků, hledání s překlepy,
-tlačítko Zpět v kartách, zavření okna klepnutím vedle,
+tlačítko Zpět v kartách, zavření okna klepnutím vedle, výběr otázek v Souboji o mapu, předčítání (čísla, cizí slova), vrstvy, rádia (bez skutečného zvuku),
 výzva, přenos pasu, tisk, stroj času a odkazy; prohlížeč pro test se mezi běhy ukládá), pak krátce i ve WebKitu – jádru
 Safari na iPadu (`tools/test_webkit.cjs`, s jedním opakováním) – a teprve když vše projde, zveřejní ho na GitHub Pages. Součástí
 testu je i **kontrola dat**: svátky podle měsíčního kalendáře musí mít datum na rok dopředu, lekce správné odpovědi, výpravy
@@ -296,6 +321,14 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
 - Časová pásma: tzdata (public domain) a Natural Earth.
+- Rádia: seznam stanic z komunitní databáze [Radio Browser](https://www.radio-browser.info/); vysílání patří jednotlivým
+  rádiím a přehrává se přímo z jejich serverů.
+- Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 21 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard Rich,
+  David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
+  Jagged Fang Designs, JFstudios, Jack Mayer Wood), pod [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  Tyrannosaurus (Aiden Gauthier), Prenocephale a Titanosauria (Cy Marchant), Stegosaurus (T. Michael Keesey)
+  a pod [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) Mamenchisaurus (Scott Hartman). Siluety jsou
+  přebarvené a zmenšené; autor je uvedený i v kartě dinosaura.
 - Počasí teď: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Podnebné průměry 2001–2025:
   [NASA POWER](https://power.larc.nasa.gov/) (reanalýza MERRA-2).
 - Mapy minulosti: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) © Seshat Global History

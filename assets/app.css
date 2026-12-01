@@ -99,7 +99,12 @@ a { color: var(--akcent); }
   padding: 6px 14px 14px; display: none; overscroll-behavior: contain;
 }
 .vrstvy.otevreny { display: block; }
-.vrstvy-hlava { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; }
+/* Nadpis s křížkem zůstane nahoře i po posunutí dlouhého seznamu vrstev. */
+.vrstvy-hlava {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 0 6px;
+  position: sticky; top: -6px; z-index: 3; margin: -6px -14px 0; padding: 12px 14px 8px; background: var(--panel-plny);
+  box-shadow: 0 8px 12px -10px rgba(0, 0, 0, 0.6);
+}
 .vrstvy h2 { margin: 0; font-size: calc(16px * var(--pismo)); }
 .vrstvy h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .vrstvy .poznamka { margin: -2px 0 6px; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
@@ -125,6 +130,13 @@ a { color: var(--akcent); }
 .prepinac input:checked + .prepinac-ui::after { transform: translateX(14px); }
 .prepinac input:focus-visible + .prepinac-ui { outline: 2px solid var(--akcent); outline-offset: 2px; }
 .prepinac-text { font-size: calc(14px * var(--pismo)); }
+.vrstva-ikona { flex: none; width: 22px; text-align: center; font-size: calc(16px * var(--pismo)); line-height: 1; }
+/* Siluety dinosaurů (PhyloPic): malé bílé v seznamech, velká na světlém podkladu v kartě */
+.dino-ikonka { width: 26px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 4px; filter: invert(1) brightness(0.96); }
+.vysledky li .ikona img.dino-ikonka { width: 24px; height: 20px; max-height: 20px; box-shadow: none; margin: 0; }
+.dino-silueta-velka { flex: none; width: 76px; height: 76px; object-fit: contain; padding: 6px; border-radius: 14px; background: #f1ead5; border: 3px solid #4f9a3c; }
+.prepinac .vrstva-ikona { margin-right: -4px; }
+.vrstva-rezim .vrstva-ikona { margin-right: 6px; }
 
 /* ------------------------------------------------------------------ info panel */
 .info {
@@ -248,6 +260,18 @@ a { color: var(--akcent); }
 .dialog-foto > form { position: absolute; top: 10px; right: 10px; z-index: 2; }
 .dialog-foto figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
 .dialog-foto img { width: 100%; max-height: calc(100vh - 260px); object-fit: contain; background: #000; display: block; border-radius: 18px 18px 0 0; }
+.foto-ram { position: relative; }
+.foto-ram img { touch-action: pan-y; }
+.foto-sipka {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 0;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 38px; line-height: 1; display: grid; place-items: center; padding-bottom: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); cursor: pointer;
+}
+.foto-sipka:hover { background: rgba(0, 0, 0, 0.75); }
+.foto-sipka-vlevo { left: 10px; }
+.foto-sipka-vpravo { right: 10px; }
+.foto-sipka.nacita { opacity: 0.55; cursor: progress; }
+@media (pointer: coarse) { .foto-sipka { width: 58px; height: 58px; } }
 .dialog-foto figcaption { padding: 14px 20px 18px; }
 .dialog-foto h3 { margin: 0 0 4px; font-size: calc(18px * var(--pismo)); padding-right: 40px; }
 .dialog-foto p { margin: 4px 0; font-size: calc(14px * var(--pismo)); color: #c9d4e1; line-height: 1.5; }
@@ -632,6 +656,15 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 /* ------------------------------------------------------------------ tematické mapy */
 .tema-vyber { width: 100%; height: 38px; margin: 2px 0 6px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-plny); font-size: calc(14px * var(--pismo)); }
 .legenda-tema .legenda-polozka { cursor: default; }
+/* Tematická mapa: barva se dá rozbalit na vlajky a názvy států. */
+.legenda-trida > summary { cursor: pointer; list-style: none; }
+.legenda-trida > summary::-webkit-details-marker { display: none; }
+.legenda-trida > summary::after { content: '▸'; margin-left: auto; color: var(--text-tlumeny); transition: transform 0.15s; }
+.legenda-trida[open] > summary::after { transform: rotate(90deg); }
+.legenda-trida > summary:focus-visible { outline: 2px solid var(--akcent); outline-offset: 1px; }
+.legenda-staty { margin: 4px 0 8px 28px; }
+.legenda-staty .stitek { font-size: calc(12px * var(--pismo)); }
+.legenda-prepinac { margin-top: 8px; }
 .legenda-tema small { color: var(--text-tlumeny); font-weight: 500; }
 .legenda-tema { margin-left: 0; }
 
@@ -1296,7 +1329,11 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 .souboj-pridat .tlacitko-sekundarni { margin-top: 4px; }
 .souboj-varovani { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: rgba(255, 90, 74, 0.14); border: 1px solid rgba(255, 90, 74, 0.45); font-size: calc(13px * var(--pismo)); }
 .souboj-dalsi { margin: 12px 0 0; }
-.souboj-dalsi > summary, .souboj-pravidla-det > summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 40px; display: flex; align-items: center; }
+.souboj-dalsi > summary, .souboj-pravidla-det > summary, .souboj-druhy-vyber > summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 40px; display: flex; align-items: center; }
+.souboj-druhy-vyber { margin: 12px 0 0; }
+.souboj-druhy-vyber .kviz-volby { gap: 6px; }
+.souboj-druhy-vyber .poznamka { margin: 0 0 6px; }
+.souboj-druhy-vyber .kviz-tlacitka { margin-top: 4px; }
 .souboj-dalsi .poznamka { margin: 0 0 4px; }
 /* Začít souboj / Dál zůstanou vidět u spodního okraje panelu, i když je obsah delší. */
 .souboj-start, .souboj-pata:not(:empty) {
@@ -1353,3 +1390,59 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
   .souboj-typ button { width: 36px; }
   .souboj.mapa-ukol .souboj-tah p { display: none; }
 }
+
+/* ------------------------------------------------------------------ rádia světa */
+/* Přehrávač: vpravo dole vedle ovládání mapy (na užší obrazovce nad tlačítky vlevo dole). */
+.radio-prehravac {
+  position: fixed; right: calc(var(--okraj) + 52px); bottom: calc(var(--okraj) + env(safe-area-inset-bottom)); z-index: 5;
+  display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 8px; border-radius: 999px; max-width: min(470px, calc(100vw - 2 * var(--okraj)));
+}
+.radio-prehravac[hidden] { display: none; }
+.radio-info { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; border: 0; background: none; padding: 4px 6px; border-radius: 999px; text-align: left; color: inherit; }
+.radio-info:hover { background: var(--panel-svetly); }
+.radio-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.radio-text strong { font-size: calc(13.5px * var(--pismo)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.radio-text small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.radio-tlacitko { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: none; font-size: 17px; display: grid; place-items: center; padding: 0; color: inherit; }
+.radio-tlacitko:hover { background: var(--panel-svetly); }
+.radio-tlacitko.radio-hlavni { background: #38e07b; color: #062612; font-size: 18px; }
+.radio-ekvalizer { display: inline-flex; align-items: flex-end; gap: 2px; width: 18px; height: 18px; flex: none; }
+.radio-ekvalizer i { flex: 1; height: 30%; border-radius: 2px; background: #38e07b; }
+.radio-ekvalizer.hraje i { animation: radio-ekvalizer 0.9s ease-in-out infinite alternate; }
+.radio-ekvalizer.hraje i:nth-child(2) { animation-delay: -0.3s; }
+.radio-ekvalizer.hraje i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes radio-ekvalizer { from { height: 20%; } to { height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .radio-ekvalizer.hraje i { animation: none; height: 80%; } }
+body.radio-hraje .stav { bottom: calc(var(--okraj) + 64px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  .radio-prehravac { left: var(--okraj); right: auto; bottom: calc(var(--okraj) + 58px + env(safe-area-inset-bottom)); }
+  body.radio-hraje .stav { bottom: calc(var(--okraj) + 118px + env(safe-area-inset-bottom)); }
+  body.info-otevrene .radio-prehravac, body.kviz-otevreny .radio-prehravac, body.vyprava-otevrena .radio-prehravac,
+  body.skladacka-otevrena .radio-prehravac, body.souboj-otevreny .radio-prehravac { display: none; }
+}
+@media (max-width: 520px) {
+  .radio-prehravac { right: var(--okraj); }
+  .radio-text strong, .radio-text small { max-width: none; }
+  .radio-tlacitko { width: 36px; height: 36px; }
+}
+/* Karta místa: seznam stanic s ▶ (hraje = zelená, ladí = bliká, nevysílá = přeškrtnuté). */
+.radia-seznam { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.radia-seznam li { display: flex; align-items: center; gap: 6px; }
+.radio-stanice { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--cara); border-radius: 12px; background: var(--panel-svetly); text-align: left; color: inherit; }
+.radio-stanice:hover { border-color: #38e07b; }
+.radio-stanice .radio-text strong { max-width: none; white-space: normal; }
+.radio-stanice .radio-text small { max-width: none; white-space: normal; }
+.radio-ikona { width: 30px; height: 30px; flex: none; border-radius: 50%; background: #38e07b; display: grid; place-items: center; color: #062612; font-size: 13px; }
+.radio-ikona::before { content: '▶'; }
+.radio-stanice.hraje { border-color: #38e07b; box-shadow: inset 0 0 0 1px #38e07b; }
+.radio-stanice.hraje .radio-ikona::before { content: '⏸'; }
+.radio-stanice.nacita .radio-ikona { animation: radio-ladi 0.8s ease-in-out infinite alternate; }
+.radio-stanice.nacita .radio-ikona::before { content: '…'; }
+@keyframes radio-ladi { from { opacity: 0.45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .radio-stanice.nacita .radio-ikona { animation: none; } }
+.radio-stanice.nefunguje { opacity: 0.55; }
+.radio-stanice.nefunguje strong { text-decoration: line-through; }
+.radio-web { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--cara); text-decoration: none; color: inherit; }
+.radia-okoli { margin: 6px 0 10px; }
+.radia-okoli .stitek small { color: var(--text-tlumeny); font-weight: 500; }
+.radia-zdroj { margin-top: 10px; }

@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=cebbab8e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=cebbab8e';
+import { h } from './dom.js?v=28a94fcf';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=28a94fcf';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -32,6 +32,7 @@ export const OBJEVUJ = [
     nazev: '🌋 Živá Země a příroda', polozky: [
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
       ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
+      ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
       ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra.', 'krajiny'],
       ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
       ['🏛️', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],

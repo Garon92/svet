@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=cebbab8e';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=cebbab8e';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=cebbab8e';
-import { OBJEVUJ } from './objevuj.js?v=cebbab8e';
+import { h } from './dom.js?v=28a94fcf';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=28a94fcf';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=28a94fcf';
+import { OBJEVUJ } from './objevuj.js?v=28a94fcf';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01h';
+export const NOVINKY_ID = '2026-12-01i';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -30,26 +30,23 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['📻', 'Rádia světa', 'Zelené tečky na glóbu jsou rádia – klepni a poslouchej živé vysílání odkudkoli na světě. 🎲 pustí náhodné rádio a glóbus k němu přiletí.', 'radia'],
+  ['🏳️', 'Vlajky v tematických mapách', 'Vyber tematickou mapu (Vrstvy → Tematické mapy) a u názvů států se ukážou vlajky. Barvu v legendě rozbalíš na vlajky států v ní. Vrstva „Vlajky u států“ jde zapnout i sama – a bez názvů hádáš, čí je vlajka.', 'temaVlajky'],
+  ['🦖', 'Každý dinosaurus jinak', 'V pravěku má každý dinosaurus svou siluetu – masožravci v červeném kroužku, býložravci v zeleném.', 'pravek'],
+  ['🗣️', 'Cizí slova cizím hlasem', 'Při předčítání se pozdrav i anglický název státu čtou svým jazykem a čísla s jednotkami celými slovy.', 'cteni'],
+  ['⚔️', 'Souboj: vyber si otázky', 'V Souboji o mapu jde zaškrtat, na co se má ptát – třeba jen vlajky nebo jen hlavní města.', 'souboj'],
+  ['📷', 'Fotky jdou listovat', 'Otevřenou fotku listuj šipkami ◀ ▶ na sousední fotky – když dojdou, načtou se další o kus dál.', null],
+  ['🛰️', 'Obce na satelitu', 'Satelitní mapa po přiblížení ukáže názvy měst, obcí a vesnic.', null],
+  ['🧩', 'Vrstvy s ikonkami', 'Každá vrstva má ikonku a křížek zůstává nahoře i v posunutém panelu. Zblízka mapa nezežloutne a otázka dne neotravuje upozorněním.', 'vrstvy'],
   ['🗣️', 'Čti mi nahlas', 'Tlačítko 🔈 nahoře zapne předčítání: glóbus sám přečte kartu, otázku, vysvětlení po odpovědi, krok výpravy i oznámení. U textů je 🔊 – čtená věta svítí a druhé klepnutí čtení zastaví.', 'cteni'],
   ['🔍', 'Hledání najde každou obec', 'Všech 6 259 obcí a 9 000 vesnic a čtvrtí Česka i okresy. Rozumí diktování („Najdi Čelákovice“, „v Čelákovicích“), zkratkám a souřadnicím, místo ukáže značkou a co nenajde, zkusí na internetu.', 'hledani'],
   ['⚔️', 'Souboj o mapu – ještě lepší', 'Rychlý start jedním klepnutím, přehledné nastavení hráčů, deník tahů soupeřů, předání zařízení ve dvou, otázky na mapě se špendlíkem a tlačítko Dál vždy po ruce. Hra o území proti počítači nebo ve 2–4 hráčích.', 'souboj'],
-  ['🚀', 'Objevuj', 'Všechno, co glóbus umí, na jednom místě – velké tlačítko vlevo dole. A na konci výprav, lekcí a kvízů „Co dál?“.', 'objevuj'],
-  ['⏳', 'Výprava Cesta časem po Česku', 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu – na mapách minulosti.', 'vypravaCas'],
-  ['🚀', 'Výprava Na Měsíc a na Mars', 'Apollo 11, kráter Tycho, Olympus Mons a Perseverance – Měsíc a Mars teď mají ostré snímky NASA.', 'vypravaVesmir'],
-  ['🕰️', 'Stát v minulosti', 'V kartě státu „V minulosti“: komu tu patřila země. V mapách minulosti zase „Dnes je tu…“ a dnešní hranice.', null],
-  ['🎯', 'Kvízy Mapy minulosti a Planety', 'Která říše svítí žlutě v roce 1914? Poznáš planetu podle povrchu?', 'kvizDejiny'],
-  ['🏞️', 'Rekordy podle skutečného tvaru', 'Nil, Amazonka nebo Vltava se počítají kdekoli na toku a po odpovědi se celé rozsvítí.', 'kvizRekordy'],
-  ['🏫', 'Dvě nové lekce', 'Jak se měnila mapa Evropy a Sluneční soustava.', 'skola'],
-  ['🔍', 'Čitelnější mapa zblízka', 'Barvy se zblízka ztlumí, přibude satelit, silnice a obce. Nakloněnou mapu srovná ⬆️ Pohled shora.', null],
-  ['🦕', 'Česko v pravěku', 'Značka ukáže, kde leželo dnešní Česko před miliony let – z dinosaurů v kvízu se jde rovnou do pravěku.', 'pravek'],
-  ['🧑‍🚀', 'Nové odznaky a razítka', 'Astronaut, Cestovatel časem, Historik a Hvězdář – a razítka z vesmíru a z minulosti v pasu.', 'pas'],
-  ['▾', 'Panely jdou schovat', 'Minulost, pravěk, planety i stroj času: „▾ Schovat“ nechá jen jeden řádek se šipkami a je vidět celá mapa.', 'pravek'],
 ];
 const NEDAVNO = [
+  ['🚀', 'Objevuj', 'Vše na jednom místě.', 'objevuj'], ['⏳', 'Cesta časem po Česku', 'Výprava.', 'vypravaCas'],
+  ['🌕', 'Na Měsíc a na Mars', 'Výprava.', 'vypravaVesmir'], ['🎯', 'Mapy minulosti a Planety', 'Kvízy.', 'kvizDejiny'],
+  ['🦕', 'Česko v pravěku', 'Kde leželo.', 'pravek'], ['🧑‍🚀', 'Odznaky z vesmíru', 'V pasu.', 'pas'],
   ['🛰️', 'Satelitní hádanka', 'Kvíz.', 'kvizSatelit'], ['🤝', 'Sousedé a Jazyky', 'Kvízy.', 'kvizSousede'],
-  ['🌋', 'Výprava Sopky', 'Od Vesuvu po Krakatou.', 'vypravy'], ['🏫', 'Oceány a polární kraje', 'Lekce.', 'skola'],
-  ['⚖️', 'Porovnání států', 'V kartě státu.', null], ['🗺️', 'Diplom cestovatele', 'V pasu.', 'pas'],
-  ['🎤', 'Hledání hlasem', 'Mikrofon v hledání.', 'hledani'], ['🍽️', 'Další jídla a svátky', 'Maté, dolma…', 'jidla'],
 ];
 
 function hlava(nadpis, popis) {

@@ -1,6 +1,8 @@
 // Předčítání česky přes Web Speech API – funguje bez serveru, pokud má zařízení český hlas
 // (iPad, iPhone, Mac a Android ho mají; na Windows záleží na prohlížeči a nainstalovaných hlasech).
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.
+// Cizí slova (anglické názvy států, pozdravy označené jazykem) čte hlas toho jazyka, čísla a jednotky česky
+// („643 801 km²“ → „643801 kilometrů čtverečních“, „68,6 mil.“ → „68,6 milionu“).
 // Tlačítko 🔊 při čtení ukazuje ⏹ – dalším klepnutím se čtení zastaví.
 // Režim „Čti mi nahlas“ (horní lišta, nápověda → Nastavení): karty, otázky, vysvětlení, kroky výprav a oznámení se přečtou samy.
 const podpora = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -57,6 +59,106 @@ export function rozdelNaVety(text) {
   return vety.map((v) => v.trim()).filter(Boolean);
 }
 
+// ------------------------------------------------------------ čeština pro hlas: čísla, jednotky a zkratky
+// Tvar podle čísla: 1 kilometr, 2 kilometry, 5 kilometrů, 1,5 kilometru.
+const JEDNOTKY = [
+  ['km²|km2(?!\\d)', ['kilometr čtvereční', 'kilometry čtvereční', 'kilometrů čtverečních', 'kilometru čtverečního']],
+  ['m n\\. ?m\\.', ['metr nad mořem', 'metry nad mořem', 'metrů nad mořem', 'metru nad mořem']],
+  ['km/h', ['kilometr za hodinu', 'kilometry za hodinu', 'kilometrů za hodinu', 'kilometru za hodinu']],
+  ['m²', ['metr čtvereční', 'metry čtvereční', 'metrů čtverečních', 'metru čtverečního']],
+  ['mil\\.', ['milion', 'miliony', 'milionů', 'milionu']],
+  ['mld\\.', ['miliarda', 'miliardy', 'miliard', 'miliardy']],
+  ['tis\\.', ['tisíc', 'tisíce', 'tisíc', 'tisíce']],
+  ['km(?!\\p{L})', ['kilometr', 'kilometry', 'kilometrů', 'kilometru']],
+  ['cm(?!\\p{L})', ['centimetr', 'centimetry', 'centimetrů', 'centimetru']],
+  ['mm(?!\\p{L})', ['milimetr', 'milimetry', 'milimetrů', 'milimetru']],
+  ['kg(?!\\p{L})', ['kilogram', 'kilogramy', 'kilogramů', 'kilogramu']],
+  ['min(?![\\p{L}.])', ['minuta', 'minuty', 'minut', 'minuty']],
+  ['h(?!\\p{L})', ['hodina', 'hodiny', 'hodin', 'hodiny']],
+  ['m(?![\\p{L}²])', ['metr', 'metry', 'metrů', 'metru']],
+  ['°C', ['stupeň Celsia', 'stupně Celsia', 'stupňů Celsia', 'stupně Celsia']],
+  ['°', ['stupeň', 'stupně', 'stupňů', 'stupně']],
+  ['%', ['procento', 'procenta', 'procent', 'procenta']],
+  ['×', ['krát', 'krát', 'krát', 'krát']],
+].map(([vzor, tvary]) => [new RegExp(`(\\d+(?:,\\d+)?)\\s?(?:${vzor})`, 'gu'), tvary]);
+function tvarJednotky(cislo, [jedna, dve, pet, desetinne]) {
+  if (cislo.includes(',')) return desetinne;
+  const n = Number(cislo);
+  if (n === 1) return jedna;
+  if (n >= 2 && n <= 4) return dve;
+  return pet;
+}
+const ZKRATKY = [
+  [/(^|[^\p{L}])s\. ?š\./gu, '$1severní šířky'], [/(^|[^\p{L}])j\. ?š\./gu, '$1jižní šířky'], [/(^|[^\p{L}])v\. ?d\./gu, '$1východní délky'],
+  [/(^|[^\p{L}])z\. ?d\./gu, '$1západní délky'], [/(^|[^\p{L}])př\. ?n\. ?l\./gu, '$1před naším letopočtem'], [/(^|[^\p{L}])n\. ?l\./gu, '$1našeho letopočtu'],
+  [/(^|[^\p{L}])tzv\./gu, '$1takzvaný'], [/(^|[^\p{L}])např\./gu, '$1například'], [/(^|[^\p{L}])atd\./gu, '$1a tak dále'], [/(^|[^\p{L}])mj\./gu, '$1mimo jiné'],
+  [/(^|[^\p{L}])resp\./gu, '$1respektive'], [/(^|[^\p{L}])cca\.?(?!\p{L})/gu, '$1asi'], [/(^|[^\p{L}])č\. ?(?=\d)/gu, '$1číslo '],
+];
+export function proRec(text) {
+  let t = String(text ?? '');
+  // Tisíce s mezerou („643 801“, „1 397 880“) jako jedno číslo – jinak by to hlas přečetl jako dvě čísla.
+  t = t.replace(/(^|[^\d,])(\d{1,3})((?:[   ]\d{3})+)(?!\d)/g, (_, pred, a, b) => `${pred}${a}${b.replace(/[   ]/g, '')}`);
+  for (const [vzor, tvary] of JEDNOTKY) t = t.replace(vzor, (_, cislo) => `${cislo} ${tvarJednotky(cislo, tvary)}`);
+  for (const [vzor, slovo] of ZKRATKY) t = t.replace(vzor, slovo);
+  // Jednotka bez čísla („lidí na km²“).
+  t = t.replace(/(^|[^\p{L}])na km²/gu, '$1na kilometr čtvereční').replace(/km²/g, 'kilometrů čtverečních').replace(/m²/g, 'metrů čtverečních')
+    .replace(/km\/h/g, 'kilometrů za hodinu').replace(/°C/g, 'stupňů Celsia');
+  // Rozsahy („1–3“ → „1 až 3“), šipky a oddělovače jako pauza.
+  t = t.replace(/(\d)\s?[–-]\s?(\d)/g, '$1 až $2').replace(/[→←↔↑↓⇒▶◀⏹⏩⏸•·|]/g, ', ').replace(/\s+,/g, ',');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+// ------------------------------------------------------------ cizí slova
+// Slova, která se mají číst jiným hlasem (anglické názvy států – zaregistruje app.js), a jak je v textu najít.
+const cizi = new Map();
+let ciziVzor = null;
+export function registrujCizi(slova, jazyk) {
+  for (const s of slova) if (s && s.trim().length >= 3) cizi.set(s.trim(), jazyk);
+  ciziVzor = null;
+}
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const jeCesky = (jazyk) => !jazyk || /^cs/i.test(jazyk);
+function rozdelCizi(text, jazyk) {
+  if (!cizi.size || !jeCesky(jazyk)) return [{ text, jazyk }];
+  ciziVzor ||= new RegExp(`(^|[^\\p{L}\\p{N}])(${[...cizi.keys()].sort((a, b) => b.length - a.length).map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+  const out = [];
+  let od = 0;
+  for (const m of text.matchAll(ciziVzor)) {
+    const zacatek = m.index + m[1].length;
+    if (zacatek > od) out.push({ text: text.slice(od, zacatek), jazyk });
+    out.push({ text: m[2], jazyk: cizi.get(m[2]) });
+    od = zacatek + m[2].length;
+  }
+  if (od < text.length) out.push({ text: text.slice(od), jazyk });
+  return out;
+}
+
+// Hlas pro jazyk (cs, en-GB, fr…) – nejdřív přesná shoda, pak stejný jazyk jiné země.
+function hlasPro(jazyk) {
+  if (!podpora || !jazyk) return null;
+  const kod = jazyk.toLowerCase();
+  const zaklad = kod.split('-')[0];
+  const vsechny = speechSynthesis.getVoices();
+  const norm = (v) => v.lang?.toLowerCase().replace('_', '-') || '';
+  return vsechny.find((v) => norm(v) === kod && v.localService) || vsechny.find((v) => norm(v) === kod)
+    || vsechny.find((v) => norm(v).split('-')[0] === zaklad) || null;
+}
+export const umiJazyk = (jazyk) => !!hlasPro(jazyk);
+
+// Části textu s jazykem: řetězec, nebo pole řetězců a {text, jazyk} (z castiPrvku).
+function normalizujCasti(obsah) {
+  const pole = Array.isArray(obsah) ? obsah : [obsah];
+  const out = [];
+  for (const x of pole) {
+    const c = typeof x === 'string' || typeof x === 'number' ? { text: String(x) } : x && { text: String(x.text ?? ''), jazyk: x.jazyk };
+    if (!c || !c.text) continue;
+    const posledni = out[out.length - 1];
+    if (posledni && (jeCesky(posledni.jazyk) ? jeCesky(c.jazyk) : posledni.jazyk === c.jazyk)) posledni.text += c.text;
+    else out.push({ ...c });
+  }
+  return out;
+}
+
 // Co se právě čte: tlačítko (ukazuje ⏹) a zvýrazněné věty.
 let aktivni = null;
 let poradi = 0;
@@ -74,11 +176,31 @@ function uvolni() {
 
 export const mluviSe = () => podpora && (speechSynthesis.speaking || speechSynthesis.pending);
 
-// Přečte text (nebo `casti` – už rozdělené věty); `onEnd` se zavolá po dočtení (i když čtení selže nebo se přeruší),
-// `onVeta(i)` při začátku každé věty. Vrací false, když číst nejde.
-export function mluv(text, { onEnd, tlacitko, casti, onVeta } = {}) {
-  const vety = (casti || rozdelNaVety(bezEmoji(text))).map(bezEmoji).filter(Boolean);
-  if (!podpora || !vety.length || !hlasy.length) return false;
+// Přečte text (řetězec nebo části s jazykem) – nebo `casti`: už rozdělené věty kvůli zvýrazňování.
+// `onEnd` se zavolá po dočtení (i když čtení selže nebo se přeruší), `onVeta(i)` při začátku každé věty.
+// Vrací false, když číst nejde.
+export function mluv(obsah, { onEnd, tlacitko, casti, onVeta } = {}) {
+  if (!podpora || !hlasy.length) return false;
+  // Promluvy: věta → česky upravený text a cizí slova zvlášť (s hlasem jejich jazyka).
+  const promluvy = [];
+  const pridejVetu = (veta, i, jazyk) => {
+    let prvni = true;
+    for (const c of rozdelCizi(veta, jazyk)) {
+      const text = jeCesky(c.jazyk) ? proRec(bezEmoji(c.text)) : bezEmoji(c.text);
+      if (!text || !/[\p{L}\p{N}]/u.test(text)) continue;
+      promluvy.push({ text, jazyk: c.jazyk, veta: i, prvni });
+      prvni = false;
+    }
+  };
+  if (casti) casti.forEach((veta, i) => pridejVetu(String(veta), i));
+  else {
+    let i = 0;
+    for (const c of normalizujCasti(obsah)) {
+      if (jeCesky(c.jazyk)) for (const veta of rozdelNaVety(c.text)) pridejVetu(veta, i++);
+      else pridejVetu(c.text, i++, c.jazyk);
+    }
+  }
+  if (!promluvy.length) return false;
   ztlum();
   const id = ++poradi;
   if (tlacitko) {
@@ -88,7 +210,7 @@ export function mluv(text, { onEnd, tlacitko, casti, onVeta } = {}) {
     tlacitko.setAttribute('aria-label', 'Zastavit čtení');
     tlacitko.setAttribute('aria-pressed', 'true');
   } else aktivni = {};
-  const hlas = hlasy.find((v) => v.localService) || hlasy[0];
+  const cesky = hlasy.find((v) => v.localService) || hlasy[0];
   const rychlost = RYCHLOSTI_CTENI[rychlostCteni()][1];
   let hotovo = false;
   const konec = () => {
@@ -97,13 +219,15 @@ export function mluv(text, { onEnd, tlacitko, casti, onVeta } = {}) {
     if (id === poradi) uvolni();
     onEnd?.();
   };
-  vety.forEach((veta, i) => {
-    const u = new SpeechSynthesisUtterance(veta);
-    u.lang = 'cs-CZ';
-    u.voice = hlas;
-    u.rate = rychlost;
-    u.onstart = () => { if (id === poradi) onVeta?.(i); };
-    if (i === vety.length - 1) u.onend = konec;
+  promluvy.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p.text);
+    // Cizí slovo hlasem jeho jazyka (když ho zařízení nemá, přečte ho český hlas).
+    const ciziHlas = !jeCesky(p.jazyk) && hlasPro(p.jazyk);
+    u.lang = ciziHlas ? ciziHlas.lang : 'cs-CZ';
+    u.voice = ciziHlas || cesky;
+    u.rate = ciziHlas ? Math.min(rychlost, 0.85) : rychlost;
+    u.onstart = () => { if (id === poradi && p.prvni) onVeta?.(p.veta); };
+    if (i === promluvy.length - 1) u.onend = konec;
     u.onerror = konec;
     speechSynthesis.speak(u);
   });
@@ -117,21 +241,36 @@ export function ztlum() {
   clearTimeout(cekaniSam);
 }
 
+// Části prvku s jazykem (podle atributu lang) – bez tlačítek a skrytých částí, s mezerami mezi prvky.
+export function castiPrvku(el) {
+  const out = [];
+  const projdi = (uzel, jazyk) => {
+    if (uzel.nodeType === 3) {
+      out.push({ text: uzel.textContent, jazyk });
+      return;
+    }
+    // Tlačítka akcí se nečtou, odkazy v textu ano (hlavní město, sousedé, jídlo jsou tlačítka-odkazy).
+    if (uzel.nodeType !== 1 || uzel.matches('button:not(.odkaz-tlacitko):not(.stitek), .tlacitko-hlas, [hidden], [aria-hidden="true"], script, style, img')) return;
+    const lang = uzel.getAttribute('lang');
+    const j = lang ? (jeCesky(lang) ? undefined : lang) : jazyk;
+    out.push({ text: ' ', jazyk });
+    for (const n of uzel.childNodes) projdi(n, j);
+    out.push({ text: ' ', jazyk });
+  };
+  if (el) projdi(el, undefined);
+  return normalizujCasti(out).map((c) => ({ ...c, text: c.text.replace(/\s+/g, ' ') })).filter((c) => c.text.trim());
+}
+
 // Text prvku bez tlačítek a skrytých částí (to, co je opravdu vidět a dává smysl přečíst).
 export function textPrvku(el) {
-  if (!el) return '';
-  const kopie = el.cloneNode(true);
-  for (const x of kopie.querySelectorAll('button, .tlacitko-hlas, [hidden], [aria-hidden="true"], script, style')) x.remove();
-  // Mezi prvky mezera („643 801 km²“ + „42. největší“ by se jinak slilo do jednoho slova).
-  for (const x of kopie.querySelectorAll('*')) { x.prepend(' '); x.append(' '); }
-  return kopie.textContent.replace(/\s+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
+  return castiPrvku(el).map((c) => c.text).join('').replace(/\s+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
 }
 
 // Přečte prvek (odstavec) a zvýrazní větu, která se právě čte. `uvod` (třeba nadpis) se přečte před ním.
 export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
   if (!el) return false;
   let spany = [...el.querySelectorAll(':scope > .veta')];
-  // Prostý text (bez odkazů a tučného písma uvnitř) jde rozdělit na věty a zvýrazňovat.
+  // Prostý text (bez odkazů, cizích slov a tučného písma uvnitř) jde rozdělit na věty a zvýrazňovat.
   if (!spany.length && [...el.childNodes].every((n) => n.nodeType === 3 || n.classList?.contains('tlacitko-hlas'))) {
     const tlacitka = [...el.querySelectorAll(':scope > .tlacitko-hlas')];
     const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
@@ -152,7 +291,7 @@ export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
       onVeta: (i) => spany.forEach((s, j) => s.classList.toggle('cte-se', j === i - odUvodu)),
     });
   }
-  return mluv(`${uvod ? `${uvod}. ` : ''}${textPrvku(el)}`, { tlacitko, onEnd });
+  return mluv([...(uvod ? [`${uvod}. `] : []), ...castiPrvku(el)], { tlacitko, onEnd });
 }
 
 function tlacitko(popis, napis, akce) {
@@ -175,7 +314,8 @@ function tlacitko(popis, napis, akce) {
   return b;
 }
 
-// Tlačítko „přečti“: `text` může být funkce (text se zjistí až při kliknutí). `h` zůstává kvůli dřívějšímu volání.
+// Tlačítko „přečti“: `text` může být funkce (text se zjistí až při kliknutí) a vracet i části s jazykem.
+// `_h` zůstává kvůli dřívějšímu volání.
 export function tlacitkoHlas(_h, text, popis = 'Přečíst nahlas', { napis } = {}) {
   return tlacitko(popis, napis, (b) => mluv(typeof text === 'function' ? text() : text, { tlacitko: b }));
 }
@@ -200,21 +340,12 @@ export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod
     if (el?.isConnected) ctiPrvek(el, { uvod: typeof uvod === 'function' ? uvod() : uvod });
     else {
       const t = typeof text === 'function' ? text() : text;
-      if (t) mluv(t);
+      if (t && (!Array.isArray(t) || t.length)) mluv(t);
     }
   }, zpozdeni);
 }
 
 // Přečte text v cizím jazyce, když na to má zařízení hlas (jinak vrací false).
-function hlasPro(jazyk) {
-  if (!podpora) return null;
-  const kod = jazyk.toLowerCase();
-  const zaklad = kod.split('-')[0];
-  const vsechny = speechSynthesis.getVoices();
-  const norm = (v) => v.lang?.toLowerCase().replace('_', '-') || '';
-  return vsechny.find((v) => norm(v) === kod) || vsechny.find((v) => norm(v).split('-')[0] === zaklad) || null;
-}
-export const umiJazyk = (jazyk) => !!hlasPro(jazyk);
 export function mluvJazykem(text, jazyk) {
   const hlas = hlasPro(jazyk);
   if (!hlas || !text) return false;

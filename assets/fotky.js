@@ -128,6 +128,7 @@ async function nactiInat(lat, lng, r, signal) {
   });
 }
 const NACITANI = { commons: nactiCommons, wiki: nactiWiki, inat: nactiInat };
+const klicFotky = (x) => String(x.pageid ?? x.odkaz ?? x.nahled);
 
 export class Fotky {
   constructor(map, { onStav, onOtevri }) {
@@ -227,6 +228,39 @@ export class Fotky {
       const m = new maplibregl.Marker({ element: obal }).setLngLat([p.lng, p.lat]).addTo(this.map);
       this.znacky[druh].push(m);
     }
+  }
+
+  // Listování šipkami: řada fotek od západu na východ (◀ = na západ, ▶ = na východ). Na konci řady se načtou
+  // další fotky kousek dál tím směrem – jde to tak donekonečna.
+  zacniRadu(p) {
+    const vse = Array.isArray(this.vysledky[p.druh]) ? this.vysledky[p.druh] : [];
+    const mapa = new Map([...vse, p].map((x) => [klicFotky(x), x]));
+    this.rada = { druh: p.druh, polozky: [...mapa.values()].sort((a, b) => a.lng - b.lng) };
+  }
+
+  soused(p, smer) {
+    if (!this.rada || this.rada.druh !== p.druh || !this.rada.polozky.some((x) => klicFotky(x) === klicFotky(p))) this.zacniRadu(p);
+    const pol = this.rada.polozky;
+    return pol[pol.findIndex((x) => klicFotky(x) === klicFotky(p)) + smer] || null;
+  }
+
+  async dalsi(p, smer) {
+    const hned = this.soused(p, smer);
+    if (hned) return hned;
+    const pol = this.rada.polozky;
+    // Kousek dál (3, 6, 9… km) – dokud se nenajde fotka, kterou ještě v řadě nemáme.
+    for (let krok = 1; krok <= 5; krok++) {
+      const posun = (0.035 * krok * smer) / Math.max(0.2, Math.cos((p.lat * Math.PI) / 180));
+      const nove = await NACITANI[p.druh](+p.lat.toFixed(4), +(p.lng + posun).toFixed(4), 2500 + 1500 * krok).catch(() => []);
+      const zname = new Set(pol.map(klicFotky));
+      const pridat = nove.filter((x) => !zname.has(klicFotky(x)));
+      if (!pridat.length) continue;
+      pol.push(...pridat);
+      pol.sort((a, b) => a.lng - b.lng);
+      const vedle = this.soused(p, smer);
+      if (vedle) return vedle;
+    }
+    return null;
   }
 
   hlas() {

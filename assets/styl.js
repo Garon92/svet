@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=cebbab8e';
+export const VERZE_DAT = '?v=28a94fcf';
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -85,6 +85,12 @@ const kvizBod = (id, source) => ({
 });
 
 export const STATY_PASMA = [[-1, 2.5, 0], [2.5, 3.5, 1.5], [3.5, 4.5, 2.5], [4.5, 99, 3.5]];
+// Vlajka v popisku státu (zapíná aplikace): malá vlajka přímo v textu před názvem – posouvá se s názvem
+// a nikdy ho nepřekryje. Bez vlajek jen název (výchozí).
+export const VLAJKY_V_NAZVECH = {
+  zap: { 'text-field': ['format', ['image', ['concat', 'vlajka-', ['get', 'id']]], { 'vertical-align': 'center' }, '  ', {}, ['get', 'name'], { 'vertical-align': 'center' }] },
+  vyp: { 'text-field': ['get', 'name'] },
+};
 const zoomSize = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 const vis = (on) => ({ visibility: on ? 'visible' : 'none' });
 
@@ -212,6 +218,22 @@ function podrobnaVrstvy() {
 }
 
 // Politická mapa po přiblížení (online): zástavba, silnice, železnice a názvy obcí z OpenStreetMap – ať není prázdná.
+// Satelit a ostatní snímky: po přiblížení názvy měst, vesnic a čtvrtí z OpenStreetMap – bílé s tmavým lemem,
+// ať jsou na snímku čitelné (velká města má glóbus vlastní, s tečkou).
+export const SATELIT_DETAIL = [];
+function satelitDetail(podrobna) {
+  SATELIT_DETAIL.length = 0;
+  const vzor = podrobna.find((v) => v.id === 'podrobna-mista');
+  if (!vzor) return [];
+  SATELIT_DETAIL.push('satelit-mista');
+  return [{
+    ...vzor, id: 'satelit-mista', minzoom: 8,
+    filter: ['match', ['get', 'class'], ['town', 'village', 'suburb', 'quarter', 'hamlet'], true, false],
+    layout: { ...vzor.layout, visibility: 'none' },
+    paint: { ...vzor.paint, 'text-color': '#ffffff', 'text-halo-color': 'rgba(0, 0, 0, 0.85)', 'text-halo-width': 1.7 },
+  }];
+}
+
 export const POLITICKA_DETAIL = [];
 const DETAIL_OD = { zastavba: 7, 'silnice-obrys': 6.5, silnice: 6.5, zeleznice: 9, mista: 7.5 };
 function politickaDetail(podrobna) {
@@ -273,6 +295,7 @@ export function vytvorStyl() {
     unesco: { type: 'geojson', data: PRAZDNE },
     zvirata: { type: 'geojson', data: PRAZDNE },
     jidla: { type: 'geojson', data: PRAZDNE },
+    radia: { type: 'geojson', data: PRAZDNE },
     noc: { type: 'geojson', data: PRAZDNE },
     pasma: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
@@ -340,6 +363,7 @@ export function vytvorStyl() {
       paint: { 'hillshade-exaggeration': 0.32, 'hillshade-shadow-color': 'rgba(70,52,30,0.55)', 'hillshade-highlight-color': 'rgba(255,255,255,0.25)', 'hillshade-accent-color': 'rgba(70,52,30,0.2)' },
     },
     ...politickaDetail(podrobna),
+    ...satelitDetail(podrobna),
     { id: 'svetadily-barvy', type: 'fill', source: 'staty', layout: vis(false), paint: { 'fill-color': KONT_BARVA, 'fill-opacity': slabne(0.42) } },
     { id: 'pasma-plochy', type: 'fill', source: 'pasma', layout: vis(false), paint: { 'fill-color': ['case', ['==', ['get', 'pruh'], 1], 'rgba(255,214,120,0.16)', 'rgba(120,190,255,0.10)'], 'fill-opacity': slabne(1, 4, 7.5) } },
     // Přírodní krajiny (biomy) a teplotní pásy.
@@ -421,7 +445,12 @@ export function vytvorStyl() {
     // Kraje: neviditelná plocha pro klikání a zvýraznění vybraného kraje.
     {
       id: 'cz-kraje-plocha', type: 'fill', source: 'cz-kraje', minzoom: 4.5, layout: vis(false),
-      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0], 8, 11, 0.25) },
+      // Žlutý nádech kraje pod myší a vybraného kraje zblízka zmizí (jinak by byla celá obrazovka do žluta).
+      paint: {
+        'fill-color': '#ffcf5a',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0],
+          9, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.07, 0], 10.5, 0],
+      },
     },
     // Moje objevené státy z pasu (feature-state „objeveno“ nastavuje app.js).
     {
@@ -430,7 +459,12 @@ export function vytvorStyl() {
     },
     {
       id: 'stat-vyber-plocha', type: 'fill', source: 'staty',
-      paint: { 'fill-color': '#ffcf5a', 'fill-opacity': slabne(['case', ['boolean', ['feature-state', 'vybrany'], false], 0.22, ['boolean', ['feature-state', 'hover'], false], 0.1, 0], 4, 7, 0.25) },
+      // Stát pod myší a vybraný stát: žlutý nádech jen z dálky – zblízka zůstane jen obrys.
+      paint: {
+        'fill-color': '#ffcf5a',
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 3, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.22, ['boolean', ['feature-state', 'hover'], false], 0.1, 0],
+          5.5, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.1, ['boolean', ['feature-state', 'hover'], false], 0.02, 0], 7, 0],
+      },
     },
     {
       id: 'stat-vyber', type: 'line', source: 'staty', layout: { 'line-join': 'round' },
@@ -617,6 +651,21 @@ export function vytvorStyl() {
         'text-offset': [0, 3.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 8,
       }, paint: { 'text-color': '#ffe2c4', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.4 },
     },
+    // Rádia světa: zelená tečka = místo s rádii (větší = víc stanic), žlutý kroužek = odtud teď hraje rádio.
+    {
+      id: 'radia-body', type: 'circle', source: 'radia', layout: vis(false),
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['+', 2, ['*', 0.5, ['sqrt', ['get', 'p']]]], 6, ['+', 4.5, ['*', 1.1, ['sqrt', ['get', 'p']]]], 10, ['+', 7, ['*', 1.4, ['sqrt', ['get', 'p']]]]],
+        'circle-color': '#38e07b', 'circle-opacity': 0.9, 'circle-stroke-color': 'rgba(8, 40, 20, 0.85)', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 6, 1.4],
+      },
+    },
+    {
+      id: 'radia-hraje', type: 'circle', source: 'radia', filter: ['==', ['get', 'i'], -1], layout: vis(false),
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 6, 15, 10, 20], 'circle-color': 'rgba(255, 213, 74, 0.25)',
+        'circle-stroke-color': '#ffd54a', 'circle-stroke-width': 3,
+      },
+    },
     // Názvy států ve čtyřech pásmech podle velikosti – malé státy se ukážou až po přiblížení.
     ...STATY_PASMA.map(([od, doo, minzoom], i) => ({
       id: `staty-popisky-${i + 1}`, type: 'symbol', source: 'staty-popisky', minzoom,
@@ -684,6 +733,17 @@ export function vytvorStyl() {
         'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(2.6, 10.5, 6, 13, 10, 15),
         'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto',
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
+    },
+    // Vlajky států bez názvů (vrstva „Vlajky u států“, když jsou názvy států vypnuté – hádej, čí je vlajka).
+    // S názvy se vlajka kreslí přímo v popisku státu (VLAJKY_V_NAZVECH). Obrázky dodá aplikace, až je mapa potřebuje.
+    // Je nad hlavními městy – vlajky mají přednost a popisky měst se jim uhnou.
+    {
+      id: 'vlajky-ikony', type: 'symbol', source: 'staty-popisky', filter: ['<=', ['get', 'minz'], ['+', ['zoom'], 1]],
+      layout: {
+        ...vis(false), 'icon-image': ['concat', 'vlajka-', ['get', 'id']], 'icon-padding': 3,
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.9, 4, 1.1, 7, 1.4],
+        'symbol-sort-key': ['+', ['*', ['get', 'rank'], 10], ['get', 'minz']],
+      },
     },
     // Zajímavosti a živá data nad ostatním.
     {

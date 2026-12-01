@@ -425,9 +425,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     }, hodnota);
     await tema('hustota');
     await page.waitForFunction(() => !!window.globus.map.getFeatureState({ source: 'staty', id: 'CZE' }).tema, null, { timeout: 10_000 });
+    // S tematickou mapou se samy zapnou vlajky v názvech států a barvy v legendě jdou rozbalit na vlajky a státy.
+    const vlajkyVNazvech = () => page.evaluate(() => JSON.stringify(window.globus.map.getLayoutProperty('staty-popisky-1', 'text-field')).includes('vlajka-'));
+    ocekavej(await vlajkyVNazvech(), 'tematická mapa: vlajky u názvů států');
+    const legenda = await page.evaluate(() => {
+      const tridy = [...document.querySelectorAll('#legenda-tema details.legenda-trida')];
+      tridy.at(-1).open = true;
+      const posledni = tridy.at(-1).querySelectorAll('.stitek');
+      return { tridy: tridy.length, statu: posledni.length, vlajky: tridy.at(-1).querySelectorAll('.stitek img.stitek-vlajka').length, prepinac: document.querySelector('#tema-vlajky')?.checked };
+    });
+    ocekavej(legenda.tridy >= 5 && legenda.statu > 0 && legenda.vlajky === legenda.statu && legenda.prepinac, `tematická mapa: legenda s vlajkami států (${JSON.stringify(legenda)})`);
     await tema('jizda');
     await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'GBR' }).tema === '#e4572e', null, { timeout: 10_000 });
     await tema('zadne');
+    ocekavej(!(await vlajkyVNazvech()) && await page.evaluate(() => !document.querySelector('#vrstva-vlajky').checked), 'po vypnutí tematické mapy vlajky zmizí');
+    // Vlajky bez názvů států (hádej, čí je vlajka) a obrázek vlajky se nahraje, až ho mapa potřebuje.
+    await page.evaluate(() => { document.querySelector('#vrstva-vlajky').click(); document.querySelector('#vrstva-staty').click(); window.globus.map.jumpTo({ center: [15, 50], zoom: 3 }); });
+    await page.waitForFunction(() => window.globus.map.getLayoutProperty('vlajky-ikony', 'visibility') === 'visible'
+      && window.globus.map.queryRenderedFeatures({ layers: ['vlajky-ikony'] }).length > 3, null, { timeout: 30_000 });
+    await page.evaluate(() => { document.querySelector('#vrstva-staty').click(); document.querySelector('#vrstva-vlajky').click(); });
+    ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('vlajky-ikony', 'visibility') === 'none'), 'vlajky bez názvů jdou zase vypnout');
 
     krok('karta státu: pozdrav, podnebí a deník');
     await page.fill('#hledat', 'japonsko');
@@ -539,13 +556,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Klepnutí na ikonu dinosaura (MapLibre vrací polohu jako pole – dřív to spadlo na JSON.parse).
     const dino = await page.evaluate(async () => {
       const m = window.globus.map;
-      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] })[0];
+      // Dinosaurus (ne kráter Chicxulub – ten siluetu nemá).
+      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).find((x) => x.properties.ikona !== '☄️');
       if (!f) return 'bez ikony';
       window.globus.pravek.klik({ point: m.project(f.geometry.coordinates) });
       await new Promise((r) => setTimeout(r, 300));
       return document.querySelector('#info:not([hidden]) h2')?.textContent || 'bez karty';
     });
     ocekavej(dino !== 'bez karty', `klepnutí na dinosaura otevře kartičku (${dino})`);
+    // Každý dinosaurus má vlastní siluetu (PhyloPic) – v seznamu, v kartě (i s autorem) a na mapě.
+    await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .dino-silueta-velka'), null, { timeout: 10_000 }).catch(() => {});
+    const siluety = await page.evaluate(() => ({
+      seznam: document.querySelectorAll('#pravek-panel img.dino-ikonka').length,
+      karta: !!document.querySelector('#info:not([hidden]) .dino-silueta-velka'),
+      autor: document.querySelector('#info:not([hidden]) .dino-autor')?.textContent || '',
+    }));
+    ocekavej(siluety.seznam >= 8 && siluety.karta && /PhyloPic/.test(siluety.autor), `siluety dinosaurů v seznamu a v kartě s autorem (${JSON.stringify(siluety)})`);
     await page.evaluate(() => document.querySelector('#info:not([hidden]) .zavrit')?.click());
     await page.evaluate(() => document.querySelector('#pravek-panel .tlacitko-sbalit').click());
     ocekavej(await page.evaluate(() => document.querySelector('#pravek-panel').classList.contains('sbaleny') && document.querySelector('#pravek-panel').getBoundingClientRect().height < 120), 'panel pravěku jde schovat na jeden řádek');
@@ -711,6 +737,30 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
     ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno, `souboj: konec se shrnutím, odvetou a úklid (${JSON.stringify(souboj)})`);
+
+    krok('Souboj o mapu: výběr druhů otázek');
+    const druhy = await page.evaluate(async () => {
+      const s = window.globus.souboj;
+      Object.assign(s.nastaveni, { mapa: 'evropa', hlavni: 'nahodne', mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] });
+      s.otevri();
+      const vyber = document.querySelector('#souboj .souboj-druhy-vyber');
+      vyber.open = true;
+      [...vyber.querySelectorAll('button')].find((b) => /Jen vlajky/.test(b.textContent)).click();
+      const souhrn = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
+      await s.start({ zacinal: 0 });
+      const otazky = [];
+      for (const id of s.hra.uzemi.slice(0, 6)) otazky.push((await s.sestavOtazku(id, null, true, s.hra.hraci[0]))?.druh);
+      s.zavri({ ulozit: false });
+      s.otevri();
+      const vyber2 = document.querySelector('#souboj .souboj-druhy-vyber');
+      vyber2.open = true;
+      [...vyber2.querySelectorAll('button')].find((b) => /Všechny/.test(b.textContent)).click();
+      const vse = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
+      s.zavri({ ulozit: false });
+      return { souhrn, otazky, vse };
+    });
+    ocekavej(/jen vlajky/.test(druhy.souhrn) && druhy.otazky.length && druhy.otazky.every((d) => d === 'vlajka') && /všechny/.test(druhy.vse),
+      `souboj: jen vlajky → jen otázky na vlajky, pak zase všechny druhy (${JSON.stringify(druhy)})`);
 
     krok('nápověda a kalendář svátků');
     await klikni(page, '#napoveda-tlacitko');
@@ -930,6 +980,72 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => document.querySelectorAll('#napoveda .napoveda-polozka .tlacitko-hlas').length >= 20
       && document.querySelectorAll('#napoveda .napoveda-rychlost button').length === 3), 'nápověda: 🔊 u položek a rychlost čtení');
     await page.evaluate(() => document.querySelector('#napoveda').close());
+    // Čísla a jednotky česky celými slovy, cizí slova cizím hlasem (pozdrav německy, anglický název státu).
+    const cteni = await page.evaluate(async () => {
+      const m = await import('/assets/hlas.js');
+      const zprava = document.createElement('p');
+      zprava.append('Pozdrav německy: ', Object.assign(document.createElement('span'), { lang: 'de', textContent: 'Guten Tag' }));
+      return { cisla: m.proRec('Rozloha 643 801 km², 68,6 mil. obyvatel'), casti: m.castiPrvku(zprava) };
+    });
+    ocekavej(/643801 kilometrů čtverečních/.test(cteni.cisla) && /milionu/.test(cteni.cisla), `předčítání: čísla a jednotky celými slovy (${cteni.cisla})`);
+    ocekavej(cteni.casti.some((c) => typeof c === 'object' && /^de/.test(c.jazyk || c.lang || '') && /Guten Tag/.test(c.text)), `předčítání: cizí slovo se čte svým jazykem (${JSON.stringify(cteni.casti)})`);
+
+    krok('vrstvy: ikonky, křížek zůstane vidět, názvy obcí na satelitu, otázka dne bez upozornění');
+    await page.evaluate(() => { if (!document.getElementById('vrstvy').classList.contains('otevreny')) document.getElementById('vrstvy-prepinac').click(); });
+    await page.evaluate(() => { document.getElementById('vrstvy').scrollTop = 2000; });
+    await page.waitForTimeout(300);
+    const vrstvy = await page.evaluate(() => {
+      const panel = document.getElementById('vrstvy').getBoundingClientRect();
+      const krizek = document.querySelector('#vrstvy .vrstvy-hlava .zavrit').getBoundingClientRect();
+      return { ikonek: document.querySelectorAll('#vrstvy .vrstva-ikona').length, vidim: krizek.top >= panel.top - 1 && krizek.bottom <= panel.bottom };
+    });
+    ocekavej(vrstvy.ikonek >= 30 && vrstvy.vidim, `vrstvy: ikonky a křížek po posunutí (${JSON.stringify(vrstvy)})`);
+    await page.evaluate(() => document.getElementById('vrstvy-prepinac').click());
+    const satelit = await page.evaluate(() => {
+      const m = window.globus.map;
+      const vidim = () => m.getLayoutProperty('satelit-mista', 'visibility');
+      const puvodni = document.querySelector('input[name="podklad"]:checked')?.value;
+      document.querySelector('input[name="podklad"][value="politicka"]').click();
+      const politicka = vidim();
+      document.querySelector('input[name="podklad"][value="satelit"]').click();
+      const sat = vidim();
+      document.querySelector(`input[name="podklad"][value="${puvodni}"]`)?.click();
+      return { politicka, sat };
+    });
+    ocekavej(satelit.sat === 'visible' && satelit.politicka === 'none', `satelit: názvy měst a vesnic po přiblížení (${JSON.stringify(satelit)})`);
+    ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
+
+    krok('rádia světa: karta místa a přehrávač (bez zvuku)');
+    // Žádný skutečný zvuk ani stahování streamu: play() jen ohlásí, že rádio hraje.
+    await page.evaluate(() => {
+      HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); };
+      HTMLMediaElement.prototype.load = function load() {};
+    });
+    await page.evaluate(() => { if (!document.getElementById('vrstva-radia').checked) document.getElementById('vrstva-radia').click(); });
+    await page.waitForFunction(() => window.globus.radia?.data && window.globus.map.getLayoutProperty('radia-body', 'visibility') === 'visible', null, { timeout: 30_000 });
+    const radio = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const R = window.globus.radia;
+      const praha = R.data.mista.features.find((f) => f.properties.s === 'CZE').properties;
+      await R.api.ukazMisto(praha.i);
+      const v = { misto: praha.n, radku: document.querySelectorAll('#info .radio-stanice').length, okoli: document.querySelectorAll('#info .radia-okoli .stitek').length };
+      document.querySelector('#info .radio-stanice').click();
+      for (let i = 0; i < 40 && R.stav !== 'hraje'; i++) await cekej(25);
+      v.hraje = R.stav;
+      v.radek = document.querySelector('#info .radio-stanice').classList.contains('hraje');
+      v.prehravac = !document.getElementById('radio-prehravac').hidden && /hraje/.test(document.body.className);
+      v.kruh = JSON.stringify(window.globus.map.getFilter('radia-hraje')).includes(String(praha.i));
+      document.querySelector('#radio-prehravac .radio-hlavni').click();
+      v.pauza = R.stav;
+      [...document.querySelectorAll('#radio-prehravac button')].find((b) => b.getAttribute('aria-label') === 'Vypnout rádio').click();
+      v.konec = R.stav;
+      v.skryty = document.getElementById('radio-prehravac').hidden;
+      document.querySelector('#info .zavrit')?.click();
+      document.getElementById('vrstva-radia').click();
+      return v;
+    });
+    ocekavej(radio.radku > 0 && radio.okoli > 0 && radio.hraje === 'hraje' && radio.radek && radio.prehravac && radio.kruh, `rádia: karta místa, ▶ hraje, přehrávač a kroužek na mapě (${JSON.stringify(radio)})`);
+    ocekavej(radio.pauza === 'pauza' && radio.konec === 'stop' && radio.skryty, `rádia: pauza a vypnutí (${JSON.stringify(radio)})`);
 
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');

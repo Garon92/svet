@@ -1,0 +1,210 @@
+{
+ "Tyrannosaurus": {
+  "uuid": "832a47bd-0cd4-4b0e-af7b-db9d7ff81867",
+  "titul": "Tyrannosaurus",
+  "licence": "CC BY 4.0",
+  "autor": "Aiden Gauthier",
+  "rastr": "https://images.phylopic.org/images/832a47bd-0cd4-4b0e-af7b-db9d7ff81867/raster/512x292.png",
+  "taxon": "Tyrannosaurus"
+ },
+ "Triceratops": {
+  "uuid": "075de9e2-1b71-49d3-8d22-9eb2a78248e4",
+  "titul": "Triceratops horridus",
+  "licence": "CC0",
+  "autor": "Danny Anduza",
+  "rastr": "https://images.phylopic.org/images/075de9e2-1b71-49d3-8d22-9eb2a78248e4/raster/512x242.png",
+  "taxon": "Triceratops"
+ },
+ "Ankylosaurus": {
+  "uuid": "27b3da7c-e651-485a-97cd-b3bf8eebcd26",
+  "titul": "Ankylosaurus magniventris",
+  "licence": "CC0",
+  "autor": "Marie Aimée ALLARD",
+  "rastr": "https://images.phylopic.org/images/27b3da7c-e651-485a-97cd-b3bf8eebcd26/raster/512x150.png",
+  "taxon": "Ankylosaurus"
+ },
+ "Pachycephalosaurus": {
+  "uuid": "30598d11-2df5-4d8c-8c0a-c63c51834b8e",
+  "titul": "Prenocephale prenes",
+  "licence": "CC BY 4.0",
+  "autor": "Cy Marchant",
+  "rastr": "https://images.phylopic.org/images/30598d11-2df5-4d8c-8c0a-c63c51834b8e/raster/512x166.png",
+  "taxon": "Prenocephale"
+ },
+ "Velociraptor": {
+  "uuid": "8d1c194f-3bf7-4114-a32e-5b895167a017",
+  "titul": "Velociraptor mongoliensis",
+  "licence": "CC0",
+  "autor": "Richard Rich",
+  "rastr": "https://images.phylopic.org/images/8d1c194f-3bf7-4114-a32e-5b895167a017/raster/512x232.png",
+  "taxon": "Velociraptor"
+ },
+ "Protoceratops": {
+  "uuid": "0848cef8-8984-4dab-aae3-fc06334c1f9a",
+  "titul": "Protoceratops andrewsi",
+  "licence": "CC0",
+  "autor": "david maas",
+  "rastr": "https://images.phylopic.org/images/0848cef8-8984-4dab-aae3-fc06334c1f9a/raster/512x243.png",
+  "taxon": "Protoceratops"
+ },
+ "Parasaurolophus": {
+  "uuid": "ef954cac-604a-4e1f-9b8d-bd92bf3cc3f6",
+  "titul": "Parasaurolophus",
+  "licence": "CC0",
+  "autor": "Richard Rich",
+  "rastr": "https://images.phylopic.org/images/ef954cac-604a-4e1f-9b8d-bd92bf3cc3f6/raster/512x218.png",
+  "taxon": "Parasaurolophus"
+ },
+ "Maiasaura": {
+  "uuid": "e564cbd6-352d-4bb4-804f-697f6e5c4f87",
+  "titul": "Maiasaura peeblesorum",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/e564cbd6-352d-4bb4-804f-697f6e5c4f87/raster/512x199.png",
+  "taxon": "Maiasaura"
+ },
+ "Carnotaurus": {
+  "uuid": "07ac345a-7b69-4f99-a3fd-84b4d08fcd80",
+  "titul": "Carnotaurus sastrei",
+  "licence": "CC0",
+  "autor": "thetruespinofanboi",
+  "rastr": "https://images.phylopic.org/images/07ac345a-7b69-4f99-a3fd-84b4d08fcd80/raster/512x230.png",
+  "taxon": "Carnotaurus"
+ },
+ "Spinosaurus": {
+  "uuid": "0dd7eaf6-1caf-4579-9f42-340fa9f34c48",
+  "titul": "Spinosaurus aegyptiacus",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/0dd7eaf6-1caf-4579-9f42-340fa9f34c48/raster/512x222.png",
+  "taxon": "Spinosaurus"
+ },
+ "Burianosaurus": {
+  "uuid": "40fb2f32-68b7-45d0-8e64-068f2b59689b",
+  "titul": "Rhabdodon priscus",
+  "licence": "CC0",
+  "autor": "François-Louis PELISSIER",
+  "rastr": "https://images.phylopic.org/images/40fb2f32-68b7-45d0-8e64-068f2b59689b/raster/512x165.png",
+  "taxon": "Rhabdodon"
+ },
+ "Iguanodon": {
+  "uuid": "0fd97fa9-7d64-4a36-b713-a72e073866f7",
+  "titul": "Iguanodon bernissartensis",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/0fd97fa9-7d64-4a36-b713-a72e073866f7/raster/512x211.png",
+  "taxon": "Iguanodon"
+ },
+ "Microraptor": {
+  "uuid": "90bf7ae5-8653-4dbf-ae36-8854ac711dab",
+  "titul": "Microraptor zhaoianus",
+  "licence": "CC0",
+  "autor": "T. Michael Keesey",
+  "rastr": "https://images.phylopic.org/images/90bf7ae5-8653-4dbf-ae36-8854ac711dab/raster/512x355.png",
+  "taxon": "Microraptor"
+ },
+ "Stegosaurus": {
+  "uuid": "8c4e6e33-bf09-465a-b46d-fdf85fdd7728",
+  "titul": "Stegosaurus priscus",
+  "licence": "CC BY 4.0",
+  "autor": "T. Michael Keesey",
+  "rastr": "https://images.phylopic.org/images/8c4e6e33-bf09-465a-b46d-fdf85fdd7728/raster/512x223.png",
+  "taxon": "Stegosaurus"
+ },
+ "Brachiosaurus": {
+  "uuid": "2003b4f6-7b8d-4c98-9797-1aca028dc2ac",
+  "titul": "Brachiosaurus altithorax",
+  "licence": "CC0",
+  "autor": "Amy Beauvois",
+  "rastr": "https://images.phylopic.org/images/2003b4f6-7b8d-4c98-9797-1aca028dc2ac/raster/446x512.png",
+  "taxon": "Brachiosaurus"
+ },
+ "Diplodocus": {
+  "uuid": "72f60e5d-9337-4252-a536-8c37f1739541",
+  "titul": "Diplodocus carnegii",
+  "licence": "CC0",
+  "autor": "Jagged Fang Designs",
+  "rastr": "https://images.phylopic.org/images/72f60e5d-9337-4252-a536-8c37f1739541/raster/512x269.png",
+  "taxon": "Diplodocus"
+ },
+ "Allosaurus": {
+  "uuid": "9b427a5c-8c38-457d-8b58-fab118780871",
+  "titul": "Allosaurus jimmadseni",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/9b427a5c-8c38-457d-8b58-fab118780871/raster/512x173.png",
+  "taxon": "Allosaurus"
+ },
+ "Archaeopteryx": {
+  "uuid": "0df51444-e988-4b71-851e-d48d0b177f9c",
+  "titul": "Archaeopteryx lithographica",
+  "licence": "CC0",
+  "autor": "T. Michael Keesey",
+  "rastr": "https://images.phylopic.org/images/0df51444-e988-4b71-851e-d48d0b177f9c/raster/512x467.png",
+  "taxon": "Archaeopteryx"
+ },
+ "Mamenchisaurus": {
+  "uuid": "50414999-21ad-45fe-bda1-e180bdce5c26",
+  "titul": "Mamenchisaurus youngi",
+  "licence": "CC BY 3.0",
+  "autor": "Scott Hartman",
+  "rastr": "https://images.phylopic.org/images/50414999-21ad-45fe-bda1-e180bdce5c26/raster/512x276.png",
+  "taxon": "Mamenchisaurus"
+ },
+ "Plateosaurus": {
+  "uuid": "23027ce7-713d-4c28-97e2-aec0219266df",
+  "titul": "Plateosaurus",
+  "licence": "CC0",
+  "autor": "Jack Mayer Wood",
+  "rastr": "https://images.phylopic.org/images/23027ce7-713d-4c28-97e2-aec0219266df/raster/512x154.png",
+  "taxon": "Plateosaurus"
+ },
+ "Coelophysis": {
+  "uuid": "13cd74e3-5ced-4411-a39a-8f0a0feb428b",
+  "titul": "Coelophysis bauri",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/13cd74e3-5ced-4411-a39a-8f0a0feb428b/raster/512x220.png",
+  "taxon": "Coelophysis"
+ },
+ "Herrerasaurus": {
+  "uuid": "3d1b4e68-f523-47c2-8945-c701a5e5d40f",
+  "titul": "Herrerasaurus ischigualastensis",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/3d1b4e68-f523-47c2-8945-c701a5e5d40f/raster/512x306.png",
+  "taxon": "Herrerasaurus"
+ },
+ "Oviraptor": {
+  "uuid": "f8df3f09-64ed-4982-8b96-ffc4996c22d1",
+  "titul": "Luoyanggia liudianensis",
+  "licence": "CC0",
+  "autor": "T. Michael Keesey",
+  "rastr": "https://images.phylopic.org/images/f8df3f09-64ed-4982-8b96-ffc4996c22d1/raster/512x349.png",
+  "taxon": "Oviraptoridae"
+ },
+ "Argentinosaurus": {
+  "uuid": "f7d45ad0-0d64-4871-a59b-1414a41487dd",
+  "titul": "Tiamat valdecii",
+  "licence": "CC BY 4.0",
+  "autor": "Cy Marchant",
+  "rastr": "https://images.phylopic.org/images/f7d45ad0-0d64-4871-a59b-1414a41487dd/raster/512x210.png",
+  "taxon": "Titanosauria"
+ },
+ "Giganotosaurus": {
+  "uuid": "cf75413c-6985-400e-9389-81d7007e5d91",
+  "titul": "Giganotosaurus carolinii",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/cf75413c-6985-400e-9389-81d7007e5d91/raster/512x155.png",
+  "taxon": "Giganotosaurus"
+ },
+ "Dilophosaurus": {
+  "uuid": "6b999b4b-b474-4bb7-bbf8-eacc05fd4bbb",
+  "titul": "Dilophosaurus wetherilli",
+  "licence": "CC0",
+  "autor": "JFstudios",
+  "rastr": "https://images.phylopic.org/images/6b999b4b-b474-4bb7-bbf8-eacc05fd4bbb/raster/512x158.png",
+  "taxon": "Dilophosaurus"
+ }
+}

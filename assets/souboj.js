@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=cebbab8e';
-import { ctiNahlas, mluv, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=cebbab8e';
-import { oslava, zvuk } from './efekty.js?v=cebbab8e';
-import { pozdravStatu } from './pozdravy.js?v=cebbab8e';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=cebbab8e';
+import { h, nastavSbaleni } from './dom.js?v=28a94fcf';
+import { castiPrvku, ctiNahlas, mluv, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=28a94fcf';
+import { oslava, zvuk } from './efekty.js?v=28a94fcf';
+import { pozdravStatu } from './pozdravy.js?v=28a94fcf';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=28a94fcf';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -72,6 +72,13 @@ const NAZVY_DRUHU = {
   mesto: 'Hlavní a krajská města', vlajka: 'Vlajky', soused: 'Sousedé', velikost: 'Rozloha', lidi: 'Kde žije víc lidí', jazyk: 'Jazyky',
   mena: 'Měny', hora: 'Hory', pocet: 'Počet obyvatel', jidlo: 'Jídla', pozdrav: 'Pozdravy', unesco: 'Památky UNESCO', anglicky: 'Anglicky',
   spolecne: 'Porovnávání', cesko: 'Srovnání s Českem', mapa: 'Na mapě', spz: 'Značky aut', obec: 'Města v kraji', hrad: 'Hrady a zámky', svetadil: 'Světadíly',
+};
+// Druhy otázek, které jde v nastavení vybrat (výchozí všechny) – zvlášť pro státy a pro kraje Česka.
+const DRUHY_SVET = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa', 'svetadil'];
+const DRUHY_CESKO = ['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'];
+const IKONY_DRUHU = {
+  mesto: '🏛️', vlajka: '🏳️', soused: '🤝', velikost: '📏', lidi: '👥', jazyk: '🗣️', mena: '💰', hora: '🏔️', pocet: '🔢', jidlo: '🍲', pozdrav: '👋',
+  unesco: '🗿', anglicky: '🔤', spolecne: '⚖️', cesko: '🇨🇿', mapa: '📍', svetadil: '🌍', spz: '🚗', obec: '🏘️', hrad: '🏰',
 };
 // Kvíz, který procvičí druh otázek, co hráčovi nešel (nabídka „Co dál?“).
 const KVIZ_PRO_DRUH = { vlajka: ['vlajky'], mesto: ['mesta'], jazyk: ['jazyky'], soused: ['sousede'], jidlo: ['jidla'], anglicky: ['anglicky'], mapa: ['mesta'] };
@@ -404,6 +411,7 @@ export class Souboj {
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => pridej('clovek') }, '➕ Hráč'),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => pridej('pc') }, '➕ Počítač')) : null,
         zprava ? h('p', { class: 'souboj-varovani', role: 'alert' }, zprava) : null),
+      this.vyberDruhu(prekresli),
       h('details', { class: 'souboj-dalsi' }, h('summary', {}, '⚙️ Další možnosti'),
         volby('Délka hry', Object.entries(DELKA).map(([k, [t, pocet]]) => [k, k === 'mapa' ? t : `${t} (${pocet} kol)`]), n.delka, (k) => { n.delka = k; }),
         maPc ? volby('Počítač hraje', Object.entries(OBTIZNOST).map(([k, [t]]) => [k, t]), n.obtiznost, (k) => { n.obtiznost = k; }) : null,
@@ -427,6 +435,42 @@ export class Souboj {
       this.letNaMapu = n.mapa;
       this.priletNaMapu();
     }
+  }
+
+  // Výběr druhů otázek: rozbalovací seznam se zaškrtávacími štítky (výchozí všechny, třeba jen vlajky).
+  vyberDruhu(prekresli) {
+    const n = this.nastaveni;
+    const klic = MAPY_SOUBOJE[n.mapa].cesko ? 'cesko' : 'svet';
+    const vse = (klic === 'cesko' ? DRUHY_CESKO : DRUHY_SVET).filter((d) => d !== 'svetadil' || n.mapa === 'svet');
+    n.druhy ||= {};
+    const vybrane = (n.druhy[klic] || vse).filter((d) => vse.includes(d));
+    const souhrn = vybrane.length === vse.length ? 'všechny druhy'
+      : vybrane.length === 1 ? `jen ${NAZVY_DRUHU[vybrane[0]].toLowerCase()}` : `${vybrane.length} z ${vse.length} druhů`;
+    const nastav = (nove) => {
+      n.druhy[klic] = nove.length === vse.length ? null : nove;
+      prekresli();
+    };
+    return h('details', { class: 'souboj-druhy-vyber' }, h('summary', {}, `❓ Otázky: ${souhrn}`),
+      h('p', { class: 'poznamka' }, 'Klepnutím zapni nebo vypni druh otázek. Aspoň jeden musí zůstat.'),
+      h('div', { class: 'kviz-volby' }, ...vse.map((d) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'checkbox', 'aria-checked': String(vybrane.includes(d)),
+        onclick: () => {
+          const nove = vybrane.includes(d) ? vybrane.filter((x) => x !== d) : [...vybrane, d];
+          if (nove.length) nastav(vse.filter((x) => nove.includes(x)));
+        },
+      }, `${IKONY_DRUHU[d] || ''} ${NAZVY_DRUHU[d]}`))),
+      h('div', { class: 'kviz-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: vybrane.length === vse.length || null, onclick: () => nastav(vse) }, '✓ Všechny'),
+        vse.includes('vlajka') ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastav(['vlajka']) }, '🏳️ Jen vlajky') : null,
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastav(['mesto']) }, `🏛️ Jen ${klic === 'cesko' ? 'krajská města' : 'hlavní města'}`)));
+  }
+
+  // Druhy otázek povolené v téhle hře (z nastavení; když by po vyřazení nezbylo nic, tak všechny).
+  povoleneDruhy(seznam) {
+    const vybrane = this.hra?.druhy;
+    if (!vybrane?.length) return seznam;
+    const zbyle = seznam.filter((d) => vybrane.includes(d));
+    return zbyle.length ? zbyle : seznam;
   }
 
   pravidla(mapa = this.hra?.mapa) {
@@ -485,6 +529,7 @@ export class Souboj {
       const zacinal = Number.isInteger(volby.zacinal) && volby.zacinal < hraci.length ? volby.zacinal : Math.floor(Math.random() * hraci.length);
       this.hra = {
         verze: 3, mapa: n.mapa, ...mapa, hraci, vlastnik: Object.fromEntries(mapa.uzemi.map((id) => [id, null])),
+        druhy: n.druhy?.[MAPY_SOUBOJE[n.mapa].cesko ? 'cesko' : 'svet'] || null,
         kolo: 1, kol: DELKA[n.delka][1], delka: n.delka, naTahu: zacinal, zacinal, tah: 0, konec: false, faze: 'hlavni',
         obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
         log: [], posledniHrac: null, mista: JSON.parse(JSON.stringify(n.mista)),
@@ -1008,7 +1053,7 @@ export class Souboj {
         h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? '✅ Správně! ' : kdo.pc ? '❌ Vedle. ' : '❌ Kdepak – nevadí, příště to dáš. '), o.vysvetleni),
         protiklad ? h('p', { class: 'souboj-protiklad' }, '↔ ', protiklad) : null,
         zajimavost ? h('p', { class: 'souboj-zajimavost' }, '💡 ', zajimavost) : null,
-        tlacitkoHlas(h, () => textPrvku(zprava), 'Přečíst vysvětlení'),
+        tlacitkoHlas(h, () => castiPrvku(zprava), 'Přečíst vysvětlení'),
       ].filter(Boolean));
       this.vysledekOtazky(kdo, druh, ok, tlacitka);
     };
@@ -1175,8 +1220,8 @@ export class Souboj {
       tlacitko.focus({ preventScroll: true });
       this.obnovPrehled();
       if (hra.predcitat || ctiNahlas()) {
-        const vysvetleni = kdo.pc ? '' : textPrvku(this.panel.querySelector('.kviz-zprava'));
-        mluv(`${vysvetleni} ${text}${hvezda ? ` ${hvezda}` : ''}`);
+        const vysvetleni = kdo.pc ? [] : castiPrvku(this.panel.querySelector('.kviz-zprava'));
+        mluv([...vysvetleni, ' ', text, hvezda ? ` ${hvezda}` : '']);
       }
       if (auto) {
         const delka = text.length + (this.panel.querySelector('.kviz-zprava')?.textContent.length || 0);
@@ -1491,7 +1536,8 @@ export class Souboj {
     }
     if (ZAJIMAVOSTI_VLAJEK[id] && o.druh !== 'vlajka') moznosti.push(`O vlajce: ${ZAJIMAVOSTI_VLAJEK[id]}`);
     const pozdrav = pozdravStatu(s);
-    if (pozdrav && o.druh !== 'pozdrav') moznosti.push(`Pozdraví tě tam: „${pozdrav.text}“${pozdrav.prepis ? ` (čti ${pozdrav.prepis})` : ''}.`);
+    // Pozdrav s označeným jazykem – předčítání ho přečte hlasem toho jazyka.
+    if (pozdrav && o.druh !== 'pozdrav') moznosti.push(['Pozdraví tě tam: „', h('span', { lang: pozdrav.jazyk }, pozdrav.text), `“${pozdrav.prepis ? ` (čti ${pozdrav.prepis})` : ''}.`]);
     const jidlo = this.jidla?.get(id);
     if (jidlo && o.druh !== 'jidlo') moznosti.push(`Typické jídlo: ${jidlo.ikona} ${jidlo.n}.`);
     return moznosti.length ? nahodne(moznosti) : null;
@@ -1575,7 +1621,9 @@ export class Souboj {
     };
     const vse = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa'];
     if (this.hra.mapa === 'svet') vse.push('svetadil');
-    const dostupne = vse.filter((d) => !(kdo?.lehci && TEZKE.includes(d)) && !(d === 'cesko' && id === 'CZE'));
+    const povolene = this.povoleneDruhy(vse.filter((d) => !(d === 'cesko' && id === 'CZE')));
+    const lehke = povolene.filter((d) => !(kdo?.lehci && TEZKE.includes(d)));
+    const dostupne = lehke.length ? lehke : povolene;
     const druh = vynuceny && dostupne.includes(vynuceny) ? vynuceny : this.vyberDruh(dostupne, kdo, id);
     const jm = s.name;
     if (druh === 'mesto' && s.mesta?.[0]) {
@@ -1713,7 +1761,7 @@ export class Souboj {
     const k = kraje[id];
     const jm = k.name;
     const ostatni = Object.keys(kraje).filter((x) => x !== id);
-    const vse = ['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'].filter((d) => !(d === 'mesto' && id === 'CZ-10'));
+    const vse = this.povoleneDruhy(['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'].filter((d) => !(d === 'mesto' && id === 'CZ-10')));
     const druh = vynuceny && vse.includes(vynuceny) ? vynuceny : this.vyberDruh(vse, kdo, id);
     if (druh === 'mesto') {
       return sestav(druh, `${jm}: které město je krajské?`, k.mesto, jine(k.mesto, ostatni.map((x) => kraje[x].mesto)), `${jm}: krajské město je ${k.mesto}.`);
