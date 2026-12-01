@@ -6,7 +6,7 @@ const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 // ------------------------------------------------------------------ profily dětí
 // Klíče, které patří dítěti (pas, deník, kvízy, série, hry, lekce…). Ostatní (zvuky, písmo, mapa) jsou společné.
-export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-objevuj-posledni', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-den',
+export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-objevuj-posledni', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-kviz-nedavne', 'globus-den',
   'globus-hry', 'globus-lekce', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-souboj-tipy', 'globus-vek',
   'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita',
   'globus-pozorovani', 'globus-karticky', 'globus-cile', 'globus-odmena', 'globus-pexeso', 'globus-avatar', 'globus-poklad', 'globus-karticky-vlajky', 'globus-lekce-chyby', 'globus-oblibene', 'globus-plan', 'globus-vzkaz', 'globus-cile-splneno', 'globus-zvirata-videl', 'globus-narozeniny'];

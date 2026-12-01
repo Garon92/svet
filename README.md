@@ -355,7 +355,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   z vybraných států (třeba „Státy EU na test“) – hrát hned, nebo poslat odkazem.
   Úkol odkazem má na konci **„📤 Poslat výsledek“** – učitel nebo rodič z odkazu uvidí, kolik dítě mělo správně a co se nepovedlo.
   Dál tu jsou: **👧👦 profily dětí** (každé dítě má svůj pas, deník, sérii, kvízy a hry; přepnutí jedním klepnutím,
-  jména zůstanou jen v zařízení), **🔒 rodičovský zámek** (PIN na nastavení a „Pro rodiče“, vypnutí věcí z internetu –
+  jména zůstanou jen v zařízení), **🔒 rodičovský zámek** (PIN na nastavení a „Pro rodiče“ – po třech špatných pokusech
+  se čeká 30 s, pak déle –, vypnutí věcí z internetu –
   rádia, fotky, Wikipedie, starty raket, hra na dvou iPadech), **⏸️ připomenutí přestávky** po 20–60 minutách
   (s nápadem na protažení), **🙈 skrytí témat** (zemětřesení a katastrofy, strašidelné pověsti, ohrožená zvířata,
   války a dobývání), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
@@ -375,7 +376,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
-  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání.
+  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání. Hledání mají i **Vrstvy**
+  („sopky“, „vítr“) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
+  *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
+- **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně) nebo 20 (dlouhý kvíz); v Rychlých prstech se hraje na minutu.
+  U otázek s možnostmi je *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
+  kvíz začne otázkami, které v posledních kolech nepřišly.
 - **Kvíz vlajek** nabízí od 8 let mezi možnostmi i vlajky, které se pletou (Rumunsko × Čad, Irsko × Pobřeží slonoviny…);
   za správné odpovědi v řadě roste série 🔥. Karta státu ukazuje i „děkuji“ v místním jazyce (s přepisem a poslechem),
   karta Česka slova hymny; slovníček má 68 pojmů a pas přes 70 odznaků.
@@ -502,7 +508,8 @@ Testy běží na GitHubu v **kontejneru Playwright** (prohlížeče i systémov�
 glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic Objevuj se dělí na tři třetiny
 (`DLAZDICE=1/3` … `3/3`). Balíček webu se staví souběžně v samostatném jobu. Novější push zruší rozběhnutou kontrolu
 starší verze; nasazení se nepřeruší. Celý test jde dál spustit najednou (`node tools/test_web.cjs`) nebo po částech
-(`CAST=7/13 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`.
+(`CAST=7/13 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
+ukazuje u každé části tabulku časů kroků (nejpomalejší nahoře) a část, která neprojde, přiloží snímek obrazovky.
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
 ## Rychlost a bez internetu

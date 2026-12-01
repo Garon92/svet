@@ -1002,7 +1002,13 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .napoveda-nastaveni kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border: 1px solid var(--cara); border-radius: 5px; background: var(--panel-svetly); text-align: center; font: inherit; font-size: calc(12px * var(--pismo)); }
 /* Vrstvy: tlačítko Výchozí vrstvy. */
 .vrstvy-vychozi { padding-top: 0; }
-.vrstvy-vychozi .tlacitko-sekundarni { width: 100%; }
+.vrstvy-vychozi { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Hledání ve vrstvách (pod nadpisem panelu). */
+.vrstvy-hledani { padding: 8px 0 2px; }
+.vrstvy-hledat { height: 38px; }
+.vrstvy > section[hidden], #skupiny > section[hidden], #skupiny .prepinac[hidden], #skupiny .vrstva-rezim[hidden], .vrstvy-nic[hidden] { display: none; }
+.vrstvy-nic { margin: 10px 0; }
+.vrstvy-vychozi .tlacitko-sekundarni { flex: 1 1 140px; }
 /* Karta státu: pořadí ve světě a vysvětlivky pod údajem. */
 .fakta small.poradi { display: block; color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .fakta dd .odkaz-tlacitko { font-weight: 600; }
@@ -2045,6 +2051,12 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 .objevuj-hledat:focus { outline: none; border-color: var(--akcent); }
 .objevuj-telo section[hidden], .objevuj-dlazdice[hidden], .objevuj-nic[hidden] { display: none; }
 .objevuj-nic { margin: 8px 0; }
+/* Hledání v nápovědě – stejné pole jako v Objevuj. */
+.napoveda-telo > section[hidden], .napoveda-telo > p[hidden], .napoveda-telo > nav[hidden], .napoveda-polozka[hidden] { display: none; }
+.napoveda-obsah { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.napoveda-obsah .stitek { font-size: calc(13px * var(--pismo)); }
+.napoveda-telo > section { scroll-margin-top: 64px; }
+.napoveda-hledani { margin-bottom: 6px; }
 .pozdrav-dekuji { margin-top: 2px; }
 .hymna-slova { margin: 8px 0 2px; }
 .hymna-slova summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 32px; display: flex; align-items: center; }

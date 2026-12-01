@@ -37,11 +37,27 @@ const server = http.createServer((req, res) => {
 
 const chyby = [];
 let posledni = Date.now();
+const casyKroku = [];
+let nazevKroku = 'start';
 const krok = (text) => {
   const ted = Date.now();
   console.log(`  (${((ted - posledni) / 1000).toFixed(1)} s)\n• ${text}`);
+  casyKroku.push([nazevKroku, (ted - posledni) / 1000]);
+  nazevKroku = text;
   posledni = ted;
 };
+// Na GitHubu: časy kroků jako tabulka v souhrnu běhu (nejpomalejší nahoře) – podle ní se posouvají hranice částí.
+process.on('exit', (kod) => {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  casyKroku.push([nazevKroku, (Date.now() - posledni) / 1000]);
+  const radky = casyKroku.filter(([, s]) => s >= 0.5).sort((a, b) => b[1] - a[1])
+    .map(([n, s]) => `| ${n.replace(/\|/g, '/').slice(0, 90)} | ${s.toFixed(1)} |`);
+  const celkem = casyKroku.reduce((a, [, s]) => a + s, 0);
+  try {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Část ${process.env.CAST || '1/1'} ${kod ? '❌' : '✅'} – ${Math.round(celkem)} s\n\n`
+      + `| krok | s |\n|---|---:|\n${radky.join('\n')}\n\n`);
+  } catch { /* souhrn není povinný */ }
+});
 function ocekavej(podminka, text) {
   if (!podminka) throw new Error(`Neprošlo: ${text}`);
 }
@@ -325,8 +341,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('kvíz');
     await klikni(page, '#kviz-tlacitko');
     await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 30_000 });
+    // Kolik otázek: rychlovka = 5 (pak zpátky na normální počet, ať další kroky počítají s 10).
+    await klikni(page, '#kviz .kviz-volby-pocet .kviz-volba:has-text("5 – rychlovka")');
     await klikni(page, '#kviz .tlacitko-start');
     await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
+    const pocet5 = await page.evaluate(() => {
+      const k = window.globus.kviz;
+      const v = { otazek: k.otazky.length };
+      k.nastaveni.pocet = 'normal';
+      localStorage.setItem('globus-kviz', JSON.stringify(k.nastaveni));
+      return v;
+    });
+    ocekavej(pocet5.otazek === 5, `kvíz: výběr 5 otázek (${JSON.stringify(pocet5)})`);
     await klikni(page, '#kviz > .zavrit');
 
     for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Dinosauři', true], ['Rekordy Česka', true]]) {
@@ -884,6 +910,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#napoveda-tlacitko');
     await page.waitForSelector('#napoveda[open] .napoveda-polozka', { timeout: 30_000 });
     ocekavej((await page.$$('#napoveda .napoveda-polozka')).length >= 20, 'nápověda vypíše, co všechno jde dělat');
+    // Hledání v nápovědě: „radi“ najde rádia, nesmysl nic, „pismo“ nechá nastavení; prázdné vrátí vše.
+    const hledaniNap = await page.evaluate(() => {
+      const d = document.getElementById('napoveda');
+      const pole = d.querySelector('.napoveda-hledat');
+      const hledej = (q) => { pole.value = q; pole.dispatchEvent(new Event('input')); };
+      const viditelne = () => [...d.querySelectorAll('.napoveda-polozka')].filter((li) => li.offsetParent).map((li) => li.querySelector('strong').textContent);
+      hledej('radi');
+      const v = { radia: viditelne() };
+      hledej('xyzxyz');
+      v.nic = !d.querySelector('.napoveda-nic').hidden && viditelne().length === 0;
+      hledej('pismo');
+      v.nastaveni = !!d.querySelector('.napoveda-nastaveni')?.offsetParent;
+      hledej('');
+      v.vse = viditelne().length;
+      v.obsah = d.querySelectorAll('.napoveda-obsah .stitek').length;
+      return v;
+    });
+    ocekavej(hledaniNap.radia.length >= 1 && hledaniNap.radia.length < 15 && hledaniNap.radia.some((n) => /Rádi/.test(n)) && hledaniNap.nic && hledaniNap.nastaveni && hledaniNap.vse >= 20 && hledaniNap.obsah >= 5,
+      `hledání v nápovědě (${JSON.stringify(hledaniNap)})`);
     await page.evaluate(() => [...[...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelectorAll('button')]
       .find((b) => /Vyzkoušet/.test(b.textContent)).click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 30_000 });
@@ -1018,6 +1063,39 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(/Naposledy/.test(obj.naposledy) && /vypneš/.test(obj.napoveda || '') && obj.viditelne.some((n) => /sop/i.test(n)) && obj.viditelne.length < 10
         && obj.nic && obj.vypnuto, `Objevuj: Naposledy, hledání a vypnutí vrstvy (${JSON.stringify(obj)})`);
+      // Vrstvy: „Vypnout vše“ = čistý glóbus, „Výchozí vrstvy“ vrátí hranice a názvy.
+      const vse = await page.evaluate(async () => {
+        const m = window.globus.map;
+        document.getElementById('vrstvy-vypnout').click();
+        await new Promise((r) => setTimeout(r, 300));
+        const v = {
+          zapnute: [...document.querySelectorAll('#skupiny input[type=checkbox]')].filter((c) => c.checked).map((c) => c.id),
+          popisky: m.getLayoutProperty('staty-popisky-1', 'visibility'),
+        };
+        document.getElementById('vrstvy-vychozi').click();
+        await new Promise((r) => setTimeout(r, 300));
+        v.zpet = ['vrstva-staty', 'vrstva-hranice'].every((id) => document.getElementById(id)?.checked);
+        return v;
+      });
+      ocekavej(vse.zapnute.length === 0 && vse.popisky === 'none' && vse.zpet, `Vrstvy: Vypnout vše a zpět (${JSON.stringify(vse)})`);
+      // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
+      const hledVrstvy = await page.evaluate(() => {
+        const pole = document.querySelector('#vrstvy .vrstvy-hledat');
+        const hledej = (q) => { pole.value = q; pole.dispatchEvent(new Event('input')); };
+        const vidim = () => [...document.querySelectorAll('#skupiny .prepinac, #skupiny .vrstva-rezim')].filter((el) => !el.hidden && !el.closest('section').hidden);
+        const vse = vidim().length;
+        hledej('sopk');
+        const v = { vse, sopky: vidim().map((el) => el.textContent.trim().slice(0, 30)), podklad: document.getElementById('podklady').closest('section').hidden };
+        hledej('vesmir');
+        v.skupina = vidim().length;
+        hledej('xyzxyz');
+        v.nic = !document.querySelector('#vrstvy .vrstvy-nic').hidden;
+        hledej('');
+        v.zpet = vidim().length === vse && !document.getElementById('podklady').closest('section').hidden;
+        return v;
+      });
+      ocekavej(hledVrstvy.vse > 30 && hledVrstvy.sopky.length >= 1 && hledVrstvy.sopky.length < 6 && hledVrstvy.podklad && hledVrstvy.skupina >= 2 && hledVrstvy.nic && hledVrstvy.zpet,
+        `hledání ve vrstvách (${JSON.stringify(hledVrstvy)})`);
     }
 
     krok('karta státu: V minulosti a Dnes je tu; legenda na mapě');
@@ -1164,7 +1242,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await cekejNaVysledky(page, 'čelákovice');
     await page.evaluate(() => { window.__cteni.length = 0; });
     await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /Čelákovice/.test(window.__cteni.join(' ')) && /Obyvatel/.test(window.__cteni.join(' ')), null, { timeout: 30_000 });
+    // Při neúspěchu vypsat, co se opravdu přečetlo a co je v kartě (jednou to na vytíženém stroji nedoběhlo).
+    await page.waitForFunction(() => /Čelákovice/.test(window.__cteni.join(' ')) && /Obyvatel/.test(window.__cteni.join(' ')), null, { timeout: 30_000 })
+      .catch(async (e) => {
+        const stav = await page.evaluate(() => ({
+          precteno: window.__cteni.join(' | ').slice(0, 300),
+          fakta: [...document.querySelectorAll('#info .fakta dt')].map((d) => d.textContent).join(', '),
+          nadtitul: document.querySelector('#info .nadtitul')?.textContent,
+        })).catch(() => null);
+        throw new Error(`${e.message} – čtení karty Čelákovice: ${JSON.stringify(stav)}`);
+      });
     await page.keyboard.press('Escape');
     await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
     // Nápověda: 🔊 u každé položky a v Nastavení rychlost čtení.
@@ -1732,22 +1819,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const raketa = await page.evaluate(async () => {
         const r = window.globus.raketa;
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        // Nejdřív počkat, až simulace opravdu běží (na pomalém stroji první snímek chvíli trvá), pak 10 s na přistání.
-        const bezi = async () => { for (let i = 0; i < 100 && !(r.s?.cas > 0); i += 1) await cekej(50); };
-        const pristane = async () => { for (let i = 0; i < 100 && !r.s.konec; i += 1) await cekej(100); };
-        await bezi();
+        // Simulace běží po snímcích – na vytíženém stroji (glóbus za dialogem kreslí softwarově) jich je
+        // málo. Hra se proto jen ověří, že běží, a fyzika se pak dopočítá napřímo pevnými kroky.
+        const bezi = async () => { for (let i = 0; i < 100 && !(r.s?.cas > 0); i += 1) await cekej(50); return r.s.cas > 0; };
+        const pristane = () => { for (let i = 0; i < 3000 && !r.s.konec; i += 1) r.fyzika(0.02); };
+        const v = { bezi: await bezi() };
         Object.assign(r.s, { x: r.s.plocha, y: 1, vx: 0, vy: -1 });
-        await pristane();
-        const v = { konec: r.s.konec, text: document.querySelector('#raketa .raketa-zprava')?.textContent };
+        pristane();
+        await cekej(50);
+        Object.assign(v, { konec: r.s.konec, text: document.querySelector('#raketa .raketa-zprava')?.textContent });
         r.start('mars');
-        await bezi();
         Object.assign(r.s, { y: 3, vy: -30 });
-        await pristane();
+        pristane();
         v.naraz = r.s.konec;
         document.getElementById('raketa').close();
         return v;
       });
-      ocekavej(raketa.konec === 'ok' && /povedlo/.test(raketa.text) && raketa.naraz === 'naraz', `raketa: měkké přistání a náraz (${JSON.stringify(raketa)})`);
+      ocekavej(raketa.bezi && raketa.konec === 'ok' && /povedlo/.test(raketa.text) && raketa.naraz === 'naraz', `raketa: měkké přistání a náraz (${JSON.stringify(raketa)})`);
 
       // Souboj dvou hráčů na jednom tabletu.
       await objevuj5('Souboj dvou hráčů');
@@ -2124,11 +2212,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.fill('dialog.pin-dialog input', '9999');
       await page.keyboard.press('Enter');
       await cekejNa(page, 'špatný PIN', () => /Špatný PIN/.test(document.querySelector('dialog.pin-dialog')?.textContent || ''), null, 5_000);
+      // Další dva špatné pokusy → čekání; ani správný PIN během něj neodemkne. Pak se čekání „přetočí“.
+      for (const spatny of ['1111', '2222']) {
+        await page.fill('dialog.pin-dialog input', spatny);
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(150);
+      }
+      await cekejNa(page, 'čekání po 3 pokusech', () => /Další pokus za \d+ s/.test(document.querySelector('dialog.pin-dialog')?.textContent || ''), null, 5_000);
+      zamek.zablokovano = await page.evaluate(() => document.querySelector('dialog.pin-dialog input').disabled
+        && JSON.parse(localStorage.getItem('globus-zamek-pokusy')).spatne === 3);
+      await page.evaluate(() => {
+        localStorage.setItem('globus-zamek-pokusy', JSON.stringify({ spatne: 3, do: Date.now() - 1 }));
+      });
+      await cekejNa(page, 'konec čekání', () => !document.querySelector('dialog.pin-dialog input').disabled, null, 5_000);
       await page.fill('dialog.pin-dialog input', '1234');
       await page.keyboard.press('Enter');
       await cekejNa(page, 'nastavení po odemknutí', () => document.querySelectorAll('#napoveda .napoveda-prepinac').length > 5, null, 10_000);
+      zamek.vynulovano = await page.evaluate(() => localStorage.getItem('globus-zamek-pokusy') === null);
       await page.evaluate(() => { localStorage.removeItem('globus-zamek'); document.getElementById('napoveda').close(); });
-      ocekavej(!zamek.radia && zamek.zamceno, `rodičovský zámek (${JSON.stringify(zamek)})`);
+      ocekavej(!zamek.radia && zamek.zamceno && zamek.zablokovano && zamek.vynulovano, `rodičovský zámek (${JSON.stringify(zamek)})`);
 
       // Přestávka, soukromí a nahlášení chyby.
       await modul('rodice-nastroje.js');
@@ -2443,6 +2545,41 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.keyboard.press('1');
       const klavesa = await page.evaluate(() => { const k = window.globus.kviz; const v = k.vyreseno; k.nastaveni.odpocet = 'ne'; k.zavri(); return v; });
       ocekavej(klavesa, 'odpočet na otázku a odpověď klávesou 1');
+      // „Nevím – ukaž mi to“ u otázky s možnostmi: označí správnou, zapíše do chyb, bez zvuku chyby.
+      // A další kvíz začne otázkami, které v minulém nebyly.
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.rezim = 'poznej'; k.nastaveni.oblast = '01_Evropa'; k.otevri(); });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-nevim', { timeout: 30_000 });
+      const nevim = await page.evaluate(async () => {
+        const k = window.globus.kviz;
+        const cil = k.cil.klic;
+        const prvni = k.otazky.map((p) => p.klic);
+        document.querySelector('#kviz .kviz-nevim').click();
+        const v = {
+          ok: document.querySelector('#kviz .kviz-moznost.ok')?.dataset.klic === cil,
+          vypnute: [...document.querySelectorAll('#kviz .kviz-moznost')].every((b) => b.disabled),
+          zprava: document.querySelector('#kviz .kviz-zprava')?.textContent.slice(0, 60),
+          chyba: (k.chybyDb.staty || {})[cil] > 0,
+          dalsi: !!document.querySelector('#kviz .kviz-tlacitka .tlacitko-start'),
+        };
+        const nedavne = JSON.parse(localStorage.getItem('globus-kviz-nedavne') || '{}').staty || [];
+        k.zavri();
+        k.otevri();
+        await new Promise((r) => setTimeout(r, 100));
+        const stare = k.otazky;
+        document.querySelector('#kviz .tlacitko-start').click();
+        for (let i = 0; i < 50 && k.otazky === stare; i += 1) await new Promise((r) => setTimeout(r, 100));
+        v.zapamatovano = prvni.every((x) => nedavne.includes(x));
+        v.opakovane = k.otazky.filter((p) => prvni.includes(p.klic)).length;
+        v.pool = k.vsechny.length;
+        delete k.chybyDb.staty?.[cil];
+        localStorage.setItem('globus-kviz-chyby', JSON.stringify(k.chybyDb));
+        localStorage.removeItem('globus-kviz-nedavne');
+        k.zavri();
+        return v;
+      });
+      ocekavej(nevim.ok && nevim.vypnute && /Správně je/.test(nevim.zprava) && nevim.chyba && nevim.dalsi && nevim.zapamatovano
+        && (nevim.pool < 20 || nevim.opakovane === 0), `kvíz: Nevím a neopakování otázek (${JSON.stringify(nevim)})`);
 
       // Stát dne a pexeso s obrysy.
       const statDne = await page.evaluate(() => window.globus.kviz.api.info()[window.globus.statDneId()].name);

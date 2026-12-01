@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=fc3e0465';
-import { mluv } from './hlas.js?v=fc3e0465';
+import { h } from './dom.js?v=74e491a0';
+import { mluv } from './hlas.js?v=74e491a0';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=fc3e0465';
+} from './rodice-zaklad.js?v=74e491a0';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -167,20 +167,58 @@ export function ukazPrestavku() {
 }
 
 // ------------------------------------------------------------------ zámek PINem
+// Špatné pokusy: po každém třetím chvíle čekání (30 s, pak 60 s… nejvýš 5 minut), ať se PIN nedá
+// „uklikat“. Pamatuje se v zařízení, takže nepomůže ani zavřít a otevřít aplikaci.
+const KLIC_POKUSY = 'globus-zamek-pokusy';
+const ctiPokusy = () => { try { return JSON.parse(localStorage.getItem(KLIC_POKUSY) || '{}') || {}; } catch { return {}; } };
+const zapisPokusy = (p) => { try { if (p) localStorage.setItem(KLIC_POKUSY, JSON.stringify(p)); else localStorage.removeItem(KLIC_POKUSY); } catch { /* soukromé okno */ } };
+
 /** Zeptá se na PIN; vrací Promise<boolean>. */
 export function zeptejSeNaPin() {
   return new Promise((ok) => {
     const d = h('dialog', { class: 'dialog pin-dialog', 'aria-labelledby': 'pin-nadpis' });
     const pole = h('input', { type: 'password', inputmode: 'numeric', maxlength: 4, class: 'dva-kod-pole', 'aria-label': 'PIN', autocomplete: 'off' });
     const zprava = h('p', { class: 'poznamka', 'aria-live': 'polite' }, 'Tohle je jen pro rodiče.');
+    const tlacitko = h('button', { type: 'button', class: 'tlacitko-start', onclick: () => over() }, 'Odemknout');
+    let odpocet = null;
+    const cekani = () => Math.ceil(((ctiPokusy().do || 0) - Date.now()) / 1000);
+    // Během čekání je pole i tlačítko vypnuté a běží odpočet.
+    const hlidej = () => {
+      clearInterval(odpocet);
+      const tik = () => {
+        const s = cekani();
+        pole.disabled = tlacitko.disabled = s > 0;
+        if (s > 0) zprava.textContent = `⏳ Moc špatných pokusů. Další pokus za ${s} s.`;
+        else {
+          clearInterval(odpocet);
+          if (/⏳/.test(zprava.textContent)) { zprava.textContent = 'Můžeš to zkusit znovu.'; pole.focus(); }
+        }
+      };
+      tik();
+      if (cekani() > 0) odpocet = setInterval(tik, 1000);
+    };
     const over = async () => {
-      if (await overPin(pole.value)) { d.close(); ok(true); } else { zprava.textContent = '❌ Špatný PIN.'; pole.value = ''; }
+      if (cekani() > 0) return hlidej();
+      if (await overPin(pole.value)) {
+        zapisPokusy(null);
+        d.close();
+        ok(true);
+        return undefined;
+      }
+      const spatne = (ctiPokusy().spatne || 0) + 1;
+      const pauza = spatne % 3 === 0 ? Math.min(300, 30 * 2 ** (spatne / 3 - 1)) : 0;
+      zapisPokusy({ spatne, do: pauza ? Date.now() + pauza * 1000 : 0 });
+      zprava.textContent = `❌ Špatný PIN.${pauza ? '' : ` Zbývá ${3 - (spatne % 3)} ${3 - (spatne % 3) === 1 ? 'pokus' : 'pokusy'}, pak se chvíli čeká.`}`;
+      pole.value = '';
+      if (pauza) hlidej();
+      return undefined;
     };
     pole.addEventListener('keydown', (e) => { if (e.key === 'Enter') over(); });
     d.append(h('h2', { id: 'pin-nadpis' }, '🔒 Zadej PIN rodiče'), pole, zprava,
-      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: over }, 'Odemknout'),
+      h('div', { class: 'kviz-tlacitka' }, tlacitko,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { d.close(); ok(false); } }, 'Zpět')));
-    d.addEventListener('close', () => setTimeout(() => d.remove(), 0));
+    d.addEventListener('close', () => { clearInterval(odpocet); setTimeout(() => d.remove(), 0); });
+    hlidej();
     document.body.append(d);
     d.showModal();
     pole.focus();
@@ -190,7 +228,7 @@ export function zeptejSeNaPin() {
 // ------------------------------------------------------------------ soukromí
 const KATEGORIE = [
   ['🛂 Cestovatelský pas a odznaky', ['globus-pas', 'globus-pas-zaloha']], ['📔 Deník (místa, poznámky)', ['globus-denik']],
-  ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-turnaj']], ['☀️ Otázka dne a série', ['globus-den']],
+  ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-kviz-nedavne', 'globus-turnaj']], ['☀️ Otázka dne a série', ['globus-den']],
   ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra']],
   ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔭 Deník pozorování oblohy', ['globus-pozorovani']], ['🔎 Naposledy hledané', ['globus-hledano']],
   ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],

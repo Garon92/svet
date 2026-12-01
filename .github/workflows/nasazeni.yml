@@ -52,6 +52,16 @@ jobs:
           CAST: ${{ matrix.cast }}
         run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/test_casti.cjs
 
+      # Když část neprojde, test uloží snímek obrazovky (kde to spadlo) – přiloží se k běhu na týden.
+      - name: Snímek obrazovky při chybě
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: snimek-${{ strategy.job-index }}
+          path: /tmp/globus-test.png
+          if-no-files-found: ignore
+          retention-days: 7
+
       # Krátký test ve WebKitu (Safari na iPadu). Když neprojde ani na druhý pokus, web se nenasadí.
       - name: Test ve WebKitu (Safari)
         if: matrix.cast == 'webkit'
