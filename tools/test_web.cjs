@@ -556,14 +556,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Klepnutí na ikonu dinosaura (MapLibre vrací polohu jako pole – dřív to spadlo na JSON.parse).
     const dino = await page.evaluate(async () => {
       const m = window.globus.map;
-      // Dinosaurus (ne kráter Chicxulub – ten siluetu nemá).
-      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).find((x) => x.properties.ikona !== '☄️');
+      // Dinosaurus (ne kráter Chicxulub – ten siluetu nemá): nejdřív k němu přiletět, ať je na přivrácené straně glóbu.
+      const jeDino = (x) => x.properties.ikona !== '☄️';
+      const cil = window.globus.pravek.dino.find(jeDino);
+      m.jumpTo({ center: cil.geometry.coordinates, zoom: 3 });
+      for (let i = 0; i < 150 && !m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).some(jeDino); i++) await new Promise((r) => setTimeout(r, 100));
+      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).find(jeDino);
       if (!f) return 'bez ikony';
       window.globus.pravek.klik({ point: m.project(f.geometry.coordinates) });
       await new Promise((r) => setTimeout(r, 300));
       return document.querySelector('#info:not([hidden]) h2')?.textContent || 'bez karty';
     });
-    ocekavej(dino !== 'bez karty', `klepnutí na dinosaura otevře kartičku (${dino})`);
+    ocekavej(dino !== 'bez karty' && dino !== 'bez ikony', `klepnutí na dinosaura otevře kartičku (${dino})`);
     // Každý dinosaurus má vlastní siluetu (PhyloPic) – v seznamu, v kartě (i s autorem) a na mapě.
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .dino-silueta-velka'), null, { timeout: 10_000 }).catch(() => {});
     const siluety = await page.evaluate(() => ({
