@@ -189,7 +189,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - za výhru **konfety a fanfára**; kvíz, hry, škola a otázka dne mají krátké **zvuky** (jdou vypnout).
 - **🗣️ Předčítání** pro děti, které ještě nerady čtou: tlačítko **🔈 Čti mi nahlas** v horní liště zapne režim, ve kterém
   se samy přečtou otevřené karty (název, hlavní údaje a text z Wikipedie), otázky kvízu, lekcí, otázky dne a Souboje o mapu
-  (🔁 vedle přepínače přečte znovu, co zaznělo naposledy),
+  (🔁 vedle přepínače přečte znovu, co zaznělo naposledy; čas čte jako „15 hodin 30 minut“),
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
@@ -208,7 +208,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   poslední stát, vrstva, která se nenačte, se odškrtne, úklid dat smazaných profilů, varování při plném úložišti,
   přednačtení článku u výsledku hledání, kontrola služeb pro rodiče a plynulost (snímky/s) v technických údajích.
   Testy navíc: telefon na výšku, popisky tlačítek, všechny tematické mapy a kontrola obsahu (souřadnice, otázky, data).
-- **Čtení a ovládání 3:** 📖 čtecí režim karty, text **po slabikách**, posuvník velikosti písma, písmo pro dyslektiky,
+- **Čtení a ovládání 3:** 📖 čtecí režim karty, text **po slabikách**, posuvník velikosti písma (i rychlé A / A+ / A++), písmo pro dyslektiky,
   tlačítka pro posun glóbu, zámek otáčení a dvojího ťuknutí, klidný režim (bez zvuků, vibrací a konfet), výrazný rámeček
   pro klávesnici, světlé panely podle zařízení, ⭐ oblíbené státy a hlasové povely „kvíz vlajky“, „ukaž Evropu“ a
   „kolik je hodin v Japonsku“.

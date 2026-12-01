@@ -1101,9 +1101,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       hledej('');
       v.vse = viditelne().length;
       v.obsah = d.querySelectorAll('.napoveda-obsah .stitek').length;
+      // Rychlé velikosti písma A / A+ / A++ u posuvníku.
+      const volby = [...d.querySelectorAll('.napoveda-pismo-volby button')];
+      volby[2]?.click();
+      v.pismo = [getComputedStyle(document.documentElement).getPropertyValue('--pismo').trim(), d.querySelector('.napoveda-pismo input[type=range]')?.value];
+      volby[0]?.click();
+      v.pismoZpet = getComputedStyle(document.documentElement).getPropertyValue('--pismo').trim();
       return v;
     });
-    ocekavej(hledaniNap.radia.length >= 1 && hledaniNap.radia.length < 15 && hledaniNap.radia.some((n) => /Rádi/.test(n)) && hledaniNap.nic && hledaniNap.nastaveni && hledaniNap.vse >= 20 && hledaniNap.obsah >= 5,
+    ocekavej(hledaniNap.radia.length >= 1 && hledaniNap.radia.length < 15 && hledaniNap.radia.some((n) => /Rádi/.test(n)) && hledaniNap.nic && hledaniNap.nastaveni && hledaniNap.vse >= 20 && hledaniNap.obsah >= 5
+      && hledaniNap.pismo[0] === '1.5' && hledaniNap.pismo[1] === '1.5' && hledaniNap.pismoZpet === '1',
       `hledání v nápovědě (${JSON.stringify(hledaniNap)})`);
     await page.evaluate(() => [...[...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelectorAll('button')]
       .find((b) => /Vyzkoušet/.test(b.textContent)).click());
@@ -3798,6 +3805,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Čtení času nahlas: „15:30“ jako hodiny a minuty; poměr měřítka a skóre zůstanou.
+      const casy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x));
+      });
+      ocekavej(casy[0] === 'V Tokiu je 15 hodin 30 minut.' && casy[1] === 'Slunce vyjde v 6 hodin 2 minuty.' && casy[2] === 'Je 1 hodina.'
+        && casy[3].includes('1:50000') && casy[4] === 'Skóre 3:2', `čtení času nahlas (${JSON.stringify(casy)})`);
       await page.evaluate(() => window.globus.rychlyKviz('pravdaLez'));
       await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
       const hra = await page.evaluate(() => {

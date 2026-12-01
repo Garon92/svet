@@ -103,6 +103,13 @@ export function proRec(text) {
   let t = String(text ?? '');
   // Tisíce s mezerou („643 801“, „1 397 880“) jako jedno číslo – jinak by to hlas přečetl jako dvě čísla.
   t = t.replace(/(^|[^\d,])(\d{1,3})((?:[   ]\d{3})+)(?!\d)/g, (_, pred, a, b) => `${pred}${a}${b.replace(/[   ]/g, '')}`);
+  // Časy „15:30“ → „15 hodin 30 minut“ (hodiny 0–23, dvoumístné minuty – ne poměry „1:50000“ ani skóre „3:2“).
+  t = t.replace(/(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hh, mm) => {
+    const hod = Number(hh);
+    const min = Number(mm);
+    const tvar = (n, [jedna, dve, pet]) => (n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet);
+    return `${hod} ${tvar(hod, ['hodina', 'hodiny', 'hodin'])}${min ? ` ${min} ${tvar(min, ['minuta', 'minuty', 'minut'])}` : ''}`;
+  });
   for (const [vzor, tvary] of JEDNOTKY) t = t.replace(vzor, (_, cislo) => `${cislo} ${tvarJednotky(cislo, tvary)}`);
   for (const [vzor, slovo] of ZKRATKY) t = t.replace(vzor, slovo);
   // Jednotka bez čísla („lidí na km²“).
