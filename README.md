@@ -228,7 +228,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   sousedech** (porovná s nejkratší cestou), **denní výzva** (tři úkoly podle dnešní aktivity) a **rodinná tabulka** profilů.
 - **Tematické mapy navíc:** měny, zásuvky, moře a vnitrozemí, nejvyšší hora státu, kolikrát větší než Česko, kolik hranic
   od Česka (po souši), počet sousedů, kde se dnes slaví, roční období a délka dne právě teď, kolik je tam hodin, víc
-  časových pásem a moje chyby v kvízech.
+  časových pásem, moje chyby v kvízech a podnebí: teplota v lednu a v červenci a srážky za rok (podle hlavního města,
+  průměry 2001–2025 z NASA POWER).
 - **🎉 Pro radost** (Objevuj): 🧩 hádanka dne, 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
   💰 tajný poklad týdne (teplo/zima, 12 pokusů), 🦜 papoušek Kuba s tipy, 🏳️ album vlajek za objevené státy, 🏡 počasí doma
   (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu). Při načítání glóbu zajímavost,

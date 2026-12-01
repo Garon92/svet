@@ -632,6 +632,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(legenda.tridy >= 5 && legenda.statu > 0 && legenda.vlajky === legenda.statu && legenda.prepinac, `tematická mapa: legenda s vlajkami států (${JSON.stringify(legenda)})`);
     await tema('jizda');
     await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'GBR' }).tema === '#e4572e', null, { timeout: 30_000 });
+    // Podnebí: v lednu je Helsinky pod nulou a Káhira v teple, v Káhiře skoro neprší.
+    await tema('teplota1');
+    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'FIN' }).tema === '#6f91f2'
+      && window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f6d8a8', null, { timeout: 30_000, polling: 250 });
+    await tema('srazky');
+    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f2deb0', null, { timeout: 30_000, polling: 250 });
     await tema('zadne');
     ocekavej(!(await vlajkyVNazvech()) && await page.evaluate(() => !document.querySelector('#vrstva-vlajky').checked), 'po vypnutí tematické mapy vlajky zmizí');
     // Vlajky bez názvů států (hádej, čí je vlajka) a obrázek vlajky se nahraje, až ho mapa potřebuje.
