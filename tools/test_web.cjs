@@ -698,6 +698,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { vyska, sirka: [c.width, c.height, c.classList.contains('na-vysku')] };
     });
     ocekavej(strana.vyska.join() === '496,702,true' && strana.sirka.join() === '702,496,false', `tisk: A4 na výšku i na šířku (${JSON.stringify(strana)})`);
+    // Černobíle: v náhledu nezůstane žádný barevný bod (moře i řeky jsou šedé).
+    const barvy = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const c = document.getElementById('tisk-nahled');
+      const barevnych = () => {
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[i + 1]) > 2 || Math.abs(d[i + 1] - d[i + 2]) > 2) n += 1;
+        return n;
+      };
+      const volba = (k) => document.querySelector(`#tisk-volby input[name="tisk-barvy"][value="${k}"]`);
+      const pred = barevnych();
+      volba('cernobile').click();
+      await cekej(400);
+      const sede = barevnych();
+      volba('barevne').click();
+      await cekej(400);
+      return { pred, sede, zpet: barevnych() > 1000 };
+    });
+    ocekavej(barvy.pred > 1000 && barvy.sede === 0 && barvy.zpet, `tisk: černobílá mapa (${JSON.stringify(barvy)})`);
     // Hotové mapy ke stažení (modul se načte až teď).
     await page.evaluate(() => document.getElementById('tisk-hotove').click());
     await page.waitForSelector('#stahovani[open] .mapa-karta .tlacitko-stahnout', { timeout: 30_000 });

@@ -1,7 +1,7 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=9e3e14d3';
-import { $, h } from './dom.js?v=9e3e14d3';
+import { dataUrl } from './styl.js?v=3e8c7e36';
+import { $, h } from './dom.js?v=3e8c7e36';
 
 const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm
@@ -47,6 +47,20 @@ function otoc(fc) {
   return fc;
 }
 
+// Černobílý tisk: barvy na odstíny šedi podle jasu (jak je vidí oko) – tiskárna nebere barevný inkoust.
+function naSedou(ctx) {
+  const { width: w, height: hh } = ctx.canvas;
+  const obr = ctx.getImageData(0, 0, w, hh);
+  const d = obr.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+    d[i] = y;
+    d[i + 1] = y;
+    d[i + 2] = y;
+  }
+  ctx.putImageData(obr, 0, 0);
+}
+
 export class Tisk {
   /** @param {object} api – map, info() → údaje o státech, cesko() → Promise s daty o Česku */
   constructor(api) {
@@ -54,7 +68,7 @@ export class Tisk {
     this.dialog = $('#tisk');
     this.nahled = $('#tisk-nahled');
     this.stav = $('#tisk-stav');
-    this.volby = { obsah: { sit: true, reky: true, jezera: true, mesta: true, kraje: true }, popisky: 'cisla', co: 'staty', nadpis: '', strana: 'sirka' };
+    this.volby = { obsah: { sit: true, reky: true, jezera: true, mesta: true, kraje: true }, popisky: 'cisla', co: 'staty', nadpis: '', strana: 'sirka', barvy: 'barevne' };
     this.data = null;
     $('#tisk-pdf').addEventListener('click', () => this.stahni('pdf'));
     $('#tisk-png').addEventListener('click', () => this.stahni('png'));
@@ -114,6 +128,7 @@ export class Tisk {
         ...Object.entries(OBSAH).filter(([k]) => k !== 'kraje' || this.vCesku).map(([k, popis]) => h('label', { class: 'tisk-volba' },
           h('input', { type: 'checkbox', checked: v.obsah[k], onchange: (e) => { v.obsah[k] = e.target.checked; zmena(); } }), ' ', popis))),
       skupina('Stránka', ...radio('tisk-strana', STRANA, v.strana, (k) => { v.strana = k; })),
+      skupina('Barvy', ...radio('tisk-barvy', { barevne: 'Barevně', cernobile: 'Černobíle – šetří barvu v tiskárně' }, v.barvy, (k) => { v.barvy = k; })),
       skupina('Popisky', ...radio('tisk-popisky', POPISKY, v.popisky, (k) => { v.popisky = k; })),
       skupina('Co popsat nebo očíslovat', ...radio('tisk-co', co, v.co, (k) => { v.co = k; })),
       skupina('Nadpis (nepovinný)', h('input', {
@@ -264,6 +279,7 @@ export class Tisk {
     ctx.font = '400 30px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.fillText('Glóbus – atlas světa česky · garon92.github.io/svet · data Natural Earth, OpenStreetMap', OKRAJ, A.h - OKRAJ - PATA / 2 + 8);
+    if (volby.barvy === 'cernobile') naSedou(ctx);
     return { polozky };
   }
 

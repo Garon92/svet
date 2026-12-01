@@ -409,7 +409,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a hrách zůstane z hlavičky jen řádek s logem, takže se u otázek nemusí rolovat. Výprava a lekce mají Zpět/Další
   přichycené dole v panelu.
 - **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 na šířku nebo na výšku
-  (předvolí se podle obrazovky) – slepou mapu, mapu s názvy, nebo
+  (předvolí se podle obrazovky), barevně nebo černobíle – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
   řeky a hory Česka.
 - **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map (odkaz je i přímo v okně tisku).
