@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka, Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=ccc1b940';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=ccc1b940';
-import { oslava, zvuk } from './efekty.js?v=ccc1b940';
+import { h } from './dom.js?v=1973e33e';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=1973e33e';
+import { oslava, zvuk } from './efekty.js?v=1973e33e';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -179,6 +179,73 @@ export function kdoJsem({ info }) {
     obrazovka('🕵️ Kdo jsem?', `Hotovo – ${body} z ${max} bodů.`,
       h('p', { class: 'minihra-otazka' }, `${body >= KOL * 4 ? '🏆 Jsi detektiv zeměpisu!' : body >= KOL * 2 ? '👍 Pěkné pátrání!' : 'Příště to půjde líp!'}${novy && body ? ' Nový rekord! 🎉' : ` Rekord: ${nejlepsi}.`}`),
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoJsem({ info }) }, 'Hrát znovu')));
+  };
+  hraj();
+}
+
+// ------------------------------------------------------------------ Kdo sem nepatří? (tři státy mají něco společného)
+// Světadíl, euro nebo dolar, úřední jazyk (jen jazyky aspoň čtyř států) – „vetřelec“ je u jazyka a měny ze stejného
+// světadílu, ať se nedá hádat jen podle mapy.
+const SKUPINY_NEPATRI = [
+  { druh: 'kont', hodnoty: (s) => (SVETADIL[s.kont] ? [s.kont] : []), popis: (x) => `všechny tři leží ${SVETADIL[x]}` },
+  { druh: 'mena', hodnoty: (s) => (s.meny || []).filter((m) => m === 'euro' || m === 'americký dolar'), popis: (x) => `ve všech třech se platí měnou ${x}` },
+  { druh: 'jazyk', hodnoty: (s) => s.jazyky || [], popis: (x) => `ve všech třech je úředním jazykem ${x}` },
+];
+export function kdoNepatri({ info }) {
+  const g = ++generace;
+  const pool = staty(info, 1e6).filter((s) => SVETADIL[s.kont]);
+  const skupiny = SKUPINY_NEPATRI.map((vl) => {
+    const m = new Map();
+    for (const s of pool) for (const x of vl.hodnoty(s)) { if (!m.has(x)) m.set(x, []); m.get(x).push(s); }
+    return [vl, [...m.entries()].filter(([, st]) => st.length >= (vl.druh === 'jazyk' ? 4 : 3))];
+  }).filter(([, k]) => k.length);
+  const KOL = 6;
+  let kolo = 0;
+  let body = 0;
+  let nejlepsi = Number((() => { try { return localStorage.getItem('globus-nepatri'); } catch { return 0; } })()) || 0;
+  const vyber = () => {
+    for (let pokus = 0; pokus < 60; pokus += 1) {
+      const [vl, kandidati] = nahodne(skupiny);
+      const [hodnota, clenove] = nahodne(kandidati);
+      const tri = zamichej(clenove).slice(0, 3);
+      const mimo = pool.filter((s) => !vl.hodnoty(s).includes(hodnota) && (vl.druh === 'kont' || s.kont === tri[0].kont));
+      if (mimo.length) return { vl, hodnota, tri, vetrelec: nahodne(mimo) };
+    }
+    return null;
+  };
+  const hraj = () => {
+    if (g !== generace) return;
+    const k = vyber();
+    if (!k) return;
+    kolo += 1;
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const karty = zamichej([...k.tri, k.vetrelec]);
+    const tlacitka = karty.map((s) => h('button', {
+      type: 'button', class: 'kviz-moznost nepatri-karta', 'data-id': s.id, onclick: (e) => {
+        const ok = s.id === k.vetrelec.id;
+        for (const b of okno.querySelectorAll('.nepatri-karta')) {
+          b.disabled = true;
+          if (b.dataset.id === k.vetrelec.id) b.classList.add('ok');
+        }
+        if (ok) { body += 1; zvuk('ok'); } else { zvuk('chyba'); e.currentTarget.classList.add('spatne'); }
+        const vysvetleni = `${k.tri.map((x) => x.name).join(', ')} – ${k.vl.popis(k.hodnota)}. ${k.vetrelec.name} sem nepatří.`;
+        const posledni = kolo >= KOL;
+        zprava.replaceChildren(`${ok ? '✅ Správně!' : '❌ Kdepak.'} ${vysvetleni} `,
+          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? vysledek() : hraj()) }, posledni ? 'Ukázat výsledek' : 'Další kolo →'));
+        if (ctiNahlas()) mluv(vysvetleni);
+      },
+    }, vlajka(s), h('span', {}, s.name)));
+    obrazovka('🔍 Kdo sem nepatří?', `Tři státy mají něco společného – jeden ne. Který to je? Kolo ${kolo} z ${KOL} · ${body} b.`,
+      h('div', { class: 'kviz-moznosti nepatri-mrizka' }, ...tlacitka), zprava);
+    okno.dataset.vetrelec = k.vetrelec.id;
+  };
+  const vysledek = () => {
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; try { localStorage.setItem('globus-nepatri', String(body)); } catch { /* nic */ } }
+    if (body === KOL) oslava();
+    obrazovka('🔍 Kdo sem nepatří?', `Hotovo – ${body} z ${KOL}.`,
+      h('p', { class: 'minihra-otazka' }, `${body === KOL ? '🏆 Všechno správně!' : body >= KOL / 2 ? '👍 Bystré oko!' : 'Příště to půjde líp!'}${novy && body ? ' Nový rekord! 🎉' : ` Rekord: ${nejlepsi}.`}`),
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoNepatri({ info }) }, 'Hrát znovu')));
   };
   hraj();
 }

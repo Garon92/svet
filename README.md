@@ -170,6 +170,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **Kvarteto** – karetní hra proti hodnému nebo chytrému počítači: státy (rozloha, obyvatelé, hustota, hory, sousedé),
     🪐 planety (průměr, vzdálenost od Slunce, měsíce, teplota, délka roku) nebo 🦖 dinosauři (délka, hmotnost, stáří) –
     pod kartami je vysvětlené, co která vlastnost znamená; pexeso má i sady planety, dinosauři, kraj + krajské město a hrady s fotkou,
+  - **🔍 Kdo sem nepatří?** – tři státy mají něco společného (světadíl, euro nebo dolar, úřední jazyk), čtvrtý ne;
+    u jazyka a měny je „vetřelec“ ze stejného světadílu, 6 kol, rekord v zařízení.
   - **🕵️ Kdo jsem?** – stát o sobě prozrazuje nápovědy (světadíl a počet lidí, nejvyšší hora, sousedé, jazyk a měna,
     první písmeno hlavního města a nakonec vlajka); čím dřív ho dítě pozná, tím víc bodů, 5 kol, rekord v zařízení.
   - **📻 Odkud hraje tohle rádio?** – zazní živé vysílání a hádá se stát (5 kol, rádio, které nehraje, se tiše vymění),

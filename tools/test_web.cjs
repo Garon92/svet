@@ -2805,6 +2805,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(kdo.napovedy === 1 && kdo.moznosti === 4 && kdo.poChybe === 2 && /\+5 bodů/.test(kdo.zprava) && /Hotovo – 29 z 30/.test(kdo.vysledek || '') && kdo.rekord === '29',
         `Kdo jsem? (${JSON.stringify(kdo)})`);
 
+      // Kdo sem nepatří?: 4 státy, „vetřelec“ je jeden; vysvětlení řekne, co mají ti tři společného; 6 kol.
+      await objevuj11('Kdo sem nepatří?');
+      await page.waitForSelector('dialog#minihry[open] .nepatri-karta', { timeout: 30_000 });
+      const nepatri = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const d = document.getElementById('minihry');
+        const v = { karet: d.querySelectorAll('.nepatri-karta').length };
+        for (let i = 0; i < 6; i += 1) {
+          d.querySelector(`.nepatri-karta[data-id="${d.dataset.vetrelec}"]`).click();
+          if (i === 0) v.zprava = d.querySelector('.kviz-zprava').textContent;
+          [...d.querySelectorAll('.kviz-zprava .tlacitko-start')].pop().click();
+          await cekej(20);
+        }
+        v.vysledek = d.querySelector('.dialog-hlava p')?.textContent;
+        v.rekord = localStorage.getItem('globus-nepatri');
+        localStorage.removeItem('globus-nepatri');
+        d.close();
+        return v;
+      });
+      ocekavej(nepatri.karet === 4 && /Správně/.test(nepatri.zprava) && /všech|všechny/.test(nepatri.zprava) && /Hotovo – 6 z 6/.test(nepatri.vysledek || '') && nepatri.rekord === '6',
+        `Kdo sem nepatří? (${JSON.stringify(nepatri)})`);
+
       await objevuj11('Co je dál na sever?');
       await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 30_000 });
       const sever = await page.evaluate(() => { document.querySelector('#minihry .minihra-karta').click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
