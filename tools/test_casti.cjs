@@ -1,22 +1,33 @@
-// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/4 … 4/4 node tools/test_casti.cjs
+// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/12 … 12/12 node tools/test_casti.cjs
 // Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, průvodce, podvržené
 // přehrávání zvuku) + svůj souvislý úsek kroků + závěr (žádné chyby v konzoli). Celý test zůstává jeden
-// soubor (test_web.cjs jde dál spustit celý); tady se z něj jen vyříznou kroky.
-// Hranice částí jsou začátky kroků v HRANICE – když nějaký krok hodně naroste, stačí hranici posunout
-// (časy kroků vypisuje test do logu jako „(12.3 s)“).
+// soubor (CAST=1/1 nebo node tools/test_web.cjs spustí celý); tady se z něj jen vyříznou kroky.
+// Rozdělení je v CASTI – když nějaký krok hodně naroste, stačí hranici posunout (časy kroků vypisuje
+// test do logu jako „(12.3 s)“). Krok, který potřebuje stav z jiné části, si ho musí vyrobit sám.
 const fs = require('fs');
 const path = require('path');
 
-const HRANICE = [
-  'hry a kvízy: věk',          // část 2 začíná tímhle krokem
-  'glóbus a mapa 2:',          // část 3
-  'technika: každá dlaždice',  // část 4
+// Části: od kterého kroku (začátek názvu) do kterého (bez něj; null = do konce) a případně proměnné
+// prostředí pro test. Proklikání dlaždic Objevuj je jeden dlouhý krok – dělí se na dvě poloviny (DLAZDICE).
+const CASTI = [
+  ['načtení glóbu', 'živá Země a stroj času'],
+  ['živá Země a stroj času', 'glóbus a mapy: vítr'],
+  ['glóbus a mapy: vítr', 'hry a kvízy: věk'],
+  ['hry a kvízy: věk', 'učení a obsah:'],
+  ['učení a obsah:', 'čtení a ovládání:'],
+  ['čtení a ovládání:', 'glóbus a mapa 2:'],
+  ['glóbus a mapa 2:', 'vesmír 2:'],
+  ['vesmír 2:', 'třetí stovka E+F'],
+  ['třetí stovka E+F', 'technika: každá dlaždice'],
+  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '1/2' }],
+  ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '2/2' }],
+  ['odkaz s výzvou', null],
 ];
 const UVOD = ['načtení glóbu', 'průvodce pro nového návštěvníka'];
 
 const [k, n] = String(process.env.CAST || '1/1').split('/').map(Number);
-if (!(n === 1 || n === HRANICE.length + 1) || !(k >= 1 && k <= n)) {
-  console.error(`CAST=${process.env.CAST}: čekám 1/1 nebo k/${HRANICE.length + 1}`);
+if (!(n === 1 || n === CASTI.length) || !(k >= 1 && k <= n)) {
+  console.error(`CAST=${process.env.CAST}: čekám 1/1 nebo k/${CASTI.length}`);
   process.exit(2);
 }
 
@@ -34,13 +45,15 @@ for (let i = prvni; i < zaver;) {
   bloky.push({ nazev: nazev(zdroj[i]), radky: zdroj.slice(i, j) });
   i = j;
 }
-const zacatky = [0, ...HRANICE.map((h) => {
-  const i = bloky.findIndex((b) => b.nazev.startsWith(h));
-  if (i < 0) throw new Error(`Krok „${h}“ v test_web.cjs není – oprav HRANICE v test_casti.cjs.`);
+const najdi = (nazev) => {
+  const i = bloky.findIndex((b) => b.nazev.startsWith(nazev));
+  if (i < 0) throw new Error(`Krok „${nazev}“ v test_web.cjs není – oprav CASTI v test_casti.cjs.`);
   return i;
-}), bloky.length];
-const od = n === 1 ? 0 : zacatky[k - 1];
-const doBloku = n === 1 ? bloky.length : zacatky[k];
+};
+const [odNazev, doNazev, prostredi] = n === 1 ? ['načtení glóbu', null, {}] : CASTI[k - 1];
+const od = najdi(odNazev);
+const doBloku = doNazev ? najdi(doNazev) : bloky.length;
+Object.assign(process.env, prostredi || {});
 const uvod = bloky.filter((b, i) => i < od && UVOD.some((u) => b.nazev.startsWith(u)));
 const moje = bloky.slice(od, doBloku);
 

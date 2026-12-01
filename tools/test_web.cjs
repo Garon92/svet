@@ -1992,6 +1992,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         window.__m = await import(`/assets/${j}?v=${v}`);
         return true;
       }, jmeno);
+      // Týdenní přehled počítá otázky z kvízů – v celém testu je nasbírají dřívější kroky, samostatná část testu ne.
+      await page.evaluate(() => {
+        const a = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
+        const d = new Date();
+        const den = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        a[den] = { ...(a[den] || {}), otazky: (a[den]?.otazky || 0) + 5, spravne: (a[den]?.spravne || 0) + 4 };
+        localStorage.setItem('globus-aktivita', JSON.stringify(a));
+      });
       // Pas → Pro rodiče.
       await page.evaluate(() => { document.getElementById('objevuj-tlacitko').click(); });
       await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
@@ -3319,7 +3327,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const nastaveniPred = await page.evaluate(() => localStorage.getItem('globus-nastaveni'));
       // Vrstvy zapnuté před proklikáním – co dlaždice zapne navíc, se po ní zase vypne (mapa zůstane lehká i na pomalém CI).
       await page.evaluate(() => { window.__zapnutePred = [...document.querySelectorAll('#vrstvy input[type=checkbox]:checked')].map((x) => x.id); });
-      for (const [klic, nazev] of dlazdice) {
+      // Na GitHubu se proklikání dělí mezi dvě souběžné části testu (DLAZDICE=1/2 a 2/2 – každá druhou polovinu).
+      const [dilDlazdic, dilu] = String(process.env.DLAZDICE || '1/1').split('/').map(Number);
+      for (const [klic, nazev] of dlazdice.filter((_, i) => i % dilu === dilDlazdic - 1)) {
         if (PRESKOCIT.has(klic)) continue;
         const uklid = await page.evaluate(() => {
           let n = 0;
@@ -3373,9 +3383,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.evaluate(() => { if (window.globus.kviz.otevreny) window.globus.kviz.zavri(); });
       }
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+      // Režimy otevřené poslední dlaždicí (Dřív a dnes, stroj času…) zavřít – jinak glóbus po obnově grafiky nemá popisky.
+      await page.evaluate(() => { for (const b of document.querySelectorAll('.cas-panel:not([hidden]) .cas-hlava .zavrit')) b.click(); });
       // Vrstvy zapnuté dlaždicemi se po načtení stránky (níže) vrátí, jak byly.
       await page.evaluate((n) => { if (n) localStorage.setItem('globus-nastaveni', n); }, nastaveniPred);
-      ocekavej(proklikano > 45 && nic.length === 0, `dlaždice Objevuj, které nic neudělaly: ${nic.join(', ')} (proklikáno ${proklikano})`);
+      ocekavej(proklikano > 45 / dilu && nic.length === 0, `dlaždice Objevuj, které nic neudělaly: ${nic.join(', ')} (proklikáno ${proklikano})`);
 
       // Rozehrané pexeso: po první dvojici se uloží a jde dohrát.
       const pexeso = await page.evaluate(async () => {
@@ -3402,7 +3414,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(pexeso.nalezene === 2 && /1 z 6 dvojic/.test(pexeso.text || '') && pexeso.naDesce === 2, `rozehrané pexeso (${JSON.stringify(pexeso)})`);
 
-      // Obnova po ztrátě grafiky (WebGL): glóbus to řekne a sám se obnoví.
+      // Obnova po ztrátě grafiky (WebGL): glóbus to řekne a sám se obnoví. Pohled na Evropu – poslední dlaždice mohla
+      // skončit nad oceánem, kde žádný popisek státu není (a čekání na glóbus by ho nedočkalo).
+      await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 48], zoom: 2.5, pitch: 0, bearing: 0 }));
       await page.evaluate(() => { window.__ztrata = window.globus.map.painter.context.gl.getExtension('WEBGL_lose_context'); window.__ztrata.loseContext(); });
       await cekejNa(page, 'hláška po ztrátě grafiky', () => /odpočinul/.test(document.getElementById('stav').textContent));
       await page.evaluate(() => window.__ztrata.restoreContext());

@@ -1,8 +1,8 @@
 # Před každým zveřejněním: doplnit verze souborů (aby prohlížeče nemíchaly nový web se starým
 # skriptem z mezipaměti), vyzkoušet web v prohlížeči bez okna a teprve pak nasadit na GitHub Pages.
 # Když kontrola neprojde, zůstane na webu předchozí verze.
-# Test v Chromiu běží rozdělený na 4 části (tools/test_casti.cjs) souběžně s testem ve WebKitu –
-# celá kontrola trvá kolem 10 minut místo dřívějších 33.
+# Testy běží v kontejneru Playwright (prohlížeče i systémové knihovny jsou v něm hotové, nic se neinstaluje
+# přes apt) a test v Chromiu je rozdělený na 12 souběžných částí (tools/test_casti.cjs) vedle testu ve WebKitu.
 name: Kontrola a nasazení
 
 on:
@@ -19,7 +19,10 @@ jobs:
   kontrola:
     name: kontrola ${{ matrix.cast }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble
+      options: --ipc=host
+    timeout-minutes: 20
     # Novější push zruší ještě běžící kontrolu starší verze (nasazení má vlastní skupinu a nepřeruší se).
     concurrency:
       group: kontrola-${{ github.ref }}-${{ matrix.cast }}
@@ -28,7 +31,43 @@ jobs:
       # Když jedna část selže, ostatní se hned zastaví – stejně by se nenasadilo.
       fail-fast: true
       matrix:
-        cast: ['1/4', '2/4', '3/4', '4/4', 'webkit']
+        cast: ['1/12', '2/12', '3/12', '4/12', '5/12', '6/12', '7/12', '8/12', '9/12', '10/12', '11/12', '12/12', 'webkit']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      # Jen knihovna pro test (prohlížeče jsou v kontejneru) – mimo složku webu.
+      - name: Playwright pro test
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.62.1
+
+      - name: Test v Chromiu (část ${{ matrix.cast }})
+        if: matrix.cast != 'webkit'
+        env:
+          CAST: ${{ matrix.cast }}
+        run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tools/test_casti.cjs
+
+      # Krátký test ve WebKitu (Safari na iPadu). Když neprojde ani na druhý pokus, web se nenasadí.
+      - name: Test ve WebKitu (Safari)
+        if: matrix.cast == 'webkit'
+        env:
+          PORT: '8766'
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node tools/test_webkit.cjs || (echo "WebKit – druhý pokus" && node tools/test_webkit.cjs)
+
+  # Balíček webu (s verzemi souborů podle obsahu) se staví souběžně s testy. Skryté soubory (.github,
+  # .gitignore…) se do webu nedávají. Nasadí se, jen když projdou všechny části testu.
+  balicek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: balicek-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,71 +80,12 @@ jobs:
       - name: Verze souborů podle obsahu (?v=…)
         run: python3 tools/verze.py
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-
-      - name: Playwright pro test (mimo složku webu)
-        run: |
-          mkdir -p "$RUNNER_TEMP/pw"
-          cd "$RUNNER_TEMP/pw"
-          npm init -y > /dev/null
-          npm install --no-audit --no-fund playwright@1.62.1
-
-      # Prohlížeče (Chromium a WebKit = jádro Safari) se mezi běhy ukládají – stahují se znovu jen při nové verzi Playwrightu.
-      - name: Uložené prohlížeče
-        id: prohlizec
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-1.62.1-chromium-webkit-${{ runner.os }}
-
-      - name: Stáhnout prohlížeče
-        if: steps.prohlizec.outputs.cache-hit != 'true'
-        working-directory: ${{ runner.temp }}/pw
-        run: npx playwright install chromium webkit
-
-      # Jen knihovny pro prohlížeč, který tenhle job potřebuje. Zrcadla Ubuntu občas nestíhají – instalace
-      # se pak zkusí znovu (už stažené balíčky zůstanou v cache apt, další pokus dotáhne jen zbytek).
-      - name: Systémové knihovny pro prohlížeč
-        working-directory: ${{ runner.temp }}/pw
-        timeout-minutes: 15
-        env:
-          PROHLIZEC: ${{ matrix.cast == 'webkit' && 'webkit' || 'chromium' }}
-        run: |
-          for pokus in 1 2 3; do
-            npx playwright install-deps "$PROHLIZEC" && exit 0
-            echo "Instalace knihoven selhala (pokus $pokus) - zkusím znovu za 30 s"
-            sleep 30
-            sudo apt-get update || true
-          done
-          exit 1
-
-      - name: Test v Chromiu (část ${{ matrix.cast }})
-        if: matrix.cast != 'webkit'
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-          CAST: ${{ matrix.cast }}
-        run: node tools/test_casti.cjs
-
-      # Krátký test ve WebKitu (Safari na iPadu). Když neprojde ani na druhý pokus, web se nenasadí.
-      - name: Test ve WebKitu (Safari)
-        if: matrix.cast == 'webkit'
-        env:
-          NODE_PATH: ${{ runner.temp }}/pw/node_modules
-          PORT: '8766'
-        run: |
-          node tools/test_webkit.cjs || (echo "WebKit – druhý pokus" && node tools/test_webkit.cjs)
-
-      # Balíček webu nahraje jen první část (stejné soubory i verze jako ostatní). Skryté soubory
-      # (.github, .gitignore…) se do webu nedávají. Nasadí se, jen když projdou všechny části.
       - uses: actions/upload-pages-artifact@v5
-        if: matrix.cast == '1/4'
         with:
           path: .
 
   nasazeni:
-    needs: kontrola
+    needs: [kontrola, balicek]
     runs-on: ubuntu-latest
     concurrency:
       group: pages
