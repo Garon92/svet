@@ -20,7 +20,8 @@ concurrency:
 jobs:
   kontrola:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Test v prohlížeči má přes 60 kroků a na GitHubu (softwarová grafika) běží kolem 20 minut, pak ještě WebKit.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
