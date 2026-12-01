@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=f58df7d3';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f58df7d3';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=f58df7d3';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f58df7d3';
-import { souradniceText } from './styl.js?v=f58df7d3';
-import { oslava, zvuk } from './efekty.js?v=f58df7d3';
-import { SVATKY, datumSvatku } from './kultura.js?v=f58df7d3';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f58df7d3';
+import { h } from './dom.js?v=4f7d18dd';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4f7d18dd';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4f7d18dd';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4f7d18dd';
+import { souradniceText } from './styl.js?v=4f7d18dd';
+import { oslava, zvuk } from './efekty.js?v=4f7d18dd';
+import { SVATKY, datumSvatku } from './kultura.js?v=4f7d18dd';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4f7d18dd';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -852,6 +852,7 @@ export class Kviz {
     this.serie = 0;
     this.chyby = [];
     this.nekonecnyBezi = this.nekonecny() && !this.casovka && !this.aktivniVyzva;
+    this.polovickaPouzita = false;
     this.hraje = true;
     this.trasa = [];
     this.nakresliTrasu();
@@ -1300,7 +1301,10 @@ export class Kviz {
           napoveda,
           h('div', {}, h('p', { class: 'nadtitul' }, tema === 'satelit' ? '🛰️ Pohled z vesmíru' : 'Poznej'), h('h2', {}, otazka, tlacitkoHlas(h, cteniPoznej)))),
         this.zprava, this.volby, this.tlacitka);
-      this.tlacitka.replaceChildren(h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-nevim', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
+      this.tlacitka.replaceChildren(h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-nevim', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'),
+        !this.polovickaPouzita && moznosti.length >= 3 ? h('button', {
+          type: 'button', class: 'tlacitko-sekundarni kviz-polovicka', title: 'Jednou za kvíz: vyřadí polovinu špatných odpovědí', onclick: (e) => this.polovicka(e.currentTarget),
+        }, '✂️ Polovička') : null);
       this.tlacitkoHlasem(moznosti);
       if (this.cist() && tema !== 'hymny') mluv(cteniPoznej);
       this.ukazZadani();
@@ -1667,6 +1671,19 @@ export class Kviz {
     } else if (this.rezim === 'kde') this.zprava.replaceChildren(uvod, h('strong', {}, 'Tady to je:'), ' ', this.vysvetleniKde(this.cil));
     else this.zprava.replaceChildren(uvod, h('strong', {}, `${this.cil.name} je tady`), ' – svítí žlutě. Příště to dáš!');
     this.tlacitkoDalsi();
+  }
+
+  // ✂️ Polovička (jednou za kvíz): vyřadí polovinu špatných možností – ze 4 zůstanou 2.
+  polovicka(tlacitko) {
+    if (this.vyreseno || this.polovickaPouzita) return;
+    const spatne = zamichej([...this.volby.querySelectorAll('.kviz-moznost')].filter((b) => b.dataset.klic !== this.cil.klic));
+    for (const b of spatne.slice(0, Math.floor((spatne.length + 1) / 2))) {
+      b.disabled = true;
+      b.classList.add('vyrazena');
+    }
+    this.polovickaPouzita = true;
+    tlacitko?.remove();
+    zvuk('dilek');
   }
 
   // volba = null: „Nevím“ nebo vypršel čas (uvod = proč) – ukáže se správná možnost bez zvuku chyby.

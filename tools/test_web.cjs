@@ -214,6 +214,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Čelákovice/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
       && /Praha-východ/.test(document.querySelector('#info .fakta')?.textContent || '') && /Obyvatel/.test(document.querySelector('#info .fakta')?.textContent || ''), null, { timeout: 30_000 });
     ocekavej(await page.$('.znacka-hledani'), 'hledaná obec má kartu s okresem a značku na mapě');
+    // Obec v Česku: odkaz na turistickou mapu (Mapy.cz) s bodem obce.
+    const vylet = await page.evaluate(() => document.querySelector('#info .odkaz-vylet')?.getAttribute('href') || '');
+    ocekavej(/^https:\/\/mapy\.cz\/turisticka\?source=coor&id=14\.[0-9]+%2C50\.[0-9]+/.test(vylet), `karta obce: odkaz Na výlet (Mapy.cz) (${vylet})`);
     await page.keyboard.press('Escape');
     ocekavej(!(await page.$('.znacka-hledani')), 'značka zmizí se zavřením karty');
     await page.fill('#hledat', 'okres nymburk');
@@ -411,6 +414,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(nekonecno.znalosti === 3 && nekonecno.barvy.every(Boolean) && nekonecno.vrstva === 'visible', `Co už umím: zapsané odpovědi a barvy (${JSON.stringify(nekonecno)})`);
     ocekavej(nekonecno.shrnuti === 'spravne,spravne,spatne', `kvíz: shrnutí na glóbu zeleně a červeně (${JSON.stringify(nekonecno)})`);
+    // ✂️ Polovička: jednou za kvíz vyřadí polovinu špatných možností, v další otázce už není.
+    const polovicka = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const k = window.globus.kviz;
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse' });
+      k.otevri();
+      await k.start();
+      await cekej(50);
+      const moznosti = document.querySelectorAll('#kviz .kviz-moznost').length;
+      document.querySelector('#kviz .kviz-polovicka').click();
+      const v = {
+        moznosti,
+        vyrazene: document.querySelectorAll('#kviz .kviz-moznost.vyrazena:disabled').length,
+        spravnaZustala: !document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).disabled,
+        tlacitkoPryc: !document.querySelector('#kviz .kviz-polovicka'),
+      };
+      document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+      document.querySelector('#kviz .kviz-tlacitka .tlacitko-start').click();
+      await cekej(50);
+      v.dalsiBez = !document.querySelector('#kviz .kviz-polovicka');
+      k.zavri();
+      return v;
+    });
+    ocekavej(polovicka.vyrazene === Math.floor(polovicka.moznosti / 2) && polovicka.spravnaZustala && polovicka.tlacitkoPryc && polovicka.dalsiBez,
+      `kvíz: ✂️ Polovička (${JSON.stringify(polovicka)})`);
+    await cekejNaKlid(page);
     ocekavej(nekonecno.otazek > 20 && /∞/.test(nekonecno.hlava || '') && /výsledek/i.test(nekonecno.tlacitko || '') && /2 správně v řadě/.test(nekonecno.vysledek || '')
       && nekonecno.rekord === 2, `kvíz: ∞ do první chyby (${JSON.stringify(nekonecno)})`);
     await cekejNaKlid(page);
@@ -546,7 +575,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       sel.dispatchEvent(new Event('change'));
     }, hodnota);
     await tema('hustota');
-    await page.waitForFunction(() => !!window.globus.map.getFeatureState({ source: 'staty', id: 'CZE' }).tema, null, { timeout: 30_000 });
+    await page.waitForFunction(() => !!window.globus.map.getFeatureState({ source: 'staty', id: 'CZE' }).tema, null, { timeout: 30_000, polling: 250 });
     // S tematickou mapou se samy zapnou vlajky v názvech států a barvy v legendě jdou rozbalit na vlajky a státy.
     const vlajkyVNazvech = () => page.evaluate(() => JSON.stringify(window.globus.map.getLayoutProperty('staty-popisky-1', 'text-field')).includes('vlajka-'));
     ocekavej(await vlajkyVNazvech(), 'tematická mapa: vlajky u názvů států');
@@ -563,8 +592,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(!(await vlajkyVNazvech()) && await page.evaluate(() => !document.querySelector('#vrstva-vlajky').checked), 'po vypnutí tematické mapy vlajky zmizí');
     // Vlajky bez názvů států (hádej, čí je vlajka) a obrázek vlajky se nahraje, až ho mapa potřebuje.
     await page.evaluate(() => { document.querySelector('#vrstva-vlajky').click(); document.querySelector('#vrstva-staty').click(); window.globus.map.jumpTo({ center: [15, 50], zoom: 3 }); });
+    // queryRenderedFeatures je drahé – nezkoušet ho při každém snímku (softwarová grafika na GitHubu je pomalá).
     await page.waitForFunction(() => window.globus.map.getLayoutProperty('vlajky-ikony', 'visibility') === 'visible'
-      && window.globus.map.queryRenderedFeatures({ layers: ['vlajky-ikony'] }).length > 3, null, { timeout: 30_000 });
+      && window.globus.map.queryRenderedFeatures({ layers: ['vlajky-ikony'] }).length > 3, null, { timeout: 60_000, polling: 500 });
     await page.evaluate(() => { document.querySelector('#vrstva-staty').click(); document.querySelector('#vrstva-vlajky').click(); });
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('vlajky-ikony', 'visibility') === 'none'), 'vlajky bez názvů jdou zase vypnout');
 
@@ -2475,6 +2505,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta Francie: od domova a Slunce', () => /Od domova/.test(document.querySelector('#info .fakta')?.textContent || '') && /vyjde v/.test(document.querySelector('#info .fakta')?.textContent || ''));
       const fakta = await page.textContent('#info .fakta');
       ocekavej(/od domova/.test(fakta) && /zapadne v/.test(fakta), 'karta státu: od domova a Slunce dnes');
+      // Karta místa (město v Česku): od domova vzdušnou čarou a odkaz na výlet.
+      await page.evaluate(() => window.globus.ukazMistoKarta({ name: 'Praha', typ: 'cz_mesto', pop: 1300000, kraj: 'Praha' }, [14.42, 50.09]));
+      await cekejNa(page, 'karta místa: od domova', () => /Od domova\s*1[89]\d km/.test(document.querySelector('#info .fakta')?.textContent || ''));
       await page.evaluate((id) => { window.globus.denik.smaz(id); document.querySelector('#info .info-ovladani .zavrit')?.click(); }, domovId);
     }
 
@@ -2702,6 +2735,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(pexeso === 6, `pexeso s obrysy států (${pexeso})`);
+      // Pexeso: kraj + krajské město (bez Prahy jako kraje – dvě karty „Praha“ by nešly rozlišit).
+      const pexesoKraje = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        hry.n.pexeso.druh = 'kraje';
+        hry.n.pexeso.pary = 8;
+        await hry.pexeso();
+        const texty = [...document.querySelectorAll('#hry-obsah .pexeso-karta')].map((k) => k.textContent);
+        hry.n.pexeso.druh = 'vlajky';
+        return { karet: texty.length, kraje: texty.filter((t) => /kraj|Vysočina/.test(t)).length, praha: texty.filter((t) => /Praha/.test(t)).length };
+      });
+      ocekavej(pexesoKraje.karet === 16 && pexesoKraje.kraje === 8 && pexesoKraje.praha <= 1, `pexeso kraje + krajská města (${JSON.stringify(pexesoKraje)})`);
     }
 
     krok('učení 2: kartičky, děti světa, zajímavosti, jazykové rodiny, místní názvy, kraje k vybarvení, nové lekce a výpravy');
@@ -3780,6 +3824,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#kviz > .zavrit');
 
     krok('odkaz na stát a na výpravu');
+    // Zkratky aplikace (manifest) a odkazy na hru: ?akce=kviz otevře kvíz, neznámá akce jen ohlásí.
+    await page.goto(`${ADRESA}/?akce=kviz#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 90_000 });
+    await klikni(page, '#kviz > .zavrit');
+    await page.goto(`${ADRESA}/?akce=nesmysl#pohled=2.5/48/15`, OTEVRI);
+    await page.waitForFunction(() => /z odkazu tu nemám/.test(document.getElementById('oznameni')?.textContent || ''), null, { timeout: 90_000 });
     await page.goto(`${ADRESA}/?stat=FRA#pohled=2.5/48/15`, OTEVRI);
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Francie'), null, { timeout: 90_000 });
     krok('odkaz s pasem z jiného zařízení');

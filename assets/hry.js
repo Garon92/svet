@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=f58df7d3';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=f58df7d3';
-import { vzdalenost } from './mereni.js?v=f58df7d3';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=f58df7d3';
-import { oslava, zvuk } from './efekty.js?v=f58df7d3';
+import { h } from './dom.js?v=4f7d18dd';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=4f7d18dd';
+import { vzdalenost } from './mereni.js?v=4f7d18dd';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4f7d18dd';
+import { oslava, zvuk } from './efekty.js?v=4f7d18dd';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -189,8 +189,9 @@ export class Hry {
       this.hlava('🃏 Pexeso', 'Otáčej kartičky a hledej dvojice, které k sobě patří.'),
       h('div', { class: 'hry-telo' },
         this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát',
-          planety: '🪐 Vesmír: těleso + čím je zvláštní', dinosauri: '🦖 Dinosaurus + poznávací znamení', hrady: '🏰 Hrad + jeho fotka (internet)', obrysy: '🗺️ Obrys státu + stát' }, n.druh, (v) => zmen('druh', v)),
-        ['planety', 'dinosauri', 'hrady'].includes(n.druh) ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
+          planety: '🪐 Vesmír: těleso + čím je zvláštní', dinosauri: '🦖 Dinosaurus + poznávací znamení', hrady: '🏰 Hrad + jeho fotka (internet)', obrysy: '🗺️ Obrys státu + stát',
+          kraje: '🇨🇿 Kraj + krajské město' }, n.druh, (v) => zmen('druh', v)),
+        ['planety', 'dinosauri', 'hrady', 'kraje'].includes(n.druh) ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
         rozehrane() ? h('div', { class: 'pexeso-rozehrane' },
@@ -233,7 +234,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=f58df7d3')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=4f7d18dd')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -241,6 +242,19 @@ export class Hry {
   }
 
   // Hrad a jeho fotka (fotky z Wikimedia Commons – potřebuje internet).
+  // Kraj Česka a jeho krajské město (Praha je sama krajem – vynechaná, ať nejsou dvě karty „Praha“).
+  async dvojiceKraju(pocet) {
+    const d = await this.api.data?.('cesko_kraje.json').catch(() => null);
+    if (!d) return [];
+    return zamichej(d.features.filter((f) => f.properties.mesto && f.properties.id !== 'CZ-10')).slice(0, pocet).map((f) => {
+      const p = f.properties;
+      return {
+        id: `k${p.id}`, a: { text: `🗺️ ${p.name}` }, b: { text: `🏙️ ${p.mesto}` },
+        popis: p.id === 'CZ-20' ? 'Středočeský kraj má krajský úřad v Praze, i když Praha sama je samostatný kraj.' : `${p.name} – krajské město ${p.mesto}.`,
+      };
+    });
+  }
+
   async dvojiceHradu(pocet) {
     if (!navigator.onLine) return [];
     const d = await this.api.data?.('hrady.json').catch(() => null);
@@ -276,6 +290,7 @@ export class Hry {
     this.uklid();
     const n = this.n.pexeso;
     const pary = obnova ? obnova.pary : n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, n.pary) : n.druh === 'hrady' ? await this.dvojiceHradu(n.pary)
+      : n.druh === 'kraje' ? await this.dvojiceKraju(n.pary)
       : n.druh === 'obrysy' ? await this.dvojiceObrysu(n.oblast, n.pary)
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, n.pary).map(([a, b], i) => ({
         id: `${n.druh}${i}`, a: { text: a }, b: { text: b }, popis: `${a.replace(/^\S+ /, '')} – ${b}.`,
@@ -393,10 +408,11 @@ export class Hry {
   async tiskPexesa() {
     const n = this.n.pexeso;
     const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, 12) : n.druh === 'hrady' ? await this.dvojiceHradu(12)
+      : n.druh === 'kraje' ? await this.dvojiceKraju(12)
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
         : this.dvojice(n.druh, n.oblast, 12);
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=f58df7d3');
+    const m = await import('./rodice-nastroje.js?v=4f7d18dd');
     const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
@@ -405,7 +421,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=f58df7d3');
+    const m = await import('./rodice-nastroje.js?v=4f7d18dd');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);

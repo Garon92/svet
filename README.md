@@ -169,7 +169,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     možnost, tlačítko Dál přichycené dole, odveta (začíná poslední) a barvy hráčů rozlišitelné i při poruše barvocitu,
   - **Kvarteto** – karetní hra proti hodnému nebo chytrému počítači: státy (rozloha, obyvatelé, hustota, hory, sousedé),
     🪐 planety (průměr, vzdálenost od Slunce, měsíce, teplota, délka roku) nebo 🦖 dinosauři (délka, hmotnost, stáří) –
-    pod kartami je vysvětlené, co která vlastnost znamená; pexeso má i sady planety, dinosauři a hrady s fotkou,
+    pod kartami je vysvětlené, co která vlastnost znamená; pexeso má i sady planety, dinosauři, kraj + krajské město a hrady s fotkou,
   - **📻 Odkud hraje tohle rádio?** – zazní živé vysílání a hádá se stát (5 kol, rádio, které nehraje, se tiše vymění),
   - **🔎 Hledačka** – najdi na glóbu nejvyšší horu, největší poušť, Nil nebo rovník bez názvů na mapě; glóbus říká
     „teplo – zima“ a po třech pokusech napoví světadíl,
@@ -382,13 +382,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
-- **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`).
+- **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`). Karta místa ukáže, jak je daleko
+  od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.
+- **Odkaz na hru:** `?akce=kviz`, `?akce=souboj`, `?akce=den`… otevře rovnou kvíz, Souboj nebo otázku dne (klíče jako
+  dlaždice v Objevuj; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
 - **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se
   počítá zvlášť – kolik správně v řadě); v Rychlých prstech se hraje na minutu. Po kvízu svítí na glóbu místa z kvízu
   zeleně (povedlo se) a červeně (ještě se podívat).
 - **🧠 Co už umím** (vrstva, Objevuj → Moje): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
   zeleně umím (aspoň 2× správně a málo chyb), žlutě se učím, červeně si pletu (`globus-znalosti`, patří k profilu dítěte).
-  U otázek s možnostmi je *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
+  U otázek s možnostmi je jednou za kvíz **✂️ Polovička** (vyřadí polovinu špatných odpovědí) a *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
   kvíz začne otázkami, které v posledních kolech nepřišly.
 - **Kvíz vlajek** nabízí od 8 let mezi možnostmi i vlajky, které se pletou (Rumunsko × Čad, Irsko × Pobřeží slonoviny…);
   za správné odpovědi v řadě roste série 🔥. Karta státu ukazuje i „děkuji“ v místním jazyce (s přepisem a poslechem),

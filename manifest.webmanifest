@@ -9,8 +9,62 @@
   "background_color": "#03060d",
   "theme_color": "#050a14",
   "icons": [
-    { "src": "assets/ikona-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/ikona-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/ikona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/ikona-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ikona-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/ikona-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kvíz",
+      "short_name": "Kvíz",
+      "description": "Kvíz o státech, vlajkách a hlavních městech",
+      "url": "./?akce=kviz",
+      "icons": [
+        {
+          "src": "assets/ikona-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Souboj o mapu",
+      "short_name": "Souboj",
+      "description": "Hra o území na glóbu",
+      "url": "./?akce=souboj",
+      "icons": [
+        {
+          "src": "assets/ikona-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Otázka dne",
+      "short_name": "Otázka dne",
+      "description": "Jedna otázka každý den",
+      "url": "./?akce=den",
+      "icons": [
+        {
+          "src": "assets/ikona-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
