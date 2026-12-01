@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 tools/zdroje/
 .claude/
+tools/.test_cast_*.cjs

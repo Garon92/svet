@@ -492,6 +492,11 @@ Safari na iPadu (`tools/test_webkit.cjs`, s jedním opakováním) – a teprve k
 testu je i **kontrola dat**: svátky podle měsíčního kalendáře musí mít datum na rok dopředu, lekce správné odpovědi, výpravy
 platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující státy. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
+Test v Chromiu běží na GitHubu **rozdělený na 4 části souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/4`…`4/4`):
+každá část si načte glóbus a projde svůj souvislý úsek kroků z `tools/test_web.cjs`, takže kontrola i s nasazením trvá kolem
+10 minut místo dřívějších 33. Novější push zruší rozběhnutou kontrolu starší verze; nasazení se nepřeruší. Celý test jde
+dál spustit najednou (`node tools/test_web.cjs`) nebo po částech (`CAST=2/4 node tools/test_casti.cjs`); hranice částí
+jsou v `HRANICE` v `tools/test_casti.cjs`.
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
 ## Rychlost a bez internetu

@@ -121,6 +121,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     if (r.url().startsWith(ADRESA) && r.status() >= 400) chyby.push(`HTTP ${r.status()}: ${r.url()}`);
   });
   try {
+    // Pomocníci a hodnoty, které používá víc kroků – jsou tu nahoře, ať je má i každá část testu
+    // (na GitHubu běží test rozdělený na souběžné části, viz tools/test_casti.cjs).
+    // Otevře dlaždici Objevuj podle začátku názvu.
+    const objevuj = async (nazev) => {
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+      await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+      await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
+      await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+    };
+    let vyzva = null; // výzva pro kamaráda z kvízu (krok „odkaz s výzvou“)
+    let odkazPasu = null; // odkaz s pasem (krok „odkaz s pasem z jiného zařízení“)
+
     krok('načtení glóbu');
     const startNacteni = Date.now();
     await page.goto(`${ADRESA}/#pohled=2.5/48/15`, OTEVRI);
@@ -317,7 +329,6 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
     await klikni(page, '#kviz > .zavrit');
 
-    let vyzva = null;
     for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Dinosauři', true], ['Rekordy Česka', true]]) {
       krok(`kvíz: ${tema}`);
       await klikni(page, '#kviz-tlacitko');
@@ -541,7 +552,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForSelector('dialog#pas[open] .pas-denik', { timeout: 30_000 });
     await klikni(page, '#pas .pas-prenos button');
     await page.waitForSelector('#pas .prenos-qr svg', { timeout: 30_000 });
-    const odkazPasu = await page.inputValue('#pas .kviz-odkaz');
+    odkazPasu = await page.inputValue('#pas .kviz-odkaz');
     ocekavej(odkazPasu.includes('?pas='), 'odkaz s pasem');
     await page.keyboard.press('Escape');
 
@@ -1316,12 +1327,6 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.route('https://api.rainviewer.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS,
       body: JSON.stringify({ host: 'https://tilecache.rainviewer.com', radar: { past: Array.from({ length: 13 }, (_, i) => ({ time: 1764590000 + i * 600, path: `/v2/radar/test${i}` })) } }) }));
     await page.route('https://tilecache.rainviewer.com/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
-    const objevuj = async (nazev) => {
-      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-      await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-      await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-      await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
-    };
     const vypniZLegendy = (nazev) => page.evaluate((n) => [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].find((b) => b.getAttribute('aria-label').includes(n))?.click(), nazev);
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
 
@@ -2563,6 +2568,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         localStorage.setItem('globus-cile', JSON.stringify({ staty: 5 }));
         localStorage.setItem('globus-kviz-chyby', JSON.stringify({ vlajky: { FRA: 2 } }));
         window.globus.kviz.chybyDb = { vlajky: { FRA: 2 } };
+        // Nejoblíbenější činnost: v celém testu pas otevírají dřívější kroky, samostatná část testu to nemá.
+        const a = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
+        const d = new Date();
+        const den = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        a[den] = { ...(a[den] || {}), 'akce:pas': ((a[den] || {})['akce:pas'] || 0) + 50 };
+        localStorage.setItem('globus-aktivita', JSON.stringify(a));
         return window.globus.kviz.nastaveni.vyber;
       });
 
@@ -3408,6 +3419,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     }
 
     krok('odkaz s výzvou pro kamaráda');
+    if (!vyzva) {
+      // Část testu bez kvízů (souběžné části na GitHubu): výzvu si vyrobit z jednoho kvízu.
+      await klikni(page, '#kviz-tlacitko');
+      await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 30_000 });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
+      vyzva = await page.evaluate(() => {
+        const k = window.globus.kviz;
+        return { t: k.nastaveni.tema, r: k.rezim, k: k.otazky.map((p) => p.klic), b: 7, z: k.otazky.length };
+      });
+      await klikni(page, '#kviz > .zavrit');
+    }
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);
     await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start:has-text("Přijmout výzvu")', { timeout: 90_000 });
@@ -3421,6 +3444,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.goto(`${ADRESA}/?stat=FRA#pohled=2.5/48/15`, OTEVRI);
     await page.waitForFunction(() => document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Francie'), null, { timeout: 90_000 });
     krok('odkaz s pasem z jiného zařízení');
+    if (!odkazPasu) {
+      // Část testu bez přenosu pasu: odkaz vyrobit teď (v pasu je aspoň Francie z odkazu na stát).
+      await klikni(page, '#pas-tlacitko');
+      await page.waitForSelector('dialog#pas[open] .pas-denik', { timeout: 30_000 });
+      await klikni(page, '#pas .pas-prenos button');
+      await page.waitForSelector('#pas .prenos-qr svg', { timeout: 30_000 });
+      odkazPasu = await page.inputValue('#pas .kviz-odkaz');
+      await page.keyboard.press('Escape');
+    }
     await page.goto(`${odkazPasu.split('#')[0]}#pohled=2.5/48/15`, OTEVRI);
     await page.waitForSelector('dialog#pas[open] .tlacitko-start', { timeout: 90_000 });
     await klikni(page, '#pas .tlacitko-start');

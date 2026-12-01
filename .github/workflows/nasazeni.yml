@@ -1,6 +1,8 @@
 # Před každým zveřejněním: doplnit verze souborů (aby prohlížeče nemíchaly nový web se starým
 # skriptem z mezipaměti), vyzkoušet web v prohlížeči bez okna a teprve pak nasadit na GitHub Pages.
 # Když kontrola neprojde, zůstane na webu předchozí verze.
+# Test v Chromiu běží rozdělený na 4 části (tools/test_casti.cjs) souběžně s testem ve WebKitu –
+# celá kontrola trvá kolem 10 minut místo dřívějších 33.
 name: Kontrola a nasazení
 
 on:
@@ -13,15 +15,20 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   kontrola:
+    name: kontrola ${{ matrix.cast }}
     runs-on: ubuntu-latest
-    # Test v prohlížeči má přes 60 kroků a na GitHubu (softwarová grafika) běží kolem 20 minut, pak ještě WebKit.
-    timeout-minutes: 50
+    timeout-minutes: 25
+    # Novější push zruší ještě běžící kontrolu starší verze (nasazení má vlastní skupinu a nepřeruší se).
+    concurrency:
+      group: kontrola-${{ github.ref }}-${{ matrix.cast }}
+      cancel-in-progress: true
+    strategy:
+      # Když jedna část selže, ostatní se hned zastaví – stejně by se nenasadilo.
+      fail-fast: true
+      matrix:
+        cast: ['1/4', '2/4', '3/4', '4/4', 'webkit']
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,41 +65,51 @@ jobs:
         working-directory: ${{ runner.temp }}/pw
         run: npx playwright install chromium webkit
 
-      # Zrcadla Ubuntu občas nestíhají (stahování balíčků vypadne) – instalace se pak zkusí znovu;
-      # už stažené balíčky zůstanou v cache apt, takže další pokus dotáhne jen to, co chybělo.
-      - name: Systémové knihovny pro prohlížeče
+      # Jen knihovny pro prohlížeč, který tenhle job potřebuje. Zrcadla Ubuntu občas nestíhají – instalace
+      # se pak zkusí znovu (už stažené balíčky zůstanou v cache apt, další pokus dotáhne jen zbytek).
+      - name: Systémové knihovny pro prohlížeč
         working-directory: ${{ runner.temp }}/pw
-        timeout-minutes: 20
+        timeout-minutes: 15
+        env:
+          PROHLIZEC: ${{ matrix.cast == 'webkit' && 'webkit' || 'chromium' }}
         run: |
           for pokus in 1 2 3; do
-            npx playwright install-deps chromium webkit && exit 0
+            npx playwright install-deps "$PROHLIZEC" && exit 0
             echo "Instalace knihoven selhala (pokus $pokus) - zkusím znovu za 30 s"
             sleep 30
             sudo apt-get update || true
           done
           exit 1
 
-      - name: Test webu v prohlížeči
+      - name: Test v Chromiu (část ${{ matrix.cast }})
+        if: matrix.cast != 'webkit'
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
-        run: node tools/test_web.cjs
+          CAST: ${{ matrix.cast }}
+        run: node tools/test_casti.cjs
 
       # Krátký test ve WebKitu (Safari na iPadu). Když neprojde ani na druhý pokus, web se nenasadí.
       - name: Test ve WebKitu (Safari)
+        if: matrix.cast == 'webkit'
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
           PORT: '8766'
         run: |
           node tools/test_webkit.cjs || (echo "WebKit – druhý pokus" && node tools/test_webkit.cjs)
 
-      # Skryté soubory (.github, .gitignore…) se do webu nedávají – nejsou potřeba.
+      # Balíček webu nahraje jen první část (stejné soubory i verze jako ostatní). Skryté soubory
+      # (.github, .gitignore…) se do webu nedávají. Nasadí se, jen když projdou všechny části.
       - uses: actions/upload-pages-artifact@v5
+        if: matrix.cast == '1/4'
         with:
           path: .
 
   nasazeni:
     needs: kontrola
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.nasazeni.outputs.page_url }}
