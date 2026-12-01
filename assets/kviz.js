@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=f8c6b143';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f8c6b143';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=f8c6b143';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f8c6b143';
-import { souradniceText } from './styl.js?v=f8c6b143';
-import { oslava, zvuk } from './efekty.js?v=f8c6b143';
-import { SVATKY, datumSvatku } from './kultura.js?v=f8c6b143';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f8c6b143';
+import { h } from './dom.js?v=7a7e1c5b';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=7a7e1c5b';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=7a7e1c5b';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=7a7e1c5b';
+import { souradniceText } from './styl.js?v=7a7e1c5b';
+import { oslava, zvuk } from './efekty.js?v=7a7e1c5b';
+import { SVATKY, datumSvatku } from './kultura.js?v=7a7e1c5b';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=7a7e1c5b';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1816,10 +1816,12 @@ export class Kviz {
     const t = this.tema;
     const oblast = t.skupina === 'cesko' ? 'Česko' : t.bezOblasti ? 'celý svět' : this.api.oblasti[this.nastaveni.oblast].nazev;
     const zbyvaChyb = Object.keys(this.chybyDb[this.nastaveni.tema] || {}).length;
-    if (hvezdy === 3) {
-      mluv(hodnoceni);
-      oslava();
-    }
+    // Nadpis výsledku – v režimu Čti mi nahlas se přečte i s hodnocením („8 z 10 napoprvé správně. Moc pěkné!“).
+    const nadpisVysledku = nekonecny ? (this.chyby.length ? `🔥 ${this.body} správně v řadě` : `🏆 Všech ${z} bez chyby!`)
+      : stopy ? `${bodu(this.body)} z ${3 * z}` : this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`;
+    if (hvezdy === 3) oslava();
+    if (this.cist()) mluv(`${nadpisVysledku.replace(/^\p{Extended_Pictographic}\s*/u, '')}. ${hodnoceni}`);
+    else if (hvezdy === 3) mluv(hodnoceni);
     this.api.onKonec?.(hvezdy, this.nastaveni.tema);
     // Výsledek výzvy od kamaráda.
     const v = this.aktivniVyzva;
@@ -1847,8 +1849,7 @@ export class Kviz {
     })() : null;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, `Kvíz · ${t.nazev} · ${oblast}`),
-      h('h2', {}, nekonecny ? (this.chyby.length ? `🔥 ${this.body} správně v řadě` : `🏆 Všech ${z} bez chyby!`)
-        : stopy ? `${bodu(this.body)} z ${3 * z}` : this.rezim === 'kde' ? `${this.body} z ${z} trefených` : `${this.body} z ${z} napoprvé správně`),
+      h('h2', {}, nadpisVysledku),
       nekonecny ? h('p', {}, this.chyby.length ? `Kvíz „∞ do první chyby“ skončil u ${z}. otázky.${stary && !novyRekord ? ` Tvůj rekord je ${stary.body} v řadě.` : ''}` : 'Celé téma bez jediné chyby – úžasné!') : null,
       stopy ? h('p', {}, `Papoušek Kuba navštívil ${zemi(z)} – celou jeho cestu vidíš na glóbu.`) : null,
       h('p', { class: 'kviz-hvezdy', 'aria-label': `${hvezdy} ze 3 hvězd` }, '★'.repeat(hvezdy) + '☆'.repeat(3 - hvezdy)),

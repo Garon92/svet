@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=f8c6b143';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=f8c6b143';
-import { oslava, zvuk } from './efekty.js?v=f8c6b143';
+import { h } from './dom.js?v=7a7e1c5b';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=7a7e1c5b';
+import { oslava, zvuk } from './efekty.js?v=7a7e1c5b';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -304,6 +304,23 @@ export const LEKCE = [
       ['Který z těchto států NENÍ soused Česka?', 'Maďarsko', 'Polsko', 'Rakousko', 'Slovensko'],
       ['Má Česko moře?', 'nemá', 'má'],
       ['S kterým státem má Česko nejdelší hranici?', 's Německem', 's Polskem', 's Rakouskem', 'se Slovenskem'],
+    ],
+  },
+  {
+    id: 'symboly', ikona: '🇨🇿', nazev: 'Státní symboly České republiky', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Sedm státních symbolů', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Česká republika má sedm státních symbolů: velký a malý státní znak, státní barvy, státní vlajku, vlajku prezidenta republiky, státní pečeť a státní hymnu. Stanoví je Ústava.' },
+      { nadpis: 'Státní vlajka a barvy', pohled: { center: [14.4005, 50.0905], zoom: 15 }, text: 'Vlajka má nahoře bílý pruh, dole červený a od žerdi modrý klín, který sahá do poloviny vlajky. Bílá, červená a modrá jsou i státní barvy. Vlajku máme od roku 1920 – byla to vlajka Československa a Česko si ji v roce 1993 ponechalo.' },
+      { nadpis: 'Velký a malý státní znak', pohled: { center: [16.2, 49.8], zoom: 6.3 }, text: 'Velký znak má čtyři pole: dvakrát stříbrného dvouocasého lva v červeném poli za Čechy, orlici s červeno-stříbrnou šachovnicí v modrém poli za Moravu a černou orlici ve zlatém poli za Slezsko. Malý znak je jen český lev se zlatou korunou.' },
+      { nadpis: 'Vlajka prezidenta a pečeť', pohled: { center: [14.4005, 50.0905], zoom: 16 }, text: 'Když je prezident na Pražském hradě, vlaje tu jeho vlajka s heslem „Pravda vítězí“. Státní pečeť má uprostřed malý státní znak a kolem nápis Česká republika – opatruje ji prezident.' },
+      { nadpis: 'Státní hymna', pohled: { center: [14.4234, 50.0862], zoom: 16 }, text: 'Hymna Kde domov můj zazněla poprvé v roce 1834 v divadelní hře Fidlovačka ve Stavovském divadle v Praze. Hudbu složil František Škroup a slova napsal Josef Kajetán Tyl. Při hymně se stojí.' },
+    ],
+    otazky: [
+      ['Kolik státních symbolů má Česká republika?', 'sedm', 'tři', 'pět', 'deset'],
+      ['Jaké heslo je na vlajce prezidenta?', 'Pravda vítězí', 'Kde domov můj', 'Ať žije Česko'],
+      ['Které zvíře je v malém státním znaku?', 'dvouocasý lev', 'orel', 'medvěd', 'kůň'],
+      ['Kdo složil hudbu české hymny?', 'František Škroup', 'Bedřich Smetana', 'Antonín Dvořák'],
+      ['Jaké jsou české státní barvy?', 'bílá, červená a modrá', 'červená, žlutá a zelená', 'modrá a žlutá'],
     ],
   },
   {

@@ -1014,6 +1014,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .vrstvy-hledat { height: 38px; }
 .vrstvy > section[hidden], #skupiny > section[hidden], #skupiny .prepinac[hidden], #skupiny .vrstva-rezim[hidden], .vrstvy-nic[hidden] { display: none; }
 .vrstvy-nic { margin: 10px 0; }
+.vrstvy-pocet { margin-left: 6px; text-transform: none; letter-spacing: 0; color: var(--akcent); font-weight: 600; }
 .vrstvy-vychozi .tlacitko-sekundarni { flex: 1 1 140px; }
 /* Karta státu: pořadí ve světě a vysvětlivky pod údajem. */
 .fakta small.poradi { display: block; color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }

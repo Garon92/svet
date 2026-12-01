@@ -61,7 +61,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
-- **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
+- **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Státní symboly České republiky* (3.–5. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
   *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst) a *Kolem Česka po hranicích*; 🗂️ **kartičky hlavních měst**
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
   (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
@@ -380,7 +380,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
   druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku. Hledání mají i **Vrstvy**
-  („sopky“, „vítr“) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
+  („sopky“, „vítr“; u nadpisu skupiny je vidět, kolik je v ní zapnuto) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.

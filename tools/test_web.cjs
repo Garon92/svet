@@ -1181,16 +1181,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = window.globus.map;
         document.getElementById('vrstvy-vypnout').click();
         await new Promise((r) => setTimeout(r, 300));
+        const pocty = () => [...document.querySelectorAll('#skupiny .vrstvy-pocet')].map((e) => e.textContent).filter(Boolean);
         const v = {
           zapnute: [...document.querySelectorAll('#skupiny input[type=checkbox]')].filter((c) => c.checked).map((c) => c.id),
           popisky: m.getLayoutProperty('staty-popisky-1', 'visibility'),
+          poctyVypnuto: pocty().length,
         };
         document.getElementById('vrstvy-vychozi').click();
         await new Promise((r) => setTimeout(r, 300));
         v.zpet = ['vrstva-staty', 'vrstva-hranice'].every((id) => document.getElementById(id)?.checked);
+        v.pocty = pocty();
         return v;
       });
-      ocekavej(vse.zapnute.length === 0 && vse.popisky === 'none' && vse.zpet, `Vrstvy: Vypnout vše a zpět (${JSON.stringify(vse)})`);
+      ocekavej(vse.zapnute.length === 0 && vse.popisky === 'none' && vse.zpet && vse.poctyVypnuto === 0 && vse.pocty.some((t) => /zapnut/.test(t)),
+        `Vrstvy: Vypnout vše a zpět, počty zapnutých u skupin (${JSON.stringify(vse)})`);
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');
