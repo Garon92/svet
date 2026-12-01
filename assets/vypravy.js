@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=3e8c7e36';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=3e8c7e36';
+import { h } from './dom.js?v=aca1a14c';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=aca1a14c';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -147,6 +147,29 @@ export const VYPRAVY = [
       { nadpis: 'Mijadžima', bod: [132.3196, 34.2961], zoom: 13, wiki: 'Icukušima', text: 'Červená brána torii stojí přímo v moři. Při odlivu se k ní dá dojít suchou nohou, při přílivu jako by plavala.' },
       { nadpis: 'Hokkaidó', bod: [141.35, 43.06], zoom: 10, wiki: 'Sapporo', text: 'Na severním ostrově Hokkaidó padá spousta sněhu. V Sapporu se každou zimu staví obří sochy ze sněhu a ledu.' },
       { nadpis: 'Okinawa', bod: [127.68, 26.21], zoom: 9, wiki: 'Okinawa', text: 'Na jihu leží teplé ostrovy Okinawa s korály a bílými plážemi. Lidé se tu dožívají nejvyššího věku na světě.' },
+    ],
+  },
+  {
+    id: 'nil', nazev: 'Po Nilu od pramene k moři', ikona: '🐊', popis: 'Nejdelší řekou Afriky: od Viktoriina jezera přes chrámy faraonů a pyramidy až do delty u Středozemního moře.',
+    kroky: [
+      { nadpis: 'Viktoriino jezero', bod: [33.2042, 0.4244], zoom: 9, wiki: 'Viktoriino jezero', text: 'Bílý Nil vytéká z Viktoriina jezera u města Džindža v Ugandě. Viktoriino jezero je největší jezero Afriky – je skoro tak velké jako celé Česko.' },
+      { nadpis: 'Chartúm – soutok dvou Nilů', bod: [32.5104, 15.6197], zoom: 11, wiki: 'Chartúm', text: 'V Chartúmu, hlavním městě Súdánu, se Bílý Nil setkává s Modrým Nilem, který přitéká z hor Etiopie. Na soutoku chvíli tečou vedle sebe dvě řeky různé barvy.' },
+      { nadpis: 'Abú Simbel', bod: [31.6258, 22.3372], zoom: 13, wiki: 'Abú Simbel', text: 'Chrámy v Abú Simbel nechal vytesat do skály faraon Ramesse II. Když se stavěla velká přehrada, chrámy rozřezali na bloky a postavili je o kus výš, aby je nezatopila voda.' },
+      { nadpis: 'Asuánská přehrada', bod: [32.8775, 23.9706], zoom: 10, wiki: 'Asuánská přehrada', text: 'Velká Asuánská přehrada zadržuje Násirovo jezero, jedno z největších umělých jezer světa. Chrání Egypt před povodněmi a vyrábí elektřinu.' },
+      { nadpis: 'Údolí králů u Luxoru', bod: [32.6014, 25.7402], zoom: 13, wiki: 'Údolí králů', text: 'Ve skalách Údolí králů jsou ukryté hrobky faraonů. Nejslavnější je hrobka Tutanchamona – v roce 1922 ji objevil Howard Carter a byla plná zlata.' },
+      { nadpis: 'Pyramidy v Gíze', bod: [31.1342, 29.9792], zoom: 13, wiki: 'Gízská nekropole', text: 'Pyramidy v Gíze stojí na okraji Káhiry přes 4 500 let. Hlídá je Velká sfinga – obří lev s lidskou hlavou.' },
+      { nadpis: 'Delta a Alexandrie', bod: [29.9187, 31.2001], zoom: 8, wiki: 'Alexandrie', text: 'Před mořem se Nil rozdělí do mnoha ramen a vznikne delta – trojúhelník jako řecké písmeno Δ. Na jejím okraji leží Alexandrie, kde kdysi stál slavný maják, jeden ze sedmi divů světa.' },
+    ],
+  },
+  {
+    id: 'australie', nazev: 'Austrálie a její zvířata', ikona: '🦘', popis: 'Opera v Sydney, korálový útes, posvátná skála Uluru, klokani i tasmánský ďábel.',
+    kroky: [
+      { nadpis: 'Sydney', bod: [151.2153, -33.8568], zoom: 13, wiki: 'Opera v Sydney', text: 'Opera v Sydney má střechu jako nafouknuté lodní plachty. Austrálie je jediný stát, který zabírá celý světadíl.' },
+      { nadpis: 'Velký bariérový útes', bod: [147.7, -18.29], zoom: 6.5, wiki: 'Velký bariérový útes', text: 'Největší korálový útes na světě je dlouhý přes 2 000 km a je vidět i z vesmíru. Žijí v něm tisíce druhů ryb, mořské želvy i delfíni.' },
+      { nadpis: 'Uluru', bod: [131.0369, -25.3444], zoom: 12, wiki: 'Uluru', text: 'Uluru je obří skála uprostřed pouště, posvátná pro Aboridžince – původní obyvatele Austrálie. Při západu Slunce se zbarví do ruda.' },
+      { nadpis: 'Klokaní ostrov', bod: [137.25, -35.8], zoom: 8, wiki: 'Klokan rudý', text: 'Na Klokaním ostrově žijí klokani, koaly i další vačnatci. Klokani nosí mláďata ve vaku a umějí skákat rychlostí přes 50 km/h.' },
+      { nadpis: 'Canberra', bod: [149.1244, -35.3082], zoom: 12, wiki: 'Canberra', text: 'Hlavní město není Sydney ani Melbourne, ale Canberra. Postavili ji schválně mezi nimi, aby se ta dvě velká města nemusela přít, které bude hlavní.' },
+      { nadpis: 'Tasmánie', bod: [146.5, -42.0], zoom: 7, wiki: 'Tasmánie', text: 'Na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Jinde na světě v přírodě nežije.' },
     ],
   },
   {
