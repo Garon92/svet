@@ -21,7 +21,7 @@ jobs:
   kontrola:
     runs-on: ubuntu-latest
     # Test v prohlížeči má přes 60 kroků a na GitHubu (softwarová grafika) běží kolem 20 minut, pak ještě WebKit.
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,9 +58,19 @@ jobs:
         working-directory: ${{ runner.temp }}/pw
         run: npx playwright install chromium webkit
 
+      # Zrcadla Ubuntu občas nestíhají (stahování balíčků vypadne) – instalace se pak zkusí znovu;
+      # už stažené balíčky zůstanou v cache apt, takže další pokus dotáhne jen to, co chybělo.
       - name: Systémové knihovny pro prohlížeče
         working-directory: ${{ runner.temp }}/pw
-        run: npx playwright install-deps chromium webkit
+        timeout-minutes: 20
+        run: |
+          for pokus in 1 2 3; do
+            npx playwright install-deps chromium webkit && exit 0
+            echo "Instalace knihoven selhala (pokus $pokus) - zkusím znovu za 30 s"
+            sleep 30
+            sudo apt-get update || true
+          done
+          exit 1
 
       - name: Test webu v prohlížeči
         env:
