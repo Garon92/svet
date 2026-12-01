@@ -399,6 +399,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return pocet;
     });
     ocekavej(dvakrat === 1, `kvíz: dvojí start spustí kvíz jen jednou (${dvakrat})`);
+    // Světový kvíz: nejvýš dvě otázky ze stejného světadílu za sebou.
+    const svetadily = await page.evaluate(() => {
+      const k = window.globus.kviz;
+      const info = k.api.info();
+      const out = k.promichejSvetadily(['NGA', 'KEN', 'EGY', 'ETH', 'GHA', 'FRA', 'DEU', 'ITA'].map((id) => ({ id, klic: id })));
+      const kont = out.map((p) => info[p.id].kont);
+      let nejvic = 1;
+      let rada = 1;
+      for (let i = 1; i < kont.length; i += 1) { rada = kont[i] === kont[i - 1] ? rada + 1 : 1; nejvic = Math.max(nejvic, rada); }
+      return { n: out.length, nejvic, poradi: out.map((p) => p.id).join(',') };
+    });
+    ocekavej(svetadily.n === 8 && svetadily.nejvic <= 2, `kvíz: světadíly se střídají (${JSON.stringify(svetadily)})`);
     await klikni(page, '#kviz > .zavrit');
     // „∞ do první chyby“: dvě správně, pak špatně → konec, „2 správně v řadě“ a rekord pod vlastním klíčem.
     const nekonecno = await page.evaluate(async () => {
@@ -3510,7 +3522,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.akce.mujPrehled());
       await cekejNa(page, 'můj přehled', () => document.querySelector('dialog#prehled-cteni[open] .kalendar-aktivity'));
       await page.evaluate(() => window.globus.akce.navodRodice());
-      await cekejNa(page, 'návod pro rodiče', () => document.querySelectorAll('dialog#navod-rodice[open] .deti-karta').length === 11);
+      await cekejNa(page, 'návod pro rodiče s tipy', () => document.querySelectorAll('dialog#navod-rodice[open] .deti-karta:not(.navod-tip)').length === 11
+        && document.querySelectorAll('dialog#navod-rodice .navod-tip').length === 10);
       await page.evaluate(() => window.globus.akce.zdroje());
       await cekejNa(page, 'zdroje a licence', () => document.querySelectorAll('dialog#zdroje-licence[open] dt').length >= 8);
       await page.evaluate(() => {

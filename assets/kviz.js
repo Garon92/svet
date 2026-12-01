@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=2b304822';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=2b304822';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=2b304822';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=2b304822';
-import { souradniceText } from './styl.js?v=2b304822';
-import { oslava, zvuk } from './efekty.js?v=2b304822';
-import { SVATKY, datumSvatku } from './kultura.js?v=2b304822';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=2b304822';
+import { h } from './dom.js?v=7b9d4a62';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=7b9d4a62';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=7b9d4a62';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=7b9d4a62';
+import { souradniceText } from './styl.js?v=7b9d4a62';
+import { oslava, zvuk } from './efekty.js?v=7b9d4a62';
+import { SVATKY, datumSvatku } from './kultura.js?v=7b9d4a62';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=7b9d4a62';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -832,6 +832,7 @@ export class Kviz {
       this.otazky = (this.nastaveni.vyber === 'chyby'
         ? zamichej(this.vsechny).sort((a, b) => (chyby[b.klic] || 0) - (chyby[a.klic] || 0))
         : this.napredNove(zamichej(this.vsechny))).slice(0, this.pocetOtazek() * this.pocetHracu());
+      if (this.nastaveni.vyber !== 'chyby') this.otazky = this.promichejSvetadily(this.otazky);
       // U „∞ do první chyby“ se zapamatují až otázky, které opravdu přišly (na konci kvízu).
       if (!this.nekonecny()) this.zapamatujPolozene();
     }
@@ -1338,6 +1339,23 @@ export class Kviz {
   napredNove(seznam) {
     const nedavne = new Set(nacti(KLIC_NEDAVNE, {})[this.nastaveni.tema] || []);
     return [...seznam.filter((p) => !nedavne.has(p.klic)), ...seznam.filter((p) => nedavne.has(p.klic))];
+  }
+
+  // Ve světovém kvízu ať nejdou tři otázky ze stejného světadílu za sebou (pětkrát Afrika by nebavilo).
+  promichejSvetadily(seznam) {
+    const info = this.api.info?.() || {};
+    const kont = (p) => info[p.id]?.kont;
+    if (new Set(seznam.map(kont).filter(Boolean)).size < 2) return seznam;
+    const zbyva = [...seznam];
+    const out = [];
+    while (zbyva.length) {
+      const a = out[out.length - 1];
+      const b = out[out.length - 2];
+      const stejne = a && b && kont(a) && kont(a) === kont(b);
+      const i = stejne ? zbyva.findIndex((p) => kont(p) !== kont(a)) : 0;
+      out.push(zbyva.splice(Math.max(0, i), 1)[0]);
+    }
+    return out;
   }
 
   zapamatujPolozene() {

@@ -212,7 +212,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   „kolik je hodin v Japonsku“.
 - **Pro rodiče a učitele 3:** plán na týden (dítě ho uvidí jako Dnešní plán), 💌 vzkaz pro dítě, statistiky kvízů podle
   témat, kalendář aktivity a export do CSV, tabulka výsledků žáků z odkazů, oslava a 🖨️ diplom za týdenní cíl, přehled
-  jen pro čtení, rychlé přepnutí profilu (sourozenci), návod pro rodiče a zdroje s licencemi.
+  jen pro čtení, rychlé přepnutí profilu (sourozenci), návod pro rodiče (i 10 tipů, jak se s dítětem učit zeměpis)
+  a zdroje s licencemi.
 - **Vesmír 3:** planeta dne, měsíce planet (Io, Europa, Titan…), hvězdy proti Slunci, vesmírné sondy, den a rok na planetách,
   jak se žije na ISS, souhvězdí podle ročního období, vesmírná abeceda a kvíz o měsících a sondách; na glóbu ☄️ meteority
   a krátery, 🚀 kosmodromy a 🔭 hvězdárny (i Ondřejov a Kleť).
@@ -393,7 +394,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *🔗 Poslat lekci kamarádovi*.
 - **Odkaz na hru:** `?akce=kviz`, `?akce=souboj`, `?akce=den`… otevře rovnou kvíz, Souboj nebo otázku dne (klíče jako
   dlaždice v Objevuj; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
-- **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se
+- **Kvíz** střídá ve světových tématech světadíly (nejvýš dvě otázky ze stejného za sebou) a má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se
   počítá zvlášť – kolik správně v řadě); v Rychlých prstech se hraje na minutu. Po kvízu svítí na glóbu místa z kvízu
   zeleně (povedlo se) a červeně (ještě se podívat).
 - **🧠 Co už umím** (vrstva, Objevuj → Moje): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –

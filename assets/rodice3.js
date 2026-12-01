@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=2b304822';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=2b304822';
+import { h } from './dom.js?v=7b9d4a62';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=7b9d4a62';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -179,8 +179,24 @@ export function otevriNavod() {
     ['🧷', 'Aby dítě neodběhlo z glóbu', 'Nastavení → Přístupnost → Řízený přístup → zapnout a nastavit kód. V glóbu pak třikrát stiskněte horní (boční) tlačítko → Start. Ukončí se zase třemi stisky a kódem.'],
     ['🖨️', 'Tisk z iPadu', 'Slepé mapy a pracovní listy jsou PDF na A4. Otevřete PDF → Sdílet → Tisk (AirPrint). Mapa jde až ke krajům papíru – tiskárna si sama nechá malý okraj.'],
   ];
+  // Tipy, jak se s dítětem učit zeměpis (krátce, prakticky, s tím, co glóbus umí).
+  const tipy = [
+    ['⏱️', 'Krátce a často', 'Deset minut denně udělá víc než hodina jednou za týden. Otázka dne a kvíz na 5 otázek jsou přesně na to.'],
+    ['🏠', 'Začněte od domova', 'Najděte spolu váš dům, obec, kraj a řeku, která tudy teče. Domov si uložte do deníku – karty pak ukazují, jak daleko je to od vás.'],
+    ['📰', 'Svět ve zprávách', 'Když se v rádiu nebo ve zprávách mluví o nějaké zemi, najděte ji hned spolu na glóbu.'],
+    ['🍲', 'Přes jídlo a hudbu', 'Uvařte jídlo z karty státu nebo pusťte rádio ze země, o které si povídáte. Zážitek si dítě zapamatuje líp než seznam.'],
+    ['🧳', 'Plánujte výlety', 'Před výletem nebo dovolenou se podívejte na cíl na glóbu: kudy pojedete, jak je to daleko a jaké tam bude počasí.'],
+    ['🎲', 'Hrajte spolu', 'Rodinný kvíz, Souboj o mapu nebo pexeso – soutěžit s rodičem děti baví nejvíc. Klidně občas prohrajte.'],
+    ['🙋', 'Nechte dítě učit vás', 'Ať vám ukáže, co už umí – zeptejte se, kde leží Peru nebo jakou vlajku má Japonsko. Vysvětlováním se učí nejvíc.'],
+    ['🔁', 'Vracejte se k chybám', 'Kvíz si pamatuje, co se nepovedlo. „Procvič chyby“ a vrstva „Co už umím“ ukážou, na co se zaměřit.'],
+    ['🛂', 'Sbírejte razítka', 'Pas, odznaky a deník jsou velká motivace. Pochvalte nové razítko a podívejte se spolu, kolik už je objeveno.'],
+    ['🖨️', 'Papír a tužka', 'Slepá mapa nebo pracovní list na lednici funguje dlouho. Doplňujte s dítětem jednu oblast týdně.'],
+  ];
+  const karta = ([i, n, t]) => h('article', { class: 'deti-karta' }, h('h3', {}, `${i} ${n}`), h('p', {}, t));
   okno('navod-rodice', '👪 Jak glóbus používat – pro rodiče', 'Krátký průvodce – co umí a jak ho nastavit na iPadu.',
-    ...body.map(([i, n, t]) => h('article', { class: 'deti-karta' }, h('h3', {}, `${i} ${n}`), h('p', {}, t))));
+    ...body.map(karta),
+    h('h3', { class: 'navod-tipy-nadpis' }, '💡 Jak se učit zeměpis s dítětem'),
+    ...tipy.map((t) => h('article', { class: 'deti-karta navod-tip' }, h('h3', {}, `${t[0]} ${t[1]}`), h('p', {}, t[2]))));
 }
 export const ZDROJE = [
   ['Mapy a hranice', 'Natural Earth (volné dílo), Česko z OpenStreetMap (© přispěvatelé OSM, ODbL)'],
