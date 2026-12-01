@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -11,6 +11,13 @@ export const VOLBY = {
   velkaTlacitka: '👆 Velká tlačítka na mapě (pro malé prsty)',
   svetle: '☀️ Světlé panely',
   barvoslepost: '🎨 Barvy pro barvoslepé (mapa světadílů)',
+  dyslexie: '🔤 Písmo pro snazší čtení (dyslexie)',
+  ramecek: '🟨 Výrazný rámeček u ovládání klávesnicí',
+  klid: '🤫 Klidný režim (bez zvuků, vibrací a konfet)',
+  podleSystemu: '🌓 Světlé panely podle nastavení zařízení',
+  sipky: '⬆️ Tlačítka pro posun glóbu (bez tahání prstem)',
+  bezGest: '✋ Bez náhodného otáčení a přibližování dvojím ťuknutím',
+  slabiky: '✂️ Text v kartách po slabikách (pro začínající čtenáře)',
 };
 export function nastaveni() { try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; } }
 export function nastav(klic, zap) {
@@ -20,8 +27,104 @@ export function nastav(klic, zap) {
   pouzij(d);
   document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: d }));
 }
+const systemSvetle = () => !!window.matchMedia?.('(prefers-color-scheme: light)').matches;
 export function pouzij(d = nastaveni()) {
   for (const k of Object.keys(VOLBY)) document.body.classList.toggle(`p-${k}`, !!d[k]);
+  if (d.podleSystemu && !d.svetle) document.body.classList.toggle('p-svetle', systemSvetle());
+  const v = velikostPisma();
+  if (v) document.documentElement.style.setProperty('--pismo', String(v));
+}
+window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (nastaveni().podleSystemu) pouzij(); });
+
+// ------------------------------------------------------------------ velikost písma (posuvník)
+const KLIC_PISMO = 'globus-pismo-velikost';
+export const velikostPisma = () => { try { return Number(localStorage.getItem(KLIC_PISMO)) || null; } catch { return null; } };
+export function nastavVelikostPisma(v) {
+  const x = Math.min(1.6, Math.max(0.85, Number(v) || 1));
+  try { localStorage.setItem(KLIC_PISMO, String(x)); } catch { /* soukromé okno */ }
+  document.documentElement.style.setProperty('--pismo', String(x));
+}
+
+// ------------------------------------------------------------------ po slabikách
+const SAMOHLASKY = 'aáeéěiíoóuúůyý';
+/** Rozdělí české slovo na slabiky (zjednodušená pravidla: V-CV, VC-CV, slabikotvorné r/l, ou/au/eu, ch). */
+export function slabiky(slovo) {
+  const m = slovo.toLowerCase();
+  if (slovo.length < 4 || /[0-9]/.test(slovo)) return [slovo];
+  const sam = (i) => SAMOHLASKY.includes(m[i]);
+  const jadra = [];
+  for (let i = 0; i < m.length; i += 1) {
+    const slabikotvorne = (m[i] === 'r' || m[i] === 'l') && i > 0 && !sam(i - 1) && (i === m.length - 1 || !sam(i + 1)) && /\p{L}/u.test(m[i - 1]);
+    if (!sam(i) && !slabikotvorne) continue;
+    const posl = jadra.at(-1);
+    if (posl && posl.konec === i - 1 && /^(ou|au|eu)$/.test(m.slice(i - 1, i + 1))) { posl.konec = i; continue; }
+    jadra.push({ zac: i, konec: i });
+  }
+  if (jadra.length < 2) return [slovo];
+  const casti = [];
+  let od = 0;
+  for (let j = 0; j < jadra.length - 1; j += 1) {
+    const a = jadra[j].konec;
+    const b = jadra[j + 1].zac;
+    const shluk = m.slice(a + 1, b);
+    const rez = shluk.length <= 1 || shluk === 'ch' ? a + 1 : a + 2 + (shluk.startsWith('ch') ? 1 : 0);
+    casti.push(slovo.slice(od, rez));
+    od = rez;
+  }
+  casti.push(slovo.slice(od));
+  return casti.filter(Boolean);
+}
+export const naSlabiky = (text) => text.replace(/\p{L}+/gu, (w) => slabiky(w).join('·'));
+const hotove = new WeakSet();
+/** Text v odstavcích karty rozdělí na slabiky (tlačítka a nadpisy nechá být). */
+export function slabikujPrvek(el) {
+  if (!el) return;
+  for (const p of el.querySelectorAll('p, dd, li')) {
+    if (p.closest('button, .info-ovladani, .stitky')) continue;
+    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (hotove.has(n) || n.parentElement?.closest('button, a')) continue;
+      hotove.add(n);
+      n.nodeValue = naSlabiky(n.nodeValue);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ tlačítka pro posun glóbu
+export function sipkyNaMape(map, zap) {
+  document.getElementById('posun-sipky')?.remove();
+  if (!zap || !map) return null;
+  const krok = 160;
+  const tl = (popis, znak, dx, dy) => h('button', { type: 'button', class: 'posun-sipka', 'aria-label': popis, onclick: () => map.panBy([dx, dy], { duration: 350 }) }, znak);
+  const el = h('div', { id: 'posun-sipky', class: 'posun-sipky', role: 'group', 'aria-label': 'Posun glóbu' },
+    h('span'), tl('Posunout nahoru', '▲', 0, -krok), h('span'),
+    tl('Posunout doleva', '◀', -krok, 0), h('button', { type: 'button', class: 'posun-sipka', 'aria-label': 'Přiblížit', onclick: () => map.zoomIn({ duration: 350 }) }, '+'), tl('Posunout doprava', '▶', krok, 0),
+    h('span'), tl('Posunout dolů', '▼', 0, krok), h('button', { type: 'button', class: 'posun-sipka', 'aria-label': 'Oddálit', onclick: () => map.zoomOut({ duration: 350 }) }, '−'));
+  document.body.append(el);
+  return el;
+}
+/** Bez otáčení dvěma prsty a bez přiblížení dvojím ťuknutím (malé děti ťukají omylem). */
+export function gestaNaMape(map, bezGest) {
+  if (!map) return;
+  if (bezGest) { map.doubleClickZoom.disable(); map.touchZoomRotate.disableRotation(); map.dragRotate.disable(); }
+  else { map.doubleClickZoom.enable(); map.touchZoomRotate.enableRotation(); map.dragRotate.enable(); }
+}
+
+// ------------------------------------------------------------------ čtecí režim karty
+export function cteciRezim(info) {
+  let d = document.getElementById('cteci-rezim');
+  if (!d) {
+    d = h('dialog', { id: 'cteci-rezim', class: 'dialog cteci-rezim', 'aria-label': 'Čtecí režim' });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  const kopie = info.cloneNode(true);
+  for (const x of kopie.querySelectorAll('button, .info-ovladani, input, select, audio, .stitky, script')) x.remove();
+  kopie.removeAttribute('id');
+  kopie.hidden = false;
+  d.replaceChildren(h('form', { method: 'dialog', class: 'cteci-zavrit' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×')), h('div', { class: 'cteci-text' }, ...kopie.childNodes));
+  if (!d.open) d.showModal();
+  return d;
 }
 
 // Barvy světadílů bezpečné pro barvoslepé (Okabe–Ito).

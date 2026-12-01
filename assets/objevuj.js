@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=460bd53f';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d6ec3244';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -177,11 +177,23 @@ export const OBJEVUJ = [
       ['🏳️', 'Album vlajek', 'Samolepky vlajek za objevené státy.', 'albumVlajek'],
       ['🏡', 'Počasí doma', 'Jaké je teď počasí tam, kde bydlíš (podle deníku).', 'pocasiDoma'],
       ['🧳', 'Můj cestovatel na glóbu', 'Postavička, která s tebou přeletí do každého státu.', 'avatar'],
+      ['🎡', 'Kolo štěstí', 'Zatoč a uvidíš, kam se dnes podíváme.', 'koloStesti'],
+      ['🖍️', 'Omalovánka vlajek', 'Vybarvi vlajku podle paměti.', 'omalovanka'],
+      ['😄', 'Zeměpisný vtip dne', 'Každý den jeden vtip.', 'vtipDne'],
+      ['🐾', 'Moje sbírka zvířat', 'Zvířata, která jsi už potkal na glóbu.', 'sbirkaZvirat'],
+      ['🌟', 'Samolepky ze Školy', 'Za každou hotovou lekci jedna – zlatá za tři hvězdy.', 'samolepky'],
+      ['📸', 'Snímek glóbu', 'Ulož si obrázek toho, co je teď na glóbu.', 'snimekGlobu'],
+      ['🏆', 'Diplom Cestovatel roku', 'Diplom na tisk se všemi objevenými státy a odznaky.', 'diplomRoku'],
     ],
   },
   {
     nazev: '🛂 Moje', polozky: [
       ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
+      ['⭐', 'Moje oblíbené státy', 'Státy, které sis označil hvězdičkou.', 'oblibeneStaty'],
+      ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
+      ['📅', 'Dnešní plán', 'Co ti rodiče naplánovali na dnešek.', 'planDne'],
+      ['👪', 'Návod pro rodiče', 'Jak glóbus používat – profily, PIN, tisk, bez internetu.', 'navodRodice'],
+      ['📚', 'Zdroje a licence', 'Odkud glóbus bere mapy, fotky a data.', 'zdroje'],
       ['🖨️', 'Tisk a mapy', 'Slepé mapy, pracovní listy a hotové mapy k tisku.', 'tisk'],
       ['🖍️', 'Kraje Česka k vybarvení', 'Slepá mapa krajů s úkoly na tisk.', 'tiskKraju'],
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],

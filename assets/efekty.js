@@ -25,8 +25,12 @@ const MELODIE = {
 };
 let zvukovy = null;
 
+const klid = () => document.body?.classList.contains('p-klid');
 export function zvuk(druh) {
   const tony = MELODIE[druh];
+  if (klid()) return;
+  // Krátké zavibrování u odpovědi (umí to hlavně telefony s Androidem; iPad vibrace nemá).
+  if ((druh === 'ok' || druh === 'chyba') && zvukyZapnute()) try { navigator.vibrate?.(druh === 'ok' ? 25 : [40, 50, 40]); } catch { /* nic */ }
   if (!tony || !zvukyZapnute()) return;
   try {
     zvukovy ||= new (window.AudioContext || window.webkitAudioContext)();
@@ -51,7 +55,7 @@ export function zvuk(druh) {
 const BARVY = ['#ffcf5a', '#58c4ff', '#ff5b5b', '#5fd48a', '#c58cff', '#ffa94d'];
 
 export function konfety(pocet = 110) {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci')) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci') || klid()) return;
   const platno = document.createElement('canvas');
   platno.className = 'konfety';
   platno.setAttribute('aria-hidden', 'true');

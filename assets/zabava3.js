@@ -1,0 +1,230 @@
+// Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
+// samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
+import { h } from './dom.js?v=d6ec3244';
+import { mluv } from './hlas.js?v=d6ec3244';
+import { oslava, zvuk } from './efekty.js?v=d6ec3244';
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
+const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
+const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+const klid = () => document.body.classList.contains('p-klid') || document.body.classList.contains('p-bezAnimaci') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function okno(id, nadpis, popis, ...obsah) {
+  let d = document.getElementById(id);
+  if (!d) {
+    d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),
+    h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))), h('div', { class: 'nastroj-obsah' }, ...obsah));
+  if (!d.open) d.showModal();
+  return d;
+}
+function tisk(html) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(html);
+  ram.contentDocument.close();
+  setTimeout(() => { try { ram.contentWindow.print(); } catch { /* nic */ } setTimeout(() => ram.remove(), 60_000); }, 600);
+  return ram;
+}
+
+// ------------------------------------------------------------------ pohlednice z cest
+export function otevriPohlednici({ info, id }) {
+  const s = info[id];
+  if (!s) return null;
+  const text = h('textarea', { class: 'denik-poznamka', rows: 3, maxlength: 200, placeholder: 'Ahoj babi, tady je krásně…', 'aria-label': 'Text pohlednice' });
+  const komu = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 60, placeholder: 'Komu (třeba: Babička a děda)', 'aria-label': 'Komu' });
+  const vlajka = s.iso2 ? new URL(`data/vlajky/${s.iso2}.png`, location.href).href : '';
+  okno('pohlednice', `💌 Pohlednice – ${s.name}`, 'Napiš pozdrav z cesty a vytiskni si pohlednici.',
+    h('div', { class: 'pohlednice-nahled' }, s.iso2 ? h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null, h('strong', {}, `Pozdrav z ${s.mesta?.[0] || s.name}!`)),
+    komu, text,
+    h('div', { class: 'kviz-tlacitka' }, h('button', {
+      type: 'button', class: 'tlacitko-start', onclick: () => {
+        window.globus && (window.globus.poslednaPohlednice = tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Pohlednice</title><style>
+@page{size:A5 landscape;margin:8mm}body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8mm;height:120mm}
+.obrazek{display:grid;place-items:center;border:3px solid #ffcf5a;border-radius:10px;background:#eef6ff;text-align:center;padding:6mm}.obrazek img{width:70%;border:1px solid #ccc}
+.obrazek h1{font-size:26px;margin:6mm 0 0}.text{border-left:1px dashed #999;padding-left:8mm;font-size:16px;line-height:1.6;white-space:pre-wrap}.komu{border-bottom:1px solid #999;margin-top:20mm}
+</style></head><body><div class="obrazek">${vlajka ? `<img src="${esc(vlajka)}" alt="">` : ''}<h1>Pozdrav z ${esc(s.mesta?.[0] || s.name)}!</h1><p>${esc(s.name)}</p></div>
+<div class="text"><p>${esc(text.value || 'Ahoj! Posílám pozdrav z cesty po glóbu.')}</p><p class="komu">${esc(komu.value || '')}</p></div></body></html>`));
+      },
+    }, '🖨️ Vytisknout pohlednici')));
+  return s;
+}
+
+// ------------------------------------------------------------------ snímek glóbu
+export function snimekGlobu(map) {
+  return new Promise((ok) => {
+    map.once('render', () => {
+      try {
+        const url = map.getCanvas().toDataURL('image/png');
+        const a = h('a', { href: url, download: `globus-${new Date().toISOString().slice(0, 10)}.png` });
+        document.body.append(a);
+        a.click();
+        setTimeout(() => a.remove(), 1000);
+        ok(url);
+      } catch { ok(null); }
+    });
+    map.triggerRepaint();
+  });
+}
+
+// ------------------------------------------------------------------ sbírka zvířat
+const KLIC_ZVIRATA = 'globus-zvirata-videl';
+export const videnaZvirata = () => cti(KLIC_ZVIRATA, []);
+export function zapisZvire(nazev) {
+  const v = videnaZvirata();
+  if (v.includes(nazev)) return false;
+  zapis(KLIC_ZVIRATA, [...v, nazev]);
+  return true;
+}
+export function otevriSbirkuZvirat({ zvirata, ukaz }) {
+  const v = new Set(videnaZvirata());
+  okno('sbirka-zvirat', '🐾 Moje sbírka zvířat', `Máš ${zvirata.filter((z) => v.has(z.name)).length} ze ${zvirata.length} zvířat. Zvíře přibude, když otevřeš jeho kartu na glóbu.`,
+    h('div', { class: 'album' }, ...zvirata.map((z) => (v.has(z.name)
+      ? h('button', { type: 'button', class: 'album-vlajka sbirka-zvire', onclick: () => ukaz?.(z) }, h('span', { class: 'sbirka-ikona', 'aria-hidden': 'true' }, z.ikona), h('small', {}, z.name))
+      : h('span', { class: 'album-vlajka chybi', title: 'Ještě neobjeveno' }, h('span', { 'aria-hidden': 'true' }, '?'), h('small', {}, '…'))))));
+}
+
+// ------------------------------------------------------------------ zimní sníh
+export function snih(trvani = 6000) {
+  if (klid()) return null;
+  const m = new Date().getMonth();
+  if (![11, 0, 1].includes(m)) return null;
+  const el = h('div', { class: 'snih', 'aria-hidden': 'true' }, ...Array.from({ length: 36 }, (_, i) => h('span', {
+    style: `left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.35}s;animation-duration:${4 + (i % 5)}s;font-size:${10 + (i % 4) * 4}px`,
+  }, '❄')));
+  document.body.append(el);
+  setTimeout(() => el.remove(), trvani);
+  return el;
+}
+
+// ------------------------------------------------------------------ narozeniny
+const KLIC_NAROZENINY = 'globus-narozeniny';
+export const narozeniny = () => cti(KLIC_NAROZENINY, null); // { den, mesic }
+export function sekceNarozeniny() {
+  const n = narozeniny();
+  const pole = h('input', { type: 'date', class: 'tema-vyber', 'aria-label': 'Datum narozenin', value: n ? `2000-${String(n.mesic).padStart(2, '0')}-${String(n.den).padStart(2, '0')}` : '' });
+  pole.addEventListener('change', () => {
+    const [, m, d] = (pole.value || '').split('-').map(Number);
+    zapis(KLIC_NAROZENINY, m && d ? { den: d, mesic: m } : null);
+  });
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎂 Narozeniny dítěte'),
+    h('p', { class: 'poznamka' }, 'V den narozenin glóbus popřeje a vystřelí konfety (rok se neukládá).'), pole);
+}
+export function jsouNarozeniny(d = new Date()) {
+  const n = narozeniny();
+  return !!n && n.den === d.getDate() && n.mesic === d.getMonth() + 1;
+}
+
+// ------------------------------------------------------------------ vtip dne
+export const VTIPY = [
+  'Které moře je nejhodnější? Přece Mrtvé – nikoho neutopí!', 'Proč má Itálie tvar boty? Aby mohla kopat do Sicílie.',
+  'Jak se jmenuje nejlínější řeka? Ta, co pořád jen teče z kopce.', 'Co řekl oceán pláži? Nic – jen zamával.',
+  'Proč je Grónsko bílé? Protože zapomnělo, že je „zelená země“.', 'Která země je nejmlsnější? Čokoládové Švýcarsko!',
+  'Proč astronauti nechodí na diskotéku? Protože tam není atmosféra.', 'Co dělá sopka, když se nudí? Láva si to.',
+  'Jaký je rozdíl mezi glóbusem a míčem? S glóbusem se nekope – s ním se cestuje!', 'Proč si Saturn nebere hodinky? Má přece prstýnky.',
+  'Které město má nejvíc zubů? Praha – má přece hrad i zub času.', 'Proč Měsíc nikdy nemá hlad? Protože je pořád v úplňku… někdy.',
+  'Jak se pozdraví dvě hory? Zdravím, tady vrchol!', 'Kam chodí ryby do školy? Přece do mořské akademie u korálového útesu.',
+  'Proč tučňáci nežijí na severním pólu? Protože by je tam lední medvědi chtěli obejmout.', 'Co je nejrychlejší na světě? Myšlenka – za vteřinu jsi v Austrálii!',
+  'Která řeka se nejvíc směje? Ta, co má hodně zátočin – je pořád v dobrém rozmaru.', 'Proč je poušť tak suchá? Protože jí nikdo nenosí deštník.',
+];
+export const vtipDne = (d = new Date()) => VTIPY[denCislo(d) % VTIPY.length];
+export function otevriVtip() {
+  const v = vtipDne();
+  okno('vtip-dne', '😄 Zeměpisný vtip dne', 'Každý den jiný.', h('p', { class: 'hadanka-otazka' }, v));
+  mluv(v);
+  return v;
+}
+
+// ------------------------------------------------------------------ samolepky ze Školy
+export function otevriSamolepky({ lekce, hvezdy }) {
+  const maji = lekce.filter((l) => hvezdy[l.id]).length;
+  okno('samolepky', '🌟 Samolepky ze Školy', `Máš ${maji} z ${lekce.length}. Zlatá samolepka = lekce na tři hvězdy.`,
+    h('div', { class: 'album' }, ...lekce.map((l) => (hvezdy[l.id]
+      ? h('figure', { class: `album-vlajka samolepka${hvezdy[l.id] === 3 ? ' zlata' : ''}`, title: l.nazev }, h('span', { 'aria-hidden': 'true' }, l.ikona), h('figcaption', {}, l.nazev))
+      : h('figure', { class: 'album-vlajka chybi', title: l.nazev }, h('span', { 'aria-hidden': 'true' }, '?'), h('figcaption', {}, l.nazev))))));
+}
+
+// ------------------------------------------------------------------ kolo štěstí
+export function kolo({ info, onCil }) {
+  const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) > 5e5);
+  const vyber = Array.from({ length: 8 }, () => staty[Math.floor(Math.random() * staty.length)]);
+  const vysledek = Math.floor(Math.random() * 8);
+  const kolo = h('div', { class: 'kolo', 'aria-hidden': 'true' }, ...vyber.map(([, s], i) => h('span', { class: 'kolo-dil', style: `--i:${i}` }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '' }))));
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Zatoč a uvidíš, kam poletíme!');
+  const zatoc = h('button', { type: 'button', class: 'tlacitko-start' }, '🎡 Zatočit');
+  zatoc.addEventListener('click', () => {
+    zatoc.disabled = true;
+    const otacky = 4 * 360 + (360 - vysledek * 45);
+    kolo.style.transition = klid() ? 'none' : 'transform 3s cubic-bezier(.2,.8,.2,1)';
+    kolo.style.transform = `rotate(${otacky}deg)`;
+    setTimeout(() => {
+      const [id, s] = vyber[vysledek];
+      zprava.textContent = `🎉 Letíme do země ${s.name}!`;
+      zvuk('ok');
+      mluv(`Letíme do země ${s.name}!`);
+      window.globus && (window.globus.koloCil = id);
+      setTimeout(() => { document.getElementById('kolo-stesti')?.close(); onCil?.(id); }, 1200);
+    }, klid() ? 50 : 3100);
+  });
+  okno('kolo-stesti', '🎡 Kolo štěstí', 'Kam se dnes podíváme?', h('div', { class: 'kolo-obal' }, h('span', { class: 'kolo-ukazatel', 'aria-hidden': 'true' }, '▼'), kolo), zatoc, zprava);
+  return { vyber: vyber.map(([id]) => id), vysledek };
+}
+
+// ------------------------------------------------------------------ omalovánka vlajek (jednoduché trikolóry)
+// [stát, směr pruhů ('v' svislé / 'h' vodorovné), barvy]
+export const OMALOVANKY = [
+  ['FRA', 'v', ['#0055a4', '#ffffff', '#ef4135']], ['ITA', 'v', ['#009246', '#ffffff', '#ce2b37']], ['IRL', 'v', ['#169b62', '#ffffff', '#ff883e']],
+  ['BEL', 'v', ['#000000', '#fae042', '#ed2939']], ['ROU', 'v', ['#002b7f', '#fcd116', '#ce1126']], ['NGA', 'v', ['#008751', '#ffffff', '#008751']],
+  ['MLI', 'v', ['#14b53a', '#fcd116', '#ce1126']], ['CIV', 'v', ['#f77f00', '#ffffff', '#009e60']], ['DEU', 'h', ['#000000', '#dd0000', '#ffce00']],
+  ['NLD', 'h', ['#ae1c28', '#ffffff', '#21468b']], ['RUS', 'h', ['#ffffff', '#0039a6', '#d52b1e']], ['BGR', 'h', ['#ffffff', '#00966e', '#d62612']],
+  ['HUN', 'h', ['#cd2a3e', '#ffffff', '#436f4d']], ['EST', 'h', ['#0072ce', '#000000', '#ffffff']], ['LTU', 'h', ['#fdb913', '#006a44', '#c1272d']],
+  ['AUT', 'h', ['#ed2939', '#ffffff', '#ed2939']], ['YEM', 'h', ['#ce1126', '#ffffff', '#000000']], ['GAB', 'h', ['#009e60', '#fcd116', '#3a75c4']],
+];
+const PALETA = ['#ffffff', '#000000', '#ce1126', '#ef4135', '#ff883e', '#f77f00', '#fcd116', '#fae042', '#ffce00', '#169b62', '#009246', '#14b53a', '#008751', '#00966e', '#436f4d', '#0055a4', '#002b7f', '#0039a6', '#21468b', '#0072ce', '#3a75c4'];
+const podobne = (a, b) => {
+  const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+  const [p, q] = [c(a), c(b)];
+  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 90;
+};
+export function omalovanka({ info, stat = null }) {
+  const [id, smer, barvy] = stat ? OMALOVANKY.find((x) => x[0] === stat) : OMALOVANKY[Math.floor(Math.random() * OMALOVANKY.length)];
+  const s = info[id];
+  let barva = PALETA[2];
+  const pruhy = barvy.map((_, i) => h('button', { type: 'button', class: 'omalovanka-pruh', 'data-i': i, 'aria-label': `Pruh ${i + 1}`, style: 'background:#ffffff' }));
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, `Vybarvi vlajku: ${s?.name || id}. Vyber barvu a klepni na pruh.`);
+  for (const p of pruhy) p.addEventListener('click', () => { p.style.background = barva; p.dataset.barva = barva; });
+  const paleta = h('div', { class: 'omalovanka-paleta', role: 'radiogroup', 'aria-label': 'Barvy' }, ...PALETA.map((b) => h('button', {
+    type: 'button', class: `omalovanka-barva${b === barva ? ' vybrana' : ''}`, style: `background:${b}`, 'aria-label': `Barva ${b}`, 'data-barva': b,
+    onclick: (e) => { barva = b; for (const x of paleta.children) x.classList.toggle('vybrana', x === e.currentTarget); },
+  })));
+  const zkontroluj = () => {
+    const ok = pruhy.every((p, i) => p.dataset.barva && podobne(p.dataset.barva, barvy[i]));
+    zprava.replaceChildren(ok ? '🎉 Přesně tak vypadá!' : '🤔 Skoro – podívej se na skutečnou vlajku:', s?.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${s.iso2}.png`, alt: s.name }) : null);
+    zvuk(ok ? 'ok' : 'chyba');
+    if (ok) oslava();
+    window.globus && (window.globus.omalovankaOk = ok);
+    return ok;
+  };
+  okno('omalovanka', '🖍️ Omalovánka vlajek', 'Pamatuješ si, jak vlajka vypadá?',
+    h('div', { class: `omalovanka-vlajka ${smer === 'v' ? 'svisle' : 'vodorovne'}` }, ...pruhy), paleta,
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: zkontroluj }, '✔ Hotovo'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => omalovanka({ info }) }, '↺ Jiná vlajka')), zprava);
+  return { id, barvy, zkontroluj };
+}
+
+// ------------------------------------------------------------------ diplom Cestovatel roku
+export function diplomRoku({ jmeno, ikona, staty, odznaky, celkemOdznaku }) {
+  const rok = new Date().getFullYear();
+  return tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Cestovatel roku ${rok}</title><style>
+body{font-family:Georgia,serif;text-align:center;margin:18mm;border:8px double #c9a227;padding:14mm}h1{font-size:44px;margin:4mm 0;color:#8a6d00}
+p{font-size:20px}.velke{font-size:64px;margin:0}</style></head><body><p class="velke">${esc(ikona || '🌍')}🏆</p><h1>Cestovatel roku ${rok}</h1>
+<p>Tento diplom získává <strong>${esc(jmeno || 'cestovatel')}</strong></p><p>za ${esc(staty)} objevených států a ${esc(odznaky)} z ${esc(celkemOdznaku)} odznaků na Glóbu.</p>
+<p style="font-size:14px;color:#666">${new Date().toLocaleDateString('cs-CZ')} · Glóbus – atlas světa česky</p></body></html>`);
+}

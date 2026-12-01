@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -121,6 +121,8 @@ export class Pas {
   }
 
   pocetOdznaku() { return ODZNAKY.filter((o) => this.d.odznaky[o.id]).length; }
+
+  celkemOdznaku() { return ODZNAKY.length; }
 
   // Zkontroluje odznaky a nové oznámí (jen když už jsou načtená data o státech).
   zkontroluj() {

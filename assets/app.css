@@ -1928,3 +1928,63 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .abeceda-pismeno small { font-size: 11px; text-align: center; }
 .deti-karta.teď { outline: 2px solid var(--zluta); }
 .skola-opakovani { margin: 8px 0; }
+
+/* ------------------------------------------------------------------ čtení, ovládání a rodiče 3 (dávka 19) */
+body.p-dyslexie .panel, body.p-dyslexie dialog { font-family: Verdana, Tahoma, 'Trebuchet MS', Arial, sans-serif; letter-spacing: 0.03em; word-spacing: 0.12em; line-height: 1.65; }
+body.p-ramecek :focus-visible { outline: 4px solid var(--zluta) !important; outline-offset: 3px; }
+.posun-sipky { position: fixed; left: 12px; bottom: 74px; z-index: 6; display: grid; grid-template-columns: repeat(3, 46px); gap: 4px; }
+.posun-sipka { width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel); color: var(--text); font-size: 20px; cursor: pointer; }
+.karta-cteni { margin-right: auto; }
+dialog.cteci-rezim { max-width: min(96vw, 860px); }
+.cteci-text { font-size: calc(22px * var(--pismo)); line-height: 1.7; }
+.cteci-text img { max-width: 100%; border-radius: 10px; }
+.cteci-zavrit { position: sticky; top: 0; text-align: right; }
+.napoveda-posuvnik { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.napoveda-posuvnik input { flex: 1; }
+.plan-tydne { display: grid; gap: 6px; }
+.plan-tydne label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; }
+.statistiky { display: grid; gap: 6px; }
+.statistika { display: grid; grid-template-columns: minmax(110px, 30%) 1fr auto; align-items: center; gap: 8px; }
+.statistika-pruh { height: 10px; border-radius: 5px; background: var(--panel-svetly); overflow: hidden; }
+.statistika-pruh span { display: block; height: 100%; background: var(--cervena); }
+.kalendar-aktivity { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 360px; }
+.kalendar-den { aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; font-size: 11px; background: var(--panel-svetly); }
+.kalendar-den.uroven-1 { background: rgba(95, 212, 138, 0.3); }
+.kalendar-den.uroven-2 { background: rgba(95, 212, 138, 0.5); }
+.kalendar-den.uroven-3 { background: rgba(95, 212, 138, 0.75); }
+.kalendar-den.uroven-4 { background: rgba(95, 212, 138, 1); color: #08240f; }
+.vysledky-zaku-pole { width: 100%; }
+.zdroje dt { font-weight: 700; margin-top: 8px; }
+.zdroje dd { margin: 2px 0 0; color: var(--text-tlumeny); }
+.profil-prepinac { margin-left: 8px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cara); background: var(--panel-svetly); font-size: 18px; cursor: pointer; }
+.profil-volby { display: flex; flex-wrap: wrap; gap: 10px; }
+.profil-volba { display: grid; justify-items: center; gap: 4px; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-svetly); color: var(--text); font: inherit; cursor: pointer; }
+.profil-volba span { font-size: 34px; }
+.profil-volba.aktivni { border-color: var(--zluta); }
+.oblibeny-tlacitko[aria-pressed="true"] { border-color: var(--zluta); }
+
+/* ------------------------------------------------------------------ zábava a technika 3 (dávka 20) */
+.pohlednice-nahled { display: grid; justify-items: center; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
+.pohlednice-nahled img { width: 120px; border-radius: 6px; }
+.sbirka-zvire { border: 0; background: none; color: var(--text); cursor: pointer; font: inherit; }
+.sbirka-ikona { font-size: 34px; }
+.samolepka span { font-size: 34px; }
+.samolepka.zlata span { filter: drop-shadow(0 0 6px #ffd43b); }
+.samolepka.zlata figcaption { color: var(--zluta); font-weight: 700; }
+.snih { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.snih span { position: absolute; top: -20px; color: #fff; opacity: 0.85; animation: snih-pada linear forwards; }
+@keyframes snih-pada { to { transform: translateY(105vh) rotate(180deg); } }
+.kolo-obal { position: relative; width: 240px; height: 240px; margin: 4px auto 12px; }
+.kolo { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--zluta); position: relative; background: conic-gradient(#4dabf7 0 45deg, #ffd43b 0 90deg, #69db7c 0 135deg, #ff8787 0 180deg, #b197fc 0 225deg, #ffa94d 0 270deg, #63e6be 0 315deg, #f783ac 0); }
+.kolo-dil { position: absolute; left: 50%; top: 50%; width: 44px; height: 30px; margin: -15px 0 0 -22px; transform: rotate(calc(var(--i) * 45deg + 22.5deg)) translateY(-80px); }
+.kolo-dil img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; border: 1px solid #fff; }
+.kolo-ukazatel { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 26px; color: var(--zluta); z-index: 1; }
+.omalovanka-vlajka { display: flex; width: min(100%, 360px); aspect-ratio: 3 / 2; margin: 0 auto 10px; border: 2px solid var(--cara); border-radius: 6px; overflow: hidden; }
+.omalovanka-vlajka.vodorovne { flex-direction: column; }
+.omalovanka-pruh { flex: 1; border: 1px dashed rgba(0, 0, 0, 0.25); cursor: pointer; }
+.omalovanka-paleta { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
+.omalovanka-barva { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cara); cursor: pointer; }
+.omalovanka-barva.vybrana { outline: 3px solid var(--zluta); outline-offset: 2px; }
+.avatar-na-globu.slavi span { display: inline-block; animation: avatar-skace 0.5s ease-in-out 4; }
+@keyframes avatar-skace { 50% { transform: translateY(-16px) scale(1.2); } }
+.sluzby li { padding: 4px 0; }

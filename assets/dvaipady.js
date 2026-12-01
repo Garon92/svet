@@ -2,11 +2,11 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=460bd53f';
-import { mluv } from './hlas.js?v=460bd53f';
-import { oslava, zvuk } from './efekty.js?v=460bd53f';
-import { otazkyDuelu } from './duel.js?v=460bd53f';
-import { Spojeni } from './spojeni.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
+import { mluv } from './hlas.js?v=d6ec3244';
+import { oslava, zvuk } from './efekty.js?v=d6ec3244';
+import { otazkyDuelu } from './duel.js?v=d6ec3244';
+import { Spojeni } from './spojeni.js?v=d6ec3244';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;

@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=460bd53f';
-import { mluv } from './hlas.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
+import { mluv } from './hlas.js?v=d6ec3244';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=460bd53f';
+} from './rodice-zaklad.js?v=d6ec3244';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -195,7 +195,7 @@ const KATEGORIE = [
   ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔭 Deník pozorování oblohy', ['globus-pozorovani']], ['🔎 Naposledy hledané', ['globus-hledano']],
   ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],
   ['🗂️ Kartičky hlavních měst', ['globus-karticky']], ['🎯 Cíle, odměna a vlastní otázky', ['globus-cile', 'globus-odmena', 'globus-vlastni-otazky']],
-  ['⚙️ Nastavení rodičů (hodiny, start, přístupnost)', ['globus-hodiny', 'globus-start', 'globus-pristupnost']], ['🌍 Poslední pohled a rozehrané pexeso', ['globus-pohled', 'globus-pexeso']], ['🧳 Cestovatel na glóbu a poklad', ['globus-avatar', 'globus-poklad']],
+  ['⚙️ Nastavení rodičů (hodiny, start, přístupnost)', ['globus-hodiny', 'globus-start', 'globus-pristupnost']], ['🌍 Poslední pohled a rozehrané pexeso', ['globus-pohled', 'globus-pexeso']], ['🧳 Cestovatel na glóbu a poklad', ['globus-avatar', 'globus-poklad']], ['⭐ Oblíbené státy, plán a vzkaz', ['globus-oblibene', 'globus-plan', 'globus-vzkaz', 'globus-lekce-chyby']], ['🐾 Sbírka zvířat a narozeniny', ['globus-zvirata-videl', 'globus-narozeniny']],
 ];
 export function otevriSoukromi() {
   let d = document.getElementById('soukromi');
@@ -249,8 +249,16 @@ export async function technickeUdaje() {
   const verze = [...document.querySelectorAll('script[type=module]')].map((s) => s.src).find((s) => /app\.js/.test(s))?.split('v=')[1] || '?';
   let uloziste = '';
   try { const o = await navigator.storage?.estimate?.(); if (o) uloziste = `${Math.round((o.usage || 0) / 1e6)} MB z ${Math.round((o.quota || 0) / 1e6)} MB`; } catch { /* nic */ }
+  // Plynulost: kolik snímků za sekundu prohlížeč stihne vykreslit.
+  const fps = await new Promise((ok) => {
+    let n = 0;
+    const start = performance.now();
+    const krok = (t) => { n += 1; if (t - start < 1000) requestAnimationFrame(krok); else ok(Math.round((n * 1000) / (t - start))); };
+    requestAnimationFrame(krok);
+    setTimeout(() => ok(n), 1500);
+  });
   return [
-    `Glóbus – verze ${verze}`, `Datum: ${new Date().toISOString()}`, `Prohlížeč: ${navigator.userAgent}`,
+    `Glóbus – verze ${verze}`, `Datum: ${new Date().toISOString()}`, `Prohlížeč: ${navigator.userAgent}`, `Plynulost: ${fps} snímků za sekundu`,
     `Obrazovka: ${innerWidth}×${innerHeight} (×${devicePixelRatio || 1}), dotyk: ${navigator.maxTouchPoints || 0}`,
     `Online: ${navigator.onLine ? 'ano' : 'ne'}, offline kopie: ${navigator.serviceWorker?.controller ? 'ano' : 'ne'}, úložiště: ${uloziste || '?'}`,
     `WebGL: ${(() => { try { return document.createElement('canvas').getContext('webgl2') ? '2' : 'ne'; } catch { return '?'; } })()}`,

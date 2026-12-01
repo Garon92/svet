@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=460bd53f';
-import { mluv } from './hlas.js?v=460bd53f';
-import { oslava, zvuk } from './efekty.js?v=460bd53f';
+import { h } from './dom.js?v=d6ec3244';
+import { mluv } from './hlas.js?v=d6ec3244';
+import { oslava, zvuk } from './efekty.js?v=d6ec3244';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -92,12 +92,21 @@ export const SNIMKY = [
 export const snimekDne = (d = new Date()) => SNIMKY[denCislo(d) % SNIMKY.length];
 
 // ------------------------------------------------------------------ tajný poklad týdne
-export const POKLADY = [[2.29, 48.86], [-74.04, 40.69], [139.75, 35.68], [151.21, -33.86], [-43.21, -22.95], [31.13, 29.98], [116.57, 40.43], [77.04, 27.17], [-72.55, -13.16],
+export const POKLADY = [[2.29, 48.86], [-74.04, 40.69], [139.75, 35.68], [151.21, -33.86], [-43.21, -22.95], [31.13, 29.98], [116.57, 40.43], [78.04, 27.17], [-72.55, -13.16],
   [28.98, 41.01], [-0.13, 51.5], [12.49, 41.89], [18.42, -33.96], [-99.13, 19.43], [37.62, 55.75], [-122.48, 37.82], [55.27, 25.2], [100.49, 13.75], [-79.38, 43.64], [174.76, -36.85]];
 export function pokladTydne(d = new Date()) {
   const tyden = Math.floor(denCislo(d) / 7);
   return POKLADY[(tyden * 7) % POKLADY.length];
 }
+// Nápověda k pokladu (ve stejném pořadí jako POKLADY).
+export const NAPOVEDY_POKLADU = ['Hledej město s železnou věží, která v noci třpytí.', 'Hledej velkou sochu s pochodní u přístavu za oceánem.',
+  'Hledej obří město v zemi vycházejícího slunce.', 'Hledej budovu jako plachty lodí – na druhé straně Země.', 'Hledej sochu s rozpřaženýma rukama nad zátokou v Jižní Americe.',
+  'Hledej tři obří trojúhelníky v poušti u Nilu.', 'Hledej nejdelší zeď na světě.', 'Hledej bílý mramorový palác lásky v Indii.', 'Hledej ztracené město Inků vysoko v horách.',
+  'Hledej město na dvou světadílech u úžiny Bospor.', 'Hledej hodinovou věž Big Ben.', 'Hledej obří starověkou arénu gladiátorů.', 'Hledej Stolovou horu na jihu Afriky.',
+  'Hledej obří město, které stojí na místě aztécké metropole.', 'Hledej náměstí s barevnými cibulovitými věžemi.', 'Hledej červený most přes záliv u Tichého oceánu.',
+  'Hledej nejvyšší budovu světa v poušti.', 'Hledej zlatý královský palác ve městě andělů v Asii.', 'Hledej vysokou televizní věž u Velkých jezer.',
+  'Hledej věž v největším městě Nového Zélandu.'];
+export const napovedaPokladu = (d = new Date()) => NAPOVEDY_POKLADU[(Math.floor(denCislo(d) / 7) * 7) % POKLADY.length];
 const RAD = Math.PI / 180;
 export const km = ([lo1, la1], [lo2, la2]) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(((la2 - la1) * RAD) / 2) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(((lo2 - lo1) * RAD) / 2) ** 2));
 export function hledejPoklad(bod) {
