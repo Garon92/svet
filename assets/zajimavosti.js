@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=aca1a14c';
-import { ctiSam } from './hlas.js?v=aca1a14c';
+import { h } from './dom.js?v=7ea9aa3d';
+import { ctiSam } from './hlas.js?v=7ea9aa3d';
 
 export const ZAJIMAVOSTI = {
   evropa: ['🇻🇦 Nejmenší stát světa je Vatikán – je menší než pražská Stromovka.', '🇷🇺 Rusko je největší stát světa a leží v Evropě i v Asii.',

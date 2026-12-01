@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=aca1a14c';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=aca1a14c';
+import { h } from './dom.js?v=7ea9aa3d';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=7ea9aa3d';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -170,6 +170,29 @@ export const VYPRAVY = [
       { nadpis: 'Klokaní ostrov', bod: [137.25, -35.8], zoom: 8, wiki: 'Klokan rudý', text: 'Na Klokaním ostrově žijí klokani, koaly i další vačnatci. Klokani nosí mláďata ve vaku a umějí skákat rychlostí přes 50 km/h.' },
       { nadpis: 'Canberra', bod: [149.1244, -35.3082], zoom: 12, wiki: 'Canberra', text: 'Hlavní město není Sydney ani Melbourne, ale Canberra. Postavili ji schválně mezi nimi, aby se ta dvě velká města nemusela přít, které bude hlavní.' },
       { nadpis: 'Tasmánie', bod: [146.5, -42.0], zoom: 7, wiki: 'Tasmánie', text: 'Na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Jinde na světě v přírodě nežije.' },
+    ],
+  },
+  {
+    id: 'island', nazev: 'Island – země ohně a ledu', ikona: '🌋', popis: 'Gejzíry, vodopády, ledovce i sopka, která zastavila letadla nad Evropou – a trhlina mezi dvěma kontinenty.',
+    kroky: [
+      { nadpis: 'Reykjavík', bod: [-21.9426, 64.1466], zoom: 11, wiki: 'Reykjavík', text: 'Reykjavík je nejsevernější hlavní město státu na světě. Teplou vodu do domů tu berou přímo ze země – z horkých pramenů.' },
+      { nadpis: 'Þingvellir – mezi kontinenty', bod: [-21.1306, 64.2559], zoom: 12, wiki: 'Þingvellir', text: 'V národním parku Þingvellir se od sebe pomalu vzdalují dvě zemské desky – americká a euroasijská – asi o 2 centimetry za rok. Trhlinou mezi nimi jde projít pěšky.' },
+      { nadpis: 'Gejzír Strokkur', bod: [-20.3013, 64.3128], zoom: 14, wiki: 'Strokkur', text: 'Gejzír Strokkur vystříkne horkou vodu do výšky přes 20 metrů – a to každých pár minut. Podle islandského gejzíru Geysir se jmenují gejzíry na celém světě.' },
+      { nadpis: 'Vodopád Gullfoss', bod: [-20.1211, 64.3271], zoom: 14, wiki: 'Gullfoss', text: 'Zlatý vodopád Gullfoss padá do úzké rokle ve dvou stupních. Za slunečného dne nad ním svítí duha.' },
+      { nadpis: 'Sopka Eyjafjallajökull', bod: [-19.6133, 63.6314], zoom: 10, wiki: 'Eyjafjallajökull', text: 'V roce 2010 vybuchla sopka Eyjafjallajökull a mrak popela na několik dní zastavil letadla nad skoro celou Evropou.' },
+      { nadpis: 'Ledovec Vatnajökull', bod: [-16.8, 64.4], zoom: 7.5, wiki: 'Vatnajökull', text: 'Vatnajökull je největší ledovec Islandu – pokrývá skoro desetinu ostrova. Pod ledem se skrývají sopky.' },
+      { nadpis: 'Ledovcová laguna', bod: [-16.18, 64.0485], zoom: 12, wiki: 'Jökulsárlón', text: 'V laguně Jökulsárlón plavou kry, které se odlomily z ledovce. Občas se na nich vyhřívají tuleni.' },
+    ],
+  },
+  {
+    id: 'sahara', nazev: 'Napříč Saharou', ikona: '🐪', popis: 'Největší horká poušť světa: duny, oázy, skalní malby ze zelené Sahary a karavany velbloudů.',
+    kroky: [
+      { nadpis: 'Největší horká poušť', bod: [5, 23], zoom: 3.8, wiki: 'Sahara', text: 'Sahara je největší horká poušť na světě – je skoro tak velká jako celé Spojené státy. Písečné duny tvoří jen asi pětinu, zbytek jsou kamenité pláně a hory.' },
+      { nadpis: 'Duny Erg Chebbi', bod: [-4.0, 31.15], zoom: 10, wiki: 'Erg Chebbi', text: 'U vesnice Merzouga v Maroku se zvedají písečné duny vysoké až 150 metrů. Vítr je pořád pomalu posouvá.' },
+      { nadpis: 'Skalní malby v Tassili', bod: [9.5, 25.5], zoom: 8, wiki: 'Tassili n\'Ajjer', text: 'Na skalách v pohoří Tassili n\'Ajjer v Alžírsku jsou tisíce let staré malby žiraf, krav a lidí. Ukazují, že Sahara bývala zelená a žila tu zvířata ze savany.' },
+      { nadpis: 'Oáza Siwa', bod: [25.5195, 29.2032], zoom: 11, wiki: 'Siwa', text: 'V oáze Siwa v Egyptě vyvěrá uprostřed pouště voda z podzemí. Rostou tu datlové palmy a olivovníky.' },
+      { nadpis: 'Karavany soli', bod: [-3.98, 22.68], zoom: 9, wiki: 'Velbloud jednohrbý', text: 'Z dolů v Taoudenni v Mali se dodnes vozí sůl na velbloudech. Velbloud vydrží bez pití i týden a v hrbu má tuk jako zásobu – proto se mu říká loď pouště.' },
+      { nadpis: 'Timbuktu', bod: [-3.0074, 16.7735], zoom: 12, wiki: 'Timbuktu', text: 'Timbuktu v Mali bylo kdysi slavné město obchodníků – připlouvaly sem karavany se solí a zlatem. Mešity tu jsou postavené z hlíny.' },
     ],
   },
   {

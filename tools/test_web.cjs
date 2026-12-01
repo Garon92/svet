@@ -2274,8 +2274,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
       await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const nazvyVyprav = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
-      ocekavej(['Safari v Africe', 'Amazonským pralesem', 'Výprava do Antarktidy', 'Hedvábná stezka', 'Cesta po Japonsku', 'Po Nilu od pramene k moři', 'Austrálie a její zvířata'].every((n) => nazvyVyprav.includes(n)),
-        'nabídka výprav má safari, Amazonii, Antarktidu, Hedvábnou stezku, Japonsko, Nil a Austrálii');
+      ocekavej(['Safari v Africe', 'Amazonským pralesem', 'Výprava do Antarktidy', 'Hedvábná stezka', 'Cesta po Japonsku', 'Po Nilu od pramene k moři', 'Austrálie a její zvířata', 'Island – země ohně a ledu', 'Napříč Saharou']
+      .every((n) => nazvyVyprav.includes(n)), 'nabídka výprav má safari, Amazonii, Antarktidu, Hedvábnou stezku, Japonsko, Nil, Austrálii, Island a Saharu');
       await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
     }
 
