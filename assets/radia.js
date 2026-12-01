@@ -2,10 +2,19 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=74e491a0';
+import { h } from './dom.js?v=47ac3f68';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
+// Oblíbená rádia dítěte: [{ id: uuid nebo adresa streamu, n: název }] – nejvýš 30, nejnovější první.
+const KLIC_OBLIBENA = 'globus-radia-oblibena';
+const ctiOblibena = () => {
+  try {
+    const x = JSON.parse(localStorage.getItem(KLIC_OBLIBENA) || '[]');
+    return Array.isArray(x) ? x.filter((o) => o?.id) : [];
+  } catch { return []; }
+};
+const ulozOblibena = (x) => { try { localStorage.setItem(KLIC_OBLIBENA, JSON.stringify(x.slice(0, 30))); } catch { /* plné úložiště */ } };
 
 const pocetRadii = (n) => `${n} ${n === 1 ? 'rádio' : n < 5 ? 'rádia' : 'rádií'}`;
 
@@ -35,10 +44,59 @@ export class Radia {
   nastavData(d) {
     if (this.data) return;
     this.data = d;
+    this.podleId = new Map();
     d.stanice.forEach((s, i) => {
       if (!this.podleMista.has(s[0])) this.podleMista.set(s[0], []);
       this.podleMista.get(s[0]).push(i);
+      this.podleId.set(s[5] || s[2], i);
     });
+  }
+
+  // ------------------------------------------------------------ oblíbená rádia (♥)
+  idStanice(i) {
+    const s = this.data.stanice[i];
+    return s[5] || s[2];
+  }
+
+  jeOblibene(i) {
+    const id = this.idStanice(i);
+    return ctiOblibena().some((o) => o.id === id);
+  }
+
+  /** Oblíbená rádia, která v datech pořád jsou: [index stanice]. */
+  oblibena() {
+    return ctiOblibena().map((o) => this.podleId.get(o.id)).filter((i) => i != null);
+  }
+
+  prepniOblibene(i) {
+    const id = this.idStanice(i);
+    const vse = ctiOblibena();
+    const bylo = vse.some((o) => o.id === id);
+    ulozOblibena(bylo ? vse.filter((o) => o.id !== id) : [{ id, n: this.stanice(i).nazev }, ...vse]);
+    this.api.zobrazStav?.(bylo ? `🤍 ${this.stanice(i).nazev} už není v oblíbených.` : `❤️ ${this.stanice(i).nazev} je v oblíbených – najdeš ho v kartě každého rádia nahoře.`, 3500);
+    for (const tl of document.querySelectorAll('.radio-srdce[data-stanice]')) this.oznacSrdce(tl);
+    this.vykresliPrehravac();
+  }
+
+  srdce(i) {
+    const tl = h('button', { type: 'button', class: 'radio-srdce', 'data-stanice': String(i), onclick: () => this.prepniOblibene(i) });
+    this.oznacSrdce(tl);
+    return tl;
+  }
+
+  oznacSrdce(tl) {
+    const i = Number(tl.dataset.stanice);
+    const ano = this.jeOblibene(i);
+    tl.textContent = ano ? '❤️' : '🤍';
+    tl.setAttribute('aria-pressed', String(ano));
+    tl.setAttribute('aria-label', `${ano ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${this.stanice(i).nazev}`);
+    tl.title = ano ? 'Odebrat z oblíbených' : 'Přidat do oblíbených';
+  }
+
+  // Pustit oblíbené rádio: glóbus přeletí k jeho místu a ukáže kartu (na telefonu z přehrávače bez karty).
+  hrajOblibene(i) {
+    this.api.ukazMisto(this.stanice(i).misto, { prelet: true });
+    this.hraj(i);
   }
 
   stanice(i) {
@@ -59,10 +117,14 @@ export class Radia {
     const statNazev = misto.stat?.name || '';
     const vlajka = misto.stat?.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${misto.stat.iso2}.png`, alt: '', onerror: (e) => e.target.remove() }) : null;
     const okoli = this.okoli(misto.bod, m, 4);
+    const oblibena = this.oblibena();
     return [
       hlavicka(statNazev && statNazev !== misto.n ? `Rádia · ${statNazev}` : 'Rádia', `📻 ${misto.n}`, `Rádia: ${misto.n}`, vlajka),
-      h('p', { class: 'poznamka' }, `${pocetRadii(seznam.length)} – klepni na ▶ a poslouchej, co tu právě vysílají.`),
+      h('p', { class: 'poznamka' }, `${pocetRadii(seznam.length)} – klepni na ▶ a poslouchej, co tu právě vysílají. 🤍 přidá rádio mezi oblíbená.`),
       h('ul', { class: 'radia-seznam' }, ...seznam.map((i) => this.radek(i))),
+      oblibena.length ? h('div', { class: 'radia-oblibena' }, h('p', { class: 'nadtitul' }, '❤️ Moje rádia'),
+        h('div', { class: 'stitky' }, ...oblibena.map((i) => h('button', { type: 'button', class: 'stitek', onclick: () => this.hrajOblibene(i) },
+          `📻 ${this.stanice(i).nazev}`, h('small', {}, ` ${this.misto(this.stanice(i).misto).n}`))))) : null,
       okoli.length ? h('div', { class: 'radia-okoli' }, h('p', { class: 'nadtitul' }, 'Rádia v okolí'),
         h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i) },
           `📻 ${x.n}`, h('small', {}, ` ${x.p}`))))) : null,
@@ -80,7 +142,7 @@ export class Radia {
       type: 'button', class: 'radio-stanice', 'data-stanice': String(i), onclick: () => (this.ted === i && this.stav !== 'pauza' ? this.pauza() : this.hraj(i)),
     }, h('span', { class: 'radio-ikona', 'aria-hidden': 'true' }), h('span', { class: 'radio-text' }, h('strong', {}, s.nazev), s.stitky ? h('small', {}, s.stitky) : null));
     this.oznacRadek(tl);
-    return h('li', {}, tl, s.web ? h('a', { class: 'radio-web', href: s.web, target: '_blank', rel: 'noopener', title: 'Web rádia', 'aria-label': `Web rádia ${s.nazev}` }, '↗') : null);
+    return h('li', {}, tl, this.srdce(i), s.web ? h('a', { class: 'radio-web', href: s.web, target: '_blank', rel: 'noopener', title: 'Web rádia', 'aria-label': `Web rádia ${s.nazev}` }, '↗') : null);
   }
 
   oznacRadek(tl) {
@@ -230,6 +292,7 @@ export class Radia {
       tlacitko('⏮', 'Předchozí rádio', () => this.dalsi(-1, { zPrehravace: true })),
       tlacitko(this.stav === 'pauza' ? '▶' : '⏸', this.stav === 'pauza' ? 'Poslouchat' : 'Pauza', () => (this.stav === 'pauza' ? this.hraj(this.ted) : this.pauza()), 'radio-hlavni'),
       tlacitko('⏭', 'Další rádio', () => this.dalsi(1, { zPrehravace: true })),
+      tlacitko(this.jeOblibene(this.ted) ? '❤️' : '🤍', this.jeOblibene(this.ted) ? 'Odebrat z oblíbených' : 'Přidat do oblíbených', () => this.prepniOblibene(this.ted), 'radio-oblibene'),
       tlacitko('🎲', 'Náhodné rádio ze světa', () => this.nahodne({ zPrehravace: true })),
       tlacitko('✕', 'Vypnout rádio', () => this.zastav()));
     p.hidden = false;

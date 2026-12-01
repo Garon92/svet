@@ -353,6 +353,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     });
     ocekavej(pocet5.otazek === 5, `kvíz: výběr 5 otázek (${JSON.stringify(pocet5)})`);
+    // Dvojí klepnutí na „Začít“: kvíz se spustí jen jednou (start čeká na data a podruhé se nespustí).
+    const dvakrat = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      let pocet = 0;
+      const puvodni = k.spust.bind(k);
+      k.spust = async () => { pocet += 1; return puvodni(); };
+      await Promise.all([k.start(), k.start()]);
+      delete k.spust;
+      return pocet;
+    });
+    ocekavej(dvakrat === 1, `kvíz: dvojí start spustí kvíz jen jednou (${dvakrat})`);
     await klikni(page, '#kviz > .zavrit');
 
     for (const [tema, kde] of [['Přírodní krajiny', false], ['Fotokvíz', true], ['Rekordy Země', true], ['Dinosauři', true], ['Rekordy Česka', true]]) {
@@ -794,6 +805,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       panel.querySelector('.souboj-dalsi').open = true;
       [...panel.querySelectorAll('.souboj-dalsi .kviz-volba')].find((b) => /^Střední/.test(b.textContent))?.click();
       n.otevrene = panel.querySelector('.souboj-dalsi')?.open && s.nastaveni.delka === 'stredni';
+      n.zacatecnik = [...panel.querySelectorAll('.souboj-dalsi .kviz-volba')].some((b) => /Začátečník/.test(b.textContent));
       s.nastaveni.delka = 'kratka';
       await s.start({ zacinal: 0 });
       const hra = s.hra;
@@ -846,7 +858,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && !document.querySelector('#hledat').disabled && !localStorage.getItem('globus-souboj-hra');
       return v;
     });
-    ocekavej(souboj.n.rychle === 3 && souboj.n.mapy === 7 && souboj.n.pridano === 3 && souboj.n.odebrano === 2 && souboj.n.otevrene,
+    ocekavej(souboj.n.rychle === 3 && souboj.n.mapy === 7 && souboj.n.pridano === 3 && souboj.n.odebrano === 2 && souboj.n.otevrene && souboj.n.zacatecnik,
       `souboj: nastavení – rychlý start, mapy, přidat a odebrat hráče (${JSON.stringify(souboj.n)})`);
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
@@ -1096,6 +1108,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(hledVrstvy.vse > 30 && hledVrstvy.sopky.length >= 1 && hledVrstvy.sopky.length < 6 && hledVrstvy.podklad && hledVrstvy.skupina >= 2 && hledVrstvy.nic && hledVrstvy.zpet,
         `hledání ve vrstvách (${JSON.stringify(hledVrstvy)})`);
+      // Zpět v prohlížeči (gesto na iPadu) zavře kartu, glóbus zůstane. Záchytný záznam v historii vznikne
+      // až po skutečné klávese nebo dotyku – proto Shift.
+      // Glóbus se mezitím posune (adresa #pohled=… v historii je pak starší) – po Zpět musí zůstat, kde je.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await cekejNa(page, 'karta Francie', () => !document.getElementById('info').hidden);
+      await page.keyboard.press('Shift');
+      await page.evaluate(() => { window.globus.zastavOtaceni?.(); window.globus.map.jumpTo({ center: [2.3, 46.6], zoom: 4.2 }); });
+      await page.waitForTimeout(700);
+      const predZpet = await page.evaluate(() => ({ stranka: location.pathname, c: window.globus.map.getCenter().toArray(), z: window.globus.map.getZoom() }));
+      await page.evaluate(() => history.back());
+      await cekejNa(page, 'Zpět zavře kartu', () => document.getElementById('info').hidden);
+      await page.waitForTimeout(300);
+      const poZpet = await page.evaluate(() => ({ stranka: location.pathname, c: window.globus.map.getCenter().toArray(), z: window.globus.map.getZoom() }));
+      ocekavej(poZpet.stranka === predZpet.stranka && Math.abs(poZpet.c[0] - predZpet.c[0]) < 0.5 && Math.abs(poZpet.c[1] - predZpet.c[1]) < 0.5 && Math.abs(poZpet.z - predZpet.z) < 0.2,
+        `Zpět zavře kartu a glóbus zůstane, kde byl (${JSON.stringify({ predZpet, poZpet })})`);
     }
 
     krok('karta státu: V minulosti a Dnes je tu; legenda na mapě');
@@ -1443,6 +1470,35 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(radio.radku > 0 && radio.okoli > 0 && radio.hraje === 'hraje' && radio.radek && radio.prehravac && radio.kruh, `rádia: karta místa, ▶ hraje, přehrávač a kroužek na mapě (${JSON.stringify(radio)})`);
     ocekavej(radio.pauza === 'pauza' && radio.konec === 'stop' && radio.skryty, `rádia: pauza a vypnutí (${JSON.stringify(radio)})`);
+    // ♥ Oblíbená rádia: 🤍 v kartě přidá, karta pak ukáže „❤️ Moje rádia“ (klepnutí pustí), ❤️ v přehrávači odebere.
+    const oblibena = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const R = window.globus.radia;
+      localStorage.removeItem('globus-radia-oblibena');
+      const praha = R.data.mista.features.find((f) => f.properties.s === 'CZE').properties;
+      await R.api.ukazMisto(praha.i);
+      const v = { srdci: document.querySelectorAll('#info .radio-srdce').length, mojeNejdriv: !!document.querySelector('#info .radia-oblibena') };
+      document.querySelector('#info .radio-srdce').click();
+      v.ulozeno = JSON.parse(localStorage.getItem('globus-radia-oblibena') || '[]').length;
+      v.plne = document.querySelector('#info .radio-srdce').getAttribute('aria-pressed');
+      await R.api.ukazMisto(praha.i);
+      v.moje = document.querySelectorAll('#info .radia-oblibena .stitek').length;
+      document.querySelector('#info .radia-oblibena .stitek').click();
+      for (let i = 0; i < 40 && R.stav !== 'hraje'; i++) await cekej(25);
+      v.hraje = R.stav;
+      const srdceHrac = document.querySelector('#radio-prehravac .radio-oblibene');
+      v.hrac = srdceHrac?.textContent;
+      srdceHrac?.click();
+      v.odebrano = JSON.parse(localStorage.getItem('globus-radia-oblibena') || '[]').length;
+      v.hracPo = document.querySelector('#radio-prehravac .radio-oblibene')?.textContent;
+      [...document.querySelectorAll('#radio-prehravac button')].find((b) => b.getAttribute('aria-label') === 'Vypnout rádio')?.click();
+      document.querySelector('#info .info-ovladani .zavrit')?.click();
+      if (document.getElementById('vrstva-radia').checked) document.getElementById('vrstva-radia').click();
+      localStorage.removeItem('globus-radia-oblibena');
+      return v;
+    });
+    ocekavej(oblibena.srdci > 0 && !oblibena.mojeNejdriv && oblibena.ulozeno === 1 && oblibena.plne === 'true' && oblibena.moje === 1 && oblibena.hraje === 'hraje'
+      && oblibena.hrac === '❤️' && oblibena.odebrano === 0 && oblibena.hracPo === '🤍', `oblíbená rádia (${JSON.stringify(oblibena)})`);
     // Telefon: 🎲 v přehrávači jen přeletí a hraje (velká karta by přehrávač i s kostkou zakryla);
     // v kartě je 🎲 přichycené dole, takže jde házet dokola.
     await page.setViewportSize({ width: 390, height: 844 });
@@ -2022,6 +2078,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && /zmrzlin/.test(document.querySelector('#info .karta-navic')?.textContent || ''));
       const navic = await page.evaluate(() => { const d = document.querySelector('#info .ceny'); d.open = true; return d.textContent; });
       ocekavej(/japonský jen/.test(navic) && /Kč/.test(navic), `karta Japonska: měna a zmrzlina v korunách (${navic.slice(0, 120)})`);
+      // Na které straně se jezdí (doplní se z data/jizda.json).
+      await cekejNa(page, 'karta Japonska: jízda vlevo', () => [...document.querySelectorAll('#info .fakta > div')].some((d) => /Auta jezdí/.test(d.textContent) && /vlevo/.test(d.textContent)));
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
 
       // Škola: filtr 1.–3. třída a pracovní list.
@@ -3545,7 +3603,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const nastaveniPred = await page.evaluate(() => localStorage.getItem('globus-nastaveni'));
       // Vrstvy zapnuté před proklikáním – co dlaždice zapne navíc, se po ní zase vypne (mapa zůstane lehká i na pomalém CI).
       await page.evaluate(() => { window.__zapnutePred = [...document.querySelectorAll('#vrstvy input[type=checkbox]:checked')].map((x) => x.id); });
-      // Na GitHubu se proklikání dělí mezi dvě souběžné části testu (DLAZDICE=1/2 a 2/2 – každá druhou polovinu).
+      // Na GitHubu se proklikání dělí mezi souběžné části testu (DLAZDICE=1/4 … 4/4 – každá svou čtvrtinu dlaždic).
       const [dilDlazdic, dilu] = String(process.env.DLAZDICE || '1/1').split('/').map(Number);
       for (const [klic, nazev] of dlazdice.filter((_, i) => i % dilu === dilDlazdic - 1)) {
         if (PRESKOCIT.has(klic)) continue;

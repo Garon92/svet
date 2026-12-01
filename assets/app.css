@@ -1456,6 +1456,9 @@ body.radio-hraje .stav { bottom: calc(var(--okraj) + 64px + env(safe-area-inset-
 @media (prefers-reduced-motion: reduce) { .radio-stanice.nacita .radio-ikona { animation: none; } }
 .radio-stanice.nefunguje { opacity: 0.55; }
 .radio-stanice.nefunguje strong { text-decoration: line-through; }
+.radio-srdce { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--cara); background: none; padding: 0; font-size: 16px; color: inherit; }
+.radio-srdce:hover { border-color: var(--akcent); }
+.radia-oblibena { margin: 4px 0 12px; }
 .radio-web { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--cara); text-decoration: none; color: inherit; }
 .radia-okoli { margin: 6px 0 10px; }
 .radia-okoli .stitek small { color: var(--text-tlumeny); font-weight: 500; }

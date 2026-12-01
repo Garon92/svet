@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=74e491a0';
-import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=74e491a0';
-import { oslava, zvuk } from './efekty.js?v=74e491a0';
-import { pozdravStatu } from './pozdravy.js?v=74e491a0';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=74e491a0';
+import { h, nastavSbaleni } from './dom.js?v=47ac3f68';
+import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=47ac3f68';
+import { oslava, zvuk } from './efekty.js?v=47ac3f68';
+import { pozdravStatu } from './pozdravy.js?v=47ac3f68';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=47ac3f68';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -65,7 +65,7 @@ export const BARVY_SOUBOJE = ['#e5484d', '#3e8ef7', '#f5a524', '#8e4ec6'];
 const NAZVY_BAREV = ['červená', 'modrá', 'oranžová', 'fialová'];
 const AVATARY = ['🦁', '🐼', '🦊', '🐸', '🐯', '🐧', '🦉', '🐢', '🦄', '🐙'];
 const DELKA = { kratka: ['Krátká', 8], stredni: ['Střední', 12], dlouha: ['Dlouhá', 18], mapa: ['Do rozdělení mapy', 40] };
-const OBTIZNOST = { lehky: ['Lehký', 0.5], stredni: ['Střední', 0.68], chytry: ['Chytrý', 0.85], vyrovnany: ['Vyrovnaný – jako ty', null] };
+const OBTIZNOST = { zacatecnik: ['Začátečník', 0.35], lehky: ['Lehký', 0.5], stredni: ['Střední', 0.68], chytry: ['Chytrý', 0.85], vyrovnany: ['Vyrovnaný – jako ty', null] };
 // Rychlost počítače: násobek času na „přemýšlení“ a čtení (rucne = čeká na „Dál“).
 const TEMPO = { normalni: ['Normální', 1], rychle: ['Rychlá', 0.55], rucne: ['Čeká na „Dál“', 1] };
 const NAZVY_DRUHU = {

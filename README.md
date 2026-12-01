@@ -97,7 +97,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **📻 Rádia světa** (vrstva, nebo Objevuj → Živá Země): internetová rádia z celého světa jako zelené tečky na glóbu (větší
   tečka = víc stanic). Klepnutím na tečku se otevře seznam rádií toho místa a ▶ pustí živé vysílání. Přehrávač dole hraje dál,
   i když se glóbus otočí jinam: předchozí a další rádio, 🎲 **náhodné rádio ze světa** (glóbus k němu přiletí), ovládání i ze
-  zamčené obrazovky iPadu; místo, odkud hraje, má žlutý kroužek a karta nabídne rádia v okolí. Seznam je z komunitní databáze
+  zamčené obrazovky iPadu; místo, odkud hraje, má žlutý kroužek a karta nabídne rádia v okolí. 🤍 u rádia (i v přehrávači)
+  ho přidá mezi **oblíbená** – karta rádií je pak ukazuje nahoře jako „❤️ Moje rádia“. Seznam je z komunitní databáze
   Radio Browser (`tools/build_radia.py`) – jen stanice se zabezpečeným streamem (MP3/AAC, hrají i na iPadu), bez stanic pro
   dospělé; když stará adresa nehraje, glóbus se databáze zeptá na novou. Zvuk jde přímo od rádia a až po klepnutí, hymna
   nebo hlas zvířete rádio ztlumí a předčítání přes hrající rádio nemluví. Bez internetu rádia nehrají (do zařízení se neukládají).
@@ -145,7 +146,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Hry** (zelené tlačítko dole):
   - **Pexeso** – vlajka a stát, stát a hlavní město, vlajka a hlavní město, česky a anglicky, nebo jídlo a stát; sám, nebo ve dvou,
   - **⚔️ Souboj o mapu** – hra o území přímo na glóbu: kraje Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie
-    nebo celý svět, proti lehkému či chytrému počítači nebo 2–4 hráči na jednom zařízení (i kombinace). Každý začíná
+    nebo celý svět, proti počítači (začátečník, lehký, střední, chytrý) nebo 2–4 hráči na jednom zařízení (i kombinace). Každý začíná
     v hlavním městě 🏰 se dvěma životy, na tahu vybere sousední území (klepnutím do mapy nebo ze seznamu) a odpovídá na otázku
     právě o něm – hlavní město, vlajka, sousedé, jazyk, měna, nejvyšší hora, kolik tam žije lidí, u krajů krajské město,
     obce, hrady a písmeno na SPZ. Volné území získá správná odpověď, cizí jen tehdy, když se obránce neubrání; kdo dobude
@@ -379,6 +380,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání. Hledání mají i **Vrstvy**
   („sopky“, „vítr“) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
+- **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
+  kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
+- **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`).
 - **Kvíz** má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně) nebo 20 (dlouhý kvíz); v Rychlých prstech se hraje na minutu.
   U otázek s možnostmi je *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
   kvíz začne otázkami, které v posledních kolech nepřišly.
@@ -504,11 +508,11 @@ testu je i **kontrola dat**: svátky podle měsíčního kalendáře musí mít 
 platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující státy. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Testy běží na GitHubu v **kontejneru Playwright** (prohlížeče i systémové knihovny jsou v něm hotové) a test v Chromiu je
-**rozdělený na 13 částí souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/13`…`13/13`): každá část si načte
-glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic Objevuj se dělí na tři třetiny
-(`DLAZDICE=1/3` … `3/3`). Balíček webu se staví souběžně v samostatném jobu. Novější push zruší rozběhnutou kontrolu
+**rozdělený na 15 částí souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/15`…`15/15`): každá část si načte
+glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic Objevuj se dělí na čtvrtiny
+(`DLAZDICE=1/4` … `4/4`). Balíček webu se staví souběžně v samostatném jobu. Novější push zruší rozběhnutou kontrolu
 starší verze; nasazení se nepřeruší. Celý test jde dál spustit najednou (`node tools/test_web.cjs`) nebo po částech
-(`CAST=7/13 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
+(`CAST=7/15 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
 ukazuje u každé části tabulku časů kroků (nejpomalejší nahoře) a část, která neprojde, přiloží snímek obrazovky.
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 

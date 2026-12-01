@@ -2,7 +2,7 @@
 # skriptem z mezipaměti), vyzkoušet web v prohlížeči bez okna a teprve pak nasadit na GitHub Pages.
 # Když kontrola neprojde, zůstane na webu předchozí verze.
 # Testy běží v kontejneru Playwright (prohlížeče i systémové knihovny jsou v něm hotové, nic se neinstaluje
-# přes apt) a test v Chromiu je rozdělený na 13 souběžných částí (tools/test_casti.cjs) vedle testu ve WebKitu.
+# přes apt) a test v Chromiu je rozdělený na 15 souběžných částí (tools/test_casti.cjs) vedle testu ve WebKitu.
 name: Kontrola a nasazení
 
 on:
@@ -32,7 +32,7 @@ jobs:
       # („Re-run failed jobs“, ~1 min) a nasazení proběhne bez opakování celé kontroly.
       fail-fast: false
       matrix:
-        cast: ['1/13', '2/13', '3/13', '4/13', '5/13', '6/13', '7/13', '8/13', '9/13', '10/13', '11/13', '12/13', '13/13', 'webkit']
+        cast: ['1/15', '2/15', '3/15', '4/15', '5/15', '6/15', '7/15', '8/15', '9/15', '10/15', '11/15', '12/15', '13/15', '14/15', '15/15', 'webkit']
     steps:
       - uses: actions/checkout@v7
         with:
