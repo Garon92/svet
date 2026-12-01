@@ -2021,3 +2021,15 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
   /* Souboj na telefonu: otázka s možnostmi dostane vyšší spodní panel, ať jsou vidět všechny možnosti (u otázky na mapě zůstává malý). */
   .souboj:not(.mapa-ukol):has(.kviz-moznosti) { max-height: 66vh; }
 }
+/* Rádia: 🎲 přichycené u spodního okraje karty – jde házet dokola i u dlouhého seznamu stanic. */
+.radia-pata {
+  position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px -16px; padding: 10px 16px 16px;
+  background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
+}
+.radia-pata .radia-kostka { width: 100%; margin: 0; }
+@media (max-width: 899px) {
+  .radia-pata {
+    bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}

@@ -2,7 +2,7 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=2eca9c7b';
+import { h } from './dom.js?v=a3e81023';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -66,10 +66,11 @@ export class Radia {
       okoli.length ? h('div', { class: 'radia-okoli' }, h('p', { class: 'nadtitul' }, 'Rádia v okolí'),
         h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i) },
           `📻 ${x.n}`, h('small', {}, ` ${x.p}`))))) : null,
-      h('div', { class: 'info-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.nahodne() }, '🎲 Náhodné rádio ze světa')),
       h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
         '. Zvuk jde přímo z internetu od rádia – co vysílají, glóbus neovlivní.'),
+      // 🎲 vždy vidět u spodního okraje karty – jde házet pořád dokola, i když je seznam rádií dlouhý.
+      h('div', { class: 'radia-pata' },
+        h('button', { type: 'button', class: 'tlacitko-start radia-kostka', onclick: () => this.nahodne() }, '🎲 Náhodné rádio ze světa')),
     ];
   }
 
@@ -173,7 +174,13 @@ export class Radia {
   }
 
   // Další / předchozí rádio ze stejného místa (a za posledním další místo v okolí).
-  dalsi(smer) {
+  // Na telefonu by velká karta zakryla přehrávač (i s 🎲) – ovládání z přehrávače jen přeletí a hraje,
+  // kam se padlo, ukáže glóbus a přehrávač; seznam stanic otevře klepnutí na přehrávač.
+  bezKarty(zPrehravace) {
+    return zPrehravace && matchMedia('(max-width: 899px)').matches;
+  }
+
+  dalsi(smer, { zPrehravace = false } = {}) {
     if (this.ted == null) return;
     const s = this.stanice(this.ted);
     const seznam = this.podleMista.get(s.misto);
@@ -182,16 +189,16 @@ export class Radia {
     const dalsiMisto = this.okoli(this.misto(s.misto).bod, s.misto, 1)[0];
     if (!dalsiMisto) return;
     const nove = this.podleMista.get(dalsiMisto.i);
-    this.api.ukazMisto(dalsiMisto.i, { prelet: true });
+    this.api.ukazMisto(dalsiMisto.i, { prelet: true, bezKarty: this.bezKarty(zPrehravace) });
     this.hraj(smer > 0 ? nove[0] : nove[nove.length - 1]);
   }
 
-  async nahodne() {
+  async nahodne({ zPrehravace = false } = {}) {
     await this.nacti();
     const kandidati = this.data.stanice.map((_, i) => i).filter((i) => !this.nefunguje.has(i) && i !== this.ted);
     const i = kandidati[Math.floor(Math.random() * kandidati.length)];
     const s = this.stanice(i);
-    this.api.ukazMisto(s.misto, { prelet: true });
+    this.api.ukazMisto(s.misto, { prelet: true, bezKarty: this.bezKarty(zPrehravace) });
     this.hraj(i);
   }
 
@@ -217,13 +224,13 @@ export class Radia {
     const popis = this.stav === 'nacita' ? 'Ladím…' : this.stav === 'pauza' ? (this.nefunguje.has(this.ted) ? 'Teď nevysílá' : 'Pauza') : `${misto.n}${misto.stat ? ` · ${misto.stat.name}` : ''}`;
     const tlacitko = (text, popisek, onclick, trida = '') => h('button', { type: 'button', class: `radio-tlacitko ${trida}`, title: popisek, 'aria-label': popisek, onclick }, text);
     p.replaceChildren(
-      h('button', { type: 'button', class: 'radio-info', title: 'Ukázat místo na glóbu', onclick: () => this.api.ukazMisto(s.misto, { prelet: true }) },
+      h('button', { type: 'button', class: 'radio-info', title: 'Ukázat místo a seznam rádií', onclick: () => this.api.ukazMisto(s.misto, { prelet: true }) },
         h('span', { class: `radio-ekvalizer${this.stav === 'hraje' ? ' hraje' : ''}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
         h('span', { class: 'radio-text' }, h('strong', {}, s.nazev), h('small', {}, popis))),
-      tlacitko('⏮', 'Předchozí rádio', () => this.dalsi(-1)),
+      tlacitko('⏮', 'Předchozí rádio', () => this.dalsi(-1, { zPrehravace: true })),
       tlacitko(this.stav === 'pauza' ? '▶' : '⏸', this.stav === 'pauza' ? 'Poslouchat' : 'Pauza', () => (this.stav === 'pauza' ? this.hraj(this.ted) : this.pauza()), 'radio-hlavni'),
-      tlacitko('⏭', 'Další rádio', () => this.dalsi(1)),
-      tlacitko('🎲', 'Náhodné rádio ze světa', () => this.nahodne()),
+      tlacitko('⏭', 'Další rádio', () => this.dalsi(1, { zPrehravace: true })),
+      tlacitko('🎲', 'Náhodné rádio ze světa', () => this.nahodne({ zPrehravace: true })),
       tlacitko('✕', 'Vypnout rádio', () => this.zastav()));
     p.hidden = false;
     document.body.classList.add('radio-hraje');

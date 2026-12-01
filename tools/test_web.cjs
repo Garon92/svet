@@ -1268,6 +1268,40 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(radio.radku > 0 && radio.okoli > 0 && radio.hraje === 'hraje' && radio.radek && radio.prehravac && radio.kruh, `rádia: karta místa, ▶ hraje, přehrávač a kroužek na mapě (${JSON.stringify(radio)})`);
     ocekavej(radio.pauza === 'pauza' && radio.konec === 'stop' && radio.skryty, `rádia: pauza a vypnutí (${JSON.stringify(radio)})`);
+    // Telefon: 🎲 v přehrávači jen přeletí a hraje (velká karta by přehrávač i s kostkou zakryla);
+    // v kartě je 🎲 přichycené dole, takže jde házet dokola.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const kostka = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const R = window.globus.radia;
+      document.getElementById('vrstva-radia').click();
+      const praha = R.data.mista.features.find((f) => f.properties.s === 'CZE').properties;
+      R.hraj(R.podleMista.get(praha.i)[0]);
+      for (let i = 0; i < 40 && R.stav !== 'hraje'; i++) await cekej(25);
+      const pred = R.ted;
+      [...document.querySelectorAll('#radio-prehravac button')].find((b) => b.getAttribute('aria-label') === 'Náhodné rádio ze světa').click();
+      for (let i = 0; i < 80 && R.ted === pred; i++) await cekej(25);
+      await cekej(300);
+      const prehravac = document.getElementById('radio-prehravac');
+      const v = { jine: R.ted !== pred, karta: !document.getElementById('info').hidden, prehravac: !prehravac.hidden && getComputedStyle(prehravac).display !== 'none' };
+      await R.api.ukazMisto(praha.i);
+      const pata = document.querySelector('#info .radia-pata');
+      const r = pata?.getBoundingClientRect();
+      v.pataPosledni = pata === document.querySelector('#info').lastElementChild;
+      v.pataVidet = !!r && r.height > 0 && r.bottom <= innerHeight + 1 && r.top >= 0;
+      const ted = R.ted;
+      pata?.querySelector('.radia-kostka').click();
+      for (let i = 0; i < 80 && R.ted === ted; i++) await cekej(25);
+      await cekej(300);
+      v.znovu = R.ted !== ted && !document.getElementById('info').hidden && !!document.querySelector('#info .radia-pata .radia-kostka');
+      [...document.querySelectorAll('#radio-prehravac button')].find((b) => b.getAttribute('aria-label') === 'Vypnout rádio')?.click();
+      document.querySelector('#info .info-ovladani .zavrit')?.click();
+      document.getElementById('vrstva-radia').click();
+      return v;
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    ocekavej(kostka.jine && !kostka.karta && kostka.prehravac && kostka.pataPosledni && kostka.pataVidet && kostka.znovu,
+      `rádia na telefonu: kostka v přehrávači bez karty, v kartě 🎲 vždy vidět (${JSON.stringify(kostka)})`);
 
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
     // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
