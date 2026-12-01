@@ -169,6 +169,13 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení. Po hledání hlasem glóbus řekne, co našel.
   **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
   a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
+- **Čtení a ovládání pro malé i začínající čtenáře** (v Nastavení): **🧸 režim pro předškoláky** (velká tlačítka a ikony,
+  karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
+  (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
+  a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).
+- **🎤 Hlasové povely** u hledání: „Ukaž Francii“, „Kde je Nil“, „Leť do vesmíru“, „Hvězdy“, „Kvíz“, „Domů“, „Přibliž“,
+  „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
+  + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.
   Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
 - **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
   pro ty, kdo už web používali (a kdykoli tlačítkem „🆕 Co je nového“). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,

@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=05a98aea';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=05a98aea';
+import { h } from './dom.js?v=21a0218a';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=21a0218a';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [

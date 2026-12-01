@@ -9,6 +9,7 @@ const podpora = typeof window !== 'undefined' && 'speechSynthesis' in window && 
 let hlasy = [];
 const KLIC_CTENI = 'globus-cti-nahlas';
 const KLIC_RYCHLOST = 'globus-hlas-rychlost';
+const KLIC_HLAS = 'globus-hlas-jmeno';
 export const RYCHLOSTI_CTENI = { pomalu: ['🐢 Pomalu', 0.72], normalne: ['Normálně', 0.9], rychle: ['🐇 Rychleji', 1.08] };
 
 function nactiHlasy() {
@@ -23,6 +24,10 @@ if (podpora) {
 }
 
 export const umiCesky = () => hlasy.length > 0;
+// Výběr českého hlasu (když jich zařízení má víc – třeba Zuzana a Iveta na iPadu).
+export const ceskeHlasy = () => hlasy.map((v) => ({ jmeno: v.name, mistni: v.localService }));
+export const vybranyHlas = () => cti(KLIC_HLAS);
+export const nastavHlas = (jmeno) => zapis(KLIC_HLAS, jmeno || '');
 
 const cti = (klic) => { try { return localStorage.getItem(klic); } catch { return null; } };
 const zapis = (klic, hodnota) => { try { localStorage.setItem(klic, hodnota); } catch { /* soukromé okno */ } };
@@ -171,6 +176,7 @@ function uvolni() {
     b.setAttribute('aria-pressed', 'false');
   }
   for (const el of document.querySelectorAll('.veta.cte-se')) el.classList.remove('cte-se');
+  for (const el of document.querySelectorAll('.slovo.cte-se-slovo')) el.classList.remove('cte-se-slovo');
   aktivni = null;
 }
 
@@ -179,7 +185,7 @@ export const mluviSe = () => podpora && (speechSynthesis.speaking || speechSynth
 // Přečte text (řetězec nebo části s jazykem) – nebo `casti`: už rozdělené věty kvůli zvýrazňování.
 // `onEnd` se zavolá po dočtení (i když čtení selže nebo se přeruší), `onVeta(i)` při začátku každé věty.
 // Vrací false, když číst nejde.
-export function mluv(obsah, { onEnd, tlacitko, casti, onVeta } = {}) {
+export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo } = {}) {
   if (!podpora || !hlasy.length) return false;
   // Promluvy: věta → česky upravený text a cizí slova zvlášť (s hlasem jejich jazyka).
   const promluvy = [];
@@ -210,7 +216,7 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta } = {}) {
     tlacitko.setAttribute('aria-label', 'Zastavit čtení');
     tlacitko.setAttribute('aria-pressed', 'true');
   } else aktivni = {};
-  const cesky = hlasy.find((v) => v.localService) || hlasy[0];
+  const cesky = hlasy.find((v) => v.name === cti(KLIC_HLAS)) || hlasy.find((v) => v.localService) || hlasy[0];
   const rychlost = RYCHLOSTI_CTENI[rychlostCteni()][1];
   let hotovo = false;
   const konec = () => {
@@ -227,6 +233,8 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta } = {}) {
     u.voice = ciziHlas || cesky;
     u.rate = ciziHlas ? Math.min(rychlost, 0.85) : rychlost;
     u.onstart = () => { if (id === poradi && p.prvni) onVeta?.(p.veta); };
+    // Zvýraznění slova: kde v promluvě hlas právě je (poměr – text promluvy je upravený, čísla rozepsaná).
+    if (onSlovo && !ciziHlas) u.onboundary = (e) => { if (id === poradi && (e.name === 'word' || !e.name)) onSlovo(p.veta, e.charIndex / Math.max(1, p.text.length)); };
     if (i === promluvy.length - 1) u.onend = konec;
     u.onerror = konec;
     speechSynthesis.speak(u);
@@ -278,7 +286,16 @@ export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
       el.replaceChildren(...rozdelNaVety(text).map((v) => {
         const s = document.createElement('span');
         s.className = 'veta';
-        s.textContent = `${v} `;
+        for (const slovo of `${v} `.split(/(\s+)/)) {
+          if (!slovo) continue;
+          if (/^\s+$/.test(slovo)) s.append(slovo);
+          else {
+            const w = document.createElement('span');
+            w.className = 'slovo';
+            w.textContent = slovo;
+            s.append(w);
+          }
+        }
         return s;
       }), ...tlacitka);
       spany = [...el.querySelectorAll(':scope > .veta')];
@@ -289,6 +306,13 @@ export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
     return mluv(null, {
       casti: [...(uvod ? [uvod] : []), ...spany.map((s) => s.textContent)], tlacitko, onEnd,
       onVeta: (i) => spany.forEach((s, j) => s.classList.toggle('cte-se', j === i - odUvodu)),
+      onSlovo: (i, pomer) => {
+        const veta = spany[i - odUvodu];
+        if (!veta) return;
+        const slova = veta.querySelectorAll('.slovo');
+        const k = Math.min(slova.length - 1, Math.floor(pomer * slova.length));
+        slova.forEach((w, j) => w.classList.toggle('cte-se-slovo', j === k));
+      },
     });
   }
   return mluv([...(uvod ? [`${uvod}. `] : []), ...castiPrvku(el)], { tlacitko, onEnd });

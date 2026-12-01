@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=05a98aea';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=05a98aea';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=05a98aea';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=05a98aea';
-import { souradniceText } from './styl.js?v=05a98aea';
-import { oslava, zvuk } from './efekty.js?v=05a98aea';
-import { SVATKY, datumSvatku } from './kultura.js?v=05a98aea';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=05a98aea';
+import { h } from './dom.js?v=21a0218a';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=21a0218a';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=21a0218a';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=21a0218a';
+import { souradniceText } from './styl.js?v=21a0218a';
+import { oslava, zvuk } from './efekty.js?v=21a0218a';
+import { SVATKY, datumSvatku } from './kultura.js?v=21a0218a';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=21a0218a';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -1061,7 +1061,7 @@ export class Kviz {
       if (tema === 'hymny') {
         const hy = this.cil.hymna || {};
         const zdroje = [hy.mp3 ? h('source', { src: hy.mp3, type: 'audio/mpeg' }) : null, hy.ogg ? h('source', { src: hy.ogg, type: 'audio/ogg' }) : null].filter(Boolean);
-        this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto' }, ...zdroje);
+        this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto', 'data-titulek': '🎵 Hraje hymna – poznáš které země?' }, ...zdroje);
         const obal = h('div', { class: 'kviz-hymna-obal' }, this.audio);
         // Hymny jsou na Wikimedia Commons – bez internetu se nenačtou, tak to aspoň řekne.
         zdroje.at(-1)?.addEventListener('error', () => {

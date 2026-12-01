@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=05a98aea';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=05a98aea';
-import { PLANETY } from './planety.js?v=05a98aea';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=05a98aea';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=21a0218a';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=21a0218a';
+import { PLANETY } from './planety.js?v=21a0218a';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=21a0218a';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -184,6 +184,7 @@ export class Vesmir {
       h('button', { type: 'button', class: 'vesmir-zoom-tlacitko', 'aria-label': 'Přiblížit', title: 'Přiblížit', onclick: () => this.plynulyZoom(2) }, '+'),
       h('button', { type: 'button', class: 'vesmir-zoom-tlacitko', 'aria-label': 'Oddálit', title: 'Oddálit', onclick: () => this.plynulyZoom(0.5) }, '−')));
     this.ovladani();
+    this.klavesnice();
   }
 
   // Plynulé přiblížení tlačítkem: za čtvrt vteřiny podle času (i na pomalém tabletu), po krocích – přistání
@@ -1161,6 +1162,52 @@ export class Vesmir {
   }
 
   // ------------------------------------------------------------------ ovládání
+  // Klávesnice a čtečka obrazovky: ← → vybírají tělesa, + a − přibližují, Enter přistane, Esc zpět na Zemi.
+  klavesnice() {
+    const c = this.canvas;
+    c.setAttribute('tabindex', '0');
+    c.setAttribute('role', 'application');
+    c.setAttribute('aria-roledescription', 'vesmír');
+    c.setAttribute('aria-label', 'Vesmír. Šipkami vlevo a vpravo vybíráš tělesa, plus a mínus přibližuje, Enter přistane, Escape tě vrátí na Zemi.');
+    this.ohlas = document.createElement('p');
+    this.ohlas.className = 'jen-ctecka';
+    this.ohlas.setAttribute('aria-live', 'polite');
+    this.el.append(this.ohlas);
+    document.addEventListener('keydown', (e) => {
+      if (!this.otevreno || e.target.closest?.('input, textarea, select, dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const krok = e.key === 'ArrowRight' ? 1 : -1;
+        if (this.rezim === 'dal') {
+          const ids = ['slunce', ...OBJEKTY.map((o) => o.id)];
+          const i = ids.indexOf(this.vybraneDal);
+          const id = ids[(i + krok + ids.length) % ids.length];
+          if (id === 'slunce') this.vyberDal(id);
+          else this.ukazDal(id);
+          this.ohlas.textContent = id === 'slunce' ? 'Slunce' : OBJEKTY.find((o) => o.id === id)?.n || '';
+        } else {
+          const ids = [...TELESA.map((t) => t.id), 'mesic'];
+          const i = ids.indexOf(this.vybrane);
+          const id = ids[(i + krok + ids.length) % ids.length];
+          this.vyber(id);
+          this.ohlas.textContent = this.popis(id)?.nazev || id;
+        }
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        this.plynulyZoom(2);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        this.plynulyZoom(0.5);
+      } else if (e.key === 'Enter' && this.vybrane && MA_GLOBUS.has(this.vybrane) && document.activeElement === c) {
+        e.preventDefault();
+        this.api.pristat(this.vybrane);
+      } else if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        this.api.naZemi();
+      }
+    });
+  }
+
   ovladani() {
     const c = this.canvas;
     const prsty = new Map();

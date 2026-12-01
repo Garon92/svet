@@ -1,12 +1,14 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=05a98aea';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=05a98aea';
-import { VEKY, nastavVek, vek } from './vek.js?v=05a98aea';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=05a98aea';
-import { OBJEVUJ } from './objevuj.js?v=05a98aea';
+import { h } from './dom.js?v=21a0218a';
+import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=21a0218a';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=21a0218a';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=21a0218a';
+import { VEKY, nastavVek, vek } from './vek.js?v=21a0218a';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=21a0218a';
+import { OBJEVUJ } from './objevuj.js?v=21a0218a';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01q';
+export const NOVINKY_ID = '2026-12-01r';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -32,6 +34,9 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🧸', 'Režim pro předškoláky a VELKÁ PÍSMENA', 'V Nastavení: režim pro předškoláky (velká tlačítka, méně textu, všechno se čte samo, lehčí otázky) a velká tiskací písmena i v názvech na glóbu.', 'napoveda'],
+  ['🗣️', 'Hlasové povely a výběr hlasu', 'Klepni na 🎤 u hledání a řekni třeba „Ukaž Francii“, „Leť do vesmíru“, „Kvíz“ nebo „Domů“. V Nastavení jde vybrat hlas a při čtení se zvýrazňuje právě čtené slovo.', 'napoveda'],
+  ['💬', 'Titulky ke zvukům a anglický režim', 'Když hraje hymna, zvíře nebo rádio, dole se ukáže, co zní. Ovládání jde přepnout do angličtiny na procvičení. Vesmír jde ovládat i klávesnicí (šipky, + a −, Enter, Esc).', 'napoveda'],
   ['🐉', 'Pověsti, vynálezy, ohrožená zvířata a nástroje', 'Nové vrstvy s kartami: pověsti a báje (Blaník, Golem, Théseus), vynálezy (kolo, papír, kontaktní čočky), ohrožená zvířata s tipy, jak pomoct, a hudební nástroje světa – klepni a poslouchej.', 'povesti'],
   ['📖', 'Slovníček, roční období a vesmírný kalendář', 'Pojmy jako rovník nebo fjord s obrázkem a příkladem na glóbu, animace proč máme roční období a kalendář zatmění, meteorických rojů a startů raket.', 'slovnicek'],
   ['🏫', 'Škola od 1. třídy a pracovní listy', 'Nové lekce pro 1.–3. třídu (Náš domov, Světové strany, Roční období, Voda), výběr třídy a pracovní list k tisku po každé lekci. Přibylo 5 výprav: safari, Amazonie, Antarktida, Hedvábná stezka a Japonsko.', 'skola'],
@@ -119,6 +124,20 @@ function nastaveni(api) {
         },
       }, popis))),
     h('p', { class: 'poznamka' }, 'Mladší děti dostanou v kvízech a hrách méně možností a jen známé státy.'),
+    ceskeHlasy().length > 1 ? h('div', { class: 'napoveda-rychlost napoveda-hlas', role: 'radiogroup', 'aria-label': 'Hlas' }, h('span', {}, '🗣️ Hlas:'),
+      ...ceskeHlasy().map((v, i) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(vybranyHlas() ? vybranyHlas() === v.jmeno : i === 0),
+        onclick: (e) => {
+          nastavHlas(v.jmeno);
+          for (const b of e.currentTarget.parentElement.querySelectorAll('button')) b.setAttribute('aria-checked', String(b === e.currentTarget));
+          mluv('Ahoj, takhle budu číst.');
+        },
+      }, v.jmeno.replace(/\s*\(.*\)$/, '')))) : null,
+    prepinac('🧸 Režim pro předškoláky – víc obrázků, méně textu, všechno se čte samo', predskolak(), nastavPredskolak),
+    prepinac('🔤 VELKÁ TISKACÍ PÍSMENA (pro začínající čtenáře)', velkaPismena(), nastavVelkaPismena),
+    prepinac('💬 Titulky ke zvukům (hymny, zvířata, rádia)', titulkyZapnute(), nastavTitulky),
+    prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
+      (zap) => import('./anglicky-rezim.js?v=21a0218a').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),

@@ -1758,6 +1758,101 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
     }
 
+    krok('čtení a ovládání: předškolák, velká písmena, slova, titulky, anglický režim, povely, vesmír klávesnicí');
+    {
+      const nastaveni = async (popis) => {
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 10_000 });
+        await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
+      };
+      await nastaveni('Režim pro předškoláky');
+      const pred = await page.evaluate(() => ({ trida: document.body.classList.contains('predskolak'), vek: localStorage.getItem('globus-vek'), cteni: localStorage.getItem('globus-cti-nahlas') }));
+      await nastaveni('Režim pro předškoláky');
+      await page.evaluate(() => { localStorage.setItem('globus-vek', '8-10'); localStorage.setItem('globus-cti-nahlas', '0'); });
+      ocekavej(pred.trida && pred.vek === '5-7' && pred.cteni === '1' && await page.evaluate(() => !document.body.classList.contains('predskolak')), `režim pro předškoláky (${JSON.stringify(pred)})`);
+
+      await nastaveni('VELKÁ TISKACÍ PÍSMENA');
+      const velka = await page.evaluate(() => ({ trida: document.body.classList.contains('velka-pismena'), mapa: window.globus.map.getLayoutProperty('staty-popisky-1', 'text-transform') }));
+      await nastaveni('VELKÁ TISKACÍ PÍSMENA');
+      const zpet = await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'text-transform'));
+      ocekavej(velka.trida && velka.mapa === 'uppercase' && zpet === 'none', `velká písmena i na glóbu (${JSON.stringify(velka)}, ${zpet})`);
+
+      await nastaveni('Anglicky');
+      await page.evaluate(() => document.getElementById('napoveda').close());
+      await cekejNa(page, 'anglický režim: tlačítko Explore', () => /Explore/.test(document.querySelector('#objevuj-tlacitko').textContent), null, 10_000);
+      const en = await page.evaluate(async () => {
+        const v = { objevuj: document.querySelector('#objevuj-tlacitko').textContent.trim() };
+        document.getElementById('objevuj-tlacitko').click();
+        await new Promise((ok) => setTimeout(ok, 300));
+        v.dlazdice = [...document.querySelectorAll('#objevuj .objevuj-dlazdice strong')].map((x) => x.textContent).includes('Traveller game');
+        document.getElementById('objevuj').close();
+        return v;
+      });
+      await nastaveni('Anglicky');
+      await page.evaluate(() => document.getElementById('napoveda').close());
+      await cekejNa(page, 'anglický režim vypnutý: tlačítko Objevuj', () => /Objevuj/.test(document.querySelector('#objevuj-tlacitko').textContent), null, 10_000);
+      const cz = await page.evaluate(() => document.querySelector('#objevuj-tlacitko').textContent.trim());
+      ocekavej(/Explore/.test(en.objevuj) && en.dlazdice && /Objevuj/.test(cz), `anglický režim a zpět (${JSON.stringify(en)}, ${cz})`);
+
+      // Titulek při přehrávání hymny.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await page.waitForSelector('#info .hymna audio', { timeout: 15_000 });
+      const titulek = await page.evaluate(async () => {
+        const a = document.querySelector('#info .hymna audio');
+        a.dispatchEvent(new Event('play'));
+        const t = document.querySelector('.titulky');
+        const v = { text: t?.textContent, vidno: t && !t.hidden };
+        a.dispatchEvent(new Event('pause'));
+        v.skryto = t?.hidden;
+        return v;
+      });
+      ocekavej(/hymna/i.test(titulek.text || '') && titulek.vidno && titulek.skryto, `titulky ke zvuku (${JSON.stringify(titulek)})`);
+
+      // Zvýraznění slova: text odstavce se rozdělí na věty a slova.
+      const slova = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        const p = document.createElement('p');
+        p.textContent = 'Paříž je hlavní město Francie. Stojí tam Eiffelova věž.';
+        document.body.append(p);
+        m.ctiPrvek(p);
+        const r = { vet: p.querySelectorAll('.veta').length, slov: p.querySelectorAll('.slovo').length };
+        p.remove();
+        return r;
+      });
+      ocekavej(slova.vet === 2 && slova.slov === 9, `čtený text je rozdělený na věty a slova (${JSON.stringify(slova)})`);
+
+      // Hlasové povely.
+      await page.evaluate(() => window.globus.povel('ukaž Německo'));
+      await cekejNa(page, 'povel „ukaž Německo“ otevře kartu', () => /Německo/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      await page.evaluate(() => window.globus.povel('zavři'));
+      ocekavej(await page.evaluate(() => document.getElementById('info').hidden), 'povel „zavři“ zavře kartu');
+      await page.evaluate(() => window.globus.povel('kvíz'));
+      ocekavej(await page.evaluate(() => window.globus.kviz.otevreny), 'povel „kvíz“ otevře kvíz');
+      await page.evaluate(() => window.globus.kviz.zavri());
+      ocekavej(await page.evaluate(() => window.globus.povel('blablabla něco') === false), 'neznámá věta není povel (hledá se)');
+
+      // Vesmír klávesnicí.
+      await page.evaluate(() => window.globus.povel('leť do vesmíru'));
+      await cekejNa(page, 'povel „leť do vesmíru“', () => window.globus.vesmir?.otevreno);
+      await page.waitForTimeout(800);
+      const klav = await page.evaluate(async () => {
+        const v = window.globus.vesmir;
+        v.canvas.focus();
+        const stisk = (key) => document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        stisk('ArrowRight');
+        const prvni = v.vybrane;
+        stisk('ArrowRight');
+        const druhy = v.vybrane;
+        const ohlas = v.ohlas?.textContent;
+        stisk('Escape');
+        await new Promise((ok) => setTimeout(ok, 1500));
+        return { prvni, druhy, ohlas, role: v.canvas.getAttribute('role') };
+      });
+      await cekejNa(page, 'Esc vrátí z vesmíru na Zemi', () => !window.globus.vesmir.otevreno);
+      ocekavej(klav.prvni && klav.druhy && klav.prvni !== klav.druhy && klav.ohlas && klav.role === 'application', `vesmír klávesnicí (${JSON.stringify(klav)})`);
+    }
+
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);

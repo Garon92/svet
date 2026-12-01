@@ -1726,3 +1726,24 @@ dialog.duel::backdrop { background: #0b1424; }
 .kalendar-starty { padding-left: 20px; line-height: 1.5; }
 @media (max-width: 520px) { .kalendar li { grid-template-columns: 1fr; } .kalendar-ikona { display: none; } }
 .skola-filtr { margin: 6px 0 10px; }
+
+/* ------------------------------------------------------------------ čtení a ovládání (dávka 7) */
+.titulky {
+  position: fixed; left: 50%; bottom: calc(var(--okraj) + 70px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30;
+  max-width: min(640px, calc(100vw - 2 * var(--okraj))); margin: 0; padding: 8px 14px; border-radius: 12px; text-align: center;
+  background: rgba(0, 0, 0, 0.82); color: #fff; font-weight: 700; font-size: calc(15px * var(--pismo)); pointer-events: none;
+}
+.slovo.cte-se-slovo { background: rgba(255, 207, 90, 0.55); border-radius: 4px; color: inherit; }
+.jen-ctecka { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vesmir canvas:focus-visible { outline: 3px solid var(--zluta); outline-offset: -3px; }
+/* VELKÁ TISKACÍ PÍSMENA (pro začínající čtenáře) */
+body.velka-pismena .panel, body.velka-pismena dialog, body.velka-pismena .oznameni, body.velka-pismena .stav, body.velka-pismena .titulky { text-transform: uppercase; letter-spacing: 0.02em; }
+body.velka-pismena input, body.velka-pismena textarea, body.velka-pismena kbd, body.velka-pismena [lang]:not([lang|="cs"]) { text-transform: none; }
+/* Režim pro předškoláky: velká tlačítka a obrázky, méně textu */
+body.predskolak .objevuj-dlazdice { min-height: 92px; }
+body.predskolak .objevuj-ikona { font-size: 42px; }
+body.predskolak .objevuj-text small, body.predskolak .vyprava-text small, body.predskolak .napoveda-telo p.poznamka { display: none; }
+body.predskolak #info .fakta > div:nth-child(n+4), body.predskolak #info .wiki, body.predskolak #info .sousede, body.predskolak #info .info-mapy,
+body.predskolak #info .minulost, body.predskolak #info .karta-navic, body.predskolak #info .podnebi, body.predskolak #info .srovnani { display: none; }
+body.predskolak #info .vlajka { width: 96px; height: auto; }
+body.predskolak .kviz-moznost, body.predskolak .tlacitko-start, body.predskolak .tlacitko-sekundarni { min-height: 52px; font-size: calc(17px * var(--pismo)); }

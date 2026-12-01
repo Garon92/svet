@@ -1,0 +1,99 @@
+// Anglický režim na procvičení: ovládání aplikace (tlačítka, nabídky, nadpisy, popisky údajů v kartách)
+// se přepne do angličtiny. Delší texty (články, příběhy) zůstanou česky – jde o to učit se slovíčka,
+// která dítě zná z češtiny. Překládají se jen přesné shody krátkých textů ze slovníku níže.
+const KLIC = 'globus-anglicky';
+export const anglickyRezim = () => { try { return localStorage.getItem(KLIC) === '1'; } catch { return false; } };
+
+export const SLOVNIK = {
+  // Horní lišta a tlačítka
+  'Glóbus': 'Globe', 'Atlas světa česky': 'World atlas', 'Výpravy': 'Trips', 'Škola': 'School', 'Cesta': 'Journey', 'Pas': 'Passport', 'Měřit': 'Measure',
+  'Tisk': 'Print', 'Objevuj': 'Explore', 'Kvíz': 'Quiz', 'Hry': 'Games', 'Vrstvy': 'Layers', 'Otázka dne': 'Question of the day',
+  'Hledat stát, město, řeku…': 'Search a country, city, river…', 'Zavřít': 'Close', 'Zpět': 'Back', '← Zpět': '← Back', '🌍 Zpět': '🌍 Back',
+  'Další': 'Next', 'Další otázka →': 'Next question →', 'Ukázat výsledek': 'Show result', 'Hrát znovu': 'Play again', 'Začít kvíz': 'Start quiz',
+  'Změnit nastavení': 'Change settings', 'Nevím – ukaž mi to': "I don't know – show me", 'Přeskočit': 'Skip', 'Hotovo': 'Done', '✓ Hotovo': '✓ Done',
+  // Objevuj – skupiny
+  '🧭 Cestuj a poznávej': '🧭 Travel and discover', '⏳ Cestuj časem': '⏳ Travel in time', '🪐 Vesmír': '🪐 Space',
+  '🌋 Živá Země a příroda': '🌋 Living Earth and nature', '🎓 Uč se a hraj': '🎓 Learn and play', '🛂 Moje': '🛂 Mine',
+  'Všechno, co tu jde dělat. Klepni a jde se na to.': 'Everything you can do here. Tap to start.',
+  // Objevuj – dlaždice
+  'Výpravy s průvodcem': 'Guided trips', 'Letíme do…': "Let's fly to…", 'Kde jsem?': 'Where am I?', 'Náhodný stát': 'Random country',
+  'Města ve 3D': 'Cities in 3D', 'Letový provoz': 'Air traffic', 'Kompas': 'Compass', 'Mapy minulosti': 'Maps of the past', 'Pravěká Země': 'Prehistoric Earth',
+  'Den a noc': 'Day and night', 'Časová osa Země': 'Timeline of the Earth', 'Dřív a dnes': 'Then and now', 'Do vesmíru': 'Into space',
+  'Hvězdy a galaxie': 'Stars and galaxies', 'Noční obloha dalekohledem': 'Night sky in a telescope', 'Dnes večer na obloze': 'Tonight in the sky',
+  'Cesta světlem': 'Journey of light', 'Jak velké to je?': 'How big is it?', 'Vesmírný kvíz': 'Space quiz', 'Lidé ve vesmíru': 'People in space',
+  'Slunce zblízka': 'The Sun up close', 'Měsíc': 'The Moon', 'Mars': 'Mars', 'Sluneční soustava': 'Solar system', 'Vesmírná stanice ISS': 'Space station ISS',
+  'Vesmírný kalendář': 'Space calendar', 'Zemětřesení': 'Earthquakes', 'Počasí teď': 'Weather now', 'Vítr teď': 'Wind now', 'Srážkový radar': 'Rain radar',
+  'Stěhování zvířat': 'Animal migration', 'Pusť kapku': 'Drop of water', 'Rádia světa': 'World radios', 'Přírodní krajiny': 'Natural landscapes',
+  'Zvířata světa': 'Animals of the world', 'Ohrožená zvířata': 'Endangered animals', 'Hudební nástroje světa': 'Musical instruments of the world',
+  'Památky UNESCO': 'UNESCO sites', 'Hrady a zámky': 'Castles and chateaux', 'Jídla světa': 'Food of the world', 'Pověsti a báje': 'Legends and myths',
+  'Vynálezy': 'Inventions', 'Jeskyně a rozhledny Česka': 'Caves and lookout towers of Czechia', 'Slovníček': 'Glossary', 'Proč máme roční období?': 'Why do we have seasons?',
+  'Rychlé prsty': 'Quick fingers', 'Hledačka': 'Treasure hunt', 'Odkud hraje tohle rádio?': 'Where is this radio from?', 'Kde žije zvíře?': 'Where does it live?',
+  'Obrysy řek, ostrovů a hor': 'Shapes of rivers, islands and mountains', 'Hra na cestovatele': 'Traveller game', 'Přistaň s raketou': 'Land the rocket',
+  'Souboj dvou hráčů': 'Two-player duel', 'Souboj o mapu na dvou iPadech': 'Map battle on two iPads', 'Rodinný turnaj': 'Family tournament',
+  'Souboj o mapu': 'Map battle', 'Otázka dne ': 'Question of the day', 'Cestovatelský pas': 'Travel passport', 'Tisk a mapy': 'Print and maps', 'Měření': 'Measuring',
+  'Kde jsme byli': 'Where we have been', 'Kreslení po glóbu': 'Drawing on the globe', 'Nápověda a nastavení': 'Help and settings',
+  'Mořské dno a hory v řezu': 'Sea floor and mountains in profile', 'Slavné sopky a zemětřesení': 'Famous volcanoes and earthquakes',
+  // Karta státu – popisky údajů
+  'Stát': 'Country', 'Hlavní město': 'Capital city', 'Hlavní města': 'Capital cities', 'Obyvatelé': 'Population', 'Rozloha': 'Area', 'Jazyky': 'Languages',
+  'Jazyk': 'Language', 'Měna': 'Currency', 'Nejvyšší hora': 'Highest mountain', 'Místní čas': 'Local time', 'Světadíl': 'Continent', 'Moře': 'Sea',
+  'Hustota zalidnění': 'Population density', 'Od Prahy': 'From Prague', 'Teď je tu': 'Season now', 'Anglicky': 'In English', 'Typické jídlo': 'Typical food',
+  'Svátek': 'Holiday', '📏 Porovnat velikost': '📏 Compare size', '⚖️ Porovnat s…': '⚖️ Compare with…', '🖨️ Vytisknout kartu': '🖨️ Print card',
+  '✈️ Letíme sem': "✈️ Let's fly here", '🔍 Přiblížit': '🔍 Zoom in',
+  // Kvíz
+  'Kvíz · slepá mapa': 'Quiz · blank map', 'Co si procvičíme?': 'What shall we practise?', 'Svět': 'World', 'Česko': 'Czechia', 'Jak': 'How',
+  'Oblast': 'Region', 'Obtížnost': 'Difficulty', 'Otázky': 'Questions', 'Kolik vás hraje?': 'How many players?', 'Jen já': 'Just me',
+  'Najdi na mapě': 'Find on the map', 'Poznej': 'Recognise', 'Kde to je?': 'Where is it?', 'Státy': 'Countries', 'Hlavní města ': 'Capital cities',
+  'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
+  'Paráda!': 'Great!', 'Přesně tak!': 'Exactly!', 'Skvělé!': 'Brilliant!', 'Bezva!': 'Cool!',
+  // Vrstvy a nastavení
+  'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Co je nového': "What's new",
+};
+const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
+const ATRIBUTY = ['aria-label', 'title', 'placeholder'];
+let pozorovatel = null;
+
+function prelozText(t, slovnik) {
+  const s = t.trim();
+  if (!s || !slovnik[s]) return null;
+  return t.replace(s, slovnik[s]);
+}
+
+function preloz(koren, slovnik) {
+  const chodec = document.createTreeWalker(koren, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement?.closest('script, style, textarea, input, [contenteditable], .maplibregl-map canvas') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  const uzly = [];
+  while (chodec.nextNode()) uzly.push(chodec.currentNode);
+  for (const n of uzly) {
+    const novy = prelozText(n.textContent, slovnik);
+    if (novy != null) n.textContent = novy;
+  }
+  for (const el of koren.querySelectorAll?.(ATRIBUTY.map((a) => `[${a}]`).join(',')) || []) {
+    for (const a of ATRIBUTY) {
+      const v = el.getAttribute(a);
+      const novy = v && prelozText(v, slovnik);
+      if (novy != null) el.setAttribute(a, novy);
+    }
+  }
+}
+
+export function nastavAnglicky(zap) {
+  try { localStorage.setItem(KLIC, zap ? '1' : '0'); } catch { /* soukromé okno */ }
+  pouzij(zap);
+}
+
+/** Přepne ovládání do angličtiny (a sleduje, co se na stránce objeví nového). */
+export function pouzij(zap = anglickyRezim()) {
+  document.documentElement.classList.toggle('anglicky-rezim', zap);
+  pozorovatel?.disconnect();
+  pozorovatel = null;
+  preloz(document.body, zap ? SLOVNIK : OBRACENE);
+  if (!zap) return;
+  pozorovatel = new MutationObserver((zmeny) => {
+    pozorovatel.disconnect();
+    for (const z of zmeny) for (const n of z.addedNodes) if (n.nodeType === 1) preloz(n, SLOVNIK);
+      else if (n.nodeType === 3 && n.parentElement) preloz(n.parentElement, SLOVNIK);
+    pozorovatel.observe(document.body, { childList: true, subtree: true });
+  });
+  pozorovatel.observe(document.body, { childList: true, subtree: true });
+}
