@@ -1,9 +1,11 @@
 // Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
 // a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
-import { h } from './dom.js?v=50ecc627';
+import { h } from './dom.js?v=545540dd';
 
 const KLIC = 'globus-avatar';
 export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];
+// Odměny za objevené státy (razítka v pasu): další postavičky se odemknou po 10, 25, 50… státech.
+export const ODMENY = [[10, '🤠', 'Kovboj'], [25, '🧙', 'Kouzelník'], [50, '🦸', 'Superhrdina'], [75, '🧑‍✈️', 'Pilot'], [100, '🐲', 'Drak'], [150, '👑', 'Král cestovatelů']];
 export const nastaveni = () => { try { return { ikona: '🧒', zap: false, ...JSON.parse(localStorage.getItem(KLIC) || '{}') }; } catch { return { ikona: '🧒', zap: false }; } };
 const uloz = (n) => { try { localStorage.setItem(KLIC, JSON.stringify(n)); } catch { /* soukromé okno */ } };
 
@@ -68,7 +70,7 @@ export function vytvorAvatar(api) {
 }
 
 /** Okno s výběrem postavičky a vypínačem. */
-export function otevriVyber({ avatar, onZap }) {
+export function otevriVyber({ avatar, onZap, objeveno = 0 }) {
   let d = document.getElementById('avatar-vyber');
   if (!d) {
     d = h('dialog', { id: 'avatar-vyber', class: 'dialog dialog-nastroj', 'aria-labelledby': 'avatar-nadpis' });
@@ -86,6 +88,13 @@ export function otevriVyber({ avatar, onZap }) {
           type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik),
           onclick: () => { avatar.zmenIkonu(ik); vykresli(); },
         }, ik))),
+        h('h3', { class: 'avatar-odmeny-nadpis' }, `🏅 Za objevené státy (máš ${objeveno})`),
+        h('div', { class: 'avatar-ikony avatar-odmeny' }, ...ODMENY.map(([pocet, ik, nazev]) => (objeveno >= pocet
+          ? h('button', {
+            type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik), title: nazev,
+            onclick: () => { avatar.zmenIkonu(ik); vykresli(); },
+          }, ik)
+          : h('span', { class: 'avatar-ikona zamcena', title: `${nazev} – odemkne se za ${pocet} objevených států` }, h('span', { 'aria-hidden': 'true' }, '🔒'), h('small', {}, String(pocet)))))),
         h('label', { class: 'napoveda-prepinac' },
           h('input', { type: 'checkbox', checked: n.zap, onchange: (e) => { onZap(e.target.checked); vykresli(); } }),
           h('span', {}, 'Ukazovat cestovatele na glóbu'))));

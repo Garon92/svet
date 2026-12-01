@@ -232,7 +232,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   průměry 2001–2025 z NASA POWER). Se zapnutou tematickou mapou ukáže karta státu, do které barvy stát patří.
 - **🎉 Pro radost** (Objevuj): 🧩 hádanka dne, 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
   💰 tajný poklad týdne (teplo/zima, 12 pokusů), 🦜 papoušek Kuba s tipy, 🏳️ album vlajek za objevené státy, 🏡 počasí doma
-  (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu). Při načítání glóbu zajímavost,
+  (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu; za 10, 25, 50, 75, 100 a 150 objevených států
+  se odemknou další postavičky). Při načítání glóbu zajímavost,
   za nové razítko konfety a medaile 🥇 **Na všech světadílech**.
 - **Technika:** glóbus se otevře **tam, kde dítě minule skončilo** (30 dní; odkaz s pohledem má přednost), moduly ze startu
   se stahují souběžně (`<link rel="modulepreload">` doplňuje `tools/verze.py`) a spojení na satelitní dlaždice se otevře předem,

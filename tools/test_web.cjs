@@ -3954,6 +3954,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Můj cestovatel: vybrat lišku, zapnout, přeletí do Japonska.
       await radost('Můj cestovatel na glóbu');
       await page.waitForSelector('dialog#avatar-vyber[open] .avatar-ikona', { timeout: 30_000 });
+      // Odměny za objevené státy: odemčené jsou ty, na které má dítě razítek, ostatní mají zámek.
+      const odmeny = await page.evaluate(() => {
+        const pocet = Object.keys(window.globus.pas.d.staty || {}).length;
+        const prahy = [10, 25, 50, 75, 100, 150];
+        return {
+          pocet, odemcene: document.querySelectorAll('#avatar-vyber .avatar-odmeny button.avatar-ikona').length,
+          zamcene: document.querySelectorAll('#avatar-vyber .avatar-odmeny .avatar-ikona.zamcena').length, cekam: prahy.filter((p) => pocet >= p).length,
+        };
+      });
+      ocekavej(odmeny.odemcene === odmeny.cekam && odmeny.odemcene + odmeny.zamcene === 6, `cestovatel: odměny za objevené státy (${JSON.stringify(odmeny)})`);
       await page.evaluate(() => {
         [...document.querySelectorAll('#avatar-vyber .avatar-ikona')].find((b) => b.textContent === '🦊').click();
         document.querySelector('#avatar-vyber input[type=checkbox]').click();

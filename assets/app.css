@@ -1029,6 +1029,9 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .napoveda-pismo-volby { display: flex; gap: 6px; margin: 2px 0 8px; }
 .napoveda-pismo-volby .stitek:nth-child(2) { font-size: calc(15px * var(--pismo)); }
 .napoveda-pismo-volby .stitek:nth-child(3) { font-size: calc(17px * var(--pismo)); }
+.avatar-odmeny-nadpis { margin: 14px 0 6px; font-size: calc(14px * var(--pismo)); }
+.avatar-ikona.zamcena { display: grid; place-items: center; opacity: 0.55; cursor: default; font-size: 16px; line-height: 1.1; }
+.avatar-ikona.zamcena small { font-size: 11px; font-weight: 700; }
 .navod-tipy-nadpis { grid-column: 1 / -1; margin: 14px 0 2px; }
 .vyprava-mapka { flex: none; width: 64px; height: 40px; margin-left: auto; color: var(--akcent); opacity: 0.85; }
 .vyprava-pokracovat { width: 100%; margin: 4px 0 10px; }
