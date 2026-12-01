@@ -3276,7 +3276,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }, nazev);
         if (nasel === 'zapnuto') { await page.evaluate(() => document.getElementById('objevuj').close()); continue; }
         if (!nasel) { nic.push(`${klic} (dlaždice chybí)`); continue; }
-        const odezva = await page.waitForFunction(() => {
+        const odezvaDlazdice = (timeout) => page.waitForFunction(() => {
           const m = window.globus.map;
           const p = window.__pred;
           const st = document.getElementById('stav');
@@ -3287,7 +3287,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
             // Vrstva se na pomalém stroji kreslí dlouho – stačí, že se zaškrtla nebo objevila v legendě.
             || document.querySelectorAll('#vrstvy input[type=checkbox]:checked').length !== p.zaskrtnute
             || (document.getElementById('legenda-mapy')?.textContent || '') !== p.legenda;
-        }, null, { timeout: 20_000, polling: 100 }).then(() => true).catch(() => false);
+        }, null, { timeout, polling: 100 }).then(() => true).catch(() => false);
+        // Vrstvy z modulů (sopky, koruna, jezera…) se na vytíženém GitHubu načítají i přes 20 s – dát jim ještě chvíli.
+        let odezva = await odezvaDlazdice(20_000);
+        if (!odezva) {
+          console.log(`  (dlaždice ${klic} dlouho bez odezvy – čekám déle)`);
+          odezva = await odezvaDlazdice(30_000);
+        }
         if (!odezva) nic.push(klic);
         proklikano += 1;
         await page.evaluate(() => { if (window.globus.kviz.otevreny) window.globus.kviz.zavri(); });
