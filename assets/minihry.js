@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
-// Osmisměrka, Seřaď státy podle velikosti a Odhadni vzdálenost. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=4f7d18dd';
-import { mluv } from './hlas.js?v=4f7d18dd';
-import { oslava, zvuk } from './efekty.js?v=4f7d18dd';
+// Osmisměrka, Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=f8c6b143';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=f8c6b143';
+import { oslava, zvuk } from './efekty.js?v=f8c6b143';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -83,6 +83,104 @@ export function vysNiz({ info }) {
     okno.dataset.vlastnost = vl;
   };
   kolo();
+}
+
+// ------------------------------------------------------------------ Kdo jsem? (stát podle nápověd)
+// Pět kol; v každém přibývají nápovědy od nejtěžší (světadíl a počet lidí) po vlajku. Čím dřív dítě stát
+// pozná, tím víc bodů (5 → 1). Špatná odpověď odkryje další nápovědu.
+const SVETADIL = {
+  evropa: 'v Evropě', asie: 'v Asii', afrika: 'v Africe', severni_amerika: 'v Severní Americe', jizni_amerika: 'v Jižní Americe', oceanie: 'v Austrálii a Oceánii',
+};
+const lidi = (n) => (n >= 1e6 ? `asi ${cislo.format(Math.round(n / 1e5) / 10)} milionu lidí` : `asi ${cislo.format(Math.round(n / 1e3) * 1000)} lidí`);
+function napovedyStatu(s, info) {
+  const n = [`🌍 Ležím ${SVETADIL[s.kont] || 'na Zemi'} a žije tu ${lidi(s.obyvatel)}.`];
+  if (s.vrchol?.nazev) n.push(`⛰️ Moje nejvyšší hora je ${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}.`);
+  else n.push(`📏 Mám rozlohu ${cislo.format(Math.round(s.rozloha || 0))} km².`);
+  const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
+  n.push(sousede.length ? `🤝 Sousedím se ${sousede.length > 3 ? `státy ${zamichej(sousede).slice(0, 3).join(', ')} a dalšími` : `státy ${sousede.join(', ')}`}.`
+    : '🌊 Po souši nesousedím s nikým – všude kolem je moře.');
+  n.push(`💬 Mluví se tu ${s.jazyky?.[0] ? s.jazyky.slice(0, 2).join(' a ') : 'mnoha jazyky'} a platí se ${s.meny?.[0] || 'vlastní měnou'}.`);
+  n.push(`🏙️ Moje hlavní město začíná na ${s.mesta[0][0]}…`);
+  return n;
+}
+export function kdoJsem({ info }) {
+  const g = ++generace;
+  const pool = staty(info, 2e6).filter((s) => s.mesta?.[0] && SVETADIL[s.kont] && s.jazyky?.length);
+  const KOL = 5;
+  let kolo = 0;
+  let body = 0;
+  let nejlepsi = Number((() => { try { return localStorage.getItem('globus-kdojsem'); } catch { return 0; } })()) || 0;
+  const hraj = () => {
+    if (g !== generace) return;
+    kolo += 1;
+    const cil = nahodne(pool);
+    const napovedy = napovedyStatu(cil, info);
+    // Možnosti ze stejného světadílu – první nápověda pak nic nevyřadí a hádá se podle dalších.
+    const jine = zamichej(pool.filter((s) => s.kont === cil.kont && s.id !== cil.id)).slice(0, 3);
+    const moznosti = zamichej([cil, ...(jine.length === 3 ? jine : zamichej(pool.filter((s) => s.id !== cil.id)).slice(0, 3))]);
+    let odkryto = 1;
+    let konec = false;
+    const seznam = h('ol', { class: 'kdojsem-napovedy' });
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const dalsi = h('button', { type: 'button', class: 'tlacitko-sekundarni kdojsem-dalsi', onclick: () => odkryj() }, '💡 Další nápověda');
+    const vlajkaCile = h('p', { class: 'kdojsem-vlajka', hidden: true }, vlajka(cil));
+    const ukaz = () => {
+      seznam.replaceChildren(...napovedy.slice(0, odkryto).map((t) => h('li', {}, t, tlacitkoHlas(h, t))));
+      // Poslední nápověda je vlajka (za 1 bod).
+      vlajkaCile.hidden = odkryto <= napovedy.length;
+      dalsi.hidden = konec || odkryto > napovedy.length;
+      dalsi.textContent = odkryto === napovedy.length ? '🏳️ Ukaž vlajku' : '💡 Další nápověda';
+      if (ctiNahlas() && odkryto <= napovedy.length) mluv(napovedy[odkryto - 1]);
+    };
+    const odkryj = () => {
+      if (konec) return;
+      odkryto += 1;
+      if (odkryto > napovedy.length + 1) return vyhodnot(null);
+      ukaz();
+      return undefined;
+    };
+    const vyhodnot = (tl) => {
+      if (tl && tl.dataset.id !== cil.id) {
+        zvuk('chyba');
+        tl.disabled = true;
+        tl.classList.add('spatne');
+        zprava.textContent = '❌ To nejsem já – tady je další nápověda.';
+        if (odkryto <= napovedy.length) { odkryto += 1; ukaz(); return; }
+      }
+      konec = true;
+      const ok = !!tl && tl.dataset.id === cil.id;
+      const ziskano = ok ? Math.max(1, napovedy.length + 2 - odkryto) : 0;
+      body += ziskano;
+      for (const b of okno.querySelectorAll('.kdojsem-moznost')) {
+        b.disabled = true;
+        if (b.dataset.id === cil.id) b.classList.add('ok');
+      }
+      vlajkaCile.hidden = false;
+      dalsi.hidden = true;
+      if (ok) zvuk('ok');
+      const posledni = kolo >= KOL;
+      zprava.replaceChildren(ok ? `✅ Ano, jsem ${cil.name}! +${ziskano} ${ziskano === 1 ? 'bod' : ziskano < 5 ? 'body' : 'bodů'}.` : `Byl jsem ${cil.name}.`, ' ',
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? vysledek() : hraj()) }, posledni ? 'Ukázat výsledek' : 'Další stát →'));
+    };
+    obrazovka('🕵️ Kdo jsem?', `Hádej stát podle nápověd – čím dřív, tím víc bodů. Kolo ${kolo} z ${KOL} · ${body} b.`,
+      seznam, vlajkaCile, dalsi,
+      h('div', { class: 'kviz-moznosti kdojsem-moznosti' }, ...moznosti.map((s) => h('button', {
+        type: 'button', class: 'kviz-moznost kdojsem-moznost', 'data-id': s.id, onclick: (e) => vyhodnot(e.currentTarget),
+      }, s.name))),
+      zprava);
+    okno.dataset.cil = cil.id;
+    ukaz();
+  };
+  const vysledek = () => {
+    const max = KOL * 6;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; try { localStorage.setItem('globus-kdojsem', String(body)); } catch { /* nic */ } }
+    if (body >= KOL * 4) oslava();
+    obrazovka('🕵️ Kdo jsem?', `Hotovo – ${body} z ${max} bodů.`,
+      h('p', { class: 'minihra-otazka' }, `${body >= KOL * 4 ? '🏆 Jsi detektiv zeměpisu!' : body >= KOL * 2 ? '👍 Pěkné pátrání!' : 'Příště to půjde líp!'}${novy && body ? ' Nový rekord! 🎉' : ` Rekord: ${nejlepsi}.`}`),
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoJsem({ info }) }, 'Hrát znovu')));
+  };
+  hraj();
 }
 
 // ------------------------------------------------------------------ Co je dál na sever?

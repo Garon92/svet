@@ -170,6 +170,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **Kvarteto** – karetní hra proti hodnému nebo chytrému počítači: státy (rozloha, obyvatelé, hustota, hory, sousedé),
     🪐 planety (průměr, vzdálenost od Slunce, měsíce, teplota, délka roku) nebo 🦖 dinosauři (délka, hmotnost, stáří) –
     pod kartami je vysvětlené, co která vlastnost znamená; pexeso má i sady planety, dinosauři, kraj + krajské město a hrady s fotkou,
+  - **🕵️ Kdo jsem?** – stát o sobě prozrazuje nápovědy (světadíl a počet lidí, nejvyšší hora, sousedé, jazyk a měna,
+    první písmeno hlavního města a nakonec vlajka); čím dřív ho dítě pozná, tím víc bodů, 5 kol, rekord v zařízení.
   - **📻 Odkud hraje tohle rádio?** – zazní živé vysílání a hádá se stát (5 kol, rádio, které nehraje, se tiše vymění),
   - **🔎 Hledačka** – najdi na glóbu nejvyšší horu, největší poušť, Nil nebo rovník bez názvů na mapě; glóbus říká
     „teplo – zima“ a po třech pokusech napoví světadíl,
@@ -357,7 +359,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Úkol odkazem má na konci **„📤 Poslat výsledek“** – učitel nebo rodič z odkazu uvidí, kolik dítě mělo správně a co se nepovedlo.
   Dál tu jsou: **👧👦 profily dětí** (každé dítě má svůj pas, deník, sérii, kvízy a hry; přepnutí jedním klepnutím,
   jména zůstanou jen v zařízení), **🔒 rodičovský zámek** (PIN na nastavení a „Pro rodiče“ – po třech špatných pokusech
-  se čeká 30 s, pak déle –, vypnutí věcí z internetu –
+  se čeká 30 s, pak déle –, volba „nepouštět odkazy ven“ (Wikipedie, Mapy.cz, weby rádií se neotevřou), vypnutí věcí z internetu –
   rádia, fotky, Wikipedie, starty raket, hra na dvou iPadech), **⏸️ připomenutí přestávky** po 20–60 minutách
   (s nápadem na protažení), **🙈 skrytí témat** (zemětřesení a katastrofy, strašidelné pověsti, ohrožená zvířata,
   války a dobývání), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
@@ -377,7 +379,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
-  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání. Hledání mají i **Vrstvy**
+  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku. Hledání mají i **Vrstvy**
   („sopky“, „vítr“) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,

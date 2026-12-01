@@ -1,9 +1,9 @@
 // Vesmírné hraní a nástroje (druhá stovka): kolik bys vážil a kolik by ti bylo let na jiných planetách,
 // jak daleko jsou sondy Voyager právě teď, kdo je teď ve vesmíru, deník pozorování oblohy, měřítko vesmíru
 // (kdyby Slunce byl míč), seřaď planety, proč je příliv a odliv, sluneční hodiny a vesmírné rekordy.
-import { h } from './dom.js?v=4f7d18dd';
-import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=4f7d18dd';
-import { oslava, zvuk } from './efekty.js?v=4f7d18dd';
+import { h } from './dom.js?v=f8c6b143';
+import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=f8c6b143';
+import { oslava, zvuk } from './efekty.js?v=f8c6b143';
 
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 const cele = new Intl.NumberFormat('cs-CZ');

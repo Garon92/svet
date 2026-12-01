@@ -368,6 +368,9 @@ body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.4
 }
 .kviz-moznost:hover:not(:disabled) { border-color: var(--zluta); }
 .kviz-moznost:disabled { cursor: default; opacity: 0.7; }
+.kdojsem-napovedy { margin: 6px 0 10px; padding-left: 22px; display: grid; gap: 6px; font-size: calc(15px * var(--pismo)); }
+.kdojsem-vlajka img.vlajka { width: 96px; height: auto; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4); }
+.kdojsem-dalsi { margin-bottom: 8px; }
 .kviz-moznost.vyrazena { opacity: 0.22; text-decoration: line-through; }
 .kviz-moznost.ok { background: rgba(47, 191, 99, 0.25); border-color: var(--zelena); opacity: 1; }
 .kviz-moznost.spatne { background: rgba(255, 90, 74, 0.22); border-color: var(--cervena); opacity: 1; }
@@ -949,6 +952,8 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 
 /* Výsledky hledání s ikonkou nebo vlajkou. */
 .vysledky li { display: flex; align-items: center; gap: 8px; }
+.vysledek-smazat { flex: none; margin-left: 4px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--text-tlumeny); font-size: 13px; }
+.vysledek-smazat:hover { background: var(--panel-svetly); color: var(--text); }
 .vysledky li .ikona { flex: none; width: 24px; display: grid; place-items: center; font-size: calc(16px * var(--pismo)); line-height: 1; }
 .vysledky li .ikona img { width: 24px; height: auto; max-height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 .vysledky li .nazev { flex: 1; min-width: 0; }

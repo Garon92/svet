@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=4f7d18dd';
+import { dataUrl } from './styl.js?v=f8c6b143';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -630,6 +630,12 @@ export class Hledani {
     this.nastavRadky(radky, -1);
   }
 
+  zapomen(e) {
+    const seznam = nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh));
+    try { localStorage.setItem(NEDAVNE, JSON.stringify(seznam)); } catch { /* soukromé okno */ }
+    this.nabidka(true);
+  }
+
   zapamatuj(e) {
     const ulozit = { name: e.name, druh: e.druh, lng: e.lng, lat: e.lat };
     if (['osm', 'souradnice'].includes(e.druh)) Object.assign(ulozit, { popis: e.popis, stat: e.stat, bbox: e.bbox, adresa: e.adresa });
@@ -731,6 +737,20 @@ export class Hledani {
         d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
       }
       li.append(ikona, n, d);
+      // V nabídce naposledy hledaných jde položku ✕ smazat (třeba omylem hledané slovo).
+      if (this.rezimNabidky && r.e && r.e !== NAHODA) {
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'vysledek-smazat';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', `Smazat z naposledy hledaných: ${r.e.name}`);
+        x.addEventListener('mousedown', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.zapomen(r.e);
+        });
+        li.append(x);
+      }
       li.addEventListener('mousedown', (ev) => {
         ev.preventDefault();
         this.vyber(i);

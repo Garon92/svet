@@ -345,6 +345,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#kviz-tlacitko');
     await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 30_000 });
     // Kolik otázek: rychlovka = 5 (pak zpátky na normální počet, ať další kroky počítají s 10).
+    const poradiPoctu = await page.evaluate(() => [...document.querySelectorAll('#kviz .kviz-volby-pocet .kviz-volba')].map((b) => b.textContent.split(' ')[0]).join(','));
+    ocekavej(poradiPoctu === '5,10,20,∞', `kvíz: volby počtu otázek popořadě (${poradiPoctu})`);
     await klikni(page, '#kviz .kviz-volby-pocet .kviz-volba:has-text("5 – rychlovka")');
     await klikni(page, '#kviz .tlacitko-start');
     await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
@@ -1119,6 +1121,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await page.evaluate(() => document.getElementById('hledat').blur());
       ocekavej(smazat.pred && smazat.prazdne && smazat.schovane, `✕ v hledání (${JSON.stringify(smazat)})`);
+      // Naposledy hledané: ✕ u položky ji z nabídky i z paměti smaže.
+      const hledanoPred = await page.evaluate(() => {
+        const v = localStorage.getItem('globus-hledano');
+        localStorage.setItem('globus-hledano', JSON.stringify([{ name: 'Francie', druh: 'stat' }, { name: 'Japonsko', druh: 'stat' }]));
+        return v;
+      });
+      await page.focus('#hledat');
+      await page.waitForSelector('#vysledky .vysledek-smazat', { timeout: 30_000 });
+      const zapomenout = await page.evaluate(async (pred) => {
+        const x = document.querySelector('#vysledky .vysledek-smazat');
+        const jmeno = x.closest('li').querySelector('.nazev').textContent;
+        x.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 300));
+        const v = { jmeno, zbyva: JSON.parse(localStorage.getItem('globus-hledano')).map((n) => n.name), vNabidce: [...document.querySelectorAll('#vysledky .nazev')].map((n) => n.textContent) };
+        document.getElementById('hledat').blur();
+        if (pred) localStorage.setItem('globus-hledano', pred); else localStorage.removeItem('globus-hledano');
+        return v;
+      }, hledanoPred);
+      ocekavej(zapomenout.zbyva.length === 1 && !zapomenout.zbyva.includes(zapomenout.jmeno) && !zapomenout.vNabidce.includes(zapomenout.jmeno),
+        `naposledy hledané: ✕ smaže položku (${JSON.stringify(zapomenout)})`);
       // Jezera a nádrže (plochy) a Největší jezera (ikonky) jsou dvě různé vrstvy.
       const jezera = await page.evaluate(() => {
         const cb = document.getElementById('vrstva-jezera');
@@ -2368,6 +2390,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       zamek.vynulovano = await page.evaluate(() => localStorage.getItem('globus-zamek-pokusy') === null);
       await page.evaluate(() => { localStorage.removeItem('globus-zamek'); document.getElementById('napoveda').close(); });
       ocekavej(!zamek.radia && zamek.zamceno && zamek.zablokovano && zamek.vynulovano, `rodičovský zámek (${JSON.stringify(zamek)})`);
+      // Zámek „Nepouštět odkazy ven“: odkaz na Wikipedii se neotevře, jen se ukáže oznámení.
+      const stranekPred = page.context().pages().length;
+      const zruseno = await page.evaluate(() => {
+        window.__m.ulozZamek({ bezOdkazu: true });
+        const a = Object.assign(document.createElement('a'), { href: 'https://cs.wikipedia.org/wiki/Gl%C3%B3bus', target: '_blank', rel: 'noopener', textContent: 'test' });
+        document.body.append(a);
+        const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+        a.dispatchEvent(ev);
+        a.remove();
+        window.__m.ulozZamek({});
+        return ev.defaultPrevented;
+      });
+      await cekejNa(page, 'oznámení o vypnutých odkazech', () => /Odkazy ven jsou vypnuté/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
+      ocekavej(zruseno && page.context().pages().length === stranekPred, `zámek: odkazy ven vypnuté (${zruseno}, ${stranekPred} → ${page.context().pages().length} stránek)`);
 
       // Přestávka, soukromí a nahlášení chyby.
       await modul('rodice-nastroje.js');
@@ -2608,6 +2644,33 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return document.querySelector('#minihry .kviz-zprava').textContent;
       });
       ocekavej(/Správně/.test(vys), `výš nebo níž (${vys})`);
+
+      // Kdo jsem?: jedna nápověda, špatná odpověď odkryje další (pak 5 b.), napoprvé 6 b.; po 5 kolech 29 z 30.
+      await objevuj11('Kdo jsem?');
+      await page.waitForSelector('dialog#minihry[open] .kdojsem-moznost', { timeout: 30_000 });
+      const kdo = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const d = document.getElementById('minihry');
+        const v = { napovedy: d.querySelectorAll('.kdojsem-napovedy li').length, moznosti: d.querySelectorAll('.kdojsem-moznost').length };
+        const spatna = [...d.querySelectorAll('.kdojsem-moznost')].find((b) => b.dataset.id !== d.dataset.cil);
+        spatna.click();
+        v.poChybe = d.querySelectorAll('.kdojsem-napovedy li').length;
+        d.querySelector(`.kdojsem-moznost[data-id="${d.dataset.cil}"]`).click();
+        v.zprava = d.querySelector('.kviz-zprava').textContent;
+        for (let i = 0; i < 4; i += 1) {
+          [...d.querySelectorAll('.kviz-zprava .tlacitko-start')].pop().click();
+          await cekej(20);
+          d.querySelector(`.kdojsem-moznost[data-id="${d.dataset.cil}"]`).click();
+        }
+        [...d.querySelectorAll('.kviz-zprava .tlacitko-start')].pop().click();
+        v.vysledek = d.querySelector('.dialog-hlava p')?.textContent;
+        v.rekord = localStorage.getItem('globus-kdojsem');
+        localStorage.removeItem('globus-kdojsem');
+        d.close();
+        return v;
+      });
+      ocekavej(kdo.napovedy === 1 && kdo.moznosti === 4 && kdo.poChybe === 2 && /\+5 bodů/.test(kdo.zprava) && /Hotovo – 29 z 30/.test(kdo.vysledek || '') && kdo.rekord === '29',
+        `Kdo jsem? (${JSON.stringify(kdo)})`);
 
       await objevuj11('Co je dál na sever?');
       await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 30_000 });

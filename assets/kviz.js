@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=4f7d18dd';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4f7d18dd';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=4f7d18dd';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4f7d18dd';
-import { souradniceText } from './styl.js?v=4f7d18dd';
-import { oslava, zvuk } from './efekty.js?v=4f7d18dd';
-import { SVATKY, datumSvatku } from './kultura.js?v=4f7d18dd';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4f7d18dd';
+import { h } from './dom.js?v=f8c6b143';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f8c6b143';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=f8c6b143';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f8c6b143';
+import { souradniceText } from './styl.js?v=f8c6b143';
+import { oslava, zvuk } from './efekty.js?v=f8c6b143';
+import { SVATKY, datumSvatku } from './kultura.js?v=f8c6b143';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f8c6b143';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -469,7 +469,7 @@ export class Kviz {
     const bezSite = this.tema.online && !navigator.onLine
       ? h('p', { class: 'poznamka kviz-varovani' }, '📶 Tohle téma potřebuje internet (fotky a nahrávky se stahují). Bez něj vyber jiné.') : null;
     const chybyPocet = Object.keys(this.chybyDb[n.tema] || {}).length;
-    n.pocet ||= 'normal';
+    n.pocet = { 5: 'pet', 20: 'dvacet' }[n.pocet] || n.pocet || 'normal';
     // „∞ do první chyby“ je jen pro jednoho hráče.
     if (n.pocet === 'nekonecno' && this.pocetHracu() > 1) n.pocet = 'normal';
     // Rychlé prsty běží na minutu – počet otázek tam nehraje roli.
@@ -493,8 +493,9 @@ export class Kviz {
       this.rezim === 'najdi' && RYCHLE.has(n.tema) ? h('h3', {}, 'Na čas') : null,
       this.rezim === 'najdi' && RYCHLE.has(n.tema) ? volba('casovka', { ne: 'Bez času', ano: '⏱ Rychlé prsty – kolik najdeš za minutu' }) : null,
       sCasovkou ? null : h('h3', {}, 'Kolik otázek'),
+      // Klíče nesmí být čísla – ta by objekt seřadil dopředu (5, 20, normálně…).
       sCasovkou ? null : volba('pocet', {
-        5: '5 – rychlovka', normal: `${this.tema.pocet || POCET_OTAZEK} – normálně`, 20: '20 – dlouhý kvíz',
+        pet: '5 – rychlovka', normal: `${this.tema.pocet || POCET_OTAZEK} – normálně`, dvacet: '20 – dlouhý kvíz',
         ...(this.pocetHracu() === 1 ? { nekonecno: '∞ do první chyby' } : {}),
       }),
       chybyPocet ? h('h3', {}, 'Otázky') : null,
@@ -1352,7 +1353,7 @@ export class Kviz {
   // Kolik otázek: volba 5 / normálně / 20 (normálně = podle tématu, většinou 10).
   pocetOtazek() {
     if (this.nekonecny()) return Infinity;
-    const p = Number(this.nastaveni.pocet);
+    const p = { pet: 5, dvacet: 20 }[this.nastaveni.pocet] ?? Number(this.nastaveni.pocet);
     return p > 0 ? p : (this.tema.pocet || POCET_OTAZEK);
   }
 

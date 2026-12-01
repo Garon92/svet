@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=4f7d18dd';
-import { mluv } from './hlas.js?v=4f7d18dd';
+import { h } from './dom.js?v=f8c6b143';
+import { mluv } from './hlas.js?v=f8c6b143';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=4f7d18dd';
+} from './rodice-zaklad.js?v=f8c6b143';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -63,6 +63,7 @@ export function sekceZamek({ onZmena }) {
   return h('section', { class: 'rodice-sekce' },
     h('h3', {}, '🔒 Rodičovský zámek'),
     prepinac('Vypnout věci z internetu: rádia, fotky, články z Wikipedie, starty raket a hru na dvou iPadech', 'bezInternetu'),
+    prepinac('Nepouštět odkazy ven (Wikipedie, Mapy.cz, weby rádií…) – glóbus zůstane jediná otevřená stránka', 'bezOdkazu'),
     prepinac('Nastavení a „Pro rodiče“ chránit PINem', 'nastaveni'),
     h('div', { class: 'rodice-radek' }, pin, h('button', {
       type: 'button', class: 'tlacitko-sekundarni', onclick: async () => {
@@ -229,7 +230,7 @@ export function zeptejSeNaPin() {
 const KATEGORIE = [
   ['🛂 Cestovatelský pas a odznaky', ['globus-pas', 'globus-pas-zaloha']], ['📔 Deník (místa, poznámky)', ['globus-denik']],
   ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-kviz-nedavne', 'globus-znalosti', 'globus-turnaj']], ['📻 Oblíbená rádia', ['globus-radia-oblibena']], ['☀️ Otázka dne a série', ['globus-den']],
-  ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra']],
+  ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra', 'globus-kdojsem']],
   ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔭 Deník pozorování oblohy', ['globus-pozorovani']], ['🔎 Naposledy hledané', ['globus-hledano']],
   ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],
   ['🗂️ Kartičky hlavních měst', ['globus-karticky']], ['🎯 Cíle, odměna a vlastní otázky', ['globus-cile', 'globus-odmena', 'globus-vlastni-otazky']],

@@ -58,6 +58,7 @@ const KLIC_ZAMEK = 'globus-zamek';
 export const zamek = () => cti(KLIC_ZAMEK, {});
 export const ulozZamek = (z) => zapis(KLIC_ZAMEK, z);
 export const bezInternetu = () => !!zamek().bezInternetu;
+export const bezOdkazu = () => !!zamek().bezOdkazu;
 export const zamcenaNastaveni = () => !!(zamek().pin && zamek().nastaveni);
 export async function hashPinu(pin) {
   const data = new TextEncoder().encode(`atlas-svet-globus:${pin}`);
@@ -77,7 +78,7 @@ export const TEMATA_SKRYTI = {
   valky: { nazev: 'Války a dobývání (mapy minulosti, Souboj o mapu)', akce: ['dejiny', 'souboj', 'dvaIpady'], vrstvy: ['dejiny'] },
   hry: {
     nazev: 'Hry a souboje (jen učení: zůstanou lekce, výpravy a kvízy)',
-    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
+    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
       'cestovatel', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad', 'mjz', 'bingo', 'cestaSousedy'],
     vrstvy: [],
   },
