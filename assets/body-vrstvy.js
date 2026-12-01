@@ -1,10 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h } from './dom.js?v=e23bdd16';
-import { titulek } from './titulky.js?v=e23bdd16';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=e23bdd16';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=e23bdd16';
+import { h } from './dom.js?v=1a3aa353';
+import { titulek } from './titulky.js?v=1a3aa353';
+import { SADY2 } from './sady2.js?v=1a3aa353';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=1a3aa353';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=1a3aa353';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -160,7 +161,7 @@ class BodyVrstva {
     this.api = api;
     this.map = api.map;
     this.sada = api.sada;
-    this.d = SADY[api.sada];
+    this.d = SADY[api.sada] || SADY2[api.sada];
     this.id = `body-${api.sada}`;
   }
 
@@ -212,6 +213,7 @@ class BodyVrstva {
     const popis = h('p', { class: 'popis-mista' }, text, ' ', tlacitkoCti(() => popis, 'Přečíst'));
     const obsah = [popis];
     if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
+    if (SADY2[this.sada] && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic)));
     if (this.sada === 'ohrozena' && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));
       obsah.push(h('p', { class: 'poznamka' }, `💚 ${this.d.pomoc}`));

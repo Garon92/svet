@@ -1978,6 +1978,76 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(druhe.aktivni === 'ptest' && !druhe.pas && /Test B/.test(druhe.cip || '') && zpet === pasPred, `profily dětí: druhé dítě má prázdný pas, po návratu je pas zpátky (${JSON.stringify({ ...druhe, pas: !!druhe.pas, zpet: zpet === pasPred })})`);
     }
 
+    krok('glóbus a mapa 2: sopky, stavby, mosty, parky, koruna, pouště, jezera, proudy, výšková mapa, města Česka, let přes pásma, Slunce a domov v kartě');
+    {
+      const objevuj9 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      for (const [dlazdice, sada, nadtitul, legenda] of [['Činné sopky', 'sopky', 'Sopka', 'Činné'], ['Nejvyšší stavby světa', 'stavby', 'Stavba', 'Nejvyšší stavby'],
+        ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', 'Nejvyšší hora světadílu', 'Koruna'],
+        ['Pouště světa', 'pouste', 'Poušť', 'Pouště'], ['Jezera světa', 'jezera', 'Jezero', 'Největší a nejhlubší']]) {
+        await objevuj9(dlazdice);
+        await cekejNaData(page, `body-${sada}`, 8);
+        await cekejNaKlid(page);
+        const klik = await page.evaluate((sd) => {
+          const m = window.globus.map;
+          const f = m.queryRenderedFeatures({ layers: [`body-${sd}`] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
+          if (!f) return 'žádná ikonka na obrazovce';
+          const p = m.project(f.geometry.coordinates);
+          m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+          return 'ok';
+        }, sada);
+        if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 10_000 }).catch(() => {});
+        const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
+        ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje, `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
+        await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
+      }
+
+      // Mořské proudy: klepnutí na Golfský proud.
+      await objevuj9('Mořské proudy');
+      await cekejNa(page, 'proudy na mapě', () => window.globus.map.getLayer('proudy-cary') && window.globus.map.getLayoutProperty('proudy-cary', 'visibility') === 'visible');
+      await cekejNaKlid(page);
+      await page.evaluate(() => { const m = window.globus.map; m.jumpTo({ center: [-50, 40], zoom: 2.6 }); });
+      await cekejNaKlid(page);
+      await klikNaMapu(page, -65, 39);
+      await cekejNa(page, 'karta Golfského proudu', () => /Golfský proud/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      ocekavej(/Teplý mořský proud/.test(await page.textContent('#info')), 'karta mořského proudu');
+      await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Mořské"]')?.click());
+
+      // Výšková mapa a města Česka.
+      await objevuj9('Výšková mapa');
+      await cekejNa(page, 'výšková mapa zapnutá', () => window.globus.map.getLayoutProperty('vyska-barvy', 'visibility') === 'visible');
+      await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Výšková"]')?.click());
+      await objevuj9('Města Česka');
+      await cekejNaData(page, 'mesta-kruhy', 50);
+      await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Města Česka"]')?.click());
+
+      // Let přes časová pásma.
+      await objevuj9('Let přes časová pásma');
+      await page.waitForSelector('dialog#letovy-cas[open] .letovy-vysledek', { timeout: 10_000 });
+      const let1 = await page.evaluate(() => {
+        const v = { tokio: document.querySelector('#letovy-cas .letovy-vysledek').textContent };
+        const kam = document.querySelectorAll('#letovy-cas select')[1];
+        kam.value = [...kam.options].find((o) => o.textContent === 'Los Angeles').value;
+        kam.dispatchEvent(new Event('change'));
+        v.la = document.querySelector('#letovy-cas .letovy-vysledek').textContent;
+        document.getElementById('letovy-cas').close();
+        return v;
+      });
+      ocekavej(/Praha → Tokio/.test(let1.tokio) && /Přílet/.test(let1.tokio) && /Los Angeles/.test(let1.la), `let přes časová pásma (${let1.tokio.slice(0, 80)})`);
+
+      // Karta státu: od domova a východ a západ Slunce.
+      const domovId = await page.evaluate(() => { window.globus.denik.pridej({ n: 'Test – domov', bod: [16.6, 49.2], druh: 'domov' }); return window.globus.denik.mista.find((m) => m.n === 'Test – domov').id; });
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await cekejNa(page, 'karta Francie: od domova a Slunce', () => /Od domova/.test(document.querySelector('#info .fakta')?.textContent || '') && /vyjde v/.test(document.querySelector('#info .fakta')?.textContent || ''));
+      const fakta = await page.textContent('#info .fakta');
+      ocekavej(/od domova/.test(fakta) && /zapadne v/.test(fakta), 'karta státu: od domova a Slunce dnes');
+      await page.evaluate((id) => { window.globus.denik.smaz(id); document.querySelector('#info .info-ovladani .zavrit')?.click(); }, domovId);
+    }
+
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);

@@ -1774,3 +1774,7 @@ dialog.pin-dialog { text-align: center; max-width: min(380px, calc(100vw - 2 * v
 body.projektor { --pismo: 1.3; }
 body.projektor .napoveda-nastaveni, body.projektor .pas-pata, body.projektor #napoveda .napoveda-novinky-odkaz { display: none !important; }
 body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
+/* ------------------------------------------------------------------ druhá stovka: glóbus a mapa (dávka 9) */
+.letovy-formular { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.letovy-formular label { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+.letovy-vysledek { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); line-height: 1.5; font-weight: 600; }

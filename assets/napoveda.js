@@ -1,15 +1,15 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=e23bdd16';
-import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=e23bdd16';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=e23bdd16';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=e23bdd16';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=e23bdd16';
-import { VEKY, nastavVek, vek } from './vek.js?v=e23bdd16';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=e23bdd16';
-import { OBJEVUJ } from './objevuj.js?v=e23bdd16';
+import { h } from './dom.js?v=1a3aa353';
+import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=1a3aa353';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=1a3aa353';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=1a3aa353';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=1a3aa353';
+import { VEKY, nastavVek, vek } from './vek.js?v=1a3aa353';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=1a3aa353';
+import { OBJEVUJ } from './objevuj.js?v=1a3aa353';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01s';
+export const NOVINKY_ID = '2026-12-01t';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -35,6 +35,9 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🌋', 'Sopky, stavby, mosty, parky, pouště a jezera', 'Nové vrstvy s kartami: činné sopky, nejvyšší stavby (kolikrát vyšší než Petřín), mosty a tunely, národní parky, Koruna Země, pouště a jezera.', 'sopky'],
+  ['🗻', 'Výšková mapa, mořské proudy a města Česka', 'Barevná mapa podle výšky hor i hloubky moře, plující mořské proudy a kruhy měst Česka podle počtu obyvatel.', 'vyska'],
+  ['🕐', 'Let přes časová pásma a Slunce v kartě státu', 'Spočítej, kolik bude hodin, až přiletíš do Tokia. Karta státu ukáže, kdy tam dnes vychází a zapadá Slunce, a jak je to daleko od domova (z deníku).', 'letovyCas'],
   ['👪', 'Pro rodiče: profily dětí, zámek a přestávky', 'V pasu → Pro rodiče: každé dítě může mít svůj pas, deník a kvízy, rodičovský zámek s PINem (i bez věcí z internetu), připomenutí přestávky, skrytí témat (třeba zemětřesení) a týdenní přehled.', 'rodice'],
   ['🔒', 'Soukromí a nahlášení chyby', 'V nápovědě je přehled, co si glóbus pamatuje (a jak to smazat), a tlačítko, které zkopíruje technické údaje k chybě – bez osobních věcí.', 'soukromi'],
   ['🖨️', 'Pexeso a kvarteto na papír, úkoly a projektor', 'Pexeso i kvarteto jde vytisknout a vystřihnout. Vlastní kvíz od učitele má na konci „Poslat výsledek“. Pro výuku je režim školního projektoru (odkaz s ?projektor).', 'hry'],
@@ -108,7 +111,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=e23bdd16').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=1a3aa353').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -154,13 +157,13 @@ function nastaveni(api) {
     prepinac('🔤 VELKÁ TISKACÍ PÍSMENA (pro začínající čtenáře)', velkaPismena(), nastavVelkaPismena),
     prepinac('💬 Titulky ke zvukům (hymny, zvířata, rádia)', titulkyZapnute(), nastavTitulky),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=e23bdd16').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=1a3aa353').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=e23bdd16').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=e23bdd16').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=1a3aa353').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=1a3aa353').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));
 }

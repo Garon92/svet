@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=e23bdd16';
+export const VERZE_DAT = '?v=1a3aa353';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 8.5, "data": 11.8, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -766,6 +766,14 @@ export function vytvorStyl() {
         'icon-padding': 1, 'text-field': ['step', ['zoom'], '', 3.5, ['get', 'name']], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
         'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 8,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.4 },
+    },
+    {
+      id: 'vyska-barvy', type: 'color-relief', source: 'dem-stin', layout: vis(false),
+      paint: {
+        'color-relief-color': ['interpolate', ['linear'], ['elevation'], -8000, '#08306b', -3000, '#174a8c', -200, '#3a7bd5', 0, '#a8e6a3', 300, '#7cc36b',
+          1000, '#e8d58a', 2000, '#c9a27e', 3500, '#8a5a3c', 5000, '#f2f2f2', 7000, '#ffffff'],
+        'color-relief-opacity': 0.78,
+      },
     },
     {
       id: 'zemetreseni', type: 'circle', source: 'zemetreseni', layout: vis(false),

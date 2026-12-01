@@ -56,6 +56,13 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   kontaktní čočky, slovo robot, web…), 🐼 **ohrožená zvířata** (proč jsou ohrožená a jak pomoct – i rys, sysel a perlorodka
   v Česku), 🎵 **hudební nástroje světa** s nahrávkou (didgeridoo, sitár, djembe, koto, er-chu, alpský roh, bandoneon…)
   a 🔦 **jeskyně a rozhledny Česka** (Punkevní jeskyně, Koněpruské jeskyně, Petřín, Ještěd, Kleť…) s fotkou z Wikipedie.
+- **Další vrstvy s kartami:** 🌋 **činné sopky** (Etna, Stromboli, Kīlauea, Erebus… i Komorní hůrka), 🏙️ **nejvyšší stavby**
+  (kolikrát vyšší než Petřínská rozhledna), 🌉 **mosty a tunely**, 🏞️ **národní parky** (Yellowstone, Galapágy, Krkonoše,
+  Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
+  výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
+  po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
+- **🕐 Let přes časová pásma:** odkud, kam a kdy odlétáš – kolik bude hodin v cíli (i „přiletíš dřív, než jsi odletěl“).
+  Karta státu ukáže **kdy tam dnes vychází a zapadá Slunce** a **jak daleko je to od domova** (místo „Tady bydlím“ z deníku).
 - **📖 Slovníček** (32 pojmů od rovníku po fjord s obrázkem a „Ukaž na glóbu“), **🌍 Proč máme roční období?**
   (animace oběhu Země s nakloněnou osou, délka dne a výška Slunce v Praze) a **📅 Vesmírný kalendář** (meteorické roje,
   zatmění Slunce a Měsíce i jestli budou vidět z Česka, rovnodennosti, kdy jsou nejlépe vidět Mars, Jupiter a Saturn
