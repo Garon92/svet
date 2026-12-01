@@ -1655,11 +1655,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.waitForSelector('#raketa .raketa-platno', { timeout: 5_000 });
       const raketa = await page.evaluate(async () => {
         const r = window.globus.raketa;
-        const pristane = async () => { for (let i = 0; i < 50 && !r.s.konec; i += 1) await new Promise((ok) => setTimeout(ok, 100)); };
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        // Nejdřív počkat, až simulace opravdu běží (na pomalém stroji první snímek chvíli trvá), pak 10 s na přistání.
+        const bezi = async () => { for (let i = 0; i < 100 && !(r.s?.cas > 0); i += 1) await cekej(50); };
+        const pristane = async () => { for (let i = 0; i < 100 && !r.s.konec; i += 1) await cekej(100); };
+        await bezi();
         Object.assign(r.s, { x: r.s.plocha, y: 1, vx: 0, vy: -1 });
         await pristane();
         const v = { konec: r.s.konec, text: document.querySelector('#raketa .raketa-zprava')?.textContent };
         r.start('mars');
+        await bezi();
         Object.assign(r.s, { y: 3, vy: -30 });
         await pristane();
         v.naraz = r.s.konec;

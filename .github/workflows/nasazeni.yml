@@ -28,8 +28,9 @@ jobs:
       group: kontrola-${{ github.ref }}-${{ matrix.cast }}
       cancel-in-progress: true
     strategy:
-      # Když jedna část selže, ostatní se hned zastaví – stejně by se nenasadilo.
-      fail-fast: true
+      # Ostatní části doběhnou i po pádu jedné – nestabilní část jde pak spustit znovu samotnou
+      # („Re-run failed jobs“, ~1 min) a nasazení proběhne bez opakování celé kontroly.
+      fail-fast: false
       matrix:
         cast: ['1/12', '2/12', '3/12', '4/12', '5/12', '6/12', '7/12', '8/12', '9/12', '10/12', '11/12', '12/12', 'webkit']
     steps:
