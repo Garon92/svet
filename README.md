@@ -201,7 +201,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
   (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
   a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).
-- **Zábava 3:** 🎡 kolo štěstí, 🖍️ omalovánka vlajek, 😄 vtip dne, 🐾 sbírka zvířat, 🌟 samolepky ze Školy, 📸 snímek glóbu
+- **Zábava 3:** 🎡 kolo štěstí („Kam poletíme?“ i „Co budeme hrát?“ – vybere hru a spustí ji), 🖍️ omalovánka vlajek, 😄 vtip dne, 🐾 sbírka zvířat, 🌟 samolepky ze Školy, 📸 snímek glóbu
   (uloží PNG), 💌 pohlednice z cest (v kartě státu, na tisk), 🏆 diplom Cestovatel roku, nápověda k tajnému pokladu,
   v zimě chvilku sněží, na narozeniny přání s konfetami a cestovatel na glóbu skáče radostí za nové razítko.
 - **Technika 3:** samo otáčení glóbu skončí po 2 minutách bez dotyku (baterie), po pádu karty prohlížeče se znovu otevře

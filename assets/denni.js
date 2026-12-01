@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=1973e33e';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=1973e33e';
-import { zvuk } from './efekty.js?v=1973e33e';
-import { SVATKY } from './kultura.js?v=1973e33e';
-import { JAZYKY } from './kvizdata.js?v=1973e33e';
+import { h } from './dom.js?v=8ed061d8';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=8ed061d8';
+import { zvuk } from './efekty.js?v=8ed061d8';
+import { SVATKY } from './kultura.js?v=8ed061d8';
+import { JAZYKY } from './kvizdata.js?v=8ed061d8';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];

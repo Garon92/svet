@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=1973e33e';
-import { mluv } from './hlas.js?v=1973e33e';
-import { oslava, zvuk } from './efekty.js?v=1973e33e';
+import { h } from './dom.js?v=8ed061d8';
+import { mluv } from './hlas.js?v=8ed061d8';
+import { oslava, zvuk } from './efekty.js?v=8ed061d8';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -156,29 +156,52 @@ export function otevriSamolepky({ lekce, hvezdy }) {
 }
 
 // ------------------------------------------------------------------ kolo štěstí
-export function kolo({ info, onCil }) {
+// Kolo štěstí „Co budeme hrát?“: pole jsou činnosti (klíče akcí z Objevuj – skrytá témata se sem nedostanou).
+const AKTIVITY_KOLA = [
+  ['🎯', 'Kvíz', 'kviz'], ['🗺️', 'Výprava', 'vypravy'], ['🕵️', 'Kdo jsem?', 'kdoJsem'], ['☀️', 'Otázka dne', 'den'],
+  ['🃏', 'Pexeso', 'pexeso'], ['🔍', 'Kdo sem nepatří?', 'kdoNepatri'], ['🚀', 'Přistání s raketou', 'raketa'], ['⬆️', 'Výš nebo níž?', 'vysNiz'],
+];
+export function kolo({ info, onCil, akce = null, druh = 'staty' }) {
+  const hraci = druh === 'akce' && akce;
   const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) > 5e5);
-  const vyber = Array.from({ length: 8 }, () => staty[Math.floor(Math.random() * staty.length)]);
+  const dostupne = hraci ? AKTIVITY_KOLA.filter(([, , k]) => akce[k]) : [];
+  const vyber = hraci ? Array.from({ length: 8 }, (_, i) => dostupne[i % dostupne.length])
+    : Array.from({ length: 8 }, () => staty[Math.floor(Math.random() * staty.length)]);
   const vysledek = Math.floor(Math.random() * 8);
-  const kolo = h('div', { class: 'kolo', 'aria-hidden': 'true' }, ...vyber.map(([, s], i) => h('span', { class: 'kolo-dil', style: `--i:${i}` }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '' }))));
-  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Zatoč a uvidíš, kam poletíme!');
+  const kruh = h('div', { class: 'kolo', 'aria-hidden': 'true' }, ...vyber.map((x, i) => h('span', { class: 'kolo-dil', style: `--i:${i}` },
+    hraci ? h('span', { class: 'kolo-ikona' }, x[0]) : h('img', { src: `data/vlajky/${x[1].iso2}.png`, alt: '' }))));
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, hraci ? 'Zatoč a kolo vybere, co budeme hrát!' : 'Zatoč a uvidíš, kam poletíme!');
   const zatoc = h('button', { type: 'button', class: 'tlacitko-start' }, '🎡 Zatočit');
   zatoc.addEventListener('click', () => {
     zatoc.disabled = true;
     const otacky = 4 * 360 + (360 - vysledek * 45);
-    kolo.style.transition = klid() ? 'none' : 'transform 3s cubic-bezier(.2,.8,.2,1)';
-    kolo.style.transform = `rotate(${otacky}deg)`;
+    kruh.style.transition = klid() ? 'none' : 'transform 3s cubic-bezier(.2,.8,.2,1)';
+    kruh.style.transform = `rotate(${otacky}deg)`;
     setTimeout(() => {
+      zvuk('ok');
+      if (hraci) {
+        const [ikona, nazev, klic] = vyber[vysledek];
+        zprava.textContent = `🎉 Hrajeme: ${ikona} ${nazev}!`;
+        mluv(`Hrajeme: ${nazev}!`);
+        if (window.globus) window.globus.koloAkce = klic;
+        setTimeout(() => { document.getElementById('kolo-stesti')?.close(); akce[klic]?.(); }, 1200);
+        return;
+      }
       const [id, s] = vyber[vysledek];
       zprava.textContent = `🎉 Letíme do země ${s.name}!`;
-      zvuk('ok');
       mluv(`Letíme do země ${s.name}!`);
-      window.globus && (window.globus.koloCil = id);
+      if (window.globus) window.globus.koloCil = id;
       setTimeout(() => { document.getElementById('kolo-stesti')?.close(); onCil?.(id); }, 1200);
     }, klid() ? 50 : 3100);
   });
-  okno('kolo-stesti', '🎡 Kolo štěstí', 'Kam se dnes podíváme?', h('div', { class: 'kolo-obal' }, h('span', { class: 'kolo-ukazatel', 'aria-hidden': 'true' }, '▼'), kolo), zatoc, zprava);
-  return { vyber: vyber.map(([id]) => id), vysledek };
+  const prepnout = akce ? h('div', { class: 'kviz-volby kolo-druh', role: 'radiogroup', 'aria-label': 'Co kolo vybírá' },
+    ...[['staty', '🌍 Kam poletíme?'], ['akce', '🎲 Co budeme hrát?']].map(([k, text]) => h('button', {
+      type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(k === druh),
+      onclick: () => { if (k !== druh) window.globus && (window.globus.posledniKolo = kolo({ info, onCil, akce, druh: k })); },
+    }, text))) : null;
+  okno('kolo-stesti', '🎡 Kolo štěstí', hraci ? 'Nevíš, co hrát? Ať rozhodne kolo!' : 'Kam se dnes podíváme?', prepnout,
+    h('div', { class: 'kolo-obal' }, h('span', { class: 'kolo-ukazatel', 'aria-hidden': 'true' }, '▼'), kruh), zatoc, zprava);
+  return { druh: hraci ? 'akce' : 'staty', vyber: vyber.map((x) => (hraci ? x[2] : x[0])), vysledek };
 }
 
 // ------------------------------------------------------------------ omalovánka vlajek (jednoduché trikolóry)

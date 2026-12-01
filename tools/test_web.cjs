@@ -3387,6 +3387,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => [...document.querySelectorAll('#kolo-stesti button')].find((b) => /Zatočit/.test(b.textContent)).click());
       await cekejNa(page, 'kolo štěstí: přelet do státu', () => window.globus.koloCil && /\S/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
       await zavriVse();
+      // Kolo štěstí „Co budeme hrát?“: pole jsou činnosti a kolo vybranou spustí.
+      await page.evaluate(() => window.globus.akce.koloStesti());
+      await page.waitForSelector('dialog#kolo-stesti[open] .kolo-druh', { timeout: 30_000 });
+      const koloHry = await page.evaluate(() => {
+        [...document.querySelectorAll('#kolo-stesti .kolo-druh button')].find((b) => /Co budeme hrát/.test(b.textContent)).click();
+        const k = window.globus.posledniKolo;
+        const v = { druh: k.druh, ikon: document.querySelectorAll('#kolo-stesti .kolo-ikona').length, cil: k.vyber[k.vysledek] };
+        [...document.querySelectorAll('#kolo-stesti button')].find((b) => /Zatočit/.test(b.textContent)).click();
+        return v;
+      });
+      await cekejNa(page, 'kolo štěstí: vybraná hra', (cil) => window.globus.koloAkce === cil && !document.getElementById('kolo-stesti').open, koloHry.cil);
+      ocekavej(koloHry.druh === 'akce' && koloHry.ikon === 8, `kolo štěstí: co budeme hrát (${JSON.stringify(koloHry)})`);
+      await page.waitForTimeout(800);
+      // Vybraná hra může být panel (kvíz, výprava, hry) – zavřít i ten.
+      await page.evaluate(() => { const g = window.globus; if (g.kviz?.otevreny) g.kviz.zavri(); if (g.vypravy?.otevrena) g.vypravy.zavri(); g.hry?.zavri?.(); });
+      await zavriVse();
       await page.evaluate(() => window.globus.akce.diplomRoku());
       await cekejNa(page, 'diplom Cestovatel roku', () => /Cestovatel roku/.test(window.globus.poslednaDiplomRoku?.contentDocument?.body?.textContent || ''));
       await page.evaluate(() => window.globus.poslednaDiplomRoku.remove());

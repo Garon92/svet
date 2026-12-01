@@ -2,7 +2,7 @@
 // planety svítí a kde, Měsíc a jeho fáze na měsíc dopředu, přelety vesmírné stanice ISS (kdy, odkud kam, jak vysoko)
 // a nejbližší zatmění Slunce a Měsíce. Počítá se v zařízení (astronomy-engine a satellite.js, obojí MIT);
 // z internetu se stahuje jen dráha ISS (wheretheiss.at) – poloha pozorovatele se nikam neposílá.
-import { h } from './dom.js?v=1973e33e';
+import { h } from './dom.js?v=8ed061d8';
 
 const RAD = Math.PI / 180;
 let astroP = null;
