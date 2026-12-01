@@ -3382,7 +3382,7 @@ const AKCE = {
   vesmir: () => doVesmiru('zeme'),
   hvezdy: () => doVesmiruNa('blizke'),
   kapka: () => pustKapku(),
-  snimekGlobu: () => { if (!map) return; import('./zabava3.js?v=d6ec3244').then((m) => m.snimekGlobu(map)).then((url) => zobrazStav(url ? '📸 Obrázek glóbu je uložený ve Stažených souborech.' : '😕 Obrázek se nepodařilo uložit.', 6000)); },
+  snimekGlobu: () => { if (!map) return; zobrazStav('📸 Ukládám obrázek glóbu…'); import('./zabava3.js?v=d6ec3244').then((m) => m.snimekGlobu(map)).then((url) => zobrazStav(url ? '📸 Obrázek glóbu je uložený ve Stažených souborech.' : '😕 Obrázek se nepodařilo uložit.', 6000)); },
   sbirkaZvirat: () => Promise.all([import('./zabava3.js?v=d6ec3244'), data('zvirata.json')]).then(([m, d]) => m.otevriSbirkuZvirat({
     zvirata: d.features.map((f) => ({ ...f.properties, bod: f.geometry.coordinates })),
     ukaz: (z) => { document.getElementById('sbirka-zvirat')?.close(); const ll = { lng: z.bod[0], lat: z.bod[1] }; priletNaBod(ll, 4); ukazZvire(z, ll); },

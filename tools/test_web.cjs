@@ -3184,7 +3184,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const PRESKOCIT = new Set(['vypravy', 'vypravaHanzelka', 'vypravaUnesco', 'vypravaHranice', 'cesta', 'kdeJsem', 'dejiny', 'pravek', 'noc', 'vesmir', 'hvezdy',
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
         'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'hledacka',
-        'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne']);
+        'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
+        'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci']);
       const dlazdice = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const { OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);
@@ -3209,9 +3210,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
         const nasel = await page.evaluate((n) => {
           const b = [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((x) => x.querySelector('strong').textContent.replace(/ ✓$/, '') === n);
+          if (b?.classList.contains('zapnuto')) return 'zapnuto'; // vrstva už je zapnutá (✓) – klepnutí nic dalšího nedělá
           b?.click();
           return !!b;
         }, nazev);
+        if (nasel === 'zapnuto') { await page.evaluate(() => document.getElementById('objevuj').close()); continue; }
         if (!nasel) { nic.push(`${klic} (dlaždice chybí)`); continue; }
         const odezva = await page.waitForFunction(() => {
           const m = window.globus.map;

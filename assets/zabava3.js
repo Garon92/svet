@@ -60,7 +60,11 @@ export function otevriPohlednici({ info, id }) {
 // ------------------------------------------------------------------ snímek glóbu
 export function snimekGlobu(map) {
   return new Promise((ok) => {
+    let hotovo = false;
+    // Na pomalém zařízení se snímek nemusí vykreslit hned – pak glóbus požádat o překreslení znovu.
+    setTimeout(() => { if (!hotovo) map.triggerRepaint(); }, 4000);
     map.once('render', () => {
+      hotovo = true;
       try {
         const url = map.getCanvas().toDataURL('image/png');
         const a = h('a', { href: url, download: `globus-${new Date().toISOString().slice(0, 10)}.png` });
