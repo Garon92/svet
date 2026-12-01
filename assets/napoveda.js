@@ -1,11 +1,11 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=28a94fcf';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=28a94fcf';
-import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=28a94fcf';
-import { OBJEVUJ } from './objevuj.js?v=28a94fcf';
+import { h } from './dom.js?v=d53fbbb1';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=d53fbbb1';
+import { nastavPanely, nastavPismo, nastavZvuky, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=d53fbbb1';
+import { OBJEVUJ } from './objevuj.js?v=d53fbbb1';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01i';
+export const NOVINKY_ID = '2026-12-01j';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -17,7 +17,8 @@ const JAK_NA_TO = {
     ['🔍', 'Hledání', 'Stát, město, každá obec i vesnice v Česku, řeka, hora, hrad, jídlo – ale i planeta, dinosaurus nebo rok v dějinách. Poradí si s překlepem i s nadiktovaným „v Čelákovicích“; co nenajde, zkusí na internetu.', 'hledani'],
     ['🗺️', 'Karta státu', 'Vlajka, hymna, pozdrav, jídlo, svátek, počasí, porovnání s Českem – a jak tu vypadal svět v minulosti.', null],
     ['🧩', 'Vrstvy', 'Co je na mapě vidět: zvířata, UNESCO, rekordy, hrady, časová pásma, podklad satelit nebo 3D hory.', 'vrstvy'],
-    ['🌍', 'Zpět na Zemi', 'Z Měsíce, pravěku nebo minulosti vede zpátky vždy tlačítko „🌍 Zpět“ v horním panelu (nebo klávesa Esc).', null],
+    ['🚀', 'Do vesmíru', 'Oddal glóbus co nejvíc – poletíš ke Slunci a planetám a ještě dál na noční oblohu. Přiblížením k Zemi se vrátíš.', 'vesmir'],
+    ['🌍', 'Zpět na Zemi', 'Z vesmíru, Měsíce, pravěku nebo minulosti vede zpátky vždy tlačítko „🌍 Zpět“ v panelu (nebo klávesa Esc).', null],
   ],
 };
 const PRO_RODICE = {
@@ -30,6 +31,9 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🚀', 'Do vesmíru', 'Oddal glóbus ještě víc (kolečkem nebo prsty) a poletíš do vesmíru: Země s Měsícem a celá Sluneční soustava – planety jsou tam, kde právě jsou. Klepni na planetu a přistaň.', 'vesmir'],
+  ['🌌', 'Noční obloha', 'Za Sluneční soustavou je opravdová obloha z fotek dalekohledů: souhvězdí česky, jasné hvězdy, galaxie a mlhoviny – přibliž si Andromedu nebo Orion.', 'obloha'],
+  ['☀️', 'Slunce zblízka', 'Naše hvězda jako glóbus: zrnitý povrch a sluneční skvrny.', 'slunce'],
   ['📻', 'Rádia světa', 'Zelené tečky na glóbu jsou rádia – klepni a poslouchej živé vysílání odkudkoli na světě. 🎲 pustí náhodné rádio a glóbus k němu přiletí.', 'radia'],
   ['🏳️', 'Vlajky v tematických mapách', 'Vyber tematickou mapu (Vrstvy → Tematické mapy) a u názvů států se ukážou vlajky. Barvu v legendě rozbalíš na vlajky států v ní. Vrstva „Vlajky u států“ jde zapnout i sama – a bez názvů hádáš, čí je vlajka.', 'temaVlajky'],
   ['🦖', 'Každý dinosaurus jinak', 'V pravěku má každý dinosaurus svou siluetu – masožravci v červeném kroužku, býložravci v zeleném.', 'pravek'],

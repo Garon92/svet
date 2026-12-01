@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=28a94fcf';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=28a94fcf';
+import { h } from './dom.js?v=d53fbbb1';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d53fbbb1';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -22,6 +22,9 @@ export const OBJEVUJ = [
   },
   {
     nazev: '🪐 Vesmír', polozky: [
+      ['🚀', 'Do vesmíru', 'Oddal glóbus až ke Slunci a planetám – obíhají tam, kde právě jsou. Pak klepni a přistaň.', 'vesmir'],
+      ['🌌', 'Noční obloha', 'Hvězdy, souhvězdí, galaxie a mlhoviny z fotek dalekohledů – přibliž si je.', 'obloha'],
+      ['☀️', 'Slunce zblízka', 'Naše hvězda: zrnitý povrch a sluneční skvrny.', 'slunce'],
       ['🌕', 'Měsíc', 'Krátery, měsíční moře a místa přistání Apolla.', 'mesic'],
       ['🔴', 'Mars', 'Olympus Mons, Valles Marineris a vozítka Curiosity a Perseverance.', 'mars'],
       ['🪐', 'Sluneční soustava', 'Merkur, Venuše, Jupiter, Saturn, Uran a Neptun.', 'planety'],

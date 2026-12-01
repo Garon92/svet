@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=28a94fcf';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=28a94fcf';
-import { vzdalenost } from './mereni.js?v=28a94fcf';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=28a94fcf';
-import { oslava, zvuk } from './efekty.js?v=28a94fcf';
+import { h } from './dom.js?v=d53fbbb1';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=d53fbbb1';
+import { vzdalenost } from './mereni.js?v=d53fbbb1';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=d53fbbb1';
+import { oslava, zvuk } from './efekty.js?v=d53fbbb1';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');

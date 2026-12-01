@@ -1,10 +1,23 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=28a94fcf';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=28a94fcf';
-import { TREK, registrujTrek } from './dlazdice.js?v=28a94fcf';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d53fbbb1';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=d53fbbb1';
+import { TREK, registrujTrek } from './dlazdice.js?v=d53fbbb1';
 
 export const PLANETY = {
+  slunce: {
+    nazev: 'Slunce', ikona: '☀️', obrazek: 'assets/planety/slunce.webp', maxZoom: 4,
+    zdroj: 'Povrch: kresba podle snímků sondy SDO (NASA) – zrnění a sluneční skvrny',
+    obloha: { 'sky-color': '#ff8a1c', 'horizon-color': '#ffd27a', 'fog-color': '#ffb347', 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 4, 0.4] },
+    uvod: 'Slunce je hvězda – obrovská koule žhavého plynu. Vešel by se do něj víc než milion Zemí. Povrch je samé zrnko: bubliny horkého plynu, '
+      + 'každá velká jako Česko. Tmavé skvrny jsou chladnější místa (i tak 3 500 °C) a bývají větší než celá Země. Nikdy se do Slunce nedívej přímo – poškodilo by ti oči!',
+    fakta: [
+      ['Průměr', '1,39 milionu km – 109× víc než Země'], ['Povrch', 'asi 5 500 °C, uprostřed 15 milionů °C'],
+      ['Od Země', '150 milionů km – světlo letí 8 minut a 20 sekund'], ['Z čeho je', 'hlavně vodík a helium'],
+      ['Otočení kolem osy', 'asi 25 dní na rovníku, 35 dní u pólů'], ['Stáří', 'asi 4,6 miliardy let – svítit bude ještě asi 5 miliard let'],
+    ],
+    mista: [],
+  },
   merkur: {
     nazev: 'Merkur', ikona: '🪨', obrazek: 'assets/planety/merkur.webp', maxZoom: 7.5, zdroj: 'Povrch: NASA, sonda MESSENGER (zvýrazněné barvy)',
     uvod: 'Merkur je nejmenší planeta a nejblíž Slunci. Nemá skoro žádný vzduch, takže je plný kráterů jako Měsíc.',
@@ -195,11 +208,11 @@ export class Planety {
     const uvod = h('p', { class: 'dejiny-text' }, p ? p.uvod : 'Vyber planetu nebo Měsíc a glóbus se promění v jiné vesmírné těleso.', ' ', tlacitkoCti(() => uvod, 'Přečíst'));
     if (p) ctiSam(null, { prvek: uvod, uvod: p.nazev, zpozdeni: 700 });
     const prepinac = h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Planeta' },
-      ...[['merkur', 'Merkur'], ['venuse', 'Venuše'], ['zeme', '🌍 Země'], ['mesic', 'Měsíc'], ['mars', 'Mars'], ['jupiter', 'Jupiter'], ['saturn', 'Saturn'], ['uran', 'Uran'], ['neptun', 'Neptun']].map(([id, text]) => h('button', {
+      ...[['slunce', '☀️ Slunce'], ['merkur', 'Merkur'], ['venuse', 'Venuše'], ['zeme', '🌍 Země'], ['mesic', 'Měsíc'], ['mars', 'Mars'], ['jupiter', 'Jupiter'], ['saturn', 'Saturn'], ['uran', 'Uran'], ['neptun', 'Neptun']].map(([id, text]) => h('button', {
         type: 'button', role: 'radio', class: 'dejiny-era', 'aria-checked': String(this.planeta === id), onclick: () => this.nastav(id),
       }, text)));
     // Šipky v sbaleném panelu: další a předchozí těleso (bez Země).
-    const poradi = ['merkur', 'venuse', 'mesic', 'mars', 'jupiter', 'saturn', 'uran', 'neptun'];
+    const poradi = ['slunce', 'merkur', 'venuse', 'mesic', 'mars', 'jupiter', 'saturn', 'uran', 'neptun'];
     const kde = poradi.indexOf(this.planeta);
     this.panel.replaceChildren(...[
       hlavaSbalovaci(this.panel,
@@ -207,6 +220,7 @@ export class Planety {
         h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Předchozí těleso', title: 'Předchozí', disabled: kde <= 0, onclick: () => this.nastav(poradi[kde - 1]) }, '◀'),
         h('button', { type: 'button', class: 'tlacitko-sipka jen-sbaleny', 'aria-label': 'Další těleso', title: 'Další', disabled: kde === poradi.length - 1, onclick: () => this.nastav(poradi[kde + 1] || 'merkur') }, '▶'),
         tlacitkoSbalit(this.panel),
+        this.api.doVesmiru ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.api.doVesmiru() }, '🚀 Vesmír') : null,
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '🌍 Zpět na Zemi')),
       prepinac,
       uvod,

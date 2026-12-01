@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=28a94fcf';
+import { dataUrl } from './styl.js?v=d53fbbb1';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -20,7 +20,7 @@ const DRUH = {
   nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
   jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4],
   planeta: ['planeta', 2], 'planeta-misto': ['místo na planetě', 5], era: ['mapa minulosti', 4], pravek: ['pravěká Země', 4],
-  dinosaurus: ['dinosaurus', 3], rezim: ['přepne glóbus', 4], alias: ['stát', 0], anglicky: ['anglicky', 1],
+  dinosaurus: ['dinosaurus', 3], rezim: ['přepne glóbus', 4], alias: ['stát', 0], anglicky: ['anglicky', 1], obloha: ['na noční obloze', 4],
   cz_obec: ['obec', 4], cz_cast: ['část obce', 5], okres: ['okres', 4], osm: ['místo', 6], souradnice: ['souřadnice', 0],
 };
 // Obce podle druhu (z dat cesko_obce.json): popis a pořadí ve výsledcích.
@@ -222,7 +222,7 @@ const IKONA = {
   hl: '🏛️', hl2: '🏛️', reg: '🏙️', mesto: '🏙️', cz_mesto: '🏘️', cz_kraj_mesto: '🏙️', kraj: '🗺️', ocean: '🌊', more: '🌊',
   pohori: '⛰️', vrchol: '🏔️', jezero: '💧', nadrz: '💧', reka: '〰️', poust: '🏜️', krajina: '🌄', ostrov: '🏝️', poloostrov: '🏝️',
   mys: '📍', vodopad: '💦', pol: '🧊', proluka: '⬇️', svetadil: '🌍', np: '🌲', chko: '🌳', nizina: '🌾', unesco: '🏛️', hrad: '🏰',
-  anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫', planeta: '🪐', 'planeta-misto': '🚀', era: '📜', pravek: '🦕', dinosaurus: '🦖', rezim: '✨',
+  anglicky: '🔤', nahoda: '🎲', vyprava: '🧭', lekce: '🏫', planeta: '🪐', 'planeta-misto': '🚀', era: '📜', pravek: '🦕', dinosaurus: '🦖', rezim: '✨', obloha: '🌌',
   cz_obec: '🏡', cz_cast: '🏠', okres: '🗺️', osm: '🌐', souradnice: '🧭',
 };
 

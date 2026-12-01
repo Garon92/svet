@@ -24,11 +24,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=28a94fcf">
+  <link rel="stylesheet" href="assets/app.css?v=d53fbbb1">
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
-  <link rel="preload" href="data/staty_info.json?v=28a94fcf" as="fetch" crossorigin>
-  <link rel="preload" href="data/staty_popisky.json?v=28a94fcf" as="fetch" crossorigin>
-  <script type="module" src="assets/app.js?v=28a94fcf"></script>
+  <link rel="preload" href="data/staty_info.json?v=d53fbbb1" as="fetch" crossorigin>
+  <link rel="preload" href="data/staty_popisky.json?v=d53fbbb1" as="fetch" crossorigin>
+  <script type="module" src="assets/app.js?v=d53fbbb1"></script>
 </head>
 <body data-tema="tmave">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -49,6 +49,8 @@
   </svg>
 
   <div id="mapa" role="region" aria-label="3D glóbus Země"></div>
+  <div id="vesmir" class="vesmir" hidden><canvas aria-label="Sluneční soustava – klepni na Slunce, planetu nebo Měsíc"></canvas></div>
+  <div id="obloha" class="obloha" hidden><div id="obloha-mapa" aria-label="Noční obloha"></div></div>
 
   <header class="panel hlavicka">
     <div class="logo">
@@ -113,6 +115,8 @@
 
   <section id="pravek-panel" class="panel cas-panel dejiny-panel" aria-label="Pravěká Země" hidden></section>
   <section id="planety-panel" class="panel cas-panel dejiny-panel" aria-label="Měsíc a Mars" hidden></section>
+  <section id="vesmir-panel" class="panel cas-panel dejiny-panel vesmir-panel" aria-label="Vesmír" hidden></section>
+  <section id="obloha-panel" class="panel cas-panel dejiny-panel obloha-panel" aria-label="Noční obloha" hidden></section>
   <section id="dejiny-panel" class="panel cas-panel dejiny-panel" aria-label="Mapy minulosti" hidden></section>
   <section id="cas-panel" class="panel cas-panel" aria-label="Stroj času – den a noc" hidden>
     <div class="cas-hlava">

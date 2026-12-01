@@ -1019,6 +1019,38 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(satelit.sat === 'visible' && satelit.politicka === 'none', `satelit: názvy měst a vesnic po přiblížení (${JSON.stringify(satelit)})`);
     ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
 
+    krok('vesmír: oddálení do vesmíru, Země s Měsícem, planeta, přistání, Slunce, noční obloha');
+    await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
+    await page.mouse.move(640, 400);
+    for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(120);
+    }
+    await page.waitForFunction(() => window.globus.vesmir.ukazatele.has('zeme') && window.globus.vesmir.ukazatele.has('mesic'), null, { timeout: 15_000 });
+    ocekavej(await page.evaluate(() => document.body.classList.contains('ve-vesmiru') && !document.getElementById('vesmir-panel').hidden), 'oddálení glóbu vede do vesmíru (Země s Měsícem)');
+    await page.evaluate(() => { const v = window.globus.vesmir; v.sleduj = null; v.letNaCelou(); });
+    await page.waitForFunction(() => window.globus.vesmir.ukazatele.has('neptun') && !window.globus.vesmir.cil, null, { timeout: 15_000 });
+    const mars = await page.evaluate(() => window.globus.vesmir.ukazatele.get('mars'));
+    await page.mouse.click(mars.x, mars.y);
+    await page.waitForFunction(() => window.globus.vesmir.vybrane === 'mars' && /Přistát/.test(document.getElementById('vesmir-panel').textContent), null, { timeout: 10_000 });
+    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Přistát/.test(b.textContent)).click());
+    await page.waitForFunction(() => !window.globus.vesmir.otevreno && window.globus.planety.planeta === 'mars', null, { timeout: 15_000 });
+    await page.evaluate(() => window.globus.planety.nastav('slunce'));
+    await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 15_000 });
+    await page.evaluate(() => [...document.querySelectorAll('#planety-panel button')].find((b) => /Vesmír/.test(b.textContent)).click());
+    await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 10_000 });
+    // Noční obloha: s grafickou kartou snímky z Aladin Lite, bez ní (test v CI) slušná zpráva místo pádu prohlížeče.
+    await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Noční obloha/.test(b.textContent)).click());
+    await page.waitForFunction(() => window.globus.obloha.otevreno && !/Načítám/.test(document.querySelector('#obloha-panel .obloha-uvod')?.textContent || 'Načítám'), null, { timeout: 60_000 });
+    ocekavej(await page.evaluate(() => /opravdová obloha|grafickou kartou/.test(document.querySelector('#obloha-panel .obloha-uvod').textContent)), 'noční obloha se otevře (nebo vysvětlí, co potřebuje)');
+    await page.keyboard.press('Escape');
+    ocekavej(await page.evaluate(() => !window.globus.obloha.otevreno && window.globus.vesmir.otevreno), 'Esc z oblohy vede zpátky do Sluneční soustavy');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000 });
+    await page.fill('#hledat', 'galaxie v andromede');
+    await page.waitForFunction(() => window.globus.hledani.radky.some((r) => r.e?.druh === 'obloha' && /Andromed/.test(r.e.name)), null, { timeout: 30_000 });
+    await page.fill('#hledat', '');
+
     krok('rádia světa: karta místa a přehrávač (bez zvuku)');
     // Žádný skutečný zvuk ani stahování streamu: play() jen ohlásí, že rádio hraje.
     await page.evaluate(() => {

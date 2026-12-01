@@ -1446,3 +1446,36 @@ body.radio-hraje .stav { bottom: calc(var(--okraj) + 64px + env(safe-area-inset-
 .radia-okoli { margin: 6px 0 10px; }
 .radia-okoli .stitek small { color: var(--text-tlumeny); font-weight: 500; }
 .radia-zdroj { margin-top: 10px; }
+
+/* ------------------------------------------------------------------ vesmír a noční obloha */
+.vesmir, .obloha { position: fixed; inset: 0; z-index: 2; background: #02040b; }
+.vesmir[hidden], .obloha[hidden] { display: none; }
+.vesmir canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.vesmir canvas:active { cursor: grabbing; }
+#obloha-mapa { position: absolute; inset: 0; }
+/* Ve vesmíru a na obloze nejsou tlačítka glóbu, vrstvy ani legenda – panel režimu je dole. */
+body.ve-vesmiru .akce, body.na-obloze .akce, body.ve-vesmiru .tlacitko-vrstvy, body.na-obloze .tlacitko-vrstvy,
+body.ve-vesmiru .vrstvy, body.na-obloze .vrstvy, body.ve-vesmiru .maplibregl-ctrl-bottom-right, body.na-obloze .maplibregl-ctrl-bottom-right,
+body.ve-vesmiru .maplibregl-ctrl-bottom-left, body.na-obloze .maplibregl-ctrl-bottom-left, body.ve-vesmiru .legenda-mapy, body.na-obloze .legenda-mapy,
+body.ve-vesmiru .tlacitko-narovnat, body.na-obloze .tlacitko-narovnat { display: none !important; }
+body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj) + env(safe-area-inset-bottom)); }
+.vesmir-cas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.vesmir-cas .tlacitko-sekundarni { margin: 0; }
+.vesmir-datum { margin-left: auto; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); font-variant-numeric: tabular-nums; }
+.vesmir-telesa { margin: 6px 0 2px; }
+.vesmir-panel .info-tlacitka, .obloha-panel .dejiny-ovladani { margin-top: 6px; }
+.obloha-druh { margin: 6px 0 0; font-weight: 700; color: #b6ffe0; font-size: calc(13px * var(--pismo)); }
+/* Zajímavosti na obloze v jednom řádku (posouvá se do strany) – panel nezakryje půl oblohy. */
+.obloha-zajimavosti { display: flex; gap: 6px; overflow-x: auto; margin: 8px -4px 4px; padding: 0 4px 6px; scrollbar-width: thin; }
+.obloha-zajimavosti > * { flex: none; }
+.obloha-zajimavosti .tlacitko-sekundarni { margin: 0; }
+.cas-panel.sbaleny .vesmir-cas, .cas-panel.sbaleny .obloha-zajimavosti { display: none; }
+/* Přehrávač rádia a panely režimů (planety, pravěk, minulost, vesmír, obloha) se na užší obrazovce nepřekrývají:
+   přehrávač jde nahoru doprava (ve vesmíru a na obloze, kde není tlačítko Vrstvy, úplně nahoru). */
+@media (max-width: 899px) {
+  body:has(.cas-panel:not([hidden])) .radio-prehravac { top: calc(var(--okraj) + 62px + env(safe-area-inset-top)); bottom: auto; left: auto; right: var(--okraj); max-width: min(400px, calc(100vw - 2 * var(--okraj))); }
+  body.ve-vesmiru .radio-prehravac, body.na-obloze .radio-prehravac { top: calc(var(--okraj) + env(safe-area-inset-top)); }
+}
+@media (max-width: 520px) {
+  body:has(.cas-panel:not([hidden])) .radio-prehravac { display: none; }
+}
