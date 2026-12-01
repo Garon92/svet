@@ -389,6 +389,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
+- **🧩 Tektonické desky** (vrstva, Objevuj → Živá Země): hranice desek podle PB2002 (P. Bird 2003, data
+  fraxen/tectonicplates), červeně podsouvání (sopky a zemětřesení),
+  české názvy 15 hlavních desek; klepnutí vysvětlí, jak desky fungují. Data `tools/build_desky.py` → `data/desky.json`
+  (načte se až se zapnutím vrstvy).
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`), a má **🎲 Jiný náhodný stát**.
   Ve vrstvě *Rovník, obratníky a síť* jde klepnout na rovník, obratníky, polární kruhy a poledníky – karta vysvětlí, co znamenají. Karta místa ukáže, jak je daleko
   od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.
@@ -559,6 +563,9 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 ## Zdroje a licence
 
 - Geografická data: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+- Tektonické desky: P. Bird (2003), *An updated digital model of plate boundaries* (PB2002), data
+  [fraxen/tectonicplates](https://github.com/fraxen/tectonicplates) pod licencí
+  [Open Data Commons Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/) – `data/desky.json`.
 - Česko: © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) – soubory `data/cesko_*.json` jsou
   z OpenStreetMap odvozené, a proto jsou pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/).
 - České názvy, počet obyvatel, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).

@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=58cd9beb';
-import { mluv } from './hlas.js?v=58cd9beb';
+import { h } from './dom.js?v=dbf850eb';
+import { mluv } from './hlas.js?v=dbf850eb';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=58cd9beb';
+} from './rodice-zaklad.js?v=dbf850eb';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 

@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=58cd9beb';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=58cd9beb';
+import { h } from './dom.js?v=dbf850eb';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=dbf850eb';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -206,6 +206,7 @@ export const ZDROJE = [
   ['Počasí a vítr', 'Open-Meteo (CC BY 4.0), srážkový radar RainViewer'],
   ['Vesmír', 'astronomy-engine (MIT), satellite.js (MIT), Aladin Lite (CDS, LGPL-3.0), d3-celestial (BSD), NASA'],
   ['Zemětřesení a ISS', 'USGS (volné dílo), wheretheiss.at; starty raket Launch Library 2 (The Space Devs)'],
+  ['Tektonické desky', 'P. Bird (2003), PB2002 – data fraxen/tectonicplates (Open Data Commons Attribution 1.0)'],
   ['Mapová knihovna', 'MapLibre GL JS (BSD-3-Clause)'],
   ['Rádia', 'Radio Browser (komunitní databáze); vysílání patří jednotlivým rádiím'],
 ];

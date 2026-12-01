@@ -1278,6 +1278,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta rovníku', () => /Rovník/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
         && /40 000 km/.test(document.querySelector('#info .popis-mista')?.textContent || ''));
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); document.getElementById('vrstvy-vychozi').click(); });
+      // Tektonické desky: data se načtou až se zapnutím vrstvy, klepnutí na název desky ji vysvětlí.
+      await page.evaluate(() => { window.globus.akce.desky(); });
+      await cekejNaData(page, 'desky', 200);
+      await page.evaluate(() => window.globus.map.jumpTo({ center: [-150, 5], zoom: 2.6 }));
+      await cekejNaKlid(page);
+      // Klepnout tam, kde je některý název desky opravdu vykreslený (popisky se mohou překrývat s jinými).
+      const deska = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['desky-popisky'] })[0];
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return f.properties.n;
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue());
+      await cekejNa(page, 'karta tektonické desky', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
+        && /desky/.test(document.querySelector('#info .popis-mista')?.textContent || ''), deska);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-desky').checked) document.getElementById('vrstva-desky').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

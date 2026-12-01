@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=58cd9beb';
+export const VERZE_DAT = '?v=dbf850eb';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 9.0, "data": 11.8, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 9.0, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -300,6 +300,7 @@ export function vytvorStyl() {
     radia: { type: 'geojson', data: PRAZDNE },
     noc: { type: 'geojson', data: PRAZDNE },
     pasma: { type: 'geojson', data: PRAZDNE },
+    desky: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -441,6 +442,16 @@ export function vytvorStyl() {
     {
       id: 'sit-hlavni', type: 'line', source: 'sit', layout: vis(false), filter: ['!=', ['get', 'druh'], 'sit'],
       paint: { 'line-color': ['match', ['get', 'druh'], 'rovnik', '#ffcf5a', 'poledník', '#ffcf5a', '#ff9f7a'], 'line-width': 1.3, 'line-dasharray': [4, 3] },
+    },
+    // Tektonické desky: hranice (červeně, kde se jedna deska podsouvá pod druhou) a názvy hlavních desek.
+    {
+      id: 'desky-cary', type: 'line', source: 'desky', filter: ['==', ['geometry-type'], 'LineString'], layout: { ...vis(false), 'line-join': 'round' },
+      paint: { 'line-color': ['case', ['==', ['get', 's'], 1], '#ff3b3b', '#ff9a3c'], 'line-width': ['case', ['==', ['get', 's'], 1], 2.2, 1.5], 'line-opacity': 0.9 },
+    },
+    {
+      id: 'desky-popisky', type: 'symbol', source: 'desky', filter: ['has', 'n'],
+      layout: { ...vis(false), 'text-field': ['get', 'n'], 'text-size': 12, 'text-font': PISMO_TUCNE, 'text-letter-spacing': 0.05, 'text-max-width': 8 },
+      paint: { 'text-color': '#ffd2a1', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.4 },
     },
     { id: 'pasma-cary', type: 'line', source: 'pasma', layout: vis(false), paint: { 'line-color': 'rgba(255,214,120,0.55)', 'line-width': 0.8 } },
     { id: 'cz-kraje-hranice', type: 'line', source: 'cz-hranice', minzoom: 4.5, layout: { ...vis(false), 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.55, 'line-width': zoomSize(5, 0.7, 9, 1.8), 'line-dasharray': [3, 2] } },
