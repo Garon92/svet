@@ -1,9 +1,9 @@
 // Třetí stovka – kvízy a hry 3: rychlé kvízy z dat o státech (měny, hory, kolik je tam hodin, jízda vlevo,
 // pravda/lež, světadíly, sousedé, víc lidí než Česko), zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a6323071';
-import { mluv, sHlasem } from './hlas.js?v=a6323071';
-import { oslava, zvuk } from './efekty.js?v=a6323071';
+import { h } from './dom.js?v=ccc1b940';
+import { mluv, sHlasem } from './hlas.js?v=ccc1b940';
+import { oslava, zvuk } from './efekty.js?v=ccc1b940';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -106,6 +106,22 @@ export function otazkyJizda(info, jizda, n = 10) {
   return zamichej([...vlevo, ...vpravo]).map((s) => ({
     q: `Jezdí se v zemi ${s.name} vlevo, nebo vpravo?`, a: jizda[s.id] === 'L' ? '⬅️ vlevo' : 'vpravo ➡️', moznosti: ['⬅️ vlevo', 'vpravo ➡️'], stat: s,
   }));
+}
+// Leží stát u moře? Půl států u moře, půl vnitrozemských (bez států jen u Kaspického moře – to je jezero).
+export function otazkyMore(info, vnitrozemske, kaspicke = new Set(), n = 10) {
+  const vse = staty(info, 1e6).filter((s) => !kaspicke.has(s.id));
+  const bez = zamichej(vse.filter((s) => vnitrozemske.has(s.id))).slice(0, Math.ceil(n / 2));
+  const uMore = zamichej(vse.filter((s) => !vnitrozemske.has(s.id))).slice(0, n - bez.length);
+  // „Leží“ sedí na jednotné i množné číslo (Švýcarsko leží, Spojené státy leží).
+  const ANO = '🌊 Ano, u moře';
+  const NE = '🏔️ Ne, bez moře';
+  return zamichej([...bez, ...uMore]).map((s) => {
+    const bezMore = vnitrozemske.has(s.id);
+    return {
+      q: `Leží ${s.name} u moře?`, a: bezMore ? NE : ANO, moznosti: [ANO, NE], stat: s,
+      vysvetleni: bezMore ? `${s.name} leží ve vnitrozemí – k moři se musí přes jiný stát, stejně jako z Česka.` : `Ano, ${s.name} leží u moře.`,
+    };
+  });
 }
 export function otazkyPravdaLez(info, n = 10) {
   const vse = staty(info, 3e6).filter((s) => s.rozloha && s.obyvatel);
@@ -349,6 +365,7 @@ export const RYCHLE_KVIZY = {
   svetadily: ['🌍 Světadíly pro malé', (d) => otazkySvetadily(d.info)],
   sousede: ['🤝 Kolik má sousedů?', (d) => otazkySousede(d.info)],
   vicNezCesko: ['👨‍👩‍👧 Víc lidí než Česko?', (d) => otazkyVicNezCesko(d.info)],
+  more: ['🌊 U moře, nebo bez moře?', (d) => otazkyMore(d.info, d.vnitrozemske || new Set(), d.kaspicke)],
 };
 /** d: { info, jizda } ; api: { onOdpoved, onKonec(klic, body, z) } */
 export function otevriRychlyKviz(klic, d, api = {}) {

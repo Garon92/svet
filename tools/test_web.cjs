@@ -3689,7 +3689,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const info = window.globus.kviz.api.info();
         const jizda = await (await fetch(`data/jizda.json?v=${v}`)).json();
         const sady = { meny: m.otazkyMeny(info), hory: m.otazkyHory(info), hodiny: m.otazkyHodiny(info), jizda: m.otazkyJizda(info, jizda), pravdaLez: m.otazkyPravdaLez(info),
-          svetadily: m.otazkySvetadily(info), sousede: m.otazkySousede(info), vicNezCesko: m.otazkyVicNezCesko(info) };
+          svetadily: m.otazkySvetadily(info), sousede: m.otazkySousede(info), vicNezCesko: m.otazkyVicNezCesko(info),
+          more: m.otazkyMore(info, new Set(['CZE', 'CHE', 'AUT', 'SVK', 'HUN', 'MNG', 'BOL', 'NPL']), new Set(['KAZ'])) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);
