@@ -1,9 +1,9 @@
 // Třetí stovka – kvízy a hry 3: rychlé kvízy z dat o státech (měny, hory, kolik je tam hodin, jízda vlevo,
 // pravda/lež, světadíly, sousedé, víc lidí než Česko), zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=afcc91d1';
-import { mluv } from './hlas.js?v=afcc91d1';
-import { oslava, zvuk } from './efekty.js?v=afcc91d1';
+import { h } from './dom.js?v=2eca9c7b';
+import { mluv, sHlasem } from './hlas.js?v=2eca9c7b';
+import { oslava, zvuk } from './efekty.js?v=2eca9c7b';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -49,7 +49,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
     }
     const o = otazky[i];
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
-    const moznosti = h('div', { class: 'kviz-moznosti' }, ...o.moznosti.map((m) => h('button', {
+    const moznosti = h('div', { class: 'kviz-moznosti' }, ...o.moznosti.map((m) => sHlasem(h('button', {
       type: 'button', class: 'kviz-moznost', onclick: (e) => {
         const ok = m === o.a;
         if (ok) body += 1;
@@ -61,7 +61,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
         i += 1;
         setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
       },
-    }, m)));
+    }, m), String(m))));
     obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length} · ★ ${body}`), o.stat ? vlajka(o.stat) : null,
       h('p', { class: 'kvizy3-otazka' }, o.q), moznosti, zprava);
     mluv(o.q);

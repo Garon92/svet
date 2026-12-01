@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=afcc91d1';
-import { castiPrvku, ctiNahlas, mluv, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=afcc91d1';
-import { oslava, zvuk } from './efekty.js?v=afcc91d1';
-import { pozdravStatu } from './pozdravy.js?v=afcc91d1';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=afcc91d1';
+import { h, nastavSbaleni } from './dom.js?v=2eca9c7b';
+import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=2eca9c7b';
+import { oslava, zvuk } from './efekty.js?v=2eca9c7b';
+import { pozdravStatu } from './pozdravy.js?v=2eca9c7b';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=2eca9c7b';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -995,8 +995,11 @@ export class Souboj {
     const vynuceny = druh === 'opakovani' ? this.utok.opakovani.druh : this.staraChyba(id);
     let o = null;
     for (let pokus = 0; !o && pokus < 10; pokus++) o = await this.sestavOtazku(id, pokus < 2 ? vynuceny : null, druh === 'opakovani', kdo).catch(() => null);
+    // Všechny povolené otázky k tomuhle území už v téhle hře padly (třeba „jen vlajky“ a obrana území, které hráč
+    // získal vlajkou) – radši stejný druh znovu (s jinými možnostmi) než otázka, kterou si hráč nevybral.
+    for (let pokus = 0; !o && pokus < 5; pokus++) o = await this.sestavOtazku(id, null, true, kdo).catch(() => null);
+    if (!o) o = await this.zalozniOtazka(id, kdo);
     if (!this.aktivni || this.hra !== hra || this.utok?.id !== id) return;
-    o ||= this.zalozniOtazka(id);
     o.klic = `${o.druh}|${id}|${o.moznosti?.[o.spravne] ?? o.nazev ?? ''}`;
     hra.polozene.push(o.klic);
     hra.pocty[o.druh] = (hra.pocty[o.druh] || 0) + 1;
@@ -1029,7 +1032,7 @@ export class Souboj {
         // Tlačítka úkolu (Potvrdit, Kde hledat, Nevím) po odpovědi pryč – jen popis, co je na mapě.
         volby.replaceChildren(h('span', {}, vybrana ? '🟢 Zelená tečka je správné místo, druhá tečka je odpověď.' : '🟢 Správné místo ukazuje zelená tečka.'));
       } else {
-        [...volby.children].forEach((b, j) => {
+        [...volby.querySelectorAll('.kviz-moznost')].forEach((b, j) => {
           b.disabled = true;
           if (j === o.spravne) b.classList.add('ok');
           else if (j === vybrana) b.classList.add('spatne');
@@ -1087,15 +1090,20 @@ export class Souboj {
       }
     } else {
       const dlouhe = !o.vlajky && o.moznosti.some((m) => String(m).length > 24);
-      volby = h('div', { class: `kviz-moznosti${o.vlajky ? ' souboj-vlajky' : ''}${o.moznosti.length === 2 ? ' dve' : ''}${dlouhe ? ' jeden-sloupec' : ''}` }, ...o.moznosti.map((m, i) => h('button', {
-        type: 'button', class: 'kviz-moznost', disabled: kdo.pc || null, onclick: () => vyhodnot(i === o.spravne, i),
-      }, o.vlajky ? h('img', { class: 'vlajka', src: `data/vlajky/${o.vlajky[i]}.png`, alt: `vlajka ${i + 1}` }) : m)));
+      // 🔊 u každé možnosti (kromě vlajek) – kdo ještě nečte, si ji nechá přečíst; pozdravy a anglické názvy cizím hlasem.
+      volby = h('div', { class: `kviz-moznosti${o.vlajky ? ' souboj-vlajky' : ''}${o.moznosti.length === 2 ? ' dve' : ''}${dlouhe ? ' jeden-sloupec' : ''}` }, ...o.moznosti.map((m, i) => {
+        const b = h('button', {
+          type: 'button', class: 'kviz-moznost', disabled: kdo.pc || null, onclick: () => vyhodnot(i === o.spravne, i),
+        }, o.vlajky ? h('img', { class: 'vlajka', src: `data/vlajky/${o.vlajky[i]}.png`, alt: `vlajka ${i + 1}` }) : m);
+        return o.vlajky ? b : sHlasem(b, o.cteni?.[i] || (o.druh === 'anglicky' ? { text: m, jazyk: 'en-GB' } : String(m)));
+      }));
       // 💡 Polovička: odebere dvě (u tří možností jednu) špatné odpovědi.
       zolik = !kdo.pc && o.moznosti.length > 2 && kdo.zoliky > 0 ? h('button', {
         type: 'button', class: 'tlacitko-sekundarni souboj-zolik', onclick: (e) => {
           kdo.zoliky -= 1;
-          const spatne = zamichej([...volby.children].map((_, j) => j).filter((j) => j !== o.spravne)).slice(0, o.moznosti.length - 2);
-          for (const j of spatne) { volby.children[j].disabled = true; volby.children[j].classList.add('vyrazeno'); }
+          const moznosti = [...volby.querySelectorAll('.kviz-moznost')];
+          const spatne = zamichej(moznosti.map((_, j) => j).filter((j) => j !== o.spravne)).slice(0, o.moznosti.length - 2);
+          for (const j of spatne) { moznosti[j].disabled = true; moznosti[j].classList.add('vyrazeno'); }
           e.currentTarget.remove();
         },
       }, `💡 Polovička (zbývá ${kdo.zoliky})`) : null;
@@ -1586,13 +1594,13 @@ export class Souboj {
     return nahodne(z.filter((d) => (hra.pocty[d] || 0) <= min + 1));
   }
 
-  async sestavOtazku(id, vynuceny = null, opakovani = false, kdo = null) {
+  async sestavOtazku(id, vynuceny = null, opakovani = false, kdo = null, vynutit = false) {
     if (!this.jidla && !this.mapa.cesko) {
       const j = await this.api.data('jidla.json').catch(() => null);
       this.jidla = new Map((j?.features || []).map((f) => [f.properties.id, f.properties]));
     }
     const lehci = !!kdo?.lehci;
-    const o = this.mapa.cesko ? await this.otazkaKraje(id, vynuceny, kdo) : await this.otazkaStatu(id, vynuceny, kdo);
+    const o = this.mapa.cesko ? await this.otazkaKraje(id, vynuceny, kdo, vynutit) : await this.otazkaStatu(id, vynuceny, kdo, vynutit);
     if (!o) return null;
     // Stejná otázka se v jedné hře neopakuje (kromě opakování toho, co nevyšlo).
     const klic = `${o.druh}|${id}|${o.moznosti?.[o.spravne] ?? o.nazev ?? ''}`;
@@ -1610,7 +1618,7 @@ export class Souboj {
     return o;
   }
 
-  async otazkaStatu(id, vynuceny, kdo) {
+  async otazkaStatu(id, vynuceny, kdo, vynutit = false) {
     const info = this.api.info();
     const s = info[id];
     const vMape = this.hra.uzemi.filter((x) => x !== id && info[x]?.stat);
@@ -1624,7 +1632,7 @@ export class Souboj {
     const povolene = this.povoleneDruhy(vse.filter((d) => !(d === 'cesko' && id === 'CZE')));
     const lehke = povolene.filter((d) => !(kdo?.lehci && TEZKE.includes(d)));
     const dostupne = lehke.length ? lehke : povolene;
-    const druh = vynuceny && dostupne.includes(vynuceny) ? vynuceny : this.vyberDruh(dostupne, kdo, id);
+    const druh = vynuceny && (vynutit || dostupne.includes(vynuceny)) ? vynuceny : this.vyberDruh(dostupne, kdo, id);
     const jm = s.name;
     if (druh === 'mesto' && s.mesta?.[0]) {
       return sestav(druh, `Jaké je hlavní město státu ${jm}?`, s.mesta[0], jine(s.mesta[0], kandidati((x) => info[x].mesta?.[0]), s.mesta), `Hlavní město státu ${jm} je ${s.mesta[0]}.`);
@@ -1694,9 +1702,13 @@ export class Souboj {
     if (druh === 'pozdrav') {
       const p = pozdravStatu(s);
       if (!p) return null;
-      const text = (x) => { const q = pozdravStatu(info[x]); return q && q.jazyk !== p.jazyk ? `${q.text}${q.prepis ? ` (${q.prepis})` : ''}` : null; };
-      const spravny = `${p.text}${p.prepis ? ` (${p.prepis})` : ''}`;
-      return sestav(druh, `Jak tě pozdraví ve státě ${jm}?`, spravny, jine(spravny, kandidati(text)), `Ve státě ${jm} se zdraví „${p.text}“${p.prepis ? ` – čti ${p.prepis}` : ''}.`);
+      // Pro 🔊 u možností: který pozdrav je v jakém jazyce (a jak se čte).
+      const cteni = new Map();
+      const popis = (q) => { const t = `${q.text}${q.prepis ? ` (${q.prepis})` : ''}`; cteni.set(t, { text: q.text, jazyk: q.jazyk, prepis: q.prepis }); return t; };
+      const text = (x) => { const q = pozdravStatu(info[x]); return q && q.jazyk !== p.jazyk ? popis(q) : null; };
+      const spravny = popis(p);
+      const o = sestav(druh, `Jak tě pozdraví ve státě ${jm}?`, spravny, jine(spravny, kandidati(text)), `Ve státě ${jm} se zdraví „${p.text}“${p.prepis ? ` – čti ${p.prepis}` : ''}.`);
+      return { ...o, cteni: o.moznosti.map((m) => cteni.get(m) || m) };
     }
     if (druh === 'unesco') {
       if (!this.unesco) {
@@ -1755,14 +1767,14 @@ export class Souboj {
     return null;
   }
 
-  async otazkaKraje(id, vynuceny, kdo) {
+  async otazkaKraje(id, vynuceny, kdo, vynutit = false) {
     await this.pripravCesko();
     const { kraje, mesta, hrady } = this.cz;
     const k = kraje[id];
     const jm = k.name;
     const ostatni = Object.keys(kraje).filter((x) => x !== id);
     const vse = this.povoleneDruhy(['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'].filter((d) => !(d === 'mesto' && id === 'CZ-10')));
-    const druh = vynuceny && vse.includes(vynuceny) ? vynuceny : this.vyberDruh(vse, kdo, id);
+    const druh = vynuceny && (vynutit || vse.includes(vynuceny)) ? vynuceny : this.vyberDruh(vse, kdo, id);
     if (druh === 'mesto') {
       return sestav(druh, `${jm}: které město je krajské?`, k.mesto, jine(k.mesto, ostatni.map((x) => kraje[x].mesto)), `${jm}: krajské město je ${k.mesto}.`);
     }
@@ -1825,8 +1837,15 @@ export class Souboj {
     return null;
   }
 
-  // Když by se žádná otázka nepovedla sestavit (chybějící data), hra se nesmí zaseknout.
-  zalozniOtazka(id) {
+  // Když se z povolených druhů žádná otázka sestavit nedá (k území chybí data), hra se nesmí zaseknout: zkusí se
+  // obvyklé druhy i mimo vybrané. Otázka „Na kterém světadílu leží…“ jen na mapě světa – na mapě světadílu by byla
+  // nesmyslná (Rakousko na mapě Evropy).
+  async zalozniOtazka(id, kdo = null) {
+    const nahradni = this.mapa.cesko ? ['mesto', 'spz', 'soused'].filter((d) => !(d === 'mesto' && id === 'CZ-10')) : ['vlajka', 'mesto', 'soused'];
+    for (const druh of nahradni) {
+      const o = await this.sestavOtazku(id, druh, true, kdo, true).catch(() => null);
+      if (o) return o;
+    }
     if (this.mapa.cesko) {
       const ostatni = Object.keys(SPZ).filter((x) => x !== id).map((x) => SPZ[x]);
       return sestav('spz', `Jaké písmeno má ${this.jmeno(id)} na poznávací značce aut?`, SPZ[id], jine(SPZ[id], ostatni), `${this.jmeno(id)}: auta tu mají na značce písmeno ${SPZ[id]}.`);

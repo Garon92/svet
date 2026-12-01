@@ -161,7 +161,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     Ve dvou, Velký souboj), dlaždice map s tím, kolik už toho dítě umí, řádek za každého hráče (člověk / počítač, jméno,
     zvířátko, lehčí otázky zvlášť pro každého), méně častá nastavení schovaná v „Další možnosti“, tipy při první hře,
     nahoře vždy jen kdo je na tahu a co má udělat, deník „co se mezitím stalo“, území rozdělená na volná a útok,
-    **výběr druhů otázek** (❓ Otázky: všechny, jen vlajky, jen hlavní města – nebo zaškrtat vlastní výběr),
+    **výběr druhů otázek** (❓ Otázky: všechny, jen vlajky, jen hlavní města – nebo zaškrtat vlastní výběr; platí i při
+    obraně – když u území povolené otázky dojdou, přijde stejný druh znovu s jinými možnostmi),
     nápověda „chybí ti jen…“ k celé oblasti, hlavní města chráněná v prvních dvou kolech, předání zařízení, když se brání
     jiný hráč, u otázky na mapě špendlík s potvrzením a nápověda „Kde hledat?“, u špatné odpovědi i co platí pro zvolenou
     možnost, tlačítko Dál přichycené dole, odveta (začíná poslední) a barvy hráčů rozlišitelné i při poruše barvocitu,
@@ -374,6 +375,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
+  🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou iPadech) – pozdravy
+  a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
+- **Na počítači i nízkém notebooku** (třeba MacBook Air) sahají panely vlevo od hlavičky až ke spodní liště; při kvízu
+  a hrách zůstane z hlavičky jen řádek s logem, takže se u otázek nemusí rolovat. Výprava a lekce mají Zpět/Další
+  přichycené dole v panelu.
 - **Vlastní mapa k tisku** (tlačítko s tiskárnou): z toho, co je vidět na glóbu, udělá A4 na šířku nebo na výšku
   (předvolí se podle obrazovky) – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,

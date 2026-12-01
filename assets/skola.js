@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=afcc91d1';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=afcc91d1';
-import { oslava, zvuk } from './efekty.js?v=afcc91d1';
+import { h } from './dom.js?v=2eca9c7b';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=2eca9c7b';
+import { oslava, zvuk } from './efekty.js?v=2eca9c7b';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -748,7 +748,7 @@ export class Skola {
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${l.ikona} ${l.nazev} · otázka ${this.poradi + 1} z ${this.sada.length}`), h('span', { class: 'kviz-body' }, `★ ${this.spravne}`)),
       h('h2', {}, text, tlacitkoHlas(h, `${text} ${moznosti.join(', ')}`)),
-      h('div', { class: `kviz-moznosti${moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka),
+      h('div', { class: `kviz-moznosti${moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka.map((b, i) => sHlasem(b, String(moznosti[i])))),
       zprava, dalsi);
     ctiSam(`${text} ${moznosti.map((m, i) => `${i + 1}: ${m}`).join('. ')}.`, { zpozdeni: 300 });
   }

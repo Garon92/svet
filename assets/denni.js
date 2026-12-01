@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=afcc91d1';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, tlacitkoHlas } from './hlas.js?v=afcc91d1';
-import { zvuk } from './efekty.js?v=afcc91d1';
-import { SVATKY } from './kultura.js?v=afcc91d1';
-import { JAZYKY } from './kvizdata.js?v=afcc91d1';
+import { h } from './dom.js?v=2eca9c7b';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=2eca9c7b';
+import { zvuk } from './efekty.js?v=2eca9c7b';
+import { SVATKY } from './kultura.js?v=2eca9c7b';
+import { JAZYKY } from './kvizdata.js?v=2eca9c7b';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -399,7 +399,7 @@ export class OtazkaDne {
       h('div', { class: 'den-telo' },
         o.vlajka ? h('img', { class: 'vlajka vlajka-velka den-vlajka', src: `data/vlajky/${o.vlajka}.png`, alt: 'Vlajka' }) : null,
         h('h3', { class: 'den-otazka' }, o.text, tlacitkoHlas(h, o.text)),
-        h('div', { class: `kviz-moznosti${o.moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka),
+        h('div', { class: `kviz-moznosti${o.moznosti.length === 2 ? ' dve' : ''}` }, ...tlacitka.map((b, i) => sHlasem(b, String(o.moznosti[i])))),
         zprava,
         h('div', { class: 'kviz-tlacitka' }, ukaz),
         navic?.()));

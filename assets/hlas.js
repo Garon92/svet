@@ -369,6 +369,22 @@ export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod
   }, zpozdeni);
 }
 
+// 🔊 u možnosti odpovědi (kvíz, Souboj, lekce, otázka dne…). Tlačítko v tlačítku nejde, proto obal: možnost a malý
+// reproduktor v jejím pravém rohu. `cteni`: text, nebo { text, jazyk, prepis } – cizí slovo přečte hlas jeho jazyka,
+// a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
+export function sHlasem(moznost, cteni) {
+  const c = typeof cteni === 'string' ? { text: cteni } : cteni || { text: moznost.textContent };
+  const obal = document.createElement('div');
+  obal.className = 'moznost-obal';
+  const reproduktor = tlacitko(`Přečíst možnost: ${c.prepis || c.text}`, null, (b) => {
+    if (c.jazyk && !jeCesky(c.jazyk) && mluvJazykem(c.text, c.jazyk)) return;
+    mluv(c.prepis || c.text, { tlacitko: b });
+  });
+  reproduktor.classList.add('moznost-hlas');
+  obal.append(moznost, reproduktor);
+  return obal;
+}
+
 // Přečte text v cizím jazyce, když na to má zařízení hlas (jinak vrací false).
 export function mluvJazykem(text, jazyk) {
   const hlas = hlasPro(jazyk);

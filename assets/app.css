@@ -1990,3 +1990,34 @@ dialog.cteci-rezim { max-width: min(96vw, 860px); }
 .avatar-na-globu.slavi span { display: inline-block; animation: avatar-skace 0.5s ease-in-out 4; }
 @keyframes avatar-skace { 50% { transform: translateY(-16px) scale(1.2); } }
 .sluzby li { padding: 4px 0; }
+/* ---------------------------------------------------------------- výška panelů na počítači (MacBook Air) */
+@media (min-width: 900px) {
+  /* Panely vlevo (karta, kvíz, výprava, škola, hry, Souboj): hned pod hlavičkou a dole až ke spodní liště
+     – proměnné podle skutečné velikosti nastavuje app.js (dřív pevně 196 px shora a 125 px zdola). */
+  .info {
+    top: var(--pod-hlavickou, 196px);
+    max-height: calc(100vh - var(--pod-hlavickou, 196px) - var(--nad-listou, 125px));
+    max-height: calc(100dvh - var(--pod-hlavickou, 196px) - var(--nad-listou, 125px));
+  }
+  /* Při kvízu a hrách je hledání vypnuté – z hlavičky zůstane jen řádek s logem a otázka začne výš. */
+  body.rezim-hry .hlavicka :is(.hledani, .nastroje) { display: none; }
+  .vyprava-foto img { max-height: min(190px, 20vh); }
+}
+/* Výprava a lekce: Zpět / Další zůstanou vidět u spodního okraje panelu, i když je zastávka dlouhá. */
+.vyprava-ovladani {
+  position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px 0; padding: 8px 16px 10px;
+  background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
+}
+@media (max-width: 899px) {
+  .vyprava-ovladani { bottom: calc(-18px - env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+/* 🔊 u možností odpovědí: reproduktor v pravém rohu možnosti (vedle tlačítka – tlačítko v tlačítku nejde). */
+.moznost-obal { position: relative; display: grid; min-width: 0; }
+.moznost-obal > .kviz-moznost { width: 100%; min-width: 0; }
+body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
+.moznost-obal > .moznost-hlas { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); margin: 0; width: 34px; height: 34px; z-index: 1; }
+.moznost-obal > .kviz-moznost.vyrazeno + .moznost-hlas { opacity: 0.3; }
+@media (max-width: 899px) {
+  /* Souboj na telefonu: otázka s možnostmi dostane vyšší spodní panel, ať jsou vidět všechny možnosti (u otázky na mapě zůstává malý). */
+  .souboj:not(.mapa-ukol):has(.kviz-moznosti) { max-height: 66vh; }
+}

@@ -827,6 +827,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await s.start({ zacinal: 0 });
       const otazky = [];
       for (const id of s.hra.uzemi.slice(0, 6)) otazky.push((await s.sestavOtazku(id, null, true, s.hra.hraci[0]))?.druh);
+      // Obrana území, kde už vlajková otázka padla: zase vlajka (dřív záložní „Na kterém světadílu leží…“).
+      const hra = s.hra;
+      const uzemi = hra.uzemi.find((id) => s.api.info()[id]?.iso2);
+      const obrana = [];
+      for (let k = 0; k < 3; k++) {
+        s.otazkaTed = null;
+        s.utok = { id: uzemi, utocnik: hra.hraci[1], obrance: hra.hraci[0] };
+        await s.otazka(hra.hraci[0], 'obrana');
+        obrana.push(s.otazkaTed?.druh);
+      }
+      // Herní režim na počítači: z hlavičky jen řádek s logem, panel otázky začíná výš (MacBook Air bez rolování).
+      const panel = document.getElementById('souboj');
+      const rozlozeni = { hledani: getComputedStyle(document.querySelector('.hlavicka .hledani')).display, nahore: Math.round(panel.getBoundingClientRect().top),
+        roluje: panel.scrollHeight > panel.clientHeight + 2 };
+      // 🔊 u možností (kromě vlajek): klepnutí jen čte, neodpoví.
+      hra.druhy = ['mesto'];
+      s.otazkaTed = null;
+      s.utok = { id: uzemi, utocnik: hra.hraci[0], obrance: null };
+      await s.otazka(hra.hraci[0], 'volne');
+      const reproduktory = panel.querySelectorAll('.moznost-obal .moznost-hlas');
+      reproduktory[0]?.click();
+      const hlas = { moznosti: panel.querySelectorAll('.kviz-moznost').length, reproduktory: reproduktory.length, odpovezeno: !!panel.querySelector('.kviz-moznost.ok, .kviz-moznost:disabled') };
       s.zavri({ ulozit: false });
       s.otevri();
       const vyber2 = document.querySelector('#souboj .souboj-druhy-vyber');
@@ -834,10 +856,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       [...vyber2.querySelectorAll('button')].find((b) => /Všechny/.test(b.textContent)).click();
       const vse = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
       s.zavri({ ulozit: false });
-      return { souhrn, otazky, vse };
+      const hledaniPotom = getComputedStyle(document.querySelector('.hlavicka .hledani')).display;
+      return { souhrn, otazky, vse, obrana, rozlozeni, hlas, hledaniPotom };
     });
     ocekavej(/jen vlajky/.test(druhy.souhrn) && druhy.otazky.length && druhy.otazky.every((d) => d === 'vlajka') && /všechny/.test(druhy.vse),
       `souboj: jen vlajky → jen otázky na vlajky, pak zase všechny druhy (${JSON.stringify(druhy)})`);
+    ocekavej(druhy.obrana.join() === 'vlajka,vlajka,vlajka', `souboj: jen vlajky i při obraně už použitého území (${JSON.stringify(druhy.obrana)})`);
+    ocekavej(druhy.rozlozeni.hledani === 'none' && druhy.rozlozeni.nahore < 150 && !druhy.rozlozeni.roluje && druhy.hledaniPotom !== 'none',
+      `souboj: na počítači panel hned pod logem a otázka bez rolování (${JSON.stringify(druhy.rozlozeni)}, potom ${druhy.hledaniPotom})`);
+    ocekavej(druhy.hlas.moznosti >= 2 && druhy.hlas.reproduktory === druhy.hlas.moznosti && !druhy.hlas.odpovezeno,
+      `souboj: 🔊 u každé možnosti a klepnutí na něj neodpoví (${JSON.stringify(druhy.hlas)})`);
 
     krok('nápověda a kalendář svátků');
     await klikni(page, '#napoveda-tlacitko');

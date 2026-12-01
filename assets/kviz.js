@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=afcc91d1';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=afcc91d1';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=afcc91d1';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=afcc91d1';
-import { souradniceText } from './styl.js?v=afcc91d1';
-import { oslava, zvuk } from './efekty.js?v=afcc91d1';
-import { SVATKY, datumSvatku } from './kultura.js?v=afcc91d1';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=afcc91d1';
+import { h } from './dom.js?v=2eca9c7b';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=2eca9c7b';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=2eca9c7b';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=2eca9c7b';
+import { souradniceText } from './styl.js?v=2eca9c7b';
+import { oslava, zvuk } from './efekty.js?v=2eca9c7b';
+import { SVATKY, datumSvatku } from './kultura.js?v=2eca9c7b';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=2eca9c7b';
 
 const POCET_OTAZEK = 10;
 const POKUSY = 3;
@@ -375,7 +375,7 @@ export class Kviz {
       if (!this.otevreny) return;
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) return this.zavri();
       if (/^[1-4]$/.test(e.key) && this.hraje && !this.vyreseno && this.volby?.isConnected && !e.target.closest?.('input, textarea')) {
-        const b = this.volby.querySelectorAll('button')[Number(e.key) - 1];
+        const b = this.volby.querySelectorAll('.kviz-moznost')[Number(e.key) - 1];
         if (b) { e.preventDefault(); b.click(); }
         return;
       }
@@ -886,7 +886,7 @@ export class Kviz {
         const prepisy = Array.from(e.results[e.results.length - 1] || [], (x) => bezDiakritiky(x.transcript));
         const shoda = this.najdiHlasem(prepisy, moznosti, en);
         if (shoda) {
-          const b = [...this.volby.querySelectorAll('button')].find((x) => x.dataset.klic === shoda.klic);
+          const b = [...this.volby.querySelectorAll('.kviz-moznost')].find((x) => x.dataset.klic === shoda.klic);
           if (b) this.odpoved(shoda, b);
         } else this.zprava.textContent = `🎤 Slyšel jsem „${prepisy[0] || '…'}“ – to mezi možnostmi není. Zkus to znovu, nebo klepni.`;
       };
@@ -1232,9 +1232,10 @@ export class Kviz {
     } else {
       this.zvyrazniCil();
       const moznosti = zamichej([this.cil, ...this.rusiveMoznosti(this.api.vek?.() === '5-7' ? 2 : 3)]);
-      this.volby = h('div', { class: 'kviz-moznosti' }, ...moznosti.map((s) => h('button', {
+      // 🔊 u každé možnosti – kdo ještě nečte, si ji nechá přečíst (anglické názvy anglickým hlasem).
+      this.volby = h('div', { class: 'kviz-moznosti' }, ...moznosti.map((s) => sHlasem(h('button', {
         type: 'button', class: 'kviz-moznost', 'data-klic': s.klic, lang: tema === 'anglicky' ? 'en' : null, onclick: (e) => this.odpoved(s, e.currentTarget),
-      }, tema === 'anglicky' ? s.en : s.name)));
+      }, tema === 'anglicky' ? s.en : s.name), tema === 'anglicky' ? { text: s.en, jazyk: 'en-GB' } : s.name)));
       const otazka = this.textOtazky() || OTAZKA_POZNEJ[tema];
       const cteniPoznej = tema === 'jidla' ? `${otazka} ${this.cil.jidlo.n}.` : tema === 'svatky' ? `${otazka} ${jmenoSv(this.cil.svatek)}.` : otazka;
       this.zprava.textContent = {
@@ -1581,7 +1582,7 @@ export class Kviz {
     this.vyreseno = true;
     const ok = volba.klic === this.cil.klic;
     zvuk(ok ? 'ok' : 'chyba');
-    for (const b of this.volby.querySelectorAll('button')) {
+    for (const b of this.volby.querySelectorAll('.kviz-moznost')) {
       b.disabled = true;
       if (b.dataset.klic === this.cil.klic) b.classList.add('ok');
     }

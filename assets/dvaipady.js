@@ -2,11 +2,11 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=afcc91d1';
-import { mluv } from './hlas.js?v=afcc91d1';
-import { oslava, zvuk } from './efekty.js?v=afcc91d1';
-import { otazkyDuelu } from './duel.js?v=afcc91d1';
-import { Spojeni } from './spojeni.js?v=afcc91d1';
+import { h } from './dom.js?v=2eca9c7b';
+import { mluv, sHlasem } from './hlas.js?v=2eca9c7b';
+import { oslava, zvuk } from './efekty.js?v=2eca9c7b';
+import { otazkyDuelu } from './duel.js?v=2eca9c7b';
+import { Spojeni } from './spojeni.js?v=2eca9c7b';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -221,7 +221,7 @@ class DvaIpady {
     this.vykresli(this.hlavicka(),
       h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${this.otazky.length}`),
       h('div', { class: 'kviz-ukol' }, o.vlajka && o.druh === 'vlajka' ? h('img', { class: 'vlajka vlajka-velka', src: `data/vlajky/${o.vlajka}.png`, alt: 'Vlajka' }) : null, h('h2', {}, o.otazka)),
-      h('div', { class: 'kviz-moznosti' }, ...o.odpovedi.map((t) => h('button', { type: 'button', class: 'kviz-moznost', 'data-text': t, onclick: (e) => this.odpovez(t, e.currentTarget) }, t))),
+      h('div', { class: 'kviz-moznosti' }, ...o.odpovedi.map((t) => sHlasem(h('button', { type: 'button', class: 'kviz-moznost', 'data-text': t, onclick: (e) => this.odpovez(t, e.currentTarget) }, t), String(t)))),
       this.zpravaEl);
     if (this.ja === 0) {
       clearTimeout(this.limit);
