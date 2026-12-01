@@ -1,0 +1,242 @@
+// Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
+// a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
+// fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
+import { h } from './dom.js?v=05a98aea';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=05a98aea';
+
+// [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
+export const SADY = {
+  povesti: {
+    nazev: 'Pověsti a báje', ikona: '🐉', barva: '#b06bff', nadtitul: 'Pověst',
+    body: [
+      ['Rytíři v Blaníku', [14.866, 49.64], '🛡️', 'Uvnitř hory Blaník podle pověsti spí rytíři svatého Václava. Až bude české zemi nejhůř, vyjedou z hory a pomohou.', 'Blaník'],
+      ['Praotec Čech na Řípu', [14.3, 50.386], '⛰️', 'Praotec Čech vystoupal se svým lidem na horu Říp, rozhlédl se po krásné zemi plné lesů, luk a řek a řekl: Tady zůstaneme.', 'Říp'],
+      ['Kněžna Libuše', [14.418, 50.064], '👑', 'Kněžna Libuše z Vyšehradu věštila: „Vidím město veliké, jehož sláva hvězd se bude dotýkat.“ Tak prý vznikla Praha.', 'Libuše'],
+      ['Golem', [14.4188, 50.0903], '🗿', 'Rabi Löw prý uhnětl z hlíny obra Golema a oživil ho šémem – lístkem s tajným slovem. Golem pomáhal, ale jednou se rozzuřil.', 'Golem'],
+      ['Krakonoš', [15.74, 50.735], '🧙', 'Vládce hor Krakonoš hlídá Krkonoše. Hodným a pracovitým lidem pomáhá, zlé a lakomé trestá – a umí přivolat bouřku i mlhu.', 'Krakonoš'],
+      ['Bruncvík a kouzelný meč', [14.4117, 50.0865], '🗡️', 'Rytíř Bruncvík měl kouzelný meč, který sám bojoval. Podle pověsti je zazděný v Karlově mostě – a když bude nejhůř, vyjde ven.', 'Bruncvík'],
+      ['Mistr Hanuš a orloj', [14.4207, 50.087], '🕰️', 'Konšelé prý oslepili mistra Hanuše, aby už nikde nepostavil tak krásný orloj. Hanuš se pak dotkl stroje a orloj se zastavil.', 'Pražský orloj'],
+      ['Bílá paní', [15.0028, 49.1444], '👻', 'Bílá paní Perchta z Rožmberka se prý zjevuje na zámcích. V bílých rukavicích věští radost, v černých smutek.', 'Bílá paní'],
+      ['Lochneska', [-4.45, 57.3], '🦕', 'V jezeře Loch Ness ve Skotsku prý žije obluda Nessie. Hledali ji ponorkami i sonarem – zatím marně.', 'Lochnesská příšera'],
+      ['Král Artuš', [-4.751, 50.668], '⚔️', 'Na hradě Tintagel se podle pověsti narodil král Artuš. Jako jediný dokázal vytáhnout kouzelný meč z kamene.', 'Král Artuš'],
+      ['Robin Hood', [-1.07, 53.205], '🏹', 'V Sherwoodském lese žil zbojník Robin Hood se svou družinou. Bohatým bral a chudým dával.', 'Robin Hood'],
+      ['Vilém Tell', [8.644, 46.881], '🍎', 'Vilém Tell musel kuší sestřelit jablko z hlavy vlastního syna – a trefil se. Pak pomohl Švýcarům k svobodě.', 'Vilém Tell'],
+      ['Krysař z Hamelnu', [9.357, 52.104], '🐀', 'Krysař vyvedl kouzelnou píšťalou z Hamelnu všechny krysy. Když mu měšťané nezaplatili, odvedl píšťalou i děti.', 'Krysař z Hamelnu'],
+      ['Drákula', [25.367, 45.515], '🧛', 'Hrad Bran v Rumunsku se proslavil jako hrad upíra Drákuly z knihy. Skutečný kníže Vlad tu ale skoro nežil.', 'Hrad Bran'],
+      ['Olymp – hora bohů', [22.35, 40.085], '⚡', 'Na hoře Olymp sídlili podle starých Řeků bohové. Vládl jim Zeus, který metal blesky.', 'Olymp'],
+      ['Théseus a Mínotauros', [25.163, 35.298], '🐂', 'V labyrintu na Krétě žil Mínotauros – napůl člověk, napůl býk. Hrdina Théseus ho přemohl a z bludiště ho vyvedla Ariadnina nit.', 'Mínotauros'],
+      ['Trojský kůň', [26.239, 39.957], '🐴', 'Řekové dobyli Tróju lstí: postavili obřího dřevěného koně a schovali se v něm. Trójané si ho sami vtáhli do města.', 'Trojský kůň'],
+      ['Íkaros', [26.1, 37.6], '🪶', 'Íkaros vzlétl na křídlech z peří a vosku. Přiblížil se ale moc ke Slunci, vosk roztál a spadl do moře u ostrova Ikaria.', 'Íkaros'],
+      ['Odysseova cesta', [20.67, 38.37], '⛵', 'Odysseus se z Tróje vracel domů na Ithaku deset let. Potkal obra kyklopa, čarodějku Kirké i zpívající Sirény.', 'Odysseus'],
+      ['El Dorado', [-73.777, 4.978], '🪙', 'Náčelník kmene Muisků se prý pokryl zlatým prachem a skočil do jezera Guatavita. Tak vznikla pověst o zlaté zemi El Dorado.', 'Eldorádo'],
+      ['Sopky – princezna a válečník', [-98.62, 19.02], '🌋', 'Aztécká pověst: princezna Iztaccíhuatl usnula navždy a válečník Popocatépetl u ní drží stráž s hořící pochodní – proto ta sopka kouří.', 'Popocatépetl'],
+      ['Uluru', [131.036, -25.345], '🪨', 'Pro původní obyvatele Austrálie je skála Uluru posvátná. Podle jejich vyprávění ji vytvořily bytosti z „doby snění“.', 'Uluru'],
+      ['Yetti – sněžný muž', [86.9, 28], '❄️', 'V Himálaji prý žije sněžný muž Yetti. Lidé našli ve sněhu velké stopy, ale Yettiho ještě nikdo nevyfotil.', 'Yetti'],
+    ],
+  },
+  vynalezy: {
+    nazev: 'Vynálezy', ikona: '💡', barva: '#ffd54a', nadtitul: 'Vynález',
+    body: [
+      ['Kolo', [46.1, 30.96], '☸️', 'Asi před 5 500 lety v Mezopotámii (dnešní Irák). Nejdřív se kolo točilo na hrnčířském kruhu, pak se dalo pod vozy.', 'Kolo', 'asi 3500 př. n. l.'],
+      ['Písmo', [45.64, 31.32], '✍️', 'Sumerové ve městě Uruk ryli značky do hliněných tabulek – klínové písmo je jedno z nejstarších na světě.', 'Klínové písmo', 'asi 3200 př. n. l.'],
+      ['Papír', [112.45, 34.62], '📜', 'Číňan Cchaj Lun vyrobil papír z kůry, hadrů a starých rybářských sítí. Do Evropy se papír dostal až o tisíc let později.', 'Papír', 'asi 105 n. l.'],
+      ['Porcelán', [117.2, 29.3], '🏺', 'Číňané uměli vypálit tenký a průsvitný porcelán. Město Ťing-te-čen je jeho hlavním městem dodnes.', 'Porcelán', 'asi 600 n. l.'],
+      ['Nula', [78.17, 26.22], '0️⃣', 'Indičtí počtáři začali používat nulu jako číslici. Bez ní by nešlo psát velká čísla tak, jak to umíme dnes.', 'Nula', 'asi 500 n. l.'],
+      ['Kompas', [114.3, 34.8], '🧭', 'Číňané zjistili, že magnetická jehla ukazuje k severu. Kompas pak pomohl námořníkům objevovat svět.', 'Kompas', 'asi 1050'],
+      ['Knihtisk', [8.27, 50], '📖', 'Johannes Gutenberg v Mohuči tiskl knihy pomocí pohyblivých písmen. Knihy už se nemusely opisovat ručně.', 'Knihtisk', 'asi 1450'],
+      ['Dalekohled', [3.61, 51.5], '🔭', 'Brusič brýlí Hans Lippershey z nizozemského Middelburgu sestavil první dalekohled. Brzy ho na oblohu namířil Galileo.', 'Dalekohled', '1608'],
+      ['Hromosvod', [16.05, 48.88], '⚡', 'Farář Prokop Diviš z Přímětic u Znojma postavil „povětrnostní stroj“ – jeden z prvních hromosvodů na světě.', 'Prokop Diviš', '1754'],
+      ['Očkování', [-2.457, 51.69], '💉', 'Lékař Edward Jenner v Anglii objevil, jak chránit lidi před neštovicemi očkováním. Dnes očkování chrání před mnoha nemocemi.', 'Očkování', '1796'],
+      ['Lodní šroub', [13.77, 45.65], '🚢', 'Josef Ressel, rodák z Chrudimi, vymyslel lodní šroub. Pohání lodě dodnes.', 'Josef Ressel', '1827'],
+      ['Fotografie', [4.85, 46.72], '📷', 'Francouz Nicéphore Niépce pořídil první fotografii, která vydržela – výhled z okna. Expozice trvala celé hodiny.', 'Fotografie', '1826'],
+      ['Kostkový cukr', [15.43, 49.08], '🧊', 'V Dačicích vymyslel Jakub Kryštof Rad kostky cukru – prý proto, že se jeho žena řízla při sekání homole cukru.', 'Kostkový cukr', '1843'],
+      ['Dynamit', [18.07, 59.33], '🧨', 'Švéd Alfred Nobel vynalezl dynamit. Z peněz za něj pak založil Nobelovy ceny.', 'Dynamit', '1867'],
+      ['Telefon', [-71.06, 42.36], '☎️', 'Alexander Graham Bell v Bostonu poprvé přenesl hlas drátem: „Pane Watsone, pojďte sem, potřebuji vás.“', 'Telefon', '1876'],
+      ['Žárovka', [-74.33, 40.56], '💡', 'Thomas Edison v Menlo Parku vyrobil žárovku, která svítila dlouho a dala se levně vyrábět.', 'Žárovka', '1879'],
+      ['Automobil', [8.47, 49.49], '🚗', 'Karl Benz v Mannheimu sestrojil první automobil se spalovacím motorem – tříkolku.', 'Automobil', '1886'],
+      ['Rádio', [11.34, 44.49], '📻', 'Ital Guglielmo Marconi poslal zprávu vzduchem bez drátů. Za pár let už se rádiem dorozumívaly lodě na moři.', 'Rádio', '1895'],
+      ['Kino', [4.87, 45.75], '🎬', 'Bratři Lumièrové z Lyonu promítli první film lidem v kavárně. Prý se báli vlaku, který jel přímo na ně.', 'Kinematograf', '1895'],
+      ['Letadlo', [-75.67, 36.02], '✈️', 'Bratři Wrightové u Kitty Hawk poprvé vzlétli s letadlem s motorem. První let trval 12 sekund.', 'Bratři Wrightové', '1903'],
+      ['Slovo robot', [14.43, 50.075], '🤖', 'Slovo robot vymyslel Josef Čapek pro hru svého bratra Karla Čapka R.U.R. Dnes ho zná celý svět.', 'Robot', '1920'],
+      ['Penicilin', [-0.17, 51.52], '💊', 'Alexander Fleming v Londýně objevil, že plíseň zabíjí bakterie. Penicilin pak zachránil miliony lidí.', 'Penicilin', '1928'],
+      ['Kontaktní čočky', [14.39, 50.1], '👁️', 'Otto Wichterle vyrobil první měkké kontaktní čočky doma v kuchyni – stroj sestavil ze stavebnice Merkur.', 'Kontaktní čočka', '1961'],
+      ['Web (www)', [6.05, 46.23], '🌐', 'Tim Berners-Lee ve výzkumném centru CERN u Ženevy vymyslel web – stránky propojené odkazy, jako je tahle.', 'World Wide Web', '1989'],
+    ],
+  },
+  ohrozena: {
+    nazev: 'Ohrožená zvířata', ikona: '🐼', barva: '#ff7a45', nadtitul: 'Ohrožené zvíře',
+    body: [
+      ['Tygr ussurijský', [134, 45], '🐅', 'Největší kočka světa žije v lesích ruského Dálného východu. Zbývá jich asi 750. Ohrožují je pytláci a kácení lesů.', 'Tygr ussurijský', 'ohrožený'],
+      ['Panda velká', [103, 30.8], '🐼', 'Žije v bambusových lesích v Číně. Díky přísné ochraně jich zase přibývá – už není „ohrožená“, jen „zranitelná“.', 'Panda velká', 'zranitelná – díky ochraně přibývá'],
+      ['Gorila horská', [29.5, -1.45], '🦍', 'Žije v horských pralesích Afriky. Je jich asi tisíc a díky strážcům parků jich pomalu přibývá.', 'Gorila východní', 'ohrožená'],
+      ['Nosorožec dvourohý', [17, -20], '🦏', 'Pytláci ho zabíjejí kvůli rohu, o kterém se nesmyslně věří, že léčí. Strážci proto nosorožce hlídají dnem i nocí.', 'Nosorožec dvourohý', 'kriticky ohrožený'],
+      ['Levhart sněžný', [90, 34], '🐆', 'Žije vysoko v horách Asie a kvůli skvrnité srsti ho skoro není vidět. Pytláci ho loví pro kožešinu.', 'Irbis horský', 'zranitelný'],
+      ['Orangutan', [114, 1], '🦧', 'Žije jen na ostrovech Borneo a Sumatra. Jeho prales se kácí kvůli plantážím palmy olejné.', 'Orangutan bornejský', 'kriticky ohrožený'],
+      ['Slon africký', [24, -19], '🐘', 'Největší suchozemské zvíře. Pytláci ho loví kvůli klům ze slonoviny – proto je prodej slonoviny zakázaný.', 'Slon africký', 'ohrožený'],
+      ['Sviňucha kalifornská', [-114.7, 31], '🐬', 'Nejmenší kytovec světa. Zbývá jich jen asi deset – zamotávají se do rybářských sítí.', 'Sviňucha kalifornská', 'kriticky ohrožená'],
+      ['Lední medvěd', [-95, 74], '🐻‍❄️', 'Loví tuleně z mořského ledu. Jak se Země otepluje, ledu ubývá a medvědi mají méně potravy.', 'Lední medvěd', 'zranitelný'],
+      ['Koala', [151, -29], '🐨', 'Jí jen listy blahovičníků. Ohrožují ho požáry, sucho a kácení lesů.', 'Koala', 'ohrožená'],
+      ['Axolotl', [-99.1, 19.26], '🦎', 'Mlok, který se usmívá a umí si nechat dorůst ztracenou nohu. Ve volné přírodě žije už jen v kanálech u Mexika.', 'Axolotl mexický', 'kriticky ohrožený'],
+      ['Kakapo', [168, -46.9], '🦜', 'Nelétavý noční papoušek z Nového Zélandu. Je jich jen asi 250 a každý má své jméno.', 'Kakapo soví', 'kriticky ohrožený'],
+      ['Tasmánský čert', [146.5, -42], '😈', 'Hlasitý dravec z Tasmánie. Ohrožuje ho nakažlivá nemoc, proto vědci chovají zdravé čerty v bezpečí.', 'Ďábel medvědovitý', 'ohrožený'],
+      ['Želva kožatka', [-40, 10], '🐢', 'Největší želva světa plave přes celé oceány. Často spolkne plastový sáček, protože vypadá jako medúza.', 'Kožatka velká', 'zranitelná'],
+      ['Okapi', [28.5, 1.5], '🦓', 'Vypadá jako zebra, ale je to příbuzný žirafy. Žije v pralesích Konga.', 'Okapi', 'ohrožené'],
+      ['Luskoun', [104, 15], '🦔', 'Má šupiny jako šiška a při nebezpečí se stočí do klubíčka. Je to nejvíc pašované zvíře světa.', 'Luskouni', 'kriticky ohrožený'],
+      ['Korály', [146.5, -17.5], '🪸', 'Korálové útesy jsou domovem čtvrtiny mořských živočichů. V příliš teplé vodě korály blednou a odumírají.', 'Velký bariérový útes', 'ohrožené oteplováním'],
+      ['Rys ostrovid', [13.5, 49], '🐈', 'Největší kočkovitá šelma Česka žije hlavně na Šumavě. Ohrožují ho pytláci a auta na silnicích.', 'Rys ostrovid', 'v Česku ohrožený'],
+      ['Sysel obecný', [13.77, 50.4], '🐿️', 'Kdysi žil na každé louce, dnes v Česku jen na pár místech – třeba na letištích, kde se tráva pravidelně seká.', 'Sysel obecný', 'v Česku kriticky ohrožený'],
+      ['Perlorodka říční', [13.95, 48.95], '🦪', 'Mlž, který se dožívá přes sto let. Potřebuje úplně čistou vodu – v Česku žije už jen v pár šumavských potocích.', 'Perlorodka říční', 'v Česku kriticky ohrožená'],
+    ],
+    pomoc: 'Jak můžeš pomoct: netrhat a nelovit, šetřit vodou a energií, nevyhazovat plasty do přírody, nekupovat výrobky ze vzácných zvířat a podporovat zoo a ochránce, kteří zvířata chrání a vracejí do přírody.',
+  },
+  nastroje: {
+    nazev: 'Hudební nástroje světa', ikona: '🎵', barva: '#5be37d', nadtitul: 'Hudební nástroj',
+    body: [
+      ['Didgeridoo', [134, -12.5], '🎺', 'Dlouhá dřevěná trouba původních obyvatel Austrálie. Hráč dýchá nosem a zároveň fouká pusou, takže tón nepřestane.', 'Didgeridoo', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c7/Didgeridoo_sound.ogg/Didgeridoo_sound.ogg.mp3', 'Didgeridoo sound.ogg']],
+      ['Sitár', [83, 25.3], '🪕', 'Indický strunný nástroj s dlouhým krkem. Kromě strun, na které se hraje, má i struny, které samy zvoní s nimi.', 'Sitár', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/Sitar_sample_yaman.ogg/Sitar_sample_yaman.ogg.mp3', 'Sitar sample yaman.ogg']],
+      ['Djembe', [-8, 12.65], '🥁', 'Buben ze západní Afriky, na který se hraje dlaněmi. Umí hluboké basy i ostré pleskání.', 'Džembe', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f8/Djembe_accompaniment.ogg/Djembe_accompaniment.ogg.mp3', 'Djembe accompaniment.ogg']],
+      ['Koto', [135.77, 35.01], '🎼', 'Japonská citera se 13 strunami. Hráč má na prstech nasazené trsátka.', 'Koto', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2e/Koto_performance.ogg/Koto_performance.ogg.mp3', 'Koto performance.ogg']],
+      ['Er-chu', [120.3, 31.57], '🎻', 'Čínské housle jen se dvěma strunami – smyčec je provlečený mezi nimi. Tahle skladba se jmenuje Měsíc v zrcadle pramene.', 'Er-chu', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg/%E4%BA%8C%E6%B3%89%E6%98%A0%E6%9C%88.ogg.mp3', '二泉映月.ogg']],
+      ['Kalimba', [31.05, -17.83], '🎶', 'Africký „palcový klavír“: kovové jazýčky na dřevěné destičce se rozezní palci.', 'Mbira', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e7/Kalimba_Sample.ogg/Kalimba_Sample.ogg.mp3', 'Kalimba Sample.ogg']],
+      ['Alpský roh', [8.23, 46.8], '📯', 'Švýcarská dřevěná trouba dlouhá i přes 3 metry. Pastýři se s ní kdysi dorozumívali přes údolí.', 'Alpský roh', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2a/Alphorn-Fa.ogg/Alphorn-Fa.ogg.mp3', 'Alphorn-Fa.ogg']],
+      ['Ukulele', [-157.86, 21.31], '🎸', 'Malá kytara se čtyřmi strunami z Havaje. Jméno prý znamená „skákající blecha“.', 'Ukulele', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/Ukulele_playing.ogg/Ukulele_playing.ogg.mp3', 'Ukulele playing.ogg']],
+      ['Kastaněty', [-5.98, 37.39], '💃', 'Dvě dřevěné mušličky, které klapou v ruce tanečníků flamenca ve Španělsku.', 'Kastaněty', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Casta%C3%B1uelas.ogg/Casta%C3%B1uelas.ogg.mp3', 'Castañuelas.ogg']],
+      ['Gamelan', [110.36, -7.8], '🔔', 'Indonéský orchestr gongů, zvonkohér a bubnů. Hraje se na něj při slavnostech a stínovém divadle.', 'Gamelan', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg.mp3', 'Gamelan angka 1 Kraton Ngayogyakarta.ogg']],
+      ['Charango', [-65.26, -19.04], '🪕', 'Malá kytara z And (Bolívie a Peru) s deseti strunami. Dřív se dělala z krunýře pásovce.', 'Charango', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e2/Charango_-_cuerdas_al_aire.ogg/Charango_-_cuerdas_al_aire.ogg.mp3', 'Charango - cuerdas al aire.ogg']],
+      ['Buzuki', [23.73, 37.98], '🪕', 'Řecký strunný nástroj s kulatým bříškem a dlouhým krkem – zní vesele a jasně.', 'Buzuki', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/The_Mountain_Road_-_Medium_-_Bouzouki.ogg/The_Mountain_Road_-_Medium_-_Bouzouki.ogg.mp3', 'The Mountain Road - Medium - Bouzouki.ogg']],
+      ['Duduk', [44.51, 40.18], '🎷', 'Arménská flétna z meruňkového dřeva. Má smutný, sametový zvuk.', 'Duduk', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Sound_of_Armenian_Duduk.ogg/Sound_of_Armenian_Duduk.ogg.mp3', 'Sound of Armenian Duduk.ogg']],
+      ['Bandoneon', [-58.38, -34.6], '🪗', 'Hranatá tahací harmonika, bez které si Argentinci neumějí představit tango.', 'Bandoneon', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Bandone%C3%B3n.ogg/Bandone%C3%B3n.ogg.mp3', 'Bandoneón.ogg']],
+      ['Berimbau', [-38.5, -12.97], '🏹', 'Brazilský luk se strunou a tykví. Jeho rytmus řídí capoeiru – boj, který vypadá jako tanec.', 'Berimbau', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fa/Toque-de-angola.ogg/Toque-de-angola.ogg.mp3', 'Toque-de-angola.ogg']],
+      ['Akordeon', [16.37, 48.2], '🪗', 'Tahací harmoniku si dal patentovat Cyrill Demian ve Vídni v roce 1829. Hraje se na ni po celém světě.', 'Akordeon', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/9/91/Accordion_registers.ogg/Accordion_registers.ogg.mp3', 'Accordion registers.ogg']],
+    ],
+  },
+  vylety: {
+    nazev: 'Jeskyně a rozhledny Česka', ikona: '🔦', barva: '#4fb3ff', nadtitul: 'Výlet po Česku',
+    body: [
+      ['Punkevní jeskyně a Macocha', [16.7247, 49.3725], '🛶', 'Krápníkové jeskyně v Moravském krasu, kterými se část cesty pluje na lodičkách po podzemní říčce Punkvě. Končí na dně propasti Macocha, hluboké 138 metrů.', 'Punkevní jeskyně'],
+      ['Kateřinská jeskyně', [16.7124, 49.3602], '🦇', 'Má obří Hlavní dóm, kde se konají i koncerty – zvuk tu krásně zní. Krápníkům se tu říká Čarodějnice nebo Bambusový lesík.', 'Kateřinská jeskyně'],
+      ['Sloupsko-šošůvské jeskyně', [16.739, 49.413], '🔦', 'Velké chodby a propasti v Moravském krasu. Našly se tu kosti jeskynních medvědů.', 'Sloupsko-šošůvské jeskyně'],
+      ['Koněpruské jeskyně', [14.0677, 49.9152], '🪙', 'Nejdelší jeskyně v Čechách. Ve středověku tu tajně pracovali penězokazci – vyráběli falešné mince.', 'Koněpruské jeskyně'],
+      ['Chýnovská jeskyně', [14.857, 49.411], '🧭', 'Nejstarší zpřístupněná jeskyně v Čechách – návštěvníci sem chodí od roku 1868. Stěny má pestře žíhané.', 'Chýnovská jeskyně'],
+      ['Mladečské jeskyně', [17.016, 49.707], '🦴', 'Našly se tu kosti lidí z doby před více než 30 tisíci lety – jedny z nejstarších v Evropě.', 'Mladečské jeskyně'],
+      ['Javoříčské jeskyně', [16.885, 49.651], '💧', 'Bohatá krápníková výzdoba – krápníky rostou o milimetr za mnoho let.', 'Javoříčské jeskyně'],
+      ['Zbrašovské aragonitové jeskyně', [17.79, 49.528], '🫧', 'Teplé jeskyně (14 °C) s aragonitovými „ježky“ a jezírky, nad kterými se drží oxid uhličitý.', 'Zbrašovské aragonitové jeskyně'],
+      ['Bozkovské dolomitové jeskyně', [15.347, 50.665], '🌊', 'Mají největší podzemní jezero v Česku s průzračnou modrou vodou.', 'Bozkovské dolomitové jeskyně'],
+      ['Jeskyně Na Špičáku', [17.256, 50.304], '📜', 'Jedna z nejstarších známých jeskyní v Česku – na stěnách jsou nápisy návštěvníků z 16. století.', 'Jeskyně Na Špičáku'],
+      ['Petřínská rozhledna', [14.395, 50.083], '🗼', 'Malá „Eiffelovka“ v Praze z roku 1891. Vede na ni 299 schodů a za jasného dne je vidět až na Sněžku.', 'Petřínská rozhledna'],
+      ['Ještěd', [14.985, 50.733], '📡', 'Hotel a vysílač ve tvaru rakety na vrcholu hory nad Libercem – jedna z nejznámějších staveb Česka.', 'Ještěd'],
+      ['Kleť', [14.284, 48.865], '🏰', 'Nejstarší kamenná rozhledna v Česku (1825). Je odsud vidět celá jižní Šumava a za jasna i Alpy.', 'Kleť'],
+      ['Děčínský Sněžník', [14.093, 50.79], '🌲', 'Kamenná rozhledna na stolové hoře nad Labem. Výhled do Saska i na České středohoří.', 'Děčínský Sněžník'],
+      ['Milešovka', [13.931, 50.555], '🌬️', 'Největrnější hora Česka – na věži je meteorologická stanice, která měří počasí přes sto let.', 'Milešovka'],
+      ['Praděd', [17.231, 50.083], '🗻', 'Nejvyšší hora Moravy (1 491 m) s vysílačem a vyhlídkou. Pověst říká, že tu vládne duch hor Praděd.', 'Praděd'],
+    ],
+  },
+};
+
+function ikona(emoji, barva) {
+  const s = 64;
+  const c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.beginPath();
+  g.arc(s / 2, s / 2, s / 2 - 3, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(255,255,255,0.93)';
+  g.fill();
+  g.lineWidth = 3;
+  g.strokeStyle = barva;
+  g.stroke();
+  g.font = `${s * 0.54}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(emoji, s / 2, s / 2 + s * 0.04);
+  return g.getImageData(0, 0, s, s);
+}
+
+class BodyVrstva {
+  /** api: { map, sada, prvniPopisek, otevriInfo, hlavicka, fakt, souhrn(wiki), zobrazStav } */
+  constructor(api) {
+    this.api = api;
+    this.map = api.map;
+    this.sada = api.sada;
+    this.d = SADY[api.sada];
+    this.id = `body-${api.sada}`;
+  }
+
+  pridej() {
+    if (this.map.getSource(this.id)) return;
+    const features = this.d.body.map((b, i) => {
+      const obr = `${this.id}-${i}`;
+      if (!this.map.hasImage(obr)) this.map.addImage(obr, ikona(b[2], this.d.barva), { pixelRatio: 2 });
+      return { type: 'Feature', properties: { i, n: b[0], obr }, geometry: { type: 'Point', coordinates: b[1] } };
+    });
+    this.map.addSource(this.id, { type: 'geojson', data: { type: 'FeatureCollection', features } });
+    this.map.addLayer({
+      id: this.id, type: 'symbol', source: this.id,
+      layout: {
+        'icon-image': ['get', 'obr'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 5, 0.85], 'icon-allow-overlap': true,
+        'text-field': ['step', ['zoom'], '', 3.2, ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
+    }, this.map.getLayer(this.api.prvniPopisek) ? this.api.prvniPopisek : undefined);
+  }
+
+  nastav(zap) {
+    if (!zap) {
+      if (this.map.getLayer(this.id)) this.map.setLayoutProperty(this.id, 'visibility', 'none');
+      this.audio?.pause();
+      return;
+    }
+    this.pridej();
+    this.map.setLayoutProperty(this.id, 'visibility', 'visible');
+    this.api.zobrazStav?.(`${this.d.ikona} ${this.d.nazev}: klepni na ikonku na glóbu.`, 4000);
+  }
+
+  // Karta bodu po klepnutí.
+  karta(i) {
+    const b = this.d.body[i];
+    if (!b) return;
+    const [nazev, bod, emoji, text, wiki, navic] = b;
+    const foto = h('img', { class: 'info-foto', alt: nazev, hidden: true, onerror: (e) => { e.target.hidden = true; } });
+    if (wiki && navigator.onLine) {
+      this.api.souhrn?.(wiki).then((sh) => {
+        const src = sh?.thumbnail?.source || sh?.originalimage?.source;
+        if (!src) return;
+        foto.src = src.replace(/\/\d+px-/, '/480px-');
+        foto.hidden = false;
+      }).catch(() => {});
+    }
+    const popis = h('p', { class: 'popis-mista' }, text, ' ', tlacitkoCti(() => popis, 'Přečíst'));
+    const obsah = [popis];
+    if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
+    if (this.sada === 'ohrozena' && navic) {
+      obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));
+      obsah.push(h('p', { class: 'poznamka' }, `💚 ${this.d.pomoc}`));
+    }
+    if (this.sada === 'nastroje' && navic) {
+      const [mp3, soubor] = navic;
+      const prehrat = h('button', { type: 'button', class: 'tlacitko-hlavni' }, '▶ Poslechnout');
+      prehrat.addEventListener('click', () => {
+        if (!this.audio) this.audio = new Audio();
+        if (this.audio.dataset?.mp3 === mp3 && !this.audio.paused) {
+          this.audio.pause();
+          prehrat.textContent = '▶ Poslechnout';
+          return;
+        }
+        this.audio.src = mp3;
+        this.audio.dataset.mp3 = mp3;
+        this.audio.onended = () => { prehrat.textContent = '▶ Poslechnout znovu'; };
+        this.audio.onerror = () => { prehrat.textContent = navigator.onLine ? '🔇 Nahrávka teď nejde' : '📴 Potřebuje internet'; };
+        this.audio.play().then(() => { prehrat.textContent = '⏸ Zastavit'; }).catch(() => {});
+      });
+      obsah.push(h('div', { class: 'info-tlacitka' }, prehrat),
+        h('p', { class: 'poznamka' }, 'Nahrávka: ', h('a', { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(soubor)}`, target: '_blank', rel: 'noopener' }, 'Wikimedia Commons'), ' (volná licence).'));
+    }
+    this.api.otevriInfo(this.api.hlavicka(this.d.nadtitul, `${emoji} ${nazev}`, nazev), foto, ...obsah);
+    ctiSam(null, { prvek: popis, uvod: nazev, zpozdeni: 500 });
+    return bod;
+  }
+}
+
+export function vytvor(api) {
+  return new BodyVrstva(api);
+}

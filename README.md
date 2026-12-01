@@ -51,6 +51,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **🧭 Kompas** (na tabletu se glóbus natočí podle světových stran), **✏️ Kreslení po glóbu** (prstem nebo myší, šest barev,
   krok zpět; kresby si pamatuje jen tohle zařízení) a **⛰️ řezy krajinou** (Mariánský příkop, Everest, dno Atlantiku –
   pravítko s výškovým profilem).
+- **Nové vrstvy s kartami:** 🐉 **pověsti a báje** (Blaník, Říp, Golem, Krakonoš, Robin Hood, Théseus a Mínotauros,
+  trojský kůň, Íkaros…), 💡 **vynálezy** (kolo, písmo, papír, knihtisk, hromosvod Prokopa Diviše, lodní šroub, kostkový cukr,
+  kontaktní čočky, slovo robot, web…), 🐼 **ohrožená zvířata** (proč jsou ohrožená a jak pomoct – i rys, sysel a perlorodka
+  v Česku), 🎵 **hudební nástroje světa** s nahrávkou (didgeridoo, sitár, djembe, koto, er-chu, alpský roh, bandoneon…)
+  a 🔦 **jeskyně a rozhledny Česka** (Punkevní jeskyně, Koněpruské jeskyně, Petřín, Ještěd, Kleť…) s fotkou z Wikipedie.
+- **📖 Slovníček** (32 pojmů od rovníku po fjord s obrázkem a „Ukaž na glóbu“), **🌍 Proč máme roční období?**
+  (animace oběhu Země s nakloněnou osou, délka dne a výška Slunce v Praze) a **📅 Vesmírný kalendář** (meteorické roje,
+  zatmění Slunce a Měsíce i jestli budou vidět z Česka, rovnodennosti, kdy jsou nejlépe vidět Mars, Jupiter a Saturn
+  – spočítané v zařízení – a nejbližší starty raket).
+- **Karta státu** umí **počítat do deseti a říct „děkuji“** v jazyce státu (34 jazyků, výslovnost česky a hlasem zařízení)
+  a ukáže **měnu a kolik tam stojí kopeček zmrzliny** (přibližné ceny a kurzy z konce roku 2025).
 - **🧳 Kde jsme byli:** v deníku jde místo označit jako 🏠 domov, 👵 rodinu nebo ❤️ oblíbené; vrstva „Kde jsme byli“ obarví
   státy, kde jste byli. Měření vzdálenosti ukáže kromě letadla, auta a chůze i cestu 🚲 na kole.
 - **Zajímavosti:** zvířata světa (kde žije lev, klokan, panda…) a 1 237 památek UNESCO s fotkou a českým názvem
@@ -173,13 +184,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
   Oznámení jdou za sebou (nepřepíšou se), místní čas běží i po „← Zpět“ a po návratu do aplikace další den se
   ukáže nová otázka dne. Když vyjde nová verze webu, nabídne se „klepni a načte se“.
-- **Škola** (tlačítko Škola): 19 krátkých lekcí podle učiva vlastivědy (4.–5. třída) a zeměpisu (6.–7. třída) – světadíly
+- **Škola** (tlačítko Škola): 23 krátkých lekcí podle učiva prvouky (1.–3. třída: *Náš domov Česko*, *Světové strany a mapa*,
+  *Den, noc a roční období*, *Voda na Zemi*), vlastivědy (4.–5. třída) a zeměpisu (6.–7. třída) – výběr podle třídy nahoře; po lekci jde
+  vytisknout **pracovní list** (co jsme se naučili, otázky k zaškrtnutí a místo na kreslení) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie, oceány a moře,
   polární kraje, lidé na Zemi, teplotní pásy, **jak se měnila mapa Evropy** (na mapách minulosti) a **Sluneční soustava**
   (glóbus se sám promění v planety)…
   Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.
 - **Výpravy s průvodcem** (tlačítko Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
+  *Safari v Africe*, *Amazonským pralesem*, *Výprava do Antarktidy* (i česká stanice Mendel), *Hedvábná stezka*, *Cesta po Japonsku*,
   *Za zvířaty světa*, *Na sever a na jih*, *Česko za jeden den*, *Hrady a zámky Česka*, *Sopky a zemětřesení* a *Největší řeky
   světa* (se živými zemětřeseními u Ohnivého kruhu), **Cesta časem po Česku** (od Římanů a Velké Moravy po rok 1993 na mapách
   minulosti) a **Na Měsíc a na Mars** (Apollo 11, kráter Tycho, Olympus Mons, Perseverance). Obrazovka během výpravy nezhasne a fotka další zastávky se stáhne předem. Glóbus sám přeletí na každé místo, ukáže fotku
@@ -422,6 +436,9 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Podrobná mapa: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/),
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
+- Hudební nástroje: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (volné licence, odkaz na soubor je v kartě).
+  Starty raket: [Launch Library 2](https://thespacedevs.com/llapi) (The Space Devs). Pověsti, vynálezy, ohrožená zvířata
+  a výlety: vlastní texty, fotky z Wikipedie.
 - Hra na dvou iPadech: zprávy přes veřejné MQTT servery [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker),
   [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/) a [Mosquitto](https://test.mosquitto.org/) (zdarma, bez účtu).
 - Srážkový radar: [RainViewer](https://www.rainviewer.com/) (zdarma s uvedením zdroje). Vítr: [Open-Meteo](https://open-meteo.com/)

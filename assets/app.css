@@ -1702,3 +1702,27 @@ dialog.duel::backdrop { background: #0b1424; }
 .kviz-hlasem.posloucha { border-color: var(--cervena); background: rgba(255, 90, 74, 0.18); }
 .turnaj { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cara); }
 .turnaj-tabulka small { color: var(--text-tlumeny); }
+/* ------------------------------------------------------------------ učení a obsah (dávka 6) */
+.karta-navic details { margin-top: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel-svetly); }
+.karta-navic summary { cursor: pointer; font-weight: 700; }
+.pocitani-cisla { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 10px; margin: 8px 0; padding-left: 22px; }
+.pocitani-cisla small, .pocitani-dekuji small { color: var(--text-tlumeny); }
+.ceny p { margin: 6px 0; }
+.slovnicek-hledat { width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); margin-bottom: 10px; font-size: calc(15px * var(--pismo)); }
+.slovnicek-seznam { display: grid; gap: 10px; }
+.slovnicek-pojem { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: start; padding: 10px; border-radius: 12px; background: var(--panel-svetly); }
+.slovnicek-pojem h3 { margin: 0 0 4px; font-size: calc(16px * var(--pismo)); }
+.slovnicek-pojem p { margin: 0 0 6px; line-height: 1.45; }
+.slovnicek-obrazek svg { width: 84px; height: 84px; border-radius: 10px; display: block; }
+.rocni-platno { display: block; width: 100%; height: min(40vh, 300px); border-radius: 12px; margin: 10px 0; }
+.rocni-ovladani { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; color: var(--text-tlumeny); }
+.rocni-ovladani input { width: 100%; accent-color: var(--zluta); }
+.rocni-mesic { text-transform: capitalize; color: var(--zluta); }
+.rocni-fakta { font-weight: 700; }
+.kalendar { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.kalendar li { display: grid; grid-template-columns: 150px 28px 1fr; gap: 8px; align-items: start; }
+.kalendar-datum { font-weight: 700; color: var(--zluta); font-variant-numeric: tabular-nums; }
+.kalendar small, .kalendar-starty small { color: var(--text-tlumeny); }
+.kalendar-starty { padding-left: 20px; line-height: 1.5; }
+@media (max-width: 520px) { .kalendar li { grid-template-columns: 1fr; } .kalendar-ikona { display: none; } }
+.skola-filtr { margin: 6px 0 10px; }

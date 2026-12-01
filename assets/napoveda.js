@@ -1,12 +1,12 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=2220dbf6';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=2220dbf6';
-import { VEKY, nastavVek, vek } from './vek.js?v=2220dbf6';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=2220dbf6';
-import { OBJEVUJ } from './objevuj.js?v=2220dbf6';
+import { h } from './dom.js?v=05a98aea';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=05a98aea';
+import { VEKY, nastavVek, vek } from './vek.js?v=05a98aea';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=05a98aea';
+import { OBJEVUJ } from './objevuj.js?v=05a98aea';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01p';
+export const NOVINKY_ID = '2026-12-01q';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -32,6 +32,10 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['🐉', 'Pověsti, vynálezy, ohrožená zvířata a nástroje', 'Nové vrstvy s kartami: pověsti a báje (Blaník, Golem, Théseus), vynálezy (kolo, papír, kontaktní čočky), ohrožená zvířata s tipy, jak pomoct, a hudební nástroje světa – klepni a poslouchej.', 'povesti'],
+  ['📖', 'Slovníček, roční období a vesmírný kalendář', 'Pojmy jako rovník nebo fjord s obrázkem a příkladem na glóbu, animace proč máme roční období a kalendář zatmění, meteorických rojů a startů raket.', 'slovnicek'],
+  ['🏫', 'Škola od 1. třídy a pracovní listy', 'Nové lekce pro 1.–3. třídu (Náš domov, Světové strany, Roční období, Voda), výběr třídy a pracovní list k tisku po každé lekci. Přibylo 5 výprav: safari, Amazonie, Antarktida, Hedvábná stezka a Japonsko.', 'skola'],
+  ['🔢', 'Počítání, „děkuji“ a zmrzlina', 'Karta státu umí počítat do deseti a říct „děkuji“ v jejich jazyce (i nahlas) a ukáže, kolik tam stojí kopeček zmrzliny. Na výlety po Česku jsou jeskyně a rozhledny.', 'vylety'],
   ['⚡', 'Nové hry: Rychlé prsty, Hledačka, rádia a raketa', 'Kolik států najdeš za minutu, hledání na glóbu bez názvů („teplo – zima“), hádání států podle živého rádia, hra na cestovatele s rozpočtem a přistání s raketou na Měsíci, Marsu i Zemi.', 'rychlePrsty'],
   ['🆚', 'Dva hráči: na jednom tabletu i na dvou iPadech', 'Souboj dvou hráčů na rozdělené obrazovce a Souboj o mapu na dvou iPadech spojených kódem. Rodinný kvíz má týdenní turnaj se žebříčkem.', 'duel'],
   ['🦁', 'Nové kvízy a odpovídání hlasem', 'Kde žije zvíře? (s fotkami), obrysy řek, ostrovů a hor. V režimu Poznej jde odpovědět hlasem (🎤) a chyby se v Procvič chyby vracejí, dokud se je nenaučíš.', 'kvizZvirata'],

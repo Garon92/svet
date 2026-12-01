@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=2220dbf6';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=2220dbf6';
-import { oslava, zvuk } from './efekty.js?v=2220dbf6';
+import { h } from './dom.js?v=05a98aea';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=05a98aea';
+import { oslava, zvuk } from './efekty.js?v=05a98aea';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -10,6 +10,66 @@ const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
 export const LEKCE = [
+  {
+    id: 'domov', ikona: '🏡', nazev: 'Náš domov Česko', trida: '1.–2. třída',
+    zastavky: [
+      { nadpis: 'Česko na glóbu', pohled: { center: [15.5, 49.8], zoom: 3.6 }, text: 'Tady je Česko – naše vlast. Leží uprostřed Evropy. Na glóbu je to malá zemička, ale žije v ní skoro 11 milionů lidí.' },
+      { nadpis: 'Praha – hlavní město', pohled: { center: [14.42, 50.087], zoom: 10 }, text: 'Hlavní město Česka je Praha. Protéká jí řeka Vltava a nad ní stojí Pražský hrad, kde sídlí prezident.' },
+      { nadpis: 'Vlajka a symboly', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Česká vlajka má bílý a červený pruh a modrý klín. Ve znaku je dvouocasý lev. Hymna se jmenuje Kde domov můj.' },
+      { nadpis: 'Naši sousedé', pohled: { center: [15.5, 50], zoom: 5 }, vrstvy: ['staty'], text: 'Česko sousedí se čtyřmi státy: na západě s Německem, na severu s Polskem, na východě se Slovenskem a na jihu s Rakouskem.' },
+    ],
+    otazky: [
+      ['Jak se jmenuje hlavní město Česka?', 'Praha', 'Brno', 'Ostrava', 'Plzeň'],
+      ['Kolik sousedů má Česko?', '4', '2', '6'],
+      ['Jakou barvu má klín na české vlajce?', 'modrou', 'zelenou', 'žlutou'],
+      ['Na kterém světadíle leží Česko?', 'v Evropě', 'v Asii', 'v Africe'],
+    ],
+  },
+  {
+    id: 'strany', ikona: '🧭', nazev: 'Světové strany a mapa', trida: '2.–3. třída',
+    zastavky: [
+      { nadpis: 'Sever nahoře', pohled: { center: [15.5, 50], zoom: 4 }, text: 'Na mapě bývá sever nahoře, jih dole, východ vpravo a západ vlevo. Pamatuj si: Severní pól je úplně nahoře.' },
+      { nadpis: 'Kde vychází Slunce', pohled: { center: [60, 30], zoom: 2 }, vrstvy: ['noc'], text: 'Slunce ráno vychází na východě a večer zapadá na západě. V poledne je u nás na jihu.' },
+      { nadpis: 'Barvy na mapě', pohled: { center: [15, 47], zoom: 4.5 }, text: 'Na zeměpisné mapě je voda modrá, nížiny zelené a hory hnědé – čím tmavší hnědá, tím vyšší hory.' },
+      { nadpis: 'Měřítko', pohled: { center: [14.42, 50.08], zoom: 8 }, text: 'Mapa je zmenšený obrázek krajiny. Měřítko (vlevo dole) ukazuje, kolik kilometrů ve skutečnosti je jeden kousek na mapě.' },
+    ],
+    otazky: [
+      ['Kde je na mapě obvykle sever?', 'nahoře', 'dole', 'vlevo', 'vpravo'],
+      ['Kde ráno vychází Slunce?', 'na východě', 'na západě', 'na severu', 'na jihu'],
+      ['Jakou barvou bývá na mapě voda?', 'modrou', 'hnědou', 'zelenou'],
+      ['Jakou barvou bývají na mapě hory?', 'hnědou', 'modrou', 'zelenou'],
+    ],
+  },
+  {
+    id: 'obdobi', ikona: '🍂', nazev: 'Den, noc a roční období', trida: '1.–3. třída',
+    zastavky: [
+      { nadpis: 'Den a noc', pohled: CELA_ZEME, vrstvy: ['noc'], text: 'Země se pořád otáčí jako káča. Za jeden den a noc se otočí jednou dokola. Kde je natočená ke Slunci, je den, na druhé straně noc.' },
+      { nadpis: 'Rok', pohled: { center: [15, 30], zoom: 1.4 }, text: 'Země zároveň obíhá kolem Slunce. Jeden oběh trvá rok – 365 dní.' },
+      { nadpis: 'Roční období', pohled: { center: [15, 40], zoom: 1.8 }, text: 'Zemská osa je nakloněná. V létě je k Slunci natočená naše severní polokoule – dny jsou dlouhé a teplé. V zimě je to naopak.' },
+      { nadpis: 'Opačně na jihu', pohled: { center: [135, -25], zoom: 2.4 }, text: 'Když máme my zimu, v Austrálii mají léto. Vánoce tam slaví na pláži!' },
+    ],
+    otazky: [
+      ['Za jak dlouho se Země otočí jednou dokola?', 'za den a noc (24 hodin)', 'za týden', 'za rok'],
+      ['Kolik dní má rok?', '365', '100', '30'],
+      ['Kdy jsou u nás nejdelší dny?', 'v létě', 'v zimě', 'na podzim'],
+      ['Jaké roční období je v Austrálii o našich Vánocích?', 'léto', 'zima', 'jaro'],
+    ],
+  },
+  {
+    id: 'voda', ikona: '💧', nazev: 'Voda na Zemi', trida: '2.–3. třída',
+    zastavky: [
+      { nadpis: 'Modrá planeta', pohled: { center: [-150, 0], zoom: 1.3 }, text: 'Voda pokrývá skoro tři čtvrtiny Země – proto je Země z vesmíru modrá. Většina vody je ale slaná, v mořích a oceánech.' },
+      { nadpis: 'Řeka teče do moře', pohled: { center: [12, 52], zoom: 4.6 }, vrstvy: ['reky'], text: 'Řeka začíná pramenem, cestou se do ní vlévají potoky a nakonec doteče do moře. Labe z Česka teče do Severního moře.' },
+      { nadpis: 'Koloběh vody', pohled: { center: [14, 48], zoom: 4 }, text: 'Slunce ohřeje vodu, ta se vypaří a vytvoří mraky. Z mraků prší, voda steče do řek a znovu do moře. Pořád dokola.' },
+      { nadpis: 'Led a sníh', pohled: { center: [-40, 72], zoom: 2.6 }, text: 'Sladká voda je i zamrzlá – v ledovcích, v Grónsku a v Antarktidě. Kdyby celý ten led roztál, moře by stouplo o desítky metrů.' },
+    ],
+    otazky: [
+      ['Jakou část Země pokrývá voda?', 'skoro tři čtvrtiny', 'polovinu', 'desetinu'],
+      ['Kam nakonec doteče řeka?', 'do moře', 'do hor', 'do lesa'],
+      ['Odkud se berou mraky?', 'z vypařené vody', 'z kouře', 'z písku'],
+      ['Do kterého moře teče Labe?', 'do Severního', 'do Černého', 'do Rudého'],
+    ],
+  },
   {
     id: 'globus', ikona: '🌐', nazev: 'Glóbus a mapa', trida: '4.–6. třída',
     zastavky: [
@@ -319,6 +379,36 @@ function nacti() {
   try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; }
 }
 
+// Pracovní list k lekci na tisk: co jsme se naučili, otázky k zaškrtnutí a místo na kreslení.
+export function htmlPracovnihoListu(l) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const otazky = l.otazky.map(([q, ...moznosti], i) => {
+    const zamichane = [...moznosti].sort((a, b) => a.localeCompare(b, 'cs'));
+    return `<li><p>${esc(q)}</p><p class="moznosti">${zamichane.map((m) => `<span>☐ ${esc(m)}</span>`).join('')}</p></li>`;
+  }).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Pracovní list – ${esc(l.nazev)}</title><style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color:#111}h1{margin:0 0 4px}p.trida{margin:0 0 16px;color:#555}
+.zastavka{margin:0 0 10px}.zastavka strong{display:block}ol{padding-left:22px}li{margin-bottom:14px}.moznosti span{display:inline-block;margin-right:18px}
+.kresli{border:1.5px dashed #999;height:180px;border-radius:10px;margin-top:8px}.jmeno{margin:16px 0;border-bottom:1px solid #999;width:60%;padding-bottom:4px}
+</style></head><body><h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
+<p class="jmeno">Jméno:</p><h2>Co už vím</h2>${l.zastavky.map((z) => `<div class="zastavka"><strong>${esc(z.nadpis)}</strong>${esc(z.text)}</div>`).join('')}
+<h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
+}
+export function tiskniPracovniList(l) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(htmlPracovnihoListu(l));
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 300);
+}
+
 export class Skola {
   /** @param {object} api – map, posun(), zapniVrstvy(ids) → vrátí funkci na vrácení, onHotovo(), onOtevri(), onZavri() */
   constructor(api) {
@@ -365,11 +455,20 @@ export class Skola {
   seznam() {
     this.uklid();
     const s = this.souhrn();
+    // Filtr podle třídy (první číslo v „trida“).
+    const tridaOd = (l) => Number(l.trida.match(/\d+/)?.[0] || 0);
+    const FILTRY = { vse: 'Všechny', '1-3': '1.–3. třída', '4-5': '4.–5. třída', '6-7': '6.–7. třída' };
+    const sedi = (l) => this.filtr === 'vse' || !this.filtr ? true
+      : this.filtr === '1-3' ? tridaOd(l) <= 3 : this.filtr === '4-5' ? tridaOd(l) >= 4 && tridaOd(l) <= 5 : tridaOd(l) >= 6;
+    const filtry = h('div', { class: 'kviz-volby skola-filtr', role: 'radiogroup', 'aria-label': 'Třída' }, ...Object.entries(FILTRY).map(([k, v]) => h('button', {
+      type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String((this.filtr || 'vse') === k), onclick: () => { this.filtr = k; this.seznam(); },
+    }, v)));
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, 'Lekce zeměpisu'),
       h('p', { class: 'vyprava-uvod' }, `Krátké lekce podle učiva vlastivědy a zeměpisu. Hotovo ${s.hotovo} z ${s.celkem}, na tři hvězdy ${s.tri}.`),
-      h('div', { class: 'vypravy-seznam' }, ...LEKCE.map((l) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(l) },
+      filtry,
+      h('div', { class: 'vypravy-seznam' }, ...LEKCE.filter(sedi).map((l) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(l) },
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
         h('span', { class: 'vyprava-text' },
           h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
@@ -494,7 +593,8 @@ export class Skola {
       h('div', { class: 'kviz-tlacitka' },
         dalsiLekce ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start(dalsiLekce) }, `Další lekce: ${dalsiLekce.nazev}`) : null,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce')),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list')),
       this.api.coDal?.(l.id));
     if (hvezdy === 3) {
       mluv('Výborně, máš to celé!');

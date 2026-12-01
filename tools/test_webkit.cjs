@@ -217,6 +217,18 @@ async function klikni(page, selektor, timeout = 15_000) {
       await page.waitForSelector('.cestovatel-panel .cestovatel-moznost', { timeout: 10_000 });
       ocekavej(await naObrazovce('.cestovatel-panel'), 'panel hry na cestovatele je celý na obrazovce');
       await page.evaluate(() => window.globus.cestovatel.ukonci());
+
+      krok('iPad: slovníček, roční období a karta státu s počítáním');
+      await objevuj('Slovníček');
+      await page.waitForSelector('dialog#slovnicek[open] .slovnicek-pojem', { timeout: 10_000 });
+      ocekavej(await naObrazovce('dialog#slovnicek'), 'slovníček je celý na obrazovce');
+      await page.evaluate(() => document.getElementById('slovnicek').close());
+      await objevuj('Proč máme roční období?');
+      await page.waitForSelector('dialog#rocni-obdobi[open] canvas', { timeout: 10_000 });
+      ocekavej(await page.evaluate(() => /V Praze trvá den/.test(document.querySelector('#rocni-obdobi .rocni-fakta').textContent)), 'roční období na iPadu počítá délku dne');
+      await page.evaluate(() => document.getElementById('rocni-obdobi').close());
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await page.waitForFunction(() => /un|deux/.test(document.querySelector('#info .karta-navic')?.textContent || ''), null, { timeout: 15_000 });
     }
 
     await page.waitForTimeout(500);

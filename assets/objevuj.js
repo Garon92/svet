@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=2220dbf6';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2220dbf6';
+import { h } from './dom.js?v=05a98aea';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=05a98aea';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -12,6 +12,7 @@ export const OBJEVUJ = [
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
       ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
+      ['🔦', 'Jeskyně a rozhledny Česka', 'Macocha, Punkevní jeskyně, Ještěd, Petřín… tipy na výlety.', 'vylety'],
       ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
       ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
     ],
@@ -24,6 +25,8 @@ export const OBJEVUJ = [
       ['⏳', 'Časová osa Země', 'Od vzniku Země přes dinosaury a Římany až po dnešek.', 'casovaOsa'],
       ['🛰️', 'Dřív a dnes', 'Satelit v roce 2000 a teď: vysychající jezera, mizející prales, nová města.', 'driveDnes'],
       ['💥', 'Slavné sopky a zemětřesení', 'Vesuv, Krakatoa, Tambora… co se kde stalo.', 'udalosti'],
+      ['🐉', 'Pověsti a báje', 'Blaník, Golem, Krakonoš, Théseus a Mínotauros, trojský kůň…', 'povesti'],
+      ['💡', 'Vynálezy', 'Kde lidé vymysleli kolo, papír, žárovku – a kontaktní čočky.', 'vynalezy'],
     ],
   },
   {
@@ -41,6 +44,7 @@ export const OBJEVUJ = [
       ['🔴', 'Mars', 'Olympus Mons, Valles Marineris a vozítka Curiosity a Perseverance.', 'mars'],
       ['🪐', 'Sluneční soustava', 'Merkur, Venuše, Jupiter, Saturn, Uran a Neptun.', 'planety'],
       ['🛰️', 'Vesmírná stanice ISS', 'Kde právě letí – živě.', 'iss'],
+      ['📅', 'Vesmírný kalendář', 'Zatmění, meteorické roje a starty raket na rok dopředu.', 'vesmirnyKalendar'],
     ],
   },
   {
@@ -55,6 +59,8 @@ export const OBJEVUJ = [
       ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
       ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra.', 'krajiny'],
       ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
+      ['🐼', 'Ohrožená zvířata', 'Proč jsou ohrožená a jak jim pomoct.', 'ohrozena'],
+      ['🎵', 'Hudební nástroje světa', 'Didgeridoo, sitár, djembe… klepni a poslouchej.', 'nastroje'],
       ['🏛️', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],
       ['🏰', 'Hrady a zámky', 'Přes 1 700 hradů, zámků a zřícenin v Česku.', 'hrady'],
       ['🍽️', 'Jídla světa', 'Co se kde jí – od pizzy po momo.', 'jidla'],
@@ -62,7 +68,9 @@ export const OBJEVUJ = [
   },
   {
     nazev: '🎓 Uč se a hraj', polozky: [
-      ['🏫', 'Škola', 'Krátké lekce podle učiva s otázkami na konci.', 'skola'],
+      ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
+      ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],
+      ['🌍', 'Proč máme roční období?', 'Animace: Země obíhá Slunce s nakloněnou osou.', 'rocniObdobi'],
       ['🎯', 'Kvíz', 'Slepá mapa, vlajky, satelit, dinosauři, svátky…', 'kviz'],
       ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
       ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],

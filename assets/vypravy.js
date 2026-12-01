@@ -1,11 +1,70 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=2220dbf6';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=2220dbf6';
+import { h } from './dom.js?v=05a98aea';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=05a98aea';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
 export const VYPRAVY = [
+  {
+    id: 'safari', nazev: 'Safari v Africe', ikona: '🦒', popis: 'Savany, sopky a vodopády východní a jižní Afriky – za lvy, slony a pakoni.',
+    kroky: [
+      { nadpis: 'Serengeti', bod: [34.83, -2.33], zoom: 8, wiki: 'Serengeti', text: 'Serengeti v Tanzanii je obrovská travnatá savana. Žijí tu lvi, gepardi, žirafy a zebry – a každý rok tudy táhnou dva miliony pakoňů.' },
+      { nadpis: 'Kráter Ngorongoro', bod: [35.58, -3.17], zoom: 10, wiki: 'Ngorongoro', text: 'Ngorongoro je obří kráter vyhaslé sopky. Na jeho dně žije přes 25 tisíc zvířat, jako v ohradě, kterou postavila příroda.' },
+      { nadpis: 'Kilimandžáro', bod: [37.355, -3.066], zoom: 9, wiki: 'Kilimandžáro', text: 'Nejvyšší hora Afriky (5 895 m) má na vrcholu sníh, přestože leží skoro na rovníku.' },
+      { nadpis: 'Masai Mara', bod: [35.1, -1.5], zoom: 8.5, wiki: 'Masai Mara', text: 'V Keni pokračuje Serengeti jako rezervace Masai Mara. Pakoně tu v létě přebíhají řeku Mara plnou krokodýlů.' },
+      { nadpis: 'Delta Okavanga', bod: [22.9, -19.3], zoom: 8, wiki: 'Okavango', text: 'Řeka Okavango v Botswaně nedoteče do moře – rozlije se do pouště Kalahari a vytvoří ráj pro slony, hrochy a ptáky.' },
+      { nadpis: 'Viktoriiny vodopády', bod: [25.857, -17.925], zoom: 12, wiki: 'Viktoriiny vodopády', text: 'Řeka Zambezi padá do soutěsky přes 100 metrů hluboko. Místní jim říkají Hřmící kouř – vodní tříšť je vidět z dálky.' },
+      { nadpis: 'Krugerův národní park', bod: [31.5, -24], zoom: 8, wiki: 'Krugerův národní park', text: 'V Krugerově parku v Jihoafrické republice se dá potkat „velká pětka“: lev, levhart, slon, nosorožec a buvol.' },
+    ],
+  },
+  {
+    id: 'amazonie', nazev: 'Amazonským pralesem', ikona: '🦜', popis: 'Po největší řece světa od oceánu až k prameni v Andách.',
+    kroky: [
+      { nadpis: 'Ústí Amazonky', bod: [-49.5, -0.5], zoom: 7, wiki: 'Amazonka', text: 'Amazonka vlévá do Atlantského oceánu tolik vody, že je moře sladké ještě daleko od pobřeží. Je to nejvodnatější řeka světa.' },
+      { nadpis: 'Setkání vod u Manausu', bod: [-59.9, -3.13], zoom: 10.5, wiki: 'Setkání vod', text: 'U města Manaus se slévá černá řeka Rio Negro se světlou Solimões. Kilometry tečou vedle sebe a nemíchají se.' },
+      { nadpis: 'Deštný prales', bod: [-63, -4], zoom: 7, wiki: 'Amazonský deštný prales', text: 'Amazonský prales je největší deštný prales světa. Žije tu desetina všech druhů zvířat a rostlin – mnohé ještě nikdo nepojmenoval.' },
+      { nadpis: 'Iquitos', bod: [-73.25, -3.75], zoom: 10, wiki: 'Iquitos', text: 'Iquitos v Peru je největší město na světě, kam nevede žádná silnice. Dostanete se sem jen lodí nebo letadlem.' },
+      { nadpis: 'Pramen v Andách', bod: [-71.69, -15.52], zoom: 9, wiki: 'Amazonka', text: 'Amazonka pramení vysoko v peruánských Andách, jen asi 150 km od Tichého oceánu – a teče přes celý světadíl až do Atlantiku.' },
+    ],
+  },
+  {
+    id: 'antarktida', nazev: 'Výprava do Antarktidy', ikona: '🐧', popis: 'Za tučňáky, k české polární stanici a až na jižní pól.',
+    kroky: [
+      { nadpis: 'Ushuaia', bod: [-68.3, -54.8], zoom: 10, wiki: 'Ushuaia', text: 'Ushuaia v Argentině je nejjižnější město světa. Odtud vyplouvají lodě do Antarktidy.' },
+      { nadpis: 'Drakeův průliv', bod: [-63, -58], zoom: 5, wiki: 'Drakeův průliv', text: 'Mezi Jižní Amerikou a Antarktidou je nejbouřlivější moře světa. Vlny tu bývají vysoké jako dům.' },
+      { nadpis: 'Tučňáci', bod: [-62.5, -64.5], zoom: 7, wiki: 'Antarktický poloostrov', text: 'Na Antarktickém poloostrově žijí kolonie tučňáků oslích a uzdičkových. Na souši chodí nemotorně, ale ve vodě jsou rychlí jako šipka.' },
+      { nadpis: 'Česká stanice Mendel', bod: [-57.88, -63.8], zoom: 9, wiki: 'Česká vědecká stanice Johanna Gregora Mendela', text: 'Na ostrově Jamese Rosse stojí česká polární stanice Johanna Gregora Mendela. Čeští vědci tu v létě zkoumají ledovce, horniny i lišejníky.' },
+      { nadpis: 'Rossův šelfový ledovec', bod: [175, -81], zoom: 5, wiki: 'Rossův šelfový ledovec', text: 'Obrovská plovoucí ledová deska velká jako Francie. Na okraji je ledová stěna vysoká až 50 metrů.' },
+      { nadpis: 'Stanice Vostok', bod: [106.8, -78.46], zoom: 6, wiki: 'Vostok (polární stanice)', text: 'U ruské stanice Vostok naměřili nejnižší teplotu na Zemi: −89,2 °C. Pod ledem je tu ukryté obří jezero.' },
+      { nadpis: 'Jižní pól', bod: [0, -89.99], zoom: 4, wiki: 'Jižní pól', text: 'Jižní pól. Odsud vedou všechny směry na sever! Stojí tu americká stanice Amundsen–Scott a led pod ní je silný skoro 3 km.' },
+    ],
+  },
+  {
+    id: 'hedvabna', nazev: 'Hedvábná stezka', ikona: '🐫', popis: 'Po staré obchodní cestě z Číny přes pouště a oázy až do Benátek.',
+    kroky: [
+      { nadpis: 'Si-an', bod: [108.94, 34.34], zoom: 9, wiki: 'Terakotová armáda', text: 'Odsud, ze starého hlavního města Číny, vyrážely karavany s hedvábím. Nedaleko je Terakotová armáda – tisíce hliněných vojáků.' },
+      { nadpis: 'Tun-chuang', bod: [94.66, 40.14], zoom: 9, wiki: 'Jeskyně Mogao', text: 'Oáza na okraji pouště Gobi. V jeskyních Mo-kao jsou stovky maleb a soch – a našla se tu nejstarší tištěná kniha na světě.' },
+      { nadpis: 'Kašgar', bod: [75.99, 39.47], zoom: 10, wiki: 'Kašgar', text: 'Kašgar je oáza mezi horami Pamíru a pouští Taklamakan. Na jeho trhu se obchoduje už dva tisíce let.' },
+      { nadpis: 'Samarkand', bod: [66.97, 39.65], zoom: 12, wiki: 'Samarkand', text: 'Samarkand v Uzbekistánu má náměstí Registán s modrými mozaikami. Byl to jeden z nejbohatších obchodních měst stezky.' },
+      { nadpis: 'Buchara', bod: [64.42, 39.77], zoom: 12, wiki: 'Buchara', text: 'Buchara má staré kryté bazary, kde se dodnes prodává koření, koberce a látky – jako za časů karavan.' },
+      { nadpis: 'Isfahán', bod: [51.67, 32.66], zoom: 11, wiki: 'Isfahán', text: 'Perské město Isfahán má jedno z největších náměstí světa. Říkalo se o něm „Isfahán je půl světa“.' },
+      { nadpis: 'Konstantinopol', bod: [28.98, 41.01], zoom: 11, wiki: 'Istanbul', text: 'Dnešní Istanbul leží na dvou světadílech – v Evropě i v Asii. Zboží ze stezky tu přeplouvalo do Evropy.' },
+      { nadpis: 'Benátky', bod: [12.33, 45.44], zoom: 12, wiki: 'Marco Polo', text: 'Z Benátek vyrazil kupec Marco Polo do Číny a vyprávěl Evropanům o jejích divech. Hedvábí, papír a koření putovaly opačně.' },
+    ],
+  },
+  {
+    id: 'japonsko', nazev: 'Cesta po Japonsku', ikona: '🗾', popis: 'Velkoměsto Tokio, hora Fudži, chrámy Kjóta a ostrovy od sněhu po korály.',
+    kroky: [
+      { nadpis: 'Tokio', bod: [139.7005, 35.6595], zoom: 13, wiki: 'Tokio', text: 'Tokio je největší město světa – i s okolím v něm žije skoro 40 milionů lidí. Na křižovatce Šibuja přejde ulici najednou tisíc lidí.' },
+      { nadpis: 'Hora Fudži', bod: [138.7275, 35.3606], zoom: 10, wiki: 'Fudži', text: 'Sopka Fudži (3 776 m) je symbol Japonska. V létě na ni vystoupají tisíce lidí, aby z vrcholu viděli východ Slunce.' },
+      { nadpis: 'Kjóto', bod: [135.7292, 35.0394], zoom: 13, wiki: 'Kinkakudži', text: 'Kjóto bylo hlavním městem tisíc let. Zlatý pavilon Kinkakudži se zrcadlí v jezírku plném kaprů.' },
+      { nadpis: 'Nara', bod: [135.843, 34.685], zoom: 13, wiki: 'Nara', text: 'V parku v Naře se volně procházejí jeleni – a umějí se uklonit, když od lidí chtějí sušenku.' },
+      { nadpis: 'Mijadžima', bod: [132.3196, 34.2961], zoom: 13, wiki: 'Icukušima', text: 'Červená brána torii stojí přímo v moři. Při odlivu se k ní dá dojít suchou nohou, při přílivu jako by plavala.' },
+      { nadpis: 'Hokkaidó', bod: [141.35, 43.06], zoom: 10, wiki: 'Sapporo', text: 'Na severním ostrově Hokkaidó padá spousta sněhu. V Sapporu se každou zimu staví obří sochy ze sněhu a ledu.' },
+      { nadpis: 'Okinawa', bod: [127.68, 26.21], zoom: 9, wiki: 'Okinawa', text: 'Na jihu leží teplé ostrovy Okinawa s korály a bílými plážemi. Lidé se tu dožívají nejvyššího věku na světě.' },
+    ],
+  },
   {
     id: 'kolem-sveta', nazev: 'Cesta kolem světa', ikona: '✈️', popis: 'Z Prahy na východ až kolem celé Země – památky, hory i oceány.',
     kroky: [
