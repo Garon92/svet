@@ -1003,7 +1003,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#napoveda-tlacitko');
     await page.waitForSelector('#napoveda[open] .napoveda-nastaveni', { timeout: 15_000 });
     ocekavej(await page.evaluate(() => document.querySelectorAll('#napoveda .napoveda-polozka .tlacitko-hlas').length >= 20
-      && document.querySelectorAll('#napoveda .napoveda-rychlost button').length === 3), 'nápověda: 🔊 u položek a rychlost čtení');
+      && document.querySelectorAll('#napoveda .napoveda-rychlost:not(.napoveda-vek) button').length === 3 && document.querySelectorAll('#napoveda .napoveda-vek button').length === 3), 'nápověda: 🔊 u položek, rychlost čtení a věk hráče');
     await page.evaluate(() => document.querySelector('#napoveda').close());
     // Čísla a jednotky česky celými slovy, cizí slova cizím hlasem (pozdrav německy, anglický název státu).
     const cteni = await page.evaluate(async () => {
@@ -1359,6 +1359,277 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await vypniZLegendy('Kde jsme byli');
     await page.evaluate((ids) => { for (const id of ids) window.globus.denik.smaz(id); }, zapisy);
     await page.unrouteAll({ behavior: 'ignoreErrors' });
+
+    krok('hry a kvízy: věk, rychlé prsty, hledačka, rádio, zvířata, obrysy, hlas, chyby, cestovatel, raketa, duel, dva iPady, turnaj, pexeso a kvarteto, nálepky');
+    {
+      const objevuj5 = async (nazev) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) > .zavrit')?.click(); });
+        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      };
+      // Bez zvuku: rádio ve hře „jako by hrálo“.
+      await page.evaluate(() => {
+        HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); };
+        HTMLMediaElement.prototype.load = function load() {};
+      });
+
+      // Věk 5–7: v kvízu Poznej jen 3 možnosti.
+      await page.evaluate(() => localStorage.setItem('globus-vek', '5-7'));
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.rezim = 'poznej'; k.nastaveni.vyber = 'vse'; k.nastaveni.casovka = 'ne'; k.nastaveni.hraci = '1'; k.otevri(); });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-moznost', { timeout: 30_000 });
+      ocekavej(await page.$$eval('#kviz .kviz-moznost', (b) => b.length) === 3, 'věk 5–7: kvíz Poznej má 3 možnosti');
+      await page.evaluate(() => { localStorage.setItem('globus-vek', '8-10'); window.globus.kviz.zavri(); });
+
+      // Rychlé prsty: odpočet, vedle = hledá se dál, správně = hned další, konec času = výsledek.
+      await objevuj5('Rychlé prsty');
+      await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 15_000 });
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.oblast = '01_Evropa'; });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-cas', { timeout: 30_000 });
+      const rychle = await page.evaluate(async () => {
+        const k = window.globus.kviz;
+        const v = { cas: document.querySelector('#kviz .kviz-cas').textContent };
+        const prvni = k.cil.klic;
+        // Klepnutí na jiný stát: otázka zůstane.
+        const jiny = k.cil.id === 'FRA' ? [10.4, 51.1] : [2.35, 46.8];
+        const m = window.globus.map;
+        m.fire('click', { point: m.project(jiny), lngLat: { lng: jiny[0], lat: jiny[1] }, originalEvent: {} });
+        await new Promise((ok) => setTimeout(ok, 200));
+        v.zustava = k.cil.klic === prvni;
+        k.spravne();
+        await new Promise((ok) => setTimeout(ok, 600));
+        v.dalsi = k.cil.klic !== prvni && k.body === 1;
+        k.konecCasu = performance.now() - 1;
+        await new Promise((ok) => setTimeout(ok, 500));
+        v.vysledek = document.querySelector('#kviz h2')?.textContent;
+        return v;
+      });
+      ocekavej(/⏱ (59|60) s/.test(rychle.cas) && rychle.zustava && rychle.dalsi && rychle.vysledek === 'Za minutu: 1', `rychlé prsty: odpočet, vedle, správně, konec času (${JSON.stringify(rychle)})`);
+      await page.evaluate(() => { window.globus.kviz.nastaveni.casovka = 'ne'; window.globus.kviz.zavri(); });
+
+      // Hlasová odpověď: přepis → možnost (i s drobnou chybou rozpoznávání).
+      const hlas = await page.evaluate(() => {
+        const k = window.globus.kviz;
+        const m = [{ name: 'Francie', klic: 'FRA' }, { name: 'Finsko', klic: 'FIN' }, { name: 'Řecko', klic: 'GRC' }];
+        return [k.najdiHlasem(['je to francie'], m)?.klic, k.najdiHlasem(['fransie'], m)?.klic, k.najdiHlasem(['recko'], m)?.klic, k.najdiHlasem(['nemecko'], m)?.klic ?? null];
+      });
+      ocekavej(JSON.stringify(hlas) === '["FRA","FRA","GRC",null]', `odpověď hlasem: ${JSON.stringify(hlas)}`);
+
+      // Procvič chyby: špatně zodpovězená otázka se v kole vrátí.
+      const vraci = await page.evaluate(() => {
+        const k = window.globus.kviz;
+        const zaloha = { otazky: k.otazky, poradi: k.poradi, cil: k.cil, vyber: k.nastaveni.vyber, db: JSON.stringify(k.chybyDb) };
+        k.nastaveni.vyber = 'chyby';
+        k.hraci = null;
+        k.casovka = false;
+        k.otazky = ['a', 'b', 'c', 'd'].map((x) => ({ klic: `test-${x}`, name: x }));
+        k.poradi = 0;
+        k.cil = k.otazky[0];
+        k.zapisChybu(true);
+        const v = k.otazky.map((x) => x.klic).join(',');
+        Object.assign(k, { otazky: zaloha.otazky, poradi: zaloha.poradi, cil: zaloha.cil });
+        k.nastaveni.vyber = zaloha.vyber;
+        k.chybyDb = JSON.parse(zaloha.db);
+        localStorage.setItem('globus-kviz-chyby', zaloha.db);
+        return v;
+      });
+      ocekavej(vraci === 'test-a,test-b,test-c,test-a,test-d', `procvič chyby: otázka se vrátí (${vraci})`);
+
+      // Obrysy řek, ostrovů a hor.
+      await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'obrysy'; k.nastaveni.rezim = 'poznej'; k.otevri(); });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .kviz-obrys svg', { timeout: 30_000 });
+      const obrys = await page.evaluate(async () => {
+        const k = window.globus.kviz;
+        const druh = k.cil.druhObrysu;
+        const stejne = [...document.querySelectorAll('#kviz .kviz-moznost')].every((b) => k.pool.find((p) => p.klic === b.dataset.klic)?.druhObrysu === druh);
+        document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const data = await window.globus.map.getSource('kviz-pomoc').getData();
+        return { druh, stejne, tvar: data.features.length, pocet: k.pool.length, ok: k.body };
+      });
+      ocekavej(obrys.stejne && obrys.tvar === 1 && obrys.pocet >= 40 && obrys.ok === 1, `obrysy: možnosti stejného druhu, tvar na glóbu (${JSON.stringify(obrys)})`);
+      await page.evaluate(() => window.globus.kviz.zavri());
+
+      // Kde žije zvíře?
+      await objevuj5('Kde žije zvíře?');
+      await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 15_000 });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForFunction(() => /Kde žije/.test(document.querySelector('#kviz h2')?.textContent || ''), null, { timeout: 30_000 });
+      ocekavej(await page.evaluate(() => !!document.querySelector('#kviz img.kviz-foto')), 'kvíz zvířat má fotku');
+      await page.evaluate(() => { const b = window.globus.kviz.cil.body[0]; const m = window.globus.map; m.fire('click', { point: m.project(b), lngLat: { lng: b[0], lat: b[1] }, originalEvent: {} }); });
+      await page.waitForFunction(() => window.globus.kviz.vyreseno && /–/.test(document.querySelector('#kviz .kviz-zprava')?.textContent || ''), null, { timeout: 10_000 });
+      await page.evaluate(() => window.globus.kviz.zavri());
+
+      // Hledačka: zima/teplo a nalezení.
+      await objevuj5('Hledačka');
+      await page.waitForSelector('.hledacka-panel', { timeout: 15_000 });
+      const hled = await page.evaluate(async () => {
+        const hl = window.globus.hledacka;
+        const m = window.globus.map;
+        const u = hl.ukoly[hl.index];
+        const v = { popisky: m.getLayoutProperty('staty-popisky-1', 'visibility') };
+        const daleko = u.cil.sirka ? [0, u.cil.sirka[0] < 0 ? 60 : -60] : [u.cil.bod ? u.cil.bod[0] + 150 : 0, 0];
+        m.fire('click', { point: m.project(daleko), lngLat: { lng: daleko[0], lat: daleko[1] }, originalEvent: {} });
+        v.vedle = document.querySelector('.hledacka-panel .kviz-zprava').textContent;
+        const cil = u.cil.bod || (u.cil.cara ? u.cil.cara[2] : [20, (u.cil.sirka[0] + u.cil.sirka[1]) / 2]);
+        m.fire('click', { point: m.project(cil), lngLat: { lng: cil[0], lat: cil[1] }, originalEvent: {} });
+        v.nalezeno = u.stav;
+        v.zprava = document.querySelector('.hledacka-panel .kviz-zprava').textContent.slice(0, 40);
+        hl.ukonci();
+        v.zpet = m.getLayoutProperty('staty-popisky-1', 'visibility');
+        return v;
+      });
+      ocekavej(hled.popisky === 'none' && /Zima|Vlažno|Teplo|Horko/.test(hled.vedle) && hled.nalezeno === 'ok' && hled.zpet !== 'none', `hledačka: bez názvů, teplo/zima, nalezení, názvy zpět (${JSON.stringify(hled)})`);
+
+      // Odkud hraje tohle rádio? (bez zvuku)
+      await objevuj5('Odkud hraje tohle rádio?');
+      await page.waitForFunction(() => /Hraje živě/.test(document.querySelector('#info:not([hidden]) .radiohra-stav')?.textContent || ''), null, { timeout: 30_000 });
+      for (let i = 0; i < 5; i += 1) {
+        await page.evaluate(() => document.querySelector('#info .radiohra-moznost').click());
+        await page.waitForSelector('#info .radiohra-zprava .tlacitko-start', { timeout: 10_000 });
+        await page.evaluate(() => document.querySelector('#info .radiohra-zprava .tlacitko-start').click());
+        if (i < 4) await page.waitForFunction((n) => document.querySelector('#info .radiohra-kolo')?.textContent.startsWith(`Kolo ${n}`), i + 2, { timeout: 15_000 });
+      }
+      await page.waitForFunction(() => /z 5/.test(document.querySelector('#info .radiohra h3')?.textContent || ''), null, { timeout: 10_000 });
+      await page.evaluate(() => document.querySelector('#info > .zavrit')?.click());
+
+      // Hra na cestovatele: přímým letem do New Yorku za 3 hvězdy.
+      await objevuj5('Hra na cestovatele');
+      await page.waitForSelector('.cestovatel-panel .cestovatel-moznost', { timeout: 15_000 });
+      const cesta = await page.evaluate(async () => {
+        const c = window.globus.cestovatel;
+        c.start('NYC');
+        const v = { rozpocet: c.rozpocet, moznosti: document.querySelectorAll('.cestovatel-panel .cestovatel-moznost').length };
+        [...document.querySelectorAll('.cestovatel-panel .cestovatel-moznost')].find((b) => /Letadlem do: New York/.test(b.textContent)).click();
+        await new Promise((ok) => setTimeout(ok, 200));
+        v.konec = document.querySelector('.cestovatel-panel h2')?.textContent;
+        v.hvezdy = document.querySelector('.cestovatel-panel .kviz-hvezdy')?.textContent;
+        v.cara = (await window.globus.map.getSource('cestovatel').getData()).features.filter((f) => f.geometry.type === 'LineString').length;
+        c.ukonci();
+        return v;
+      });
+      ocekavej(cesta.rozpocet === 19000 && cesta.moznosti >= 8 && /New York/.test(cesta.konec) && cesta.hvezdy === '★★★' && cesta.cara === 1, `hra na cestovatele (${JSON.stringify(cesta)})`);
+
+      // Přistaň s raketou.
+      await objevuj5('Přistaň s raketou');
+      await page.waitForSelector('dialog#raketa[open] .objevuj-dlazdice', { timeout: 15_000 });
+      await page.evaluate(() => document.querySelector('#raketa .objevuj-dlazdice').click());
+      await page.waitForSelector('#raketa .raketa-platno', { timeout: 5_000 });
+      const raketa = await page.evaluate(async () => {
+        const r = window.globus.raketa;
+        const pristane = async () => { for (let i = 0; i < 50 && !r.s.konec; i += 1) await new Promise((ok) => setTimeout(ok, 100)); };
+        Object.assign(r.s, { x: r.s.plocha, y: 1, vx: 0, vy: -1 });
+        await pristane();
+        const v = { konec: r.s.konec, text: document.querySelector('#raketa .raketa-zprava')?.textContent };
+        r.start('mars');
+        Object.assign(r.s, { y: 3, vy: -30 });
+        await pristane();
+        v.naraz = r.s.konec;
+        document.getElementById('raketa').close();
+        return v;
+      });
+      ocekavej(raketa.konec === 'ok' && /povedlo/.test(raketa.text) && raketa.naraz === 'naraz', `raketa: měkké přistání a náraz (${JSON.stringify(raketa)})`);
+
+      // Souboj dvou hráčů na jednom tabletu.
+      await objevuj5('Souboj dvou hráčů');
+      await page.waitForSelector('dialog#duel[open] .duel-pul.otocena', { timeout: 10_000 });
+      const duel = await page.evaluate(async () => {
+        [...document.querySelectorAll('#duel .tlacitko-start')][0].click();
+        const d = window.globus.duel;
+        const o = d.o;
+        document.querySelector(`#duel .duel-odpoved[data-hrac="0"][data-text="${CSS.escape(o.spravne)}"]`).click();
+        const v = { body: d.body.join(':'), otazek: d.otazky.length, zamceno: document.querySelectorAll('#duel .duel-odpoved:disabled').length > 0 };
+        d.zavri();
+        return v;
+      });
+      ocekavej(duel.body === '1:0' && duel.otazek === 10 && duel.zamceno, `souboj dvou hráčů (${JSON.stringify(duel)})`);
+
+      // Souboj o mapu na dvou iPadech: dvě okna, spojení kódem (BroadcastChannel), dvě kola.
+      await page.evaluate(() => history.replaceState(null, '', `${location.pathname}?spojeni=kanal${location.hash}`));
+      await objevuj5('Souboj o mapu na dvou iPadech');
+      await page.waitForSelector('.dva-panel .tlacitko-start', { timeout: 15_000 });
+      await page.evaluate(() => { window.globus.dvaIpady.kol = 2; document.querySelector('.dva-panel .tlacitko-start').click(); });
+      await page.waitForSelector('.dva-panel .dva-kod', { timeout: 10_000 });
+      const kod = await page.textContent('.dva-panel .dva-kod');
+      const page2 = await kontext.newPage();
+      page2.on('pageerror', (e) => chyby.push(`chyba skriptu (2. okno): ${e.message}`));
+      await page2.goto(`${ADRESA}/?spojeni=kanal#pohled=2.5/48/15`, OTEVRI);
+      await cekejNaGlobus(page2);
+      await page2.evaluate(() => document.getElementById('objevuj-tlacitko').click());
+      await page2.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
+      await page2.evaluate(() => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith('Souboj o mapu na dvou')).click());
+      await page2.waitForSelector('.dva-panel .tlacitko-sekundarni', { timeout: 15_000 });
+      await page2.evaluate(() => document.querySelector('.dva-panel .tlacitko-sekundarni').click());
+      await page2.fill('.dva-panel .dva-kod-pole', kod.trim());
+      await page2.evaluate(() => document.querySelector('.dva-panel .tlacitko-start').click());
+      const odpovez = (p, dobre) => p.evaluate((ok) => {
+        const d = window.globus.dvaIpady;
+        const o = d.otazky[d.index];
+        [...document.querySelectorAll('.dva-panel .kviz-moznost')].find((b) => (b.dataset.text === o.spravne) === ok).click();
+      }, dobre);
+      const zaber = (p, bod) => p.evaluate((b) => { const m = window.globus.map; m.fire('click', { point: m.project(b), lngLat: { lng: b[0], lat: b[1] }, originalEvent: {} }); }, bod);
+      for (const p of [page, page2]) await p.waitForSelector('.dva-panel .kviz-moznost', { timeout: 20_000 });
+      await odpovez(page, true);
+      await odpovez(page2, false);
+      await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 10_000 });
+      await zaber(page, [2.35, 46.8]);
+      await page2.waitForFunction(() => window.globus.dvaIpady.index === 1 && window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva === 1, null, { timeout: 15_000 });
+      await page.waitForFunction(() => window.globus.dvaIpady.index === 1, null, { timeout: 10_000 });
+      await odpovez(page, false);
+      await odpovez(page2, true);
+      await page2.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 10_000 });
+      await zaber(page2, [10.4, 51.1]);
+      await page.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 15_000 });
+      await page2.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 15_000 });
+      const dva = await page.evaluate(() => ({ fra: window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva, deu: window.globus.map.getFeatureState({ source: 'staty', id: 'DEU' }).dva }));
+      ocekavej(dva.fra === 1 && dva.deu === 2, `dva iPady: Francie modrá, Německo červené (${JSON.stringify(dva)})`);
+      await page2.close();
+      await page.evaluate(() => { window.globus.dvaIpady.ukonci(); history.replaceState(null, '', `${location.pathname}${location.hash}`); });
+
+      // Rodinný turnaj.
+      await page.evaluate(() => { const k = window.globus.kviz; k.otevri(); k.hraci = [{ jmeno: 'Test A', body: 3 }, { jmeno: 'Test B', body: 1 }]; k.vysledekHracu(); });
+      const turnaj = await page.evaluate(() => ({ tabulka: document.querySelector('#kviz .turnaj')?.textContent || '', ulozeno: JSON.parse(localStorage.getItem('globus-turnaj') || '{}').hraci?.['Test A']?.body }));
+      await page.evaluate(() => window.globus.kviz.zavri());
+      await objevuj5('Rodinný turnaj');
+      await page.waitForSelector('dialog#turnaj[open] .turnaj', { timeout: 10_000 });
+      ocekavej(/Test A/.test(turnaj.tabulka) && turnaj.ulozeno >= 3 && /Test A/.test(await page.textContent('#turnaj')), `rodinný turnaj (${JSON.stringify(turnaj)})`);
+      await page.evaluate(() => document.getElementById('turnaj').close());
+
+      // Pexeso a kvarteto s planetami a dinosaury.
+      const sady = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        const v = {};
+        hry.n.pexeso.druh = 'planety';
+        hry.n.pexeso.pary = 6;
+        await hry.pexeso();
+        v.pexeso = document.querySelectorAll('#hry-obsah .pexeso-karta').length;
+        v.planeta = /prstence|Slunce|Mars|Jupiter|Saturn|Merkur|Venuše|Země|Měsíc|Uran|Neptun|Pluto|kometa/.test(document.getElementById('hry-obsah').textContent);
+        hry.n.kvarteto.balicek = 'planety';
+        await hry.kvarteto();
+        v.kvartetoPlanet = /Průměr/.test(document.getElementById('hry-obsah').textContent);
+        hry.n.kvarteto.balicek = 'dinosauri';
+        await hry.kvarteto();
+        v.kvartetoDino = /Hmotnost/.test(document.getElementById('hry-obsah').textContent) && hry.kv.vsechny.length >= 16;
+        hry.n.kvarteto.balicek = 'staty';
+        hry.n.pexeso.druh = 'vlajky';
+        hry.uklid?.();
+        return v;
+      });
+      ocekavej(sady.pexeso === 12 && sady.planeta && sady.kvartetoPlanet && sady.kvartetoDino, `nové sady pexesa a kvarteta (${JSON.stringify(sady)})`);
+
+      // Nálepky do pasu za vesmír a dalekohled.
+      const nalepky = await page.evaluate(() => {
+        const p = window.globus.pas;
+        p.objev('vesmir', 'start');
+        p.objev('galaxie', 'galaxie');
+        for (const n of ['A', 'B', 'C', 'D', 'E']) p.objev('dalekohled', `test ${n}`);
+        return ['vesmir-let', 'galaxie', 'dalekohled'].map((id) => !!p.d.odznaky[id]);
+      });
+      ocekavej(nalepky.every(Boolean), `nálepky za vesmír, galaxie a dalekohled (${nalepky})`);
+    }
 
     krok('odkaz s výzvou pro kamaráda');
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');

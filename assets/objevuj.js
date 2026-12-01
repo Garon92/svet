@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ff9c2ed5';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ff9c2ed5';
+import { h } from './dom.js?v=2220dbf6';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2220dbf6';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -67,6 +67,16 @@ export const OBJEVUJ = [
       ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
       ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],
       ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
+      ['⚡', 'Rychlé prsty', 'Kolik států najdeš na mapě za jednu minutu?', 'rychlePrsty'],
+      ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
+      ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
+      ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
+      ['🏝️', 'Obrysy řek, ostrovů a hor', 'Poznáš Nil, Island nebo Alpy podle tvaru?', 'kvizObrysy'],
+      ['🧳', 'Hra na cestovatele', 'Z Prahy do Tokia vlakem, lodí a letadlem – a vejdi se do rozpočtu.', 'cestovatel'],
+      ['🚀', 'Přistaň s raketou', 'Přistaň jemně na Měsíci, Marsu nebo Zemi.', 'raketa'],
+      ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jednom tabletu – kdo dřív klepne správně.', 'duel'],
+      ['📲', 'Souboj o mapu na dvou iPadech', 'Každý na svém tabletu, spojení kódem – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
+      ['🏆', 'Rodinný turnaj', 'Žebříček týdne z rodinného kvízu.', 'turnaj'],
     ],
   },
   {

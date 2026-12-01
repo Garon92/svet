@@ -3,8 +3,8 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ff9c2ed5';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ff9c2ed5';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2220dbf6';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2220dbf6';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
@@ -172,6 +172,7 @@ export class Obloha {
 
   // Souhvězdí jako objekt pro kartu: postava, pověst, přiblížení na celé souhvězdí.
   kartaSouhvezdi(s) {
+    if (POVESTI[s.id]) this.api.onPovest?.(s.id);
     return { n: `${POSTAVY[s.id] || '✳️'} ${s.n.replace(/\u2005/g, ' ')}`, bod: s.bod, fov: 40, druh: 'souhvězdí', popis: POVESTI[s.id] || `Souhvězdí ${s.n.replace(/\u2005/g, ' ')} (latinsky ${s.la}).` };
   }
 
@@ -272,6 +273,7 @@ export class Obloha {
   // Přeletět k objektu (s přiblížením na jeho velikost).
   ukaz(objekt, druh = objekt.druh ? 'objekt' : 'hvezda') {
     this.vybrany = { objekt, druh };
+    this.api.onCil?.(objekt);
     const [ra, dec] = objekt.bod;
     const fov = objekt.fov || (druh === 'hvezda' ? 8 : 4);
     if (this.aladin.animateToRaDec) {

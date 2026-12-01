@@ -102,7 +102,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - oblast (světadíl nebo celý svět), obtížnost, rekordy (u každého tématu jsou vidět nejlepší hvězdy), **„Procvič chyby“**
     (kvíz si pamatuje, co se plete) a předčítání otázek,
   - po kole jde **vyzvat kamaráda** – odkaz otevře úplně stejné otázky a ukáže, kolik bodů měl ten, kdo výzvu poslal,
-  - **rodinný kvíz** – 2 až 4 hráči na jednom tabletu se střídají, na konci je tabulka s vítězem.
+  - **rodinný kvíz** – 2 až 4 hráči na jednom tabletu se střídají, na konci je tabulka s vítězem; body se sčítají
+    do **🏆 rodinného turnaje** se žebříčkem týdne (v pondělí začíná nový, vítěz minulého týdne se pamatuje),
+  - **⚡ Rychlé prsty** – kolik států, hlavních měst, vlajek nebo krajů najdeš na mapě za minutu (rekord pro každé téma),
+  - **🦁 Kde žije zvíře?** (fotka z Wikipedie, klepne se kamkoli, kde zvíře žije) a **🏝️ Obrysy řek, ostrovů a hor**
+    (Nil, Island, Alpy… podle tvaru; po odpovědi se tvar ukáže na glóbu),
+  - v režimu Poznej jde **odpovědět hlasem** (🎤 „Francie!“ – řeč převádí na text prohlížeč) a v kole **Procvič chyby**
+    se špatně zodpovězená otázka vrátí ještě v tomtéž kole; chyba zmizí, až se otázka povede tolikrát, kolikrát se pokazila,
+  - **🎂 věk hráče** (v Nastavení: 5–7, 8–10, 11+ let) – mladší děti dostanou jen známé státy a méně možností.
 - **Hry** (zelené tlačítko dole):
   - **Pexeso** – vlajka a stát, stát a hlavní město, vlajka a hlavní město, česky a anglicky, nebo jídlo a stát; sám, nebo ve dvou,
   - **⚔️ Souboj o mapu** – hra o území přímo na glóbu: kraje Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie
@@ -126,8 +133,19 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     nápověda „chybí ti jen…“ k celé oblasti, hlavní města chráněná v prvních dvou kolech, předání zařízení, když se brání
     jiný hráč, u otázky na mapě špendlík s potvrzením a nápověda „Kde hledat?“, u špatné odpovědi i co platí pro zvolenou
     možnost, tlačítko Dál přichycené dole, odveta (začíná poslední) a barvy hráčů rozlišitelné i při poruše barvocitu,
-  - **Kvarteto států** – karetní hra proti hodnému nebo chytrému počítači (rozloha, obyvatelé, hustota, hory, sousedé –
-    pod kartami je vysvětlené, co která vlastnost znamená),
+  - **Kvarteto** – karetní hra proti hodnému nebo chytrému počítači: státy (rozloha, obyvatelé, hustota, hory, sousedé),
+    🪐 planety (průměr, vzdálenost od Slunce, měsíce, teplota, délka roku) nebo 🦖 dinosauři (délka, hmotnost, stáří) –
+    pod kartami je vysvětlené, co která vlastnost znamená; pexeso má i sady planety, dinosauři a hrady s fotkou,
+  - **📻 Odkud hraje tohle rádio?** – zazní živé vysílání a hádá se stát (5 kol, rádio, které nehraje, se tiše vymění),
+  - **🔎 Hledačka** – najdi na glóbu nejvyšší horu, největší poušť, Nil nebo rovník bez názvů na mapě; glóbus říká
+    „teplo – zima“ a po třech pokusech napoví světadíl,
+  - **🧳 Hra na cestovatele** – z Prahy do Tokia, New Yorku nebo Kapského Města vlakem, autobusem, lodí a letadlem
+    s rozpočtem (Transsibiřská magistrála, Eurotunel, trajekt do Japonska…); trasa se kreslí na glóbu,
+  - **🚀 Přistaň s raketou** – mini-hra se skutečnou gravitací Měsíce, Marsu a Země (vítr a vzduch na Marsu a Zemi),
+  - **🆚 Souboj dvou hráčů** na jednom tabletu (rozdělená obrazovka, horní polovina otočená pro hráče naproti) a
+    **📲 Souboj o mapu na dvou iPadech** – spojení čtyřmístným kódem: kdo odpoví rychleji, zabere si stát Evropy.
+    Zprávy jdou přes veřejný MQTT server (EMQX, HiveMQ nebo Mosquitto – první číslice kódu říká, přes který) a jsou to jen
+    odpovědi a zabrané státy; jména ani nic osobního se neposílají,
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu
     (státy Evropy, Afriky, Asie, Ameriky, Střední Evropa, největší státy světa a kraje Česka; po dvou chybách poradí, kterým směrem),
   - za výhru **konfety a fanfára**; kvíz, hry, škola a otázka dne mají krátké **zvuky** (jdou vypnout).
@@ -404,6 +422,8 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Podrobná mapa: [OpenFreeMap](https://openfreemap.org/), © [OpenMapTiles](https://www.openmaptiles.org/),
   © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 - Zemětřesení: [USGS](https://earthquake.usgs.gov/) (public domain), poloha ISS: [wheretheiss.at](https://wheretheiss.at/).
+- Hra na dvou iPadech: zprávy přes veřejné MQTT servery [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker),
+  [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/) a [Mosquitto](https://test.mosquitto.org/) (zdarma, bez účtu).
 - Srážkový radar: [RainViewer](https://www.rainviewer.com/) (zdarma s uvedením zdroje). Vítr: [Open-Meteo](https://open-meteo.com/)
   (CC BY 4.0). Dřív a dnes: denní snímky NASA MODIS Terra z [NASA GIBS](https://earthdata.nasa.gov/gibs) (volné dílo).
   Trasy letadel, stěhování zvířat a toku řek jsou zjednodušené ručně podle map (letadla jsou ukázka, ne živá data).

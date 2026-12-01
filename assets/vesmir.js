@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ff9c2ed5';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ff9c2ed5';
-import { PLANETY } from './planety.js?v=ff9c2ed5';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=ff9c2ed5';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2220dbf6';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2220dbf6';
+import { PLANETY } from './planety.js?v=2220dbf6';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=2220dbf6';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -1117,6 +1117,7 @@ export class Vesmir {
     if (ted !== this.stupen) {
       this.stupen = ted;
       this.zmenaStupne = cas;
+      this.api.onStupen?.(ted);
       for (const b of this.panel.querySelectorAll('.vesmir-stupen')) b.setAttribute('aria-current', b.dataset.stupen === ted ? 'step' : 'false');
       const span = this.panel.querySelector('.cas-hlava span');
       if (span && !this.vybraneDal && !this.vybrane) span.textContent = STUPNE.find((s) => s.id === ted)?.nazev || '';

@@ -1,11 +1,12 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=ff9c2ed5';
-import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=ff9c2ed5';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=ff9c2ed5';
-import { OBJEVUJ } from './objevuj.js?v=ff9c2ed5';
+import { h } from './dom.js?v=2220dbf6';
+import { RYCHLOSTI_CTENI, ctiNahlas, mluv, nastavCteni, nastavRychlost, rychlostCteni, tlacitkoHlas, umiCesky } from './hlas.js?v=2220dbf6';
+import { VEKY, nastavVek, vek } from './vek.js?v=2220dbf6';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=2220dbf6';
+import { OBJEVUJ } from './objevuj.js?v=2220dbf6';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-01o';
+export const NOVINKY_ID = '2026-12-01p';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -31,6 +32,10 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['⚡', 'Nové hry: Rychlé prsty, Hledačka, rádia a raketa', 'Kolik států najdeš za minutu, hledání na glóbu bez názvů („teplo – zima“), hádání států podle živého rádia, hra na cestovatele s rozpočtem a přistání s raketou na Měsíci, Marsu i Zemi.', 'rychlePrsty'],
+  ['🆚', 'Dva hráči: na jednom tabletu i na dvou iPadech', 'Souboj dvou hráčů na rozdělené obrazovce a Souboj o mapu na dvou iPadech spojených kódem. Rodinný kvíz má týdenní turnaj se žebříčkem.', 'duel'],
+  ['🦁', 'Nové kvízy a odpovídání hlasem', 'Kde žije zvíře? (s fotkami), obrysy řek, ostrovů a hor. V režimu Poznej jde odpovědět hlasem (🎤) a chyby se v Procvič chyby vracejí, dokud se je nenaučíš.', 'kvizZvirata'],
+  ['🎴', 'Pexeso a kvarteto s planetami a dinosaury', 'Nové sady: planety, dinosauři a hrady (s fotkou). V Nastavení jde vybrat věk – mladší děti dostanou lehčí otázky. V pasu jsou nálepky za vesmír, galaxie a dalekohled.', 'hry'],
   ['🌬️', 'Vítr, radar a letadla', 'Ve Vrstvách je živý vítr nad celou Zemí, srážkový radar (kde právě prší) a ukázka letového provozu na nejrušnějších trasách.', 'vitr'],
   ['🐾', 'Stěhování zvířat a Pusť kapku', 'Velryby, čápi, rybáci a pakoně putují po glóbu – klepni na zvíře a leť s ním. Kapka vody ukáže, kudy teče Vltava, Dunaj nebo Nil až do moře.', 'migrace'],
   ['⏳', 'Časová osa, Dřív a dnes, slavné sopky', 'Jedna osa od vzniku Země po dnešek, satelitní snímky z roku 2000 a dnes (Aralské jezero, prales) a slavné výbuchy sopek a zemětřesení.', 'casovaOsa'],
@@ -101,6 +106,15 @@ function nastaveni(api) {
           mluv('Takhle rychle budu číst.');
         },
       }, popis))) : null,
+    h('div', { class: 'napoveda-rychlost napoveda-vek', role: 'radiogroup', 'aria-label': 'Věk hráče' }, h('span', {}, '🎂 Věk hráče:'),
+      ...Object.entries(VEKY).map(([k, popis]) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(vek() === k),
+        onclick: (e) => {
+          nastavVek(k);
+          for (const b of e.currentTarget.parentElement.querySelectorAll('button')) b.setAttribute('aria-checked', String(b === e.currentTarget));
+        },
+      }, popis))),
+    h('p', { class: 'poznamka' }, 'Mladší děti dostanou v kvízech a hrách méně možností a jen známé státy.'),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),

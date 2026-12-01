@@ -194,6 +194,29 @@ async function klikni(page, selektor, timeout = 15_000) {
       await page.waitForSelector('dialog#casova-osa-zeme[open]', { timeout: 10_000 });
       ocekavej(await naObrazovce('dialog#casova-osa-zeme'), 'časová osa je celá na obrazovce');
       await page.evaluate(() => document.getElementById('casova-osa-zeme').close());
+
+      krok('iPad: souboj dvou hráčů, raketa a hra na cestovatele');
+      await objevuj('Souboj dvou hráčů');
+      await page.waitForSelector('dialog#duel[open] .duel-pul.otocena', { timeout: 10_000 });
+      await page.evaluate(() => [...document.querySelectorAll('#duel .tlacitko-start')][0].click());
+      await page.waitForSelector('#duel .duel-odpoved', { timeout: 5_000 });
+      const duel = await page.evaluate(() => {
+        const [horni, dolni] = [...document.querySelectorAll('#duel .duel-pul')].map((el) => el.getBoundingClientRect());
+        const tlacitka = [...document.querySelectorAll('#duel .duel-odpoved')].every((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; });
+        window.globus.duel.zavri();
+        return { horni: Math.round(horni.height), dolni: Math.round(dolni.height), tlacitka, vyska: innerHeight };
+      });
+      ocekavej(Math.abs(duel.horni - duel.dolni) < 4 && duel.horni + duel.dolni <= duel.vyska + 2 && duel.tlacitka, `souboj na iPadu: dvě stejné poloviny, velká tlačítka (${JSON.stringify(duel)})`);
+      await objevuj('Přistaň s raketou');
+      await page.waitForSelector('dialog#raketa[open] .objevuj-dlazdice', { timeout: 10_000 });
+      await page.evaluate(() => document.querySelector('#raketa .objevuj-dlazdice').click());
+      await page.waitForSelector('#raketa .raketa-tlacitko', { timeout: 5_000 });
+      ocekavej(await naObrazovce('dialog#raketa') && await naObrazovce('#raketa .raketa-motor'), 'raketa i tlačítko motoru jsou na obrazovce');
+      await page.evaluate(() => document.getElementById('raketa').close());
+      await objevuj('Hra na cestovatele');
+      await page.waitForSelector('.cestovatel-panel .cestovatel-moznost', { timeout: 10_000 });
+      ocekavej(await naObrazovce('.cestovatel-panel'), 'panel hry na cestovatele je celý na obrazovce');
+      await page.evaluate(() => window.globus.cestovatel.ukonci());
     }
 
     await page.waitForTimeout(500);

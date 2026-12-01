@@ -1598,3 +1598,107 @@ body.kresli .maplibregl-canvas-container, body.kresli .maplibregl-canvas { curso
 .casova-osa-zeme li { grid-template-columns: 130px 28px 1fr; }
 .casova-osa-zeme .casova-osa-rok { font-size: calc(13px * var(--pismo)); }
 @media (max-width: 520px) { .casova-osa-zeme li { grid-template-columns: 96px 24px 1fr; } }
+/* ------------------------------------------------------------------ hry a kvízy (dávka 5) */
+/* Přistaň s raketou (assets/raketa.js). */
+.raketa { width: min(720px, calc(100vw - 2 * var(--okraj))); }
+.raketa-volby { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.raketa-hra { position: relative; }
+.raketa-platno { display: block; width: 100%; height: min(52vh, 420px); border-radius: 12px; touch-action: none; }
+.raketa-stav {
+  position: absolute; left: 10px; top: 10px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 6px 10px; border-radius: 10px;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; font-size: calc(13px * var(--pismo));
+}
+.raketa-ok { color: #8dffb0; }
+.raketa-pozor { color: #ff9c8a; }
+.raketa-palivo { display: inline-flex; align-items: center; gap: 4px; }
+.raketa-palivo-pruh { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+.raketa-palivo-pruh span { display: block; height: 100%; background: linear-gradient(90deg, #ff9f0a, #ffd54a); }
+.raketa-ovladani { display: flex; justify-content: center; gap: 14px; margin-top: 10px; }
+.raketa-tlacitko {
+  width: 84px; height: 72px; border-radius: 18px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: 30px;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.raketa-tlacitko:active { background: rgba(255, 207, 90, 0.25); border-color: var(--zluta); }
+.raketa-motor { width: 120px; }
+.raketa-konec { text-align: center; }
+.raketa-zprava { font-weight: 700; font-size: calc(16px * var(--pismo)); }
+/* Odkud hraje tohle rádio? (assets/radiohra.js). */
+.radiohra-kolo { margin: 0 0 6px; color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); }
+.radiohra-poslech { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); }
+.radiohra-stav { margin: 0; font-weight: 700; }
+.radiohra-vlny { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; }
+.radiohra-vlny i { width: 4px; height: 6px; border-radius: 2px; background: var(--zelena); }
+.radiohra.hraje .radiohra-vlny i { animation: radiohra-vlna 0.9s ease-in-out infinite; }
+.radiohra.hraje .radiohra-vlny i:nth-child(2) { animation-delay: 0.15s; }
+.radiohra.hraje .radiohra-vlny i:nth-child(3) { animation-delay: 0.3s; }
+.radiohra.hraje .radiohra-vlny i:nth-child(4) { animation-delay: 0.45s; }
+@keyframes radiohra-vlna { 0%, 100% { height: 5px; } 50% { height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .radiohra.hraje .radiohra-vlny i { animation: none; height: 14px; } }
+.radiohra-moznosti { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.radiohra-moznost {
+  display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly);
+  font-weight: 700; text-align: left;
+}
+.radiohra-moznost .vlajka { width: 30px; height: auto; border-radius: 3px; }
+.radiohra-moznost.spravne { border-color: var(--zelena); background: rgba(47, 191, 99, 0.25); }
+.radiohra-moznost.spatne { border-color: var(--cervena); background: rgba(255, 90, 74, 0.22); }
+.radiohra-ok { color: #8dffb0; font-weight: 700; }
+.radiohra-spatne { color: #ffb0a6; font-weight: 700; }
+/* Souboj dvou hráčů na jednom tabletu (assets/duel.js). */
+dialog.duel {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #0b1424; color: var(--text); display: none; flex-direction: column;
+}
+dialog.duel[open] { display: flex; }
+dialog.duel::backdrop { background: #0b1424; }
+.duel-pul {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px max(16px, env(safe-area-inset-left));
+  border-top: 4px solid var(--barva); text-align: center; overflow: auto;
+}
+.duel-pul.otocena { transform: rotate(180deg); border-top: 0; border-bottom: 4px solid var(--barva); }
+.duel-nazev { font-size: calc(22px * var(--pismo)); font-weight: 800; margin: 0; }
+.duel-skore { font-size: calc(30px * var(--pismo)); font-weight: 800; margin: 0; }
+.duel-hlava { display: flex; justify-content: space-between; font-weight: 800; color: var(--barva); }
+.duel-otazka p { margin: 4px 0; font-size: calc(19px * var(--pismo)); font-weight: 700; }
+.duel-otazka .vlajka-velka { max-height: 70px; width: auto; }
+.duel-odpovedi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.duel-odpovedi-3 { grid-template-columns: 1fr 1fr 1fr; }
+.duel-odpoved {
+  min-height: 56px; padding: 10px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-svetly); font-weight: 800;
+  font-size: calc(16px * var(--pismo));
+}
+.duel-odpoved.spravne { border-color: var(--zelena); background: rgba(47, 191, 99, 0.3); opacity: 1; }
+.duel-odpoved.spatne { border-color: var(--cervena); background: rgba(255, 90, 74, 0.25); }
+.duel-odpoved:disabled { opacity: 0.7; }
+.duel-zprava { min-height: 1.4em; margin: 0; font-weight: 700; }
+.duel-tlacitka { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+/* Hledačka, hra na cestovatele, souboj na dvou iPadech (boční panel jako kvíz). */
+.hledacka-seznam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
+.hledacka-seznam li.ted { color: var(--text); font-weight: 700; }
+.hledacka-seznam li.hotovo-ok { color: #8dffb0; }
+.hledacka-znacka { pointer-events: none; }
+.cestovatel-stav { display: flex; flex-wrap: wrap; gap: 6px 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cestovatel-penize { height: 8px; border-radius: 4px; background: var(--panel-svetly); overflow: hidden; margin: 8px 0; }
+.cestovatel-penize span { display: block; height: 100%; background: linear-gradient(90deg, #ffd54a, #5be37d); }
+.cestovatel-moznosti { display: grid; gap: 6px; }
+.cestovatel-moznost {
+  display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly);
+}
+.cestovatel-moznost:hover:not(:disabled) { border-color: var(--zluta); }
+.cestovatel-moznost:disabled { opacity: 0.45; }
+.cestovatel-moznost span:last-child { display: grid; }
+.cestovatel-moznost small { color: var(--text-tlumeny); }
+.cestovatel-ikona { font-size: 24px; }
+.cestovatel-cesta { padding-left: 20px; font-size: calc(13px * var(--pismo)); line-height: 1.6; }
+.dva-kod { font-size: calc(48px * var(--pismo)); font-weight: 800; letter-spacing: 0.25em; text-align: center; margin: 8px 0; color: var(--zluta); }
+.dva-kod-pole { font-size: calc(32px * var(--pismo)); letter-spacing: 0.3em; text-align: center; width: 100%; padding: 8px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); }
+.dva-ja { font-weight: 800; }
+.kviz-moznost.vybrana { border-color: var(--zluta); }
+/* Kvíz: obrysy, rychlé prsty, odpověď hlasem, turnaj. */
+.kviz-obrys { display: grid; justify-items: center; }
+.kviz-obrys .poznamka { margin: 4px 0 0; }
+.kviz-silueta-cara path { fill: none; stroke: #4fb3ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.kviz-cas { font-weight: 800; color: var(--zluta); font-variant-numeric: tabular-nums; }
+.kviz-hlasem.posloucha { border-color: var(--cervena); background: rgba(255, 90, 74, 0.18); }
+.turnaj { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cara); }
+.turnaj-tabulka small { color: var(--text-tlumeny); }

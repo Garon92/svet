@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=ff9c2ed5';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=ff9c2ed5';
-import { vzdalenost } from './mereni.js?v=ff9c2ed5';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=ff9c2ed5';
-import { oslava, zvuk } from './efekty.js?v=ff9c2ed5';
+import { h } from './dom.js?v=2220dbf6';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=2220dbf6';
+import { vzdalenost } from './mereni.js?v=2220dbf6';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=2220dbf6';
+import { oslava, zvuk } from './efekty.js?v=2220dbf6';
 
 const KLIC = 'globus-hry';
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -61,6 +61,39 @@ const VLASTNOSTI = [
     popis: 'Výška nejvyššího vrcholu nad mořem. U nás je to Sněžka – 1 603 m.' },
   { id: 'sousede', nazev: 'Sousedé', ikona: '🤝', hodnota: (s) => s.sousede.length, text: (v) => `${v}`, vic: 'víc sousedů',
     popis: 'S kolika státy má společnou hranici na souši. Česko má 4 sousedy.' },
+];
+
+// Pexeso: planeta + čím je zvláštní, dinosaurus + poznávací znamení.
+const PEXESO_PLANETY = [['☀️ Slunce', 'naše hvězda'], ['🪨 Merkur', 'nejblíž Slunci'], ['🌕 Venuše', 'nejteplejší planeta'], ['🌍 Země', 'jediná s životem'],
+  ['🌙 Měsíc', 'byli tu lidé'], ['🔴 Mars', 'rudá planeta'], ['🟠 Jupiter', 'největší planeta'], ['🪐 Saturn', 'velké prstence'], ['🔵 Uran', 'točí se vleže na boku'],
+  ['🔷 Neptun', 'nejsilnější vítr'], ['⚪ Pluto', 'trpasličí planeta'], ['☄️ Halleyova kometa', 'vrátí se v roce 2061']];
+const PEXESO_DINO = [['🦖 Tyranosaurus', 'zuby jako banány'], ['🦕 Triceratops', 'tři rohy a límec'], ['🛡️ Ankylosaurus', 'pancíř a kyj na ocase'],
+  ['🪖 Pachycefalosaurus', 'kostěná kopule na hlavě'], ['🦃 Velociraptor', 'velký jako krocan, s peřím'], ['🎺 Parasaurolophus', 'dutý hřeben jako trouba'],
+  ['⛵ Spinosaurus', 'plachta na zádech, lovil ryby'], ['🐘 Argentinosaurus', 'těžký jako deset slonů'], ['🦕 Stegosaurus', 'desky na zádech'],
+  ['🦒 Brachiosaurus', 'přední nohy delší než zadní'], ['🐍 Diplodokus', 'nejdelší ocas'], ['🐦 Archeopteryx', 'peří i zuby – napůl pták'],
+  ['🦋 Microraptor', 'čtyři křídla'], ['🥚 Maiasaura', '„dobrá matka“ s hnízdy'], ['🎀 Dilophosaurus', 'dva hřebínky na hlavě'], ['🐂 Karnotaurus', 'rohy nad očima']];
+// Kvarteto planet a dinosaurů.
+const PLANETY_KARTY = [
+  ['merkur', '🪨 Merkur', 4879, 58, 0, 167, 88], ['venuse', '🌕 Venuše', 12104, 108, 0, 464, 225], ['zeme', '🌍 Země', 12742, 150, 1, 15, 365],
+  ['mars', '🔴 Mars', 6779, 228, 2, -65, 687], ['jupiter', '🟠 Jupiter', 139820, 778, 95, -110, 4333], ['saturn', '🪐 Saturn', 116460, 1434, 146, -140, 10759],
+  ['uran', '🔵 Uran', 50724, 2871, 28, -195, 30687], ['neptun', '🔷 Neptun', 49244, 4495, 16, -200, 60190], ['pluto', '⚪ Pluto', 2377, 5906, 5, -225, 90560],
+  ['ceres', '🪨 Ceres', 940, 414, 0, -105, 1680],
+].map(([id, name, prumer, vzdalenost, mesice, teplota, rok]) => ({ id, s: { name, prumer, vzdalenost, mesice, teplota, rok } }));
+const VLASTNOSTI_PLANET = [
+  { id: 'prumer', nazev: 'Průměr', ikona: '📏', hodnota: (s) => s.prumer, text: (v) => `${cislo.format(v)} km`, vic: 'větší průměr', popis: 'Jak je těleso velké – Země má průměr skoro 13 tisíc km.' },
+  { id: 'vzdalenost', nazev: 'Od Slunce', ikona: '☀️', hodnota: (s) => s.vzdalenost, text: (v) => `${cislo.format(v)} mil. km`, vic: 'je dál od Slunce', popis: 'Jak daleko je od Slunce. Země je 150 milionů km.' },
+  { id: 'mesice', nazev: 'Měsíce', ikona: '🌙', hodnota: (s) => s.mesice, text: (v) => `${v}`, vic: 'víc měsíců', popis: 'Kolik měsíců kolem něj obíhá.' },
+  { id: 'teplota', nazev: 'Teplota', ikona: '🌡️', hodnota: (s) => s.teplota, text: (v) => `${v > 0 ? '+' : ''}${v} °C`, vic: 'vyšší teplotu', popis: 'Průměrná teplota na povrchu (u obřích planet v mracích).' },
+  { id: 'rok', nazev: 'Délka roku', ikona: '📅', hodnota: (s) => s.rok, text: (v) => `${cislo.format(v)} dní`, vic: 'delší rok', popis: 'Za kolik dní oběhne kolem Slunce. Země za 365 dní.' },
+];
+const DINO_HMOTNOST = { Tyranosaurus: 8, Triceratops: 9, Ankylosaurus: 6, Pachycefalosaurus: 0.45, Velociraptor: 0.015, Protoceratops: 0.08, Oviraptor: 0.03,
+  Parasaurolophus: 2.5, Maiasaura: 3, Karnotaurus: 1.5, Spinosaurus: 7, Argentinosaurus: 70, Giganotosaurus: 7, Iguanodon: 3.5, Microraptor: 0.001,
+  Stegosaurus: 5, Brachiosaurus: 40, Diplodokus: 15, Allosaurus: 2, Archeopteryx: 0.001, Mamenchisaurus: 15, Dilophosaurus: 0.4, Plateosaurus: 0.7,
+  Coelophysis: 0.02, Herrerasaurus: 0.35 };
+const VLASTNOSTI_DINO = [
+  { id: 'delka', nazev: 'Délka', ikona: '📏', hodnota: (s) => s.delka, text: (v) => `${String(v).replace('.', ',')} m`, vic: 'delší tělo', popis: 'Jak byl dlouhý od hlavy po konec ocasu. Autobus má asi 12 m.' },
+  { id: 'hmotnost', nazev: 'Hmotnost', ikona: '⚖️', hodnota: (s) => s.hmotnost, text: (v) => (v >= 1 ? `${String(v).replace('.', ',')} t` : `${cislo.format(Math.round(v * 1000))} kg`), vic: 'větší hmotnost', popis: 'Kolik vážil (vědci to odhadují podle kostí). Slon váží asi 6 tun.' },
+  { id: 'stari', nazev: 'Stáří', ikona: '⏳', hodnota: (s) => s.ma, text: (v) => `před ${v} mil. let`, vic: 'žil dřív', popis: 'Před kolika miliony let žil – vyhrává ten starší.' },
 ];
 
 export class Hry {
@@ -152,8 +185,9 @@ export class Hry {
     this.el.replaceChildren(
       this.hlava('🃏 Pexeso', 'Otáčej kartičky a hledej dvojice, které k sobě patří.'),
       h('div', { class: 'hry-telo' },
-        this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát' }, n.druh, (v) => zmen('druh', v)),
-        this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
+        this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát',
+          planety: '🪐 Vesmír: těleso + čím je zvláštní', dinosauri: '🦖 Dinosaurus + poznávací znamení', hrady: '🏰 Hrad + jeho fotka (internet)' }, n.druh, (v) => zmen('druh', v)),
+        ['planety', 'dinosauri', 'hrady'].includes(n.druh) ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
         h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pexeso() }, 'Začít hru'))));
@@ -189,6 +223,19 @@ export class Hry {
     return pary;
   }
 
+  // Hrad a jeho fotka (fotky z Wikimedia Commons – potřebuje internet).
+  async dvojiceHradu(pocet) {
+    if (!navigator.onLine) return [];
+    const d = await this.api.data?.('hrady.json').catch(() => null);
+    if (!d) return [];
+    return zamichej(d.features.slice(0, 60).filter((f) => f.properties.foto)).slice(0, pocet).map((f) => {
+      const p = f.properties;
+      const nazev = p.n[0].toUpperCase() + p.n.slice(1);
+      return { id: `h${p.hid}`, a: { obrazek: `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.foto)}?width=240`, popis: `fotka – ${nazev}` },
+        b: { text: nazev, maly: p.krajNazev || '' }, popis: `${nazev}${p.krajNazev ? ` (${p.krajNazev})` : ''}.` };
+    });
+  }
+
   // Jídlo a stát, odkud pochází. Stejné jídlo z více států (ugali, arepa) jen jednou – jinak by dvojice nebyla jednoznačná.
   async dvojiceJidel(oblast, pocet) {
     const d = await this.api.jidla?.().catch(() => null);
@@ -211,7 +258,10 @@ export class Hry {
   async pexeso() {
     this.uklid();
     const n = this.n.pexeso;
-    const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, n.pary) : this.dvojice(n.druh, n.oblast, n.pary);
+    const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, n.pary) : n.druh === 'hrady' ? await this.dvojiceHradu(n.pary)
+      : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, n.pary).map(([a, b], i) => ({
+        id: `${n.druh}${i}`, a: { text: a }, b: { text: b }, popis: `${a.replace(/^\S+ /, '')} – ${b}.`,
+      })) : this.dvojice(n.druh, n.oblast, n.pary);
     if (pary.length < 3) {
       this.el.replaceChildren(this.hlava('🃏 Pexeso', 'Na tuhle kombinaci není dost států – vyber jinou.'));
       return;
@@ -233,8 +283,8 @@ export class Hry {
       type: 'button', class: 'pexeso-karta', 'aria-label': `Kartička ${i + 1}`, onclick: () => otoc(i),
     }, h('span', { class: 'pexeso-vnitrek' },
       h('span', { class: 'pexeso-zadni', 'aria-hidden': 'true' }, '🌍'),
-      h('span', { class: 'pexeso-predni' }, k.vlajka
-        ? h('img', { src: `data/vlajky/${k.vlajka}.png`, alt: '', draggable: 'false' })
+      h('span', { class: 'pexeso-predni' }, k.vlajka || k.obrazek
+        ? h('img', { src: k.obrazek || `data/vlajky/${k.vlajka}.png`, alt: '', draggable: 'false', class: k.obrazek ? 'pexeso-foto' : null })
         : h('span', { class: 'pexeso-text', lang: k.lang || null }, k.text, k.maly ? h('small', { lang: 'cs' }, k.maly) : null)))));
     const otoc = (i) => {
       if (st.zamek || prvky[i].classList.contains('otocena') || st.nalezene === pary.length) return;
@@ -311,21 +361,36 @@ export class Hry {
     const n = this.n.kvarteto;
     const zmen = (k, v) => { n[k] = v; this.uloz(); this.nastaveniKvarteta(); };
     this.el.replaceChildren(
-      this.hlava('🎴 Kvarteto států', 'Ty a počítač dostanete každý půlku karet. Kdo je na řadě, vybere vlastnost – kdo má vyšší číslo, bere obě karty. Vyhrává, kdo získá všechny karty (nebo jich má víc po 25 kolech).'),
+      this.hlava('🎴 Kvarteto', 'Ty a počítač dostanete každý půlku karet. Kdo je na řadě, vybere vlastnost – kdo má vyšší číslo, bere obě karty. Vyhrává, kdo získá všechny karty (nebo jich má víc po 25 kolech).'),
       h('div', { class: 'hry-telo' },
-        this.volba('Státy', { evropa: 'Evropa', svet: 'Celý svět' }, n.oblast, (v) => zmen('oblast', v)),
-        this.volba('Počet karet', { 12: '12 – krátká hra', 20: '20', 30: '30 – dlouhá hra' }, n.karet, (v) => zmen('karet', Number(v))),
+        this.volba('Karty', { staty: '🌍 Státy', planety: '🪐 Planety', dinosauri: '🦖 Dinosauři' }, n.balicek || 'staty', (v) => zmen('balicek', v)),
+        (n.balicek || 'staty') === 'staty' ? this.volba('Státy', { evropa: 'Evropa', svet: 'Celý svět' }, n.oblast, (v) => zmen('oblast', v)) : null,
+        (n.balicek || 'staty') === 'staty' ? this.volba('Počet karet', { 12: '12 – krátká hra', 20: '20', 30: '30 – dlouhá hra' }, n.karet, (v) => zmen('karet', Number(v))) : null,
         this.volba('Soupeř', { hodny: '😊 Hodný počítač', chytry: '🧠 Chytrý počítač' }, n.souper, (v) => zmen('souper', v)),
         h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.kvarteto() }, 'Rozdat karty'))));
   }
 
-  kvarteto() {
+  async kvarteto() {
     this.uklid();
     const n = this.n.kvarteto;
-    const kont = OBLASTI[n.oblast]?.kont;
-    const vhodne = Object.entries(this.api.info())
-      .filter(([, s]) => s.stat && (!kont || kont.includes(s.kont)) && s.rozloha && s.obyvatel && s.vrchol?.vyska != null && Array.isArray(s.sousede));
-    const balicek = zamichej(vhodne).slice(0, n.karet).map(([id, s]) => ({ id, s }));
+    const druh = n.balicek || 'staty';
+    let balicek;
+    if (druh === 'planety') {
+      this.vl = VLASTNOSTI_PLANET;
+      balicek = zamichej(PLANETY_KARTY);
+    } else if (druh === 'dinosauri') {
+      this.vl = VLASTNOSTI_DINO;
+      const d = await this.api.data?.('dinosauri.json').catch(() => null);
+      balicek = zamichej((d?.features || []).map((f) => f.properties).filter((p) => p.delka && DINO_HMOTNOST[p.n])
+        .map((p) => ({ id: `d${p.did}`, s: { name: `${p.ikona || '🦕'} ${p.n}`, delka: p.delka, hmotnost: DINO_HMOTNOST[p.n], ma: p.ma } }))).slice(0, 20);
+    } else {
+      this.vl = VLASTNOSTI;
+      const kont = OBLASTI[n.oblast]?.kont;
+      const vhodne = Object.entries(this.api.info())
+        .filter(([, s]) => s.stat && (!kont || kont.includes(s.kont)) && s.rozloha && s.obyvatel && s.vrchol?.vyska != null && Array.isArray(s.sousede));
+      balicek = zamichej(vhodne).slice(0, n.karet).map(([id, s]) => ({ id, s }));
+    }
+    this.druhKvarteta = druh;
     const pul = Math.floor(balicek.length / 2);
     this.kv = { hrac: balicek.slice(0, pul), pocitac: balicek.slice(pul, 2 * pul), bank: [], naRade: 'hrac', kolo: 1, vsechny: balicek };
     this.koloKvarteta();
@@ -343,7 +408,7 @@ export class Hry {
       h('div', { class: 'kvarteto-hlava' },
         s.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null,
         h('strong', {}, s.name)),
-      h('ul', { class: 'kvarteto-vlastnosti' }, ...VLASTNOSTI.map((v) => {
+      h('ul', { class: 'kvarteto-vlastnosti' }, ...this.vl.map((v) => {
         const obsah = [h('span', {}, `${v.ikona} ${v.nazev}`), h('strong', {}, v.text(v.hodnota(s)))];
         return h('li', { class: `kvarteto-radek${vybrana === v.id ? ` vybrana ${vysledek || ''}` : ''}`, title: v.popis },
           vyber ? h('button', { type: 'button', class: 'kvarteto-obsah', onclick: () => vyber(v) }, ...obsah) : h('div', { class: 'kvarteto-obsah' }, ...obsah));
@@ -398,17 +463,18 @@ export class Hry {
       stul.replaceChildren(misto('Tvoje karta', this.kartaKvarteta(moje)), misto('Karta počítače', rub()));
       // Chytrý počítač skoro vždy vybere, v čem je jeho karta nejsilnější; hodný často sáhne vedle.
       const nahoda = this.n.kvarteto.souper === 'chytry' ? 0.15 : 0.55;
-      const nejlepsi = Math.random() < nahoda ? VLASTNOSTI[Math.floor(Math.random() * VLASTNOSTI.length)]
-        : VLASTNOSTI.reduce((a, b) => (this.sila(jeho, b) > this.sila(jeho, a) ? b : a));
+      const nejlepsi = Math.random() < nahoda ? this.vl[Math.floor(Math.random() * this.vl.length)]
+        : this.vl.reduce((a, b) => (this.sila(jeho, b) > this.sila(jeho, a) ? b : a));
       this.casovac = setTimeout(() => {
         zprava.textContent = `Počítač vybral: ${nejlepsi.ikona} ${nejlepsi.nazev}.`;
         this.casovac = setTimeout(() => porovnej(nejlepsi), 1000);
       }, 900);
     }
     const vysvetlivky = h('details', { class: 'kvarteto-vysvetlivky' }, h('summary', {}, 'ℹ️ Co znamenají vlastnosti na kartě?'),
-      h('ul', {}, ...VLASTNOSTI.map((v) => h('li', {}, h('strong', {}, `${v.ikona} ${v.nazev}: `), v.popis))),
+      h('ul', {}, ...this.vl.map((v) => h('li', {}, h('strong', {}, `${v.ikona} ${v.nazev}: `), v.popis))),
       h('p', {}, 'Vyhrává vždy vyšší číslo.'));
-    this.el.replaceChildren(this.hlava('🎴 Kvarteto států', null), h('div', { class: 'hry-telo' }, stavText, stul, zprava, tlacitka, vysvetlivky));
+    this.el.replaceChildren(this.hlava({ staty: '🎴 Kvarteto států', planety: '🎴 Kvarteto planet', dinosauri: '🎴 Kvarteto dinosaurů' }[this.druhKvarteta] || '🎴 Kvarteto', null),
+      h('div', { class: 'hry-telo' }, stavText, stul, zprava, tlacitka, vysvetlivky));
   }
 
   konecKvarteta() {

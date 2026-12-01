@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=ff9c2ed5';
+import { h } from './dom.js?v=2220dbf6';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -57,6 +57,18 @@ const ODZNAKY = [
   { id: 'souboj', ikona: '⚔️', nazev: 'Vojevůdce', popis: 'Vyhraj Souboj o mapu proti počítači.', splneno: (s) => s.hry.souboj >= 1 },
   { id: 'souboj-cesko', ikona: '🇨🇿', nazev: 'Hejtman', popis: 'Vyhraj Souboj o mapu na mapě Kraje Česka proti počítači.', splneno: (s) => s.hry['souboj-cesko'] >= 1 },
   { id: 'souboj-svet', ikona: '🌍', nazev: 'Vládce světa', popis: 'Vyhraj Souboj o mapu na mapě Celý svět proti počítači.', splneno: (s) => s.hry['souboj-svet'] >= 1 },
+  { id: 'vesmir-let', ikona: '🚀', nazev: 'Start!', popis: 'Odleť z glóbu do vesmíru (oddal glóbus až ke Slunci).', splneno: (s) => s.objev.vesmir >= 1 },
+  { id: 'galaxie', ikona: '🌌', nazev: 'Galaktický cestovatel', popis: 'Doleť ve vesmíru až k Mléčné dráze a dalším galaxiím.', splneno: (s) => s.objev.galaxie >= 1 },
+  { id: 'dalekohled', ikona: '🔭', nazev: 'Astronom', popis: 'Prohlédni si dalekohledem 5 hvězd, galaxií nebo mlhovin.', splneno: (s) => s.objev.dalekohled >= 5, postup: (s) => [s.objev.dalekohled || 0, 5] },
+  { id: 'povesti', ikona: '🏹', nazev: 'Znalec pověstí', popis: 'Přečti si v dalekohledu 3 pověsti souhvězdí.', splneno: (s) => s.objev.povest >= 3, postup: (s) => [s.objev.povest || 0, 3] },
+  { id: 'pilot', ikona: '🛬', nazev: 'Pilot rakety', popis: 'Přistaň s raketou na Měsíci, na Marsu i na Zemi.', splneno: (s) => s.objev.pristani >= 3, postup: (s) => [s.objev.pristani || 0, 3] },
+  { id: 'radiohra', ikona: '📻', nazev: 'Ucho cestovatele', popis: 'Uhodni ve hře s rádii aspoň 4 rádia z 5.', splneno: (s) => s.hry.radiohra >= 1 },
+  { id: 'hledacka', ikona: '🔎', nazev: 'Průzkumník glóbu', popis: 'Najdi v Hledačce všech 5 míst.', splneno: (s) => s.hry.hledacka >= 1 },
+  { id: 'cestovatel-hra', ikona: '🧳', nazev: 'Světoběžník', popis: 'Dojeď ve hře na cestovatele do cíle za 3 hvězdy.', splneno: (s) => s.hry.cestovatel >= 1 },
+  { id: 'rychle', ikona: '⚡', nazev: 'Rychlé prsty', popis: 'Najdi v Rychlých prstech aspoň 10 míst za minutu.', splneno: (s) => s.hry.rychle >= 1 },
+  { id: 'zvirata-kviz', ikona: '🦁', nazev: 'Zoolog', popis: 'Získej 3 hvězdy v kvízu Kde žije zvíře?', splneno: (s) => !!s.kviz3.zvirata },
+  { id: 'obrysy-kviz', ikona: '🏝️', nazev: 'Kartograf', popis: 'Získej 3 hvězdy v kvízu Obrysy řek, ostrovů a hor.', splneno: (s) => !!s.kviz3.obrysy },
+  { id: 'duel', ikona: '🆚', nazev: 'Soupeř', popis: 'Dohraj souboj dvou hráčů – na jednom tabletu nebo na dvou iPadech.', splneno: (s) => s.hry.duel >= 1 },
 ];
 // Razítka z vesmíru a z minulosti (pořadí a popisky v pasu).
 const VESMIR = [['merkur', '🪨', 'Merkur'], ['venuse', '🌕', 'Venuše'], ['mesic', '🌕', 'Měsíc'], ['mars', '🔴', 'Mars'], ['jupiter', '🟠', 'Jupiter'], ['saturn', '🪐', 'Saturn'], ['uran', '🔵', 'Uran'], ['neptun', '🔷', 'Neptun']];
