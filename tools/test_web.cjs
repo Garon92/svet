@@ -2219,14 +2219,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj6(nazev);
         await cekejNaData(page, `body-${sada}`, 15);
         await cekejNaKlid(page);
-        const karta = await page.evaluate(async (sd) => {
+        // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
+        const karta = await page.waitForFunction((sd) => {
           const m = window.globus.map;
           const f = m.queryRenderedFeatures({ layers: [`body-${sd}`] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
-          if (!f) return 'žádná ikonka na obrazovce';
+          if (!f) return false;
           const p = m.project(f.geometry.coordinates);
           m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
           return 'ok';
-        }, sada);
+        }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         if (karta === 'ok') {
           await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
         }
@@ -2621,14 +2622,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj9(dlazdice);
         await cekejNaData(page, `body-${sada}`, 8);
         await cekejNaKlid(page);
-        const klik = await page.evaluate((sd) => {
+        // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
+        const klik = await page.waitForFunction((sd) => {
           const m = window.globus.map;
           const f = m.queryRenderedFeatures({ layers: [`body-${sd}`] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
-          if (!f) return 'žádná ikonka na obrazovce';
+          if (!f) return false;
           const p = m.project(f.geometry.coordinates);
           m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
           return 'ok';
-        }, sada);
+        }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
         const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
         ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje, `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
@@ -2964,6 +2966,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { karet: texty.length, kraje: texty.filter((t) => /kraj|Vysočina/.test(t)).length, praha: texty.filter((t) => /Praha/.test(t)).length };
       });
       ocekavej(pexesoKraje.karet === 16 && pexesoKraje.kraje === 8 && pexesoKraje.praha <= 1, `pexeso kraje + krajská města (${JSON.stringify(pexesoKraje)})`);
+      // Pexeso pro mistry: 12 dvojic vlajek Evropy = 24 karet v mřížce po šesti.
+      const pexeso12 = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        Object.assign(hry.n.pexeso, { druh: 'vlajky', oblast: 'evropa', pary: 12 });
+        await hry.pexeso();
+        const m = document.querySelector('#hry-obsah .pexeso-mrizka');
+        // Nevykreslená mřížka (okno her zavřené) vrací zapsané „repeat(6, 1fr)“, vykreslená skutečné sloupce.
+        const g = getComputedStyle(m).gridTemplateColumns;
+        const v = { karet: m?.querySelectorAll('.pexeso-karta').length, sloupcu: /repeat\((\d+)/.test(g) ? Number(g.match(/repeat\((\d+)/)[1]) : g.split(' ').length };
+        hry.n.pexeso.pary = 8;
+        return v;
+      });
+      ocekavej(pexeso12.karet === 24 && pexeso12.sloupcu === 6, `pexeso 12 dvojic (${JSON.stringify(pexeso12)})`);
     }
 
     krok('učení 2: kartičky, děti světa, zajímavosti, jazykové rodiny, místní názvy, kraje k vybarvení, nové lekce a výpravy');
@@ -3584,14 +3599,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj18(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
-        const klik = await page.evaluate((sd) => {
+        // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
+        const klik = await page.waitForFunction((sd) => {
           const m = window.globus.map;
           const f = m.queryRenderedFeatures({ layers: [`body-${sd}`] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
-          if (!f) return 'žádná ikonka na obrazovce';
+          if (!f) return false;
           const p = m.project(f.geometry.coordinates);
           m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
           return 'ok';
-        }, sada);
+        }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
         const karta = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent);
         ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);

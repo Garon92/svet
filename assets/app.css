@@ -822,6 +822,8 @@ body.skladacka-otevrena .stav { display: none; }
 .pexeso-info { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px; margin: 6px 0 10px; font-weight: 700; }
 .pexeso-mrizka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; }
 .pexeso-mrizka.pexeso-20 { grid-template-columns: repeat(5, 1fr); max-width: 700px; }
+.pexeso-mrizka.pexeso-24 { grid-template-columns: repeat(6, 1fr); max-width: 780px; }
+@media (max-width: 599px) { .pexeso-mrizka.pexeso-24 { grid-template-columns: repeat(4, 1fr); } }
 /* Otočení kartičky: strana se přepne hned (žádné 3D – Safari v tlačítku neumí skrýt rub otočeného prvku),
    krátké „roztažení“ je jen ozdoba. */
 .pexeso-karta { position: relative; aspect-ratio: 4 / 3; border: 0; padding: 0; background: none; border-radius: 12px; touch-action: manipulation; }
