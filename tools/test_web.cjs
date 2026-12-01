@@ -867,20 +867,30 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaKlid(page);
       tah = await najdiDilek(60_000);
     }
-    const pretahni = async ([x1, y1, x2, y2]) => {
+    // pomalu = 0, 1, 2: při opakování chvíli držet dílek po chycení a táhnout po menších krocích s pauzami
+    // (softwarová grafika na GitHubu stihne jen pár snímků za sekundu a rychlý tah jí uteče).
+    const pretahni = async ([x1, y1, x2, y2], pomalu = 0) => {
       await page.mouse.move(x1, y1);
       await page.mouse.down();
-      for (let k = 1; k <= 8; k++) await page.mouse.move(x1 + ((x2 - x1) * k) / 8, y1 + ((y2 - y1) * k) / 8);
+      if (pomalu) await page.waitForTimeout(250 * pomalu);
+      const kroku = 8 * (pomalu + 1);
+      for (let k = 1; k <= kroku; k++) {
+        await page.mouse.move(x1 + ((x2 - x1) * k) / kroku, y1 + ((y2 - y1) * k) / kroku);
+        if (pomalu) await page.waitForTimeout(30 * pomalu);
+      }
+      if (pomalu) await page.waitForTimeout(200 * pomalu);
       await page.mouse.up();
       return page.waitForFunction(() => /na svém místě|Ještě ne|blízko/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''),
         null, { timeout: 30_000 }).then(() => true, () => false);
     };
-    // Na pomalém GitHubu tah výjimečně nezabere (skládačka neodpoví vůbec) – pak dílek najít a přetáhnout znovu.
-    if (!await pretahni(tah)) {
-      console.log('  (skládačka na tah nezareagovala – táhnu znovu)');
+    // Na pomalém GitHubu tah výjimečně nezabere (skládačka neodpoví vůbec) – pak dílek najít a přetáhnout znovu, pomaleji.
+    let tahZabral = await pretahni(tah);
+    for (let pokus = 1; !tahZabral && pokus <= 2; pokus += 1) {
+      console.log(`  (skládačka na tah nezareagovala – táhnu znovu pomaleji, ${pokus + 1}. pokus)`);
       await cekejNaKlid(page);
-      ocekavej(await pretahni(await najdiDilek(60_000)), 'skládačka zareagovala na přetažení dílku');
+      tahZabral = await pretahni(await najdiDilek(60_000), pokus);
     }
+    ocekavej(tahZabral, 'skládačka zareagovala na přetažení dílku');
     const poTahu = await page.textContent('#hry-panel .kviz-zprava');
     ocekavej(/na svém místě/.test(poTahu), `dílek skládačky zapadl na své místo (${poTahu})`);
     await page.evaluate(() => window.globus.skladacka.start('kraje'));
@@ -2274,8 +2284,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
       await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const nazvyVyprav = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
-      ocekavej(['Safari v Africe', 'Amazonským pralesem', 'Výprava do Antarktidy', 'Hedvábná stezka', 'Cesta po Japonsku', 'Po Nilu od pramene k moři', 'Austrálie a její zvířata', 'Island – země ohně a ledu', 'Napříč Saharou']
-      .every((n) => nazvyVyprav.includes(n)), 'nabídka výprav má safari, Amazonii, Antarktidu, Hedvábnou stezku, Japonsko, Nil, Austrálii, Island a Saharu');
+      ocekavej(['Safari v Africe', 'Amazonským pralesem', 'Výprava do Antarktidy', 'Hedvábná stezka', 'Cesta po Japonsku', 'Po Nilu od pramene k moři', 'Austrálie a její zvířata', 'Island – země ohně a ledu', 'Napříč Saharou', 'Za českými pověstmi']
+      .every((n) => nazvyVyprav.includes(n)), 'nabídka výprav má safari, Amazonii, Antarktidu, Hedvábnou stezku, Japonsko, Nil, Austrálii, Island, Saharu a české pověsti');
       await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
     }
 

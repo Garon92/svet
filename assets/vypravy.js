@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=7ea9aa3d';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=7ea9aa3d';
+import { h } from './dom.js?v=f476448e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=f476448e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -283,6 +283,18 @@ export const VYPRAVY = [
       { nadpis: 'Brno', bod: [16.5989, 49.1944], zoom: 13, wiki: 'Špilberk', text: 'Brno je druhé největší město Česka. Na hradě Špilberk bývalo obávané vězení.' },
       { nadpis: 'Lednice a Valtice', bod: [16.775, 48.7758], zoom: 11.5, wiki: 'Lednicko-valtický areál', text: 'Lednicko-valtický areál je obrovský park se zámky, minaretem a rybníky. Je zapsaný mezi památky UNESCO.' },
       { nadpis: 'Šumava', bod: [13.8121, 48.9771], zoom: 11, wiki: 'Boubínský prales', text: 'Šumava je náš největší národní park. V Boubínském pralese rostou stromy staré stovky let a les se tu nechává růst bez lidí.' },
+    ],
+  },
+  {
+    id: 'povesti-cesko', nazev: 'Za českými pověstmi', ikona: '🐉', vrstvy: ['povesti'], popis: 'Praotec Čech na Řípu, kněžna Libuše, Přemysl Oráč, kůň Šemík, rytíři v Blaníku, Krakonoš a Bruncvíkův meč.',
+    kroky: [
+      { nadpis: 'Hora Říp', bod: [14.2889, 50.3866], zoom: 13, wiki: 'Říp', text: 'Podle pověsti vystoupil praotec Čech se svým lidem na horu Říp, rozhlédl se po krajině oplývající mlékem a strdím a řekl: Tady zůstaneme.' },
+      { nadpis: 'Vyšehrad a kněžna Libuše', bod: [14.418, 50.0645], zoom: 15, wiki: 'Libuše', text: 'Na Vyšehradě podle pověsti sídlila moudrá kněžna Libuše. Jednou zvolala: Vidím město veliké, jehož sláva hvězd se bude dotýkat – a tak prý vznikla Praha.' },
+      { nadpis: 'Stadice a Přemysl Oráč', bod: [13.9833, 50.6166], zoom: 13, wiki: 'Přemysl Oráč', text: 'Ve Stadicích oral pole Přemysl, když pro něj přijeli poslové od Libuše. Stal se jejím manželem a prvním knížetem – podle něj se rod jmenuje Přemyslovci.' },
+      { nadpis: 'Neumětely a kůň Šemík', bod: [14.0442, 49.8506], zoom: 13, wiki: 'Horymír', text: 'Rytíř Horymír prchal z Vyšehradu na věrném koni Šemíkovi. Šemík skočil z hradeb až do Vltavy a doběhl domů do Neumětel. Tam padl a Horymír ho pochoval.' },
+      { nadpis: 'Hora Blaník', bod: [14.8697, 49.6406], zoom: 13, wiki: 'Velký Blaník', text: 'V hoře Blaník podle pověsti spí rytíři svatého Václava. Až bude Čechům nejhůř, vyjedou z hory a pomohou.' },
+      { nadpis: 'Krkonoše a Krakonoš', bod: [15.74, 50.736], zoom: 11, wiki: 'Krakonoš', text: 'Krkonoše hlídá vládce hor Krakonoš. Dobrým lidem pomáhá, zlé a lakomé trestá – třeba bouřkou nebo hustou mlhou.' },
+      { nadpis: 'Karlův most a Bruncvík', bod: [14.411, 50.0863], zoom: 16, wiki: 'Bruncvík', text: 'Na pilíři Karlova mostu stojí socha rytíře Bruncvíka. Podle pověsti je v mostě zazděný jeho kouzelný meč, který by sám porazil všechny nepřátele.' },
     ],
   },
   {
