@@ -694,11 +694,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const s = window.globus.skladacka;
       const a = m.project(s.api.presun.stred);
       const b = m.project(s.cil);
+      // Chytit i pustit jen tam, kde je opravdu mapa – ne panel hry nebo oznámení nad ní (myš by chytila je).
+      const naMape = (x, y) => document.elementFromPoint(x, y)?.classList.contains('maplibregl-canvas');
       for (let r = 0; r <= 90; r += 6) {
         for (let k = 0; k < (r ? 16 : 1); k += 1) {
           const x = a.x + r * Math.cos((k / 16) * 2 * Math.PI);
           const y = a.y + r * Math.sin((k / 16) * 2 * Math.PI);
-          if (m.queryRenderedFeatures([x, y], { layers: ['skladacka-plocha'] }).length) return [x, y, x + b.x - a.x, y + b.y - a.y];
+          if (m.queryRenderedFeatures([x, y], { layers: ['skladacka-plocha'] }).length && naMape(x, y) && naMape(x + b.x - a.x, y + b.y - a.y)) {
+            return [x, y, x + b.x - a.x, y + b.y - a.y];
+          }
         }
       }
       return null;
@@ -711,11 +715,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaKlid(page);
       tah = await najdiDilek(60_000);
     }
-    await page.mouse.move(tah[0], tah[1]);
-    await page.mouse.down();
-    for (let k = 1; k <= 8; k++) await page.mouse.move(tah[0] + ((tah[2] - tah[0]) * k) / 8, tah[1] + ((tah[3] - tah[1]) * k) / 8);
-    await page.mouse.up();
-    await page.waitForFunction(() => /na svém místě|Ještě ne|blízko/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''), null, { timeout: 30_000 });
+    const pretahni = async ([x1, y1, x2, y2]) => {
+      await page.mouse.move(x1, y1);
+      await page.mouse.down();
+      for (let k = 1; k <= 8; k++) await page.mouse.move(x1 + ((x2 - x1) * k) / 8, y1 + ((y2 - y1) * k) / 8);
+      await page.mouse.up();
+      return page.waitForFunction(() => /na svém místě|Ještě ne|blízko/.test(document.querySelector('#hry-panel .kviz-zprava')?.textContent || ''),
+        null, { timeout: 30_000 }).then(() => true, () => false);
+    };
+    // Na pomalém GitHubu tah výjimečně nezabere (skládačka neodpoví vůbec) – pak dílek najít a přetáhnout znovu.
+    if (!await pretahni(tah)) {
+      console.log('  (skládačka na tah nezareagovala – táhnu znovu)');
+      await cekejNaKlid(page);
+      ocekavej(await pretahni(await najdiDilek(60_000)), 'skládačka zareagovala na přetažení dílku');
+    }
     const poTahu = await page.textContent('#hry-panel .kviz-zprava');
     ocekavej(/na svém místě/.test(poTahu), `dílek skládačky zapadl na své místo (${poTahu})`);
     await page.evaluate(() => window.globus.skladacka.start('kraje'));
