@@ -99,6 +99,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   });
   const page = await kontext.newPage();
   page.setDefaultTimeout(60_000);
+  // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
+  if (Number(process.env.ZPOMALENI) > 1) {
+    const cdp = await kontext.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.ZPOMALENI) });
+  }
   page.on('pageerror', (e) => chyby.push(`chyba skriptu: ${e.message}`));
   page.on('console', (m) => {
     // Chyby cizích serverů (dlaždice, Wikipedie…) nás nezajímají – jen naše soubory. Prohlížeč je občas hlásí
@@ -1356,7 +1361,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
 
     await objevuj('Kompas');
-    await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 90, beta: 0, gamma: 0, absolute: true })));
+    // Kompas se načítá až při zapnutí – natočení tabletu posílat, dokud se glóbus neotočí (pomalé CI).
+    await cekejNa(page, 'kompas natočí glóbus podle tabletu', () => {
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 90, beta: 0, gamma: 0, absolute: true }));
+      return Math.abs(window.globus.map.getBearing() + 90) < 1;
+    });
     const natoceni = await page.evaluate(() => window.globus.map.getBearing());
     await objevuj('Kompas');
     await cekejNa(page, 'kompas: vypnutí srovná sever', () => Math.abs(window.globus.map.getBearing()) < 1);
@@ -2108,6 +2117,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'měřítko vesmíru: 8 planet', () => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8);
 
       await objevuj10('Seřaď planety');
+      await page.waitForSelector('dialog#poradi-planet[open] .poradi-tlacitka button', { timeout: 30_000 });
       const poradi = await page.evaluate(() => {
         for (const n of ['Merkur', 'Venuše', 'Země', 'Mars', 'Jupiter', 'Saturn', 'Uran', 'Neptun']) [...document.querySelectorAll('#poradi-planet .poradi-tlacitka button')].find((b) => b.textContent.includes(n)).click();
         return document.querySelector('#poradi-planet .kviz-zprava').textContent;
