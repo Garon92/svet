@@ -4069,6 +4069,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'
         && /Nové odznaky: Testovací A, Testovací B/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
+      // Tajné odznaky: dokud nejsou, ukazují se jako ❓; „ahoj“ do hledání jeden udělí.
+      const tajne = await page.evaluate(async () => {
+        const p = window.globus.pas;
+        const pred = !!p.d.odznaky['tajny-ahoj'];
+        const pole = document.getElementById('hledat');
+        pole.value = 'ahoj';
+        pole.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 500));
+        const v = { pred, po: !!p.d.odznaky['tajny-ahoj'] };
+        pole.value = '';
+        pole.dispatchEvent(new Event('input', { bubbles: true }));
+        return v;
+      });
+      ocekavej(!tajne.pred && tajne.po, `tajný odznak za „ahoj“ (${JSON.stringify(tajne)})`);
       // Deník cestovatele k tisku: políčka k vyplnění a rámečky na kreslení.
       await page.evaluate(() => window.globus.akce.tiskDeniku());
       await cekejNa(page, 'deník cestovatele k tisku', () => (window.globus.posledniTiskDeniku?.contentDocument?.querySelectorAll('.pole').length || 0) >= 6

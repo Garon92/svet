@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=86869eca';
+import { h } from './dom.js?v=ec9cbfbc';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -88,6 +88,10 @@ const ODZNAKY = [
   { id: 'cz-reky-kviz', ikona: '🛶', nazev: 'Vodák', popis: 'Získej 3 hvězdy v kvízu Řeky Česka.', splneno: (s) => !!s.kviz3.cz_reky },
   { id: 'cz-pohori-kviz', ikona: '🥾', nazev: 'Horal', popis: 'Získej 3 hvězdy v kvízu Pohoří Česka.', splneno: (s) => !!s.kviz3.cz_pohori },
   { id: 'lekce-10', ikona: '📚', nazev: 'Knihomol', popis: 'Dokonči deset lekcí ve Škole.', splneno: (s) => s.lekce >= 10, postup: (s) => [s.lekce, 10] },
+  // Tajné odznaky (E086): dokud je dítě nezíská, ukazují se jen jako „❓ Tajný odznak“.
+  { id: 'tajny-sova', ikona: '🦉', nazev: 'Noční sova', popis: 'Tajný odznak: objevoval/a jsi glóbus večer po osmé.', tajny: true, splneno: (s) => !!s.tajne.sova },
+  { id: 'tajny-tucnak', ikona: '🐧', nazev: 'Za tučňáky', popis: 'Tajný odznak: podíval/a ses do Antarktidy.', tajny: true, splneno: (s) => !!s.tajne.tucnak },
+  { id: 'tajny-ahoj', ikona: '👋', nazev: 'Zdvořilý cestovatel', popis: 'Tajný odznak: pozdravil/a jsi glóbus – do hledání jsi napsal/a „ahoj“.', tajny: true, splneno: (s) => !!s.tajne.ahoj },
 ];
 // Razítka z vesmíru a z minulosti (pořadí a popisky v pasu).
 const VESMIR = [['merkur', '🪨', 'Merkur'], ['venuse', '🌕', 'Venuše'], ['mesic', '🌕', 'Měsíc'], ['mars', '🔴', 'Mars'], ['jupiter', '🟠', 'Jupiter'], ['saturn', '🪐', 'Saturn'], ['uran', '🔵', 'Uran'], ['neptun', '🔷', 'Neptun']];
@@ -131,7 +135,17 @@ export class Pas {
       lekceSvetadily: this.api.lekce?.()?.svetadily || 0,
       hry: this.d.hry || {}, kviz3: this.d.kviz3 || {},
       objev: Object.fromEntries(Object.entries(this.d.objev || {}).map(([k, v]) => [k, Object.keys(v).length])),
+      tajne: this.d.tajne || {},
     };
+  }
+
+  // Tajný odznak: poznamenat, že se to stalo, a odznak udělit (když jsou načtená data o státech).
+  tajny(id) {
+    if (this.d.tajne?.[id]) return;
+    (this.d.tajne ||= {})[id] = 1;
+    this.uloz();
+    this.zkontroluj();
+    this.uloz();
   }
 
   pocetOdznaku() { return ODZNAKY.filter((o) => this.d.odznaky[o.id]).length; }
@@ -347,10 +361,11 @@ export class Pas {
           h('h3', {}, 'Odznaky'),
           h('div', { class: 'pas-odznaky-mrizka' }, ...this.serazeneOdznaky(s).map((o) => {
             const ziskany = this.d.odznaky[o.id];
+            const skryty = o.tajny && !ziskany;
             const [kolik, zKolika] = !ziskany && o.postup ? o.postup(s) : [0, 0];
-            return h('div', { class: `pas-odznak${ziskany ? ' ziskany' : ''}`, title: o.popis },
-              h('span', { class: 'pas-odznak-ikona', 'aria-hidden': 'true' }, ziskany ? o.ikona : '🔒'),
-              h('strong', {}, o.nazev), h('small', {}, ziskany ? `Získáno ${new Date(ziskany).toLocaleDateString('cs-CZ')}` : o.popis),
+            return h('div', { class: `pas-odznak${ziskany ? ' ziskany' : ''}${skryty ? ' tajny' : ''}`, title: skryty ? 'Tajný odznak' : o.popis },
+              h('span', { class: 'pas-odznak-ikona', 'aria-hidden': 'true' }, skryty ? '❓' : ziskany ? o.ikona : '🔒'),
+              h('strong', {}, skryty ? 'Tajný odznak' : o.nazev), h('small', {}, ziskany ? `Získáno ${new Date(ziskany).toLocaleDateString('cs-CZ')}` : skryty ? 'Objevíš ho náhodou…' : o.popis),
               // Postup k odznaku („3 / 10“) – jen když už je aspoň kousek hotový a cíl je větší než 1.
               zKolika > 1 && kolik > 0 ? h('span', { class: 'pas-odznak-postup', 'aria-label': `Hotovo ${Math.min(kolik, zKolika)} z ${zKolika}` },
                 h('span', { class: 'pas-prubeh' }, h('span', { style: `width:${Math.min(100, (kolik / zKolika) * 100)}%` })),
