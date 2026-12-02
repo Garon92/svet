@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=fc332b12';
-import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=fc332b12';
-import { oslava, zvuk } from './efekty.js?v=fc332b12';
-import { pozdravStatu } from './pozdravy.js?v=fc332b12';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=fc332b12';
+import { h, nastavSbaleni } from './dom.js?v=08a23f00';
+import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=08a23f00';
+import { oslava, zvuk } from './efekty.js?v=08a23f00';
+import { pozdravStatu } from './pozdravy.js?v=08a23f00';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=08a23f00';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -76,6 +76,12 @@ const NAZVY_DRUHU = {
 // Druhy otázek, které jde v nastavení vybrat (výchozí všechny) – zvlášť pro státy a pro kraje Česka.
 const DRUHY_SVET = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa', 'svetadil'];
 const DRUHY_CESKO = ['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'];
+// Předvolby druhů otázek (E009): rychlý výběr podle toho, co se má hrát.
+const PREDVOLBY_DRUHU = {
+  svet: [['🧒 Pro malé', ['mesto', 'vlajka', 'svetadil', 'soused']], ['🗺️ Zeměpis', ['mapa', 'soused', 'velikost', 'hora', 'svetadil', 'mesto']],
+    ['🎭 Lidé a kultura', ['jazyk', 'mena', 'jidlo', 'pozdrav', 'unesco', 'anglicky']]],
+  cesko: [['🏰 Města a hrady', ['mesto', 'obec', 'hrad']], ['🗺️ Zeměpis', ['mapa', 'soused', 'velikost', 'lidi']]],
+};
 const IKONY_DRUHU = {
   mesto: '🏛️', vlajka: '🏳️', soused: '🤝', velikost: '📏', lidi: '👥', jazyk: '🗣️', mena: '💰', hora: '🏔️', pocet: '🔢', jidlo: '🍲', pozdrav: '👋',
   unesco: '🗿', anglicky: '🔤', spolecne: '⚖️', cesko: '🇨🇿', mapa: '📍', svetadil: '🌍', spz: '🚗', obec: '🏘️', hrad: '🏰',
@@ -462,7 +468,10 @@ export class Souboj {
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: vybrane.length === vse.length || null, onclick: () => nastav(vse) }, '✓ Všechny'),
         vse.includes('vlajka') ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastav(['vlajka']) }, '🏳️ Jen vlajky') : null,
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastav(['mesto']) }, `🏛️ Jen ${klic === 'cesko' ? 'krajská města' : 'hlavní města'}`)));
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => nastav(['mesto']) }, `🏛️ Jen ${klic === 'cesko' ? 'krajská města' : 'hlavní města'}`),
+        ...PREDVOLBY_DRUHU[klic].map(([nazev, druhy]) => h('button', {
+          type: 'button', class: 'tlacitko-sekundarni souboj-predvolba', onclick: () => { const nove = vse.filter((x) => druhy.includes(x)); if (nove.length) nastav(nove); },
+        }, nazev))));
   }
 
   // Druhy otázek povolené v téhle hře (z nastavení; když by po vyřazení nezbylo nic, tak všechny).

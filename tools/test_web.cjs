@@ -1074,7 +1074,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       s.otevri();
       const vyber = document.querySelector('#souboj .souboj-druhy-vyber');
       vyber.open = true;
-      [...vyber.querySelectorAll('button')].find((b) => /Jen vlajky/.test(b.textContent)).click();
+      // Předvolba „Pro malé“ (na mapě Evropy bez světadílů = 3 druhy otázek); pak zpět na jen vlajky.
+      [...vyber.querySelectorAll('button')].find((b) => /Pro malé/.test(b.textContent)).click();
+      const predvolba = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
+      const vyberP = document.querySelector('#souboj .souboj-druhy-vyber');
+      vyberP.open = true;
+      [...vyberP.querySelectorAll('button')].find((b) => /Jen vlajky/.test(b.textContent)).click();
       const souhrn = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
       await s.start({ zacinal: 0 });
       const otazky = [];
@@ -1110,8 +1115,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const vse = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
       s.zavri({ ulozit: false });
       const hledaniPotom = getComputedStyle(document.querySelector('.hlavicka .hledani')).display;
-      return { souhrn, otazky, vse, obrana, rozlozeni, hlas, hledaniPotom };
+      return { souhrn, otazky, vse, obrana, rozlozeni, hlas, hledaniPotom, predvolba };
     });
+    ocekavej(/3 z \d+ druhů/.test(druhy.predvolba), `Souboj: předvolba Pro malé (${druhy.predvolba})`);
     ocekavej(/jen vlajky/.test(druhy.souhrn) && druhy.otazky.length && druhy.otazky.every((d) => d === 'vlajka') && /všechny/.test(druhy.vse),
       `souboj: jen vlajky → jen otázky na vlajky, pak zase všechny druhy (${JSON.stringify(druhy)})`);
     ocekavej(druhy.obrana.join() === 'vlajka,vlajka,vlajka', `souboj: jen vlajky i při obraně už použitého území (${JSON.stringify(druhy.obrana)})`);

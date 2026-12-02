@@ -171,7 +171,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
     Ve dvou, Velký souboj), dlaždice map s tím, kolik už toho dítě umí, řádek za každého hráče (člověk / počítač, jméno,
     zvířátko, lehčí otázky zvlášť pro každého), méně častá nastavení schovaná v „Další možnosti“, tipy při první hře,
     nahoře vždy jen kdo je na tahu a co má udělat, deník „co se mezitím stalo“, území rozdělená na volná a útok,
-    **výběr druhů otázek** (❓ Otázky: všechny, jen vlajky, jen hlavní města – nebo zaškrtat vlastní výběr; platí i při
+    **výběr druhů otázek** (❓ Otázky: všechny, jen vlajky, jen hlavní města, předvolby Pro malé / Zeměpis / Lidé a kultura (v Česku Města a hrady) – nebo zaškrtat vlastní výběr; platí i při
     obraně – když u území povolené otázky dojdou, přijde stejný druh znovu s jinými možnostmi),
     nápověda „chybí ti jen…“ k celé oblasti, hlavní města chráněná v prvních dvou kolech, předání zařízení, když se brání
     jiný hráč, u otázky na mapě špendlík s potvrzením a nápověda „Kde hledat?“, u špatné odpovědi i co platí pro zvolenou
