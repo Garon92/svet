@@ -437,6 +437,13 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .meritko-doba { margin: 1px 0 0 10px; font-size: 10.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); pointer-events: none; }
 .meritko-doba:empty { display: none; }
 .kviz-hned { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
+.kviz-pauza { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 212, 92, 0.14); border: 1px solid rgba(240, 169, 42, 0.45); }
+.kviz-pauza p { margin: 0 0 8px; }
+.kviz-pauza-tlacitka { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.kviz-pokracovat {
+  border: 0; border-radius: 11px; padding: 9px 16px; font-weight: 800; font-size: calc(15px * var(--pismo)); cursor: pointer;
+  background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; box-shadow: 0 4px 14px rgba(240, 169, 42, 0.3);
+}
 .kviz-hned small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
 .kviz-tyden { margin: 10px 0 4px; }
 .kviz-tyden-sloupce { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 54px; }

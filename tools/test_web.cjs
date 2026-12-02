@@ -628,6 +628,42 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       if (ulozene == null) localStorage.removeItem('globus-kviz'); else localStorage.setItem('globus-kviz', ulozene);
       return r;
     });
+    // Rozehraný kvíz počká (D096): po zavření uprostřed se nabídne Pokračovat – stejné otázky, další na řadě, body zůstanou.
+    const pauza = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+      const k = window.globus.kviz;
+      const ulozene = localStorage.getItem('globus-kviz');
+      const puvodni = { ...k.nastaveni };
+      localStorage.removeItem('globus-kviz-pauza');
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse', odpocet: 'ne' });
+      k.otevri();
+      await k.start();
+      await cekej(50);
+      const klice = k.otazky.map((p) => p.klic);
+      document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+      document.querySelector('#kviz .kviz-tlacitka .tlacitko-start').click();
+      await cekej(50);
+      k.zavri();
+      const r = { ulozeno: !!localStorage.getItem('globus-kviz-pauza') };
+      k.otevri();
+      for (let i = 0; i < 40 && !document.querySelector('#kviz .kviz-pauza'); i += 1) await cekej(50);
+      r.nabidka = document.querySelector('#kviz .kviz-pauza')?.textContent || '';
+      r.hnedPrvni = document.querySelector('#kviz .tlacitko-start')?.classList.contains('kviz-hned-start');
+      document.querySelector('#kviz .kviz-pokracovat')?.click();
+      for (let i = 0; i < 60 && !k.hraje; i += 1) await cekej(50);
+      r.poradi = k.poradi;
+      r.body = k.body;
+      r.stejne = k.otazky.map((p) => p.klic).join() === klice.join();
+      r.smazano = !localStorage.getItem('globus-kviz-pauza');
+      k.zavri();
+      r.znovu = !!localStorage.getItem('globus-kviz-pauza');
+      localStorage.removeItem('globus-kviz-pauza');
+      Object.assign(k.nastaveni, puvodni);
+      if (ulozene == null) localStorage.removeItem('globus-kviz'); else localStorage.setItem('globus-kviz', ulozene);
+      return r;
+    });
+    ocekavej(pauza.ulozeno && /otázka 2 z 10/.test(pauza.nabidka) && pauza.hnedPrvni && pauza.poradi === 1 && pauza.body === 1 && pauza.stejne && pauza.smazano && pauza.znovu,
+      `rozehraný kvíz počká (${JSON.stringify(pauza)})`);
     ocekavej(zeSeznamu.n === 6 && zeSeznamu.fokus && zeSeznamu.pokusy === 1 && /to není/.test(zeSeznamu.zprava) && zeSeznamu.vyreseno && zeSeznamu.ok,
       `najdi na mapě ze seznamu (${JSON.stringify(zeSeznamu)})`);
     await cekejNaKlid(page);

@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=1c5db644';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=1c5db644';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=1c5db644';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1c5db644';
-import { souradniceText } from './styl.js?v=1c5db644';
-import { oslava, zvuk } from './efekty.js?v=1c5db644';
-import { SVATKY, datumSvatku } from './kultura.js?v=1c5db644';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=1c5db644';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=1c5db644';
+import { h, popisekFotky, souborCommons } from './dom.js?v=f345ca29';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f345ca29';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=f345ca29';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f345ca29';
+import { souradniceText } from './styl.js?v=f345ca29';
+import { oslava, zvuk } from './efekty.js?v=f345ca29';
+import { SVATKY, datumSvatku } from './kultura.js?v=f345ca29';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f345ca29';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=f345ca29';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -328,6 +328,8 @@ function nacti(klic, vychozi) {
 function uloz(klic, hodnota) {
   try { localStorage.setItem(klic, JSON.stringify(hodnota)); } catch { /* soukromé okno */ }
 }
+// Rozehraný kvíz (D096): otázky a stav po zavření uprostřed – příště jde pokračovat (nejdéle 14 dní).
+const PAUZA = 'globus-kviz-pauza';
 const zbyva = (n) => (n === 1 ? 'zbývá 1 pokus' : n >= 2 && n <= 4 ? `zbývají ${n} pokusy` : `zbývá ${n} pokusů`);
 const otazek = (n) => (n === 1 ? '1 otázka' : n >= 2 && n <= 4 ? `${n} otázky` : `${n} otázek`);
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -465,6 +467,7 @@ export class Kviz {
 
   zavri() {
     if (!this.otevreny) return;
+    this.ulozPauzu();
     clearInterval(this.casovacRychle);
     clearInterval(this.casovacOtazky);
     this.uklid();
@@ -476,6 +479,37 @@ export class Kviz {
     this.panel.hidden = true;
     document.body.classList.remove('kviz-otevreny');
     this.api.vypni();
+  }
+
+  // Kvíz zavřený uprostřed si počká (D096) – jen pro jednoho hráče, ne u minutovky, ∞ ani výzvy od kamaráda.
+  ulozPauzu() {
+    if (!this.hraje || this.hraci || this.casovka || this.nekonecnyBezi || this.aktivniVyzva || !this.otazky?.length) return;
+    const dalsi = this.poradi + (this.vyreseno ? 1 : 0);
+    if (dalsi === 0 || dalsi >= this.otazky.length) return;
+    const n = this.nastaveni;
+    uloz(PAUZA, {
+      t: n.tema, r: this.rezim, o: n.oblast, u: n.uroven, v: n.vyber, k: this.otazky.map((p) => p.klic),
+      p: dalsi, b: this.body, s: this.serie, ch: this.chyby.map((p) => p.klic), cas: Date.now(),
+    });
+  }
+
+  pauza() {
+    const d = nacti(PAUZA, {});
+    if (!Array.isArray(d.k) || !d.k.length || !TEMATA[d.t] || !(d.p < d.k.length) || Date.now() - (d.cas || 0) > 14 * 864e5) return null;
+    return d;
+  }
+
+  zahodPauzu() {
+    try { localStorage.removeItem(PAUZA); } catch { /* soukromé okno */ }
+  }
+
+  pokracuj(d) {
+    Object.assign(this.nastaveni, { tema: d.t, rezim: d.r, vyber: d.v || 'vse', ...(d.o ? { oblast: d.o } : {}), ...(d.u ? { uroven: d.u } : {}) });
+    uloz('globus-kviz', this.nastaveni);
+    this.api.zapni(d.t);
+    this.pokracovani = d;
+    this.zahodPauzu();
+    this.start();
   }
 
   obrazovka(...obsah) {
@@ -527,8 +561,14 @@ export class Kviz {
     if (n.vyber === 'chyby' && !chybyPocet) n.vyber = 'vse';
     // „▶ Hrát hned“ nahoře (D098): zapamatované nastavení, ať se nemusí rolovat dolů k „Začít kvíz“.
     const oblastHned = this.tema?.skupina === 'cesko' ? 'Česko' : this.tema?.bezOblasti ? null : this.api.oblasti[n.oblast]?.nazev;
+    const pauza = this.pauza();
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Kvíz · slepá mapa'),
+      pauza ? h('div', { class: 'kviz-pauza' },
+        h('p', {}, h('strong', {}, '⏸️ Rozehraný kvíz: '), `${TEMATA[pauza.t].nazev} – otázka ${pauza.p + 1} z ${pauza.k.length}, ★ ${pauza.b}`),
+        h('div', { class: 'kviz-pauza-tlacitka' },
+          h('button', { type: 'button', class: 'kviz-pokracovat', onclick: () => this.pokracuj(pauza) }, '▶ Pokračovat'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-zahodit', onclick: () => { this.zahodPauzu(); this.ukazNastaveni(); } }, 'Zahodit'))) : null,
       h('div', { class: 'kviz-hned' },
         h('button', { type: 'button', class: 'tlacitko-start kviz-hned-start', onclick: () => this.start() }, '▶ Hrát hned'),
         h('small', {}, [this.tema?.nazev, REZIMY[this.rezim]?.nazev, oblastHned].filter(Boolean).join(' · '))),
@@ -878,7 +918,15 @@ export class Kviz {
   async spust() {
     this.pool = await this.polozkyTematu(this.nastaveni.tema);
     this.aktivniVyzva = null;
-    if (this.vyzva) {
+    const pokr = this.pokracovani;
+    this.pokracovani = null;
+    const podleKlice = pokr ? new Map(this.pool.map((p) => [p.klic, p])) : null;
+    if (pokr) {
+      // Rozehraný kvíz (D096): stejné otázky ve stejném pořadí.
+      this.otazky = pokr.k.map((k) => podleKlice.get(k)).filter(Boolean);
+      this.vsechny = await this.vyberPolozky();
+      if (this.vsechny.length < 4) this.vsechny = this.pool;
+    } else if (this.vyzva) {
       // Výzva od kamaráda: přesně stejné otázky ve stejném pořadí.
       const podleKlice = new Map(this.pool.map((p) => [p.klic, p]));
       this.otazky = this.vyzva.k.map((k) => podleKlice.get(k)).filter(Boolean);
@@ -899,14 +947,14 @@ export class Kviz {
     }
     if (!this.otazky.length) return;
     clearInterval(this.casovacRychle);
-    this.casovka = this.nastaveni.casovka === 'ano' && this.rezim === 'najdi' && RYCHLE.has(this.nastaveni.tema) && !this.aktivniVyzva
+    this.casovka = this.nastaveni.casovka === 'ano' && this.rezim === 'najdi' && RYCHLE.has(this.nastaveni.tema) && !this.aktivniVyzva && !pokr
       && this.pocetHracu() === 1 && this.nastaveni.vyber !== 'chyby';
     if (this.casovka) {
       this.otazky = zamichej(this.vsechny);
       this.konecCasu = performance.now() + MINUTA;
       this.casovacRychle = setInterval(() => this.tikni(), 250);
     }
-    const pocet = this.aktivniVyzva ? 1 : this.pocetHracu();
+    const pocet = this.aktivniVyzva || pokr ? 1 : this.pocetHracu();
     // Nevyplněné jméno = „Hráč 1“, „Hráč 2“… (pole jmen může být kratší než počet hráčů).
     this.hraci = pocet > 1 ? Array.from({ length: pocet }, (_, i) => ({ jmeno: (this.nastaveni.jmena[i] || '').trim() || `Hráč ${i + 1}`, body: 0, mladsi: !!this.nastaveni.mladsi?.[i] })) : null;
     if (this.hraci) this.otazky = this.otazky.slice(0, Math.floor(this.otazky.length / pocet) * pocet);
@@ -914,7 +962,13 @@ export class Kviz {
     this.body = 0;
     this.serie = 0;
     this.chyby = [];
-    this.nekonecnyBezi = this.nekonecny() && !this.casovka && !this.aktivniVyzva;
+    this.nekonecnyBezi = this.nekonecny() && !this.casovka && !this.aktivniVyzva && !pokr;
+    if (pokr) {
+      this.poradi = Math.min(pokr.p, this.otazky.length - 1);
+      this.body = pokr.b || 0;
+      this.serie = pokr.s || 0;
+      this.chyby = (pokr.ch || []).map((k) => podleKlice.get(k)).filter(Boolean);
+    }
     this.polovickaPouzita = false;
     this.hraje = true;
     this.trasa = [];
