@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=f1129565';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=f1129565';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=f1129565';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=f1129565';
-import { souradniceText } from './styl.js?v=f1129565';
-import { oslava, zvuk } from './efekty.js?v=f1129565';
-import { SVATKY, datumSvatku } from './kultura.js?v=f1129565';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=f1129565';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=f1129565';
+import { h, popisekFotky, souborCommons } from './dom.js?v=09de5447';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=09de5447';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=09de5447';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=09de5447';
+import { souradniceText } from './styl.js?v=09de5447';
+import { oslava, zvuk } from './efekty.js?v=09de5447';
+import { SVATKY, datumSvatku } from './kultura.js?v=09de5447';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=09de5447';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=09de5447';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -602,6 +602,9 @@ export class Kviz {
       }),
       chybyPocet ? h('h3', {}, 'Otázky') : null,
       chybyPocet ? volba('vyber', { vse: 'Všechny', chyby: `Procvič chyby (${chybyPocet})` }) : null,
+      // Dvojjazyčný kvíz (D085): u států i anglický název – učí se mimochodem i angličtina.
+      this.dvojjazycneTema() ? h('h3', {}, 'Jazyk') : null,
+      this.dvojjazycneTema() ? volba('jazyk', { cs: 'Česky', oba: '🇨🇿 + 🇬🇧 Česky i anglicky' }) : null,
       h('h3', {}, 'Kolik vás hraje?'),
       volba('hraci', { 1: 'Jen já', 2: '2 hráči', 3: '3 hráči', 4: '4 hráči' }, false, 'hraci'),
       this.pocetHracu() > 1 ? h('div', { class: 'kviz-jmena' }, ...Array.from({ length: this.pocetHracu() }, (_, i) => h('div', { class: 'kviz-jmeno-radek' }, h('input', {
@@ -1425,7 +1428,7 @@ export class Kviz {
           napoveda,
           h('div', {},
             h('p', { class: 'nadtitul' }, skryty ? OTAZKA_POZNEJ[tema] : en ? 'Najdi na mapě – anglicky' : 'Najdi na mapě'),
-            nazev ? h('h2', { lang: en ? 'en' : null }, nazev, en ? tlacitkoAnglicky(this.cil.en) : tlacitkoHlas(h, cteni))
+            nazev ? h('h2', { lang: en ? 'en' : null }, nazev, en ? null : this.anglickyNazev(this.cil), en ? tlacitkoAnglicky(this.cil.en) : tlacitkoHlas(h, cteni))
               : h('h2', {}, this.textOtazky(true) || 'Klikni na ten stát', tlacitkoHlas(h, this.textOtazky(true) || cteni)),
             tema === 'mesta' ? h('p', { class: 'kviz-napoveda' }, `hlavní město státu ${this.cil.stat}`) : null)),
         this.zprava, this.tlacitka);
@@ -1442,7 +1445,7 @@ export class Kviz {
       // 🔊 u každé možnosti – kdo ještě nečte, si ji nechá přečíst (anglické názvy anglickým hlasem).
       this.volby = h('div', { class: 'kviz-moznosti' }, ...moznosti.map((s) => sHlasem(h('button', {
         type: 'button', class: 'kviz-moznost', 'data-klic': s.klic, lang: tema === 'anglicky' ? 'en' : null, onclick: (e) => this.odpoved(s, e.currentTarget),
-      }, tema === 'anglicky' ? s.en : s.name), tema === 'anglicky' ? { text: s.en, jazyk: 'en-GB' } : s.name)));
+      }, tema === 'anglicky' ? s.en : s.name, tema === 'anglicky' ? null : this.anglickyNazev(s)), tema === 'anglicky' ? { text: s.en, jazyk: 'en-GB' } : s.name)));
       const otazka = this.textOtazky() || OTAZKA_POZNEJ[tema];
       const cteniPoznej = tema === 'jidla' ? `${otazka} ${this.cil.jidlo.n}.` : tema === 'svatky' ? `${otazka} ${jmenoSv(this.cil.svatek)}.` : otazka;
       this.zprava.textContent = {
@@ -1473,6 +1476,15 @@ export class Kviz {
   }
 
   // Otázky, ve kterých je jméno nebo slovo z položky (soused státu X, hlavní jazyk) – jinak null.
+  // Česky i anglicky (D085): jen u kvízů se státy (kromě samotného kvízu Anglicky), anglický název jen když se liší.
+  dvojjazycneTema() { return STATNI.has(this.nastaveni.tema) && this.nastaveni.tema !== 'anglicky'; }
+
+  anglickyNazev(p) {
+    if (this.nastaveni.jazyk !== 'oba' || !this.dvojjazycneTema() || !p?.en || !p.name) return null;
+    const bez = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]/g, '');
+    return bez(p.en) === bez(p.name) ? null : h('small', { class: 'kviz-en', lang: 'en' }, p.en);
+  }
+
   textOtazky(najdi = false) {
     const c = this.cil;
     const tema = this.nastaveni.tema;

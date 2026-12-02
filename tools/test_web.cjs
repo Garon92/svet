@@ -618,6 +618,39 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return n;
     });
     ocekavej(dveMoznosti === 2, `kvíz pro předškoláky: dvě možnosti (${dveMoznosti})`);
+    // Česky i anglicky (D085): u možností i u zadání „Najdi na mapě“ anglický název, v češtině nic navíc.
+    const dvojjazycne = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      const ulozene = localStorage.getItem('globus-kviz');
+      const puvodni = { ...k.nastaveni };
+      const r = {};
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse', odpocet: 'ne', jazyk: 'oba' });
+      k.otevri();
+      r.volba = !!document.querySelector('#kviz .kviz-volby-jazyk');
+      await k.start();
+      await new Promise((ok) => setTimeout(ok, 50));
+      r.moznostiEn = document.querySelectorAll('#kviz .kviz-moznost .kviz-en[lang="en"]').length;
+      k.zavri();
+      Object.assign(k.nastaveni, { rezim: 'najdi' });
+      k.otevri();
+      await k.start();
+      await new Promise((ok) => setTimeout(ok, 50));
+      r.zadani = document.querySelector('#kviz h2 .kviz-en')?.textContent || '';
+      r.cilEn = k.cil.en;
+      k.zavri();
+      Object.assign(k.nastaveni, { jazyk: 'cs', rezim: 'poznej' });
+      k.otevri();
+      await k.start();
+      await new Promise((ok) => setTimeout(ok, 50));
+      r.cesky = document.querySelectorAll('#kviz .kviz-en').length;
+      k.zavri();
+      localStorage.removeItem('globus-kviz-pauza');
+      Object.assign(k.nastaveni, puvodni);
+      if (ulozene == null) localStorage.removeItem('globus-kviz'); else localStorage.setItem('globus-kviz', ulozene);
+      return r;
+    });
+    ocekavej(dvojjazycne.volba && dvojjazycne.moznostiEn >= 2 && (dvojjazycne.zadani === dvojjazycne.cilEn || !dvojjazycne.zadani) && dvojjazycne.cesky === 0,
+      `kvíz česky i anglicky (${JSON.stringify(dvojjazycne)})`);
     // Najdi na mapě ze seznamu (C021): šest možností, špatná ubere pokus, správná otázku vyřeší.
     const zeSeznamu = await page.evaluate(async () => {
       const k = window.globus.kviz;
