@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=b56262b9';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b56262b9';
-import { oslava, zvuk } from './efekty.js?v=b56262b9';
+import { h, listovaniPrstem } from './dom.js?v=679e2ba1';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=679e2ba1';
+import { oslava, zvuk } from './efekty.js?v=679e2ba1';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -439,6 +439,25 @@ export const LEKCE = [
       ['Které věži se podobá Petřínská rozhledna?', 'Eiffelově věži v Paříži', 'šikmé věži v Pise', 'Big Benu v Londýně'],
       ['Kdo sídlí na Pražském hradě?', 'prezident republiky', 'starosta Prahy', 'papež', 'král'],
       ['Kterou řekou protéká Praha?', 'Vltava', 'Morava', 'Odra', 'Dunaj'],
+    ],
+  },
+  {
+    id: 'sousede-cr', ikona: '🤝', nazev: 'Sousedé Česka', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Čtyři sousedé', pohled: { center: [15.5, 49.8], zoom: 5.2 }, staty: ['DEU', 'POL', 'SVK', 'AUT'], text: 'Česko sousedí se čtyřmi státy: Německem, Polskem, Slovenskem a Rakouskem. K moři nemáme – Česko je vnitrozemský stát.' },
+      { nadpis: 'Německo', pohled: { center: [10.4, 51.1], zoom: 4.6 }, staty: ['DEU'], text: 'Německo je náš největší soused a máme s ním nejdelší hranici. Hlavní město je Berlín, mluví se německy – ahoj se řekne „Hallo“. Typické jsou preclíky a klobásy.' },
+      { nadpis: 'Polsko', pohled: { center: [19.1, 52], zoom: 4.6 }, staty: ['POL'], text: 'Polsko leží na severu, za Krkonošemi. Hlavní město je Varšava a polština je češtině hodně podobná – ahoj se řekne „Cześć“ (čti češć). Typické jídlo jsou pirohy.' },
+      { nadpis: 'Slovensko', pohled: { center: [19.7, 48.7], zoom: 5.4 }, staty: ['SVK'], text: 'Se Slovenskem jsme byli do konce roku 1992 jeden stát – Československo. Hlavní město je Bratislava a slovenštině rozumíme skoro celé. Nejvyšší hory jsou Tatry, typické jídlo bryndzové halušky.' },
+      { nadpis: 'Rakousko', pohled: { center: [14.5, 47.6], zoom: 5.2 }, staty: ['AUT'], text: 'Rakousko je na jihu. Hlavní město je Vídeň a mluví se tu německy. Jsou tu vysoké Alpy, kde se lyžuje. Typický je vídeňský řízek a Sachrův dort.' },
+    ],
+    otazky: [
+      ['S kolika státy sousedí Česko?', '4', '3', '5', '6'],
+      ['Jaké je hlavní město Slovenska?', 'Bratislava', 'Košice', 'Vídeň', 'Budapešť'],
+      ['Jakým jazykem se mluví v Rakousku?', 'německy', 'rakousky', 'maďarsky', 'italsky'],
+      ['Se kterým sousedem jsme byli do roku 1992 jeden stát?', 'se Slovenskem', 's Polskem', 's Rakouskem', 's Německem'],
+      ['Se kterým státem má Česko nejdelší hranici?', 's Německem', 's Polskem', 's Rakouskem', 'se Slovenskem'],
+      ['Kde se jedí bryndzové halušky?', 'na Slovensku', 'v Polsku', 'v Německu', 'v Rakousku'],
+      ['Jaké je hlavní město Polska?', 'Varšava', 'Krakov', 'Gdaňsk', 'Vratislav'],
     ],
   },
   {
@@ -896,7 +915,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b56262b9'), import('./rodice-zaklad.js?v=b56262b9')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=679e2ba1'), import('./rodice-zaklad.js?v=679e2ba1')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
