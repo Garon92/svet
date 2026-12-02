@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=6e112234';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=6e112234';
-import { vzdalenost } from './mereni.js?v=6e112234';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=6e112234';
-import { oslava, zvuk } from './efekty.js?v=6e112234';
+import { h } from './dom.js?v=8bc47b8d';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=8bc47b8d';
+import { vzdalenost } from './mereni.js?v=8bc47b8d';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=8bc47b8d';
+import { oslava, zvuk } from './efekty.js?v=8bc47b8d';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -161,23 +161,76 @@ export class Hry {
       }, v))));
   }
 
+  // Přehled dalších her (E078): [ikona, název, popis, akce, od kolika let, asi minut]. Filtr podle věku.
+  static DALSI = [
+    ['🖍️', 'Omalovánka vlajek', 'Vybarvi vlajku podle paměti.', 'omalovanka', 4, 5],
+    ['🎈', 'Balónky s vlajkami', 'Klepni na balónek se správnou vlajkou, než uletí!', 'balonky', 5, 3],
+    ['🔎', 'Hledačka', 'Najdi na glóbu horu, poušť nebo sopku podle „teplo, zima“.', 'hledacka', 5, 5],
+    ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo', 5, 10],
+    ['🆚', 'Souboj dvou hráčů', 'Dva hráči na jednom tabletu – kdo dřív klepne správně.', 'duel', 6, 5],
+    ['🚀', 'Přistaň s raketou', 'Přistaň jemně na Měsíci, Marsu nebo Zemi.', 'raketa', 6, 5],
+    ['💰', 'Tajný poklad týdne', 'Hledej poklad schovaný na glóbu – teplo, nebo zima?', 'poklad', 6, 10],
+    ['🏆', 'Rodinný turnaj', 'Žebříček týdne z rodinného kvízu.', 'turnaj', 6, 10],
+    ['🎲', 'Překvap mě kvízem', 'Náhodný rychlý kvíz – nejdřív ty, které jsi ještě nehrál/a.', 'nahodnyKviz', 6, 5],
+    ['🎈', 'Hádej stát (balónky)', 'Hádej písmena – za chybu praskne balónek.', 'sibenice', 7, 5],
+    ['🕵️', 'Kdo jsem?', 'Hádej stát podle nápověd – čím dřív, tím víc bodů.', 'kdoJsem', 7, 5],
+    ['⬆️', 'Výš nebo níž?', 'Který stát je větší, lidnatější, má vyšší horu?', 'vysNiz', 7, 5],
+    ['🔤', 'Osmisměrka', 'Najdi státy Evropy v mřížce písmen.', 'osmismerka', 7, 10],
+    ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz', 7, 5],
+    ['✍️', 'Diktát', 'Hlas přečte stát nebo město, ty to napíšeš.', 'diktat', 7, 5],
+    ['📲', 'Souboj na dvou iPadech', 'Každý na svém tabletu – kdo odpoví rychleji, zabere stát.', 'dvaIpady', 7, 15],
+    ['🔍', 'Kdo sem nepatří?', 'Tři státy mají něco společného – jeden ne.', 'kdoNepatri', 8, 5],
+    ['⚽', 'Slovní fotbal', 'Stát nebo město na poslední písmeno – proti počítači.', 'slovniFotbal', 8, 10],
+    ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty', 8, 5],
+    ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy', 8, 10],
+    ['🧭', 'Co je dál na sever?', 'Které hlavní město je dál na sever, jih, východ nebo západ.', 'naSever', 9, 5],
+    ['👥', 'Kolik lidí tam žije?', 'Odhadni posuvníkem, kolik lidí žije ve státě.', 'odhadniObyvatele', 9, 5],
+    ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost', 9, 5],
+    ['🧳', 'Hra na cestovatele', 'Z Prahy do Tokia vlakem, lodí a letadlem – a vejdi se do rozpočtu.', 'cestovatel', 9, 15],
+  ];
+
+  // Věk pro filtr: z nastavení věku (5–7 → 6 let, 8–10 → 9 let, 11+ → všechny).
+  vekFiltru() {
+    if (this.filtrVeku != null) return this.filtrVeku;
+    const v = this.api.vek?.();
+    return v === '5-7' ? 6 : v === '8-10' ? 9 : 99;
+  }
+
+  dalsiHry() {
+    const vek = this.vekFiltru();
+    const seznam = Hry.DALSI.filter((x) => x[4] <= vek);
+    const filtr = h('div', { class: 'kviz-volby hry-vek', role: 'radiogroup', 'aria-label': 'Hry pro věk' },
+      ...[[5, 'Pro 5 let'], [7, 'Pro 7 let'], [9, 'Pro 9 let'], [99, 'Všechny']].map(([k, popis]) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(k === vek),
+        onclick: () => { this.filtrVeku = k; this.menu(); this.el.querySelector('.hry-dalsi')?.scrollIntoView({ block: 'start' }); },
+      }, popis)));
+    return h('section', { class: 'hry-dalsi' }, h('h3', {}, `Další hry (${seznam.length})`), filtr,
+      h('div', { class: 'vypravy-seznam' }, ...seznam.map(([ikona, nazev, popis, klic, od, min]) => h('button', {
+        type: 'button', class: 'vyprava-karta', 'data-hra': klic,
+        onclick: () => { if (this.dialog.open) this.dialog.close(); this.api.akce?.(klic); },
+      }, h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, ikona),
+      h('span', { class: 'vyprava-text' }, h('strong', {}, nazev), h('small', {}, popis), h('small', { class: 'hry-vek-delka' }, `od ${od} let · asi ${min} min`))))));
+  }
+
   menu() {
     this.uklid();
     const kv = this.d.kvarteto;
-    const karta = (ikona, nazev, popis, rekord, onclick) => h('button', { type: 'button', class: 'vyprava-karta', onclick },
+    const karta = (ikona, nazev, popis, rekord, onclick, vekDelka = null) => h('button', { type: 'button', class: 'vyprava-karta', onclick },
       h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, ikona),
-      h('span', { class: 'vyprava-text' }, h('strong', {}, nazev), h('small', {}, popis), rekord ? h('small', { class: 'hry-rekord' }, rekord) : null));
+      h('span', { class: 'vyprava-text' }, h('strong', {}, nazev), h('small', {}, popis), vekDelka ? h('small', { class: 'hry-vek-delka' }, vekDelka) : null,
+        rekord ? h('small', { class: 'hry-rekord' }, rekord) : null));
     this.el.replaceChildren(
       this.hlava('🎲 Hry', 'Zahraj si se státy a mapou – sám, ve dvou, nebo proti počítači.', false),
       h('div', { class: 'hry-telo' }, h('div', { class: 'vypravy-seznam' },
         karta('🃏', 'Pexeso', 'Najdi dvojice: vlajka a stát, stát a hlavní město, nebo český a anglický název. Jde hrát i ve dvou.',
-          this.d.pexesoHotovo ? `🏆 Dohráno ${this.d.pexesoHotovo}×` : null, () => this.nastaveniPexesa()),
+          this.d.pexesoHotovo ? `🏆 Dohráno ${this.d.pexesoHotovo}×` : null, () => this.nastaveniPexesa(), 'od 4 let · asi 5 min'),
         karta('🎴', 'Kvarteto států', 'Karetní hra proti počítači: vyber, v čem je tvůj stát silný – rozloha, obyvatelé, hory… – a přebij soupeře.',
-          kv ? `🏆 Výhry ${kv.vyhry || 0} · prohry ${kv.prohry || 0}` : null, () => this.nastaveniKvarteta()),
+          kv ? `🏆 Výhry ${kv.vyhry || 0} · prohry ${kv.prohry || 0}` : null, () => this.nastaveniKvarteta(), 'od 7 let · asi 10 min'),
         karta('⚔️', 'Souboj o mapu', 'Dobývej kraje Česka, státy Evropy, světadíly nebo celý svět správnými odpověďmi – proti počítači nebo ve 2–4 hráčích.',
-          this.d.souboj ? `🏆 Výhry ${this.d.souboj}×` : null, () => { if (this.dialog.open) this.dialog.close(); this.api.onSouboj?.(); }),
+          this.d.souboj ? `🏆 Výhry ${this.d.souboj}×` : null, () => { if (this.dialog.open) this.dialog.close(); this.api.onSouboj?.(); }, 'od 6 let · 15–30 min'),
         karta('🧩', 'Skládačka', 'Přetáhni obrys státu (nebo kraje Česka) na jeho místo na glóbu. Obrys má skutečnou velikost.',
-          this.d.skladackaHotovo ? `🏆 Složeno ${this.d.skladackaHotovo}×` : null, () => this.nastaveniSkladacky()))));
+          this.d.skladackaHotovo ? `🏆 Složeno ${this.d.skladackaHotovo}×` : null, () => this.nastaveniSkladacky(), 'od 6 let · asi 5 min')),
+        this.dalsiHry()));
   }
 
   // ------------------------------------------------------------ pexeso
@@ -234,7 +287,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=6e112234')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=8bc47b8d')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -412,7 +465,7 @@ export class Hry {
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
         : this.dvojice(n.druh, n.oblast, 12);
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=6e112234');
+    const m = await import('./rodice-nastroje.js?v=8bc47b8d');
     const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
@@ -421,7 +474,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=6e112234');
+    const m = await import('./rodice-nastroje.js?v=8bc47b8d');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);

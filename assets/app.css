@@ -2110,6 +2110,10 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
 .mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .mjz-vysledek small { color: var(--text-tlumeny); }
+.hry-dalsi { margin-top: 14px; }
+.hry-dalsi h3 { margin: 0 0 6px; }
+.hry-vek { margin: 0 0 10px; }
+.hry-vek-delka { color: var(--zluta); font-weight: 600; }
 .pro-male { font-size: calc(18px * var(--pismo)); line-height: 1.5; font-weight: 600; }
 /* Diktát (F074): velké pole na psaní a písmena s háčky na obrazovce. */
 .diktat-sady { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

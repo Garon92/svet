@@ -941,7 +941,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('hry: pexeso a kvarteto');
     await klikni(page, '#hry-tlacitko');
     await page.waitForSelector('#hry[open] .vyprava-karta', { timeout: 30_000 });
-    ocekavej((await page.$$('#hry .vyprava-karta')).length === 4 && /Souboj o mapu/.test(await page.textContent('#hry')), 'čtyři hry v nabídce (i Souboj o mapu)');
+    ocekavej((await page.$$('#hry .hry-telo > .vypravy-seznam > .vyprava-karta')).length === 4 && /Souboj o mapu/.test(await page.textContent('#hry')), 'čtyři hry v nabídce (i Souboj o mapu)');
     await page.evaluate(() => document.querySelectorAll('#hry .vyprava-karta')[0].click());
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 30_000 });
@@ -4605,6 +4605,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return text;
       });
       ocekavej(/Eiffelova věž/.test(proMale), `karta státu pro předškoláky (${proMale})`);
+      // Hry (E078): přehled dalších her s věkem a délkou, filtr podle věku a spuštění hry z přehledu.
+      const prehledHer = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        document.getElementById('hry-tlacitko').click();
+        await cekej(300);
+        const vse = () => document.querySelectorAll('#hry .hry-dalsi .vyprava-karta').length;
+        [...document.querySelectorAll('#hry .hry-vek button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        const vsechny = vse();
+        const delka = document.querySelector('#hry .hry-dalsi .hry-vek-delka')?.textContent || '';
+        [...document.querySelectorAll('#hry .hry-vek button')].find((b) => /Pro 5 let/.test(b.textContent))?.click();
+        const male = vse();
+        window.globus.minihry = null;
+        [...document.querySelectorAll('#hry .hry-dalsi .vyprava-karta')].find((b) => b.dataset.hra === 'balonky')?.click();
+        for (let i = 0; i < 50 && !window.globus.minihry; i += 1) await cekej(100);
+        const spusteno = !!window.globus.minihry && !document.getElementById('hry').open;
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        window.globus.hry.filtrVeku = null;
+        return { vsechny, male, delka, spusteno };
+      });
+      ocekavej(prehledHer.vsechny >= 20 && prehledHer.male >= 3 && prehledHer.male < prehledHer.vsechny && /od \d+ let · asi \d+ min/.test(prehledHer.delka) && prehledHer.spusteno,
+        `přehled her s věkem (${JSON.stringify(prehledHer)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
