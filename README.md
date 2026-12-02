@@ -72,7 +72,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
   řekne místním jazykem** (i nahlas).
 - **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (státy i velká města, série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
-  🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka**, 📏 **seřaď státy podle velikosti**
+  🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🔤 **osmisměrka** (témata: státy světadílů, hlavní města, řeky, hory a města Česka; velikost 8×8 až 12×12 podle věku), 📏 **seřaď státy podle velikosti**
   a 📐 **odhadni vzdálenost** z Prahy. Kvízy **🔊 zvuky zvířat** a **📸 hlavní města podle fotky**, v režimu Poznej
   **15 sekund na otázku** a **klávesy 1–4**; **🌍 stát dne** a pexeso **obrys státu + název**.
 - **Vesmírné hraní:** 🧑‍🚀 **Já ve vesmíru** (váha a věk na planetách), 🛰️ **Voyager právě teď** (živé počítadlo
@@ -238,7 +238,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   od Česka (po souši), počet sousedů, kde se dnes slaví, roční období a délka dne právě teď, kolik je tam hodin, víc
   časových pásem, moje chyby v kvízech a podnebí: teplota v lednu a v červenci a srážky za rok (podle hlavního města,
   průměry 2001–2025 z NASA POWER). Se zapnutou tematickou mapou ukáže karta státu, do které barvy stát patří.
-- **🎉 Pro radost** (Objevuj): 🧩 hádanka dne, 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
+- **🎉 Pro radost** (Objevuj): 🧩 hádanka dne (i hádanky z minulého týdne), 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
   💰 tajný poklad týdne (teplo/zima, 12 pokusů), 🦜 papoušek Kuba s tipy, 🏳️ album vlajek za objevené státy, 🏡 počasí doma
   (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu; za 10, 25, 50, 75, 100 a 150 objevených států
   se odemknou další postavičky). Při načítání glóbu zajímavost,

@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
-// Osmisměrka, Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=caac81c8';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=caac81c8';
-import { oslava, zvuk } from './efekty.js?v=caac81c8';
+// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=5f11716b';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=5f11716b';
+import { oslava, zvuk } from './efekty.js?v=5f11716b';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -395,14 +395,39 @@ export function slovniFotbal({ info }) {
 }
 
 // ------------------------------------------------------------------ Osmisměrka
-export function osmismerka({ info, kont = 'evropa' }) {
+// Témata osmisměrky: [název, co hledat, slova]. Velikost podle věku (8, 10 nebo 12 políček) – dítě ji může změnit.
+const SVETADIL_STATY = (kont) => (info) => staty(info, 1e6).filter((s) => kont.includes(s.kont)).map((s) => s.name);
+export const TEMATA_OSMISMERKY = {
+  evropa: ['🏰 Evropa', 'státy Evropy', SVETADIL_STATY(['evropa'])],
+  afrika: ['🦁 Afrika', 'státy Afriky', SVETADIL_STATY(['afrika'])],
+  asie: ['🐼 Asie', 'státy Asie', SVETADIL_STATY(['asie'])],
+  amerika: ['🦅 Amerika', 'státy Ameriky', SVETADIL_STATY(['severni_amerika', 'jizni_amerika'])],
+  mesta: ['🏙️ Hlavní města', 'hlavní města Evropy', (info) => staty(info, 1e6).filter((s) => s.kont === 'evropa' && s.mesta?.[0]).map((s) => s.mesta[0])],
+  reky: ['🌊 Řeky', 'řeky světa a Česka', () => ['Nil', 'Amazonka', 'Dunaj', 'Vltava', 'Labe', 'Morava', 'Odra', 'Rýn', 'Volha', 'Kongo', 'Niger', 'Ganga',
+    'Temže', 'Seina', 'Dněpr', 'Visla', 'Mekong', 'Indus', 'Eufrat', 'Tigris', 'Zambezi', 'Ohře', 'Jizera', 'Sázava', 'Dyje', 'Otava', 'Jenisej', 'Lena']],
+  hory: ['⛰️ Hory', 'hory a pohoří', () => ['Everest', 'Sněžka', 'Praděd', 'Alpy', 'Andy', 'Himálaj', 'Karpaty', 'Pyreneje', 'Ural', 'Atlas', 'Elbrus', 'Etna',
+    'Vesuv', 'Fudži', 'Olymp', 'Tatry', 'Šumava', 'Krkonoše', 'Jeseníky', 'Beskydy', 'Brdy', 'Klínovec', 'Ještěd', 'Říp', 'Kavkaz']],
+  cesko: ['🇨🇿 Česko', 'města Česka', () => ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec', 'Olomouc', 'Jihlava', 'Zlín', 'Pardubice', 'Kladno', 'Most', 'Opava',
+    'Tábor', 'Písek', 'Cheb', 'Kolín', 'Děčín', 'Třebíč', 'Znojmo', 'Teplice', 'Karviná', 'Přerov', 'Trutnov', 'Prostějov']],
+};
+const VELIKOSTI_OSMISMERKY = { 8: ['Malá', 5], 10: ['Střední', 7], 12: ['Velká', 9] };
+const KLIC_OSMISMERKA = 'globus-osmismerka';
+export function osmismerka({ info, tema, n, vek }) {
   ++generace;
-  const N = 10;
-  const slova = zamichej(staty(info, 1e6).filter((s) => s.kont === kont).map((s) => bezDiakritiky(s.name).replace(/[^A-Z]/g, '')).filter((w) => w.length >= 4 && w.length <= N)).slice(0, 7);
+  let ulozene = {};
+  try { ulozene = JSON.parse(localStorage.getItem(KLIC_OSMISMERKA) || '{}') || {}; } catch { /* nic */ }
+  const T = TEMATA_OSMISMERKY[tema] ? tema : TEMATA_OSMISMERKY[ulozene.tema] ? ulozene.tema : 'evropa';
+  const N = VELIKOSTI_OSMISMERKY[n] ? Number(n) : VELIKOSTI_OSMISMERKY[ulozene.n] ? Number(ulozene.n) : vek === '5-7' ? 8 : vek === '11+' ? 12 : 10;
+  try { localStorage.setItem(KLIC_OSMISMERKA, JSON.stringify({ tema: T, n: N })); } catch { /* soukromé okno */ }
+  const [, coHledat, zdroj] = TEMATA_OSMISMERKY[T];
+  // Slova napřeskáčku; když se některé do mřížky nevejde, vezme se další (ať jich je pořád dost).
+  const slova = zamichej([...new Set(zdroj(info).map((x) => bezDiakritiky(x).replace(/[^A-Z]/g, '')))].filter((w) => w.length >= 3 && w.length <= N));
+  const cil = VELIKOSTI_OSMISMERKY[N][1];
   const mrizka = Array.from({ length: N }, () => Array(N).fill(''));
   const SMERY = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
   const umistena = [];
   for (const w of slova) {
+    if (umistena.length >= cil) break;
     for (let pokus = 0; pokus < 200; pokus += 1) {
       const [dr, dc] = nahodne(SMERY);
       const r = Math.floor(Math.random() * N);
@@ -448,11 +473,20 @@ export function osmismerka({ info, kont = 'evropa' }) {
     zvuk('ok');
     for (let i = 0; i < u.w.length; i += 1) bunky[(u.r + u.dr * i) * N + (u.c + u.dc * i)].classList.add('nalezeno');
     obnovSeznam();
-    zprava.textContent = nalezena.size === umistena.length ? '🎉 Našel jsi všechny státy!' : `✅ ${u.w}! Zbývá ${umistena.length - nalezena.size}.`;
+    zprava.textContent = nalezena.size === umistena.length ? '🎉 Hotovo – všechna slova jsou nalezená!' : `✅ ${u.w}! Zbývá ${umistena.length - nalezena.size}.`;
     if (nalezena.size === umistena.length) oslava();
   };
   obnovSeznam();
-  obrazovka('🔤 Osmisměrka', 'Najdi státy Evropy – mohou vést i pozpátku a šikmo.', tabulka, seznam, zprava);
+  // Volba tématu a velikosti – nová osmisměrka hned.
+  const volby = h('div', { class: 'osmismerka-volby' },
+    h('div', { class: 'stitky', role: 'group', 'aria-label': 'Téma' }, ...Object.entries(TEMATA_OSMISMERKY).map(([k, [nazev]]) => h('button', {
+      type: 'button', class: 'stitek', 'aria-pressed': String(k === T), onclick: () => osmismerka({ info, tema: k, n: N, vek }),
+    }, nazev))),
+    h('div', { class: 'stitky', role: 'group', 'aria-label': 'Velikost' }, ...Object.entries(VELIKOSTI_OSMISMERKY).map(([k, [nazev]]) => h('button', {
+      type: 'button', class: 'stitek', 'aria-pressed': String(Number(k) === N), onclick: () => osmismerka({ info, tema: T, n: Number(k), vek }),
+    }, `${nazev} ${k}×${k}`))));
+  obrazovka('🔤 Osmisměrka', `Najdi ${coHledat} – slova mohou vést i pozpátku a šikmo.`, volby, tabulka, seznam, zprava);
+  okno.dataset.tema = T;
   return umistena;
 }
 

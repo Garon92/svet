@@ -1868,6 +1868,10 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .osmismerka-pismeno { aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--cara); background: var(--panel-svetly); font-weight: 800; font-size: calc(15px * var(--pismo)); padding: 0; }
 .osmismerka-pismeno.vybrane { outline: 3px solid var(--zluta); }
 .osmismerka-pismeno.nalezeno { background: rgba(47, 191, 99, 0.35); }
+.hadanka-archiv { margin-top: 12px; }
+.hadanka-archiv ul { padding-left: 18px; display: grid; gap: 6px; }
+.osmismerka-volby { display: grid; gap: 6px; margin-bottom: 6px; }
+.osmismerka-volby .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
 .osmismerka-slova { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; font-weight: 700; }
 .osmismerka-slova li.nalezeno { text-decoration: line-through; color: var(--zelena); }
 .kviz-odpocet { height: 8px; border-radius: 4px; background: var(--panel-svetly); overflow: hidden; margin: 6px 0; }

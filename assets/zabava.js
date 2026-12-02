@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=caac81c8';
-import { mluv } from './hlas.js?v=caac81c8';
-import { oslava, zvuk } from './efekty.js?v=caac81c8';
+import { h } from './dom.js?v=5f11716b';
+import { mluv } from './hlas.js?v=5f11716b';
+import { oslava, zvuk } from './efekty.js?v=5f11716b';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -44,8 +44,23 @@ export function otevriHadanku(api) {
   okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', h('p', { class: 'hadanka-otazka' }, q), odpoved,
     h('div', { class: 'kviz-tlacitka' },
       h('button', { type: 'button', class: 'tlacitko-start', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, '👀 Ukaž odpověď'),
-      stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { document.getElementById('hadanka').close(); api.ukazStat?.(stat); } }, '🌍 Ukaž na glóbu') : null));
+      stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { document.getElementById('hadanka').close(); api.ukazStat?.(stat); } }, '🌍 Ukaž na glóbu') : null),
+    archivHadanek());
   mluv(q);
+}
+// Hádanky z minulých dní (týden zpátky) – kdo nějakou propásl, může si ji zahrát.
+function archivHadanek(dni = 6) {
+  const dnes = new Date();
+  const den = (i) => new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i);
+  const nazevDne = (d, i) => (i === 1 ? 'včera' : i === 2 ? 'předevčírem' : d.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' }));
+  return h('details', { class: 'hadanka-archiv' }, h('summary', {}, '📅 Hádanky z minulých dní'),
+    h('ul', {}, ...Array.from({ length: dni }, (_, k) => k + 1).map((i) => {
+      const d = den(i);
+      const [q, a] = hadankaDne(d);
+      const odpoved = h('span', { class: 'hadanka-odpoved', hidden: true }, ` 👉 ${a}`);
+      return h('li', {}, h('small', {}, `${nazevDne(d, i)}: `), q, ' ',
+        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, 'Ukaž'), odpoved);
+    })));
 }
 
 // ------------------------------------------------------------------ album vlajek

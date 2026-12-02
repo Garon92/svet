@@ -2965,13 +2965,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
       const osm = await page.evaluate(() => {
         const m = window.globus.minihry;
-        const u = m.osmismerka({ info: window.globus.kviz.api.info() })[0];
+        const puvodni = localStorage.getItem('globus-osmismerka');
+        const u = m.osmismerka({ info: window.globus.kviz.api.info(), tema: 'reky', n: 8 })[0];
         const bunka = (r, c) => document.querySelector(`#minihry .osmismerka-pismeno[data-r="${r}"][data-c="${c}"]`);
         bunka(u.r, u.c).click();
         bunka(u.r + u.dr * (u.w.length - 1), u.c + u.dc * (u.w.length - 1)).click();
-        return { nalezeno: document.querySelectorAll('#minihry .osmismerka-slova li.nalezeno').length, slov: document.querySelectorAll('#minihry .osmismerka-slova li').length };
+        const vysledek = { nalezeno: document.querySelectorAll('#minihry .osmismerka-slova li.nalezeno').length, slov: document.querySelectorAll('#minihry .osmismerka-slova li').length,
+          bunek: document.querySelectorAll('#minihry .osmismerka-pismeno').length, tema: document.getElementById('minihry').dataset.tema };
+        // Přepnutí tématu a velikosti tlačítkem.
+        [...document.querySelectorAll('#minihry .osmismerka-volby .stitek')].find((b) => /Velká/.test(b.textContent)).click();
+        vysledek.velka = document.querySelectorAll('#minihry .osmismerka-pismeno').length;
+        [...document.querySelectorAll('#minihry .osmismerka-volby .stitek')].find((b) => /Česko/.test(b.textContent)).click();
+        vysledek.cesko = document.getElementById('minihry').dataset.tema;
+        if (puvodni === null) localStorage.removeItem('globus-osmismerka'); else localStorage.setItem('globus-osmismerka', puvodni);
+        return vysledek;
       });
-      ocekavej(osm.nalezeno === 1 && osm.slov >= 5, `osmisměrka (${JSON.stringify(osm)})`);
+      ocekavej(osm.nalezeno === 1 && osm.slov >= 5 && osm.bunek === 64 && osm.tema === 'reky' && osm.velka === 144 && osm.cesko === 'cesko', `osmisměrka s tématy a velikostí (${JSON.stringify(osm)})`);
 
       const serad = await page.evaluate(() => {
         const m = window.globus.minihry;
@@ -3993,6 +4002,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { otazka: document.querySelector('#hadanka .hadanka-otazka').textContent, odpoved: document.querySelector('#hadanka .hadanka-odpoved:not([hidden])')?.textContent };
       });
       ocekavej(/\?$/.test(hadanka.otazka) && /👉/.test(hadanka.odpoved || ''), `hádanka dne (${JSON.stringify(hadanka)})`);
+      const archiv = await page.evaluate(() => {
+        const li = [...document.querySelectorAll('#hadanka .hadanka-archiv li')];
+        li[0]?.querySelector('button')?.click();
+        return { pocet: li.length, odpoved: li[0]?.querySelector('.hadanka-odpoved:not([hidden])')?.textContent };
+      });
+      ocekavej(archiv.pocet === 6 && /👉/.test(archiv.odpoved || ''), `hádanky z minulých dní (${JSON.stringify(archiv)})`);
 
       // Zvíře dne.
       await radost('Zvíře dne');
