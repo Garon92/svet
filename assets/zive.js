@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=3e8af642';
+import { dataUrl } from './styl.js?v=ea66cea7';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -118,6 +118,7 @@ export class ZivaZeme {
     if (co === 'noc') opakuj(() => { if (!this.cas) this.map.getSource('noc')?.setData(noc()); }, 60_000);
     if (co === 'pasma') opakuj(() => this.pasma(), 30_000);
     if (co === 'zemetreseni') opakuj(() => this.zemetreseni(), 10 * 60_000);
+    if (co === 'zare') opakuj(() => this.zare(), 15 * 60_000);
     if (co === 'iss') {
       this.issDraha = null;
       opakuj(() => this.stanice(), 5_000);
@@ -157,6 +158,25 @@ export class ZivaZeme {
     } catch (e) {
       console.warn('USGS', e);
       this.onChyba?.('mapa zemětřesení (USGS)');
+    }
+  }
+
+  // Polární záře (G079): předpověď modelu OVATION z NOAA SWPC – mřížka 1° × 1°, hodnota = šance na záři v %.
+  // Délky jsou 0–359°, glóbus chce −180…180. Slabé hodnoty pod 3 % se vynechají (míň bodů).
+  async zare() {
+    try {
+      const r = await fetch('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json');
+      const d = await r.json();
+      const features = [];
+      for (const [lon, lat, p] of d.coordinates || []) {
+        if (!(p >= 3)) continue;
+        features.push({ type: 'Feature', properties: { p }, geometry: { type: 'Point', coordinates: [lon > 180 ? lon - 360 : lon, lat] } });
+      }
+      this.map.getSource('zare')?.setData({ type: 'FeatureCollection', features });
+      this.onData?.('zare', 'NOAA SWPC', Date.parse(d['Observation Time']) || Date.now());
+    } catch (e) {
+      console.warn('NOAA', e);
+      this.onChyba?.('polární záře (NOAA)');
     }
   }
 

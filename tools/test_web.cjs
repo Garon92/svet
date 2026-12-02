@@ -2125,6 +2125,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await vypniZLegendy('Srážky');
     await page.waitForFunction(() => !window.globus.map.getStyle().layers.some((l) => l.id.startsWith('radar-')), null, { timeout: 5_000 });
 
+    // Polární záře teď (G079): podvržená data NOAA – slabé hodnoty se vynechají, délky 0–359° se převedou, legenda se zdrojem.
+    await page.route('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json', (route) => route.fulfill({ contentType: 'application/json', headers: CORS,
+      body: JSON.stringify({ 'Observation Time': '2026-12-02T08:37:00Z', 'Forecast Time': '2026-12-02T09:45:00Z', 'Data Format': '[Longitude, Latitude, Aurora]', type: 'MultiPoint',
+        coordinates: [[0, 70, 50], [10, 69, 20], [350, 68, 30], [200, 65, 12], [5, 50, 1], [0, -70, 10]] }) }));
+    await objevuj('Polární záře teď');
+    await cekejNaData(page, 'zare', 5);
+    const zare = await page.evaluate(async () => {
+      const d = await window.globus.map.getSource('zare').getData();
+      const delky = d.features.map((f) => f.geometry.coordinates[0]).sort((a, b) => a - b);
+      return { pocet: d.features.length, delky: delky.join(','), legenda: /Polární záře teď/.test(document.getElementById('legenda-mapy').textContent),
+        zdroj: /Zdroj: NOAA SWPC · načteno v \d{2}:\d{2}/.test(document.getElementById('legenda-mapy').textContent), zap: !!document.getElementById('vrstva-zare')?.checked };
+    });
+    ocekavej(zare.pocet === 5 && zare.delky === '-160,-10,0,0,10' && zare.legenda && zare.zdroj && zare.zap, `polární záře teď (${JSON.stringify(zare)})`);
+    await vypniZLegendy('Polární záře');
+
     await objevuj('Letový provoz');
     await cekejNaData(page, 'letadla', 40);
     await cekejNaKlid(page);

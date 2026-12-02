@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=3e8af642';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3e8af642';
+import { h } from './dom.js?v=ea66cea7';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ea66cea7';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -108,6 +108,7 @@ export const OBJEVUJ = [
   {
     nazev: '🌋 Živá Země a příroda', polozky: [
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
+      ['🌌', 'Polární záře teď', 'Kde je právě teď šance vidět polární záři – živá předpověď.', 'zare'],
       ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
       ['🧩', 'Tektonické desky', 'Země je rozlámaná na desky – kde se srážejí, jsou sopky a zemětřesení.', 'desky'],
       ['💧', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
@@ -311,7 +312,7 @@ function prepniOblibenou(klic) {
 }
 
 // Dlaždice, které bez internetu nefungují (živá data, rádia, fotky z Wikimedia) – offline se ztlumí a řeknou proč (A009, E080).
-const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
+const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
 
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
