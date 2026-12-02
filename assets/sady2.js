@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6951c0be';
-import { ROZHLEDNY } from './rozhledny-data.js?v=6951c0be';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=b9c34696';
+import { ROZHLEDNY } from './rozhledny-data.js?v=b9c34696';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -594,6 +594,30 @@ export const SADY2 = {
       ['Slunečnice', [33.0, 48.5], '🌻', 'Mladá slunečnice otáčí hlavu za sluncem, rozkvetlá už se dívá jen na východ. Ze semínek je olej – nejvíc slunečnic sklidí Ukrajina a Rusko.', 'Slunečnice roční', 'Ukrajina · slunečnice'],
       ['Sakura', [139.7, 35.7], '🌸', 'Když na jaře rozkvetou sakury (japonské třešně), lidé v Japonsku chodí na pikniky pod rozkvetlé stromy. Říká se tomu hanami.', 'Hanami', 'Japonsko · sakura'],
       ['Cukrová třtina', [-48.0, -21.0], '🎋', 'Z cukrové třtiny je většina cukru na světě. Třtina je obří tráva vysoká až 6 metrů – nejvíc jí vypěstuje Brazílie.', 'Cukrová třtina', 'Brazílie · cukrová třtina'],
+    ],
+  },
+  // ---- H023: vzácné a chráněné rostliny Česka – kde rostou (koniklec, kandík, rosnatka…); v přírodě se netrhají
+  rostlinyCesko: {
+    nazev: 'Vzácné rostliny Česka', ikona: '🌷', barva: '#f783ac', nadtitul: 'Vzácná rostlina Česka',
+    body: [
+      ['Koniklec velkokvětý', [16.6497, 48.8694], '🌷', 'Velké fialové chlupaté květy kvetou už v březnu na teplých stráních. V Česku roste jen na Moravě – nejvíc na Pálavě a v Podyjí. Je silně ohrožený a přísně chráněný.', 'Koniklec velkokvětý', 'Pálava · koniklec'],
+      ['Hlaváček jarní', [16.6411, 48.9513], '🌼', 'Zářivě žluté květy svítí na jaře jako malá sluníčka. Roste na výslunných stráních – na jižní Moravě třeba v Pouzdřanské stepi, v Čechách od Českého středohoří po Polabí. Je jedovatý.', 'Hlaváček jarní', 'Pouzdřanská step · hlaváček'],
+      ['Střevíčník pantoflíček', [17.55, 48.92], '🥿', 'Orchidej s velkým žlutým pyskem ve tvaru pantoflíčku. Hmyz do něj spadne, a než se vyškrábe ven, odnese pyl. V Česku roste asi na stovce míst, víc na Moravě – třeba v Bílých Karpatech. Je silně ohrožený.', 'Střevíčník pantoflíček', 'Bílé Karpaty · střevíčník'],
+      ['Kandík psí zub', [14.46, 49.865], '🌸', 'Růžovofialová jarní kytička, která v Česku roste přirozeně jen na jediném místě – na vrchu Medník u řeky Sázavy. Objevili ji tu už v roce 1828. Je kriticky ohrožená.', 'Kandík psí zub', 'Medník · kandík'],
+      ['Zvonek český', [15.72, 50.73], '🔔', 'Fialovomodré zvonky, které na celém světě rostou jen v Krkonoších – na české i polské straně hor. Skoro všechna jeho místa jsou v Krkonošském národním parku.', 'Zvonek český', 'Krkonoše · zvonek'],
+      ['Jeřáb sudetský', [15.55, 50.765], '🌳', 'Keř nebo malý stromek s červenými plody, který roste jen v Krkonoších a nikde jinde na světě. Je kriticky ohrožený.', 'Jeřáb sudetský', 'Krkonoše · jeřáb'],
+      ['Hořec tolitovitý', [15.25, 50.82], '💙', 'Tmavomodré zvonkovité květy kvetou na konci léta v horských lesích a na loukách. Přirozeně roste v Krkonoších, Jizerských horách a Beskydech. Je chráněný zákonem.', 'Hořec tolitovitý', 'Jizerské hory · hořec'],
+      ['Prha arnika', [13.55, 49.05], '🌻', 'Žlutooranžové květy na horských loukách – nejvíc jich roste na Šumavě a v Krkonoších. Je to léčivá rostlina, ale v přírodě se u nás sbírat nesmí.', 'Prha arnika', 'Šumava · arnika'],
+      ['Rosnatka okrouhlolistá', [15.9042, 49.6331], '🦟', 'Masožravá rostlinka z rašelinišť. Na lístcích má lepkavé kapky – když na ně sedne muška, přilepí se a rosnatka ji stráví. Roste třeba u rybníka Velké Dářko na Vysočině.', 'Rosnatka okrouhlolistá', 'Velké Dářko · rosnatka'],
+      ['Leknín bílý', [14.75, 49.03], '💮', 'Velké bílé květy plavou na hladině rybníků a tůní, kořeny má leknín zapuštěné v bahně na dně. V Česku je chráněný zákonem.', 'Leknín bílý', 'Třeboňsko · leknín'],
+      ['Kotvice plovoucí', [17.93, 49.66], '⚓', 'Vodní rostlina, jejíž plody mají čtyři trny jako malá kotva – odtud jméno. V Česku roste jen vzácně, třeba v tůních u řeky Odry. Je kriticky ohrožená.', 'Kotvice plovoucí', 'Poodří · kotvice'],
+      ['Sněženka podsněžník', [18.0951, 49.6436], '❄️', 'Jedna z prvních jarních kytiček – bílé zvonečky vykukují někdy ještě ze sněhu. Dřív rostla skoro všude, dnes je chráněná a nesmí se trhat ani vykopávat. Hodně jich kvete v přírodní památce Sedlnické sněženky.', 'Sněženka podsněžník', 'Sedlnice · sněženka'],
+      ['Lilie zlatohlavá', [15.2, 50.55], '🌺', 'Lesní lilie s růžovými skvrnitými květy, které mají lístky stočené dozadu jako turban. Roste ve světlých listnatých lesích. Je chráněná jako ohrožený druh.', 'Lilie zlatohlavá', 'Česko · lilie'],
+      ['Tis červený', [13.79, 49.973], '🌲', 'Tmavý jehličnatý strom, který roste velmi pomalu a může žít stovky let. Jehličí i semena jsou jedovaté. Nejvíc tisů u nás roste na Křivoklátsku a v Moravském krasu. Je silně ohrožený.', 'Tis červený', 'Křivoklátsko · tis'],
+      ['Tařice skalní', [14.05, 50.55], '💛', 'Na jaře pokryje skály zářivě žlutými trsy. Roste na skalách v Českém středohoří, v údolích Vltavy a Otavy a na Moravě. Je chráněná.', 'Tařice skalní', 'České středohoří · tařice'],
+      ['Mečík střechovitý', [18.25, 49.45], '💐', 'Růžovofialové květy v klasu vypadají jako malý mečík ze zahrady. Roste na vlhkých loukách – nejvíc na Moravě v Bílých Karpatech, Beskydech a Jeseníkách. Je silně ohrožený.', 'Mečík střechovitý', 'Beskydy · mečík'],
+      ['Jelení jazyk celolistý', [16.7298, 49.3732], '🌿', 'Kapradina s celými lesklými listy jako dlouhý jazyk. V Česku roste jen v Moravském krasu, v Hranické propasti a v moravských Karpatech – a taky ve starých opuštěných studnách v Brně.', 'Jelení jazyk celolistý', 'Moravský kras · jelení jazyk'],
+      ['Rojovník bahenní', [14.8089, 48.8572], '🍃', 'Stálezelený keř z rašelinišť s bílými květy. Celý silně voní a je jedovatý. Největší populace v Česku roste na Třeboňsku, další na vlhkých skalách v Českém Švýcarsku.', 'Rojovník bahenní', 'Červené blato · rojovník'],
     ],
   },
   stromy: {

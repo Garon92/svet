@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=6951c0be';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6951c0be';
+import { h } from './dom.js?v=b9c34696';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b9c34696';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -60,6 +60,7 @@ export const OBJEVUJ = [
       ['🏞️', 'Přehrady a rybníky Česka', 'Lipno, Orlík, hráz jako hrad i rybník Karla IV.', 'prehradyCesko'],
       ['🔬', 'Muzea a vědecká centra pro děti', 'Techmania, VIDA!, iQLANDIA, letadla v Kbelích – kam o víkendu za pokusy?', 'muzeaDeti'],
       ['🦊', 'Zvířata Česka', 'Rys, vlk, bobr, čáp, losos i nejbarevnější pták – kde je potkáš?', 'zvirataCesko'],
+      ['🌷', 'Vzácné rostliny Česka', 'Koniklec, kandík psí zub nebo masožravá rosnatka – kde u nás rostou a proč se nesmí trhat?', 'rostlinyCesko'],
       ['🌾', 'Co se kde v Česku pěstuje', 'Obilí na Hané, chmel u Žatce, kapři na Třeboňsku, meruňky i koně z Kladrub.', 'zemedelstvi'],
       ['🥨', 'Dobroty z Česka', 'Olomoucké tvarůžky, pardubický perník, štramberské uši, hořické trubičky – odkud jsou?', 'dobroty'],
       ['♨️', 'Lázně Česka', 'Vřídlo v Karlových Varech, Vincentka, zpívající fontána – a proč se v Třeboni koupou v bahně?', 'lazne'],
