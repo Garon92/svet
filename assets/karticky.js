@@ -1,8 +1,8 @@
 // Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
 // až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
-import { h } from './dom.js?v=77029871';
-import { mluv } from './hlas.js?v=77029871';
-import { oslava, zvuk } from './efekty.js?v=77029871';
+import { h } from './dom.js?v=e9b13afb';
+import { mluv } from './hlas.js?v=e9b13afb';
+import { oslava, zvuk } from './efekty.js?v=e9b13afb';
 
 const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky', hory: 'globus-karticky-hory', meny: 'globus-karticky-meny' };
 // Sady kartiček (F053): nadpis okna, otázka a odpověď podle státu.
@@ -68,7 +68,7 @@ export function otevriKarticky({ info, druh = 'mesta' }) {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     telo,
     h('p', { class: 'karticky-tisk' }, h('button', {
-      type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./tisk-kraje.js?v=77029871').then((m) => m.tiskniHtml(htmlTiskuKarticek(info, druh))),
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./tisk-kraje.js?v=e9b13afb').then((m) => m.tiskniHtml(htmlTiskuKarticek(info, druh))),
     }, '🖨️ Kartičky k vystřižení')));
   const krabicky = () => {
     const pocty = [0, 0, 0, 0, 0, 0];

@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=77029871';
-import { ROZHLEDNY } from './rozhledny-data.js?v=77029871';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=e9b13afb';
+import { ROZHLEDNY } from './rozhledny-data.js?v=e9b13afb';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -453,6 +453,7 @@ export const SADY2 = {
       ['Vysočina', [15.6, 49.4], '🥔', 'Na Vysočině je výš a chladněji než v nížinách – daří se tu hlavně bramborám a obilí, na loukách se pase dobytek.', 'Českomoravská vrchovina', 'Vysočina · brambory'],
       ['Velké Pavlovice', [16.816, 48.905], '🍑', 'Tady vyšlechtili slavnou velkopavlovickou meruňku. Teplá jižní Morava je pro meruňky a broskve jako stvořená.', 'Velkopavlovická meruňka', 'Jižní Morava · meruňky'],
       ['Znojmo', [16.049, 48.856], '🥒', 'Nakládaným okurkám se v Česku říká znojemské – podle Znojma, kde se okurky pěstují a zavařují.', 'Nakládané okurky', 'Znojmo · okurky'],
+      ['Vinice pod Pálavou', [16.66, 48.83], '🍇', 'Na teplých jižních svazích kolem Mikulova a Pálavy rostou vinice. Hrozny tu dozrávají díky slunci a vápencovým kopcům – a na podzim se slaví vinobraní s krojovanými průvody a muzikou.', 'Pálava', 'jižní Morava · hrozny'],
       ['Kladruby nad Labem', [15.485, 50.058], '🐴', 'Národní hřebčín, kde se chová asi 300 starokladrubských běloušů – koní nejstaršího původního českého plemene. Krajina hřebčína je na seznamu UNESCO.', 'Národní hřebčín Kladruby nad Labem', 'Kladruby nad Labem · koně'],
     ],
   },
