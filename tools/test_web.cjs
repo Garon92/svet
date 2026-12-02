@@ -4398,6 +4398,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(/nejvyšší hory/.test(kartickyHor.nadpis) && /Nejvyšší hora státu/.test(kartickyHor.otazka) && /\d m\)/.test(kartickyHor.odpoved), `kartičky hor (${JSON.stringify(kartickyHor)})`);
+      // Kartičky k vystřižení: 12 kartiček s otázkou a odpovědí, u vlajek obrázek vlajky.
+      const tiskKarticek = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/karticky.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const mesta = m.htmlTiskuKarticek(info, 'mesta');
+        const vlajky = m.htmlTiskuKarticek(info, 'vlajky');
+        return { mesta: (mesta.match(/<div class="k">/g) || []).length, otazka: /Hlavní město státu/.test(mesta), vlajky: /<img src="data\/vlajky\//.test(vlajky) && /Čí je tahle vlajka/.test(vlajky) };
+      });
+      ocekavej(tiskKarticek.mesta === 12 && tiskKarticek.otazka && tiskKarticek.vlajky, `kartičky k vystřižení (${JSON.stringify(tiskKarticek)})`);
       // Odpočet: seřazený od nejbližšího, Štědrý den je v něm a nikdy v minulosti.
       const odpocet = await page.evaluate(async () => {
         await window.globus.akce.odpocet();
