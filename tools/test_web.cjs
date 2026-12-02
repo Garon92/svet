@@ -7054,8 +7054,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => { window.__zapnutePred = [...document.querySelectorAll('#vrstvy input[type=checkbox]:checked')].map((x) => x.id); });
       // Na GitHubu se proklikání dělí mezi souběžné části testu (DLAZDICE=1/4 … 4/4 – každá svou čtvrtinu dlaždic).
       const [dilDlazdic, dilu] = String(process.env.DLAZDICE || '1/1').split('/').map(Number);
-      for (const [klic, nazev] of dlazdice.filter((_, i) => i % dilu === dilDlazdic - 1)) {
+      // Každá druhá dlaždice se proklikne na telefonu na výšku (A017) – nejdřív ty na počítači, pak jedno přepnutí.
+      // U všech se hlídá, že otevřené okno ani karta nepřetékají z obrazovky.
+      const moje = dlazdice.map((d, i) => [...d, i % 2 === 1]).filter((_, i) => i % dilu === dilDlazdic - 1).sort((a, b) => a[2] - b[2]);
+      const pretece = [];
+      let naTelefonu = false;
+      for (const [klic, nazev, telefon] of moje) {
         if (PRESKOCIT.has(klic)) continue;
+        if (telefon && !naTelefonu) {
+          naTelefonu = true;
+          await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.waitForTimeout(500);
+        }
         const uklid = await page.evaluate(() => {
           let n = 0;
           for (const cb of document.querySelectorAll('#vrstvy input[type=checkbox]:checked')) if (cb.id.startsWith('vrstva-') && !window.__zapnutePred.includes(cb.id)) { cb.click(); n += 1; }
@@ -7105,14 +7116,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }
         if (!odezva) nic.push(klic);
         proklikano += 1;
+        if (odezva) {
+          // Nic nepřetéká: stránka ani otevřené okno (karta) do stran – obsah okna se vejde na šířku.
+          await page.waitForTimeout(250);
+          const mimo = await page.evaluate(() => {
+            const out = [];
+            if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`stránka ${document.documentElement.scrollWidth} px`);
+            for (const el of [...document.querySelectorAll('dialog[open]:not(#objevuj)'), document.querySelector('#info:not([hidden])')].filter(Boolean)) {
+              const r = el.getBoundingClientRect();
+              const jmeno = el.id || el.className;
+              if (r.left < -1 || r.right > innerWidth + 1) out.push(`${jmeno} mimo obrazovku (${Math.round(r.left)}–${Math.round(r.right)})`);
+              if (el.scrollWidth > el.clientWidth + 2) out.push(`${jmeno} obsah širší o ${el.scrollWidth - el.clientWidth} px`);
+            }
+            return out;
+          });
+          if (mimo.length) pretece.push(`${klic}${telefon ? ' (telefon)' : ''}: ${mimo.join(', ')}`);
+        }
         await page.evaluate(() => { if (window.globus.kviz.otevreny) window.globus.kviz.zavri(); });
       }
+      if (naTelefonu) await page.setViewportSize({ width: 1280, height: 800 });
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
       // Režimy otevřené poslední dlaždicí (Dřív a dnes, stroj času…) zavřít – jinak glóbus po obnově grafiky nemá popisky.
       await page.evaluate(() => { for (const b of document.querySelectorAll('.cas-panel:not([hidden]) .cas-hlava .zavrit')) b.click(); });
       // Vrstvy zapnuté dlaždicemi se po načtení stránky (níže) vrátí, jak byly.
       await page.evaluate((n) => { if (n) localStorage.setItem('globus-nastaveni', n); }, nastaveniPred);
       ocekavej(proklikano > 45 / dilu && nic.length === 0, `dlaždice Objevuj, které nic neudělaly: ${nic.join(', ')} (proklikáno ${proklikano})`);
+      ocekavej(!pretece.length, `dlaždice Objevuj, po kterých něco přetéká z obrazovky: ${pretece.join('; ')}`);
 
       // Rozehrané pexeso: po první dvojici se uloží a jde dohrát.
       const pexeso = await page.evaluate(async () => {
