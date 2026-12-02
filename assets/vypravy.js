@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=1ba8b96d';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=1ba8b96d';
+import { h, listovaniPrstem } from './dom.js?v=1c1fbcbd';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=1c1fbcbd';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -850,7 +850,7 @@ export class Vypravy {
     const foto = h('div', { class: 'vyprava-foto' });
     if (k.wiki) {
       this.api.souhrn(k.wiki).then((s) => {
-        if (s?.thumbnail?.source && foto.isConnected) foto.replaceChildren(h('img', { src: s.thumbnail.source, alt: '', loading: 'lazy' }));
+        if (s?.thumbnail?.source && foto.isConnected) foto.replaceChildren(h('img', { src: s.thumbnail.source, alt: `Obrázek: ${k.nadpis}`, loading: 'lazy' }));
       });
     }
     // Fotku další zastávky stáhnout předem – po „Další“ se ukáže hned.
@@ -958,7 +958,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=1ba8b96d').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=1c1fbcbd').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }
