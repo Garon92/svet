@@ -7,11 +7,22 @@ první část cesty je složka nebo soubor v kořeni repozitáře (nebo vedle RE
 se přeskočí. Spouští se při nasazení (balíček webu); při chybě se web nenasadí.
 """
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 KOREN = Path(__file__).resolve().parent.parent
 SOUBORY = ['README.md', 'assets/vendor/README.md']
+
+
+def ignorovana(cesta, slozka=False):
+    """Cesta, kterou git záměrně nesleduje (.gitignore – třeba stažené zdroje v tools/zdroje/): na GitHubu není, nekontroluje se.
+    Složka se gitu předá s lomítkem na konci – vzor „tools/zdroje/“ platí jen pro složky."""
+    rel = str(Path(cesta).resolve().relative_to(KOREN)) + ('/' if slozka else '')
+    try:
+        return subprocess.run(['git', 'check-ignore', '-q', rel], cwd=KOREN, capture_output=True).returncode == 0
+    except OSError:
+        return False
 
 
 def slug(nadpis):
@@ -35,7 +46,7 @@ def kontrola(md):
         if re.match(r'^[a-z][a-z0-9+.-]*:', cil):  # https:, mailto:…
             continue
         soubor, _, kotva = cil.partition('#')
-        if soubor and not (cesta.parent / soubor).exists():
+        if soubor and not (cesta.parent / soubor).exists() and not ignorovana(cesta.parent / soubor, soubor.endswith('/')):
             chyby.append(f'{md}: odkaz vede na neexistující {cil}')
         elif not soubor and kotva and kotva not in kotvy:
             chyby.append(f'{md}: kotva #{kotva} nemá nadpis')
@@ -48,7 +59,7 @@ def kontrola(md):
             zaklad = cesta.parent
         else:
             continue  # není to cesta (18/18, km/h…)
-        if not (zaklad / c.rstrip('/')).exists():
+        if not (zaklad / c.rstrip('/')).exists() and not ignorovana(zaklad / c, c.endswith('/')):
             chyby.append(f'{md}: cesta `{c}` neexistuje')
     return chyby
 

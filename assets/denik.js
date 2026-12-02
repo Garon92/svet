@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=80d8fb98';
+import { h } from './dom.js?v=834c536f';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -56,7 +56,7 @@ export class Denik {
     let bod = null;
     const ukaz = () => {
       const zapsano = this.mista.find((m) => m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
-      const pozn = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 140, placeholder: 'Poznámka (nepovinné): s kým, kdy, co se líbilo…', value: zapsano?.pozn || '' });
+      const pozn = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 140, placeholder: 'Poznámka (nepovinné): s kým, kdy, co se líbilo…', 'aria-label': 'Poznámka do deníku', value: zapsano?.pozn || '' });
       const zapis = (druh) => { this.pridej({ n, bod, druh, pozn: pozn.value.trim() }); ukaz(); };
       el.replaceChildren(
         h('p', { class: 'denik-nadpis' }, '📔 Můj deník', zapsano ? h('small', {}, ` – ${POPIS_DRUHU[zapsano.druh] || POPIS_DRUHU.chci}`) : null),

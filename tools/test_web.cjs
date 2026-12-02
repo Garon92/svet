@@ -4800,6 +4800,53 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
     }
 
+    krok('přístupnost: každé tlačítko a pole má název pro čtečku obrazovky');
+    {
+      // Jako kontrola přístupnosti (A083), jen bez cizích služeb: viditelná tlačítka, odkazy a pole musí mít název
+      // (text bez částí schovaných před čtečkou, aria-label, popisek pole, title nebo obrázek s alt).
+      const bezNazvu = (koren) => page.evaluate((sel) => {
+        const maNazev = (el) => {
+          if (el.getAttribute('aria-label')?.trim() || el.title?.trim()) return true;
+          const lb = el.getAttribute('aria-labelledby');
+          if (lb && lb.split(/\s+/).some((id) => document.getElementById(id)?.textContent.trim())) return true;
+          if (el.labels && [...el.labels].some((l) => l.textContent.trim())) return true;
+          if (['submit', 'button', 'reset'].includes(el.type) && el.tagName === 'INPUT' && el.value?.trim()) return true;
+          const kopie = el.cloneNode(true);
+          for (const x of kopie.querySelectorAll('[aria-hidden="true"]')) x.remove();
+          return !!kopie.textContent.trim() || !!kopie.querySelector('img[alt]:not([alt=""]), svg[aria-label]');
+        };
+        const prvky = document.querySelectorAll(['button', '[role="button"]', 'a[href]', 'input:not([type="hidden"])', 'select', 'textarea'].map((t) => `${sel} ${t}`).join(','));
+        return [...prvky].filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[aria-hidden="true"], [hidden], .maplibregl-ctrl-attrib'))
+          .filter((el) => !maNazev(el)).map((el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}${[...el.classList].map((c) => `.${c}`).join('')}`).slice(0, 12);
+      }, koren);
+      const cekej = (ms) => page.waitForTimeout(ms);
+      const chybi = {};
+      chybi.hlavni = await bezNazvu('body');
+      await page.evaluate(() => window.globus.akce.objevuj());
+      await cekejNa(page, 'Objevuj', () => document.querySelectorAll('dialog#objevuj[open] .objevuj-dlazdice, dialog#objevuj[open] button').length > 20);
+      chybi.objevuj = await bezNazvu('dialog#objevuj');
+      await page.evaluate(() => document.getElementById('objevuj').close());
+      await page.evaluate(() => window.globus.akce.napoveda());
+      await cekejNa(page, 'nápověda', () => document.querySelectorAll('dialog#napoveda[open] .napoveda-polozka').length > 10);
+      chybi.napoveda = await bezNazvu('dialog#napoveda');
+      await page.evaluate(() => document.getElementById('napoveda').close());
+      await page.evaluate(() => window.globus.ukazStat('CZE'));
+      await cekejNa(page, 'karta Česka', () => /Česko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      await cekej(800);
+      chybi.karta = await bezNazvu('#info');
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit, #info .zavrit')?.click());
+      await page.evaluate(() => window.globus.akce.vrstvy());
+      await cekej(400);
+      chybi.vrstvy = await bezNazvu('#vrstvy, #panel-vrstvy, .panel-vrstvy');
+      await page.evaluate(() => window.globus.kviz.otevri());
+      await cekejNa(page, 'nastavení kvízu', () => document.querySelectorAll('#kviz .kviz-volba').length > 10);
+      chybi.kviz = await bezNazvu('#kviz');
+      await page.evaluate(() => window.globus.kviz.zavri());
+      const vse = Object.entries(chybi).filter(([, v]) => v.length);
+      ocekavej(!vse.length, `tlačítka a pole bez názvu pro čtečku: ${JSON.stringify(Object.fromEntries(vse))}`);
+      await cekejNaKlid(page);
+    }
+
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');
     {
       const objevuj18 = async (nazev) => {
