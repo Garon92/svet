@@ -5688,6 +5688,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const zeme = await page.evaluate(() => ({ nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '', fakta: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
       ocekavej(/^(Čechy|Morava|Slezsko)$/.test(zemeKlik) && zeme.nazev.includes(zemeKlik) && /Znak/.test(zeme.fakta) && /% Česka/.test(zeme.fakta),
         `historické země: karta země (${zemeKlik}, ${JSON.stringify(zeme)})`);
+      // Legenda vrstvy (B023) je na širší obrazovce vedle karty, ne přes ni.
+      const prekryv = await page.evaluate(() => {
+        const l = document.getElementById('legenda-mapy');
+        if (!l || l.hidden || getComputedStyle(l).display === 'none') return 'bez legendy';
+        const a = l.getBoundingClientRect();
+        const b = document.getElementById('info').getBoundingClientRect();
+        return a.left >= b.right - 1 || a.top >= b.bottom - 1 || a.bottom <= b.top + 1 ? 'ne' : `ano (${Math.round(a.left)} < ${Math.round(b.right)})`;
+      });
+      ocekavej(prekryv === 'ne', `legenda nepřekrývá kartu (${prekryv})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Morava"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
@@ -7302,6 +7311,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(Object.values(sbaleni).every(Boolean), `schování karty na nadpis (${JSON.stringify(sbaleni)})`);
+      // Táhnutí karty (B003): prstem dolů po nadpisu se karta sbalí, nahoru se zase rozbalí; vodorovný tah nic nedělá.
+      const tah = await page.evaluate(() => {
+        const i = document.getElementById('info');
+        i.scrollTop = 0;
+        const el = i.querySelector('.info-hlava');
+        const r = el.getBoundingClientRect();
+        const tahni = (x0, y0, x1, y1) => {
+          const t0 = new Touch({ identifier: 7, target: el, clientX: x0, clientY: y0 });
+          const t1 = new Touch({ identifier: 7, target: el, clientX: x1, clientY: y1 });
+          el.dispatchEvent(new TouchEvent('touchstart', { touches: [t0], targetTouches: [t0], changedTouches: [t0], bubbles: true }));
+          el.dispatchEvent(new TouchEvent('touchmove', { touches: [t1], targetTouches: [t1], changedTouches: [t1], bubbles: true }));
+          el.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t1], bubbles: true }));
+        };
+        const x = r.left + 40;
+        tahni(x, r.top + 10, x + 140, r.top + 80);
+        const vodorovne = !i.classList.contains('sbaleny');
+        tahni(x, r.top + 10, x + 4, r.top + 110);
+        const dolu = i.classList.contains('sbaleny');
+        tahni(x, r.top + 110, x - 4, r.top + 10);
+        return { vodorovne, dolu, nahoru: !i.classList.contains('sbaleny') };
+      });
+      ocekavej(Object.values(tah).every(Boolean), `táhnutí karty prstem (${JSON.stringify(tah)})`);
       await page.evaluate(() => window.globus.ukazStat('ISL'));
       await cekejNa(page, 'co znamená jméno v kartě', () => /Co znamená jméno\s*🔤 ledová země/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
         && !/Dřívější jméno/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);

@@ -1416,6 +1416,11 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
   body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena, .vrstvy-otevrene) .legenda-mapy { display: none; }
   .legenda-mapy { max-height: 26vh; }
 }
+/* Na širší obrazovce (iPad na šířku) se legenda při otevřené kartě, kvízu nebo výpravě posune vedle panelu (vlevo je
+   široký 360 px) – jinak by zakryla jeho spodek (B023). */
+@media (min-width: 900px) {
+  body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena) .legenda-mapy { left: calc(var(--okraj) + 372px); }
+}
 /* Na telefonu má Objevuj raketu a pod ní malý popisek (stejně jako Kvíz a Hry). */
 @media (max-width: 599px) {
   .tlacitko-objevuj .objevuj-raketa { display: inline; font-size: calc(18px * var(--pismo)); }
