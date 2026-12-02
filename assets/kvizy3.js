@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a2b41e03';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=a2b41e03';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a2b41e03';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=a2b41e03';
-import { oslava, zvuk } from './efekty.js?v=a2b41e03';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=a2b41e03';
+import { h } from './dom.js?v=b1ad652d';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=b1ad652d';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b1ad652d';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=b1ad652d';
+import { oslava, zvuk } from './efekty.js?v=b1ad652d';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=b1ad652d';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +122,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=a2b41e03').then((m) => {
+        import('./skola.js?v=b1ad652d').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +434,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=a2b41e03').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=b1ad652d').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

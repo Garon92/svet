@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=a2b41e03';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=a2b41e03';
+import { h } from './dom.js?v=b1ad652d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b1ad652d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [

@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=a2b41e03';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a2b41e03';
-import { oslava, zvuk } from './efekty.js?v=a2b41e03';
+import { h, listovaniPrstem } from './dom.js?v=b1ad652d';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b1ad652d';
+import { oslava, zvuk } from './efekty.js?v=b1ad652d';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -503,12 +503,14 @@ export const LEKCE = [
       { nadpis: 'Den a noc', pohled: { center: [15, 20], zoom: 1.5 }, vrstvy: ['noc'], text: 'Země se jednou za den otočí kolem své osy. Tam, kam svítí Slunce, je den, na druhé straně noc. Stín noci se po Zemi pořád posouvá.' },
       { nadpis: 'Rok', pohled: CELA_ZEME, text: 'Kolem Slunce oběhne Země jednou za rok – za 365 dní a skoro 6 hodin. Proto máme každý čtvrtý rok přestupný s 29. únorem.' },
       { nadpis: 'Časová pásma', pohled: { center: [60, 30], zoom: 1.4 }, vrstvy: ['pasma'], text: 'Když je u nás poledne, v Japonsku je večer a v Americe teprve ráno. Proto je Země rozdělená na časová pásma a v každém mají hodiny jinak.' },
+      { nadpis: 'Stín a Slunce', pohled: { center: [14.42, 50.087], zoom: 6 }, text: 'Čím výš je Slunce na obloze, tím kratší je stín. V poledne je stín nejkratší a ukazuje k severu – podle stínu lidé dřív poznávali čas na slunečních hodinách. Zkus to venku: v Objevuj najdeš úkol „📏 Změř stín“ a glóbus ti spočítá, jak vysoko je Slunce.' },
     ],
     otazky: [
       ['Za jak dlouho se Země otočí kolem své osy?', 'za jeden den', 'za rok', 'za měsíc', 'za hodinu'],
       ['Za jak dlouho Země oběhne kolem Slunce?', 'za rok', 'za den', 'za týden', 'za sto let'],
       ['Když je v Praze poledne, je v Tokiu…', 'večer', 'ráno', 'taky poledne'],
       ['Proč má Země časová pásma?', 'Slunce svítí v různých místech v jinou dobu', 'každý stát si vybral jiný čas', 'kvůli rychlosti letadel'],
+      ['Kdy je stín nejkratší?', 'v poledne', 'ráno', 'večer'],
     ],
   },
   {
@@ -1264,7 +1266,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a2b41e03'), import('./rodice-zaklad.js?v=a2b41e03')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b1ad652d'), import('./rodice-zaklad.js?v=b1ad652d')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

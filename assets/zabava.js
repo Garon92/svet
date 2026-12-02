@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=a2b41e03';
-import { mluv } from './hlas.js?v=a2b41e03';
-import { oslava, zvuk } from './efekty.js?v=a2b41e03';
+import { h } from './dom.js?v=b1ad652d';
+import { mluv } from './hlas.js?v=b1ad652d';
+import { oslava, zvuk } from './efekty.js?v=b1ad652d';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
