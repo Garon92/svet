@@ -457,6 +457,9 @@ def main():
     zapis('cesko_pohori.json', pohori)
     zapis('cesko_chranene.json', chranene)
     zapis('cesko_popisky.json', kraje_body + popisky + vrcholy)
+    # Co v kraji najdeš (karta kraje, kvíz) – odkazuje na pořadí prvků v datech, proto po každém přestavění.
+    import build_kraje_obsah  # noqa: E402
+    build_kraje_obsah.main()
 
 
 if __name__ == '__main__':

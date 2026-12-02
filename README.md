@@ -24,6 +24,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
   pohoří s nejvyššími vrcholy, nížiny a pánve, 4 národní parky a 27 CHKO – vše s kartou a článkem z Wikipedie.
+- **🏞️ Kraje Česka**: karta kraje ukáže **nejvyšší horu kraje** (koruna Česka – Sněžka, Praděd, Plechý, Klínovec…)
+  a **co v kraji najdeš** – pohoří, řeky, přehrady a rybníky, národní parky a CHKO (spočítá se z dat glóbu podle toho,
+  kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
+  **Ve kterém kraji to je?** (hory, přehrady, parky a slavné hrady), **Hory Česka** (nejvyšší hora pohoří)
+  a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města).
 - **Karta státu:** vlajka (u 22 států i **zajímavost o vlajce**), hlavní město (klepnutím se ukáže na glóbu), obyvatelé a rozloha
   i s **pořadím na světě** („42. největší“), **hustota zalidnění**, jestli má stát **moře**, **vzdálenost od Prahy** (i letadlem,
   a po „Kde jsem?“ i od tebe), **jaké je tam teď roční období**, sousedé s vlajkami, ⚖️ **porovnání s jiným státem** vedle sebe,
@@ -469,6 +474,7 @@ Potřeba je Python 3.11+ a balíčky z `tools/requirements.txt`:
 python3 -m venv .venv && .venv/bin/pip install -r tools/requirements.txt
 .venv/bin/python tools/build_data.py --vlajky <složka s PNG vlajkami>   # vrstvy glóbu do data/
 .venv/bin/python tools/build_cesko.py                                   # podrobné Česko do data/cesko_*.json
+python3 tools/build_kraje_obsah.py                                       # co v kraji najdeš (spustí i build_cesko.py)
 .venv/bin/python tools/render_slepe_mapy.py                             # slepé a obrysové mapy do mapy/
 .venv/bin/python tools/build_katalog.py                                 # náhledy a katalog map
 ```

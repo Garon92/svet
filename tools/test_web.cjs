@@ -3874,6 +3874,38 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = await import(`/assets/hlas.js?v=${v}`);
         return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x));
       });
+      // Kraje Česka: co v kraji najdeš, nejvyšší hora, kvízy Kraj podle tvaru a Ve kterém kraji to je?
+      const kraje = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/cesko-kraje.js?v=${v}`);
+        const nacti = (f) => fetch(`/data/${f}`).then((r) => r.json());
+        const [kr, reky, vody, pohori, chranene, hrady, obsah] = await Promise.all(['cesko_kraje.json', 'cesko_reky.json', 'cesko_vody.json', 'cesko_pohori.json', 'cesko_chranene.json', 'hrady.json', 'cesko_kraje_obsah.json'].map(nacti));
+        const cz = { kraje: kr, reky, vody, pohori, chranene };
+        const jmena = (o) => Object.fromEntries(Object.entries(o).map(([k, fs]) => [k, fs.map((f) => f.properties.name)]));
+        const tvar = m.otazkyKrajTvar(cz);
+        const kde = m.otazkyKdeVKraji(cz, obsah, hrady);
+        const mesta = await nacti('cesko_mesta.json');
+        const hory = m.otazkyHoryCeska(cz);
+        const rekyMest = m.otazkyRekyMest({ ...cz, mesta });
+        const praha = m.otazkyRekyMest({ ...cz, mesta: { features: mesta.features.filter((f) => f.properties.name === 'Praha') } })[0];
+        const spatne = [...tvar, ...kde, ...hory, ...rekyMest].filter((x) => !x.q || !x.moznosti.includes(x.a) || new Set(x.moznosti).size !== x.moznosti.length).map((x) => x.q);
+        return { jc: jmena(m.obsahKraje(cz, obsah, 'CZ-31')), praha: jmena(m.obsahKraje(cz, obsah, 'CZ-10')), tvar: tvar.length, svg: tvar.every((x) => x.obrazek?.tagName === 'svg'),
+          kde: kde.length, spatne, hory: Object.keys(m.NEJVYSSI).length, snezka: m.NEJVYSSI['CZ-52']?.n,
+          horyCeska: hory.length, rekyMest: rekyMest.length, prahaReka: praha?.a, krkonose: hory.find((x) => /Krkonoše/.test(x.q))?.a ?? 'Sněžka' };
+      });
+      ocekavej(kraje.jc.pohori.includes('Šumava') && kraje.jc.vody.includes('Lipno') && kraje.jc.reky.includes('Vltava') && kraje.praha.reky.includes('Vltava')
+        && kraje.tvar === 8 && kraje.svg && kraje.kde === 10 && !kraje.spatne.length && kraje.hory === 14 && kraje.snezka === 'Sněžka'
+        && kraje.horyCeska === 8 && kraje.rekyMest === 10 && kraje.prahaReka === 'Vltava' && kraje.krkonose === 'Sněžka', `kraje Česka: obsah, hory a kvízy (${JSON.stringify(kraje)})`);
+      await page.evaluate(() => window.globus.ukazKraj('CZ-31'));
+      await cekejNa(page, 'karta kraje: nejvyšší hora a co v kraji najdeš', () => /Plechý/.test(document.querySelector('#info:not([hidden]) .kraj-hora')?.textContent || '')
+        && [...document.querySelectorAll('#info .kraj-obsah .stitek')].some((b) => b.textContent === 'Lipno'), null, 30_000);
+      await page.evaluate(() => [...document.querySelectorAll('#info .kraj-obsah .stitek')].find((b) => b.textContent === 'Lipno').click());
+      await cekejNa(page, 'štítek Lipno otevře kartu nádrže', () => /Lipno/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => window.globus.rychlyKviz('krajTvar'));
+      await page.waitForSelector('dialog#kvizy3[open] .kvizy3-obrazek svg', { timeout: 30_000 });
+      ocekavej(await page.evaluate(() => document.querySelectorAll('#kvizy3 .kviz-moznost').length === 4), 'kvíz Kraj podle tvaru: obrys a 4 možnosti');
+      await page.evaluate(() => document.getElementById('kvizy3').close());
       ocekavej(casy[0] === 'V Tokiu je 15 hodin 30 minut.' && casy[1] === 'Slunce vyjde v 6 hodin 2 minuty.' && casy[2] === 'Je 1 hodina.'
         && casy[3].includes('1:50000') && casy[4] === 'Skóre 3:2', `čtení času nahlas (${JSON.stringify(casy)})`);
       await page.evaluate(() => window.globus.rychlyKviz('pravdaLez'));

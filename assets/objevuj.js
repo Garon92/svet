@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=c7ccef2c';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c7ccef2c';
+import { h } from './dom.js?v=caac81c8';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=caac81c8';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -156,6 +156,10 @@ export const OBJEVUJ = [
       ['🤝', 'Kvíz: kolik má sousedů?', 'S kolika státy sousedí?', 'rychly_sousede'],
       ['👨‍👩‍👧', 'Víc lidí než Česko?', 'Žije tam víc, nebo míň lidí než u nás?', 'rychly_vicNezCesko'],
       ['🌊', 'Kvíz: u moře, nebo bez moře?', 'Leží Švýcarsko u moře? A Portugalsko?', 'rychly_more'],
+      ['🗺️', 'Kvíz: kraj podle tvaru', 'Poznáš kraj Česka jen podle obrysu?', 'rychly_krajTvar'],
+      ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
+      ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
+      ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
       ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz'],
       ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo'],
       ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],

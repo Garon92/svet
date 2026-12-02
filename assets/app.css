@@ -1943,6 +1943,11 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 /* ------------------------------------------------------------------ třetí stovka: kvízy a hry 3 (dávka 17) */
 .kvizy3-otazka { font-size: calc(19px * var(--pismo)); font-weight: 700; line-height: 1.45; margin: 6px 0 10px; }
 .kvizy3-vlajka { height: 40px; width: auto; border-radius: 4px; }
+.kvizy3-obrazek { display: grid; place-items: center; margin: 4px 0 2px; }
+.kvizy3-obrazek .kviz-silueta { width: min(300px, 80vw); }
+.kraj-obsah { display: grid; gap: 8px; margin: 8px 0; }
+.kraj-obsah p { margin: 0 0 4px; }
+.kraj-hora small { color: var(--text-tlumeny); }
 .kvizy3-vysledek { font-size: 40px; color: var(--zluta); margin: 6px 0; letter-spacing: 4px; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
 .mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }

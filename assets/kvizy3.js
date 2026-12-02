@@ -1,9 +1,11 @@
 // Třetí stovka – kvízy a hry 3: rychlé kvízy z dat o státech (měny, hory, kolik je tam hodin, jízda vlevo,
-// pravda/lež, světadíly, sousedé, víc lidí než Česko), zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
+// pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
+// zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=c7ccef2c';
-import { mluv, sHlasem } from './hlas.js?v=c7ccef2c';
-import { oslava, zvuk } from './efekty.js?v=c7ccef2c';
+import { h } from './dom.js?v=caac81c8';
+import { mluv, sHlasem } from './hlas.js?v=caac81c8';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=caac81c8';
+import { oslava, zvuk } from './efekty.js?v=caac81c8';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -30,7 +32,7 @@ function obrazovka(nadpis, ...obsah) {
 }
 
 /**
- * Obecný kvíz s možnostmi. otazky: [{ q, a, moznosti, stat?, vysvetleni? }]
+ * Obecný kvíz s možnostmi. otazky: [{ q, a, moznosti, stat?, obrazek? (prvek – třeba obrys), vysvetleni? }]
  * api: { onOdpoved?(ok), onKonec?(body, z) }
  */
 export function hrajSadu(nazev, otazky, api = {}) {
@@ -63,6 +65,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       },
     }, m), String(m))));
     obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length} · ★ ${body}`), o.stat ? vlajka(o.stat) : null,
+      o.obrazek ? h('div', { class: 'kvizy3-obrazek' }, o.obrazek) : null,
       h('p', { class: 'kvizy3-otazka' }, o.q), moznosti, zprava);
     mluv(o.q);
   };
@@ -366,8 +369,12 @@ export const RYCHLE_KVIZY = {
   sousede: ['🤝 Kolik má sousedů?', (d) => otazkySousede(d.info)],
   vicNezCesko: ['👨‍👩‍👧 Víc lidí než Česko?', (d) => otazkyVicNezCesko(d.info)],
   more: ['🌊 U moře, nebo bez moře?', (d) => otazkyMore(d.info, d.vnitrozemske || new Set(), d.kaspicke)],
+  krajTvar: ['🗺️ Kraj podle tvaru', (d) => otazkyKrajTvar(d.cesko)],
+  krajKde: ['🏞️ Ve kterém kraji to je?', (d) => otazkyKdeVKraji(d.cesko, d.krajeObsah, d.hrady)],
+  horyCeska: ['⛰️ Hory Česka', (d) => otazkyHoryCeska(d.cesko)],
+  rekyMest: ['🌊 Která řeka teče městem?', (d) => otazkyRekyMest(d.cesko)],
 };
-/** d: { info, jizda } ; api: { onOdpoved, onKonec(klic, body, z) } */
+/** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
 export function otevriRychlyKviz(klic, d, api = {}) {
   const [nazev, gen] = RYCHLE_KVIZY[klic];
   const spust = () => hrajSadu(nazev, gen(d), { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust });
