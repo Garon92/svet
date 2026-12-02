@@ -4603,6 +4603,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return t;
       });
       ocekavej(/Nepál: .*trojúhelník/.test(pribeh), `album vlajek: příběh vlajky (${pribeh.slice(0, 80)})`);
+      // Rodinný turnaj: diplom pro toho, kdo tento týden vede (a tabulka všech hráčů).
+      const diplomTurnaje = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kviz.js?v=${v}`);
+        const html = m.htmlDiplomuTurnaje({ tyden: m.tydenTed(), hraci: { Babička: { body: 12, vyhry: 2, her: 3 }, Táta: { body: 7, vyhry: 1, her: 3 } } });
+        const d = new DOMParser().parseFromString(html, 'text/html');
+        return { jmeno: d.querySelector('.jmeno')?.textContent, radky: d.querySelectorAll('tr').length, bez: m.htmlDiplomuTurnaje({ tyden: m.tydenTed(), hraci: {} }) };
+      });
+      ocekavej(diplomTurnaje.jmeno === 'Babička' && diplomTurnaje.radky === 2 && diplomTurnaje.bez === null, `diplom rodinného turnaje (${JSON.stringify(diplomTurnaje)})`);
       // Škola: lekce dokončená před víc než týdnem se nabídne k zopakování.
       const zopakovat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

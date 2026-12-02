@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=a1cf631e';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=a1cf631e';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=a1cf631e';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=a1cf631e';
-import { souradniceText } from './styl.js?v=a1cf631e';
-import { oslava, zvuk } from './efekty.js?v=a1cf631e';
-import { SVATKY, datumSvatku } from './kultura.js?v=a1cf631e';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=a1cf631e';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a1cf631e';
+import { h } from './dom.js?v=1065d754';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=1065d754';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=1065d754';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=1065d754';
+import { souradniceText } from './styl.js?v=1065d754';
+import { oslava, zvuk } from './efekty.js?v=1065d754';
+import { SVATKY, datumSvatku } from './kultura.js?v=1065d754';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=1065d754';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=1065d754';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -203,6 +203,26 @@ export function tabulkaTurnaje(h, d = nactiTurnaj()) {
       h('span', {}, `${medaile[i] || '🎖️'} ${jmeno}`), h('strong', {}, `${z.body} b.`), h('small', {}, ` ${z.vyhry}× vítěz z ${z.her}`))))
       : h('p', { class: 'poznamka' }, 'Zatím nikdo nehrál. Zahrajte si rodinný kvíz (2–4 hráči) – body se sčítají celý týden.'),
     d.minule ? h('p', { class: 'poznamka' }, `Minulý týden vyhrál(a) ${d.minule.jmeno} (${d.minule.body} b.).`) : null);
+}
+// Diplom pro vítěze rodinného turnaje (E071): vede-li někdo tento týden, je diplom jeho, jinak vítěze minulého týdne.
+export function htmlDiplomuTurnaje(d = nactiTurnaj()) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const poradi = Object.entries(d.hraci || {}).sort((a, b) => b[1].body - a[1].body || b[1].vyhry - a[1].vyhry);
+  const vitez = poradi.length ? { jmeno: poradi[0][0], body: poradi[0][1].body, tyden: d.tyden } : d.minule;
+  if (!vitez) return null;
+  const [rok, t] = String(vitez.tyden || '').split('-T');
+  const medaile = ['🥇', '🥈', '🥉'];
+  const tabulka = poradi.length > 1 ? `<table>${poradi.map(([jmeno, z], i) => `<tr><td>${medaile[i] || '🎖️'} ${esc(jmeno)}</td><td>${z.body} b.</td></tr>`).join('')}</table>` : '';
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Diplom – rodinný turnaj</title><style>
+@page{size:A4 landscape;margin:12mm}body{font-family:Georgia,"Times New Roman",serif;color:#2b2112;margin:0}
+.ram{border:6mm double #c9a227;border-radius:6mm;height:178mm;box-sizing:border-box;padding:10mm;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4mm}
+.pohar{font-size:60px;line-height:1}h1{font-size:46px;margin:0;color:#8a6d12;letter-spacing:4px}.text{font-size:19px;margin:0}
+.jmeno{font-size:40px;font-weight:700;border-bottom:1px solid #c9a227;padding:0 12mm 2mm;margin:2mm auto 0}
+table{margin:3mm auto 0;border-collapse:collapse;font-family:system-ui,-apple-system,sans-serif;font-size:14px}td{padding:1.2mm 6mm;border-bottom:1px solid #e5d9b0;text-align:left}
+.pata{font-size:12px;color:#7a6a40;margin:3mm 0 0}</style></head><body><div class="ram">
+<div class="pohar">🏆</div><h1>DIPLOM</h1><p class="text">pro vítěze rodinného turnaje v zeměpisu</p>
+<p class="jmeno">${esc(vitez.jmeno)}</p><p class="text">${vitez.body} bodů${t ? ` · ${Number(t)}. týden roku ${rok}` : ''}</p>${tabulka}
+<p class="pata">Glóbus – atlas světa česky · ${new Date().toLocaleDateString('cs-CZ')}</p></div></body></html>`;
 }
 // Název svátku (u čínského Nového roku záleží na roce).
 const jmenoSv = (s) => (typeof s.n === 'function' ? s.n(new Date().getFullYear()) : s.n);
