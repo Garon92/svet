@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=b6dc3203';
-import { mluv } from './hlas.js?v=b6dc3203';
-import { oslava, zvuk } from './efekty.js?v=b6dc3203';
+import { h } from './dom.js?v=415c1f63';
+import { mluv } from './hlas.js?v=415c1f63';
+import { oslava, zvuk } from './efekty.js?v=415c1f63';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -204,7 +204,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=b6dc3203');
+  const { velikonoce } = await import('./kultura.js?v=415c1f63');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -323,19 +323,64 @@ export function tiskOmalovanek({ info }) {
 <h1>🖍️ Vybarvi vlajky</h1><p class="uvod">Vybarvi pruhy podle barev pod vlajkou. Víš, kde ty státy leží? Najdi je na glóbu!</p>
 <div class="mrizka">${vlajky}</div><p class="pata">Glóbus – atlas světa česky</p></body></html>`);
 }
-const PALETA = ['#ffffff', '#000000', '#ce1126', '#ef4135', '#ff883e', '#f77f00', '#fcd116', '#fae042', '#ffce00', '#169b62', '#009246', '#14b53a', '#008751', '#00966e', '#436f4d', '#0055a4', '#002b7f', '#0039a6', '#21468b', '#0072ce', '#3a75c4'];
+const PALETA = ['#ffffff', '#000000', '#ce1126', '#ef4135', '#ff883e', '#f77f00', '#fcd116', '#fae042', '#ffce00', '#169b62', '#009246', '#14b53a', '#008751', '#00966e', '#436f4d', '#0055a4', '#002b7f', '#0039a6', '#21468b', '#0072ce', '#3a75c4', '#00a1de'];
+// Vlajky s tvary (E031): česká s klínem, severské kříže a kruhy. Díly jsou SVG – pozdější leží navrch (kříž přes podklad).
+// Barvy jsou z palety, ať jde vlajku vybarvit přesně.
+const kriz = (x1, x2, y1, y2) => `M${x1} 0H${x2}V${y1}H30V${y2}H${x2}V20H${x1}V${y2}H0V${y1}H${x1}Z`;
+const kruh = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const CELA = 'M0 0H30V20H0Z';
+export const OMALOVANKY_TVARY = [
+  ['CZE', '0 0 30 20', [['M0 0H30V10H0Z', '#ffffff'], ['M0 10H30V20H0Z', '#ce1126'], ['M0 0L15 10L0 20Z', '#21468b']]],
+  ['DNK', '0 0 30 20', [[CELA, '#ce1126'], [kriz(9, 12, 8.5, 11.5), '#ffffff']]],
+  ['SWE', '0 0 30 20', [[CELA, '#0072ce'], [kriz(9, 12.5, 8, 12), '#ffce00']]],
+  ['FIN', '0 0 30 20', [[CELA, '#ffffff'], [kriz(8, 13, 7.5, 12.5), '#002b7f']]],
+  ['NOR', '0 0 30 20', [[CELA, '#ce1126'], [kriz(8, 14, 7, 13), '#ffffff'], [kriz(9.5, 12.5, 8.5, 11.5), '#002b7f']]],
+  ['ISL', '0 0 30 20', [[CELA, '#0055a4'], [kriz(8, 14, 7, 13), '#ffffff'], [kriz(9.5, 12.5, 8.5, 11.5), '#ce1126']]],
+  ['CHE', '0 0 20 20', [['M0 0H20V20H0Z', '#ce1126'], ['M8 4H12V8H16V12H12V16H8V12H4V8H8Z', '#ffffff']]],
+  ['JPN', '0 0 30 20', [[CELA, '#ffffff'], [kruh(15, 10, 6), '#ce1126']]],
+  ['BGD', '0 0 30 20', [[CELA, '#008751'], [kruh(13.5, 10, 6), '#ef4135']]],
+  ['LAO', '0 0 30 20', [['M0 0H30V5H0Z', '#ce1126'], ['M0 5H30V15H0Z', '#002b7f'], ['M0 15H30V20H0Z', '#ce1126'], [kruh(15, 10, 4), '#ffffff']]],
+  ['PLW', '0 0 30 20', [[CELA, '#00a1de'], [kruh(13, 10, 6), '#ffce00']]],
+];
 const podobne = (a, b) => {
   const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
   const [p, q] = [c(a), c(b)];
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 90;
 };
 export function omalovanka({ info, stat = null }) {
-  const [id, smer, barvy] = stat ? OMALOVANKY.find((x) => x[0] === stat) : OMALOVANKY[Math.floor(Math.random() * OMALOVANKY.length)];
+  const vse = [...OMALOVANKY.map(([id, smer, barvy]) => ({ id, smer, barvy })),
+    ...OMALOVANKY_TVARY.map(([id, vb, dily]) => ({ id, vb, dily, barvy: dily.map((d) => d[1]) }))];
+  const vlajka = (stat && vse.find((x) => x.id === stat)) || vse[Math.floor(Math.random() * vse.length)];
+  const { id, smer, barvy } = vlajka;
   const s = info[id];
   let barva = PALETA[2];
-  const pruhy = barvy.map((_, i) => h('button', { type: 'button', class: 'omalovanka-pruh', 'data-i': i, 'aria-label': `Pruh ${i + 1}`, style: 'background:#ffffff' }));
-  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, `Vybarvi vlajku: ${s?.name || id}. Vyber barvu a klepni na pruh.`);
-  for (const p of pruhy) p.addEventListener('click', () => { p.style.background = barva; p.dataset.barva = barva; });
+  let pruhy;
+  let platno;
+  if (vlajka.dily) {
+    // Tvary: díly jako SVG cesty, na začátku bílé s obrysem.
+    const NS = 'http://www.w3.org/2000/svg';
+    platno = document.createElementNS(NS, 'svg');
+    platno.setAttribute('viewBox', vlajka.vb);
+    platno.setAttribute('class', `omalovanka-svg${vlajka.vb === '0 0 20 20' ? ' ctverec' : ''}`);
+    pruhy = vlajka.dily.map(([d], i) => {
+      const p = document.createElementNS(NS, 'path');
+      for (const [k, v] of Object.entries({ d, fill: '#ffffff', class: 'omalovanka-dil', tabindex: '0', role: 'button', 'aria-label': `Díl ${i + 1}`, 'data-i': String(i) })) p.setAttribute(k, v);
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+      platno.append(p);
+      return p;
+    });
+  } else {
+    pruhy = barvy.map((_, i) => h('button', { type: 'button', class: 'omalovanka-pruh', 'data-i': i, 'aria-label': `Pruh ${i + 1}`, style: 'background:#ffffff' }));
+    platno = h('div', { class: `omalovanka-vlajka ${smer === 'v' ? 'svisle' : 'vodorovne'}` }, ...pruhy);
+  }
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, `Vybarvi vlajku: ${s?.name || id}. Vyber barvu a klepni na ${vlajka.dily ? 'díl vlajky' : 'pruh'}.`);
+  for (const p of pruhy) {
+    p.addEventListener('click', () => {
+      if (vlajka.dily) p.setAttribute('fill', barva);
+      else p.style.background = barva;
+      p.dataset.barva = barva;
+    });
+  }
   const paleta = h('div', { class: 'omalovanka-paleta', role: 'radiogroup', 'aria-label': 'Barvy' }, ...PALETA.map((b) => h('button', {
     type: 'button', class: `omalovanka-barva${b === barva ? ' vybrana' : ''}`, style: `background:${b}`, 'aria-label': `Barva ${b}`, 'data-barva': b,
     onclick: (e) => { barva = b; for (const x of paleta.children) x.classList.toggle('vybrana', x === e.currentTarget); },
@@ -349,7 +394,7 @@ export function omalovanka({ info, stat = null }) {
     return ok;
   };
   okno('omalovanka', '🖍️ Omalovánka vlajek', 'Pamatuješ si, jak vlajka vypadá?',
-    h('div', { class: `omalovanka-vlajka ${smer === 'v' ? 'svisle' : 'vodorovne'}` }, ...pruhy), paleta,
+    platno, paleta,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: zkontroluj }, '✔ Hotovo'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => omalovanka({ info }) }, '↺ Jiná vlajka'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni omalovanka-tisk', onclick: () => { if (window.globus) window.globus.poslednaOmalovankaTisk = tiskOmalovanek({ info }); } }, '🖨️ Vytisknout k vybarvení')), zprava);

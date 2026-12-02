@@ -3971,7 +3971,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'sbírka zvířat', () => document.querySelectorAll('dialog#sbirka-zvirat[open] .sbirka-zvire').length >= 1);
       await zavriVse();
       await page.evaluate(() => window.globus.akce.omalovanka());
-      await page.waitForSelector('dialog#omalovanka[open] .omalovanka-pruh', { timeout: 30_000 });
+      await page.waitForSelector('dialog#omalovanka[open] :is(.omalovanka-pruh, .omalovanka-dil)', { timeout: 30_000 });
       const omal = await page.evaluate(() => {
         const o = window.globus.zabava3.omalovanka({ info: window.globus.kviz.api.info(), stat: 'FRA' });
         const pruhy = document.querySelectorAll('#omalovanka .omalovanka-pruh');
@@ -3980,6 +3980,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return window.globus.omalovankaOk;
       });
       ocekavej(omal === true, 'omalovánka vlajek (Francie)');
+      // Vlajky s tvary (E031): česká vlajka s klínem – díly se obarví a zkontrolují; každá barva tvarů je v paletě.
+      const omalCz = await page.evaluate(() => {
+        const m = window.globus.zabava3;
+        const o = m.omalovanka({ info: window.globus.kviz.api.info(), stat: 'CZE' });
+        const dily = document.querySelectorAll('#omalovanka .omalovanka-dil');
+        [...document.querySelectorAll('#omalovanka button')].find((b) => /Hotovo/.test(b.textContent)).click();
+        const bile = window.globus.omalovankaOk;
+        o.barvy.forEach((b, i) => { document.querySelector(`#omalovanka .omalovanka-barva[data-barva="${b}"]`).click(); dily[i].dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        [...document.querySelectorAll('#omalovanka button')].find((b) => /Hotovo/.test(b.textContent)).click();
+        const chybi = m.OMALOVANKY_TVARY.flatMap(([id, , d]) => d.filter(([, b]) => !document.querySelector(`#omalovanka .omalovanka-barva[data-barva="${b}"]`)).map(([, b]) => `${id} ${b}`));
+        return { bile, ok: window.globus.omalovankaOk, dilu: dily.length, klin: dily[2]?.getAttribute('fill'), chybi };
+      });
+      ocekavej(omalCz.bile === false && omalCz.ok === true && omalCz.dilu === 3 && omalCz.klin === '#21468b' && !omalCz.chybi.length,
+        `omalovánka: česká vlajka s klínem (${JSON.stringify(omalCz)})`);
       // Omalovánka na papír: 6 prázdných vlajek s názvem státu a českými jmény barev.
       await page.evaluate(() => document.querySelector('#omalovanka .omalovanka-tisk').click());
       await cekejNa(page, 'omalovánka k tisku', () => window.globus.poslednaOmalovankaTisk?.contentDocument?.querySelectorAll('.vlajka').length === 6);
