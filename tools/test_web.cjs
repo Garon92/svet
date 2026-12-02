@@ -1208,6 +1208,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       for (const [id, , taky = []] of JAZYKY) for (const x of [id, ...taky]) if (!info[x]) chyby.push(`jazyk: neznámý stát ${x}`);
       for (const m of SATELIT_MISTA) if (!info[m.stat] || !(Math.abs(m.bod[0]) <= 180 && Math.abs(m.bod[1]) <= 90)) chyby.push(`satelit: ${m.nazev}`);
       for (const id of Object.keys(ZAJIMAVOSTI_VLAJEK)) if (!info[id]) chyby.push(`vlajka: neznámý stát ${id}`);
+      const { ZAJIMAVOSTI, NAZVY } = await import(`./assets/zajimavosti.js${v}`);
+      for (const k of Object.keys(ZAJIMAVOSTI)) if (!NAZVY[k] || ZAJIMAVOSTI[k].length < 5) chyby.push(`zajímavosti: skupina ${k}`);
+      if ((ZAJIMAVOSTI.cesko || []).length < 20) chyby.push('zajímavosti: Česko má mít aspoň 20');
       const [tvary, minulost, kvizMinulosti] = await Promise.all(['rekordy_tvary', 'dejiny_staty', 'dejiny_kviz'].map((s) => fetch(`data/${s}.json${v}`).then((r) => r.json())));
       if (tvary.features.length < 12) chyby.push('rekordy_tvary.json: málo tvarů');
       if (!minulost.staty.CZE?.some((r) => r?.[0]?.[0] === 'Československo')) chyby.push('dejiny_staty.json: Česko bez Československa');

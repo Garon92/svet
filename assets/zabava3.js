@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=48f32938';
-import { mluv } from './hlas.js?v=48f32938';
-import { oslava, zvuk } from './efekty.js?v=48f32938';
+import { h } from './dom.js?v=a4970165';
+import { mluv } from './hlas.js?v=a4970165';
+import { oslava, zvuk } from './efekty.js?v=a4970165';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
