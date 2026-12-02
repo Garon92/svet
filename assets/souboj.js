@@ -10,13 +10,13 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=564756de';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=564756de';
-import { oslava, zvuk } from './efekty.js?v=564756de';
-import { pozdravStatu } from './pozdravy.js?v=564756de';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=564756de';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=564756de';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=564756de';
+import { h, nastavSbaleni } from './dom.js?v=65d7ff42';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=65d7ff42';
+import { oslava, zvuk } from './efekty.js?v=65d7ff42';
+import { pozdravStatu } from './pozdravy.js?v=65d7ff42';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=65d7ff42';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=65d7ff42';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=65d7ff42';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -1222,6 +1222,7 @@ export class Souboj {
       features.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [bod, o.cil] } });
       features.push({ type: 'Feature', properties: { druh: ok ? 'klik-ok' : 'klik' }, geometry: { type: 'Point', coordinates: bod } });
       const km = cislo.format(Math.round(vzdalenost(bod, o.cil)));
+      o.fakt ||= o.vysvetleni;
       o.vysvetleni = `${ok ? `Jen ${km} km od cíle.` : `Vedle o ${km} km.`} ${o.vysvetleni}`;
     }
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features });
@@ -1258,7 +1259,11 @@ export class Souboj {
       zapis(KLIC_CHYBY, vse);
     } else {
       // Co se dřív nepovedlo a teď ano, se už opakovat nemusí.
-      this.zapomenChybu(zaznam);
+      const zeChyby = this.zapomenChybu(zaznam) || !!this.utok.opakovani;
+      // Co ses dnes dozvěděl/a (E007): fakta ze správných odpovědí – u otázek na mapě bez vzdálenosti od cíle.
+      const fakt = (o.fakt || o.vysvetleni || '').trim();
+      hra.nauceno ||= [];
+      if (fakt && hra.nauceno.length < 40 && !hra.nauceno.some((n) => n.fakt === fakt)) hra.nauceno.push({ fakt, kdo: kdo.jmeno, zeChyby });
     }
   }
 
@@ -1266,9 +1271,10 @@ export class Souboj {
     const vse = cti(KLIC_CHYBY, {});
     const seznam = vse[this.hra.mapa] || [];
     const zbyva = seznam.filter((x) => x.id !== zaznam.id || x.druh !== zaznam.druh);
-    if (zbyva.length === seznam.length) return;
+    if (zbyva.length === seznam.length) return false;
     vse[this.hra.mapa] = zbyva;
     zapis(KLIC_CHYBY, vse);
+    return true;
   }
 
   // Druh otázky, který se u tohohle území minule nepovedl (aby se vrátil v jiném tahu).
@@ -1511,9 +1517,17 @@ export class Souboj {
     const radkyDruhu = (p) => Object.entries(p.statistika).sort((a, b) => b[1][1] - a[1][1]).map(([druh, [ok, celkem]]) => h('span', {
       class: `souboj-druh-stat${ok === celkem ? ' vse' : ok / celkem < 0.5 ? ' slabe' : ''}`,
     }, `${NAZVY_DRUHU[druh] || druh} ${ok}/${celkem}`));
+    const nauceno = hra.nauceno || [];
+    const zlepseni = nauceno.filter((n) => n.zeChyby).slice(0, 5);
+    const nove = nauceno.filter((n) => !n.zeChyby).slice(-8);
+    const kdo = (n) => (lide.length > 1 ? `${n.kdo}: ` : '');
     return h('section', { class: 'souboj-shrnuti' },
       h('h3', {}, '📚 Co se dnes povedlo'),
       ...lide.map((p) => h('div', { class: 'souboj-druhy' }, lide.length > 1 ? h('strong', {}, `${p.avatar} ${p.jmeno}: `) : null, ...radkyDruhu(p))),
+      zlepseni.length ? h('div', { class: 'souboj-zlepseni' }, h('strong', {}, '🎉 Dřív to nešlo, dnes už ano:'),
+        h('ul', {}, ...zlepseni.map((n) => h('li', {}, kdo(n), n.fakt)))) : null,
+      nove.length ? h('details', { class: 'souboj-chyby souboj-nauceno' }, h('summary', {}, `🌟 Co ses dnes dozvěděl/a (${nove.length})`),
+        h('ul', {}, ...nove.map((n) => h('li', {}, kdo(n), n.fakt)))) : null,
       hra.chyby.length ? h('details', { class: 'souboj-chyby' }, h('summary', {}, `🔁 Na tohle se ještě podívej (${hra.chyby.length})`),
         h('ul', {}, ...hra.chyby.map((c) => h('li', {}, h('span', {}, c.text), ' ', h('strong', {}, `→ ${c.odpoved}`))))) : null,
       hra.chyby.length ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.karticky(0) }, '🃏 Zkusit si to vybavit (kartičky)')) : null);
