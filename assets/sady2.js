@@ -584,6 +584,28 @@ export const SADY2 = {
       ['Dub z aleje ve Skaličce', [17.7989, 49.5183], '🌳', 'Strom roku 2026 – dub letní v Olomouckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2026 · dub letní'],
     ],
   },
+  // ---- H042: letiště Česka a nejzajímavější letiště světa (písmena = kód letiště IATA)
+  letiste: {
+    nazev: 'Letiště', ikona: '✈️', barva: '#74c0fc', nadtitul: 'Letiště',
+    body: [
+      ['Letiště Václava Havla Praha', [14.26, 50.101], '✈️', 'Největší letiště v Česku – létá se odsud do desítek zemí Evropy, Asie i Afriky. Nese jméno prezidenta Václava Havla.', 'Letiště Václava Havla Praha', 'Česko · kód PRG'],
+      ['Letiště Brno-Tuřany', [16.694, 49.151], '🛫', 'Druhé největší letiště v Česku – létá se odsud hlavně k moři do Egypta, Turecka nebo Řecka.', 'Letiště Brno-Tuřany', 'Česko · kód BRQ'],
+      ['Letiště Leoše Janáčka Ostrava', [18.111, 49.696], '🛬', 'Letiště v Mošnově u Ostravy nese jméno skladatele Leoše Janáčka, který se narodil nedaleko v Hukvaldech.', 'Letiště Leoše Janáčka Ostrava', 'Česko · kód OSR'],
+      ['Letiště Pardubice', [15.739, 50.013], '🛩️', 'Letiště, které používají dovolenková i vojenská letadla – cvičí se tu i piloti armády.', 'Letiště Pardubice', 'Česko · kód PED'],
+      ['Letiště Karlovy Vary', [12.913, 50.203], '🛩️', 'Malé letiště u lázní – přilétají sem i hosté, kteří jedou do Karlových Varů na léčení.', 'Letiště Karlovy Vary', 'Česko · kód KLV'],
+      ['Letiště Atlanta', [-84.428, 33.641], '🏆', 'Nejrušnější letiště světa – ročně jím projde přes 100 milionů cestujících, asi desetkrát víc, než má Česko obyvatel.', 'Mezinárodní letiště Hartsfield-Jackson Atlanta', 'USA · kód ATL'],
+      ['Letiště Dubaj', [55.366, 25.253], '🌍', 'Letiště s nejvíc cestujícími z ciziny na světě – lidé tu přestupují mezi Evropou, Asií, Afrikou a Austrálií.', 'Mezinárodní letiště Dubaj', 'Spojené arabské emiráty · kód DXB'],
+      ['Letiště Singapur-Changi', [103.989, 1.364], '💦', 'U letiště padá ze skleněné střechy obří vodopád do zahrady s pralesem – nejvyšší vodopád v budově na světě.', 'Letiště Singapur-Changi', 'Singapur · kód SIN'],
+      ['Letiště Kansai', [135.244, 34.434], '🏝️', 'Letiště postavené na umělém ostrově v moři u Ósaky – ostrov pomalu klesá, a tak ho musí zpevňovat.', 'Mezinárodní letiště Kansai', 'Japonsko · kód KIX'],
+      ['Letiště Lukla', [86.729, 27.687], '🏔️', 'Brána k Mount Everestu – krátká přistávací dráha v horách vede do kopce a končí skálou. Patří k nejnáročnějším letištím na světě.', 'Letiště Tenzinga a Hillaryho', 'Nepál · kód LUA'],
+      ['Letiště Barra', [-7.443, 57.023], '🏖️', 'Ve Skotsku se tu přistává přímo na pláži – kdy se může létat, určuje příliv a odliv.', 'Letiště Barra', 'Spojené království · kód BRR'],
+      ['Letiště Gibraltar', [-5.347, 36.151], '🚶', 'Přes přistávací dráhu vede cesta pro chodce – když přilétá letadlo, musí lidé počkat u závory jako u železničního přejezdu.', 'Mezinárodní letiště Gibraltar', 'Gibraltar · kód GIB'],
+      ['Letiště Saba', [-63.22, 17.645], '📏', 'Nejkratší přistávací dráha pro pravidelné lety na světě – asi 400 metrů a na obou koncích útes nad mořem. Velká letadla sem nemohou.', null, 'Karibik (Nizozemsko) · kód SAB'],
+      ['Letiště Daocheng Yading', [100.053, 29.323], '⛰️', 'Nejvýše položené letiště na světě – leží 4 411 metrů nad mořem, skoro třikrát výš než Sněžka.', null, 'Čína · kód DCY'],
+      ['Letiště Madeira', [-16.778, 32.698], '🌊', 'Část přistávací dráhy stojí na 180 sloupech nad pobřežím – mezi hory a moře by se jinak nevešla. Nese jméno fotbalisty Cristiana Ronalda.', 'Letiště Madeira', 'Portugalsko · kód FNC'],
+      ['Letiště Heathrow', [-0.454, 51.47], '🛬', 'Nejrušnější letiště v Evropě – denně tu přistane a odstartuje přes tisíc letadel.', 'Letiště Heathrow', 'Londýn · kód LHR'],
+    ],
+  },
   // ---- G037: lesy a pralesy světa i Česka
   lesy: {
     nazev: 'Lesy a pralesy', ikona: '🌳', barva: '#2f9e44', nadtitul: 'Les a prales',
