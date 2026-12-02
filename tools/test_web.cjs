@@ -1228,6 +1228,37 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     }));
     ocekavej(siluety.seznam >= 8 && siluety.karta && /PhyloPic/.test(siluety.autor), `siluety dinosaurů v seznamu a v kartě s autorem (${JSON.stringify(siluety)})`);
     await page.evaluate(() => document.querySelector('#info:not([hidden]) .zavrit')?.click());
+    // Přehrát pohyb pevnin (I087): začne od 250 mil. let a po chvíli přejde na 200; Zastavit přehrávání ukončí.
+    const eraPred = await page.evaluate(() => window.globus.pravek.era.ma);
+    await page.evaluate(() => document.querySelector('#pravek-panel .pravek-prehrat').click());
+    await cekejNa(page, 'přehrávání pevnin – druhá doba', () => window.globus.pravek.era.ma === 200, null, 15_000);
+    const prehrani = await page.evaluate(() => {
+      const tl = document.querySelector('#pravek-panel .pravek-prehrat');
+      const r = { text: tl?.textContent, stisknuto: tl?.getAttribute('aria-pressed') };
+      tl?.click();
+      r.zastaveno = !window.globus.pravek.prehravani && /Přehrát/.test(document.querySelector('#pravek-panel .pravek-prehrat')?.textContent || '');
+      return r;
+    });
+    await page.waitForTimeout(2500);
+    const eraPo = await page.evaluate(() => window.globus.pravek.era.ma);
+    await page.evaluate((ma) => window.globus.pravek.ukaz(ma), eraPred);
+    // Po přehrání jde dinosaurus dál otevřít (karta se ukáže do 3 s).
+    const dinoPo = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const jeDino = (x) => x.properties.ikona !== '☄️';
+      const cil = window.globus.pravek.dino.find(jeDino);
+      m.jumpTo({ center: cil.geometry.coordinates, zoom: 3 });
+      for (let i = 0; i < 150 && !m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).some(jeDino); i++) await new Promise((r) => setTimeout(r, 100));
+      const f = m.queryRenderedFeatures({ layers: ['pravek-dino-ikony'] }).find(jeDino);
+      if (!f) return 'bez ikony';
+      window.globus.pravek.klik({ point: m.project(f.geometry.coordinates) });
+      for (let i = 0; i < 30 && !document.querySelector('#info:not([hidden]) h2'); i++) await new Promise((r) => setTimeout(r, 100));
+      const h2 = document.querySelector('#info:not([hidden]) h2')?.textContent || 'bez karty';
+      document.querySelector('#info:not([hidden]) .zavrit')?.click();
+      return h2;
+    });
+    ocekavej(dinoPo !== 'bez karty' && dinoPo !== 'bez ikony', `po přehrání pevnin jde otevřít dinosaura (${dinoPo})`);
+    ocekavej(/Zastavit/.test(prehrani.text || '') && prehrani.stisknuto === 'true' && prehrani.zastaveno && eraPo === 200, `přehrání pohybu pevnin (${JSON.stringify({ ...prehrani, eraPo })})`);
     await page.evaluate(() => document.querySelector('#pravek-panel .tlacitko-sbalit').click());
     ocekavej(await page.evaluate(() => document.querySelector('#pravek-panel').classList.contains('sbaleny') && document.querySelector('#pravek-panel').getBoundingClientRect().height < 120), 'panel pravěku jde schovat na jeden řádek');
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .tlacitko-sipka')].find((x) => x.getAttribute('aria-label') === 'Dřív').click());

@@ -1,8 +1,8 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=98e150d0';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=98e150d0';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=9e4021c5';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=9e4021c5';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -58,6 +58,7 @@ export class Pravek {
 
   zavri() {
     if (!this.otevreno) return;
+    this.zastavPrehravani();
     this.otevreno = false;
     this.panel.hidden = true;
     nastavSbaleni(this.panel, false);
@@ -68,7 +69,38 @@ export class Pravek {
     this.api.obnov();
   }
 
-  async ukaz(ma) {
+  // Přehrát pohyb pevnin (I087): od Pangey po dnešek po krocích, značka Česka se posouvá s pevninami.
+  prehraj() {
+    if (this.prehravani) {
+      this.zastavPrehravani();
+      this.vykresli();
+      return;
+    }
+    let i = 0;
+    const generace = (this.prehravani = (this.cisloPrehravani || 0) + 1);
+    this.cisloPrehravani = generace;
+    const krok = async () => {
+      if (this.prehravani !== generace || !this.otevreno) return;
+      await this.ukaz(ERY_PRAVEK[i].ma, true);
+      i += 1;
+      if (this.prehravani !== generace) return;
+      if (i < ERY_PRAVEK.length) this.casovacPrehravani = setTimeout(krok, 2200);
+      else {
+        this.prehravani = null;
+        this.vykresli();
+        this.zprava.textContent = 'Pevniny se posouvají pořád – o pár centimetrů za rok, asi tak rychle, jako ti rostou nehty.';
+      }
+    };
+    krok();
+  }
+
+  zastavPrehravani() {
+    clearTimeout(this.casovacPrehravani);
+    this.prehravani = null;
+  }
+
+  async ukaz(ma, zPrehravani = false) {
+    if (!zPrehravani) this.zastavPrehravani();
     const era = ERY_PRAVEK.find((e) => e.ma === ma) || ERY_PRAVEK[0];
     this.era = era;
     this.api.onEra?.(era.ma);
@@ -138,6 +170,8 @@ export class Pravek {
       h('div', { class: 'dejiny-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY_PRAVEK[i - 1].ma) }, '◀ Dřív'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.kdeCesko() }, '📍 Kde bylo Česko?'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni pravek-prehrat', 'aria-pressed': String(!!this.prehravani), onclick: () => this.prehraj() },
+          this.prehravani ? '⏸ Zastavit' : '▶ Přehrát pohyb pevnin'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY_PRAVEK.length - 1, onclick: () => this.ukaz(ERY_PRAVEK[i + 1].ma) }, 'Později ▶')),
       h('p', { class: 'dejiny-zdroj' }, 'Pevniny: GPlates, model Müller a kol. 2019 (EarthByte, CC BY 4.0) – podle toho, co dnes víme o pohybu zemských desek.')].filter(Boolean));
   }
