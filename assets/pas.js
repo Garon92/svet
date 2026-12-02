@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=2df34293';
+import { h } from './dom.js?v=6f4fb588';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {

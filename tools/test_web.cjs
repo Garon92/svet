@@ -4291,6 +4291,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && !/Dřívější jméno/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'slavná osobnost v kartě Islandu se neukáže', () => !document.querySelector('#info .fakta')?.textContent.includes('Slavná osobnost'), null, 10_000);
       await cekejNa(page, 'kurz islandské koruny v kartě', () => /islandská koruna: 100 ≈ [\d,]+ Kč/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      // Razítko „buch“: otiskne se s vlajkou a jménem a samo zmizí.
+      const buch = await page.evaluate(async () => {
+        const el = window.globus.razitkoBuch('JPN');
+        const r = { je: !!document.querySelector('.razitko-buch img'), jmeno: el?.textContent || '' };
+        await new Promise((ok) => setTimeout(ok, 2200));
+        r.pryc = !document.querySelector('.razitko-buch');
+        return r;
+      });
+      ocekavej(buch.je && /Japonsko/.test(buch.jmeno) && buch.pryc, `razítko buch (${JSON.stringify(buch)})`);
       // Slavná osobnost v kartě Rakouska.
       await page.evaluate(() => window.globus.ukazStat('AUT'));
       await cekejNa(page, 'slavná osobnost v kartě', () => /Slavná osobnost\s*⭐ Wolfgang Amadeus Mozart/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
