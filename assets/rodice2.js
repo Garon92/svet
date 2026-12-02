@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=d49c01d7';
-import { mluv } from './hlas.js?v=d49c01d7';
-import { oslava, zvuk } from './efekty.js?v=d49c01d7';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=d49c01d7';
+import { h } from './dom.js?v=fb751315';
+import { mluv } from './hlas.js?v=fb751315';
+import { oslava, zvuk } from './efekty.js?v=fb751315';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=fb751315';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -132,10 +132,19 @@ export function pokrokTydne() {
   }
   return out;
 }
+// Předvolby cílů (J015) – jedním klepnutím, pak jde každé číslo ještě upravit.
+const PREDVOLBY_CILU = [['🐣 Lehký týden', { staty: 3, otazky: 30, lekce: 1, minuty: 60 }], ['🚀 Pilný týden', { staty: 10, otazky: 100, lekce: 3, minuty: 150 }],
+  ['✖ Bez cílů', {}]];
 export function sekceCile() {
   const c = cti(KLIC_CILE, {});
   const pokrok = pokrokTydne();
-  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎯 Cíle na týden'),
+  const sekce = h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎯 Cíle na týden'),
+    h('div', { class: 'stitky cile-predvolby' }, ...PREDVOLBY_CILU.map(([nazev, cile]) => h('button', {
+      type: 'button', class: 'stitek', onclick: () => {
+        zapis(KLIC_CILE, cile);
+        sekce.replaceWith(sekceCile());
+      },
+    }, nazev))),
     ...Object.entries(CILE).map(([k, [ik, text]]) => {
       const pole = h('input', { type: 'number', min: 0, max: 500, value: c[k] || '', placeholder: '–', class: 'tema-vyber cil-pole', 'aria-label': `Cíl: ${text}` });
       pole.addEventListener('change', () => { const cc = cti(KLIC_CILE, {}); cc[k] = Number(pole.value) || 0; zapis(KLIC_CILE, cc); });
@@ -144,6 +153,7 @@ export function sekceCile() {
         hotovo != null ? h('span', { class: 'cil-pokrok' }, h('span', { style: `width:${hotovo}%` })) : null,
         hotovo != null ? h('small', {}, ` ${pokrok[k] || 0}/${c[k]}${hotovo >= 100 ? ' ✅' : ''}`) : null);
     }));
+  return sekce;
 }
 const KLIC_ODMENA = 'globus-odmena';
 export function sekceOdmena(pocetOdznaku) {
