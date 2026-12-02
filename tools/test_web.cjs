@@ -2922,7 +2922,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/od domova/.test(fakta) && /zapadne v/.test(fakta), 'karta státu: od domova a Slunce dnes');
       // Karta místa (město v Česku): od domova vzdušnou čarou a odkaz na výlet.
       await page.evaluate(() => window.globus.ukazMistoKarta({ name: 'Praha', typ: 'cz_mesto', pop: 1300000, kraj: 'Praha' }, [14.42, 50.09]));
-      await cekejNa(page, 'karta místa: od domova', () => /Od domova\s*1[89]\d km/.test(document.querySelector('#info .fakta')?.textContent || ''));
+      await cekejNa(page, 'karta místa: od domova', () => /Od domova\s*1[89]\d\s*km/.test(document.querySelector('#info .fakta')?.textContent || ''));
       await page.evaluate((id) => { window.globus.denik.smaz(id); document.querySelector('#info .info-ovladani .zavrit')?.click(); }, domovId);
     }
 
