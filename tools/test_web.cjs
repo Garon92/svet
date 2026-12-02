@@ -4845,6 +4845,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const vse = Object.entries(chybi).filter(([, v]) => v.length);
       ocekavej(!vse.length, `tlačítka a pole bez názvu pro čtečku: ${JSON.stringify(Object.fromEntries(vse))}`);
       await cekejNaKlid(page);
+      // Partnerská města (G028): karta Plzně ukáže partnery z Wikidat, Řezno má kartu se státem a „← Zpět“ vrátí Plzeň.
+      await page.evaluate(() => window.globus.ukazMisto({ name: 'Plzeň', typ: 'cz_kraj_mesto', wiki: 'Plzeň' }, [13.378, 49.747]));
+      await cekejNa(page, 'partnerská města Plzně', () => document.querySelectorAll('#info .partneri .stitek').length >= 5);
+      const partneri = await page.evaluate(() => {
+        const r = { pocet: document.querySelectorAll('#info .partneri .stitek').length, text: document.querySelector('#info .partneri .poznamka')?.textContent || '' };
+        [...document.querySelectorAll('#info .partneri .stitek')].find((b) => b.textContent.trim() === 'Řezno')?.click();
+        return r;
+      });
+      await cekejNa(page, 'karta Řezna', () => /Řezno/.test(document.querySelector('#info h2')?.textContent || ''));
+      const rezno = await page.evaluate(() => ({ druh: document.querySelector('#info .nadtitul')?.textContent, stat: /Německo/.test(document.getElementById('info').textContent) }));
+      await page.evaluate(() => document.querySelector('#info .karta-zpet')?.click());
+      await cekejNa(page, 'zpět na Plzeň', () => /Plzeň/.test(document.querySelector('#info h2')?.textContent || ''));
+      ocekavej(partneri.pocet >= 5 && /^Plzeň má \d+ partnerských měst v \d+ zemích/.test(partneri.text) && rezno.druh === 'Partnerské město' && rezno.stat,
+        `partnerská města (${JSON.stringify({ ...partneri, ...rezno })})`);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
     }
 
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');

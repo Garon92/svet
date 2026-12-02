@@ -690,6 +690,8 @@ python3 tools/build_kraje_obsah.py                                       # co v 
 - Siluety dinosaurů: `tools/build_dino_ikony.py` → `data/dino/<číslo>.png` a `data/dino/ikony.json` (autor a licence)
   z [PhyloPic](https://www.phylopic.org/) – bere obrázky s licencí CC0 / Public Domain, jinak CC BY; když PhyloPic rod
   nemá, vezme příbuzný (Burianosaurus → Rhabdodon). Výběr se pamatuje v `tools/phylopic.json`.
+- Partnerská města 200 největších obcí: `tools/build_partneri_obci.py` → `data/partneri_obci.json` (Wikidata P190, CC0;
+  bez partnerství, která skončila; u partnera české jméno, stát, poloha a článek na Wikipedii).
 - Obce pro hledání: `tools/build_obce.py` → `data/cesko_obce.json` (všechny obce Česka s okresem, počtem obyvatel a článkem
   na Wikipedii; kraj podle polohy) a `data/cesko_casti.json` (části obcí a městské části) z Wikidat (CC0), mezipaměť
   `tools/wikidata_obce.json.gz`.
