@@ -557,6 +557,19 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Pro rodiče:** přehled posledních 30 dní jako tabulka CSV (se středníky pro český Excel) a diplom za 30 dní k tisku.
 - **Drobnosti:** ostřejší fotky na iPadu, v Pravěké Zemi názvy období u tlačítek, fakta k prosinci 2026 (Sagrada
   Família 172,5 m, první komáři na Islandu).
+- **Na Vánoce:** Adventní kalendář na glóbu – každý prosincový den jedno okénko s vánočním zvykem jedné země (od českého
+  kapra přes islandské skřítky po Betlém), glóbus tam přiletí.
+- **Karty:** znak kraje v kartě kraje, v kartě státu slavná stavba (Eiffelova věž, pyramidy…) a rozbalovací seznam
+  památek UNESCO; u fotek z Wikimedia Commons autor a licence.
+- **Nové vrstvy a okna:** Co se kde v Česku pěstuje a chová (Haná, chmel u Žatce, kapři na Třeboňsku, kladrubští koně),
+  Co žije v hlubinách moře (od tučňáka v 535 m po rybky v 8 300 m) a 12 nových vynálezů (Kaplanova turbína, polarografie,
+  televize, LEGO, internet, mobil…).
+- **Kvízy a lekce:** Jak se zdraví ve světě? (pozdrav → jazyk), Kam letí letadlo? (světové strany a vzdálenosti od Prahy
+  nebo od domova) a lekce Jak vzniká mapa (od snímku z družice k mapě, lekce sama přepíná podklad).
+- **Objevuj a přístupnost:** skupiny mají své barvy, vysoký kontrast zesílí i hranice a popisky na glóbu.
+- **Data:** okresy doplněné u obcí, které je ve Wikidatech neměly, a test, který hlídá data Česka.
+- **Pro celou rodinu:** Kolo úkolů (roztočit a splnit zeměpisný úkol), v rodinném kvízu 👶 ×2 – mladší hráč dostane
+  dvojnásobek bodů, a tematická mapa Kde už je zítra? (na Silvestra ukáže, kde už slaví Nový rok).
 
 ## Mapy ke stažení
 
