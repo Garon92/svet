@@ -1,7 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { ROZHLEDNY } from './rozhledny-data.js?v=74705eb4';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=8d694dc3';
+import { ROZHLEDNY } from './rozhledny-data.js?v=8d694dc3';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -606,6 +607,8 @@ export const SADY2 = {
       ['Letiště Daocheng Yading', [100.053, 29.323], '⛰️', 'Nejvýše položené letiště na světě – leží 4 411 metrů nad mořem, skoro třikrát výš než Sněžka.', null, 'Čína · kód DCY'],
       ['Letiště Madeira', [-16.778, 32.698], '🌊', 'Část přistávací dráhy stojí na 180 sloupech nad pobřežím – mezi hory a moře by se jinak nevešla. Nese jméno fotbalisty Cristiana Ronalda.', 'Letiště Madeira', 'Portugalsko · kód FNC'],
       ['Letiště Heathrow', [-0.454, 51.47], '🛬', 'Nejrušnější letiště v Evropě – denně tu přistane a odstartuje přes tisíc letadel.', 'Letiště Heathrow', 'Londýn · kód LHR'],
+      // Nejrušnější letiště světa s kódem (G057) – vytváří tools/build_letiste.py.
+      ...NEJRUSNEJSI_LETISTE,
     ],
   },
   // ---- H018: rozhledny Česka – 100 nejznámějších z Wikidat (vytváří tools/build_rozhledny.py)

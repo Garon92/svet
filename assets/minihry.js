@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=74705eb4';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=74705eb4';
-import { oslava, zvuk } from './efekty.js?v=74705eb4';
+import { h } from './dom.js?v=8d694dc3';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=8d694dc3';
+import { oslava, zvuk } from './efekty.js?v=8d694dc3';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -120,6 +120,19 @@ const VLASTNOSTI = [
   ['obyvatel', 'má víc obyvatel', (s) => s.obyvatel, (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`],
   ['hora', 'má vyšší nejvyšší horu', (s) => s.vrchol?.vyska, (v) => `${cislo.format(v)} m`],
 ];
+// Kde je tepleji (E040): průměrná teplota měsíce v hlavním městě (podnebí 2001–2025) a proč – polokoule, rovník.
+const MESICE_V = ['v lednu', 'v únoru', 'v březnu', 'v dubnu', 'v květnu', 'v červnu', 'v červenci', 'v srpnu', 'v září', 'v říjnu', 'v listopadu', 'v prosinci'];
+const stupne = (v) => `${String(Math.round(v * 10) / 10).replace('.', ',').replace('-', '−')} °C`;
+export function procTepleji(tepleji, chladneji, mesic) {
+  const leto = [10, 11, 0, 1].includes(mesic); // listopad až únor: na jihu léto
+  const zima = [4, 5, 6, 7].includes(mesic); // květen až srpen: na jihu zima
+  if (tepleji.lat < 0 && chladneji.lat > 0 && leto) return `${tepleji.name} leží na jižní polokouli – tam je teď léto.`;
+  if (tepleji.lat > 0 && chladneji.lat < 0 && zima) return `${chladneji.name} leží na jižní polokouli – tam je teď zima.`;
+  if (Math.abs(tepleji.lat) < 15) return `${tepleji.name} leží blízko rovníku – tam je teplo celý rok.`;
+  if (Math.abs(chladneji.lat) > Math.abs(tepleji.lat) + 8) return `${chladneji.name} leží dál od rovníku, blíž k pólu.`;
+  return 'Rozhoduje i moře a hory – vysoko v horách bývá chladněji.';
+}
+
 export async function vysNiz({ info, data }) {
   const g = ++generace;
   const pool = staty(info, 2e6).filter((s) => s.rozloha && s.vrchol?.vyska);
@@ -128,6 +141,11 @@ export async function vysNiz({ info, data }) {
   try {
     mesta = ((await data?.('mesta.json'))?.features || []).map((f) => f.properties).filter((p) => p.pop >= 1e6 && info[p.id]);
   } catch { /* bez měst jen státy */ }
+  let podnebi = [];
+  try {
+    podnebi = ((await data?.('podnebi.json'))?.mesta || []).filter((m) => info[m.s] && Array.isArray(m.t) && Array.isArray(m.b));
+  } catch { /* bez podnebí bez kola o teplotě */ }
+  const mesic = new Date().getMonth();
   if (g !== generace) return;
   let serie = 0;
   let nejlepsi = Number((() => { try { return localStorage.getItem('globus-vysniz'); } catch { return 0; } })()) || 0;
@@ -136,7 +154,8 @@ export async function vysNiz({ info, data }) {
     let otazka;
     let polozky;
     let text;
-    if (mesta.length > 10 && Math.random() < 0.35) {
+    const los = Math.random();
+    if (mesta.length > 10 && los < 0.35) {
       // Dvě města, která se liší aspoň o desetinu – ať je odpověď jasná.
       let a;
       let b;
@@ -145,6 +164,15 @@ export async function vysNiz({ info, data }) {
       otazka = 'má víc obyvatel (i s okolím)';
       text = (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`;
       polozky = [a, b].map((m) => ({ id: `m${m.mid}`, name: m.name, maly: info[m.id].name, iso2: info[m.id].iso2, hodnota: m.pop }));
+    } else if (podnebi.length > 10 && los < 0.6) {
+      // Dvě hlavní města, jejichž průměrná teplota v tomto měsíci se liší aspoň o 4 °C.
+      let a;
+      let b;
+      do { [a, b] = zamichej(podnebi).slice(0, 2); } while (Math.abs(a.t[mesic] - b.t[mesic]) < 4);
+      vl = 'teplo';
+      otazka = `je ${MESICE_V[mesic]} průměrně tepleji`;
+      text = stupne;
+      polozky = [a, b].map((m) => ({ id: `t${m.s}`, name: m.n, maly: info[m.s].name, iso2: info[m.s].iso2, hodnota: m.t[mesic], lat: m.b[1] }));
     } else {
       const [vlastnost, ot, hodnota, txt] = nahodne(VLASTNOSTI);
       let [a, b] = zamichej(pool).slice(0, 2);
@@ -165,22 +193,24 @@ export async function vysNiz({ info, data }) {
           el.append(h('small', {}, text(y.hodnota)));
           el.classList.add(y.hodnota >= (y === a ? b : a).hodnota ? 'spravne' : 'spatne');
         }
+        // U teploty i proč (polokoule, rovník) – a o chvilku déle na přečtení.
+        const proc = vl === 'teplo' ? ` ${procTepleji(a.hodnota >= b.hodnota ? a : b, a.hodnota >= b.hodnota ? b : a, mesic)}` : '';
         if (ok) {
           serie += 1;
           zvuk('ok');
           if (serie > nejlepsi) { nejlepsi = serie; try { localStorage.setItem('globus-vysniz', String(nejlepsi)); } catch { /* nic */ } }
-          zprava.textContent = `✅ Správně! Série: ${serie}`;
-          dalsiKolo(g, kolo, 1600);
+          zprava.textContent = `✅ Správně! Série: ${serie}.${proc}`;
+          dalsiKolo(g, kolo, proc ? 3600 : 1600);
         } else {
           zvuk('chyba');
-          zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}. `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, 'Znovu'));
+          zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}.${proc} `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, 'Znovu'));
           if (serie >= 5) oslava();
           serie = 0;
         }
       },
     }, vlajka(x), h('strong', {}, x.name), x.maly ? h('small', { class: 'minihra-maly' }, x.maly) : null);
-    const ktery = vl === 'mesto' ? 'Které město' : 'Který stát';
-    obrazovka('⬆️ Výš nebo níž?', `Který stát je větší, lidnatější, má vyšší horu – a které město má víc lidí? Kolik správně za sebou dáš? (rekord ${nejlepsi})`,
+    const ktery = vl === 'mesto' ? 'Které město' : vl === 'teplo' ? 'Ve kterém městě' : 'Který stát';
+    obrazovka('⬆️ Výš nebo níž?', `Který stát je větší, lidnatější, má vyšší horu – které město má víc lidí a kde je tepleji? Kolik správně za sebou dáš? (rekord ${nejlepsi})`,
       h('p', { class: 'minihra-otazka' }, `${ktery} ${otazka}?`), h('div', { class: 'minihra-dve' }, karta(a), h('span', { class: 'minihra-vs' }, 'nebo'), karta(b)), zprava);
     okno.dataset.vlastnost = vl;
   };

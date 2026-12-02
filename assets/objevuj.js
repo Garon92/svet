@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=74705eb4';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=74705eb4';
+import { h } from './dom.js?v=8d694dc3';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8d694dc3';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -205,7 +205,7 @@ export const OBJEVUJ = [
       ['🌍', 'Stát dne', 'Každý den jiný stát – co o něm víš?', 'statDne'],
       ['🔊', 'Zvuky zvířat', 'Poslechni si zvuk a hádej zvíře.', 'kvizZvuky'],
       ['📸', 'Hlavní města podle fotky', 'Poznáš město na fotce?', 'kvizMestaFoto'],
-      ['⬆️', 'Výš nebo níž?', 'Který stát je větší, lidnatější, má vyšší horu?', 'vysNiz'],
+      ['⬆️', 'Výš nebo níž?', 'Který stát je větší, lidnatější, má vyšší horu – a kde je tento měsíc tepleji?', 'vysNiz'],
       ['🕵️', 'Kdo jsem?', 'Hádej stát podle nápověd – čím dřív, tím víc bodů.', 'kdoJsem'],
       ['🔍', 'Kdo sem nepatří?', 'Tři státy mají něco společného – jeden ne. Najdi vetřelce!', 'kdoNepatri'],
       ['🧭', 'Co je dál na sever?', 'Které hlavní město je dál na sever, jih, východ nebo západ.', 'naSever'],

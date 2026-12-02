@@ -1757,6 +1757,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Nejrušnější letiště (G057): každé s kódem a počtem cestujících, žádné dvakrát (Atlanta je v ručním seznamu).
+    {
+      const t = fs.readFileSync('assets/letiste-data.js', 'utf8');
+      const radky = t.split('\n').filter((r) => r.startsWith('  ['));
+      const kody = radky.map((r) => /kód ([A-Z]{3})"\]/.exec(r)?.[1]);
+      ocekavej(radky.length >= 40 && kody.every(Boolean) && new Set(kody).size === kody.length && !kody.includes('ATL') && radky.every((r) => /milionů cestujících/.test(r)),
+        `nejrušnější letiště (${radky.length}, kódy ${kody.slice(0, 5).join(',')}…)`);
+    }
     // První výstupy (G031): slavné hory mají v datech rok a kdo první stál na vrcholu.
     {
       const vrcholy = JSON.parse(fs.readFileSync('data/priroda_popisky.json', 'utf8')).features.map((f) => f.properties).filter((p) => p.vrstva === 'vrchol');
@@ -4036,6 +4044,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(mesto.vl === 'mesto' && mesto.maly === 2 && /Které město/.test(mesto.otazka || '') && /Správně/.test(mesto.zprava), `výš nebo níž: města (${JSON.stringify(mesto)})`);
+      // Kolo o teplotě (E040, vynucené náhodou 0,45): dvě hlavní města, správně je to teplejší, ve zprávě i proč.
+      const teplo = await page.evaluate(async () => {
+        const data = window.globus.hry.api.data;
+        await Promise.all([data('mesta.json'), data('podnebi.json')]);
+        const puvodni = Math.random;
+        let prvni = true;
+        Math.random = () => { if (prvni) { prvni = false; return 0.45; } return puvodni(); };
+        try {
+          await window.globus.minihry.vysNiz({ info: window.globus.kviz.api.info(), data });
+        } finally {
+          Math.random = puvodni;
+        }
+        const d = document.getElementById('minihry');
+        const v = { vl: d.dataset.vlastnost, otazka: d.querySelector('.minihra-otazka')?.textContent };
+        [...d.querySelectorAll('.minihra-karta')].sort((a, b) => Number(b.dataset.hodnota) - Number(a.dataset.hodnota))[0].click();
+        v.zprava = d.querySelector('.kviz-zprava').textContent;
+        v.hodnoty = [...d.querySelectorAll('.minihra-karta small:last-child')].map((x) => x.textContent);
+        return v;
+      });
+      ocekavej(teplo.vl === 'teplo' && /Ve kterém městě je v \S+ průměrně tepleji/.test(teplo.otazka || '') && /Správně/.test(teplo.zprava) && teplo.zprava.length > 30
+        && teplo.hodnoty.every((x) => /°C/.test(x)), `výš nebo níž: kde je tepleji (${JSON.stringify(teplo)})`);
 
       // Kdo jsem?: jedna nápověda, špatná odpověď odkryje další (pak 5 b.), napoprvé 6 b.; po 5 kolech 29 z 30.
       await objevuj11('Kdo jsem?');
@@ -5382,7 +5411,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ['Přehrady a rybníky Česka', 'prehradyCesko', 'Přehrada nebo rybník', 'Přehrady a rybníky', 10], ['Zvířata Česka', 'zvirataCesko', 'Zvíře Česka', 'Zvířata Česka', 15],
         ['Slavné stavby světa', 'slavneStavby', 'Slavná stavba', 'Slavné stavby', 20], ['Muzea a vědecká centra pro děti', 'muzeaDeti', 'Muzeum pro děti', 'Muzea pro děti', 20],
         ['Panovníci Česka', 'panovnici', 'Dějiny Česka', 'Panovníci Česka', 14], ['Co se kde v Česku pěstuje', 'zemedelstvi', 'Zemědělství Česka', 'Co se kde pěstuje', 9],
-        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10], ['Lesy a pralesy', 'lesy', 'Les a prales', 'Lesy a pralesy', 12], ['Letiště', 'letiste', 'Letiště', 'Letiště', 16], ['Rozhledny Česka', 'rozhledny', 'Rozhledna', 'Rozhledny Česka', 100],
+        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10], ['Lesy a pralesy', 'lesy', 'Les a prales', 'Lesy a pralesy', 12], ['Letiště', 'letiste', 'Letiště', 'Letiště', 62], ['Rozhledny Česka', 'rozhledny', 'Rozhledna', 'Rozhledny Česka', 100],
         ['Lázně Česka', 'lazne', 'Lázně', 'Lázně Česka', 20], ['Technické památky Česka', 'technika', 'Technická památka', 'Technické památky Česka', 16],
         ['Co se vyrábí v Česku', 'vyroba', 'Vyrábí se v Česku', 'Co se vyrábí v Česku', 14], ['Stromy roku', 'stromy', 'Strom roku', 'Stromy roku', 26],
         ['Památky velkých měst', 'velkamesta', 'Památka města', 'Památky velkých měst', 19]]) {
