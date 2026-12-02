@@ -1450,6 +1450,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const klice = [...zdroj.slice(od, zdroj.indexOf('\n};', od)).matchAll(/^ {2}([a-zA-Z_]\w*): /gm)].map((m) => m[1]);
       const dvakrat = klice.filter((k, i) => klice.indexOf(k) !== i);
       ocekavej(klice.length > 150 && dvakrat.length === 0, `AKCE bez duplicitních klíčů (${klice.length} klíčů, dvakrát: ${dvakrat.join(', ')})`);
+      // Stejně tak seznamy poznámek u států (druhý klíč by tiše přepsal první – stalo se u Palau).
+      for (const nazev of ['POZNAMKY_HLAVNI', 'POZNAMKY_UZEMI']) {
+        const od2 = zdroj.indexOf(`const ${nazev} = {`);
+        const k2 = [...zdroj.slice(od2, zdroj.indexOf('\n};', od2)).matchAll(/^ {2}([A-Z]{3}): /gm)].map((m) => m[1]);
+        const dvakrat2 = k2.filter((k, i) => k2.indexOf(k) !== i);
+        ocekavej(k2.length > 3 && !dvakrat2.length, `${nazev} bez duplicitních klíčů (${k2.length}, dvakrát: ${dvakrat2.join(', ')})`);
+      }
     }
     const kontrola = await page.evaluate(async () => {
       const v = new URL(document.querySelector('script[type=module]').src).search;
@@ -4260,6 +4267,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(temata.pocet >= 19 && temata.bez.length === 0, `tematické mapy (${temata.pocet}, bez vysvětlivek: ${temata.bez.join(', ')})`);
 
+      // Sporná území a hlavní města (G070, G082): Tchaj-wan má neutrální poznámku, Palau poznámku k Ngerulmudu.
+      const sporne = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        window.globus.ukazStat('TWN');
+        for (let i = 0; i < 50 && !document.querySelector('#info:not([hidden]) .poznamka-uzemi'); i++) await cekej(100);
+        const tw = document.querySelector('#info .poznamka-uzemi')?.textContent || '';
+        window.globus.ukazStat('PLW');
+        for (let i = 0; i < 50 && !/Ngerulmud/.test(document.querySelector('#info:not([hidden])')?.textContent || ''); i++) await cekej(100);
+        return { tw: /uznává/.test(tw), palau: /Ngerulmud/.test(document.querySelector('#info')?.textContent || '') };
+      });
+      ocekavej(sporne.tw && sporne.palau, `sporná území a poznámky k hlavním městům (${JSON.stringify(sporne)})`);
       // Popisky tlačítek: každé viditelné tlačítko má text, aria-label nebo title.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await page.waitForSelector('#info:not([hidden]) .info-tlacitka', { timeout: 30_000 });
