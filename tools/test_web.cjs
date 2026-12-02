@@ -4017,6 +4017,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.reload(OTEVRI);
       await cekejNaGlobus(page);
       const druhe = await page.evaluate(() => ({ pas: localStorage.getItem('globus-pas'), cip: document.querySelector('.logo p')?.textContent, aktivni: JSON.parse(localStorage.getItem('globus-profily')).aktivni }));
+      // Přepnutí na jiné dítě s PINem (J008): zámek profilů zapnutý → místo přepnutí okno s PINem; Zpět nic nezmění.
+      const pinProfilu = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const puvodni = localStorage.getItem('globus-zamek');
+        localStorage.setItem('globus-zamek', JSON.stringify({ ...JSON.parse(puvodni || '{}'), pin: 'test', profily: true }));
+        for (let i = 0; i < 40 && !document.getElementById('profil-prepinac'); i += 1) await cekej(100);
+        document.getElementById('profil-prepinac')?.click();
+        await cekej(200);
+        [...document.querySelectorAll('#profil-volba .profil-volba')].find((b) => !b.classList.contains('aktivni'))?.click();
+        for (let i = 0; i < 40 && !document.querySelector('dialog.pin-dialog[open]'); i += 1) await cekej(100);
+        const pin = !!document.querySelector('dialog.pin-dialog[open]');
+        [...document.querySelectorAll('dialog.pin-dialog[open] button')].find((b) => /Zpět/.test(b.textContent))?.click();
+        await cekej(200);
+        if (puvodni == null) localStorage.removeItem('globus-zamek'); else localStorage.setItem('globus-zamek', puvodni);
+        return { pin, aktivni: JSON.parse(localStorage.getItem('globus-profily')).aktivni };
+      });
+      ocekavej(pinProfilu.pin && pinProfilu.aktivni === 'ptest', `profily dětí: přepnutí chráněné PINem (${JSON.stringify(pinProfilu)})`);
       await modul('rodice-zaklad.js');
       await page.evaluate(() => { const m = window.__m; m.prepniProfil('p1'); m.smazProfil('ptest'); localStorage.removeItem('globus-profily'); });
       await page.reload(OTEVRI);
