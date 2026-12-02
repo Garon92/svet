@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=08d162ae';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=08d162ae';
-import { oslava, zvuk } from './efekty.js?v=08d162ae';
+import { h, listovaniPrstem } from './dom.js?v=dc7e8ede';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=dc7e8ede';
+import { oslava, zvuk } from './efekty.js?v=dc7e8ede';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -235,6 +235,25 @@ export const LEKCE = [
       ['Které město v Česku je největší?', 'Praha', 'Brno', 'Ostrava'],
       ['Které je druhé největší město Česka?', 'Brno', 'Plzeň', 'Liberec'],
       ['Kde v Česku žije nejméně lidí na km²?', 'na Šumavě', 'v Praze', 'v Brně'],
+    ],
+  },
+  {
+    id: 'doprava-prumysl', ikona: '🚢', nazev: 'Doprava a průmysl', trida: '6. třída',
+    zastavky: [
+      { nadpis: 'Lodě s kontejnery', pohled: { center: [121.9, 30.9], zoom: 7 }, text: 'Většinu zboží na světě vozí obří lodě v kontejnerech – plechových bednách stejné velikosti. Největší kontejnerový přístav světa je Šanghaj v Číně, ročně jím projdou desítky milionů kontejnerů.' },
+      { nadpis: 'Průplavy zkracují cestu', pohled: { center: [32.35, 30.6], zoom: 6 }, text: 'Suezský průplav spojuje Středozemní a Rudé moře. Lodě z Evropy do Asie díky němu nemusí obeplouvat celou Afriku. Panamský průplav zase spojuje Atlantský a Tichý oceán.' },
+      { nadpis: 'Vlakem přes celé Rusko', pohled: { center: [100, 55], zoom: 2.6 }, text: 'Transsibiřská magistrála z Moskvy do Vladivostoku je nejdelší železnice světa – měří přes 9 000 km a vlak po ní jede asi týden.' },
+      { nadpis: 'Rychlovlaky', pohled: { center: [137.5, 35.5], zoom: 5.5 }, text: 'V Japonsku jezdí rychlovlaky šinkansen rychlostí až 320 km/h. Nejdelší síť rychlotratí na světě má Čína.' },
+      { nadpis: 'Letadla', pohled: { center: [-84.43, 33.64], zoom: 10 }, text: 'Nejrušnějším letištěm světa je Atlanta v USA – za rok tu projde přes sto milionů cestujících. Letadlem se vozí hlavně lidé a drahé nebo spěšné zboží.' },
+      { nadpis: 'Elektřina z vody', pohled: { center: [111.0, 30.82], zoom: 8 }, text: 'Největší elektrárna světa je přehrada Tři soutěsky na řece Jang-c’-ťiang v Číně. U nás vyrábějí nejvíc elektřiny jaderné elektrárny Temelín a Dukovany a uhelné elektrárny.' },
+      { nadpis: 'Průmysl v Česku', pohled: { center: [15.6, 50.0], zoom: 6.4 }, text: 'Česko je země aut: v Mladé Boleslavi vyrábí Škoda Auto, další velké automobilky jsou v Kolíně a v Nošovicích. Na Ostravsku se dřív těžilo hodně uhlí a vyrábělo železo a ocel.' },
+    ],
+    otazky: [
+      ['Čím se po světě převáží nejvíc zboží?', 'loděmi v kontejnerech', 'letadly', 'nákladními auty'],
+      ['Která dvě moře spojuje Suezský průplav?', 'Středozemní a Rudé', 'Černé a Baltské', 'Severní a Karibské'],
+      ['Kudy vede Transsibiřská magistrála?', 'z Moskvy do Vladivostoku', 'z Paříže do Madridu', 'z Pekingu do Šanghaje'],
+      ['Ve kterém městě vyrábí auta Škoda?', 'v Mladé Boleslavi', 'v Liberci', 'v Jihlavě'],
+      ['Ve které zemi je největší elektrárna světa?', 'v Číně', 'v USA', 'v Česku'],
     ],
   },
   {
@@ -902,6 +921,33 @@ export function znamka(spravne, z) {
   return p >= 0.9 ? 1 : p >= 0.75 ? 2 : p >= 0.5 ? 3 : p >= 0.3 ? 4 : 5;
 }
 
+// Mapa učiva (F001): lekce podle tematických okruhů RVP ZV – 1.–5. třída Člověk a jeho svět, 6.–9. třída Zeměpis.
+// Jedna lekce může patřit do víc okruhů. Test hlídá, že tu je každá lekce a žádné neznámé id.
+export const MAPA_UCIVA = [
+  ['Předškoláci', [
+    ['První krůčky s mapou', 'barvy-mapy zvirata-domov kde-bydlim kontinenty-mali'],
+  ]],
+  ['1.–5. třída · Člověk a jeho svět', [
+    ['Místo, kde žijeme', 'domov kde-bydlim plan strany buzola meritko globus cesko kraje reky hory mesta praha sousede-cr symboly chranene vyska znacky eu'],
+    ['Lidé kolem nás', 'obyvatele symboly eu sousede-cr'],
+    ['Lidé a čas', 'cas cestovani pravek-dinosauri evropa-cas'],
+    ['Rozmanitost přírody', 'vesmir-zeme vesmir obdobi voda zvirata-domov ochrana-prirody podnebi rostliny-pasy'],
+    ['Člověk a jeho zdraví', 'bezpecne znacky'],
+  ]],
+  ['6.–9. třída · Zeměpis', [
+    ['Mapy a práce s nimi', 'globus zkresleni meritko vyska skutecne-velikosti buzola'],
+    ['Přírodní obraz Země', 'vesmir hory-sopky pasy podnebi rostliny-pasy krajiny oceany voda-svet polarni cas'],
+    ['Regiony světa', 'svetadily evropa afrika asie amerika australie polarni'],
+    ['Společnost a hospodářství', 'lide pestovani doprava-prumysl hranice-staty eu evropa-cas'],
+    ['Životní prostředí', 'ochrana-prirody chranene'],
+    ['Česká republika', 'cesko kraje reky hory sousede-cr praha obyvatele'],
+    ['Venku a v terénu', 'strany buzola znacky plan vyska'],
+  ]],
+];
+
+// Číslo se správným tvarem slova: 1 zastávka, 3 zastávky, 6 zastávek.
+const tvar = (n, jeden, dva, pet) => `${n} ${n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet}`;
+
 // Pracovní list k lekci na tisk: co jsme se naučili, otázky k zaškrtnutí a místo na kreslení.
 export function htmlPracovnihoListu(l) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -1017,9 +1063,26 @@ export class Skola {
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
         h('span', { class: 'vyprava-text' },
           h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
-          h('small', {}, `${l.trida} · ${l.zastavky.length} zastávky a ${l.otazky.length} otázky`))))),
+          h('small', {}, `${l.trida} · ${tvar(l.zastavky.length, 'zastávka', 'zastávky', 'zastávek')} a ${tvar(l.otazky.length, 'otázka', 'otázky', 'otázek')}`))))),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni skola-mapa-uciva-tlacitko', onclick: () => this.mapaUciva() }, '📚 Mapa učiva podle RVP'),
       h('label', { class: 'skola-znamky-volba' }, h('input', { type: 'checkbox', checked: znamkyZapnute(), onchange: (e) => nastavZnamky(e.target.checked) }),
         ' Na konci lekce dát známku jako ve škole (1–5)'));
+  }
+
+  // Mapa učiva (F001): okruhy RVP a v nich lekce (s hvězdami, když už jsou hotové).
+  mapaUciva() {
+    this.uklid();
+    const podleId = Object.fromEntries(LEKCE.map((l) => [l.id, l]));
+    this.obrazovka(
+      h('p', { class: 'nadtitul' }, 'Škola'),
+      h('h2', {}, '📚 Mapa učiva'),
+      h('p', { class: 'vyprava-uvod' }, 'Lekce seřazené podle okruhů Rámcového vzdělávacího programu (RVP ZV). Jsou krátké – výuku doplňují, nenahrazují.'),
+      ...MAPA_UCIVA.map(([stupen, okruhy]) => h('section', { class: 'skola-mapa-stupen' }, h('h3', {}, stupen),
+        ...okruhy.map(([okruh, ids]) => h('div', { class: 'skola-mapa-okruh' }, h('p', {}, h('strong', {}, okruh)),
+          h('div', { class: 'stitky' }, ...ids.split(' ').map((id) => podleId[id]).filter(Boolean).map((l) => h('button', {
+            type: 'button', class: 'stitek', 'data-lekce': l.id, onclick: () => this.start(l),
+          }, `${l.ikona} ${l.nazev}${this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}` : ''}`))))))),
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, '← Všechny lekce')));
   }
 
   // Lekce podle id (z hledání): otevře Školu a rovnou lekci spustí.
@@ -1201,7 +1264,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=08d162ae'), import('./rodice-zaklad.js?v=08d162ae')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=dc7e8ede'), import('./rodice-zaklad.js?v=dc7e8ede')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

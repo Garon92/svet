@@ -2915,8 +2915,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
       await page.evaluate(() => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith('Cestovatelský pas')).click());
       await page.waitForSelector('dialog#pas[open]', { timeout: 30_000 });
+      // Na pomalém stroji (CI) se pas vykresluje chvíli – klepnout až na hotové tlačítko; nástroje se načítají z pěti modulů.
+      await cekejNa(page, 'Pro rodiče: tlačítko v pasu', () => [...document.querySelectorAll('#pas button')].some((b) => /Pro rodiče/.test(b.textContent)), null, 20_000);
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
-      await cekejNa(page, 'Pro rodiče: sekce nástrojů', () => document.querySelectorAll('#pas .rodice-sekce').length >= 6, null, 15_000);
+      await cekejNa(page, 'Pro rodiče: sekce nástrojů', () => document.querySelectorAll('#pas .rodice-sekce').length >= 6, null, 30_000);
       const prehled = await page.evaluate(() => ({ graf: document.querySelectorAll('#pas .tyden-sloupec').length, text: document.querySelector('#pas .tyden-cisla')?.textContent }));
       ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text) && /Francie/.test(prehled.text) && /Itálie/.test(prehled.text), `týdenní přehled i s novými státy (${JSON.stringify(prehled)})`);
 
@@ -4331,6 +4333,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return [...document.querySelectorAll('#skola .vyprava-karta strong')].map((x) => x.textContent).join('|');
       });
       ocekavej(['Světadíly pro nejmenší', 'Země a vesmír', 'Mapa a buzola', 'Podnebné pásy a počasí', 'Obyvatelé Česka', 'Jak vznikají hory a sopky'].every((n) => lekce3.includes(n)), 'škola: lekce třetí stovky');
+      const popisLekce = await page.evaluate(() => [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Doprava a průmysl/.test(b.textContent))?.querySelector('small')?.textContent || '');
+      ocekavej(lekce3.includes('Doprava a průmysl') && /7 zastávek a 5 otázek/.test(popisLekce), `škola: lekce Doprava a průmysl (${popisLekce})`);
       // Chybu zapíšeme přímo odpovědí v lekci „Mapa a buzola“.
       const chyba = await page.evaluate(async () => {
         const sk = window.globus.skola;
@@ -4371,6 +4375,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const hranice = [[5, 5], [4, 5], [3, 5], [2, 5], [1, 5], [0, 4]].map(([a, b]) => m.znamka(a, b)).join('');
         return { bez, text, hranice, vypnuto: localStorage.getItem('globus-skola-znamky') };
       });
+      // Mapa učiva (F001): každá lekce (kromě opakování) je aspoň v jednom okruhu, žádné neznámé id; klepnutí lekci spustí.
+      const mapaUciva = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/skola.js?v=${v}`);
+        const ids = new Set(m.LEKCE.map((l) => l.id));
+        const vMape = new Set(m.MAPA_UCIVA.flatMap(([, okruhy]) => okruhy.flatMap(([, x]) => x.split(' '))));
+        const chybi = [...ids].filter((id) => id !== 'opakovani' && !vMape.has(id));
+        const nezname = [...vMape].filter((id) => !ids.has(id));
+        const sk = window.globus.skola;
+        sk.seznam();
+        document.querySelector('#skola .skola-mapa-uciva-tlacitko').click();
+        const okruhu = document.querySelectorAll('#skola .skola-mapa-okruh').length;
+        document.querySelector('#skola .stitek[data-lekce="doprava-prumysl"]')?.click();
+        const nadpis = document.querySelector('#skola h2')?.textContent || '';
+        sk.seznam();
+        return { chybi, nezname, okruhu, nadpis };
+      });
+      ocekavej(!mapaUciva.chybi.length && !mapaUciva.nezname.length && mapaUciva.okruhu === 13 && /Lodě s kontejnery|Doprava a průmysl/.test(mapaUciva.nadpis),
+        `škola: mapa učiva podle RVP (${JSON.stringify(mapaUciva)})`);
       ocekavej(znamky.bez && /^2 chvalitebně/.test(znamky.text) && znamky.hranice === '123455' && znamky.vypnuto === null, `škola: známka jako ve škole (${JSON.stringify(znamky)})`);
       // Lekce o skutečných velikostech (F096): třetí zastávka ukáže obrys Grónska přesunutý do Afriky, seznam ho uklidí.
       const velikosti = await page.evaluate(async () => {
