@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=0bd0bd5f';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=0bd0bd5f';
-import { oslava, zvuk } from './efekty.js?v=0bd0bd5f';
-import { pozdravStatu } from './pozdravy.js?v=0bd0bd5f';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=0bd0bd5f';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=0bd0bd5f';
-import { zapnuto } from './pristupnost.js?v=0bd0bd5f';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=0bd0bd5f';
+import { h, nastavSbaleni } from './dom.js?v=89bae275';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=89bae275';
+import { oslava, zvuk } from './efekty.js?v=89bae275';
+import { pozdravStatu } from './pozdravy.js?v=89bae275';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=89bae275';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=89bae275';
+import { zapnuto } from './pristupnost.js?v=89bae275';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=89bae275';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -116,6 +116,15 @@ const MAX_ULOZENYCH = 3;
 const KLIC_CHYBY = 'globus-souboj-chyby';
 const KLIC_POKROK = 'globus-souboj-pokrok';
 const KLIC_TIPY = 'globus-souboj-tipy';
+const KLIC_NAVOD = 'globus-souboj-navod'; // ukázka pravidel už byla (E001)
+const navodVidel = () => { try { return localStorage.getItem(KLIC_NAVOD) === '1'; } catch { return true; } };
+const NAVOD = [
+  ['⚔️', 'Souboj o mapu', 'Hrajete o území na mapě. Kdo jich na konci získá nejvíc, vyhrává.'],
+  ['🏰', 'Hlavní město', 'Každý začíná ve svém hlavním městě. To má dva životy.'],
+  ['👆', 'Vyber souseda', 'Na tahu klepni na území, které sousedí s tvým – má žlutý okraj.'],
+  ['❓', 'Odpověz na otázku', 'Správná odpověď = území je tvoje. Cizí dobudeš, když odpovíš správně ty a obránce ne.'],
+  ['⭐', 'Body', 'Body jsou za území, za celé oblasti a hvězda za tři správné odpovědi v řadě. Hodně štěstí!'],
+];
 const OCHRANA_KOL = 2; // tolik prvních kol jsou hlavní města chráněná
 
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -285,6 +294,36 @@ export class Souboj {
     return this.ulozeneHry()[0] || null;
   }
 
+  // Ukázka pravidel (E001): pět obrázků s krátkým textem, samy se přepínají (asi půl minuty); jde listovat i přeskočit.
+  ukazNavod(hotovo) {
+    let i = 0;
+    let casovac = null;
+    const obsah = h('div', { class: 'souboj-navod', 'aria-live': 'polite' });
+    const ukaz = () => {
+      const [obr, nadpis, text] = NAVOD[i];
+      obsah.replaceChildren(h('div', { class: 'souboj-navod-obr', 'aria-hidden': 'true' }, obr), h('h3', {}, nadpis), h('p', {}, text),
+        h('p', { class: 'souboj-navod-tecky', 'aria-hidden': 'true' }, NAVOD.map((_, k) => (k === i ? '●' : '○')).join(' ')));
+      if (ctiNahlas()) mluv(`${nadpis}. ${text}`);
+    };
+    const konec = () => {
+      clearInterval(casovac);
+      try { localStorage.setItem(KLIC_NAVOD, '1'); } catch { /* soukromé okno */ }
+      ztlum();
+      hotovo();
+    };
+    this.obrazovka(h('h2', {}, '⚔️ Jak se hraje'), obsah,
+      h('div', { class: 'kviz-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': 'Předchozí', onclick: () => { clearInterval(casovac); i = Math.max(0, i - 1); ukaz(); } }, '◀'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': 'Další', onclick: () => { clearInterval(casovac); if (i < NAVOD.length - 1) { i += 1; ukaz(); } else konec(); } }, '▶'),
+        h('button', { type: 'button', class: 'tlacitko-start souboj-navod-hrat', onclick: konec }, 'Hrát ▶')));
+    ukaz();
+    casovac = setInterval(() => {
+      if (!obsah.isConnected || i >= NAVOD.length - 1) { clearInterval(casovac); return; }
+      i += 1;
+      ukaz();
+    }, 6000);
+  }
+
   obrazovka(...obsah) {
     this.panel.classList.remove('mapa-ukol', 'vysoky');
     this.panel.replaceChildren(
@@ -404,7 +443,13 @@ export class Souboj {
     ];
     // Nová hra přes rozehranou: nejdřív se zeptat (rozehraná by se smazala).
     const nova = (preset = null) => {
-      const spust = () => { if (preset) Object.assign(n, preset); this.uloz(); this.start(); };
+      const spust = () => {
+        if (preset) Object.assign(n, preset);
+        this.uloz();
+        // Před úplně první hrou krátká ukázka pravidel (E001) – pak už ne.
+        if (!navodVidel()) return this.ukazNavod(() => this.start());
+        return this.start();
+      };
       const box = this.panel.querySelector('.souboj-pokracovat');
       // Rozehrané hry zůstanou uložené – jen když už jsou tři, při uložení nové se smaže ta nejstarší.
       if (ulozene.length < MAX_ULOZENYCH || !box) return spust();

@@ -2424,6 +2424,13 @@ mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; paddin
 /* Obyvatelé v čase (I042): posuvník roku v legendě tematické mapy. */
 .tema-rok-obal { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: calc(14px * var(--pismo)); }
 .tema-rok { flex: 1; min-width: 0; accent-color: var(--akcent); }
+/* Ukázka pravidel Souboje (E001): velký obrázek, který jemně poskakuje (bez animací stojí). */
+.souboj-navod { text-align: center; min-height: 190px; }
+.souboj-navod-obr { font-size: 64px; line-height: 1.15; animation: navod-skok 1.1s ease-in-out infinite alternate; }
+@keyframes navod-skok { to { transform: translateY(-6px) scale(1.06); } }
+body.p-bezAnimaci .souboj-navod-obr { animation: none; }
+@media (prefers-reduced-motion: reduce) { .souboj-navod-obr { animation: none; } }
+.souboj-navod-tecky { letter-spacing: 4px; color: var(--text-tlumeny); }
 /* Rodinný výlet (J084): seznam zastávek s kilometry. */
 .vylet-zastavky { margin: 8px 0; padding-left: 22px; line-height: 1.6; }
 .vylet-vyber label { cursor: pointer; }

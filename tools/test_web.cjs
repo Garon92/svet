@@ -1540,6 +1540,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       [...panel.querySelectorAll('.souboj-dalsi .kviz-volba')].find((b) => /^Střední/.test(b.textContent))?.click();
       n.otevrene = panel.querySelector('.souboj-dalsi')?.open && s.nastaveni.delka === 'stredni';
       n.zacatecnik = [...panel.querySelectorAll('.souboj-dalsi .kviz-volba')].some((b) => /Začátečník/.test(b.textContent));
+      // Ukázka pravidel před první hrou (E001): „⚔️ Začít souboj“ ukáže návod, Hrát ▶ ho zavře a příště už nebude.
+      localStorage.removeItem('globus-souboj-navod');
+      [...panel.querySelectorAll('button')].find((b) => /Začít souboj/.test(b.textContent))?.click();
+      n.navod = !!panel.querySelector('.souboj-navod') && /●/.test(panel.querySelector('.souboj-navod-tecky')?.textContent || '');
+      panel.querySelector('.souboj-navod-hrat')?.click();
+      n.navodVidel = localStorage.getItem('globus-souboj-navod') === '1';
+      for (let i = 0; i < 100 && !s.hra?.uzemi; i += 1) await cekej(50);
+      // Hru z ukázky ukončit bez uložení a vrátit se k nastavení (rozehraná by zůstala v seznamu uložených).
+      s.zavri({ ulozit: false });
+      s.otevri();
       s.nastaveni.delka = 'kratka';
       await s.start({ zacinal: 0 });
       const hra = s.hra;
@@ -1644,6 +1654,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && !document.querySelector('#hledat').disabled && !localStorage.getItem('globus-souboj-hra');
       return v;
     });
+    ocekavej(souboj.n.navod && souboj.n.navodVidel, `souboj: ukázka pravidel před první hrou (${JSON.stringify(souboj.n)})`);
     ocekavej(souboj.n.rychle === 3 && souboj.n.mapy === 7 && souboj.n.pridano === 3 && souboj.n.odebrano === 2 && souboj.n.otevrene && souboj.n.zacatecnik,
       `souboj: nastavení – rychlý start, mapy, přidat a odebrat hráče (${JSON.stringify(souboj.n)})`);
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
