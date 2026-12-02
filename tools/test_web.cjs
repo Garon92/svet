@@ -4024,7 +4024,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         pravopis: m.otazkyPravopis(), pridavna: m.otazkyPridavna(), anglicky: m.otazkyAnglicky(),
         sousedeCeska: m.otazkySousedeCeska(info), spz: m.otazkySpz(), horyPohori: m.otazkyHoryPohori(), podobneVlajky: m.otazkyPodobneVlajky(info),
         teplo: m.otazkyTeplo(info, (await (await fetch(`data/podnebi.json?v=${v}`)).json()).mesta),
-        denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()) };
+        denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()), vanoce: m.otazkyVanoce(info) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);

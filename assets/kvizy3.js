@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a7fb0194';
-import { mluv, sHlasem } from './hlas.js?v=a7fb0194';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a7fb0194';
-import { oslava, zvuk } from './efekty.js?v=a7fb0194';
+import { h } from './dom.js?v=e0768253';
+import { mluv, sHlasem } from './hlas.js?v=e0768253';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e0768253';
+import { oslava, zvuk } from './efekty.js?v=e0768253';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -383,6 +383,7 @@ export const RYCHLE_KVIZY = {
   podobneVlajky: ['🏳️ Rozlišuj podobné vlajky', (d) => otazkyPodobneVlajky(d.info)],
   teplo: ['🌡️ Kde je tepleji?', (d) => otazkyTeplo(d.info, d.podnebi)],
   denNoc: ['🌗 Den, nebo noc – právě teď?', (d) => otazkyDenNoc(d.info, d.mesta)],
+  vanoce: ['🎄 Vánoce ve světě', (d) => otazkyVanoce(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -576,6 +577,30 @@ export function otazkyDenNoc(info, mesta, n = 8, t = new Date()) {
       q: `Je teď ve městě ${f.properties.name} (${s.name}) den, nebo noc?`, a: v > 0 ? '☀️ Den' : '🌙 Noc', moznosti: ['☀️ Den', '🌙 Noc'], stat: s,
       vysvetleni: `${v > 0 ? `Slunce je tam teď asi ${Math.round(v)}° nad obzorem` : 'Slunce je tam teď pod obzorem'}${cas ? ` – místní čas je ${cas}` : ''}.`,
     };
+  });
+}
+
+// ------------------------------------------------------------------ Vánoce ve světě (D073 – sezónní sada)
+// [otázka, správně, špatné…, vysvětlení, stát pro vlajku]
+const VANOCE = [
+  ['Kdo nosí dárky v Česku?', 'Ježíšek', 'Děda Mráz', 'Befana', 'Sinterklaas', 'U nás nosí dárky Ježíšek na Štědrý večer 24. prosince.', 'CZE'],
+  ['Kdo nosí dárky v Rusku?', 'Děda Mráz', 'Ježíšek', 'Befana', 'Tři králové', 'V Rusku nosí dárky Děda Mráz se Sněhurkou – a to na Nový rok.', 'RUS'],
+  ['Kdo nosí dětem dárky v Itálii 6. ledna?', 'čarodějnice Befana', 'Děda Mráz', 'Ježíšek', 'sob Rudolf', 'Hodná čarodějnice Befana létá na koštěti a hodným dětem nosí sladkosti.', 'ITA'],
+  ['Kdo nosí dárky ve Španělsku?', 'Tři králové', 'Děda Mráz', 'Befana', 'Joulupukki', 'Ve Španělsku přinášejí dárky Tři králové v noci na 6. ledna.', 'ESP'],
+  ['Kdy dostávají děti dárky od Sinterklaase v Nizozemsku?', '5. prosince', '24. prosince', '1. ledna', '6. ledna', 'Sinterklaas připlouvá do Nizozemska lodí a dárky nosí večer 5. prosince.', 'NLD'],
+  ['Kde žije Joulupukki, finský Santa?', 'v Laponsku', 'na Sahaře', 'v Austrálii', 'na Havaji', 'Joulupukki žije na severu Finska v Laponsku – v Rovaniemi má i svou vesnici.', 'FIN'],
+  ['Kde se o Vánocích chodí na pláž?', 'v Austrálii', 've Finsku', 'v Kanadě', 'v Rusku', 'Na jižní polokouli je v prosinci léto – Australané slaví Vánoce často u moře.', 'AUS'],
+  ['Co se v Česku tradičně jí na Štědrý večer?', 'kapr a bramborový salát', 'krocan', 'smažené kuře', 'pizza', 'Kapr s bramborovým salátem je česká štědrovečerní klasika.', 'CZE'],
+  ['Co jí o Vánocích spousta rodin v Japonsku?', 'smažené kuře', 'kapra', 'vánočku', 'krocana s brusinkami', 'V Japonsku se Vánoce moc neslaví, ale smažené kuře k nim patří – objednává se dlouho dopředu.', 'JPN'],
+  ['Ve kterém státě rozbíjejí děti o Vánocích piňatu plnou sladkostí?', 'v Mexiku', 'v Norsku', 'v Japonsku', 'v Česku', 'Piňata je papírová figurka plná sladkostí – děti ji rozbíjejí holí se zavázanýma očima.', 'MEX'],
+  ['Kdo nosí dárky v USA?', 'Santa Claus', 'Ježíšek', 'Befana', 'Tři králové', 'Santa Claus přiletí na saních se soby a dárky nechá ráno 25. prosince.', 'USA'],
+  ['Kde slaví 13. prosince svátek svaté Lucie se svíčkami na hlavě?', 've Švédsku', 'v Brazílii', 'v Egyptě', 'v Japonsku', 'Ve Švédsku chodí Lucie v bílých šatech s věncem svíček na hlavě.', 'SWE'],
+];
+export function otazkyVanoce(info, n = 8) {
+  return zamichej(VANOCE).slice(0, n).map(([q, a, ...zbytek]) => {
+    const stat = zbytek.pop();
+    const vysvetleni = zbytek.pop();
+    return { q: `🎄 ${q}`, a, moznosti: zamichej([a, ...zbytek]), vysvetleni, stat: info?.[stat] };
   });
 }
 
