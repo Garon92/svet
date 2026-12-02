@@ -2462,6 +2462,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return ['vesmir-let', 'galaxie', 'dalekohled'].map((id) => !!p.d.odznaky[id]);
       });
       ocekavej(nalepky.every(Boolean), `nálepky za vesmír, galaxie a dalekohled (${nalepky})`);
+      // Odznak za téma rychlého kvízu: 3 hvězdy ve Sportovním kvízu = Sportovec (2 hvězdy nestačí).
+      const sportovec = await page.evaluate(() => {
+        const p = window.globus.pas;
+        p.kviz(2, 'rychly-symboly');
+        p.kviz(3, 'rychly-sport');
+        return [!!p.d.odznaky['sport-kviz'], !!p.d.odznaky['symboly-kviz']];
+      });
+      ocekavej(sportovec[0] && !sportovec[1], `odznaky za rychlé kvízy (${sportovec})`);
     }
 
     krok('učení a obsah: pověsti, vynálezy, ohrožená zvířata, nástroje, výlety, slovníček, roční období, kalendář, počítání a ceny, škola od 1. třídy, výpravy');

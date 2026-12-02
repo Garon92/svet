@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=9539d266';
+import { h } from './dom.js?v=63b61d1e';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -88,6 +88,15 @@ const ODZNAKY = [
   { id: 'cz-reky-kviz', ikona: '🛶', nazev: 'Vodák', popis: 'Získej 3 hvězdy v kvízu Řeky Česka.', splneno: (s) => !!s.kviz3.cz_reky },
   { id: 'cz-pohori-kviz', ikona: '🥾', nazev: 'Horal', popis: 'Získej 3 hvězdy v kvízu Pohoří Česka.', splneno: (s) => !!s.kviz3.cz_pohori },
   { id: 'lekce-10', ikona: '📚', nazev: 'Knihomol', popis: 'Dokonči deset lekcí ve Škole.', splneno: (s) => s.lekce >= 10, postup: (s) => [s.lekce, 10] },
+  // Odznaky za témata rychlých kvízů (D075) – 3 hvězdy v kvízu.
+  { id: 'sport-kviz', ikona: '🏅', nazev: 'Sportovec', popis: 'Získej 3 hvězdy ve Sportovním kvízu.', splneno: (s) => !!s.kviz3['rychly-sport'] },
+  { id: 'symboly-kviz', ikona: '🦘', nazev: 'Strážce symbolů', popis: 'Získej 3 hvězdy v kvízu Zvířata a symboly států.', splneno: (s) => !!s.kviz3['rychly-symboly'] },
+  { id: 'pisma-kviz', ikona: '📝', nazev: 'Písař', popis: 'Získej 3 hvězdy v kvízu Poznáš písmo?', splneno: (s) => !!s.kviz3['rychly-pisma'] },
+  { id: 'reky-sveta-kviz', ikona: '🌊', nazev: 'Říční kapitán', popis: 'Získej 3 hvězdy v kvízu Kudy teče řeka?', splneno: (s) => !!s.kviz3['rychly-rekyStaty'] },
+  { id: 'objevitele-kviz', ikona: '🧭', nazev: 'Objevitel', popis: 'Získej 3 hvězdy v kvízu Objevitelé.', splneno: (s) => !!s.kviz3['rychly-objevitele'] },
+  { id: 'meny-kviz', ikona: '💰', nazev: 'Bankéř', popis: 'Získej 3 hvězdy v kvízu Měny světa.', splneno: (s) => !!s.kviz3['rychly-meny'] },
+  { id: 'vlajky-detektiv', ikona: '🏳️', nazev: 'Vlajkový detektiv', popis: 'Získej 3 hvězdy v kvízu Rozlišuj podobné vlajky.', splneno: (s) => !!s.kviz3['rychly-podobneVlajky'] },
+  { id: 'ceska-mista-kviz', ikona: '🥨', nazev: 'Znalec českých měst', popis: 'Získej 3 hvězdy v kvízu Čím je známé české město?', splneno: (s) => !!s.kviz3['rychly-ceskaMista'] },
   // Tajné odznaky (E086): dokud je dítě nezíská, ukazují se jen jako „❓ Tajný odznak“.
   { id: 'tajny-sova', ikona: '🦉', nazev: 'Noční sova', popis: 'Tajný odznak: objevoval/a jsi glóbus večer po osmé.', tajny: true, splneno: (s) => !!s.tajne.sova },
   { id: 'tajny-tucnak', ikona: '🐧', nazev: 'Za tučňáky', popis: 'Tajný odznak: podíval/a ses do Antarktidy.', tajny: true, splneno: (s) => !!s.tajne.tucnak },
@@ -409,7 +418,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=9539d266').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=63b61d1e').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
