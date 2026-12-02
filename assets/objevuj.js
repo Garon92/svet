@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=26157fc2';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=26157fc2';
+import { h } from './dom.js?v=f5c3bed4';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f5c3bed4';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -24,6 +24,7 @@ export const OBJEVUJ = [
   {
     nazev: '🇨🇿 Česko', polozky: [
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
+      ['⛵', 'Po Labi od pramene k moři', 'Z Krkonoš přes Mělník a Hřensko až do Severního moře.', 'vypravaLabe'],
       ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
       ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
       ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],

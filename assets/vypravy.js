@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=26157fc2';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=26157fc2';
+import { h, listovaniPrstem } from './dom.js?v=f5c3bed4';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=f5c3bed4';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -190,6 +190,21 @@ export const VYPRAVY = [
       { nadpis: 'Údolí králů u Luxoru', bod: [32.6014, 25.7402], zoom: 13, wiki: 'Údolí králů', text: 'Ve skalách Údolí králů jsou ukryté hrobky faraonů. Nejslavnější je hrobka Tutanchamona – v roce 1922 ji objevil Howard Carter a byla plná zlata.' },
       { nadpis: 'Pyramidy v Gíze', bod: [31.1342, 29.9792], zoom: 13, wiki: 'Gízská nekropole', text: 'Pyramidy v Gíze stojí na okraji Káhiry přes 4 500 let. Hlídá je Velká sfinga – obří lev s lidskou hlavou.' },
       { nadpis: 'Delta a Alexandrie', bod: [29.9187, 31.2001], zoom: 8, wiki: 'Alexandrie', text: 'Před mořem se Nil rozdělí do mnoha ramen a vznikne delta – trojúhelník jako řecké písmeno Δ. Na jejím okraji leží Alexandrie, kde kdysi stál slavný maják, jeden ze sedmi divů světa.' },
+    ],
+  },
+  {
+    id: 'labe', nazev: 'Po Labi od pramene k moři', ikona: '⛵', popis: 'Z krkonošské louky přes Hradec Králové, Mělník a Hřensko až do Hamburku a Severního moře – 1 094 km.',
+    kroky: [
+      { nadpis: 'Pramen Labe', bod: [15.5395, 50.7752], zoom: 12, wiki: 'Pramen Labe', reka: 'Labe', text: 'Labe pramení v Krkonoších na Labské louce ve výšce asi 1 386 metrů. U pramene je kamenná studánka a zeď se znaky měst, kterými řeka protéká.' },
+      { nadpis: 'Špindlerův Mlýn', bod: [15.6093, 50.7259], zoom: 12, wiki: 'Špindlerův Mlýn', reka: 'Labe', text: 'Mladé Labe tu teče jako horská bystřina mezi kameny. Špindlerův Mlýn je známé horské středisko – v zimě se tu lyžuje.' },
+      { nadpis: 'Hradec Králové', bod: [15.8328, 50.2092], zoom: 11, wiki: 'Hradec Králové', reka: 'Labe', text: 'V Hradci Králové se do Labe vlévá Orlice. Labe je odsud už široká nížinná řeka, která se pomalu klikatí polabskou krajinou.' },
+      { nadpis: 'Pardubice a Kolín', bod: [15.5, 50.03], zoom: 9, wiki: 'Polabí', reka: 'Labe', text: 'Kolem Pardubic a Kolína teče Labe úrodnou nížinou – Polabím. Pěstuje se tu obilí, řepa i zelenina.' },
+      { nadpis: 'Mělník – soutok s Vltavou', bod: [14.4747, 50.3505], zoom: 12, wiki: 'Mělník', reka: 'Labe', text: 'Pod zámkem v Mělníku se do Labe vlévá Vltava. Zajímavost: Vltava tu má víc vody než Labe – a přesto se dál řeka jmenuje Labe.' },
+      { nadpis: 'Ústí nad Labem a Střekov', bod: [14.0459, 50.6463], zoom: 12, wiki: 'Střekov (hrad)', reka: 'Labe', text: 'Labe se prodírá hlubokým údolím Českého středohoří. Nad řekou u Ústí stojí na skále hrad Střekov.' },
+      { nadpis: 'Hřensko – Labe opouští Česko', bod: [14.2453, 50.8747], zoom: 12, wiki: 'Hřensko', reka: 'Labe', text: 'U Hřenska Labe opouští Česko. Hladina je tu nejníže položeným místem celé republiky. Kolem jsou pískovcové skály Českého Švýcarska.' },
+      { nadpis: 'Drážďany', bod: [13.7373, 51.0504], zoom: 11, wiki: 'Drážďany', reka: 'Labe', text: 'V Německu se Labe jmenuje Elbe. V Drážďanech teče kolem krásných barokních staveb – městu se proto říká Florencie na Labi.' },
+      { nadpis: 'Hamburk', bod: [9.9937, 53.5511], zoom: 10, wiki: 'Hamburk', reka: 'Labe', text: 'Hamburk je jeden z největších přístavů Evropy. Velké námořní lodě sem připlouvají po Labi až od moře.' },
+      { nadpis: 'Severní moře', bod: [8.7, 53.87], zoom: 8, wiki: 'Severní moře', reka: 'Labe', text: 'U Cuxhavenu se Labe vlévá do Severního moře. Za cestu od pramene urazilo 1 094 kilometrů – a voda z Krkonoš je teď v moři!' },
     ],
   },
   {
