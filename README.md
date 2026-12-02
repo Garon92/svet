@@ -528,6 +528,18 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a volitelná známka 1–5 na konci lekce. Den dětí ve světě má 30 zemí a výběr světadílu.
 - **Spolehlivost:** testy hlídají, že se kvízy vejdou bez rolování na iPad na šířku i na MacBook Air; na dotykové
   obrazovce je víc místa mezi dlaždicemi.
+- **Výpravy a vrstvy:** objevná cesta Marco Polo do Číny s trasou na glóbu, vrstva Muzea a vědecká centra pro děti
+  (20 tipů na výlet po Česku) a živá vrstva Polární záře teď podle předpovědi NOAA.
+- **Hry:** Seřaď události (čtyři události z dějin seřadit klepáním), víc událostí v kvízu Co bylo dřív?, Souboj o mapu
+  na mapě Česka pro nejmenší a tlačítko „🔍 Moje území“, kostka se světadíly k vystřižení.
+- **Fakta podle stavu v roce 2026:** nový teplotní rekord Česka (Doksany, 41,9 °C), rekordy počasí (nejsušší
+  a nejdeštivější místo, největrnější hora), Saturn má 293 známých měsíců, BepiColombo obíhá Merkur, let Artemis II,
+  největším velkoměstem je podle OSN Džakarta (ne Tokio) a nové rekordy hlavních měst (La Paz, Reykjavík, Wellington).
+- **Pozorování venku:** Deník počasí (obrázek, teplota a vítr každý den, přehled týdne) a úkol Změř stín – z tyče
+  a stínu se spočítá výška Slunce a porovná s výpočtem pro domov; v lekci Den, noc a čas nová zastávka o stínu.
+- **Drobnosti:** ikonka dnešní fáze Měsíce v hlavičce, vlastní 🔊 u odstavců karty státu, tečky měst podle počtu
+  obyvatel, známka i na konci rychlých kvízů (když ji rodič ve Škole zapne), ve Stroji času tlačítka o hodinu a o den
+  a v Mapách minulosti políčko „Napiš rok“.
 
 ## Mapy ke stažení
 
