@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=765a7289';
+import { h } from './dom.js?v=51363081';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -167,6 +167,50 @@ export const SVATKY = [
     co: 'V Británii, USA nebo Austrálii nosí dárky v noci Santa Claus a děti je ráno najdou pod stromečkem a v punčochách. V Austrálii je zrovna léto, takže se Vánoce často slaví na pláži.' },
   { id: 'silvestr', n: 'Silvestr', kdy: '12-31', ikona: '🥳', kde: 'celý svět', wiki: 'Silvestr',
     co: 'Poslední den roku: o půlnoci se odpočítává, pouštějí se ohňostroje a lidé si přejí šťastný nový rok.' },
+  // Významné dny (G064): mezinárodní dny OSN a další, které děti zajímají – s článkem a fotkou z Wikipedie.
+  { id: 'burns', n: 'Burnsova noc', kdy: '01-25', ikona: '🎻', kde: 'Skotsko', staty: ['GBR'], wiki: 'Robert Burns',
+    co: 'Skotové slaví narozeniny básníka Roberta Burnse: recitují jeho básně, hrají na dudy a jedí haggis.' },
+  { id: 'den-zen', n: 'Mezinárodní den žen', kdy: '03-08', ikona: '💐', kde: 'celý svět', wiki: 'Mezinárodní den žen',
+    co: 'Den, kdy se oslavují ženy a jejich práva – dostávají květiny, třeba tulipány nebo karafiáty.' },
+  { id: 'den-pi', n: 'Den čísla π', kdy: '03-14', ikona: '🥧', kde: 'celý svět', wiki: 'Pí (číslo)',
+    co: 'Datum 3/14 připomíná číslo π = 3,14… – kolikrát je obvod kruhu delší než jeho průměr. Matematici ten den pečou koláče (anglicky pie).' },
+  { id: 'den-lesu', n: 'Mezinárodní den lesů', kdy: '03-21', ikona: '🌳', kde: 'celý svět', wiki: 'Mezinárodní den lesů',
+    co: 'Den, kdy se sázejí stromy a připomíná se, že lesy dávají kyslík, dřevo a domov zvířatům.' },
+  { id: 'den-vody', n: 'Světový den vody', kdy: '03-22', ikona: '💧', kde: 'celý svět', wiki: 'Světový den vody',
+    co: 'Připomíná, jak je čistá voda vzácná – na světě jsou místa, odkud pro ni lidé chodí kilometry daleko.' },
+  { id: 'den-ptactva', n: 'Mezinárodní den ptactva', kdy: '04-01', ikona: '🐦', kde: 'celý svět', wiki: 'Mezinárodní den ptactva',
+    co: 'Den ptáků – na jaře se vracejí z teplých krajin a staví hnízda. Lidé jim věší budky.' },
+  { id: 'den-kosmonautiky', n: 'Den kosmonautiky', kdy: '04-12', ikona: '🚀', kde: 'celý svět', wiki: 'Jurij Gagarin',
+    co: '12. dubna 1961 vzlétl Jurij Gagarin jako první člověk do vesmíru – Zemi obletěl za 108 minut.' },
+  { id: 'den-knihy', n: 'Světový den knihy', kdy: '04-23', ikona: '📚', kde: 'celý svět', wiki: 'Světový den knihy a autorských práv',
+    co: 'V Katalánsku si lidé na svatého Jiří dávají knihy a růže. Je to i výročí úmrtí spisovatelů Shakespeara a Cervantese.' },
+  { id: 'den-evropy', n: 'Den Evropy', kdy: '05-09', ikona: '🇪🇺', kde: 'Evropská unie', wiki: 'Den Evropy',
+    co: '9. května 1950 navrhl francouzský ministr Robert Schuman, aby evropské státy spolupracovaly – z toho nakonec vznikla Evropská unie.' },
+  { id: 'den-vcel', n: 'Světový den včel', kdy: '05-20', ikona: '🐝', kde: 'celý svět', wiki: 'Světový den včel',
+    co: 'Ten den se narodil slovinský včelař Anton Janša. Včely opylují květy – bez nich by nebylo ovoce ani med.' },
+  { id: 'den-prostredi', n: 'Světový den životního prostředí', kdy: '06-05', ikona: '🌍', kde: 'celý svět', wiki: 'Světový den životního prostředí',
+    co: 'Den, kdy se lidé po celém světě starají o přírodu – uklízejí, sázejí stromy a třídí odpad.' },
+  { id: 'den-otcu', n: 'Den otců', kdy: (rok) => { const d = new Date(rok, 5, 1); return new Date(rok, 5, 1 + ((7 - d.getDay()) % 7) + 14); }, ikona: '👨‍👧',
+    kde: 'Česko a mnoho zemí', staty: ['CZE'], wiki: 'Den otců',
+    co: 'Třetí červnovou neděli děti přejí tátům – třeba obrázkem nebo společným výletem.' },
+  { id: 'den-emoji', n: 'Světový den emoji', kdy: '07-17', ikona: '😀', kde: 'celý svět', wiki: 'Emodži',
+    co: 'Na obrázku kalendáře 📅 v telefonech bývá napsané 17. července – proto je to den emoji, obrázkových smajlíků.' },
+  { id: 'den-mesice', n: 'Mezinárodní den Měsíce', kdy: '07-20', ikona: '🌕', kde: 'celý svět', wiki: 'Měsíc',
+    co: '20. července 1969 přistáli na Měsíci první lidé – Neil Armstrong a Buzz Aldrin z lodi Apollo 11.' },
+  { id: 'den-tygru', n: 'Mezinárodní den tygrů', kdy: '07-29', ikona: '🐯', kde: 'celý svět', wiki: 'Tygr',
+    co: 'Divokých tygrů žije na světě už jen několik tisíc. Ten den se připomíná, jak je chránit.' },
+  { id: 'den-slonu', n: 'Světový den slonů', kdy: '08-12', ikona: '🐘', kde: 'celý svět', wiki: 'Slon',
+    co: 'Sloni jsou největší zvířata na souši. Pytláci je loví kvůli klům, proto potřebují ochranu.' },
+  { id: 'den-miru', n: 'Mezinárodní den míru', kdy: '09-21', ikona: '🕊️', kde: 'celý svět', wiki: 'Mezinárodní den míru',
+    co: 'Den, kdy mají celý den mlčet zbraně. V sídle OSN v New Yorku se rozezní Zvon míru.' },
+  { id: 'hangul', n: 'Den korejského písma', kdy: '10-09', ikona: '🇰🇷', kde: 'Jižní Korea', staty: ['KOR'], wiki: 'Hangul',
+    co: 'Korejci slaví své písmo hangul, které v 15. století nechal vymyslet král Sedžong. Základních písmen má jen 24.' },
+  { id: 'guy-fawkes', n: 'Noc Guye Fawkese', kdy: '11-05', ikona: '🎆', kde: 'Spojené království', staty: ['GBR'], wiki: 'Noc Guye Fawkese',
+    co: 'Britové pálí ohně a pouštějí ohňostroje na památku roku 1605, kdy se nepodařilo vyhodit do povětří parlament.' },
+  { id: 'den-antarktidy', n: 'Den Antarktidy', kdy: '12-01', ikona: '🐧', kde: 'celý svět', wiki: 'Antarktida',
+    co: '1. prosince 1959 podepsaly státy Smlouvu o Antarktidě – na nejchladnějším kontinentu se smí jen bádat, ne bojovat.' },
+  { id: 'den-hor', n: 'Mezinárodní den hor', kdy: '12-11', ikona: '🏔️', kde: 'celý svět', wiki: 'Mezinárodní den hor',
+    co: 'Hory pokrývají asi čtvrtinu souše a pramení v nich mnoho velkých řek. Žije v nich i spousta vzácných zvířat.' },
 ];
 
 export function datumSvatku(s, rok) {

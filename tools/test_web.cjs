@@ -1821,6 +1821,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const rok = new Date().getFullYear();
       // Svátky podle měsíčního kalendáře mají tabulku let – rok dopředu musí být doplněný.
       for (const s of SVATKY) for (const r of [rok, rok + 1]) if (!datumSvatku(s, r)) chyby.push(`svátek ${s.id} nemá datum na rok ${r} – doplň tabulku v assets/kultura.js`);
+      // Významné dny (G064): aspoň 80 svátků a dnů, Den otců 2026 = třetí červnová neděle (21. 6.), id bez opakování.
+      if (SVATKY.length < 80) chyby.push(`svátků je jen ${SVATKY.length}`);
+      const otcu = SVATKY.find((s) => s.id === 'den-otcu');
+      if (!otcu || datumSvatku(otcu, 2026)?.getDate() !== 21 || datumSvatku(otcu, 2026)?.getMonth() !== 5) chyby.push('Den otců 2026 není 21. června');
+      if (new Set(SVATKY.map((s) => s.id)).size !== SVATKY.length) chyby.push('svátky: opakované id');
       for (const s of SVATKY) for (const id of s.staty || []) if (!info[id]) chyby.push(`svátek ${s.id}: neznámý stát ${id}`);
       for (const l of LEKCE) {
         for (const [otazka, spravne, ...spatne] of l.otazky) {
