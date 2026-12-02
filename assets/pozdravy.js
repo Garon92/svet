@@ -1,6 +1,6 @@
 // Pozdravy v jazycích světa: jak se řekne „dobrý den“ / „ahoj“ v úředním jazyce státu.
 // [pozdrav v původním písmu, přepis pro děti (u latinky nic), kód jazyka pro hlas zařízení, „mluví se …“]
-const POZDRAVY = {
+export const POZDRAVY = {
   angličtina: ['Hello', null, 'en-GB', 'anglicky'],
   francouzština: ['Bonjour', null, 'fr-FR', 'francouzsky'],
   španělština: ['¡Hola!', null, 'es-ES', 'španělsky'],

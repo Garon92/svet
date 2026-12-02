@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=0908fd92';
+import { h } from './dom.js?v=a4c4b533';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.

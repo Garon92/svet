@@ -1,12 +1,12 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=0908fd92';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0908fd92';
+import { h } from './dom.js?v=a4c4b533';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=a4c4b533';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
   {
-    nazev: '🧭 Cestuj a poznávej', polozky: [
+    barva: '#4dabf7', nazev: '🧭 Cestuj a poznávej', polozky: [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
       ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
       ['🏅', 'Olympijské hry', 'Kde se konaly letní a zimní hry – a kde slavili Češi (Zátopek, Nagano…).', 'olympiady'],
@@ -25,7 +25,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🇨🇿 Česko', polozky: [
+    barva: '#ff6b6b', nazev: '🇨🇿 Česko', polozky: [
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['⛵', 'Po Labi od pramene k moři', 'Z Krkonoš přes Mělník a Hřensko až do Severního moře.', 'vypravaLabe'],
       ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
@@ -54,7 +54,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '⏳ Cestuj časem', polozky: [
+    barva: '#f59f00', nazev: '⏳ Cestuj časem', polozky: [
       ['📜', 'Mapy minulosti', 'Od Římské říše po rok 1993 – jak se měnily státy a říše.', 'dejiny'],
       ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],
       ['🌗', 'Den a noc', 'Stroj času: kde je den a kde noc v kterýkoli den roku.', 'noc'],
@@ -67,7 +67,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🪐 Vesmír', polozky: [
+    barva: '#9775fa', nazev: '🪐 Vesmír', polozky: [
       ['🪐', 'Planeta dne', 'Každý den jedna planeta sluneční soustavy.', 'planetaDne'],
       ['🌙', 'Měsíce planet', 'Io se sopkami, Europa s oceánem, Titan s jezery…', 'mesicePlanet'],
       ['⭐', 'Hvězdy proti Slunci', 'Jak malé je Slunce proti Betelgeuzi.', 'hvezdyVelikost'],
@@ -110,7 +110,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🌋 Živá Země a příroda', polozky: [
+    barva: '#51cf66', nazev: '🌋 Živá Země a příroda', polozky: [
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
       ['🌌', 'Polární záře teď', 'Kde je právě teď šance vidět polární záři – živá předpověď.', 'zare'],
       ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
@@ -145,7 +145,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🎓 Uč se a hraj', polozky: [
+    barva: '#22b8cf', nazev: '🎓 Uč se a hraj', polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
       ['✍️', 'Diktát', 'Hlas přečte stát, město nebo řeku a ty to napíšeš – s háčky a velkými písmeny.', 'diktat'],
       ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
@@ -200,7 +200,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '⚡ Rychlé kvízy a hry', polozky: [
+    barva: '#fcc419', nazev: '⚡ Rychlé kvízy a hry', polozky: [
       ['🎲', 'Překvap mě kvízem', 'Náhodný rychlý kvíz – nejdřív ty, které jsi ještě nehrál/a.', 'nahodnyKviz'],
       ['💰', 'Kvíz: měny světa', 'Jakými penězi se kde platí?', 'rychly_meny'],
       ['⛰️', 'Kvíz: nejvyšší hory', 'Která hora je nejvyšší v Itálii nebo v Japonsku?', 'rychly_hory'],
@@ -237,6 +237,7 @@ export const OBJEVUJ = [
       ['🦖', 'Kvíz: dinosauři', 'Žil tyranosaurus v juře, nebo ve křídě? A kde našli velociraptora?', 'rychly_dinosauri'],
       ['🕰️', 'Kvíz: komu patřilo území?', 'Čí bylo území dnešního Česka v roce 1500? A Egypta v roce 1648? Z map minulosti.', 'rychly_rise'],
       ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
+      ['👋', 'Kvíz: jak se zdraví ve světě?', 'Bonjour, Hola, Konničiwa… Poznáš, ve kterém jazyce se takhle zdraví?', 'rychly_pozdravy'],
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
@@ -261,7 +262,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🎉 Pro radost', polozky: [
+    barva: '#f783ac', nazev: '🎉 Pro radost', polozky: [
       ['🧩', 'Hádanka dne', 'Každý den jedna nová – uhodneš ji?', 'hadanka'],
       ['🐾', 'Zvíře dne', 'Každý den jiné zvíře a kde žije.', 'zvireDne'],
       ['📷', 'Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', 'fotkaDne'],
@@ -284,7 +285,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    nazev: '🛂 Moje', polozky: [
+    barva: '#adb5bd', nazev: '🛂 Moje', polozky: [
       ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
       ['⭐', 'Moje oblíbené státy', 'Státy, které sis označil hvězdičkou.', 'oblibeneStaty'],
       ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
@@ -344,6 +345,8 @@ function doporuceni(api, oblibene, nedavne, kolik = 4) {
 
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
+  // Barva skupiny (B081): proužek u dlaždice – i v Oblíbených a Naposledy podle skupiny, odkud dlaždice je.
+  const barvaKlice = new Map(OBJEVUJ.flatMap((s) => s.polozky.map((p) => [p[3], s.barva])));
   const dlazdice = ([ikona, nazev, popis, klic]) => {
     const zapnuto = api.aktivni?.(klic);
     // Zapnutá vrstva: druhé klepnutí ji vypne (dřív šlo jen přes panel Vrstvy).
@@ -352,6 +355,7 @@ export function vykresliObjevuj(el, api) {
     const bezSite = navigator.onLine === false && JEN_ONLINE.has(klic);
     return h('div', { class: 'objevuj-polozka' }, h('button', {
       type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}${bezSite ? ' bez-internetu' : ''}`, 'data-hledat': bezDiakritiky(`${nazev} ${popis}`),
+      style: barvaKlice.get(klic) ? `--barva-skupiny:${barvaKlice.get(klic)}` : null,
       onclick: () => { api.zavri(); zapisPosledni(klic); if (vypnout) api.vypni(klic); else api.akce[klic](); },
     }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
     h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : bezSite ? '📶 Potřebuje internet – teď nefunguje.' : popis))),
@@ -376,7 +380,7 @@ export function vykresliObjevuj(el, api) {
   const sekce = [...(oblibene.length ? [{ nazev: '⭐ Moje oblíbené', polozky: oblibene, nedavne: true }] : []),
     ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []),
     ...(tipy.length ? [{ nazev: '✨ Mohlo by tě bavit', polozky: tipy, nedavne: true }] : []), ...OBJEVUJ];
-  const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null },
+  const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null, style: s.barva ? `--barva-skupiny:${s.barva}` : null },
     h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
     h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));
   // Hledání v dlaždicích (bez diakritiky): „sopky“, „vlajky“, „mars“…

@@ -1552,6 +1552,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const naposledyNazvy = [...(d.querySelector('section[data-nedavne="1"]')?.querySelectorAll('.objevuj-dlazdice strong') || [])].map((x) => x.textContent);
         v.tipy = sekceTipu ? [...sekceTipu.querySelectorAll('.objevuj-dlazdice strong')].map((x) => x.textContent) : [];
         v.tipyNove = v.tipy.every((t) => !naposledyNazvy.includes(t));
+        // Barvy skupin (B081): každá skupina má svou barvu, dlaždice v Naposledy má barvu své skupiny.
+        const skupiny = [...d.querySelectorAll('section:not([data-nedavne])')];
+        v.barvy = new Set(skupiny.map((s) => s.style.getPropertyValue('--barva-skupiny'))).size === skupiny.length && skupiny.every((s) => s.style.getPropertyValue('--barva-skupiny'));
+        v.barvaNaposledy = !!d.querySelector('section[data-nedavne] .objevuj-dlazdice')?.style.getPropertyValue('--barva-skupiny');
         const tile = [...d.querySelectorAll('section:not([data-nedavne]) .objevuj-dlazdice')].find((b) => /Jezera světa/.test(b.textContent));
         v.napoveda = tile?.querySelector('small')?.textContent;
         const hledat = d.querySelector('.objevuj-hledat');
@@ -1577,7 +1581,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(/Naposledy/.test(obj.naposledy) && /vypneš/.test(obj.napoveda || '') && obj.viditelne.some((n) => /sop/i.test(n)) && obj.viditelne.length < 10
-        && obj.nic && obj.vypnuto && obj.oblibene && obj.odebrano && obj.tipy.length >= 1 && obj.tipy.length <= 4 && obj.tipyNove,
+        && obj.nic && obj.vypnuto && obj.oblibene && obj.odebrano && obj.tipy.length >= 1 && obj.tipy.length <= 4 && obj.tipyNove && obj.barvy && obj.barvaNaposledy,
         `Objevuj: Naposledy, tipy „Mohlo by tě bavit“, hledání, oblíbené a vypnutí vrstvy (${JSON.stringify(obj)})`);
       // Vrstvy: „Vypnout vše“ = čistý glóbus, „Výchozí vrstvy“ vrátí hranice a názvy.
       const vse = await page.evaluate(async () => {
@@ -4842,6 +4846,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           rise: m.otazkyRise(info, await (await fetch(`data/dejiny_staty.json?v=${v}`)).json()),
           polokoule: m.otazkyPolokoule(info, await (await fetch(`data/mesta.json?v=${v}`)).json()),
           povrchy: m.otazkyPovrchPlanet(),
+          pozdravy: [...Array(3)].flatMap(() => m.otazkyPozdravy()),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         // Poznáš planetu? – každý obrázek povrchu se dá načíst.

@@ -2,12 +2,13 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0908fd92';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0908fd92';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0908fd92';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=0908fd92';
-import { oslava, zvuk } from './efekty.js?v=0908fd92';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=0908fd92';
+import { h } from './dom.js?v=a4c4b533';
+import { POZDRAVY } from './pozdravy.js?v=a4c4b533';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=a4c4b533';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a4c4b533';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=a4c4b533';
+import { oslava, zvuk } from './efekty.js?v=a4c4b533';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=a4c4b533';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +123,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=0908fd92').then((m) => {
+        import('./skola.js?v=a4c4b533').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0908fd92').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=a4c4b533').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -587,6 +588,7 @@ export const RYCHLE_KVIZY = {
   rise: ['🕰️ Komu patřilo území?', (d) => otazkyRise(d.info, d.dejiny)],
   polokoule: ['🧭 Polokoule a rovník', (d) => otazkyPolokoule(d.info, d.mesta)],
   povrchy: ['🪐 Poznáš planetu podle povrchu?', () => otazkyPovrchPlanet()],
+  pozdravy: ['👋 Jak se zdraví ve světě?', () => otazkyPozdravy()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1641,6 +1643,21 @@ export function otazkyPovrchPlanet(n = 8) {
     q: '🪐 Které vesmírné těleso to je?', a: nazev, moznosti: tri(nazvy, nazev),
     obrazek: h('span', { class: 'planeta-kulicka', role: 'img', 'aria-label': 'Povrch vesmírného tělesa', style: `background-image:url(assets/planety/male/${id}.webp)` }),
     vysvetleni: text,
+  }));
+}
+
+// ------------------------------------------------------------------ Jak se zdraví ve světě? (D052) – pozdrav → jazyk
+// Jen jazyky s vlastním pozdravem (Dobar dan mají chorvatština i bosenština, Hej švédština i dánština – ty se neptají).
+export function otazkyPozdravy(n = 10) {
+  const vsechny = Object.entries(POZDRAVY).filter(([jazyk]) => /^[a-zěščřžýáíéúůďťň]/.test(jazyk));
+  const kolikrat = new Map();
+  for (const [, [pozdrav]] of vsechny) kolikrat.set(pozdrav, (kolikrat.get(pozdrav) || 0) + 1);
+  const jedinecne = vsechny.filter(([, [pozdrav]]) => kolikrat.get(pozdrav) === 1);
+  const jazyky = jedinecne.map(([j]) => j);
+  return zamichej(jedinecne).slice(0, n).map(([jazyk, [pozdrav, prepis, kod, mluvi]]) => ({
+    q: '👋 Ve kterém jazyce se takhle zdraví?', a: jazyk, moznosti: tri(jazyky, jazyk),
+    obrazek: h('p', { class: 'ukazka-pisma velka pozdrav-ukazka' }, h('span', { lang: kod }, pozdrav), prepis ? h('small', {}, ` (čti: ${prepis})`) : null),
+    vysvetleni: `„${pozdrav}“${prepis ? ` (čti ${prepis})` : ''} – takhle se zdraví ${mluvi}.`,
   }));
 }
 
