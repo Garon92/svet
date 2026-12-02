@@ -3893,12 +3893,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(velka >= 50, `velká tlačítka i v kvízu (${velka} px)`);
       // Po slabikách i v rychlém kvízu (otázka se rozdělí, tlačítka možností ne).
       await prepni19('po slabikách');
-      const slabikyKviz = await page.evaluate(async () => {
+      await page.evaluate(async () => {
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/kvizy3.js?v=${v}`);
         m.hrajSadu('Test slabik', [{ q: 'Jak se jmenuje hlavní město?', a: 'Praha', moznosti: ['Praha', 'Brno'] }]);
-        await new Promise((ok) => setTimeout(ok, 400));
+      });
+      await cekejNa(page, 'otázka kvízu po slabikách', () => /·/.test(document.querySelector('#kvizy3 .kvizy3-otazka')?.textContent || ''), null, 10_000).catch(() => null);
+      const slabikyKviz = await page.evaluate(() => {
         const r = { otazka: document.querySelector('#kvizy3 .kvizy3-otazka')?.textContent || '', moznost: document.querySelector('#kvizy3 .kviz-moznost')?.textContent || '' };
         document.getElementById('kvizy3')?.close();
         return r;
