@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=b4d0fdb3';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b4d0fdb3';
+import { h } from './dom.js?v=b9c30f1c';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b9c30f1c';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -111,7 +111,7 @@ export const OBJEVUJ = [
       ['🗻', 'Výšková mapa', 'Barvy podle výšky hor i hloubky moře.', 'vyska'],
       ['👑', 'Koruna Země', 'Nejvyšší hory všech světadílů.', 'koruna'],
       ['🌊', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],
-      ['💧', 'Jezera světa', 'Největší, nejhlubší a nejslanější jezera.', 'jezera'],
+      ['💧', 'Jezera světa', 'Největší a nejhlubší – i růžové jezero, jezero pod ledem a Loch Ness.', 'jezera'],
       ['🏜️', 'Pouště světa', 'Sahara, Atacama, Gobi – i ledová poušť.', 'pouste'],
       ['🦇', 'Jeskyně světa', 'Svítící červíci, obří krystaly, pravěké malby a nejhlubší jeskyně.', 'jeskyne'],
       ['🏜️', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],

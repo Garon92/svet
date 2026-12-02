@@ -3064,7 +3064,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       };
       for (const [dlazdice, sada, nadtitul, legenda] of [['Činné sopky', 'sopky', 'Sopka', 'Činné'], ['Nejvyšší stavby světa', 'stavby', 'Stavba', 'Nejvyšší stavby'],
         ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', 'Nejvyšší hora světadílu', 'Koruna'],
-        ['Pouště světa', 'pouste', 'Poušť', 'Pouště'], ['Jezera světa', 'jezera', 'Jezero', 'Největší a nejhlubší']]) {
+        ['Pouště světa', 'pouste', 'Poušť', 'Pouště'], ['Jezera světa', 'jezera', 'Jezero', 'Jezera světa']]) {
         await objevuj9(dlazdice);
         await cekejNaData(page, `body-${sada}`, 8);
         await cekejNaKlid(page);
