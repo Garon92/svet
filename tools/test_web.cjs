@@ -4201,6 +4201,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { nazev: html.includes(l.nazev), hvezdy: html.includes('★★☆'), jmeno: html.includes('Test &lt;Tester&gt;') };
       });
       ocekavej(Object.values(osvedceni).every(Boolean), `osvědčení o lekci (${JSON.stringify(osvedceni)})`);
+      // Pověst v kartě hradu (Trosky – Panna a Baba).
+      await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const d = await (await fetch(`data/hrady.json?v=${v}`)).json();
+        const f = d.features.find((x) => x.properties.n === 'Trosky');
+        window.globus.ukazHrad(f.properties, f.geometry.coordinates);
+      });
+      await cekejNa(page, 'pověst v kartě hradu', () => /Panna a nižší Baba/.test(document.querySelector('#info:not([hidden]) .hrad-povest')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Bingo k tisku: 6 karet po 16 vlajkách a list pro vyvolávače.
       const bingoTisk = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
