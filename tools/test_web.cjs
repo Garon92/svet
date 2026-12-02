@@ -2601,6 +2601,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Hlasové povely.
       await page.evaluate(() => window.globus.povel('ukaž Německo'));
       await cekejNa(page, 'povel „ukaž Německo“ otevře kartu', () => /Německo/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      // „Přečti to“ a „zpět“: Německo → Rakousko → zpět na Německo.
+      const povely3 = await page.evaluate(() => ({ cti: window.globus.povel('přečti to'), dalsi: (window.globus.ukazStat('AUT'), true) }));
+      await cekejNa(page, 'karta Rakouska', () => /Rakousko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      await page.evaluate(() => window.globus.povel('zpět'));
+      await cekejNa(page, 'povel „zpět“ vrátí kartu Německa', () => /Německo/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      ocekavej(povely3.cti === true, `povel „přečti to“ (${JSON.stringify(povely3)})`);
       await page.evaluate(() => window.globus.povel('zavři'));
       ocekavej(await page.evaluate(() => document.getElementById('info').hidden), 'povel „zavři“ zavře kartu');
       await page.evaluate(() => window.globus.povel('kvíz'));

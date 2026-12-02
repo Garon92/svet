@@ -228,8 +228,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Testy navíc: telefon na výšku, popisky tlačítek, všechny tematické mapy a kontrola obsahu (souřadnice, otázky, data).
 - **Čtení a ovládání 3:** 📖 čtecí režim karty, text **po slabikách**, posuvník velikosti písma (i rychlé A / A+ / A++; zvětší i popisky na mapě), písmo pro dyslektiky,
   tlačítka pro posun glóbu, zámek otáčení a dvojího ťuknutí, klidný režim (bez zvuků, vibrací a konfet), výrazný rámeček
-  pro klávesnici, světlé panely podle zařízení, ⭐ oblíbené státy a hlasové povely „kvíz vlajky“, „ukaž Evropu“ a
-  „kolik je hodin v Japonsku“.
+  pro klávesnici, světlé panely podle zařízení, ⭐ oblíbené státy a hlasové povely „kvíz vlajky“, „ukaž Evropu“,
+  „kolik je hodin v Japonsku“, „přečti to“ a „zpět“ (při poslechu 🎤 glóbus napoví dva příklady povelů).
 - **Pro rodiče a učitele 3:** plán na týden (dítě ho uvidí jako Dnešní plán), 💌 vzkaz pro dítě, statistiky kvízů podle
   témat, kalendář aktivity a export do CSV, tabulka výsledků žáků z odkazů, oslava a 🖨️ diplom za týdenní cíl, přehled
   jen pro čtení, rychlé přepnutí profilu (sourozenci), návod pro rodiče (i 10 tipů, jak se s dítětem učit zeměpis)
