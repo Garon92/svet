@@ -4845,6 +4845,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const vse = Object.entries(chybi).filter(([, v]) => v.length);
       ocekavej(!vse.length, `tlačítka a pole bez názvu pro čtečku: ${JSON.stringify(Object.fromEntries(vse))}`);
       await cekejNaKlid(page);
+      // Klávesnice (B032): na glóbu šipka posune a = (+) přiblíží; při psaní do hledání se glóbus nehne.
+      const pohled = () => page.evaluate(() => { const g = window.globus.map; return { lng: +g.getCenter().lng.toFixed(4), z: +g.getZoom().toFixed(3) }; });
+      await page.evaluate(() => window.globus.map.getCanvas().focus());
+      const k0 = await pohled();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(800);
+      const k1 = await pohled();
+      await page.keyboard.press('Equal');
+      await page.waitForTimeout(800);
+      const k2 = await pohled();
+      await page.focus('#hledat');
+      await page.keyboard.type('=');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForTimeout(600);
+      const k3 = await pohled();
+      await page.fill('#hledat', '');
+      await page.evaluate(() => document.getElementById('hledat').blur());
+      ocekavej(k1.lng !== k0.lng && k2.z > k1.z + 0.3 && k3.z === k2.z && k3.lng === k2.lng, `klávesnice na glóbu (${JSON.stringify([k0, k1, k2, k3])})`);
       // Partnerská města (G028): karta Plzně ukáže partnery z Wikidat, Řezno má kartu se státem a „← Zpět“ vrátí Plzeň.
       await page.evaluate(() => window.globus.ukazMisto({ name: 'Plzeň', typ: 'cz_kraj_mesto', wiki: 'Plzeň' }, [13.378, 49.747]));
       await cekejNa(page, 'partnerská města Plzně', () => document.querySelectorAll('#info .partneri .stitek').length >= 5);
