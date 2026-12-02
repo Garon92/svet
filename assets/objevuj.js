@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=4cb51b90';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4cb51b90';
+import { h } from './dom.js?v=4d9df157';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4d9df157';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -9,25 +9,36 @@ export const OBJEVUJ = [
     nazev: '🧭 Cestuj a poznávej', polozky: [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
       ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
-      ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
-      ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['🏅', 'Olympijské hry', 'Kde se konaly letní a zimní hry – a kde slavili Češi (Zátopek, Nagano…).', 'olympiady'],
+      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
+      ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
+      ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
+      ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
+      ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
+      ['🏙️', 'Nejvyšší stavby světa', 'Burdž Chalífa, Eiffelovka… a kolikrát jsou vyšší než Petřín.', 'stavby'],
+      ['🌉', 'Mosty a tunely', 'Golden Gate, Eurotunel, nejdelší most světa.', 'mosty'],
+      ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
+      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
+    ],
+  },
+  {
+    nazev: '🇨🇿 Česko', polozky: [
+      ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
+      ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
       ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
       ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],
       ['🏅', 'Za českými rekordy', 'Nejvyšší, nejnižší, nejhlubší místa Česka.', 'vypravaRekordy'],
       ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
       ['🧭', 'Kolem Česka po hranicích', 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo.', 'vypravaHranice'],
-      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
-      ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
-      ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
-      ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
+      ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
       ['🔦', 'Jeskyně a rozhledny Česka', 'Macocha, Punkevní jeskyně, Ještěd, Petřín… tipy na výlety.', 'vylety'],
-      ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
       ['⭕', 'Města Česka', 'Kruhy podle počtu obyvatel – kde žije nejvíc lidí.', 'mestaKruhy'],
-      ['🏙️', 'Nejvyšší stavby světa', 'Burdž Chalífa, Eiffelovka… a kolikrát jsou vyšší než Petřín.', 'stavby'],
-      ['🌉', 'Mosty a tunely', 'Golden Gate, Eurotunel, nejdelší most světa.', 'mosty'],
-      ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
-      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
+      ['🗺️', 'Kvíz: kraj podle tvaru', 'Poznáš kraj Česka jen podle obrysu?', 'rychly_krajTvar'],
+      ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
+      ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
+      ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
+      ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
+      ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
     ],
   },
   {
@@ -88,7 +99,6 @@ export const OBJEVUJ = [
       ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
       ['🧩', 'Tektonické desky', 'Země je rozlámaná na desky – kde se srážejí, jsou sopky a zemětřesení.', 'desky'],
       ['💧', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
-      ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
       ['🧊', 'Polární stanice', 'Kde v Antarktidě bádají vědci – i čeští na Mendelově stanici.', 'stanice'],
       ['🗻', 'Výšková mapa', 'Barvy podle výšky hor i hloubky moře.', 'vyska'],
       ['👑', 'Koruna Země', 'Nejvyšší hory všech světadílů.', 'koruna'],
@@ -165,15 +175,9 @@ export const OBJEVUJ = [
       ['🤝', 'Kvíz: kolik má sousedů?', 'S kolika státy sousedí?', 'rychly_sousede'],
       ['👨‍👩‍👧', 'Víc lidí než Česko?', 'Žije tam víc, nebo míň lidí než u nás?', 'rychly_vicNezCesko'],
       ['🌊', 'Kvíz: u moře, nebo bez moře?', 'Leží Švýcarsko u moře? A Portugalsko?', 'rychly_more'],
-      ['🗺️', 'Kvíz: kraj podle tvaru', 'Poznáš kraj Česka jen podle obrysu?', 'rychly_krajTvar'],
-      ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
-      ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
-      ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
       ['✍️', 'Kvíz: velká písmena v názvech', 'Severní moře, nebo Severní Moře? Čeština v zeměpise.', 'rychly_pravopis'],
       ['🧀', 'Kvíz: francouzský, nebo italský?', 'Sýr z Francie je francouzský – přídavná jména od států.', 'rychly_pridavna'],
       ['🇬🇧', 'Kvíz: barvy a zvířata anglicky', 'Red, blue, lion, elephant – 🔊 přečte anglicky.', 'rychly_anglicky'],
-      ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
-      ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
       ['⛰️', 'Kvíz: ve kterém pohoří je…?', 'Mont Blanc, Everest, Sněžka – poznáš jejich pohoří?', 'rychly_horyPohori'],
       ['🏳️', 'Kvíz: rozlišuj podobné vlajky', 'Rumunsko, nebo Čad? Irsko, nebo Pobřeží slonoviny?', 'rychly_podobneVlajky'],
       ['🌡️', 'Kvíz: kde je tepleji?', 'Káhira, nebo Oslo? Kde je v lednu tepleji a kde víc prší?', 'rychly_teplo'],

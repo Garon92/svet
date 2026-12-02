@@ -24,6 +24,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
   pohoří s nejvyššími vrcholy, nížiny a pánve, 4 národní parky a 27 CHKO – vše s kartou a článkem z Wikipedie.
+- **🇨🇿 Česko v Objevuj** má vlastní skupinu: výpravy (po krajích, UNESCO, Karel IV., rekordy, vynálezci, hranice), vrstvy
+  (Slavní Češi, Úmoří, jeskyně a rozhledny, města) a všechny rychlé kvízy o Česku.
 - **🏞️ Kraje Česka**: karta kraje ukáže **nejvyšší horu kraje** (koruna Česka – Sněžka, Praděd, Plechý, Klínovec…)
   a **co v kraji najdeš** – pohoří, řeky, přehrady a rybníky, národní parky a CHKO (spočítá se z dat glóbu podle toho,
   kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
