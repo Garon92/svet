@@ -10,12 +10,13 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=eb55ec70';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=eb55ec70';
-import { oslava, zvuk } from './efekty.js?v=eb55ec70';
-import { pozdravStatu } from './pozdravy.js?v=eb55ec70';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=eb55ec70';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=eb55ec70';
+import { h, nastavSbaleni } from './dom.js?v=263495f4';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=263495f4';
+import { oslava, zvuk } from './efekty.js?v=263495f4';
+import { pozdravStatu } from './pozdravy.js?v=263495f4';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=263495f4';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=263495f4';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=263495f4';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -1030,6 +1031,7 @@ export class Souboj {
     const tlacitka = h('div', { class: 'kviz-tlacitka souboj-pata' });
     let hotovo = false;
     let zolik = null;
+    let mikrofon = null;
     let volby = null;
     const vyhodnot = (ok, vybrana = null) => {
       if (hotovo) return;
@@ -1050,6 +1052,7 @@ export class Souboj {
         });
       }
       zolik?.remove();
+      mikrofon?.remove();
       this.zapisOdpoved(kdo, o, ok, druh);
       if (!kdo.pc) zvuk(ok ? 'ok' : 'chyba');
       requestAnimationFrame(() => {
@@ -1107,6 +1110,11 @@ export class Souboj {
         }, o.vlajky ? h('img', { class: 'vlajka', src: `data/vlajky/${o.vlajky[i]}.png`, alt: `vlajka ${i + 1}` }) : m);
         return o.vlajky ? b : sHlasem(b, o.cteni?.[i] || (o.druh === 'anglicky' ? { text: m, jazyk: 'en-GB' } : String(m)));
       }));
+      // 🎤 Odpověď hlasem (D084) – kdo ještě dobře nečte, může odpověď říct (ne u vlajek a za počítač).
+      mikrofon = !kdo.pc && !o.vlajky ? tlacitkoRekniOdpoved({
+        moznosti: o.moznosti.map(String), zprava, jazyk: o.druh === 'anglicky' ? 'en-GB' : 'cs-CZ',
+        klikni: (m) => [...volby.querySelectorAll('.kviz-moznost')][o.moznosti.map(String).indexOf(m)]?.click(),
+      }) : null;
       // 💡 Polovička: odebere dvě (u tří možností jednu) špatné odpovědi.
       zolik = !kdo.pc && o.moznosti.length > 2 && kdo.zoliky > 0 ? h('button', {
         type: 'button', class: 'tlacitko-sekundarni souboj-zolik', onclick: (e) => {
@@ -1124,7 +1132,7 @@ export class Souboj {
       h('div', { class: `souboj-tah${druh === 'obrana' && !kdo.pc ? ' souboj-poplach' : ''}`, style: `--barva:${kdo.barva}` }, h('strong', {}, nadpis),
         druh === 'obrana' ? h('p', {}, kdo.pc ? `${p.jmeno} odpovídá správně – teď se brání ${kdo.jmeno}.` : `${p.jmeno} odpovídá správně – teď se musíš ubránit ty!`) : null),
       h('h3', { class: 'souboj-otazka' }, h('span', { class: 'souboj-druh' }, NAZVY_DRUHU[o.druh] || ''), textOtazky, tlacitkoHlas(h, o.text)),
-      volby, zolik ? h('div', { class: 'kviz-tlacitka' }, zolik) : null,
+      volby, zolik || mikrofon ? h('div', { class: 'kviz-tlacitka' }, zolik, mikrofon) : null,
       // Tip jen u otázky s možnostmi (u otázky na mapě je panel zmenšený a tip by se neukázal).
       !kdo.pc && !o.mapa ? this.tip(druh === 'obrana' ? 'obrana' : 'otazka') : null,
       zprava, tlacitka);

@@ -2,11 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=eb55ec70';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=eb55ec70';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=eb55ec70';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=eb55ec70';
-import { oslava, zvuk } from './efekty.js?v=eb55ec70';
+import { h } from './dom.js?v=263495f4';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=263495f4';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=263495f4';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=263495f4';
+import { oslava, zvuk } from './efekty.js?v=263495f4';
+import { najdiMoznost } from './rozpoznani.js?v=263495f4';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -36,37 +37,8 @@ function obrazovka(nadpis, ...obsah) {
  * Obecný kvíz s možnostmi. otazky: [{ q, a, moznosti, stat?, obrazek? (prvek – třeba obrys), vysvetleni?, presne?, jazyk? (možnosti v cizím jazyce, třeba 'en-GB') }]
  * api: { onOdpoved?(ok), onKonec?(body, z) }
  */
-// 🎤 Odpověď hlasem i v rychlých kvízech (C017). Která možnost zazněla? Nejdřív celé znění (delší má přednost –
-// „Jižní Súdán“ před „Súdán“), pak klíčové slovo („panda“ → „🐼 panda velká“), nakonec skoro stejné slovo (překlep rozpoznávání).
-const normalizuj = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-function rozdilSlov(a, b) {
-  if (!a || !b) return 99;
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
-  for (let i = 1; i <= a.length; i += 1) for (let j = 1; j <= b.length; j += 1) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[a.length][b.length];
-}
-export function najdiMoznost(prepisy, moznosti) {
-  const m = moznosti.map((x) => [x, normalizuj(x)]).filter(([, n]) => n).sort((a, b) => b[1].length - a[1].length);
-  const t = prepisy.map(normalizuj).filter(Boolean);
-  for (const p of t) {
-    const presne = m.find(([, n]) => ` ${p} `.includes(` ${n} `));
-    if (presne) return presne[0];
-  }
-  for (const p of t) {
-    const slova = new Set(p.split(' '));
-    const shody = m.map(([x, n]) => [x, n.split(' ').filter((s) => s.length >= 4 && slova.has(s)).length]).filter(([, k]) => k > 0).sort((a, b) => b[1] - a[1]);
-    if (shody.length && (shody.length === 1 || shody[0][1] > shody[1][1])) return shody[0][0];
-  }
-  let nej = null;
-  for (const p of t) {
-    for (const [x, n] of m) {
-      const d = Math.min(rozdilSlov(p, n), ...p.split(' ').map((s) => rozdilSlov(s, n)));
-      if (d <= Math.max(1, Math.floor(n.length / 4)) && (!nej || d < nej.d)) nej = { x, d };
-    }
-  }
-  return nej?.x ?? null;
-}
+// 🎤 Odpověď hlasem (C017) – porovnání s možnostmi je ve sdíleném modulu (používá ho i Souboj).
+export { najdiMoznost };
 
 // Výsledek kvízu jako obrázek (D069) – jen název kvízu, hvězdy, body a datum, žádné jméno ani jiné osobní údaje.
 export function obrazekVysledku(nazev, hvezdy, body, z) {
@@ -448,7 +420,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=eb55ec70').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=263495f4').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

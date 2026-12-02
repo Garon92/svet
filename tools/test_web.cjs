@@ -4660,6 +4660,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await cdpDotyk.detach().catch(() => {});
       }
       ocekavej(cile.coarse && cile.mensi.length === 0, `dotykové cíle aspoň 40 px (${JSON.stringify(cile)})`);
+      // 🎤 v Souboji (D084): tlačítko pro odpověď hlasem najde zvolenou možnost (rozpoznávání podvržené).
+      const hlasSouboj = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/rozpoznani.js?v=${v}`);
+        const puvodni = window.SpeechRecognition;
+        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'myslím že je to Francie' }]] }); this.onend?.(); }, 10); } };
+        const kliknuto = [];
+        const zprava = document.createElement('p');
+        const tl = m.tlacitkoRekniOdpoved({ moznosti: ['Německo', 'Francie', 'Itálie'], zprava, klikni: (x) => kliknuto.push(x) });
+        tl.click();
+        await new Promise((ok) => setTimeout(ok, 100));
+        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'banán' }]] }); this.onend?.(); }, 10); } };
+        tl.click();
+        await new Promise((ok) => setTimeout(ok, 100));
+        if (puvodni) window.SpeechRecognition = puvodni; else delete window.SpeechRecognition;
+        return { kliknuto, zprava: zprava.textContent, text: tl.textContent };
+      });
+      ocekavej(hlasSouboj.kliknuto.join() === 'Francie' && /banán/.test(hlasSouboj.zprava) && hlasSouboj.text === '🎤 Řeknu to', `odpověď hlasem (${JSON.stringify(hlasSouboj)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
