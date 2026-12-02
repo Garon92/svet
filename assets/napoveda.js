@@ -1,13 +1,13 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=4a3cc6a1';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=4a3cc6a1';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=4a3cc6a1';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=4a3cc6a1';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=4a3cc6a1';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=4a3cc6a1';
-import { VEKY, nastavVek, vek } from './vek.js?v=4a3cc6a1';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=4a3cc6a1';
-import { OBJEVUJ } from './objevuj.js?v=4a3cc6a1';
+import { h } from './dom.js?v=1c5db644';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=1c5db644';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=1c5db644';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=1c5db644';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=1c5db644';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=1c5db644';
+import { VEKY, nastavVek, vek } from './vek.js?v=1c5db644';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=1c5db644';
+import { OBJEVUJ } from './objevuj.js?v=1c5db644';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -304,7 +304,7 @@ const NOVE = [
   ['🏅', 'Olympijské hry na glóbu', 'Nová vrstva ukazuje všechna města, kde byly letní (oranžově) a zimní (modře) olympijské hry, i kde teprve budou. Karta připomene i české úspěchy – Emil Zátopek v Helsinkách, hokejisté v Naganu, Ester Ledecká v Pchjongčchangu.', 'olympiady'],
   ['🇬🇧', 'Barvy a zvířata anglicky', 'Nový rychlý kvíz: jak se anglicky řekne červená, modrá, lev nebo slon? 🔊 u možností přečte slovíčko anglickým hlasem.', 'rychly_anglicky'],
   ['✍️', 'Čeština v zeměpise', 'Dva nové rychlé kvízy: Velká písmena v názvech (Severní moře, jižní Čechy, Karlův most…) s vysvětlením pravidla a Francouzský, nebo italský? – přídavná jména od států.', 'rychly_pravopis'],
-  ['🌊', 'Řeky Česka zblízka', 'Karta české řeky ukáže, kterými kraji a městy teče a které řeky se do ní vlévají – klepni a glóbus tam doletí. Třeba do Vltavy se vlévá Otava, Lužnice, Sázava i Berounka.', 'reky'],
+  ['🌊', 'Řeky Česka zblízka', 'Karta české řeky ukáže, kterými kraji a městy teče a které řeky se do ní vlévají – klepni a glóbus tam doletí. Třeba do Vltavy se vlévá Otava, Lužnice, Sázava i Berounka.', 'rekyCeska'],
   ['👆', 'Listování prstem', 'Ve výpravách a lekcích stačí přejet prstem doleva (další zastávka) nebo doprava (zpět). Během kvízu a her se glóbus omylem neotočí.', 'vypravy'],
   ['📅', 'Co přibylo za týden', 'V Pro rodiče → Tento týden je u nově objevených států i jejich seznam – vidíte, které státy dítě za týden poznalo.', 'rodice'],
   ['🖨️', 'Osmisměrka na papír', 'Osmisměrku jde vytisknout – na A4 je mřížka se slovy a na druhé stránce řešení pro rodiče.', 'osmismerka'],
@@ -415,6 +415,8 @@ const NOVE = [
   ['🔍', 'Hledání najde každou obec', 'Všech 6 259 obcí a 9 000 vesnic a čtvrtí Česka i okresy. Rozumí diktování („Najdi Čelákovice“, „v Čelákovicích“), zkratkám a souřadnicím, místo ukáže značkou a co nenajde, zkusí na internetu.', 'hledani'],
   ['⚔️', 'Souboj o mapu – ještě lepší', 'Rychlý start jedním klepnutím, přehledné nastavení hráčů, deník tahů soupeřů, předání zařízení ve dvou, otázky na mapě se špendlíkem a tlačítko Dál vždy po ruce. Hra o území proti počítači nebo ve 2–4 hráčích.', 'souboj'],
 ];
+// Pro test (A028): klíče akcí u položek nápovědy a novinek – každý musí být v AKCE, jinak tlačítko Vyzkoušet chybí.
+export const klicePolozek = () => [...NOVE, ...NEDAVNO, ...SKUPINY.flatMap((s) => s.polozky || [])].map((p) => p[3]).filter(Boolean);
 const NEDAVNO = [
   ['🚀', 'Objevuj', 'Vše na jednom místě.', 'objevuj'], ['⏳', 'Cesta časem po Česku', 'Výprava.', 'vypravaCas'],
   ['🌕', 'Na Měsíc a na Mars', 'Výprava.', 'vypravaVesmir'], ['🎯', 'Mapy minulosti a Planety', 'Kvízy.', 'kvizDejiny'],
@@ -448,7 +450,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=4a3cc6a1').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=1c5db644').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -508,9 +510,9 @@ function nastaveni(api) {
     prepinac('💬 Titulky ke zvukům (hymny, zvířata, rádia)', titulkyZapnute(), nastavTitulky),
     // Sezónní výzdoba: modul se načte až při přepnutí (ať start glóbu nebobtná).
     prepinac('🎄 Sezónní výzdoba (v zimě sněží; v adventu sáně se soby, o Velikonocích zajíček, o masopustu maska)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
-      (zap) => import('./sezona.js?v=4a3cc6a1').then((m) => m.nastavVyzdobu(zap))),
+      (zap) => import('./sezona.js?v=1c5db644').then((m) => m.nastavVyzdobu(zap))),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=4a3cc6a1').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=1c5db644').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -534,8 +536,8 @@ function nastaveni(api) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=4a3cc6a1').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=4a3cc6a1').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=1c5db644').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=1c5db644').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));
 }

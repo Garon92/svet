@@ -774,6 +774,7 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
 - Jednou týdně GitHub Actions (`.github/workflows/zdroje.yml`) spustí `tools/kontrola_zdroju.py`: odpovídají cizí služby,
   ze kterých glóbus bere data za běhu (satelit, výšky, Wikipedie, fotky, počasí, zemětřesení, ISS, rádia, snímky oblohy)?
   Když ne, kontrola skončí chybou a přijde e-mail. Web sám výpadek ohlásí jednou stejnou hláškou a funguje dál.
+- Při každém nasazení `tools/kontrola_odkazu.py` ověří, že odkazy a cesty v README vedou na existující soubory.
 - Jednou měsíčně (`.github/workflows/radia.yml`) se znovu stáhne a ověří seznam rádií; když se změní, uloží se a web
   projde běžnou kontrolou a nasazením.
 

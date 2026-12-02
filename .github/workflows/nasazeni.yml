@@ -90,6 +90,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Odkazy a cesty v README musí vést na existující soubory (A028).
+      - name: Kontrola odkazů v dokumentaci
+        run: python3 tools/kontrola_odkazu.py
+
       - name: Verze souborů podle obsahu (?v=…)
         run: python3 tools/verze.py
 

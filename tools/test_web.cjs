@@ -6091,6 +6091,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli') && !html.includes('class="qr"') && /class="qr"><svg/.test(sQr) && /Jméno: Toník.*Datum: 2\. 12\. 2026/.test(sQr);
       });
       ocekavej(listVypravy, 'pracovní list k výpravě');
+      // Nápověda a novinky (A028): každý klíč u položky vede na existující akci (jinak by chybělo „Vyzkoušet“).
+      const napovedaBezAkce = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/napoveda.js?v=${v}`);
+        return [...new Set(m.klicePolozek().filter((k) => typeof window.globus.akce[k] !== 'function'))];
+      });
+      ocekavej(!napovedaBezAkce.length, `nápověda: akce u položek existují (chybí: ${napovedaBezAkce.join(', ')})`);
       // Osvědčení o lekci: název lekce, hvězdy a jméno (výchozí „Dítě 1“ se nevypíše).
       const osvedceni = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
