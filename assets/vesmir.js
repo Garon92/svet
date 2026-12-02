@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=4274b490';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=4274b490';
-import { PLANETY } from './planety.js?v=4274b490';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=4274b490';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=c7ccef2c';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=c7ccef2c';
+import { PLANETY } from './planety.js?v=c7ccef2c';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=c7ccef2c';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -162,7 +162,9 @@ export class Vesmir {
     this.g = this.canvas.getContext('2d');
     this.otevreno = false;
     this.den = (Date.now() - J2000) / DEN;
-    this.rychlost = 6; // dní za sekundu (rok asi za minutu); 0 = stojí
+    // Dní za sekundu (rok asi za minutu); 0 = stojí. S omezeným pohybem (iPad) nebo „Bez animací“ planety stojí,
+    // dokud je dítě nepustí tlačítkem ▶ Obíhat.
+    this.rychlost = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci') ? 0 : 6;
     this.rezim = 'soustava'; // 'soustava' = Slunce a planety, 'dal' = hvězdy a galaxie
     this.vybrane = null; // těleso Sluneční soustavy
     this.vybraneDal = null; // hvězda, mlhovina nebo galaxie

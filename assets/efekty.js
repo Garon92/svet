@@ -36,13 +36,15 @@ export function zvuk(druh) {
     zvukovy ||= new (window.AudioContext || window.webkitAudioContext)();
     if (zvukovy.state === 'suspended') zvukovy.resume();
     const t0 = zvukovy.currentTime + 0.02;
+    // Když zrovna mluví hlas, je efekt tišší – ať nepřehluší čtení.
+    const hlasitost = window.speechSynthesis?.speaking ? 0.06 : 0.16;
     for (const [f, od, delka] of tony) {
       const o = zvukovy.createOscillator();
       const g = zvukovy.createGain();
       o.type = druh === 'chyba' ? 'triangle' : 'sine';
       o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t0 + od);
-      g.gain.exponentialRampToValueAtTime(0.16, t0 + od + 0.015);
+      g.gain.exponentialRampToValueAtTime(hlasitost, t0 + od + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + od + delka);
       o.connect(g).connect(zvukovy.destination);
       o.start(t0 + od);
@@ -103,12 +105,15 @@ export function oslava() {
 
 // ------------------------------------------------------------ výrazné panely (neprůhledné pozadí – lépe se čte nad pestrou mapou)
 const KLIC_PANELY = 'globus-panely';
-export const vyraznePanely = () => cti(KLIC_PANELY) === '1';
+// Bez vlastní volby podle zařízení: „Omezit průhlednost“ (prefers-reduced-transparency) = plné panely.
+const systemBezPruhlednosti = () => !!window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches;
+export const vyraznePanely = () => { const v = cti(KLIC_PANELY); return v === null ? systemBezPruhlednosti() : v === '1'; };
 export function nastavPanely(zapnout) {
   zapis(KLIC_PANELY, zapnout ? '1' : '0');
   document.documentElement.classList.toggle('vyrazne-panely', zapnout);
 }
 document.documentElement.classList.toggle('vyrazne-panely', vyraznePanely());
+window.matchMedia?.('(prefers-reduced-transparency: reduce)').addEventListener?.('change', () => document.documentElement.classList.toggle('vyrazne-panely', vyraznePanely()));
 
 // ------------------------------------------------------------ větší písmo
 export const vetsiPismo = () => cti(KLIC_PISMO) === '1';

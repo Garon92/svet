@@ -194,7 +194,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
   v Objevuj. Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
-  čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení. Po hledání hlasem glóbus řekne, co našel.
+  čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení (předškolákům se čte pomaleji). Glóbus sám vybere
+  **nejkvalitnější český hlas** zařízení („Vylepšený“ / „Prémiový“ hlas na iPadu, „Natural“ v Edge – v Nastavení označený ✨)
+  a když zařízení česky číst neumí, Nastavení ukáže **návod, kde hlas přidat** (iPad, Mac, Android, Windows).
+  Zvuky efektů se při čtení ztiší. Po hledání hlasem glóbus řekne, co našel.
   **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
   a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
 - **Čtení a ovládání pro malé i začínající čtenáře** (v Nastavení): **🧸 režim pro předškoláky** (velká tlačítka a ikony,
@@ -249,6 +252,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   velká tlačítka na mapě, světlé panely a barvy pro barvoslepé; **klávesové zkratky** (O, K, V, H, M, P, D), odkaz
   „Přeskočit na hledání“ pro klávesnici, **zvětšení vlajky a fotky** klepnutím, **zavření karty tahem dolů** na telefonu,
   v režimu Čti mi nahlas **předčítání výsledků hledání** a **upozornění při výpadku internetu** (odznak 📴).
+  **Podle nastavení zařízení**: „Zvýšit kontrast“ zapne vysoký kontrast, „Omezit průhlednost“ plné panely, „Omezit pohyb“
+  zastaví otáčení glóbu i obíhání planet ve vesmíru (▶ Obíhat je pustí); ve Windows s vysokým kontrastem mají tlačítka okraje.
 - **🎤 Hlasové povely** u hledání: „Ukaž Francii“, „Kde je Nil“, „Leť do vesmíru“, „Hvězdy“, „Kvíz“, „Domů“, „Přibliž“,
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.

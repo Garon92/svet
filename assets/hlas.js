@@ -12,8 +12,21 @@ const KLIC_RYCHLOST = 'globus-hlas-rychlost';
 const KLIC_HLAS = 'globus-hlas-jmeno';
 export const RYCHLOSTI_CTENI = { pomalu: ['🐢 Pomalu', 0.72], normalne: ['Normálně', 0.9], rychle: ['🐇 Rychleji', 1.08] };
 
+// Kvalita hlasu: „Prémiový“ a „Vylepšený“ hlas (iPad a Mac si ho umí stáhnout) a „Natural“ (Edge) čtou mnohem
+// přirozeněji než základní; hlas v zařízení má přednost před síťovým. Legrační hlasy (Eloquence) až nakonec.
+export function kvalitaHlasu(v) {
+  const t = `${v?.name || ''} ${v?.voiceURI || ''}`.toLowerCase();
+  let b = 0;
+  if (/premium|prémiov/.test(t)) b += 4;
+  else if (/enhanced|vylepšen|natural|neural/.test(t)) b += 3;
+  if (v?.localService) b += 1;
+  if (/eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/.test(t)) b -= 5;
+  return b;
+}
+
 function nactiHlasy() {
-  hlasy = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('cs'));
+  hlasy = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('cs'))
+    .sort((a, b) => kvalitaHlasu(b) - kvalitaHlasu(a));
   // Tlačítka 🔊 se ukážou jen tam, kde je opravdu český hlas – jinak by česká slova četl anglický.
   document.body.classList.toggle('hlas-ok', hlasy.length > 0);
 }
@@ -25,7 +38,19 @@ if (podpora) {
 
 export const umiCesky = () => hlasy.length > 0;
 // Výběr českého hlasu (když jich zařízení má víc – třeba Zuzana a Iveta na iPadu).
-export const ceskeHlasy = () => hlasy.map((v) => ({ jmeno: v.name, mistni: v.localService }));
+export const ceskeHlasy = () => hlasy.map((v) => ({ jmeno: v.name, mistni: v.localService, kvalitni: kvalitaHlasu(v) >= 3 }));
+
+// Kde přidat český hlas, když ho zařízení nemá (ukáže se v Nastavení místo voleb čtení).
+export function navodHlas(ua = navigator.userAgent, dotyk = navigator.maxTouchPoints || 0) {
+  if (!podpora) return 'Tenhle prohlížeč neumí číst nahlas – zkus Safari, Chrome nebo Edge.';
+  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && dotyk > 1)) {
+    return 'Na iPadu a iPhonu: Nastavení → Přístupnost → Mluvený obsah → Hlasy → Čeština → stáhni hlas (třeba Zuzana, nejlépe „Vylepšený“). Pak glóbus zavři a otevři znovu.';
+  }
+  if (/Macintosh/.test(ua)) return 'Na Macu: Nastavení systému → Zpřístupnění → Mluvený obsah → Systémový hlas → Spravovat hlasy → Čeština (třeba Zuzana). Pak stránku obnov.';
+  if (/Android/.test(ua)) return 'Na Androidu: Nastavení → Jazyky a zadávání → Převod textu na řeč → nainstaluj češtinu. Pak stránku obnov.';
+  if (/Windows/.test(ua)) return 'Ve Windows: Nastavení → Čas a jazyk → Řeč → Přidat hlasy → Čeština, pak prohlížeč zavři a otevři znovu. (Microsoft Edge umí česky číst rovnou.)';
+  return 'V nastavení zařízení přidej český hlas pro převod textu na řeč a stránku obnov.';
+}
 export const vybranyHlas = () => cti(KLIC_HLAS);
 export const nastavHlas = (jmeno) => zapis(KLIC_HLAS, jmeno || '');
 
@@ -44,7 +69,8 @@ export function nastavCteni(zapnout) {
 }
 if (typeof document !== 'undefined') document.body.classList.toggle('cti-nahlas', ctiNahlas());
 
-export const rychlostCteni = () => (RYCHLOSTI_CTENI[cti(KLIC_RYCHLOST)] ? cti(KLIC_RYCHLOST) : 'normalne');
+// Bez vlastní volby čte hlas normálně – v režimu pro předškoláky pomaleji.
+export const rychlostCteni = () => (RYCHLOSTI_CTENI[cti(KLIC_RYCHLOST)] ? cti(KLIC_RYCHLOST) : cti('globus-predskolak') === '1' ? 'pomalu' : 'normalne');
 export const nastavRychlost = (k) => zapis(KLIC_RYCHLOST, RYCHLOSTI_CTENI[k] ? k : 'normalne');
 
 const bezEmoji = (t) => String(t ?? '').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}️‍⃣]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -110,6 +136,8 @@ export function proRec(text) {
     const tvar = (n, [jedna, dve, pet]) => (n === 1 ? jedna : n >= 2 && n <= 4 ? dve : pet);
     return `${hod} ${tvar(hod, ['hodina', 'hodiny', 'hodin'])}${min ? ` ${min} ${tvar(min, ['minuta', 'minuty', 'minut'])}` : ''}`;
   });
+  // Záporná čísla se znaménkem minus („−5 °C“) – jinak by ho hlas přeskočil.
+  t = t.replace(/(^|[^\d])−\s?(?=\d)/g, '$1minus ');
   for (const [vzor, tvary] of JEDNOTKY) t = t.replace(vzor, (_, cislo) => `${cislo} ${tvarJednotky(cislo, tvary)}`);
   for (const [vzor, slovo] of ZKRATKY) t = t.replace(vzor, slovo);
   // Jednotka bez čísla („lidí na km²“).
@@ -228,7 +256,8 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne =
     tlacitko.setAttribute('aria-label', 'Zastavit čtení');
     tlacitko.setAttribute('aria-pressed', 'true');
   } else aktivni = {};
-  const cesky = hlasy.find((v) => v.name === cti(KLIC_HLAS)) || hlasy.find((v) => v.localService) || hlasy[0];
+  // Vybraný hlas, jinak nejkvalitnější (seznam je seřazený podle kvality).
+  const cesky = hlasy.find((v) => v.name === cti(KLIC_HLAS)) || hlasy[0];
   const rychlost = RYCHLOSTI_CTENI[rychlostCteni()][1];
   let hotovo = false;
   const konec = () => {

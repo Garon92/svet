@@ -1098,6 +1098,14 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 /* 15) Výrazné panely: neprůhledné pozadí. */
 :root.vyrazne-panely { --panel: #0d1524; --panel-svetly: rgba(255, 255, 255, 0.09); --cara: rgba(255, 255, 255, 0.18); }
 :root.vyrazne-panely .panel, :root.vyrazne-panely .dialog { backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Vynucené barvy (Windows – vysoký kontrast): ovládání s okraji, vybrané a správné výrazně, mapa a vlajky ve svých barvách. */
+@media (forced-colors: active) {
+  button, .kviz-moznost, input, select, .stitek { border: 1px solid ButtonText; }
+  button[aria-pressed="true"], button[aria-checked="true"], .kviz-moznost.spravne, .kviz-moznost.ok { outline: 3px solid Highlight; outline-offset: 1px; }
+  .kviz-moznost.spatne { outline: 3px dashed ButtonText; }
+  .panel, .dialog { border: 1px solid CanvasText; }
+  canvas, img, .vlajka, .maplibregl-canvas { forced-color-adjust: none; }
+}
 /* Karta státu: vlajky u sousedů, zajímavost o vlajce, porovnání dvou států. */
 .stitek-vlajka { width: 20px; height: 14px; object-fit: cover; border-radius: 2px; margin-right: 6px; vertical-align: -2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 .vlajka-zajimavost { line-height: 1.45; }

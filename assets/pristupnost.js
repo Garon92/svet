@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=4274b490';
+import { h } from './dom.js?v=c7ccef2c';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -28,13 +28,17 @@ export function nastav(klic, zap) {
   document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: d }));
 }
 const systemSvetle = () => !!window.matchMedia?.('(prefers-color-scheme: light)').matches;
+// iPad „Zvýšit kontrast“ (prefers-contrast: more) zapne vysoký kontrast sám – dokud ho rodič v Nastavení nepřepne.
+const systemKontrast = () => !!window.matchMedia?.('(prefers-contrast: more)').matches;
+export const zapnuto = (k, d = nastaveni()) => (k in d ? !!d[k] : k === 'kontrast' && systemKontrast());
 export function pouzij(d = nastaveni()) {
-  for (const k of Object.keys(VOLBY)) document.body.classList.toggle(`p-${k}`, !!d[k]);
+  for (const k of Object.keys(VOLBY)) document.body.classList.toggle(`p-${k}`, zapnuto(k, d));
   if (d.podleSystemu && !d.svetle) document.body.classList.toggle('p-svetle', systemSvetle());
   const v = velikostPisma();
   if (v) document.documentElement.style.setProperty('--pismo', String(v));
 }
 window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (nastaveni().podleSystemu) pouzij(); });
+window.matchMedia?.('(prefers-contrast: more)').addEventListener?.('change', () => pouzij());
 
 // ------------------------------------------------------------------ velikost písma (posuvník)
 const KLIC_PISMO = 'globus-pismo-velikost';

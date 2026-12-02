@@ -2482,10 +2482,48 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const ohlas = v.ohlas?.textContent;
         stisk('Escape');
         await new Promise((ok) => setTimeout(ok, 1500));
-        return { prvni, druhy, ohlas, role: v.canvas.getAttribute('role') };
+        return { prvni, druhy, ohlas, role: v.canvas.getAttribute('role'), rychlost: v.rychlost };
       });
       await cekejNa(page, 'Esc vrátí z vesmíru na Zemi', () => !window.globus.vesmir.otevreno);
       ocekavej(klav.prvni && klav.druhy && klav.prvni !== klav.druhy && klav.ohlas && klav.role === 'application', `vesmír klávesnicí (${JSON.stringify(klav)})`);
+      // Omezený pohyb (test běží s reducedMotion) – planety stojí, dokud je dítě nepustí.
+      ocekavej(klav.rychlost === 0, `vesmír s omezeným pohybem stojí (rychlost ${klav.rychlost})`);
+
+      // Přístupnost podle zařízení: „Zvýšit kontrast“ zapne vysoký kontrast (a po vypnutí ho zase vypne).
+      await page.emulateMedia({ contrast: 'more' });
+      await cekejNa(page, 'vysoký kontrast podle zařízení', () => document.body.classList.contains('p-kontrast'), null, 5_000);
+      await page.emulateMedia({ contrast: null });
+      await cekejNa(page, 'vysoký kontrast zase pryč', () => !document.body.classList.contains('p-kontrast'), null, 5_000);
+      // Hlas: kvalitnější napřed, předškolák čte pomaleji (dokud rodič nezvolí rychlost), návod pro iPad a Mac.
+      const hlas = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        const seznam = [{ name: 'Zuzana', voiceURI: 'com.apple.voice.compact.cs-CZ.Zuzana', localService: true },
+          { name: 'Microsoft Jakub', voiceURI: 'jakub', localService: true },
+          { name: 'Zuzana (vylepšený)', voiceURI: 'com.apple.voice.enhanced.cs-CZ.Zuzana', localService: true },
+          { name: 'Microsoft Vlasta Online (Natural) - Czech', voiceURI: 'vlasta', localService: false }];
+        const serazeno = [...seznam].sort((a, b) => m.kvalitaHlasu(b) - m.kvalitaHlasu(a)).map((x) => x.name);
+        const puvodni = ['globus-predskolak', 'globus-hlas-rychlost'].map((k) => [k, localStorage.getItem(k)]);
+        localStorage.setItem('globus-predskolak', '1');
+        localStorage.removeItem('globus-hlas-rychlost');
+        const pred = m.rychlostCteni();
+        localStorage.setItem('globus-hlas-rychlost', 'rychle');
+        const vlastni = m.rychlostCteni();
+        for (const [k, x] of puvodni) { if (x === null) localStorage.removeItem(k); else localStorage.setItem(k, x); }
+        return { serazeno, pred, vlastni, ipad: m.navodHlas('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15', 5),
+          mac: m.navodHlas('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/140', 0), bezHlasu: !document.body.classList.contains('hlas-ok'),
+          teplota: m.proRec('V lednu je −5 °C, v červenci −10 až 0 °C.') };
+      });
+      ocekavej(hlas.serazeno[0] === 'Zuzana (vylepšený)' && /Natural/.test(hlas.serazeno[1]) && hlas.pred === 'pomalu' && hlas.vlastni === 'rychle'
+        && /Mluvený obsah/.test(hlas.ipad) && /Macu/.test(hlas.mac) && hlas.teplota === 'V lednu je minus 5 stupňů Celsia, v červenci minus 10 až 0 stupňů Celsia.',
+        `hlas: kvalita, rychlost pro předškoláky, návod, mráz (${JSON.stringify(hlas)})`);
+      if (hlas.bezHlasu) {
+        // Bez českého hlasu Nastavení poradí, kde ho přidat.
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
+        ocekavej(await page.evaluate(() => /neumí číst česky/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'bez českého hlasu je v Nastavení návod');
+        await page.evaluate(() => document.getElementById('napoveda').close());
+      }
     }
 
     krok('pro rodiče: profily, PIN, bez internetu, přestávka, skrytá témata, projektor, přehled, soukromí, chyba, úkol, tisk karet');
