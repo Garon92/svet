@@ -4941,6 +4941,53 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await page.unroute('**/api/rest_v1/page/summary/**');
       ocekavej(fotoOdpovedi.foto && fotoOdpovedi.popisek.includes(fotoOdpovedi.cil), `fotka místa po odpovědi (${JSON.stringify(fotoOdpovedi)})`);
+      // Tisk (A024): z každého listu PDF jako z tiskárny – jednostránkové listy (osvědčení, diplomy, scénáře hodin, plakát,
+      // časová osa, glóbus k vystřižení…) na jednu A4, výpravy, pracovní listy, referát a města Evropy nejvýš na dvě, bingo na čtyři.
+      const listy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const imp = (m) => import(`/assets/${m}.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const out = [];
+        const pridej = async (nazev, nejvic, fn) => { try { out.push([nazev, nejvic, await fn()]); } catch (e) { out.push([nazev, nejvic, `CHYBA ${e.message}`]); } };
+        const vyp = await imp('vypravy');
+        for (const x of vyp.VYPRAVY) await pridej(`výprava ${x.id}`, 2, () => vyp.htmlListuVypravy(x, '', 'Jméno', '2. 12. 2026'));
+        const sk = await imp('skola');
+        for (const l of sk.LEKCE) await pridej(`pracovní list ${l.id}`, 2, () => sk.htmlPracovnihoListu(l, '', 'Jméno', '2. 12. 2026'));
+        for (const l of sk.LEKCE) await pridej(`scénář ${l.id}`, 1, () => sk.htmlScenareHodiny(l));
+        await pridej('osvědčení', 1, () => sk.htmlOsvedceni(sk.LEKCE[0], 3, 'Jméno'));
+        const kv = await imp('kviz');
+        await pridej('diplom turnaje', 1, () => kv.htmlDiplomuTurnaje({ tyden: '2026-W49', hraci: [{ jmeno: 'A', body: 10 }, { jmeno: 'B', body: 8 }] }));
+        const rn = await imp('rodice-nastroje');
+        await pridej('diplom za měsíc', 1, () => rn.htmlDiplomuMesice(undefined, 'Jméno'));
+        const tk = await imp('tisk-kraje');
+        await pridej('města Evropy', 2, () => tk.htmlMestEvropy(info));
+        await pridej('referát Francie', 2, () => tk.htmlReferatu(info.FRA, info));
+        await pridej('kostky světadílů', 1, () => tk.htmlKostkySvetadilu());
+        await pridej('plakát Sluneční soustavy', 1, () => tk.htmlPlakatuSoustavy());
+        await pridej('časová osa Česka', 1, () => tk.htmlCasoveOsyCeska());
+        await pridej('deník k tisku', 1, () => tk.htmlDeniku());
+        await pridej('mapa pokladu', 1, () => tk.htmlMapyPokladu());
+        await pridej('procházka', 1, () => tk.htmlProchazky());
+        const k3 = await imp('kvizy3');
+        await pridej('bingo', 4, () => k3.htmlBinga(info, 6));
+        await pridej('domino', 1, () => k3.htmlDomina(info, 14));
+        const ka = await imp('karticky');
+        await pridej('kartičky', 1, () => ka.htmlTiskuKarticek(info, 'mesta', 12));
+        const tg = await imp('tisk-glob');
+        await pridej('glóbus k vystřižení', 1, () => tg.htmlVystrihovanky());
+        return out;
+      });
+      const mocStran = {};
+      for (const [nazev, nejvic, html] of listy) {
+        if (typeof html !== 'string' || html.startsWith('CHYBA')) { mocStran[nazev] = String(html); continue; }
+        const p = await page.context().newPage();
+        await p.setContent(html.replace('<head>', `<head><base href="${ADRESA}/">`), { waitUntil: 'load' });
+        const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
+        await p.close();
+        const stran = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+        if (stran < 1 || stran > nejvic) mocStran[nazev] = stran;
+      }
+      ocekavej(listy.length > 100 && !Object.keys(mocStran).length, `tisk: listy na víc stránek, než mají (${JSON.stringify(mocStran)}, listů ${listy.length})`);
     }
 
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');
