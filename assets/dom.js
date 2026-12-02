@@ -17,6 +17,18 @@ export function h(tag, attrs = {}, ...deti) {
   return el;
 }
 
+// Ostřejší fotka z Wikipedie (F045): souhrn článku dává náhled 330 px – na iPadu je rozmazaný. Wikimedia ale
+// povoluje jen standardní šířky (jiné odmítne chybou 400), proto 500 px, na velké jemné obrazovce 960 px –
+// a nikdy víc, než má originál.
+export function ostrejsiNahled(s, { dpr = window.devicePixelRatio || 1, sirka = window.innerWidth } = {}) {
+  const src = s?.thumbnail?.source;
+  if (!src) return null;
+  const ted = Number(src.match(/\/(\d+)px-[^/?]+(\?.*)?$/)?.[1]) || 0;
+  const orig = s.originalimage?.width || 0;
+  const chci = [dpr >= 2 && sirka >= 700 ? 960 : 500, 500].find((w) => w <= orig && w > ted);
+  return chci ? src.replace(/\/(\d+)px-([^/?]+)/, `/${chci}px-$2`) : src;
+}
+
 // Přejetí prstem po panelu výpravy nebo lekce: doleva = Další, doprava = Zpět (klepne na tlačítko v panelu).
 // Svislé rolování, krátké pohyby a tahy v polích, štítcích a možnostech kvízu se nepočítají.
 export function listovaniPrstem(panel) {

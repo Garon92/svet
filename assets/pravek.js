@@ -1,8 +1,8 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=34dfb861';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=34dfb861';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=e21cdd92';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=e21cdd92';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -125,7 +125,7 @@ export class Pravek {
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít pravěkou Zemi a vrátit se do dneška', onclick: () => this.api.onZavri() }, '🌍 Zpět do dneška')),
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Doba' }, ...ERY_PRAVEK.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.ma),
-      }, e.ma ? `${e.ma} mil. let` : 'dnes'))),
+      }, e.ma ? `${e.ma} mil. let` : 'dnes', e.ma ? h('small', { class: 'era-obdobi' }, e.obdobi) : null))),
       this.zprava,
       this.dino.length ? h('div', { class: 'stitky planeta-mista' }, ...this.dino.map((f) => h('button', {
         type: 'button', class: 'stitek', onclick: () => {

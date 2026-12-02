@@ -940,6 +940,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => document.getElementById('vrstva-pravek').click());
     await page.waitForSelector('#pravek-panel:not([hidden]) .dejiny-era', { timeout: 30_000 });
     await cekejNaData(page, 'pravek', 3, 30_000);
+    ocekavej(await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era .era-obdobi')].map((x) => x.textContent).join('|') === 'konec prvohor|trias a jura|jura|křída|konec křídy'),
+      'pravěk: tlačítka dob s názvem období');
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era')].find((b) => b.textContent.includes('66')).click());
     await cekejNaData(page, 'pravek-dino', 3, 30_000);
     ocekavej(await page.$('.pravek-cesko'), 'v pravěku je značka „Tady je dnes Česko“');
@@ -1311,6 +1313,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
 
     krok('kontrola dat (svátky, lekce, výpravy, jídla, jazyky, satelit, vlajky)');
+    const nahledy = await page.evaluate(async () => {
+      const v = new URL(document.querySelector('script[type=module]').src).search;
+      const { ostrejsiNahled } = await import(`./assets/dom.js${v}`);
+      const s = (orig) => ({ thumbnail: { source: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/F.jpg/330px-F.jpg?utm_source=x' }, originalimage: { width: orig } });
+      return [ostrejsiNahled(s(4000), { dpr: 1, sirka: 1280 }), ostrejsiNahled(s(4000), { dpr: 2, sirka: 1024 }), ostrejsiNahled(s(700), { dpr: 2, sirka: 1024 }),
+        ostrejsiNahled(s(400), { dpr: 2, sirka: 1024 }), ostrejsiNahled({}, {})].map((x) => (x ? x.match(/\/(\d+)px-F\.jpg(\?utm_source=x)?$/)?.slice(1).join('') || x : 'null'));
+    });
+    ocekavej(nahledy.join(',') === '500?utm_source=x,960?utm_source=x,500?utm_source=x,330?utm_source=x,null', `ostřejší náhledy fotek (${nahledy.join(', ')})`);
     ocekavej(await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('mesta-body', 'circle-radius')).includes('"pop"')),
       'tečky velkých měst podle počtu obyvatel');
     // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
