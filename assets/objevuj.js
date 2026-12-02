@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e9a396b2';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e9a396b2';
+import { h } from './dom.js?v=2f3dc1f0';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2f3dc1f0';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -142,7 +142,7 @@ export const OBJEVUJ = [
       ['💧', 'Pusť kapku', 'Kudy teče voda z Vltavy, Dunaje nebo Nilu až do moře.', 'kapka'],
       ['⛰️', 'Mořské dno a hory v řezu', 'Mariánský příkop, Everest a podmořské hory.', 'rezy'],
       ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
-      ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra.', 'krajiny'],
+      ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra – a kdo v nich žije a co tam roste.', 'krajiny'],
       ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
       ['🐼', 'Ohrožená zvířata', 'Proč jsou ohrožená a jak jim pomoct.', 'ohrozena'],
       ['🎵', 'Hudební nástroje světa', 'Didgeridoo, sitár, djembe… klepni a poslouchej.', 'nastroje'],
@@ -249,6 +249,7 @@ export const OBJEVUJ = [
       ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
       ['👋', 'Kvíz: jak se zdraví ve světě?', 'Bonjour, Hola, Konničiwa… Poznáš, ve kterém jazyce se takhle zdraví?', 'rychly_pozdravy'],
       ['✈️', 'Kvíz: kam letí letadlo?', 'Letadlo letí z Prahy na jihozápad 1 700 km – kam doletí? Světové strany a vzdálenosti.', 'rychly_letadlo'],
+      ['🌳', 'Kvíz: kdo žije v jaké krajině?', 'Lev, sob, nebo kakaovník – ve které přírodní krajině je najdeš?', 'rychly_krajinyZivot'],
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],

@@ -5617,6 +5617,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(tabule.temat >= 15 && tabule.otazka.length > 5 && /^ABCD/.test(tabule.pismena) && tabule.cas0 === '' && tabule.predem === 0 && tabule.odhaleno === 1
         && /^Otázka 2 z/.test(tabule.dalsi) && tabule.cas === '⏱️ 1' && tabule.sama === 'Afrika' && tabule.konec, `otázka na tabuli (${JSON.stringify(tabule)})`);
+      // Kdo žije v jaké krajině (F079): názvy krajin sedí s daty biomů, v kvízu nikdy špatná možnost, kde to žije taky,
+      // a karta krajiny (Tundra) ukáže zvířata a rostliny.
+      const krajiny = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const k = await import(`/assets/krajiny.js?v=${v}`);
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const biomy = await fetch('/data/biomy.json').then((x) => x.json());
+        const r = { nesedi: biomy.features.filter((f) => k.ZIVOT_KRAJIN[f.properties.bid]?.nazev !== f.properties.nazev).map((f) => f.properties.nazev) };
+        const otazky = m.otazkyKrajiny(60);
+        const krajina = (nazev) => Object.values(k.ZIVOT_KRAJIN).find((x) => x.nazev === nazev);
+        r.otazek = otazky.length;
+        r.spatne = otazky.filter((o) => o.moznosti.length !== 4 || !o.moznosti.includes(o.a) || new Set(o.moznosti).size !== 4
+          || o.moznosti.some((x) => x !== o.a && [...krajina(x).zvirata, ...krajina(x).rostliny].some(([, y]) => o.q.endsWith(` ${k.jmenoBezPopisu(y)}`)))).map((o) => o.q);
+        window.globus.akce.krajiny();
+        const tundra = () => [...document.querySelectorAll('#legenda-krajin .legenda-polozka')].find((b) => /Tundra/.test(b.textContent));
+        for (let i = 0; i < 100 && !tundra(); i += 1) await cekej(100);
+        tundra()?.click();
+        for (let i = 0; i < 100 && !document.querySelector('#info .krajina-seznam .stitek'); i += 1) await cekej(100);
+        r.karta = [...document.querySelectorAll('#info .krajina-seznam')].map((x) => `${x.querySelector('h3')?.textContent}:${x.querySelectorAll('.stitek').length}`).join(' | ');
+        r.sob = /sob/.test(document.querySelector('#info .krajina-zivot')?.textContent || '');
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        const cb = document.getElementById('vrstva-biomy');
+        if (cb?.checked) cb.click();
+        return r;
+      });
+      ocekavej(!krajiny.nesedi.length && krajiny.otazek === 60 && !krajiny.spatne.length && krajiny.karta === '🐾 Kdo tu žije:5 | 🌿 Co tu roste:4' && krajiny.sob,
+        `kdo žije v jaké krajině (${JSON.stringify(krajiny)})`);
       // Hledání hlasem: z dětské věty zbude jen hledané slovo.
       const diktat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

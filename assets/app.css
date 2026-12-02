@@ -202,6 +202,7 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .info-mapy { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cara); }
 .info-mapy p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
+.krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
 /* Otázka na tabuli (J095) – velké písmo, ať je otázka vidět i ze zadní lavice. */
 #kvizy3.tabule { width: min(1100px, 96vw); }
 .tabule .tabule-otazka { font-size: calc(34px * var(--pismo)); font-weight: 700; line-height: 1.25; margin: 6px 0 14px; }
