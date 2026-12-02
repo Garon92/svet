@@ -3003,6 +3003,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     }, stredPred);
     ocekavej(kresba.car === 1 && kresba.prvku === 1 && kresba.stoji && kresba.poZpet === 0 && kresba.hotovo, `kreslení: čára se uloží, glóbus stojí, zpět a hotovo (${JSON.stringify(kresba)})`);
+    // Apple Pencil (B036): tah perem se silným přítlakem je tlustší (tl > 1,5), průběžný přítlak se neukládá.
+    await objevuj('Kreslení po glóbu');
+    await page.waitForSelector('.kresleni-panel', { timeout: 30_000 });
+    const pero = await page.evaluate(() => {
+      const k = window.globus.map.getCanvasContainer();
+      const r = k.getBoundingClientRect();
+      const ev = (typ, i) => k.dispatchEvent(new PointerEvent(typ, { pointerId: 7, pointerType: 'pen', pressure: 0.9, clientX: r.left + r.width * 0.3 + i * 20, clientY: r.top + r.height * 0.5 + i * 5, bubbles: true, button: 0, buttons: 1 }));
+      ev('pointerdown', 0);
+      for (let i = 1; i <= 8; i += 1) ev('pointermove', i);
+      ev('pointerup', 8);
+      const cary = JSON.parse(localStorage.getItem('globus-kresby') || '[]');
+      const posledni = cary[cary.length - 1] || {};
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Zpět/.test(b.textContent)).click();
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Hotovo/.test(b.textContent)).click();
+      return { tl: posledni.tl, tlak: 'tlak' in posledni, bodu: posledni.body?.length || 0 };
+    });
+    ocekavej(pero.tl > 1.5 && !pero.tlak && pero.bodu > 3, `kreslení perem podle přítlaku (${JSON.stringify(pero)})`);
     // Snímek s rámečkem: obrázek je o rámeček a patičku větší než mapa.
     const ramecek = await page.evaluate(async () => {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

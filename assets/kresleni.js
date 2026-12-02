@@ -1,6 +1,6 @@
 // Kreslení po glóbu: prstem nebo myší (trasa výletu, zakroužkovat moře…). Čáry se drží místa na Zemi, glóbus se
 // během kreslení nehýbe. Kresby si pamatuje prohlížeč (jen v tomhle zařízení); jdou smazat a vrátit o krok.
-import { h } from './dom.js?v=145c4834';
+import { h } from './dom.js?v=0bd0bd5f';
 
 const KLIC = 'globus-kresby';
 const BARVY = [['#ff4d4d', 'červená'], ['#ffd54a', 'žlutá'], ['#4fb3ff', 'modrá'], ['#5be37d', 'zelená'], ['#ffffff', 'bílá'], ['#b06bff', 'fialová']];
@@ -30,7 +30,11 @@ class Kresleni {
     this.map.addSource('kresba', { type: 'geojson', data: this.data() });
     this.map.addLayer({
       id: 'kresba', type: 'line', source: 'kresba', layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ['get', 'barva'], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 3, 8, 5], 'line-opacity': 0.95 },
+      // Tloušťka čáry (B036): u pera (Apple Pencil) podle přítlaku – vlastnost tl, jinak 1.
+      paint: {
+        'line-color': ['get', 'barva'], 'line-opacity': 0.95,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 1, ['*', 3, ['coalesce', ['get', 'tl'], 1]], 8, ['*', 5, ['coalesce', ['get', 'tl'], 1]]],
+      },
     });
     for (const [e] of RAZITKA) this.obrazek(e);
     this.map.addSource('kresba-razitka', { type: 'geojson', data: this.dataRazitek() });
@@ -63,7 +67,7 @@ class Kresleni {
 
   data(rozkreslena = null) {
     const cary = rozkreslena ? [...this.cary, rozkreslena] : this.cary;
-    return { type: 'FeatureCollection', features: cary.filter((c) => c.body?.length > 1).map((c) => ({ type: 'Feature', properties: { barva: c.barva }, geometry: { type: 'LineString', coordinates: c.body } })) };
+    return { type: 'FeatureCollection', features: cary.filter((c) => c.body?.length > 1).map((c) => ({ type: 'Feature', properties: { barva: c.barva, tl: c.tl || 1 }, geometry: { type: 'LineString', coordinates: c.body } })) };
   }
 
   uloz() {
@@ -119,6 +123,8 @@ class Kresleni {
       }
       posledni = p;
       cara = { barva: this.barva, body: [m.unproject(p).toArray()] };
+      // Pero: průměrný přítlak během tahu → tloušťka 0,5× (lehce) až 2× (silně). Prst a myš kreslí jako dřív.
+      if (e.pointerType === 'pen' && e.pressure > 0) { cara.tlak = [e.pressure, 1]; cara.tl = sila(e.pressure); }
     };
     this.pohyb = (e) => {
       if (this.gumuje) { gumuj(bod(e)); return; }
@@ -127,12 +133,17 @@ class Kresleni {
       if (Math.hypot(p[0] - posledni[0], p[1] - posledni[1]) < 3) return;
       posledni = p;
       cara.body.push(m.unproject(p).toArray());
+      if (cara.tlak && e.pressure > 0) {
+        cara.tlak = [cara.tlak[0] + e.pressure, cara.tlak[1] + 1];
+        cara.tl = sila(cara.tlak[0] / cara.tlak[1]);
+      }
       m.getSource('kresba')?.setData(this.data(cara));
     };
     this.nahoru = () => {
       this.gumuje = false;
       if (cara && cara.body.length > 1) {
-        this.cary.push(cara);
+        const { tlak, ...hotova } = cara; // průběžný součet přítlaku se neukládá
+        this.cary.push(hotova);
         this.uloz();
       }
       cara = null;
@@ -198,7 +209,7 @@ class Kresleni {
       h('button', {
         type: 'button', class: 'tlacitko-sekundarni kresleni-ulozit', onclick: () => {
           this.zobrazStav?.('📸 Ukládám obrázek s kresbou…');
-          import('./zabava3.js?v=145c4834').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
+          import('./zabava3.js?v=0bd0bd5f').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
             .then((url) => this.zobrazStav?.(url ? '📸 Obrázek s kresbou je uložený.' : '📸 Obrázek se nepodařilo uložit.', 5000));
         },
       }, '📸 Uložit obrázek'),
@@ -206,6 +217,9 @@ class Kresleni {
     document.body.append(this.panel);
   }
 }
+
+// Přítlak pera 0–1 → násobek tloušťky čáry (zaokrouhlený, ať je uložená kresba malá).
+const sila = (tlak) => Math.round((0.5 + 1.5 * Math.min(1, Math.max(0, tlak))) * 100) / 100;
 
 let instance = null;
 export function kresleni(api) {
