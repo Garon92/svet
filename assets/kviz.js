@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=418f588b';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=418f588b';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=418f588b';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=418f588b';
-import { souradniceText } from './styl.js?v=418f588b';
-import { oslava, zvuk } from './efekty.js?v=418f588b';
-import { SVATKY, datumSvatku } from './kultura.js?v=418f588b';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=418f588b';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=418f588b';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=8e121f24';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=8e121f24';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=8e121f24';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=8e121f24';
+import { souradniceText } from './styl.js?v=8e121f24';
+import { oslava, zvuk } from './efekty.js?v=8e121f24';
+import { SVATKY, datumSvatku } from './kultura.js?v=8e121f24';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=8e121f24';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=8e121f24';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -818,7 +818,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=418f588b');
+      const { SADY2 } = await import('./sady2.js?v=8e121f24');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));

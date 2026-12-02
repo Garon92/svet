@@ -125,7 +125,7 @@ async function klikni(page, selektor, timeout = 15_000) {
     krok('hry: pexeso');
     await klikni(page, '#hry-tlacitko');
     await page.waitForSelector('#hry[open]', { timeout: 15_000 });
-    await page.evaluate(() => window.globus.hry.otevri('pexeso'));
+    await page.evaluate(async () => { await window.globus.nactiHry(); window.globus.hry.otevri('pexeso'); });
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 15_000 });
     await page.$$eval('#hry .pexeso-karta', (k) => { k[0].click(); k[1].click(); });

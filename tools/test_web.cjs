@@ -90,8 +90,12 @@ const klikNaMapu = (page, lng, lat) => page.evaluate(([x, y]) => {
 }, [lng, lat]);
 
 // Počká, až se glóbus načte (styl hotový a na mapě jsou popisky států).
-const cekejNaGlobus = (page) => page.waitForFunction(() => window.globus?.map?.isStyleLoaded()
-  && window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1'] }).length > 0, null, { timeout: 90_000 });
+const cekejNaGlobus = async (page, { hry = true } = {}) => {
+  await page.waitForFunction(() => window.globus?.map?.isStyleLoaded()
+    && window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1'] }).length > 0, null, { timeout: 90_000 });
+  // Hry se načítají až při prvním otevření (A004) – testy s nimi pracují přímo přes window.globus.hry.
+  if (hry) await page.evaluate(() => window.globus.nactiHry?.()).catch(() => {});
+};
 
 // Čekání s popisem: když vyprší, chyba řekne, na co se čekalo.
 const cekejNa = (page, popis, fn, arg = null, timeout = 30_000) => page.waitForFunction(fn, arg, { timeout, polling: 250 })
@@ -154,7 +158,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('načtení glóbu');
     const startNacteni = Date.now();
     await page.goto(`${ADRESA}/#pohled=2.5/48/15`, OTEVRI);
-    await cekejNaGlobus(page);
+    await cekejNaGlobus(page, { hry: false });
     // Rychlost startu: vypsat do logu (porovnání mezi verzemi); spadnout jen při opravdu dlouhém startu.
     // Rejstřík pro hledání se stahuje předem až 3 s po startu, když glóbus nic nedělá – na vytíženém stroji (pomalý
     // start) by se jinak započítal do rozpočtu startu, i když ke startu nepatří.
@@ -169,6 +173,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       };
     });
     console.log(`  start glóbu ${((Date.now() - startNacteni) / 1000).toFixed(1)} s, skriptů ${nacteni.skriptu}, staženo ${nacteni.kB} kB (z toho data ${nacteni.dataKB} kB)`);
+    // Hry se při startu nestahují (A004) – načtou se až po klepnutí na 🎲 Hry.
+    const hryPriStartu = await page.evaluate(() => performance.getEntriesByType('resource').some((e) => /\/hry\.js/.test(e.name)) || !!window.globus.hry);
+    ocekavej(!hryPriStartu, 'hry se při startu glóbu nenačítají');
+    await page.evaluate(() => window.globus.nactiHry());
     ocekavej(Date.now() - startNacteni < 90_000, 'glóbus naběhne do 90 s (i v prohlížeči bez grafické karty)');
     // Rozpočet startu: kolik skriptů a dat se stáhne, než je glóbus vidět (hlídá, aby start nebobtnal).
     ocekavej(nacteni.skriptu <= 50 && nacteni.kB < 6000, `rozpočet startu: nejvýš 50 skriptů a 6 MB (${nacteni.skriptu} skriptů, ${nacteni.kB} kB)`);
