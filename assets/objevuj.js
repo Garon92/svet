@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=37dc9cfe';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=37dc9cfe';
+import { h } from './dom.js?v=3ef1e3b1';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3ef1e3b1';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -47,6 +47,7 @@ export const OBJEVUJ = [
       ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
       ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
+      ['🏞️', 'Přehrady a rybníky Česka', 'Lipno, Orlík, hráz jako hrad i rybník Karla IV.', 'prehradyCesko'],
     ],
   },
   {

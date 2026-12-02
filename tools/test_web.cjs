@@ -4243,7 +4243,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       for (const [dlazdice, sada, nadtitul, legenda, pocet] of [['Meteority a krátery', 'meteority', 'Meteorit', 'Meteority', 9], ['Kosmodromy', 'kosmodromy', 'Kosmodrom', 'Kosmodromy', 9],
         ['Hvězdárny a observatoře', 'observatore', 'Observatoř', 'Hvězdárny', 9], ['Jeskyně světa', 'jeskyne', 'Jeskyně', 'Jeskyně světa', 15],
         ['Kaňony a soutěsky', 'kanony', 'Kaňon', 'Kaňony', 12], ['Ledovce světa', 'ledovce', 'Ledovec', 'Ledovce', 12],
-        ['Největší ostrovy světa', 'velkeOstrovy', 'Ostrov', 'Největší ostrovy', 20], ['Moře a oceány', 'moreOceany', 'Moře a oceány', 'Moře a oceány', 12]]) {
+        ['Největší ostrovy světa', 'velkeOstrovy', 'Ostrov', 'Největší ostrovy', 20], ['Moře a oceány', 'moreOceany', 'Moře a oceány', 'Moře a oceány', 12],
+        ['Přehrady a rybníky Česka', 'prehradyCesko', 'Přehrada nebo rybník', 'Přehrady a rybníky', 10]]) {
         await objevuj18(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
