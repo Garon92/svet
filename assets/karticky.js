@@ -1,10 +1,18 @@
 // Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
 // až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
-import { h } from './dom.js?v=82e0baa5';
-import { mluv } from './hlas.js?v=82e0baa5';
-import { oslava, zvuk } from './efekty.js?v=82e0baa5';
+import { h } from './dom.js?v=9743c3e4';
+import { mluv } from './hlas.js?v=9743c3e4';
+import { oslava, zvuk } from './efekty.js?v=9743c3e4';
 
-const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky' };
+const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky', hory: 'globus-karticky-hory', meny: 'globus-karticky-meny' };
+// Sady kartiček (F053): nadpis okna, otázka a odpověď podle státu.
+const SADY = {
+  mesta: { nadpis: '🗂️ Kartičky – hlavní města', ma: (s) => s.mesta?.[0] && s.mesta[0] !== s.name, otazka: (s) => `Hlavní město státu ${s.name}?`, odpoved: (s) => s.mesta[0] },
+  vlajky: { nadpis: '🗂️ Kartičky – vlajky', ma: (s) => !!s.iso2, otazka: () => 'Čí je tahle vlajka?', odpoved: (s) => s.name },
+  hory: { nadpis: '⛰️ Kartičky – nejvyšší hory', ma: (s) => !!s.vrchol?.nazev, otazka: (s) => `Nejvyšší hora státu ${s.name}?`,
+    odpoved: (s) => `${s.vrchol.nazev}${s.vrchol.vyska ? ` (${new Intl.NumberFormat('cs-CZ').format(s.vrchol.vyska)} m)` : ''}` },
+  meny: { nadpis: '💰 Kartičky – měny', ma: (s) => !!s.meny?.[0], otazka: (s) => `Jakou měnou se platí ve státě ${s.name}?`, odpoved: (s) => s.meny[0] },
+};
 const ZA_DNI = [0, 1, 3, 7, 14, 30]; // krabička → za kolik dní znovu
 const NA_DEN = 10;
 const dnes = () => Math.floor(Date.now() / 86400000);
@@ -13,7 +21,7 @@ const uloz = (d, druh = 'mesta') => { try { localStorage.setItem(KLICE[druh], JS
 
 /** Kartičky na dnes: nejdřív ty, které jsou na řadě, pak nové (velké státy napřed). */
 export function kartickyNaDnes(info, d = nacti(), druh = 'mesta') {
-  const staty = Object.entries(info).filter(([, s]) => s.stat && (druh === 'vlajky' ? s.iso2 : s.mesta?.[0] && s.mesta[0] !== s.name))
+  const staty = Object.entries(info).filter(([, s]) => s.stat && (SADY[druh] || SADY.mesta).ma(s))
     .sort((a, b) => (b[1].obyvatel || 0) - (a[1].obyvatel || 0));
   const naRade = staty.filter(([id]) => d[id] && d[id].dalsi <= dnes()).map(([id]) => id);
   const nove = staty.filter(([id]) => !d[id]).map(([id]) => id);
@@ -29,12 +37,12 @@ export function otevriKarticky({ info, druh = 'mesta' }) {
   }
   const d = nacti(druh);
   const fronta = kartickyNaDnes(info, d, druh);
-  const vlajky = druh === 'vlajky';
+  const sada = SADY[druh] || SADY.mesta;
   let umel = 0;
   const telo = h('div', { class: 'nastroj-obsah' });
   okno.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'karticky-nadpis' }, vlajky ? '🗂️ Kartičky – vlajky' : '🗂️ Kartičky – hlavní města'), h('p', {}, 'Každý den pár kartiček. Co umíš, přijde zase až za pár dní.')),
+      h('div', {}, h('h2', { id: 'karticky-nadpis' }, sada.nadpis), h('p', {}, 'Každý den pár kartiček. Co umíš, přijde zase až za pár dní.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     telo);
   const krabicky = () => {
@@ -53,10 +61,10 @@ export function otevriKarticky({ info, druh = 'mesta' }) {
     const s = info[id];
     const otocit = h('button', { type: 'button', class: 'tlacitko-start' }, '🔄 Otočit');
     const karta = h('div', { class: 'karticka' }, s.iso2 ? h('img', { class: 'vlajka vlajka-velka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null,
-      h('p', { class: 'karticka-otazka' }, vlajky ? 'Čí je tahle vlajka?' : `Hlavní město státu ${s.name}?`));
+      h('p', { class: 'karticka-otazka' }, sada.otazka(s)));
     const tlacitka = h('div', { class: 'kviz-tlacitka' }, otocit);
     otocit.addEventListener('click', () => {
-      const odpoved = vlajky ? s.name : s.mesta[0];
+      const odpoved = sada.odpoved(s);
       karta.append(h('p', { class: 'karticka-odpoved' }, odpoved));
       mluv(odpoved);
       const posun = (umi) => {

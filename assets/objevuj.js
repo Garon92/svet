@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=82e0baa5';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=82e0baa5';
+import { h } from './dom.js?v=9743c3e4';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9743c3e4';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -133,6 +133,8 @@ export const OBJEVUJ = [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
       ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
       ['🏳️', 'Kartičky – vlajky', 'Poznáš vlajku? Každý den pár kartiček.', 'kartickyVlajky'],
+      ['⛰️', 'Kartičky – nejvyšší hory', 'Nejvyšší hora každého státu – každý den pár kartiček.', 'kartickyHory'],
+      ['💰', 'Kartičky – měny', 'Jakou měnou se kde platí? Každý den pár kartiček.', 'kartickyMeny'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
       ['🧳', 'Deník cestovatele na papír', 'Vytiskni si stránku do deníku z výletu – kam, s kým, vlajka a obrázek.', 'tiskDeniku'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],

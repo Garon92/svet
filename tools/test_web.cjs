@@ -4235,6 +4235,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { nahore: prvni?.querySelectorAll('li').length ?? prvni?.children.length, starsi: !!el.querySelector('details.novinky-starsi') };
       });
       ocekavej(novinky.nahore <= 13 && novinky.starsi, `Co je nového: jen nejnovější nahoře (${JSON.stringify(novinky)})`);
+      // Kartičky nejvyšších hor: otázka na horu, po otočení jméno hory s výškou.
+      const kartickyHor = await page.evaluate(async () => {
+        const klic = 'globus-karticky-hory';
+        const puvodni = localStorage.getItem(klic);
+        await window.globus.akce.kartickyHory();
+        const d = document.getElementById('karticky');
+        const r = { nadpis: d.querySelector('h2').textContent, otazka: d.querySelector('.karticka-otazka')?.textContent || '' };
+        [...d.querySelectorAll('button')].find((b) => /Otočit/.test(b.textContent))?.click();
+        r.odpoved = d.querySelector('.karticka-odpoved')?.textContent || '';
+        d.close();
+        if (puvodni === null) localStorage.removeItem(klic); else localStorage.setItem(klic, puvodni);
+        return r;
+      });
+      ocekavej(/nejvyšší hory/.test(kartickyHor.nadpis) && /Nejvyšší hora státu/.test(kartickyHor.otazka) && /\d m\)/.test(kartickyHor.odpoved), `kartičky hor (${JSON.stringify(kartickyHor)})`);
       // Odpočet: seřazený od nejbližšího, Štědrý den je v něm a nikdy v minulosti.
       const odpocet = await page.evaluate(async () => {
         await window.globus.akce.odpocet();
