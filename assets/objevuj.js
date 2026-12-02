@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=dd25bf4e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=dd25bf4e';
+import { h } from './dom.js?v=d6b857be';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d6b857be';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -192,6 +192,7 @@ export const OBJEVUJ = [
       ['📖', 'Kvíz: odkud je pohádka?', 'Pinocchio, Malá mořská víla, Mauglí, Krteček – ze kterého státu jsou?', 'rychly_pohadky'],
       ['🏷️', 'Kvíz: jak se dřív jmenovaly?', 'Cejlon, Siam, Persie nebo Barma – které dnešní státy to jsou?', 'rychly_jmena'],
       ['🔤', 'Kvíz: co znamená jméno státu?', 'Island je ledová země a Argentina stříbrná. A co znamená Kamerun?', 'rychly_vyznam'],
+      ['🎂', 'Kvíz: nejmladší státy', 'Jižní Súdán, Kosovo, Černá Hora i Česko – kdy vznikly?', 'rychly_mladeStaty'],
       ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz'],
       ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo'],
       ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],

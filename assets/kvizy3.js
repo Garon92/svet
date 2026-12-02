@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=dd25bf4e';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=dd25bf4e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=dd25bf4e';
-import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=dd25bf4e';
-import { oslava, zvuk } from './efekty.js?v=dd25bf4e';
+import { h } from './dom.js?v=d6b857be';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=d6b857be';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=d6b857be';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=d6b857be';
+import { oslava, zvuk } from './efekty.js?v=d6b857be';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=dd25bf4e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=d6b857be').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -421,6 +421,7 @@ export const RYCHLE_KVIZY = {
   ceskaMista: ['🥨 Čím je známé české město?', () => otazkyCeskaMista()],
   dalnice: ['🛣️ Kam vede dálnice?', () => otazkyDalnice()],
   tradice: ['🎎 České tradice', () => otazkyTradice()],
+  mladeStaty: ['🎂 Nejmladší státy', (d) => otazkyMladeStaty(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -770,6 +771,30 @@ const TRADICE = [
 ];
 export function otazkyTradice(n = 10) {
   return zamichej(TRADICE).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
+}
+
+// ------------------------------------------------------------------ Nejmladší státy (G097)
+export function otazkyMladeStaty(info, n = 10) {
+  const vse = Object.entries(NEZAVISLOST).filter(([id]) => info[id]);
+  const otazky = [];
+  for (let pokus = 0; otazky.length < n && pokus < 200; pokus += 1) {
+    if (otazky.length % 2) {
+      // Který je nejmladší? Čtyři státy, nejvyšší rok jen jednou (jinak by bylo víc správných odpovědí).
+      const ctyri = zamichej(vse).slice(0, 4);
+      const roky = ctyri.map(([, x]) => x[0]);
+      const max = Math.max(...roky);
+      if (roky.filter((r) => r === max).length > 1) continue;
+      const [id, [rok, proc]] = ctyri.find(([, x]) => x[0] === max);
+      if (otazky.some((o) => o.a === info[id].name)) continue;
+      otazky.push({ q: '🎂 Který z těchto států vznikl nejpozději?', a: info[id].name, moznosti: ctyri.map(([j]) => info[j].name), vysvetleni: `${info[id].name} je samostatná od roku ${rok}. ${proc}` });
+    } else {
+      const [id, [rok, proc]] = zamichej(vse)[0];
+      if (otazky.some((o) => o.stat === info[id])) continue;
+      const jine = zamichej([...new Set(vse.map(([, x]) => x[0]).filter((r) => r !== rok))]).slice(0, 3);
+      otazky.push({ q: `🎂 Od kterého roku je ${info[id].name} samostatný stát?`, a: String(rok), stat: info[id], moznosti: zamichej([rok, ...jine]).map(String), vysvetleni: proc });
+    }
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
