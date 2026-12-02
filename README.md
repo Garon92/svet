@@ -597,6 +597,15 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Na papír:** Glóbus k vystřižení – 12 dílků mapy světa na A4, pás se nalepí na míček o průměru asi 8,5 cm.
 - **Pod kapotou:** hledání na internetu si pamatuje výsledky v téže návštěvě (OpenStreetMap dostane méně dotazů),
   test hlídá velikost dat při startu (dnes asi 250 kB).
+- **Pro nejmenší:** v režimu pro předškoláky ukáže Objevuj jen dlaždice pro malé (tlačítkem všechno), rychlé kvízy mají
+  podle věku méně možností (5–7 let tři, předškoláci dvě).
+- **Pro rodinu:** v okně Kvíz týdne společný cíl – 50 správných odpovědí za týden na každé dítě, sčítají se všechny profily.
+- **Souboj o mapu:** volitelný náhled před útokem – komu území patří a co hráč získá; útok až po potvrzení.
+- **Česko:** vrstvy Technické památky Česka (doly, Ještěd, lanovky, Temelín, plavební kanál…) a Co se vyrábí v Česku
+  (Škoda, Tatra, žluté tužky, klavíry Petrof, klobouky, LEGO z Kladna…); v kartě kraje slepá mapa kraje k tisku.
+- **Cestovatel:** postavička na glóbu letí i po zastávkách výprav.
+- **Spolehlivost:** po nasazení se nová verze ukáže hned (service worker se ptá serveru, nečeká 10 minut na mezipaměť),
+  test po 16 částech doběhne dřív.
 
 ## Mapy ke stažení
 
