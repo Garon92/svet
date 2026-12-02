@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=adfbf046';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=adfbf046';
+import { h } from './dom.js?v=f949c436';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=f949c436';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -214,6 +214,8 @@ export const ZDROJE = [
 export function otevriZdroje() {
   okno('zdroje-licence', '📚 Zdroje a licence', 'Odkud glóbus bere data a pod jakými licencemi.',
     h('dl', { class: 'zdroje' }, ...ZDROJE.flatMap(([co, odkud]) => [h('dt', {}, co), h('dd', {}, odkud)])),
+    h('p', { class: 'zdroje-dik' }, '💚 Děkujeme všem, kdo svá data a fotky sdílejí zdarma – Wikipedii a Wikidatům, OpenStreetMap, NASA, '
+      + 'Natural Earth, Wikimedia Commons, Open-Meteo a dalším. Bez nich by glóbus nebyl. Projekt nic neprodává a o podporu nežádá.'),
     h('p', { class: 'poznamka' }, 'Úplný seznam je v souboru README na GitHubu (Garon92/svet).'));
 }
 

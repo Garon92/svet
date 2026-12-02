@@ -4700,7 +4700,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'návod pro rodiče s tipy', () => document.querySelectorAll('dialog#navod-rodice[open] .deti-karta:not(.navod-tip)').length === 11
         && document.querySelectorAll('dialog#navod-rodice .navod-tip').length === 10);
       await page.evaluate(() => window.globus.akce.zdroje());
-      await cekejNa(page, 'zdroje a licence', () => document.querySelectorAll('dialog#zdroje-licence[open] dt').length >= 8);
+      await cekejNa(page, 'zdroje a licence', () => document.querySelectorAll('dialog#zdroje-licence[open] dt').length >= 8
+        && /Děkujeme všem/.test(document.querySelector('dialog#zdroje-licence .zdroje-dik')?.textContent || ''));
       await page.evaluate(() => {
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
         for (const k of ['globus-cile', 'globus-plan', 'globus-vzkaz', 'globus-cile-splneno']) localStorage.removeItem(k);
