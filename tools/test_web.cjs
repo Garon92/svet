@@ -4661,6 +4661,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.evaluate((i) => document.querySelector(`#${i} .zavrit`).click(), id);
         await cekejNa(page, `dialog ${id} zavře křížek`, (i) => !document.getElementById(i)?.open, id, 5_000);
       }
+      // Přístupné názvy (C042): každé tlačítko a odkaz má název (text, aria-label nebo title) – v Objevuj, pasu, nápovědě i kartě.
+      {
+        const bezNazvu = () => page.evaluate(() => {
+          const nazev = (b) => (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').replace(/\s+/g, ' ').trim()
+            || (b.getAttribute('aria-labelledby') && document.getElementById(b.getAttribute('aria-labelledby'))?.textContent) || b.querySelector('img[alt]')?.alt || '';
+          return [...document.querySelectorAll('button, [role="button"], a[href]')].filter((b) => b.offsetParent !== null || b.closest('dialog[open]'))
+            .filter((b) => !nazev(b)).map((b) => `${b.tagName}.${b.className}`.slice(0, 60));
+        });
+        const chybi = [];
+        for (const a of ['objevuj', 'pas', 'napoveda']) {
+          await page.evaluate((x) => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); window.globus.akce[x](); }, a);
+          await cekejNa(page, `dialog ${a}`, (x) => !!document.querySelector('dialog[open]'), a, 15_000);
+          chybi.push(...(await bezNazvu()).map((x) => `${a}: ${x}`));
+        }
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); window.globus.ukazStat('FRA'); });
+        await cekejNa(page, 'karta Francie', () => /Francie/.test(document.querySelector('#info:not([hidden]) .info-hlava')?.textContent || ''), null, 15_000);
+        chybi.push(...(await bezNazvu()).map((x) => `karta: ${x}`));
+        await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+        ocekavej(!chybi.length, `tlačítka bez názvu (${chybi.slice(0, 5).join(', ')})`);
+      }
       // Škola: lekce dokončená před víc než týdnem se nabídne k zopakování.
       const zopakovat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
