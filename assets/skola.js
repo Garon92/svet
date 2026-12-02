@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h } from './dom.js?v=5f11716b';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=5f11716b';
-import { oslava, zvuk } from './efekty.js?v=5f11716b';
+import { h } from './dom.js?v=dd2bf0aa';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=dd2bf0aa';
+import { oslava, zvuk } from './efekty.js?v=dd2bf0aa';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -363,6 +363,43 @@ export const LEKCE = [
       ['Ve kterých horách leží Sněžka?', 'v Krkonoších', 'na Šumavě', 'v Beskydech', 'v Jeseníkách'],
       ['Jak vysoká je Sněžka?', '1 603 m', '1 203 m', '2 003 m', '803 m'],
       ['Kde pramení Vltava?', 'na Šumavě', 'v Krkonoších', 'v Beskydech', 'v Krušných horách'],
+    ],
+  },
+  {
+    id: 'chranene', ikona: '🌲', nazev: 'Chráněná území Česka', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Proč chráníme přírodu', pohled: { center: [15.5, 49.8], zoom: 5.8 }, vrstvy: ['chranene'], text: 'Některá místa jsou tak vzácná, že je chrání zákon: žijí tam ohrožená zvířata a rostliny nebo jsou tam krásné skály, lesy a mokřady. Největší chráněná území jsou národní parky – Česko má čtyři – a chráněné krajinné oblasti (CHKO), kterých je přes 25.' },
+      { nadpis: 'Krkonošský národní park', pohled: { center: [15.65, 50.72], zoom: 9.3 }, vrstvy: ['chranene'], text: 'Krkonošský národní park je nejstarší – vznikl v roce 1963. Leží v něm Sněžka, nejvyšší hora Česka, a na hřebenech roste tundra s rostlinami, které jinak najdeš až daleko na severu.' },
+      { nadpis: 'Národní park Šumava', pohled: { center: [13.6, 48.95], zoom: 8.6 }, vrstvy: ['chranene'], text: 'Šumava je největší národní park. Pokrývají ji hluboké lesy, rašeliniště a ledovcová jezera. Žije tu rys ostrovid – největší kočkovitá šelma u nás.' },
+      { nadpis: 'Národní park Podyjí', pohled: { center: [15.85, 48.84], zoom: 10 }, vrstvy: ['chranene'], text: 'Podyjí je nejmenší národní park. Řeka Dyje se tu klikatí hlubokým údolím na hranici s Rakouskem a na druhém břehu hned navazuje rakouský národní park Thayatal.' },
+      { nadpis: 'Národní park České Švýcarsko', pohled: { center: [14.35, 50.88], zoom: 10.3 }, vrstvy: ['chranene'], text: 'České Švýcarsko je nejmladší národní park – vznikl v roce 2000. Z pískovce tu voda a vítr vymodelovaly soutěsky, skalní věže a Pravčickou bránu, největší skalní bránu v Evropě.' },
+      { nadpis: 'Chráněné krajinné oblasti', pohled: { center: [16.72, 49.37], zoom: 9.5 }, vrstvy: ['chranene'], text: 'CHKO chrání krajinu, ve které lidé žijí a hospodaří. Třeba v Moravském krasu voda vyhloubila přes tisíc jeskyní a propast Macocha, na Třeboňsku jsou rybníky a mokřady a na Pálavě vápencové kopce s rostlinami, které mají rády teplo.' },
+      { nadpis: 'Jak se chovat v přírodě', pohled: { center: [15.5, 49.8], zoom: 6.3 }, text: 'V chráněném území chodíme jen po značených cestách, netrháme rostliny, nerušíme zvířata a odpadky si odneseme domů. Na nejvzácnějších místech národních parků se nesmí ani sejít z cesty.' },
+    ],
+    otazky: [
+      ['Kolik národních parků má Česko?', 'čtyři', 'dva', 'šest', 'deset'],
+      ['Který národní park je nejstarší?', 'Krkonošský', 'Šumava', 'Podyjí', 'České Švýcarsko'],
+      ['Která šelma žije na Šumavě?', 'rys ostrovid', 'lev', 'tygr', 'lední medvěd'],
+      ['Ve kterém národním parku je Pravčická brána?', 'České Švýcarsko', 'Podyjí', 'Krkonošský', 'Šumava'],
+      ['Co v chráněném území smíme?', 'chodit po značených cestách', 'trhat vzácné květiny', 'krmit divoká zvířata', 'nechat tam odpadky'],
+    ],
+  },
+  {
+    id: 'praha', ikona: '🏙️', nazev: 'Praha – hlavní město', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Hlavní město na Vltavě', pohled: { center: [14.43, 50.07], zoom: 10.5 }, text: 'Praha je hlavní a největší město Česka – žije tu skoro 1,4 milionu lidí. Městem protéká Vltava a přes ni vede mnoho mostů a lávek.' },
+      { nadpis: 'Pražský hrad', pohled: { center: [14.4005, 50.0905], zoom: 15.5 }, text: 'Pražský hrad je sídlo prezidenta republiky a jeden z největších hradních areálů na světě. Uprostřed stojí katedrála svatého Víta, ve které jsou uložené české korunovační klenoty.' },
+      { nadpis: 'Karlův most', pohled: { center: [14.4114, 50.0865], zoom: 16 }, text: 'Kamenný Karlův most začal stavět Karel IV. v roce 1357. Je dlouhý přes 500 metrů a zdobí ho asi třicet soch svatých.' },
+      { nadpis: 'Staroměstský orloj', pohled: { center: [14.4207, 50.087], zoom: 16.5 }, text: 'Orloj na Staroměstské radnici ukazuje čas už od roku 1410. Každou celou hodinu se v okénkách ukážou apoštolové a kostlivec zazvoní zvonkem.' },
+      { nadpis: 'Vyšehrad', pohled: { center: [14.418, 50.0645], zoom: 15.5 }, text: 'Na skále nad Vltavou stojí Vyšehrad, kde podle pověsti sídlila kněžna Libuše. Na zdejším hřbitově jsou pohřbení slavní Češi, třeba skladatelé Bedřich Smetana a Antonín Dvořák.' },
+      { nadpis: 'Petřínská rozhledna', pohled: { center: [14.3951, 50.0835], zoom: 15.5 }, text: 'Rozhledna na Petříně z roku 1891 vypadá jako zmenšená Eiffelova věž z Paříže. Na vyhlídku vede 299 schodů a je odtud vidět celá Praha.' },
+    ],
+    otazky: [
+      ['Kdo začal stavět Karlův most?', 'Karel IV.', 'Josef II.', 'Přemysl Otakar II.', 'Jiří z Poděbrad'],
+      ['Co se ukáže na orloji každou celou hodinu?', 'apoštolové', 'rytíři', 'draci', 'králové'],
+      ['Které věži se podobá Petřínská rozhledna?', 'Eiffelově věži v Paříži', 'šikmé věži v Pise', 'Big Benu v Londýně'],
+      ['Kdo sídlí na Pražském hradě?', 'prezident republiky', 'starosta Prahy', 'papež', 'král'],
+      ['Kterou řekou protéká Praha?', 'Vltava', 'Morava', 'Odra', 'Dunaj'],
     ],
   },
   {

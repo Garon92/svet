@@ -66,7 +66,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Šumava, České Švýcarsko, Podyjí…), 👑 **Koruna Země**, 🏜️ **pouště** a 💧 **jezera**; 🗻 **výšková mapa** (barvy podle
   výšky hor i hloubky oceánu – z výškových dlaždic, kreslí prohlížeč), 🌊 **mořské proudy** (teplé a studené, čárky plují
   po směru proudu) a ⭕ **města Česka podle počtu obyvatel**.
-- **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Státní symboly České republiky* (3.–5. třída), *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy
+- **Učení navíc:** lekce *Mapa a plán obce* (3. třída), *Státní symboly České republiky* (3.–5. třída), *Chráněná území Česka* (národní parky a CHKO), *Praha – hlavní město*, *Evropská unie*, *Řeky a jezera světa* a *Co se kde pěstuje*; výpravy *Cesta po krajích Česka* (všech 14 krajů),
   *Hanzelka a Zikmund Afrikou*, *Česko UNESCO* (16 míst), *Kolem Česka po hranicích*, *Po Nilu od pramene k moři*, *Austrálie a její zvířata*, *Island – země ohně a ledu*, *Napříč Saharou*, *Za českými pověstmi*, *Rekordy Země*, *Za dinosaury*, *Vánoce ve světě* a *Slavné cesty a průplavy*; 🗂️ **kartičky hlavních měst**
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
   (a jedna zajímavost denně při spuštění), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město

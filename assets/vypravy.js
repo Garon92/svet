@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=5f11716b';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=5f11716b';
+import { h } from './dom.js?v=dd2bf0aa';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=dd2bf0aa';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -382,6 +382,26 @@ export const VYPRAVY = [
       { nadpis: 'Hora Blaník', bod: [14.8697, 49.6406], zoom: 13, wiki: 'Velký Blaník', text: 'V hoře Blaník podle pověsti spí rytíři svatého Václava. Až bude Čechům nejhůř, vyjedou z hory a pomohou.' },
       { nadpis: 'Krkonoše a Krakonoš', bod: [15.74, 50.736], zoom: 11, wiki: 'Krakonoš', text: 'Krkonoše hlídá vládce hor Krakonoš. Dobrým lidem pomáhá, zlé a lakomé trestá – třeba bouřkou nebo hustou mlhou.' },
       { nadpis: 'Karlův most a Bruncvík', bod: [14.411, 50.0863], zoom: 16, wiki: 'Bruncvík', text: 'Na pilíři Karlova mostu stojí socha rytíře Bruncvíka. Podle pověsti je v mostě zazděný jeho kouzelný meč, který by sám porazil všechny nepřátele.' },
+    ],
+  },
+  {
+    id: 'kraje', nazev: 'Cesta po krajích Česka', ikona: '🗺️', vrstvy: ['kraje'],
+    popis: 'Všech 14 krajů – od Prahy přes rybníky, lázně a hory až po Ostravu. V každém kraji něco slavného.',
+    kroky: [
+      { nadpis: 'Praha', bod: [14.4213, 50.0875], zoom: 10.5, wiki: 'Praha', text: 'Začínáme v Praze – hlavním městě Česka a zároveň samostatném kraji. Protéká jí Vltava, přes kterou vede slavný Karlův most, a nad městem stojí Pražský hrad, jeden z největších hradních areálů na světě.' },
+      { nadpis: 'Středočeský kraj', bod: [14.1879, 49.9395], zoom: 8.5, wiki: 'Středočeský kraj', text: 'Středočeský kraj obepíná Prahu jako prstenec a je ze všech krajů největší. Stojí tu hrad Karlštejn, který postavil Karel IV., a v Kutné Hoře se kdysi těžilo stříbro na pražské groše.' },
+      { nadpis: 'Jihočeský kraj', bod: [14.4743, 48.9747], zoom: 8.3, wiki: 'Jihočeský kraj', text: 'Jižní Čechy jsou krajem rybníků – největší z nich je Rožmberk. Je tu i největší přehrada Lipno, pohádkový Český Krumlov a velká část Šumavy. Krajským městem jsou České Budějovice.' },
+      { nadpis: 'Plzeňský kraj', bod: [13.3775, 49.7477], zoom: 8.5, wiki: 'Plzeňský kraj', text: 'Plzeň je čtvrté největší město Česka. Sídlí tu Škodovy závody, kde se dodnes vyrábějí tramvaje a vlaky. Na jihu kraje je Šumava a na západě Český les.' },
+      { nadpis: 'Karlovarský kraj', bod: [12.8701, 50.2306], zoom: 9, wiki: 'Karlovarský kraj', text: 'Karlovarský kraj je krajem lázní – Karlovy Vary, Mariánské Lázně a Františkovy Lázně. Horký pramen Vřídlo v Karlových Varech má asi 73 °C a stříká až do výšky 12 metrů. Nejvyšší horou je Klínovec v Krušných horách.' },
+      { nadpis: 'Ústecký kraj', bod: [14.0381, 50.6603], zoom: 8.8, wiki: 'Ústecký kraj', text: 'Ústeckým krajem protéká Labe a u Hřenska opouští Česko – je to nejníže položené místo celé republiky. Kousek odtud je Pravčická brána, největší skalní brána v Evropě, a na jihu kraje hora Říp z pověsti o praotci Čechovi.' },
+      { nadpis: 'Liberecký kraj', bod: [15.0584, 50.7703], zoom: 9, wiki: 'Liberecký kraj', text: 'Nad Libercem se tyčí Ještěd se slavným vysílačem, ve kterém je i hotel. Na jihu kraje je Český ráj se skalními městy a zříceninou Trosky, na severu Jizerské hory. Z Jablonce nad Nisou pochází známá bižuterie ze skla.' },
+      { nadpis: 'Královéhradecký kraj', bod: [15.8328, 50.2092], zoom: 8.8, wiki: 'Královéhradecký kraj', text: 'Na severu Královéhradeckého kraje jsou Krkonoše se Sněžkou, nejvyšší horou Česka (1 603 m), kde podle pověsti vládne Krakonoš. Ve Dvoře Králové je zoo se safari, kde žijí žirafy, zebry a nosorožci.' },
+      { nadpis: 'Pardubický kraj', bod: [15.7791, 50.0386], zoom: 8.8, wiki: 'Pardubický kraj', text: 'Pardubice jsou známé perníkem a koňským dostihem Velká pardubická. V Litomyšli se narodil skladatel Bedřich Smetana a tamní zámek patří k památkám UNESCO.' },
+      { nadpis: 'Kraj Vysočina', bod: [15.5903, 49.3961], zoom: 8.5, wiki: 'Kraj Vysočina', text: 'Vysočina leží na Českomoravské vrchovině mezi Čechami a Moravou. Má hned tři památky UNESCO: náměstí v Telči, židovskou čtvrť a baziliku v Třebíči a poutní kostel na Zelené hoře u Žďáru nad Sázavou.' },
+      { nadpis: 'Jihomoravský kraj', bod: [16.6113, 49.1922], zoom: 8.5, wiki: 'Jihomoravský kraj', text: 'Brno je druhé největší město Česka a nad ním stojí hrad Špilberk. V Moravském krasu jsou krápníkové jeskyně a propast Macocha, na jihu kraje vinice a zámky Lednice a Valtice.' },
+      { nadpis: 'Zlínský kraj', bod: [17.6667, 49.2268], zoom: 8.8, wiki: 'Zlínský kraj', text: 'Ve Zlíně založil Tomáš Baťa slavnou továrnu na boty. V Rožnově pod Radhoštěm je skanzen, kde uvidíš, jak se dřív žilo na Valašsku, a v Kroměříži zahrady a zámek zapsané v UNESCO.' },
+      { nadpis: 'Olomoucký kraj', bod: [17.2511, 49.5941], zoom: 8.5, wiki: 'Olomoucký kraj', text: 'V Olomouci stojí sloup Nejsvětější Trojice, památka UNESCO, a v nedalekých Lošticích se vyrábějí olomoucké tvarůžky. Na severu kraje jsou Jeseníky s Pradědem, nejvyšší horou Moravy (1 491 m).' },
+      { nadpis: 'Moravskoslezský kraj', bod: [18.293, 49.8354], zoom: 8.8, wiki: 'Moravskoslezský kraj', text: 'Ostrava je třetí největší město Česka. Dřív se tu těžilo uhlí a vyrábělo železo – staré vysoké pece v Dolních Vítkovicích si můžeš prohlédnout. Na jihu kraje jsou Beskydy s Lysou horou. A tady cesta končí – prošel jsi všech 14 krajů!' },
     ],
   },
   {
