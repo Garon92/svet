@@ -3245,7 +3245,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await objevuj10('Sluneční hodiny');
       await cekejNa(page, 'sluneční hodiny: výška Slunce', () => /°|pod obzorem/.test(document.querySelector('#slunecni-hodiny .rocni-fakta')?.textContent || ''));
       await objevuj10('Vesmírné rekordy');
-      await cekejNa(page, 'vesmírné rekordy', () => document.querySelectorAll('#vesmirne-rekordy li').length === 12);
+      await cekejNa(page, 'vesmírné rekordy', () => document.querySelectorAll('#vesmirne-rekordy li').length === 13 && /Artemis II/.test(document.getElementById('vesmirne-rekordy').textContent));
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
 
       // Kvíz souhvězdí podle tvaru.

@@ -1,9 +1,9 @@
 // Vesmírné hraní a nástroje (druhá stovka): kolik bys vážil a kolik by ti bylo let na jiných planetách,
 // jak daleko jsou sondy Voyager právě teď, kdo je teď ve vesmíru, deník pozorování oblohy, měřítko vesmíru
 // (kdyby Slunce byl míč), seřaď planety, proč je příliv a odliv, sluneční hodiny a vesmírné rekordy.
-import { h } from './dom.js?v=6c474d9b';
-import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=6c474d9b';
-import { oslava, zvuk } from './efekty.js?v=6c474d9b';
+import { h } from './dom.js?v=8f7dc256';
+import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=8f7dc256';
+import { oslava, zvuk } from './efekty.js?v=8f7dc256';
 
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 const cele = new Intl.NumberFormat('cs-CZ');
@@ -304,12 +304,13 @@ export const REKORDY_VESMIRU = [
   ['🔥', 'Nejteplejší planeta', 'Venuše – 464 °C, víc než v troubě na pizzu. Hustá oblaka drží teplo jako peřina.'],
   ['🥶', 'Nejstudenější planeta', 'Uran – až −224 °C.'],
   ['🌋', 'Nejvyšší hora soustavy', 'Olympus Mons na Marsu – sopka vysoká asi 22 km, skoro třikrát víc než Everest.'],
-  ['🌙', 'Nejvíc měsíců', 'Saturn – přes 140 známých měsíců.'],
+  ['🌙', 'Nejvíc měsíců', 'Saturn – skoro 300 známých měsíců (v roce 2026 jich bylo 293), víc než všechny ostatní planety dohromady.'],
   ['🐢', 'Nejdelší den', 'Na Venuši trvá jedno otočení 243 pozemských dní – den je tam delší než rok!'],
   ['💨', 'Nejsilnější vítr', 'Na Neptunu fouká až 2 100 km/h.'],
   ['⭐', 'Největší známá hvězda', 'Stephenson 2-18 – kdyby byla místo Slunce, sahala by až za Saturn.'],
   ['🌌', 'Nejbližší velká galaxie', 'Andromeda – světlo z ní letí 2,5 milionu let. Je vidět i pouhým okem.'],
   ['🛰️', 'Nejvzdálenější sonda', 'Voyager 1 – přes 25 miliard km od Slunce.'],
+  ['👩‍🚀', 'Lidé nejdál od Země', 'Čtyři astronauti lodi Orion při letu Artemis II kolem Měsíce v dubnu 2026 – 406 771 km od Země.'],
   ['🕳️', 'Nejbližší černá díra', 'Gaia BH1 – asi 1 560 světelných let od nás. Je neviditelná, prozradí ji jen hvězda, která kolem ní obíhá.'],
   ['🌍', 'Jediná planeta se životem', 'Země – zatím jediné místo ve vesmíru, kde víme o životě.'],
 ];

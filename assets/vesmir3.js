@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=6c474d9b';
-import { mluv, tlacitkoCti } from './hlas.js?v=6c474d9b';
+import { h } from './dom.js?v=8f7dc256';
+import { mluv, tlacitkoCti } from './hlas.js?v=8f7dc256';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -73,8 +73,8 @@ export const SONDY = [
   ['🔭', 'Vesmírný dalekohled Jamese Webba', 'start 2021 · 1,5 milionu km od Země', 'Největší vesmírný dalekohled. Vidí první galaxie, které vznikly po velkém třesku.', 'galaxie'],
   ['🚙', 'Perseverance', 'přistála 2021 · Mars', 'Vozítko, které sbírá vzorky hornin na Marsu. Vzalo s sebou i malý vrtulník Ingenuity, který na Marsu létal.', 'Mars'],
   ['🚙', 'Curiosity', 'přistála 2012 · Mars', 'Vozítko velké jako auto, které na Marsu jezdí už přes deset let.', 'Mars'],
-  ['☿️', 'BepiColombo', 'start 2018 · Merkur', 'Evropská a japonská sonda na cestě k Merkuru.', 'Merkur'],
-  ['🧊', 'JUICE', 'start 2023 · Jupiterovy měsíce', 'Evropská sonda poletí k ledovým měsícům Jupiteru – Ganymedu, Europě a Kallisto.', 'Jupiter'],
+  ['☿️', 'BepiColombo', 'start 2018 · u Merkuru od 2026', 'Evropská a japonská sonda, která v roce 2026 začala obíhat Merkur – teprve druhá v historii.', 'Merkur'],
+  ['🧊', 'JUICE', 'start 2023 · Jupiterovy měsíce', 'Evropská sonda letí k ledovým měsícům Jupiteru – Ganymedu, Europě a Kallisto. Doletí v roce 2031.', 'Jupiter'],
   ['🌊', 'Europa Clipper', 'start 2024 · Europa', 'Bude zkoumat, jestli je v oceánu pod ledem Europy život.', 'Jupiter'],
   ['☄️', 'Rosetta', 'start 2004 · kometa 2014', 'Doletěla ke kometě a spustila na ni přistávací modul Philae.', 'kometa'],
 ];

@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=6c474d9b';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=6c474d9b';
+import { h } from './dom.js?v=8f7dc256';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=8f7dc256';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
@@ -141,6 +141,8 @@ const OSA = [
   [2021, '🚁', 'Vrtulníček Ingenuity – první let na jiné planetě (na Marsu, s vozítkem Perseverance).'],
   [2022, '✨', 'Vesmírný dalekohled Jamese Webba poslal první snímky – vidí nejvzdálenější galaxie.'],
   [2022, '🇨🇿', 'Aleš Svoboda vybrán mezi astronauty Evropské kosmické agentury.'],
+  [2026, '🌕', 'Artemis II: čtyři astronauti obletěli Měsíc – po 54 letech zase lidé u Měsíce a dál od Země než kdokoli předtím.'],
+  [2026, '☿️', 'Sonda BepiColombo začala obíhat Merkur.'],
 ];
 
 function lide() {
