@@ -4628,6 +4628,37 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(prehledHer.vsechny >= 20 && prehledHer.male >= 3 && prehledHer.male < prehledHer.vsechny && /od \d+ let · asi \d+ min/.test(prehledHer.delka) && prehledHer.spusteno,
         `přehled her s věkem (${JSON.stringify(prehledHer)})`);
+      // Dotykové cíle (A086): s dotykovým displejem (pointer: coarse) mají ovládací kroužky aspoň 40 px.
+      const cdpDotyk = await kontext.newCDPSession(page);
+      await cdpDotyk.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      let cile;
+      try {
+        cile = await page.evaluate(async () => {
+          const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+          const mensi = [];
+          const zmer = (sel, popis) => {
+            for (const el of document.querySelectorAll(sel)) {
+              const r = el.getBoundingClientRect();
+              if (r.width && r.height && Math.min(r.width, r.height) < 40) mensi.push(`${popis} ${Math.round(r.width)}×${Math.round(r.height)}`);
+            }
+          };
+          for (const d of document.querySelectorAll('dialog[open]')) d.close();
+          document.getElementById('objevuj-tlacitko').click();
+          await cekej(500);
+          zmer('#objevuj .objevuj-hvezda', 'hvězdička v Objevuj');
+          zmer('#objevuj .dialog-hlava .zavrit', 'zavřít Objevuj');
+          document.getElementById('objevuj').close();
+          window.globus.ukazStat('CZE');
+          for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-sbalit'); i += 1) await cekej(100);
+          zmer('#info:not([hidden]) .info-ovladani > button', 'ovládání karty');
+          document.querySelector('#info .info-ovladani .zavrit')?.click();
+          return { coarse: matchMedia('(pointer: coarse)').matches, mensi: mensi.slice(0, 6) };
+        });
+      } finally {
+        await cdpDotyk.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+        await cdpDotyk.detach().catch(() => {});
+      }
+      ocekavej(cile.coarse && cile.mensi.length === 0, `dotykové cíle aspoň 40 px (${JSON.stringify(cile)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

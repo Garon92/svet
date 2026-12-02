@@ -2118,6 +2118,13 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .odmena-ikona { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: 22px; cursor: pointer; }
 .odmena-ikona[aria-checked="true"] { outline: 2px solid var(--zluta); outline-offset: 1px; }
 .odmena-pruh { display: block; width: 100%; height: 12px; margin-top: 6px; accent-color: var(--zluta); }
+/* Dotykové cíle (A086): na iPadu a telefonu mají zavírací a ovládací kroužky aspoň 40 px – trefí je i malý prst. */
+@media (pointer: coarse) {
+  .zavrit, .cas-hlava .zavrit { width: 42px; height: 42px; }
+  .info-ovladani > .karta-cteni, .info-ovladani > .karta-sbalit { width: 42px; height: 42px; }
+  .objevuj-hvezda { width: 40px; height: 40px; top: 3px; right: 3px; }
+  .vysledek-smazat { width: 40px; height: 40px; }
+}
 .pro-male { font-size: calc(18px * var(--pismo)); line-height: 1.5; font-weight: 600; }
 /* Diktát (F074): velké pole na psaní a písmena s háčky na obrazovce. */
 .diktat-sady { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
