@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=945ab43a';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=945ab43a';
+import { h } from './dom.js?v=5d7d9c8e';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=5d7d9c8e';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -57,6 +57,7 @@ export const OBJEVUJ = [
   },
   {
     barva: '#f59f00', nazev: '⏳ Cestuj časem', polozky: [
+      ['👣', 'Cesta prvních lidí', 'Jak lidé z Afriky obsadili celý svět – přes Austrálii a Evropu až na Nový Zéland.', 'vypravaPrvniLide'],
       ['🌅', 'Kde už je zítra?', 'Kde už začal nový den a kde je ještě včera – a na Silvestra, kde už slaví Nový rok.', 'temaZitra'],
       ['📜', 'Mapy minulosti', 'Od Římské říše po rok 1993 – jak se měnily státy a říše.', 'dejiny'],
       ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],

@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=945ab43a';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=945ab43a';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=5d7d9c8e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=5d7d9c8e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -672,6 +672,19 @@ export const VYPRAVY = [
     ],
   },
   {
+    id: 'prvni-lide', nazev: 'Cesta prvních lidí', ikona: '👣', popis: 'Jak lidé z Afriky obsadili celý svět – pěšky, na vorech a po suchém mostě do Ameriky. Trvalo to desítky tisíc let.',
+    kroky: [
+      { nadpis: 'Afrika – kolébka lidí', bod: [36.5, 5], zoom: 3.2, wiki: 'Člověk moudrý', text: 'Nejstarší kosti lidí, jako jsme my – druhu člověk moudrý (Homo sapiens) – jsou staré asi 300 000 let a našli je v Africe. Odtud pocházíme všichni.' },
+      { nadpis: 'Z Afriky do Asie', bod: [43.4, 12.6], zoom: 4.5, wiki: 'Rudé moře', text: 'Asi před 70 000 až 60 000 lety se skupiny lidí vydaly z Afriky do Asie – možná přes úzký průliv u Arabského poloostrova, když bylo moře mělčí.' },
+      { nadpis: 'Na vorech do Austrálie', bod: [133, -20], zoom: 3, wiki: 'Austrálie', text: 'Asi před 50 000 lety (možná i dřív) přepluli lidé na vorech nebo kánoích moře mezi ostrovy a dostali se až do Austrálie.' },
+      { nadpis: 'Do Evropy', bod: [15, 48], zoom: 4, wiki: 'Neandertálec', text: 'Do Evropy přišli lidé jako my asi před 45 000 lety. Potkali tu neandertálce – jiný druh lidí, kteří pak vymřeli.' },
+      { nadpis: 'Lovci mamutů na Moravě', bod: [16.65, 48.88], zoom: 9, wiki: 'Věstonická venuše', text: 'U Dolních Věstonic žili lovci mamutů. Z pálené hlíny tu vyrobili sošku ženy – Věstonickou venuši. Je stará asi 30 000 let a patří k nejstarším keramickým soškám na světě.' },
+      { nadpis: 'Po suchu do Ameriky', bod: [-168, 65], zoom: 3.5, wiki: 'Beringie', text: 'V době ledové bylo v ledovcích tolik vody, že moře kleslo a mezi Asií a Amerikou vznikl suchý most – Beringie. Po něm přešli lidé do Ameriky nejméně před 15 000 lety.' },
+      { nadpis: 'Až na jih Ameriky', bod: [-73, -41.5], zoom: 3.5, wiki: 'Chile', text: 'Lidé se pak rychle rozšířili až na jih. Na místě zvaném Monte Verde v Chile žili už asi před 14 500 lety.' },
+      { nadpis: 'Poslední velké ostrovy', bod: [174.8, -41], zoom: 4, wiki: 'Maorové', text: 'Nejpozději lidé doplouvali na ostrovy v Tichém oceánu. Nový Zéland osídlili Polynésané – Maorové – až kolem roku 1300. Teprve tehdy byla obydlená skoro celá Země.' },
+    ],
+  },
+  {
     id: 'cas-cesko', nazev: 'Cesta časem po Česku', ikona: '⏳',
     popis: 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu a dnešnímu Česku – na mapách minulosti.',
     kroky: [
@@ -977,8 +990,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=945ab43a'), import('./denik.js?v=945ab43a').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=945ab43a').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=5d7d9c8e'), import('./denik.js?v=5d7d9c8e').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=5d7d9c8e').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
