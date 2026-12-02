@@ -4489,6 +4489,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           banka: /Vltava/.test(d.querySelector('.banka')?.textContent || ''), reseni: /1\. Labe/.test(d.querySelector('.reseni')?.textContent || '') };
       });
       ocekavej(rekyTisk.reky === 12 && rekyTisk.cisla === 12 && rekyTisk.radky === 12 && rekyTisk.banka && rekyTisk.reseni, `řeky Česka k popisu (${JSON.stringify(rekyTisk)})`);
+      const pohoriTisk = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const [kraje, pohori] = await Promise.all(['cesko_kraje', 'cesko_pohori'].map(async (f) => (await fetch(`data/${f}.json?v=${v}`)).json()));
+        const d = new DOMParser().parseFromString(m.htmlPohori(kraje.features, pohori.features), 'text/html');
+        return { hrbety: d.querySelectorAll('svg path[stroke="#a0522d"]').length, cisla: d.querySelectorAll('svg circle').length, reseni: /1\. Krkonoše/.test(d.querySelector('.reseni')?.textContent || '') };
+      });
+      ocekavej(pohoriTisk.hrbety === 12 && pohoriTisk.cisla >= 12 && pohoriTisk.reseni, `pohoří Česka k popisu (${JSON.stringify(pohoriTisk)})`);
       // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.
       const prochazka = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

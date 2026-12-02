@@ -70,9 +70,12 @@ export function svgKraju(features, sirka = 760, body = []) {
   return `<svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${cesty}${mesta}</svg>`;
 }
 
-// Řeky Česka k popisu (H077): obrysy krajů šedě, hlavní řeky modře s čísly, banka slov a řešení vzhůru nohama.
+// Slepé mapy Česka k popisu: obrysy krajů šedě, vybrané čáry (řeky H077, hřbety pohoří H079) s čísly,
+// řádky na jména, banka slov a řešení vzhůru nohama.
 const REKY_K_POPISU = ['Labe', 'Vltava', 'Morava', 'Odra', 'Ohře', 'Dyje', 'Sázava', 'Berounka', 'Jizera', 'Svratka', 'Lužnice', 'Otava'];
-export function htmlRek(kraje, reky) {
+const POHORI_K_POPISU = ['Krkonoše', 'Šumava', 'Krušné hory', 'Hrubý Jeseník', 'Moravskoslezské Beskydy', 'Českomoravská vrchovina', 'Jizerské hory',
+  'Orlické hory', 'Bílé Karpaty', 'Brdy', 'Novohradské hory', 'České středohoří'];
+function htmlKPopisu(kraje, prvky, { seznam, nadpis, titulek, barva, tloustka, cislo, pruhlednost = 1, kazdyUsek = false }) {
   const k = Math.cos((49.8 * Math.PI) / 180);
   const proj = ([lng, lat]) => [lng * k, -lat];
   const polygony = kraje.map((f) => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates));
@@ -83,21 +86,22 @@ export function htmlRek(kraje, reky) {
   const vyska = (y1 - y0) * m;
   const xy = (b) => { const [x, y] = proj(b); return [(x - x0) * m, (y - y0) * m]; };
   const kraj = polygony.map((p) => `<path d="${p.map((poly) => poly.map((ring) => `M${ring.map((b) => xy(b).map((v) => v.toFixed(1)).join(',')).join('L')}Z`).join('')).join('')}" fill="#fbfbf7" fill-rule="evenodd" stroke="#aaa" stroke-width="1"/>`).join('');
-  const vybrane = REKY_K_POPISU.map((n) => reky.find((f) => f.properties.name === n)).filter(Boolean);
+  const vybrane = seznam.map((n) => prvky.find((f) => f.properties.name === n)).filter(Boolean);
   const cary = (f) => (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates);
   const uvnitr = ([x, y]) => x > 8 && x < sirka - 8 && y > 8 && y < vyska - 8;
-  const vodni = vybrane.map((f) => `<path d="${cary(f).map((c) => `M${c.map((b) => xy(b).map((v) => v.toFixed(1)).join(',')).join('L')}`).join('')}" fill="none" stroke="#1c7ed6" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
-  // Číslo řeky doprostřed jejího nejdelšího úseku v Česku.
+  const kresba = vybrane.map((f) => `<path d="${cary(f).map((c) => `M${c.map((b) => xy(b).map((v) => v.toFixed(1)).join(',')).join('L')}`).join('')}" fill="none" stroke="${barva}" stroke-opacity="${pruhlednost}" stroke-width="${tloustka}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  // Číslo doprostřed nejdelšího úseku v Česku; u pohoří s víc hřbety (Českomoravská vrchovina) na každý úsek.
+  const znacka = ([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="#fff" stroke="${barva}" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="${cislo}">${i + 1}</text>`;
   const cisla = vybrane.map((f, i) => {
-    const body = cary(f).map((c) => c.map(xy).filter(uvnitr)).reduce((a, b) => (b.length > a.length ? b : a), []);
-    if (!body.length) return '';
-    const [x, y] = body[Math.floor(body.length * 0.45)];
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="#fff" stroke="#1c7ed6" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12.5" font-weight="800" text-anchor="middle" dominant-baseline="central" fill="#0b4f9c">${i + 1}</text>`;
+    const useky = cary(f).map((c) => c.map(xy).filter(uvnitr)).filter((b) => b.length >= 2);
+    if (!useky.length) return '';
+    const vyber = kazdyUsek ? useky : [useky.reduce((a, b) => (b.length > a.length ? b : a))];
+    return vyber.map((b) => znacka(b[Math.floor(b.length * 0.45)], i)).join('');
   }).join('');
   const radky = vybrane.map((f, i) => `<li><b>${i + 1}.</b> <span class="cara"></span></li>`).join('');
   const banka = [...vybrane.map((f) => f.properties.name)].sort((a, b) => a.localeCompare(b, 'cs')).join(' · ');
   const reseni = vybrane.map((f, i) => `${i + 1}. ${f.properties.name}`).join(', ');
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Řeky Česka k popisu</title><style>
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${titulek}</title><style>
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0}
 body{font-family:system-ui,-apple-system,sans-serif;color:#111;padding:6mm;display:flex;flex-direction:column;gap:2.5mm}
 .hlava{display:flex;align-items:flex-end;gap:10mm}h1{margin:0;font-size:21px;white-space:nowrap}.jmeno{flex:1;margin:0;border-bottom:1px solid #999;padding-bottom:2px;font-size:13px}
@@ -106,13 +110,19 @@ ol{columns:4 40mm;column-gap:6mm;margin:0;padding:0;list-style:none;font-size:13
 .cara{flex:1;border-bottom:1px solid #999;height:4mm}.banka{margin:0;font-size:12.5px}.reseni{margin:0;font-size:9.5px;color:#777;transform:rotate(180deg);text-align:right}
 @media print and (orientation:landscape){body{height:208mm}.mapa{flex:1 1 0;min-height:0}.mapa svg{height:100%;max-height:none}}
 </style></head><body>
-<div class="hlava"><h1>🌊 Řeky Česka k popisu</h1><p class="jmeno">Jméno:</p></div>
-<div class="mapa"><svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${kraj}${vodni}${cisla}</svg></div>
+<div class="hlava"><h1>${nadpis}</h1><p class="jmeno">Jméno:</p></div>
+<div class="mapa"><svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${kraj}${kresba}${cisla}</svg></div>
 <ol>${radky}</ol>
 <p class="banka"><strong>Nápověda – vyber ze slov:</strong> ${banka}</p>
 <p class="reseni">Řešení: ${reseni}</p>
 </body></html>`;
 }
+export const htmlRek = (kraje, reky) => htmlKPopisu(kraje, reky, {
+  seznam: REKY_K_POPISU, nadpis: '🌊 Řeky Česka k popisu', titulek: 'Řeky Česka k popisu', barva: '#1c7ed6', tloustka: 2.4, cislo: '#0b4f9c',
+});
+export const htmlPohori = (kraje, pohori) => htmlKPopisu(kraje, pohori, {
+  seznam: POHORI_K_POPISU, nadpis: '⛰️ Pohoří Česka k popisu', titulek: 'Pohoří Česka k popisu', barva: '#a0522d', tloustka: 7, cislo: '#6b3410', pruhlednost: 0.7, kazdyUsek: true,
+});
 
 // Stránka k tisku: A4 na šířku, mapa co největší (prohlížeč nepřidá vlastní okraj ani záhlaví, odsazení 6 mm
 // je naše). Strop výšky mapy drží všechno na jedné stránce, i když prohlížeč vyhodnotí tisk jako na výšku
