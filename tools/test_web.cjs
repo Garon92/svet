@@ -4077,6 +4077,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'
         && /Nové odznaky: Testovací A, Testovací B/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
+      // Sáně se soby (advent): modul je umí vypustit (v testu ručně – jinak by kryly klepnutí do mapy), vypnutí výzdoby je odebere.
+      const sane = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/sezona.js?v=${v}`);
+        const puvodni = localStorage.getItem('globus-sezona');
+        const mk = m.spustSane({ map: window.globus.map, maplibregl: window.maplibregl, vynutit: true });
+        const r = { je: !!document.querySelector('.sane-soby'), advent: m.jeAdvent(new Date(2026, 11, 24)) && !m.jeAdvent(new Date(2026, 6, 1)) };
+        m.nastavVyzdobu(false);
+        r.pryc = !document.querySelector('.sane-soby');
+        if (puvodni === null) localStorage.removeItem('globus-sezona'); else localStorage.setItem('globus-sezona', puvodni);
+        mk?.remove();
+        return r;
+      });
+      ocekavej(sane.je && sane.pryc && sane.advent, `sáně se soby (${JSON.stringify(sane)})`);
       // Tajné odznaky: dokud nejsou, ukazují se jako ❓; „ahoj“ do hledání jeden udělí.
       const tajne = await page.evaluate(async () => {
         const p = window.globus.pas;
