@@ -4909,6 +4909,38 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(partneri.pocet >= 5 && /^Plzeň má \d+ partnerských měst v \d+ zemích/.test(partneri.text) && rezno.druh === 'Partnerské město' && rezno.stat,
         `partnerská města (${JSON.stringify({ ...partneri, ...rezno })})`);
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+      // Fotka hledaného místa po odpovědi (D089): kvíz hlavních měst – náhled z Wikipedie (tady podvržený) pod vysvětlením.
+      await page.route('**/api/rest_v1/page/summary/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ title: 'Test', extract: 'Test.', thumbnail: { source: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2230%22/%3E' } }) }));
+      const fotoOdpovedi = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const k = window.globus.kviz;
+        const puvodni = { ...k.nastaveni };
+        const ulozene = localStorage.getItem('globus-kviz');
+        window.globus.zapomenSouhrny();
+        Object.assign(k.nastaveni, { tema: 'mesta', rezim: 'poznej', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse', odpocet: 'ne' });
+        k.otevri();
+        await k.start();
+        await cekej(50);
+        const wiki = k.cil.wiki;
+        document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
+        for (let i = 0; i < 40 && !document.querySelector('#kviz .kviz-foto-odpovedi img'); i += 1) await cekej(100);
+        const r = { foto: !!document.querySelector('#kviz .kviz-foto-odpovedi img'), popisek: document.querySelector('#kviz .kviz-foto-odpovedi figcaption')?.textContent || '', cil: k.cil.name };
+        k.zavri();
+        localStorage.removeItem('globus-kviz-pauza');
+        Object.assign(k.nastaveni, puvodni);
+        if (ulozene == null) localStorage.removeItem('globus-kviz'); else localStorage.setItem('globus-kviz', ulozene);
+        // Podvržený souhrn z mezipaměti pryč (paměť stránky i IndexedDB), ať nepřekáží dalším krokům.
+        window.globus.zapomenSouhrny();
+        await new Promise((ok) => {
+          const q = indexedDB.open('globus-wiki', 1);
+          q.onsuccess = () => { try { const t = q.result.transaction('souhrny', 'readwrite'); t.objectStore('souhrny').delete(wiki); t.oncomplete = () => { q.result.close(); ok(); }; t.onerror = () => ok(); } catch { ok(); } };
+          q.onerror = () => ok();
+        });
+        return r;
+      });
+      await page.unroute('**/api/rest_v1/page/summary/**');
+      ocekavej(fotoOdpovedi.foto && fotoOdpovedi.popisek.includes(fotoOdpovedi.cil), `fotka místa po odpovědi (${JSON.stringify(fotoOdpovedi)})`);
     }
 
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');

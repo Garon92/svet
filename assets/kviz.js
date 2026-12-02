@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=8be48d96';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=8be48d96';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=8be48d96';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=8be48d96';
-import { souradniceText } from './styl.js?v=8be48d96';
-import { oslava, zvuk } from './efekty.js?v=8be48d96';
-import { SVATKY, datumSvatku } from './kultura.js?v=8be48d96';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=8be48d96';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=8be48d96';
+import { h, popisekFotky, souborCommons } from './dom.js?v=54c1b9bc';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=54c1b9bc';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=54c1b9bc';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=54c1b9bc';
+import { souradniceText } from './styl.js?v=54c1b9bc';
+import { oslava, zvuk } from './efekty.js?v=54c1b9bc';
+import { SVATKY, datumSvatku } from './kultura.js?v=54c1b9bc';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=54c1b9bc';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=54c1b9bc';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -156,6 +156,8 @@ const OBRYSY_POHORI = ['Alpy', 'Himálaj', 'Andy', 'Skalnaté hory', 'Karpaty', 
 const OBRYSY_POLOOSTROVY = [['Pyrenejský poloostrov', ['ESP', 'PRT']], ['Apeninský poloostrov', ['ITA']], ['Skandinávský poloostrov', ['NOR', 'SWE']],
   ['Arabský poloostrov', ['SAU', 'YEM', 'OMN', 'ARE', 'QAT', 'KWT']], ['Korejský poloostrov', ['PRK', 'KOR']], ['Jutský poloostrov', ['DNK']],
   ['Malá Asie (Anatolie)', ['TUR']]];
+// Fotka hledaného místa po odpovědi (D089) – u témat, kde otázka fotku neukazovala (náhled z článku na Wikipedii).
+const FOTKA_PO_ODPOVEDI = new Set(['mesta', 'reky', 'pohori']);
 const IKONA_OBRYSU = { 'řeka': '〰️', ostrov: '🏝️', 'pohoří': '⛰️', poloostrov: '🧭' };
 // Normalizace pro odpověď hlasem: bez diakritiky, malá písmena, jen písmena a čísla.
 const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -709,20 +711,20 @@ export class Kviz {
       const d = await this.api.data('mesta.json');
       out = d.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat).map((f) => {
         const s = info[f.properties.id];
-        return { id: f.properties.mid, klic: `${f.properties.id}:${f.properties.name}`, name: f.properties.name, stat: s.name, bod: f.geometry.coordinates, atlas: s.atlas, a3: f.properties.id };
+        return { id: f.properties.mid, klic: `${f.properties.id}:${f.properties.name}`, name: f.properties.name, stat: s.name, bod: f.geometry.coordinates, atlas: s.atlas, a3: f.properties.id, wiki: f.properties.wiki };
       });
     } else if (tema === 'reky') {
       const d = await this.api.data('reky_rejstrik.json');
       const videne = new Set();
       out = d.filter((r) => r.sr <= 4 && r.rids?.length && !videne.has(r.name) && videne.add(r.name)).map((r) => ({
-        id: r.name, klic: r.name, name: r.name, ids: r.rids, bbox: r.bbox, bod: r.bod, atlas: r.atlas, vaha: r.delka,
+        id: r.name, klic: r.name, name: r.name, ids: r.rids, bbox: r.bbox, bod: r.bod, atlas: r.atlas, vaha: r.delka, wiki: r.wiki,
       }));
     } else if (tema === 'pohori') {
       const d = await this.api.data('pohori.json');
       const videne = new Set();
       out = d.features.filter((f) => f.properties.name && f.properties.sr <= 4 && !videne.has(f.properties.name) && videne.add(f.properties.name)).map((f) => {
         const bbox = bboxGeometrie(f.geometry);
-        return { id: f.properties.pid, klic: f.properties.name, name: f.properties.name, bbox, bod: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2], atlas: f.properties.atlas };
+        return { id: f.properties.pid, klic: f.properties.name, name: f.properties.name, bbox, bod: [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2], atlas: f.properties.atlas, wiki: f.properties.wiki };
       });
     } else if (tema === 'more') {
       const d = await this.api.data('priroda_popisky.json');
@@ -1963,7 +1965,21 @@ export class Kviz {
   // Předčítat otázky a vysvětlení: volba v kvízu, nebo režim „Čti mi nahlas“ v horní liště.
   cist() { return this.nastaveni.predcitat || ctiNahlas(); }
 
+  fotkaOdpovedi() {
+    const c = this.cil;
+    if (!FOTKA_PO_ODPOVEDI.has(this.nastaveni.tema) || !c?.wiki || this.casovka || !this.api.souhrn) return;
+    const zprava = this.zprava;
+    this.api.souhrn(c.wiki).then((sh) => {
+      const src = sh?.thumbnail?.source;
+      if (!src || this.cil !== c || !zprava?.isConnected || zprava.parentElement?.querySelector('.kviz-foto-odpovedi')) return;
+      zprava.after(h('figure', { class: 'kviz-foto-odpovedi' },
+        h('img', { src: src.replace(/\/\d+px-/, '/480px-'), alt: `Fotka: ${c.name}`, onerror: (e) => e.currentTarget.closest('figure')?.remove() }),
+        h('figcaption', {}, `📷 ${c.name}`)));
+    }).catch(() => {});
+  }
+
   tlacitkoDalsi() {
+    this.fotkaOdpovedi();
     const posledni = this.poradi + 1 >= this.otazky.length;
     const b = h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.dalsi() }, posledni ? 'Ukázat výsledek' : 'Další otázka →');
     this.tlacitka.replaceChildren(b);

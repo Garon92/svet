@@ -778,6 +778,9 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .dialog-hlava .den-serie-text { color: var(--zluta); font-weight: 650; }
 .kviz-moznosti.dve { grid-template-columns: 1fr 1fr; }
 .kviz-seznam { margin-top: 10px; }
+.kviz-foto-odpovedi { margin: 8px 0 4px; }
+.kviz-foto-odpovedi img { display: block; width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; background: rgba(0, 0, 0, 0.2); }
+.kviz-foto-odpovedi figcaption { font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); margin-top: 3px; }
 .denik-foto { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .denik-foto-nahled { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 10px; background: rgba(0, 0, 0, 0.25); cursor: zoom-in; }
 
