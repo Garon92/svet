@@ -413,6 +413,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **💧 Vodopády** (vrstva, Objevuj → Živá Země): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
   po Pančavský vodopád (148 m, nejvyšší v Česku); karta ukáže výšku porovnanou s Petřínskou rozhlednou, kde vodopád je,
   zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0).
+- **🏅 Olympijské hry** (vrstva, Objevuj → Cestuj a poznávej): 45 měst, kde byly (nebo budou) letní a zimní hry –
+  oranžově letní, modře zimní, fialově obojí; karta s roky her, zajímavostí a českými úspěchy (Zátopek, Čáslavská, Nagano,
+  Sáblíková, Ledecká). Data `tools/build_olympiady.py` → `data/olympiady.json` (seznam ruční, polohy z Wikidat, CC0).
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`), a má **🎲 Jiný náhodný stát**.
   Ve vrstvě *Rovník, obratníky a síť* jde klepnout na rovník, obratníky, polární kruhy a poledníky – karta vysvětlí, co znamenají. Karta místa ukáže, jak je daleko
   od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.

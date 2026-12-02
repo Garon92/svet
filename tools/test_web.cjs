@@ -1367,6 +1367,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta vodopádu', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
         && /Výška/.test(document.querySelector('#info .fakta')?.textContent || '') && /Petřínsk|patrový/.test(document.querySelector('#info .fakta')?.textContent || ''), vodopad);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-vodopady').checked) document.getElementById('vrstva-vodopady').click(); });
+      // Olympijské hry: klepnutí na město ukáže roky letních/zimních her.
+      await page.evaluate(() => { window.globus.akce.olympiady(); });
+      await cekejNaData(page, 'olympiady', 40);
+      await page.evaluate(() => window.globus.map.jumpTo({ center: [10, 50], zoom: 3.6 }));
+      await cekejNaKlid(page);
+      const olympiada = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['olympiady-body'] })[0];
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return f.properties.n;
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue());
+      await cekejNa(page, 'karta olympijských her', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
+        && /(Letní|Zimní) hry\s*\d{4}/.test(document.querySelector('#info .fakta')?.textContent || ''), olympiada);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-olympiady').checked) document.getElementById('vrstva-olympiady').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

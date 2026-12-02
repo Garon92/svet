@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=6407e197';
+export const VERZE_DAT = '?v=9652b920';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 9.0, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -302,6 +302,7 @@ export function vytvorStyl() {
     pasma: { type: 'geojson', data: PRAZDNE },
     desky: { type: 'geojson', data: PRAZDNE },
     vodopady: { type: 'geojson', data: PRAZDNE },
+    olympiady: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -801,6 +802,20 @@ export function vytvorStyl() {
         'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
+    },
+    // Olympijské hry: oranžově letní, modře zimní, fialově obojí (Peking); popisek s roky.
+    {
+      id: 'olympiady-body', type: 'circle', source: 'olympiady', layout: vis(false),
+      paint: {
+        'circle-radius': zoomSize(1, 4.5, 5, 7), 'circle-color': ['match', ['get', 'druh'], 'letni', '#ff9f43', 'zimni', '#74c0fc', '#c084fc'],
+        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5,
+      },
+    },
+    {
+      id: 'olympiady-popisky', type: 'symbol', source: 'olympiady', layout: {
+        ...vis(false), 'text-field': ['get', 'popisek'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10,
+      }, paint: { 'text-color': '#ffe3b3', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     // Vodopády: modré kroužky (čím vyšší vodopád, tím větší) a jméno s výškou.
     {
