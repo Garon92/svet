@@ -192,16 +192,24 @@ export function htmlReferatu(s, info = {}) {
   const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
   const lidi = s.obyvatel ? (s.obyvatel >= 1e6 ? `asi ${cislo.format(Math.round(s.obyvatel / 1e5) / 10)} milionu` : `asi ${cislo.format(Math.round(s.obyvatel / 1000) * 1000)}`) : '';
   const misto = (popis, vyska) => `<div class="pole" style="min-height:${vyska}mm"><b>${popis}</b></div>`;
+  // Kontrola před přednesem a hodnocení hvězdičkami – dítě samo i učitel/ka (J098).
+  const KONTROLA = ['kde stát leží (ukážu ho na mapě)', 'hlavní město a vlajku', 'kolik tam žije lidí a jakou mluví řečí', 'aspoň jednu zajímavost', 'obrázek nebo mapu'];
+  const hodnoceni = `<div class="hodnoceni"><b>✅ Před přednesem si zkontroluj – v referátu mám:</b><ul>${KONTROLA.map((t) => `<li>☐ ${t}</li>`).join('')}</ul>
+<table class="hodnoceni-tabulka"><tr><th>Hodnocení</th><th>Já</th><th>Učitel/ka</th></tr>${['Obsah', 'Přednes', 'Obrázek'].map((t) => `<tr><th>${t}</th><td class="hvezdy">☆☆☆☆☆</td><td class="hvezdy">☆☆☆☆☆</td></tr>`).join('')}</table></div>`;
   const vlajka = s.iso2 ? `<img class="vlajka" src="${e(new URL(`data/vlajky/${s.iso2}.png`, location.href).href)}" alt="">` : '';
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Referát – ${e(s.name)}</title><style>
 @page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
 .hlava{display:flex;align-items:center;gap:6mm;margin-bottom:4mm}h1{font-size:26px;margin:0}.vlajka{height:22mm;border:1px solid #999}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:4mm}th{text-align:left;width:38%;padding:1.5mm 2mm;background:#f0f0f0;border:1px solid #ccc}
 td{padding:1.5mm 2mm;border:1px solid #ccc}.pole{border:1.5px dashed #777;border-radius:3mm;padding:2mm 3mm;margin-bottom:3mm;font-size:14px}
-.pata{font-size:11px;color:#777}</style></head><body>
+.pata{font-size:11px;color:#777}
+.hodnoceni{display:grid;grid-template-columns:1.25fr 1fr;gap:2mm 5mm;align-items:start;border:1.5px solid #999;border-radius:3mm;padding:2mm 3mm;margin-bottom:3mm;font-size:13px}
+.hodnoceni b{grid-column:1/-1}.hodnoceni ul{list-style:none;margin:0;padding:0;line-height:1.65}.hodnoceni-tabulka{margin:0;font-size:13px}.hodnoceni-tabulka th{width:auto}
+.hvezdy{font-size:17px;letter-spacing:1px;white-space:nowrap;text-align:center}</style></head><body>
 <div class="hlava">${vlajka}<h1>📝 Můj referát: ${e(s.name)}</h1></div>
 <table>${radek('Hlavní město', s.mesta?.[0])}${radek('Světadíl', SVETADILY_REFERAT[s.kont])}${radek('Počet obyvatel', lidi)}${radek('Rozloha', s.rozloha ? `${cislo.format(Math.round(s.rozloha))} km²` : '')}${radek('Jazyky', (s.jazyky || []).slice(0, 3).join(', '))}${radek('Měna', (s.meny || [])[0])}${radek('Sousedé', sousede.slice(0, 8).join(', ') || (s.stat ? 'po souši nesousedí s nikým' : ''))}${radek('Nejvyšší hora', s.vrchol?.nazev ? `${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}` : '')}</table>
-${misto('Co mě na tomhle státě nejvíc zaujalo:', 28)}${misto('Typické jídlo, zvíře nebo slavné místo:', 22)}${misto('🖍️ Nakresli mapu státu nebo obrázek:', 70)}
+${misto('Co mě na tomhle státě nejvíc zaujalo:', 28)}${misto('Typické jídlo, zvíře nebo slavné místo:', 22)}${misto('🖍️ Nakresli mapu státu nebo obrázek:', 52)}
+${hodnoceni}
 <p class="pata">Údaje z glóbu „Glóbus – atlas světa česky“ · doplň je z knížky nebo z internetu</p></body></html>`;
 }
 export function tiskniReferat(s, info) {

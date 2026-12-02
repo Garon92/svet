@@ -5977,6 +5977,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
       }, null, 15_000);
       await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Losování státu pro referát (J096): jen z vybraného světadílu a bez opakování; z výsledku referát k tisku
+      // s kontrolou „v referátu mám“ a hvězdičkovým hodnocením (J098).
+      const los = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.globus.akce.losovaniReferat();
+        for (let i = 0; i < 100 && !document.querySelector('#losovani[open] .losovani-losuj'); i += 1) await cekej(100);
+        document.querySelector('#losovani .losovani-svetadil[data-kont="afrika"]')?.click();
+        const vylosovano = [];
+        for (let k = 0; k < 4; k += 1) {
+          document.querySelector('#losovani .losovani-losuj').click();
+          for (let i = 0; i < 60 && !document.querySelector('#losovani .losovani-vysledek[data-id]'); i += 1) await cekej(50);
+          const v = document.querySelector('#losovani .losovani-vysledek');
+          vylosovano.push(`${v?.dataset.id}:${v?.dataset.kont}`);
+        }
+        const r = { vylosovano, historie: document.querySelector('#losovani .losovani-historie')?.textContent || '' };
+        window.globus.posledniTiskReferatu = null;
+        document.querySelector('#losovani .losovani-referat')?.click();
+        for (let i = 0; i < 100 && !window.globus.posledniTiskReferatu?.contentDocument?.querySelector('.hodnoceni'); i += 1) await cekej(100);
+        const d = window.globus.posledniTiskReferatu?.contentDocument;
+        r.nadpis = d?.querySelector('h1')?.textContent || '';
+        r.kontrola = d?.querySelectorAll('.hodnoceni li').length || 0;
+        r.hvezdy = d?.querySelectorAll('.hodnoceni td.hvezdy').length || 0;
+        window.globus.posledniTiskReferatu?.remove();
+        document.getElementById('losovani')?.close();
+        return r;
+      });
+      ocekavej(new Set(los.vylosovano).size === 4 && los.vylosovano.every((x) => /^[A-Z0-9-]+:afrika$/.test(x)) && /^Už vylosováno: .+/.test(los.historie)
+        && /Můj referát/.test(los.nadpis) && los.kontrola === 5 && los.hvezdy === 6, `losování státu pro referát (${JSON.stringify(los)})`);
       // Omalovánka státu (E092): obrys Francie bez zámořských území, tečka Paříže, prázdná vlajka.
       await page.evaluate(() => window.globus.ukazStat?.('FRA'));
       await page.waitForSelector('#info:not([hidden]) .karta-omalovanka', { timeout: 30_000 });
