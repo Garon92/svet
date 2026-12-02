@@ -468,4 +468,20 @@ export const SADY2 = {
       ['Pražská šunka', [14.42, 50.087], '🍖', 'Lehce uzená a vařená šunka. První prý udělal v roce 1857 pražský uzenář František Zvěřina.', 'Pražská šunka', 'Praha · šunka'],
     ],
   },
+  // ---- G049: odkud je moje snídaně – kde se pěstuje nejvíc kakaa, kávy, banánů, čaje, rýže, vanilky…
+  snidane: {
+    nazev: 'Odkud je moje snídaně?', ikona: '🥣', barva: '#ffa94d', nadtitul: 'Odkud je snídaně',
+    body: [
+      ['Kakao', [-5.55, 7.54], '🍫', 'Z kakaových bobů se dělá čokoláda. Nejvíc kakaa na světě – víc než třetinu – vypěstuje Pobřeží slonoviny.', 'Kakaovník pravý', 'Pobřeží slonoviny · kakao'],
+      ['Káva', [-45.5, -19.5], '☕', 'Asi třetina kávy na světě roste v Brazílii. Kávu pijí hlavně dospělí – kávovník je keř s červenými plody.', 'Káva', 'Brazílie · káva'],
+      ['Banány', [-79.5, -1.5], '🍌', 'Ekvádor prodá do jiných zemí nejvíc banánů na světě – víc než třetinu všech vyvezených banánů.', 'Banánovník', 'Ekvádor · banány'],
+      ['Čaj', [113, 27], '🍵', 'Čaj se v Číně pije už tisíce let a Čína ho dodnes pěstuje nejvíc na světě. Lístky se trhají z čajovníku.', 'Čaj', 'Čína · čaj'],
+      ['Pšenice', [114, 34], '🌾', 'Z pšenice je mouka na chleba a rohlíky. Nejvíc jí vypěstuje Čína, hned po ní Indie.', 'Pšenice', 'Čína · pšenice'],
+      ['Rýže', [85, 25], '🍚', 'Nejvíc rýže na světě vypěstují Indie a Čína. Rýžová pole se zaplavují vodou.', 'Rýže', 'Indie a Čína · rýže'],
+      ['Vanilka', [49.6, -14.3], '🌸', 'Většina vanilky na světě roste na Madagaskaru. Vanilka jsou lusky orchideje – kytky, která se popíná po stromech.', 'Vanilka', 'Madagaskar · vanilka'],
+      ['Avokádo', [-102, 19.4], '🥑', 'Mexiko pěstuje nejvíc avokád na světě – skoro třetinu. Avokádo pochází právě z Mexika.', 'Avokádo', 'Mexiko · avokádo'],
+      ['Pomeranče', [-48.5, -21.5], '🍊', 'Nejvíc pomerančů – a pomerančového džusu – pochází z Brazílie.', 'Pomeranč', 'Brazílie · pomeranče'],
+      ['Olivový olej', [-3.8, 37.8], '🫒', 'Španělsko vyrábí nejvíc olivového oleje na světě – asi čtvrtinu. Olivovníky tu rostou v dlouhých řadách.', 'Olivový olej', 'Španělsko · olivy'],
+    ],
+  },
 };
