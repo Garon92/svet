@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=edf9be14';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=edf9be14';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=edf9be14';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=edf9be14';
-import { oslava, zvuk } from './efekty.js?v=edf9be14';
+import { h } from './dom.js?v=35ab2bb1';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=35ab2bb1';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=35ab2bb1';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=35ab2bb1';
+import { oslava, zvuk } from './efekty.js?v=35ab2bb1';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=edf9be14').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=35ab2bb1').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -422,6 +422,7 @@ export const RYCHLE_KVIZY = {
   dalnice: ['🛣️ Kam vede dálnice?', () => otazkyDalnice()],
   tradice: ['🎎 České tradice', () => otazkyTradice()],
   mladeStaty: ['🎂 Nejmladší státy', (d) => otazkyMladeStaty(d.info)],
+  obyvatele: ['🧑‍🤝‍🧑 Jak se jmenují obyvatelé?', (d) => otazkyObyvatele(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -795,6 +796,28 @@ export function otazkyMladeStaty(info, n = 10) {
     }
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Jak se jmenují obyvatelé? (F077) – s velkým písmenem
+const OBYVATELE = [
+  ['CZE', 'Čech', 'Češka'], ['SVK', 'Slovák', 'Slovenka'], ['POL', 'Polák', 'Polka'], ['DEU', 'Němec', 'Němka'], ['AUT', 'Rakušan', 'Rakušanka'],
+  ['HUN', 'Maďar', 'Maďarka'], ['FRA', 'Francouz', 'Francouzka'], ['ITA', 'Ital', 'Italka'], ['ESP', 'Španěl', 'Španělka'], ['PRT', 'Portugalec', 'Portugalka'],
+  ['GBR', 'Brit', 'Britka'], ['IRL', 'Ir', 'Irka'], ['NLD', 'Nizozemec', 'Nizozemka'], ['BEL', 'Belgičan', 'Belgičanka'], ['CHE', 'Švýcar', 'Švýcarka'],
+  ['DNK', 'Dán', 'Dánka'], ['SWE', 'Švéd', 'Švédka'], ['NOR', 'Nor', 'Norka'], ['FIN', 'Fin', 'Finka'], ['ISL', 'Islanďan', 'Islanďanka'],
+  ['GRC', 'Řek', 'Řekyně'], ['TUR', 'Turek', 'Turkyně'], ['HRV', 'Chorvat', 'Chorvatka'], ['SVN', 'Slovinec', 'Slovinka'], ['ROU', 'Rumun', 'Rumunka'],
+  ['BGR', 'Bulhar', 'Bulharka'], ['UKR', 'Ukrajinec', 'Ukrajinka'], ['USA', 'Američan', 'Američanka'], ['CAN', 'Kanaďan', 'Kanaďanka'], ['MEX', 'Mexičan', 'Mexičanka'],
+  ['BRA', 'Brazilec', 'Brazilka'], ['ARG', 'Argentinec', 'Argentinka'], ['CHN', 'Číňan', 'Číňanka'], ['JPN', 'Japonec', 'Japonka'], ['IND', 'Ind', 'Indka'],
+  ['EGY', 'Egypťan', 'Egypťanka'], ['AUS', 'Australan', 'Australanka'],
+];
+export function otazkyObyvatele(info, n = 10) {
+  const vse = OBYVATELE.filter(([id]) => info[id]);
+  return zamichej(vse).slice(0, n).map(([id, muz, zena], i) => {
+    const jine = zamichej(vse.filter((x) => x[0] !== id)).slice(0, 3);
+    const proc = `Obyvatel státu ${info[id].name} je ${muz}, obyvatelka ${zena}. Jména obyvatel se píšou s velkým písmenem.`;
+    if (i % 3 === 0) return { q: `🧑 Jak se jmenuje obyvatel státu ${info[id].name}?`, a: muz, stat: info[id], vysvetleni: proc, moznosti: zamichej([muz, ...jine.map((x) => x[1])]) };
+    if (i % 3 === 1) return { q: `👩 Jak se řekne obyvatelce státu ${info[id].name}?`, a: zena, stat: info[id], vysvetleni: proc, moznosti: zamichej([zena, ...jine.map((x) => x[2])]) };
+    return { q: `🗺️ Odkud je ${muz}?`, a: info[id].name, vysvetleni: proc, moznosti: zamichej([info[id].name, ...jine.map((x) => info[x[0]].name)]) };
+  });
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
