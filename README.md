@@ -723,6 +723,31 @@ starší verze; nasazení se nepřeruší. Celý test jde dál spustit najednou 
 ukazuje u každé části tabulku časů kroků (nejpomalejší nahoře) a část, která neprojde, přiloží snímek obrazovky.
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
+## Jak to funguje uvnitř (pro vývoj)
+
+**Rychlý start.** Web je statický – stačí ho servírovat z kořene repozitáře (třeba `python3 -m http.server 8000`)
+a otevřít `http://localhost:8000/`. Po každé změně kódu spustit `python3 tools/verze.py` (přepíše `?v=` u všech modulů
+a seznamy souborů v `sw.js`). Test v prohlížeči po částech: `CAST=12/18 PORT=8772 node tools/test_casti.cjs`
+(potřebuje Playwright), celý test `node tools/test_web.cjs`. Na GitHubu běží všech 18 částí souběžně a po úspěchu
+se web nasadí.
+
+**Moduly (`assets/`).**
+- `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice Objevuj je jedna akce).
+- `styl.js` – podklady a styl mapy; `body-vrstvy.js` + `sady2.js` – datové vrstvy s ikonkami (lázně, stromy roku…).
+- `objevuj.js` – nabídka Objevuj (skupiny, oblíbené, výběr pro předškoláky); `napoveda.js` – nápověda, nastavení, Co je nového.
+- `kviz.js` – hlavní kvíz na mapě; `kvizy3.js` – rychlé kvízy, Kvíz týdne a Otázka na tabuli; `souboj.js` – Souboj o mapu.
+- `vypravy.js` – výpravy; `skola.js` – lekce; `slovnicek.js` – slovníček a Slova z textu; `hrysveta.js` – okna karet ze světa.
+- `hlas.js` – předčítání a hlasy jazyků; `rozpoznani.js` – odpovědi hlasem; `efekty.js` – zvuky, konfety, úsporný režim.
+- `pas.js`, `denik.js`, `avatar.js` – pas s razítky, deník míst a postavička cestovatele; `rodice*.js` – pro rodiče
+  a učitele, profily dětí.
+- `tisk.js`, `tisk-kraje.js`, `tisk-glob.js` – tisk map a pracovních listů; `vesmir*.js`, `planety.js` – vesmír;
+  `pravek.js`, `dejiny.js` – cesty časem.
+- `sw.js` (v kořeni) – offline a mezipaměť: stránka se vždy ověří na serveru, moduly jdou z mezipaměti podle verze.
+
+**Data a nástroje.** `data/` – GeoJSON a JSON (státy, obce, vrstvy), vznikají skripty `tools/build_*.py` (viz Jak data
+vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `tools/test_casti.cjs` – jeho rozdělení na
+části, `tools/kontrola_wiki.py` – ověří odkazy na Wikipedii, `tools/kontrola_zdroju.py` – týdenní kontrola služeb.
+
 ## Rychlost a bez internetu
 
 - Glóbus startuje bez velkých modulů: Souboj o mapu, vesmír s dalekohledem a mapy ke stažení se načtou až při prvním
