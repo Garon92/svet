@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=df66f3c2';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=df66f3c2';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=df66f3c2';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=df66f3c2';
-import { oslava, zvuk } from './efekty.js?v=df66f3c2';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=df66f3c2';
+import { h } from './dom.js?v=c8d951bc';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=c8d951bc';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=c8d951bc';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=c8d951bc';
+import { oslava, zvuk } from './efekty.js?v=c8d951bc';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=c8d951bc';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +122,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=df66f3c2').then((m) => {
+        import('./skola.js?v=c8d951bc').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +434,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=df66f3c2').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=c8d951bc').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -586,6 +586,7 @@ export const RYCHLE_KVIZY = {
   dinosauri: ['🦖 Dinosauři – kdy a kde žili', () => otazkyDinosauri()],
   rise: ['🕰️ Komu patřilo území?', (d) => otazkyRise(d.info, d.dejiny)],
   polokoule: ['🧭 Polokoule a rovník', (d) => otazkyPolokoule(d.info, d.mesta)],
+  povrchy: ['🪐 Poznáš planetu podle povrchu?', () => otazkyPovrchPlanet()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1619,6 +1620,28 @@ export function otazkyPolokoule(info, mesta, n = 10) {
       vysvetleni: `${blizsi.f.properties.name} (${blizsi.s.name}) leží ${odRovniku(blizsi.lat)}, ${dal.f.properties.name} (${dal.s.name}) ${odRovniku(dal.lat)}.` });
   }
   return zamichej(otazky).slice(0, n);
+}
+
+// ------------------------------------------------------------------ Poznáš planetu podle povrchu? (I076, D049)
+// Mapy povrchu z režimu Planety (assets/planety/male, 1024 × 512) zabalené do otáčející se kuličky.
+const POVRCHY = [
+  ['merkur', 'Merkur', 'Šedý a plný kráterů skoro jako Měsíc – nejmenší planeta a nejblíž Slunci.'],
+  ['mars', 'Mars', 'Rezavě červený kvůli prachu plnému rzi. Je na něm největší sopka sluneční soustavy – Olympus Mons.'],
+  ['zeme', 'Země', 'Modrá od oceánů, se zelenou a hnědou pevninou a bílými ledovci. Jediná planeta, kde víme o životě.'],
+  ['mesic', 'Měsíc', 'Šedý, s tmavými skvrnami – to jsou „moře“ ze ztuhlé lávy. Není to planeta, ale měsíc naší Země.'],
+  ['jupiter', 'Jupiter', 'Největší planeta – pruhy mraků a Velká rudá skvrna, obří bouře větší než Země.'],
+  ['saturn', 'Saturn', 'Žlutohnědé pruhy mraků. Kolem Saturnu jsou nádherné prstence z ledu a kamení.'],
+  ['uran', 'Uran', 'Světle modrozelený a skoro bez skvrn – ledový obr, který obíhá Slunce vleže na boku.'],
+  ['neptun', 'Neptun', 'Sytě modrý – nejvzdálenější planeta, kde foukají nejrychlejší větry ve sluneční soustavě.'],
+  ['slunce', 'Slunce', 'Žhavá koule plynu – naše hvězda, ne planeta. Všechny planety obíhají kolem ní.'],
+];
+export function otazkyPovrchPlanet(n = 8) {
+  const nazvy = POVRCHY.map((p) => p[1]);
+  return zamichej(POVRCHY).slice(0, n).map(([id, nazev, text]) => ({
+    q: '🪐 Které vesmírné těleso to je?', a: nazev, moznosti: tri(nazvy, nazev),
+    obrazek: h('span', { class: 'planeta-kulicka', role: 'img', 'aria-label': 'Povrch vesmírného tělesa', style: `background-image:url(assets/planety/male/${id}.webp)` }),
+    vysvetleni: text,
+  }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

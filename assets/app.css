@@ -1365,6 +1365,22 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .souboj-ukoncit p { margin: 0 0 4px; font-weight: 700; }
 .souboj-hrad-obal { pointer-events: none; }
 .souboj-znak-obal { pointer-events: none; }
+/* Jak velké jsou rakety – vodorovné pruhy podle výšky, stavby pro srovnání šrafované. */
+.rakety-seznam { display: grid; gap: 10px; }
+.rakety-radek { display: grid; gap: 2px; }
+.rakety-radek strong { font-size: calc(14px * var(--pismo)); }
+.rakety-radek small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
+.rakety-osa { display: flex; align-items: center; gap: 6px; }
+.rakety-pruh { display: block; height: 16px; min-width: 4px; border-radius: 3px 8px 8px 3px; background: linear-gradient(90deg, var(--akcent-tmavy), var(--akcent)); }
+.rakety-radek.srovnani .rakety-pruh { background: repeating-linear-gradient(45deg, #868e96 0 6px, #adb5bd 6px 12px); }
+.rakety-vyska { font-variant-numeric: tabular-nums; font-weight: 700; font-size: calc(13px * var(--pismo)); white-space: nowrap; }
+/* Kvíz Poznáš planetu? – mapa povrchu v kuličce, pomalu se otáčí (při „bez animací“ stojí). */
+.planeta-kulicka {
+  display: block; width: 150px; height: 150px; margin: 4px auto; border-radius: 50%; background-size: 300px 150px; background-repeat: repeat-x; background-position: 0 50%;
+  box-shadow: inset -20px -14px 34px rgba(0, 0, 0, 0.7), 0 0 16px rgba(140, 180, 255, 0.25); animation: planeta-otaceni 40s linear infinite;
+}
+@keyframes planeta-otaceni { to { background-position: -300px 50%; } }
+@media (prefers-reduced-motion: reduce) { .planeta-kulicka { animation: none; } }
 .souboj-znak {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; pointer-events: none; font-size: 12px; line-height: 1;
   background: var(--barva); border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); transform: scale(var(--souboj-meritko, 1));

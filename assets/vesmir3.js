@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=df66f3c2';
-import { mluv, tlacitkoCti } from './hlas.js?v=df66f3c2';
+import { h } from './dom.js?v=c8d951bc';
+import { mluv, tlacitkoCti } from './hlas.js?v=c8d951bc';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -176,6 +176,30 @@ export function otevriBajeSouhvezdi() {
   const ted = { zima: 'zima', jaro: 'jaro', leto: 'léto', podzim: 'podzim' }[obdobiTed()];
   okno('souhvezdi-baje', '📖 Báje o souhvězdích', `Staří Řekové si ke hvězdám vyprávěli příběhy. Teď je ${ted} – u každého souhvězdí je napsané, kdy ho u nás uvidíš.`,
     karty(BAJE_SOUHVEZDI.map(([ikona, nazev, kdy, text]) => [ikona, nazev, `🔭 ${kdy}`, text])));
+}
+
+// ------------------------------------------------------------------ jak velké jsou rakety (I082) – výšky z Wikidat (P2048)
+// [ikona, název, výška v m, text, srovnání (stavba, ne raketa)]
+export const RAKETY_VELIKOST = [
+  ['🚀', 'Starship', 123, 'Největší a nejsilnější raketa, jaká kdy letěla. Obě její části mají přistávat a létat znovu.'],
+  ['🌕', 'Saturn V', 111, 'Dovezla astronauty na Měsíc – v roce 1969 s ní letělo Apollo 11.'],
+  ['🌙', 'SLS', 98, 'Raketa programu Artemis. V roce 2026 s ní letěli čtyři astronauti kolem Měsíce.'],
+  ['🗽', 'Socha Svobody i s podstavcem', 93, 'Pro srovnání: socha v New Yorku.', true],
+  ['🔁', 'Falcon 9', 70, 'Její první stupeň po startu přistane a letí znovu – některé už letěly víc než dvacetkrát.'],
+  ['🗼', 'Petřínská rozhledna', 63.5, 'Pro srovnání: rozhledna v Praze.', true],
+  ['🛩️', 'Raketoplán', 56, 'Na Zemi se vracel jako letadlo. Vozil astronauty v letech 1981–2011.'],
+  ['🛰️', 'Sojuz', 46, 'Vozí lidi na Mezinárodní vesmírnou stanici – Sojuzy létají už přes 50 let.'],
+  ['👨‍🚀', 'Vostok', 31, 'S touhle raketou letěl v roce 1961 Jurij Gagarin jako první člověk do vesmíru.'],
+];
+export function otevriRaketyVelikost() {
+  const max = Math.max(...RAKETY_VELIKOST.map((r) => r[2]));
+  const m = (v) => `${String(v).replace('.', ',')} m`;
+  okno('rakety-velikost', '🚀 Jak velké jsou rakety', 'Od Gagarinova Vostoku po Starship – a vedle nich pro srovnání rozhledna a socha.',
+    h('div', { class: 'rakety-seznam' }, ...RAKETY_VELIKOST.map(([ikona, nazev, vyska, text, srovnani]) => h('div', { class: `rakety-radek${srovnani ? ' srovnani' : ''}` },
+      h('strong', {}, `${ikona} ${nazev}`),
+      h('div', { class: 'rakety-osa' }, h('span', { class: 'rakety-pruh', style: `width:${((100 * vyska) / max).toFixed(1)}%` }), h('span', { class: 'rakety-vyska' }, m(vyska))),
+      h('small', {}, text)))),
+    h('p', { class: 'poznamka' }, 'Dospělý člověk by tu byl jen 1,8 m – tenoučká čárka. Výšky jsou zaokrouhlené, podle Wikidat.'));
 }
 
 // ------------------------------------------------------------------ jak se žije na ISS

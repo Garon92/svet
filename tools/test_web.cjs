@@ -4516,7 +4516,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Vesmírná okna.
       for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
         ['Vesmírné sondy', '#sondy .vesmir3-karta', 12], ['Den a rok na planetách', '#den-rok tbody tr', 8], ['Jak se žije na ISS', '#iss-zivot .vesmir3-karta', 6],
-        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
+        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
@@ -4786,8 +4786,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           dinosauri: [...Array(3)].flatMap(() => m.otazkyDinosauri()),
           rise: m.otazkyRise(info, await (await fetch(`data/dejiny_staty.json?v=${v}`)).json()),
           polokoule: m.otazkyPolokoule(info, await (await fetch(`data/mesta.json?v=${v}`)).json()),
+          povrchy: m.otazkyPovrchPlanet(),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
+        // Poznáš planetu? – každý obrázek povrchu se dá načíst.
+        for (const o of m.otazkyPovrchPlanet(9)) {
+          const url = o.obrazek.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g, '');
+          if (!(await fetch(url)).ok) spatne.push(`povrchy: chybí obrázek ${url}`);
+        }
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);
           for (const x of o) if (!x.q || !x.moznosti.includes(x.a) || new Set(x.moznosti).size !== x.moznosti.length) spatne.push(`${k}: ${x.q} → ${x.a} / ${x.moznosti.join('|')}`);
