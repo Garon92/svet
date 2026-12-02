@@ -4775,6 +4775,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet, neznamy, zavreno };
       });
       ocekavej(hrySveta.pocet >= 25 && !hrySveta.neznamy.length && hrySveta.zavreno, `hry dětí ve světě (${JSON.stringify(hrySveta)})`);
+      // Hledání najde místo z tematické vrstvy (H093): „Son Doong“ → zapne Jeskyně světa a otevře kartu.
+      await page.fill('#hledat', 'Son Doong');
+      await cekejNaVysledky(page, 'Son Doong');
+      // Výsledek se vybírá stiskem (mousedown), ne klepnutím – pole hledání tak neztratí fokus.
+      await page.evaluate(() => [...document.querySelectorAll('#vysledky li')].find((li) => /Son Doong/.test(li.textContent))?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Jeskyně', null, { timeout: 30_000 }).catch(() => {});
+      const hledaniBodu = await page.evaluate(() => ({
+        nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, vrstva: !!document.getElementById('vrstva-jeskyne')?.checked,
+      }));
+      ocekavej(hledaniBodu.nadtitul === 'Jeskyně' && hledaniBodu.vrstva, `hledání místa z vrstvy (${JSON.stringify(hledaniBodu)})`);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); const v = document.getElementById('hledat'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); });
       // Pomalá akce (B065): po chvíli „⏳ Načítám…“, po dokončení hláška zmizí.
       const nacitam = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
