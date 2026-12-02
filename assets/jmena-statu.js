@@ -1,0 +1,30 @@
+// Státy, které změnily jméno (G096): ISO3 → [dřívější jméno, do roku, proč/zajímavost].
+// Ukazuje se v kartě státu („Dřívější jméno“) a v rychlém kvízu „Jak se dřív jmenovaly?“.
+// rozpad: true = nejde o přejmenování, ale o rozdělení státu (v kvízu se nepoužije).
+export const STARA_JMENA = {
+  LKA: ['Cejlon', 1972, 'Odtud se jmenuje cejlonský čaj.'],
+  THA: ['Siam', 1939, 'Odtud siamská kočka nebo siamská dvojčata.'],
+  IRN: ['Persie', 1935, 'Odtud perské koberce a perská kočka.'],
+  MMR: ['Barma', 1989, 'Vláda zemi přejmenovala na Myanmar, česky se ale často říká i Barma.'],
+  GHA: ['Zlaté pobřeží', 1957, 'Britská kolonie měla jméno podle zlata, které se tu těžilo.'],
+  ZWE: ['Rhodesie', 1980, 'Kolonie nesla jméno Brita Cecila Rhodese. Zimbabwe je podle slavného kamenného města Velké Zimbabwe.'],
+  ZMB: ['Severní Rhodesie', 1964, 'Nové jméno má podle řeky Zambezi.'],
+  MWI: ['Ňasko', 1964, 'Britská kolonie se jmenovala podle jezera Ňasa – dnes jezero Malawi.'],
+  BFA: ['Horní Volta', 1984, 'Burkina Faso znamená „země čestných lidí“.'],
+  BEN: ['Dahome', 1975, 'Dahome bylo staré africké království.'],
+  BWA: ['Bečuánsko', 1966, 'Z britské kolonie Bečuánsko se stala samostatná Botswana.'],
+  LSO: ['Basutsko', 1966, 'Lesotho je hornatá země celá obklopená Jihoafrickou republikou.'],
+  SWZ: ['Svazijsko', 2018, 'Král zemi přejmenoval na Eswatini – „země Svazijců“.'],
+  MKD: ['Makedonie', 2019, 'Jméno změnila po dohodě s Řeckem, které má kraj Makedonie.'],
+  COD: ['Zair', 1997, 'Jméno Zair znamenalo „řeka“ – podle obrovské řeky Kongo.'],
+  BGD: ['Východní Pákistán', 1971, 'Byl součástí Pákistánu, i když ho od zbytku země dělila Indie.'],
+  TZA: ['Tanganika a Zanzibar', 1964, 'Spojením Tanganiky a ostrova Zanzibar vznikla Tanzanie – jméno je složené z obou.'],
+  MLI: ['Francouzský Súdán', 1960, 'Jméno Mali má po slavné staré říši Mali, kde vládl bohatý král Musa.'],
+  NAM: ['Jihozápadní Afrika', 1990, 'Namibie má jméno podle pouště Namib.'],
+  BLZ: ['Britský Honduras', 1973, 'Belize se jmenuje stejně jako jeho řeka a největší město.'],
+  GUY: ['Britská Guyana', 1966, 'Guyana prý znamená v řeči indiánů „země mnoha vod“.'],
+  SUR: ['Nizozemská Guyana', 1975, 'V Surinamu se dodnes mluví nizozemsky.'],
+  KHM: ['Kampučie', 1989, 'Kampučie a Kambodža jsou jen jiné přepisy stejného khmerského jména.'],
+  CZE: ['Československo', 1992, 'Česko a Slovensko byly do konce roku 1992 jeden stát. Od 1. ledna 1993 je každý samostatný.', true],
+  SVK: ['Československo', 1992, 'Slovensko a Česko byly do konce roku 1992 jeden stát. Od 1. ledna 1993 je každý samostatný.', true],
+};

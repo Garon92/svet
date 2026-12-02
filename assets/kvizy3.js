@@ -2,10 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=109e1e3a';
-import { mluv, sHlasem } from './hlas.js?v=109e1e3a';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=109e1e3a';
-import { oslava, zvuk } from './efekty.js?v=109e1e3a';
+import { h } from './dom.js?v=a3f504bb';
+import { mluv, sHlasem } from './hlas.js?v=a3f504bb';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a3f504bb';
+import { STARA_JMENA } from './jmena-statu.js?v=a3f504bb';
+import { oslava, zvuk } from './efekty.js?v=a3f504bb';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -386,6 +387,7 @@ export const RYCHLE_KVIZY = {
   vanoce: ['🎄 Vánoce ve světě', (d) => otazkyVanoce(d.info)],
   pohadky: ['📖 Odkud je pohádka?', (d) => otazkyPohadky(d.info)],
   slavniCesi: ['🎓 Slavní Češi', (d) => otazkySlavniCesi(d.osobnosti)],
+  jmena: ['🏷️ Jak se dřív jmenovaly?', (d) => otazkyStaraJmena(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -632,6 +634,24 @@ export function otazkyPohadky(info, n = 10) {
     q: `📖 Odkud je pohádka „${nazev}“?`, a: info[stat].name,
     moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat)).slice(0, 3).map((x) => info[x].name)]), vysvetleni: proc,
   }));
+}
+
+// ------------------------------------------------------------------ Jak se dřív jmenovaly? (G096): Cejlon, Siam, Persie…
+export function otazkyStaraJmena(info, n = 10) {
+  const vse = Object.entries(STARA_JMENA).filter(([id, x]) => info[id] && !x[3]);
+  const stara = vse.map(([, x]) => x[0]);
+  return zamichej(vse).slice(0, n).map(([id, [stare, rok, proc]], i) => {
+    const vysvetleni = `Do roku ${rok} ${stare}, dnes ${info[id].name}. ${proc}`;
+    return i % 2
+      ? {
+        q: `🏷️ Který dnešní stát se dřív jmenoval ${stare}?`, a: info[id].name, vysvetleni,
+        moznosti: zamichej([info[id].name, ...zamichej(vse.filter(([j]) => j !== id)).slice(0, 3).map(([j]) => info[j].name)]),
+      }
+      : {
+        q: `🏷️ Jak se dřív jmenoval stát ${info[id].name}?`, a: stare, stat: info[id], vysvetleni,
+        moznosti: zamichej([stare, ...zamichej(stara.filter((x) => x !== stare)).slice(0, 3)]),
+      };
+  });
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

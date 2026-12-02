@@ -4071,7 +4071,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         sousedeCeska: m.otazkySousedeCeska(info), spz: m.otazkySpz(), horyPohori: m.otazkyHoryPohori(), podobneVlajky: m.otazkyPodobneVlajky(info),
         teplo: m.otazkyTeplo(info, (await (await fetch(`data/podnebi.json?v=${v}`)).json()).mesta),
         denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()), vanoce: m.otazkyVanoce(info), pohadky: m.otazkyPohadky(info),
-        slavniCesi: m.otazkySlavniCesi(await (await fetch(`data/osobnosti.json?v=${v}`)).json()) };
+        slavniCesi: m.otazkySlavniCesi(await (await fetch(`data/osobnosti.json?v=${v}`)).json()), jmena: m.otazkyStaraJmena(info) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);
@@ -4080,6 +4080,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
+      await page.evaluate(() => window.globus.ukazStat('LKA'));
+      await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Výška Slunce: v poledne UTC na rovníku v nultém poledníku v březnu skoro 90°, o půlnoci pod obzorem.
       const slunce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
