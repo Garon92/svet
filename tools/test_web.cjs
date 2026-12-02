@@ -4487,6 +4487,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.keyboard.press('Escape');
       await cekejNa(page, 'fokus zpět na tlačítko Objevuj', () => !document.getElementById('objevuj').open && document.activeElement?.id === 'objevuj-tlacitko', null, 10_000);
       ocekavej(kladnyTabindex.length === 0, `žádný prvek s tabindex > 0 (${kladnyTabindex.join(', ')})`);
+      // Všechno, na co jde klepnout, jde i klávesnicí (C090): viditelné prvky s kurzorem ruky mimo mapu musí být tlačítko,
+      // odkaz, pole nebo mít tabindex (případně být uvnitř takového prvku). Tabulátor projde hlavní tlačítka.
+      const klavesnice = await page.evaluate(() => {
+        const fokus = 'button, a[href], input, select, textarea, summary, [tabindex]';
+        const viditelny = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+        // Oznámení (bublina dole) se zavře klepnutím, ale samo i zmizí – klávesnici nepotřebuje.
+        const jenMys = [...document.querySelectorAll('body *')].filter((el) => !el.closest('#mapa, .maplibregl-map, dialog:not([open]), [hidden], .oznameni')
+          && viditelny(el) && getComputedStyle(el).cursor === 'pointer' && !el.closest(fokus) && !el.matches('label, label *'));
+        return { jenMys: jenMys.slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`), pocet: jenMys.length };
+      });
+      const zastavky = [];
+      await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+      for (let i = 0; i < 60; i += 1) {
+        await page.keyboard.press('Tab');
+        zastavky.push(await page.evaluate(() => document.activeElement?.id || document.activeElement?.getAttribute('aria-label') || ''));
+      }
+      const hlavni = ['objevuj-tlacitko', 'hledat'].filter((id) => !zastavky.includes(id));
+      ocekavej(klavesnice.pocet === 0 && hlavni.length === 0, `všechno jde klávesnicí (jen myší: ${klavesnice.jenMys.join(', ')}; Tab nedošel na: ${hlavni.join(', ')})`);
       // „Přeskočit na kvíz“ je vidět (pro klávesnici) jen při otevřeném kvízu.
       const skip = await page.evaluate(async () => {
         const a = document.querySelector('.preskocit-kviz');

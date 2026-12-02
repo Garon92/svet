@@ -1,9 +1,9 @@
 // Plánovač cesty „Letíme do…“: vzdálenost a doba letu, časový posun, měna a pozdrav, počasí teď, podnebí
 // v měsíci cesty a co si zabalit. Načte se až při prvním otevření (z app.js – otevriCestu, ukazCestu).
-import { h } from './dom.js?v=adfc5be2';
-import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=adfc5be2';
-import { nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, typPodnebi } from './pocasi.js?v=adfc5be2';
-import { pozdravStatu } from './pozdravy.js?v=adfc5be2';
+import { h } from './dom.js?v=6ff87f7f';
+import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=6ff87f7f';
+import { nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, typPodnebi } from './pocasi.js?v=6ff87f7f';
+import { pozdravStatu } from './pozdravy.js?v=6ff87f7f';
 
 const EU = new Set(['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE']);

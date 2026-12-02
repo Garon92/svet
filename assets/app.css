@@ -1553,6 +1553,12 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
   width: 40px; height: 40px; flex: none; border-radius: 50%; border: 3px solid var(--barva); background: var(--panel-svetly);
   font-size: calc(20px * var(--pismo)); line-height: 1; cursor: pointer;
 }
+/* Souboj na iPadu (B051): u stolu se na tablet dívá víc dětí z dálky – větší avatary, jména a body. */
+@media (min-width: 768px) and (pointer: coarse) {
+  .souboj-avatar { width: 52px; height: 52px; font-size: calc(26px * var(--pismo)); }
+  .souboj-tabulka li { font-size: calc(16px * var(--pismo)); padding: 6px 10px; gap: 10px; }
+  .souboj-tabulka li strong { font-size: calc(20px * var(--pismo)); }
+}
 .souboj-pokracovat { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 207, 90, 0.12); border: 1px solid rgba(255, 207, 90, 0.45); }
 .souboj-pokracovat p { margin: 0 0 4px; font-size: calc(13.5px * var(--pismo)); }
 .souboj-pravidla-det { margin: 4px 0 2px; }

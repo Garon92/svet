@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=adfc5be2';
-import { blokNalepek } from './nalepky.js?v=adfc5be2';
+import { h } from './dom.js?v=6ff87f7f';
+import { blokNalepek } from './nalepky.js?v=6ff87f7f';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -381,7 +381,10 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
 <p class="souhrn">Vytištěno ${new Date().toLocaleDateString('cs-CZ')} · ${s.staty} z ${s.celkem} států světa</p></body></html>`;
   }
 
-  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null, onObrazek = null }) {
+  // Možnosti se pamatují – překreslení (návrat z diplomu, nový pas) je použije znovu, i s řádkem odměny.
+  vykresli(el, moznosti) {
+    this.moznosti = moznosti;
+    const { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null, onObrazek = null, odmena = null } = moznosti;
     const info = this.api.info();
     const s = this.souhrn();
     const pocetOdznaku = ODZNAKY.filter((o) => this.d.odznaky[o.id]).length;
@@ -411,7 +414,8 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         h('div', { class: 'kviz-tlacitka pas-akce' },
           onNaGlobu ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onNaGlobu }, '🗺️ Moje státy na glóbu') : null,
           onObrazek ? h('button', { type: 'button', class: 'tlacitko-sekundarni pas-obrazek', onclick: onObrazek }, '📸 Obrázek mých států') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu, onObrazek })) }, '🎓 Diplom')),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, moznosti)) }, '🎓 Diplom')),
+        odmena?.() || null,
         this.d.naposledy?.length ? h('section', { class: 'pas-naposledy' },
           h('h3', {}, '🆕 Naposledy objeveno'),
           h('div', { class: 'pas-razitka' }, ...this.d.naposledy.filter((id) => info[id]).map((id) => h('button', { type: 'button', class: 'pas-razitko', title: info[id].name, onclick: () => onStat(id) },
@@ -442,7 +446,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=adfc5be2').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=6ff87f7f').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
@@ -452,7 +456,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
                 try { localStorage.setItem(ZALOHA, JSON.stringify({ kdy: new Date().toISOString(), pas: this.d })); } catch { /* soukromé okno */ }
                 this.d = PRAZDNY();
                 this.uloz();
-                this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu, onObrazek });
+                this.vykresli(el, moznosti);
               }
             },
           }, 'Začít nový pas (smazat razítka)'),
@@ -461,7 +465,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
               this.d = { ...PRAZDNY(), ...zaloha.pas };
               this.uloz();
               try { localStorage.removeItem(ZALOHA); } catch { /* soukromé okno */ }
-              this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu });
+              this.vykresli(el, moznosti);
             },
           }, `↶ Vrátit smazaný pas (${Object.keys(zaloha.pas?.staty || {}).length} razítek)`) : null)));
   }
