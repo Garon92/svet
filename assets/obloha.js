@@ -3,9 +3,9 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d6b857be';
-import { nactiAstronomy } from './nebe.js?v=d6b857be';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d6b857be';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=c3501237';
+import { nactiAstronomy } from './nebe.js?v=c3501237';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=c3501237';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';

@@ -42,7 +42,7 @@ function bodUvnitr(rings) {
   return [nej.x, nej.y];
 }
 
-export function svgKraju(features, sirka = 760) {
+export function svgKraju(features, sirka = 760, body = []) {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   const k = Math.cos((49.8 * Math.PI) / 180);
   const proj = ([lng, lat]) => [lng * k, -lat];
@@ -61,14 +61,23 @@ export function svgKraju(features, sirka = 760) {
       + `<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" font-size="18" font-weight="700" text-anchor="middle" dominant-baseline="central" `
       + `stroke="#fff" stroke-width="4" paint-order="stroke">${i + 1}</text>`;
   }).join('');
-  return `<svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${cesty}</svg>`;
+  // Krajská města (varianta k doplnění): červená tečka a písmeno vedle ní.
+  const mesta = body.map(([b, znak]) => {
+    const [x, y] = xy(b);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#d22" stroke="#fff" stroke-width="1.5"/>`
+      + `<text x="${(x + 8).toFixed(1)}" y="${(y - 6).toFixed(1)}" font-size="15" font-weight="800" fill="#b00" stroke="#fff" stroke-width="3.5" paint-order="stroke">${znak}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${sirka} ${vyska.toFixed(0)}" width="100%" xmlns="http://www.w3.org/2000/svg">${cesty}${mesta}</svg>`;
 }
 
 // Stránka k tisku: A4 na šířku, mapa co největší (prohlížeč nepřidá vlastní okraj ani záhlaví, odsazení 6 mm
 // je naše). Strop výšky mapy drží všechno na jedné stránce, i když prohlížeč vyhodnotí tisk jako na výšku
 // (Chromium to dělá ještě před @page) – na výšku (starší Safari) je mapa přes celou šířku.
-export function htmlKraju(features) {
+export function htmlKraju(features, { mesta = [] } = {}) {
   const nazvy = features.map((f, i) => `<li><b>${i + 1}.</b> ${esc(f.properties.nazev || f.properties.name || f.properties.n || '')}</li>`).join('');
+  // Varianta s krajskými městy (H078): písmena u teček a řádky na doplnění jmen.
+  const znaky = mesta.map((m, i) => [m.geometry.coordinates, String.fromCharCode(65 + i)]);
+  const doplnit = znaky.length ? `<ol class="doplnit">${znaky.map(([, z]) => `<li><b>${z}</b> <span class="cara"></span></li>`).join('')}</ol>` : '';
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Kraje Česka k vybarvení</title><style>
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}html,body{margin:0}
@@ -79,23 +88,26 @@ body{font-family:system-ui,-apple-system,sans-serif;color:#111;padding:6mm;displ
 .pata{display:grid;grid-template-columns:3fr 2fr;gap:8mm;font-size:12px;line-height:1.35}
 .pata ol{columns:3 40mm;column-gap:5mm;margin:0;padding:0;list-style:none}.pata li{break-inside:avoid}.ukoly{margin:0}
 .zdroj{margin:0;font-size:9px;color:#777}
+.doplnit{columns:4 38mm;column-gap:5mm;margin:0;padding:0;list-style:none;font-size:12px}.doplnit li{break-inside:avoid;display:flex;gap:2mm;align-items:flex-end;margin-bottom:2mm}
+.doplnit .cara{flex:1;border-bottom:1px solid #999;height:4mm}
 @media print and (orientation:landscape){body{height:208mm}.mapa{flex:1 1 0;min-height:0}.mapa svg{height:100%;max-height:none}}
 </style></head><body>
-<div class="hlava"><h1>🗺️ Kraje Česka k vybarvení</h1><p class="jmeno">Jméno:</p></div>
-<div class="mapa">${svgKraju(features)}</div>
+<div class="hlava"><h1>🗺️ ${znaky.length ? 'Kraje a krajská města' : 'Kraje Česka k vybarvení'}</h1><p class="jmeno">Jméno:</p></div>
+<div class="mapa">${svgKraju(features, 760, znaky)}</div>
+${doplnit}
 <div class="pata"><ol>${nazvy}</ol><p class="ukoly"><strong>Úkoly:</strong><br>☐ Vybarvi modře kraj, kde bydlíš.<br>☐ Vybarvi červeně Prahu.<br>
-☐ Vybarvi zeleně kraje, které sousedí s Polskem.<br>☐ Vybarvi žlutě kraj se Sněžkou.<br>☐ Napiš ke každému kraji jeho krajské město.</p></div>
+☐ Vybarvi zeleně kraje, které sousedí s Polskem.<br>☐ Vybarvi žlutě kraj se Sněžkou.<br>☐ ${znaky.length ? 'Napiš ke každému písmenu jméno krajského města.' : 'Napiš ke každému kraji jeho krajské město.'}</p></div>
 <p class="zdroj">Glóbus – atlas světa česky · hranice krajů © přispěvatelé OpenStreetMap</p></body></html>`;
 }
 
-export function tiskniKraje(features) {
+export function tiskniKraje(features, volby = {}) {
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
   ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
   document.body.append(ram);
   ram.contentDocument.open();
-  ram.contentDocument.write(htmlKraju(features));
+  ram.contentDocument.write(htmlKraju(features, volby));
   ram.contentDocument.close();
   setTimeout(() => {
     try { ram.contentWindow.print(); } catch { /* tisk nejde */ }

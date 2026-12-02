@@ -4201,6 +4201,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { nazev: html.includes(l.nazev), hvezdy: html.includes('★★☆'), jmeno: html.includes('Test &lt;Tester&gt;') };
       });
       ocekavej(Object.values(osvedceni).every(Boolean), `osvědčení o lekci (${JSON.stringify(osvedceni)})`);
+      // Kraje s krajskými městy k doplnění: 13 měst (Středočeský kraj má úřad v Praze) – tečky s písmeny A–M a 13 řádků.
+      const krajeMesta = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const [kraje, mesta] = await Promise.all(['cesko_kraje', 'cesko_mesta'].map((s) => fetch(`data/${s}.json?v=${v}`).then((r) => r.json())));
+        const d = new DOMParser().parseFromString(m.htmlKraju(kraje.features, { mesta: mesta.features.filter((f) => ['kraj', 'hl'].includes(f.properties.typ)) }), 'text/html');
+        return { tecky: d.querySelectorAll('svg circle').length, radky: d.querySelectorAll('.doplnit li').length, nadpis: d.querySelector('h1').textContent };
+      });
+      ocekavej(krajeMesta.tecky === 13 && krajeMesta.radky === 13 && /krajská města/.test(krajeMesta.nadpis), `kraje s krajskými městy k tisku (${JSON.stringify(krajeMesta)})`);
       // Pověst v kartě hradu (Trosky – Panna a Baba).
       await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
