@@ -269,4 +269,25 @@ export const SADY2 = {
       ['Špicberky', [16.5, 78.6], '🐻‍❄️', 'Ostrovy daleko na severu, kde žije skoro tolik ledních medvědů jako lidí. V zimě tu Slunce vůbec nevyjde.', 'Špicberky', 'souostroví · 61 000 km²'],
     ],
   },
+  // ---- G034: moře a oceány (rozloha, největší hloubka, co v nich žije)
+  moreOceany: {
+    nazev: 'Moře a oceány', ikona: '🌊', barva: '#4f8dff', nadtitul: 'Moře a oceány',
+    body: [
+      ['Tichý oceán', [-150, 2], '🐋', 'Největší a nejhlubší oceán – je větší než všechna pevnina na Zemi dohromady. V Mariánském příkopu je hluboký skoro 11 km.', 'Tichý oceán', '165 mil. km² · nejhlubší 10 935 m'],
+      ['Atlantský oceán', [-35, 15], '🐬', 'Druhý největší oceán mezi Amerikou, Evropou a Afrikou. Teče jím Golfský proud, který jako teplá řeka ohřívá Evropu.', 'Atlantský oceán', '106 mil. km² · nejhlubší 8 376 m'],
+      ['Indický oceán', [80, -20], '🐢', 'Nejteplejší oceán. V létě nad ním foukají monzuny, které přinášejí do Indie velké deště.', 'Indický oceán', '70 mil. km² · nejhlubší asi 7 300 m'],
+      ['Jižní oceán', [20, -60], '🐧', 'Studený oceán kolem Antarktidy. Plují v něm ledové kry a žijí tu tučňáci, tuleni a velryby.', 'Jižní oceán', '22 mil. km² · nejhlubší 7 432 m'],
+      ['Severní ledový oceán', [0, 86], '🐻‍❄️', 'Nejmenší a nejmělčí oceán. Velkou část roku ho pokrývá led a po něm chodí lední medvědi.', 'Severní ledový oceán', '14 mil. km² · nejhlubší 5 550 m'],
+      ['Středozemní moře', [18, 35], '🏖️', 'Teplé a slané moře mezi Evropou, Asií a Afrikou. Leží u něj Itálie, Řecko i Chorvatsko, kam jezdí Češi k moři.', 'Středozemní moře', '2,5 mil. km² · nejhlubší 5 267 m'],
+      ['Jaderské moře', [15.5, 43.3], '⛵', 'Část Středozemního moře mezi Itálií a Chorvatskem – moře, kam jezdí na dovolenou nejvíc Čechů.', 'Jaderské moře', '138 000 km² · nejhlubší 1 233 m'],
+      ['Černé moře', [34, 43.4], '⚓', 'Ve velké hloubce v něm skoro není kyslík – proto se na dně zachovaly i staré potopené lodě.', 'Černé moře', '436 000 km² · nejhlubší 2 212 m'],
+      ['Baltské moře', [19, 58], '🟠', 'Málo slané moře – voda je tu skoro napůl sladká. Na pobřeží se dá najít jantar.', 'Baltské moře', '377 000 km² · nejhlubší 459 m'],
+      ['Severní moře', [3, 56], '🌬️', 'Mělké a větrné moře, ve kterém stojí spousta větrných elektráren. Teče do něj i Labe z Česka.', 'Severní moře', '575 000 km² · nejhlubší 725 m'],
+      ['Rudé moře', [38, 21], '🐠', 'Jedno z nejteplejších a nejslanějších moří na světě – s nádhernými korálovými útesy.', 'Rudé moře', '438 000 km² · nejhlubší 3 040 m'],
+      ['Karibské moře', [-75, 15], '🏴‍☠️', 'Teplé moře s ostrovy, korály a bílými plážemi. Kdysi tu pluly pirátské lodě.', 'Karibské moře', '2,75 mil. km² · nejhlubší 7 686 m'],
+      ['Sargasové moře', [-60, 28], '🌿', 'Jediné moře bez pobřeží – je uprostřed Atlantiku a plavou v něm hnědé řasy sargasy. Rodí se tu úhoři, kteří pak doplavou až do evropských řek.', 'Sargasové moře', 'moře bez pobřeží'],
+      ['Korálové moře', [155, -18], '🪸', 'Je v něm Velký bariérový útes – největší stavba živých tvorů na světě. Je vidět i z vesmíru.', 'Korálové moře', '4,8 mil. km²'],
+      ['Weddellovo moře', [-45, -72], '🚢', 'Moře u Antarktidy, kde v ledu ztroskotala loď Endurance polárníka Shackletona. Její vrak našli na dně až v roce 2022.', 'Weddellovo moře', 'Antarktida · vrak Endurance 3 km pod hladinou'],
+    ],
+  },
 };

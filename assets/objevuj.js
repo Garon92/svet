@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f08add95';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f08add95';
+import { h } from './dom.js?v=b4d0fdb3';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b4d0fdb3';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -117,6 +117,7 @@ export const OBJEVUJ = [
       ['🏜️', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],
       ['🧊', 'Ledovce světa', 'Z Grónska, Antarktidy, Alp i Himálaje – a ledovec přikrytý dekou.', 'ledovce'],
       ['🏝️', 'Největší ostrovy světa', 'Grónsko, Borneo, Madagaskar… a ostrov jako matrjoška.', 'velkeOstrovy'],
+      ['🌊', 'Moře a oceány', 'Jak jsou velké a hluboké – a které moře nemá pobřeží.', 'moreOceany'],
       ['🏞️', 'Národní parky', 'Yellowstone, Galapágy, Krkonoše a Šumava.', 'parky'],
       ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
       ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
