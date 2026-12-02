@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=c4fb0400';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=c4fb0400';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=c4fb0400';
-import { NEZAVISLOST, PISMA, REKY_STATY, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=c4fb0400';
-import { oslava, zvuk } from './efekty.js?v=c4fb0400';
+import { h } from './dom.js?v=6c76afc1';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6c76afc1';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6c76afc1';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=6c76afc1';
+import { oslava, zvuk } from './efekty.js?v=6c76afc1';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=c4fb0400').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=6c76afc1').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -431,6 +431,8 @@ export const RYCHLE_KVIZY = {
   zajimavosti: ['🤔 Pravda, nebo lež? Zajímavosti', () => otazkyZajimavosti()],
   rekyStaty: ['🌊 Kudy teče řeka?', (d) => otazkyRekyStaty(d.info)],
   pisma: ['📝 Poznáš písmo?', (d) => otazkyPisma(d.info)],
+  symboly: ['🦁 Zvířata a symboly států', (d) => otazkySymboly(d.info)],
+  sport: ['🏅 Sportovní kvíz', (d) => otazkySport(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1032,6 +1034,82 @@ export function otazkyPisma(info, n = 10) {
       moznosti: zamichej([spravne, ...jine]).map((id) => info[id].name),
       vysvetleni: `V zemi ${info[spravne].name} se píše ${nazev}.${staty.length === 2 ? ' Stejně se píše i v jednom dalším státě.' : staty.length > 2 ? ` Stejně se píše i v ${staty.length - 1} dalších státech.` : ''}`,
     };
+  });
+}
+
+// ------------------------------------------------------------------ Zvířata a symboly států (D027) – ze SYMBOLY_STATU
+const kratkySymbol = (t) => t.split(' – ')[0].replace(/\s*\([^)]*\)/g, '').trim();
+const emojiSymbolu = (t) => new Set(t.match(/\p{Extended_Pictographic}/gu) || []);
+const LVI = ['CZE', 'GBR', 'NLD'];
+// Dvojice, kde by bylo víc správných odpovědí: velký znak Česka má i orlice, Rusko dvouhlavého orla, Finsko lva s růžemi,
+// Indie lvy ve znaku a slona jako národní zvíře, medvěd je symbolem Berlína a kondor létá i nad Peru.
+const SYMBOL_VYLOUCIT = { CZE: ['DEU', 'AUT', 'POL'], RUS: ['DEU', 'AUT', 'POL'], FIN: LVI, IND: [...LVI, 'THA'], DEU: ['RUS', 'FIN'], PER: ['CHL'] };
+// Obecný „orel ve znaku“ má víc států – u nich se ptáme jen opačně (který symbol patří k Německu).
+const SYMBOL_JEN_OPACNE = new Set(['DEU', 'AUT', 'EGY']);
+const symbolKoliduje = (a, ta, b, tb) => (SYMBOL_VYLOUCIT[a] || []).includes(b) || (SYMBOL_VYLOUCIT[b] || []).includes(a)
+  || [...emojiSymbolu(tb)].some((e) => emojiSymbolu(ta).has(e));
+
+export function otazkySymboly(info, n = 10) {
+  const vse = Object.entries(SYMBOLY_STATU).filter(([id]) => info[id]);
+  const otazky = [];
+  for (const [id, text] of zamichej(vse)) {
+    if (otazky.length >= n) break;
+    // Možnosti se nesmí krýt ani se správnou odpovědí, ani mezi sebou (Německo a Rakousko mají stejného orla).
+    const jine = [];
+    for (const [j, t] of zamichej(vse)) {
+      if (jine.length === 3) break;
+      if (j !== id && ![[id, text], ...jine].some(([x, tx]) => symbolKoliduje(x, tx, j, t))) jine.push([j, t]);
+    }
+    if (jine.length < 3) continue;
+    const vysvetleni = `${info[id].name}: ${text}.`;
+    otazky.push(otazky.length % 2 && !SYMBOL_JEN_OPACNE.has(id)
+      ? { q: `Ke kterému státu patří ${kratkySymbol(text)}?`, a: info[id].name, moznosti: zamichej([id, ...jine.map(([j]) => j)]).map((j) => info[j].name), vysvetleni }
+      : { q: `Které zvíře nebo kytka je symbolem země ${info[id].name}?`, a: kratkySymbol(text), stat: info[id], moznosti: zamichej([text, ...jine.map(([, t]) => t)]).map(kratkySymbol), vysvetleni });
+  }
+  return otazky;
+}
+
+// ------------------------------------------------------------------ Sportovní kvíz (D026) – kdo je kde slavný, kde co vzniklo
+// [otázka, stát, vysvětlení, státy vyloučené z možností (aby nebyla víc než jedna správná)]
+const SPORT_OTAZKY = [
+  ['🏃 Odkud je nejrychlejší běžec všech dob Usain Bolt?', 'JAM', 'Usain Bolt z Jamajky zaběhl 100 metrů za 9,58 sekundy.'],
+  ['⚽ Ve které zemi vznikl fotbal i ragby?', 'GBR', 'Fotbal i ragby vznikly v Anglii, která patří do Spojeného království.'],
+  ['🏉 Který ragbyový tým tančí před zápasem válečný tanec haka?', 'NZL', 'Tým All Blacks z Nového Zélandu tančí haku – tanec původních obyvatel Maorů.'],
+  ['🥋 Kde vzniklo judo?', 'JPN', 'Judo vymyslel v Japonsku Kanó Džigoró v roce 1882.'],
+  ['🥋 Odkud pochází bojové umění taekwondo?', 'KOR', 'Taekwondo pochází z Koreje a je i olympijským sportem.'],
+  ['⚽ Která země vyhrála úplně první mistrovství světa ve fotbale v roce 1930?', 'URY', 'Uruguay hrála doma a ve finále porazila Argentinu 4 : 2.'],
+  ['⚽ Která země vyhrála mistrovství světa ve fotbale nejvíckrát?', 'BRA', 'Brazílie vyhrála pětkrát – v letech 1958, 1962, 1970, 1994 a 2002.'],
+  ['⚽ Kdo vyhrál mistrovství světa ve fotbale v roce 2026?', 'ESP', 'Španělsko porazilo ve finále Argentinu 1 : 0 po prodloužení. Mistrem světa bylo už v roce 2010.'],
+  ['🚴 Ve které zemi se jezdí slavný cyklistický závod Tour de France?', 'FRA', 'Tour de France se jede každé léto po Francii už od roku 1903.'],
+  ['🎾 Odkud je tenista Roger Federer?', 'CHE', 'Roger Federer ze Švýcarska vyhrál 20 grandslamových turnajů.'],
+  ['🎾 Odkud je tenista Novak Djoković?', 'SRB', 'Novak Djoković ze Srbska vyhrál nejvíc grandslamových turnajů ze všech mužů.'],
+  ['⛷️ Která země má ze zimních olympiád nejvíc medailí?', 'NOR', 'Norsko – nejvíc medailí získalo v běhu na lyžích a v biatlonu.'],
+  ['⛸️ Kde se v zimě bruslí po zamrzlých kanálech a rychlobruslaři patří k nejlepším na světě?', 'NLD', 'V Nizozemsku bruslí děti odmalička – rychlobruslení je tam oblíbené jako u nás hokej.', ['CAN']],
+  ['🥊 Odkud pochází bojový sport muay thai?', 'THA', 'Muay thai je thajský box – bojuje se v něm pěstmi, lokty, koleny i nohama.'],
+  ['🤸 Odkud je gymnastka Nadia Comăneci, která jako první dostala plnou desítku?', 'ROU', 'Nadia Comăneci z Rumunska dostala desítku na olympiádě v Montrealu v roce 1976 – bylo jí 14 let.'],
+  ['🏑 Ve které zemi se hraje prastará hra hurling s hokejkou a míčkem?', 'IRL', 'Hurling je irská hra, prý stará přes 3 000 let.'],
+  ['🏹 Kde se koná slavnost Naadam se zápasem, dostihy a lukostřelbou?', 'MNG', 'Naadam se v Mongolsku slaví každé léto v červenci.'],
+  ['🏀 Ve které zemi je slavná basketbalová liga NBA?', 'USA', 'NBA je nejslavnější basketbalová liga světa. Skoro všechny týmy jsou z USA, jeden z Kanady.', ['CAN']],
+  ['🏒 Která země vyhrála hokejový turnaj na olympiádě v Naganu 1998?', 'CZE', 'Říká se mu turnaj století – Česko porazilo ve finále Rusko 1 : 0.'],
+  ['🤽 Která země má nejvíc olympijských zlatých medailí ve vodním pólu?', 'HUN', 'Maďarští vodní pólisté vyhráli olympiádu devětkrát.'],
+  ['🏏 Ve které zemi je nejoblíbenějším sportem kriket?', 'IND', 'Kriket se v Indii hraje na ulicích i na obřích stadionech.', ['PAK', 'AUS', 'GBR', 'JAM']],
+  ['🏃 Odkud je Eliud Kipchoge, první člověk, který uběhl maraton za méně než 2 hodiny?', 'KEN', 'Eliud Kipchoge z Keni to dokázal v roce 2019 ve Vídni – nebyl to ale oficiální závod.'],
+  ['🏃 Odkud byl běžec Emil Zátopek, který na jedné olympiádě vyhrál běh na 5 km, 10 km i maraton?', 'CZE', 'Emil Zátopek – přezdívaný Česká lokomotiva – vyhrál tři zlaté na olympiádě v Helsinkách v roce 1952.', ['SVK']],
+  ['🏛️ Ve které zemi vznikly olympijské hry?', 'GRC', 'První olympijské hry se konaly ve starověkém Řecku v Olympii – podle tradice v roce 776 před naším letopočtem.'],
+  ['🏀 Kde vymyslel učitel James Naismith v roce 1891 basketbal?', 'USA', 'Basketbal vznikl v USA. Jako první koše posloužily košíky na broskve.', ['CAN']],
+  ['🏒 Kde se hrál první zápas ledního hokeje v dnešní podobě?', 'CAN', 'V kanadském Montrealu v roce 1875.'],
+  ['🏅 Kde byly letní olympijské hry v roce 2024?', 'FRA', 'V Paříži. Ta pořádala olympiádu už potřetí – poprvé v roce 1900.'],
+  ['⛷️ Která země pořádala zimní olympijské hry v roce 2026?', 'ITA', 'Zimní olympiáda 2026 se konala v Itálii – v Miláně a v Cortině d’Ampezzo.'],
+  ['🏅 Kde budou letní olympijské hry v roce 2028?', 'USA', 'V Los Angeles v USA.'],
+  ['🏒 Kdo vyhrál mistrovství světa v ledním hokeji v roce 2026?', 'FIN', 'Finsko porazilo ve finále domácí Švýcarsko 1 : 0 po prodloužení.'],
+  ['🏓 Čí hráči vyhrávají stolní tenis skoro na každé olympiádě?', 'CHN', 'Stolní tenis je v Číně jeden z nejoblíbenějších sportů.'],
+];
+
+export function otazkySport(info, n = 10) {
+  const pool = Object.keys(SPORT_STATU).filter((id) => info[id]);
+  return zamichej(SPORT_OTAZKY.filter(([, id]) => info[id])).slice(0, n).map(([q, id, vysvetleni, vyloucit = []]) => {
+    const jine = zamichej(pool.filter((j) => j !== id && !vyloucit.includes(j))).slice(0, 3);
+    return { q, a: info[id].name, moznosti: zamichej([id, ...jine]).map((j) => info[j].name), vysvetleni };
   });
 }
 
