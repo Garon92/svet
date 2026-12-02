@@ -653,6 +653,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   má odkaz na Wikipedii a Pro rodiče nabídne tři ještě nevyzkoušené aktivity.
 - **Oprava fotek:** Wikimedia vydává náhledy jen ve standardních šířkách (330, 500, 960 px…), takže fotky v kartách
   vrstev a ve fotokvízech se nenačítaly – teď jdou všechny přes jednu funkci a test hlídá, že jiná šířka v kódu není.
+- **Výlety po Česku:** nová vrstva Rozhledny Česka (100 nejznámějších z Wikidat – výška přirovnaná k domu nebo
+  Petřínské rozhledně, rok postavení, fotka) a okno Kam o víkendu: předpověď na sobotu a neděli u domova z deníku
+  a nejbližší tipy na výlet – když bude pršet, muzea a jeskyně, když bude hezky, rozhledny, zoo a skály.
+- **Svět a vesmír:** tematická mapa Lesy (kolik procent souše pokrývá les – Světová banka a FAO), ve vrstvě Letiště
+  i 46 nejrušnějších letišť s kódem, na vrstvě ISS letí i Hubbleův dalekohled a čínská stanice Tchien-kung
+  (poloha spočítaná z dráhových údajů) a okno Příští starty raket s odpočtem.
+- **Hry a kvízy:** nový kvíz Slavné stavby podle fotky, ve hře Výš nebo níž? kolo „Kde je tento měsíc tepleji?“
+  i s vysvětlením (jižní polokoule, rovník).
+- **Spolehlivost:** předčítání se po zamknutí iPadu čistě ukončí, po zavření vesmíru se do něj hned znovu neletí,
+  řádek s odměnou v pasu je součástí pasu (nezmizí po návratu z diplomu) a test hlídá, že všechno, na co jde
+  klepnout, jde ovládat i klávesnicí.
 
 ## Mapy ke stažení
 
