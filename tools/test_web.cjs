@@ -3309,6 +3309,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       for (const v of VOLBY) await prepni(v);
       const po = await page.evaluate(() => [...document.body.classList].filter((t) => t.startsWith('p-')).length);
       ocekavej(tridy === 4 && po === 0, `přepínače přístupnosti (zapnuto ${tridy}, po vypnutí ${po})`);
+      // Rychlá předvolba „Zrak“: kontrast a velká tlačítka jedním klepnutím (a zase vypnout).
+      await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+      await page.waitForSelector('dialog#napoveda[open] .napoveda-predvolby button', { timeout: 30_000 });
+      const pismoPred = await page.evaluate(() => localStorage.getItem('globus-pismo-velikost'));
+      await page.evaluate(() => document.querySelector('#napoveda .napoveda-predvolby button[data-predvolba="zrak"]').click());
+      const zrak = await page.evaluate(() => ['p-kontrast', 'p-velkaTlacitka'].filter((t) => document.body.classList.contains(t)).length);
+      await prepni('Vysoký kontrast');
+      await prepni('Velká tlačítka');
+      await page.evaluate((p) => { if (p === null) localStorage.removeItem('globus-pismo-velikost'); else localStorage.setItem('globus-pismo-velikost', p); document.documentElement.style.setProperty('--pismo', p || '1'); }, pismoPred);
+      ocekavej(zrak === 2 && await page.evaluate(() => !document.body.classList.contains('p-kontrast')), `předvolba Zrak (${zrak})`);
 
       // Bez animací: přelet je okamžitý.
       await prepni('Bez animací');

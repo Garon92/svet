@@ -1,16 +1,22 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=6ff50950';
-import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, navodHlas, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=6ff50950';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=6ff50950';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=6ff50950';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=6ff50950';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=6ff50950';
-import { VEKY, nastavVek, vek } from './vek.js?v=6ff50950';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=6ff50950';
-import { OBJEVUJ } from './objevuj.js?v=6ff50950';
+import { h } from './dom.js?v=412dbba5';
+import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, navodHlas, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=412dbba5';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=412dbba5';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=412dbba5';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=412dbba5';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=412dbba5';
+import { VEKY, nastavVek, vek } from './vek.js?v=412dbba5';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=412dbba5';
+import { OBJEVUJ } from './objevuj.js?v=412dbba5';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
-export const NOVINKY_ID = '2026-12-02zf';
+// Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
+const PREDVOLBY_PRISTUPNOSTI = {
+  cteni: ['📖 Čtení', ['citelnost', 'dyslexie']],
+  zrak: ['👓 Zrak', ['kontrast', 'velkaTlacitka']],
+  motorika: ['✋ Ovládání', ['velkaTlacitka', 'bezGest', 'sipky']],
+};
+export const NOVINKY_ID = '2026-12-02zg';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js (tlačítko „Vyzkoušet“).
 // Skupiny jsou stejné jako v rozcestníku 🚀 Objevuj – nápověda k nim jen přidá ovládání a tipy.
@@ -36,6 +42,7 @@ const PRO_RODICE = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRO_RODICE];
 
 const NOVE = [
+  ['⚡', 'Rychlé předvolby přístupnosti', 'V Nastavení jsou tři tlačítka: 📖 Čtení (větší mezery a písmo pro snazší čtení), 👓 Zrak (vysoký kontrast, velká tlačítka a větší písmo) a ✋ Ovládání (velká tlačítka, šipky na posun glóbu a bez náhodných gest).', 'napoveda'],
   ['🐉', 'Nové české pověsti', 'Ve vrstvě Pověsti a báje přibylo 13 českých pověstí: Přemysl Oráč, Bivoj, dívčí válka, kůň Šemík, Dalibor, Faustův dům, mnich z Kutné Hory, Švanda dudák, Čertova stěna, Kozina a Lomikar a v Brně drak, kolo a poledne v jedenáct.', 'povesti'],
   ['🧳', 'Deník cestovatele na papír', 'V Objevuj je nový list k tisku: stránka cestovatelského deníku – kam jsi jel/a, s kým, nakresli vlajku, co jsi viděl/a, nejlepší jídlo a obrázek z výletu.', 'tiskDeniku'],
   ['🧊', 'Polární stanice', 'Nová vrstva ukazuje stanice v Antarktidě – i českou Mendelovu stanici na ostrově Jamese Rosse. Kde naměřili −89,2 °C, kde se narodilo první dítě v Antarktidě a která stanice stojí na nožičkách?', 'stanice'],
@@ -191,7 +198,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=6ff50950').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=412dbba5').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -238,7 +245,7 @@ function nastaveni(api) {
     prepinac('🔤 VELKÁ TISKACÍ PÍSMENA (pro začínající čtenáře)', velkaPismena(), nastavVelkaPismena),
     prepinac('💬 Titulky ke zvukům (hymny, zvířata, rádia)', titulkyZapnute(), nastavTitulky),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=6ff50950').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=412dbba5').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -249,12 +256,21 @@ function nastaveni(api) {
           type: 'button', class: 'stitek', title: popis, 'aria-label': popis, onclick: () => { nastavVelikostPisma(v); posuvnik.value = String(v); },
         }, text))));
     })(),
+    // Rychlé předvolby (C099): jedním klepnutím zapne, co pomáhá se čtením, se zrakem nebo s ovládáním.
+    h('div', { class: 'napoveda-rychlost napoveda-predvolby', role: 'group', 'aria-label': 'Rychlé předvolby přístupnosti' }, h('span', {}, '⚡ Rychle zapnout:'),
+      ...Object.entries(PREDVOLBY_PRISTUPNOSTI).map(([k, [popis, volby]]) => h('button', {
+        type: 'button', class: 'kviz-volba', 'data-predvolba': k, onclick: (e) => {
+          for (const v of volby) nastavPristupnost(v, true);
+          if (k === 'zrak' && (velikostPisma() || 1) < 1.3) nastavVelikostPisma(1.3);
+          e.currentTarget.closest('.napoveda-nastaveni')?.replaceWith(nastaveni(api));
+        },
+      }, popis))),
     ...Object.entries(PRISTUPNOST).map(([k, popis]) => prepinac(popis, pristupnostZapnuta(k), (zap) => nastavPristupnost(k, zap))),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6ff50950').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6ff50950').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=412dbba5').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=412dbba5').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));
 }
