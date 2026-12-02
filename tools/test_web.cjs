@@ -4526,6 +4526,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'oznámení pro čtečku', () => /Otevřena karta: Srí Lanka/.test(document.getElementById('ohlas')?.textContent || ''), null, 10_000);
       ocekavej(await page.evaluate(() => /\d\u00a0km²/.test(document.querySelector('#info .fakta')?.textContent || '')), 'rozloha: číslo a km² s pevnou mezerou');
+      // Jazyk (C043): stránka je česky a cizí pozdrav v kartě má svůj jazyk (Francie – francouzsky), anglický název lang="en".
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await cekejNa(page, 'pozdrav s jazykem v kartě', () => !!document.querySelector('#info:not([hidden]) .pozdrav-text[lang^="fr"]'), null, 15_000);
+      ocekavej(await page.evaluate(() => document.documentElement.lang === 'cs' && [...document.querySelectorAll('#info .pozdrav-text')].every((x) => x.lang)), 'jazyk stránky a cizích slov');
       // Hymna v kartě: jméno a autoři (Česko – Kde domov můj, Škroup a Tyl).
       await page.evaluate(() => window.globus.ukazStat('CZE'));
       await cekejNa(page, 'autoři hymny v kartě', () => /Škroup/.test(document.querySelector('#info:not([hidden]) .hymna-autor')?.textContent || '')
