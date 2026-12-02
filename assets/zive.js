@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=b4408865';
+import { dataUrl } from './styl.js?v=3b122b8f';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -69,13 +69,22 @@ function nocniPlochy(sl, vyska, krok = 1.5) {
   return plochy;
 }
 
-export function noc(datum = new Date()) {
+export function noc(datum = new Date(), svetla = null) {
   const sl = slunce(datum);
   const features = [];
   // Stupně: 0 = Slunce pod obzorem, 1 = pod −6° (soumrak), 2 = pod −12° (tma).
   [0, -6, -12].forEach((vyska, stupen) => {
     for (const ring of nocniPlochy(sl, vyska)) features.push({ type: 'Feature', properties: { stupen }, geometry: { type: 'Polygon', coordinates: [ring] } });
   });
+  // Světla měst (I043): velká města, kde už je tma (Slunce pod −6°), svítí – čím víc lidí, tím větší světlo.
+  if (svetla) {
+    const sd = Math.sin(rad(sl.lat));
+    const cd = Math.cos(rad(sl.lat));
+    for (const [lon, lat, velikost] of svetla) {
+      const vyskaSlunce = deg(Math.asin(Math.sin(rad(lat)) * sd + Math.cos(rad(lat)) * cd * Math.cos(rad(lon - sl.lon))));
+      if (vyskaSlunce < -6) features.push({ type: 'Feature', properties: { svetlo: velikost }, geometry: { type: 'Point', coordinates: [lon, lat] } });
+    }
+  }
   // Bod, nad kterým je Slunce právě v nadhlavníku.
   features.push({ type: 'Feature', properties: { slunce: 1 }, geometry: { type: 'Point', coordinates: [sl.lon, sl.lat] } });
   return { type: 'FeatureCollection', features, slunce: sl };
@@ -105,12 +114,19 @@ export class ZivaZeme {
     this.pasmaBody = null;
     this.iss = null;
     this.cas = null; // null = právě teď; jinak datum ze „stroje času“
+    this.svetla = null; // [[délka, šířka, velikost 1–3], …] velkých měst pro noční stranu (I043)
+  }
+
+  // Města pro světla na noční straně – nastaví se, až se načtou data měst.
+  nastavSvetla(svetla) {
+    this.svetla = svetla;
+    if (this.zapnute.has('noc')) this.map.getSource('noc')?.setData(noc(this.cas || new Date(), svetla));
   }
 
   // Stroj času: ukáže den a noc pro zvolené datum (null = živě teď).
   nastavCas(datum) {
     this.cas = datum;
-    if (this.zapnute.has('noc')) this.map.getSource('noc')?.setData(noc(datum || new Date()));
+    if (this.zapnute.has('noc')) this.map.getSource('noc')?.setData(noc(datum || new Date(), this.svetla));
   }
 
   nastav(co, zap) {
@@ -119,7 +135,7 @@ export class ZivaZeme {
     delete this.casovace[co];
     if (!zap) return;
     const opakuj = (fn, ms) => { fn(); this.casovace[co] = setInterval(fn, ms); };
-    if (co === 'noc') opakuj(() => { if (!this.cas) this.map.getSource('noc')?.setData(noc()); }, 60_000);
+    if (co === 'noc') opakuj(() => { if (!this.cas) this.map.getSource('noc')?.setData(noc(new Date(), this.svetla)); }, 60_000);
     if (co === 'pasma') opakuj(() => this.pasma(), 30_000);
     if (co === 'zemetreseni') opakuj(() => this.zemetreseni(), 10 * 60_000);
     if (co === 'zare') opakuj(() => this.zare(), 15 * 60_000);

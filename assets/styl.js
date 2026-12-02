@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=b4408865';
+export const VERZE_DAT = '?v=3b122b8f';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 10.1, "data": 12.1, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -949,8 +949,16 @@ export function vytvorStyl() {
       }, paint: { 'text-color': '#ffe08a', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     {
-      id: 'slunce', type: 'symbol', source: 'noc', filter: ['==', ['geometry-type'], 'Point'], layout: {
+      id: 'slunce', type: 'symbol', source: 'noc', filter: ['all', ['==', ['geometry-type'], 'Point'], ['has', 'slunce']], layout: {
         ...vis(false), 'icon-image': 'ikona-slunce', 'icon-size': 0.62, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      },
+    },
+    // Světla měst na noční straně (I043): rozmazané žluté tečky, větší u velkoměst.
+    {
+      id: 'noc-svetla', type: 'circle', source: 'noc', filter: ['has', 'svetlo'], layout: vis(false),
+      paint: {
+        'circle-color': '#ffd36e', 'circle-blur': 0.7, 'circle-opacity': 0.85,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 1.4, ['get', 'svetlo']], 5, ['*', 3.5, ['get', 'svetlo']]],
       },
     },
     { id: 'iss-draha', type: 'line', source: 'iss', filter: ['==', ['geometry-type'], 'LineString'], layout: vis(false), paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } },

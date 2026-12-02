@@ -1225,6 +1225,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(strojKrok.plus.cas === '780' && strojKrok.zitra.den === '172' && strojKrok.predPulnoci.den === '171' && strojKrok.predPulnoci.cas === '1410' && /23:30/.test(strojKrok.popis),
       `stroj času ± hodina a den (${JSON.stringify(strojKrok)})`);
     await klikni(page, '#cas-zavrit');
+    // Světla měst v noci (I043): 3. 12. 2026 v 15:00 UTC je v Tokiu tma (svítí), v New Yorku den (nesvítí).
+    const svetla = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const m = await import(`/assets/zive.js?v=${v}`);
+      const d = m.noc(new Date(Date.UTC(2026, 11, 3, 15, 0)), [[139.69, 35.69, 3], [-74.0, 40.71, 3]]);
+      const sviti = d.features.filter((f) => f.properties.svetlo).map((f) => f.geometry.coordinates[0]);
+      return { tokio: sviti.includes(139.69), newYork: sviti.includes(-74.0), vrstva: !!window.globus.map.getLayer('noc-svetla') };
+    });
+    ocekavej(svetla.tokio && !svetla.newYork && svetla.vrstva, `světla měst na noční straně (${JSON.stringify(svetla)})`);
     // Družice nad námi (I037): vedle ISS i Hubble a Tchien-kung – poloha ze satellite.js a TLE (tady podvržené, bez sítě).
     await page.route('https://api.wheretheiss.at/**', (r) => {
       const u = r.request().url();
