@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=10c4c7bd';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=10c4c7bd';
-import { oslava, zvuk } from './efekty.js?v=10c4c7bd';
-import { pozdravStatu } from './pozdravy.js?v=10c4c7bd';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=10c4c7bd';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=10c4c7bd';
-import { zapnuto } from './pristupnost.js?v=10c4c7bd';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=10c4c7bd';
+import { h, nastavSbaleni } from './dom.js?v=adfbf046';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=adfbf046';
+import { oslava, zvuk } from './efekty.js?v=adfbf046';
+import { pozdravStatu } from './pozdravy.js?v=adfbf046';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=adfbf046';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=adfbf046';
+import { zapnuto } from './pristupnost.js?v=adfbf046';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=adfbf046';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -437,6 +437,7 @@ export class Souboj {
           }, `${x.lehci ? '✓ ' : ''}${x.avatar || AVATARY[i]} ${x.jmeno?.trim() || `Hráč ${i + 1}`}`))))),
         h('div', { class: 'souboj-volba' }, prepinac('🔊 Předčítat otázky nahlas', 'predcitat')),
         h('div', { class: 'souboj-volba' }, prepinac('🎲 Náhodné události – občas štěstí (hvězda navíc), nebo bouře (tah se vynechá)', 'udalosti')),
+        h('div', { class: 'souboj-volba' }, prepinac('👆 Před útokem ukázat, co získám (a zeptat se) – proti omylům na malých státech', 'nahled')),
         this.api.lekce ? h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { this.zavri({ ulozit: false }); this.api.lekce(m.lekce[0]); } }, `📖 Nejdřív si projdi lekci ${m.lekce[1]}`)) : null),
       h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Jak se hraje'), this.pravidla(n.mapa)),
       h('div', { class: 'souboj-start' },
@@ -547,7 +548,7 @@ export class Souboj {
         verze: 3, mapa: n.mapa, ...mapa, hraci, vlastnik: Object.fromEntries(mapa.uzemi.map((id) => [id, null])),
         druhy: n.druhy?.[MAPY_SOUBOJE[n.mapa].cesko ? 'cesko' : 'svet'] || null,
         kolo: 1, kol: DELKA[n.delka][1], delka: n.delka, naTahu: zacinal, zacinal, tah: 0, konec: false, faze: 'hlavni',
-        obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, udalosti: !!n.udalosti, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
+        obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, udalosti: !!n.udalosti, nahled: !!n.nahled, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
         log: [], posledniHrac: null, mista: JSON.parse(JSON.stringify(n.mista)),
       };
       // Co se nepovedlo v minulých hrách na téhle mapě, přijde znovu jako bonusová otázka (rozložené opakování).
@@ -1047,7 +1048,29 @@ export class Souboj {
       return;
     }
     if (hra.faze === 'hlavni') return this.nastavHlavni(naTahu, id);
+    if (hra.nahled) return this.nahled(naTahu, id);
     this.vyber(id);
+  }
+
+  // Náhled „Co získáš“ (B049, volitelné): po klepnutí na území nejdřív komu patří a co přinese – útok až po potvrzení.
+  nahled(p, id) {
+    const hra = this.hra;
+    const obrance = hra.vlastnik[id] != null ? hra.hraci[hra.vlastnik[id]] : null;
+    const hlavni = obrance?.hlavni === id;
+    const oblasti = Object.entries(REGIONY[hra.mapa] || {}).filter(([, ids]) => ids.includes(id) && ids.every((x) => x === id || hra.vlastnik[x] === p.i)).map(([n]) => n);
+    const zisk = [hlavni ? `celou říši hráče ${obrance.jmeno}` : '+1 bod za území', ...oblasti.map((n) => `+2 body za celou oblast ${n}`)].join(', ');
+    this.zvyrazni([], id);
+    this.obrazovka(this.hlava(), this.pruh(),
+      h('div', { class: 'souboj-tah souboj-nahled', style: `--barva:${p.barva}` },
+        h('strong', {}, `${obrance ? '⚔️ Zaútočit na' : '🏳️ Obsadit'} ${this.jmeno(id)}?`),
+        h('p', {}, obrance
+          ? `${hlavni ? '🏰 Je to hlavní město' : 'Území patří'} hráče ${obrance.avatar} ${obrance.jmeno}. Dobudeš ho, když odpovíš správně ty a obránce ne${hlavni ? ` (hlavní město má ${obrance.zivoty ?? 2} ${(obrance.zivoty ?? 2) === 1 ? 'život' : 'životy'})` : ''}.`
+          : 'Území je volné – stačí odpovědět správně.'),
+        h('p', {}, `Získáš: ${zisk}.`)),
+      h('div', { class: 'kviz-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-start souboj-nahled-ano', onclick: () => this.vyber(id) }, obrance ? '⚔️ Zaútočit' : '🏳️ Obsadit'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni souboj-nahled-ne', onclick: () => this.zacniTah() }, '↩️ Vybrat jiné')),
+      this.tabulka({ kompaktni: true }));
   }
 
   vyber(id, akce = null) {

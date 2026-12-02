@@ -1249,6 +1249,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       v.udalost = /Štěstí/.test(s.hra.log.at(-1)?.text || '') && naTahu.hvezdy === hvezdyPred + 1;
       s.hra.udalosti = false;
       s.nahoda = null;
+      // Náhled „Co získáš“ (B049): s volbou se po klepnutí na území nejdřív ukáže, komu patří a co přinese;
+      // „Vybrat jiné“ vrátí tah bez útoku.
+      s.hra.nahled = true;
+      const hracNahledu = s.hra.hraci[s.hra.naTahu];
+      const cilNahledu = s.moznosti(hracNahledu)[0];
+      if (cilNahledu) {
+        s.nahled(hracNahledu, cilNahledu);
+        v.nahled = document.querySelector('#souboj .souboj-nahled')?.textContent || '';
+        document.querySelector('#souboj .souboj-nahled-ne')?.click();
+        for (const t of s.casovace) clearTimeout(t);
+        s.casovace = [];
+        v.nahledZpet = !document.querySelector('#souboj .souboj-nahled') && s.cil == null;
+      }
+      s.hra.nahled = false;
       // Konec hry, shrnutí a úklid mapy.
       s.hra.kolo = s.hra.kol;
       s.hra.naTahu = s.hra.hraci.length - 1;
@@ -1270,6 +1284,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
     ocekavej(souboj.obsazeno >= 1 && souboj.znaky === souboj.obsazeno && souboj.znakyPo === 0, `souboj: znaky hráčů pro barvoslepé (${JSON.stringify(souboj)})`);
     ocekavej(souboj.udalost, `souboj: náhodná událost štěstí (${JSON.stringify(souboj)})`);
+    ocekavej(/(Zaútočit na|Obsadit) .+\?.*Získáš: /.test(souboj.nahled || '') && souboj.nahledZpet, `souboj: náhled Co získáš (${JSON.stringify(souboj)})`);
     ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno && souboj.graf === 2 && souboj.historie >= 2 && souboj.nauceno >= 1,
       `souboj: konec se shrnutím, grafem území, tím, co ses dozvěděl, odvetou a úklid (${JSON.stringify(souboj)})`);
