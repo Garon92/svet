@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=4dbb9743';
-import { mluv } from './hlas.js?v=4dbb9743';
-import { oslava, zvuk } from './efekty.js?v=4dbb9743';
+import { h } from './dom.js?v=ad73acf9';
+import { mluv } from './hlas.js?v=ad73acf9';
+import { oslava, zvuk } from './efekty.js?v=ad73acf9';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -183,6 +183,7 @@ export const TIPY_AKCI = [
   ['mjz', 'Zahraj si Město, jméno, zvíře – odpovídat jde i hlasem.'],
   ['poklad', 'Tento týden je na glóbu schovaný poklad – najdeš ho?'],
   ['rychly_najdiVlajku', 'Hlas řekne stát a ty klepneš na správnou vlajku – zkus Najdi vlajku.'],
+  ['rychly_zasuvky', 'Víš, jak vypadá zásuvka v Londýně nebo v Tokiu? Zkus kvíz Poznáš zásuvku?'],
   ['dejiny', 'Podívej se, jak vypadal svět dřív – zkus Mapy minulosti.'],
 ];
 /** api: aktivita() – záznam aktivity (klíče „akce:…“), akce(klíč) – spustí akci, jeAkce(klíč) – jestli akce jde spustit. */

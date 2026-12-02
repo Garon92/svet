@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=4dbb9743';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=4dbb9743';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=4dbb9743';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=4dbb9743';
-import { oslava, zvuk } from './efekty.js?v=4dbb9743';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=4dbb9743';
+import { h } from './dom.js?v=ad73acf9';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=ad73acf9';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=ad73acf9';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=ad73acf9';
+import { oslava, zvuk } from './efekty.js?v=ad73acf9';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=ad73acf9';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -421,7 +421,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=4dbb9743').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=ad73acf9').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -569,6 +569,7 @@ export const RYCHLE_KVIZY = {
   okoli: ['🏡 Obce kolem domova', (d) => otazkyOkoli(d.obce, d.domov)],
   drive: ['⏳ Co bylo dřív?', () => otazkyDrive()],
   najdiVlajku: ['🏳️ Najdi vlajku (pro nečtenáře)', (d) => otazkyNajdiVlajku(d.info)],
+  zasuvky: ['🔌 Poznáš zásuvku?', (d) => otazkyZasuvky(d.info, d.obrazekZasuvky)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1321,6 +1322,64 @@ export function otazkyNajdiVlajku(info, n = 10) {
     const vse = zamichej([id, ...jine]);
     return { q: `🏳️ Najdi vlajku: ${s.name}`, a: s.name, moznosti: vse.map((x) => info[x].name), vlajky: Object.fromEntries(vse.map((x) => [info[x].name, info[x].iso2])) };
   });
+}
+
+// ------------------------------------------------------------------ Poznáš zásuvku? (D057) – obrázek zásuvky → ve které zemi ji mají.
+// Jen státy, kde je ta zásuvka hlavní. Kdo má vedle své i jinou (Itálie a Dánsko i „naši“, Čína i americkou),
+// může být správnou odpovědí, ale ne návnadou k obrázku té druhé zásuvky.
+const ZASUVKY_KVIZ = [
+  ['C/E/F – jako u nás', 'FRA DEU AUT POL ESP NLD BEL SWE NOR FIN PRT GRC HUN ROU SVK HRV BGR UKR TUR'],
+  ['G – britská', 'GBR IRL MLT CYP SGP MYS'],
+  ['A/B – americká', 'USA CAN MEX JPN'],
+  ['I – australská a čínská', 'AUS NZL CHN ARG'],
+  ['J – švýcarská', 'CHE'], ['L – italská', 'ITA'], ['K – dánská', 'DNK'], ['H – izraelská', 'ISR'], ['N – brazilská', 'BRA'],
+  ['D/M – indická a jihoafrická', 'IND ZAF'],
+];
+const MAJI_I_JINOU = { ITA: ['C/E/F'], DNK: ['C/E/F'], CHE: ['C/E/F'], ISR: ['C/E/F', 'D/M'], BRA: ['C/E/F'], IND: ['C/E/F'], ZAF: ['C/E/F', 'N'], CHN: ['C/E/F', 'A/B'], ARG: ['C/E/F'],
+  // staré zásuvky typu D/M (z Británie) se v britských zemích ještě najdou
+  GBR: ['D/M'], IRL: ['D/M'], MLT: ['D/M'], CYP: ['D/M'], SGP: ['D/M'], MYS: ['D/M'] };
+// Zásuvky, které na obrázku vypadají skoro stejně, nedávat do jedné otázky (tři dírky do trojúhelníku, šikmé štěrbiny).
+const PODOBNE_ZASUVKY = { J: 'trojuhelnik', N: 'trojuhelnik', 'D/M': 'trojuhelnik', I: 'sikme', H: 'sikme' };
+const podobneZasuvky = (a, b) => a === b || (!!PODOBNE_ZASUVKY[a] && PODOBNE_ZASUVKY[a] === PODOBNE_ZASUVKY[b]);
+const POPIS_ZASUVKY = { 'C/E/F': 'dvě kulaté dírky', G: 'tři hranaté dírky', 'A/B': 'dvě ploché štěrbiny a kulatá dírka', I: 'tři šikmé štěrbiny', H: 'tři štěrbiny do tvaru Y',
+  J: 'tři kulaté dírky do trojúhelníku', N: 'tři kulaté dírky do trojúhelníku', L: 'tři kulaté dírky v řadě', K: 'dvě kulaté dírky a půlkulatá pod nimi', 'D/M': 'tři velké kulaté dírky' };
+// Do britské, americké a australské zásuvky česká zástrčka nevleze. Do ostatních často jde aspoň plochá zástrčka od nabíječky.
+const BEZ_REDUKCE_NE = ['G', 'A/B', 'I'];
+export function otazkyZasuvky(info, obrazek, n = 8) {
+  const kod = (typ) => typ.split(' – ')[0];
+  const sady = ZASUVKY_KVIZ.map(([typ, ids]) => [typ, ids.split(' ').filter((id) => info[id]?.name)]).filter(([, ids]) => ids.length);
+  const obr = (typ) => { const svg = obrazek?.(typ); return svg ? h('span', { role: 'img', 'aria-label': `Zásuvka: ${POPIS_ZASUVKY[kod(typ)] || typ}` }, svg) : null; };
+  const pro = (typ) => { const k = kod(typ); return k === 'C/E/F' ? 'Tahle zásuvka je stejná jako u nás (typ C/E/F).' : `Tahle zásuvka je typ ${k} – ${typ.split(' – ')[1]}.`; };
+  const redukce = (typ) => (kod(typ) === 'C/E/F' ? '' : BEZ_REDUKCE_NE.includes(kod(typ)) ? ' Česká zástrčka do ní nevleze – je potřeba redukce.'
+    : ' Plochá zástrčka od nabíječky do ní často pasuje, velká zástrčka od spotřebičů ne – na cestu se hodí redukce.');
+  const priklady = (ids, prvni) => [prvni, ...zamichej(ids.filter((x) => x !== prvni))].slice(0, 4).map((id) => info[id].name).join(', ');
+  const otazky = [];
+  // Hlavně obrázek → stát: jeden stát s touhle zásuvkou a tři s jinými (každý z jiného druhu).
+  for (const [typ, ids] of zamichej(sady)) {
+    if (otazky.length >= n - 2) break;
+    const spravny = zamichej(ids)[0];
+    const navnady = [];
+    for (const [, jIds] of zamichej(sady.filter(([t]) => !podobneZasuvky(kod(t), kod(typ))))) {
+      if (navnady.length === 3) break;
+      const mozne = jIds.filter((id) => !(MAJI_I_JINOU[id] || []).includes(kod(typ)));
+      if (mozne.length) navnady.push(zamichej(mozne)[0]);
+    }
+    const o = obr(typ);
+    if (!o || navnady.length < 3) continue;
+    otazky.push({ q: '🔌 Ve které zemi mají takovouhle zásuvku?', a: info[spravny].name, moznosti: zamichej([spravny, ...navnady].map((id) => info[id].name)), obrazek: o, typ,
+      vysvetleni: `${pro(typ)} Mají ji třeba: ${priklady(ids, spravny)}.${redukce(typ)}` });
+  }
+  // A pro nejmenší: je to stejná zásuvka, jakou máme doma? Jednou ano, jednou ne.
+  const nase = sady.find(([t]) => kod(t) === 'C/E/F');
+  const cizi = zamichej(sady.filter(([t]) => kod(t) !== 'C/E/F'))[0];
+  for (const [typ, ids] of zamichej([nase, cizi].filter(Boolean))) {
+    const o = obr(typ);
+    if (!o) continue;
+    const stejna = kod(typ) === 'C/E/F';
+    otazky.push({ q: '🔌 Je to stejná zásuvka, jakou máme doma v Česku?', a: stejna ? '✅ Ano, stejná' : '❌ Ne, jiná', moznosti: ['✅ Ano, stejná', '❌ Ne, jiná'], obrazek: o, typ,
+      vysvetleni: `${stejna ? 'Ano!' : 'Ne.'} ${pro(typ)} Mají ji třeba: ${priklady(ids, zamichej(ids)[0])}.${redukce(typ)}` });
+  }
+  return zamichej(otazky);
 }
 
 // ------------------------------------------------------------------ Co bylo dřív? (E039) – dvojice událostí, dál od sebe aspoň 30 let

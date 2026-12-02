@@ -4506,6 +4506,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           symboly: [...Array(6)].flatMap(() => m.otazkySymboly(info)), sport: [...Array(4)].flatMap(() => m.otazkySport(info)),
           drive: [...Array(3)].flatMap(() => m.otazkyDrive()),
           najdiVlajku: m.otazkyNajdiVlajku(info),
+          zasuvky: [...Array(3)].flatMap(() => m.otazkyZasuvky(info, () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'))),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
@@ -4515,6 +4516,39 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Poznáš zásuvku? (D057): v otázce je obrázek zásuvky; k naší zásuvce nejsou návnadou státy, které ji mají taky.
+      const zasuvkyKviz = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const svg = () => document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const jmeno = (id) => info[id].name;
+        const majiINasi = ['ITA', 'DNK', 'CHE', 'ISR', 'BRA', 'IND', 'ZAF', 'CHN', 'ARG'].map(jmeno);
+        const britska = ['GBR', 'IRL', 'MLT', 'CYP', 'SGP', 'MYS'].map(jmeno);
+        const spatne = [];
+        let pocet = 0;
+        for (let k = 0; k < 15; k += 1) for (const o of m.otazkyZasuvky(info, svg)) {
+          if (!o.obrazek) spatne.push(`bez obrázku: ${o.q}`);
+          if (o.moznosti.length !== 4) continue;
+          pocet += 1;
+          const navnady = o.moznosti.filter((x) => x !== o.a);
+          if (o.typ.startsWith('C/E/F') && navnady.some((x) => majiINasi.includes(x))) spatne.push(`naše: ${o.moznosti.join('|')}`);
+          if (o.typ.startsWith('G') && !britska.includes(o.a)) spatne.push(`britská: ${o.a}`);
+          if (o.typ.startsWith('A/B') && navnady.includes(jmeno('CHN'))) spatne.push(`americká: ${o.moznosti.join('|')}`);
+          if (o.typ.startsWith('N') && navnady.includes(jmeno('ZAF'))) spatne.push(`brazilská: ${o.moznosti.join('|')}`);
+          if (/^(J|N|D\/M) /.test(o.typ) && navnady.some((x) => ['CHE', 'BRA', 'IND', 'ZAF'].map(jmeno).includes(x))) spatne.push(`podobné trojúhelníky: ${o.moznosti.join('|')}`);
+          if (/^(I|H) /.test(o.typ) && navnady.some((x) => ['AUS', 'NZL', 'CHN', 'ARG', 'ISR'].map(jmeno).includes(x))) spatne.push(`podobné štěrbiny: ${o.moznosti.join('|')}`);
+          if (!o.vysvetleni.includes(o.a)) spatne.push(`vysvětlení bez odpovědi: ${o.vysvetleni}`);
+        }
+        window.globus.rychlyKviz('zasuvky');
+        for (let i = 0; i < 100 && !document.querySelector('dialog[open] .kvizy3-obrazek svg.zasuvka-obrazek'); i += 1) await cekej(100);
+        const ui = { obrazek: !!document.querySelector('dialog[open] .kvizy3-obrazek [role=img] svg.zasuvka-obrazek'), otazka: document.querySelector('dialog[open] .kvizy3-otazka')?.textContent };
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return { pocet, spatne, ui };
+      });
+      ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
+        `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
       // zjednodušení (velikost písmen, mezery, emoji), nikde „undefined“. Státy na dvou světadílech bez druhého světadílu.
       const vsechnyKvizy = await page.evaluate(async () => {
