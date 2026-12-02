@@ -5644,6 +5644,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await page.unroute('**/api/rest_v1/page/summary/**');
       ocekavej(wikiPrvni === 'Uloženo v zařízení.' && wikiDruhy === 'Uloženo v zařízení.', `souhrn z Wikipedie i bez internetu (${wikiPrvni} / ${wikiDruhy})`);
+      // Úsporný režim podle plynulosti (A014): pod 18 FPS nabídka (jednou za týden), plynulý glóbus nic.
+      const fps = await page.evaluate(() => {
+        localStorage.removeItem('globus-uspora-nabidka');
+        const r = { plynule: window.globus.nabidniUsporuPodleFps(40), trhane: window.globus.nabidniUsporuPodleFps(10), znovu: window.globus.nabidniUsporuPodleFps(10) };
+        r.oznam = /běží trhaně/.test(document.getElementById('oznameni')?.textContent || '');
+        window.globus.dalsiOznameni();
+        localStorage.removeItem('globus-uspora-nabidka');
+        return r;
+      });
+      ocekavej(fps.plynule === false && fps.trhane === true && fps.znovu === false && fps.oznam, `úsporný režim podle FPS (${JSON.stringify(fps)})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
