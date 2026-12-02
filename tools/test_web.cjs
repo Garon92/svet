@@ -4304,6 +4304,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return [nehrany, nejstarsi];
       });
       ocekavej(doporuceni[0] === 'pisma' && doporuceni[1] === 'sport', `doporučení dalšího kvízu (${doporuceni.join(', ')})`);
+      // Odpověď hlasem: celé jméno (delší má přednost), klíčové slovo, překlep, rok; nesmysl nic nevybere.
+      const hlasem = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { najdiMoznost: n } = await import(`/assets/kvizy3.js?v=${v}`);
+        const staty = ['Francie', 'Itálie', 'Španělsko', 'Německo'];
+        return [n(['jizni sudan'], ['Súdán', 'Jižní Súdán', 'Keňa', 'Egypt']), n(['je to Francie'], staty), n(['fracie'], staty), n(['1930'], ['1918', '1930', '1945', '1993']),
+          n(['panda'], ['🐼 panda velká', '🦘 klokan a pštros emu', '🐓 galský kohout', '🥝 kivi']), n(['pes'], staty)];
+      });
+      ocekavej(JSON.stringify(hlasem) === JSON.stringify(['Jižní Súdán', 'Francie', 'Francie', '1930', '🐼 panda velká', null]), `odpověď hlasem v rychlých kvízech (${JSON.stringify(hlasem)})`);
       // Denní cíl: 9 otázek = kroužek rozdělaný, 10 = hotovo (aktivita se pak vrátí).
       const cil = await page.evaluate(() => {
         const klic = 'globus-aktivita';
