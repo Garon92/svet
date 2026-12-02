@@ -4211,7 +4211,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('minihry').close());
 
       // Kvízy: zvuky zvířat a města podle fotky; odpočet a klávesy 1–4.
-      for (const tema of ['zvuky', 'mestaFoto', 'cz_mestaFoto']) {
+      for (const tema of ['zvuky', 'mestaFoto', 'cz_mestaFoto', 'stavbyFoto']) {
         await page.evaluate((t) => { const k = window.globus.kviz; k.nastaveni.tema = t; k.nastaveni.rezim = 'poznej'; k.nastaveni.odpocet = 'ne'; k.otevri(); }, tema);
         await klikni(page, '#kviz .tlacitko-start');
         await page.waitForSelector('#kviz .kviz-moznost', { timeout: 30_000 });
