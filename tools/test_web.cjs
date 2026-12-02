@@ -1510,6 +1510,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const vlastnici = JSON.stringify(hra.vlastnik);
       s.zavri();
       v.ulozeno = !!localStorage.getItem('globus-souboj-hra');
+      // Víc rozehraných her (E008): seznam, nejnovější první, nejvýš tři; starší formát (jedna hra) se načte jako seznam.
+      {
+        const s = window.globus.souboj;
+        const pred = localStorage.getItem('globus-souboj-hra');
+        const vzor = s.ulozeneHry()[0];
+        if (vzor) {
+          localStorage.setItem('globus-souboj-hra', JSON.stringify({ ...vzor, id: undefined }));
+          v.staryFormat = s.ulozeneHry().length === 1;
+          localStorage.setItem('globus-souboj-hra', JSON.stringify([1, 2, 3, 4].map((k) => ({ ...vzor, id: `t${k}`, kolo: k }))));
+          v.ctyri = s.ulozeneHry().length;
+          s.smazHru('t2');
+          v.poSmazani = s.ulozeneHry().map((x) => x.id).join(',');
+        }
+        if (pred == null) localStorage.removeItem('globus-souboj-hra'); else localStorage.setItem('globus-souboj-hra', pred);
+      }
       s.otevri();
       [...document.querySelectorAll('#souboj button')].find((b) => /Pokračovat ve hře/.test(b.textContent))?.click();
       for (let i = 0; i < 60 && !s.hra; i++) await cekej(50);
@@ -1564,7 +1579,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(souboj.obsazeno >= 1 && souboj.znaky === souboj.obsazeno && souboj.znakyPo === 0, `souboj: znaky hráčů pro barvoslepé (${JSON.stringify(souboj)})`);
     ocekavej(souboj.udalost, `souboj: náhodná událost štěstí (${JSON.stringify(souboj)})`);
     ocekavej(/(Zaútočit na|Obsadit) .+\?.*Získáš: /.test(souboj.nahled || '') && souboj.nahledZpet, `souboj: náhled Co získáš (${JSON.stringify(souboj)})`);
-    ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
+    ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova && souboj.staryFormat && souboj.ctyri === 4 && souboj.poSmazani === 't1,t3,t4',
+      `souboj: obrana počítače, uložení a pokračování, víc rozehraných her, otázka na mapě (${JSON.stringify(souboj)})`);
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno && souboj.graf === 2 && souboj.historie >= 2 && souboj.nauceno >= 1,
       `souboj: konec se shrnutím, grafem území, tím, co ses dozvěděl, odvetou a úklid (${JSON.stringify(souboj)})`);
 

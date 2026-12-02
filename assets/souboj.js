@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=7dd4781c';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=7dd4781c';
-import { oslava, zvuk } from './efekty.js?v=7dd4781c';
-import { pozdravStatu } from './pozdravy.js?v=7dd4781c';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=7dd4781c';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=7dd4781c';
-import { zapnuto } from './pristupnost.js?v=7dd4781c';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=7dd4781c';
+import { h, nastavSbaleni } from './dom.js?v=39926845';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=39926845';
+import { oslava, zvuk } from './efekty.js?v=39926845';
+import { pozdravStatu } from './pozdravy.js?v=39926845';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=39926845';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=39926845';
+import { zapnuto } from './pristupnost.js?v=39926845';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=39926845';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -111,7 +111,8 @@ const TIPY = {
   obrana: '🛡️ Někdo útočí na tvoje území. Odpověz správně a ubráníš ho.',
 };
 const KLIC = 'globus-souboj';
-const KLIC_HRA = 'globus-souboj-hra';
+const KLIC_HRA = 'globus-souboj-hra'; // seznam rozehraných her (dřív jedna hra – načte se jako první)
+const MAX_ULOZENYCH = 3;
 const KLIC_CHYBY = 'globus-souboj-chyby';
 const KLIC_POKROK = 'globus-souboj-pokrok';
 const KLIC_TIPY = 'globus-souboj-tipy';
@@ -248,7 +249,7 @@ export class Souboj {
     if (!this.aktivni) return;
     ztlum();
     if (this.hra && !this.hra.konec && ulozit) this.ulozHru();
-    else if (this.hra && !ulozit) zapis(KLIC_HRA, null);
+    else if (this.hra && !ulozit) this.smazHru(this.hra.id);
     this.uklidHru();
     this.aktivni = false;
     this.panel.hidden = true;
@@ -259,16 +260,29 @@ export class Souboj {
     this.api.vypni();
   }
 
+  // Rozehrané hry (E008): až tři najednou, nejnovější první; každá má své id (starší uložená hra ho dostane teď).
+  ulozeneHry() {
+    const u = cti(KLIC_HRA, null);
+    return (Array.isArray(u) ? u : u ? [u] : []).filter((x) => x && MAPY_SOUBOJE[x.mapa] && x.hraci?.length)
+      .map((x, i) => (x.id ? x : { ...x, id: `h${x.ulozeno || 0}-${i}` }));
+  }
+
+  smazHru(id) {
+    const zbyle = this.ulozeneHry().filter((x) => x.id !== id);
+    zapis(KLIC_HRA, zbyle.length ? zbyle : null);
+  }
+
   ulozHru() {
     const hra = this.hra;
     if (!hra || hra.konec || hra.faze === 'hlavni') return;
+    hra.id ||= `h${Date.now().toString(36)}`;
     const { uzemi, sousede, body, regiony, ...stav } = hra;
-    zapis(KLIC_HRA, { ...stav, ulozeno: Date.now() });
+    const ostatni = this.ulozeneHry().filter((x) => x.id !== hra.id);
+    zapis(KLIC_HRA, [{ ...stav, ulozeno: Date.now() }, ...ostatni].slice(0, MAX_ULOZENYCH));
   }
 
   ulozena() {
-    const u = cti(KLIC_HRA, null);
-    return u && MAPY_SOUBOJE[u.mapa] && u.hraci?.length ? u : null;
+    return this.ulozeneHry()[0] || null;
   }
 
   obrazovka(...obsah) {
@@ -373,7 +387,8 @@ export class Souboj {
         h('button', { type: 'button', 'aria-pressed': String(x.typ === 'clovek'), title: 'Hraje člověk', 'aria-label': 'Člověk', onclick: () => x.typ !== 'clovek' && nastavTyp(i, 'clovek') }, '👤'),
         h('button', { type: 'button', 'aria-pressed': String(x.typ === 'pc'), title: 'Hraje počítač', 'aria-label': 'Počítač', onclick: () => x.typ !== 'pc' && nastavTyp(i, 'pc') }, '🤖')),
       aktivni > 2 ? h('button', { type: 'button', class: 'souboj-odebrat', title: 'Odebrat ze hry', 'aria-label': 'Odebrat ze hry', onclick: () => nastavTyp(i, 'nikdo') }, '✕') : null)));
-    const ulozena = this.ulozena();
+    const ulozene = this.ulozeneHry();
+    const ulozena = ulozene[0] || null;
     const s = this.api.statistika?.();
     const pokrok = cti(KLIC_POKROK, {});
     const hracu = aktivni;
@@ -391,8 +406,9 @@ export class Souboj {
     const nova = (preset = null) => {
       const spust = () => { if (preset) Object.assign(n, preset); this.uloz(); this.start(); };
       const box = this.panel.querySelector('.souboj-pokracovat');
-      if (!ulozena || !box) return spust();
-      box.replaceChildren(h('p', {}, h('strong', {}, '⚠️ Nová hra smaže tu rozehranou. Opravdu začít novou?')),
+      // Rozehrané hry zůstanou uložené – jen když už jsou tři, při uložení nové se smaže ta nejstarší.
+      if (ulozene.length < MAX_ULOZENYCH || !box) return spust();
+      box.replaceChildren(h('p', {}, h('strong', {}, `⚠️ Máš ${MAX_ULOZENYCH} rozehrané hry – až novou uložíš, ta nejstarší se smaže. Začít novou?`)),
         h('div', { class: 'kviz-tlacitka' },
           h('button', { type: 'button', class: 'tlacitko-start', onclick: spust }, 'Ano, nová hra'),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Ne, zpátky')));
@@ -401,11 +417,12 @@ export class Souboj {
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Hra o území'),
       h('h2', {}, '⚔️ Souboj o mapu'),
-      ulozena ? h('div', { class: 'souboj-pokracovat' },
-        h('p', {}, `💾 Rozehraná hra: ${MAPY_SOUBOJE[ulozena.mapa].nazev}, kolo ${ulozena.kolo} (${ulozena.hraci.map((p) => p.jmeno).join(', ')}).`),
-        h('div', { class: 'kviz-tlacitka' },
-          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pokracuj(ulozena) }, '▶ Pokračovat ve hře'),
-          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { zapis(KLIC_HRA, null); this.ukazNastaveni(); } }, 'Smazat'))) : null,
+      ulozene.length ? h('div', { class: 'souboj-pokracovat' },
+        ...ulozene.map((u, i) => h('div', { class: 'souboj-ulozena' },
+          h('p', {}, `💾 ${i ? '' : 'Rozehraná hra: '}${MAPY_SOUBOJE[u.mapa].nazev}, kolo ${u.kolo} (${u.hraci.map((p) => p.jmeno).join(', ')}).`),
+          h('div', { class: 'kviz-tlacitka' },
+            h('button', { type: 'button', class: i ? 'tlacitko-sekundarni' : 'tlacitko-start', onclick: () => this.pokracuj(u) }, '▶ Pokračovat ve hře'),
+            h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.smazHru(u.id); this.ukazNastaveni(); } }, 'Smazat'))))) : null,
       h('div', { class: 'souboj-rychle' }, ...rychle.map(([ikona, nazev, popis, preset]) => h('button', {
         type: 'button', class: 'souboj-rychla', onclick: () => nova(preset),
       }, h('span', { class: 'souboj-rychla-ikona', 'aria-hidden': 'true' }, ikona), h('strong', {}, nazev), h('small', {}, popis)))),
@@ -526,7 +543,6 @@ export class Souboj {
   async start(volby = {}) {
     const n = this.nastaveni;
     this.uklidHru();
-    zapis(KLIC_HRA, null);
     this.obrazovka(h('h2', {}, '⚔️ Souboj o mapu'), h('p', {}, 'Připravuju mapu…'));
     try {
       const mapa = await this.nactiMapu(n.mapa);
@@ -590,7 +606,7 @@ export class Souboj {
       this.zacniTah();
     } catch (e) {
       console.warn('souboj', e);
-      zapis(KLIC_HRA, null);
+      this.smazHru(u.id);
       this.ukazNastaveni();
     }
   }
@@ -1495,7 +1511,7 @@ export class Souboj {
     const hra = this.hra;
     const poprve = !hra.konec;
     hra.konec = true;
-    zapis(KLIC_HRA, null);
+    if (hra.id) this.smazHru(hra.id);
     this.zrusAuto();
     this.odstranSpendlik();
     this.zvyrazni([]);
