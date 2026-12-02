@@ -2831,6 +2831,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await vypniZLegendy('Srážky');
     await page.waitForFunction(() => !window.globus.map.getStyle().layers.some((l) => l.id.startsWith('radar-')), null, { timeout: 5_000 });
 
+    // Kde leží sníh (I092): osmidenní souhrn NASA (začíná 1. ledna + násobky 8 dní, aspoň 14 dní zpět), pod názvy.
+    await page.route('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_L3_Snow_Extent_8Day/**', (route) => route.fulfill({ status: 404, body: '' }));
+    await objevuj('Kde leží sníh');
+    await page.waitForFunction(() => window.globus.map.getLayer('snih'), null, { timeout: 30_000 });
+    const snih = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const ids = m.getStyle().layers.map((l) => l.id);
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const { zacatekSouhrnu } = await import(`/assets/snih.js?v=${v}`);
+      const den = (t) => zacatekSouhrnu(new Date(t)).toISOString().slice(0, 10);
+      return { url: m.getStyle().sources.snih?.tiles?.[0] || '', podNazvy: ids.indexOf('snih') < ids.indexOf('staty-popisky-1'), d1: den('2026-12-02T12:00Z'), d2: den('2027-01-05T12:00Z'), d3: den('2026-01-20T12:00Z'),
+        zdroj: /Zdroj: NASA MODIS, \d+\. \d+\.–\d+\. \d+\./.test(document.getElementById('legenda-mapy')?.textContent || '') };
+    });
+    ocekavej(/MODIS_Terra_L3_Snow_Extent_8Day\/default\/\d{4}-\d{2}-\d{2}\//.test(snih.url) && snih.podNazvy && snih.d1 === '2026-11-17' && snih.d2 === '2026-12-19' && snih.d3 === '2026-01-01' && snih.zdroj,
+      `vrstva Kde leží sníh (${JSON.stringify(snih)})`);
+    await vypniZLegendy('sníh');
+    await page.waitForFunction(() => !window.globus.map.getLayer('snih'), null, { timeout: 5_000 });
+
     // Polární záře teď (G079): podvržená data NOAA – slabé hodnoty se vynechají, délky 0–359° se převedou, legenda se zdrojem.
     await page.route('https://services.swpc.noaa.gov/json/ovation_aurora_latest.json', (route) => route.fulfill({ contentType: 'application/json', headers: CORS,
       body: JSON.stringify({ 'Observation Time': '2026-12-02T08:37:00Z', 'Forecast Time': '2026-12-02T09:45:00Z', 'Data Format': '[Longitude, Latitude, Aurora]', type: 'MultiPoint',
@@ -7990,7 +8008,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // škola, výpravy…), živá data z internetu a tisk se tu přeskočí – mají vlastní testy výše.
       const PRESKOCIT = new Set(['vypravy', 'vypravaHanzelka', 'vypravaUnesco', 'vypravaHranice', 'cesta', 'kdeJsem', 'dejiny', 'pravek', 'noc', 'vesmir', 'hvezdy',
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
-        'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'kvizCzMestaFoto', 'hledacka',
+        'zemetreseni', 'pocasi', 'vitr', 'radar', 'snih', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'kvizCzMestaFoto', 'hledacka',
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'mereniPlochy', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
         'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci', 'vypravaKraje', 'vypravaLabe', 'vypravaPrvniLide',
         // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
