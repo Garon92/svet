@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=764db694';
+export const VERZE_DAT = '?v=62e39304';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.9, "data": 12.0, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -949,6 +949,7 @@ export function vytvorStyl() {
 
   // Měření vzdálenosti a pomůcky kvízu „Kde to je?“ (čára od kliknutí k cíli).
   layers.push(
+    { id: 'mereni-plocha', type: 'fill', source: 'mereni', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ffd166', 'fill-opacity': 0.28 } },
     { id: 'mereni-cara', type: 'line', source: 'mereni', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd166', 'line-width': 3, 'line-dasharray': [2, 1.5] } },
     { id: 'mereni-body', type: 'circle', source: 'mereni', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 6, 'circle-color': '#ffd166', 'circle-stroke-color': '#1f2937', 'circle-stroke-width': 2 } },
     {

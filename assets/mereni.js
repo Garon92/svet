@@ -40,6 +40,44 @@ export function oblouk(a, b, krok = 1) {
   return rozbal(out);
 }
 
+// Plocha mnohoúhelníku na kouli (hrany po hlavních kružnicích, I052): součet sférických přebytků trojúhelníků
+// vějířem z prvního rohu (vzorec Van Oosterom–Strackee). Příspěvky mají znaménko, takže to sedí i pro nekonvexní tvar.
+export function plocha(body) {
+  if (body.length < 3) return 0;
+  const v = body.map(vektor);
+  const tecka = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  let soucet = 0;
+  for (let i = 1; i < v.length - 1; i++) {
+    const [a, b, c] = [v[0], v[i], v[i + 1]];
+    const bxc = [b[1] * c[2] - b[2] * c[1], b[2] * c[0] - b[0] * c[2], b[0] * c[1] - b[1] * c[0]];
+    soucet += 2 * Math.atan2(tecka(a, bxc), 1 + tecka(a, b) + tecka(b, c) + tecka(c, a));
+  }
+  return Math.abs(soucet) * R * R;
+}
+export function obvod(body) {
+  let km = 0;
+  for (let i = 0; i < body.length; i++) km += vzdalenost(body[i], body[(i + 1) % body.length]);
+  return km;
+}
+export function textPlochy(km2) {
+  if (km2 < 1) return `${cislo.format(Math.max(100, Math.round((km2 * 1e6) / 100) * 100))} m²`;
+  return `${cislo.format(km2 < 10 ? Math.round(km2 * 10) / 10 : km2 < 10_000 ? Math.round(km2) : Math.round(km2 / 100) * 100)} km²`;
+}
+// Porovnání s něčím známým: fotbalové hřiště (105 × 68 m), Praha (496 km²), Česko (78 871 km²).
+export function srovnaniPlochy(km2) {
+  const kolikrat = (x) => cislo.format(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+  if (km2 < 5) {
+    const n = Math.max(1, Math.round(km2 / 0.00714));
+    return `Vešlo by se sem asi ${cislo.format(n)} ${n === 1 ? 'fotbalové hřiště' : n < 5 ? 'fotbalová hřiště' : 'fotbalových hřišť'}.`;
+  }
+  if (km2 < 20_000) {
+    const x = km2 / 496;
+    return x >= 1.5 ? `Je to asi ${kolikrat(x)}× větší než celá Praha.` : x >= 0.75 ? 'Je to asi tak velké jako Praha.' : `Je to asi ${Math.round(x * 100)} % rozlohy Prahy.`;
+  }
+  const x = km2 / 78_871;
+  return x >= 1.5 ? `Je to asi ${kolikrat(x)}× větší než Česko.` : x >= 0.75 ? 'Je to asi tak velké jako Česko.' : `Je to asi ${Math.round(x * 100)} % rozlohy Česka.`;
+}
+
 const dni = (n) => `${cislo.format(n)} ${n === 1 ? 'den' : n < 5 ? 'dny' : 'dní'}`;
 
 export function dobaCesty(km) {
@@ -58,21 +96,25 @@ export function dobaCesty(km) {
 }
 
 export class Pravitko {
-  /** @param map MapLibre, onVysledek({km, doba}) – volá se po změření, onStav(text) */
-  constructor(map, { onVysledek, onStav } = {}) {
+  /** @param map MapLibre, onVysledek({km, doba}) – volá se po změření, onPlocha({km2, obvod, rohu} | null), onStav(text) */
+  constructor(map, { onVysledek, onPlocha, onStav } = {}) {
     this.map = map;
     this.onVysledek = onVysledek;
+    this.onPlocha = onPlocha;
     this.onStav = onStav;
     this.aktivni = false;
+    this.rezim = 'delka';
     this.body = [];
   }
 
-  zapni() {
+  // rezim 'delka' = vzdálenost dvou míst, 'plocha' = tvar z rohů (I052).
+  zapni(rezim = 'delka') {
     this.aktivni = true;
+    this.rezim = rezim;
     this.body = [];
     this.map.getCanvas().style.cursor = 'crosshair';
     this.map.getSource('mereni')?.setData(PRAZDNE);
-    this.onStav?.('Měření: klikni na místo, odkud měříš, a pak na cíl.');
+    this.onStav?.(rezim === 'plocha' ? 'Měření plochy: klikej postupně na rohy tvaru – aspoň na tři.' : 'Měření: klikni na místo, odkud měříš, a pak na cíl.');
   }
 
   vypni() {
@@ -83,6 +125,11 @@ export class Pravitko {
   }
 
   klik(e) {
+    if (this.rezim === 'plocha') {
+      this.body.push([e.lngLat.lng, e.lngLat.lat]);
+      this.kresliPlochu();
+      return;
+    }
     if (this.body.length >= 2) this.body = [];
     this.body.push([e.lngLat.lng, e.lngLat.lat]);
     const features = this.body.map((b) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: b } }));
@@ -96,6 +143,35 @@ export class Pravitko {
       this.onVysledek?.({ km, doba: dobaCesty(km) });
     } else {
       this.onStav?.('A teď klikni na cíl.');
+    }
+    this.map.getSource('mereni')?.setData({ type: 'FeatureCollection', features });
+  }
+
+  // Měření plochy: o roh zpět.
+  zpet() {
+    this.body.pop();
+    this.kresliPlochu();
+  }
+
+  kresliPlochu() {
+    const b = this.body;
+    const features = b.map((p) => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p } }));
+    if (b.length >= 2) {
+      // Hrany po hlavních kružnicích; od tří rohů se tvar uzavře a vybarví.
+      const rohy = b.length >= 3 ? [...b, b[0]] : b;
+      const cara = [];
+      for (let i = 1; i < rohy.length; i++) cara.push(...oblouk(rohy[i - 1], rohy[i]).slice(i > 1 ? 1 : 0));
+      rozbal(cara);
+      features.unshift({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: cara } });
+      if (b.length >= 3) features.unshift({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [cara] } });
+    }
+    if (b.length >= 3) {
+      const km2 = plocha(b);
+      features.push({ type: 'Feature', properties: { text: textPlochy(km2) }, geometry: { type: 'Point', coordinates: stredRingu(b) } });
+      this.onPlocha?.({ km2, obvod: obvod(b), rohu: b.length });
+    } else {
+      this.onPlocha?.(null);
+      this.onStav?.(b.length ? 'Klikni na další roh tvaru (aspoň tři rohy).' : 'Měření plochy: klikej postupně na rohy tvaru – aspoň na tři.');
     }
     this.map.getSource('mereni')?.setData({ type: 'FeatureCollection', features });
   }

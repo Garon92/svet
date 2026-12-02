@@ -309,6 +309,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForSelector('#info .profil', { timeout: 30_000 });
     ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě měření není text „null“');
     await cekejNaData(page, 'mereni', 3);
+    // Měření plochy (I052): trojúhelník Praha – Brno – České Budějovice (asi 9 700 km²), pak čtvrtý roh Plzeň a zpět o roh.
+    await klikni(page, '#info button:has-text("Změřit plochu")');
+    await klikNaMapu(page, 14.42, 50.09);
+    await klikNaMapu(page, 16.61, 49.20);
+    await klikNaMapu(page, 14.47, 48.97);
+    await page.waitForFunction(() => /km²/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
+    const km2 = async () => page.evaluate(() => +document.querySelector('#info h2').textContent.replace(/\D/g, ''));
+    const trojuhelnik = await km2();
+    await klikNaMapu(page, 13.38, 49.75);
+    await page.waitForFunction((p) => +document.querySelector('#info h2').textContent.replace(/\D/g, '') !== p, trojuhelnik, { timeout: 30_000 });
+    const ctyruhelnik = await km2();
+    const plochaText = await page.textContent('#info');
+    await klikni(page, '#info .mereni-zpet');
+    await page.waitForFunction((p) => +document.querySelector('#info h2').textContent.replace(/\D/g, '') === p, trojuhelnik, { timeout: 30_000 });
+    ocekavej(trojuhelnik > 9400 && trojuhelnik < 10100 && ctyruhelnik > 14000 && ctyruhelnik < 14900,
+      `měření plochy: trojúhelník ${trojuhelnik} km², čtyřúhelník ${ctyruhelnik} km²`);
+    ocekavej(/Obvod/.test(plochaText) && /Prah|Česk/.test(plochaText) && /Podobně velký stát/.test(plochaText), 'karta plochy: obvod, porovnání a podobně velký stát');
+    ocekavej(await page.evaluate(async () => ((await window.globus.map.getSource('mereni').getData()).features || []).some((f) => f.geometry.type === 'Polygon')), 'měření plochy vybarví tvar');
     await klikni(page, '#info button:has-text("Ukončit měření")');
     ocekavej(await page.isHidden('#info'), 'ukončení měření zavře kartu');
 
@@ -6880,7 +6898,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const PRESKOCIT = new Set(['vypravy', 'vypravaHanzelka', 'vypravaUnesco', 'vypravaHranice', 'cesta', 'kdeJsem', 'dejiny', 'pravek', 'noc', 'vesmir', 'hvezdy',
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
         'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'hledacka',
-        'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
+        'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'mereniPlochy', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
         'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci', 'vypravaKraje', 'vypravaLabe', 'vypravaPrvniLide',
         // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
         'dinoExpedice', 'zare', 'tiskEvropy']);

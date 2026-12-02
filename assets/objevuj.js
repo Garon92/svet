@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=764db694';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=764db694';
+import { h } from './dom.js?v=62e39304';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=62e39304';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -328,6 +328,7 @@ export const OBJEVUJ = [
       ['🌊', 'Řeky Česka k popisu', 'Slepá mapa s dvanácti očíslovanými řekami – napiš jejich jména (tisk, s nápovědou).', 'tiskRek'],
       ['⛰️', 'Pohoří Česka k popisu', 'Slepá mapa s dvanácti očíslovanými pohořími – Krkonoše, Šumava… (tisk, s nápovědou).', 'tiskPohori'],
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
+      ['📐', 'Plocha', 'Obejdi kus mapy a zjisti, jak je velký.', 'mereniPlochy'],
       ['🧳', 'Kde jsme byli', 'Státy, kde jsi byl/a, se obarví – podle deníku.', 'navstivene'],
       ['🧠', 'Co už umím', 'Státy se obarví podle kvízů: zeleně umím, žlutě se učím, červeně si pletu.', 'znalosti'],
       ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
