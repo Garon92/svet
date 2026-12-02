@@ -795,6 +795,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(rokMapy[0] === '1500' && rokMapy[1] === '117', `mapy minulosti: rok z klávesnice (${rokMapy.join(', ')})`);
     await cekejNaData(page, 'dejiny', 10, 30_000);
+    // Dobová jména měst (I091): v roce 117 Vindobona (Vídeň), Londinium (Londýn)…
+    const dobova = await page.evaluate(async () => {
+      for (let i = 0; i < 100; i += 1) {
+        const jmena = (await window.globus.map.getSource('dejiny').getData()).features.filter((f) => f.properties.mesto).map((f) => `${f.properties.mesto}/${f.properties.dnes}`);
+        if (jmena.some((x) => x.startsWith('Vindobona'))) return jmena;
+        await new Promise((ok) => setTimeout(ok, 100));
+      }
+      return [];
+    });
+    ocekavej(dobova.includes('Vindobona/Vídeň') && dobova.length >= 10, `mapy minulosti: dobová jména měst v roce 117 (${dobova.join(', ')})`);
     await klikni(page, '#dejiny-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('hranice', 'visibility') !== 'none'), 'po mapách minulosti jsou zpátky dnešní hranice');
     await klikni(page, '#vypravy-tlacitko');

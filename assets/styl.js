@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=27f8bd49';
+export const VERZE_DAT = '?v=cdb8f3e0';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.7, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -1083,6 +1083,19 @@ export function vytvorStyl() {
         'text-padding': 3,
       },
       paint: { 'text-color': '#2b1a0c', 'text-halo-color': 'rgba(255, 248, 232, 0.9)', 'text-halo-width': 1.6 },
+    },
+    // Dobová jména měst v Mapách minulosti (I091): Vindobona (Vídeň), Cařihrad (Istanbul)… – body přidává dejiny.js.
+    {
+      id: 'dejiny-mesta-body', type: 'circle', source: 'dejiny', filter: ['has', 'mesto'], minzoom: 2.2,
+      paint: { 'circle-radius': 3.5, 'circle-color': '#8c1c13', 'circle-stroke-color': '#fff8e8', 'circle-stroke-width': 1.5 },
+    },
+    {
+      id: 'dejiny-mesta', type: 'symbol', source: 'dejiny', filter: ['has', 'mesto'], minzoom: 2.2,
+      layout: {
+        'text-field': ['format', ['get', 'mesto'], {}, '\n', {}, ['concat', '(', ['get', 'dnes'], ')'], { 'font-scale': 0.82 }],
+        'text-font': PISMO_KURZIVA, 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 0.5], 'text-max-width': 9, 'text-optional': true,
+      },
+      paint: { 'text-color': '#8c1c13', 'text-halo-color': 'rgba(255, 248, 232, 0.92)', 'text-halo-width': 1.5 },
     },
     {
       id: 'kviz-pomoc-body', type: 'circle', source: 'kviz-pomoc', filter: ['==', ['geometry-type'], 'Point'],

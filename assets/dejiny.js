@@ -1,7 +1,7 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=27f8bd49';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=27f8bd49';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cdb8f3e0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=cdb8f3e0';
 
 export const ERY = [
   {
@@ -53,6 +53,41 @@ export const ERY = [
     text: 'Sovětský svaz se na konci roku 1991 rozpadl na 15 států. 1. ledna 1993 se Československo pokojně rozdělilo na Česko a Slovensko.',
   },
 ];
+
+// Dobová jména měst (I091): [jméno tehdy, jméno dnes, [délka, šířka]] – jen jména, která v tom roce opravdu platila.
+const CARIHRAD = ['Cařihrad', 'Istanbul', [28.978, 41.008]];
+const KONSTANTINOPOL = ['Konstantinopol', 'Istanbul', [28.978, 41.008]];
+const KRALOVEC = ['Královec', 'Kaliningrad', [20.511, 54.711]];
+const PRESPURK = ['Prešpurk', 'Bratislava', [17.107, 48.144]];
+const KRISTIANIE = ['Kristiánie', 'Oslo', [10.752, 59.914]];
+const BATAVIE = ['Batávie', 'Jakarta', [106.81, -6.135]];
+const SAIGON = ['Saigon', 'Ho Či Minovo Město', [106.66, 10.762]];
+const LEOPOLDVILLE = ['Léopoldville', 'Kinshasa', [15.307, -4.322]];
+const SALISBURY = ['Salisbury', 'Harare', [31.053, -17.829]];
+const TENOCHTITLAN = ['Tenochtitlán', 'Mexiko', [-99.133, 19.433]];
+const EDO = ['Edo', 'Tokio', [139.753, 35.685]];
+const CARICYN = ['Caricyn', 'Volgograd', [44.516, 48.708]];
+const LENINGRAD = ['Leningrad', 'Petrohrad', [30.336, 59.934]];
+export const DOBOVA_MESTA = {
+  117: [['Roma', 'Řím', [12.496, 41.903]], ['Londinium', 'Londýn', [-0.092, 51.514]], ['Lutetia', 'Paříž', [2.349, 48.853]], ['Vindobona', 'Vídeň', [16.372, 48.208]],
+    ['Aquincum', 'Budapešť', [19.05, 47.56]], ['Colonia Agrippina', 'Kolín nad Rýnem', [6.958, 50.938]], ['Byzantium', 'Istanbul', [28.978, 41.008]],
+    ['Carthago', 'Kartágo u Tunisu', [10.323, 36.853]], ['Alexandria', 'Alexandrie', [29.919, 31.2]], ['Massilia', 'Marseille', [5.37, 43.297]],
+    ['Olisipo', 'Lisabon', [-9.139, 38.722]], ['Singidunum', 'Bělehrad', [20.457, 44.817]], ['Athenae', 'Atény', [23.728, 37.984]], ['Mogontiacum', 'Mohuč', [8.271, 49.993]]],
+  800: [KONSTANTINOPOL],
+  880: [KONSTANTINOPOL],
+  1270: [KONSTANTINOPOL, KRALOVEC],
+  1378: [KONSTANTINOPOL, KRALOVEC, TENOCHTITLAN],
+  1500: [CARIHRAD, KRALOVEC, PRESPURK, TENOCHTITLAN],
+  1648: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, ['Nový Amsterdam', 'New York', [-74.012, 40.704]]],
+  1812: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, CARICYN],
+  1914: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, SAIGON, CARICYN, LEOPOLDVILLE, SALISBURY],
+  1925: [CARIHRAD, KRALOVEC, LENINGRAD, BATAVIE, SAIGON, LEOPOLDVILLE, SALISBURY],
+  1960: [LENINGRAD, ['Stalingrad', 'Volgograd', [44.516, 48.708]], ['Karl-Marx-Stadt', 'Saská Kamenice', [12.921, 50.833]], ['Gottwaldov', 'Zlín', [17.667, 49.227]],
+    LEOPOLDVILLE, SAIGON, SALISBURY],
+  1993: [['Madras', 'Čennaí', [80.271, 13.083]]],
+};
+const sMesty = (d, rok) => ({ ...d, features: [...d.features, ...(DOBOVA_MESTA[rok] || []).map(([mesto, dnes, bod]) => ({
+  type: 'Feature', properties: { mesto, dnes }, geometry: { type: 'Point', coordinates: bod } }))] });
 
 const PRAZDNE = { type: 'FeatureCollection', features: [] };
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -126,7 +161,7 @@ export class Dejiny {
       const d = await this.api.data(`dejiny/${era.rok}.json`);
       if (this.era !== era || !this.otevreno) return;
       this.data = d;
-      this.map.getSource('dejiny')?.setData(d);
+      this.map.getSource('dejiny')?.setData(sMesty(d, era.rok));
     } catch {
       this.zprava.textContent = 'Mapu se nepodařilo načíst – zkontroluj připojení k internetu.';
     }
