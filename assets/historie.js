@@ -1,7 +1,7 @@
 // Slavné výbuchy sopek a zemětřesení v historii (vrstva s kartami) a Časová osa Země: jedna osa od vzniku Země
 // přes dinosaury a mapy minulosti až po dnešek – klepnutím se glóbus přepne do té doby.
-import { h } from './dom.js?v=23ef466c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=23ef466c';
+import { h } from './dom.js?v=82e0baa5';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=82e0baa5';
 
 export const UDALOSTI = [
   { id: 'vesuv', n: 'Vesuv', rok: 79, druh: 'sopka', bod: [14.426, 40.821], text: 'Výbuch zasypal římská města Pompeje a Herculaneum popelem. Archeologové je vykopávají dodnes – jsou tam ulice, domy, nápisy na zdech i chleba v pecích.' },

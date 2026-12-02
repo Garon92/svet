@@ -143,25 +143,25 @@ export const OSOBNOSTI_STATU = {
   AUS: ['Steve Irwin', 'Lovec krokodýlů a ochránce zvířat, známý z televize.'],
 };
 
-// Písma (G008, D054): [název písma, ukázka „ahoj“, státy]. Státy, které nejsou v seznamu, píšou latinkou jako my.
+// Písma (G008, D054, I028): [název písma, ukázka „ahoj“, státy, skupina pro tematickou mapu]. Státy, které nejsou v seznamu, píšou latinkou jako my.
 export const PISMA = [
-  ['azbukou (cyrilicí)', 'Привет', ['RUS', 'UKR', 'BLR', 'BGR', 'SRB', 'MKD', 'KAZ', 'KGZ', 'TJK', 'MNG']],
-  ['řeckým písmem (alfabetou)', 'Γεια σας', ['GRC', 'CYP']],
-  ['arabským písmem', 'مرحبا', ['SAU', 'EGY', 'ARE', 'IRQ', 'SYR', 'JOR', 'LBN', 'YEM', 'OMN', 'KWT', 'QAT', 'BHR', 'LBY', 'TUN', 'DZA', 'MAR', 'SDN', 'IRN', 'AFG', 'PAK']],
-  ['hebrejským písmem', 'שלום', ['ISR']],
-  ['čínskými znaky', '你好', ['CHN', 'TWN']],
-  ['japonským písmem (znaky kandži a slabikami kana)', 'こんにちは', ['JPN']],
-  ['korejským písmem hangul', '안녕하세요', ['KOR', 'PRK']],
-  ['písmem dévanágarí', 'नमस्ते', ['IND', 'NPL']],
-  ['thajským písmem', 'สวัสดี', ['THA']],
-  ['gruzínským písmem', 'გამარჯობა', ['GEO']],
-  ['arménským písmem', 'Բարև', ['ARM']],
-  ['etiopským písmem', 'ሰላም', ['ETH', 'ERI']],
-  ['khmerským písmem', 'សួស្តី', ['KHM']],
-  ['laoským písmem', 'ສະບາຍດີ', ['LAO']],
-  ['barmským písmem', 'မင်္ဂလာပါ', ['MMR']],
-  ['sinhálským písmem', 'ආයුබෝවන්', ['LKA']],
-  ['bengálským písmem', 'নমস্কার', ['BGD']],
+  ['azbukou (cyrilicí)', 'Привет', ['RUS', 'UKR', 'BLR', 'BGR', 'SRB', 'MKD', 'KAZ', 'KGZ', 'TJK', 'MNG'], 'azbuka'],
+  ['řeckým písmem (alfabetou)', 'Γεια σας', ['GRC', 'CYP'], 'řecké písmo'],
+  ['arabským písmem', 'مرحبا', ['SAU', 'EGY', 'ARE', 'IRQ', 'SYR', 'JOR', 'LBN', 'YEM', 'OMN', 'KWT', 'QAT', 'BHR', 'LBY', 'TUN', 'DZA', 'MAR', 'SDN', 'IRN', 'AFG', 'PAK'], 'arabské písmo'],
+  ['hebrejským písmem', 'שלום', ['ISR'], 'hebrejské písmo'],
+  ['čínskými znaky', '你好', ['CHN', 'TWN'], 'čínské znaky'],
+  ['japonským písmem (znaky kandži a slabikami kana)', 'こんにちは', ['JPN'], 'japonské písmo'],
+  ['korejským písmem hangul', '안녕하세요', ['KOR', 'PRK'], 'korejský hangul'],
+  ['písmem dévanágarí', 'नमस्ते', ['IND', 'NPL'], 'indická písma'],
+  ['thajským písmem', 'สวัสดี', ['THA'], 'písma jihovýchodní Asie'],
+  ['gruzínským písmem', 'გამარჯობა', ['GEO'], 'gruzínské a arménské písmo'],
+  ['arménským písmem', 'Բարև', ['ARM'], 'gruzínské a arménské písmo'],
+  ['etiopským písmem', 'ሰላም', ['ETH', 'ERI'], 'etiopské písmo'],
+  ['khmerským písmem', 'សួស្តី', ['KHM'], 'písma jihovýchodní Asie'],
+  ['laoským písmem', 'ສະບາຍດີ', ['LAO'], 'písma jihovýchodní Asie'],
+  ['barmským písmem', 'မင်္ဂလာပါ', ['MMR'], 'písma jihovýchodní Asie'],
+  ['sinhálským písmem', 'ආයුබෝවන්', ['LKA'], 'indická písma'],
+  ['bengálským písmem', 'নমস্কার', ['BGD'], 'indická písma'],
 ];
 export const pismoStatu = (id) => PISMA.find(([, , staty]) => staty.includes(id)) || null;
 
