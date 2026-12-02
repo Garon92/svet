@@ -4437,6 +4437,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return out;
       });
       ocekavej(denCesko.every(([, n, u, ok]) => n === 4 && u === 4 && ok), `otázka dne o Česku (${JSON.stringify(denCesko)})`);
+      // Nahlášení špatné otázky: uloží se do seznamu pro rodiče.
+      const nahlaseni = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const puvodni = localStorage.getItem('globus-nahlasene');
+        localStorage.removeItem('globus-nahlasene');
+        const bez = r2.sekceNahlasene();
+        m.nahlasOtazku('Test', { q: 'Je Praha v Česku?', a: 'ano' });
+        const s = r2.sekceNahlasene();
+        const r = { bez: bez === null, polozek: s?.querySelectorAll('li').length, text: s?.textContent.includes('Je Praha v Česku?') };
+        if (puvodni === null) localStorage.removeItem('globus-nahlasene'); else localStorage.setItem('globus-nahlasene', puvodni);
+        return r;
+      });
+      ocekavej(nahlaseni.bez && nahlaseni.polozek === 1 && nahlaseni.text, `nahlášení špatné otázky (${JSON.stringify(nahlaseni)})`);
       // Výsledek kvízu jako obrázek: 900 × 500 se zlatým rámečkem.
       const obrVysl = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

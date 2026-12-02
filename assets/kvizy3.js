@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=bfd10314';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=bfd10314';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=bfd10314';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=bfd10314';
-import { oslava, zvuk } from './efekty.js?v=bfd10314';
+import { h } from './dom.js?v=28ecbc17';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=28ecbc17';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=28ecbc17';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=28ecbc17';
+import { oslava, zvuk } from './efekty.js?v=28ecbc17';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -118,6 +118,16 @@ function posliVysledek(nazev, hvezdy, body, z) {
   return 'stazeni';
 }
 
+// Nahlášené otázky (D087): dítě klepne „⚑ Tahle otázka je špatně“, rodiče je uvidí ve svém panelu (jen v zařízení).
+const KLIC_NAHLASENE = 'globus-nahlasene';
+export function nahlasOtazku(kviz, o) {
+  try {
+    const d = JSON.parse(localStorage.getItem(KLIC_NAHLASENE) || '[]');
+    d.push({ kviz, q: o.q, a: String(o.a), d: new Date().toISOString().slice(0, 10) });
+    localStorage.setItem(KLIC_NAHLASENE, JSON.stringify(d.slice(-50)));
+  } catch { /* plné úložiště */ }
+}
+
 // Papoušek Kuba povzbudí po chybě (D093) – a po třech správných v řadě pochválí.
 const POVZBUZENI = ['Nevadí, chyby nás učí!', 'To nic, příště to dáš!', 'Skoro! Zkus tu další.', 'I velcí cestovatelé bloudí.', 'Hlavu vzhůru, jedeme dál!'];
 const POCHVALY_RADA = ['Tři správně za sebou – jsi jako kompas!', 'Ty to umíš! Série pokračuje.', 'Paráda, letíš jako já!'];
@@ -156,6 +166,10 @@ export function hrajSadu(nazev, otazky, api = {}) {
         for (const b of moznosti.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.dataset.moznost === String(o.a)) b.classList.add('ok'); }
         if (!ok) e.currentTarget.classList.add('spatne');
         rada = ok ? rada + 1 : 0;
+        zprava.after(h('p', { class: 'kviz-nahlasit-radek' }, h('button', {
+          type: 'button', class: 'odkaz-tlacitko kviz-nahlasit',
+          onclick: (ev) => { nahlasOtazku(nazev, o); ev.currentTarget.textContent = '✓ Díky! Rodiče to uvidí.'; ev.currentTarget.disabled = true; },
+        }, '⚑ Tahle otázka je špatně')));
         const kuba = !ok ? ` 🦜 ${nahodnaVeta(POVZBUZENI)}` : rada > 0 && rada % 3 === 0 ? ` 🦜 ${nahodnaVeta(POCHVALY_RADA)}` : '';
         zprava.textContent = `${ok ? '✅ Správně!' : `❌ Správně je: ${o.a}.`}${o.vysvetleni ? ` ${o.vysvetleni}` : ''}${kuba}`;
         i += 1;
@@ -421,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=bfd10314').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=28ecbc17').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

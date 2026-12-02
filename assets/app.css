@@ -2065,6 +2065,9 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .delka-dne-graf { margin: 8px 0; color: var(--text-tlumeny, #b9c6d8); }
 .delka-dne-graf p { margin: 0 0 4px; }
 .delka-dne-graf svg { display: block; max-width: 100%; height: auto; }
+.kviz-nahlasit-radek { margin: 2px 0 0; text-align: right; }
+.kviz-nahlasit { font-size: calc(12px * var(--pismo)); opacity: 0.75; }
+.rodice-nahlasene ul { margin: 4px 0 8px; padding-left: 18px; font-size: calc(13px * var(--pismo)); }
 .album-barvy { margin: 0 0 10px; }
 .album-barvy .stitek[aria-pressed="true"] { background: var(--zlata, #ffcf5a); color: #1a1a1a; }
 .album-souhrn-barvy { margin: 6px 0 0; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }

@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=bfd10314';
-import { mluv } from './hlas.js?v=bfd10314';
-import { oslava, zvuk } from './efekty.js?v=bfd10314';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=bfd10314';
+import { h } from './dom.js?v=28ecbc17';
+import { mluv } from './hlas.js?v=28ecbc17';
+import { oslava, zvuk } from './efekty.js?v=28ecbc17';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=28ecbc17';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -288,4 +288,16 @@ export function hrajOtazky(otazky) {
   };
   dalsi();
   if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ nahlášené otázky (D087)
+export function sekceNahlasene() {
+  let d = [];
+  try { d = JSON.parse(localStorage.getItem('globus-nahlasene') || '[]'); } catch { /* nic */ }
+  if (!d.length) return null;
+  const sekce = h('section', { class: 'rodice-sekce rodice-nahlasene' }, h('h3', {}, `⚑ Otázky, které dítě nahlásilo jako špatné (${d.length})`),
+    h('p', { class: 'poznamka' }, 'Pomozte nám glóbus vylepšit – když je otázka opravdu špatně, pošlete ji autorovi (zkopírujte text).'),
+    h('ul', {}, ...d.slice().reverse().map((x) => h('li', {}, h('small', {}, `${x.d} · ${x.kviz}: `), x.q, h('small', {}, ` (glóbus říká: ${x.a})`)))),
+    h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { try { localStorage.removeItem('globus-nahlasene'); } catch { /* nic */ } sekce.remove(); } }, '🗑 Smazat seznam'));
+  return sekce;
 }
