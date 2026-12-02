@@ -606,6 +606,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Cestovatel:** postavička na glóbu letí i po zastávkách výprav.
 - **Spolehlivost:** po nasazení se nová verze ukáže hned (service worker se ptá serveru, nečeká 10 minut na mezipaměť),
   test po 18 částech doběhne dřív.
+- **Česko 2:** vrstvy Stromy roku (26 vítězů ankety od roku 2000) a Památky velkých měst (Pražský hrad, orloj, Špilberk
+  s brněnským drakem, ostravská radnice, plzeňská katedrála, olomoucký sloup…).
+- **Zvířata:** karta zvířete ukáže, co zvíře jí a jak je velké proti dítěti (žirafa jako 5 dětí na sobě).
+- **Hry:** Kdo koho jí? – seřadit potravní řetězec od rostliny po lovce; raketa přistává i na Plutu, Titanu a Venuši.
+- **Pro školu:** tematický plán k tisku podle ročníku, scénář 45minutové hodiny u každé lekce a soutěž 2–4 týmů
+  v Otázce na tabuli.
 
 ## Mapy ke stažení
 
