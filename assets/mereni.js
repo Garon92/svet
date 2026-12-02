@@ -88,6 +88,8 @@ export function dobaCesty(km) {
   };
   // Letadlo ~800 km/h (+ start a přistání), auto ~90 km/h a pěšky 5 km/h po silnicích – ty bývají asi o pětinu delší než vzdušná čára.
   return {
+    // Po silnici (I053): odhad – vzdušná čára + pětina (přes oceán se po silnici nejezdí).
+    silnice: km > 4000 ? null : Math.round((km * 1.2) / (km > 100 ? 10 : 1)) * (km > 100 ? 10 : 1),
     letadlo: hodiny(km / 800 + 0.5),
     auto: km > 4000 ? null : hodiny((km * 1.2) / 90),
     pesky: `${dni(Math.max(1, Math.round((km * 1.2) / 5 / 8)))} (8 h chůze denně)`,

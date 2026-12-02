@@ -337,6 +337,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const km = await page.evaluate(() => +document.querySelector('#info h2').textContent.replace(/\D/g, ''));
     ocekavej(km > 850 && km < 910, `Praha – Paříž asi 880 km (vyšlo ${km})`);
     ocekavej(/Na kole/.test(await page.textContent('#info')), 'měření ukáže i cestu na kole');
+    // Po silnici (I053): asi o pětinu dál než vzdušnou čarou (Praha – Paříž asi 1 060 km).
+    const poSilnici = await page.evaluate(() => +(/Po silnici\s*asi ([\d\s]+?)\s*km/.exec(document.querySelector('#info').textContent)?.[1] || '').replace(/\D/g, ''));
+    ocekavej(poSilnici > 1000 && poSilnici < 1100, `měření: po silnici asi o pětinu dál (${poSilnici} km)`);
     await page.waitForSelector('#info .profil', { timeout: 30_000 });
     ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě měření není text „null“');
     await cekejNaData(page, 'mereni', 3);
@@ -5166,7 +5169,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const wiki = k.cil.wiki;
         document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
         for (let i = 0; i < 40 && !document.querySelector('#kviz .kviz-foto-odpovedi img'); i += 1) await cekej(100);
-        const r = { foto: !!document.querySelector('#kviz .kviz-foto-odpovedi img'), popisek: document.querySelector('#kviz .kviz-foto-odpovedi figcaption')?.textContent || '', cil: k.cil.name };
+        const r = { foto: !!document.querySelector('#kviz .kviz-foto-odpovedi img'), popisek: document.querySelector('#kviz .kviz-foto-odpovedi figcaption')?.textContent || '', cil: k.cil.name,
+          zdroj: /wikipedia\.org\/wiki\//.test(document.querySelector('#kviz .kviz-foto-odpovedi figcaption a')?.href || '') };
         k.zavri();
         localStorage.removeItem('globus-kviz-pauza');
         Object.assign(k.nastaveni, puvodni);
@@ -5181,7 +5185,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       await page.unroute('**/api/rest_v1/page/summary/**');
-      ocekavej(fotoOdpovedi.foto && fotoOdpovedi.popisek.includes(fotoOdpovedi.cil), `fotka místa po odpovědi (${JSON.stringify(fotoOdpovedi)})`);
+      ocekavej(fotoOdpovedi.foto && fotoOdpovedi.popisek.includes(fotoOdpovedi.cil) && fotoOdpovedi.zdroj, `fotka místa po odpovědi i s odkazem na Wikipedii (${JSON.stringify(fotoOdpovedi)})`);
       // Tisk (A024): z každého listu PDF jako z tiskárny – jednostránkové listy (osvědčení, diplomy, scénáře hodin, plakát,
       // časová osa, glóbus k vystřižení…) na jednu A4, výpravy, pracovní listy, referát a města Evropy nejvýš na dvě, bingo na čtyři.
       const listy = await page.evaluate(async () => {

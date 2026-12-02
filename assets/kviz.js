@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=3a546b9c';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=3a546b9c';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=3a546b9c';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=3a546b9c';
-import { souradniceText } from './styl.js?v=3a546b9c';
-import { oslava, zvuk } from './efekty.js?v=3a546b9c';
-import { SVATKY, datumSvatku } from './kultura.js?v=3a546b9c';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=3a546b9c';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=3a546b9c';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=030eb737';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=030eb737';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=030eb737';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=030eb737';
+import { souradniceText } from './styl.js?v=030eb737';
+import { oslava, zvuk } from './efekty.js?v=030eb737';
+import { SVATKY, datumSvatku } from './kultura.js?v=030eb737';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=030eb737';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=030eb737';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -2017,7 +2017,9 @@ export class Kviz {
       if (!src || this.cil !== c || !zprava?.isConnected || zprava.parentElement?.querySelector('.kviz-foto-odpovedi')) return;
       zprava.after(h('figure', { class: 'kviz-foto-odpovedi' },
         h('img', { src: ostrejsiNahled(sh), alt: `Fotka: ${c.name}`, onerror: (e) => e.currentTarget.closest('figure')?.remove() }),
-        h('figcaption', {}, `📷 ${c.name}`)));
+        // Zdroj (D088): odkaz na článek na Wikipedii – tam se dá dočíst víc.
+        h('figcaption', {}, `📷 ${c.name} · `, h('a', { href: sh.content_urls?.desktop?.page || `https://cs.wikipedia.org/wiki/${encodeURIComponent(c.wiki.replace(/ /g, '_'))}`,
+          target: '_blank', rel: 'noopener', class: 'odkaz' }, 'víc na Wikipedii ↗'))));
     }).catch(() => {});
   }
 
