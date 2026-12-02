@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=6759182b';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=6759182b';
-import { oslava, zvuk } from './efekty.js?v=6759182b';
-import { pozdravStatu } from './pozdravy.js?v=6759182b';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=6759182b';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=6759182b';
-import { zapnuto } from './pristupnost.js?v=6759182b';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=6759182b';
+import { h, nastavSbaleni } from './dom.js?v=0491a017';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=0491a017';
+import { oslava, zvuk } from './efekty.js?v=0491a017';
+import { pozdravStatu } from './pozdravy.js?v=0491a017';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=0491a017';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=0491a017';
+import { zapnuto } from './pristupnost.js?v=0491a017';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=0491a017';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -436,6 +436,7 @@ export class Souboj {
             onclick: () => { x.lehci = !x.lehci; prekresli(); },
           }, `${x.lehci ? '✓ ' : ''}${x.avatar || AVATARY[i]} ${x.jmeno?.trim() || `Hráč ${i + 1}`}`))))),
         h('div', { class: 'souboj-volba' }, prepinac('🔊 Předčítat otázky nahlas', 'predcitat')),
+        h('div', { class: 'souboj-volba' }, prepinac('🎲 Náhodné události – občas štěstí (hvězda navíc), nebo bouře (tah se vynechá)', 'udalosti')),
         this.api.lekce ? h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { this.zavri({ ulozit: false }); this.api.lekce(m.lekce[0]); } }, `📖 Nejdřív si projdi lekci ${m.lekce[1]}`)) : null),
       h('details', { class: 'souboj-pravidla-det' }, h('summary', {}, '❓ Jak se hraje'), this.pravidla(n.mapa)),
       h('div', { class: 'souboj-start' },
@@ -546,7 +547,7 @@ export class Souboj {
         verze: 3, mapa: n.mapa, ...mapa, hraci, vlastnik: Object.fromEntries(mapa.uzemi.map((id) => [id, null])),
         druhy: n.druhy?.[MAPY_SOUBOJE[n.mapa].cesko ? 'cesko' : 'svet'] || null,
         kolo: 1, kol: DELKA[n.delka][1], delka: n.delka, naTahu: zacinal, zacinal, tah: 0, konec: false, faze: 'hlavni',
-        obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
+        obtiznost: n.obtiznost, tempo: n.tempo, predcitat: n.predcitat, udalosti: !!n.udalosti, polozene: [], pocty: {}, opakovat: [], chyby: [], posledniDruh: null,
         log: [], posledniHrac: null, mista: JSON.parse(JSON.stringify(n.mista)),
       };
       // Co se nepovedlo v minulých hrách na téhle mapě, přijde znovu jako bonusová otázka (rozložené opakování).
@@ -909,6 +910,23 @@ export class Souboj {
     const moznosti = this.moznosti(p);
     if (!moznosti.length) return this.dalsiTah();
     this.obarvi();
+    // 🎲 Náhodné události (E011, volitelné): asi v každém osmém tahu štěstí (hvězda navíc), nebo bouře (hráč tah vynechá).
+    // Zapíšou se do „Co se mezitím stalo“, takže je uvidí všichni hráči.
+    if (hra.udalosti && !bezOpakovani && this.udalostVTahu !== hra.tah && (this.nahoda || Math.random)() < 0.12) {
+      this.udalostVTahu = hra.tah;
+      if ((this.nahoda || Math.random)() < 0.55) {
+        p.hvezdy += 1;
+        hra.log.push({ tah: hra.tah, kdo: -1, text: `🍀 Štěstí! ${p.avatar} ${p.jmeno} našel/našla čtyřlístek – hvězda navíc (+1 bod).` });
+        if (!p.pc) zvuk('odznak');
+      } else {
+        const text = `🌪️ Bouře! ${p.avatar} ${p.jmeno} musí tenhle tah počkat v přístavu.`;
+        hra.log.push({ tah: hra.tah, kdo: -1, text });
+        this.obrazovka(this.hlava(), this.pruh(), h('div', { class: 'souboj-tah souboj-udalost', style: `--barva:${p.barva}` }, h('strong', {}, text)), this.tabulka({ kompaktni: true }));
+        if (hra.predcitat || ctiNahlas()) mluv(text);
+        this.pozdeji(() => this.dalsiTah(), 2600);
+        return;
+      }
+    }
     // 🔁 Bonusová otázka z opakování (co se nepovedlo před pár tahy nebo v minulé hře).
     if (!p.pc && !bezOpakovani) {
       const k = hra.opakovat.findIndex((x) => x.due <= hra.tah && (x.hrac == null || x.hrac === p.i) && x.id in hra.vlastnik);

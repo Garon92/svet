@@ -1224,6 +1224,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Otázka „na mapě“ (krajské město) jde sestavit u všech krajů (i u Středočeského – úřad má v Praze).
       const mapove = await Promise.all(s.hra.uzemi.map((id) => s.sestavOtazku(id, 'mapa', true)));
       v.mapova = mapove.every((o) => o?.mapa && o.cil && o.tolerance);
+      // Náhodné události (E011): se zapnutou volbou a „náhodou“ 0 padne štěstí – hvězda navíc a zápis do „Co se stalo“.
+      s.hra.udalosti = true;
+      s.nahoda = () => 0;
+      const naTahu = s.hra.hraci[s.hra.naTahu];
+      const hvezdyPred = naTahu.hvezdy;
+      s.zacniTah();
+      for (const t of s.casovace) clearTimeout(t);
+      s.casovace = [];
+      v.udalost = /Štěstí/.test(s.hra.log.at(-1)?.text || '') && naTahu.hvezdy === hvezdyPred + 1;
+      s.hra.udalosti = false;
+      s.nahoda = null;
       // Konec hry, shrnutí a úklid mapy.
       s.hra.kolo = s.hra.kol;
       s.hra.naTahu = s.hra.hraci.length - 1;
@@ -1244,6 +1255,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
     ocekavej(souboj.obsazeno >= 1 && souboj.znaky === souboj.obsazeno && souboj.znakyPo === 0, `souboj: znaky hráčů pro barvoslepé (${JSON.stringify(souboj)})`);
+    ocekavej(souboj.udalost, `souboj: náhodná událost štěstí (${JSON.stringify(souboj)})`);
     ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno && souboj.graf === 2 && souboj.historie >= 2 && souboj.nauceno >= 1,
       `souboj: konec se shrnutím, grafem území, tím, co ses dozvěděl, odvetou a úklid (${JSON.stringify(souboj)})`);
