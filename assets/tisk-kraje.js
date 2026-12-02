@@ -200,6 +200,34 @@ export function tiskniDenik() {
   return ram;
 }
 
+// Zeměpisná procházka (J099): úkoly na vycházku s rodiči – sever podle Slunce, krokování, kudy teče voda…
+const UKOLY_PROCHAZKY = [
+  ['🧭', 'Najdi sever podle Slunce', 'Kolem poledne (v létě kolem jedné hodiny) je u nás Slunce na jihu. Postav se k němu zády – před tebou je sever.', 'Co vidíš na severu:'],
+  ['👣', 'Změř krokem 100 metrů', 'Odpočítej kroky mezi dvěma lampami nebo na hřišti. Kolik tvých kroků je 100 metrů?', 'Mých kroků na 100 m:'],
+  ['🌞', 'Změř svůj stín', 'Změř krokem svůj stín ráno a v poledne. Kdy je kratší? (Když je Slunce nejvýš.)', 'Ráno ___ kroků, v poledne ___ kroků'],
+  ['💧', 'Kudy teče voda?', 'Najdi potok nebo řeku. Kterým směrem teče? V Čechách doteče voda Labem do Severního moře, na Moravě Moravou a Dunajem do Černého moře.', 'Jméno potoka nebo řeky:'],
+  ['🌳', 'Spočítej druhy stromů', 'Kolik různých stromů potkáš? Poznáš lípu, dub, břízu nebo smrk?', 'Počet druhů:'],
+  ['🪧', 'Turistická značka', 'Najdi turistickou značku. Jakou má barvu – červenou, modrou, zelenou, nebo žlutou? Kam vede?', 'Barva a cíl:'],
+  ['⛰️', 'Nejvyšší místo', 'Které místo v okolí je nejvyšší? Co je odtamtud vidět?', 'Odtud vidím:'],
+  ['☁️', 'Mraky a počasí', 'Jaké jsou dnes mraky – beránky, kupy, nebo šedá vrstva? Myslíš, že bude pršet?', 'Moje předpověď:'],
+  ['🏠', 'Moje adresa', 'Zjisti název své ulice, obce, okresu a kraje. Najdi je pak doma na glóbu.', 'Ulice, obec, kraj:'],
+  ['🗺️', 'Nakresli mapku cesty', 'Nakresli cestu z domu na hřiště nebo do školy – ulice, obchody, stromy a další důležitá místa.', ''],
+];
+export function htmlProchazky() {
+  const ukoly = UKOLY_PROCHAZKY.map(([ikona, nazev, text, radek]) => `<div class="ukol"><span class="ctverec"></span><div><h2>${ikona} ${nazev}</h2><p>${text}</p>`
+    + `${radek ? `<p class="radek">${radek} <span></span></p>` : '<div class="kresba"></div>'}</div></div>`).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Zeměpisná procházka</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}
+h1{font-size:22px;margin:0 0 1mm}.uvod{font-size:12.5px;color:#444;margin:0 0 3mm}
+.ukol{display:flex;gap:3mm;padding:2mm 0;border-bottom:1px solid #ddd;break-inside:avoid;page-break-inside:avoid}
+.ukol>div{flex:1}.ctverec{flex:0 0 6mm;height:6mm;border:1.5px solid #333;border-radius:1mm;margin-top:1mm}
+.ukol h2{font-size:14.5px;margin:0 0 .5mm}.ukol p{font-size:12px;margin:0;line-height:1.35}.radek{margin-top:1.5mm!important;display:flex;gap:2mm;align-items:flex-end}
+.radek span{flex:1;border-bottom:1px dotted #555;height:4mm}.kresba{height:38mm;border:1px dashed #999;border-radius:2mm;margin-top:1.5mm}
+.pata{font-size:10px;color:#888;margin-top:2mm}</style></head><body><h1>🥾 Zeměpisná procházka</h1>
+<p class="uvod">Úkoly na vycházku s rodiči. Za každý splněný úkol si udělej ✔ do čtverečku. Doma pak najdi svoje místa na glóbu.</p>
+${ukoly}<p class="pata">Glóbus – atlas světa česky</p></body></html>`;
+}
+
 // Obecný tisk hotového HTML (A4) přes skrytý rámec – použijí ho i jiné moduly (pracovní list výpravy).
 export function tiskniHtml(html) {
   const ram = document.createElement('iframe');

@@ -4448,6 +4448,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { karty: d.querySelectorAll('.karta').length, pole: d.querySelectorAll('.karta .pole img').length, seznam: d.querySelectorAll('.vyvolavac li').length };
       });
       ocekavej(bingoTisk.karty === 6 && bingoTisk.pole === 96 && bingoTisk.seznam === 30, `bingo k tisku (${JSON.stringify(bingoTisk)})`);
+      // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.
+      const prochazka = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlProchazky(), 'text/html');
+        return { ukoly: d.querySelectorAll('.ukol .ctverec').length, sever: /Najdi sever podle Slunce/.test(d.body.textContent), akce: typeof window.globus.akce.tiskProchazky };
+      });
+      ocekavej(prochazka.ukoly === 10 && prochazka.sever && prochazka.akce === 'function', `zeměpisná procházka (${JSON.stringify(prochazka)})`);
       // Domino vlajek: 14 kostek, každá vlajka patří ke jménu na jiné kostce (uzavřený kruh).
       const domino = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
