@@ -488,7 +488,6 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Výpravy:** zastávka v novém státě dá razítko do pasu a ukáže „💡 Věděl jsi?“; nová výprava Livingstone napříč Afrikou.
 - **Pro přehled:** Seznam států (filtr světadílů, řazení podle abecedy, velikosti a lidí), album vlajek podle barev,
   obrázek „Moje objevené státy“, mapa mistrů světa ve fotbale, svátky do kalendáře (.ics) a u hymny jméno a autoři.
-
 - **Na mapě a v kartách:** podržením prstu (nebo pravým tlačítkem) „📌 Co je tady?“, dvojklik na stát ho přiblíží celý,
   legenda jde sbalit i přečíst nahlas, karty měst a obcí mají nadmořskou výšku, karta státu zásuvku (redukce ano/ne),
   Kde jsem? a Můj domov graf délky dne během roku; tematické mapy Kde se mění čas a Ve kterém sportu jsou slavní.
