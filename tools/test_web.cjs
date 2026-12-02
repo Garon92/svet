@@ -2069,6 +2069,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     }, stredPred);
     ocekavej(kresba.car === 1 && kresba.prvku === 1 && kresba.stoji && kresba.poZpet === 0 && kresba.hotovo, `kreslení: čára se uloží, glóbus stojí, zpět a hotovo (${JSON.stringify(kresba)})`);
+    // Razítko: vybrat lva, klepnout do glóbu – otiskne se (zdroj kresba-razitka), Zpět ho zase smaže.
+    await objevuj('Kreslení po glóbu');
+    await page.waitForSelector('.kresleni-panel .kresleni-razitko', { timeout: 30_000 });
+    await page.click('.kresleni-panel .kresleni-razitko[aria-label="razítko lev"]');
+    {
+      const box = await page.locator('.maplibregl-canvas').boundingBox();
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    }
+    const razitko = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const v = { ulozeno: JSON.parse(localStorage.getItem('globus-kresby') || '[]').filter((c) => c.razitko === '🦁').length, prvku: (await m.getSource('kresba-razitka').getData()).features.length, obrazek: m.hasImage('razitko-1f981') };
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Zpět/.test(b.textContent)).click();
+      v.poZpet = (await m.getSource('kresba-razitka').getData()).features.length;
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Hotovo/.test(b.textContent)).click();
+      return v;
+    });
+    ocekavej(razitko.ulozeno === 1 && razitko.prvku === 1 && razitko.obrazek && razitko.poZpet === 0, `kreslení: razítko se otiskne a jde vrátit (${JSON.stringify(razitko)})`);
 
     await objevuj('Města ve 3D');
     await page.waitForFunction(() => document.querySelectorAll('#info:not([hidden]) .stitky .stitek').length === 7, null, { timeout: 30_000 });

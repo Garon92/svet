@@ -1,9 +1,13 @@
 // Kreslení po glóbu: prstem nebo myší (trasa výletu, zakroužkovat moře…). Čáry se drží místa na Zemi, glóbus se
 // během kreslení nehýbe. Kresby si pamatuje prohlížeč (jen v tomhle zařízení); jdou smazat a vrátit o krok.
-import { h } from './dom.js?v=9cd7c49d';
+import { h } from './dom.js?v=43bb6658';
 
 const KLIC = 'globus-kresby';
 const BARVY = [['#ff4d4d', 'červená'], ['#ffd54a', 'žlutá'], ['#4fb3ff', 'modrá'], ['#5be37d', 'zelená'], ['#ffffff', 'bílá'], ['#b06bff', 'fialová']];
+// Razítka (E093): klepnutí na glóbus položí obrázek. Emoji se kreslí do obrázku mapy – písmo mapy emoji neumí.
+const RAZITKA = [['🦁', 'lev'], ['🐘', 'slon'], ['🐧', 'tučňák'], ['🐳', 'velryba'], ['🦒', 'žirafa'], ['🏰', 'hrad'], ['🏠', 'domov'],
+  ['⭐', 'hvězda'], ['❤️', 'srdce'], ['✈️', 'letadlo'], ['⛵', 'loďka'], ['🌋', 'sopka']];
+const idRazitka = (e) => `razitko-${[...e].map((c) => c.codePointAt(0).toString(16)).join('-')}`;
 
 function nacti() {
   try { return JSON.parse(localStorage.getItem(KLIC) || '[]'); } catch { return []; }
@@ -15,6 +19,7 @@ class Kresleni {
     this.zobrazStav = zobrazStav;
     this.cary = nacti();
     this.barva = BARVY[0][0];
+    this.razitko = null;
     this.aktivni = false;
     this.panel = null;
     this.pridejVrstvy();
@@ -27,16 +32,44 @@ class Kresleni {
       id: 'kresba', type: 'line', source: 'kresba', layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': ['get', 'barva'], 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 3, 8, 5], 'line-opacity': 0.95 },
     });
+    for (const [e] of RAZITKA) this.obrazek(e);
+    this.map.addSource('kresba-razitka', { type: 'geojson', data: this.dataRazitek() });
+    this.map.addLayer({
+      id: 'kresba-razitka', type: 'symbol', source: 'kresba-razitka',
+      layout: { 'icon-image': ['get', 'ikona'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.8, 8, 1.25], 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+    });
+  }
+
+  obrazek(e) {
+    const id = idRazitka(e);
+    if (this.map.hasImage(id)) return;
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.font = '48px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(e, 32, 36);
+    this.map.addImage(id, g.getImageData(0, 0, 64, 64), { pixelRatio: 2 });
+  }
+
+  dataRazitek() {
+    return {
+      type: 'FeatureCollection',
+      features: this.cary.filter((c) => c.razitko && c.bod).map((c) => ({ type: 'Feature', properties: { ikona: idRazitka(c.razitko) }, geometry: { type: 'Point', coordinates: c.bod } })),
+    };
   }
 
   data(rozkreslena = null) {
     const cary = rozkreslena ? [...this.cary, rozkreslena] : this.cary;
-    return { type: 'FeatureCollection', features: cary.filter((c) => c.body.length > 1).map((c) => ({ type: 'Feature', properties: { barva: c.barva }, geometry: { type: 'LineString', coordinates: c.body } })) };
+    return { type: 'FeatureCollection', features: cary.filter((c) => c.body?.length > 1).map((c) => ({ type: 'Feature', properties: { barva: c.barva }, geometry: { type: 'LineString', coordinates: c.body } })) };
   }
 
   uloz() {
     try { localStorage.setItem(KLIC, JSON.stringify(this.cary.slice(-200))); } catch { /* soukromé okno nebo plné úložiště */ }
     this.map.getSource('kresba')?.setData(this.data());
+    this.map.getSource('kresba-razitka')?.setData(this.dataRazitek());
   }
 
   zapni() {
@@ -57,6 +90,11 @@ class Kresleni {
       e.preventDefault();
       try { kontejner.setPointerCapture(e.pointerId); } catch { /* nic */ }
       const p = bod(e);
+      if (this.razitko) {
+        this.cary.push({ razitko: this.razitko, bod: m.unproject(p).toArray().map((x) => Math.round(x * 1e4) / 1e4) });
+        this.uloz();
+        return;
+      }
       posledni = p;
       cara = { barva: this.barva, body: [m.unproject(p).toArray()] };
     };
@@ -100,15 +138,26 @@ class Kresleni {
 
   ukazPanel() {
     this.panel?.remove();
+    // Barvy a razítka jsou jedna skupina – vybrané je vždy jen jedno (barva = kreslí se čára, razítko = klepnutí ho položí).
+    const oznac = (tl) => { for (const x of this.panel.querySelectorAll('.kresleni-barva, .kresleni-razitko')) x.setAttribute('aria-checked', String(x === tl)); };
     const barvy = h('div', { class: 'kresleni-barvy', role: 'radiogroup', 'aria-label': 'Barva' }, ...BARVY.map(([b, nazev]) => h('button', {
-      type: 'button', class: 'kresleni-barva', role: 'radio', 'aria-label': nazev, 'aria-checked': String(b === this.barva), style: `background:${b}`,
+      type: 'button', class: 'kresleni-barva', role: 'radio', 'aria-label': nazev, 'aria-checked': String(!this.razitko && b === this.barva), style: `background:${b}`,
       onclick: (e) => {
         this.barva = b;
-        for (const x of barvy.children) x.setAttribute('aria-checked', String(x === e.currentTarget));
+        this.razitko = null;
+        oznac(e.currentTarget);
       },
     })));
+    const razitka = h('div', { class: 'kresleni-razitka', role: 'radiogroup', 'aria-label': 'Razítka' }, ...RAZITKA.map(([r, nazev]) => h('button', {
+      type: 'button', class: 'kresleni-razitko', role: 'radio', 'aria-label': `razítko ${nazev}`, 'aria-checked': String(this.razitko === r),
+      onclick: (e) => {
+        this.razitko = r;
+        oznac(e.currentTarget);
+        this.zobrazStav?.(`${r} Klepni na glóbus a razítko se tam otiskne.`, 3500);
+      },
+    }, r)));
     this.panel = h('section', { class: 'panel kresleni-panel', 'aria-label': 'Kreslení' },
-      h('strong', {}, '✏️ Kreslení'), barvy,
+      h('strong', {}, '✏️ Kreslení'), barvy, razitka,
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.cary.pop(); this.uloz(); } }, '↩ Zpět'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.cary = []; this.uloz(); } }, '🗑 Smazat vše'),
       h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => this.vypni() }, '✓ Hotovo'));

@@ -1682,6 +1682,9 @@ body.kresli .maplibregl-canvas-container, body.kresli .maplibregl-canvas { curso
 .kresleni-barvy { display: flex; gap: 6px; }
 .kresleni-barva { width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.4); padding: 0; }
 .kresleni-barva[aria-checked="true"] { outline: 3px solid var(--zluta); outline-offset: 2px; }
+.kresleni-razitka { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; }
+.kresleni-razitko { width: 38px; height: 38px; padding: 0; border-radius: 10px; border: 2px solid transparent; background: var(--panel-svetly); font-size: 22px; line-height: 1; cursor: pointer; }
+.kresleni-razitko[aria-checked="true"] { border-color: var(--zluta); background: rgba(255, 213, 74, 0.18); }
 /* Dřív a dnes (assets/drive-dnes.js). */
 .drive-dnes-ovladani { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; margin: 8px 0; font-weight: 700; }
 .drive-dnes-ovladani input { width: 100%; accent-color: var(--zluta); }
