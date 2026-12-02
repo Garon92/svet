@@ -1785,6 +1785,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Historické země (H083): tři země, dohromady rozloha Česka, každá blízko oficiální rozloze (hranice po obcích).
+    {
+      const z = Object.fromEntries(JSON.parse(fs.readFileSync('data/cesko_zeme.json', 'utf8')).features.filter((f) => f.properties.km2).map((f) => [f.properties.id, f.properties.km2]));
+      const oficialne = { cechy: 52065, morava: 22349, slezsko: 4450 };
+      const spatne = Object.entries(oficialne).filter(([id, km2]) => !(Math.abs((z[id] || 0) - km2) / km2 < 0.1)).map(([id]) => `${id} ${z[id]}`);
+      ocekavej(Object.keys(z).length === 3 && !spatne.length, `historické země: rozlohy (${spatne.join(', ')})`);
+    }
     // Okresy (H005): 76 okresů a Praha, každý s kódem staré SPZ a písmenem kraje; dohromady rozloha Česka.
     {
       const o = JSON.parse(fs.readFileSync('data/cesko_okresy.json', 'utf8')).features.filter((f) => f.properties.km2);
@@ -5665,6 +5672,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(okresKlik === 'ok' && /^(Okres|Hlavní město)$/.test(okres.nadtitul || '') && /Stará SPZ/.test(okres.text) && /Dnešní SPZ/.test(okres.text),
         `okresy: karta okresu se SPZ (${okresKlik}, ${JSON.stringify(okres)})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Okresy"]')?.click(); });
+      // Historické země (H083): klepnutí na název země otevře její kartu se znakem.
+      await page.evaluate(() => window.globus.akce.zeme());
+      await cekejNaData(page, 'zeme', 6, 30_000);
+      await cekejNaKlid(page);
+      const zemeKlik = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['zeme-popisky'] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return f.properties.n;
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná země na obrazovce');
+      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Historická země', null, { timeout: 30_000 }).catch(() => {});
+      const zeme = await page.evaluate(() => ({ nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '', fakta: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
+      ocekavej(/^(Čechy|Morava|Slezsko)$/.test(zemeKlik) && zeme.nazev.includes(zemeKlik) && /Znak/.test(zeme.fakta) && /% Česka/.test(zeme.fakta),
+        `historické země: karta země (${zemeKlik}, ${JSON.stringify(zeme)})`);
+      await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Morava"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);
