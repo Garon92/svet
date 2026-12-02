@@ -4309,14 +4309,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const puvodni = localStorage.getItem('globus-sezona');
         const ml = await import('/assets/vendor/maplibre-gl/maplibre-gl.mjs');
         const mk = m.spustSane({ map: window.globus.map, maplibregl: ml, vynutit: true });
-        const r = { je: !!document.querySelector('.sane-soby'), advent: m.jeAdvent(new Date(2026, 11, 24)) && !m.jeAdvent(new Date(2026, 6, 1)) };
+        const r = { je: !!document.querySelector('.sane-soby'), advent: m.jeAdvent(new Date(2026, 11, 24)) && !m.jeAdvent(new Date(2026, 6, 1)),
+          hoste: [m.hostSezony(new Date(2027, 2, 28)), m.hostSezony(new Date(2027, 1, 8)), m.hostSezony(new Date(2027, 6, 1))].join() };
         m.nastavVyzdobu(false);
         r.pryc = !document.querySelector('.sane-soby');
         if (puvodni === null) localStorage.removeItem('globus-sezona'); else localStorage.setItem('globus-sezona', puvodni);
         mk?.remove();
         return r;
       });
-      ocekavej(sane.je && sane.pryc && sane.advent, `sáně se soby (${JSON.stringify(sane)})`);
+      ocekavej(sane.je && sane.pryc && sane.advent && sane.hoste === 'velikonoce,masopust,', `sáně se soby a sezónní hosté (${JSON.stringify(sane)})`);
       // Malý stát v kartě proti Praze (Vatikán) a síla zemětřesení po dětsku.
       await page.evaluate(() => window.globus.ukazStat('VAT'));
       await cekejNa(page, 'Vatikán proti Praze', () => /menší než Praha/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 20_000);
