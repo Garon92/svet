@@ -7644,6 +7644,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'symbol v kartě', () => /Symbol\s*🦅 orel ve státním znaku/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'sport v kartě', () => /Ve sportu\s*⛷️ sjezdové lyžování/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'Věděl jsi? v kartě', () => /Věděl jsi\?\s*💡 Ve Vídni je nejstarší zoo/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      // Krátká historie (G023): v kartě Rakouska řádek o Habsburcích; každý evropský stát má aspoň tři věty.
+      await cekejNa(page, 'krátká historie v kartě', () => /Krátká historie\s*Rakousku přes 600 let vládl rod Habsburků/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      const historieStatu = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { HISTORIE_STATU } = await import(`/assets/historie-statu.js?v=${v}`);
+        const info = await fetch(`data/staty_info.json?v=${v}`).then((r) => r.json());
+        const evropa = Object.entries(info).filter(([, s]) => s.stat && s.kont === 'evropa').map(([k]) => k);
+        return { evropa: evropa.length, bez: evropa.filter((k) => !HISTORIE_STATU[k]), kratke: Object.keys(HISTORIE_STATU).filter((k) => (HISTORIE_STATU[k].match(/[.!?](\s|$)/g) || []).length < 3) };
+      });
+      ocekavej(historieStatu.evropa >= 44 && !historieStatu.bez.length && !historieStatu.kratke.length, `krátká historie států (${JSON.stringify(historieStatu)})`);
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Výška Slunce: v poledne UTC na rovníku v nultém poledníku v březnu skoro 90°, o půlnoci pod obzorem.
       const slunce = await page.evaluate(async () => {
