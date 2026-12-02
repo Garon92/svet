@@ -3138,6 +3138,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { bom: t.charCodeAt(0) === 0xfeff, radku: radky.length, hlava: radky[0], posledni: radky.at(-1), tlacitko: !!document.querySelector('#pas .rodice-csv') };
       });
       ocekavej(csv.bom && csv.radku === 31 && /^Datum;Minuty;/.test(csv.hlava) && csv.posledni === '2. 12. 2026;12;8;6;75;2;1' && csv.tlacitko, `přehled do CSV (${JSON.stringify(csv)})`);
+      // Diplom za 30 dní (J100): jméno, šest políček se souhrnem, úspěšnost a období.
+      const diplom = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/rodice-nastroje.js?v=${v}`);
+        const html = m.htmlDiplomuMesice({ '2026-12-02': { minuty: 12, otazky: 8, spravne: 6, staty: 2, lekce: 1 }, '2026-11-20': { minuty: 5 } }, 'Toník', new Date(2026, 11, 2));
+        return { jmeno: html.includes('Toník'), poli: (html.match(/class="pol"/g) || []).length, uspesnost: html.includes('75 %'), dni: /<b>2<\/b><small>dní s glóbem/.test(html),
+          minuty: /<b>17<\/b><small>minut/.test(html), od: html.includes('3. 11. 2026'), tlacitko: !!document.querySelector('#pas .rodice-diplom') };
+      });
+      ocekavej(Object.values(diplom).every(Boolean) && diplom.poli === 6, `diplom za 30 dní (${JSON.stringify(diplom)})`);
       ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text) && /Francie/.test(prehled.text) && /Itálie/.test(prehled.text), `týdenní přehled i s novými státy (${JSON.stringify(prehled)})`);
 
       // Skrytá témata: zemětřesení zmizí z Objevuj; projektor.
@@ -4131,9 +4140,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const sel = document.getElementById('tema-vyber');
         const bez = [];
         for (const o of [...sel.options].map((x) => x.value)) {
+          const leg = document.getElementById('legenda-tema');
+          const predtim = leg.firstElementChild;
           sel.value = o;
           sel.dispatchEvent(new Event('change'));
           await new Promise((ok) => setTimeout(ok, 250));
+          // Mapy s daty (podnebí, jízda…) se na pomalém stroji načítají déle – počkat na novou legendu (nejvýš 6 s).
+          for (let i = 0; i < 46 && o !== 'zadne' && (leg.firstElementChild === predtim || !leg.querySelectorAll('.legenda-trida').length); i += 1) {
+            await new Promise((ok) => setTimeout(ok, 125));
+          }
           if (o !== 'zadne' && !document.querySelectorAll('#legenda-tema .legenda-trida').length) bez.push(o);
         }
         sel.value = 'zadne';

@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=dddcd96f';
-import { mluv } from './hlas.js?v=dddcd96f';
+import { h } from './dom.js?v=f45a29c4';
+import { mluv } from './hlas.js?v=f45a29c4';
 import {
-  IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
+  IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=dddcd96f';
+} from './rodice-zaklad.js?v=f45a29c4';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -139,6 +139,31 @@ export function csvAktivity(a = aktivita(), dni = 30, od = new Date()) {
   }
   return `\ufeff${radky.join('\r\n')}\r\n`;
 }
+// Diplom za posledních 30 dní (J100): souhrn z aktivity – dny s glóbem, minuty, otázky, úspěšnost, nové státy, lekce.
+export function htmlDiplomuMesice(a = aktivita(), jmeno = '', od = new Date(), dni = 30) {
+  const s = { minuty: 0, otazky: 0, spravne: 0, staty: 0, lekce: 0, aktivni: 0 };
+  for (let i = 0; i < dni; i += 1) {
+    const x = a[dnesKlic(new Date(od.getFullYear(), od.getMonth(), od.getDate() - i))] || {};
+    for (const k of ['minuty', 'otazky', 'spravne', 'staty', 'lekce']) s[k] += x[k] || 0;
+    if (x.minuty || x.otazky) s.aktivni += 1;
+  }
+  const zacatek = new Date(od.getFullYear(), od.getMonth(), od.getDate() - dni + 1).toLocaleDateString('cs-CZ');
+  const uspesnost = s.otazky ? `${Math.round((100 * s.spravne) / s.otazky)} %` : '–';
+  const pochvala = s.aktivni >= 15 ? 'Skvělá pravidelnost – objevuješ svět skoro každý den!'
+    : s.aktivni >= 6 ? 'Pěkná práce – svět je zase o kus bližší!' : 'Dobrý začátek – svět čeká na další objevy!';
+  const pole = (ikona, cislo, popis) => `<div class="pol"><span>${ikona}</span><b>${esc(String(cislo))}</b><small>${esc(popis)}</small></div>`;
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Diplom za 30 dní</title><style>
+@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#1a1a1a}
+.ram{border:7px double #4a8ac8;border-radius:8mm;padding:14mm 12mm;text-align:center;min-height:230mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4mm}
+h1{font-size:44px;margin:0;color:#1c5d99}.mala{font-size:17px;margin:0;color:#555}.jmeno{font-size:30px;font-weight:700;margin:0;min-height:12mm;border-bottom:1.5px solid #999;width:70%;align-self:center}
+.mrizka{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:4mm 0}.pol{border:1.5px solid #c9d8ea;border-radius:4mm;padding:3mm;display:flex;flex-direction:column;align-items:center;gap:1mm}
+.pol span{font-size:26px}.pol b{font-size:26px}.pol small{font-size:13px;color:#555}.pochvala{font-size:19px;font-weight:600;margin:2mm 0 0}.pata{font-size:13px;color:#777;margin-top:6mm}
+</style></head><body><div class="ram"><p style="font-size:60px;margin:0">🏅</p><h1>Diplom</h1><p class="mala">získává</p><p class="jmeno">${esc(jmeno)}</p>
+<p class="mala">za objevování světa od ${esc(zacatek)} do ${esc(od.toLocaleDateString('cs-CZ'))}</p>
+<div class="mrizka">${pole('📅', s.aktivni, 'dní s glóbem')}${pole('⏱️', s.minuty, 'minut objevování')}${pole('❓', s.otazky, 'otázek v kvízech')}${pole('✅', uspesnost, 'odpovědí správně')}${pole('🌍', s.staty, 'nových států')}${pole('🎓', s.lekce, 'lekcí ve Škole')}</div>
+<p class="pochvala">${esc(pochvala)}</p><p class="pata">Glóbus – atlas světa česky</p></div></body></html>`;
+}
+
 function stahniCsv() {
   const url = URL.createObjectURL(new Blob([csvAktivity()], { type: 'text/csv;charset=utf-8' }));
   const a = h('a', { href: url, download: `globus-prehled-${dnesKlic(new Date())}.csv` });
@@ -173,7 +198,8 @@ export function sekceTyden(info = {}) {
       h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
-    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: stahniCsv }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)')));
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: stahniCsv }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=f45a29c4').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
