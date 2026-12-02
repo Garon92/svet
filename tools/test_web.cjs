@@ -4571,6 +4571,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
+      // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);
+      await page.evaluate(() => document.querySelector('#info .karta-stavba button').click());
+      await cekejNa(page, 'karta Eiffelovy věže', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Slavná stavba'
+        && /Eiffelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
+      await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Slavné stavby"]')?.click());
 
       // Vesmírná okna.
       for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
