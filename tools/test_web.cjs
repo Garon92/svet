@@ -2195,6 +2195,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(radio.radku > 0 && radio.okoli > 0 && radio.hraje === 'hraje' && radio.radek && radio.prehravac && radio.kruh, `rádia: karta místa, ▶ hraje, přehrávač a kroužek na mapě (${JSON.stringify(radio)})`);
     ocekavej(radio.pauza === 'pauza' && radio.konec === 'stop' && radio.skryty, `rádia: pauza a vypnutí (${JSON.stringify(radio)})`);
+    // Nefunkční rádio (A044): zapamatuje se na týden podle id stanice; nové načtení dat ho označí, přehrání ho zase smaže.
+    const nevysila = await page.evaluate(async () => {
+      const R = window.globus.radia;
+      const id = R.idStanice(0);
+      localStorage.setItem('globus-radia-nefunkcni', JSON.stringify({ [id]: Date.now(), stara: Date.now() - 8 * 24 * 3600 * 1000 }));
+      const kopie = Object.create(Object.getPrototypeOf(R));
+      Object.assign(kopie, { data: null, podleMista: new Map(), nefunguje: new Set() });
+      kopie.nastavData(R.data);
+      const v = { oznaceno: kopie.nefunguje.has(0), pocet: kopie.nefunguje.size };
+      localStorage.removeItem('globus-radia-nefunkcni');
+      return v;
+    });
+    ocekavej(nevysila.oznaceno && nevysila.pocet === 1, `rádia: nefunkční stanice se pamatuje týden (${JSON.stringify(nevysila)})`);
     // ♥ Oblíbená rádia: 🤍 v kartě přidá, karta pak ukáže „❤️ Moje rádia“ (klepnutí pustí), ❤️ v přehrávači odebere.
     const oblibena = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));

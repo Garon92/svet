@@ -2,7 +2,7 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=d805ec0e';
+import { h } from './dom.js?v=60d86ee6';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -15,6 +15,18 @@ const ctiOblibena = () => {
   } catch { return []; }
 };
 const ulozOblibena = (x) => { try { localStorage.setItem(KLIC_OBLIBENA, JSON.stringify(x.slice(0, 30))); } catch { /* plné úložiště */ } };
+
+// Rádia, která nevysílala (A044): pamatují se týden (podle id stanice) – v seznamu jsou přeškrtnutá, náhodné rádio je
+// vynechá; když stanice zase začne hrát, ze seznamu zmizí. Je to jen paměť tohoto zařízení, ne údaj dítěte.
+const KLIC_NEFUNKCNI = 'globus-radia-nefunkcni';
+const TYDEN = 7 * 24 * 3600 * 1000;
+const nefunkcni = () => { try { return JSON.parse(localStorage.getItem(KLIC_NEFUNKCNI) || '{}'); } catch { return {}; } };
+function zapisNefunkcni(id, ano) {
+  const d = nefunkcni();
+  for (const [k, t] of Object.entries(d)) if (Date.now() - t > TYDEN) delete d[k];
+  if (ano) d[id] = Date.now(); else delete d[id];
+  try { localStorage.setItem(KLIC_NEFUNKCNI, JSON.stringify(d)); } catch { /* plné úložiště */ }
+}
 
 const pocetRadii = (n) => `${n} ${n === 1 ? 'rádio' : n < 5 ? 'rádia' : 'rádií'}`;
 
@@ -50,6 +62,9 @@ export class Radia {
       this.podleMista.get(s[0]).push(i);
       this.podleId.set(s[5] || s[2], i);
     });
+    // Stanice, které v posledním týdnu nevysílaly (A044).
+    const nevysilaly = nefunkcni();
+    d.stanice.forEach((s, i) => { const t = nevysilaly[s[5] || s[2]]; if (t && Date.now() - t < TYDEN) this.nefunguje.add(i); });
   }
 
   // ------------------------------------------------------------ oblíbená rádia (♥)
@@ -166,7 +181,7 @@ export class Radia {
     if (!this.audio) {
       this.audio = new Audio();
       this.audio.preload = 'none';
-      this.audio.addEventListener('playing', () => this.nastavStav('hraje'));
+      this.audio.addEventListener('playing', () => { this.nastavStav('hraje'); if (this.ted != null) zapisNefunkcni(this.idStanice(this.ted), false); });
       this.audio.addEventListener('waiting', () => { if (this.stav === 'hraje') this.nastavStav('nacita'); });
       this.audio.addEventListener('error', () => { if (this.audio.getAttribute('src')) this.chyba(); });
     }
@@ -230,6 +245,7 @@ export class Radia {
     }
     if (this.ted !== i) return;
     this.nefunguje.add(i);
+    if (navigator.onLine !== false) zapisNefunkcni(this.idStanice(i), true);
     this.odpoj();
     this.nastavStav('pauza');
     this.api.zobrazStav(navigator.onLine === false ? '📴 Rádia potřebují internet.' : `📻 ${s.nazev} teď nevysílá – zkus jiné rádio.`, 4500);
