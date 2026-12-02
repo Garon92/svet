@@ -1,9 +1,17 @@
 // Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
 // a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
-import { h } from './dom.js?v=45d68b05';
+import { mluv, ctiNahlas } from './hlas.js?v=2284c8ff';
+import { h } from './dom.js?v=2284c8ff';
 
 const KLIC = 'globus-avatar';
 export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];
+// Jména postaviček (E097) – pro čtečku a pro předškoláky, kterým se jméno po výběru přečte.
+const JMENA = { '🧒': 'dítě', '👧': 'holka', '👦': 'kluk', '🧑‍🚀': 'kosmonaut', '🦊': 'liška', '🐻': 'medvěd', '🐼': 'panda', '🦁': 'lev', '🐸': 'žába',
+  '🦄': 'jednorožec', '🐧': 'tučňák', '🚀': 'raketa', '🤠': 'kovboj', '🧙': 'kouzelník', '🦸': 'superhrdina', '🧑‍✈️': 'pilot', '🐲': 'drak', '👑': 'král cestovatelů' };
+const vyberIkonu = (avatar, ik) => {
+  avatar.zmenIkonu(ik);
+  if (ctiNahlas() || document.body.classList.contains('predskolak')) mluv(`Tvůj cestovatel je ${JMENA[ik] || 'postavička'}.`, { docasne: true });
+};
 // Odměny za objevené státy (razítka v pasu): další postavičky se odemknou po 10, 25, 50… státech.
 export const ODMENY = [[10, '🤠', 'Kovboj'], [25, '🧙', 'Kouzelník'], [50, '🦸', 'Superhrdina'], [75, '🧑‍✈️', 'Pilot'], [100, '🐲', 'Drak'], [150, '👑', 'Král cestovatelů']];
 export const nastaveni = () => { try { return { ikona: '🧒', zap: false, ...JSON.parse(localStorage.getItem(KLIC) || '{}') }; } catch { return { ikona: '🧒', zap: false }; } };
@@ -86,13 +94,14 @@ export function otevriVyber({ avatar, onZap, objeveno = 0 }) {
       h('div', { class: 'nastroj-obsah' },
         h('div', { class: 'avatar-ikony', role: 'radiogroup', 'aria-label': 'Postavička' }, ...IKONY.map((ik) => h('button', {
           type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik),
-          onclick: () => { avatar.zmenIkonu(ik); vykresli(); },
+          'aria-label': JMENA[ik] || ik, title: JMENA[ik] || '',
+          onclick: () => { vyberIkonu(avatar, ik); vykresli(); },
         }, ik))),
         h('h3', { class: 'avatar-odmeny-nadpis' }, `🏅 Za objevené státy (máš ${objeveno})`),
         h('div', { class: 'avatar-ikony avatar-odmeny' }, ...ODMENY.map(([pocet, ik, nazev]) => (objeveno >= pocet
           ? h('button', {
-            type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik), title: nazev,
-            onclick: () => { avatar.zmenIkonu(ik); vykresli(); },
+            type: 'button', role: 'radio', class: `avatar-ikona${n.ikona === ik ? ' vybrana' : ''}`, 'aria-checked': String(n.ikona === ik), title: nazev, 'aria-label': nazev,
+            onclick: () => { vyberIkonu(avatar, ik); vykresli(); },
           }, ik)
           : h('span', { class: 'avatar-ikona zamcena', title: `${nazev} – odemkne se za ${pocet} objevených států` }, h('span', { 'aria-hidden': 'true' }, '🔒'), h('small', {}, String(pocet)))))),
         h('label', { class: 'napoveda-prepinac' },

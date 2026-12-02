@@ -5549,6 +5549,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(odmeny.odemcene === odmeny.cekam && odmeny.odemcene + odmeny.zamcene === 6, `cestovatel: odměny za objevené státy (${JSON.stringify(odmeny)})`);
       await page.evaluate(() => {
+        if ([...document.querySelectorAll('#avatar-vyber .avatar-ikona')].find((b) => b.textContent === '🦊')?.getAttribute('aria-label') !== 'liška') throw new Error('postavička bez jména pro čtečku');
         [...document.querySelectorAll('#avatar-vyber .avatar-ikona')].find((b) => b.textContent === '🦊').click();
         document.querySelector('#avatar-vyber input[type=checkbox]').click();
       });

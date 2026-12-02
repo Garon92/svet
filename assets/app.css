@@ -2087,6 +2087,9 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .avatar-ikony { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .avatar-ikona { font-size: 30px; width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--cara); background: var(--panel-svetly); cursor: pointer; }
 .avatar-ikona.vybrana { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); }
+/* Předškoláci (E097): velké postavičky, ať se dají snadno trefit a dobře je vidět. */
+body.predskolak .avatar-ikona { width: 76px; height: 76px; font-size: 46px; border-radius: 18px; }
+body.predskolak .avatar-ikony { gap: 12px; }
 
 /* ------------------------------------------------------------------ třetí stovka: kvízy a hry 3 (dávka 17) */
 .kvizy3-otazka { font-size: calc(19px * var(--pismo)); font-weight: 700; line-height: 1.45; margin: 6px 0 10px; }
