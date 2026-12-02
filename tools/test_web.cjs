@@ -3312,6 +3312,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       for (const v of VOLBY) await prepni(v);
       const po = await page.evaluate(() => [...document.body.classList].filter((t) => t.startsWith('p-')).length);
       ocekavej(tridy === 4 && po === 0, `přepínače přístupnosti (zapnuto ${tridy}, po vypnutí ${po})`);
+      // Čtečka obrazovky: každé viditelné tlačítko a odkaz má jméno (text, aria-label nebo title) – v Objevuj i v nápovědě.
+      const bezJmena = async () => page.evaluate(() => {
+        const out = [];
+        for (const el of document.querySelectorAll('button, [role="button"], a[href]')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+          const text = (el.textContent || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}×✕✓▶◀▲▼⏸⏹↺＋−+]/gu, '').trim();
+          if (!(el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('aria-labelledby') || /[\p{L}\p{N}]/u.test(text))) out.push(el.outerHTML.slice(0, 120));
+        }
+        return out;
+      });
+      const nepojmenovana = [...await bezJmena()];
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('objevuj-tlacitko').click(); });
+      await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
+      nepojmenovana.push(...await bezJmena());
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+      ocekavej(nepojmenovana.length === 0, `každé tlačítko má jméno pro čtečku (${nepojmenovana.slice(0, 3).join(' | ')})`);
       // Rychlá předvolba „Zrak“: kontrast a velká tlačítka jedním klepnutím (a zase vypnout).
       await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
       await page.waitForSelector('dialog#napoveda[open] .napoveda-predvolby button', { timeout: 30_000 });
