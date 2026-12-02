@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=0cc72eca';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=0cc72eca';
-import { oslava, zvuk } from './efekty.js?v=0cc72eca';
+import { h, listovaniPrstem } from './dom.js?v=a80df2cc';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a80df2cc';
+import { oslava, zvuk } from './efekty.js?v=a80df2cc';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -43,6 +43,23 @@ export const LEKCE = [
       ['Jakou barvu mají na mapě lesy?', 'zelenou', 'bílou', 'modrou'],
       ['Kde je na mapě bílá barva?', 'kde je sníh a led', 'kde je moře', 'kde je město'],
       ['Jak se jmenuje velká poušť v Africe?', 'Sahara', 'Amazonie', 'Grónsko'],
+    ],
+  },
+  {
+    id: 'zvirata-domov', ikona: '🦘', nazev: 'Zvířata a kde žijí', trida: 'předškoláci',
+    zastavky: [
+      { nadpis: '🦘 Klokan v Austrálii', pohled: { center: [134, -25], zoom: 3.3 }, text: 'Klokani žijí jen v Austrálii. Skáčou po zadních nohách a mládě nosí v kapse na břiše.' },
+      { nadpis: '🦁 Lev v Africe', pohled: { center: [35, -2], zoom: 3.6 }, text: 'Lvi žijí v Africe na savaně – v trávě, kde rostou jen sem tam stromy. Lvice spolu loví a lev hlídá rodinu.' },
+      { nadpis: '🐼 Panda v Číně', pohled: { center: [103, 31], zoom: 4 }, text: 'Panda velká žije v horských bambusových lesích v Číně. Celý den skoro jen jí bambus.' },
+      { nadpis: '🐻‍❄️ Lední medvěd na severu', pohled: { center: [-40, 75], zoom: 2.6 }, text: 'Lední medvěd žije daleko na severu, kde je led a sníh. Je výborný plavec a loví tuleně.' },
+      { nadpis: '🐧 Tučňák na jihu', pohled: { center: [0, -78], zoom: 2.2 }, text: 'Tučňáci žijí hlavně na jihu, třeba v Antarktidě. Neumějí létat, ale skvěle plavou. Lední medvěd a tučňák se nikdy nepotkají – každý žije na jiném konci Země.' },
+      { nadpis: '🦌 Jelen u nás v Česku', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'A kdo žije u nás? V českých lesích jelen, srnka, liška, ježek nebo sova.' },
+    ],
+    otazky: [
+      ['Kde žijí klokani?', 'v Austrálii', 'v Africe', 'v Česku'],
+      ['Co jí panda?', 'bambus', 'ryby', 'trávu'],
+      ['Kde žije lední medvěd?', 'na severu, kde je led', 'v poušti', 'v pralese'],
+      ['Které zvíře žije v českém lese?', 'jelen', 'klokan', 'tučňák'],
     ],
   },
   {
@@ -1074,7 +1091,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=0cc72eca'), import('./rodice-zaklad.js?v=0cc72eca')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a80df2cc'), import('./rodice-zaklad.js?v=a80df2cc')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
