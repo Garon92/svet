@@ -640,6 +640,19 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Bezpečnost a spolehlivost:** Content Security Policy (skripty jen z webu), radar stahuje jen ukázaný snímek
   (RainViewer pustí nejvýš 500 dlaždic za minutu), test tisku přes PDF u 130 listů, test ovládání klávesnicí
   a `tools/test_vse.sh` na celý test lokálně.
+- **Kvízy a sbírky:** v pasu 17 nálepek za hvězdy z kvízů (od tučňáka po Zlatý glóbus), výzva kamarádovi i s časem
+  (při stejných bodech vyhraje rychlejší), rychlý kvíz Doplul bys tam lodí?, Hrady a zámky podle fotky podle věku
+  (40, 80 nebo 150 hradů), v kvízu Hymny jen 20sekundová ukázka a diplom cestovatele ve čtyřech motivech.
+- **Minulost a pravěk:** Mapy minulosti mají 20 let (nově rok 1, 1000, 1212, 1453, 1600, 1750, 1848 a 1900) a v každé
+  době oranžový obrys dnešního Česka; Pravěká Země umí sama přehrát pohyb pevnin od Pangey po dnešek.
+- **Příroda a vesmír:** u sopek kdy naposledy soptily, u 26 slavných hor první výstup (Everest 1953, Mont Blanc 1786…),
+  v kartě národního parku kdo v něm žije, u Slunce dnešní snímky sondy SDO a nové okno Příští starty raket s odpočtem.
+- **Památky UNESCO:** doplněno 78 památek, které chyběly (olomoucký Sloup Nejsvětější Trojice, opera v Sydney, Dolomity,
+  Florencie…); karta české památky nabídne výpravu po všech českých památkách UNESCO.
+- **Drobnosti:** Jazykové rodiny s 🔊 pozdravy v příbuzných jazycích, měření ukáže i odhad po silnici, fotka po odpovědi
+  má odkaz na Wikipedii a Pro rodiče nabídne tři ještě nevyzkoušené aktivity.
+- **Oprava fotek:** Wikimedia vydává náhledy jen ve standardních šířkách (330, 500, 960 px…), takže fotky v kartách
+  vrstev a ve fotokvízech se nenačítaly – teď jdou všechny přes jednu funkci a test hlídá, že jiná šířka v kódu není.
 
 ## Mapy ke stažení
 
