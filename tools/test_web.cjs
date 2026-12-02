@@ -4557,6 +4557,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
         return { pocet, spatne, ui };
       });
+      // iPad na šířku a MacBook Air (A087, A088): otázka i všechny možnosti rychlých kvízů se vejdou bez rolování.
+      const rozlozeni = [];
+      for (const [w, v] of [[1024, 768], [1440, 720]]) {
+        await page.setViewportSize({ width: w, height: v });
+        rozlozeni.push(...await page.evaluate(async (vel) => {
+          const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+          const out = [];
+          for (const k of ['meny', 'zasuvky', 'najdiVlajku', 'cteni']) {
+            for (const d of document.querySelectorAll('dialog[open]')) d.close();
+            window.globus.rychlyKviz(k);
+            for (let i = 0; i < 100 && !document.querySelector('dialog[open] .kviz-moznost'); i += 1) await cekej(100);
+            await cekej(300);
+            const ms = [...document.querySelectorAll('dialog[open] .kviz-moznost')];
+            const otazka = document.querySelector('dialog[open] .kvizy3-otazka');
+            const mimo = [...ms, otazka].filter((e) => { const r = e?.getBoundingClientRect(); return !r || r.bottom > innerHeight + 1 || r.top < -1; });
+            if (!ms.length || mimo.length) out.push(`${vel} ${k}: ${ms.length} možností, ${mimo.length} mimo obrazovku`);
+          }
+          for (const d of document.querySelectorAll('dialog[open]')) d.close();
+          return out;
+        }, `${w}×${v}`));
+      }
+      await page.setViewportSize({ width: 1280, height: 800 });
+      ocekavej(!rozlozeni.length, `rychlé kvízy na iPadu a MacBooku bez rolování (${rozlozeni.join('; ')})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po

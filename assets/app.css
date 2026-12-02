@@ -1217,6 +1217,8 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .objevuj-telo { display: grid; gap: 6px; padding: 4px 18px 18px; overflow-y: auto; max-height: calc(100dvh - 140px); }
 .objevuj-telo h3 { margin: 12px 0 6px; font-size: calc(15px * var(--pismo)); color: var(--text-tlumeny); }
 .objevuj-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; }
+/* Prstem (B073): o kousek víc místa mezi dlaždicemi, ať se netrefí vedlejší. */
+@media (pointer: coarse) { .objevuj-mrizka { gap: 11px; } }
 .objevuj-dlazdice { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 64px; text-align: left; border-radius: 14px;
   border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; }
 .objevuj-dlazdice:hover, .objevuj-dlazdice:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
