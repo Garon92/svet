@@ -5582,6 +5582,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(!velikosti.bez.length && !velikosti.bezPotravy.length && /Co jí: listí z vysokých akácií/.test(velikosti.zirafa) && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
         && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak), `jak velké je zvíře (${JSON.stringify(velikosti)})`);
+      // Kdo koho jí? (F080): špatná karta poradí, správné pořadí dá hvězdu a ukáže řetězec se šipkami.
+      const retezce = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.globus.akce.potravniRetezce();
+        for (let i = 0; i < 40 && !document.querySelector('dialog#retezce[open] .retezce-karta'); i += 1) await cekej(100);
+        const karty = () => [...document.querySelectorAll('#retezce .retezce-karta')];
+        const r = { karet: karty().length };
+        karty().find((b) => b.dataset.poradi !== '0')?.click();
+        r.rada = document.querySelector('#retezce .kviz-zprava')?.textContent || '';
+        // Opravit a dokončit: od pořadí 0 dál.
+        for (let i = 0; i < karty().length; i += 1) karty().find((b) => b.dataset.poradi === String(i))?.click();
+        r.hotovo = document.querySelector('#retezce .kviz-zprava')?.textContent || '';
+        r.sipek = document.querySelectorAll('#retezce .retezce-sipka').length;
+        document.querySelector('#retezce .retezce-dalsi')?.click();
+        r.dalsi = document.querySelector('#retezce .nadtitul')?.textContent || '';
+        document.getElementById('retezce')?.close();
+        return r;
+      });
+      ocekavej(retezce.karet >= 3 && /Začni tím/.test(retezce.rada) && /Hotovo!.*→.*každý jí toho/.test(retezce.hotovo) && retezce.sipek === retezce.karet - 1 && /^Řetězec 2 z 5/.test(retezce.dalsi),
+        `kdo koho jí (${JSON.stringify(retezce)})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));

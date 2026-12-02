@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=9cbfc2cb';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9cbfc2cb';
+import { h } from './dom.js?v=b73ba415';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b73ba415';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -262,6 +262,7 @@ export const OBJEVUJ = [
       ['👋', 'Kvíz: jak se zdraví ve světě?', 'Bonjour, Hola, Konničiwa… Poznáš, ve kterém jazyce se takhle zdraví?', 'rychly_pozdravy'],
       ['✈️', 'Kvíz: kam letí letadlo?', 'Letadlo letí z Prahy na jihozápad 1 700 km – kam doletí? Světové strany a vzdálenosti.', 'rychly_letadlo'],
       ['🌳', 'Kvíz: kdo žije v jaké krajině?', 'Lev, sob, nebo kakaovník – ve které přírodní krajině je najdeš?', 'rychly_krajinyZivot'],
+      ['🦁', 'Kdo koho jí?', 'Tráva, zebra, lev – seřaď potravní řetězec od rostliny po lovce.', 'potravniRetezce'],
       ['🌍', 'Kvíz: odkud je to?', 'Kimono, jurta, tango, piňata – ze které země to je?', 'rychly_zvykySveta'],
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],

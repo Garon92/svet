@@ -204,6 +204,13 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
 .krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
 .objevuj-predskolak { text-align: center; margin: 18px 0 8px; }
+/* Kdo koho jí? (F080) */
+.retezce-karty { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.retezce-karta { display: grid; justify-items: center; gap: 4px; min-width: 110px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-svetly); color: var(--text); font: inherit; cursor: pointer; }
+.retezce-karta.ok { opacity: 0.4; border-color: var(--zelena); }
+.retezce-ikona { font-size: calc(40px * var(--pismo)); }
+.retezce-rada { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: center; min-height: 2em; font-size: calc(18px * var(--pismo)); }
+.retezce-sipka { color: var(--zluta); font-weight: 800; }
 /* Jak velké je zvíře proti dítěti (G046) */
 .zvire-velikost p { margin: 4px 0; }
 .zvire-velikost-obrazek { font-size: calc(24px * var(--pismo)); letter-spacing: 1px; line-height: 1.3; overflow-wrap: anywhere; }
