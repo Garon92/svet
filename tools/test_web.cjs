@@ -760,6 +760,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('přenos pasu a deníku');
     await klikni(page, '#pas-tlacitko');
     await page.waitForSelector('dialog#pas[open] .pas-denik', { timeout: 30_000 });
+    // Tisk pasu: obálka a strany s razítky (samotný tisk se v testu nespouští).
+    const tiskPasu = await page.evaluate(() => {
+      const d = new DOMParser().parseFromString(window.globus.pas.htmlTisku(), 'text/html');
+      return { obalka: !!d.querySelector('.obalka'), nadpis: d.querySelector('h1')?.textContent || '', tlacitko: !!document.querySelector('#pas .pas-tisk') };
+    });
+    ocekavej(tiskPasu.obalka && /Cestovatelský pas/.test(tiskPasu.nadpis) && tiskPasu.tlacitko, `tisk pasu (${JSON.stringify(tiskPasu)})`);
     // Tisk deníku: HTML se zapsanými místy (samotný tisk se v testu nespouští).
     const tiskDeniku = await page.evaluate(() => {
       const d = window.globus.denik;

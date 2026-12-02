@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=bfabaaf0';
+import { h } from './dom.js?v=06523f37';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -323,6 +323,33 @@ export class Pas {
   }
 
   // Obsah dialogu s pasem.
+  // Pas k tisku jako knížka A5 (E088): obálka, razítka po světadílech, odznaky a souhrn.
+  htmlTisku() {
+    const info = this.api.info();
+    const s = this.souhrn();
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const vlajka = (x) => (x.iso2 ? `<img src="${new URL(`data/vlajky/${x.iso2}.png`, location.href).href}" alt="">` : '');
+    const stranky = Object.entries(KONTINENTY).map(([k, [nazev, ikona]]) => {
+      const staty = Object.entries(info).filter(([id, x]) => x.stat && x.kont === k && this.d.staty[id]).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'cs'));
+      if (!staty.length) return '';
+      return `<section class="strana"><h2>${ikona} ${esc(nazev)} <small>${staty.length} / ${s.kont[k]?.celkem || 0}</small></h2><div class="razitka">${staty.map(([, x]) => `<div class="razitko">${vlajka(x)}<span>${esc(x.name)}</span></div>`).join('')}</div></section>`;
+    }).join('');
+    const odznaky = ODZNAKY.filter((o) => this.d.odznaky[o.id]);
+    return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Můj cestovatelský pas</title><style>
+@page{size:A5;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b2a3a;margin:0}
+.obalka{height:180mm;display:grid;place-items:center;align-content:center;text-align:center;border:4px double #8a6a1a;border-radius:6mm;background:#1f3b5c;color:#f2d98a;page-break-after:always;break-after:page}
+.obalka h1{font-size:30px;margin:4mm 0}.obalka p{margin:2mm 0;font-size:15px}.strana{break-inside:avoid-page;margin-bottom:6mm}h2{font-size:18px;border-bottom:2px solid #c0392b;padding-bottom:1mm}
+h2 small{font-weight:400;color:#777;font-size:13px}.razitka{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.razitko{display:grid;justify-items:center;gap:1mm;padding:2mm;border:2px dashed #c0392b;border-radius:50%;aspect-ratio:1;align-content:center;text-align:center;transform:rotate(-6deg)}
+.razitko:nth-child(even){transform:rotate(5deg)}.razitko img{width:60%;border:1px solid #ccc}.razitko span{font-size:9px;font-weight:700;color:#c0392b;text-transform:uppercase}
+.odznaky{columns:2;font-size:12px}.souhrn{font-size:13px}</style></head><body>
+<div class="obalka"><div style="font-size:64px">🛂</div><h1>Cestovatelský pas</h1><p>Glóbus – atlas světa česky</p>
+<p>${s.staty} ${s.staty === 1 ? 'stát' : s.staty >= 2 && s.staty <= 4 ? 'státy' : 'států'} · ${s.vypravy} výprav · ${odznaky.length} odznaků</p><p style="margin-top:12mm">Majitel/ka pasu: ____________________</p></div>
+${stranky || '<p>Zatím žádná razítka – otevři kartu nějakého státu na glóbu.</p>'}
+${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odznaky">${odznaky.map((o) => `<li>${esc(o.ikona || '🏅')} ${esc(o.nazev)}</li>`).join('')}</ul></section>` : ''}
+<p class="souhrn">Vytištěno ${new Date().toLocaleDateString('cs-CZ')} · ${s.staty} z ${s.celkem} států světa</p></body></html>`;
+  }
+
   vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null }) {
     const info = this.api.info();
     const s = this.souhrn();
@@ -382,6 +409,7 @@ export class Pas {
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=06523f37').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
