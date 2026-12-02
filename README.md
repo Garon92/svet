@@ -417,6 +417,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **🏅 Olympijské hry** (vrstva, Objevuj → Cestuj a poznávej): 45 měst, kde byly (nebo budou) letní a zimní hry –
   oranžově letní, modře zimní, fialově obojí; karta s roky her, zajímavostí a českými úspěchy (Zátopek, Čáslavská, Nagano,
   Sáblíková, Ledecká). Data `tools/build_olympiady.py` → `data/olympiady.json` (seznam ruční, polohy z Wikidat, CC0).
+- **🧊 Polární stanice** (vrstva, Objevuj → Živá Země): 9 stanic v Antarktidě včetně české Mendelovy stanice – čí jsou
+  a co je na nich zajímavé. Data `tools/build_stanice.py` → `data/stanice.json` (seznam ruční, polohy z Wikidat, CC0).
 - **⭐ Slavní Češi** (vrstva, Objevuj → Cestuj a poznávej): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
   ukáže karta seznam) – čím jsou slavní, roky a článek z Wikipedie. Data `tools/build_osobnosti.py` → `data/osobnosti.json`
   (seznam a popisy ruční, roky a místa narození z Wikidat, CC0).

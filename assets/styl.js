@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=4ac121c9';
+export const VERZE_DAT = '?v=988b30e4';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -306,6 +306,7 @@ export function vytvorStyl() {
     vodopady: { type: 'geojson', data: PRAZDNE },
     olympiady: { type: 'geojson', data: PRAZDNE },
     osobnosti: { type: 'geojson', data: PRAZDNE },
+    stanice: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -822,6 +823,17 @@ export function vytvorStyl() {
         'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
+    },
+    // Polární stanice v Antarktidě: česká Mendelova stanice červeně, ostatní ledově modře.
+    {
+      id: 'stanice-body', type: 'circle', source: 'stanice', layout: vis(false),
+      paint: { 'circle-radius': 7, 'circle-color': ['case', ['==', ['get', 'cz'], 1], '#ff4d4d', '#bfe6ff'], 'circle-stroke-color': '#0b2a4a', 'circle-stroke-width': 2 },
+    },
+    {
+      id: 'stanice-popisky', type: 'symbol', source: 'stanice', layout: {
+        ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10,
+      }, paint: { 'text-color': '#e6f6ff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     // Slavní Češi: zlaté kroužky v místech narození (víc lidí na jednom místě = větší kroužek).
     {

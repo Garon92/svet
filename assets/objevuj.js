@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=4ac121c9';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4ac121c9';
+import { h } from './dom.js?v=988b30e4';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=988b30e4';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -89,6 +89,7 @@ export const OBJEVUJ = [
       ['🧩', 'Tektonické desky', 'Země je rozlámaná na desky – kde se srážejí, jsou sopky a zemětřesení.', 'desky'],
       ['💧', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
       ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
+      ['🧊', 'Polární stanice', 'Kde v Antarktidě bádají vědci – i čeští na Mendelově stanici.', 'stanice'],
       ['🗻', 'Výšková mapa', 'Barvy podle výšky hor i hloubky moře.', 'vyska'],
       ['👑', 'Koruna Země', 'Nejvyšší hory všech světadílů.', 'koruna'],
       ['🌊', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],

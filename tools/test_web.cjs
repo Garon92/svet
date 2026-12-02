@@ -1403,6 +1403,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta slavných Čechů', () => document.querySelectorAll('#info:not([hidden]) .osobnost').length === 2
         && /1316–1378/.test(document.querySelector('#info .osobnost')?.textContent || ''), null, 15_000);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-osobnosti').checked) document.getElementById('vrstva-osobnosti').click(); });
+      // Polární stanice: 9 stanic, česká Mendelova červeně; karta stanice.
+      await page.evaluate(() => { window.globus.akce.stanice(); });
+      await cekejNaData(page, 'stanice', 9);
+      await page.evaluate(() => window.globus.ukazStanici({ n: 'Mendelova stanice', stat: 'Česko', z: 'Česká vědecká stanice na ostrově Jamese Rosse.', cz: 1 }, [-57.88, -63.8]));
+      await cekejNa(page, 'karta polární stanice', () => /Mendelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
+        && /Česko/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-stanice').checked) document.getElementById('vrstva-stanice').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');
