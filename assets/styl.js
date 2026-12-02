@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=49fc83c7';
+export const VERZE_DAT = '?v=7bbb4adc';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -86,6 +86,9 @@ const kvizBod = (id, source) => ({
   },
 });
 
+// Malé státy (Vatikán, Monako, ostrovní státy…): na glóbu kroužek, aby byly vidět a šly trefit prstem.
+export const MALE_STATY = ['VAT', 'MCO', 'SMR', 'LIE', 'AND', 'MLT', 'SGP', 'MDV', 'SYC', 'MUS', 'COM', 'STP', 'BRB', 'GRD', 'VCT', 'LCA', 'DMA', 'ATG', 'KNA',
+  'TON', 'TUV', 'NRU', 'KIR', 'MHL', 'FSM', 'PLW'];
 export const STATY_PASMA = [[-1, 2.5, 0], [2.5, 3.5, 1.5], [3.5, 4.5, 2.5], [4.5, 99, 3.5]];
 // Vlajka v popisku státu (zapíná aplikace): malá vlajka přímo v textu před názvem – posouvá se s názvem
 // a nikdy ho nepřekryje. Bez vlajek jen název (výchozí).
@@ -715,6 +718,14 @@ export function vytvorStyl() {
         'circle-stroke-color': '#ffd54a', 'circle-stroke-width': 3,
       },
     },
+    // Kroužky malých států – jen do přiblížení, kdy už jde trefit samotný stát.
+    {
+      id: 'male-staty', type: 'circle', source: 'staty-popisky', maxzoom: 7.5, filter: ['in', ['get', 'id'], ['literal', MALE_STATY]],
+      paint: {
+        'circle-radius': zoomSize(1, 6, 4, 9, 7, 12), 'circle-color': 'rgba(255, 207, 90, 0.1)',
+        'circle-stroke-color': '#ffcf5a', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.85,
+      },
+    },
     // Názvy států ve čtyřech pásmech podle velikosti – malé státy se ukážou až po přiblížení.
     ...STATY_PASMA.map(([od, doo, minzoom], i) => ({
       id: `staty-popisky-${i + 1}`, type: 'symbol', source: 'staty-popisky', minzoom,
@@ -1110,6 +1121,7 @@ export const TEMA = [
   ['mesta-popisky', 'text-color', '#f3f4f6', '#374151'],
   ['mesta-popisky', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['hranice', 'line-color', '#ffe08a', '#8a7a8f'],
+  ['male-staty', 'circle-stroke-color', '#ffcf5a', '#b45309'],
   ['hranice', 'line-opacity', 0.75, 0.9],
   ['cz-kraje-hranice', 'line-color', '#ffffff', '#8a7a8f'],
   ['cz-kraje-hranice', 'line-opacity', 0.55, 0.8],

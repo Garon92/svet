@@ -1428,6 +1428,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta zoo', () => /Zoo Praha/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
         && !!document.querySelector('#info .zoo-web') && !!document.querySelector('#info .odkaz-vylet'), null, 15_000);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-zoo').checked) document.getElementById('vrstva-zoo').click(); });
+      // Malé státy: kroužek kolem Lichtenštejnska jde trefit a otevře kartu státu (ne hlavního města Vaduz).
+      await page.evaluate(() => window.globus.map.jumpTo({ center: [9.56, 47.11], zoom: 4.5 }));
+      await cekejNaKlid(page);
+      const kruhy = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const vse = m.queryRenderedFeatures({ layers: ['male-staty'] });
+        const f = vse.find((x) => x.properties.id === 'LIE');
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return vse.length;
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue());
+      await cekejNa(page, 'karta Lichtenštejnska z kroužku', () => /Lichtenštejnsko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+      ocekavej(kruhy >= 3, `kroužky malých států (${kruhy})`);
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

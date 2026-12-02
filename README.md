@@ -378,6 +378,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   S tematickou mapou se samy zapnou **vlajky u názvů států** a každá barva v legendě jde rozbalit na **vlajky a názvy
   států** v ní (u čísel od největšího, klepnutím glóbus přeletí ke státu). Vrstva **🏳️ Vlajky u států** jde zapnout
   i samostatně – a s vypnutými názvy států jsou na mapě jen vlajky (hádej, čí je). Během kvízů a her se vlajky skryjí.
+- **⭕ Malé státy** (Vatikán, Monako, San Marino, ostrovní státy v Karibiku a Tichomoří…) mají na glóbu zlatý kroužek,
+  aby byly vidět a šly trefit prstem; u městských států ukáže klepnutí kartu státu, ne hlavního města.
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
 - **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 45 odznaků (Znalec Evropy, Průzkumník,
