@@ -2161,6 +2161,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(razitko.ulozeno === 1 && razitko.prvku === 1 && razitko.obrazek && razitko.poZpet === 0, `kreslení: razítko se otiskne a jde vrátit (${JSON.stringify(razitko)})`);
 
+    // Popis pohledu pro čtečku (C073): po přiblížení na Brazílii plátno mapy řekne „Glóbus: Brazílie, …“.
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 4.2, pitch: 0, bearing: 0 }));
+    await cekejNa(page, 'popis pohledu pro čtečku', () => /^Glóbus: Brazílie, pohled na stát/.test(window.globus.map.getCanvas().getAttribute('aria-label') || ''), null, 15_000);
     // Dvojité klepnutí na stát přiblíží celý stát (B004).
     await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 1.6, pitch: 0, bearing: 0 }));
     await cekejNaKlid(page);
