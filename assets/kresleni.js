@@ -1,6 +1,6 @@
 // Kreslení po glóbu: prstem nebo myší (trasa výletu, zakroužkovat moře…). Čáry se drží místa na Zemi, glóbus se
 // během kreslení nehýbe. Kresby si pamatuje prohlížeč (jen v tomhle zařízení); jdou smazat a vrátit o krok.
-import { h } from './dom.js?v=ed196254';
+import { h } from './dom.js?v=48f32938';
 
 const KLIC = 'globus-kresby';
 const BARVY = [['#ff4d4d', 'červená'], ['#ffd54a', 'žlutá'], ['#4fb3ff', 'modrá'], ['#5be37d', 'zelená'], ['#ffffff', 'bílá'], ['#b06bff', 'fialová']];

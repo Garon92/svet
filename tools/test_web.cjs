@@ -4002,6 +4002,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = await import(`/assets/hlas.js?v=${v}`);
         return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x));
       });
+      // Referát o státě: vlajka a údaje (hlavní město, sousedé) + místa na poznámky.
+      await page.evaluate(() => window.globus.ukazStat?.('FRA'));
+      await page.waitForSelector('#info:not([hidden]) .karta-referat', { timeout: 30_000 });
+      await page.evaluate(() => document.querySelector('#info .karta-referat').click());
+      await cekejNa(page, 'referát o státě k tisku', () => {
+        const d = window.globus.posledniTiskReferatu?.contentDocument;
+        return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
+      }, null, 15_000);
+      await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
       // Deník cestovatele k tisku: políčka k vyplnění a rámečky na kreslení.
       await page.evaluate(() => window.globus.akce.tiskDeniku());
       await cekejNa(page, 'deník cestovatele k tisku', () => (window.globus.posledniTiskDeniku?.contentDocument?.querySelectorAll('.pole').length || 0) >= 6

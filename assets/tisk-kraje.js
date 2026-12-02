@@ -117,6 +117,43 @@ img{width:24px;height:16px;object-fit:cover;border:1px solid #ccc}.linka{flex:1;
 .klic ol{columns:3}</style></head><body><h1>🏰 Hlavní města Evropy</h1><p class="jmeno">Jméno:</p><ol>${radky}</ol>
 <div class="klic"><h2>Klíč</h2><ol>${klic}</ol></div><p style="font-size:11px;color:#666">Glóbus – atlas světa česky</p></body></html>`;
 }
+// Referát o státě (J097): A4 s vlajkou a základními údaji z glóbu, k tomu místa na vlastní poznámky a obrázek.
+const SVETADILY_REFERAT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
+export function htmlReferatu(s, info = {}) {
+  const e = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const cislo = new Intl.NumberFormat('cs-CZ');
+  const radek = (popis, hodnota) => (hodnota ? `<tr><th>${popis}</th><td>${e(hodnota)}</td></tr>` : '');
+  const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
+  const lidi = s.obyvatel ? (s.obyvatel >= 1e6 ? `asi ${cislo.format(Math.round(s.obyvatel / 1e5) / 10)} milionu` : `asi ${cislo.format(Math.round(s.obyvatel / 1000) * 1000)}`) : '';
+  const misto = (popis, vyska) => `<div class="pole" style="min-height:${vyska}mm"><b>${popis}</b></div>`;
+  const vlajka = s.iso2 ? `<img class="vlajka" src="${e(new URL(`data/vlajky/${s.iso2}.png`, location.href).href)}" alt="">` : '';
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Referát – ${e(s.name)}</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+.hlava{display:flex;align-items:center;gap:6mm;margin-bottom:4mm}h1{font-size:26px;margin:0}.vlajka{height:22mm;border:1px solid #999}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:4mm}th{text-align:left;width:38%;padding:1.5mm 2mm;background:#f0f0f0;border:1px solid #ccc}
+td{padding:1.5mm 2mm;border:1px solid #ccc}.pole{border:1.5px dashed #777;border-radius:3mm;padding:2mm 3mm;margin-bottom:3mm;font-size:14px}
+.pata{font-size:11px;color:#777}</style></head><body>
+<div class="hlava">${vlajka}<h1>📝 Můj referát: ${e(s.name)}</h1></div>
+<table>${radek('Hlavní město', s.mesta?.[0])}${radek('Světadíl', SVETADILY_REFERAT[s.kont])}${radek('Počet obyvatel', lidi)}${radek('Rozloha', s.rozloha ? `${cislo.format(Math.round(s.rozloha))} km²` : '')}${radek('Jazyky', (s.jazyky || []).slice(0, 3).join(', '))}${radek('Měna', (s.meny || [])[0])}${radek('Sousedé', sousede.slice(0, 8).join(', ') || (s.stat ? 'po souši nesousedí s nikým' : ''))}${radek('Nejvyšší hora', s.vrchol?.nazev ? `${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}` : '')}</table>
+${misto('Co mě na tomhle státě nejvíc zaujalo:', 28)}${misto('Typické jídlo, zvíře nebo slavné místo:', 22)}${misto('🖍️ Nakresli mapu státu nebo obrázek:', 70)}
+<p class="pata">Údaje z glóbu „Glóbus – atlas světa česky“ · doplň je z knížky nebo z internetu</p></body></html>`;
+}
+export function tiskniReferat(s, info) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(htmlReferatu(s, info));
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 800);
+  return ram;
+}
+
 // Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
 export function htmlDeniku() {
   const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;
