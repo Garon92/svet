@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=9e11a204';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9e11a204';
+import { h } from './dom.js?v=c00c7b52';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c00c7b52';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -124,6 +124,7 @@ export const OBJEVUJ = [
     barva: '#51cf66', nazev: '🌋 Živá Země a příroda', polozky: [
       ['🐙', 'Co žije v hlubinách moře', 'Od delfínů u hladiny po rybky v 8 300 m – a v jaké hloubce leží Titanic?', 'hlubinyMore'],
       ['🥣', 'Odkud je moje snídaně?', 'Kakao z Afriky, káva z Brazílie, banány z Ekvádoru, vanilka z Madagaskaru – kde to roste?', 'snidane'],
+      ['🌳', 'Lesy a pralesy', 'Amazonie, tajga, obří sekvoje i Boubínský prales – největší a nejstarší lesy světa.', 'lesy'],
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
       ['🌌', 'Polární záře teď', 'Kde je právě teď šance vidět polární záři – živá předpověď.', 'zare'],
       ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],

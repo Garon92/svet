@@ -584,6 +584,24 @@ export const SADY2 = {
       ['Dub z aleje ve Skaličce', [17.7989, 49.5183], '🌳', 'Strom roku 2026 – dub letní v Olomouckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2026 · dub letní'],
     ],
   },
+  // ---- G037: lesy a pralesy světa i Česka
+  lesy: {
+    nazev: 'Lesy a pralesy', ikona: '🌳', barva: '#2f9e44', nadtitul: 'Les a prales',
+    body: [
+      ['Amazonský prales', [-62, -3.5], '🌳', 'Největší deštný prales na Zemi – rozkládá se v devíti zemích Jižní Ameriky, nejvíc v Brazílii. Žije tu asi desetina všech známých druhů zvířat a rostlin: jaguáři, tukani, lenochodi i obří lekníny.', 'Amazonský prales', 'Jižní Amerika · tropický deštný prales'],
+      ['Deštný prales v povodí Konga', [21.5, -0.5], '🦍', 'Druhý největší deštný prales světa leží v povodí řeky Kongo. Žijí tu gorily, šimpanzi, bonobové, okapi i lesní sloni.', 'Africký deštný prales', 'Afrika · tropický deštný prales'],
+      ['Tajga', [100, 61], '🌲', 'Nejrozsáhlejší les na Zemi – široký pás jehličnatých lesů přes Rusko, Skandinávii, Kanadu a Aljašku. Zimy jsou dlouhé a mrazivé, rostou tu hlavně modříny, smrky, jedle a borovice a žijí tu medvědi, losi i rysi.', 'Tajga', 'Sibiř · jehličnatý les'],
+      ['Deštný prales na Borneu', [114.5, 1], '🦧', 'Jeden z nejstarších deštných pralesů – roste tu asi 130 milionů let. Žijí v něm orangutani a kahau nosatí s velkým nosem a kvete tu raflézie – největší květ na světě.', 'Borneo', 'Asie · tropický deštný prales'],
+      ['Prales Daintree', [145.4, -16.2], '🦤', 'Jeden z nejstarších deštných pralesů na světě – roste tu přes 100 milionů let, ještě z dob dinosaurů. Na severu Austrálie sahá až k moři u Velkého bariérového útesu. Žije tu kasuár přilbový.', 'Vlhké tropy Queenslandu', 'Austrálie · tropický deštný prales'],
+      ['Les obřích sekvojí', [-124.0, 41.3], '🌲', 'Rostou tu sekvoje vždyzelené – nejvyšší stromy světa. Nejvyšší z nich, Hyperion, měří přes 115 metrů – skoro jako dvě Petřínské rozhledny na sobě.', 'Národní park Redwood', 'Kalifornie · les sekvojí'],
+      ['Bělověžský prales', [23.83, 52.73], '🦬', 'Poslední velký nížinný prales Evropy na hranici Polska a Běloruska. Volně tu žijí zubři – největší zvířata Evropy.', 'Bělověžský prales', 'Polsko a Bělorusko · smíšený prales'],
+      ['Boubínský prales', [13.81, 48.98], '🌲', 'Prales na Šumavě chráněný už od roku 1858 – patří k nejstarším chráněným pralesům v Evropě. Rostou tu staleté smrky, jedle a buky a padlé kmeny se tu nechávají ležet.', 'Boubínský prales', 'Šumava · horský smíšený prales'],
+      ['Žofínský prales', [14.71, 48.67], '🍄', 'Prales v Novohradských horách chráněný od roku 1838 – jedna z nejstarších přírodních rezervací v Evropě. Stromy se tu nekácí, staré kmeny tlí a dávají život houbám, broukům a ptákům.', 'Žofínský prales', 'Novohradské hory · horský smíšený prales'],
+      ['Sundarbans', [89.2, 21.9], '🐅', 'Největší mangrovový les na světě v deltě Gangy v Indii a Bangladéši. Stromy rostou ve slané vodě na chůdovitých kořenech a žije tu tygr bengálský, který výborně plave.', 'Sundarbans', 'Asie · mangrovy'],
+      ['Schwarzwald', [8.2, 48.3], '🍒', 'Hustý horský les na jihozápadě Německa – podle něj se jmenuje i schwarzwaldský dort a pocházejí odsud kukačkové hodiny. Pozor, není to prales: lidé tu stromy vysazují i kácejí.', 'Schwarzwald', 'Německo · hospodářský horský les'],
+      ['Mlžný les Monteverde', [-84.82, 10.3], '☁️', 'Les vysoko v horách Kostariky, který je skoro pořád v mracích. Stromy jsou obalené mechem a orchidejemi a žije tu nádherně zbarvený pták kvesal.', 'Mlžný les', 'Kostarika · mlžný les'],
+    ],
+  },
   // ---- H009, H010: památky velkých měst – Praha, Brno, Ostrava, Plzeň, Olomouc, České Budějovice
   velkamesta: {
     nazev: 'Památky velkých měst', ikona: '🏙️', barva: '#91a7ff', nadtitul: 'Památka města',
