@@ -3523,12 +3523,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         radek.querySelector('button').click();
         radek.querySelector('button').click();
         v.smazano = localStorage.getItem('globus-hledano') === null;
+        // Fotky a kresby v deníku (J011): databáze s fotkou a místo s 📷 – po Smazat (dvakrát) je databáze pryč a značka zmizí.
+        await new Promise((ok) => {
+          const q = indexedDB.open('globus-denik-fotky', 1);
+          q.onupgradeneeded = () => q.result.createObjectStore('fotky');
+          q.onsuccess = () => { const t = q.result.transaction('fotky', 'readwrite'); t.objectStore('fotky').put(new Blob(['x']), 'testfoto'); t.oncomplete = () => { q.result.close(); ok(); }; };
+          q.onerror = () => ok();
+        });
+        window.globus.denik.mista.push({ id: 'testfoto', n: 'Testovací místo', bod: [14, 50], druh: 'byl', foto: true, datum: '2026-12-02' });
+        const db = s.querySelector('.soukromi-db button');
+        db.click();
+        db.click();
+        for (let i = 0; i < 50 && !s.querySelector('.soukromi-db-smazano'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const databaze = (await indexedDB.databases?.()) || [];
+        v.fotkySmazany = !databaze.some((x) => x.name === 'globus-denik-fotky') && !window.globus.denik.najdi('testfoto')?.foto;
+        v.sluzby = /CDS/.test(s.textContent) && /Nominatim/.test(s.textContent);
+        window.globus.denik.smaz('testfoto');
         s.close();
         const udaje = await m.technickeUdaje();
         v.udaje = /Glóbus – verze/.test(udaje) && /Obrazovka:/.test(udaje) && !/Test – /.test(udaje);
         return v;
       });
-      ocekavej(nastroje.prestavka && nastroje.radku >= 8 && nastroje.smazano && nastroje.udaje, `přestávka, soukromí a technické údaje (${JSON.stringify(nastroje)})`);
+      ocekavej(nastroje.prestavka && nastroje.radku >= 8 && nastroje.smazano && nastroje.fotkySmazany && nastroje.sluzby && nastroje.udaje, `přestávka, soukromí a technické údaje (${JSON.stringify(nastroje)})`);
 
       // Výsledek úkolu pro učitele: odkaz a karta.
       const odkaz = await page.evaluate(() => window.__m.odkazVysledku({ nazev: 'Státy EU', body: 7, z: 10, chyby: ['Lotyšsko', 'Slovinsko'], jmeno: 'Testík' }));

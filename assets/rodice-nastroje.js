@@ -1,12 +1,13 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=1b0963e3';
-import { mluv } from './hlas.js?v=1b0963e3';
+import { smazVsechnyFotky } from './denik.js?v=17e8068e';
+import { h } from './dom.js?v=17e8068e';
+import { mluv } from './hlas.js?v=17e8068e';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=1b0963e3';
+} from './rodice-zaklad.js?v=17e8068e';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -199,7 +200,7 @@ export function sekceTyden(info = {}) {
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: stahniCsv }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=1b0963e3').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=17e8068e').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
@@ -303,7 +304,7 @@ export function zeptejSeNaPin() {
 // ------------------------------------------------------------------ soukromí
 const KATEGORIE = [
   ['🛂 Cestovatelský pas a odznaky', ['globus-pas', 'globus-pas-zaloha']], ['📔 Deník (místa, poznámky)', ['globus-denik']],
-  ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-kviz-nedavne', 'globus-znalosti', 'globus-turnaj']], ['📻 Oblíbená rádia', ['globus-radia-oblibena']], ['☀️ Otázka dne a série', ['globus-den']],
+  ['🎯 Kvízy, rekordy a chyby', ['globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-kviz-nedavne', 'globus-znalosti', 'globus-turnaj', 'globus-kviz-pauza']], ['📻 Oblíbená rádia', ['globus-radia-oblibena']], ['☀️ Otázka dne a série', ['globus-den']],
   ['🎲 Hry a Souboj o mapu', ['globus-hry', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-raketa', 'globus-radiohra', 'globus-kdojsem', 'globus-nepatri', 'globus-osmismerka', 'globus-balonky']],
   ['🏫 Škola', ['globus-lekce']], ['✏️ Kresby na glóbu', ['globus-kresby']], ['🔭 Deník pozorování oblohy', ['globus-pozorovani']], ['🔎 Naposledy hledané', ['globus-hledano']],
   ['📅 Týdenní přehled', ['globus-aktivita']], ['👧👦 Profily dětí', ['globus-profily']],
@@ -337,10 +338,24 @@ export function otevriSoukromi() {
         const v = velikost(klice);
         return h('tr', {}, h('td', {}, nazev), h('td', {}, v ? `${Math.max(1, Math.round(v / 1024))} kB` : '–'), h('td', {}, v ? smazat(klice, nazev.replace(/^\S+ /, '').toLowerCase()) : null));
       }))),
-      h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: (e) => {
+      // Fotky a kresby z deníku a uložené články z Wikipedie nejsou v localStorage, ale v úložišti prohlížeče (IndexedDB).
+      h('table', { class: 'soukromi-tabulka soukromi-db' }, h('tbody', {}, h('tr', {},
+        h('td', {}, '📷 Fotky a kresby v deníku, uložené články z Wikipedie'), h('td', {}, 'v zařízení'),
+        h('td', {}, h('button', {
+          type: 'button', class: 'odkaz-tlacitko', onclick: async (e) => {
+            const b = e.currentTarget;
+            if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = 'Opravdu smazat fotky a uložené články? Nejde to vrátit.'; return; }
+            b.disabled = true;
+            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.()]);
+            b.replaceWith(h('span', { class: 'poznamka soukromi-db-smazano' }, '✓ Smazáno'));
+          },
+        }, 'Smazat'))))),
+      h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
         const b = e.currentTarget;
-        if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení)?'; return; }
+        if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení, fotky v deníku a uložené články)?'; return; }
+        b.disabled = true;
         for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
+        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.()]);
         location.reload();
       } }, '🗑️ Smazat všechno')),
       h('h3', {}, 'Kam se glóbus připojuje'),
@@ -349,6 +364,7 @@ export function otevriSoukromi() {
         h('li', {}, 'Články a fotky: Wikipedie, Wikimedia Commons, iNaturalist.'),
         h('li', {}, 'Počasí a vítr: Open-Meteo · radar: RainViewer · zemětřesení: USGS · ISS: wheretheiss.at · starty raket: The Space Devs.'),
         h('li', {}, 'Rádia: servery jednotlivých rádií (Radio Browser) · hra na dvou iPadech: veřejný MQTT server (jen odpovědi, žádná jména).'),
+        h('li', {}, 'Noční obloha: snímky a polohy hvězd z CDS (Štrasburk) · polární záře: NOAA · hledání míst, která glóbus nezná: OpenStreetMap (Nominatim).'),
         h('li', {}, 'Kvůli připojení vidí tyto služby adresu (IP) zařízení – jako každá webová stránka. Poloha z „Kde jsem?“ se nikam neposílá.')),
       h('p', { class: 'poznamka' }, 'Žádné reklamy, měření návštěvnosti ani cookies třetích stran.')));
   if (!d.open) d.showModal();

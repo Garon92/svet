@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=1b0963e3';
+import { h } from './dom.js?v=17e8068e';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -37,6 +37,21 @@ const fotky = (mod, fn) => otevriFotky().then((db) => new Promise((ok) => {
   } catch { ok(null); }
 }));
 const fotkaMista = (id) => fotky('readonly', (st) => st.get(id));
+// Smazat všechny fotky a kresby z deníku (Soukromí, J011): databázi zavřít a smazat; otevřený deník pak zruší značky 📷.
+export async function smazVsechnyFotky() {
+  const db = await fotkyDb;
+  db?.close();
+  fotkyDb = null;
+  await new Promise((ok) => {
+    try {
+      const r = indexedDB.deleteDatabase('globus-denik-fotky');
+      r.onsuccess = () => ok();
+      r.onerror = () => ok();
+      r.onblocked = () => ok();
+    } catch { ok(); }
+  });
+  document.dispatchEvent(new CustomEvent('globus-denik-bez-fotek'));
+}
 const ulozFotku = (id, blob) => fotky('readwrite', (st) => st.put(blob, id));
 const smazFotku = (id) => fotky('readwrite', (st) => st.delete(id));
 // Obrázek ze souboru (starší Safari neumí createImageBitmap ze souboru – pak přes <img>).
@@ -80,6 +95,11 @@ export class Denik {
     this.api = api;
     this.map = api.map;
     this.mista = nacti();
+    document.addEventListener('globus-denik-bez-fotek', () => {
+      if (!this.mista.some((m) => m.foto)) return;
+      for (const m of this.mista) delete m.foto;
+      this.uloz();
+    });
   }
 
   uloz() {
