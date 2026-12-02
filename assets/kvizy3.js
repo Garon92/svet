@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=7bbb4adc';
-import { mluv, sHlasem } from './hlas.js?v=7bbb4adc';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=7bbb4adc';
-import { oslava, zvuk } from './efekty.js?v=7bbb4adc';
+import { h } from './dom.js?v=109e1e3a';
+import { mluv, sHlasem } from './hlas.js?v=109e1e3a';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=109e1e3a';
+import { oslava, zvuk } from './efekty.js?v=109e1e3a';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -385,6 +385,7 @@ export const RYCHLE_KVIZY = {
   denNoc: ['🌗 Den, nebo noc – právě teď?', (d) => otazkyDenNoc(d.info, d.mesta)],
   vanoce: ['🎄 Vánoce ve světě', (d) => otazkyVanoce(d.info)],
   pohadky: ['📖 Odkud je pohádka?', (d) => otazkyPohadky(d.info)],
+  slavniCesi: ['🎓 Slavní Češi', (d) => otazkySlavniCesi(d.osobnosti)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -633,7 +634,30 @@ export function otazkyPohadky(info, n = 10) {
   }));
 }
 
-/** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
+// ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
+/** osobnosti: data/osobnosti.json (místa narození, u každého seznam lidí). Střídá „Kde se narodil…?“ a „O kom je řeč?“. */
+export function otazkySlavniCesi(osobnosti, n = 10) {
+  const lidi = (osobnosti?.features || []).flatMap((f) => {
+    let seznam = f.properties.lidi;
+    if (!Array.isArray(seznam)) { try { seznam = JSON.parse(seznam || '[]'); } catch { seznam = []; } }
+    return seznam.map((c) => ({ ...c, misto: f.properties.misto }));
+  });
+  if (lidi.length < 4) return [];
+  const mista = [...new Set(lidi.map((c) => c.misto))];
+  const roky = (c) => (c.zem ? `${c.nar}–${c.zem}` : `nar. ${c.nar}`);
+  return zamichej(lidi).slice(0, n).map((c, i) => (i % 2
+    ? {
+      q: `${c.ik || '⭐'} O kom je řeč? ${c.cim}`, a: c.n,
+      moznosti: zamichej([c.n, ...zamichej(lidi.filter((x) => x.n !== c.n)).slice(0, 3).map((x) => x.n)]),
+      vysvetleni: `${c.n} (${roky(c)}) – rodné místo: ${c.misto}.`,
+    }
+    : {
+      q: `${c.ik || '⭐'} Kde se ${/á$/.test(c.n) ? 'narodila' : 'narodil'} ${c.n}?`, a: c.misto,
+      moznosti: zamichej([c.misto, ...zamichej(mista.filter((x) => x !== c.misto)).slice(0, 3)]), vysvetleni: c.cim,
+    }));
+}
+
+/** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady, osobnosti } ; api: { onOdpoved, onKonec(klic, body, z) } */
 export function otevriRychlyKviz(klic, d, api = {}) {
   const [nazev, gen] = RYCHLE_KVIZY[klic];
   const spust = () => hrajSadu(nazev, gen(d), { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust });
