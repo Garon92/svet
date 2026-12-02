@@ -18,10 +18,11 @@ function barva(rychlost) {
 }
 
 class Vitr {
-  constructor({ map, zobrazStav, sluzbaNejde }) {
+  constructor({ map, zobrazStav, sluzbaNejde, onData }) {
     this.map = map;
     this.zobrazStav = zobrazStav;
     this.sluzbaNejde = sluzbaNejde;
+    this.onData = onData;
     this.zapnuto = false;
     this.u = null;
     this.v = null;
@@ -110,6 +111,7 @@ class Vitr {
     }
     try {
       await this.nactiData();
+      this.onData?.('vitr', 'Open-Meteo');
     } catch (e) {
       console.warn('vítr', e);
       this.sluzbaNejde?.('vítr (Open-Meteo)');

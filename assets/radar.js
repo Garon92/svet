@@ -4,10 +4,11 @@ const API = 'https://api.rainviewer.com/public/weather-maps.json';
 const ATRIBUCE = 'Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>';
 
 class Radar {
-  constructor({ map, zobrazStav, sluzbaNejde, prvniPopisek }) {
+  constructor({ map, zobrazStav, sluzbaNejde, prvniPopisek, onData }) {
     this.map = map;
     this.zobrazStav = zobrazStav;
     this.sluzbaNejde = sluzbaNejde;
+    this.onData = onData;
     this.prvniPopisek = prvniPopisek; // id vrstvy, pod kterou radar patří (názvy zůstanou nahoře)
     this.snimky = [];
     this.zapnuto = false;
@@ -37,6 +38,8 @@ class Radar {
     this.odeber();
     this.snimky = (d.radar?.past || []).slice(-12).map((s) => ({ cas: new Date(s.time * 1000), url: `${d.host}${s.path}/256/{z}/{x}/{y}/2/1_1.png` }));
     if (!this.snimky.length) return;
+    // Čas posledního snímku radaru – ne čas stažení (I097).
+    this.onData?.('radar', 'RainViewer', this.snimky[this.snimky.length - 1].cas);
     // Všechny snímky jako vrstvy (průhledné), vidět je jen poslední – animace jen přepíná průhlednost.
     this.snimky.forEach((s, i) => {
       this.map.addSource(this.id(i), { type: 'raster', tiles: [s.url], tileSize: 256, maxzoom: 7, attribution: ATRIBUCE });

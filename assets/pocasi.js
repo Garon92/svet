@@ -70,6 +70,7 @@ export async function pocasiTed(body) {
     const d = await r.json();
     vysledek.push(...(Array.isArray(d) ? d : [d]).map((x) => x.current));
   }
+  vysledek.cas = Date.now(); // kdy se data opravdu načetla (i když se pak vrací z mezipaměti)
   pamet.set(klic, { cas: Date.now(), data: vysledek });
   return vysledek;
 }

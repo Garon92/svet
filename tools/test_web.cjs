@@ -2069,9 +2069,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
       let n = 0;
       for (let i = 3; i < d.length; i += 4 * 5) if (d[i] > 0) n += 1;
-      return { n, legenda: /Vítr teď/.test(document.getElementById('legenda-mapy').textContent), zap: !!document.getElementById('vrstva-vitr')?.checked };
+      return { n, legenda: /Vítr teď/.test(document.getElementById('legenda-mapy').textContent), zap: !!document.getElementById('vrstva-vitr')?.checked,
+        zdroj: /Zdroj: Open-Meteo · načteno v \d{2}:\d{2}/.test(document.getElementById('legenda-mapy').textContent) };
     });
-    ocekavej(vitr.n > 100 && vitr.legenda && vitr.zap, `vítr: čárky na glóbu, legenda a zaškrtnutá vrstva (${JSON.stringify(vitr)})`);
+    ocekavej(vitr.n > 100 && vitr.legenda && vitr.zap && vitr.zdroj, `vítr: čárky na glóbu, legenda se zdrojem a zaškrtnutá vrstva (${JSON.stringify(vitr)})`);
     await vypniZLegendy('Vítr');
     await page.waitForFunction(() => !document.querySelector('.vitr-platno'), null, { timeout: 5_000 });
 
@@ -2080,14 +2081,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const radar = await page.evaluate(async () => {
       const m = window.globus.map;
       const ids = m.getStyle().layers.map((l) => l.id);
-      const v = { vrstev: ids.filter((id) => id.startsWith('radar-')).length, posledni: m.getPaintProperty('radar-11', 'raster-opacity'), podNazvy: ids.indexOf('radar-0') < ids.indexOf('staty-popisky-1') };
+      const v = { vrstev: ids.filter((id) => id.startsWith('radar-')).length, posledni: m.getPaintProperty('radar-11', 'raster-opacity'), podNazvy: ids.indexOf('radar-0') < ids.indexOf('staty-popisky-1'),
+        zdroj: /Zdroj: RainViewer/.test(document.getElementById('legenda-mapy').textContent) };
       const tl = [...document.querySelectorAll('#legenda-mapy button')].find((b) => /Přehrát/.test(b.textContent));
       tl.click();
       await new Promise((ok) => setTimeout(ok, 900));
       v.prehrava = /⏵/.test(tl.textContent) && m.getPaintProperty('radar-11', 'raster-opacity') === 0;
       return v;
     });
-    ocekavej(radar.vrstev === 12 && radar.posledni > 0 && radar.podNazvy && radar.prehrava, `radar: 12 snímků pod názvy, přehrávání (${JSON.stringify(radar)})`);
+    ocekavej(radar.vrstev === 12 && radar.posledni > 0 && radar.podNazvy && radar.prehrava && radar.zdroj, `radar: 12 snímků pod názvy, přehrávání, zdroj (${JSON.stringify(radar)})`);
     await vypniZLegendy('Srážky');
     await page.waitForFunction(() => !window.globus.map.getStyle().layers.some((l) => l.id.startsWith('radar-')), null, { timeout: 5_000 });
 

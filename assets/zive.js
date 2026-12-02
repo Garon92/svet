@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=3eac566d';
+import { dataUrl } from './styl.js?v=a9f1ccbd';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
@@ -91,10 +91,11 @@ export function rocniObdobi(datum) {
 const casFmt = new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
 
 export class ZivaZeme {
-  constructor(map, { onIss, onChyba } = {}) {
+  constructor(map, { onIss, onChyba, onData } = {}) {
     this.map = map;
     this.onIss = onIss;
     this.onChyba = onChyba; // výpadek služby → jedna hláška pro celý web
+    this.onData = onData; // kdy a odkud přišla živá data (legenda)
     this.zapnute = new Set();
     this.casovace = {};
     this.pasmaBody = null;
@@ -152,6 +153,7 @@ export class ZivaZeme {
       }
       d.features.sort((a, b) => a.properties.mag - b.properties.mag); // silná zemětřesení navrch
       this.map.getSource('zemetreseni')?.setData(d);
+      this.onData?.('zemetreseni', 'USGS');
     } catch (e) {
       console.warn('USGS', e);
       this.onChyba?.('mapa zemětřesení (USGS)');
@@ -164,6 +166,7 @@ export class ZivaZeme {
       const r = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
       const p = await r.json();
       this.iss = { lat: p.latitude, lon: p.longitude, vyska: p.altitude, rychlost: p.velocity, viditelnost: p.visibility, cas: ted };
+      this.onData?.('iss', 'Where the ISS at?');
       // Dráhu na 45 minut dozadu i dopředu stačí obnovit jednou za pár minut.
       if (!this.issDraha || ted - this.issDraha.cas > 240) {
         const casy = Array.from({ length: 20 }, (_, i) => ted - 45 * 60 + i * 5 * 60);
