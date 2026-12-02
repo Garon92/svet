@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=baff32fa';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=baff32fa';
-import { oslava, zvuk } from './efekty.js?v=baff32fa';
+import { h, listovaniPrstem } from './dom.js?v=fd28669e';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=fd28669e';
+import { oslava, zvuk } from './efekty.js?v=fd28669e';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -300,6 +300,23 @@ export const LEKCE = [
       ['Kdy přijel do Prahy první vlak?', 'v roce 1845', 'v roce 1492', 'v roce 1969', 'v roce 2000'],
       ['Jak dlouho se jede autem z Prahy do Brna?', 'asi 2 hodiny', 'asi 2 dny', 'asi 20 minut', 'asi 2 týdny'],
       ['Co z toho je nejrychlejší?', 'vesmírná stanice', 'letadlo', 'vlak', 'kůň'],
+    ],
+  },
+  {
+    id: 'ochrana-prirody', ikona: '♻️', nazev: 'Ochrana přírody', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Ohrožená zvířata', pohled: CELA_ZEME, vrstvy: ['ohrozena'], text: 'Některých zvířat na světě zbývá jen málo – třeba tygrů, nosorožců nebo orangutanů. Ohrožuje je kácení lesů, lov a znečištění.' },
+      { nadpis: 'Pralesy mizí', pohled: { center: [-62, -4], zoom: 3.4 }, text: 'Deštné pralesy jsou domovem většiny zvířat a rostlin na Zemi. Každý rok jich ale kus zmizí kvůli polím a těžbě dřeva.' },
+      { nadpis: 'Plasty v moři', pohled: { center: [-140, 32], zoom: 2.5 }, text: 'V Tichém oceánu se točí obrovská oblast plná kousků plastu. Želvy a ptáci si je pletou s potravou.' },
+      { nadpis: 'Národní parky v Česku', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['chranene'], text: 'V Česku je pět národních parků: Krkonoše, Šumava, Podyjí, České Švýcarsko a Křivoklátsko. Chrání nejcennější přírodu – je tu potřeba chodit jen po cestách.' },
+      { nadpis: 'Co můžu dělat já', pohled: { center: [14.42, 50.09], zoom: 10 }, text: 'Třídit odpad: plasty do žlutého kontejneru, papír do modrého, sklo do zeleného (čiré do bílého). Šetřit vodou, zhasínat a nevyhazovat jídlo.' },
+    ],
+    otazky: [
+      ['Do jaké barvy kontejneru patří plast?', 'do žlutého', 'do modrého', 'do zeleného', 'do hnědého'],
+      ['Do jaké barvy kontejneru patří papír?', 'do modrého', 'do žlutého', 'do zeleného', 'do bílého'],
+      ['Kolik národních parků má Česko?', '5', '1', '12', '20'],
+      ['Proč jsou plasty v moři nebezpečné?', 'zvířata si je pletou s potravou', 'barví vodu do modra', 'jsou moc těžké', 'nejsou nebezpečné'],
+      ['Kde je největší deštný prales?', 'v Amazonii', 'v Česku', 'na Sahaře', 'v Grónsku'],
     ],
   },
   {
@@ -1008,7 +1025,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=baff32fa'), import('./rodice-zaklad.js?v=baff32fa')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=fd28669e'), import('./rodice-zaklad.js?v=fd28669e')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
