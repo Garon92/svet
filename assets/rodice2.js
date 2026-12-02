@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=629b6391';
-import { mluv } from './hlas.js?v=629b6391';
-import { oslava, zvuk } from './efekty.js?v=629b6391';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=629b6391';
+import { h } from './dom.js?v=d49c01d7';
+import { mluv } from './hlas.js?v=d49c01d7';
+import { oslava, zvuk } from './efekty.js?v=d49c01d7';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=d49c01d7';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -49,8 +49,9 @@ export function nahledZalohy(obsah) {
   const cist = (k) => { try { return JSON.parse(z.data[k] || 'null'); } catch { return null; } };
   const pocet = (x) => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : 0);
   const datum = z.datum ? new Date(z.datum).toLocaleDateString('cs-CZ') : '?';
-  return `Záloha z ${datum}: ${pocet(cist('globus-pas')?.staty)} razítek v pasu, ${pocet(cist('globus-denik'))} míst v deníku, `
-    + `${pocet(cist('globus-kresby'))} kreseb, ${pocet(cist('globus-lekce'))} lekcí (celkem ${Object.keys(z.data).length} položek).`;
+  const tvar = (k, jedna, dve, pet) => `${k} ${k === 1 ? jedna : k >= 2 && k <= 4 ? dve : pet}`;
+  return `Záloha z ${datum}: ${tvar(pocet(cist('globus-pas')?.staty), 'razítko', 'razítka', 'razítek')} v pasu, ${tvar(pocet(cist('globus-denik')), 'místo', 'místa', 'míst')} v deníku, `
+    + `${tvar(pocet(cist('globus-kresby')), 'kresba', 'kresby', 'kreseb')}, ${tvar(pocet(cist('globus-lekce')), 'lekce', 'lekce', 'lekcí')} (celkem ${tvar(Object.keys(z.data).length, 'položka', 'položky', 'položek')}).`;
 }
 export function sekceZaloha() {
   const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' });
