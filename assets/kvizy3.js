@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=d40eab6e';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=d40eab6e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=d40eab6e';
-import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=d40eab6e';
-import { oslava, zvuk } from './efekty.js?v=d40eab6e';
+import { h } from './dom.js?v=b01e546d';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=b01e546d';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b01e546d';
+import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=b01e546d';
+import { oslava, zvuk } from './efekty.js?v=b01e546d';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=d40eab6e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=b01e546d').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -419,6 +419,7 @@ export const RYCHLE_KVIZY = {
   jmena: ['🏷️ Jak se dřív jmenovaly?', (d) => otazkyStaraJmena(d.info)],
   vyznam: ['🔤 Co znamená jméno státu?', (d) => otazkyVyznamJmen(d.info)],
   ceskaMista: ['🥨 Čím je známé české město?', () => otazkyCeskaMista()],
+  dalnice: ['🛣️ Kam vede dálnice?', () => otazkyDalnice()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -726,6 +727,28 @@ export function otazkyCeskaMista(n = 10) {
     q: `🥨 Které české město je známé ${cim}?`, a: misto, vysvetleni: proc,
     moznosti: zamichej([misto, ...zamichej(mista.filter((x) => x !== misto)).slice(0, 3)]),
   }));
+}
+
+// ------------------------------------------------------------------ Kam vede dálnice? (H041): hlavní dálnice Česka
+// [dálnice, kam vede (z Prahy, u D2 z Brna), zajímavost]
+const DALNICE = [
+  ['D1', 'do Brna a Ostravy', 'D1 je nejdelší a nejstarší česká dálnice – spojuje Prahu, Brno a Ostravu.'],
+  ['D2', 'z Brna do Břeclavi a k Bratislavě', 'D2 vede z Brna na jih k hranici se Slovenskem a dál do Bratislavy.'],
+  ['D3', 'do Tábora a Českých Budějovic', 'D3 vede na jih Čech – jednou dovede až k hranici s Rakouskem.'],
+  ['D4', 'do Příbrami a Písku', 'D4 vede z Prahy na jihozápad k Příbrami a Písku.'],
+  ['D5', 'do Plzně a do Německa', 'D5 vede z Prahy přes Plzeň k hraničnímu přechodu Rozvadov a dál do Německa.'],
+  ['D6', 'do Karlových Varů', 'D6 vede z Prahy na západ ke Karlovým Varům a Chebu.'],
+  ['D7', 'do Loun a Chomutova', 'D7 vede z Prahy na severozápad přes Slaný a Louny k Chomutovu.'],
+  ['D8', 'do Ústí nad Labem a Drážďan', 'D8 vede přes České středohoří do Ústí nad Labem a dál do Drážďan.'],
+  ['D10', 'do Mladé Boleslavi a Turnova', 'D10 vede z Prahy k Mladé Boleslavi, kde se vyrábějí auta Škoda, a dál k Turnovu.'],
+  ['D11', 'do Hradce Králové', 'D11 vede z Prahy na východ přes Poděbrady do Hradce Králové.'],
+];
+export function otazkyDalnice(n = 10) {
+  const kam = DALNICE.map((x) => x[1]);
+  return zamichej(DALNICE).slice(0, n).map(([d, cil, proc], i) => (i % 2
+    ? { q: `🛣️ Která dálnice vede z Prahy ${cil}?`.replace('z Prahy z Brna', 'z Brna'), a: d, vysvetleni: proc,
+      moznosti: zamichej([d, ...zamichej(DALNICE.map((x) => x[0]).filter((x) => x !== d)).slice(0, 3)]) }
+    : { q: `🛣️ Kam vede dálnice ${d}?`, a: cil, vysvetleni: proc, moznosti: zamichej([cil, ...zamichej(kam.filter((x) => x !== cil)).slice(0, 3)]) }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

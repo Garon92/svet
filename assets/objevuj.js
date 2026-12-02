@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=d40eab6e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d40eab6e';
+import { h } from './dom.js?v=b01e546d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b01e546d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -30,6 +30,7 @@ export const OBJEVUJ = [
       ['🦁', 'ZOO v Česku', '19 zoologických zahrad – zajímavost, web a cesta na výlet.', 'zoo'],
       ['🎓', 'Kvíz: slavní Češi', 'Kde se narodil Smetana nebo Jágr? A kdo vymyslel Krtečka?', 'rychly_slavniCesi'],
       ['🥨', 'Kvíz: čím je známé české město?', 'Perník, tvarůžky, okurky nebo Jízda králů – které město to je?', 'rychly_ceskaMista'],
+      ['🛣️', 'Kvíz: kam vede dálnice?', 'D1 do Brna, D5 do Plzně, D8 do Drážďan – víš, kam jezdíme?', 'rychly_dalnice'],
       ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],
       ['🏅', 'Za českými rekordy', 'Nejvyšší, nejnižší, nejhlubší místa Česka.', 'vypravaRekordy'],
       ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
