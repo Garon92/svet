@@ -612,6 +612,21 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Hry:** Kdo koho jí? – seřadit potravní řetězec od rostliny po lovce; raketa přistává i na Plutu, Titanu a Venuši.
 - **Pro školu:** tematický plán k tisku podle ročníku, scénář 45minutové hodiny u každé lekce a soutěž 2–4 týmů
   v Otázce na tabuli.
+- **Rychleji a bez internetu:** články z Wikipedie se pamatují v zařízení (karta státu se podruhé otevře hned, i bez
+  internetu); když glóbus po startu běží trhaně (pod 18 snímků za sekundu), nabídne úsporný režim.
+- **Výpravy:** na každé zastávce tlačítko 🔭 Rozhlédni se kolem – glóbus se nakloní a pomalu otočí dokola.
+- **Měření plochy:** klikáním na rohy vznikne tvar, glóbus spočítá plochu po zakřiveném povrchu a obvod, porovná ho
+  s hřištěm, Prahou nebo Českem a najde podobně velký stát (Objevuj → Plocha, nebo 📐 v kartě měření).
+- **Kvízy:** v Najdi na mapě jde odpovědět i ze seznamu (pro VoiceOver a malé státy); kvíz zavřený uprostřed počká
+  a příště jde Pokračovat od další otázky i s body.
+- **Přístupnost:** Barvy pro barvoslepé přebarví i politickou mapu (Okabe–Ito) a tematické mapy (stupnice viridis –
+  čím víc, tím tmavší); hlavní město státu s otevřenou kartou je vždy popsané; test hlídá, že každé tlačítko a pole
+  má název pro čtečku obrazovky.
+- **Partnerská města:** karta české obce ukáže její partnerská města ve světě (Plzeň – Řezno, Limoges, Winterthur…),
+  klepnutím glóbus doletí a ukáže kartu.
+- **Pod kapotou:** `assets/vendor/README.md` s verzemi a licencemi knihoven, kontrola odkazů v README při nasazení
+  (`tools/kontrola_odkazu.py`), proklikání dlaždic Objevuj i na telefonu s kontrolou, že nic nepřetéká; „← Zpět“
+  na předchozí kartu vrátí i vybraný stát na mapě.
 
 ## Mapy ke stažení
 
