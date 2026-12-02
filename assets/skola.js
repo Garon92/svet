@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=c8d951bc';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=c8d951bc';
-import { oslava, zvuk } from './efekty.js?v=c8d951bc';
+import { h, listovaniPrstem } from './dom.js?v=27f8bd49';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=27f8bd49';
+import { oslava, zvuk } from './efekty.js?v=27f8bd49';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -951,7 +951,7 @@ export const MAPA_UCIVA = [
 const tvar = (n, jeden, dva, pet) => `${n} ${n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet}`;
 
 // Pracovní list k lekci na tisk: co jsme se naučili, otázky k zaškrtnutí a místo na kreslení.
-export function htmlPracovnihoListu(l) {
+export function htmlPracovnihoListu(l, qr = '') {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const otazky = l.otazky.map(([q, ...moznosti], i) => {
     const zamichane = [...moznosti].sort((a, b) => a.localeCompare(b, 'cs'));
@@ -961,7 +961,8 @@ export function htmlPracovnihoListu(l) {
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color:#111}h1{margin:0 0 4px}p.trida{margin:0 0 16px;color:#555}
 .zastavka{margin:0 0 10px}.zastavka strong{display:block}ol{padding-left:22px}li{margin-bottom:14px}.moznosti span{display:inline-block;margin-right:18px}
 .kresli{border:1.5px dashed #999;height:180px;border-radius:10px;margin-top:8px}.jmeno{margin:16px 0;border-bottom:1px solid #999;width:60%;padding-bottom:4px}
-</style></head><body><h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
+.qr{float:right;width:30mm;margin:0 0 3mm 5mm;text-align:center;font-size:10px;line-height:1.25;color:#555}.qr svg{display:block;width:30mm;height:30mm}
+</style></head><body>${qr ? `<div class="qr">${qr}<span>Naskenuj tabletem – lekce se otevře v Glóbu</span></div>` : ''}<h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
 <p class="jmeno">Jméno:</p><h2>Co už vím</h2>${l.zastavky.map((z) => `<div class="zastavka"><strong>${esc(z.nadpis)}</strong>${esc(z.text)}</div>`).join('')}
 <h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
 }
@@ -979,14 +980,16 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 <p class="mala">${esc(datum)}</p><p class="pata">Glóbus – atlas světa česky · Škola</p></div></body></html>`;
 }
 
-export function tiskniPracovniList(l) {
+export async function tiskniPracovniList(l) {
+  // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
+  const qr = await import('./denik.js?v=27f8bd49').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
   ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
   document.body.append(ram);
   ram.contentDocument.open();
-  ram.contentDocument.write(htmlPracovnihoListu(l));
+  ram.contentDocument.write(htmlPracovnihoListu(l, qr));
   ram.contentDocument.close();
   setTimeout(() => {
     try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
@@ -1266,7 +1269,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=c8d951bc'), import('./rodice-zaklad.js?v=c8d951bc')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=27f8bd49'), import('./rodice-zaklad.js?v=27f8bd49')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

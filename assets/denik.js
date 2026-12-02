@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=c8d951bc';
+import { h } from './dom.js?v=27f8bd49';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -161,6 +161,11 @@ export function qrKod(text) {
     q.make();
     return q.createSvgTag({ cellSize: 3, margin: 3, scalable: true });
   });
+}
+
+// QR kód s odkazem do glóbu (J052) – na pracovních listech: ?lekce=…, ?vyprava=… Když se knihovna nenačte, vrátí ''.
+export function qrOdkazu(dotaz) {
+  return qrKod(new URL(dotaz, location.href.split(/[?#]/)[0]).href).catch(() => '');
 }
 
 export const velikostOdkazu = (url) => `${cislo.format(url.length / 1000)} tisíc znaků`;
