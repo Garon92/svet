@@ -2148,6 +2148,11 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .skola-mapa-uciva-tlacitko { margin-top: 12px; }
 .skola-mapa-stupen h3 { margin: 14px 0 4px; }
 .skola-mapa-okruh p { margin: 8px 0 4px; }
+.serad-osa { margin: 10px 0 6px; padding-left: 26px; line-height: 1.45; }
+.serad-osa li { margin: 4px 0; }
+.serad-osa li.ok { color: #9be9a8; }
+.serad-osa li.spatne { color: #ffb4a8; }
+.serad-karta[data-poradi]::before { content: attr(data-poradi) '. '; font-weight: 800; color: var(--zluta); }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

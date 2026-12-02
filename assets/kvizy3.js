@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=f536ba63';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=f536ba63';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=f536ba63';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=f536ba63';
-import { oslava, zvuk } from './efekty.js?v=f536ba63';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=f536ba63';
+import { h } from './dom.js?v=3f344253';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=3f344253';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=3f344253';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=3f344253';
+import { oslava, zvuk } from './efekty.js?v=3f344253';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=3f344253';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -421,7 +421,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=f536ba63').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=3f344253').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -1424,6 +1424,72 @@ export function otazkyDrive(n = 10) {
       vysvetleni: `${drive[0]} – ${rokText(drive)}. ${pozdeji[0]} – ${rokText(pozdeji)}.` });
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Seřaď události (D046): čtyři události seřadit klepáním
+// od nejstarší po nejnovější (bez tažení – jde to prstem i klávesnicí). Každé dvě události jsou aspoň 40 let od sebe.
+export function seradUdalosti({ kol = 5, onKonec } = {}) {
+  const g = ++generace;
+  let kolo = 0;
+  let body = 0;
+  const hrajKolo = () => {
+    if (g !== generace) return;
+    if (kolo >= kol) {
+      const max = kol * 4;
+      const hvezdy = body >= max * 0.9 ? 3 : body >= max * 0.6 ? 2 : body > 0 ? 1 : 0;
+      if (hvezdy === 3) oslava();
+      obrazovka('📅 Seřaď události', h('p', { class: 'kvizy3-vysledek' }, `${'★'.repeat(hvezdy)}${'☆'.repeat(3 - hvezdy)}`),
+        h('p', {}, `${body} z ${max} událostí na správném místě.`),
+        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => seradUdalosti({ kol, onKonec }) }, '↺ Hrát znovu')));
+      onKonec?.(body, max);
+      return;
+    }
+    let vyber = [];
+    for (let pokus = 0; pokus < 200 && vyber.length < 4; pokus += 1) {
+      vyber = [];
+      for (const u of zamichej(UDALOSTI_DRIVE)) if (vyber.length < 4 && vyber.every((x) => Math.abs(x[1] - u[1]) >= 40)) vyber.push(u);
+    }
+    const spravne = [...vyber].sort((a, b) => a[1] - b[1]);
+    if (window.globus) window.globus.posledniSerazeni = { udalosti: vyber.map((u) => ({ text: u[0], rok: u[1] })) };
+    const poradi = [];
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Klepni na události od nejstarší po nejnovější.');
+    const osa = h('ol', { class: 'serad-osa' });
+    const dalsi = h('div', { class: 'kviz-tlacitka' });
+    const znovu = h('button', { type: 'button', class: 'tlacitko-sekundarni' }, '↺ Vybrat znovu');
+    const karty = vyber.map((u) => h('button', { type: 'button', class: 'kviz-moznost serad-karta', 'data-udalost': u[0] }, u[0]));
+    const vyhodnot = () => {
+      const ok = poradi.filter((u, i) => u === spravne[i]).length;
+      body += ok;
+      zvuk(ok === 4 ? 'ok' : 'chyba');
+      if (ok === 4) oslava();
+      znovu.hidden = true;
+      osa.replaceChildren(...spravne.map((u, i) => h('li', { class: poradi[i] === u ? 'ok' : 'spatne' }, `${poradi[i] === u ? '✅' : '❌'} ${u[0]} – ${rokText(u)}`)));
+      zprava.textContent = ok === 4 ? '🎉 Přesně tak! Všechny čtyři jsou na svém místě.' : `${ok} ze 4 na správném místě. Takhle jdou za sebou:`;
+      ctiSam(zprava.textContent);
+      kolo += 1;
+      const tl = h('button', { type: 'button', class: 'tlacitko-start', onclick: hrajKolo }, kolo >= kol ? 'Výsledek ▶' : 'Další kolo ▶');
+      dalsi.replaceChildren(tl);
+      tl.focus({ preventScroll: true });
+    };
+    karty.forEach((k, i) => k.addEventListener('click', () => {
+      if (poradi.length >= 4 || k.disabled) return;
+      poradi.push(vyber[i]);
+      k.disabled = true;
+      k.dataset.poradi = String(poradi.length);
+      osa.append(h('li', {}, vyber[i][0]));
+      if (poradi.length === 4) vyhodnot();
+    }));
+    znovu.addEventListener('click', () => {
+      if (poradi.length >= 4) return;
+      poradi.length = 0;
+      osa.replaceChildren();
+      for (const k of karty) { k.disabled = false; delete k.dataset.poradi; }
+    });
+    obrazovka('📅 Seřaď události', h('p', { class: 'nadtitul' }, `Kolo ${kolo + 1} z ${kol} · ★ ${body}`),
+      h('div', { class: 'kviz-moznosti serad-karty' }, ...karty), zprava, osa, h('div', { class: 'kviz-tlacitka' }, znovu), dalsi);
+    ctiSam('Seřaď události od nejstarší po nejnovější.');
+  };
+  hrajKolo();
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

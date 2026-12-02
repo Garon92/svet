@@ -4708,6 +4708,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       }
       await page.setViewportSize({ width: 1280, height: 800 });
       ocekavej(!rozlozeni.length, `rychlé kvízy na iPadu a MacBooku bez rolování (${rozlozeni.join('; ')})`);
+      // Seřaď události (D046): čtyři události seřadit klepáním; správné pořadí = 4 body a jde se na další kolo.
+      const osaHra = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        window.globus.posledniSerazeni = null;
+        window.globus.akce.seradUdalosti();
+        for (let i = 0; i < 100 && !window.globus.posledniSerazeni; i += 1) await cekej(100);
+        const u = window.globus.posledniSerazeni?.udalosti || [];
+        const roky = u.map((x) => x.rok);
+        const rozestup = Math.min(...roky.flatMap((a, i) => roky.slice(i + 1).map((b) => Math.abs(a - b))));
+        for (const x of [...u].sort((a, b) => a.rok - b.rok)) [...document.querySelectorAll('#kvizy3 .serad-karta')].find((b) => b.dataset.udalost === x.text)?.click();
+        const v = { karet: u.length, rozestup, zprava: document.querySelector('#kvizy3 .kviz-zprava')?.textContent };
+        [...document.querySelectorAll('#kvizy3 button')].find((b) => /Další kolo/.test(b.textContent))?.click();
+        v.kolo = document.querySelector('#kvizy3 .nadtitul')?.textContent;
+        document.getElementById('kvizy3')?.close();
+        return v;
+      });
+      ocekavej(osaHra.karet === 4 && osaHra.rozestup >= 40 && /Přesně tak/.test(osaHra.zprava || '') && /Kolo 2 z 5 · ★ 4/.test(osaHra.kolo || ''), `seřaď události (${JSON.stringify(osaHra)})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
