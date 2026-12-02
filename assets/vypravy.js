@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=6bca025e';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=6bca025e';
+import { h, listovaniPrstem } from './dom.js?v=d40eab6e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=d40eab6e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -290,6 +290,17 @@ export const VYPRAVY = [
       { nadpis: 'Vyšehrad', bod: [14.4183, 50.0645], zoom: 16, wiki: 'Vyšehrad', text: 'Na skále nad Vltavou stojí Vyšehrad. Podle pověsti tu sídlila kněžna Libuše, která předpověděla slávu Prahy.' },
       { nadpis: 'Národní muzeum', bod: [14.431, 50.0794], zoom: 16, wiki: 'Národní muzeum', text: 'Na horním konci Václavského náměstí stojí Národní muzeum – je v něm třeba obří kostra plejtváka.' },
       { nadpis: 'Zoo Praha', bod: [14.4069, 50.1167], zoom: 15, wiki: 'Zoo Praha', text: 'A na závěr do zoo! Zoo Praha patří k nejlepším na světě – žijí tu gorily, sloni, žirafy i obří želvy.' },
+    ],
+  },
+  {
+    id: 'pravek-cesko', nazev: 'Českem po stopách pravěku', ikona: '🦣', popis: 'Trilobiti z Barrandienu, jediný český dinosaurus, jeskyně a lovci mamutů v Předmostí a Věstonicích.',
+    kroky: [
+      { nadpis: 'Barrandien – trilobiti', bod: [14.07, 49.96], zoom: 11, wiki: 'Barrandien', text: 'Mezi Prahou a Plzní jsou horniny plné zkamenělin. Francouz Joachim Barrande tu našel tisíce trilobitů – mořských živočichů starých přes 400 milionů let. Tehdy tu bylo moře!' },
+      { nadpis: 'Koněpruské jeskyně', bod: [14.0717, 49.9146], zoom: 14, wiki: 'Koněpruské jeskyně', text: 'Koněpruské jeskyně jsou nejdelší jeskyně v Čechách. Ve středověku tu tajně razili falešné mince – našla se tu celá penězokazecká dílna.' },
+      { nadpis: 'Jediný český dinosaurus', bod: [15.27, 49.95], zoom: 11, wiki: 'Burianosaurus', text: 'U Kutné Hory našli v roce 2003 kost jediného dinosaura z Česka. Dostal jméno Burianosaurus – podle malíře pravěku Zdeňka Buriana.' },
+      { nadpis: 'Moravský kras', bod: [16.7317, 49.3733], zoom: 13, wiki: 'Macocha', text: 'Propast Macocha je hluboká přes 138 metrů. V jeskyních Moravského krasu žili lidé už v pravěku – v jeskyni Býčí skála našli i bronzovou sošku býčka.' },
+      { nadpis: 'Předmostí – lovci mamutů', bod: [17.4417, 49.4728], zoom: 13, wiki: 'Předmostí (Přerov)', text: 'V Předmostí u Přerova žili před více než 25 000 lety lovci mamutů. Archeologové tu našli kosti stovek mamutů a rytinu ženy na mamutím klu.' },
+      { nadpis: 'Dolní Věstonice', bod: [16.6435, 48.8885], zoom: 13, wiki: 'Věstonická venuše', text: 'Pod Pálavou našli Věstonickou venuši – sošku z pálené hlíny starou přes 25 000 let. Lovci mamutů tu tábořili a uměli už vypalovat hlínu.' },
     ],
   },
   {
@@ -922,7 +933,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=6bca025e').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=d40eab6e').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }

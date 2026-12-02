@@ -1,13 +1,13 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=6bca025e';
-import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, navodHlas, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=6bca025e';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=6bca025e';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=6bca025e';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=6bca025e';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=6bca025e';
-import { VEKY, nastavVek, vek } from './vek.js?v=6bca025e';
-import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=6bca025e';
-import { OBJEVUJ } from './objevuj.js?v=6bca025e';
+import { h } from './dom.js?v=d40eab6e';
+import { RYCHLOSTI_CTENI, ceskeHlasy, ctiNahlas, mluv, nastavCteni, nastavHlas, nastavRychlost, navodHlas, rychlostCteni, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=d40eab6e';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=d40eab6e';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=d40eab6e';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=d40eab6e';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=d40eab6e';
+import { VEKY, nastavVek, vek } from './vek.js?v=d40eab6e';
+import { nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, usporny, vetsiPismo, vyraznePanely, zvukyZapnute } from './efekty.js?v=d40eab6e';
+import { OBJEVUJ } from './objevuj.js?v=d40eab6e';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -54,7 +54,7 @@ const PRISTUPNOST_INFO = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda') })), PRISTUPNOST_INFO, PRO_RODICE];
 
 const NOVE = [
-  ['🏔️', 'Výpravy po Česku', 'Šest nových výprav: Krkonoše a Šumava ve 3D, České Švýcarsko, Jižní Morava, Beskydy a Valašsko a Praha za jeden den.', 'vypravy'],
+  ['🏔️', 'Výpravy po Česku', 'Sedm nových výprav: Krkonoše a Šumava ve 3D, České Švýcarsko, Jižní Morava, Beskydy a Valašsko, Praha za jeden den a Českem po stopách pravěku (trilobiti, jediný český dinosaurus, lovci mamutů).', 'vypravy'],
   ['▶', 'Vysvětlení v klidu', 'V rychlých kvízech s vysvětlením (třeba Slavní Češi nebo Co znamená jméno státu) už další otázka nepřeskočí sama – vysvětlení si v klidu přečteš nebo pustíš 🔊 a pak klepneš na „Další ▶“.', 'napoveda'],
   ['🥨', 'Kvíz: čím je známé české město?', 'Pardubice a perník, Znojmo a okurky, Zlín a boty… Nový kvíz v Objevuj → Česko se ptá, čím jsou česká města slavná.', 'rychly_ceskaMista'],
   ['💱', 'Kolik to je v korunách?', 'Karta státu u měny ukáže přibližný kurz – třeba 1 euro ≈ 24 Kč nebo kolik korun je 100 japonských jenů (podle kurzu ČNB).', 'napoveda'],
@@ -248,7 +248,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=6bca025e').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=d40eab6e').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -296,9 +296,9 @@ function nastaveni(api) {
     prepinac('💬 Titulky ke zvukům (hymny, zvířata, rádia)', titulkyZapnute(), nastavTitulky),
     // Sezónní výzdoba: modul se načte až při přepnutí (ať start glóbu nebobtná).
     prepinac('🎄 Sezónní výzdoba (v zimě chvilku sněží, v adventu letí sáně se soby)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
-      (zap) => import('./sezona.js?v=6bca025e').then((m) => m.nastavVyzdobu(zap))),
+      (zap) => import('./sezona.js?v=d40eab6e').then((m) => m.nastavVyzdobu(zap))),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=6bca025e').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=d40eab6e').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -322,8 +322,8 @@ function nastaveni(api) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6bca025e').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6bca025e').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=d40eab6e').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=d40eab6e').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy'));
 }
