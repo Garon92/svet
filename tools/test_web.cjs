@@ -3899,7 +3899,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('minihry').close());
 
       // Kvízy: zvuky zvířat a města podle fotky; odpočet a klávesy 1–4.
-      for (const tema of ['zvuky', 'mestaFoto']) {
+      for (const tema of ['zvuky', 'mestaFoto', 'cz_mestaFoto']) {
         await page.evaluate((t) => { const k = window.globus.kviz; k.nastaveni.tema = t; k.nastaveni.rezim = 'poznej'; k.nastaveni.odpocet = 'ne'; k.otevri(); }, tema);
         await klikni(page, '#kviz .tlacitko-start');
         await page.waitForSelector('#kviz .kviz-moznost', { timeout: 30_000 });
@@ -7176,7 +7176,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // škola, výpravy…), živá data z internetu a tisk se tu přeskočí – mají vlastní testy výše.
       const PRESKOCIT = new Set(['vypravy', 'vypravaHanzelka', 'vypravaUnesco', 'vypravaHranice', 'cesta', 'kdeJsem', 'dejiny', 'pravek', 'noc', 'vesmir', 'hvezdy',
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
-        'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'hledacka',
+        'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'kvizCzMestaFoto', 'hledacka',
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'mereniPlochy', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
         'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci', 'vypravaKraje', 'vypravaLabe', 'vypravaPrvniLide',
         // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.

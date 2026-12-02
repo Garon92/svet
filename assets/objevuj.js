@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=54c1b9bc';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=54c1b9bc';
+import { h } from './dom.js?v=9e11a204';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9e11a204';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -47,6 +47,7 @@ export const OBJEVUJ = [
       ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
       ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
       ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
+      ['📸', 'Česká města podle fotky', 'Poznáš Olomouc, Plzeň nebo Liberec z fotky? Glóbus pak ukáže, kde leží.', 'kvizCzMestaFoto'],
       ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
       ['🏞️', 'Přehrady a rybníky Česka', 'Lipno, Orlík, hráz jako hrad i rybník Karla IV.', 'prehradyCesko'],
@@ -359,7 +360,7 @@ function prepniOblibenou(klic) {
 }
 
 // Dlaždice, které bez internetu nefungují (živá data, rádia, fotky z Wikimedia) – offline se ztlumí a řeknou proč (A009, E080).
-const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
+const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'kvizCzMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
 
 // Doporučení (E079): dlaždice ze stejných skupin jako oblíbené a naposledy otevřené, které tam ještě nejsou.
 // Pořadí se mění jednou za den (podle data) – při každém otevření Objevuj se tedy nepřehází.
