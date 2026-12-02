@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=722f7e92';
+export const VERZE_DAT = '?v=940804e6';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 10.2, "data": 12.6, "pravek": 1.6, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 10.2, "data": 12.6, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -342,7 +342,7 @@ export function vytvorStyl() {
     denik: { type: 'geojson', data: PRAZDNE },
     pravek: {
       type: 'geojson', data: PRAZDNE,
-      attribution: 'Pravěké pevniny: <a href="https://www.gplates.org/" target="_blank" rel="noopener">GPlates</a>, model Müller a kol. 2019 (EarthByte, CC BY 4.0)',
+      attribution: 'Pravěké pevniny: <a href="https://www.gplates.org/" target="_blank" rel="noopener">GPlates</a>, modely Müller a kol. 2019 a Merdith a kol. 2021 (EarthByte, CC BY 4.0)',
     },
     'pravek-dino': { type: 'geojson', data: PRAZDNE },
     hrady: { type: 'geojson', data: PRAZDNE },

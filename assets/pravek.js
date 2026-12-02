@@ -1,13 +1,29 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
-// Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
+// Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json;
+// kambrium, devon a karbon (500–300 mil. let) model Merdith et al. 2021 (EarthByte, CC BY 4.0).
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=722f7e92';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=722f7e92';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=940804e6';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=940804e6';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
-export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
+export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: [27.38, 10.09], 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
 
 export const ERY_PRAVEK = [
+  {
+    ma: 500, nazev: 'Kambrium', obdobi: 'kambrium', model: 'Merdith',
+    text: 'Před 500 miliony lety byl život jen v moři – trilobiti, ramenonožci, houby a první rybky bez čelistí. Na souši nerostlo vůbec nic. Zkamenělé trilobity z té doby najdeš i v Česku, třeba u Skryjí.',
+    klima: 'Teplo a hladina moří vysoko – velké kusy pevnin zalévalo mělké moře.',
+  },
+  {
+    ma: 400, nazev: 'Devon', obdobi: 'devon', model: 'Merdith',
+    text: 'Doba ryb: v mořích plavaly pancéřnaté ryby a žraloci. Během devonu vyrostly první lesy a na jeho konci vylezli na souš první čtyřnožci. Z devonu jsou vápence Moravského krasu i Koněprus.',
+    klima: 'Teplo – území dnešního Česka leželo pod teplým mělkým mořem s korálovými útesy.',
+  },
+  {
+    ma: 300, nazev: 'Karbon', obdobi: 'karbon', model: 'Merdith',
+    text: 'Obrovské bažinaté pralesy plavuní a přesliček – z jejich dřeva vzniklo černé uhlí, které se těžilo na Ostravsku i Kladensku. Létaly tu vážky s křídly velkými jako holub.',
+    klima: 'U rovníku teplo a vlhko, ale na jižních pevninách ležely obrovské ledovce.',
+  },
   {
     ma: 250, nazev: 'Pangea', obdobi: 'konec prvohor', klima: 'Velké horko a sucho – uvnitř Pangey se táhly obrovské pouště a na pólech nebyl žádný led.',
     text: 'Před 250 miliony lety byly skoro všechny pevniny spojené do jednoho obrovského superkontinentu – Pangey. Kolem ní byl jediný oceán. Dinosauři ještě nežili, právě skončilo největší vymírání v dějinách Země.',
@@ -136,9 +152,11 @@ export class Pravek {
     if (!bod) return;
     this.map.flyTo({ center: bod, zoom: Math.max(this.map.getZoom(), 2.6), pitch: 0, bearing: 0, duration: 1400 });
     const sirka = Math.abs(Math.round(bod[1]));
-    const kde = sirka < 24 ? 'v teplých tropech u rovníku – jako dnes Sahara nebo Karibik' : sirka < 40 ? 'v teplém subtropickém pásu – jako dnes Středomoří' : 'v mírném pásu, kde je dnes';
+    const jih = bod[1] < 0;
+    const kde = sirka < 24 ? 'v teplých tropech u rovníku – jako dnes Sahara nebo Karibik' : sirka < 40 ? 'v teplém subtropickém pásu – jako dnes Středomoří'
+      : jih ? 'daleko na jižní polokouli v chladnějším pásu' : 'v mírném pásu, kde je dnes';
     this.zprava.textContent = this.era.ma
-      ? `Před ${this.era.ma} miliony let leželo území dnešního Česka asi na ${sirka}. rovnoběžce severní šířky – ${kde}. Dnes je na 50. rovnoběžce.`
+      ? `Před ${this.era.ma} miliony let leželo území dnešního Česka asi na ${sirka}. rovnoběžce ${jih ? 'jižní' : 'severní'} šířky – ${kde}. Dnes je na 50. rovnoběžce severní šířky.`
       : 'Dnes leží Česko na 50. rovnoběžce severní šířky.';
   }
 
@@ -174,7 +192,7 @@ export class Pravek {
         h('button', { type: 'button', class: 'tlacitko-sekundarni pravek-prehrat', 'aria-pressed': String(!!this.prehravani), onclick: () => this.prehraj() },
           this.prehravani ? '⏸ Zastavit' : '▶ Přehrát pohyb pevnin'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY_PRAVEK.length - 1, onclick: () => this.ukaz(ERY_PRAVEK[i + 1].ma) }, 'Později ▶')),
-      h('p', { class: 'dejiny-zdroj' }, 'Pevniny: GPlates, model Müller a kol. 2019 (EarthByte, CC BY 4.0) – podle toho, co dnes víme o pohybu zemských desek.')].filter(Boolean));
+      h('p', { class: 'dejiny-zdroj' }, `Pevniny: GPlates, model ${era.model === 'Merdith' ? 'Merdith a kol. 2021' : 'Müller a kol. 2019'} (EarthByte, CC BY 4.0) – podle toho, co dnes víme o pohybu zemských desek.`)].filter(Boolean));
   }
 
   // Dinosaurus z hledání nebo z kvízu: přiletět k jeho nalezišti v té době a ukázat kartičku.

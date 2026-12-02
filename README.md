@@ -908,7 +908,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   [NASA Trek](https://trek.nasa.gov/) (LRO WAC, Viking MDIM 2.1, MESSENGER MDIS) – volné dílo, přepočtené v prohlížeči
   do zobrazení glóbu. Merkur (MESSENGER), Venuše (Magellan)
   a Jupiter (Cassini): mapy NASA z [Wikimedia Commons](https://commons.wikimedia.org/) – volné dílo.
-- Pravěká Země: [GPlates Web Service](https://gws.gplates.org/) (EarthByte), deskový model Müller a kol. 2019 (CC BY 4.0).
+- Pravěká Země: [GPlates Web Service](https://gws.gplates.org/) (EarthByte), deskové modely Müller a kol. 2019
+  a pro kambrium, devon a karbon Merdith a kol. 2021 (CC BY 4.0).
 - Hrady a zámky: [Wikidata](https://www.wikidata.org/) (CC0), fotky z Wikimedia Commons (u fotky odkaz na autora a licenci).
 - Jídla světa: popisy a fotky se načítají živě z české Wikipedie (CC BY-SA).
 - Kurzy měn v kartě státu: denní kurzovní lístek ČNB (`tools/build_kurzy.py` → `data/kurzy.json`, statický kurz s datem).

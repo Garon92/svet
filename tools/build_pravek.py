@@ -23,6 +23,9 @@ UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
 GWS = 'https://gws.gplates.org'
 MODEL = 'MULLER2019'
 ERY = [250, 200, 150, 100, 66, 0]
+# Starší doby (G051): model Müller 2019 sahá jen do 250 mil. let – pro kambrium, devon a karbon Merdith a kol. 2021.
+ERY_STARSI = [500, 400, 300]
+MODEL_STARSI = 'MERDITH2021'
 
 # [jméno, latinsky, před kolika miliony let žil, délka v m, potrava, dnešní naleziště (lon, lat), stát, místo, zajímavost, článek, ikona]
 DINOSAURI = [
@@ -114,14 +117,21 @@ def era_pro(ma):
 def main():
     ZDROJ.mkdir(parents=True, exist_ok=True)
     (ROOT / 'data' / 'pravek').mkdir(parents=True, exist_ok=True)
-    for t in ERY:
-        d = stahni('/reconstruct/coastlines/', {'time': t, 'model': MODEL}, ZDROJ / f'pobrezi-{t}.json')
+    for t, model in [(t, MODEL) for t in ERY] + [(t, MODEL_STARSI) for t in ERY_STARSI]:
+        d = stahni('/reconstruct/coastlines/', {'time': t, 'model': model}, ZDROJ / f'pobrezi-{t}.json')
         polygony = [shapely.make_valid(shape(f['geometry'])) for f in d['features'] if f.get('geometry')]
         zeme = unary_union(polygony).simplify(0.12, preserve_topology=True)
         casti = sorted((p for p in getattr(zeme, 'geoms', [zeme]) if p.geom_type == 'Polygon' and p.area >= 0.08), key=lambda p: -p.area)
         features = [{'type': 'Feature', 'properties': {}, 'geometry': mapping(p)} for p in casti]
         # Superkontinenty: Pangea (250 a 200 mil. let), Laurasie a Gondwana (150 mil. let).
         if t in (250, 200):
+            b = casti[0].representative_point()
+            features.append({'type': 'Feature', 'properties': {'popisek': 'Pangea'}, 'geometry': {'type': 'Point', 'coordinates': [round(b.x, 1), round(b.y, 1)]}})
+        # Nejstarší doby: největší pevnina je Gondwana (kambrium, devon), v karbonu se skládá Pangea.
+        if t in (500, 400):
+            b = casti[0].representative_point()
+            features.append({'type': 'Feature', 'properties': {'popisek': 'Gondwana'}, 'geometry': {'type': 'Point', 'coordinates': [round(b.x, 1), round(b.y, 1)]}})
+        if t == 300:
             b = casti[0].representative_point()
             features.append({'type': 'Feature', 'properties': {'popisek': 'Pangea'}, 'geometry': {'type': 'Point', 'coordinates': [round(b.x, 1), round(b.y, 1)]}})
         if t == 150:
