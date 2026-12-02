@@ -5675,13 +5675,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const balik = { 'globus-kviz-tydne': JSON.stringify({ tyden: t.tyden, klic: t.klic, body: 9, z: 10, pokusy: 1 }) };
         r.tabulka = m.tabulkaTydne(t, { profily: [{ id: 'p1', jmeno: 'Dítě 1' }, { id: 'p2', jmeno: 'Dítě 2' }, { id: 'p3', jmeno: 'Dítě 3' }], aktivni: 'p1', ctiBalik: (id) => (id === 'p2' ? balik : null) })
           .map((x) => `${x.p.id}:${x.body}`).join(',');
+        // Společný cíl rodiny (J083): dvě děti → cíl 100; počítají se správné odpovědi z tohoto týdne u obou profilů.
+        const puvodniAktivita = localStorage.getItem('globus-aktivita');
+        const d = new Date();
+        const dnes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        localStorage.setItem('globus-aktivita', JSON.stringify({ [dnes]: { spravne: 20 }, '2020-01-06': { spravne: 999 } }));
+        const c = m.cilRodiny(t, { profily: [{ id: 'p1' }, { id: 'p2' }], aktivni: 'p1', ctiBalik: () => ({ 'globus-aktivita': JSON.stringify({ [dnes]: { spravne: 30 } }) }) });
+        r.cil = `${c.spravne}/${c.cil}/${c.hotovo}`;
+        if (puvodniAktivita === null) localStorage.removeItem('globus-aktivita'); else localStorage.setItem('globus-aktivita', puvodniAktivita);
         if (puvodni === null) localStorage.removeItem('globus-kviz-tydne'); else localStorage.setItem('globus-kviz-tydne', puvodni);
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
         return r;
       });
       ocekavej(/^2026-11-30 \w+ 30\. 11\. – 6\. 12\.$/.test(tyden.po) && tyden.stejny && tyden.novy && /pondělí/.test(tyden.uvod)
         && /^📅 Kvíz týdne: .+ \| .+ \| .+,.+/.test(tyden.a) && tyden.a === tyden.b
-        && tyden.zapis === 'true/6/1,true/8/2,false/8/3' && tyden.tabulka === 'p2:9,p1:8,p3:null', `kvíz týdne (${JSON.stringify(tyden)})`);
+        && tyden.zapis === 'true/6/1,true/8/2,false/8/3' && tyden.tabulka === 'p2:9,p1:8,p3:null' && tyden.cil === '50/100/false' && /Cíl týdne|Společný cíl/.test(tyden.uvod), `kvíz týdne (${JSON.stringify(tyden)})`);
       // Otázka na tabuli (J095, J023, J094): téma → velká otázka s možnostmi A, B, C…; odpověď až na klepnutí nebo po odpočtu,
       // mezerník = další krok; po poslední otázce nové otázky (a okno zase běžné velikosti).
       const tabule = await page.evaluate(async () => {

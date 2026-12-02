@@ -2,16 +2,16 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=bf6702ff';
-import { POZDRAVY } from './pozdravy.js?v=bf6702ff';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=bf6702ff';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=bf6702ff';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=bf6702ff';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=bf6702ff';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=bf6702ff';
-import { oslava, zvuk } from './efekty.js?v=bf6702ff';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=bf6702ff';
-import { vek } from './vek.js?v=bf6702ff';
+import { h } from './dom.js?v=10c4c7bd';
+import { POZDRAVY } from './pozdravy.js?v=10c4c7bd';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=10c4c7bd';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=10c4c7bd';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=10c4c7bd';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=10c4c7bd';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=10c4c7bd';
+import { oslava, zvuk } from './efekty.js?v=10c4c7bd';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=10c4c7bd';
+import { vek } from './vek.js?v=10c4c7bd';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -135,7 +135,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=bf6702ff').then((m) => {
+        import('./skola.js?v=10c4c7bd').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -448,7 +448,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=bf6702ff').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=10c4c7bd').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -1973,17 +1973,34 @@ export function tabulkaTydne(t, { profily, aktivni, ctiBalik }) {
   }).sort((a, b) => (b.body ?? -1) - (a.body ?? -1));
 }
 const pokusu = (n) => (n === 1 ? '1 pokus' : n >= 2 && n <= 4 ? `${n} pokusy` : `${n} pokusů`);
+// Společný cíl rodiny (J083): správné odpovědi všech dětí (profilů na tomhle zařízení) od pondělí do neděle –
+// 50 na každé dítě. Počítá se z denní aktivity (globus-aktivita), kterou si každý profil vede sám.
+const denKlic = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function cilRodiny(t, { profily, aktivni, ctiBalik }) {
+  const dny = Array.from({ length: 7 }, (_, i) => { const d = new Date(`${t.tyden}T12:00:00`); d.setDate(d.getDate() + i); return denKlic(d); });
+  let spravne = 0;
+  for (const p of profily) {
+    let a = null;
+    try { a = JSON.parse((p.id === aktivni ? localStorage.getItem('globus-aktivita') : ctiBalik(p.id)?.['globus-aktivita']) || 'null'); } catch { a = null; }
+    for (const d of dny) spravne += Number(a?.[d]?.spravne) || 0;
+  }
+  const cil = 50 * Math.max(1, profily.length);
+  return { spravne, cil, hotovo: spravne >= cil };
+}
 /** Úvod kvízu týdne: co se hraje, můj nejlepší výsledek, tabulka rodiny a tlačítko Hrát. api: { rodina?, hraj(t) } */
 export function otevriKvizTydne(api = {}) {
   ++generace;
   const t = kvizTydne();
   const radky = api.rodina ? tabulkaTydne(t, api.rodina) : [];
+  const cil = api.rodina ? cilRodiny(t, api.rodina) : null;
   const ulozeny = mujTyden();
   const muj = ulozeny?.tyden === t.tyden ? ulozeny : null;
   obrazovka('📅 Kvíz týdne',
     h('p', { class: 'kviz-tydne-nazev' }, h('strong', {}, t.nazev), h('small', {}, ` · týden ${t.rozsah}`)),
     h('p', {}, 'Každé pondělí nová sada. Celý týden jsou otázky stejné pro celou rodinu – kdo jich zodpoví nejvíc?'),
     muj ? h('p', { class: 'kviz-tydne-muj' }, `⭐ Tvůj nejlepší výsledek: ${muj.body} z ${muj.z} (${pokusu(muj.pokusy || 1)})`) : null,
+    cil ? h('div', { class: 'kviz-tydne-cil' }, h('p', {}, `👨‍👩‍👧 ${radky.length > 1 ? 'Společný cíl rodiny' : 'Cíl týdne'}: ${cil.cil} správných odpovědí v kvízech – ${cil.hotovo ? 'splněno! 🎉' : `zatím ${cil.spravne}`}`),
+      h('span', { class: 'cil-pokrok' }, h('span', { style: `width:${Math.min(100, Math.round((cil.spravne / cil.cil) * 100))}%` }))) : null,
     radky.length > 1 ? h('ol', { class: 'rodinna-tabulka kviz-tydne-tabulka' }, ...radky.map((r, i) => h('li', {},
       h('span', { class: 'rodina-poradi' }, r.body == null ? '·' : ['🥇', '🥈', '🥉'][i] || `${i + 1}.`),
       h('strong', {}, `${r.p.ikona || '🙂'} ${r.p.jmeno || 'Profil'}`), h('span', {}, r.body == null ? ' · tento týden ještě nehrál/a' : ` · ${r.body} z ${r.z}`)))) : null,

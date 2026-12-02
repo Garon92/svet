@@ -204,6 +204,8 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
 .krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
 .objevuj-predskolak { text-align: center; margin: 18px 0 8px; }
+.kviz-tydne-cil { margin: 10px 0; }
+.kviz-tydne-cil p { margin: 0 0 6px; }
 /* Počítání do deseti (F072) */
 .cisla-jazyk img.vlajka { height: 14px; width: auto; vertical-align: -2px; border-radius: 2px; }
 .cisla-jazyk[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
