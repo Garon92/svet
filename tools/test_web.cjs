@@ -2790,6 +2790,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Přistaň s raketou.
       await objevuj5('Přistaň s raketou');
       await page.waitForSelector('dialog#raketa[open] .objevuj-dlazdice', { timeout: 30_000 });
+      // Šest těles (E037): Pluto, Měsíc, Titan, Mars, Venuše a Země – každé se svou obtížností.
+      ocekavej(await page.evaluate(() => [...document.querySelectorAll('#raketa .objevuj-dlazdice strong')].map((x) => x.textContent).join(',')) === 'Pluto,Měsíc,Titan,Mars,Venuše,Země', 'raketa: šest těles k přistání');
       // Na pomalém GitHubu se nabídka těles občas překreslí až po klepnutí – pak klepnout znovu.
       for (let pokus = 1; pokus <= 3; pokus += 1) {
         await page.evaluate(() => document.querySelector('#raketa .objevuj-dlazdice')?.click());

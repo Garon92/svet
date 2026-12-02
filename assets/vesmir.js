@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=b73ba415';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=b73ba415';
-import { PLANETY } from './planety.js?v=b73ba415';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=b73ba415';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=cd1b6704';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=cd1b6704';
+import { PLANETY } from './planety.js?v=cd1b6704';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=cd1b6704';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;
@@ -87,7 +87,7 @@ Object.assign(UVOD, {
   europa: 'Europa má pod ledovou krou obří oceán slané vody – možná je v něm život. Letí k ní sonda Europa Clipper.',
   ganymed: 'Ganymed je největší měsíc ve Sluneční soustavě – větší než planeta Merkur. Jako jediný měsíc má vlastní magnetické pole.',
   kallisto: 'Kallisto má povrch nejvíc poďobaný krátery – je starý přes 4 miliardy let a skoro se nemění.',
-  titan: 'Titan je jediný měsíc s hustou atmosférou. Prší tam metan a jsou tam jezera a řeky z kapalného metanu. V roce 2004 na něm přistála sonda Huygens.',
+  titan: 'Titan je jediný měsíc s hustou atmosférou. Prší tam metan a jsou tam jezera a řeky z kapalného metanu. V roce 2005 na něm přistála sonda Huygens.',
   halley: 'Halleyova kometa se ke Slunci vrací každých 76 let. Naposledy byla vidět v roce 1986, příště to bude v roce 2061. Teď je daleko za Neptunem a pomalu se vrací.',
   voyager1: 'Voyager 1 je nejvzdálenější věc, kterou kdy lidé vyrobili. Letí od roku 1977, prolétl kolem Jupiteru a Saturnu a teď je už mezi hvězdami.',
   voyager2: 'Voyager 2 jako jediný navštívil všechny čtyři obří planety – Jupiter, Saturn, Uran i Neptun. Letí od roku 1977.',

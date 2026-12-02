@@ -1,21 +1,33 @@
-// Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Marsu nebo Země a hráč motorem brzdí a stranou
-// míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Měsíc 1,6 m/s², Mars 3,7 m/s², Země 9,8 m/s²),
-// na Marsu fouká vítr a na Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
-import { h } from './dom.js?v=b73ba415';
-import { mluv } from './hlas.js?v=b73ba415';
-import { oslava, zvuk } from './efekty.js?v=b73ba415';
+// Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Pluta, Marsu, Titanu, Venuše nebo Země a hráč motorem
+// brzdí a stranou míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Pluto 0,6 m/s², Měsíc 1,6, Titan 1,4,
+// Mars 3,7, Venuše 8,9, Země 9,8), na Marsu a Titanu fouká vítr a na Titanu, Venuši a Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
+import { h } from './dom.js?v=cd1b6704';
+import { mluv } from './hlas.js?v=cd1b6704';
+import { oslava, zvuk } from './efekty.js?v=cd1b6704';
 
 export const TELESA_RAKETY = {
+  pluto: {
+    nazev: 'Pluto', ikona: '🤍', g: 0.62, vitr: 0, vzduch: 0, palivo: 90, obloha: ['#000006', '#05050c'], povrch: '#d9c8ac', tmavy: '#a8957a', obtiznost: 'Nejlehčí',
+    fakt: 'Pluto je tak malé, že je tu gravitace šestnáctkrát slabší než na Zemi – raketa skoro plachtí. Sonda New Horizons kolem něj v roce 2015 jen proletěla.',
+  },
   mesic: {
-    nazev: 'Měsíc', ikona: '🌕', g: 1.62, vitr: 0, vzduch: 0, palivo: 100, obloha: ['#000008', '#050510'], povrch: '#9a9a9a', tmavy: '#6f6f6f',
+    nazev: 'Měsíc', ikona: '🌕', obtiznost: 'Lehké', g: 1.62, vitr: 0, vzduch: 0, palivo: 100, obloha: ['#000008', '#050510'], povrch: '#9a9a9a', tmavy: '#6f6f6f',
     fakt: 'Na Měsíci je gravitace šestkrát slabší než na Zemi – raketa padá pomalu, a proto se tu přistává nejsnáz. Vzduch tu není, takže nic nebrzdí.',
   },
+  titan: {
+    nazev: 'Titan', ikona: '🟠', g: 1.35, vitr: 0.6, vzduch: 0.05, palivo: 100, obloha: ['#a8682a', '#e0a95a'], povrch: '#7a5a32', tmavy: '#5a4224', obtiznost: 'Lehké',
+    fakt: 'Saturnův měsíc Titan má hustší vzduch než Země a slabou gravitaci. Sonda Huygens tu v roce 2005 přistála na padáku – jako jediná tak daleko od Slunce.',
+  },
   mars: {
-    nazev: 'Mars', ikona: '🔴', g: 3.71, vitr: 1.2, vzduch: 0.004, palivo: 110, obloha: ['#c9a27e', '#e8c49a'], povrch: '#b5502f', tmavy: '#8a3a22',
+    nazev: 'Mars', ikona: '🔴', obtiznost: 'Střední', g: 3.71, vitr: 1.2, vzduch: 0.004, palivo: 110, obloha: ['#c9a27e', '#e8c49a'], povrch: '#b5502f', tmavy: '#8a3a22',
     fakt: 'Na Marsu je gravitace asi třetinová než u nás a vzduch je tak řídký, že padák skoro nebrzdí. Vozítka Curiosity a Perseverance tu přistála na „nebeském jeřábu“.',
   },
+  venuse: {
+    nazev: 'Venuše', ikona: '🟡', g: 8.87, vitr: 0.4, vzduch: 0.07, palivo: 130, obloha: ['#c9862f', '#f0c46a'], povrch: '#a8723a', tmavy: '#7a5028', obtiznost: 'Těžké',
+    fakt: 'Na Venuši je vzduch devadesátkrát hustší než u nás a teplota přes 450 °C. Sovětské sondy Veněra tu přistály, ale vydržely jen hodinu či dvě.',
+  },
   zeme: {
-    nazev: 'Země', ikona: '🌍', g: 9.81, vitr: 2, vzduch: 0.02, palivo: 140, obloha: ['#4fa3e8', '#a8d5f2'], povrch: '#4f8f3a', tmavy: '#3a6f2a',
+    nazev: 'Země', ikona: '🌍', obtiznost: 'Těžké', g: 9.81, vitr: 2, vzduch: 0.02, palivo: 140, obloha: ['#4fa3e8', '#a8d5f2'], povrch: '#4f8f3a', tmavy: '#3a6f2a',
     fakt: 'Země má nejsilnější gravitaci ze všech tří – raketa tu padá rychle. Pomáhá ale hustý vzduch, který pád brzdí. Rakety SpaceX takhle přistávají zpátky na plošinu!',
   },
 };
@@ -72,7 +84,7 @@ class Raketa {
         type: 'button', class: 'objevuj-dlazdice', onclick: () => this.start(id),
       }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, t.ikona),
       h('span', { class: 'objevuj-text' }, h('strong', {}, t.nazev), h('small', {},
-        `${id === 'mesic' ? 'Lehké' : id === 'mars' ? 'Střední' : 'Těžké'} · gravitace ${String(t.g).replace('.', ',')} m/s²${this.rekordy[id] != null ? ` · 🏆 zbylo ${this.rekordy[id]} % paliva` : ''}`))))));
+        `${t.obtiznost} · gravitace ${String(t.g).replace('.', ',')} m/s²${this.rekordy[id] != null ? ` · 🏆 zbylo ${this.rekordy[id]} % paliva` : ''}`))))));
   }
 
   start(teleso) {
