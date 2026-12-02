@@ -1175,6 +1175,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
 
     krok('kontrola dat (svátky, lekce, výpravy, jídla, jazyky, satelit, vlajky)');
+    // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
+    {
+      const zdroj = fs.readFileSync('assets/app.js', 'utf8');
+      const od = zdroj.indexOf('const AKCE = {');
+      const klice = [...zdroj.slice(od, zdroj.indexOf('\n};', od)).matchAll(/^ {2}([a-zA-Z_]\w*): /gm)].map((m) => m[1]);
+      const dvakrat = klice.filter((k, i) => klice.indexOf(k) !== i);
+      ocekavej(klice.length > 150 && dvakrat.length === 0, `AKCE bez duplicitních klíčů (${klice.length} klíčů, dvakrát: ${dvakrat.join(', ')})`);
+    }
     const kontrola = await page.evaluate(async () => {
       const v = new URL(document.querySelector('script[type=module]').src).search;
       const [{ SVATKY, datumSvatku }, { LEKCE }, { VYPRAVY }, { JAZYKY, SATELIT_MISTA }, { ZAJIMAVOSTI_VLAJEK }] = await Promise.all(
@@ -4149,6 +4157,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
+      const bezAkce = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
+      });
+      ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
       // Denní cíl: 9 otázek = kroužek rozdělaný, 10 = hotovo (aktivita se pak vrátí).
       const cil = await page.evaluate(() => {
         const klic = 'globus-aktivita';
