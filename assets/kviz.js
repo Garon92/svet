@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=e3e5d079';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=e3e5d079';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=e3e5d079';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=e3e5d079';
-import { souradniceText } from './styl.js?v=e3e5d079';
-import { oslava, zvuk } from './efekty.js?v=e3e5d079';
-import { SVATKY, datumSvatku } from './kultura.js?v=e3e5d079';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=e3e5d079';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=e3e5d079';
+import { h, popisekFotky, souborCommons } from './dom.js?v=4ec28501';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4ec28501';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4ec28501';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4ec28501';
+import { souradniceText } from './styl.js?v=4ec28501';
+import { oslava, zvuk } from './efekty.js?v=4ec28501';
+import { SVATKY, datumSvatku } from './kultura.js?v=4ec28501';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4ec28501';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4ec28501';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1292,14 +1292,24 @@ export class Kviz {
         return h('div', { class: 'kviz-hymna-obal' }, this.audio);
       }
       if (tema === 'mestaFoto' || tema === 'cz_mestaFoto') {
-        const foto = h('img', { class: 'kviz-foto', alt: tema === 'mestaFoto' ? 'Fotka hlavního města' : 'Fotka města', hidden: true, onerror: (e) => { e.target.hidden = true; } });
-        this.api.souhrn(this.cil.wiki || this.cil.name).then((sh) => {
+        // Když se fotka nenačte (bez internetu, článek bez fotky), otázka by neměla zadání – místo ní hláška a nápověda (G088).
+        const c = this.cil;
+        const obal = h('div', { class: 'kviz-jidlo' });
+        const nejde = () => {
+          foto.hidden = true;
+          if (obal.querySelector('.foto-nejde') || this.cil !== c) return;
+          obal.append(h('p', { class: 'poznamka foto-nejde' }, navigator.onLine ? '📷 Fotku se nepodařilo načíst. Nápověda: ' : '📶 Fotky potřebují internet. Nápověda: ',
+            h('strong', {}, tema === 'mestaFoto' ? `hlavní město státu ${c.stat}` : `začíná na ${c.name[0]}`), '.'));
+        };
+        const foto = h('img', { class: 'kviz-foto', alt: tema === 'mestaFoto' ? 'Fotka hlavního města' : 'Fotka města', hidden: true, onerror: nejde });
+        obal.append(foto);
+        this.api.souhrn(c.wiki || c.name).then((sh) => {
           const src = sh?.thumbnail?.source || sh?.originalimage?.source;
-          if (!src) return;
+          if (!src) { nejde(); return; }
           foto.src = src.replace(/\/\d+px-/, '/640px-');
           foto.hidden = false;
-        });
-        return h('div', { class: 'kviz-jidlo' }, foto);
+        }).catch(nejde);
+        return obal;
       }
       if (tema === 'souhvezdi') {
         return h('div', { class: 'kviz-obrys' }, obrysSouhvezdi(this.cil.cary), h('p', { class: 'poznamka' }, '✨ Hvězdy spojené čarami – jako v dalekohledu.'));

@@ -3964,6 +3964,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }, tema);
         ocekavej(r.media && r.body === 1 && r.pocet >= 10, `kvíz ${tema} (${JSON.stringify(r)})`);
       }
+      // Fotka se nenačte (G088): místo otázky bez zadání hláška a nápověda (hlavní město státu…).
+      await page.route('**/api/rest_v1/page/summary/**', (r) => r.abort());
+      await page.evaluate(async () => {
+        await window.globus.smazUlozeneClanky();
+        const k = window.globus.kviz;
+        Object.assign(k.nastaveni, { tema: 'mestaFoto', rezim: 'poznej', odpocet: 'ne' });
+        k.otevri();
+      });
+      await klikni(page, '#kviz .tlacitko-start');
+      await page.waitForSelector('#kviz .foto-nejde', { timeout: 30_000 });
+      const fotoNejde = await page.evaluate(() => { const t = document.querySelector('#kviz .foto-nejde').textContent; window.globus.kviz.zavri(); localStorage.removeItem('globus-kviz-pauza'); return t; });
+      await page.unroute('**/api/rest_v1/page/summary/**');
+      ocekavej(/Nápověda: hlavní město státu \S/.test(fotoNejde), `kvíz s fotkou bez fotky – nápověda (${fotoNejde})`);
       await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.rezim = 'poznej'; k.nastaveni.odpocet = 'ano'; k.otevri(); });
       await klikni(page, '#kviz .tlacitko-start');
       await page.waitForSelector('#kviz .kviz-odpocet', { timeout: 30_000 });
