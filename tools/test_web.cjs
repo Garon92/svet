@@ -5355,6 +5355,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
+      // Příští starty raket (I083): odpověď Launch Library podvržená (bez sítě) – dva starty s odpočtem a „Ukázat na glóbu“.
+      await page.route('https://ll.thespacedevs.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ results: [
+          { name: 'Falcon 9 Block 5 | Test', net: new Date(Date.now() + 2 * 86_400_000).toISOString(), status: { abbrev: 'Go' }, mission: { name: 'Test', type: 'Earth Science' },
+            rocket: { configuration: { name: 'Falcon 9' } }, pad: { latitude: '28.56', longitude: '-80.58', location: { name: 'Cape Canaveral SFS, FL, USA' } } },
+          { name: 'Sojuz | Test 2', net: new Date(Date.now() + 3 * 3_600_000).toISOString(), status: { abbrev: 'TBC' }, mission: null,
+            rocket: { configuration: { name: 'Sojuz-2.1b' } }, pad: { latitude: '45.96', longitude: '63.31', location: { name: 'Baikonur Cosmodrome, Kazakhstan' } } },
+        ] }) }));
+      const starty = await page.evaluate(async () => {
+        localStorage.removeItem('globus-starty');
+        await window.globus.akce.startyRaket();
+        for (let i = 0; i < 50 && document.querySelectorAll('#starty-raket .starty-karta').length < 2; i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const karty = [...document.querySelectorAll('#starty-raket .starty-karta')];
+        const r = { pocet: karty.length, prvni: karty[0]?.textContent || '', druha: karty[1]?.textContent || '', tlacitek: document.querySelectorAll('#starty-raket .starty-karta button').length };
+        document.querySelector('#starty-raket .starty-karta button')?.click();
+        r.zavreno = !document.getElementById('starty-raket').open;
+        localStorage.removeItem('globus-starty');
+        return r;
+      });
+      await page.unroute('https://ll.thespacedevs.com/**');
+      ocekavej(starty.pocet === 2 && /Falcon 9 – Test/.test(starty.prvni) && /za 2 dny/.test(starty.prvni) && /zkoumání Země/.test(starty.prvni)
+        && /za [23] h/.test(starty.druha) && starty.tlacitek === 2 && starty.zavreno, `příští starty raket (${JSON.stringify(starty).slice(0, 400)})`);
       // Proč je kde teplo (G075): posuvník na 50° – mírný pás a Praha mezi městy, 0° – tropický pás; graf má tečku za každé město.
       const teplo = await page.evaluate(async () => {
         await window.globus.akce.teplo();

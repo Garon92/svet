@@ -2401,6 +2401,9 @@ mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; paddin
 .vesmir3-karta h3 { margin: 0 0 2px; }
 .vesmir3-karta small { color: var(--text-tlumeny); }
 .vesmir3-karta p { margin: 4px 0 0; line-height: 1.5; }
+/* Příští starty raket (I083). */
+.starty-karta small { display: block; margin-top: 4px; }
+.starty-karta button { margin-top: 8px; }
 .hvezdy-sloupce { padding-left: 0; list-style: none; display: grid; gap: 10px; }
 .hvezda-radek small { color: var(--text-tlumeny); }
 .hvezda-pruh { display: block; height: 10px; margin: 4px 0 2px; border-radius: 5px; background: linear-gradient(90deg, #ffd43b, #ff6b4a); }

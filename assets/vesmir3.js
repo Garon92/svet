@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=c75e0507';
-import { mluv, tlacitkoCti } from './hlas.js?v=c75e0507';
+import { h } from './dom.js?v=212fa558';
+import { mluv, tlacitkoCti } from './hlas.js?v=212fa558';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -213,4 +213,76 @@ export const ISS_ZIVOT = [
 ];
 export function otevriISS() {
   okno('iss-zivot', '🛰️ Jak se žije na vesmírné stanici', 'Den astronautů na ISS, 400 km nad Zemí.', karty(ISS_ZIVOT));
+}
+
+// ------------------------------------------------------------------ příští starty raket (I083)
+// Launch Library 2 (The Space Devs) – volné API s nejbližšími starty. Bez účtu pustí jen asi 15 dotazů za hodinu,
+// a tak se odpověď hodinu pamatuje. Bez internetu (nebo když API neodpoví) okno řekne, že starty teď nejdou načíst.
+export const URL_STARTU = 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=6&mode=normal';
+const KLIC_STARTU = 'globus-starty';
+const STAV_STARTU = {
+  Go: '✅ start je potvrzený', TBC: '🕐 čeká se na potvrzení', TBD: '❔ přesný čas ještě není jistý', Hold: '⏸️ start je pozastavený',
+  'In Flight': '🚀 právě letí', Success: '🎉 start se povedl', Failure: '💥 start se nepovedl', 'Partial Failure': '⚠️ povedl se jen napůl',
+};
+const UKOL_STARTU = {
+  Communications: 'spojení a internet', 'Earth Science': 'zkoumání Země', 'Government/Top Secret': 'tajná družice',
+  Resupply: 'zásoby pro vesmírnou stanici', 'Human Exploration': 'let s lidmi', 'Planetary Science': 'cesta k planetám',
+  Astrophysics: 'pozorování vesmíru', Navigation: 'navigace (jako GPS)', Tourism: 'vesmírní turisté', 'Dedicated Rideshare': 'víc malých družic najednou',
+  'Test Flight': 'zkušební let', 'Robotic Exploration': 'průzkumná sonda', Technology: 'zkoušení nové techniky', Heliophysics: 'zkoumání Slunce',
+  Meteorology: 'předpověď počasí',
+};
+
+function ulozeneStarty() {
+  try {
+    const u = JSON.parse(localStorage.getItem(KLIC_STARTU) || 'null');
+    return u && Date.now() - u.cas < 3_600_000 && Array.isArray(u.starty) ? u.starty : null;
+  } catch { return null; }
+}
+
+export async function nactiStarty() {
+  const ulozene = ulozeneStarty();
+  if (ulozene) return ulozene;
+  const r = await fetch(URL_STARTU);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const d = await r.json();
+  const starty = (d.results || []).map((x) => ({
+    nazev: x.name || '', raketa: x.rocket?.configuration?.name || '', mise: x.mission?.name || '', ukol: x.mission?.type || '',
+    cas: x.net, stav: x.status?.abbrev || '', misto: x.pad?.location?.name || '', firma: x.launch_service_provider?.name || '',
+    bod: [Number(x.pad?.longitude), Number(x.pad?.latitude)],
+  })).filter((x) => x.cas);
+  try { localStorage.setItem(KLIC_STARTU, JSON.stringify({ cas: Date.now(), starty })); } catch { /* plné úložiště */ }
+  return starty;
+}
+
+// „za 3 h 20 min“, „za 2 dny“, „právě teď“…
+export function kdyStart(iso, ted = Date.now()) {
+  const min = Math.round((new Date(iso).getTime() - ted) / 60_000);
+  if (min < -30) return 'už odstartovala';
+  if (min < 1) return 'právě teď';
+  if (min < 60) return `za ${min} min`;
+  if (min < 24 * 60) return `za ${Math.floor(min / 60)} h ${min % 60} min`;
+  const dni = Math.round(min / 1440);
+  return `za ${dni} ${dni === 1 ? 'den' : dni <= 4 ? 'dny' : 'dní'}`;
+}
+
+const datumStartu = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+export async function otevriStarty(api = {}) {
+  const seznam = h('div', { class: 'vesmir3-karty starty-seznam' }, h('p', { class: 'poznamka' }, '⏳ Načítám nejbližší starty…'));
+  okno('starty-raket', '🚀 Příští starty raket', 'Kdy a odkud poletí další rakety do vesmíru. Časy jsou podle našich hodin.', seznam,
+    h('p', { class: 'poznamka' }, 'Údaje: Launch Library 2 (The Space Devs). Časy startů se často posouvají – kvůli počasí i technice.'));
+  try {
+    const starty = await nactiStarty();
+    seznam.replaceChildren(...(starty.length ? starty.map((x) => h('div', { class: 'vesmir3-karta starty-karta' },
+      h('strong', {}, `🚀 ${x.raketa || x.nazev.split(' | ')[0]}${x.mise ? ` – ${x.mise}` : ''}`),
+      h('p', {}, h('strong', {}, kdyStart(x.cas)), ` · ${datumStartu.format(new Date(x.cas))}`),
+      x.misto ? h('p', {}, `Odkud: ${x.misto}`) : null,
+      UKOL_STARTU[x.ukol] ? h('p', {}, `Úkol: ${UKOL_STARTU[x.ukol]}`) : null,
+      STAV_STARTU[x.stav] ? h('small', {}, STAV_STARTU[x.stav]) : null,
+      api.naGlobu && Number.isFinite(x.bod[0]) && Number.isFinite(x.bod[1])
+        ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => api.naGlobu(x.bod) }, '🌍 Ukázat na glóbu') : null))
+      : [h('p', { class: 'poznamka' }, 'Teď žádný start v plánu není.')]));
+  } catch {
+    seznam.replaceChildren(h('p', { class: 'poznamka' }, navigator.onLine ? 'Starty se teď nepodařilo načíst – zkus to za chvíli.' : '📶 Starty raket potřebují internet.'));
+  }
 }
