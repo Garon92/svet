@@ -1464,6 +1464,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(posun.siroke ? posun.dx > 80 : posun.dy < -40, `přiblížení mimo otevřenou kartu (${JSON.stringify(posun)})`);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-zoo').checked) document.getElementById('vrstva-zoo').click(); });
+      // Kde jsem: v Česku i nejbližší hrady a zoo.
+      await page.evaluate(() => window.globus.ukazKdeJsem([14.42, 50.09]));
+      await cekejNa(page, 'hrady a zoo kolem v Kde jsem', () => !!document.querySelector('#info .kolem-hrady button') && /Zoo Praha/.test(document.querySelector('#info .kolem-zoo')?.textContent || ''), null, 30_000);
+      // Tečku „Tady jsi“ zase schovat (jinak by zůstala na mapě pro další testy).
+      await page.evaluate(() => [...document.querySelectorAll('#info .info-tlacitka button')].find((b) => /Schovat tečku/.test(b.textContent))?.click());
       // Měřítko i v čase cesty.
       await cekejNa(page, 'měřítko v čase', () => /≈ .+ (autem|pěšky|letadlem)/.test(document.querySelector('.meritko-doba')?.textContent || ''), null, 15_000);
       // Malé státy: kroužek kolem Lichtenštejnska jde trefit a otevře kartu státu (ne hlavního města Vaduz).
