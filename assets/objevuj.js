@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=3b122b8f';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3b122b8f';
+import { h } from './dom.js?v=3781b1f1';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3781b1f1';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -33,6 +33,7 @@ export const OBJEVUJ = [
       ['🌃', 'Česko v noci', 'Světla měst z družice – nejjasněji svítí Praha. Najdeš Brno, Ostravu a Plzeň?', 'ceskoVNoci'],
       ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
       ['🦁', 'ZOO v Česku', '19 zoologických zahrad – zajímavost, web a cesta na výlet.', 'zoo'],
+      ['🚆', 'Železnice Česka', 'Hlavní tratě a 35 velkých nádraží – kudy jezdí vlaky z Prahy do Brna nebo Ostravy.', 'zeleznice'],
       ['🎓', 'Kvíz: slavní Češi', 'Kde se narodil Smetana nebo Jágr? A kdo vymyslel Krtečka?', 'rychly_slavniCesi'],
       ['🥨', 'Kvíz: čím je známé české město?', 'Perník, tvarůžky, okurky nebo Jízda králů – které město to je?', 'rychly_ceskaMista'],
       ['🛣️', 'Kvíz: kam vede dálnice?', 'D1 do Brna, D5 do Plzně, D8 do Drážďan – víš, kam jezdíme?', 'rychly_dalnice'],

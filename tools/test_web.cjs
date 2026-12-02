@@ -5601,6 +5601,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
+      // Železnice Česka (H040): hlavní tratě a nádraží; klepnutí na nádraží otevře jeho kartu.
+      await page.evaluate(() => window.globus.akce.zeleznice());
+      await cekejNaData(page, 'zeleznice', 300, 30_000);
+      await cekejNaKlid(page);
+      const vlak = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['zeleznice-nadrazi'] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return 'ok';
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádné nádraží na obrazovce');
+      if (vlak === 'ok') await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Nádraží', null, { timeout: 30_000 }).catch(() => {});
+      const nadrazi = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '' }));
+      ocekavej(vlak === 'ok' && nadrazi.nadtitul === 'Nádraží' && /🚉/.test(nadrazi.nazev), `železnice: karta nádraží (${vlak}, ${JSON.stringify(nadrazi)})`);
+      await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Železnice"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);

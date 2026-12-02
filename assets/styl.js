@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=3b122b8f';
+export const VERZE_DAT = '?v=3781b1f1';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 10.1, "data": 12.1, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 10.1, "data": 12.2, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -315,6 +315,7 @@ export function vytvorStyl() {
     osobnosti: { type: 'geojson', data: PRAZDNE },
     stanice: { type: 'geojson', data: PRAZDNE },
     zoo: { type: 'geojson', data: PRAZDNE },
+    zeleznice: { type: 'geojson', data: PRAZDNE, attribution: 'Železnice: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a> (ODbL)' },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     zare: { type: 'geojson', data: PRAZDNE },
@@ -869,6 +870,26 @@ export function vytvorStyl() {
         'circle-opacity': ['interpolate', ['linear'], ['get', 'p'], 3, 0.2, 20, 0.5, 50, 0.75],
         'circle-blur': 1,
       },
+    },
+    // Železnice Česka (H040): hlavní tratě jako kolej (tmavá čára s bílými pražci) a velká nádraží.
+    {
+      id: 'zeleznice-cary', type: 'line', source: 'zeleznice', filter: ['==', ['geometry-type'], 'LineString'], layout: { ...vis(false), 'line-join': 'round' },
+      paint: { 'line-color': '#7a2e2e', 'line-width': zoomSize(5, 1.6, 10, 4) },
+    },
+    {
+      id: 'zeleznice-prazce', type: 'line', source: 'zeleznice', filter: ['==', ['geometry-type'], 'LineString'], minzoom: 7, layout: vis(false),
+      paint: { 'line-color': '#f3e9d6', 'line-width': zoomSize(7, 0.8, 10, 1.6), 'line-dasharray': [1.5, 2.5] },
+    },
+    {
+      id: 'zeleznice-nadrazi', type: 'circle', source: 'zeleznice', filter: ['==', ['geometry-type'], 'Point'], layout: vis(false),
+      paint: { 'circle-radius': zoomSize(5, 4.5, 10, 8), 'circle-color': '#ffffff', 'circle-stroke-color': '#7a2e2e', 'circle-stroke-width': 3 },
+    },
+    {
+      id: 'zeleznice-nadrazi-popisky', type: 'symbol', source: 'zeleznice', filter: ['==', ['geometry-type'], 'Point'], minzoom: 6.2, layout: {
+        // Bez emoji – písma mapy znaky emoji nemají (glyfy by se hledaly marně).
+        ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10,
+      }, paint: { 'text-color': '#ffe3e3', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     // ZOO v Česku: zelené kroužky s názvem.
     {
