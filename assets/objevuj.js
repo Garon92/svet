@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=373b6246';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=373b6246';
+import { h } from './dom.js?v=e53c4609';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e53c4609';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -175,6 +175,7 @@ export const OBJEVUJ = [
       ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
       ['⛰️', 'Kvíz: ve kterém pohoří je…?', 'Mont Blanc, Everest, Sněžka – poznáš jejich pohoří?', 'rychly_horyPohori'],
+      ['🏳️', 'Kvíz: rozlišuj podobné vlajky', 'Rumunsko, nebo Čad? Irsko, nebo Pobřeží slonoviny?', 'rychly_podobneVlajky'],
       ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz'],
       ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo'],
       ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],

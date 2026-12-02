@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=373b6246';
-import { mluv, sHlasem } from './hlas.js?v=373b6246';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=373b6246';
-import { oslava, zvuk } from './efekty.js?v=373b6246';
+import { h } from './dom.js?v=e53c4609';
+import { mluv, sHlasem } from './hlas.js?v=e53c4609';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e53c4609';
+import { oslava, zvuk } from './efekty.js?v=e53c4609';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -380,6 +380,7 @@ export const RYCHLE_KVIZY = {
   sousedeCeska: ['🇨🇿 Sousedé Česka pro nejmenší', (d) => otazkySousedeCeska(d.info)],
   spz: ['🚗 Značky aut v krajích', () => otazkySpz()],
   horyPohori: ['⛰️ Ve kterém pohoří je…?', () => otazkyHoryPohori()],
+  podobneVlajky: ['🏳️ Rozlišuj podobné vlajky', (d) => otazkyPodobneVlajky(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -488,6 +489,37 @@ export function otazkyHoryPohori(n = 10) {
   return zamichej(HORY_POHORI).slice(0, n).map(([hora, p]) => ({
     q: `⛰️ Ve kterém pohoří je hora ${hora}?`, a: p, moznosti: zamichej([p, ...zamichej(pohori.filter((x) => x !== p)).slice(0, 3)]),
   }));
+}
+
+// ------------------------------------------------------------------ Rozlišuj podobné vlajky (D004)
+const PODOBNE_VLAJKY = [
+  ['ROU', 'TCD', 'Rumunsko a Čad mají skoro stejnou vlajku – modrá je u Čadu tmavší.'],
+  ['IDN', 'MCO', 'Indonésie a Monako mají stejné barvy, vlajka Monaka je jen kratší.'],
+  ['IRL', 'CIV', 'Irsko má u žerdi (vlevo) zelenou, Pobřeží slonoviny oranžovou.'],
+  ['ITA', 'MEX', 'Mexiko má uprostřed znak – orla na kaktusu.'],
+  ['NLD', 'LUX', 'Lucemburská vlajka má světlejší modrou než nizozemská.'],
+  ['SVN', 'SVK', 'Obě mají bílou, modrou a červenou se znakem – slovenský znak má dvojkříž na třech vrších.'],
+  ['AUS', 'NZL', 'Austrálie má na vlajce bílé hvězdy, Nový Zéland červené.'],
+  ['NOR', 'ISL', 'Norsko má červenou vlajku s modrým křížem, Island modrou s červeným.'],
+  ['SEN', 'MLI', 'Senegal má uprostřed zelenou hvězdu, Mali žádnou.'],
+  ['LVA', 'AUT', 'Lotyšsko má tmavě červenou (vínovou) a úzký bílý pruh, Rakousko jasně červenou.'],
+  ['POL', 'MCO', 'Polsko má bílou nahoře, Monako červenou.'],
+  ['HND', 'NIC', 'Honduras má uprostřed pět modrých hvězd, Nikaragua znak.'],
+  ['JPN', 'BGD', 'Japonsko má červený kruh na bílé, Bangladéš na zelené.'],
+  ['IND', 'NER', 'Indie má uprostřed modré kolo, Niger oranžový kruh.'],
+  ['USA', 'LBR', 'USA mají na vlajce 50 hvězd, Libérie jen jednu.'],
+  ['DNK', 'CHE', 'Dánsko má kříž posunutý k žerdi, Švýcarsko čtvercovou vlajku s křížem uprostřed.'],
+  ['FRA', 'NLD', 'Francie má pruhy svisle, Nizozemsko vodorovně.'],
+  ['COL', 'ECU', 'Ekvádor má uprostřed znak s kondorem, Kolumbie ne.'],
+];
+export function otazkyPodobneVlajky(info, n = 10) {
+  return zamichej(PODOBNE_VLAJKY.filter(([a, b]) => info[a]?.iso2 && info[b]?.iso2)).slice(0, n).map(([a, b, proc]) => {
+    const [ano, ne] = Math.random() < 0.5 ? [a, b] : [b, a];
+    return {
+      q: 'Čí je tahle vlajka?', a: info[ano].name, moznosti: zamichej([info[ano].name, info[ne].name]), vysvetleni: proc,
+      obrazek: h('img', { class: 'vlajka podobna-vlajka', src: `data/vlajky/${info[ano].iso2}.png`, alt: 'Vlajka' }),
+    };
+  });
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
