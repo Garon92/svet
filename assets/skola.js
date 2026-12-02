@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=cd1b6704';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=cd1b6704';
-import { oslava, zvuk } from './efekty.js?v=cd1b6704';
+import { h, listovaniPrstem } from './dom.js?v=a2777d58';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a2777d58';
+import { oslava, zvuk } from './efekty.js?v=a2777d58';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -984,6 +984,30 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color
 <h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
 }
 // Osvědčení o dokončení lekce (F086) – jméno z profilu dítěte (jen v tomhle zařízení), jinak řádek k dopsání.
+// Tematický plán (F089): lekce vhodné pro ročník, jedna na týden – k tisku pro učitele (i rodiče).
+// Ročník z textu „2.–4. třída“ → [2, 4]; předškoláci → [0, 0] (do plánu pro třídy nepatří).
+const rocniky = (trida) => {
+  const m = String(trida).match(/(\d+)\.(?:–(\d+)\.)?/);
+  return m ? [Number(m[1]), Number(m[2] || m[1])] : [0, 0];
+};
+export const lekceProTridu = (g) => LEKCE.filter((l) => { const [od, doo] = rocniky(l.trida); return od > 0 && od <= g && g <= doo; });
+export function htmlTematickehoPlanu(g) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const lekce = lekceProTridu(g);
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Tematický plán – ${g}. třída</title><style>
+@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:22px;margin:0 0 2mm}.uvod{font-size:13px;margin:0 0 4mm}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #bbb;padding:2mm 2.5mm;text-align:left;vertical-align:top}th{background:#f0f0f0}td.cislo{width:12mm}td.hotovo{width:16mm;text-align:center;font-size:16px}
+.pata{font-size:11px;color:#777;margin-top:4mm}</style></head><body>
+<h1>🗓️ Tematický plán: zeměpis v Glóbu – ${g}. třída</h1>
+<p class="uvod">Jedna lekce týdně – asi 15 až 20 minut na tabletu nebo na tabuli, k ní pracovní list k tisku (je v každé lekci).
+Lekce najdete v Glóbu v Objevuj → Škola. Lekce výuku doplňují, nenahrazují.</p>
+<table><tr><th>Týden</th><th>Lekce</th><th>Co v ní je</th><th>Hotovo</th></tr>
+${lekce.map((l, i) => `<tr><td class="cislo">${i + 1}.</td><td>${esc(l.ikona)} ${esc(l.nazev)}</td><td>${tvar(l.zastavky.length, 'zastávka', 'zastávky', 'zastávek')} na glóbu, ${tvar(l.otazky.length, 'otázka', 'otázky', 'otázek')}</td><td class="hotovo">☐</td></tr>`).join('\n')}
+</table>
+<p class="pata">Glóbus – atlas světa česky · lekce podle RVP ZV (Člověk a jeho svět, Zeměpis) · ${lekce.length} ${lekce.length >= 5 ? 'týdnů' : 'týdny'}</p></body></html>`;
+}
+
 export function htmlOsvedceni(l, hvezdy, jmeno = '') {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const datum = new Date().toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -999,9 +1023,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=cd1b6704').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=a2777d58').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=cd1b6704').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=a2777d58').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1089,6 +1113,7 @@ export class Skola {
           h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
           h('small', {}, `${l.trida} · ${tvar(l.zastavky.length, 'zastávka', 'zastávky', 'zastávek')} a ${tvar(l.otazky.length, 'otázka', 'otázky', 'otázek')}`))))),
       h('button', { type: 'button', class: 'tlacitko-sekundarni skola-mapa-uciva-tlacitko', onclick: () => this.mapaUciva() }, '📚 Mapa učiva podle RVP'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni skola-plan-tlacitko', onclick: () => this.tematickyPlan() }, '🗓️ Tematický plán k tisku'),
       h('label', { class: 'skola-znamky-volba' }, h('input', { type: 'checkbox', checked: znamkyZapnute(), onchange: (e) => nastavZnamky(e.target.checked) }),
         ' Na konci lekce dát známku jako ve škole (1–5)'));
   }
@@ -1106,6 +1131,20 @@ export class Skola {
           h('div', { class: 'stitky' }, ...ids.split(' ').map((id) => podleId[id]).filter(Boolean).map((l) => h('button', {
             type: 'button', class: 'stitek', 'data-lekce': l.id, onclick: () => this.start(l),
           }, `${l.ikona} ${l.nazev}${this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}` : ''}`))))))),
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, '← Všechny lekce')));
+  }
+
+  // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
+  tematickyPlan() {
+    this.uklid();
+    const tisk = (g) => import('./tisk-kraje.js?v=a2777d58').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    this.obrazovka(
+      h('p', { class: 'nadtitul' }, 'Škola'),
+      h('h2', {}, '🗓️ Tematický plán k tisku'),
+      h('p', { class: 'vyprava-uvod' }, 'Pro učitele i rodiče: lekce vhodné pro ročník, jedna na týden, s políčkem na odškrtnutí. Vyber třídu:'),
+      h('div', { class: 'stitky' }, ...[1, 2, 3, 4, 5, 6, 7].map((g) => h('button', {
+        type: 'button', class: 'stitek skola-plan-trida', 'data-trida': String(g), onclick: () => tisk(g),
+      }, `${g}. třída (${lekceProTridu(g).length})`))),
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, '← Všechny lekce')));
   }
 
@@ -1291,7 +1330,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=cd1b6704'), import('./rodice-zaklad.js?v=cd1b6704')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a2777d58'), import('./rodice-zaklad.js?v=a2777d58')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

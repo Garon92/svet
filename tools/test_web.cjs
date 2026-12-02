@@ -4876,6 +4876,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         sk.seznam();
         return { chybi, nezname, okruhu, nadpis };
       });
+      // Tematický plán k tisku (F089): 3. třída – aspoň 10 týdnů, mezi nimi Světové strany; tlačítko vytiskne plán.
+      const plan = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/skola.js?v=${v}`);
+        const r = { tretaci: m.lekceProTridu(3).map((l) => l.nazev), prvaci: m.lekceProTridu(1).length };
+        const sk = window.globus.skola;
+        sk.seznam();
+        document.querySelector('#skola .skola-plan-tlacitko')?.click();
+        window.globus.posledniTiskPlanu = null;
+        document.querySelector('#skola .skola-plan-trida[data-trida="3"]')?.click();
+        for (let i = 0; i < 50 && !window.globus.posledniTiskPlanu?.contentDocument?.querySelector('table'); i += 1) await cekej(100);
+        const d = window.globus.posledniTiskPlanu?.contentDocument;
+        r.nadpis = d?.querySelector('h1')?.textContent || '';
+        r.radku = d ? d.querySelectorAll('tr').length - 1 : 0;
+        window.globus.posledniTiskPlanu?.remove();
+        sk.seznam();
+        return r;
+      });
+      ocekavej(plan.tretaci.length >= 10 && plan.tretaci.includes('Světové strany a mapa') && plan.prvaci >= 3 && /3\. třída/.test(plan.nadpis) && plan.radku === plan.tretaci.length,
+        `škola: tematický plán k tisku (${JSON.stringify(plan)})`);
       ocekavej(!mapaUciva.chybi.length && !mapaUciva.nezname.length && mapaUciva.okruhu === 13 && /Lodě s kontejnery|Doprava a průmysl/.test(mapaUciva.nadpis),
         `škola: mapa učiva podle RVP (${JSON.stringify(mapaUciva)})`);
       ocekavej(znamky.bez && /^2 chvalitebně/.test(znamky.text) && znamky.hranice === '123455' && znamky.vypnuto === null, `škola: známka jako ve škole (${JSON.stringify(znamky)})`);
