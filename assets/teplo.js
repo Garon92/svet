@@ -1,8 +1,8 @@
 // Proč je kde teplo (G075): u rovníku svítí Slunce skoro kolmo, u pólů šikmo – stejné světlo se rozprostře na větší
 // plochu. Posuvník zeměpisné šířky ukáže výšku Slunce, tepelný pás a průměrné teploty skutečných měst
 // (data/podnebi.json – NASA POWER, průměry 2001–2025); graf všech měst ukáže, že čím dál od rovníku, tím chladněji.
-import { h } from './dom.js?v=646c862a';
-import { tlacitkoCti } from './hlas.js?v=646c862a';
+import { h } from './dom.js?v=8aad35f8';
+import { tlacitkoCti } from './hlas.js?v=8aad35f8';
 
 export const TEPLO = [
   ['☀️', 'Slunce svítí šikmo', 'U rovníku svítí Slunce v poledne skoro kolmo a jeho paprsky ohřívají malý kousek země. Čím blíž k pólům, tím šikměji dopadají – stejné teplo se rozprostře na větší plochu, a proto je tam zima.'],

@@ -6576,7 +6576,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Stavitel mostů (E028): vytvořené hádanky sedí a postavené řešení (klepáním na ostrovy) vyhraje.
       const mostyTest = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        await window.globus.akce.mosty();
+        await window.globus.akce.stavitelMostu();
         const okno = document.getElementById('minihry');
         const m = window.globus.minihry;
         const chyby = [];

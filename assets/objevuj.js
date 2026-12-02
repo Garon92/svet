@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=646c862a';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=646c862a';
+import { h } from './dom.js?v=8aad35f8';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8aad35f8';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -216,7 +216,7 @@ export const OBJEVUJ = [
       ['🎈', 'Hádej stát (balónky)', 'Hádej písmena – za chybu praskne balónek.', 'sibenice'],
       ['⚽', 'Slovní fotbal', 'Stát nebo město na poslední písmeno – proti počítači.', 'slovniFotbal'],
       ['🔤', 'Osmisměrka', 'Najdi státy Evropy v mřížce písmen.', 'osmismerka'],
-      ['🌉', 'Stavitel mostů', 'Logická hra: spoj ostrovy mosty podle čísel – mosty se nesmí křížit.', 'mosty'],
+      ['🌉', 'Stavitel mostů', 'Logická hra: spoj ostrovy mosty podle čísel – mosty se nesmí křížit.', 'stavitelMostu'],
       ['🎈', 'Balónky s vlajkami', 'Klepni na balónek se správnou vlajkou, než uletí!', 'balonky'],
       ['👥', 'Kolik lidí tam žije?', 'Odhadni posuvníkem, kolik lidí žije ve státě – pro srovnání máš Česko.', 'odhadniObyvatele'],
       ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty'],
