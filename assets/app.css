@@ -2424,6 +2424,8 @@ mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; paddin
 /* Obyvatelé v čase (I042): posuvník roku v legendě tematické mapy. */
 .tema-rok-obal { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: calc(14px * var(--pismo)); }
 .tema-rok { flex: 1; min-width: 0; accent-color: var(--akcent); }
+/* Bez dívání (D083): zapnutý přepínač svítí. */
+.kviz-poslech[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.18); }
 /* Stavitel mostů (E028): ostrovy v moři, mosty hnědě; splněný ostrov zezelená, přetížený zčervená. */
 .mosty-plocha { display: grid; place-items: center; background: #1d4f7a; border-radius: 14px; padding: 8px; }
 .mosty-svg { width: min(100%, 430px); height: auto; touch-action: manipulation; }

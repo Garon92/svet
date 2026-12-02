@@ -6651,6 +6651,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { kliknuto, zprava: zprava.textContent, text: tl.textContent };
       });
       ocekavej(hlasSouboj.kliknuto.join() === 'Francie' && /banán/.test(hlasSouboj.zprava) && hlasSouboj.text === '🎤 Řeknu to', `odpověď hlasem (${JSON.stringify(hlasSouboj)})`);
+      // Bez dívání (D083): hlas přečte otázku s možnostmi A, B, C, mikrofon poslouchá sám – odpověď slovem i písmenem
+      // („bé“), po odpovědi hlas řekne výsledek a pokračuje (hlas i rozpoznávání podvržené).
+      const poslech = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const recene = [];
+        const mluv = (t, { onEnd } = {}) => { recene.push(t); setTimeout(() => onEnd?.(), 5); return true; };
+        let otazka = 0;
+        class Rozpoznani {
+          start() {
+            const tl = [...document.querySelectorAll('#kvizy3 .kviz-moznost')];
+            // 1. otázka slovem, 2. písmenem správné možnosti.
+            const k = tl.findIndex((b) => b.dataset.moznost === (otazka === 0 ? 'Paříž' : 'Řím'));
+            const prepis = otazka === 0 ? 'Paříž' : ['á', 'bé', 'cé', 'dé'][k];
+            otazka += 1;
+            setTimeout(() => { this.onresult?.({ results: [[{ transcript: prepis }]] }); this.onend?.(); }, 5);
+          }
+        }
+        m.hrajSadu('Test bez dívání', [
+          { q: 'Hlavní město Francie?', a: 'Paříž', moznosti: ['Paříž', 'Řím', 'Berlín'] },
+          { q: 'Hlavní město Itálie?', a: 'Řím', moznosti: ['Paříž', 'Řím', 'Berlín'] },
+        ], { poslech: true, mluv, Rozpoznani });
+        for (let i = 0; i < 60 && !/z 2 správně/.test(document.querySelector('#kvizy3')?.textContent || ''); i += 1) await new Promise((ok) => setTimeout(ok, 50));
+        const vysledek = document.querySelector('#kvizy3')?.textContent || '';
+        document.getElementById('kvizy3')?.close();
+        return { cteni: recene[0] || '', vysledek: /2 z 2 správně/.test(vysledek), zpetna: recene.some((t) => /^Správně/.test(t)), pismeno: m.pismenoZPrepisu(['odpověď bé']) };
+      });
+      ocekavej(/A: .+\. B: .+\. C: .+\./.test(poslech.cteni) && poslech.vysledek && poslech.zpetna && poslech.pismeno === 1, `kvíz bez dívání (${JSON.stringify(poslech)})`);
       // Město, jméno, zvíře hlasem (E046) a anglické možnosti s lang="en" (C092).
       const mjzHlas = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));

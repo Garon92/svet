@@ -1,8 +1,8 @@
 // Kolo úkolů pro rodinu (E034): roztočí se kolo a padne zeměpisný úkol pro celou rodinu – hledání na glóbu,
 // vyjmenovávání, pantomima. Bez animací (nebo s omezeným pohybem v systému) se úkol ukáže hned.
-import { h } from './dom.js?v=56970c06';
-import { tlacitkoCti } from './hlas.js?v=56970c06';
-import { zvuk } from './efekty.js?v=56970c06';
+import { h } from './dom.js?v=646c862a';
+import { tlacitkoCti } from './hlas.js?v=646c862a';
+import { zvuk } from './efekty.js?v=646c862a';
 
 // [ikona, úkol]
 export const UKOLY_KOLA = [

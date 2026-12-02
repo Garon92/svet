@@ -11,7 +11,7 @@ export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-objevuj-
   'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita',
   'globus-pozorovani', 'globus-karticky', 'globus-karticky-hory', 'globus-karticky-meny', 'globus-cile', 'globus-odmena', 'globus-pexeso', 'globus-avatar', 'globus-poklad', 'globus-karticky-vlajky', 'globus-lekce-chyby', 'globus-oblibene', 'globus-plan', 'globus-vzkaz', 'globus-cile-splneno', 'globus-zvirata-videl', 'globus-narozeniny', 'globus-rychle-kvizy', 'globus-lekce-kdy', 'globus-nahlasene', 'globus-pocasi-denik', 'globus-cesta-snu', 'globus-advent', 'globus-kviz-tydne',
   // Každé dítě má vlastní nastavení přístupnosti a čtení (C100) a vlastní rozehraný kvíz (D096).
-  'globus-pristupnost', 'globus-pismo-velikost', 'globus-titulky', 'globus-cti-kratce', 'globus-hlas-rychlost', 'globus-kviz-pauza'];
+  'globus-pristupnost', 'globus-pismo-velikost', 'globus-titulky', 'globus-cti-kratce', 'globus-hlas-rychlost', 'globus-kviz-pauza', 'globus-kviz-poslech'];
 const KLIC_PROFILY = 'globus-profily';
 export const IKONY_PROFILU = ['🦊', '🐻', '🐼', '🦁', '🐸', '🐵', '🦄', '🐙', '🐧', '🐢', '🚀', '⚽'];
 
