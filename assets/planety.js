@@ -1,8 +1,8 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=4651079c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=4651079c';
-import { TREK, registrujTrek } from './dlazdice.js?v=4651079c';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=6c086486';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=6c086486';
+import { TREK, registrujTrek } from './dlazdice.js?v=6c086486';
 
 export const PLANETY = {
   slunce: {
@@ -87,7 +87,10 @@ export const PLANETY = {
     ],
     mista: [
       { n: 'Apollo 11', druh: 'pristani', rok: 1969, bod: [23.473, 0.674], text: '20. července 1969 tu přistáli Neil Armstrong a Buzz Aldrin – první lidé na Měsíci. Armstrong při prvním kroku řekl, že je to malý krok pro člověka, ale velký skok pro lidstvo.' },
+      { n: 'Apollo 12', druh: 'pristani', rok: 1969, bod: [-23.42, -3.01], text: 'Druhé přistání lidí. Astronauti došli k sondě Surveyor 3, která tu přistála o dva roky dřív, a kousek z ní přivezli domů.' },
+      { n: 'Apollo 14', druh: 'pristani', rok: 1971, bod: [-17.47, -3.65], text: 'Astronaut Alan Shepard tu odpálil golfové míčky – na Měsíci doletí mnohem dál než na Zemi.' },
       { n: 'Apollo 15', druh: 'pristani', rok: 1971, bod: [3.63, 26.13], text: 'Astronauti tu poprvé jezdili po Měsíci elektrickým vozítkem.' },
+      { n: 'Apollo 16', druh: 'pristani', rok: 1972, bod: [15.5, -8.97], text: 'Jediné přistání lidí v měsíčních horách. Astronaut Charlie Duke tu nechal fotku své rodiny.' },
       { n: 'Apollo 17', druh: 'pristani', rok: 1972, bod: [30.77, 20.19], text: 'Zatím poslední lidé na Měsíci. Odletěli v prosinci 1972.' },
       { n: 'Luna 9', druh: 'pristani', rok: 1966, bod: [-64.37, 7.08], text: 'Sovětská sonda tu jako první měkce přistála na Měsíci a poslala první fotky z jeho povrchu.' },
       { n: 'Lunochod 1', druh: 'pristani', rok: 1970, bod: [-35.0, 38.24], text: 'První vozítko řízené ze Země, které jezdilo po jiném vesmírném tělese.' },
