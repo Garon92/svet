@@ -4629,6 +4629,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
+      const advent = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/advent.js?v=${v}`);
+        const puvodni = localStorage.getItem('globus-advent');
+        localStorage.removeItem('globus-advent');
+        const d = m.otevriAdvent({}, { datum: new Date(2026, 11, 5) });
+        const r = { okenek: d.querySelectorAll('.advent-okenko').length, smi: d.querySelectorAll('.advent-okenko:not([aria-disabled])').length };
+        d.querySelector('.advent-okenko[data-den="3"]').click();
+        r.polsko = /Polsko/.test(d.querySelector('.advent-detail h3')?.textContent || '');
+        d.querySelector('.advent-okenko[data-den="10"]').click();
+        r.zamceno = /se otevře 10\. prosince/.test(d.querySelector('.advent-detail')?.textContent || '');
+        r.ulozeno = localStorage.getItem('globus-advent');
+        r.leden = m.smiOtevrit(24, new Date(2027, 0, 3)) && !m.smiOtevrit(1, new Date(2027, 1, 1)) && m.ADVENT.length === 24;
+        d.close();
+        if (puvodni === null) localStorage.removeItem('globus-advent'); else localStorage.setItem('globus-advent', puvodni);
+        return r;
+      });
+      ocekavej(advent.okenek === 24 && advent.smi === 5 && advent.polsko && advent.zamceno && advent.ulozeno === '[3]' && advent.leden, `adventní kalendář (${JSON.stringify(advent)})`);
       const mesiceKviz = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/vesmir3.js?v=${v}`);

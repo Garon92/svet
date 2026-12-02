@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f918f1f5';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f918f1f5';
+import { h } from './dom.js?v=d69ea522';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d69ea522';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -266,6 +266,7 @@ export const OBJEVUJ = [
   },
   {
     barva: '#f783ac', nazev: '🎉 Pro radost', polozky: [
+      ['🎄', 'Adventní kalendář', 'Každý den v prosinci jedno okénko – vánoční zvyk jedné země a glóbus tam přiletí.', 'advent'],
       ['🧩', 'Hádanka dne', 'Každý den jedna nová – uhodneš ji?', 'hadanka'],
       ['🐾', 'Zvíře dne', 'Každý den jiné zvíře a kde žije.', 'zvireDne'],
       ['📷', 'Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', 'fotkaDne'],

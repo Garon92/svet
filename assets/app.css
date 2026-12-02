@@ -1376,6 +1376,16 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .souboj-ukoncit p { margin: 0 0 4px; font-weight: 700; }
 .souboj-hrad-obal { pointer-events: none; }
 .souboj-znak-obal { pointer-events: none; }
+/* Adventní kalendář – mřížka okének, otevřená mají ikonku, zamčená jsou průhlednější. */
+.advent-mrizka { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+@media (max-width: 520px) { .advent-mrizka { grid-template-columns: repeat(4, 1fr); } }
+.advent-okenko { position: relative; aspect-ratio: 1; display: grid; place-items: center; gap: 2px; border-radius: 12px; border: 2px dashed #f1c40f;
+  background: linear-gradient(145deg, #a51d2d, #6e1020); color: #ffffff; font-size: calc(18px * var(--pismo)); cursor: pointer; }
+.advent-okenko[aria-disabled="true"] { opacity: 0.55; }
+.advent-okenko.otevrene { border-style: solid; background: linear-gradient(145deg, #2b8a3e, #1b5e20); }
+.advent-okenko span { font-size: calc(22px * var(--pismo)); line-height: 1; }
+.advent-detail { margin-top: 12px; }
+.advent-detail h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
 /* Co žije v hlubinách moře – pásma od světle modré po skoro černou (bílý text má všude dost kontrastu). */
 .hlubiny { display: grid; gap: 0; }
 .hlubiny-zona { padding: 10px 14px 12px; background: var(--barva-zony); color: #ffffff; }
