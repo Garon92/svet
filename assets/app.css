@@ -369,6 +369,9 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .odpocet-seznam small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .odpocet-ikona { font-size: 28px; text-align: center; }
 .odpocet-dni { font-size: calc(15px * var(--pismo)); white-space: nowrap; }
+.napoveda-hlasitost { display: grid; gap: 8px; margin: 10px 0; }
+.napoveda-hlasitost label { display: grid; grid-template-columns: minmax(9em, auto) 1fr; align-items: center; gap: 10px; }
+.napoveda-hlasitost input { width: 100%; accent-color: var(--zluta); }
 .kviz-hned { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
 .kviz-hned small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
 .kviz-tyden { margin: 10px 0 4px; }

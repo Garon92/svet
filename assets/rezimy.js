@@ -1,7 +1,7 @@
 // Režimy čtení: pro předškoláky (víc obrázků, méně textu, všechno se čte samo) a VELKÁ TISKACÍ PÍSMENA
 // pro začínající čtenáře. Pamatuje si je jen tohle zařízení.
-import { nastavCteni } from './hlas.js?v=06523f37';
-import { nastavVek } from './vek.js?v=06523f37';
+import { nastavCteni } from './hlas.js?v=5fe990a5';
+import { nastavVek } from './vek.js?v=5fe990a5';
 
 const KLIC_PREDSKOLAK = 'globus-predskolak';
 const KLIC_VELKA = 'globus-velka-pismena';

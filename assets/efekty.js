@@ -10,6 +10,10 @@ function cti(klic) {
 function zapis(klic, hodnota) {
   try { localStorage.setItem(klic, hodnota); } catch { /* soukromé okno */ }
 }
+// Hlasitost zvukových efektů zvlášť od hlasu (C045): 0–1, výchozí plná.
+const KLIC_HLASITOST = 'globus-hlasitost-efektu';
+export const hlasitostEfektu = () => { const x = cti(KLIC_HLASITOST); const n = Number(x); return x === null || !Number.isFinite(n) ? 1 : Math.min(1, Math.max(0, n)); };
+export function nastavHlasitostEfektu(v) { zapis(KLIC_HLASITOST, String(Math.min(1, Math.max(0, Number(v) || 0)))); }
 
 // ------------------------------------------------------------ zvuky
 export const zvukyZapnute = () => cti(KLIC_ZVUKY) !== '0';
@@ -37,7 +41,8 @@ export function zvuk(druh) {
     if (zvukovy.state === 'suspended') zvukovy.resume();
     const t0 = zvukovy.currentTime + 0.02;
     // Když zrovna mluví hlas, je efekt tišší – ať nepřehluší čtení.
-    const hlasitost = window.speechSynthesis?.speaking ? 0.06 : 0.16;
+    const hlasitost = (window.speechSynthesis?.speaking ? 0.06 : 0.16) * hlasitostEfektu();
+    if (hlasitost < 0.001) return;
     for (const [f, od, delka] of tony) {
       const o = zvukovy.createOscillator();
       const g = zvukovy.createGain();

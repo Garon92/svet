@@ -3877,6 +3877,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const p3po = await page.evaluate(() => ({ sipky: !!document.getElementById('posun-sipky'), dvojklik: window.globus.map.doubleClickZoom.isEnabled() }));
       ocekavej(p3.tridy === 5 && p3.posun && !p3.dvojklik && !p3.otaceni && !p3po.sipky && p3po.dvojklik, `přístupnost 3 (${JSON.stringify({ ...p3, po: p3po })})`);
 
+      // Hlasitost zvuků zvlášť od čtení: posuvník uloží hodnotu (a pak se vrátí).
+      const hlasitost = await page.evaluate(() => {
+        const r = [...document.querySelectorAll('#napoveda .napoveda-hlasitost input')].find((x) => /zvukových/.test(x.getAttribute('aria-label')));
+        const pred = localStorage.getItem('globus-hlasitost-efektu');
+        r.value = '0.3';
+        r.dispatchEvent(new Event('change'));
+        const ulozeno = localStorage.getItem('globus-hlasitost-efektu');
+        if (pred === null) localStorage.removeItem('globus-hlasitost-efektu'); else localStorage.setItem('globus-hlasitost-efektu', pred);
+        return { ulozeno, posuvniku: document.querySelectorAll('#napoveda .napoveda-hlasitost input').length };
+      });
+      ocekavej(hlasitost.ulozeno === '0.3' && hlasitost.posuvniku >= 1, `hlasitost zvuků (${JSON.stringify(hlasitost)})`);
       // Posuvník velikosti písma – zvětší i popisky na mapě (čísla i výrazy s přiblížením), pak zase zpět.
       const pismo = await page.evaluate(() => {
         const r = document.querySelector('#napoveda .napoveda-posuvnik input[type=range]');

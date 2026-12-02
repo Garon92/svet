@@ -56,6 +56,10 @@ export const nastavHlas = (jmeno) => zapis(KLIC_HLAS, jmeno || '');
 
 const cti = (klic) => { try { return localStorage.getItem(klic); } catch { return null; } };
 const zapis = (klic, hodnota) => { try { localStorage.setItem(klic, hodnota); } catch { /* soukromé okno */ } };
+// Hlasitost čtení (C045): 0–1, výchozí plná – nastavuje se zvlášť od zvukových efektů.
+const KLIC_HLASITOST_HLASU = 'globus-hlasitost-hlasu';
+export const hlasitostHlasu = () => { const x = cti(KLIC_HLASITOST_HLASU); const n = Number(x); return x === null || !Number.isFinite(n) ? 1 : Math.min(1, Math.max(0, n)); };
+export function nastavHlasitostHlasu(v) { zapis(KLIC_HLASITOST_HLASU, String(Math.min(1, Math.max(0, Number(v) || 0)))); }
 
 // Režim „Čti mi nahlas“ – co se objeví, to se samo přečte.
 export const ctiNahlas = () => cti(KLIC_CTENI) === '1';
@@ -273,6 +277,7 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne =
     u.lang = ciziHlas ? ciziHlas.lang : 'cs-CZ';
     u.voice = ciziHlas || cesky;
     u.rate = ciziHlas ? Math.min(rychlost, 0.85) : rychlost;
+    u.volume = hlasitostHlasu();
     u.onstart = () => { if (id === poradi && p.prvni) onVeta?.(p.veta); };
     // Zvýraznění slova: kde v promluvě hlas právě je (poměr – text promluvy je upravený, čísla rozepsaná).
     if (onSlovo && !ciziHlas) u.onboundary = (e) => { if (id === poradi && (e.name === 'word' || !e.name)) onSlovo(p.veta, e.charIndex / Math.max(1, p.text.length)); };
@@ -436,6 +441,7 @@ export function mluvJazykem(text, jazyk) {
   u.lang = hlas.lang;
   u.voice = hlas;
   u.rate = 0.85;
+  u.volume = hlasitostHlasu();
   speechSynthesis.speak(u);
   return true;
 }
