@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=a3f504bb';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a3f504bb';
+import { h } from './dom.js?v=354d31c4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=354d31c4';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -74,6 +74,13 @@ export const POJMY = [
   ['Permafrost', '🧊', 'Půda, která je trvale zmrzlá – i v létě rozmrzne jen její horní kousek.', 'Permafrost je na velké části Sibiře a Aljašky.', [130, 65, 3], null],
   ['Hlavní město', '🏛️', 'Město, kde sídlí vláda a parlament státu. Často je to i největší město.', 'Hlavní město Česka je Praha.', [14.42, 50.09, 9], null],
   ['Enkláva', '🧩', 'Území, které je ze všech stran obklopené jiným státem.', 'Vatikán leží uprostřed Říma a San Marino uprostřed Itálie.', [12.45, 41.9, 12], null],
+  // Zkratky a organizace (G093) – co znamenají OSN, EU nebo NATO, jednoduše pro děti.
+  ['OSN', '🇺🇳', 'Organizace spojených národů. Patří do ní skoro všechny státy světa – 193. Snaží se, aby byl na světě mír a lidé měli jídlo, školy a lékaře.', 'Hlavní sídlo OSN je v New Yorku u řeky East River.', [-73.968, 40.749, 15], null],
+  ['EU', '🇪🇺', 'Evropská unie – spolek 27 evropských států. Obchodují spolu bez cel, mnohé z nich mají společné peníze a společně rozhodují o spoustě věcí. Česko je členem od roku 2004.', 'Hodně úřadů Evropské unie sídlí v Bruselu v Belgii.', [4.383, 50.839, 13], null],
+  ['NATO', '🛡️', 'Severoatlantická aliance – spolek států Evropy a Severní Ameriky. Slíbily si, že se budou navzájem bránit, kdyby na některý z nich někdo zaútočil. Česko je členem od roku 1999.', 'Sídlo aliance je v Bruselu v Belgii.', [4.425, 50.879, 13], null],
+  ['UNESCO', '🏛️', 'Organizace OSN pro výchovu, vědu a kulturu. Vede seznam světového dědictví – nejcennějších památek a přírodních míst světa.', 'V Česku je na seznamu třeba historické centrum Prahy nebo Českého Krumlova.', [14.315, 48.811, 14], null],
+  ['Schengen', '🛂', 'Schengenský prostor – státy, mezi kterými se cestuje bez kontroly pasů na hranicích. Jméno má podle vesničky Schengen v Lucembursku, kde se na tom státy v roce 1985 dohodly.', 'Z Česka do Německa nebo Rakouska se jezdí bez zastavení na hranici.', [6.37, 49.47, 12], null],
+  ['Červený kříž', '⛑️', 'Organizace, která pomáhá lidem v nouzi – při válkách, povodních nebo zemětřeseních. Založil ji Švýcar Henri Dunant.', 'Mezinárodní výbor Červeného kříže sídlí v Ženevě ve Švýcarsku.', [6.137, 46.227, 14], null],
 ];
 
 // Jednoduché obrázky (SVG) – jedna kresba na pojem.
@@ -161,7 +168,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=a3f504bb').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=354d31c4').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

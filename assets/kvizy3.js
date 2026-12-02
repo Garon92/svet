@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a3f504bb';
-import { mluv, sHlasem } from './hlas.js?v=a3f504bb';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a3f504bb';
-import { STARA_JMENA } from './jmena-statu.js?v=a3f504bb';
-import { oslava, zvuk } from './efekty.js?v=a3f504bb';
+import { h } from './dom.js?v=354d31c4';
+import { mluv, sHlasem } from './hlas.js?v=354d31c4';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=354d31c4';
+import { STARA_JMENA } from './jmena-statu.js?v=354d31c4';
+import { oslava, zvuk } from './efekty.js?v=354d31c4';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
