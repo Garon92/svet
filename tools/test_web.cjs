@@ -3877,6 +3877,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const p3po = await page.evaluate(() => ({ sipky: !!document.getElementById('posun-sipky'), dvojklik: window.globus.map.doubleClickZoom.isEnabled() }));
       ocekavej(p3.tridy === 5 && p3.posun && !p3.dvojklik && !p3.otaceni && !p3po.sipky && p3po.dvojklik, `přístupnost 3 (${JSON.stringify({ ...p3, po: p3po })})`);
 
+      // Velká tlačítka i v oknech: možnost kvízu je s volbou vyšší než 50 px.
+      const velka = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        const pred = document.body.classList.contains('p-velkaTlacitka');
+        document.body.classList.add('p-velkaTlacitka');
+        m.hrajSadu('Test tlačítek', [{ q: 'Test?', a: 'Ano', moznosti: ['Ano', 'Ne'] }]);
+        const vyska = document.querySelector('#kvizy3 .kviz-moznost')?.getBoundingClientRect().height || 0;
+        if (!pred) document.body.classList.remove('p-velkaTlacitka');
+        document.getElementById('kvizy3')?.close();
+        return Math.round(vyska);
+      });
+      ocekavej(velka >= 50, `velká tlačítka i v kvízu (${velka} px)`);
       // Po slabikách i v rychlém kvízu (otázka se rozdělí, tlačítka možností ne).
       await prepni19('po slabikách');
       const slabikyKviz = await page.evaluate(async () => {
