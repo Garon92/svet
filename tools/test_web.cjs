@@ -4528,6 +4528,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await zavriVse();
       await page.setViewportSize({ width: 1280, height: 800 });
       ocekavej(!telefon.preteka && telefon.objevuj && telefon.hledat && kartaTel, `telefon na výšku (${JSON.stringify({ ...telefon, kartaTel })})`);
+      // Telefon na šířku (B072): karta vpravo přes skoro celou výšku, nepřetéká; levá část glóbu zůstane volná.
+      await page.setViewportSize({ width: 844, height: 390 });
+      await page.waitForTimeout(400);
+      await page.evaluate(() => window.globus.ukazStat('ITA'));
+      await page.waitForSelector('#info:not([hidden]) .info-ovladani .zavrit', { timeout: 30_000 });
+      const sirka = await page.evaluate(() => {
+        const r = document.getElementById('info').getBoundingClientRect();
+        return { vlevo: Math.round(r.left), vpravo: Math.round(r.right), vyska: Math.round(r.height), sirka: innerWidth, preteka: document.documentElement.scrollWidth > innerWidth + 1 };
+      });
+      await zavriVse();
+      await page.setViewportSize({ width: 1280, height: 800 });
+      ocekavej(sirka.vlevo > sirka.sirka / 2 && sirka.vpravo <= sirka.sirka && sirka.vyska > 300 && !sirka.preteka, `telefon na šířku: karta vpravo (${JSON.stringify(sirka)})`);
 
       // Zábava 3.
       await page.evaluate(() => window.globus.akce.vtipDne());

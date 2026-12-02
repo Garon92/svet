@@ -400,6 +400,13 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
   .dialog-hlava h2 { font-size: calc(19px * var(--pismo)); }
   .zalozky, .mapy-mrizka, .dialog-pata { padding-left: 16px; padding-right: 16px; }
 }
+/* Telefon na šířku (B072): karta a vrstvy vpravo přes celou výšku – dole by zakryly víc než půlku nízké obrazovky. */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .info, .vrstvy {
+    top: calc(var(--okraj) + env(safe-area-inset-top)); bottom: calc(var(--okraj) + env(safe-area-inset-bottom)); left: auto;
+    right: calc(var(--okraj) + env(safe-area-inset-right)); width: min(380px, 46vw); max-height: none; border-radius: var(--radius); padding-bottom: 14px;
+  }
+}
 @media (max-width: 520px) {
   :root { --okraj: 10px; }
   .hlavicka { width: calc(100vw - 2 * var(--okraj) - 60px); padding: 10px; gap: 8px; }
