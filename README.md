@@ -588,6 +588,15 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Pro radost:** satelitní snímek dne má 30 míst s krátkým popisem, v Souboji o mapu volitelné náhodné události
   (čtyřlístek = hvězda navíc, bouře = tah se vynechá).
 - **Přístupnost:** test hlídá kontrast textu na panelech (aspoň 4,5 : 1 v tmavém i světlém režimu).
+- **Svět kolem nás:** okna karet Narozeniny ve světě (piňata, nudle dlouhého života…), Tance světa, Tradiční oblečení
+  a Jak se bydlí ve světě – vše s přeletem na stát a s novým rychlým kvízem Odkud je to?; v den narozenin se okno
+  nabídne samo z přání.
+- **Česko:** vrstva Lázně Česka (20 lázní od Vřídla po slatinu v Třeboni) a Česko v noci (světla měst z družice).
+- **Jazyky a slova:** Počítání do deseti ve 12 jazycích s výslovností a hlasem tabletu; každý pojem ve slovníčku má
+  vlastní obrázek.
+- **Na papír:** Glóbus k vystřižení – 12 dílků mapy světa na A4, pás se nalepí na míček o průměru asi 8,5 cm.
+- **Pod kapotou:** hledání na internetu si pamatuje výsledky v téže návštěvě (OpenStreetMap dostane méně dotazů),
+  test hlídá velikost dat při startu (dnes asi 250 kB).
 
 ## Mapy ke stažení
 
