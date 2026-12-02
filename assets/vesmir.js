@@ -4,10 +4,10 @@
 // na co ukazuje prst nebo myš – přiblížením k Slunci, planetě nebo Měsíci se na nich přistane (ukážou se jako
 // glóbus). Řada „kde jsem“ v panelu přenese na kterýkoli stupeň. Opravdové fotky oblohy ukáže dalekohled (obloha.js).
 // Kreslí se do plátna; vzdálenosti a velikosti ve Sluneční soustavě jsou upravené, ať je všechno vidět najednou.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=f988871c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=f988871c';
-import { PLANETY } from './planety.js?v=f988871c';
-import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=f988871c';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=df7c4afb';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=df7c4afb';
+import { PLANETY } from './planety.js?v=df7c4afb';
+import { DRUHY, OBJEKTY, R_MAX, R_MIN, STUPNE, kresliDal, stupenPodleR, textLet, textRoku } from './vesmir-dal.js?v=df7c4afb';
 
 const J2000 = Date.UTC(2000, 0, 1, 12);
 const DEN = 86_400_000;

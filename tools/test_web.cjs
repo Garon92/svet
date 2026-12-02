@@ -4257,6 +4257,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(meny.CZE === '#1098ad' && meny.USA === '#2f9e44' && meny.FRA === '#2b6fd6' && meny.tridy >= 6, `mapa měn (${JSON.stringify(meny)})`);
       const fotbal = await tema('fotbal');
       ocekavej(fotbal.FRA === '#fcc419' && fotbal.GBR === '#ffec99' && fotbal.USA === '#74c0fc' && fotbal.DEU === '#f76707' && !fotbal.CZE && fotbal.tridy === 6, `mapa mistrů světa ve fotbale (${JSON.stringify(fotbal)})`);
+      const letni = await tema('letniCas');
+      ocekavej(letni.CZE === '#f08c00' && letni.USA === '#f08c00' && letni.JPN === '#e2dccf' && letni.RUS === '#e2dccf', `mapa letního času (${JSON.stringify(letni)})`);
       const zas = await tema('zasuvky');
       ocekavej(zas.CZE === '#1c7ed6' && zas.GBR === '#e03131' && zas.USA === '#2f9e44' && zas.AUS === '#f59f00', `mapa zásuvek (${JSON.stringify(zas)})`);
       const more = await tema('more');
