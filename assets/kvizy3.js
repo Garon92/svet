@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=73148866';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=73148866';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=73148866';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=73148866';
-import { oslava, zvuk } from './efekty.js?v=73148866';
+import { h } from './dom.js?v=86aa8988';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=86aa8988';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=86aa8988';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=86aa8988';
+import { oslava, zvuk } from './efekty.js?v=86aa8988';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -68,6 +68,56 @@ export function najdiMoznost(prepisy, moznosti) {
   return nej?.x ?? null;
 }
 
+// Výsledek kvízu jako obrázek (D069) – jen název kvízu, hvězdy, body a datum, žádné jméno ani jiné osobní údaje.
+export function obrazekVysledku(nazev, hvezdy, body, z) {
+  const c = document.createElement('canvas');
+  c.width = 900;
+  c.height = 500;
+  const g = c.getContext('2d');
+  const pozadi = g.createLinearGradient(0, 0, 0, 500);
+  pozadi.addColorStop(0, '#13213a');
+  pozadi.addColorStop(1, '#0b1322');
+  g.fillStyle = pozadi;
+  g.fillRect(0, 0, 900, 500);
+  g.strokeStyle = '#ffcf5a';
+  g.lineWidth = 8;
+  g.strokeRect(16, 16, 868, 468);
+  g.textAlign = 'center';
+  g.textBaseline = 'alphabetic';
+  const pismo = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+  let velikost = 46;
+  do { g.font = `bold ${velikost}px ${pismo}`; velikost -= 2; } while (g.measureText(nazev).width > 820 && velikost > 22);
+  g.fillStyle = '#ffffff';
+  g.fillText(nazev, 450, 130);
+  g.font = `96px ${pismo}`;
+  g.fillStyle = '#ffcf5a';
+  g.fillText(`${'★'.repeat(hvezdy)}${'☆'.repeat(3 - hvezdy)}`, 450, 265);
+  g.font = `bold 42px ${pismo}`;
+  g.fillStyle = '#ffffff';
+  g.fillText(`${body} z ${z} správně`, 450, 345);
+  g.font = `28px ${pismo}`;
+  g.fillStyle = '#c9d6ea';
+  g.fillText(`🌍 Glóbus – atlas světa česky · ${new Date().toLocaleDateString('cs-CZ')}`, 450, 430);
+  return c;
+}
+// Poslat obrázek (sdílení v iPadu), jinak stáhnout. Vše synchronně v klepnutí – Safari jinak sdílení nepovolí.
+function posliVysledek(nazev, hvezdy, body, z) {
+  const url = obrazekVysledku(nazev, hvezdy, body, z).toDataURL('image/png');
+  const bin = atob(url.split(',')[1]);
+  const bajty = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bajty[i] = bin.charCodeAt(i);
+  const soubor = new File([bajty], 'muj-vysledek-v-kvizu.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [soubor] })) {
+    navigator.share({ files: [soubor], title: 'Můj výsledek v kvízu' }).catch(() => {});
+    return 'sdileni';
+  }
+  const odkaz = h('a', { href: url, download: 'muj-vysledek-v-kvizu.png' });
+  document.body.append(odkaz);
+  odkaz.click();
+  odkaz.remove();
+  return 'stazeni';
+}
+
 export function hrajSadu(nazev, otazky, api = {}) {
   const g = ++generace;
   let i = 0;
@@ -80,7 +130,8 @@ export function hrajSadu(nazev, otazky, api = {}) {
       const tip = api.doporuc?.();
       obrazovka(nazev, h('p', { class: 'kvizy3-vysledek' }, `${'★'.repeat(hvezdy)}${'☆'.repeat(3 - hvezdy)}`), h('p', {}, `${body} z ${otazky.length} správně.`),
         h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => api.znovu?.() }, '↺ Hrát znovu'),
-          tip ? h('button', { type: 'button', class: 'tlacitko-sekundarni kvizy3-doporuceni', onclick: () => api.zkus?.(tip[0]) }, `👉 Zkus i: ${tip[1]}`) : null));
+          tip ? h('button', { type: 'button', class: 'tlacitko-sekundarni kvizy3-doporuceni', onclick: () => api.zkus?.(tip[0]) }, `👉 Zkus i: ${tip[1]}`) : null),
+        h('p', { class: 'kvizy3-poslat' }, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => posliVysledek(nazev, hvezdy, body, otazky.length) }, '📤 Poslat výsledek jako obrázek')));
       api.onKonec?.(body, otazky.length);
       return;
     }
@@ -359,7 +410,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=73148866').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=86aa8988').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

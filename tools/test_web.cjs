@@ -4317,6 +4317,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return [nehrany, nejstarsi];
       });
       ocekavej(doporuceni[0] === 'pisma' && doporuceni[1] === 'sport', `doporučení dalšího kvízu (${doporuceni.join(', ')})`);
+      // Výsledek kvízu jako obrázek: 900 × 500 se zlatým rámečkem.
+      const obrVysl = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const c = m.obrazekVysledku('🏅 Sportovní kvíz', 3, 10, 10);
+        return [c.width, c.height, [...c.getContext('2d').getImageData(18, 250, 1, 1).data].slice(0, 3).join(',')];
+      });
+      ocekavej(obrVysl[0] === 900 && obrVysl[1] === 500 && obrVysl[2] === '255,207,90', `výsledek kvízu jako obrázek (${JSON.stringify(obrVysl)})`);
       // Odpověď hlasem: celé jméno (delší má přednost), klíčové slovo, překlep, rok; nesmysl nic nevybere.
       const hlasem = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

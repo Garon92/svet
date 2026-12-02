@@ -1,6 +1,6 @@
 // Kreslení po glóbu: prstem nebo myší (trasa výletu, zakroužkovat moře…). Čáry se drží místa na Zemi, glóbus se
 // během kreslení nehýbe. Kresby si pamatuje prohlížeč (jen v tomhle zařízení); jdou smazat a vrátit o krok.
-import { h } from './dom.js?v=73148866';
+import { h } from './dom.js?v=86aa8988';
 
 const KLIC = 'globus-kresby';
 const BARVY = [['#ff4d4d', 'červená'], ['#ffd54a', 'žlutá'], ['#4fb3ff', 'modrá'], ['#5be37d', 'zelená'], ['#ffffff', 'bílá'], ['#b06bff', 'fialová']];
@@ -164,7 +164,7 @@ class Kresleni {
       h('button', {
         type: 'button', class: 'tlacitko-sekundarni kresleni-ulozit', onclick: () => {
           this.zobrazStav?.('📸 Ukládám obrázek s kresbou…');
-          import('./zabava3.js?v=73148866').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
+          import('./zabava3.js?v=86aa8988').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
             .then((url) => this.zobrazStav?.(url ? '📸 Obrázek s kresbou je uložený.' : '📸 Obrázek se nepodařilo uložit.', 5000));
         },
       }, '📸 Uložit obrázek'),
