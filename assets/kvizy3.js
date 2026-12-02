@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0b2ebe9c';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0b2ebe9c';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0b2ebe9c';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=0b2ebe9c';
-import { oslava, zvuk } from './efekty.js?v=0b2ebe9c';
+import { h } from './dom.js?v=5b53bd27';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=5b53bd27';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=5b53bd27';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=5b53bd27';
+import { oslava, zvuk } from './efekty.js?v=5b53bd27';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -435,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0b2ebe9c').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=5b53bd27').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -641,6 +641,14 @@ const ANGLICKY = [
   ['🦘', 'klokan', 'kangaroo'], ['🐺', 'vlk', 'wolf'], ['🦊', 'liška', 'fox'], ['🦉', 'sova', 'owl'], ['🦅', 'orel', 'eagle'],
   ['🐊', 'krokodýl', 'crocodile'], ['🐫', 'velbloud', 'camel'], ['🐰', 'králík', 'rabbit'], ['🐢', 'želva', 'turtle'],
 ];
+// Výslovnost česky (C060) – přibližně, jak to dítě uslyší.
+const VYSLOVNOST = {
+  red: 'red', blue: 'blú', green: 'grín', yellow: 'jelou', white: 'vajt', black: 'blek', orange: 'orindž', purple: 'pérpl', brown: 'braun',
+  dog: 'dog', cat: 'ket', lion: 'lajen', elephant: 'elefant', giraffe: 'džiráf', monkey: 'manki', bear: 'bér', tiger: 'tajgr', snake: 'snejk',
+  fish: 'fiš', bird: 'bérd', horse: 'hórs', cow: 'kau', pig: 'pig', sheep: 'šíp', mouse: 'maus', frog: 'frog', whale: 'vejl', shark: 'šárk',
+  penguin: 'pengvin', kangaroo: 'kengurú', wolf: 'vulf', fox: 'foks', owl: 'aul', eagle: 'ígl', crocodile: 'krokodajl', camel: 'kemel',
+  rabbit: 'rebit', turtle: 'tértl',
+};
 export function otazkyAnglicky(n = 10) {
   const barvy = ANGLICKY.filter(([, , en]) => ['red', 'blue', 'green', 'yellow', 'white', 'black', 'orange', 'purple', 'brown'].includes(en));
   const zvirata = ANGLICKY.filter((x) => !barvy.includes(x));
@@ -650,6 +658,7 @@ export function otazkyAnglicky(n = 10) {
     const skupina = barvy.some((x) => x[2] === en) ? barvy : zvirata;
     return {
       q: `${ikona} Jak se anglicky řekne „${cesky}“?`, a: en, jazyk: 'en-GB',
+      vysvetleni: VYSLOVNOST[en] ? `${cesky} = ${en} – čte se „${VYSLOVNOST[en]}“.` : undefined,
       moznosti: zamichej([en, ...zamichej(skupina.filter((x) => x[2] !== en)).slice(0, 3).map((x) => x[2])]),
     };
   });
