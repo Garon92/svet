@@ -1319,6 +1319,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta tektonické desky', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
         && /desky/.test(document.querySelector('#info .popis-mista')?.textContent || ''), deska);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-desky').checked) document.getElementById('vrstva-desky').click(); });
+      // Vodopády: 30 vodopádů s výškou – klepnutí ukáže kartu s výškou, porovnáním a zajímavostí.
+      await page.evaluate(() => { window.globus.akce.vodopady(); });
+      await cekejNaData(page, 'vodopady', 25);
+      await page.evaluate(() => window.globus.map.jumpTo({ center: [-62.5, 6], zoom: 5 }));
+      await cekejNaKlid(page);
+      const vodopad = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['vodopady-body'] })[0];
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return f.properties.n;
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue());
+      await cekejNa(page, 'karta vodopádu', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
+        && /Výška/.test(document.querySelector('#info .fakta')?.textContent || '') && /Petřínsk|patrový/.test(document.querySelector('#info .fakta')?.textContent || ''), vodopad);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-vodopady').checked) document.getElementById('vrstva-vodopady').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

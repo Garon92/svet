@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=dd2bf0aa';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=dd2bf0aa';
+import { h } from './dom.js?v=746a62b1';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=746a62b1';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -85,6 +85,7 @@ export const OBJEVUJ = [
       ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
       ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
       ['🧩', 'Tektonické desky', 'Země je rozlámaná na desky – kde se srážejí, jsou sopky a zemětřesení.', 'desky'],
+      ['💧', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
       ['🗻', 'Výšková mapa', 'Barvy podle výšky hor i hloubky moře.', 'vyska'],
       ['👑', 'Koruna Země', 'Nejvyšší hory všech světadílů.', 'koruna'],
       ['🌊', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],

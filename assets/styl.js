@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=dd2bf0aa';
+export const VERZE_DAT = '?v=746a62b1';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.0, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -301,6 +301,7 @@ export function vytvorStyl() {
     noc: { type: 'geojson', data: PRAZDNE },
     pasma: { type: 'geojson', data: PRAZDNE },
     desky: { type: 'geojson', data: PRAZDNE },
+    vodopady: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -800,6 +801,20 @@ export function vytvorStyl() {
         'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
+    },
+    // Vodopády: modré kroužky (čím vyšší vodopád, tím větší) a jméno s výškou.
+    {
+      id: 'vodopady-body', type: 'circle', source: 'vodopady', layout: vis(false),
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['get', 'v'], 0, 4.5, 100, 6.5, 1000, 11],
+        'circle-color': '#4fb3ff', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.5,
+      },
+    },
+    {
+      id: 'vodopady-popisky', type: 'symbol', source: 'vodopady', layout: {
+        ...vis(false), 'text-field': ['concat', ['get', 'n'], '\n', ['to-string', ['get', 'v']], ' m'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9,
+      }, paint: { 'text-color': '#bfe6ff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     {
       id: 'udalosti-ikony', type: 'symbol', source: 'udalosti', layout: {
