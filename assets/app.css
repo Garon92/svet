@@ -37,7 +37,8 @@ body {
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; }
+/* Obrys fokusu (B068): světle modrý obrys a kolem tmavý lem – vidět na tmavé mapě i na světlém sněhu nebo poušti. */
+:focus-visible { outline: 3px solid var(--akcent); outline-offset: 2px; box-shadow: 0 0 0 6px rgba(5, 10, 20, 0.6); }
 svg { width: 20px; height: 20px; flex: none; }
 a { color: var(--akcent); }
 
