@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=fe3f3cb1';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=fe3f3cb1';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=fe3f3cb1';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=fe3f3cb1';
-import { oslava, zvuk } from './efekty.js?v=fe3f3cb1';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=fe3f3cb1';
+import { h } from './dom.js?v=c25dfdc3';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=c25dfdc3';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=c25dfdc3';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=c25dfdc3';
+import { oslava, zvuk } from './efekty.js?v=c25dfdc3';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=c25dfdc3';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +122,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=fe3f3cb1').then((m) => {
+        import('./skola.js?v=c25dfdc3').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +434,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=fe3f3cb1').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=c25dfdc3').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -584,6 +584,7 @@ export const RYCHLE_KVIZY = {
   najdiVlajku: ['🏳️ Najdi vlajku (pro nečtenáře)', (d) => otazkyNajdiVlajku(d.info)],
   zasuvky: ['🔌 Poznáš zásuvku?', (d) => otazkyZasuvky(d.info, d.obrazekZasuvky)],
   dinosauri: ['🦖 Dinosauři – kdy a kde žili', () => otazkyDinosauri()],
+  rise: ['🕰️ Komu patřilo území?', (d) => otazkyRise(d.info, d.dejiny)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1544,6 +1545,41 @@ export function otazkyDinosauri(n = 10) {
       ? { q: `🦖 Ve kterém období žil ${jmeno}?`, a: OBDOBI_DINO[obdobi], moznosti: Object.values(OBDOBI_DINO), vysvetleni }
       : { q: `🦴 Ve kterém dnešním státě našli dinosaura ${jmeno}?`, a: stat, moznosti: tri(staty, stat), vysvetleni };
   });
+}
+
+// ------------------------------------------------------------------ Komu patřilo území? (D047) – z map minulosti
+// (data/dejiny_staty.json: pro každý dnešní stát a rok, které státy z minulosti tu ležely a jak velkou částí).
+// Jen jednoznačné případy: aspoň 60 % území a jiný stát než ten dnešní. Možnosti jsou státy ze stejného roku.
+const STATY_RISE = ['CZE', 'SVK', 'POL', 'DEU', 'AUT', 'HUN', 'FRA', 'ITA', 'ESP', 'PRT', 'GBR', 'GRC', 'TUR', 'EGY', 'RUS', 'CHN', 'JPN', 'IND', 'IRN', 'MEX', 'PER', 'USA', 'BRA', 'MNG'];
+export function otazkyRise(info, dejiny, n = 8) {
+  if (!dejiny?.staty || !dejiny?.roky) return [];
+  const kandidati = [];
+  for (const id of STATY_RISE) {
+    const s = info[id];
+    const radky = dejiny.staty[id];
+    if (!s || !radky) continue;
+    radky.forEach((r, i) => {
+      const [nazev, podil] = r?.[0] || [];
+      if (!nazev || podil < 60 || /^[a-zěščřžýáíéúůďťň]/.test(nazev) || /Dělení|dějiny/.test(nazev) || nazev === s.name) return;
+      kandidati.push({ id, s, i, nazev, podil });
+    });
+  }
+  const otazky = [];
+  for (const k of zamichej(kandidati)) {
+    if (otazky.length >= n) break;
+    if (otazky.some((o) => o.id === k.id)) continue; // každý stát jen jednou
+    const rok = dejiny.roky[k.i];
+    // Návnady: nejdřív státy ze stejného roku u známých zemí, jinak jen české názvy říší a království (ne nepřeložené).
+    const zRoku = (ids) => [...new Set(ids.map((x) => dejiny.staty[x]?.[k.i]?.[0]?.[0]).filter((x) => x && x !== k.nazev && !/Dělení|dějiny/.test(x) && /^[A-ZČŘŠŽÚÁÍÉ]/.test(x)))];
+    let jine = zRoku(STATY_RISE.filter((x) => x !== k.id));
+    if (jine.length < 3) {
+      jine = [...new Set([...jine, ...zRoku(Object.keys(dejiny.staty)).filter((x) => /říše|království|císařství|sultanát|chalífát|republika|kaganát|monarchie|impérium|knížectví|ovci$|ové$/.test(x))])];
+    }
+    if (jine.length < 3) continue;
+    otazky.push({ id: k.id, q: `🕰️ Komu patřila většina území dnešního státu ${k.s.name} v roce ${rok}?`, a: k.nazev, moznosti: tri(jine, k.nazev),
+      vysvetleni: `V roce ${rok} ležel na území dnešního státu ${k.s.name} hlavně stát ${k.nazev} – asi na ${k.podil} % jeho území. Podívej se v Mapách minulosti!` });
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

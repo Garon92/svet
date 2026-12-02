@@ -4764,6 +4764,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           najdiVlajku: m.otazkyNajdiVlajku(info),
           zasuvky: [...Array(3)].flatMap(() => m.otazkyZasuvky(info, () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'))),
           dinosauri: [...Array(3)].flatMap(() => m.otazkyDinosauri()),
+          rise: m.otazkyRise(info, await (await fetch(`data/dejiny_staty.json?v=${v}`)).json()),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {

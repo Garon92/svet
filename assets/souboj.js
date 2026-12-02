@@ -10,13 +10,13 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=fe3f3cb1';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=fe3f3cb1';
-import { oslava, zvuk } from './efekty.js?v=fe3f3cb1';
-import { pozdravStatu } from './pozdravy.js?v=fe3f3cb1';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=fe3f3cb1';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=fe3f3cb1';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=fe3f3cb1';
+import { h, nastavSbaleni } from './dom.js?v=c25dfdc3';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=c25dfdc3';
+import { oslava, zvuk } from './efekty.js?v=c25dfdc3';
+import { pozdravStatu } from './pozdravy.js?v=c25dfdc3';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=c25dfdc3';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=c25dfdc3';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=c25dfdc3';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },

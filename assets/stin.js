@@ -1,7 +1,7 @@
 // Změř stín (F064): praktický úkol venku. Dítě změří tyč a její stín, glóbus z toho spočítá, jak vysoko je Slunce,
 // a porovná to s výpočtem pro dnešní čas a místo (domov z deníku, jinak Praha).
-import { h } from './dom.js?v=fe3f3cb1';
-import { ctiSam } from './hlas.js?v=fe3f3cb1';
+import { h } from './dom.js?v=c25dfdc3';
+import { ctiSam } from './hlas.js?v=c25dfdc3';
 
 const RAD = Math.PI / 180;
 // Výška Slunce nad obzorem ve stupních (zjednodušený astronomický výpočet – na desetiny stupně přesně).
