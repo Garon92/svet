@@ -1564,6 +1564,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#dejiny-panel .zavrit');
     await page.evaluate(() => document.getElementById('vrstva-pasy').click());
     ocekavej(await page.evaluate(() => !document.querySelector('#legenda-mapy').hidden && /Teplotní pásy/.test(document.querySelector('#legenda-mapy').textContent)), 'legenda zapnuté vrstvy na mapě');
+    // Legenda jde sbalit na jeden řádek a zase rozbalit (B024).
+    const sbaleni = await page.evaluate(() => {
+      const el = document.getElementById('legenda-mapy');
+      el.querySelector('.legenda-mapy-sbalit').click();
+      const r = { sbalena: el.classList.contains('sbalena') && !/Teplotní pásy/.test(el.textContent) && /Legenda \(1\)/.test(el.textContent) };
+      el.querySelector('.legenda-mapy-sbalit').click();
+      r.zpet = !el.classList.contains('sbalena') && /Teplotní pásy/.test(el.textContent);
+      return r;
+    });
+    ocekavej(sbaleni.sbalena && sbaleni.zpet, `legenda jde sbalit (${JSON.stringify(sbaleni)})`);
     await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout').click());
     ocekavej(await page.evaluate(() => document.querySelector('#legenda-mapy').hidden && !document.getElementById('vrstva-pasy').checked), 'křížek v legendě vrstvu vypne');
 

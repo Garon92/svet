@@ -1286,6 +1286,9 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { disp
   display: grid; gap: 8px; font-size: calc(12.5px * var(--pismo));
 }
 .legenda-mapy[hidden] { display: none; }
+.legenda-mapy.sbalena { width: auto; padding: 4px 6px; }
+.legenda-mapy-sbalit { justify-self: start; border: 0; background: none; color: var(--text-tlumeny); font: inherit; font-size: calc(12px * var(--pismo)); cursor: pointer; padding: 4px 6px; border-radius: 6px; min-height: 32px; }
+.legenda-mapy-sbalit:hover { background: var(--panel-svetly); color: var(--text); }
 .legenda-mapy-hlava { display: flex; align-items: center; gap: 6px; }
 .legenda-mapy-hlava strong { flex: 1; font-size: calc(13px * var(--pismo)); }
 .legenda-mapy-vypnout { border: 0; background: none; color: var(--text-tlumeny); font-size: calc(18px * var(--pismo)); line-height: 1; min-width: 32px; min-height: 32px; border-radius: 8px; cursor: pointer; }

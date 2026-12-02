@@ -1,7 +1,7 @@
 // Sezónní výzdoba glóbu: v adventu (1. prosince až 6. ledna) letí kolem světa sáně se soby 🦌🛷.
 // Klepnutí na ně nabídne vánoční kvíz. Nezobrazí se při omezeném pohybu, v klidném režimu, bez animací,
 // v úsporném režimu ani při vypnuté výzdobě v Nastavení; schovají se po přiblížení a během kvízu a her.
-import { velikonoce } from './kultura.js?v=0cf38dce';
+import { velikonoce } from './kultura.js?v=d922cba6';
 
 const KLIC = 'globus-sezona';
 export const jeAdvent = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
