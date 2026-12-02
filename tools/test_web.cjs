@@ -4760,6 +4760,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { hodnota, lang, pocet: moznosti.length };
       });
       ocekavej(mjzHlas.hodnota === 'Francie' && mjzHlas.lang, `Město, jméno, zvíře hlasem a lang u angličtiny (${JSON.stringify(mjzHlas)})`);
+      // Hry dětí ve světě (G069): seznam her se státy, 🌍 přeletí na stát a okno zavře.
+      const hrySveta = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hrysveta.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const neznamy = m.HRY_SVETA.filter(([id]) => !info[id]).map(([id]) => id);
+        window.globus.akce.hrySveta();
+        for (let i = 0; i < 40 && !document.querySelector('dialog#hry-sveta[open] .hry-sveta-hra'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const pocet = document.querySelectorAll('#hry-sveta .hry-sveta-hra').length;
+        [...document.querySelectorAll('#hry-sveta .hry-sveta-hra')].find((x) => x.dataset.stat === 'JPN')?.querySelector('.tlacitko-sekundarni')?.click();
+        const zavreno = !document.getElementById('hry-sveta').open;
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        return { pocet, neznamy, zavreno };
+      });
+      ocekavej(hrySveta.pocet >= 25 && !hrySveta.neznamy.length && hrySveta.zavreno, `hry dětí ve světě (${JSON.stringify(hrySveta)})`);
       // Pomalá akce (B065): po chvíli „⏳ Načítám…“, po dokončení hláška zmizí.
       const nacitam = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
