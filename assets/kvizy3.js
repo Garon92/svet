@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=ec9cbfbc';
-import { mluv, sHlasem } from './hlas.js?v=ec9cbfbc';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=ec9cbfbc';
-import { oslava, zvuk } from './efekty.js?v=ec9cbfbc';
+import { h } from './dom.js?v=4cb51b90';
+import { mluv, sHlasem } from './hlas.js?v=4cb51b90';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=4cb51b90';
+import { oslava, zvuk } from './efekty.js?v=4cb51b90';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -384,6 +384,7 @@ export const RYCHLE_KVIZY = {
   teplo: ['🌡️ Kde je tepleji?', (d) => otazkyTeplo(d.info, d.podnebi)],
   denNoc: ['🌗 Den, nebo noc – právě teď?', (d) => otazkyDenNoc(d.info, d.mesta)],
   vanoce: ['🎄 Vánoce ve světě', (d) => otazkyVanoce(d.info)],
+  pohadky: ['📖 Odkud je pohádka?', (d) => otazkyPohadky(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -602,6 +603,34 @@ export function otazkyVanoce(info, n = 8) {
     const vysvetleni = zbytek.pop();
     return { q: `🎄 ${q}`, a, moznosti: zamichej([a, ...zbytek]), vysvetleni, stat: info?.[stat] };
   });
+}
+
+// ------------------------------------------------------------------ Odkud je pohádka? (G070)
+const POHADKY = [
+  ['Pinocchio', 'ITA', 'Dřevěného panáčka, kterému roste nos, když lže, vymyslel Ital Carlo Collodi.'],
+  ['Malá mořská víla', 'DNK', 'Pohádku napsal Dán Hans Christian Andersen – v Kodani má mořská víla sochu.'],
+  ['Sněhurka a sedm trpaslíků', 'DEU', 'Sněhurku zapsali v Německu bratři Grimmové.'],
+  ['Mauglí (Kniha džunglí)', 'IND', 'Mauglí vyrůstá v indické džungli s vlky, medvědem Balúem a panterem Bagírou.'],
+  ['Petr Pan', 'GBR', 'Petr Pan, který nechtěl vyrůst, létá nad Londýnem – napsal ho J. M. Barrie.'],
+  ['Alenka v říši divů', 'GBR', 'Alenka spadla do králičí nory v Anglii – napsal ji Lewis Carroll.'],
+  ['Medvídek Pú', 'GBR', 'Medvídek Pú žije ve Stokorcovém lese v Anglii – napsal ho A. A. Milne.'],
+  ['Nils Holgersson', 'SWE', 'Nils letí na hřbetě husy přes celé Švédsko – napsala ho Selma Lagerlöfová.'],
+  ['Pipi Dlouhá punčocha', 'SWE', 'Pipi vymyslela švédská spisovatelka Astrid Lindgrenová.'],
+  ['Heidi, děvčátko z hor', 'CHE', 'Heidi žije s dědečkem na horské pastvině ve švýcarských Alpách.'],
+  ['Mumínci', 'FIN', 'Mumínky vymyslela finská spisovatelka a malířka Tove Janssonová.'],
+  ['Krteček', 'CZE', 'Krtečka nakreslil český výtvarník Zdeněk Miler.'],
+  ['Pat a Mat', 'CZE', 'Kutily Pata a Mata vymysleli čeští tvůrci – a celý svět se jim směje.'],
+  ['Malý princ', 'FRA', 'Malého prince napsal francouzský pilot a spisovatel Antoine de Saint-Exupéry.'],
+  ['Bambi', 'AUT', 'Příběh o koloušku Bambim napsal rakouský spisovatel Felix Salten.'],
+  ['Baron Prášil', 'DEU', 'Baron Prášil, který vyprávěl neuvěřitelné příhody, byl německý šlechtic.'],
+  ['Mulan', 'CHN', 'Mulan je hrdinka staré čínské písně – převlékla se za vojáka místo svého otce.'],
+];
+export function otazkyPohadky(info, n = 10) {
+  const staty = [...new Set(POHADKY.map((p) => p[1]))].filter((id) => info[id]);
+  return zamichej(POHADKY.filter((p) => info[p[1]])).slice(0, n).map(([nazev, stat, proc]) => ({
+    q: `📖 Odkud je pohádka „${nazev}“?`, a: info[stat].name,
+    moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat)).slice(0, 3).map((x) => info[x].name)]), vysvetleni: proc,
+  }));
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
