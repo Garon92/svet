@@ -4885,6 +4885,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const den = await tema('delkaDne');
       const hod = await tema('hodiny');
       const pasma = await tema('pasma');
+      // Kde už je zítra: barva Česka podle data v Praze proti datu v tomhle počítači (CI běží v UTC).
+      const zitra = await tema('zitra');
+      const zitraCesko = await page.evaluate(() => { const den = (o = {}) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', ...o }).format(new Date());
+        const tam = den({ timeZone: 'Europe/Prague' }); const tady = den(); return tam > tady ? '#f59f00' : tam < tady ? '#7048e8' : '#4dabf7'; });
+      ocekavej(zitra.CZE === zitraCesko, `mapa Kde už je zítra (${JSON.stringify({ CZE: zitra.CZE, ocekavano: zitraCesko, KIR: zitra.KIR, USA: zitra.USA })})`);
       const slavi = await tema('slavi');
       ocekavej(den.CZE && hod.CZE && pasma.RUS === '#7048e8' && slavi.CZE, `délka dne, hodiny, pásma, svátky (${JSON.stringify([den.CZE, hod.CZE, pasma.RUS, slavi.CZE])})`);
       await page.evaluate(() => { window.globus.kviz.chybyDb = { ...window.globus.kviz.chybyDb, staty: { ...(window.globus.kviz.chybyDb.staty || {}), FRA: 5 } }; });
