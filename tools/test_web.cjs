@@ -1757,6 +1757,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Hrát znovu (B095): v hrách a kvízech vždy stejné tlačítko „↺ Hrát znovu“.
+    {
+      const jine = fs.readdirSync('assets').filter((f) => f.endsWith('.js')).flatMap((f) => [...fs.readFileSync(`assets/${f}`, 'utf8').matchAll(/\}, '([^']*Hrát znovu[^']*)'\)/g)]
+        .map((m) => m[1]).filter((t) => t !== '↺ Hrát znovu').map((t) => `${f}: ${t}`));
+      ocekavej(!jine.length, `tlačítko Hrát znovu všude stejně (${jine.join(', ')})`);
+    }
     // Zvuky zvířat (G045): aspoň 35 nahrávek s MP3 a stránkou souboru; zvířata mimo mapu mají jméno a ikonu.
     {
       const zv = Object.entries(JSON.parse(fs.readFileSync('data/zvuky.json', 'utf8')));

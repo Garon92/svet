@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=a2d561c7';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=a2d561c7';
-import { oslava, zvuk } from './efekty.js?v=a2d561c7';
+import { h } from './dom.js?v=b14d7d40';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=b14d7d40';
+import { oslava, zvuk } from './efekty.js?v=b14d7d40';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -61,7 +61,7 @@ export function balonky({ info, vek }) {
     if (body >= 8) oslava();
     otazka.textContent = `Hotovo – ${body} z ${KOL} balónků!${novy && body ? ' Nový rekord! 🎉' : ''}`;
     plocha.replaceChildren();
-    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => balonky({ info, vek }) }, '🎈 Hrát znovu'));
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => balonky({ info, vek }) }, '↺ Hrát znovu'));
   };
   const dalsi = () => {
     if (g !== generace || !okno?.open) return;
@@ -203,7 +203,7 @@ export async function vysNiz({ info, data }) {
           dalsiKolo(g, kolo, proc ? 3600 : 1600);
         } else {
           zvuk('chyba');
-          zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}.${proc} `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, 'Znovu'));
+          zprava.replaceChildren(`❌ Série skončila na ${serie}. Rekord: ${nejlepsi}.${proc} `, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { serie = 0; kolo(); } }, '↺ Hrát znovu'));
           if (serie >= 5) oslava();
           serie = 0;
         }
@@ -310,7 +310,7 @@ export function kdoJsem({ info }) {
     if (body >= KOL * 4) oslava();
     obrazovka('🕵️ Kdo jsem?', `Hotovo – ${body} z ${max} bodů.`,
       h('p', { class: 'minihra-otazka' }, `${body >= KOL * 4 ? '🏆 Jsi detektiv zeměpisu!' : body >= KOL * 2 ? '👍 Pěkné pátrání!' : 'Příště to půjde líp!'}${novy && body ? ' Nový rekord! 🎉' : ` Rekord: ${nejlepsi}.`}`),
-      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoJsem({ info }) }, 'Hrát znovu')));
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoJsem({ info }) }, '↺ Hrát znovu')));
   };
   hraj();
 }
@@ -377,7 +377,7 @@ export function kdoNepatri({ info }) {
     if (body === KOL) oslava();
     obrazovka('🔍 Kdo sem nepatří?', `Hotovo – ${body} z ${KOL}.`,
       h('p', { class: 'minihra-otazka' }, `${body === KOL ? '🏆 Všechno správně!' : body >= KOL / 2 ? '👍 Bystré oko!' : 'Příště to půjde líp!'}${novy && body ? ' Nový rekord! 🎉' : ` Rekord: ${nejlepsi}.`}`),
-      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoNepatri({ info }) }, 'Hrát znovu')));
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kdoNepatri({ info }) }, '↺ Hrát znovu')));
   };
   hraj();
 }
@@ -393,7 +393,7 @@ export async function naSever({ info, data }) {
   const kolo = () => {
     if (otazka >= 8) {
       if (body >= 7) oslava();
-      obrazovka('🧭 Co je dál…?', null, h('h3', {}, `${body} z 8 správně`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { body = 0; otazka = 0; kolo(); } }, 'Hrát znovu'));
+      obrazovka('🧭 Co je dál…?', null, h('h3', {}, `${body} z 8 správně`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { body = 0; otazka = 0; kolo(); } }, '↺ Hrát znovu'));
       return;
     }
     otazka += 1;
@@ -667,7 +667,7 @@ export function odhadniObyvatele({ info }) {
   const dalsi = () => {
     if (kolo >= KOL) {
       obrazovka('👥 Kolik lidí tam žije?', null, h('h3', {}, `Celkem ★ ${celkem} z ${KOL * 3}`),
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, 'Hrát znovu'));
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, '↺ Hrát znovu'));
       if (celkem >= 12) oslava();
       return;
     }
@@ -709,7 +709,7 @@ export async function odhadniVzdalenost({ info, data }) {
   let kolo = 0;
   const dalsi = () => {
     if (kolo >= 5) {
-      obrazovka('📐 Odhadni vzdálenost', null, h('h3', {}, `Celkem ★ ${celkem} z 15`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, 'Hrát znovu'));
+      obrazovka('📐 Odhadni vzdálenost', null, h('h3', {}, `Celkem ★ ${celkem} z 15`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, '↺ Hrát znovu'));
       if (celkem >= 12) oslava();
       return;
     }

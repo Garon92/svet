@@ -9,7 +9,7 @@ export const SLOVNIK = {
   'Glóbus': 'Globe', 'Atlas světa česky': 'World atlas', 'Výpravy': 'Trips', 'Škola': 'School', 'Cesta': 'Journey', 'Pas': 'Passport', 'Měřit': 'Measure',
   'Tisk': 'Print', 'Objevuj': 'Explore', 'Kvíz': 'Quiz', 'Hry': 'Games', 'Vrstvy': 'Layers', 'Otázka dne': 'Question of the day',
   'Hledat stát, město, řeku…': 'Search a country, city, river…', 'Zavřít': 'Close', 'Zpět': 'Back', '← Zpět': '← Back', '🌍 Zpět': '🌍 Back',
-  'Další': 'Next', 'Další otázka →': 'Next question →', 'Ukázat výsledek': 'Show result', 'Hrát znovu': 'Play again', 'Začít kvíz': 'Start quiz',
+  'Další': 'Next', 'Další otázka →': 'Next question →', 'Ukázat výsledek': 'Show result', 'Hrát znovu': 'Play again', '↺ Hrát znovu': '↺ Play again', 'Začít kvíz': 'Start quiz',
   'Změnit nastavení': 'Change settings', 'Nevím – ukaž mi to': "I don't know – show me", 'Přeskočit': 'Skip', 'Hotovo': 'Done', '✓ Hotovo': '✓ Done',
   // Objevuj – skupiny
   '🧭 Cestuj a poznávej': '🧭 Travel and discover', '⏳ Cestuj časem': '⏳ Travel in time', '🪐 Vesmír': '🪐 Space',

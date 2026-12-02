@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=a2d561c7';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=a2d561c7';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=a2d561c7';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=a2d561c7';
-import { souradniceText } from './styl.js?v=a2d561c7';
-import { oslava, zvuk } from './efekty.js?v=a2d561c7';
-import { SVATKY, datumSvatku } from './kultura.js?v=a2d561c7';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=a2d561c7';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a2d561c7';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=b14d7d40';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=b14d7d40';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=b14d7d40';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=b14d7d40';
+import { souradniceText } from './styl.js?v=b14d7d40';
+import { oslava, zvuk } from './efekty.js?v=b14d7d40';
+import { SVATKY, datumSvatku } from './kultura.js?v=b14d7d40';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=b14d7d40';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b14d7d40';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -818,7 +818,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=a2d561c7');
+      const { SADY2 } = await import('./sady2.js?v=b14d7d40');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));
@@ -1057,7 +1057,7 @@ export class Kviz {
       this.chyby.length ? h('div', { class: 'kviz-chyby' }, h('p', {}, 'Přeskočené (klikni a ukážu ti je):'),
         h('div', { class: 'stitky' }, ...this.chyby.map((p) => h('button', { type: 'button', class: 'stitek', onclick: () => this.ukazPolozku(p) }, p.name)))) : null,
       h('div', { class: 'kviz-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu'),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, '↺ Hrát znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Změnit nastavení')));
   }
 
@@ -2147,7 +2147,7 @@ export class Kviz {
           type: 'button', class: 'stitek', onclick: () => { this.zavri(); this.api.ukazPravek(p.era ?? p.ma, p.name); },
         }, `${p.ikona || '🦕'} ${p.name}`)))) : null,
       h('div', { class: 'kviz-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu'),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, '↺ Hrát znovu'),
         zbyvaChyb ? h('button', {
           type: 'button', class: 'tlacitko-sekundarni',
           onclick: () => { this.nastaveni.vyber = 'chyby'; uloz('globus-kviz', this.nastaveni); this.start(); },
@@ -2180,7 +2180,7 @@ export class Kviz {
         h('span', {}, `${x.body === nejvic ? '🥇' : medaile[Math.min(i, 3)]} ${x.jmeno}`), h('strong', {}, `${bodu(x.body)}`)))),
       tabulkaTurnaje(h, turnaj),
       h('div', { class: 'kviz-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu'),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, '↺ Hrát znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazNastaveni() }, 'Změnit nastavení')));
   }
 

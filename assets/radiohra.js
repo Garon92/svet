@@ -1,10 +1,10 @@
 // Hra „Odkud hraje tohle rádio?“: zazní živé vysílání náhodného rádia ze světa a hádá se, ze kterého je státu.
 // Po odpovědi glóbus přiletí k místu, odkud rádio vysílá. Pět kol; rádio, které nehraje, se tiše vymění za jiné.
 // Zvuk jde přímo ze serveru rádia a pustí se až po klepnutí na „Začít“ (prohlížeč jinak zvuk nedovolí).
-import { h } from './dom.js?v=a2d561c7';
-import { mluv } from './hlas.js?v=a2d561c7';
-import { titulek } from './titulky.js?v=a2d561c7';
-import { oslava, zvuk } from './efekty.js?v=a2d561c7';
+import { h } from './dom.js?v=b14d7d40';
+import { mluv } from './hlas.js?v=b14d7d40';
+import { titulek } from './titulky.js?v=b14d7d40';
+import { oslava, zvuk } from './efekty.js?v=b14d7d40';
 
 const KOL = 5;
 const LIMIT = 9000; // ms – když rádio do té doby nezačne hrát, zkusí se jiné
@@ -158,7 +158,7 @@ class RadioHra {
     this.api.onKonec?.(this.body);
     this.koren = h('div', { class: 'radiohra' },
       h('h3', {}, `⭐ ${this.body} z ${KOL}`), h('p', {}, text, novy && rekord ? ' Nový rekord!' : ''),
-      h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Hrát znovu')));
+      h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, '↺ Hrát znovu')));
     this.api.otevriInfo(this.api.hlavicka('Hra s rádii', '📻 Odkud hraje tohle rádio?', 'Odkud hraje tohle rádio?'), this.koren);
   }
 

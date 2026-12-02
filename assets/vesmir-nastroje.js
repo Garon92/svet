@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=a2d561c7';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a2d561c7';
+import { h } from './dom.js?v=b14d7d40';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b14d7d40';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
@@ -182,7 +182,7 @@ function kviz(api) {
   const dalsi = () => {
     if (i >= otazky.length) {
       obsah.replaceChildren(h('p', { class: 'kviz-otazka' }, `Hotovo! ${body} z ${otazky.length} správně ${body === otazky.length ? '🏆' : body >= 4 ? '🌟' : '🚀'}`),
-        h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => kviz(api) }, '🔄 Hrát znovu')));
+        h('div', { class: 'info-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kviz(api) }, '↺ Hrát znovu')));
       if (body === otazky.length) api?.pas?.hra?.('vesmirny-kviz');
       ctiSam(`Hotovo! ${body} z ${otazky.length} správně.`, { zpozdeni: 300 });
       return;
