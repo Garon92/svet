@@ -5323,6 +5323,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { policka: d.querySelectorAll('.sit td').length, ruzice: !!d.querySelector('svg.ruzice'), akce: typeof window.globus.akce.tiskMapyPokladu };
       });
       ocekavej(poklad.policka === 120 && poklad.ruzice && poklad.akce === 'function', `mapa pokladu (${JSON.stringify(poklad)})`);
+      // Kostka se světadíly (J044): šest stěn, sedm chlopní, řezat jen po obvodu (7 plných hran), ohyby čárkovaně.
+      const kostka = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlKostkySvetadilu(), 'text/html');
+        const text = d.querySelector('svg')?.textContent || '';
+        return { steny: d.querySelectorAll('.stena').length, chlopne: d.querySelectorAll('.chlopen').length, rez: d.querySelectorAll('line.rez').length,
+          ohyb: d.querySelectorAll('line.ohyb').length, nazvy: ['Evropa', 'Asie', 'Afrika', 'Severní', 'Jižní Amerika', 'Austrálie'].every((n) => text.includes(n)),
+          akce: typeof window.globus.akce.tiskKostky };
+      });
+      ocekavej(kostka.steny === 6 && kostka.chlopne === 7 && kostka.rez === 7 && kostka.ohyb === 12 && kostka.nazvy && kostka.akce === 'function',
+        `kostka se světadíly (${JSON.stringify(kostka)})`);
       // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.
       const prochazka = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -5351,6 +5363,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'pozdrav s jazykem v kartě', () => !!document.querySelector('#info:not([hidden]) .pozdrav-text[lang^="fr"]'), null, 15_000);
       ocekavej(await page.evaluate(() => document.documentElement.lang === 'cs' && [...document.querySelectorAll('#info .pozdrav-text')].every((x) => x.lang)), 'jazyk stránky a cizích slov');
       // Zásuvka v kartě: ve Francii jako u nás, ve Spojeném království britská s redukcí.
+      const odstavce = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const hl = await import(`/assets/hlas.js?v=${v}`);
+        const p = document.querySelector('#info .srovnani');
+        return { vlajka: !!document.querySelector('#info .vlajka-zajimavost .tlacitko-hlas'), srovnani: !!p?.querySelector('.tlacitko-hlas'),
+          text: p ? hl.textPrvku(p) : '' };
+      });
+      ocekavej(odstavce.srovnani && !/🔊/.test(odstavce.text) && odstavce.text.length > 10, `🔊 u odstavců karty (${JSON.stringify(odstavce)})`);
       ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test(document.querySelector('#info .fakta')?.textContent || '')
         && document.querySelectorAll('#info .zasuvka-obrazek circle.zasuvka-dira').length === 2), 'zásuvka v kartě Francie (s obrázkem)');
       await page.evaluate(() => window.globus.ukazStat('GBR'));

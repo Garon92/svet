@@ -303,6 +303,69 @@ ${svgObrysuStatu(geometry, { hlavni })}
 <p class="pata">Glóbus – atlas světa česky · obrys státu podle Natural Earth</p></body></html>`;
 }
 
+// Kostka se světadíly (J044): síť krychle (kříž 3 × 4 stěny) s chlopněmi na lepení. Řezat po plných čarách,
+// ohýbat po čárkovaných. Šest stěn = šest obydlených světadílů. Rozměry v milimetrech (stěna 48 mm).
+export function htmlKostkySvetadilu() {
+  const a = 48;
+  const t = 8;
+  const STENY = [
+    [1, 0, 'Evropa', '🏰', 'Česko · Francie · Itálie', '#ffe8a3'],
+    [0, 1, 'Asie', '🐼', 'Čína · Japonsko · Indie', '#ffc9c9'],
+    [1, 1, 'Afrika', '🦁', 'Egypt · Keňa · Maroko', '#ffd8a8'],
+    [2, 1, 'Severní Amerika', '🗽', 'USA · Kanada · Mexiko', '#b2f2bb'],
+    [1, 2, 'Jižní Amerika', '🦜', 'Brazílie · Peru · Chile', '#a5d8ff'],
+    [1, 3, 'Austrálie a Oceánie', '🦘', 'Austrálie · Nový Zéland', '#d0bfff'],
+  ];
+  // Chlopně: stěna-strana (sedm hran, které se k sobě lepí).
+  const CHLOPNE = new Set(['1-top', '1-bottom', '1-left', '3-top', '3-bottom', '3-right', '5-bottom']);
+  const hrany = [];
+  STENY.forEach(([c, r], i) => {
+    const x = t + c * a;
+    const y = r * a;
+    hrany.push([i, 'top', x, y, x + a, y], [i, 'bottom', x, y + a, x + a, y + a], [i, 'left', x, y, x, y + a], [i, 'right', x + a, y, x + a, y + a]);
+  });
+  const klic = (hr) => hr.slice(2).join(',');
+  const pocet = new Map();
+  for (const hr of hrany) pocet.set(klic(hr), (pocet.get(klic(hr)) || 0) + 1);
+  let chlopne = '';
+  let cary = '';
+  const hotove = new Set();
+  for (const hr of hrany) {
+    const k = klic(hr);
+    if (hotove.has(k)) continue;
+    hotove.add(k);
+    const [i, strana, x1, y1, x2, y2] = hr;
+    const chlopen = CHLOPNE.has(`${i}-${strana}`);
+    cary += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${pocet.get(k) > 1 || chlopen ? 'ohyb' : 'rez'}"/>`;
+    if (chlopen) {
+      const [dx, dy] = { top: [0, -t], bottom: [0, t], left: [-t, 0], right: [t, 0] }[strana];
+      const [px, py] = x1 === x2 ? [0, 3] : [3, 0];
+      const body = [[x1, y1], [x1 + dx + px, y1 + dy + py], [x2 + dx - px, y2 + dy - py], [x2, y2]];
+      chlopne += `<polygon points="${body.map((b) => b.join(',')).join(' ')}" class="chlopen"/>`;
+    }
+  }
+  const steny = STENY.map(([c, r, nazev, ikona, priklady, barva]) => {
+    const x = t + c * a;
+    const y = r * a;
+    const radky = nazev.length > 14 ? [nazev.slice(0, nazev.indexOf(' ')), nazev.slice(nazev.indexOf(' ') + 1)] : [nazev];
+    return `<g class="stena"><rect x="${x}" y="${y}" width="${a}" height="${a}" fill="${barva}"/>`
+      + `<text x="${x + a / 2}" y="${y + 22}" class="ikona">${ikona}</text>`
+      + radky.map((rd, j) => `<text x="${x + a / 2}" y="${y + (radky.length > 1 ? 31 : 34) + j * 5}" class="nazev">${esc(rd)}</text>`).join('')
+      + `<text x="${x + a / 2}" y="${y + 43}" class="priklady">${esc(priklady)}</text></g>`;
+  }).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Kostka se světadíly</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:22px;margin:0 0 2mm}.sit{display:block;margin:0 auto}.rez{stroke:#111;stroke-width:0.5}.ohyb{stroke:#555;stroke-width:0.35;stroke-dasharray:1.6 1.2}
+.chlopen{fill:#e9ecef;stroke:#111;stroke-width:0.5}.ikona{font-size:17px;text-anchor:middle}.nazev{font-size:4.4px;font-weight:700;text-anchor:middle}
+.priklady{font-size:2.9px;text-anchor:middle;fill:#333}p,li{font-size:13px;line-height:1.5;margin:1mm 0}ul{margin:2mm 0 0;padding-left:5mm}</style></head><body>
+<h1>🎲 Kostka se světadíly</h1>
+<svg class="sit" xmlns="http://www.w3.org/2000/svg" width="${3 * a + 2 * t}mm" height="${4 * a + t}mm" viewBox="0 0 ${3 * a + 2 * t} ${4 * a + t}">${chlopne}${steny}${cary}</svg>
+<ul><li>✂️ Vystřihni po plných čarách, ohni po čárkovaných a šedé chlopně potři lepidlem.</li>
+<li>🎲 Hra: hoď kostkou a do deseti vteřin řekni stát, město nebo zvíře ze světadílu, který padl. Kdo nic neví, předá kostku dál.</li>
+<li>🌍 Antarktida na kostku nevyšla – tam žádný stát není, jen vědecké stanice a tučňáci.</li></ul>
+<p style="font-size:11px;color:#777">Glóbus – atlas světa česky</p></body></html>`;
+}
+
 // Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
 export function htmlDeniku() {
   const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;
