@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=2f3dc1f0';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2f3dc1f0';
+import { h } from './dom.js?v=5366324e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=5366324e';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -130,6 +130,62 @@ function zamichej(pole) {
 }
 
 // Kvíz pojmů: popis pojmu (samotné slovo je schované „…“) → vyber, který pojem to je.
+// Pojmy v textu (C079, C080): které pojmy ze slovníčku se objevily v textu karty (článek z Wikipedie). Tvary
+// zachytí i skloňování (delta, deltě, deltou…). Obecná slova (ostrov, jezero, údolí, hlavní město) se vynechávají –
+// ta děti znají a řádek by byl moc dlouhý. Zkratky (OSN, EU, NATO, UNESCO) se hledají jen velkými písmeny.
+const TVARY = {
+  Rovník: 'rovník\\p{L}*', Obratník: 'obratník\\p{L}*', 'Polární kruh': 'polární\\p{L}*\\s+kruh\\p{L}*', Poledník: 'poledník\\p{L}*',
+  Rovnoběžka: 'rovnoběž\\p{L}*', Delta: 'delt(?:a|y|ě|u|ou|ách|ami)', Fjord: 'fjord\\p{L}*', Poloostrov: 'poloostrov\\p{L}*',
+  Průliv: 'průliv\\p{L}*', Záliv: 'záliv\\p{L}*', Průplav: 'průplav\\p{L}*', Sopka: '(?:sopk\\p{L}*|sopek|sopečn\\p{L}*)',
+  Kráter: 'kráter\\p{L}*', Ledovec: 'ledov(?:ec|c\\p{L}+)', Poušť: 'pouš[tť]\\p{L}*', Savana: 'savan\\p{L}*', Tundra: 'tundr\\p{L}*',
+  Prales: 'prales\\p{L}*', Nížina: 'nížin\\p{L}*', Gejzír: 'gejzír\\p{L}*', Kaňon: 'kaňon\\p{L}*', Vodopád: 'vodopád\\p{L}*',
+  Laguna: 'lagun\\p{L}*', Oáza: 'oáz\\p{L}*', Step: 'step(?:i|í|ích|mi|ní|ních|ním)?', Souostroví: 'souostroví\\p{L}*',
+  Mys: 'mys(?:u|em|y|ů)?', 'Náhorní plošina': 'náhorní\\p{L}*\\s+plošin\\p{L}*', Monzun: 'monzun\\p{L}*', Meandr: 'meandr\\p{L}*',
+  Prameniště: 'prameništ\\p{L}*', Povodí: 'povodí\\p{L}*', Rozvodí: 'rozvodí\\p{L}*', Atol: 'atol(?:u|y|ů|em|ech)?',
+  'Časové pásmo': 'časov\\p{L}*\\s+pásm\\p{L}*', 'Nadmořská výška': 'nadmořsk\\p{L}*\\s+výš\\p{L}*', Tajga: '(?:tajg\\p{L}*|tajze)',
+  Prérie: 'préri\\p{L}*', Pampa: 'pamp(?:a|y|ě|ou|ách|ami)', Mangrovy: 'mangrov\\p{L}*', 'Korálový útes': 'korálov\\p{L}*\\s+útes\\p{L}*',
+  Útes: 'útes\\p{L}*', Šíje: 'šíj(?:e|i|í)', Přítok: 'přítok\\p{L}*', Mokřad: 'mokřad\\p{L}*', Vrchovina: 'vrchovin\\p{L}*',
+  Pahorkatina: 'pahorkatin\\p{L}*', Soutěska: '(?:soutěsk\\p{L}*|soutěsek)', Průsmyk: 'průsmyk\\p{L}*', Zemětřesení: 'zemětřesení\\p{L}*',
+  'Tektonická deska': 'tektonick\\p{L}*\\s+des(?:k\\p{L}*|ek|ce)', Tsunami: 'tsunami', Hurikán: 'hurikán\\p{L}*',
+  'Polární záře': 'polární\\p{L}*\\s+zář\\p{L}*', Permafrost: 'permafrost\\p{L}*', Enkláva: 'enkláv\\p{L}*', OSN: 'OSN', EU: 'EU',
+  NATO: 'NATO', UNESCO: 'UNESCO', Schengen: 'schengen\\p{L}*', 'Červený kříž': 'červen\\p{L}*\\s+kříž\\p{L}*',
+};
+const ZKRATKY = new Set(['OSN', 'EU', 'NATO', 'UNESCO']);
+let vzory = null;
+/** Pojmy ze slovníčku v textu – v pořadí, jak jdou v textu (každý jednou, nejvýš max). */
+export function pojmyVTextu(text, max = 6) {
+  vzory ||= POJMY.filter(([p]) => TVARY[p]).map((pojem) => ({ pojem, re: new RegExp(`(^|[^\\p{L}])(${TVARY[pojem[0]]})(?!\\p{L})`, ZKRATKY.has(pojem[0]) ? 'u' : 'iu') }));
+  const nalezy = [];
+  for (const { pojem, re } of vzory) {
+    const m = re.exec(text || '');
+    if (m) nalezy.push({ pojem, od: m.index + m[1].length, do: m.index + m[1].length + m[2].length });
+  }
+  // Delší pojem vyhraje nad kratším uvnitř (korálový útes × útes).
+  nalezy.sort((a, b) => a.od - b.od || (b.do - b.od) - (a.do - a.od));
+  const vybrane = [];
+  for (const n of nalezy) if (!vybrane.length || n.od >= vybrane.at(-1).do) vybrane.push(n);
+  return vybrane.slice(0, max).map((n) => n.pojem);
+}
+/** Řádek „📖 Slova z textu“ – klepnutí na pojem ukáže vysvětlení (a příklad na glóbu / pojem ve slovníčku). */
+export function radekPojmu(text, { letNa, otevri } = {}) {
+  const nalezene = pojmyVTextu(text);
+  if (!nalezene.length) return null;
+  const vysvetleni = h('div', { class: 'pojmy-vysvetleni', 'aria-live': 'polite' });
+  const tlacitka = nalezene.map((p) => h('button', { type: 'button', class: 'stitek pojem-tlacitko', 'aria-expanded': 'false', onclick: (e) => {
+    const b = e.currentTarget;
+    const otevreno = b.getAttribute('aria-expanded') === 'true';
+    for (const x of tlacitka) x.setAttribute('aria-expanded', 'false');
+    if (otevreno) { vysvetleni.replaceChildren(); return; }
+    b.setAttribute('aria-expanded', 'true');
+    const [nazev, ikona, popis, priklad, bod] = p;
+    const odstavec = h('p', {}, h('strong', {}, `${ikona} ${nazev}: `), popis, priklad ? ` ${priklad}` : '');
+    vysvetleni.replaceChildren(odstavec, h('div', { class: 'pojmy-tlacitka' }, tlacitkoCti(odstavec, `Přečíst: ${nazev}`),
+      bod && letNa ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => letNa(bod) }, '🌍 Příklad na glóbu') : null,
+      otevri ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => otevri(nazev) }, '📖 Ve slovníčku') : null));
+  } }, `${p[1]} ${p[0]}`));
+  return h('div', { class: 'pojmy-blok' }, h('div', { class: 'pojmy-z-textu' }, h('span', { class: 'pojmy-nadpis' }, '📖 Slova z textu:'), ...tlacitka), vysvetleni);
+}
+
 export function otazkyPojmu(n = 10) {
   return zamichej(POJMY).slice(0, n).map(([pojem, , text]) => {
     const kmen = pojem.toLowerCase().slice(0, Math.max(4, pojem.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -168,7 +224,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=2f3dc1f0').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=5366324e').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

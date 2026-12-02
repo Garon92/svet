@@ -5645,6 +5645,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(!krajiny.nesedi.length && krajiny.otazek === 60 && !krajiny.spatne.length && krajiny.karta === '🐾 Kdo tu žije:5 | 🌿 Co tu roste:4' && krajiny.sob,
         `kdo žije v jaké krajině (${JSON.stringify(krajiny)})`);
+      // Slova z textu (C079, C080): pojmy ze slovníčku v pořadí textu i ve skloňovaných tvarech, ne uvnitř jiných slov
+      // (opouští, osnova); po klepnutí vysvětlení.
+      const pojmy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/slovnicek.js?v=${v}`);
+        const text = 'Nil opouští Súdán a teče pouští do moře, kde vytváří deltu. Kolem řeky jsou oázy, osnova země je zemědělská. Egypt je členem OSN a Sinajský poloostrov odděluje Suezský průplav.';
+        const r = { pojmy: m.pojmyVTextu(text).map((p) => p[0]).join(','), nic: m.radekPojmu('Praha je hlavní město Česka.') === null };
+        let pozadano = '';
+        const el = m.radekPojmu(text, { otevri: (n) => { pozadano = n; } });
+        document.body.append(el);
+        el.querySelector('.pojem-tlacitko').click();
+        r.vysvetleni = el.querySelector('.pojmy-vysvetleni')?.textContent || '';
+        [...el.querySelectorAll('.pojmy-vysvetleni button')].find((b) => /slovníčku/.test(b.textContent))?.click();
+        r.pozadano = pozadano;
+        el.querySelector('.pojem-tlacitko').click();
+        r.zavreno = el.querySelector('.pojmy-vysvetleni').textContent === '';
+        el.remove();
+        return r;
+      });
+      ocekavej(pojmy.pojmy === 'Poušť,Delta,Oáza,OSN,Poloostrov,Průplav' && pojmy.nic && /Poušť: Krajina, kde skoro neprší/.test(pojmy.vysvetleni) && pojmy.pozadano === 'Poušť' && pojmy.zavreno,
+        `slova z textu (${JSON.stringify(pojmy)})`);
       // Hledání hlasem: z dětské věty zbude jen hledané slovo.
       const diktat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
