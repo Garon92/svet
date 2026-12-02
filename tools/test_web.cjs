@@ -3891,6 +3891,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await prepni19('po slabikách');
       ocekavej(/jme·nu·je/.test(slabikyKviz.otazka) && !/·/.test(slabikyKviz.moznost), `po slabikách i v kvízu (${JSON.stringify(slabikyKviz)})`);
+      // Tisk podle přístupnosti: s VELKÝMI PÍSMENY dostane vytištěný list styl s velkými písmeny.
+      const tiskVelka = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const pred = document.body.classList.contains('velka-pismena');
+        document.body.classList.add('velka-pismena');
+        const ram = m.tiskniHtml('<!doctype html><html><head><title>t</title></head><body><p>test</p></body></html>');
+        await new Promise((ok) => setTimeout(ok, 100));
+        const css = ram.contentDocument?.querySelector('style.tisk-pristupnost')?.textContent || '';
+        if (!pred) document.body.classList.remove('velka-pismena');
+        ram.remove();
+        return css;
+      });
+      ocekavej(/uppercase/.test(tiskVelka), `tisk s velkými písmeny (${tiskVelka.slice(0, 60)})`);
       // Hledání: čtečka oznámí počet výsledků (až po chvilce bez psaní).
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
       await page.focus('#hledat');

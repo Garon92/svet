@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=977ad004';
+import { h } from './dom.js?v=aeaa83c1';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -75,6 +75,31 @@ export function nastavVelikostPisma(v) {
 }
 /** Výsledná velikost písma: posuvník, jinak přepínač „Větší písmo“ (1.15), jinak 1. */
 export const faktorPisma = () => velikostPisma() || (document.documentElement.classList.contains('velke-pismo') ? 1.15 : 1);
+
+// ------------------------------------------------------------------ tisk pro každého (C031, C093, C094)
+// Když je zapnuté VELKÉ PÍSMO, větší písmo nebo vysoký kontrast, upraví se i vytištěné listy: všechny tisky jdou
+// přes skrytý rámec .tisk-ramec, do kterého se po zapsání stránky přidá styl (tisk startuje až o chvilku později).
+new MutationObserver((zmeny) => {
+  for (const z of zmeny) {
+    for (const n of z.addedNodes) {
+      if (!(n instanceof HTMLIFrameElement) || !n.classList.contains('tisk-ramec')) continue;
+      queueMicrotask(() => {
+        const doc = n.contentDocument;
+        if (!doc?.head) return;
+        const css = [];
+        if (document.body.classList.contains('velka-pismena')) css.push('body{text-transform:uppercase}');
+        const f = Math.min(1.3, faktorPisma());
+        if (f > 1.05) css.push(`body{zoom:${f}}`);
+        if (zapnuto('kontrast') || f >= 1.25) css.push('.cara,.jmeno,.adresa p,.pole .cara{border-bottom-width:2px!important;border-color:#000!important}svg path{stroke-width:2.6!important;stroke:#000!important}body{color:#000}');
+        if (!css.length) return;
+        const st = doc.createElement('style');
+        st.className = 'tisk-pristupnost';
+        st.textContent = css.join('\n');
+        doc.head.append(st);
+      });
+    }
+  }
+}).observe(document.body, { childList: true });
 
 // ------------------------------------------------------------------ po slabikách
 const SAMOHLASKY = 'aáeéěiíoóuúůyý';
