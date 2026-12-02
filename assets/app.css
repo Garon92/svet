@@ -2418,6 +2418,17 @@ mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; paddin
 /* Obyvatelé v čase (I042): posuvník roku v legendě tematické mapy. */
 .tema-rok-obal { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: calc(14px * var(--pismo)); }
 .tema-rok { flex: 1; min-width: 0; accent-color: var(--akcent); }
+/* Stavitel mostů (E028): ostrovy v moři, mosty hnědě; splněný ostrov zezelená, přetížený zčervená. */
+.mosty-plocha { display: grid; place-items: center; background: #1d4f7a; border-radius: 14px; padding: 8px; }
+.mosty-svg { width: min(100%, 430px); height: auto; touch-action: manipulation; }
+.mosty-cary line { stroke: #c98a4b; stroke-width: 6; stroke-linecap: round; }
+.ostrov { cursor: pointer; }
+.ostrov circle { fill: #f5e7c6; stroke: #7a5a2a; stroke-width: 3; }
+.ostrov text { font: 700 22px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #2a2012; pointer-events: none; }
+.ostrov.plny circle { fill: #b9f0b0; stroke: #2e7d32; }
+.ostrov.moc circle { fill: #ffc9c9; stroke: #c62828; }
+.ostrov.vybrany circle { stroke: #ffcf5a; stroke-width: 7; }
+.ostrov:focus-visible circle { stroke: #ffffff; stroke-width: 6; }
 /* Odkud jsou údaje (G085): malý sbalený seznam zdrojů na konci karty státu. */
 .zdroje-karty { margin-top: 10px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 .zdroje-karty summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }

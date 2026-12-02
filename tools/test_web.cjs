@@ -6573,6 +6573,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(prehledHer.vsechny >= 20 && prehledHer.male >= 3 && prehledHer.male < prehledHer.vsechny && /od \d+ let · asi \d+ min/.test(prehledHer.delka) && prehledHer.spusteno,
         `přehled her s věkem (${JSON.stringify(prehledHer)})`);
+      // Stavitel mostů (E028): vytvořené hádanky sedí a postavené řešení (klepáním na ostrovy) vyhraje.
+      const mostyTest = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        await window.globus.akce.mosty();
+        const okno = document.getElementById('minihry');
+        const m = window.globus.minihry;
+        const chyby = [];
+        for (let i = 0; i < 30; i += 1) {
+          const { ostrovy, mosty } = m.vytvorMosty(7, 10);
+          if (ostrovy.reduce((s, o) => s + o.n, 0) !== 2 * mosty.reduce((s, x) => s + x.k, 0) || ostrovy.some((o) => o.n < 1)) chyby.push('součet');
+          if (ostrovy.some((o, a) => ostrovy.some((q, b) => a !== b && Math.abs(o.x - q.x) + Math.abs(o.y - q.y) < 2))) chyby.push('těsně vedle sebe');
+        }
+        const hadanka = okno.hadankaMostu;
+        const klik = (i) => okno.querySelector(`.mosty-plocha [data-i="${i}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        for (const x of hadanka.mosty) for (let k = 0; k < x.k; k += 1) { klik(x.a); klik(x.b); }
+        await cekej(50);
+        const hotovo = /Hotovo/.test(okno.querySelector('.kviz-zprava')?.textContent || '');
+        okno.close();
+        return { chyby: chyby.slice(0, 3), ostrovu: hadanka.ostrovy.length, hotovo };
+      });
+      ocekavej(!mostyTest.chyby.length && mostyTest.ostrovu >= 5 && mostyTest.hotovo, `stavitel mostů (${JSON.stringify(mostyTest)})`);
       // Dotykové cíle (A086): s dotykovým displejem (pointer: coarse) mají ovládací kroužky aspoň 40 px.
       const cdpDotyk = await kontext.newCDPSession(page);
       await cdpDotyk.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

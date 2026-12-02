@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
-// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=8e121f24';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=8e121f24';
-import { oslava, zvuk } from './efekty.js?v=8e121f24';
+// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem?, Balónky s vlajkami a Stavitel mostů. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=f4c44f4c';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=f4c44f4c';
+import { oslava, zvuk } from './efekty.js?v=f4c44f4c';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -736,4 +736,185 @@ export async function odhadniVzdalenost({ info, data }) {
       h('div', { class: 'rocni-ovladani' }, h('span', {}, '0'), posuvnik, h('span', {}, '20 000 km')), h('p', {}, 'Tvůj odhad: ', hodnota), tl, zprava);
   };
   dalsi();
+}
+
+// ------------------------------------------------------------------ Stavitel mostů (E028)
+// Logická hra: spoj ostrovy mosty. Číslo na ostrově říká, kolik mostů z něj vede. Mosty vedou jen rovně (vodorovně
+// nebo svisle), mezi dvěma ostrovy jsou nejvýš dva a nesmí se křížit; nakonec musí být všechny ostrovy propojené.
+// Hádanka vznikne z náhodné sítě mostů, takže má vždy řešení (platí i jiné správné řešení).
+const KLIC_MOSTY = 'globus-mosty';
+
+export function vytvorMosty(n, pocet, nahoda = Math.random) {
+  const nah = (k) => Math.floor(nahoda() * k);
+  const ostrovy = [{ x: nah(n), y: nah(n) }];
+  const mosty = [];
+  const naPoli = (x, y) => ostrovy.findIndex((o) => o.x === x && o.y === y);
+  // Políčka pod mosty – nový most ani ostrov na ně nesmí.
+  const pod = new Set();
+  const krizi = (a, b) => {
+    const [x1, x2] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
+    const [y1, y2] = [Math.min(a.y, b.y), Math.max(a.y, b.y)];
+    for (let x = x1; x <= x2; x += 1) {
+      for (let y = y1; y <= y2; y += 1) {
+        if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) continue;
+        if (pod.has(`${x},${y}`) || naPoli(x, y) >= 0) return true;
+      }
+    }
+    return false;
+  };
+  const postav = (i, j, k) => {
+    const a = ostrovy[i];
+    const b = ostrovy[j];
+    for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x += 1) {
+      for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y += 1) if (!(x === a.x && y === a.y) && !(x === b.x && y === b.y)) pod.add(`${x},${y}`);
+    }
+    mosty.push({ a: Math.min(i, j), b: Math.max(i, j), k });
+  };
+  const SMERY = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let pokus = 0; ostrovy.length < pocet && pokus < 4000; pokus += 1) {
+    const i = nah(ostrovy.length);
+    const [dx, dy] = SMERY[nah(4)];
+    const d = 2 + nah(Math.max(1, n - 2));
+    const x = ostrovy[i].x + dx * d;
+    const y = ostrovy[i].y + dy * d;
+    if (x < 0 || y < 0 || x >= n || y >= n || pod.has(`${x},${y}`)) continue;
+    // Ostrovy nesmí stát těsně vedle sebe (most by neměl kudy vést).
+    if (naPoli(x, y) >= 0 || SMERY.some(([sx, sy]) => naPoli(x + sx, y + sy) >= 0)) continue;
+    if (krizi(ostrovy[i], { x, y })) continue;
+    ostrovy.push({ x, y });
+    postav(i, ostrovy.length - 1, nahoda() < 0.35 ? 2 : 1);
+  }
+  // Pár mostů navíc mezi ostrovy, které na sebe vidí (síť pak není jen strom – hádanka je zajímavější).
+  for (let pokus = 0; pokus < 30; pokus += 1) {
+    const i = nah(ostrovy.length);
+    const j = nah(ostrovy.length);
+    const [a, b] = [ostrovy[i], ostrovy[j]];
+    if (i === j || (a.x !== b.x && a.y !== b.y) || Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < 2) continue;
+    if (mosty.some((m) => m.a === Math.min(i, j) && m.b === Math.max(i, j)) || krizi(a, b)) continue;
+    postav(i, j, 1);
+    if (mosty.length >= ostrovy.length + 2) break;
+  }
+  for (const [i, o] of ostrovy.entries()) o.n = mosty.filter((m) => m.a === i || m.b === i).reduce((s, m) => s + m.k, 0);
+  return { n, ostrovy, mosty };
+}
+
+export function mosty({ vek } = {}) {
+  const g = ++generace;
+  const [n, pocet] = vek === '5-7' ? [5, 5] : vek === '8-10' ? [6, 8] : [7, 10];
+  let hadanka = vytvorMosty(n, pocet);
+  for (let i = 0; i < 20 && hadanka.ostrovy.length < pocet - 1; i += 1) hadanka = vytvorMosty(n, pocet);
+  const { ostrovy } = hadanka;
+  const stav = new Map(); // "a-b" → 0, 1 nebo 2 mosty
+  let vybrany = null;
+  let hotovo = false;
+  const vyreseno = Number((() => { try { return localStorage.getItem(KLIC_MOSTY); } catch { return 0; } })()) || 0;
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, 'Klepni na ostrov a pak na jiný ostrov ve stejné řadě nebo sloupci – postaví se most. Další klepnutí přidá druhý most, třetí mosty zbourá.');
+  const plocha = h('div', { class: 'mosty-plocha' });
+  const klic = (i, j) => `${Math.min(i, j)}-${Math.max(i, j)}`;
+  const kolik = (i) => [...stav].reduce((s, [k, v]) => s + (k.split('-').map(Number).includes(i) ? v : 0), 0);
+  const vidi = (i, j) => {
+    const [a, b] = [ostrovy[i], ostrovy[j]];
+    if (i === j || (a.x !== b.x && a.y !== b.y)) return false;
+    return !ostrovy.some((o, k) => k !== i && k !== j && (a.x === b.x ? o.x === a.x && o.y > Math.min(a.y, b.y) && o.y < Math.max(a.y, b.y) : o.y === a.y && o.x > Math.min(a.x, b.x) && o.x < Math.max(a.x, b.x)));
+  };
+  // Křížení s jiným mostem (vodorovný přes svislý).
+  const krizi = (i, j) => [...stav].some(([k, v]) => {
+    if (!v || k === klic(i, j)) return false;
+    const [p, q] = k.split('-').map(Number).map((x) => ostrovy[x]);
+    const [a, b] = [ostrovy[i], ostrovy[j]];
+    const vod = (u, w) => u.y === w.y;
+    if (vod(a, b) === vod(p, q)) return false;
+    const [h1, h2, v1, v2] = vod(a, b) ? [a, b, p, q] : [p, q, a, b];
+    return v1.x > Math.min(h1.x, h2.x) && v1.x < Math.max(h1.x, h2.x) && h1.y > Math.min(v1.y, v2.y) && h1.y < Math.max(v1.y, v2.y);
+  });
+  const spojene = () => {
+    const videno = new Set([0]);
+    const fronta = [0];
+    while (fronta.length) {
+      const i = fronta.pop();
+      for (const [k, v] of stav) {
+        if (!v) continue;
+        const [a, b] = k.split('-').map(Number);
+        const j = a === i ? b : b === i ? a : null;
+        if (j != null && !videno.has(j)) { videno.add(j); fronta.push(j); }
+      }
+    }
+    return videno.size === ostrovy.length;
+  };
+  const K = 60;
+  const vykresli = () => {
+    const cary = [...stav].filter(([, v]) => v).map(([k, v]) => {
+      const [a, b] = k.split('-').map(Number).map((x) => ostrovy[x]);
+      const [x1, y1, x2, y2] = [a.x * K + K / 2, a.y * K + K / 2, b.x * K + K / 2, b.y * K + K / 2];
+      const posun = v === 2 ? [-5, 5] : [0];
+      return posun.map((o) => (a.y === b.y ? `<line x1="${x1}" y1="${y1 + o}" x2="${x2}" y2="${y2 + o}"/>` : `<line x1="${x1 + o}" y1="${y1}" x2="${x2 + o}" y2="${y2}"/>`)).join('');
+    }).join('');
+    const kruhy = ostrovy.map((o, i) => {
+      const m = kolik(i);
+      const tr = m === o.n ? 'plny' : m > o.n ? 'moc' : '';
+      return `<g class="ostrov ${tr}${vybrany === i ? ' vybrany' : ''}" data-i="${i}" role="button" tabindex="0" aria-label="Ostrov ${o.n} – postaveno ${m}">`
+        + `<circle cx="${o.x * K + K / 2}" cy="${o.y * K + K / 2}" r="${K * 0.36}"/><text x="${o.x * K + K / 2}" y="${o.y * K + K / 2}">${o.n}</text></g>`;
+    }).join('');
+    plocha.innerHTML = `<svg class="mosty-svg" viewBox="0 0 ${n * K} ${n * K}" role="group" aria-label="Ostrovy a mosty"><g class="mosty-cary">${cary}</g>${kruhy}</svg>`;
+  };
+  const zkontroluj = () => {
+    if (!ostrovy.every((o, i) => kolik(i) === o.n) || !spojene()) return;
+    hotovo = true;
+    try { localStorage.setItem(KLIC_MOSTY, String(vyreseno + 1)); } catch { /* soukromé okno */ }
+    oslava();
+    zprava.textContent = `🎉 Hotovo! Všechny ostrovy jsou spojené mosty. Vyřešených hádanek: ${vyreseno + 1}.`;
+    if (ctiNahlas()) mluv('Hotovo! Všechny ostrovy jsou spojené.');
+  };
+  const klepni = (i) => {
+    if (hotovo || g !== generace) return;
+    if (vybrany == null || vybrany === i) {
+      vybrany = vybrany === i ? null : i;
+      return vykresli();
+    }
+    const j = vybrany;
+    vybrany = null;
+    if (!vidi(i, j)) {
+      vybrany = i;
+      zprava.textContent = 'Tyhle dva ostrovy nejsou ve stejné řadě nebo sloupci (nebo je mezi nimi jiný ostrov).';
+      return vykresli();
+    }
+    if (krizi(i, j)) {
+      zprava.textContent = 'Tudy most nejde – křížil by jiný most.';
+      zvuk('chyba');
+      return vykresli();
+    }
+    const k = klic(i, j);
+    stav.set(k, ((stav.get(k) || 0) + 1) % 3);
+    zprava.textContent = '';
+    vykresli();
+    zkontroluj();
+  };
+  plocha.addEventListener('click', (e) => {
+    const o = e.target.closest?.('[data-i]');
+    if (o) klepni(Number(o.dataset.i));
+  });
+  plocha.addEventListener('keydown', (e) => {
+    const o = e.target.closest?.('[data-i]');
+    if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); klepni(Number(o.dataset.i)); }
+  });
+  // Nápověda: postaví jeden most ze skrytého řešení (nebo opraví špatný).
+  const napoveda = () => {
+    if (hotovo) return;
+    const spatny = [...stav].find(([k, v]) => v && !hadanka.mosty.some((m) => `${m.a}-${m.b}` === k));
+    if (spatny) stav.set(spatny[0], 0);
+    else {
+      const m = hadanka.mosty.find((x) => (stav.get(`${x.a}-${x.b}`) || 0) !== x.k);
+      if (m) stav.set(`${m.a}-${m.b}`, m.k);
+    }
+    vybrany = null;
+    vykresli();
+    zkontroluj();
+  };
+  const okno2 = obrazovka('🌉 Stavitel mostů', `Číslo říká, kolik mostů z ostrova vede. Mosty jen rovně, nejvýš dva mezi ostrovy a nesmí se křížit. Vyřešeno: ${vyreseno}.`,
+    plocha, zprava,
+    h('div', { class: 'kviz-tlacitka' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni mosty-napoveda', onclick: napoveda }, '💡 Nápověda'),
+      h('button', { type: 'button', class: 'tlacitko-start', onclick: () => mosty({ vek }) }, '↺ Hrát znovu')));
+  okno2.hadankaMostu = hadanka; // pro test
+  vykresli();
 }
