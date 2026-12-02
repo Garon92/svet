@@ -2204,6 +2204,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(guma === 0, `kreslení: guma smaže razítko (${guma})`);
 
+    // „Co je tady?“ (B005): pravé tlačítko na Brazílii otevře kartu místa se státem.
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 3, pitch: 0, bearing: 0 }));
+    await cekejNaKlid(page);
+    {
+      const bod = await page.evaluate(() => { const m = window.globus.map; const p = m.project([-52, -10]); const r = m.getCanvas().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; });
+      await page.mouse.click(bod[0], bod[1], { button: 'right' });
+    }
+    await cekejNa(page, 'Co je tady? na Brazílii', () => /Co je tady|Vybrané místo/.test(document.querySelector('#info:not([hidden]) .info-hlava')?.textContent || '')
+      && /Brazílie/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 20_000);
+    await page.evaluate(() => [...document.querySelectorAll('#info .info-tlacitka button')].find((b) => /Schovat tečku/.test(b.textContent))?.click());
     // Popis pohledu pro čtečku (C073): po přiblížení na Brazílii plátno mapy řekne „Glóbus: Brazílie, …“.
     await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 4.2, pitch: 0, bearing: 0 }));
     await cekejNa(page, 'popis pohledu pro čtečku', () => /^Glóbus: Brazílie, pohled na stát/.test(window.globus.map.getCanvas().getAttribute('aria-label') || ''), null, 15_000);
