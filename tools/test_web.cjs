@@ -4335,6 +4335,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { prvni, gronsko: !!g, stredX, po: !!(await obrys()) };
       });
       ocekavej(!velikosti.prvni && velikosti.gronsko && Math.abs(velikosti.stredX - 20) < 30 && !velikosti.po, `škola: lekce o skutečných velikostech (${JSON.stringify(velikosti)})`);
+      // Lekce Pravěk a dinosauři (F023): zastávky přepínají pravěkou Zemi (250 → 200 mil. let), seznam lekcí ji zase zavře.
+      const pravekLekce = await page.evaluate(async () => {
+        const sk = window.globus.skola;
+        const pr = window.globus.pravek;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        sk.seznam();
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Pravěk a dinosauři/.test(b.textContent))?.click();
+        for (let i = 0; i < 30 && !pr.otevreno; i += 1) await cekej(100);
+        const prvni = [pr.otevreno, pr.era?.ma];
+        [...document.querySelectorAll('#skola button')].find((b) => /Další ▶/.test(b.textContent))?.click();
+        await cekej(300);
+        const druha = pr.era?.ma;
+        sk.zavri();
+        await cekej(200);
+        return { prvni, druha, po: pr.otevreno };
+      });
+      ocekavej(pravekLekce.prvni[0] === true && pravekLekce.prvni[1] === 250 && pravekLekce.druha === 200 && pravekLekce.po === false, `škola: lekce Pravěk a dinosauři (${JSON.stringify(pravekLekce)})`);
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Výpravy, kartičky vlajek, pracovní list.

@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=263495f4';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=263495f4';
-import { oslava, zvuk } from './efekty.js?v=263495f4';
+import { h, listovaniPrstem } from './dom.js?v=b0a32d74';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b0a32d74';
+import { oslava, zvuk } from './efekty.js?v=b0a32d74';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -17,7 +17,8 @@ export function lekceKZopakovani(lekce, n = 2) {
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa),
-// porovnej {stat, kam} – obrys státu ve skutečné velikosti přesunutý jinam (jde chytit a táhnout, F096).
+// porovnej {stat, kam} – obrys státu ve skutečné velikosti přesunutý jinam (jde chytit a táhnout, F096),
+// pravek: miliony let – glóbus ukáže pevniny a dinosaury v tom období (F023).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
 // Otázky z lekcí, které se nepovedly – Škola je nabídne k zopakování (nejvýš 30, po správné odpovědi zmizí).
 const KLIC_CHYBY = 'globus-lekce-chyby';
@@ -342,6 +343,23 @@ export const LEKCE = [
       ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
       ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
       ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
+    ],
+  },
+  {
+    id: 'pravek-dinosauri', ikona: '🦕', nazev: 'Pravěk a dinosauři', trida: '2.–4. třída',
+    zastavky: [
+      { nadpis: 'Pangea – jeden velký kontinent', pohled: { center: [10, 10], zoom: 1.4 }, pravek: 250, text: 'Před 250 miliony lety byly skoro všechny pevniny spojené v jeden obří kontinent – Pangeu. Kolem ní byl jediný oceán.' },
+      { nadpis: 'Přicházejí dinosauři', pohled: { center: [10, 10], zoom: 1.4 }, pravek: 200, text: 'Pangea se začala trhat a mezi Amerikou a Afrikou vzniká Atlantský oceán. Žijí první dinosauři – zatím menší a rychlí.' },
+      { nadpis: 'Obři z jury', pohled: { center: [10, 10], zoom: 1.4 }, pravek: 150, text: 'Žijí obří býložravci brachiosaurus a diplodokus – dlouhým krkem dosáhli až na vršky stromů. Klepni na dinosaura na glóbu.' },
+      { nadpis: 'Česko pod mořem', pohled: { center: [15, 45], zoom: 2.4 }, pravek: 100, text: 'V křídě zalilo moře i velkou část Česka. Pískovcové skály v Českém ráji a Českém Švýcarsku jsou z písku, který se usadil na dně tohoto moře.' },
+      { nadpis: 'Konec dinosaurů', pohled: { center: [-60, 20], zoom: 1.6 }, pravek: 66, text: 'Před 66 miliony let dopadla do dnešního Mexika obří planetka. Většina dinosaurů vymřela – přežili jen ptáci, jejich potomci.' },
+      { nadpis: 'Pevniny se hýbou pořád', pohled: { center: [10, 20], zoom: 1.4 }, pravek: 0, text: 'Pevniny se posouvají i dnes – asi o pár centimetrů za rok, zhruba tak rychle, jako ti rostou nehty.' },
+    ],
+    otazky: [
+      ['Jak se jmenoval obří kontinent, když byly všechny pevniny spojené?', 'Pangea', 'Atlantida', 'Evropa'],
+      ['Co se stalo před 66 miliony let?', 'dopadla obří planetka', 'začala stavba pyramid', 'vznikla Sněžka'],
+      ['Kteří potomci dinosaurů žijí dodnes?', 'ptáci', 'kočky', 'ryby'],
+      ['Jak rychle se pohybují pevniny?', 'jako rostou nehty', 'jako jede auto', 'vůbec se nehýbou'],
     ],
   },
   {
@@ -1133,7 +1151,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=263495f4'), import('./rodice-zaklad.js?v=263495f4')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b0a32d74'), import('./rodice-zaklad.js?v=b0a32d74')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

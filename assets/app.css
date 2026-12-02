@@ -1256,7 +1256,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 }
 
 /* Kolo 10 – minulost v kartě státu, pravěké Česko, razítka z vesmíru, režim z výpravy/lekce */
-body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel { display: none !important; }
+body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.rezim-z-aktivity #pravek-panel { display: none !important; }
 .minulost { margin: 10px 0 4px; }
 .minulost summary { cursor: pointer; font-size: calc(14px * var(--pismo)); font-weight: 700; color: var(--akcent); padding: 6px 0; min-height: 36px; display: flex; align-items: center; }
 .minulost-seznam { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
