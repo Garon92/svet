@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=0d44809e';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=0d44809e';
-import { oslava, zvuk } from './efekty.js?v=0d44809e';
+import { h, listovaniPrstem } from './dom.js?v=7257dd18';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=7257dd18';
+import { oslava, zvuk } from './efekty.js?v=7257dd18';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -248,6 +248,22 @@ export const LEKCE = [
       ['Kudy prochází nultý poledník?', 'Londýnem (Greenwich)', 'Prahou', 'Paříží', 'Římem'],
       ['Na které polokouli leží Česko?', 'na severní', 'na jižní'],
       ['Proč je Grónsko na plochých mapách tak velké?', 'kouli nejde rozložit do roviny bez natažení', 'je to největší země světa', 'je na něm hodně ledu'],
+    ],
+  },
+  {
+    id: 'zkresleni', ikona: '🗺️', nazev: 'Proč jsou mapy zkreslené', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: 'Glóbus je přesný', pohled: CELA_ZEME, text: 'Na glóbu mají státy správný tvar i velikost. Země je koule – a kouli nejde rozložit na rovný papír, aniž by se něco natáhlo nebo roztrhlo.' },
+      { nadpis: 'Plochá mapa', pohled: { center: [0, 30], zoom: 1 }, mercator: true, text: 'Na ploché mapě se státy u pólů roztahují. Této mapě se říká Mercatorova – podle Gerharda Mercatora, který ji nakreslil před více než 450 lety.' },
+      { nadpis: 'Grónsko, nebo Afrika?', pohled: { center: [-20, 40], zoom: 1.4 }, mercator: true, staty: ['GRL', 'DZA'], text: 'Na ploché mapě vypadá Grónsko skoro tak velké jako celá Afrika. Ve skutečnosti je Afrika asi 14× větší! Grónsko je zhruba stejně velké jako Alžírsko.' },
+      { nadpis: 'Na glóbu je to vidět', pohled: { center: [-20, 45], zoom: 1.5 }, staty: ['GRL', 'DZA'], text: 'Na glóbu je pravda vidět hned: Grónsko a Alžírsko jsou podobně velké. Čím blíž k pólu, tím víc plochá mapa státy zvětšuje.' },
+      { nadpis: 'Proč ploché mapy používáme', pohled: { center: [15, 30], zoom: 1 }, mercator: true, text: 'Ploché mapy jsou praktické – vejdou se do sešitu, na zeď i do mobilu. Mercatorova mapa ukazuje správné směry, proto ji používali námořníci. Jen pozor na velikosti!' },
+    ],
+    otazky: [
+      ['Kolikrát je Afrika větší než Grónsko?', 'asi 14×', 'jsou stejně velké', 'asi 2×', 'Afrika je menší'],
+      ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
+      ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
+      ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
     ],
   },
   {
@@ -956,7 +972,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=0d44809e'), import('./rodice-zaklad.js?v=0d44809e')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=7257dd18'), import('./rodice-zaklad.js?v=7257dd18')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
