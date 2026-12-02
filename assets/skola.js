@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=a80df2cc';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a80df2cc';
-import { oslava, zvuk } from './efekty.js?v=a80df2cc';
+import { h, listovaniPrstem } from './dom.js?v=164a2d1a';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=164a2d1a';
+import { oslava, zvuk } from './efekty.js?v=164a2d1a';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -77,6 +77,23 @@ export const LEKCE = [
       ['Jak se jmenuje náš stát?', 'Česko', 'Evropa', 'Praha'],
       ['Na kterém světadíle bydlíme?', 'v Evropě', 'v Africe', 'v Americe'],
       ['Jak se jmenuje naše planeta?', 'Země', 'Mars', 'Měsíc'],
+    ],
+  },
+  {
+    id: 'bezpecne', ikona: '🦺', nazev: 'Bezpečně na cestách', trida: '1.–3. třída',
+    zastavky: [
+      { nadpis: 'Znám svou adresu', pohled: { center: [14.4205, 50.0875], zoom: 15 }, text: 'Nauč se svou adresu: ulici, číslo domu a obec. Když se ztratíš, podle adresy tě dovedou domů.' },
+      { nadpis: 'Telefon na rodiče', pohled: { center: [14.4205, 50.0875], zoom: 13 }, text: 'Nauč se nazpaměť telefonní číslo na mámu nebo tátu – nebo ho měj napsané na papírku v kapse.' },
+      { nadpis: 'Když se ztratím', pohled: { center: [14.42, 50.087], zoom: 12 }, text: 'Zůstaň stát tam, kde jsi rodiče viděl naposledy – budou tě hledat právě tam. S cizími lidmi nikam neodcházej.' },
+      { nadpis: 'Koho poprosit o pomoc', pohled: { center: [14.42, 50.087], zoom: 11 }, text: 'Požádej o pomoc policistu, prodavačku v obchodě nebo maminku s dětmi. Řekni jim, jak se jmenuješ a kde bydlíš.' },
+      { nadpis: 'Tísňové linky', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'V nouzi se volá: 155 záchranka, 158 policie, 150 hasiči a 112 – tísňová linka, která funguje v celé Evropě. Volá se jen, když je to opravdu potřeba.' },
+      { nadpis: 'Na výletě po značkách', pohled: { center: [15.74, 50.736], zoom: 11 }, text: 'Na výletě se drž značené cesty. Turistické značky jsou červené, modré, zelené a žluté a dovedou tě do cíle – třeba až na Sněžku.' },
+    ],
+    otazky: [
+      ['Co uděláš, když se ztratíš?', 'zůstanu na místě a počkám', 'půjdu sám domů', 'odejdu s cizím člověkem'],
+      ['Jaké číslo má záchranka?', '155', '123', '911'],
+      ['Které číslo je tísňová linka pro celou Evropu?', '112', '100', '999'],
+      ['Koho můžeš poprosit o pomoc?', 'policistu', 'nikoho', 'cizího řidiče v autě'],
     ],
   },
   {
@@ -1091,7 +1108,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a80df2cc'), import('./rodice-zaklad.js?v=a80df2cc')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=164a2d1a'), import('./rodice-zaklad.js?v=164a2d1a')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
