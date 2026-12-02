@@ -4706,6 +4706,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-sbalit'); i += 1) await cekej(100);
           zmer('#info:not([hidden]) .info-ovladani > button', 'ovládání karty');
           document.querySelector('#info .info-ovladani .zavrit')?.click();
+          // Legenda zapnuté vrstvy: schovat a vypnout.
+          window.globus.akce.jeskyne();
+          for (let i = 0; i < 40 && !document.querySelector('#legenda-mapy:not([hidden]) .legenda-mapy-vypnout'); i += 1) await cekej(100);
+          zmer('#legenda-mapy .legenda-mapy-sbalit, #legenda-mapy .legenda-mapy-vypnout', 'legenda');
+          document.querySelector('#legenda-mapy .legenda-mapy-vypnout')?.click();
           return { coarse: matchMedia('(pointer: coarse)').matches, mensi: mensi.slice(0, 6) };
         });
       } finally {

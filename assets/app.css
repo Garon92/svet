@@ -2136,6 +2136,8 @@ body.predskolak .avatar-ikony { gap: 12px; }
   .info-ovladani > .karta-cteni, .info-ovladani > .karta-sbalit { width: 42px; height: 42px; }
   .objevuj-hvezda { width: 40px; height: 40px; top: 3px; right: 3px; }
   .vysledek-smazat { width: 40px; height: 40px; }
+  .legenda-mapy-sbalit { min-height: 40px; }
+  .legenda-mapy-vypnout { min-width: 40px; min-height: 40px; }
 }
 .pro-male { font-size: calc(18px * var(--pismo)); line-height: 1.5; font-weight: 600; }
 /* Diktát (F074): velké pole na psaní a písmena s háčky na obrazovce. */
