@@ -3874,6 +3874,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.keyboard.press('Escape');
       await page.evaluate(() => window.globus.akce.snimekGlobu());
       await cekejNa(page, 'snímek glóbu', () => /Obrázek glóbu je uložený|nepodařilo uložit/.test(document.getElementById('stav').textContent));
+      // Obrázek mých států: plochá mapa se zelenými státy, pak zase glóbus.
+      await page.evaluate(() => window.globus.akce.obrazekObjevenych());
+      await cekejNa(page, 'obrázek mých států', () => /Obrázek mých států je uložený|nepodařilo uložit/.test(document.getElementById('stav').textContent)
+        && window.globus.map.getProjection()?.type === 'globe', null, 40_000);
 
       // Kontrola služeb (jen místní adresa – test nezávisí na internetu) a plynulost v technických údajích.
       await modul20('rodice3.js');

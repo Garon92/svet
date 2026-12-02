@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=8227aeca';
+import { h } from './dom.js?v=2a0face1';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -359,7 +359,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
 <p class="souhrn">Vytištěno ${new Date().toLocaleDateString('cs-CZ')} · ${s.staty} z ${s.celkem} států světa</p></body></html>`;
   }
 
-  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null }) {
+  vykresli(el, { onStat, onZavri, denik = null, onPrenos = null, onRodice = null, onNaGlobu = null, onObrazek = null }) {
     const info = this.api.info();
     const s = this.souhrn();
     const pocetOdznaku = ODZNAKY.filter((o) => this.d.odznaky[o.id]).length;
@@ -388,7 +388,8 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
       h('div', { class: 'pas-telo' },
         h('div', { class: 'kviz-tlacitka pas-akce' },
           onNaGlobu ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onNaGlobu }, '🗺️ Moje státy na glóbu') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu })) }, '🎓 Diplom')),
+          onObrazek ? h('button', { type: 'button', class: 'tlacitko-sekundarni pas-obrazek', onclick: onObrazek }, '📸 Obrázek mých států') : null,
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu, onObrazek })) }, '🎓 Diplom')),
         this.d.naposledy?.length ? h('section', { class: 'pas-naposledy' },
           h('h3', {}, '🆕 Naposledy objeveno'),
           h('div', { class: 'pas-razitka' }, ...this.d.naposledy.filter((id) => info[id]).map((id) => h('button', { type: 'button', class: 'pas-razitko', title: info[id].name, onclick: () => onStat(id) },
@@ -418,7 +419,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=8227aeca').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=2a0face1').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
@@ -428,7 +429,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
                 try { localStorage.setItem(ZALOHA, JSON.stringify({ kdy: new Date().toISOString(), pas: this.d })); } catch { /* soukromé okno */ }
                 this.d = PRAZDNY();
                 this.uloz();
-                this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu });
+                this.vykresli(el, { onStat, onZavri, denik, onPrenos, onRodice, onNaGlobu, onObrazek });
               }
             },
           }, 'Začít nový pas (smazat razítka)'),
