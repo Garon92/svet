@@ -28,6 +28,7 @@ const MELODIE = {
   dilek: [[587, 0, 0.08], [784, 0.07, 0.12]],
 };
 let zvukovy = null;
+let usnout = null; // po minutě ticha se zvukový kontext uspí (šetří baterii, A077)
 
 const klid = () => document.body?.classList.contains('p-klid');
 export function zvuk(druh) {
@@ -55,6 +56,8 @@ export function zvuk(druh) {
       o.start(t0 + od);
       o.stop(t0 + od + delka + 0.05);
     }
+    clearTimeout(usnout);
+    usnout = setTimeout(() => { try { if (zvukovy?.state === 'running') zvukovy.suspend(); } catch { /* nic */ } }, 60_000);
   } catch { /* prohlížeč bez Web Audio – hraje se potichu */ }
 }
 
