@@ -4594,6 +4594,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { hrbety: d.querySelectorAll('svg path[stroke="#a0522d"]').length, cisla: d.querySelectorAll('svg circle').length, reseni: /1\. Krkonoše/.test(d.querySelector('.reseni')?.textContent || '') };
       });
       ocekavej(pohoriTisk.hrbety === 12 && pohoriTisk.cisla >= 12 && pohoriTisk.reseni, `pohoří Česka k popisu (${JSON.stringify(pohoriTisk)})`);
+      // Mapa pokladu: síť 10 × 12 se souřadnicemi a kompasová růžice.
+      const poklad = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlMapyPokladu(), 'text/html');
+        return { policka: d.querySelectorAll('.sit td').length, ruzice: !!d.querySelector('svg.ruzice'), akce: typeof window.globus.akce.tiskMapyPokladu };
+      });
+      ocekavej(poklad.policka === 120 && poklad.ruzice && poklad.akce === 'function', `mapa pokladu (${JSON.stringify(poklad)})`);
       // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.
       const prochazka = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

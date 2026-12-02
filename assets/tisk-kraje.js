@@ -254,6 +254,35 @@ export function tiskniDenik() {
   return ram;
 }
 
+// Mapa pokladu k tisku (J041): čtvercová síť se souřadnicemi (A–J, 1–12), kompasová růžice a řádky na nápovědy.
+// Dítě nakreslí pokoj nebo zahradu, schová poklad, označí ho ✖ a napíše nápovědy se světovými stranami.
+export function htmlMapyPokladu() {
+  const sloupce = 'ABCDEFGHIJ'.split('');
+  const radky = Array.from({ length: 12 }, (_, i) => i + 1);
+  const sit = `<table class="sit"><tr><th></th>${sloupce.map((s) => `<th>${s}</th>`).join('')}</tr>`
+    + radky.map((r) => `<tr><th>${r}</th>${sloupce.map(() => '<td></td>').join('')}</tr>`).join('') + '</table>';
+  const ruzice = `<svg class="ruzice" viewBox="-50 -50 100 100" width="90" height="90" aria-hidden="true">
+<polygon points="0,-44 7,-7 0,0 -7,-7" fill="#b03a2e"/><polygon points="0,44 7,7 0,0 -7,7" fill="#333"/>
+<polygon points="44,0 7,7 0,0 7,-7" fill="#333"/><polygon points="-44,0 -7,7 0,0 -7,-7" fill="#333"/>
+<circle r="4" fill="#fff" stroke="#333"/><text y="-36" x="12" font-size="13" font-weight="700">S</text><text y="47" x="-4" font-size="13" font-weight="700" dy="-2">J</text>
+<text x="38" y="-6" font-size="13" font-weight="700">V</text><text x="-48" y="-6" font-size="13" font-weight="700">Z</text></svg>`;
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Mapa pokladu</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2b2112;margin:0}
+.hlava{display:flex;align-items:center;gap:6mm}h1{margin:0;font-size:24px;white-space:nowrap}.ruzice{margin-left:auto;flex:none;width:26mm;height:26mm}
+.navod{font-size:12.5px;margin:1mm 0 3mm;line-height:1.4}
+.sit{border-collapse:collapse;width:100%;table-layout:fixed}.sit th{font-size:12px;color:#7a5a2a;height:5mm}.sit th:first-child{width:6mm}
+.sit td{border:1px solid #c9b48a;height:13.5mm;background:#fffaf0}
+.legenda{display:flex;gap:5mm;flex-wrap:wrap;font-size:12px;margin:3mm 0}.legenda span{border:1px solid #c9b48a;border-radius:2mm;padding:1mm 2mm}
+.napovedy{font-size:13px;margin:0;padding:0;list-style:none}.napovedy li{display:flex;gap:2mm;align-items:flex-end;margin-bottom:3mm}
+.napovedy .cara{flex:1;border-bottom:1px dotted #555;height:4mm}.pata{font-size:10px;color:#888;margin-top:2mm}
+</style></head><body><div class="hlava"><h1>🏴‍☠️ Mapa pokladu</h1><p class="navod">Nakresli do sítě svůj pokoj, byt nebo zahradu.
+Schovej poklad, na mapě ho označ ✖ a napiš nápovědy – třeba „3 kroky na sever od stolu“. Poklad je ve čtverečku…? (třeba C7)</p>${ruzice}</div>
+${sit}
+<div class="legenda"><span>✖ poklad</span><span>🚪 dveře</span><span>🪟 okno</span><span>🛋️ gauč</span><span>🌳 strom</span><span>⭐ start</span></div>
+<ol class="napovedy"><li>1. <span class="cara"></span></li><li>2. <span class="cara"></span></li><li>3. <span class="cara"></span></li><li>Poklad je ve čtverečku: <span class="cara"></span></li></ol>
+<p class="pata">Glóbus – atlas světa česky</p></body></html>`;
+}
+
 // Zeměpisná procházka (J099): úkoly na vycházku s rodiči – sever podle Slunce, krokování, kudy teče voda…
 const UKOLY_PROCHAZKY = [
   ['🧭', 'Najdi sever podle Slunce', 'Kolem poledne (v létě kolem jedné hodiny) je u nás Slunce na jihu. Postav se k němu zády – před tebou je sever.', 'Co vidíš na severu:'],
