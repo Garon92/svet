@@ -7351,6 +7351,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(Object.values(sbaleni).every(Boolean), `schování karty na nadpis (${JSON.stringify(sbaleni)})`);
+      // Odkud jsou údaje (G085): sbalený blok se zdroji – Wikidata s odkazem na položku státu, Natural Earth.
+      const zdroje = await page.evaluate(() => {
+        const d = document.querySelector('#info .zdroje-karty');
+        return { sbaleno: d && !d.open, wikidata: /^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/.test(d?.querySelector('a[href*="wikidata"]')?.href || ''), ne: !!d?.querySelector('a[href*="naturalearthdata"]') };
+      });
+      ocekavej(Object.values(zdroje).every(Boolean), `karta státu: odkud jsou údaje (${JSON.stringify(zdroje)})`);
       // Táhnutí karty (B003): prstem dolů po nadpisu se karta sbalí, nahoru se zase rozbalí; vodorovný tah nic nedělá.
       const tah = await page.evaluate(() => {
         const i = document.getElementById('info');
