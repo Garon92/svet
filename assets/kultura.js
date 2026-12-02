@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=2a0face1';
+import { h } from './dom.js?v=33cf8188';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -233,6 +233,43 @@ export function svatkyBlok({ onSvatek, onKalendar } = {}) {
     onKalendar ? h('p', { class: 'svatky-pata' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onKalendar }, '📅 Kalendář svátků na celý rok')) : null);
 }
 
+// Svátky do kalendáře v telefonu, iPadu nebo počítači (J087): soubor .ics na rok dopředu, celodenní události.
+// Řádky delší než 75 bajtů se podle normy zalomí (pokračování začíná mezerou).
+const slozRadek = (r) => {
+  const enc = new TextEncoder();
+  const out = [];
+  let akt = '';
+  let bajty = 0;
+  for (const ch of r) {
+    const n = enc.encode(ch).length;
+    if (bajty + n > (out.length ? 74 : 75)) { out.push(akt); akt = ''; bajty = 0; }
+    akt += ch;
+    bajty += n;
+  }
+  out.push(akt);
+  return out.join('\r\n ');
+};
+export function icsSvatku(od = new Date()) {
+  const esc = (t) => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const den = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const ted = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const udalosti = svatkyOd(od, 364).filter((x) => !x.probiha).flatMap((x) => {
+    const konec = new Date(x.datum);
+    konec.setDate(konec.getDate() + (x.s.trva || 1));
+    return ['BEGIN:VEVENT', `UID:${x.s.id}-${den(x.datum)}@globus-atlas-sveta`, `DTSTAMP:${ted}`, `DTSTART;VALUE=DATE:${den(x.datum)}`, `DTEND;VALUE=DATE:${den(konec)}`,
+      `SUMMARY:${esc(`${x.s.ikona} ${jmenoSvatku(x)}`)}`, `DESCRIPTION:${esc(`${x.s.co} (${x.s.kde}${x.s.pribl ? ', datum je přibližné' : ''})`)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'];
+  });
+  return `${['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Globus atlas sveta//CS', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Svátky ve světě (Glóbus)', ...udalosti, 'END:VCALENDAR'].map(slozRadek).join('\r\n')}\r\n`;
+}
+export function stahniIcsSvatku() {
+  const url = URL.createObjectURL(new Blob([icsSvatku()], { type: 'text/calendar;charset=utf-8' }));
+  const odkaz = h('a', { href: url, download: 'svatky-ve-svete.ics' });
+  document.body.append(odkaz);
+  odkaz.click();
+  odkaz.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 const MESICE_1P = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
 // Kalendář na dvanáct měsíců dopředu, po měsících (klepnutím na svátek se otevře jeho karta).
 export function kalendarSvatku({ onSvatek } = {}) {
@@ -243,7 +280,9 @@ export function kalendarSvatku({ onSvatek } = {}) {
     if (!mesice.has(k)) mesice.set(k, { nazev: `${MESICE_1P[d.getMonth()]} ${d.getFullYear()}`, polozky: [] });
     mesice.get(k).polozky.push(x);
   }
-  return h('section', { class: 'svatky kalendar' }, ...[...mesice.values()].map((m) => h('div', { class: 'kalendar-mesic' },
+  return h('section', { class: 'svatky kalendar' },
+    h('p', { class: 'svatky-pata' }, h('button', { type: 'button', class: 'tlacitko-sekundarni svatky-ics', onclick: stahniIcsSvatku }, '📅 Přidat svátky do kalendáře')),
+    ...[...mesice.values()].map((m) => h('div', { class: 'kalendar-mesic' },
     h('h3', {}, m.nazev),
     h('ul', { class: 'svatky-seznam' }, ...m.polozky.map((x) => polozka(x, onSvatek, { popis: false }))))));
 }

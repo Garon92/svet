@@ -1186,6 +1186,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       .find((b) => /Vyzkoušet/.test(b.textContent)).click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 30_000 });
     ocekavej((await page.$$('#info .kalendar-mesic')).length >= 8, 'kalendář svátků na celý rok');
+    // Svátky do kalendáře (.ics): celodenní události na rok dopředu, řádky nejvýš 75 bajtů.
+    const ics = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const t = (await import(`/assets/kultura.js?v=${v}`)).icsSvatku();
+      const enc = new TextEncoder();
+      return { udalosti: (t.match(/BEGIN:VEVENT/g) || []).length, dlouhe: t.split('\r\n').filter((r) => enc.encode(r).length > 75).length,
+        zacatek: t.startsWith('BEGIN:VCALENDAR'), datum: /DTSTART;VALUE=DATE:\d{8}/.test(t), tlacitko: !!document.querySelector('#info .svatky-ics') };
+    });
+    ocekavej(ics.udalosti >= 20 && ics.dlouhe === 0 && ics.zacatek && ics.datum && ics.tlacitko, `svátky do kalendáře (${JSON.stringify(ics)})`);
 
     await page.evaluate(() => document.querySelector('[data-zavrit-vrstvy]').click());
     ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
