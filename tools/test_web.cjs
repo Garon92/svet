@@ -4224,10 +4224,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = window.globus.map;
         const r = (id) => m.getFeatureState({ source: 'staty', id }).rodina;
         const v = { CZE: r('CZE'), FRA: r('FRA'), DEU: r('DEU'), HUN: r('HUN'), CHN: r('CHN') };
+        // Pozdravy rodiny (F060): čtyři tlačítka v legendě, slovanské pozdravy se ukážou v liště.
+        v.tlacitek = document.querySelectorAll('#legenda-mapy .rodiny-pozdravy button').length;
+        [...document.querySelectorAll('#legenda-mapy .rodiny-pozdravy button')].find((b) => /slovanské/.test(b.textContent))?.click();
+        v.lista = document.getElementById('stav')?.textContent || '';
         const cb = document.getElementById('vrstva-jazykoveRodiny');
         if (cb?.checked) cb.click();
         return v;
       });
+      ocekavej(rodiny.tlacitek === 4 && /\(Česko\)/.test(rodiny.lista) && /\(Polsko\)/.test(rodiny.lista), `pozdravy jazykové rodiny (${rodiny.tlacitek}, ${rodiny.lista.slice(0, 120)})`);
       ocekavej(rodiny.CZE === 'slovanske' && rodiny.FRA === 'romanske' && rodiny.DEU === 'germanske' && rodiny.HUN === 'ugrofinske' && rodiny.CHN === 'cinskotibetske', `jazykové rodiny (${JSON.stringify(rodiny)})`);
 
       // Karta Francie: jak to řeknou místní.

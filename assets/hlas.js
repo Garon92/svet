@@ -554,10 +554,11 @@ export function sHlasem(moznost, cteni) {
 }
 
 // Přečte text v cizím jazyce, když na to má zařízení hlas (jinak vrací false).
-export function mluvJazykem(text, jazyk) {
+// zaradit: přidat za právě čtený text (pozdravy jazykové rodiny jeden po druhém), jinak předchozí čtení zastaví.
+export function mluvJazykem(text, jazyk, zaradit = false) {
   const hlas = hlasPro(jazyk);
   if (!hlas || !text) return false;
-  ztlum();
+  if (!zaradit) ztlum();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = hlas.lang;
   u.voice = hlas;
