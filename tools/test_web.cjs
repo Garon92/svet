@@ -1757,6 +1757,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Zvuky zvířat (G045): aspoň 35 nahrávek s MP3 a stránkou souboru; zvířata mimo mapu mají jméno a ikonu.
+    {
+      const zv = Object.entries(JSON.parse(fs.readFileSync('data/zvuky.json', 'utf8')));
+      const spatne = zv.filter(([, v]) => !/\.mp3$/.test(v.mp3) || !/commons\.wikimedia\.org\/wiki\/File:/.test(v.stranka) || ('n' in v && !(v.n && v.i))).map(([k]) => k);
+      ocekavej(zv.length >= 35 && !spatne.length, `zvuky zvířat (${zv.length}, neúplné: ${spatne.join(', ')})`);
+    }
     // Nejrušnější letiště (G057): každé s kódem a počtem cestujících, žádné dvakrát (Atlanta je v ručním seznamu).
     {
       const t = fs.readFileSync('assets/letiste-data.js', 'utf8');

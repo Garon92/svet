@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=51363081';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=51363081';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=51363081';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=51363081';
-import { souradniceText } from './styl.js?v=51363081';
-import { oslava, zvuk } from './efekty.js?v=51363081';
-import { SVATKY, datumSvatku } from './kultura.js?v=51363081';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=51363081';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=51363081';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=5c299377';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=5c299377';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=5c299377';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=5c299377';
+import { souradniceText } from './styl.js?v=5c299377';
+import { oslava, zvuk } from './efekty.js?v=5c299377';
+import { SVATKY, datumSvatku } from './kultura.js?v=5c299377';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=5c299377';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=5c299377';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -811,13 +811,14 @@ export class Kviz {
       const [z, zv] = await Promise.all([this.api.data('zvuky.json'), this.api.data('zvirata.json')]);
       const ikony = new Map(zv.features.map((f) => [f.properties.wiki, f.properties.ikona]));
       const jmena = new Map(zv.features.map((f) => [f.properties.wiki, f.properties.name]));
-      out = Object.entries(z).filter(([w]) => jmena.has(w)).map(([w, v]) => ({ id: w, klic: `zv:${w}`, name: jmena.get(w), ikona: ikony.get(w), mp3: v.mp3, puvodni: v.puvodni }));
+      // I zvířata, která nejsou na mapě (G045): jméno a ikona jsou přímo v datech zvuků.
+      out = Object.entries(z).filter(([w, v]) => jmena.has(w) || v.n).map(([w, v]) => ({ id: w, klic: `zv:${w}`, name: jmena.get(w) || v.n, ikona: ikony.get(w) || v.i, mp3: v.mp3, puvodni: v.puvodni }));
     } else if (tema === 'cz_mestaFoto') {
       // Města Česka (krajská a nad 20 000 obyvatel) – fotka z článku na Wikipedii.
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=51363081');
+      const { SADY2 } = await import('./sady2.js?v=5c299377');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));

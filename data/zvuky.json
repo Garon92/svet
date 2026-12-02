@@ -4,25 +4,102 @@
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/b/bf/27alligator2bellow.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:27alligator2bellow.ogg"
  },
+ "Bažant obecný": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/84/PhasianusColchicusSlovakia.ogg/PhasianusColchicusSlovakia.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/8/84/PhasianusColchicusSlovakia.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:PhasianusColchicusSlovakia.ogg",
+  "n": "Bažant",
+  "i": "🐦"
+ },
  "Bizon americký": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cd/Bison.wav/Bison.wav.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Bison.wav",
   "stranka": "https://commons.wikimedia.org/wiki/File:Bison.wav"
+ },
+ "Dudek chocholatý": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cf/Upupa_epops.ogg/Upupa_epops.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Upupa_epops.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Upupa_epops.ogg",
+  "n": "Dudek",
+  "i": "🐦"
  },
  "Gepard štíhlý": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ca/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga",
   "stranka": "https://commons.wikimedia.org/wiki/File:Acoustic-Structure-and-Contextual-Use-of-Calls-by-Captive-Male-and-Female-Cheetahs-%28Acinonyx-pone.0158546.s001.oga"
  },
+ "Husa velká": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/7/70/Anser_anser_-_Greylag_Goose_XC436358.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/7/70/Anser_anser_-_Greylag_Goose_XC436358.mp3",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Anser_anser_-_Greylag_Goose_XC436358.mp3",
+  "n": "Husa",
+  "i": "🪿"
+ },
  "Jaguár americký": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/Jaguar_saw.flac/Jaguar_saw.flac.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Jaguar_saw.flac",
   "stranka": "https://commons.wikimedia.org/wiki/File:Jaguar_saw.flac"
  },
+ "Jelen evropský": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9b/Red_Deer_%28Cervus_elaphus%29_%28W1CDR0001424_BD3%29.ogg/Red_Deer_%28Cervus_elaphus%29_%28W1CDR0001424_BD3%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Red_Deer_%28Cervus_elaphus%29_%28W1CDR0001424_BD3%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Red_Deer_%28Cervus_elaphus%29_%28W1CDR0001424_BD3%29.ogg",
+  "n": "Jelen",
+  "i": "🦌"
+ },
+ "Jezevec lesní": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/93/European_Badger_%28Meles_meles%29_%28W1CDR0001490_BD4%29.ogg/European_Badger_%28Meles_meles%29_%28W1CDR0001490_BD4%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/9/93/European_Badger_%28Meles_meles%29_%28W1CDR0001490_BD4%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:European_Badger_%28Meles_meles%29_%28W1CDR0001490_BD4%29.ogg",
+  "n": "Jezevec",
+  "i": "🦡"
+ },
+ "Kavka obecná": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/05/European_Jackdaw%27s_croaking.ogg/European_Jackdaw%27s_croaking.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/0/05/European_Jackdaw%27s_croaking.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:European_Jackdaw%27s_croaking.ogg",
+  "n": "Kavka",
+  "i": "🐦‍⬛"
+ },
  "Keporkak": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9d/Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone.0079422.s003.oga/Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone.0079422.s003.oga.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone.0079422.s003.oga",
   "stranka": "https://commons.wikimedia.org/wiki/File:Humpback-Whale-Song-on-the-Southern-Ocean-Feeding-Grounds-Implications-for-Cultural-Transmission-pone.0079422.s003.oga"
+ },
+ "Kosatka dravá": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/Killer_whale.ogg/Killer_whale.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/7/79/Killer_whale.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Killer_whale.ogg",
+  "n": "Kosatka",
+  "i": "🐋"
+ },
+ "Krkavec velký": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/16/Common_Raven_%28Corvus_corax%29_%28W1CDR0001449_BD6%29.ogg/Common_Raven_%28Corvus_corax%29_%28W1CDR0001449_BD6%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/1/16/Common_Raven_%28Corvus_corax%29_%28W1CDR0001449_BD6%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Common_Raven_%28Corvus_corax%29_%28W1CDR0001449_BD6%29.ogg",
+  "n": "Krkavec",
+  "i": "🐦‍⬛"
+ },
+ "Kukačka obecná": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a4/Common_Cuckoo_%28Cuculus_canorus%29_%28W1CDR0001463_BD1%29.ogg/Common_Cuckoo_%28Cuculus_canorus%29_%28W1CDR0001463_BD1%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Common_Cuckoo_%28Cuculus_canorus%29_%28W1CDR0001463_BD1%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Common_Cuckoo_%28Cuculus_canorus%29_%28W1CDR0001463_BD1%29.ogg",
+  "n": "Kukačka",
+  "i": "🐦"
+ },
+ "Kur domácí": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d6/Chickens_demanding_food.ogg/Chickens_demanding_food.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Chickens_demanding_food.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg",
+  "n": "Slepice",
+  "i": "🐔"
+ },
+ "Labuť velká": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Cygnus_olor_-_Mute_Swan_XC434964.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Cygnus_olor_-_Mute_Swan_XC434964.mp3",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Cygnus_olor_-_Mute_Swan_XC434964.mp3",
+  "n": "Labuť",
+  "i": "🦢"
  },
  "Lemur kata": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/41/Lemur_catta--wails_%26_moans_%26_howls.ogg/Lemur_catta--wails_%26_moans_%26_howls.ogg.mp3",
@@ -34,6 +111,13 @@
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Lion_raring-sound1TamilNadu178.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg"
  },
+ "Liška obecná (šelma)": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/79/Red_Fox_%28Vulpes_vulpes%29_%28W1CDR0001529_BD12%29.ogg/Red_Fox_%28Vulpes_vulpes%29_%28W1CDR0001529_BD12%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/7/79/Red_Fox_%28Vulpes_vulpes%29_%28W1CDR0001529_BD12%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Red_Fox_%28Vulpes_vulpes%29_%28W1CDR0001529_BD12%29.ogg",
+  "n": "Liška",
+  "i": "🦊"
+ },
  "Los evropský": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fd/Moose_mate.ogg/Moose_mate.ogg.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Moose_mate.ogg",
@@ -44,29 +128,155 @@
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Yellowstone_sound_library_-_Grizzly_Bear_Eating_-_002.mp3",
   "stranka": "https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bear_Eating_-_002.mp3"
  },
+ "Morče domácí": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e2/Guinea_Pig_Feeding_Wheek.ogg/Guinea_Pig_Feeding_Wheek.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Guinea_Pig_Feeding_Wheek.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Guinea_Pig_Feeding_Wheek.ogg",
+  "n": "Morče",
+  "i": "🐹"
+ },
  "Orel bělohlavý": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/59/Bald_Eagle_Yellowstone_National_Park.ogg/Bald_Eagle_Yellowstone_National_Park.ogg.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/5/59/Bald_Eagle_Yellowstone_National_Park.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:Bald_Eagle_Yellowstone_National_Park.ogg"
+ },
+ "Orel skalní": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cf/Golden_Eagle_%28Aquila_chrysaetos%29_%28W1CDR0001387_BD6%29.ogg/Golden_Eagle_%28Aquila_chrysaetos%29_%28W1CDR0001387_BD6%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Golden_Eagle_%28Aquila_chrysaetos%29_%28W1CDR0001387_BD6%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Golden_Eagle_%28Aquila_chrysaetos%29_%28W1CDR0001387_BD6%29.ogg",
+  "n": "Orel skalní",
+  "i": "🦅"
+ },
+ "Prase divoké": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/8a/Boar.Grwls%281%29.ogg/Boar.Grwls%281%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Boar.Grwls%281%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Boar.Grwls%281%29.ogg",
+  "n": "Divočák",
+  "i": "🐗"
+ },
+ "Prase domácí": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ac/Pig_grunt_-_Erdie.ogg/Pig_grunt_-_Erdie.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Pig_grunt_-_Erdie.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Pig_grunt_-_Erdie.ogg",
+  "n": "Prase",
+  "i": "🐷"
+ },
+ "Skřivan polní": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/96/Eurasian_Skylark_%28Alauda_arvensis%29_%28W1CDR0001421_BD2%29.ogg/Eurasian_Skylark_%28Alauda_arvensis%29_%28W1CDR0001421_BD2%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/9/96/Eurasian_Skylark_%28Alauda_arvensis%29_%28W1CDR0001421_BD2%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Eurasian_Skylark_%28Alauda_arvensis%29_%28W1CDR0001421_BD2%29.ogg",
+  "n": "Skřivan",
+  "i": "🐦"
+ },
+ "Slavík obecný": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/59/Common_Nightingale_%28Luscinia_megarhynchos%29_%28W1CDR0001376_BD18%29.ogg/Common_Nightingale_%28Luscinia_megarhynchos%29_%28W1CDR0001376_BD18%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/5/59/Common_Nightingale_%28Luscinia_megarhynchos%29_%28W1CDR0001376_BD18%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Common_Nightingale_%28Luscinia_megarhynchos%29_%28W1CDR0001376_BD18%29.ogg",
+  "n": "Slavík",
+  "i": "🐦"
  },
  "Slon indický": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/40/Elephant_voice_-_trumpeting.ogg/Elephant_voice_-_trumpeting.ogg.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/4/40/Elephant_voice_-_trumpeting.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg"
  },
+ "Sova pálená": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2b/Barn_Owl_%28Tyto_alba%29_%28W_TYTO_ALBA_R1_C16%29.ogg/Barn_Owl_%28Tyto_alba%29_%28W_TYTO_ALBA_R1_C16%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Barn_Owl_%28Tyto_alba%29_%28W_TYTO_ALBA_R1_C16%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Barn_Owl_%28Tyto_alba%29_%28W_TYTO_ALBA_R1_C16%29.ogg",
+  "n": "Sova pálená",
+  "i": "🦉"
+ },
+ "Straka obecná": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f6/Eurasian_Magpie_%28Pica_pica%29_%28W1CDR0001537_BD28%29.ogg/Eurasian_Magpie_%28Pica_pica%29_%28W1CDR0001537_BD28%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Eurasian_Magpie_%28Pica_pica%29_%28W1CDR0001537_BD28%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Eurasian_Magpie_%28Pica_pica%29_%28W1CDR0001537_BD28%29.ogg",
+  "n": "Straka",
+  "i": "🐦"
+ },
+ "Svišť": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/2006%2C_Murmeldjur_BHW_2006.ogg/2006%2C_Murmeldjur_BHW_2006.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/5/5c/2006%2C_Murmeldjur_BHW_2006.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:2006%2C_Murmeldjur_BHW_2006.ogg",
+  "n": "Svišť",
+  "i": "🐿️"
+ },
+ "Sýkora koňadra": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cd/Great_Tit_%28Parus_major%29_%28W1CDR0001393_BD1%29.ogg/Great_Tit_%28Parus_major%29_%28W1CDR0001393_BD1%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Great_Tit_%28Parus_major%29_%28W1CDR0001393_BD1%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Great_Tit_%28Parus_major%29_%28W1CDR0001393_BD1%29.ogg",
+  "n": "Sýkora",
+  "i": "🐦"
+ },
+ "Tetřev hlušec": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/31/Western_Capercaillie_%28Tetrao_urogallus%29_%28W1CDR0001418_BD47%29.ogg/Western_Capercaillie_%28Tetrao_urogallus%29_%28W1CDR0001418_BD47%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/3/31/Western_Capercaillie_%28Tetrao_urogallus%29_%28W1CDR0001418_BD47%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Western_Capercaillie_%28Tetrao_urogallus%29_%28W1CDR0001418_BD47%29.ogg",
+  "n": "Tetřev",
+  "i": "🐦"
+ },
+ "Velbloud": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b0/Cri_du_chameau.wav/Cri_du_chameau.wav.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Cri_du_chameau.wav",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Cri_du_chameau.wav",
+  "n": "Velbloud",
+  "i": "🐪"
+ },
+ "Vlaštovka obecná": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bc/Hirundo_rustica_-_Barn_Swallow_-_XC83449.ogg/Hirundo_rustica_-_Barn_Swallow_-_XC83449.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Hirundo_rustica_-_Barn_Swallow_-_XC83449.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Hirundo_rustica_-_Barn_Swallow_-_XC83449.ogg",
+  "n": "Vlaštovka",
+  "i": "🐦"
+ },
  "Vlk obecný": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/8/87/Wolf_howls.ogg/Wolf_howls.ogg.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/8/87/Wolf_howls.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg"
+ },
+ "Vrabec domácí": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/ba/House_Sparrows_%28Passer_domesticus%29_%28W1CDR0001537_BD13%29.ogg/House_Sparrows_%28Passer_domesticus%29_%28W1CDR0001537_BD13%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/b/ba/House_Sparrows_%28Passer_domesticus%29_%28W1CDR0001537_BD13%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:House_Sparrows_%28Passer_domesticus%29_%28W1CDR0001537_BD13%29.ogg",
+  "n": "Vrabec",
+  "i": "🐦"
+ },
+ "Včela medonosná": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/41/BioAcoustica_413-2_Apis_mellifera_524_.flac/BioAcoustica_413-2_Apis_mellifera_524_.flac.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/4/41/BioAcoustica_413-2_Apis_mellifera_524_.flac",
+  "stranka": "https://commons.wikimedia.org/wiki/File:BioAcoustica_413-2_Apis_mellifera_524_.flac",
+  "n": "Včela",
+  "i": "🐝"
  },
  "Čáp bílý": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/06/Klapperstorch.ogg/Klapperstorch.ogg.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/0/06/Klapperstorch.ogg",
   "stranka": "https://commons.wikimedia.org/wiki/File:Klapperstorch.ogg"
  },
+ "Šakal obecný": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1a/Jackal.ogg/Jackal.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Jackal.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Jackal.ogg",
+  "n": "Šakal",
+  "i": "🐺"
+ },
  "Šimpanz učenlivý": {
   "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/af/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga.mp3",
   "puvodni": "https://upload.wikimedia.org/wikipedia/commons/a/af/Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga",
   "stranka": "https://commons.wikimedia.org/wiki/File:Chimpanzee-Alarm-Call-Production-Meets-Key-Criteria-for-Intentionality-pone.0076674.s005.oga"
+ },
+ "Žirafa severní": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a8/Giraffe_Hum.oga/Giraffe_Hum.oga.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Giraffe_Hum.oga",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Giraffe_Hum.oga",
+  "n": "Žirafa",
+  "i": "🦒"
+ },
+ "Žluva hajní": {
+  "mp3": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/Pirol_N%C3%A4he_Dahme-Mark_%28Andreas_Plank%2C_21.05.2011%29.ogg/Pirol_N%C3%A4he_Dahme-Mark_%28Andreas_Plank%2C_21.05.2011%29.ogg.mp3",
+  "puvodni": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Pirol_N%C3%A4he_Dahme-Mark_%28Andreas_Plank%2C_21.05.2011%29.ogg",
+  "stranka": "https://commons.wikimedia.org/wiki/File:Pirol_N%C3%A4he_Dahme-Mark_%28Andreas_Plank%2C_21.05.2011%29.ogg",
+  "n": "Žluva",
+  "i": "🐦"
  }
 }
