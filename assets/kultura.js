@@ -1,13 +1,13 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=c3501237';
+import { h } from './dom.js?v=336eb670';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
 
 // Velikonoční neděle (gregoriánský kalendář, „anonymní“ algoritmus).
-function velikonoce(rok) {
+export function velikonoce(rok) {
   const a = rok % 19;
   const b = Math.floor(rok / 100);
   const c = rok % 100;

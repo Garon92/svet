@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=c3501237';
-import { mluv } from './hlas.js?v=c3501237';
-import { oslava, zvuk } from './efekty.js?v=c3501237';
+import { h } from './dom.js?v=336eb670';
+import { mluv } from './hlas.js?v=336eb670';
+import { oslava, zvuk } from './efekty.js?v=336eb670';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -157,6 +157,35 @@ export function otevriVtip() {
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni vtip-precist', onclick: () => mluv(v) }, '🔊 Přečíst vtip')), archiv);
   mluv(v);
   return v;
+}
+
+// ------------------------------------------------------------------ kolik dní zbývá? (E100)
+// Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
+export async function otevriOdpocet() {
+  const { velikonoce } = await import('./kultura.js?v=336eb670');
+  const dnes = new Date();
+  dnes.setHours(0, 0, 0, 0);
+  const dalsi = (mesic, den) => {
+    const x = new Date(dnes.getFullYear(), mesic - 1, den);
+    return x < dnes ? new Date(dnes.getFullYear() + 1, mesic - 1, den) : x;
+  };
+  const pondeli = (rok) => { const v = velikonoce(rok); return new Date(v.getFullYear(), v.getMonth(), v.getDate() + 1); };
+  const vel = pondeli(dnes.getFullYear()) < dnes ? pondeli(dnes.getFullYear() + 1) : pondeli(dnes.getFullYear());
+  const n = narozeniny();
+  const udalosti = [
+    ['🎅', 'Mikuláš', dalsi(12, 5)], ['🎄', 'Štědrý den', dalsi(12, 24)], ['🎆', 'Silvestr', dalsi(12, 31)], ['👑', 'Tři králové', dalsi(1, 6)],
+    ['🐣', 'Velikonoční pondělí', vel], ['🧹', 'Pálení čarodějnic', dalsi(4, 30)], ['🎈', 'Den dětí', dalsi(6, 1)], ['🌞', 'Letní prázdniny', dalsi(7, 1)],
+    ['🐴', 'Svatý Martin', dalsi(11, 11)], n ? ['🎂', 'Tvoje narozeniny', dalsi(n.mesic, n.den)] : null,
+  ].filter(Boolean).map(([ikona, nazev, datum]) => ({ ikona, nazev, datum, dni: Math.round((datum - dnes) / 864e5) })).sort((a, b) => a.dni - b.dni);
+  const kdy = (x) => (x === 0 ? 'dnes! 🎉' : x === 1 ? 'zítra' : `za ${x} ${x >= 2 && x <= 4 ? 'dny' : 'dní'}`);
+  okno('odpocet', '⏳ Kolik dní zbývá?', 'Do svátků, prázdnin a narozenin – od nejbližšího.',
+    h('ul', { class: 'odpocet-seznam' }, ...udalosti.map((u) => h('li', { class: u.dni === 0 ? 'dnes' : null },
+      h('span', { class: 'odpocet-ikona', 'aria-hidden': 'true' }, u.ikona),
+      h('span', {}, h('strong', {}, u.nazev), h('small', {}, u.datum.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long' }))),
+      h('b', { class: 'odpocet-dni' }, kdy(u.dni))))),
+    n ? null : h('p', { class: 'poznamka' }, 'Narozeniny jde zadat v Nastavení – pak tu bude i odpočet do nich.'));
+  mluv(`${udalosti[0].nazev} je ${kdy(udalosti[0].dni).replace(' 🎉', '')}.`);
+  return udalosti;
 }
 
 // ------------------------------------------------------------------ samolepky ze Školy

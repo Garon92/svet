@@ -360,6 +360,13 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
+.odpocet-seznam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.odpocet-seznam li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel-svetly); }
+.odpocet-seznam li.dnes { outline: 2px solid var(--zluta); }
+.odpocet-seznam strong, .odpocet-seznam small { display: block; }
+.odpocet-seznam small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
+.odpocet-ikona { font-size: 28px; text-align: center; }
+.odpocet-dni { font-size: calc(15px * var(--pismo)); white-space: nowrap; }
 .kviz-hned { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
 .kviz-hned small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
 .kviz-tyden { margin: 10px 0 4px; }

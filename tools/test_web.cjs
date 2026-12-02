@@ -4210,6 +4210,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { tecky: d.querySelectorAll('svg circle').length, radky: d.querySelectorAll('.doplnit li').length, nadpis: d.querySelector('h1').textContent };
       });
       ocekavej(krajeMesta.tecky === 13 && krajeMesta.radky === 13 && /krajská města/.test(krajeMesta.nadpis), `kraje s krajskými městy k tisku (${JSON.stringify(krajeMesta)})`);
+      // Odpočet: seřazený od nejbližšího, Štědrý den je v něm a nikdy v minulosti.
+      const odpocet = await page.evaluate(async () => {
+        await window.globus.akce.odpocet();
+        const u = window.globus.posledniOdpocet || [];
+        const r = { pocet: u.length, serazeno: u.every((x, i) => i === 0 || u[i - 1].dni <= x.dni), vanoce: u.some((x) => x.nazev === 'Štědrý den' && x.dni >= 0 && x.dni <= 365),
+          okno: !!document.querySelector('dialog#odpocet[open] .odpocet-seznam li') };
+        document.getElementById('odpocet')?.close();
+        return r;
+      });
+      ocekavej(odpocet.pocet >= 9 && odpocet.serazeno && odpocet.vanoce && odpocet.okno, `odpočet do svátků (${JSON.stringify(odpocet)})`);
       // Pověst v kartě hradu (Trosky – Panna a Baba).
       await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
