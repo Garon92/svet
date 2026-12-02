@@ -570,6 +570,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Data:** okresy doplněné u obcí, které je ve Wikidatech neměly, a test, který hlídá data Česka.
 - **Pro celou rodinu:** Kolo úkolů (roztočit a splnit zeměpisný úkol), v rodinném kvízu 👶 ×2 – mladší hráč dostane
   dvojnásobek bodů, a tematická mapa Kde už je zítra? (na Silvestra ukáže, kde už slaví Nový rok).
+- **Další vrstvy:** Dobroty z Česka (tvarůžky, pardubický perník, štramberské uši, hořické trubičky…) a Odkud je moje
+  snídaně? (kde roste nejvíc kakaa, kávy, banánů, čaje, vanilky…).
+- **Karty:** znaky 200 největších obcí, tipy na výlet v kartě Můj domov (muzea pro děti, jeskyně, rozhledny), neutrální
+  poznámky u sporných území a poznámky k hlavním městům (Palau, Indonésie, Egypt).
+- **Spolehlivost:** po otočení iPadu zůstane karta na stejném místě textu, nefunkční rádia se pamatují týden, 33 opravených
+  odkazů na Wikipedii a nástroj `tools/kontrola_wiki.py`, který ověří všechny odkazy.
 
 ## Mapy ke stažení
 
