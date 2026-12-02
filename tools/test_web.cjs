@@ -5479,6 +5479,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { summary: d.querySelector('summary').textContent, tlacitek: d.querySelectorAll('.stitek').length };
       });
       ocekavej(/Památky UNESCO \((\d+)\)/.test(unescoFra.summary) && unescoFra.tlacitek >= 40, `karta Francie: památky UNESCO (${JSON.stringify(unescoFra)})`);
+      // Hudební nástroj v kartě státu (G005): Francie žádný nemá, Indie sitár.
+      const nastrojIndie = await page.evaluate(async () => {
+        window.globus.ukazStat('IND');
+        for (let i = 0; i < 60 && !/Sitár/.test(document.querySelector('#info:not([hidden]) .karta-nastroj')?.textContent || ''); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const t = document.querySelector('#info:not([hidden]) .karta-nastroj')?.textContent || '';
+        window.globus.ukazStat('FRA');
+        return t;
+      });
+      ocekavej(/Sitár/.test(nastrojIndie), `karta Indie: hudební nástroj (${nastrojIndie})`);
+      await cekejNa(page, 'karta Francie znovu', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);
       await page.evaluate(() => document.querySelector('#info .karta-stavba button').click());
       await cekejNa(page, 'karta Eiffelovy věže', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Slavná stavba'
         && /Eiffelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
