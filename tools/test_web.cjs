@@ -3871,7 +3871,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }
         for (const [k, sada] of Object.entries(sady2.SADY2)) for (const b of sada.body) { bod(b[1], `sada ${k}`); if (!b[0] || !b[3]) chyby.push(`sada ${k}: bod bez textu`); }
         for (const p of slovnicek.POJMY) if (p[4]) bod(p[4], `pojem ${p[0]}`);
-        for (const [, , stat] of zabava.HADANKY) if (stat && !info[stat]) chyby.push(`hádanka: neznámý stát ${stat}`);
+        for (const [q, , stat] of [...zabava.HADANKY, ...zabava.HADANKY_LEHKE, ...zabava.HADANKY_TEZKE]) {
+          if (stat && !info[stat]) chyby.push(`hádanka: neznámý stát ${stat}`);
+          if (!/\?$/.test(q)) chyby.push(`hádanka bez otazníku: ${q}`);
+        }
         for (const [, b] of zabava.SNIMKY) bod(b, 'satelitní snímek dne');
         for (const b of zabava.POKLADY) bod(b, 'poklad');
         if (zabava.POKLADY.length !== zabava.NAPOVEDY_POKLADU.length) chyby.push('poklady a nápovědy nesedí');
@@ -5397,6 +5400,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { otazka: document.querySelector('#hadanka .hadanka-otazka').textContent, odpoved: document.querySelector('#hadanka .hadanka-odpoved:not([hidden])')?.textContent };
       });
       ocekavej(/\?$/.test(hadanka.otazka) && /👉/.test(hadanka.odpoved || ''), `hádanka dne (${JSON.stringify(hadanka)})`);
+      // Hádanka podle obtížnosti (E058): přepnutí na „Pro malé“ ukáže lehkou hádanku z jiné sady.
+      const lehka = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const z = await import(`/assets/zabava.js?v=${v}`);
+        document.querySelector('#hadanka .hadanka-obtiznost [data-obtiznost="lehke"]')?.click();
+        const q = document.querySelector('#hadanka .hadanka-otazka')?.textContent;
+        return { q, lehka: z.HADANKY_LEHKE.some(([x]) => x === q), vybrano: document.querySelector('#hadanka [data-obtiznost="lehke"]')?.getAttribute('aria-checked') };
+      });
+      ocekavej(lehka.lehka && lehka.vybrano === 'true', `hádanka pro malé (${JSON.stringify(lehka)})`);
       const archiv = await page.evaluate(() => {
         const li = [...document.querySelectorAll('#hadanka .hadanka-archiv li')];
         li[0]?.querySelector('button')?.click();

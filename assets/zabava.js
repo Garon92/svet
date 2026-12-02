@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=10d4d117';
-import { mluv } from './hlas.js?v=10d4d117';
-import { oslava, zvuk } from './efekty.js?v=10d4d117';
+import { h } from './dom.js?v=edbfc941';
+import { mluv } from './hlas.js?v=edbfc941';
+import { oslava, zvuk } from './efekty.js?v=edbfc941';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -37,26 +37,63 @@ export const HADANKY = [
   ['Mám tulipány a větrné mlýny. Kdo jsem?', 'Nizozemsko', 'NLD'], ['Jsem poloostrov s flamencem a paellou. Kdo jsem?', 'Španělsko', 'ESP'],
   ['Mám tacos a sopku Popocatépetl. Kdo jsem?', 'Mexiko', 'MEX'], ['Jsem modrá planeta a žiješ na mně. Kdo jsem?', 'Země', null],
 ];
-export const hadankaDne = (d = new Date()) => HADANKY[denCislo(d) % HADANKY.length];
-export function otevriHadanku(api) {
-  const [q, a, stat] = hadankaDne();
+// Lehčí hádanky pro malé (5–7 let) a těžší pro starší (11+, E058).
+export const HADANKY_LEHKE = [
+  ['Jsem velké a modré, plavou ve mně ryby i velryby. Co jsem?', 'moře', null], ['Jsem bílý a studený a v zimě se snáším z nebe. Co jsem?', 'sníh', null],
+  ['Skáču, mám kapsu na břiše a bydlím v Austrálii. Kdo jsem?', 'klokan', 'AUS'], ['Jsem nejvyšší hora v Česku. Jak se jmenuji?', 'Sněžka', 'CZE'],
+  ['Ve dne svítím na obloze a hřeji. Co jsem?', 'Slunce', null], ['Jsem černobílý medvěd a jím bambus. Kdo jsem?', 'panda', 'CHN'],
+  ['Teču Prahou a jsem nejdelší řeka v Česku. Kdo jsem?', 'Vltava', 'CZE'], ['Mám nejdelší krk ze všech zvířat a žiju v Africe. Kdo jsem?', 'žirafa', null],
+  ['Jsem kulatá jako míč a ty na mně bydlíš. Co jsem?', 'Země', null], ['Jsem písečná, horká a skoro v ní neprší. Co jsem?', 'poušť', null],
+  ['Stojím v Paříži, jsem ze železa a jsem moc vysoká. Co jsem?', 'Eiffelova věž', 'FRA'], ['Jsem bílý, žiju na ledu a lovím tuleně. Kdo jsem?', 'lední medvěd', null],
+  ['V noci svítím na obloze a měním tvar – někdy jsem kulatý a někdy jako rohlík. Kdo jsem?', 'Měsíc', null],
+  ['Všude kolem mě je voda. Co jsem?', 'ostrov', null], ['Jsem hlavní město Česka. Jak se jmenuji?', 'Praha', 'CZE'],
+  ['Jsem malý a bodlinatý a v zimě spím. Kdo jsem?', 'ježek', null],
+];
+export const HADANKY_TEZKE = [
+  ['Uvnitř mě leží celý jiný stát. Jaké město jsem?', 'Řím (uvnitř je Vatikán)', 'VAT'],
+  ['Jsem jediný stát, který leží na severní i jižní a zároveň na východní i západní polokouli. Kdo jsem?', 'Kiribati', 'KIR'],
+  ['Mám 11 časových pásem. Kdo jsem?', 'Rusko', 'RUS'], ['Jsem nejsevernější hlavní město světa. Kdo jsem?', 'Reykjavík', 'ISL'],
+  ['Jsem nejvýše položené sídlo vlády na světě – skoro 3 700 m nad mořem. Kdo jsem?', 'La Paz v Bolívii', 'BOL'],
+  ['Neumím nikoho utopit a ležím přes 400 m pod hladinou oceánu. Co jsem?', 'Mrtvé moře', 'ISR'],
+  ['Nemám armádu, platí se u mě švýcarským frankem a sousedím jen se Švýcarskem a Rakouskem. Kdo jsem?', 'Lichtenštejnsko', 'LIE'],
+  ['Jsem řeka, která teče dvakrát přes rovník. Kdo jsem?', 'Kongo', 'COD'], ['Jsem nejdelší pohoří na souši a táhnu se celou Jižní Amerikou. Kdo jsem?', 'Andy', 'CHL'],
+  ['Jsem největší sladkovodní jezero světa podle plochy. Kdo jsem?', 'Hořejší jezero', 'USA'],
+  ['Měřím na délku přes 4 000 km, ale široký jsem v průměru jen asi 180 km. Kdo jsem?', 'Chile', 'CHL'],
+  ['Moje hlavní město se jmenuje stejně jako já a leží na ostrově na jihu Malajského poloostrova. Kdo jsem?', 'Singapur', 'SGP'],
+  ['Jsem jediný světadíl, kde nikdo natrvalo nebydlí. Kdo jsem?', 'Antarktida', null],
+  ['Jsem úzký průliv mezi Evropou a Afrikou. Jak se jmenuji?', 'Gibraltarský průliv', 'ESP'],
+  ['Jsem nejvyšší vodopád světa – voda ze mě letí dolů skoro kilometr. Kdo jsem?', 'Angelův vodopád', 'VEN'],
+];
+// Obtížnost: 'lehke' (5–7 let), 'stredni', 'tezke' (11+) – podle věku z nastavení, v okně jde přepnout.
+const SADY_HADANEK = { lehke: HADANKY_LEHKE, stredni: HADANKY, tezke: HADANKY_TEZKE };
+export const obtiznostHadanky = (vek) => (vek === '5-7' ? 'lehke' : vek === '11+' ? 'tezke' : 'stredni');
+export const hadankaDne = (d = new Date(), obtiznost = 'stredni') => {
+  const sada = SADY_HADANEK[obtiznost] || HADANKY;
+  return sada[denCislo(d) % sada.length];
+};
+export function otevriHadanku(api, obtiznost = obtiznostHadanky(api.vek?.())) {
+  const [q, a, stat] = hadankaDne(new Date(), obtiznost);
   const odpoved = h('p', { class: 'hadanka-odpoved', hidden: true }, `👉 ${a}`);
-  okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', h('p', { class: 'hadanka-otazka' }, q), odpoved,
+  const volba = h('div', { class: 'kviz-volby hadanka-obtiznost', role: 'radiogroup', 'aria-label': 'Jak těžká hádanka' },
+    ...[['lehke', '🐣 Pro malé'], ['stredni', '🧒 Střední'], ['tezke', '🧠 Těžší']].map(([k, popis]) => h('button', {
+      type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(k === obtiznost), 'data-obtiznost': k, onclick: () => otevriHadanku(api, k),
+    }, popis)));
+  okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', volba, h('p', { class: 'hadanka-otazka' }, q), odpoved,
     h('div', { class: 'kviz-tlacitka' },
       h('button', { type: 'button', class: 'tlacitko-start', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, '👀 Ukaž odpověď'),
       stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { document.getElementById('hadanka').close(); api.ukazStat?.(stat); } }, '🌍 Ukaž na glóbu') : null),
-    archivHadanek());
+    archivHadanek(6, obtiznost));
   mluv(q);
 }
 // Hádanky z minulých dní (týden zpátky) – kdo nějakou propásl, může si ji zahrát.
-function archivHadanek(dni = 6) {
+function archivHadanek(dni = 6, obtiznost = 'stredni') {
   const dnes = new Date();
   const den = (i) => new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i);
   const nazevDne = (d, i) => (i === 1 ? 'včera' : i === 2 ? 'předevčírem' : d.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' }));
   return h('details', { class: 'hadanka-archiv' }, h('summary', {}, '📅 Hádanky z minulých dní'),
     h('ul', {}, ...Array.from({ length: dni }, (_, k) => k + 1).map((i) => {
       const d = den(i);
-      const [q, a] = hadankaDne(d);
+      const [q, a] = hadankaDne(d, obtiznost);
       const odpoved = h('span', { class: 'hadanka-odpoved', hidden: true }, ` 👉 ${a}`);
       return h('li', {}, h('small', {}, `${nazevDne(d, i)}: `), q, ' ',
         h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, 'Ukaž'), odpoved);
