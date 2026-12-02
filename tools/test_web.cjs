@@ -4710,6 +4710,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.evaluate((i) => document.querySelector(`#${i} .zavrit`).click(), id);
         await cekejNa(page, `dialog ${id} zavře křížek`, (i) => !document.getElementById(i)?.open, id, 5_000);
       }
+      // Pravítko pro čtení: po zapnutí jde pruh za ukazatelem, po vypnutí zmizí.
+      const pravitko = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/pristupnost.js?v=${v}`);
+        m.nastav('pravitko', true);
+        document.dispatchEvent(new PointerEvent('pointermove', { clientX: 100, clientY: 300, bubbles: true }));
+        const pruh = document.querySelector('.pravitko-cteni');
+        const r = { je: !!pruh, posun: pruh?.style.transform };
+        m.nastav('pravitko', false);
+        r.pryc = !document.querySelector('.pravitko-cteni');
+        return r;
+      });
+      ocekavej(pravitko.je && pravitko.posun === 'translateY(278px)' && pravitko.pryc, `pravítko pro čtení (${JSON.stringify(pravitko)})`);
       // Přístupné názvy (C042): každé tlačítko a odkaz má název (text, aria-label nebo title) – v Objevuj, pasu, nápovědě i kartě.
       {
         const bezNazvu = () => page.evaluate(() => {

@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=16d80ca7';
+import { h } from './dom.js?v=97bfaf34';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -18,6 +18,7 @@ export const VOLBY = {
   sipky: '⬆️ Tlačítka pro posun glóbu (bez tahání prstem)',
   bezGest: '✋ Bez náhodného otáčení a přibližování dvojím ťuknutím',
   slabiky: '✂️ Text v kartách po slabikách (pro začínající čtenáře)',
+  pravitko: '📏 Pravítko pro čtení (světlý pruh jde za prstem a drží řádek)',
 };
 export function nastaveni() { try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; } }
 export function nastav(klic, zap) {
@@ -38,6 +39,24 @@ export function pouzij(d = nastaveni()) {
   if (v) document.documentElement.style.setProperty('--pismo', String(v));
 }
 window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (nastaveni().podleSystemu) pouzij(); });
+
+// Pravítko pro čtení (C029, dyslexie): světlý vodorovný pruh jde za prstem nebo myší a pomáhá udržet řádek.
+{
+  let pruh = null;
+  const pohyb = (e) => {
+    if (!document.body.classList.contains('p-pravitko')) return;
+    if (!pruh) {
+      pruh = h('div', { class: 'pravitko-cteni', 'aria-hidden': 'true' });
+      document.body.append(pruh);
+    }
+    pruh.style.transform = `translateY(${Math.round(e.clientY - 22)}px)`;
+  };
+  document.addEventListener('pointermove', pohyb, { passive: true });
+  document.addEventListener('pointerdown', pohyb, { passive: true });
+  document.addEventListener('globus-pristupnost', () => {
+    if (!document.body.classList.contains('p-pravitko')) { pruh?.remove(); pruh = null; }
+  });
+}
 window.matchMedia?.('(prefers-contrast: more)').addEventListener?.('change', () => pouzij());
 
 // ------------------------------------------------------------------ fokus po zavření okna (B067)
