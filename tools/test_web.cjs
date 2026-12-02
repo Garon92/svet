@@ -4479,6 +4479,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { karty: d.querySelectorAll('.karta').length, pole: d.querySelectorAll('.karta .pole img').length, seznam: d.querySelectorAll('.vyvolavac li').length };
       });
       ocekavej(bingoTisk.karty === 6 && bingoTisk.pole === 96 && bingoTisk.seznam === 30, `bingo k tisku (${JSON.stringify(bingoTisk)})`);
+      // Řeky Česka k popisu: 12 řek s čísly, 12 řádků, banka slov i řešení.
+      const rekyTisk = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const [kraje, reky] = await Promise.all(['cesko_kraje', 'cesko_reky'].map(async (f) => (await fetch(`data/${f}.json?v=${v}`)).json()));
+        const d = new DOMParser().parseFromString(m.htmlRek(kraje.features, reky.features), 'text/html');
+        return { reky: d.querySelectorAll('svg path[stroke="#1c7ed6"]').length, cisla: d.querySelectorAll('svg circle').length, radky: d.querySelectorAll('ol li').length,
+          banka: /Vltava/.test(d.querySelector('.banka')?.textContent || ''), reseni: /1\. Labe/.test(d.querySelector('.reseni')?.textContent || '') };
+      });
+      ocekavej(rekyTisk.reky === 12 && rekyTisk.cisla === 12 && rekyTisk.radky === 12 && rekyTisk.banka && rekyTisk.reseni, `řeky Česka k popisu (${JSON.stringify(rekyTisk)})`);
       // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.
       const prochazka = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

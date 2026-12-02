@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=4c674855';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4c674855';
+import { h } from './dom.js?v=3c86807a';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3c86807a';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -257,6 +257,7 @@ export const OBJEVUJ = [
       ['🖨️', 'Tisk a mapy', 'Slepé mapy, pracovní listy a hotové mapy k tisku.', 'tisk'],
       ['🖍️', 'Kraje Česka k vybarvení', 'Slepá mapa krajů s úkoly na tisk.', 'tiskKraju'],
       ['🏙️', 'Krajská města k doplnění', 'Slepá mapa krajů s tečkami krajských měst – doplň jejich jména (tisk).', 'tiskKrajuMesta'],
+      ['🌊', 'Řeky Česka k popisu', 'Slepá mapa s dvanácti očíslovanými řekami – napiš jejich jména (tisk, s nápovědou).', 'tiskRek'],
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
       ['🧳', 'Kde jsme byli', 'Státy, kde jsi byl/a, se obarví – podle deníku.', 'navstivene'],
       ['🧠', 'Co už umím', 'Státy se obarví podle kvízů: zeleně umím, žlutě se učím, červeně si pletu.', 'znalosti'],

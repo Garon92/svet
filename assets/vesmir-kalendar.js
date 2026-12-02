@@ -1,8 +1,8 @@
 // Vesmírný kalendář na rok dopředu: meteorické roje, zatmění Slunce a Měsíce, rovnodennosti a slunovraty,
 // kdy jsou Mars, Jupiter a Saturn nejlépe vidět (opozice) – spočítané v zařízení (astronomy-engine) –
 // a nejbližší starty raket (Launch Library 2, jen když je internet; výsledek si pamatuje hodinu).
-import { h } from './dom.js?v=4c674855';
-import { nactiAstronomy } from './nebe.js?v=4c674855';
+import { h } from './dom.js?v=3c86807a';
+import { nactiAstronomy } from './nebe.js?v=3c86807a';
 
 const ROJE = [[0, 3, 'Kvadrantidy', 'až 100 meteorů za hodinu, ale je zima'], [3, 22, 'Lyridy', 'asi 20 meteorů za hodinu'],
   [4, 6, 'Éta Akvaridy', 'prach z Halleyovy komety, lépe vidět na jihu'], [7, 12, 'Perseidy', 'nejoblíbenější roj – teplé letní noci a až 100 meteorů za hodinu'],
