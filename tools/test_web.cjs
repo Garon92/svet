@@ -4023,7 +4023,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           more: m.otazkyMore(info, new Set(['CZE', 'CHE', 'AUT', 'SVK', 'HUN', 'MNG', 'BOL', 'NPL']), new Set(['KAZ'])),
         pravopis: m.otazkyPravopis(), pridavna: m.otazkyPridavna(), anglicky: m.otazkyAnglicky(),
         sousedeCeska: m.otazkySousedeCeska(info), spz: m.otazkySpz(), horyPohori: m.otazkyHoryPohori(), podobneVlajky: m.otazkyPodobneVlajky(info),
-        teplo: m.otazkyTeplo(info, (await (await fetch(`data/podnebi.json?v=${v}`)).json()).mesta) };
+        teplo: m.otazkyTeplo(info, (await (await fetch(`data/podnebi.json?v=${v}`)).json()).mesta),
+        denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);
@@ -4032,6 +4033,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Výška Slunce: v poledne UTC na rovníku v nultém poledníku v březnu skoro 90°, o půlnoci pod obzorem.
+      const slunce = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        return [m.vyskaSlunce([0, 0], new Date(Date.UTC(2026, 2, 21, 12))), m.vyskaSlunce([0, 0], new Date(Date.UTC(2026, 2, 21, 0)))];
+      });
+      ocekavej(slunce[0] > 85 && slunce[1] < -85, `výška Slunce (${slunce.map((x) => Math.round(x)).join(', ')})`);
       // Čtení času nahlas: „15:30“ jako hodiny a minuty; poměr měřítka a skóre zůstanou.
       const casy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

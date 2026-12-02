@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=cc127bb4';
-import { mluv, sHlasem } from './hlas.js?v=cc127bb4';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=cc127bb4';
-import { oslava, zvuk } from './efekty.js?v=cc127bb4';
+import { h } from './dom.js?v=e4b452c7';
+import { mluv, sHlasem } from './hlas.js?v=e4b452c7';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e4b452c7';
+import { oslava, zvuk } from './efekty.js?v=e4b452c7';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -382,6 +382,7 @@ export const RYCHLE_KVIZY = {
   horyPohori: ['⛰️ Ve kterém pohoří je…?', () => otazkyHoryPohori()],
   podobneVlajky: ['🏳️ Rozlišuj podobné vlajky', (d) => otazkyPodobneVlajky(d.info)],
   teplo: ['🌡️ Kde je tepleji?', (d) => otazkyTeplo(d.info, d.podnebi)],
+  denNoc: ['🌗 Den, nebo noc – právě teď?', (d) => otazkyDenNoc(d.info, d.mesta)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -550,6 +551,32 @@ export function otazkyTeplo(info, podnebi, n = 9) {
     }
   }
   return out;
+}
+
+// ------------------------------------------------------------------ Den, nebo noc? (D034) – právě teď v hlavních městech
+// Výška Slunce nad obzorem (ve stupních) – přibližně z deklinace a hodinového úhlu (na kvíz stačí; bez rovnice času).
+export function vyskaSlunce([lon, lat], t = new Date()) {
+  const RAD = Math.PI / 180;
+  const den = (Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()) - Date.UTC(t.getUTCFullYear(), 0, 0)) / 864e5;
+  const dekl = 23.44 * Math.sin((2 * Math.PI * (den - 81)) / 365) * RAD;
+  const H = ((t.getUTCHours() + t.getUTCMinutes() / 60 - 12) * 15 + lon) * RAD;
+  return Math.asin(Math.sin(lat * RAD) * Math.sin(dekl) + Math.cos(lat * RAD) * Math.cos(dekl) * Math.cos(H)) / RAD;
+}
+export function otazkyDenNoc(info, mesta, n = 8, t = new Date()) {
+  // Jen města daleko od soumraku (Slunce aspoň 8° nad obzorem, nebo pod ním) – ať je odpověď jasná.
+  const hl = (mesta?.features || []).filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat)
+    .map((f) => ({ f, h: vyskaSlunce(f.geometry.coordinates, t) })).filter((x) => Math.abs(x.h) > 8);
+  const den = zamichej(hl.filter((x) => x.h > 0)).slice(0, Math.ceil(n / 2));
+  const noc = zamichej(hl.filter((x) => x.h < 0)).slice(0, n - den.length);
+  return zamichej([...den, ...noc]).map(({ f, h: v }) => {
+    const s = info[f.properties.id];
+    let cas = '';
+    try { cas = s.tz ? t.toLocaleTimeString('cs-CZ', { timeZone: s.tz, hour: '2-digit', minute: '2-digit' }) : ''; } catch { cas = ''; }
+    return {
+      q: `Je teď ve městě ${f.properties.name} (${s.name}) den, nebo noc?`, a: v > 0 ? '☀️ Den' : '🌙 Noc', moznosti: ['☀️ Den', '🌙 Noc'], stat: s,
+      vysvetleni: `${v > 0 ? `Slunce je tam teď asi ${Math.round(v)}° nad obzorem` : 'Slunce je tam teď pod obzorem'}${cas ? ` – místní čas je ${cas}` : ''}.`,
+    };
+  });
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
