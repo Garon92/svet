@@ -4651,6 +4651,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'odměna v pasu', () => /výlet do ZOO/.test(document.querySelector('#pas .odmena-radek')?.textContent || ''));
       const odmena = await page.evaluate(() => ({ ikona: document.querySelector('#pas .odmena-radek')?.textContent.startsWith('🍦'), pruh: document.querySelector('#pas .odmena-radek progress')?.max }));
       ocekavej(odmena.ikona && odmena.pruh === 99, `odměna s obrázkem a ukazatelem (${JSON.stringify(odmena)})`);
+      // Co dál procvičit (J064): u tématu i konkrétní položky – podle klíče chyby (FRA → Francie, zv:Lev → Lev).
+      const chybyCo = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/rodice2.js?v=${v}`);
+        const info = { FRA: { name: 'Francie' } };
+        return [m.nazevChyby('FRA', info), m.nazevChyby('mf:FRA', info), m.nazevChyby('zv:Lev', info), m.nazevChyby('u:345rev', info)].join('|');
+      });
+      ocekavej(chybyCo === 'Francie|Francie|Lev|', `co dál procvičit: názvy chyb (${chybyCo})`);
       // Zámek internetových služeb jednotlivě (J006): jen Wikipedie → bez článků, rádia zůstanou; celý internet skryje i rádia.
       const sluzby = await page.evaluate(async () => {
         const z = window.__m;

@@ -1,11 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=d83dd1b3';
-import { mluv } from './hlas.js?v=d83dd1b3';
-import { oslava, zvuk } from './efekty.js?v=d83dd1b3';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=d83dd1b3';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=d83dd1b3';
+import { h } from './dom.js?v=e12eadbb';
+import { mluv } from './hlas.js?v=e12eadbb';
+import { oslava, zvuk } from './efekty.js?v=e12eadbb';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=e12eadbb';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=e12eadbb';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -191,16 +191,28 @@ export function radekOdmeny(pocetOdznaku) {
 
 // ------------------------------------------------------------------ doporučení podle chyb a oblíbené činnosti
 // dlazdice: [klíč, název, ikona, pro předškoláky] z Objevuj; spust(klíč) otevře dlaždici (J004).
-export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false }) {
+// Název položky kvízu z klíče chyby (J064): „FRA“ nebo „mf:FRA“ → stát, „zv:Lev“ → Lev; čísla (id památek) se vynechají.
+export function nazevChyby(klic, info = {}) {
+  const posledni = String(klic).split(':').pop();
+  if (/^[A-Z]{3}$/.test(posledni)) return info[posledni]?.name || null;
+  return /\d/.test(posledni) || !posledni ? null : posledni;
+}
+export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false, info = {} }) {
   const chyby = cti('globus-kviz-chyby', {});
+  // U tématu i to, v čem se dítě plete nejčastěji (nejvýš 4 položky).
+  const nejcasteji = (t) => Object.entries(chyby[t] || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => [nazevChyby(k, info), n]).filter(([x]) => x).slice(0, 4);
   const souhrn = Object.entries(chyby).map(([t, d]) => [t, Object.values(d).reduce((s, x) => s + x, 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const a = aktivita();
   const akce = {};
   for (const den of Object.values(a)) for (const [k, v] of Object.entries(den)) if (k.startsWith('akce:')) akce[k.slice(5)] = (akce[k.slice(5)] || 0) + v;
   const oblibene = Object.entries(akce).sort((x, y) => y[1] - x[1]).slice(0, 5);
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💡 Co dál procvičit'),
-    souhrn.length ? h('ul', { class: 'tyden-cisla' }, ...souhrn.map(([t, n]) => h('li', {}, `${temata[t]?.nazev || t}: ${n}× chyba `,
-      h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit')))) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
+    souhrn.length ? h('ul', { class: 'tyden-cisla' }, ...souhrn.map(([t, n]) => {
+      const co = nejcasteji(t);
+      return h('li', {}, `${temata[t]?.nazev || t}: ${n}× chyba `,
+        co.length ? h('small', { class: 'rodice-chyby-co' }, `(${co.map(([x, m]) => `${x}${m > 1 ? ` ${m}×` : ''}`).join(', ')}) `) : null,
+        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit'));
+    })) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
     oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null,
     tipyNevyzkousene(dlazdice, akce, spust, pro5az7));
 }
