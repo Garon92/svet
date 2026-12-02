@@ -5474,6 +5474,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           ohyb: d.querySelectorAll('line.ohyb').length, nazvy: ['Evropa', 'Asie', 'Afrika', 'Severní', 'Jižní Amerika', 'Austrálie'].every((n) => text.includes(n)),
           akce: typeof window.globus.akce.tiskKostky };
       });
+      // Plakát Sluneční soustava (J039): osm planet v pořadí od Slunce, Saturn s prstencem, fakt u každé planety.
+      const plakat = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlPlakatuSoustavy(), 'text/html');
+        return { planety: [...d.querySelectorAll('.planeta .nazev')].map((x) => x.textContent).join(','), prstenec: d.querySelectorAll('.planeta ellipse').length,
+          fakta: d.querySelectorAll('li').length, akce: typeof window.globus.akce.tiskPlakatuSoustavy };
+      });
+      ocekavej(plakat.planety === 'Merkur,Venuše,Země,Mars,Jupiter,Saturn,Uran,Neptun' && plakat.prstenec === 1 && plakat.fakta === 8 && plakat.akce === 'function',
+        `plakát Sluneční soustava (${JSON.stringify(plakat)})`);
       ocekavej(kostka.steny === 6 && kostka.chlopne === 7 && kostka.rez === 7 && kostka.ohyb === 12 && kostka.nazvy && kostka.akce === 'function',
         `kostka se světadíly (${JSON.stringify(kostka)})`);
       // Zeměpisná procházka: deset úkolů se čtverečkem na odškrtnutí.

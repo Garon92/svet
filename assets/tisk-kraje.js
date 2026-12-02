@@ -366,6 +366,48 @@ h1{font-size:22px;margin:0 0 2mm}.sit{display:block;margin:0 auto}.rez{stroke:#1
 <p style="font-size:11px;color:#777">Glóbus – atlas světa česky</p></body></html>`;
 }
 
+// Plakát Sluneční soustava (J039): osm planet od Slunce, velikost kroužku podle odmocniny skutečné velikosti
+// (jinak by Merkur byl tečka a Jupiter se nevešel). Bez počtů měsíců – ty se s novými objevy mění.
+const PLANETY_PLAKAT = [
+  ['Merkur', 2440, '#b5a49a', 'Je nejblíž Slunci. Rok na něm trvá jen 88 dní.'],
+  ['Venuše', 6052, '#e8c27a', 'Nejteplejší planeta – 464 °C. Den je na ní delší než rok.'],
+  ['Země', 6371, '#4c8bf5', 'Náš domov. Jediná planeta, o které víme, že na ní je život.'],
+  ['Mars', 3390, '#d0623d', 'Rudá planeta. Je na ní nejvyšší sopka – Olympus Mons.'],
+  ['Jupiter', 69911, '#d9a36f', 'Největší planeta. Velká rudá skvrna je bouře větší než Země.'],
+  ['Saturn', 58232, '#e3cf8f', 'Má nádherné prstence z ledu a kamení.'],
+  ['Uran', 25362, '#8fd3e0', 'Obíhá Slunce vleže na boku.'],
+  ['Neptun', 24622, '#4f6fd8', 'Nejdál od Slunce. Fouká na něm nejsilnější vítr – přes 2 000 km/h.'],
+];
+export function htmlPlakatuSoustavy() {
+  const max = Math.sqrt(69911);
+  let x = 70;
+  const kruhy = [];
+  for (const [nazev, r, barva, fakt] of PLANETY_PLAKAT) {
+    const polomer = Math.max(7, (Math.sqrt(r) / max) * 58);
+    // Místo pro popisek pod malou planetou (aspoň 32 px na každou stranu) a pro prstenec Saturnu.
+    const sirka = nazev === 'Saturn' ? polomer * 1.8 : Math.max(polomer, 32);
+    const cx = x + sirka;
+    kruhy.push(`<g class="planeta"><circle cx="${cx.toFixed(1)}" cy="130" r="${polomer.toFixed(1)}" fill="${barva}" stroke="#333" stroke-width="0.8"/>`
+      + (nazev === 'Saturn' ? `<ellipse cx="${cx.toFixed(1)}" cy="130" rx="${(polomer * 1.8).toFixed(1)}" ry="${(polomer * 0.45).toFixed(1)}" fill="none" stroke="#a98d4f" stroke-width="3"/>` : '')
+      + `<text x="${cx.toFixed(1)}" y="${(130 + polomer + 18).toFixed(1)}" class="nazev">${esc(nazev)}</text></g>`);
+    x = cx + sirka + 14;
+  }
+  const fakta = PLANETY_PLAKAT.map(([nazev, , barva, fakt]) => `<li><span class="tecka" style="background:${barva}"></span><b>${esc(nazev)}</b> – ${esc(fakt)}</li>`).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Sluneční soustava – plakát</title><style>
+@page{size:A4 landscape;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:28px;margin:0 0 2mm}.uvod{margin:0 0 3mm;color:#444}.soustava{display:block;width:100%;height:auto}
+.nazev{font-size:13px;font-weight:700;text-anchor:middle}ul{columns:2;column-gap:10mm;margin:3mm 0 0;padding:0;list-style:none;font-size:13px;line-height:1.5}
+li{break-inside:avoid;margin-bottom:1.5mm}.tecka{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #555}
+.pata{font-size:11px;color:#777;margin-top:3mm}</style></head><body>
+<h1>☀️ Sluneční soustava</h1>
+<p class="uvod">Osm planet obíhá kolem Slunce. Kroužky ukazují, která planeta je větší a která menší. Vzdálenosti jsou ale obrovské: kdyby byla Země kulička velká 1 cm, Slunce by měřilo přes metr a stálo by 117 metrů daleko – a Neptun by byl až 3,5 km od něj.</p>
+<svg class="soustava" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(x + 10)} 230">
+<circle cx="-150" cy="130" r="200" fill="#ffcc33" stroke="#e09b00" stroke-width="2"/><text x="20" y="40" class="nazev" style="text-anchor:start">Slunce</text>
+${kruhy.join('')}</svg>
+<ul>${fakta}</ul>
+<p class="pata">Glóbus – atlas světa česky · velikosti planet jsou zmenšené, Slunce je ještě mnohem větší</p></body></html>`;
+}
+
 // Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
 export function htmlDeniku() {
   const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;
