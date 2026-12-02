@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=0d36dc5e';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=0d36dc5e';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=0d36dc5e';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=0d36dc5e';
-import { souradniceText } from './styl.js?v=0d36dc5e';
-import { oslava, zvuk } from './efekty.js?v=0d36dc5e';
-import { SVATKY, datumSvatku } from './kultura.js?v=0d36dc5e';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=0d36dc5e';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=0d36dc5e';
+import { h, popisekFotky, souborCommons } from './dom.js?v=72ce5685';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=72ce5685';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=72ce5685';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=72ce5685';
+import { souradniceText } from './styl.js?v=72ce5685';
+import { oslava, zvuk } from './efekty.js?v=72ce5685';
+import { SVATKY, datumSvatku } from './kultura.js?v=72ce5685';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=72ce5685';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=72ce5685';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -557,10 +557,15 @@ export class Kviz {
       chybyPocet ? volba('vyber', { vse: 'Všechny', chyby: `Procvič chyby (${chybyPocet})` }) : null,
       h('h3', {}, 'Kolik vás hraje?'),
       volba('hraci', { 1: 'Jen já', 2: '2 hráči', 3: '3 hráči', 4: '4 hráči' }, false, 'hraci'),
-      this.pocetHracu() > 1 ? h('div', { class: 'kviz-jmena' }, ...Array.from({ length: this.pocetHracu() }, (_, i) => h('input', {
+      this.pocetHracu() > 1 ? h('div', { class: 'kviz-jmena' }, ...Array.from({ length: this.pocetHracu() }, (_, i) => h('div', { class: 'kviz-jmeno-radek' }, h('input', {
         type: 'text', class: `denik-poznamka hrac-${i}`, maxlength: 16, value: n.jmena[i] || '', placeholder: `Hráč ${i + 1}`, 'aria-label': `Jméno hráče ${i + 1}`,
         oninput: (e) => { n.jmena[i] = e.target.value; uloz('globus-kviz', n); },
-      })), h('p', { class: 'poznamka' }, 'Hráči se střídají – každý dostane stejný počet otázek. Tablet si předávejte.')) : null,
+      }),
+      // Handicap pro mladší (E072): za správnou odpověď dvojnásobek bodů, ať má šanci i proti starším.
+      h('label', { class: 'kviz-mladsi', title: 'Mladší hráč dostane za každou správnou odpověď dvojnásobek bodů' },
+        h('input', { type: 'checkbox', checked: !!n.mladsi?.[i], onchange: (e) => { n.mladsi = [...(n.mladsi || [])]; n.mladsi[i] = e.target.checked; uloz('globus-kviz', n); } }),
+        ' 👶 ×2'))),
+      h('p', { class: 'poznamka' }, 'Hráči se střídají – každý dostane stejný počet otázek. Tablet si předávejte. 👶 ×2 = mladší hráč dostává dvojnásobek bodů.')) : null,
       umiCesky() ? h('label', { class: 'kviz-prepinac' },
         h('input', { type: 'checkbox', checked: n.predcitat, onchange: (e) => { n.predcitat = e.target.checked; uloz('globus-kviz', n); } }),
         ' 🔊 Předčítat otázky nahlas') : null,
@@ -903,7 +908,7 @@ export class Kviz {
     }
     const pocet = this.aktivniVyzva ? 1 : this.pocetHracu();
     // Nevyplněné jméno = „Hráč 1“, „Hráč 2“… (pole jmen může být kratší než počet hráčů).
-    this.hraci = pocet > 1 ? Array.from({ length: pocet }, (_, i) => ({ jmeno: (this.nastaveni.jmena[i] || '').trim() || `Hráč ${i + 1}`, body: 0 })) : null;
+    this.hraci = pocet > 1 ? Array.from({ length: pocet }, (_, i) => ({ jmeno: (this.nastaveni.jmena[i] || '').trim() || `Hráč ${i + 1}`, body: 0, mladsi: !!this.nastaveni.mladsi?.[i] })) : null;
     if (this.hraci) this.otazky = this.otazky.slice(0, Math.floor(this.otazky.length / pocet) * pocet);
     this.poradi = 0;
     this.body = 0;
@@ -1032,7 +1037,7 @@ export class Kviz {
   pricti(n) {
     this.body += n;
     const hrac = this.hrac();
-    if (hrac) hrac.body += n;
+    if (hrac) hrac.body += hrac.mladsi ? 2 * n : n;
     this.ukazSerii();
   }
 

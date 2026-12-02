@@ -703,9 +703,31 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#kviz .kviz-volba:has-text("Státy")', 30_000);
     await klikni(page, '#kviz .kviz-volby-hraci .kviz-volba:has-text("2 hráči")');
     await page.waitForSelector('#kviz .kviz-jmena input', { timeout: 30_000 });
+    await page.evaluate(() => { const c = document.querySelectorAll('#kviz .kviz-mladsi input')[1]; if (!c.checked) c.click(); });
     await klikni(page, '#kviz .tlacitko-start:has-text("Začít kvíz")');
     await page.waitForSelector('#kviz .kviz-hrac', { timeout: 30_000 });
     ocekavej(/Na řadě/.test(await page.textContent('#kviz .kviz-hrac')), 'rodinný kvíz ukazuje, kdo je na řadě');
+    // Handicap pro mladší (E072): hráč s 👶 ×2 dostane za správnou odpověď dvojnásobek bodů (zkouška bez hraní, pak vrátit).
+    const handicap = await page.evaluate(() => {
+      const k = window.globus.kviz;
+      const p0 = k.poradi;
+      const r = {};
+      for (const i of [0, 1]) {
+        k.poradi = i;
+        const h = k.hrac();
+        const pred = h.body;
+        k.pricti(1);
+        r[i] = h.body - pred;
+        h.body = pred;
+        k.body -= 1;
+      }
+      k.poradi = p0;
+      k.ukazSerii();
+      k.nastaveni.mladsi = [];
+      try { const n = JSON.parse(localStorage.getItem('globus-kviz') || '{}'); n.mladsi = []; localStorage.setItem('globus-kviz', JSON.stringify(n)); } catch { /* nic */ }
+      return r;
+    });
+    ocekavej(handicap[0] === 1 && handicap[1] === 2, `rodinný kvíz: mladší hráč dostává dvojnásobek bodů (${JSON.stringify(handicap)})`);
     await klikni(page, '#kviz > .zavrit');
     // zpátky na jednoho hráče (nastavení si kvíz pamatuje)
     await klikni(page, '#kviz-tlacitko');

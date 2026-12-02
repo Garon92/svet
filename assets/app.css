@@ -842,6 +842,9 @@ button.ja-obal { pointer-events: auto; border: 0; padding: 0; background: none; 
 .kviz-jmena { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 4px; }
 .kviz-jmena .poznamka { grid-column: 1 / -1; margin: 0; }
 .kviz-jmena input { margin: 0; }
+.kviz-jmeno-radek { display: flex; align-items: center; gap: 6px; }
+.kviz-jmeno-radek input[type="text"] { flex: 1; min-width: 0; }
+.kviz-mladsi { display: flex; align-items: center; gap: 2px; white-space: nowrap; font-size: calc(13px * var(--pismo)); cursor: pointer; }
 .kviz-jmena .hrac-0, .kviz-tabulka .hrac-0 { border-left: 4px solid #ff6b5a; }
 .kviz-jmena .hrac-1, .kviz-tabulka .hrac-1 { border-left: 4px solid #58c4ff; }
 .kviz-jmena .hrac-2, .kviz-tabulka .hrac-2 { border-left: 4px solid #5fd48a; }
