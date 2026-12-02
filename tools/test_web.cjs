@@ -303,6 +303,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
     const vypravy = await page.$$eval('#vyprava .vyprava-karta', (b) => b.length);
     ocekavej(vypravy >= 5, `nabídka výprav (${vypravy})`);
+    const razitekPred = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('globus-pas') || '{}').staty || {}).length);
     await klikni(page, '#vyprava .vyprava-karta');
     for (let i = 0; i < 25; i++) {
       const tlacitko = await page.waitForSelector('#vyprava .vyprava-ovladani .tlacitko-start', { timeout: 30_000 });
@@ -311,6 +312,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       if (text.includes('Dokončit')) break;
     }
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 30_000 });
+    // Zastávky v nových státech daly razítka do pasu (první výprava je Karel IV., v adventu Vánoce ve světě).
+    await cekejNa(page, 'razítko z výpravy', (n) => Object.keys(JSON.parse(localStorage.getItem('globus-pas') || '{}').staty || {}).length > n, razitekPred, 20_000);
     await klikni(page, '#vyprava .zavrit');
     // Rozjetá výprava (3. zastávka) se po zavření nabídne v seznamu jako „Pokračovat“; karty mají mapku a délku.
     await klikni(page, '#vypravy-tlacitko');

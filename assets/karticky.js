@@ -1,8 +1,8 @@
 // Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
 // až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
-import { h } from './dom.js?v=ccb9455d';
-import { mluv } from './hlas.js?v=ccb9455d';
-import { oslava, zvuk } from './efekty.js?v=ccb9455d';
+import { h } from './dom.js?v=ce22d04b';
+import { mluv } from './hlas.js?v=ce22d04b';
+import { oslava, zvuk } from './efekty.js?v=ce22d04b';
 
 const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky', hory: 'globus-karticky-hory', meny: 'globus-karticky-meny' };
 // Sady kartiček (F053): nadpis okna, otázka a odpověď podle státu.
