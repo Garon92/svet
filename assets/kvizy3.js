@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=35ab2bb1';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=35ab2bb1';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=35ab2bb1';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=35ab2bb1';
-import { oslava, zvuk } from './efekty.js?v=35ab2bb1';
+import { h } from './dom.js?v=5720c72b';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=5720c72b';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=5720c72b';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=5720c72b';
+import { oslava, zvuk } from './efekty.js?v=5720c72b';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=35ab2bb1').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=5720c72b').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -423,6 +423,7 @@ export const RYCHLE_KVIZY = {
   tradice: ['🎎 České tradice', () => otazkyTradice()],
   mladeStaty: ['🎂 Nejmladší státy', (d) => otazkyMladeStaty(d.info)],
   obyvatele: ['🧑‍🤝‍🧑 Jak se jmenují obyvatelé?', (d) => otazkyObyvatele(d.info)],
+  cteni: ['📖 Čtení s porozuměním', (d) => otazkyCteni(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -818,6 +819,29 @@ export function otazkyObyvatele(info, n = 10) {
     if (i % 3 === 1) return { q: `👩 Jak se řekne obyvatelce státu ${info[id].name}?`, a: zena, stat: info[id], vysvetleni: proc, moznosti: zamichej([zena, ...jine.map((x) => x[2])]) };
     return { q: `🗺️ Odkud je ${muz}?`, a: info[id].name, vysvetleni: proc, moznosti: zamichej([info[id].name, ...jine.map((x) => info[x[0]].name)]) };
   });
+}
+
+// ------------------------------------------------------------------ Čtení s porozuměním (F073): krátký text o státě + 3 otázky
+const V_KONT = { evropa: 'v Evropě', asie: 'v Asii', afrika: 'v Africe', severni_amerika: 'v Severní Americe', jizni_amerika: 'v Jižní Americe', oceanie: 'v Austrálii a Oceánii' };
+const lidiText = (n) => (n >= 1e6 ? `asi ${Math.round(n / 1e6)} milionů lidí` : `asi ${Math.round(n / 1e3)} tisíc lidí`);
+export function otazkyCteni(info, pocetStatu = 3) {
+  const vhodne = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.[0] && s.jazyky?.[0] && s.meny?.[0] && V_KONT[s.kont] && (s.obyvatel || 0) >= 5e6);
+  const jazyky = [...new Set(vhodne.map(([, s]) => s.jazyky[0]))];
+  const otazky = [];
+  for (const [, s] of zamichej(vhodne).slice(0, pocetStatu)) {
+    const text = `${s.name} leží ${V_KONT[s.kont]}. Hlavní město je ${s.mesta[0]}. Žije tu ${lidiText(s.obyvatel)}. `
+      + `Úředním jazykem je ${s.jazyky[0]} a platí se tu měnou ${s.meny[0]}.`;
+    const clanek = () => {
+      const odstavec = h('p', { class: 'cteni-text' }, `📄 ${text} `);
+      odstavec.append(tlacitkoCti(odstavec, 'Přečíst text'));
+      return odstavec;
+    };
+    const mesta = zamichej(vhodne.filter(([, x]) => x.mesta[0] !== s.mesta[0]).map(([, x]) => x.mesta[0])).slice(0, 3);
+    otazky.push({ q: `Přečti si text. Jaké je hlavní město státu ${s.name}?`, a: s.mesta[0], obrazek: clanek(), moznosti: zamichej([s.mesta[0], ...mesta]) });
+    otazky.push({ q: `Jakým jazykem se podle textu mluví v zemi ${s.name}?`, a: s.jazyky[0], obrazek: clanek(), moznosti: zamichej([s.jazyky[0], ...zamichej(jazyky.filter((j) => j !== s.jazyky[0])).slice(0, 3)]) });
+    otazky.push({ q: `Kde stát ${s.name} leží?`, a: V_KONT[s.kont], obrazek: clanek(), moznosti: zamichej([V_KONT[s.kont], ...zamichej(Object.values(V_KONT).filter((k) => k !== V_KONT[s.kont])).slice(0, 3)]) });
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
