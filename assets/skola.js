@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=e0768253';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=e0768253';
-import { oslava, zvuk } from './efekty.js?v=e0768253';
+import { h, listovaniPrstem } from './dom.js?v=86869eca';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=86869eca';
+import { oslava, zvuk } from './efekty.js?v=86869eca';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -383,6 +383,25 @@ export const LEKCE = [
       ['Která barva značí dlouhé a hřebenové cesty?', 'červená', 'žlutá', 'zelená', 'modrá'],
       ['Co je na směrovce rozcestníku?', 'cíl a kolik kilometrů to je', 'jméno lesníka', 'předpověď počasí'],
       ['Kdy u nás vznikla první značená cesta?', 'v roce 1889', 'v roce 1989', 'v roce 1789', 'v roce 1945'],
+    ],
+  },
+  {
+    id: 'mesta', ikona: '🏘️', nazev: 'Města a vesnice – proč vznikla tam, kde jsou', trida: '3.–4. třída',
+    zastavky: [
+      { nadpis: 'Proč u řeky', pohled: { center: [15.5, 49.8], zoom: 6.2 }, vrstvy: ['reky'], text: 'Většina měst vznikla u řek. Řeka dávala vodu na pití i pro zvířata, poháněla mlýny a po vodě se dalo vozit zboží.' },
+      { nadpis: 'Praha a brod', pohled: { center: [14.415, 50.087], zoom: 12.5 }, text: 'Praha vyrostla u brodu – mělkého místa, kde se dala Vltava přejít. Křížily se tu obchodní cesty a nad řekou stály hrady: Pražský hrad a Vyšehrad.' },
+      { nadpis: 'Plzeň a čtyři řeky', pohled: { center: [13.38, 49.745], zoom: 11.5 }, text: 'Plzeň založil král Václav II. tam, kde se stékají čtyři řeky: Mže, Radbuza, Úhlava a Úslava. Dál už teče jedna – Berounka.' },
+      { nadpis: 'České Budějovice', pohled: { center: [14.474, 48.975], zoom: 12.5 }, text: 'České Budějovice založil král Přemysl Otakar II. na soutoku Vltavy a Malše. Mají jedno z největších náměstí v Česku – čtvercové, jako na šachovnici.' },
+      { nadpis: 'Kutná Hora – město stříbra', pohled: { center: [15.268, 49.948], zoom: 12.5 }, text: 'Některá města vyrostla kvůli pokladům pod zemí. V Kutné Hoře se těžilo stříbro a z malé osady se stalo jedno z nejbohatších měst v zemi.' },
+      { nadpis: 'Karlovy Vary – město pramenů', pohled: { center: [12.87, 50.226], zoom: 12.5 }, text: 'Karlovy Vary vznikly kvůli horkým pramenům. Lidé sem jezdili léčit se a z vesnice vyrostlo lázeňské město.' },
+      { nadpis: 'Vesnice', pohled: { center: [15.2, 49.6], zoom: 9 }, text: 'Vesnice jsou menší než města. Lidé tu dřív hlavně hospodařili na polích a chovali zvířata. Uprostřed vesnice bývá náves s rybníkem, kaplí nebo lípou.' },
+    ],
+    otazky: [
+      ['Proč vznikla spousta měst u řek?', 'kvůli vodě, mlýnům a dopravě zboží', 'protože u řek nefouká', 'protože tam nebyly stromy'],
+      ['Co je brod?', 'mělké místo, kde se dá řeku přejít', 'kamenný most', 'velká loď'],
+      ['Proč vyrostla Kutná Hora?', 'kvůli stříbru', 'kvůli moři', 'kvůli sopce'],
+      ['Kolik řek se stéká v Plzni?', 'čtyři', 'dvě', 'žádná', 'deset'],
+      ['Proč vznikly Karlovy Vary?', 'kvůli horkým pramenům', 'kvůli zlatu', 'kvůli letišti'],
     ],
   },
   {
