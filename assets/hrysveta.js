@@ -1,6 +1,6 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
-import { h } from './dom.js?v=dbf93ddd';
-import { tlacitkoCti } from './hlas.js?v=dbf93ddd';
+import { h } from './dom.js?v=8fe67c3c';
+import { tlacitkoCti } from './hlas.js?v=8fe67c3c';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [

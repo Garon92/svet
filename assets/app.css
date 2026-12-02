@@ -1369,6 +1369,15 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .souboj-ukoncit p { margin: 0 0 4px; font-weight: 700; }
 .souboj-hrad-obal { pointer-events: none; }
 .souboj-znak-obal { pointer-events: none; }
+/* Co žije v hlubinách moře – pásma od světle modré po skoro černou (bílý text má všude dost kontrastu). */
+.hlubiny { display: grid; gap: 0; }
+.hlubiny-zona { padding: 10px 14px 12px; background: var(--barva-zony); color: #ffffff; }
+.hlubiny-zona:first-child { border-radius: 12px 12px 0 0; }
+.hlubiny-zona:last-child { border-radius: 0 0 12px 12px; }
+.hlubiny-zona h3 { margin: 0; font-size: calc(16px * var(--pismo)); color: #ffffff; display: flex; align-items: center; gap: 6px; }
+.hlubiny-zona small { color: rgba(255, 255, 255, 0.82); font-variant-numeric: tabular-nums; }
+.hlubiny-zona p { margin: 4px 0; }
+.hlubiny-zona ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 /* Jak velké jsou rakety – vodorovné pruhy podle výšky, stavby pro srovnání šrafované. */
 .rakety-seznam { display: grid; gap: 10px; }
 .rakety-radek { display: grid; gap: 2px; }
