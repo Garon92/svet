@@ -1160,6 +1160,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       odpovez(s.otazkaTed);
       v.ziskal = hra.vlastnik[volne] === 0;
       v.vysvetleni = !!document.querySelector('#souboj .kviz-zprava p');
+      // Barvy pro barvoslepé (C027): na obsazených územích je i znak hráče (u hlavního města je hrad).
+      const pristup0 = localStorage.getItem('globus-pristupnost');
+      localStorage.setItem('globus-pristupnost', JSON.stringify({ ...JSON.parse(pristup0 || '{}'), barvoslepost: true }));
+      s.obarvi();
+      v.znaky = document.querySelectorAll('.souboj-znak').length;
+      v.obsazeno = hra.uzemi.filter((id) => hra.vlastnik[id] != null && hra.hraci[hra.vlastnik[id]].hlavni !== id).length;
+      if (pristup0 === null) localStorage.removeItem('globus-pristupnost'); else localStorage.setItem('globus-pristupnost', pristup0);
+      s.obarvi();
+      v.znakyPo = document.querySelectorAll('.souboj-znak').length;
       // Útok na území počítače: správná odpověď, pak se brání počítač.
       s.otazkaTed = null;
       const cil = hra.sousede[volne].find((id) => hra.vlastnik[id] == null) || hra.sousede[volne][0];
@@ -1202,6 +1211,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       `souboj: nastavení – rychlý start, mapy, přidat a odebrat hráče (${JSON.stringify(souboj.n)})`);
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
+    ocekavej(souboj.obsazeno >= 1 && souboj.znaky === souboj.obsazeno && souboj.znakyPo === 0, `souboj: znaky hráčů pro barvoslepé (${JSON.stringify(souboj)})`);
     ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno && souboj.graf === 2 && souboj.historie >= 2 && souboj.nauceno >= 1,
       `souboj: konec se shrnutím, grafem území, tím, co ses dozvěděl, odvetou a úklid (${JSON.stringify(souboj)})`);

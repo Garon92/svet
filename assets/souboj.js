@@ -10,13 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=4f41d4ac';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=4f41d4ac';
-import { oslava, zvuk } from './efekty.js?v=4f41d4ac';
-import { pozdravStatu } from './pozdravy.js?v=4f41d4ac';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=4f41d4ac';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=4f41d4ac';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=4f41d4ac';
+import { h, nastavSbaleni } from './dom.js?v=db455681';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=db455681';
+import { oslava, zvuk } from './efekty.js?v=db455681';
+import { pozdravStatu } from './pozdravy.js?v=db455681';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=db455681';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=db455681';
+import { zapnuto } from './pristupnost.js?v=db455681';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=db455681';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -206,6 +207,8 @@ export class Souboj {
       const s = Math.max(0.6, Math.min(1.1, 0.55 + (this.map.getZoom() - this.api.zoomCeleZeme()) * 0.18));
       this.map.getContainer().style.setProperty('--souboj-meritko', s.toFixed(2));
     };
+    // Zapnutí „Barvy pro barvoslepé“ během hry hned přidá (nebo ubere) znaky hráčů na územích.
+    document.addEventListener('globus-pristupnost', () => { if (this.aktivni && this.hra) this.obarvi(); });
     // Klávesy: 1–4 odpovědi, Enter = Dál.
     document.addEventListener('keydown', (e) => {
       if (!this.aktivni || !this.hra || e.target.closest?.('input, textarea') || document.querySelector('dialog[open]')) return;
@@ -694,6 +697,17 @@ export class Souboj {
       element: h('div', { class: 'souboj-hrad-obal', title: `Hlavní město – ${p.jmeno}` },
         h('div', { class: 'souboj-hrad', style: `--barva:${p.barva}` }, h('span', { 'aria-hidden': 'true' }, p.avatar || '🏰'), h('small', {}, '❤️'.repeat(p.zivoty)))),
     }).setLngLat(this.hra.body[p.hlavni]).addTo(this.map));
+    // Barvy pro barvoslepé (C027): na každém obsazeném území je i postavička hráče, nejen barva.
+    if (zapnuto('barvoslepost')) {
+      const { body } = this.hra;
+      for (const id of ids) {
+        const p = vlastnik[id] == null ? null : hraci[vlastnik[id]];
+        if (!p || p.hlavni === id || !body[id]) continue;
+        this.znacky.push(new maplibregl.Marker({
+          element: h('div', { class: 'souboj-znak-obal', 'aria-hidden': 'true' }, h('div', { class: 'souboj-znak', style: `--barva:${p.barva}` }, p.avatar || String(p.i + 1))),
+        }).setLngLat(body[id]).addTo(this.map));
+      }
+    }
   }
 
   zvyrazni(ids = [], cil = null) {

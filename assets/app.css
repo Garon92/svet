@@ -1364,6 +1364,11 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .souboj-ukoncit { margin: 0 0 10px; padding: 10px; border-radius: 12px; background: rgba(229, 72, 77, 0.14); border: 1px solid rgba(229, 72, 77, 0.5); padding-right: 44px; }
 .souboj-ukoncit p { margin: 0 0 4px; font-weight: 700; }
 .souboj-hrad-obal { pointer-events: none; }
+.souboj-znak-obal { pointer-events: none; }
+.souboj-znak {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; pointer-events: none; font-size: 12px; line-height: 1;
+  background: var(--barva); border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); transform: scale(var(--souboj-meritko, 1));
+}
 .souboj-hrad {
   position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; pointer-events: none;
   background: var(--barva); border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); font-size: 19px; line-height: 1;

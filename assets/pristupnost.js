@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=4f41d4ac';
+import { h } from './dom.js?v=db455681';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -10,7 +10,7 @@ export const VOLBY = {
   bezAnimaci: '⏸️ Bez animací (glóbus se netočí, přelety jsou okamžité)',
   velkaTlacitka: '👆 Velká tlačítka na mapě (pro malé prsty)',
   svetle: '☀️ Světlé panely',
-  barvoslepost: '🎨 Barvy pro barvoslepé (mapa světadílů)',
+  barvoslepost: '🎨 Barvy pro barvoslepé (mapa světadílů, Souboj o mapu)',
   dyslexie: '🔤 Písmo pro snazší čtení (dyslexie)',
   ramecek: '🟨 Výrazný rámeček u ovládání klávesnicí',
   klid: '🤫 Klidný režim (bez zvuků, vibrací a konfet)',
