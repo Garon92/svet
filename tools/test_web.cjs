@@ -5615,6 +5615,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
             rocket: { configuration: { name: 'Falcon 9' } }, pad: { latitude: '28.56', longitude: '-80.58', location: { name: 'Cape Canaveral SFS, FL, USA' } } },
           { name: 'Sojuz | Test 2', net: new Date(Date.now() + 3 * 3_600_000).toISOString(), status: { abbrev: 'TBC' }, mission: null,
             rocket: { configuration: { name: 'Sojuz-2.1b' } }, pad: { latitude: '45.96', longitude: '63.31', location: { name: 'Baikonur Cosmodrome, Kazakhstan' } } },
+          // Start, který už byl před dvěma hodinami – v příštích startech se neukáže.
+          { name: 'Kuaizhou | Starý', net: new Date(Date.now() - 2 * 3_600_000).toISOString(), status: { abbrev: 'Success' }, mission: null,
+            rocket: { configuration: { name: 'Kuaizhou 11' } }, pad: { latitude: '40.96', longitude: '100.29', location: { name: 'Jiuquan, China' } } },
         ] }) }));
       const starty = await page.evaluate(async () => {
         localStorage.removeItem('globus-starty');

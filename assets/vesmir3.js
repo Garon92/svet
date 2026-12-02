@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=db7fc20d';
-import { mluv, tlacitkoCti } from './hlas.js?v=db7fc20d';
+import { h } from './dom.js?v=77029871';
+import { mluv, tlacitkoCti } from './hlas.js?v=77029871';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -272,7 +272,8 @@ export async function otevriStarty(api = {}) {
   okno('starty-raket', '🚀 Příští starty raket', 'Kdy a odkud poletí další rakety do vesmíru. Časy jsou podle našich hodin.', seznam,
     h('p', { class: 'poznamka' }, 'Údaje: Launch Library 2 (The Space Devs). Časy startů se často posouvají – kvůli počasí i technice.'));
   try {
-    const starty = await nactiStarty();
+    // API vrací i starty z posledních hodin – „příští“ jsou jen ty, které ještě nebyly (nebo před chvílí, do hodiny).
+    const starty = (await nactiStarty()).filter((x) => new Date(x.cas).getTime() > Date.now() - 3_600_000).slice(0, 5);
     seznam.replaceChildren(...(starty.length ? starty.map((x) => h('div', { class: 'vesmir3-karta starty-karta' },
       h('strong', {}, `🚀 ${x.raketa || x.nazev.split(' | ')[0]}${x.mise ? ` – ${x.mise}` : ''}`),
       h('p', {}, h('strong', {}, kdyStart(x.cas)), ` · ${datumStartu.format(new Date(x.cas))}`),
