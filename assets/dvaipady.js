@@ -2,11 +2,11 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=6c109f95';
-import { mluv, sHlasem } from './hlas.js?v=6c109f95';
-import { oslava, zvuk } from './efekty.js?v=6c109f95';
-import { otazkyDuelu } from './duel.js?v=6c109f95';
-import { Spojeni } from './spojeni.js?v=6c109f95';
+import { h } from './dom.js?v=7dd4781c';
+import { mluv, sHlasem } from './hlas.js?v=7dd4781c';
+import { oslava, zvuk } from './efekty.js?v=7dd4781c';
+import { otazkyDuelu } from './duel.js?v=7dd4781c';
+import { Spojeni } from './spojeni.js?v=7dd4781c';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -28,6 +28,9 @@ function vPolygonu(geometrie, [x, y]) {
   return uvnitr;
 }
 
+// Smajlíci, které si tablety smějí poslat (nic jiného se nezobrazí).
+const SMAJLICI = ['👍', '😂', '😮', '🎉', '😅', '🙈'];
+
 class DvaIpady {
   /** api: { map, info(), data(soubor), vek(), zastavOtaceni(), prvniPopisek(), zobrazStav(text, ms), kanal } */
   constructor(api) {
@@ -43,8 +46,28 @@ class DvaIpady {
     this.panel?.remove();
     this.panel = h('section', { class: 'panel info kviz dva-panel', 'aria-label': 'Souboj o mapu na dvou iPadech' },
       h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit hru', onclick: () => this.ukonci() }, '×'),
-      h('p', { class: 'nadtitul' }, '⚔️ Souboj o mapu na dvou iPadech'), ...obsah);
+      h('p', { class: 'nadtitul' }, '⚔️ Souboj o mapu na dvou iPadech'), ...obsah,
+      this.otazky?.length && this.spojeni ? this.listaSmajliku() : null);
     document.body.append(this.panel);
+  }
+
+  // Smajlíci (E014): soupeři si během hry pošlou jen smajlíka z pevné sady – žádný volný text.
+  listaSmajliku() {
+    return h('div', { class: 'dva-smajliky', role: 'group', 'aria-label': 'Poslat soupeři smajlíka' },
+      ...SMAJLICI.map((s) => h('button', { type: 'button', class: 'dva-smajlik', 'aria-label': `Poslat ${s}`, onclick: () => this.posliSmajlika(s) }, s)));
+  }
+
+  posliSmajlika(s) {
+    if (!SMAJLICI.includes(s) || Date.now() - (this.smajlikCas || 0) < 1500) return; // nejvýš jednou za chvilku
+    this.smajlikCas = Date.now();
+    this.spojeni?.posli({ typ: 'smajlik', s });
+    this.ukazSmajlika(s, true);
+  }
+
+  ukazSmajlika(s, odeMne = false) {
+    const el = h('div', { class: `dva-smajlik-letici${odeMne ? ' muj' : ''}`, role: 'status', 'aria-label': odeMne ? `Poslal jsi ${s}` : `Soupeř posílá ${s}` }, s);
+    document.body.append(el);
+    setTimeout(() => el.remove(), 2600);
   }
 
   otevri() {
@@ -164,6 +187,8 @@ class DvaIpady {
       this.body = Array.isArray(z.body) ? z.body : this.body;
       this.obarvi();
       if (Number.isInteger(z.dalsi)) this.kolo(z.dalsi);
+    } else if (z.typ === 'smajlik' && !odeMne) {
+      if (SMAJLICI.includes(z.s)) this.ukazSmajlika(z.s);
     } else if (z.typ === 'konec' && !hostitel) {
       this.vlastnik = z.vlastnik || this.vlastnik;
       this.obarvi();

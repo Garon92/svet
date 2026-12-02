@@ -3228,6 +3228,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       }, dobre);
       const zaber = (p, bod) => p.evaluate((b) => { const m = window.globus.map; m.fire('click', { point: m.project(b), lngLat: { lng: b[0], lat: b[1] }, originalEvent: {} }); }, bod);
       for (const p of [page, page2]) await p.waitForSelector('.dva-panel .kviz-moznost', { timeout: 30_000 });
+      // Smajlíci (E014): 😂 z prvního tabletu se ukáže na druhém; cizí obsah (text) se nezobrazí.
+      await page.evaluate(() => document.querySelector('.dva-panel .dva-smajlik[aria-label="Poslat 😂"]').click());
+      await page2.waitForFunction(() => [...document.querySelectorAll('.dva-smajlik-letici:not(.muj)')].some((x) => x.textContent === '😂'), null, { timeout: 30_000 });
+      const cizi = await page2.evaluate(() => { window.globus.dvaIpady.zprava({ typ: 'smajlik', s: '<b>ahoj</b>' }); return [...document.querySelectorAll('.dva-smajlik-letici')].some((x) => /ahoj/.test(x.textContent)); });
+      ocekavej(!cizi, 'dva iPady: cizí obsah místo smajlíka se nezobrazí');
       await odpovez(page, true);
       await odpovez(page2, false);
       await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 30_000 });

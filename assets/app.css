@@ -2413,6 +2413,14 @@ mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; paddin
 /* Obyvatelé v čase (I042): posuvník roku v legendě tematické mapy. */
 .tema-rok-obal { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: calc(14px * var(--pismo)); }
 .tema-rok { flex: 1; min-width: 0; accent-color: var(--akcent); }
+/* Smajlíci na dvou iPadech (E014): lišta v panelu a smajlík, který vyletí doprostřed obrazovky. */
+.dva-smajliky { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.dva-smajlik { font-size: 22px; line-height: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-svetly); cursor: pointer; }
+.dva-smajlik-letici { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 96px; z-index: 60; pointer-events: none;
+  animation: dva-smajlik 2.5s ease-out forwards; }
+.dva-smajlik-letici.muj { top: 60%; font-size: 56px; }
+@keyframes dva-smajlik { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -90%) scale(1); } }
+body.p-bezAnimaci .dva-smajlik-letici { animation: none; }
 /* Dobrodružství kolem světa (E073): volby pod sebou přes celou šířku karty. */
 .pribeh-volby { display: grid; gap: 8px; margin: 10px 0; }
 .pribeh-volba { width: 100%; text-align: left; }
