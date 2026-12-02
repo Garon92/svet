@@ -402,6 +402,17 @@ export function ztlum() {
   clearTimeout(cekaniSam);
 }
 
+// Zamknutí iPadu nebo přepnutí do jiné aplikace uprostřed čtení (A079): Safari čtení přeruší a tlačítko by zůstalo
+// ve stavu „⏹ Zastavit“ – při schování stránky se proto čtení čistě ukončí (další 🔊 pokračuje rozečtenou větou).
+// Po návratu se hlas odblokuje, když v Safari zůstal „pozastavený“ a nic by už nepřečetl.
+if (podpora && typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (speechSynthesis.speaking || speechSynthesis.pending) ztlum();
+    } else if (speechSynthesis.paused) speechSynthesis.cancel();
+  });
+}
+
 // Části prvku s jazykem (podle atributu lang) – bez tlačítek a skrytých částí, s mezerami mezi prvky.
 export function castiPrvku(el) {
   const out = [];

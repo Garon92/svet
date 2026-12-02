@@ -6032,6 +6032,43 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(/první/.test(pokracovani.zacatek) && pokracovani.od === 1 && /druhá/.test(pokracovani.pokracuje) && /první/.test(pokracovani.znovu),
         `čtení pokračuje od rozečtené věty (${JSON.stringify(pokracovani)})`);
+      // Zamknutí iPadu uprostřed čtení (A079): schovaná stránka čtení ukončí a tlačítko 🔊 se vrátí do klidu.
+      const zamknuti = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+        const puvodniObjekt = window.speechSynthesis;
+        const puvodniU = window.SpeechSynthesisUtterance;
+        const fronta = [];
+        const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+        Object.defineProperty(window, 'speechSynthesis', {
+          configurable: true,
+          value: {
+            getVoices: () => [hlas], addEventListener() {}, get speaking() { return fronta.length > 0; }, get pending() { return fronta.length > 1; }, paused: false,
+            speak: (u) => { fronta.push(u); if (fronta.length === 1) u.onstart?.({}); },
+            cancel: () => { for (const u of fronta.splice(0)) u.onerror?.({ error: 'interrupted' }); },
+          },
+        });
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        const el = document.createElement('p');
+        el.textContent = 'Toto je první věta. Toto je druhá věta.';
+        const tlacitko = m.tlacitkoCti(() => el, 'Přečíst');
+        el.append(tlacitko);
+        document.body.append(el);
+        tlacitko.click();
+        const predtim = { fronta: fronta.length, mluvi: tlacitko.classList.contains('mluvi') };
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        const po = { fronta: fronta.length, mluvi: tlacitko.classList.contains('mluvi') };
+        delete document.hidden;
+        el.remove();
+        if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
+        window.SpeechSynthesisUtterance = puvodniU;
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        return { predtim, po };
+      });
+      ocekavej(zamknuti.predtim.fronta > 0 && zamknuti.predtim.mluvi && zamknuti.po.fronta === 0 && !zamknuti.po.mluvi, `zamknutí iPadu ukončí čtení (${JSON.stringify(zamknuti)})`);
       // Titulky v rychlém kvízu (C015): otázka se při čtení rozdělí na slova a čtené slovo se zvýrazní.
       const titulky = await page.evaluate(async () => {
         const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
