@@ -4785,6 +4785,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, vrstva: !!document.getElementById('vrstva-jeskyne')?.checked,
       }));
       ocekavej(hledaniBodu.nadtitul === 'Jeskyně' && hledaniBodu.vrstva, `hledání místa z vrstvy (${JSON.stringify(hledaniBodu)})`);
+      // Z karty číst jen to hlavní (C048): zkrácený text karty má nejvýš tři údaje.
+      const kratce = await page.evaluate(async () => {
+        window.globus.ukazStat('FRA');
+        for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .fakta'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const delka = (o) => window.globus.textKarty(o).filter((c) => typeof c === 'string' && /: $/.test(c)).length;
+        const r = { vse: delka({}), kratce: delka({ kratce: true }) };
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        return r;
+      });
+      ocekavej(kratce.kratce <= 3 && kratce.vse > kratce.kratce, `kratší čtení karty (${JSON.stringify(kratce)})`);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); const v = document.getElementById('hledat'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); });
       // Pomalá akce (B065): po chvíli „⏳ Načítám…“, po dokončení hláška zmizí.
       const nacitam = await page.evaluate(async () => {

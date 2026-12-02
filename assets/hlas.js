@@ -61,6 +61,11 @@ const KLIC_HLASITOST_HLASU = 'globus-hlasitost-hlasu';
 export const hlasitostHlasu = () => { const x = cti(KLIC_HLASITOST_HLASU); const n = Number(x); return x === null || !Number.isFinite(n) ? 1 : Math.min(1, Math.max(0, n)); };
 export function nastavHlasitostHlasu(v) { zapis(KLIC_HLASITOST_HLASU, String(Math.min(1, Math.max(0, Number(v) || 0)))); }
 
+// Karta se čte zkrátka (C048): první tři údaje a začátek textu – bez dlouhého výčtu čísel. Pamatuje si zařízení.
+const KLIC_KRATCE = 'globus-cti-kratce';
+export const ctiKratce = () => cti(KLIC_KRATCE) === '1';
+export function nastavCtiKratce(zap) { zapis(KLIC_KRATCE, zap ? '1' : '0'); }
+
 // Režim „Čti mi nahlas“ – co se objeví, to se samo přečte.
 export const ctiNahlas = () => cti(KLIC_CTENI) === '1';
 export function nastavCteni(zapnout) {
