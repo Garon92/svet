@@ -311,6 +311,21 @@ ${svgObrysuStatu(geometry, { hlavni })}
 <p class="pata">Glóbus – atlas světa česky · obrys státu podle Natural Earth</p></body></html>`;
 }
 
+// Slepá mapa kraje (J056): obrys kraje s tečkou krajského města a úkoly k dokreslení (řeky, hory, města).
+export function htmlSlepeMapyKraje(nazev, geometry, mesto = null) {
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Slepá mapa – ${esc(nazev)}</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:24px;margin:0 0 3mm}.obrys{display:block;width:100%;height:auto;max-height:175mm;margin:0 auto 5mm}
+.obrys .mesto{font:600 30px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:8px}
+ol{margin:1mm 0 0;padding-left:5mm;line-height:1.8;font-size:15px}.pata{font-size:11px;color:#777;margin-top:4mm}</style></head><body>
+<h1>🗺️ Slepá mapa: ${esc(nazev)}</h1>
+${svgObrysuStatu(geometry, { hlavni: mesto })}
+<b>Úkoly</b><ol><li>Zakresli modře největší řeku kraje.</li><li>Najdi a zakresli nejvyšší horu nebo pohoří.</li>
+${mesto ? `<li>Tečka je krajské město ${esc(mesto.nazev)}. Dopiš další tři města, která v kraji znáš.</li>` : '<li>Dopiš tři města, která v kraji znáš.</li>'}
+<li>Nakresli, čím je kraj známý – hrad, zvíře, výrobek nebo jídlo.</li></ol>
+<p class="pata">Glóbus – atlas světa česky · obrys kraje z mapy glóbu</p></body></html>`;
+}
+
 // Kostka se světadíly (J044): síť krychle (kříž 3 × 4 stěny) s chlopněmi na lepení. Řezat po plných čarách,
 // ohýbat po čárkovaných. Šest stěn = šest obydlených světadílů. Rozměry v milimetrech (stěna 48 mm).
 export function htmlKostkySvetadilu() {

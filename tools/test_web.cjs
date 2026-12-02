@@ -4996,9 +4996,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Tematické mapy: barva státu podle vybraného údaje.
       const tema = (klic) => page.evaluate(async (k) => {
         const sel = document.getElementById('tema-vyber');
+        const leg = document.getElementById('legenda-tema');
+        const predtim = leg?.firstElementChild;
         sel.value = k;
         sel.dispatchEvent(new Event('change'));
         await new Promise((ok) => setTimeout(ok, 400));
+        // Mapy s daty (sporty, podnebí…) se na vytíženém stroji načítají déle – počkat na novou legendu (nejvýš 6 s),
+        // jinak se přečtou barvy předchozí mapy.
+        for (let i = 0; i < 48 && leg && (leg.firstElementChild === predtim || !leg.querySelectorAll('.legenda-trida').length); i += 1) await new Promise((ok) => setTimeout(ok, 125));
+        await new Promise((ok) => setTimeout(ok, 150));
         const m = window.globus.map;
         const barva = (id) => m.getFeatureState({ source: 'staty', id }).tema;
         return { CZE: barva('CZE'), DEU: barva('DEU'), FRA: barva('FRA'), USA: barva('USA'), GBR: barva('GBR'), RUS: barva('RUS'), NPL: barva('NPL'), JPN: barva('JPN'),
@@ -6486,6 +6492,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && [...document.querySelectorAll('#info .kraj-obsah .stitek')].some((b) => b.textContent === 'Lipno'), null, 30_000);
       const znak = await page.evaluate(() => document.querySelector('#info .kraj-znak')?.getAttribute('src') || '');
       ocekavej(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/South%20Bohemian%20Region%20CoA%20CZ\.svg\?width=120$/.test(znak), `karta kraje se znakem (${znak})`);
+      // Slepá mapa kraje k tisku (J056): obrys kraje a tečka krajského města.
+      await page.evaluate(() => { window.globus.posledniTiskSlepehoKraje = null; document.querySelector('#info .karta-slepa-kraj')?.click(); });
+      await cekejNa(page, 'slepá mapa kraje k tisku', () => {
+        const d = window.globus.posledniTiskSlepehoKraje?.contentDocument;
+        return /Slepá mapa: Jihočeský kraj/.test(d?.querySelector('h1')?.textContent || '') && (d.querySelector('svg.obrys path')?.getAttribute('d') || '').length > 500
+          && /České Budějovice/.test(d.querySelector('svg.obrys text')?.textContent || '');
+      }, null, 15_000);
+      await page.evaluate(() => window.globus.posledniTiskSlepehoKraje?.remove());
       await page.evaluate(() => [...document.querySelectorAll('#info .kraj-obsah .stitek')].find((b) => b.textContent === 'Lipno').click());
       await cekejNa(page, 'štítek Lipno otevře kartu nádrže', () => /Lipno/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
       await page.keyboard.press('Escape');
