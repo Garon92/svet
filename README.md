@@ -478,6 +478,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Hlas a klávesnice:** povely „přečti to“ a „zpět“, při poslechu 🎤 nápověda povelů a limit ticha; po zavření okna
   klávesou se fokus vrátí na tlačítko. V nápovědě je skupina **♿ Přístupnost**.
 - **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map (odkaz je i přímo v okně tisku).
+- **Další na papír:** kartičky k vystřižení (otázka a odpověď, přeložit napůl), domino vlajek, zeměpisná procházka
+  s deseti úkoly na vycházku, slepé mapy Řeky Česka a Pohoří Česka k popisu (s nápovědou a řešením vzhůru nohama)
+  a diplom pro vítěze rodinného turnaje.
+- **Můj domov:** když je v deníku označený domov, dlaždice Můj domov ukáže kraj, výšku, vzdálenost k moři, do Prahy
+  a na Sněžku, nejbližší hrady a zoo; kvíz Obce kolem domova se ptá, která obec je nejblíž a kterým směrem leží.
+- **Další kvízy a hry:** Sportovní kvíz (i mistrovství světa 2026), Zvířata a symboly států, odpovídání hlasem 🎤
+  v rychlých kvízech, doporučení „👉 Zkus i…“, výsledek kvízu jako obrázek a osm nových odznaků za témata.
+- **Výpravy:** zastávka v novém státě dá razítko do pasu a ukáže „💡 Věděl jsi?“; nová výprava Livingstone napříč Afrikou.
+- **Pro přehled:** Seznam států (filtr světadílů, řazení podle abecedy, velikosti a lidí), album vlajek podle barev,
+  obrázek „Moje objevené státy“, mapa mistrů světa ve fotbale, svátky do kalendáře (.ics) a u hymny jméno a autoři.
 
 ## Mapy ke stažení
 
