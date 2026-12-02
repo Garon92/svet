@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=d28df77e';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=d28df77e';
-import { oslava, zvuk } from './efekty.js?v=d28df77e';
+import { h, listovaniPrstem } from './dom.js?v=3eac566d';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=3eac566d';
+import { oslava, zvuk } from './efekty.js?v=3eac566d';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -1175,7 +1175,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=d28df77e'), import('./rodice-zaklad.js?v=d28df77e')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=3eac566d'), import('./rodice-zaklad.js?v=3eac566d')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

@@ -2110,6 +2110,9 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
 .mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .mjz-vysledek small { color: var(--text-tlumeny); }
+.prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
+.prestavka-cas { color: var(--text-tlumeny); }
+.prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }
 .hadanka-obtiznost { margin: 0 0 10px; }
 .mjz-radek { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
 .mjz-radek .denik-poznamka { margin: 0; flex: 1; }

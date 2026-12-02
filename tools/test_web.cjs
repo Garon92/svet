@@ -2991,7 +2991,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = window.__m;
         m.ukazPrestavku();
         const d = document.getElementById('prestavka');
-        const v = { prestavka: d.open && /přestávku/.test(d.textContent) && d.querySelector('button').disabled };
+        const v = { prestavka: d.open && /přestávku/.test(d.textContent) && d.querySelector('button').disabled && !!d.querySelector('.prestavka-pruh') && !!d.querySelector('.prestavka-napad')?.textContent };
         d.close();
         localStorage.setItem('globus-hledano', '["test"]');
         m.otevriSoukromi();

@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=d28df77e';
-import { mluv } from './hlas.js?v=d28df77e';
+import { h } from './dom.js?v=3eac566d';
+import { mluv } from './hlas.js?v=3eac566d';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=d28df77e';
+} from './rodice-zaklad.js?v=3eac566d';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -155,7 +155,15 @@ export function sekceTyden(info = {}) {
 
 // ------------------------------------------------------------------ přestávka (okno)
 const NAPADY = ['Postav se a protáhni se – natáhni ruce ke stropu jako žirafa 🦒.', 'Napij se vody 💧 a podívej se z okna na něco hodně daleko.',
-  'Zkus 10 dřepů jako žába 🐸.', 'Zavři oči a napočítej do dvaceti 🙈.', 'Zatancuj si na oblíbenou písničku 💃.'];
+  'Zkus 10 dřepů jako žába 🐸.', 'Zavři oči a napočítej do dvaceti 🙈.', 'Zatancuj si na oblíbenou písničku 💃.',
+  // Zeměpisné nápady na pohyb (J005).
+  'Skoč pětkrát jako klokan z Austrálie 🦘.', 'Projdi se po pokoji jako tučňák – ruce u těla, malé krůčky 🐧.',
+  'Ukaž rukou, kde je sever. Pak se otoč na jih, na východ a na západ 🧭.', 'Najdi v pokoji něco modrého jako moře a něco zeleného jako les 🌊🌳.',
+  'Dělej, že lezeš na Sněžku – zvedej kolena vysoko a počítej do patnácti ⛰️.', 'Rozpaž ruce jako letadlo a „přeleť“ dvakrát pokoj ✈️.',
+  'Podívej se z okna: jaké je venku počasí? Svítí sluníčko, nebo prší? ⛅', 'Zamávej jako lev hřívou a pak se protáhni jako kočka 🦁.',
+  'Mrkni desetkrát rychle za sebou a pak se podívej na něco daleko – oči si odpočinou 👀.', 'Udělej z rukou dalekohled a najdi v pokoji tři kulaté věci 🔭.',
+  'Stoupni si na jednu nohu jako plameňák a vydrž do deseti 🦩.'];
+const tvarMinut = (n) => (n === 1 ? 'minutu' : n >= 2 && n <= 4 ? 'minuty' : 'minut');
 export function ukazPrestavku() {
   let d = document.getElementById('prestavka');
   if (!d) {
@@ -163,13 +171,18 @@ export function ukazPrestavku() {
     document.body.append(d);
   }
   const napad = NAPADY[Math.floor(Math.random() * NAPADY.length)];
+  const limit = limitPrestavky();
   let zbyva = 60;
   const tl = h('button', { type: 'button', class: 'tlacitko-start', disabled: true, onclick: () => d.close() }, `Za chvíli… (${zbyva} s)`);
-  d.replaceChildren(h('p', { class: 'prestavka-ikona', 'aria-hidden': 'true' }, '🧘'), h('h2', { id: 'prestavka-nadpis' }, 'Čas na přestávku!'), h('p', {}, napad), tl);
+  const pruh = h('progress', { class: 'prestavka-pruh', max: 60, value: 0, 'aria-label': 'Jak dlouho ještě přestávka potrvá' });
+  d.replaceChildren(h('p', { class: 'prestavka-ikona', 'aria-hidden': 'true' }, '🧘'), h('h2', { id: 'prestavka-nadpis' }, 'Čas na přestávku!'),
+    limit ? h('p', { class: 'prestavka-cas' }, `Jsi u glóbu už ${limit} ${tvarMinut(limit)}. Oči i tělo si zaslouží chvilku odpočinku.`) : null,
+    h('p', { class: 'prestavka-napad' }, napad), pruh, tl);
   if (!d.open) d.showModal();
   mluv(`Čas na přestávku! ${napad}`);
   const casovac = setInterval(() => {
     zbyva -= 1;
+    pruh.value = 60 - zbyva;
     tl.textContent = zbyva > 0 ? `Za chvíli… (${zbyva} s)` : 'Hotovo, jdu zpátky 🌍';
     if (zbyva <= 0) {
       clearInterval(casovac);
