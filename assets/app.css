@@ -2036,6 +2036,7 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 
 /* ------------------------------------------------------------------ pro radost (dávka 16) */
 .nacitani-fakt { display: block; margin-top: 4px; font-size: 13px; opacity: 0.85; font-weight: 400; }
+.nacitani-pomalu { display: block; margin-top: 4px; }
 .hadanka-otazka { font-size: calc(19px * var(--pismo)); font-weight: 700; line-height: 1.5; }
 .hadanka-odpoved { font-size: calc(24px * var(--pismo)); font-weight: 800; color: var(--zluta); }
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
