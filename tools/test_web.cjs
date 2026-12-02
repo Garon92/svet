@@ -1627,6 +1627,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     await page.waitForFunction(() => document.querySelector('#vyprava')?.textContent.includes('Komorní hůrka'), null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
+    await cekejNa(page, 'výprava se zavře klávesou Esc', () => !window.globus.vypravy.otevrena, null, 10_000);
 
     krok('pas: diplom a objevené státy na glóbu; nastavení');
     await klikni(page, '#pas-tlacitko');
@@ -1768,7 +1769,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const stavVesmiru = () => page.evaluate(() => {
       const v = window.globus.vesmir;
       return JSON.stringify({ otevreno: v.otevreno, rezim: v.rezim, stupen: v.stupen, kam: v.kam, R: v.R(), cil: !!v.cil, letD: !!v.letD, prechod: !!v.prechod, sleduj: v.sleduj, vybrane: v.vybrane,
-        vybraneDal: v.vybraneDal, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom(), planeta: window.globus.planety.planeta });
+        vybraneDal: v.vybraneDal, vidim: [...v.ukazatele.keys()], w: v.w, h: v.h, zoom: window.globus.map.getZoom(), planeta: window.globus.planety.planeta,
+        vyprava: !!window.globus.vypravy?.otevrena, karta: !document.getElementById('info').hidden, dialog: document.querySelector('dialog[open]')?.id || null });
     });
     const cekejVesmir = (fn, popis) => page.waitForFunction(fn, null, { timeout: 30_000, polling: 250 }).catch(async () => { throw new Error(`vesmír: ${popis} – ${await stavVesmiru()}`); });
     await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }); });
@@ -1793,7 +1795,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     await cekejVesmir(() => window.globus.vesmir.otevreno, 'sevření prstů na oddáleném glóbu poletí do vesmíru');
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 30_000, polling: 250 });
+    // Když Esc zavřel něco jiného (kartu, výpravu), vypsat co a zmáčknout ho znovu – vesmír se pak musí zavřít.
+    const zavrenoHned = await page.waitForFunction(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), null, { timeout: 10_000, polling: 250 }).then(() => true, () => false);
+    if (!zavrenoHned) {
+      console.log(`  Esc nezavřel vesmír napoprvé: ${await stavVesmiru()}`);
+      await page.keyboard.press('Escape');
+    }
+    await cekejVesmir(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), 'Esc zavře vesmír');
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }));
     await page.mouse.move(640, 400);
     for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
