@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=5720c72b';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=5720c72b';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=5720c72b';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=5720c72b';
-import { oslava, zvuk } from './efekty.js?v=5720c72b';
+import { h } from './dom.js?v=0d44809e';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0d44809e';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0d44809e';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=0d44809e';
+import { oslava, zvuk } from './efekty.js?v=0d44809e';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=5720c72b').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0d44809e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -424,6 +424,7 @@ export const RYCHLE_KVIZY = {
   mladeStaty: ['🎂 Nejmladší státy', (d) => otazkyMladeStaty(d.info)],
   obyvatele: ['🧑‍🤝‍🧑 Jak se jmenují obyvatelé?', (d) => otazkyObyvatele(d.info)],
   cteni: ['📖 Čtení s porozuměním', (d) => otazkyCteni(d.info)],
+  matika: ['➗ Počítání se zeměpisem', (d) => otazkyMatika(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -842,6 +843,45 @@ export function otazkyCteni(info, pocetStatu = 3) {
     otazky.push({ q: `Kde stát ${s.name} leží?`, a: V_KONT[s.kont], obrazek: clanek(), moznosti: zamichej([V_KONT[s.kont], ...zamichej(Object.values(V_KONT).filter((k) => k !== V_KONT[s.kont])).slice(0, 3)]) });
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Počítání se zeměpisem (F068): slovní úlohy z dat
+const MERITKA = [['1 : 100 000', '1 km'], ['1 : 50 000', '500 m'], ['1 : 1 000 000', '10 km'], ['1 : 25 000', '250 m'], ['1 : 10 000', '100 m']];
+const moznostiCisel = (spravne, kroky = [-2, -1, 1, 2, 3], min = 1) => zamichej([spravne, ...zamichej([...new Set(kroky.map((k) => spravne + k).filter((x) => x >= min && x !== spravne))]).slice(0, 3)]).map(String);
+const tisice = new Intl.NumberFormat('cs-CZ');
+export function otazkyMatika(info, n = 10) {
+  const cz = info.CZE;
+  const velke = Object.values(info).filter((s) => s.stat && s.obyvatel >= 2.5 * (cz?.obyvatel || 1e7) && s.rozloha >= 2.5 * (cz?.rozloha || 78871));
+  const otazky = [];
+  for (let i = 0; otazky.length < n && i < 50; i += 1) {
+    const druh = i % 4;
+    if (druh === 0 && cz && velke.length) {
+      const s = zamichej(velke)[0];
+      const k = Math.round(s.obyvatel / cz.obyvatel);
+      if (k < 2 || otazky.some((o) => o.klic === `l${s.name}`)) continue;
+      otazky.push({ klic: `l${s.name}`, q: `👥 V Česku žije asi ${Math.round(cz.obyvatel / 1e6)} milionů lidí, v zemi ${s.name} asi ${Math.round(s.obyvatel / 1e6)} milionů. Kolikrát víc lidí tam žije?`,
+        a: `${k}×`, moznosti: moznostiCisel(k, [-3, -2, -1, 2, 4, 6], 2).map((x) => `${x}×`), vysvetleni: `${Math.round(s.obyvatel / 1e6)} : ${Math.round(cz.obyvatel / 1e6)} je asi ${k}.` });
+    } else if (druh === 1 && cz && velke.length) {
+      const s = zamichej(velke)[0];
+      const k = Math.round(s.rozloha / cz.rozloha);
+      if (k < 2 || otazky.some((o) => o.klic === `r${s.name}`)) continue;
+      otazky.push({ klic: `r${s.name}`, q: `📐 Česko má asi 79 tisíc km², ${s.name} asi ${tisice.format(Math.round(s.rozloha / 1000))} tisíc km². Kolikrát je ${s.name} větší?`,
+        a: `${k}×`, moznosti: moznostiCisel(k, [-3, -2, -1, 2, 4, 6], 2).map((x) => `${x}×`), vysvetleni: `${tisice.format(Math.round(s.rozloha / 1000))} : 79 je asi ${k}.` });
+    } else if (druh === 2) {
+      const [m, cm] = zamichej(MERITKA)[0];
+      if (otazky.some((o) => o.klic === m)) continue;
+      otazky.push({ klic: m, q: `🗺️ Mapa má měřítko ${m}. Kolik je ve skutečnosti 1 cm na mapě?`, a: cm,
+        moznosti: zamichej([cm, ...zamichej(MERITKA.map((x) => x[1]).filter((x) => x !== cm)).slice(0, 3)]), vysvetleni: `Měřítko ${m}: 1 cm na mapě je ${m.split(': ')[1]} cm ve skutečnosti – to je ${cm}.` });
+    } else {
+      const rychlost = zamichej([50, 80, 100])[0];
+      const hodin = zamichej([2, 3, 4, 5])[0];
+      const km = rychlost * hodin;
+      if (otazky.some((o) => o.klic === `c${km}${rychlost}`)) continue;
+      otazky.push({ klic: `c${km}${rychlost}`, q: `🚗 Auto jede průměrně ${rychlost} km/h. Za kolik hodin ujede ${km} km?`, a: `${hodin} h`,
+        moznosti: moznostiCisel(hodin, [-1, 1, 2, 3]).map((x) => `${x} h`), vysvetleni: `${km} : ${rychlost} = ${hodin}. Za hodinu ujede ${rychlost} km.` });
+    }
+  }
+  return otazky.map(({ klic, ...o }) => o);
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
