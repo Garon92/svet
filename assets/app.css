@@ -2014,7 +2014,8 @@ body.p-svetle { --panel: rgba(255, 255, 255, 0.96); --panel-plny: #fff; --panel-
 body.p-svetle .panel, body.p-svetle dialog { background: rgba(255, 255, 255, 0.96) !important; color: #10202f; }
 dialog.lupa { max-width: min(94vw, 900px); padding: 10px; text-align: center; }
 dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; background: #fff; }
-.offline-odznak { margin-left: 6px; font-size: 14px; }
+.offline-odznak { display: inline-flex; align-items: center; white-space: nowrap; margin-left: 6px; font-size: 13px; border: 1px solid rgba(255, 207, 90, 0.6); background: rgba(255, 207, 90, 0.12); color: inherit; border-radius: 999px; padding: 1px 8px; cursor: pointer; font-weight: 600; }
+.offline-odznak[hidden] { display: none; }
 
 /* ------------------------------------------------------------------ pro rodiče 2 (dávka 14) */
 .cil-radek { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }

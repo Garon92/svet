@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=5a5bacec';
+import { h } from './dom.js?v=277d170e';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -256,7 +256,10 @@ export function zkratky(akce, smi = () => true) {
 
 // ------------------------------------------------------------------ upozornění na offline
 export function hlidejPripojeni(zobrazStav) {
-  const odznak = h('span', { class: 'offline-odznak', hidden: navigator.onLine, title: 'Bez internetu', 'aria-label': 'Bez internetu' }, '📴');
+  // Ikona i krátký text (B082) – „📴 offline“ pozná i dítě, které ikonu nezná; klepnutí vysvětlí, co jde a co ne.
+  const odznak = h('button', { type: 'button', class: 'offline-odznak', hidden: navigator.onLine, title: 'Bez internetu', 'aria-label': 'Bez internetu – co funguje?',
+    onclick: () => zobrazStav('📴 Teď jsi bez internetu. Glóbus, kvízy, hry a uložené mapy fungují dál; fotky, články, rádia a počasí počkají, až se připojíš.', 8000) },
+    '📴', h('span', { class: 'offline-text' }, ' offline'));
   document.querySelector('.logo div')?.append(odznak);
   addEventListener('offline', () => {
     odznak.hidden = false;
