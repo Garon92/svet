@@ -4462,6 +4462,31 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet, spatne };
       });
       ocekavej(vsechnyKvizy.pocet > 300 && vsechnyKvizy.spatne.length === 0, `všechny rychlé kvízy – ${vsechnyKvizy.pocet} otázek, chyby: ${vsechnyKvizy.spatne.slice(0, 4).join(' ; ')}`);
+      // Diktát (F074): hodnocení napsaného slova (velká písmena, háčky) a jedno kolo v okně.
+      const diktatHra = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/diktat.js?v=${v}`);
+        const hod = [m.hodnoceni('Německo', ' Německo ')[0], m.hodnoceni('Německo', 'německo')[1], m.hodnoceni('Německo', 'Nemecko')[1],
+          m.hodnoceni('Ústí nad Labem', 'Ústí Nad Labem')[1], m.hodnoceni('Řecko', 'Rakousko')[1]];
+        const chyby = [...m.chybnaPismena('Řecko', 'Recko')].join(',');
+        window.globus.akce.diktat();
+        for (let i = 0; i < 60 && !document.querySelector('dialog#diktat[open] .diktat-vstup'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const slovo = window.globus.diktat?.slovo();
+        const vstup = document.querySelector('#diktat .diktat-vstup');
+        // Písmeno z řádku s háčky se vloží na místo kurzoru.
+        vstup.value = 'x';
+        vstup.setSelectionRange(1, 1);
+        [...document.querySelectorAll('#diktat .diktat-pismeno')].find((b) => b.textContent === 'ř')?.click();
+        const vlozene = vstup.value;
+        vstup.value = slovo;
+        vstup.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const zprava = document.querySelector('#diktat .kviz-zprava')?.textContent;
+        const dalsi = !!document.querySelector('#diktat .kviz-tlacitka .tlacitko-start:not([disabled])');
+        document.getElementById('diktat').close();
+        return { hod, chyby, slovo, vlozene, zprava, dalsi };
+      });
+      ocekavej(diktatHra.hod[0] === true && /velkým/.test(diktatHra.hod[1]) && /háček/.test(diktatHra.hod[2]) && /velká a malá/.test(diktatHra.hod[3]) && /Řecko/.test(diktatHra.hod[4])
+        && diktatHra.chyby === '0' && diktatHra.slovo && diktatHra.vlozene === 'xř' && diktatHra.zprava === '✅ Správně!' && diktatHra.dalsi, `diktát (${JSON.stringify(diktatHra)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

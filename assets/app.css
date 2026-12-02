@@ -2110,6 +2110,17 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
 .mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .mjz-vysledek small { color: var(--text-tlumeny); }
+/* Diktát (F074): velké pole na psaní a písmena s háčky na obrazovce. */
+.diktat-sady { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.diktat-sady .vybrana { outline: 2px solid var(--zluta); outline-offset: 1px; }
+.diktat-vstup { width: 100%; height: 52px; margin: 10px 0 6px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--cara); background: rgba(0, 0, 0, 0.25); color: inherit; font-size: calc(24px * var(--pismo)); font-weight: 700; letter-spacing: 1px; }
+.diktat-vstup:focus { border-color: var(--zluta); outline: none; }
+.diktat-pismena { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 0 8px; }
+.diktat-pismeno { min-width: 42px; height: 42px; border-radius: 9px; border: 1px solid var(--cara); background: var(--panel-svetly); color: inherit; font-size: calc(18px * var(--pismo)); font-weight: 700; cursor: pointer; }
+.diktat-shift[aria-pressed="true"] { background: var(--zluta); color: #222; }
+.diktat-poslech { font-weight: 700; }
+.diktat-ukazka { font-size: calc(22px * var(--pismo)); font-weight: 700; letter-spacing: 2px; margin: 6px 0; }
+mark.diktat-chyba { background: #ff6b6b; color: #fff; border-radius: 4px; padding: 0 2px; }
 .bingo-vola { font-size: calc(22px * var(--pismo)); font-weight: 800; text-align: center; min-height: 1.4em; margin: 4px 0 8px; }
 .bingo-karta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-width: 420px; margin: 0 auto; }
 .bingo-policko { aspect-ratio: 3 / 2; padding: 4px; border-radius: 8px; border: 2px solid var(--cara); background: var(--panel-svetly); cursor: pointer; position: relative; }
