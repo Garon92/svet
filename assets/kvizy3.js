@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0b65e186';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0b65e186';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0b65e186';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=0b65e186';
-import { oslava, zvuk } from './efekty.js?v=0b65e186';
+import { h } from './dom.js?v=6683f62b';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6683f62b';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6683f62b';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=6683f62b';
+import { oslava, zvuk } from './efekty.js?v=6683f62b';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0b65e186').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=6683f62b').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -427,6 +427,7 @@ export const RYCHLE_KVIZY = {
   matika: ['➗ Počítání se zeměpisem', (d) => otazkyMatika(d.info)],
   proc: ['❓ Proč?', () => otazkyProc()],
   pouste: ['🏜️ Pouště a pralesy', (d) => otazkyPouste(d.info)],
+  objevitele: ['🧭 Objevitelé', () => otazkyObjevitele()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -932,6 +933,28 @@ export function otazkyPouste(info, n = 10) {
       moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat)).slice(0, 3).map((x) => info[x].name)]) }
     : { q: `${ikona} Na kterém světadílu leží ${nazev}?`, a: KONT[k], vysvetleni: proc,
       moznosti: zamichej([KONT[k], ...zamichej(kont.filter((x) => x !== k)).slice(0, 3).map((x) => KONT[x])]) }));
+}
+
+// ------------------------------------------------------------------ Objevitelé (D048): kdo co dokázal
+const OBJEVITELE = [
+  ['Kryštof Kolumbus', 'doplul přes Atlantik do Ameriky', 'V roce 1492 doplul Kolumbus na ostrovy v Karibiku. Myslel si, že je v Indii – proto se tamním lidem říkalo Indiáni.'],
+  ['Vasco da Gama', 'doplul kolem Afriky do Indie', 'V roce 1498 obeplul Vasco da Gama jih Afriky a jako první Evropan doplul po moři do Indie.'],
+  ['Fernão de Magalhães', 'vedl první plavbu kolem světa', 'Jeho výprava vyplula v roce 1519. Magalhães cestou zahynul, ale loď Victoria se po třech letech vrátila – obeplula celý svět.'],
+  ['James Cook', 'zmapoval pobřeží Austrálie a Nového Zélandu', 'Kapitán Cook v roce 1770 připlul k východnímu pobřeží Austrálie a nakreslil mapy, které se dlouho používaly.'],
+  ['Roald Amundsen', 'jako první stál na jižním pólu', 'Nor Amundsen dorazil na jižní pól v prosinci 1911 se psím spřežením – o pět týdnů dřív než Angličan Scott.'],
+  ['Marco Polo', 'cestoval z Benátek až do Číny', 'Marco Polo strávil v Číně u vládce Kublajchána asi 17 let a pak o cestě napsal slavnou knihu.'],
+  ['Leif Eriksson', 'doplul do Ameriky už kolem roku 1000', 'Viking Leif Eriksson doplul do Severní Ameriky skoro 500 let před Kolumbem.'],
+  ['Neil Armstrong', 'jako první člověk vstoupil na Měsíc', 'V roce 1969 řekl: „Je to malý krok pro člověka, ale obrovský skok pro lidstvo.“'],
+  ['Jurij Gagarin', 'jako první člověk letěl do vesmíru', 'Gagarin v roce 1961 obletěl v lodi Vostok celou Zemi – let trval asi 108 minut.'],
+  ['Edmund Hillary a Tenzing Norgay', 'jako první vystoupili na Mount Everest', 'Novozélanďan Hillary a šerpa Tenzing stáli na nejvyšší hoře světa v roce 1953.'],
+  ['Emil Holub', 'cestoval po jižní Africe a sbíral zvířata a rostliny', 'Český lékař Emil Holub cestoval po jižní Africe, nakreslil mapu Viktoriiných vodopádů a přivezl tisíce sbírek.'],
+  ['Hanzelka a Zikmund', 'projeli Afriku a Ameriku v autě Tatra', 'Čeští cestovatelé Jiří Hanzelka a Miroslav Zikmund projeli v Tatře 87 Afriku i Jižní a Střední Ameriku – a natáčeli o tom filmy a psali knihy.'],
+];
+export function otazkyObjevitele(n = 10) {
+  const co = OBJEVITELE.map((x) => x[1]);
+  return zamichej(OBJEVITELE).slice(0, n).map(([kdo, dokazal, proc], i) => (i % 2
+    ? { q: `🧭 Kdo ${dokazal}?`, a: kdo, vysvetleni: proc, moznosti: zamichej([kdo, ...zamichej(OBJEVITELE.map((x) => x[0]).filter((x) => x !== kdo)).slice(0, 3)]) }
+    : { q: `🧭 Čím je slavný ${kdo}?`, a: dokazal, vysvetleni: proc, moznosti: zamichej([dokazal, ...zamichej(co.filter((x) => x !== dokazal)).slice(0, 3)]) }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
