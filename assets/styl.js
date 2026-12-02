@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=95c0510b';
+export const VERZE_DAT = '?v=8be48d96';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.9, "data": 12.0, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -1062,7 +1062,8 @@ export function vytvorStyl() {
       id: 'denik-body', type: 'circle', source: 'denik',
       paint: {
         'circle-radius': 8, 'circle-color': ['match', ['get', 'druh'], 'byl', '#2fbf63', 'domov', '#4fb3ff', 'rodina', '#ff7eb6', 'oblibene', '#ff5d5d', '#ffc531'],
-        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.2,
+        // Místo s fotkou nebo kresbou v deníku (I058): zlatý kroužek.
+        'circle-stroke-color': ['case', ['to-boolean', ['get', 'foto']], '#ffd166', '#ffffff'], 'circle-stroke-width': ['case', ['to-boolean', ['get', 'foto']], 3.6, 2.2],
       },
     },
     {

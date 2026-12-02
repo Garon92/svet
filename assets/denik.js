@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=95c0510b';
+import { h } from './dom.js?v=8be48d96';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -13,6 +13,66 @@ const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 function nacti() {
   try { return JSON.parse(localStorage.getItem(KLIC) || '[]'); } catch { return []; }
 }
+
+// Fotky a kresby k místům (E090): jen v tomhle zařízení (IndexedDB), zmenšené na 1024 px – nikam se neposílají.
+let fotkyDb = null;
+function otevriFotky() {
+  fotkyDb ||= new Promise((ok) => {
+    try {
+      const r = indexedDB.open('globus-denik-fotky', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('fotky');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ok(null);
+      r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  });
+  return fotkyDb;
+}
+const fotky = (mod, fn) => otevriFotky().then((db) => new Promise((ok) => {
+  if (!db) { ok(null); return; }
+  try {
+    const q = fn(db.transaction('fotky', mod).objectStore('fotky'));
+    q.onsuccess = () => ok(q.result ?? null);
+    q.onerror = () => ok(null);
+  } catch { ok(null); }
+}));
+const fotkaMista = (id) => fotky('readonly', (st) => st.get(id));
+const ulozFotku = (id, blob) => fotky('readwrite', (st) => st.put(blob, id));
+const smazFotku = (id) => fotky('readwrite', (st) => st.delete(id));
+// Obrázek ze souboru (starší Safari neumí createImageBitmap ze souboru – pak přes <img>).
+async function obrazek(soubor) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(soubor); } catch { /* zkusit přes <img> */ }
+  }
+  const url = URL.createObjectURL(soubor);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+// Zmenšení na delší stranu nejvýš 1024 px (JPEG) – i fotka z iPadu má pak jen pár set kB.
+async function zmensi(soubor, max = 1024) {
+  const o = await obrazek(soubor);
+  const w = o.width || o.naturalWidth;
+  const v = o.height || o.naturalHeight;
+  const k = Math.min(1, max / Math.max(w, v));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * k);
+  c.height = Math.round(v * k);
+  c.getContext('2d').drawImage(o, 0, 0, c.width, c.height);
+  o.close?.();
+  return new Promise((ok) => c.toBlob((b) => ok(b), 'image/jpeg', 0.82));
+}
+const jakoDataUrl = (blob) => new Promise((ok) => {
+  const fr = new FileReader();
+  fr.onload = () => ok(fr.result);
+  fr.onerror = () => ok(null);
+  fr.readAsDataURL(blob);
+});
 
 export class Denik {
   /** @param {object} api – map, onZmena() */
@@ -31,7 +91,7 @@ export class Denik {
   nakresli() {
     this.map?.getSource('denik')?.setData({
       type: 'FeatureCollection',
-      features: this.mista.map((m) => ({ type: 'Feature', properties: { id: m.id, n: m.n, druh: m.druh }, geometry: { type: 'Point', coordinates: m.bod } })),
+      features: this.mista.map((m) => ({ type: 'Feature', properties: { id: m.id, n: m.n, druh: m.druh, foto: !!m.foto }, geometry: { type: 'Point', coordinates: m.bod } })),
     });
   }
 
@@ -44,11 +104,46 @@ export class Denik {
   }
 
   smaz(id) {
+    if (this.najdi(id)?.foto) smazFotku(id);
     this.mista = this.mista.filter((m) => m.id !== id);
     this.uloz();
   }
 
   najdi(id) { return this.mista.find((m) => m.id === id); }
+
+  fotka(id) { return fotkaMista(id); }
+
+  // Fotka nebo kresba k zapsanému místu (I058: na mapě má místo s fotkou zlatý kroužek).
+  blokFotky(zapsano, n, ukaz) {
+    const el = h('div', { class: 'denik-foto' });
+    const vstup = h('input', {
+      type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Fotka nebo kresba k místu',
+      onchange: async (e) => {
+        const soubor = e.target.files?.[0];
+        if (!soubor) return;
+        const blob = await zmensi(soubor).catch(() => null);
+        // Bez místa v zařízení (soukromé okno, plné úložiště) se fotka neuloží – místo zůstane bez ní.
+        if (!blob || (await ulozFotku(zapsano.id, blob)) == null) return;
+        zapsano.foto = true;
+        this.uloz();
+        ukaz();
+      },
+    });
+    el.append(vstup, h('button', { type: 'button', class: 'stitek denik-foto-pridat', onclick: () => vstup.click() }, zapsano.foto ? '📷 Jiná fotka' : '📷 Přidat fotku nebo kresbu'));
+    if (zapsano.foto) {
+      fotkaMista(zapsano.id).then(async (b) => {
+        if (!b || !el.isConnected) return;
+        const src = await jakoDataUrl(b);
+        if (!src) return;
+        el.prepend(h('img', { class: 'info-foto denik-foto-nahled', src, alt: `Fotka: ${n}` }));
+        el.append(h('button', {
+          type: 'button', class: 'stitek', onclick: async () => { await smazFotku(zapsano.id); zapsano.foto = false; this.uloz(); ukaz(); },
+        }, '× Smazat fotku'));
+      });
+    }
+    el.append(h('small', { class: 'poznamka' }, ' Fotka zůstane jen v tomhle zařízení.'));
+    return el;
+  }
 
   // Tlačítka „Byl jsem tu / Chci se tam podívat“ do karty místa. `bod` může být i funkce, která polohu teprve zjistí.
   tlacitka(n, bodNeboFunkce) {
@@ -67,7 +162,8 @@ export class Denik {
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'domov' ? ' aktivni' : ''}`, onclick: () => zapis('domov') }, '🏠 Tady bydlím'),
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'rodina' ? ' aktivni' : ''}`, onclick: () => zapis('rodina') }, '👵 Tady bydlí rodina'),
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'oblibene' ? ' aktivni' : ''}`, onclick: () => zapis('oblibene') }, '❤️ Oblíbené místo'),
-          zapsano ? h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(zapsano.id); ukaz(); } }, '× Smazat z deníku') : null));
+          zapsano ? h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(zapsano.id); ukaz(); } }, '× Smazat z deníku') : null),
+        zapsano ? this.blokFotky(zapsano, n, ukaz) : null);
     };
     Promise.resolve(typeof bodNeboFunkce === 'function' ? bodNeboFunkce() : bodNeboFunkce).then((b) => {
       bod = b;
@@ -114,7 +210,7 @@ h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin
       h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)),
       this.mista.length
         ? h('ul', { class: 'denik-seznam' }, ...[...this.mista].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map((m) => h('li', {},
-          h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${IKONA_DRUHU[m.druh] || '⭐'} ${m.n}`),
+          h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${IKONA_DRUHU[m.druh] || '⭐'} ${m.n}${m.foto ? ' 📷' : ''}`),
           m.pozn ? h('small', {}, ` – ${m.pozn}`) : null,
           h('small', { class: 'denik-datum' }, ` ${new Date(m.datum).toLocaleDateString('cs-CZ')}`))))
         : h('p', { class: 'poznamka' }, 'Zatím prázdný. V kartě státu nebo místa klikni na „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“.'),

@@ -1,8 +1,8 @@
 // 🎤 Odpověď hlasem (C017, D084): která z možností zazněla? Sdílí ho rychlé kvízy a Souboj o mapu.
 // Nejdřív celé znění (delší má přednost – „Jižní Súdán“ před „Súdán“), pak klíčové slovo („panda“ → „🐼 panda velká“),
 // nakonec skoro stejné slovo (překlep rozpoznávání).
-import { h } from './dom.js?v=95c0510b';
-import { ztlum } from './hlas.js?v=95c0510b';
+import { h } from './dom.js?v=8be48d96';
+import { ztlum } from './hlas.js?v=8be48d96';
 
 const normalizuj = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function rozdilSlov(a, b) {

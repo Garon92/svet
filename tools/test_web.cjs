@@ -900,6 +900,34 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(/Děkuji: ありがとう \(čti arigató\)/.test(await page.textContent('#info')), 'děkuji v místním jazyce v kartě státu');
     await klikni(page, '#info .denik-pridat .stitek');
     ocekavej(await page.evaluate(() => window.globus.denik.mista.length === 1), 'zápis do deníku');
+    // Fotka nebo kresba k místu (E090): zmenší se na 1024 px, uloží jen v zařízení (IndexedDB) a jde smazat.
+    const fotka = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const c = document.createElement('canvas');
+      c.width = 2400;
+      c.height = 1600;
+      const g = c.getContext('2d');
+      const sum = g.createImageData(2400, 1600);
+      for (let i = 0; i < sum.data.length; i += 1) sum.data[i] = i % 4 === 3 ? 255 : (Math.random() * 256) | 0;
+      g.putImageData(sum, 0, 0);
+      const puvodni = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+      const vstup = document.querySelector('#info .denik-foto input[type=file]');
+      const dt = new DataTransfer();
+      dt.items.add(new File([puvodni], 'kresba.png', { type: 'image/png' }));
+      vstup.files = dt.files;
+      vstup.dispatchEvent(new Event('change'));
+      for (let i = 0; i < 80 && !document.querySelector('#info .denik-foto-nahled'); i += 1) await cekej(100);
+      const img = document.querySelector('#info .denik-foto-nahled');
+      const m = window.globus.denik.mista[0];
+      const ulozena = await window.globus.denik.fotka(m.id);
+      const r = { nahled: !!img, sirka: img ? await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth); i.src = img.src; }) : 0,
+        mensi: !!ulozena && ulozena.size < puvodni.size, foto: !!m.foto };
+      [...document.querySelectorAll('#info .denik-foto .stitek')].find((b) => /Smazat fotku/.test(b.textContent))?.click();
+      for (let i = 0; i < 30 && document.querySelector('#info .denik-foto-nahled'); i += 1) await cekej(100);
+      r.smazano = !document.querySelector('#info .denik-foto-nahled') && !(await window.globus.denik.fotka(m.id)) && !window.globus.denik.mista[0].foto;
+      return r;
+    });
+    ocekavej(fotka.nahled && fotka.sirka === 1024 && fotka.mensi && fotka.foto && fotka.smazano, `fotka k místu v deníku (${JSON.stringify(fotka)})`);
 
     krok('mapy minulosti a objevné plavby');
     await page.evaluate(() => document.getElementById('vrstva-dejiny').click());
