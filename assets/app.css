@@ -1965,6 +1965,9 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 /* ------------------------------------------------------------------ přístupnost (dávka 13) */
 .preskocit { position: absolute; left: -9999px; top: 8px; z-index: 100; padding: 8px 12px; border-radius: 8px; background: var(--zluta); color: #2a1a00; font-weight: 800; }
 .preskocit:focus { left: 8px; }
+/* „Přeskočit na kvíz“ jen když kvíz běží (C024). */
+.preskocit-kviz { display: none; }
+body.kviz-otevreny .preskocit-kviz { display: block; }
 body.p-kontrast { --panel: #000; --panel-plny: #000; --panel-svetly: #111; --text: #fff; --text-tlumeny: #e6e6e6; --cara: #fff; }
 body.p-kontrast .panel, body.p-kontrast dialog { background: #000 !important; border: 2px solid #fff !important; backdrop-filter: none !important; }
 body.p-kontrast button, body.p-kontrast .stitek { border-color: #fff !important; }

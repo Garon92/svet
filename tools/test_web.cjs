@@ -3431,6 +3431,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.keyboard.press('Escape');
       await cekejNa(page, 'fokus zpět na tlačítko Objevuj', () => !document.getElementById('objevuj').open && document.activeElement?.id === 'objevuj-tlacitko', null, 10_000);
       ocekavej(kladnyTabindex.length === 0, `žádný prvek s tabindex > 0 (${kladnyTabindex.join(', ')})`);
+      // „Přeskočit na kvíz“ je vidět (pro klávesnici) jen při otevřeném kvízu.
+      const skip = await page.evaluate(async () => {
+        const a = document.querySelector('.preskocit-kviz');
+        const r = { predtim: getComputedStyle(a).display };
+        window.globus.kviz.otevri();
+        await new Promise((ok) => setTimeout(ok, 200));
+        r.pri = getComputedStyle(a).display;
+        window.globus.kviz.zavri();
+        return r;
+      });
+      ocekavej(skip.predtim === 'none' && skip.pri === 'block', `odkaz Přeskočit na kvíz (${JSON.stringify(skip)})`);
       // Rychlá předvolba „Zrak“: kontrast a velká tlačítka jedním klepnutím (a zase vypnout).
       await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
       await page.waitForSelector('dialog#napoveda[open] .napoveda-predvolby button', { timeout: 30_000 });
