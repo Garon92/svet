@@ -4207,6 +4207,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazStat('ISL'));
       await cekejNa(page, 'co znamená jméno v kartě', () => /Co znamená jméno\s*🔤 ledová země/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
         && !/Dřívější jméno/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'kurz islandské koruny v kartě', () => /islandská koruna: 100 ≈ [\d,]+ Kč/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Výška Slunce: v poledne UTC na rovníku v nultém poledníku v březnu skoro 90°, o půlnoci pod obzorem.
       const slunce = await page.evaluate(async () => {

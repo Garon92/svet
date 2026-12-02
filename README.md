@@ -657,6 +657,7 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 - Pravěká Země: [GPlates Web Service](https://gws.gplates.org/) (EarthByte), deskový model Müller a kol. 2019 (CC BY 4.0).
 - Hrady a zámky: [Wikidata](https://www.wikidata.org/) (CC0), fotky z Wikimedia Commons (u fotky odkaz na autora a licenci).
 - Jídla světa: popisy a fotky se načítají živě z české Wikipedie (CC BY-SA).
+- Kurzy měn v kartě státu: denní kurzovní lístek ČNB (`tools/build_kurzy.py` → `data/kurzy.json`, statický kurz s datem).
 - Anglické názvy států: Natural Earth (public domain), zkratky rozepsané a pár běžnějších názvů opravených ručně.
 - Hlasy zvířat: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na soubor s licencí).
 - Přírodní krajiny: [Ecoregions 2017 © RESOLVE](https://ecoregions.appspot.com/) (CC BY 4.0), sloučené do školních kategorií.
