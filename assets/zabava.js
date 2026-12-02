@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=cb325ca1';
-import { mluv } from './hlas.js?v=cb325ca1';
-import { oslava, zvuk } from './efekty.js?v=cb325ca1';
+import { h } from './dom.js?v=1c9fcb8f';
+import { mluv } from './hlas.js?v=1c9fcb8f';
+import { oslava, zvuk } from './efekty.js?v=1c9fcb8f';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -84,10 +84,16 @@ export function otevriAlbum({ info, objevene, pribehy = {} }) {
 const KODY = { 0: '☀️ jasno', 1: '🌤️ skoro jasno', 2: '⛅ polojasno', 3: '☁️ zataženo', 45: '🌫️ mlha', 48: '🌫️ mlha', 51: '🌦️ mrholení', 61: '🌧️ déšť', 63: '🌧️ déšť', 65: '🌧️ silný déšť',
   71: '🌨️ sněžení', 73: '🌨️ sněžení', 75: '❄️ hustě sněží', 80: '🌦️ přeháňky', 95: '⛈️ bouřka' };
 export async function pocasiDoma(bod) {
-  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${bod[1].toFixed(2)}&longitude=${bod[0].toFixed(2)}&current=temperature_2m,weather_code&timezone=auto`);
+  const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${bod[1].toFixed(2)}&longitude=${bod[0].toFixed(2)}&current=temperature_2m,weather_code`
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto');
   if (!r.ok) throw new Error('Open-Meteo');
   const d = await r.json();
-  return { teplota: Math.round(d.current.temperature_2m), popis: KODY[d.current.weather_code] || '🌡️' };
+  // Předpověď na zítra a pozítří (I094) – když ji služba pošle.
+  const den = d.daily || {};
+  const dny = (den.time || []).slice(1, 3).map((datum, i) => ({
+    datum, max: Math.round(den.temperature_2m_max?.[i + 1]), min: Math.round(den.temperature_2m_min?.[i + 1]), popis: KODY[den.weather_code?.[i + 1]] || '🌡️',
+  })).filter((x) => Number.isFinite(x.max));
+  return { teplota: Math.round(d.current.temperature_2m), popis: KODY[d.current.weather_code] || '🌡️', dny };
 }
 
 // ------------------------------------------------------------------ papoušek Kuba s tipy

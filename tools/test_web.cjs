@@ -4667,7 +4667,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
 
       // Počasí doma (náhradní předpověď, domov v deníku).
       await page.route('https://api.open-meteo.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify({ current: { temperature_2m: 7.4, weather_code: 3 } }) }));
+        body: JSON.stringify({ current: { temperature_2m: 7.4, weather_code: 3 },
+          daily: { time: ['2026-12-02', '2026-12-03', '2026-12-04'], weather_code: [3, 0, 61], temperature_2m_max: [8, 5.6, 3.2], temperature_2m_min: [1, -2, 0] } }) }));
       const pridanyDomov = await page.evaluate(() => {
         const d = window.globus.denik;
         if (d.mista.some((m) => m.druh === 'domov')) return null;
@@ -4675,7 +4676,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return d.mista.find((m) => m.n === 'Testov').id;
       });
       await radost('Počasí doma');
-      await cekejNa(page, 'počasí doma', () => /je teď 7 °C a ☁️ zataženo/.test(document.getElementById('stav').textContent)).catch(async (e) => {
+      await cekejNa(page, 'počasí doma', () => /je teď 7 °C a ☁️ zataženo\. Zítra \S+ 6 °C, pozítří \S+ 3 °C/.test(document.getElementById('stav').textContent)).catch(async (e) => {
         throw new Error(`${e.message} – v liště: ${await page.evaluate(() => document.getElementById('stav').textContent)}`);
       });
       await page.evaluate((id) => { if (id) window.globus.denik.smaz(id); }, pridanyDomov);
