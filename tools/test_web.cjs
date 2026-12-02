@@ -1006,6 +1006,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return [await zadej(1620), await zadej(50), await zadej(120)];
     });
     ocekavej(rokMapy[0] === '1600' && rokMapy[1] === '1' && rokMapy[2] === '117', `mapy minulosti: rok z klávesnice (${rokMapy.join(', ')})`);
+    // Dnešní Česko v každé době (I090): oranžový obrys a vysvětlivka v panelu.
+    await cekejNaData(page, 'dejiny-cesko', 1, 30_000);
+    ocekavej(await page.evaluate(() => /dnešní hranice Česka/.test(document.querySelector('#dejiny-panel .dejiny-cesko-vysvetlivka')?.textContent || '')), 'mapy minulosti: obrys dnešního Česka s vysvětlivkou');
     await cekejNaData(page, 'dejiny', 10, 30_000);
     // Dobová jména měst (I091): v roce 117 Vindobona (Vídeň), Londinium (Londýn)…
     const dobova = await page.evaluate(async () => {

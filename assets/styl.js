@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=11d8cf17';
+export const VERZE_DAT = '?v=ffa57b1d';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 10.0, "data": 12.0, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -347,6 +347,7 @@ export function vytvorStyl() {
       type: 'geojson', data: PRAZDNE, tolerance: 0.5,
       attribution: 'Mapy minulosti: <a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a> (Seshat, CC BY 4.0)',
     },
+    'dejiny-cesko': { type: 'geojson', data: PRAZDNE },
     pocasi: { type: 'geojson', data: PRAZDNE, attribution: 'Počasí: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0)' },
     dem: {
       type: 'raster-dem', tileSize: 256, maxzoom: 14, encoding: 'terrarium',
@@ -407,6 +408,11 @@ export function vytvorStyl() {
     {
       id: 'dejiny-risse', type: 'line', source: 'dejiny', filter: ['has', 'risse'], layout: { 'line-join': 'round' },
       paint: { 'line-color': '#7a1f1f', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.4, 5, 2.6], 'line-dasharray': [2, 1.4] },
+    },
+    // Dnešní Česko v mapách minulosti (I090): oranžový čárkovaný obrys – ať je v každé době vidět, kde jsme.
+    {
+      id: 'dejiny-cesko', type: 'line', source: 'dejiny-cesko', layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#f76707', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 5, 3], 'line-dasharray': [1.6, 1.2], 'line-opacity': 0.95 },
     },
     // Vybraný stát z minulosti (z karty dnešního státu) – žlutý obrys.
     {

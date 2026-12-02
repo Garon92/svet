@@ -1,7 +1,7 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=11d8cf17';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=11d8cf17';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ffa57b1d';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=ffa57b1d';
 
 export const ERY = [
   {
@@ -159,6 +159,7 @@ export class Dejiny {
       this.panel.hidden = false;
       document.body.classList.add('dejiny-otevrene');
       this.api.schovej();
+      this.api.data('cesko_obrys.json').then((d) => { if (this.otevreno) this.map.getSource('dejiny-cesko')?.setData(d); }).catch(() => {});
     }
     return this.ukaz(rok);
   }
@@ -170,6 +171,7 @@ export class Dejiny {
     nastavSbaleni(this.panel, false);
     document.body.classList.remove('dejiny-otevrene');
     this.map.getSource('dejiny')?.setData(PRAZDNE);
+    this.map.getSource('dejiny-cesko')?.setData(PRAZDNE);
     this.oznac(null);
     this.api.obnov();
   }
@@ -240,6 +242,7 @@ export class Dejiny {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY.length - 1, onclick: () => this.ukaz(ERY[i + 1].rok) }, 'Později ▶')),
       h('label', { class: 'napoveda-prepinac dejiny-dnes' },
         h('input', { type: 'checkbox', checked: this.dnes, onchange: () => this.prepniDnes() }), h('span', {}, '🗺️ Ukázat přes mapu dnešní hranice států')),
+      h('p', { class: 'poznamka dejiny-cesko-vysvetlivka' }, h('span', { class: 'dejiny-cesko-cara', 'aria-hidden': 'true' }), ' Oranžová čárkovaná čára = dnešní hranice Česka.'),
       h('p', { class: 'dejiny-zdroj' }, 'Hranice: Cliopatria (Seshat Global History Databank, CC BY 4.0) – kde se historici neshodnou, jsou jen přibližné.')].filter(Boolean));
   }
 
