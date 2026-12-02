@@ -7408,6 +7408,38 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { vodorovne, dolu, nahoru: !i.classList.contains('sbaleny') };
       });
       ocekavej(Object.values(tah).every(Boolean), `táhnutí karty prstem (${JSON.stringify(tah)})`);
+      // Zavření okna tahem dolů (B030): Objevuj se tahem za hlavičku zavře, okno, které zakazuje Esc, zůstane.
+      const tahOkna = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const tahni = (el, dy) => {
+          const r = el.getBoundingClientRect();
+          const [x, y] = [r.left + 30, r.top + 10];
+          const t0 = new Touch({ identifier: 9, target: el, clientX: x, clientY: y });
+          const t1 = new Touch({ identifier: 9, target: el, clientX: x + 5, clientY: y + dy });
+          el.dispatchEvent(new TouchEvent('touchstart', { touches: [t0], targetTouches: [t0], changedTouches: [t0], bubbles: true }));
+          el.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t1], bubbles: true }));
+        };
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        document.getElementById('objevuj-tlacitko').click();
+        for (let i = 0; i < 40 && !document.querySelector('dialog#objevuj[open] .dialog-hlava'); i += 1) await cekej(100);
+        const hlava = document.querySelector('dialog#objevuj[open] .dialog-hlava');
+        tahni(hlava, 40);
+        const kratkyNechal = document.getElementById('objevuj').open;
+        tahni(hlava, 160);
+        const zavreno = !document.getElementById('objevuj').open;
+        const zakaz = document.createElement('dialog');
+        zakaz.className = 'dialog';
+        zakaz.innerHTML = '<div class="dialog-hlava"><h2>Test</h2></div>';
+        zakaz.addEventListener('cancel', (e) => e.preventDefault());
+        document.body.append(zakaz);
+        zakaz.showModal();
+        tahni(zakaz.querySelector('.dialog-hlava'), 160);
+        const zakazOtevreny = zakaz.open;
+        zakaz.close();
+        zakaz.remove();
+        return { kratkyNechal, zavreno, zakazOtevreny };
+      });
+      ocekavej(Object.values(tahOkna).every(Boolean), `zavření okna tahem dolů (${JSON.stringify(tahOkna)})`);
       await page.evaluate(() => window.globus.ukazStat('ISL'));
       await cekejNa(page, 'co znamená jméno v kartě', () => /Co znamená jméno\s*🔤 ledová země/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
         && !/Dřívější jméno/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);

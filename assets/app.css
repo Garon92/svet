@@ -311,6 +311,12 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 }
 .dialog::backdrop { background: rgba(2, 5, 12, 0.7); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .dialog[open] { display: flex; flex-direction: column; }
+/* Otevírání oken a karty (B100): všude stejné krátké prolnutí (jen průhlednost – nic se neposouvá); bez animací
+   (nastavení nebo systém) se vypne. */
+dialog[open], .info:not([hidden]) { animation: okno-prolnuti 0.16s ease-out; }
+@keyframes okno-prolnuti { from { opacity: 0; } to { opacity: 1; } }
+body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
+@media (prefers-reduced-motion: reduce) { dialog[open], .info:not([hidden]) { animation: none; } }
 .dialog-hlava { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; padding: 20px 22px 8px; }
 .dialog-hlava h2 { margin: 0 0 6px; font-size: calc(22px * var(--pismo)); }
 .dialog-hlava p { margin: 0; color: var(--text-tlumeny); font-size: calc(14px * var(--pismo)); line-height: 1.5; max-width: 760px; }
