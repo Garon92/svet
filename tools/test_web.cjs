@@ -4155,6 +4155,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(cil.devet === 'rozdelano' && cil.podil === '0.9' && cil.deset === 'hotovo', `denní cíl na tlačítku Kvíz (${JSON.stringify(cil)})`);
+      // Graf týdne v nastavení kvízu: 7 sloupců z aktivity (dnes 4 otázky, 3 správně).
+      const graf = await page.evaluate(async () => {
+        const klic = 'globus-aktivita';
+        const puvodni = localStorage.getItem(klic);
+        const d = new Date();
+        const dnes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        localStorage.setItem(klic, JSON.stringify({ [dnes]: { otazky: 4, spravne: 3 } }));
+        window.globus.kviz.otevri();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const g = document.querySelector('#kviz .kviz-tyden');
+        const r = { sloupcu: g?.querySelectorAll('.kviz-tyden-den').length, text: g?.textContent || '' };
+        window.globus.kviz.zavri();
+        if (puvodni === null) localStorage.removeItem(klic); else localStorage.setItem(klic, puvodni);
+        window.globus.denniCil();
+        return r;
+      });
+      ocekavej(graf.sloupcu === 7 && /4 otázek, 75 % správně/.test(graf.text), `graf týdne v kvízu (${JSON.stringify(graf)})`);
       // Pracovní list k výpravě: všechny zastávky první výpravy v HTML k tisku.
       const listVypravy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

@@ -6,14 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=3de260f0';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=3de260f0';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=3de260f0';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=3de260f0';
-import { souradniceText } from './styl.js?v=3de260f0';
-import { oslava, zvuk } from './efekty.js?v=3de260f0';
-import { SVATKY, datumSvatku } from './kultura.js?v=3de260f0';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=3de260f0';
+import { h } from './dom.js?v=4a468fd8';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4a468fd8';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4a468fd8';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4a468fd8';
+import { souradniceText } from './styl.js?v=4a468fd8';
+import { oslava, zvuk } from './efekty.js?v=4a468fd8';
+import { SVATKY, datumSvatku } from './kultura.js?v=4a468fd8';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4a468fd8';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4a468fd8';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -359,6 +360,26 @@ export function nejblizeTvaru(bod, g) {
   return nej;
 }
 
+// Graf týdne (D010): kolik otázek dítě zodpovědělo za posledních 7 dní (ze záznamu aktivity) a kolik správně.
+function grafTydne() {
+  const a = aktivita();
+  const dny = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const x = a[dnesKlic(d)] || {};
+    return { d, n: x.otazky || 0, ok: x.spravne || 0 };
+  });
+  const celkem = dny.reduce((s, x) => s + x.n, 0);
+  if (!celkem) return null;
+  const spravne = dny.reduce((s, x) => s + x.ok, 0);
+  const max = Math.max(...dny.map((x) => x.n));
+  const zkratka = (d) => ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getDay()];
+  return h('div', { class: 'kviz-tyden', role: 'img', 'aria-label': `Za posledních 7 dní ${celkem} otázek, ${Math.round((100 * spravne) / celkem)} % správně.` },
+    h('div', { class: 'kviz-tyden-sloupce', 'aria-hidden': 'true' }, ...dny.map((x, i) => h('div', { class: `kviz-tyden-den${i === 6 ? ' dnes' : ''}`, title: `${x.n} otázek` },
+      h('span', { class: 'kviz-tyden-sloupec', style: `--v:${(x.n / max).toFixed(3)}` }), h('small', {}, zkratka(x.d))))),
+    h('p', { class: 'poznamka' }, `📈 Za týden ${celkem} otázek, ${Math.round((100 * spravne) / celkem)} % správně.`));
+}
+
 export class Kviz {
   /**
    * @param {object} api – napojení na zbytek stránky:
@@ -516,6 +537,7 @@ export class Kviz {
         ' 🔊 Předčítat otázky nahlas') : null,
       bezSite,
       info,
+      grafTydne(),
       h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, 'Začít kvíz'));
     try {
       const vsechny = await this.vyberPolozky();

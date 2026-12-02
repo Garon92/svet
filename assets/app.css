@@ -362,6 +362,12 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
 .kviz-hned { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
 .kviz-hned small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
+.kviz-tyden { margin: 10px 0 4px; }
+.kviz-tyden-sloupce { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 54px; }
+.kviz-tyden-den { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; height: 100%; }
+.kviz-tyden-sloupec { display: block; width: 100%; max-width: 26px; height: calc(4px + var(--v, 0) * 34px); border-radius: 4px 4px 2px 2px; background: var(--akcent); opacity: 0.75; }
+.kviz-tyden-den.dnes .kviz-tyden-sloupec { opacity: 1; background: var(--zelena); }
+.kviz-tyden-den small { font-size: calc(10.5px * var(--pismo)); color: var(--text-tlumeny); }
 /* Denní cíl: kroužek v rohu tlačítka Kvíz se plní (--cil 0–1), po splnění zelené ✓. */
 #kviz-tlacitko { position: relative; }
 #kviz-tlacitko[data-cil]::after { content: ''; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; pointer-events: none;
