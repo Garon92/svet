@@ -142,3 +142,25 @@ export const OSOBNOSTI_STATU = {
   NZL: ['Edmund Hillary', 'Horolezec, který s Tenzingem jako první stál na Mount Everestu (1953).'],
   AUS: ['Steve Irwin', 'Lovec krokodýlů a ochránce zvířat, známý z televize.'],
 };
+
+// Písma (G008, D054): [název písma, ukázka „ahoj“, státy]. Státy, které nejsou v seznamu, píšou latinkou jako my.
+export const PISMA = [
+  ['azbukou (cyrilicí)', 'Привет', ['RUS', 'UKR', 'BLR', 'BGR', 'SRB', 'MKD', 'KAZ', 'KGZ', 'TJK', 'MNG']],
+  ['řeckým písmem (alfabetou)', 'Γεια σας', ['GRC', 'CYP']],
+  ['arabským písmem', 'مرحبا', ['SAU', 'EGY', 'ARE', 'IRQ', 'SYR', 'JOR', 'LBN', 'YEM', 'OMN', 'KWT', 'QAT', 'BHR', 'LBY', 'TUN', 'DZA', 'MAR', 'SDN', 'IRN', 'AFG', 'PAK']],
+  ['hebrejským písmem', 'שלום', ['ISR']],
+  ['čínskými znaky', '你好', ['CHN', 'TWN']],
+  ['japonským písmem (znaky kandži a slabikami kana)', 'こんにちは', ['JPN']],
+  ['korejským písmem hangul', '안녕하세요', ['KOR', 'PRK']],
+  ['písmem dévanágarí', 'नमस्ते', ['IND', 'NPL']],
+  ['thajským písmem', 'สวัสดี', ['THA']],
+  ['gruzínským písmem', 'გამარჯობა', ['GEO']],
+  ['arménským písmem', 'Բարև', ['ARM']],
+  ['etiopským písmem', 'ሰላም', ['ETH', 'ERI']],
+  ['khmerským písmem', 'សួស្តី', ['KHM']],
+  ['laoským písmem', 'ສະບາຍດີ', ['LAO']],
+  ['barmským písmem', 'မင်္ဂလာပါ', ['MMR']],
+  ['sinhálským písmem', 'ආයුබෝවන්', ['LKA']],
+  ['bengálským písmem', 'নমস্কার', ['BGD']],
+];
+export const pismoStatu = (id) => PISMA.find(([, , staty]) => staty.includes(id)) || null;

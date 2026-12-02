@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=2af98429';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=2af98429';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=2af98429';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=2af98429';
-import { oslava, zvuk } from './efekty.js?v=2af98429';
+import { h } from './dom.js?v=2df34293';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=2df34293';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=2df34293';
+import { NEZAVISLOST, PISMA, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=2df34293';
+import { oslava, zvuk } from './efekty.js?v=2df34293';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=2af98429').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=2df34293').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -430,6 +430,7 @@ export const RYCHLE_KVIZY = {
   objevitele: ['🧭 Objevitelé', () => otazkyObjevitele()],
   zajimavosti: ['🤔 Pravda, nebo lež? Zajímavosti', () => otazkyZajimavosti()],
   rekyStaty: ['🌊 Kudy teče řeka?', (d) => otazkyRekyStaty(d.info)],
+  pisma: ['📝 Poznáš písmo?', (d) => otazkyPisma(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1027,6 +1028,20 @@ export function otazkyRekyStaty(info, n = 10) {
     });
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Poznáš písmo? (D054): ukázka „ahoj“ → kde se tak píše
+export function otazkyPisma(info, n = 10) {
+  const platna = PISMA.map(([nazev, ukazka, staty]) => [nazev, ukazka, staty.filter((id) => info[id])]).filter(([, , staty]) => staty.length);
+  return zamichej(platna).slice(0, n).map(([nazev, ukazka, staty]) => {
+    const spravne = zamichej(staty)[0];
+    const jine = zamichej(platna.filter((p) => p[0] !== nazev)).slice(0, 3).map(([, , s]) => zamichej(s)[0]);
+    return {
+      q: `📝 Ve kterém státě se takhle píše „ahoj“?`, a: info[spravne].name, obrazek: h('p', { class: 'ukazka-pisma velka' }, ukazka),
+      moznosti: zamichej([spravne, ...jine]).map((id) => info[id].name),
+      vysvetleni: `V zemi ${info[spravne].name} se píše ${nazev}.${staty.length === 2 ? ' Stejně se píše i v jednom dalším státě.' : staty.length > 2 ? ` Stejně se píše i v ${staty.length - 1} dalších státech.` : ''}`,
+    };
+  });
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

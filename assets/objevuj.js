@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=2af98429';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2af98429';
+import { h } from './dom.js?v=2df34293';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2df34293';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -196,6 +196,7 @@ export const OBJEVUJ = [
       ['🧑‍🤝‍🧑', 'Kvíz: jak se jmenují obyvatelé?', 'Francouz a Francouzka, Řek a Řekyně – odkud kdo je?', 'rychly_obyvatele'],
       ['📄', 'Čtení s porozuměním', 'Krátký text o státě a tři otázky – kdo pozorně čte, ví odpověď.', 'rychly_cteni'],
       ['🤔', 'Kvíz: pravda, nebo lež? Zajímavosti', 'Je Velká čínská zeď vidět z Měsíce? Má velbloud ve hrbu vodu? 30 tvrzení s vysvětlením.', 'rychly_zajimavosti'],
+      ['📝', 'Kvíz: poznáš písmo?', 'Привет, 你好, مرحبا – ve kterém státě se takhle píše „ahoj“?', 'rychly_pisma'],
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
