@@ -260,7 +260,7 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 }
 .zalozka[aria-selected="true"] { background: var(--akcent-tmavy); border-color: var(--akcent); color: #fff; }
 .mapy-mrizka {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 14px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 14px;
   padding: 8px 22px 16px; overflow: auto; min-height: 0; flex: 1 1 auto;
 }
 .mapa-karta { background: var(--panel-svetly); border: 1px solid var(--cara); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
@@ -972,20 +972,20 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
 #napoveda-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .napoveda-telo { overflow: auto; padding: 4px 22px 22px; }
 .napoveda-telo h3 { margin: 16px 0 8px; font-size: calc(15px * var(--pismo)); }
-.napoveda-seznam { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; }
-.napoveda-polozka { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
-.napoveda-polozka > div { flex: 1; min-width: 0; }
+.napoveda-seznam { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 8px; }
+.napoveda-polozka { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); }
+.napoveda-polozka > div { flex: 1 1 160px; min-width: 0; }
 .napoveda-polozka strong { font-size: calc(14.5px * var(--pismo)); }
 .napoveda-polozka p { margin: 2px 0 0; font-size: calc(12.5px * var(--pismo)); line-height: 1.4; color: var(--text-tlumeny); }
 .napoveda-ikona { font-size: calc(26px * var(--pismo)); line-height: 1; flex: none; }
 .napoveda-polozka .tlacitko-sekundarni { margin: 0; flex: none; }
-.napoveda-seznam.kratce { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.napoveda-seznam.kratce { grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
 .napoveda-seznam.kratce .napoveda-polozka { padding: 6px 10px; }
 .napoveda-seznam.kratce .napoveda-ikona { font-size: calc(20px * var(--pismo)); }
 .napoveda-pata { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin: 18px 0 0; }
 .napoveda-pata button { margin: 0; }
 @media (max-width: 560px) {
-  .napoveda-seznam, .napoveda-seznam.kratce { grid-template-columns: 1fr; }
+  .napoveda-seznam, .napoveda-seznam.kratce { grid-template-columns: minmax(0, 1fr); }
   .napoveda-telo { padding: 4px 14px 18px; }
 }
 
@@ -1215,7 +1215,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .dialog-objevuj { width: min(980px, calc(100vw - 24px)); }
 .objevuj-telo { display: grid; gap: 6px; padding: 4px 18px 18px; overflow-y: auto; max-height: calc(100dvh - 140px); }
 .objevuj-telo h3 { margin: 12px 0 6px; font-size: calc(15px * var(--pismo)); color: var(--text-tlumeny); }
-.objevuj-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.objevuj-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; }
 .objevuj-dlazdice { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 64px; text-align: left; border-radius: 14px;
   border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; }
 .objevuj-dlazdice:hover, .objevuj-dlazdice:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
@@ -1739,7 +1739,7 @@ body.kresli .maplibregl-canvas-container, body.kresli .maplibregl-canvas { curso
 /* ------------------------------------------------------------------ hry a kvízy (dávka 5) */
 /* Přistaň s raketou (assets/raketa.js). */
 .raketa { width: min(720px, calc(100vw - 2 * var(--okraj))); }
-.raketa-volby { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+.raketa-volby { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 10px; margin-top: 10px; }
 .raketa-hra { position: relative; }
 .raketa-platno { display: block; width: 100%; height: min(52vh, 420px); border-radius: 12px; touch-action: none; }
 .raketa-stav {

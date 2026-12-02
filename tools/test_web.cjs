@@ -1987,7 +1987,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       document.getElementById('vrstva-radia').click();
       return v;
     });
+    // Velké písmo na úzkém telefonu (A090, C066): nic nepřeteče přes okraj – Objevuj, pas, nápověda, seznam států.
+    const preteka = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const m = await import(`/assets/pristupnost.js?v=${v}`);
+      m.nastavVelikostPisma(1.6);
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const out = [];
+      for (const a of ['objevuj', 'pas', 'napoveda', 'seznamStatu']) {
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        window.globus.akce[a]();
+        await cekej(1000);
+        const d = document.querySelector('dialog[open]');
+        if (!d) continue;
+        out.push(...[...d.querySelectorAll('*')].filter((e) => {
+          const cs = getComputedStyle(e);
+          if (['auto', 'scroll', 'hidden'].includes(cs.overflowX)) return false;
+          const r = e.getBoundingClientRect();
+          return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
+        }).slice(0, 2).map((e) => `${a}: ${e.tagName}.${String(e.className).slice(0, 30)}`));
+        d.close();
+      }
+      m.nastavVelikostPisma(1);
+      return out;
+    });
     await page.setViewportSize({ width: 1280, height: 800 });
+    ocekavej(!preteka.length, `velké písmo na telefonu nepřeteče (${preteka.join(', ')})`);
     ocekavej(kostka.jine && !kostka.karta && kostka.prehravac && kostka.pataPosledni && kostka.pataVidet && kostka.znovu,
       `rádia na telefonu: kostka v přehrávači bez karty, v kartě 🎲 vždy vidět (${JSON.stringify(kostka)})`);
 
