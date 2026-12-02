@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=4d9df157';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4d9df157';
+import { h } from './dom.js?v=003d0e33';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=003d0e33';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -249,6 +249,14 @@ function zapisPosledni(klic) {
   try { localStorage.setItem(KLIC_POSLEDNI, JSON.stringify([klic, ...posledni().filter((k) => k !== klic)].slice(0, 6))); } catch { /* plné úložiště */ }
 }
 const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// Oblíbené dlaždice (B011): ⭐ v rohu dlaždice, oblíbené jsou nahoře v „Moje oblíbené“ (nejvýš 12).
+const KLIC_OBLIBENE = 'globus-objevuj-oblibene';
+export const oblibeneDlazdice = () => { try { return JSON.parse(localStorage.getItem(KLIC_OBLIBENE) || '[]'); } catch { return []; } };
+function prepniOblibenou(klic) {
+  const o = oblibeneDlazdice();
+  const nove = o.includes(klic) ? o.filter((k) => k !== klic) : [...o, klic].slice(-12);
+  try { localStorage.setItem(KLIC_OBLIBENE, JSON.stringify(nove)); } catch { /* soukromé okno */ }
+}
 
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
@@ -256,14 +264,31 @@ export function vykresliObjevuj(el, api) {
     const zapnuto = api.aktivni?.(klic);
     // Zapnutá vrstva: druhé klepnutí ji vypne (dřív šlo jen přes panel Vrstvy).
     const vypnout = zapnuto && api.vypni?.(klic, true);
-    return h('button', {
+    const oblibena = oblibeneDlazdice().includes(klic);
+    return h('div', { class: 'objevuj-polozka' }, h('button', {
       type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}`, 'data-hledat': bezDiakritiky(`${nazev} ${popis}`),
       onclick: () => { api.zavri(); zapisPosledni(klic); if (vypnout) api.vypni(klic); else api.akce[klic](); },
     }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
-    h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : popis)));
+    h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : popis))),
+    h('button', {
+      type: 'button', class: 'objevuj-hvezda', 'data-klic': klic, 'aria-pressed': String(oblibena),
+      'aria-label': `${oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${nazev}`, title: oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených',
+      onclick: () => {
+        prepniOblibenou(klic);
+        // Překreslit a zůstat na stejném místě seznamu.
+        const okno = el.closest('dialog');
+        const y = [okno?.scrollTop, el.querySelector('.objevuj-telo')?.scrollTop];
+        vykresliObjevuj(el, api);
+        if (okno) okno.scrollTop = y[0] || 0;
+        const telo = el.querySelector('.objevuj-telo');
+        if (telo) telo.scrollTop = y[1] || 0;
+      },
+    }, '⭐'));
   };
   const nedavne = posledni().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
-  const sekce = [...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []), ...OBJEVUJ];
+  const oblibene = oblibeneDlazdice().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
+  const sekce = [...(oblibene.length ? [{ nazev: '⭐ Moje oblíbené', polozky: oblibene, nedavne: true }] : []),
+    ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []), ...OBJEVUJ];
   const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null },
     h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
     h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));
@@ -279,6 +304,7 @@ export function vykresliObjevuj(el, api) {
         for (const b of sek.querySelectorAll('.objevuj-dlazdice')) {
           const ok = !q || b.dataset.hledat.includes(q);
           b.hidden = !ok;
+          b.parentElement.hidden = !ok;
           if (ok) vSekci += 1;
         }
         // Při hledání se „Naposledy“ schová – dlaždice by tam byly dvakrát.

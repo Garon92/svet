@@ -1313,13 +1313,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         v.nic = !d.querySelector('.objevuj-nic').hidden;
         hledat.value = '';
         hledat.dispatchEvent(new Event('input'));
-        tile.click();
+        // ⭐ Oblíbená dlaždice: objeví se nahoře v „Moje oblíbené“, druhé klepnutí ji zase odebere.
+        const puvodniOblibene = localStorage.getItem('globus-objevuj-oblibene');
+        tile.parentElement.querySelector('.objevuj-hvezda').click();
+        v.oblibene = [...d.querySelectorAll('section[data-nedavne="1"]')].some((s) => /Moje oblíbené/.test(s.querySelector('h3')?.textContent || '') && /Jezera světa/.test(s.textContent));
+        [...d.querySelectorAll('.objevuj-hvezda[aria-pressed="true"]')].find((b) => /Jezera světa/.test(b.getAttribute('aria-label')))?.click();
+        v.odebrano = ![...d.querySelectorAll('section[data-nedavne="1"] h3')].some((x) => /Moje oblíbené/.test(x.textContent));
+        if (puvodniOblibene === null) localStorage.removeItem('globus-objevuj-oblibene'); else localStorage.setItem('globus-objevuj-oblibene', puvodniOblibene);
+        const tile2 = [...d.querySelectorAll('section:not([data-nedavne]) .objevuj-dlazdice')].find((b) => /Jezera světa/.test(b.textContent));
+        tile2.click();
         await new Promise((r) => setTimeout(r, 200));
         v.vypnuto = !document.getElementById('vrstva-jezeraSveta').checked;
         return v;
       });
       ocekavej(/Naposledy/.test(obj.naposledy) && /vypneš/.test(obj.napoveda || '') && obj.viditelne.some((n) => /sop/i.test(n)) && obj.viditelne.length < 10
-        && obj.nic && obj.vypnuto, `Objevuj: Naposledy, hledání a vypnutí vrstvy (${JSON.stringify(obj)})`);
+        && obj.nic && obj.vypnuto && obj.oblibene && obj.odebrano, `Objevuj: Naposledy, hledání, oblíbené a vypnutí vrstvy (${JSON.stringify(obj)})`);
       // Vrstvy: „Vypnout vše“ = čistý glóbus, „Výchozí vrstvy“ vrátí hranice a názvy.
       const vse = await page.evaluate(async () => {
         const m = window.globus.map;
