@@ -4443,11 +4443,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Nejvyšší hora v kartě je odkaz na glóbus (Srí Lanka – Pidurutalagala).
       await cekejNa(page, 'nejvyšší hora jako odkaz', () => !!document.querySelector('#info .fakta .hora-na-mape'), null, 15_000);
       // Při rolování karty se nahoře ukáže název státu s vlajkou.
-      await page.evaluate(() => { const i = document.getElementById('info'); i.scrollTop = i.scrollHeight; });
+      // (Posun při každém pokusu – karta se ještě může dokreslovat; pozorovatel na pomalé grafice v CI hlásí se zpožděním.)
       await cekejNa(page, 'název v pruhu karty při rolování', () => {
+        const i = document.getElementById('info');
+        if (i.scrollTop < i.scrollHeight - i.clientHeight - 2) i.scrollTop = i.scrollHeight;
         const p = document.querySelector('#info .karta-pruh-nazev');
         return p?.classList.contains('ukaz') && /Srí Lanka/.test(p.textContent) && !!p.querySelector('img');
-      }, null, 10_000);
+      }, null, 25_000);
       // ▾ schová kartu na nadpis (údaje zmizí), klepnutí na nadpis ji zase ukáže.
       const sbaleni = await page.evaluate(() => {
         const i = document.getElementById('info');
