@@ -2119,6 +2119,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(razitko.ulozeno === 1 && razitko.prvku === 1 && razitko.obrazek && razitko.poZpet === 0, `kreslení: razítko se otiskne a jde vrátit (${JSON.stringify(razitko)})`);
 
+    // Dvojité klepnutí na stát přiblíží celý stát (B004).
+    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 1.6, pitch: 0, bearing: 0 }));
+    await cekejNaKlid(page);
+    {
+      const bod = await page.evaluate(() => { const m = window.globus.map; const p = m.project([-52, -10]); const r = m.getCanvas().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; });
+      await page.mouse.dblclick(bod[0], bod[1]);
+    }
+    await page.waitForFunction(() => window.globus.posledniDvojklik === 'BRA', null, { timeout: 20_000 }).catch(() => {});
+    ocekavej(await page.evaluate(() => window.globus.posledniDvojklik === 'BRA'), 'dvojité klepnutí na Brazílii ji přiblíží celou');
+
     await objevuj('Města ve 3D');
     await page.waitForFunction(() => document.querySelectorAll('#info:not([hidden]) .stitky .stitek').length === 7, null, { timeout: 30_000 });
     const podkladPred = await page.evaluate(() => document.querySelector('input[name="podklad"]:checked')?.value);
