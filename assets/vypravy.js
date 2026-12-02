@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=82c88fc5';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=82c88fc5';
+import { h, listovaniPrstem } from './dom.js?v=bc3f4718';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=bc3f4718';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -186,7 +186,7 @@ export const VYPRAVY = [
   {
     id: 'japonsko', nazev: 'Cesta po Japonsku', ikona: '🗾', popis: 'Velkoměsto Tokio, hora Fudži, chrámy Kjóta a ostrovy od sněhu po korály.',
     kroky: [
-      { nadpis: 'Tokio', bod: [139.7005, 35.6595], zoom: 13, wiki: 'Tokio', text: 'Tokio je největší město světa – i s okolím v něm žije skoro 40 milionů lidí. Na křižovatce Šibuja přejde ulici najednou tisíc lidí.' },
+      { nadpis: 'Tokio', bod: [139.7005, 35.6595], zoom: 13, wiki: 'Tokio', text: 'Tokio je jedno z největších měst světa – i s okolím v něm žije přes 30 milionů lidí. Na křižovatce Šibuja přejde ulici najednou tisíc lidí.' },
       { nadpis: 'Hora Fudži', bod: [138.7275, 35.3606], zoom: 10, wiki: 'Fudži', text: 'Sopka Fudži (3 776 m) je symbol Japonska. V létě na ni vystoupají tisíce lidí, aby z vrcholu viděli východ Slunce.' },
       { nadpis: 'Kjóto', bod: [135.7292, 35.0394], zoom: 13, wiki: 'Kinkakudži', text: 'Kjóto bylo hlavním městem tisíc let. Zlatý pavilon Kinkakudži se zrcadlí v jezírku plném kaprů.' },
       { nadpis: 'Nara', bod: [135.843, 34.685], zoom: 13, wiki: 'Nara', text: 'V parku v Naře se volně procházejí jeleni – a umějí se uklonit, když od lidí chtějí sušenku.' },
@@ -973,7 +973,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=82c88fc5').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=bc3f4718').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

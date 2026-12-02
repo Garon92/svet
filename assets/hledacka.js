@@ -1,9 +1,9 @@
 // Hledačka: najdi na glóbu nejvyšší horu, největší poušť, sopku… bez názvů na mapě. Po klepnutí glóbus řekne,
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=82c88fc5';
-import { mluv } from './hlas.js?v=82c88fc5';
-import { oslava, zvuk } from './efekty.js?v=82c88fc5';
+import { h } from './dom.js?v=bc3f4718';
+import { mluv } from './hlas.js?v=bc3f4718';
+import { oslava, zvuk } from './efekty.js?v=bc3f4718';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -42,7 +42,7 @@ export const UKOLY = [
   ['lochness', 'Najdi jezero, kde prý žije příšera Nessie', '🦕', 'Evropa', { bod: [-4.45, 57.3], dosah: 150 }, 'Loch Ness ve Skotsku je hluboké 230 m. Příšeru Nessie ale ještě nikdo pořádně nevyfotil.', 0],
   ['grandcanyon', 'Najdi největší kaňon v USA', '🏜️', 'Severní Amerika', { bod: [-112.11, 36.1], dosah: 250 }, 'Grand Canyon vyhloubila řeka Colorado – je hluboký až 1,8 km a dlouhý 446 km.', 0],
   ['niagara', 'Najdi Niagarské vodopády', '💦', 'Severní Amerika', { bod: [-79.075, 43.08], dosah: 200 }, 'Niagarské vodopády leží na hranici USA a Kanady. Každou vteřinu jimi proteče skoro tolik vody, co je v olympijském bazénu.', 0],
-  ['tokio', 'Najdi největší město světa', '🏙️', 'Asie', { bod: [139.69, 35.69], dosah: 150 }, 'V Tokiu a okolí žije přes 37 milionů lidí – víc než třikrát tolik co v celém Česku.', 0],
+  ['tokio', 'Najdi hlavní město Japonska', '🏙️', 'Asie', { bod: [139.69, 35.69], dosah: 150 }, 'V Tokiu a okolí žije přes 30 milionů lidí – víc než třikrát tolik co v celém Česku. Je to jedno z největších měst světa.', 0],
   ['machupicchu', 'Najdi ztracené město Inků v Andách', '🦙', 'Jižní Amerika', { bod: [-72.545, -13.163], dosah: 200 }, 'Machu Picchu postavili Inkové na horském hřebeni ve výšce 2 430 m. Svět ho znovu objevil až v roce 1911.', 0],
   ['galapagy', 'Najdi ostrovy obřích želv', '🐢', 'Jižní Amerika', { bod: [-90.5, -0.6], dosah: 400 }, 'Na Galapágách žijí obří želvy, které váží přes 200 kg a dožívají se přes 100 let. Ostrovy patří Ekvádoru.', 1],
   ['uluru', 'Najdi velkou červenou skálu uprostřed Austrálie', '🪨', 'Austrálie a Oceánie', { bod: [131.036, -25.345], dosah: 300 }, 'Uluru je posvátná skála původních obyvatel Austrálie. Při západu slunce svítí jako rozžhavená.', 0],

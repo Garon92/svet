@@ -604,9 +604,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
       const d = await (await fetch(`data/rekordy.json?v=${v}`)).json();
       const p = (id) => d?.features.find((f) => f.properties.id === id)?.properties;
-      return { teplo: `${p('teplo-cz')?.misto} ${p('teplo-cz')?.hodnota}`, nove: ['sucho-cz', 'dest-cz', 'vitr-cz'].filter((id) => p(id)).length };
+      return { teplo: `${p('teplo-cz')?.misto} ${p('teplo-cz')?.hodnota}`, nove: ['sucho-cz', 'dest-cz', 'vitr-cz', 'dzakarta', 'la-paz', 'reykjavik', 'wellington'].filter((id) => p(id)).length };
     });
-    ocekavej(/^Doksany 41,9 °C/.test(pocasiCz.teplo) && pocasiCz.nove === 3, `rekordy počasí Česka (${JSON.stringify(pocasiCz)})`);
+    ocekavej(/^Doksany 41,9 °C/.test(pocasiCz.teplo) && pocasiCz.nove === 7, `rekordy počasí Česka a hlavních měst (${JSON.stringify(pocasiCz)})`);
     const tvar = await page.evaluate(async () => {
       const k = window.globus.kviz;
       k.nastaveni.tema = 'rekordy';
