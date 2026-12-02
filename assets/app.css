@@ -246,6 +246,13 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .tabule-popisek { margin: 12px 0 4px; font-weight: 700; }
 .tabule-temata { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .tabule-odpocet[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
+.tabule-tymy-volba[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
+.tabule-skore { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 0 8px; }
+.tabule-tym { padding: 4px 12px; border-radius: 999px; border: 2px solid var(--barva); font-weight: 800; font-size: calc(18px * var(--pismo)); }
+.tabule-bodovani { justify-content: center; margin-top: 8px; align-items: center; }
+.tabule-bod { border-color: var(--barva); }
+.tabule-bod[aria-pressed="true"] { background: var(--barva); color: #04121f; font-weight: 700; }
+.tabule-vitez { font-size: calc(26px * var(--pismo)); font-weight: 800; text-align: center; }
 /* Losování státu pro referát (J096) – velká vlajka a jméno, aby byly vidět i na tabuli. */
 .losovani-svetadil[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
 .losovani-vysledek { display: grid; justify-items: center; gap: 6px; min-height: 150px; padding: 10px 0; text-align: center; }

@@ -5793,11 +5793,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         r.sama = document.querySelector('#kvizy3 .tabule-moznosti li.ok')?.dataset.moznost || '';
         document.querySelector('#kvizy3 .tabule-dal')?.click();
         r.konec = !!document.querySelector('#kvizy3 .tabule-znovu') && !document.getElementById('kvizy3').classList.contains('tabule');
+        // Soutěž týmů (J024): dva týmy, po odhalení +1 Modrým → na konci vyhrávají Modří.
+        window.globus.kvizy3.hrajTabuli('svetadily', [{ q: 'Na kterém světadílu leží Peru?', a: 'Jižní Amerika', moznosti: ['Afrika', 'Jižní Amerika', 'Asie'] }], 0, { tymy: 2 });
+        r.skore = document.querySelector('#kvizy3 .tabule-skore')?.textContent || '';
+        document.querySelector('#kvizy3 .tabule-dal')?.click();
+        document.querySelector('#kvizy3 .tabule-bod[data-tym="1"]')?.click();
+        document.querySelector('#kvizy3 .tabule-dal')?.click();
+        r.vitez = document.querySelector('#kvizy3 .tabule-vitez')?.textContent || '';
         document.getElementById('kvizy3')?.close();
         return r;
       });
       ocekavej(tabule.temat >= 15 && tabule.otazka.length > 5 && /^ABCD/.test(tabule.pismena) && tabule.cas0 === '' && tabule.predem === 0 && tabule.odhaleno === 1
-        && /^Otázka 2 z/.test(tabule.dalsi) && tabule.cas === '⏱️ 1' && tabule.sama === 'Afrika' && tabule.konec, `otázka na tabuli (${JSON.stringify(tabule)})`);
+        && /^Otázka 2 z/.test(tabule.dalsi) && tabule.cas === '⏱️ 1' && tabule.sama === 'Afrika' && tabule.konec
+        && /Červení: 0.*Modří: 0/.test(tabule.skore) && /Vyhrávají 🔵 Modří – 1 bod/.test(tabule.vitez), `otázka na tabuli (${JSON.stringify(tabule)})`);
       // Kdo žije v jaké krajině (F079): názvy krajin sedí s daty biomů, v kvízu nikdy špatná možnost, kde to žije taky,
       // a karta krajiny (Tundra) ukáže zvířata a rostliny.
       const krajiny = await page.evaluate(async () => {
