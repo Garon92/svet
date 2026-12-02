@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=fd28669e';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=fd28669e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=fd28669e';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=fd28669e';
-import { oslava, zvuk } from './efekty.js?v=fd28669e';
+import { h } from './dom.js?v=e44f32f7';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e44f32f7';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e44f32f7';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=e44f32f7';
+import { oslava, zvuk } from './efekty.js?v=e44f32f7';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=fd28669e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=e44f32f7').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -425,6 +425,7 @@ export const RYCHLE_KVIZY = {
   obyvatele: ['🧑‍🤝‍🧑 Jak se jmenují obyvatelé?', (d) => otazkyObyvatele(d.info)],
   cteni: ['📖 Čtení s porozuměním', (d) => otazkyCteni(d.info)],
   matika: ['➗ Počítání se zeměpisem', (d) => otazkyMatika(d.info)],
+  proc: ['❓ Proč?', () => otazkyProc()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -882,6 +883,26 @@ export function otazkyMatika(info, n = 10) {
     }
   }
   return otazky.map(({ klic, ...o }) => o);
+}
+
+// ------------------------------------------------------------------ Proč? (D059): vysvětlující otázky o Zemi
+const PROC = [
+  ['🐧 Proč je v Antarktidě taková zima?', 'Slunce tam svítí šikmo a nízko', ['je daleko od Slunce', 'je tam pořád noc', 'fouká tam vítr z Česka'], 'U pólů dopadají sluneční paprsky šikmo a hřejí mnohem méně. Bílý led navíc světlo odráží pryč.'],
+  ['🌗 Proč se střídá den a noc?', 'Země se otáčí kolem své osy', ['Slunce na noc zhasne', 'Měsíc zakryje Slunce', 'Země obíhá kolem Měsíce'], 'Země se otočí jednou za 24 hodin. Kde je natočená ke Slunci, je den, na druhé straně noc.'],
+  ['🍂 Proč máme roční období?', 'zemská osa je nakloněná', ['v létě jsme blíž ke Slunci', 'Slunce v zimě méně svítí', 'Měsíc zakrývá Slunce'], 'Země je nakloněná. Půl roku je k Slunci víc natočená severní polokoule (u nás léto), půl roku jižní (u nás zima).'],
+  ['🌊 Proč je moře slané?', 'řeky do něj odnášejí soli z hornin', ['lidé do něj sypou sůl', 'rybám je to příjemné', 'déšť je slaný'], 'Řeky rozpouštějí soli z kamenů a nesou je do moře. Voda se z moře vypařuje, ale sůl v něm zůstává.'],
+  ['🌤️ Proč je obloha modrá?', 'vzduch rozptyluje modré světlo nejvíc', ['odráží se v ní moře', 'Slunce svítí modře', 'mraky jsou modré'], 'Sluneční světlo obsahuje všechny barvy. Vzduch nejvíc rozhazuje modrou – a ta k nám přichází z celé oblohy.'],
+  ['🌋 Proč sopky chrlí lávu?', 'pod zemí je žhavé roztavené kamení – magma', ['hoří v nich uhlí', 'zahřívá je Slunce', 'je v nich ropa'], 'Hluboko pod povrchem je tak horko, že se kameny taví na magma. Když se dostane ven, říká se mu láva.'],
+  ['🏜️ Proč v poušti skoro neprší?', 'nad pouští klesá suchý vzduch a mraky nevznikají', ['písek odpuzuje vodu', 'velbloudi vypijí déšť', 'Slunce kapky spálí'], 'Nad velkými pouštěmi klesá suchý teplý vzduch. Aby pršelo, musí vzduch stoupat a ochlazovat se – tady se to skoro neděje.'],
+  ['🏔️ Proč je na horách chladněji?', 'čím výš, tím je vzduch řidší a chladnější', ['hory jsou dál od Slunce', 'na hory nesvítí Slunce', 'sníh je tam pořád'], 'Každých 1 000 metrů výšky je asi o 6 °C chladněji. Proto je na Sněžce zima, i když je v nížině teplo.'],
+  ['🌙 Proč je u moře příliv a odliv?', 'Měsíc přitahuje vodu v oceánech', ['fouká vítr', 'velryby vypouštějí vodu', 'Země se nafukuje'], 'Měsíc svou přitažlivostí trochu táhne oceány k sobě. Hladina proto dvakrát za den stoupá a klesá.'],
+  ['🌘 Proč vidíme Měsíc pokaždé jinak?', 'vidíme jinou část, na kterou svítí Slunce', ['Měsíc se zmenšuje a roste', 'zakrývají ho mraky', 'Země mu dělá stín'], 'Měsíc sám nesvítí – svítí na něj Slunce. Jak obíhá kolem Země, vidíme z osvětlené půlky větší či menší kus.'],
+  ['❄️ Proč někdy padá sníh místo deště?', 'v mracích je mráz a voda zmrzne na krystalky', ['sníh je zmrzlý mrak', 'sníh padá jen v noci', 'déšť se cestou zastaví'], 'Když je v mracích i pod nimi pod nulou, kapky zmrznou na šestiúhelníkové krystalky – sněhové vločky.'],
+  ['🏞️ Proč tečou řeky do moře?', 'voda teče z kopce dolů a moře je nejníž', ['moře vodu nasává', 'řeky tlačí vítr', 'tak je to nakreslené na mapě'], 'Voda teče vždy z výšky dolů. Hladina moře je nejníže, proto tam řeky nakonec dotečou.'],
+  ['🎄 Proč se v Austrálii slaví Vánoce v létě?', 'leží na jižní polokouli, kde jsou roční období obráceně', ['v Austrálii nikdy není zima', 'Vánoce tam slaví v červenci', 'Santa tam jezdí na surfu'], 'Když je u nás zima, je na jižní polokouli léto. Australané proto slaví Vánoce často na pláži.'],
+];
+export function otazkyProc(n = 10) {
+  return zamichej(PROC).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

@@ -1,9 +1,9 @@
 // Souboj dvou hráčů na jednom tabletu: obrazovka je rozdělená napůl, horní polovina je otočená pro hráče
 // naproti. Oba vidí stejnou otázku (vlajka, hlavní město, světadíl, kdo je větší) a kdo první klepne správně,
 // získá bod. Kdo klepne špatně, musí v tomhle kole počkat – odpovídat může už jen druhý.
-import { h } from './dom.js?v=fd28669e';
-import { mluv } from './hlas.js?v=fd28669e';
-import { oslava, zvuk } from './efekty.js?v=fd28669e';
+import { h } from './dom.js?v=e44f32f7';
+import { mluv } from './hlas.js?v=e44f32f7';
+import { oslava, zvuk } from './efekty.js?v=e44f32f7';
 
 const OTAZEK = 10;
 const KONTINENT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
