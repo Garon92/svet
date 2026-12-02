@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h } from './dom.js?v=0b915c1a';
-import { titulek } from './titulky.js?v=0b915c1a';
-import { SADY2 } from './sady2.js?v=0b915c1a';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=0b915c1a';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=0b915c1a';
+import { h } from './dom.js?v=822864ba';
+import { titulek } from './titulky.js?v=822864ba';
+import { SADY2 } from './sady2.js?v=822864ba';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=822864ba';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=822864ba';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -145,6 +145,13 @@ export const SADY = {
       ['Děčínský Sněžník', [14.093, 50.79], '🌲', 'Kamenná rozhledna na stolové hoře nad Labem. Výhled do Saska i na České středohoří.', 'Děčínský Sněžník'],
       ['Milešovka', [13.931, 50.555], '🌬️', 'Největrnější hora Česka – na věži je meteorologická stanice, která měří počasí přes sto let.', 'Milešovka'],
       ['Praděd', [17.231, 50.083], '🗻', 'Nejvyšší hora Moravy (1 491 m) s vysílačem a vyhlídkou. Pověst říká, že tu vládne duch hor Praděd.', 'Praděd'],
+      ['Adršpašsko-teplické skály', [16.115, 50.6114], '🪨', 'Největší skalní město v Česku – mezi pískovcovými věžemi vede cesta i k jezírku, po kterém se jezdí na lodičce.', 'Adršpašsko-teplické skály'],
+      ['Prachovské skály', [15.2842, 50.4683], '🧗', 'Skalní město v Českém ráji s úzkými průrvami a vyhlídkami. Šplhají tu horolezci.', 'Prachovské skály'],
+      ['Hruboskalsko', [15.1837, 50.5516], '🏰', 'Skalní město pod zámkem Hrubá Skála – z vyhlídek je vidět zřícenina Trosky.', 'Hruboskalsko'],
+      ['Tiské stěny', [14.0289, 50.7878], '🪨', 'Bludiště pískovcových skal a úzkých uliček. Natáčely se tu i filmy, třeba Letopisy Narnie.', 'Tiské stěny'],
+      ['Broumovské stěny', [16.3086, 50.5328], '🌲', 'Dlouhý skalnatý hřbet s vyhlídkami a roklemi, třeba Kovářovou roklí.', 'Broumovské stěny'],
+      ['Drábské světničky', [15.0319, 50.5319], '🏚️', 'Zbytky skalního hradu – místnosti tu ve středověku vytesali přímo do pískovce.', 'Drábské světničky'],
+      ['Pravčická brána', [14.2817, 50.8844], '🌉', 'Největší přírodní skalní brána v Evropě – je široká přes 26 metrů.', 'Pravčická brána'],
     ],
   },
 };

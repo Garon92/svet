@@ -1,7 +1,7 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=0b915c1a';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=0b915c1a';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=822864ba';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=822864ba';
 
 export const ERY = [
   {

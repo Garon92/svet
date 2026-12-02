@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=0b915c1a';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0b915c1a';
+import { h } from './dom.js?v=822864ba';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=822864ba';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -33,7 +33,7 @@ export const OBJEVUJ = [
       ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
       ['🧭', 'Kolem Česka po hranicích', 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo.', 'vypravaHranice'],
       ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
-      ['🔦', 'Jeskyně a rozhledny Česka', 'Macocha, Punkevní jeskyně, Ještěd, Petřín… tipy na výlety.', 'vylety'],
+      ['🔦', 'Jeskyně a rozhledny Česka', 'Macocha, Ještěd, Petřín, Adršpach, Pravčická brána… tipy na výlety.', 'vylety'],
       ['⭕', 'Města Česka', 'Kruhy podle počtu obyvatel – kde žije nejvíc lidí.', 'mestaKruhy'],
       ['🗺️', 'Kvíz: kraj podle tvaru', 'Poznáš kraj Česka jen podle obrysu?', 'rychly_krajTvar'],
       ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
