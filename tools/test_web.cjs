@@ -4201,6 +4201,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'oznámení pro čtečku', () => /Otevřena karta: Srí Lanka/.test(document.getElementById('ohlas')?.textContent || ''), null, 10_000);
       ocekavej(await page.evaluate(() => /\d\u00a0km²/.test(document.querySelector('#info .fakta')?.textContent || '')), 'rozloha: číslo a km² s pevnou mezerou');
       // Nejvyšší hora v kartě je odkaz na glóbus (Srí Lanka – Pidurutalagala).
       await cekejNa(page, 'nejvyšší hora jako odkaz', () => !!document.querySelector('#info .fakta .hora-na-mape'), null, 15_000);
