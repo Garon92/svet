@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=86aa8988';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=86aa8988';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=86aa8988';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=86aa8988';
-import { oslava, zvuk } from './efekty.js?v=86aa8988';
+import { h } from './dom.js?v=4c674855';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=4c674855';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=4c674855';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=4c674855';
+import { oslava, zvuk } from './efekty.js?v=4c674855';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -410,7 +410,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=86aa8988').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=4c674855').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -833,7 +833,7 @@ export function otazkyVyznamJmen(info, n = 10) {
 
 // ------------------------------------------------------------------ Čím je známé české město? (D044): jídla, výroba, tradice
 // [místo, čím je známé (otázka), vysvětlení]
-const CESKA_MISTA = [
+export const CESKA_MISTA = [
   ['Pardubice', 'perníkem', 'Pardubický perník se peče už přes 400 let – a v Pardubicích je i Muzeum perníku.'],
   ['Olomouc', 'tvarůžky', 'Olomoucké tvarůžky jsou voňavý sýr – vyrábějí se v Lošticích nedaleko Olomouce.'],
   ['Karlovy Vary', 'lázeňskými oplatkami', 'Karlovarské oplatky se jedí k léčivé vodě z horkých pramenů.'],
@@ -866,7 +866,7 @@ export function otazkyCeskaMista(n = 10) {
 
 // ------------------------------------------------------------------ Kam vede dálnice? (H041): hlavní dálnice Česka
 // [dálnice, kam vede (z Prahy, u D2 z Brna), zajímavost]
-const DALNICE = [
+export const DALNICE = [
   ['D1', 'do Brna a Ostravy', 'D1 je nejdelší a nejstarší česká dálnice – spojuje Prahu, Brno a Ostravu.'],
   ['D2', 'z Brna do Břeclavi a k Bratislavě', 'D2 vede z Brna na jih k hranici se Slovenskem a dál do Bratislavy.'],
   ['D3', 'do Tábora a Českých Budějovic', 'D3 vede na jih Čech – jednou dovede až k hranici s Rakouskem.'],

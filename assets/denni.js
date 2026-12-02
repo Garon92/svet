@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=86aa8988';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=86aa8988';
-import { zvuk } from './efekty.js?v=86aa8988';
-import { SVATKY } from './kultura.js?v=86aa8988';
-import { JAZYKY } from './kvizdata.js?v=86aa8988';
+import { h } from './dom.js?v=4c674855';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=4c674855';
+import { zvuk } from './efekty.js?v=4c674855';
+import { SVATKY } from './kultura.js?v=4c674855';
+import { JAZYKY } from './kvizdata.js?v=4c674855';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -129,6 +129,7 @@ export class OtazkaDne {
     if (den >= '2026-12-02') druhy.push('svatek', 'hrad', 'anglicky');
     if (den >= '2026-12-03') druhy.push('soused', 'jazyk');
     if (den >= '2026-12-04') druhy.push('planeta', 'minulost', 'dino');
+    if (den >= '2026-12-05') druhy.push('ceskoMesto', 'dalnice'); // víc otázek o Česku (H091)
     let otazka = null;
     for (let pokus = 0; !otazka && pokus < 12; pokus++) {
       otazka = await this.sestav(vyber(rng, druhy), rng, staty).catch(() => null);
@@ -327,6 +328,18 @@ export class OtazkaDne {
       return {
         text: `🗣️ Ve kterém státě je hlavním jazykem ${jazyk}?`, moznosti: moznosti.map((x) => x.name), spravne: moznosti.indexOf(s),
         vysvetleni: `${jazyk.charAt(0).toUpperCase()}${jazyk.slice(1)} je hlavním jazykem: ${s.name}.`, stat: s.id,
+      };
+    }
+    // Česko (H091): čím je známé české město a kam vede dálnice – data z rychlých kvízů.
+    if (druh === 'ceskoMesto' || druh === 'dalnice') {
+      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=4c674855');
+      const sada = druh === 'dalnice' ? DALNICE : CESKA_MISTA;
+      const [co, kde, proc] = vyber(rng, sada);
+      const spravne = druh === 'dalnice' ? kde : co;
+      const moznosti = zamichej(rng, [spravne, ...zamichej(rng, sada.map((x) => (druh === 'dalnice' ? x[1] : x[0])).filter((x) => x !== spravne)).slice(0, 3)]);
+      return {
+        text: druh === 'dalnice' ? `🛣️ Kam vede dálnice ${co}?` : `🥨 Které české město je známé ${kde}?`,
+        moznosti, spravne: moznosti.indexOf(spravne), vysvetleni: proc, stat: 'CZE',
       };
     }
     if (druh === 'kraj') {

@@ -4325,6 +4325,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return [nehrany, nejstarsi];
       });
       ocekavej(doporuceni[0] === 'pisma' && doporuceni[1] === 'sport', `doporučení dalšího kvízu (${doporuceni.join(', ')})`);
+      // Otázka dne o Česku (od 5. 12.): čím je známé město a kam vede dálnice – vždy jedna správná a čtyři možnosti.
+      const denCesko = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { OtazkaDne } = await import(`/assets/denni.js?v=${v}`);
+        const d = new OtazkaDne({ info: () => window.globus.kviz.api.info(), data: async () => ({ features: [] }) });
+        let rng = 1;
+        const nahoda = () => { rng = (rng * 16807) % 2147483647; return rng / 2147483647; };
+        const out = [];
+        for (const druh of ['ceskoMesto', 'dalnice']) {
+          const o = await d.sestav(druh, nahoda, []);
+          out.push([druh, o.moznosti.length, new Set(o.moznosti).size, o.spravne >= 0, o.text]);
+        }
+        return out;
+      });
+      ocekavej(denCesko.every(([, n, u, ok]) => n === 4 && u === 4 && ok), `otázka dne o Česku (${JSON.stringify(denCesko)})`);
       // Výsledek kvízu jako obrázek: 900 × 500 se zlatým rámečkem.
       const obrVysl = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
