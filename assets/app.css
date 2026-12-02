@@ -785,6 +785,10 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .dialog-hlava .den-serie-text { color: var(--zluta); font-weight: 650; }
 .kviz-moznosti.dve { grid-template-columns: 1fr 1fr; }
 .kviz-seznam { margin-top: 10px; }
+.pas-nalepky .nalepky { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; margin: 6px 0; }
+.nalepka { font-size: 30px; line-height: 1; padding: 8px 0; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); text-align: center; cursor: pointer; }
+.nalepka.zamcena { opacity: 0.45; font-size: 22px; cursor: default; }
+.nalepka-fakt { min-height: 1.4em; }
 .kviz-en { display: block; font-size: 0.72em; font-weight: 500; opacity: 0.8; margin-top: 2px; }
 .kviz-en::before { content: '🇬🇧 '; }
 .kviz-foto-odpovedi { margin: 8px 0 4px; }

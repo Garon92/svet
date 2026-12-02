@@ -2131,8 +2131,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await cekejNa(page, 'výprava se zavře klávesou Esc', () => !window.globus.vypravy.otevrena, null, 10_000);
 
     krok('pas: diplom a objevené státy na glóbu; nastavení');
+    // Nálepky za hvězdy (E050): Státy 9/10 = 3 ★, Vlajky 6/10 = 2 ★ a dva rychlé kvízy = 7 ★ → 3 nálepky, další za 1 ★.
+    const predNalepkami = await page.evaluate(() => ({ r: localStorage.getItem('globus-kviz-rekordy'), q: localStorage.getItem('globus-rychle-kvizy') }));
+    await page.evaluate(() => {
+      localStorage.setItem('globus-kviz-rekordy', JSON.stringify({ 'staty|najdi|01_Evropa||': { body: 9, z: 10 }, 'staty|poznej|01_Evropa||': { body: 5, z: 10 }, 'vlajky|poznej|01_Evropa||': { body: 6, z: 10 } }));
+      localStorage.setItem('globus-rychle-kvizy', JSON.stringify({ meny: '2026-12-01', zasuvky: '2026-12-02' }));
+    });
     await klikni(page, '#pas-tlacitko');
     await page.waitForSelector('#pas[open] .pas-akce', { timeout: 30_000 });
+    const nalepky = await page.evaluate(() => {
+      const r = { odemcene: document.querySelectorAll('#pas .pas-nalepky .nalepka:not(.zamcena)').length, zamcene: document.querySelectorAll('#pas .pas-nalepky .nalepka.zamcena').length,
+        text: document.querySelector('#pas .pas-nalepky')?.textContent || '' };
+      document.querySelector('#pas .pas-nalepky button.nalepka')?.click();
+      r.fakt = document.querySelector('#pas .nalepka-fakt')?.textContent || '';
+      return r;
+    });
+    await page.evaluate((p) => {
+      for (const [k, v] of [['globus-kviz-rekordy', p.r], ['globus-rychle-kvizy', p.q]]) { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
+    }, predNalepkami);
+    ocekavej(nalepky.odemcene === 3 && nalepky.zamcene === 14 && /7 ★/.test(nalepky.text) && /chybí 1 ★/.test(nalepky.text) && /^🐧 Tučňák: /.test(nalepky.fakt),
+      `nálepky za hvězdy v pasu (${JSON.stringify(nalepky).slice(0, 300)})`);
     await page.evaluate(() => [...document.querySelectorAll('#pas .pas-akce button')].find((b) => b.textContent.includes('Diplom')).click());
     await page.waitForSelector('#pas .diplom-platno', { timeout: 30_000 });
     await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => b.textContent.includes('Zpět do pasu')).click());
