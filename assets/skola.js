@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=0d2a1d1f';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=0d2a1d1f';
-import { oslava, zvuk } from './efekty.js?v=0d2a1d1f';
+import { h, listovaniPrstem } from './dom.js?v=edf9be14';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=edf9be14';
+import { oslava, zvuk } from './efekty.js?v=edf9be14';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -482,6 +482,25 @@ export const LEKCE = [
     ],
   },
   {
+    id: 'vyska', ikona: '⛰️', nazev: 'Nadmořská výška a vrstevnice', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Nadmořská výška', pohled: { center: [15.3, 49.8], zoom: 6.3 }, text: 'Výška hor a měst se měří od hladiny moře – říká se jí nadmořská výška. Praha leží asi 200 metrů nad mořem, vrchol Sněžky 1 603 metrů.' },
+      { nadpis: 'Nížiny', pohled: { center: [15.2, 50.15], zoom: 8 }, text: 'Nížiny jsou rovné kraje nízko nad mořem, většinou do 200 metrů. V Česku je to třeba Polabí kolem Labe nebo jižní Morava. Bývají tu pole a velká města.' },
+      { nadpis: 'Pahorkatiny a vrchoviny', pohled: { center: [15.6, 49.5], zoom: 8 }, text: 'Většinu Česka tvoří kopcovité pahorkatiny a vrchoviny – třeba Českomoravská vrchovina mezi Čechami a Moravou.' },
+      { nadpis: 'Hory ve 3D', pohled: { center: [15.74, 50.73], zoom: 12.5, pitch: 65, bearing: 200 }, vrstvy: ['teren'], text: 'Hory se zvedají vysoko nad okolní krajinu. Krkonoše se Sněžkou jsou nejvyšší hory Česka – ve 3D je vidět, jak jsou svahy strmé.' },
+      { nadpis: 'Vrstevnice', pohled: { center: [15.74, 50.73], zoom: 13 }, text: 'Na turistické mapě se výška kreslí vrstevnicemi – čarami, které spojují místa ve stejné výšce. Kde jsou čáry blízko u sebe, je svah prudký; kde daleko, je terén mírný.' },
+      { nadpis: 'Nejníž v Česku', pohled: { center: [14.2453, 50.8747], zoom: 12 }, text: 'Nejnižší místo Česka je u Hřenska, kde Labe opouští republiku – jen asi 115 metrů nad mořem.' },
+      { nadpis: 'Barvy na mapě', pohled: { center: [15, 50], zoom: 4 }, text: 'Na fyzické mapě znamená zelená nížiny, žlutá a světle hnědá vyšší kopce a tmavě hnědá vysoké hory. Modrá je voda – čím tmavší, tím hlubší.' },
+    ],
+    otazky: [
+      ['Od čeho se měří nadmořská výška?', 'od hladiny moře', 'od středu Země', 'od nejvyšší hory', 'od Prahy'],
+      ['Co znamená, když jsou vrstevnice blízko u sebe?', 'svah je prudký', 'je tam rovina', 'teče tam řeka', 'je tam město'],
+      ['Jak vysoká je Sněžka?', '1 603 m', '603 m', '2 603 m', '163 m'],
+      ['Kde je nejnižší místo Česka?', 'u Hřenska na Labi', 'na Sněžce', 'v Praze', 'u Brna'],
+      ['Jakou barvou bývají na fyzické mapě nížiny?', 'zelenou', 'tmavě hnědou', 'fialovou', 'černou'],
+    ],
+  },
+  {
     id: 'evropa', ikona: '🏰', nazev: 'Evropa', trida: '5.–6. třída',
     zastavky: [
       { nadpis: 'Evropa', pohled: { center: [15, 52], zoom: 2.6 }, text: 'Evropa je druhý nejmenší světadíl, ale žije v ní hodně lidí. Na východě ji od Asie odděluje pohoří Ural.' },
@@ -841,7 +860,8 @@ export class Skola {
     }
     this.api.rezim?.(z);
     const zoom = this.api.zoomProSirku && !z.mercator ? this.api.zoomProSirku(z.pohled.zoom, z.pohled.center[1]) : z.pohled.zoom;
-    this.map.flyTo({ ...z.pohled, zoom, pitch: 0, bearing: 0, offset: this.api.posun(), duration: 2200 });
+    // Naklonit jde jen zastávka s 3D terénem (pohled.pitch) – jinak se mapa vždy srovná.
+    this.map.flyTo({ ...z.pohled, zoom, pitch: z.pohled.pitch ?? 0, bearing: z.pohled.bearing ?? 0, offset: this.api.posun(), duration: 2200 });
     this.obrazovka(
       h('div', { class: 'kviz-hlava' }, h('span', {}, `${l.ikona} ${l.nazev}`), h('span', { class: 'kviz-body' }, `${this.krok + 1} / ${l.zastavky.length}`)),
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / (l.zastavky.length + 1)) * 100}%` })),
@@ -936,7 +956,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=0d2a1d1f'), import('./rodice-zaklad.js?v=0d2a1d1f')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=edf9be14'), import('./rodice-zaklad.js?v=edf9be14')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
