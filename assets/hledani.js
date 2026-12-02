@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=5a19887b';
+import { dataUrl } from './styl.js?v=6c1f9c2d';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -27,6 +27,19 @@ const DRUH = {
 const TYP_OBCE = [['obec', 4], ['městys', 4], ['město', 3], ['statutární město', 3]];
 
 // Jak se státům běžně říká (a jak je děti často hledají) – ukáže se stát, kterému to patří.
+// Dětská věta při hledání hlasem → jen to, co hledá (C019): „ehm, kde je Francie?“ → „Francie“, „najdi Nil, prosím“ → „Nil“.
+export function ocistitDiktat(t) {
+  let s = String(t || '').replace(/[.?!…,]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const vycpavky = /^(ehm+|hm+|e+|no|tak|aha|jo|a)\s+/i;
+  const uvody = /^(ukaž(te)? mi|ukaž|najdi(te)?( mi)?|hledám|hledej|kde (je|leží|jsou|bydlí)|chci vidět|chci najít|kde se nachází|já chci)\s+/i;
+  for (let i = 0; i < 5; i += 1) {
+    const pred = s;
+    s = s.replace(vycpavky, '').replace(uvody, '');
+    if (s === pred) break;
+  }
+  return s.replace(/\s+(prosím|prosim)$/i, '').trim();
+}
+
 export const ALIASY = {
   GBR: ['Anglie', 'Británie', 'Velká Británie', 'Skotsko', 'Wales', 'Severní Irsko', 'UK'], USA: ['Amerika', 'USA', 'Spojené státy', 'US'],
   NLD: ['Holandsko'], CZE: ['Česká republika', 'ČR', 'Čechy', 'Morava', 'CZ'], SVK: ['Slovenská republika', 'SR'], DEU: ['SRN'],
@@ -538,7 +551,12 @@ export class Hledani {
 
   // Nadiktovaný text: rozpoznávání řeči vrátí víc možností – vezme se ta, pro kterou se nejlíp něco najde.
   async hledejHlasem(prepisy) {
-    const moznosti = prepisy.map((p) => String(p || '').trim().replace(/[.?!…]+$/, '')).filter(Boolean);
+    // Ke každému přepisu i očištěná varianta („kde je Francie“ → „Francie“) – vybere se ta, pro kterou se najde nejvíc.
+    const moznosti = [...new Set(prepisy.flatMap((p) => {
+      const t = String(p || '').trim().replace(/[.?!…]+$/, '');
+      const c = ocistitDiktat(t);
+      return c && c !== t ? [c, t] : [t];
+    }).filter(Boolean))];
     if (!moznosti.length) return;
     let nej = { text: moznosti[0], s: Infinity };
     try {

@@ -4331,6 +4331,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
       });
       ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
+      // Hledání hlasem: z dětské věty zbude jen hledané slovo.
+      const diktat = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { ocistitDiktat: o } = await import(`/assets/hledani.js?v=${v}`);
+        return [o('ehm, kde je Francie?'), o('najdi mi Nil, prosím'), o('Ukaž mi Brazílii'), o('Francie'), o('no tak kde leží Sněžka')];
+      });
+      ocekavej(diktat.join('|') === 'Francie|Nil|Brazílii|Francie|Sněžka', `hledání hlasem – očištění věty (${diktat.join('|')})`);
       // Doporučení dalšího kvízu: nejdřív nehraný, jinak ten, který dítě nehrálo nejdéle.
       const doporuceni = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
