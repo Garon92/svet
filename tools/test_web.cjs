@@ -331,6 +331,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const d = document.getElementById('kvizy3');
       const r = { tlacitko: true, otazka: d?.querySelector('.kvizy3-otazka')?.textContent || '', moznosti: d?.querySelectorAll('.kviz-moznost').length };
       d?.close();
+      vp.otevri(); // kvíz výpravu zavřel – další kroky testu počítají s otevřeným panelem výprav
       return r;
     });
     ocekavej(kvizVypravy.tlacitko && /Ve kterém státě je zastávka/.test(kvizVypravy.otazka) && kvizVypravy.moznosti === 4, `kvíz z výpravy (${JSON.stringify(kvizVypravy)})`);
