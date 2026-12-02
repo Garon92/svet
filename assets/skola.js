@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=811df8a8';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=811df8a8';
-import { oslava, zvuk } from './efekty.js?v=811df8a8';
+import { h, listovaniPrstem } from './dom.js?v=f918f1f5';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=f918f1f5';
+import { oslava, zvuk } from './efekty.js?v=f918f1f5';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -363,6 +363,23 @@ export const LEKCE = [
       ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
       ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
       ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
+    ],
+  },
+  {
+    id: 'mapa-vznik', ikona: '🛰️', nazev: 'Jak vzniká mapa', trida: '4.–5. třída',
+    zastavky: [
+      { nadpis: 'Snímek z vesmíru', pohled: { center: [14.42, 50.087], zoom: 12 }, podklad: 'satelit', text: 'Družice obíhají Zemi stovky kilometrů vysoko a fotí ji. Na snímku poznáš řeku, parky, ulice i střechy domů – jen nikde nejsou napsané názvy.' },
+      { nadpis: 'Z fotky mapa', pohled: { center: [14.42, 50.087], zoom: 12 }, podklad: 'podrobna', text: 'Podle snímků a měření v krajině lidé nakreslí silnice, řeky, lesy a budovy a dopíšou názvy. Tuhle mapu kreslí dobrovolníci z celého světa – jmenuje se OpenStreetMap.' },
+      { nadpis: 'Značky a barvy', pohled: { center: [14.55, 49.98], zoom: 10 }, podklad: 'podrobna', text: 'Mapa mluví značkami a barvami: modrá je voda, zelená les nebo park, tlustší čáry jsou větší silnice. Co znamená která značka, vysvětluje legenda.' },
+      { nadpis: 'Výška krajiny', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['vyska'], text: 'Výšku krajiny ukazují barvy: zelená jsou nížiny, žlutá a hnědá kopce a hory, bílá nejvyšší štíty a modrá moře. Najdi Krkonoše a Šumavu – jsou do hněda.' },
+      { nadpis: 'Měřítko', pohled: { center: [15.5, 49.8], zoom: 6 }, podklad: 'politicka', text: 'Mapa je zmenšená krajina. Měřítko říká, kolikrát je zmenšená: 1 : 1 000 000 znamená, že 1 cm na mapě je ve skutečnosti 10 km.' },
+      { nadpis: 'Glóbus a mapa', pohled: CELA_ZEME, text: 'Země je kulatá, a tak ji nejvěrněji ukazuje glóbus. Na rovném papíře se musí trochu natáhnout – proto na mapě vypadá Grónsko větší, než ve skutečnosti je.' },
+    ],
+    otazky: [
+      ['Co na snímku z družice chybí?', 'názvy míst', 'řeky', 'lesy'],
+      ['Kdo kreslí mapu OpenStreetMap?', 'dobrovolníci z celého světa', 'jeden malíř', 'roboti na Měsíci'],
+      ['Co vysvětluje legenda mapy?', 'co znamenají značky a barvy', 'kolik je hodin', 'jaké bude počasí'],
+      ['Měřítko 1 : 1 000 000 – kolik je 1 cm na mapě ve skutečnosti?', '10 km', '1 km', '100 km'],
     ],
   },
   {
@@ -930,14 +947,14 @@ export const MAPA_UCIVA = [
     ['První krůčky s mapou', 'barvy-mapy zvirata-domov kde-bydlim kontinenty-mali'],
   ]],
   ['1.–5. třída · Člověk a jeho svět', [
-    ['Místo, kde žijeme', 'domov kde-bydlim plan strany buzola meritko globus cesko kraje reky hory mesta praha sousede-cr symboly chranene vyska znacky eu'],
+    ['Místo, kde žijeme', 'domov kde-bydlim plan strany buzola meritko mapa-vznik globus cesko kraje reky hory mesta praha sousede-cr symboly chranene vyska znacky eu'],
     ['Lidé kolem nás', 'obyvatele symboly eu sousede-cr'],
     ['Lidé a čas', 'cas cestovani pravek-dinosauri evropa-cas'],
     ['Rozmanitost přírody', 'vesmir-zeme vesmir obdobi voda zvirata-domov ochrana-prirody podnebi rostliny-pasy'],
     ['Člověk a jeho zdraví', 'bezpecne znacky'],
   ]],
   ['6.–9. třída · Zeměpis', [
-    ['Mapy a práce s nimi', 'globus zkresleni meritko vyska skutecne-velikosti buzola'],
+    ['Mapy a práce s nimi', 'globus zkresleni meritko mapa-vznik vyska skutecne-velikosti buzola'],
     ['Přírodní obraz Země', 'vesmir hory-sopky pasy podnebi rostliny-pasy krajiny oceany voda-svet polarni cas'],
     ['Regiony světa', 'svetadily evropa afrika asie amerika australie polarni'],
     ['Společnost a hospodářství', 'lide pestovani doprava-prumysl hranice-staty eu evropa-cas'],
@@ -982,9 +999,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=811df8a8').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=f918f1f5').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=811df8a8').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=f918f1f5').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1121,6 +1138,8 @@ export class Skola {
   uklid() {
     this.vratVrstvy?.();
     this.vratVrstvy = null;
+    this.vratPodklad?.();
+    this.vratPodklad = null;
     for (const id of this.zvyraznene) this.map.removeFeatureState({ source: 'staty', id }, 'kviz');
     this.zvyraznene = [];
     if (this.mercator) {
@@ -1150,6 +1169,7 @@ export class Skola {
     const z = l.zastavky[this.krok];
     const posledni = this.krok === l.zastavky.length - 1;
     if (z.vrstvy) this.vratVrstvy = this.api.zapniVrstvy(z.vrstvy);
+    if (z.podklad) this.vratPodklad = this.api.podklad?.(z.podklad) || null;
     for (const id of z.staty || []) {
       this.map.setFeatureState({ source: 'staty', id }, { kviz: 'cil' });
       this.zvyraznene.push(id);
@@ -1271,7 +1291,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=811df8a8'), import('./rodice-zaklad.js?v=811df8a8')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=f918f1f5'), import('./rodice-zaklad.js?v=f918f1f5')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

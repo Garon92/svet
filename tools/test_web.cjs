@@ -2945,6 +2945,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta náhodného státu', () => { const n = document.querySelector('#info:not([hidden]) h2')?.textContent || ''; return n && !/Japonsko/.test(n); });
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
 
+      // Lekce Jak vzniká mapa (F094): druhá zastávka přepne podklad na podrobnou mapu, po zavření lekce je zase původní.
+      const vznikMapy = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const pozadi = () => window.globus.map.getPaintProperty('pozadi', 'background-color');
+        const pred = pozadi();
+        const sk = window.globus.skola;
+        sk.startId('mapa-vznik');
+        await cekej(300);
+        sk.krok = 1;
+        sk.ukazZastavku();
+        await cekej(300);
+        const podrobna = pozadi();
+        const nadpis = document.querySelector('#skola h2')?.textContent || '';
+        sk.zavri?.();
+        await cekej(300);
+        return { pred, podrobna, po: pozadi(), nadpis };
+      });
+      ocekavej(vznikMapy.podrobna === '#f2efe9' && vznikMapy.po === vznikMapy.pred && /Z fotky mapa/.test(vznikMapy.nadpis), `lekce Jak vzniká mapa přepne podklad a vrátí ho (${JSON.stringify(vznikMapy)})`);
       // Škola: filtr 1.–3. třída a pracovní list.
       await page.evaluate(() => document.getElementById('skola-tlacitko').click());
       await page.waitForSelector('#skola:not([hidden]) .skola-filtr', { timeout: 30_000 });
