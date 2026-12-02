@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=d0a32b40';
-import { mluv } from './hlas.js?v=d0a32b40';
-import { oslava, zvuk } from './efekty.js?v=d0a32b40';
+import { h } from './dom.js?v=c4fb0400';
+import { mluv } from './hlas.js?v=c4fb0400';
+import { oslava, zvuk } from './efekty.js?v=c4fb0400';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -80,7 +80,27 @@ display:grid;place-items:center;font-size:10px;color:#999}.adresa{margin-top:aut
 }
 
 // ------------------------------------------------------------------ snímek glóbu
-export function snimekGlobu(map) {
+// Snímek glóbu s rámečkem a popiskem (E094): obrázek mapy, pod ním „Můj glóbus · datum“ (a případně vlastní popisek).
+export function snimekSRameckem(platno, popisek = '') {
+  const okraj = 24;
+  const pata = 64;
+  const c = document.createElement('canvas');
+  c.width = platno.width + 2 * okraj;
+  c.height = platno.height + 2 * okraj + pata;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0d1524';
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#ffcf5a';
+  g.fillRect(okraj - 4, okraj - 4, platno.width + 8, platno.height + 8);
+  g.drawImage(platno, okraj, okraj);
+  g.fillStyle = '#ffffff';
+  g.font = `bold ${Math.round(pata * 0.42)}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  g.textBaseline = 'middle';
+  g.fillText(`🌍 ${popisek || 'Můj glóbus'} · ${new Date().toLocaleDateString('cs-CZ')}`, okraj, platno.height + 2 * okraj + pata / 2 - 4);
+  return c;
+}
+
+export function snimekGlobu(map, popisek = '') {
   return new Promise((ok) => {
     let hotovo = false;
     // Na pomalém zařízení se snímek nemusí vykreslit hned – pak glóbus požádat o překreslení znovu.
@@ -88,7 +108,7 @@ export function snimekGlobu(map) {
     map.once('render', () => {
       hotovo = true;
       try {
-        const url = map.getCanvas().toDataURL('image/png');
+        const url = snimekSRameckem(map.getCanvas(), popisek).toDataURL('image/png');
         const a = h('a', { href: url, download: `globus-${new Date().toISOString().slice(0, 10)}.png` });
         document.body.append(a);
         a.click();
@@ -184,7 +204,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=d0a32b40');
+  const { velikonoce } = await import('./kultura.js?v=c4fb0400');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {

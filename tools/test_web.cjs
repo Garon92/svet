@@ -2090,6 +2090,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     }, stredPred);
     ocekavej(kresba.car === 1 && kresba.prvku === 1 && kresba.stoji && kresba.poZpet === 0 && kresba.hotovo, `kreslení: čára se uloží, glóbus stojí, zpět a hotovo (${JSON.stringify(kresba)})`);
+    // Snímek s rámečkem: obrázek je o rámeček a patičku větší než mapa.
+    const ramecek = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const m = await import(`/assets/zabava3.js?v=${v}`);
+      const p = document.createElement('canvas');
+      p.width = 200;
+      p.height = 100;
+      const c = m.snimekSRameckem(p, 'Test');
+      return [c.width, c.height];
+    });
+    ocekavej(ramecek[0] === 248 && ramecek[1] === 212, `snímek glóbu s rámečkem (${ramecek.join('×')})`);
     // Razítko: vybrat lva, klepnout do glóbu – otiskne se (zdroj kresba-razitka), Zpět ho zase smaže.
     await objevuj('Kreslení po glóbu');
     await page.waitForSelector('.kresleni-panel .kresleni-razitko', { timeout: 30_000 });
