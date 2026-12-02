@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=7c85ef6e';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=7c85ef6e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=7c85ef6e';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=7c85ef6e';
-import { oslava, zvuk } from './efekty.js?v=7c85ef6e';
+import { h } from './dom.js?v=9539d266';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=9539d266';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=9539d266';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=9539d266';
+import { oslava, zvuk } from './efekty.js?v=9539d266';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -45,8 +45,10 @@ export function hrajSadu(nazev, otazky, api = {}) {
     if (i >= otazky.length) {
       const hvezdy = body >= otazky.length * 0.9 ? 3 : body >= otazky.length * 0.6 ? 2 : body > 0 ? 1 : 0;
       if (hvezdy === 3) oslava();
+      const tip = api.doporuc?.();
       obrazovka(nazev, h('p', { class: 'kvizy3-vysledek' }, `${'★'.repeat(hvezdy)}${'☆'.repeat(3 - hvezdy)}`), h('p', {}, `${body} z ${otazky.length} správně.`),
-        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => api.znovu?.() }, '↺ Hrát znovu')));
+        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => api.znovu?.() }, '↺ Hrát znovu'),
+          tip ? h('button', { type: 'button', class: 'tlacitko-sekundarni kvizy3-doporuceni', onclick: () => api.zkus?.(tip[0]) }, `👉 Zkus i: ${tip[1]}`) : null));
       api.onKonec?.(body, otazky.length);
       return;
     }
@@ -288,7 +290,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=7c85ef6e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=9539d266').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -1137,8 +1139,21 @@ export function otazkySlavniCesi(osobnosti, n = 10) {
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady, osobnosti } ; api: { onOdpoved, onKonec(klic, body, z) } */
+// Které rychlé kvízy dítě hrálo a kdy (D100) – po kvízu se doporučí ten, který ještě nehrálo nebo nehrálo nejdéle.
+const KLIC_HRANE = 'globus-rychle-kvizy';
+const hraneKvizy = () => { try { return JSON.parse(localStorage.getItem(KLIC_HRANE) || '{}') || {}; } catch { return {}; } };
+export function doporucKviz(krome) {
+  const hrane = hraneKvizy();
+  const jine = Object.keys(RYCHLE_KVIZY).filter((k) => k !== krome);
+  const nehrane = jine.filter((k) => !hrane[k]);
+  if (nehrane.length) return zamichej(nehrane)[0];
+  return jine.sort((a, b) => String(hrane[a]).localeCompare(String(hrane[b])))[0] || null;
+}
+
 export function otevriRychlyKviz(klic, d, api = {}) {
   const [nazev, gen] = RYCHLE_KVIZY[klic];
-  const spust = () => hrajSadu(nazev, gen(d), { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust });
+  try { localStorage.setItem(KLIC_HRANE, JSON.stringify({ ...hraneKvizy(), [klic]: new Date().toISOString().slice(0, 10) })); } catch { /* plné úložiště – doporučení jen nebude přesné */ }
+  const doporuc = () => { const k = api.spustJiny && doporucKviz(klic); return k ? [k, RYCHLE_KVIZY[k][0]] : null; };
+  const spust = () => hrajSadu(nazev, gen(d), { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
   spust();
 }

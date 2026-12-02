@@ -4282,6 +4282,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
       });
       ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
+      // Doporučení dalšího kvízu: nejdřív nehraný, jinak ten, který dítě nehrálo nejdéle.
+      const doporuceni = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const puvodni = localStorage.getItem('globus-rychle-kvizy');
+        const klice = Object.keys(m.RYCHLE_KVIZY);
+        localStorage.setItem('globus-rychle-kvizy', JSON.stringify(Object.fromEntries(klice.filter((k) => k !== 'pisma').map((k) => [k, '2026-11-20']))));
+        const nehrany = m.doporucKviz('meny');
+        localStorage.setItem('globus-rychle-kvizy', JSON.stringify(Object.fromEntries(klice.map((k) => [k, k === 'sport' ? '2026-01-02' : '2026-11-20']))));
+        const nejstarsi = m.doporucKviz('meny');
+        if (puvodni === null) localStorage.removeItem('globus-rychle-kvizy'); else localStorage.setItem('globus-rychle-kvizy', puvodni);
+        return [nehrany, nejstarsi];
+      });
+      ocekavej(doporuceni[0] === 'pisma' && doporuceni[1] === 'sport', `doporučení dalšího kvízu (${doporuceni.join(', ')})`);
       // Denní cíl: 9 otázek = kroužek rozdělaný, 10 = hotovo (aktivita se pak vrátí).
       const cil = await page.evaluate(() => {
         const klic = 'globus-aktivita';
