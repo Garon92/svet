@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=56ccb399';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=56ccb399';
-import { oslava, zvuk } from './efekty.js?v=56ccb399';
+import { h, listovaniPrstem } from './dom.js?v=d28df77e';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=d28df77e';
+import { oslava, zvuk } from './efekty.js?v=d28df77e';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -18,7 +18,7 @@ const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa),
 // porovnej {stat, kam} – obrys státu ve skutečné velikosti přesunutý jinam (jde chytit a táhnout, F096),
-// pravek: miliony let – glóbus ukáže pevniny a dinosaury v tom období (F023).
+// pravek: miliony let – glóbus ukáže pevniny a dinosaury v tom období (F023), mereni: true – zapne pravítko (F003).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
 // Otázky z lekcí, které se nepovedly – Škola je nabídne k zopakování (nejvýš 30, po správné odpovědi zmizí).
 const KLIC_CHYBY = 'globus-lekce-chyby';
@@ -343,6 +343,22 @@ export const LEKCE = [
       ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
       ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
       ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
+    ],
+  },
+  {
+    id: 'meritko', ikona: '📏', nazev: 'Měřítko mapy', trida: '4.–5. třída',
+    zastavky: [
+      { nadpis: 'Co je měřítko', pohled: { center: [14.42, 50.08], zoom: 9 }, text: 'Mapa je zmenšená krajina. Měřítko vlevo dole ukazuje, kolik měří úsečka na mapě ve skutečnosti – třeba 10 km.' },
+      { nadpis: 'Přiblížení', pohled: { center: [14.42, 50.087], zoom: 13 }, text: 'Když mapu přiblížíš, úsečka měřítka znamená menší vzdálenost. Vidíš menší kus krajiny, ale víc podrobností – ulice i domy.' },
+      { nadpis: 'Oddálení', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'Když mapu oddálíš, vejde se na obrazovku celé Česko a úsečka měřítka znamená stovky kilometrů.' },
+      { nadpis: 'Změř to sám', pohled: { center: [15.5, 49.7], zoom: 6.4 }, mereni: true, text: 'Zapnul jsem pravítko. Klepni na Prahu a pak na Brno – glóbus změří vzdálenost vzdušnou čarou. Vyjde asi 185 km.' },
+      { nadpis: 'Měřítko na papíře', pohled: { center: [14.42, 50.08], zoom: 10.5 }, text: 'Na papírových mapách je měřítko číslem. 1 : 100 000 znamená, že 1 cm na mapě je 100 000 cm ve skutečnosti – to je 1 km.' },
+    ],
+    otazky: [
+      ['Co ukazuje měřítko mapy?', 'jak velká je vzdálenost ve skutečnosti', 'kde je sever', 'jak vysoké jsou hory'],
+      ['Měřítko 1 : 100 000 – kolik je 1 cm na mapě ve skutečnosti?', '1 km', '100 m', '10 km'],
+      ['Když mapu přiblížíš, uvidíš…', 'menší kus krajiny, ale víc podrobností', 'větší kus krajiny', 'celý svět'],
+      ['Jak daleko je to z Prahy do Brna vzdušnou čarou?', 'asi 185 km', 'asi 18 km', 'asi 1 850 km'],
     ],
   },
   {
@@ -1032,6 +1048,10 @@ export class Skola {
       this.api.zrusPorovnani?.();
       this.porovnava = false;
     }
+    if (this.meri) {
+      this.api.mereni?.(false);
+      this.meri = false;
+    }
   }
 
   ukazZastavku() {
@@ -1052,6 +1072,10 @@ export class Skola {
     if (z.porovnej) {
       this.api.porovnej?.(z.porovnej.stat, z.porovnej.kam);
       this.porovnava = true;
+    }
+    if (z.mereni) {
+      this.api.mereni?.(true);
+      this.meri = true;
     }
     const zoom = this.api.zoomProSirku && !z.mercator ? this.api.zoomProSirku(z.pohled.zoom, z.pohled.center[1]) : z.pohled.zoom;
     // Naklonit jde jen zastávka s 3D terénem (pohled.pitch) – jinak se mapa vždy srovná.
@@ -1151,7 +1175,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=56ccb399'), import('./rodice-zaklad.js?v=56ccb399')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=d28df77e'), import('./rodice-zaklad.js?v=d28df77e')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

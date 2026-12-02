@@ -4356,6 +4356,30 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { prvni, druha, po: pr.otevreno };
       });
       ocekavej(pravekLekce.prvni[0] === true && pravekLekce.prvni[1] === 250 && pravekLekce.druha === 200 && pravekLekce.po === false, `škola: lekce Pravěk a dinosauři (${JSON.stringify(pravekLekce)})`);
+      // Lekce Měřítko mapy (F003): čtvrtá zastávka zapne pravítko, Praha–Brno vyjde asi 185 km, seznam lekcí pravítko vypne.
+      const meritko = await page.evaluate(async () => {
+        const sk = window.globus.skola;
+        const m = window.globus.map;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        sk.otevri();
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Měřítko mapy/.test(b.textContent))?.click();
+        for (let i = 0; i < 3; i += 1) {
+          await cekej(200);
+          [...document.querySelectorAll('#skola button')].find((b) => /Další ▶/.test(b.textContent))?.click();
+        }
+        await cekej(300);
+        const zapnuto = document.getElementById('mereni-tlacitko').getAttribute('aria-pressed');
+        for (const bod of [[14.42, 50.08], [16.608, 49.195]]) m.fire('click', { lngLat: { lng: bod[0], lat: bod[1] }, point: m.project(bod), originalEvent: {} });
+        await cekej(200);
+        const popisky = ((await m.getSource('mereni')?.getData())?.features || []).map((f) => f.properties?.text).filter(Boolean);
+        sk.seznam();
+        await cekej(100);
+        const po = document.getElementById('mereni-tlacitko').getAttribute('aria-pressed');
+        sk.zavri();
+        return { zapnuto, popisky, po };
+      });
+      ocekavej(meritko.zapnuto === 'true' && meritko.popisky.some((t) => /^18\d km$/.test(t)) && meritko.po === 'false', `škola: lekce Měřítko mapy (${JSON.stringify(meritko)})`);
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Výpravy, kartičky vlajek, pracovní list.
