@@ -4164,6 +4164,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli');
       });
       ocekavej(listVypravy, 'pracovní list k výpravě');
+      // Osvědčení o lekci: název lekce, hvězdy a jméno (výchozí „Dítě 1“ se nevypíše).
+      const osvedceni = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/skola.js?v=${v}`);
+        const l = m.LEKCE[0];
+        const html = m.htmlOsvedceni(l, 2, 'Test <Tester>');
+        return { nazev: html.includes(l.nazev), hvezdy: html.includes('★★☆'), jmeno: html.includes('Test &lt;Tester&gt;') };
+      });
+      ocekavej(Object.values(osvedceni).every(Boolean), `osvědčení o lekci (${JSON.stringify(osvedceni)})`);
       // Bingo k tisku: 6 karet po 16 vlajkách a list pro vyvolávače.
       const bingoTisk = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

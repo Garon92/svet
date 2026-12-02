@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=b0c3df02';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b0c3df02';
-import { oslava, zvuk } from './efekty.js?v=b0c3df02';
+import { h, listovaniPrstem } from './dom.js?v=deeab481';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=deeab481';
+import { oslava, zvuk } from './efekty.js?v=deeab481';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -650,6 +650,20 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color
 <p class="jmeno">Jméno:</p><h2>Co už vím</h2>${l.zastavky.map((z) => `<div class="zastavka"><strong>${esc(z.nadpis)}</strong>${esc(z.text)}</div>`).join('')}
 <h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
 }
+// Osvědčení o dokončení lekce (F086) – jméno z profilu dítěte (jen v tomhle zařízení), jinak řádek k dopsání.
+export function htmlOsvedceni(l, hvezdy, jmeno = '') {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const datum = new Date().toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Osvědčení – ${esc(l.nazev)}</title><style>
+@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#1a1a1a}
+.ram{border:7px double #c8a14a;border-radius:8mm;padding:16mm 12mm;text-align:center;min-height:230mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:5mm}
+h1{font-size:44px;margin:0;color:#8a6a1a}.mala{font-size:17px;margin:0;color:#555}.jmeno{font-size:30px;font-weight:700;margin:0;min-height:12mm;border-bottom:1.5px solid #999;width:70%;align-self:center}
+h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-spacing:4px}.pata{font-size:13px;color:#777;margin-top:8mm}</style></head><body><div class="ram">
+<p style="font-size:64px;margin:0">🎓</p><h1>Osvědčení</h1><p class="mala">Toto osvědčení získává</p><p class="jmeno">${esc(jmeno)}</p>
+<p class="mala">za úspěšné dokončení lekce</p><h2>${esc(l.ikona)} ${esc(l.nazev)}</h2><p class="hvezdy">${'★'.repeat(hvezdy)}${'☆'.repeat(3 - hvezdy)}</p>
+<p class="mala">${esc(datum)}</p><p class="pata">Glóbus – atlas světa česky · Škola</p></div></body></html>`;
+}
+
 export function tiskniPracovniList(l) {
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
@@ -881,6 +895,10 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
+        h('button', {
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=deeab481'), import('./rodice-zaklad.js?v=deeab481')])
+            .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
+        }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
       this.api.coDal?.(l.id));
     if (hvezdy === 3) {
