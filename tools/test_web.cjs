@@ -3827,9 +3827,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       };
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
       const VOLBY = ['Vysoký kontrast', 'Lepší čitelnost', 'Velká tlačítka', 'Světlé panely'];
+      const sirkaHranic = () => page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('hranice', 'line-width')));
+      const sirkaPred = await sirkaHranic();
       for (const v of VOLBY) await prepni(v);
       const tridy = await page.evaluate(() => ['p-kontrast', 'p-citelnost', 'p-velkaTlacitka', 'p-svetle'].filter((t) => document.body.classList.contains(t)).length);
+      const sirkaKontrast = await sirkaHranic();
+      const haloKontrast = await page.evaluate(() => window.globus.map.getPaintProperty('staty-popisky-1', 'text-halo-width'));
       for (const v of VOLBY) await prepni(v);
+      const sirkaPo = await sirkaHranic();
+      ocekavej(sirkaKontrast !== sirkaPred && /3\.2/.test(sirkaKontrast) && haloKontrast === 2.6 && sirkaPo === sirkaPred,
+        `vysoký kontrast i na mapě (${JSON.stringify({ sirkaPred, sirkaKontrast, haloKontrast, sirkaPo })})`);
       const po = await page.evaluate(() => [...document.body.classList].filter((t) => t.startsWith('p-')).length);
       ocekavej(tridy === 4 && po === 0, `přepínače přístupnosti (zapnuto ${tridy}, po vypnutí ${po})`);
       // Čtečka obrazovky: každé viditelné tlačítko a odkaz má jméno (text, aria-label nebo title) – v Objevuj i v nápovědě.
