@@ -2166,6 +2166,12 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .pocasi-tyden li.prazdne { opacity: 0.55; }
 .pocasi-tyden .pocasi-ikona { font-size: calc(20px * var(--pismo)); }
 .pocasi-shrnuti { font-weight: 650; }
+.stin-postup { padding-left: 22px; line-height: 1.5; margin: 4px 0 10px; }
+.stin-vstupy { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: 6px 0; }
+.stin-vstupy label { display: grid; gap: 4px; font-weight: 650; }
+.stin-vstup { width: 140px; font: inherit; font-size: calc(18px * var(--pismo)); padding: 8px 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); color: inherit; }
+.stin-obrazek { display: block; width: min(100%, 320px); height: auto; margin: 8px auto; }
+.stin-vysledek p { line-height: 1.45; }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

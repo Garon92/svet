@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=9595c63d';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9595c63d';
+import { h } from './dom.js?v=a2b41e03';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=a2b41e03';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -152,6 +152,7 @@ export const OBJEVUJ = [
       ['🧳', 'Deník cestovatele na papír', 'Vytiskni si stránku do deníku z výletu – kam, s kým, vlajka a obrázek.', 'tiskDeniku'],
       ['✂️', 'Domino vlajek k vystřižení', 'Vytiskni si domino – ke jménu státu přilož kostku s jeho vlajkou.', 'tiskDomina'],
       ['🥾', 'Zeměpisná procházka', 'Úkoly na vycházku: najdi sever podle Slunce, změř krokem 100 metrů, zjisti, kudy teče voda. Na tisk.', 'tiskProchazky'],
+      ['📏', 'Změř stín', 'Venku změř tyč a její stín – glóbus spočítá, jak vysoko je Slunce.', 'zmerStin'],
       ['🏴‍☠️', 'Mapa pokladu k tisku', 'Nakresli mapu pokoje nebo zahrady, schovej poklad a napiš nápovědy se světovými stranami.', 'tiskMapyPokladu'],
       ['🎲', 'Kostka se světadíly k vystřižení', 'Slep si kostku – na kterou stranu padne, z toho světadílu vyjmenuj stát.', 'tiskKostky'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],

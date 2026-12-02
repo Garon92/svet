@@ -4789,6 +4789,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(denikPocasi.stupne === '12 °C' && denikPocasi.zvoleno === 'true' && denikPocasi.dnu === 7 && /☀️ slunečno 1×/.test(denikPocasi.shrnuti || ''),
         `deník počasí (${JSON.stringify(denikPocasi)})`);
+      // Změř stín (F064): tyč 100 cm a stín 100 cm = Slunce 45°; výpočet výšky Slunce sedí na slunovrat i rovnodennost.
+      const stinTest = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/stin.js?v=${v}`);
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const P = [14.42, 50.087];
+        const leto = m.vyskaSlunceStupne(P, new Date('2026-06-21T11:07:00Z'));
+        const zima = m.vyskaSlunceStupne(P, new Date('2026-12-21T11:00:00Z'));
+        window.globus.akce.zmerStin();
+        for (let i = 0; i < 60 && !document.querySelector('dialog#mereni-stinu[open]'); i += 1) await cekej(100);
+        const d = document.getElementById('mereni-stinu');
+        const [vyska, stin] = d.querySelectorAll('.stin-vstup');
+        vyska.value = '100';
+        stin.value = '100';
+        d.querySelector('.stin-spocitej').click();
+        const text = d.querySelector('.stin-vysledek')?.textContent || '';
+        d.close();
+        return { leto: Math.round(leto * 10) / 10, zima: Math.round(zima * 10) / 10, text: text.slice(0, 160) };
+      });
+      ocekavej(Math.abs(stinTest.leto - 63.3) < 0.6 && Math.abs(stinTest.zima - 16.5) < 0.6 && /Slunce 45° nad obzorem/.test(stinTest.text) && /Podle výpočtu/.test(stinTest.text),
+        `změř stín (${JSON.stringify(stinTest)})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
