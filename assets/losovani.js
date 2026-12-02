@@ -1,7 +1,7 @@
 // Losování státu pro referát (J096): učitel na tabuli nebo dítě doma vylosuje stát – z celého světa, nebo jen
 // z jednoho světadílu. Ukáže se velká vlajka a jméno; stát se v tomhle losování neopakuje, dokud se nevystřídají
 // všechny. Z výsledku rovnou karta státu na glóbu, nebo referát k tisku (s kontrolou a hodnocením – J098).
-import { h } from './dom.js?v=b95d5fed';
+import { h } from './dom.js?v=493825b4';
 
 const SVETADILY = [['', '🌍 Celý svět'], ['evropa', '🏰 Evropa'], ['asie', '🐼 Asie'], ['afrika', '🦁 Afrika'],
   ['severni_amerika', '🦅 Severní Amerika'], ['jizni_amerika', '🦜 Jižní Amerika'], ['oceanie', '🦘 Austrálie a Oceánie']];

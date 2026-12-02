@@ -2,16 +2,16 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=b95d5fed';
-import { POZDRAVY } from './pozdravy.js?v=b95d5fed';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=b95d5fed';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=b95d5fed';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=b95d5fed';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b95d5fed';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=b95d5fed';
-import { oslava, zvuk } from './efekty.js?v=b95d5fed';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=b95d5fed';
-import { vek } from './vek.js?v=b95d5fed';
+import { h } from './dom.js?v=493825b4';
+import { POZDRAVY } from './pozdravy.js?v=493825b4';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=493825b4';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=493825b4';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=493825b4';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=493825b4';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=493825b4';
+import { oslava, zvuk } from './efekty.js?v=493825b4';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=493825b4';
+import { vek } from './vek.js?v=493825b4';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -135,7 +135,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=b95d5fed').then((m) => {
+        import('./skola.js?v=493825b4').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -448,7 +448,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=b95d5fed').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=493825b4').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -581,6 +581,7 @@ export const RYCHLE_KVIZY = {
   ceskaMista: ['🥨 Čím je známé české město?', () => otazkyCeskaMista()],
   dalnice: ['🛣️ Kam vede dálnice?', () => otazkyDalnice()],
   tradice: ['🎎 České tradice', () => otazkyTradice()],
+  lodniCesta: ['🚢 Doplul bys tam lodí?', () => otazkyLodniCesta()],
   mladeStaty: ['🎂 Nejmladší státy', (d) => otazkyMladeStaty(d.info)],
   obyvatele: ['🧑‍🤝‍🧑 Jak se jmenují obyvatelé?', (d) => otazkyObyvatele(d.info)],
   cteni: ['📖 Čtení s porozuměním', (d) => otazkyCteni(d.info)],
@@ -1000,6 +1001,26 @@ const TRADICE = [
 ];
 export function otazkyTradice(n = 10) {
   return zamichej(TRADICE).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
+}
+
+// ------------------------------------------------------------------ Doplul bys tam lodí? (E027): moře, řeky, průplavy a průlivy
+// [otázka, správně, [špatně], vysvětlení]
+const LODNI_CESTA = [
+  ['🚢 Může loď doplout z Prahy až do Severního moře?', 'ano – po Vltavě a Labi', ['ne – Česko nemá moře', 'jen po Dunaji'], 'Z Prahy se pluje po Vltavě do Mělníka a dál po Labi přes Německo do Hamburku a do Severního moře.'],
+  ['🚢 Může loď doplout z Hamburku do Šanghaje?', 'ano – po moři', ['ne – je to moc daleko', 'jen po řekách'], 'Přes Severní moře, Atlantik a Středozemní moře, Suezským průplavem a přes Indický oceán až do Číny.'],
+  ['🚢 Může zaoceánská loď doplout do Bolívie?', 'ne – Bolívie nemá moře', ['ano – po Amazonce', 'ano – Panamským průplavem'], 'Bolívie leží ve vnitrozemí Jižní Ameriky, k oceánu se zboží vozí přes sousední státy.'],
+  ['🧭 Kudy je nejkratší cesta lodí z Atlantiku do Tichého oceánu?', 'Panamským průplavem', ['Suezským průplavem', 'Gibraltarským průlivem'], 'Panamský průplav přetíná úzkou pevninu Střední Ameriky – lodě nemusí obeplouvat celou Jižní Ameriku.'],
+  ['🧭 Kudy pluje loď z Evropy do Indie nejkratší cestou?', 'Suezským průplavem', ['Panamským průplavem', 'kolem Ameriky'], 'Suezský průplav v Egyptě spojuje Středozemní a Rudé moře – loď nemusí kolem celé Afriky.'],
+  ['🚢 Může loď z Chicaga doplout do Atlantského oceánu?', 'ano – přes Velká jezera', ['ne – Chicago je ve vnitrozemí', 'jen přes Mexický záliv'], 'Z Michiganského jezera se pluje přes další Velká jezera a řeku Svatého Vavřince až do Atlantiku.'],
+  ['🧭 Kudy se pluje z Černého moře do Středozemního?', 'Bosporem a Dardanelami', ['Gibraltarem', 'Lamanšským průlivem'], 'Dva úzké průlivy v Turecku – Bosporem proplouvají lodě přímo Istanbulem.'],
+  ['🧭 Kudy se pluje ze Středozemního moře do Atlantiku?', 'Gibraltarským průlivem', ['Suezským průplavem', 'Bosporem'], 'Gibraltarský průliv mezi Španělskem a Marokem je v nejužším místě široký jen asi 14 kilometrů.'],
+  ['🚢 Může loď doplout z Vídně do Černého moře?', 'ano – po Dunaji', ['ne – Rakousko nemá moře', 'jen po Labi'], 'Dunaj teče z Vídně přes Bratislavu, Budapešť a Bělehrad až do Černého moře.'],
+  ['🧊 Dá se doplout z Tichého oceánu do Severního ledového oceánu?', 'ano – Beringovým průlivem', ['ne – je tam pevnina', 'jen Panamským průplavem'], 'Beringův průliv mezi Aljaškou a Ruskem spojuje Tichý a Severní ledový oceán.'],
+  ['⛵ Kolem čeho pluly lodě z Evropy do Indie, než postavili Suezský průplav?', 'kolem mysu Dobré naděje', ['kolem mysu Horn', 'kolem Nordkappu'], 'Mys Dobré naděje je na jihu Afriky – tudy plul už Vasco da Gama.'],
+  ['⚓ Má Česko přístavy, kde kotví lodě?', 'ano – říční přístavy', ['ne – žádné', 'ano – mořský přístav'], 'Česko nemá moře, ale má říční přístavy – třeba v Děčíně nebo v Praze-Holešovicích.'],
+];
+export function otazkyLodniCesta(n = 10) {
+  return zamichej(LODNI_CESTA).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
 }
 
 // ------------------------------------------------------------------ Nejmladší státy (G097)
