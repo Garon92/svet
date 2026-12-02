@@ -50,7 +50,21 @@ def main():
     if novy != text:
         index.write_text(novy)
     service_worker(v)
+    nepouzite_moduly()
     print(f'Verze souborů: {v}')
+
+
+def nepouzite_moduly():
+    """Varování (A030): modul v assets/, který nikdo neimportuje ani nenačítá – asi mrtvý kód."""
+    # Jen kód webu – sw.js ukládá všechny moduly a testy si je načítají samy, to se nepočítá.
+    texty = {p.name: p.read_text() for p in ASSETS.glob('*.js')}
+    texty['index.html'] = (ROOT / 'index.html').read_text()
+    for m in MODULY:
+        if m == 'app.js':
+            continue
+        vzor = re.compile(r"['\"/]%s(\?v=[0-9a-f]+)?['\"]" % re.escape(m))
+        if not any(vzor.search(t) for jmeno, t in texty.items() if jmeno != m):
+            print(f'  ⚠️ Modul assets/{m} nikdo neimportuje – mrtvý kód?')
 
 
 def staticke_moduly():
