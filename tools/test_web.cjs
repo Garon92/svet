@@ -4574,6 +4574,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);
+      const unescoFra = await page.evaluate(async () => {
+        const d = document.querySelector('#info .karta-unesco');
+        d.open = true;
+        for (let i = 0; i < 100 && !/\(\d+\)/.test(d.querySelector('summary').textContent); i += 1) await new Promise((r) => setTimeout(r, 100));
+        return { summary: d.querySelector('summary').textContent, tlacitek: d.querySelectorAll('.stitek').length };
+      });
+      ocekavej(/Památky UNESCO \((\d+)\)/.test(unescoFra.summary) && unescoFra.tlacitek >= 40, `karta Francie: památky UNESCO (${JSON.stringify(unescoFra)})`);
       await page.evaluate(() => document.querySelector('#info .karta-stavba button').click());
       await cekejNa(page, 'karta Eiffelovy věže', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Slavná stavba'
         && /Eiffelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);

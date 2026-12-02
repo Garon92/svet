@@ -172,6 +172,8 @@ a { color: var(--akcent); }
 #info.sbaleny .info-hlava { cursor: pointer; }
 #info.sbaleny .karta-pruh-nazev { display: none; }
 .info-hlava { display: flex; gap: 12px; align-items: center; padding-right: 36px; }
+.karta-unesco summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.karta-unesco .stitky { margin-top: 6px; }
 .kraj-znak { width: auto; height: 56px; max-width: 56px; object-fit: contain; flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
 .vlajka { width: 64px; height: auto; max-height: 48px; object-fit: contain; border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); flex: none; }
 .nadtitul { margin: 0; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--akcent); }
