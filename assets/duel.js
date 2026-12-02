@@ -1,9 +1,10 @@
 // Souboj dvou hráčů na jednom tabletu: obrazovka je rozdělená napůl, horní polovina je otočená pro hráče
 // naproti. Oba vidí stejnou otázku (vlajka, hlavní město, světadíl, kdo je větší) a kdo první klepne správně,
 // získá bod. Kdo klepne špatně, musí v tomhle kole počkat – odpovídat může už jen druhý.
-import { h } from './dom.js?v=097d2de5';
-import { mluv } from './hlas.js?v=097d2de5';
-import { oslava, zvuk } from './efekty.js?v=097d2de5';
+import { h } from './dom.js?v=9bee6778';
+import { mluv } from './hlas.js?v=9bee6778';
+import { oslava, zvuk } from './efekty.js?v=9bee6778';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=9bee6778';
 
 const OTAZEK = 10;
 const KONTINENT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
@@ -42,7 +43,8 @@ export function otazkyDuelu(info, vek = '8-10', pocet = OTAZEK) {
     } else if (druh === 'svetadil') {
       const k = KONTINENT[s.kont];
       if (!k) continue;
-      const jine = zamichej(Object.values(KONTINENT).filter((x) => x !== k)).slice(0, moznosti - 1);
+      // Rusko leží i v Asii – druhý světadíl se jako špatná odpověď nenabízí.
+      const jine = zamichej(Object.values(KONTINENT).filter((x) => x !== k && x !== KONTINENT[DRUHY_SVETADIL[s.id]])).slice(0, moznosti - 1);
       out.push({ druh, otazka: `Na kterém světadíle je ${s.name}?`, vlajka: s.iso2, odpovedi: zamichej([k, ...jine]), spravne: k });
     } else {
       const b = ostatni.find((x) => x.rozloha && s.rozloha && Math.abs(Math.log(x.rozloha / s.rozloha)) > 0.4);

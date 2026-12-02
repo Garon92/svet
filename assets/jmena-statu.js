@@ -144,6 +144,10 @@ export const OSOBNOSTI_STATU = {
 };
 
 // Písma (G008, D054, I028): [název písma, ukázka „ahoj“, státy, skupina pro tematickou mapu]. Státy, které nejsou v seznamu, píšou latinkou jako my.
+// Státy na dvou světadílech (D086): u otázky „Na kterém světadílu leží…“ se druhý světadíl nesmí nabízet jako špatná
+// odpověď – Rusko leží v Evropě i v Asii. Klíč = stát, hodnota = druhý světadíl (první je v datech jako kont).
+export const DRUHY_SVETADIL = { RUS: 'asie', TUR: 'evropa', KAZ: 'evropa', EGY: 'asie', AZE: 'evropa', GEO: 'evropa', ARM: 'evropa', CYP: 'evropa', IDN: 'oceanie', TLS: 'oceanie' };
+
 export const PISMA = [
   ['azbukou (cyrilicí)', 'Привет', ['RUS', 'UKR', 'BLR', 'BGR', 'SRB', 'MKD', 'KAZ', 'KGZ', 'TJK', 'MNG'], 'azbuka'],
   ['řeckým písmem (alfabetou)', 'Γεια σας', ['GRC', 'CYP'], 'řecké písmo'],

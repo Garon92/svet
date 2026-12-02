@@ -4416,6 +4416,51 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
+      // zjednodušení (velikost písmen, mezery, emoji), nikde „undefined“. Státy na dvou světadílech bez druhého světadílu.
+      const vsechnyKvizy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const { DRUHY_SVETADIL } = await import(`/assets/jmena-statu.js?v=${v}`);
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        // U pravopisu (presne) rozhoduje velikost písmen – tam se možnosti liší jen jí.
+        const norm = (x, presne) => (presne ? String(x) : String(x).toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, '');
+        const spatne = [];
+        let pocet = 0;
+        for (const k of Object.keys(m.RYCHLE_KVIZY).filter((x) => x !== 'okoli')) {
+          window.globus.posledniRychlaSada = null;
+          window.globus.rychlyKviz(k);
+          for (let i = 0; i < 100 && window.globus.posledniRychlaSada?.klic !== k; i += 1) await cekej(100);
+          const sada = window.globus.posledniRychlaSada?.otazky;
+          if (!sada?.length) { spatne.push(`${k}: žádné otázky`); continue; }
+          for (const o of sada) {
+            pocet += 1;
+            const moz = o.moznosti || [];
+            const text = [o.q, o.a, ...moz, o.vysvetleni || ''].join(' ');
+            if (!o.q || moz.length < 2) spatne.push(`${k}: málo možností – ${o.q}`);
+            if (moz.filter((x) => x === o.a).length !== 1) spatne.push(`${k}: správná odpověď ${moz.filter((x) => x === o.a).length}× – ${o.q} → ${o.a}`);
+            if (new Set(moz.map((x) => norm(x, o.presne))).size !== moz.length) spatne.push(`${k}: podobné možnosti – ${o.q}: ${moz.join(' | ')}`);
+            if (/\b(undefined|null|NaN)\b|\[object /.test(text)) spatne.push(`${k}: prázdná hodnota – ${text.slice(0, 80)}`);
+          }
+          for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        }
+        // Státy na dvou světadílech: druhý světadíl nesmí být mezi možnostmi a tvrzení o něm nesmí být „lež“.
+        const info = window.globus.kviz.api.info();
+        const jen = Object.fromEntries(Object.keys(DRUHY_SVETADIL).filter((id) => info[id]).map((id) => [id, info[id]]));
+        const nazvy = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', oceanie: 'Austrálie a Oceánie' };
+        for (const o of m.otazkySvetadily(jen, 20)) {
+          const druhy = nazvy[DRUHY_SVETADIL[o.stat.id]];
+          if (o.moznosti.some((x) => x.endsWith(druhy))) spatne.push(`světadíly: ${o.q} nabízí i ${druhy}`);
+        }
+        for (const o of m.otazkyPravdaLez({ ...jen, FRA: info.FRA, BRA: info.BRA }, 60)) {
+          const t = o.q.match(/^(.+) leží ve světadílu (.+)\.$/);
+          const s = t && Object.values(jen).find((x) => x.name === t[1]);
+          const id = s && Object.keys(jen).find((x) => jen[x] === s);
+          if (id && o.a === '❌ Lež' && (t[2] === nazvy[DRUHY_SVETADIL[id]] || t[2] === nazvy[s.kont])) spatne.push(`pravda/lež: „${o.q}“ není lež`);
+        }
+        return { pocet, spatne };
+      });
+      ocekavej(vsechnyKvizy.pocet > 300 && vsechnyKvizy.spatne.length === 0, `všechny rychlé kvízy – ${vsechnyKvizy.pocet} otázek, chyby: ${vsechnyKvizy.spatne.slice(0, 4).join(' ; ')}`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

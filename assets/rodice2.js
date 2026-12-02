@@ -1,10 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=097d2de5';
-import { mluv } from './hlas.js?v=097d2de5';
-import { oslava, zvuk } from './efekty.js?v=097d2de5';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=097d2de5';
+import { h } from './dom.js?v=9bee6778';
+import { mluv } from './hlas.js?v=9bee6778';
+import { oslava, zvuk } from './efekty.js?v=9bee6778';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=9bee6778';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=9bee6778';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -236,14 +237,15 @@ li{margin-bottom:12px}.m span{display:inline-block;margin-right:18px}.linka{bord
 <div class="klic"><h2>Klíč správných odpovědí</h2><ol style="list-style:none;padding:0">${klic}</ol></div></body></html>`;
 }
 export function testZInfo(info, pocet = 12) {
-  const staty = Object.values(info).filter((s) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6 && s.mesta?.[0]);
+  const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6 && s.mesta?.[0]).map(([id, s]) => ({ ...s, id }));
   const zam = (a) => [...a].sort(() => Math.random() - 0.5);
+  const NAZVY = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
   const out = [];
   for (const s of zam(staty).slice(0, pocet)) {
     const typ = out.length % 3;
     if (typ === 0) out.push({ q: `Jak se jmenuje hlavní město státu ${s.name}?`, a: s.mesta[0] });
     else if (typ === 1) out.push({ q: `Na kterém světadíle leží ${s.name}?`, a: { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' }[s.kont] || '?',
-      moznosti: ['Evropa', 'Asie', 'Afrika', 'Severní Amerika', 'Jižní Amerika', 'Austrálie a Oceánie'] });
+      moznosti: Object.values(NAZVY).filter((x) => x !== NAZVY[DRUHY_SVETADIL[s.id]]) });
     else {
       const jine = zam(staty.filter((x) => x !== s)).slice(0, 3).map((x) => x.mesta[0]);
       out.push({ q: `Které město je hlavním městem státu ${s.name}?`, a: s.mesta[0], moznosti: zam([s.mesta[0], ...jine]) });

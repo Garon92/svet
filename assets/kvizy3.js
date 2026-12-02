@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=097d2de5';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=097d2de5';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=097d2de5';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=097d2de5';
-import { oslava, zvuk } from './efekty.js?v=097d2de5';
+import { h } from './dom.js?v=9bee6778';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=9bee6778';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=9bee6778';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=9bee6778';
+import { oslava, zvuk } from './efekty.js?v=9bee6778';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -219,7 +219,7 @@ const tri = (pole, spravne, n = 3) => zamichej([spravne, ...zamichej([...new Set
 export function otazkyMeny(info, n = 10) {
   const vse = staty(info).filter((s) => s.meny?.[0] && /^[a-zěščřžýáíéúůďťň]/.test(s.meny[0]));
   const meny = vse.map((s) => s.meny[0]);
-  return zamichej(vse).slice(0, n).map((s) => ({ q: `Jakou měnou se platí v zemi ${s.name}?`, a: s.meny[0], moznosti: tri(meny, s.meny[0]), stat: s }));
+  return zamichej(vse).slice(0, n).map((s) => ({ q: `Jakou měnou se platí v zemi ${s.name}?`, a: s.meny[0], moznosti: tri(meny.filter((m) => !s.meny.includes(m)), s.meny[0]), stat: s }));
 }
 export function otazkyHory(info, n = 10) {
   const vse = staty(info, 2e6).filter((s) => s.vrchol?.nazev);
@@ -279,7 +279,12 @@ export function otazkyPravdaLez(info, n = 10) {
     if (druh === 0) { pravda = a.rozloha > b.rozloha; tvrzeni = `${a.name} je větší než ${b.name}.`; }
     else if (druh === 1) { pravda = a.obyvatel > b.obyvatel; tvrzeni = `V zemi ${a.name} žije víc lidí než v zemi ${b.name}.`; }
     else if (druh === 2 && a.mesta?.[0] && b.mesta?.[0]) { pravda = Math.random() < 0.5; tvrzeni = `Hlavní město státu ${a.name} je ${pravda ? a.mesta[0] : b.mesta[0]}.`; }
-    else if (druh === 3 && KONT[a.kont] && KONT[b.kont]) { pravda = Math.random() < 0.5 || a.kont === b.kont; tvrzeni = `${a.name} leží ve světadílu ${KONT[pravda ? a.kont : b.kont]}.`; }
+    else if (druh === 3 && KONT[a.kont] && KONT[b.kont]) {
+      pravda = Math.random() < 0.5 || a.kont === b.kont;
+      // Rusko leží i v Asii – „Rusko leží ve světadílu Asie“ by nebyla lež.
+      if (!pravda && DRUHY_SVETADIL[a.id] === b.kont) continue;
+      tvrzeni = `${a.name} leží ve světadílu ${KONT[pravda ? a.kont : b.kont]}.`;
+    }
     else if (druh === 4 && a.sousede) {
       const soused = a.sousede.find((x) => info[x]?.stat);
       pravda = !!soused && Math.random() < 0.5;
@@ -293,7 +298,12 @@ export function otazkyPravdaLez(info, n = 10) {
 export function otazkySvetadily(info, n = 8) {
   const vse = staty(info, 5e6).filter((s) => KONT[s.kont]);
   const nazvy = Object.entries(KONT).map(([k, v]) => `${KONT_IKONA[k]} ${v}`);
-  return zamichej(vse).slice(0, n).map((s) => ({ q: `Na kterém světadílu leží ${s.name}?`, a: `${KONT_IKONA[s.kont]} ${KONT[s.kont]}`, moznosti: nazvy, stat: s }));
+  return zamichej(vse).slice(0, n).map((s) => {
+    const druhy = DRUHY_SVETADIL[s.id];
+    return { q: `Na kterém světadílu leží ${s.name}?`, a: `${KONT_IKONA[s.kont]} ${KONT[s.kont]}`, stat: s,
+      moznosti: druhy ? nazvy.filter((x) => x !== `${KONT_IKONA[druhy]} ${KONT[druhy]}`) : nazvy,
+      vysvetleni: druhy ? `${s.name} leží na dvou světadílech – ${V_KONT[s.kont]} i ${V_KONT[druhy]}.` : undefined };
+  });
 }
 export function otazkySousede(info, n = 8) {
   const vse = staty(info, 3e6).filter((s) => Array.isArray(s.sousede));
@@ -436,7 +446,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=097d2de5').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=9bee6778').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -894,11 +904,14 @@ export const CESKA_MISTA = [
   ['Ostrava', 'uhlím a hutěmi', 'V Ostravě se těžilo černé uhlí. Dolní Vítkovice jsou dnes muzeum a místo pro koncerty.'],
   ['Kroměříž', 'zámeckými zahradami', 'Kroměřížské zahrady a zámek jsou zapsané v UNESCO.'],
 ];
+// Dvojice, kde by mohly být správně obě odpovědi (Štramberské uši jsou z perníku, dudy jsou i na Chodsku).
+const MISTA_PODOBNA = [['Pardubice', 'Štramberk'], ['Strakonice', 'Domažlice']];
 export function otazkyCeskaMista(n = 10) {
   const mista = CESKA_MISTA.map((x) => x[0]);
+  const podobne = (a, b) => MISTA_PODOBNA.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   return zamichej(CESKA_MISTA).slice(0, n).map(([misto, cim, proc]) => ({
     q: `🥨 Které české město je známé ${cim}?`, a: misto, vysvetleni: proc,
-    moznosti: zamichej([misto, ...zamichej(mista.filter((x) => x !== misto)).slice(0, 3)]),
+    moznosti: zamichej([misto, ...zamichej(mista.filter((x) => x !== misto && !podobne(x, misto))).slice(0, 3)]),
   }));
 }
 
@@ -997,7 +1010,7 @@ export function otazkyCteni(info, pocetStatu = 3) {
   const vhodne = Object.entries(info).filter(([, s]) => s.stat && s.mesta?.[0] && s.jazyky?.[0] && s.meny?.[0] && V_KONT[s.kont] && (s.obyvatel || 0) >= 5e6);
   const jazyky = [...new Set(vhodne.map(([, s]) => s.jazyky[0]))];
   const otazky = [];
-  for (const [, s] of zamichej(vhodne).slice(0, pocetStatu)) {
+  for (const [idStatu, s] of zamichej(vhodne).slice(0, pocetStatu)) {
     const text = `${s.name} leží ${V_KONT[s.kont]}. Hlavní město je ${s.mesta[0]}. Žije tu ${lidiText(s.obyvatel)}. `
       + `Úředním jazykem je ${s.jazyky[0]} a platí se tu měnou ${s.meny[0]}.`;
     const clanek = () => {
@@ -1007,8 +1020,8 @@ export function otazkyCteni(info, pocetStatu = 3) {
     };
     const mesta = zamichej(vhodne.filter(([, x]) => x.mesta[0] !== s.mesta[0]).map(([, x]) => x.mesta[0])).slice(0, 3);
     otazky.push({ q: `Přečti si text. Jaké je hlavní město státu ${s.name}?`, a: s.mesta[0], obrazek: clanek(), moznosti: zamichej([s.mesta[0], ...mesta]) });
-    otazky.push({ q: `Jakým jazykem se podle textu mluví v zemi ${s.name}?`, a: s.jazyky[0], obrazek: clanek(), moznosti: zamichej([s.jazyky[0], ...zamichej(jazyky.filter((j) => j !== s.jazyky[0])).slice(0, 3)]) });
-    otazky.push({ q: `Kde stát ${s.name} leží?`, a: V_KONT[s.kont], obrazek: clanek(), moznosti: zamichej([V_KONT[s.kont], ...zamichej(Object.values(V_KONT).filter((k) => k !== V_KONT[s.kont])).slice(0, 3)]) });
+    otazky.push({ q: `Jakým jazykem se podle textu mluví v zemi ${s.name}?`, a: s.jazyky[0], obrazek: clanek(), moznosti: zamichej([s.jazyky[0], ...zamichej(jazyky.filter((j) => !s.jazyky.includes(j))).slice(0, 3)]) });
+    otazky.push({ q: `Kde stát ${s.name} leží?`, a: V_KONT[s.kont], obrazek: clanek(), moznosti: zamichej([V_KONT[s.kont], ...zamichej(Object.values(V_KONT).filter((k) => k !== V_KONT[s.kont] && k !== V_KONT[DRUHY_SVETADIL[idStatu]])).slice(0, 3)]) });
   }
   return otazky;
 }
@@ -1185,10 +1198,10 @@ export function otazkyRekyStaty(info, n = 10) {
 
 // ------------------------------------------------------------------ Poznáš písmo? (D054): ukázka „ahoj“ → kde se tak píše
 export function otazkyPisma(info, n = 10) {
-  const platna = PISMA.map(([nazev, ukazka, staty]) => [nazev, ukazka, staty.filter((id) => info[id])]).filter(([, , staty]) => staty.length);
-  return zamichej(platna).slice(0, n).map(([nazev, ukazka, staty]) => {
+  const platna = PISMA.map(([nazev, ukazka, staty, skupina]) => [nazev, ukazka, staty.filter((id) => info[id]), skupina]).filter(([, , staty]) => staty.length);
+  return zamichej(platna).slice(0, n).map(([nazev, ukazka, staty, skupina]) => {
     const spravne = zamichej(staty)[0];
-    const jine = zamichej(platna.filter((p) => p[0] !== nazev)).slice(0, 3).map(([, , s]) => zamichej(s)[0]);
+    const jine = zamichej(platna.filter((p) => p[0] !== nazev && p[3] !== skupina)).slice(0, 3).map(([, , x]) => zamichej(x)[0]);
     return {
       q: `📝 Ve kterém státě se takhle píše „ahoj“?`, a: info[spravne].name, obrazek: h('p', { class: 'ukazka-pisma velka' }, ukazka),
       moznosti: zamichej([spravne, ...jine]).map((id) => info[id].name),
@@ -1418,6 +1431,10 @@ export function otevriRychlyKviz(klic, d, api = {}) {
   const [nazev, gen] = RYCHLE_KVIZY[klic];
   try { localStorage.setItem(KLIC_HRANE, JSON.stringify({ ...hraneKvizy(), [klic]: new Date().toISOString().slice(0, 10) })); } catch { /* plné úložiště – doporučení jen nebude přesné */ }
   const doporuc = () => { const k = api.spustJiny && doporucKviz(klic); return k ? [k, RYCHLE_KVIZY[k][0]] : null; };
-  const spust = () => hrajSadu(nazev, gen(d), { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
+  const spust = () => {
+    const otazky = gen(d);
+    if (window.globus) window.globus.posledniRychlaSada = { klic, otazky };
+    hrajSadu(nazev, otazky, { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
+  };
   spust();
 }
