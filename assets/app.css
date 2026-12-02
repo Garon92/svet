@@ -567,6 +567,7 @@ body.offline .logo h1::after { content: "📴"; display: inline-block; margin-le
 .vyprava-text small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); line-height: 1.35; }
 .vyprava-foto img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; display: block; margin: 6px 0 2px; background: #000; }
 .vyprava-krok-text { font-size: calc(15px * var(--pismo)); line-height: 1.55; color: #e3eaf3; }
+.vyprava-vedel { font-size: calc(14px * var(--pismo)); line-height: 1.5; color: #ffe8a3; background: rgba(255, 207, 90, 0.08); border-left: 3px solid #ffcf5a; padding: 6px 10px; border-radius: 6px; margin: 8px 0 0; }
 .vyprava-ovladani { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .vyprava-ovladani .tlacitko-sekundarni, .vyprava-ovladani .tlacitko-start { margin-top: 4px; }
 .vyprava-zpet { margin-top: 12px; font-size: calc(13px * var(--pismo)); }

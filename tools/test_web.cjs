@@ -314,6 +314,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 30_000 });
     // Zastávky v nových státech daly razítka do pasu (první výprava je Karel IV., v adventu Vánoce ve světě).
     await cekejNa(page, 'razítko z výpravy', (n) => Object.keys(JSON.parse(localStorage.getItem('globus-pas') || '{}').staty || {}).length > n, razitekPred, 20_000);
+    // Věděl jsi? u první zastávky v Česku (výprava Po stopách Karla IV.).
+    await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const m = await import(`/assets/vypravy.js?v=${v}`);
+      window.globus.vypravy.start(m.VYPRAVY.find((x) => x.id === 'karel4'));
+    });
+    await cekejNa(page, 'Věděl jsi? na výpravě', () => /Věděl jsi\?/.test(document.querySelector('#vyprava .vyprava-vedel')?.textContent || ''), null, 20_000);
     await klikni(page, '#vyprava .zavrit');
     // Rozjetá výprava (3. zastávka) se po zavření nabídne v seznamu jako „Pokračovat“; karty mají mapku a délku.
     await klikni(page, '#vypravy-tlacitko');
