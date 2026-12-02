@@ -1464,6 +1464,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(posun.siroke ? posun.dx > 80 : posun.dy < -40, `přiblížení mimo otevřenou kartu (${JSON.stringify(posun)})`);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-zoo').checked) document.getElementById('vrstva-zoo').click(); });
+      // Měřítko i v čase cesty.
+      await cekejNa(page, 'měřítko v čase', () => /≈ .+ (autem|pěšky|letadlem)/.test(document.querySelector('.meritko-doba')?.textContent || ''), null, 15_000);
       // Malé státy: kroužek kolem Lichtenštejnska jde trefit a otevře kartu státu (ne hlavního města Vaduz).
       await page.evaluate(() => window.globus.map.jumpTo({ center: [9.56, 47.11], zoom: 4.5 }));
       await cekejNaKlid(page);
