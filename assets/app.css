@@ -2039,6 +2039,15 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .album-vlajka img { width: 64px; height: 43px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transform: rotate(-3deg); }
 .album-pribehova { position: relative; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; font-size: 11px; }
 .album-hvezda { position: absolute; top: -6px; right: 2px; font-size: 14px; }
+.seznam-hledat { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--okraj, #3a4a63); background: var(--panel-svetly); color: inherit; font: inherit; font-size: calc(15px * var(--pismo)); margin-bottom: 8px; }
+.seznam-pocet { margin: 6px 0; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }
+.seznam-statu { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.seznam-stat { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--panel-svetly); color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.seznam-stat img, .seznam-bez-vlajky { width: 36px; height: 24px; object-fit: cover; border-radius: 3px; flex: 0 0 auto; }
+.seznam-jmeno { flex: 1; display: grid; }
+.seznam-jmeno small, .seznam-udaj { color: #b9c6d8; font-size: calc(12.5px * var(--pismo)); }
+.seznam-poradi { min-width: 2.2em; color: #b9c6d8; font-variant-numeric: tabular-nums; }
+#seznam-statu .stitek[aria-pressed="true"] { background: #ffcf5a; color: #1a1a1a; }
 .album-barvy { margin: 0 0 10px; }
 .album-barvy .stitek[aria-pressed="true"] { background: var(--zlata, #ffcf5a); color: #1a1a1a; }
 .album-souhrn-barvy { margin: 6px 0 0; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }

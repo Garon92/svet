@@ -4603,6 +4603,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return t;
       });
       ocekavej(/Nepál: .*trojúhelník/.test(pribeh), `album vlajek: příběh vlajky (${pribeh.slice(0, 80)})`);
+      // Seznam států: Evropa, řazení podle velikosti (Rusko první), hledání „praha“ najde Česko; klepnutí otevře kartu.
+      await page.evaluate(() => window.globus.akce.seznamStatu());
+      await page.waitForSelector('dialog#seznam-statu[open] .seznam-stat', { timeout: 30_000 });
+      const seznamStatu = await page.evaluate(async () => {
+        const d = document.getElementById('seznam-statu');
+        const klik = (t) => [...d.querySelectorAll('.stitky .stitek')].find((b) => b.textContent.includes(t)).click();
+        const vse = d.querySelectorAll('.seznam-stat').length;
+        klik('Evropa');
+        klik('Podle velikosti');
+        const prvni = d.querySelector('.seznam-stat .seznam-jmeno strong').textContent;
+        const evropa = d.querySelectorAll('.seznam-stat').length;
+        klik('Všechny');
+        const hledat = d.querySelector('.seznam-hledat');
+        hledat.value = 'praha';
+        hledat.dispatchEvent(new Event('input'));
+        const nalez = [...d.querySelectorAll('.seznam-stat .seznam-jmeno strong')].map((x) => x.textContent.replace(' ✓', ''));
+        d.querySelector('.seznam-stat').click();
+        await new Promise((ok) => setTimeout(ok, 600));
+        return { vse, evropa, prvni: prvni.replace(' ✓', ''), nalez, zavreno: !d.open, karta: document.querySelector('#info:not([hidden]) .info-hlava h2')?.textContent || '' };
+      });
+      ocekavej(seznamStatu.vse > 180 && seznamStatu.evropa >= 40 && seznamStatu.evropa < 50 && seznamStatu.prvni === 'Rusko' && seznamStatu.nalez.join() === 'Česko'
+        && seznamStatu.zavreno && /Česko/.test(seznamStatu.karta), `seznam států (${JSON.stringify(seznamStatu)})`);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Album podle barev: „modrá“ nechá jen vlajky s modrou (Nepál ano, Japonsko ne), „Všechny“ vrátí vše.
       await page.evaluate(() => window.globus.akce.albumVlajek());
       await page.waitForSelector('dialog#album-vlajek[open] .album-barvy button[data-barva="modra"]', { timeout: 30_000 });

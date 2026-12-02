@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=baff8c60';
-import { mluv } from './hlas.js?v=baff8c60';
-import { oslava, zvuk } from './efekty.js?v=baff8c60';
+import { h } from './dom.js?v=64bd2b94';
+import { mluv } from './hlas.js?v=64bd2b94';
+import { oslava, zvuk } from './efekty.js?v=64bd2b94';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -204,7 +204,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=baff8c60');
+  const { velikonoce } = await import('./kultura.js?v=64bd2b94');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -364,4 +364,49 @@ body{font-family:Georgia,serif;text-align:center;margin:18mm;border:8px double #
 p{font-size:20px}.velke{font-size:64px;margin:0}</style></head><body><p class="velke">${esc(ikona || '🌍')}🏆</p><h1>Cestovatel roku ${rok}</h1>
 <p>Tento diplom získává <strong>${esc(jmeno || 'cestovatel')}</strong></p><p>za ${esc(staty)} objevených států a ${esc(odznaky)} z ${esc(celkemOdznaku)} odznaků na Glóbu.</p>
 <p style="font-size:14px;color:#666">${new Date().toLocaleDateString('cs-CZ')} · Glóbus – atlas světa česky</p></body></html>`);
+}
+
+// ------------------------------------------------------------------ Seznam států (C074): místo mapy přehled všech států
+// s filtrem podle světadílu, hledáním a řazením – pro čtečky obrazovky i pro děti, které chtějí listovat.
+const SVETADILY_SEZNAMU = [['', 'Všechny'], ['evropa', 'Evropa'], ['asie', 'Asie'], ['afrika', 'Afrika'], ['severni_amerika', 'Severní Amerika'],
+  ['jizni_amerika', 'Jižní Amerika'], ['oceanie', 'Austrálie a Oceánie']];
+export function otevriSeznamStatu({ info, objevene = {}, ukaz }) {
+  const cislo = new Intl.NumberFormat('cs-CZ');
+  const bezDia = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const vse = Object.entries(info).filter(([, s]) => s.stat).map(([id, s]) => ({ id, ...s }));
+  let svetadil = '';
+  let razeni = 'abeceda';
+  const hledat = h('input', { type: 'search', class: 'seznam-hledat', placeholder: 'Najdi stát nebo hlavní město…', 'aria-label': 'Hledat v seznamu států', autocomplete: 'off' });
+  const pocet = h('p', { class: 'seznam-pocet', 'aria-live': 'polite' });
+  const seznam = h('ul', { class: 'seznam-statu' });
+  const vykresli = () => {
+    const dotaz = bezDia(hledat.value.trim());
+    const vyber = vse.filter((s) => (!svetadil || s.kont === svetadil) && (!dotaz || bezDia(`${s.name} ${s.mesta?.[0] || ''}`).includes(dotaz)))
+      .sort(razeni === 'velikost' ? (a, b) => (b.rozloha || 0) - (a.rozloha || 0) : razeni === 'lide' ? (a, b) => (b.obyvatel || 0) - (a.obyvatel || 0)
+        : (a, b) => a.name.localeCompare(b.name, 'cs'));
+    seznam.replaceChildren(...vyber.map((s, i) => h('li', {}, h('button', { type: 'button', class: 'seznam-stat', onclick: () => ukaz(s.id) },
+      razeni !== 'abeceda' ? h('span', { class: 'seznam-poradi' }, `${i + 1}.`) : null,
+      s.iso2 ? h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '', loading: 'lazy' }) : h('span', { class: 'seznam-bez-vlajky' }),
+      h('span', { class: 'seznam-jmeno' }, h('strong', {}, s.name, objevene[s.id] ? ' ✓' : ''), s.mesta?.[0] ? h('small', {}, s.mesta[0]) : null),
+      h('small', { class: 'seznam-udaj' }, razeni === 'velikost' ? `${cislo.format(Math.round(s.rozloha || 0))} km²`
+        : razeni === 'lide' ? `${cislo.format(Math.round((s.obyvatel || 0) / 1e5) / 10)} mil.` : '')))));
+    pocet.textContent = `${vyber.length} ${vyber.length === 1 ? 'stát' : vyber.length >= 2 && vyber.length <= 4 ? 'státy' : 'států'}`
+      + `${svetadil ? ` · ${SVETADILY_SEZNAMU.find((x) => x[0] === svetadil)[1]}` : ''} · ✓ = máš v pasu`;
+  };
+  hledat.addEventListener('input', vykresli);
+  const skupina = (popisek, volby, ziskej, nastav) => h('div', { class: 'stitky', role: 'group', 'aria-label': popisek }, ...volby.map(([k, n]) => {
+    const b = h('button', { type: 'button', class: 'stitek', 'aria-pressed': String(ziskej() === k), onclick: () => {
+      nastav(k);
+      for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b));
+      vykresli();
+    } }, n);
+    return b;
+  }));
+  okno('seznam-statu', '📋 Seznam států', 'Všechny státy světa – vyber světadíl, seřaď je a klepnutím se ukáže karta státu.',
+    hledat,
+    skupina('Světadíl', SVETADILY_SEZNAMU, () => svetadil, (k) => { svetadil = k; }),
+    skupina('Řazení', [['abeceda', '🔤 Podle abecedy'], ['velikost', '📏 Podle velikosti'], ['lide', '👥 Podle počtu lidí']], () => razeni, (k) => { razeni = k; }),
+    pocet, seznam);
+  vykresli();
+  return seznam;
 }

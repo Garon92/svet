@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=baff8c60';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=baff8c60';
+import { h } from './dom.js?v=64bd2b94';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=64bd2b94';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -12,6 +12,7 @@ export const OBJEVUJ = [
       ['🏅', 'Olympijské hry', 'Kde se konaly letní a zimní hry – a kde slavili Češi (Zátopek, Nagano…).', 'olympiady'],
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
+      ['📋', 'Seznam států', 'Všechny státy pod sebou – podle světadílů, abecedy, velikosti nebo počtu lidí.', 'seznamStatu'],
       ['🏡', 'Můj domov', 'Jak daleko to máš k moři, do Prahy a na Sněžku? A který hrad je nejblíž?', 'mujDomov'],
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
       ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
