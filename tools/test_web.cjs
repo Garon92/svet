@@ -6134,6 +6134,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
       }, null, 15_000);
       await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Glóbus k vystřižení (J043): 12 dílků s obrysem, státy uvnitř, žádné rozbité souřadnice, stránka pod 3 MB.
+      const glob = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-glob.js?v=${v}`);
+        const html = await m.htmlVystrihovanky();
+        const d = new DOMParser().parseFromString(html, 'text/html');
+        // Žádný stát po přípravě větší než polokoule (jinak by přebarvil celý dílek) – Antarktida je malá.
+        const svet = m.pripravSvet(await fetch('/data/staty_hruby.json').then((r) => r.json()), window.d3);
+        const dily = [...d.querySelectorAll('g.staty')];
+        return {
+          dilku: d.querySelectorAll('clipPath').length, obrysu: d.querySelectorAll('path.obrys').length, statu: d.querySelectorAll('g.staty path').length,
+          rozbite: /NaN|Infinity/.test(html), kB: Math.round(html.length / 1024),
+          velke: svet.features.filter((f) => window.d3.geoArea(f) > 2 * Math.PI).map((f) => f.properties.id),
+          afrika: ['NGA', 'COD', 'EGY'].every((id) => dily[6]?.querySelector(`path[data-id="${id}"]`)), cesko: !!dily[6]?.querySelector('path[data-id="CZE"]'),
+        };
+      });
+      ocekavej(glob.dilku === 12 && glob.obrysu === 12 && glob.statu > 250 && !glob.rozbite && glob.kB < 3000 && !glob.velke.length && glob.afrika && glob.cesko,
+        `glóbus k vystřižení (${JSON.stringify(glob)})`);
       // Losování státu pro referát (J096): jen z vybraného světadílu a bez opakování; z výsledku referát k tisku
       // s kontrolou „v referátu mám“ a hvězdičkovým hodnocením (J098).
       const los = await page.evaluate(async () => {

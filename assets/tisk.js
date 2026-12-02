@@ -1,7 +1,7 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=f025cdd9';
-import { $, h } from './dom.js?v=f025cdd9';
+import { dataUrl } from './styl.js?v=8831df2b';
+import { $, h } from './dom.js?v=8831df2b';
 
 const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm
@@ -16,7 +16,7 @@ const CO = {
 };
 
 let d3p = null;
-function nactiD3() {
+export function nactiD3() {
   const skript = (src) => new Promise((ok, chyba) => {
     const s = document.createElement('script');
     s.src = new URL(src, import.meta.url).href;
@@ -32,7 +32,7 @@ const json = (f) => fetch(dataUrl(f)).then((r) => r.json());
 
 // d3-geo chce vnější obrys po směru hodinových ručiček (GeoJSON má opačně) – jinak by jezero
 // znamenalo „celý svět kromě jezera“ a přebarvilo celou mapu.
-function otoc(fc) {
+export function otoc(fc) {
   const plocha = (ring) => {
     let s = 0;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) s += (ring[i][0] - ring[j][0]) * (ring[i][1] + ring[j][1]);
