@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e21cdd92';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e21cdd92';
+import { h } from './dom.js?v=d61cfe6a';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=d61cfe6a';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -181,6 +181,7 @@ export const OBJEVUJ = [
       ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty'],
       ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost'],
       ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
+      ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka.', 'dinoExpedice'],
       ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
       ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
       ['🏝️', 'Obrysy řek, ostrovů a hor', 'Poznáš Nil, Island nebo Alpy podle tvaru?', 'kvizObrysy'],

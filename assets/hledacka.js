@@ -1,9 +1,9 @@
 // Hledačka: najdi na glóbu nejvyšší horu, největší poušť, sopku… bez názvů na mapě. Po klepnutí glóbus řekne,
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=e21cdd92';
-import { mluv } from './hlas.js?v=e21cdd92';
-import { oslava, zvuk } from './efekty.js?v=e21cdd92';
+import { h } from './dom.js?v=d61cfe6a';
+import { mluv } from './hlas.js?v=d61cfe6a';
+import { oslava, zvuk } from './efekty.js?v=d61cfe6a';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -55,6 +55,18 @@ function km(a, b) {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(d)));
 }
 // Vzdálenost bodu od cíle (0 = trefa).
+// Dinosauří expedice (E038): stejná hra jako Hledačka, ale hledají se místa, kde našli slavné dinosaury.
+export const UKOLY_DINO = [
+  ['tyranosaurus', 'Najdi, kde našli prvního tyranosaura', '🦖', 'Severní Amerika', { bod: [-106.9, 47.6], dosah: 700 }, 'Kostru Tyrannosaura rexe objevil v roce 1902 Barnum Brown v Montaně v USA. Byl dlouhý přes 12 metrů.', 1],
+  ['velociraptor', 'Najdi, kde našli velociraptora', '🦎', 'Asie', { bod: [103.7, 44.1], dosah: 700 }, 'Velociraptora našli v roce 1923 v poušti Gobi v Mongolsku. Byl velký asi jako krocan a měl peří.', 1],
+  ['spinosaurus', 'Najdi, kde našli spinosaura s plachtou na zádech', '🐊', 'Afrika', { bod: [28.9, 28.35], dosah: 700 }, 'Spinosaura objevili v roce 1912 v egyptské oáze Bahríja. Lovil ryby a byl ještě delší než tyranosaurus.', 0],
+  ['iguanodon', 'Najdi uhelný důl, kde našli 38 iguanodonů', '⛏️', 'Evropa', { bod: [3.73, 50.47], dosah: 400 }, 'V roce 1878 našli horníci v belgickém Bernissartu v uhelném dole kostry 38 iguanodonů najednou.', 0],
+  ['archeopteryx', 'Najdi, kde našli praptáka archeopteryxe', '🪶', 'Evropa', { bod: [11.0, 48.89], dosah: 400 }, 'Archeopteryx – napůl dinosaurus, napůl pták – se našel v kamenolomech u Solnhofenu v Německu.', 0],
+  ['stegosaurus', 'Najdi, kde našli stegosaura s deskami na zádech', '🦕', 'Severní Amerika', { bod: [-105.2, 38.5], dosah: 700 }, 'Stegosaura objevili v Coloradu v USA. Mozek měl prý velký jen jako vlašský ořech.', 1],
+  ['argentinosaurus', 'Najdi, kde našli jednoho z největších dinosaurů', '🦕', 'Jižní Amerika', { bod: [-68.9, -38.95], dosah: 900 }, 'Argentinosaurus z argentinské Patagonie byl dlouhý přes 30 metrů – jako tři autobusy za sebou.', 0],
+  ['burianosaurus', 'Najdi, kde našli jediného dinosaura z Česka', '🇨🇿', 'Evropa', { bod: [15.27, 49.95], dosah: 150 }, 'Burianosaura našli u Kutné Hory. Je to zatím jediný dinosaurus z Česka – pojmenovali ho po malíři Zdeňku Burianovi.', 1],
+];
+
 export function vzdalenostOdCile(cil, bod) {
   if (cil.sirka) {
     const [od, doo] = cil.sirka;
@@ -94,12 +106,13 @@ class Hledacka {
     this.znacky = [];
   }
 
-  start() {
+  start({ ukoly = UKOLY, nazev = '🔎 Hledačka' } = {}) {
     this.ukonci(false);
     this.api.zapni?.();
     this.aktivni = true;
+    this.nazev = nazev;
     const lehke = (this.api.vek?.() || '8-10') === '5-7';
-    const pool = UKOLY.filter((u) => !lehke || u[6]);
+    const pool = ukoly.filter((u) => !lehke || u[6]);
     this.ukoly = zamichej(pool).slice(0, KOLO).map(([id, ukol, ikona, svetadil, cil, fakt]) => ({ id, ukol, ikona, svetadil, cil, fakt, stav: null }));
     this.index = 0;
     this.body = 0;
@@ -122,7 +135,7 @@ class Hledacka {
     this.panel?.remove();
     this.panel = h('section', { class: 'panel info kviz hledacka-panel', 'aria-label': 'Hledačka' },
       h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit hledačku', onclick: () => this.ukonci() }, '×'),
-      h('div', { class: 'kviz-hlava' }, h('span', {}, '🔎 Hledačka'), h('span', { class: 'kviz-body' }, `★ ${this.body}`)),
+      h('div', { class: 'kviz-hlava' }, h('span', {}, this.nazev || '🔎 Hledačka'), h('span', { class: 'kviz-body' }, `★ ${this.body}`)),
       h('ol', { class: 'hledacka-seznam' }, ...this.ukoly.map((u, i) => h('li', { class: u.stav ? `hotovo-${u.stav}` : i === this.index ? 'ted' : '' },
         h('span', { 'aria-hidden': 'true' }, u.stav === 'ok' ? '✅' : u.stav === 'ukazano' ? '👀' : u.ikona), ` ${u.stav ? u.ukol.replace(/^Najdi /, '') : i === this.index ? u.ukol.replace(/^Najdi /, '') : '…'}`))),
       ...obsah);

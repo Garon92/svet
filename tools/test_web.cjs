@@ -2542,6 +2542,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(hled.popisky === 'none' && /Zima|Vlažno|Teplo|Horko/.test(hled.vedle) && hled.nalezeno === 'ok' && hled.zpet !== 'none', `hledačka: bez názvů, teplo/zima, nalezení, názvy zpět (${JSON.stringify(hled)})`);
+      // Dinosauří expedice (E038): stejná hra s nalezišti dinosaurů – název v panelu a jen dinosauří úkoly.
+      const dinoExp = await page.evaluate(async () => {
+        window.globus.akce.dinoExpedice();
+        for (let i = 0; i < 60 && !(window.globus.hledacka?.aktivni && /Dinosauří/.test(document.querySelector('.hledacka-panel')?.textContent || '')); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const hl = window.globus.hledacka;
+        const v = { nazev: document.querySelector('.hledacka-panel .kviz-hlava')?.textContent || '', ukoly: (hl?.ukoly || []).map((u) => u.id) };
+        hl?.ukonci();
+        return v;
+      });
+      const DINO_IDS = ['tyranosaurus', 'velociraptor', 'spinosaurus', 'iguanodon', 'archeopteryx', 'stegosaurus', 'argentinosaurus', 'burianosaurus'];
+      ocekavej(/Dinosauří expedice/.test(dinoExp.nazev) && dinoExp.ukoly.length >= 4 && dinoExp.ukoly.every((id) => DINO_IDS.includes(id)), `dinosauří expedice (${JSON.stringify(dinoExp)})`);
 
       // Odkud hraje tohle rádio? (bez zvuku)
       await objevuj5('Odkud hraje tohle rádio?');
