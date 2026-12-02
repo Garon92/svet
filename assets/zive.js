@@ -1,9 +1,13 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=5c17862c';
+import { dataUrl } from './styl.js?v=fdd7750f';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;
 const normLon = (l) => ((((l + 180) % 360) + 360) % 360) - 180;
+
+// Další družice na vrstvě ISS (I037): Hubbleův dalekohled a čínská stanice Tchien-kung (Tiangong). Polohu spočítá
+// satellite.js z dráhových údajů (TLE) z Celestraku – stáhnou se jednou za 6 hodin, poloha se počítá v prohlížeči.
+export const DRUZICE = [['hubble', 20580], ['tiangong', 48274]];
 
 // Poloha Slunce: bod, nad kterým je právě v nadhlavníku (přesnost zhruba 0,1°, pro mapu bohatě stačí).
 export function slunce(datum = new Date()) {
@@ -180,6 +184,32 @@ export class ZivaZeme {
     }
   }
 
+  // Hubble a Tchien-kung jako body pro zdroj „iss“ (při chybě prostě nejsou).
+  async dalsiDruzice(ted) {
+    try {
+      if (!this.tle || ted - this.tle.cas > 6 * 3600) {
+        const sat = await import('./vendor/satellite/satelit.js');
+        const texty = await Promise.all(DRUZICE.map(([, c]) => fetch(`https://celestrak.org/NORAD/elements/gp.php?CATNR=${c}&FORMAT=TLE`).then((r) => (r.ok ? r.text() : ''))));
+        const zaznamy = DRUZICE.map(([druh], i) => {
+          const [, l1, l2] = texty[i].trim().split(/\r?\n/).map((x) => x.trim());
+          return l1?.startsWith('1 ') && l2?.startsWith('2 ') ? { druh, satrec: sat.twoline2satrec(l1, l2) } : null;
+        }).filter(Boolean);
+        this.tle = { cas: ted, sat, zaznamy };
+      }
+      const { sat, zaznamy } = this.tle;
+      const d = new Date(ted * 1000);
+      return zaznamy.map(({ druh, satrec }) => {
+        const pv = sat.propagate(satrec, d);
+        if (!pv?.position) return null;
+        const g = sat.eciToGeodetic(pv.position, sat.gstime(d));
+        return { type: 'Feature', properties: { druh, vyska: Math.round(g.height) }, geometry: { type: 'Point', coordinates: [sat.degreesLong(g.longitude), sat.degreesLat(g.latitude)] } };
+      }).filter(Boolean);
+    } catch (e) {
+      console.warn('družice', e);
+      return [];
+    }
+  }
+
   async stanice() {
     try {
       const ted = Math.floor(Date.now() / 1000);
@@ -194,9 +224,11 @@ export class ZivaZeme {
         this.issDraha = { cas: ted, body: pole.flat().map((b) => [b.longitude, b.latitude]) };
       }
       const draha = zhustiDrahu(this.issDraha.body);
+      const dalsi = await this.dalsiDruzice(ted);
       this.map.getSource('iss')?.setData({
         type: 'FeatureCollection', features: [
           { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: draha } },
+          ...dalsi,
           { type: 'Feature', properties: { druh: 'iss' }, geometry: { type: 'Point', coordinates: [p.longitude, p.latitude] } },
         ],
       });

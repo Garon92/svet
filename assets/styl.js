@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=5c17862c';
+export const VERZE_DAT = '?v=fdd7750f';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 10.0, "data": 12.1, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -956,8 +956,11 @@ export function vytvorStyl() {
     { id: 'iss-draha', type: 'line', source: 'iss', filter: ['==', ['geometry-type'], 'LineString'], layout: vis(false), paint: { 'line-color': '#ffffff', 'line-width': 1.6, 'line-dasharray': [2, 2], 'line-opacity': 0.8 } },
     {
       id: 'iss', type: 'symbol', source: 'iss', filter: ['==', ['geometry-type'], 'Point'], layout: {
-        ...vis(false), 'icon-image': 'ikona-iss', 'icon-size': 0.6, 'icon-allow-overlap': true, 'icon-ignore-placement': true,
-        'text-field': 'ISS', 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-allow-overlap': true,
+        // Vedle ISS i Hubble a čínská stanice Tchien-kung (I037).
+        ...vis(false), 'icon-image': ['match', ['get', 'druh'], 'hubble', 'ikona-hubble', 'ikona-iss'], 'icon-size': ['match', ['get', 'druh'], 'iss', 0.6, 0.48],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true,
+        'text-field': ['match', ['get', 'druh'], 'hubble', 'Hubble', 'tiangong', 'Tchien-kung', 'ISS'], 'text-font': PISMO_TUCNE, 'text-size': 12,
+        'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-allow-overlap': true,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
     },
   ];

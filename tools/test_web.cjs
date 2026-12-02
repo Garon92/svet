@@ -1225,6 +1225,33 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(strojKrok.plus.cas === '780' && strojKrok.zitra.den === '172' && strojKrok.predPulnoci.den === '171' && strojKrok.predPulnoci.cas === '1410' && /23:30/.test(strojKrok.popis),
       `stroj času ± hodina a den (${JSON.stringify(strojKrok)})`);
     await klikni(page, '#cas-zavrit');
+    // Družice nad námi (I037): vedle ISS i Hubble a Tchien-kung – poloha ze satellite.js a TLE (tady podvržené, bez sítě).
+    await page.route('https://api.wheretheiss.at/**', (r) => {
+      const u = r.request().url();
+      const body = u.includes('/positions') ? [...Array(10)].map((_, i) => ({ longitude: -40 + i * 8, latitude: -20 + i * 4 }))
+        : { latitude: 10, longitude: 20, altitude: 420, velocity: 27600, visibility: 'daylight' };
+      return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    });
+    await page.route('https://celestrak.org/**', (r) => r.fulfill({ status: 200, contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' },
+      body: r.request().url().includes('CATNR=20580') ? 'HST\n1 20580U 90037B   26336.38423000  .00004905  00000+0  14462-3 0  9991\n2 20580  28.4751   9.5091 0002045 207.9497 152.0989 15.32477390814386\n' : 'CSS (TIANHE)\n1 48274U 21035A   26336.16761173  .00014622  00000+0  17984-3 0  9994\n2 48274  41.4710  21.1219 0008952 336.0403  24.0018 15.59913831319400\n' }));
+    await page.evaluate(() => window.globus.akce.iss());
+    await cekejNaData(page, 'iss', 4, 30_000);
+    const druhyDruzic = await page.evaluate(async () => (await window.globus.map.getSource('iss').getData()).features.map((f) => f.properties.druh).filter(Boolean).sort().join(','));
+    ocekavej(druhyDruzic === 'hubble,iss,tiangong', `družice na vrstvě ISS (${druhyDruzic})`);
+    const hubble = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const f = (await m.getSource('iss').getData()).features.find((x) => x.properties.druh === 'hubble');
+      m.jumpTo({ center: f.geometry.coordinates, zoom: 3 });
+      await new Promise((ok) => m.once('idle', ok));
+      const p = m.project(f.geometry.coordinates);
+      m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+      for (let i = 0; i < 40 && !/Hubble/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      return { nadpis: document.querySelector('#info:not([hidden]) h2')?.textContent || '', vyska: f.properties.vyska, text: document.querySelector('#info:not([hidden])')?.textContent.slice(0, 200) || '' };
+    });
+    await page.unroute('https://api.wheretheiss.at/**');
+    await page.unroute('https://celestrak.org/**');
+    await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="ISS"]')?.click(); });
+    ocekavej(/Hubble/.test(hubble.nadpis) && hubble.vyska > 400 && hubble.vyska < 650 && /1990/.test(hubble.text), `Hubble na vrstvě ISS (${JSON.stringify(hubble).slice(0, 300)})`);
 
     krok('pravěká Země');
     await page.evaluate(() => document.getElementById('vrstva-pravek').click());
@@ -4756,20 +4783,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(temata.pocet >= 19 && temata.bez.length === 0, `tematické mapy (${temata.pocet}, bez vysvětlivek: ${temata.bez.join(', ')})`);
       // Lesy (I017): Česko má les asi na 38 % souše – karta státu ukáže třídu 30 až 45 %.
+      // Nejdřív zavřít kartu a počkat, až mapa Česko přebarví (data se načítají), pak otevřít kartu Česka znovu.
       const lesyCesko = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
         const sel = document.getElementById('tema-vyber');
         sel.value = 'lesy';
         sel.dispatchEvent(new Event('change'));
-        for (let i = 0; i < 60 && !document.querySelectorAll('#legenda-tema .legenda-trida').length; i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const m = window.globus.map;
+        for (let i = 0; i < 150 && !m.getFeatureState({ source: 'staty', id: 'CZE' }).tema; i += 1) await cekej(100);
         window.globus.ukazStat('CZE');
         let t = '';
-        for (let i = 0; i < 60 && !/🎨 Lesy/.test(t); i += 1) { await new Promise((ok) => setTimeout(ok, 100)); t = document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''; }
+        for (let i = 0; i < 100 && !/🎨 Lesy/.test(t); i += 1) { await cekej(100); t = document.querySelector('#info:not([hidden])')?.textContent || ''; }
         sel.value = 'zadne';
         sel.dispatchEvent(new Event('change'));
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
         const i = t.indexOf('🎨 Lesy');
-        return i < 0 ? '' : t.slice(i, i + 50);
+        return i < 0 ? `bez řádku: ${t.slice(0, 80)}` : t.slice(i, i + 50);
       });
-      ocekavej(/30 až 45 %/.test(lesyCesko), `tematická mapa Lesy: Česko (${lesyCesko})`);
+      ocekavej(/30 až 45\s*%/.test(lesyCesko), `tematická mapa Lesy: Česko (${lesyCesko})`);
 
       // Sporná území a hlavní města (G070, G082): Tchaj-wan má neutrální poznámku, Palau poznámku k Ngerulmudu.
       const sporne = await page.evaluate(async () => {
