@@ -994,7 +994,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await cekejNaData(page, 'dejiny', 10, 30_000);
     await page.evaluate(() => [...document.querySelectorAll('#dejiny-panel .dejiny-era')].find((b) => b.textContent === '1378').click());
     await page.waitForFunction(() => /Karel IV/.test(document.querySelector('#dejiny-panel').textContent), null, { timeout: 30_000 });
-    // Rok z klávesnice (B094): 1620 → nejbližší starší mapa 1500, 50 → první mapa (117).
+    // Rok z klávesnice (B094): 1620 → nejbližší starší mapa 1600, 50 → mapa z roku 1, 120 → 117.
     const rokMapy = await page.evaluate(async () => {
       const zadej = async (r) => {
         const f = document.querySelector('#dejiny-panel .dejiny-rok');
@@ -1003,9 +1003,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await new Promise((ok) => setTimeout(ok, 300));
         return document.querySelector('#dejiny-panel [aria-checked="true"].dejiny-era')?.textContent;
       };
-      return [await zadej(1620), await zadej(50)];
+      return [await zadej(1620), await zadej(50), await zadej(120)];
     });
-    ocekavej(rokMapy[0] === '1500' && rokMapy[1] === '117', `mapy minulosti: rok z klávesnice (${rokMapy.join(', ')})`);
+    ocekavej(rokMapy[0] === '1600' && rokMapy[1] === '1' && rokMapy[2] === '117', `mapy minulosti: rok z klávesnice (${rokMapy.join(', ')})`);
     await cekejNaData(page, 'dejiny', 10, 30_000);
     // Dobová jména měst (I091): v roce 117 Vindobona (Vídeň), Londinium (Londýn)…
     const dobova = await page.evaluate(async () => {

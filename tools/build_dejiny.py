@@ -24,7 +24,7 @@ ZDROJ = ROOT / 'tools' / 'zdroje' / 'cliopatria' / 'cliopatria.geojson'
 WD_CACHE = ROOT / 'tools' / 'dejiny_wikidata.json'
 VYSTUP = ROOT / 'data' / 'dejiny'
 UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
-ROKY = [117, 800, 880, 1270, 1378, 1500, 1648, 1812, 1914, 1925, 1960, 1993]
+ROKY = [1, 117, 800, 880, 1000, 1212, 1270, 1378, 1453, 1500, 1600, 1648, 1750, 1812, 1848, 1900, 1914, 1925, 1960, 1993]
 TOLERANCE = 0.08
 BARVY = 7
 

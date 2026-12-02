@@ -1,9 +1,13 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=e9f6bf22';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=e9f6bf22';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=11d8cf17';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=11d8cf17';
 
 export const ERY = [
+  {
+    rok: 1, titul: 'Začátek letopočtu',
+    text: 'Od tohohle roku počítáme roky dodnes. V Římě vládl císař Augustus a v Číně dynastie Chan. Na našem území dřív žili Keltové – podle kmene Bójů se Čechám latinsky říká Bohemia – a teď sem přicházeli Germáni.',
+  },
   {
     rok: 117, titul: 'Římská říše',
     text: 'Za císaře Trajána byla Římská říše největší ve svých dějinách – od Británie až po Mezopotámii. Na našem území tehdy žili germánští Markomani a Kvádové.',
@@ -17,6 +21,14 @@ export const ERY = [
     text: 'Za knížete Svatopluka byla Velkomoravská říše nejmocnějším slovanským státem. Od roku 863 tu působili Konstantin (Cyril) a Metoděj, kteří přinesli slovanské písmo – hlaholici.',
   },
   {
+    rok: 1000, titul: 'Kolem roku 1000',
+    text: 'Čechám vládli Přemyslovci a Praha byla důležitým městem obchodu. Vikingové tehdy doplouvali až do Ameriky – Leif Eriksson ji objevil skoro 500 let před Kolumbem.',
+  },
+  {
+    rok: 1212, titul: 'Zlatá bula sicilská',
+    text: 'Roku 1212 potvrdil Fridrich II. Zlatou bulou sicilskou, že čeští panovníci budou dědičně králi. Českým králem byl Přemysl Otakar I.',
+  },
+  {
     rok: 1270, titul: 'Král železný a zlatý',
     text: 'Přemysl Otakar II. vládl kromě Čech a Moravy i Rakousku, Štýrsku, Korutanům a Kraňsku – jeho země sahaly až k Jadranu. Mongolové tehdy ovládali obrovské území od Číny až po východní Evropu.',
   },
@@ -25,16 +37,36 @@ export const ERY = [
     text: 'Karel IV. byl českým králem a římským císařem a Praha byla jeho sídelním městem. Založil tu univerzitu (1348) a Nové Město a začal stavět Karlův most. Zemřel v roce 1378.',
   },
   {
+    rok: 1453, titul: 'Knihtisk a pád Cařihradu',
+    text: 'Johannes Gutenberg v Mohuči tiskl první knihy pohyblivými písmeny. Roku 1453 dobyli Turci Konstantinopol (Cařihrad) a skončila Byzantská říše. Za mladého krále Ladislava Pohrobka spravoval Čechy Jiří z Poděbrad.',
+  },
+  {
     rok: 1500, titul: 'Objevné plavby',
     text: 'Kryštof Kolumbus doplul roku 1492 do Ameriky a Vasco da Gama roku 1498 do Indie. V Americe ještě vládly říše Inků a Aztéků. V Čechách vládl král Vladislav II. Jagellonský.',
+  },
+  {
+    rok: 1600, titul: 'Rudolf II.',
+    text: 'Císař Rudolf II. si vybral za sídlo Prahu. Na jeho dvoře pracovali astronomové Tycho Brahe a Johannes Kepler a vznikly tu sbírky vzácných obrazů a kuriozit.',
   },
   {
     rok: 1648, titul: 'Po třicetileté válce',
     text: 'Vestfálský mír ukončil třicetiletou válku (1618–1648), která začala v Praze. České země patřily habsburské monarchii. Evropské státy zakládaly kolonie v Americe, Africe i Asii.',
   },
   {
+    rok: 1750, titul: 'Marie Terezie',
+    text: 'Habsburským zemím vládla Marie Terezie, jediná žena na habsburském trůnu. Zavedla povinnou školní docházku (1774) – děti od 6 do 12 let musely chodit do školy. Prusko tehdy ovládlo skoro celé Slezsko.',
+  },
+  {
     rok: 1812, titul: 'Napoleon',
     text: 'Francouzský císař Napoleon ovládl většinu Evropy a roku 1812 táhl na Rusko. Roku 1805 vyhrál bitvu tří císařů u Slavkova u Brna. České země byly součástí Rakouského císařství.',
+  },
+  {
+    rok: 1848, titul: 'Jaro národů',
+    text: 'V Evropě vypukly revoluce – lidé chtěli víc svobody. V Rakouském císařství byla roku 1848 zrušena robota: sedláci už nemuseli zadarmo pracovat na panských polích.',
+  },
+  {
+    rok: 1900, titul: 'Kolem roku 1900',
+    text: 'Ulicemi Prahy jezdily elektrické tramvaje a objevovala se první auta. Naše země patřily do Rakouska-Uherska. Velkou část Afriky a Asie si rozdělily evropské koloniální říše.',
   },
   {
     rok: 1914, titul: 'Před první světovou válkou',
@@ -69,17 +101,27 @@ const EDO = ['Edo', 'Tokio', [139.753, 35.685]];
 const CARICYN = ['Caricyn', 'Volgograd', [44.516, 48.708]];
 const LENINGRAD = ['Leningrad', 'Petrohrad', [30.336, 59.934]];
 export const DOBOVA_MESTA = {
+  1: [['Roma', 'Řím', [12.496, 41.903]], ['Lutetia', 'Paříž', [2.349, 48.853]], ['Massilia', 'Marseille', [5.37, 43.297]], ['Athenae', 'Atény', [23.728, 37.984]],
+    ['Alexandria', 'Alexandrie', [29.919, 31.2]], ['Byzantium', 'Istanbul', [28.978, 41.008]], ['Carthago', 'Kartágo u Tunisu', [10.323, 36.853]],
+    ['Olisipo', 'Lisabon', [-9.139, 38.722]], ['Mogontiacum', 'Mohuč', [8.271, 49.993]]],
   117: [['Roma', 'Řím', [12.496, 41.903]], ['Londinium', 'Londýn', [-0.092, 51.514]], ['Lutetia', 'Paříž', [2.349, 48.853]], ['Vindobona', 'Vídeň', [16.372, 48.208]],
     ['Aquincum', 'Budapešť', [19.05, 47.56]], ['Colonia Agrippina', 'Kolín nad Rýnem', [6.958, 50.938]], ['Byzantium', 'Istanbul', [28.978, 41.008]],
     ['Carthago', 'Kartágo u Tunisu', [10.323, 36.853]], ['Alexandria', 'Alexandrie', [29.919, 31.2]], ['Massilia', 'Marseille', [5.37, 43.297]],
     ['Olisipo', 'Lisabon', [-9.139, 38.722]], ['Singidunum', 'Bělehrad', [20.457, 44.817]], ['Athenae', 'Atény', [23.728, 37.984]], ['Mogontiacum', 'Mohuč', [8.271, 49.993]]],
   800: [KONSTANTINOPOL],
   880: [KONSTANTINOPOL],
+  1000: [KONSTANTINOPOL],
+  1212: [KONSTANTINOPOL],
   1270: [KONSTANTINOPOL, KRALOVEC],
   1378: [KONSTANTINOPOL, KRALOVEC, TENOCHTITLAN],
+  1453: [KRALOVEC, PRESPURK, TENOCHTITLAN],
   1500: [CARIHRAD, KRALOVEC, PRESPURK, TENOCHTITLAN],
+  1600: [CARIHRAD, KRALOVEC, PRESPURK, EDO],
   1648: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, ['Nový Amsterdam', 'New York', [-74.012, 40.704]]],
+  1750: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, CARICYN],
   1812: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, CARICYN],
+  1848: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, EDO, CARICYN],
+  1900: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, SAIGON, CARICYN, LEOPOLDVILLE, SALISBURY],
   1914: [CARIHRAD, KRALOVEC, PRESPURK, KRISTIANIE, BATAVIE, SAIGON, CARICYN, LEOPOLDVILLE, SALISBURY],
   1925: [CARIHRAD, KRALOVEC, LENINGRAD, BATAVIE, SAIGON, LEOPOLDVILLE, SALISBURY],
   1960: [LENINGRAD, ['Stalingrad', 'Volgograd', [44.516, 48.708]], ['Karl-Marx-Stadt', 'Saská Kamenice', [12.921, 50.833]], ['Gottwaldov', 'Zlín', [17.667, 49.227]],
