@@ -2122,6 +2122,9 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .hry-sveta-text { margin: 6px 0; }
 .vlastni-hromadne { width: 100%; margin: 6px 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); color: inherit; font: inherit; }
 .vlastni-hromadne-blok summary { cursor: pointer; margin: 6px 0; }
+.skola-graf { margin: 8px 0; }
+.skola-graf figcaption { font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); margin-bottom: 4px; }
+.skola-graf svg { width: 100%; max-width: 360px; height: auto; display: block; }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

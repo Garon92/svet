@@ -4391,6 +4391,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { zapnuto, popisky, po };
       });
       ocekavej(meritko.zapnuto === 'true' && meritko.popisky.some((t) => /^18\d km$/.test(t)) && meritko.po === 'false', `škola: lekce Měřítko mapy (${JSON.stringify(meritko)})`);
+      // Lekce o podnebí (F005): u tropického pásu podnebný diagram Singapuru.
+      const grafLekce = await page.evaluate(async () => {
+        const sk = window.globus.skola;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        sk.otevri();
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Podnebné pásy a počasí/.test(b.textContent))?.click();
+        await cekej(200);
+        [...document.querySelectorAll('#skola button')].find((b) => /Další ▶/.test(b.textContent))?.click();
+        for (let i = 0; i < 40 && !document.querySelector('#skola .skola-graf svg'); i += 1) await cekej(100);
+        const r = { popisek: document.querySelector('#skola .skola-graf figcaption')?.textContent, svg: !!document.querySelector('#skola .skola-graf svg') };
+        sk.zavri();
+        return r;
+      });
+      ocekavej(/Singapur/.test(grafLekce.popisek || '') && grafLekce.svg, `škola: graf podnebí v lekci (${JSON.stringify(grafLekce)})`);
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Výpravy, kartičky vlajek, pracovní list.

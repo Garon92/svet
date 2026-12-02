@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=3c0778cf';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=3c0778cf';
-import { oslava, zvuk } from './efekty.js?v=3c0778cf';
+import { h, listovaniPrstem } from './dom.js?v=d9f5d91a';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=d9f5d91a';
+import { oslava, zvuk } from './efekty.js?v=d9f5d91a';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -18,7 +18,8 @@ const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa),
 // porovnej {stat, kam} – obrys státu ve skutečné velikosti přesunutý jinam (jde chytit a táhnout, F096),
-// pravek: miliony let – glóbus ukáže pevniny a dinosaury v tom období (F023), mereni: true – zapne pravítko (F003).
+// pravek: miliony let – glóbus ukáže pevniny a dinosaury v tom období (F023), mereni: true – zapne pravítko (F003),
+// graf: {mesto, stat} – podnebný diagram města (teploty a srážky po měsících, F005).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
 // Otázky z lekcí, které se nepovedly – Škola je nabídne k zopakování (nejvýš 30, po správné odpovědi zmizí).
 const KLIC_CHYBY = 'globus-lekce-chyby';
@@ -209,9 +210,9 @@ export const LEKCE = [
     id: 'podnebi', ikona: '🌦️', nazev: 'Podnebné pásy a počasí', trida: '5. třída',
     zastavky: [
       { nadpis: 'Počasí a podnebí', pohled: { center: [15.5, 49.8], zoom: 5.5 }, text: 'Počasí je to, jak je venku teď – prší, svítí, fouká. Podnebí je, jaké počasí bývá na místě obvykle, během mnoha let.' },
-      { nadpis: 'Tropický pás', pohled: { center: [-60, -3], zoom: 3 }, text: 'U rovníku je teplo celý rok a často prší. Rostou tu deštné pralesy, třeba v Amazonii.' },
-      { nadpis: 'Subtropy', pohled: { center: [15, 28], zoom: 3 }, text: 'Kolem obratníků je horko a sucho – leží tu pouště jako Sahara. U Středozemního moře jsou horká léta a mírné zimy.' },
-      { nadpis: 'Mírný pás', pohled: { center: [15.5, 49.8], zoom: 4 }, text: 'V mírném pásu leží Česko. Máme čtyři roční období – jaro, léto, podzim a zimu.' },
+      { nadpis: 'Tropický pás', pohled: { center: [-60, -3], zoom: 3 }, graf: { mesto: 'Singapur', stat: 'SGP' }, text: 'U rovníku je teplo celý rok a často prší. Rostou tu deštné pralesy, třeba v Amazonii.' },
+      { nadpis: 'Subtropy', pohled: { center: [15, 28], zoom: 3 }, graf: { mesto: 'Káhira', stat: 'EGY' }, text: 'Kolem obratníků je horko a sucho – leží tu pouště jako Sahara. U Středozemního moře jsou horká léta a mírné zimy.' },
+      { nadpis: 'Mírný pás', pohled: { center: [15.5, 49.8], zoom: 4 }, graf: { mesto: 'Praha', stat: 'CZE' }, text: 'V mírném pásu leží Česko. Máme čtyři roční období – jaro, léto, podzim a zimu.' },
       { nadpis: 'Studený pás', pohled: { center: [-40, 72], zoom: 2.6 }, text: 'U pólů je zima většinu roku. Grónsko a Antarktidu pokrývá silný led.' },
     ],
     otazky: [
@@ -1054,6 +1055,13 @@ export class Skola {
     }
   }
 
+  // Podnebný diagram města do zastávky (načte se, až dorazí data).
+  grafPodnebi({ mesto, stat }) {
+    const box = h('figure', { class: 'skola-graf' }, h('figcaption', {}, `🌡️ Podnebí: ${mesto} – červeně teplota, modře srážky po měsících`));
+    this.api.grafPodnebi?.(mesto, stat).then((svg) => { if (svg) box.append(svg); else box.remove(); }).catch(() => box.remove());
+    return box;
+  }
+
   ukazZastavku() {
     this.uklid();
     const l = this.lekce;
@@ -1085,6 +1093,7 @@ export class Skola {
       h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / (l.zastavky.length + 1)) * 100}%` })),
       h('h2', {}, z.nadpis, tlacitkoCti(() => this.panel?.querySelector('.vyprava-krok-text'), 'Přečíst zastávku', { uvod: z.nadpis })),
       h('p', { class: 'vyprava-krok-text' }, z.text),
+      z.graf ? this.grafPodnebi(z.graf) : null,
       h('div', { class: 'vyprava-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: this.krok === 0, onclick: () => { this.krok -= 1; this.ukazZastavku(); } }, '◀ Zpět'),
         h('button', {
@@ -1175,7 +1184,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=3c0778cf'), import('./rodice-zaklad.js?v=3c0778cf')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=d9f5d91a'), import('./rodice-zaklad.js?v=d9f5d91a')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
