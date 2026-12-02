@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=28ebf379';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=28ebf379';
+import { h, listovaniPrstem } from './dom.js?v=92ffd89f';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=92ffd89f';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -956,11 +956,35 @@ export class Vypravy {
       h('h2', {}, `${v.ikona} ${v.nazev} ✓`),
       h('p', { class: 'kviz-hvezdy' }, '🏁'),
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
-      h('div', { class: 'kviz-tlacitka' },
+      h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=28ebf379').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=92ffd89f').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
+    this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));
+  }
+
+  // Kvíz z výpravy (F038): „Ve kterém státě je zastávka …?“ – jen u výprav přes aspoň tři státy
+  // a bez zastávek, které název státu prozradí už v nadpisu („Finsko – Santa na polárním kruhu“).
+  async pridejKvizVypravy(v, misto) {
+    if (!misto || !this.api.statyBodu || !this.api.kviz) return;
+    const staty = await this.api.statyBodu(v.kroky.map((k) => k.bod)).catch(() => []);
+    if (!misto.isConnected) return; // mezitím odešel jinam
+    const bezDia = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const zastavky = v.kroky.map((k, i) => ({ k, s: staty[i] })).filter(({ k, s }) => s && !bezDia(k.nadpis).includes(bezDia(s.name).slice(0, 4)));
+    const ruzne = [...new Map(staty.filter(Boolean).map((s) => [s.id, s])).values()];
+    if (ruzne.length < 3 || zastavky.length < 3) return;
+    misto.prepend(h('button', {
+      type: 'button', class: 'tlacitko-start vyprava-kviz', onclick: () => {
+        const michej = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+        const otazky = michej(zastavky).slice(0, 8).map(({ k, s }) => {
+          const jine = michej(ruzne.filter((x) => x.id !== s.id)).slice(0, 3).map((x) => x.name);
+          return { q: `🧭 Ve kterém státě je zastávka „${k.nadpis}“?`, a: s.name, moznosti: michej([s.name, ...jine]), vysvetleni: `${k.nadpis} – ${s.name}.` };
+        });
+        this.zavri();
+        this.api.kviz(`🎯 Kvíz: ${v.nazev}`, otazky);
+      },
+    }, '🎯 Kvíz z výpravy'));
   }
 
   // Řeka se zvýrazní žlutě (stejně jako v kvízu) – v Česku podrobná, jinde ze světové vrstvy.

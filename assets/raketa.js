@@ -1,9 +1,9 @@
 // Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Marsu nebo Země a hráč motorem brzdí a stranou
 // míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Měsíc 1,6 m/s², Mars 3,7 m/s², Země 9,8 m/s²),
 // na Marsu fouká vítr a na Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
-import { h } from './dom.js?v=28ebf379';
-import { mluv } from './hlas.js?v=28ebf379';
-import { oslava, zvuk } from './efekty.js?v=28ebf379';
+import { h } from './dom.js?v=92ffd89f';
+import { mluv } from './hlas.js?v=92ffd89f';
+import { oslava, zvuk } from './efekty.js?v=92ffd89f';
 
 export const TELESA_RAKETY = {
   mesic: {

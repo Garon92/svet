@@ -314,6 +314,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 30_000 });
     // Zastávky v nových státech daly razítka do pasu (první výprava je Karel IV., v adventu Vánoce ve světě).
     await cekejNa(page, 'razítko z výpravy', (n) => Object.keys(JSON.parse(localStorage.getItem('globus-pas') || '{}').staty || {}).length > n, razitekPred, 20_000);
+    // Kvíz z výpravy: po dokončení výpravy přes víc států (Livingstone) se nabídne kvíz „Ve kterém státě je zastávka…?“.
+    const kvizVypravy = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const { VYPRAVY } = await import(`/assets/vypravy.js?v=${v}`);
+      const vp = window.globus.vypravy;
+      vp.otevri();
+      const l = VYPRAVY.find((x) => x.id === 'livingstone');
+      vp.start(l, l.kroky.length - 1);
+      vp.konec();
+      for (let i = 0; i < 60 && !document.querySelector('#vyprava .vyprava-kviz'); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+      const b = document.querySelector('#vyprava .vyprava-kviz');
+      if (!b) return { tlacitko: false };
+      b.click();
+      for (let i = 0; i < 40 && !document.querySelector('#kvizy3[open] .kvizy3-otazka'); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+      const d = document.getElementById('kvizy3');
+      const r = { tlacitko: true, otazka: d?.querySelector('.kvizy3-otazka')?.textContent || '', moznosti: d?.querySelectorAll('.kviz-moznost').length };
+      d?.close();
+      return r;
+    });
+    ocekavej(kvizVypravy.tlacitko && /Ve kterém státě je zastávka/.test(kvizVypravy.otazka) && kvizVypravy.moznosti === 4, `kvíz z výpravy (${JSON.stringify(kvizVypravy)})`);
     // Věděl jsi? u první zastávky v Česku (výprava Po stopách Karla IV.).
     await page.evaluate(async () => {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
