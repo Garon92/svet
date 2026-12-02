@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=415c1f63';
+import { dataUrl } from './styl.js?v=08d162ae';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.

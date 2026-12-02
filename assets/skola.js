@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=415c1f63';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=415c1f63';
-import { oslava, zvuk } from './efekty.js?v=415c1f63';
+import { h, listovaniPrstem } from './dom.js?v=08d162ae';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=08d162ae';
+import { oslava, zvuk } from './efekty.js?v=08d162ae';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -892,6 +892,16 @@ function nacti() {
   try { return JSON.parse(localStorage.getItem(KLIC) || '{}'); } catch { return {}; }
 }
 
+// Známka na konci lekce (F026) – jen když si ji rodič nebo dítě zapne („Známkovat jako ve škole“).
+const KLIC_ZNAMKY = 'globus-skola-znamky';
+export const znamkyZapnute = () => { try { return localStorage.getItem(KLIC_ZNAMKY) === '1'; } catch { return false; } };
+export const nastavZnamky = (zap) => { try { if (zap) localStorage.setItem(KLIC_ZNAMKY, '1'); else localStorage.removeItem(KLIC_ZNAMKY); } catch { /* soukromé okno */ } };
+export const NAZVY_ZNAMEK = { 1: 'výborně', 2: 'chvalitebně', 3: 'dobře', 4: 'dostatečně', 5: 'nedostatečně' };
+export function znamka(spravne, z) {
+  const p = z ? spravne / z : 0;
+  return p >= 0.9 ? 1 : p >= 0.75 ? 2 : p >= 0.5 ? 3 : p >= 0.3 ? 4 : 5;
+}
+
 // Pracovní list k lekci na tisk: co jsme se naučili, otázky k zaškrtnutí a místo na kreslení.
 export function htmlPracovnihoListu(l) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -1007,7 +1017,9 @@ export class Skola {
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
         h('span', { class: 'vyprava-text' },
           h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
-          h('small', {}, `${l.trida} · ${l.zastavky.length} zastávky a ${l.otazky.length} otázky`))))));
+          h('small', {}, `${l.trida} · ${l.zastavky.length} zastávky a ${l.otazky.length} otázky`))))),
+      h('label', { class: 'skola-znamky-volba' }, h('input', { type: 'checkbox', checked: znamkyZapnute(), onchange: (e) => nastavZnamky(e.target.checked) }),
+        ' Na konci lekce dát známku jako ve škole (1–5)'));
   }
 
   // Lekce podle id (z hledání): otevře Školu a rovnou lekci spustí.
@@ -1178,13 +1190,18 @@ export class Skola {
       h('h2', {}, `${l.ikona} ${l.nazev}`),
       h('p', { class: 'kviz-hvezdy', 'aria-label': `${hvezdy} ze 3 hvězd` }, '★'.repeat(hvezdy) + '☆'.repeat(3 - hvezdy)),
       h('p', {}, `${this.spravne} z ${z} správně. ${hvezdy === 3 ? 'Výborně, máš to celé!' : 'Zkus to klidně znovu na tři hvězdy.'}`),
+      znamkyZapnute() ? (() => {
+        const zn = znamka(this.spravne, z);
+        return h('p', { class: 'skola-znamka', 'aria-label': `Známka ${zn} – ${NAZVY_ZNAMEK[zn]}` }, h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)),
+          ` ${NAZVY_ZNAMEK[zn]}${zn >= 4 ? ' – zkus lekci projít ještě jednou' : ''}`);
+      })() : null,
       h('div', { class: 'kviz-tlacitka' },
         dalsiLekce ? h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start(dalsiLekce) }, `Další lekce: ${dalsiLekce.nazev}`) : null,
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=415c1f63'), import('./rodice-zaklad.js?v=415c1f63')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=08d162ae'), import('./rodice-zaklad.js?v=08d162ae')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

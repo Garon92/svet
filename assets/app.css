@@ -2133,6 +2133,10 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .zasuvka-dira { fill: #343a40; }
 .kvizy3-obrazek .zasuvka-obrazek { width: 120px; height: 120px; }
 .hlavni-poznamka { display: block; margin-top: 3px; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.35; }
+.skola-znamka { display: flex; align-items: center; gap: 10px; font-size: calc(16px * var(--pismo)); margin: 6px 0; }
+.skola-znamka-cislo { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #d6336c; color: #d6336c;
+  font: 700 26px Georgia, serif; background: rgba(255, 255, 255, 0.9); transform: rotate(-8deg); }
+.skola-znamky-volba { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

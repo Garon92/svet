@@ -4350,6 +4350,28 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { ulozeno: ulozeno.length, tlacitko: !!tl, stejna: otazka.startsWith(text), po: JSON.parse(localStorage.getItem('globus-lekce-chyby') || '[]').length };
       });
       ocekavej(chyba.ulozeno === 1 && chyba.tlacitko && chyba.stejna && chyba.po === 0, `škola: zopakovat chyby (${JSON.stringify(chyba)})`);
+      // Známka jako ve škole (F026): zapnout v seznamu lekcí, 3 ze 4 správně = 2 (chvalitebně); hranice známek; vypnout.
+      const znamky = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/skola.js?v=${v}`);
+        const sk = window.globus.skola;
+        sk.seznam();
+        const volba = document.querySelector('#skola .skola-znamky-volba input');
+        const bez = !volba.checked;
+        volba.click();
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Mapa a buzola/.test(b.textContent))?.click();
+        await new Promise((ok) => setTimeout(ok, 100));
+        sk.sada = sk.lekce.otazky.slice(0, 4);
+        sk.spravne = 3;
+        sk.konec();
+        const text = document.querySelector('#skola .skola-znamka')?.textContent || '';
+        sk.seznam();
+        document.querySelector('#skola .skola-znamky-volba input').click();
+        const hranice = [[5, 5], [4, 5], [3, 5], [2, 5], [1, 5], [0, 4]].map(([a, b]) => m.znamka(a, b)).join('');
+        return { bez, text, hranice, vypnuto: localStorage.getItem('globus-skola-znamky') };
+      });
+      ocekavej(znamky.bez && /^2 chvalitebně/.test(znamky.text) && znamky.hranice === '123455' && znamky.vypnuto === null, `škola: známka jako ve škole (${JSON.stringify(znamky)})`);
       // Lekce o skutečných velikostech (F096): třetí zastávka ukáže obrys Grónska přesunutý do Afriky, seznam ho uklidí.
       const velikosti = await page.evaluate(async () => {
         const sk = window.globus.skola;
