@@ -231,7 +231,7 @@ export function tiskniReferat(s, info) {
 // Omalovánka státu (E092): velký obrys k vybarvení. Bere se hlavní pevnina a ostrovy poblíž – zámořská území
 // (Francouzská Guyana, Réunion) se vynechají. Přes 180. poledník (Rusko, Fidži) se délky posunou, ať stát není rozpůlený.
 // hlavni = { nazev, bod: [délka, šířka] } – tečka hlavního města.
-export function svgObrysuStatu(geometry, { hlavni = null, sirka = 1000 } = {}) {
+export function svgObrysuStatu(geometry, { hlavni = null, sirka = 1000, hmatova = false } = {}) {
   const polygony = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
   if (!polygony.length) return '';
   // Bez Math.min(...pole) – obrys Ruska má desítky tisíc bodů a Safari tolik argumentů nevezme.
@@ -289,11 +289,12 @@ export function svgObrysuStatu(geometry, { hlavni = null, sirka = 1000 } = {}) {
     if (hx >= box[0] - 1 && hx <= box[2] + 1 && hy >= box[1] - 1 && hy <= box[3] + 1) {
       const [x, y] = bod([hx, hy]);
       const vlevo = x > W * 0.65;
-      mesto = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#111"/><text class="mesto" x="${(x + (vlevo ? -16 : 16)).toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="${vlevo ? 'end' : 'start'}">${esc(hlavni.nazev)}</text>`;
+      mesto = hmatova ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="#000"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#111"/><text class="mesto" x="${(x + (vlevo ? -16 : 16)).toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="${vlevo ? 'end' : 'start'}">${esc(hlavni.nazev)}</text>`;
     }
   }
   return `<svg class="obrys" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" data-rozsah="${box.map((x) => x.toFixed(1)).join(' ')}">`
-    + `<path d="${d}" fill="#fff" fill-rule="evenodd" stroke="#111" stroke-width="4" stroke-linejoin="round"/>${mesto}</svg>`;
+    + (hmatova ? `<path d="${d}" fill="none" fill-rule="evenodd" stroke="#000" stroke-width="12" stroke-linejoin="round"/>`
+      : `<path d="${d}" fill="#fff" fill-rule="evenodd" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`) + `${mesto}</svg>`;
 }
 export function htmlOmalovanky(s, geometry, hlavni = null) {
   const vlajka = s.iso2 ? `<img class="predloha" src="${esc(new URL(`data/vlajky/${s.iso2}.png`, location.href).href)}" alt="">` : '';
@@ -309,6 +310,19 @@ ${svgObrysuStatu(geometry, { hlavni })}
 <div class="spodek"><div><b>Vlajka k vybarvení</b><div class="vlajka-pole"></div>${vlajka ? `<small>Předloha: ${vlajka}</small>` : ''}</div>
 <div><b>Úkoly</b><ol><li>Vybarvi stát.</li>${hlavni ? `<li>Tečka je hlavní město ${esc(hlavni.nazev)} – obtáhni ji.</li>` : ''}<li>Nakresli do mapy zvíře nebo stavbu, která tam je.</li><li>Vybarvi vlajku podle předlohy.</li></ol></div></div>
 <p class="pata">Glóbus – atlas světa česky · obrys státu podle Natural Earth</p></body></html>`;
+}
+
+// Hmatová mapa (C096): obrys státu jen silnou černou čarou bez výplně a velká tečka hlavního města – pro tisk
+// na reliéfní (mikrokapslový) papír, ze kterého čáry vystoupí a dají se nahmatat. Nápisy jsou pro průvodce.
+export function htmlHmatoveMapy(s, geometry, hlavni = null) {
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Hmatová mapa – ${esc(s.name)}</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#8a8a8a}
+h1{font-size:34px;margin:0 0 4mm}.obrys{display:block;width:100%;height:auto;max-height:215mm;margin:0 auto 4mm}
+p{font-size:16px;margin:0 0 2mm}.pata{font-size:11px;margin-top:3mm}</style></head><body>
+<h1>${esc(s.name)}</h1>
+${svgObrysuStatu(geometry, { hlavni, hmatova: true })}
+<p>Čára je hranice státu${hlavni ? `, velká tečka je hlavní město ${esc(hlavni.nazev)}` : ''}.</p>
+<p class="pata">Tiskněte na reliéfní (mikrokapslový) papír a pak ho nahřejte – vystoupí jen černé čáry, šedý text zůstane rovný. Glóbus – atlas světa česky · obrys podle Natural Earth</p></body></html>`;
 }
 
 // Slepá mapa kraje (J056): obrys kraje s tečkou krajského města a úkoly k dokreslení (řeky, hory, města).

@@ -7380,7 +7380,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && (svg?.querySelector('path')?.getAttribute('d') || '').length > 2000
           && /Paříž/.test(svg?.querySelector('text')?.textContent || '') && r.length === 4 && r[2] - r[0] < 20 && !!d.querySelector('.vlajka-pole');
       }, null, 15_000);
-      await page.evaluate(() => { window.globus.posledniTiskOmalovanky.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Hmatová mapa (C096): stejný obrys bez výplně, čára 12, tečka města r=22 a v mapě žádný text.
+      await page.evaluate(() => { window.globus.posledniTiskOmalovanky.remove(); document.querySelector('#info .karta-hmatova').click(); });
+      await cekejNa(page, 'hmatová mapa k tisku', () => {
+        const svg = window.globus.posledniTiskHmatove?.contentDocument?.querySelector('svg.obrys');
+        const p = svg?.querySelector('path');
+        return p?.getAttribute('fill') === 'none' && p.getAttribute('stroke-width') === '12' && svg.querySelector('circle')?.getAttribute('r') === '22' && !svg.querySelector('text');
+      }, null, 15_000);
+      await page.evaluate(() => { window.globus.posledniTiskHmatove.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
       // Obrysy přes 180. poledník a ostrovní státy: Rusko celé, Fidži pohromadě, Indonésie i s Papuou.
       const obrysy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
