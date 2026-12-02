@@ -220,6 +220,89 @@ export function tiskniReferat(s, info) {
   return ram;
 }
 
+// Omalovánka státu (E092): velký obrys k vybarvení. Bere se hlavní pevnina a ostrovy poblíž – zámořská území
+// (Francouzská Guyana, Réunion) se vynechají. Přes 180. poledník (Rusko, Fidži) se délky posunou, ať stát není rozpůlený.
+// hlavni = { nazev, bod: [délka, šířka] } – tečka hlavního města.
+export function svgObrysuStatu(geometry, { hlavni = null, sirka = 1000 } = {}) {
+  const polygony = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+  if (!polygony.length) return '';
+  // Bez Math.min(...pole) – obrys Ruska má desítky tisíc bodů a Safari tolik argumentů nevezme.
+  const ramecek = (r) => r.reduce((a, [x, y]) => [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)], [Infinity, Infinity, -Infinity, -Infinity]);
+  const vse = polygony.map((p) => ramecek(p[0])).reduce((a, b) => [Math.min(a[0], b[0]), 0, Math.max(a[2], b[2]), 0]);
+  const pres = vse[2] - vse[0] > 180;
+  const posun = (b) => [pres && b[0] < 0 ? b[0] + 360 : b[0], b[1]];
+  const casti = polygony.map((p) => {
+    const kruhy = p.map((r) => r.map(posun));
+    const r0 = kruhy[0];
+    let s = 0;
+    for (let i = 0, j = r0.length - 1; i < r0.length; j = i, i += 1) s += (r0[j][0] + r0[i][0]) * (r0[j][1] - r0[i][1]);
+    return { kruhy, plocha: Math.abs(s) / 2, box: ramecek(r0) };
+  }).sort((a, b) => b.plocha - a.plocha);
+  // Největší kus a k němu všechno, co leží blíž než polovina jeho velikosti (aspoň 3°) – i řetězem ostrovů (Indonésie).
+  const prvni = casti[0];
+  const dosah = Math.max(3, 0.5 * Math.max(prvni.box[2] - prvni.box[0], prvni.box[3] - prvni.box[1]));
+  const vzdal = (a, b) => Math.hypot(Math.max(0, a[0] - b[2], b[0] - a[2]), Math.max(0, a[1] - b[3], b[1] - a[3]));
+  const vybrane = new Set([prvni]);
+  let box = [...prvni.box];
+  for (let zmena = true; zmena;) {
+    zmena = false;
+    for (const c of casti) {
+      if (vybrane.has(c) || vzdal(c.box, box) > dosah) continue;
+      vybrane.add(c);
+      box = [Math.min(box[0], c.box[0]), Math.min(box[1], c.box[1]), Math.max(box[2], c.box[2]), Math.max(box[3], c.box[3])];
+      zmena = true;
+    }
+  }
+  // Jednoduchá projekce: délky zkrácené kosinem střední šířky, ať stát není rozplácnutý.
+  const kos = Math.cos(((box[1] + box[3]) / 2) * Math.PI / 180);
+  const w = Math.max((box[2] - box[0]) * kos, 1e-6);
+  const v = Math.max(box[3] - box[1], 1e-6);
+  const okraj = 20;
+  const meritko = (sirka - 2 * okraj) / Math.max(w, v);
+  const W = Math.round(w * meritko + 2 * okraj);
+  const H = Math.round(v * meritko + 2 * okraj);
+  const bod = ([x, y]) => [okraj + (x - box[0]) * kos * meritko, okraj + (box[3] - y) * meritko];
+  let d = '';
+  for (const c of vybrane) {
+    for (const r of c.kruhy) {
+      let kus = '';
+      let posledni = '';
+      for (const b of r) {
+        const [x, y] = bod(b);
+        const t = `${x.toFixed(1)} ${y.toFixed(1)}`;
+        if (t !== posledni) { kus += `${kus ? 'L' : 'M'}${t}`; posledni = t; }
+      }
+      if (kus) d += `${kus}Z`;
+    }
+  }
+  let mesto = '';
+  if (hlavni?.bod) {
+    const [hx, hy] = posun(hlavni.bod);
+    if (hx >= box[0] - 1 && hx <= box[2] + 1 && hy >= box[1] - 1 && hy <= box[3] + 1) {
+      const [x, y] = bod([hx, hy]);
+      const vlevo = x > W * 0.65;
+      mesto = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="#111"/><text class="mesto" x="${(x + (vlevo ? -16 : 16)).toFixed(1)}" y="${(y + 10).toFixed(1)}" text-anchor="${vlevo ? 'end' : 'start'}">${esc(hlavni.nazev)}</text>`;
+    }
+  }
+  return `<svg class="obrys" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" data-rozsah="${box.map((x) => x.toFixed(1)).join(' ')}">`
+    + `<path d="${d}" fill="#fff" fill-rule="evenodd" stroke="#111" stroke-width="4" stroke-linejoin="round"/>${mesto}</svg>`;
+}
+export function htmlOmalovanky(s, geometry, hlavni = null) {
+  const vlajka = s.iso2 ? `<img class="predloha" src="${esc(new URL(`data/vlajky/${s.iso2}.png`, location.href).href)}" alt="">` : '';
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Omalovánka – ${esc(s.name)}</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:26px;margin:0 0 3mm}.obrys{display:block;width:100%;height:auto;max-height:165mm;margin:0 auto 5mm}
+.obrys .mesto{font:600 30px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:8px}
+.spodek{display:flex;gap:10mm;align-items:flex-start;font-size:15px}.vlajka-pole{width:60mm;height:40mm;border:2px solid #111;margin:2mm 0}
+.predloha{height:12mm;border:1px solid #999;vertical-align:middle}ol{margin:1mm 0 0;padding-left:5mm;line-height:1.7}
+.pata{font-size:11px;color:#777;margin-top:4mm}</style></head><body>
+<h1>🖍️ Vybarvi: ${esc(s.name)}</h1>
+${svgObrysuStatu(geometry, { hlavni })}
+<div class="spodek"><div><b>Vlajka k vybarvení</b><div class="vlajka-pole"></div>${vlajka ? `<small>Předloha: ${vlajka}</small>` : ''}</div>
+<div><b>Úkoly</b><ol><li>Vybarvi stát.</li>${hlavni ? `<li>Tečka je hlavní město ${esc(hlavni.nazev)} – obtáhni ji.</li>` : ''}<li>Nakresli do mapy zvíře nebo stavbu, která tam je.</li><li>Vybarvi vlajku podle předlohy.</li></ol></div></div>
+<p class="pata">Glóbus – atlas světa česky · obrys státu podle Natural Earth</p></body></html>`;
+}
+
 // Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
 export function htmlDeniku() {
   const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;

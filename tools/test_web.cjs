@@ -5244,6 +5244,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
       }, null, 15_000);
       await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Omalovánka státu (E092): obrys Francie bez zámořských území, tečka Paříže, prázdná vlajka.
+      await page.evaluate(() => window.globus.ukazStat?.('FRA'));
+      await page.waitForSelector('#info:not([hidden]) .karta-omalovanka', { timeout: 30_000 });
+      await page.evaluate(() => document.querySelector('#info .karta-omalovanka').click());
+      await cekejNa(page, 'omalovánka státu k tisku', () => {
+        const d = window.globus.posledniTiskOmalovanky?.contentDocument;
+        const svg = d?.querySelector('svg.obrys');
+        const r = (svg?.dataset.rozsah || '').split(' ').map(Number);
+        return /Francie/.test(d?.querySelector('h1')?.textContent || '') && (svg?.querySelector('path')?.getAttribute('d') || '').length > 2000
+          && /Paříž/.test(svg?.querySelector('text')?.textContent || '') && r.length === 4 && r[2] - r[0] < 20 && !!d.querySelector('.vlajka-pole');
+      }, null, 15_000);
+      await page.evaluate(() => { window.globus.posledniTiskOmalovanky.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Obrysy přes 180. poledník a ostrovní státy: Rusko celé, Fidži pohromadě, Indonésie i s Papuou.
+      const obrysy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const st = await (await fetch(`data/staty.json?v=${v}`)).json();
+        const rozsah = (id) => {
+          const svg = m.svgObrysuStatu(st.features.find((x) => x.properties.id === id).geometry);
+          const r = (svg.match(/data-rozsah="([^"]+)"/)?.[1] || '').split(' ').map(Number);
+          return { sirka: Math.round(r[2] - r[0]), nan: /NaN|Infinity/.test(svg) };
+        };
+        return { RUS: rozsah('RUS'), FJI: rozsah('FJI'), IDN: rozsah('IDN'), USA: rozsah('USA'), MCO: rozsah('MCO') };
+      });
+      ocekavej(obrysy.RUS.sirka > 150 && obrysy.FJI.sirka < 10 && obrysy.IDN.sirka > 35 && !Object.values(obrysy).some((x) => x.nan),
+        `obrysy států k vybarvení (${JSON.stringify(obrysy)})`);
       // Album vlajek: vlajka s příběhem (⭐) po klepnutí ukáže příběh.
       await page.evaluate(() => { const p = window.globus.pas; p.d.staty.NPL ||= 1; window.globus.akce.albumVlajek(); });
       await page.waitForSelector('dialog#album-vlajek[open] .album-pribehova', { timeout: 30_000 });
