@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=08a23f00';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=08a23f00';
-import { oslava, zvuk } from './efekty.js?v=08a23f00';
+import { h, listovaniPrstem } from './dom.js?v=bca30b6e';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=bca30b6e';
+import { oslava, zvuk } from './efekty.js?v=bca30b6e';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -363,6 +363,24 @@ export const LEKCE = [
       ['Ve kterých horách leží Sněžka?', 'v Krkonoších', 'na Šumavě', 'v Beskydech', 'v Jeseníkách'],
       ['Jak vysoká je Sněžka?', '1 603 m', '1 203 m', '2 003 m', '803 m'],
       ['Kde pramení Vltava?', 'na Šumavě', 'v Krkonoších', 'v Beskydech', 'v Krušných horách'],
+    ],
+  },
+  {
+    id: 'znacky', ikona: '🥾', nazev: 'Turistické značky', trida: '2.–4. třída',
+    zastavky: [
+      { nadpis: 'Značky v lese', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Česko má jednu z nejhustších sítí značených turistických cest na světě – přes 40 tisíc kilometrů. Značky malují dobrovolníci z Klubu českých turistů.' },
+      { nadpis: 'První značená cesta', pohled: { center: [14.41, 49.85], zoom: 11 }, text: 'První turistickou značku u nás namalovali v roce 1889 – vedla ze Štěchovic ke Svatojánským proudům na Vltavě.' },
+      { nadpis: 'Tři pruhy', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Turistická značka má tři pruhy: nahoře a dole bílý a uprostřed barevný – červený, modrý, zelený nebo žlutý. Bílé pruhy pomáhají, aby byla značka vidět i za šera.' },
+      { nadpis: 'Co znamenají barvy', pohled: { center: [15.62, 50.74], zoom: 10 }, text: 'Červená značí dlouhé a hřebenové cesty – třeba po hřebeni Krkonoš. Modrá vede k důležitým místům, zelená po okolí a žlutá jsou kratší spojky.' },
+      { nadpis: 'Rozcestník', pohled: { center: [15.74, 50.736], zoom: 13 }, text: 'Na rozcestí stojí rozcestník se žlutými směrovkami: na každé je cíl, barva cesty a kolik kilometrů je to tam pěšky.' },
+      { nadpis: 'Naučné stezky a lyžařské trasy', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Naučnou stezku poznáš podle šikmého zeleného pruhu na bílém čtverci – po cestě jsou tabule s vyprávěním. Lyžařské trasy se v zimě značí oranžově.' },
+    ],
+    otazky: [
+      ['Kolik pruhů má turistická značka?', 'tři', 'dva', 'čtyři', 'jeden'],
+      ['Jakou barvu mají horní a dolní pruh značky?', 'bílou', 'černou', 'červenou', 'žlutou'],
+      ['Která barva značí dlouhé a hřebenové cesty?', 'červená', 'žlutá', 'zelená', 'modrá'],
+      ['Co je na směrovce rozcestníku?', 'cíl a kolik kilometrů to je', 'jméno lesníka', 'předpověď počasí'],
+      ['Kdy u nás vznikla první značená cesta?', 'v roce 1889', 'v roce 1989', 'v roce 1789', 'v roce 1945'],
     ],
   },
   {

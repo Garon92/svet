@@ -1191,6 +1191,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           for (const id of z.staty || []) if (!info[id]) chyby.push(`lekce ${l.id}: neznámý stát ${id}`);
         }
       }
+      // Každý stát má české jméno, hlavní město (Nauru úřední nemá) a vlajku.
+      for (const [id, s] of Object.entries(info)) {
+        if (!s.stat) continue;
+        if (!s.name || s.name === id || /^[A-Z]{3}$/.test(s.name)) chyby.push(`stát ${id}: bez českého jména`);
+        if (!s.iso2) chyby.push(`stát ${id}: bez vlajky`);
+        if (!s.mesta?.[0] && id !== 'NRU') chyby.push(`stát ${id}: bez hlavního města`);
+      }
       for (const vy of VYPRAVY) {
         for (const k of vy.kroky) {
           const [x, y] = k.bod || [];
