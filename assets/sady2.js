@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=8aad35f8';
-import { ROZHLEDNY } from './rozhledny-data.js?v=8aad35f8';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=423fa2b1';
+import { ROZHLEDNY } from './rozhledny-data.js?v=423fa2b1';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -557,6 +557,45 @@ export const SADY2 = {
     ],
   },
   // ---- H024: Stromy roku – vítězové ankety Strom roku (2000–2026; souřadnice z tabulky v článku Strom roku na Wikipedii)
+  // ---- G048: rostliny světa – kde rostou nebo odkud pocházejí (baobab, sekvoje, raflézie…)
+  rostliny: {
+    nazev: 'Rostliny světa', ikona: '🌱', barva: '#8ce99a', nadtitul: 'Rostlina světa',
+    body: [
+      ['Baobab', [44.42, -20.25], '🌳', 'Baobab má tlustý kmen, ve kterém si ukládá vodu na období sucha. Na Madagaskaru roste šest druhů baobabů, které jinde na světě nejsou – u města Morondava stojí slavná Alej baobabů.', 'Baobab', 'Madagaskar · baobab'],
+      ['Sekvojovec obrovský', [-118.75, 36.58], '🌲', 'Nejmohutnější strom na Zemi. Sekvojovec Generál Sherman v Kalifornii je vysoký skoro 84 metrů a jeho kmen má dole obvod přes 30 metrů.', 'Sekvojovec obrovský', 'USA · sekvojovec'],
+      ['Sekvoje vždyzelená', [-124.0, 41.3], '🌲', 'Nejvyšší strom světa: sekvoje Hyperion v Kalifornii měří přes 115 metrů – skoro jako dvě Petřínské rozhledny postavené na sebe.', 'Sekvoje vždyzelená', 'USA · sekvoje'],
+      ['Saguaro', [-111.0, 32.3], '🌵', 'Obří kaktus ze Sonorské pouště roste až 12 metrů vysoko a žije přes 150 let. Postranní „ruce“ mu začnou růst až po padesáti letech i později.', 'Saguaro', 'USA · saguaro'],
+      ['Bambus', [103.5, 30.8], '🎋', 'Některé bambusy vyrostou skoro o metr za jediný den – rostou nejrychleji ze všech rostlin. V horách Číny se jím živí panda velká.', 'Bambus', 'Čína · bambus'],
+      ['Kukuřice', [-100.0, 18.3], '🌽', 'Kukuřici vyšlechtili lidé v jižním Mexiku asi před 9 000 lety z divoké trávy teosinte. Dnes jí nejvíc vypěstují Spojené státy.', 'Kukuřice setá', 'Mexiko · kukuřice'],
+      ['Brambory', [-69.8, -15.8], '🥔', 'Brambory pocházejí z And – u jezera Titicaca je lidé pěstovali už před 7 000 lety. Do Evropy je přivezli Španělé.', 'Lilek brambor', 'Peru · brambory'],
+      ['Ananas', [-57.0, -22.0], '🍍', 'Ananas pochází z Jižní Ameriky. Rostlina má najednou jen jeden plod a ten dozrává skoro dva roky.', 'Ananasovník chocholatý', 'Jižní Amerika · ananas'],
+      ['Kokosová palma', [122.0, 12.0], '🥥', 'Kokosový ořech umí plavat po moři a vyklíčit na jiném ostrově. Nejvíc kokosů sklidí Indonésie, Filipíny a Indie.', 'Kokosovník ořechoplodý', 'Filipíny · kokosovník'],
+      ['Datlovník', [25.5, 29.2], '🌴', 'Datlové palmy rostou v oázách uprostřed pouště, kde mají kořeny u podzemní vody. Nejvíc datlí na světě sklidí Egypt.', 'Datlovník pravý', 'Egypt · datlovník'],
+      ['Kaučukovník', [-60.0, -3.1], '🌳', 'Z mízy kaučukovníku se dělá přírodní guma – kaučuk na pneumatiky, gumičky a holínky. Pochází z Amazonie, ale nejvíc ho dnes vypěstuje Thajsko.', 'Kaučukovník brazilský', 'Brazílie · kaučukovník'],
+      ['Viktorie královská', [-59.9, -3.25], '🌿', 'Leknín z Amazonie má kulaté listy široké až 3 metry – tak pevné, že unesou i malé dítě. Květ se otevírá v noci: první noc je bílý, druhou růžový.', 'Viktorie královská', 'Brazílie · viktorie'],
+      ['Raflézie', [101.5, -3.5], '🌺', 'Největší květ na světě – měří skoro metr a páchne jako zkažené maso, aby přilákal mouchy. Roste v pralesích na Sumatře a nemá žádné listy.', 'Raflézie Arnoldova', 'Indonésie · raflézie'],
+      ['Welwitschie', [15.0, -23.0], '🌿', 'Podivná rostlina z pouště Namib má celý život jen dva listy, které pořád rostou a trhají se. Nejstarší welwitschie jsou staré přes tisíc let.', 'Welwitschie podivná', 'Namibie · welwitschie'],
+      ['Dračinec ze Sokotry', [54.0, 12.5], '🌳', 'Strom ve tvaru deštníku roste jen na ostrově Sokotra. Když se do kůry řízne, teče z ní červená pryskyřice – říká se jí dračí krev.', 'Dračinec rumělkový', 'Jemen · dračinec'],
+      ['Cedr libanonský', [36.05, 34.25], '🌲', 'Mohutný cedr je na vlajce Libanonu. Z cedrového dřeva stavěli lodě už staří Féničané a Egypťané.', 'Cedr libanonský', 'Libanon · cedr'],
+      ['Javor cukrový', [-71.5, 46.5], '🍁', 'Z mízy javoru cukrového se vaří javorový sirup – asi 70 % sirupu na světě pochází z kanadského Québecu. Javorový list je na vlajce Kanady.', 'Javor cukrový', 'Kanada · javor'],
+      ['Blahovičník (eukalyptus)', [146.5, -36.5], '🐨', 'Listy blahovičníků jedí koaly – nic jiného skoro nejedí. Blahovičníkům se říká eukalypty a rostou hlavně v Austrálii.', 'Blahovičník', 'Austrálie · blahovičník'],
+      ['Lotos', [78.0, 22.5], '🌸', 'Lotos je národní květina Indie. Vyrůstá z bahna, ale jeho listy zůstávají čisté – voda z nich steče a odnese s sebou i špínu.', 'Lotos ořechonosný', 'Indie · lotos'],
+      ['Tulipán', [4.55, 52.27], '🌷', 'Tulipány pocházejí z hor ve Střední Asii a do Evropy se dostaly přes Turecko. Dnes je nejvíc pěstuje Nizozemsko – na jaře jsou tam celá pole barevná.', 'Tulipán', 'Nizozemsko · tulipán'],
+      ['Bavlník', [71.5, 22.5], '👕', 'Z chmýří, které obaluje semínka bavlníku, se dělá bavlna na trička a džíny. Nejvíc bavlny sklidí Indie a Čína.', 'Bavlník', 'Indie · bavlník'],
+      ['Sója', [-56.0, -13.0], '🌱', 'Ze sóji je tofu, sójové mléko i sójová omáčka – a hlavně krmivo pro zvířata. Nejvíc sóji vypěstuje Brazílie.', 'Sója luštinatá', 'Brazílie · sója'],
+      ['Pepř', [76.3, 10.0], '🌿', 'Pepř pochází z Indie. Kvůli koření jako pepř a skořice kdysi mořeplavci hledali námořní cestu do Indie – a Kolumbus cestou připlul do Ameriky.', 'Pepřovník černý', 'Indie · pepř'],
+      ['Skořice', [80.6, 7.0], '🌳', 'Skořice je kůra skořicovníku – když schne, sama se stočí do trubiček. Pravá skořice pochází ze Srí Lanky.', 'Skořicovník pravý', 'Srí Lanka · skořice'],
+      ['Mangovník', [80.9, 26.8], '🥭', 'Mango je národní ovoce Indie, kde se pěstuje už přes 4 000 let. Indie sklidí nejvíc mang na světě.', 'Mangovník indický', 'Indie · mango'],
+      ['Mucholapka', [-78.0, 34.3], '🌱', 'Masožravá rostlina, která divoce roste jen v Severní a Jižní Karolíně v USA. Když se hmyz dvakrát dotkne chloupků v pasti, past zaklapne.', 'Mucholapka podivná', 'USA · mucholapka'],
+      ['Jinan', [107.6, 29.2], '🍂', 'Jinan dvoulaločný je „živoucí fosilie“ – podobné stromy rostly už v době dinosaurů. Na podzim mají jeho listy barvu zlatých vějířů.', 'Jinan dvoulaločný', 'Čína · jinan'],
+      ['Borovice dlouhověká', [-118.17, 37.38], '🌲', 'Nejstarší stromy na světě: borovice Metuzalém v Kalifornii je stará přes 4 800 let – vyklíčila dřív, než se v Egyptě začaly stavět pyramidy.', 'Borovice dlouhověká', 'USA · borovice'],
+      ['Lípa', [15.5, 49.8], '🌳', 'Lípa je národní strom Čechů. Kvete v červnu a voní tak sladce, že k ní létají včely ze široka daleka.', 'Lípa (rod)', 'Česko · lípa'],
+      ['Protěž alpská', [8.0, 46.5], '🌼', 'Protěž roste vysoko v Alpách mezi skalami. Její bílé květy jsou pokryté chloupky, které je chrání před zimou i silným sluncem.', 'Plesnivec alpský', 'Švýcarsko · protěž'],
+      ['Slunečnice', [33.0, 48.5], '🌻', 'Mladá slunečnice otáčí hlavu za sluncem, rozkvetlá už se dívá jen na východ. Ze semínek je olej – nejvíc slunečnic sklidí Ukrajina a Rusko.', 'Slunečnice roční', 'Ukrajina · slunečnice'],
+      ['Sakura', [139.7, 35.7], '🌸', 'Když na jaře rozkvetou sakury (japonské třešně), lidé v Japonsku chodí na pikniky pod rozkvetlé stromy. Říká se tomu hanami.', 'Hanami', 'Japonsko · sakura'],
+      ['Cukrová třtina', [-48.0, -21.0], '🎋', 'Z cukrové třtiny je většina cukru na světě. Třtina je obří tráva vysoká až 6 metrů – nejvíc jí vypěstuje Brazílie.', 'Cukrová třtina', 'Brazílie · cukrová třtina'],
+    ],
+  },
   stromy: {
     nazev: 'Stromy roku', ikona: '🌳', barva: '#69db7c', nadtitul: 'Strom roku',
     body: [
