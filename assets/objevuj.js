@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=65d7ff42';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=65d7ff42';
+import { h } from './dom.js?v=cffe974e';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=cffe974e';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -325,6 +325,18 @@ function prepniOblibenou(klic) {
 // Dlaždice, které bez internetu nefungují (živá data, rádia, fotky z Wikimedia) – offline se ztlumí a řeknou proč (A009, E080).
 const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
 
+// Doporučení (E079): dlaždice ze stejných skupin jako oblíbené a naposledy otevřené, které tam ještě nejsou.
+// Pořadí se mění jednou za den (podle data) – při každém otevření Objevuj se tedy nepřehází.
+function doporuceni(api, oblibene, nedavne, kolik = 4) {
+  const znam = new Set([...oblibene, ...nedavne].map((p) => p[3]));
+  if (!znam.size) return [];
+  const den = Math.floor(Date.now() / 864e5);
+  const poradi = (klic) => [...klic].reduce((a, z) => (Math.imul(a, 31) + z.charCodeAt(0)) >>> 0, den * 7919 >>> 0);
+  const kandidati = new Map(OBJEVUJ.filter((s) => s.polozky.some((p) => znam.has(p[3])))
+    .flatMap((s) => s.polozky).filter((p) => !znam.has(p[3]) && api.akce[p[3]]).map((p) => [p[3], p]));
+  return [...kandidati.values()].sort((a, b) => poradi(a[3]) - poradi(b[3])).slice(0, kolik);
+}
+
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
   const dlazdice = ([ikona, nazev, popis, klic]) => {
@@ -355,8 +367,10 @@ export function vykresliObjevuj(el, api) {
   };
   const nedavne = posledni().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
   const oblibene = oblibeneDlazdice().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
+  const tipy = doporuceni(api, oblibene, nedavne);
   const sekce = [...(oblibene.length ? [{ nazev: '⭐ Moje oblíbené', polozky: oblibene, nedavne: true }] : []),
-    ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []), ...OBJEVUJ];
+    ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []),
+    ...(tipy.length ? [{ nazev: '✨ Mohlo by tě bavit', polozky: tipy, nedavne: true }] : []), ...OBJEVUJ];
   const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null },
     h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
     h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));

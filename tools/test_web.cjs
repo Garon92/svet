@@ -1507,6 +1507,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await new Promise((r) => setTimeout(r, 200));
         const d = document.getElementById('objevuj');
         const v = { naposledy: d.querySelector('section[data-nedavne="1"] h3')?.textContent || '' };
+        const sekceTipu = [...d.querySelectorAll('section[data-nedavne="1"]')].find((s) => /Mohlo by tě bavit/.test(s.querySelector('h3')?.textContent || ''));
+        const naposledyNazvy = [...(d.querySelector('section[data-nedavne="1"]')?.querySelectorAll('.objevuj-dlazdice strong') || [])].map((x) => x.textContent);
+        v.tipy = sekceTipu ? [...sekceTipu.querySelectorAll('.objevuj-dlazdice strong')].map((x) => x.textContent) : [];
+        v.tipyNove = v.tipy.every((t) => !naposledyNazvy.includes(t));
         const tile = [...d.querySelectorAll('section:not([data-nedavne]) .objevuj-dlazdice')].find((b) => /Jezera světa/.test(b.textContent));
         v.napoveda = tile?.querySelector('small')?.textContent;
         const hledat = d.querySelector('.objevuj-hledat');
@@ -1532,7 +1536,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(/Naposledy/.test(obj.naposledy) && /vypneš/.test(obj.napoveda || '') && obj.viditelne.some((n) => /sop/i.test(n)) && obj.viditelne.length < 10
-        && obj.nic && obj.vypnuto && obj.oblibene && obj.odebrano, `Objevuj: Naposledy, hledání, oblíbené a vypnutí vrstvy (${JSON.stringify(obj)})`);
+        && obj.nic && obj.vypnuto && obj.oblibene && obj.odebrano && obj.tipy.length >= 1 && obj.tipy.length <= 4 && obj.tipyNove,
+        `Objevuj: Naposledy, tipy „Mohlo by tě bavit“, hledání, oblíbené a vypnutí vrstvy (${JSON.stringify(obj)})`);
       // Vrstvy: „Vypnout vše“ = čistý glóbus, „Výchozí vrstvy“ vrátí hranice a názvy.
       const vse = await page.evaluate(async () => {
         const m = window.globus.map;
