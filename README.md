@@ -540,6 +540,23 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Drobnosti:** ikonka dnešní fáze Měsíce v hlavičce, vlastní 🔊 u odstavců karty státu, tečky měst podle počtu
   obyvatel, známka i na konci rychlých kvízů (když ji rodič ve Škole zapne), ve Stroji času tlačítka o hodinu a o den
   a v Mapách minulosti políčko „Napiš rok“.
+- **Hry a kvízy:** Dinosauří expedice (najdi, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka),
+  rychlé kvízy Dinosauři (období a naleziště), Komu patřilo území? (z Map minulosti), Polokoule a rovník (lehký
+  začátek souřadnic) a Poznáš planetu podle povrchu?; v hlavním kvízu po správné odpovědi i vlajka státu.
+- **Souboj o mapu:** na konci graf, kolik území kdo měl po každém kole, „Co ses dnes dozvěděl/a“ a „Dřív to nešlo,
+  dnes už ano“; s volbou Barvy pro barvoslepé má každé obsazené území i postavičku hráče.
+- **Cesta snů:** v kartě státu „✈️ Do cesty snů“ – cesta přes až 8 států nakreslená obloukem s kilometry a dobou letu.
+- **Objevuj:** sekce „✨ Mohlo by tě bavit“ se čtyřmi tipy podle oblíbených a nedávných dlaždic a nová vrstva Panovníci
+  Česka (14 míst od Velké Moravy po prvního prezidenta).
+- **Vesmír:** Báje o souhvězdích (osm řeckých příběhů i s tím, kdy je souhvězdí vidět) a Jak velké jsou rakety (Starship,
+  Saturn V, SLS, Falcon 9, raketoplán, Sojuz a Vostok vedle Petřínské rozhledny a Sochy Svobody).
+- **Mapy minulosti:** města se jménem z té doby – Vindobona (Vídeň), Cařihrad (Istanbul), Prešpurk (Bratislava),
+  Nový Amsterdam (New York), Gottwaldov (Zlín)…
+- **Na papír:** plakát Sluneční soustava, časová osa dějin Česka (31 událostí), mapa Evropy s názvy jedním klepnutím;
+  pracovní listy k lekcím a výpravám mají QR kód (otevře lekci nebo výpravu na tabletu), jméno z profilu a datum.
+- **Pro rodiče:** přehled posledních 30 dní jako tabulka CSV (se středníky pro český Excel) a diplom za 30 dní k tisku.
+- **Drobnosti:** ostřejší fotky na iPadu, v Pravěké Zemi názvy období u tlačítek, fakta k prosinci 2026 (Sagrada
+  Família 172,5 m, první komáři na Islandu).
 
 ## Mapy ke stažení
 
