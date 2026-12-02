@@ -7708,7 +7708,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const t = document.querySelector('#info:not([hidden]) .reka-cesko')?.textContent || '';
         return /Jihočeský kraj/.test(t) && /Praha/.test(t) && /Otava/.test(t) && /Berounka/.test(t) && /Severního moře/.test(t);
       }, null, 30_000);
+      // Kudy teče řeka (G030): tečka projede Vltavu od pramene na Šumavě (jih) k ústí do Labe u Mělníka (sever).
+      await page.evaluate(() => document.querySelector('#info .reka-tok').click());
+      await cekejNa(page, 'tok Vltavy od pramene k ústí', () => {
+        const d = window.globus.tokReky;
+        return d?.hotovo === 'ústí' && d.pramen[1] < 49.2 && d.usti[1] > 50.2 && d.body > 30;
+      }, null, 30_000);
       await page.keyboard.press('Escape');
+      ocekavej(await page.evaluate(() => window.globus.tokReky?.smazano === true), 'tok řeky zmizí se zavřením karty');
       // Úmoří: řeky podle moře (Labe → Severní, Odra → Baltské, Morava → Černé) a Klepáč.
       await page.evaluate(() => window.globus.akce.umori());
       await cekejNaData(page, 'cz-reky', 50);
