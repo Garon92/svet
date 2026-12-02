@@ -5530,6 +5530,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet, neznamy, zavreno, nadpis };
       });
       ocekavej(narozeniny.pocet >= 20 && !narozeniny.neznamy.length && narozeniny.zavreno && /Narozeniny ve světě/.test(narozeniny.nadpis || ''), `narozeniny ve světě (${JSON.stringify(narozeniny)})`);
+      // Tance světa a Tradiční oblečení (G067, G068): okno karet – všechny státy známé, 🌍 přeletí na stát a okno zavře.
+      for (const [akce, okno, data, aspon] of [['tanceSveta', 'tance-sveta', 'TANCE_SVETA', 20], ['obleceniSveta', 'obleceni-sveta', 'OBLECENI_SVETA', 20]]) {
+        const karty = await page.evaluate(async ([a, o, d]) => {
+          const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+          const m = await import(`/assets/hrysveta.js?v=${v}`);
+          const info = window.globus.kviz.api.info();
+          const neznamy = m[d].filter(([id]) => !info[id]).map(([id]) => id);
+          window.globus.akce[a]();
+          for (let i = 0; i < 40 && !document.querySelector(`dialog#${o}[open] .hry-sveta-hra`); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+          const pocet = document.querySelectorAll(`#${o} .hry-sveta-hra`).length;
+          document.querySelector(`#${o} .hry-sveta-hra[data-stat="CZE"] .tlacitko-sekundarni`)?.click();
+          const zavreno = !document.getElementById(o).open;
+          document.querySelector('#info .info-ovladani .zavrit')?.click();
+          return { pocet, neznamy, zavreno };
+        }, [akce, okno, data]);
+        ocekavej(karty.pocet >= aspon && !karty.neznamy.length && karty.zavreno, `${okno} (${JSON.stringify(karty)})`);
+      }
       // Česko a svět v noci (H097, I013): podklad Noc se světly měst a hláška; zpátky přepne volba podkladu ve Vrstvách.
       const nocniPohled = await page.evaluate(() => {
         const puvodni = document.querySelector('input[name="podklad"]:checked')?.value;

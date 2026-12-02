@@ -1,7 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
-// A jak se slaví narozeniny ve světě (E066) – obojí ve stejném okně s kartami.
-import { h } from './dom.js?v=1cb0544d';
-import { tlacitkoCti } from './hlas.js?v=1cb0544d';
+// A jak se slaví narozeniny (E066), tance (G067) a tradiční oblečení (G068) – vše ve stejném okně s kartami.
+import { h } from './dom.js?v=596b2117';
+import { tlacitkoCti } from './hlas.js?v=596b2117';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [
@@ -61,7 +61,55 @@ export const NAROZENINY_SVETA = [
   ['GBR', 'Mince v dortu', '🪙', 'V Británii se dřív do narozeninového dortu zapékaly drobnosti. Kdo našel minci, toho prý čekalo bohatství.'],
 ];
 
-// Okno s kartami ze světa (hry, narozeniny): polozky = [stát, název, ikona, text]; 🌍 přeletí na stát a okno zavře.
+// Tance světa (G067) – [stát, tanec, ikona, popis]
+export const TANCE_SVETA = [
+  ['CZE', 'Polka', '💃', 'Rychlý veselý tanec ve dvojicích, který vznikl v Čechách kolem roku 1830. Odtud se rozšířil do celého světa.'],
+  ['AUT', 'Valčík', '🎼', 'Tanec ve dvojici, kdy se tanečníci točí dokola v rytmu raz-dva-tři. Nejslavnější valčíky složil Johann Strauss ve Vídni.'],
+  ['ESP', 'Flamenco', '💃', 'Vášnivý tanec z Andalusie na jihu Španělska. Tanečnice dupe podpatky do rytmu kytary a tleskání.'],
+  ['ARG', 'Tango', '🕺', 'Tanec ve dvojici z Buenos Aires. Tanečníci se drží blízko u sebe a dělají dlouhé elegantní kroky.'],
+  ['BRA', 'Samba', '🥁', 'Rychlý tanec z Brazílie, který patří ke karnevalu v Riu de Janeiru – s bubny, peřím a třpytivými kostýmy.'],
+  ['NZL', 'Haka', '🙌', 'Tanec Maorů s dupáním, pleskáním a výraznými grimasami. Před zápasem ho předvádějí ragbisté Nového Zélandu.'],
+  ['IRL', 'Irský step', '👞', 'Tanečníci mají ruce podél těla a nohama vyťukávají rychlý rytmus. Proslavila ho show Riverdance.'],
+  ['USA', 'Hula', '🌺', 'Tradiční tanec z Havaje. Pohyby rukou a boků vyprávějí příběhy o moři, ostrovech a předcích.'],
+  ['IND', 'Kathak', '🔔', 'Klasický indický tanec s rychlými otočkami. Tanečníci mají na kotnících spoustu zvonečků, které cinkají při každém kroku.'],
+  ['CUB', 'Salsa', '🎺', 'Rytmický tanec ve dvojici, který vyrostl z kubánské hudby. Tančí se na trubky, bubínky a klavír.'],
+  ['HUN', 'Čardáš', '🎻', 'Maďarský tanec, který začíná pomalu a pak se zrychluje, až se tanečníci točí jako vítr.'],
+  ['GRC', 'Sirtaki', '🫒', 'Tanec v řadě, při kterém se tanečníci drží kolem ramen. Vymysleli ho pro film Řek Zorba v roce 1964.'],
+  ['ITA', 'Tarantella', '🪘', 'Rychlý tanec z jihu Itálie s tamburínou. Podle legendy se jím léčilo kousnutí pavouka tarantule.'],
+  ['FRA', 'Kankán', '🦵', 'Divoký tanec z Paříže s vysokým kopáním nohou a vlnícími se sukněmi. Proslavil ho kabaret Moulin Rouge.'],
+  ['CHN', 'Lví tanec', '🦁', 'Dva tanečníci v kostýmu lva skáčou a třesou hřívou za zvuku bubnů. Tančí se o čínském Novém roce pro štěstí.'],
+  ['IDN', 'Kecak', '🔥', 'Tanec z ostrova Bali: desítky mužů sedí v kruhu a místo hudby rytmicky volají „čak-čak-čak“.'],
+  ['ZAF', 'Gumboot', '🥾', 'Tanec v gumových holínkách. Vymysleli ho horníci v Jižní Africe, kteří si dupáním a pleskáním posílali zprávy.'],
+  ['UKR', 'Hopak', '🕺', 'Kozácký tanec s vysokými skoky. Tanečníci se v podřepu střídavě vymršťují nohama – to chce hodně síly.'],
+  ['ROU', 'Hora', '⭕', 'Kruhový tanec, při kterém se všichni drží za ruce a točí se dokola. Tančí se na svatbách a oslavách.'],
+  ['MEX', 'Jarabe tapatío', '👒', 'Mexický „tanec se sombrerem“. Na konci tanečník položí sombrero na zem a tanečnice tančí kolem něj.'],
+  ['JPN', 'Bon odori', '🏮', 'Letní tanec v kruhu pod lampiony. Japonci jím o svátku Obon vítají duše předků.'],
+];
+// Tradiční oblečení (G068) – [stát, oděv, ikona, popis]
+export const OBLECENI_SVETA = [
+  ['CZE', 'Kroj', '👗', 'Sváteční oblečení podle kraje. Nejbarevnější jsou kroje z Moravy – vyšívané sukně, pentle a čepce.'],
+  ['JPN', 'Kimono', '👘', 'Dlouhý hedvábný oděv s širokými rukávy, který se převazuje širokým pásem obi. Nosí se na svátky a svatby.'],
+  ['IND', 'Sárí', '🥻', 'Dlouhý pruh látky – až osm metrů –, který si ženy omotají kolem těla a přehodí přes rameno.'],
+  ['GBR', 'Kilt', '🧵', 'Skotská sukně z kostkované látky. Každý skotský rod (klan) má své vlastní kostky a barvy.'],
+  ['KOR', 'Hanbok', '🎎', 'Korejský oděv s krátkým kabátkem a širokou barevnou sukní. Oblékají ho děti i dospělí o svátcích.'],
+  ['MEX', 'Sombrero', '👒', 'Klobouk s obrovskou krempou, který chrání před ostrým sluncem. Nosí ho i hudebníci mariachi.'],
+  ['PER', 'Pončo', '🦙', 'Teplý přehoz s dírou na hlavu, utkaný z vlny lam a alpak. Vysoko v Andách bývá zima i v létě.'],
+  ['GHA', 'Kente', '🧶', 'Pestrobarevná látka tkaná z úzkých pruhů. Každá barva i vzor má svůj význam – zlatá znamená bohatství.'],
+  ['KEN', 'Šuka Masajů', '🔴', 'Masajové nosí jasně červené přehozy a spoustu korálkových náhrdelníků. Červená je v savaně vidět zdaleka.'],
+  ['NOR', 'Gákti', '🦌', 'Barevný kabátec Sámů z dalekého severu. Podle vzoru a barev se pozná, odkud jeho majitel pochází.'],
+  ['UKR', 'Vyšyvanka', '🌻', 'Bílá košile s vyšívanými vzory. Každý kraj Ukrajiny má své barvy a ornamenty.'],
+  ['DEU', 'Dirndl a kožené kalhoty', '🥨', 'V Bavorsku a v Rakousku se o slavnostech nosí šaty dirndl a krátké kožené kalhoty.'],
+  ['CHN', 'Čchi-pao', '🏮', 'Přiléhavé hedvábné šaty s vysokým límečkem a ozdobnými knoflíčky. Často jsou červené – v Číně barva štěstí.'],
+  ['VNM', 'Áo dài', '🎋', 'Dlouhé splývavé šaty s rozparky nošené přes kalhoty. Bílé áo dài nosí ve Vietnamu i studentky do školy.'],
+  ['NLD', 'Dřeváky', '👞', 'Dřevěné boty vydlabané z jednoho kusu dřeva. Dřív je nosili zemědělci na mokrých polích.'],
+  ['RUS', 'Ušanka', '🧢', 'Kožešinová čepice s klapkami na uši, které se dají zavázat pod bradou. Chrání před krutým mrazem.'],
+  ['MAR', 'Džalába', '🧥', 'Dlouhý volný plášť s kapucí, ve kterém je v létě chladno a v zimě teplo. Nosí ho muži i ženy.'],
+  ['NGA', 'Gele', '🎀', 'Velký šátek, který si ženy v Nigérii uvazují na hlavě do tvaru vějíře nebo květu – hlavně na oslavy.'],
+  ['GTM', 'Huipil', '🌈', 'Ručně tkaná halenka mayských žen s barevnými vzory zvířat a rostlin. Utkat jednu trvá i několik měsíců.'],
+  ['BTN', 'Gho', '🏔️', 'Muži v Bhútánu nosí kabát gho po kolena převázaný páskem. Ve škole a v úřadech je to povinné oblečení.'],
+];
+
+// Okno s kartami ze světa (hry, narozeniny, tance, oblečení): polozky = [stát, název, ikona, text]; 🌍 přeletí na stát a okno zavře.
 const dialogy = new Map();
 function otevriKartyStatu({ id, nadpis, popis, polozky, api, precist }) {
   let dialog = dialogy.get(id);
@@ -93,6 +141,12 @@ function otevriKartyStatu({ id, nadpis, popis, polozky, api, precist }) {
 /** api: { info: stav.info, ukazStat(id) } */
 export function otevriHrySveta(api) {
   return otevriKartyStatu({ id: 'hry-sveta', nadpis: '🪁 Hry dětí ve světě', popis: 'Na co si hrají děti v jiných zemích? Vyzkoušej to taky – venku nebo doma.', polozky: HRY_SVETA, api, precist: 'Přečíst pravidla' });
+}
+export function otevriTanceSveta(api) {
+  return otevriKartyStatu({ id: 'tance-sveta', nadpis: '💃 Tance světa', popis: 'Jak se tančí jinde? Polka je z Čech – a odkud je tango, haka nebo flamenco?', polozky: TANCE_SVETA, api, precist: 'Přečíst' });
+}
+export function otevriObleceniSveta(api) {
+  return otevriKartyStatu({ id: 'obleceni-sveta', nadpis: '👘 Tradiční oblečení', popis: 'Kimono, sárí, kilt nebo kroj – co se kde nosí na svátky?', polozky: OBLECENI_SVETA, api, precist: 'Přečíst' });
 }
 export function otevriNarozeninySveta(api) {
   return otevriKartyStatu({ id: 'narozeniny-sveta', nadpis: '🎂 Narozeniny ve světě', popis: 'Jak se slaví narozeniny jinde? Vyber si, kam se vydáš na narozeninovou výpravu.', polozky: NAROZENINY_SVETA, api, precist: 'Přečíst' });
