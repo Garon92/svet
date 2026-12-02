@@ -206,5 +206,205 @@
   "autor": "JFstudios",
   "rastr": "https://images.phylopic.org/images/6b999b4b-b474-4bb7-bbf8-eacc05fd4bbb/raster/512x158.png",
   "taxon": "Dilophosaurus"
+ },
+ "Edmontosaurus": {
+  "uuid": "fb219ea5-5581-4dd8-a668-a600385e2b1d",
+  "titul": "Edmontosaurus regalis",
+  "licence": "CC BY 4.0",
+  "autor": "Ivan Iofrida",
+  "rastr": "https://images.phylopic.org/images/fb219ea5-5581-4dd8-a668-a600385e2b1d/raster/512x167.png",
+  "taxon": "Edmontosaurus"
+ },
+ "Albertosaurus": {
+  "uuid": "ea905e0c-441e-4b40-92f8-131512b056a5",
+  "titul": "Albertosaurus libratus",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/ea905e0c-441e-4b40-92f8-131512b056a5/raster/512x211.png",
+  "taxon": "Albertosaurus"
+ },
+ "Styracosaurus": {
+  "uuid": "b5131da6-f158-46bd-812d-5cda4a0a2254",
+  "titul": "Styracosaurus albertensis",
+  "licence": "CC0",
+  "autor": "Craig Dylke",
+  "rastr": "https://images.phylopic.org/images/b5131da6-f158-46bd-812d-5cda4a0a2254/raster/512x268.png",
+  "taxon": "Styracosaurus"
+ },
+ "Corythosaurus": {
+  "uuid": "9f34bd6e-160b-4efc-91fd-d269441dd544",
+  "titul": "Corythosaurus casuarius",
+  "licence": "CC0",
+  "autor": "Craig Dylke",
+  "rastr": "https://images.phylopic.org/images/9f34bd6e-160b-4efc-91fd-d269441dd544/raster/512x242.png",
+  "taxon": "Corythosaurus"
+ },
+ "Therizinosaurus": {
+  "uuid": "2f4b561d-d659-4195-8933-d4ba0203c61c",
+  "titul": "Therizinosaurus cheloniformis",
+  "licence": "CC BY 3.0",
+  "autor": "yoshi50",
+  "rastr": "https://images.phylopic.org/images/2f4b561d-d659-4195-8933-d4ba0203c61c/raster/512x376.png",
+  "taxon": "Therizinosaurus"
+ },
+ "Tarbosaurus": {
+  "uuid": "832a47bd-0cd4-4b0e-af7b-db9d7ff81867",
+  "titul": "Tyrannosaurus",
+  "licence": "CC BY 4.0",
+  "autor": "Aiden Gauthier",
+  "rastr": "https://images.phylopic.org/images/832a47bd-0cd4-4b0e-af7b-db9d7ff81867/raster/512x292.png",
+  "taxon": "Tarbosaurus"
+ },
+ "Psittacosaurus": {
+  "uuid": "79ebd00e-2745-4b89-840a-641e62fe3341",
+  "titul": "Psittacosaurus houi",
+  "licence": "CC0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/79ebd00e-2745-4b89-840a-641e62fe3341/raster/512x263.png",
+  "taxon": "Psittacosaurus"
+ },
+ "Deinonychus": {
+  "uuid": "8cc46088-75b0-40c7-ae8e-8c986277a5f8",
+  "titul": "Deinonychus antirrhopus",
+  "licence": "CC BY 4.0",
+  "autor": "Caleb M. Gordon",
+  "rastr": "https://images.phylopic.org/images/8cc46088-75b0-40c7-ae8e-8c986277a5f8/raster/512x279.png",
+  "taxon": "Deinonychus"
+ },
+ "Baryonyx": {
+  "uuid": "452d28c2-9f32-49c8-8181-392b2aa66d71",
+  "titul": "Baryonyx walkeri",
+  "licence": "CC BY 4.0",
+  "autor": "Alessio Ciaffi",
+  "rastr": "https://images.phylopic.org/images/452d28c2-9f32-49c8-8181-392b2aa66d71/raster/512x173.png",
+  "taxon": "Baryonyx"
+ },
+ "Ceratosaurus": {
+  "uuid": "021a9423-2c69-4c4b-b888-de540a11a928",
+  "titul": "Ceratosaurus nasicornis",
+  "licence": "CC0",
+  "autor": "Marie Aimée ALLARD",
+  "rastr": "https://images.phylopic.org/images/021a9423-2c69-4c4b-b888-de540a11a928/raster/512x426.png",
+  "taxon": "Ceratosaurus"
+ },
+ "Apatosaurus": {
+  "uuid": "5f5acec8-704e-49c4-bcd5-d827283a4998",
+  "titul": "Apatosaurus ajax",
+  "licence": "CC0",
+  "autor": "Danny Anduza",
+  "rastr": "https://images.phylopic.org/images/5f5acec8-704e-49c4-bcd5-d827283a4998/raster/512x120.png",
+  "taxon": "Apatosaurus"
+ },
+ "Kentrosaurus": {
+  "uuid": "5f1db1b5-c3dc-4524-94b9-1a9b568cbac4",
+  "titul": "Kentrosaurus aethiopicus",
+  "licence": "CC BY 4.0",
+  "autor": "Matthew Dempsey",
+  "rastr": "https://images.phylopic.org/images/5f1db1b5-c3dc-4524-94b9-1a9b568cbac4/raster/512x193.png",
+  "taxon": "Kentrosaurus"
+ },
+ "Giraffatitan": {
+  "uuid": "1e6b0240-6249-4149-8499-5f1c08079bcc",
+  "titul": "Giraffatitan brancai",
+  "licence": "CC0",
+  "autor": "Amy Beauvois",
+  "rastr": "https://images.phylopic.org/images/1e6b0240-6249-4149-8499-5f1c08079bcc/raster/570x1024.png",
+  "taxon": "Giraffatitan"
+ },
+ "Europasaurus": {
+  "uuid": "8ae0090f-b2c8-4af9-ab86-c233fc40c11e",
+  "titul": "Europasaurus holgeri",
+  "licence": "CC BY 4.0",
+  "autor": "Will Toosey",
+  "rastr": "https://images.phylopic.org/images/8ae0090f-b2c8-4af9-ab86-c233fc40c11e/raster/512x293.png",
+  "taxon": "Europasaurus"
+ },
+ "Carcharodontosaurus": {
+  "uuid": "cab8d7d3-8a0f-4d56-b353-3ed5aef77155",
+  "titul": "Carcharodontosaurus",
+  "licence": "CC BY 4.0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/cab8d7d3-8a0f-4d56-b353-3ed5aef77155/raster/512x186.png",
+  "taxon": "Carcharodontosaurus"
+ },
+ "Leaellynasaura": {
+  "uuid": "5e82608f-3de6-4ad3-9ff7-3394b92c48d0",
+  "titul": "Leaellynasaura amicagraphica",
+  "licence": "CC0",
+  "autor": "dannj",
+  "rastr": "https://images.phylopic.org/images/5e82608f-3de6-4ad3-9ff7-3394b92c48d0/raster/512x121.png",
+  "taxon": "Leaellynasaura"
+ },
+ "Cryolophosaurus": {
+  "uuid": "6655838b-ba6a-4889-92f4-879444d1b931",
+  "titul": "Cryolophosaurus ellioti",
+  "licence": "CC0",
+  "autor": "T. Michael Keesey",
+  "rastr": "https://images.phylopic.org/images/6655838b-ba6a-4889-92f4-879444d1b931/raster/512x385.png",
+  "taxon": "Cryolophosaurus"
+ },
+ "Hypsilophodon": {
+  "uuid": "99794ff6-9199-47c8-88a4-8054c5a749a8",
+  "titul": "Hypsilophodon foxii",
+  "licence": "CC0",
+  "autor": "Scott Hartman",
+  "rastr": "https://images.phylopic.org/images/99794ff6-9199-47c8-88a4-8054c5a749a8/raster/512x148.png",
+  "taxon": "Hypsilophodon"
+ },
+ "Utahraptor": {
+  "uuid": "8cc46088-75b0-40c7-ae8e-8c986277a5f8",
+  "titul": "Deinonychus antirrhopus",
+  "licence": "CC BY 4.0",
+  "autor": "Caleb M. Gordon",
+  "rastr": "https://images.phylopic.org/images/8cc46088-75b0-40c7-ae8e-8c986277a5f8/raster/512x279.png",
+  "taxon": "Deinonychus"
+ },
+ "Compsognathus": {
+  "uuid": "67970430-fb1c-467e-aab1-1c47cfb6aefc",
+  "titul": "Compsognathus longipes",
+  "licence": "CC0",
+  "autor": "Marie Aimée ALLARD",
+  "rastr": "https://images.phylopic.org/images/67970430-fb1c-467e-aab1-1c47cfb6aefc/raster/512x287.png",
+  "taxon": "Compsognathidae"
+ },
+ "Amargasaurus": {
+  "uuid": "3f22e916-0cfc-4e9d-922b-7f47f72b8306",
+  "titul": "Dicraeosaurus",
+  "licence": "CC BY 4.0",
+  "autor": "Will Toosey",
+  "rastr": "https://images.phylopic.org/images/3f22e916-0cfc-4e9d-922b-7f47f72b8306/raster/512x147.png",
+  "taxon": "Dicraeosauridae"
+ },
+ "Muttaburrasaurus": {
+  "uuid": "40fb2f32-68b7-45d0-8e64-068f2b59689b",
+  "titul": "Rhabdodon priscus",
+  "licence": "CC0",
+  "autor": "François-Louis PELISSIER",
+  "rastr": "https://images.phylopic.org/images/40fb2f32-68b7-45d0-8e64-068f2b59689b/raster/512x165.png",
+  "taxon": "Rhabdodontidae"
+ },
+ "Rajasaurus": {
+  "uuid": "3309252a-62db-4d73-9265-5e3a3527639b",
+  "titul": "Spectrovenator ragei",
+  "licence": "CC BY 4.0",
+  "autor": "Rhiannon Dixon",
+  "rastr": "https://images.phylopic.org/images/3309252a-62db-4d73-9265-5e3a3527639b/raster/512x236.png",
+  "taxon": "Abelisauridae"
+ },
+ "Gallimimus": {
+  "uuid": "72d740f3-17f2-460f-b04b-fa9bb6b3e00f",
+  "titul": "Struthiomimus altus",
+  "licence": "CC0",
+  "autor": "Craig Dylke",
+  "rastr": "https://images.phylopic.org/images/72d740f3-17f2-460f-b04b-fa9bb6b3e00f/raster/512x258.png",
+  "taxon": "Ornithomimidae"
+ },
+ "Sinosauropteryx": {
+  "uuid": "67970430-fb1c-467e-aab1-1c47cfb6aefc",
+  "titul": "Compsognathus longipes",
+  "licence": "CC0",
+  "autor": "Marie Aimée ALLARD",
+  "rastr": "https://images.phylopic.org/images/67970430-fb1c-467e-aab1-1c47cfb6aefc/raster/512x287.png",
+  "taxon": "Compsognathidae"
  }
 }

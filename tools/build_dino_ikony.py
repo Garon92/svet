@@ -27,7 +27,10 @@ API = 'https://api.phylopic.org'
 UA = 'AtlasSvetaGlobus/1.0 (static educational website; data build script)'
 VELIKOST = 128
 # Když PhyloPic rod nemá, vezme se příbuzný (Burianosaurus je ornitopod jako Iguanodon).
-NAHRADNI = {'Burianosaurus': ['Rhabdodon', 'Iguanodon'], 'Pachycephalosaurus': ['Pachycephalosauridae', 'Stegoceras', 'Prenocephale'],
+NAHRADNI = {'Burianosaurus': ['Rhabdodon', 'Iguanodon'], 'Utahraptor': ['Dromaeosauridae', 'Deinonychus', 'Velociraptor'],
+            'Compsognathus': ['Compsognathidae', 'Sinosauropteryx', 'Juravenator'], 'Amargasaurus': ['Dicraeosauridae', 'Dicraeosaurus', 'Brachytrachelopan'],
+            'Muttaburrasaurus': ['Rhabdodontidae', 'Iguanodontia', 'Iguanodon'], 'Rajasaurus': ['Abelisauridae', 'Majungasaurus', 'Carnotaurus'],
+            'Gallimimus': ['Ornithomimidae', 'Struthiomimus', 'Ornithomimus'], 'Sinosauropteryx': ['Compsognathidae', 'Juravenator', 'Huaxiagnathus'], 'Pachycephalosaurus': ['Pachycephalosauridae', 'Stegoceras', 'Prenocephale'],
             'Karnotaurus': ['Carnotaurus'], 'Archeopteryx': ['Archaeopteryx'],
             'Oviraptor': ['Citipati', 'Khaan', 'Oviraptoridae'], 'Argentinosaurus': ['Patagotitan', 'Dreadnoughtus', 'Titanosauria'], 'Microraptor': ['Microraptor', 'Velociraptor'], 'Mamenchisaurus': ['Mamenchisaurus', 'Omeisaurus']}
 # U některých rodů je první obrázek jen lebka – dravci mají celé tělo aspoň 2× širší než vysoké.

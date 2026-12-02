@@ -890,12 +890,15 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   [satellite.js](https://github.com/shashwatak/satellite-js) (MIT) v `assets/vendor/`; dráha ISS (TLE) z wheretheiss.at.
 - Rádia: seznam stanic z komunitní databáze [Radio Browser](https://www.radio-browser.info/); vysílání patří jednotlivým
   rádiím a přehrává se přímo z jejich serverů.
-- Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 21 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard Rich,
-  David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
-  Jagged Fang Designs, JFstudios, Jack Mayer Wood), pod [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-  Tyrannosaurus (Aiden Gauthier), Prenocephale a Titanosauria (Cy Marchant), Stegosaurus (T. Michael Keesey)
-  a pod [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) Mamenchisaurus (Scott Hartman). Siluety jsou
-  přebarvené a zmenšené; autor je uvedený i v kartě dinosaura.
+- Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 35 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard
+  Rich, David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
+  Jagged Fang Designs, JFstudios, Jack Mayer Wood, Craig Dylke, dannj, Scott Hartman), pod
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) Tarbosaurus a Tyrannosaurus (Aiden Gauthier), Prenocephale
+  a Titanosauria (Cy Marchant), Stegosaurus (T. Michael Keesey), Edmontosaurus (Ivan Iofrida), Deinonychus (Caleb M.
+  Gordon), Baryonyx (Alessio Ciaffi), Kentrosaurus (Matthew Dempsey), Dicraeosauridae a Europasaurus (Will Toosey),
+  Abelisauridae a Carcharodontosaurus (Rhiannon Dixon) a pod [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+  Mamenchisaurus (Scott Hartman), Therizinosaurus (yoshi50). Siluety jsou přebarvené a zmenšené; autor je uvedený i v
+  kartě dinosaura.
 - Počasí teď: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Podnebné průměry 2001–2025:
   [NASA POWER](https://power.larc.nasa.gov/) (reanalýza MERRA-2).
 - Mapy minulosti: [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) © Seshat Global History
