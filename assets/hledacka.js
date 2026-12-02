@@ -1,9 +1,9 @@
 // Hledačka: najdi na glóbu nejvyšší horu, největší poušť, sopku… bez názvů na mapě. Po klepnutí glóbus řekne,
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=d9f5d91a';
-import { mluv } from './hlas.js?v=d9f5d91a';
-import { oslava, zvuk } from './efekty.js?v=d9f5d91a';
+import { h } from './dom.js?v=b1e599b8';
+import { mluv } from './hlas.js?v=b1e599b8';
+import { oslava, zvuk } from './efekty.js?v=b1e599b8';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -33,6 +33,20 @@ export const UKOLY = [
   ['island', 'Najdi ostrov ohně a ledu', '🔥', 'Evropa', { bod: [-19, 64.9], dosah: 350 }, 'Na Islandu jsou sopky pod ledovci a horké prameny – teplou vodou z nich tam topí v domech.', 0],
   ['madagaskar', 'Najdi ostrov, kde žijí lemuři', '🐒', 'Afrika', { bod: [46.8, -19], dosah: 550 }, 'Madagaskar je čtvrtý největší ostrov světa. Lemuři žijí ve volné přírodě jen tady.', 0],
   ['atacama', 'Najdi nejsušší poušť světa', '🌵', 'Jižní Amerika', { bod: [-69.5, -24], dosah: 450 }, 'V poušti Atacama v Chile někde nepršelo stovky let. Vědci tam zkoušejí vozítka pro Mars.', 0],
+  // Další úkoly (E043): Česko, slavné stavby a místa a příroda.
+  ['praha', 'Najdi hlavní město Česka', '🏰', 'Evropa', { bod: [14.42, 50.087], dosah: 40 }, 'Praha leží na Vltavě a žije v ní přes milion lidí. Pražský hrad je největší starobylý hradní komplex na světě.', 1],
+  ['brno', 'Najdi druhé největší město Česka', '🐊', 'Evropa', { bod: [16.608, 49.195], dosah: 30 }, 'V Brně stojí hrad Špilberk a na staré radnici visí brněnský drak – ve skutečnosti je to vycpaný krokodýl.', 0],
+  ['pariz', 'Najdi město s Eiffelovou věží', '🗼', 'Evropa', { bod: [2.294, 48.858], dosah: 100 }, 'Paříž je hlavní město Francie. Eiffelova věž je vysoká 330 m a postavili ji v roce 1889.', 1],
+  ['pyramidy', 'Najdi pyramidy v Gíze', '🔺', 'Afrika', { bod: [31.134, 29.979], dosah: 200 }, 'Velká pyramida v Gíze je stará přes 4 500 let a skoro 4 000 let byla nejvyšší stavbou na Zemi.', 1],
+  ['zed', 'Najdi Velkou čínskou zeď', '🧱', 'Asie', { bod: [116.57, 40.43], dosah: 500 }, 'Velká čínská zeď je i se všemi odbočkami dlouhá přes 20 000 km. Stavěla se stovky let.', 1],
+  ['lochness', 'Najdi jezero, kde prý žije příšera Nessie', '🦕', 'Evropa', { bod: [-4.45, 57.3], dosah: 150 }, 'Loch Ness ve Skotsku je hluboké 230 m. Příšeru Nessie ale ještě nikdo pořádně nevyfotil.', 0],
+  ['grandcanyon', 'Najdi největší kaňon v USA', '🏜️', 'Severní Amerika', { bod: [-112.11, 36.1], dosah: 250 }, 'Grand Canyon vyhloubila řeka Colorado – je hluboký až 1,8 km a dlouhý 446 km.', 0],
+  ['niagara', 'Najdi Niagarské vodopády', '💦', 'Severní Amerika', { bod: [-79.075, 43.08], dosah: 200 }, 'Niagarské vodopády leží na hranici USA a Kanady. Každou vteřinu jimi proteče skoro tolik vody, co je v olympijském bazénu.', 0],
+  ['tokio', 'Najdi největší město světa', '🏙️', 'Asie', { bod: [139.69, 35.69], dosah: 150 }, 'V Tokiu a okolí žije přes 37 milionů lidí – víc než třikrát tolik co v celém Česku.', 0],
+  ['machupicchu', 'Najdi ztracené město Inků v Andách', '🦙', 'Jižní Amerika', { bod: [-72.545, -13.163], dosah: 200 }, 'Machu Picchu postavili Inkové na horském hřebeni ve výšce 2 430 m. Svět ho znovu objevil až v roce 1911.', 0],
+  ['galapagy', 'Najdi ostrovy obřích želv', '🐢', 'Jižní Amerika', { bod: [-90.5, -0.6], dosah: 400 }, 'Na Galapágách žijí obří želvy, které váží přes 200 kg a dožívají se přes 100 let. Ostrovy patří Ekvádoru.', 1],
+  ['uluru', 'Najdi velkou červenou skálu uprostřed Austrálie', '🪨', 'Austrálie a Oceánie', { bod: [131.036, -25.345], dosah: 300 }, 'Uluru je posvátná skála původních obyvatel Austrálie. Při západu slunce svítí jako rozžhavená.', 0],
+  ['havaj', 'Najdi sopečné ostrovy uprostřed Tichého oceánu', '🌺', 'Austrálie a Oceánie', { bod: [-155.5, 19.6], dosah: 600 }, 'Havajské ostrovy vznikly ze sopek. Sopka Mauna Kea je od mořského dna vyšší než Mount Everest.', 0],
 ];
 
 const RAD = Math.PI / 180;
