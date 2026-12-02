@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=2129b550';
+import { dataUrl } from './styl.js?v=36296f23';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -349,7 +349,7 @@ export class Hledani {
       }
       for (const f of priroda.features) {
         const [lng, lat] = f.geometry.coordinates;
-        add(f.properties.name, f.properties.vrstva, lng, lat, { vaha: -(f.properties.sr ?? 9), wiki: f.properties.wiki, vyska: f.properties.vyska });
+        add(f.properties.name, f.properties.vrstva, lng, lat, { vaha: -(f.properties.sr ?? 9), wiki: f.properties.wiki, vyska: f.properties.vyska, pv: f.properties.pv });
       }
       for (const r of reky) add(r.name, 'reka', r.bod[0], r.bod[1], { vaha: -r.sr, wiki: r.wiki, bbox: r.bbox });
       if (this.doplnky) {

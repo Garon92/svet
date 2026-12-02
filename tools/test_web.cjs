@@ -234,6 +234,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info:not([hidden]) h2', { timeout: 30_000 });
     await page.keyboard.press('Escape');
+    // Karta Mount Everestu z hledání: výška a první výstup (G031).
+    await page.fill('#hledat', 'mount everest');
+    await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Mount Everest'), null, { timeout: 30_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Mount Everest/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
+    ocekavej(/První výstup\s*1953/.test(await page.textContent('#info')), 'karta Mount Everestu: první výstup 1953');
+    await page.keyboard.press('Escape');
 
     krok('hledání obcí, diktování, okresu, souřadnic a na internetu');
     // Všechny obce i části obcí Česka; nadiktovaný text (tečka, „najdi“, skloňování, rozdělené slovo, i/y).
@@ -1696,6 +1703,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const radky = zdroj.slice(od, zdroj.indexOf('\n    ],', od)).split('\n').filter((r) => /^\s+\['/.test(r));
       const bezRoku = radky.filter((r) => !/'[^']*\d[^']*'\],?\s*$/.test(r));
       ocekavej(radky.length >= 36 && !bezRoku.length, `vynálezy: ${radky.length}, bez roku: ${bezRoku.length}`);
+    }
+    // První výstupy (G031): slavné hory mají v datech rok a kdo první stál na vrcholu.
+    {
+      const vrcholy = JSON.parse(fs.readFileSync('data/priroda_popisky.json', 'utf8')).features.map((f) => f.properties).filter((p) => p.vrstva === 'vrchol');
+      const pv = vrcholy.filter((p) => p.pv);
+      const everest = vrcholy.find((p) => p.name === 'Mount Everest')?.pv || '';
+      ocekavej(pv.length >= 25 && /^1953 /.test(everest), `první výstupy na hory (${pv.length}, Everest: ${everest})`);
     }
     // Náhledy z Wikimedie jen ve standardních šířkách – jiné (480, 640…) vrací chybu 400 a fotka se nenačte.
     {

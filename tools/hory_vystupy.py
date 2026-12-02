@@ -16,7 +16,7 @@ PRVNI_VYSTUP = {
     'Kilimandžáro': '1889 – Hans Meyer, Ludwig Purtscheller a místní průvodce Yohani Lauwo',
     'Aconcagua': '1897 – Matthias Zurbriggen',
     'Denali': '1913 – Hudson Stuck, Harry Karstens, Walter Harper a Robert Tatum',
-    'Elbrus': '1874 vyšší západní vrchol (nižší východní už 1829)',
+    'Elbrus': '1874 – vyšší západní vrchol, nižší východní už 1829',
     'Vinson Massif': '1966 – americká výprava',
     'Puncak Jaya': '1962 – Heinrich Harrer a jeho výprava',
     'Mount Kosciuszko': '1840 – cestovatel Paweł Edmund Strzelecki, který horu pojmenoval',

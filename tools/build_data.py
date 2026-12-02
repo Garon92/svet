@@ -619,6 +619,9 @@ def build_priroda(lab, cesko):
         pr = p['properties']
         if pr['vrstva'] != 'pohori':
             pr['name'], pr['wiki'] = cesky_tvar(pr['name'], pr['vrstva'], pr.get('wiki'))
+    # První výstupy na slavné hory (G031) – ruční seznam v hory_vystupy.py.
+    import hory_vystupy
+    hory_vystupy.dopln(points)
     return points, ranges
 
 
