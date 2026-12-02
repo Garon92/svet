@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=b4d77041';
+import { h } from './dom.js?v=52408fe2';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -43,16 +43,19 @@ window.matchMedia?.('(prefers-contrast: more)').addEventListener?.('change', () 
 // ------------------------------------------------------------------ fokus po zavření okna (B067)
 // Kdo ovládá glóbus klávesnicí, vrátí se po zavření okna na tlačítko, které ho otevřelo (ne na začátek stránky).
 // Dotykem ne – na iPadu by se u pole hledání zbytečně vysunula klávesnice.
+// Jen když okno zavřela právě stisknutá klávesa (ne kód o chvíli později) a nikdy ne do textového pole – jinak by
+// Esc po zavření okna skončil v poli hledání místo v glóbu (a na iPadu by vyjela klávesnice).
 {
-  let klavesnice = false;
+  let posledniKlavesa = 0;
   let posledniMimoOkno = null;
-  document.addEventListener('keydown', (e) => { if (['Tab', 'Enter', ' ', 'Escape'].includes(e.key)) klavesnice = true; }, true);
-  document.addEventListener('pointerdown', () => { klavesnice = false; }, true);
+  document.addEventListener('keydown', (e) => { if (['Tab', 'Enter', ' ', 'Escape'].includes(e.key)) posledniKlavesa = Date.now(); }, true);
+  document.addEventListener('pointerdown', () => { posledniKlavesa = 0; }, true);
   document.addEventListener('focusin', (e) => { if (!e.target.closest?.('dialog[open]')) posledniMimoOkno = e.target; }, true);
   // „close“ nebublá, ale zachytávací posluchač na dokumentu ho dostane.
   document.addEventListener('close', (e) => {
-    if (!(e.target instanceof HTMLDialogElement) || !klavesnice) return;
+    if (!(e.target instanceof HTMLDialogElement) || Date.now() - posledniKlavesa > 1500) return;
     const cil = posledniMimoOkno;
+    if (!cil || cil.matches?.('input, textarea, select, [contenteditable="true"]')) return;
     setTimeout(() => {
       if (document.querySelector('dialog[open]') || !cil?.isConnected) return;
       if (document.activeElement && document.activeElement !== document.body) return; // prohlížeč už fokus vrátil sám

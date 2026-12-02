@@ -679,7 +679,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Karta státu ukáže, kam stát na zapnuté tematické mapě patří.
     await page.evaluate(() => window.globus.ukazStat('EGY'));
     await page.waitForFunction(() => /Srážky za rok/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
-      && /méně než 250 mm/.test(document.querySelector('#info .fakta')?.textContent || ''), null, { timeout: 30_000, polling: 250 });
+      && /méně než 250\s*mm/.test(document.querySelector('#info .fakta')?.textContent || ''), null, { timeout: 30_000, polling: 250 });
     await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
     await tema('zadne');
     ocekavej(!(await vlajkyVNazvech()) && await page.evaluate(() => !document.querySelector('#vrstva-vlajky').checked), 'po vypnutí tematické mapy vlajky zmizí');
