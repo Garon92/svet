@@ -424,6 +424,9 @@ export function textPrvku(el) {
 }
 
 // Přečte prvek (odstavec) a zvýrazní větu, která se právě čte. `uvod` (třeba nadpis) se přečte před ním.
+// Kde se čtení delšího textu přerušilo (C047): další 🔊 u stejného textu pokračuje větou, která se zrovna četla.
+const rozectene = new WeakMap();
+export const rozectenoOd = (el) => rozectene.get(el) || 0;
 export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
   if (!el) return false;
   let spany = [...el.querySelectorAll(':scope > .veta')];
@@ -450,13 +453,24 @@ export function ctiPrvek(el, { tlacitko, onEnd, uvod } = {}) {
       spany = [...el.querySelectorAll(':scope > .veta')];
     }
   }
-  const odUvodu = uvod ? 1 : 0;
   if (spany.length) {
+    const od = Math.min(rozectene.get(el) || 0, spany.length - 1);
+    rozectene.delete(el);
+    // Při pokračování se nadpis (úvod) znovu nečte.
+    const odUvodu = uvod && !od ? 1 : 0;
+    let posledni = od - 1;
     return mluv(null, {
-      casti: [...(uvod ? [uvod] : []), ...spany.map((s) => s.textContent)], tlacitko, onEnd,
-      onVeta: (i) => spany.forEach((s, j) => s.classList.toggle('cte-se', j === i - odUvodu)),
+      casti: [...(odUvodu ? [uvod] : []), ...spany.slice(od).map((s) => s.textContent)], tlacitko,
+      onEnd: () => {
+        if (spany.length >= 3 && posledni > 0 && posledni < spany.length - 1) rozectene.set(el, posledni);
+        onEnd?.();
+      },
+      onVeta: (i) => {
+        posledni = i - odUvodu + od;
+        spany.forEach((s, j) => s.classList.toggle('cte-se', j === posledni));
+      },
       onSlovo: (i, pomer) => {
-        const veta = spany[i - odUvodu];
+        const veta = spany[i - odUvodu + od];
         if (!veta) return;
         const slova = veta.querySelectorAll('.slovo');
         const k = Math.min(slova.length - 1, Math.floor(pomer * slova.length));

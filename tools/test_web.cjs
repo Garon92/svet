@@ -4510,6 +4510,51 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(diktatHra.hod[0] === true && /velkým/.test(diktatHra.hod[1]) && /háček/.test(diktatHra.hod[2]) && /velká a malá/.test(diktatHra.hod[3]) && /Řecko/.test(diktatHra.hod[4])
         && diktatHra.chyby === '0' && diktatHra.slovo && diktatHra.vlozene === 'xř' && diktatHra.zprava === '✅ Správně!' && diktatHra.dalsi, `diktát (${JSON.stringify(diktatHra)})`);
+      // Čtení dlouhého textu (C047): po ⏹ uprostřed pokračuje další 🔊 rozečtenou větou, po dočtení začne znovu.
+      const pokracovani = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+        const puvodniObjekt = window.speechSynthesis;
+        const fronta = [];
+        const precteno = [];
+        const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+        const puvodniU = window.SpeechSynthesisUtterance;
+        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+        Object.defineProperty(window, 'speechSynthesis', {
+          configurable: true,
+          value: {
+            getVoices: () => [hlas], addEventListener() {}, get speaking() { return fronta.length > 0; }, get pending() { return fronta.length > 1; },
+            speak: (u) => { fronta.push(u); precteno.push(u.text); if (fronta.length === 1) u.onstart?.({}); },
+            cancel: () => { for (const u of fronta.splice(0)) u.onerror?.({ error: 'interrupted' }); },
+          },
+        });
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        const dalsi = () => { const u = fronta.shift(); u?.onend?.({}); fronta[0]?.onstart?.({}); };
+        const el = document.createElement('p');
+        el.textContent = 'Toto je první věta o glóbu. Toto je druhá věta o mapě. Toto je třetí věta o řekách. Toto je čtvrtá věta o horách.';
+        document.body.append(el);
+        m.ctiPrvek(el);
+        const zacatek = precteno[0];
+        dalsi();
+        m.ztlum();
+        const od = m.rozectenoOd(el);
+        precteno.length = 0;
+        m.ctiPrvek(el);
+        const pokracuje = precteno[0];
+        while (fronta.length) dalsi();
+        precteno.length = 0;
+        m.ctiPrvek(el);
+        const znovu = precteno[0];
+        m.ztlum();
+        el.remove();
+        if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
+        window.SpeechSynthesisUtterance = puvodniU;
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        return { zacatek, od, pokracuje, znovu };
+      });
+      ocekavej(/první/.test(pokracovani.zacatek) && pokracovani.od === 1 && /druhá/.test(pokracovani.pokracuje) && /první/.test(pokracovani.znovu),
+        `čtení pokračuje od rozečtené věty (${JSON.stringify(pokracovani)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
