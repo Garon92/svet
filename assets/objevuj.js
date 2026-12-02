@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=434d487e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=434d487e';
+import { h } from './dom.js?v=097d2de5';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=097d2de5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -113,6 +113,9 @@ export const OBJEVUJ = [
       ['🌊', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],
       ['💧', 'Jezera světa', 'Největší, nejhlubší a nejslanější jezera.', 'jezera'],
       ['🏜️', 'Pouště světa', 'Sahara, Atacama, Gobi – i ledová poušť.', 'pouste'],
+      ['🦇', 'Jeskyně světa', 'Svítící červíci, obří krystaly, pravěké malby a nejhlubší jeskyně.', 'jeskyne'],
+      ['🏜️', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],
+      ['🧊', 'Ledovce světa', 'Z Grónska, Antarktidy, Alp i Himálaje – a ledovec přikrytý dekou.', 'ledovce'],
       ['🏞️', 'Národní parky', 'Yellowstone, Galapágy, Krkonoše a Šumava.', 'parky'],
       ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
       ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
