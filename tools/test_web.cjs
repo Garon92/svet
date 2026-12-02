@@ -626,6 +626,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { ok, tvar: data.features.some((f) => f.properties.druh === 'tvar'), vidim: p.x >= 0 && p.y >= 0 && p.x <= r.width && p.y <= r.height };
     });
     ocekavej(tvar.ok && tvar.tvar && tvar.vidim, `nejdelší řeka se počítá podle celého toku a cíl je vidět (${JSON.stringify(tvar)})`);
+    // Vlajka správného státu po odpovědi (D006) – u kvízu států ano, u kvízu vlajek ne (ta už je v panelu).
+    const vlajkaOdpovedi = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      const zkus = async (tema) => {
+        k.nastaveni.tema = tema;
+        k.otevri();
+        await k.start();
+        k.spravne();
+        const img = document.querySelector('#kviz .kviz-zprava img.kviz-vlajka-odpoved');
+        const r = { img: !!img, alt: img?.alt || '', cil: k.cil?.name || '' };
+        k.zavri();
+        return r;
+      };
+      return { staty: await zkus('staty'), vlajky: await zkus('vlajky') };
+    });
+    ocekavej(vlajkaOdpovedi.staty.img && vlajkaOdpovedi.staty.alt === `Vlajka – ${vlajkaOdpovedi.staty.cil}` && !vlajkaOdpovedi.vlajky.img,
+      `vlajka státu po odpovědi v kvízu (${JSON.stringify(vlajkaOdpovedi)})`);
     await cekejNaKlid(page);
 
     for (const tema of ['Mapy minulosti', 'Planety']) {

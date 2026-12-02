@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=02af701a';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=02af701a';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=02af701a';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=02af701a';
-import { souradniceText } from './styl.js?v=02af701a';
-import { oslava, zvuk } from './efekty.js?v=02af701a';
-import { SVATKY, datumSvatku } from './kultura.js?v=02af701a';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=02af701a';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=02af701a';
+import { h } from './dom.js?v=6cc57cf4';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=6cc57cf4';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=6cc57cf4';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=6cc57cf4';
+import { souradniceText } from './styl.js?v=6cc57cf4';
+import { oslava, zvuk } from './efekty.js?v=6cc57cf4';
+import { SVATKY, datumSvatku } from './kultura.js?v=6cc57cf4';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=6cc57cf4';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=6cc57cf4';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1692,7 +1692,10 @@ export class Kviz {
       dejiny: ` ${c.name} v roce ${c.rok}.${this.dnesText(c)}`,
       planety: ` ${c.name}: ${c.uvod || ''}`,
     }[tema] ?? ` ${c.name}.`;
-    return [pochvala, text];
+    // Vlajka státu (D006) – obrázek k odpovědi pomáhá zapamatovat si stát. U kvízu vlajek už vlajka v panelu je.
+    const iso2 = tema !== 'vlajky' ? c.iso2 : null;
+    const vlajka = iso2 ? h('img', { class: 'kviz-vlajka-odpoved', src: `data/vlajky/${iso2}.png`, alt: `Vlajka – ${c.stat || c.name}`, onerror: (e) => e.target.remove() }) : null;
+    return [pochvala, text, vlajka];
   }
 
   spravne() {
