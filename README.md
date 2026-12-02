@@ -576,6 +576,18 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   poznámky u sporných území a poznámky k hlavním městům (Palau, Indonésie, Egypt).
 - **Spolehlivost:** po otočení iPadu zůstane karta na stejném místě textu, nefunkční rádia se pamatují týden, 33 opravených
   odkazů na Wikipedii a nástroj `tools/kontrola_wiki.py`, který ověří všechny odkazy.
+- **Nová okna a výpravy:** Proč fouká vítr (pásy větrů na řezu Zemí, monzun, stáčení větru – tlačítkem živá vrstva Vítr
+  teď) a výprava Cesta prvních lidí (z Afriky do Asie, na vorech do Austrálie, k lovcům mamutů u Dolních Věstonic,
+  přes Beringii až na Nový Zéland).
+- **Kvízy:** Kvíz týdne – každé pondělí nová sada, celý týden stejné otázky pro celou rodinu a tabulka týdne podle
+  profilů dětí; Kdo žije v jaké krajině? – karta přírodní krajiny ukáže, kdo v ní žije a co tam roste.
+- **Pro školu:** losování státu pro referát (třeba jen z Afriky, bez opakování), list referátu s kontrolou „v referátu
+  mám“ a hodnocením hvězdičkami, Otázka na tabuli – velká otázka s možnostmi A–D a odpočtem, mezerníkem dál.
+- **Učení:** Slova z textu – pod článkem z Wikipedie těžší pojmy ze slovníčku (delta, oáza, průplav…), klepnutím se
+  vysvětlí i s příkladem na glóbu.
+- **Pro radost:** satelitní snímek dne má 30 míst s krátkým popisem, v Souboji o mapu volitelné náhodné události
+  (čtyřlístek = hvězda navíc, bouře = tah se vynechá).
+- **Přístupnost:** test hlídá kontrast textu na panelech (aspoň 4,5 : 1 v tmavém i světlém režimu).
 
 ## Mapy ke stažení
 
