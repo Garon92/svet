@@ -4147,6 +4147,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli');
       });
       ocekavej(listVypravy, 'pracovní list k výpravě');
+      // Bingo k tisku: 6 karet po 16 vlajkách a list pro vyvolávače.
+      const bingoTisk = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlBinga(window.globus.kviz.api.info()), 'text/html');
+        return { karty: d.querySelectorAll('.karta').length, pole: d.querySelectorAll('.karta .pole img').length, seznam: d.querySelectorAll('.vyvolavac li').length };
+      });
+      ocekavej(bingoTisk.karty === 6 && bingoTisk.pole === 96 && bingoTisk.seznam === 30, `bingo k tisku (${JSON.stringify(bingoTisk)})`);
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);

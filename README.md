@@ -242,7 +242,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   vynálezci*; Škola nabídne **zopakovat chyby z lekcí**, **kartičky vlajek**, pracovní list **Hlavní města Evropy**
   a 12 nových pojmů ve slovníčku (gejzír, kaňon, oáza, monzun, meandr…).
 - **⚡ Rychlé kvízy a hry** (Objevuj): měny, nejvyšší hory, kolik je tam hodin, jízda vlevo/vpravo, pravda/lež,
-  světadíly pro malé, počet sousedů, víc lidí než Česko, u moře, nebo bez moře; zeměpisné **Město, jméno, zvíře**, **bingo vlajek**, **cesta po
+  světadíly pro malé, počet sousedů, víc lidí než Česko, u moře, nebo bez moře; zeměpisné **Město, jméno, zvíře**, **bingo vlajek** (i 🖨️ 6 karet a list vyvolávače k tisku pro třídu), **cesta po
   sousedech** (porovná s nejkratší cestou), **denní výzva** (tři úkoly podle dnešní aktivity) a **rodinná tabulka** profilů.
 - **Tematické mapy navíc:** měny, zásuvky, moře a vnitrozemí, nejvyšší hora státu, kolikrát větší než Česko, kolik hranic
   od Česka (po souši), počet sousedů, kde se dnes slaví, roční období a délka dne právě teď, kolik je tam hodin, víc

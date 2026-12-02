@@ -198,10 +198,12 @@ export function tiskniHtml(html) {
   ram.contentDocument.open();
   ram.contentDocument.write(html);
   ram.contentDocument.close();
-  setTimeout(() => {
+  // Tisk až po načtení obrázků (vlajky v kartách binga), nejdéle po 5 s.
+  const obrazky = [...ram.contentDocument.images].map((i) => (i.complete ? null : new Promise((ok) => { i.onload = ok; i.onerror = ok; })));
+  Promise.race([Promise.all(obrazky), new Promise((ok) => setTimeout(ok, 5000))]).then(() => setTimeout(() => {
     try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
     setTimeout(() => ram.remove(), 60_000);
-  }, 600);
+  }, 400));
   return ram;
 }
 
