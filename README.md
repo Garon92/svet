@@ -489,6 +489,16 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Pro přehled:** Seznam států (filtr světadílů, řazení podle abecedy, velikosti a lidí), album vlajek podle barev,
   obrázek „Moje objevené státy“, mapa mistrů světa ve fotbale, svátky do kalendáře (.ics) a u hymny jméno a autoři.
 
+- **Na mapě a v kartách:** podržením prstu (nebo pravým tlačítkem) „📌 Co je tady?“, dvojklik na stát ho přiblíží celý,
+  legenda jde sbalit i přečíst nahlas, karty měst a obcí mají nadmořskou výšku, karta státu zásuvku (redukce ano/ne),
+  Kde jsem? a Můj domov graf délky dne během roku; tematické mapy Kde se mění čas a Ve kterém sportu jsou slavní.
+- **Další kvízy:** Co bylo dřív?, Najdi vlajku pro nečtenáře (obrázkové možnosti), Obce kolem domova, kvíz z výpravy;
+  papoušek Kuba povzbudí po chybě, otázku jde nahlásit jako špatnou (uvidí ji rodiče), otázka dne i o Česku.
+- **Pro rodiče:** předvolby týdenních cílů, srovnání s minulým týdnem, záloha s kontrolním součtem a náhledem před
+  obnovou, diplom pro vítěze rodinného turnaje, připomínka spánku po osmé večer, samostatný přepínač zvuku odpovědí.
+- **Přístupnost:** pravítko pro čtení (dyslexie), popis pohledu mapy pro čtečku, hledání hlasem rozumí dětské větě
+  („ehm, kde je Francie?“), povely „pokračuj / zpátky“ ve výpravě, bez internetu štítek „📴 offline“ a ztlumené dlaždice.
+
 ## Mapy ke stažení
 
 Složka [`mapy/`](mapy/) – pro Evropu, Afriku, Asii, Severní Ameriku, Jižní Ameriku, Austrálii a Oceánii a celý svět:
