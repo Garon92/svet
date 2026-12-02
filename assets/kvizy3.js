@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=62c3e40c';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=62c3e40c';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=62c3e40c';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=62c3e40c';
-import { oslava, zvuk } from './efekty.js?v=62c3e40c';
+import { h } from './dom.js?v=bfd10314';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=bfd10314';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=bfd10314';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=bfd10314';
+import { oslava, zvuk } from './efekty.js?v=bfd10314';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -118,10 +118,16 @@ function posliVysledek(nazev, hvezdy, body, z) {
   return 'stazeni';
 }
 
+// Papoušek Kuba povzbudí po chybě (D093) – a po třech správných v řadě pochválí.
+const POVZBUZENI = ['Nevadí, chyby nás učí!', 'To nic, příště to dáš!', 'Skoro! Zkus tu další.', 'I velcí cestovatelé bloudí.', 'Hlavu vzhůru, jedeme dál!'];
+const POCHVALY_RADA = ['Tři správně za sebou – jsi jako kompas!', 'Ty to umíš! Série pokračuje.', 'Paráda, letíš jako já!'];
+const nahodnaVeta = (pole) => pole[Math.floor(Math.random() * pole.length)];
+
 export function hrajSadu(nazev, otazky, api = {}) {
   const g = ++generace;
   let i = 0;
   let body = 0;
+  let rada = 0;
   const dalsi = () => {
     if (g !== generace || !okno?.open && i > 0) return;
     if (i >= otazky.length) {
@@ -149,7 +155,9 @@ export function hrajSadu(nazev, otazky, api = {}) {
         api.onOdpoved?.(ok);
         for (const b of moznosti.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.dataset.moznost === String(o.a)) b.classList.add('ok'); }
         if (!ok) e.currentTarget.classList.add('spatne');
-        zprava.textContent = `${ok ? '✅ Správně!' : `❌ Správně je: ${o.a}.`}${o.vysvetleni ? ` ${o.vysvetleni}` : ''}`;
+        rada = ok ? rada + 1 : 0;
+        const kuba = !ok ? ` 🦜 ${nahodnaVeta(POVZBUZENI)}` : rada > 0 && rada % 3 === 0 ? ` 🦜 ${nahodnaVeta(POCHVALY_RADA)}` : '';
+        zprava.textContent = `${ok ? '✅ Správně!' : `❌ Správně je: ${o.a}.`}${o.vysvetleni ? ` ${o.vysvetleni}` : ''}${kuba}`;
         i += 1;
         if (o.vysvetleni) {
           // S vysvětlením se nepospíchá (D063): další otázka až po klepnutí, 🔊 vysvětlení přečte
@@ -413,7 +421,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=62c3e40c').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=bfd10314').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
