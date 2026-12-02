@@ -3729,9 +3729,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Pohlednice z karty státu.
       await page.evaluate(() => [...document.querySelectorAll('#info .info-tlacitka button')].find((b) => /Pohlednice/.test(b.textContent)).click());
       await page.waitForSelector('dialog#pohlednice[open]', { timeout: 30_000 });
-      await page.evaluate(() => [...document.querySelectorAll('#pohlednice button')].find((b) => /Vytisknout/.test(b.textContent)).click());
+      await page.evaluate(() => {
+        document.querySelector('#pohlednice .pohlednice-motivy [data-motiv="hory"]').click();
+        [...document.querySelectorAll('#pohlednice button')].find((b) => /Vytisknout/.test(b.textContent)).click();
+      });
       const pohl = await page.evaluate(() => { const r = window.globus.poslednaPohlednice; const t = r?.contentDocument?.body?.textContent || ''; r?.remove(); return t; });
-      ocekavej(/Pozdrav z Paříž/.test(pohl), `pohlednice (${pohl.slice(0, 40)})`);
+      ocekavej(/Pozdrav z Paříž/.test(pohl) && /⛰️/.test(pohl) && /známka/.test(pohl), `pohlednice s motivem a známkou (${pohl.slice(0, 60)})`);
       await zavriVse();
 
       // Telefon na výšku: nic nepřetéká, karta i Objevuj se vejdou.

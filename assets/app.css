@@ -2135,6 +2135,10 @@ dialog.cteci-rezim { max-width: min(96vw, 860px); }
 /* ------------------------------------------------------------------ zábava a technika 3 (dávka 20) */
 .pohlednice-nahled { display: grid; justify-items: center; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
 .pohlednice-nahled img { width: 120px; border-radius: 6px; }
+.pohlednice-nahled { color: #1b2a3a; transition: background 0.2s; }
+.pohlednice-motiv { font-size: 40px; line-height: 1.1; }
+.pohlednice-motiv:empty { display: none; }
+.pohlednice-motivy .stitek[aria-checked="true"] { border-color: var(--zluta); background: rgba(255, 213, 74, 0.18); }
 .sbirka-zvire { border: 0; background: none; color: var(--text); cursor: pointer; font: inherit; }
 .sbirka-ikona { font-size: 34px; }
 .samolepka span { font-size: 34px; }

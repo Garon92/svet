@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=9743c3e4';
-import { mluv } from './hlas.js?v=9743c3e4';
-import { oslava, zvuk } from './efekty.js?v=9743c3e4';
+import { h } from './dom.js?v=bfabaaf0';
+import { mluv } from './hlas.js?v=bfabaaf0';
+import { oslava, zvuk } from './efekty.js?v=bfabaaf0';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -35,23 +35,45 @@ function tisk(html) {
 }
 
 // ------------------------------------------------------------------ pohlednice z cest
+// Motivy pohlednice (E095): obrázek na přední straně a barva pozadí.
+const MOTIVY = {
+  vlajka: ['🏳️ Vlajka', '', '#eef6ff'], hory: ['⛰️ Hory', '⛰️🌲🏔️', '#e6f4e3'], more: ['🏖️ Moře', '🏖️🌊⛵', '#e0f4ff'],
+  zvirata: ['🦁 Zvířata', '🦁🐘🦒', '#fff3d6'], mesto: ['🏙️ Město', '🏙️🏰🎡', '#f1e9ff'], vesmir: ['🚀 Vesmír', '🚀🌍🌙', '#e7ebfb'],
+};
 export function otevriPohlednici({ info, id }) {
   const s = info[id];
   if (!s) return null;
   const text = h('textarea', { class: 'denik-poznamka', rows: 3, maxlength: 200, placeholder: 'Ahoj babi, tady je krásně…', 'aria-label': 'Text pohlednice' });
   const komu = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 60, placeholder: 'Komu (třeba: Babička a děda)', 'aria-label': 'Komu' });
+  const podpis = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 40, placeholder: 'Podpis (tvoje jméno)', 'aria-label': 'Podpis' });
   const vlajka = s.iso2 ? new URL(`data/vlajky/${s.iso2}.png`, location.href).href : '';
-  okno('pohlednice', `💌 Pohlednice – ${s.name}`, 'Napiš pozdrav z cesty a vytiskni si pohlednici.',
-    h('div', { class: 'pohlednice-nahled' }, s.iso2 ? h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null, h('strong', {}, `Pozdrav z ${s.mesta?.[0] || s.name}!`)),
-    komu, text,
+  let motiv = 'vlajka';
+  const obrazek = h('div', { class: 'pohlednice-motiv', 'aria-hidden': 'true' });
+  const nahled = h('div', { class: 'pohlednice-nahled' }, obrazek, s.iso2 ? h('img', { src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null, h('strong', {}, `Pozdrav z ${s.mesta?.[0] || s.name}!`));
+  const motivy = h('div', { class: 'stitky pohlednice-motivy', role: 'radiogroup', 'aria-label': 'Motiv pohlednice' });
+  const ukazMotiv = () => {
+    obrazek.textContent = MOTIVY[motiv][1];
+    nahled.style.background = MOTIVY[motiv][2];
+    for (const b of motivy.children) b.setAttribute('aria-checked', String(b.dataset.motiv === motiv));
+  };
+  motivy.append(...Object.entries(MOTIVY).map(([k, [nazev]]) => h('button', {
+    type: 'button', class: 'stitek', role: 'radio', 'data-motiv': k, onclick: () => { motiv = k; ukazMotiv(); },
+  }, nazev)));
+  ukazMotiv();
+  okno('pohlednice', `💌 Pohlednice – ${s.name}`, 'Vyber obrázek, napiš pozdrav z cesty a vytiskni si pohlednici.',
+    nahled, motivy, komu, text, podpis,
     h('div', { class: 'kviz-tlacitka' }, h('button', {
       type: 'button', class: 'tlacitko-start', onclick: () => {
         window.globus && (window.globus.poslednaPohlednice = tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Pohlednice</title><style>
 @page{size:A5 landscape;margin:8mm}body{font-family:system-ui,sans-serif;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8mm;height:120mm}
-.obrazek{display:grid;place-items:center;border:3px solid #ffcf5a;border-radius:10px;background:#eef6ff;text-align:center;padding:6mm}.obrazek img{width:70%;border:1px solid #ccc}
-.obrazek h1{font-size:26px;margin:6mm 0 0}.text{border-left:1px dashed #999;padding-left:8mm;font-size:16px;line-height:1.6;white-space:pre-wrap}.komu{border-bottom:1px solid #999;margin-top:20mm}
-</style></head><body><div class="obrazek">${vlajka ? `<img src="${esc(vlajka)}" alt="">` : ''}<h1>Pozdrav z ${esc(s.mesta?.[0] || s.name)}!</h1><p>${esc(s.name)}</p></div>
-<div class="text"><p>${esc(text.value || 'Ahoj! Posílám pozdrav z cesty po glóbu.')}</p><p class="komu">${esc(komu.value || '')}</p></div></body></html>`));
+.obrazek{display:grid;place-items:center;align-content:center;border:3px solid #ffcf5a;border-radius:10px;background:${MOTIVY[motiv][2]};text-align:center;padding:6mm}
+.obrazek img{width:${motiv === 'vlajka' ? 70 : 30}%;border:1px solid #ccc}.motiv{font-size:64px;line-height:1.1}
+.obrazek h1{font-size:24px;margin:4mm 0 0}.text{position:relative;border-left:1px dashed #999;padding-left:8mm;font-size:15px;line-height:1.5;display:flex;flex-direction:column}
+.zprava{white-space:pre-wrap;margin:0}.podpis{margin:3mm 0 0;font-style:italic}.znamka{position:absolute;top:0;right:0;width:22mm;height:26mm;border:1.5px dashed #999;
+display:grid;place-items:center;font-size:10px;color:#999}.adresa{margin-top:auto}.adresa p{border-bottom:1px solid #999;height:8mm;margin:0;font-size:14px}
+</style></head><body><div class="obrazek">${MOTIVY[motiv][1] ? `<div class="motiv">${MOTIVY[motiv][1]}</div>` : ''}${vlajka ? `<img src="${esc(vlajka)}" alt="">` : ''}<h1>Pozdrav z ${esc(s.mesta?.[0] || s.name)}!</h1><p>${esc(s.name)}</p></div>
+<div class="text"><div class="znamka">známka</div><p class="zprava" style="margin-right:26mm">${esc(text.value || 'Ahoj! Posílám pozdrav z cesty po glóbu.')}</p>
+<p class="podpis">${esc(podpis.value || '')}</p><div class="adresa"><p>${esc(komu.value || '')}</p><p></p><p></p></div></div></body></html>`));
       },
     }, '🖨️ Vytisknout pohlednici')));
   return s;
@@ -162,7 +184,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=9743c3e4');
+  const { velikonoce } = await import('./kultura.js?v=bfabaaf0');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
