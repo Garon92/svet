@@ -5155,6 +5155,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazStat('GBR'));
       await cekejNa(page, 'zásuvka britská s obrázkem', () => /britská/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
         && document.querySelectorAll('#info:not([hidden]) .zasuvka-obrazek rect.zasuvka-dira').length === 3, null, 15_000);
+      // Zvláštní hlavní města (A069): pod hlavním městem krátká vysvětlivka.
+      for (const [id, vzor] of [['NLD', 'Haag'], ['AUS', 'Sydney'], ['NRU', 'úředně hlavní město nemá']]) {
+        await page.evaluate((x) => window.globus.ukazStat(x), id);
+        await cekejNa(page, `poznámka k hlavnímu městu ${id}`, (v) => (document.querySelector('#info:not([hidden]) .hlavni-poznamka')?.textContent || '').includes(v), vzor, 15_000);
+      }
       // Hymna v kartě: jméno a autoři (Česko – Kde domov můj, Škroup a Tyl).
       await page.evaluate(() => window.globus.ukazStat('CZE'));
       await cekejNa(page, 'autoři hymny v kartě', () => /Škroup/.test(document.querySelector('#info:not([hidden]) .hymna-autor')?.textContent || '')
@@ -5356,7 +5361,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { modre: modre.length, np: modre.includes('np'), jp: modre.includes('jp'), vse, souhrn };
       });
       ocekavej(albumBarvy.np && !albumBarvy.jp && albumBarvy.modre > 50 && albumBarvy.vse > albumBarvy.modre && /s modrou: máš \d+ z \d+/.test(albumBarvy.souhrn), `album vlajek podle barev (${JSON.stringify(albumBarvy)})`);
-      // Víc odznaků najednou: jedno oznámení „Nové odznaky: …“.
+      // Víc odznaků najednou: jedno oznámení „Nové odznaky: …“. Nejdřív dojede fronta starších oznámení
+      // (razítka z dřívějších karet) – jinak by na řadu přišlo až po čekání testu.
+      await cekejNa(page, 'fronta oznámení dojede', () => document.getElementById('oznameni')?.hidden, null, 40_000);
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'
         && /Nové odznaky: Testovací A, Testovací B/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
