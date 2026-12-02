@@ -122,7 +122,8 @@ def main():
     # Jeden bod na místo narození (v Praze se jich narodilo víc) – seznam lidí jde do karty.
     features = []
     for (misto, bod), lidi in mista.items():
-        popisek = f"{lidi[0]['ik']} {lidi[0]['n']}" if len(lidi) == 1 else f"⭐ {misto} ({len(lidi)})"
+        # Bez emoji – písmo mapy má jen latinku a pár značek (jinak by mapa hledala chybějící znaky).
+        popisek = lidi[0]['n'] if len(lidi) == 1 else f"{misto} ({len(lidi)})"
         features.append({'type': 'Feature', 'properties': {'misto': misto, 'lidi': lidi, 'popisek': popisek, 'pocet': len(lidi)},
                          'geometry': {'type': 'Point', 'coordinates': list(bod)}})
     cil = ROOT / 'data' / 'osobnosti.json'
