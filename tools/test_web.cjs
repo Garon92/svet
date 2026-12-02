@@ -4594,10 +4594,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           },
         });
         puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        // Zvýraznění se zaznamená, i kdyby ho hned zrušilo další čtení (časovač „Čti mi nahlas“ z dřívějška).
+        let videno = 0;
+        const pozorovatel = new MutationObserver(() => { videno = Math.max(videno, document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length); });
+        pozorovatel.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
         window.globus.rychlyKviz('pravdaLez');
         for (let i = 0; i < 50 && !document.querySelector('#kvizy3[open] .kvizy3-otazka .slovo'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        await new Promise((ok) => setTimeout(ok, 50));
+        pozorovatel.disconnect();
         const slova = document.querySelectorAll('#kvizy3 .kvizy3-otazka .slovo').length;
-        const zvyraznene = document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length;
+        const zvyraznene = Math.max(videno, document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length);
         document.getElementById('kvizy3')?.close();
         window.speechSynthesis.cancel();
         if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
@@ -4683,19 +4689,43 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/rozpoznani.js?v=${v}`);
         const puvodni = window.SpeechRecognition;
-        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'myslím že je to Francie' }]] }); this.onend?.(); }, 10); } };
+        // Tlačítko si třídu rozpoznávání vezme při vytvoření – přepis se proto bere z proměnné.
+        window.__prepis = 'myslím že je to Francie';
+        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: window.__prepis }]] }); this.onend?.(); }, 10); } };
         const kliknuto = [];
         const zprava = document.createElement('p');
         const tl = m.tlacitkoRekniOdpoved({ moznosti: ['Německo', 'Francie', 'Itálie'], zprava, klikni: (x) => kliknuto.push(x) });
         tl.click();
         await new Promise((ok) => setTimeout(ok, 100));
-        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'banán' }]] }); this.onend?.(); }, 10); } };
+        window.__prepis = 'banán';
         tl.click();
         await new Promise((ok) => setTimeout(ok, 100));
         if (puvodni) window.SpeechRecognition = puvodni; else delete window.SpeechRecognition;
+        delete window.__prepis;
         return { kliknuto, zprava: zprava.textContent, text: tl.textContent };
       });
       ocekavej(hlasSouboj.kliknuto.join() === 'Francie' && /banán/.test(hlasSouboj.zprava) && hlasSouboj.text === '🎤 Řeknu to', `odpověď hlasem (${JSON.stringify(hlasSouboj)})`);
+      // Město, jméno, zvíře hlasem (E046) a anglické možnosti s lang="en" (C092).
+      const mjzHlas = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const puvodni = window.SpeechRecognition;
+        window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'francie.' }]] }); this.onend?.(); }, 10); } };
+        window.globus.akce.mjz();
+        for (let i = 0; i < 50 && !document.querySelector('#kvizy3[open] .diktuj-hlasem'); i += 1) await cekej(100);
+        document.querySelector('#kvizy3 .diktuj-hlasem')?.click();
+        await cekej(100);
+        const hodnota = document.querySelector('#kvizy3 .mjz-radek input')?.value;
+        document.getElementById('kvizy3')?.close();
+        if (puvodni) window.SpeechRecognition = puvodni; else delete window.SpeechRecognition;
+        window.globus.rychlyKviz('anglicky');
+        for (let i = 0; i < 50 && window.globus.posledniRychlaSada?.klic !== 'anglicky'; i += 1) await cekej(100);
+        await cekej(100);
+        const moznosti = [...document.querySelectorAll('#kvizy3 .kviz-moznost')];
+        const lang = moznosti.length && moznosti.every((b) => b.lang === 'en');
+        document.getElementById('kvizy3')?.close();
+        return { hodnota, lang, pocet: moznosti.length };
+      });
+      ocekavej(mjzHlas.hodnota === 'Francie' && mjzHlas.lang, `Město, jméno, zvíře hlasem a lang u angličtiny (${JSON.stringify(mjzHlas)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

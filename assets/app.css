@@ -2110,6 +2110,10 @@ body:not(.p-pravitko) .pravitko-cteni { display: none; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }
 .mjz-vysledek { padding-left: 0; list-style: none; display: grid; gap: 4px; }
 .mjz-vysledek small { color: var(--text-tlumeny); }
+.mjz-radek { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; }
+.mjz-radek .denik-poznamka { margin: 0; flex: 1; }
+.diktuj-hlasem { flex: none; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; font-size: 18px; }
+.diktuj-hlasem.posloucha { background: var(--zluta); color: #222; }
 .hry-dalsi { margin-top: 14px; }
 .hry-dalsi h3 { margin: 0 0 6px; }
 .hry-vek { margin: 0 0 10px; }
