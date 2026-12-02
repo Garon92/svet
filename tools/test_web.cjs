@@ -1931,6 +1931,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Dnes večer/.test(b.textContent)).click());
     await page.waitForFunction(() => /Kdy se setmí/.test(document.querySelector('#nebe .nebe-obsah')?.textContent || '') && document.querySelectorAll('#nebe .nebe-den').length === 30, null, { timeout: 30_000, polling: 250 });
     await page.evaluate(() => document.getElementById('nebe').close());
+    // Měsíc dnes (I072): ikonka v hlavičce s fází (24. 12. 2026 úplněk, 9. 12. 2026 nov), klepnutí otevře oblohu.
+    const mesicDnes = await page.evaluate(async () => {
+      const g = window.globus;
+      const b = document.getElementById('mesic-tlacitko');
+      const v = { ikona: b?.textContent, popis: b?.getAttribute('aria-label'),
+        uplnek: g.fazeMesiceDnes(new Date(Date.UTC(2026, 11, 24, 12))).emoji, nov: g.fazeMesiceDnes(new Date(Date.UTC(2026, 11, 9, 12))).emoji };
+      b?.click();
+      for (let i = 0; i < 100 && !document.querySelector('dialog#nebe[open]'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      v.nebe = !!document.querySelector('dialog#nebe[open]');
+      document.getElementById('nebe')?.close();
+      return v;
+    });
+    ocekavej(['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'].includes(mesicDnes.ikona) && /Měsíc dnes/.test(mesicDnes.popis || '') && mesicDnes.uplnek === '🌕'
+      && mesicDnes.nov === '🌑' && mesicDnes.nebe, `Měsíc dnes v hlavičce (${JSON.stringify(mesicDnes)})`);
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Vesmírný kvíz/.test(b.textContent)).click());
     await page.waitForSelector('#nastroj-kviz[open] .kviz-volba', { timeout: 30_000 });
     await page.evaluate(() => document.querySelector('#nastroj-kviz .kviz-volba').click());

@@ -480,6 +480,14 @@ body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .cteni-tlacitko:hover { border-color: var(--akcent); }
 .cteni-tlacitko[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.35); }
 @media (pointer: coarse) { .cteni-tlacitko { width: 40px; height: 40px; } }
+.mesic-tlacitko {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara);
+  background: var(--panel-svetly); font-size: calc(18px * var(--pismo)); line-height: 1;
+}
+.mesic-tlacitko:hover { border-color: var(--akcent); }
+@media (pointer: coarse) { .mesic-tlacitko { width: 40px; height: 40px; } }
+/* Na úzkém telefonu by se hlavička nevešla – Měsíc je i v Objevuj (Dnes večer na obloze). */
+@media (max-width: 430px) { .mesic-tlacitko { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tlacitko-hlas.mluvi { animation: none; } }
 .napoveda-rychlost, .napoveda-predvolby { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
 .napoveda-polozka strong .tlacitko-hlas, .objevuj-telo h3 .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
