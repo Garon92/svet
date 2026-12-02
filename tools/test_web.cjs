@@ -289,6 +289,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     const rez = await page.evaluate(() => ({ km: +document.querySelector('#info .profil-pohori').dataset.km, profil: !!document.querySelector('#info .profil-pohori .profil') }));
     ocekavej(rez.km >= 15 && rez.km <= 90 && rez.profil, `výškový profil napříč Krkonošemi (${JSON.stringify(rez)})`);
     await page.keyboard.press('Escape');
+    // Citlivé fotky (G089): u článků o válkách a bitvách se fotka z Wikipedie neukáže, u státu nebo města ano.
+    const citlive = await page.evaluate(() => {
+      const c = window.globus.citlivyClanek;
+      return [
+        c({ title: 'Druhá světová válka', extract: 'Druhá světová válka byl globální vojenský konflikt. Trvala šest let.' }),
+        c({ title: 'Bitva u Slavkova', description: 'bitva napoleonských válek', extract: 'Bitva u Slavkova se odehrála roku 1805.' }),
+        !c({ title: 'Francie', description: 'stát v západní Evropě', extract: 'Francie je stát v západní Evropě. Po válce se stala zakládajícím členem Evropského společenství.' }),
+        !c({ title: 'Praha', extract: 'Praha je hlavní město České republiky.' }),
+        !c({ title: 'Bítov', extract: 'Bítov je hrad na Vranovské přehradě.' }),
+      ];
+    });
+    ocekavej(citlive.every(Boolean), `citlivé fotky z Wikipedie (${citlive})`);
     await page.fill('#hledat', '50.16 14.75');
     await page.waitForFunction(() => window.globus.hledani.radky[0]?.e?.druh === 'souradnice', null, { timeout: 30_000 });
     await page.keyboard.press('Enter');
