@@ -4148,7 +4148,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         sousedeCeska: m.otazkySousedeCeska(info), spz: m.otazkySpz(), horyPohori: m.otazkyHoryPohori(), podobneVlajky: m.otazkyPodobneVlajky(info),
         teplo: m.otazkyTeplo(info, (await (await fetch(`data/podnebi.json?v=${v}`)).json()).mesta),
         denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()), vanoce: m.otazkyVanoce(info), pohadky: m.otazkyPohadky(info),
-        slavniCesi: m.otazkySlavniCesi(await (await fetch(`data/osobnosti.json?v=${v}`)).json()), jmena: m.otazkyStaraJmena(info), vyznam: m.otazkyVyznamJmen(info), ceskaMista: m.otazkyCeskaMista(), dalnice: m.otazkyDalnice(), tradice: m.otazkyTradice(), mladeStaty: m.otazkyMladeStaty(info), obyvatele: m.otazkyObyvatele(info), cteni: m.otazkyCteni(info, 3), matika: m.otazkyMatika(info), proc: m.otazkyProc() };
+        slavniCesi: m.otazkySlavniCesi(await (await fetch(`data/osobnosti.json?v=${v}`)).json()), jmena: m.otazkyStaraJmena(info), vyznam: m.otazkyVyznamJmen(info), ceskaMista: m.otazkyCeskaMista(), dalnice: m.otazkyDalnice(), tradice: m.otazkyTradice(), mladeStaty: m.otazkyMladeStaty(info), obyvatele: m.otazkyObyvatele(info), cteni: m.otazkyCteni(info, 3), matika: m.otazkyMatika(info), proc: m.otazkyProc(), pouste: m.otazkyPouste(info) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {
           if (o.length < 6) spatne.push(`${k}: jen ${o.length} otázek`);

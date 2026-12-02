@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=e44f32f7';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e44f32f7';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e44f32f7';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=e44f32f7';
-import { oslava, zvuk } from './efekty.js?v=e44f32f7';
+import { h } from './dom.js?v=0b65e186';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0b65e186';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0b65e186';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=0b65e186';
+import { oslava, zvuk } from './efekty.js?v=0b65e186';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=e44f32f7').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0b65e186').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -426,6 +426,7 @@ export const RYCHLE_KVIZY = {
   cteni: ['📖 Čtení s porozuměním', (d) => otazkyCteni(d.info)],
   matika: ['➗ Počítání se zeměpisem', (d) => otazkyMatika(d.info)],
   proc: ['❓ Proč?', () => otazkyProc()],
+  pouste: ['🏜️ Pouště a pralesy', (d) => otazkyPouste(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -903,6 +904,34 @@ const PROC = [
 ];
 export function otazkyProc(n = 10) {
   return zamichej(PROC).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
+}
+
+// ------------------------------------------------------------------ Pouště a pralesy (D022): kde leží
+// [název, ikona, světadíl (klíč KONT), stát (ISO3) | null, zajímavost]
+const POUSTE = [
+  ['Sahara', '🏜️', 'afrika', null, 'Sahara je největší horká poušť na světě – je skoro tak velká jako celá Evropa.'],
+  ['Gobi', '🏜️', 'asie', null, 'Gobi leží v Mongolsku a Číně. V zimě tu mrzne a našly se tu kosti i vejce dinosaurů.'],
+  ['Atacama', '🏜️', 'jizni_amerika', 'CHL', 'Atacama v Chile je nejsušší poušť na světě – na některých místech nepršelo mnoho let.'],
+  ['Namib', '🏜️', 'afrika', 'NAM', 'Namib je nejstarší poušť světa a má obrovské rudé duny. Podle ní se jmenuje Namibie.'],
+  ['Kalahari', '🏜️', 'afrika', null, 'Kalahari pokrývá velkou část Botswany a kus Namibie a Jihoafrické republiky. Žijí tu surikaty i lvi.'],
+  ['Velká Viktoriina poušť', '🏜️', 'oceanie', 'AUS', 'Velká Viktoriina poušť je největší poušť Austrálie.'],
+  ['Mojave', '🏜️', 'severni_amerika', 'USA', 'V poušti Mojave v USA je Údolí smrti – jedno z nejteplejších míst na Zemi.'],
+  ['Takla Makan', '🏜️', 'asie', 'CHN', 'Takla Makan v Číně je poušť plná pohyblivých písečných dun. Vedla kolem ní Hedvábná stezka.'],
+  ['Arabská poušť', '🏜️', 'asie', 'SAU', 'Arabská poušť pokrývá skoro celý Arabský poloostrov, nejvíc Saúdskou Arábii.'],
+  ['Amazonský prales', '🌳', 'jizni_amerika', 'BRA', 'Amazonský prales je největší deštný prales světa – většina leží v Brazílii.'],
+  ['Prales v Kongu', '🌳', 'afrika', 'COD', 'Druhý největší deštný prales světa roste kolem řeky Kongo. Žijí tu gorily a okapi.'],
+  ['Pralesy Bornea', '🌳', 'asie', null, 'Na ostrově Borneo (Indonésie, Malajsie a Brunej) žijí v pralese orangutani.'],
+  ['Daintree', '🌳', 'oceanie', 'AUS', 'Prales Daintree v Austrálii patří k nejstarším deštným pralesům na světě.'],
+  ['Mlžný prales Monteverde', '🌳', 'severni_amerika', 'CRI', 'V mlžném pralese Monteverde v Kostarice jsou stromy pořád zahalené v mracích.'],
+];
+export function otazkyPouste(info, n = 10) {
+  const kont = Object.keys(KONT);
+  const staty = [...new Set(POUSTE.map((x) => x[3]).filter((id) => id && info[id]))];
+  return zamichej(POUSTE).slice(0, n).map(([nazev, ikona, k, stat, proc]) => (stat && info[stat]
+    ? { q: `${ikona} Ve kterém státě leží ${nazev}?`, a: info[stat].name, vysvetleni: proc,
+      moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat)).slice(0, 3).map((x) => info[x].name)]) }
+    : { q: `${ikona} Na kterém světadílu leží ${nazev}?`, a: KONT[k], vysvetleni: proc,
+      moznosti: zamichej([KONT[k], ...zamichej(kont.filter((x) => x !== k)).slice(0, 3).map((x) => KONT[x])]) }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
