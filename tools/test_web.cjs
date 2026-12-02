@@ -4629,6 +4629,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
+      const kolo = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kolo.js?v=${v}`);
+        const d = m.otevriKolo();
+        const i = d.zatoc(2);
+        const r = { i, dilu: d.querySelectorAll('.kolo-svg path').length, ukol: d.querySelector('.kolo-ukol')?.textContent || '' };
+        d.close();
+        return r;
+      });
+      ocekavej(kolo.i === 2 && kolo.dilu === 12 && /sousedy Česka/.test(kolo.ukol), `kolo úkolů pro rodinu (${JSON.stringify(kolo)})`);
       const advent = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/advent.js?v=${v}`);
