@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=b9c34696';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b9c34696';
+import { h } from './dom.js?v=52bb7cf8';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=52bb7cf8';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -40,22 +40,138 @@ export function sekcePlan({ temata }) {
 
 // ------------------------------------------------------------------ vzkaz od rodičů
 const KLIC_VZKAZ = 'globus-vzkaz';
+// Vzkaz hlasem (J017): nahrávka je jen v tomhle zařízení (IndexedDB) a nikam se neposílá – každé dítě (profil) má svou.
+const MAX_NAHRAVKA = 30; // sekund
+let hlasDb = null;
+function otevriHlas() {
+  hlasDb ||= new Promise((ok) => {
+    try {
+      const r = indexedDB.open('globus-vzkaz-hlas', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('hlas');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ok(null);
+      r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  });
+  return hlasDb;
+}
+const hlasy = (mod, fn) => otevriHlas().then((db) => new Promise((ok) => {
+  if (!db) { ok(null); return; }
+  try {
+    const q = fn(db.transaction('hlas', mod).objectStore('hlas'));
+    q.onsuccess = () => ok(q.result ?? null);
+    q.onerror = () => ok(null);
+  } catch { ok(null); }
+}));
+const klicHlasu = () => `vzkaz-${profily().aktivni}`;
+export const nactiHlas = () => hlasy('readonly', (st) => st.get(klicHlasu()));
+export const ulozHlas = (blob) => hlasy('readwrite', (st) => st.put(blob, klicHlasu()));
+const smazHlas = () => hlasy('readwrite', (st) => st.delete(klicHlasu()));
+/** Smazat hlasové vzkazy všech dětí (Soukromí): databázi zavřít a smazat. */
+export async function smazHlasoveVzkazy() {
+  const db = await hlasDb;
+  db?.close();
+  hlasDb = null;
+  await new Promise((ok) => {
+    try {
+      const r = indexedDB.deleteDatabase('globus-vzkaz-hlas');
+      r.onsuccess = () => ok();
+      r.onerror = () => ok();
+      r.onblocked = () => ok();
+    } catch { ok(); }
+  });
+}
 export function sekceVzkaz() {
   const v = cti(KLIC_VZKAZ, {});
   const pole = h('input', { type: 'text', maxlength: 140, class: 'denik-poznamka', value: v.text || '', placeholder: 'Třeba: Najdi, kam pojedeme v létě na dovolenou! 🏖️', 'aria-label': 'Vzkaz pro dítě' });
-  const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' }, v.text && v.precteno ? '✓ Dítě už vzkaz vidělo.' : v.text ? '⏳ Vzkaz čeká na dítě.' : '');
+  const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' }, (v.text || v.hlas) && v.precteno ? '✓ Dítě už vzkaz vidělo.' : v.text || v.hlas ? '⏳ Vzkaz čeká na dítě.' : '');
+  // Nahrávání hlasem: tlačítko spustí mikrofon, druhým klepnutím (nebo po 30 s) se nahrávka uloží.
+  const prehravac = h('audio', { controls: true, class: 'vzkaz-prehravac', hidden: true, 'aria-label': 'Nahraný vzkaz' });
+  const nahrat = h('button', { type: 'button', class: 'tlacitko-sekundarni vzkaz-nahrat' }, '🎙️ Nahrát hlasem');
+  const smazat = h('button', { type: 'button', class: 'tlacitko-sekundarni vzkaz-smazat', hidden: true }, '🗑️ Smazat nahrávku');
+  const ukazNahravku = (blob) => {
+    if (prehravac.src) URL.revokeObjectURL(prehravac.src);
+    if (blob) prehravac.src = URL.createObjectURL(blob); else prehravac.removeAttribute('src');
+    prehravac.hidden = !blob;
+    smazat.hidden = !blob;
+    nahrat.textContent = blob ? '🎙️ Nahrát znovu' : '🎙️ Nahrát hlasem';
+  };
+  if (v.hlas) nactiHlas().then((b) => { if (b) ukazNahravku(b); });
+  let rec = null;
+  let casovac = null;
+  nahrat.onclick = async () => {
+    if (rec?.state === 'recording') { rec.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { stav.textContent = 'Tenhle prohlížeč neumí nahrávat zvuk.'; return; }
+    let proud;
+    try { proud = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { stav.textContent = 'Bez povolení mikrofonu nejde nahrávat.'; return; }
+    const kousky = [];
+    const typ = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
+    try { rec = new MediaRecorder(proud, typ ? { mimeType: typ } : undefined); } catch { proud.getTracks().forEach((t) => t.stop()); stav.textContent = 'Nahrávání se nepodařilo spustit.'; return; }
+    rec.ondataavailable = (e) => { if (e.data?.size) kousky.push(e.data); };
+    rec.onstop = async () => {
+      clearInterval(casovac);
+      proud.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(kousky, { type: rec.mimeType || typ || 'audio/mp4' });
+      if (!blob.size) { stav.textContent = 'Nahrávka je prázdná – zkuste to znovu.'; ukazNahravku(null); return; }
+      await ulozHlas(blob);
+      zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), hlas: true, precteno: false });
+      ukazNahravku(blob);
+      stav.textContent = '⏳ Hlasový vzkaz čeká na dítě.';
+    };
+    rec.start();
+    let zbyva = MAX_NAHRAVKA;
+    nahrat.textContent = `⏹️ Hotovo (${zbyva} s)`;
+    stav.textContent = '🔴 Nahrávám…';
+    casovac = setInterval(() => {
+      zbyva -= 1;
+      nahrat.textContent = `⏹️ Hotovo (${zbyva} s)`;
+      if (zbyva <= 0 && rec?.state === 'recording') rec.stop();
+    }, 1000);
+  };
+  smazat.onclick = async () => {
+    await smazHlas();
+    const vv = cti(KLIC_VZKAZ, {});
+    delete vv.hlas;
+    zapis(KLIC_VZKAZ, vv.text ? vv : {});
+    ukazNahravku(null);
+    stav.textContent = 'Nahrávka smazána.';
+  };
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💌 Vzkaz pro dítě'),
-    h('p', { class: 'poznamka' }, 'Ukáže se při příštím spuštění glóbu (jednou).'),
+    h('p', { class: 'poznamka' }, 'Ukáže se při příštím spuštění glóbu (jednou). Vzkaz můžete i namluvit – nahrávka zůstane jen v tomhle zařízení.'),
     h('div', { class: 'rodice-radek' }, pole, h('button', {
-      type: 'button', class: 'tlacitko-sekundarni', onclick: () => { zapis(KLIC_VZKAZ, pole.value.trim() ? { text: pole.value.trim(), precteno: false } : {}); stav.textContent = pole.value.trim() ? '⏳ Vzkaz čeká na dítě.' : 'Vzkaz smazán.'; },
-    }, '💾 Uložit')), stav);
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
+        const hlas = !!cti(KLIC_VZKAZ, {}).hlas;
+        const text = pole.value.trim();
+        zapis(KLIC_VZKAZ, text || hlas ? { ...(text ? { text } : {}), ...(hlas ? { hlas } : {}), precteno: false } : {});
+        stav.textContent = text || hlas ? '⏳ Vzkaz čeká na dítě.' : 'Vzkaz smazán.';
+      },
+    }, '💾 Uložit')),
+    h('div', { class: 'rodice-radek vzkaz-hlas' }, nahrat, smazat), prehravac, stav);
 }
-/** Vzkaz k zobrazení (jednou) – vrátí text a označí ho za přečtený. */
+/** Vzkaz k zobrazení (jednou) – vrátí text a označí ho za přečtený. Vzkaz s nahrávkou ukazuje hlasovyVzkaz(). */
 export function vzkazKZobrazeni() {
   const v = cti(KLIC_VZKAZ, {});
-  if (!v.text || v.precteno) return null;
+  if (!v.text || v.precteno || v.hlas) return null;
   zapis(KLIC_VZKAZ, { ...v, precteno: true });
   return v.text;
+}
+/** Hlasový vzkaz připravený k přehrání: { text, prehraj } – prehraj() ho po klepnutí dítěte hned pustí (iPad pouští
+ * zvuk jen přímo po klepnutí, proto je nahrávka načtená předem) a označí za přečtený. Dokud si ho dítě nepustí, ukáže se znovu. */
+export async function hlasovyVzkaz() {
+  const v = cti(KLIC_VZKAZ, {});
+  if (!v.hlas || v.precteno) return null;
+  const blob = await nactiHlas();
+  if (!blob) return null;
+  const a = new Audio(URL.createObjectURL(blob));
+  a.preload = 'auto';
+  return {
+    text: v.text || '',
+    prehraj: () => {
+      try { a.currentTime = 0; } catch { /* ještě nenačteno */ }
+      a.play()?.catch?.(() => {});
+      zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), precteno: true });
+    },
+  };
 }
 
 // ------------------------------------------------------------------ výsledky žáků (učitel)

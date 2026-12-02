@@ -5526,6 +5526,35 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await modul19('rodice3.js');
       const r3m = await page.evaluate(() => ({ vzkaz: window.__m.vzkazKZobrazeni(), znovu: window.__m.vzkazKZobrazeni(), csv: window.__m.csvAktivity().slice(0, 20) }));
       ocekavej(r3m.vzkaz === 'Testovací vzkaz 🌍' && r3m.znovu === null && r3m.csv === '﻿datum;minuty;otazky', `vzkaz jednou a CSV (${JSON.stringify(r3m)})`);
+      // Vzkaz hlasem (J017): nahrávka v zařízení → oznámení s přehráním (textový vzkaz se zvlášť neukáže), po přehrání přečteno;
+      // v sekci rodičů přehrávač a Smazat nahrávku.
+      const hlasVz = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const m = window.__m;
+        await m.ulozHlas(new Blob([new Uint8Array(64)], { type: 'audio/webm' }));
+        localStorage.setItem('globus-vzkaz', JSON.stringify({ text: 'Ahoj z práce', hlas: true, precteno: false }));
+        const r = { textovy: m.vzkazKZobrazeni() };
+        const hv = await m.hlasovyVzkaz();
+        r.text = hv?.text;
+        r.prehraj = typeof hv?.prehraj;
+        hv?.prehraj();
+        r.precteno = JSON.parse(localStorage.getItem('globus-vzkaz')).precteno;
+        r.znovu = await m.hlasovyVzkaz();
+        const sekce = m.sekceVzkaz();
+        document.body.append(sekce);
+        for (let i = 0; i < 20 && sekce.querySelector('audio.vzkaz-prehravac').hidden; i += 1) await cekej(100);
+        r.prehravac = !sekce.querySelector('audio.vzkaz-prehravac').hidden;
+        r.nahrat = sekce.querySelector('.vzkaz-nahrat')?.textContent;
+        sekce.querySelector('.vzkaz-smazat').click();
+        await cekej(300);
+        r.poSmazani = await m.nactiHlas();
+        r.stav = JSON.parse(localStorage.getItem('globus-vzkaz') || '{}');
+        sekce.remove();
+        localStorage.removeItem('globus-vzkaz');
+        return r;
+      });
+      ocekavej(hlasVz.textovy === null && hlasVz.text === 'Ahoj z práce' && hlasVz.prehraj === 'function' && hlasVz.precteno === true && hlasVz.znovu === null
+        && hlasVz.prehravac && /Nahrát znovu/.test(hlasVz.nahrat) && hlasVz.poSmazani === null && !hlasVz.stav.hlas && hlasVz.stav.text === 'Ahoj z práce', `vzkaz hlasem (${JSON.stringify(hlasVz)})`);
       await page.evaluate(() => window.globus.kontrolaCilu());
       await cekejNa(page, 'oslava splněného cíle', () => /Splnil\(a\) jsi týdenní cíl/.test(document.getElementById('oznameni').textContent));
       await page.evaluate(() => window.globus.akce.mujPrehled());
