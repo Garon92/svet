@@ -32,7 +32,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   vrstva **🌊 Úmoří** obarví řeky Česka podle moře (Severní, Baltské, Černé) a ukáže Klepáč – „střechu Evropy“,
   a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města). Čeština v zeměpise: rychlé kvízy
   **Velká písmena v názvech** (s pravidlem u každé odpovědi) a **Francouzský, nebo italský?** (přídavná jména od států);
-  angličtina: **Barvy a zvířata anglicky** (🔊 u možností čte anglický hlas).
+  angličtina: **Barvy a zvířata anglicky** (🔊 u možností čte anglický hlas); dál **Sousedé Česka pro nejmenší**,
+  **Značky aut v krajích** (písmeno na SPZ) a **Ve kterém pohoří je…?**
 - **Karta státu:** vlajka (u 22 států i **zajímavost o vlajce**), hlavní město (klepnutím se ukáže na glóbu), obyvatelé a rozloha
   i s **pořadím na světě** („42. největší“), **hustota zalidnění**, jestli má stát **moře**, **vzdálenost od Prahy** (i letadlem,
   a po „Kde jsem?“ i od tebe), **jaké je tam teď roční období**, sousedé s vlajkami, ⚖️ **porovnání s jiným státem** vedle sebe,

@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=daaa1daa';
-import { mluv, sHlasem } from './hlas.js?v=daaa1daa';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=daaa1daa';
-import { oslava, zvuk } from './efekty.js?v=daaa1daa';
+import { h } from './dom.js?v=373b6246';
+import { mluv, sHlasem } from './hlas.js?v=373b6246';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=373b6246';
+import { oslava, zvuk } from './efekty.js?v=373b6246';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -377,6 +377,9 @@ export const RYCHLE_KVIZY = {
   pravopis: ['✍️ Velká písmena v názvech', () => otazkyPravopis()],
   pridavna: ['🧀 Francouzský, nebo italský?', () => otazkyPridavna()],
   anglicky: ['🇬🇧 Barvy a zvířata anglicky', () => otazkyAnglicky()],
+  sousedeCeska: ['🇨🇿 Sousedé Česka pro nejmenší', (d) => otazkySousedeCeska(d.info)],
+  spz: ['🚗 Značky aut v krajích', () => otazkySpz()],
+  horyPohori: ['⛰️ Ve kterém pohoří je…?', () => otazkyHoryPohori()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -447,6 +450,44 @@ export function otazkyAnglicky(n = 10) {
       moznosti: zamichej([en, ...zamichej(skupina.filter((x) => x[2] !== en)).slice(0, 3).map((x) => x[2])]),
     };
   });
+}
+
+// ------------------------------------------------------------------ Sousedé Česka pro nejmenší (D037)
+const SOUSEDE_CESKA = [['DEU', 'na západě', 'Berlín'], ['POL', 'na severu', 'Varšava'], ['SVK', 'na východě', 'Bratislava'], ['AUT', 'na jihu', 'Vídeň']];
+const NESOUSEDE = ['FRA', 'ITA', 'HUN', 'NLD', 'BEL', 'CHE', 'DNK', 'SVN', 'HRV', 'ESP'];
+export function otazkySousedeCeska(info, n = 8) {
+  const jm = (id) => info[id]?.name || id;
+  const otazky = [];
+  for (const [id] of zamichej(SOUSEDE_CESKA).slice(0, 3)) {
+    otazky.push({ q: 'Který z těchto států sousedí s Českem?', a: jm(id), moznosti: zamichej([jm(id), ...zamichej(NESOUSEDE).slice(0, 3).map(jm)]), stat: info[id] });
+  }
+  for (const [id, strana] of zamichej(SOUSEDE_CESKA).slice(0, 2)) {
+    otazky.push({ q: `Na které straně Česka leží ${jm(id)}?`, a: strana, moznosti: ['na severu', 'na jihu', 'na východě', 'na západě'], stat: info[id] });
+  }
+  for (const [id, , mesto] of zamichej(SOUSEDE_CESKA).slice(0, 2)) {
+    otazky.push({ q: `Jaké hlavní město má ${jm(id)}?`, a: mesto, moznosti: zamichej(['Berlín', 'Varšava', 'Bratislava', 'Vídeň']), stat: info[id] });
+  }
+  otazky.push({ q: 'Se kolika státy sousedí Česko?', a: '4', moznosti: ['3', '4', '5', '6'], vysvetleni: 'S Německem, Polskem, Slovenskem a Rakouskem.' });
+  return zamichej(otazky).slice(0, n);
+}
+// ------------------------------------------------------------------ SPZ krajů (D039): písmeno na značce auta
+const SPZ = [['A', 'Praha'], ['S', 'Středočeský kraj'], ['C', 'Jihočeský kraj'], ['P', 'Plzeňský kraj'], ['K', 'Karlovarský kraj'], ['U', 'Ústecký kraj'],
+  ['L', 'Liberecký kraj'], ['H', 'Královéhradecký kraj'], ['E', 'Pardubický kraj'], ['J', 'Kraj Vysočina'], ['B', 'Jihomoravský kraj'],
+  ['M', 'Olomoucký kraj'], ['Z', 'Zlínský kraj'], ['T', 'Moravskoslezský kraj']];
+export function otazkySpz(n = 10) {
+  return zamichej(SPZ).slice(0, n).map(([pismeno, kraj], i) => (i % 2
+    ? { q: `🚗 Auto má na značce písmeno ${pismeno} (třeba 1${pismeno}2 3456). Odkud je?`, a: kraj, moznosti: zamichej([kraj, ...zamichej(SPZ.filter((x) => x[1] !== kraj)).slice(0, 3).map((x) => x[1])]) }
+    : { q: `🚗 Jaké písmeno mají na značce auta z kraje ${kraj}?`, a: pismeno, moznosti: zamichej([pismeno, ...zamichej(SPZ.filter((x) => x[0] !== pismeno)).slice(0, 3).map((x) => x[0])]), presne: true }));
+}
+// ------------------------------------------------------------------ Ve kterém pohoří je…? (D018)
+const HORY_POHORI = [['Mont Blanc', 'Alpy'], ['Matterhorn', 'Alpy'], ['Zugspitze', 'Alpy'], ['Everest', 'Himálaj'], ['K2', 'Karákóram'], ['Aconcagua', 'Andy'],
+  ['Elbrus', 'Kavkaz'], ['Gerlachovský štít', 'Tatry'], ['Sněžka', 'Krkonoše'], ['Praděd', 'Jeseníky'], ['Lysá hora', 'Beskydy'], ['Aneto', 'Pyreneje'],
+  ['Toubkal', 'Atlas'], ['Galdhøpiggen', 'Skandy'], ['Ben Nevis', 'Grampiany'], ['Musala', 'Rila'], ['Plechý', 'Šumava'], ['Klínovec', 'Krušné hory']];
+export function otazkyHoryPohori(n = 10) {
+  const pohori = [...new Set(HORY_POHORI.map((x) => x[1]))];
+  return zamichej(HORY_POHORI).slice(0, n).map(([hora, p]) => ({
+    q: `⛰️ Ve kterém pohoří je hora ${hora}?`, a: p, moznosti: zamichej([p, ...zamichej(pohori.filter((x) => x !== p)).slice(0, 3)]),
+  }));
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
