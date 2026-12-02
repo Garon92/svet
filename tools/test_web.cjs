@@ -5823,6 +5823,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(prekryv === 'ne', `legenda nepřekrývá kartu (${prekryv})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Morava"]')?.click(); });
+      // Cyklostezky (H038): sedm dálkových tras; klepnutí na čáru otevře kartu trasy s cyklomapou.
+      await page.evaluate(() => window.globus.akce.cyklostezky());
+      await cekejNaData(page, 'cyklostezky', 7, 30_000);
+      await cekejNaKlid(page);
+      const cyklo = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['cyklo-cary'] }).find((x) => x.geometry.type.includes('LineString'));
+        if (!f) return false;
+        const g = f.geometry.type === 'LineString' ? f.geometry.coordinates : f.geometry.coordinates[0];
+        const bod = g[Math.floor(g.length / 2)];
+        const p = m.project(bod);
+        if (p.x < 420 || p.x > 1240 || p.y < 140 || p.y > 760) return false;
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return 'ok';
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná trasa na obrazovce');
+      if (cyklo === 'ok') await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Cyklostezka', null, { timeout: 30_000 }).catch(() => {});
+      const trasa = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, mapy: document.querySelector('#info .odkaz-vylet')?.href || '' }));
+      ocekavej(cyklo === 'ok' && trasa.nadtitul === 'Cyklostezka' && /mapy\.cz\/cyklo/.test(trasa.mapy), `cyklostezky: karta trasy (${cyklo}, ${JSON.stringify(trasa)})`);
+      await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Cyklostezky"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);

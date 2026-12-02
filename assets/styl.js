@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=940804e6';
+export const VERZE_DAT = '?v=a0ff849f';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 10.2, "data": 12.6, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 10.2, "data": 12.7, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -315,6 +315,7 @@ export function vytvorStyl() {
     osobnosti: { type: 'geojson', data: PRAZDNE },
     stanice: { type: 'geojson', data: PRAZDNE },
     zoo: { type: 'geojson', data: PRAZDNE },
+    cyklostezky: { type: 'geojson', data: PRAZDNE, attribution: 'Cyklostezky: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a> (ODbL)' },
     zeme: { type: 'geojson', data: PRAZDNE, attribution: 'Historické země: obce © <a href="https://cuzk.gov.cz/" target="_blank" rel="noopener">ČÚZK</a> (CC BY 4.0), <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>' },
     okresy: { type: 'geojson', data: PRAZDNE, attribution: 'Okresy: © <a href="https://cuzk.gov.cz/" target="_blank" rel="noopener">ČÚZK</a> (CC BY 4.0)' },
     zeleznice: { type: 'geojson', data: PRAZDNE, attribution: 'Železnice: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a> (ODbL)' },
@@ -903,6 +904,16 @@ export function vytvorStyl() {
       id: 'zeme-popisky', type: 'symbol', source: 'zeme', filter: ['==', ['get', 'vrstva'], 'popisek'], minzoom: 4, layout: {
         ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(5, 14, 8, 26), 'text-letter-spacing': 0.12,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.8 },
+    },
+    // Cyklostezky (H038): dálkové trasy EuroVelo, Greenways a Panevropská – každá svou barvou, značka podél čáry.
+    {
+      id: 'cyklo-cary', type: 'line', source: 'cyklostezky', layout: { ...vis(false), 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': ['match', ['get', 'ref'], 'EV7', '#ffd43b', 'EV4', '#ff922b', 'EV9', '#94d82d', 'EV13', '#ff6b6b', 'GW P-W', '#63e6be', 'GW K-M-W', '#4dabf7', '#da77f2'], 'line-width': zoomSize(5, 2, 10, 4.5), 'line-opacity': 0.9 },
+    },
+    {
+      id: 'cyklo-popisky', type: 'symbol', source: 'cyklostezky', minzoom: 6.5, layout: {
+        ...vis(false), 'symbol-placement': 'line', 'text-field': ['get', 'ref'], 'text-font': PISMO_TUCNE, 'text-size': 11.5, 'symbol-spacing': 320,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.6 },
     },
     // Železnice Česka (H040): hlavní tratě jako kolej (tmavá čára s bílými pražci) a velká nádraží.
     {

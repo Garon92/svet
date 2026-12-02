@@ -863,6 +863,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   kódy starých SPZ z Wikidat (CC0).
 - Čechy, Morava a Slezsko: hranice obcí z RÚIAN © ČÚZK (CC BY 4.0) a jejich historická země z Wikidat (CC0) –
   `data/cesko_zeme.json` z `tools/build_zeme.py` (hranice přibližná, po obcích).
+- Cyklostezky: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) – `data/cyklostezky.json`
+  z `tools/build_cyklo.py` (české úseky tras EuroVelo, Greenways a Panevropské, zjednodušené).
 - Železnice Česka: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) – `data/zeleznice.json`
   z `tools/build_zeleznice.py` (hlavní tratě zjednodušené, velká nádraží).
 - Hymny: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na stránku souboru s licencí).
