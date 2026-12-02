@@ -1421,6 +1421,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta polární stanice', () => /Mendelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
         && /Česko/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-stanice').checked) document.getElementById('vrstva-stanice').click(); });
+      // ZOO v Česku: 19 zoo, karta s webem a výletem.
+      await page.evaluate(() => { window.globus.akce.zoo(); });
+      await cekejNaData(page, 'zoo', 15);
+      await page.evaluate(async () => { const d = await window.globus.map.getSource('zoo').getData(); const f = d.features.find((x) => x.properties.n === 'Zoo Praha'); window.globus.ukazZoo(f.properties, f.geometry.coordinates); });
+      await cekejNa(page, 'karta zoo', () => /Zoo Praha/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
+        && !!document.querySelector('#info .zoo-web') && !!document.querySelector('#info .odkaz-vylet'), null, 15_000);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-zoo').checked) document.getElementById('vrstva-zoo').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

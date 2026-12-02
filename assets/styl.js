@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=f5c3bed4';
+export const VERZE_DAT = '?v=0b915c1a';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -307,6 +307,7 @@ export function vytvorStyl() {
     olympiady: { type: 'geojson', data: PRAZDNE },
     osobnosti: { type: 'geojson', data: PRAZDNE },
     stanice: { type: 'geojson', data: PRAZDNE },
+    zoo: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -823,6 +824,17 @@ export function vytvorStyl() {
         'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
+    },
+    // ZOO v Česku: zelené kroužky s názvem.
+    {
+      id: 'zoo-body', type: 'circle', source: 'zoo', layout: vis(false),
+      paint: { 'circle-radius': zoomSize(5, 5, 9, 8), 'circle-color': '#5fd48a', 'circle-stroke-color': '#0d3b1e', 'circle-stroke-width': 2 },
+    },
+    {
+      id: 'zoo-popisky', type: 'symbol', source: 'zoo', minzoom: 6, layout: {
+        ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10,
+      }, paint: { 'text-color': '#c9f7d9', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     // Polární stanice v Antarktidě: česká Mendelova stanice červeně, ostatní ledově modře.
     {
