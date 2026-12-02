@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
-// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=ded7477f';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=ded7477f';
-import { oslava, zvuk } from './efekty.js?v=ded7477f';
+// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=fc332b12';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=fc332b12';
+import { oslava, zvuk } from './efekty.js?v=fc332b12';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -38,6 +38,81 @@ function obrazovka(nadpis, popis, ...obsah) {
 }
 const staty = (info, min = 1e6) => Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= min).map(([id, s]) => ({ id, ...s }));
 const vlajka = (s) => (s.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${s.iso2}.png`, alt: '' }) : null);
+
+// ------------------------------------------------------------------ Balónky s vlajkami
+// Balónky s vlajkami stoupají vzhůru – klepni na ten se zadanou vlajkou, než uletí. 10 kol, každé o kousek rychlejší;
+// mladší děti mají méně balónků a jen velké státy. Bez animací (omezený pohyb) balónky stojí a čeká se na klepnutí.
+const KLIC_BALONKY = 'globus-balonky';
+export function balonky({ info, vek }) {
+  const g = ++generace;
+  const pool = staty(info, vek === '5-7' ? 15e6 : 3e6);
+  const KOL = 10;
+  const klid = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci');
+  let kolo = 0;
+  let body = 0;
+  const nejlepsi = Number((() => { try { return localStorage.getItem(KLIC_BALONKY); } catch { return 0; } })()) || 0;
+  const otazka = h('p', { class: 'minihra-otazka' });
+  const plocha = h('div', { class: `balonky-plocha${klid ? ' bez-pohybu' : ''}` });
+  const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka('🎈 Balónky s vlajkami', `Klepni na balónek se správnou vlajkou, než uletí! Rekord: ${nejlepsi} z ${KOL}.`, otazka, plocha, zprava);
+  const konec = () => {
+    const novy = body > nejlepsi;
+    if (novy) { try { localStorage.setItem(KLIC_BALONKY, String(body)); } catch { /* soukromé okno */ } }
+    if (body >= 8) oslava();
+    otazka.textContent = `Hotovo – ${body} z ${KOL} balónků!${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    plocha.replaceChildren();
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => balonky({ info, vek }) }, '🎈 Hrát znovu'));
+  };
+  const dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    if (kolo >= KOL) return konec();
+    kolo += 1;
+    const cil = nahodne(pool);
+    const ostatni = zamichej(pool.filter((s) => s.id !== cil.id)).slice(0, vek === '5-7' ? 2 : 4);
+    const vse = zamichej([cil, ...ostatni]);
+    let hotovo = false;
+    okno.dataset.cil = cil.id;
+    otazka.textContent = `🎈 ${kolo}/${KOL}: Kde je vlajka – ${cil.name}?`;
+    zprava.textContent = '';
+    if (ctiNahlas()) mluv(`Kde je vlajka ${cil.name}?`);
+    const ukonci = (text, ok) => {
+      if (hotovo) return;
+      hotovo = true;
+      for (const b of plocha.querySelectorAll('.balonek')) {
+        b.disabled = true;
+        if (b.dataset.id === cil.id) b.classList.add(ok ? 'praskl' : 'spravny');
+      }
+      zprava.textContent = text;
+      dalsiKolo(g, dalsi, ok ? 900 : 1700);
+    };
+    // Rychlost: první kolo asi 8 s přes plochu, poslední asi 4,5 s.
+    const doba = Math.max(4.5, 8 - (kolo - 1) * 0.4);
+    plocha.replaceChildren(...vse.map((s, i) => {
+      const b = h('button', {
+        type: 'button', class: 'balonek', 'data-id': s.id, 'aria-label': `Balónek ${i + 1}`,
+        style: `left:${4 + (i * 92) / vse.length}%;animation-duration:${doba}s;animation-delay:${(Math.random() * 0.6).toFixed(2)}s`,
+        onclick: (e) => {
+          if (hotovo) return;
+          if (s.id === cil.id) {
+            body += 1;
+            zvuk('ok');
+            ukonci(`✅ Správně – ${cil.name}! (${body} b.)`, true);
+          } else {
+            zvuk('chyba');
+            e.currentTarget.disabled = true;
+            e.currentTarget.classList.add('spatne');
+          }
+        },
+      }, vlajka(s), h('span', { class: 'balonek-provazek', 'aria-hidden': 'true' }));
+      // Správný balónek uletěl – kolo končí (bez pohybu se čeká na klepnutí).
+      if (s.id === cil.id && !klid) b.addEventListener('animationend', () => ukonci(`🎈 Uletěl! Vlajka ${cil.name} byla tahle.`, false));
+      return b;
+    }));
+    return undefined;
+  };
+  dalsi();
+  return { kola: KOL };
+}
 
 // ------------------------------------------------------------------ Výš nebo níž?
 const VLASTNOSTI = [

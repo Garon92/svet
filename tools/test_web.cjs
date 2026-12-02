@@ -3052,6 +3052,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(osm.nalezeno === 1 && osm.slov >= 5 && osm.bunek === 64 && osm.tema === 'reky' && osm.velka === 144 && osm.cesko === 'cesko'
         && osm.tisk.tabulek === 2 && osm.tisk.bunek === 288 && osm.tisk.reseni > 10 && osm.tisk.slov >= 5, `osmisměrka s tématy, velikostí a tiskem (${JSON.stringify(osm)})`);
 
+      const balonky = await page.evaluate(() => {
+        const m = window.globus.minihry;
+        m.balonky({ info: window.globus.kviz.api.info(), vek: '8-10' });
+        const okno = document.getElementById('minihry');
+        const v = { pocet: okno.querySelectorAll('.balonek').length, otazka: okno.querySelector('.minihra-otazka')?.textContent };
+        okno.querySelector(`.balonek[data-id="${okno.dataset.cil}"]`).click();
+        v.zprava = okno.querySelector('.kviz-zprava')?.textContent;
+        return v;
+      });
+      ocekavej(balonky.pocet === 5 && /Kde je vlajka/.test(balonky.otazka || '') && /Správně/.test(balonky.zprava || ''), `balónky s vlajkami (${JSON.stringify(balonky)})`);
+
       const serad = await page.evaluate(() => {
         const m = window.globus.minihry;
         const info = window.globus.kviz.api.info();

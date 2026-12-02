@@ -1871,6 +1871,22 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .osmismerka-pismeno.nalezeno { background: rgba(47, 191, 99, 0.35); }
 .hadanka-archiv { margin-top: 12px; }
 .hadanka-archiv ul { padding-left: 18px; display: grid; gap: 6px; }
+.balonky-plocha { position: relative; height: min(52vh, 380px); overflow: hidden; border-radius: 14px; margin: 6px 0;
+  background: linear-gradient(#7cc7ff, #cfe9ff); }
+.balonek { position: absolute; bottom: -120px; width: 74px; height: 92px; padding: 0; border: 0; border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 12%, transparent 13%), #ff6b6b; display: grid; place-items: center;
+  box-shadow: inset -6px -8px 0 rgba(0, 0, 0, 0.12); animation: balonek-let linear forwards; cursor: pointer; }
+.balonek:nth-child(2) { background-color: #ffd23f; } .balonek:nth-child(3) { background-color: #5fd48a; }
+.balonek:nth-child(4) { background-color: #58c4ff; } .balonek:nth-child(5) { background-color: #c58cff; }
+.balonek img.vlajka { width: 52px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.balonek-provazek { position: absolute; top: 100%; left: 50%; width: 1px; height: 34px; background: rgba(0, 0, 0, 0.45); }
+.balonek.spatne { opacity: 0.35; }
+.balonek.praskl { animation: balonek-praskl 0.35s ease-out forwards; }
+.balonek.spravny { outline: 4px solid #2fbf63; }
+.balonky-plocha.bez-pohybu .balonek { animation: none; bottom: 40%; }
+@keyframes balonek-let { from { transform: translateY(0); } to { transform: translateY(calc(-1 * min(52vh, 380px) - 140px)); } }
+@keyframes balonek-praskl { to { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .balonek { animation: none; bottom: 40%; } }
 .osmismerka-volby { display: grid; gap: 6px; margin-bottom: 6px; }
 .osmismerka-volby .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
 .osmismerka-slova { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; font-weight: 700; }
