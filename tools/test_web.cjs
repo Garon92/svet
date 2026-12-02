@@ -4858,6 +4858,37 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(Math.abs(stinTest.leto - 63.3) < 0.6 && Math.abs(stinTest.zima - 16.5) < 0.6 && /Slunce 45° nad obzorem/.test(stinTest.text) && /Podle výpočtu/.test(stinTest.text),
         `změř stín (${JSON.stringify(stinTest)})`);
+      // Cesta snů (F067): Praha → Paříž → Řím z karty státu (tlačítko) i z modulu; součet kilometrů a čára na glóbu.
+      const cestaSnu = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/cesta-snu.js?v=${v}`);
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const pred = localStorage.getItem('globus-cesta-snu');
+        localStorage.setItem('globus-cesta-snu', '[]');
+        m.pridejMisto({ nazev: 'Česko', bod: [14.42, 50.087], ikona: '🇨🇿' });
+        window.globus.ukazStat('FRA');
+        for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-cesta-snu'); i += 1) await cekej(100);
+        document.querySelector('#info .karta-cesta-snu').click();
+        for (let i = 0; i < 40 && m.nactiCestu().length < 2; i += 1) await cekej(100);
+        const dvakrat = m.pridejMisto({ nazev: 'Francie', bod: [2.35, 48.86] });
+        m.pridejMisto({ nazev: 'Itálie', bod: [12.5, 41.9], ikona: '🇮🇹' });
+        window.globus.akce.cestaSnu();
+        for (let i = 0; i < 60 && !document.querySelector('dialog#cesta-snu[open]'); i += 1) await cekej(100);
+        const d = document.getElementById('cesta-snu');
+        const vysledek = { nazvy: m.nactiCestu().map((x) => x.nazev).join('>'), dvakrat, radku: d.querySelectorAll('.cesta-snu-seznam li').length,
+          km: Math.round(m.celkemKm() / 100) * 100, souhrn: d.querySelector('.cesta-snu-souhrn')?.textContent || '' };
+        d.querySelector('.cesta-snu-ukazat').click();
+        await cekej(300);
+        const data = await window.globus.map.getSource('cesta-snu')?.getData();
+        vysledek.car = (data?.features || []).filter((f) => f.geometry.type === 'LineString').length;
+        vysledek.zastavek = (data?.features || []).filter((f) => f.geometry.type === 'Point').length;
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        if (pred === null) localStorage.removeItem('globus-cesta-snu'); else localStorage.setItem('globus-cesta-snu', pred);
+        window.globus.map.getSource('cesta-snu')?.setData({ type: 'FeatureCollection', features: [] });
+        return vysledek;
+      });
+      ocekavej(cestaSnu.nazvy === 'Česko>Francie>Itálie' && cestaSnu.dvakrat === 0 && cestaSnu.radku === 3 && cestaSnu.km >= 1800 && cestaSnu.km <= 2300
+        && /Celkem/.test(cestaSnu.souhrn) && cestaSnu.car === 2 && cestaSnu.zastavek === 3, `cesta snů (${JSON.stringify(cestaSnu)})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
