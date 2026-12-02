@@ -507,6 +507,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(polovicka.vyrazene === Math.floor(polovicka.moznosti / 2) && polovicka.spravnaZustala && polovicka.tlacitkoPryc && polovicka.dalsiBez,
       `kvíz: ✂️ Polovička (${JSON.stringify(polovicka)})`);
+    // Režim pro předškoláky: jen dvě možnosti.
+    const dveMoznosti = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      document.body.classList.add('predskolak');
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse' });
+      k.otevri();
+      await k.start();
+      await new Promise((r) => setTimeout(r, 50));
+      const n = document.querySelectorAll('#kviz .kviz-moznost').length;
+      document.body.classList.remove('predskolak');
+      k.zavri();
+      return n;
+    });
+    ocekavej(dveMoznosti === 2, `kvíz pro předškoláky: dvě možnosti (${dveMoznosti})`);
     await cekejNaKlid(page);
     ocekavej(nekonecno.otazek > 20 && /∞/.test(nekonecno.hlava || '') && /výsledek/i.test(nekonecno.tlacitko || '') && /2 správně v řadě/.test(nekonecno.vysledek || '')
       && nekonecno.rekord === 2, `kvíz: ∞ do první chyby (${JSON.stringify(nekonecno)})`);
@@ -3950,6 +3964,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         && [...document.querySelectorAll('#info .kraj-obsah .stitek')].some((b) => b.textContent === 'Lipno'), null, 30_000);
       await page.evaluate(() => [...document.querySelectorAll('#info .kraj-obsah .stitek')].find((b) => b.textContent === 'Lipno').click());
       await cekejNa(page, 'štítek Lipno otevře kartu nádrže', () => /Lipno/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
+      await page.keyboard.press('Escape');
+      // Karta české řeky: kraje, města a přítoky (Vltava – Praha, Jihočeský kraj, Otava…).
+      await page.evaluate(() => window.globus.ukazMisto({ name: 'Vltava', vrstva: 'reka', ceska: true, rid: 1, delka: 430, usti: 'Labe', wiki: 'Vltava' }, [14.4, 50.1]));
+      await cekejNa(page, 'karta Vltavy: kraje, města a přítoky', () => {
+        const t = document.querySelector('#info:not([hidden]) .reka-cesko')?.textContent || '';
+        return /Jihočeský kraj/.test(t) && /Praha/.test(t) && /Otava/.test(t) && /Berounka/.test(t);
+      }, null, 30_000);
       await page.keyboard.press('Escape');
       await page.evaluate(() => window.globus.rychlyKviz('krajTvar'));
       await page.waitForSelector('dialog#kvizy3[open] .kvizy3-obrazek svg', { timeout: 30_000 });

@@ -10,11 +10,11 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=31b3f054';
-import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=31b3f054';
-import { oslava, zvuk } from './efekty.js?v=31b3f054';
-import { pozdravStatu } from './pozdravy.js?v=31b3f054';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=31b3f054';
+import { h, nastavSbaleni } from './dom.js?v=04728b76';
+import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=04728b76';
+import { oslava, zvuk } from './efekty.js?v=04728b76';
+import { pozdravStatu } from './pozdravy.js?v=04728b76';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=04728b76';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },

@@ -28,6 +28,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a **co v kraji najdeš** – pohoří, řeky, přehrady a rybníky, národní parky a CHKO (spočítá se z dat glóbu podle toho,
   kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
   **Ve kterém kraji to je?** (hory, přehrady, parky a slavné hrady), **Hory Česka** (nejvyšší hora pohoří)
+  – a karta **české řeky** ukáže, kterými kraji a městy teče a které řeky se do ní vlévají,
   a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města).
 - **Karta státu:** vlajka (u 22 států i **zajímavost o vlajce**), hlavní město (klepnutím se ukáže na glóbu), obyvatelé a rozloha
   i s **pořadím na světě** („42. největší“), **hustota zalidnění**, jestli má stát **moře**, **vzdálenost od Prahy** (i letadlem,
@@ -205,7 +206,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Zvuky efektů se při čtení ztiší. Po hledání hlasem glóbus řekne, co našel.
   **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
   a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
-- **Čtení a ovládání pro malé i začínající čtenáře** (v Nastavení): **🧸 režim pro předškoláky** (velká tlačítka a ikony,
+- **Čtení a ovládání pro malé i začínající čtenáře** (v Nastavení): **🧸 režim pro předškoláky** (v kvízu jen dvě možnosti, velká tlačítka a ikony,
   karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
   (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
   a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).

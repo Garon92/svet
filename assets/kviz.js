@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=31b3f054';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=31b3f054';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=31b3f054';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=31b3f054';
-import { souradniceText } from './styl.js?v=31b3f054';
-import { oslava, zvuk } from './efekty.js?v=31b3f054';
-import { SVATKY, datumSvatku } from './kultura.js?v=31b3f054';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=31b3f054';
+import { h } from './dom.js?v=04728b76';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=04728b76';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=04728b76';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=04728b76';
+import { souradniceText } from './styl.js?v=04728b76';
+import { oslava, zvuk } from './efekty.js?v=04728b76';
+import { SVATKY, datumSvatku } from './kultura.js?v=04728b76';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=04728b76';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1282,7 +1282,9 @@ export class Kviz {
       this.ukazZadani();
     } else {
       this.zvyrazniCil();
-      const moznosti = zamichej([this.cil, ...this.rusiveMoznosti(this.api.vek?.() === '5-7' ? 2 : 3)]);
+      // Předškolák vybírá ze dvou možností, mladší děti ze tří, ostatní ze čtyř.
+      const predskolak = document.body.classList.contains('predskolak');
+      const moznosti = zamichej([this.cil, ...this.rusiveMoznosti(predskolak ? 1 : this.api.vek?.() === '5-7' ? 2 : 3)]);
       // 🔊 u každé možnosti – kdo ještě nečte, si ji nechá přečíst (anglické názvy anglickým hlasem).
       this.volby = h('div', { class: 'kviz-moznosti' }, ...moznosti.map((s) => sHlasem(h('button', {
         type: 'button', class: 'kviz-moznost', 'data-klic': s.klic, lang: tema === 'anglicky' ? 'en' : null, onclick: (e) => this.odpoved(s, e.currentTarget),

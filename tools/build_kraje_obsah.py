@@ -5,11 +5,14 @@ Z hotových dat glóbu (data/cesko_kraje.json, cesko_pohori.json, cesko_reky.jso
 cesko_chranene.json – odvozená z OpenStreetMap, ODbL) spočítá, které pohoří, řeky, přehrady a rybníky,
 národní parky a CHKO leží v kterém kraji: prvek patří do kraje, když v něm leží dost bodů jeho obrysu nebo čáry
 (pohoří: aspoň jeden bod čáry; řeky: aspoň 8 bodů; plochy: aspoň 8 bodů a desetina obrysu).
+Navíc pro každou řeku (klíč „_reky“, podle rid): kterými kraji teče a kterými městy (do 1,3 km od středu města).
 Výstup odkazuje na prvky pořadím v souborech dat ([pořadí, jméno]) – po přestavění dat Česka
 (tools/build_cesko.py) je potřeba spustit znovu:
     python3 tools/build_kraje_obsah.py
 """
 import json
+import math
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,10 +55,20 @@ def uvnitr(polys, x, y):
     return False
 
 
+def od_usecky(p, a, b):
+    """Vzdálenost bodu od úsečky v km (na malém území stačí rovinné přiblížení – stejně jako v glóbu)."""
+    k = math.cos(math.radians(p[1]))
+    ax, ay, bx, by = (a[0] - p[0]) * k, a[1] - p[1], (b[0] - p[0]) * k, b[1] - p[1]
+    dx, dy = bx - ax, by - ay
+    t = max(0, min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) if dx or dy else 0
+    return math.hypot(ax + t * dx, ay + t * dy) * 111.2
+
+
 def main():
     kraje = json.loads((DATA / 'cesko_kraje.json').read_text())['features']
     vrstvy = {v: json.loads((DATA / f'cesko_{v}.json').read_text())['features'] for v in VRSTVY}
     out = {}
+    reky_kraje = defaultdict(list)
     for k in kraje:
         g = k['geometry']
         polys = polygony(g)
@@ -73,6 +86,9 @@ def main():
                 if n and prah(n, n / len(bb)) and jmeno not in videno:
                     videno.add(jmeno)
                     nalez.append((i, f['properties']))
+            if v == 'reky':
+                for i, _ in nalez:
+                    reky_kraje[i].append(k['properties']['id'])
             if v == 'pohori':
                 nalez.sort(key=lambda x: x[1].get('r') or 9)
             elif v == 'reky':
@@ -84,6 +100,22 @@ def main():
             obsah[v] = [[i, p['name']] for i, p in nalez[:NEJVIC.get(v, 99)]]
         out[k['properties']['id']] = obsah
         print(k['properties']['id'], {v: [x[1] for x in s] for v, s in obsah.items()})
+    # Řeky: kraje (pořadí jako v datech) a města do 1,3 km od středu města (od největších).
+    mesta = json.loads((DATA / 'cesko_mesta.json').read_text())['features']
+    reky = {}
+    for i, f in enumerate(vrstvy['reky']):
+        g = f['geometry']
+        cary = [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']
+        blizko = [m['properties']['name'] for m in mesta
+                  if any(od_usecky(m['geometry']['coordinates'], c[j - 1], c[j]) < 1.3 for c in cary for j in range(1, len(c)))]
+        zaznam = {}
+        if reky_kraje.get(i):
+            zaznam['k'] = reky_kraje[i]
+        if blizko:
+            zaznam['m'] = blizko
+        if zaznam:
+            reky[str(f['properties'].get('rid', i))] = zaznam
+    out['_reky'] = reky
     cil = DATA / 'cesko_kraje_obsah.json'
     cil.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print(f'{cil.relative_to(ROOT)}: {cil.stat().st_size} B')
