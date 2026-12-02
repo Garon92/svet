@@ -4121,6 +4121,23 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return spatne;
       });
       ocekavej(gen.length === 0, `rychlé kvízy – špatné otázky: ${gen.slice(0, 4).join(' ; ')}`);
+      // Denní cíl: 9 otázek = kroužek rozdělaný, 10 = hotovo (aktivita se pak vrátí).
+      const cil = await page.evaluate(() => {
+        const klic = 'globus-aktivita';
+        const puvodni = localStorage.getItem(klic);
+        const d = new Date();
+        const dnes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const nastav = (n) => { const a = JSON.parse(localStorage.getItem(klic) || '{}'); a[dnes] = { ...(a[dnes] || {}), otazky: n }; localStorage.setItem(klic, JSON.stringify(a)); window.globus.denniCil(); };
+        const b = document.getElementById('kviz-tlacitko');
+        nastav(9);
+        const r = { devet: b.dataset.cil, podil: b.style.getPropertyValue('--cil') };
+        nastav(10);
+        r.deset = b.dataset.cil;
+        if (puvodni === null) localStorage.removeItem(klic); else localStorage.setItem(klic, puvodni);
+        window.globus.denniCil();
+        return r;
+      });
+      ocekavej(cil.devet === 'rozdelano' && cil.podil === '0.9' && cil.deset === 'hotovo', `denní cíl na tlačítku Kvíz (${JSON.stringify(cil)})`);
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);

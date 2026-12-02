@@ -110,6 +110,7 @@ export function zapisAktivitu(co, n = 1) {
   const a = cti(KLIC_AKTIVITA, {});
   const den = (a[dnesKlic()] ||= {});
   den[co] = (den[co] || 0) + n;
+  queueMicrotask(() => document.dispatchEvent(new CustomEvent('globus-aktivita', { detail: { co, den: { ...den } } })));
   // Jen posledních 35 dní.
   const klice = Object.keys(a).sort();
   for (const k of klice.slice(0, Math.max(0, klice.length - 35))) delete a[k];

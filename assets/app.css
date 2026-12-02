@@ -360,6 +360,12 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
+/* Denní cíl: kroužek v rohu tlačítka Kvíz se plní (--cil 0–1), po splnění zelené ✓. */
+#kviz-tlacitko { position: relative; }
+#kviz-tlacitko[data-cil]::after { content: ''; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--panel-plny) 0 5px, transparent 5.5px), conic-gradient(var(--zelena) calc(var(--cil, 0) * 360deg), rgba(255, 255, 255, 0.35) 0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+#kviz-tlacitko[data-cil="hotovo"]::after { content: '✓'; background: var(--zelena); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
 body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.45), var(--stin); }
 .kviz h2 { margin: 2px 0 12px; font-size: calc(22px * var(--pismo)); line-height: 1.2; padding-right: 36px; }
 .kviz h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
