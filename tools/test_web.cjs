@@ -4055,6 +4055,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
       }, null, 15_000);
       await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Album vlajek: vlajka s příběhem (⭐) po klepnutí ukáže příběh.
+      await page.evaluate(() => { const p = window.globus.pas; p.d.staty.NPL ||= 1; window.globus.akce.albumVlajek(); });
+      await page.waitForSelector('dialog#album-vlajek[open] .album-pribehova', { timeout: 30_000 });
+      const pribeh = await page.evaluate(() => {
+        [...document.querySelectorAll('#album-vlajek .album-pribehova')].find((b) => /Nepál/.test(b.textContent))?.click();
+        const t = document.querySelector('#album-vlajek .album-pribeh')?.textContent || '';
+        document.getElementById('album-vlajek').close();
+        return t;
+      });
+      ocekavej(/Nepál: .*trojúhelník/.test(pribeh), `album vlajek: příběh vlajky (${pribeh.slice(0, 80)})`);
       // Víc odznaků najednou: jedno oznámení „Nové odznaky: …“.
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'

@@ -1949,6 +1949,9 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
 .album-vlajka { margin: 0; display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 11px; }
 .album-vlajka img { width: 64px; height: 43px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transform: rotate(-3deg); }
+.album-pribehova { position: relative; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit; font-size: 11px; }
+.album-hvezda { position: absolute; top: -6px; right: 2px; font-size: 14px; }
+.album-pribeh { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: var(--panel-svetly); font-size: calc(14px * var(--pismo)); }
 .album-vlajka.chybi span { display: grid; place-items: center; width: 64px; height: 43px; border-radius: 6px; border: 2px dashed var(--cara); color: var(--text-tlumeny); font-weight: 800; }
 .fotka-dne { max-width: 100%; max-height: 60vh; border-radius: 12px; display: block; margin: 0 auto 8px; }
 .kuba { display: flex; align-items: center; gap: 12px; }

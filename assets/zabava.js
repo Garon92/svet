@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=e4b452c7';
-import { mluv } from './hlas.js?v=e4b452c7';
-import { oslava, zvuk } from './efekty.js?v=e4b452c7';
+import { h } from './dom.js?v=a7fb0194';
+import { mluv } from './hlas.js?v=a7fb0194';
+import { oslava, zvuk } from './efekty.js?v=a7fb0194';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -64,12 +64,19 @@ function archivHadanek(dni = 6) {
 }
 
 // ------------------------------------------------------------------ album vlajek
-export function otevriAlbum({ info, objevene }) {
+export function otevriAlbum({ info, objevene, pribehy = {} }) {
   const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2).sort((a, b) => a[1].name.localeCompare(b[1].name, 'cs'));
   const mam = staty.filter(([id]) => objevene[id]).length;
-  okno('album-vlajek', '🏳️ Album vlajek', `Máš ${mam} z ${staty.length} vlajek. Vlajka se nalepí, když otevřeš kartu státu.`,
+  // Příběh vlajky (proč takové barvy a tvary) – u vlajek s ⭐ se ukáže po klepnutí.
+  const pribeh = h('p', { class: 'album-pribeh', 'aria-live': 'polite', hidden: true });
+  const ukazPribeh = (s, text) => { pribeh.hidden = false; pribeh.textContent = `${s.name}: ${text}`; mluv(pribeh.textContent); };
+  okno('album-vlajek', '🏳️ Album vlajek', `Máš ${mam} z ${staty.length} vlajek. Vlajka se nalepí, když otevřeš kartu státu. U vlajek s ⭐ klepni a dozvíš se příběh.`,
+    pribeh,
     h('div', { class: 'album' }, ...staty.map(([id, s]) => (objevene[id]
-      ? h('figure', { class: 'album-vlajka' }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('figcaption', {}, s.name))
+      ? (pribehy[id]
+        ? h('button', { type: 'button', class: 'album-vlajka album-pribehova', onclick: () => ukazPribeh(s, pribehy[id]) },
+          h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('span', { class: 'album-hvezda', 'aria-hidden': 'true' }, '⭐'), h('span', {}, s.name))
+        : h('figure', { class: 'album-vlajka' }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('figcaption', {}, s.name)))
       : h('figure', { class: 'album-vlajka chybi', title: 'Ještě nemáš' }, h('span', { 'aria-hidden': 'true' }, '?'), h('figcaption', {}, '…'))))));
 }
 

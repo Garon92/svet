@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=e4b452c7';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=e4b452c7';
-import { oslava, zvuk } from './efekty.js?v=e4b452c7';
+import { h, listovaniPrstem } from './dom.js?v=a7fb0194';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a7fb0194';
+import { oslava, zvuk } from './efekty.js?v=a7fb0194';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -160,17 +160,19 @@ export const LEKCE = [
   {
     id: 'hory-sopky', ikona: '🌋', nazev: 'Jak vznikají hory a sopky', trida: '6. třída',
     zastavky: [
-      { nadpis: 'Desky zemské kůry', pohled: { center: [20, 20], zoom: 1.4 }, text: 'Povrch Země je rozlámaný na obří desky. Pohybují se o pár centimetrů za rok – zhruba tak rychle, jako rostou nehty.' },
+      { nadpis: 'Desky zemské kůry', pohled: { center: [20, 20], zoom: 1.4 }, vrstvy: ['desky'], text: 'Povrch Země je rozlámaný na obří desky. Pohybují se o pár centimetrů za rok – zhruba tak rychle, jako rostou nehty.' },
       { nadpis: 'Himálaj', pohled: { center: [85, 29], zoom: 4.5 }, text: 'Indická deska naráží do asijské a zvedá Himálaj. Proto je tu nejvyšší hora světa a hory pořád trochu rostou.' },
       { nadpis: 'Andy', pohled: { center: [-70, -20], zoom: 3.4 }, text: 'Oceánská deska se tu podsouvá pod Jižní Ameriku. Vznikly tak Andy plné sopek.' },
       { nadpis: 'Island', pohled: { center: [-19, 64.9], zoom: 5 }, text: 'Na Islandu se dvě desky od sebe vzdalují. Ostrov se pomalu roztahuje a z prasklin vytéká láva.' },
       { nadpis: 'Havaj', pohled: { center: [-155.5, 19.6], zoom: 6 }, text: 'Havajské ostrovy vznikly nad horkou skvrnou – místem, kde se k povrchu dere žhavé magma.' },
+      { nadpis: 'Zemětřesení právě teď', pohled: { center: [160, 10], zoom: 1.3 }, vrstvy: ['desky', 'zemetreseni'], text: 'Na mapě jsou skutečná zemětřesení z posledních dní (data USGS). Všimni si, že se kroužky řadí podél okrajů desek – nejvíc kolem Tichého oceánu, v takzvaném Ohnivém kruhu.' },
     ],
     otazky: [
       ['Jak vznikl Himálaj?', 'srážkou dvou desek', 'vybuchla sopka', 'vyhloubila ho řeka'],
       ['Kde se desky od sebe vzdalují?', 'na Islandu', 'v Česku', 'v Himálaji'],
       ['Co jsou desky zemské kůry?', 'obří kusy povrchu Země', 'mraky', 'oceány'],
       ['Proč vznikly sopky na Havaji?', 'nad horkou skvrnou', 'kvůli ledovcům', 'kvůli větru'],
+      ['Kde je nejvíc zemětřesení?', 'na okrajích desek', 'uprostřed oceánů', 'na pólech'],
     ],
   },
   {

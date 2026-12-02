@@ -299,7 +299,8 @@ export function castiPrvku(el) {
       return;
     }
     // Tlačítka akcí se nečtou, odkazy v textu ano (hlavní město, sousedé, jídlo jsou tlačítka-odkazy).
-    if (uzel.nodeType !== 1 || uzel.matches('button:not(.odkaz-tlacitko):not(.stitek), .tlacitko-hlas, [hidden], [aria-hidden="true"], script, style, img')) return;
+    // [data-necist]: vidět je, ale nahlas se nečte (třeba latinský název zvířete).
+    if (uzel.nodeType !== 1 || uzel.matches('button:not(.odkaz-tlacitko):not(.stitek), .tlacitko-hlas, [hidden], [aria-hidden="true"], [data-necist], script, style, img')) return;
     const lang = uzel.getAttribute('lang');
     const j = lang ? (jeCesky(lang) ? undefined : lang) : jazyk;
     out.push({ text: ' ', jazyk });
