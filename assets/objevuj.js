@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=1c58592b';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=1c58592b';
+import { h } from './dom.js?v=ccb9455d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ccb9455d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -214,6 +214,7 @@ export const OBJEVUJ = [
       ['🏆', 'Rodinná tabulka', 'Kdo z rodiny má nejvíc odznaků?', 'rodinnaTabulka'],
       ['💱', 'Mapa: měny světa', 'Státy obarvené podle peněz, kterými se platí.', 'temaMeny'],
       ['📝', 'Mapa písem', 'Kde se píše latinkou, azbukou, arabským písmem nebo čínskými znaky?', 'temaPisma'],
+      ['⚽', 'Mapa mistrů světa ve fotbale', 'Kdo vyhrál mistrovství světa a kolikrát? Brazílie pětkrát, Španělsko naposledy v roce 2026.', 'temaFotbal'],
       ['🔌', 'Mapa: zásuvky ve světě', 'Kam si vzít redukci do zásuvky.', 'temaZasuvky'],
       ['🌙', 'Mapa: kolik je tam teď hodin', 'Kde je teď noc a kde odpoledne.', 'temaHodiny'],
       ['🍂', 'Mapa: roční období teď', 'Kde je zima a kde léto – právě teď.', 'temaObdobi'],
