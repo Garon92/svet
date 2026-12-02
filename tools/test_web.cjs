@@ -3660,6 +3660,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Zábava 3.
       await page.evaluate(() => window.globus.akce.vtipDne());
       await cekejNa(page, 'vtip dne', () => (document.querySelector('dialog#vtip-dne[open] .hadanka-otazka')?.textContent || '').length > 10);
+      ocekavej(await page.evaluate(() => document.querySelectorAll('#vtip-dne .vtip-archiv li').length === 6 && !!document.querySelector('#vtip-dne .vtip-precist')), 'vtip dne: 🔊 a vtipy z minulých dní');
       await page.evaluate(() => window.globus.akce.samolepky());
       await cekejNa(page, 'samolepky ze Školy', () => document.querySelectorAll('dialog#samolepky[open] .album-vlajka').length >= 30);
       await page.evaluate(() => window.globus.akce.zvireDne());

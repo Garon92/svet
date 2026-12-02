@@ -261,7 +261,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   procvičit podle chyb a nejoblíbenější činnosti, ✍️ vlastní otázky do kvízu (i odkazem `?otazky=`), 🖨️ test k tisku s klíčem,
   📊 odkaz s pokrokem bez jména (`?prehled=`), 📅 v přehledu týdne i **které státy dítě nově objevilo**, 🌙 hodiny, kdy se dá glóbus používat (mimo ně „Glóbus odpočívá“, odemkne PIN),
   💾 záloha všeho do souboru a obnovení, 🇨🇿 start rovnou na Česku a skrytí her („jen učení“).
-- **🦌🛷 Sezónní výzdoba**: v adventu (1. 12. – 6. 1.) letí kolem světa sáně se soby; klepnutí nabídne kvíz Vánoce ve světě.
+- **🦌🛷 Sezónní výzdoba**: v zimě při spuštění chvilku sněží a v adventu (1. 12. – 6. 1.) letí kolem světa sáně se soby;
+  klepnutí na ně nabídne kvíz Vánoce ve světě.
   Vypíná se v Nastavení, nezobrazí se s omezeným pohybem, v klidném a úsporném režimu, po přiblížení ani během kvízu a her.
 - **❓ Tajné odznaky** v pasu (dokud je dítě nezíská, jsou skryté): Noční sova (glóbus večer po osmé), Za tučňáky
   (karta Antarktidy) a Zdvořilý cestovatel (do hledání napsat „ahoj“).

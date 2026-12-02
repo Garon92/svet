@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=822864ba';
-import { mluv } from './hlas.js?v=822864ba';
-import { oslava, zvuk } from './efekty.js?v=822864ba';
+import { h } from './dom.js?v=0f58ea71';
+import { mluv } from './hlas.js?v=0f58ea71';
+import { oslava, zvuk } from './efekty.js?v=0f58ea71';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -97,7 +97,10 @@ export function otevriSbirkuZvirat({ zvirata, ukaz }) {
 
 // ------------------------------------------------------------------ zimní sníh
 export function snih(trvani = 6000) {
-  if (klid()) return null;
+  // Sníh patří k sezónní výzdobě – vypíná se stejným přepínačem v Nastavení.
+  let vyzdoba = true;
+  try { vyzdoba = localStorage.getItem('globus-sezona') !== '0'; } catch { /* soukromé okno */ }
+  if (klid() || !vyzdoba) return null;
   const m = new Date().getMonth();
   if (![11, 0, 1].includes(m)) return null;
   const el = h('div', { class: 'snih', 'aria-hidden': 'true' }, ...Array.from({ length: 36 }, (_, i) => h('span', {
@@ -141,7 +144,17 @@ export const VTIPY = [
 export const vtipDne = (d = new Date()) => VTIPY[denCislo(d) % VTIPY.length];
 export function otevriVtip() {
   const v = vtipDne();
-  okno('vtip-dne', '😄 Zeměpisný vtip dne', 'Každý den jiný.', h('p', { class: 'hadanka-otazka' }, v));
+  // Vtipy z minulých dní (týden zpátky) – kdo nějaký propásl, může si ho přečíst.
+  const dnes = new Date();
+  const archiv = h('details', { class: 'hadanka-archiv vtip-archiv' }, h('summary', {}, '📅 Vtipy z minulých dní'),
+    h('ul', {}, ...Array.from({ length: 6 }, (_, k) => k + 1).map((i) => {
+      const d = new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i);
+      const text = vtipDne(d);
+      return h('li', {}, h('small', {}, i === 1 ? 'včera: ' : `${d.toLocaleDateString('cs-CZ', { weekday: 'long' })}: `), text, ' ',
+        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => mluv(text) }, '🔊'));
+    })));
+  okno('vtip-dne', '😄 Zeměpisný vtip dne', 'Každý den jiný.', h('p', { class: 'hadanka-otazka' }, v),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni vtip-precist', onclick: () => mluv(v) }, '🔊 Přečíst vtip')), archiv);
   mluv(v);
   return v;
 }
