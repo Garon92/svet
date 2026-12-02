@@ -3574,6 +3574,30 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNaGlobus(page);
       const zpet = await page.evaluate(() => localStorage.getItem('globus-pas'));
       ocekavej(druhe.aktivni === 'ptest' && !druhe.pas && /Test B/.test(druhe.cip || '') && zpet === pasPred, `profily dětí: druhé dítě má prázdný pas, po návratu je pas zpátky (${JSON.stringify({ ...druhe, pas: !!druhe.pas, zpet: zpet === pasPred })})`);
+      // Přístupnost a rozehraný kvíz patří dítěti (C100): druhé dítě je nemá, po návratu jsou zpátky.
+      await modul('rodice-zaklad.js');
+      const vlastni = await page.evaluate(() => {
+        const m = window.__m;
+        const pred = { pristupnost: localStorage.getItem('globus-pristupnost'), pauza: localStorage.getItem('globus-kviz-pauza') };
+        localStorage.setItem('globus-pristupnost', '{"dyslexie":true}');
+        localStorage.setItem('globus-kviz-pauza', '{"t":"staty","k":["CZE","SVK"],"p":1,"b":1}');
+        const d = m.profily();
+        const puvodni = d.aktivni;
+        d.seznam.push({ id: 'ptest2', jmeno: 'Test C', ikona: '🐢' });
+        m.ulozProfily(d);
+        m.prepniProfil('ptest2');
+        const r = { druhe: [localStorage.getItem('globus-pristupnost'), localStorage.getItem('globus-kviz-pauza')] };
+        m.prepniProfil(puvodni);
+        r.zpet = [localStorage.getItem('globus-pristupnost'), localStorage.getItem('globus-kviz-pauza')];
+        m.smazProfil('ptest2');
+        localStorage.removeItem('globus-profily');
+        for (const [k, v] of [['globus-pristupnost', pred.pristupnost], ['globus-kviz-pauza', pred.pauza]]) {
+          if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+        }
+        return r;
+      });
+      ocekavej(vlastni.druhe.every((v) => v == null) && vlastni.zpet[0] === '{"dyslexie":true}' && /"p":1/.test(vlastni.zpet[1] || ''),
+        `profily dětí: přístupnost a rozehraný kvíz má každé dítě svoje (${JSON.stringify(vlastni)})`);
     }
 
     krok('glóbus a mapa 2: sopky, stavby, mosty, parky, koruna, pouště, jezera, proudy, výšková mapa, města Česka, let přes pásma, Slunce a domov v kartě');
