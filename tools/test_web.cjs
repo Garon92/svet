@@ -6719,6 +6719,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'cestovatel na glóbu', () => document.querySelector('.avatar-na-globu')?.textContent === '🦊');
       await page.evaluate(() => { document.getElementById('avatar-vyber').close(); window.globus.ukazStat('JPN'); });
       await cekejNa(page, 'cestovatel přeletěl do Tokia', async () => { const a = await window.globus.nactiAvatar(); return a.bod && Math.abs(a.bod[0] - 139.7) < 1 && Math.abs(a.bod[1] - 35.7) < 1; });
+      // Zastávka výpravy (E052): postavička přeletí i na libovolný bod – tady Paříž.
+      await page.evaluate(async () => (await window.globus.nactiAvatar()).presunNa([2.35, 48.85]));
+      await cekejNa(page, 'cestovatel přeletěl na zastávku', async () => { const a = await window.globus.nactiAvatar(); return a.bod && Math.abs(a.bod[0] - 2.35) < 0.1 && Math.abs(a.bod[1] - 48.85) < 0.1; });
       await page.evaluate(async () => { (await window.globus.nactiAvatar()).nastav(false); localStorage.removeItem('globus-avatar'); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
       ocekavej(await page.evaluate(() => !document.querySelector('.avatar-na-globu')), 'cestovatel jde vypnout');
 

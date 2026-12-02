@@ -1,7 +1,7 @@
 // Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
 // a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
-import { mluv, ctiNahlas } from './hlas.js?v=f949c436';
-import { h } from './dom.js?v=f949c436';
+import { mluv, ctiNahlas } from './hlas.js?v=5a6f0521';
+import { h } from './dom.js?v=5a6f0521';
 
 const KLIC = 'globus-avatar';
 export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];
@@ -53,12 +53,16 @@ export function vytvorAvatar(api) {
       uloz({ ...nastaveni(), ikona });
       if (marker) marker.getElement().firstChild.textContent = ikona;
     },
-    /** Přeletí do hlavního města státu `id` (po velkém kruhu – stačí přímka v souřadnicích, je to krátká animace). */
+    /** Přeletí do hlavního města státu `id`. */
     async presun(id) {
       if (!nastaveni().zap) return;
       const cil = await hlavniMesto(id);
-      if (!cil) return;
-      if (!marker || api.bezAnimaci()) { zobraz(cil); return; }
+      if (cil) this.presunNa(cil);
+    },
+    /** Přeletí na bod [délka, šířka] – třeba na zastávku výpravy (E052). Stačí přímka v souřadnicích, je to krátká animace. */
+    presunNa(cil) {
+      if (!nastaveni().zap || !cil) return;
+      if (!marker || !bod || api.bezAnimaci()) { zobraz(cil); return; }
       const [a, b] = [bod, cil];
       const dl = ((b[0] - a[0] + 540) % 360) - 180; // kratší cesta přes 180. poledník
       const muj = ++let_;
