@@ -4750,6 +4750,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(osaHra.karet === 4 && osaHra.rozestup >= 40 && /Přesně tak/.test(osaHra.zprava || '') && /Kolo 2 z 5 · ★ 4/.test(osaHra.kolo || ''), `seřaď události (${JSON.stringify(osaHra)})`);
+      // Známka i v rychlém kvízu (J020): se zapnutým známkováním ukáže výsledek „1 výborně“, bez něj nic.
+      const znamkaKviz = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const hraj = async () => {
+          m.hrajSadu('Test známky', [{ q: 'Kolik je 1 + 1?', a: '2', moznosti: ['2', '3'] }]);
+          document.querySelector('#kvizy3 .kviz-moznost[data-moznost="2"]').click();
+          for (let i = 0; i < 40 && !document.querySelector('#kvizy3 .kvizy3-vysledek'); i += 1) await cekej(100);
+          await cekej(400);
+          const z = document.querySelector('#kvizy3 .skola-znamka');
+          return z && !z.hidden ? z.textContent : '';
+        };
+        localStorage.setItem('globus-skola-znamky', '1');
+        const se = await hraj();
+        localStorage.removeItem('globus-skola-znamky');
+        const bez = await hraj();
+        document.getElementById('kvizy3')?.close();
+        return { se, bez };
+      });
+      ocekavej(/^1 výborně/.test(znamkaKviz.se) && znamkaKviz.bez === '', `známka v rychlém kvízu (${JSON.stringify(znamkaKviz)})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po
