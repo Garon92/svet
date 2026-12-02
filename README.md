@@ -664,6 +664,21 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Spolehlivost:** předčítání se po zamknutí iPadu čistě ukončí, po zavření vesmíru se do něj hned znovu neletí,
   řádek s odměnou v pasu je součástí pasu (nezmizí po návratu z diplomu) a test hlídá, že všechno, na co jde
   klepnout, jde ovládat i klávesnicí.
+- **Česko na mapě:** nové vrstvy Železnice Česka (hlavní tratě a 35 velkých nádraží), Okresy a staré SPZ (76 okresů
+  a Praha, pod názvem kód ze starých značek aut – BN, KV, ZL; karta okresu ukáže i dnešní písmeno kraje) a Čechy, Morava
+  a Slezsko (historické země v barvách svých znaků, karta se znakem a velkými městy). Města Česka ukazují i tečky všech
+  menších obcí – je vidět, kde lidé bydlí hustě a kde skoro nikdo.
+- **Hory a řeky:** karta pohoří má výškový profil napříč (řez z nížiny přes hory, čára řezu na mapě) a karta české řeky
+  tlačítko „💧 Ukázat, kudy teče“ – kapka projede řeku od pramene až k ústí.
+- **Svět a vesmír:** na noční straně Země svítí velká města, Příští starty raket už neukazují ty odstartované, karta
+  státu ukáže jeho hudební nástroj (16 států, s ukázkou zvuku), kalendář svátků má 21 nových významných dnů a kvíz
+  Zvuky zvířat 44 hlasů.
+- **Hry:** Dobrodružství kolem světa (dítě samo vybírá, kam poletí dál), Souboj o mapu si pamatuje až tři rozehrané hry
+  a na dvou iPadech si hráči posílají smajlíky (jen pevná sada, žádný volný text); tlačítko ↺ Hrát znovu je všude stejné.
+- **Pro rodiče a školu:** hmatová mapa státu k tisku na reliéfní papír, v Co dál procvičit i nejčastější chyby dítěte
+  a u článků o válkách a násilí se fotka z Wikipedie neukáže (text ano).
+- **Ovládání na iPadu:** kartu jde tahem prstem po nadpisu schovat a zase ukázat, legenda vrstev se posune vedle
+  otevřené karty a sevření nebo otáčení glóbu prsty už kartu neotevře.
 
 ## Mapy ke stažení
 
