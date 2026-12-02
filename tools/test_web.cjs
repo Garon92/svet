@@ -4771,6 +4771,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { se, bez };
       });
       ocekavej(/^1 výborně/.test(znamkaKviz.se) && znamkaKviz.bez === '', `známka v rychlém kvízu (${JSON.stringify(znamkaKviz)})`);
+      // Deník počasí (F065): zápis dneška (sluníčko, 12 °C, fouká) a přehled posledních sedmi dní.
+      const denikPocasi = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const pred = localStorage.getItem('globus-pocasi-denik');
+        window.globus.akce.pocasiDenik();
+        for (let i = 0; i < 60 && !document.querySelector('dialog#pocasi-denik[open]'); i += 1) await cekej(100);
+        const d = document.getElementById('pocasi-denik');
+        d.querySelector('.pocasi-volba[data-hodnota="slunce"]').click();
+        for (let i = 0; i < 2; i += 1) d.querySelector('.pocasi-plus').click();
+        d.querySelector('.pocasi-volba[data-hodnota="vitr"]').click();
+        const v = { stupne: d.querySelector('.pocasi-stupne')?.textContent, zvoleno: d.querySelector('.pocasi-volba[data-hodnota="slunce"]')?.getAttribute('aria-checked'),
+          dnu: d.querySelectorAll('.pocasi-tyden li').length, shrnuti: d.querySelector('.pocasi-shrnuti')?.textContent };
+        d.close();
+        if (pred === null) localStorage.removeItem('globus-pocasi-denik'); else localStorage.setItem('globus-pocasi-denik', pred);
+        return v;
+      });
+      ocekavej(denikPocasi.stupne === '12 °C' && denikPocasi.zvoleno === 'true' && denikPocasi.dnu === 7 && /☀️ slunečno 1×/.test(denikPocasi.shrnuti || ''),
+        `deník počasí (${JSON.stringify(denikPocasi)})`);
       ocekavej(zasuvkyKviz.pocet >= 60 && zasuvkyKviz.spatne.length === 0 && zasuvkyKviz.ui.obrazek && /zásuvk/.test(zasuvkyKviz.ui.otazka || ''),
         `kvíz Poznáš zásuvku? (${JSON.stringify({ ...zasuvkyKviz, spatne: zasuvkyKviz.spatne.slice(0, 4) })})`);
       // Každý rychlý kvíz spuštěný jako z Objevuj (D086): právě jedna správná odpověď, možnosti se neopakují ani po

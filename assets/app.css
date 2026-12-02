@@ -2155,6 +2155,17 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .serad-karta[data-poradi]::before { content: attr(data-poradi) '. '; font-weight: 800; color: var(--zluta); }
 .souboj-pohled { margin: 6px 0 2px; }
 .souboj-pohled .tlacitko-sekundarni { padding: 6px 12px; }
+.pocasi-volby { flex-wrap: wrap; }
+.pocasi-volba { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 76px; }
+.pocasi-volba .pocasi-ikona { font-size: calc(26px * var(--pismo)); line-height: 1.1; }
+.pocasi-teplota { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
+.pocasi-teplota .tlacitko-sekundarni { min-width: 44px; min-height: 44px; font-size: calc(22px * var(--pismo)); }
+.pocasi-stupne { font-size: calc(26px * var(--pismo)); font-weight: 800; min-width: 90px; text-align: center; }
+.pocasi-tyden { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.pocasi-tyden li { display: grid; grid-template-columns: 96px 36px 70px 30px; align-items: center; gap: 6px; }
+.pocasi-tyden li.prazdne { opacity: 0.55; }
+.pocasi-tyden .pocasi-ikona { font-size: calc(20px * var(--pismo)); }
+.pocasi-shrnuti { font-weight: 650; }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

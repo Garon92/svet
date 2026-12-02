@@ -1,7 +1,7 @@
 // Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
 // a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
-import { mluv, ctiNahlas } from './hlas.js?v=bdf1a02c';
-import { h } from './dom.js?v=bdf1a02c';
+import { mluv, ctiNahlas } from './hlas.js?v=9595c63d';
+import { h } from './dom.js?v=9595c63d';
 
 const KLIC = 'globus-avatar';
 export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];

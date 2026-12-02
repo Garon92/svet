@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=bdf1a02c';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=bdf1a02c';
+import { h } from './dom.js?v=9595c63d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=9595c63d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -258,6 +258,7 @@ export const OBJEVUJ = [
       ['🦜', 'Papoušek Kuba radí', 'Tipy, co všechno jde na glóbu dělat.', 'kuba'],
       ['🏳️', 'Album vlajek', 'Samolepky vlajek za objevené státy.', 'albumVlajek'],
       ['🏡', 'Počasí doma', 'Jaké je teď počasí tam, kde bydlíš (podle deníku).', 'pocasiDoma'],
+      ['🌦️', 'Deník počasí', 'Zapiš každý den, jaké je venku počasí – sluníčko, déšť, kolik je stupňů.', 'pocasiDenik'],
       ['🧳', 'Můj cestovatel na glóbu', 'Postavička, která s tebou přeletí do každého státu.', 'avatar'],
       ['🎡', 'Kolo štěstí', 'Zatoč a uvidíš, kam se dnes podíváme.', 'koloStesti'],
       ['🖍️', 'Omalovánka vlajek', 'Vybarvi vlajku podle paměti.', 'omalovanka'],
