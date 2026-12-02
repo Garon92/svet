@@ -4683,7 +4683,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return d.mista.find((m) => m.n === 'Testov').id;
       });
       await radost('Počasí doma');
-      await cekejNa(page, 'počasí doma', () => /je teď 7 °C a ☁️ zataženo\. Zítra \S+ 6 °C, pozítří \S+ 3 °C/.test(document.getElementById('stav').textContent)).catch(async (e) => {
+      await cekejNa(page, 'počasí doma', () => /je teď 7 °C a ☁️ zataženo\. Zítra \S+ 6 °C, pozítří \S+ 3 °C\. Slunce vyjde v \d/.test(document.getElementById('stav').textContent)).catch(async (e) => {
         throw new Error(`${e.message} – v liště: ${await page.evaluate(() => document.getElementById('stav').textContent)}`);
       });
       await page.evaluate((id) => { if (id) window.globus.denik.smaz(id); }, pridanyDomov);
