@@ -7426,6 +7426,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           ohyb: d.querySelectorAll('line.ohyb').length, nazvy: ['Evropa', 'Asie', 'Afrika', 'Severní', 'Jižní Amerika', 'Austrálie'].every((n) => text.includes(n)),
           akce: typeof window.globus.akce.tiskKostky };
       });
+      // Závod po Evropě (J045): 24 měst na okruhu z Prahy a zpět, zvláštní políčka, pravidla a řešení se státy.
+      const zavod = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const [st, me, info] = await Promise.all(['staty_hruby.json', 'mesta.json', 'staty_info.json'].map((f) => fetch(`data/${f}?v=${v}`).then((r) => r.json())));
+        const d = new DOMParser().parseFromString(m.htmlZavoduEvropou(st, me, info), 'text/html');
+        return { pole: d.querySelectorAll('.pole').length, zvlastni: d.querySelectorAll('.pole.zvlastni').length, okruh: !!d.querySelector('polyline.okruh'),
+          praha: /Praha/.test(d.querySelector('.pole .mesto')?.textContent || ''), reseni: /Vídeň – Rakousko/.test(d.querySelector('.reseni')?.textContent || ''),
+          zeme: (d.querySelector('path.zeme')?.getAttribute('d') || '').length > 5000, akce: typeof window.globus.akce.tiskZavodu };
+      });
+      ocekavej(zavod.pole === 24 && zavod.zvlastni === 8 && zavod.okruh && zavod.praha && zavod.reseni && zavod.zeme && zavod.akce === 'function', `závod po Evropě k tisku (${JSON.stringify(zavod)})`);
       // Plakát Sluneční soustava (J039): osm planet v pořadí od Slunce, Saturn s prstencem, fakt u každé planety.
       const plakat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

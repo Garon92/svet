@@ -342,6 +342,77 @@ ${mesto ? `<li>Tečka je krajské město ${esc(mesto.nazev)}. Dopiš další tř
 
 // Kostka se světadíly (J044): síť krychle (kříž 3 × 4 stěny) s chlopněmi na lepení. Řezat po plných čarách,
 // ohýbat po čárkovaných. Šest stěn = šest obydlených světadílů. Rozměry v milimetrech (stěna 48 mm).
+// Závod po Evropě (J045): hrací plán k tisku – mapa Evropy a okruh 24 hlavních měst z Prahy kolem Evropy zpátky
+// do Prahy. Hází se kostkou; na městě hráč řekne, ve kterém státě leží (řešení je dole pro rodiče).
+const ZAVOD = ['CZE', 'AUT', 'HUN', 'SRB', 'BGR', 'GRC', 'ALB', 'ITA', 'CHE', 'FRA', 'ESP', 'PRT', 'GBR', 'IRL', 'NLD', 'DNK', 'NOR', 'SWE', 'FIN', 'EST', 'LVA', 'LTU', 'POL', 'DEU'];
+const ZAVOD_POLE = {
+  AUT: ['🎡', 'Vídeň: svezeš se na obřím kole v Prátru – házíš znovu.'],
+  GRC: ['🏛️', 'Athény: prohlížíš si Akropoli – jedno kolo stojíš.'],
+  ITA: ['🍕', 'Řím: pizza na posilněnou – házíš znovu.'],
+  FRA: ['🚄', 'Paříž: rychlovlak – posuň se o 2 políčka dopředu.'],
+  GBR: ['🚇', 'Londýn: metro – posuň se o 1 políčko dopředu.'],
+  NOR: ['❄️', 'Oslo: zasněžená silnice – vrať se o 2 políčka.'],
+  FIN: ['🧖', 'Helsinky: sauna – jedno kolo odpočíváš.'],
+  POL: ['🥟', 'Varšava: pirohy k obědu – házíš znovu.'],
+};
+export function htmlZavoduEvropou(staty, mesta, info = {}) {
+  const [W0, S0, E0, N0] = [-25, 34, 45, 71.5];
+  const kos = Math.cos((52 * Math.PI) / 180);
+  const sirka = 1000;
+  const meritko = sirka / ((E0 - W0) * kos);
+  const vyska = Math.round((N0 - S0) * meritko);
+  const bod = ([x, y]) => [(x - W0) * kos * meritko, (N0 - y) * meritko];
+  let d = '';
+  for (const f of staty.features || []) {
+    const g = f.geometry;
+    const polygony = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+    for (const p of polygony) {
+      for (const r of p) {
+        if (!r.some(([x, y]) => x > W0 - 5 && x < E0 + 5 && y > S0 - 5 && y < N0 + 5)) continue;
+        d += `${r.map((b, i) => `${i ? 'L' : 'M'}${bod(b).map((v) => v.toFixed(1)).join(' ')}`).join('')}Z`;
+      }
+    }
+  }
+  const hl = new Map((mesta.features || []).filter((f) => f.properties.typ === 'hl').map((f) => [f.properties.id, f]));
+  // Blízká města (Helsinky–Tallinn, Vídeň–Budapešť) se na plánu trochu rozestoupí, ať se políčka nepřekrývají.
+  const POSUN = { FIN: [8, -16], EST: [8, 14], AUT: [-10, -6], HUN: [10, 8] };
+  const pole = ZAVOD.map((id) => ({ id, f: hl.get(id) })).filter((x) => x.f).map((x, i) => {
+    const [px, py] = bod(x.f.geometry.coordinates);
+    const [dx, dy] = POSUN[x.id] || [0, 0];
+    return { ...x, i: i + 1, xy: [px + dx, py + dy] };
+  });
+  const okruh = [...pole, pole[0]].map((x) => x.xy.map((v) => v.toFixed(1)).join(',')).join(' ');
+  const kruhy = pole.map((x) => {
+    const [cx, cy] = x.xy;
+    const zvlastni = ZAVOD_POLE[x.id];
+    const vlevo = cx > sirka * 0.72 || ['PRT', 'IRL', 'NOR'].includes(x.id);
+    return `<g class="pole${zvlastni ? ' zvlastni' : ''}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="15"/>`
+      + `<text class="cislo" x="${cx.toFixed(1)}" y="${(cy + 5).toFixed(1)}">${x.i === 1 ? '★' : x.i}</text>`
+      + `<text class="mesto" x="${(cx + (vlevo ? -20 : 20)).toFixed(1)}" y="${(cy + 5).toFixed(1)}" text-anchor="${vlevo ? 'end' : 'start'}">${esc(x.f.properties.name)}${zvlastni ? ` ${zvlastni[0]}` : ''}</text></g>`;
+  }).join('');
+  const zvlastni = pole.filter((x) => ZAVOD_POLE[x.id]).map((x) => `<li>${ZAVOD_POLE[x.id][0]} <b>${x.i}.</b> ${esc(ZAVOD_POLE[x.id][1])}</li>`).join('');
+  const reseni = pole.map((x) => `${x.i}. ${esc(x.f.properties.name)} – ${esc(info[x.id]?.name || x.id)}`).join(' · ');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Závod po Evropě – desková hra</title><style>
+@page{size:A4 landscape;margin:8mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#1d2b36}
+h1{font-size:22px;margin:0 0 2mm}.plan{display:block;width:100%;height:auto;max-height:150mm;border:2px solid #1d2b36;border-radius:4mm;background:#dbeefa}
+.plan .zeme{fill:#f3ecd7;stroke:#b9a98a;stroke-width:1}.plan .okruh{fill:none;stroke:#d9480f;stroke-width:5;stroke-dasharray:2 9;stroke-linecap:round}
+.plan circle{fill:#fff;stroke:#1d2b36;stroke-width:3}.plan .zvlastni circle{fill:#ffe066}.plan .cislo{font:700 15px system-ui,sans-serif;text-anchor:middle}
+.plan .mesto{font:600 15px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.spodek{display:flex;gap:8mm;font-size:12.5px;margin-top:2mm}.spodek ul{margin:1mm 0 0;padding-left:5mm}.spodek li{margin:0.6mm 0}
+.reseni{font-size:9.5px;color:#666;margin-top:2mm}</style></head><body>
+<h1>🎲 Závod po Evropě</h1>
+<svg class="plan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sirka} ${vyska}"><path class="zeme" d="${d}" fill-rule="evenodd"/>
+<polyline class="okruh" points="${okruh}"/>${kruhy}</svg>
+<div class="spodek"><div><b>Pravidla (2–4 hráči, kostka, knoflíky jako figurky)</b><ul>
+<li>Všichni začínají v Praze (★). Házíte kostkou a postupujete po městech podle čísel.</li>
+<li>Když stoupneš na město, řekni, ve kterém státě leží. Když to víš, dostaneš bod.</li>
+<li>Žlutá políčka jsou zvláštní – podívej se do seznamu vpravo.</li>
+<li>Kdo se první vrátí do Prahy, vyhrává. Pak se sečtou body za státy.</li></ul></div>
+<div><b>Zvláštní políčka</b><ul>${zvlastni}</ul></div></div>
+<p class="reseni">Řešení pro rodiče: ${reseni}.</p>
+<p class="reseni">Glóbus – atlas světa česky · mapa podle Natural Earth</p></body></html>`;
+}
+
 export function htmlKostkySvetadilu() {
   const a = 48;
   const t = 8;
