@@ -183,6 +183,13 @@ a { color: var(--akcent); }
 .wiki { font-size: calc(14px * var(--pismo)); line-height: 1.55; color: #d6e0ec; }
 .wiki p { margin: 10px 0; }
 .wiki .nacitam { color: var(--text-tlumeny); font-style: italic; }
+.kostra { display: grid; gap: 8px; margin: 10px 0; }
+.kostra-radek { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--panel-svetly) 25%, rgba(255, 255, 255, 0.16) 50%, var(--panel-svetly) 75%);
+  background-size: 200% 100%; animation: kostra-lesk 1.4s ease-in-out infinite; }
+.kostra-radek.kratky { width: 60%; }
+@keyframes kostra-lesk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .kostra-radek { animation: none; } }
+body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .wiki-obrazek { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 12px; background: #000; }
 .odkaz { font-weight: 600; text-decoration: none; }
 .odkaz:hover { text-decoration: underline; }
