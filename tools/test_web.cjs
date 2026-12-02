@@ -1189,6 +1189,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       s.dalsiTah();
       v.konec = document.querySelector('#souboj h2')?.textContent;
       v.shrnuti = !!document.querySelector('#souboj .souboj-shrnuti');
+      v.graf = document.querySelectorAll('#souboj .souboj-graf polyline').length;
+      v.historie = s.hra.historie?.length || 0;
       v.odveta = [...document.querySelectorAll('#souboj button')].some((b) => /Odveta/.test(b.textContent));
       s.zavri({ ulozit: false });
       v.uklizeno = document.querySelector('#souboj').hidden && window.globus.map.getLayoutProperty('souboj-kraje', 'visibility') === 'none'
@@ -1200,7 +1202,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(souboj.hracu === 2 && souboj.hradu === 2 && souboj.uzemi === 14, `souboj: 14 krajů, dva hráči s hlavním městem (${JSON.stringify(souboj)})`);
     ocekavej(souboj.ziskal && souboj.vysvetleni && (souboj.zolik === undefined || souboj.zolik === 2), `souboj: zisk území, vysvětlení a polovička (${JSON.stringify(souboj)})`);
     ocekavej(/braň/.test(souboj.obrana || '') && souboj.ulozeno && souboj.obnoveno && souboj.mapova, `souboj: obrana počítače, uložení a pokračování, otázka na mapě (${JSON.stringify(souboj)})`);
-    ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno, `souboj: konec se shrnutím, odvetou a úklid (${JSON.stringify(souboj)})`);
+    ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno && souboj.graf === 2 && souboj.historie >= 2,
+      `souboj: konec se shrnutím, grafem území, odvetou a úklid (${JSON.stringify(souboj)})`);
 
     krok('Souboj o mapu: výběr druhů otázek');
     // Česko pro nejmenší (E003): předvolba „Pro malé“ nechá jen krajská města a otázky na mapě.

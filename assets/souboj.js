@@ -10,13 +10,13 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=c25dfdc3';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=c25dfdc3';
-import { oslava, zvuk } from './efekty.js?v=c25dfdc3';
-import { pozdravStatu } from './pozdravy.js?v=c25dfdc3';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=c25dfdc3';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=c25dfdc3';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=c25dfdc3';
+import { h, nastavSbaleni } from './dom.js?v=564756de';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=564756de';
+import { oslava, zvuk } from './efekty.js?v=564756de';
+import { pozdravStatu } from './pozdravy.js?v=564756de';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=564756de';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=564756de';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=564756de';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -738,6 +738,46 @@ export class Souboj {
       { padding: 60, maxZoom: 7, offset: this.api.posun?.() || [0, 0], pitch: 0, bearing: 0, duration: 1200 });
   }
 
+  // Kolik území měl kdo po každém kole (E006) – pro graf na konci hry. Ukládá se s rozehranou hrou.
+  zapisHistorii(jenZmena = false) {
+    const hra = this.hra;
+    hra.historie ||= [];
+    const ted = hra.hraci.map((p) => this.uzemiHrace(p));
+    if (jenZmena && hra.historie.at(-1)?.join() === ted.join()) return;
+    hra.historie.push(ted);
+  }
+
+  grafHistorie() {
+    const hra = this.hra;
+    const hist = hra.historie || [];
+    if (hist.length < 2) return null;
+    const max = Math.max(1, ...hist.flat());
+    const W = 300;
+    const H = 110;
+    const o = 8;
+    const x = (i) => o + (i / (hist.length - 1)) * (W - 2 * o);
+    const y = (v) => H - o - (v / max) * (H - 2 * o);
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('class', 'souboj-graf');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Počet území po kolech – ${hra.hraci.map((p, j) => `${p.jmeno || p.avatar}: ${hist.map((r) => r[j]).join(', ')}`).join('; ')}`);
+    const osa = document.createElementNS(NS, 'line');
+    for (const [k, v] of Object.entries({ x1: o, y1: H - o, x2: W - o, y2: H - o, class: 'souboj-graf-osa' })) osa.setAttribute(k, v);
+    svg.append(osa);
+    hra.hraci.forEach((p, j) => {
+      const cara = document.createElementNS(NS, 'polyline');
+      cara.setAttribute('points', hist.map((r, i) => `${x(i).toFixed(1)},${y(r[j] || 0).toFixed(1)}`).join(' '));
+      cara.setAttribute('fill', 'none');
+      cara.setAttribute('stroke', p.barva);
+      cara.setAttribute('stroke-width', '3');
+      cara.setAttribute('stroke-linejoin', 'round');
+      svg.append(cara);
+    });
+    return h('figure', { class: 'souboj-graf-obal' }, h('figcaption', {}, '📈 Kolik území kdo měl po každém kole'), svg);
+  }
+
   // ------------------------------------------------------------ přehled
   regionyHrace(p) {
     const { regiony, vlastnik } = this.hra;
@@ -850,6 +890,7 @@ export class Souboj {
     this.odstranSpendlik();
     this.map.getSource('souboj-cary')?.setData({ type: 'FeatureCollection', features: [] });
     this.map.getSource('kviz-pomoc')?.setData({ type: 'FeatureCollection', features: [] });
+    if (!hra.historie) this.zapisHistorii(); // výchozí stav pro graf (po rozdání hlavních měst)
     this.ulozHru();
     const moznosti = this.moznosti(p);
     if (!moznosti.length) return this.dalsiTah();
@@ -1381,7 +1422,7 @@ export class Souboj {
     let dalsi = hra.naTahu;
     do {
       dalsi = (dalsi + 1) % hra.hraci.length;
-      if (dalsi === hra.zacinal) hra.kolo += 1;
+      if (dalsi === hra.zacinal) { hra.kolo += 1; this.zapisHistorii(); }
     } while (hra.hraci[dalsi].ven);
     if (hra.kolo > hra.kol || (hra.konecPoKole && hra.kolo > hra.konecPoKole)) return this.konec();
     hra.naTahu = dalsi;
@@ -1409,6 +1450,7 @@ export class Souboj {
     const clovekVyhral = vitezove.some((p) => !p.pc);
     const lide = hra.hraci.filter((p) => !p.pc);
     if (poprve) {
+      this.zapisHistorii(true);
       if (clovekVyhral) { oslava(); zvuk('vyhra'); }
       const ok = lide.reduce((s, p) => s + p.ok, 0);
       const celkem = lide.reduce((s, p) => s + p.celkem, 0);
@@ -1431,6 +1473,7 @@ export class Souboj {
         h('button', { type: 'button', class: 'tlacitko-sbalit', onclick: (e) => { e.stopPropagation(); this.prepniSbaleni(); } })),
       h('h2', {}, text),
       this.pruh(),
+      this.grafHistorie(),
       h('ol', { class: 'kviz-tabulka souboj-vysledky' }, ...poradi.map((p, i) => {
         const regiony = this.regionyHrace(p);
         return h('li', { title: regiony.length ? `Celé oblasti: ${regiony.join(', ')}` : '' },
