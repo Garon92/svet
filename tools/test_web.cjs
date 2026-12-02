@@ -4651,6 +4651,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'odměna v pasu', () => /výlet do ZOO/.test(document.querySelector('#pas .odmena-radek')?.textContent || ''));
       const odmena = await page.evaluate(() => ({ ikona: document.querySelector('#pas .odmena-radek')?.textContent.startsWith('🍦'), pruh: document.querySelector('#pas .odmena-radek progress')?.max }));
       ocekavej(odmena.ikona && odmena.pruh === 99, `odměna s obrázkem a ukazatelem (${JSON.stringify(odmena)})`);
+      // Zámek internetových služeb jednotlivě (J006): jen Wikipedie → bez článků, rádia zůstanou; celý internet skryje i rádia.
+      const sluzby = await page.evaluate(async () => {
+        const z = window.__m;
+        const pred = localStorage.getItem('globus-skryt');
+        z.ulozSkryta({ wikipedie: true });
+        const r = { wiki: z.skryto('wikipedie'), radia: z.skryto('radia'), souhrn: await window.globus.wikiSouhrn('Praha') };
+        z.ulozSkryta({ internet: true });
+        r.radiaPriInternetu = z.skryto('radia') && z.skryto('fotky') && z.skrytaAkce('radia');
+        if (pred == null) localStorage.removeItem('globus-skryt'); else localStorage.setItem('globus-skryt', pred);
+        return r;
+      });
+      ocekavej(sluzby.wiki && !sluzby.radia && sluzby.souhrn === null && sluzby.radiaPriInternetu, `zámek internetu jednotlivě (${JSON.stringify(sluzby)})`);
       // Připomenutí do kalendáře (J086): .ics s týdenním opakováním ve zvolené dny a čas.
       await modul14('rodice-nastroje.js');
       const ics = await page.evaluate(() => {
@@ -5668,10 +5680,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         sk.seznam();
         document.querySelector('#skola .skola-mapa-uciva-tlacitko').click();
         const okruhu = document.querySelectorAll('#skola .skola-mapa-okruh').length;
+        // Pokrok v okruzích (F084): u každého okruhu „hotovo X z Y“ a ukazatel.
+        const pokrokOk = [...document.querySelectorAll('#skola .skola-mapa-okruh')].every((o) => /hotovo \d+ z \d+/.test(o.textContent) && o.querySelector('progress'));
         document.querySelector('#skola .stitek[data-lekce="doprava-prumysl"]')?.click();
         const nadpis = document.querySelector('#skola h2')?.textContent || '';
         sk.seznam();
-        return { chybi, nezname, okruhu, nadpis };
+        return { chybi, nezname, okruhu, nadpis, pokrokOk };
       });
       // Tematický plán k tisku (F089): 3. třída – aspoň 10 týdnů, mezi nimi Světové strany; tlačítko vytiskne plán.
       const plan = await page.evaluate(async () => {
@@ -5699,7 +5713,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(plan.scenar.kroku === 5 && plan.scenar.minut === 45 && plan.scenar.polozek >= 8 && plan.scenar.odkaz, `škola: scénář hodiny (${JSON.stringify(plan.scenar)})`);
       ocekavej(plan.tretaci.length >= 10 && plan.tretaci.includes('Světové strany a mapa') && plan.prvaci >= 3 && /3\. třída/.test(plan.nadpis) && plan.radku === plan.tretaci.length,
         `škola: tematický plán k tisku (${JSON.stringify(plan)})`);
-      ocekavej(!mapaUciva.chybi.length && !mapaUciva.nezname.length && mapaUciva.okruhu === 13 && /Lodě s kontejnery|Doprava a průmysl/.test(mapaUciva.nadpis),
+      ocekavej(!mapaUciva.chybi.length && !mapaUciva.nezname.length && mapaUciva.okruhu === 13 && mapaUciva.pokrokOk && /Lodě s kontejnery|Doprava a průmysl/.test(mapaUciva.nadpis),
         `škola: mapa učiva podle RVP (${JSON.stringify(mapaUciva)})`);
       ocekavej(znamky.bez && /^2 chvalitebně/.test(znamky.text) && znamky.hranice === '123455' && znamky.vypnuto === null, `škola: známka jako ve škole (${JSON.stringify(znamky)})`);
       // Lekce o skutečných velikostech (F096): třetí zastávka ukáže obrys Grónska přesunutý do Afriky, seznam ho uklidí.

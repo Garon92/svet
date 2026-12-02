@@ -88,11 +88,18 @@ export const TEMATA_SKRYTI = {
     vrstvy: [],
   },
   internet: { nazev: 'Věci z internetu (rádia, fotky, Wikipedie)', akce: ['radia', 'radiohra', 'dvaIpady', 'vesmirnyKalendar', 'fotkaDne', 'pocasiDoma'], vrstvy: ['radia', 'commons', 'inat', 'wiki'] },
+  // Jednotlivě (J006): jen rádia, jen fotky, nebo jen Wikipedie (články a obrázky v kartách). „Věci z internetu“ skryje všechno.
+  radia: { nazev: 'Jen internetová rádia', akce: ['radia', 'radiohra'], vrstvy: ['radia'] },
+  fotky: { nazev: 'Jen fotky z internetu (Fotky v okolí, fotka dne)', akce: ['fotkaDne'], vrstvy: ['commons', 'inat'] },
+  wikipedie: { nazev: 'Jen Wikipedie (články a obrázky v kartách)', akce: [], vrstvy: ['wiki'] },
 };
 const KLIC_SKRYT = 'globus-skryt';
 export const skrytaTemata = () => cti(KLIC_SKRYT, {});
 export const ulozSkryta = (d) => zapis(KLIC_SKRYT, d);
-export const skryto = (tema) => !!skrytaTemata()[tema] || (tema === 'internet' && bezInternetu());
+// Rádia, fotky a Wikipedie jsou části „Věcí z internetu“ – skryté jsou i tehdy, když je skrytý celý internet nebo je zámek bez internetu.
+const CASTI_INTERNETU = ['radia', 'fotky', 'wikipedie'];
+export const skryto = (tema) => !!skrytaTemata()[tema] || ((tema === 'internet' || CASTI_INTERNETU.includes(tema)) && bezInternetu())
+  || (CASTI_INTERNETU.includes(tema) && !!skrytaTemata().internet);
 /** Je akce (klíč z Objevuj) nebo vrstva skrytá? */
 export function skrytaAkce(klic) {
   return Object.entries(TEMATA_SKRYTI).some(([t, d]) => skryto(t) && d.akce.includes(klic));
