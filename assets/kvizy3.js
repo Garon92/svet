@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=653ab3e9';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=653ab3e9';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=653ab3e9';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=653ab3e9';
-import { oslava, zvuk } from './efekty.js?v=653ab3e9';
+import { h } from './dom.js?v=f988871c';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=f988871c';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=f988871c';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=f988871c';
+import { oslava, zvuk } from './efekty.js?v=f988871c';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -410,7 +410,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=653ab3e9').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=f988871c').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -555,6 +555,7 @@ export const RYCHLE_KVIZY = {
   pisma: ['📝 Poznáš písmo?', (d) => otazkyPisma(d.info)],
   symboly: ['🦁 Zvířata a symboly států', (d) => otazkySymboly(d.info)],
   sport: ['🏅 Sportovní kvíz', (d) => otazkySport(d.info)],
+  okoli: ['🏡 Obce kolem domova', (d) => otazkyOkoli(d.obce, d.domov)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1233,6 +1234,50 @@ export function otazkySport(info, n = 10) {
     const jine = zamichej(pool.filter((j) => j !== id && !vyloucit.includes(j))).slice(0, 3);
     return { q, a: info[id].name, moznosti: zamichej([id, ...jine]).map((j) => info[j].name), vysvetleni };
   });
+}
+
+// ------------------------------------------------------------------ Obce kolem domova (D040) – domov z deníku
+// „Která obec je nejblíž domovu?“ (vzdálenosti se liší aspoň o 5 km) a „Kterým směrem od domova leží…?“
+// (jen obce skoro přesně na sever, jih, východ nebo západ – ať nejde o šikmý směr).
+const kmMezi = ([a, b], [c, d]) => {
+  const r = Math.PI / 180;
+  const x = Math.sin(((d - b) * r) / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin(((c - a) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
+export function otazkyOkoli(obce, domov, n = 10) {
+  if (!obce?.obce || !domov?.bod) return [];
+  const kolem = obce.obce.map(([jmeno, lng, lat, pop]) => ({ jmeno, bod: [lng, lat], pop, km: kmMezi(domov.bod, [lng, lat]) }))
+    .filter((o) => o.km >= 2 && o.km <= 45 && o.pop >= 300 && o.jmeno !== domov.n);
+  // Jména, která jsou v okolí dvakrát (Lhota, Újezd…), vynechat – nešlo by poznat, která obec je myšlená.
+  const pocet = new Map();
+  for (const o of kolem) pocet.set(o.jmeno, (pocet.get(o.jmeno) || 0) + 1);
+  // Raději větší obce, které dítě zná (od 2 000 obyvatel); kde je jich kolem málo, i menší.
+  const vsechny = kolem.filter((o) => pocet.get(o.jmeno) === 1);
+  const velke = vsechny.filter((o) => o.pop >= 2000);
+  const jedinecne = velke.length >= 10 ? velke : vsechny;
+  if (jedinecne.length < 8) return [];
+  const smer = (o) => {
+    const dx = (o.bod[0] - domov.bod[0]) * Math.cos((domov.bod[1] * Math.PI) / 180);
+    const dy = o.bod[1] - domov.bod[1];
+    const uhel = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+    return [[0, 'na sever'], [90, 'na východ'], [180, 'na jih'], [270, 'na západ'], [360, 'na sever']].find(([u]) => Math.abs(uhel - u) <= 22)?.[1] || null;
+  };
+  const otazky = [];
+  for (let pokus = 0; otazky.length < n && pokus < 200; pokus += 1) {
+    if (otazky.length % 2) {
+      const o = zamichej(jedinecne.filter((x) => smer(x)))[0];
+      if (!o || otazky.some((x) => x.a === smer(o) && x.q.includes(o.jmeno))) continue;
+      otazky.push({ q: `🧭 Kterým směrem od domova (${domov.n}) leží ${o.jmeno}?`, a: smer(o), moznosti: ['na sever', 'na východ', 'na jih', 'na západ'],
+        vysvetleni: `${o.jmeno} leží asi ${Math.round(o.km)} km ${smer(o)} od domova.` });
+    } else {
+      const ctyri = zamichej(jedinecne).slice(0, 4).sort((a, b) => a.km - b.km);
+      if (ctyri.length < 4 || ctyri[1].km - ctyri[0].km < 5) continue;
+      if (otazky.some((x) => x.a === ctyri[0].jmeno)) continue;
+      otazky.push({ q: `🏡 Která obec je nejblíž tvému domovu (${domov.n})?`, a: ctyri[0].jmeno, moznosti: zamichej(ctyri.map((x) => x.jmeno)),
+        vysvetleni: ctyri.map((x) => `${x.jmeno} ${Math.round(x.km)} km`).join(', ') + '.' });
+    }
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
