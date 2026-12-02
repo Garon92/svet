@@ -4704,7 +4704,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Vesmírná okna.
       for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
         ['Vesmírné sondy', '#sondy .vesmir3-karta', 12], ['Den a rok na planetách', '#den-rok tbody tr', 8], ['Jak se žije na ISS', '#iss-zivot .vesmir3-karta', 6],
-        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Co žije v hlubinách moře', '#hlubiny-more .hlubiny-zona', 5], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
+        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Co žije v hlubinách moře', '#hlubiny-more .hlubiny-zona', 5], ['Proč fouká vítr', '#vetry .vetry-karta', 6], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }

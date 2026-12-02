@@ -1395,6 +1395,7 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .advent-okenko span { font-size: calc(22px * var(--pismo)); line-height: 1; }
 .advent-detail { margin-top: 12px; }
 .advent-detail h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.vetry-svg { display: block; width: min(240px, 60vw); height: auto; margin: 0 auto 10px; }
 /* Co žije v hlubinách moře – pásma od světle modré po skoro černou (bílý text má všude dost kontrastu). */
 .hlubiny { display: grid; gap: 0; }
 .hlubiny-zona { padding: 10px 14px 12px; background: var(--barva-zony); color: #ffffff; }
