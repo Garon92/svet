@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=423fa2b1';
+import { h } from './dom.js?v=145c4834';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -223,8 +223,10 @@ h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin
     }, 600);
   }
 
-  // Seznam do pasu.
-  seznam({ onMisto, onPridat }) {
+  // Seznam do pasu. onVylet: plán výletu z míst „⭐ Chci se tam podívat“ v Česku (J084).
+  seznam({ onMisto, onPridat, onVylet }) {
+    const vCesku = (m) => m.bod?.[0] > 12 && m.bod[0] < 18.9 && m.bod[1] > 48.5 && m.bod[1] < 51.1;
+    const naVylet = this.mista.filter((m) => m.druh === 'chci' && vCesku(m)).length;
     const byl = this.mista.filter((m) => m.druh === 'byl').length;
     return h('section', { class: 'pas-denik' },
       h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)),
@@ -236,7 +238,8 @@ h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin
         : h('p', { class: 'poznamka' }, 'Zatím prázdný. V kartě státu nebo místa klikni na „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“.'),
       h('div', { class: 'stitky' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPridat }, '📍 Přidat místo kliknutím do mapy'),
-        this.mista.length ? h('button', { type: 'button', class: 'tlacitko-sekundarni denik-tisk', onclick: () => this.tiskni() }, '🖨️ Vytisknout deník') : null));
+        this.mista.length ? h('button', { type: 'button', class: 'tlacitko-sekundarni denik-tisk', onclick: () => this.tiskni() }, '🖨️ Vytisknout deník') : null,
+        onVylet && naVylet ? h('button', { type: 'button', class: 'tlacitko-sekundarni denik-vylet', onclick: () => onVylet() }, `🧭 Naplánovat výlet (${naVylet})`) : null));
   }
 }
 

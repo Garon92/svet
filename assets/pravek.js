@@ -1,35 +1,35 @@
 // Pravěká Země: jak se pohybovaly pevniny a kde žili dinosauři.
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=423fa2b1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=423fa2b1';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=145c4834';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=145c4834';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
 
 export const ERY_PRAVEK = [
   {
-    ma: 250, nazev: 'Pangea', obdobi: 'konec prvohor',
+    ma: 250, nazev: 'Pangea', obdobi: 'konec prvohor', klima: 'Velké horko a sucho – uvnitř Pangey se táhly obrovské pouště a na pólech nebyl žádný led.',
     text: 'Před 250 miliony lety byly skoro všechny pevniny spojené do jednoho obrovského superkontinentu – Pangey. Kolem ní byl jediný oceán. Dinosauři ještě nežili, právě skončilo největší vymírání v dějinách Země.',
   },
   {
-    ma: 200, nazev: 'Pangea se trhá', obdobi: 'trias a jura',
+    ma: 200, nazev: 'Pangea se trhá', obdobi: 'trias a jura', klima: 'Teplo, ve vnitrozemí sucho, u moře vlhčí. Ledovce na pólech pořád nebyly.',
     text: 'Pangea se začíná trhat a mezi Severní Amerikou a Afrikou se otevírá Atlantský oceán. Žijí první dinosauři – zatím menší rychlí lovci a býložravci s dlouhým krkem.',
   },
   {
-    ma: 150, nazev: 'Jura', obdobi: 'jura',
+    ma: 150, nazev: 'Jura', obdobi: 'jura', klima: 'Teplé a vlhčí než dřív – lesy kapradin, přesliček a jehličnanů rostly daleko na sever i na jih.',
     text: 'Na severu je pevnina Laurasie, na jihu Gondwana. Žijí obří býložravci brachiosaurus a diplodokus, dravý allosaurus a stegosaurus s deskami na zádech. Objevují se první ptáci.',
   },
   {
-    ma: 100, nazev: 'Křída', obdobi: 'křída',
+    ma: 100, nazev: 'Křída', obdobi: 'křída', klima: 'Jedno z nejteplejších období v dějinách Země – i u pólů rostly lesy a hladina moří byla mnohem výš než dnes.',
     text: 'Kontinenty se dál rozjíždějí a Jižní Amerika se odtrhává od Afriky. Moře jsou teplá a velká – i velkou část Česka tehdy zalilo moře. Žije tu burianosaurus, jediný dinosaurus pojmenovaný podle nálezu z Česka.',
   },
   {
-    ma: 66, nazev: 'Konec dinosaurů', obdobi: 'konec křídy',
+    ma: 66, nazev: 'Konec dinosaurů', obdobi: 'konec křídy', klima: 'Teplo – jenže po dopadu planetky zakryly prach a saze na čas Slunce a na celé Zemi se ochladilo.',
     text: 'Žije tyranosaurus i triceratops. Pak do oblasti dnešního Mexika dopadne obří planetka (kráter Chicxulub) a většina dinosaurů vymře. Přežili jen ti, ze kterých jsou dnešní ptáci.',
   },
   {
-    ma: 0, nazev: 'Dnes', obdobi: 'dnes',
+    ma: 0, nazev: 'Dnes', obdobi: 'dnes', klima: 'Na pólech leží led. Poslední doba ledová skončila asi před 11 700 lety – tehdy ležel ledovec i nad severní Evropou.',
     text: 'Pevniny jsou tam, kde je známe – a pořád se pomalu posouvají, o pár centimetrů za rok. Zhruba tak rychle, jako ti rostou nehty.',
   },
 ];
@@ -146,7 +146,8 @@ export class Pravek {
     const era = this.era;
     const i = ERY_PRAVEK.indexOf(era);
     this.ukazCesko();
-    this.zprava = h('p', { class: 'dejiny-text' }, era.text, ' ', tlacitkoCti(() => this.zprava, 'Přečíst'));
+    // Podnebí v té době (I088) – součást textu, ať ho přečte i 🔊.
+    this.zprava = h('p', { class: 'dejiny-text' }, era.text, era.klima ? h('span', { class: 'pravek-klima' }, ` 🌡️ Podnebí: ${era.klima}`) : null, ' ', tlacitkoCti(() => this.zprava, 'Přečíst'));
     ctiSam(null, { prvek: () => this.zprava, uvod: era.nazev, zpozdeni: 700 });
     this.panel.replaceChildren(...[
       hlavaSbalovaci(this.panel,

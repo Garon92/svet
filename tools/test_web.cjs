@@ -1016,6 +1016,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Suši/.test(document.querySelector('#info').textContent), null, { timeout: 30_000 });
     ocekavej(/Svátek/.test(await page.textContent('#info')), 'svátek v kartě státu');
     ocekavej(/Anglicky: Japan/.test(await page.textContent('#info')), 'anglický název v kartě státu');
+    // Opakuj po mně (C061): podvržené rozpoznávání řeči – „Japan“ sedí, „banana“ ne.
+    const opakuj = await page.evaluate(async () => {
+      const puvodni = window.SpeechRecognition;
+      window.__prepis = 'japan';
+      window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: window.__prepis }]] }); this.onend?.(); }, 10); } };
+      window.globus.ukazStat('JPN');
+      for (let i = 0; i < 40 && !document.querySelector('#info .opakuj-po-mne'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const tl = document.querySelector('#info .opakuj-po-mne');
+      const vysl = () => document.querySelector('#info .opakuj-vysledek')?.textContent || '';
+      tl?.click();
+      for (let i = 0; i < 30 && !vysl(); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const dobre = vysl();
+      window.__prepis = 'banana';
+      tl?.click();
+      for (let i = 0; i < 30 && !/banana/.test(vysl()); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const spatne = vysl();
+      if (puvodni) window.SpeechRecognition = puvodni; else delete window.SpeechRecognition;
+      delete window.__prepis;
+      return { tlacitko: !!tl, dobre, spatne };
+    });
+    ocekavej(opakuj.tlacitko && /Výborně/.test(opakuj.dobre) && /banana/.test(opakuj.spatne) && /Japan/.test(opakuj.spatne), `opakuj po mně anglicky (${JSON.stringify(opakuj)})`);
     ocekavej(/Děkuji: ありがとう \(čti arigató\)/.test(await page.textContent('#info')), 'děkuji v místním jazyce v kartě státu');
     await klikni(page, '#info .denik-pridat .stitek');
     ocekavej(await page.evaluate(() => window.globus.denik.mista.length === 1), 'zápis do deníku');
@@ -1145,6 +1166,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { snezka: html.includes('Sněžka &lt;test&gt;'), pozn: html.includes('výlet s tátou'), nadpis: html.includes('Tady jsem byl/a') };
     });
     ocekavej(Object.values(tiskDeniku).every(Boolean), `tisk deníku (${JSON.stringify(tiskDeniku)})`);
+    // Rodinný výlet (J084): domov a dvě místa „⭐ chci“ v Česku → cesta vždy k nejbližšímu, kilometry, odkaz do navigace.
+    const planVyl = await page.evaluate(() => {
+      const d = window.globus.denik;
+      const puvodni = JSON.stringify(d.mista);
+      d.mista.push({ id: 'test-domov', n: 'Praha test', bod: [14.42, 50.08], druh: 'domov', datum: '2026-07-01' },
+        { id: 'test-a', n: 'Brno test', bod: [16.61, 49.2], druh: 'chci', datum: '2026-07-01' },
+        { id: 'test-b', n: 'Kutná Hora test', bod: [15.27, 49.95], druh: 'chci', datum: '2026-07-01' });
+      window.globus.otevriPlanVyletu();
+      const r = { ...window.globus.planVyletu, navigace: document.querySelector('#info .vylet-navigace')?.href || '' };
+      d.mista = JSON.parse(puvodni);
+      document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+      return r;
+    });
+    ocekavej(planVyl.zastavky?.join('|') === 'Praha test|Kutná Hora test|Brno test|Praha test' && planVyl.km > 350 && planVyl.km < 450
+      && /destination=49\.2/.test(planVyl.navigace) && /waypoints=49\.95/.test(planVyl.navigace) && !/50\.08/.test(planVyl.navigace), `plán výletu (${JSON.stringify(planVyl)})`);
     await klikni(page, '#pas .pas-prenos button');
     await page.waitForSelector('#pas .prenos-qr svg', { timeout: 30_000 });
     odkazPasu = await page.inputValue('#pas .kviz-odkaz');
@@ -1303,6 +1339,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       'pravěk: tlačítka dob s názvem období');
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .dejiny-era')].find((b) => b.textContent.includes('66')).click());
     await cekejNaData(page, 'pravek-dino', 3, 30_000);
+    // Podnebí v pravěku (I088): u textu doby (konec křídy – ochlazení po dopadu planetky); každé období ho má.
+    ocekavej(await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const { ERY_PRAVEK } = await import(`/assets/pravek.js?v=${v}`);
+      return /Podnebí: .*planetky/.test(document.querySelector('#pravek-panel .pravek-klima')?.textContent || '') && ERY_PRAVEK.every((e) => e.klima && e.klima.length > 30);
+    }), 'pravěk: podnebí v každém období');
     ocekavej(await page.$('.pravek-cesko'), 'v pravěku je značka „Tady je dnes Česko“');
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel button')].find((b) => /Kde bylo Česko/.test(b.textContent)).click());
     ocekavej(/rovnoběžce/.test(await page.textContent('#pravek-panel')), 'pravěk řekne, kde leželo Česko');
