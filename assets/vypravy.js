@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=6925252e';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=6925252e';
+import { h, listovaniPrstem } from './dom.js?v=9ffb6aba';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=9ffb6aba';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -220,6 +220,41 @@ export const VYPRAVY = [
       { nadpis: 'Drážďany', bod: [13.7373, 51.0504], zoom: 11, wiki: 'Drážďany', reka: 'Labe', text: 'V Německu se Labe jmenuje Elbe. V Drážďanech teče kolem krásných barokních staveb – městu se proto říká Florencie na Labi.' },
       { nadpis: 'Hamburk', bod: [9.9937, 53.5511], zoom: 10, wiki: 'Hamburk', reka: 'Labe', text: 'Hamburk je jeden z největších přístavů Evropy. Velké námořní lodě sem připlouvají po Labi až od moře.' },
       { nadpis: 'Severní moře', bod: [8.7, 53.87], zoom: 8, wiki: 'Severní moře', reka: 'Labe', text: 'U Cuxhavenu se Labe vlévá do Severního moře. Za cestu od pramene urazilo 1 094 kilometrů – a voda z Krkonoš je teď v moři!' },
+    ],
+  },
+  {
+    id: 'krkonose', nazev: 'Krkonoše ve 3D', ikona: '🏔️', vrstvy: ['teren'], popis: 'Nejvyšší hory Česka – Sněžka, Luční bouda, pramen Labe, Labský důl a Krakonošova říše.',
+    kroky: [
+      { nadpis: 'Sněžka', bod: [15.7398, 50.736], zoom: 13, pitch: 65, bearing: 200, wiki: 'Sněžka', text: 'Sněžka (1 603 m) je nejvyšší hora Česka. Po vrcholu vede hranice s Polskem, stojí tu poštovna a moderní kruhová bouda. Nahoru se dá vyjet i lanovkou z Pece pod Sněžkou.' },
+      { nadpis: 'Obří důl', bod: [15.714, 50.7365], zoom: 13, pitch: 65, bearing: 340, wiki: 'Obří důl', text: 'Pod Sněžkou leží Obří důl – hluboké údolí, které vyhloubil ledovec v době ledové. Teče jím řeka Úpa a v zimě tu padají laviny.' },
+      { nadpis: 'Luční bouda', bod: [15.6969, 50.7348], zoom: 13.5, pitch: 60, bearing: 120, wiki: 'Luční bouda', text: 'Luční bouda je nejvýš položená horská chata v Česku a jedna z nejstarších v Krkonoších. V zimě ji někdy skoro zavalí sníh.' },
+      { nadpis: 'Pramen Labe', bod: [15.5395, 50.7752], zoom: 13.5, pitch: 55, bearing: 60, wiki: 'Pramen Labe', reka: 'Labe', text: 'Na Labské louce pramení Labe – řeka, která teče přes Česko a Německo až do Severního moře. U studánky je zeď se znaky měst, kterými Labe protéká.' },
+      { nadpis: 'Labský vodopád a Labský důl', bod: [15.5481, 50.7727], zoom: 13.5, pitch: 70, bearing: 120, wiki: 'Labský vodopád', reka: 'Labe', text: 'Mladé Labe tu padá asi 50 metrů dolů do Labského dolu – dalšího údolí po ledovci. Na skále nad vodopádem stojí velká Labská bouda.' },
+      { nadpis: 'Špindlerův Mlýn', bod: [15.6093, 50.7259], zoom: 13, pitch: 55, bearing: 300, wiki: 'Špindlerův Mlýn', text: 'Horské městečko v údolí Labe je známé lyžováním. V létě se odsud chodí na túry k pramenu Labe i na Sněžku.' },
+      { nadpis: 'Krakonošova říše', bod: [15.6094, 50.627], zoom: 11.5, pitch: 50, bearing: 20, wiki: 'Krkonošský národní park', text: 'Krkonoše jsou národní park – žije tu třeba tetřívek a rostou vzácné horské rostliny. Podle pověsti tu vládne vousatý vládce hor Krakonoš, který pomáhá dobrým lidem a trestá zlé.' },
+    ],
+  },
+  {
+    id: 'ceske-svycarsko', nazev: 'České Švýcarsko', ikona: '🪨', vrstvy: ['teren'], popis: 'Pískovcové skály, Pravčická brána, soutěsky Kamenice a nejnižší místo Česka u Hřenska.',
+    kroky: [
+      { nadpis: 'Hřensko', bod: [14.2453, 50.8747], zoom: 14, pitch: 55, bearing: 60, wiki: 'Hřensko', reka: 'Labe', text: 'Vesnička Hřensko leží v soutěsce u Labe. Je tu nejnižší místo Česka – hladina Labe jen asi 115 metrů nad mořem.' },
+      { nadpis: 'Pravčická brána', bod: [14.2817, 50.8845], zoom: 15, pitch: 65, bearing: 30, wiki: 'Pravčická brána', text: 'Pravčická brána je největší přírodní skalní brána v Evropě – oblouk je široký přes 26 metrů. Na bránu se nesmí, aby se kámen nepoškodil.' },
+      { nadpis: 'Soutěsky Kamenice', bod: [14.301, 50.856], zoom: 14.5, pitch: 60, bearing: 300, wiki: 'Soutěsky Kamenice', text: 'V Edmundově a Divoké soutěsce se jezdí na loďkách mezi skalami. Převozník cestou vypráví a ukáže i malý vodopád.' },
+      { nadpis: 'Jetřichovické vyhlídky', bod: [14.3936, 50.8614], zoom: 14, pitch: 60, bearing: 200, wiki: 'Jetřichovice', text: 'Nad Jetřichovicemi jsou na skalách vyhlídky s dřevěnými altánky – třeba Mariina vyhlídka. Je odsud vidět daleko přes lesy a skalní města.' },
+      { nadpis: 'Děčínský Sněžník', bod: [14.1083, 50.7914], zoom: 13, pitch: 55, bearing: 90, wiki: 'Děčínský Sněžník', text: 'Děčínský Sněžník (723 m) je nejvyšší stolová hora Česka – nahoře je rovná plošina a kamenná rozhledna.' },
+      { nadpis: 'Národní park', bod: [14.35, 50.87], zoom: 11, pitch: 45, bearing: 0, wiki: 'Národní park České Švýcarsko', text: 'České Švýcarsko je národním parkem od roku 2000. Za hranicí na něj navazuje Saské Švýcarsko – skalní města pokračují i v Německu.' },
+    ],
+  },
+  {
+    id: 'jizni-morava', nazev: 'Jižní Morava', ikona: '🏰', popis: 'Mikulov, Pálava, Věstonická venuše, zámky Lednice a Valtice a údolí Dyje v Podyjí.',
+    kroky: [
+      { nadpis: 'Mikulov', bod: [16.6378, 48.8056], zoom: 13, wiki: 'Mikulov', text: 'Nad Mikulovem se tyčí zámek a Svatý kopeček s kapličkou. Z kopečku je vidět až na Pálavu a do Rakouska.' },
+      { nadpis: 'Pálava', bod: [16.6503, 48.8664], zoom: 12.5, wiki: 'Pálava', text: 'Pálava jsou vápencové kopce, které vystupují z roviny jako ostrov. Nejvyšší je Děvín (550 m). Rostou tu vzácné rostliny, které mají rády teplo.' },
+      { nadpis: 'Dolní Věstonice', bod: [16.6435, 48.8885], zoom: 13, wiki: 'Věstonická venuše', text: 'Pod Pálavou našli archeologové Věstonickou venuši – sošku z pálené hlíny, starou přes 25 000 let. Patří k nejstarším keramickým soškám na světě.' },
+      { nadpis: 'Zámek Lednice', bod: [16.8048, 48.7999], zoom: 14, wiki: 'Lednice (zámek)', text: 'Zámek Lednice vypadá jako z pohádky – je postavený ve stylu anglické gotiky. V parku je velký skleník s tropickými rostlinami.' },
+      { nadpis: 'Minaret', bod: [16.7944, 48.8122], zoom: 15, wiki: 'Minaret (Lednice)', text: 'V lednickém parku stojí Minaret – vyhlídková věž vysoká přes 60 metrů. Vypadá jako věž u mešity, ale mešita to nikdy nebyla.' },
+      { nadpis: 'Zámek Valtice', bod: [16.7556, 48.7408], zoom: 14, wiki: 'Valtice (zámek)', text: 'Zámek Valtice patřil Lichtenštejnům. Celý Lednicko-valtický areál s parky, rybníky a stavbami je zapsaný v UNESCO.' },
+      { nadpis: 'Podyjí', bod: [15.95, 48.83], zoom: 11.5, wiki: 'Národní park Podyjí', reka: 'Dyje', text: 'Řeka Dyje se tu zařízla do hlubokého údolí. Podyjí je nejmenší národní park v Česku – na rakouské straně pokračuje jako Thayatal.' },
     ],
   },
   {
@@ -852,7 +887,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=6925252e').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=9ffb6aba').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }

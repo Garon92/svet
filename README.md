@@ -464,6 +464,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (předvolí se podle obrazovky), barevně nebo černobíle – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
   řeky a hory Česka.
+- **Výpravy po Česku:** Krkonoše ve 3D, České Švýcarsko a Jižní Morava (k Labi, Vltavě, hradům a pověstem).
 - **Karta státu v praxi:** tlačítka karty (← Zpět, 📖, ▼, ×) mají vlastní řádek nad nadpisem; ▼ schová kartu jen na nadpis
   (vidět mapa), při rolování dlouhé karty zůstane nahoře název s vlajkou. Nejvyšší hora je odkaz na glóbus, u měny je
   přibližný kurz na koruny, u některých států „Dřívější jméno“ a „Co znamená jméno“. Přiblížení k místu při otevřené
