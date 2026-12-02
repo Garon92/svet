@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=7257dd18';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=7257dd18';
-import { oslava, zvuk } from './efekty.js?v=7257dd18';
+import { h, listovaniPrstem } from './dom.js?v=e9c79e8f';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=e9c79e8f';
+import { oslava, zvuk } from './efekty.js?v=e9c79e8f';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -264,6 +264,24 @@ export const LEKCE = [
       ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
       ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
       ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
+    ],
+  },
+  {
+    id: 'hranice-staty', ikona: '🚧', nazev: 'Hranice a státy', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Co je stát', pohled: CELA_ZEME, vrstvy: ['hranice'], text: 'Stát je území s vlastní vládou, zákony a hranicemi. Na světě je asi 195 států – největší je Rusko, nejmenší Vatikán.' },
+      { nadpis: 'Hranice po horách a řekách', pohled: { center: [1, 42.6], zoom: 5.5 }, vrstvy: ['hranice'], text: 'Hranice často vedou po horách nebo po řekách. Pyreneje oddělují Francii a Španělsko a kus hranice Německa a Polska tvoří řeka Odra.' },
+      { nadpis: 'Rovné hranice', pohled: { center: [-100, 49], zoom: 3 }, vrstvy: ['hranice'], text: 'Některé hranice jsou rovné jako podle pravítka. Mezi USA a Kanadou vede dlouhý kus hranice po 49. rovnoběžce. Rovné hranice má i hodně států v Africe – kreslili je evropští dobyvatelé na mapě.' },
+      { nadpis: 'Hranice Česka', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['hranice'], text: 'Česko má hranici se čtyřmi státy. Do Německa, Polska, Rakouska i na Slovensko se dnes jezdí bez zastavení – všechny jsou v Schengenském prostoru.' },
+      { nadpis: 'Nejdelší hranice', pohled: { center: [-100, 55], zoom: 2.4 }, vrstvy: ['hranice'], text: 'Nejdelší hranice na světě je mezi Kanadou a Spojenými státy – měří skoro 9 000 kilometrů.' },
+      { nadpis: 'Stát uprostřed města', pohled: { center: [12.453, 41.903], zoom: 13 }, staty: ['VAT'], text: 'Vatikán leží uprostřed Říma a jeho hranice je dlouhá jen asi 3 kilometry – obejdeš ji pěšky za necelou hodinu.' },
+    ],
+    otazky: [
+      ['Kolik je na světě přibližně států?', 'asi 195', 'asi 50', 'asi 1 000', 'asi 20'],
+      ['Které hory oddělují Francii a Španělsko?', 'Pyreneje', 'Alpy', 'Krkonoše', 'Ural'],
+      ['Kde je nejdelší hranice na světě?', 'mezi Kanadou a USA', 'mezi Českem a Německem', 'mezi Francií a Itálií', 'mezi Polskem a Slovenskem'],
+      ['Proč se do sousedních států jezdí bez zastavení na hranici?', 'jsou v Schengenském prostoru', 'hranice tam nejsou', 'jezdí se jen v noci', 'celnice mají dovolenou'],
+      ['Který stát leží uprostřed Říma?', 'Vatikán', 'Monako', 'San Marino', 'Malta'],
     ],
   },
   {
@@ -972,7 +990,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=7257dd18'), import('./rodice-zaklad.js?v=7257dd18')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=e9c79e8f'), import('./rodice-zaklad.js?v=e9c79e8f')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

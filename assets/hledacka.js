@@ -1,9 +1,9 @@
 // Hledačka: najdi na glóbu nejvyšší horu, největší poušť, sopku… bez názvů na mapě. Po klepnutí glóbus řekne,
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=7257dd18';
-import { mluv } from './hlas.js?v=7257dd18';
-import { oslava, zvuk } from './efekty.js?v=7257dd18';
+import { h } from './dom.js?v=e9c79e8f';
+import { mluv } from './hlas.js?v=e9c79e8f';
+import { oslava, zvuk } from './efekty.js?v=e9c79e8f';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
