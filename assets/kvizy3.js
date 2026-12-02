@@ -2,14 +2,15 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=8831df2b';
-import { POZDRAVY } from './pozdravy.js?v=8831df2b';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=8831df2b';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=8831df2b';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=8831df2b';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=8831df2b';
-import { oslava, zvuk } from './efekty.js?v=8831df2b';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=8831df2b';
+import { h } from './dom.js?v=c1056aa3';
+import { POZDRAVY } from './pozdravy.js?v=c1056aa3';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=c1056aa3';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=c1056aa3';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=c1056aa3';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=c1056aa3';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=c1056aa3';
+import { oslava, zvuk } from './efekty.js?v=c1056aa3';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=c1056aa3';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -125,7 +126,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=8831df2b').then((m) => {
+        import('./skola.js?v=c1056aa3').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -437,7 +438,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=8831df2b').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=c1056aa3').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -593,6 +594,7 @@ export const RYCHLE_KVIZY = {
   pozdravy: ['👋 Jak se zdraví ve světě?', () => otazkyPozdravy()],
   letadlo: ['✈️ Kam letí letadlo?', (d) => otazkyLetadlo(d.info, d.mesta, d.domov)],
   krajinyZivot: ['🌳 Kdo žije v jaké krajině?', () => otazkyKrajiny()],
+  zvykySveta: ['🌍 Odkud je to? Oblečení, domy, tance', (d) => otazkyZvykySveta(d.info)],
 };
 // Kdo žije v jaké krajině? (F079): zvíře nebo rostlina → přírodní krajina. Do kvízu jdou jen jednoznačné položky
 // a špatné možnosti jsou krajiny, kde to určitě nežije ani neroste (VZDALENE v krajiny.js).
@@ -608,6 +610,23 @@ export function otazkyKrajiny(n = 10) {
       q: `Ve které krajině to najdeš? ${ikona} ${jmeno}`, a: k.nazev,
       moznosti: zamichej([k.nazev, ...zamichej(spatne.map((o) => o.nazev)).slice(0, 3)]),
       vysvetleni: dalsi.length ? `${k.nazev}: ${zvire ? 'žije tu i' : 'roste tu i'} ${dalsi.join(', ')}.` : undefined,
+    };
+  });
+}
+// Odkud je to? (D025): oblečení, domy, tance a narozeninové zvyky z oken karet → stát. Špatné možnosti jsou jiné
+// státy z téhož seznamu – ale ne ty, o kterých se mluví v popisu (dirndl je z Bavorska i z Rakouska).
+export function otazkyZvykySveta(info, n = 10) {
+  const sady = [[OBLECENI_SVETA, 'Oblečení'], [BYDLENI_SVETA, 'Bydlení'], [TANCE_SVETA, 'Tanec'], [NAROZENINY_SVETA, 'Narozeniny']];
+  const kmen = (jmeno) => bez(jmeno).slice(0, 5);
+  // Bez položek, které stát prozradí už názvem (Irský step, Japonský dům).
+  const polozky = sady.flatMap(([sada, druh]) => sada.filter(([id, nazev]) => info[id] && !bez(nazev).includes(bez(info[id].name).slice(0, 4)))
+    .map(([id, nazev, ikona, popis]) => ({ id, nazev, ikona, popis, druh, sada })));
+  return zamichej(polozky).slice(0, n).map((p) => {
+    const vPopisu = bez(p.popis);
+    const jine = [...new Set(p.sada.map(([id]) => id))].filter((id) => id !== p.id && info[id] && !vPopisu.includes(kmen(info[id].name)));
+    return {
+      q: `${p.druh}: ze které země je ${p.ikona} ${p.nazev}?`, a: info[p.id].name,
+      moznosti: zamichej([info[p.id].name, ...zamichej(jine).slice(0, 3).map((id) => info[id].name)]), vysvetleni: p.popis, // bez vlajky – prozradila by odpověď
     };
   });
 }
@@ -1806,7 +1825,7 @@ export function otevriRychlyKviz(klic, d, api = {}) {
 // odpočtu nebo na klepnutí, takže odpovídá třída nahlas – učitel vyvolává sám, žádná jména žáků se nikam nezapisují.
 // Mezerník nebo Enter: ukázat odpověď → další otázka (tabule s klávesnicí nebo prezentérem).
 const TEMATA_TABULE = ['svetadily', 'meny', 'hory', 'sousede', 'pravdaLez', 'vicNezCesko', 'more', 'symboly', 'pouste', 'rekyStaty',
-  'objevitele', 'drive', 'pozdravy', 'polokoule', 'obyvatele', 'krajTvar', 'horyCeska', 'rekyMest', 'krajinyZivot'];
+  'objevitele', 'drive', 'pozdravy', 'polokoule', 'obyvatele', 'krajTvar', 'horyCeska', 'rekyMest', 'krajinyZivot', 'zvykySveta'];
 const ODPOCTY = [[10, '10 s'], [20, '20 s'], [30, '30 s'], [0, 'Bez odpočtu']];
 let odpocetTabule = 20;
 let klavesyTabule = null;

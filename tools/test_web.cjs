@@ -5722,6 +5722,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(!krajiny.nesedi.length && krajiny.otazek === 60 && !krajiny.spatne.length && krajiny.karta === '🐾 Kdo tu žije:5 | 🌿 Co tu roste:4' && krajiny.sob,
         `kdo žije v jaké krajině (${JSON.stringify(krajiny)})`);
+      // Odkud je to? (D025): otázky z oken karet – 4 různé možnosti se správnou, špatná možnost se nesmí objevit v popisu.
+      const zvyky = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const bez = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const otazky = m.otazkyZvykySveta(window.globus.kviz.api.info(), 80);
+        return {
+          otazek: otazky.length,
+          spatne: otazky.filter((o) => o.moznosti.length !== 4 || new Set(o.moznosti).size !== 4 || !o.moznosti.includes(o.a)
+            || o.moznosti.some((x) => x !== o.a && bez(o.vysvetleni).includes(bez(x).slice(0, 5)))).map((o) => o.q),
+        };
+      });
+      ocekavej(zvyky.otazek >= 75 && !zvyky.spatne.length, `kvíz Odkud je to? (${JSON.stringify(zvyky)})`);
       // Slova z textu (C079, C080): pojmy ze slovníčku v pořadí textu i ve skloňovaných tvarech, ne uvnitř jiných slov
       // (opouští, osnova); po klepnutí vysvětlení.
       const pojmy = await page.evaluate(async () => {
