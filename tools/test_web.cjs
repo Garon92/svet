@@ -5116,7 +5116,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'pozdrav s jazykem v kartě', () => !!document.querySelector('#info:not([hidden]) .pozdrav-text[lang^="fr"]'), null, 15_000);
       ocekavej(await page.evaluate(() => document.documentElement.lang === 'cs' && [...document.querySelectorAll('#info .pozdrav-text')].every((x) => x.lang)), 'jazyk stránky a cizích slov');
       // Zásuvka v kartě: ve Francii jako u nás, ve Spojeném království britská s redukcí.
-      ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test(document.querySelector('#info .fakta')?.textContent || '')), 'zásuvka v kartě Francie');
+      ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test(document.querySelector('#info .fakta')?.textContent || '')
+        && document.querySelectorAll('#info .zasuvka-obrazek circle.zasuvka-dira').length === 2), 'zásuvka v kartě Francie (s obrázkem)');
+      await page.evaluate(() => window.globus.ukazStat('GBR'));
+      await cekejNa(page, 'zásuvka britská s obrázkem', () => /britská/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
+        && document.querySelectorAll('#info:not([hidden]) .zasuvka-obrazek rect.zasuvka-dira').length === 3, null, 15_000);
       // Hymna v kartě: jméno a autoři (Česko – Kde domov můj, Škroup a Tyl).
       await page.evaluate(() => window.globus.ukazStat('CZE'));
       await cekejNa(page, 'autoři hymny v kartě', () => /Škroup/.test(document.querySelector('#info:not([hidden]) .hymna-autor')?.textContent || '')
