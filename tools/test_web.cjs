@@ -3538,6 +3538,35 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.povel('kvíz'));
       ocekavej(await page.evaluate(() => window.globus.kviz.otevreny), 'povel „kvíz“ otevře kvíz');
       await page.evaluate(() => window.globus.kviz.zavri());
+      // Nejčastější povely (A023): kvíz s tématem, světadíl, čas jinde, přiblížení a oddálení, domů, s háčky i bez.
+      const povely10 = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const g = window.globus;
+        const m = g.map;
+        const r = {};
+        g.povel('kvíz vlajky');
+        await cekej(300);
+        r.kvizVlajky = g.kviz.otevreny && g.kviz.nastaveni.tema === 'vlajky';
+        g.kviz.zavri();
+        g.povel('ukaž Afriku');
+        await cekej(2200);
+        r.afrika = Math.abs(m.getCenter().lat) < 30 && m.getCenter().lng > -20 && m.getCenter().lng < 55;
+        g.povel('kolik je hodin v Japonsku');
+        r.cas = g.posledniCas?.id === 'JPN' && /\d:\d\d/.test(g.posledniCas.cas);
+        const z = m.getZoom();
+        g.povel('přiblížit');
+        await cekej(900);
+        r.blize = m.getZoom() > z + 0.5;
+        g.povel('oddálit');
+        await cekej(900);
+        r.dal = m.getZoom() < z + 0.5;
+        g.povel('domů');
+        for (let i = 0; i < 40 && !/Česko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''); i += 1) await cekej(100);
+        r.domu = /Česko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '');
+        g.povel('zavři');
+        return r;
+      });
+      ocekavej(Object.values(povely10).every(Boolean), `nejčastější hlasové povely (${JSON.stringify(povely10)})`);
       ocekavej(await page.evaluate(() => window.globus.povel('blablabla něco') === false), 'neznámá věta není povel (hledá se)');
       // Povely ve výpravě: „pokračuj“ = další zastávka, „zpátky“ = předchozí.
       const povelyVypravy = await page.evaluate(async () => {
