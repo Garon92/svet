@@ -510,4 +510,26 @@ export const SADY2 = {
       ['Lázně Bohdaneč', [15.6799, 50.0756], '🛁', 'Slatinné lázně u Pardubic – léčí se tu teplou slatinou z rašelinišť.', 'Lázně Bohdaneč', 'Lázně Bohdaneč · slatina'],
     ],
   },
+  // ---- H031: technické památky Česka – doly, vysílače, lanovky, elektrárny, papírna, plavební kanál
+  technika: {
+    nazev: 'Technické památky Česka', ikona: '⚙️', barva: '#adb5bd', nadtitul: 'Technická památka',
+    body: [
+      ['Důl Michal', [18.3454, 49.8426], '⛏️', 'Uhelný důl v Ostravě, kde se těžilo do roku 1993. Šatny horníků, koupelny i stroje tu zůstaly, jako by horníci právě odešli.', 'Důl Michal', 'Ostrava · uhelný důl'],
+      ['Dolní oblast Vítkovice', [18.2795, 49.8203], '🏭', 'Bývalé železárny s vysokými pecemi uprostřed Ostravy. Na jednu pec vede výtah až na vyhlídku Bolt Tower.', 'Dolní oblast Vítkovice', 'Ostrava · železárny'],
+      ['Hornické muzeum Landek Park', [18.2615, 49.8664], '🪖', 'Velké hornické muzeum v Ostravě – ve štole uvidíš, jak se těžilo uhlí a jak se horníci chránili.', 'Hornické muzeum Landek Park', 'Ostrava · hornické muzeum'],
+      ['Hornický skanzen Mayrau', [14.0827, 50.1655], '⛏️', 'Uhelný důl u Kladna, kde se dá projít celá cesta uhlí – od těžní věže až po třídírnu.', 'Hornický skanzen Mayrau', 'Kladno · uhelný důl'],
+      ['Hornické muzeum Příbram', [13.9878, 49.6829], '🚂', 'Muzeum v místě, kde se kdysi těžilo stříbro. Do štoly se jede podzemním vláčkem.', 'Hornické muzeum Příbram', 'Příbram · stříbrné doly'],
+      ['České muzeum stříbra', [15.2653, 49.9476], '🪙', 'Ve středověku se v Kutné Hoře těžilo obrovské množství stříbra. V hornických pláštích se tu dá projít opravdovou středověkou štolou.', 'České muzeum stříbra', 'Kutná Hora · stříbro'],
+      ['Ruční papírna Velké Losiny', [17.0383, 50.0297], '📜', 'Papír se tu dělá ručně z bavlny už od konce 16. století – jako v jedné z mála takových papíren v Evropě.', 'Ruční papírna Velké Losiny', 'Velké Losiny · papír'],
+      ['Ještěd', [14.9846, 50.7326], '🗼', 'Vysílač a hotel ve tvaru rakety na vrcholu hory nad Libercem. Za tuhle stavbu dostal architekt Karel Hubáček slavnou cenu.', 'Ještěd (hotel a vysílač)', 'Liberec · vysílač'],
+      ['Žižkovský vysílač', [14.4514, 50.0808], '📡', 'Nejvyšší stavba v Praze (216 m). Po věži lezou obří miminka od sochaře Davida Černého.', 'Žižkovský vysílač', 'Praha · vysílač'],
+      ['Lanovka na Petřín', [14.4003, 50.0824], '🚞', 'Lanovka jezdí na Petřín od roku 1891. Dva vozy jsou spojené lanem – když jeden jede nahoru, druhý jede dolů.', 'Lanová dráha na Petřín', 'Praha · lanovka'],
+      ['Lanovka na Sněžku', [15.7341, 50.7064], '🚠', 'Kabinová lanovka z Pece pod Sněžkou na nejvyšší horu Česka.', 'Lanová dráha Pec pod Sněžkou – Sněžka', 'Krkonoše · lanovka'],
+      ['Žďákovský most', [14.1836, 49.5044], '🌉', 'Ocelový obloukový most přes Orlickou přehradu z roku 1967. Jeho oblouk je dlouhý 330 metrů.', 'Žďákovský most', 'Orlík · most'],
+      ['Elektrárna Dlouhé stráně', [17.1789, 50.085], '💧', 'Obří „vodní baterie“ v Jeseníkách: když je elektřiny nazbyt, pumpuje vodu do nádrže na kopci. Když je potřeba, voda spadne dolů a roztočí turbíny.', 'Přečerpávací vodní elektrárna Dlouhé stráně', 'Jeseníky · elektrárna'],
+      ['Jaderná elektrárna Temelín', [14.3814, 49.1819], '⚛️', 'Největší elektrárna v Česku. Z jejích obřích chladicích věží stoupá jen vodní pára.', 'Jaderná elektrárna Temelín', 'Temelín · elektrárna'],
+      ['Schwarzenberský plavební kanál', [13.8124, 48.8034], '🪵', 'Kanál na Šumavě, kterým se kdysi plavilo dřevo až do Vídně – voda nesla polena přes hory.', 'Schwarzenberský plavební kanál', 'Šumava · kanál'],
+      ['Větrný mlýn Ruprechtov', [16.8481, 49.3327], '🌬️', 'Větrný mlýn s kolem z mnoha lopatek jako na amerických farmách. V Evropě je jediný svého druhu.', 'Větrný mlýn Ruprechtov', 'Ruprechtov · větrný mlýn'],
+    ],
+  },
 };
