@@ -511,8 +511,11 @@ const CACHE_DLAZDICE = 'globus-dlazdice';
 const DLAZDICE = /^https:\/\/(gibs\.earthdata\.nasa\.gov|s3\.amazonaws\.com\/elevation-tiles-prod|tiles\.openfreemap\.org)\/.+\.(png|jpe?g|webp|pbf)(\?|$)/;
 const MAX_DLAZDIC = 500;
 
+// Při instalaci i u stránky se prohlížeč vždy zeptá serveru, jestli se soubor nezměnil (cache: 'no-cache' – nezměněný
+// soubor se nestahuje znovu, server odpoví jen 304). Jinak by HTTP mezipaměť GitHub Pages (10 minut) mohla po nasazení
+// vrátit starou stránku a s ní starou verzi webu – dítě by novinky vidělo až o deset minut později.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ZAKLAD)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ZAKLAD.map((u) => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -532,7 +535,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (req.mode === 'navigate') {
     // Stránka: nejdřív síť (ať je hned vidět nová verze), bez internetu uložená.
-    e.respondWith(fetch(req).catch(async () => (await caches.match('./')) || new Response(
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(async () => (await caches.match('./')) || new Response(
       '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Glóbus</title>'
       + '<body style="font:18px system-ui,sans-serif;background:#0b1220;color:#fff;display:grid;place-items:center;min-height:90vh;text-align:center">'
       + '<div><p style="font-size:48px;margin:0">📴</p><p><strong>Glóbus teď potřebuje internet.</strong></p><p>Připoj se k internetu a zkus to znovu.</p>'

@@ -1975,9 +1975,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const man = await (await fetch('manifest.webmanifest')).json();
       const ikony = await Promise.all(man.icons.map(async (i) => (await fetch(i.src)).ok));
       const sw = await (await fetch('sw.js')).text();
-      return { ikony: ikony.filter(Boolean).length, vsech: ikony.length, verze: /const VERZE = '([^']+)'/.exec(sw)?.[1] };
+      return { ikony: ikony.filter(Boolean).length, vsech: ikony.length, verze: /const VERZE = '([^']+)'/.exec(sw)?.[1], noCache: (sw.match(/cache: 'no-cache'/g) || []).length };
     });
-    ocekavej(pwa.vsech >= 3 && pwa.ikony === pwa.vsech && pwa.verze, `manifest, ikony a service worker (${JSON.stringify(pwa)})`);
+    // Po nasazení nová verze hned (ne až za 10 minut): stránka i instalace se ptají serveru (cache: 'no-cache').
+    ocekavej(pwa.vsech >= 3 && pwa.ikony === pwa.vsech && pwa.verze && pwa.noCache >= 2, `manifest, ikony a service worker (${JSON.stringify(pwa)})`);
 
     krok('předčítání: 🔊 karty, režim „Čti mi nahlas“, nápověda');
     // Prohlížeč v testu český hlas nemá – podvržený hlas jen zaznamená, co by se četlo.
