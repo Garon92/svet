@@ -15,6 +15,28 @@ export function h(tag, attrs = {}, ...deti) {
   return el;
 }
 
+// Přejetí prstem po panelu výpravy nebo lekce: doleva = Další, doprava = Zpět (klepne na tlačítko v panelu).
+// Svislé rolování, krátké pohyby a tahy v polích, štítcích a možnostech kvízu se nepočítají.
+export function listovaniPrstem(panel) {
+  let start = null;
+  panel.addEventListener('touchstart', (e) => {
+    const t = e.touches?.[0];
+    start = e.touches?.length === 1 && t && !e.target.closest?.('input, textarea, select, .stitky, .kviz-moznosti')
+      ? { x: t.clientX, y: t.clientY, cas: Date.now() } : null;
+  }, { passive: true });
+  panel.addEventListener('touchend', (e) => {
+    const s = start;
+    start = null;
+    const t = e.changedTouches?.[0];
+    if (!s || !t || Date.now() - s.cas > 700) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    const vzor = dx < 0 ? /Další/ : /Zpět/;
+    [...panel.querySelectorAll('.vyprava-ovladani button')].find((b) => !b.disabled && vzor.test(b.textContent))?.click();
+  });
+}
+
 // Panely režimů (minulost, pravěk, planety, stroj času): „Schovat“ zmenší panel na jeden řádek – režim zůstane,
 // jen je vidět mapa. Klepnutí na nadpis panelu udělá totéž.
 const POPIS_SBALIT = { sbalit: ['▾ Schovat', 'Schovat panel a dívat se na mapu'], rozbalit: ['▴ Ukázat', 'Ukázat celý panel'] };

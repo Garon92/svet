@@ -259,6 +259,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   v režimu Čti mi nahlas **předčítání výsledků hledání** a **upozornění při výpadku internetu** (odznak 📴).
   **Podle nastavení zařízení**: „Zvýšit kontrast“ zapne vysoký kontrast, „Omezit průhlednost“ plné panely, „Omezit pohyb“
   zastaví otáčení glóbu i obíhání planet ve vesmíru (▶ Obíhat je pustí); ve Windows s vysokým kontrastem mají tlačítka okraje.
+- **👆 Listování prstem** ve výpravách a lekcích (doleva = další zastávka, doprava = zpět); během kvízu a her se glóbus
+  neotáčí (jen posouvá a přibližuje), aby se při klepání omylem nepřetočil.
 - **🎤 Hlasové povely** u hledání: „Ukaž Francii“, „Kde je Nil“, „Leť do vesmíru“, „Hvězdy“, „Kvíz“, „Domů“, „Přibliž“,
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.

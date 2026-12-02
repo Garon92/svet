@@ -324,6 +324,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       vp.dalsi();
       vp.dalsi();
       await cekej(300);
+      // Přejetí prstem: doprava = Zpět, doleva = Další.
+      const prejed = (dx) => {
+        const cil = document.querySelector('#vyprava .vyprava-krok-text');
+        const udalost = (typ, x) => {
+          const e = new Event(typ, { bubbles: true });
+          Object.defineProperty(e, typ === 'touchend' ? 'changedTouches' : 'touches', { value: [{ clientX: x, clientY: 300 }] });
+          cil.dispatchEvent(e);
+        };
+        udalost('touchstart', 300);
+        udalost('touchend', 300 + dx);
+      };
+      prejed(140);
+      v.poZpet = vp.krok;
+      prejed(-140);
+      v.poDalsi = vp.krok;
       vp.zavri();
       await cekej(300);
       vp.otevri();
@@ -337,6 +352,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       localStorage.removeItem('globus-vyprava-rozehrana');
       return v;
     });
+    ocekavej(pokracovani.poZpet === 1 && pokracovani.poDalsi === 2, `výprava: listování prstem (${JSON.stringify(pokracovani)})`);
     ocekavej(pokracovani.mapky >= 20 && pokracovani.minut && /zastávka 3 z/.test(pokracovani.nabidka) && pokracovani.krok === 2,
       `výpravy: mapka, délka a Pokračovat (${JSON.stringify(pokracovani)})`);
     await cekejNaKlid(page);
@@ -428,7 +444,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       k.otevri();
       await k.start();
       await cekej(50);
-      const v = { otazek: k.otazky.length, hlava: document.querySelector('#kviz .kviz-hlava')?.textContent };
+      const v = { otazek: k.otazky.length, hlava: document.querySelector('#kviz .kviz-hlava')?.textContent, otaceniVKvizu: window.globus.map.dragRotate.isEnabled() };
       for (let i = 0; i < 2; i += 1) {
         odpovedi.push([k.cil.id, 2]);
         document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
@@ -452,6 +468,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       k.zavri();
       // Co už umím: dvě správné odpovědi = „učím se“ (2), špatná = „pletu si“ (1) – obarví vrstva.
       await cekej(100);
+      v.otaceniPo = window.globus.map.dragRotate.isEnabled();
       v.znalosti = Object.keys(JSON.parse(localStorage.getItem('globus-znalosti') || '{}')).length;
       document.getElementById('vrstva-znalosti').click();
       await cekej(100);
@@ -464,6 +481,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     });
     ocekavej(nekonecno.znalosti === 3 && nekonecno.barvy.every(Boolean) && nekonecno.vrstva === 'visible', `Co už umím: zapsané odpovědi a barvy (${JSON.stringify(nekonecno)})`);
     ocekavej(nekonecno.shrnuti === 'spravne,spravne,spatne', `kvíz: shrnutí na glóbu zeleně a červeně (${JSON.stringify(nekonecno)})`);
+    ocekavej(nekonecno.otaceniVKvizu === false && nekonecno.otaceniPo === true, `kvíz: glóbus se během kvízu neotáčí, potom zase ano (${nekonecno.otaceniVKvizu}, ${nekonecno.otaceniPo})`);
     // ✂️ Polovička: jednou za kvíz vyřadí polovinu špatných možností, v další otázce už není.
     const polovicka = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));

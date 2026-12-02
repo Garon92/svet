@@ -8,6 +8,8 @@ name: Kontrola a nasazení
 on:
   push:
     branches: [main]
+    # Změna jen v README nebo poznámkách (.claude) web nemění – testy ani nasazení nejsou potřeba.
+    paths-ignore: ['README.md', '.claude/**', '.gitignore']
   workflow_dispatch:
 
 permissions:

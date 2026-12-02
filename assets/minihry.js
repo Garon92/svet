@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=7729cd35';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=7729cd35';
-import { oslava, zvuk } from './efekty.js?v=7729cd35';
+import { h } from './dom.js?v=31b3f054';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=31b3f054';
+import { oslava, zvuk } from './efekty.js?v=31b3f054';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
