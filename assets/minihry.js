@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost a Kdo jsem?. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=746a62b1';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=746a62b1';
-import { oslava, zvuk } from './efekty.js?v=746a62b1';
+import { h } from './dom.js?v=f7f8307d';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=f7f8307d';
+import { oslava, zvuk } from './efekty.js?v=f7f8307d';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -411,6 +411,35 @@ export const TEMATA_OSMISMERKY = {
     'Tábor', 'Písek', 'Cheb', 'Kolín', 'Děčín', 'Třebíč', 'Znojmo', 'Teplice', 'Karviná', 'Přerov', 'Trutnov', 'Prostějov']],
 };
 const VELIKOSTI_OSMISMERKY = { 8: ['Malá', 5], 10: ['Střední', 7], 12: ['Velká', 9] };
+const escHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Osmisměrka na papír: A4 s mřížkou a slovy, na druhé stránce řešení (pro rodiče).
+function tiskOsmismerky(mrizka, umistena, coHledat) {
+  const N = mrizka.length;
+  const vSlove = new Set();
+  for (const u of umistena) for (let i = 0; i < u.w.length; i += 1) vSlove.add(`${u.r + u.dr * i},${u.c + u.dc * i}`);
+  const tabulka = (reseni) => `<table class="mrizka">${mrizka.map((radek, r) => `<tr>${radek.map((p, c) => `<td${reseni && vSlove.has(`${r},${c}`) ? ' class="r"' : ''}>${escHtml(p)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const slova = `<ul class="slova">${umistena.map((u) => `<li>${escHtml(u.w)}</li>`).join('')}</ul>`;
+  const bunka = Math.floor(150 / N);
+  const html = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Osmisměrka</title><style>
+@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}h1{font-size:24px;margin:0 0 2mm}
+.uvod{margin:0 0 6mm;color:#444}.mrizka{border-collapse:collapse;margin:0 auto}.mrizka td{width:${bunka}mm;height:${bunka}mm;border:1px solid #888;text-align:center;
+vertical-align:middle;font-size:${Math.round(bunka * 2.1)}px;font-weight:700}.mrizka td.r{background:#ffe08a}.slova{columns:3;font-size:17px;font-weight:700;margin:8mm 0 0;padding-left:5mm}
+.reseni{page-break-before:always}.pata{margin-top:8mm;font-size:11px;color:#777}</style></head><body>
+<h1>🔤 Osmisměrka</h1><p class="uvod">Najdi ${escHtml(coHledat)} – slova vedou vodorovně, svisle i šikmo, dopředu i pozpátku. Nalezené slovo zakroužkuj.</p>
+${tabulka(false)}${slova}<p class="pata">Glóbus – atlas světa česky</p>
+<div class="reseni"><h1>Řešení</h1>${tabulka(true)}</div></body></html>`;
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(html);
+  ram.contentDocument.close();
+  setTimeout(() => { try { ram.contentWindow.print(); } catch { /* nic */ } setTimeout(() => ram.remove(), 60_000); }, 600);
+  if (window.globus) window.globus.posledniTiskOsmismerky = ram;
+  return ram;
+}
 const KLIC_OSMISMERKA = 'globus-osmismerka';
 export function osmismerka({ info, tema, n, vek }) {
   ++generace;
@@ -485,7 +514,9 @@ export function osmismerka({ info, tema, n, vek }) {
     h('div', { class: 'stitky', role: 'group', 'aria-label': 'Velikost' }, ...Object.entries(VELIKOSTI_OSMISMERKY).map(([k, [nazev]]) => h('button', {
       type: 'button', class: 'stitek', 'aria-pressed': String(Number(k) === N), onclick: () => osmismerka({ info, tema: T, n: Number(k), vek }),
     }, `${nazev} ${k}×${k}`))));
-  obrazovka('🔤 Osmisměrka', `Najdi ${coHledat} – slova mohou vést i pozpátku a šikmo.`, volby, tabulka, seznam, zprava);
+  const tiskni = h('div', { class: 'kviz-tlacitka' },
+    h('button', { type: 'button', class: 'tlacitko-sekundarni osmismerka-tisk', onclick: () => tiskOsmismerky(mrizka, umistena, coHledat) }, '🖨️ Vytisknout (i s řešením)'));
+  obrazovka('🔤 Osmisměrka', `Najdi ${coHledat} – slova mohou vést i pozpátku a šikmo.`, volby, tabulka, seznam, zprava, tiskni);
   okno.dataset.tema = T;
   return umistena;
 }

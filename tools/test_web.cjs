@@ -2993,10 +2993,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         vysledek.velka = document.querySelectorAll('#minihry .osmismerka-pismeno').length;
         [...document.querySelectorAll('#minihry .osmismerka-volby .stitek')].find((b) => /Česko/.test(b.textContent)).click();
         vysledek.cesko = document.getElementById('minihry').dataset.tema;
+        // Tisk: mřížka a slova, na druhé stránce řešení.
+        document.querySelector('#minihry .osmismerka-tisk').click();
+        const d = window.globus.posledniTiskOsmismerky?.contentDocument;
+        vysledek.tisk = { tabulek: d?.querySelectorAll('table.mrizka').length, bunek: d?.querySelectorAll('table.mrizka td').length, reseni: d?.querySelectorAll('td.r').length, slov: d?.querySelectorAll('.slova li').length };
+        window.globus.posledniTiskOsmismerky?.remove();
         if (puvodni === null) localStorage.removeItem('globus-osmismerka'); else localStorage.setItem('globus-osmismerka', puvodni);
         return vysledek;
       });
-      ocekavej(osm.nalezeno === 1 && osm.slov >= 5 && osm.bunek === 64 && osm.tema === 'reky' && osm.velka === 144 && osm.cesko === 'cesko', `osmisměrka s tématy a velikostí (${JSON.stringify(osm)})`);
+      ocekavej(osm.nalezeno === 1 && osm.slov >= 5 && osm.bunek === 64 && osm.tema === 'reky' && osm.velka === 144 && osm.cesko === 'cesko'
+        && osm.tisk.tabulek === 2 && osm.tisk.bunek === 288 && osm.tisk.reseni > 10 && osm.tisk.slov >= 5, `osmisměrka s tématy, velikostí a tiskem (${JSON.stringify(osm)})`);
 
       const serad = await page.evaluate(() => {
         const m = window.globus.minihry;
