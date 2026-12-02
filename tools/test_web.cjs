@@ -4750,7 +4750,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const casy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/hlas.js?v=${v}`);
-        return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x));
+        return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x))
+          .concat(m.proRec('Víno z Bordeaux, letěli jsme do New Yorku a pak do Chile; rwandská gorila, Mount Everest, Mountain, Nicea, K25.'));
       });
       // Referát o státě: vlajka a údaje (hlavní město, sousedé) + místa na poznámky.
       await page.evaluate(() => window.globus.ukazStat?.('FRA'));
@@ -4985,6 +4986,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.getElementById('kvizy3').close());
       ocekavej(casy[0] === 'V Tokiu je 15 hodin 30 minut.' && casy[1] === 'Slunce vyjde v 6 hodin 2 minuty.' && casy[2] === 'Je 1 hodina.'
         && casy[3].includes('1:50000') && casy[4] === 'Skóre 3:2', `čtení času nahlas (${JSON.stringify(casy)})`);
+      // Výslovnost cizích názvů (Bordeaux → bordó) i s českou koncovkou, ale ne uprostřed jiných slov.
+      ocekavej(casy[5] === 'Víno z bordó, letěli jsme do ňújorku a pak do čile; ruandská gorila, maunt Everest, Mountain, Nicea, K25.',
+        `výslovnost cizích názvů (${casy[5]})`);
       await page.evaluate(() => window.globus.rychlyKviz('pravdaLez'));
       await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
       const hra = await page.evaluate(() => {
