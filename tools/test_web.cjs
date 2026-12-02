@@ -5578,9 +5578,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = await import(`/assets/velikosti-zvirat.js?v=${v}`);
         const z = await fetch('/data/zvirata.json').then((r) => r.json());
         const bez = [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.VELIKOSTI[n]);
-        return { bez, zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2) };
+        return { bez, bezPotravy: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.POTRAVA[n]), zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2) };
       });
-      ocekavej(!velikosti.bez.length && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
+      ocekavej(!velikosti.bez.length && !velikosti.bezPotravy.length && /Co jí: listí z vysokých akácií/.test(velikosti.zirafa) && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
         && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak), `jak velké je zvíře (${JSON.stringify(velikosti)})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
