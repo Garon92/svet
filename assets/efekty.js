@@ -18,6 +18,10 @@ export function nastavHlasitostEfektu(v) { zapis(KLIC_HLASITOST, String(Math.min
 // ------------------------------------------------------------ zvuky
 export const zvukyZapnute = () => cti(KLIC_ZVUKY) !== '0';
 export const nastavZvuky = (zapnout) => zapis(KLIC_ZVUKY, zapnout ? '1' : '0');
+// Zvuk správné a špatné odpovědi zvlášť (C075) – citlivější dítě si může vypnout jen „chybový“ tón a ostatní zvuky nechat.
+const KLIC_ZVUKY_ODPOVEDI = 'globus-zvuky-odpovedi';
+export const zvukyOdpovedi = () => cti(KLIC_ZVUKY_ODPOVEDI) !== '0';
+export const nastavZvukyOdpovedi = (zapnout) => zapis(KLIC_ZVUKY_ODPOVEDI, zapnout ? '1' : '0');
 
 // [kmitočet Hz, začátek s, délka s]
 const MELODIE = {
@@ -37,6 +41,7 @@ export function zvuk(druh) {
   // Krátké zavibrování u odpovědi (umí to hlavně telefony s Androidem; iPad vibrace nemá).
   if ((druh === 'ok' || druh === 'chyba') && zvukyZapnute()) try { navigator.vibrate?.(druh === 'ok' ? 25 : [40, 50, 40]); } catch { /* nic */ }
   if (!tony || !zvukyZapnute()) return;
+  if ((druh === 'ok' || druh === 'chyba') && !zvukyOdpovedi()) return;
   try {
     zvukovy ||= new (window.AudioContext || window.webkitAudioContext)();
     if (zvukovy.state === 'suspended') zvukovy.resume();
