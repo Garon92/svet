@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=6ff87f7f';
-import { h } from './dom.js?v=6ff87f7f';
-import { TEMATA } from './kviz.js?v=6ff87f7f';
-import { mluv } from './hlas.js?v=6ff87f7f';
+import { smazVsechnyFotky } from './denik.js?v=765a7289';
+import { h } from './dom.js?v=765a7289';
+import { TEMATA } from './kviz.js?v=765a7289';
+import { mluv } from './hlas.js?v=765a7289';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=6ff87f7f';
+} from './rodice-zaklad.js?v=765a7289';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -190,6 +190,53 @@ h1{font-size:44px;margin:0;color:#1c5d99}.mala{font-size:17px;margin:0;color:#55
 <p class="pochvala">${esc(pochvala)}</p><p class="pata">Glóbus – atlas světa česky</p></div></body></html>`;
 }
 
+// Připomenutí do kalendáře (J086): týdně se opakující událost „Glóbus“ ve zvolené dny a čas – soubor .ics
+// si rodič otevře v kalendáři telefonu nebo počítače (prohlížeč sám bez aplikace připomínat neumí). Čas je místní.
+export const DNY_ICS = [['MO', 'Po'], ['TU', 'Út'], ['WE', 'St'], ['TH', 'Čt'], ['FR', 'Pá'], ['SA', 'So'], ['SU', 'Ne']];
+export function icsPripominky({ dny = ['MO', 'WE', 'FR'], cas = '17:00', minut = 15, od = new Date(), adresa = 'https://garon92.github.io/svet/' } = {}) {
+  const [hod, min] = cas.split(':').map(Number);
+  const dva = (n) => String(n).padStart(2, '0');
+  const den = (d) => `${d.getFullYear()}${dva(d.getMonth() + 1)}${dva(d.getDate())}`;
+  // První výskyt: nejbližší zvolený den od zítřka (aby událost nezačínala v minulosti).
+  const kody = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const zacatek = new Date(od);
+  zacatek.setDate(zacatek.getDate() + 1);
+  for (let i = 0; i < 7 && !dny.includes(kody[zacatek.getDay()]); i += 1) zacatek.setDate(zacatek.getDate() + 1);
+  const konec = new Date(zacatek);
+  konec.setHours(hod, min + minut);
+  const casIcs = (h0, m0) => `${dva(h0)}${dva(m0)}00`;
+  const razitko = `${od.getUTCFullYear()}${dva(od.getUTCMonth() + 1)}${dva(od.getUTCDate())}T${dva(od.getUTCHours())}${dva(od.getUTCMinutes())}${dva(od.getUTCSeconds())}Z`;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Globus//Pripominka//CS', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:globus-${razitko}-${dny.join('')}@garon92.github.io`, `DTSTAMP:${razitko}`,
+    `DTSTART:${den(zacatek)}T${casIcs(hod, min)}`, `DTEND:${den(konec)}T${casIcs(konec.getHours(), konec.getMinutes())}`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${dny.join(',')}`, 'SUMMARY:🌍 Glóbus – cesta po světě', `DESCRIPTION:Kvíz\\, výprava nebo lekce na Glóbu (${minut} minut).`,
+    `URL:${adresa}`, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Glóbus', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+export function sekcePripominka() {
+  const zvolene = new Set(['MO', 'WE', 'FR']);
+  const cas = h('input', { type: 'time', value: '17:00', 'aria-label': 'Čas připomenutí', class: 'pripominka-cas' });
+  const dny = h('div', { class: 'kviz-volby pripominka-dny', role: 'group', 'aria-label': 'Dny v týdnu' }, ...DNY_ICS.map(([k, n]) => h('button', {
+    type: 'button', class: 'kviz-volba', 'aria-pressed': String(zvolene.has(k)), 'data-den': k, onclick: (e) => {
+      if (zvolene.has(k) && zvolene.size > 1) zvolene.delete(k); else zvolene.add(k);
+      e.currentTarget.setAttribute('aria-pressed', String(zvolene.has(k)));
+    },
+  }, n)));
+  const stahni = () => {
+    const vybrane = DNY_ICS.map(([k]) => k).filter((k) => zvolene.has(k));
+    const url = URL.createObjectURL(new Blob([icsPripominky({ dny: vybrane, cas: cas.value || '17:00' })], { type: 'text/calendar;charset=utf-8' }));
+    const a = h('a', { href: url, download: 'globus-pripominka.ics' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  return h('section', { class: 'rodice-sekce' },
+    h('h3', {}, '📅 Připomenutí do kalendáře'),
+    h('p', { class: 'poznamka' }, 'Vyber dny a čas – stáhne se soubor .ics. Otevři ho a kalendář v telefonu nebo počítači bude každý týden připomínat chvilku na Glóbu.'),
+    dny, h('div', { class: 'rodice-radek' }, h('span', {}, 'v'), cas),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-ics', onclick: stahni }, '📅 Stáhnout připomenutí (.ics)')));
+}
+
 function stahniCsv(kvizy = false) {
   const url = URL.createObjectURL(new Blob([kvizy ? csvKvizu() : csvAktivity()], { type: 'text/csv;charset=utf-8' }));
   const a = h('a', { href: url, download: `globus-${kvizy ? 'kvizy' : 'prehled'}-${dnesKlic(new Date())}.csv` });
@@ -226,7 +273,7 @@ export function sekceTyden(info = {}) {
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=6ff87f7f').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=765a7289').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)

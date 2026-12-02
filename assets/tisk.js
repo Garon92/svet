@@ -1,7 +1,7 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=6ff87f7f';
-import { $, h } from './dom.js?v=6ff87f7f';
+import { dataUrl } from './styl.js?v=765a7289';
+import { $, h } from './dom.js?v=765a7289';
 
 const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm

@@ -4634,6 +4634,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'odměna v pasu', () => /výlet do ZOO/.test(document.querySelector('#pas .odmena-radek')?.textContent || ''));
       const odmena = await page.evaluate(() => ({ ikona: document.querySelector('#pas .odmena-radek')?.textContent.startsWith('🍦'), pruh: document.querySelector('#pas .odmena-radek progress')?.max }));
       ocekavej(odmena.ikona && odmena.pruh === 99, `odměna s obrázkem a ukazatelem (${JSON.stringify(odmena)})`);
+      // Připomenutí do kalendáře (J086): .ics s týdenním opakováním ve zvolené dny a čas.
+      await modul14('rodice-nastroje.js');
+      const ics = await page.evaluate(() => {
+        const t = window.__m.icsPripominky({ dny: ['MO', 'WE'], cas: '17:30', od: new Date(2026, 11, 2, 10, 0) });
+        return { rrule: /RRULE:FREQ=WEEKLY;BYDAY=MO,WE/.test(t), start: /DTSTART:20261207T173000/.test(t), konec: /DTEND:20261207T174500/.test(t), crlf: t.includes('\r\n'), sekce: !!window.__m.sekcePripominka };
+      });
+      ocekavej(Object.values(ics).every(Boolean), `připomenutí do kalendáře .ics (${JSON.stringify(ics)})`);
+      await modul14('rodice-zaklad.js');
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
       await cekejNa(page, 'Pro rodiče: cíle a doporučení', () => document.querySelector('#pas .cil-radek') && /Vlajky: 2× chyba/.test(document.querySelector('#pas').textContent), null, 15_000);
       const rodice = await page.evaluate(() => {
