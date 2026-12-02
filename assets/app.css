@@ -1970,6 +1970,10 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .kraj-obsah p { margin: 0 0 4px; }
 .kraj-hora small { color: var(--text-tlumeny); }
 .reka-umori { margin: 0 0 4px; font-weight: 600; }
+.osobnost { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--panel-svetly); }
+.osobnost h3 { margin: 0 0 4px; font-size: calc(16px * var(--pismo)); }
+.osobnost h3 small { color: var(--text-tlumeny); font-weight: 600; }
+.osobnost p { margin: 0 0 4px; }
 .reka-umori .legenda-tecka, .fakta .legenda-tecka { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
 .kvizy3-vysledek { font-size: 40px; color: var(--zluta); margin: 6px 0; letter-spacing: 4px; }
 .mjz-pismeno { font-size: 64px; font-weight: 900; color: var(--zluta); text-align: center; margin: 0; }

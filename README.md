@@ -417,6 +417,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **🏅 Olympijské hry** (vrstva, Objevuj → Cestuj a poznávej): 45 měst, kde byly (nebo budou) letní a zimní hry –
   oranžově letní, modře zimní, fialově obojí; karta s roky her, zajímavostí a českými úspěchy (Zátopek, Čáslavská, Nagano,
   Sáblíková, Ledecká). Data `tools/build_olympiady.py` → `data/olympiady.json` (seznam ruční, polohy z Wikidat, CC0).
+- **⭐ Slavní Češi** (vrstva, Objevuj → Cestuj a poznávej): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
+  ukáže karta seznam) – čím jsou slavní, roky a článek z Wikipedie. Data `tools/build_osobnosti.py` → `data/osobnosti.json`
+  (seznam a popisy ruční, roky a místa narození z Wikidat, CC0).
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`), a má **🎲 Jiný náhodný stát**.
   Ve vrstvě *Rovník, obratníky a síť* jde klepnout na rovník, obratníky, polární kruhy a poledníky – karta vysvětlí, co znamenají. Karta místa ukáže, jak je daleko
   od domova (když je domov v deníku), a u míst v Česku nabídne **🥾 Na výlet** – turistickou mapu Mapy.cz s bodem místa.

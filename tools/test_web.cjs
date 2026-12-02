@@ -1396,6 +1396,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta olympijských her', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n)
         && /(Letní|Zimní) hry\s*\d{4}/.test(document.querySelector('#info .fakta')?.textContent || ''), olympiada);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-olympiady').checked) document.getElementById('vrstva-olympiady').click(); });
+      // Slavní Češi: místo narození s lidmi a čím jsou slavní.
+      await page.evaluate(() => { window.globus.akce.osobnosti(); });
+      await cekejNaData(page, 'osobnosti', 20);
+      await page.evaluate(() => window.globus.ukazOsobnosti({ misto: 'Praha', lidi: JSON.stringify([{ n: 'Karel IV.', ik: '👑', cim: 'Český král.', nar: 1316, zem: 1378 }, { n: 'Václav Havel', ik: '🕊️', cim: 'Prezident.', nar: 1936, zem: 2011 }]) }, [14.42, 50.09]));
+      await cekejNa(page, 'karta slavných Čechů', () => document.querySelectorAll('#info:not([hidden]) .osobnost').length === 2
+        && /1316–1378/.test(document.querySelector('#info .osobnost')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-osobnosti').checked) document.getElementById('vrstva-osobnosti').click(); });
       // Hledání ve vrstvách: „sopk“ najde sopky, schová podklad; nesmysl = nic; prázdné vrátí vše.
       const hledVrstvy = await page.evaluate(() => {
         const pole = document.querySelector('#vrstvy .vrstvy-hledat');

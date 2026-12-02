@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=bca30b6e';
+export const VERZE_DAT = '?v=4ac121c9';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -305,6 +305,7 @@ export function vytvorStyl() {
     desky: { type: 'geojson', data: PRAZDNE },
     vodopady: { type: 'geojson', data: PRAZDNE },
     olympiady: { type: 'geojson', data: PRAZDNE },
+    osobnosti: { type: 'geojson', data: PRAZDNE },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
     iss: { type: 'geojson', data: PRAZDNE },
@@ -821,6 +822,20 @@ export function vytvorStyl() {
         'circle-color': ['step', ['get', 'stari'], '#ff3b30', 24, '#ff9f0a', 72, '#ffd60a'],
         'circle-opacity': 0.75, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1,
       },
+    },
+    // Slavní Češi: zlaté kroužky v místech narození (víc lidí na jednom místě = větší kroužek).
+    {
+      id: 'osobnosti-body', type: 'circle', source: 'osobnosti', layout: vis(false),
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['get', 'pocet'], 1, 6, 10, 11], 'circle-color': '#ffd166',
+        'circle-stroke-color': '#7a4b00', 'circle-stroke-width': 1.5,
+      },
+    },
+    {
+      id: 'osobnosti-popisky', type: 'symbol', source: 'osobnosti', layout: {
+        ...vis(false), 'text-field': ['get', 'popisek'], 'text-font': PISMO_TUCNE, 'text-size': 11.5,
+        'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 10,
+      }, paint: { 'text-color': '#ffe8a8', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
     // Olympijské hry: oranžově letní, modře zimní, fialově obojí (Peking); popisek s roky.
     {

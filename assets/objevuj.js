@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=bca30b6e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=bca30b6e';
+import { h } from './dom.js?v=4ac121c9';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4ac121c9';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -12,6 +12,7 @@ export const OBJEVUJ = [
       ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['🏅', 'Olympijské hry', 'Kde se konaly letní a zimní hry – a kde slavili Češi (Zátopek, Nagano…).', 'olympiady'],
+      ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
       ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],
       ['🏅', 'Za českými rekordy', 'Nejvyšší, nejnižší, nejhlubší místa Česka.', 'vypravaRekordy'],
       ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
