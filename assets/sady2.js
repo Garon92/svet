@@ -453,4 +453,19 @@ export const SADY2 = {
       ['Kladruby nad Labem', [15.485, 50.058], '🐴', 'Národní hřebčín, kde se chová asi 300 starokladrubských běloušů – koní nejstaršího původního českého plemene. Krajina hřebčína je na seznamu UNESCO.', 'Národní hřebčín Kladruby nad Labem', 'Kladruby nad Labem · koně'],
     ],
   },
+  // ---- H051: dobroty z Česka – krajové speciality podle měst a krajů, odkud pocházejí
+  dobroty: {
+    nazev: 'Dobroty z Česka – krajové speciality', ikona: '🥨', barva: '#e8590c', nadtitul: 'Dobrota z Česka',
+    body: [
+      ['Olomoucké tvarůžky', [16.929, 49.745], '🧀', 'Malé sýrečky z tvarohu s výraznou vůní. Na Hané se dělají už od 15. století, v Lošticích je firma vyrábí od roku 1876.', 'Olomoucké tvarůžky', 'Loštice · sýr'],
+      ['Pardubický perník', [15.776, 50.038], '🍪', 'Pardubice jsou proslulé zdobeným perníkem – sladkým pečivem s medem a kořením.', 'Perník', 'Pardubice · perník'],
+      ['Karlovarské oplatky', [12.871, 50.231], '🥮', 'Tenké lázeňské oplatky z Karlových Varů. Od roku 2011 je jejich jméno chráněné po celé Evropské unii.', 'Karlovarské oplatky', 'Karlovy Vary · oplatky'],
+      ['Hořické trubičky', [15.632, 50.366], '🥐', 'Dvě tenké křehké oplatky se ručně stočí do trubičky a plní se krémem nebo šlehačkou. Jsou z Hořic v Podkrkonoší.', 'Hořické trubičky', 'Hořice · trubičky'],
+      ['Štramberské uši', [18.117, 49.592], '👂', 'Perníkové kornouty ze Štramberku. Dřív se jim říkalo Uši Tatarských – podle pověsti o porážce Tatarů.', 'Štramberské uši', 'Štramberk · perník'],
+      ['Lomnické suchary', [15.373, 50.531], '🍞', 'Křupavé sladké suchary pojmenované po městě Lomnice nad Popelkou, kde vznikly.', 'Lomnické suchary', 'Lomnice nad Popelkou · suchary'],
+      ['Valašský frgál', [17.995, 49.339], '🥧', 'Velký kulatý koláč z Valašska, asi 30 cm. Na jednom frgálu je vždy jen jedna náplň – třeba hrušková, maková nebo tvarohová.', 'Frgál', 'Valašsko · koláč'],
+      ['Chodský koláč', [12.93, 49.44], '🥧', 'Koláč z Chodska u Domažlic se třemi náplněmi – povidlovou, makovou a tvarohovou.', 'Chodský koláč', 'Chodsko · koláč'],
+      ['Pražská šunka', [14.42, 50.087], '🍖', 'Lehce uzená a vařená šunka. První prý udělal v roce 1857 pražský uzenář František Zvěřina.', 'Pražská šunka', 'Praha · šunka'],
+    ],
+  },
 };
