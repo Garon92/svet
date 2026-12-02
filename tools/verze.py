@@ -6,6 +6,7 @@ aktualizaci mohla nová stránka potkat se starým skriptem. Při nasazení ho s
 (.github/workflows/nasazeni.yml); ručně:
     python3 tools/verze.py
 """
+import base64
 import hashlib
 import json
 import re
@@ -47,11 +48,21 @@ def main():
     text = index.read_text()
     novy = re.sub(r'(assets/app\.(?:js|css)|data/[\w-]+\.json)(\?v=[0-9a-f]+)?(")', lambda m: f'{m[1]}?v={v}{m[3]}', text)
     novy = predcteni_modulu(novy, v)
+    novy = csp(novy)
     if novy != text:
         index.write_text(novy)
     service_worker(v)
     nepouzite_moduly()
     print(f'Verze souborů: {v}')
+
+
+def csp(text):
+    """Content Security Policy (A057): do script-src otisky sha256 vložených skriptů v index.html – mění se s verzí
+    (první skript obsahuje adresy dat s ?v=…), proto se počítají znovu při každém spuštění."""
+    otisky = [base64.b64encode(hashlib.sha256(m.group(1).encode()).digest()).decode() for m in re.finditer(r'<script>(.*?)</script>', text, re.S)]
+    vzor = r"(script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval')(?: 'sha256-[A-Za-z0-9+/=]+')*"
+    assert re.search(vzor, text), 'index.html: chybí Content-Security-Policy se script-src'
+    return re.sub(vzor, lambda m: m[1] + ''.join(f" 'sha256-{o}'" for o in otisky), text)
 
 
 def nepouzite_moduly():

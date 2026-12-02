@@ -175,6 +175,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Data zvlášť (A016): datové soubory při startu (mapa, státy, popisky) – ať nenarostou nepozorovaně.
     ocekavej(nacteni.dataKB < LIMIT_DAT_KB, `rozpočet dat při startu: nejvýš ${LIMIT_DAT_KB} kB (${nacteni.dataKB} kB)`);
     ocekavej(await page.evaluate(() => !window.globus.vesmir && !window.globus.souboj), 'vesmír a Souboj o mapu se nenačítají hned při startu');
+    // Content Security Policy (A057): je v hlavičce, otisky vložených skriptů sedí a oba skripty proběhly.
+    const csp = await page.evaluate(async () => {
+      const m = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || '';
+      const otisk = async (t) => `sha256-${btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))))}`;
+      const otisky = await Promise.all([...document.querySelectorAll('script:not([src]):not([type])')].map((s) => otisk(s.textContent)));
+      return { objekty: m.includes("object-src 'none'"), sedi: otisky.length === 2 && otisky.every((o) => m.includes(`'${o}'`)), predem: !!window.globusPredem };
+    });
+    ocekavej(csp.objekty && csp.sedi && csp.predem, `Content Security Policy v hlavičce, otisky vložených skriptů sedí (${JSON.stringify(csp)})`);
     await page.waitForFunction(() => !/Načítám glóbus/.test(document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent), null, { timeout: 30_000 });
     const popisky = await page.evaluate(() => window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1', 'staty-popisky-2'] }).map((f) => f.properties.name));
     ocekavej(popisky.some((n) => ['Německo', 'Francie', 'Polsko', 'Itálie', 'Česko', 'Rakousko'].includes(n)), `české názvy států na glóbu (${popisky.slice(0, 8).join(', ')})`);
