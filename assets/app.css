@@ -2153,6 +2153,8 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .serad-osa li.ok { color: #9be9a8; }
 .serad-osa li.spatne { color: #ffb4a8; }
 .serad-karta[data-poradi]::before { content: attr(data-poradi) '. '; font-weight: 800; color: var(--zluta); }
+.souboj-pohled { margin: 6px 0 2px; }
+.souboj-pohled .tlacitko-sekundarni { padding: 6px 12px; }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }

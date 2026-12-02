@@ -1155,6 +1155,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { druhy: druhy.join(','), souhrn };
     });
     ocekavej(malyCesko.druhy === 'mesto,mapa', `souboj: Česko pro malé (${JSON.stringify(malyCesko)})`);
+    // Moje území (B050): tlačítko přiblíží všechna území hráče na tahu (fitBounds kolem jejich bodů).
+    const mojeUzemi = await page.evaluate(async () => {
+      const s = window.globus.souboj;
+      Object.assign(s.nastaveni, { mapa: 'cesko', delka: 'kratka', hlavni: 'nahodne', tempo: 'rucne',
+        mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] });
+      s.otevri();
+      await s.start({ zacinal: 0 });
+      const hra = s.hra;
+      const moje = hra.uzemi.filter((id) => hra.vlastnik[id] === 0);
+      const m = window.globus.map;
+      const puvodni = m.fitBounds;
+      let volani = null;
+      m.fitBounds = (b, o) => { volani = { b, o }; return m; };
+      s.zacniTah();
+      document.querySelector('#souboj .souboj-moje')?.click();
+      m.fitBounds = puvodni;
+      const body = moje.map((id) => hra.body[id]);
+      const uvnitr = !!volani && body.every(([x, y]) => x >= volani.b[0][0] && x <= volani.b[1][0] && y >= volani.b[0][1] && y <= volani.b[1][1]);
+      const cela = !!document.querySelector('#souboj .souboj-cela');
+      s.zavri({ ulozit: false });
+      return { moje: moje.length, volani: !!volani, uvnitr, cela };
+    });
+    ocekavej(mojeUzemi.moje >= 1 && mojeUzemi.volani && mojeUzemi.uvnitr && mojeUzemi.cela, `souboj: moje území (${JSON.stringify(mojeUzemi)})`);
     const druhy = await page.evaluate(async () => {
       const s = window.globus.souboj;
       Object.assign(s.nastaveni, { mapa: 'evropa', hlavni: 'nahodne', mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] });

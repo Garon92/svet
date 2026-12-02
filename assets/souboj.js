@@ -10,13 +10,13 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=3f344253';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=3f344253';
-import { oslava, zvuk } from './efekty.js?v=3f344253';
-import { pozdravStatu } from './pozdravy.js?v=3f344253';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=3f344253';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=3f344253';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=3f344253';
+import { h, nastavSbaleni } from './dom.js?v=c2a02655';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=c2a02655';
+import { oslava, zvuk } from './efekty.js?v=c2a02655';
+import { pozdravStatu } from './pozdravy.js?v=c2a02655';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=c2a02655';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=c2a02655';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=c2a02655';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -726,6 +726,18 @@ export class Souboj {
     if (p.x < 40 || p.y < 40 || p.x > r.width - 40 || p.y > r.height - 40) this.map.easeTo({ center: bod, offset: this.api.posun(), duration: 900 });
   }
 
+  // Přiblížit všechna území hráče (B050) – i s hlavním městem. Bez území se ukáže celá mapa hry.
+  ukazMojeUzemi(p) {
+    const hra = this.hra;
+    const body = hra.uzemi.filter((id) => hra.vlastnik[id] === p.i).map((id) => hra.body[id]).filter(Boolean);
+    if (!body.length) return this.priletNaMapu();
+    const lon = body.map((b) => b[0]);
+    const lat = body.map((b) => b[1]);
+    const okraj = 0.6;
+    this.map.fitBounds([[Math.min(...lon) - okraj, Math.min(...lat) - okraj], [Math.max(...lon) + okraj, Math.max(...lat) + okraj]],
+      { padding: 60, maxZoom: 7, offset: this.api.posun?.() || [0, 0], pitch: 0, bearing: 0, duration: 1200 });
+  }
+
   // ------------------------------------------------------------ přehled
   regionyHrace(p) {
     const { regiony, vlastnik } = this.hra;
@@ -894,6 +906,9 @@ export class Souboj {
       h('div', { class: 'souboj-tah', style: `--barva:${p.barva}` },
         h('strong', {}, `${p.avatar} ${p.jmeno}, jsi na tahu!`),
         h('p', {}, 'Klepni na mapě na území se žlutým okrajem – nebo ho vyber tady.')),
+      h('div', { class: 'kviz-tlacitka souboj-pohled' },
+        this.uzemiHrace(p) ? h('button', { type: 'button', class: 'tlacitko-sekundarni souboj-moje', onclick: () => this.ukazMojeUzemi(p) }, '🔍 Moje území') : null,
+        h('button', { type: 'button', class: 'tlacitko-sekundarni souboj-cela', onclick: () => this.priletNaMapu() }, '🗺️ Celá mapa')),
       log,
       this.tip('tah'),
       this.napovedaOblasti(p, moznosti),
