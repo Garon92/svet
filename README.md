@@ -831,6 +831,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
 - Česko: © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) – soubory `data/cesko_*.json` jsou
   z OpenStreetMap odvozené, a proto jsou pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/).
 - České názvy, počet obyvatel, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).
+- Lesnatost států (tematická mapa Lesy): [Světová banka](https://data.worldbank.org/indicator/AG.LND.FRST.ZS) podle FAO
+  (CC BY 4.0) – `data/lesnatost.json` z `tools/build_lesnatost.py`; rozhledny Česka: Wikidata (CC0) – `tools/build_rozhledny.py`.
 - Hymny: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na stránku souboru s licencí).
 - Satelitní snímky: Esri World Imagery (© Esri, Maxar, Earthstar Geographics) – podle podmínek Esri.
 - Blue Marble, Black Marble a denní snímek VIIRS: [NASA GIBS](https://earthdata.nasa.gov/gibs) (volné užití).

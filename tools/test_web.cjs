@@ -4755,6 +4755,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet: sel.options.length, bez };
       });
       ocekavej(temata.pocet >= 19 && temata.bez.length === 0, `tematické mapy (${temata.pocet}, bez vysvětlivek: ${temata.bez.join(', ')})`);
+      // Lesy (I017): Česko má les asi na 38 % souše – karta státu ukáže třídu 30 až 45 %.
+      const lesyCesko = await page.evaluate(async () => {
+        const sel = document.getElementById('tema-vyber');
+        sel.value = 'lesy';
+        sel.dispatchEvent(new Event('change'));
+        for (let i = 0; i < 60 && !document.querySelectorAll('#legenda-tema .legenda-trida').length; i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        window.globus.ukazStat('CZE');
+        let t = '';
+        for (let i = 0; i < 60 && !/🎨 Lesy/.test(t); i += 1) { await new Promise((ok) => setTimeout(ok, 100)); t = document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''; }
+        sel.value = 'zadne';
+        sel.dispatchEvent(new Event('change'));
+        const i = t.indexOf('🎨 Lesy');
+        return i < 0 ? '' : t.slice(i, i + 50);
+      });
+      ocekavej(/30 až 45 %/.test(lesyCesko), `tematická mapa Lesy: Česko (${lesyCesko})`);
 
       // Sporná území a hlavní města (G070, G082): Tchaj-wan má neutrální poznámku, Palau poznámku k Ngerulmudu.
       const sporne = await page.evaluate(async () => {
