@@ -4138,6 +4138,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(cil.devet === 'rozdelano' && cil.podil === '0.9' && cil.deset === 'hotovo', `denní cíl na tlačítku Kvíz (${JSON.stringify(cil)})`);
+      // Pracovní list k výpravě: všechny zastávky první výpravy v HTML k tisku.
+      const listVypravy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/vypravy.js?v=${v}`);
+        const vyp = m.VYPRAVY[0];
+        const html = m.htmlListuVypravy(vyp);
+        return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli');
+      });
+      ocekavej(listVypravy, 'pracovní list k výpravě');
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);

@@ -1,6 +1,6 @@
 // Měna státu a kolik tam stojí kopeček zmrzliny – v jejich penězích i v korunách. Kurzy a ceny jsou přibližné
 // (konec roku 2025, zaokrouhlené); jde o to, aby šlo porovnat, kde je co dražší.
-import { h } from './dom.js?v=695bb3c9';
+import { h } from './dom.js?v=8d05f5de';
 
 // [poznávací kus názvu měny, značka, kolik Kč je 1 jednotka, kopeček zmrzliny v místní měně]
 const MENY = [

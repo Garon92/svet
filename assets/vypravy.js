@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=695bb3c9';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=695bb3c9';
+import { h, listovaniPrstem } from './dom.js?v=8d05f5de';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=8d05f5de';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -34,6 +34,21 @@ function mapkaTrasy(kroky) {
   svg.innerHTML = `<polyline points="${body.map((b) => `${x(b[0]).toFixed(1)},${y(b[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 2" stroke-linejoin="round"/>`
     + body.map((b, i) => `<circle cx="${x(b[0]).toFixed(1)}" cy="${y(b[1]).toFixed(1)}" r="${i === 0 || i === body.length - 1 ? 2.6 : 1.7}" fill="${i === 0 ? '#38e07b' : i === body.length - 1 ? '#ffcf5a' : 'currentColor'}"/>`).join('');
   return svg;
+}
+
+// Pracovní list k výpravě (F043): zastávky s řádky „Co jsem se tu dozvěděl/a“ a rámeček na obrázek – na A4.
+export function htmlListuVypravy(v) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Výprava: ${esc(v.nazev)}</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}h1{font-size:24px;margin:0 0 2mm}
+.uvod{margin:0 0 5mm;font-size:14px;color:#444}ol{margin:0;padding-left:7mm}li{margin:0 0 3.5mm;font-size:15px;break-inside:avoid}
+li b{display:block;margin-bottom:1mm}.cara{display:block;border-bottom:1px solid #888;height:7mm}
+.ram{border:1.5px dashed #555;border-radius:3mm;padding:2mm 3mm;height:55mm;font-weight:700;font-size:14px;margin-top:4mm}
+.pata{margin-top:4mm;font-size:11px;color:#777}</style></head><body>
+<h1>${v.ikona || '🧭'} Výprava: ${esc(v.nazev)}</h1><p class="uvod">${esc(v.popis || '')} Ke každé zastávce napiš, co ses tam dozvěděl/a.</p>
+<ol>${v.kroky.map((k) => `<li><b>☐ ${esc(k.nadpis)}</b><span class="cara"></span><span class="cara"></span></li>`).join('')}</ol>
+<div class="ram">🖍️ Nakresli, co se ti na výpravě líbilo nejvíc</div>
+<p class="pata">Glóbus – atlas světa česky · výpravu najdeš v Objevuj → Výpravy</p></body></html>`;
 }
 
 export const VYPRAVY = [
@@ -837,6 +852,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=8d05f5de').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }

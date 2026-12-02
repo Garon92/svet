@@ -188,6 +188,23 @@ export function tiskniDenik() {
   return ram;
 }
 
+// Obecný tisk hotového HTML (A4) přes skrytý rámec – použijí ho i jiné moduly (pracovní list výpravy).
+export function tiskniHtml(html) {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(html);
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 600);
+  return ram;
+}
+
 export function tiskniMestaEvropy(info) {
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
