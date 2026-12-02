@@ -4457,6 +4457,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return out;
       });
       ocekavej(denCesko.every(([, n, u, ok]) => n === 4 && u === 4 && ok), `otázka dne o Česku (${JSON.stringify(denCesko)})`);
+      // Záloha s kontrolním součtem: upravená záloha se odmítne a nic nezmění.
+      const zaloha = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const z = r2.zalohaJson();
+        const upravena = JSON.parse(JSON.stringify(z));
+        upravena.data['globus-test-podvrh'] = 'x';
+        let chyba = '';
+        try { r2.obnovZalohu(JSON.stringify(upravena)); } catch (e) { chyba = e.message; }
+        let rozbita = '';
+        try { r2.obnovZalohu('{nejde'); } catch (e) { rozbita = e.message; }
+        return { verze: z.verze, kontrola: /^[0-9a-f]{8}$/.test(z.kontrola), chyba, podvrh: localStorage.getItem('globus-test-podvrh'), rozbita };
+      });
+      ocekavej(zaloha.verze === 2 && zaloha.kontrola && /poškozená/.test(zaloha.chyba) && zaloha.podvrh === null && /nejde přečíst/.test(zaloha.rozbita), `záloha s kontrolním součtem (${JSON.stringify(zaloha)})`);
       // Nahlášení špatné otázky: uloží se do seznamu pro rodiče.
       const nahlaseni = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

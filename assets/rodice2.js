@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=11a73d7e';
-import { mluv } from './hlas.js?v=11a73d7e';
-import { oslava, zvuk } from './efekty.js?v=11a73d7e';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=11a73d7e';
+import { h } from './dom.js?v=b07c8a81';
+import { mluv } from './hlas.js?v=b07c8a81';
+import { oslava, zvuk } from './efekty.js?v=b07c8a81';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b07c8a81';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -13,10 +13,17 @@ const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace
 const zB64 = (t) => { try { return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; } };
 
 // ------------------------------------------------------------------ záloha do souboru
+// Kontrolní součet zálohy (A037): FNV-1a přes data se seřazenými klíči – poškozený nebo upravený soubor se pozná.
+function soucet(data) {
+  const text = JSON.stringify(Object.keys(data).sort().map((k) => [k, data[k]]));
+  let hsh = 0x811c9dc5;
+  for (let i = 0; i < text.length; i += 1) { hsh ^= text.charCodeAt(i); hsh = Math.imul(hsh, 0x01000193) >>> 0; }
+  return hsh.toString(16).padStart(8, '0');
+}
 export function zalohaJson() {
   const data = {};
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('globus-') && k !== 'globus-vitr') data[k] = localStorage.getItem(k); } catch { /* nic */ }
-  return { aplikace: 'atlas-svet-globus', verze: 1, datum: new Date().toISOString(), data };
+  return { aplikace: 'atlas-svet-globus', verze: 2, datum: new Date().toISOString(), kontrola: soucet(data), data };
 }
 export function stahniZalohu() {
   const blob = new Blob([JSON.stringify(zalohaJson(), null, 1)], { type: 'application/json' });
@@ -26,8 +33,11 @@ export function stahniZalohu() {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 export function obnovZalohu(obsah) {
-  const z = typeof obsah === 'string' ? JSON.parse(obsah) : obsah;
+  let z;
+  try { z = typeof obsah === 'string' ? JSON.parse(obsah) : obsah; } catch { throw new Error('Soubor nejde přečíst – asi to není záloha glóbu, nebo se při kopírování poškodil.'); }
   if (z?.aplikace !== 'atlas-svet-globus' || !z.data) throw new Error('Tohle není záloha glóbu.');
+  // Starší zálohy (verze 1) kontrolní součet nemají – ty se načtou jako dřív.
+  if (z.kontrola && z.kontrola !== soucet(z.data)) throw new Error('Záloha je poškozená (nesedí kontrolní součet) – nic jsem nezměnil. Zkus jinou zálohu.');
   for (const [k, v] of Object.entries(z.data)) if (k.startsWith('globus-') && typeof v === 'string') localStorage.setItem(k, v);
   return Object.keys(z.data).length;
 }
