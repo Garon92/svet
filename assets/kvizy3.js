@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0b518473';
-import { mluv, sHlasem } from './hlas.js?v=0b518473';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0b518473';
-import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=0b518473';
-import { oslava, zvuk } from './efekty.js?v=0b518473';
+import { h } from './dom.js?v=cd810be2';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=cd810be2';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=cd810be2';
+import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=cd810be2';
+import { oslava, zvuk } from './efekty.js?v=cd810be2';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -63,7 +63,14 @@ export function hrajSadu(nazev, otazky, api = {}) {
         if (!ok) e.currentTarget.classList.add('spatne');
         zprava.textContent = `${ok ? '✅ Správně!' : `❌ Správně je: ${o.a}.`}${o.vysvetleni ? ` ${o.vysvetleni}` : ''}`;
         i += 1;
-        setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
+        if (o.vysvetleni) {
+          // S vysvětlením se nepospíchá (D063): další otázka až po klepnutí, 🔊 vysvětlení přečte
+          // (v režimu „Čti mi nahlas“ samo).
+          const dal = h('button', { type: 'button', class: 'tlacitko-start kvizy3-dalsi', onclick: () => { ztlum(); dalsi(); } }, i >= otazky.length ? 'Výsledek ▶' : 'Další ▶');
+          zprava.after(h('div', { class: 'kviz-tlacitka' }, tlacitkoCti(zprava, 'Přečíst vysvětlení'), dal));
+          ctiSam(zprava.textContent);
+          dal.focus({ preventScroll: true });
+        } else setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
       },
     }, m), o.jazyk ? { text: String(m), jazyk: o.jazyk } : String(m))));
     obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length} · ★ ${body}`), o.stat ? vlajka(o.stat) : null,
@@ -281,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0b518473').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=cd810be2').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

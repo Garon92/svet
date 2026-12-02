@@ -4347,6 +4347,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await cekejNa(page, 'rychlý kvíz: výsledek', () => /1 z 1 správně/.test(document.querySelector('#kvizy3')?.textContent || ''));
       ocekavej(/Správně/.test(hra), `rychlý kvíz: odpověď (${hra})`);
+      // S vysvětlením kvíz počká na „Výsledek ▶“ (nepřeskočí sám).
+      const hraV = await page.evaluate(async () => {
+        const m = window.globus.kvizy3;
+        m.hrajSadu('Test 2', [{ q: 'Je Praha hlavní město Česka?', a: '✅ Pravda', moznosti: ['✅ Pravda', '❌ Lež'], vysvetleni: 'Praha je hlavní město od roku 1993.' }]);
+        [...document.querySelectorAll('#kvizy3 .kviz-moznost')].find((b) => b.textContent === '✅ Pravda').click();
+        await new Promise((ok) => setTimeout(ok, 3000));
+        const v = { ceka: !!document.querySelector('#kvizy3 .kvizy3-dalsi') && !/1 z 1 správně/.test(document.querySelector('#kvizy3').textContent) };
+        document.querySelector('#kvizy3 .kvizy3-dalsi').click();
+        v.vysledek = /1 z 1 správně/.test(document.querySelector('#kvizy3').textContent);
+        return v;
+      });
+      ocekavej(hraV.ceka && hraV.vysledek, `rychlý kvíz s vysvětlením čeká na Další (${JSON.stringify(hraV)})`);
 
       // Město, jméno, zvíře: správné odpovědi na vylosované písmeno = 30 bodů.
       await page.evaluate(() => window.globus.akce.mjz());
