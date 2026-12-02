@@ -519,6 +519,15 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Spolehlivost a přístupnost:** dotyková tlačítka na iPadu aspoň 40 px (test s dotykovou emulací), „⏳ Načítám…“
   u pomalých akcí, místo bílé obrazovky hláška se „Zkusit znovu“, legenda živých vrstev se zdrojem a časem dat
   a volba „Z karty číst jen to hlavní“.
+- **Kvízy a hry:** Poznáš zásuvku? (obrázek zásuvky → ve které zemi ji mají), Omalovánka vlajek i s tvary (česká
+  vlajka s klínem, severské kříže, vlajky s kruhem), Hledačka s 38 úkoly (Praha, pyramidy, Niagara, Galapágy…)
+  a do vlastních otázek jde vložit celý seznam najednou, třeba z tabulky.
+- **Karta státu:** obrázek tamní zásuvky, vysvětlivky ke zvláštním hlavním městům (Haag a Amsterdam, Sucre a La Paz,
+  Canberra místo Sydney) a 🖍️ Omalovánka – velký obrys státu s tečkou hlavního města k vytištění a vybarvení.
+- **Škola:** podnebné diagramy v lekci o podnebí, nová lekce Doprava a průmysl, mapa učiva podle okruhů RVP
+  a volitelná známka 1–5 na konci lekce. Den dětí ve světě má 30 zemí a výběr světadílu.
+- **Spolehlivost:** testy hlídají, že se kvízy vejdou bez rolování na iPad na šířku i na MacBook Air; na dotykové
+  obrazovce je víc místa mezi dlaždicemi.
 
 ## Mapy ke stažení
 
