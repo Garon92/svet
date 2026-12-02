@@ -269,3 +269,32 @@ export const SPORT_STATU = {
   BEL: ['🚴 cyklistika', 'Belgie je země cyklistiky – závody se tu jezdí i po dlažbě.'],
   IRL: ['🏑 hurling a galský fotbal', 'Hurling je prastará irská hra s hokejkou a míčkem.'],
 };
+
+// Symboly států (G003) – zvíře nebo květina, které k zemi patří (ve znaku nebo jako národní symbol).
+export const SYMBOLY_STATU = {
+  CZE: '🦁 dvouocasý lev – ve státním znaku už od 13. století',
+  AUS: '🦘 klokan a pštros emu – oba drží státní znak',
+  CHN: '🐼 panda velká – národní poklad Číny',
+  IND: '🐅 tygr (národní zvíře) a lotos (národní květina)',
+  USA: '🦅 orel bělohlavý – národní pták',
+  CAN: '🦫 bobr a 🍁 javorový list z vlajky',
+  NZL: '🥝 kivi – nelétavý pták, podle něj se Novozélanďanům říká Kiwis',
+  MEX: '🦅 orel na kaktusu s hadem v zobáku – na vlajce',
+  FRA: '🐓 galský kohout',
+  GBR: '🦁 lev a 🌹 růže (Anglie)',
+  NLD: '🌷 tulipán a 🦁 lev ve znaku',
+  JPN: '🌸 sakura (třešňový květ) a bažant zelený',
+  THA: '🐘 slon',
+  ZAF: '🦌 antilopa skákavá (springbok) a květina protea',
+  RUS: '🐻 medvěd',
+  DEU: '🦅 orel ve státním znaku',
+  AUT: '🦅 orel ve státním znaku',
+  POL: '🦅 bílý orel ve státním znaku',
+  FIN: '🐻 medvěd hnědý – národní zvíře',
+  IRL: '☘️ trojlístek a 🎵 harfa ve znaku',
+  PER: '🦙 vikuňa ve státním znaku',
+  CHL: '🦅 kondor a jelen huemul ve státním znaku',
+  ITA: '🐺 vlk – vlčice podle pověsti vychovala zakladatele Říma',
+  KOR: '🐅 tygr',
+  EGY: '🦅 orel Saladinův ve státním znaku',
+};

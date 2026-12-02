@@ -4392,6 +4392,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Slavná osobnost v kartě Rakouska.
       await page.evaluate(() => window.globus.ukazStat('AUT'));
       await cekejNa(page, 'slavná osobnost v kartě', () => /Slavná osobnost\s*⭐ Wolfgang Amadeus Mozart/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'symbol v kartě', () => /Symbol\s*🦅 orel ve státním znaku/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'sport v kartě', () => /Ve sportu\s*⛷️ sjezdové lyžování/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'Věděl jsi? v kartě', () => /Věděl jsi\?\s*💡 Ve Vídni je nejstarší zoo/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
