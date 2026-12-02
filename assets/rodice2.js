@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=6c1f9c2d';
-import { mluv } from './hlas.js?v=6c1f9c2d';
-import { oslava, zvuk } from './efekty.js?v=6c1f9c2d';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=6c1f9c2d';
+import { h } from './dom.js?v=a49b728c';
+import { mluv } from './hlas.js?v=a49b728c';
+import { oslava, zvuk } from './efekty.js?v=a49b728c';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a49b728c';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };

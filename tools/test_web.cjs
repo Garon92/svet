@@ -2735,6 +2735,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(await page.evaluate(() => window.globus.kviz.otevreny), 'povel „kvíz“ otevře kvíz');
       await page.evaluate(() => window.globus.kviz.zavri());
       ocekavej(await page.evaluate(() => window.globus.povel('blablabla něco') === false), 'neznámá věta není povel (hledá se)');
+      // Povely ve výpravě: „pokračuj“ = další zastávka, „zpátky“ = předchozí.
+      const povelyVypravy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { VYPRAVY } = await import(`/assets/vypravy.js?v=${v}`);
+        const vp = window.globus.vypravy;
+        vp.otevri();
+        vp.start(VYPRAVY.find((x) => x.id === 'karel4'));
+        const r = { start: vp.krok };
+        window.globus.povel('pokračuj');
+        r.dal = vp.krok;
+        window.globus.povel('zpátky');
+        r.zpet = vp.krok;
+        vp.zavri();
+        return r;
+      });
+      ocekavej(povelyVypravy.start === 0 && povelyVypravy.dal === 1 && povelyVypravy.zpet === 0, `povely ve výpravě (${JSON.stringify(povelyVypravy)})`);
 
       // Vesmír klávesnicí.
       await page.evaluate(() => window.globus.povel('leť do vesmíru'));
