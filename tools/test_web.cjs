@@ -4603,6 +4603,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return t;
       });
       ocekavej(/Nepál: .*trojúhelník/.test(pribeh), `album vlajek: příběh vlajky (${pribeh.slice(0, 80)})`);
+      // Album podle barev: „modrá“ nechá jen vlajky s modrou (Nepál ano, Japonsko ne), „Všechny“ vrátí vše.
+      await page.evaluate(() => window.globus.akce.albumVlajek());
+      await page.waitForSelector('dialog#album-vlajek[open] .album-barvy button[data-barva="modra"]', { timeout: 30_000 });
+      const albumBarvy = await page.evaluate(() => {
+        const d = document.getElementById('album-vlajek');
+        const vid = () => [...d.querySelectorAll('.album > *')].filter((x) => !x.hidden).map((x) => x.dataset.iso2);
+        d.querySelector('.album-barvy button[data-barva="modra"]').click();
+        const modre = vid();
+        const souhrn = d.querySelector('.album-souhrn-barvy').textContent;
+        d.querySelector('.album-barvy button[data-barva=""]').click();
+        const vse = vid().length;
+        d.close();
+        return { modre: modre.length, np: modre.includes('np'), jp: modre.includes('jp'), vse, souhrn };
+      });
+      ocekavej(albumBarvy.np && !albumBarvy.jp && albumBarvy.modre > 50 && albumBarvy.vse > albumBarvy.modre && /s modrou: máš \d+ z \d+/.test(albumBarvy.souhrn), `album vlajek podle barev (${JSON.stringify(albumBarvy)})`);
       // Víc odznaků najednou: jedno oznámení „Nové odznaky: …“.
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'

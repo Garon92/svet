@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=100a7c3a';
-import { mluv } from './hlas.js?v=100a7c3a';
-import { oslava, zvuk } from './efekty.js?v=100a7c3a';
+import { h } from './dom.js?v=baff8c60';
+import { mluv } from './hlas.js?v=baff8c60';
+import { oslava, zvuk } from './efekty.js?v=baff8c60';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -64,20 +64,48 @@ function archivHadanek(dni = 6) {
 }
 
 // ------------------------------------------------------------------ album vlajek
-export function otevriAlbum({ info, objevene, pribehy = {} }) {
+// Barvy na vlajkách (E055): klíče z data/barvy_vlajek.json (tools/build_barvy_vlajek.py).
+const BARVY_ALBA = [['cervena', '🔴', 'červená', 's červenou'], ['oranzova', '🟠', 'oranžová', 's oranžovou'], ['zluta', '🟡', 'žlutá', 'se žlutou'],
+  ['zelena', '🟢', 'zelená', 'se zelenou'], ['modra', '🔵', 'modrá', 's modrou'], ['bila', '⚪', 'bílá', 's bílou'], ['cerna', '⚫', 'černá', 's černou']];
+export function otevriAlbum({ info, objevene, pribehy = {}, barvy = null }) {
   const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2).sort((a, b) => a[1].name.localeCompare(b[1].name, 'cs'));
   const mam = staty.filter(([id]) => objevene[id]).length;
   // Příběh vlajky (proč takové barvy a tvary) – u vlajek s ⭐ se ukáže po klepnutí.
   const pribeh = h('p', { class: 'album-pribeh', 'aria-live': 'polite', hidden: true });
   const ukazPribeh = (s, text) => { pribeh.hidden = false; pribeh.textContent = `${s.name}: ${text}`; mluv(pribeh.textContent); };
+  const mrizka = vlajkyAlba(staty, objevene, pribehy, ukazPribeh);
+  for (const [i, el] of [...mrizka.children].entries()) el.dataset.iso2 = staty[i][1].iso2;
+  const souhrnBarvy = barvy ? h('p', { class: 'album-souhrn-barvy', 'aria-live': 'polite' }) : null;
+  const filtrBarev = barvy ? h('div', { class: 'album-barvy' },
+    h('div', { class: 'stitky', role: 'group', 'aria-label': 'Ukázat vlajky s barvou' },
+      h('button', { type: 'button', class: 'stitek', 'data-barva': '', 'aria-pressed': 'true', onclick: () => vyberBarvu(null) }, 'Všechny'),
+      ...BARVY_ALBA.map(([k, ikona, nazev]) => h('button', { type: 'button', class: 'stitek', 'data-barva': k, 'aria-pressed': 'false', onclick: () => vyberBarvu(k) }, `${ikona} ${nazev}`))),
+    souhrnBarvy) : null;
   okno('album-vlajek', '🏳️ Album vlajek', `Máš ${mam} z ${staty.length} vlajek. Vlajka se nalepí, když otevřeš kartu státu. U vlajek s ⭐ klepni a dozvíš se příběh.`,
     pribeh,
-    h('div', { class: 'album' }, ...staty.map(([id, s]) => (objevene[id]
+    filtrBarev,
+    mrizka);
+  // Třídění podle barev: klepnutí na barvu ukáže jen vlajky, na kterých ta barva je (i ty, které ještě chybí – jako „?“).
+  function vyberBarvu(klic) {
+    let vidim = 0;
+    let mamBarvu = 0;
+    for (const el of mrizka.children) {
+      const ok = !klic || (barvy?.[el.dataset.iso2] || []).includes(klic);
+      el.hidden = !ok;
+      if (ok) { vidim += 1; if (!el.classList.contains('chybi')) mamBarvu += 1; }
+    }
+    for (const b of filtrBarev?.querySelectorAll('button') || []) b.setAttribute('aria-pressed', String(b.dataset.barva === (klic || '')));
+    const b = BARVY_ALBA.find((x) => x[0] === klic);
+    if (souhrnBarvy) souhrnBarvy.textContent = b ? `Vlajek ${b[3]}: máš ${mamBarvu} z ${vidim}.` : '';
+  }
+}
+function vlajkyAlba(staty, objevene, pribehy, ukazPribeh) {
+  return h('div', { class: 'album' }, ...staty.map(([id, s]) => (objevene[id]
       ? (pribehy[id]
         ? h('button', { type: 'button', class: 'album-vlajka album-pribehova', onclick: () => ukazPribeh(s, pribehy[id]) },
           h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('span', { class: 'album-hvezda', 'aria-hidden': 'true' }, '⭐'), h('span', {}, s.name))
         : h('figure', { class: 'album-vlajka' }, h('img', { src: `data/vlajky/${s.iso2}.png`, alt: s.name, loading: 'lazy' }), h('figcaption', {}, s.name)))
-      : h('figure', { class: 'album-vlajka chybi', title: 'Ještě nemáš' }, h('span', { 'aria-hidden': 'true' }, '?'), h('figcaption', {}, '…'))))));
+      : h('figure', { class: 'album-vlajka chybi', title: 'Ještě nemáš' }, h('span', { 'aria-hidden': 'true' }, '?'), h('figcaption', {}, '…')))));
 }
 
 // ------------------------------------------------------------------ počasí doma
