@@ -3986,9 +3986,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazMisto({ name: 'Vltava', vrstva: 'reka', ceska: true, rid: 1, delka: 430, usti: 'Labe', wiki: 'Vltava' }, [14.4, 50.1]));
       await cekejNa(page, 'karta Vltavy: kraje, města a přítoky', () => {
         const t = document.querySelector('#info:not([hidden]) .reka-cesko')?.textContent || '';
-        return /Jihočeský kraj/.test(t) && /Praha/.test(t) && /Otava/.test(t) && /Berounka/.test(t);
+        return /Jihočeský kraj/.test(t) && /Praha/.test(t) && /Otava/.test(t) && /Berounka/.test(t) && /Severního moře/.test(t);
       }, null, 30_000);
       await page.keyboard.press('Escape');
+      // Úmoří: řeky podle moře (Labe → Severní, Odra → Baltské, Morava → Černé) a Klepáč.
+      await page.evaluate(() => window.globus.akce.umori());
+      await cekejNaData(page, 'cz-reky', 50);
+      const umori = await page.evaluate(async () => {
+        const m = window.globus.map;
+        const d = await m.getSource('cz-reky').getData();
+        const more = (n) => d.features.find((f) => f.properties.name === n)?.properties.more;
+        return { labe: more('Labe'), odra: more('Odra'), morava: more('Morava'), otava: more('Otava'), bez: d.features.filter((f) => !f.properties.more).length,
+          vrstva: m.getLayoutProperty('cz-reky-umori', 'visibility'), klepac: m.getLayoutProperty('cz-klepac-bod', 'visibility') };
+      });
+      ocekavej(umori.labe === 'S' && umori.odra === 'B' && umori.morava === 'C' && umori.otava === 'S' && umori.bez === 0 && umori.vrstva === 'visible' && umori.klepac === 'visible',
+        `úmoří Česka (${JSON.stringify(umori)})`);
+      await page.evaluate(() => { if (document.getElementById('vrstva-umori').checked) document.getElementById('vrstva-umori').click(); });
       await page.evaluate(() => window.globus.rychlyKviz('krajTvar'));
       await page.waitForSelector('dialog#kvizy3[open] .kvizy3-obrazek svg', { timeout: 30_000 });
       ocekavej(await page.evaluate(() => document.querySelectorAll('#kvizy3 .kviz-moznost').length === 4), 'kvíz Kraj podle tvaru: obrys a 4 možnosti');

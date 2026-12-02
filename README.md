@@ -28,7 +28,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a **co v kraji najdeš** – pohoří, řeky, přehrady a rybníky, národní parky a CHKO (spočítá se z dat glóbu podle toho,
   kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
   **Ve kterém kraji to je?** (hory, přehrady, parky a slavné hrady), **Hory Česka** (nejvyšší hora pohoří)
-  – a karta **české řeky** ukáže, kterými kraji a městy teče a které řeky se do ní vlévají,
+  – a karta **české řeky** ukáže, kterými kraji a městy teče, které řeky se do ní vlévají a do kterého moře z ní voda doteče;
+  vrstva **🌊 Úmoří** obarví řeky Česka podle moře (Severní, Baltské, Černé) a ukáže Klepáč – „střechu Evropy“,
   a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města). Čeština v zeměpise: rychlé kvízy
   **Velká písmena v názvech** (s pravidlem u každé odpovědi) a **Francouzský, nebo italský?** (přídavná jména od států);
   angličtina: **Barvy a zvířata anglicky** (🔊 u možností čte anglický hlas).

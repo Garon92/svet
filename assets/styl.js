@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=9652b920';
+export const VERZE_DAT = '?v=ded7477f';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.1, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -289,6 +289,8 @@ export function vytvorStyl() {
     'cz-hranice': { type: 'geojson', data: PRAZDNE },
     'cz-mesta': { type: 'geojson', data: PRAZDNE, promoteId: 'cid' },
     'cz-reky': { type: 'geojson', data: PRAZDNE, promoteId: 'rid' },
+    // Klepáč – „střecha Evropy“: odtud teče voda do tří moří.
+    'cz-klepac': { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { n: 'Klepáč' }, geometry: { type: 'Point', coordinates: [16.7908, 50.1564] } }] } },
     'cz-vody': { type: 'geojson', data: PRAZDNE },
     'cz-pohori': { type: 'geojson', data: PRAZDNE, promoteId: 'pid' },
     'cz-chranene': { type: 'geojson', data: PRAZDNE },
@@ -440,6 +442,23 @@ export function vytvorStyl() {
       layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#7fd3ff', 'line-width': zoomSize(minzoom, r === 1 ? 1.6 : 0.9, 9, r === 1 ? 4 : r === 2 ? 2.6 : 1.8) },
     })),
+    // Úmoří: řeky Česka podle moře, kam z nich voda doteče (vlastnost „more“ doplní app.js).
+    {
+      id: 'cz-reky-umori', type: 'line', source: 'cz-reky', minzoom: 3.2, layout: { ...vis(false), 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': ['match', ['get', 'more'], 'S', '#4fa3ff', 'B', '#2ecc71', 'C', '#ff6b6b', '#cccccc'],
+        'line-width': zoomSize(4, ['match', ['get', 'r'], 1, 2.6, 2, 1.8, 1.2], 9, ['match', ['get', 'r'], 1, 5, 2, 3.6, 2.4]),
+      },
+    },
+    {
+      id: 'cz-klepac-bod', type: 'circle', source: 'cz-klepac', minzoom: 3.2, layout: vis(false),
+      paint: { 'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': '#7a5cff', 'circle-stroke-width': 3 },
+    },
+    {
+      id: 'cz-klepac-popisek', type: 'symbol', source: 'cz-klepac', minzoom: 3.2, layout: {
+        ...vis(false), 'text-field': 'Klepáč – střecha Evropy', 'text-font': PISMO_TUCNE, 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top',
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
+    },
     { id: 'sit-cary', type: 'line', source: 'sit', layout: vis(false), filter: ['==', ['get', 'druh'], 'sit'], paint: { 'line-color': 'rgba(255,255,255,0.28)', 'line-width': 0.7 } },
     {
       id: 'sit-hlavni', type: 'line', source: 'sit', layout: vis(false), filter: ['!=', ['get', 'druh'], 'sit'],
