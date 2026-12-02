@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=0bba10aa';
-import { mluv } from './hlas.js?v=0bba10aa';
-import { oslava, zvuk } from './efekty.js?v=0bba10aa';
+import { h } from './dom.js?v=56ccb399';
+import { mluv } from './hlas.js?v=56ccb399';
+import { oslava, zvuk } from './efekty.js?v=56ccb399';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -167,10 +167,49 @@ export const TIPY = ['Zkus Objevuj → Stát dne – každý den jiný stát!', 
   'V Hledačce musíš najít místa bez názvů na mapě – teplo, nebo zima?', 'Zkus Výš nebo níž – kolik dáš správně za sebou?', 'Ve vesmíru najdeš sondy Voyager i Halleyovu kometu.',
   'Za odznaky v pasu může být od rodičů odměna!', 'Večer se podívej na oblohu a zapiš si to do deníku pozorování.', 'Řekni „Ukaž Japonsko“ a glóbus tam poletí.'];
 export function kubovaRada() { return TIPY[Math.floor(Math.random() * TIPY.length)]; }
-export function otevriKubu() {
-  const tip = h('p', { class: 'kuba-tip' }, kubovaRada());
+// Kuba radí podle toho, co dítě ještě nezkusilo (E063): [akce, tip]. Až je všechno vyzkoušené, přijdou obecné tipy.
+export const TIPY_AKCI = [
+  ['diktat', 'Zkus Diktát – hlas ti přečte stát nebo město a ty ho napíšeš.'],
+  ['skola', 'Ve Škole jsou krátké lekce – třeba o dinosaurech nebo o tom, jak velké jsou státy doopravdy.'],
+  ['hadanka', 'Uhodneš dnešní hádanku? Je i lehčí verze pro malé.'],
+  ['jeskyne', 'Na glóbu jsou jeskyně – se svítícími červíky i obřími krystaly!'],
+  ['zvirataCesko', 'Víš, kde v Česku žijí rysi, bobři nebo lososi? Podívej se na Zvířata Česka.'],
+  ['slavneStavby', 'Najdi na glóbu Eiffelovu věž, pyramidy nebo Tančící dům.'],
+  ['velkeOstrovy', 'Který ostrov je největší na světě? Zkus vrstvu Největší ostrovy.'],
+  ['pravek', 'Vrať se s glóbem do doby dinosaurů – zkus Pravěk.'],
+  ['vesmir', 'Oddal glóbus až do vesmíru a přistaň na Měsíci.'],
+  ['raketa', 'Zvládneš jemně přistát s raketou na Marsu?'],
+  ['kreslit', 'Můžeš kreslit přímo na glóbus – třeba trasu výletu.'],
+  ['mjz', 'Zahraj si Město, jméno, zvíře – odpovídat jde i hlasem.'],
+  ['poklad', 'Tento týden je na glóbu schovaný poklad – najdeš ho?'],
+  ['rychly_najdiVlajku', 'Hlas řekne stát a ty klepneš na správnou vlajku – zkus Najdi vlajku.'],
+  ['dejiny', 'Podívej se, jak vypadal svět dřív – zkus Mapy minulosti.'],
+];
+/** api: aktivita() – záznam aktivity (klíče „akce:…“), akce(klíč) – spustí akci, jeAkce(klíč) – jestli akce jde spustit. */
+export function otevriKubu(api = {}) {
+  const vyzkousene = new Set(Object.values(api.aktivita?.() || {}).flatMap((den) => Object.keys(den || {}))
+    .filter((k) => k.startsWith('akce:')).map((k) => k.slice(5)));
+  const nove = TIPY_AKCI.filter(([k]) => !vyzkousene.has(k) && (!api.jeAkce || api.jeAkce(k)));
+  for (let i = nove.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [nove[i], nove[j]] = [nove[j], nove[i]]; }
+  let poradi = 0;
+  const tip = h('p', { class: 'kuba-tip' });
+  const zkus = h('button', { type: 'button', class: 'tlacitko-sekundarni kuba-zkus', hidden: true }, '▶ Zkusit');
+  const dalsi = () => {
+    // Střídá nevyzkoušené věci (s tlačítkem Zkusit) a obecné rady; když nic nového není, jen obecné rady.
+    const z = nove.length && (poradi % 3 !== 2) ? nove[poradi % nove.length] : null;
+    poradi += 1;
+    tip.textContent = z ? z[1] : kubovaRada();
+    zkus.dataset.akce = z ? z[0] : '';
+    zkus.hidden = !z || !api.akce;
+  };
+  zkus.addEventListener('click', () => {
+    const k = zkus.dataset.akce;
+    document.getElementById('kuba')?.close();
+    if (k) api.akce?.(k);
+  });
+  dalsi();
   okno('kuba', '🦜 Papoušek Kuba radí', 'Kuba zná všechny kouty glóbu.', h('div', { class: 'kuba' }, h('span', { class: 'kuba-papousek', 'aria-hidden': 'true' }, '🦜'), tip),
-    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { tip.textContent = kubovaRada(); mluv(tip.textContent); } }, '🦜 Další tip')));
+    h('div', { class: 'kviz-tlacitka' }, zkus, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { dalsi(); mluv(tip.textContent); } }, '🦜 Další tip')));
   mluv(tip.textContent);
 }
 

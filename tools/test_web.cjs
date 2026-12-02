@@ -5458,6 +5458,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Papoušek Kuba a album vlajek.
       await radost('Papoušek Kuba radí');
       await page.waitForSelector('dialog#kuba[open] .kuba-tip', { timeout: 30_000 });
+      // Kuba radí, co dítě ještě nezkusilo (E063): tip s tlačítkem Zkusit spustí tu akci.
+      const kuba = await page.evaluate(async () => {
+        const zkus = document.querySelector('#kuba .kuba-zkus');
+        const akce = zkus?.dataset.akce;
+        const tip = document.querySelector('#kuba .kuba-tip').textContent;
+        if (!zkus || zkus.hidden || !akce) return { tip, akce, zkusit: false };
+        // Akci podvrhneme – skutečná by přepnula glóbus (vesmír, pravěk…) a ovlivnila další kroky testu.
+        const puvodni = window.globus.akce[akce];
+        let zavolano = false;
+        window.globus.akce[akce] = () => { zavolano = true; };
+        zkus.click();
+        await new Promise((ok) => setTimeout(ok, 100));
+        window.globus.akce[akce] = puvodni;
+        return { tip, akce, zkusit: true, zavreno: !document.getElementById('kuba').open, existuje: typeof puvodni === 'function' && zavolano };
+      });
+      ocekavej(kuba.tip.length > 10 && (!kuba.zkusit || (kuba.zavreno && kuba.existuje)), `Kuba radí podle nevyzkoušeného (${JSON.stringify(kuba)})`);
       await page.evaluate(() => window.globus.pas.stat('FRA'));
       await radost('Album vlajek');
       await page.waitForSelector('dialog#album-vlajek[open] .album-vlajka', { timeout: 30_000 });
