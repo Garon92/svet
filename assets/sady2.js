@@ -1,6 +1,7 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
+import { ROZHLEDNY } from './rozhledny-data.js?v=e383a08b';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -606,6 +607,11 @@ export const SADY2 = {
       ['Letiště Madeira', [-16.778, 32.698], '🌊', 'Část přistávací dráhy stojí na 180 sloupech nad pobřežím – mezi hory a moře by se jinak nevešla. Nese jméno fotbalisty Cristiana Ronalda.', 'Letiště Madeira', 'Portugalsko · kód FNC'],
       ['Letiště Heathrow', [-0.454, 51.47], '🛬', 'Nejrušnější letiště v Evropě – denně tu přistane a odstartuje přes tisíc letadel.', 'Letiště Heathrow', 'Londýn · kód LHR'],
     ],
+  },
+  // ---- H018: rozhledny Česka – 100 nejznámějších z Wikidat (vytváří tools/build_rozhledny.py)
+  rozhledny: {
+    nazev: 'Rozhledny Česka', ikona: '🗼', barva: '#c77dff', nadtitul: 'Rozhledna',
+    body: ROZHLEDNY,
   },
   // ---- G037: lesy a pralesy světa i Česka
   lesy: {

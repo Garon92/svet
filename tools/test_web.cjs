@@ -5312,7 +5312,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ['Přehrady a rybníky Česka', 'prehradyCesko', 'Přehrada nebo rybník', 'Přehrady a rybníky', 10], ['Zvířata Česka', 'zvirataCesko', 'Zvíře Česka', 'Zvířata Česka', 15],
         ['Slavné stavby světa', 'slavneStavby', 'Slavná stavba', 'Slavné stavby', 20], ['Muzea a vědecká centra pro děti', 'muzeaDeti', 'Muzeum pro děti', 'Muzea pro děti', 20],
         ['Panovníci Česka', 'panovnici', 'Dějiny Česka', 'Panovníci Česka', 14], ['Co se kde v Česku pěstuje', 'zemedelstvi', 'Zemědělství Česka', 'Co se kde pěstuje', 9],
-        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10], ['Lesy a pralesy', 'lesy', 'Les a prales', 'Lesy a pralesy', 12], ['Letiště', 'letiste', 'Letiště', 'Letiště', 16],
+        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10], ['Lesy a pralesy', 'lesy', 'Les a prales', 'Lesy a pralesy', 12], ['Letiště', 'letiste', 'Letiště', 'Letiště', 16], ['Rozhledny Česka', 'rozhledny', 'Rozhledna', 'Rozhledny Česka', 100],
         ['Lázně Česka', 'lazne', 'Lázně', 'Lázně Česka', 20], ['Technické památky Česka', 'technika', 'Technická památka', 'Technické památky Česka', 16],
         ['Co se vyrábí v Česku', 'vyroba', 'Vyrábí se v Česku', 'Co se vyrábí v Česku', 14], ['Stromy roku', 'stromy', 'Strom roku', 'Stromy roku', 26],
         ['Památky velkých měst', 'velkamesta', 'Památka města', 'Památky velkých měst', 19]]) {
