@@ -175,6 +175,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Data zvlášť (A016): datové soubory při startu (mapa, státy, popisky) – ať nenarostou nepozorovaně.
     ocekavej(nacteni.dataKB < LIMIT_DAT_KB, `rozpočet dat při startu: nejvýš ${LIMIT_DAT_KB} kB (${nacteni.dataKB} kB)`);
     ocekavej(await page.evaluate(() => !window.globus.vesmir && !window.globus.souboj), 'vesmír a Souboj o mapu se nenačítají hned při startu');
+    // Plynulost (A082): kolik snímků za sekundu glóbus nakreslí, když se otáčí – jen do logu (CI kreslí softwarově,
+    // čísla se porovnávají mezi verzemi, test kvůli nim nespadne). Jen v první části (a v celém testu).
+    if (!process.env.CAST || /^1\//.test(process.env.CAST)) {
+      const fps = await page.evaluate(() => new Promise((ok) => {
+        const m = window.globus.map;
+        const puvodni = m.getBearing();
+        const t0 = performance.now();
+        let n = 0;
+        const krok = () => {
+          n += 1;
+          m.setBearing((puvodni + n * 2) % 360);
+          if (performance.now() - t0 < 3000) requestAnimationFrame(krok);
+          else { m.setBearing(puvodni); ok(Math.round((n * 1000) / (performance.now() - t0))); }
+        };
+        requestAnimationFrame(krok);
+      }));
+      console.log(`  plynulost: ${fps} snímků za sekundu při otáčení glóbu`);
+    }
     // Content Security Policy (A057): je v hlavičce, otisky vložených skriptů sedí a oba skripty proběhly.
     const csp = await page.evaluate(async () => {
       const m = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || '';

@@ -751,8 +751,9 @@ Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitá�
 **Rychlý start.** Web je statický – stačí ho servírovat z kořene repozitáře (třeba `python3 -m http.server 8000`)
 a otevřít `http://localhost:8000/`. Po každé změně kódu spustit `python3 tools/verze.py` (přepíše `?v=` u všech modulů
 a seznamy souborů v `sw.js`). Test v prohlížeči po částech: `CAST=12/18 PORT=8772 node tools/test_casti.cjs`
-(potřebuje Playwright), celý test `node tools/test_web.cjs`. Na GitHubu běží všech 18 částí souběžně a po úspěchu
-se web nasadí.
+(potřebuje Playwright), celý test `node tools/test_web.cjs`, nebo všech 18 částí ve vlnách souběžně
+`bash tools/test_vse.sh` (jen vybrané: `bash tools/test_vse.sh 1 5 12`, souběžnost `PARALEL=2`). Na GitHubu běží
+všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje do logu i plynulost otáčení glóbu (snímky za sekundu).
 
 **Moduly (`assets/`).**
 - `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice Objevuj je jedna akce).
