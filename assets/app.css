@@ -423,7 +423,7 @@ body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .cteni-tlacitko[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.35); }
 @media (pointer: coarse) { .cteni-tlacitko { width: 40px; height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .tlacitko-hlas.mluvi { animation: none; } }
-.napoveda-rychlost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
+.napoveda-rychlost, .napoveda-predvolby { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
 .napoveda-polozka strong .tlacitko-hlas, .objevuj-telo h3 .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
 .dejiny-text .tlacitko-hlas { width: 28px; height: 28px; margin-left: 4px; vertical-align: -6px; }
 .pruvodce-tlacitka .tlacitko-hlas { margin-left: 0; }
