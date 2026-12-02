@@ -3396,6 +3396,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       nepojmenovana.push(...await bezJmena());
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
       ocekavej(nepojmenovana.length === 0, `každé tlačítko má jméno pro čtečku (${nepojmenovana.slice(0, 3).join(' | ')})`);
+      // Klávesnice: žádný tabindex > 0 a po zavření okna klávesou Esc se fokus vrátí na tlačítko, které ho otevřelo.
+      const kladnyTabindex = await page.evaluate(() => [...document.querySelectorAll('[tabindex]')].filter((x) => x.tabIndex > 0).map((x) => x.id || x.className).slice(0, 3));
+      await page.focus('#objevuj-tlacitko');
+      await page.keyboard.press('Enter');
+      await page.waitForSelector('dialog#objevuj[open]', { timeout: 30_000 });
+      await page.keyboard.press('Escape');
+      await cekejNa(page, 'fokus zpět na tlačítko Objevuj', () => !document.getElementById('objevuj').open && document.activeElement?.id === 'objevuj-tlacitko', null, 10_000);
+      ocekavej(kladnyTabindex.length === 0, `žádný prvek s tabindex > 0 (${kladnyTabindex.join(', ')})`);
       // Rychlá předvolba „Zrak“: kontrast a velká tlačítka jedním klepnutím (a zase vypnout).
       await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
       await page.waitForSelector('dialog#napoveda[open] .napoveda-predvolby button', { timeout: 30_000 });

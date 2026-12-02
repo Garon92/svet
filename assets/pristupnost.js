@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=1b69bd9d';
+import { h } from './dom.js?v=646c9a05';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -39,6 +39,27 @@ export function pouzij(d = nastaveni()) {
 }
 window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => { if (nastaveni().podleSystemu) pouzij(); });
 window.matchMedia?.('(prefers-contrast: more)').addEventListener?.('change', () => pouzij());
+
+// ------------------------------------------------------------------ fokus po zavření okna (B067)
+// Kdo ovládá glóbus klávesnicí, vrátí se po zavření okna na tlačítko, které ho otevřelo (ne na začátek stránky).
+// Dotykem ne – na iPadu by se u pole hledání zbytečně vysunula klávesnice.
+{
+  let klavesnice = false;
+  let posledniMimoOkno = null;
+  document.addEventListener('keydown', (e) => { if (['Tab', 'Enter', ' ', 'Escape'].includes(e.key)) klavesnice = true; }, true);
+  document.addEventListener('pointerdown', () => { klavesnice = false; }, true);
+  document.addEventListener('focusin', (e) => { if (!e.target.closest?.('dialog[open]')) posledniMimoOkno = e.target; }, true);
+  // „close“ nebublá, ale zachytávací posluchač na dokumentu ho dostane.
+  document.addEventListener('close', (e) => {
+    if (!(e.target instanceof HTMLDialogElement) || !klavesnice) return;
+    const cil = posledniMimoOkno;
+    setTimeout(() => {
+      if (document.querySelector('dialog[open]') || !cil?.isConnected) return;
+      if (document.activeElement && document.activeElement !== document.body) return; // prohlížeč už fokus vrátil sám
+      cil.focus?.({ preventScroll: true });
+    }, 0);
+  }, true);
+}
 
 // ------------------------------------------------------------------ velikost písma (posuvník)
 const KLIC_PISMO = 'globus-pismo-velikost';
