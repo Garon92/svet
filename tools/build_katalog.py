@@ -67,14 +67,15 @@ def main():
             with Image.open(png) as im:
                 w, h = im.size
                 dpi = round(im.info.get('dpi', (0, 0))[0] or 0)
-                small, big = NAHLEDY / f'{png.stem}_m.jpg', NAHLEDY / f'{png.stem}_v.jpg'
+                # Náhledy jako WebP (A006) – o pětinu menší než JPG; Safari je umí od iOS 14.
+                small, big = NAHLEDY / f'{png.stem}_m.webp', NAHLEDY / f'{png.stem}_v.webp'
                 if not small.exists() or small.stat().st_mtime < png.stat().st_mtime:
                     rgb = im.convert('RGB')
                     v = rgb.copy()
                     v.thumbnail((1500, 1500) if w < 1.45 * h else (1500, 1000), Image.LANCZOS)
-                    v.save(big, quality=82, optimize=True, progressive=True)
+                    v.save(big, quality=80, method=6)
                     rgb.thumbnail((480, 480) if w < 1.45 * h else (480, 320), Image.LANCZOS)
-                    rgb.save(small, quality=80, optimize=True, progressive=True)
+                    rgb.save(small, quality=80, method=6)
             pdf = png.with_name(png.stem + '_A4.pdf')
             mapy.append({
                 'cislo': m['num'], 'druh': druh, 'nazev': titul, 'popis': popis, 'verze': int(m['ver']),

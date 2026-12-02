@@ -1868,6 +1868,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Náhledy map ke stažení (A006): WebP, všechny soubory existují.
+    {
+      const k = JSON.parse(fs.readFileSync('mapy/katalog.json', 'utf8'));
+      const mapy = k.oblasti.flatMap((o) => o.mapy);
+      const spatne = mapy.flatMap((m) => [m.nahled, m.nahled_velky]).filter((f) => !/\.webp$/.test(f) || !fs.existsSync(f));
+      ocekavej(mapy.length >= 40 && !spatne.length, `náhledy map jako WebP (${mapy.length} map, chybí/špatně: ${spatne.slice(0, 3).join(', ')})`);
+    }
     // Historické země (H083): tři země, dohromady rozloha Česka, každá blízko oficiální rozloze (hranice po obcích).
     {
       const z = Object.fromEntries(JSON.parse(fs.readFileSync('data/cesko_zeme.json', 'utf8')).features.filter((f) => f.properties.km2).map((f) => [f.properties.id, f.properties.km2]));
