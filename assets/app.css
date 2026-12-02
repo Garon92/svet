@@ -836,6 +836,10 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .planeta-mista { margin: 6px 0 2px; max-height: 128px; overflow: auto; }
 .popis-mista { font-size: calc(15px * var(--pismo)); line-height: 1.5; }
 .planeta-detail { margin: 2px 0 6px; }
+/* Slunce dnes (I061): dva snímky sondy SDO vedle sebe, na úzkém displeji pod sebou. */
+.slunce-dnes-mrizka { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 4px 0; }
+.slunce-dnes { margin: 0; font-size: calc(12.5px * var(--pismo)); line-height: 1.35; }
+.slunce-dnes img { display: block; width: 100%; height: auto; max-width: 260px; margin: 0 auto 4px; border-radius: 10px; background: #000; }
 .planeta-detail summary { cursor: pointer; font-size: calc(13.5px * var(--pismo)); font-weight: 700; color: var(--akcent); padding: 4px 0; }
 
 /* ------------------------------------------------------------------ tematické mapy */

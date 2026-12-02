@@ -2411,6 +2411,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => !!document.querySelector('#mapa canvas.prstence'), null, { timeout: 30_000, polling: 250 });
     await page.evaluate(() => window.globus.planety.nastav('slunce'));
     await page.waitForFunction(() => window.globus.map.getLayoutProperty('planeta-obraz-slunce', 'visibility') === 'visible', null, { timeout: 30_000, polling: 250 });
+    // Slunce dnes (I061): po rozbalení se načtou dva snímky sondy SDO (tady podvržené – malý obrázek bez sítě).
+    await page.route('https://sdo.gsfc.nasa.gov/**', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><circle cx="4" cy="4" r="4" fill="orange"/></svg>' }));
+    const slunceDnes = await page.evaluate(async () => {
+      const d = [...document.querySelectorAll('#planety-panel details')].find((x) => /Slunce dnes/.test(x.textContent));
+      if (!d) return { je: false };
+      d.open = true;
+      for (let i = 0; i < 40 && d.querySelectorAll('img:not([hidden])').length < 2; i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const r = { je: true, vidim: d.querySelectorAll('img:not([hidden])').length, popisky: d.querySelectorAll('figcaption').length };
+      d.open = false;
+      return r;
+    });
+    await page.unroute('https://sdo.gsfc.nasa.gov/**');
+    ocekavej(slunceDnes.je && slunceDnes.vidim === 2 && slunceDnes.popisky === 2, `Slunce dnes: snímky sondy SDO (${JSON.stringify(slunceDnes)})`);
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel button')].find((b) => /Vesmír/.test(b.textContent)).click());
     await page.waitForFunction(() => window.globus.vesmir.otevreno && window.globus.vesmir.vybrane === 'slunce', null, { timeout: 30_000, polling: 250 });
     ocekavej(await page.evaluate(() => !document.querySelector('#mapa canvas.prstence')), 'prstence Saturnu zmizí, když glóbus není Saturn');

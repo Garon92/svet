@@ -1,8 +1,34 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=030eb737';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=030eb737';
-import { TREK, registrujTrek } from './dlazdice.js?v=030eb737';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=2129b550';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2129b550';
+import { TREK, registrujTrek } from './dlazdice.js?v=2129b550';
+
+// Slunce dnes (I061): nejnovější snímky sondy SDO (NASA, volné dílo) – obnovují se zhruba každou čtvrthodinu.
+// Načtou se až po rozbalení (šetří data); bez internetu jen věta.
+export const SLUNCE_DNES = [
+  ['https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIF.jpg', 'Přes ochranný filtr', 'Tmavé tečky jsou sluneční skvrny – chladnější místa, často větší než celá Země. Slunce se otáčí, a tak jsou každý den jinde.'],
+  ['https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg', 'V ultrafialovém světle', 'Zářící smyčky jsou žhavý plyn, který se vznáší nad povrchem podél magnetického pole Slunce.'],
+];
+
+function slunceDnes() {
+  const obrazky = SLUNCE_DNES.map(([src, nadpis, text]) => h('figure', { class: 'slunce-dnes' },
+    h('img', { 'data-src': src, alt: `Slunce dnes – ${nadpis.toLowerCase()}`, width: 512, height: 512, decoding: 'async', hidden: true }),
+    h('figcaption', {}, h('strong', {}, nadpis), ' – ', text)));
+  const pozn = h('p', { class: 'poznamka' }, 'Snímky z dnešního dne fotí sonda SDO (NASA) z vesmíru – volné dílo. Do Slunce se nikdy nedívej přímo, ani dalekohledem!');
+  const d = h('details', { class: 'planeta-detail' }, h('summary', {}, '🛰️ Slunce dnes – snímky ze sondy'), h('div', { class: 'slunce-dnes-mrizka' }, ...obrazky), pozn);
+  d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    if (!navigator.onLine) { pozn.textContent = '📶 Dnešní snímky Slunce potřebují internet.'; return; }
+    for (const img of d.querySelectorAll('img[data-src]')) {
+      img.onload = () => { img.hidden = false; };
+      img.onerror = () => img.closest('figure')?.remove();
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+    }
+  });
+  return d;
+}
 
 export const PLANETY = {
   slunce: {
@@ -231,6 +257,7 @@ export class Planety {
         h('button', { type: 'button', class: 'zavrit rezim-zpet', 'aria-label': 'Zavřít a vrátit se na Zemi', onclick: () => this.api.onZavri() }, '🌍 Zpět na Zemi')),
       prepinac,
       uvod,
+      this.planeta === 'slunce' ? slunceDnes() : null,
       h('details', { class: 'planeta-detail' }, h('summary', {}, '📏 Jak velká je Sluneční soustava?'),
         h('p', { class: 'dejiny-text' }, 'Kdyby Slunce byl míč velký 30 cm, Země by byla zrnko pepře (3 mm) 32 metrů daleko. Jupiter by byl kulička velká 3 cm '
           + 'asi 170 metrů od míče a Neptun hrášek (1 cm) skoro kilometr daleko. Světlo ze Slunce letí k Zemi asi 8 minut, k Neptunu přes 4 hodiny.')),
