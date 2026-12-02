@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=2febf336';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=2febf336';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=2febf336';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=2febf336';
-import { oslava, zvuk } from './efekty.js?v=2febf336';
+import { h } from './dom.js?v=16d80ca7';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=16d80ca7';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=16d80ca7';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=16d80ca7';
+import { oslava, zvuk } from './efekty.js?v=16d80ca7';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -138,13 +138,16 @@ export function hrajSadu(nazev, otazky, api = {}) {
     const o = otazky[i];
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
     // o.presne: na velikosti písmen záleží (pravopis) – ani režim VELKÁ PÍSMENA je nemění.
-    const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}` }, ...o.moznosti.map((m) => sHlasem(h('button', {
-      type: 'button', class: 'kviz-moznost', lang: o.jazyk ? o.jazyk.split('-')[0] : null, onclick: (e) => {
+    // Obrázkové možnosti (C014): o.vlajky = { možnost: iso2 } – místo textu vlajka (kvíz pro nečtenáře, bez 🔊 – prozradilo by odpověď).
+    const tlacitkoMoznosti = (m, obsah) => (o.vlajky ? obsah : sHlasem(obsah, o.jazyk ? { text: String(m), jazyk: o.jazyk } : String(m)));
+    const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}${o.vlajky ? ' kviz-moznosti-vlajky' : ''}` }, ...o.moznosti.map((m, mi) => tlacitkoMoznosti(m, h('button', {
+      type: 'button', class: `kviz-moznost${o.vlajky ? ' kviz-moznost-vlajka' : ''}`, 'data-moznost': String(m), 'aria-label': o.vlajky ? `Vlajka číslo ${mi + 1}` : null,
+      lang: o.jazyk ? o.jazyk.split('-')[0] : null, onclick: (e) => {
         const ok = m === o.a;
         if (ok) body += 1;
         zvuk(ok ? 'ok' : 'chyba');
         api.onOdpoved?.(ok);
-        for (const b of moznosti.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.textContent === o.a) b.classList.add('ok'); }
+        for (const b of moznosti.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.dataset.moznost === String(o.a)) b.classList.add('ok'); }
         if (!ok) e.currentTarget.classList.add('spatne');
         zprava.textContent = `${ok ? '✅ Správně!' : `❌ Správně je: ${o.a}.`}${o.vysvetleni ? ` ${o.vysvetleni}` : ''}`;
         i += 1;
@@ -157,8 +160,8 @@ export function hrajSadu(nazev, otazky, api = {}) {
           dal.focus({ preventScroll: true });
         } else setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
       },
-    }, m), o.jazyk ? { text: String(m), jazyk: o.jazyk } : String(m))));
-    const Rozpoznani = window.SpeechRecognition || window.webkitSpeechRecognition;
+    }, o.vlajky ? h('img', { src: `data/vlajky/${o.vlajky[m]}.png`, alt: '' }) : m))));
+    const Rozpoznani = !o.vlajky && (window.SpeechRecognition || window.webkitSpeechRecognition);
     const mikrofon = Rozpoznani ? h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-hlasem', 'aria-label': 'Odpovědět hlasem' }, '🎤 Řeknu to') : null;
     mikrofon?.addEventListener('click', () => {
       if (moznosti.querySelector('.kviz-moznost:disabled')) return;
@@ -170,7 +173,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       r.onresult = (e) => {
         const prepisy = Array.from(e.results[e.results.length - 1] || [], (x) => x.transcript);
         const shoda = najdiMoznost(prepisy, o.moznosti.map(String));
-        const b = shoda != null && [...moznosti.querySelectorAll('.kviz-moznost')].find((x) => x.textContent === shoda);
+        const b = shoda != null && [...moznosti.querySelectorAll('.kviz-moznost')].find((x) => x.dataset.moznost === shoda);
         if (b) b.click();
         else zprava.textContent = `🎤 Slyšel jsem „${prepisy[0] || '…'}“ – to mezi možnostmi není. Zkus to znovu, nebo klepni.`;
       };
@@ -410,7 +413,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=2febf336').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=16d80ca7').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -557,6 +560,7 @@ export const RYCHLE_KVIZY = {
   sport: ['🏅 Sportovní kvíz', (d) => otazkySport(d.info)],
   okoli: ['🏡 Obce kolem domova', (d) => otazkyOkoli(d.obce, d.domov)],
   drive: ['⏳ Co bylo dřív?', () => otazkyDrive()],
+  najdiVlajku: ['🏳️ Najdi vlajku (pro nečtenáře)', (d) => otazkyNajdiVlajku(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1279,6 +1283,24 @@ export function otazkyOkoli(obce, domov, n = 10) {
     }
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Najdi vlajku (C014) – pro nečtenáře: otázku přečte hlas,
+// odpovídá se klepnutím na jednu ze čtyř vlajek. Známější státy (nad 5 milionů lidí), vlajky se navzájem liší.
+export function otazkyNajdiVlajku(info, n = 10) {
+  const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 5e6);
+  // Podobné vlajky (Rumunsko × Čad, Indonésie × Monako…) nedávat k sobě.
+  const PODOBNE = [['TCD', 'ROU'], ['IDN', 'MCO'], ['IDN', 'POL'], ['MCO', 'POL'], ['NLD', 'LUX'], ['IRL', 'CIV'], ['IRL', 'ITA'], ['ITA', 'MEX'], ['AUS', 'NZL'], ['SEN', 'MLI'], ['GIN', 'MLI'], ['COL', 'ECU'], ['COL', 'VEN'], ['ECU', 'VEN'], ['RUS', 'SVN'], ['RUS', 'SVK'], ['SVN', 'SVK'], ['NOR', 'ISL'], ['YEM', 'EGY'], ['SYR', 'IRQ']];
+  const podobne = (a, b) => PODOBNE.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  return zamichej(staty).slice(0, n).map(([id, s]) => {
+    const jine = [];
+    for (const [j] of zamichej(staty)) {
+      if (jine.length === 3) break;
+      if (j !== id && ![id, ...jine].some((x) => podobne(x, j))) jine.push(j);
+    }
+    const vse = zamichej([id, ...jine]);
+    return { q: `🏳️ Najdi vlajku: ${s.name}`, a: s.name, moznosti: vse.map((x) => info[x].name), vlajky: Object.fromEntries(vse.map((x) => [info[x].name, info[x].iso2])) };
+  });
 }
 
 // ------------------------------------------------------------------ Co bylo dřív? (E039) – dvojice událostí, dál od sebe aspoň 30 let
