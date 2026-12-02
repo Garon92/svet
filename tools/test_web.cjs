@@ -4265,6 +4265,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/Pozdrav z Paříž/.test(pohl) && /⛰️/.test(pohl) && /známka/.test(pohl), `pohlednice s motivem a známkou (${pohl.slice(0, 60)})`);
       await zavriVse();
 
+      // Otočení iPadu (B039): karta odrolovaná do půlky zůstane po změně šířky okna zhruba v půlce.
+      await page.evaluate(() => window.globus.ukazStat('FRA'));
+      await page.waitForSelector('#info:not([hidden]) .info-ovladani .zavrit', { timeout: 30_000 });
+      await page.waitForTimeout(1500);
+      const pomerPred = await page.evaluate(() => { const k = document.getElementById('info'); k.scrollTop = (k.scrollHeight - k.clientHeight) / 2; k.dispatchEvent(new Event('scroll')); return k.scrollTop / (k.scrollHeight - k.clientHeight); });
+      await page.setViewportSize({ width: 1024, height: 1366 });
+      await page.waitForTimeout(500);
+      const pomerPo = await page.evaluate(() => { const k = document.getElementById('info'); return k.scrollTop / Math.max(1, k.scrollHeight - k.clientHeight); });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await zavriVse();
+      ocekavej(Math.abs(pomerPo - pomerPred) < 0.12, `otočení iPadu: karta zůstane na stejném místě (${pomerPred.toFixed(2)} → ${pomerPo.toFixed(2)})`);
+
       // Telefon na výšku: nic nepřetéká, karta i Objevuj se vejdou.
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(400);
