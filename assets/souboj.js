@@ -10,12 +10,12 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=6c6b2055';
-import { castiPrvku, ctiNahlas, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=6c6b2055';
-import { oslava, zvuk } from './efekty.js?v=6c6b2055';
-import { pozdravStatu } from './pozdravy.js?v=6c6b2055';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=6c6b2055';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=6c6b2055';
+import { h, nastavSbaleni } from './dom.js?v=37dc9cfe';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=37dc9cfe';
+import { oslava, zvuk } from './efekty.js?v=37dc9cfe';
+import { pozdravStatu } from './pozdravy.js?v=37dc9cfe';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=37dc9cfe';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=37dc9cfe';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -1118,10 +1118,12 @@ export class Souboj {
         },
       }, `💡 Polovička (zbývá ${kdo.zoliky})`) : null;
     }
+    // Text otázky zvlášť – při čtení se v něm zvýrazňují slova (C015).
+    const textOtazky = h('span', { class: 'souboj-otazka-text' }, o.text);
     this.obrazovka(this.hlava(), this.tabulka({ kompaktni: true }),
       h('div', { class: `souboj-tah${druh === 'obrana' && !kdo.pc ? ' souboj-poplach' : ''}`, style: `--barva:${kdo.barva}` }, h('strong', {}, nadpis),
         druh === 'obrana' ? h('p', {}, kdo.pc ? `${p.jmeno} odpovídá správně – teď se brání ${kdo.jmeno}.` : `${p.jmeno} odpovídá správně – teď se musíš ubránit ty!`) : null),
-      h('h3', { class: 'souboj-otazka' }, h('span', { class: 'souboj-druh' }, NAZVY_DRUHU[o.druh] || ''), o.text, tlacitkoHlas(h, o.text)),
+      h('h3', { class: 'souboj-otazka' }, h('span', { class: 'souboj-druh' }, NAZVY_DRUHU[o.druh] || ''), textOtazky, tlacitkoHlas(h, o.text)),
       volby, zolik ? h('div', { class: 'kviz-tlacitka' }, zolik) : null,
       // Tip jen u otázky s možnostmi (u otázky na mapě je panel zmenšený a tip by se neukázal).
       !kdo.pc && !o.mapa ? this.tip(druh === 'obrana' ? 'obrana' : 'otazka') : null,
@@ -1129,7 +1131,7 @@ export class Souboj {
     // Otázka na mapě: panel jen s úkolem, ať je vidět celá mapa.
     if (o.mapa && !kdo.pc) this.panel.classList.add('mapa-ukol');
     if (druh === 'obrana' && !kdo.pc) zvuk('dilek');
-    if ((hra.predcitat || ctiNahlas()) && !kdo.pc) mluv(o.text);
+    if ((hra.predcitat || ctiNahlas()) && !kdo.pc && !ctiPrvek(textOtazky)) mluv(o.text);
     if (kdo.pc) {
       // Počítač „přemýšlí“ a odpoví správně s pravděpodobností podle obtížnosti.
       const spravne = Math.random() < this.presnostPc();

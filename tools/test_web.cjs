@@ -4555,6 +4555,35 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(/první/.test(pokracovani.zacatek) && pokracovani.od === 1 && /druhá/.test(pokracovani.pokracuje) && /první/.test(pokracovani.znovu),
         `čtení pokračuje od rozečtené věty (${JSON.stringify(pokracovani)})`);
+      // Titulky v rychlém kvízu (C015): otázka se při čtení rozdělí na slova a čtené slovo se zvýrazní.
+      const titulky = await page.evaluate(async () => {
+        const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+        const puvodniObjekt = window.speechSynthesis;
+        const puvodniU = window.SpeechSynthesisUtterance;
+        const fronta = [];
+        const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+        Object.defineProperty(window, 'speechSynthesis', {
+          configurable: true,
+          value: {
+            getVoices: () => [hlas], addEventListener() {}, get speaking() { return fronta.length > 0; }, get pending() { return false; },
+            speak: (u) => { fronta.push(u); if (fronta.length === 1) { u.onstart?.({}); u.onboundary?.({ name: 'word', charIndex: 0 }); } },
+            cancel: () => { for (const u of fronta.splice(0)) u.onerror?.({ error: 'interrupted' }); },
+          },
+        });
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        window.globus.rychlyKviz('pravdaLez');
+        for (let i = 0; i < 50 && !document.querySelector('#kvizy3[open] .kvizy3-otazka .slovo'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const slova = document.querySelectorAll('#kvizy3 .kvizy3-otazka .slovo').length;
+        const zvyraznene = document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length;
+        document.getElementById('kvizy3')?.close();
+        window.speechSynthesis.cancel();
+        if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
+        window.SpeechSynthesisUtterance = puvodniU;
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        return { slova, zvyraznene };
+      });
+      ocekavej(titulky.slova >= 3 && titulky.zvyraznene === 1, `titulky v rychlém kvízu (${JSON.stringify(titulky)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

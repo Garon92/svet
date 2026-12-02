@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=6c6b2055';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=6c6b2055';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=6c6b2055';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=6c6b2055';
-import { souradniceText } from './styl.js?v=6c6b2055';
-import { oslava, zvuk } from './efekty.js?v=6c6b2055';
-import { SVATKY, datumSvatku } from './kultura.js?v=6c6b2055';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=6c6b2055';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=6c6b2055';
+import { h } from './dom.js?v=37dc9cfe';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=37dc9cfe';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=37dc9cfe';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=37dc9cfe';
+import { souradniceText } from './styl.js?v=37dc9cfe';
+import { oslava, zvuk } from './efekty.js?v=37dc9cfe';
+import { SVATKY, datumSvatku } from './kultura.js?v=37dc9cfe';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=37dc9cfe';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=37dc9cfe';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1308,12 +1308,14 @@ export class Kviz {
       this.zprava.textContent = tema === 'souradnice'
         ? 'Rovnoběžky (s. š. a j. š.) vedou vodorovně, poledníky (v. d. a z. d.) od pólu k pólu. Klikni na místo, kde se ty dvě čáry kříží.'
         : 'Klikni na mapu tam, kde si myslíš, že to je. Můžeš přibližovat a otáčet.';
+      const otazkaEl = h('h2', {}, nadpis, tlacitkoHlas(h, nadpis));
       this.obrazovka(hlava, prubeh, foto,
         h('div', { class: 'kviz-ukol' },
           rekord || tema === 'souradnice' || tema === 'dinosauri' ? h('span', { class: 'kviz-ikona', 'aria-hidden': 'true' }, c.ikona || '🧭') : null,
-          h('div', {}, h('p', { class: 'nadtitul' }, 'Kde to je?'), h('h2', {}, nadpis, tlacitkoHlas(h, nadpis)), napoveda)),
+          h('div', {}, h('p', { class: 'nadtitul' }, 'Kde to je?'), otazkaEl, napoveda)),
         this.zprava, this.tlacitka);
-      if (this.cist()) mluv(nadpis);
+      // Titulky (C015): čtená slova se zvýrazňují.
+      if (this.cist() && !ctiPrvek(otazkaEl)) mluv(nadpis);
     } else if (this.rezim === 'najdi') {
       const skryty = SKRYTY_CIL.has(tema);
       const en = tema === 'anglicky';
