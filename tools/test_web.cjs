@@ -4311,6 +4311,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         denNoc: m.otazkyDenNoc(info, await (await fetch(`data/mesta.json?v=${v}`)).json()), vanoce: m.otazkyVanoce(info), pohadky: m.otazkyPohadky(info),
         slavniCesi: m.otazkySlavniCesi(await (await fetch(`data/osobnosti.json?v=${v}`)).json()), jmena: m.otazkyStaraJmena(info), vyznam: m.otazkyVyznamJmen(info), ceskaMista: m.otazkyCeskaMista(), dalnice: m.otazkyDalnice(), tradice: m.otazkyTradice(), mladeStaty: m.otazkyMladeStaty(info), obyvatele: m.otazkyObyvatele(info), cteni: m.otazkyCteni(info, 3), matika: m.otazkyMatika(info), proc: m.otazkyProc(), pouste: m.otazkyPouste(info), objevitele: m.otazkyObjevitele(), zajimavosti: m.otazkyZajimavosti(), rekyStaty: m.otazkyRekyStaty(info), pisma: m.otazkyPisma(info),
           symboly: [...Array(6)].flatMap(() => m.otazkySymboly(info)), sport: [...Array(4)].flatMap(() => m.otazkySport(info)),
+          drive: [...Array(3)].flatMap(() => m.otazkyDrive()),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {

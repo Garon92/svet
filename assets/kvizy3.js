@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=eb0fcde7';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=eb0fcde7';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=eb0fcde7';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=eb0fcde7';
-import { oslava, zvuk } from './efekty.js?v=eb0fcde7';
+import { h } from './dom.js?v=1ba8b96d';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=1ba8b96d';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=1ba8b96d';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=1ba8b96d';
+import { oslava, zvuk } from './efekty.js?v=1ba8b96d';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -410,7 +410,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=eb0fcde7').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=1ba8b96d').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -556,6 +556,7 @@ export const RYCHLE_KVIZY = {
   symboly: ['🦁 Zvířata a symboly států', (d) => otazkySymboly(d.info)],
   sport: ['🏅 Sportovní kvíz', (d) => otazkySport(d.info)],
   okoli: ['🏡 Obce kolem domova', (d) => otazkyOkoli(d.obce, d.domov)],
+  drive: ['⏳ Co bylo dřív?', () => otazkyDrive()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1276,6 +1277,50 @@ export function otazkyOkoli(obce, domov, n = 10) {
       otazky.push({ q: `🏡 Která obec je nejblíž tvému domovu (${domov.n})?`, a: ctyri[0].jmeno, moznosti: zamichej(ctyri.map((x) => x.jmeno)),
         vysvetleni: ctyri.map((x) => `${x.jmeno} ${Math.round(x.km)} km`).join(', ') + '.' });
     }
+  }
+  return otazky;
+}
+
+// ------------------------------------------------------------------ Co bylo dřív? (E039) – dvojice událostí, dál od sebe aspoň 30 let
+// [událost, rok (záporný = před naším letopočtem), „asi“ – rok je přibližný]
+const UDALOSTI_DRIVE = [
+  ['Egypťané postavili Velkou pyramidu v Gíze', -2560, true],
+  ['Ve starověkém Řecku se konaly první olympijské hry', -776, true],
+  ['Sopka Vesuv zasypala Pompeje', 79],
+  ['Kníže Bořivoj založil Pražský hrad', 880, true],
+  ['Karel IV. založil v Praze univerzitu', 1348],
+  ['Začala stavba Karlova mostu', 1357],
+  ['V Kostnici upálili mistra Jana Husa', 1415],
+  ['Gutenberg vymyslel knihtisk', 1450, true],
+  ['Kolumbus doplul do Ameriky', 1492],
+  ['Bitva na Bílé hoře', 1620],
+  ['Jan Amos Komenský vydal obrázkovou učebnici Orbis pictus', 1658],
+  ['Napoleon vyhrál bitvu u Slavkova', 1805],
+  ['Do Prahy přijel první parní vlak', 1845],
+  ['Poprvé otevřeli Národní divadlo', 1881],
+  ['V Paříži dostavěli Eiffelovu věž', 1889],
+  ['Bratři Wrightové poprvé vzlétli letadlem', 1903],
+  ['Potopil se Titanic', 1912],
+  ['Vzniklo Československo', 1918],
+  ['Skončila druhá světová válka', 1945],
+  ['Jurij Gagarin letěl jako první člověk do vesmíru', 1961],
+  ['Lidé poprvé přistáli na Měsíci', 1969],
+  ['Vladimír Remek letěl do vesmíru', 1978],
+  ['Sametová revoluce', 1989],
+  ['Vzniklo samostatné Česko', 1993],
+  ['Čeští hokejisté vyhráli olympiádu v Naganu', 1998],
+  ['Česko vstoupilo do Evropské unie', 2004],
+];
+const rokText = ([, rok, asi]) => `${asi ? 'asi ' : ''}${rok < 0 ? `${-rok} před naším letopočtem` : `v roce ${rok}`}`;
+export function otazkyDrive(n = 10) {
+  const otazky = [];
+  for (let pokus = 0; otazky.length < n && pokus < 300; pokus += 1) {
+    const [a, b] = zamichej(UDALOSTI_DRIVE).slice(0, 2);
+    if (Math.abs(a[1] - b[1]) < 30 || otazky.some((o) => o.moznosti.includes(a[0]) && o.moznosti.includes(b[0]))) continue;
+    const drive = a[1] < b[1] ? a : b;
+    const pozdeji = drive === a ? b : a;
+    otazky.push({ q: '⏳ Co se stalo dřív?', a: drive[0], moznosti: [a[0], b[0]],
+      vysvetleni: `${drive[0]} – ${rokText(drive)}. ${pozdeji[0]} – ${rokText(pozdeji)}.` });
   }
   return otazky;
 }
