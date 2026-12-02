@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=98eeca2a';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=98eeca2a';
+import { h, listovaniPrstem } from './dom.js?v=6bca025e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=6bca025e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -255,6 +255,41 @@ export const VYPRAVY = [
       { nadpis: 'Minaret', bod: [16.7944, 48.8122], zoom: 15, wiki: 'Minaret (Lednice)', text: 'V lednickém parku stojí Minaret – vyhlídková věž vysoká přes 60 metrů. Vypadá jako věž u mešity, ale mešita to nikdy nebyla.' },
       { nadpis: 'Zámek Valtice', bod: [16.7556, 48.7408], zoom: 14, wiki: 'Valtice (zámek)', text: 'Zámek Valtice patřil Lichtenštejnům. Celý Lednicko-valtický areál s parky, rybníky a stavbami je zapsaný v UNESCO.' },
       { nadpis: 'Podyjí', bod: [15.95, 48.83], zoom: 11.5, wiki: 'Národní park Podyjí', reka: 'Dyje', text: 'Řeka Dyje se tu zařízla do hlubokého údolí. Podyjí je nejmenší národní park v Česku – na rakouské straně pokračuje jako Thayatal.' },
+    ],
+  },
+  {
+    id: 'sumava', nazev: 'Šumava ve 3D', ikona: '🌲', vrstvy: ['teren'], popis: 'Pralesy, ledovcová jezera, rašeliniště a pramen Vltavy – zelená střecha Evropy.',
+    kroky: [
+      { nadpis: 'Boubínský prales', bod: [13.815, 48.978], zoom: 13, pitch: 60, bearing: 30, wiki: 'Boubínský prales', text: 'Boubínský prales je jeden z nejstarších chráněných lesů v Evropě – chrání se už od roku 1858. Stromy tu nikdo nekácí, a tak tu rostou obří jedle a smrky.' },
+      { nadpis: 'Pramen Vltavy', bod: [13.5672, 48.9719], zoom: 13, pitch: 55, bearing: 120, wiki: 'Vltava', reka: 'Vltava', text: 'Na úbočí Černé hory nedaleko Kvildy pramení Vltava – nejdelší česká řeka. Odsud teče přes Český Krumlov a Prahu až do Labe.' },
+      { nadpis: 'Jezerní slať', bod: [13.585, 49.033], zoom: 13.5, pitch: 50, bearing: 0, wiki: 'Jezerní slať', text: 'Jezerní slať je rašeliniště – houbovitá mokřina z mechů. Je to jedno z nejchladnějších míst Česka: v zimě tu mrzne i přes −40 °C.' },
+      { nadpis: 'Černé jezero', bod: [13.1817, 49.1806], zoom: 14, pitch: 65, bearing: 200, wiki: 'Černé jezero (Šumava)', text: 'Černé jezero je největší a nejhlubší přírodní jezero v Česku – hluboké skoro 40 metrů. Vyhloubil ho ledovec v době ledové.' },
+      { nadpis: 'Plešné jezero', bod: [13.8667, 48.7767], zoom: 14, pitch: 65, bearing: 330, wiki: 'Plešné jezero', text: 'Plešné jezero leží pod strmou skalní stěnou. I ono vzniklo v době ledové, když ledovec vyhloubil v horách jámu.' },
+      { nadpis: 'Lipno', bod: [14.17, 48.64], zoom: 11, pitch: 45, bearing: 0, wiki: 'Vodní nádrž Lipno', reka: 'Vltava', text: 'Lipno je největší přehradní nádrž v Česku – říká se mu Jihočeské moře. V létě se tu koupe a jezdí na lodích, v zimě se po zamrzlé hladině bruslí.' },
+    ],
+  },
+  {
+    id: 'beskydy', nazev: 'Beskydy a Valašsko', ikona: '🐑', vrstvy: ['teren'], popis: 'Pustevny, Radhošť a Radegast, Lysá hora, valašská dědina v Rožnově, Štramberk a Hukvaldy.',
+    kroky: [
+      { nadpis: 'Pustevny', bod: [18.2673, 49.4893], zoom: 14, pitch: 60, bearing: 240, wiki: 'Pustevny', text: 'Na Pustevnách stojí dřevěné chaty ve valašském stylu, které navrhl architekt Dušan Jurkovič. Odsud vede hřebenovka na Radhošť.' },
+      { nadpis: 'Radhošť', bod: [18.2189, 49.4925], zoom: 13.5, pitch: 60, bearing: 90, wiki: 'Radhošť', text: 'Na Radhošti (1 129 m) stojí dřevěná kaple. Podle pověsti tu staří Slované uctívali boha Radegasta – jeho socha stojí na hřebeni u cesty.' },
+      { nadpis: 'Lysá hora', bod: [18.4475, 49.5458], zoom: 13, pitch: 60, bearing: 180, wiki: 'Lysá hora', text: 'Lysá hora (1 323 m) je nejvyšší hora Moravskoslezských Beskyd a jedno z nejdeštivějších míst Česka – spadne tu za rok nejvíc vody.' },
+      { nadpis: 'Valašská dědina', bod: [18.1456, 49.4595], zoom: 15, wiki: 'Valašské muzeum v přírodě', text: 'V Rožnově pod Radhoštěm je muzeum v přírodě – celá valašská dědina s dřevěnými chalupami, kostelem a mlýnem. Uvidíš, jak se tu dřív žilo.' },
+      { nadpis: 'Štramberk', bod: [18.1172, 49.5864], zoom: 14.5, pitch: 55, bearing: 30, wiki: 'Štramberk', text: 'Nad Štramberkem stojí válcová věž Trúba. Pečou se tu Štramberské uši – sladké perníčky, které připomínají pověst o Tatarech.' },
+      { nadpis: 'Hukvaldy', bod: [18.2219, 49.6233], zoom: 14, pitch: 55, bearing: 0, wiki: 'Hukvaldy (hrad)', text: 'Pod zříceninou hradu Hukvaldy se narodil skladatel Leoš Janáček. V oboře je socha lišky Bystroušky z jeho opery.' },
+    ],
+  },
+  {
+    id: 'praha', nazev: 'Praha za jeden den', ikona: '🏙️', popis: 'Hrad, Zlatá ulička, Karlův most, orloj, Petřín, Vyšehrad, Národní muzeum a na závěr zoo.',
+    kroky: [
+      { nadpis: 'Pražský hrad', bod: [14.4005, 50.0909], zoom: 15.5, wiki: 'Pražský hrad', text: 'Pražský hrad je jeden z největších hradních areálů na světě. Je tu katedrála svatého Víta a sídlí tu prezident.' },
+      { nadpis: 'Zlatá ulička', bod: [14.4036, 50.092], zoom: 17, wiki: 'Zlatá ulička', text: 'Barevné domečky Zlaté uličky jsou tak malé, že se v nich dospělý skoro nevejde. Bydleli tu strážci hradu a řemeslníci.' },
+      { nadpis: 'Karlův most', bod: [14.4114, 50.0865], zoom: 16, wiki: 'Karlův most', reka: 'Vltava', text: 'Na Karlově mostě je 30 soch světců. Kdo si sáhne na desku u sochy svatého Jana Nepomuckého, se podle pověsti do Prahy zase vrátí.' },
+      { nadpis: 'Staroměstský orloj', bod: [14.4207, 50.087], zoom: 17, wiki: 'Staroměstský orloj', text: 'Orloj na Staroměstské radnici je přes 600 let starý. Každou celou hodinu se v okénkách ukážou apoštolové a kostlivec zazvoní zvonkem.' },
+      { nadpis: 'Petřín', bod: [14.3951, 50.0835], zoom: 16, wiki: 'Petřínská rozhledna', text: 'Petřínská rozhledna vypadá jako malá Eiffelova věž. Na vyhlídku nahoře vede 299 schodů.' },
+      { nadpis: 'Vyšehrad', bod: [14.4183, 50.0645], zoom: 16, wiki: 'Vyšehrad', text: 'Na skále nad Vltavou stojí Vyšehrad. Podle pověsti tu sídlila kněžna Libuše, která předpověděla slávu Prahy.' },
+      { nadpis: 'Národní muzeum', bod: [14.431, 50.0794], zoom: 16, wiki: 'Národní muzeum', text: 'Na horním konci Václavského náměstí stojí Národní muzeum – je v něm třeba obří kostra plejtváka.' },
+      { nadpis: 'Zoo Praha', bod: [14.4069, 50.1167], zoom: 15, wiki: 'Zoo Praha', text: 'A na závěr do zoo! Zoo Praha patří k nejlepším na světě – žijí tu gorily, sloni, žirafy i obří želvy.' },
     ],
   },
   {
@@ -887,7 +922,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=98eeca2a').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=6bca025e').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }
