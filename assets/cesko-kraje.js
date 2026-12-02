@@ -1,7 +1,7 @@
 // Kraje Česka: co v kraji najdeš (pohoří, řeky, přehrady a rybníky, národní parky a CHKO – předem spočítané
 // z dat glóbu podle toho, kudy vedou a kde leží, tools/build_kraje_obsah.py), nejvyšší hora každého kraje a otázky pro rychlé kvízy
 // „Kraj podle tvaru“, „Ve kterém kraji to je?“, „Hory Česka“ a „Která řeka teče městem?“.
-import { silueta } from './kviz.js?v=e5f71052';
+import { silueta } from './kviz.js?v=2af98429';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const cislo = new Intl.NumberFormat('cs-CZ');
