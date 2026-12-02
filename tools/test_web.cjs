@@ -2522,19 +2522,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => !document.querySelector('.vitr-platno'), null, { timeout: 5_000 });
 
     await objevuj('Srážkový radar');
-    await page.waitForFunction(() => window.globus.map.getLayer('radar-11'), null, { timeout: 30_000 });
+    await page.waitForFunction(() => window.globus.map.getLayer('radar-6'), null, { timeout: 30_000 });
     const radar = await page.evaluate(async () => {
       const m = window.globus.map;
       const ids = m.getStyle().layers.map((l) => l.id);
-      const v = { vrstev: ids.filter((id) => id.startsWith('radar-')).length, posledni: m.getPaintProperty('radar-11', 'raster-opacity'), podNazvy: ids.indexOf('radar-0') < ids.indexOf('staty-popisky-1'),
+      const zapnute = () => ids.filter((id) => id.startsWith('radar-') && m.getLayoutProperty(id, 'visibility') !== 'none').length;
+      const v = { vrstev: ids.filter((id) => id.startsWith('radar-')).length, zapnute: zapnute(), posledni: m.getPaintProperty('radar-6', 'raster-opacity'), podNazvy: ids.indexOf('radar-0') < ids.indexOf('staty-popisky-1'),
         zdroj: /Zdroj: RainViewer/.test(document.getElementById('legenda-mapy').textContent) };
       const tl = [...document.querySelectorAll('#legenda-mapy button')].find((b) => /Přehrát/.test(b.textContent));
       tl.click();
       await new Promise((ok) => setTimeout(ok, 900));
-      v.prehrava = /⏵/.test(tl.textContent) && m.getPaintProperty('radar-11', 'raster-opacity') === 0;
+      v.prehrava = /⏵/.test(tl.textContent) && m.getPaintProperty('radar-6', 'raster-opacity') === 0;
+      v.zapnutePriPrehravani = zapnute();
       return v;
     });
-    ocekavej(radar.vrstev === 12 && radar.posledni > 0 && radar.podNazvy && radar.prehrava && radar.zdroj, `radar: 12 snímků pod názvy, přehrávání, zdroj (${JSON.stringify(radar)})`);
+    ocekavej(radar.vrstev === 7 && radar.zapnute === 1 && radar.zapnutePriPrehravani <= 2 && radar.posledni > 0 && radar.podNazvy && radar.prehrava && radar.zdroj,
+      `radar: 7 snímků pod názvy, stahuje se jen ukázaný a další, přehrávání, zdroj (${JSON.stringify(radar)})`);
     await vypniZLegendy('Srážky');
     await page.waitForFunction(() => !window.globus.map.getStyle().layers.some((l) => l.id.startsWith('radar-')), null, { timeout: 5_000 });
 

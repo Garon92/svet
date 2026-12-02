@@ -52,7 +52,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat). Co znamenají barvy a kroužky
   zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout).
 - **🌬️ Vítr teď, 🌧️ srážkový radar a ✈️ letový provoz:** tisíce čárek letí po větru nad celou Zemí (Open-Meteo, obnova
-  po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední dvě hodiny (RainViewer). Letadla létají po
+  po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední hodina (RainViewer). Letadla létají po
   skutečných nejrušnějších trasách světa a z Prahy, ale jsou to **ukázková letadla** – živá data letadel bez vlastního
   serveru použít nejde (služby to z webové stránky nepovolují), a karta letadla to říká.
 - **🐾 Stěhování zvířat a 💧 Pusť kapku:** čáp bílý, rybák dlouhoocasý, keporkak, motýl monarcha, sob karibu a pakoně
