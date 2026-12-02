@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=679e2ba1';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=679e2ba1';
-import { oslava, zvuk } from './efekty.js?v=679e2ba1';
+import { h, listovaniPrstem } from './dom.js?v=5589a1bf';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=5589a1bf';
+import { oslava, zvuk } from './efekty.js?v=5589a1bf';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -461,6 +461,27 @@ export const LEKCE = [
     ],
   },
   {
+    id: 'rostliny-pasy', ikona: '🌴', nazev: 'Rostliny a podnebné pásy', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: 'Pásy kolem Země', pohled: { center: [0, 20], zoom: 1.6 }, text: 'Země má podnebné pásy: u rovníku je teplo celý rok, směrem k pólům je chladněji. Podle toho tu rostou jiné rostliny.' },
+      { nadpis: 'Tropický deštný prales', pohled: { center: [-62, -4], zoom: 3.4 }, text: 'U rovníku je teplo a prší skoro každý den. Rostou tu obrovské stromy, liány a orchideje – nejvíc rostlin a zvířat na Zemi. Největší je Amazonský prales.' },
+      { nadpis: 'Savana', pohled: { center: [34.8, -2.3], zoom: 4.5 }, text: 'Kde se střídá období dešťů a sucha, je savana – tráva a jednotlivé stromy, třeba baobab nebo akácie. Žijí tu žirafy, sloni a lvi.' },
+      { nadpis: 'Poušť', pohled: { center: [12, 23], zoom: 3.4 }, text: 'V poušti skoro neprší. Rostliny šetří vodou: v amerických pouštích kaktusy, na Sahaře rostou datlovníky v oázách.' },
+      { nadpis: 'Středomoří', pohled: { center: [14, 40], zoom: 4 }, text: 'U Středozemního moře jsou horká suchá léta a mírné deštivé zimy. Rostou tu olivovníky, citroníky a vinná réva.' },
+      { nadpis: 'Mírný pás – Česko', pohled: { center: [15.3, 49.8], zoom: 5.5 }, text: 'V Česku jsou čtyři roční období. Rostou tu listnaté lesy (buky, duby) i jehličnaté (smrky, borovice) – listnatým stromům na podzim opadá listí.' },
+      { nadpis: 'Tajga', pohled: { center: [100, 60], zoom: 3 }, text: 'Na severu Ruska a Kanady je tajga – obrovské jehličnaté lesy. Zima je tu dlouhá a mrazivá.' },
+      { nadpis: 'Tundra a ledové pustiny', pohled: { center: [-40, 72], zoom: 2.8 }, text: 'Ještě dál na sever je tundra bez stromů – jen mechy, lišejníky a nízké keříky. Grónsko a Antarktidu pokrývá led.' },
+    ],
+    otazky: [
+      ['Kde roste nejvíc rostlin a žije nejvíc zvířat?', 'v tropickém deštném pralese', 'v poušti', 'v tundře', 'v tajze'],
+      ['Co roste v tajze?', 'jehličnaté stromy', 'palmy', 'kaktusy', 'olivovníky'],
+      ['Kde rostou olivovníky?', 'u Středozemního moře', 'v tundře', 'v tajze', 'v Grónsku'],
+      ['Proč jsou u rovníku pralesy?', 'je tam teplo a hodně prší', 'je tam celý rok zima', 'skoro tam neprší', 'je tam pořád tma'],
+      ['Kolik ročních období je v Česku?', 'čtyři', 'dvě', 'jedno', 'šest'],
+      ['Co roste v tundře?', 'mechy a lišejníky', 'obří stromy', 'banánovníky', 'kaktusy'],
+    ],
+  },
+  {
     id: 'evropa', ikona: '🏰', nazev: 'Evropa', trida: '5.–6. třída',
     zastavky: [
       { nadpis: 'Evropa', pohled: { center: [15, 52], zoom: 2.6 }, text: 'Evropa je druhý nejmenší světadíl, ale žije v ní hodně lidí. Na východě ji od Asie odděluje pohoří Ural.' },
@@ -915,7 +936,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=679e2ba1'), import('./rodice-zaklad.js?v=679e2ba1')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=5589a1bf'), import('./rodice-zaklad.js?v=5589a1bf')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
