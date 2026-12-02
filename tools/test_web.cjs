@@ -3877,6 +3877,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const p3po = await page.evaluate(() => ({ sipky: !!document.getElementById('posun-sipky'), dvojklik: window.globus.map.doubleClickZoom.isEnabled() }));
       ocekavej(p3.tridy === 5 && p3.posun && !p3.dvojklik && !p3.otaceni && !p3po.sipky && p3po.dvojklik, `přístupnost 3 (${JSON.stringify({ ...p3, po: p3po })})`);
 
+      // Po slabikách i v rychlém kvízu (otázka se rozdělí, tlačítka možností ne).
+      await prepni19('po slabikách');
+      const slabikyKviz = await page.evaluate(async () => {
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        m.hrajSadu('Test slabik', [{ q: 'Jak se jmenuje hlavní město?', a: 'Praha', moznosti: ['Praha', 'Brno'] }]);
+        await new Promise((ok) => setTimeout(ok, 400));
+        const r = { otazka: document.querySelector('#kvizy3 .kvizy3-otazka')?.textContent || '', moznost: document.querySelector('#kvizy3 .kviz-moznost')?.textContent || '' };
+        document.getElementById('kvizy3')?.close();
+        return r;
+      });
+      await prepni19('po slabikách');
+      ocekavej(/jme·nu·je/.test(slabikyKviz.otazka) && !/·/.test(slabikyKviz.moznost), `po slabikách i v kvízu (${JSON.stringify(slabikyKviz)})`);
       // Hledání: čtečka oznámí počet výsledků (až po chvilce bez psaní).
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
       await page.focus('#hledat');
