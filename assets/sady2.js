@@ -418,4 +418,24 @@ export const SADY2 = {
       ['Anthropos', [16.5782, 49.1878], '🦣', 'Pavilon o pravěku – mamut v životní velikosti a jak žili pravěcí lovci.', 'Anthropos', 'Brno · pravěk'],
     ],
   },
+  // ---- H044: panovníci Česka – od Velké Moravy po prvního prezidenta, u každého místo, které s ním souvisí
+  panovnici: {
+    nazev: 'Panovníci Česka – kde žili a co po nich zůstalo', ikona: '🤴', barva: '#e8b04a', nadtitul: 'Dějiny Česka',
+    body: [
+      ['Velká Morava – Mikulčice', [17.0868, 48.8041], '📜', 'Jedno z hlavních hradišť Velké Moravy. Za knížete Rostislava přišli roku 863 na Velkou Moravu bratři Konstantin a Metoděj a přinesli slovanské písmo – hlaholici.', 'Rostislav', 'Mikulčice · kníže Rostislav, 846–870'],
+      ['Bořivoj I. – Levý Hradec', [14.3736, 50.1692], '⛪', 'První kníže z rodu Přemyslovců, o kterém víme z písemných zpráv. Na hradišti nad Vltavou dal postavit první křesťanský kostel v Čechách – kostel svatého Klimenta.', 'Bořivoj I.', 'Levý Hradec · kníže, 9. století'],
+      ['Svatá Ludmila – Tetín', [14.1059, 49.9497], '👵', 'Manželka knížete Bořivoje a babička svatého Václava. Roku 921 na Tetíně zahynula. Je to první česká světice.', 'Svatá Ludmila', 'Tetín · kněžna, † 921'],
+      ['Svatý Václav – Stará Boleslav', [14.6672, 50.1894], '🛡️', 'Kníže, kterého vychovávala babička Ludmila. Roku 935 tu zahynul – podle legendy ho přepadli lidé jeho bratra Boleslava. Je patronem Česka a 28. září slavíme Den české státnosti.', 'Svatý Václav', 'Stará Boleslav · kníže, † 935'],
+      ['Vratislav II. – Vyšehrad', [14.4176, 50.0644], '👑', 'První český král – královský titul získal roku 1085. Sídlil na Vyšehradě, na skále nad Vltavou, ke které se váže i pověst o kněžně Libuši.', 'Vratislav II.', 'Vyšehrad · první král, 1085–1092'],
+      ['Přemysl Otakar II. – České Budějovice', [14.4747, 48.9747], '🏙️', '„Král železný a zlatý“ – jeho země sahaly od Krkonoš až k Jadranskému moři. Zakládal nová města, třeba roku 1265 České Budějovice s velkým čtvercovým náměstím.', 'Přemysl Otakar II.', 'České Budějovice · král, 1253–1278'],
+      ['Václav II. – Kutná Hora', [15.2686, 49.9483], '🪙', 'Za tohoto krále se v Kutné Hoře naplno rozjela těžba stříbra. Od roku 1300 se tu ve Vlašském dvoře razily pražské groše – stříbrné mince, kterými se platilo po celé střední Evropě.', 'Václav II.', 'Kutná Hora · král, 1278–1305'],
+      ['Jan Lucemburský – Kresčak', [1.8878, 50.2564], '⚔️', 'Slepý král, který padl roku 1346 v bitvě u Kresčaku ve Francii. Podle pověsti řekl: „Toho bohdá nebude, aby český král z boje utíkal.“', 'Jan Lucemburský', 'Kresčak (Francie) · král, 1310–1346'],
+      ['Karel IV. – Karlštejn', [14.1879, 49.9396], '🏰', 'Český král a římský císař. Kolem roku 1348 založil hrad Karlštejn, kde se schovávaly korunovační klenoty. V Praze založil univerzitu a začal stavět Karlův most.', 'Karel IV.', 'Karlštejn · král a císař, 1346–1378'],
+      ['Jiří z Poděbrad – Poděbrady', [15.1194, 50.1419], '🕊️', 'Jediný český král, který nepocházel z panovnického rodu – zvolila ho šlechta. Navrhl, aby evropští panovníci uzavřeli mír a řešili spory společně – je to jeden z předchůdců dnešní Evropské unie. Podle tradice se narodil na poděbradském hradě.', 'Jiří z Poděbrad', 'Poděbrady · král, 1458–1471'],
+      ['Rudolf II. – Pražský hrad', [14.399, 50.091], '🔭', 'Císař, který si za svůj domov vybral Prahu. Sbíral obrazy, hodiny i podivuhodné věci a na dvůr si pozval hvězdáře Tychona Brahe a Johannese Keplera.', 'Rudolf II.', 'Pražský hrad · císař, 1576–1611'],
+      ['Marie Terezie – Schönbrunn', [16.3123, 48.1848], '🏫', 'Jediná žena, která vládla na českém trůně. Zavedla povinnou školní docházku (1774) – od té doby chodí do školy všechny děti. Léta trávila na zámku Schönbrunn ve Vídni.', 'Marie Terezie', 'Vídeň · královna, 1740–1780'],
+      ['Josef II. – Terezín', [14.1506, 50.5111], '⭐', 'Syn Marie Terezie. Roku 1780 založil pevnost Terezín a pojmenoval ji po své mamince. Zrušil nevolnictví, a proto mu lidé říkali „selský panovník“.', 'Josef II.', 'Terezín · císař, 1780–1790'],
+      ['T. G. Masaryk – Hodonín', [17.1324, 48.849], '🎩', 'Po králích přišli prezidenti. Tomáš Garrigue Masaryk se narodil roku 1850 v Hodoníně v rodině kočího a v roce 1918 se stal prvním prezidentem Československa.', 'Tomáš Garrigue Masaryk', 'Hodonín · první prezident, 1918–1935'],
+    ],
+  },
 };

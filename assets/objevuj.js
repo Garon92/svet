@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=cffe974e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=cffe974e';
+import { h } from './dom.js?v=4f41d4ac';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4f41d4ac';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -62,6 +62,7 @@ export const OBJEVUJ = [
       ['🛰️', 'Dřív a dnes', 'Satelit v roce 2000 a teď: vysychající jezera, mizející prales, nová města.', 'driveDnes'],
       ['💥', 'Slavné sopky a zemětřesení', 'Vesuv, Krakatoa, Tambora… co se kde stalo.', 'udalosti'],
       ['🐉', 'Pověsti a báje', 'Blaník, Golem, Krakonoš, Théseus a Mínotauros, trojský kůň…', 'povesti'],
+      ['🤴', 'Panovníci Česka', 'Svatý Václav, Karel IV., Marie Terezie i první prezident – kde žili a co po nich zůstalo?', 'panovnici'],
       ['💡', 'Vynálezy', 'Kde lidé vymysleli kolo, papír, žárovku – a kontaktní čočky.', 'vynalezy'],
     ],
   },
