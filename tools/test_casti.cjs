@@ -1,4 +1,4 @@
-// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/16 … 16/16 node tools/test_casti.cjs
+// Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/18 … 18/18 node tools/test_casti.cjs
 // Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, průvodce, podvržené
 // přehrávání zvuku) + svůj souvislý úsek kroků + závěr (žádné chyby v konzoli). Celý test zůstává jeden
 // soubor (CAST=1/1 nebo node tools/test_web.cjs spustí celý); tady se z něj jen vyříznou kroky.
@@ -12,14 +12,16 @@ const path = require('path');
 const CASTI = [
   ['načtení glóbu', 'rekordy podle tvaru'],
   ['rekordy podle tvaru', 'živá Země a stroj času'],
-  ['živá Země a stroj času', 'glóbus a mapy: vítr'],
+  ['živá Země a stroj času', 'ovládání:'],
+  ['ovládání:', 'glóbus a mapy: vítr'],
   ['glóbus a mapy: vítr', 'hry a kvízy: věk'],
   ['hry a kvízy: věk', 'učení a obsah:'],
   ['učení a obsah:', 'čtení a ovládání:'],
   ['čtení a ovládání:', 'glóbus a mapa 2:'],
   ['glóbus a mapa 2:', 'vesmír 2:'],
   ['vesmír 2:', 'třetí stovka E+F'],
-  ['třetí stovka E+F', 'třetí stovka A+B'],
+  ['třetí stovka E+F', 'třetí stovka C+D'],
+  ['třetí stovka C+D', 'třetí stovka A+B'],
   ['třetí stovka A+B', 'technika: každá dlaždice'],
   ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '1/4' }],
   ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '2/4' }],
