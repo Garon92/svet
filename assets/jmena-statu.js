@@ -164,3 +164,14 @@ export const PISMA = [
   ['bengálským písmem', 'নমস্কার', ['BGD']],
 ];
 export const pismoStatu = (id) => PISMA.find(([, , staty]) => staty.includes(id)) || null;
+
+// Světové řeky a státy, kterými tečou (D017 kvíz, G029 karta řeky).
+export const REKY_STATY = [
+  ['Dunaj', ['DEU', 'AUT', 'SVK', 'HUN', 'HRV', 'SRB', 'ROU', 'BGR', 'MDA', 'UKR']],
+  ['Rýn', ['CHE', 'LIE', 'AUT', 'DEU', 'FRA', 'NLD']],
+  ['Labe', ['CZE', 'DEU']], ['Odra', ['CZE', 'POL', 'DEU']], ['Visla', ['POL']], ['Volha', ['RUS']],
+  ['Seina', ['FRA']], ['Temže', ['GBR']], ['Pád', ['ITA']], ['Tajo', ['ESP', 'PRT']],
+  ['Nil', ['EGY', 'SDN', 'SDS', 'UGA', 'ETH']], ['Kongo', ['COD', 'COG']], ['Niger', ['GIN', 'MLI', 'NER', 'BEN', 'NGA']],
+  ['Zambezi', ['ZMB', 'AGO', 'NAM', 'BWA', 'ZWE', 'MOZ']], ['Amazonka', ['PER', 'COL', 'BRA']], ['Mississippi', ['USA']],
+  ['Jang-c’-ťiang', ['CHN']], ['Ganga', ['IND', 'BGD']], ['Mekong', ['CHN', 'MMR', 'LAO', 'THA', 'KHM', 'VNM']], ['Indus', ['CHN', 'IND', 'PAK']],
+];

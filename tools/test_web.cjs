@@ -4300,6 +4300,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(buch.je && /Japonsko/.test(buch.jmeno) && buch.pryc, `razítko buch (${JSON.stringify(buch)})`);
+      // Karta světové řeky: přes které státy teče (Dunaj – 10 států).
+      await page.evaluate(() => window.globus.ukazMistoKarta({ name: 'Dunaj', vrstva: 'reka', wiki: 'Dunaj' }, [19, 47.5]));
+      await cekejNa(page, 'státy na Dunaji v kartě řeky', () => /Dunaj teče přes 10 států: Německo/.test(document.querySelector('#info:not([hidden]) .reka-staty')?.textContent || ''), null, 15_000);
       // Slavná osobnost v kartě Rakouska.
       await page.evaluate(() => window.globus.ukazStat('AUT'));
       await cekejNa(page, 'slavná osobnost v kartě', () => /Slavná osobnost\s*⭐ Wolfgang Amadeus Mozart/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
