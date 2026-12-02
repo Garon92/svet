@@ -1,10 +1,10 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=0491a017';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=0491a017';
-import { vzdalenost } from './mereni.js?v=0491a017';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=0491a017';
-import { oslava, zvuk } from './efekty.js?v=0491a017';
+import { h } from './dom.js?v=90618115';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=90618115';
+import { vzdalenost } from './mereni.js?v=90618115';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=90618115';
+import { oslava, zvuk } from './efekty.js?v=90618115';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -173,6 +173,7 @@ export class Hry {
     ['💰', 'Tajný poklad týdne', 'Hledej poklad schovaný na glóbu – teplo, nebo zima?', 'poklad', 6, 10],
     ['🏆', 'Rodinný turnaj', 'Žebříček týdne z rodinného kvízu.', 'turnaj', 6, 10],
     ['🎲', 'Překvap mě kvízem', 'Náhodný rychlý kvíz – nejdřív ty, které jsi ještě nehrál/a.', 'nahodnyKviz', 6, 5],
+    ['📅', 'Kvíz týdne', 'Každé pondělí nová sada otázek – stejná pro celou rodinu.', 'kvizTydne', 6, 5],
     ['🎈', 'Hádej stát (balónky)', 'Hádej písmena – za chybu praskne balónek.', 'sibenice', 7, 5],
     ['🕵️', 'Kdo jsem?', 'Hádej stát podle nápověd – čím dřív, tím víc bodů.', 'kdoJsem', 7, 5],
     ['📅', 'Seřaď události', 'Seřaď čtyři události od nejstarší po nejnovější.', 'seradUdalosti', 8, 5],
@@ -289,7 +290,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=0491a017')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=90618115')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -467,7 +468,7 @@ export class Hry {
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
         : this.dvojice(n.druh, n.oblast, 12);
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=0491a017');
+    const m = await import('./rodice-nastroje.js?v=90618115');
     const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
@@ -476,7 +477,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=0491a017');
+    const m = await import('./rodice-nastroje.js?v=90618115');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);

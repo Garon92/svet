@@ -2,13 +2,13 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0491a017';
-import { POZDRAVY } from './pozdravy.js?v=0491a017';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0491a017';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0491a017';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=0491a017';
-import { oslava, zvuk } from './efekty.js?v=0491a017';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=0491a017';
+import { h } from './dom.js?v=90618115';
+import { POZDRAVY } from './pozdravy.js?v=90618115';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=90618115';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=90618115';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=90618115';
+import { oslava, zvuk } from './efekty.js?v=90618115';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=90618115';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -123,7 +123,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=0491a017').then((m) => {
+        import('./skola.js?v=90618115').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -435,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0491a017').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=90618115').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -1756,14 +1756,103 @@ export function doporucKviz(krome) {
   return jine.sort((a, b) => String(hrane[a]).localeCompare(String(hrane[b])))[0] || null;
 }
 
+// api.tyden: kvíz týdne (D072) – otázky ze semínka týdne a výsledek do tabulky týdne; api.tabulka() ji znovu ukáže.
 export function otevriRychlyKviz(klic, d, api = {}) {
-  const [nazev, gen] = RYCHLE_KVIZY[klic];
+  const [nazevKvizu, gen] = RYCHLE_KVIZY[klic];
+  const t = api.tyden;
+  const nazev = t ? `📅 Kvíz týdne: ${nazevKvizu}` : nazevKvizu;
   try { localStorage.setItem(KLIC_HRANE, JSON.stringify({ ...hraneKvizy(), [klic]: new Date().toISOString().slice(0, 10) })); } catch { /* plné úložiště – doporučení jen nebude přesné */ }
   const doporuc = () => { const k = api.spustJiny && doporucKviz(klic); return k ? [k, RYCHLE_KVIZY[k][0]] : null; };
+  const konec = (b, z) => {
+    if (t) {
+      const v = zapisKvizTydne(t, b, z);
+      okno?.querySelector('.nastroj-obsah')?.append(
+        h('p', { class: 'kviz-tydne-vysledek' }, v.pokusy === 1 ? `📅 Zapsáno do kvízu týdne: ${v.body} z ${v.z}.`
+          : v.rekord ? `🏆 Lepší než minule! Nejlepší výsledek týdne: ${v.body} z ${v.z}.` : `📅 Nejlepší výsledek týdne zůstává ${v.body} z ${v.z}.`),
+        api.tabulka ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-tydne-tabulka-tl', onclick: () => api.tabulka() }, '🏆 Tabulka týdne')) : null);
+    }
+    api.onKonec?.(klic, b, z);
+  };
   const spust = () => {
-    const otazky = gen(d);
+    const otazky = t ? sadaSeSeminkem(gen, d, `kviz-tydne:${t.tyden}`) : gen(d);
     if (window.globus) window.globus.posledniRychlaSada = { klic, otazky };
-    hrajSadu(nazev, otazky, { onOdpoved: api.onOdpoved, onKonec: (b, z) => api.onKonec?.(klic, b, z), znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
+    hrajSadu(nazev, otazky, { onOdpoved: api.onOdpoved, onKonec: konec, znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
   };
   spust();
+}
+
+// ------------------------------------------------------------------ kvíz týdne (D072, D071)
+// Každé pondělí nová sada: kvíz se vybírá podle pořadí týdne (40 týdnů se neopakuje) a otázky se míchají „náhodou
+// ze semínka týdne“, takže jsou celý týden stejné pro celou rodinu. Nejlepší výsledek si pamatuje každý profil
+// (globus-kviz-tydne) a tabulka týdne je porovná. Bez kvízů závislých na čase nebo na domově (hodiny, den a noc,
+// obce kolem domova, letadlo) – ty by se během týdne nebo mezi dětmi lišily.
+const KVIZY_TYDNE = ['meny', 'svetadily', 'hory', 'pravdaLez', 'sousede', 'vicNezCesko', 'more', 'krajTvar', 'symboly', 'pozdravy',
+  'podobneVlajky', 'horyCeska', 'pohadky', 'obyvatele', 'pouste', 'rekyMest', 'jmena', 'ceskaMista', 'mladeStaty', 'sport',
+  'objevitele', 'tradice', 'rekyStaty', 'vyznam', 'zajimavosti', 'dinosauri', 'pisma', 'polokoule', 'povrchy', 'horyPohori',
+  'dalnice', 'drive', 'sousedeCeska', 'pridavna', 'proc', 'spz', 'krajKde', 'jizda', 'teplo', 'rise'];
+const KLIC_TYDNE = 'globus-kviz-tydne';
+const DEN_MS = 86400000;
+const EPOCHA_TYDNU = Date.UTC(2024, 0, 1); // pondělí
+export function kvizTydne(d = new Date()) {
+  // Den jako UTC půlnoc místního data – přechod na letní čas posun nerozbije.
+  const den = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const pondeli = den - ((new Date(den).getUTCDay() + 6) % 7) * DEN_MS;
+  const poradi = Math.round((pondeli - EPOCHA_TYDNU) / (7 * DEN_MS));
+  const klic = KVIZY_TYDNE[((poradi % KVIZY_TYDNE.length) + KVIZY_TYDNE.length) % KVIZY_TYDNE.length];
+  const kratce = (ms) => { const x = new Date(ms); return `${x.getUTCDate()}. ${x.getUTCMonth() + 1}.`; };
+  return { klic, nazev: RYCHLE_KVIZY[klic][0], tyden: new Date(pondeli).toISOString().slice(0, 10), rozsah: `${kratce(pondeli)} – ${kratce(pondeli + 6 * DEN_MS)}` };
+}
+// Náhoda ze semínka (FNV-1a + mulberry32, stejně jako denní tipy). Generátory otázek míchají přes Math.random –
+// po dobu jednoho (synchronního) volání ho nahradí posloupnost ze semínka, takže stejné semínko = stejné otázky.
+function nahodaZeSeminka(text) {
+  let s = 2166136261;
+  for (const z of text) s = Math.imul(s ^ z.charCodeAt(0), 16777619) >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = s;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function sadaSeSeminkem(gen, d, seminko) {
+  const puvodni = Math.random;
+  Math.random = nahodaZeSeminka(seminko);
+  try { return gen(d); } finally { Math.random = puvodni; }
+}
+const ctiTyden = (text) => { try { return JSON.parse(text || 'null'); } catch { return null; } };
+const mujTyden = () => { try { return ctiTyden(localStorage.getItem(KLIC_TYDNE)); } catch { return null; } };
+/** Zapíše výsledek kvízu týdne: platí nejlepší z pokusů. Vrátí { body (nejlepší), z, pokusy, rekord }. */
+export function zapisKvizTydne(t, body, z) {
+  const s = mujTyden();
+  const stejny = s?.tyden === t.tyden;
+  const novy = { tyden: t.tyden, klic: t.klic, body: stejny ? Math.max(s.body || 0, body) : body, z, pokusy: (stejny ? s.pokusy || 0 : 0) + 1 };
+  try { localStorage.setItem(KLIC_TYDNE, JSON.stringify(novy)); } catch { /* plné úložiště */ }
+  return { ...novy, rekord: !stejny || body > (s.body || 0) };
+}
+/** Tabulka týdne v rodině (D071): profily na tomhle zařízení seřazené podle nejlepšího výsledku tohoto týdne. */
+export function tabulkaTydne(t, { profily, aktivni, ctiBalik }) {
+  return profily.map((p) => {
+    const s = p.id === aktivni ? mujTyden() : ctiTyden(ctiBalik(p.id)?.[KLIC_TYDNE]);
+    const hral = s?.tyden === t.tyden;
+    return { p, body: hral ? s.body : null, z: hral ? s.z : null, pokusy: hral ? s.pokusy || 1 : 0 };
+  }).sort((a, b) => (b.body ?? -1) - (a.body ?? -1));
+}
+const pokusu = (n) => (n === 1 ? '1 pokus' : n >= 2 && n <= 4 ? `${n} pokusy` : `${n} pokusů`);
+/** Úvod kvízu týdne: co se hraje, můj nejlepší výsledek, tabulka rodiny a tlačítko Hrát. api: { rodina?, hraj(t) } */
+export function otevriKvizTydne(api = {}) {
+  ++generace;
+  const t = kvizTydne();
+  const radky = api.rodina ? tabulkaTydne(t, api.rodina) : [];
+  const ulozeny = mujTyden();
+  const muj = ulozeny?.tyden === t.tyden ? ulozeny : null;
+  obrazovka('📅 Kvíz týdne',
+    h('p', { class: 'kviz-tydne-nazev' }, h('strong', {}, t.nazev), h('small', {}, ` · týden ${t.rozsah}`)),
+    h('p', {}, 'Každé pondělí nová sada. Celý týden jsou otázky stejné pro celou rodinu – kdo jich zodpoví nejvíc?'),
+    muj ? h('p', { class: 'kviz-tydne-muj' }, `⭐ Tvůj nejlepší výsledek: ${muj.body} z ${muj.z} (${pokusu(muj.pokusy || 1)})`) : null,
+    radky.length > 1 ? h('ol', { class: 'rodinna-tabulka kviz-tydne-tabulka' }, ...radky.map((r, i) => h('li', {},
+      h('span', { class: 'rodina-poradi' }, r.body == null ? '·' : ['🥇', '🥈', '🥉'][i] || `${i + 1}.`),
+      h('strong', {}, `${r.p.ikona || '🙂'} ${r.p.jmeno || 'Profil'}`), h('span', {}, r.body == null ? ' · tento týden ještě nehrál/a' : ` · ${r.body} z ${r.z}`)))) : null,
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start kviz-tydne-hraj', onclick: () => api.hraj?.(t) }, muj ? '↺ Zkusit znovu' : '▶ Hrát kvíz týdne')));
+  return t;
 }

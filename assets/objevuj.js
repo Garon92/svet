@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=0491a017';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0491a017';
+import { h } from './dom.js?v=90618115';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=90618115';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -209,6 +209,7 @@ export const OBJEVUJ = [
   {
     barva: '#fcc419', nazev: '⚡ Rychlé kvízy a hry', polozky: [
       ['🎲', 'Překvap mě kvízem', 'Náhodný rychlý kvíz – nejdřív ty, které jsi ještě nehrál/a.', 'nahodnyKviz'],
+      ['📅', 'Kvíz týdne', 'Každé pondělí nová sada – celý týden stejné otázky pro celou rodinu. Kdo zodpoví nejvíc?', 'kvizTydne'],
       ['💰', 'Kvíz: měny světa', 'Jakými penězi se kde platí?', 'rychly_meny'],
       ['⛰️', 'Kvíz: nejvyšší hory', 'Která hora je nejvyšší v Itálii nebo v Japonsku?', 'rychly_hory'],
       ['🕐', 'Kvíz: kolik je tam hodin?', 'Když je u nás ráno, v Japonsku je večer.', 'rychly_hodiny'],

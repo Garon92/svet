@@ -5551,6 +5551,41 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
       });
       ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
+      // Kvíz týdne (D072, D071): od pondělí do neděle stejný kvíz i otázky, v pondělí nový; platí nejlepší pokus
+      // a tabulka týdne seřadí profily rodiny.
+      const tyden = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const po = m.kvizTydne(new Date(2026, 10, 30, 8));
+        const ne = m.kvizTydne(new Date(2026, 11, 6, 22));
+        const dalsi = m.kvizTydne(new Date(2026, 11, 7, 8));
+        const r = { po: `${po.tyden} ${po.klic} ${po.rozsah}`, stejny: po.tyden === ne.tyden && po.klic === ne.klic, novy: dalsi.tyden === '2026-12-07' && dalsi.klic !== po.klic };
+        const puvodni = localStorage.getItem('globus-kviz-tydne');
+        localStorage.removeItem('globus-kviz-tydne');
+        const prvniOtazka = async () => {
+          for (const d of document.querySelectorAll('dialog[open]')) d.close();
+          window.globus.akce.kvizTydne();
+          for (let i = 0; i < 100 && !document.querySelector('#kvizy3[open] .kviz-tydne-hraj'); i += 1) await cekej(100);
+          r.uvod = document.querySelector('#kvizy3 .nastroj-obsah')?.textContent || '';
+          document.querySelector('#kvizy3 .kviz-tydne-hraj')?.click();
+          for (let i = 0; i < 100 && !document.querySelector('#kvizy3[open] .kviz-moznost'); i += 1) await cekej(100);
+          return `${document.getElementById('kvizy3-nadpis')?.textContent} | ${document.querySelector('#kvizy3 .kvizy3-otazka')?.textContent} | ${[...document.querySelectorAll('#kvizy3 .kviz-moznost')].map((b) => b.dataset.moznost).join(',')}`;
+        };
+        r.a = await prvniOtazka();
+        r.b = await prvniOtazka();
+        const t = m.kvizTydne();
+        r.zapis = [m.zapisKvizTydne(t, 6, 10), m.zapisKvizTydne(t, 8, 10), m.zapisKvizTydne(t, 7, 10)].map((x) => `${x.rekord}/${x.body}/${x.pokusy}`).join(',');
+        const balik = { 'globus-kviz-tydne': JSON.stringify({ tyden: t.tyden, klic: t.klic, body: 9, z: 10, pokusy: 1 }) };
+        r.tabulka = m.tabulkaTydne(t, { profily: [{ id: 'p1', jmeno: 'Dítě 1' }, { id: 'p2', jmeno: 'Dítě 2' }, { id: 'p3', jmeno: 'Dítě 3' }], aktivni: 'p1', ctiBalik: (id) => (id === 'p2' ? balik : null) })
+          .map((x) => `${x.p.id}:${x.body}`).join(',');
+        if (puvodni === null) localStorage.removeItem('globus-kviz-tydne'); else localStorage.setItem('globus-kviz-tydne', puvodni);
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return r;
+      });
+      ocekavej(/^2026-11-30 \w+ 30\. 11\. – 6\. 12\.$/.test(tyden.po) && tyden.stejny && tyden.novy && /pondělí/.test(tyden.uvod)
+        && /^📅 Kvíz týdne: .+ \| .+ \| .+,.+/.test(tyden.a) && tyden.a === tyden.b
+        && tyden.zapis === 'true/6/1,true/8/2,false/8/3' && tyden.tabulka === 'p2:9,p1:8,p3:null', `kvíz týdne (${JSON.stringify(tyden)})`);
       // Hledání hlasem: z dětské věty zbude jen hledané slovo.
       const diktat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
