@@ -706,11 +706,11 @@ testu je i **kontrola dat**: svátky podle měsíčního kalendáře musí mít 
 platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující státy. `tools/verze.py` zároveň
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Testy běží na GitHubu v **kontejneru Playwright** (prohlížeče i systémové knihovny jsou v něm hotové) a test v Chromiu je
-**rozdělený na 15 částí souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/15`…`15/15`): každá část si načte
+**rozdělený na 16 částí souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/16`…`16/16`): každá část si načte
 glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic Objevuj se dělí na čtvrtiny
 (`DLAZDICE=1/4` … `4/4`). Balíček webu se staví souběžně v samostatném jobu. Novější push zruší rozběhnutou kontrolu
 starší verze; nasazení se nepřeruší. Celý test jde dál spustit najednou (`node tools/test_web.cjs`) nebo po částech
-(`CAST=7/15 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
+(`CAST=7/16 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
 ukazuje u každé části tabulku časů kroků (nejpomalejší nahoře) a část, která neprojde, přiloží snímek obrazovky.
 Pro lokální vyzkoušení stačí `python3 -m http.server` v kořeni repozitáře a otevřít http://localhost:8000.
 
