@@ -2562,7 +2562,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const a = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
         const d = new Date();
         const den = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        a[den] = { ...(a[den] || {}), otazky: (a[den]?.otazky || 0) + 5, spravne: (a[den]?.spravne || 0) + 4 };
+        a[den] = { ...(a[den] || {}), otazky: (a[den]?.otazky || 0) + 5, spravne: (a[den]?.spravne || 0) + 4, noveStaty: [...(a[den]?.noveStaty || []), 'FRA', 'ITA'] };
         localStorage.setItem('globus-aktivita', JSON.stringify(a));
       });
       // Pas → Pro rodiče.
@@ -2573,7 +2573,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
       await cekejNa(page, 'Pro rodiče: sekce nástrojů', () => document.querySelectorAll('#pas .rodice-sekce').length >= 6, null, 15_000);
       const prehled = await page.evaluate(() => ({ graf: document.querySelectorAll('#pas .tyden-sloupec').length, text: document.querySelector('#pas .tyden-cisla')?.textContent }));
-      ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text), `týdenní přehled (${JSON.stringify(prehled)})`);
+      ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text) && /Francie/.test(prehled.text) && /Itálie/.test(prehled.text), `týdenní přehled i s novými státy (${JSON.stringify(prehled)})`);
 
       // Skrytá témata: zemětřesení zmizí z Objevuj; projektor.
       await page.evaluate(() => [...document.querySelectorAll('#pas .rodice-sekce label')].find((l) => /Zemětřesení, sopky/.test(l.textContent)).querySelector('input').click());

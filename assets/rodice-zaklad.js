@@ -116,6 +116,13 @@ export function zapisAktivitu(co, n = 1) {
   zapis(KLIC_AKTIVITA, a);
 }
 export const aktivita = () => cti(KLIC_AKTIVITA, {});
+// Nové razítko v pasu: který stát přibyl (pro „Co se naučil/a tento týden“ v přehledu pro rodiče).
+export function zapisNovyStat(id) {
+  const a = cti(KLIC_AKTIVITA, {});
+  const den = (a[dnesKlic()] ||= {});
+  den.noveStaty = [...(den.noveStaty || []).filter((x) => x !== id), id].slice(-60);
+  zapis(KLIC_AKTIVITA, a);
+}
 
 // ------------------------------------------------------------------ přestávka
 const KLIC_PRESTAVKA = 'globus-prestavka';

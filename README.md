@@ -251,7 +251,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   má svou akci.
 - **Pro rodiče 2:** 🎯 cíle na týden (státy, otázky, lekce, minuty), 🎁 odměna za odznaky (ukáže se i v pasu), 💡 co dál
   procvičit podle chyb a nejoblíbenější činnosti, ✍️ vlastní otázky do kvízu (i odkazem `?otazky=`), 🖨️ test k tisku s klíčem,
-  📊 odkaz s pokrokem bez jména (`?prehled=`), 🌙 hodiny, kdy se dá glóbus používat (mimo ně „Glóbus odpočívá“, odemkne PIN),
+  📊 odkaz s pokrokem bez jména (`?prehled=`), 📅 v přehledu týdne i **které státy dítě nově objevilo**, 🌙 hodiny, kdy se dá glóbus používat (mimo ně „Glóbus odpočívá“, odemkne PIN),
   💾 záloha všeho do souboru a obnovení, 🇨🇿 start rovnou na Česku a skrytí her („jen učení“).
 - **Přístupnost** (v Nastavení): vysoký kontrast, lepší čitelnost (mezery), bez animací (okamžité přelety, glóbus se netočí),
   velká tlačítka na mapě, světlé panely a barvy pro barvoslepé; **klávesové zkratky** (O, K, V, H, M, P, D), odkaz

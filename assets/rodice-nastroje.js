@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=f7f8307d';
-import { mluv } from './hlas.js?v=f7f8307d';
+import { h } from './dom.js?v=7729cd35';
+import { mluv } from './hlas.js?v=7729cd35';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=f7f8307d';
+} from './rodice-zaklad.js?v=7729cd35';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -119,7 +119,14 @@ export function sekceProjektor() {
 }
 
 // ------------------------------------------------------------------ týdenní přehled
-export function sekceTyden() {
+// Které státy za týden přibyly v pasu (jména, nejvýš 12) – „co se dítě naučilo“.
+function noveStaty(dny, info) {
+  const id = [...new Set(dny.flatMap((d) => d.noveStaty || []))].filter((x) => info[x]);
+  if (!id.length) return null;
+  const jmena = id.slice(0, 12).map((x) => info[x].name);
+  return h('small', { class: 'tyden-nove' }, ` – ${jmena.join(', ')}${id.length > 12 ? ` a ${id.length - 12} dalších` : ''}`);
+}
+export function sekceTyden(info = {}) {
   const a = aktivita();
   const dny = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
   const hodnoty = dny.map((d) => a[dnesKlic(d)] || {});
@@ -136,7 +143,7 @@ export function sekceTyden() {
     h('ul', { class: 'tyden-cisla' },
       h('li', {}, `⏱️ Na glóbu: ${soucet('minuty')} minut`),
       h('li', {}, `🎯 Otázek v kvízech: ${otazky}${otazky ? `, správně ${Math.round((spravne / otazky) * 100)} %` : ''}`),
-      h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`),
+      h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'));
 }
