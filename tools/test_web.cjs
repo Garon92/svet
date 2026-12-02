@@ -1427,6 +1427,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(async () => { const d = await window.globus.map.getSource('zoo').getData(); const f = d.features.find((x) => x.properties.n === 'Zoo Praha'); window.globus.ukazZoo(f.properties, f.geometry.coordinates); });
       await cekejNa(page, 'karta zoo', () => /Zoo Praha/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
         && !!document.querySelector('#info .zoo-web') && !!document.querySelector('#info .odkaz-vylet'), null, 15_000);
+      // Přiblížení při otevřené kartě: bod se posune mimo kartu (na širší obrazovce doprava, na užší nahoru).
+      const posun = await page.evaluate(async () => {
+        const m = window.globus.map;
+        const bod = [14.4069, 50.1167]; // Zoo Praha
+        window.globus.priletNaBod(bod, 9);
+        await new Promise((ok) => { if (!m.isMoving()) setTimeout(ok, 50); m.once('moveend', ok); });
+        await new Promise((ok) => setTimeout(ok, 300));
+        const p = m.project(bod);
+        const c = m.getContainer();
+        return { dx: Math.round(p.x - c.clientWidth / 2), dy: Math.round(p.y - c.clientHeight / 2), siroke: window.innerWidth > 900 };
+      });
+      ocekavej(posun.siroke ? posun.dx > 80 : posun.dy < -40, `přiblížení mimo otevřenou kartu (${JSON.stringify(posun)})`);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); if (document.getElementById('vrstva-zoo').checked) document.getElementById('vrstva-zoo').click(); });
       // Malé státy: kroužek kolem Lichtenštejnska jde trefit a otevře kartu státu (ne hlavního města Vaduz).
       await page.evaluate(() => window.globus.map.jumpTo({ center: [9.56, 47.11], zoom: 4.5 }));
