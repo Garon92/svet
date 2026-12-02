@@ -760,6 +760,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     krok('přenos pasu a deníku');
     await klikni(page, '#pas-tlacitko');
     await page.waitForSelector('dialog#pas[open] .pas-denik', { timeout: 30_000 });
+    // Tisk deníku: HTML se zapsanými místy (samotný tisk se v testu nespouští).
+    const tiskDeniku = await page.evaluate(() => {
+      const d = window.globus.denik;
+      const puvodni = JSON.stringify(d.mista);
+      d.mista.push({ id: 'test-tisk', n: 'Sněžka <test>', bod: [15.74, 50.74], druh: 'byl', pozn: 'výlet s tátou', datum: '2026-07-01' });
+      const html = d.htmlTisku();
+      d.mista = JSON.parse(puvodni);
+      return { snezka: html.includes('Sněžka &lt;test&gt;'), pozn: html.includes('výlet s tátou'), nadpis: html.includes('Tady jsem byl/a') };
+    });
+    ocekavej(Object.values(tiskDeniku).every(Boolean), `tisk deníku (${JSON.stringify(tiskDeniku)})`);
     await klikni(page, '#pas .pas-prenos button');
     await page.waitForSelector('#pas .prenos-qr svg', { timeout: 30_000 });
     odkazPasu = await page.inputValue('#pas .kviz-odkaz');

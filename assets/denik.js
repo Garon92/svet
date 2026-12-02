@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=d006cb84';
+import { h } from './dom.js?v=775d365b';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -76,6 +76,37 @@ export class Denik {
     return el;
   }
 
+  // Tisk deníku (E091): zapsaná místa podle druhu, s poznámkou a datem – na papír A4 (nic se nikam neposílá).
+  htmlTisku() {
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const datum = (d) => (d ? new Date(d).toLocaleDateString('cs-CZ') : '');
+    const SKUPINY = [['byl', '✓ Tady jsem byl/a'], ['domov', '🏠 Domov'], ['rodina', '👵 Rodina a kamarádi'], ['oblibene', '❤️ Oblíbená místa'], ['chci', '⭐ Sem se chci podívat']];
+    const telo = SKUPINY.map(([druh, nadpis]) => {
+      const m = this.mista.filter((x) => (IKONA_DRUHU[x.druh] ? x.druh : 'chci') === druh).sort((a, b) => (a.datum || '').localeCompare(b.datum || ''));
+      return m.length ? `<h2>${nadpis} <small>(${m.length})</small></h2><ul>${m.map((x) => `<li><b>${esc(x.n)}</b>${x.pozn ? ` – ${esc(x.pozn)}` : ''} <span class="d">${datum(x.datum)}</span></li>`).join('')}</ul>` : '';
+    }).join('');
+    return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Můj deník cestovatele</title><style>
+@page{size:A4;margin:14mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}h1{font-size:26px;margin:0 0 5mm}
+h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin:0;padding-left:6mm}li{margin:1.5mm 0;font-size:14px;break-inside:avoid}
+.d{color:#777;font-size:12px}.pata{margin-top:8mm;font-size:11px;color:#777}</style></head><body><h1>📔 Můj deník cestovatele</h1>${telo || '<p>Deník je zatím prázdný.</p>'}
+<p class="pata">Glóbus – atlas světa česky · vytištěno ${datum(new Date().toISOString())}</p></body></html>`;
+  }
+
+  tiskni() {
+    const ram = document.createElement('iframe');
+    ram.className = 'tisk-ramec';
+    ram.setAttribute('aria-hidden', 'true');
+    ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+    document.body.append(ram);
+    ram.contentDocument.open();
+    ram.contentDocument.write(this.htmlTisku());
+    ram.contentDocument.close();
+    setTimeout(() => {
+      try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+      setTimeout(() => ram.remove(), 60_000);
+    }, 600);
+  }
+
   // Seznam do pasu.
   seznam({ onMisto, onPridat }) {
     const byl = this.mista.filter((m) => m.druh === 'byl').length;
@@ -87,7 +118,9 @@ export class Denik {
           m.pozn ? h('small', {}, ` – ${m.pozn}`) : null,
           h('small', { class: 'denik-datum' }, ` ${new Date(m.datum).toLocaleDateString('cs-CZ')}`))))
         : h('p', { class: 'poznamka' }, 'Zatím prázdný. V kartě státu nebo místa klikni na „✓ Byl/a jsem tu“ nebo „⭐ Chci se tam podívat“.'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPridat }, '📍 Přidat místo kliknutím do mapy'));
+      h('div', { class: 'stitky' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPridat }, '📍 Přidat místo kliknutím do mapy'),
+        this.mista.length ? h('button', { type: 'button', class: 'tlacitko-sekundarni denik-tisk', onclick: () => this.tiskni() }, '🖨️ Vytisknout deník') : null));
   }
 }
 
