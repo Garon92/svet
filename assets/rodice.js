@@ -1,6 +1,6 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=354d31c4';
-import { TEMATA, doOdkazu } from './kviz.js?v=354d31c4';
+import { h } from './dom.js?v=bf30ac26';
+import { TEMATA, doOdkazu } from './kviz.js?v=bf30ac26';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];

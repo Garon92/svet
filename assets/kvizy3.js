@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=354d31c4';
-import { mluv, sHlasem } from './hlas.js?v=354d31c4';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=354d31c4';
-import { STARA_JMENA } from './jmena-statu.js?v=354d31c4';
-import { oslava, zvuk } from './efekty.js?v=354d31c4';
+import { h } from './dom.js?v=bf30ac26';
+import { mluv, sHlasem } from './hlas.js?v=bf30ac26';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=bf30ac26';
+import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=bf30ac26';
+import { oslava, zvuk } from './efekty.js?v=bf30ac26';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -388,6 +388,7 @@ export const RYCHLE_KVIZY = {
   pohadky: ['📖 Odkud je pohádka?', (d) => otazkyPohadky(d.info)],
   slavniCesi: ['🎓 Slavní Češi', (d) => otazkySlavniCesi(d.osobnosti)],
   jmena: ['🏷️ Jak se dřív jmenovaly?', (d) => otazkyStaraJmena(d.info)],
+  vyznam: ['🔤 Co znamená jméno státu?', (d) => otazkyVyznamJmen(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -652,6 +653,16 @@ export function otazkyStaraJmena(info, n = 10) {
         moznosti: zamichej([stare, ...zamichej(stara.filter((x) => x !== stare)).slice(0, 3)]),
       };
   });
+}
+
+// ------------------------------------------------------------------ Co znamená jméno státu? (G099): Island = ledová země…
+export function otazkyVyznamJmen(info, n = 10) {
+  const vse = Object.entries(VYZNAM_JMEN).filter(([id]) => info[id]);
+  const kratce = vse.map(([, x]) => x[0]);
+  return zamichej(vse).slice(0, n).map(([id, [kratke, proc]]) => ({
+    q: `🔤 Co znamená jméno státu ${info[id].name}?`, a: kratke, stat: info[id], vysvetleni: proc,
+    moznosti: zamichej([kratke, ...zamichej(kratce.filter((x) => x !== kratke)).slice(0, 3)]),
+  }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
