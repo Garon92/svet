@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=bc3f4718';
+export const VERZE_DAT = '?v=05f191ff';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.6, "data": 11.9, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -745,7 +745,11 @@ export function vytvorStyl() {
     })),
     {
       id: 'mesta-body', type: 'circle', source: 'mesta', minzoom: 4, filter: ['==', ['get', 'typ'], 'mesto'], layout: vis(false),
-      paint: { 'circle-radius': zoomSize(4, 2.5, 9, 4.5), 'circle-color': '#ffffff', 'circle-stroke-color': '#1f2937', 'circle-stroke-width': 1 },
+      // Velikost tečky podle počtu obyvatel (I012): odmocnina, ať velkoměsta nepřekryjí okolí (150 tisíc → malá, 19 milionů → velká).
+      paint: {
+        'circle-radius': zoomSize(4, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'pop'], 150000]], 390, 2.2, 4400, 6.5], 9, ['interpolate', ['linear'], ['sqrt', ['coalesce', ['get', 'pop'], 150000]], 390, 4, 4400, 11]),
+        'circle-color': '#ffffff', 'circle-stroke-color': '#1f2937', 'circle-stroke-width': 1,
+      },
     },
     {
       id: 'mesta-popisky', type: 'symbol', source: 'mesta', minzoom: 4, filter: ['==', ['get', 'typ'], 'mesto'], layout: {

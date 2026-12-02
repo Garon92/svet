@@ -1284,6 +1284,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
 
     krok('kontrola dat (svátky, lekce, výpravy, jídla, jazyky, satelit, vlajky)');
+    ocekavej(await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('mesta-body', 'circle-radius')).includes('"pop"')),
+      'tečky velkých měst podle počtu obyvatel');
     // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
     {
       const zdroj = fs.readFileSync('assets/app.js', 'utf8');
