@@ -1,11 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=9e4021c5';
-import { mluv } from './hlas.js?v=9e4021c5';
-import { oslava, zvuk } from './efekty.js?v=9e4021c5';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=9e4021c5';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=9e4021c5';
+import { h } from './dom.js?v=ed43fbbc';
+import { mluv } from './hlas.js?v=ed43fbbc';
+import { oslava, zvuk } from './efekty.js?v=ed43fbbc';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=ed43fbbc';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=ed43fbbc';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -190,7 +190,8 @@ export function radekOdmeny(pocetOdznaku) {
 }
 
 // ------------------------------------------------------------------ doporučení podle chyb a oblíbené činnosti
-export function sekceDoporuceni({ temata, hraj, nazvy = {} }) {
+// dlazdice: [klíč, název, ikona, pro předškoláky] z Objevuj; spust(klíč) otevře dlaždici (J004).
+export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false }) {
   const chyby = cti('globus-kviz-chyby', {});
   const souhrn = Object.entries(chyby).map(([t, d]) => [t, Object.values(d).reduce((s, x) => s + x, 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const a = aktivita();
@@ -200,7 +201,21 @@ export function sekceDoporuceni({ temata, hraj, nazvy = {} }) {
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💡 Co dál procvičit'),
     souhrn.length ? h('ul', { class: 'tyden-cisla' }, ...souhrn.map(([t, n]) => h('li', {}, `${temata[t]?.nazev || t}: ${n}× chyba `,
       h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit')))) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
-    oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null);
+    oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null,
+    tipyNevyzkousene(dlazdice, akce, spust, pro5az7));
+}
+// Ještě nevyzkoušené (J004): tři náhodné dlaždice Objevuj, které dítě ještě neotevřelo – nejmenším jen ty pro malé.
+function tipyNevyzkousene(dlazdice, akce, spust, pro5az7) {
+  if (!spust) return null;
+  const vhodne = dlazdice.filter(([k, , , proMale]) => !akce[k] && (!pro5az7 || proMale));
+  for (let i = vhodne.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [vhodne[i], vhodne[j]] = [vhodne[j], vhodne[i]];
+  }
+  const tipy = vhodne.slice(0, 3);
+  if (!tipy.length) return null;
+  return h('p', { class: 'poznamka rodice-tipy' }, '🆕 Ještě nevyzkoušené – zkuste spolu: ',
+    ...tipy.flatMap(([k, nazev, ikona], i) => [i ? ', ' : null, h('button', { type: 'button', class: 'odkaz-tlacitko rodice-tip', 'data-klic': k, onclick: () => spust(k) }, `${ikona} ${nazev}`)]));
 }
 
 // ------------------------------------------------------------------ začínat na Česku

@@ -4502,6 +4502,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       }, vyberPred);
       ocekavej(procvic.otevreny && procvic.tema === 'vlajky' && procvic.vyber === 'chyby' && !procvic.pas, `doporučení: procvičit chyby (${JSON.stringify(procvic)})`);
+      // Ještě nevyzkoušené (J004): tři tipy z Objevuj, klepnutí zavře pas a dlaždici spustí.
+      await otevriRodice14();
+      const tipy = await page.evaluate(async () => {
+        const t = [...document.querySelectorAll('#pas .rodice-tip')];
+        const r = { pocet: t.length, klice: t.map((b) => b.dataset.klic) };
+        // Akci dlaždice podvrhnout – tip může být cokoli (vesmír, výprava…) a test má pokračovat dál.
+        const k = t[0]?.dataset.klic;
+        const puvodni = window.globus.akce[k];
+        window.globus.akce[k] = () => { r.spusteno = k; };
+        t[0]?.click();
+        window.globus.akce[k] = puvodni;
+        r.pas = document.getElementById('pas').open;
+        return r;
+      });
+      ocekavej(tipy.pocet === 3 && new Set(tipy.klice).size === 3 && tipy.spusteno === tipy.klice[0] && !tipy.pas, `doporučení: tři nevyzkoušené tipy (${JSON.stringify(tipy)})`);
 
       // Odkaz s pokrokem (bez jména) a test k tisku s klíčem.
       await otevriRodice14();
