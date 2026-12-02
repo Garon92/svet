@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=75f322b1';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=75f322b1';
+import { h } from './dom.js?v=6951c0be';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6951c0be';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -163,7 +163,7 @@ export const OBJEVUJ = [
       ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
       ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra – a kdo v nich žije a co tam roste.', 'krajiny'],
       ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde svítí nejvíc, tam žije nejvíc lidí.', 'svetVNoci'],
-      ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
+      ['🦁', 'Zvířata světa', 'Kde žije lev, klokan, ptakopysk nebo narval – 80 zvířat na mapě.', 'zvirata'],
       ['🐼', 'Ohrožená zvířata', 'Proč jsou ohrožená a jak jim pomoct.', 'ohrozena'],
       ['🎵', 'Hudební nástroje světa', 'Didgeridoo, sitár, djembe… klepni a poslouchej.', 'nastroje'],
       ['🏛️', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],

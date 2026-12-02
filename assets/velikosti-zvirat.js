@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=75f322b1';
+import { h } from './dom.js?v=6951c0be';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -16,6 +16,38 @@ export const VELIKOSTI = {
   'Lenochod tříprstý': ['délka', 0.6], 'Lama krotká': ['výška k hlavě', 1.8], 'Ara arakanga': ['délka i s ocasem', 0.9], 'Anakonda velká': ['délka', 6],
   'Želva sloní': ['délka krunýře', 1.3], 'Klokan rudý': ['výška vestoje', 1.6], 'Koala medvídkovitý': ['výška', 0.7], Kivi: ['výška', 0.4],
   'Žralok bílý': ['délka', 5], 'Kareta obecná': ['délka krunýře', 0.9],
+  // Další zvířata (G044)
+  'Liška obecná': ['délka i s ocasem', 1.1],
+  'Ježek západní': ['délka', 0.25],
+  'Orel skalní': ['rozpětí křídel', 2.1],
+  'Páv korunkatý': ['délka i s ocasními pery', 2.1],
+  'Pakůň žíhaný': ['výška v kohoutku', 1.4],
+  'Hyena skvrnitá': ['výška v kohoutku', 0.8],
+  'Pštros dvouprstý': ['výška', 2.5],
+  Kapybara: ['délka', 1.2],
+  'Puma americká': ['délka i s ocasem', 2.1],
+  'Ptakopysk podivný': ['délka i s ocasem', 0.5],
+  'Ďábel medvědovitý': ['délka i s ocasem', 0.9],
+  Okapi: ['výška v kohoutku', 1.6],
+  'Pelikán bílý': ['rozpětí křídel', 3],
+  'Sovice sněžní': ['rozpětí křídel', 1.4],
+  Narval: ['délka bez klu', 4.5],
+  'Vydra mořská': ['délka i s ocasem', 1.3],
+  'Panda červená': ['délka i s ocasem', 1],
+  Mandril: ['délka těla', 0.8],
+  Surikata: ['výška vestoje', 0.3],
+  'Pásovec devítipásý': ['délka i s ocasem', 0.8],
+  'Tukan obrovský': ['délka i se zobákem', 0.6],
+  'Chobotnice pobřežní': ['délka i s rameny', 1],
+  'Klaun očkatý': ['délka', 0.1],
+  'Kosatka dravá': ['délka', 7],
+  'Zubr evropský': ['výška v kohoutku', 1.9],
+  'Kamzík horský': ['výška v kohoutku', 0.8],
+  'Svišť horský': ['délka i s ocasem', 0.7],
+  'Tapír jihoamerický': ['délka', 2],
+  'Kondor andský': ['rozpětí křídel', 3],
+  'Ledňáček říční': ['délka', 0.17],
+  'Kůň Převalského': ['výška v kohoutku', 1.3],
 };
 // Co zvíře jí (G047) – stručně, pro děti.
 export const POTRAVA = {
@@ -37,6 +69,38 @@ export const POTRAVA = {
   'Ara arakanga': 'semena, ořechy a ovoce – zobák rozlouskne i tvrdou skořápku', 'Anakonda velká': 'kapybary, ptáky a ryby – škrtí je',
   'Želva sloní': 'trávu, listí i kaktusy', 'Klokan rudý': 'trávu', 'Koala medvídkovitý': 'listy eukalyptu', Kivi: 'žížaly a hmyz – hledá je zobákem v zemi',
   'Žralok bílý': 'tuleně a ryby', 'Kareta obecná': 'medúzy, kraby a mlže',
+  // Další zvířata (G044)
+  'Liška obecná': 'hlavně myši – ale i ptáky, žáby, brouky a bobule',
+  'Ježek západní': 'brouky, žížaly, housenky a slimáky',
+  'Orel skalní': 'maso – zajíce, sviště a ptáky',
+  'Páv korunkatý': 'semena, hmyz a malé ještěrky – zvládne i malého hada',
+  'Pakůň žíhaný': 'trávu – za čerstvou trávou putuje se stádem stovky kilometrů',
+  'Hyena skvrnitá': 'maso – sama loví pakoně a zebry, ale sežere i zbytky po lvech',
+  'Pštros dvouprstý': 'rostliny, semena a hmyz – polyká i kamínky, které mu v žaludku drtí potravu',
+  Kapybara: 'trávu a vodní rostliny',
+  'Puma americká': 'maso – hlavně jeleny',
+  'Ptakopysk podivný': 'larvy hmyzu, krevetky a červy ze dna řek – loví se zavřenýma očima',
+  'Ďábel medvědovitý': 'maso – hlavně uhynulá zvířata, sežere je i s kostmi',
+  Okapi: 'listí a výhonky – trhá je tak dlouhým jazykem, že si jím olízne i uši',
+  'Pelikán bílý': 'ryby – nabírá je do vaku pod zobákem',
+  'Sovice sněžní': 'lumíky a jiné malé hlodavce',
+  Narval: 'ryby, krevety a olihně – polyká je vcelku',
+  'Vydra mořská': 'ježovky, mušle a kraby – rozbíjí je kamenem, který si položí na břicho',
+  'Panda červená': 'hlavně listy bambusu, ale i ovoce a žaludy',
+  Mandril: 'ovoce, semena, hmyz a malá zvířata – jídlo si schovává do lícních tašek',
+  Surikata: 'brouky, štíry i ještěrky – jed štírů jí moc neublíží',
+  'Pásovec devítipásý': 'mravence, termity a brouky – vyhrabává je silnými drápy',
+  'Tukan obrovský': 'ovoce – velkým zobákem dosáhne i na konec tenké větve',
+  'Chobotnice pobřežní': 'kraby, krevety a mušle – umí je otevřít',
+  'Klaun očkatý': 'drobný plankton a řasy',
+  'Kosatka dravá': 'ryby, tuleně i velryby – loví ve skupinách',
+  'Zubr evropský': 'trávu, listí, kůru a žaludy',
+  'Kamzík horský': 'trávu a byliny, v zimě i lišejníky a výhonky',
+  'Svišť horský': 'trávu a byliny – na zimu si vytloustne a půl roku prospí',
+  'Tapír jihoamerický': 'listí, ovoce a vodní rostliny – trhá je chobůtkem',
+  'Kondor andský': 'mršiny – hledá je, když krouží vysoko nad horami',
+  'Ledňáček říční': 'malé rybky – střemhlav pro ně skočí do vody',
+  'Kůň Převalského': 'trávu a byliny ve stepi',
 };
 const DITE = 1.2;
 const metru = (m) => `${String(m).replace('.', ',')} m`;

@@ -2,7 +2,8 @@
 """Hlasy zvířat z Wikimedia Commons (vlastnost P51 „zvuk“ na Wikidatech) → data/zvuky.json.
 Ke každé nahrávce i převedená verze MP3 (hraje všude, i na iPadu) a odkaz na stránku souboru s licencí.
 Zvířata z vrstvy Zvířata (data/zvirata.json) a navíc ručně vybraná známá zvířata (NAVIC, G045) – ta nejsou
-na mapě, a tak mají v datech i jméno pro děti („n“) a ikonu („i“). Nahrávka, jejíž MP3 neodpoví, se vynechá.
+na mapě, a tak mají v datech i jméno pro děti („n“) a ikonu („i“). Nahrávka, jejíž MP3 neodpoví, se vynechá
+(kontrolují se zvířata navíc a zvířata, která v datech ještě nebyla – třeba nově přidaná na mapu).
 Spuštění: python3 tools/build_zvuky.py
 """
 import hashlib
@@ -63,6 +64,8 @@ def mp3_hraje(url):
 
 def main():
     z = json.loads((ROOT / 'data' / 'zvirata.json').read_text())
+    cil = ROOT / 'data' / 'zvuky.json'
+    drive = json.loads(cil.read_text()) if cil.exists() else {}
     tituly = sorted({f['properties']['wiki'] for f in z['features'] if f['properties'].get('wiki')} | set(NAVIC))
     qid = {}
     for i in range(0, len(tituly), 50):
@@ -83,13 +86,13 @@ def main():
         if not tvrzeni:
             continue
         z1 = commons(tvrzeni[0]['mainsnak']['datavalue']['value'])
+        if (titul in NAVIC or titul not in drive) and not mp3_hraje(z1['mp3']):
+            print('  nehraje:', titul, z1['mp3'])
+            continue
         if titul in NAVIC:
-            if not mp3_hraje(z1['mp3']):
-                print('  nehraje:', titul, z1['mp3'])
-                continue
             z1['n'], z1['i'] = NAVIC[titul]
         zvuky[titul] = z1
-    (ROOT / 'data' / 'zvuky.json').write_text(json.dumps(zvuky, ensure_ascii=False, indent=1))
+    cil.write_text(json.dumps(zvuky, ensure_ascii=False, indent=1))
     print(len(zvuky), 'zvířat s nahrávkou:', ', '.join(zvuky))
 
 
