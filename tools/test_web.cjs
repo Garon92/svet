@@ -3967,6 +3967,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => { for (const b of document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')) if (/Muzea pro děti|Jeskyně a rozhledny|Rozhledny Česka|ZOO/i.test(b.getAttribute('aria-label'))) b.click(); });
       ocekavej(vikend.dnu >= 1 && /prší/.test(vikend.den) && /pršet/.test(vikend.nadpisy[0] || '') && vikend.tipu === 6 && /\d km/.test(vikend.prvni)
         && ['muzeaDeti', 'vylety'].includes(vikend.sada) && vikend.zavreno, `kam o víkendu (${JSON.stringify(vikend).slice(0, 400)})`);
+      // Dobrodružství kolem světa (E073): odkazy vedou na existující místa; vždy první volba → po 7 krocích domů, 6 míst.
+      const pribeh = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/pribeh.js?v=${v}`);
+        await window.globus.akce.pribeh();
+        const r = { chyby: m.kontrolaPribehu(), start: /Praha – začátek cesty/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), voleb: document.querySelectorAll('#info .pribeh-volba').length };
+        let kroku = 0;
+        for (; kroku < 12 && document.querySelector('#info .pribeh-volba'); kroku += 1) document.querySelector('#info .pribeh-volba').click();
+        r.kroku = kroku;
+        r.konec = document.querySelector('#info:not([hidden]) h2')?.textContent || '';
+        r.mist = document.querySelector('#info .pribeh-pocet')?.textContent || '';
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return r;
+      });
+      ocekavej(!pribeh.chyby.length && pribeh.start && pribeh.voleb === 2 && pribeh.kroku === 7 && /Zpátky v Praze/.test(pribeh.konec) && /6 míst/.test(pribeh.mist),
+        `dobrodružství kolem světa (${JSON.stringify(pribeh)})`);
       // Karta státu: od domova a východ a západ Slunce.
       const domovId = await page.evaluate(() => { window.globus.denik.pridej({ n: 'Test – domov', bod: [16.6, 49.2], druh: 'domov' }); return window.globus.denik.mista.find((m) => m.n === 'Test – domov').id; });
       await page.evaluate(() => window.globus.ukazStat('FRA'));

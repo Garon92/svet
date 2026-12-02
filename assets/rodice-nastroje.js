@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=e9b13afb';
-import { h } from './dom.js?v=e9b13afb';
-import { TEMATA } from './kviz.js?v=e9b13afb';
-import { mluv } from './hlas.js?v=e9b13afb';
+import { smazVsechnyFotky } from './denik.js?v=b4408865';
+import { h } from './dom.js?v=b4408865';
+import { TEMATA } from './kviz.js?v=b4408865';
+import { mluv } from './hlas.js?v=b4408865';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=e9b13afb';
+} from './rodice-zaklad.js?v=b4408865';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -273,7 +273,7 @@ export function sekceTyden(info = {}) {
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=e9b13afb').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=b4408865').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)

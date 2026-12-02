@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e9b13afb';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e9b13afb';
+import { h } from './dom.js?v=b4408865';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b4408865';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -222,6 +222,7 @@ export const OBJEVUJ = [
       ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
       ['🏝️', 'Obrysy řek, ostrovů, hor a poloostrovů', 'Poznáš Nil, Island, Alpy nebo Skandinávii podle tvaru?', 'kvizObrysy'],
       ['🧳', 'Hra na cestovatele', 'Z Prahy do Tokia vlakem, lodí a letadlem – a vejdi se do rozpočtu.', 'cestovatel'],
+      ['🧭', 'Dobrodružství kolem světa', 'Vybírej, kam poletíš dál – pyramidy, polární záře, klokani, lední medvědi…', 'pribeh'],
       ['🚀', 'Přistaň s raketou', 'Přistaň jemně na Měsíci, Marsu nebo Zemi.', 'raketa'],
       ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jednom tabletu – kdo dřív klepne správně.', 'duel'],
       ['📲', 'Souboj o mapu na dvou iPadech', 'Každý na svém tabletu, spojení kódem – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
