@@ -4767,6 +4767,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { hned, behem, po: stav() };
       });
       ocekavej(nacitam.hned !== '⏳ Načítám…' && nacitam.behem === '⏳ Načítám…' && nacitam.po === '', `hláška Načítám u pomalé akce (${JSON.stringify(nacitam)})`);
+      // Když se glóbus nespustí (A064): app.js se nestáhne → po 25 s hláška s tlačítkem „Zkusit znovu“, ne bílá obrazovka.
+      {
+        const k2 = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 800, height: 600 } });
+        const p2 = await k2.newPage();
+        await p2.route('**/assets/app.js*', (r) => r.abort());
+        await p2.clock.install();
+        await p2.goto(`${ADRESA}/`, { waitUntil: 'domcontentloaded' });
+        await p2.clock.fastForward(26_000);
+        const nespusteno = await p2.evaluate(() => ({ hlaska: /nespustil/.test(document.getElementById('nespusteno')?.textContent || ''), tlacitko: !!document.querySelector('#nespusteno button') }));
+        await k2.close();
+        ocekavej(nespusteno.hlaska && nespusteno.tlacitko, `hláška, když se glóbus nespustí (${JSON.stringify(nespusteno)})`);
+      }
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
