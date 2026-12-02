@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=c9a2958a';
-import { mluv, tlacitkoCti } from './hlas.js?v=c9a2958a';
+import { h } from './dom.js?v=5d272fe3';
+import { mluv, tlacitkoCti } from './hlas.js?v=5d272fe3';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);

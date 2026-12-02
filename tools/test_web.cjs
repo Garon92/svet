@@ -887,6 +887,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return { vyska, sirka: [c.width, c.height, c.classList.contains('na-vysku')] };
     });
     ocekavej(strana.vyska.join() === '496,702,true' && strana.sirka.join() === '702,496,false', `tisk: A4 na výšku i na šířku (${JSON.stringify(strana)})`);
+    // Mapa Evropy s názvy (J038): předvolba přepne popisky na názvy států (a jde zase přepnout).
+    const tiskEvropy = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      document.getElementById('tisk-dialog')?.close?.();
+      window.globus.tisk.dialog.close();
+      window.globus.akce.tiskEvropy();
+      for (let i = 0; i < 60 && !window.globus.tisk.dialog.open; i += 1) await cekej(100);
+      await cekej(300);
+      const r = { otevreno: window.globus.tisk.dialog.open, popisky: document.querySelector('#tisk-volby input[name="tisk-popisky"]:checked')?.value,
+        stred: window.globus.map.getCenter().toArray().map((x) => Math.round(x)) };
+      document.querySelector('#tisk-volby input[name="tisk-popisky"][value="cisla"]').click();
+      // Náhled se po změně překreslí – další test (černobíle) počítá barevné body, tak počkat, až bude hotový.
+      for (let i = 0; i < 50 && /Připravuji/.test(document.getElementById('tisk-stav').textContent); i += 1) await cekej(100);
+      await cekej(1200);
+      return r;
+    });
+    ocekavej(tiskEvropy.otevreno && tiskEvropy.popisky === 'nazvy' && Math.abs(tiskEvropy.stred[0] - 15) <= 3 && Math.abs(tiskEvropy.stred[1] - 53) <= 3,
+      `tisk: mapa Evropy s názvy (${JSON.stringify(tiskEvropy)})`);
     // Černobíle: v náhledu nezůstane žádný barevný bod (moře i řeky jsou šedé).
     const barvy = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6139,7 +6157,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
         'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci',
         // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
-        'dinoExpedice', 'zare']);
+        'dinoExpedice', 'zare', 'tiskEvropy']);
       const dlazdice = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const { OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);
