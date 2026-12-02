@@ -2,15 +2,16 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0223a751';
-import { POZDRAVY } from './pozdravy.js?v=0223a751';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=0223a751';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=0223a751';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0223a751';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0223a751';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=0223a751';
-import { oslava, zvuk } from './efekty.js?v=0223a751';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=0223a751';
+import { h } from './dom.js?v=bf6702ff';
+import { POZDRAVY } from './pozdravy.js?v=bf6702ff';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=bf6702ff';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=bf6702ff';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=bf6702ff';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=bf6702ff';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=bf6702ff';
+import { oslava, zvuk } from './efekty.js?v=bf6702ff';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=bf6702ff';
+import { vek } from './vek.js?v=bf6702ff';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -108,6 +109,14 @@ export function nahlasOtazku(kviz, o) {
 const POVZBUZENI = ['Nevadí, chyby nás učí!', 'To nic, příště to dáš!', 'Skoro! Zkus tu další.', 'I velcí cestovatelé bloudí.', 'Hlavu vzhůru, jedeme dál!'];
 const POCHVALY_RADA = ['Tři správně za sebou – jsi jako kompas!', 'Ty to umíš! Série pokračuje.', 'Paráda, letíš jako já!'];
 const nahodnaVeta = (pole) => pole[Math.floor(Math.random() * pole.length)];
+// Obtížnost podle věku (D067) jako v hlavním kvízu: 5–7 let tři možnosti, předškoláci dvě. Správná zůstane vždy
+// a pořadí možností se nemění (jen se vynechají poslední špatné).
+export function moznostiProVek(o) {
+  const max = document.body.classList.contains('predskolak') ? 2 : vek() === '5-7' ? 3 : 0;
+  if (!max || o.moznosti.length <= max) return o.moznosti;
+  const spatne = o.moznosti.filter((m) => m !== o.a).slice(0, max - 1);
+  return o.moznosti.filter((m) => m === o.a || spatne.includes(m));
+}
 
 export function hrajSadu(nazev, otazky, api = {}) {
   const g = ++generace;
@@ -126,7 +135,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=0223a751').then((m) => {
+        import('./skola.js?v=bf6702ff').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -145,7 +154,8 @@ export function hrajSadu(nazev, otazky, api = {}) {
     // o.presne: na velikosti písmen záleží (pravopis) – ani režim VELKÁ PÍSMENA je nemění.
     // Obrázkové možnosti (C014): o.vlajky = { možnost: iso2 } – místo textu vlajka (kvíz pro nečtenáře, bez 🔊 – prozradilo by odpověď).
     const tlacitkoMoznosti = (m, obsah) => (o.vlajky ? obsah : sHlasem(obsah, o.jazyk ? { text: String(m), jazyk: o.jazyk } : String(m)));
-    const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}${o.vlajky ? ' kviz-moznosti-vlajky' : ''}` }, ...o.moznosti.map((m, mi) => tlacitkoMoznosti(m, h('button', {
+    const nabidka = moznostiProVek(o);
+    const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}${o.vlajky ? ' kviz-moznosti-vlajky' : ''}` }, ...nabidka.map((m, mi) => tlacitkoMoznosti(m, h('button', {
       type: 'button', class: `kviz-moznost${o.vlajky ? ' kviz-moznost-vlajka' : ''}`, 'data-moznost': String(m), 'aria-label': o.vlajky ? `Vlajka číslo ${mi + 1}` : null,
       lang: o.jazyk ? o.jazyk.split('-')[0] : null, onclick: (e) => {
         const ok = m === o.a;
@@ -184,7 +194,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       mikrofon.textContent = '🎤 Poslouchám…';
       r.onresult = (e) => {
         const prepisy = Array.from(e.results[e.results.length - 1] || [], (x) => x.transcript);
-        const shoda = najdiMoznost(prepisy, o.moznosti.map(String));
+        const shoda = najdiMoznost(prepisy, nabidka.map(String));
         const b = shoda != null && [...moznosti.querySelectorAll('.kviz-moznost')].find((x) => x.dataset.moznost === shoda);
         if (b) b.click();
         else zprava.textContent = `🎤 Slyšel jsem „${prepisy[0] || '…'}“ – to mezi možnostmi není. Zkus to znovu, nebo klepni.`;
@@ -438,7 +448,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0223a751').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=bf6702ff').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

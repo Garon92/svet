@@ -5628,6 +5628,25 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
       });
       ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
+      // Rychlé kvízy podle věku (D067): 8–10 let čtyři možnosti, 5–7 let tři, předškoláci dvě – správná vždy zůstane.
+      const proVek = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const o = { q: 'Test', a: 'B', moznosti: ['A', 'B', 'C', 'D'] };
+        const puvodni = localStorage.getItem('globus-vek');
+        const r = {};
+        localStorage.setItem('globus-vek', '8-10');
+        r.stredni = m.moznostiProVek(o).join('');
+        localStorage.setItem('globus-vek', '5-7');
+        r.mladsi = m.moznostiProVek(o).join('');
+        document.body.classList.add('predskolak');
+        r.predskolak = m.moznostiProVek(o).join('');
+        r.posledni = m.moznostiProVek({ q: 'Test', a: 'D', moznosti: ['A', 'B', 'C', 'D'] }).join('');
+        document.body.classList.remove('predskolak');
+        if (puvodni === null) localStorage.removeItem('globus-vek'); else localStorage.setItem('globus-vek', puvodni);
+        return r;
+      });
+      ocekavej(proVek.stredni === 'ABCD' && proVek.mladsi === 'ABC' && proVek.predskolak === 'AB' && proVek.posledni === 'AD', `rychlé kvízy podle věku (${JSON.stringify(proVek)})`);
       // Kvíz týdne (D072, D071): od pondělí do neděle stejný kvíz i otázky, v pondělí nový; platí nejlepší pokus
       // a tabulka týdne seřadí profily rodiny.
       const tyden = await page.evaluate(async () => {
