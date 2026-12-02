@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=db455681';
-import { mluv, tlacitkoCti } from './hlas.js?v=db455681';
+import { h } from './dom.js?v=df66f3c2';
+import { mluv, tlacitkoCti } from './hlas.js?v=df66f3c2';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -158,6 +158,24 @@ export function otevriSouhvezdiObdobi() {
   const ted = obdobiTed();
   okno('souhvezdi-obdobi', '✨ Co je na obloze v kterém období', 'Během roku se obloha mění – v zimě vidíme jiné hvězdy než v létě.',
     ...OBDOBI_SOUHVEZDI.map(([k, nazev, text]) => h('article', { class: `deti-karta${k === ted ? ' teď' : ''}` }, h('h3', {}, nazev, k === ted ? h('small', {}, ' · právě teď') : null), h('p', {}, text))));
+}
+
+// ------------------------------------------------------------------ báje o souhvězdích (I078) – řecké příběhy pro děti
+// [ikona, souhvězdí, kdy je u nás vidět, příběh]
+export const BAJE_SOUHVEZDI = [
+  ['🐻', 'Velká medvědice', 'Celý rok – na jaře vysoko nad hlavou', 'Bohyně Héra ze žárlivosti proměnila krásnou Kallistó v medvědici. Když na ni jednou málem vystřelil její vlastní syn Arkas, bůh Zeus je oba vynesl na nebe – jako Velkou a Malou medvědici. Sedm nejjasnějších hvězd Velké medvědice tvoří Velký vůz.'],
+  ['🏹', 'Orion a Štír', 'Orion v zimě, Štír v létě', 'Lovec Orion se chlubil, že uloví každé zvíře na světě. Bohyně Země na něj proto poslala malého štíra, který ho bodl. Oba skončili na obloze, ale každý na opačné straně – když Štír vychází, Orion zapadá, a tak je nikdy neuvidíš spolu. U Orionových nohou běží jeho pes, Velký pes s jasným Siriem.'],
+  ['⛓️', 'Andromeda, Perseus a Kasiopeja', 'Na podzim', 'Královna Kasiopeja se chlubila, že její dcera Andromeda je krásnější než mořské víly. Rozzlobený bůh moří Poseidon poslal mořskou obludu a Andromedu připoutali ke skále. Na poslední chvíli přiletěl hrdina Perseus a obludu přemohl. Na podzimní obloze jsou všichni spolu – i s okřídleným koněm Pegasem.'],
+  ['🎵', 'Lyra', 'V létě vysoko nad hlavou', 'Lyra patřila hudebníkovi Orfeovi. Hrál na ni tak krásně, že ho poslouchala zvířata, stromy i kameny. Po jeho smrti dali bohové lyru na nebe. Nejjasnější hvězda Lyry se jmenuje Vega.'],
+  ['🦢', 'Labuť', 'V létě a na podzim', 'Kyknos se pořád dokola potápěl do řeky, aby našel svého ztraceného kamaráda Faethónta. Bohové ho proměnili v labuť a dali na oblohu. Labuť letí podél Mléčné dráhy a její hvězdy tvoří velký kříž.'],
+  ['👬', 'Blíženci', 'V zimě', 'Bratři dvojčata Kastor a Polydeukés (Pollux) byli nerozluční. Když Kastor zemřel, nesmrtelný Polydeukés poprosil Dia, aby mohli zůstat spolu. Proto svítí na obloze vedle sebe dvě jasné hvězdy – Kastor a Pollux.'],
+  ['🦁', 'Lev', 'Na jaře', 'Nemejského lva nešlo zranit žádnou zbraní. Silák Héraklés ho přemohl holýma rukama – byl to první z jeho dvanácti úkolů. Na památku se lev dostal na oblohu.'],
+  ['✨', 'Plejády – sedm sester', 'V zimě, v souhvězdí Býka', 'Sedm sester, dcer obra Atlanta, prý honil lovec Orion. Zeus je proměnil v holubice a pak ve hvězdy. Plejády jsou hvězdokupa – malý shluk hvězd, který na obloze uvidíš i bez dalekohledu.'],
+];
+export function otevriBajeSouhvezdi() {
+  const ted = { zima: 'zima', jaro: 'jaro', leto: 'léto', podzim: 'podzim' }[obdobiTed()];
+  okno('souhvezdi-baje', '📖 Báje o souhvězdích', `Staří Řekové si ke hvězdám vyprávěli příběhy. Teď je ${ted} – u každého souhvězdí je napsané, kdy ho u nás uvidíš.`,
+    karty(BAJE_SOUHVEZDI.map(([ikona, nazev, kdy, text]) => [ikona, nazev, `🔭 ${kdy}`, text])));
 }
 
 // ------------------------------------------------------------------ jak se žije na ISS

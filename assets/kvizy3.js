@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=db455681';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=db455681';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=db455681';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=db455681';
-import { oslava, zvuk } from './efekty.js?v=db455681';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=db455681';
+import { h } from './dom.js?v=df66f3c2';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=df66f3c2';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=df66f3c2';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=df66f3c2';
+import { oslava, zvuk } from './efekty.js?v=df66f3c2';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=df66f3c2';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +122,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=db455681').then((m) => {
+        import('./skola.js?v=df66f3c2').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +434,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=db455681').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=df66f3c2').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -585,6 +585,7 @@ export const RYCHLE_KVIZY = {
   zasuvky: ['🔌 Poznáš zásuvku?', (d) => otazkyZasuvky(d.info, d.obrazekZasuvky)],
   dinosauri: ['🦖 Dinosauři – kdy a kde žili', () => otazkyDinosauri()],
   rise: ['🕰️ Komu patřilo území?', (d) => otazkyRise(d.info, d.dejiny)],
+  polokoule: ['🧭 Polokoule a rovník', (d) => otazkyPolokoule(d.info, d.mesta)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1580,6 +1581,44 @@ export function otazkyRise(info, dejiny, n = 8) {
       vysvetleni: `V roce ${rok} ležel na území dnešního státu ${k.s.name} hlavně stát ${k.nazev} – asi na ${k.podil} % jeho území. Podívej se v Mapách minulosti!` });
   }
   return otazky;
+}
+
+// ------------------------------------------------------------------ Polokoule (D036 – lehčí kvíz o souřadnicích)
+// Hlavní města daleko od rovníku / nultého poledníku, ať je odpověď jasná: severní, nebo jižní polokoule?
+// Východní, nebo západní? A které ze dvou měst leží blíž rovníku?
+const SEVER = '⬆️ Severní polokoule';
+const JIH = '⬇️ Jižní polokoule';
+const VYCHOD = '➡️ Východní polokoule';
+const ZAPAD = '⬅️ Západní polokoule';
+const odRovniku = (lat) => `asi ${Math.round(Math.abs(lat))}° ${lat > 0 ? 'severně' : 'jižně'} od rovníku`;
+export function otazkyPolokoule(info, mesta, n = 10) {
+  const hl = zamichej((mesta?.features || []).filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat))
+    .map((f) => ({ f, s: info[f.properties.id], lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
+  const pouzite = new Set();
+  const vezmi = (podminka) => { const x = hl.find((m) => !pouzite.has(m.f.properties.id) && podminka(m)); if (x) pouzite.add(x.f.properties.id); return x; };
+  const otazky = [];
+  for (let i = 0; i < Math.ceil(n * 0.4); i += 1) {
+    const m = vezmi((x) => Math.abs(x.lat) >= 10 && (i % 2 ? x.lat < 0 : x.lat > 0));
+    if (!m) continue;
+    otazky.push({ q: `🧭 Na které polokouli leží ${m.f.properties.name} (${m.s.name})?`, a: m.lat > 0 ? SEVER : JIH, moznosti: [SEVER, JIH], stat: m.s,
+      vysvetleni: `${m.f.properties.name} leží ${odRovniku(m.lat)} – na ${m.lat > 0 ? 'severní' : 'jižní'} polokouli. Rovník dělí Zemi na severní a jižní půlku.` });
+  }
+  for (let i = 0; i < Math.ceil(n * 0.3); i += 1) {
+    const m = vezmi((x) => Math.abs(x.lon) >= 12 && Math.abs(x.lon) <= 168 && (i % 2 ? x.lon < 0 : x.lon > 0));
+    if (!m) continue;
+    otazky.push({ q: `🌐 Leží ${m.f.properties.name} (${m.s.name}) na východní, nebo západní polokouli?`, a: m.lon > 0 ? VYCHOD : ZAPAD, moznosti: [VYCHOD, ZAPAD], stat: m.s,
+      vysvetleni: `${m.f.properties.name} leží asi ${Math.round(Math.abs(m.lon))}° ${m.lon > 0 ? 'východně' : 'západně'} od nultého poledníku, který vede přes Greenwich v Londýně.` });
+  }
+  while (otazky.length < n) {
+    const a = vezmi(() => true);
+    const b = a && vezmi((x) => Math.abs(Math.abs(x.lat) - Math.abs(a.lat)) >= 15);
+    if (!a || !b) break;
+    const blizsi = Math.abs(a.lat) < Math.abs(b.lat) ? a : b;
+    const dal = blizsi === a ? b : a;
+    otazky.push({ q: '☀️ Které město leží blíž rovníku?', a: blizsi.f.properties.name, moznosti: zamichej([a.f.properties.name, b.f.properties.name]),
+      vysvetleni: `${blizsi.f.properties.name} (${blizsi.s.name}) leží ${odRovniku(blizsi.lat)}, ${dal.f.properties.name} (${dal.s.name}) ${odRovniku(dal.lat)}.` });
+  }
+  return zamichej(otazky).slice(0, n);
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=db455681';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=db455681';
+import { h } from './dom.js?v=df66f3c2';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=df66f3c2';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -75,6 +75,7 @@ export const OBJEVUJ = [
       ['🕐', 'Den a rok na planetách', 'Na Venuši je den delší než rok!', 'denRok'],
       ['🛰️', 'Jak se žije na ISS', 'Spaní, jídlo, záchod a 16 východů Slunce za den.', 'issZivot'],
       ['✨', 'Souhvězdí podle ročního období', 'Co je na obloze v zimě a co v létě.', 'souhvezdiObdobi'],
+      ['📖', 'Báje o souhvězdích', 'Proč je na nebi medvědice, lovec Orion nebo Andromeda? Řecké příběhy ke hvězdám.', 'souhvezdiBaje'],
       ['🔤', 'Vesmírná abeceda', 'Od A jako astronaut po Ž jako žhavé jádro.', 'vesmirnaAbeceda'],
       ['🎯', 'Kvíz: měsíce a sondy', 'Kolem čeho obíhá Titan? Kam letí Juno?', 'kvizMesiceSondy'],
       ['☄️', 'Meteority a krátery', 'Kde na Zemi dopadly kameny z vesmíru.', 'meteority'],
@@ -233,6 +234,7 @@ export const OBJEVUJ = [
       ['🔌', 'Kvíz: poznáš zásuvku?', 'Britská má tři hranaté dírky, americká dvě štěrbiny – ve které zemi je která?', 'rychly_zasuvky'],
       ['🦖', 'Kvíz: dinosauři', 'Žil tyranosaurus v juře, nebo ve křídě? A kde našli velociraptora?', 'rychly_dinosauri'],
       ['🕰️', 'Kvíz: komu patřilo území?', 'Čí bylo území dnešního Česka v roce 1500? A Egypta v roce 1648? Z map minulosti.', 'rychly_rise'],
+      ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
