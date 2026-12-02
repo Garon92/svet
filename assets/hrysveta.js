@@ -1,7 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
 // A jak se slaví narozeniny (E066), tance (G067), tradiční oblečení (G068) a bydlení (G025) – vše ve stejném okně s kartami.
-import { h } from './dom.js?v=c00c7b52';
-import { tlacitkoCti } from './hlas.js?v=c00c7b52';
+import { h } from './dom.js?v=8a6e784b';
+import { tlacitkoCti } from './hlas.js?v=8a6e784b';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [

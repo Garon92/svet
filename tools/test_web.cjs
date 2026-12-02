@@ -5045,10 +5045,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Vesmírná okna.
       for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
         ['Vesmírné sondy', '#sondy .vesmir3-karta', 12], ['Den a rok na planetách', '#den-rok tbody tr', 8], ['Jak se žije na ISS', '#iss-zivot .vesmir3-karta', 6],
-        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Co žije v hlubinách moře', '#hlubiny-more .hlubiny-zona', 5], ['Proč fouká vítr', '#vetry .vetry-karta', 6], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
+        ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Co žije v hlubinách moře', '#hlubiny-more .hlubiny-zona', 5], ['Proč fouká vítr', '#vetry .vetry-karta', 6], ['Proč je kde teplo', '#teplo .vetry-karta', 4], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
         await objevuj18(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
+      // Proč je kde teplo (G075): posuvník na 50° – mírný pás a Praha mezi městy, 0° – tropický pás; graf má tečku za každé město.
+      const teplo = await page.evaluate(async () => {
+        await window.globus.akce.teplo();
+        const r = document.querySelector('#teplo input[type=range]');
+        const nastav = (v) => { r.value = String(v); r.dispatchEvent(new Event('input')); return document.querySelector('#teplo .teplo-vystup')?.textContent || ''; };
+        const v = { padesat: nastav(50), nula: nastav(0), pol: nastav(90), bodu: document.querySelectorAll('#teplo .teplo-graf circle').length };
+        document.getElementById('teplo').close();
+        return v;
+      });
+      ocekavej(/mírný pás/.test(teplo.padesat) && /Praha – průměrně \d/.test(teplo.padesat) && /tropický pás/.test(teplo.nula) && /polární pás/.test(teplo.pol) && teplo.bodu > 150,
+        `proč je kde teplo (${JSON.stringify(teplo).slice(0, 400)})`);
       const kolo = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/kolo.js?v=${v}`);

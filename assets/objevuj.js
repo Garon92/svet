@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=c00c7b52';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c00c7b52';
+import { h } from './dom.js?v=8a6e784b';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8a6e784b';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -145,6 +145,7 @@ export const OBJEVUJ = [
       ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
       ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
       ['🪁', 'Proč fouká vítr', 'Pasáty, západní větry u nás, monzun a proč se bouře točí do kruhu.', 'vetry'],
+      ['🌡️', 'Proč je kde teplo', 'Proč je u rovníku horko a u pólů zima? Posuň jezdcem od rovníku k pólu a uvidíš skutečná města.', 'teplo'],
       ['🌧️', 'Srážkový radar', 'Kde právě prší nebo sněží.', 'radar'],
       ['🐾', 'Stěhování zvířat', 'Velryby, rybáci, čápi a pakoně na svých dlouhých cestách.', 'migrace'],
       ['💧', 'Pusť kapku', 'Kudy teče voda z Vltavy, Dunaje nebo Nilu až do moře.', 'kapka'],
