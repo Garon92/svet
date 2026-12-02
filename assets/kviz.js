@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=c4c555e3';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=c4c555e3';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=c4c555e3';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=c4c555e3';
-import { souradniceText } from './styl.js?v=c4c555e3';
-import { oslava, zvuk } from './efekty.js?v=c4c555e3';
-import { SVATKY, datumSvatku } from './kultura.js?v=c4c555e3';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=c4c555e3';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=c4c555e3';
+import { h, popisekFotky, souborCommons } from './dom.js?v=b95d5fed';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=b95d5fed';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=b95d5fed';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=b95d5fed';
+import { souradniceText } from './styl.js?v=b95d5fed';
+import { oslava, zvuk } from './efekty.js?v=b95d5fed';
+import { SVATKY, datumSvatku } from './kultura.js?v=b95d5fed';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=b95d5fed';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b95d5fed';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -338,6 +338,8 @@ function uloz(klic, hodnota) {
 // Rozehraný kvíz (D096): otázky a stav po zavření uprostřed – příště jde pokračovat (nejdéle 14 dní).
 const PAUZA = 'globus-kviz-pauza';
 const zbyva = (n) => (n === 1 ? 'zbývá 1 pokus' : n >= 2 && n <= 4 ? `zbývají ${n} pokusy` : `zbývá ${n} pokusů`);
+// Čas kvízu (D070): „1:05“ – minuty a sekundy.
+const casKvizu = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const otazek = (n) => (n === 1 ? '1 otázka' : n >= 2 && n <= 4 ? `${n} otázky` : `${n} otázek`);
 const cislo = new Intl.NumberFormat('cs-CZ');
 // Výzva pro kamaráda: nastavení a otázky zabalené do odkazu (base64url).
@@ -989,6 +991,7 @@ export class Kviz {
       this.chyby = (pokr.ch || []).map((k) => podleKlice.get(k)).filter(Boolean);
     }
     this.polovickaPouzita = false;
+    this.zacatekKvizu = Date.now();
     this.hraje = true;
     this.trasa = [];
     this.nakresliTrasu();
@@ -1202,9 +1205,9 @@ export class Kviz {
   // Odkaz s výzvou: kamarád dostane stejné otázky a uvidí, kolik bodů máš.
   async sdilejVyzvu(stavEl) {
     const n = this.nastaveni;
-    const data = { t: n.tema, r: this.rezim, o: n.oblast, u: n.uroven, k: this.otazky.map((p) => p.klic), b: this.body, z: this.otazky.length };
+    const data = { t: n.tema, r: this.rezim, o: n.oblast, u: n.uroven, k: this.otazky.map((p) => p.klic), b: this.body, z: this.otazky.length, ...(this.trvani ? { s: this.trvani } : {}) };
     const url = `${location.origin}${location.pathname}?vyzva=${doOdkazu(data)}`;
-    const text = `Zkus kvíz „${this.tema.nazev}“ na Glóbu! Mám ${this.body} z ${this.otazky.length} – překonáš mě?`;
+    const text = `Zkus kvíz „${this.tema.nazev}“ na Glóbu! Mám ${this.body} z ${this.otazky.length}${this.trvani ? ` za ${casKvizu(this.trvani)}` : ''} – překonáš mě?`;
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Glóbus – výzva', text, url });
@@ -1236,7 +1239,7 @@ export class Kviz {
     this.obrazovka(
       h('p', { class: 'nadtitul' }, vlastni ? 'Kvíz připravený pro tebe 🎒' : 'Výzva od kamaráda 🤝'),
       h('h2', {}, vlastni || `${t.nazev}${oblast ? ` · ${oblast}` : ''}`),
-      h('p', {}, vlastni ? `${t.nazev} – ${otazek(d.k.length)}. Hodně štěstí!` : `Kamarád měl ${d.b} z ${d.z}. Dostaneš úplně stejné otázky – překonáš ho?`),
+      h('p', {}, vlastni ? `${t.nazev} – ${otazek(d.k.length)}. Hodně štěstí!` : `Kamarád měl ${d.b} z ${d.z}${d.s > 0 ? ` za ${casKvizu(d.s)}` : ''}. Dostaneš úplně stejné otázky – překonáš ho?`),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, vlastni ? 'Začít' : 'Přijmout výzvu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.vyzva = null; this.ukazNastaveni(); } }, 'Ne, díky')));
@@ -2035,6 +2038,7 @@ export class Kviz {
   }
 
   vysledek() {
+    this.trvani = this.zacatekKvizu ? Math.round((Date.now() - this.zacatekKvizu) / 1000) : null;
     this.hraje = false;
     this.uklid();
     if (this.casovka) return this.vysledekCasovky();
@@ -2079,7 +2083,9 @@ export class Kviz {
     const v = this.aktivniVyzva;
     const vyzva = v?.vlastni ? h('p', { class: 'kviz-vyzva' }, `🎒 Kvíz „${String(v.vlastni).slice(0, 60)}“ je hotový.`)
       : v ? h('p', { class: 'kviz-vyzva' }, this.body > v.b ? `🎉 Vyhráváš! Kamarád měl ${v.b} z ${v.z}.`
-      : this.body === v.b ? `🤝 Remíza – kamarád měl taky ${v.b} z ${v.z}.` : `Kamarád měl ${v.b} z ${v.z}. Zkus to znovu, třeba ho porazíš!`) : null;
+      // Stejně bodů: rozhodne čas (když ho výzva má).
+      : this.body === v.b && v.s > 0 && this.trvani && this.trvani < v.s ? `🎉 Stejně bodů, ale jsi rychlejší – ${casKvizu(this.trvani)} proti ${casKvizu(v.s)}!`
+      : this.body === v.b ? `🤝 Remíza – kamarád měl taky ${v.b} z ${v.z}${v.s > 0 ? ` (za ${casKvizu(v.s)})` : ''}.` : `Kamarád měl ${v.b} z ${v.z}. Zkus to znovu, třeba ho porazíš!`) : null;
     const stavSdileni = h('p', { class: 'kviz-info' });
     // Úkol od učitele (vlastní kvíz odkazem): výsledek jde poslat zpátky odkazem.
     const ukol = v?.vlastni ? (() => {

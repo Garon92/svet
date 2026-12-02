@@ -7572,9 +7572,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       await klikni(page, '#kviz > .zavrit');
     }
+    vyzva = { ...vyzva, s: 75 }; // čas kamaráda (D070): 1:15
     const token = Buffer.from(JSON.stringify(vyzva)).toString('base64url');
     await page.goto(`${ADRESA}/?vyzva=${token}#pohled=2.5/48/15`, OTEVRI);
     await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start:has-text("Přijmout výzvu")', { timeout: 90_000 });
+    ocekavej(/za 1:15/.test(await page.textContent('#kviz')), 'výzva ukáže i čas kamaráda');
     await klikni(page, '#kviz .tlacitko-start');
     await page.waitForSelector('#kviz .kviz-hlava', { timeout: 30_000 });
     const stejne = await page.evaluate((k) => JSON.stringify(window.globus.kviz.otazky.map((p) => p.klic)) === JSON.stringify(k), vyzva.k);

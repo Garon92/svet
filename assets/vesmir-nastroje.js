@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=c4c555e3';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=c4c555e3';
+import { h } from './dom.js?v=b95d5fed';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b95d5fed';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
