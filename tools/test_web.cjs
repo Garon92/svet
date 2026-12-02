@@ -4618,6 +4618,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { jmeno: d.querySelector('.jmeno')?.textContent, radky: d.querySelectorAll('tr').length, bez: m.htmlDiplomuTurnaje({ tyden: m.tydenTed(), hraci: {} }) };
       });
       ocekavej(diplomTurnaje.jmeno === 'Babička' && diplomTurnaje.radky === 2 && diplomTurnaje.bez === null, `diplom rodinného turnaje (${JSON.stringify(diplomTurnaje)})`);
+      // Dialogy (A018): každý jde zavřít klávesou Esc i křížkem ×.
+      for (const [akce, id] of [['objevuj', 'objevuj'], ['pas', 'pas'], ['napoveda', 'napoveda'], ['karticky', 'karticky'], ['turnaj', 'turnaj'],
+        ['albumVlajek', 'album-vlajek'], ['seznamStatu', 'seznam-statu']]) {
+        const otevri = () => page.evaluate((a) => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); window.globus.akce[a](); }, akce);
+        await otevri();
+        await cekejNa(page, `dialog ${id} se otevře`, (i) => document.getElementById(i)?.open, id, 15_000);
+        await page.keyboard.press('Escape');
+        await cekejNa(page, `dialog ${id} zavře Esc`, (i) => !document.getElementById(i)?.open, id, 5_000);
+        await otevri();
+        await cekejNa(page, `dialog ${id} se otevře znovu`, (i) => document.getElementById(i)?.open, id, 15_000);
+        await page.evaluate((i) => document.querySelector(`#${i} .zavrit`).click(), id);
+        await cekejNa(page, `dialog ${id} zavře křížek`, (i) => !document.getElementById(i)?.open, id, 5_000);
+      }
       // Škola: lekce dokončená před víc než týdnem se nabídne k zopakování.
       const zopakovat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
