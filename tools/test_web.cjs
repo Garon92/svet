@@ -3992,6 +3992,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const m = await import(`/assets/hlas.js?v=${v}`);
         return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x));
       });
+      // Deník cestovatele k tisku: políčka k vyplnění a rámečky na kreslení.
+      await page.evaluate(() => window.globus.akce.tiskDeniku());
+      await cekejNa(page, 'deník cestovatele k tisku', () => (window.globus.posledniTiskDeniku?.contentDocument?.querySelectorAll('.pole').length || 0) >= 6
+        && window.globus.posledniTiskDeniku.contentDocument.querySelectorAll('.ram').length === 3, null, 15_000);
+      await page.evaluate(() => window.globus.posledniTiskDeniku.remove());
       // Kraje Česka: co v kraji najdeš, nejvyšší hora, kvízy Kraj podle tvaru a Ve kterém kraji to je?
       const kraje = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

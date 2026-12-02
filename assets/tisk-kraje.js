@@ -117,6 +117,40 @@ img{width:24px;height:16px;object-fit:cover;border:1px solid #ccc}.linka{flex:1;
 .klic ol{columns:3}</style></head><body><h1>🏰 Hlavní města Evropy</h1><p class="jmeno">Jméno:</p><ol>${radky}</ol>
 <div class="klic"><h2>Klíč</h2><ol>${klic}</ol></div><p style="font-size:11px;color:#666">Glóbus – atlas světa česky</p></body></html>`;
 }
+// Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
+export function htmlDeniku() {
+  const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Můj cestovatelský deník</title><style>
+@page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:26px;margin:0 0 4mm}.pole{margin:0 0 4mm;font-size:15px}.pole b{display:block;margin-bottom:1mm}
+.cara{display:block;border-bottom:1px solid #777;height:8mm}.dva{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.ram{border:1.5px dashed #555;border-radius:3mm;padding:2mm 3mm;font-size:14px;font-weight:700}.vlajka{height:32mm}.obrazek{height:70mm}.razitko{height:32mm}
+.pata{margin-top:4mm;font-size:11px;color:#777}</style></head><body>
+<h1>🧳 Můj cestovatelský deník</h1>
+${radek('Kam jsem cestoval/a (stát, město):')}
+<div class="dva">${radek('Kdy:')}${radek('S kým:')}</div>
+<div class="dva"><div class="ram vlajka">🏳️ Nakresli vlajku státu</div><div class="ram razitko">🛂 Sem nalep vstupenku nebo razítko</div></div>
+${radek('Co jsem tam viděl/a:', 3)}
+<div class="dva">${radek('Nejlepší jídlo:')}${radek('Jak se tam řekne „ahoj“:')}</div>
+<div class="ram obrazek">🖍️ Nakresli, co se ti líbilo nejvíc</div>
+<p class="pata">Glóbus – atlas světa česky · najdi to místo na glóbu a označ si ho v deníku 🧳</p></body></html>`;
+}
+export function tiskniDenik() {
+  const ram = document.createElement('iframe');
+  ram.className = 'tisk-ramec';
+  ram.setAttribute('aria-hidden', 'true');
+  ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
+  document.body.append(ram);
+  ram.contentDocument.open();
+  ram.contentDocument.write(htmlDeniku());
+  ram.contentDocument.close();
+  setTimeout(() => {
+    try { ram.contentWindow.print(); } catch { /* tisk nejde */ }
+    setTimeout(() => ram.remove(), 60_000);
+  }, 600);
+  return ram;
+}
+
 export function tiskniMestaEvropy(info) {
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
