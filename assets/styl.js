@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=b0af884e';
+export const VERZE_DAT = '?v=9370b196';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 10.1, "data": 12.2, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 10.1, "data": 12.6, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -315,6 +315,7 @@ export function vytvorStyl() {
     osobnosti: { type: 'geojson', data: PRAZDNE },
     stanice: { type: 'geojson', data: PRAZDNE },
     zoo: { type: 'geojson', data: PRAZDNE },
+    okresy: { type: 'geojson', data: PRAZDNE, attribution: 'Okresy: © <a href="https://cuzk.gov.cz/" target="_blank" rel="noopener">ČÚZK</a> (CC BY 4.0)' },
     zeleznice: { type: 'geojson', data: PRAZDNE, attribution: 'Železnice: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a> (ODbL)' },
     'pasma-popisky': { type: 'geojson', data: PRAZDNE },
     zemetreseni: { type: 'geojson', data: PRAZDNE },
@@ -504,6 +505,15 @@ export function vytvorStyl() {
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 7, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.2, ['boolean', ['feature-state', 'hover'], false], 0.08, 0],
           9, ['case', ['boolean', ['feature-state', 'vybrany'], false], 0.07, 0], 10.5, 0],
       },
+    },
+    // Okresy Česka (H005): jemný nádech plochy (pro klepnutí) a hranice okresů; popisky se SPZ jsou výš.
+    {
+      id: 'okresy-plochy', type: 'fill', source: 'okresy', filter: ['has', 'km2'], minzoom: 4.5, layout: vis(false),
+      paint: { 'fill-color': '#ffd27a', 'fill-opacity': 0.05 },
+    },
+    {
+      id: 'okresy-hranice', type: 'line', source: 'okresy', filter: ['has', 'km2'], minzoom: 4.5, layout: { ...vis(false), 'line-join': 'round' },
+      paint: { 'line-color': '#ffd27a', 'line-opacity': 0.8, 'line-width': zoomSize(6, 0.6, 10, 1.8) },
     },
     // Moje objevené státy z pasu (feature-state „objeveno“ nastavuje app.js).
     {
@@ -871,6 +881,13 @@ export function vytvorStyl() {
         'circle-blur': 1,
       },
     },
+    // Okresy Česka (H005): název okresu a pod ním kód ze starých SPZ (do roku 2001), třeba BN = Benešov.
+    {
+      id: 'okresy-popisky', type: 'symbol', source: 'okresy', filter: ['==', ['get', 'vrstva'], 'popisek'], minzoom: 5.6, layout: {
+        ...vis(false), 'text-field': ['format', ['get', 'n'], {}, '\n', {}, ['get', 'spz'], { 'font-scale': 1.3 }],
+        'text-font': PISMO_TUCNE, 'text-size': zoomSize(5.6, 8.5, 9, 13), 'text-max-width': 9, 'text-padding': 1,
+      }, paint: { 'text-color': '#fff3d1', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
+    },
     // Železnice Česka (H040): hlavní tratě jako kolej (tmavá čára s bílými pražci) a velká nádraží.
     {
       id: 'zeleznice-cary', type: 'line', source: 'zeleznice', filter: ['==', ['geometry-type'], 'LineString'], layout: { ...vis(false), 'line-join': 'round' },
@@ -1208,6 +1225,9 @@ export const TEMA = [
   ['cz-kraje-hranice', 'line-opacity', 0.55, 0.8],
   ['cz-kraje-popisky', 'text-color', '#ffe7b0', '#7a5a3a'],
   ['cz-kraje-popisky', 'text-halo-color', 'rgba(0,0,0,0.75)', 'rgba(255,255,255,0.85)'],
+  ['okresy-hranice', 'line-color', '#ffd27a', '#9a6a1a'],
+  ['okresy-popisky', 'text-color', '#fff3d1', '#5a3d10'],
+  ['okresy-popisky', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
   ['reky-cary', 'line-color', '#7fd3ff', '#3f8fd2'],
   ...[1, 2, 3].map((r) => [`cz-reky-${r}`, 'line-color', '#7fd3ff', '#3f8fd2']),
   ['jezera-plochy', 'fill-color', '#7cc4f0', '#a9d6f5'],

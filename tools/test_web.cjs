@@ -1785,6 +1785,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const ma = (n) => u.some((p) => p.name.includes(n));
       ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
+    // Okresy (H005): 76 okresů a Praha, každý s kódem staré SPZ a písmenem kraje; dohromady rozloha Česka.
+    {
+      const o = JSON.parse(fs.readFileSync('data/cesko_okresy.json', 'utf8')).features.filter((f) => f.properties.km2);
+      const bez = o.filter((f) => !/^[A-Z]{1,2}( · [A-Z]{2})*$/.test(f.properties.spz) || !/^[A-Z]$/.test(f.properties.pk)).map((f) => f.properties.n);
+      const km2 = o.reduce((a, f) => a + f.properties.km2, 0);
+      ocekavej(o.length === 77 && !bez.length && Math.abs(km2 - 78871) < 400, `okresy: ${o.length}, bez SPZ: ${bez.join(', ')}, rozloha ${km2} km²`);
+    }
     // Hrát znovu (B095): v hrách a kvízech vždy stejné tlačítko „↺ Hrát znovu“.
     {
       const jine = fs.readdirSync('assets').filter((f) => f.endsWith('.js')).flatMap((f) => [...fs.readFileSync(`assets/${f}`, 'utf8').matchAll(/\}, '([^']*Hrát znovu[^']*)'\)/g)]
@@ -5640,6 +5647,24 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const nadrazi = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '' }));
       ocekavej(vlak === 'ok' && nadrazi.nadtitul === 'Nádraží' && /🚉/.test(nadrazi.nazev), `železnice: karta nádraží (${vlak}, ${JSON.stringify(nadrazi)})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Železnice"]')?.click(); });
+      // Okresy Česka (H005): 76 okresů a Praha se starou SPZ; klepnutí na název okresu otevře jeho kartu.
+      await page.evaluate(() => window.globus.akce.okresy());
+      await cekejNaData(page, 'okresy', 150, 30_000);
+      await cekejNaKlid(page);
+      const okresKlik = await page.waitForFunction(() => {
+        const m = window.globus.map;
+        const f = m.queryRenderedFeatures({ layers: ['okresy-popisky'] }).find((x) => { const p = m.project(x.geometry.coordinates); return p.x > 420 && p.x < 1240 && p.y > 140 && p.y < 760; });
+        if (!f) return false;
+        const p = m.project(f.geometry.coordinates);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        return 'ok';
+      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádný okres na obrazovce');
+      if (okresKlik === 'ok') await page.waitForFunction(() => /^(Okres|Hlavní město)$/.test(document.querySelector('#info:not([hidden]) .nadtitul')?.textContent || '')
+        && /Stará SPZ/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, { timeout: 30_000 }).catch(() => {});
+      const okres = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, text: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
+      ocekavej(okresKlik === 'ok' && /^(Okres|Hlavní město)$/.test(okres.nadtitul || '') && /Stará SPZ/.test(okres.text) && /Dnešní SPZ/.test(okres.text),
+        `okresy: karta okresu se SPZ (${okresKlik}, ${JSON.stringify(okres)})`);
+      await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Okresy"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'karta Francie: slavná stavba', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);

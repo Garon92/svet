@@ -844,6 +844,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
 - České názvy, počet obyvatel, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).
 - Lesnatost států (tematická mapa Lesy): [Světová banka](https://data.worldbank.org/indicator/AG.LND.FRST.ZS) podle FAO
   (CC BY 4.0) – `data/lesnatost.json` z `tools/build_lesnatost.py`; rozhledny Česka: Wikidata (CC0) – `tools/build_rozhledny.py`.
+- Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;
+  kódy starých SPZ z Wikidat (CC0).
 - Železnice Česka: © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) – `data/zeleznice.json`
   z `tools/build_zeleznice.py` (hlavní tratě zjednodušené, velká nádraží).
 - Hymny: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (u každé je odkaz na stránku souboru s licencí).
