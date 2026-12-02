@@ -5654,6 +5654,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(fps.plynule === false && fps.trhane === true && fps.znovu === false && fps.oznam, `úsporný režim podle FPS (${JSON.stringify(fps)})`);
+      // Politická mapa pro barvoslepé (C089): paleta Okabe–Ito po zapnutí, původní po vypnutí.
+      const politicka = await page.evaluate(() => {
+        const m = window.globus.map;
+        const barva1 = () => { const v = m.getPaintProperty('politicka-staty', 'fill-color'); return Array.isArray(v) ? v[v.indexOf(1) + 1] : v; };
+        const r = { pred: barva1() };
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: true } }));
+        r.zapnuto = barva1();
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: false } }));
+        r.vypnuto = barva1();
+        return r;
+      });
+      ocekavej(politicka.zapnuto === '#f2cf7f' && politicka.vypnuto === politicka.pred && politicka.pred !== politicka.zapnuto, `politická mapa pro barvoslepé (${JSON.stringify(politicka)})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));

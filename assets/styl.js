@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=7208f34c';
+export const VERZE_DAT = '?v=cd00430c';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.9, "data": 12.0, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -54,8 +54,12 @@ export const PODKLADY = {
 };
 
 // Pastelové barvy států (Natural Earth MAPCOLOR7: sousední státy mají různé číslo).
-const PASTEL = ['match', ['get', 'barva'],
+export const PASTEL = ['match', ['get', 'barva'],
   1, '#f6d7a7', 2, '#cfe6b8', 3, '#f3c2c2', 4, '#c9d9f2', 5, '#efe3a6', 6, '#d9c7ec', 7, '#bfe3df', '#e8e2d6'];
+// Politická mapa pro barvoslepé (C089): stejné dělení na 7 barev (sousedé se liší), ale světlé odstíny palety
+// Okabe–Ito, které se dají rozlišit i při poruchách vnímání červené a zelené.
+export const PASTEL_BARVOSLEPE = ['match', ['get', 'barva'],
+  1, '#f2cf7f', 2, '#a9d9f3', 3, '#7fcfb8', 4, '#f6f1a0', 5, '#7fb8d8', 6, '#eaae7f', 7, '#e5bbd2', '#e8e2d6'];
 export const SVETADILY_BARVY = {
   evropa: '#5b8def', asie: '#f2b134', afrika: '#e5684f', severni_amerika: '#53b36b',
   jizni_amerika: '#a466d6', oceanie: '#2fb8c4', antarktida: '#c9d6e3',
