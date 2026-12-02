@@ -1,6 +1,6 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { $, h } from './dom.js?v=5fa9e5cb';
+import { $, h } from './dom.js?v=d4b2c9ea';
 
 const NOVE_DRUHY = ['slepa_mapa', 'obrysova_mapa', 'slepa_mapa_vyskova'];
 let katalog = null;
