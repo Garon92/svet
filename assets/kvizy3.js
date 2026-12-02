@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=6683f62b';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6683f62b';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6683f62b';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=6683f62b';
-import { oslava, zvuk } from './efekty.js?v=6683f62b';
+import { h } from './dom.js?v=6d9d6bac';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6d9d6bac';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6d9d6bac';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=6d9d6bac';
+import { oslava, zvuk } from './efekty.js?v=6d9d6bac';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=6683f62b').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=6d9d6bac').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -428,6 +428,7 @@ export const RYCHLE_KVIZY = {
   proc: ['❓ Proč?', () => otazkyProc()],
   pouste: ['🏜️ Pouště a pralesy', (d) => otazkyPouste(d.info)],
   objevitele: ['🧭 Objevitelé', () => otazkyObjevitele()],
+  zajimavosti: ['🤔 Pravda, nebo lež? Zajímavosti', () => otazkyZajimavosti()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -955,6 +956,44 @@ export function otazkyObjevitele(n = 10) {
   return zamichej(OBJEVITELE).slice(0, n).map(([kdo, dokazal, proc], i) => (i % 2
     ? { q: `🧭 Kdo ${dokazal}?`, a: kdo, vysvetleni: proc, moznosti: zamichej([kdo, ...zamichej(OBJEVITELE.map((x) => x[0]).filter((x) => x !== kdo)).slice(0, 3)]) }
     : { q: `🧭 Čím je slavný ${kdo}?`, a: dokazal, vysvetleni: proc, moznosti: zamichej([dokazal, ...zamichej(co.filter((x) => x !== dokazal)).slice(0, 3)]) }));
+}
+
+// ------------------------------------------------------------------ Pravda, nebo lež? Zajímavosti (D058) – s vysvětlením
+// [tvrzení, pravda?, vysvětlení]
+const ZAJIMAVA_TVRZENI = [
+  ['Mount Everest je nejvyšší hora světa.', true, 'Mount Everest měří 8 849 metrů. Leží v Himálaji na hranici Nepálu a Číny.'],
+  ['Grónsko je největší ostrov světa.', true, 'Grónsko je největší ostrov. Austrálie se za ostrov nepočítá – je to světadíl.'],
+  ['Vatikán je nejmenší stát světa.', true, 'Vatikán leží uprostřed Říma a je menší než mnohá česká vesnice.'],
+  ['V Antarktidě žijí lední medvědi.', false, 'Lední medvědi žijí na severu v Arktidě. V Antarktidě na jihu žijí tučňáci.'],
+  ['Velká čínská zeď je vidět z Měsíce pouhým okem.', false, 'To je pověra. Zeď je dlouhá, ale úzká – z Měsíce ji pouhým okem neuvidíš.'],
+  ['Největší poušť na světě je Antarktida.', true, 'Poušť je místo, kde skoro nic nenaprší ani nenasněží. Ledová Antarktida je taková poušť – a je větší než Sahara.'],
+  ['Bajkal je nejhlubší jezero světa.', true, 'Bajkal v Rusku je hluboký přes 1 600 metrů a je v něm asi pětina sladké vody na povrchu Země.'],
+  ['Praha leží na řece Labi.', false, 'Praha leží na Vltavě. Vltava se do Labe vlévá až u Mělníka.'],
+  ['Sněžka je nejvyšší hora Česka.', true, 'Sněžka v Krkonoších měří 1 603 metrů.'],
+  ['Česko leží u moře.', false, 'Česko je vnitrozemský stát – k moři se musí přes jiné státy.'],
+  ['Austrálie je stát i světadíl zároveň.', true, 'Austrálie je jediný stát, který zabírá celý světadíl.'],
+  ['Na rovníku je celý rok zima.', false, 'Na rovníku je celý rok teplo – Slunce tam svítí skoro kolmo.'],
+  ['Amazonka teče Afrikou.', false, 'Amazonka teče Jižní Amerikou, hlavně Brazílií.'],
+  ['Na Islandu jsou sopky i ledovce.', true, 'Island je země ohně a ledu – jsou tu činné sopky, gejzíry i velké ledovce.'],
+  ['Klokani žijí v Africe.', false, 'Klokani žijí v Austrálii. V Africe žijí třeba žirafy, zebry a sloni.'],
+  ['Na severním pólu je pevnina.', false, 'Na severním pólu je jen zamrzlé moře. Pevnina je na jižním pólu – Antarktida.'],
+  ['Japonsko leží na ostrovech.', true, 'Japonsko tvoří čtyři velké a tisíce malých ostrovů.'],
+  ['Tichý oceán je největší oceán.', true, 'Tichý oceán je větší než všechna pevnina na Zemi dohromady.'],
+  ['Slunce vychází na západě.', false, 'Slunce vychází na východě a zapadá na západě – protože se Země otáčí od západu k východu.'],
+  ['V Česku žije víc lidí než v Německu.', false, 'Německo má asi 84 milionů obyvatel, Česko asi 11 milionů.'],
+  ['Eiffelova věž stojí v Římě.', false, 'Eiffelova věž stojí v Paříži ve Francii.'],
+  ['Dunaj protéká Vídní, Bratislavou i Budapeští.', true, 'Dunaj protéká hned čtyřmi hlavními městy: Vídní, Bratislavou, Budapeští a Bělehradem.'],
+  ['V Mrtvém moři se člověk nepotopí.', true, 'Mrtvé moře je tak slané, že člověk na hladině plave sám od sebe.'],
+  ['Měsíc svítí vlastním světlem.', false, 'Měsíc sám nesvítí – jen odráží světlo Slunce.'],
+  ['Lední medvěd má pod bílou srstí černou kůži.', true, 'Černá kůže lépe chytá teplo ze Slunce a srst ho drží.'],
+  ['Velbloud má ve hrbu vodu.', false, 'Ve hrbu má velbloud tuk – zásobu energie. Bez vody ale vydrží i mnoho dní.'],
+  ['Země oběhne kolem Slunce za jeden rok.', true, 'Jeden oběh Země kolem Slunce trvá asi 365 a čtvrt dne – proto máme každý čtvrtý rok přestupný.'],
+  ['Nejdelší řeka Česka je Vltava.', true, 'Vltava je dlouhá 430 kilometrů a je nejdelší řekou, která teče jen po českém území.'],
+  ['V Austrálii mají Vánoce v zimě.', false, 'V Austrálii jsou Vánoce v létě – leží na jižní polokouli.'],
+  ['Na Měsíci je vzduch, takže by se tam dalo dýchat.', false, 'Na Měsíci není vzduch. Astronauti musí mít skafandr s kyslíkem.'],
+];
+export function otazkyZajimavosti(n = 10) {
+  return zamichej(ZAJIMAVA_TVRZENI).slice(0, n).map(([q, pravda, vysvetleni]) => ({ q: `🤔 ${q}`, a: pravda ? '✅ Pravda' : '❌ Lež', moznosti: ['✅ Pravda', '❌ Lež'], vysvetleni }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní

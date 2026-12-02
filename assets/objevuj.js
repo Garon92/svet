@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=6683f62b';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6683f62b';
+import { h } from './dom.js?v=6d9d6bac';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6d9d6bac';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -195,6 +195,7 @@ export const OBJEVUJ = [
       ['🎂', 'Kvíz: nejmladší státy', 'Jižní Súdán, Kosovo, Černá Hora i Česko – kdy vznikly?', 'rychly_mladeStaty'],
       ['🧑‍🤝‍🧑', 'Kvíz: jak se jmenují obyvatelé?', 'Francouz a Francouzka, Řek a Řekyně – odkud kdo je?', 'rychly_obyvatele'],
       ['📄', 'Čtení s porozuměním', 'Krátký text o státě a tři otázky – kdo pozorně čte, ví odpověď.', 'rychly_cteni'],
+      ['🤔', 'Kvíz: pravda, nebo lež? Zajímavosti', 'Je Velká čínská zeď vidět z Měsíce? Má velbloud ve hrbu vodu? 30 tvrzení s vysvětlením.', 'rychly_zajimavosti'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],
