@@ -627,6 +627,19 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Pod kapotou:** `assets/vendor/README.md` s verzemi a licencemi knihoven, kontrola odkazů v README při nasazení
   (`tools/kontrola_odkazu.py`), proklikání dlaždic Objevuj i na telefonu s kontrolou, že nic nepřetéká; „← Zpět“
   na předchozí kartu vrátí i vybraný stát na mapě.
+- **Nové vrstvy a okna:** Lesy a pralesy (Amazonie, tajga, obří sekvoje, Boubínský a Žofínský prales…), Letiště (pět
+  v Česku a nejzajímavější letiště světa s kódem – na pláži, na umělém ostrově, s vodopádem uvnitř) a okno Proč je kde
+  teplo (posuvník od rovníku k pólu: výška Slunce, tepelný pás a graf průměrných teplot 218 měst).
+- **Kvízy:** poloostrovy v kvízu obrysů, nový kvíz Česká města podle fotky (64 měst), fotka místa po odpovědi
+  u hlavních měst, řek a pohoří, u států volba Česky i anglicky (Německo – Germany); když se fotka nenačte, nápověda.
+- **Deník a jídla:** k místu v deníku fotka nebo kresba (jen v zařízení, na mapě zlatý kroužek); typická jídla
+  dalších 10 států.
+- **Pro rodiče a školu:** test pro třídu ve variantách A a B, tabulka Kvízy po tématech (CSV), každé dítě má vlastní
+  nastavení přístupnosti i rozehraný kvíz, Soukromí maže i fotky z deníku a uložené články.
+- **Telefon na šířku:** karta a panel vrstev jsou vpravo přes celou výšku.
+- **Bezpečnost a spolehlivost:** Content Security Policy (skripty jen z webu), radar stahuje jen ukázaný snímek
+  (RainViewer pustí nejvýš 500 dlaždic za minutu), test tisku přes PDF u 130 listů, test ovládání klávesnicí
+  a `tools/test_vse.sh` na celý test lokálně.
 
 ## Mapy ke stažení
 
