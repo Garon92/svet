@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h } from './dom.js?v=e9e8ead3';
-import { titulek } from './titulky.js?v=e9e8ead3';
-import { SADY2 } from './sady2.js?v=e9e8ead3';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=e9e8ead3';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=e9e8ead3';
+import { h } from './dom.js?v=6ff50950';
+import { titulek } from './titulky.js?v=6ff50950';
+import { SADY2 } from './sady2.js?v=6ff50950';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=6ff50950';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=6ff50950';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -20,6 +20,19 @@ export const SADY = {
       ['Bruncvík a kouzelný meč', [14.4117, 50.0865], '🗡️', 'Rytíř Bruncvík měl kouzelný meč, který sám bojoval. Podle pověsti je zazděný v Karlově mostě – a když bude nejhůř, vyjde ven.', 'Bruncvík'],
       ['Mistr Hanuš a orloj', [14.4207, 50.087], '🕰️', 'Konšelé prý oslepili mistra Hanuše, aby už nikde nepostavil tak krásný orloj. Hanuš se pak dotkl stroje a orloj se zastavil.', 'Pražský orloj'],
       ['Bílá paní', [15.0028, 49.1444], '👻', 'Bílá paní Perchta z Rožmberka se prý zjevuje na zámcích. V bílých rukavicích věští radost, v černých smutek.', 'Bílá paní'],
+      ['Přemysl Oráč', [13.9667, 50.6167], '🐂', 'Poslové kněžny Libuše našli Přemysla, jak ve Stadicích orá pole. Zapíchl otku do země, ta se zazelenala – a Přemysl se stal knížetem. Podle něj se jmenuje rod Přemyslovců.', 'Přemysl Oráč'],
+      ['Bivoj a kanec', [14.4195, 50.0648], '🐗', 'Silák Bivoj přinesl na Vyšehrad na zádech živého divokého kance, který řádil v lesích. Za odměnu dostal za ženu Libušinu sestru Kazi.', 'Bivoj'],
+      ['Dívčí válka', [14.3205, 50.0984], '⚔️', 'V údolí Divoká Šárka se podle pověsti odehrála dívčí válka. Bojovnice Šárka se dala přivázat ke stromu a nalákala tak rytíře Ctirada do léčky.', 'Dívčí válka'],
+      ['Kůň Šemík', [14.0367, 49.8525], '🐎', 'Kůň Šemík skočil se svým pánem Horymírem z vyšehradských hradeb do Vltavy a doběhl až domů do Neumětel. Tam padl – jeho hrob prý je u vsi dodnes.', 'Horymír'],
+      ['Dalibor a housle', [14.405, 50.0924], '🎻', 'Rytíř Dalibor byl vězněn ve věži Daliborce na Pražském hradě. Podle pověsti se tam naučil hrát na housle tak krásně, že ho lidé chodili poslouchat – odtud „Nouze naučila Dalibora housti“.', 'Dalibor z Kozojed'],
+      ['Faustův dům', [14.419, 50.0733], '😈', 'V domě na Karlově náměstí v Praze prý bydlel doktor Faust, který se upsal ďáblu. Ďábel ho nakonec odnesl dírou ve stropě, kterou prý nikdo nedokázal zazdít.', 'Faustův dům'],
+      ['Mnich a stříbro', [15.2682, 49.9484], '⛏️', 'Mnich Antonín si prý zdřímnul na kopci, kde se pak začalo těžit stříbro, a místo si označil svou kápí – kutnou. Proto se město jmenuje Kutná Hora.', 'Kutná Hora'],
+      ['Švanda dudák', [13.9024, 49.2615], '🎵', 'Strakonický dudák Švanda hrál tak krásně, že si ho čerti odvedli hrát do pekla. Nakonec se mu podařilo vrátit domů. Strakonice jsou městem dud dodnes.', 'Švanda dudák'],
+      ['Čertova stěna', [14.2711, 48.6289], '😈', 'Čert chtěl u Vyššího Brodu přehradit Vltavu balvany a zatopit klášter. Než dílo dokončil, zakokrhal kohout a čert musel utéct – kamenné moře v údolí zůstalo.', 'Čertova stěna-Luč'],
+      ['Kozina a Lomikar', [12.8658, 49.4416], '🪓', 'Chodský vůdce Jan Sladký Kozina před popravou vyzval pána Lomikara: „Do roka a do dne budeme spolu stát před soudem Božím!“ A Lomikar prý opravdu do roka zemřel.', 'Jan Kozina'],
+      ['Brněnský drak', [16.6086, 49.1931], '🐊', 'Na Staré radnici v Brně visí drak. Podle pověsti požíral dobytek, dokud mu chytrý řezník nepodstrčil kůži nacpanou vápnem. Drak se pak napil vody a pukl. Ve skutečnosti je to vycpaný krokodýl.', 'Brněnský drak'],
+      ['Brněnské kolo', [16.609, 49.1929], '🛞', 'Kolář Jiří Birek se vsadil, že za jediný den porazí strom, udělá z něj kolo a dokutálí ho z Lednice až do Brna. Dokázal to – kolo visí na Staré radnici dodnes.', 'Brněnské kolo'],
+      ['Poledne v jedenáct', [16.6077, 49.1912], '🔔', 'Když Švédové obléhali Brno, jejich vojevůdce slíbil odtáhnout, pokud město do poledne nedobude. Brňané rozezvonili zvony už v jedenáct – a Švédové odtáhli. Na Petrově proto zvoní poledne v jedenáct dodnes.', 'Katedrála svatého Petra a Pavla'],
       ['Lochneska', [-4.45, 57.3], '🦕', 'V jezeře Loch Ness ve Skotsku prý žije obluda Nessie. Hledali ji ponorkami i sonarem – zatím marně.', 'Lochnesská příšera'],
       ['Král Artuš', [-4.751, 50.668], '⚔️', 'Na hradě Tintagel se podle pověsti narodil král Artuš. Jako jediný dokázal vytáhnout kouzelný meč z kamene.', 'Král Artuš'],
       ['Robin Hood', [-1.07, 53.205], '🏹', 'V Sherwoodském lese žil zbojník Robin Hood se svou družinou. Bohatým bral a chudým dával.', 'Robin Hood'],

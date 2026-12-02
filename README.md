@@ -60,7 +60,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **🧭 Kompas** (na tabletu se glóbus natočí podle světových stran), **✏️ Kreslení po glóbu** (prstem nebo myší, šest barev,
   krok zpět; kresby si pamatuje jen tohle zařízení) a **⛰️ řezy krajinou** (Mariánský příkop, Everest, dno Atlantiku –
   pravítko s výškovým profilem).
-- **Nové vrstvy s kartami:** 🐉 **pověsti a báje** (Blaník, Říp, Golem, Krakonoš, Robin Hood, Théseus a Mínotauros,
+- **Nové vrstvy s kartami:** 🐉 **pověsti a báje** (Blaník, Říp, Golem, Krakonoš, 21 českých pověstí i s Brněnským drakem, Šemíkem a Švandou dudákem, Robin Hood, Théseus a Mínotauros,
   trojský kůň, Íkaros…), 💡 **vynálezy** (kolo, písmo, papír, knihtisk, hromosvod Prokopa Diviše, lodní šroub, kostkový cukr,
   kontaktní čočky, slovo robot, web…), 🐼 **ohrožená zvířata** (proč jsou ohrožená a jak pomoct – i rys, sysel a perlorodka
   v Česku), 🎵 **hudební nástroje světa** s nahrávkou (didgeridoo, sitár, djembe, koto, er-chu, alpský roh, bandoneon…)
