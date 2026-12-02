@@ -3770,6 +3770,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'vlastní otázky: hotovo', () => /1 z 1 správně/.test(document.querySelector('#vlastni-kviz')?.textContent || ''));
       await page.evaluate(() => document.getElementById('vlastni-kviz').close());
       ocekavej(otazka.pocet === 1 && /naše řeka/.test(otazka.otazka || ''), `vlastní otázky (${JSON.stringify(otazka)})`);
+      // Víc otázek najednou (D081): řádky se středníky i s tabulátory (z tabulky), neúplný řádek se přeskočí.
+      const hromadne = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        return r2.prectiRadkyOtazek('Hlavní město Francie?; Paříž; Řím, Berlín\nNejvyšší hora Česka?\tSněžka\tPraděd\tLysá hora\nneúplný řádek; jen odpověď')
+          .map((o) => `${o.q}|${o.a}|${o.s.join(',')}`);
+      });
+      ocekavej(hromadne.length === 2 && hromadne[0] === 'Hlavní město Francie?|Paříž|Řím,Berlín' && hromadne[1] === 'Nejvyšší hora Česka?|Sněžka|Praděd,Lysá hora',
+        `vlastní otázky z textu (${JSON.stringify(hromadne)})`);
 
       // Doporučení: „Procvičit“ spustí kvíz s chybami.
       await otevriRodice14();

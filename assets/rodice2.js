@@ -1,11 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=f6331789';
-import { mluv } from './hlas.js?v=f6331789';
-import { oslava, zvuk } from './efekty.js?v=f6331789';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=f6331789';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=f6331789';
+import { h } from './dom.js?v=3c0778cf';
+import { mluv } from './hlas.js?v=3c0778cf';
+import { oslava, zvuk } from './efekty.js?v=3c0778cf';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=3c0778cf';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=3c0778cf';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -283,6 +283,14 @@ export function tiskniTest(info) {
 // ------------------------------------------------------------------ kvíz s vlastními otázkami
 const KLIC_OTAZKY = 'globus-vlastni-otazky';
 export const vlastniOtazky = () => cti(KLIC_OTAZKY, []);
+// Víc otázek najednou (D081): jeden řádek = „otázka; správná odpověď; špatná; špatná“ – oddělovač ; nebo | nebo
+// tabulátor (zkopírované řádky z tabulky). Špatné odpovědi jdou i za sebou s čárkou.
+export function prectiRadkyOtazek(text) {
+  return String(text || '').split(/\r?\n/).map((r) => r.split(/[;|\t]/).map((x) => x.trim()).filter(Boolean))
+    .filter((c) => c.length >= 3)
+    .map(([q, a, ...sp]) => ({ q: q.slice(0, 120), a: a.slice(0, 40), s: sp.flatMap((x) => x.split(',')).map((x) => x.trim().slice(0, 40)).filter((x) => x && x !== a).slice(0, 3) }))
+    .filter((o) => o.q && o.a && o.s.length);
+}
 export function sekceVlastniOtazky({ hraj }) {
   const seznam = h('ol', { class: 'vlastni-otazky' });
   const q = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Otázka (třeba: Jak se jmenuje naše řeka?)', 'aria-label': 'Otázka' });
@@ -304,11 +312,26 @@ export function sekceVlastniOtazky({ hraj }) {
         vykresli();
       },
     }, '➕ Přidat')),
+    hromadneOtazky(vykresli),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => hraj(vlastniOtazky()) }, '▶ Hrát'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
         const url = `${location.origin}${location.pathname}?otazky=${b64(vlastniOtazky())}`;
         try { await navigator.clipboard.writeText(url); e.currentTarget.textContent = '✓ Odkaz zkopírován'; } catch { e.currentTarget.replaceWith(h('input', { class: 'kviz-odkaz', value: url, readonly: true })); }
       } }, '🔗 Poslat odkazem')));
+}
+function hromadneOtazky(vykresli) {
+  const pole = h('textarea', { class: 'vlastni-hromadne', rows: 4, 'aria-label': 'Víc otázek najednou',
+    placeholder: 'Jedna otázka na řádek: otázka; správná odpověď; špatná; špatná\nTřeba: Jak se jmenuje naše řeka?; Labe; Vltava; Morava' });
+  const hlaska = h('p', { class: 'poznamka', 'aria-live': 'polite' });
+  const vlozit = h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
+    const nove = prectiRadkyOtazek(pole.value);
+    if (!nove.length) { hlaska.textContent = 'Nenašel jsem žádnou celou otázku – každý řádek potřebuje otázku, správnou a aspoň jednu špatnou odpověď.'; return; }
+    zapis(KLIC_OTAZKY, [...vlastniOtazky(), ...nove].slice(-30));
+    pole.value = '';
+    hlaska.textContent = `Přidáno ${nove.length} ${nove.length === 1 ? 'otázka' : nove.length < 5 ? 'otázky' : 'otázek'}.`;
+    vykresli();
+  } }, '📋 Vložit otázky');
+  return h('details', { class: 'vlastni-hromadne-blok' }, h('summary', {}, '📋 Vložit víc otázek najednou (třeba z tabulky)'), pole, vlozit, hlaska);
 }
 export const prectiOtazky = (t) => zB64(t);
 export function hrajOtazky(otazky) {

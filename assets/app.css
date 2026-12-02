@@ -2120,6 +2120,8 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .hry-sveta-hlava .vlajka { height: 18px; width: auto; border-radius: 2px; }
 .hry-sveta-hlava small { color: var(--text-tlumeny); }
 .hry-sveta-text { margin: 6px 0; }
+.vlastni-hromadne { width: 100%; margin: 6px 0; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.25); color: inherit; font: inherit; }
+.vlastni-hromadne-blok summary { cursor: pointer; margin: 6px 0; }
 .prestavka-napad { font-size: calc(19px * var(--pismo)); font-weight: 700; }
 .prestavka-cas { color: var(--text-tlumeny); }
 .prestavka-pruh { display: block; width: 100%; height: 12px; margin: 10px 0; accent-color: var(--zluta); }
