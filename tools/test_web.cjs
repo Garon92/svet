@@ -335,6 +335,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return r;
     });
     ocekavej(kvizVypravy.tlacitko && /Ve kterém státě je zastávka/.test(kvizVypravy.otazka) && kvizVypravy.moznosti === 4, `kvíz z výpravy (${JSON.stringify(kvizVypravy)})`);
+    // Výprava Marco Polo (F035): mezi objevnými cestami; na konci trasa vede z Benátek až do Pekingu a zpátky.
+    const marco = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const { VYPRAVY } = await import(`/assets/vypravy.js?v=${v}`);
+      const vp = window.globus.vypravy;
+      const mp = VYPRAVY.find((x) => x.id === 'marco-polo');
+      vp.otevri();
+      const karta = [...document.querySelectorAll('#vyprava .vyprava-karta')].some((b) => /Marco Polo do Číny/.test(b.textContent));
+      vp.start(mp, mp.kroky.length - 1);
+      await new Promise((ok) => setTimeout(ok, 500));
+      const d = await window.globus.map.getSource('vyprava-trasa')?.getData();
+      const body = (d?.features || []).flatMap((f) => f.geometry.coordinates.flat());
+      vp.otevri();
+      return { karta, kroku: mp.kroky.length, peking: body.some(([x, y]) => Math.abs(x - 116.4) < 0.5 && Math.abs(y - 39.9) < 0.5), body: body.length };
+    });
+    ocekavej(marco.karta && marco.kroku === 10 && marco.peking && marco.body > 40, `výprava Marco Polo (${JSON.stringify(marco)})`);
     // Věděl jsi? u první zastávky v Česku (výprava Po stopách Karla IV.).
     await page.evaluate(async () => {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

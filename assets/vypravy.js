@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=dc7e8ede';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=dc7e8ede';
+import { h, listovaniPrstem } from './dom.js?v=13bc2f18';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=13bc2f18';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -655,6 +655,21 @@ export const VYPRAVY = [
     ],
   },
   {
+    id: 'marco-polo', nazev: 'Marco Polo do Číny', ikona: '🏯', plavba: true, popis: 'Benátčan Marco Polo putoval po Hedvábné stezce ke dvoru mongolského chána Kublaje a zpátky se vrátil po moři (1271–1295).',
+    kroky: [
+      { nadpis: 'Benátky', bod: [12.33, 45.44], zoom: 6, wiki: 'Marco Polo', text: 'V roce 1271 vyrazil sedmnáctiletý Marco Polo z Benátek s tatínkem Niccolem a strýcem Maffeem. Do Číny jim cesta trvala skoro čtyři roky.' },
+      { nadpis: 'Akko', bod: [35.07, 32.93], zoom: 6, pres: [[18.5, 40], [22, 36.5], [28, 35]], wiki: 'Akko', text: 'Nejdřív se plavili přes Středozemní moře do přístavu Akko ve Svaté zemi. Odtud pokračovali po souši přes dnešní Turecko a Írán.' },
+      { nadpis: 'Hormuz', bod: [56.45, 27.1], zoom: 5, pres: [[35.8, 36.8], [41.3, 39.9], [46.3, 38.08], [54.37, 31.9], [57.08, 30.28]], wiki: 'Hormuz', text: 'V přístavu Hormuz chtěli nasednout na loď do Indie. Lodě sešité provazy jim ale připadaly moc chatrné, a tak šli dál po souši.' },
+      { nadpis: 'Pamír – Střecha světa', bod: [73.5, 37.5], zoom: 5, pres: [[57.08, 30.28], [61, 33], [66.9, 36.75], [70.5, 37.1]], wiki: 'Pamír', text: 'Pak přešli vysoké hory Pamír, kterým se říká Střecha světa. Marco psal, že je tu taková výška a zima, že oheň nehřeje jako jinde a jídlo se špatně vaří.' },
+      { nadpis: 'Kašgar', bod: [75.99, 39.47], zoom: 6, wiki: 'Kašgar', text: 'Za horami leží oáza Kašgar. Odtud vedla Hedvábná stezka kolem pouště Taklamakan – karavany velbloudů tudy vozily hedvábí, koření a drahé kameny.' },
+      { nadpis: 'Přes poušť', bod: [94.66, 40.14], zoom: 5, pres: [[77.24, 38.4], [79.92, 37.11], [85.53, 38.13], [89.5, 39.6]], wiki: 'Tun-chuang', text: 'Cesta přes poušť trvala přes měsíc. Marco vyprávěl, že se tu dá snadno zabloudit a že poutníci v noci slyší podivné hlasy. Na jejím konci leží oáza Tun-chuang.' },
+      { nadpis: 'Letní palác Šang-tu', bod: [116.18, 42.36], zoom: 6, pres: [[100.45, 38.93], [106.2, 38.5], [111.7, 40.8]], wiki: 'Šang-tu', text: 'V roce 1275 dorazili do letního paláce mongolského vládce Kublaje v Šang-tu. Chán si Marca oblíbil a posílal ho jako svého vyslance po celé říši.' },
+      { nadpis: 'Chánbalyk – dnešní Peking', bod: [116.4, 39.9], zoom: 7, wiki: 'Kublaj', text: 'Hlavní město Chánbalyk – dnešní Peking – Marca ohromilo. Viděl tu papírové peníze, černé kameny, které hoří jako dřevo (uhlí), a poštu s koňmi, která donesla zprávu přes celou říši.' },
+      { nadpis: 'Sumatra', bod: [95.3, 5.55], zoom: 5, pres: [[117.5, 31], [118.6, 24.9], [109.5, 12.5], [104.5, 1.5]], wiki: 'Sumatra', text: 'Po sedmnácti letech v Číně se Polové vraceli po moři. Doprovázeli mongolskou princeznu, která se měla vdávat v Persii. Na Sumatře čekali pět měsíců, než začal foukat správný vítr.' },
+      { nadpis: 'Zpátky v Benátkách', bod: [12.33, 45.44], zoom: 5, pres: [[80.5, 5.8], [73, 15], [56.45, 27.1], [46.3, 38.08], [39.72, 41.0], [28.98, 41.0], [22, 36.5], [18.5, 40]], wiki: 'Milion (kniha)', text: 'V roce 1295 se po čtyřiadvaceti letech vrátili domů. Později Marco vyprávěl o cestě ve vězení spoluvězni a vznikla slavná kniha Milion. Mnozí mu nevěřili – prý ale řekl, že nevyprávěl ani polovinu toho, co viděl.' },
+    ],
+  },
+  {
     id: 'cas-cesko', nazev: 'Cesta časem po Česku', ikona: '⏳',
     popis: 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu a dnešnímu Česku – na mapách minulosti.',
     kroky: [
@@ -958,7 +973,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=dc7e8ede').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=13bc2f18').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));
