@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=4365d5b6';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=4365d5b6';
-import { oslava, zvuk } from './efekty.js?v=4365d5b6';
+import { h, listovaniPrstem } from './dom.js?v=0cc72eca';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=0cc72eca';
+import { oslava, zvuk } from './efekty.js?v=0cc72eca';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -28,6 +28,40 @@ function zapisChybuLekce(lekceId, otazka, ok) {
 }
 
 export const LEKCE = [
+  // Pro předškoláky (F091, F093): barvy na mapě a „kde bydlím“ – od domu až po celou Zemi.
+  {
+    id: 'barvy-mapy', ikona: '🎨', nazev: 'Barvy na mapě', trida: 'předškoláci',
+    zastavky: [
+      { nadpis: 'Modrá je voda', pohled: { center: [-30, 20], zoom: 1.8 }, text: 'Když se na glóbus podíváš, nejvíc je tu modré barvy. To je voda – moře a oceány. Vody je na Zemi víc než pevniny.' },
+      { nadpis: 'Zelená jsou lesy a louky', pohled: { center: [-60, -5], zoom: 3.2 }, text: 'Zelená barva jsou lesy, louky a pole. Tady v Jižní Americe roste obrovský prales Amazonie – žijí v něm opice a papoušci.' },
+      { nadpis: 'Žlutá a hnědá je poušť', pohled: { center: [12, 23], zoom: 3.2 }, text: 'Žlutohnědá místa jsou pouště. Tahle velká je Sahara v Africe – skoro tam neprší a je tam spousta písku.' },
+      { nadpis: 'Bílá je sníh a led', pohled: { center: [-42, 72], zoom: 2.8 }, text: 'Bílá barva je sníh a led. Tohle je Grónsko – velký ostrov skoro celý pod ledem. Je tam pořád zima.' },
+      { nadpis: 'Vrásky jsou hory', pohled: { center: [86, 29], zoom: 4.6 }, text: 'Hory vypadají jako zmačkaný papír. Tady jsou Himálaje a v nich nejvyšší hora světa – Mount Everest.' },
+    ],
+    otazky: [
+      ['Co je na mapě modře?', 'voda', 'les', 'poušť'],
+      ['Jakou barvu mají na mapě lesy?', 'zelenou', 'bílou', 'modrou'],
+      ['Kde je na mapě bílá barva?', 'kde je sníh a led', 'kde je moře', 'kde je město'],
+      ['Jak se jmenuje velká poušť v Africe?', 'Sahara', 'Amazonie', 'Grónsko'],
+    ],
+  },
+  {
+    id: 'kde-bydlim', ikona: '🏠', nazev: 'Kde bydlím', trida: 'předškoláci',
+    zastavky: [
+      { nadpis: 'Můj dům', pohled: { center: [14.4205, 50.0875], zoom: 17 }, text: 'Každý bydlí v nějakém domě. Dům stojí v ulici a ulice mají jména – podle nich tě najde pošťák.' },
+      { nadpis: 'Moje obec nebo město', pohled: { center: [14.42, 50.087], zoom: 11 }, text: 'Hodně ulic a domů dohromady je obec nebo město. Tohle je Praha – největší město v Česku.' },
+      { nadpis: 'Můj kraj', pohled: { center: [14.6, 49.95], zoom: 7.5 }, vrstvy: ['kraje'], text: 'Obce a města patří do krajů. Česko má čtrnáct krajů – jedním z nich je i Praha.' },
+      { nadpis: 'Můj stát – Česko', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'Kraje dohromady tvoří stát. Náš stát se jmenuje Česko a jeho hlavní město je Praha.' },
+      { nadpis: 'Můj světadíl – Evropa', pohled: { center: [15, 52], zoom: 3 }, text: 'Česko leží v Evropě. Evropa je světadíl – kus pevniny s mnoha státy.' },
+      { nadpis: 'Naše Země', pohled: { center: [15, 30], zoom: 1.4 }, text: 'A všechny světadíly a oceány dohromady jsou naše planeta Země. Tady bydlíme všichni.' },
+    ],
+    otazky: [
+      ['Co je větší?', 'kraj', 'dům', 'ulice'],
+      ['Jak se jmenuje náš stát?', 'Česko', 'Evropa', 'Praha'],
+      ['Na kterém světadíle bydlíme?', 'v Evropě', 'v Africe', 'v Americe'],
+      ['Jak se jmenuje naše planeta?', 'Země', 'Mars', 'Měsíc'],
+    ],
+  },
   {
     id: 'domov', ikona: '🏡', nazev: 'Náš domov Česko', trida: '1.–2. třída',
     zastavky: [
@@ -1040,7 +1074,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=4365d5b6'), import('./rodice-zaklad.js?v=4365d5b6')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=0cc72eca'), import('./rodice-zaklad.js?v=0cc72eca')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
