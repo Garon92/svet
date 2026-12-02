@@ -1,8 +1,8 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
-// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=0a9b0f16';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=0a9b0f16';
-import { oslava, zvuk } from './efekty.js?v=0a9b0f16';
+// Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem? a Balónky s vlajkami. Hrají se v okně, data jsou ze státních údajů.
+import { h } from './dom.js?v=daaa1daa';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=daaa1daa';
+import { oslava, zvuk } from './efekty.js?v=daaa1daa';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -619,6 +619,54 @@ export function seradStaty({ info }) {
   }, vlajka(s), ` ${s.name}`)));
   obrazovka('📏 Seřaď podle velikosti', 'Který stát je největší? A který nejmenší?', tlacitka, rada, zprava);
   return spravne.map((s) => s.id);
+}
+
+// ------------------------------------------------------------------ Kolik lidí tam žije? (D032)
+// Odhad počtu obyvatel posuvníkem (logaritmicky od 10 tisíc po 1,5 miliardy) – pro srovnání je vidět Česko.
+// Body podle přesnosti: do ±25 % tři hvězdy, do ×1,6 dvě, do ×2,5 jedna.
+const popisLidi = (n) => (n >= 1e9 ? `${cislo.format(Math.round(n / 1e8) / 10)} miliardy`
+  : n >= 1e6 ? `${cislo.format(n >= 1e8 ? Math.round(n / 1e6) : Math.round(n / 1e5) / 10)} milionu` : `${cislo.format(Math.round(n / 1000))} tisíc`);
+export function odhadniObyvatele({ info }) {
+  ++generace;
+  const pool = staty(info, 1e5);
+  const cesko = info.CZE?.obyvatel || 10.9e6;
+  const KOL = 5;
+  let celkem = 0;
+  let kolo = 0;
+  const zPolohy = (p) => 10 ** (4 + (Number(p) / 1000) * 5.18);
+  const dalsi = () => {
+    if (kolo >= KOL) {
+      obrazovka('👥 Kolik lidí tam žije?', null, h('h3', {}, `Celkem ★ ${celkem} z ${KOL * 3}`),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, 'Hrát znovu'));
+      if (celkem >= 12) oslava();
+      return;
+    }
+    kolo += 1;
+    const s = nahodne(pool.filter((x) => x.id !== 'CZE'));
+    const posuvnik = h('input', { type: 'range', min: 0, max: 1000, step: 1, value: 500, 'aria-label': 'Odhad počtu obyvatel' });
+    const hodnota = h('strong', {}, popisLidi(zPolohy(500)));
+    posuvnik.addEventListener('input', () => { hodnota.textContent = popisLidi(zPolohy(posuvnik.value)); });
+    const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const tl = h('button', {
+      type: 'button', class: 'tlacitko-start odhad-tipnout', onclick: () => {
+        const pomer = zPolohy(posuvnik.value) / s.obyvatel;
+        const odchylka = Math.max(pomer, 1 / pomer);
+        const body = odchylka <= 1.25 ? 3 : odchylka <= 1.6 ? 2 : odchylka <= 2.5 ? 1 : 0;
+        celkem += body;
+        zvuk(body ? 'ok' : 'chyba');
+        posuvnik.disabled = true;
+        zprava.textContent = `Ve skutečnosti tam žije asi ${popisLidi(s.obyvatel)} lidí. ${['Vedle 🙈', 'Docela blízko!', 'Výborně!', 'Skoro přesně! 🎯'][body]} (+${body})`;
+        tl.textContent = kolo >= KOL ? 'Výsledek' : 'Další →';
+        tl.onclick = dalsi;
+      },
+    }, 'Hádám');
+    obrazovka('👥 Kolik lidí tam žije?', `Kolo ${kolo} z ${KOL} · ★ ${celkem}`,
+      h('p', { class: 'minihra-otazka' }, vlajka(s), ' Kolik lidí žije ve státě ', h('strong', {}, s.name), '?'),
+      h('p', { class: 'poznamka' }, `Pro srovnání: v Česku žije asi ${popisLidi(cesko)} lidí.`),
+      h('div', { class: 'rocni-ovladani' }, h('span', {}, '10 tisíc'), posuvnik, h('span', {}, '1,5 miliardy')), h('p', {}, 'Tvůj odhad: ', hodnota), tl, zprava);
+    okno.dataset.cil = s.id;
+  };
+  dalsi();
 }
 
 // ------------------------------------------------------------------ Odhadni vzdálenost

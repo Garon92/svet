@@ -78,7 +78,7 @@ export const TEMATA_SKRYTI = {
   valky: { nazev: 'Války a dobývání (mapy minulosti, Souboj o mapu)', akce: ['dejiny', 'souboj', 'dvaIpady'], vrstvy: ['dejiny'] },
   hry: {
     nazev: 'Hry a souboje (jen učení: zůstanou lekce, výpravy a kvízy)',
-    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'kdoNepatri', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'balonky', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
+    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'kdoNepatri', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'balonky', 'odhadniObyvatele', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
       'cestovatel', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad', 'mjz', 'bingo', 'cestaSousedy'],
     vrstvy: [],
   },

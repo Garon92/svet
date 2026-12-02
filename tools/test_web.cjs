@@ -3092,6 +3092,20 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return v;
       });
       ocekavej(balonky.pocet === 5 && /Kde je vlajka/.test(balonky.otazka || '') && /Správně/.test(balonky.zprava || ''), `balónky s vlajkami (${JSON.stringify(balonky)})`);
+      const odhadLidi = await page.evaluate(() => {
+        const m = window.globus.minihry;
+        const info = window.globus.kviz.api.info();
+        m.odhadniObyvatele({ info });
+        const okno = document.getElementById('minihry');
+        const s = info[okno.dataset.cil];
+        // Posuvník přesně na skutečný počet (log stupnice) → tři hvězdy.
+        const p = okno.querySelector('input[type=range]');
+        p.value = String(Math.round(((Math.log10(s.obyvatel) - 4) / 5.18) * 1000));
+        p.dispatchEvent(new Event('input'));
+        okno.querySelector('.odhad-tipnout').click();
+        return okno.querySelector('.kviz-zprava')?.textContent || '';
+      });
+      ocekavej(/\(\+3\)/.test(odhadLidi), `kolik lidí tam žije? (${odhadLidi})`);
 
       const serad = await page.evaluate(() => {
         const m = window.globus.minihry;
