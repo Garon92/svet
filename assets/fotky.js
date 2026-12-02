@@ -13,9 +13,8 @@ const SLUZBY = {
 const tvar = (n, [a, b, c]) => n + (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
 const bezHtml = (s) => {
   if (!s) return '';
-  const d = document.createElement('div');
-  d.innerHTML = s;
-  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  // DOMParser: z HTML metadat se nic nespustí ani nenačte (na rozdíl od innerHTML v odpojeném divu).
+  return (new DOMParser().parseFromString(s, 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
 };
 
 // Načte JSON; při přetížení služby (Wikimedia občas hlásí „too busy“) to jednou zkusí znovu.

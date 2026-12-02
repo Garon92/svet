@@ -2,6 +2,36 @@
 export const $ = (s, el = document) => el.querySelector(s);
 
 // Vytvoří prvek bez innerHTML – texty z Wikipedie apod. se nikdy nevkládají jako HTML.
+// Autor a licence fotky z Wikimedia Commons (G087) – licence CC vyžadují uvést autora. Dotaz se pošle až u zobrazené
+// fotky a výsledek se pamatuje; bez internetu zůstane jen odkaz na stránku souboru (tam autor i licence jsou).
+// HTML z metadat se čte přes DOMParser – nic se z něj nespustí ani nenačte.
+const zdrojeFotek = new Map();
+export function souborCommons(url) {
+  const s = String(url || '');
+  const m = /\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(s) || /\/wiki\/Special:FilePath\/([^?#]+)/.exec(s);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch { return null; }
+}
+export function popisekFotky(soubor) {
+  if (!soubor) return null;
+  const odkaz = h('a', { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(soubor.replace(/ /g, '_'))}`, target: '_blank', rel: 'noopener' }, '📷 Wikimedia Commons');
+  const el = h('p', { class: 'foto-zdroj' }, odkaz);
+  if (!zdrojeFotek.has(soubor)) {
+    const u = new URL('https://commons.wikimedia.org/w/api.php');
+    const parametry = { action: 'query', format: 'json', formatversion: '2', origin: '*', prop: 'imageinfo', iiprop: 'extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', titles: `File:${soubor}` };
+    for (const [k, v] of Object.entries(parametry)) u.searchParams.set(k, v);
+    zdrojeFotek.set(soubor, fetch(u).then((r) => r.json()).then((d) => {
+      const m = d.query?.pages?.[0]?.imageinfo?.[0]?.extmetadata || {};
+      const autor = (new DOMParser().parseFromString(m.Artist?.value || '', 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+      return { autor: autor.length > 70 ? `${autor.slice(0, 68)}…` : autor, licence: m.LicenseShortName?.value || '' };
+    }).catch(() => null));
+  }
+  zdrojeFotek.get(soubor).then((z) => {
+    if (z && (z.autor || z.licence)) odkaz.textContent = `📷 ${[z.autor, z.licence].filter(Boolean).join(' · ')} · Wikimedia Commons`;
+  });
+  return el;
+}
+
 export function h(tag, attrs = {}, ...deti) {
   const el = document.createElement(tag);
   // Obrázky (vlajky, fotky) se dekódují mimo hlavní vlákno – seznamy plných vlajek se na iPadu posouvají plynuleji (A007).

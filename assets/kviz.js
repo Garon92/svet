@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=a5b98ff6';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=a5b98ff6';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=a5b98ff6';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=a5b98ff6';
-import { souradniceText } from './styl.js?v=a5b98ff6';
-import { oslava, zvuk } from './efekty.js?v=a5b98ff6';
-import { SVATKY, datumSvatku } from './kultura.js?v=a5b98ff6';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=a5b98ff6';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a5b98ff6';
+import { h, popisekFotky, souborCommons } from './dom.js?v=2916fbc0';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=2916fbc0';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=2916fbc0';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=2916fbc0';
+import { souradniceText } from './styl.js?v=2916fbc0';
+import { oslava, zvuk } from './efekty.js?v=2916fbc0';
+import { SVATKY, datumSvatku } from './kultura.js?v=2916fbc0';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=2916fbc0';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=2916fbc0';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1234,7 +1234,7 @@ export class Kviz {
           h('p', { class: 'poznamka' }, `${IKONA_OBRYSU[this.cil.druhObrysu]} Je to ${this.cil.druhObrysu}.`));
       }
       if (tema === 'planety') return h('div', { class: 'kviz-planeta', role: 'img', 'aria-label': 'Povrch vesmírného tělesa', style: `background-image:url(${this.cil.obrazek})` });
-      if (tema === 'cz_hrady') return h('img', { class: 'kviz-foto', src: this.cil.foto, alt: 'Fotka hradu nebo zámku', onerror: (e) => { e.target.hidden = true; } });
+      if (tema === 'cz_hrady') return h('div', { class: 'kviz-foto-obal' }, h('img', { class: 'kviz-foto', src: this.cil.foto, alt: 'Fotka hradu nebo zámku', onerror: (e) => { e.target.hidden = true; } }), popisekFotky(souborCommons(this.cil.foto)));
       if (tema === 'jidla') {
         const j = this.cil.jidlo;
         const foto = h('img', { class: 'kviz-foto', alt: j.n, hidden: true, onerror: (e) => { e.target.hidden = true; } });
@@ -1295,10 +1295,15 @@ export class Kviz {
       const nadpis = rekord || tema === 'souradnice' || tema === 'dinosauri' ? c.otazka : c.druh === 'zvire' ? `Kde žije ${c.name.toLowerCase()}?` : 'Kde je tohle místo?';
       let foto = null;
       if (tema === 'foto' || tema === 'zvirata') {
-        foto = h('img', { class: 'kviz-foto', src: c.foto || '', alt: tema === 'zvirata' ? `Fotka: ${c.name}` : 'Fotka – kde to je?', onerror: (e) => { e.target.hidden = true; } });
+        const img = h('img', { class: 'kviz-foto', src: c.foto || '', alt: tema === 'zvirata' ? `Fotka: ${c.name}` : 'Fotka – kde to je?', onerror: (e) => { e.target.hidden = true; } });
+        // Autor a licence fotky (G087) pod fotkou – jméno souboru se nikde neukazuje, jen odkaz na jeho stránku.
+        const zdroj = h('div', { class: 'kviz-foto-zdroj' });
+        const podepis = (url) => { const p = popisekFotky(souborCommons(url)); if (p) zdroj.replaceChildren(p); };
+        if (c.foto) podepis(c.foto);
         if (!c.foto && c.wiki) {
-          this.api.souhrn(c.wiki).then((sh) => { if (sh?.thumbnail?.source) foto.src = sh.thumbnail.source.replace(/\/\d+px-/, '/640px-'); });
+          this.api.souhrn(c.wiki).then((sh) => { if (sh?.thumbnail?.source) { img.src = sh.thumbnail.source.replace(/\/\d+px-/, '/640px-'); podepis(sh.thumbnail.source); } });
         }
+        foto = h('div', { class: 'kviz-foto-obal' }, img, zdroj);
       }
       const napoveda = h('p', { class: 'kviz-napoveda' });
       if (tema === 'foto' && c.druh === 'unesco') {

@@ -593,6 +593,11 @@ body.vyprava-otevrena .stav { display: none; }
 
 /* ------------------------------------------------------------------ kvíz: doplňky 2 */
 .kviz-foto { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; display: block; margin: 0 0 10px; background: #000; }
+/* Autor a licence fotky (G087) – drobně pod fotkou, odkaz na stránku souboru na Commons. */
+.foto-zdroj { margin: -4px 0 8px; font-size: calc(11px * var(--pismo)); line-height: 1.3; color: var(--text-tlumeny); }
+.foto-zdroj a { color: inherit; text-decoration: none; }
+.foto-zdroj a:hover, .foto-zdroj a:focus-visible { text-decoration: underline; }
+.kviz-foto-obal .foto-zdroj { margin-top: -6px; }
 .kviz-ikona { font-size: calc(40px * var(--pismo)); line-height: 1; flex: none; }
 /* Obrysy států, hymny a stopovačka */
 .kviz-ukol-sloupec { flex-direction: column; align-items: stretch; }

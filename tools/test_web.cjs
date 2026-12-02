@@ -1380,6 +1380,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ostrejsiNahled(s(400), { dpr: 2, sirka: 1024 }), ostrejsiNahled({}, {})].map((x) => (x ? x.match(/\/(\d+)px-F\.jpg(\?utm_source=x)?$/)?.slice(1).join('') || x : 'null'));
     });
     ocekavej(nahledy.join(',') === '500?utm_source=x,960?utm_source=x,500?utm_source=x,330?utm_source=x,null', `ostřejší náhledy fotek (${nahledy.join(', ')})`);
+    // Autor a licence fotek z Commons (G087): jméno souboru z obou druhů odkazů, místní soubory Wikipedie ne, popisek s odkazem.
+    const zdrojeFotek = await page.evaluate(async () => {
+      const v = new URL(document.querySelector('script[type=module]').src).search;
+      const { souborCommons, popisekFotky } = await import(`./assets/dom.js${v}`);
+      return [souborCommons('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/F_x.jpg/330px-F_x.jpg'),
+        souborCommons('https://commons.wikimedia.org/wiki/Special:FilePath/Aapravasi%20Ghat%20Museum%2C%20Mauritius%20(41).jpg?width=640'),
+        souborCommons('https://upload.wikimedia.org/wikipedia/cs/thumb/a/ab/X.jpg/330px-X.jpg'), popisekFotky('Aapravasi Ghat Museum, Mauritius (41).jpg').querySelector('a').href];
+    });
+    ocekavej(zdrojeFotek[0] === 'F_x.jpg' && zdrojeFotek[1] === 'Aapravasi Ghat Museum, Mauritius (41).jpg' && zdrojeFotek[2] === null
+      && /commons\.wikimedia\.org\/wiki\/File:Aapravasi_Ghat_Museum/.test(zdrojeFotek[3]), `zdroj fotek z Commons (${JSON.stringify(zdrojeFotek)})`);
     ocekavej(await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('mesta-body', 'circle-radius')).includes('"pop"')),
       'tečky velkých měst podle počtu obyvatel');
     // Data Česka (A067): žádná prázdná jména, obce uvnitř Česka se správným krajem a okresem (bez okresu jen Praha), žádné duplicity
