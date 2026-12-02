@@ -5572,6 +5572,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }, [akce, okno, data]);
         ocekavej(karty.pocet >= aspon && !karty.neznamy.length && karty.zavreno, `${okno} (${JSON.stringify(karty)})`);
       }
+      // Jak velké je zvíře (G046): každé zvíře z mapy zvířat má velikost; žirafa = 5 dětí na sobě, kivi je menší než polovina dítěte.
+      const velikosti = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/velikosti-zvirat.js?v=${v}`);
+        const z = await fetch('/data/zvirata.json').then((r) => r.json());
+        const bez = [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.VELIKOSTI[n]);
+        return { bez, zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2) };
+      });
+      ocekavej(!velikosti.bez.length && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
+        && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak), `jak velké je zvíře (${JSON.stringify(velikosti)})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -6774,7 +6784,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
         'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'hledacka',
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
-        'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci',
+        'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci', 'vypravaKraje', 'vypravaLabe', 'vypravaPrvniLide',
         // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
         'dinoExpedice', 'zare', 'tiskEvropy']);
       const dlazdice = await page.evaluate(async () => {
@@ -6782,6 +6792,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const { OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);
         return OBJEVUJ.flatMap((sekce) => sekce.polozky.map((p) => [p[3], p[1]]));
       });
+      // Výprava otevře vlastní panel, který by tu zůstal otevřený a blokoval další dlaždice – každá patří do PRESKOCIT
+      // (výpravy mají vlastní testy). Proklikání se dělí po indexu, takže nová dlaždice jinde výpravu přesune do jiné čtvrtiny.
+      const vypravyNavic = dlazdice.filter(([k]) => k.startsWith('vyprava') && !PRESKOCIT.has(k)).map(([k]) => k);
+      ocekavej(!vypravyNavic.length, `dlaždice výprav chybí v PRESKOCIT: ${vypravyNavic.join(', ')}`);
       const nic = [];
       let proklikano = 0;
       const nastaveniPred = await page.evaluate(() => localStorage.getItem('globus-nastaveni'));
