@@ -4470,6 +4470,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         try { r2.obnovZalohu('{nejde'); } catch (e) { rozbita = e.message; }
         return { verze: z.verze, kontrola: /^[0-9a-f]{8}$/.test(z.kontrola), chyba, podvrh: localStorage.getItem('globus-test-podvrh'), rozbita };
       });
+      const nahledZ = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const z = { aplikace: 'atlas-svet-globus', verze: 2, datum: '2026-11-30T10:00:00Z', data: { 'globus-pas': JSON.stringify({ staty: { CZE: 1, FRA: 1 } }), 'globus-denik': JSON.stringify([{ n: 'Praha' }]) } };
+        return [r2.nahledZalohy(JSON.stringify(z)), r2.nahledZalohy('nesmysl')];
+      });
+      ocekavej(/2 razítek v pasu, 1 míst v deníku/.test(nahledZ[0] || '') && nahledZ[1] === null, `náhled zálohy (${JSON.stringify(nahledZ)})`);
       ocekavej(zaloha.verze === 2 && zaloha.kontrola && /poškozená/.test(zaloha.chyba) && zaloha.podvrh === null && /nejde přečíst/.test(zaloha.rozbita), `záloha s kontrolním součtem (${JSON.stringify(zaloha)})`);
       // Nahlášení špatné otázky: uloží se do seznamu pro rodiče.
       const nahlaseni = await page.evaluate(async () => {

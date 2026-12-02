@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=b07c8a81';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=b07c8a81';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b07c8a81';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=b07c8a81';
-import { oslava, zvuk } from './efekty.js?v=b07c8a81';
+import { h } from './dom.js?v=a392a6bb';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=a392a6bb';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a392a6bb';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=a392a6bb';
+import { oslava, zvuk } from './efekty.js?v=a392a6bb';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -435,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=b07c8a81').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=a392a6bb').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

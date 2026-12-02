@@ -1,10 +1,10 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=b07c8a81';
-import { mluv } from './hlas.js?v=b07c8a81';
-import { oslava, zvuk } from './efekty.js?v=b07c8a81';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b07c8a81';
+import { h } from './dom.js?v=a392a6bb';
+import { mluv } from './hlas.js?v=a392a6bb';
+import { oslava, zvuk } from './efekty.js?v=a392a6bb';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a392a6bb';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -41,19 +41,40 @@ export function obnovZalohu(obsah) {
   for (const [k, v] of Object.entries(z.data)) if (k.startsWith('globus-') && typeof v === 'string') localStorage.setItem(k, v);
   return Object.keys(z.data).length;
 }
+// Náhled zálohy před obnovením (A038): z jakého je data a co obsahuje (razítka, deník, kresby, lekce).
+export function nahledZalohy(obsah) {
+  let z;
+  try { z = typeof obsah === 'string' ? JSON.parse(obsah) : obsah; } catch { return null; }
+  if (z?.aplikace !== 'atlas-svet-globus' || !z.data) return null;
+  const cist = (k) => { try { return JSON.parse(z.data[k] || 'null'); } catch { return null; } };
+  const pocet = (x) => (Array.isArray(x) ? x.length : x && typeof x === 'object' ? Object.keys(x).length : 0);
+  const datum = z.datum ? new Date(z.datum).toLocaleDateString('cs-CZ') : '?';
+  return `Záloha z ${datum}: ${pocet(cist('globus-pas')?.staty)} razítek v pasu, ${pocet(cist('globus-denik'))} míst v deníku, `
+    + `${pocet(cist('globus-kresby'))} kreseb, ${pocet(cist('globus-lekce'))} lekcí (celkem ${Object.keys(z.data).length} položek).`;
+}
 export function sekceZaloha() {
   const stav = h('p', { class: 'poznamka', 'aria-live': 'polite' });
   const soubor = h('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'Soubor se zálohou', class: 'zaloha-soubor' });
   soubor.addEventListener('change', async () => {
     const f = soubor.files?.[0];
     if (!f) return;
-    try {
-      const n = obnovZalohu(await f.text());
-      stav.textContent = `✓ Obnoveno ${n} položek – glóbus se teď znovu načte.`;
-      setTimeout(() => location.reload(), 1200);
-    } catch (e) {
-      stav.textContent = `😕 ${e.message || 'Soubor nejde načíst.'}`;
-    }
+    const text = await f.text();
+    const nahled = nahledZalohy(text);
+    if (!nahled) { stav.textContent = '😕 Tohle není záloha glóbu.'; return; }
+    // Nejdřív ukázat, co se obnoví – data se přepíšou až po potvrzení.
+    stav.replaceChildren(`📦 ${nahled} Obnovením se přepíše, co je teď v tomhle zařízení. `,
+      h('button', {
+        type: 'button', class: 'tlacitko-start zaloha-potvrdit', onclick: () => {
+          try {
+            const n = obnovZalohu(text);
+            stav.textContent = `✓ Obnoveno ${n} položek – glóbus se teď znovu načte.`;
+            setTimeout(() => location.reload(), 1200);
+          } catch (e) {
+            stav.textContent = `😕 ${e.message || 'Soubor nejde načíst.'}`;
+          }
+        },
+      }, '✓ Obnovit'),
+      ' ', h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { stav.textContent = 'Obnovení zrušeno – nic se nezměnilo.'; soubor.value = ''; } }, 'Zrušit'));
   });
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💾 Záloha do souboru'),
     h('p', { class: 'poznamka' }, 'Pas, deník, kvízy, profily dětí i nastavení – všechno do jednoho souboru. Hodí se při výměně tabletu.'),
