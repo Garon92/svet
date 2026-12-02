@@ -532,4 +532,24 @@ export const SADY2 = {
       ['Větrný mlýn Ruprechtov', [16.8481, 49.3327], '🌬️', 'Větrný mlýn s kolem z mnoha lopatek jako na amerických farmách. V Evropě je jediný svého druhu.', 'Větrný mlýn Ruprechtov', 'Ruprechtov · větrný mlýn'],
     ],
   },
+  // ---- H054: co se vyrábí v Česku – auta, traktory, tužky, klavíry, sklo, porcelán, klobouky
+  vyroba: {
+    nazev: 'Co se vyrábí v Česku', ikona: '🏭', barva: '#ffa8a8', nadtitul: 'Vyrábí se v Česku',
+    body: [
+      ['Škoda Auto', [14.9306, 50.4211], '🚗', 'Auta Škoda se v Mladé Boleslavi vyrábějí přes sto let. Začínali Václav Laurin a Václav Klement – nejdřív jízdními koly, pak motocykly a auty.', 'Škoda Auto', 'Mladá Boleslav · auta'],
+      ['Tatra', [18.1494, 49.5988], '🚚', 'Jedna z nejstarších automobilek světa. Nákladní Tatry s pohonem všech kol mnohokrát vyhrály Rallye Dakar.', 'Tatra', 'Kopřivnice · nákladní auta'],
+      ['Koh-i-noor', [14.4747, 48.9747], '✏️', 'Tužky a pastelky z Českých Budějovic. Slavná žlutá tužka KOH-I-NOOR se tu dělá už přes sto let.', 'Koh-i-noor Hardtmuth', 'České Budějovice · tužky'],
+      ['Petrof', [15.8319, 50.2092], '🎹', 'Klavíry a pianina – Petrof je největší výrobce klavírů v Evropě. V Hradci Králové je od roku 1864.', 'Petrof', 'Hradec Králové · klavíry'],
+      ['Zetor', [16.672, 49.2], '🚜', 'Traktory Zetor se v Brně vyrábějí od roku 1946. Jméno vzniklo z písmene Z (Zbrojovka) a slova traktor.', 'Zetor', 'Brno · traktory'],
+      ['Baťa', [17.6669, 49.2331], '👞', 'Tomáš Baťa tu v roce 1894 začal vyrábět boty. Ze Zlína se stalo město továrny, která obouvala lidi po celém světě.', 'Baťa', 'Zlín · boty'],
+      ['Moser', [12.8375, 50.2281], '💎', 'Ručně foukané sklo z Karlových Varů – Moseru se říká král skla. Sklárna tu je od roku 1857.', 'Moser', 'Karlovy Vary · sklo'],
+      ['Cibulák z Dubí', [13.7889, 50.6811], '🫖', 'Porcelán s modrým vzorem, kterému se kvůli tvaru říká cibulák. V Dubí se vyrábí ručně malovaný.', 'Dubí', 'Dubí · porcelán'],
+      ['Jablonecká bižuterie', [15.17, 50.7278], '💠', 'Jablonec nad Nisou je město bižuterie: skleněné korálky, perličky a knoflíky odsud putovaly do celého světa.', 'Jablonec nad Nisou', 'Jablonec · korálky'],
+      ['Tonak', [18.0103, 49.5944], '🎩', 'Klobouky z Nového Jičína se vyrábějí od roku 1799 a nosí se po celém světě.', 'Tonak', 'Nový Jičín · klobouky'],
+      ['Autobusy z Vysokého Mýta', [16.1537, 49.9561], '🚌', 'Vysoké Mýto je město autobusů – vyrábějí se tu přes sto let, dřív pod jménem Karosa.', 'Iveco Czech Republic', 'Vysoké Mýto · autobusy'],
+      ['Varhany z Krnova', [17.7039, 50.0897], '🎵', 'V Krnově se od roku 1873 stavějí varhany pro kostely a koncertní sály po celém světě.', 'Rieger-Kloss', 'Krnov · varhany'],
+      ['Trubky z Kraslic', [12.5165, 50.324], '🎺', 'Kraslice jsou město dechových nástrojů – trubek, saxofonů a lesních rohů.', 'Amati (firma)', 'Kraslice · hudební nástroje'],
+      ['LEGO v Kladně', [14.1053, 50.1431], '🧱', 'V Kladně má LEGO velkou továrnu, odkud jezdí stavebnice do celé Evropy.', 'Lego', 'Kladno · stavebnice'],
+    ],
+  },
 };

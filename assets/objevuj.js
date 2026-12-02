@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e500a359';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e500a359';
+import { h } from './dom.js?v=64e02e0a';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=64e02e0a';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -56,6 +56,7 @@ export const OBJEVUJ = [
       ['🥨', 'Dobroty z Česka', 'Olomoucké tvarůžky, pardubický perník, štramberské uši, hořické trubičky – odkud jsou?', 'dobroty'],
       ['♨️', 'Lázně Česka', 'Vřídlo v Karlových Varech, Vincentka, zpívající fontána – a proč se v Třeboni koupou v bahně?', 'lazne'],
       ['⚙️', 'Technické památky Česka', 'Doly v Ostravě, Ještěd, lanovka na Petřín, Temelín i plavební kanál na Šumavě.', 'technika'],
+      ['🏭', 'Co se vyrábí v Česku', 'Auta Škoda, Tatry, žluté tužky, klavíry Petrof, klobouky i LEGO z Kladna – co se kde dělá?', 'vyroba'],
     ],
   },
   {
