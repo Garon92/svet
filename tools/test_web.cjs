@@ -4308,6 +4308,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { ulozeno: ulozeno.length, tlacitko: !!tl, stejna: otazka.startsWith(text), po: JSON.parse(localStorage.getItem('globus-lekce-chyby') || '[]').length };
       });
       ocekavej(chyba.ulozeno === 1 && chyba.tlacitko && chyba.stejna && chyba.po === 0, `škola: zopakovat chyby (${JSON.stringify(chyba)})`);
+      // Lekce o skutečných velikostech (F096): třetí zastávka ukáže obrys Grónska přesunutý do Afriky, seznam ho uklidí.
+      const velikosti = await page.evaluate(async () => {
+        const sk = window.globus.skola;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const obrys = async () => (await window.globus.map.getSource('porovnani')?.getData())?.features?.find((f) => f.geometry.type === 'MultiPolygon');
+        sk.seznam();
+        [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent))?.click();
+        [...document.querySelectorAll('#skola .vyprava-karta')].find((b) => /Jak velké jsou státy doopravdy/.test(b.textContent))?.click();
+        await cekej(300);
+        const prvni = !!(await obrys());
+        for (let i = 0; i < 2; i += 1) {
+          [...document.querySelectorAll('#skola button')].find((b) => /Další ▶/.test(b.textContent))?.click();
+          await cekej(300);
+        }
+        let g = null;
+        for (let i = 0; i < 40 && !g; i += 1) { g = await obrys(); if (!g) await cekej(150); }
+        const body = g ? g.geometry.coordinates.flat(2) : [];
+        const stredX = body.length ? body.reduce((a, p) => a + p[0], 0) / body.length : null;
+        sk.seznam();
+        await cekej(100);
+        return { prvni, gronsko: !!g, stredX, po: !!(await obrys()) };
+      });
+      ocekavej(!velikosti.prvni && velikosti.gronsko && Math.abs(velikosti.stredX - 20) < 30 && !velikosti.po, `škola: lekce o skutečných velikostech (${JSON.stringify(velikosti)})`);
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Výpravy, kartičky vlajek, pracovní list.

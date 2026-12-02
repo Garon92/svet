@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=b9c30f1c';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b9c30f1c';
-import { oslava, zvuk } from './efekty.js?v=b9c30f1c';
+import { h, listovaniPrstem } from './dom.js?v=9c85103d';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=9c85103d';
+import { oslava, zvuk } from './efekty.js?v=9c85103d';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -16,7 +16,8 @@ export function lekceKZopakovani(lekce, n = 2) {
 }
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
-// Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa).
+// Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa),
+// porovnej {stat, kam} – obrys státu ve skutečné velikosti přesunutý jinam (jde chytit a táhnout, F096).
 // Otázka: [text, správná odpověď, ...špatné odpovědi].
 // Otázky z lekcí, které se nepovedly – Škola je nabídne k zopakování (nejvýš 30, po správné odpovědi zmizí).
 const KLIC_CHYBY = 'globus-lekce-chyby';
@@ -341,6 +342,22 @@ export const LEKCE = [
       ['Kde se na ploché mapě státy nejvíc zvětšují?', 'u pólů', 'u rovníku', 'v Evropě', 'nikde'],
       ['Která mapa ukazuje velikosti států správně?', 'glóbus', 'plochá Mercatorova mapa', 'každá stejně', 'žádná'],
       ['Komu se hodila Mercatorova mapa se správnými směry?', 'námořníkům', 'kosmonautům', 'lyžařům', 'horolezcům'],
+    ],
+  },
+  {
+    id: 'skutecne-velikosti', ikona: '📏', nazev: 'Jak velké jsou státy doopravdy', trida: '4.–5. třída',
+    zastavky: [
+      { nadpis: 'Grónsko na ploché mapě', pohled: { center: [-20, 40], zoom: 1.2 }, mercator: true, staty: ['GRL'], text: 'Na ploché mapě vypadá Grónsko skoro tak velké jako celá Afrika. Je to ale pravda?' },
+      { nadpis: 'Grónsko na glóbu', pohled: { center: [-40, 62], zoom: 2.4 }, staty: ['GRL'], text: 'Na glóbu je vidět, že tak obrovské Grónsko není. Plochá mapa nafukuje místa blízko pólů – čím dál od rovníku, tím víc.' },
+      { nadpis: 'Grónsko v Africe', pohled: { center: [20, 3], zoom: 2.3 }, porovnej: { stat: 'GRL', kam: [20, 3] }, text: 'Tady je obrys Grónska ve skutečné velikosti, přesunutý do Afriky. Afrika je asi čtrnáctkrát větší! Chyť obrys prstem a přetáhni ho, kam chceš.' },
+      { nadpis: 'Rusko přes Jižní Ameriku', pohled: { center: [-60, -15], zoom: 2 }, porovnej: { stat: 'RUS', kam: [-60, -15] }, text: 'Rusko je největší stát světa. Je skoro stejně velké jako celá Jižní Amerika – obrys ji skoro celou zakryje.' },
+      { nadpis: 'Česko v Grónsku', pohled: { center: [-40, 70], zoom: 2.8 }, porovnej: { stat: 'CZE', kam: [-40, 72] }, text: 'A teď opačně: obrys Česka v Grónsku. Česko by se do Grónska vešlo asi sedmadvacetkrát.' },
+    ],
+    otazky: [
+      ['Proč vypadá Grónsko na ploché mapě tak velké?', 'plochá mapa nafukuje místa u pólů', 'Grónsko pořád roste', 'je to největší světadíl'],
+      ['Kolikrát je Afrika asi větší než Grónsko?', 'asi čtrnáctkrát', 'je stejně velká', 'dvakrát'],
+      ['Který stát je největší na světě?', 'Rusko', 'Grónsko', 'Česko'],
+      ['Kde jsou velikosti států nejpřesnější?', 'na glóbu', 'na ploché mapě', 'všude stejně'],
     ],
   },
   {
@@ -993,6 +1010,10 @@ export class Skola {
       this.map.setProjection({ type: 'globe' });
       this.mercator = false;
     }
+    if (this.porovnava) {
+      this.api.zrusPorovnani?.();
+      this.porovnava = false;
+    }
   }
 
   ukazZastavku() {
@@ -1010,6 +1031,10 @@ export class Skola {
       this.mercator = true;
     }
     this.api.rezim?.(z);
+    if (z.porovnej) {
+      this.api.porovnej?.(z.porovnej.stat, z.porovnej.kam);
+      this.porovnava = true;
+    }
     const zoom = this.api.zoomProSirku && !z.mercator ? this.api.zoomProSirku(z.pohled.zoom, z.pohled.center[1]) : z.pohled.zoom;
     // Naklonit jde jen zastávka s 3D terénem (pohled.pitch) – jinak se mapa vždy srovná.
     this.map.flyTo({ ...z.pohled, zoom, pitch: z.pohled.pitch ?? 0, bearing: z.pohled.bearing ?? 0, offset: this.api.posun(), duration: 2200 });
@@ -1108,7 +1133,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b9c30f1c'), import('./rodice-zaklad.js?v=b9c30f1c')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=9c85103d'), import('./rodice-zaklad.js?v=9c85103d')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
