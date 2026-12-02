@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=7f2da29e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=7f2da29e';
+import { h } from './dom.js?v=95c0510b';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=95c0510b';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -213,7 +213,7 @@ export const OBJEVUJ = [
       ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka.', 'dinoExpedice'],
       ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
       ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
-      ['🏝️', 'Obrysy řek, ostrovů a hor', 'Poznáš Nil, Island nebo Alpy podle tvaru?', 'kvizObrysy'],
+      ['🏝️', 'Obrysy řek, ostrovů, hor a poloostrovů', 'Poznáš Nil, Island, Alpy nebo Skandinávii podle tvaru?', 'kvizObrysy'],
       ['🧳', 'Hra na cestovatele', 'Z Prahy do Tokia vlakem, lodí a letadlem – a vejdi se do rozpočtu.', 'cestovatel'],
       ['🚀', 'Přistaň s raketou', 'Přistaň jemně na Měsíci, Marsu nebo Zemi.', 'raketa'],
       ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jednom tabletu – kdo dřív klepne správně.', 'duel'],

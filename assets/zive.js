@@ -1,5 +1,5 @@
 // Živá Země: den a noc, časová pásma s aktuálním časem, zemětřesení (USGS) a Mezinárodní vesmírná stanice.
-import { dataUrl } from './styl.js?v=7f2da29e';
+import { dataUrl } from './styl.js?v=95c0510b';
 
 const rad = (d) => (d * Math.PI) / 180;
 const deg = (r) => (r * 180) / Math.PI;

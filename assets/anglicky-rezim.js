@@ -28,7 +28,7 @@ export const SLOVNIK = {
   'Památky UNESCO': 'UNESCO sites', 'Hrady a zámky': 'Castles and chateaux', 'Jídla světa': 'Food of the world', 'Pověsti a báje': 'Legends and myths',
   'Vynálezy': 'Inventions', 'Jeskyně a rozhledny Česka': 'Caves and lookout towers of Czechia', 'Slovníček': 'Glossary', 'Proč máme roční období?': 'Why do we have seasons?',
   'Rychlé prsty': 'Quick fingers', 'Hledačka': 'Treasure hunt', 'Odkud hraje tohle rádio?': 'Where is this radio from?', 'Kde žije zvíře?': 'Where does it live?',
-  'Obrysy řek, ostrovů a hor': 'Shapes of rivers, islands and mountains', 'Hra na cestovatele': 'Traveller game', 'Přistaň s raketou': 'Land the rocket',
+  'Obrysy řek, ostrovů, hor a poloostrovů': 'Shapes of rivers, islands, mountains and peninsulas', 'Hra na cestovatele': 'Traveller game', 'Přistaň s raketou': 'Land the rocket',
   'Souboj dvou hráčů': 'Two-player duel', 'Souboj o mapu na dvou iPadech': 'Map battle on two iPads', 'Rodinný turnaj': 'Family tournament', 'Kvíz týdne': 'Quiz of the week', 'Vylosuj stát na referát': 'Draw a country for a report', 'Otázka na tabuli': 'Question on the board',
   'Souboj o mapu': 'Map battle', 'Otázka dne ': 'Question of the day', 'Cestovatelský pas': 'Travel passport', 'Tisk a mapy': 'Print and maps', 'Měření': 'Measuring',
   'Kde jsme byli': 'Where we have been', 'Kreslení po glóbu': 'Drawing on the globe', 'Nápověda a nastavení': 'Help and settings',

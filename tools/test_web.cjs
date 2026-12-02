@@ -2800,9 +2800,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         document.querySelector(`#kviz .kviz-moznost[data-klic="${CSS.escape(k.cil.klic)}"]`).click();
         await new Promise((ok) => setTimeout(ok, 300));
         const data = await window.globus.map.getSource('kviz-pomoc').getData();
-        return { druh, stejne, tvar: data.features.length, pocet: k.pool.length, ok: k.body };
+        const poloostrovy = k.pool.filter((p) => p.druhObrysu === 'poloostrov');
+        const arabsky = poloostrovy.find((p) => p.name === 'Arabský poloostrov');
+        return { druh, stejne, tvar: data.features.length, pocet: k.pool.length, ok: k.body, poloostrovu: poloostrovy.length, arabsky: arabsky?.tvar.coordinates.length };
       });
-      ocekavej(obrys.stejne && obrys.tvar === 1 && obrys.pocet >= 40 && obrys.ok === 1, `obrysy: možnosti stejného druhu, tvar na glóbu (${JSON.stringify(obrys)})`);
+      ocekavej(obrys.stejne && obrys.tvar === 1 && obrys.pocet >= 47 && obrys.ok === 1 && obrys.poloostrovu === 7 && obrys.arabsky === 6,
+        `obrysy: možnosti stejného druhu, tvar na glóbu, poloostrovy (${JSON.stringify(obrys)})`);
       await page.evaluate(() => window.globus.kviz.zavri());
 
       // Kde žije zvíře?

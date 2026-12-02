@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=7f2da29e';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=7f2da29e';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=7f2da29e';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=7f2da29e';
-import { souradniceText } from './styl.js?v=7f2da29e';
-import { oslava, zvuk } from './efekty.js?v=7f2da29e';
-import { SVATKY, datumSvatku } from './kultura.js?v=7f2da29e';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=7f2da29e';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=7f2da29e';
+import { h, popisekFotky, souborCommons } from './dom.js?v=95c0510b';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=95c0510b';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=95c0510b';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=95c0510b';
+import { souradniceText } from './styl.js?v=95c0510b';
+import { oslava, zvuk } from './efekty.js?v=95c0510b';
+import { SVATKY, datumSvatku } from './kultura.js?v=95c0510b';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=95c0510b';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=95c0510b';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -49,7 +49,7 @@ export const TEMATA = {
   souradnice: { nazev: 'Souřadnice', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   dinosauri: { nazev: 'Dinosauři 🦖', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
   zvirata: { online: true, nazev: 'Kde žije zvíře? 🦁', skupina: 'svet', rezimy: ['kde'], bezOblasti: true },
-  obrysy: { nazev: 'Obrysy řek, ostrovů a hor 🏝️', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true },
+  obrysy: { nazev: 'Obrysy řek, ostrovů, hor a poloostrovů 🏝️', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true },
   souhvezdi: { nazev: 'Souhvězdí ✨', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true, pocet: 8 },
   zvuky: { online: true, nazev: 'Zvuky zvířat 🔊', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true, pocet: 8 },
   mestaFoto: { online: true, nazev: 'Hlavní města podle fotky 📸', skupina: 'svet', rezimy: ['poznej'], bezOblasti: true, pocet: 8 },
@@ -152,7 +152,11 @@ const OBRYSY_OSTROVY = [['Island', 'ISL', [-19, 65]], ['Madagaskar', 'MDG', [46.
   ['Kypr', 'CYP', [33, 35]], ['Srí Lanka', 'LKA', [80.7, 7.8]], ['Kuba', 'CUB', [-79, 21.6]], ['Tasmánie', 'AUS', [146.5, -42]], ['Honšú', 'JPN', [138, 36]],
   ['Tchaj-wan', 'TWN', [121, 23.7]], ['Jamajka', 'JAM', [-77.3, 18.1]], ['Nový Zéland – Jižní ostrov', 'NZL', [170.5, -43.8]], ['Mallorca', 'ESP', [3, 39.6]]];
 const OBRYSY_POHORI = ['Alpy', 'Himálaj', 'Andy', 'Skalnaté hory', 'Karpaty', 'Ural', 'Pyreneje', 'Kavkaz', 'Apeniny', 'Skandinávské pohoří', 'Altaj', 'Ťan-šan', 'Appalačské pohoří', 'Velké předělové pohoří', 'Atlas'];
-const IKONA_OBRYSU = { 'řeka': '〰️', ostrov: '🏝️', 'pohoří': '⛰️' };
+// Poloostrovy (D021): obrys složený z největší části každého státu, který na poloostrově leží.
+const OBRYSY_POLOOSTROVY = [['Pyrenejský poloostrov', ['ESP', 'PRT']], ['Apeninský poloostrov', ['ITA']], ['Skandinávský poloostrov', ['NOR', 'SWE']],
+  ['Arabský poloostrov', ['SAU', 'YEM', 'OMN', 'ARE', 'QAT', 'KWT']], ['Korejský poloostrov', ['PRK', 'KOR']], ['Jutský poloostrov', ['DNK']],
+  ['Malá Asie (Anatolie)', ['TUR']]];
+const IKONA_OBRYSU = { 'řeka': '〰️', ostrov: '🏝️', 'pohoří': '⛰️', poloostrov: '🧭' };
 // Normalizace pro odpověď hlasem: bez diakritiky, malá písmena, jen písmena a čísla.
 const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function podobnost(a, b) {
@@ -784,6 +788,11 @@ export class Kviz {
       for (const f of p.features) {
         const n = f.properties.name;
         if (OBRYSY_POHORI.includes(n) && !out.some((x) => x.name === n)) out.push({ id: `p-${n}`, klic: `o:p:${n}`, name: n, druhObrysu: 'pohoří', tvar: f.geometry });
+      }
+      const nejvetsi = (geo) => (geo.type === 'Polygon' ? geo.coordinates : geo.coordinates.reduce((a, b) => (b[0].length > a[0].length ? b : a)));
+      for (const [n, ids] of OBRYSY_POLOOSTROVY) {
+        const casti = ids.map((id) => staty.get(id)).filter(Boolean).map(nejvetsi);
+        if (casti.length === ids.length) out.push({ id: `po-${n}`, klic: `o:po:${n}`, name: n, druhObrysu: 'poloostrov', tvar: { type: 'MultiPolygon', coordinates: casti } });
       }
     } else if (tema === 'zvuky') {
       const [z, zv] = await Promise.all([this.api.data('zvuky.json'), this.api.data('zvirata.json')]);

@@ -1,5 +1,5 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=7f2da29e';
+import { h } from './dom.js?v=95c0510b';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -72,7 +72,7 @@ const ODZNAKY = [
   { id: 'cestovatel-hra', ikona: '🧳', nazev: 'Světoběžník', popis: 'Dojeď ve hře na cestovatele do cíle za 3 hvězdy.', splneno: (s) => s.hry.cestovatel >= 1 },
   { id: 'rychle', ikona: '⚡', nazev: 'Rychlé prsty', popis: 'Najdi v Rychlých prstech aspoň 10 míst za minutu.', splneno: (s) => s.hry.rychle >= 1 },
   { id: 'zvirata-kviz', ikona: '🦁', nazev: 'Zoolog', popis: 'Získej 3 hvězdy v kvízu Kde žije zvíře?', splneno: (s) => !!s.kviz3.zvirata },
-  { id: 'obrysy-kviz', ikona: '🏝️', nazev: 'Kartograf', popis: 'Získej 3 hvězdy v kvízu Obrysy řek, ostrovů a hor.', splneno: (s) => !!s.kviz3.obrysy },
+  { id: 'obrysy-kviz', ikona: '🏝️', nazev: 'Kartograf', popis: 'Získej 3 hvězdy v kvízu Obrysy řek, ostrovů, hor a poloostrovů.', splneno: (s) => !!s.kviz3.obrysy },
   { id: 'duel', ikona: '🆚', nazev: 'Soupeř', popis: 'Dohraj souboj dvou hráčů – na jednom tabletu nebo na dvou iPadech.', splneno: (s) => s.hry.duel >= 1 },
   // Další odznaky (dávka 2) – mezistupně, ať je pořád na co se těšit.
   { id: 'cestovatel-25', ikona: '🎒', nazev: 'Zvídavý cestovatel', popis: 'Objev 25 států.', splneno: (s) => s.staty >= 25, postup: (s) => [s.staty, 25] },
@@ -419,7 +419,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=7f2da29e').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=95c0510b').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
