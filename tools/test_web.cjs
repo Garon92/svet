@@ -3426,9 +3426,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const d = new Date(2026, 11, 2);
         const t = m.csvAktivity({ '2026-12-02': { minuty: 12, otazky: 8, spravne: 6, staty: 2, lekce: 1 } }, 30, d);
         const radky = t.replace(/^﻿/, '').trim().split('\r\n');
-        return { bom: t.charCodeAt(0) === 0xfeff, radku: radky.length, hlava: radky[0], posledni: radky.at(-1), tlacitko: !!document.querySelector('#pas .rodice-csv') };
+        // Kvízy po tématech (J079): nejlepší výsledek ze dvou variant, hvězdy a chyby k procvičení.
+        const k = m.csvKvizu({ 'staty|najdi|01_Evropa||': { body: 7, z: 10 }, 'staty|poznej|01_Evropa||': { body: 9, z: 10 }, 'vlajky|poznej|svet||': { body: 2, z: 10 } },
+          { staty: { FRA: 2, DEU: 1 }, reky: { Nil: 1 } }).replace(/^\ufeff/, '').trim().split('\r\n');
+        return { bom: t.charCodeAt(0) === 0xfeff, radku: radky.length, hlava: radky[0], posledni: radky.at(-1), tlacitko: !!document.querySelector('#pas .rodice-csv'),
+          kvizy: k, tlacitkoKvizy: !!document.querySelector('#pas .rodice-csv-kvizy') };
       });
       ocekavej(csv.bom && csv.radku === 31 && /^Datum;Minuty;/.test(csv.hlava) && csv.posledni === '2. 12. 2026;12;8;6;75;2;1' && csv.tlacitko, `přehled do CSV (${JSON.stringify(csv)})`);
+      ocekavej(csv.kvizy.length === 4 && /^Téma;Nejlepší výsledek;/.test(csv.kvizy[0]) && csv.kvizy.includes('Státy;9 z 10;90;3;2;2') && csv.kvizy.some((r) => /^Vlajky;2 z 10;20;0;1;0$/.test(r))
+        && csv.kvizy.some((r) => /;;;;0;1$/.test(r)) && csv.tlacitkoKvizy, `kvízy po tématech do CSV (${JSON.stringify(csv.kvizy)})`);
       // Diplom za 30 dní (J100): jméno, šest políček se souhrnem, úspěšnost a období.
       const diplom = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

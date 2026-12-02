@@ -1,13 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=248e509b';
-import { h } from './dom.js?v=248e509b';
-import { mluv } from './hlas.js?v=248e509b';
+import { smazVsechnyFotky } from './denik.js?v=f1129565';
+import { h } from './dom.js?v=f1129565';
+import { TEMATA } from './kviz.js?v=f1129565';
+import { mluv } from './hlas.js?v=f1129565';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=248e509b';
+} from './rodice-zaklad.js?v=f1129565';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -140,6 +141,30 @@ export function csvAktivity(a = aktivita(), dni = 30, od = new Date()) {
   }
   return `\ufeff${radky.join('\r\n')}\r\n`;
 }
+// Kvízy po tématech do tabulky (J079): nejlepší výsledek, hvězdy, kolik variant (oblast, režim) dítě hrálo a kolik
+// otázek čeká v „Procvič chyby“. Jen čísla z tohohle zařízení.
+const ctiJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch { return {}; } };
+export function csvKvizu(rekordy = ctiJson('globus-kviz-rekordy'), chyby = ctiJson('globus-kviz-chyby')) {
+  const souhrn = new Map();
+  for (const [klic, r] of Object.entries(rekordy)) {
+    if (!(r?.z > 0)) continue;
+    // Starší rekordy (z doby, kdy kvíz měl jen státy) mají klíč bez tématu.
+    const tema = TEMATA[klic.split('|')[0]] ? klic.split('|')[0] : 'staty';
+    const x = souhrn.get(tema) || { variant: 0, nej: -1, body: 0, z: 0 };
+    x.variant += 1;
+    if (r.body / r.z > x.nej) Object.assign(x, { nej: r.body / r.z, body: r.body, z: r.z });
+    souhrn.set(tema, x);
+  }
+  for (const [t, c] of Object.entries(chyby)) if (TEMATA[t] && !souhrn.has(t) && Object.keys(c || {}).length) souhrn.set(t, { variant: 0, nej: -1, body: 0, z: 0 });
+  const nazev = (t) => (TEMATA[t]?.nazev || t).replace(/;/g, ',');
+  const radky = [['Téma', 'Nejlepší výsledek', 'Úspěšnost %', 'Hvězdy', 'Odehrané varianty', 'Otázky k procvičení'].join(';')];
+  for (const [t, x] of [...souhrn].sort((a, b) => nazev(a[0]).localeCompare(nazev(b[0]), 'cs'))) {
+    const hv = x.nej >= 0.9 ? 3 : x.nej >= 0.6 ? 2 : x.nej >= 0.3 ? 1 : 0;
+    radky.push([nazev(t), x.z ? `${x.body} z ${x.z}` : '', x.z ? String(Math.round(x.nej * 1000) / 10).replace('.', ',') : '', x.z ? hv : '', x.variant,
+      Object.keys(chyby[t] || {}).length].join(';'));
+  }
+  return `\ufeff${radky.join('\r\n')}\r\n`;
+}
 // Diplom za posledních 30 dní (J100): souhrn z aktivity – dny s glóbem, minuty, otázky, úspěšnost, nové státy, lekce.
 export function htmlDiplomuMesice(a = aktivita(), jmeno = '', od = new Date(), dni = 30) {
   const s = { minuty: 0, otazky: 0, spravne: 0, staty: 0, lekce: 0, aktivni: 0 };
@@ -165,9 +190,9 @@ h1{font-size:44px;margin:0;color:#1c5d99}.mala{font-size:17px;margin:0;color:#55
 <p class="pochvala">${esc(pochvala)}</p><p class="pata">Glóbus – atlas světa česky</p></div></body></html>`;
 }
 
-function stahniCsv() {
-  const url = URL.createObjectURL(new Blob([csvAktivity()], { type: 'text/csv;charset=utf-8' }));
-  const a = h('a', { href: url, download: `globus-prehled-${dnesKlic(new Date())}.csv` });
+function stahniCsv(kvizy = false) {
+  const url = URL.createObjectURL(new Blob([kvizy ? csvKvizu() : csvAktivity()], { type: 'text/csv;charset=utf-8' }));
+  const a = h('a', { href: url, download: `globus-${kvizy ? 'kvizy' : 'prehled'}-${dnesKlic(new Date())}.csv` });
   document.body.append(a);
   a.click();
   a.remove();
@@ -199,8 +224,9 @@ export function sekceTyden(info = {}) {
       h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
-    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: stahniCsv }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=248e509b').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=f1129565').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
