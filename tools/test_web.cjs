@@ -1382,6 +1382,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(nahledy.join(',') === '500?utm_source=x,960?utm_source=x,500?utm_source=x,330?utm_source=x,null', `ostřejší náhledy fotek (${nahledy.join(', ')})`);
     ocekavej(await page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('mesta-body', 'circle-radius')).includes('"pop"')),
       'tečky velkých měst podle počtu obyvatel');
+    // Data Česka (A067): žádná prázdná jména, obce uvnitř Česka se správným krajem a okresem (bez okresu jen Praha), žádné duplicity
+    // (stejné jméno smí mít jen opravdu různá místa – obce v jednom okrese odliší odkaz na Wikipedii, řeky taky).
+    {
+      const json = (f) => JSON.parse(fs.readFileSync(`data/${f}`, 'utf8'));
+      const chyby = [];
+      const o = json('cesko_obce.json');
+      for (const [n, lon, lat, , kraj, okres] of o.obce) {
+        if (!n || !(lon >= 12 && lon <= 18.9 && lat >= 48.5 && lat <= 51.1) || !o.kraje[kraj] || (okres === -1 ? o.kraje[kraj][0] !== 'CZ-10' : !o.okresy[okres])) chyby.push(`obec ${n || '?'}`);
+      }
+      const klicObce = (x) => `${x[0]}|${x[5]}|${x[7] || ''}`;
+      const obce = o.obce.map(klicObce);
+      chyby.push(...obce.filter((k, i) => obce.indexOf(k) !== i).map((k) => `obec dvakrát ${k}`));
+      for (const [f, min] of [['cesko_kraje.json', 14], ['cesko_reky.json', 40], ['cesko_mesta.json', 50], ['cesko_pohori.json', 25]]) {
+        const p = json(f).features.map((x) => x.properties);
+        if (p.length < min) chyby.push(`${f}: jen ${p.length}`);
+        if (p.some((x) => !x.name)) chyby.push(`${f}: prázdné jméno`);
+        const k = p.map((x) => `${x.name}|${x.wiki || ''}`);
+        chyby.push(...k.filter((x, i) => k.indexOf(x) !== i).map((x) => `${f}: dvakrát ${x}`));
+      }
+      ocekavej(o.obce.length > 6000 && chyby.length === 0, `data Česka bez prázdných jmen a duplicit (${o.obce.length} obcí; ${chyby.slice(0, 5).join(', ')})`);
+    }
     // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
     {
       const zdroj = fs.readFileSync('assets/app.js', 'utf8');

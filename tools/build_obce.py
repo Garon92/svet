@@ -26,6 +26,8 @@ import wikidata  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data'
 CACHE = ROOT / 'tools' / 'wikidata_obce.json.gz'  # zabalená mezipaměť (nebalená by měla 2,6 MB)
+# Bývalé obce, které Wikidata vedou bez data zániku: Stodůlecké Podíly I (okres Klatovy).
+BYVALE_OBCE = {'Q135976500'}
 
 DOTAZY = {
     'obce': '''SELECT ?o ?nazev ?coord ?wiki WHERE {
@@ -123,6 +125,9 @@ def main():
         q, ok = qid(r['o']), qid(r['ok'])
         if q in obce and ok in nazvy_okresu:
             kandidati[q].add(ok)
+    # Bývalé obce, kterým ve Wikidatech chybí datum zániku (P576) – v seznamu dnešních obcí nemají být.
+    for q in BYVALE_OBCE:
+        obce.pop(q, None)
     bez = [q for q, o in obce.items() if not o['nazev'] or not o['bod']]
     for q in bez:
         del obce[q]
@@ -154,6 +159,18 @@ def main():
             if moznosti:
                 o['okres'] = min(moznosti, key=lambda ok: (o['bod'][0] - stred[ok][0]) ** 2 + (o['bod'][1] - stred[ok][1]) ** 2 if ok in stred else 99)
     print(f'obce s více okresy ve Wikidatech: {vice}')
+    # Obec bez okresu ve Wikidatech (Hranice, Terezín…): okres, ve kterém leží většina z 5 nejbližších obcí stejného kraje
+    # (Praha okres nemá).
+    se_okresem = [(o['bod'], o['kraj'], o['okres']) for o in obce.values() if o['okres']]
+    doplneno = []
+    for o in obce.values():
+        if o['okres'] or o['nazev'] == 'Praha':
+            continue
+        blizke = sorted((b for b in se_okresem if b[1] == o['kraj']), key=lambda b: (b[0][0] - o['bod'][0]) ** 2 + (b[0][1] - o['bod'][1]) ** 2)[:5]
+        if blizke:
+            o['okres'] = Counter(b[2] for b in blizke).most_common(1)[0][0]
+            doplneno.append(f"{o['nazev']} → {nazvy_okresu[o['okres']]}")
+    print(f'okres doplněný podle sousedních obcí: {doplneno}')
     okresy = sorted(kraj_okresu, key=lambda ok: nazvy_okresu[ok])
     index_okresu = {ok: i for i, ok in enumerate(okresy)}
 
