@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=0f4c8624';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0f4c8624';
+import { h } from './dom.js?v=8227aeca';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8227aeca';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -138,6 +138,7 @@ export const OBJEVUJ = [
       ['💰', 'Kartičky – měny', 'Jakou měnou se kde platí? Každý den pár kartiček.', 'kartickyMeny'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
       ['🧳', 'Deník cestovatele na papír', 'Vytiskni si stránku do deníku z výletu – kam, s kým, vlajka a obrázek.', 'tiskDeniku'],
+      ['✂️', 'Domino vlajek k vystřižení', 'Vytiskni si domino – ke jménu státu přilož kostku s jeho vlajkou.', 'tiskDomina'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
       ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],

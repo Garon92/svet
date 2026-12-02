@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=0f4c8624';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=0f4c8624';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=0f4c8624';
-import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=0f4c8624';
-import { oslava, zvuk } from './efekty.js?v=0f4c8624';
+import { h } from './dom.js?v=8227aeca';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=8227aeca';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=8227aeca';
+import { NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=8227aeca';
+import { oslava, zvuk } from './efekty.js?v=8227aeca';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -300,6 +300,23 @@ export function htmlBinga(info, pocet = 6) {
 sloupec nebo úhlopříčku, volá BINGO!</p><ul>${seznam}</ul></section></body></html>`;
 }
 
+// Domino vlajek k vystřižení (J046): kostka = jméno státu | vlajka dalšího státu, kostky tvoří uzavřený kruh.
+// Na papíře jsou zamíchané – ke jménu se přikládá kostka s jeho vlajkou.
+export function htmlDomina(info, pocet = 14) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const staty = zamichej(Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 5e6).map(([id]) => id)).slice(0, pocet);
+  const kostky = zamichej(staty.map((id, i) => [id, staty[(i + 1) % staty.length]]));
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Domino vlajek – k vystřižení</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}
+h1{font-size:20px;margin:0 0 1mm}.navod{font-size:12px;color:#444;margin:0 0 4mm}.mrizka{display:grid;grid-template-columns:1fr 1fr;gap:3mm 5mm}
+.d{display:grid;grid-template-columns:1fr 1fr;height:32mm;border:2px solid #333;border-radius:3mm;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+.n{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;padding:2mm;border-right:2px dashed #999}
+.v{display:flex;align-items:center;justify-content:center;padding:2mm}.v img{max-height:22mm;max-width:100%;border:1px solid #ccc}
+</style></head><body><h1>🎲 Domino vlajek</h1><p class="navod">✂️ Vystříhej kostky. Ke jménu státu přilož kostku s jeho vlajkou – až budou všechny,
+vznikne kruh. Hrajte spolu, nebo kdo dřív postaví celý kruh.</p><div class="mrizka">${kostky.map(([a, b]) => `<div class="d"><div class="n" data-a="${a}">${esc(info[a].name)}</div>`
+    + `<div class="v" data-b="${b}"><img src="data/vlajky/${info[b].iso2}.png" alt=""></div></div>`).join('')}</div></body></html>`;
+}
+
 export function bingo({ info }) {
   const g = ++generace;
   const vse = zamichej(Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6).map(([id]) => id));
@@ -342,7 +359,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=0f4c8624').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=8227aeca').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }

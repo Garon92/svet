@@ -4435,6 +4435,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { karty: d.querySelectorAll('.karta').length, pole: d.querySelectorAll('.karta .pole img').length, seznam: d.querySelectorAll('.vyvolavac li').length };
       });
       ocekavej(bingoTisk.karty === 6 && bingoTisk.pole === 96 && bingoTisk.seznam === 30, `bingo k tisku (${JSON.stringify(bingoTisk)})`);
+      // Domino vlajek: 14 kostek, každá vlajka patří ke jménu na jiné kostce (uzavřený kruh).
+      const domino = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlDomina(window.globus.kviz.api.info()), 'text/html');
+        const kostky = [...d.querySelectorAll('.d')].map((k) => [k.querySelector('.n').dataset.a, k.querySelector('.v').dataset.b]);
+        const jmena = new Set(kostky.map(([a]) => a));
+        return { pocet: kostky.length, kruh: kostky.every(([a, b]) => a !== b && jmena.has(b)) && new Set(kostky.map(([, b]) => b)).size === kostky.length, obrazky: d.querySelectorAll('.v img').length };
+      });
+      ocekavej(domino.pocet === 14 && domino.kruh && domino.obrazky === 14, `domino vlajek (${JSON.stringify(domino)})`);
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
