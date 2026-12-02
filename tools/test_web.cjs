@@ -4882,6 +4882,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/skola.js?v=${v}`);
         const r = { tretaci: m.lekceProTridu(3).map((l) => l.nazev), prvaci: m.lekceProTridu(1).length };
+        // Scénář hodiny (J025): pět kroků po 45 minutách celkem, zastávky a otázky lekce, odkaz na lekci.
+        const scenar = new DOMParser().parseFromString(m.htmlScenareHodiny(m.LEKCE.find((l) => l.id === 'strany')), 'text/html');
+        r.scenar = { kroku: scenar.querySelectorAll('tr').length, minut: [...scenar.querySelectorAll('td.min')].reduce((s, x) => s + parseInt(x.textContent, 10), 0),
+          polozek: scenar.querySelectorAll('li').length, odkaz: /\?lekce=strany/.test(scenar.body.textContent) };
         const sk = window.globus.skola;
         sk.seznam();
         document.querySelector('#skola .skola-plan-tlacitko')?.click();
@@ -4895,6 +4899,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         sk.seznam();
         return r;
       });
+      ocekavej(plan.scenar.kroku === 5 && plan.scenar.minut === 45 && plan.scenar.polozek >= 8 && plan.scenar.odkaz, `škola: scénář hodiny (${JSON.stringify(plan.scenar)})`);
       ocekavej(plan.tretaci.length >= 10 && plan.tretaci.includes('Světové strany a mapa') && plan.prvaci >= 3 && /3\. třída/.test(plan.nadpis) && plan.radku === plan.tretaci.length,
         `škola: tematický plán k tisku (${JSON.stringify(plan)})`);
       ocekavej(!mapaUciva.chybi.length && !mapaUciva.nezname.length && mapaUciva.okruhu === 13 && /Lodě s kontejnery|Doprava a průmysl/.test(mapaUciva.nadpis),
