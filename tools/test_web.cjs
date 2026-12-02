@@ -241,6 +241,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.waitForFunction(() => /Mount Everest/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
     ocekavej(/První výstup\s*1953/.test(await page.textContent('#info')), 'karta Mount Everestu: první výstup 1953');
     await page.keyboard.press('Escape');
+    // Česká památka UNESCO z hledání (H030): karta nabídne výpravu po českých památkách UNESCO.
+    await page.fill('#hledat', 'lednicko');
+    const iUnesco = await page.waitForFunction(() => {
+      const i = window.globus.hledani.radky.findIndex((r) => r.e?.druh === 'unesco');
+      return i >= 0 ? i + 1 : false;
+    }, null, { timeout: 30_000 }).then(async (x) => (await x.jsonValue()) - 1, () => -1);
+    await page.evaluate((i) => window.globus.hledani.vyber(i), iUnesco);
+    await page.waitForFunction(() => /Památka UNESCO/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 30_000 }).catch(() => {});
+    ocekavej(iUnesco >= 0 && await page.evaluate(() => !!document.querySelector('#info:not([hidden]) .unesco-vyprava')), `česká památka UNESCO: tlačítko výpravy (řádek ${iUnesco})`);
+    await page.keyboard.press('Escape');
 
     krok('hledání obcí, diktování, okresu, souřadnic a na internetu');
     // Všechny obce i části obcí Česka; nadiktovaný text (tečka, „najdi“, skloňování, rozdělené slovo, i/y).
@@ -1703,6 +1713,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const radky = zdroj.slice(od, zdroj.indexOf('\n    ],', od)).split('\n').filter((r) => /^\s+\['/.test(r));
       const bezRoku = radky.filter((r) => !/'[^']*\d[^']*'\],?\s*$/.test(r));
       ocekavej(radky.length >= 36 && !bezRoku.length, `vynálezy: ${radky.length}, bez roku: ${bezRoku.length}`);
+    }
+    // Památky UNESCO: i ty s ID „…rev“ nebo „…quater“ (upravené hranice) – olomoucký sloup, opera v Sydney, Florencie.
+    {
+      const u = JSON.parse(fs.readFileSync('data/unesco.json', 'utf8')).features.map((f) => f.properties);
+      const ma = (n) => u.some((p) => p.name.includes(n));
+      ocekavej(u.length >= 1250 && ma('Sloup Nejsvětější Trojice') && ma('opery v Sydney') && ma('Florencie'), `památky UNESCO (${u.length}; Olomouc, Sydney, Florencie)`);
     }
     // První výstupy (G031): slavné hory mají v datech rok a kdo první stál na vrcholu.
     {

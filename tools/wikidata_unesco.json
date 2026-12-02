@@ -1,4 +1,16 @@
 {
+"Q100329356": {
+"unesco": "278rev",
+"bod": [
+44.4316,
+32.5418
+],
+"cs": null,
+"en": "Babylon",
+"wiki": null,
+"foto": "Babylon, 1932.jpg",
+"stat": "Q796"
+},
 "Q1010335": {
 "unesco": "1440",
 "bod": [
@@ -10,6 +22,18 @@
 "wiki": "Burchan Chaldun",
 "foto": "Burkhan Khaldun mount2.jpg",
 "stat": "Q711"
+},
+"Q1013465": {
+"unesco": "1423rev",
+"bod": [
+55.3756,
+30.1681
+],
+"cs": null,
+"en": "Maymand",
+"wiki": null,
+"foto": "Maymand village.jpg",
+"stat": "Q794"
 },
 "Q1025100": {
 "unesco": "576",
@@ -155,8 +179,20 @@
 "foto": "Confuciustempleapricotplatform.jpg",
 "stat": "Q148"
 },
+"Q10428494": {
+"unesco": "247rev",
+"bod": [
+74.6461,
+24.8833
+],
+"cs": "Pevnosti v Rádžasthánu",
+"en": "Hill Forts of Rajasthan",
+"wiki": "Pevnosti v Rádžasthánu",
+"foto": "Jaipur 03-2016 04 Amber Fort.jpg",
+"stat": "Q668"
+},
 "Q10444176": {
-"unesco": "1153",
+"unesco": "1153rev",
 "bod": [
 3.4731,
 44.2203
@@ -201,6 +237,18 @@
 "en": "San Antonio Missions",
 "wiki": null,
 "foto": "Mission Concepcion San Antonio.JPG",
+"stat": "Q30"
+},
+"Q10498496": {
+"unesco": "1496rev",
+"bod": [
+-79.4665,
+39.9056
+],
+"cs": null,
+"en": "The 20th-Century Architecture of Frank Lloyd Wright",
+"wiki": null,
+"foto": "Fallingwater - by Frank Lloyd Wright.jpg",
 "stat": "Q30"
 },
 "Q1051873": {
@@ -551,6 +599,18 @@
 "foto": "Chanquillo Fortaleza (remains).jpg",
 "stat": "Q419"
 },
+"Q108017566": {
+"unesco": "1608rev",
+"bod": [
+16.861,
+48.115
+],
+"cs": null,
+"en": "Frontiers of the Roman Empire – The Danube Limes (Western Segment)",
+"wiki": null,
+"foto": "Römermuseum Kastell Boiotro Passau.JPG",
+"stat": "Q214"
+},
 "Q108094935": {
 "unesco": "1635",
 "bod": [
@@ -578,8 +638,8 @@
 "Q10810559": {
 "unesco": "1438bis",
 "bod": [
-105.9156,
-20.2557
+105.8964,
+20.2567
 ],
 "cs": "Trang An",
 "en": "Tràng An Landscape Complex",
@@ -1043,6 +1103,30 @@
 "foto": "Oman, Wadi Dawkah, Land of Frankincense.jpg",
 "stat": "Q842"
 },
+"Q11858823": {
+"unesco": "753rev",
+"bod": [
+-9.7689,
+31.5144
+],
+"cs": null,
+"en": "Medina of Essaouira",
+"wiki": null,
+"foto": "Médina d'Essaouira (ancienne Mogador) 8.jpg",
+"stat": "Q1028"
+},
+"Q11918155": {
+"unesco": "417rev",
+"bod": [
+1.4352,
+38.9111
+],
+"cs": null,
+"en": "Ibiza, Biodiversity and Culture",
+"wiki": null,
+"foto": "ForbysIbizaTown 02.jpg",
+"stat": "Q29"
+},
 "Q12012965": {
 "unesco": "818",
 "bod": [
@@ -1451,6 +1535,18 @@
 "foto": "Piliakalniai.jpg",
 "stat": "Q37"
 },
+"Q1269931": {
+"unesco": "1225rev",
+"bod": [
+-3.5631,
+10.3103
+],
+"cs": null,
+"en": "Ruins of Loropéni",
+"wiki": null,
+"foto": "2016.05-441-131ap wall Loropéni Ruins nr.Loropéni(Poni Prv.),BF sun15may2016-1106h.jpg",
+"stat": "Q965"
+},
 "Q127378385": {
 "unesco": "1698",
 "bod": [
@@ -1490,8 +1586,8 @@
 "Q127754": {
 "unesco": "687",
 "bod": [
-6.8453,
-49.2506
+6.8438,
+49.2489
 ],
 "cs": "Železárny ve Völklingenu",
 "en": "Völklingen Ironworks",
@@ -1642,6 +1738,18 @@
 "wiki": "Akropolis (Athény)",
 "foto": "Attica 06-13 Athens 50 View from Philopappos - Acropolis Hill.jpg",
 "stat": "Q41"
+},
+"Q131198": {
+"unesco": "577rev",
+"bod": [
+73.5075,
+-53.0783
+],
+"cs": "Heardův ostrov a McDonaldovy ostrovy",
+"en": "Heard Island and McDonald Islands",
+"wiki": "Heardův ostrov a McDonaldovy ostrovy",
+"foto": "Heard Island.jpg",
+"stat": "Q408"
 },
 "Q13220079": {
 "unesco": "8",
@@ -1883,6 +1991,18 @@
 "foto": "Der Berg Athos.jpg",
 "stat": "Q41"
 },
+"Q1362222": {
+"unesco": "1231rev",
+"bod": [
+39.5961,
+-3.9319
+],
+"cs": null,
+"en": "Sacred Mijikenda Kaya Forests",
+"wiki": null,
+"foto": "Kaya-skog.jpg",
+"stat": "Q114"
+},
 "Q137787234": {
 "unesco": "1035bis",
 "bod": [
@@ -1919,8 +2039,20 @@
 "foto": "Zabid, Yemen.jpg",
 "stat": "Q805"
 },
+"Q1404282": {
+"unesco": "1183rev",
+"bod": [
+35.8339,
+-4.7244
+],
+"cs": null,
+"en": "Kondoa Rock Art Sites",
+"wiki": null,
+"foto": "Kondoa mchoro mwambani 2012 Tamino.jpg",
+"stat": "Q924"
+},
 "Q1405154": {
-"unesco": "494",
+"unesco": "494rev",
 "bod": [
 44.7514,
 -18.6667
@@ -1946,8 +2078,8 @@
 "Q140698922": {
 "unesco": "1750",
 "bod": [
-7.4435,
-1.6843
+7.3831,
+1.6691
 ],
 "cs": null,
 "en": "The Roças of Sao Tome and Principe: Colonial Agricultural System and Forced Migration",
@@ -1991,8 +2123,20 @@
 "foto": "Luxor temple27.JPG",
 "stat": "Q79"
 },
+"Q14223008": {
+"unesco": "1147rev",
+"bod": [
+11.5,
+-0.5
+],
+"cs": null,
+"en": "Ecosystem and Relict Cultural Landscape of Lopé-Okanda",
+"wiki": null,
+"foto": "Lopé National Park river crop.jpg",
+"stat": "Q1000"
+},
 "Q1422898": {
-"unesco": "613",
+"unesco": "613rev",
 "bod": [
 -86.6178,
 12.4005
@@ -2064,7 +2208,7 @@
 "stat": "Q801"
 },
 "Q1453235": {
-"unesco": "1081",
+"unesco": "1081rev",
 "bod": [
 102.8314,
 47.5567
@@ -2267,6 +2411,18 @@
 "foto": "Bikini Atoll 2001-01-14, Landsat 7 ETM+, bands 3-2-1-8.png",
 "stat": "Q709"
 },
+"Q15224654": {
+"unesco": "1000rev",
+"bod": [
+-32.4251,
+-3.8579
+],
+"cs": null,
+"en": "Brazilian Atlantic Islands: Fernando de Noronha and Atol das Rocas Reserves",
+"wiki": null,
+"foto": null,
+"stat": "Q155"
+},
 "Q15224718": {
 "unesco": "1002",
 "bod": [
@@ -2351,6 +2507,18 @@
 "foto": "Αλατωρυχεία Βιελίτσκα 4950.jpg",
 "stat": "Q36"
 },
+"Q15241016": {
+"unesco": "228rev",
+"bod": [
+4.8061,
+43.9528
+],
+"cs": null,
+"en": "Historic Centre of Avignon",
+"wiki": null,
+"foto": "Avignon bridge by Rosier.jpg",
+"stat": "Q142"
+},
 "Q15255454": {
 "unesco": "871",
 "bod": [
@@ -2399,6 +2567,18 @@
 "foto": "Aerial Photo of Royal Exhibition Building, Melbourne.jpg",
 "stat": "Q408"
 },
+"Q15278644": {
+"unesco": "116rev",
+"bod": [
+-4.555,
+13.9064
+],
+"cs": null,
+"en": "Old Towns of Djenné",
+"wiki": null,
+"foto": "Great Mosque of Djenné 1.jpg",
+"stat": "Q912"
+},
 "Q15278712": {
 "unesco": "1196",
 "bod": [
@@ -2436,7 +2616,7 @@
 "stat": "Q408"
 },
 "Q1544213": {
-"unesco": "1406",
+"unesco": "1406rev",
 "bod": [
 77.951,
 31.8043
@@ -2484,7 +2664,7 @@
 "stat": "Q843"
 },
 "Q155495": {
-"unesco": "768",
+"unesco": "768rev",
 "bod": [
 86.0,
 50.4667
@@ -2735,6 +2915,18 @@
 "foto": "Thung Yai Ramit-River.JPG",
 "stat": "Q869"
 },
+"Q15726137": {
+"unesco": "1278rev",
+"bod": [
+126.5081,
+37.9817
+],
+"cs": null,
+"en": "Historic Monuments and Sites in Kaesong",
+"wiki": null,
+"foto": "Nam Gate in Kaesong (5063812320).jpg",
+"stat": "Q423"
+},
 "Q15726282": {
 "unesco": "144",
 "bod": [
@@ -2746,6 +2938,18 @@
 "wiki": null,
 "foto": "City of Kilwa, 1572.jpg",
 "stat": "Q924"
+},
+"Q15726304": {
+"unesco": "148rev",
+"bod": [
+35.2319,
+31.7782
+],
+"cs": null,
+"en": "Old City of Jerusalem and its Walls",
+"wiki": null,
+"foto": "Old City of Jerusalem and its Walls-108369.jpg",
+"stat": "Q801"
 },
 "Q15726321": {
 "unesco": "163bis",
@@ -2901,7 +3105,7 @@
 "en": null,
 "wiki": "Pantanal",
 "foto": "Pantanal, south-central South America 5170.jpg",
-"stat": "Q750"
+"stat": "Q155"
 },
 "Q157886": {
 "unesco": "546",
@@ -2916,7 +3120,7 @@
 "stat": "Q183"
 },
 "Q15813904": {
-"unesco": "266",
+"unesco": "266bis",
 "bod": [
 -66.1192,
 18.4639
@@ -2976,7 +3180,7 @@
 "stat": "Q30"
 },
 "Q15831671": {
-"unesco": "522",
+"unesco": "522rev",
 "bod": [
 -3.3712,
 38.0113
@@ -3227,6 +3431,18 @@
 "foto": "Rock painting hua mountain 2.jpg",
 "stat": "Q148"
 },
+"Q16333721": {
+"unesco": "959rev",
+"bod": [
+-71.628,
+-33.0406
+],
+"cs": null,
+"en": "Historic Quarter of the Seaport City of Valparaíso",
+"wiki": null,
+"foto": "Historic Quarter of the Seaport City of Valparaíso-113830.jpg",
+"stat": "Q298"
+},
 "Q16363480": {
 "unesco": "372",
 "bod": [
@@ -3276,7 +3492,7 @@
 "stat": "Q114"
 },
 "Q1642003": {
-"unesco": "1282",
+"unesco": "1282rev",
 "bod": [
 16.1958,
 61.7072
@@ -3623,6 +3839,18 @@
 "foto": "Redsquarenight.jpg",
 "stat": "Q159"
 },
+"Q16962666": {
+"unesco": "549rev",
+"bod": [
+14.3264,
+41.0733
+],
+"cs": null,
+"en": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+"wiki": null,
+"foto": null,
+"stat": "Q38"
+},
 "Q16963755": {
 "unesco": "780",
 "bod": [
@@ -3636,7 +3864,7 @@
 "stat": "Q41"
 },
 "Q16963852": {
-"unesco": "590",
+"unesco": "590rev",
 "bod": [
 102.05,
 14.33
@@ -3672,7 +3900,7 @@
 "stat": "Q213"
 },
 "Q170047": {
-"unesco": "276",
+"unesco": "276rev",
 "bod": [
 43.8857,
 34.1959
@@ -3754,6 +3982,18 @@
 "wiki": null,
 "foto": "Talampaya NP.jpg",
 "stat": "Q414"
+},
+"Q17134727": {
+"unesco": "1194rev",
+"bod": [
+115.4028,
+-8.2592
+],
+"cs": null,
+"en": "Cultural Landscape of Bali Province: the Subak System as a Manifestation of the Tri Hita Karana Philosophy",
+"wiki": null,
+"foto": "Bali panorama.jpg",
+"stat": "Q252"
 },
 "Q17155656": {
 "unesco": "960",
@@ -3840,7 +4080,7 @@
 "stat": "Q25279"
 },
 "Q17255582": {
-"unesco": "603",
+"unesco": "603rev",
 "bod": [
 67.0,
 39.6686
@@ -3984,7 +4224,7 @@
 "stat": "Q45"
 },
 "Q17494587": {
-"unesco": "1403",
+"unesco": "1403rev",
 "bod": [
 126.182,
 6.74
@@ -4008,7 +4248,7 @@
 "stat": "Q34"
 },
 "Q1761052": {
-"unesco": "557",
+"unesco": "557rev",
 "bod": [
 11.3364,
 58.7
@@ -4403,6 +4643,18 @@
 "foto": "Israel-2013-Aerial 21-Masada.jpg",
 "stat": "Q1003997"
 },
+"Q18649472": {
+"unesco": "1024rev",
+"bod": [
+15.0869,
+37.5022
+],
+"cs": null,
+"en": "Late Baroque Towns of the Val di Noto",
+"wiki": null,
+"foto": "Noto San Domenico.jpg",
+"stat": "Q38"
+},
 "Q1869866": {
 "unesco": "186",
 "bod": [
@@ -4474,6 +4726,18 @@
 "wiki": "Himedži (hrad)",
 "foto": "Himeji castle in may 2015.jpg",
 "stat": "Q17"
+},
+"Q1889313": {
+"unesco": "1364rev",
+"bod": [
+50.61,
+26.25
+],
+"cs": null,
+"en": "Bahrain Pearling Trail",
+"wiki": null,
+"foto": "Muharraq Bayt Siyadi 1.jpg",
+"stat": "Q398"
 },
 "Q188938": {
 "unesco": "1640",
@@ -4680,7 +4944,7 @@
 "stat": "Q17"
 },
 "Q1921177": {
-"unesco": "1344",
+"unesco": "1344rev",
 "bod": [
 3.8383,
 50.4353
@@ -4966,6 +5230,18 @@
 "wiki": "Brimstone Hill",
 "foto": "Karibik, St. Kitts - Brimstone Hill Fortress National Park - UNESCO World Heritage Site - panoramio (1).jpg",
 "stat": "Q763"
+},
+"Q20053321": {
+"unesco": "1189rev",
+"bod": [
+42.1372,
+9.3091
+],
+"cs": null,
+"en": "Harar Jugol, the Fortified Historic Town",
+"wiki": null,
+"foto": "Town of Harar with Citywall.jpg",
+"stat": "Q115"
 },
 "Q201428": {
 "unesco": "160",
@@ -5375,6 +5651,18 @@
 "foto": "Panorama of Quebec City.jpg",
 "stat": "Q16"
 },
+"Q211778": {
+"unesco": "422rev",
+"bod": [
+-3.1667,
+54.5
+],
+"cs": "Jezerní oblast",
+"en": "Lake District",
+"wiki": "Jezerní oblast",
+"foto": "Keswick Panorama - Oct 2009.jpg",
+"stat": "Q145"
+},
 "Q211962": {
 "unesco": "657",
 "bod": [
@@ -5412,7 +5700,7 @@
 "stat": "Q414"
 },
 "Q213988": {
-"unesco": "558",
+"unesco": "558rev",
 "bod": [
 18.0994,
 59.2756
@@ -5436,7 +5724,7 @@
 "stat": "Q963"
 },
 "Q2147036": {
-"unesco": "940",
+"unesco": "940rev",
 "bod": [
 -55.1539,
 5.826
@@ -5458,6 +5746,18 @@
 "wiki": "Copán",
 "foto": "Copán Stela B.jpg",
 "stat": "Q783"
+},
+"Q2149036": {
+"unesco": "1220rev",
+"bod": [
+34.9866,
+32.8138
+],
+"cs": "Bahá'istické svatyně v Haifě a západní Galileji",
+"en": "Bahá'í World Centre buildings",
+"wiki": "Bahá'istické svatyně v Haifě a západní Galileji",
+"foto": "Bahá'í gardens by David Shankbone.jpg",
+"stat": "Q801"
 },
 "Q2149114": {
 "unesco": "1110",
@@ -5490,7 +5790,7 @@
 50.8467
 ],
 "cs": "Grand-Place v Bruselu",
-"en": "Grand-Place",
+"en": null,
 "wiki": "Grand-Place v Bruselu",
 "foto": "Grand-Place, Brussels - panorama, June 2018.jpg",
 "stat": "Q31"
@@ -5664,7 +5964,7 @@
 "stat": "Q837"
 },
 "Q2215414": {
-"unesco": "99bis",
+"unesco": "99quater",
 "bod": [
 20.8133,
 41.1181
@@ -5975,6 +6275,18 @@
 "foto": "Hast Cacöla desde Socaaix con pangas.jpg",
 "stat": "Q96"
 },
+"Q2384313": {
+"unesco": "1060rev",
+"bod": [
+36.24,
+0.4425
+],
+"cs": null,
+"en": "Kenya Lake System in the Great Rift Valley",
+"wiki": null,
+"foto": "LakeBogoria.jpg",
+"stat": "Q114"
+},
 "Q239028": {
 "unesco": "1298",
 "bod": [
@@ -6035,6 +6347,18 @@
 "foto": "Beit Guvrin 1.JPG",
 "stat": "Q801"
 },
+"Q24082981": {
+"unesco": "1356rev",
+"bod": [
+-76.5711,
+18.0775
+],
+"cs": null,
+"en": "Blue and John Crow Mountains",
+"wiki": null,
+"foto": "Blue Mountains, Jamaica.jpg",
+"stat": "Q766"
+},
 "Q240832": {
 "unesco": "157",
 "bod": [
@@ -6046,6 +6370,18 @@
 "wiki": null,
 "foto": "Haida villagesite.jpg",
 "stat": "Q16"
+},
+"Q241074": {
+"unesco": "1000rev",
+"bod": [
+-33.8019,
+-3.8664
+],
+"cs": "Atol Rocas",
+"en": "Rocas Atoll",
+"wiki": "Rocas",
+"foto": "Atol das Rocas ISS007.jpg",
+"stat": "Q155"
 },
 "Q242176": {
 "unesco": "662",
@@ -6108,7 +6444,7 @@
 "stat": "Q1041"
 },
 "Q2448665": {
-"unesco": "1117",
+"unesco": "1117rev",
 "bod": [
 -28.5411,
 38.5133
@@ -6179,6 +6515,18 @@
 "foto": "Aerial view Ciudad Colonial Santo Domingo 09 2019 0067.jpg",
 "stat": "Q786"
 },
+"Q2487302": {
+"unesco": "892rev",
+"bod": [
+-39.0638,
+-16.4424
+],
+"cs": "Rezervace Atlantického lesa na Pobřeží objevů",
+"en": "Discovery Coast Atlantic Forest Reserves",
+"wiki": "Rezervace Atlantického lesa na Pobřeží objevů",
+"foto": "Parque Botânico em Sooretama, Linhares-ES, Brasil.jpg",
+"stat": "Q155"
+},
 "Q24937319": {
 "unesco": "1070",
 "bod": [
@@ -6204,7 +6552,7 @@
 "stat": "Q408"
 },
 "Q2521895": {
-"unesco": "893",
+"unesco": "893rev",
 "bod": [
 -48.0,
 -24.1667
@@ -6214,6 +6562,18 @@
 "wiki": "Rezervace Atlantického lesa na jihovýchodě Brazílie",
 "foto": "PN de Superagui GJK'1.jpg",
 "stat": "Q155"
+},
+"Q252814": {
+"unesco": "492rev",
+"bod": [
+-105.5417,
+36.4389
+],
+"cs": "Taos (pueblo)",
+"en": "Taos Pueblo",
+"wiki": "Taos (pueblo)",
+"foto": "Detail, Taos Pueblo NM.jpg",
+"stat": "Q30"
 },
 "Q253241": {
 "unesco": "833",
@@ -6299,6 +6659,18 @@
 "foto": "วัดพระมหาธาตุวรมหาวิหาร.jpg",
 "stat": "Q869"
 },
+"Q2559020": {
+"unesco": "1102rev",
+"bod": [
+69.1889,
+50.4333
+],
+"cs": "Sarjarka – stepi a jezera severního Kazachstánu",
+"en": "Saryarka – Steppe and Lakes of Northern Kazakhstan",
+"wiki": "Sarjarka – stepi a jezera severního Kazachstánu",
+"foto": "Astana-steppe-7748.jpg",
+"stat": "Q232"
+},
 "Q257598": {
 "unesco": "419",
 "bod": [
@@ -6310,6 +6682,18 @@
 "wiki": "Národní park Gros Morne",
 "foto": "Western Brook Pond Newfoundland Canada DSC 6405.jpg",
 "stat": "Q16"
+},
+"Q2580451": {
+"unesco": "1380rev",
+"bod": [
+16.3333,
+2.6667
+],
+"cs": "Trinational de la Sangha",
+"en": "Sangha Trinational",
+"wiki": "Sangha Trinational",
+"foto": "Sunbeams in Sangha Trinational rainforest.jpg",
+"stat": "Q1009"
 },
 "Q2592613": {
 "unesco": "865",
@@ -6503,6 +6887,18 @@
 "foto": "2024 Novodevichy Convent in Moscow.jpg",
 "stat": "Q159"
 },
+"Q2707802": {
+"unesco": "174quater",
+"bod": [
+11.2561,
+43.7731
+],
+"cs": null,
+"en": "Historic Centre of Florence",
+"wiki": null,
+"foto": "Ponte Vecchio 001.jpg",
+"stat": "Q38"
+},
 "Q27096877": {
 "unesco": "1634",
 "bod": [
@@ -6552,7 +6948,7 @@
 "stat": "Q854"
 },
 "Q2727469": {
-"unesco": "1402",
+"unesco": "1402rev",
 "bod": [
 51.0272,
 25.9834
@@ -6960,7 +7356,7 @@
 "stat": "Q225"
 },
 "Q28827968": {
-"unesco": "873",
+"unesco": "873rev",
 "bod": [
 3.2989,
 48.5597
@@ -7006,6 +7402,18 @@
 "wiki": "Dinosauří provinční park",
 "foto": "DinosaurProvincialParkHoodoo.jpg",
 "stat": "Q16"
+},
+"Q2896261": {
+"unesco": "1277rev",
+"bod": [
+141.1103,
+38.9886
+],
+"cs": null,
+"en": "Hiraizumi – Temples, Gardens and Archaeological Sites Representing the Buddhist Pure Land",
+"wiki": null,
+"foto": "Hiraizumi's surroundings, Iwate Prefecture; August 2018 (03).jpg",
+"stat": "Q17"
 },
 "Q29000652": {
 "unesco": "1504",
@@ -7090,6 +7498,18 @@
 "wiki": null,
 "foto": "Sebastia vill.jpg",
 "stat": "Q219060"
+},
+"Q2925869": {
+"unesco": "772rev",
+"bod": [
+16.7347,
+47.8006
+],
+"cs": null,
+"en": "Fertö / Neusiedlersee Cultural Landscape",
+"wiki": null,
+"foto": "Podersdorf am See - Kulturlandschaft Fertő-Neusiedler See - Rastplatz mit Ziehbrunnen.jpg",
+"stat": "Q40"
 },
 "Q29317": {
 "unesco": "1588",
@@ -7295,8 +7715,20 @@
 "foto": null,
 "stat": "Q739"
 },
+"Q3063392": {
+"unesco": "13rev",
+"bod": [
+38.6083,
+8.7025
+],
+"cs": null,
+"en": "Melka Kunture",
+"wiki": null,
+"foto": "Pierre taillée Melka Kunture Éthiopie.jpg",
+"stat": "Q115"
+},
 "Q3076575": {
-"unesco": "1252",
+"unesco": "1252rev",
 "bod": [
 72.1198,
 38.7412
@@ -7428,7 +7860,7 @@
 "stat": "Q851"
 },
 "Q3119914": {
-"unesco": "875",
+"unesco": "875rev",
 "bod": [
 1.2593,
 41.1147
@@ -7895,6 +8327,18 @@
 "foto": "Šelštev, Idrija.jpg",
 "stat": "Q215"
 },
+"Q3374972": {
+"unesco": "1100rev",
+"bod": [
+-43.2914,
+-22.9478
+],
+"cs": null,
+"en": "Rio de Janeiro: Carioca Landscapes between the Mountain and the Sea",
+"wiki": null,
+"foto": "Aerial view of the Statue of Christ the Redeemer.jpg",
+"stat": "Q155"
+},
 "Q33800328": {
 "unesco": "1545",
 "bod": [
@@ -8255,6 +8699,30 @@
 "foto": "SL Sinharaja Forest asv2020-01 img08.jpg",
 "stat": "Q854"
 },
+"Q37636297": {
+"unesco": "1461rev",
+"bod": [
+99.4002,
+12.8657
+],
+"cs": "Lesní komplex Kaeng Krachan",
+"en": "Kaeng Krachan Forest Complex",
+"wiki": "Lesní komplex Kaeng Krachan",
+"foto": "Kaeng Krachan (3).jpg",
+"stat": "Q869"
+},
+"Q379080": {
+"unesco": "1295rev",
+"bod": [
+39.6821,
+-4.0712
+],
+"cs": "Fort Jesus",
+"en": "Fort Jesus Museum",
+"wiki": "Fort Jesus",
+"foto": "Fort Jesus, Mombasa1.jpg",
+"stat": "Q114"
+},
 "Q379652": {
 "unesco": "1517",
 "bod": [
@@ -8484,7 +8952,7 @@
 "stat": "Q819"
 },
 "Q389269": {
-"unesco": "345",
+"unesco": "345rev",
 "bod": [
 2.3638,
 43.2064
@@ -8880,7 +9348,7 @@
 "stat": "Q159"
 },
 "Q422929": {
-"unesco": "1141",
+"unesco": "1141rev",
 "bod": [
 67.5667,
 39.5167
@@ -8951,6 +9419,18 @@
 "foto": "La Santa Casa da Misericordia, in Largo do Senado, Macao.jpg",
 "stat": "Q148"
 },
+"Q4313909": {
+"unesco": "1076rev",
+"bod": [
+49.375,
+40.125
+],
+"cs": null,
+"en": "Gobustan Rock Art",
+"wiki": null,
+"foto": "Petroglyphs of Qobustan 2.jpg",
+"stat": "Q227"
+},
 "Q43277": {
 "unesco": "1208bis",
 "bod": [
@@ -9010,6 +9490,18 @@
 "wiki": "Komplex petroglyfů v mongolském Altaji",
 "foto": "Petroglyphic Complexes of the Altai, Mongolia.jpg",
 "stat": "Q711"
+},
+"Q4387456": {
+"unesco": "761rev",
+"bod": [
+-16.3572,
+13.3162
+],
+"cs": null,
+"en": "Kunta Kinteh Island and Related Sites",
+"wiki": null,
+"foto": "River gambia galleryfull.jpg",
+"stat": "Q1005"
 },
 "Q4399": {
 "unesco": "1346",
@@ -9095,6 +9587,18 @@
 "foto": "Taman Nasional Lorentz.jpg",
 "stat": "Q252"
 },
+"Q45178": {
+"unesco": "166rev",
+"bod": [
+151.2149,
+-33.8571
+],
+"cs": "Opera v Sydney",
+"en": "Sydney Opera House",
+"wiki": "Opera v Sydney",
+"foto": "Sydney Opera House Sails.jpg",
+"stat": "Q408"
+},
 "Q4519": {
 "unesco": "115",
 "bod": [
@@ -9156,7 +9660,7 @@
 "stat": "Q794"
 },
 "Q4527": {
-"unesco": "1342",
+"unesco": "1342rev",
 "bod": [
 77.0611,
 10.1697
@@ -9310,6 +9814,18 @@
 "wiki": "Preah Vihear",
 "foto": "03 Prasat Preah Vihear-nX-06478.jpg",
 "stat": "Q424"
+},
+"Q45957": {
+"unesco": "231rev",
+"bod": [
+77.2403,
+28.6558
+],
+"cs": "Červená pevnost",
+"en": "Red Fort",
+"wiki": "Červená pevnost",
+"foto": "Red Fort, Delhi by alexfurr.jpg",
+"stat": "Q33296"
 },
 "Q459629": {
 "unesco": "194",
@@ -9503,6 +10019,30 @@
 "foto": "Ruinas de Sao Miguel das Missoes.jpg",
 "stat": "Q414"
 },
+"Q46650": {
+"unesco": "629rev",
+"bod": [
+158.86,
+-54.63
+],
+"cs": "Macquarie",
+"en": "Macquarie Island",
+"wiki": "Macquarie",
+"foto": "MacquarieIsland7.JPG",
+"stat": "Q408"
+},
+"Q466614": {
+"unesco": "277rev",
+"bod": [
+42.7183,
+35.5881
+],
+"cs": "Hatra",
+"en": "Hatra",
+"wiki": "Hatra",
+"foto": "Hatra ruins.jpg",
+"stat": "Q796"
+},
 "Q467763": {
 "unesco": "846",
 "bod": [
@@ -9526,6 +10066,18 @@
 "wiki": "Sochařský soubor Constantina Brâncușiho v Târgu Jiu",
 "foto": "Parcul coloanei infinitului.jpg",
 "stat": "Q218"
+},
+"Q47001746": {
+"unesco": "1561rev",
+"bod": [
+118.4442,
+24.7103
+],
+"cs": null,
+"en": "Quanzhou: Emporium of the World in Song-Yuan China",
+"wiki": null,
+"foto": "Quanzhou Confucian Temple Dacheng Hall 2019 (4).jpg",
+"stat": "Q148"
 },
 "Q4702264": {
 "unesco": "1361",
@@ -9647,6 +10199,18 @@
 "foto": "Kishi church 0.jpg",
 "stat": "Q159"
 },
+"Q477578": {
+"unesco": "1107rev",
+"bod": [
+34.6578,
+31.0975
+],
+"cs": "Kadidlová stezka",
+"en": "Incense Route – Desert Cities in the Negev",
+"wiki": "Kadidlová stezka",
+"foto": "Shivta ruins in the Negev.jpg",
+"stat": "Q801"
+},
 "Q47800464": {
 "unesco": "1268",
 "bod": [
@@ -9671,6 +10235,30 @@
 "foto": "Imagen de los canales concéntricos en Ámsterdam.png",
 "stat": "Q55"
 },
+"Q47915816": {
+"unesco": "1552rev",
+"bod": [
+23.1306,
+46.3061
+],
+"cs": null,
+"en": "Roșia Montană Mining Landscape",
+"wiki": null,
+"foto": "Rosia Montana.jpg",
+"stat": "Q218"
+},
+"Q48108": {
+"unesco": "840rev",
+"bod": [
+-83.7167,
+22.6167
+],
+"cs": "Údolí Viñales",
+"en": "Viñales Valley",
+"wiki": "Údolí Viñales",
+"foto": "Viñales Valley.jpg",
+"stat": "Q241"
+},
 "Q4811849": {
 "unesco": "1757",
 "bod": [
@@ -9682,6 +10270,18 @@
 "wiki": null,
 "foto": "Yamadadera sisekihi01.jpg",
 "stat": "Q17"
+},
+"Q48153": {
+"unesco": "839rev",
+"bod": [
+-74.8579,
+20.4967
+],
+"cs": "Národní park Alejandro de Humboldt",
+"en": "Alexander von Humboldt National Park",
+"wiki": "Národní park Alejandro de Humboldt",
+"foto": "Alejandro de Humboldt National Park.jpg",
+"stat": "Q241"
 },
 "Q482423": {
 "unesco": "817",
@@ -9706,6 +10306,18 @@
 "wiki": "Kuňja-Urgenč",
 "foto": "KonyeUrgenchMausoleum.jpg",
 "stat": "Q874"
+},
+"Q48605": {
+"unesco": "1236rev",
+"bod": [
+-86.8781,
+12.435
+],
+"cs": "Katedrála Nanebevzetí blahoslavené Panny Marie",
+"en": "León Cathedral",
+"wiki": "Katedrála Nanebevzetí blahoslavené Panny Marie (León)",
+"foto": "Nicaragua 2017-03-13 (32976253324).jpg",
+"stat": "Q811"
 },
 "Q48608": {
 "unesco": "159",
@@ -10127,6 +10739,18 @@
 "foto": "Togo Taberma house 02.jpg",
 "stat": "Q962"
 },
+"Q50810144": {
+"unesco": "208rev",
+"bod": [
+67.8268,
+34.832
+],
+"cs": null,
+"en": "Cultural Landscape and Archaeological Remains of the Bamiyan Valley",
+"wiki": null,
+"foto": "Bamiyan Valley2.jpg",
+"stat": "Q889"
+},
 "Q508634": {
 "unesco": "1338",
 "bod": [
@@ -10462,6 +11086,30 @@
 "wiki": null,
 "foto": "NintokuTomb Aerial photograph 2007.jpg",
 "stat": "Q17"
+},
+"Q555360": {
+"unesco": "1058rev",
+"bod": [
+-8.5025,
+33.2566
+],
+"cs": null,
+"en": "Mazagan",
+"wiki": null,
+"foto": "Forteresse Jadida 03.JPG",
+"stat": "Q1028"
+},
+"Q55619850": {
+"unesco": "1321rev",
+"bod": [
+6.8293,
+46.4684
+],
+"cs": "Stavby navržené Le Corbusierem",
+"en": "The Architectural Work of Le Corbusier",
+"wiki": "Stavby navržené Le Corbusierem",
+"foto": "Chandigarh Secretariat.jpg",
+"stat": "Q668"
 },
 "Q5572706": {
 "unesco": "309",
@@ -10823,6 +11471,18 @@
 "foto": "Wat Pho Si Nai - UNESCO World Heritage Site plaque.JPG",
 "stat": "Q869"
 },
+"Q5853681": {
+"unesco": "1534rev",
+"bod": [
+-97.3994,
+18.2114
+],
+"cs": "Biosférická rezervace Tehuacán-Cuicatlán",
+"en": "Tehuacán-Cuicatlán Biosphere Reserve",
+"wiki": "Biosférická rezervace Tehuacán-Cuicatlán",
+"foto": "Paisaje en Texcala, Puebla, México.JPG",
+"stat": "Q96"
+},
 "Q5859": {
 "unesco": "483",
 "bod": [
@@ -10908,7 +11568,7 @@
 "stat": "Q45"
 },
 "Q5934942": {
-"unesco": "1305",
+"unesco": "1305rev",
 "bod": [
 113.0677,
 34.4587
@@ -10930,6 +11590,18 @@
 "wiki": "Stezka Huicholů přes posvátná místa do Wirikuty",
 "foto": null,
 "stat": "Q96"
+},
+"Q5938": {
+"unesco": "1470rev",
+"bod": [
+11.8039,
+51.1547
+],
+"cs": "Katedrála v Naumburgu",
+"en": "Naumburg Cathedral",
+"wiki": "Katedrála v Naumburgu",
+"foto": "Naumburger Dom.JPG",
+"stat": "Q183"
 },
 "Q593870": {
 "unesco": "719",
@@ -11280,7 +11952,7 @@
 "stat": "Q878"
 },
 "Q61750": {
-"unesco": "567",
+"unesco": "567rev",
 "bod": [
 -68.6733,
 -16.5547
@@ -11375,6 +12047,18 @@
 "foto": "Chengdu-pandas-d10.jpg",
 "stat": "Q148"
 },
+"Q631128": {
+"unesco": "686rev",
+"bod": [
+-66.3694,
+48.1106
+],
+"cs": "Národní park Miguasha",
+"en": "Miguasha National Park",
+"wiki": "Národní park Miguasha",
+"foto": "Miguasha panorama 1.jpg",
+"stat": "Q16"
+},
 "Q63353195": {
 "unesco": "1431",
 "bod": [
@@ -11386,6 +12070,18 @@
 "wiki": null,
 "foto": null,
 "stat": "Q1007"
+},
+"Q63614908": {
+"unesco": "1333rev",
+"bod": [
+37.4831,
+5.25
+],
+"cs": null,
+"en": "Konso Cultural Landscape",
+"wiki": null,
+"foto": "Konzo2.jpg",
+"stat": "Q115"
 },
 "Q636194": {
 "unesco": "1027",
@@ -11484,7 +12180,7 @@
 "stat": "Q408"
 },
 "Q64401449": {
-"unesco": "84",
+"unesco": "84bis",
 "bod": [
 3.7483,
 47.4664
@@ -11735,6 +12431,18 @@
 "foto": "Tetrapilón - Afrodisias - 02.jpg",
 "stat": "Q43"
 },
+"Q64699469": {
+"unesco": "1018rev",
+"bod": [
+27.3594,
+37.9292
+],
+"cs": null,
+"en": "Ephesus",
+"wiki": null,
+"foto": "Ephesus ruins.jpg",
+"stat": "Q43"
+},
 "Q64699502": {
 "unesco": "377",
 "bod": [
@@ -11975,6 +12683,18 @@
 "foto": "Schwangau - Schloss Neuschwanstein (b).JPG",
 "stat": "Q183"
 },
+"Q64832437": {
+"unesco": "1434rev",
+"bod": [
+2.9651,
+45.7794
+],
+"cs": "Chaîne des Puys",
+"en": "Chaîne des Puys - Limagne fault tectonic arena",
+"wiki": null,
+"foto": "Quelques puys.jpg",
+"stat": "Q142"
+},
 "Q64842970": {
 "unesco": "1657",
 "bod": [
@@ -12023,6 +12743,18 @@
 "foto": "Jodensavanne.jpg",
 "stat": "Q730"
 },
+"Q649384": {
+"unesco": "244rev",
+"bod": [
+72.9314,
+18.9633
+],
+"cs": "Jeskyně Elefanta",
+"en": "Elephanta Caves",
+"wiki": "Elefanta",
+"foto": "Elephanta Caves, India.jpg",
+"stat": "Q668"
+},
 "Q64955212": {
 "unesco": "804bis",
 "bod": [
@@ -12069,6 +12801,30 @@
 "en": "Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula",
 "wiki": null,
 "foto": "Cilento and Vallo di Diano National Park with the Archeological Sites of Paestum and Velia, and the Certosa di Padula-112493.jpg",
+"stat": "Q38"
+},
+"Q65028346": {
+"unesco": "1237rev",
+"bod": [
+12.1631,
+46.6131
+],
+"cs": null,
+"en": "The Dolomites",
+"wiki": null,
+"foto": "Tre Cime di Lavaredo-Vista da Rif Lavaredo.JPG",
+"stat": "Q38"
+},
+"Q65029145": {
+"unesco": "1571rev",
+"bod": [
+12.2261,
+45.953
+],
+"cs": null,
+"en": "Le Colline del Prosecco di Conegliano e Valdobbiadene",
+"wiki": null,
+"foto": "Hillside View of Valdobbiadene.jpg",
 "stat": "Q38"
 },
 "Q650531": {
@@ -12323,6 +13079,18 @@
 "foto": "Collectie Nationaal Museum van Wereldculturen TM-1869-1a Ingang van het Schottegat te Curacao ten tijde van het Engelse tussenbestuur Curacao John & Josiah Boydell & co. (Uitgever).jpg",
 "stat": "Q717"
 },
+"Q65648486": {
+"unesco": "353rev",
+"bod": [
+-107.9708,
+36.0638
+],
+"cs": null,
+"en": "Chaco Culture World Heritage Site",
+"wiki": null,
+"foto": "Chaco Canyon Chetro Ketl great kiva plaza NPS.jpg",
+"stat": "Q30"
+},
 "Q65684910": {
 "unesco": "1713",
 "bod": [
@@ -12419,6 +13187,18 @@
 "foto": "Old Fort Entrance (from the inside).jpg",
 "stat": "Q258"
 },
+"Q65937857": {
+"unesco": "262rev",
+"bod": [
+37.4431,
+19.7361
+],
+"cs": null,
+"en": "Sanganeb Marine National Park and Dungonab Bay – Mukkawar Island Marine National Park",
+"wiki": null,
+"foto": null,
+"stat": "Q1049"
+},
 "Q65944741": {
 "unesco": "332bis",
 "bod": [
@@ -12431,6 +13211,18 @@
 "foto": "Punic Town of Kerkuane and its Necropolis-130314.jpg",
 "stat": "Q948"
 },
+"Q65953897": {
+"unesco": "211rev",
+"bod": [
+64.5159,
+34.3964
+],
+"cs": null,
+"en": "Minaret and Archaeological Remains of Jam",
+"wiki": null,
+"foto": "Minaret of jam 2009 ghor.jpg",
+"stat": "Q889"
+},
 "Q65961372": {
 "unesco": "438",
 "bod": [
@@ -12440,7 +13232,7 @@
 "cs": "Velká čínská zeď",
 "en": "The Great Wall",
 "wiki": null,
-"foto": "20090529 Great Wall 8219.jpg",
+"foto": "20090529 Great Wall 8185.jpg",
 "stat": "Q148"
 },
 "Q65964838": {
@@ -12526,6 +13318,18 @@
 "wiki": "Hnízdiště stěhovavých ptáků podél pobřeží Žlutého moře a Pochajského zálivu",
 "foto": null,
 "stat": "Q148"
+},
+"Q66057630": {
+"unesco": "1308rev",
+"bod": [
+-44.6854,
+-23.0186
+],
+"cs": null,
+"en": "Paraty and Ilha Grande – Culture and Biodiversity",
+"wiki": null,
+"foto": "IMG4490 sítio arqueológico amolador-polidor fixo ilha grande.jpg",
+"stat": "Q155"
 },
 "Q66057913": {
 "unesco": "1584",
@@ -12899,6 +13703,30 @@
 "foto": "Замак-палац у Нясьвіжы знутры.jpg",
 "stat": "Q184"
 },
+"Q7194595": {
+"unesco": "1415rev",
+"bod": [
+-95.0,
+51.0
+],
+"cs": "Pimachiowin Aki",
+"en": "Pimachiowin Aki",
+"wiki": "Pimachiowin Aki",
+"foto": "Woodland Caribou Provincial Park.jpg",
+"stat": "Q16"
+},
+"Q7214285": {
+"unesco": "1272rev",
+"bod": [
+-37.2056,
+-11.0136
+],
+"cs": null,
+"en": "São Francisco Square",
+"wiki": null,
+"foto": "Praça São Francisco.jpg",
+"stat": "Q155"
+},
 "Q724484": {
 "unesco": "188",
 "bod": [
@@ -13115,6 +13943,18 @@
 "foto": "Garganta del Diablo or Devil Throat Iguazu Falls Argentina Luca Galuzzi 2005.JPG",
 "stat": "Q155"
 },
+"Q742362": {
+"unesco": "859rev",
+"bod": [
+17.2505,
+49.594
+],
+"cs": "Sloup Nejsvětější Trojice",
+"en": "Holy Trinity Column in Olomouc",
+"wiki": "Sloup Nejsvětější Trojice (Olomouc)",
+"foto": "Holy Trinity Column.jpg",
+"stat": "Q213"
+},
 "Q743108": {
 "unesco": "429",
 "bod": [
@@ -13164,7 +14004,7 @@
 "stat": "Q408"
 },
 "Q750190": {
-"unesco": "1230",
+"unesco": "1230rev",
 "bod": [
 72.7833,
 40.5294
@@ -13406,7 +14246,7 @@
 "Q7769551": {
 "unesco": "1449",
 "bod": [
-138.888,
+138.8878,
 36.2553
 ],
 "cs": "Přádelna hedvábí v Tomioce",
@@ -13571,6 +14411,18 @@
 "foto": "Noel 2005 Pékin tombeaux Ming voie des âmes.jpg",
 "stat": "Q148"
 },
+"Q817250": {
+"unesco": "239rev",
+"bod": [
+75.8167,
+15.9483
+],
+"cs": "Pattadakal",
+"en": "Pattadakal Group of Monuments",
+"wiki": "Pattadakal",
+"foto": "Pattadakal Virupaksha Temple.jpg",
+"stat": "Q668"
+},
 "Q822842": {
 "unesco": "1093",
 "bod": [
@@ -13584,7 +14436,7 @@
 "stat": "Q810"
 },
 "Q824602": {
-"unesco": "652",
+"unesco": "652rev",
 "bod": [
 118.9167,
 10.1667
@@ -13598,8 +14450,8 @@
 "Q826452": {
 "unesco": "861",
 "bod": [
-14.2667,
-48.9667
+14.2727,
+48.9695
 ],
 "cs": "Holašovice",
 "en": "Holašovice",
@@ -13618,6 +14470,18 @@
 "wiki": "Ledovcový fjord v Ilulissatu",
 "foto": "Greenland Ilulissat1.jpg",
 "stat": "Q223"
+},
+"Q828212": {
+"unesco": "354rev",
+"bod": [
+-113.9042,
+48.9961
+],
+"cs": "Mezinárodní park míru Waterton-Glacier",
+"en": "Waterton-Glacier International Peace Park",
+"wiki": "Mezinárodní park míru Waterton-Glacier",
+"foto": "GlacierNP L7 20010701.jpg",
+"stat": "Q30"
 },
 "Q828291": {
 "unesco": "1526",
@@ -13678,6 +14542,18 @@
 "wiki": "Bejt Še'arim",
 "foto": "Cave of coffins.jpg",
 "stat": "Q801"
+},
+"Q832262": {
+"unesco": "476rev",
+"bod": [
+34.2792,
+-14.2933
+],
+"cs": "Chongoni",
+"en": "Chongoni Rock Art Area",
+"wiki": "Chongoni",
+"foto": "Chongoni rock art.jpg",
+"stat": "Q1020"
 },
 "Q832957": {
 "unesco": "726bis",
@@ -13991,6 +14867,18 @@
 "foto": "Mantelmangabe Dja.JPG",
 "stat": "Q1009"
 },
+"Q844417": {
+"unesco": "173rev",
+"bod": [
+39.1988,
+-6.1649
+],
+"cs": "Stone Town",
+"en": "Stone Town",
+"wiki": "Stone Town",
+"foto": "Zanzibar sultan palace.jpg",
+"stat": "Q924"
+},
 "Q844427": {
 "unesco": "1101",
 "bod": [
@@ -14075,6 +14963,18 @@
 "foto": "Santuario de la Mariposa Monarca (3088019191).jpg",
 "stat": "Q96"
 },
+"Q853265": {
+"unesco": "560rev",
+"bod": [
+-107.9556,
+30.3758
+],
+"cs": "Paquimé",
+"en": "Casas Grandes",
+"wiki": "Paquimé",
+"foto": "Zona arqueológica de Paquimé 2020.jpg",
+"stat": "Q96"
+},
 "Q853364": {
 "unesco": "1248bis",
 "bod": [
@@ -14088,7 +14988,7 @@
 "stat": "Q148"
 },
 "Q854267": {
-"unesco": "1053",
+"unesco": "1053rev",
 "bod": [
 21.1861,
 49.6306
@@ -14375,6 +15275,18 @@
 "foto": "Llanganuco ancash.jpg",
 "stat": "Q419"
 },
+"Q917429": {
+"unesco": "306rev",
+"bod": [
+28.5,
+-20.5
+],
+"cs": null,
+"en": "Matobo Hills",
+"wiki": null,
+"foto": "Balancing Rocks in Matopos National Park.jpg",
+"stat": "Q954"
+},
 "Q920206": {
 "unesco": "1134",
 "bod": [
@@ -14532,7 +15444,7 @@
 "stat": "Q17"
 },
 "Q936884": {
-"unesco": "556",
+"unesco": "556rev",
 "bod": [
 16.0103,
 59.9692
@@ -14579,6 +15491,18 @@
 "foto": "Toruń, kościół św. Janów (dzień).jpg",
 "stat": "Q36"
 },
+"Q9395907": {
+"unesco": "1715rev",
+"bod": [
+18.5389,
+54.5195
+],
+"cs": "Śródmieście",
+"en": "Śródmieście",
+"wiki": "Śródmieście (Gdyně)",
+"foto": "Gdynia Swietojanska Empik.jpg",
+"stat": "Q36"
+},
 "Q941412": {
 "unesco": "548",
 "bod": [
@@ -14590,6 +15514,18 @@
 "wiki": "Národní park Río Abiseo",
 "foto": "Quebrada Churo- Parque Nacional del Rio Abiseo.jpg",
 "stat": "Q419"
+},
+"Q9427": {
+"unesco": "119rev",
+"bod": [
+-2.9994,
+16.7733
+],
+"cs": "Timbuktu",
+"en": "Timbuktu",
+"wiki": "Timbuktu",
+"foto": "Timbuktu Mosque Sankore.jpg",
+"stat": "Q912"
 },
 "Q943327": {
 "unesco": "1145",

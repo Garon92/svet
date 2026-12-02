@@ -194,12 +194,15 @@ def country_extra(qids, cache_path: Path):
 
 
 def unesco(cache_path: Path):
-    """Památky světového dědictví UNESCO: poloha, fotka, český název a článek."""
+    """Památky světového dědictví UNESCO: poloha, fotka, český název a článek.
+
+    ID památky může mít příponu podle rozšíření zápisu (bis, ter, quater, quinquies) nebo úpravy hranic (rev –
+    třeba olomoucký Sloup Nejsvětější Trojice „859rev“); části sériových památek („…-001“) se vynechají."""
     if cache_path.exists():
         return json.loads(cache_path.read_text())
     rows = sparql('''
         SELECT ?site ?id ?coord ?img ?cs ?en ?wiki ?stat WHERE {
-          ?site wdt:P757 ?id . FILTER(REGEX(?id, "^[0-9]+(bis|ter)?$"))
+          ?site wdt:P757 ?id . FILTER(REGEX(?id, "^[0-9]+(bis|ter|quater|quinquies|rev)?$"))
           ?site p:P1435 ?st . ?st ps:P1435 wd:Q9259 .
           FILTER NOT EXISTS { ?st pq:P582 ?konec }
           ?site wdt:P625 ?coord .
