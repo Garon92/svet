@@ -2949,7 +2949,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await objevuj6('Slovníček');
       await page.waitForSelector('dialog#slovnicek[open] .slovnicek-pojem', { timeout: 30_000 });
       const slov = await page.evaluate(async () => {
-        const v = { vse: document.querySelectorAll('#slovnicek .slovnicek-pojem').length };
+        const v = { vse: document.querySelectorAll('#slovnicek .slovnicek-pojem').length, bezKresby: [...document.querySelectorAll('#slovnicek .slovnicek-pojem')].filter((x) => !x.querySelector('.slovnicek-obrazek svg')).map((x) => x.querySelector('h3')?.textContent) };
         const pole = document.querySelector('#slovnicek .slovnicek-hledat');
         pole.value = 'fjord';
         pole.dispatchEvent(new Event('input'));
@@ -2966,7 +2966,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         v.norsko = Math.abs(c.lng - 6.5) < 3 && Math.abs(c.lat - 61.1) < 3;
         return v;
       });
-      ocekavej(slov.vse >= 30 && slov.fjord === 1 && /NATO/.test(slov.nato) && slov.zavreno && slov.norsko, `slovníček (${JSON.stringify(slov)})`);
+      ocekavej(slov.vse >= 30 && !slov.bezKresby.length && slov.fjord === 1 && /NATO/.test(slov.nato) && slov.zavreno && slov.norsko, `slovníček (${JSON.stringify(slov)})`);
       // Kvíz pojmů ze Slovníčku: popis bez samotného slova a 4 možnosti, mezi nimi správný pojem.
       await objevuj6('Slovníček');
       await page.waitForSelector('dialog#slovnicek[open] .slovnicek-kviz', { timeout: 30_000 });
