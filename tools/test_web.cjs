@@ -4520,6 +4520,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
       await cekejNa(page, 'oznámení pro čtečku', () => /Otevřena karta: Srí Lanka/.test(document.getElementById('ohlas')?.textContent || ''), null, 10_000);
       ocekavej(await page.evaluate(() => /\d\u00a0km²/.test(document.querySelector('#info .fakta')?.textContent || '')), 'rozloha: číslo a km² s pevnou mezerou');
+      // Hymna v kartě: jméno a autoři (Česko – Kde domov můj, Škroup a Tyl).
+      await page.evaluate(() => window.globus.ukazStat('CZE'));
+      await cekejNa(page, 'autoři hymny v kartě', () => /Škroup/.test(document.querySelector('#info:not([hidden]) .hymna-autor')?.textContent || '')
+        && /Kde domov můj/.test(document.querySelector('#info .hymna')?.textContent || ''), null, 15_000);
+      await page.evaluate(() => window.globus.ukazStat('LKA'));
+      await cekejNa(page, 'karta Srí Lanky znovu', () => /Srí Lanka/.test(document.querySelector('#info:not([hidden]) .info-hlava')?.textContent || ''), null, 15_000);
       // Nejvyšší hora v kartě je odkaz na glóbus (Srí Lanka – Pidurutalagala).
       await cekejNa(page, 'nejvyšší hora jako odkaz', () => !!document.querySelector('#info .fakta .hora-na-mape'), null, 15_000);
       // Při rolování karty se nahoře ukáže název státu s vlajkou.

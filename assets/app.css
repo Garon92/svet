@@ -491,6 +491,7 @@ body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .sousede { margin: 10px 0 4px; }
 .sousede > p { margin: 0 0 6px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .hymna { margin: 10px 0 4px; padding: 10px; border-radius: 10px; background: var(--panel-svetly); }
+.hymna .hymna-autor { margin: 2px 0 6px; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }
 .hymna p { margin: 0 0 6px; font-size: calc(13.5px * var(--pismo)); }
 .hymna audio { width: 100%; height: 36px; display: block; margin-bottom: 4px; }
 .odkaz.maly { font-size: calc(12px * var(--pismo)); font-weight: 500; }
