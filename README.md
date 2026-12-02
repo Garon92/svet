@@ -497,6 +497,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   obnovou, diplom pro vítěze rodinného turnaje, připomínka spánku po osmé večer, samostatný přepínač zvuku odpovědí.
 - **Přístupnost:** pravítko pro čtení (dyslexie), popis pohledu mapy pro čtečku, hledání hlasem rozumí dětské větě
   („ehm, kde je Francie?“), povely „pokračuj / zpátky“ ve výpravě, bez internetu štítek „📴 offline“ a ztlumené dlaždice.
+- **Nové vrstvy na glóbu:** Jeskyně světa, Kaňony a soutěsky, Ledovce světa, Největší ostrovy světa, Moře a oceány
+  a rozšířená Jezera světa (32 jezer, slaná i sladká) – každá s kartou, údaji a fotkou z Wikipedie.
+- **Učení:** Diktát (hlas přečte stát, město nebo řeku, dítě píše; hlídá velká písmena i háčky), lekce pro předškoláky
+  Barvy na mapě, Kde bydlím a Zvířata a kde žijí, lekce Bezpečně na cestách a Jak velké jsou státy doopravdy
+  (obrys Grónska ve skutečné velikosti v Africe, Rusko přes Jižní Ameriku).
+- **Hlas:** cizí názvy vyslovuje česky (Bordeaux → „bordó“, New York → „ňújork“), přerušené čtení pokračuje od rozečtené
+  věty a otázky v kvízech a Souboji se čtou s titulky (zvýrazněné právě čtené slovo).
+- **Kvízy:** vždy právě jedna správná odpověď (u Ruska, Turecka nebo Egypta se druhý světadíl nenabízí; test projde
+  všechny rychlé kvízy), Překvap mě kvízem, výslovnost u angličtiny, časovače se zastaví při zamčení iPadu.
+- **Drobnosti:** Kde jsem? ukáže přesnost polohy (GPS, nebo odhad podle Wi-Fi), Nastavení jako dlaždice v Objevuj,
+  kratší text z Wikipedie pro předškoláky a výraznější obrys fokusu.
 
 ## Mapy ke stažení
 
