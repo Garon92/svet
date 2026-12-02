@@ -765,6 +765,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await cekejNaData(page, 'dejiny', 10, 30_000);
     await page.evaluate(() => [...document.querySelectorAll('#dejiny-panel .dejiny-era')].find((b) => b.textContent === '1378').click());
     await page.waitForFunction(() => /Karel IV/.test(document.querySelector('#dejiny-panel').textContent), null, { timeout: 30_000 });
+    // Rok z klávesnice (B094): 1620 → nejbližší starší mapa 1500, 50 → první mapa (117).
+    const rokMapy = await page.evaluate(async () => {
+      const zadej = async (r) => {
+        const f = document.querySelector('#dejiny-panel .dejiny-rok');
+        f.querySelector('input').value = String(r);
+        f.requestSubmit();
+        await new Promise((ok) => setTimeout(ok, 300));
+        return document.querySelector('#dejiny-panel [aria-checked="true"].dejiny-era')?.textContent;
+      };
+      return [await zadej(1620), await zadej(50)];
+    });
+    ocekavej(rokMapy[0] === '1500' && rokMapy[1] === '117', `mapy minulosti: rok z klávesnice (${rokMapy.join(', ')})`);
     await cekejNaData(page, 'dejiny', 10, 30_000);
     await klikni(page, '#dejiny-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('hranice', 'visibility') !== 'none'), 'po mapách minulosti jsou zpátky dnešní hranice');
@@ -907,6 +919,21 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#cas-panel [data-den="171"]');
     const leto = await page.textContent('#cas-info');
     ocekavej(/severní polokouli je léto/.test(leto) && /obratníkem Raka/.test(leto), `stroj času v létě (${leto})`);
+    // ± hodina a ± den (B093): 21. 6. v poledne → +1 h = 13:00, −1 h přes půlnoc vrátí den zpátky.
+    const strojKrok = await page.evaluate(() => {
+      const klik = (sel) => document.querySelector(`#cas-panel ${sel}`).click();
+      const stav = () => ({ den: document.getElementById('cas-den').value, cas: document.getElementById('cas-cas').value });
+      klik('[data-krok-min="60"]');
+      const plus = stav();
+      klik('[data-krok-den="1"]');
+      const zitra = stav();
+      document.getElementById('cas-cas').value = '30';
+      klik('[data-krok-min="-60"]');
+      const predPulnoci = stav();
+      return { plus, zitra, predPulnoci, popis: document.getElementById('cas-popis').textContent };
+    });
+    ocekavej(strojKrok.plus.cas === '780' && strojKrok.zitra.den === '172' && strojKrok.predPulnoci.den === '171' && strojKrok.predPulnoci.cas === '1410' && /23:30/.test(strojKrok.popis),
+      `stroj času ± hodina a den (${JSON.stringify(strojKrok)})`);
     await klikni(page, '#cas-zavrit');
 
     krok('pravěká Země');

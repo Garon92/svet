@@ -1,7 +1,7 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=b1ad652d';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=b1ad652d';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=34dfb861';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=34dfb861';
 
 export const ERY = [
   {
@@ -57,6 +57,13 @@ export const ERY = [
 const PRAZDNE = { type: 'FeatureCollection', features: [] };
 const cislo = new Intl.NumberFormat('cs-CZ');
 export const rokText = (r) => (r < 0 ? `${-r} př. n. l.` : String(r));
+
+// Napsaný rok (B094) → nejbližší starší mapa, kterou máme (rok před první mapou → první mapa).
+export function eraProRok(rok) {
+  let vybrana = ERY[0];
+  for (const e of ERY) if (e.rok <= rok) vybrana = e;
+  return vybrana;
+}
 
 export class Dejiny {
   /** @param {object} api – map, data(soubor), schovej(), obnov(), onZavri(), karta(f, rok) */
@@ -140,6 +147,15 @@ export class Dejiny {
       h('div', { class: 'dejiny-ery', role: 'radiogroup', 'aria-label': 'Období' }, ...ERY.map((e) => h('button', {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.rok),
       }, rokText(e.rok)))),
+      h('form', {
+        class: 'dejiny-rok', onsubmit: (e) => {
+          e.preventDefault();
+          const r = parseInt(new FormData(e.currentTarget).get('rok'), 10);
+          if (Number.isFinite(r)) this.ukaz(eraProRok(r).rok);
+        },
+      }, h('label', {}, 'Napiš rok: ', h('input', {
+        name: 'rok', type: 'number', inputmode: 'numeric', min: '-3000', max: String(new Date().getFullYear()), step: '1', placeholder: 'třeba 1348', class: 'dejiny-rok-vstup',
+      })), h('button', { type: 'submit', class: 'tlacitko-sekundarni' }, 'Ukázat mapu')),
       this.zprava,
       h('div', { class: 'dejiny-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY[i - 1].rok) }, '◀ Dřív'),
