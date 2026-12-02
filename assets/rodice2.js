@@ -1,11 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=4ec28501';
-import { mluv } from './hlas.js?v=4ec28501';
-import { oslava, zvuk } from './efekty.js?v=4ec28501';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4ec28501';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=4ec28501';
+import { h } from './dom.js?v=248e509b';
+import { mluv } from './hlas.js?v=248e509b';
+import { oslava, zvuk } from './efekty.js?v=248e509b';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=248e509b';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=248e509b';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -224,7 +224,8 @@ export function sekceSdileni({ souhrn, info }) {
         window.globus.posledniOdkazPokroku = url;
         try { await navigator.clipboard.writeText(url); stav.textContent = '✓ Odkaz je zkopírovaný.'; } catch { stav.replaceChildren(h('input', { class: 'kviz-odkaz', value: url, readonly: true })); }
       } }, '📊 Odkaz s pokrokem'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { window.globus.posledniTest = tiskniTest(info()); } }, '🖨️ Test k tisku (s klíčem)')),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { window.globus.posledniTest = tiskniTest(info()); } }, '🖨️ Test k tisku (s klíčem)'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { window.globus.posledniTest = tiskniTest(info(), true); } }, '🖨️ Test pro třídu – varianty A a B')),
     stav);
 }
 
@@ -242,39 +243,47 @@ export function kartaPokroku(p) {
 }
 
 // ------------------------------------------------------------------ test k tisku (více témat)
-export function htmlTestu(nazev, otazky) {
-  const radky = otazky.map((o, i) => `<li><p>${esc(o.q)}</p>${o.moznosti ? `<p class="m">${o.moznosti.map((m) => `<span>☐ ${esc(m)}</span>`).join('')}</p>` : '<p class="linka"></p>'}</li>`).join('');
-  const klic = otazky.map((o, i) => `<li>${i + 1}. ${esc(o.a)}</li>`).join('');
-  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(nazev)}</title><style>body{font-family:system-ui,sans-serif;margin:14mm}
+// otazkyB (J081): druhá varianta testu – stejné druhy otázek, jiné státy (aby se nedalo opisovat od souseda).
+export function htmlTestu(nazev, otazky, otazkyB = null) {
+  const radky = (ot) => ot.map((o) => `<li><p>${esc(o.q)}</p>${o.moznosti ? `<p class="m">${o.moznosti.map((m) => `<span>☐ ${esc(m)}</span>`).join('')}</p>` : '<p class="linka"></p>'}</li>`).join('');
+  const klic = (ot) => `<ol style="list-style:none;padding:0">${ot.map((o, i) => `<li>${i + 1}. ${esc(o.a)}</li>`).join('')}</ol>`;
+  const hlava = `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(nazev)}</title><style>body{font-family:system-ui,sans-serif;margin:14mm}
 li{margin-bottom:12px}.m span{display:inline-block;margin-right:18px}.linka{border-bottom:1px solid #999;height:18px;width:70%}.klic{page-break-before:always;font-size:13px;columns:2}
-.jmeno{border-bottom:1px solid #999;width:60%;padding-bottom:4px}</style></head><body><h1>${esc(nazev)}</h1><p class="jmeno">Jméno:</p><ol>${radky}</ol>
-<div class="klic"><h2>Klíč správných odpovědí</h2><ol style="list-style:none;padding:0">${klic}</ol></div></body></html>`;
+.jmeno{border-bottom:1px solid #999;width:60%;padding-bottom:4px}.varianta+.varianta{page-break-before:always}</style></head><body>`;
+  if (!otazkyB) {
+    return `${hlava}<h1>${esc(nazev)}</h1><p class="jmeno">Jméno:</p><ol>${radky(otazky)}</ol>
+<div class="klic"><h2>Klíč správných odpovědí</h2>${klic(otazky)}</div></body></html>`;
+  }
+  const varianta = (pismeno, ot) => `<section class="varianta"><h1>${esc(nazev)} – varianta ${pismeno}</h1><p class="jmeno">Jméno:</p><ol>${radky(ot)}</ol></section>`;
+  return `${hlava}${varianta('A', otazky)}${varianta('B', otazkyB)}
+<div class="klic"><h2>Klíč – varianta A</h2>${klic(otazky)}<h2>Klíč – varianta B</h2>${klic(otazkyB)}</div></body></html>`;
 }
-export function testZInfo(info, pocet = 12) {
-  const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6 && s.mesta?.[0]).map(([id, s]) => ({ ...s, id }));
+export function testZInfo(info, pocet = 12, bez = new Set()) {
+  const staty = Object.entries(info).filter(([id, s]) => s.stat && s.iso2 && (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && !bez.has(id)).map(([id, s]) => ({ ...s, id }));
   const zam = (a) => [...a].sort(() => Math.random() - 0.5);
   const NAZVY = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
   const out = [];
   for (const s of zam(staty).slice(0, pocet)) {
     const typ = out.length % 3;
-    if (typ === 0) out.push({ q: `Jak se jmenuje hlavní město státu ${s.name}?`, a: s.mesta[0] });
+    if (typ === 0) out.push({ q: `Jak se jmenuje hlavní město státu ${s.name}?`, a: s.mesta[0], id: s.id });
     else if (typ === 1) out.push({ q: `Na kterém světadíle leží ${s.name}?`, a: { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' }[s.kont] || '?',
-      moznosti: Object.values(NAZVY).filter((x) => x !== NAZVY[DRUHY_SVETADIL[s.id]]) });
+      moznosti: Object.values(NAZVY).filter((x) => x !== NAZVY[DRUHY_SVETADIL[s.id]]), id: s.id });
     else {
       const jine = zam(staty.filter((x) => x !== s)).slice(0, 3).map((x) => x.mesta[0]);
-      out.push({ q: `Které město je hlavním městem státu ${s.name}?`, a: s.mesta[0], moznosti: zam([s.mesta[0], ...jine]) });
+      out.push({ q: `Které město je hlavním městem státu ${s.name}?`, a: s.mesta[0], moznosti: zam([s.mesta[0], ...jine]), id: s.id });
     }
   }
   return out;
 }
-export function tiskniTest(info) {
+export function tiskniTest(info, ab = false) {
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
   ram.setAttribute('aria-hidden', 'true');
   document.body.append(ram);
   ram.contentDocument.open();
-  ram.contentDocument.write(htmlTestu('Zeměpisný test – hlavní města a světadíly', testZInfo(info)));
+  const a = testZInfo(info);
+  ram.contentDocument.write(htmlTestu('Zeměpisný test – hlavní města a světadíly', a, ab ? testZInfo(info, a.length, new Set(a.map((o) => o.id))) : null));
   ram.contentDocument.close();
   setTimeout(() => { try { ram.contentWindow.print(); } catch { /* nic */ } setTimeout(() => ram.remove(), 60_000); }, 400);
   return ram;

@@ -4406,9 +4406,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const d = ram.contentDocument;
         const v = { odkaz: window.globus.posledniOdkazPokroku, otazky: d.querySelectorAll('body > ol > li').length, klic: !!d.querySelector('.klic') };
         ram.remove();
+        // Varianty A a B (J081): dvě části po 12 otázkách, v každé jiné státy, klíč k oběma.
+        [...document.querySelectorAll('#pas button')].find((b) => /varianty A a B/.test(b.textContent)).click();
+        const ab = window.globus.posledniTest;
+        const casti = [...ab.contentDocument.querySelectorAll('section.varianta')];
+        const texty = casti.map((c) => [...c.querySelectorAll('ol > li > p:first-child')].map((p) => p.textContent));
+        const staty = texty.map((t) => new Set(t.map((x) => x.replace(/^.*(?:státu|leží) /, '').replace(/\?$/, ''))));
+        v.ab = { casti: casti.length, otazek: texty.map((t) => t.length), spolecne: [...(staty[0] || [])].filter((x) => staty[1]?.has(x)).length, klicu: ab.contentDocument.querySelectorAll('.klic ol').length };
+        ab.remove();
         return v;
       });
       ocekavej(/\?prehled=/.test(sdileni.odkaz || '') && sdileni.otazky === 12 && sdileni.klic, `odkaz s pokrokem a test k tisku (${sdileni.otazky}, ${sdileni.klic})`);
+      ocekavej(sdileni.ab.casti === 2 && sdileni.ab.otazek.join() === '12,12' && sdileni.ab.spolecne === 0 && sdileni.ab.klicu === 2, `test pro třídu ve variantách A a B (${JSON.stringify(sdileni.ab)})`);
 
       // Záloha do souboru: obsah a obnovení.
       await modul14('rodice2.js');
