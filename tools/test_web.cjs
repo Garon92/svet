@@ -2185,6 +2185,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     });
     ocekavej(razitko.ulozeno === 1 && razitko.prvku === 1 && razitko.obrazek && razitko.poZpet === 0, `kreslení: razítko se otiskne a jde vrátit (${JSON.stringify(razitko)})`);
+    // Guma: otisknout razítko, vybrat gumu a klepnout na stejné místo – razítko zmizí.
+    await objevuj('Kreslení po glóbu');
+    await page.waitForSelector('.kresleni-panel .kresleni-guma', { timeout: 30_000 });
+    await page.click('.kresleni-panel .kresleni-razitko[aria-label="razítko lev"]');
+    {
+      const box = await page.locator('.maplibregl-canvas').boundingBox();
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+      await page.click('.kresleni-panel .kresleni-guma');
+      await page.mouse.click(box.x + box.width * 0.5 + 4, box.y + box.height * 0.5 + 3);
+    }
+    const guma = await page.evaluate(async () => {
+      const r = (await window.globus.map.getSource('kresba-razitka').getData()).features.length;
+      [...document.querySelectorAll('.kresleni-panel button')].find((b) => /Hotovo/.test(b.textContent)).click();
+      return r;
+    });
+    ocekavej(guma === 0, `kreslení: guma smaže razítko (${guma})`);
 
     // Popis pohledu pro čtečku (C073): po přiblížení na Brazílii plátno mapy řekne „Glóbus: Brazílie, …“.
     await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 4.2, pitch: 0, bearing: 0 }));

@@ -1,6 +1,6 @@
 // Kreslení po glóbu: prstem nebo myší (trasa výletu, zakroužkovat moře…). Čáry se drží místa na Zemi, glóbus se
 // během kreslení nehýbe. Kresby si pamatuje prohlížeč (jen v tomhle zařízení); jdou smazat a vrátit o krok.
-import { h } from './dom.js?v=97bfaf34';
+import { h } from './dom.js?v=5a5bacec';
 
 const KLIC = 'globus-kresby';
 const BARVY = [['#ff4d4d', 'červená'], ['#ffd54a', 'žlutá'], ['#4fb3ff', 'modrá'], ['#5be37d', 'zelená'], ['#ffffff', 'bílá'], ['#b06bff', 'fialová']];
@@ -85,11 +85,33 @@ class Kresleni {
       const r = kontejner.getBoundingClientRect();
       return [e.clientX - r.left, e.clientY - r.top];
     };
+    // Guma (B037): smaže čáru nebo razítko, přes které prst přejede (na obrazovce do pár bodů).
+    const odUsecky = ([px, py], [ax, ay], [bx, by]) => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+      return Math.hypot(ax + t * dx - px, ay + t * dy - py);
+    };
+    const gumuj = (p) => {
+      const blizko = (c) => {
+        if (c.razitko) { const q = m.project(c.bod); return Math.hypot(q.x - p[0], q.y - p[1]) < 26; }
+        const body = (c.body || []).map((b) => { const q = m.project(b); return [q.x, q.y]; });
+        return body.some((q, i) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 14 || (i > 0 && odUsecky(p, body[i - 1], q) < 12));
+      };
+      const pred = this.cary.length;
+      this.cary = this.cary.filter((c) => !blizko(c));
+      if (this.cary.length !== pred) this.uloz();
+    };
     this.dolu = (e) => {
       if (e.button > 0) return;
       e.preventDefault();
       try { kontejner.setPointerCapture(e.pointerId); } catch { /* nic */ }
       const p = bod(e);
+      if (this.guma) {
+        this.gumuje = true;
+        gumuj(p);
+        return;
+      }
       if (this.razitko) {
         this.cary.push({ razitko: this.razitko, bod: m.unproject(p).toArray().map((x) => Math.round(x * 1e4) / 1e4) });
         this.uloz();
@@ -99,6 +121,7 @@ class Kresleni {
       cara = { barva: this.barva, body: [m.unproject(p).toArray()] };
     };
     this.pohyb = (e) => {
+      if (this.gumuje) { gumuj(bod(e)); return; }
       if (!cara) return;
       const p = bod(e);
       if (Math.hypot(p[0] - posledni[0], p[1] - posledni[1]) < 3) return;
@@ -107,6 +130,7 @@ class Kresleni {
       m.getSource('kresba')?.setData(this.data(cara));
     };
     this.nahoru = () => {
+      this.gumuje = false;
       if (cara && cara.body.length > 1) {
         this.cary.push(cara);
         this.uloz();
@@ -145,6 +169,7 @@ class Kresleni {
       onclick: (e) => {
         this.barva = b;
         this.razitko = null;
+        this.guma = false;
         oznac(e.currentTarget);
       },
     })));
@@ -152,10 +177,19 @@ class Kresleni {
       type: 'button', class: 'kresleni-razitko', role: 'radio', 'aria-label': `razítko ${nazev}`, 'aria-checked': String(this.razitko === r),
       onclick: (e) => {
         this.razitko = r;
+        this.guma = false;
         oznac(e.currentTarget);
         this.zobrazStav?.(`${r} Klepni na glóbus a razítko se tam otiskne.`, 3500);
       },
-    }, r)));
+    }, r)), h('button', {
+      type: 'button', class: 'kresleni-razitko kresleni-guma', role: 'radio', 'aria-label': 'guma', 'aria-checked': String(!!this.guma), title: 'Guma – smaže čáru nebo razítko',
+      onclick: (e) => {
+        this.guma = true;
+        this.razitko = null;
+        oznac(e.currentTarget);
+        this.zobrazStav?.('🧽 Přejeď prstem přes čáru nebo razítko, které chceš smazat.', 3500);
+      },
+    }, '🧽'));
     this.panel = h('section', { class: 'panel kresleni-panel', 'aria-label': 'Kreslení' },
       h('strong', {}, '✏️ Kreslení'), barvy, razitka,
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.cary.pop(); this.uloz(); } }, '↩ Zpět'),
@@ -164,7 +198,7 @@ class Kresleni {
       h('button', {
         type: 'button', class: 'tlacitko-sekundarni kresleni-ulozit', onclick: () => {
           this.zobrazStav?.('📸 Ukládám obrázek s kresbou…');
-          import('./zabava3.js?v=97bfaf34').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
+          import('./zabava3.js?v=5a5bacec').then((m) => m.snimekGlobu(this.map, 'Moje kresba na glóbu'))
             .then((url) => this.zobrazStav?.(url ? '📸 Obrázek s kresbou je uložený.' : '📸 Obrázek se nepodařilo uložit.', 5000));
         },
       }, '📸 Uložit obrázek'),
