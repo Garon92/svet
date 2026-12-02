@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=3121700f';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=3121700f';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=3121700f';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=3121700f';
-import { souradniceText } from './styl.js?v=3121700f';
-import { oslava, zvuk } from './efekty.js?v=3121700f';
-import { SVATKY, datumSvatku } from './kultura.js?v=3121700f';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=3121700f';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=3121700f';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=3a546b9c';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=3a546b9c';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=3a546b9c';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=3a546b9c';
+import { souradniceText } from './styl.js?v=3a546b9c';
+import { oslava, zvuk } from './efekty.js?v=3a546b9c';
+import { SVATKY, datumSvatku } from './kultura.js?v=3a546b9c';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=3a546b9c';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=3a546b9c';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1313,9 +1313,9 @@ export class Kviz {
         const foto = h('img', { class: 'kviz-foto', alt: tema === 'mestaFoto' ? 'Fotka hlavního města' : 'Fotka města', hidden: true, onerror: nejde });
         obal.append(foto);
         this.api.souhrn(c.wiki || c.name).then((sh) => {
-          const src = sh?.thumbnail?.source || sh?.originalimage?.source;
+          const src = ostrejsiNahled(sh) || sh?.originalimage?.source;
           if (!src) { nejde(); return; }
-          foto.src = src.replace(/\/\d+px-/, '/640px-');
+          foto.src = src;
           foto.hidden = false;
         }).catch(nejde);
         return obal;
@@ -1395,7 +1395,7 @@ export class Kviz {
         const podepis = (url) => { const p = popisekFotky(souborCommons(url)); if (p) zdroj.replaceChildren(p); };
         if (c.foto) podepis(c.foto);
         if (!c.foto && c.wiki) {
-          this.api.souhrn(c.wiki).then((sh) => { if (sh?.thumbnail?.source) { img.src = sh.thumbnail.source.replace(/\/\d+px-/, '/640px-'); podepis(sh.thumbnail.source); } });
+          this.api.souhrn(c.wiki).then((sh) => { if (sh?.thumbnail?.source) { img.src = ostrejsiNahled(sh); podepis(sh.thumbnail.source); } });
         }
         foto = h('div', { class: 'kviz-foto-obal' }, img, zdroj);
       }
@@ -2016,7 +2016,7 @@ export class Kviz {
       const src = sh?.thumbnail?.source;
       if (!src || this.cil !== c || !zprava?.isConnected || zprava.parentElement?.querySelector('.kviz-foto-odpovedi')) return;
       zprava.after(h('figure', { class: 'kviz-foto-odpovedi' },
-        h('img', { src: src.replace(/\/\d+px-/, '/480px-'), alt: `Fotka: ${c.name}`, onerror: (e) => e.currentTarget.closest('figure')?.remove() }),
+        h('img', { src: ostrejsiNahled(sh), alt: `Fotka: ${c.name}`, onerror: (e) => e.currentTarget.closest('figure')?.remove() }),
         h('figcaption', {}, `📷 ${c.name}`)));
     }).catch(() => {});
   }

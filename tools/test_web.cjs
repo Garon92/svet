@@ -1694,6 +1694,13 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const bezRoku = radky.filter((r) => !/'[^']*\d[^']*'\],?\s*$/.test(r));
       ocekavej(radky.length >= 36 && !bezRoku.length, `vynálezy: ${radky.length}, bez roku: ${bezRoku.length}`);
     }
+    // Náhledy z Wikimedie jen ve standardních šířkách – jiné (480, 640…) vrací chybu 400 a fotka se nenačte.
+    {
+      const povolene = new Set([60, 120, 250, 330, 500, 960, 1280, 1920]);
+      const spatne = fs.readdirSync('assets').filter((f) => f.endsWith('.js')).flatMap((f) => [...fs.readFileSync(`assets/${f}`, 'utf8').matchAll(/['"`]\/(\d+)px-/g)]
+        .map((m) => Number(m[1])).filter((w) => !povolene.has(w)).map((w) => `${f}: ${w}px`));
+      ocekavej(!spatne.length, `náhledy z Wikimedie ve standardních šířkách (${spatne.join(', ')})`);
+    }
     // Znaky obcí (H006): data pro největší obce a karta Brna se znakem z Commons.
     {
       const znaky = JSON.parse(fs.readFileSync('data/znaky_obci.json', 'utf8')).znaky;

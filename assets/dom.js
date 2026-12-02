@@ -48,8 +48,9 @@ export function h(tag, attrs = {}, ...deti) {
 }
 
 // Ostřejší fotka z Wikipedie (F045): souhrn článku dává náhled 330 px – na iPadu je rozmazaný. Wikimedia ale
-// povoluje jen standardní šířky (jiné odmítne chybou 400), proto 500 px, na velké jemné obrazovce 960 px –
-// a nikdy víc, než má originál.
+// povoluje jen standardní šířky (60, 120, 250, 330, 500, 960, 1280, 1920 px; jiné jako 480 nebo 640 odmítne
+// chybou 400), proto 500 px, na velké jemné obrazovce 960 px – a nikdy víc, než má originál.
+// Všechny fotky ze souhrnu článku (karty vrstev, fotokvízy, fotka po odpovědi) jdou přes tuhle funkci.
 export function ostrejsiNahled(s, { dpr = window.devicePixelRatio || 1, sirka = window.innerWidth } = {}) {
   const src = s?.thumbnail?.source;
   if (!src) return null;
