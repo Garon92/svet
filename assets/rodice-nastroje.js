@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=92ffd89f';
-import { mluv } from './hlas.js?v=92ffd89f';
+import { h } from './dom.js?v=545ca832';
+import { mluv } from './hlas.js?v=545ca832';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=92ffd89f';
+} from './rodice-zaklad.js?v=545ca832';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -295,16 +295,23 @@ export async function technickeUdaje() {
   const verze = [...document.querySelectorAll('script[type=module]')].map((s) => s.src).find((s) => /app\.js/.test(s))?.split('v=')[1] || '?';
   let uloziste = '';
   try { const o = await navigator.storage?.estimate?.(); if (o) uloziste = `${Math.round((o.usage || 0) / 1e6)} MB z ${Math.round((o.quota || 0) / 1e6)} MB`; } catch { /* nic */ }
-  // Plynulost: kolik snímků za sekundu prohlížeč stihne vykreslit.
+  // Plynulost: kolik snímků za sekundu prohlížeč stihne vykreslit – a nejdelší snímek (zasekávání, A015).
+  let nejdelsi = 0;
   const fps = await new Promise((ok) => {
     let n = 0;
     const start = performance.now();
-    const krok = (t) => { n += 1; if (t - start < 1000) requestAnimationFrame(krok); else ok(Math.round((n * 1000) / (t - start))); };
+    let posledni = start;
+    const krok = (t) => {
+      n += 1;
+      nejdelsi = Math.max(nejdelsi, t - posledni);
+      posledni = t;
+      if (t - start < 1000) requestAnimationFrame(krok); else ok(Math.round((n * 1000) / (t - start)));
+    };
     requestAnimationFrame(krok);
     setTimeout(() => ok(n), 1500);
   });
   return [
-    `Glóbus – verze ${verze}`, `Datum: ${new Date().toISOString()}`, `Prohlížeč: ${navigator.userAgent}`, `Plynulost: ${fps} snímků za sekundu`,
+    `Glóbus – verze ${verze}`, `Datum: ${new Date().toISOString()}`, `Prohlížeč: ${navigator.userAgent}`, `Plynulost: ${fps} snímků za sekundu (nejdelší snímek ${Math.round(nejdelsi)} ms)`,
     `Obrazovka: ${innerWidth}×${innerHeight} (×${devicePixelRatio || 1}), dotyk: ${navigator.maxTouchPoints || 0}`,
     `Online: ${navigator.onLine ? 'ano' : 'ne'}, offline kopie: ${navigator.serviceWorker?.controller ? 'ano' : 'ne'}, úložiště: ${uloziste || '?'}`,
     `WebGL: ${(() => { try { return document.createElement('canvas').getContext('webgl2') ? '2' : 'ne'; } catch { return '?'; } })()}`,
