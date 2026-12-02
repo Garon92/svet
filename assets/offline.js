@@ -1,7 +1,7 @@
 // Aplikace do zařízení a bez internetu: service worker, „Uložit do zařízení“ s výběrem částí a velikostí,
 // kolik glóbus v zařízení zabírá, a co bez internetu jde a co ne (při výpadku i jedna jasná hláška).
-import { $, h } from './dom.js?v=e12eadbb';
-import { VELIKOST_OFFLINE } from './styl.js?v=e12eadbb';
+import { $, h } from './dom.js?v=db7fc20d';
+import { VELIKOST_OFFLINE } from './styl.js?v=db7fc20d';
 
 const KLIC = 'globus-offline';
 const KLIC_CASTI = 'globus-offline-casti';

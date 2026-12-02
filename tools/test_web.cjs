@@ -1243,7 +1243,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const f = (await m.getSource('iss').getData()).features.find((x) => x.properties.druh === 'hubble');
       m.jumpTo({ center: f.geometry.coordinates, zoom: 3 });
       await new Promise((ok) => m.once('idle', ok));
-      const p = m.project(f.geometry.coordinates);
+      // Ikona se na vytíženém stroji vykreslí s prodlevou – klepnout, až je Hubble na mapě opravdu k nalezení (nejvýš 15 s).
+      const najdi = () => m.queryRenderedFeatures({ layers: ['iss'] }).find((x) => x.properties.druh === 'hubble');
+      for (let i = 0; i < 60 && !najdi(); i += 1) await new Promise((ok) => setTimeout(ok, 250));
+      const p = m.project((najdi() || f).geometry.coordinates);
       m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
       for (let i = 0; i < 40 && !/Hubble/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''); i += 1) await new Promise((ok) => setTimeout(ok, 100));
       return { nadpis: document.querySelector('#info:not([hidden]) h2')?.textContent || '', vyska: f.properties.vyska, text: document.querySelector('#info:not([hidden])')?.textContent.slice(0, 200) || '' };
@@ -5351,6 +5354,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const vse = Object.entries(chybi).filter(([, v]) => v.length);
       ocekavej(!vse.length, `tlačítka a pole bez názvu pro čtečku: ${JSON.stringify(Object.fromEntries(vse))}`);
       await cekejNaKlid(page);
+      // Sevření prsty (B006): klepnutí hned po dotyku dvěma prsty kartu neotevře, o chvíli později už ano.
+      const sevreni = await page.evaluate(async () => {
+        const m = window.globus.map;
+        const c = m.getCanvasContainer();
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        m.jumpTo({ center: [2.3, 46.6], zoom: 4 });
+        await new Promise((ok) => m.once('idle', ok));
+        const t = (id, x) => new Touch({ identifier: id, target: c, clientX: x, clientY: 300 });
+        c.dispatchEvent(new TouchEvent('touchstart', { touches: [t(1, 300), t(2, 400)], targetTouches: [t(1, 300), t(2, 400)], changedTouches: [t(1, 300), t(2, 400)], bubbles: true }));
+        // Gesto hned ukončit (prsty zvednuté) – jinak by mapa čekala na jeho konec a nereagovala třeba na šipky.
+        c.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t(1, 300), t(2, 400)], bubbles: true }));
+        const p = m.project([2.3, 46.6]);
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        await new Promise((ok) => setTimeout(ok, 300));
+        const hned = !document.querySelector('#info:not([hidden])');
+        await new Promise((ok) => setTimeout(ok, 400));
+        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+        for (let i = 0; i < 30 && !document.querySelector('#info:not([hidden])'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const pozdeji = !!document.querySelector('#info:not([hidden])');
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return { hned, pozdeji };
+      });
+      ocekavej(sevreni.hned && sevreni.pozdeji, `sevření prsty neotevře kartu (${JSON.stringify(sevreni)})`);
       // Klávesnice (B032): na glóbu šipka posune a = (+) přiblíží; při psaní do hledání se glóbus nehne.
       const pohled = () => page.evaluate(() => { const g = window.globus.map; return { lng: +g.getCenter().lng.toFixed(4), z: +g.getZoom().toFixed(3) }; });
       await page.evaluate(() => window.globus.map.getCanvas().focus());
