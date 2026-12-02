@@ -4585,6 +4585,26 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { slova, zvyraznene };
       });
       ocekavej(titulky.slova >= 3 && titulky.zvyraznene === 1, `titulky v rychlém kvízu (${JSON.stringify(titulky)})`);
+      // Režim pro předškoláky (G092): karta státu ukáže krátký text pro malé místo Wikipedie.
+      const proMale = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r = await import(`/assets/rezimy.js?v=${v}`);
+        const hl = await import(`/assets/hlas.js?v=${v}`);
+        const bylo = r.predskolak();
+        const cteni = hl.ctiNahlas();
+        const klicVeku = localStorage.getItem('globus-vek');
+        r.nastavPredskolak(true);
+        window.globus.ukazStat('FRA');
+        for (let i = 0; i < 80 && !document.querySelector('#info:not([hidden]) .pro-male'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const text = document.querySelector('#info:not([hidden]) .pro-male')?.textContent || '';
+        r.nastavPredskolak(!!bylo);
+        // Režim pro předškoláky zapne i čtení nahlas a věk 5–7 – vrátit, ať to neovlivní další kroky.
+        hl.nastavCteni(cteni);
+        if (klicVeku === null) localStorage.removeItem('globus-vek'); else localStorage.setItem('globus-vek', klicVeku);
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        return text;
+      });
+      ocekavej(/Eiffelova věž/.test(proMale), `karta státu pro předškoláky (${proMale})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
