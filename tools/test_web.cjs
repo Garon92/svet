@@ -1487,6 +1487,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazKdeJsem([14.42, 50.09]));
       await cekejNa(page, 'hrady a zoo kolem v Kde jsem', () => !!document.querySelector('#info .kolem-hrady button') && /Zoo Praha/.test(document.querySelector('#info .kolem-zoo')?.textContent || ''), null, 30_000);
       ocekavej(await page.evaluate(() => /k moři asi [\d\s ]+ km \(Baltské moře\).*na Sněžku/.test(document.querySelector('#info .kde-vzdalenosti')?.textContent || '')), 'Kde jsem v Praze: k moři (Baltské) a na Sněžku');
+      ocekavej(await page.evaluate(() => document.querySelectorAll('#info .delka-dne-graf svg rect').length === 12
+        && /Nejdelší den je v červnu.*nejkratší v prosinci/.test(document.querySelector('#info .delka-dne-graf')?.textContent || '')), 'Kde jsem: graf délky dne během roku');
       // Můj domov (Brno): nadpis domova, nejbližší moře je Jaderské a do Prahy je přes 150 km.
       await page.evaluate(() => window.globus.ukazKdeJsem([16.61, 49.2], { domov: 'Brno' }));
       await cekejNa(page, 'Můj domov v Brně', () => /Můj domov/.test(document.querySelector('#info')?.textContent || '')

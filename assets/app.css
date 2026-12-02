@@ -2062,6 +2062,9 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .pravitko-cteni { position: fixed; left: 0; right: 0; top: 0; height: 44px; pointer-events: none; z-index: 9999;
   background: rgba(255, 230, 120, 0.16); border-top: 1px solid rgba(255, 207, 90, 0.55); border-bottom: 1px solid rgba(255, 207, 90, 0.55); }
 body:not(.p-pravitko) .pravitko-cteni { display: none; }
+.delka-dne-graf { margin: 8px 0; color: var(--text-tlumeny, #b9c6d8); }
+.delka-dne-graf p { margin: 0 0 4px; }
+.delka-dne-graf svg { display: block; max-width: 100%; height: auto; }
 .album-barvy { margin: 0 0 10px; }
 .album-barvy .stitek[aria-pressed="true"] { background: var(--zlata, #ffcf5a); color: #1a1a1a; }
 .album-souhrn-barvy { margin: 6px 0 0; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }
