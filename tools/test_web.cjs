@@ -5482,6 +5482,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { planety: [...d.querySelectorAll('.planeta .nazev')].map((x) => x.textContent).join(','), prstenec: d.querySelectorAll('.planeta ellipse').length,
           fakta: d.querySelectorAll('li').length, akce: typeof window.globus.akce.tiskPlakatuSoustavy };
       });
+      // Časová osa dějin Česka (J040): události po sobě (roky rostou), tři období, 1918 i 1993.
+      const osaCeska = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/tisk-kraje.js?v=${v}`);
+        const d = new DOMParser().parseFromString(m.htmlCasoveOsyCeska(), 'text/html');
+        const roky = [...d.querySelectorAll('li .rok')].map((x) => Number(x.textContent.replace('asi ', '')));
+        return { pocet: roky.length, rostou: roky.every((r, i) => !i || r > roky[i - 1]), obdobi: new Set([...d.querySelectorAll('li')].map((x) => x.className)).size,
+          klicove: [1918, 1993, 2004].every((r) => roky.includes(r)), akce: typeof window.globus.akce.tiskOsyCeska };
+      });
+      ocekavej(osaCeska.pocet >= 25 && osaCeska.rostou && osaCeska.obdobi === 3 && osaCeska.klicove && osaCeska.akce === 'function', `časová osa dějin Česka (${JSON.stringify(osaCeska)})`);
       ocekavej(plakat.planety === 'Merkur,Venuše,Země,Mars,Jupiter,Saturn,Uran,Neptun' && plakat.prstenec === 1 && plakat.fakta === 8 && plakat.akce === 'function',
         `plakát Sluneční soustava (${JSON.stringify(plakat)})`);
       ocekavej(kostka.steny === 6 && kostka.chlopne === 7 && kostka.rez === 7 && kostka.ohyb === 12 && kostka.nazvy && kostka.akce === 'function',

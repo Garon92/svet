@@ -408,6 +408,59 @@ ${kruhy.join('')}</svg>
 <p class="pata">Glóbus – atlas světa česky · velikosti planet jsou zmenšené, Slunce je ještě mnohem větší</p></body></html>`;
 }
 
+// Časová osa dějin Česka k tisku (J040): od Sámovy říše po Evropskou unii – svislá osa na jednu stranu A4,
+// barva podle období. „asi“ = rok je přibližný.
+const DEJINY_CESKA = [
+  ['623', 'asi', '👑', 'Kupec Sámo založil první známý svaz slovanských kmenů – Sámovu říši.', 'stredovek'],
+  ['833', 'asi', '🏰', 'Vznikla Velká Morava.', 'stredovek'],
+  ['863', '', '📜', 'Na Velkou Moravu přišli Cyril a Metoděj a přinesli písmo hlaholici.', 'stredovek'],
+  ['880', 'asi', '🏯', 'Kníže Bořivoj založil Pražský hrad.', 'stredovek'],
+  ['935', '', '⚔️', 'Byl zavražděn kníže Václav – dnes svatý Václav, patron Česka.', 'stredovek'],
+  ['1212', '', '📜', 'Zlatá bula sicilská potvrdila českým vládcům královský titul.', 'stredovek'],
+  ['1278', '', '🛡️', 'Král Přemysl Otakar II. padl v bitvě na Moravském poli.', 'stredovek'],
+  ['1306', '', '👑', 'Zavražděním Václava III. vymřeli Přemyslovci po meči.', 'stredovek'],
+  ['1348', '', '🎓', 'Karel IV. založil v Praze univerzitu – nejstarší ve střední Evropě.', 'stredovek'],
+  ['1357', '', '🌉', 'Začala stavba Karlova mostu.', 'stredovek'],
+  ['1415', '', '🔥', 'V Kostnici upálili mistra Jana Husa.', 'stredovek'],
+  ['1419', '', '⚔️', 'Začaly husitské války.', 'stredovek'],
+  ['1526', '', '👑', 'Českým králem se stal Ferdinand I. – první z rodu Habsburků.', 'novovek'],
+  ['1620', '', '⚔️', 'Bitva na Bílé hoře.', 'novovek'],
+  ['1648', '', '🕊️', 'Skončila třicetiletá válka.', 'novovek'],
+  ['1658', '', '📚', 'Jan Amos Komenský vydal obrázkovou učebnici Orbis pictus.', 'novovek'],
+  ['1740', '', '👸', 'Vládnout začala Marie Terezie.', 'novovek'],
+  ['1774', '', '🏫', 'Marie Terezie zavedla povinnou školní docházku.', 'novovek'],
+  ['1781', '', '🔓', 'Josef II. zrušil nevolnictví.', 'novovek'],
+  ['1848', '', '🌾', 'Zrušili robotu – sedláci už nemuseli zadarmo pracovat pro pány.', 'novovek'],
+  ['1881', '', '🎭', 'Poprvé otevřeli Národní divadlo.', 'novovek'],
+  ['1918', '', '🇨🇿', 'Vzniklo Československo – 28. října.', 'moderni'],
+  ['1938', '', '✍️', 'Mnichovská dohoda – Československo přišlo o pohraničí.', 'moderni'],
+  ['1939', '', '🪖', 'Německo obsadilo zbytek Čech a Moravy.', 'moderni'],
+  ['1945', '', '🕊️', 'Skončila druhá světová válka.', 'moderni'],
+  ['1948', '', '🚩', 'Moc převzali komunisté.', 'moderni'],
+  ['1968', '', '🌸', 'Pražské jaro – a v srpnu ho ukončila vojska Varšavské smlouvy.', 'moderni'],
+  ['1989', '', '🔔', 'Sametová revoluce – konec vlády komunistů.', 'moderni'],
+  ['1993', '', '🇨🇿', 'Vznikla samostatná Česká republika.', 'moderni'],
+  ['1999', '', '🛡️', 'Česko vstoupilo do NATO.', 'moderni'],
+  ['2004', '', '🇪🇺', 'Česko vstoupilo do Evropské unie.', 'moderni'],
+];
+export function htmlCasoveOsyCeska() {
+  const radky = DEJINY_CESKA.map(([rok, asi, ikona, text, obdobi]) => `<li class="${obdobi}"><span class="rok">${asi ? 'asi ' : ''}${esc(rok)}</span>`
+    + `<span class="ikona">${ikona}</span><span class="text">${esc(text)}</span></li>`).join('');
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Časová osa dějin Česka</title><style>
+@page{size:A4;margin:10mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;color:#111}
+h1{font-size:24px;margin:0 0 1mm}.uvod{margin:0 0 3mm;color:#444;font-size:13px}
+ol{list-style:none;margin:0;padding:0 0 0 4mm;border-left:3px solid #999}li{display:grid;grid-template-columns:22mm 8mm 1fr;align-items:baseline;gap:1mm;font-size:12.5px;line-height:1.3;margin:0 0 1.6mm;position:relative}
+li::before{content:"";position:absolute;left:-6.3mm;top:1.3mm;width:3.2mm;height:3.2mm;border-radius:50%;background:var(--b)}
+.rok{font-weight:800;color:var(--b)}.stredovek{--b:#b5651d}.novovek{--b:#2f6fb5}.moderni{--b:#c92a2a}
+.legenda{display:flex;gap:6mm;font-size:12px;margin:0 0 3mm}.legenda span::before{content:"● ";color:var(--b)}
+.pata{font-size:11px;color:#777;margin-top:3mm}</style></head><body>
+<h1>🇨🇿 Časová osa dějin Česka</h1>
+<p class="uvod">Nejdůležitější události od prvních Slovanů po dnešek. Vystřihni si osu a nalep ji do sešitu – a doplň, co tě v dějinách zaujalo.</p>
+<p class="legenda"><span class="stredovek">středověk</span><span class="novovek">novověk</span><span class="moderni">moderní doba</span></p>
+<ol>${radky}</ol>
+<p class="pata">Glóbus – atlas světa česky</p></body></html>`;
+}
+
 // Deník cestovatele k vyplnění (A4): kam, kdy, s kým, vlajka k nakreslení, co jsem viděl/a, jídlo, pozdrav, obrázek, razítko.
 export function htmlDeniku() {
   const radek = (popis, radku = 1) => `<div class="pole"><b>${popis}</b>${'<span class="cara"></span>'.repeat(radku)}</div>`;
