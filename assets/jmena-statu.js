@@ -253,7 +253,7 @@ export const VEDEL_JSI = {
   GBR: 'Big Ben je ve skutečnosti jméno velkého zvonu, ne celé věže.',
   NLD: 'Asi čtvrtina Nizozemska leží níž než hladina moře – chrání ji hráze.',
   NOR: 'V létě za polárním kruhem v Norsku nezapadá slunce ani o půlnoci.',
-  ISL: 'Na Islandu nežijí komáři.',
+  ISL: 'Island byl dlouho bez komárů – první tam našli až na podzim 2025.',
   MEX: 'Z Mexika pochází kukuřice, chilli papričky i kakao na čokoládu.',
   PER: 'V horách Peru je Machu Picchu – ztracené město Inků.',
   CHL: 'Chile je dlouhé přes 4 000 km, ale široké v průměru jen asi 180 km.',

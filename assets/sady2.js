@@ -366,7 +366,7 @@ export const SADY2 = {
       ['Eiffelova věž', [2.2945, 48.8584], '🗼', 'Železná věž v Paříži vysoká 330 m. Postavili ji k výstavě v roce 1889 a měla tu stát jen 20 let – lidé si ji ale zamilovali.', 'Eiffelova věž', '1889 · Francie'],
       ['Koloseum', [12.4922, 41.8902], '🏟️', 'Obří aréna ve starém Římě pro 50 000 diváků. Bojovali tu gladiátoři.', 'Koloseum', 'asi 80 n. l. · Itálie'],
       ['Šikmá věž v Pise', [10.3966, 43.723], '🏗️', 'Zvonice, která se začala naklánět už při stavbě – měkká půda pod ní poklesla. Stavěli ji skoro 200 let.', 'Šikmá věž v Pise', 'dokončena 1372 · Itálie'],
-      ['Sagrada Família', [2.1744, 41.4036], '⛪', 'Chrám v Barceloně, který se staví už od roku 1882 – a pořád není úplně hotový.', 'Sagrada Família', 'od 1882 · Španělsko'],
+      ['Sagrada Família', [2.1744, 41.4036], '⛪', 'Chrám v Barceloně, který se staví už od roku 1882. V roce 2026 dostavěli hlavní věž – je vysoká 172,5 m, a tak je to nejvyšší kostel na světě. Úplně hotový ale ještě není.', 'Sagrada Família', 'od 1882 · 172,5 m · Španělsko'],
       ['Alhambra', [-3.5881, 37.1761], '⛲', 'Palác s nádhernými zahradami a fontánami ve španělské Granadě.', 'Alhambra', '13.–14. stol. · Španělsko'],
       ['Big Ben', [-0.1246, 51.5007], '🕰️', 'Big Ben je ve skutečnosti obří zvon v hodinové věži v Londýně. Váží přes 13 tun.', 'Big Ben', '1859 · Spojené království'],
       ['Stonehenge', [-1.8262, 51.1789], '🪨', 'Kruh obřích kamenů starý asi 4 500 let. Dodnes nevíme přesně, k čemu sloužil.', 'Stonehenge', 'asi 2500 př. n. l. · Spojené království'],

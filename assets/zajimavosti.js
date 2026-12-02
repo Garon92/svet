@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=2082fa72';
-import { ctiSam } from './hlas.js?v=2082fa72';
+import { h } from './dom.js?v=ff730ef4';
+import { ctiSam } from './hlas.js?v=ff730ef4';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
@@ -25,15 +25,15 @@ export const ZAJIMAVOSTI = {
     '🦫 Do českých řek se vrátili bobři – na Moravě a Dyji zase staví hráze.',
     '🏔️ Sněžka v Krkonoších je se 1 603 metry nejvyšší horou Česka.'],
   evropa: ['🇻🇦 Nejmenší stát světa je Vatikán – je menší než pražská Stromovka.', '🇷🇺 Rusko je největší stát světa a leží v Evropě i v Asii.',
-    '🏰 V Česku je přes 2 000 hradů a zámků – víc než skoro kdekoli jinde na světě.', '🌊 Ze žádného místa v Evropě to není k moři dál než asi 700 km – tak členité má pobřeží.',
-    '🇮🇸 Na Islandu nežijí komáři.'],
+    '🏰 V Česku je přes 2 000 hradů a zámků – víc než skoro kdekoli jinde na světě.', '🌊 Evropa má nejčlenitější pobřeží ze všech světadílů – samé poloostrovy, zálivy a ostrovy.',
+    '🇮🇸 Island byl dlouho jediná obydlená země bez komárů – první komáry tam našli až na podzim 2025.'],
   asie: ['🏔️ V Asii je všech 14 hor vyšších než 8 000 metrů.', '🇨🇳 V Číně žije skoro každý šestý člověk na světě.', '🇮🇩 Indonésie má přes 17 000 ostrovů.',
-    '🌊 Bajkal obsahuje víc vody než všechna Velká jezera v Americe dohromady.', '🇯🇵 V Japonsku je víc automatů na pití než v kterékoli jiné zemi.'],
-  afrika: ['🌍 Afrika je jediný světadíl, který leží na všech čtyřech polokoulích – severní, jižní, východní i západní.', '🐘 V Africe žije největší suchozemské zvíře (slon) i nejrychlejší (gepard).',
+    '🌊 Bajkal obsahuje víc vody než všechna Velká jezera v Americe dohromady.', '🇯🇵 V Japonsku stojí automat na pití skoro na každém rohu – vzhledem k počtu obyvatel jich nikde jinde není tolik.'],
+  afrika: ['🌍 Afrikou prochází rovník i nultý poledník – leží tak na severní i jižní a na východní i západní polokouli.', '🐘 V Africe žije největší suchozemské zvíře (slon) i nejrychlejší (gepard).',
     '🏜️ Sahara je skoro tak velká jako celé Spojené státy.', '🗣️ V Africe se mluví asi dvěma tisíci jazyků.', '🌊 Nil teče přes jedenáct států.'],
   severni_amerika: ['🇨🇦 Kanada má nejdelší pobřeží na světě.', '🌋 Na Havaji vzniká nová pevnina – láva tuhne v moři.',
     '🇺🇸 Grand Canyon je hluboký skoro 2 km a dlouhý 446 km.', '❄️ Grónsko je největší ostrov světa, ale žije na něm jen asi 56 tisíc lidí.', '🦅 Orel bělohlavý je symbolem USA.'],
-  jizni_amerika: ['🌳 Amazonský prales vyrábí obrovské množství kyslíku a říká se mu „plíce Země“.', '💦 Nejvyšší vodopád světa, Salto Ángel ve Venezuele, padá z výšky 979 m.',
+  jizni_amerika: ['🌳 Amazonskému pralesu se říká „plíce Země“ – roste v něm asi 390 miliard stromů a žije tam každý desátý druh zvířat a rostlin.', '💦 Nejvyšší vodopád světa, Salto Ángel ve Venezuele, padá z výšky 979 m.',
     '🏔️ Andy jsou nejdelší pohoří na světě – 7 000 km.', '🌵 V poušti Atacama jsou místa, kde nikdy nepršelo.', '🦙 Lamy a alpaky pocházejí z And.'],
   oceanie: ['🦘 V Austrálii žije víc klokanů než lidí.', '🐨 Koala spí až 20 hodin denně.', '🐠 Velký bariérový útes je největší stavba vytvořená živými tvory.',
     '🇳🇿 Na Novém Zélandu je víc ovcí než lidí – asi pět na každého obyvatele.', '🏝️ Tichý oceán je větší než všechna pevnina dohromady.'],
