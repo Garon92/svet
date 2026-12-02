@@ -4,6 +4,8 @@ export const $ = (s, el = document) => el.querySelector(s);
 // Vytvoří prvek bez innerHTML – texty z Wikipedie apod. se nikdy nevkládají jako HTML.
 export function h(tag, attrs = {}, ...deti) {
   const el = document.createElement(tag);
+  // Obrázky (vlajky, fotky) se dekódují mimo hlavní vlákno – seznamy plných vlajek se na iPadu posouvají plynuleji (A007).
+  if (tag === 'img' && !('decoding' in attrs)) el.decoding = 'async';
   for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
