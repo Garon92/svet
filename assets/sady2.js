@@ -438,4 +438,19 @@ export const SADY2 = {
       ['T. G. Masaryk – Hodonín', [17.1324, 48.849], '🎩', 'Po králích přišli prezidenti. Tomáš Garrigue Masaryk se narodil roku 1850 v Hodoníně v rodině kočího a v roce 1918 se stal prvním prezidentem Československa.', 'Tomáš Garrigue Masaryk', 'Hodonín · první prezident, 1918–1935'],
     ],
   },
+  // ---- H053: co se kde v Česku pěstuje a chová – úrodné nížiny, rybníky, sady, chmelnice a hřebčín
+  zemedelstvi: {
+    nazev: 'Co se kde v Česku pěstuje a chová', ikona: '🌾', barva: '#94d82d', nadtitul: 'Zemědělství Česka',
+    body: [
+      ['Haná', [17.12, 49.47], '🌾', 'Úrodná rovina na střední Moravě – jedna z nejúrodnějších oblastí Česka. Na polích tu roste hlavně obilí a cukrová řepa.', 'Haná', 'Střední Morava · obilí a řepa'],
+      ['Polabí', [15.08, 50.17], '🥬', 'Nížina podél Labe s kvalitní půdou a teplým počasím. Pěstuje se tu obilí, zelenina i ovoce.', 'Polabí', 'Podél Labe · pole a zelenina'],
+      ['Zahrada Čech', [14.13, 50.53], '🍎', 'Litoměřicku se pro úrodnou půdu a teplé počasí už od 17. století říká Zahrada Čech – je tu plno ovocných sadů.', 'Zahrada Čech', 'Litoměřicko · ovoce'],
+      ['Žatecký chmel', [13.546, 50.327], '🌿', 'Chmel je popínavá rostlina, která šplhá po vysokých drátěnkách – chmelnicích. Žatecký chmel je česká odrůda pojmenovaná po městě Žatec a chmelařská čtvrť Žatce je od roku 2023 na seznamu UNESCO.', 'Žatecký chmel', 'Žatec · chmel'],
+      ['Třeboňsko', [14.77, 49.004], '🐟', 'Kraj rybníků. Rybářství Třeboň hospodaří asi na 500 rybnících – je to největší rybníkářský podnik v Česku i v Evropě. Odtud pochází třeboňský kapr.', 'Třeboňský kapr', 'Třeboň · rybníky a kapři'],
+      ['Vysočina', [15.6, 49.4], '🥔', 'Na Vysočině je výš a chladněji než v nížinách – daří se tu hlavně bramborám a obilí, na loukách se pase dobytek.', 'Českomoravská vrchovina', 'Vysočina · brambory'],
+      ['Velké Pavlovice', [16.816, 48.905], '🍑', 'Tady vyšlechtili slavnou velkopavlovickou meruňku. Teplá jižní Morava je pro meruňky a broskve jako stvořená.', 'Velkopavlovická meruňka', 'Jižní Morava · meruňky'],
+      ['Znojmo', [16.049, 48.856], '🥒', 'Nakládaným okurkám se v Česku říká znojemské – podle Znojma, kde se okurky pěstují a zavařují.', 'Nakládané okurky', 'Znojmo · okurky'],
+      ['Kladruby nad Labem', [15.485, 50.058], '🐴', 'Národní hřebčín, kde se chová asi 300 starokladrubských běloušů – koní nejstaršího původního českého plemene. Krajina hřebčína je na seznamu UNESCO.', 'Národní hřebčín Kladruby nad Labem', 'Kladruby nad Labem · koně'],
+    ],
+  },
 };

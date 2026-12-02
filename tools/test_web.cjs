@@ -4553,7 +4553,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ['Největší ostrovy světa', 'velkeOstrovy', 'Ostrov', 'Největší ostrovy', 20], ['Moře a oceány', 'moreOceany', 'Moře a oceány', 'Moře a oceány', 12],
         ['Přehrady a rybníky Česka', 'prehradyCesko', 'Přehrada nebo rybník', 'Přehrady a rybníky', 10], ['Zvířata Česka', 'zvirataCesko', 'Zvíře Česka', 'Zvířata Česka', 15],
         ['Slavné stavby světa', 'slavneStavby', 'Slavná stavba', 'Slavné stavby', 20], ['Muzea a vědecká centra pro děti', 'muzeaDeti', 'Muzeum pro děti', 'Muzea pro děti', 20],
-        ['Panovníci Česka', 'panovnici', 'Dějiny Česka', 'Panovníci Česka', 14]]) {
+        ['Panovníci Česka', 'panovnici', 'Dějiny Česka', 'Panovníci Česka', 14], ['Co se kde v Česku pěstuje', 'zemedelstvi', 'Zemědělství Česka', 'Co se kde pěstuje', 9]]) {
         await objevuj18(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
@@ -5975,6 +5975,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazKraj('CZ-31'));
       await cekejNa(page, 'karta kraje: nejvyšší hora a co v kraji najdeš', () => /Plechý/.test(document.querySelector('#info:not([hidden]) .kraj-hora')?.textContent || '')
         && [...document.querySelectorAll('#info .kraj-obsah .stitek')].some((b) => b.textContent === 'Lipno'), null, 30_000);
+      const znak = await page.evaluate(() => document.querySelector('#info .kraj-znak')?.getAttribute('src') || '');
+      ocekavej(/commons\.wikimedia\.org\/wiki\/Special:FilePath\/South%20Bohemian%20Region%20CoA%20CZ\.svg\?width=120$/.test(znak), `karta kraje se znakem (${znak})`);
       await page.evaluate(() => [...document.querySelectorAll('#info .kraj-obsah .stitek')].find((b) => b.textContent === 'Lipno').click());
       await cekejNa(page, 'štítek Lipno otevře kartu nádrže', () => /Lipno/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
       await page.keyboard.press('Escape');
