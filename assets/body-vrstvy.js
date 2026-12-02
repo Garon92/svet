@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h } from './dom.js?v=2916fbc0';
-import { titulek } from './titulky.js?v=2916fbc0';
-import { SADY2 } from './sady2.js?v=2916fbc0';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=2916fbc0';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2916fbc0';
+import { h } from './dom.js?v=811df8a8';
+import { titulek } from './titulky.js?v=811df8a8';
+import { SADY2 } from './sady2.js?v=811df8a8';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=811df8a8';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=811df8a8';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -76,6 +76,18 @@ export const SADY = {
       ['Slovo robot', [14.43, 50.075], '🤖', 'Slovo robot vymyslel Josef Čapek pro hru svého bratra Karla Čapka R.U.R. Dnes ho zná celý svět.', 'Robot', '1920'],
       ['Penicilin', [-0.17, 51.52], '💊', 'Alexander Fleming v Londýně objevil, že plíseň zabíjí bakterie. Penicilin pak zachránil miliony lidí.', 'Penicilin', '1928'],
       ['Kontaktní čočky', [14.39, 50.1], '👁️', 'Otto Wichterle vyrobil první měkké kontaktní čočky doma v kuchyni – stroj sestavil ze stavebnice Merkur.', 'Kontaktní čočka', '1961'],
+      ['Kyvadlové hodiny', [4.3, 52.08], '🕰️', 'Holanďan Christiaan Huygens sestrojil hodiny s kyvadlem. Skoro 300 let pak byly nejpřesnějšími hodinami na světě.', 'Kyvadlové hodiny', '1656'],
+      ['Ponorka', [-0.12, 51.505], '🛥️', 'Nizozemský vynálezce Cornelis Drebbel postavil v Londýně první ponorku, která opravdu plula pod vodou – po řece Temži.', 'Ponorka', '1620'],
+      ['Horkovzdušný balon', [4.67, 45.24], '🎈', 'Bratři Montgolfierové z francouzského Annonay vyrobili balon plněný horkým vzduchem. V roce 1783 s ním poprvé vzlétli do vzduchu lidé.', 'Bratři Montgolfierové', '1783'],
+      ['Elektrická baterie', [9.085, 45.81], '🔋', 'Alessandro Volta z italského Coma složil první baterii, která dávala proud pořád – sloupek z kovových destiček. Po něm se jmenuje jednotka volt.', 'Voltův sloup', '1799'],
+      ['Běhadlo – předchůdce kola', [8.5, 49.44], '🚲', 'Karl Drais z Mannheimu sestrojil dvoukolové běhadlo bez šlapek – odráželo se nohama. Je to předchůdce dnešního jízdního kola.', 'Karl Drais', '1817'],
+      ['Rentgen', [9.93, 49.79], '🩻', 'Wilhelm Conrad Röntgen v německém Würzburgu objevil paprsky, které projdou tělem – lékaři tak vidí kosti. Dostal za to první Nobelovu cenu za fyziku.', 'Rentgenové záření', '1895'],
+      ['Kaplanova turbína', [16.6, 49.2], '🌀', 'Profesor Viktor Kaplan v Brně vymyslel vodní turbínu s natáčecími lopatkami. Vyrábí elektřinu v elektrárnách na řekách po celém světě.', 'Kaplanova turbína', '1913'],
+      ['Polarografie', [14.424, 50.067], '🧪', 'Chemik Jaroslav Heyrovský v Praze vymyslel polarografii – způsob, jak zjistit, co je v roztoku. Dostal za ni Nobelovu cenu (1959).', 'Polarografie', '1922'],
+      ['Televize', [-0.131, 51.514], '📺', 'Skot John Logie Baird v Londýně poprvé ukázal lidem televizi – pohyblivý obrázek přenesený na dálku.', 'John Logie Baird', '1926'],
+      ['LEGO kostky', [9.115, 55.73], '🧱', 'V dánském Billundu se od roku 1949 vyrábějí stavebnicové kostky, které do sebe zapadají – LEGO.', 'Lego', '1949'],
+      ['Internet', [-118.445, 34.069], '🖧', 'Na univerzitě v Los Angeles poslali přes síť ARPANET první zprávu na jiný počítač. Z této sítě se později stal internet.', 'ARPANET', '1969'],
+      ['Mobilní telefon', [-73.985, 40.755], '📱', 'Martin Cooper z firmy Motorola zavolal na ulici v New Yorku z prvního telefonu do ruky – vážil přes kilo.', 'Mobilní telefon', '1973'],
       ['Web (www)', [6.05, 46.23], '🌐', 'Tim Berners-Lee ve výzkumném centru CERN u Ženevy vymyslel web – stránky propojené odkazy, jako je tahle.', 'World Wide Web', '1989'],
     ],
   },

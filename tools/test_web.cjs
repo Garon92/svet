@@ -1413,6 +1413,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       }
       ocekavej(o.obce.length > 6000 && chyby.length === 0, `data Česka bez prázdných jmen a duplicit (${o.obce.length} obcí; ${chyby.slice(0, 5).join(', ')})`);
     }
+    // Vynálezy (F059): aspoň 36, každý s rokem (nebo stoletím) v podtitulku a s odkazem na Wikipedii.
+    {
+      const zdroj = fs.readFileSync('assets/body-vrstvy.js', 'utf8');
+      const od = zdroj.indexOf('vynalezy: {');
+      const radky = zdroj.slice(od, zdroj.indexOf('\n    ],', od)).split('\n').filter((r) => /^\s+\['/.test(r));
+      const bezRoku = radky.filter((r) => !/'[^']*\d[^']*'\],?\s*$/.test(r));
+      ocekavej(radky.length >= 36 && !bezRoku.length, `vynálezy: ${radky.length}, bez roku: ${bezRoku.length}`);
+    }
     // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
     {
       const zdroj = fs.readFileSync('assets/app.js', 'utf8');
@@ -4871,6 +4879,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           polokoule: m.otazkyPolokoule(info, await (await fetch(`data/mesta.json?v=${v}`)).json()),
           povrchy: m.otazkyPovrchPlanet(),
           pozdravy: [...Array(3)].flatMap(() => m.otazkyPozdravy()),
+          letadlo: [...m.otazkyLetadlo(info, await (await fetch(`data/mesta.json?v=${v}`)).json()),
+            ...m.otazkyLetadlo(info, await (await fetch(`data/mesta.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] })],
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         // Poznáš planetu? – každý obrázek povrchu se dá načíst.

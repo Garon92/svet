@@ -2,13 +2,13 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=2916fbc0';
-import { POZDRAVY } from './pozdravy.js?v=2916fbc0';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=2916fbc0';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=2916fbc0';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=2916fbc0';
-import { oslava, zvuk } from './efekty.js?v=2916fbc0';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=2916fbc0';
+import { h } from './dom.js?v=811df8a8';
+import { POZDRAVY } from './pozdravy.js?v=811df8a8';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=811df8a8';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=811df8a8';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=811df8a8';
+import { oslava, zvuk } from './efekty.js?v=811df8a8';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=811df8a8';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -123,7 +123,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=2916fbc0').then((m) => {
+        import('./skola.js?v=811df8a8').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -435,7 +435,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=2916fbc0').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=811df8a8').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -589,6 +589,7 @@ export const RYCHLE_KVIZY = {
   polokoule: ['🧭 Polokoule a rovník', (d) => otazkyPolokoule(d.info, d.mesta)],
   povrchy: ['🪐 Poznáš planetu podle povrchu?', () => otazkyPovrchPlanet()],
   pozdravy: ['👋 Jak se zdraví ve světě?', () => otazkyPozdravy()],
+  letadlo: ['✈️ Kam letí letadlo?', (d) => otazkyLetadlo(d.info, d.mesta, d.domov)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1659,6 +1660,65 @@ export function otazkyPozdravy(n = 10) {
     obrazek: h('p', { class: 'ukazka-pisma velka pozdrav-ukazka' }, h('span', { lang: kod }, pozdrav), prepis ? h('small', {}, ` (čti: ${prepis})`) : null),
     vysvetleni: `„${pozdrav}“${prepis ? ` (čti ${prepis})` : ''} – takhle se zdraví ${mluvi}.`,
   }));
+}
+
+// ------------------------------------------------------------------ Kam letí letadlo? (E023) – světové strany a vzdálenosti
+// Od Prahy, nebo od domova z deníku. Směr „na mapě“ (loxodroma) – na vzdálenost do 3 500 km skoro stejný jako na glóbu
+// a dětem srozumitelný. Ptá se jen na města, která leží jasně v jednom směru (nejvýš 12° od něj) a jasně v jednom pásmu.
+const SMERY_LET = [['⬆️ sever', 0], ['↗️ severovýchod', 45], ['➡️ východ', 90], ['↘️ jihovýchod', 135], ['⬇️ jih', 180], ['↙️ jihozápad', 225], ['⬅️ západ', 270], ['↖️ severozápad', 315]];
+const PASMA_LET = [[0, 500, 'do 500 km'], [500, 1000, '500 až 1 000 km'], [1000, 2000, '1 000 až 2 000 km'], [2000, Infinity, 'přes 2 000 km']];
+const radLet = (x) => (x * Math.PI) / 180;
+const odchylkaUhlu = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+function smerNaMape([l1, f1], [l2, f2]) {
+  let dl = radLet(l2 - l1);
+  if (Math.abs(dl) > Math.PI) dl -= Math.sign(dl) * 2 * Math.PI;
+  const dpsi = Math.log(Math.tan(Math.PI / 4 + radLet(f2) / 2) / Math.tan(Math.PI / 4 + radLet(f1) / 2));
+  return ((Math.atan2(dl, dpsi) * 180) / Math.PI + 360) % 360;
+}
+function kmLet([l1, f1], [l2, f2]) {
+  const a = Math.sin(radLet(f2 - f1) / 2) ** 2 + Math.cos(radLet(f1)) * Math.cos(radLet(f2)) * Math.sin(radLet(l2 - l1) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+export function otazkyLetadlo(info, mesta, domov = null, n = 10) {
+  const odkud = domov?.bod ? domov.bod : [14.4214, 50.0875];
+  const od = domov?.bod ? 'od tvého domova' : 'od Prahy';
+  const z = domov?.bod ? 'z domova' : 'z Prahy';
+  const cislo = new Intl.NumberFormat('cs-CZ');
+  const kolem = (km) => cislo.format(Math.round(km / 100) * 100);
+  const mesto = (f) => {
+    const s = smerNaMape(odkud, f.geometry.coordinates);
+    const smer = SMERY_LET.reduce((m, x) => (odchylkaUhlu(s, x[1]) < odchylkaUhlu(s, m[1]) ? x : m));
+    return { jmeno: f.properties.name, stat: info[f.properties.id], km: kmLet(odkud, f.geometry.coordinates), s, smer };
+  };
+  const vse = (mesta?.features || []).filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat).map(mesto).filter((m) => m.km >= 300 && m.km <= 3500);
+  const jasne = zamichej(vse.filter((m) => odchylkaUhlu(m.s, m.smer[1]) <= 12));
+  const pouzite = new Set();
+  const vezmi = (podminka = () => true) => { const m = jasne.find((x) => !pouzite.has(x.jmeno) && podminka(x)); if (m) pouzite.add(m.jmeno); return m; };
+  const kde = (m) => `${m.jmeno} (${m.stat.name}) leží ${od} na ${m.smer[0].split(' ')[1]} – asi ${kolem(m.km)} km vzdušnou čarou.`;
+  const otazky = [];
+  // ✈️ Kam doletí? Návnady: jiný směr (aspoň o 90°), nebo stejný směr, ale aspoň dvakrát dál či blíž.
+  for (let i = 0; i < 4; i += 1) {
+    const m = vezmi();
+    if (!m) break;
+    const navnady = zamichej(vse.filter((x) => x.jmeno !== m.jmeno && (odchylkaUhlu(x.s, m.s) >= 90 || Math.max(x.km / m.km, m.km / x.km) >= 2))).slice(0, 3).map((x) => x.jmeno);
+    if (navnady.length < 3) continue;
+    otazky.push({ q: `✈️ Letadlo letí ${z} pořád na ${m.smer[0].split(' ')[1]} asi ${kolem(m.km)} km. Kam doletí?`, a: m.jmeno, moznosti: zamichej([m.jmeno, ...navnady]), stat: m.stat, vysvetleni: kde(m) });
+  }
+  // 🧭 Kterým směrem? Návnady jen ze směrů aspoň o 90° jinak – žádný „skoro správně“.
+  for (let i = 0; i < 3; i += 1) {
+    const m = vezmi();
+    if (!m) break;
+    const jine = zamichej(SMERY_LET.filter((x) => odchylkaUhlu(x[1], m.smer[1]) >= 90)).slice(0, 3).map((x) => x[0]);
+    otazky.push({ q: `🧭 Kterým směrem ${od} leží ${m.jmeno} (${m.stat.name})?`, a: m.smer[0], moznosti: zamichej([m.smer[0], ...jine]), stat: m.stat, vysvetleni: kde(m) });
+  }
+  // 📏 Jak daleko? Jen města uvnitř pásma (aspoň o 15 % od jeho okrajů).
+  for (let i = 0; otazky.length < n && i < 6; i += 1) {
+    const m = vezmi((x) => PASMA_LET.some(([odKm, doKm]) => x.km >= odKm * 1.15 && x.km <= doKm * 0.85));
+    if (!m) break;
+    const pasmo = PASMA_LET.find(([odKm, doKm]) => m.km >= odKm && m.km < doKm)[2];
+    otazky.push({ q: `📏 Jak daleko ${od} leží ${m.jmeno} (${m.stat.name}) vzdušnou čarou?`, a: pasmo, moznosti: PASMA_LET.map((x) => x[2]), stat: m.stat, vysvetleni: kde(m) });
+  }
+  return zamichej(otazky).slice(0, n);
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
