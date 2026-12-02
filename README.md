@@ -453,7 +453,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   kvíz začne otázkami, které v posledních kolech nepřišly.
 - **Kvíz vlajek** nabízí od 8 let mezi možnostmi i vlajky, které se pletou (Rumunsko × Čad, Irsko × Pobřeží slonoviny…);
   za správné odpovědi v řadě roste série 🔥. Karta státu ukazuje i „děkuji“ v místním jazyce (s přepisem a poslechem),
-  karta Česka slova hymny; slovníček má 68 pojmů a pas přes 70 odznaků.
+  karta Česka slova hymny; slovníček má 74 pojmů a pas přes 70 odznaků.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
   🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou iPadech) – pozdravy
   a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
@@ -464,6 +464,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (předvolí se podle obrazovky), barevně nebo černobíle – slepou mapu, mapu s názvy, nebo
   **pracovní list** s čísly (PDF má i stranu k doplnění a řešení). Čísluje státy, hlavní města, řeky, nebo kraje, města,
   řeky a hory Česka.
+- **Karta státu v praxi:** tlačítka karty (← Zpět, 📖, ▼, ×) mají vlastní řádek nad nadpisem; ▼ schová kartu jen na nadpis
+  (vidět mapa), při rolování dlouhé karty zůstane nahoře název s vlajkou. Nejvyšší hora je odkaz na glóbus, u měny je
+  přibližný kurz na koruny, u některých států „Dřívější jméno“ a „Co znamená jméno“. Přiblížení k místu při otevřené
+  kartě posune cíl mimo kartu; místo prázdného místa se při načítání článku ukáže kostra textu.
+- **Malé státy** mají na glóbu zlatý kroužek a **velikost písma** z Nastavení zvětší i popisky na mapě.
+- **Denní cíl:** kroužek na tlačítku Kvíz se plní s každou otázkou, po 10 otázkách za den je ✓. V nastavení kvízu je
+  nahoře „▶ Hrát hned“; rychlé kvízy s vysvětlením čekají na „Další ▶“ (vysvětlení jde přečíst 🔊).
+- **Na papír:** deník cestovatele s vlastními zápisy, pracovní list ke každé výpravě, osvědčení o dokončení lekce
+  a Bingo vlajek pro třídu (6 karet a list vyvolávače). V kreslení po glóbu jsou i **razítka** (zvířata, hrad, srdce…).
+- **Hlas a klávesnice:** povely „přečti to“ a „zpět“, při poslechu 🎤 nápověda povelů a limit ticha; po zavření okna
+  klávesou se fokus vrátí na tlačítko. V nápovědě je skupina **♿ Přístupnost**.
 - **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map (odkaz je i přímo v okně tisku).
 
 ## Mapy ke stažení
