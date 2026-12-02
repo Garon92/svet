@@ -1756,6 +1756,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Kde jsem: v Česku i nejbližší hrady a zoo.
       await page.evaluate(() => window.globus.ukazKdeJsem([14.42, 50.09]));
       await cekejNa(page, 'hrady a zoo kolem v Kde jsem', () => !!document.querySelector('#info .kolem-hrady button') && /Zoo Praha/.test(document.querySelector('#info .kolem-zoo')?.textContent || ''), null, 30_000);
+      // Tipy na výlet (J014): v Praze nejbližší muzea pro děti a výlety (jeskyně, rozhledny).
+      await cekejNa(page, 'tipy na výlet v Kde jsem', () => document.querySelectorAll('#info .kolem-vylety button').length >= 3, null, 30_000);
       ocekavej(await page.evaluate(() => /k moři asi [\d\s ]+ km \(Baltské moře\).*na Sněžku/.test(document.querySelector('#info .kde-vzdalenosti')?.textContent || '')), 'Kde jsem v Praze: k moři (Baltské) a na Sněžku');
       ocekavej(await page.evaluate(() => document.querySelectorAll('#info .delka-dne-graf svg rect').length === 12
         && /Nejdelší den je v červnu.*nejkratší v prosinci/.test(document.querySelector('#info .delka-dne-graf')?.textContent || '')), 'Kde jsem: graf délky dne během roku');
