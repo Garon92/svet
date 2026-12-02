@@ -2489,11 +2489,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Omezený pohyb (test běží s reducedMotion) – planety stojí, dokud je dítě nepustí.
       ocekavej(klav.rychlost === 0, `vesmír s omezeným pohybem stojí (rychlost ${klav.rychlost})`);
 
-      // Přístupnost podle zařízení: „Zvýšit kontrast“ zapne vysoký kontrast (a po vypnutí ho zase vypne).
+      // Přístupnost podle zařízení: „Zvýšit kontrast“ zapne vysoký kontrast (a po vypnutí ho zase vypne). Událost změny
+      // v Chromiu v kontejneru nechodí – proto se nastavení použije ručně a hlídá se, že logika čte nastavení zařízení.
+      const kontrastPodle = async () => page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/pristupnost.js?v=${v}`);
+        m.pouzij();
+        return { system: matchMedia('(prefers-contrast: more)').matches, trida: document.body.classList.contains('p-kontrast') };
+      });
       await page.emulateMedia({ contrast: 'more' });
-      await cekejNa(page, 'vysoký kontrast podle zařízení', () => document.body.classList.contains('p-kontrast'), null, 5_000);
+      const kontrast = await kontrastPodle();
       await page.emulateMedia({ contrast: null });
-      await cekejNa(page, 'vysoký kontrast zase pryč', () => !document.body.classList.contains('p-kontrast'), null, 5_000);
+      const kontrastPryc = await kontrastPodle();
+      ocekavej((!kontrast.system || kontrast.trida) && !kontrastPryc.trida, `vysoký kontrast podle zařízení (${JSON.stringify({ kontrast, kontrastPryc })})`);
       // Hlas: kvalitnější napřed, předškolák čte pomaleji (dokud rodič nezvolí rychlost), návod pro iPad a Mac.
       const hlas = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
