@@ -3877,6 +3877,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const p3po = await page.evaluate(() => ({ sipky: !!document.getElementById('posun-sipky'), dvojklik: window.globus.map.doubleClickZoom.isEnabled() }));
       ocekavej(p3.tridy === 5 && p3.posun && !p3.dvojklik && !p3.otaceni && !p3po.sipky && p3po.dvojklik, `přístupnost 3 (${JSON.stringify({ ...p3, po: p3po })})`);
 
+      // Hledání: čtečka oznámí počet výsledků (až po chvilce bez psaní).
+      await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+      await page.focus('#hledat');
+      await page.keyboard.type('francie', { delay: 30 });
+      await cekejNa(page, 'oznámení počtu výsledků hledání', () => /Nalezen/.test(window.globus.posledniOhlasHledani || ''), null, 15_000);
+      await page.evaluate(() => { const i = document.getElementById('hledat'); i.value = ''; i.dispatchEvent(new Event('input')); i.blur(); });
+      await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+      await page.waitForSelector('dialog#napoveda[open] .napoveda-hlasitost input', { timeout: 30_000 });
       // Hlasitost zvuků zvlášť od čtení: posuvník uloží hodnotu (a pak se vrátí).
       const hlasitost = await page.evaluate(() => {
         const r = [...document.querySelectorAll('#napoveda .napoveda-hlasitost input')].find((x) => /zvukových/.test(x.getAttribute('aria-label')));

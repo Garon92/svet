@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=5fe990a5';
+import { dataUrl } from './styl.js?v=b86967bb';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -759,10 +759,23 @@ export class Hledani {
     });
     this.seznam.hidden = !this.radky.length;
     this.input.setAttribute('aria-expanded', String(!!this.radky.length));
+    this.ohlasPocet();
     if (this.aktivni >= 0) {
       this.input.setAttribute('aria-activedescendant', `vysledek-${this.aktivni}`);
       this.seznam.querySelector(`#vysledek-${this.aktivni}`)?.scrollIntoView({ block: 'nearest' });
     } else this.input.removeAttribute('aria-activedescendant');
+  }
+
+  // Čtečka obrazovky (C072): počet výsledků se oznámí, až se přestane psát (ne po každém písmenu).
+  ohlasPocet() {
+    clearTimeout(this.casovacOhlasu);
+    this.casovacOhlasu = setTimeout(() => {
+      const el = document.getElementById('ohlas');
+      if (!el || document.activeElement !== this.input || !this.input.value.trim()) return;
+      const n = this.radky.filter((r) => r.typ === 'polozka').length;
+      el.textContent = n === 0 ? 'Nic jsem nenašel.' : n === 1 ? 'Nalezen 1 výsledek.' : n <= 4 ? `Nalezeny ${n} výsledky.` : `Nalezeno ${n} výsledků.`;
+      window.globus && (window.globus.posledniOhlasHledani = el.textContent);
+    }, 700);
   }
 
   klavesy(e) {
