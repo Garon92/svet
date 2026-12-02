@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=8a3e7f8b';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8a3e7f8b';
+import { h } from './dom.js?v=0cf38dce';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0cf38dce';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -293,6 +293,9 @@ function prepniOblibenou(klic) {
   try { localStorage.setItem(KLIC_OBLIBENE, JSON.stringify(nove)); } catch { /* soukromé okno */ }
 }
 
+// Dlaždice, které bez internetu nefungují (živá data, rádia, fotky z Wikimedia) – offline se ztlumí a řeknou proč (A009, E080).
+const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
+
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
   const dlazdice = ([ikona, nazev, popis, klic]) => {
@@ -300,11 +303,12 @@ export function vykresliObjevuj(el, api) {
     // Zapnutá vrstva: druhé klepnutí ji vypne (dřív šlo jen přes panel Vrstvy).
     const vypnout = zapnuto && api.vypni?.(klic, true);
     const oblibena = oblibeneDlazdice().includes(klic);
+    const bezSite = navigator.onLine === false && JEN_ONLINE.has(klic);
     return h('div', { class: 'objevuj-polozka' }, h('button', {
-      type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}`, 'data-hledat': bezDiakritiky(`${nazev} ${popis}`),
+      type: 'button', class: `objevuj-dlazdice${zapnuto ? ' zapnuto' : ''}${bezSite ? ' bez-internetu' : ''}`, 'data-hledat': bezDiakritiky(`${nazev} ${popis}`),
       onclick: () => { api.zavri(); zapisPosledni(klic); if (vypnout) api.vypni(klic); else api.akce[klic](); },
     }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, ikona),
-    h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : popis))),
+    h('span', { class: 'objevuj-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''), h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : bezSite ? '📶 Potřebuje internet – teď nefunguje.' : popis))),
     h('button', {
       type: 'button', class: 'objevuj-hvezda', 'data-klic': klic, 'aria-pressed': String(oblibena),
       'aria-label': `${oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${nazev}`, title: oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených',

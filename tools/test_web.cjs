@@ -4618,6 +4618,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { jmeno: d.querySelector('.jmeno')?.textContent, radky: d.querySelectorAll('tr').length, bez: m.htmlDiplomuTurnaje({ tyden: m.tydenTed(), hraci: {} }) };
       });
       ocekavej(diplomTurnaje.jmeno === 'Babička' && diplomTurnaje.radky === 2 && diplomTurnaje.bez === null, `diplom rodinného turnaje (${JSON.stringify(diplomTurnaje)})`);
+      // Bez internetu: dlaždice s živými daty a rádii se v Objevuj ztlumí a řeknou, že potřebují internet.
+      const offlineDlazdice = await page.evaluate(async () => {
+        Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true });
+        window.globus.akce.objevuj();
+        await new Promise((ok) => setTimeout(ok, 300));
+        const d = document.getElementById('objevuj');
+        const r = { ztlumene: d.querySelectorAll('.objevuj-dlazdice.bez-internetu').length, text: /Potřebuje internet/.test(d.textContent) };
+        delete navigator.onLine;
+        d.close();
+        return r;
+      });
+      ocekavej(offlineDlazdice.ztlumene >= 8 && offlineDlazdice.text, `dlaždice bez internetu (${JSON.stringify(offlineDlazdice)})`);
       // Dialogy (A018): každý jde zavřít klávesou Esc i křížkem ×.
       for (const [akce, id] of [['objevuj', 'objevuj'], ['pas', 'pas'], ['napoveda', 'napoveda'], ['karticky', 'karticky'], ['turnaj', 'turnaj'],
         ['albumVlajek', 'album-vlajek'], ['seznamStatu', 'seznam-statu']]) {

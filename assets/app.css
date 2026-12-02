@@ -1220,6 +1220,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
   border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; }
 .objevuj-dlazdice:hover, .objevuj-dlazdice:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
 .objevuj-dlazdice.zapnuto { border-color: var(--zelena); }
+.objevuj-dlazdice.bez-internetu { opacity: 0.55; }
 .sane-soby { font-size: 30px; line-height: 1; padding: 4px; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55)); }
 .sane-soby[hidden] { display: none; }
 .objevuj-polozka { position: relative; display: grid; }
