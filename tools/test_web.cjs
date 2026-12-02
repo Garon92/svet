@@ -4090,7 +4090,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/sezona.js?v=${v}`);
         const puvodni = localStorage.getItem('globus-sezona');
-        const mk = m.spustSane({ map: window.globus.map, maplibregl: window.maplibregl, vynutit: true });
+        const ml = await import('/assets/vendor/maplibre-gl/maplibre-gl.mjs');
+        const mk = m.spustSane({ map: window.globus.map, maplibregl: ml, vynutit: true });
         const r = { je: !!document.querySelector('.sane-soby'), advent: m.jeAdvent(new Date(2026, 11, 24)) && !m.jeAdvent(new Date(2026, 6, 1)) };
         m.nastavVyzdobu(false);
         r.pryc = !document.querySelector('.sane-soby');
