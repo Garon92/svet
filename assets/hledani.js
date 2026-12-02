@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=475e4784';
+import { dataUrl } from './styl.js?v=1cb0544d';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -241,6 +241,8 @@ const IKONA = {
 
 // Hledání na internetu: OpenStreetMap (Nominatim) – jen po klepnutí nebo Enteru, ne při psaní (pravidla služby).
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
+// Výsledky z internetu v téhle návštěvě (A042) – stejný dotaz podruhé službu nezatíží (nejvýš 50 dotazů, nejstarší ven).
+const MEZIPAMET_ONLINE = new Map();
 const OSM_DRUH = {
   city: 'město', town: 'město', village: 'vesnice', hamlet: 'osada', suburb: 'čtvrť', quarter: 'čtvrť', neighbourhood: 'čtvrť',
   isolated_dwelling: 'samota', farm: 'statek', locality: 'místo', island: 'ostrov', islet: 'ostrůvek', peak: 'hora', hill: 'kopec',
@@ -584,14 +586,19 @@ export class Hledani {
     this.nastavRadky([...this.radky.filter((r) => r.akce !== 'online'), ...this.online.radky]);
     const radky = [{ typ: 'nadpis', text: 'Na internetu (OpenStreetMap)' }];
     try {
-      // Nejvýš jeden dotaz za sekundu (pravidla služby).
-      const od = Date.now() - (Hledani.posledniOnline || 0);
-      if (od < 1100) await pockej(1100 - od);
-      Hledani.posledniOnline = Date.now();
-      const url = `${NOMINATIM}?${new URLSearchParams({ q: text, format: 'jsonv2', 'accept-language': 'cs', addressdetails: '1', limit: '8' })}`;
-      const odpoved = await fetch(url, { headers: { Accept: 'application/json' } });
-      if (!odpoved.ok) throw new Error(`Nominatim ${odpoved.status}`);
-      const data = await odpoved.json();
+      let data = MEZIPAMET_ONLINE.get(text);
+      if (!data) {
+        // Nejvýš jeden dotaz za sekundu (pravidla služby).
+        const od = Date.now() - (Hledani.posledniOnline || 0);
+        if (od < 1100) await pockej(1100 - od);
+        Hledani.posledniOnline = Date.now();
+        const url = `${NOMINATIM}?${new URLSearchParams({ q: text, format: 'jsonv2', 'accept-language': 'cs', addressdetails: '1', limit: '8' })}`;
+        const odpoved = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!odpoved.ok) throw new Error(`Nominatim ${odpoved.status}`);
+        data = await odpoved.json();
+        MEZIPAMET_ONLINE.set(text, data);
+        if (MEZIPAMET_ONLINE.size > 50) MEZIPAMET_ONLINE.delete(MEZIPAMET_ONLINE.keys().next().value);
+      }
       const videne = new Set();
       for (const r of data) {
         const a = r.address || {};

@@ -158,18 +158,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     // Rychlost startu: vypsat do logu (porovnání mezi verzemi); spadnout jen při opravdu dlouhém startu.
     // Rejstřík pro hledání se stahuje předem až 3 s po startu, když glóbus nic nedělá – na vytíženém stroji (pomalý
     // start) by se jinak započítal do rozpočtu startu, i když ke startu nepatří.
+    const LIMIT_DAT_KB = 500; // dnes asi 250 kB – velká data (obce, popisky, města) se stahují až po startu
     const nacteni = await page.evaluate(() => {
       const PREDEM = /(staty_popisky|mesta|priroda_popisky|reky_rejstrik|cesko_obce|cesko_casti)\.json/;
       const zdroje = performance.getEntriesByType('resource').filter((e) => !(e.startTime > 2900 && PREDEM.test(e.name)));
       return {
         skriptu: zdroje.filter((e) => /\.m?js(\?|$)/.test(e.name)).length,
         kB: Math.round(zdroje.reduce((s, e) => s + (e.encodedBodySize || 0), 0) / 1024),
+        dataKB: Math.round(zdroje.filter((e) => /\/data\//.test(e.name)).reduce((s, e) => s + (e.encodedBodySize || 0), 0) / 1024),
       };
     });
-    console.log(`  start glóbu ${((Date.now() - startNacteni) / 1000).toFixed(1)} s, skriptů ${nacteni.skriptu}, staženo ${nacteni.kB} kB`);
+    console.log(`  start glóbu ${((Date.now() - startNacteni) / 1000).toFixed(1)} s, skriptů ${nacteni.skriptu}, staženo ${nacteni.kB} kB (z toho data ${nacteni.dataKB} kB)`);
     ocekavej(Date.now() - startNacteni < 90_000, 'glóbus naběhne do 90 s (i v prohlížeči bez grafické karty)');
     // Rozpočet startu: kolik skriptů a dat se stáhne, než je glóbus vidět (hlídá, aby start nebobtnal).
     ocekavej(nacteni.skriptu <= 50 && nacteni.kB < 6000, `rozpočet startu: nejvýš 50 skriptů a 6 MB (${nacteni.skriptu} skriptů, ${nacteni.kB} kB)`);
+    // Data zvlášť (A016): datové soubory při startu (mapa, státy, popisky) – ať nenarostou nepozorovaně.
+    ocekavej(nacteni.dataKB < LIMIT_DAT_KB, `rozpočet dat při startu: nejvýš ${LIMIT_DAT_KB} kB (${nacteni.dataKB} kB)`);
     ocekavej(await page.evaluate(() => !window.globus.vesmir && !window.globus.souboj), 'vesmír a Souboj o mapu se nenačítají hned při startu');
     await page.waitForFunction(() => !/Načítám glóbus/.test(document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent), null, { timeout: 30_000 });
     const popisky = await page.evaluate(() => window.globus.map.queryRenderedFeatures({ layers: ['staty-popisky-1', 'staty-popisky-2'] }).map((f) => f.properties.name));
@@ -244,7 +248,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.evaluate(() => window.globus.hledani.hledejHlasem(['čtyři kovice', 'Čelákovice']));
     await page.waitForFunction(() => document.querySelector('#hledat').value === 'Čelákovice', null, { timeout: 30_000 });
     // Nic nenalezeno → Enter hledá na internetu (OpenStreetMap; v testu podvržená odpověď, ven se nechodí).
-    await page.route('https://nominatim.openstreetmap.org/**', (route) => route.fulfill({
+    let dotazyNominatim = 0;
+    await page.route('https://nominatim.openstreetmap.org/**', (route) => (dotazyNominatim += 1) && route.fulfill({
       status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
       body: JSON.stringify([{ lat: '50.1', lon: '14.87', name: 'Testovací Ves', display_name: 'Testovací Ves, okres Praha-východ, Česko', type: 'village', boundingbox: ['50.09', '50.11', '14.86', '14.88'], address: { country_code: 'cz', county: 'okres Praha-východ', country: 'Česko' } }]),
     }));
@@ -255,6 +260,15 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /Testovací Ves/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
+    // Mezipaměť (A042): nový text = dotaz na internet, stejný text znovu v téže návštěvě = bez dotazu.
+    for (const [text, novych] of [['Asdfghjk', 1], ['Qwertzuio', 0]]) {
+      const pred = dotazyNominatim;
+      await page.fill('#hledat', text);
+      await page.waitForFunction((t) => window.globus.hledani.text === t && window.globus.hledani.radky.some((r) => r.akce === 'online'), text, { timeout: 30_000 });
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => /Testovací Ves/.test(document.querySelector('#vysledky')?.textContent || ''), null, { timeout: 30_000 });
+      ocekavej(dotazyNominatim - pred === novych, `hledání na internetu „${text}“: ${novych ? 'nový dotaz' : 'z mezipaměti'} (dotazů ${dotazyNominatim - pred})`);
+    }
     await page.unroute('https://nominatim.openstreetmap.org/**');
     await page.keyboard.press('Escape');
 
@@ -5516,6 +5530,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet, neznamy, zavreno, nadpis };
       });
       ocekavej(narozeniny.pocet >= 20 && !narozeniny.neznamy.length && narozeniny.zavreno && /Narozeniny ve světě/.test(narozeniny.nadpis || ''), `narozeniny ve světě (${JSON.stringify(narozeniny)})`);
+      // Česko a svět v noci (H097, I013): podklad Noc se světly měst a hláška; zpátky přepne volba podkladu ve Vrstvách.
+      const nocniPohled = await page.evaluate(() => {
+        const puvodni = document.querySelector('input[name="podklad"]:checked')?.value;
+        window.globus.akce.ceskoVNoci();
+        const r = { cesko: document.querySelector('input[name="podklad"]:checked')?.value, hlaska: /Praha/.test(document.getElementById('stav')?.textContent || '') };
+        window.globus.akce.svetVNoci();
+        r.svet = /nejvíc lidí/.test(document.getElementById('stav')?.textContent || '');
+        document.querySelector(`input[name="podklad"][value="${puvodni}"]`)?.click();
+        r.zpet = document.querySelector('input[name="podklad"]:checked')?.value === puvodni;
+        return r;
+      });
+      ocekavej(nocniPohled.cesko === 'noc' && nocniPohled.hlaska && nocniPohled.svet && nocniPohled.zpet, `Česko a svět v noci (${JSON.stringify(nocniPohled)})`);
       // Hledání najde místo z tematické vrstvy (H093): „Son Doong“ → zapne Jeskyně světa a otevře kartu.
       await page.fill('#hledat', 'Son Doong');
       await cekejNaVysledky(page, 'Son Doong');

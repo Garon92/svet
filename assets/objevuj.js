@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=475e4784';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=475e4784';
+import { h } from './dom.js?v=1cb0544d';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=1cb0544d';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -29,6 +29,7 @@ export const OBJEVUJ = [
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['⛵', 'Po Labi od pramene k moři', 'Z Krkonoš přes Mělník a Hřensko až do Severního moře.', 'vypravaLabe'],
       ['🏛️', 'Česko UNESCO', 'Památky Česka na seznamu světového dědictví UNESCO.', 'vypravaUnesco'],
+      ['🌃', 'Česko v noci', 'Světla měst z družice – nejjasněji svítí Praha. Najdeš Brno, Ostravu a Plzeň?', 'ceskoVNoci'],
       ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
       ['🦁', 'ZOO v Česku', '19 zoologických zahrad – zajímavost, web a cesta na výlet.', 'zoo'],
       ['🎓', 'Kvíz: slavní Češi', 'Kde se narodil Smetana nebo Jágr? A kdo vymyslel Krtečka?', 'rychly_slavniCesi'],
@@ -144,6 +145,7 @@ export const OBJEVUJ = [
       ['⛰️', 'Mořské dno a hory v řezu', 'Mariánský příkop, Everest a podmořské hory.', 'rezy'],
       ['📻', 'Rádia světa', 'Poslouchej živě rádio odkudkoli na světě – zelené tečky na glóbu.', 'radia'],
       ['🌳', 'Přírodní krajiny', 'Pouště, pralesy, savany, tajga a tundra – a kdo v nich žije a co tam roste.', 'krajiny'],
+      ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde svítí nejvíc, tam žije nejvíc lidí.', 'svetVNoci'],
       ['🦁', 'Zvířata světa', 'Kde žije lev, klokan nebo panda.', 'zvirata'],
       ['🐼', 'Ohrožená zvířata', 'Proč jsou ohrožená a jak jim pomoct.', 'ohrozena'],
       ['🎵', 'Hudební nástroje světa', 'Didgeridoo, sitár, djembe… klepni a poslouchej.', 'nastroje'],
