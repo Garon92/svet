@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=e9c79e8f';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=e9c79e8f';
-import { oslava, zvuk } from './efekty.js?v=e9c79e8f';
+import { h, listovaniPrstem } from './dom.js?v=baff32fa';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=baff32fa';
+import { oslava, zvuk } from './efekty.js?v=baff32fa';
 
 const KLIC = 'globus-lekce';
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
@@ -282,6 +282,24 @@ export const LEKCE = [
       ['Kde je nejdelší hranice na světě?', 'mezi Kanadou a USA', 'mezi Českem a Německem', 'mezi Francií a Itálií', 'mezi Polskem a Slovenskem'],
       ['Proč se do sousedních států jezdí bez zastavení na hranici?', 'jsou v Schengenském prostoru', 'hranice tam nejsou', 'jezdí se jen v noci', 'celnice mají dovolenou'],
       ['Který stát leží uprostřed Říma?', 'Vatikán', 'Monako', 'San Marino', 'Malta'],
+    ],
+  },
+  {
+    id: 'cestovani', ikona: '🚂', nazev: 'Cestování dřív a dnes', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Pěšky a na koni', pohled: { center: [15.5, 49.2], zoom: 6 }, text: 'Dřív se cestovalo pěšky, na koni nebo v kočáře. Z Prahy do Vídně se jelo několik dní a po cestě se spalo v hostincích.' },
+      { nadpis: 'Plachetnicí přes oceán', pohled: { center: [-40, 28], zoom: 2 }, text: 'Kryštof Kolumbus plul v roce 1492 od Kanárských ostrovů do Ameriky asi pět týdnů. Dnes letadlo přeletí Atlantský oceán za pár hodin.' },
+      { nadpis: 'Přijíždí vlak', pohled: { center: [14.43, 50.08], zoom: 7 }, text: 'V 19. století přišla železnice. První vlak přijel do Prahy v roce 1845 – cesty, které dřív trvaly dny, se zkrátily na hodiny.' },
+      { nadpis: 'Autem po dálnici', pohled: { center: [15.5, 49.6], zoom: 6.5 }, text: 'Dnes dojedeš autem z Prahy do Brna po dálnici D1 asi za dvě hodiny.' },
+      { nadpis: 'Letadlem', pohled: { center: [-30, 45], zoom: 1.6 }, text: 'Letadlem doletíš z Prahy do New Yorku asi za devět hodin. Kolem celého světa by let trval necelé dva dny.' },
+      { nadpis: 'Nejrychleji ve vesmíru', pohled: CELA_ZEME, text: 'Nejrychleji cestují kosmonauti: Mezinárodní vesmírná stanice ISS oběhne celou Zemi asi za 90 minut.' },
+    ],
+    otazky: [
+      ['Jak dlouho plul Kolumbus od Kanárských ostrovů do Ameriky?', 'asi 5 týdnů', 'asi 5 hodin', 'asi 5 let', 'asi 5 dní'],
+      ['Za jak dlouho oběhne ISS celou Zemi?', 'asi za 90 minut', 'asi za den', 'asi za týden', 'asi za rok'],
+      ['Kdy přijel do Prahy první vlak?', 'v roce 1845', 'v roce 1492', 'v roce 1969', 'v roce 2000'],
+      ['Jak dlouho se jede autem z Prahy do Brna?', 'asi 2 hodiny', 'asi 2 dny', 'asi 20 minut', 'asi 2 týdny'],
+      ['Co z toho je nejrychlejší?', 'vesmírná stanice', 'letadlo', 'vlak', 'kůň'],
     ],
   },
   {
@@ -990,7 +1008,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=e9c79e8f'), import('./rodice-zaklad.js?v=e9c79e8f')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=baff32fa'), import('./rodice-zaklad.js?v=baff32fa')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),
