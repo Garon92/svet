@@ -279,6 +279,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /Okres Nymburk/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '') && document.querySelectorAll('#info .stitky .stitek').length >= 3, null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
+    // Výškový profil napříč pohořím (G032): v kartě Krkonoš tlačítko spočítá řez přes hory a ukáže profil.
+    await page.fill('#hledat', 'krkonoše');
+    await page.waitForFunction((f) => new Function(`return (${f})()`)() === 'Krkonoše', prvni.toString(), { timeout: 30_000 });
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#info:not([hidden]) .karta-profil-pohori', { timeout: 30_000 });
+    await page.evaluate(() => document.querySelector('#info .karta-profil-pohori').click());
+    await page.waitForFunction(() => document.querySelector('#info .profil-pohori')?.dataset.km, null, { timeout: 30_000 });
+    const rez = await page.evaluate(() => ({ km: +document.querySelector('#info .profil-pohori').dataset.km, profil: !!document.querySelector('#info .profil-pohori .profil') }));
+    ocekavej(rez.km >= 15 && rez.km <= 90 && rez.profil, `výškový profil napříč Krkonošemi (${JSON.stringify(rez)})`);
+    await page.keyboard.press('Escape');
     await page.fill('#hledat', '50.16 14.75');
     await page.waitForFunction(() => window.globus.hledani.radky[0]?.e?.druh === 'souradnice', null, { timeout: 30_000 });
     await page.keyboard.press('Enter');
