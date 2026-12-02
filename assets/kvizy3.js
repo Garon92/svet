@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=656ccd3f';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=656ccd3f';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=656ccd3f';
-import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=656ccd3f';
-import { oslava, zvuk } from './efekty.js?v=656ccd3f';
+import { h } from './dom.js?v=dd25bf4e';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=dd25bf4e';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=dd25bf4e';
+import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=dd25bf4e';
+import { oslava, zvuk } from './efekty.js?v=dd25bf4e';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=656ccd3f').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=dd25bf4e').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -420,6 +420,7 @@ export const RYCHLE_KVIZY = {
   vyznam: ['🔤 Co znamená jméno státu?', (d) => otazkyVyznamJmen(d.info)],
   ceskaMista: ['🥨 Čím je známé české město?', () => otazkyCeskaMista()],
   dalnice: ['🛣️ Kam vede dálnice?', () => otazkyDalnice()],
+  tradice: ['🎎 České tradice', () => otazkyTradice()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -749,6 +750,26 @@ export function otazkyDalnice(n = 10) {
     ? { q: `🛣️ Která dálnice vede z Prahy ${cil}?`.replace('z Prahy z Brna', 'z Brna'), a: d, vysvetleni: proc,
       moznosti: zamichej([d, ...zamichej(DALNICE.map((x) => x[0]).filter((x) => x !== d)).slice(0, 3)]) }
     : { q: `🛣️ Kam vede dálnice ${d}?`, a: cil, vysvetleni: proc, moznosti: zamichej([cil, ...zamichej(kam.filter((x) => x !== cil)).slice(0, 3)]) }));
+}
+
+// ------------------------------------------------------------------ České tradice (H048): svátky a zvyky během roku
+// [otázka, správně, [špatně ×3], vysvětlení]
+const TRADICE = [
+  ['🧹 Kdy se pálí čarodějnice?', '30. dubna', ['1. května', '24. června', '31. října'], 'Pálení čarodějnic je poslední dubnový večer – oheň má zahnat zimu a zlé síly.'],
+  ['🌳 Co se staví 1. května?', 'máj – vysoký ozdobený strom', ['sněhulák', 'betlém', 'velikonoční strom s vajíčky'], 'Mladí lidé na vesnici staví máj a celou noc ho hlídají, aby ho jim sousedé nepokáceli.'],
+  ['🥚 Co jsou kraslice?', 'malovaná vajíčka', ['pletené pomlázky', 'velikonoční koláče', 'jarní kytičky'], 'Kraslice se malují nebo zdobí voskem a slámou a dávají se koledníkům na Velikonoce.'],
+  ['🌿 Co dělají chlapci na Velikonoční pondělí?', 'chodí s pomlázkou koledovat', ['zdobí stromeček', 'pálí ohně', 'pouštějí draky'], 'Pomlázka je spletená z vrbových proutků – podle zvyku dívky „omladí“ a dodá jim zdraví.'],
+  ['❄️ Koho vynášejí děti na jaře z vesnice a hodí do vody?', 'Moranu – symbol zimy', ['Krakonoše', 'Mikuláše', 'vodníka'], 'Morana je slaměná panna oblečená jako zima. Když ji děti hodí do potoka, má odejít zima a přijít jaro.'],
+  ['😈 Kdo chodí po domech 5. prosince večer?', 'Mikuláš, čert a anděl', ['Tři králové', 'Ježíšek', 'svatý Martin'], 'Hodné děti dostanou od Mikuláše sladkosti, zlobivé uhlí nebo brambory – a čert straší.'],
+  ['🐴 Kdo podle pořekadla přijíždí 11. listopadu?', 'svatý Martin na bílém koni', ['Mikuláš na saních', 'Ježíšek na oslíkovi', 'Tři králové na velbloudech'], '„Martin přijíždí na bílém koni“ – když na svatého Martina sněží, přišla zima.'],
+  ['👑 Kdy chodí koledníci jako Tři králové?', 'kolem 6. ledna', ['na Štědrý den', 'na Silvestra', 'na Velikonoce'], 'Tři králové – Kašpar, Melichar a Baltazar – píšou křídou nad dveře K+M+B a rok.'],
+  ['🍎 Co se na Štědrý večer dělá s jablkem?', 'rozkrojí se napříč – hvězdička znamená štěstí', ['peče se do cukroví', 'hází se přes rameno', 'zavěsí se do okna'], 'Když je uvnitř jadřinec ve tvaru hvězdičky, čeká rodinu podle zvyku zdraví a štěstí.'],
+  ['🎭 Čím je známý masopust?', 'průvodem masek před postem', ['pouštěním lucerniček po vodě', 'stavěním sněhuláků', 'sbíráním hub'], 'Masopust se slaví před Velikonočním postem – lidé se převlékají do masek, tancují a hodují.'],
+  ['🐟 Které jídlo v Česku patří ke Štědrému večeru?', 'kapr a bramborový salát', ['pizza a hranolky', 'pečená husa s dýní', 'sushi'], 'Kapr s bramborovým salátem je tradiční štědrovečerní večeře. Kapři se chovají třeba v rybnících u Třeboně.'],
+  ['🕯️ Kolik svíček je na adventním věnci?', 'čtyři – jedna na každou adventní neděli', ['tři', 'sedm', 'dvanáct'], 'Každou adventní neděli se zapálí další svíčka – když hoří všechny čtyři, jsou brzy Vánoce.'],
+];
+export function otazkyTradice(n = 10) {
+  return zamichej(TRADICE).slice(0, n).map(([q, a, spatne, vysvetleni]) => ({ q, a, vysvetleni, moznosti: zamichej([a, ...spatne]) }));
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
