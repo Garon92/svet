@@ -508,6 +508,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   všechny rychlé kvízy), Překvap mě kvízem, výslovnost u angličtiny, časovače se zastaví při zamčení iPadu.
 - **Drobnosti:** Kde jsem? ukáže přesnost polohy (GPS, nebo odhad podle Wi-Fi), Nastavení jako dlaždice v Objevuj,
   kratší text z Wikipedie pro předškoláky a výraznější obrys fokusu.
+- **Další vrstvy:** Zvířata Česka (rys, vlci, bobři, lososi, zubři u Milovic…), Slavné stavby světa s rokem stavby,
+  Přehrady a rybníky Česka, české mosty a tunely a všech šest přistání lidí na Měsíci. Hledání najde i místa
+  z tematických vrstev (Loch Ness, Son Doong, rozhledny) – zapne vrstvu a otevře kartu.
+- **Škola a hry:** lekce Pravěk a dinosauři (glóbus se přepíná do pravěku) a Měřítko mapy (s pravítkem), přehled všech
+  her s věkem a délkou, Hry dětí ve světě (27 tradičních her), hádanka dne ve třech obtížnostech, odpovídání hlasem
+  v Souboji i v Město–jméno–zvíře.
+- **Pro malé a pro rodiče:** krátké texty o 53 státech pro předškoláky, velké postavičky cestovatele se jmény, papoušek
+  Kuba radí, co dítě ještě nezkusilo, odměna za odznaky s obrázkem a ukazatelem, přestávka s 16 nápady na pohyb.
+- **Spolehlivost a přístupnost:** dotyková tlačítka na iPadu aspoň 40 px (test s dotykovou emulací), „⏳ Načítám…“
+  u pomalých akcí, místo bílé obrazovky hláška se „Zkusit znovu“, legenda živých vrstev se zdrojem a časem dat
+  a volba „Z karty číst jen to hlavní“.
 
 ## Mapy ke stažení
 
