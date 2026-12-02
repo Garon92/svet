@@ -3515,7 +3515,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await objevuj12('Den dětí ve světě');
       await page.waitForSelector('dialog#deti-sveta[open] .deti-karta', { timeout: 30_000 });
       const deti = await page.evaluate(() => document.querySelectorAll('#deti-sveta .deti-karta').length);
-      ocekavej(deti >= 8, `den dětí ve světě (${deti} dětí)`);
+      ocekavej(deti >= 31, `den dětí ve světě (${deti} dětí)`);
+      // Výběr světadílu (F061): Afrika ukáže sedm dětí z Afriky a „A co ty?“, Všechny vrátí všechny.
+      const detiAfrika = await page.evaluate(() => {
+        const d = document.getElementById('deti-sveta');
+        const vid = () => [...d.querySelectorAll('.deti-karta')].filter((a) => !a.hidden);
+        d.querySelector('.deti-filtr button[data-svetadil="afrika"]').click();
+        const afrika = vid().map((a) => a.querySelector('h3').textContent);
+        d.querySelector('.deti-filtr button[data-svetadil=""]').click();
+        return { afrika: afrika.length, keny: afrika.some((t) => /Keni/.test(t)), cesko: afrika.some((t) => /A co ty/.test(t)), japonsko: afrika.some((t) => /Japonska/.test(t)), vse: vid().length };
+      });
+      ocekavej(detiAfrika.afrika === 8 && detiAfrika.keny && detiAfrika.cesko && !detiAfrika.japonsko && detiAfrika.vse === deti, `děti světa podle světadílu (${JSON.stringify(detiAfrika)})`);
       await page.evaluate(() => [...document.querySelectorAll('#deti-sveta .deti-karta')].find((a) => /Grónska/.test(a.textContent)).querySelector('.tlacitko-sekundarni').click());
       await cekejNa(page, 'děti světa: Grónsko na glóbu', () => /Grónsko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
 
