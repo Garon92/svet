@@ -1,9 +1,9 @@
 // Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Pluta, Marsu, Titanu, Venuše nebo Země a hráč motorem
 // brzdí a stranou míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Pluto 0,6 m/s², Měsíc 1,6, Titan 1,4,
 // Mars 3,7, Venuše 8,9, Země 9,8), na Marsu a Titanu fouká vítr a na Titanu, Venuši a Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
-import { h } from './dom.js?v=efa61392';
-import { mluv } from './hlas.js?v=efa61392';
-import { oslava, zvuk } from './efekty.js?v=efa61392';
+import { h } from './dom.js?v=a2d561c7';
+import { mluv } from './hlas.js?v=a2d561c7';
+import { oslava, zvuk } from './efekty.js?v=a2d561c7';
 
 export const TELESA_RAKETY = {
   pluto: {

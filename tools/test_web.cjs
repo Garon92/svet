@@ -4868,6 +4868,32 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return i < 0 ? `bez řádku: ${t.slice(0, 80)}` : t.slice(i, i + 50);
       });
       ocekavej(/30 až 45\s*%/.test(lesyCesko), `tematická mapa Lesy: Česko (${lesyCesko})`);
+      // Obyvatelé v čase (I042): posuvník roku – Nigérie 1960 (45 mil., 20–50) a 2024 (233 mil., 100–300).
+      const vCase = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const m = window.globus.map;
+        const barva = () => m.getFeatureState({ source: 'staty', id: 'NGA' }).tema;
+        const sel = document.getElementById('tema-vyber');
+        sel.value = 'obyvatelCas';
+        sel.dispatchEvent(new Event('change'));
+        for (let i = 0; i < 100 && !document.querySelector('#legenda-tema .tema-rok'); i += 1) await cekej(100);
+        const r = { posuvnik: !!document.querySelector('#legenda-tema .tema-rok'), ted: barva() };
+        const p = document.querySelector('#legenda-tema .tema-rok');
+        p.value = '0';
+        p.dispatchEvent(new Event('input'));
+        p.dispatchEvent(new Event('change'));
+        // Při přebarvení se barvy nejdřív smažou – počkat na novou (jinou než předtím).
+        for (let i = 0; i < 100 && (!barva() || barva() === r.ted); i += 1) await cekej(100);
+        r.rok1960 = barva();
+        r.popis = document.querySelector('#legenda-tema .poznamka')?.textContent.slice(0, 40) || '';
+        const p2 = document.querySelector('#legenda-tema .tema-rok');
+        p2.value = p2.max;
+        p2.dispatchEvent(new Event('change'));
+        sel.value = 'zadne';
+        sel.dispatchEvent(new Event('change'));
+        return r;
+      });
+      ocekavej(vCase.posuvnik && vCase.ted === '#1d59a8' && vCase.rok1960 === '#5aa3e6' && /1960/.test(vCase.popis), `obyvatelé v čase (${JSON.stringify(vCase)})`);
 
       // Sporná území a hlavní města (G070, G082): Tchaj-wan má neutrální poznámku, Palau poznámku k Ngerulmudu.
       const sporne = await page.evaluate(async () => {
