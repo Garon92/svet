@@ -2923,11 +2923,12 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         for (let i = 0; i < 80 && !document.querySelector('iframe.tisk-ramec')?.contentDocument?.title; i += 1) await new Promise((r) => setTimeout(r, 50));
         const ram = document.querySelector('iframe.tisk-ramec');
         const doc = ram?.contentDocument;
-        const v = { titulek: doc?.title, otazky: doc?.querySelectorAll('ol li').length, kresli: !!doc?.querySelector('.kresli'), qr: !!doc?.querySelector('.qr svg') };
+        const v = { titulek: doc?.title, otazky: doc?.querySelectorAll('ol li').length, kresli: !!doc?.querySelector('.kresli'), qr: !!doc?.querySelector('.qr svg'), jmeno: doc?.querySelector('.jmeno')?.textContent };
         ram?.remove();
         return v;
       });
-      ocekavej(/Náš domov Česko/.test(list.titulek || '') && list.otazky === 4 && list.kresli && list.qr, `pracovní list k lekci s QR kódem (${JSON.stringify(list)})`);
+      ocekavej(/Náš domov Česko/.test(list.titulek || '') && list.otazky === 4 && list.kresli && list.qr && /Jméno:.*Datum:\s*\d+\.\s*\d+\.\s*\d{4}/.test(list.jmeno || ''),
+        `pracovní list k lekci s QR kódem, jménem a datem (${JSON.stringify(list)})`);
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Nové výpravy.
@@ -5442,8 +5443,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         const vyp = m.VYPRAVY[0];
         const html = m.htmlListuVypravy(vyp);
         const d = await import(`/assets/denik.js?v=${v}`);
-        const sQr = m.htmlListuVypravy(vyp, await d.qrOdkazu(`?vyprava=${vyp.id}`));
-        return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli') && !html.includes('class="qr"') && /class="qr"><svg/.test(sQr);
+        const sQr = m.htmlListuVypravy(vyp, await d.qrOdkazu(`?vyprava=${vyp.id}`), 'Toník', '2. 12. 2026');
+        return vyp.kroky.every((k) => html.includes(k.nadpis.replace(/&/g, '&amp;'))) && html.includes('Nakresli') && !html.includes('class="qr"') && /class="qr"><svg/.test(sQr) && /Jméno: Toník.*Datum: 2\. 12\. 2026/.test(sQr);
       });
       ocekavej(listVypravy, 'pracovní list k výpravě');
       // Osvědčení o lekci: název lekce, hvězdy a jméno (výchozí „Dítě 1“ se nevypíše).

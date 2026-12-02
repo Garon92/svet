@@ -19,6 +19,9 @@ export function profily() {
   return { aktivni: 'p1', seznam: [{ id: 'p1', jmeno: 'Dítě 1', ikona: '🦊' }] };
 }
 export const aktivniProfil = () => { const d = profily(); return d.seznam.find((p) => p.id === d.aktivni) || d.seznam[0]; };
+// Jméno na tištěný list (J053): jméno z profilu dítěte – výchozí „Dítě 1“ se nevypisuje (řádek zůstane k dopsání).
+export const jmenoNaList = () => { const j = aktivniProfil()?.jmeno || ''; return /^Dítě \d+$/.test(j) ? '' : j; };
+export const datumNaList = () => new Date().toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
 export function ulozProfily(d) { zapis(KLIC_PROFILY, d); }
 
 /** Přepne na jiné dítě: uloží data současného profilu a načte data druhého (pak se stránka znovu načte). */

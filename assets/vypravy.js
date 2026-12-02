@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled } from './dom.js?v=cdb8f3e0';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=cdb8f3e0';
+import { h, listovaniPrstem, ostrejsiNahled } from './dom.js?v=dddcd96f';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=dddcd96f';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -37,16 +37,17 @@ function mapkaTrasy(kroky) {
 }
 
 // Pracovní list k výpravě (F043): zastávky s řádky „Co jsem se tu dozvěděl/a“ a rámeček na obrázek – na A4.
-export function htmlListuVypravy(v, qr = '') {
+export function htmlListuVypravy(v, qr = '', jmeno = '', datum = '') {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Výprava: ${esc(v.nazev)}</title><style>
 @page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0}h1{font-size:24px;margin:0 0 2mm}
 .uvod{margin:0 0 5mm;font-size:14px;color:#444}ol{margin:0;padding-left:7mm}li{margin:0 0 3.5mm;font-size:15px;break-inside:avoid}
 li b{display:block;margin-bottom:1mm}.cara{display:block;border-bottom:1px solid #888;height:7mm}
 .ram{border:1.5px dashed #555;border-radius:3mm;padding:2mm 3mm;height:55mm;font-weight:700;font-size:14px;margin-top:4mm}
-.pata{margin-top:4mm;font-size:11px;color:#777}
+.pata{margin-top:4mm;font-size:11px;color:#777}.jmeno{margin:0 0 4mm;border-bottom:1px solid #999;width:75%;padding-bottom:1mm;display:flex;justify-content:space-between;gap:4mm;font-size:14px}
 .qr{float:right;width:30mm;margin:0 0 3mm 5mm;text-align:center;font-size:10px;line-height:1.25;color:#555}.qr svg{display:block;width:30mm;height:30mm}</style></head><body>
 ${qr ? `<div class="qr">${qr}<span>Naskenuj tabletem – výprava se otevře v Glóbu</span></div>` : ''}<h1>${v.ikona || '🧭'} Výprava: ${esc(v.nazev)}</h1><p class="uvod">${esc(v.popis || '')} Ke každé zastávce napiš, co ses tam dozvěděl/a.</p>
+<p class="jmeno"><span>Jméno: ${esc(jmeno)}</span><span>Datum: ${esc(datum)}</span></p>
 <ol>${v.kroky.map((k) => `<li><b>☐ ${esc(k.nadpis)}</b><span class="cara"></span><span class="cara"></span></li>`).join('')}</ol>
 <div class="ram">🖍️ Nakresli, co se ti na výpravě líbilo nejvíc</div>
 <p class="pata">Glóbus – atlas světa česky · výpravu najdeš v Objevuj → Výpravy</p></body></html>`;
@@ -974,8 +975,9 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=cdb8f3e0'), import('./denik.js?v=cdb8f3e0').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => '')])
-          .then(([m, qr]) => m.tiskniHtml(htmlListuVypravy(v, qr))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=dddcd96f'), import('./denik.js?v=dddcd96f').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=dddcd96f').catch(() => null)])
+          .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));
