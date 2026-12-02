@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=b16bcf52';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b16bcf52';
-import { oslava, zvuk } from './efekty.js?v=b16bcf52';
+import { h, listovaniPrstem } from './dom.js?v=475e4784';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=475e4784';
+import { oslava, zvuk } from './efekty.js?v=475e4784';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -999,9 +999,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=b16bcf52').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=475e4784').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=b16bcf52').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=475e4784').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1291,7 +1291,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b16bcf52'), import('./rodice-zaklad.js?v=b16bcf52')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=475e4784'), import('./rodice-zaklad.js?v=475e4784')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

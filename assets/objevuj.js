@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=b16bcf52';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=b16bcf52';
+import { h } from './dom.js?v=475e4784';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=475e4784';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -174,6 +174,7 @@ export const OBJEVUJ = [
       ['📺', 'Otázka na tabuli', 'Pro třídu: velká otázka s odpočtem, odpověď se ukáže až potom. Mezerníkem dál.', 'otazkaNaTabuli'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
       ['🪁', 'Hry dětí ve světě', 'Na co si hrají děti jinde – kabaddi, kendama, piňata. Zkus to taky!', 'hrySveta'],
+      ['🎂', 'Narozeniny ve světě', 'Piňata v Mexiku, nudle dlouhého života v Číně, vlajka v okně v Dánsku – jak se slaví jinde?', 'narozeninySveta'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
       ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],
       ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],

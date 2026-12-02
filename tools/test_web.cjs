@@ -5500,6 +5500,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { pocet, neznamy, zavreno };
       });
       ocekavej(hrySveta.pocet >= 25 && !hrySveta.neznamy.length && hrySveta.zavreno, `hry dětí ve světě (${JSON.stringify(hrySveta)})`);
+      // Narozeniny ve světě (E066): stejné okno karet, všechny státy známé, 🌍 přeletí na stát a okno zavře.
+      const narozeniny = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hrysveta.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const neznamy = m.NAROZENINY_SVETA.filter(([id]) => !info[id]).map(([id]) => id);
+        window.globus.akce.narozeninySveta();
+        for (let i = 0; i < 40 && !document.querySelector('dialog#narozeniny-sveta[open] .hry-sveta-hra'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const pocet = document.querySelectorAll('#narozeniny-sveta .hry-sveta-hra').length;
+        const nadpis = document.getElementById('narozeniny-sveta-nadpis')?.textContent;
+        [...document.querySelectorAll('#narozeniny-sveta .hry-sveta-hra')].find((x) => x.dataset.stat === 'MEX')?.querySelector('.tlacitko-sekundarni')?.click();
+        const zavreno = !document.getElementById('narozeniny-sveta').open;
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        return { pocet, neznamy, zavreno, nadpis };
+      });
+      ocekavej(narozeniny.pocet >= 20 && !narozeniny.neznamy.length && narozeniny.zavreno && /Narozeniny ve světě/.test(narozeniny.nadpis || ''), `narozeniny ve světě (${JSON.stringify(narozeniny)})`);
       // Hledání najde místo z tematické vrstvy (H093): „Son Doong“ → zapne Jeskyně světa a otevře kartu.
       await page.fill('#hledat', 'Son Doong');
       await cekejNaVysledky(page, 'Son Doong');

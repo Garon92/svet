@@ -1,6 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
-import { h } from './dom.js?v=b16bcf52';
-import { tlacitkoCti } from './hlas.js?v=b16bcf52';
+// A jak se slaví narozeniny ve světě (E066) – obojí ve stejném okně s kartami.
+import { h } from './dom.js?v=475e4784';
+import { tlacitkoCti } from './hlas.js?v=475e4784';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [
@@ -33,30 +34,66 @@ export const HRY_SVETA = [
   ['CHL', 'Trompo', '🌀', 'Dřevěná káča, kterou roztočíš omotaným provázkem. Šikulové ji chytí do dlaně, i když se pořád točí.'],
 ];
 
-let dialog = null;
-/** api: { info: stav.info, ukazStat(id) } */
-export function otevriHrySveta(api) {
+// Jak se slaví narozeniny ve světě (E066) – v den narozenin se nabídne jako narozeninová výprava.
+// [stát, zvyk, ikona, popis]
+export const NAROZENINY_SVETA = [
+  ['CZE', 'Hodně štěstí, zdraví', '🎉', 'U nás se zpívá „Hodně štěstí, zdraví“ a sfoukávají se svíčky na dortu. Kdo je sfoukne všechny naráz, tomu se prý splní přání.'],
+  ['MEX', 'Piňata', '🪅', 'Na oslavě visí piňata – papírová figurka plná bonbonů. Děti do ní se zavázanýma očima tlučou holí, dokud nepraskne a bonbony se nevysypou.'],
+  ['DNK', 'Vlajka v okně', '🚩', 'Když má někdo narozeniny, vyvěsí rodina za okno dánskou vlajku – celá ulice pak ví, kdo slaví.'],
+  ['CAN', 'Namazaný nos', '🧈', 'V kanadském Novém Skotsku namažou oslavenci nos máslem. Namazaný nos je kluzký, takže po něm smůla sklouzne.'],
+  ['CHN', 'Nudle dlouhého života', '🍜', 'K narozeninám se jedí dlouhé nudle. Nesmějí se přetrhnout ani překousnout – čím delší nudle, tím delší život.'],
+  ['KOR', 'Polévka z mořských řas', '🥣', 'V Koreji se k narozeninám jí polévka z mořských řas. Stejnou polévku jedí maminky po porodu – připomíná den, kdy se dítě narodilo.'],
+  ['VNM', 'Všichni naráz', '🧧', 'Ve Vietnamu se dřív o rok starším stával každý najednou – o svátku Tết, na začátku roku podle Měsíce. Děti dostávají červené obálky s penězi pro štěstí.'],
+  ['NLD', 'Korunní narozeniny', '👑', 'Pět, deset, patnáct… Kulatým narozeninám se v Nizozemsku říká korunní a oslavenec dostane větší dárek. Gratuluje se i rodičům a sourozencům.'],
+  ['GHA', 'Snídaně oto', '🍠', 'V Ghaně dostane oslavenec k snídani oto – placky z rozmačkaných jamů (sladkých hlíz) a vajec, smažené na palmovém oleji.'],
+  ['BRA', 'Tahání za ouško', '👂', 'V Brazílii oslavence jemně zatahají za ušní lalůček – jednou za každý rok. K oslavě patří čokoládové kuličky brigadeiro.'],
+  ['IRL', 'Ťuknutí pro štěstí', '🙌', 'V Irsku oslavence zvednou za ruce a nohy a jemně ho ťuknou o zem – jednou za každý rok a ještě jednou pro štěstí.'],
+  ['JAM', 'Mouka na hlavu', '🌾', 'Na Jamajce kamarádi oslavence pro legraci posypou moukou. Kdo má narozeniny, musí počítat s bílými vlasy!'],
+  ['IND', 'Barevné oblečení', '🍬', 'V Indii jde dítě v den narozenin do školy v novém barevném oblečení místo uniformy a rozdá spolužákům bonbony.'],
+  ['AUS', 'Pohádkový chléb', '🍞', 'Na dětských oslavách v Austrálii se jí „fairy bread“ – chléb s máslem posypaný barevným cukrovým posypem.'],
+  ['DEU', 'Svíčka života', '🕯️', 'V Německu se blahopřeje až v den narozenin – dřív to prý nosí smůlu. Na stole hoří svíčka života s čísly let.'],
+  ['SWE', 'Snídaně do postele', '🎶', 'Ve Švédsku rodina ráno přinese oslavenci snídani do postele a zazpívá mu píseň, aby žil sto let.'],
+  ['JPN', 'Šiči-go-san', '👘', 'Japonské děti ve věku 3, 5 a 7 let slaví v listopadu svátek Šiči-go-san. Oblečou si kimono a dostanou dlouhé bonbony pro dlouhý život.'],
+  ['USA', 'Happy Birthday', '🎂', 'Nejznámější narozeninovou píseň na světě vymyslely dvě sestry učitelky z USA – původně jako ranní pozdrav ve školce.'],
+  ['RUS', 'Narozeninový koláč', '🥧', 'V Rusku se místo dortu někdy peče koláč, do jehož kůrky se vyryje přání k narozeninám.'],
+  ['NGA', 'Velké kulaté oslavy', '🥁', 'V Nigérii se nejvíc slaví 1., 5., 10., 15. a další kulaté narozeniny – s hudbou, tancem a jídlem pro spoustu hostů.'],
+  ['ISR', 'Židle do výšky', '🪑', 'V Izraeli posadí oslavence na židli a zvednou ho do vzduchu – tolikrát, kolik mu je let, a ještě jednou navíc.'],
+  ['GBR', 'Mince v dortu', '🪙', 'V Británii se dřív do narozeninového dortu zapékaly drobnosti. Kdo našel minci, toho prý čekalo bohatství.'],
+];
+
+// Okno s kartami ze světa (hry, narozeniny): polozky = [stát, název, ikona, text]; 🌍 přeletí na stát a okno zavře.
+const dialogy = new Map();
+function otevriKartyStatu({ id, nadpis, popis, polozky, api, precist }) {
+  let dialog = dialogy.get(id);
   if (!dialog) {
-    dialog = h('dialog', { id: 'hry-sveta', class: 'dialog dialog-nastroj', 'aria-labelledby': 'hry-sveta-nadpis' });
+    dialog = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     document.body.append(dialog);
+    dialogy.set(id, dialog);
   }
   const info = api.info || {};
-  const polozky = HRY_SVETA.filter(([id]) => info[id]).map(([id, nazev, ikona, text]) => {
-    const s = info[id];
-    const pravidla = h('p', { class: 'hry-sveta-text' }, text);
-    return h('article', { class: 'hry-sveta-hra', 'data-stat': id },
+  const karty = polozky.filter(([st]) => info[st]).map(([st, nazev, ikona, text]) => {
+    const s = info[st];
+    const odstavec = h('p', { class: 'hry-sveta-text' }, text);
+    return h('article', { class: 'hry-sveta-hra', 'data-stat': st },
       h('div', { class: 'hry-sveta-hlava' },
         s.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${s.iso2}.png`, alt: '', loading: 'lazy' }) : null,
         h('strong', {}, `${ikona} ${nazev}`), h('small', {}, ` · ${s.name}`)),
-      pravidla,
-      h('div', { class: 'kviz-tlacitka' }, tlacitkoCti(pravidla, `Přečíst pravidla: ${nazev}`, { napis: '🔊 Přečíst', uvod: `${nazev}, ${s.name}.` }),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { dialog.close(); api.ukazStat?.(id); } }, '🌍 Ukaž na glóbu')));
+      odstavec,
+      h('div', { class: 'kviz-tlacitka' }, tlacitkoCti(odstavec, `${precist}: ${nazev}`, { napis: '🔊 Přečíst', uvod: `${nazev}, ${s.name}.` }),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { dialog.close(); api.ukazStat?.(st); } }, '🌍 Ukaž na glóbu')));
   });
   dialog.replaceChildren(h('div', { class: 'dialog-hlava' },
-    h('div', {}, h('h2', { id: 'hry-sveta-nadpis' }, '🪁 Hry dětí ve světě'), h('p', {}, 'Na co si hrají děti v jiných zemích? Vyzkoušej to taky – venku nebo doma.')),
+    h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), h('p', {}, popis)),
     h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
-  h('div', { class: 'nastroj-obsah hry-sveta' }, ...polozky));
+  h('div', { class: 'nastroj-obsah hry-sveta' }, ...karty));
   if (!dialog.open) dialog.showModal();
-  return polozky.length;
+  return karty.length;
+}
+/** api: { info: stav.info, ukazStat(id) } */
+export function otevriHrySveta(api) {
+  return otevriKartyStatu({ id: 'hry-sveta', nadpis: '🪁 Hry dětí ve světě', popis: 'Na co si hrají děti v jiných zemích? Vyzkoušej to taky – venku nebo doma.', polozky: HRY_SVETA, api, precist: 'Přečíst pravidla' });
+}
+export function otevriNarozeninySveta(api) {
+  return otevriKartyStatu({ id: 'narozeniny-sveta', nadpis: '🎂 Narozeniny ve světě', popis: 'Jak se slaví narozeniny jinde? Vyber si, kam se vydáš na narozeninovou výpravu.', polozky: NAROZENINY_SVETA, api, precist: 'Přečíst' });
 }
