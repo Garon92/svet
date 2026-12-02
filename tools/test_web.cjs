@@ -3079,6 +3079,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
       await cekejNa(page, 'Pro rodiče: sekce nástrojů', () => document.querySelectorAll('#pas .rodice-sekce').length >= 6, null, 30_000);
       const prehled = await page.evaluate(() => ({ graf: document.querySelectorAll('#pas .tyden-sloupec').length, text: document.querySelector('#pas .tyden-cisla')?.textContent }));
+      // Přehled do tabulky (D078): CSV se středníky, BOM pro Excel, 30 dní + hlavička, dnešní řádek s úspěšností.
+      const csv = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/rodice-nastroje.js?v=${v}`);
+        const d = new Date(2026, 11, 2);
+        const t = m.csvAktivity({ '2026-12-02': { minuty: 12, otazky: 8, spravne: 6, staty: 2, lekce: 1 } }, 30, d);
+        const radky = t.replace(/^﻿/, '').trim().split('\r\n');
+        return { bom: t.charCodeAt(0) === 0xfeff, radku: radky.length, hlava: radky[0], posledni: radky.at(-1), tlacitko: !!document.querySelector('#pas .rodice-csv') };
+      });
+      ocekavej(csv.bom && csv.radku === 31 && /^Datum;Minuty;/.test(csv.hlava) && csv.posledni === '2. 12. 2026;12;8;6;75;2;1' && csv.tlacitko, `přehled do CSV (${JSON.stringify(csv)})`);
       ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text) && /Francie/.test(prehled.text) && /Itálie/.test(prehled.text), `týdenní přehled i s novými státy (${JSON.stringify(prehled)})`);
 
       // Skrytá témata: zemětřesení zmizí z Objevuj; projektor.

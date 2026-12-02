@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=6cc57cf4';
-import { mluv } from './hlas.js?v=6cc57cf4';
+import { h } from './dom.js?v=c9a2958a';
+import { mluv } from './hlas.js?v=c9a2958a';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=6cc57cf4';
+} from './rodice-zaklad.js?v=c9a2958a';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -126,6 +126,28 @@ function noveStaty(dny, info) {
   const jmena = id.slice(0, 12).map((x) => info[x].name);
   return h('small', { class: 'tyden-nove' }, ` – ${jmena.join(', ')}${id.length > 12 ? ` a ${id.length - 12} dalších` : ''}`);
 }
+// Přehled posledních 30 dní jako tabulka CSV (D078) – středníky a čárka v desetinných číslech, ať ji Excel
+// v češtině rovnou otevře. Jen čísla z tohohle zařízení, nic jiného (žádná jména).
+export function csvAktivity(a = aktivita(), dni = 30, od = new Date()) {
+  const radky = [['Datum', 'Minuty', 'Otázek v kvízech', 'Správně', 'Úspěšnost %', 'Nové státy', 'Lekce'].join(';')];
+  for (let i = dni - 1; i >= 0; i -= 1) {
+    const d = new Date(od.getFullYear(), od.getMonth(), od.getDate() - i);
+    const x = a[dnesKlic(d)] || {};
+    const otazky = x.otazky || 0;
+    const uspesnost = otazky ? String(Math.round(((x.spravne || 0) / otazky) * 1000) / 10).replace('.', ',') : '';
+    radky.push([d.toLocaleDateString('cs-CZ'), x.minuty || 0, otazky, x.spravne || 0, uspesnost, x.staty || 0, x.lekce || 0].join(';'));
+  }
+  return `\ufeff${radky.join('\r\n')}\r\n`;
+}
+function stahniCsv() {
+  const url = URL.createObjectURL(new Blob([csvAktivity()], { type: 'text/csv;charset=utf-8' }));
+  const a = h('a', { href: url, download: `globus-prehled-${dnesKlic(new Date())}.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export function sekceTyden(info = {}) {
   const a = aktivita();
   const dny = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return d; });
@@ -150,7 +172,8 @@ export function sekceTyden(info = {}) {
       h('li', {}, `🎯 Otázek v kvízech: ${otazky}${otazky ? `, správně ${Math.round((spravne / otazky) * 100)} %` : ''}`),
       h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
-    h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'));
+    h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: stahniCsv }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
