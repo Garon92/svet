@@ -1,10 +1,19 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=64bd2b94';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=64bd2b94';
-import { oslava, zvuk } from './efekty.js?v=64bd2b94';
+import { h, listovaniPrstem } from './dom.js?v=a1cf631e';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a1cf631e';
+import { oslava, zvuk } from './efekty.js?v=a1cf631e';
 
 const KLIC = 'globus-lekce';
+// Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
+const KLIC_KDY = 'globus-lekce-kdy';
+const kdyLekci = () => { try { return JSON.parse(localStorage.getItem(KLIC_KDY) || '{}') || {}; } catch { return {}; } };
+const dnesText = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dnuOd = (t) => Math.floor((Date.parse(dnesText()) - Date.parse(t)) / 86_400_000);
+export function lekceKZopakovani(lekce, n = 2) {
+  const kdy = kdyLekci();
+  return lekce.filter((l) => kdy[l.id] && dnuOd(kdy[l.id]) >= 7).sort((a, b) => kdy[a.id].localeCompare(kdy[b.id])).slice(0, n);
+}
 const CELA_ZEME = { center: [15, 25], zoom: 1.4 };
 
 // Zastávka: nadpis, text, pohled {center, zoom}, vrstvy (zapnou se jen na chvíli), staty (zvýraznit), mercator (plochá mapa).
@@ -869,6 +878,11 @@ export class Skola {
       filtry,
       chybyLekci().length ? h('button', { type: 'button', class: 'tlacitko-sekundarni skola-opakovani', onclick: () => this.opakuj() },
         `🔁 Zopakovat chyby z lekcí (${chybyLekci().length})`) : null,
+      ...(() => {
+        const zopakovat = lekceKZopakovani(LEKCE);
+        return zopakovat.length ? [h('div', { class: 'skola-zopakovat' }, h('p', {}, '📅 Je čas zopakovat – tyhle lekce sis prošel/prošla před víc než týdnem:'),
+          h('div', { class: 'stitky' }, ...zopakovat.map((l) => h('button', { type: 'button', class: 'stitek', onclick: () => this.start(l) }, `${l.ikona} ${l.nazev}`))))] : [];
+      })(),
       h('div', { class: 'vypravy-seznam' }, ...LEKCE.filter(sedi).map((l) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(l) },
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
         h('span', { class: 'vyprava-text' },
@@ -1009,6 +1023,7 @@ export class Skola {
     if (l.id !== 'opakovani') {
       this.hvezdy[l.id] = Math.max(this.hvezdy[l.id] || 0, hvezdy);
       try { localStorage.setItem(KLIC, JSON.stringify(this.hvezdy)); } catch { /* soukromé okno */ }
+      try { localStorage.setItem(KLIC_KDY, JSON.stringify({ ...kdyLekci(), [l.id]: dnesText() })); } catch { /* plné úložiště */ }
     }
     this.api.onHotovo?.();
     this.api.onHotovoLekce?.(l.id);
@@ -1025,7 +1040,7 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=64bd2b94'), import('./rodice-zaklad.js?v=64bd2b94')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a1cf631e'), import('./rodice-zaklad.js?v=a1cf631e')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

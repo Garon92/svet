@@ -2048,6 +2048,8 @@ dialog.lupa img { max-width: 100%; max-height: 80vh; border-radius: 10px; backgr
 .seznam-jmeno small, .seznam-udaj { color: #b9c6d8; font-size: calc(12.5px * var(--pismo)); }
 .seznam-poradi { min-width: 2.2em; color: #b9c6d8; font-variant-numeric: tabular-nums; }
 #seznam-statu .stitek[aria-pressed="true"] { background: #ffcf5a; color: #1a1a1a; }
+.skola-zopakovat { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: rgba(255, 207, 90, 0.08); border-left: 3px solid #ffcf5a; }
+.skola-zopakovat p { margin: 0 0 6px; font-size: calc(13.5px * var(--pismo)); }
 .album-barvy { margin: 0 0 10px; }
 .album-barvy .stitek[aria-pressed="true"] { background: var(--zlata, #ffcf5a); color: #1a1a1a; }
 .album-souhrn-barvy { margin: 6px 0 0; font-size: calc(13px * var(--pismo)); color: #b9c6d8; }

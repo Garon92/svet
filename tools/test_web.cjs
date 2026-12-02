@@ -4603,6 +4603,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return t;
       });
       ocekavej(/Nepál: .*trojúhelník/.test(pribeh), `album vlajek: příběh vlajky (${pribeh.slice(0, 80)})`);
+      // Škola: lekce dokončená před víc než týdnem se nabídne k zopakování.
+      const zopakovat = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/skola.js?v=${v}`);
+        const puvodni = localStorage.getItem('globus-lekce-kdy');
+        const [a, b] = m.LEKCE;
+        localStorage.setItem('globus-lekce-kdy', JSON.stringify({ [a.id]: '2026-01-05', [b.id]: '2099-01-01' }));
+        const nabidka = m.lekceKZopakovani(m.LEKCE).map((l) => l.id);
+        if (puvodni === null) localStorage.removeItem('globus-lekce-kdy'); else localStorage.setItem('globus-lekce-kdy', puvodni);
+        return [nabidka.join(), a.id];
+      });
+      ocekavej(zopakovat[0] === zopakovat[1], `lekce k zopakování po týdnu (${JSON.stringify(zopakovat)})`);
       // Seznam států: Evropa, řazení podle velikosti (Rusko první), hledání „praha“ najde Česko; klepnutí otevře kartu.
       await page.evaluate(() => window.globus.akce.seznamStatu());
       await page.waitForSelector('dialog#seznam-statu[open] .seznam-stat', { timeout: 30_000 });
