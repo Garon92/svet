@@ -4210,6 +4210,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { tecky: d.querySelectorAll('svg circle').length, radky: d.querySelectorAll('.doplnit li').length, nadpis: d.querySelector('h1').textContent };
       });
       ocekavej(krajeMesta.tecky === 13 && krajeMesta.radky === 13 && /krajská města/.test(krajeMesta.nadpis), `kraje s krajskými městy k tisku (${JSON.stringify(krajeMesta)})`);
+      // Co je nového: nahoře nejvýš 12 novinek, starší sbalené v <details>.
+      const novinky = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/napoveda.js?v=${v}`);
+        const el = document.createElement('div');
+        m.vykresliNovinky(el, { zavri() {}, akce: window.globus.akce });
+        const prvni = el.querySelector('.napoveda-telo > section');
+        return { nahore: prvni?.querySelectorAll('li').length ?? prvni?.children.length, starsi: !!el.querySelector('details.novinky-starsi') };
+      });
+      ocekavej(novinky.nahore <= 13 && novinky.starsi, `Co je nového: jen nejnovější nahoře (${JSON.stringify(novinky)})`);
       // Odpočet: seřazený od nejbližšího, Štědrý den je v něm a nikdy v minulosti.
       const odpocet = await page.evaluate(async () => {
         await window.globus.akce.odpocet();

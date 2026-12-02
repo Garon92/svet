@@ -360,6 +360,8 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
+.novinky-starsi { margin: 10px 0; }
+.novinky-starsi > summary { cursor: pointer; font-weight: 700; padding: 6px 0; color: var(--text-tlumeny); }
 .odpocet-seznam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
 .odpocet-seznam li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--panel-svetly); }
 .odpocet-seznam li.dnes { outline: 2px solid var(--zluta); }
