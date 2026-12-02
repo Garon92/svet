@@ -6,14 +6,14 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=cd810be2';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=cd810be2';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=cd810be2';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=cd810be2';
-import { souradniceText } from './styl.js?v=cd810be2';
-import { oslava, zvuk } from './efekty.js?v=cd810be2';
-import { SVATKY, datumSvatku } from './kultura.js?v=cd810be2';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=cd810be2';
+import { h } from './dom.js?v=08b2d58b';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=08b2d58b';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=08b2d58b';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=08b2d58b';
+import { souradniceText } from './styl.js?v=08b2d58b';
+import { oslava, zvuk } from './efekty.js?v=08b2d58b';
+import { SVATKY, datumSvatku } from './kultura.js?v=08b2d58b';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=08b2d58b';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -475,8 +475,13 @@ export class Kviz {
     // Rychlé prsty běží na minutu – počet otázek tam nehraje roli.
     const sCasovkou = this.rezim === 'najdi' && RYCHLE.has(n.tema) && n.casovka === 'ano';
     if (n.vyber === 'chyby' && !chybyPocet) n.vyber = 'vse';
+    // „▶ Hrát hned“ nahoře (D098): zapamatované nastavení, ať se nemusí rolovat dolů k „Začít kvíz“.
+    const oblastHned = this.tema?.skupina === 'cesko' ? 'Česko' : this.tema?.bezOblasti ? null : this.api.oblasti[n.oblast]?.nazev;
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Kvíz · slepá mapa'),
+      h('div', { class: 'kviz-hned' },
+        h('button', { type: 'button', class: 'tlacitko-start kviz-hned-start', onclick: () => this.start() }, '▶ Hrát hned'),
+        h('small', {}, [this.tema?.nazev, REZIMY[this.rezim]?.nazev, oblastHned].filter(Boolean).join(' · '))),
       h('h2', {}, 'Co si procvičíme?'),
       h('h3', {}, 'Svět'),
       volba('tema-svet', temata('svet'), false, 'tema'),

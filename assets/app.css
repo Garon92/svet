@@ -360,6 +360,8 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
   background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
 }
 .tlacitko-kviz:hover { filter: brightness(1.06); }
+.kviz-hned { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 2px; }
+.kviz-hned small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); }
 /* Denní cíl: kroužek v rohu tlačítka Kvíz se plní (--cil 0–1), po splnění zelené ✓. */
 #kviz-tlacitko { position: relative; }
 #kviz-tlacitko[data-cil]::after { content: ''; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; pointer-events: none;
