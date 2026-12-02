@@ -116,6 +116,17 @@ JIDLA = {
     'MDA': ('Mamaliga', 'hustá kukuřičná kaše – podobná italské polentě', 'Polenta', '🌽'),
     'HRV': ('Kulen', 'pálivá klobása s paprikou ze Slavonie', 'Kulen', '🌭'),
     'PSX': ('Maklúba', 'rýže se zeleninou a masem, která se při podávání obrátí vzhůru nohama', 'Maklúba', '🍚'),
+    # G002: další státy – jen jídla, která mají článek na české Wikipedii
+    'SOM': ('Lahoh', 'tenká kvašená placka s dírkami, jí se ke snídani s medem, máslem nebo s masem', 'Lahoh', '🥞'),
+    'JAM': ('Ackee se slanou rybou', 'žluté ovoce ackee povařené se solenou treskou, cibulí a paprikou – jamajské národní jídlo', 'Poddužák lahodný', '🐟'),
+    'ZMB': ('Nšima', 'hustá kaše z kukuřičné mouky, jí se rukou s masem, rybou nebo zeleninou (v Keni se jí říká ugali)', 'Ugali', '🌽'),
+    'MWI': ('Nsima', 'hustá kaše z kukuřičné mouky, jí se rukou s rybou z jezera Malawi nebo se zeleninou', 'Ugali', '🌽'),
+    'ZWE': ('Sadza', 'hustá kaše z kukuřičné mouky, jí se rukou s masem a zeleninou', 'Ugali', '🌽'),
+    'NIC': ('Gallo pinto', 'rýže smíchaná s fazolemi – jí se i k snídani', 'Gallo pinto', '🍚'),
+    'KWT': ('Machbús', 'rýže s kořením, rajčaty a kuřecím, jehněčím masem nebo rybou', 'Makbús', '🍗'),
+    'PNG': ('Ságo', 'škrob z kmene ságové palmy – peče se z něj placka nebo vaří lepivá kaše', 'Ságo', '🌴'),
+    'TTO': ('Roti', 'tenká placka, do které se zabalí kari s kuřecím masem, bramborami nebo cizrnou', 'Roti', '🫓'),
+    'NAM': ('Biltong', 'sušené ochucené maso nakrájené na proužky – svačina na cesty', 'Biltong', '🥩'),
 }
 
 
@@ -128,7 +139,7 @@ JINDE = {
     'BGR': ['SRB'], 'ROU': ['SRB', 'BIH', 'BGR', 'TUR', 'GRC', 'UKR'], 'GRC': ['TUR', 'CYP'], 'TUR': ['GRC', 'CYP'],
     'ARM': ['TUR', 'GEO', 'IRN', 'AZE'], 'IND': ['PAK', 'BGD', 'LKA', 'THA', 'MYS', 'JPN'], 'PAK': ['IND', 'BGD'],
     'IDN': ['MYS', 'SGP'], 'MYS': ['SGP', 'IDN'], 'LBN': ['EGY', 'ISR', 'SYR', 'JOR'], 'EGY': ['LBN', 'ISR', 'SYR', 'JOR'],
-    'MAR': ['DZA', 'TUN'], 'DZA': ['MAR', 'TUN'], 'NGA': ['GHA', 'SEN'], 'GHA': ['NGA', 'CIV'], 'KEN': ['TZA'], 'TZA': ['KEN'],
+    'MAR': ['DZA', 'TUN'], 'DZA': ['MAR', 'TUN'], 'NGA': ['GHA', 'SEN'], 'GHA': ['NGA', 'CIV'], 'KEN': ['TZA', 'ZMB', 'MWI', 'ZWE'], 'TZA': ['KEN', 'ZMB', 'MWI', 'ZWE'],
     'USA': ['CAN'], 'CAN': ['USA'], 'COL': ['VEN'], 'VEN': ['COL'], 'PER': ['ECU', 'MEX', 'CHL'],
     'ARG': ['CHL', 'URY', 'BOL', 'COL', 'VEN', 'PER', 'ESP'],
     'MKD': ['SRB', 'BIH', 'HRV', 'MNE'], 'ISR': ['TUN', 'LBY', 'MAR', 'DZA', 'EGY'], 'JOR': ['PSX', 'SAU'], 'SYR': ['LBN', 'IRQ'],
@@ -137,6 +148,9 @@ JINDE = {
     'URY': ['ARG', 'PRY'], 'NZL': ['AUS'],
     'AZE': ['TUR', 'ARM', 'GRC', 'IRN'], 'PRK': ['KOR'], 'PRY': ['ARG', 'URY', 'BRA'], 'MDA': ['ROU', 'ITA'], 'HRV': ['SRB'],
     'PSX': ['JOR', 'SYR', 'LBN'],
+    'SOM': ['YEM', 'DJI', 'ETH'], 'ZMB': ['MWI', 'ZWE', 'KEN', 'TZA'], 'MWI': ['ZMB', 'ZWE', 'KEN', 'TZA'], 'ZWE': ['ZMB', 'MWI', 'KEN', 'TZA'],
+    'NIC': ['CRI'], 'KWT': ['SAU', 'QAT', 'BHR', 'ARE', 'OMN'], 'SAU': ['KWT', 'QAT', 'BHR', 'ARE', 'OMN', 'YEM'], 'PNG': ['IDN', 'MYS'],
+    'TTO': ['GUY', 'IND'], 'NAM': ['ZAF', 'BWA'], 'ZAF': ['NAM', 'BWA'],
 }
 
 
