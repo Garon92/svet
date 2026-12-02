@@ -5162,6 +5162,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => { window.globus.kviz.chybyDb = { ...window.globus.kviz.chybyDb, staty: { ...(window.globus.kviz.chybyDb.staty || {}), FRA: 5 } }; });
       const chyby = await tema('chyby');
       ocekavej(chyby.FRA === '#e03131', `mapa mých chyb (${JSON.stringify(chyby)})`);
+      // Tematické mapy pro barvoslepé (C026): hustota zalidnění stupnicí viridis (nejhustší tmavě fialová), po vypnutí zpět.
+      const hustota = await tema('hustota');
+      const cbTema = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const m = window.globus.map;
+        const r = {};
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: true } }));
+        await cekej(400);
+        r.BGD = m.getFeatureState({ source: 'staty', id: 'BGD' }).tema;
+        r.legenda = document.querySelector('#legenda-tema .krajina-barva')?.getAttribute('style') || '';
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: false } }));
+        await cekej(400);
+        r.zpet = m.getFeatureState({ source: 'staty', id: 'BGD' }).tema;
+        return r;
+      });
+      ocekavej(hustota.CZE && cbTema.BGD === '#440154' && /#fde725|253, 231, 37/.test(cbTema.legenda) && cbTema.zpet === '#8f1d2c', `tematická mapa pro barvoslepé (${JSON.stringify(cbTema)})`);
       await tema('zadne');
 
       // Rychlé kvízy: každý generátor dá smysluplné otázky (správná odpověď je mezi možnostmi, možnosti se neopakují).
