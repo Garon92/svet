@@ -860,6 +860,16 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.waitForSelector('#kviz .kviz-ok', { timeout: 30_000 });
       } else if (tema === 'Hymny') {
         ocekavej(await page.$('#kviz audio source'), 'nahrávka hymny v kvízu');
+        // Krátká ukázka (D053): ve 20. sekundě se hymna zastaví a nabídne „Pustit celou“.
+        const ukazka = await page.evaluate(() => {
+          const a = document.querySelector('#kviz audio.kviz-hymna');
+          let pauza = 0;
+          a.pause = () => { pauza += 1; };
+          Object.defineProperty(a, 'currentTime', { configurable: true, get: () => 21, set: () => {} });
+          a.dispatchEvent(new Event('timeupdate'));
+          return { pauza, tlacitko: !!document.querySelector('#kviz .hymna-cela button') };
+        });
+        ocekavej(ukazka.pauza >= 1 && ukazka.tlacitko, `hymna: krátká ukázka a „Pustit celou“ (${JSON.stringify(ukazka)})`);
       } else if (tema === 'Stopovačka') {
         ocekavej((await page.$$('#kviz .stopy-seznam li')).length >= 2, 'první stopy papouška');
         const [x, y] = await page.evaluate(() => window.globus.kviz.cil.bodMesta);
@@ -2227,6 +2237,14 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       `nálepky za hvězdy v pasu (${JSON.stringify(nalepky).slice(0, 300)})`);
     await page.evaluate(() => [...document.querySelectorAll('#pas .pas-akce button')].find((b) => b.textContent.includes('Diplom')).click());
     await page.waitForSelector('#pas .diplom-platno', { timeout: 30_000 });
+    // Motivy diplomu (J035): vesmírný motiv = tmavě modré pozadí.
+    const motivDiplomu = await page.evaluate(() => {
+      const barva = () => [...document.querySelector('#pas .diplom-platno').getContext('2d').getImageData(10, 10, 1, 1).data].slice(0, 3);
+      const pred = barva();
+      document.querySelector('#pas .diplom-motivy [data-motiv="vesmir"]').click();
+      return { pred, po: barva(), motivu: document.querySelectorAll('#pas .diplom-motivy button').length };
+    });
+    ocekavej(motivDiplomu.motivu === 4 && motivDiplomu.pred[0] > 200 && motivDiplomu.po[0] < 40 && motivDiplomu.po[2] > 40, `motivy diplomu (${JSON.stringify(motivDiplomu)})`);
     await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => b.textContent.includes('Zpět do pasu')).click());
     await page.evaluate(() => [...document.querySelectorAll('#pas .pas-akce button')].find((b) => b.textContent.includes('na glóbu')).click());
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('pas-objevene', 'visibility') === 'visible'), 'objevené státy jsou na glóbu vidět');

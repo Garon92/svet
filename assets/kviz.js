@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=371c2530';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=371c2530';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=371c2530';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=371c2530';
-import { souradniceText } from './styl.js?v=371c2530';
-import { oslava, zvuk } from './efekty.js?v=371c2530';
-import { SVATKY, datumSvatku } from './kultura.js?v=371c2530';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=371c2530';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=371c2530';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=c75e0507';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=c75e0507';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=c75e0507';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=c75e0507';
+import { souradniceText } from './styl.js?v=c75e0507';
+import { oslava, zvuk } from './efekty.js?v=c75e0507';
+import { SVATKY, datumSvatku } from './kultura.js?v=c75e0507';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=c75e0507';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=c75e0507';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -340,6 +340,8 @@ const PAUZA = 'globus-kviz-pauza';
 const zbyva = (n) => (n === 1 ? 'zbývá 1 pokus' : n >= 2 && n <= 4 ? `zbývají ${n} pokusy` : `zbývá ${n} pokusů`);
 // Čas kvízu (D070): „1:05“ – minuty a sekundy.
 const casKvizu = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+// Kvíz Hymny (D053): hymna hraje jen krátkou ukázku – na poznání stačí, celá se pustí tlačítkem.
+export const UKAZKA_HYMNY_S = 20;
 const otazek = (n) => (n === 1 ? '1 otázka' : n >= 2 && n <= 4 ? `${n} otázky` : `${n} otázek`);
 const cislo = new Intl.NumberFormat('cs-CZ');
 // Výzva pro kamaráda: nastavení a otázky zabalené do odkazu (base64url).
@@ -1359,8 +1361,19 @@ export class Kviz {
       if (tema === 'hymny') {
         const hy = this.cil.hymna || {};
         const zdroje = [hy.mp3 ? h('source', { src: hy.mp3, type: 'audio/mpeg' }) : null, hy.ogg ? h('source', { src: hy.ogg, type: 'audio/ogg' }) : null].filter(Boolean);
-        this.audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto', 'data-titulek': '🎵 Hraje hymna – poznáš které země?' }, ...zdroje);
-        const obal = h('div', { class: 'kviz-hymna-obal' }, this.audio);
+        const audio = h('audio', { class: 'kviz-hymna', controls: true, preload: 'auto', 'data-titulek': '🎵 Hraje hymna – poznáš které země?' }, ...zdroje);
+        this.audio = audio;
+        const obal = h('div', { class: 'kviz-hymna-obal' }, audio);
+        // Krátká ukázka: po 20 s se zastaví a nabídne „Pustit celou“ (nebo znovu od začátku).
+        let cela = false;
+        audio.addEventListener('timeupdate', () => {
+          if (cela || audio.currentTime < UKAZKA_HYMNY_S) return;
+          audio.pause();
+          if (obal.querySelector('.hymna-cela')) return;
+          obal.append(h('div', { class: 'info-tlacitka hymna-cela' },
+            h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { cela = true; obal.querySelector('.hymna-cela')?.remove(); audio.play().catch(() => {}); } }, '▶ Pustit hymnu celou'),
+            h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { obal.querySelector('.hymna-cela')?.remove(); audio.currentTime = 0; audio.play().catch(() => {}); } }, '↺ Znovu od začátku')));
+        });
         // Hymny jsou na Wikimedia Commons – bez internetu se nenačtou, tak to aspoň řekne.
         zdroje.at(-1)?.addEventListener('error', () => {
           if (!obal.querySelector('.zvuk-chyba')) obal.append(h('p', { class: 'poznamka zvuk-chyba' }, navigator.onLine ? '🔇 Hymnu se nepodařilo přehrát – zkus další otázku.' : '📴 Hymny potřebují internet – teď se nenačtou.'));

@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=371c2530';
-import { blokNalepek } from './nalepky.js?v=371c2530';
+import { h } from './dom.js?v=c75e0507';
+import { blokNalepek } from './nalepky.js?v=c75e0507';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -265,35 +265,47 @@ export class Pas {
   }
 
   // 40) Diplom cestovatele: obrázek k uložení nebo vytištění (jméno se nikam neukládá ani neposílá).
+  // Motivy (J035): zlatý, vesmírný, přírodní a mořský – barvy, rámeček a obrázky v rozích.
   diplom(el, zpet) {
+    const MOTIVY = {
+      zlaty: { nazev: '🏆 Zlatý', pozadi: '#fdf6e3', ram: '#c9971c', nadpis: '#7a4f00', text: '#3a3020', jmeno: '#1c3d6e', pata: '#5a4a2a', rohy: ['🌍', '🧭', '🗺️', '✈️'] },
+      vesmir: { nazev: '🚀 Vesmírný', pozadi: '#101a3c', ram: '#8fb3ff', nadpis: '#ffd76a', text: '#e6ecff', jmeno: '#ffffff', pata: '#b8c6ee', rohy: ['🚀', '🪐', '🌙', '⭐'] },
+      priroda: { nazev: '🌿 Přírodní', pozadi: '#eef8e6', ram: '#3f8f3a', nadpis: '#24602a', text: '#2a3a20', jmeno: '#1d5a34', pata: '#4a5a3a', rohy: ['🌳', '🦊', '🍄', '🦋'] },
+      more: { nazev: '🌊 Mořský', pozadi: '#e6f5fb', ram: '#1f7fb0', nadpis: '#0d4e78', text: '#1a3340', jmeno: '#0b5c8a', pata: '#3a5a6a', rohy: ['🐋', '🐠', '⚓', '🐚'] },
+    };
+    let motiv = 'zlaty';
     const s = this.souhrn();
     const ziskane = ODZNAKY.filter((o) => this.d.odznaky[o.id]);
     const platno = h('canvas', { class: 'diplom-platno', width: 1600, height: 1130, 'aria-label': 'Diplom cestovatele' });
     const jmeno = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 32, placeholder: 'Jméno (nepovinné)', 'aria-label': 'Jméno na diplomu' });
     const tvar = (n, a, b, c) => (n === 1 ? a : n >= 2 && n <= 4 ? b : c);
     const kresli = () => {
+      const m = MOTIVY[motiv];
       const g = platno.getContext('2d');
       const W = platno.width;
       const H = platno.height;
-      g.fillStyle = '#fdf6e3';
+      g.fillStyle = m.pozadi;
       g.fillRect(0, 0, W, H);
-      g.strokeStyle = '#c9971c';
+      g.strokeStyle = m.ram;
       g.lineWidth = 14;
       g.strokeRect(34, 34, W - 68, H - 68);
       g.lineWidth = 3;
       g.strokeRect(62, 62, W - 124, H - 124);
+      // Obrázky v rozích podle motivu.
+      g.font = '72px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
       g.textAlign = 'center';
-      g.fillStyle = '#7a4f00';
+      [[140, 170], [W - 140, 170], [140, H - 200], [W - 140, H - 200]].forEach(([x, y], i) => g.fillText(m.rohy[i], x, y));
+      g.fillStyle = m.nadpis;
       g.font = '700 92px system-ui, -apple-system, "Segoe UI", sans-serif';
       g.fillText('DIPLOM CESTOVATELE', W / 2, 220);
       g.font = '400 38px system-ui, -apple-system, "Segoe UI", sans-serif';
-      g.fillStyle = '#5a4a2a';
+      g.fillStyle = m.pata;
       g.fillText('Glóbus – atlas světa česky', W / 2, 285);
       g.font = '700 74px system-ui, -apple-system, "Segoe UI", sans-serif';
-      g.fillStyle = '#1c3d6e';
+      g.fillStyle = m.jmeno;
       g.fillText(jmeno.value.trim() || '🌍 Cestovatel', W / 2, 430);
       g.font = '400 42px system-ui, -apple-system, "Segoe UI", sans-serif';
-      g.fillStyle = '#3a3020';
+      g.fillStyle = m.text;
       g.fillText(`má v cestovatelském pasu razítka z ${s.staty} ${tvar(s.staty, 'státu', 'států', 'států')} světa a z ${s.kraje} ${tvar(s.kraje, 'kraje', 'krajů', 'krajů')} Česka.`, W / 2, 530);
       g.fillText(`Odznaků ve sbírce: ${ziskane.length} z ${ODZNAKY.length}`, W / 2, 590);
       g.font = '64px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -301,7 +313,7 @@ export class Pas {
       const krok = 84;
       ikony.forEach((ik, i) => g.fillText(ik, W / 2 - ((ikony.length - 1) * krok) / 2 + i * krok, 730));
       g.font = '400 34px system-ui, -apple-system, "Segoe UI", sans-serif';
-      g.fillStyle = '#5a4a2a';
+      g.fillStyle = m.pata;
       g.textAlign = 'left';
       g.fillText(new Date().toLocaleDateString('cs-CZ'), 140, H - 130);
       g.textAlign = 'right';
@@ -309,12 +321,21 @@ export class Pas {
     };
     const stav = h('p', { class: 'poznamka' });
     jmeno.addEventListener('input', kresli);
+    const volbaMotivu = h('div', { class: 'kviz-volby diplom-motivy', role: 'radiogroup', 'aria-label': 'Motiv diplomu' },
+      ...Object.entries(MOTIVY).map(([id, m]) => h('button', {
+        type: 'button', class: 'kviz-volba', role: 'radio', 'data-motiv': id, 'aria-checked': String(id === motiv),
+        onclick: (e) => {
+          motiv = id;
+          for (const b of volbaMotivu.children) b.setAttribute('aria-checked', String(b === e.currentTarget));
+          kresli();
+        },
+      }, m.nazev)));
     el.replaceChildren(
       h('div', { class: 'dialog-hlava' },
         h('div', {}, h('h2', {}, '🎓 Diplom cestovatele'), h('p', {}, 'Můžeš na něj napsat jméno – nikam se neukládá ani neposílá.')),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
       h('div', { class: 'pas-telo diplom' },
-        jmeno, platno,
+        jmeno, volbaMotivu, platno,
         h('div', { class: 'kviz-tlacitka' },
           h('button', {
             type: 'button', class: 'tlacitko-start', onclick: () => platno.toBlob((blob) => {
@@ -421,7 +442,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         ...radky,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=371c2530').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=c75e0507').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
