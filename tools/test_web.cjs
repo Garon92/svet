@@ -3749,8 +3749,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           return 'ok';
         }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
-        const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
-        ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje, `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
+        const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''),
+          soptila: /Kdy soptila/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
+        // Sopky mají i druhý údaj – kdy naposledy soptily (G042).
+        ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje && (sada !== 'sopky' || karta.soptila), `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
 

@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h } from './dom.js?v=33345c96';
-import { titulek } from './titulky.js?v=33345c96';
-import { SADY2 } from './sady2.js?v=33345c96';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=33345c96';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=33345c96';
+import { h } from './dom.js?v=3121700f';
+import { titulek } from './titulky.js?v=3121700f';
+import { SADY2 } from './sady2.js?v=3121700f';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=3121700f';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3121700f';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -232,7 +232,7 @@ class BodyVrstva {
   karta(i) {
     const b = this.d.body[i];
     if (!b) return;
-    const [nazev, bod, emoji, text, wiki, navic] = b;
+    const [nazev, bod, emoji, text, wiki, navic, navic2] = b;
     const foto = h('img', { class: 'info-foto', alt: nazev, hidden: true, onerror: (e) => { e.target.hidden = true; } });
     if (wiki && navigator.onLine) {
       this.api.souhrn?.(wiki).then((sh) => {
@@ -245,7 +245,10 @@ class BodyVrstva {
     const popis = h('p', { class: 'popis-mista' }, text, ' ', tlacitkoCti(() => popis, 'Přečíst'));
     const obsah = [popis];
     if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
-    if (SADY2[this.sada] && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic)));
+    // Sady s druhým údajem (sopky: kdy soptily) ho ukážou pod „Údaje“.
+    if (SADY2[this.sada] && navic) {
+      obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic), ...(navic2 && this.d.druhyUdaj ? [this.api.fakt(this.d.druhyUdaj, navic2)] : [])));
+    }
     if (this.sada === 'ohrozena' && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));
       obsah.push(h('p', { class: 'poznamka' }, `💚 ${this.d.pomoc}`));
