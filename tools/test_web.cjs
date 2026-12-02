@@ -3727,7 +3727,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await modul14('rodice-zaklad.js');
       const vyberPred = await page.evaluate(() => {
         window.__m.ulozZamek({});
-        localStorage.setItem('globus-odmena', JSON.stringify({ text: 'výlet do ZOO', pocet: 99 }));
+        localStorage.setItem('globus-odmena', JSON.stringify({ text: 'výlet do ZOO', pocet: 99, ikona: '🍦' }));
         localStorage.setItem('globus-cile', JSON.stringify({ staty: 5 }));
         localStorage.setItem('globus-kviz-chyby', JSON.stringify({ vlajky: { FRA: 2 } }));
         window.globus.kviz.chybyDb = { vlajky: { FRA: 2 } };
@@ -3743,6 +3743,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Pas: řádek s odměnou; Pro rodiče: cíle, doporučení a nejoblíbenější činnosti.
       await otevriPas14();
       await cekejNa(page, 'odměna v pasu', () => /výlet do ZOO/.test(document.querySelector('#pas .odmena-radek')?.textContent || ''));
+      const odmena = await page.evaluate(() => ({ ikona: document.querySelector('#pas .odmena-radek')?.textContent.startsWith('🍦'), pruh: document.querySelector('#pas .odmena-radek progress')?.max }));
+      ocekavej(odmena.ikona && odmena.pruh === 99, `odměna s obrázkem a ukazatelem (${JSON.stringify(odmena)})`);
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
       await cekejNa(page, 'Pro rodiče: cíle a doporučení', () => document.querySelector('#pas .cil-radek') && /Vlajky: 2× chyba/.test(document.querySelector('#pas').textContent), null, 15_000);
       const rodice = await page.evaluate(() => {

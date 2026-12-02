@@ -1,11 +1,11 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=8bc47b8d';
-import { mluv } from './hlas.js?v=8bc47b8d';
-import { oslava, zvuk } from './efekty.js?v=8bc47b8d';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=8bc47b8d';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=8bc47b8d';
+import { h } from './dom.js?v=7a2a72e0';
+import { mluv } from './hlas.js?v=7a2a72e0';
+import { oslava, zvuk } from './efekty.js?v=7a2a72e0';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=7a2a72e0';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=7a2a72e0';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -157,22 +157,36 @@ export function sekceCile() {
   return sekce;
 }
 const KLIC_ODMENA = 'globus-odmena';
+// Obrázek odměny (J016) – dítě v pasu vidí, na co šetří.
+const IKONY_ODMENY = ['🎁', '🍦', '🧸', '🎡', '🍕', '🚲', '🎬', '📚', '🏊', '🎮', '🐴', '🎨', '⚽', '🦁'];
 export function sekceOdmena(pocetOdznaku) {
   const o = cti(KLIC_ODMENA, {});
+  let ikona = IKONY_ODMENY.includes(o.ikona) ? o.ikona : '🎁';
   const text = h('input', { type: 'text', maxlength: 60, value: o.text || '', class: 'denik-poznamka', placeholder: 'Třeba: výlet do ZOO', 'aria-label': 'Odměna' });
   const pocet = h('input', { type: 'number', min: 1, max: 99, value: o.pocet || 10, class: 'tema-vyber', 'aria-label': 'Za kolik odznaků' });
-  const uloz = () => zapis(KLIC_ODMENA, text.value.trim() ? { text: text.value.trim(), pocet: Number(pocet.value) || 10 } : {});
+  const uloz = () => zapis(KLIC_ODMENA, text.value.trim() ? { text: text.value.trim(), pocet: Number(pocet.value) || 10, ikona } : {});
   text.addEventListener('change', uloz);
   pocet.addEventListener('change', uloz);
+  const ikony = h('div', { class: 'odmena-ikony', role: 'radiogroup', 'aria-label': 'Obrázek odměny' }, ...IKONY_ODMENY.map((x) => h('button', {
+    type: 'button', class: 'odmena-ikona', role: 'radio', 'aria-checked': String(x === ikona), 'aria-label': `Obrázek ${x}`,
+    onclick: (e) => {
+      ikona = x;
+      for (const b of ikony.children) b.setAttribute('aria-checked', String(b === e.currentTarget));
+      uloz();
+    },
+  }, x)));
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎁 Odměna za odznaky'),
-    h('div', { class: 'rodice-radek' }, text, h('span', {}, 'za'), pocet, h('span', {}, 'odznaků')),
+    h('div', { class: 'rodice-radek' }, text, h('span', {}, 'za'), pocet, h('span', {}, 'odznaků')), ikony,
     o.text ? h('p', { class: 'poznamka' }, `Teď má dítě ${pocetOdznaku} odznaků – ${pocetOdznaku >= o.pocet ? '🎉 odměna je splněná!' : `chybí ${o.pocet - pocetOdznaku}.`}`) : null);
 }
 /** Řádek do pasu: „🎁 Ještě 3 odznaky a bude: výlet do ZOO“. */
 export function radekOdmeny(pocetOdznaku) {
   const o = cti(KLIC_ODMENA, {});
   if (!o.text) return null;
-  return h('p', { class: 'odmena-radek' }, pocetOdznaku >= o.pocet ? `🎁 Hurá! Máš ${pocetOdznaku} odznaků – odměna: ${o.text}!` : `🎁 Ještě ${o.pocet - pocetOdznaku} ${o.pocet - pocetOdznaku === 1 ? 'odznak' : o.pocet - pocetOdznaku < 5 ? 'odznaky' : 'odznaků'} a bude: ${o.text}`);
+  const ik = IKONY_ODMENY.includes(o.ikona) ? o.ikona : '🎁';
+  const radek = h('p', { class: 'odmena-radek' }, pocetOdznaku >= o.pocet ? `${ik} Hurá! Máš ${pocetOdznaku} odznaků – odměna: ${o.text}!` : `${ik} Ještě ${o.pocet - pocetOdznaku} ${o.pocet - pocetOdznaku === 1 ? 'odznak' : o.pocet - pocetOdznaku < 5 ? 'odznaky' : 'odznaků'} a bude: ${o.text}`);
+  radek.append(h('progress', { class: 'odmena-pruh', max: o.pocet, value: Math.min(pocetOdznaku, o.pocet), 'aria-label': `Odznaky: ${Math.min(pocetOdznaku, o.pocet)} z ${o.pocet}` }));
+  return radek;
 }
 
 // ------------------------------------------------------------------ doporučení podle chyb a oblíbené činnosti
