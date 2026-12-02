@@ -4694,7 +4694,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         ['Přehrady a rybníky Česka', 'prehradyCesko', 'Přehrada nebo rybník', 'Přehrady a rybníky', 10], ['Zvířata Česka', 'zvirataCesko', 'Zvíře Česka', 'Zvířata Česka', 15],
         ['Slavné stavby světa', 'slavneStavby', 'Slavná stavba', 'Slavné stavby', 20], ['Muzea a vědecká centra pro děti', 'muzeaDeti', 'Muzeum pro děti', 'Muzea pro děti', 20],
         ['Panovníci Česka', 'panovnici', 'Dějiny Česka', 'Panovníci Česka', 14], ['Co se kde v Česku pěstuje', 'zemedelstvi', 'Zemědělství Česka', 'Co se kde pěstuje', 9],
-        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10]]) {
+        ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10],
+        ['Lázně Česka', 'lazne', 'Lázně', 'Lázně Česka', 20]]) {
         await objevuj18(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
