@@ -4031,6 +4031,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return /Francie/.test(d?.querySelector('h1')?.textContent || '') && /Paříž/.test(d?.querySelector('table')?.textContent || '') && d.querySelectorAll('.pole').length === 3;
       }, null, 15_000);
       await page.evaluate(() => { window.globus.posledniTiskReferatu.remove(); document.querySelector('#info .info-ovladani .zavrit')?.click(); });
+      // Víc odznaků najednou: jedno oznámení „Nové odznaky: …“.
+      await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
+      await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'
+        && /Nové odznaky: Testovací A, Testovací B/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
       // Deník cestovatele k tisku: políčka k vyplnění a rámečky na kreslení.
       await page.evaluate(() => window.globus.akce.tiskDeniku());
       await cekejNa(page, 'deník cestovatele k tisku', () => (window.globus.posledniTiskDeniku?.contentDocument?.querySelectorAll('.pole').length || 0) >= 6
