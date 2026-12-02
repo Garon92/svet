@@ -5631,6 +5631,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(retezce.karet >= 3 && /Začni tím/.test(retezce.rada) && /Hotovo!.*→.*každý jí toho/.test(retezce.hotovo) && retezce.sipek === retezce.karet - 1 && /^Řetězec 2 z 5/.test(retezce.dalsi),
         `kdo koho jí (${JSON.stringify(retezce)})`);
+      // Mezipaměť Wikipedie (A040): souhrn se uloží do IndexedDB – podruhé přijde i bez internetu a bez paměti stránky.
+      await page.route('**/api/rest_v1/page/summary/Testovac*A040', (r) => r.fulfill({ status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ title: 'Testovací článek A040', extract: 'Uloženo v zařízení.' }) }));
+      const wikiPrvni = await page.evaluate(() => window.globus.wikiSouhrn('Testovací článek A040').then((s) => s?.extract));
+      await page.unroute('**/api/rest_v1/page/summary/Testovac*A040');
+      await page.route('**/api/rest_v1/page/summary/**', (r) => r.abort());
+      const wikiDruhy = await page.evaluate(async () => {
+        await new Promise((ok) => setTimeout(ok, 400));
+        window.globus.zapomenSouhrny();
+        return window.globus.wikiSouhrn('Testovací článek A040').then((s) => s?.extract);
+      });
+      await page.unroute('**/api/rest_v1/page/summary/**');
+      ocekavej(wikiPrvni === 'Uloženo v zařízení.' && wikiDruhy === 'Uloženo v zařízení.', `souhrn z Wikipedie i bez internetu (${wikiPrvni} / ${wikiDruhy})`);
       // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
       const cisla = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
