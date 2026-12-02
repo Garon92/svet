@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=57bfd8b8';
+export const VERZE_DAT = '?v=80d8fb98';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 9.9, "data": 12.0, "pravek": 1.5, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -803,6 +803,15 @@ export function vytvorStyl() {
         'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto',
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
     },
+    // Hlavní město státu s otevřenou kartou (I002): vždy vidět – i když by ho jinak schovala vlajka nebo sousední hlavní
+    // město (Vídeň a Bratislava). Filtr nastavuje aplikace při výběru státu; běžný popisek toho města se zatím schová.
+    {
+      id: 'hlavni-vybrane', type: 'symbol', source: 'mesta', filter: ['all', ['==', ['get', 'typ'], 'hl'], ['==', ['get', 'id'], '']],
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-size': zoomSize(2, 12, 6, 14, 10, 16),
+        'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-allow-overlap': true,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.8 },
+    },
     // Vlajky států bez názvů (vrstva „Vlajky u států“, když jsou názvy států vypnuté – hádej, čí je vlajka).
     // S názvy se vlajka kreslí přímo v popisku státu (VLAJKY_V_NAZVECH). Obrázky dodá aplikace, až je mapa potřebuje.
     // Je nad hlavními městy – vlajky mají přednost a popisky měst se jim uhnou.
@@ -1147,7 +1156,7 @@ export const TEMA = [
     [`staty-popisky-${i + 1}`, 'text-color', '#ffffff', '#3b2f2a'],
     [`staty-popisky-${i + 1}`, 'text-halo-color', 'rgba(0,0,0,0.78)', 'rgba(255,255,255,0.85)'],
   ]),
-  ...['hlavni-popisky', 'hlavni2-popisky', 'cz-mesta-popisky', 'cz-mesta-popisky-male'].flatMap((l) => [
+  ...['hlavni-popisky', 'hlavni-vybrane', 'hlavni2-popisky', 'cz-mesta-popisky', 'cz-mesta-popisky-male'].flatMap((l) => [
     [l, 'text-color', '#ffffff', '#1f2937'],
     [l, 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
   ]),

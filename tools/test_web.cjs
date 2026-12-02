@@ -284,6 +284,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     await klikni(page, '#info .karta-zpet');
     await page.waitForFunction(() => /Francie/.test(document.querySelector('#info h2')?.textContent || ''), null, { timeout: 30_000 });
     ocekavej(!/\bnull\b/.test(await page.textContent('#info')), 'v kartě státu není text „null“');
+    // Hlavní město vybraného státu vždy vidět (I002): Paříž ve vlastní vrstvě, běžný popisek ji zatím vynechá.
+    await cekejNa(page, 'Paříž ve vrstvě vybraného hlavního města',
+      () => window.globus.map.queryRenderedFeatures({ layers: ['hlavni-vybrane'] }).some((f) => f.properties.name === 'Paříž'));
+    ocekavej(await page.evaluate(() => JSON.stringify(window.globus.map.getFilter('hlavni-popisky')).includes('"!=",["get","id"],"FRA"')),
+      'běžný popisek hlavních měst vynechá vybranou Paříž');
     // tlačítko × zůstane vidět i v posunuté dlouhé kartě
     await page.evaluate(() => { document.getElementById('info').scrollTop = 600; });
     ocekavej(await page.evaluate(() => {
