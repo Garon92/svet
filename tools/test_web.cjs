@@ -5531,7 +5531,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(narozeniny.pocet >= 20 && !narozeniny.neznamy.length && narozeniny.zavreno && /Narozeniny ve světě/.test(narozeniny.nadpis || ''), `narozeniny ve světě (${JSON.stringify(narozeniny)})`);
       // Tance světa a Tradiční oblečení (G067, G068): okno karet – všechny státy známé, 🌍 přeletí na stát a okno zavře.
-      for (const [akce, okno, data, aspon] of [['tanceSveta', 'tance-sveta', 'TANCE_SVETA', 20], ['obleceniSveta', 'obleceni-sveta', 'OBLECENI_SVETA', 20]]) {
+      for (const [akce, okno, data, aspon] of [['tanceSveta', 'tance-sveta', 'TANCE_SVETA', 20], ['obleceniSveta', 'obleceni-sveta', 'OBLECENI_SVETA', 20],
+        ['bydleniSveta', 'bydleni-sveta', 'BYDLENI_SVETA', 19]]) {
         const karty = await page.evaluate(async ([a, o, d]) => {
           const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
           const m = await import(`/assets/hrysveta.js?v=${v}`);
@@ -5547,6 +5548,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }, [akce, okno, data]);
         ocekavej(karty.pocet >= aspon && !karty.neznamy.length && karty.zavreno, `${okno} (${JSON.stringify(karty)})`);
       }
+      // Počítání do deseti (F072): 12 jazyků po deseti číslech, vlajky jazyků se načtou, přepnutí na japonštinu.
+      const cisla = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/cisla.js?v=${v}`);
+        window.globus.akce.cislaSveta();
+        for (let i = 0; i < 40 && !document.querySelector('dialog#cisla-sveta[open] .cisla-karta'); i += 1) await cekej(100);
+        const r = { jazyku: m.CISLA.length, spatne: m.CISLA.filter(([, , , c]) => c.length !== 10).map(([j]) => j), karet: document.querySelectorAll('#cisla-sveta .cisla-karta').length };
+        [...document.querySelectorAll('#cisla-sveta .cisla-jazyk')].find((b) => /japonština/.test(b.textContent))?.click();
+        r.japonsky = document.querySelector('#cisla-sveta .cisla-karta')?.textContent || '';
+        for (let i = 0; i < 40 && [...document.querySelectorAll('#cisla-sveta .cisla-jazyk img')].some((x) => !x.complete); i += 1) await cekej(100);
+        r.bezVlajky = [...document.querySelectorAll('#cisla-sveta .cisla-jazyk img')].filter((x) => !x.naturalWidth).map((x) => x.getAttribute('src'));
+        document.getElementById('cisla-sveta').close();
+        return r;
+      });
+      ocekavej(cisla.jazyku === 12 && !cisla.spatne.length && cisla.karet === 10 && /^1一čti: iči$/.test(cisla.japonsky) && !cisla.bezVlajky.length, `počítání do deseti (${JSON.stringify(cisla)})`);
       // Česko a svět v noci (H097, I013): podklad Noc se světly měst a hláška; zpátky přepne volba podkladu ve Vrstvách.
       const nocniPohled = await page.evaluate(() => {
         const puvodni = document.querySelector('input[name="podklad"]:checked')?.value;

@@ -203,6 +203,14 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .info-mapy p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
 .krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
+/* Počítání do deseti (F072) */
+.cisla-jazyk img.vlajka { height: 14px; width: auto; vertical-align: -2px; border-radius: 2px; }
+.cisla-jazyk[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
+.cisla-mriz { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 12px 0 6px; }
+.cisla-karta { display: grid; justify-items: center; gap: 2px; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; font: inherit; }
+.cisla-cislo { font-size: calc(26px * var(--pismo)); font-weight: 800; color: var(--zluta); }
+.cisla-karta strong { font-size: calc(20px * var(--pismo)); }
+.cisla-karta small { color: var(--text-tlumeny); min-height: 1.2em; }
 /* Slova z textu (C079) – pojmy ze slovníčku pod článkem, vysvětlení pod řádkem. */
 .pojmy-z-textu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .pojmy-nadpis { color: var(--text-tlumeny); font-size: calc(13px * var(--pismo)); }

@@ -1,7 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
-// A jak se slaví narozeniny (E066), tance (G067) a tradiční oblečení (G068) – vše ve stejném okně s kartami.
-import { h } from './dom.js?v=596b2117';
-import { tlacitkoCti } from './hlas.js?v=596b2117';
+// A jak se slaví narozeniny (E066), tance (G067), tradiční oblečení (G068) a bydlení (G025) – vše ve stejném okně s kartami.
+import { h } from './dom.js?v=f025cdd9';
+import { tlacitkoCti } from './hlas.js?v=f025cdd9';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [
@@ -109,7 +109,30 @@ export const OBLECENI_SVETA = [
   ['BTN', 'Gho', '🏔️', 'Muži v Bhútánu nosí kabát gho po kolena převázaný páskem. Ve škole a v úřadech je to povinné oblečení.'],
 ];
 
-// Okno s kartami ze světa (hry, narozeniny, tance, oblečení): polozky = [stát, název, ikona, text]; 🌍 přeletí na stát a okno zavře.
+// Jak se bydlí ve světě (G025) – [stát, druh domu, ikona, popis]
+export const BYDLENI_SVETA = [
+  ['CZE', 'Roubenka', '🏡', 'Dřevěná chalupa z kmenů položených na sebe. Spáry mezi trámy se vymazávaly hlínou a vápnem – proto má bílé pruhy.'],
+  ['MNG', 'Jurta', '⛺', 'Kulatý stan z dřevěné kostry a plsti. Kočovní pastevci ho rozeberou a na novém místě postaví za pár hodin.'],
+  ['CAN', 'Iglú', '🧊', 'Inuité stavěli z ledových kvádrů iglú jako úkryt na lovu. Uvnitř bývá o desítky stupňů tepleji než venku.'],
+  ['ISL', 'Drnové domy', '🌱', 'Na Islandu se dřív stavěly domy se střechou z drnů. Tráva na střeše dobře držela teplo.'],
+  ['THA', 'Domy na kůlech', '🛖', 'V jihovýchodní Asii stojí domy na vysokých kůlech – v období dešťů pod nimi teče voda a dovnitř se nedostanou zvířata.'],
+  ['MLI', 'Hliněné domy', '🧱', 'V Mali se staví z nepálených cihel z bláta a slámy. Po každém období dešťů se domy musí znovu omítnout blátem.'],
+  ['USA', 'Týpí', '🏕️', 'Kuželovitý stan indiánů z Velkých plání, potažený kůžemi bizonů. Kouř z ohně uniká otvorem nahoře.'],
+  ['ITA', 'Trulli', '🏠', 'Bílé kamenné domky s kuželovitou střechou z plochých kamenů v Alberobellu – skládaly se úplně bez malty.'],
+  ['TUR', 'Domy ve skalách', '🪨', 'V Kappadokii lidé vytesali byty, kostely i celá podzemní města do měkkých sopečných skal.'],
+  ['ZAF', 'Rondavel', '🛖', 'Kulatá chýše s kuželovitou doškovou střechou. Silné hliněné zdi drží v létě chlad a v zimě teplo.'],
+  ['NLD', 'Hausbóty', '🚢', 'V Amsterdamu žijí lidé i v lodích na kanálech. Hausbót má kuchyň i ložnici – a za oknem plavou kachny.'],
+  ['JPN', 'Japonský dům', '🎍', 'Posuvné stěny z papíru, podlaha z rohoží tatami a boty se nechávají u vchodu. Spí se na matracích futon.'],
+  ['KOR', 'Hanok', '♨️', 'Tradiční korejský dům s podlahovým topením ondol – kouř z kamen dřív proudil pod podlahou a vyhříval ji.'],
+  ['CHN', 'Dům kolem dvora', '🏯', 'Ve starém Pekingu stojí domy kolem čtvercového dvora (siheyuan). Dvůr uprostřed sdílí celá velká rodina.'],
+  ['MAR', 'Riad', '🌿', 'Dům se zahradou a fontánou uprostřed – venku je hlučná ulice, uvnitř stín a klid.'],
+  ['ARE', 'Mrakodrapy', '🏙️', 'V Dubaji stojí Burdž Chalífa – nejvyšší budova světa (828 m). Lidé tu bydlí i ve stém patře.'],
+  ['GRL', 'Barevné domy', '🎨', 'V Grónsku mají domy jasné barvy – červené, žluté, modré. Dřív barva prozrazovala, k čemu dům slouží: nemocnice byly žluté.'],
+  ['PER', 'Rákosové ostrovy', '🌾', 'Na jezeře Titicaca žije lid Uros na ostrovech postavených z rákosu. Z rákosu mají i domy a lodě.'],
+  ['IDN', 'Tongkonan', '⛵', 'Domy lidu Toradža na ostrově Sulawesi mají obrovské střechy prohnuté jako lodě.'],
+];
+
+// Okno s kartami ze světa (hry, narozeniny, tance, oblečení, bydlení): polozky = [stát, název, ikona, text]; 🌍 přeletí na stát a okno zavře.
 const dialogy = new Map();
 function otevriKartyStatu({ id, nadpis, popis, polozky, api, precist }) {
   let dialog = dialogy.get(id);
@@ -141,6 +164,9 @@ function otevriKartyStatu({ id, nadpis, popis, polozky, api, precist }) {
 /** api: { info: stav.info, ukazStat(id) } */
 export function otevriHrySveta(api) {
   return otevriKartyStatu({ id: 'hry-sveta', nadpis: '🪁 Hry dětí ve světě', popis: 'Na co si hrají děti v jiných zemích? Vyzkoušej to taky – venku nebo doma.', polozky: HRY_SVETA, api, precist: 'Přečíst pravidla' });
+}
+export function otevriBydleniSveta(api) {
+  return otevriKartyStatu({ id: 'bydleni-sveta', nadpis: '🏠 Jak se bydlí ve světě', popis: 'Jurta, iglú, dům na kůlech nebo hausbót – kde jak lidé bydlí a proč?', polozky: BYDLENI_SVETA, api, precist: 'Přečíst' });
 }
 export function otevriTanceSveta(api) {
   return otevriKartyStatu({ id: 'tance-sveta', nadpis: '💃 Tance světa', popis: 'Jak se tančí jinde? Polka je z Čech – a odkud je tango, haka nebo flamenco?', polozky: TANCE_SVETA, api, precist: 'Přečíst' });

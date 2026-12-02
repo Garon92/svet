@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=596b2117';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=596b2117';
+import { h } from './dom.js?v=f025cdd9';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f025cdd9';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -179,8 +179,10 @@ export const OBJEVUJ = [
       ['🎂', 'Narozeniny ve světě', 'Piňata v Mexiku, nudle dlouhého života v Číně, vlajka v okně v Dánsku – jak se slaví jinde?', 'narozeninySveta'],
       ['💃', 'Tance světa', 'Polka z Čech, tango z Argentiny, haka z Nového Zélandu, flamenco ze Španělska.', 'tanceSveta'],
       ['👘', 'Tradiční oblečení', 'Kimono, sárí, kilt, pončo nebo moravský kroj – co se kde nosí na svátky?', 'obleceniSveta'],
+      ['🏠', 'Jak se bydlí ve světě', 'Jurta, iglú, dům na kůlech, hausbót nebo roubenka – kde jak lidé bydlí?', 'bydleniSveta'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
       ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],
+      ['🔢', 'Počítání do deseti', 'Jedna, dva, tři anglicky, německy, japonsky i svahilsky – s výslovností a hlasem.', 'cislaSveta'],
       ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],
       ['🌍', 'Proč máme roční období?', 'Animace: Země obíhá Slunce s nakloněnou osou.', 'rocniObdobi'],
       ['🎯', 'Kvíz', 'Slepá mapa, vlajky, satelit, dinosauři, svátky…', 'kviz'],
