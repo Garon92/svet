@@ -4729,6 +4729,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { hodnota, lang, pocet: moznosti.length };
       });
       ocekavej(mjzHlas.hodnota === 'Francie' && mjzHlas.lang, `Město, jméno, zvíře hlasem a lang u angličtiny (${JSON.stringify(mjzHlas)})`);
+      // Pomalá akce (B065): po chvíli „⏳ Načítám…“, po dokončení hláška zmizí.
+      const nacitam = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const stav = () => (document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent);
+        window.globus.sNacitanim(new Promise((ok) => setTimeout(ok, 900)), 200);
+        const hned = stav();
+        await cekej(500);
+        const behem = stav();
+        await cekej(700);
+        return { hned, behem, po: stav() };
+      });
+      ocekavej(nacitam.hned !== '⏳ Načítám…' && nacitam.behem === '⏳ Načítám…' && nacitam.po === '', `hláška Načítám u pomalé akce (${JSON.stringify(nacitam)})`);
       // Každý rychlý kvíz má akci rychly_* (jinak by nešel spustit z Objevuj ani z novinek).
       const bezAkce = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
