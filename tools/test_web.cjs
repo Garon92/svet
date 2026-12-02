@@ -1131,6 +1131,22 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
     ocekavej(/Vyhrává|Remíza/.test(souboj.konec || '') && souboj.shrnuti && souboj.odveta && souboj.uklizeno, `souboj: konec se shrnutím, odvetou a úklid (${JSON.stringify(souboj)})`);
 
     krok('Souboj o mapu: výběr druhů otázek');
+    // Česko pro nejmenší (E003): předvolba „Pro malé“ nechá jen krajská města a otázky na mapě.
+    const malyCesko = await page.evaluate(() => {
+      const s = window.globus.souboj;
+      const predtim = s.nastaveni.druhy?.cesko ?? null;
+      Object.assign(s.nastaveni, { mapa: 'cesko' });
+      s.otevri();
+      const vyber = document.querySelector('#souboj .souboj-druhy-vyber');
+      vyber.open = true;
+      [...vyber.querySelectorAll('button')].find((b) => /Pro malé/.test(b.textContent))?.click();
+      const druhy = [...(s.nastaveni.druhy?.cesko || [])];
+      const souhrn = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
+      s.nastaveni.druhy.cesko = predtim;
+      s.zavri({ ulozit: false });
+      return { druhy: druhy.join(','), souhrn };
+    });
+    ocekavej(malyCesko.druhy === 'mesto,mapa', `souboj: Česko pro malé (${JSON.stringify(malyCesko)})`);
     const druhy = await page.evaluate(async () => {
       const s = window.globus.souboj;
       Object.assign(s.nastaveni, { mapa: 'evropa', hlavni: 'nahodne', mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] });
