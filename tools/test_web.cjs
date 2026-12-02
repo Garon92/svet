@@ -5128,6 +5128,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await cekejNa(page, 'karta NP Šumava', () => /Šumava/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
       const npZvirata = await page.evaluate(() => { const t = document.querySelector('#info .np-zvirata')?.textContent || ''; document.querySelector('#info .info-ovladani .zavrit')?.click(); return t; });
       ocekavej(/rys ostrovid/.test(npZvirata) && /tetřev/.test(npZvirata), `národní park: kdo tu žije (${npZvirata})`);
+      // Hrady podle fotky (D043): podle věku 40 / 80 / 150 nejznámějších hradů a zámků.
+      const hradyPodleVeku = await page.evaluate(async () => {
+        const k = window.globus.kviz;
+        const pred = localStorage.getItem('globus-vek');
+        const r = {};
+        for (const v of ['5-7', '8-10', '11+']) {
+          localStorage.setItem('globus-vek', v);
+          r[v] = (await k.polozkyTematu('cz_hrady')).length;
+        }
+        if (pred == null) localStorage.removeItem('globus-vek'); else localStorage.setItem('globus-vek', pred);
+        return r;
+      });
+      ocekavej(hradyPodleVeku['5-7'] === 40 && hradyPodleVeku['8-10'] === 80 && hradyPodleVeku['11+'] === 150, `hrady podle fotky podle věku (${JSON.stringify(hradyPodleVeku)})`);
       // Fotka hledaného místa po odpovědi (D089): kvíz hlavních měst – náhled z Wikipedie (tady podvržený) pod vysvětlením.
       await page.route('**/api/rest_v1/page/summary/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({ title: 'Test', extract: 'Test.', thumbnail: { source: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2230%22/%3E' } }) }));

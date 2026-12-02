@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=493825b4';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=493825b4';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=493825b4';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=493825b4';
-import { souradniceText } from './styl.js?v=493825b4';
-import { oslava, zvuk } from './efekty.js?v=493825b4';
-import { SVATKY, datumSvatku } from './kultura.js?v=493825b4';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=493825b4';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=493825b4';
+import { h, popisekFotky, souborCommons } from './dom.js?v=33345c96';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=33345c96';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=33345c96';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=33345c96';
+import { souradniceText } from './styl.js?v=33345c96';
+import { oslava, zvuk } from './efekty.js?v=33345c96';
+import { SVATKY, datumSvatku } from './kultura.js?v=33345c96';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=33345c96';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=33345c96';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -639,7 +639,8 @@ export class Kviz {
 
   // ------------------------------------------------------------ položky kvízu
   async polozkyTematu(tema) {
-    if (this.cache[tema]) return this.cache[tema];
+    const klicCache = `${tema}|${this.api.vek?.() || ''}`;
+    if (this.cache[klicCache]) return this.cache[klicCache];
     const info = this.api.info();
     const stat = Object.entries(info).filter(([, s]) => s.stat);
     let out = [];
@@ -819,9 +820,11 @@ export class Kviz {
         id: x.id, klic: `s:${x.id}`, name: x.n.replace(/\u2005/g, ' '), cary: x.cary,
       }));
     } else if (tema === 'cz_hrady') {
-      // Nejznámější hrady a zámky (podle počtu článků na Wikipedii), každý s fotkou.
+      // Nejznámější hrady a zámky (podle počtu článků na Wikipedii), každý s fotkou – nejmenším 40 nejznámějších,
+      // běžně 80, od 11 let 150 (D043, H059).
       const d = await this.api.data('hrady.json');
-      out = d.features.slice(0, 80).map((f) => {
+      const vekHrace = this.api.vek?.();
+      out = d.features.slice(0, vekHrace === '5-7' ? 40 : vekHrace === '11+' ? 150 : 80).map((f) => {
         const pp = f.properties;
         return {
           id: pp.hid, klic: `h:${pp.q}`, name: pp.n[0].toUpperCase() + pp.n.slice(1), bod: f.geometry.coordinates, kraj: pp.krajNazev, typ: pp.typ,
@@ -901,7 +904,7 @@ export class Kviz {
         }));
       }
     }
-    this.cache[tema] = out;
+    this.cache[klicCache] = out;
     return out;
   }
 
