@@ -6090,7 +6090,9 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         'obloha', 'vecer', 'cestaSvetlem', 'velikosti', 'vesmirKviz', 'lideVesmir', 'slunce', 'mesic', 'mars', 'planety', 'iss', 'vesmirnyKalendar', 'astronauti', 'letadla',
         'zemetreseni', 'pocasi', 'vitr', 'radar', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'hledacka',
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
-        'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci']);
+        'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci',
+        // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
+        'dinoExpedice', 'zare']);
       const dlazdice = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const { OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);
