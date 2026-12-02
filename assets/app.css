@@ -204,6 +204,7 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
 .krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
 .objevuj-predskolak { text-align: center; margin: 18px 0 8px; }
+.vyprava-rozhled { text-align: center; margin: 4px 0; }
 /* Kdo koho jí? (F080) */
 .retezce-karty { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
 .retezce-karta { display: grid; justify-items: center; gap: 4px; min-width: 110px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-svetly); color: var(--text); font: inherit; cursor: pointer; }

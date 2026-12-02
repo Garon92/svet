@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=cd00430c';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=cd00430c';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=764db694';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=764db694';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -776,6 +776,7 @@ export class Vypravy {
 
   zavri() {
     const byla = this.otevrena;
+    this.rozhled = (this.rozhled || 0) + 1;
     this.drzObrazovku(false);
     this.vratVrstvyKroku?.();
     this.vratVrstvyKroku = null;
@@ -903,6 +904,7 @@ export class Vypravy {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: this.krok === 0, onclick: () => this.zpet() }, '◀ Zpět'),
         umiCesky() ? this.tlacitkoPrehrat : null,
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? this.konec() : this.dalsi()) }, posledni ? 'Dokončit ✓' : 'Další ▶')),
+      h('div', { class: 'vyprava-rozhled' }, h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-rozhledni', onclick: () => this.rozhledniSe(k) }, '🔭 Rozhlédni se kolem')),
       h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-zpet', onclick: () => this.seznam() }, '← Jiná výprava'));
 
     // Režim „Čti mi nahlas“: krok se přečte sám (při přehrávání ho čte přehrávání).
@@ -911,6 +913,7 @@ export class Vypravy {
     this.vratVrstvyKroku?.();
     this.vratVrstvyKroku = k.vrstvy ? this.api.zapniVrstvy(k.vrstvy) : null;
     const zoom = this.api.zoomProSirku ? this.api.zoomProSirku(k.zoom, k.bod[1]) : k.zoom;
+    this.rozhled = (this.rozhled || 0) + 1; // otáčení z „Rozhlédni se“ na předchozí zastávce skončí
     this.map.flyTo({ center: k.bod, zoom, pitch: k.pitch ?? 0, bearing: k.bearing ?? 0, offset: this.api.posun(), duration: 4200 }); // při „omezeném pohybu“ v systému skočí rovnou
     Promise.resolve(this.api.navstivBod?.(k.bod)).then((id) => this.pridejVedelJsi(id, textKroku));
     this.znacka = new maplibregl.Marker({ element: h('div', { class: 'kviz-pulz-obal', 'aria-hidden': 'true' }, h('div', { class: 'kviz-pulz' })) })
@@ -968,6 +971,26 @@ export class Vypravy {
     this.ukazKrok();
   }
 
+  // Rozhlédni se (F046): glóbus se na zastávce nakloní a za 10 s se otočí dokola, pak se vrátí do pohledu zastávky.
+  // Při omezeném pohybu (nastavení systému) jen nakloní.
+  rozhledniSe(k) {
+    const m = this.map;
+    const zacatek = m.getBearing();
+    const generace = (this.rozhled = (this.rozhled || 0) + 1);
+    m.easeTo({ pitch: 58, duration: 1200 });
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    let t0 = null;
+    const krok = (t) => {
+      if (this.rozhled !== generace) return;
+      t0 ??= t;
+      const p = Math.min(1, (t - t0) / 10_000);
+      m.setBearing(zacatek + 360 * p);
+      if (p < 1) requestAnimationFrame(krok);
+      else m.easeTo({ pitch: k.pitch ?? 0, bearing: k.bearing ?? 0, duration: 1200 });
+    };
+    setTimeout(() => { if (this.rozhled === generace) requestAnimationFrame(krok); }, 1300);
+  }
+
   zpet() {
     if (!this.vyprava || this.krok === 0) return;
     ztlum();
@@ -990,8 +1013,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=cd00430c'), import('./denik.js?v=cd00430c').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=cd00430c').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=764db694'), import('./denik.js?v=764db694').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=764db694').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));

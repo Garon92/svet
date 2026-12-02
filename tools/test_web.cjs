@@ -400,6 +400,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       v.poZpet = vp.krok;
       prejed(-140);
       v.poDalsi = vp.krok;
+      // Rozhlédni se (F046): glóbus se na zastávce nakloní (a otáčí dokola).
+      document.querySelector('#vyprava .vyprava-rozhledni')?.click();
+      await cekej(1600);
+      v.naklon = Math.round(window.globus.map.getPitch());
       vp.zavri();
       await cekej(300);
       vp.otevri();
@@ -414,6 +418,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return v;
     });
     ocekavej(pokracovani.poZpet === 1 && pokracovani.poDalsi === 2, `výprava: listování prstem (${JSON.stringify(pokracovani)})`);
+    ocekavej(pokracovani.naklon > 40, `výprava: Rozhlédni se nakloní glóbus (${pokracovani.naklon})`);
     ocekavej(pokracovani.mapky >= 20 && pokracovani.minut && /zastávka 3 z/.test(pokracovani.nabidka) && pokracovani.krok === 2,
       `výpravy: mapka, délka a Pokračovat (${JSON.stringify(pokracovani)})`);
     await cekejNaKlid(page);
