@@ -4685,6 +4685,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await cekejNa(page, 'pozdrav s jazykem v kartě', () => !!document.querySelector('#info:not([hidden]) .pozdrav-text[lang^="fr"]'), null, 15_000);
       ocekavej(await page.evaluate(() => document.documentElement.lang === 'cs' && [...document.querySelectorAll('#info .pozdrav-text')].every((x) => x.lang)), 'jazyk stránky a cizích slov');
+      // Zásuvka v kartě: ve Francii jako u nás, ve Spojeném království britská s redukcí.
+      ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test(document.querySelector('#info .fakta')?.textContent || '')), 'zásuvka v kartě Francie');
       // Hymna v kartě: jméno a autoři (Česko – Kde domov můj, Škroup a Tyl).
       await page.evaluate(() => window.globus.ukazStat('CZE'));
       await cekejNa(page, 'autoři hymny v kartě', () => /Škroup/.test(document.querySelector('#info:not([hidden]) .hymna-autor')?.textContent || '')
