@@ -3942,6 +3942,19 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
       };
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+      // Kontrast textu (A089, C025): běžný i tlumený text na plném panelu má aspoň 4,5 : 1 – v tmavém i světlém režimu.
+      const kontrasty = await page.evaluate(() => {
+        const rgb = (c) => { const t = document.createElement('div'); t.style.color = c; document.body.append(t); const v = getComputedStyle(t).color.match(/\d+(\.\d+)?/g).map(Number); t.remove(); return v; };
+        const lum = ([r, g, b]) => { const f = (x) => { const c = x / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const pomer = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return Math.round(((x + 0.05) / (y + 0.05)) * 10) / 10; };
+        const zmer = () => { const cs = getComputedStyle(document.body); const v = (k) => cs.getPropertyValue(k).trim(); return { text: pomer(v('--text'), v('--panel-plny')), tlumeny: pomer(v('--text-tlumeny'), v('--panel-plny')) }; };
+        const tmave = zmer();
+        document.body.classList.add('p-svetle');
+        const svetle = zmer();
+        document.body.classList.remove('p-svetle');
+        return { tmave, svetle };
+      });
+      ocekavej(Math.min(kontrasty.tmave.text, kontrasty.tmave.tlumeny, kontrasty.svetle.text, kontrasty.svetle.tlumeny) >= 4.5, `kontrast textu na panelech (${JSON.stringify(kontrasty)})`);
       const VOLBY = ['Vysoký kontrast', 'Lepší čitelnost', 'Velká tlačítka', 'Světlé panely'];
       const sirkaHranic = () => page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('hranice', 'line-width')));
       const sirkaPred = await sirkaHranic();
