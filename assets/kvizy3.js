@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=6d9d6bac';
-import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6d9d6bac';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6d9d6bac';
-import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=6d9d6bac';
-import { oslava, zvuk } from './efekty.js?v=6d9d6bac';
+import { h } from './dom.js?v=e5f71052';
+import { ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e5f71052';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e5f71052';
+import { NEZAVISLOST, STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=e5f71052';
+import { oslava, zvuk } from './efekty.js?v=e5f71052';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -288,7 +288,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=6d9d6bac').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=e5f71052').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -429,6 +429,7 @@ export const RYCHLE_KVIZY = {
   pouste: ['🏜️ Pouště a pralesy', (d) => otazkyPouste(d.info)],
   objevitele: ['🧭 Objevitelé', () => otazkyObjevitele()],
   zajimavosti: ['🤔 Pravda, nebo lež? Zajímavosti', () => otazkyZajimavosti()],
+  rekyStaty: ['🌊 Kudy teče řeka?', (d) => otazkyRekyStaty(d.info)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -994,6 +995,38 @@ const ZAJIMAVA_TVRZENI = [
 ];
 export function otazkyZajimavosti(n = 10) {
   return zamichej(ZAJIMAVA_TVRZENI).slice(0, n).map(([q, pravda, vysvetleni]) => ({ q: `🤔 ${q}`, a: pravda ? '✅ Pravda' : '❌ Lež', moznosti: ['✅ Pravda', '❌ Lež'], vysvetleni }));
+}
+
+// ------------------------------------------------------------------ Kudy teče řeka? (D017): státy, kterými řeka protéká
+const REKY_STATY = [
+  ['Dunaj', ['DEU', 'AUT', 'SVK', 'HUN', 'HRV', 'SRB', 'ROU', 'BGR', 'MDA', 'UKR']],
+  ['Rýn', ['CHE', 'LIE', 'AUT', 'DEU', 'FRA', 'NLD']],
+  ['Labe', ['CZE', 'DEU']], ['Odra', ['CZE', 'POL', 'DEU']], ['Visla', ['POL']], ['Volha', ['RUS']],
+  ['Seina', ['FRA']], ['Temže', ['GBR']], ['Pád', ['ITA']], ['Tajo', ['ESP', 'PRT']],
+  ['Nil', ['EGY', 'SDN', 'SDS', 'UGA', 'ETH']], ['Kongo', ['COD', 'COG']], ['Niger', ['GIN', 'MLI', 'NER', 'BEN', 'NGA']],
+  ['Zambezi', ['ZMB', 'AGO', 'NAM', 'BWA', 'ZWE', 'MOZ']], ['Amazonka', ['PER', 'COL', 'BRA']], ['Mississippi', ['USA']],
+  ['Jang-c’-ťiang', ['CHN']], ['Ganga', ['IND', 'BGD']], ['Mekong', ['CHN', 'MMR', 'LAO', 'THA', 'KHM', 'VNM']], ['Indus', ['CHN', 'IND', 'PAK']],
+];
+export function otazkyRekyStaty(info, n = 10) {
+  const vse = [...new Set(REKY_STATY.flatMap(([, s]) => s))].filter((id) => info[id]);
+  const otazky = [];
+  for (const [reka, staty] of zamichej(REKY_STATY)) {
+    if (otazky.length >= n) break;
+    const platne = staty.filter((id) => info[id]);
+    // Stát se stejným jménem jako řeka (Niger, Kongo) by odpověď prozradil.
+    const kandidati = platne.filter((id) => info[id].name !== reka);
+    if (!kandidati.length) continue;
+    const spravne = zamichej(kandidati)[0];
+    // Špatné možnosti ze stejného světadílu, kterými ta řeka neteče.
+    const jine = zamichej(vse.filter((id) => !staty.includes(id) && info[id].kont === info[spravne].kont)).slice(0, 3);
+    if (jine.length < 3) continue;
+    otazky.push({
+      q: `🌊 Kterým z těchto států protéká ${reka}?`, a: info[spravne].name, stat: info[spravne],
+      moznosti: zamichej([spravne, ...jine]).map((id) => info[id].name),
+      vysvetleni: platne.length > 1 ? `${reka} teče přes ${platne.length} ${platne.length >= 5 ? 'států' : 'státy'}: ${platne.map((id) => info[id].name).join(', ')}.` : `${reka} teče jen státem ${info[spravne].name}.`,
+    });
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
