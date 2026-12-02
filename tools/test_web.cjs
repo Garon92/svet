@@ -4091,6 +4091,10 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return r;
       });
       ocekavej(sane.je && sane.pryc && sane.advent, `sáně se soby (${JSON.stringify(sane)})`);
+      // Malý stát v kartě proti Praze (Vatikán) a síla zemětřesení po dětsku.
+      await page.evaluate(() => window.globus.ukazStat('VAT'));
+      await cekejNa(page, 'Vatikán proti Praze', () => /menší než Praha/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 20_000);
+      await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
       // Tajné odznaky: dokud nejsou, ukazují se jako ❓; „ahoj“ do hledání jeden udělí.
       const tajne = await page.evaluate(async () => {
         const p = window.globus.pas;
