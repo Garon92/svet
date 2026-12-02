@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=5b53bd27';
-import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=5b53bd27';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=5b53bd27';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=5b53bd27';
-import { souradniceText } from './styl.js?v=5b53bd27';
-import { oslava, zvuk } from './efekty.js?v=5b53bd27';
-import { SVATKY, datumSvatku } from './kultura.js?v=5b53bd27';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=5b53bd27';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=5b53bd27';
+import { h } from './dom.js?v=4365d5b6';
+import { castiPrvku, ctiNahlas, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4365d5b6';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4365d5b6';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4365d5b6';
+import { souradniceText } from './styl.js?v=4365d5b6';
+import { oslava, zvuk } from './efekty.js?v=4365d5b6';
+import { SVATKY, datumSvatku } from './kultura.js?v=4365d5b6';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4365d5b6';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4365d5b6';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -413,6 +413,15 @@ export class Kviz {
     this.api = api;
     this.map = api.map;
     this.panel = document.getElementById('kviz');
+    // Přepnutí aplikace nebo zamčení iPadu (E082, B096): časovače kvízu se pozastaví – čas běží dál, až se dítě vrátí.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.pauzaOd = performance.now(); return; }
+      if (!this.pauzaOd) return;
+      const pauza = performance.now() - this.pauzaOd;
+      this.pauzaOd = null;
+      if (this.konecCasu) this.konecCasu += pauza;
+      if (this.konecOtazky) this.konecOtazky += pauza;
+    });
     this.otevreny = false; // panel kvízu je vidět
     this.hraje = false; // probíhá kolo – kliknutí do mapy patří kvízu
     this.nastaveni = nacti('globus-kviz', { tema: 'staty', rezim: 'najdi', oblast: '01_Evropa', uroven: 'lehci', vyber: 'vse', predcitat: false, hraci: '1', jmena: [] });
@@ -915,9 +924,10 @@ export class Kviz {
     if (this.nastaveni.odpocet !== 'ano' || this.rezim !== 'poznej' || !this.volby || this.casovka) return;
     const pruh = h('div', { class: 'kviz-odpocet', role: 'progressbar', 'aria-label': 'Zbývající čas' }, h('span', {}));
     this.volby.before(pruh);
-    const konec = performance.now() + 15_000;
+    this.konecOtazky = performance.now() + 15_000;
     this.casovacOtazky = setInterval(() => {
-      const zbyva = Math.max(0, konec - performance.now());
+      if (document.hidden) return;
+      const zbyva = Math.max(0, this.konecOtazky - performance.now());
       pruh.firstChild.style.width = `${(zbyva / 15_000) * 100}%`;
       if (zbyva > 0 && !this.vyreseno) return;
       clearInterval(this.casovacOtazky);
@@ -927,6 +937,7 @@ export class Kviz {
 
   // ------------------------------------------------------------ rychlé prsty (minuta)
   tikni() {
+    if (document.hidden) return;
     const zbyva = Math.max(0, Math.ceil((this.konecCasu - performance.now()) / 1000));
     if (this.casEl) this.casEl.textContent = `⏱ ${zbyva} s`;
     if (zbyva > 0 || !this.hraje) return;
