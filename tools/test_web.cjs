@@ -5115,6 +5115,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(partneri.pocet >= 5 && /^Plzeň má \d+ partnerských měst v \d+ zemích/.test(partneri.text) && rezno.druh === 'Partnerské město' && rezno.stat,
         `partnerská města (${JSON.stringify({ ...partneri, ...rezno })})`);
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
+      // Národní parky (H020): karta Šumavy řekne, kdo tam žije (rys, tetřev).
+      await page.evaluate(() => window.globus.ukazMisto({ name: 'Národní park Šumava', typ: 'np', wiki: 'Národní park Šumava' }, [13.6, 48.95]));
+      await cekejNa(page, 'karta NP Šumava', () => /Šumava/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
+      const npZvirata = await page.evaluate(() => { const t = document.querySelector('#info .np-zvirata')?.textContent || ''; document.querySelector('#info .info-ovladani .zavrit')?.click(); return t; });
+      ocekavej(/rys ostrovid/.test(npZvirata) && /tetřev/.test(npZvirata), `národní park: kdo tu žije (${npZvirata})`);
       // Fotka hledaného místa po odpovědi (D089): kvíz hlavních měst – náhled z Wikipedie (tady podvržený) pod vysvětlením.
       await page.route('**/api/rest_v1/page/summary/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({ title: 'Test', extract: 'Test.', thumbnail: { source: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2230%22/%3E' } }) }));

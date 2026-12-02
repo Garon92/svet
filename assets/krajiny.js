@@ -1,7 +1,7 @@
 // Co žije v přírodních krajinách (F079): typická zvířata a rostliny ke kartě krajiny (bid jako v data/biomy.json)
 // a k rychlému kvízu „Kdo žije v jaké krajině?“. Položka [ikona, název, 1] = jednoznačná, smí do kvízu: nežije ani
 // neroste v krajinách, které kvíz nabízí jako špatné možnosti (VZDALENE podle skupiny).
-import { h } from './dom.js?v=ed43fbbc';
+import { h } from './dom.js?v=e9f6bf22';
 
 export const ZIVOT_KRAJIN = {
   1: {
