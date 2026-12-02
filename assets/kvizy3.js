@@ -2,11 +2,11 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=3ea978df';
-import { mluv, sHlasem } from './hlas.js?v=3ea978df';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=3ea978df';
-import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=3ea978df';
-import { oslava, zvuk } from './efekty.js?v=3ea978df';
+import { h } from './dom.js?v=b4d77041';
+import { mluv, sHlasem } from './hlas.js?v=b4d77041';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b4d77041';
+import { STARA_JMENA, VYZNAM_JMEN } from './jmena-statu.js?v=b4d77041';
+import { oslava, zvuk } from './efekty.js?v=b4d77041';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -281,7 +281,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=3ea978df').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=b4d77041').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -411,6 +411,7 @@ export const RYCHLE_KVIZY = {
   slavniCesi: ['🎓 Slavní Češi', (d) => otazkySlavniCesi(d.osobnosti)],
   jmena: ['🏷️ Jak se dřív jmenovaly?', (d) => otazkyStaraJmena(d.info)],
   vyznam: ['🔤 Co znamená jméno státu?', (d) => otazkyVyznamJmen(d.info)],
+  ceskaMista: ['🥨 Čím je známé české město?', () => otazkyCeskaMista()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -684,6 +685,39 @@ export function otazkyVyznamJmen(info, n = 10) {
   return zamichej(vse).slice(0, n).map(([id, [kratke, proc]]) => ({
     q: `🔤 Co znamená jméno státu ${info[id].name}?`, a: kratke, stat: info[id], vysvetleni: proc,
     moznosti: zamichej([kratke, ...zamichej(kratce.filter((x) => x !== kratke)).slice(0, 3)]),
+  }));
+}
+
+// ------------------------------------------------------------------ Čím je známé české město? (D044): jídla, výroba, tradice
+// [místo, čím je známé (otázka), vysvětlení]
+const CESKA_MISTA = [
+  ['Pardubice', 'perníkem', 'Pardubický perník se peče už přes 400 let – a v Pardubicích je i Muzeum perníku.'],
+  ['Olomouc', 'tvarůžky', 'Olomoucké tvarůžky jsou voňavý sýr – vyrábějí se v Lošticích nedaleko Olomouce.'],
+  ['Karlovy Vary', 'lázeňskými oplatkami', 'Karlovarské oplatky se jedí k léčivé vodě z horkých pramenů.'],
+  ['Hořice', 'trubičkami', 'Hořické trubičky jsou sladké trubičky plněné šlehačkou nebo krémem.'],
+  ['Štramberk', 'sladkými „ušima“', 'Štramberské uši připomínají pověst o Tatarech, kterým prý lidé uřezali uši.'],
+  ['Znojmo', 'okurkami', 'Znojemské okurky se tu pěstují a nakládají už od 16. století.'],
+  ['Třeboň', 'kapry a rybníky', 'Kolem Třeboně jsou stovky rybníků – největší z nich je Rožmberk.'],
+  ['Žatec', 'chmelem', 'Žatecký chmel je slavný po celém světě. Ve městě je i chmelový maják.'],
+  ['Domažlice', 'chodskými koláči', 'Domažlice jsou centrum Chodska – kraje chodských koláčů a dud.'],
+  ['Vlčnov', 'Jízdou králů', 'Jízda králů ve Vlčnově je jarní slavnost na koních – je zapsaná v UNESCO.'],
+  ['Luhačovice', 'Vincentkou', 'Vincentka je slaná minerální voda z luhačovických lázní.'],
+  ['Mariánské Lázně', 'Zpívající fontánou', 'Zpívající fontána v lázeňské kolonádě „tančí“ podle hudby.'],
+  ['Kutná Hora', 'stříbrem', 'V Kutné Hoře se kdysi těžilo stříbro a razily stříbrné groše.'],
+  ['Jablonec nad Nisou', 'bižuterií z korálků', 'Jablonecké skleněné korálky a šperky se vozí do celého světa.'],
+  ['Zlín', 'botami', 'Tomáš Baťa udělal ze Zlína město bot – boty odsud se prodávaly po celém světě.'],
+  ['Mladá Boleslav', 'auty Škoda', 'V Mladé Boleslavi se vyrábějí auta Škoda – je tu i muzeum aut.'],
+  ['Kopřivnice', 'auty Tatra', 'Tatra z Kopřivnice vyrábí nákladní auta, která vyhrávají i rallye Dakar.'],
+  ['Pelhřimov', 'rekordy', 'Pelhřimov je město rekordů – je tu Muzeum rekordů a kuriozit.'],
+  ['Strakonice', 'dudami', 'Ve Strakonicích se koná mezinárodní dudácký festival a vyrábějí se tu dudy.'],
+  ['Ostrava', 'uhlím a hutěmi', 'V Ostravě se těžilo černé uhlí. Dolní Vítkovice jsou dnes muzeum a místo pro koncerty.'],
+  ['Kroměříž', 'zámeckými zahradami', 'Kroměřížské zahrady a zámek jsou zapsané v UNESCO.'],
+];
+export function otazkyCeskaMista(n = 10) {
+  const mista = CESKA_MISTA.map((x) => x[0]);
+  return zamichej(CESKA_MISTA).slice(0, n).map(([misto, cim, proc]) => ({
+    q: `🥨 Které české město je známé ${cim}?`, a: misto, vysvetleni: proc,
+    moznosti: zamichej([misto, ...zamichej(mista.filter((x) => x !== misto)).slice(0, 3)]),
   }));
 }
 
