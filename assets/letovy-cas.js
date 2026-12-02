@@ -1,7 +1,7 @@
 // Kalkulačka letu přes časová pásma: „Když odletíme z Prahy v 10:00, kolik bude hodin v Tokiu, až přistaneme?“
 // Doba letu se odhadne podle vzdálenosti (850 km/h + půl hodiny na vzlet a přistání).
-import { h } from './dom.js?v=e53c4609';
-import { ctiSam } from './hlas.js?v=e53c4609';
+import { h } from './dom.js?v=cc127bb4';
+import { ctiSam } from './hlas.js?v=cc127bb4';
 
 export const MESTA_CASU = [
   ['Praha', 50.08, 14.42, 'Europe/Prague'], ['Londýn', 51.51, -0.13, 'Europe/London'], ['Lisabon', 38.72, -9.14, 'Europe/Lisbon'],

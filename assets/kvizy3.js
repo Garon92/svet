@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=e53c4609';
-import { mluv, sHlasem } from './hlas.js?v=e53c4609';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e53c4609';
-import { oslava, zvuk } from './efekty.js?v=e53c4609';
+import { h } from './dom.js?v=cc127bb4';
+import { mluv, sHlasem } from './hlas.js?v=cc127bb4';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=cc127bb4';
+import { oslava, zvuk } from './efekty.js?v=cc127bb4';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -381,6 +381,7 @@ export const RYCHLE_KVIZY = {
   spz: ['🚗 Značky aut v krajích', () => otazkySpz()],
   horyPohori: ['⛰️ Ve kterém pohoří je…?', () => otazkyHoryPohori()],
   podobneVlajky: ['🏳️ Rozlišuj podobné vlajky', (d) => otazkyPodobneVlajky(d.info)],
+  teplo: ['🌡️ Kde je tepleji?', (d) => otazkyTeplo(d.info, d.podnebi)],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -520,6 +521,35 @@ export function otazkyPodobneVlajky(info, n = 10) {
       obrazek: h('img', { class: 'vlajka podobna-vlajka', src: `data/vlajky/${info[ano].iso2}.png`, alt: 'Vlajka' }),
     };
   });
+}
+
+// ------------------------------------------------------------------ Kde je tepleji? (D033) – podnebí hlavních měst
+// Dvě hlavní města: kde je v lednu / v červenci tepleji (rozdíl aspoň 5 °C) a kde víc naprší za rok (aspoň o 40 %).
+const stupne = (t) => `${String(Math.round(t)).replace('-', '−')} °C`;
+export function otazkyTeplo(info, podnebi, n = 9) {
+  const mesta = (podnebi || []).filter((m) => info[m.s]?.stat && info[m.s].mesta?.[0] === m.n && m.t?.length === 12 && m.p?.length === 12);
+  if (mesta.length < 10) return [];
+  const jm = (m) => (m.n === info[m.s].name ? m.n : `${m.n} (${info[m.s].name})`);
+  const rok = (m) => m.p.reduce((x, y) => x + y, 0);
+  const out = [];
+  for (let pokus = 0; out.length < n && pokus < 300; pokus += 1) {
+    const [a, b] = zamichej(mesta).slice(0, 2);
+    const druh = out.length % 3;
+    if (druh < 2) {
+      const [i, kdy] = druh === 0 ? [0, 'v lednu'] : [6, 'v červenci'];
+      if (Math.abs(a.t[i] - b.t[i]) < 5) continue;
+      const tepleji = a.t[i] > b.t[i] ? a : b;
+      out.push({ q: `🌡️ Kde je ${kdy} tepleji?`, a: jm(tepleji), moznosti: zamichej([jm(a), jm(b)]),
+        vysvetleni: `${kdy === 'v lednu' ? 'V lednu' : 'V červenci'} je průměrně ${jm(a)} ${stupne(a.t[i])}, ${jm(b)} ${stupne(b.t[i])}.` });
+    } else {
+      const [sa, sb] = [rok(a), rok(b)];
+      if (Math.max(sa, sb) < Math.min(sa, sb) * 1.4) continue;
+      const vic = sa > sb ? a : b;
+      out.push({ q: '🌧️ Kde za rok víc naprší?', a: jm(vic), moznosti: zamichej([jm(a), jm(b)]),
+        vysvetleni: `Za rok naprší ${jm(a)} asi ${cislo.format(Math.round(sa / 10) * 10)} mm, ${jm(b)} asi ${cislo.format(Math.round(sb / 10) * 10)} mm.` });
+    }
+  }
+  return out;
 }
 
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */

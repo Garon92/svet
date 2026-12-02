@@ -1,7 +1,7 @@
 // Počítání do deseti a „děkuji“ v jazyce státu – s výslovností psanou česky. Když má zařízení hlas toho jazyka,
 // jde si to i poslechnout. Ukáže se v kartě státu (podle prvního úředního jazyka).
-import { h } from './dom.js?v=e53c4609';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=e53c4609';
+import { h } from './dom.js?v=cc127bb4';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=cc127bb4';
 
 // jazyk: [kód hlasu, [1–10], děkuji, [výslovnost 1–10] | null, výslovnost děkuji | null]
 export const POCITANI = {
