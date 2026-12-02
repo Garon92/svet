@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=3680b01a';
-import { mluv, sHlasem } from './hlas.js?v=3680b01a';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=3680b01a';
-import { oslava, zvuk } from './efekty.js?v=3680b01a';
+import { h } from './dom.js?v=6407e197';
+import { mluv, sHlasem } from './hlas.js?v=6407e197';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6407e197';
+import { oslava, zvuk } from './efekty.js?v=6407e197';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -32,7 +32,7 @@ function obrazovka(nadpis, ...obsah) {
 }
 
 /**
- * Obecný kvíz s možnostmi. otazky: [{ q, a, moznosti, stat?, obrazek? (prvek – třeba obrys), vysvetleni? }]
+ * Obecný kvíz s možnostmi. otazky: [{ q, a, moznosti, stat?, obrazek? (prvek – třeba obrys), vysvetleni?, presne?, jazyk? (možnosti v cizím jazyce, třeba 'en-GB') }]
  * api: { onOdpoved?(ok), onKonec?(body, z) }
  */
 export function hrajSadu(nazev, otazky, api = {}) {
@@ -53,7 +53,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
     // o.presne: na velikosti písmen záleží (pravopis) – ani režim VELKÁ PÍSMENA je nemění.
     const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}` }, ...o.moznosti.map((m) => sHlasem(h('button', {
-      type: 'button', class: 'kviz-moznost', onclick: (e) => {
+      type: 'button', class: 'kviz-moznost', lang: o.jazyk ? o.jazyk.split('-')[0] : null, onclick: (e) => {
         const ok = m === o.a;
         if (ok) body += 1;
         zvuk(ok ? 'ok' : 'chyba');
@@ -64,7 +64,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
         i += 1;
         setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
       },
-    }, m), String(m))));
+    }, m), o.jazyk ? { text: String(m), jazyk: o.jazyk } : String(m))));
     obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length} · ★ ${body}`), o.stat ? vlajka(o.stat) : null,
       o.obrazek ? h('div', { class: 'kvizy3-obrazek' }, o.obrazek) : null,
       h('p', { class: 'kvizy3-otazka' }, o.q), moznosti, zprava);
@@ -376,6 +376,7 @@ export const RYCHLE_KVIZY = {
   rekyMest: ['🌊 Která řeka teče městem?', (d) => otazkyRekyMest(d.cesko)],
   pravopis: ['✍️ Velká písmena v názvech', () => otazkyPravopis()],
   pridavna: ['🧀 Francouzský, nebo italský?', () => otazkyPridavna()],
+  anglicky: ['🇬🇧 Barvy a zvířata anglicky', () => otazkyAnglicky()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -420,6 +421,31 @@ export function otazkyPridavna(n = 10) {
     const jine = zamichej(PRIDAVNA.filter(([s]) => s !== stat)).slice(0, 3).map(([, p]) => p);
     return { q: `${vec[0].toUpperCase()}${vec.slice(1)} ${stat} je…`, a: `${pridavne} ${vec}`, moznosti: zamichej([pridavne, ...jine]).map((p) => `${p} ${vec}`),
       vysvetleni: `Přídavná jména od států se píšou malým písmenem: ${pridavne}.` };
+  });
+}
+
+// ------------------------------------------------------------------ angličtina: barvy a zvířata (F070, F071)
+const ANGLICKY = [
+  ['🟥', 'červená', 'red'], ['🟦', 'modrá', 'blue'], ['🟩', 'zelená', 'green'], ['🟨', 'žlutá', 'yellow'], ['⬜', 'bílá', 'white'],
+  ['⬛', 'černá', 'black'], ['🟧', 'oranžová', 'orange'], ['🟪', 'fialová', 'purple'], ['🟫', 'hnědá', 'brown'],
+  ['🐶', 'pes', 'dog'], ['🐱', 'kočka', 'cat'], ['🦁', 'lev', 'lion'], ['🐘', 'slon', 'elephant'], ['🦒', 'žirafa', 'giraffe'],
+  ['🐵', 'opice', 'monkey'], ['🐻', 'medvěd', 'bear'], ['🐯', 'tygr', 'tiger'], ['🐍', 'had', 'snake'], ['🐟', 'ryba', 'fish'],
+  ['🐦', 'pták', 'bird'], ['🐴', 'kůň', 'horse'], ['🐮', 'kráva', 'cow'], ['🐷', 'prase', 'pig'], ['🐑', 'ovce', 'sheep'],
+  ['🐭', 'myš', 'mouse'], ['🐸', 'žába', 'frog'], ['🐳', 'velryba', 'whale'], ['🦈', 'žralok', 'shark'], ['🐧', 'tučňák', 'penguin'],
+  ['🦘', 'klokan', 'kangaroo'], ['🐺', 'vlk', 'wolf'], ['🦊', 'liška', 'fox'], ['🦉', 'sova', 'owl'], ['🦅', 'orel', 'eagle'],
+  ['🐊', 'krokodýl', 'crocodile'], ['🐫', 'velbloud', 'camel'], ['🐰', 'králík', 'rabbit'], ['🐢', 'želva', 'turtle'],
+];
+export function otazkyAnglicky(n = 10) {
+  const barvy = ANGLICKY.filter(([, , en]) => ['red', 'blue', 'green', 'yellow', 'white', 'black', 'orange', 'purple', 'brown'].includes(en));
+  const zvirata = ANGLICKY.filter((x) => !barvy.includes(x));
+  // Asi třetina otázek na barvy (jako na vlajkách), zbytek zvířata; špatné možnosti ze stejné skupiny.
+  const vyber = zamichej([...zamichej(barvy).slice(0, 3), ...zamichej(zvirata).slice(0, n - 3)]);
+  return vyber.map(([ikona, cesky, en]) => {
+    const skupina = barvy.some((x) => x[2] === en) ? barvy : zvirata;
+    return {
+      q: `${ikona} Jak se anglicky řekne „${cesky}“?`, a: en, jazyk: 'en-GB',
+      moznosti: zamichej([en, ...zamichej(skupina.filter((x) => x[2] !== en)).slice(0, 3).map((x) => x[2])]),
+    };
   });
 }
 
