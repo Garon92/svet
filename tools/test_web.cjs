@@ -4249,6 +4249,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           if (!/\?$/.test(q)) chyby.push(`hádanka bez otazníku: ${q}`);
         }
         for (const [, b] of zabava.SNIMKY) bod(b, 'satelitní snímek dne');
+        if (zabava.SNIMKY.length < 30 || zabava.SNIMKY.some((x) => !x[3] || x[3].length < 20)) chyby.push(`satelitní snímky: ${zabava.SNIMKY.length}, bez popisu ${zabava.SNIMKY.filter((x) => !x[3]).length}`);
         for (const b of zabava.POKLADY) bod(b, 'poklad');
         if (zabava.POKLADY.length !== zabava.NAPOVEDY_POKLADU.length) chyby.push('poklady a nápovědy nesedí');
         for (const [id] of zabava3.OMALOVANKY) if (!info[id]?.iso2) chyby.push(`omalovánka: ${id}`);

@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=5d7d9c8e';
-import { mluv } from './hlas.js?v=5d7d9c8e';
-import { oslava, zvuk } from './efekty.js?v=5d7d9c8e';
+import { h } from './dom.js?v=6759182b';
+import { mluv } from './hlas.js?v=6759182b';
+import { oslava, zvuk } from './efekty.js?v=6759182b';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -216,11 +216,36 @@ export function otevriKubu(api = {}) {
 
 // ------------------------------------------------------------------ satelitní snímek dne
 export const SNIMKY = [
-  ['Delta Nilu', [31, 30.9], 7], ['Grand Canyon', [-112.1, 36.1], 9.5], ['Velký bariérový útes', [146.8, -18.3], 8], ['Palmové ostrovy v Dubaji', [55.14, 25.12], 12],
-  ['Oko Sahary (Richatova struktura)', [-11.4, 21.13], 9.5], ['Fjordy Norska', [6.8, 61.2], 8.5], ['Sopka Fudži', [138.73, 35.36], 11], ['Kráter Meteor', [-111.02, 35.03], 13],
-  ['Amazonka u Manausu', [-60, -3.15], 9.5], ['Ledovec Perito Moreno', [-73.05, -50.48], 11], ['Mrtvé moře', [35.5, 31.5], 9], ['Bahamy – mělké moře', [-77.8, 24.3], 7.5],
-  ['Lake Natron – růžové jezero', [36.03, -2.4], 9.5], ['Himálaj u Everestu', [86.93, 27.99], 10], ['Okavango', [22.9, -19.3], 8], ['Holandské poldry', [5.6, 52.6], 9.5],
-  ['Kanárské ostrovy', [-15.6, 28.3], 7.5], ['Praha z vesmíru', [14.42, 50.08], 11], ['Benátky', [12.33, 45.44], 12.5], ['Uluru', [131.04, -25.34], 12],
+  ['Delta Nilu', [31, 30.9], 7, 'Nil se před mořem rozvětví do tvaru vějíře – zelená pole uprostřed pouště.'],
+  ['Grand Canyon', [-112.1, 36.1], 9.5, 'Řeka Colorado tu za miliony let vyhloubila kaňon hluboký přes kilometr a půl.'],
+  ['Velký bariérový útes', [146.8, -18.3], 8, 'Největší korálový útes na světě – je vidět i z vesmíru.'],
+  ['Palmové ostrovy v Dubaji', [55.14, 25.12], 12, 'Umělé ostrovy ve tvaru palmy nasypané z písku z mořského dna.'],
+  ['Oko Sahary (Richatova struktura)', [-11.4, 21.13], 9.5, 'Kruhy o průměru asi 40 km – vznikly, když déšť a vítr obrušovaly vrstvy hornin.'],
+  ['Fjordy Norska', [6.8, 61.2], 8.5, 'Hluboké mořské zátoky, které v době ledové vyhloubily ledovce.'],
+  ['Sopka Fudži', [138.73, 35.36], 11, 'Nejvyšší hora Japonska (3 776 m) – kužel sopky se sněhem na vrcholu.'],
+  ['Kráter Meteor', [-111.02, 35.03], 13, 'Kráter široký přes kilometr – asi před 50 000 lety sem dopadl železný meteorit.'],
+  ['Amazonka u Manausu', [-60, -3.15], 9.5, 'Tmavá řeka Rio Negro a světlá Amazonka tečou vedle sebe a dlouho se nesmíchají.'],
+  ['Ledovec Perito Moreno', [-73.05, -50.48], 11, 'Obří ledovec v Patagonii – s rachotem se z něj do jezera odlamují kusy ledu.'],
+  ['Mrtvé moře', [35.5, 31.5], 9, 'Nejníž položené jezero na souši – voda je tak slaná, že člověka sama nadnáší.'],
+  ['Bahamy – mělké moře', [-77.8, 24.3], 7.5, 'Tyrkysové mělčiny nad písečným dnem – místy je moře hluboké jen pár metrů.'],
+  ['Lake Natron – růžové jezero', [36.03, -2.4], 9.5, 'Slané jezero, které do červena barví drobné řasy. Hnízdí tu plameňáci.'],
+  ['Himálaj u Everestu', [86.93, 27.99], 10, 'Nejvyšší hory světa – uprostřed Mount Everest (8 849 m).'],
+  ['Okavango', [22.9, -19.3], 8, 'Řeka, která nedoteče do moře – rozlije se do obří delty v poušti Kalahari.'],
+  ['Holandské poldry', [5.6, 52.6], 9.5, 'Pole na vysušeném mořském dně – leží pod hladinou moře a chrání je hráze.'],
+  ['Kanárské ostrovy', [-15.6, 28.3], 7.5, 'Sopečné ostrovy u Afriky – na Tenerife je sopka Teide.'],
+  ['Praha z vesmíru', [14.42, 50.08], 11, 'Vltava se kroutí městem – najdeš Pražský hrad a ostrovy na řece?'],
+  ['Benátky', [12.33, 45.44], 12.5, 'Město na víc než stovce ostrovů v laguně – místo ulic jsou tu kanály.'],
+  ['Uluru', [131.04, -25.34], 12, 'Obří červená skála uprostřed Austrálie, posvátná pro tamní domorodé obyvatele.'],
+  ['Pyramidy v Gíze', [31.134, 29.979], 15, 'Tři velké pyramidy staré přes 4 500 let – shora vypadají jako trojúhelníky v poušti.'],
+  ['Manhattan v New Yorku', [-73.97, 40.78], 12.5, 'Ostrov plný mrakodrapů – uprostřed je zelený obdélník Central Parku.'],
+  ['Mont-Saint-Michel', [-1.511, 48.636], 14, 'Klášter na skalním ostrůvku ve Francii – při přílivu ho obklopí moře.'],
+  ['Sundarbany – delta Gangy', [89.2, 21.9], 8.5, 'Největší mangrovový les na světě. Žijí v něm tygři.'],
+  ['Kráter Ngorongoro', [35.587, -3.173], 11, 'Obří kráter vyhaslé sopky v Tanzanii – uvnitř žijí sloni, lvi i nosorožci.'],
+  ['Grand Prismatic Spring', [-110.838, 44.525], 15, 'Horký pramen v Yellowstonu v barvách duhy – barvy dělají drobné bakterie.'],
+  ['Bora Bora', [-151.74, -16.5], 12, 'Sopečný ostrov obklopený tyrkysovou lagunou a korálovým útesem.'],
+  ['Salar de Uyuni', [-67.5, -20.13], 9, 'Největší solná pláň na světě v Bolívii – bílá jako sníh.'],
+  ['Velká čínská zeď', [116.57, 40.43], 15, 'Zeď se u Pekingu vine po hřebenech hor.'],
+  ['Etna', [14.993, 37.751], 11, 'Nejvyšší činná sopka Evropy na Sicílii.'],
 ];
 export const snimekDne = (d = new Date()) => SNIMKY[denCislo(d) % SNIMKY.length];
 
