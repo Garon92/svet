@@ -3860,6 +3860,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(/Praha → Tokio/.test(let1.tokio) && /Přílet/.test(let1.tokio) && /Los Angeles/.test(let1.la), `let přes časová pásma (${let1.tokio.slice(0, 80)})`);
 
+      // Kam o víkendu (H037): domov v Brně, předpověď podvržená (celý týden prší) – první skupina tipů je pod střechu.
+      const dnyTydne = await page.evaluate(() => [...Array(9)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() + i - 1);
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }));
+      const jePredpoved = (u) => u.hostname === 'api.open-meteo.com' && u.searchParams.has('daily');
+      await page.route(jePredpoved, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ daily: { time: dnyTydne, weather_code: dnyTydne.map(() => 61), temperature_2m_max: dnyTydne.map(() => 7.6), precipitation_probability_max: dnyTydne.map(() => 85) } }) }));
+      const vikend = await page.evaluate(async () => {
+        const d = window.globus.denik;
+        d.pridej({ n: 'Test – víkend', bod: [16.6, 49.2], druh: 'domov' });
+        const id = d.mista.find((m) => m.n === 'Test – víkend').id;
+        await window.globus.akce.kamOVikendu();
+        const o = document.getElementById('kam-o-vikendu');
+        const r = { dnu: o.querySelectorAll('.vikend-den').length, den: o.querySelector('.vikend-den')?.textContent || '', nadpisy: [...o.querySelectorAll('.vikend-skupina h3')].map((x) => x.textContent),
+          tipu: o.querySelectorAll('.vikend-tip').length, prvni: o.querySelector('.vikend-tip')?.textContent || '', sada: o.querySelector('.vikend-tip')?.dataset.sada };
+        o.querySelector('.vikend-tip').click();
+        r.zavreno = !o.open;
+        d.smaz(id);
+        return r;
+      });
+      await page.unroute(jePredpoved);
+      await page.evaluate(() => { for (const b of document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')) if (/Muzea pro děti|Jeskyně a rozhledny|Rozhledny Česka|ZOO/i.test(b.getAttribute('aria-label'))) b.click(); });
+      ocekavej(vikend.dnu >= 1 && /prší/.test(vikend.den) && /pršet/.test(vikend.nadpisy[0] || '') && vikend.tipu === 6 && /\d km/.test(vikend.prvni)
+        && ['muzeaDeti', 'vylety'].includes(vikend.sada) && vikend.zavreno, `kam o víkendu (${JSON.stringify(vikend).slice(0, 400)})`);
       // Karta státu: od domova a východ a západ Slunce.
       const domovId = await page.evaluate(() => { window.globus.denik.pridej({ n: 'Test – domov', bod: [16.6, 49.2], druh: 'domov' }); return window.globus.denik.mista.find((m) => m.n === 'Test – domov').id; });
       await page.evaluate(() => window.globus.ukazStat('FRA'));
