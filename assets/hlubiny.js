@@ -2,8 +2,8 @@
 // Hloubky podle Wikipedie: pásma 200 / 1 000 / 4 000 / 6 000 m, Challengerova prohlubeň 10 935 m (měření 2021),
 // vrak Titaniku 3 800 m, tučňák císařský 535 m, vorvaň 2 250 m, vorvaňovec zobatý 2 992 m, chobotnice Dumbo 1 000–7 000 m,
 // ryby z čeledi Liparidae přes 8 300 m, kožatka velká až 2,7 m, krakatice obrovská s chapadly až 10 m.
-import { h } from './dom.js?v=ae3ef14f';
-import { tlacitkoCti } from './hlas.js?v=ae3ef14f';
+import { h } from './dom.js?v=e9a396b2';
+import { tlacitkoCti } from './hlas.js?v=e9a396b2';
 
 export const PASMA_MORE = [
   {

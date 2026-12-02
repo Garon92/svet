@@ -202,6 +202,19 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .info-mapy { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cara); }
 .info-mapy p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Otázka na tabuli (J095) – velké písmo, ať je otázka vidět i ze zadní lavice. */
+#kvizy3.tabule { width: min(1100px, 96vw); }
+.tabule .tabule-otazka { font-size: calc(34px * var(--pismo)); font-weight: 700; line-height: 1.25; margin: 6px 0 14px; }
+.tabule-moznosti { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.tabule-moznosti li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; background: var(--panel-svetly); border: 2px solid var(--cara); font-size: calc(26px * var(--pismo)); }
+.tabule-pismeno { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--akcent); color: #04121f; font-weight: 800; font-size: 0.8em; }
+.tabule-moznosti.odhaleno li:not(.ok) { opacity: 0.45; }
+.tabule-moznosti li.ok { border-color: var(--zelena); background: rgba(95, 212, 138, 0.2); }
+.tabule-cas { font-size: calc(30px * var(--pismo)); font-weight: 800; color: var(--zluta); text-align: center; margin: 10px 0 0; min-height: 1.2em; }
+.tabule-vysvetleni { font-size: calc(20px * var(--pismo)); }
+.tabule-popisek { margin: 12px 0 4px; font-weight: 700; }
+.tabule-temata { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.tabule-odpocet[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
 /* Losování státu pro referát (J096) – velká vlajka a jméno, aby byly vidět i na tabuli. */
 .losovani-svetadil[aria-checked="true"] { background: var(--akcent); border-color: var(--akcent); color: #04121f; font-weight: 700; }
 .losovani-vysledek { display: grid; justify-items: center; gap: 6px; min-height: 150px; padding: 10px 0; text-align: center; }

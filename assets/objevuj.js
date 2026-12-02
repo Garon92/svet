@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ae3ef14f';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ae3ef14f';
+import { h } from './dom.js?v=e9a396b2';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e9a396b2';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -170,6 +170,7 @@ export const OBJEVUJ = [
       ['📜', 'Časová osa dějin Česka', 'Na tisk: od Sámovy říše přes Karla IV. a Husa po rok 1989 a vstup do Evropské unie.', 'tiskOsyCeska'],
       ['🗺️', 'Mapa Evropy s názvy k tisku', 'Mapa států Evropy s názvy – nebo slepá mapa či pracovní list s čísly, jak si vybereš.', 'tiskEvropy'],
       ['🎲', 'Vylosuj stát na referát', 'Losování ve třídě i doma – třeba jen z Evropy nebo Afriky. Hned vytiskneš list na referát.', 'losovaniReferat'],
+      ['📺', 'Otázka na tabuli', 'Pro třídu: velká otázka s odpočtem, odpověď se ukáže až potom. Mezerníkem dál.', 'otazkaNaTabuli'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
       ['🪁', 'Hry dětí ve světě', 'Na co si hrají děti jinde – kabaddi, kendama, piňata. Zkus to taky!', 'hrySveta'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],

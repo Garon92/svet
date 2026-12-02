@@ -2,13 +2,13 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=ae3ef14f';
-import { POZDRAVY } from './pozdravy.js?v=ae3ef14f';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=ae3ef14f';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=ae3ef14f';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=ae3ef14f';
-import { oslava, zvuk } from './efekty.js?v=ae3ef14f';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=ae3ef14f';
+import { h } from './dom.js?v=e9a396b2';
+import { POZDRAVY } from './pozdravy.js?v=e9a396b2';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e9a396b2';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e9a396b2';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=e9a396b2';
+import { oslava, zvuk } from './efekty.js?v=e9a396b2';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=e9a396b2';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -26,6 +26,7 @@ function obrazovka(nadpis, ...obsah) {
     okno.addEventListener('click', (e) => { if (e.target === okno) okno.close(); });
     document.body.append(okno);
   }
+  okno.classList.remove('tabule');
   okno.replaceChildren(
     h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: 'kvizy3-nadpis' }, nadpis)),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
@@ -123,7 +124,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=ae3ef14f').then((m) => {
+        import('./skola.js?v=e9a396b2').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -435,7 +436,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=ae3ef14f').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=e9a396b2').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -1779,6 +1780,91 @@ export function otevriRychlyKviz(klic, d, api = {}) {
     hrajSadu(nazev, otazky, { onOdpoved: api.onOdpoved, onKonec: konec, znovu: spust, doporuc, zkus: (k) => api.spustJiny?.(k) });
   };
   spust();
+}
+
+// ------------------------------------------------------------------ otázka na tabuli (J095, J023, J094)
+// Pro třídu u interaktivní tabule nebo projektoru: velká otázka s možnostmi A–D a odpočtem. Odpověď se ukáže až po
+// odpočtu nebo na klepnutí, takže odpovídá třída nahlas – učitel vyvolává sám, žádná jména žáků se nikam nezapisují.
+// Mezerník nebo Enter: ukázat odpověď → další otázka (tabule s klávesnicí nebo prezentérem).
+const TEMATA_TABULE = ['svetadily', 'meny', 'hory', 'sousede', 'pravdaLez', 'vicNezCesko', 'more', 'symboly', 'pouste', 'rekyStaty',
+  'objevitele', 'drive', 'pozdravy', 'polokoule', 'obyvatele', 'krajTvar', 'horyCeska', 'rekyMest'];
+const ODPOCTY = [[10, '10 s'], [20, '20 s'], [30, '30 s'], [0, 'Bez odpočtu']];
+let odpocetTabule = 20;
+let klavesyTabule = null;
+/** Výběr tématu a odpočtu. api.hraj(klic, sekund) načte data kvízu a spustí hrajTabuli. */
+export function otevriTabuli(api = {}) {
+  ++generace;
+  const odpocty = h('div', { class: 'stitky tabule-odpocty', role: 'radiogroup', 'aria-label': 'Odpočet' }, ...ODPOCTY.map(([s, text]) => h('button', {
+    type: 'button', class: 'stitek tabule-odpocet', role: 'radio', 'aria-checked': String(s === odpocetTabule), 'data-sekund': String(s),
+    onclick: (e) => { odpocetTabule = s; for (const b of odpocty.children) b.setAttribute('aria-checked', String(b === e.currentTarget)); },
+  }, text)));
+  obrazovka('📺 Otázka na tabuli',
+    h('p', {}, 'Velká otázka pro celou třídu. Odpověď se ukáže po odpočtu nebo na klepnutí – na klávesnici mezerníkem.'),
+    h('p', { class: 'tabule-popisek' }, '⏱️ Odpočet'), odpocty,
+    h('p', { class: 'tabule-popisek' }, '📚 Téma'),
+    h('div', { class: 'tabule-temata' }, ...TEMATA_TABULE.map((k) => h('button', {
+      type: 'button', class: 'tlacitko-sekundarni tabule-tema', 'data-klic': k, onclick: () => api.hraj?.(k, odpocetTabule),
+    }, RYCHLE_KVIZY[k][0]))));
+}
+/** Otázky na tabuli z generátoru rychlého kvízu; sekund = odpočet (0 = bez něj). api: { znovu(), vyber() } */
+export function hrajTabuli(klic, otazky, sekund, api = {}) {
+  const g = ++generace;
+  const nazev = `📺 ${RYCHLE_KVIZY[klic]?.[0] || 'Otázka na tabuli'}`;
+  let i = 0;
+  let akce = null; // co udělá tlačítko a mezerník: ukázat odpověď, nebo další otázku
+  let casovac = null;
+  const konec = () => {
+    akce = null;
+    const znovu = h('button', { type: 'button', class: 'tlacitko-start tabule-znovu', onclick: () => api.znovu?.() }, '↺ Nové otázky');
+    obrazovka(nazev, h('p', { class: 'kvizy3-vysledek' }, '🎉'), h('p', {}, `To bylo ${otazky.length} otázek. Jak to šlo třídě?`),
+      h('div', { class: 'kviz-tlacitka' }, znovu, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => api.vyber?.() }, '📚 Jiné téma')));
+    znovu.focus({ preventScroll: true });
+  };
+  const ukaz = () => {
+    clearInterval(casovac);
+    if (g !== generace) return;
+    if (i >= otazky.length) { konec(); return; }
+    const o = otazky[i];
+    const moznosti = h('ol', { class: 'tabule-moznosti' }, ...o.moznosti.map((m, mi) => h('li', { 'data-moznost': String(m) },
+      h('span', { class: 'tabule-pismeno', 'aria-hidden': 'true' }, 'ABCDEF'[mi] || String(mi + 1)), String(m))));
+    const cas = h('p', { class: 'tabule-cas' });
+    const vysvetleni = h('p', { class: 'tabule-vysvetleni', 'aria-live': 'polite' });
+    const tlacitko = h('button', { type: 'button', class: 'tlacitko-start tabule-dal', onclick: () => akce?.() }, '👀 Ukázat odpověď');
+    const odhal = () => {
+      clearInterval(casovac);
+      for (const li of moznosti.children) li.classList.toggle('ok', li.dataset.moznost === String(o.a));
+      moznosti.classList.add('odhaleno');
+      cas.textContent = '';
+      vysvetleni.textContent = `✅ ${o.a}${o.vysvetleni ? ` – ${o.vysvetleni}` : ''}`;
+      tlacitko.textContent = i + 1 >= otazky.length ? 'Konec ▶' : 'Další otázka ▶';
+      akce = () => { i += 1; ukaz(); };
+    };
+    akce = odhal;
+    obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length}`), o.stat ? vlajka(o.stat) : null,
+      o.obrazek ? h('div', { class: 'kvizy3-obrazek' }, o.obrazek) : null, h('p', { class: 'tabule-otazka' }, o.q), moznosti, cas,
+      h('div', { class: 'kviz-tlacitka' }, tlacitko), vysvetleni);
+    okno.classList.add('tabule');
+    // Fokus na hlavní tlačítko – jinak by mezerník „zmáčkl“ zavírací křížek dialogu.
+    tlacitko.focus({ preventScroll: true });
+    if (sekund > 0) {
+      let zbyva = sekund;
+      cas.textContent = `⏱️ ${zbyva}`;
+      casovac = setInterval(() => {
+        if (g !== generace || !okno?.open) { clearInterval(casovac); return; }
+        zbyva -= 1;
+        cas.textContent = `⏱️ ${zbyva}`;
+        if (zbyva <= 0) odhal();
+      }, 1000);
+    }
+  };
+  // Mezerník a Enter mimo tlačítka (třeba po klepnutí do otázky) dělají totéž co hlavní tlačítko.
+  if (klavesyTabule) document.removeEventListener('keydown', klavesyTabule);
+  klavesyTabule = (e) => {
+    if (g !== generace || !okno?.open) { document.removeEventListener('keydown', klavesyTabule); klavesyTabule = null; return; }
+    if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button, input, select, textarea, a')) { e.preventDefault(); akce?.(); }
+  };
+  document.addEventListener('keydown', klavesyTabule);
+  ukaz();
 }
 
 // ------------------------------------------------------------------ kvíz týdne (D072, D071)

@@ -5586,6 +5586,37 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       ocekavej(/^2026-11-30 \w+ 30\. 11\. – 6\. 12\.$/.test(tyden.po) && tyden.stejny && tyden.novy && /pondělí/.test(tyden.uvod)
         && /^📅 Kvíz týdne: .+ \| .+ \| .+,.+/.test(tyden.a) && tyden.a === tyden.b
         && tyden.zapis === 'true/6/1,true/8/2,false/8/3' && tyden.tabulka === 'p2:9,p1:8,p3:null', `kvíz týdne (${JSON.stringify(tyden)})`);
+      // Otázka na tabuli (J095, J023, J094): téma → velká otázka s možnostmi A, B, C…; odpověď až na klepnutí nebo po odpočtu,
+      // mezerník = další krok; po poslední otázce nové otázky (a okno zase běžné velikosti).
+      const tabule = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        window.globus.akce.otazkaNaTabuli();
+        for (let i = 0; i < 100 && !document.querySelector('#kvizy3[open] .tabule-tema'); i += 1) await cekej(100);
+        const r = { temat: document.querySelectorAll('#kvizy3 .tabule-tema').length };
+        document.querySelector('#kvizy3 .tabule-odpocet[data-sekund="0"]')?.click();
+        document.querySelector('#kvizy3 .tabule-tema[data-klic="svetadily"]')?.click();
+        for (let i = 0; i < 100 && !document.querySelector('#kvizy3.tabule .tabule-otazka'); i += 1) await cekej(100);
+        r.otazka = document.querySelector('#kvizy3 .tabule-otazka')?.textContent || '';
+        r.pismena = [...document.querySelectorAll('#kvizy3 .tabule-pismeno')].map((x) => x.textContent).join('');
+        r.cas0 = document.querySelector('#kvizy3 .tabule-cas')?.textContent;
+        r.predem = document.querySelectorAll('#kvizy3 .tabule-moznosti li.ok').length;
+        document.querySelector('#kvizy3 .tabule-dal')?.click();
+        r.odhaleno = document.querySelectorAll('#kvizy3 .tabule-moznosti li.ok').length;
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+        r.dalsi = document.querySelector('#kvizy3 .nadtitul')?.textContent || '';
+        // Odpočet: s jednou sekundou se odpověď ukáže sama.
+        window.globus.kvizy3.hrajTabuli('svetadily', [{ q: 'Na kterém světadílu leží Keňa?', a: 'Afrika', moznosti: ['Asie', 'Afrika', 'Evropa'] }], 1, {});
+        r.cas = document.querySelector('#kvizy3 .tabule-cas')?.textContent || '';
+        await cekej(1700);
+        r.sama = document.querySelector('#kvizy3 .tabule-moznosti li.ok')?.dataset.moznost || '';
+        document.querySelector('#kvizy3 .tabule-dal')?.click();
+        r.konec = !!document.querySelector('#kvizy3 .tabule-znovu') && !document.getElementById('kvizy3').classList.contains('tabule');
+        document.getElementById('kvizy3')?.close();
+        return r;
+      });
+      ocekavej(tabule.temat >= 15 && tabule.otazka.length > 5 && /^ABCD/.test(tabule.pismena) && tabule.cas0 === '' && tabule.predem === 0 && tabule.odhaleno === 1
+        && /^Otázka 2 z/.test(tabule.dalsi) && tabule.cas === '⏱️ 1' && tabule.sama === 'Afrika' && tabule.konec, `otázka na tabuli (${JSON.stringify(tabule)})`);
       // Hledání hlasem: z dětské věty zbude jen hledané slovo.
       const diktat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
