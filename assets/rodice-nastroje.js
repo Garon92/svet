@@ -1,12 +1,12 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { h } from './dom.js?v=fb751315';
-import { mluv } from './hlas.js?v=fb751315';
+import { h } from './dom.js?v=a0c4ae12';
+import { mluv } from './hlas.js?v=a0c4ae12';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=fb751315';
+} from './rodice-zaklad.js?v=a0c4ae12';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -134,6 +134,11 @@ export function sekceTyden(info = {}) {
   const soucet = (k) => hodnoty.reduce((s, x) => s + (x[k] || 0), 0);
   const otazky = soucet('otazky');
   const spravne = soucet('spravne');
+  // Srovnání s předchozím týdnem (J002): dny 8–14 zpátky.
+  const minuly = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (13 - i)); return a[dnesKlic(d)] || {}; });
+  const minuleMinuty = minuly.reduce((x, y) => x + (y.minuty || 0), 0);
+  const rozdil = soucet('minuty') - minuleMinuty;
+  const srovnani = minuleMinuty || soucet('minuty') ? ` (minulý týden ${minuleMinuty} min, ${rozdil === 0 ? 'stejně' : rozdil > 0 ? `o ${rozdil} víc` : `o ${-rozdil} míň`})` : '';
   return h('section', { class: 'rodice-sekce' },
     h('h3', {}, '📅 Tento týden'),
     h('div', { class: 'tyden-graf', role: 'img', 'aria-label': `Minuty na glóbu za posledních 7 dní: ${hodnoty.map((x) => x.minuty || 0).join(', ')}` },
@@ -141,7 +146,7 @@ export function sekceTyden(info = {}) {
         h('span', { class: 'tyden-pruh', style: `height:${Math.round(((hodnoty[i].minuty || 0) / max) * 100)}%` }),
         h('small', {}, d.toLocaleDateString('cs-CZ', { weekday: 'short' }))))),
     h('ul', { class: 'tyden-cisla' },
-      h('li', {}, `⏱️ Na glóbu: ${soucet('minuty')} minut`),
+      h('li', {}, `⏱️ Na glóbu: ${soucet('minuty')} minut${srovnani}`),
       h('li', {}, `🎯 Otázek v kvízech: ${otazky}${otazky ? `, správně ${Math.round((spravne / otazky) * 100)} %` : ''}`),
       h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
