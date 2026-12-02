@@ -224,7 +224,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   poslední stát, vrstva, která se nenačte, se odškrtne, úklid dat smazaných profilů, varování při plném úložišti,
   přednačtení článku u výsledku hledání, kontrola služeb pro rodiče a plynulost (snímky/s) v technických údajích.
   Testy navíc: telefon na výšku, popisky tlačítek, všechny tematické mapy a kontrola obsahu (souřadnice, otázky, data).
-- **Čtení a ovládání 3:** 📖 čtecí režim karty, text **po slabikách**, posuvník velikosti písma (i rychlé A / A+ / A++), písmo pro dyslektiky,
+- **Čtení a ovládání 3:** 📖 čtecí režim karty, text **po slabikách**, posuvník velikosti písma (i rychlé A / A+ / A++; zvětší i popisky na mapě), písmo pro dyslektiky,
   tlačítka pro posun glóbu, zámek otáčení a dvojího ťuknutí, klidný režim (bez zvuků, vibrací a konfet), výrazný rámeček
   pro klávesnici, světlé panely podle zařízení, ⭐ oblíbené státy a hlasové povely „kvíz vlajky“, „ukaž Evropu“ a
   „kolik je hodin v Japonsku“.

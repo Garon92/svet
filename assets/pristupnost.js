@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=0f58ea71';
+import { h } from './dom.js?v=49fc83c7';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -47,7 +47,10 @@ export function nastavVelikostPisma(v) {
   const x = Math.min(1.6, Math.max(0.85, Number(v) || 1));
   try { localStorage.setItem(KLIC_PISMO, String(x)); } catch { /* soukromé okno */ }
   document.documentElement.style.setProperty('--pismo', String(x));
+  document.dispatchEvent(new CustomEvent('globus-pismo', { detail: x }));
 }
+/** Výsledná velikost písma: posuvník, jinak přepínač „Větší písmo“ (1.15), jinak 1. */
+export const faktorPisma = () => velikostPisma() || (document.documentElement.classList.contains('velke-pismo') ? 1.15 : 1);
 
 // ------------------------------------------------------------------ po slabikách
 const SAMOHLASKY = 'aáeéěiíoóuúůyý';

@@ -3366,7 +3366,11 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const zrak = await page.evaluate(() => ['p-kontrast', 'p-velkaTlacitka'].filter((t) => document.body.classList.contains(t)).length);
       await prepni('Vysoký kontrast');
       await prepni('Velká tlačítka');
-      await page.evaluate((p) => { if (p === null) localStorage.removeItem('globus-pismo-velikost'); else localStorage.setItem('globus-pismo-velikost', p); document.documentElement.style.setProperty('--pismo', p || '1'); }, pismoPred);
+      await page.evaluate((p) => {
+        if (p === null) localStorage.removeItem('globus-pismo-velikost'); else localStorage.setItem('globus-pismo-velikost', p);
+        document.documentElement.style.setProperty('--pismo', p || '1');
+        document.dispatchEvent(new CustomEvent('globus-pismo')); // popisky na mapě zpět
+      }, pismoPred);
       ocekavej(zrak === 2 && await page.evaluate(() => !document.body.classList.contains('p-kontrast')), `předvolba Zrak (${zrak})`);
 
       // Bez animací: přelet je okamžitý.
@@ -3772,18 +3776,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const p3po = await page.evaluate(() => ({ sipky: !!document.getElementById('posun-sipky'), dvojklik: window.globus.map.doubleClickZoom.isEnabled() }));
       ocekavej(p3.tridy === 5 && p3.posun && !p3.dvojklik && !p3.otaceni && !p3po.sipky && p3po.dvojklik, `přístupnost 3 (${JSON.stringify({ ...p3, po: p3po })})`);
 
-      // Posuvník velikosti písma.
+      // Posuvník velikosti písma – zvětší i popisky na mapě (čísla i výrazy s přiblížením), pak zase zpět.
       const pismo = await page.evaluate(() => {
         const r = document.querySelector('#napoveda .napoveda-posuvnik input[type=range]');
         r.value = '1.4';
         r.dispatchEvent(new Event('input'));
-        const v = getComputedStyle(document.documentElement).getPropertyValue('--pismo').trim();
+        return getComputedStyle(document.documentElement).getPropertyValue('--pismo').trim();
+      });
+      await cekejNa(page, 'větší popisky na mapě', () => window.globus.map.getLayoutProperty('cz-mesta-popisky', 'text-size') === 17.5, null, 15_000);
+      const popiskyMapy = await page.evaluate(() => ({
+        staty: JSON.stringify(window.globus.map.getLayoutProperty('staty-popisky-1', 'text-size')),
+        mesta: JSON.stringify(window.globus.map.getLayoutProperty('mesta-popisky', 'text-size')),
+      }));
+      await page.evaluate(() => {
+        const r = document.querySelector('#napoveda .napoveda-posuvnik input[type=range]');
+        r.value = '1';
+        r.dispatchEvent(new Event('input'));
         localStorage.removeItem('globus-pismo-velikost');
         document.documentElement.style.removeProperty('--pismo');
         document.getElementById('napoveda').close();
-        return v;
       });
-      ocekavej(pismo === '1.4', `posuvník velikosti písma (${pismo})`);
+      await cekejNa(page, 'popisky na mapě zpět', () => window.globus.map.getLayoutProperty('cz-mesta-popisky', 'text-size') === 12.5, null, 15_000);
+      ocekavej(pismo === '1.4' && popiskyMapy.staty.includes('["*",["case"') && popiskyMapy.mesta === '["interpolate",["linear"],["zoom"],4,14.7,9,18.9]',
+        `posuvník velikosti písma i popisky na mapě (${pismo} ${JSON.stringify(popiskyMapy)})`);
 
       // Karta Francie: po slabikách, čtecí režim, oblíbené.
       await prepni19('po slabikách');

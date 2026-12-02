@@ -120,6 +120,7 @@ export const vetsiPismo = () => cti(KLIC_PISMO) === '1';
 export function nastavPismo(zapnout) {
   zapis(KLIC_PISMO, zapnout ? '1' : '0');
   document.documentElement.classList.toggle('velke-pismo', zapnout);
+  document.dispatchEvent(new CustomEvent('globus-pismo'));
 }
 document.documentElement.classList.toggle('velke-pismo', vetsiPismo());
 
