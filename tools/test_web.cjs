@@ -1443,6 +1443,17 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       const bezRoku = radky.filter((r) => !/'[^']*\d[^']*'\],?\s*$/.test(r));
       ocekavej(radky.length >= 36 && !bezRoku.length, `vynálezy: ${radky.length}, bez roku: ${bezRoku.length}`);
     }
+    // Znaky obcí (H006): data pro největší obce a karta Brna se znakem z Commons.
+    {
+      const znaky = JSON.parse(fs.readFileSync('data/znaky_obci.json', 'utf8')).znaky;
+      ocekavej(Object.keys(znaky).length >= 150 && /\.(svg|png|jpg)$/i.test(znaky.Brno || ''), `znaky obcí: ${Object.keys(znaky).length}, Brno: ${znaky.Brno}`);
+      const znakBrna = await page.evaluate(async () => {
+        window.globus.ukazMisto({ name: 'Brno', typ: 'cz_kraj_mesto', wiki: 'Brno', pop: 400000 }, [16.608, 49.195]);
+        for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .obec-znak'); i++) await new Promise((r) => setTimeout(r, 100));
+        return document.querySelector('#info .obec-znak')?.getAttribute('src') || '';
+      });
+      ocekavej(/Special:FilePath\/Brno/.test(znakBrna), `karta Brna se znakem (${znakBrna})`);
+    }
     // Kód (A031): v objektu AKCE v app.js žádný klíč dvakrát (druhý by tiše přepsal první).
     {
       const zdroj = fs.readFileSync('assets/app.js', 'utf8');
