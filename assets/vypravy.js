@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem } from './dom.js?v=1065d754';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=1065d754';
+import { h, listovaniPrstem } from './dom.js?v=653ab3e9';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=653ab3e9';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -644,6 +644,17 @@ export const VYPRAVY = [
     ],
   },
   {
+    id: 'livingstone', nazev: 'Livingstone napříč Afrikou', ikona: '🧭', plavba: true, popis: 'Skotský lékař a cestovatel David Livingstone přešel Afriku od oceánu k oceánu (1841–1873).',
+    kroky: [
+      { nadpis: 'Kapské Město', bod: [18.42, -33.92], zoom: 5, wiki: 'David Livingstone', text: 'V roce 1841 připlul mladý skotský lékař a misionář David Livingstone do jižní Afriky. Chtěl léčit lidi a poznat vnitrozemí, kam se Evropané skoro nedostali.' },
+      { nadpis: 'Luanda', bod: [13.23, -8.84], zoom: 5, pres: [[24.5, -21], [23.8, -18.1], [18, -12]], wiki: 'Luanda', text: 'Z jihu Afriky se vydal na sever a pak na západ. V roce 1854 došel přes savany a pralesy až k Atlantskému oceánu do Luandy.' },
+      { nadpis: 'Viktoriiny vodopády', bod: [25.857, -17.925], zoom: 7, pres: [[18, -12], [23.8, -18.1]], wiki: 'Viktoriiny vodopády', text: 'Pak se vrátil napříč Afrikou na východ. V listopadu 1855 uviděl obrovský vodopád, kterému místní říkají Mosi-oa-Tunya – „kouř, který hřmí“. Pojmenoval ho po britské královně Viktorii.' },
+      { nadpis: 'Quelimane', bod: [36.89, -17.88], zoom: 6, pres: [[30, -16.5], [33.5, -16.2]], wiki: 'Quelimane', text: 'V květnu 1856 došel k Indickému oceánu. Přešel tak celou jižní Afriku – od Atlantského až k Indickému oceánu.' },
+      { nadpis: 'Setkání u jezera Tanganika', bod: [29.68, -4.91], zoom: 6, pres: [[39.3, -6.8], [35, -6]], wiki: 'Henry Morton Stanley', text: 'Později hledal prameny Nilu a léta o něm nikdo nevěděl. Novinář Henry Morton Stanley ho vyrazil hledat a v roce 1871 ho našel u jezera Tanganika. Pozdravil ho slavnou větou: „Doktor Livingstone, předpokládám?“' },
+      { nadpis: 'Jezero Bangweulu', bod: [29.75, -11.4], zoom: 6, wiki: 'Bangweulu', text: 'Livingstone zemřel v roce 1873 nedaleko jezera Bangweulu. Jeho věrní pomocníci Susi a Chuma nesli jeho tělo přes tisíc kilometrů k moři, aby mohl být pohřben doma v Británii.' },
+    ],
+  },
+  {
     id: 'cas-cesko', nazev: 'Cesta časem po Česku', ikona: '⏳',
     popis: 'Od Římanů a Velké Moravy přes Karla IV. a Napoleona až k Československu a dnešnímu Česku – na mapách minulosti.',
     kroky: [
@@ -947,7 +958,7 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=1065d754').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => import('./tisk-kraje.js?v=653ab3e9').then((m) => m.tiskniHtml(htmlListuVypravy(v))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
   }
