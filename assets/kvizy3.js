@@ -2,10 +2,10 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=04728b76';
-import { mluv, sHlasem } from './hlas.js?v=04728b76';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=04728b76';
-import { oslava, zvuk } from './efekty.js?v=04728b76';
+import { h } from './dom.js?v=3680b01a';
+import { mluv, sHlasem } from './hlas.js?v=3680b01a';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=3680b01a';
+import { oslava, zvuk } from './efekty.js?v=3680b01a';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -51,7 +51,8 @@ export function hrajSadu(nazev, otazky, api = {}) {
     }
     const o = otazky[i];
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
-    const moznosti = h('div', { class: 'kviz-moznosti' }, ...o.moznosti.map((m) => sHlasem(h('button', {
+    // o.presne: na velikosti písmen záleží (pravopis) – ani režim VELKÁ PÍSMENA je nemění.
+    const moznosti = h('div', { class: `kviz-moznosti${o.presne ? ' presne-pismo' : ''}` }, ...o.moznosti.map((m) => sHlasem(h('button', {
       type: 'button', class: 'kviz-moznost', onclick: (e) => {
         const ok = m === o.a;
         if (ok) body += 1;
@@ -373,7 +374,55 @@ export const RYCHLE_KVIZY = {
   krajKde: ['🏞️ Ve kterém kraji to je?', (d) => otazkyKdeVKraji(d.cesko, d.krajeObsah, d.hrady)],
   horyCeska: ['⛰️ Hory Česka', (d) => otazkyHoryCeska(d.cesko)],
   rekyMest: ['🌊 Která řeka teče městem?', (d) => otazkyRekyMest(d.cesko)],
+  pravopis: ['✍️ Velká písmena v názvech', () => otazkyPravopis()],
+  pridavna: ['🧀 Francouzský, nebo italský?', () => otazkyPridavna()],
 };
+// ------------------------------------------------------------------ čeština v zeměpise
+// Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
+const PRAVOPIS = [
+  ['Severní moře', 'Severní Moře', 'U moří a oceánů se velkým písmenem píše jen první slovo.'],
+  ['Tichý oceán', 'Tichý Oceán', 'U oceánů se velkým písmenem píše jen první slovo.'],
+  ['Severní ledový oceán', 'Severní Ledový oceán', 'Velkým písmenem jen první slovo – ostatní malým.'],
+  ['Středozemní moře', 'Středozemní Moře', 'U moří se velkým písmenem píše jen první slovo.'],
+  ['Mrtvé moře', 'Mrtvé Moře', 'U moří se velkým písmenem píše jen první slovo.'],
+  ['Jižní Amerika', 'jižní Amerika', 'Jižní Amerika je jméno světadílu – obě slova velkým.'],
+  ['jižní Čechy', 'Jižní Čechy', 'Jižní Čechy nejsou úřední název, jen část země – „jižní“ se píše malým.'],
+  ['Česká republika', 'Česká Republika', 'U států se velkým píše první slovo a vlastní jména – „republika“ malým.'],
+  ['Spojené státy americké', 'Spojené Státy Americké', 'Velkým písmenem jen první slovo.'],
+  ['Velká Británie', 'Velká británie', 'Británie je vlastní jméno – píše se velkým.'],
+  ['Nový Zéland', 'Nový zéland', 'Zéland je vlastní jméno – píše se velkým.'],
+  ['Karlův most', 'Karlův Most', 'U staveb se velkým píše první slovo – „most“ malým.'],
+  ['Pražský hrad', 'Pražský Hrad', 'Velkým jen první slovo – „hrad“ malým.'],
+  ['Staroměstské náměstí', 'Staroměstské Náměstí', 'U náměstí a ulic se velkým píše první slovo.'],
+  ['řeka Vltava', 'Řeka Vltava', 'Uprostřed věty se „řeka“ píše malým, Vltava velkým.'],
+  ['pohoří Krkonoše', 'Pohoří Krkonoše', 'Uprostřed věty se „pohoří“ píše malým, Krkonoše velkým.'],
+  ['Evropská unie', 'Evropská Unie', 'Velkým písmenem jen první slovo.'],
+  ['poušť Sahara', 'Poušť Sahara', 'Uprostřed věty „poušť“ malým, Sahara velkým.'],
+  ['Krkonošský národní park', 'Krkonošský Národní Park', 'Velkým písmenem jen první slovo.'],
+  ['Česko', 'česko', 'Jméno státu se píše vždy velkým písmenem.'],
+];
+export function otazkyPravopis(n = 10) {
+  return zamichej(PRAVOPIS).slice(0, n).map(([dobre, spatne, proc]) => ({ q: 'Jak se to píše správně?', a: dobre, moznosti: zamichej([dobre, spatne]), vysvetleni: proc, presne: true }));
+}
+// Přídavná jména od států (F076): odkud → přídavné jméno (sýr z Francie = francouzský sýr).
+const PRIDAVNA = [
+  ['z Francie', 'francouzský'], ['z Německa', 'německý'], ['z Itálie', 'italský'], ['ze Španělska', 'španělský'], ['z Polska', 'polský'],
+  ['z Rakouska', 'rakouský'], ['ze Slovenska', 'slovenský'], ['z Maďarska', 'maďarský'], ['ze Švýcarska', 'švýcarský'], ['ze Švédska', 'švédský'],
+  ['z Norska', 'norský'], ['z Finska', 'finský'], ['z Dánska', 'dánský'], ['z Nizozemska', 'nizozemský'], ['z Belgie', 'belgický'],
+  ['z Portugalska', 'portugalský'], ['z Řecka', 'řecký'], ['z Turecka', 'turecký'], ['z Ruska', 'ruský'], ['z Ukrajiny', 'ukrajinský'],
+  ['z Číny', 'čínský'], ['z Japonska', 'japonský'], ['z Indie', 'indický'], ['z Egypta', 'egyptský'], ['z Mexika', 'mexický'],
+  ['z Brazílie', 'brazilský'], ['z Kanady', 'kanadský'], ['z Austrálie', 'australský'], ['z Islandu', 'islandský'], ['z Irska', 'irský'],
+];
+const VECI = ['sýr', 'vlak', 'hrad', 'dort', 'les', 'ostrov', 'pes', 'klobouk'];
+export function otazkyPridavna(n = 10) {
+  return zamichej(PRIDAVNA).slice(0, n).map(([stat, pridavne]) => {
+    const vec = VECI[Math.floor(Math.random() * VECI.length)];
+    const jine = zamichej(PRIDAVNA.filter(([s]) => s !== stat)).slice(0, 3).map(([, p]) => p);
+    return { q: `${vec[0].toUpperCase()}${vec.slice(1)} ${stat} je…`, a: `${pridavne} ${vec}`, moznosti: zamichej([pridavne, ...jine]).map((p) => `${p} ${vec}`),
+      vysvetleni: `Přídavná jména od států se píšou malým písmenem: ${pridavne}.` };
+  });
+}
+
 /** d: { info, jizda, cesko (data Česka – kvízy o krajích), krajeObsah, hrady } ; api: { onOdpoved, onKonec(klic, body, z) } */
 export function otevriRychlyKviz(klic, d, api = {}) {
   const [nazev, gen] = RYCHLE_KVIZY[klic];

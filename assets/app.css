@@ -1792,6 +1792,7 @@ dialog.duel::backdrop { background: #0b1424; }
 /* VELKÁ TISKACÍ PÍSMENA (pro začínající čtenáře) */
 body.velka-pismena .panel, body.velka-pismena dialog, body.velka-pismena .oznameni, body.velka-pismena .stav, body.velka-pismena .titulky { text-transform: uppercase; letter-spacing: 0.02em; }
 body.velka-pismena input, body.velka-pismena textarea, body.velka-pismena kbd, body.velka-pismena [lang]:not([lang|="cs"]) { text-transform: none; }
+body.velka-pismena .presne-pismo, body.velka-pismena .presne-pismo * { text-transform: none; }
 /* Režim pro předškoláky: velká tlačítka a obrázky, méně textu */
 body.predskolak .objevuj-dlazdice { min-height: 92px; }
 body.predskolak .objevuj-ikona { font-size: 42px; }

@@ -29,7 +29,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
   **Ve kterém kraji to je?** (hory, přehrady, parky a slavné hrady), **Hory Česka** (nejvyšší hora pohoří)
   – a karta **české řeky** ukáže, kterými kraji a městy teče a které řeky se do ní vlévají,
-  a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města).
+  a **Která řeka teče městem?** (z dat: řeky do 1,3 km od středu města). Čeština v zeměpise: rychlé kvízy
+  **Velká písmena v názvech** (s pravidlem u každé odpovědi) a **Francouzský, nebo italský?** (přídavná jména od států).
 - **Karta státu:** vlajka (u 22 států i **zajímavost o vlajce**), hlavní město (klepnutím se ukáže na glóbu), obyvatelé a rozloha
   i s **pořadím na světě** („42. největší“), **hustota zalidnění**, jestli má stát **moře**, **vzdálenost od Prahy** (i letadlem,
   a po „Kde jsem?“ i od tebe), **jaké je tam teď roční období**, sousedé s vlajkami, ⚖️ **porovnání s jiným státem** vedle sebe,

@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=04728b76';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=04728b76';
+import { h } from './dom.js?v=3680b01a';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=3680b01a';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -162,6 +162,8 @@ export const OBJEVUJ = [
       ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
       ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
       ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
+      ['✍️', 'Kvíz: velká písmena v názvech', 'Severní moře, nebo Severní Moře? Čeština v zeměpise.', 'rychly_pravopis'],
+      ['🧀', 'Kvíz: francouzský, nebo italský?', 'Sýr z Francie je francouzský – přídavná jména od států.', 'rychly_pridavna'],
       ['✏️', 'Město, jméno, zvíře', 'Stát, hlavní město a zvíře na jedno písmeno.', 'mjz'],
       ['🎯', 'Bingo vlajek', 'Glóbus vyvolává státy, ty hledáš vlajky na kartě.', 'bingo'],
       ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],
