@@ -4763,6 +4763,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
           drive: [...Array(3)].flatMap(() => m.otazkyDrive()),
           najdiVlajku: m.otazkyNajdiVlajku(info),
           zasuvky: [...Array(3)].flatMap(() => m.otazkyZasuvky(info, () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'))),
+          dinosauri: [...Array(3)].flatMap(() => m.otazkyDinosauri()),
           okoli: m.otazkyOkoli(await (await fetch(`data/cesko_obce.json?v=${v}`)).json(), { n: 'Brno', bod: [16.6083, 49.1953] }) };
         const spatne = [];
         for (const [k, o] of Object.entries(sady)) {

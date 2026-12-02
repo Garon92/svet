@@ -2,12 +2,12 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=5d272fe3';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=5d272fe3';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=5d272fe3';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=5d272fe3';
-import { oslava, zvuk } from './efekty.js?v=5d272fe3';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=5d272fe3';
+import { h } from './dom.js?v=fe3f3cb1';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=fe3f3cb1';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=fe3f3cb1';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=fe3f3cb1';
+import { oslava, zvuk } from './efekty.js?v=fe3f3cb1';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=fe3f3cb1';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -122,7 +122,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=5d272fe3').then((m) => {
+        import('./skola.js?v=fe3f3cb1').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -434,7 +434,7 @@ export function bingo({ info }) {
   obrazovka('🎯 Bingo vlajek', vyvolavac, h('div', { class: 'bingo-karta' }, ...policka), zprava,
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { if (!karta.includes(volane[kolo - 1])) dalsi(); else zprava.textContent = 'Tahle vlajka na kartě je – najdi ji!'; } }, '⏭️ Nemám ji'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => bingo({ info }) }, '↺ Nová karta'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=5d272fe3').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni bingo-tisk', onclick: () => import('./tisk-kraje.js?v=fe3f3cb1').then((m) => m.tiskniHtml(htmlBinga(info))) }, '🖨️ Karty pro třídu')));
   dalsi();
   return { karta, volane, policka };
 }
@@ -583,6 +583,7 @@ export const RYCHLE_KVIZY = {
   drive: ['⏳ Co bylo dřív?', () => otazkyDrive()],
   najdiVlajku: ['🏳️ Najdi vlajku (pro nečtenáře)', (d) => otazkyNajdiVlajku(d.info)],
   zasuvky: ['🔌 Poznáš zásuvku?', (d) => otazkyZasuvky(d.info, d.obrazekZasuvky)],
+  dinosauri: ['🦖 Dinosauři – kdy a kde žili', () => otazkyDinosauri()],
 };
 // ------------------------------------------------------------------ čeština v zeměpise
 // Velká písmena v zeměpisných názvech (F075): [správně, špatně, proč].
@@ -1513,6 +1514,36 @@ export function seradUdalosti({ kol = 5, onKonec } = {}) {
     ctiSam('Seřaď události od nejstarší po nejnovější.');
   };
   hrajKolo();
+}
+
+// ------------------------------------------------------------------ Dinosauři (D051): ve kterém období žil a kde ho našli.
+// [jméno, období (trias/jura/křída), asi před kolika miliony let, stát nálezu, poznámka]
+const DINOSAURI_KVIZ = [
+  ['Tyrannosaurus rex', 'křída', 67, 'USA', 'Byl to jeden z největších masožravců všech dob.'],
+  ['Triceratops', 'křída', 67, 'USA', 'Měl tři rohy a velký kostěný límec.'],
+  ['Velociraptor', 'křída', 73, 'Mongolsko', 'Byl velký asi jako krocan a měl peří.'],
+  ['Spinosaurus', 'křída', 96, 'Egypt', 'Měl na zádech plachtu a lovil ryby.'],
+  ['Argentinosaurus', 'křída', 94, 'Argentina', 'Patří k největším zvířatům, která kdy chodila po souši.'],
+  ['Iguanodon', 'křída', 125, 'Belgie', 'V belgickém uhelném dole našli kostry 38 iguanodonů najednou.'],
+  ['Parasaurolophus', 'křída', 75, 'Kanada', 'Dutým hřebenem na hlavě prý troubil jako na trubku.'],
+  ['Ankylosaurus', 'křída', 67, 'USA', 'Měl pancíř a na konci ocasu kostěný palcát.'],
+  ['Burianosaurus', 'křída', 94, 'Česko', 'Jediný dinosaurus z Česka – našli ho u Kutné Hory.'],
+  ['Stegosaurus', 'jura', 152, 'USA', 'Na zádech měl velké kostěné desky.'],
+  ['Brachiosaurus', 'jura', 154, 'USA', 'Krk měl tak dlouhý, že by nahlédl do okna ve třetím patře.'],
+  ['Diplodocus', 'jura', 153, 'USA', 'Byl dlouhý kolem 25 metrů – hlavně díky dlouhému krku a ocasu.'],
+  ['Archaeopteryx', 'jura', 150, 'Německo', 'Napůl dinosaurus, napůl pták – měl peří i zuby.'],
+  ['Plateosaurus', 'trias', 210, 'Německo', 'Jeden z prvních velkých býložravých dinosaurů.'],
+  ['Coelophysis', 'trias', 210, 'USA', 'Malý a rychlý lovec – jeden z nejstarších známých dinosaurů.'],
+];
+const OBDOBI_DINO = { trias: 'trias (začátek doby dinosaurů)', jura: 'jura', 'křída': 'křída (konec doby dinosaurů)' };
+export function otazkyDinosauri(n = 10) {
+  const staty = [...new Set(DINOSAURI_KVIZ.map((d) => d[3]))];
+  return zamichej(DINOSAURI_KVIZ).slice(0, n).map(([jmeno, obdobi, mil, stat, pozn], i) => {
+    const vysvetleni = `${jmeno} žil ${obdobi === 'křída' ? 've křídě' : obdobi === 'jura' ? 'v juře' : 'v triasu'}, asi před ${mil} miliony let. Našli ho: ${stat}. ${pozn}`;
+    return i % 2 === 0
+      ? { q: `🦖 Ve kterém období žil ${jmeno}?`, a: OBDOBI_DINO[obdobi], moznosti: Object.values(OBDOBI_DINO), vysvetleni }
+      : { q: `🦴 Ve kterém dnešním státě našli dinosaura ${jmeno}?`, a: stat, moznosti: tri(staty, stat), vysvetleni };
+  });
 }
 
 // ------------------------------------------------------------------ Slavní Češi (D045): kde se narodili a čím jsou slavní
