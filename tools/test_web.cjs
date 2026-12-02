@@ -3937,6 +3937,8 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Výšková"]')?.click());
       await objevuj9('Města Česka');
       await cekejNaData(page, 'mesta-kruhy', 50);
+      // Kde v Česku bydlí lidé (H087): pod kruhy měst tečky všech menších obcí.
+      await cekejNaData(page, 'obce-tecky', 5000, 30_000);
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Města Česka"]')?.click());
 
       // Let přes časová pásma.
