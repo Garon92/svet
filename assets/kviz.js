@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, popisekFotky, souborCommons } from './dom.js?v=62e39304';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=62e39304';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=62e39304';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=62e39304';
-import { souradniceText } from './styl.js?v=62e39304';
-import { oslava, zvuk } from './efekty.js?v=62e39304';
-import { SVATKY, datumSvatku } from './kultura.js?v=62e39304';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=62e39304';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=62e39304';
+import { h, popisekFotky, souborCommons } from './dom.js?v=4a3cc6a1';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=4a3cc6a1';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=4a3cc6a1';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=4a3cc6a1';
+import { souradniceText } from './styl.js?v=4a3cc6a1';
+import { oslava, zvuk } from './efekty.js?v=4a3cc6a1';
+import { SVATKY, datumSvatku } from './kultura.js?v=4a3cc6a1';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=4a3cc6a1';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=4a3cc6a1';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -1333,7 +1333,11 @@ export class Kviz {
       const cteni = skryty ? `${OTAZKA_POZNEJ[tema]}${tema === 'jidla' ? ` ${this.cil.jidlo.n}.` : tema === 'svatky' ? ` ${jmenoSv(this.cil.svatek)}.` : ''} Klikni na ten stát.` : `Najdi na mapě: ${this.cil.name}`;
       if (this.casovka) {
         this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { this.chyby.push(this.cil); this.dalsi(); } }, 'Přeskočit ⏭'));
-      } else this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'));
+      } else {
+        this.tlacitka.append(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazCil() }, 'Nevím – ukaž mi to'),
+          // Odpověď ze seznamu (C021): se čtečkou obrazovky (VoiceOver), nebo když se nedaří trefit malý stát.
+          h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-seznam-tl', onclick: (e) => this.seznamMoznosti(e.currentTarget) }, '☰ Vybrat ze seznamu'));
+      }
       this.zprava.textContent = this.casovka ? '⏱ Najdi jich co nejvíc za minutu!' : RADA_NAJDI[tema];
       const napoveda = skryty ? media() : tema === 'staty' && this.cil.iso2 ? vlajka(this.cil.iso2, false) : null;
       this.obrazovka(hlava, prubeh,
@@ -1564,6 +1568,45 @@ export class Kviz {
     else if (this.rezim === 'stopy') {
       this.ukazStopy(this.pokusy + 1);
       this.zprava.textContent = `${tohle} Papoušek tam není – přibyla další stopa. Zkus to znovu (${zbyva(zbyvaPokusu)}).`;
+    } else this.zprava.textContent = `${tohle} Zkus to znovu – ${zbyva(zbyvaPokusu)}.`;
+    if (this.cist()) mluv(this.zprava.textContent);
+  }
+
+  // Najdi na mapě ze seznamu (C021): správná odpověď a pět dalších; špatná volba ubere pokus jako klepnutí vedle.
+  seznamMoznosti(tlacitko) {
+    if (this.vyreseno || this.seznamEl?.isConnected) return;
+    tlacitko?.remove();
+    const en = this.nastaveni.tema === 'anglicky';
+    const moznosti = zamichej([this.cil, ...this.rusiveMoznosti(5)]);
+    this.seznamEl = h('div', { class: 'kviz-moznosti kviz-seznam', role: 'group', 'aria-label': 'Vyber ze seznamu' }, ...moznosti.map((p) => h('button', {
+      type: 'button', class: 'kviz-moznost', 'data-klic': p.klic, lang: en ? 'en' : null, onclick: (e) => this.vyberZeSeznamu(p, e.currentTarget),
+    }, en ? p.en : p.name)));
+    this.tlacitka.before(this.seznamEl);
+    this.seznamEl.querySelector('button')?.focus();
+  }
+
+  vyberZeSeznamu(p, tlacitko) {
+    if (this.vyreseno) return;
+    const vsechna = () => this.seznamEl.querySelectorAll('.kviz-moznost');
+    if (p.klic === this.cil.klic) {
+      tlacitko.classList.add('ok');
+      for (const b of vsechna()) b.disabled = true;
+      this.spravne();
+      return;
+    }
+    this.pokusy += 1;
+    zvuk('chyba');
+    tlacitko.disabled = true;
+    tlacitko.classList.add('spatne');
+    this.oznac(p, 'spatne', 1100);
+    const zbyvaPokusu = POKUSY - this.pokusy;
+    const tohle = `${this.nastaveni.tema === 'anglicky' ? p.en : p.name} to není.`;
+    if (zbyvaPokusu <= 0) {
+      for (const b of vsechna()) {
+        b.disabled = true;
+        if (b.dataset.klic === this.cil.klic) b.classList.add('ok');
+      }
+      this.ukazCil(`${tohle} `);
     } else this.zprava.textContent = `${tohle} Zkus to znovu – ${zbyva(zbyvaPokusu)}.`;
     if (this.cist()) mluv(this.zprava.textContent);
   }

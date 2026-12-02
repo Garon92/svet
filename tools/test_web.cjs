@@ -605,6 +605,31 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       return n;
     });
     ocekavej(dveMoznosti === 2, `kvíz pro předškoláky: dvě možnosti (${dveMoznosti})`);
+    // Najdi na mapě ze seznamu (C021): šest možností, špatná ubere pokus, správná otázku vyřeší.
+    const zeSeznamu = await page.evaluate(async () => {
+      const k = window.globus.kviz;
+      const ulozene = localStorage.getItem('globus-kviz');
+      const puvodni = { ...k.nastaveni };
+      Object.assign(k.nastaveni, { tema: 'staty', rezim: 'najdi', oblast: '01_Evropa', pocet: 'normal', hraci: '1', vyber: 'vse' });
+      k.otevri();
+      await k.start();
+      await new Promise((r) => setTimeout(r, 50));
+      document.querySelector('#kviz .kviz-seznam-tl')?.click();
+      const tl = [...document.querySelectorAll('#kviz .kviz-seznam .kviz-moznost')];
+      const r = { n: tl.length, fokus: document.activeElement === tl[0] };
+      tl.find((b) => b.dataset.klic !== k.cil.klic)?.click();
+      r.pokusy = k.pokusy;
+      r.zprava = document.querySelector('#kviz .kviz-zprava')?.textContent || '';
+      tl.find((b) => b.dataset.klic === k.cil.klic)?.click();
+      r.vyreseno = k.vyreseno;
+      r.ok = !!document.querySelector('#kviz .kviz-seznam .kviz-moznost.ok');
+      k.zavri();
+      Object.assign(k.nastaveni, puvodni);
+      if (ulozene == null) localStorage.removeItem('globus-kviz'); else localStorage.setItem('globus-kviz', ulozene);
+      return r;
+    });
+    ocekavej(zeSeznamu.n === 6 && zeSeznamu.fokus && zeSeznamu.pokusy === 1 && /to není/.test(zeSeznamu.zprava) && zeSeznamu.vyreseno && zeSeznamu.ok,
+      `najdi na mapě ze seznamu (${JSON.stringify(zeSeznamu)})`);
     await cekejNaKlid(page);
     ocekavej(nekonecno.otazek > 20 && /∞/.test(nekonecno.hlava || '') && /výsledek/i.test(nekonecno.tlacitko || '') && /2 správně v řadě/.test(nekonecno.vysledek || '')
       && nekonecno.rekord === 2, `kvíz: ∞ do první chyby (${JSON.stringify(nekonecno)})`);

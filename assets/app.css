@@ -770,6 +770,7 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .den-zprava { font-size: calc(15px * var(--pismo)); line-height: 1.45; margin: 12px 0 8px; }
 .dialog-hlava .den-serie-text { color: var(--zluta); font-weight: 650; }
 .kviz-moznosti.dve { grid-template-columns: 1fr 1fr; }
+.kviz-seznam { margin-top: 10px; }
 
 /* ------------------------------------------------------------------ počasí a podnebí */
 .podnebi:empty { display: none; }
