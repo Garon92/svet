@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=edd812af';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=edd812af';
+import { h } from './dom.js?v=0223a751';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=0223a751';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -367,6 +367,14 @@ function doporuceni(api, oblibene, nedavne, kolik = 4) {
   return [...kandidati.values()].sort((a, b) => poradi(a[3]) - poradi(b[3])).slice(0, kolik);
 }
 
+// Režim pro předškoláky (C082): v Objevuj jen dlaždice pro nejmenší (obrázky, zvuky, hry bez čtení) – starší dítě
+// nebo rodič tlačítkem ukáže všechno.
+export const PRO_PREDSKOLAKY = new Set(['zvirata', 'kvizZvuky', 'omalovanka', 'balonky', 'hry', 'rychly_najdiVlajku', 'rychly_svetadily',
+  'rychly_sousedeCeska', 'zvireDne', 'raketa', 'advent', 'narozeninySveta', 'hrySveta', 'detiSveta', 'rocniObdobi', 'cislaSveta', 'tanceSveta',
+  'obleceniSveta', 'bydleniSveta', 'kreslit', 'hadanka', 'vtipDne', 'pravek', 'sbirkaZvirat', 'krajiny', 'fotkaDne', 'mesic', 'planety',
+  'koloUkolu', 'albumVlajek', 'avatar', 'pas']);
+let vseProPredskolaka = false;
+
 export function vykresliObjevuj(el, api) {
   const vsechny = new Map(OBJEVUJ.flatMap((s) => s.polozky).map((p) => [p[3], p]));
   // Barva skupiny (B081): proužek u dlaždice – i v Oblíbených a Naposledy podle skupiny, odkud dlaždice je.
@@ -401,9 +409,12 @@ export function vykresliObjevuj(el, api) {
   const nedavne = posledni().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
   const oblibene = oblibeneDlazdice().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
   const tipy = doporuceni(api, oblibene, nedavne);
+  const predskolak = document.body.classList.contains('predskolak');
+  const jenProMale = predskolak && !vseProPredskolaka;
   const sekce = [...(oblibene.length ? [{ nazev: '⭐ Moje oblíbené', polozky: oblibene, nedavne: true }] : []),
     ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []),
-    ...(tipy.length ? [{ nazev: '✨ Mohlo by tě bavit', polozky: tipy, nedavne: true }] : []), ...OBJEVUJ];
+    ...(tipy.length ? [{ nazev: '✨ Mohlo by tě bavit', polozky: tipy, nedavne: true }] : []), ...OBJEVUJ]
+    .map((s) => (jenProMale ? { ...s, polozky: s.polozky.filter((p) => PRO_PREDSKOLAKY.has(p[3])) } : s)).filter((s) => s.polozky.length);
   const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null, style: s.barva ? `--barva-skupiny:${s.barva}` : null },
     h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
     h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));
@@ -430,6 +441,11 @@ export function vykresliObjevuj(el, api) {
     },
   });
   telo.prepend(h('div', { class: 'objevuj-hledani' }, hledat), nic);
+  if (predskolak) {
+    telo.append(h('p', { class: 'objevuj-predskolak' }, h('button', {
+      type: 'button', class: 'tlacitko-sekundarni objevuj-vse', onclick: () => { vseProPredskolaka = !vseProPredskolaka; vykresliObjevuj(el, api); },
+    }, vseProPredskolaka ? '🧸 Zpátky jen pro malé' : '👀 Ukázat všechno (pro starší děti)')));
+  }
   el.replaceChildren(
     h('div', { class: 'dialog-hlava' },
       h('div', {}, h('h2', {}, '🚀 Objevuj'), h('p', {}, 'Všechno, co tu jde dělat. Klepni a jde se na to.')),

@@ -6165,6 +6165,29 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       });
       ocekavej(glob.dilku === 12 && glob.obrysu === 12 && glob.statu > 250 && !glob.rozbite && glob.kB < 3000 && !glob.velke.length && glob.afrika && glob.cesko,
         `glóbus k vystřižení (${JSON.stringify(glob)})`);
+      // Předškoláci (C082): v Objevuj jen dlaždice pro nejmenší (všechny existují), tlačítkem „Ukázat všechno“ celá nabídka.
+      const malym = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { PRO_PREDSKOLAKY, OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);
+        const klice = new Set(OBJEVUJ.flatMap((s) => s.polozky.map((p) => p[3])));
+        const r = { neexistuje: [...PRO_PREDSKOLAKY].filter((k) => !klice.has(k)) };
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        document.body.classList.add('predskolak');
+        window.globus.akce.objevuj();
+        for (let i = 0; i < 50 && !document.querySelector('#objevuj[open] .objevuj-hvezda'); i += 1) await cekej(100);
+        const male = [...new Set([...document.querySelectorAll('#objevuj .objevuj-hvezda')].map((b) => b.dataset.klic))];
+        r.malych = male.length;
+        r.mimo = male.filter((k) => !PRO_PREDSKOLAKY.has(k));
+        document.querySelector('#objevuj .objevuj-vse')?.click();
+        r.vse = new Set([...document.querySelectorAll('#objevuj .objevuj-hvezda')].map((b) => b.dataset.klic)).size;
+        document.querySelector('#objevuj .objevuj-vse')?.click();
+        r.zpet = new Set([...document.querySelectorAll('#objevuj .objevuj-hvezda')].map((b) => b.dataset.klic)).size;
+        document.body.classList.remove('predskolak');
+        document.getElementById('objevuj')?.close();
+        return r;
+      });
+      ocekavej(!malym.neexistuje.length && malym.malych >= 25 && !malym.mimo.length && malym.vse > 250 && malym.zpet === malym.malych, `Objevuj pro předškoláky (${JSON.stringify(malym)})`);
       // Losování státu pro referát (J096): jen z vybraného světadílu a bez opakování; z výsledku referát k tisku
       // s kontrolou „v referátu mám“ a hvězdičkovým hodnocením (J098).
       const los = await page.evaluate(async () => {
