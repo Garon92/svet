@@ -716,6 +716,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Příroda a pravěk:** vrstvy 🌈 Barevná místa Země (duhové hory, růžové jezero Hillier, Caño Cristales, Dallol, svítící
   pláž Vaadhoo…), 🦴 Naleziště pravěkých lidí (Lucy, Laetoli, Neandertal, hobit z Floresu, Dolní Věstonice, Předmostí…)
   a 🏝️ Ostrovy zvláštních zvířat (Galapágy, Madagaskar, Komodo, Tasmánie, Vánoční ostrov, Mauricius…) s rychlými kvízy.
+- **Knihy:** vrstva 📚 Místa ze slavných knih (Heidi v Maienfeldu, Pipi ve Vimmerby, Malý princ v Tarfaji, Medvídek Pú,
+  Petr Pan, Robinson, Tom Sawyer, Mumínci, Babiččino údolí, Rumcajsův Jičín, Ladovy Hrusice…) s kvízem „Ze které knihy je
+  tohle místo?“ a rychlý kvíz **Která hora je vyšší?** (nejvyšší hory dvou států).
 
 ## Mapy ke stažení
 

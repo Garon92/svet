@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ea7a8e3e';
-import { KAMERY, SLUZBA } from './sluzba.js?v=ea7a8e3e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ea7a8e3e';
+import { h } from './dom.js?v=f8fd5601';
+import { KAMERY, SLUZBA } from './sluzba.js?v=f8fd5601';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f8fd5601';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -38,6 +38,7 @@ export const OBJEVUJ = [
       ['🌈', 'Barevná místa Země', 'Duhové hory, růžové jezero, řeka v pěti barvách nebo pláž, která v noci svítí.', 'barevnaMista'],
       ['🦴', 'Naleziště pravěkých lidí', 'Lucy, stopy v Laetoli, Neandertal, hobit z Floresu i naše Dolní Věstonice.', 'pravekLide'],
       ['🏝️', 'Ostrovy zvláštních zvířat', 'Galapágy, Madagaskar, Komodo nebo Mauricius, kde žil dodo.', 'ostrovyZvirat'],
+      ['📚', 'Místa ze slavných knih', 'Kde žije Heidi, Pipi nebo Mumínci, kde přistál pilot z Malého prince a kde bydlel Rumcajs.', 'knihy'],
     ],
   },
   {
@@ -306,6 +307,7 @@ export const OBJEVUJ = [
       ['🦖', 'Kvíz: dinosauři', 'Žil tyranosaurus v juře, nebo ve křídě? A kde našli velociraptora?', 'rychly_dinosauri'],
       ['🕰️', 'Kvíz: komu patřilo území?', 'Čí bylo území dnešního Česka v roce 1500? A Egypta v roce 1648? Z map minulosti.', 'rychly_rise'],
       ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
+      ['⛰️', 'Kvíz: která hora je vyšší?', 'Kilimandžáro, nebo Mont Blanc? Dvě nejvyšší hory států – která je vyšší?', 'rychly_vyssiHora'],
       ['🧭', 'Kvíz: které město je severněji?', 'Berlín, nebo Vídeň? Madrid, nebo Řím? Které hlavní město je blíž severnímu pólu?', 'rychly_severneji'],
       ['🏞️', 'Kvíz: řeky hlavních měst', 'Praha a Vltava, Paříž a Seina – na které řece leží Londýn, Káhira nebo Bangkok?', 'rychly_rekyHlavnichMest'],
       ['🗺️', 'Kvíz: Čechy, Morava, nebo Slezsko?', 'Leží Jihlava v Čechách, nebo na Moravě? A Opava? Poznáš historickou zemi města?', 'rychly_zemeMest'],
@@ -342,6 +344,7 @@ export const OBJEVUJ = [
       ['🌈', 'Kvíz: barevná místa', 'Ve které zemi jsou duhové hory, růžové jezero nebo svítící pláž?', 'rychly_barevnaMista'],
       ['🦴', 'Kvíz: pravěcí lidé', 'Ve které dnešní zemi našli Lucy, hobita nebo Pekingského člověka?', 'rychly_pravekLide'],
       ['🏝️', 'Kvíz: ostrovy zvířat', 'Ke které zemi patří Galapágy, Špicberky nebo Vánoční ostrov?', 'rychly_ostrovyZvirat'],
+      ['📚', 'Kvíz: místa ze slavných knih', 'Ze které knížky je švýcarská pastvina, vila ve Švédsku nebo ostrov v Tichém oceánu?', 'rychly_knihy'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],

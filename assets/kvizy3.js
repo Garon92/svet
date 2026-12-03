@@ -2,20 +2,20 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=ea7a8e3e';
-import { POZDRAVY } from './pozdravy.js?v=ea7a8e3e';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=ea7a8e3e';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=ea7a8e3e';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=ea7a8e3e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=ea7a8e3e';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=ea7a8e3e';
-import { oslava, zvuk } from './efekty.js?v=ea7a8e3e';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=ea7a8e3e';
-import { vek } from './vek.js?v=ea7a8e3e';
+import { h } from './dom.js?v=f8fd5601';
+import { POZDRAVY } from './pozdravy.js?v=f8fd5601';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=f8fd5601';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=f8fd5601';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=f8fd5601';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=f8fd5601';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=f8fd5601';
+import { oslava, zvuk } from './efekty.js?v=f8fd5601';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=f8fd5601';
+import { vek } from './vek.js?v=f8fd5601';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
-} from './kvizy-vrstvy.js?v=ea7a8e3e';
+} from './kvizy-vrstvy.js?v=f8fd5601';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -160,7 +160,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=ea7a8e3e').then((m) => {
+        import('./skola.js?v=f8fd5601').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -293,6 +293,22 @@ export function otazkyHory(info, n = 10) {
     return { q: `Která hora je nejvyšší v zemi ${s.name}?`, a: s.vrchol.nazev, moznosti: tri([...stejny, ...vse.map((x) => x.vrchol.nazev)], s.vrchol.nazev), stat: s,
       vysvetleni: `${s.vrchol.nazev} má ${cislo.format(s.vrchol.vyska)} m.` };
   });
+}
+// Která hora je vyšší? (K082) – nejvyšší hory dvou států (každá hora jen jednou, rozdíl aspoň 300 m). Bez vlajky – prozradila by odpověď.
+export function otazkyVyssiHora(info, n = 10) {
+  const videno = new Set();
+  const hory = staty(info, 2e6).filter((s) => s.vrchol?.nazev && s.vrchol.vyska > 0 && !videno.has(s.vrchol.nazev) && videno.add(s.vrchol.nazev))
+    .map((s) => ({ nazev: s.vrchol.nazev, v: s.vrchol.vyska, stat: s.name }));
+  const otazky = [];
+  for (const a of zamichej(hory)) {
+    if (otazky.length >= n) break;
+    const b = zamichej(hory).find((x) => x.nazev !== a.nazev && Math.abs(x.v - a.v) >= 300);
+    if (!b) continue;
+    const [vyssi, nizsi] = a.v > b.v ? [a, b] : [b, a];
+    otazky.push({ q: '⛰️ Která hora je vyšší?', a: vyssi.nazev, moznosti: zamichej([a.nazev, b.nazev]),
+      vysvetleni: `${vyssi.nazev} (${vyssi.stat}) má ${cislo.format(vyssi.v)} m, ${nizsi.nazev} (${nizsi.stat}) ${cislo.format(nizsi.v)} m.` });
+  }
+  return otazky;
 }
 export const casV = (tz, d = new Date()) => new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d);
 export function otazkyHodiny(info, n = 8, d = new Date()) {
@@ -538,7 +554,7 @@ function tiskBinga(info) {
   return h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=ea7a8e3e').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=f8fd5601').then((m) => {
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value })));
       }),
     }, '🖨️ Vytisknout')));
@@ -644,6 +660,7 @@ export function rodinnaTabulka({ profily, aktivni, ctiBalik }) {
 export const RYCHLE_KVIZY = {
   meny: ['💰 Měny světa', (d) => otazkyMeny(d.info)],
   hory: ['⛰️ Nejvyšší hory států', (d) => otazkyHory(d.info)],
+  vyssiHora: ['⛰️ Která hora je vyšší?', (d) => otazkyVyssiHora(d.info)],
   hodiny: ['🕐 Kolik je tam hodin?', (d) => otazkyHodiny(d.info)],
   jizda: ['🚗 Vlevo, nebo vpravo?', (d) => otazkyJizda(d.info, d.jizda)],
   pravdaLez: ['🤔 Pravda, nebo lež?', (d) => otazkyPravdaLez(d.info)],
@@ -739,6 +756,7 @@ export const RYCHLE_KVIZY = {
   pravekLide: ['🦴 Naleziště pravěkých lidí', (d) => otazkyKdeJe(d.sady2?.pravekLide?.body, { otazka: (b) => `${b[2]} ${b[0]} – ve které dnešní zemi je to naleziště?` })],
   // Borneo a Nová Guinea patří víc státům – v otázce „ke které zemi“ by odpověď nebyla jednoznačná.
   ostrovyZvirat: ['🏝️ Ostrovy zvláštních zvířat', (d) => otazkyKdeJe(d.sady2?.ostrovyZvirat?.body, { otazka: (b) => `${b[2]} ${b[0]} – ke které zemi to patří?`, vynech: (b) => /Borneo|Guinea/.test(b[0]) })],
+  knihy: ['📚 Místa ze slavných knih', (d) => otazkyPodlePopisu(d.sady2?.knihy?.body, { otazka: '📚 Ze které knihy je tohle místo?' })],
 };
 // Kdo žije v jaké krajině? (F079): zvíře nebo rostlina → přírodní krajina. Do kvízu jdou jen jednoznačné položky
 // a špatné možnosti jsou krajiny, kde to určitě nežije ani neroste (VZDALENE v krajiny.js).
