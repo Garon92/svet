@@ -694,6 +694,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   chráněné PINem; kreslení po glóbu perem Apple Pencil podle přítlaku.
 - **Rychlost:** hry a nápověda se načtou až při prvním otevření, náhledy map ke stažení jsou ve WebP a okna jde zavřít
   tahem prstem dolů jako kartu.
+- **Rodina a hry:** rodinná výprava (o další zastávce se hlasuje), cestovatelský pas jako knížka (světadíly na stránkách,
+  listuje se do stran), hra na dvou iPadech i přes QR kód nebo odkaz a předčítání, které nepřeruší rozečtené slovo
+  (oznámení počká, až se dočte).
+- **Pro rodiče a školu:** vlastní otázky i s fotkou a sdílení sady otázek souborem, bingo až pro 30 dětí (vlajky nebo
+  hlavní města, svět nebo Evropa), tabulka třídy z odkazů žáků s průměrem, nejčastějšími chybami a exportem do CSV
+  a upozornění, když je paměť prohlížeče plná.
+- **Spolehlivost:** emoji, která starší iPady neumí, jsou nahrazená staršími; týdenní kontrola hlídá i podmínky
+  služeb a jednou ročně se z Wikidat obnoví počet obyvatel států.
 
 ## Mapy ke stažení
 
