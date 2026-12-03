@@ -200,7 +200,11 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
       await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
       await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-      await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+      await page.evaluate((n) => {
+        const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+        const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+        (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+      }, nazev);
     };
     let vyzva = null; // výzva pro kamaráda z kvízu (krok „odkaz s výzvou“)
     let odkazPasu = null; // odkaz s pasem (krok „odkaz s pasem z jiného zařízení“)
@@ -3503,7 +3507,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       // Bez zvuku: rádio ve hře „jako by hrálo“.
       await page.evaluate(() => {
@@ -3870,7 +3879,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       await page.evaluate(() => {
         HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); };
@@ -4491,7 +4505,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       for (const [dlazdice, sada, nadtitul, legenda] of [['Činné sopky', 'sopky', 'Sopka', 'Činné'], ['Nejvyšší stavby světa', 'stavby', 'Stavba', 'Nejvyšší stavby'],
         ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', 'Nejvyšší hora světadílu', 'Koruna'],
@@ -4608,7 +4627,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       await objevuj10('Já ve vesmíru');
       await page.waitForSelector('dialog#ja-ve-vesmiru[open] table', { timeout: 30_000 });
@@ -4684,7 +4708,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       await page.evaluate(() => { HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); }; });
 
@@ -5132,7 +5161,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
 
       // Kartičky hlavních měst: otočit, „věděl jsem“ a posun do krabičky.
@@ -6452,7 +6486,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       // Nové vrstvy s kartou.
       for (const [dlazdice, sada, nadtitul, legenda, pocet] of [['Meteority a krátery', 'meteority', 'Meteorit', 'Meteority', 9], ['Kosmodromy', 'kosmodromy', 'Kosmodrom', 'Kosmodromy', 9],
@@ -9271,7 +9310,12 @@ const ticho = (k) => k.addInitScript(() => {
         await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
         await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
         await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
+        await page.evaluate((n) => {
+          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
+          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
+          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
+        }, nazev);
       };
       const zabava = () => page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
