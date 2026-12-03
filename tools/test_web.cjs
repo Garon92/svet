@@ -342,6 +342,13 @@ const ticho = (k) => k.addInitScript(() => {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /Okres Nymburk/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '') && document.querySelectorAll('#info .stitky .stitek').length >= 3, null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
+    // Hledání okresu podle staré SPZ (K130, K279): „BN“ → okres Benešov, „spz kv“ → okres Karlovy Vary.
+    for (const [dotaz, cil] of [['BN', 'okres Benešov'], ['spz kv', 'okres Karlovy Vary']]) {
+      await page.fill('#hledat', dotaz);
+      await page.waitForFunction(([d, c, f]) => window.globus.hledani.text === d && new Function(`return (${f})()`)() === c, [dotaz, cil, prvni.toString()], { timeout: 30_000 })
+        .catch(async () => { throw new Error(`hledání podle SPZ „${dotaz}“ nenašlo napřed ${cil}: ${await page.textContent('#vysledky')}`); });
+    }
+    ocekavej(/starou SPZ KV/.test(await page.textContent('#vysledky')), 'hledání podle SPZ: u okresu je napsaná stará SPZ');
     // Výškový profil napříč pohořím (G032): v kartě Krkonoš tlačítko spočítá řez přes hory a ukáže profil.
     await page.fill('#hledat', 'krkonoše');
     await page.waitForFunction((f) => new Function(`return (${f})()`)() === 'Krkonoše', prvni.toString(), { timeout: 30_000 });
@@ -7887,6 +7894,68 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(rostliny.pocetSvet >= 45 && rostliny.pocetCz === 30 && !rostliny.bezProstredi.length && !rostliny.navicProstredi.length && !rostliny.bezKvetu.length
         && !rostliny.spatneMesice.length && rostliny.kviz >= 20 && rostliny.baobab && rostliny.koniklec && rostliny.botanik && rostliny.filtrCz && rostliny.filtrCzPryc
         && rostliny.filtrSvet, `rostliny: prostředí, kdy kvetou, filtry a odznak (${JSON.stringify(rostliny)})`);
+      // Dávka 539: Zvířata Česka – prostředí, velikost, váha a potrava v kartě a výběr podle prostředí (K146, K147); rozhledny –
+      // pořadí podle výšky (K150); přehrady – rozloha ve fotbalových hřištích (K151); rekord Česka zapne vrstvu (K152); Česko v číslech (K153).
+      const cesko539 = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const verze = new URL(document.querySelector('script[type=module]').src).search;
+        const { SADY2 } = await import(`./assets/sady2.js${verze}`);
+        const text = () => document.querySelector('#info:not([hidden])')?.textContent || '';
+        const pockej = async (re, n = 100) => { for (let t = 0; t < n && !re.test(text()); t += 1) await cekej(100); return re.test(text()); };
+        const z = SADY2.zvirataCesko;
+        const v = { bezProstredi: z.body.map((b) => b[0]).filter((n) => !z.prostredi?.[n]) };
+        const mz = await g.modulVrstvy('zvirataCesko');
+        mz.karta(z.body.findIndex((b) => b[0] === 'Vydra říční'));
+        v.vydra = await pockej(/Prostředí\s*řeky, rybníky a mokřady/) && await pockej(/Co jí: ryby/) && await pockej(/Váha: asi 8 kg/);
+        mz.karta(z.body.findIndex((b) => b[0] === 'Vlk'));
+        v.vlk = await pockej(/Váha: asi 40 kg/);
+        const r = SADY2.rozhledny.body;
+        const vyska = (b) => parseFloat(((/(\d+(?:,\d+)?)\s*m$/.exec(b[5] || '') || [])[1] || '0').replace(',', '.'));
+        const serazene = r.filter((b) => vyska(b) > 0).sort((a, b) => vyska(b) - vyska(a));
+        const mr = await g.modulVrstvy('rozhledny');
+        mr.karta(r.indexOf(serazene[2]));
+        v.treti = await pockej(/3\. nejvyšší rozhledna na mapě – nejvyšší je/);
+        mr.karta(r.indexOf(serazene[0]));
+        v.nejvyssi = await pockej(/nejvyšší rozhledna na mapě!/);
+        const mp = await g.modulVrstvy('prehradyCesko');
+        mp.karta(SADY2.prehradyCesko.body.findIndex((b) => b[0] === 'Lipno'));
+        v.lipno = await pockej(/asi 49\skm² – jako 6\s800 fotbalových hřišť/);
+        v.bezPlochy = Object.keys(SADY2.prehradyCesko.plocha).filter((n) => !SADY2.prehradyCesko.body.some((b) => b[0] === n));
+        await g.ukazRekord('lipno');
+        v.rekordTlacitko = await pockej(/Přehrady a rybníky Česka – zapnout vrstvu/);
+        const cb = document.getElementById('vrstva-prehradyCesko');
+        if (cb?.checked) cb.click();
+        document.querySelector('#info:not([hidden]) .rekord-vrstva')?.click();
+        for (let t = 0; t < 50 && !document.getElementById('vrstva-prehradyCesko')?.checked; t += 1) await cekej(100);
+        v.rekordVrstva = !!document.getElementById('vrstva-prehradyCesko')?.checked;
+        if (v.rekordVrstva) document.getElementById('vrstva-prehradyCesko').click();
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        // Výběr podle prostředí pod přepínačem Zvířat Česka.
+        const zapni = (id) => { const x = document.getElementById(id); if (x.checked) x.click(); x.click(); };
+        zapni('vrstva-zvirataCesko');
+        for (let t = 0; t < 100 && !document.querySelector('#filtr-zvirataCesko option[value="reky"]'); t += 1) await cekej(100);
+        const vyber = document.querySelector('#filtr-zvirataCesko select');
+        if (vyber) { vyber.value = 'reky'; vyber.dispatchEvent(new Event('change')); }
+        for (let t = 0; t < 50 && !g.map.getFilter('body-zvirataCesko'); t += 1) await cekej(100);
+        const ix = g.map.getFilter('body-zvirataCesko')?.[2]?.[1] || [];
+        v.filtr = ix.includes(z.body.findIndex((b) => b[0] === 'Bobr evropský')) && !ix.includes(z.body.findIndex((b) => b[0] === 'Rys ostrovid'))
+          && / z 20 zvířat$/.test(document.querySelector('#filtr-zvirataCesko small')?.textContent || '');
+        document.getElementById('vrstva-zvirataCesko').click();
+        // Česko v číslech.
+        await g.akce.ceskoVCislech();
+        for (let t = 0; t < 50 && !document.querySelector('dialog#cesko-v-cislech[open] .cesko-cisla > *'); t += 1) await cekej(100);
+        const d = document.getElementById('cesko-v-cislech');
+        const t = d?.textContent || '';
+        v.cisla = { karet: d?.querySelectorAll('.cesko-cisla > *').length || 0, obci: /6\s258 obcí/.test(t), okresu: /76 okresů a Praha/.test(t), kraju: /14 krajů/.test(t),
+          lidi: /asi 10,9 milionu/.test(t), snezka: /Sněžka/.test(t), nejmensi: /Nejmenší obec\s*Vysoká Lhota/.test(t) };
+        d?.querySelector('[data-cil="snezka"]')?.click();
+        v.cisla.zavreno = !d?.open;
+        return v;
+      });
+      ocekavej(!cesko539.bezProstredi.length && cesko539.vydra && cesko539.vlk && cesko539.treti && cesko539.nejvyssi && cesko539.lipno && !cesko539.bezPlochy.length
+        && cesko539.rekordTlacitko && cesko539.rekordVrstva && cesko539.filtr && cesko539.cisla.karet >= 12 && Object.values(cesko539.cisla).every(Boolean),
+        `zvířata Česka, rozhledny, přehrady, rekord a Česko v číslech (${JSON.stringify(cesko539)})`);
       // Výprava po vrstvě (dávka 530): zapne svou vrstvu, začne nejblíž Praze (Benátky) a po zavření vrstvu zase vypne.
       const vypravaVrstvy = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));

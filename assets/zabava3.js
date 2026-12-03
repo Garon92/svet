@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
-// samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=36618e65';
-import { mluv } from './hlas.js?v=36618e65';
-import { oslava, zvuk } from './efekty.js?v=36618e65';
+// samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech.
+import { h } from './dom.js?v=a0076b86';
+import { mluv } from './hlas.js?v=a0076b86';
+import { oslava, zvuk } from './efekty.js?v=a0076b86';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -216,7 +216,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=36618e65');
+  const { velikonoce } = await import('./kultura.js?v=a0076b86');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -470,4 +470,43 @@ export function otevriSeznamStatu({ info, objevene = {}, ukaz }) {
     pocet, seznam);
   vykresli();
   return seznam;
+}
+
+// ------------------------------------------------------------------ Česko v číslech (K153)
+// Kolik nás je, kolik je obcí, měst, okresů a krajů (spočítané z dat obcí – Wikidata) a co je u nás nej. Karta s tlačítkem
+// přiletí na místo (ukaz) nebo zapne vrstvu (vrstva).
+export function otevriCeskoVCislech({ obce, ukaz, vrstva }) {
+  const seznam = obce?.obce || [];
+  const c = (x) => Math.round(x).toLocaleString('cs-CZ');
+  const lidi = seznam.reduce((a, o) => a + (o[3] || 0), 0);
+  const obydlene = seznam.filter((o) => o[3] > 0);
+  const nejvetsi = obydlene.reduce((a, o) => (o[3] > a[3] ? o : a), obydlene[0]);
+  const nejmensi = obydlene.reduce((a, o) => (o[3] < a[3] ? o : a), obydlene[0]);
+  const mest = seznam.filter((o) => o[6] >= 2).length;
+  const mestysu = seznam.filter((o) => o[6] === 1).length;
+  const karty = [
+    ['👥', 'Obyvatel', `asi ${String(Math.round(lidi / 1e5) / 10).replace('.', ',')} milionu`,
+      nejvetsi?.[0] === 'Praha' ? `Asi každý ${Math.round(lidi / nejvetsi[3])}. z nich bydlí v Praze.` : ''],
+    ['📐', 'Rozloha', '78 871 km²', 'Od západu na východ asi 490 km, od severu na jih asi 280 km.'],
+    ['🗺️', 'Kraje', `${(obce?.kraje || []).length} krajů`, 'Praha je hlavní město a zároveň samostatný kraj.', ['vrstva', 'kraje']],
+    ['🚗', 'Okresy', `${(obce?.okresy || []).length} okresů a Praha`, 'Okresy měly na starých SPZ svoje písmena – třeba BN je Benešov.', ['vrstva', 'okresy']],
+    ['🏡', 'Obce', `${c(seznam.length)} obcí`, `Z toho ${c(mest)} měst a ${c(mestysu)} městysů – ostatní jsou vesnice.`],
+    nejvetsi ? ['🏙️', 'Největší město', nejvetsi[0], `${c(nejvetsi[3])} obyvatel`, ['bod', [nejvetsi[1], nejvetsi[2]], 10], 'mesto'] : null,
+    nejmensi ? ['🏠', 'Nejmenší obec', nejmensi[0], `jen ${c(nejmensi[3])} obyvatel`, ['bod', [nejmensi[1], nejmensi[2]], 12], 'obec'] : null,
+    ['🏔️', 'Nejvyšší hora', 'Sněžka', '1 603 m nad mořem – v Krkonoších na hranici s Polskem.', ['bod', [15.7397, 50.736], 11], 'snezka'],
+    ['⬇️', 'Nejnižší místo', 'Hřensko', 'Hladina Labe, kde opouští Česko – jen asi 115 m nad mořem.', ['bod', [14.2453, 50.8747], 12], 'hrensko'],
+    ['🏞️', 'Nejdelší řeka', 'Vltava', 'Asi 430 km – od Šumavy přes Prahu až do Labe u Mělníka.', ['vrstva', 'reky'], 'vltava'],
+    ['⛵', 'Největší vodní plocha', 'Lipno', '48,7 km² – lidé mu říkají jihočeské moře.', ['bod', [14.12, 48.69], 10], 'lipno'],
+    ['🧭', 'Sousedé', '4 státy', 'Německo, Polsko, Slovensko a Rakousko. Hranice s nimi měří dohromady asi 2 290 km.'],
+  ].filter(Boolean);
+  const cteni = karty.map(([, nadpis, hodnota, pozn]) => `${nadpis}: ${hodnota}. ${pozn}`).join(' ');
+  return okno('cesko-v-cislech', '🇨🇿 Česko v číslech', 'Kolik nás je, kolik máme obcí a okresů a co je u nás nej. Karty s tlačítkem ti ukážou místo na mapě.',
+    h('div', { class: 'cesko-cisla' }, ...karty.map(([ikona, nadpis, hodnota, pozn, akce, id]) => {
+      const obsah = [h('span', { class: 'cesko-cisla-ikona', 'aria-hidden': 'true' }, ikona), h('small', {}, nadpis), h('strong', {}, hodnota), pozn ? h('span', {}, pozn) : null];
+      if (!akce) return h('div', { class: 'cesko-cisla-karta' }, ...obsah);
+      return h('button', { type: 'button', class: 'cesko-cisla-karta', 'data-cil': id || akce[1], onclick: () => (akce[0] === 'vrstva' ? vrstva(akce[1]) : ukaz(akce[1], akce[2])) },
+        ...obsah, h('span', { class: 'cesko-cisla-akce' }, akce[0] === 'vrstva' ? '🗺️ Ukázat na mapě' : '📍 Ukázat'));
+    })),
+    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => mluv(cteni) }, '🔊 Přečíst')),
+    h('p', { class: 'poznamka' }, 'Obce a počty obyvatel podle Wikidat – čísla se rok od roku trochu mění.'));
 }

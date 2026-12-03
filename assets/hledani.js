@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=36618e65';
+import { dataUrl } from './styl.js?v=a0076b86';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -256,6 +256,7 @@ const OSM_DRUH = {
 
 // Naposledy hledané – název, druh a poloha (položka se při výběru najde znovu v rejstříku; místa z internetu se uloží celá).
 const NEDAVNE = 'globus-hledano';
+let spzOkresu = null; // kódy starých SPZ okresů (assets/okresy-spz.js) – načtou se, až je někdo hledá
 function nactiNedavne() {
   try {
     const x = JSON.parse(localStorage.getItem(NEDAVNE) || '[]');
@@ -529,6 +530,18 @@ export class Hledani {
         for (const x of nalezene) if (x.e !== stred && x.e.lng != null && km(x.e) < 30) x.s -= 0.6;
         nalezene = this.serad(nalezene);
       }
+    }
+    // Stará SPZ (K130): „BN“, „spz BN“ nebo „značka BN“ najde okres Benešov. Velkými písmeny nebo se slovem SPZ jde okres
+    // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
+    const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
+    if (spz) {
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=a0076b86').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      if (poradi !== this.poradi) return;
+      const kod = spz[1].toUpperCase();
+      const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
+      const e = okres && index.find((x) => x.druh === 'okres' && x.name === `okres ${okres}`);
+      if (e) nalezene = this.serad([{ e: { ...e, popis: `okres se starou SPZ ${kod}` }, s: spz[1] === kod || text.length > 2 ? -0.5 : 2.5, v: vars[0], nedavne: 0 },
+        ...nalezene.filter((x) => x.e !== e)]);
     }
     const sour = souradnice(text);
     if (sour) nalezene.unshift({ e: { ...sour, druh: 'souradnice', popis: 'souřadnice', priorita: 0, norm: '' }, s: -1 });

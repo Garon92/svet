@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=36618e65';
+import { h } from './dom.js?v=a0076b86';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -183,6 +183,31 @@ export const IUCN = {
   'Tapír jihoamerický': 'VU', 'Kondor andský': 'VU', 'Ledňáček říční': 'LC', 'Kůň Převalského': 'EN',
 };
 // IUCN – konec
+// Zvířata Česka (K147): údaje pro vrstvu Zvířata Česka – jména jako v té vrstvě. Vlk a zubr mají údaje u zvířat světa
+// pod celým jménem (ALIASY), rys, medvěd, bobr, čáp, kamzík, los a ledňáček se jmenují stejně.
+export const ALIASY = { Vlk: 'Vlk obecný', 'Zubr a divocí koně': 'Zubr evropský' };
+Object.assign(VELIKOSTI, {
+  'Vydra říční': ['délka i s ocasem', 1.1], Jelen: ['výška v kohoutku', 1.3], Losos: ['délka', 1], 'Perlorodka říční': ['délka lastury', 0.12],
+  'Mlok skvrnitý': ['délka', 0.2], 'Sysel obecný': ['délka i s ocasem', 0.25], 'Orel mořský': ['rozpětí křídel', 2.2], 'Tetřev hlušec': ['délka', 0.9],
+  Netopýři: ['rozpětí křídel', 0.3], 'Vlha pestrá': ['délka', 0.28], 'Zmije obecná': ['délka', 0.65],
+});
+Object.assign(POTRAVA, {
+  'Vydra říční': 'ryby, raky a žáby – loví je pod vodou', Jelen: 'trávu, byliny, listí a výhonky, v zimě i kůru stromů',
+  Losos: 'v moři menší ryby a korýše, mladí lososi v řece hmyz', 'Perlorodka říční': 'drobné kousky potravy – cedí je z vody, kterou nasává',
+  'Mlok skvrnitý': 'žížaly, slimáky, pavouky a hmyz', 'Sysel obecný': 'semínka, trávu a byliny – a pak celou zimu prospí v noře',
+  'Orel mořský': 'ryby a vodní ptáky, v zimě i mršiny', 'Tetřev hlušec': 'jehličí, pupeny a borůvky – v zimě skoro jen jehličí',
+  Netopýři: 'hmyz – v noci ho loví podle ozvěny svého pískání', 'Vlha pestrá': 'létající hmyz – včely, vosy a vážky chytá v letu',
+  'Zmije obecná': 'myši, hraboše, ještěrky a žáby',
+});
+Object.assign(DRUH_POTRAVY, {
+  'Vydra říční': 'masožravec', Losos: 'masožravec', 'Mlok skvrnitý': 'masožravec', 'Orel mořský': 'masožravec', 'Zmije obecná': 'masožravec',
+  Jelen: 'býložravec', 'Sysel obecný': 'býložravec', 'Tetřev hlušec': 'býložravec', Netopýři: 'hmyzožravec', 'Vlha pestrá': 'hmyzožravec',
+});
+Object.assign(HMOTNOST, {
+  'Vydra říční': 8, Jelen: 200, Losos: 5, 'Mlok skvrnitý': 0.04, 'Sysel obecný': 0.3, 'Orel mořský': 5, 'Tetřev hlušec': 4, Netopýři: 0.02,
+  'Vlha pestrá': 0.055, 'Zmije obecná': 0.15,
+});
+Object.assign(ZIVOT, { 'Vydra říční': 10, Jelen: 15, 'Perlorodka říční': 100, 'Mlok skvrnitý': 20, 'Orel mořský': 20, 'Zmije obecná': 15 });
 // Stav ohrožení (Červený seznam IUCN, K016): [text, barva pozadí, barva písma, vysvětlení pro děti].
 export const STAV_IUCN = {
   LC: ['málo dotčený druh', '#2e7d32', '#fff', 'v přírodě ho je zatím dost'],
@@ -217,7 +242,7 @@ export function textRychlosti([v, jak]) {
   return `${jak} až ${desetinne(v)} km/h – ${s}`;
 }
 /** Slova ze slovníčku ke zvířeti (býložravec, endemit…) – z nich se v kartě udělá řádek „📖 Slova z textu“. */
-export const pojmyZvirete = (nazev) => [DRUH_POTRAVY[nazev], ENDEMITY[nazev] ? 'endemit' : ''].filter(Boolean).join(' ');
+export const pojmyZvirete = (nazev) => { const n = ALIASY[nazev] || nazev; return [DRUH_POTRAVY[n], ENDEMITY[n] ? 'endemit' : ''].filter(Boolean).join(' '); };
 const DITE = 1.2;
 const metru = (m) => `${String(m).replace('.', ',')} m`;
 
@@ -235,6 +260,7 @@ export function srovnaniSDitetem(jak, m) {
 
 /** Řádek do karty zvířete: velikost, srovnání a děti 🧒 vedle zvířete (nejvýš 15). */
 export function radekVelikosti(nazev, ikona) {
+  nazev = ALIASY[nazev] || nazev;
   const v = VELIKOSTI[nazev];
   if (!v) return null;
   const [jak, m] = v;

@@ -2327,6 +2327,16 @@ body.p-bezAnimaci :is(.houpacka-prkno, .houpacka-miska) { transition: none; }
 .smer-legenda { text-align: center; margin: 0 0 6px; }
 .odhad-rezim { justify-content: center; margin: 0 0 8px; }
 .odhad-rezim .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
+/* Česko v číslech (dávka 539) */
+.cesko-cisla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr)); gap: 8px; margin: 8px 0; }
+.cesko-cisla-karta { display: grid; gap: 2px; align-content: start; text-align: left; padding: 10px 12px; border-radius: 12px;
+  background: var(--panel-svetly); border: 1px solid var(--cara); color: inherit; font: inherit; }
+button.cesko-cisla-karta { cursor: pointer; }
+button.cesko-cisla-karta:hover, button.cesko-cisla-karta:focus-visible { border-color: var(--zluta); }
+.cesko-cisla-ikona { font-size: calc(24px * var(--pismo)); line-height: 1.1; }
+.cesko-cisla-karta small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
+.cesko-cisla-karta strong { font-size: calc(19px * var(--pismo)); }
+.cesko-cisla-akce { font-size: calc(12px * var(--pismo)); color: var(--zluta); }
 /* Sbírka zvířat po prostředích (dávka 538) */
 .sbirka-filtr { margin: 0 0 10px; }
 .sbirka-filtr .stitek { display: inline-flex; align-items: center; gap: 4px; }

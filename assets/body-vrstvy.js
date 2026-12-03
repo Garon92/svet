@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=36618e65';
-import { titulek } from './titulky.js?v=36618e65';
-import { SADY2, textKvete } from './sady2.js?v=36618e65';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=36618e65';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=36618e65';
+import { h, ostrejsiNahled } from './dom.js?v=a0076b86';
+import { titulek } from './titulky.js?v=a0076b86';
+import { SADY2, textKvete } from './sady2.js?v=a0076b86';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=a0076b86';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=a0076b86';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -240,6 +240,29 @@ class BodyVrstva {
     ].filter(Boolean);
   }
 
+  // Rozhledny (K150): kolikátá nejvyšší je (výška je v údajích „… · 42 m“). Přehrady a rybníky (K151): rozloha jako
+  // fotbalová hřiště (hřiště 105 × 68 m), zaokrouhleno na dvě platné číslice.
+  radkyPoradi(nazev) {
+    const out = [];
+    if (this.sada === 'rozhledny') {
+      const vyska = (b) => { const m = /(\d+(?:,\d+)?)\s*m$/.exec(b[5] || ''); return m ? parseFloat(m[1].replace(',', '.')) : 0; };
+      const serazene = this.d.body.filter((b) => vyska(b) > 0).sort((a, b) => vyska(b) - vyska(a));
+      const i = serazene.findIndex((b) => b[0] === nazev);
+      if (i >= 0) {
+        out.push(this.api.fakt('📏 Pořadí', i === 0 ? 'nejvyšší rozhledna na mapě!'
+          : `${i + 1}. nejvyšší rozhledna na mapě – nejvyšší je ${serazene[0][0]} (${String(vyska(serazene[0])).replace('.', ',')} m)`));
+      }
+    }
+    const km2 = this.d.plocha?.[nazev];
+    if (km2) {
+      const hrist = km2 * 1e6 / (105 * 68);
+      const rad = 10 ** Math.max(0, Math.floor(Math.log10(hrist)) - 1);
+      const plocha = km2 < 10 ? String(Math.round(km2 * 10) / 10).replace('.', ',') : String(Math.round(km2));
+      out.push(this.api.fakt('⚽ Rozloha', `asi ${plocha} km² – jako ${(Math.round(hrist / rad) * rad).toLocaleString('cs-CZ')} fotbalových hřišť`));
+    }
+    return out;
+  }
+
   // Karta bodu po klepnutí.
   karta(i) {
     const b = this.d.body[i];
@@ -258,11 +281,14 @@ class BodyVrstva {
     const obsah = [popis];
     // Slova ze slovníčku z textu karty (K184) – endemit, gejzír, maják, orloj…
     if (this.api.pojmy) obsah.push(this.api.pojmy(text));
+    // Zvířata Česka (K147): velikost, váha a co jí – jako v kartě zvířete světa (doplní app.js).
+    const navicKarty = this.api.doplnKartu?.(this.sada, nazev, emoji);
+    if (navicKarty) obsah.push(navicKarty);
     if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
     // Sady s druhým údajem (sopky: kdy soptily) ho ukážou pod „Údaje“.
     if (SADY2[this.sada] && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic), ...(navic2 && this.d.druhyUdaj ? [this.api.fakt(this.d.druhyUdaj, navic2)] : []),
-        ...this.radkyRostliny(nazev)));
+        ...this.radkyRostliny(nazev), ...this.radkyPoradi(nazev)));
     }
     if (this.sada === 'ohrozena' && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));

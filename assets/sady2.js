@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=36618e65';
-import { ROZHLEDNY } from './rozhledny-data.js?v=36618e65';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=a0076b86';
+import { ROZHLEDNY } from './rozhledny-data.js?v=a0076b86';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -321,6 +321,8 @@ export const SADY2 = {
   // ---- H014, H015: přehrady a rybníky Česka
   prehradyCesko: {
     nazev: 'Přehrady a rybníky Česka', ikona: '🏞️', barva: '#4fc3f7', nadtitul: 'Přehrada nebo rybník',
+    // Rozloha hladiny v km² (K151) – karta ji porovná s fotbalovými hřišti. Wikidata a Wikipedie, hladina kolísá.
+    plocha: { Lipno: 48.7, Orlík: 25.5, Slapy: 12.7, Nechranice: 13.4, 'Švihov (Želivka)': 14, Vranov: 7.6, Šance: 2.5, Rozkoš: 8.9, 'Máchovo jezero': 2.6, 'Velké Dářko': 1.7 },
     body: [
       ['Lipno', [14.12, 48.69], '⛸️', 'Největší vodní plocha Česka – „jihočeské moře“ na Vltavě. V zimě se po zamrzlém Lipně dá bruslit desítky kilometrů.', 'Vodní nádrž Lipno', 'přehrada na Vltavě · 48,7 km²'],
       ['Orlík', [14.18, 49.51], '🏰', 'Přehrada s nejvíc vodou v Česku. Zámek Orlík stál dřív vysoko na skále nad řekou – dnes je skoro u hladiny.', 'Vodní nádrž Orlík', 'přehrada na Vltavě · 716 mil. m³'],
@@ -339,6 +341,13 @@ export const SADY2 = {
   // ---- H022: zvířata Česka (kde je dítě může potkat nebo kde žijí nejvíc)
   zvirataCesko: {
     nazev: 'Zvířata Česka', ikona: '🦊', barva: '#ffa94d', nadtitul: 'Zvíře Česka',
+    // Prostředí (K146) – barva kroužku, řádek v kartě a výběr pod přepínačem vrstvy (barvy v app.js PROSTREDI_ZVIRAT_CESKO).
+    prostredi: {
+      'Rys ostrovid': 'les', Vlk: 'les', 'Medvěd hnědý': 'hory', 'Bobr evropský': 'reky', 'Vydra říční': 'reky', 'Čáp bílý': 'louky',
+      'Kamzík horský': 'hory', 'Los evropský': 'les', Jelen: 'les', 'Zubr a divocí koně': 'louky', Losos: 'reky', 'Perlorodka říční': 'reky',
+      'Mlok skvrnitý': 'les', 'Sysel obecný': 'louky', 'Orel mořský': 'reky', 'Ledňáček říční': 'reky', 'Tetřev hlušec': 'hory',
+      Netopýři: 'jeskyne', 'Vlha pestrá': 'louky', 'Zmije obecná': 'louky',
+    },
     body: [
       ['Rys ostrovid', [13.5, 49.02], '🐈', 'Největší česká kočkovitá šelma – má štětičky na uších a vidí i v šeru. Žije hlavně v lesích Šumavy.', 'Rys ostrovid', 'Šumava · vzácný'],
       ['Vlk', [16.2, 50.58], '🐺', 'Vlci se do Česka vrátili – po víc než sto letech tu zase žijí smečky, třeba na Broumovsku nebo na Šumavě.', 'Vlk obecný', 'Broumovsko · vrátil se'],
@@ -869,7 +878,7 @@ export const SADY2 = {
     body: [
       ['Trojmezí u Hrádku nad Nisou', [14.824, 50.8706], '🔺', 'Nejsevernější trojmezí Česka. Hranice Česka, Německa a Polska se potkávají přímo v řece Lužické Nise, v místě, kam se do ní vlévá Oldřichovský potok.', 'Trojmezí (Lužická Nisa)', 'Česko, Německo a Polsko · Hrádek nad Nisou'],
       ['Trojmezí u Hrčavy', [18.8509, 49.5171], '🔺', 'Nejvýchodnější trojmezí Česka v Beskydech. Skutečný hraniční kámen stojí v korytě potoka, kam se špatně chodí – proto tu postavili tři kamenné obelisky, každý v jiném státě: v Česku, Polsku a na Slovensku.', 'Trojmezí (Hrčava)', 'Česko, Polsko a Slovensko · Hrčava'],
-      ['Trojmezí na soutoku Moravy a Dyje', [16.9403, 48.6167], '🔺', 'Tady se řeka Dyje vlévá do Moravy a potkávají se Česko, Rakousko a Slovensko. Je to nejjižnější místo Moravy a s výškou 115 metrů nad mořem i nejnižší místo celého Česka. Kolem roste lužní les.', 'Trojmezí (Dyjský trojúhelník)', 'Česko, Rakousko a Slovensko · Lanžhot'],
+      ['Trojmezí na soutoku Moravy a Dyje', [16.9403, 48.6167], '🔺', 'Tady se řeka Dyje vlévá do Moravy a potkávají se Česko, Rakousko a Slovensko. Je to nejjižnější a zároveň nejnižší místo Moravy – jen asi 148 metrů nad mořem. Kolem roste lužní les.', 'Trojmezí (Dyjský trojúhelník)', 'Česko, Rakousko a Slovensko · Lanžhot'],
       ['Trojmezí na Šumavě', [13.8396, 48.7716], '🔺', 'Horské sedlo mezi Plechým a Trojmeznou ve výšce 1 324 metrů, kde se potkávají Česko, Německo a Rakousko. Stojí tu trojboký žulový sloupek se znaky všech tří států.', 'Trojmezí (Šumava)', 'Česko, Německo a Rakousko · Šumava'],
       ['Vaalserberg', [6.0208, 50.7547], '🔺', 'Kopec, kde se potkávají Belgie, Německo a Nizozemsko. S výškou 322 metrů je to nejvyšší místo evropské části Nizozemska. Kdysi se tu potkávaly dokonce čtyři země – sousedil tu i malinký stát Neutrální Moresnet.', 'Vaalserberg', 'Belgie, Německo a Nizozemsko · Vaalserberg'],
       ['Trojmezí v Basileji', [7.5893, 47.59], '🔺', 'Ve švýcarské Basileji se na řece Rýn potkávají Švýcarsko, Francie a Německo. Na břehu stojí stříbrný památník a za pár minut tu můžeš navštívit všechny tři země.', 'Basilej', 'Francie, Německo a Švýcarsko · Basilej'],

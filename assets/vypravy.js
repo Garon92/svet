@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=36618e65';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=36618e65';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=a0076b86';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=a0076b86';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -907,7 +907,7 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Trojmezí u Hrádku nad Nisou', bod: [14.824, 50.8706], zoom: 14, wiki: 'Trojmezí (Lužická Nisa)', text: 'Nejsevernější trojmezí Česka. Hranice Česka, Německa a Polska se potkávají přímo v řece Lužické Nise, v místě, kam se do ní vlévá Oldřichovský potok.' },
       { nadpis: 'Trojmezí na Šumavě', bod: [13.8396, 48.7716], zoom: 14, wiki: 'Trojmezí (Šumava)', text: 'Horské sedlo mezi Plechým a Trojmeznou ve výšce 1 324 metrů, kde se potkávají Česko, Německo a Rakousko. Stojí tu trojboký žulový sloupek se znaky všech tří států.' },
-      { nadpis: 'Trojmezí na soutoku Moravy a Dyje', bod: [16.9403, 48.6167], zoom: 14, wiki: 'Trojmezí (Dyjský trojúhelník)', text: 'Tady se řeka Dyje vlévá do Moravy a potkávají se Česko, Rakousko a Slovensko. Je to nejjižnější místo Moravy a s výškou 115 metrů nad mořem i nejnižší místo celého Česka. Kolem roste lužní les.' },
+      { nadpis: 'Trojmezí na soutoku Moravy a Dyje', bod: [16.9403, 48.6167], zoom: 14, wiki: 'Trojmezí (Dyjský trojúhelník)', text: 'Tady se řeka Dyje vlévá do Moravy a potkávají se Česko, Rakousko a Slovensko. Je to nejjižnější a zároveň nejnižší místo Moravy – jen asi 148 metrů nad mořem. Kolem roste lužní les.' },
       { nadpis: 'Trojmezí u Hrčavy', bod: [18.8509, 49.5171], zoom: 14, wiki: 'Trojmezí (Hrčava)', text: 'Nejvýchodnější trojmezí Česka v Beskydech. Skutečný hraniční kámen stojí v korytě potoka, kam se špatně chodí – proto tu postavili tři kamenné obelisky, každý v jiném státě: v Česku, Polsku a na Slovensku.' },
     ],
   },
@@ -1305,8 +1305,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=36618e65'), import('./denik.js?v=36618e65').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=36618e65').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=a0076b86'), import('./denik.js?v=a0076b86').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=a0076b86').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
