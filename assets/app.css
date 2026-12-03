@@ -368,6 +368,7 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 .foto-sipka:hover { background: rgba(0, 0, 0, 0.75); }
 .foto-sipka-vlevo { left: 10px; }
 .foto-sipka-vpravo { right: 10px; }
+.foto-sipka[hidden] { display: none; }
 .foto-sipka.nacita { opacity: 0.55; cursor: progress; }
 @media (pointer: coarse) { .foto-sipka { width: 58px; height: 58px; } }
 .dialog-foto figcaption { padding: 14px 20px 18px; }
@@ -1360,8 +1361,6 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .objevuj-telo section[style] > h3 { border-left: 4px solid var(--barva-skupiny); padding-left: 8px; border-radius: 2px; }
 .objevuj-dlazdice.zapnuto { border-color: var(--zelena); }
 .objevuj-dlazdice.bez-internetu { opacity: 0.55; }
-.sane-soby { font-size: 30px; line-height: 1; padding: 4px; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55)); }
-.sane-soby[hidden] { display: none; }
 .objevuj-polozka { position: relative; display: grid; }
 .objevuj-polozka[hidden] { display: none; }
 .objevuj-polozka > .objevuj-dlazdice { width: 100%; height: 100%; padding-right: 40px; }

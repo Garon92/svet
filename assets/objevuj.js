@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=ab8832cc';
-import { KAMERY } from './sluzba.js?v=ab8832cc';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ab8832cc';
+import { h } from './dom.js?v=c7aa6bba';
+import { KAMERY, SLUZBA } from './sluzba.js?v=c7aa6bba';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c7aa6bba';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -20,7 +20,7 @@ export const OBJEVUJ = [
       ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
       ['🏙️', 'Nejvyšší stavby světa', 'Burdž Chalífa, Eiffelovka… a kolikrát jsou vyšší než Petřín.', 'stavby'],
       ['🌉', 'Mosty a tunely', 'Golden Gate, Eurotunel, nejdelší most světa.', 'mosty'],
-      ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
+      ['✈️', 'Letový provoz', SLUZBA ? 'Skutečná letadla, která právě letí – odkud a kam letí, jak vysoko a jak rychle.' : 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
       ...(KAMERY ? [['📷', 'Webkamery světa', 'Jak to teď vypadá na horách, u moře i ve městech – obrázky z kamer.', 'kamery']] : []),
       ['🛫', 'Letiště', 'Letiště Česka a ta nejzajímavější na světě – na pláži, na umělém ostrově i s vodopádem uvnitř.', 'letiste'],
       ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],

@@ -133,6 +133,10 @@ const ticho = (k) => k.addInitScript(() => {
     viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', geolocation: { latitude: 49.195, longitude: 16.608 }, permissions: ['geolocation'],
   });
   await ticho(kontext);
+  // Služba Glóbu (adresa v assets/sluzba.js) se v testu doopravdy nevolá – odpoví prázdně; testy živých dat si ji podvrhnou samy.
+  const sluzbaTest = (fs.readFileSync(path.join(ROOT, 'assets', 'sluzba.js'), 'utf8').match(/SLUZBA = '([^']+)'/) || [])[1];
+  if (sluzbaTest) await kontext.route(`${sluzbaTest}**`, (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ t: null, cas: Date.now(), letadla: [], kamery: [] }) }));
   const page = await kontext.newPage();
   page.setDefaultTimeout(60_000);
   // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
@@ -3054,6 +3058,11 @@ const ticho = (k) => k.addInitScript(() => {
     await vypniZLegendy('Polární záře');
 
     await objevuj('Letový provoz');
+    // Ukázka rušných tras (bez služby): služba se v testu vypne a mapa se vrátí nad Evropu.
+    await page.evaluate(async () => {
+      (await window.globus.modulVrstvy('letadla')).sluzba = '';
+      window.globus.map.jumpTo({ center: [10, 45], zoom: 2.6, pitch: 0, bearing: 0 });
+    });
     await cekejNaData(page, 'letadla', 40);
     await cekejNaKlid(page);
     await page.evaluate(() => {
@@ -3107,7 +3116,7 @@ const ticho = (k) => k.addInitScript(() => {
       window.globus.map.jumpTo(pohled);
     }, puvodniPohled);
     for (const adresa of ['https://sluzba.test/**', 'https://api.adsbdb.com/**', 'https://api.planespotters.net/**', 'https://fotky.test/**']) await page.unroute(adresa);
-    await vypniZLegendy('Letový');
+    await vypniZLegendy('etový provoz');
 
     // Webkamery (služba Glóbu → Windy): podvržená služba – žluté body zblízka, karta se snímkem a odkazem na windy.com.
     await page.route('https://sluzba.test/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ cas: Date.now(), kamery: [
@@ -8290,22 +8299,23 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { const api = window.globus.pas.api; api.onOdznak({ id: 'test-a', ikona: '🅰️', nazev: 'Testovací A' }); api.onOdznak({ id: 'test-b', ikona: '🅱️', nazev: 'Testovací B' }); });
       await cekejNa(page, 'víc odznaků v jednom oznámení', () => (window.globus.posledniOdznaky || []).join() === 'test-a,test-b'
         && /Nové odznaky: Testovací A, Testovací B/.test(document.getElementById('oznameni')?.textContent || ''), null, 10_000);
-      // Sáně se soby (advent): modul je umí vypustit (v testu ručně – jinak by kryly klepnutí do mapy), vypnutí výzdoby je odebere.
-      const sane = await page.evaluate(async () => {
-        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
-        const m = await import(`/assets/sezona.js?v=${v}`);
-        const puvodni = localStorage.getItem('globus-sezona');
-        const ml = await import('/assets/vendor/maplibre-gl/maplibre-gl.mjs');
-        const mk = m.spustSane({ map: window.globus.map, maplibregl: ml, vynutit: true });
-        const r = { je: !!document.querySelector('.sane-soby'), advent: m.jeAdvent(new Date(2026, 11, 24)) && !m.jeAdvent(new Date(2026, 6, 1)),
-          hoste: [m.hostSezony(new Date(2027, 2, 28)), m.hostSezony(new Date(2027, 1, 8)), m.hostSezony(new Date(2027, 6, 1))].join() };
-        m.nastavVyzdobu(false);
-        r.pryc = !document.querySelector('.sane-soby');
-        if (puvodni === null) localStorage.removeItem('globus-sezona'); else localStorage.setItem('globus-sezona', puvodni);
-        mk?.remove();
+      // Šipky u fotek: fotky kolem místa, kde listování začalo, od nejbližší dál – na směru nezáleží, ‹ vede zpátky.
+      const rada = await page.evaluate(() => {
+        const f = window.globus.fotky;
+        const puvodni = f.vysledky.commons;
+        const bod = (id, lat, lng) => ({ druh: 'commons', pageid: id, lat, lng, nazev: `Fotka ${id}` });
+        const start = bod(1, 50, 14);
+        // sever 1,1 km, západ 2,1 km, východ 3,6 km, jih 11 km
+        f.vysledky.commons = [bod(2, 50, 14.05), bod(3, 50.01, 14), bod(4, 50, 13.97), bod(5, 49.9, 14), start];
+        f.rada = null;
+        const cesta = [start];
+        for (let i = 0; i < 4; i++) cesta.push(f.soused(cesta.at(-1), 1));
+        const r = { tam: cesta.map((x) => x?.pageid).join(), zpet: f.soused(cesta[2], -1)?.pageid ?? null, prvni: f.soused(start, -1) };
+        f.vysledky.commons = puvodni;
+        f.rada = null;
         return r;
       });
-      ocekavej(sane.je && sane.pryc && sane.advent && sane.hoste === 'velikonoce,masopust,', `sáně se soby a sezónní hosté (${JSON.stringify(sane)})`);
+      ocekavej(rada.tam === '1,3,4,2,5' && rada.zpet === 3 && rada.prvni === null, `šipky u fotek: nejbližší fotky kolem místa (${JSON.stringify(rada)})`);
       // Malý stát v kartě proti Praze (Vatikán) a síla zemětřesení po dětsku.
       await page.evaluate(() => window.globus.ukazStat('VAT'));
       await cekejNa(page, 'Vatikán proti Praze', () => /menší než Praha/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 20_000);

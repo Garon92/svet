@@ -6,7 +6,7 @@
 //    která se k rádiu připojí, přečte jen název písně a hned se odpojí.
 // Odkazy se ukážou jen u písničky, kterou zná katalog iTunes – ne u zpráv, reklamy nebo názvu rádia.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=ab8832cc';
+import { SLUZBA } from './sluzba.js?v=c7aa6bba';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
 const PRODLEVA = 2500; // první dotaz až po chvíli poslechu – rychlé přepínání ⏭ nic nestahuje

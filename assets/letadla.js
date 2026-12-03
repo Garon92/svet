@@ -3,9 +3,9 @@
 // prohlížeč si je napřímo vzít nesmí). Mezi dvěma dotazy (po 10 s) se letadla posouvají sama podle rychlosti a směru.
 // Z dálky (celý glóbus) nebo bez služby ukázka: letadla na skutečných nejrušnějších trasách světa a z Prahy, letí
 // rychlostí dopravních letadel po nejkratší cestě (oblouk na glóbu) a odlétají podle toho, jak často se na trase létá.
-import { h } from './dom.js?v=ab8832cc';
-import { SLUZBA } from './sluzba.js?v=ab8832cc';
-import { bezOdkazu } from './rodice-zaklad.js?v=ab8832cc';
+import { h } from './dom.js?v=c7aa6bba';
+import { SLUZBA } from './sluzba.js?v=c7aa6bba';
+import { bezOdkazu } from './rodice-zaklad.js?v=c7aa6bba';
 
 const LETISTE = {
   PRG: ['Praha', 14.26, 50.1], LHR: ['Londýn', -0.46, 51.47], CDG: ['Paříž', 2.55, 49.01], FRA: ['Frankfurt', 8.57, 50.04], AMS: ['Amsterdam', 4.76, 52.31],
@@ -70,6 +70,8 @@ export function posun([lon, lat], smer, km) {
 
 const vzdalenostKm = (a, b) => oblouk(a, b).km;
 const SMERY = ['sever', 'severovýchod', 'východ', 'jihovýchod', 'jih', 'jihozápad', 'západ', 'severozápad'];
+// „AIRBUS A-330-300“ → „Airbus A-330-300“ (zkratky jako ATR nebo BD-700 zůstanou).
+const hezkyTyp = (t) => String(t || '').replace(/\b([A-Z])([A-Z]{3,})\b/g, (_, a, b) => a + b.toLowerCase());
 export const smerSlovy = (stupne) => SMERY[Math.round((((stupne % 360) + 360) % 360) / 45) % 8];
 
 class Letadla {
@@ -250,7 +252,7 @@ class Letadla {
     otevriInfo(hlavicka('Letadlo – živě', `✈️ ${nazev}`, `Letadlo ${nazev}`),
       trasa,
       h('dl', { class: 'fakta' },
-        fakt('Letadlo', p.popis || p.typ || 'neznámé'),
+        fakt('Letadlo', hezkyTyp(p.popis) || p.typ || 'neznámé'),
         fakt('Výška', p.zeme ? 'na zemi' : p.vyska >= 0 ? `${cislo(p.vyska)} m` : '—'),
         fakt('Rychlost', p.rychlost >= 0 ? `${cislo(p.rychlost)} km/h` : '—'),
         fakt('Letí na', p.zeme ? '—' : smerSlovy(p.kurz)),

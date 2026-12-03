@@ -52,9 +52,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat). Co znamenají barvy a kroužky
   zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout).
 - **🌬️ Vítr teď, 🌧️ srážkový radar a ✈️ letový provoz:** tisíce čárek letí po větru nad celou Zemí (Open-Meteo, obnova
-  po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední hodina (RainViewer). Letadla létají po
-  skutečných nejrušnějších trasách světa a z Prahy, ale jsou to **ukázková letadla** – živá data letadel bez vlastního
-  serveru použít nejde (služby to z webové stránky nepovolují), a karta letadla to říká.
+  po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední hodina (RainViewer). Zblízka jsou na mapě
+  **skutečná letadla, která právě letí** (adsb.fi přes službu Glóbu, barva podle výšky) a karta letadla ukáže typ, výšku,
+  rychlost, směr, trasu letu (adsbdb.com) a fotku (Planespotters.net); z dálky létají ukázková letadla po nejrušnějších trasách.
 - **🐾 Stěhování zvířat a 💧 Pusť kapku:** čáp bílý, rybák dlouhoocasý, keporkak, motýl monarcha, sob karibu a pakoně
   putují po glóbu – klepni na zvíře a „Leť s nimi“. Kapka vody ukáže, kudy teče Vltava (Labem do Severního moře), Dunaj
   a Nil – kamera ji sleduje a u důležitých míst se ukáže (a v režimu „Čti mi“ přečte) popisek.
@@ -122,8 +122,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   laut.fm), přímo ze streamu, nebo přes službu Glóbu (viz Jak to funguje uvnitř) a písnička se ověří v katalogu iTunes – zprávy,
   reklama ani název stanice se jako písnička neukážou. 🎲 **Náhodné rádio** jde vybrat podle světadílu a druhu hudby.
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
-  Otevřenou fotku jde **listovat šipkami** ◀ ▶ (i klávesami ← → nebo přejetím prstem) na sousední fotky na obě strany –
-  když dojdou, načtou se další o kus dál, takže se dá „procházet“ krajinou pořád dál.
+  Otevřenou fotku jde **listovat šipkami** ‹ › (i klávesami ← → nebo přejetím prstem): › ukáže další fotku kolem místa, kde
+  listování začalo – od nejbližší dál, na směru nezáleží – a ‹ vrátí zpátky. Když fotky dojdou, načtou se další v širším okolí.
 - **Hledání** států, měst, krajů, řek, hor, parků, památek, hradů, zvířat, jídel i svátků bez ohledu na diakritiku („vltava“, „snezka“),
   s překlepy („francje“, „itlie“), podle přezdívek („Anglie“, „Amerika“, „Holandsko“) i anglicky („Germany“).
   Najde i **všech 6 259 obcí Česka** (s okresem, krajem a počtem obyvatel), **8 984 částí obcí a čtvrtí** (Smíchov, Líšeň,
@@ -267,9 +267,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   procvičit podle chyb a nejoblíbenější činnosti, ✍️ vlastní otázky do kvízu (i odkazem `?otazky=`), 🖨️ test k tisku s klíčem,
   📊 odkaz s pokrokem bez jména (`?prehled=`), 📅 v přehledu týdne i **které státy dítě nově objevilo**, 🌙 hodiny, kdy se dá glóbus používat (mimo ně „Glóbus odpočívá“, odemkne PIN),
   💾 záloha všeho do souboru a obnovení, 🇨🇿 start rovnou na Česku a skrytí her („jen učení“).
-- **🦌🛷 Sezónní výzdoba**: v zimě při spuštění chvilku sněží a v adventu (1. 12. – 6. 1.) letí kolem světa sáně se soby;
-  klepnutí na ně nabídne kvíz Vánoce ve světě.
-  Vypíná se v Nastavení, nezobrazí se s omezeným pohybem, v klidném a úsporném režimu, po přiblížení ani během kvízu a her.
+- **❄️ Sezónní výzdoba**: v zimě při spuštění chvilku sněží. Vypíná se v Nastavení.
 - **❓ Tajné odznaky** v pasu (dokud je dítě nezíská, jsou skryté): Noční sova (glóbus večer po osmé), Za tučňáky
   (karta Antarktidy) a Zdvořilý cestovatel (do hledání napsat „ahoj“).
 - **Přístupnost** (v Nastavení): rychlé předvolby **📖 Čtení**, **👓 Zrak** a **✋ Ovládání** (jedním klepnutím), vysoký kontrast, lepší čitelnost (mezery), bez animací (okamžité přelety, glóbus se netočí),
@@ -849,9 +847,9 @@ všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje 
 
 **Služba Glóbu (`tools/sluzba/`).** Malý Cloudflare Worker na to, co prohlížeč sám nesmí: název písně z vysílání rádií
 (`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč jen jako tajemství
-Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresu
-zapsat do `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby glóbus funguje dál – letadla
-jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo.
+Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
+je v `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby (prázdné `SLUZBA`) glóbus funguje
+dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo.
 
 **Data a nástroje.** `data/` – GeoJSON a JSON (státy, obce, vrstvy), vznikají skripty `tools/build_*.py` (viz Jak data
 vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `tools/test_casti.cjs` – jeho rozdělení na

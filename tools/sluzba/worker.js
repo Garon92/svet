@@ -255,6 +255,8 @@ async function letadla(parametry, json) {
 // typu, registrace, kategorie]. Polohy starší než minuta se vynechají.
 export function letadlo(a) {
   if (typeof a?.lat !== 'number' || typeof a?.lon !== 'number' || (typeof a.seen_pos === 'number' && a.seen_pos > 60)) return null;
+  // Auta a překážky na letištích (kategorie C, typ GND/TWR) nejsou letadla.
+  if (/^C/i.test(String(a.category || '')) || /^(GND|TWR)$/i.test(String(a.t || ''))) return null;
   const stopy = a.alt_baro === 'ground' ? 0 : typeof a.alt_geom === 'number' ? a.alt_geom : typeof a.alt_baro === 'number' ? a.alt_baro : null;
   const smer = typeof a.track === 'number' ? a.track : typeof a.true_heading === 'number' ? a.true_heading : null;
   const text = (x, n) => String(x ?? '').trim().slice(0, n);

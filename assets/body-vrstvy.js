@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=ab8832cc';
-import { titulek } from './titulky.js?v=ab8832cc';
-import { SADY2 } from './sady2.js?v=ab8832cc';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=ab8832cc';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ab8832cc';
+import { h, ostrejsiNahled } from './dom.js?v=c7aa6bba';
+import { titulek } from './titulky.js?v=c7aa6bba';
+import { SADY2 } from './sady2.js?v=c7aa6bba';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=c7aa6bba';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=c7aa6bba';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {

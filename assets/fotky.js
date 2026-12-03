@@ -128,6 +128,8 @@ async function nactiInat(lat, lng, r, signal) {
 }
 const NACITANI = { commons: nactiCommons, wiki: nactiWiki, inat: nactiInat };
 const klicFotky = (x) => String(x.pageid ?? x.odkaz ?? x.nahled);
+// Vzdálenost dvou míst v metrech (rovinná přibližka – na desítky kilometrů stačí).
+const vzdalenost = (a, b) => Math.hypot((a.lat - b.lat) * 111_320, (a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180));
 
 export class Fotky {
   constructor(map, { onStav, onOtevri }) {
@@ -218,6 +220,7 @@ export class Fotky {
       else el.textContent = 'W';
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
+        this.rada = null; // klepnutí na fotku na mapě = listování začne od ní
         this.onOtevri(p);
       });
       // Zvětšení při najetí je na vnitřním tlačítku – vnější prvek polohuje MapLibre.
@@ -229,12 +232,22 @@ export class Fotky {
     }
   }
 
-  // Listování šipkami: řada fotek od západu na východ (◀ = na západ, ▶ = na východ). Na konci řady se načtou
-  // další fotky kousek dál tím směrem – jde to tak donekonečna.
+  // Listování šipkami: fotky kolem místa, kde listování začalo (fotka, na kterou dítě klepnulo), od nejbližší
+  // dál – na směru nezáleží. › = další o kousek dál, ‹ = zpátky stejnou cestou. Na konci řady se načtou fotky
+  // v širším okolí téhož místa, dokud nějaké jsou.
   zacniRadu(p) {
-    const vse = Array.isArray(this.vysledky[p.druh]) ? this.vysledky[p.druh] : [];
-    const mapa = new Map([...vse, p].map((x) => [klicFotky(x), x]));
-    this.rada = { druh: p.druh, polozky: [...mapa.values()].sort((a, b) => a.lng - b.lng) };
+    this.rada = { druh: p.druh, stred: p, polozky: [p] };
+    this.pridejDoRady(Array.isArray(this.vysledky[p.druh]) ? this.vysledky[p.druh] : []);
+  }
+
+  // Nové fotky na konec řady – seřazené od nejbližší k místu, kde listování začalo. Vrací, kolik jich přibylo.
+  pridejDoRady(nove) {
+    const { polozky, stred } = this.rada;
+    const zname = new Set(polozky.map(klicFotky));
+    const pridat = [...new Map(nove.filter((x) => !zname.has(klicFotky(x))).map((x) => [klicFotky(x), x])).values()];
+    pridat.sort((a, b) => vzdalenost(stred, a) - vzdalenost(stred, b));
+    polozky.push(...pridat);
+    return pridat.length;
   }
 
   soused(p, smer) {
@@ -245,19 +258,14 @@ export class Fotky {
 
   async dalsi(p, smer) {
     const hned = this.soused(p, smer);
-    if (hned) return hned;
-    const pol = this.rada.polozky;
-    // Kousek dál (3, 6, 9… km) – dokud se nenajde fotka, kterou ještě v řadě nemáme.
-    for (let krok = 1; krok <= 5; krok++) {
-      const posun = (0.035 * krok * smer) / Math.max(0.2, Math.cos((p.lat * Math.PI) / 180));
-      const nove = await NACITANI[p.druh](+p.lat.toFixed(4), +(p.lng + posun).toFixed(4), 2500 + 1500 * krok).catch(() => []);
-      const zname = new Set(pol.map(klicFotky));
-      const pridat = nove.filter((x) => !zname.has(klicFotky(x)));
-      if (!pridat.length) continue;
-      pol.push(...pridat);
-      pol.sort((a, b) => a.lng - b.lng);
-      const vedle = this.soused(p, smer);
-      if (vedle) return vedle;
+    if (hned || smer < 0) return hned; // na začátku řady zpátky už nic není
+    const rada = this.rada;
+    // Širší okolí téhož místa: kruh o polovinu větší, než kam řada zatím sahá (aspoň 2 km), pak dvakrát větší…
+    let r = Math.max(2000, 1.5 * Math.max(...rada.polozky.map((x) => vzdalenost(rada.stred, x))));
+    for (let pokus = 0; pokus < 4 && r <= 200_000; pokus++, r *= 2) {
+      const nove = await NACITANI[p.druh](+rada.stred.lat.toFixed(4), +rada.stred.lng.toFixed(4), Math.round(r)).catch(() => []);
+      if (this.rada !== rada) return null; // mezitím začalo listování jinde
+      if (this.pridejDoRady(nove)) return this.soused(p, 1);
     }
     return null;
   }
