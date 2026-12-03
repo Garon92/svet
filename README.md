@@ -732,6 +732,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *Pravěcí lidé*, *Sporty a hry světa*, *Voda pod zemí* a *Jak měříme čas*; zastávky samy zapnou svou vrstvu (rostliny,
   okresy, starověk, sporty, časová pásma…) nebo mapu minulosti, na konci je 5 otázek, pracovní list a scénář hodiny
   a všechny jsou v Mapě učiva.
+- **Kartičky, pojmy a zajímavosti z vrstev:** nové kartičky na opakování *Kde žijí zvířata*, *Rok vzniku států*,
+  *Staré SPZ okresů* a *Gejzíry, majáky a orloje* (Leitnerovy krabičky, i k vystřižení); Slovníček má 37 nových pojmů
+  s obrázky (endemit, biom, býložravec, masožravec, všežravec, hmyzožravec, kolonie, nezávislost, okres, trojmezí, kras,
+  propast, lázně, starověk, hieroglyfy, akvadukt, maják, orloj, solná pláň, vnitrozemský a ostrovní stát…); karta zvířete
+  řekne, jestli je to býložravec, masožravec, všežravec nebo hmyzožravec a jestli je to endemit, a karty míst z vrstev
+  (rostliny, gejzíry, majáky…) odkazují na pojmy ve svém textu; Věděl jsi? má nové skupiny Zvířata, Rostliny a Zvláštní místa.
 - **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
   a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
 

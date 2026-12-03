@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=2eec49ec';
-import { KAMERY, SLUZBA } from './sluzba.js?v=2eec49ec';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2eec49ec';
+import { h } from './dom.js?v=05a49042';
+import { KAMERY, SLUZBA } from './sluzba.js?v=05a49042';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=05a49042';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -211,6 +211,10 @@ export const OBJEVUJ = [
       ['🏳️', 'Kartičky – vlajky', 'Poznáš vlajku? Každý den pár kartiček.', 'kartickyVlajky'],
       ['⛰️', 'Kartičky – nejvyšší hory', 'Nejvyšší hora každého státu – každý den pár kartiček.', 'kartickyHory'],
       ['💰', 'Kartičky – měny', 'Jakou měnou se kde platí? Každý den pár kartiček.', 'kartickyMeny'],
+      ['🐾', 'Kartičky – kde žijí zvířata', 'Lev, tučňák, koala… Kde které zvíře žije? Každý den pár kartiček.', 'kartickyZvirata'],
+      ['📅', 'Kartičky – rok vzniku států', 'Od kterého roku je který stát samostatný? Každý den pár kartiček.', 'kartickyVznik'],
+      ['🚗', 'Kartičky – staré SPZ okresů', 'BN, KV, ZL… Ze kterého okresu bylo auto? Každý den pár kartiček.', 'kartickySpz'],
+      ['🌋', 'Kartičky – gejzíry, majáky a orloje', 'Kde stříká Strokkur a kde svítí Herkulova věž? Každý den pár kartiček.', 'kartickyMista'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
       ['🧳', 'Deník cestovatele na papír', 'Vytiskni si stránku do deníku z výletu – kam, s kým, vlajka a obrázek.', 'tiskDeniku'],
       ['✂️', 'Domino vlajek k vystřižení', 'Vytiskni si domino – ke jménu státu přilož kostku s jeho vlajkou.', 'tiskDomina'],

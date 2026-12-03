@@ -142,16 +142,35 @@ const ticho = (k) => k.addInitScript(() => {
   // Při pádu vypsat začátek posledního page.evaluate – hned je vidět, která kontrola spadla (i v CI).
   let posledniEvaluate = '';
   const evaluate = page.evaluate.bind(page);
-  // Chromium občas „ztratí“ promise rozběhnutého page.evaluate (dynamický import nového modulu přes service worker se
-  // zasekne a promise uklidí garbage collector) – takovou kontrolu jednou zopakujeme, jinak by test spadl náhodně.
+  // Chromium občas „ztratí“ promise rozběhnutého page.evaluate („Resulting promise was garbage collected“ – inspektor
+  // drží výsledek jen slabě). Kontrola proto běží přes obal, který svůj promise drží ve stránce (window.__bezi), dokud
+  // nedoběhne; kdyby se přesto ztratil, zkusí se znovu. A žádná kontrola nesmí viset donekonečna (page.evaluate sám
+  // časový limit nemá).
+  const vStrance = (fn, arg, maArg) => evaluate(async ([src, ma, a]) => {
+    const f = new Function(`return (${src}\n)`)();
+    const p = Promise.resolve(ma ? f(a) : f());
+    const bezi = (window.__bezi ||= new Set());
+    bezi.add(p);
+    try { return await p; } finally { bezi.delete(p); }
+  }, [String(fn), maArg, arg]);
   page.evaluate = async (fn, ...args) => {
     posledniEvaluate = String(fn).replace(/\s+/g, ' ').slice(0, 240);
+    if (typeof fn !== 'function') return evaluate(fn, ...args);
+    let limit;
+    const hlidac = new Promise((_, ne) => { limit = setTimeout(() => ne(new Error(`page.evaluate běží přes 150 s: ${posledniEvaluate.slice(0, 120)}`)), 150_000); });
+    hlidac.catch(() => {});
     try {
-      return await evaluate(fn, ...args);
-    } catch (e) {
-      if (!/promise was garbage collected/i.test(e.message)) throw e;
-      console.log(`  (ztracený promise – opakuji page.evaluate: ${posledniEvaluate.slice(0, 90)}…)`);
-      return evaluate(fn, ...args);
+      for (let pokus = 1; ; pokus += 1) {
+        try {
+          return await Promise.race([vStrance(fn, args[0], args.length > 0), hlidac]);
+        } catch (e) {
+          if (!/promise was garbage collected/i.test(e.message) || pokus >= 3) throw e;
+          console.log(`  (ztracený promise – opakuji page.evaluate: ${posledniEvaluate.slice(0, 90)}…)`);
+          await new Promise((ok) => setTimeout(ok, 1000));
+        }
+      }
+    } finally {
+      clearTimeout(limit);
     }
   };
   // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
@@ -2074,6 +2093,7 @@ const ticho = (k) => k.addInitScript(() => {
       const { ZAJIMAVOSTI, NAZVY } = await import(`./assets/zajimavosti.js${v}`);
       for (const k of Object.keys(ZAJIMAVOSTI)) if (!NAZVY[k] || ZAJIMAVOSTI[k].length < 5) chyby.push(`zajímavosti: skupina ${k}`);
       if ((ZAJIMAVOSTI.cesko || []).length < 20) chyby.push('zajímavosti: Česko má mít aspoň 20');
+      if ((ZAJIMAVOSTI.zvirata || []).length + (ZAJIMAVOSTI.rostliny || []).length < 30 || (ZAJIMAVOSTI.mista || []).length < 20) chyby.push('zajímavosti: zvířata, rostliny a místa');
       const [tvary, minulost, kvizMinulosti] = await Promise.all(['rekordy_tvary', 'dejiny_staty', 'dejiny_kviz'].map((s) => fetch(`data/${s}.json${v}`).then((r) => r.json())));
       if (tvary.features.length < 12) chyby.push('rekordy_tvary.json: málo tvarů');
       if (!minulost.staty.CZE?.some((r) => r?.[0]?.[0] === 'Československo')) chyby.push('dejiny_staty.json: Česko bez Československa');
@@ -7346,10 +7366,14 @@ const ticho = (k) => k.addInitScript(() => {
         const m = await import(`/assets/velikosti-zvirat.js?v=${v}`);
         const z = await fetch('/data/zvirata.json').then((r) => r.json());
         const bez = [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.VELIKOSTI[n]);
-        return { bez, bezPotravy: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.POTRAVA[n]), zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2) };
+        return { bez, bezPotravy: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.POTRAVA[n]), zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2),
+          bezDruhu: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.DRUH_POTRAVY[n]), kiviKarta: m.radekVelikosti('Kivi', '🥝')?.textContent || '', pojmyLemura: m.pojmyZvirete('Lemur kata') };
       });
       ocekavej(!velikosti.bez.length && !velikosti.bezPotravy.length && /Co jí: listí z vysokých akácií/.test(velikosti.zirafa) && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
-        && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak), `jak velké je zvíře (${JSON.stringify(velikosti)})`);
+        && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak)
+        // Býložravec/masožravec… a endemit (K184).
+        && !velikosti.bezDruhu.length && /Je to býložravec\./.test(velikosti.zirafa) && /Je to hmyzožravec\./.test(velikosti.kiviKarta)
+        && /Endemit: žije jen na Novém Zélandu/.test(velikosti.kiviKarta) && velikosti.pojmyLemura === 'býložravec endemit', `jak velké je zvíře (${JSON.stringify(velikosti)})`);
       // Kdo koho jí? (F080): špatná karta poradí, správné pořadí dá hvězdu a ukáže řetězec se šipkami.
       const retezce = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -7515,7 +7539,8 @@ const ticho = (k) => k.addInitScript(() => {
       const zvirataTady = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
         const stitky = async () => {
-          for (let t = 0; t < 80 && !document.querySelector('#info:not([hidden]) .karta-zvirata:not([hidden]) .stitek'); t += 1) await cekej(100);
+          // Poprvé se načítají hranice států (750 kB) – na vytíženém počítači to trvá i přes 8 s.
+          for (let t = 0; t < 250 && !document.querySelector('#info:not([hidden]) .karta-zvirata:not([hidden]) .stitek'); t += 1) await cekej(100);
           return [...document.querySelectorAll('#info:not([hidden]) .karta-zvirata .stitek')].map((b) => b.textContent);
         };
         window.globus.ukazStat('AUS');
@@ -7709,6 +7734,25 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(pojmy.pojmy === 'Poušť,Delta,Oáza,OSN,Poloostrov,Průplav' && pojmy.nic && /Poušť: Krajina, kde skoro neprší/.test(pojmy.vysvetleni) && pojmy.pozadano === 'Poušť' && pojmy.zavreno,
         `slova z textu (${JSON.stringify(pojmy)})`);
+      // Nové pojmy (K183, K198): skloňované tvary, „kolonie tučňáků“ není kolonie státu; karta gejzíru z vrstvy odkáže na pojem (K184).
+      const pojmy2 = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/slovnicek.js?v=${v}`);
+        const t = (x) => m.pojmyVTextu(x).map((p) => p[0]).join(',');
+        const r = {
+          a: t('Lemur je endemit Madagaskaru a býložravec. Na ostrově je kolonie tučňáků. Indie bývala britskou kolonií. V okrese Cheb jsou lázně a vede tam cyklostezka.'),
+          b: t('Na Šumavě v Národním parku jsou rašeliniště a u Hrčavy je trojmezí. Moravský kras má propast Macocha a v Praze je orloj.'),
+          pocet: m.POJMY.length,
+        };
+        const M = await window.globus.modulVrstvy('gejziry');
+        M.karta(0);
+        for (let i = 0; i < 50 && !document.querySelector('#info:not([hidden]) .pojmy-z-textu'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        r.karta = document.querySelector('#info:not([hidden]) .pojmy-z-textu')?.textContent || '';
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return r;
+      });
+      ocekavej(pojmy2.a === 'Endemit,Býložravec,Kolonie,Okres,Lázně,Cyklostezka' && pojmy2.b === 'Národní park,Rašeliniště,Trojmezí,Kras,Propast,Orloj' && pojmy2.pocet >= 110
+        && /Gejzír/.test(pojmy2.karta), `nové pojmy v textu a v kartě místa (${JSON.stringify(pojmy2)})`);
       // Hledání hlasem: z dětské věty zbude jen hledané slovo.
       const diktat = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -7892,6 +7936,31 @@ const ticho = (k) => k.addInitScript(() => {
         return r;
       });
       ocekavej(/nejvyšší hory/.test(kartickyHor.nadpis) && /Nejvyšší hora státu/.test(kartickyHor.otazka) && /\d m\)/.test(kartickyHor.odpoved), `kartičky hor (${JSON.stringify(kartickyHor)})`);
+      // Kartičky z dat vrstev (K185–K187, K200): otázka, po otočení odpověď; i k vystřižení (s ikonou místo vlajky).
+      const noveKarticky = await page.evaluate(async () => {
+        const r = {};
+        for (const [akce, klic] of [['kartickyZvirata', 'globus-karticky-zvirata'], ['kartickyVznik', 'globus-karticky-vznik'], ['kartickySpz', 'globus-karticky-spz'], ['kartickyMista', 'globus-karticky-mista']]) {
+          const puvodni = localStorage.getItem(klic);
+          await window.globus.akce[akce]();
+          const d = document.getElementById('karticky');
+          const x = { nadpis: d.querySelector('h2').textContent, otazka: d.querySelector('.karticka-otazka')?.textContent || '', kolik: d.querySelector('.nastroj-obsah .poznamka')?.textContent || '' };
+          [...d.querySelectorAll('button')].find((b) => /Otočit/.test(b.textContent))?.click();
+          x.odpoved = d.querySelector('.karticka-odpoved')?.textContent || '';
+          d.close();
+          if (puvodni === null) localStorage.removeItem(klic); else localStorage.setItem(klic, puvodni);
+          r[akce] = x;
+        }
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/karticky.js?v=${v}`);
+        const tisk = m.htmlTiskuKarticek({}, 'spz', 12, [{ id: 'Benešov', ikona: '🚗', otazka: 'Ze kterého okresu bylo auto se starou SPZ BN?', odpoved: 'okres Benešov' }]);
+        r.tisk = /<span class="i">🚗<\/span>/.test(tisk) && /okres Benešov/.test(tisk);
+        return r;
+      });
+      ocekavej(/Kde žije/.test(noveKarticky.kartickyZvirata.otazka) && noveKarticky.kartickyZvirata.odpoved.length > 3
+        && /samostatný stát/.test(noveKarticky.kartickyVznik.otazka) && /^\d{4}$/.test(noveKarticky.kartickyVznik.odpoved)
+        && /starou SPZ [A-Z]{2}/.test(noveKarticky.kartickySpz.otazka) && /^okres /.test(noveKarticky.kartickySpz.odpoved)
+        && /kde to je\?/.test(noveKarticky.kartickyMista.otazka) && noveKarticky.kartickyMista.odpoved.length > 2
+        && Object.values(noveKarticky).filter((x) => x.kolik).every((x) => /Kartička 1 z 10/.test(x.kolik)) && noveKarticky.tisk, `kartičky z vrstev (${JSON.stringify(noveKarticky)})`);
       // Kartičky k vystřižení: 12 kartiček s otázkou a odpovědí, u vlajek obrázek vlajky.
       const tiskKarticek = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

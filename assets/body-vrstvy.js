@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=2eec49ec';
-import { titulek } from './titulky.js?v=2eec49ec';
-import { SADY2 } from './sady2.js?v=2eec49ec';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=2eec49ec';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=2eec49ec';
+import { h, ostrejsiNahled } from './dom.js?v=05a49042';
+import { titulek } from './titulky.js?v=05a49042';
+import { SADY2 } from './sady2.js?v=05a49042';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=05a49042';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=05a49042';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -244,6 +244,8 @@ class BodyVrstva {
     }
     const popis = h('p', { class: 'popis-mista' }, text, ' ', tlacitkoCti(() => popis, 'Přečíst'));
     const obsah = [popis];
+    // Slova ze slovníčku z textu karty (K184) – endemit, gejzír, maják, orloj…
+    if (this.api.pojmy) obsah.push(this.api.pojmy(text));
     if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
     // Sady s druhým údajem (sopky: kdy soptily) ho ukážou pod „Údaje“.
     if (SADY2[this.sada] && navic) {

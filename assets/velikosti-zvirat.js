@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=2eec49ec';
+import { h } from './dom.js?v=05a49042';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -102,6 +102,28 @@ export const POTRAVA = {
   'Ledňáček říční': 'malé rybky – střemhlav pro ně skočí do vody',
   'Kůň Převalského': 'trávu a byliny ve stepi',
 };
+// Býložravec, masožravec, všežravec nebo hmyzožravec (K184) – podle toho, co zvíře jí (POTRAVA výš); slova vedou do slovníčku.
+const PODLE_POTRAVY = {
+  býložravec: ['Slon africký', 'Žirafa', 'Zebra', 'Hroch obojživelný', 'Gorila', 'Nosorožec tuponosý', 'Velbloud jednohrbý', 'Lemur kata', 'Panda velká',
+    'Slon indický', 'Orangutan', 'Jak divoký', 'Velbloud dvouhrbý', 'Los evropský', 'Sob polární', 'Bobr evropský', 'Bizon americký', 'Lenochod tříprstý',
+    'Lama krotká', 'Ara arakanga', 'Želva sloní', 'Klokan rudý', 'Koala medvídkovitý', 'Pakůň žíhaný', 'Kapybara', 'Okapi', 'Panda červená', 'Tukan obrovský',
+    'Zubr evropský', 'Kamzík horský', 'Svišť horský', 'Tapír jihoamerický', 'Kůň Převalského'],
+  masožravec: ['Lev', 'Gepard štíhlý', 'Krokodýl nilský', 'Tygr', 'Irbis horský', 'Varan komodský', 'Kobra královská', 'Vlk obecný', 'Rys ostrovid', 'Čáp bílý',
+    'Delfín skákavý', 'Medvěd lední', 'Tučňák císařský', 'Mrož lední', 'Keporkak', 'Orel bělohlavý', 'Aligátor severoamerický', 'Jaguár americký',
+    'Anakonda velká', 'Žralok bílý', 'Kareta obecná', 'Orel skalní', 'Hyena skvrnitá', 'Puma americká', 'Ďábel medvědovitý', 'Pelikán bílý', 'Sovice sněžní',
+    'Narval', 'Vydra mořská', 'Chobotnice pobřežní', 'Kosatka dravá', 'Kondor andský', 'Ledňáček říční'],
+  všežravec: ['Šimpanz učenlivý', 'Plameňák', 'Medvěd hnědý', 'Mýval severní', 'Liška obecná', 'Páv korunkatý', 'Pštros dvouprstý', 'Mandril', 'Klaun očkatý'],
+  hmyzožravec: ['Kivi', 'Ježek západní', 'Ptakopysk podivný', 'Surikata', 'Pásovec devítipásý'],
+};
+export const DRUH_POTRAVY = Object.fromEntries(Object.entries(PODLE_POTRAVY).flatMap(([druh, zvirata]) => zvirata.map((z) => [z, druh])));
+// Endemité (K184): zvířata, která žijí jen na jednom místě světa.
+export const ENDEMITY = {
+  'Lemur kata': 'na Madagaskaru', Kivi: 'na Novém Zélandu', 'Varan komodský': 'na pár ostrovech Indonésie', 'Želva sloní': 'na Galapágách',
+  'Ďábel medvědovitý': 'na Tasmánii', 'Koala medvídkovitý': 'v Austrálii', 'Klokan rudý': 'v Austrálii', 'Ptakopysk podivný': 'v Austrálii',
+  Okapi: 'v pralesích Konga', 'Panda velká': 'v horách Číny',
+};
+/** Slova ze slovníčku ke zvířeti (býložravec, endemit…) – z nich se v kartě udělá řádek „📖 Slova z textu“. */
+export const pojmyZvirete = (nazev) => [DRUH_POTRAVY[nazev], ENDEMITY[nazev] ? 'endemit' : ''].filter(Boolean).join(' ');
 const DITE = 1.2;
 const metru = (m) => `${String(m).replace('.', ',')} m`;
 
@@ -124,7 +146,8 @@ export function radekVelikosti(nazev, ikona) {
   const [jak, m] = v;
   const deti = Math.min(15, Math.max(1, Math.round(m / DITE)));
   return h('div', { class: 'zvire-velikost' },
-    POTRAVA[nazev] ? h('p', { class: 'zvire-potrava' }, h('strong', {}, '🍽️ Co jí: '), POTRAVA[nazev], '.') : null,
+    POTRAVA[nazev] ? h('p', { class: 'zvire-potrava' }, h('strong', {}, '🍽️ Co jí: '), POTRAVA[nazev], '.', DRUH_POTRAVY[nazev] ? ` Je to ${DRUH_POTRAVY[nazev]}.` : '') : null,
+    ENDEMITY[nazev] ? h('p', { class: 'zvire-endemit' }, h('strong', {}, '🏝️ Endemit: '), `žije jen ${ENDEMITY[nazev]} a nikde jinde na světě.`) : null,
     h('p', {}, h('strong', {}, `📏 ${jak[0].toUpperCase()}${jak.slice(1)}: asi ${metru(m)}. `), srovnaniSDitetem(jak, m)),
     h('p', { class: 'zvire-velikost-obrazek', 'aria-hidden': 'true' }, h('span', { class: 'zvire-velikost-zvire' }, ikona), ' ', '🧒'.repeat(deti)),
     h('p', { class: 'poznamka' }, 'Dítě na obrázku měří asi 1,2 metru – velikosti zvířat jsou přibližné, pro dospělé zvíře.'));
