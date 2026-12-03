@@ -5920,7 +5920,10 @@ const ticho = (k) => k.addInitScript(() => {
         ['Dobroty z Česka', 'dobroty', 'Dobrota z Česka', 'Dobroty z Česka', 9], ['Odkud je moje snídaně?', 'snidane', 'Odkud je snídaně', 'Odkud je moje snídaně', 10], ['Rostliny světa', 'rostliny', 'Rostlina světa', 'Rostliny světa', 33], ['Vzácné rostliny Česka', 'rostlinyCesko', 'Vzácná rostlina Česka', 'Vzácné rostliny Česka', 18], ['Lesy a pralesy', 'lesy', 'Les a prales', 'Lesy a pralesy', 12], ['Letiště', 'letiste', 'Letiště', 'Letiště', 62], ['Rozhledny Česka', 'rozhledny', 'Rozhledna', 'Rozhledny Česka', 100],
         ['Lázně Česka', 'lazne', 'Lázně', 'Lázně Česka', 20], ['Technické památky Česka', 'technika', 'Technická památka', 'Technické památky Česka', 16],
         ['Co se vyrábí v Česku', 'vyroba', 'Vyrábí se v Česku', 'Co se vyrábí v Česku', 14], ['Stromy roku', 'stromy', 'Strom roku', 'Stromy roku', 26],
-        ['Památky velkých měst', 'velkamesta', 'Památka města', 'Památky velkých měst', 19]]) {
+        ['Památky velkých měst', 'velkamesta', 'Památka města', 'Památky velkých měst', 19],
+        ['Divy přírody', 'divyPrirody', 'Div přírody', 'Divy přírody', 7], ['Gejzíry a horké prameny', 'gejziry', 'Gejzír a horký pramen', 'Gejzíry a horké prameny', 12],
+        ['Solná jezera a pláně', 'solnaJezera', 'Solné jezero nebo pláň', 'Solná jezera a pláně', 11], ['Majáky světa', 'majaky', 'Maják', 'Majáky světa', 14],
+        ['Orloje a slavné hodiny', 'orloje', 'Slavné hodiny', 'Orloje a slavné hodiny', 13], ['Trojmezí', 'trojmezi', 'Trojmezí', 'Trojmezí', 11]]) {
         await objevuj18(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
@@ -6803,7 +6806,8 @@ const ticho = (k) => k.addInitScript(() => {
         await cekej(50);
         r.behem = precteno.includes('Nové razítko v pasu');
         while (fronta.length) dalsi();
-        await cekej(450);
+        // Oznámení přijde po krátké pauze – na vytíženém stroji později, proto se zkouší až 3 s.
+        for (let t = 0; t < 30 && !precteno.includes('Nové razítko v pasu'); t += 1) { await cekej(100); while (fronta.length) dalsi(); }
         r.po = precteno.includes('Nové razítko v pasu');
         while (fronta.length) dalsi();
         // 2) Hlas hlásí hranice slov: nové čtení čeká na konec slova, pak přeruší.

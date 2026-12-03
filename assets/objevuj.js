@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e8d3d9b5';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e8d3d9b5';
+import { h } from './dom.js?v=6cdc2a64';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6cdc2a64';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -23,6 +23,9 @@ export const OBJEVUJ = [
       ['🛫', 'Letiště', 'Letiště Česka a ta nejzajímavější na světě – na pláži, na umělém ostrově i s vodopádem uvnitř.', 'letiste'],
       ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
       ['🏛️', 'Slavné stavby světa', 'Eiffelova věž, Koloseum, pyramidy, Tádž Mahal – kdy je postavili?', 'slavneStavby'],
+      ['⚓', 'Majáky světa', 'Starověký Faros, maják ve vlnách, maják posunutý po kolejích i socha, která svítila lodím.', 'majaky'],
+      ['🕰️', 'Orloje a slavné hodiny', 'Pražský orloj, brněnský orloj s kuličkou, Big Ben a největší ciferník světa.', 'orloje'],
+      ['🔺', 'Trojmezí – kde se potkávají tři státy', 'Čtyři trojmezí Česka, žlutý kužel za polárním kruhem a hora tří států.', 'trojmezi'],
     ],
   },
   {
@@ -158,6 +161,9 @@ export const OBJEVUJ = [
       ['💧', 'Jezera světa', 'Největší a nejhlubší – i růžové jezero, jezero pod ledem a Loch Ness.', 'jezera'],
       ['🏜️', 'Pouště světa', 'Sahara, Atacama, Gobi – i ledová poušť.', 'pouste'],
       ['🦇', 'Jeskyně světa', 'Svítící červíci, obří krystaly, pravěké malby a nejhlubší jeskyně.', 'jeskyne'],
+      ['✨', 'Divy přírody', 'Sedm divů přírody, které vybrali lidé z celého světa – Amazonie, zátoka Ha Long nebo Stolová hora.', 'divyPrirody'],
+      ['⛲', 'Gejzíry a horké prameny', 'Old Faithful, islandský Strokkur, opice v horkém prameni i karlovarské Vřídlo.', 'gejziry'],
+      ['🧂', 'Solná jezera a pláně', 'Obří solné zrcadlo v Bolívii, Mrtvé moře, ve kterém se nedá potopit, a růžové jezero.', 'solnaJezera'],
       ['🏜️', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],
       ['🧊', 'Ledovce světa', 'Z Grónska, Antarktidy, Alp i Himálaje – a ledovec přikrytý dekou.', 'ledovce'],
       ['🏝️', 'Největší ostrovy světa', 'Grónsko, Borneo, Madagaskar… a ostrov jako matrjoška.', 'velkeOstrovy'],
@@ -305,6 +311,12 @@ export const OBJEVUJ = [
       ['💡', 'Kvíz: kde vznikl vynález?', 'Kolo, papír, kompas nebo knihtisk – ve které zemi vznikly?', 'rychly_vynalezyStat'],
       ['🐼', 'Kvíz: kde žije ohrožené zvíře?', 'Tygři, pandy, gorily a nosorožci – ve které zemi žijí?', 'rychly_ohrozenaStat'],
       ['🎵', 'Kvíz: odkud je hudební nástroj?', 'Didgeridoo, sitár, dudy nebo balalajka – ze které země jsou?', 'rychly_nastrojeStat'],
+      ['✨', 'Kvíz: divy přírody', 'Poznáš div přírody podle popisu – drak, varan, nebo podzemní řeka?', 'rychly_divyPrirody'],
+      ['⛲', 'Kvíz: gejzíry a horké prameny', 'Old Faithful, Strokkur nebo opičí lázně – ve které zemi jsou?', 'rychly_gejziry'],
+      ['🧂', 'Kvíz: solná jezera', 'Solné zrcadlo, růžové jezero, nebo moře, ve kterém se nedá potopit?', 'rychly_solnaJezera'],
+      ['⚓', 'Kvíz: majáky světa', 'Ve které zemi svítí Herkulova věž nebo maják na konci světa?', 'rychly_majaky'],
+      ['🕰️', 'Kvíz: orloje a slavné hodiny', 'Kostlivec, kulička v 11 hodin, nebo medvídci – které hodiny to jsou?', 'rychly_orloje'],
+      ['🔺', 'Kvíz: trojmezí', 'Které tři státy se potkávají u Hrčavy, na Šumavě nebo v Basileji?', 'rychly_trojmezi'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],

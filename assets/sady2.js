@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=e8d3d9b5';
-import { ROZHLEDNY } from './rozhledny-data.js?v=e8d3d9b5';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6cdc2a64';
+import { ROZHLEDNY } from './rozhledny-data.js?v=6cdc2a64';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -721,6 +721,110 @@ export const SADY2 = {
       ['Sloup Nejsvětější Trojice', [17.2505, 49.594], '🗽', 'Barokní sloup vysoký 35 metrů na seznamu UNESCO. Uvnitř je dokonce malá kaple.', 'Sloup Nejsvětější Trojice (Olomouc)', 'Olomouc'],
       ['Olomoucký orloj', [17.2515, 49.5941], '🕰️', 'Orloj, na kterém místo svatých chodí dělníci, sportovci a vědci – figurky dostal po válce.', 'Olomoucký orloj', 'Olomouc'],
       ['Samsonova kašna', [14.4743, 48.9746], '⛲', 'Barokní kašna s obrem Samsonem uprostřed velkého čtvercového náměstí v Českých Budějovicích.', 'Samsonova kašna', 'České Budějovice'],
+    ],
+  },
+  // ---- K001: sedm divů přírody, které v roce 2011 vybrali lidé z celého světa v hlasování
+  divyPrirody: {
+    nazev: 'Divy přírody', ikona: '✨', barva: '#ffe066', nadtitul: 'Div přírody',
+    body: [
+      ['Amazonský prales', [-62.0, -3.5], '🌳', 'Největší deštný prales na světě. Rozkládá se v devíti zemích Jižní Ameriky, nejvíc v Brazílii. Žije v něm asi každý desátý druh zvířat a rostlin na Zemi a teče jím řeka, která má ze všech řek nejvíc vody.', 'Amazonský prales', 'Brazílie · deštný prales'],
+      ['Zátoka Ha Long', [107.1, 20.9], '🐉', 'Zátoka ve Vietnamu, ze které trčí přes 1 600 vápencových ostrůvků a skal porostlých lesem. Podle pověsti je sem vyplivl drak, aby zastavil lodě nepřátel – jméno zátoky znamená „sestupující drak“.', 'Ha Long', 'Vietnam · zátoka'],
+      ['Vodopády Iguaçu', [-54.437, -25.686], '💦', 'Asi 275 vodopádů vedle sebe na hranici Argentiny a Brazílie, dohromady široké skoro 3 kilometry. Nejmohutnější část má strašidelné jméno Ďáblův chřtán.', 'Iguaçu (vodopády)', 'Argentina a Brazílie · vodopády'],
+      ['Ostrov Čedžu', [126.55, 33.38], '🌋', 'Sopečný ostrov na jihu Koreje. Uprostřed se tyčí sopka Halla, nejvyšší hora Jižní Koreje (1 947 m). Jsou tu dlouhé lávové jeskyně a potápěčky haenyeo, které se pro mušle potápějí bez dýchacích přístrojů.', 'Čedžu (ostrov)', 'Jižní Korea · sopečný ostrov'],
+      ['Ostrov Komodo', [119.49, -8.55], '🦎', 'Indonéský ostrov, kde žije varan komodský – největší ještěr na světě. Měří až 3 metry a do kořisti při kousnutí vypustí jed. Kolem ostrova jsou korálové útesy plné ryb.', 'Národní park Komodo', 'Indonésie · ostrov'],
+      ['Podzemní řeka Puerto Princesa', [118.93, 10.17], '🚣', 'Na ostrově Palawan na Filipínách teče řeka přes 8 kilometrů dlouhou jeskyní pod horami až do moře. Lidé ji projíždějí na loďkách s baterkou a nad hlavou jim visí netopýři.', 'Národní park Puerto-Princesa Subterranean River', 'Filipíny · podzemní řeka'],
+      ['Stolová hora', [18.4, -33.96], '⛰️', 'Hora s rovným vrcholem jako stůl nad Kapským Městem v Jihoafrické republice. Často ji přikryje oblak, kterému místní říkají ubrus. Nahoru vede lanovka s kabinou, která se cestou otáčí dokola.', 'Stolová hora', 'Jihoafrická republika · hora'],
+    ],
+  },
+  // ---- K026, K158: gejzíry a horké prameny – i karlovarské Vřídlo s teplotou a výškou výtrysku
+  gejziry: {
+    nazev: 'Gejzíry a horké prameny', ikona: '⛲', barva: '#ff8c69', nadtitul: 'Gejzír a horký pramen',
+    body: [
+      ['Old Faithful', [-110.828, 44.4605], '⛲', 'Nejslavnější gejzír světa v Yellowstonském národním parku. Zhruba každou hodinu a půl vystříkne horkou vodu do výšky kolem 40 metrů – tak pravidelně, že se dá předpovědět. Jméno znamená „Starý věrný“.', 'Old Faithful', 'USA · gejzír'],
+      ['Strokkur', [-20.2685, 64.3127], '💨', 'Islandský gejzír, který vystříkne každých pár minut, obvykle 15 až 20 metrů vysoko. Kousek od něj je Geysir – podle něj dostaly jméno všechny gejzíry na světě.', 'Strokkur', 'Island · gejzír'],
+      ['Údolí gejzírů', [160.14, 54.43], '🌋', 'Údolí na Kamčatce na Dálném východě Ruska s asi 90 gejzíry. Objevili ho až v roce 1941 a dostat se sem dá jen vrtulníkem.', 'Údolí Gejzírů', 'Rusko · údolí gejzírů'],
+      ['El Tatio', [-68.01, -22.33], '♨️', 'Jedno z největších polí gejzírů na světě, vysoko v Andách v Chile – přes 4 200 metrů nad mořem. Nejkrásnější je za úsvitu, kdy se z desítek gejzírů kouří v mrazivém vzduchu.', 'El Tatio', 'Chile · pole gejzírů'],
+      ['Rotorua', [176.25, -38.16], '♨️', 'Město na Novém Zélandu, kde z bahna bublá horká voda a ve vzduchu je cítit síra jako zkažená vejce. Gejzír Pohutu tu stříká až 30 metrů vysoko.', 'Rotorua', 'Nový Zéland · horké prameny'],
+      ['Vřídlo', [12.8812, 50.2266], '♨️', 'Nejteplejší pramen v Karlových Varech. Voda o teplotě 73 °C vystřikuje v kolonádě až do výšky 12 metrů. Podle pověsti pramen objevil pes Karla IV., který se tu při honu opařil.', 'Vřídlo (Karlovy Vary)', 'Česko · Karlovy Vary'],
+      ['Pamukkale', [29.12, 37.92], '🏞️', 'Bílé terasy na svahu v Turecku, které vypadají jako zamrzlé vodopády. Vytvořila je teplá voda z pramenů – nese vápenec a ten se na svahu usazuje. Pamukkale znamená „bavlněný hrad“.', 'Pamukkale', 'Turecko · vápencové terasy'],
+      ['Grand Prismatic Spring', [-110.8382, 44.5251], '🌈', 'Největší horký pramen v USA, široký přes 100 metrů. Uprostřed je sytě modrý a po krajích barevný jako duha – barvy dělají drobounké mikroorganismy, kterým se v horké vodě daří.', 'Grand Prismatic Spring', 'USA · horký pramen'],
+      ['Beppu', [131.49, 33.28], '♨️', 'Japonské lázeňské město s tisíci horkých pramenů. Nejznámější jsou „pekla“ – jezírka s vroucí vodou, modrá, rudá i bílá. V horké páře se tu vaří vajíčka i jiná jídla.', 'Beppu', 'Japonsko · horké prameny'],
+      ['Opičí lázně Džigokudani', [138.4622, 36.7327], '🐒', 'V horách v Japonsku se v zimě opice makakové koupou v horkém prameni, aby se zahřály. Kolem leží sníh a z teplé vody jim koukají jen hlavy.', 'Makak červenolící', 'Japonsko · opičí lázně'],
+      ['Herlianský gejzír', [21.4775, 48.8011], '💦', 'Vzácný studený gejzír na Slovensku. Vznikl v roce 1872, když tu lidé hledali léčivou vodu a vyvrtali hlubokou díru. Zhruba jednou za den a půl vystříkne voda vysoko do vzduchu – a pak se zase dlouho nic neděje.', 'Herlianský gejzír', 'Slovensko · studený gejzír'],
+      ['Bath', [-2.3597, 51.3814], '🏛️', 'Anglické město s nejteplejšími prameny v Británii – voda má 46 °C. Už před skoro 2 000 lety si tu Římané postavili lázně a jejich velký bazén z té doby tu stojí dodnes.', 'Bath', 'Spojené království · římské lázně'],
+    ],
+  },
+  // ---- K027: solná jezera a solné pláně
+  solnaJezera: {
+    nazev: 'Solná jezera a pláně', ikona: '🧂', barva: '#ced4da', nadtitul: 'Solné jezero nebo pláň',
+    body: [
+      ['Salar de Uyuni', [-67.49, -20.13], '🪞', 'Největší solná pláň na světě, vysoko v Andách v Bolívii. Je rovná jako stůl a obrovská – měří přes 10 000 km². Když na ni naprší, mění se v obří zrcadlo, ve kterém se odráží nebe a mraky.', 'Salar de Uyuni', 'Bolívie · solná pláň'],
+      ['Mrtvé moře', [35.48, 31.6], '🌊', 'Slané jezero mezi Izraelem a Jordánskem, skoro desetkrát slanější než moře. Voda tě sama nadnese, takže se na ní dá ležet a číst si. Jeho břeh je nejníž položené místo na souši – přes 430 metrů pod hladinou moře.', 'Mrtvé moře', 'Izrael a Jordánsko · slané jezero'],
+      ['Velké Solné jezero', [-112.5, 41.1], '🦐', 'Největší slané jezero na západě USA, ve státě Utah. Ryby v něm nežijí – voda je pro ně moc slaná. Daří se tu ale drobným korýšům žábronožkám, které slouží za potravu milionům ptáků.', 'Velké Solné jezero', 'USA · slané jezero'],
+      ['Etosha', [16.3, -18.8], '🦓', 'Obrovská solná pánev v Namibii, tak bílá a velká, že je dobře vidět i z vesmíru. Jméno znamená „velké bílé místo“. Kolem je národní park se slony, žirafami a nosorožci, kteří chodí pít k napajedlům.', 'Národní park Etosha', 'Namibie · solná pánev'],
+      ['Salar de Atacama', [-68.2, -23.5], '🦩', 'Solná pláň v poušti Atacama v Chile, na jednom z nejsušších míst na Zemi. V jejích slaných lagunách žijí plameňáci a pod solí je spousta lithia – z něj se vyrábějí baterie do mobilů a elektroaut.', 'Salar de Atacama', 'Chile · solná pláň'],
+      ['Aralské jezero', [59.5, 45.0], '🚢', 'Kdysi čtvrté největší jezero světa ve Střední Asii. Lidé brali vodu z řek, které do něj tekly, na zavlažování polí s bavlnou – a jezero skoro vyschlo. Na jeho bývalém dně dnes v poušti rezaví staré lodě.', 'Aralské jezero', 'Kazachstán a Uzbekistán · vysychající jezero'],
+      ['Natronové jezero', [36.0, -2.42], '🦩', 'Horké a velmi slané jezero v Tanzanii. Drobné sinice ho barví dočervena a na jeho březích hnízdí až dva a půl milionu plameňáků. Voda tu může mít až 60 °C.', 'Natronové jezero', 'Tanzanie · červené jezero'],
+      ['Eyreovo jezero', [137.17, -28.67], '🏜️', 'Největší jezero Austrálie, které ale většinu času nemá vodu – je to obrovská solná pláň 12 metrů pod hladinou moře. Celé se naplní jen výjimečně po velkých deštích a pak se sem slétnou tisíce ptáků.', 'Eyreovo jezero', 'Austrálie · solná pláň'],
+      ['Retba – Růžové jezero', [-17.2344, 14.8389], '💗', 'Jezero v Senegalu kousek od oceánu, které je sytě růžové – barví ho drobná řasa. Je tak slané, že se v něm nedá potopit. Místní z něj ručně těží sůl a natírají se bambuckým máslem, aby je sůl nepálila.', 'Retba', 'Senegal · růžové jezero'],
+      ['Tuz Gölü', [33.4, 38.75], '🧂', 'Druhé největší jezero v Turecku. Je tak mělké, že v létě skoro vyschne a zůstane po něm bílá solná krusta. Těží se tu většina soli, kterou Turci solí jídlo.', null, 'Turecko · solné jezero'],
+      ['Šott al-Džarid', [8.43, 33.7], '🏜️', 'Největší solná pláň Sahary v Tunisku. V poledním horku nad ní vznikají fata morgány – vzduch kouzlí obrázky vody a stromů, které tam ve skutečnosti nejsou.', 'Šot (solná pláň)', 'Tunisko · solná pláň'],
+    ],
+  },
+  // ---- K028: majáky světa – od starověkého Faru po maják, který posunuli po kolejích
+  majaky: {
+    nazev: 'Majáky světa', ikona: '⚓', barva: '#ff6b6b', nadtitul: 'Maják',
+    body: [
+      ['Maják na ostrově Faros', [29.885, 31.2142], '🏛️', 'Slavný maják starověku u přístavu Alexandrie v Egyptě – jeden ze sedmi divů světa. Byl prý vysoký přes 100 metrů a v noci na něm hořel oheň. Zbořila ho zemětřesení a na jeho místě dnes stojí pevnost.', 'Maják na ostrově Faros', 'Egypt · starověký maják'],
+      ['Herkulova věž', [-8.4064, 43.3858], '🗼', 'Maják z doby starověkého Říma na severozápadě Španělska, vysoký 55 metrů. Lodím svítí už skoro 2 000 let – je to nejstarší maják na světě, který pořád funguje.', 'Herkulova věž', 'Španělsko · římský maják'],
+      ['Maják Kõpu', [22.1992, 58.9161], '💡', 'Jeden z nejstarších majáků světa na estonském ostrově Hiiumaa. Svítí lodím bez přestávky od roku 1531 – už skoro 500 let.', 'Maják Kõpu', 'Estonsko · maják'],
+      ['Maják Cordouan', [-1.1733, 45.5864], '👑', 'Maják jako zámek uprostřed moře u ústí řeky Gironde ve Francii. Svítí od roku 1611, uvnitř má kapli a říká se mu „král majáků“.', 'Maják Cordouan', 'Francie · maják v moři'],
+      ['Maják Bell Rock', [-2.3881, 56.4329], '🌊', 'Nejstarší maják na světě, který stojí přímo ve vlnách – na skále u Skotska, kterou při přílivu zalije moře. Postavili ho v letech 1807–1811 a jeho světlo je vidět až z 56 kilometrů.', 'Maják Bell Rock', 'Spojené království · maják ve vlnách'],
+      ['Eddystonský maják', [-4.265, 50.18], '⛵', 'Maják na nebezpečných skaliskách u jihu Anglie. Dnešní maják je tu už čtvrtý – první dva zničila bouře a požár a třetí rozebrali a postavili znovu na pevnině v Plymouthu, kde si ho můžeš prohlédnout.', 'Eddystonský maják', 'Spojené království · maják na skalisku'],
+      ['Maják Rubjerg Knude', [9.7755, 57.449], '🏜️', 'Maják v Dánsku, který stojí v písečných dunách nad mořem. Vítr a vlny ukrajují pobřeží, a tak mu hrozilo, že spadne z útesu. V roce 2019 ho proto celý posunuli po kolejích 70 metrů dál od kraje.', 'Rubjerg Knude Fyr', 'Dánsko · posunutý maják'],
+      ['Maják Westerheversand', [8.6422, 54.3756], '🐑', 'Asi nejznámější maják Německa – červenobílá věž uprostřed slaných luk u Severního moře, kde se pasou ovce. Kolem je Waddenské moře: při odlivu se tu dá chodit po mořském dně.', 'Maják Westerheversand', 'Německo · maják'],
+      ['Maják v Lindau', [9.6845, 47.5427], '🦁', 'Nejjižnější maják Německa nestojí u moře, ale na Bodamském jezeře. Hlídá vjezd do přístavu městečka Lindau spolu s velkou kamennou sochou bavorského lva.', 'Lindau', 'Německo · maják na jezeře'],
+      ['Maják ve Svinoústí', [14.2842, 53.9172], '🧱', 'Nejvyšší maják v Polsku – cihlová věž vysoká přes 60 metrů. Stojí u Baltského moře v místě, kudy připlouvají lodě do přístavu ve Štětíně.', 'Svinoústí (maják)', 'Polsko · nejvyšší polský maják'],
+      ['Maják na mysu Hatteras', [-75.5288, 35.2506], '🍭', 'Nejvyšší cihlový maják v USA s černobílým pruhem stočeným jako na lízátku. Moře mu ukusovalo pláž, a tak ho v roce 1999 celý přestěhovali skoro o kilometr dál od vody.', 'Mys Hatteras', 'USA · přestěhovaný maják'],
+      ['Socha Svobody', [-74.0445, 40.6892], '🗽', 'Slavná socha v přístavu New Yorku. Málokdo ví, že prvních 15 let sloužila jako maják. Světlo z pochodně ale bylo moc slabé, a tak to v roce 1901 vzdali.', 'Socha Svobody', 'USA · socha, která byla majákem'],
+      ['Maják Les Éclaireurs', [-68.2207, -54.8708], '🦭', 'Červenobílý maják na skalce v Beagleově průlivu u Ushuaie, nejjižnějšího města světa. Říká se mu „maják na konci světa“ a na okolních skalkách odpočívají lachtani a kormoráni.', 'Ushuaia', 'Argentina · maják na konci světa'],
+      ['Maják Peggy’s Point', [-63.9161, 44.4917], '📮', 'Jeden z nejfotografovanějších majáků na světě stojí na hladkých žulových skalách v Kanadě. Dlouho v něm byla malá pošta, odkud se posílaly pohledy.', null, 'Kanada · maják s poštou'],
+    ],
+  },
+  // ---- K029, K156: orloje a slavné hodiny – české orloje (Praha, Olomouc, Brno, Prostějov, Kadaň, Žibřidice) i hodiny světa
+  orloje: {
+    nazev: 'Orloje a slavné hodiny', ikona: '🕰️', barva: '#d0a060', nadtitul: 'Slavné hodiny',
+    body: [
+      ['Staroměstský orloj', [14.4206, 50.087], '💀', 'Nejstarší orloj na světě, který pořád funguje – od roku 1410 ukazuje čas i to, kde je na obloze Slunce a Měsíc. Každou celou hodinu se v okénkách ukážou apoštolové a kostlivec zazvoní zvoncem.', 'Staroměstský orloj', 'Praha · orloj z roku 1410'],
+      ['Olomoucký orloj', [17.2515, 49.594], '👷', 'Orloj na severní stěně radnice. Po válce dostal novou výzdobu, a tak v něm místo svatých chodí dělníci, sportovci a vědci. Je to jeden z mála orlojů na světě, který ukazuje planety obíhající kolem Slunce.', 'Olomoucký orloj', 'Olomouc · orloj'],
+      ['Brněnský orloj', [16.6086, 49.1947], '🔮', 'Černý kamenný orloj ve tvaru obřího náboje. Každý den v 11 hodin z něj vykutálí skleněná kulička a kdo ji chytí, může si ji nechat. Připomíná pověst o tom, jak se město v roce 1645 ubránilo Švédům, když zvoník odzvonil poledne o hodinu dřív.', 'Brněnský orloj', 'Brno · orloj s kuličkou'],
+      ['Kadaňský orloj', [13.27, 50.3742], '⚒️', 'Obří kovaná socha – kopie hodinového stroje pražského orloje. Umělecký kovář Karel Meloun ji vykoval v roce 2014 na počest hodináře Mikuláše, místního rodáka, který podle starých zpráv pražský orloj sestrojil.', 'Kadaňský orloj', 'Kadaň · kovaný orloj'],
+      ['Prostějovský orloj', [17.1094, 49.4722], '☀️', 'Menší orloj na věži secesní Nové radnice ze začátku 20. století. Ukazuje čas a to, kde je zrovna na obloze Slunce. Pohání ho stejný stroj jako hodiny na všech čtyřech stranách věže.', 'Nová radnice (Prostějov)', 'Prostějov · orloj na radnici'],
+      ['Orloj Martina Chaloupky', [14.8644, 50.7397], '🌙', 'Orloj inspirovaný tím pražským. Od roku 2008 stál v Kryštofově Údolí naproti muzeu betlémů, dnes je na hasičské zbrojnici v Žibřidicích u Liberce. Ukazuje i fáze Měsíce a znamení zvěrokruhu.', 'Orloj Martina Chaloupky', 'Žibřidice · orloj'],
+      ['Big Ben', [-0.1246, 51.5007], '🔔', 'Hodinová věž parlamentu v Londýně. Každý ze čtyř ciferníků má průměr 7 metrů. Slavné jméno ale patří hlavně obřímu zvonu uvnitř věže, který odbíjí celé hodiny.', 'Big Ben', 'Londýn · hodinová věž'],
+      ['Zytglogge', [7.4477, 46.9481], '🐻', 'Středověká hodinová věž v Bernu ve Švýcarsku s orlojem z roku 1530. Pár minut před každou celou hodinou zakokrhá kohout a dokola projde průvod medvídků – medvěd je znakem města.', null, 'Bern · hodinová věž'],
+      ['Štrasburský orloj', [7.7509, 48.5818], '🐓', 'Obří orloj uvnitř katedrály ve Francii. Umí spočítat, kdy budou Velikonoce, a každý den po poledni před ním projdou apoštolové a kohout zamává křídly a třikrát zakokrhá.', null, 'Štrasburk · orloj v katedrále'],
+      ['Mnichovská zvonkohra', [11.5758, 48.1378], '🤺', 'Na věži radnice se každý den v 11 a ve 12 hodin rozezní 43 zvonů a roztančí 32 figurek v životní velikosti. Rytíři svedou turnaj a bednáři předvedou svůj cechovní tanec.', 'Nová radnice (Mnichov)', 'Mnichov · zvonkohra na radnici'],
+      ['Hodinová věž v Benátkách', [12.339, 45.4347], '🦁', 'Věž s orlojem na náměstí svatého Marka. Na její střeše stojí dva bronzoví obři, kteří už přes 500 let tlučou kladivy do zvonu a odbíjejí hodiny. Na věži je i okřídlený lev, znak města.', 'Náměstí Svatého Marka', 'Benátky · hodinová věž'],
+      ['Hodiny v Mekce', [39.8262, 21.4189], '🕋', 'Mrakodrap s největšími hodinami na světě. Každý ze čtyř ciferníků má průměr 43 metrů – vešel by se do něj celý dvanáctipatrový dům.', 'Abrádž Al-Bajt', 'Mekka · největší ciferník světa'],
+      ['Ankeruhr', [16.3739, 48.2112], '🎭', 'Secesní hodiny na mostě mezi dvěma domy ve Vídni. Každou hodinu jimi pomalu propluje jiná slavná postava z dějin města a v poledne projdou všechny s hudbou.', null, 'Vídeň · hodiny s figurami'],
+    ],
+  },
+  // ---- K013: trojmezí – kde se potkávají tři státy (čtyři trojmezí Česka a slavná trojmezí světa)
+  trojmezi: {
+    nazev: 'Trojmezí', ikona: '🔺', barva: '#63e6be', nadtitul: 'Trojmezí',
+    body: [
+      ['Trojmezí u Hrádku nad Nisou', [14.824, 50.8706], '🔺', 'Nejsevernější trojmezí Česka. Hranice Česka, Německa a Polska se potkávají přímo v řece Lužické Nise, v místě, kam se do ní vlévá Oldřichovský potok.', 'Trojmezí (Lužická Nisa)', 'Česko, Německo a Polsko · Hrádek nad Nisou'],
+      ['Trojmezí u Hrčavy', [18.8509, 49.5171], '🔺', 'Nejvýchodnější trojmezí Česka v Beskydech. Skutečný hraniční kámen stojí v korytě potoka, kam se špatně chodí – proto tu postavili tři kamenné obelisky, každý v jiném státě: v Česku, Polsku a na Slovensku.', 'Trojmezí (Hrčava)', 'Česko, Polsko a Slovensko · Hrčava'],
+      ['Trojmezí na soutoku Moravy a Dyje', [16.9403, 48.6167], '🔺', 'Tady se řeka Dyje vlévá do Moravy a potkávají se Česko, Rakousko a Slovensko. Je to nejjižnější místo Moravy a s výškou 115 metrů nad mořem i nejnižší místo celého Česka. Kolem roste lužní les.', 'Trojmezí (Dyjský trojúhelník)', 'Česko, Rakousko a Slovensko · Lanžhot'],
+      ['Trojmezí na Šumavě', [13.8396, 48.7716], '🔺', 'Horské sedlo mezi Plechým a Trojmeznou ve výšce 1 324 metrů, kde se potkávají Česko, Německo a Rakousko. Stojí tu trojboký žulový sloupek se znaky všech tří států.', 'Trojmezí (Šumava)', 'Česko, Německo a Rakousko · Šumava'],
+      ['Vaalserberg', [6.0208, 50.7547], '🔺', 'Kopec, kde se potkávají Belgie, Německo a Nizozemsko. S výškou 322 metrů je to nejvyšší místo evropské části Nizozemska. Kdysi se tu potkávaly dokonce čtyři země – sousedil tu i malinký stát Neutrální Moresnet.', 'Vaalserberg', 'Belgie, Německo a Nizozemsko · Vaalserberg'],
+      ['Trojmezí v Basileji', [7.5893, 47.59], '🔺', 'Ve švýcarské Basileji se na řece Rýn potkávají Švýcarsko, Francie a Německo. Na břehu stojí stříbrný památník a za pár minut tu můžeš navštívit všechny tři země.', 'Basilej', 'Francie, Německo a Švýcarsko · Basilej'],
+      ['Schengen', [6.367, 49.4697], '🇪🇺', 'Vesnička v Lucembursku na řece Mosele, kde se potkávají Lucembursko, Francie a Německo. V roce 1985 tu na lodi podepsali smlouvu, díky které dnes můžeš po většině Evropy cestovat bez kontrol na hranicích.', 'Schengen (Lucembursko)', 'Francie, Lucembursko a Německo · Schengen'],
+      ['Treriksröset', [20.5486, 69.0597], '🟡', 'Nejsevernější trojmezí na světě, daleko za polárním kruhem. Žlutý betonový kužel na malém ostrůvku v jezeře označuje místo, kde se potkávají Švédsko, Norsko a Finsko.', 'Treriksröset', 'Finsko, Norsko a Švédsko · Treriksröset'],
+      ['Hora Roraima', [-60.7642, 5.1419], '⛰️', 'Stolová hora se strmými skalními stěnami, na jejímž plochém vrcholu se potkávají Venezuela, Brazílie a Guyana. Nahoře jsou černé skály, mlhy a rostliny, které nikde jinde nerostou.', 'Roraima (hora)', 'Brazílie, Guyana a Venezuela · Roraima'],
+      ['Tři hranice', [-54.5915, -25.5925], '🔺', 'Na soutoku řek Iguaçu a Paraná se potkávají Argentina, Brazílie a Paraguay. Každá země má na svém břehu obelisk natřený v barvách své vlajky.', 'Paraná (řeka)', 'Argentina, Brazílie a Paraguay · Tři hranice'],
+      ['Zlatý trojúhelník', [100.0835, 20.3536], '🔺', 'Místo na řece Mekong, kde se potkávají Thajsko, Laos a Myanmar. Z vyhlídky v Thajsku je vidět do všech tří zemí najednou.', 'Mekong', 'Laos, Myanmar a Thajsko · Mekong'],
     ],
   },
 };
