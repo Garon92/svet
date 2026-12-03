@@ -248,6 +248,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **⚡ Rychlé kvízy a hry** (Objevuj): měny, nejvyšší hory, kolik je tam hodin, jízda vlevo/vpravo, pravda/lež,
   světadíly pro malé, počet sousedů, víc lidí než Česko, u moře, nebo bez moře; zeměpisné **Město, jméno, zvíře**, **bingo vlajek** (i 🖨️ 6 karet a list vyvolávače k tisku pro třídu), **cesta po
   sousedech** (porovná s nejkratší cestou), **denní výzva** (tři úkoly podle dnešní aktivity) a **rodinná tabulka** profilů.
+  Karta místa z tematické vrstvy nabídne **🎯 Kvíz z této vrstvy** a po odpovědi jde místo **🌍 ukázat na mapě** (zapne se
+  vrstva a otevře karta toho místa).
 - **Tematické mapy navíc:** měny, zásuvky, moře a vnitrozemí, nejvyšší hora státu, kolikrát větší než Česko, kolik hranic
   od Česka (po souši), počet sousedů, kde se dnes slaví, roční období a délka dne právě teď, kolik je tam hodin, víc
   časových pásem, moje chyby v kvízech a podnebí: teplota v lednu a v červenci a srážky za rok (podle hlavního města,

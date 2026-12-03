@@ -7453,6 +7453,31 @@ const ticho = (k) => k.addInitScript(() => {
         return Object.keys(m.RYCHLE_KVIZY).filter((k) => typeof window.globus.akce[`rychly_${k}`] !== 'function');
       });
       ocekavej(bezAkce.length === 0, `rychlé kvízy bez akce: ${bezAkce.join(', ')}`);
+      // Kvíz z karty vrstvy (K077) a „🌍 Ukázat na mapě“ po odpovědi (K075): kvíz se zavře a otevře se karta místa.
+      const kvizZVrstvy = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const M = await window.globus.modulVrstvy('mestaNaVode');
+        M.karta(0);
+        const v = { tlacitko: !!document.querySelector('#info .vrstva-kviz') };
+        document.querySelector('#info .vrstva-kviz')?.click();
+        for (let t = 0; t < 100 && !document.querySelector('#kvizy3[open] .kviz-moznost'); t += 1) await cekej(100);
+        v.nazev = document.querySelector('#kvizy3-nadpis')?.textContent || '';
+        const o = window.globus.posledniRychlaSada?.otazky?.[0];
+        [...document.querySelectorAll('#kvizy3 .kviz-moznost')].find((b) => b.dataset.moznost === String(o?.a))?.click();
+        const mapa = document.querySelector('#kvizy3 .kvizy3-mapa');
+        v.mapa = !!mapa;
+        mapa?.click();
+        for (let t = 0; t < 50 && document.querySelector('#kvizy3[open]'); t += 1) await cekej(100);
+        v.zavreno = !document.querySelector('#kvizy3[open]');
+        const text = (o?.vysvetleni || '@@').slice(0, 40);
+        for (let t = 0; t < 80 && !(document.querySelector('#info:not([hidden])')?.textContent || '').includes(text); t += 1) await cekej(100);
+        v.karta = (document.querySelector('#info:not([hidden])')?.textContent || '').includes(text);
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].find((b) => b.getAttribute('aria-label').includes('Města na vodě'))?.click();
+        return v;
+      });
+      ocekavej(kvizZVrstvy.tlacitko && /Města na vodě/.test(kvizZVrstvy.nazev) && kvizZVrstvy.mapa && kvizZVrstvy.zavreno && kvizZVrstvy.karta,
+        `kvíz z karty vrstvy a „Ukázat na mapě“ (${JSON.stringify(kvizZVrstvy)})`);
       // Rychlé kvízy podle věku (D067): 8–10 let čtyři možnosti, 5–7 let tři, předškoláci dvě – správná vždy zůstane.
       const proVek = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

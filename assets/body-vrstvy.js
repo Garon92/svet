@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=4c82fea8';
-import { titulek } from './titulky.js?v=4c82fea8';
-import { SADY2 } from './sady2.js?v=4c82fea8';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=4c82fea8';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=4c82fea8';
+import { h, ostrejsiNahled } from './dom.js?v=ea7a8e3e';
+import { titulek } from './titulky.js?v=ea7a8e3e';
+import { SADY2 } from './sady2.js?v=ea7a8e3e';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=ea7a8e3e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=ea7a8e3e';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -271,6 +271,10 @@ class BodyVrstva {
       });
       obsah.push(h('div', { class: 'info-tlacitka' }, prehrat),
         h('p', { class: 'poznamka' }, 'Nahrávka: ', h('a', { href: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(soubor)}`, target: '_blank', rel: 'noopener' }, 'Wikimedia Commons'), ' (volná licence).'));
+    }
+    if (this.api.kviz) {
+      obsah.push(h('div', { class: 'info-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vrstva-kviz', onclick: () => this.api.kviz() }, '🎯 Kvíz z této vrstvy')));
     }
     this.api.otevriInfo(this.api.hlavicka(this.d.nadtitul, `${emoji} ${nazev}`, nazev), foto, ...obsah);
     ctiSam(null, { prvek: popis, uvod: nazev, zpozdeni: 500 });

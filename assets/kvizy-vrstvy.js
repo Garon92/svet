@@ -125,15 +125,15 @@ const prozradi = (nazev, odpoved) => bez(nazev).includes(bez(odpoved).slice(0, M
 export function otazkyKdeJe(body, { otazka, vynech = () => false, n = 10 } = {}) {
   const platne = (body || []).filter((x) => misto(x) && !/^Česko$/.test(misto(x)) && !vynech(x));
   const b = platne.filter((x) => !prozradi(x[0], misto(x)));
-  return sMoznostmi(b.map((x) => ({ q: otazka(x), a: misto(x), vysvetleni: x[3] })), platne.map(misto), n);
+  return sMoznostmi(b.map((x) => ({ q: otazka(x), a: misto(x), vysvetleni: x[3], bod: x[1] })), platne.map(misto), n);
 }
 export function otazkyPodlePopisu(body, { otazka, n = 10 } = {}) {
   const b = (body || []).filter((x) => x[3] && x[0]);
-  return sMoznostmi(b.map((x) => ({ q: `${otazka} „${zamaskuj(x[3], x[0])}“`, a: x[0], vysvetleni: x[3] })), b.map((x) => x[0]), n);
+  return sMoznostmi(b.map((x) => ({ q: `${otazka} „${zamaskuj(x[3], x[0])}“`, a: x[0], vysvetleni: x[3], bod: x[1] })), b.map((x) => x[0]), n);
 }
 export function otazkyVyroba(body, n = 10) {
   const b = (body || []).filter((x) => misto(x) && druhaCast(x));
-  return sMoznostmi(b.map((x) => ({ q: `🏭 Které město je známé tím, že se tu vyrábí: ${druhaCast(x)}?`, a: misto(x), vysvetleni: `${x[0]}: ${x[3]}` })), b.map(misto), n);
+  return sMoznostmi(b.map((x) => ({ q: `🏭 Které město je známé tím, že se tu vyrábí: ${druhaCast(x)}?`, a: misto(x), vysvetleni: `${x[0]}: ${x[3]}`, bod: x[1] })), b.map(misto), n);
 }
 // Dvojice „Která je vyšší / Kdo vládl dřív?“ – dvě možnosti, hodnota z podtitulku.
 function dvojice(polozky, { otazka, vyhrava, vysvetleni, n = 10, rozdil = () => true }) {
