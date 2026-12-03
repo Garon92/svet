@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=6795bb30';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=6795bb30';
+import { h } from './dom.js?v=126f407d';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=126f407d';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -81,6 +81,106 @@ export async function smazHlasoveVzkazy() {
     } catch { ok(); }
   });
 }
+// Nahrávání hlasu (J017, K222): klepnutí spustí mikrofon, druhé klepnutí (nebo po 30 s) nahrávku ukončí a předá ji
+// onHotovo (prázdnou jako null). Ukazatel hlasitosti (K247) ukáže, že mikrofon opravdu slyší – jde jen do analyzátoru,
+// do reproduktorů nic.
+export const umiNahravat = () => !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+function merHlasitost(proud, zmena) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  let ctx = null;
+  try {
+    ctx = new AC();
+    const an = ctx.createAnalyser();
+    an.fftSize = 512;
+    ctx.createMediaStreamSource(proud).connect(an);
+    Promise.resolve(ctx.resume?.()).catch(() => {});
+    const data = new Uint8Array(an.fftSize);
+    const id = setInterval(() => {
+      an.getByteTimeDomainData(data);
+      let s = 0;
+      for (const x of data) s += ((x - 128) / 128) ** 2;
+      zmena(Math.min(100, Math.round(Math.sqrt(s / data.length) * 400)));
+    }, 100);
+    return () => { clearInterval(id); Promise.resolve(ctx.close?.()).catch(() => {}); };
+  } catch {
+    try { Promise.resolve(ctx?.close?.()).catch(() => {}); } catch { /* nic */ }
+    return null;
+  }
+}
+function nahravac({ tlacitko, stav, onHotovo }) {
+  const pruh = h('span', { class: 'nahravani-pruh' });
+  const hlasitost = h('span', { class: 'nahravani-hlasitost', role: 'meter', 'aria-label': 'Hlasitost mikrofonu', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', hidden: true }, pruh);
+  let rec = null;
+  let casovac = null;
+  tlacitko.addEventListener('click', async () => {
+    if (rec?.state === 'recording') { rec.stop(); return; }
+    if (!umiNahravat()) { stav.textContent = 'Tenhle prohlížeč neumí nahrávat zvuk.'; return; }
+    let proud;
+    try { proud = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { stav.textContent = 'Bez povolení mikrofonu nejde nahrávat.'; return; }
+    const kousky = [];
+    const typ = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
+    try { rec = new MediaRecorder(proud, typ ? { mimeType: typ } : undefined); } catch { proud.getTracks().forEach((t) => t.stop()); stav.textContent = 'Nahrávání se nepodařilo spustit.'; return; }
+    const napis = tlacitko.textContent;
+    const konecMereni = merHlasitost(proud, (x) => { pruh.style.width = `${x}%`; hlasitost.setAttribute('aria-valuenow', String(x)); });
+    hlasitost.hidden = !konecMereni;
+    rec.ondataavailable = (e) => { if (e.data?.size) kousky.push(e.data); };
+    rec.onstop = async () => {
+      clearInterval(casovac);
+      konecMereni?.();
+      hlasitost.hidden = true;
+      pruh.style.width = '0%';
+      proud.getTracks().forEach((t) => t.stop());
+      tlacitko.textContent = napis;
+      const blob = new Blob(kousky, { type: rec.mimeType || typ || 'audio/mp4' });
+      if (!blob.size) { stav.textContent = 'Nahrávka je prázdná – zkuste to znovu.'; await onHotovo(null); return; }
+      await onHotovo(blob);
+    };
+    rec.start();
+    let zbyva = MAX_NAHRAVKA;
+    tlacitko.textContent = `⏹️ Hotovo (${zbyva} s)`;
+    stav.textContent = '🔴 Nahrávám…';
+    casovac = setInterval(() => {
+      zbyva -= 1;
+      tlacitko.textContent = `⏹️ Hotovo (${zbyva} s)`;
+      if (zbyva <= 0 && rec?.state === 'recording') rec.stop();
+    }, 1000);
+  });
+  return { hlasitost, zastav: () => { if (rec?.state === 'recording') rec.stop(); } };
+}
+// Odpověď dítěte hlasem (K222): po vzkazu od rodičů může dítě odpovědět – nahrávka zůstane v zařízení (každé dítě má
+// svou) a rodiče si ji pustí v Pro rodiče u vzkazu.
+const klicOdpovedi = () => `odpoved-${profily().aktivni}`;
+export const nactiOdpoved = () => hlasy('readonly', (st) => st.get(klicOdpovedi()));
+const ulozOdpoved = (blob) => hlasy('readwrite', (st) => st.put(blob, klicOdpovedi()));
+const smazOdpoved = () => hlasy('readwrite', (st) => st.delete(klicOdpovedi()));
+export function oknoVzkazu({ text = '', prehraj = null } = {}) {
+  let d = document.getElementById('vzkaz-od-rodicu');
+  if (!d) {
+    d = h('dialog', { id: 'vzkaz-od-rodicu', class: 'dialog dialog-nastroj', 'aria-labelledby': 'vzkaz-od-rodicu-nadpis' });
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    document.body.append(d);
+  }
+  const stav = h('p', { class: 'poznamka vzkaz-odpoved-stav', 'aria-live': 'polite' }, 'Chceš rodičům odpovědět? Klepni na 🎙️, řekni jim to a pak klepni na ⏹️.');
+  const nahrat = h('button', { type: 'button', class: 'tlacitko-start vzkaz-odpovedet' }, '🎙️ Odpovědět hlasem');
+  const nahr = nahravac({ tlacitko: nahrat, stav, onHotovo: async (blob) => {
+    if (!blob) return;
+    await ulozOdpoved(blob);
+    zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), odpoved: true, odpovedNova: true });
+    nahrat.textContent = '🎙️ Nahrát znovu';
+    stav.textContent = '✓ Odpověď je uložená – rodiče si ji poslechnou v Pro rodiče.';
+  } });
+  d.onclose = () => nahr.zastav();
+  d.replaceChildren(
+    h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: 'vzkaz-od-rodicu-nadpis' }, '💌 Vzkaz od rodičů')),
+      h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
+    h('div', { class: 'nastroj-obsah' },
+      text ? h('p', { class: 'vzkaz-text' }, text) : null,
+      prehraj ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni vzkaz-znovu', onclick: () => prehraj() }, '▶️ Pustit vzkaz znovu')) : null,
+      umiNahravat() ? h('div', { class: 'vzkaz-odpoved-dite' }, h('div', { class: 'rodice-radek vzkaz-hlas' }, nahrat), nahr.hlasitost, stav) : null));
+  if (!d.open) d.showModal();
+  return d;
+}
 export function sekceVzkaz() {
   const v = cti(KLIC_VZKAZ, {});
   const pole = h('input', { type: 'text', maxlength: 140, class: 'denik-poznamka', value: v.text || '', placeholder: 'Třeba: Najdi, kam pojedeme v létě na dovolenou! 🏖️', 'aria-label': 'Vzkaz pro dítě' });
@@ -97,56 +197,56 @@ export function sekceVzkaz() {
     nahrat.textContent = blob ? '🎙️ Nahrát znovu' : '🎙️ Nahrát hlasem';
   };
   if (v.hlas) nactiHlas().then((b) => { if (b) ukazNahravku(b); });
-  let rec = null;
-  let casovac = null;
-  nahrat.onclick = async () => {
-    if (rec?.state === 'recording') { rec.stop(); return; }
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { stav.textContent = 'Tenhle prohlížeč neumí nahrávat zvuk.'; return; }
-    let proud;
-    try { proud = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { stav.textContent = 'Bez povolení mikrofonu nejde nahrávat.'; return; }
-    const kousky = [];
-    const typ = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
-    try { rec = new MediaRecorder(proud, typ ? { mimeType: typ } : undefined); } catch { proud.getTracks().forEach((t) => t.stop()); stav.textContent = 'Nahrávání se nepodařilo spustit.'; return; }
-    rec.ondataavailable = (e) => { if (e.data?.size) kousky.push(e.data); };
-    rec.onstop = async () => {
-      clearInterval(casovac);
-      proud.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(kousky, { type: rec.mimeType || typ || 'audio/mp4' });
-      if (!blob.size) { stav.textContent = 'Nahrávka je prázdná – zkuste to znovu.'; ukazNahravku(null); return; }
-      await ulozHlas(blob);
-      zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), hlas: true, precteno: false });
-      ukazNahravku(blob);
-      stav.textContent = '⏳ Hlasový vzkaz čeká na dítě.';
-    };
-    rec.start();
-    let zbyva = MAX_NAHRAVKA;
-    nahrat.textContent = `⏹️ Hotovo (${zbyva} s)`;
-    stav.textContent = '🔴 Nahrávám…';
-    casovac = setInterval(() => {
-      zbyva -= 1;
-      nahrat.textContent = `⏹️ Hotovo (${zbyva} s)`;
-      if (zbyva <= 0 && rec?.state === 'recording') rec.stop();
-    }, 1000);
-  };
+  const nahr = nahravac({ tlacitko: nahrat, stav, onHotovo: async (blob) => {
+    if (!blob) { ukazNahravku(null); return; }
+    await ulozHlas(blob);
+    zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), hlas: true, precteno: false });
+    ukazNahravku(blob);
+    stav.textContent = '⏳ Hlasový vzkaz čeká na dítě.';
+  } });
   smazat.onclick = async () => {
     await smazHlas();
     const vv = cti(KLIC_VZKAZ, {});
     delete vv.hlas;
-    zapis(KLIC_VZKAZ, vv.text ? vv : {});
+    zapis(KLIC_VZKAZ, vv.text || vv.odpoved ? vv : {});
     ukazNahravku(null);
     stav.textContent = 'Nahrávka smazána.';
   };
-  return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💌 Vzkaz pro dítě'),
-    h('p', { class: 'poznamka' }, 'Ukáže se při příštím spuštění glóbu (jednou). Vzkaz můžete i namluvit – nahrávka zůstane jen v tomhle zařízení.'),
+  // Odpověď dítěte hlasem (K222) – dítě ji nahraje v okně vzkazu.
+  const odpovedPrehravac = h('audio', { controls: true, class: 'vzkaz-odpoved-prehravac', 'aria-label': 'Odpověď dítěte' });
+  const odpoved = h('div', { class: 'vzkaz-odpoved', hidden: true }, h('p', {}, h('strong', {}, '💬 Odpověď dítěte')), odpovedPrehravac,
+    h('button', { type: 'button', class: 'tlacitko-sekundarni vzkaz-odpoved-smazat', onclick: async () => {
+      await smazOdpoved();
+      const vv = cti(KLIC_VZKAZ, {});
+      delete vv.odpoved;
+      delete vv.odpovedNova;
+      zapis(KLIC_VZKAZ, vv.text || vv.hlas ? vv : {});
+      if (odpovedPrehravac.src) URL.revokeObjectURL(odpovedPrehravac.src);
+      odpovedPrehravac.removeAttribute('src');
+      odpoved.hidden = true;
+    } }, '🗑️ Smazat odpověď'));
+  if (v.odpoved) {
+    nactiOdpoved().then((b) => {
+      if (!b) return;
+      odpovedPrehravac.src = URL.createObjectURL(b);
+      odpoved.hidden = false;
+      if (v.odpovedNova) zapis(KLIC_VZKAZ, { ...cti(KLIC_VZKAZ, {}), odpovedNova: false });
+    });
+  }
+  return h('section', { class: 'rodice-sekce' }, h('h3', {}, v.odpovedNova ? '💌 Vzkaz pro dítě · 💬 nová odpověď!' : '💌 Vzkaz pro dítě'),
+    h('p', { class: 'poznamka' }, 'Ukáže se při příštím spuštění glóbu (jednou). Vzkaz můžete i namluvit – nahrávka zůstane jen v tomhle zařízení. Dítě vám může odpovědět hlasem.'),
     h('div', { class: 'rodice-radek' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
-        const hlas = !!cti(KLIC_VZKAZ, {}).hlas;
+        const cur = cti(KLIC_VZKAZ, {});
+        const hlas = !!cur.hlas;
         const text = pole.value.trim();
-        zapis(KLIC_VZKAZ, text || hlas ? { ...(text ? { text } : {}), ...(hlas ? { hlas } : {}), precteno: false } : {});
+        // Odpověď dítěte zůstane i po novém vzkazu.
+        const odp = cur.odpoved ? { odpoved: true, ...(cur.odpovedNova ? { odpovedNova: true } : {}) } : {};
+        zapis(KLIC_VZKAZ, text || hlas ? { ...(text ? { text } : {}), ...(hlas ? { hlas } : {}), precteno: false, ...odp } : odp);
         stav.textContent = text || hlas ? '⏳ Vzkaz čeká na dítě.' : 'Vzkaz smazán.';
       },
     }, '💾 Uložit')),
-    h('div', { class: 'rodice-radek vzkaz-hlas' }, nahrat, smazat), prehravac, stav);
+    h('div', { class: 'rodice-radek vzkaz-hlas' }, nahrat, smazat), nahr.hlasitost, prehravac, stav, odpoved);
 }
 /** Vzkaz k zobrazení (jednou) – vrátí text a označí ho za přečtený. Vzkaz s nahrávkou ukazuje hlasovyVzkaz(). */
 export function vzkazKZobrazeni() {
@@ -189,33 +289,73 @@ export function csvVysledku(radky) {
   const rady = radky.map((r) => [r.j || '', r.n || '', r.b, r.z, `${Math.round((100 * r.b) / r.z)} %`, (r.c || []).join(', '), r.d || ''].map(bunka).join(';'));
   return `\ufeffžák;úkol;body;z kolika;úspěšnost;chyby;den\n${rady.join('\n')}\n`;
 }
+// Tabulka třídy (K216): filtr podle úkolu a řazení (podle výsledku, jména, dne); tisk na A4 na šířku (K217);
+// na telefonu jsou z řádků karty (K251, app.css).
+const RAZENI_ZAKU = { vysledek: 'podle výsledku', jmeno: 'podle jména', den: 'podle dne' };
+export function seradZaky(radky, { ukol = '', razeni = 'vysledek' } = {}) {
+  const podil = (r) => r.b / r.z;
+  const jmeno = (a, b) => (a.j || '').localeCompare(b.j || '', 'cs');
+  return radky.filter((r) => !ukol || r.n === ukol).sort(razeni === 'jmeno' ? (a, b) => jmeno(a, b) || podil(b) - podil(a)
+    : razeni === 'den' ? (a, b) => (b.d || '').localeCompare(a.d || '') || jmeno(a, b)
+      : (a, b) => podil(b) - podil(a) || jmeno(a, b));
+}
+export function htmlTabulkyTridy(radky, nadpis = 'Výsledky třídy') {
+  const souhrn = souhrnTridy(radky);
+  return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(nadpis)}</title><style>
+@page{size:A4 landscape;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0;font-size:13px}
+h1{font-size:20px;margin:0 0 3mm}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+th{background:#eee}tr{break-inside:avoid;page-break-inside:avoid}.souhrn{margin:3mm 0 0}</style></head><body>
+<h1>🧑‍🏫 ${esc(nadpis)}</h1><table><thead><tr><th>Žák</th><th>Úkol</th><th>Body</th><th>Úspěšnost</th><th>Chyby</th><th>Den</th></tr></thead><tbody>
+${radky.map((r) => `<tr><td>${esc(r.j || '?')}</td><td>${esc(r.n || '')}</td><td>${esc(r.b)} z ${esc(r.z)}</td><td>${Math.round((100 * r.b) / r.z)} %</td><td>${esc((r.c || []).join(', ') || '—')}</td><td>${esc(r.d || '')}</td></tr>`).join('')}
+</tbody></table>${souhrn ? `<p class="souhrn"><strong>Průměr: ${souhrn.prumer} %</strong>${souhrn.chyby.length ? ` · nejčastější chyby: ${esc(souhrn.chyby.map(([c, n]) => `${c} (${n}×)`).join(', '))}` : ''}</p>` : ''}</body></html>`;
+}
 export function sekceVysledkyZaku({ prectiVysledek }) {
   const pole = h('textarea', { class: 'denik-poznamka vysledky-zaku-pole', rows: 4, placeholder: 'Sem vložte odkazy s výsledky od žáků (každý na nový řádek).', 'aria-label': 'Odkazy s výsledky' });
   const tabulka = h('div', { class: 'vysledky-zaku' });
-  const vyhodnot = () => {
-    // Odkaz nese zkrácená pole: n = úkol, b = body, z = z kolika, c = chyby, j = jméno, d = den.
-    const radky = pole.value.split(/\s+/).map((u) => { try { return new URL(u).searchParams.get('vysledek'); } catch { return null; } }).filter(Boolean).map(prectiVysledek)
-      .filter((v) => v && Number.isFinite(v.b) && v.z > 0);
+  const ukol = h('select', { class: 'tema-vyber vysledky-ukol', 'aria-label': 'Který úkol' });
+  const razeni = h('select', { class: 'tema-vyber vysledky-razeni', 'aria-label': 'Seřadit' },
+    ...Object.entries(RAZENI_ZAKU).map(([k, n]) => h('option', { value: k }, `Seřadit ${n}`)));
+  const ovladani = h('div', { class: 'rodice-radek vysledky-ovladani', hidden: true }, ukol, razeni);
+  let vsechny = [];
+  const vykresli = () => {
+    const radky = seradZaky(vsechny, { ukol: ukol.value, razeni: razeni.value });
     window.globus && (window.globus.vysledkyZaku = radky.length);
-    radky.sort((a, b) => b.b / b.z - a.b / a.z);
     const souhrn = souhrnTridy(radky);
-    tabulka.replaceChildren(...(radky.length ? [h('table', { class: 'den-rok' },
+    const nadpis = ukol.value ? `Výsledky třídy – ${ukol.value}` : 'Výsledky třídy';
+    tabulka.replaceChildren(...(radky.length ? [h('table', { class: 'den-rok vysledky-tabulka' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Žák'), h('th', {}, 'Úkol'), h('th', {}, 'Body'), h('th', {}, 'Chyby'), h('th', {}, 'Den'))),
-      h('tbody', {}, ...radky.map((r) => h('tr', {}, h('td', {}, r.j || '?'), h('td', {}, r.n || ''), h('td', {}, `${r.b} z ${r.z}`),
-        h('td', {}, (r.c || []).join(', ') || '—'), h('td', {}, r.d || ''))))),
+      h('tbody', {}, ...radky.map((r) => h('tr', {}, h('td', { 'data-popis': 'Žák' }, r.j || '?'), h('td', { 'data-popis': 'Úkol' }, r.n || ''),
+        h('td', { 'data-popis': 'Body' }, `${r.b} z ${r.z}`), h('td', { 'data-popis': 'Chyby' }, (r.c || []).join(', ') || '—'), h('td', { 'data-popis': 'Den' }, r.d || ''))))),
     h('p', { class: 'vysledky-souhrn' }, h('strong', {}, `Průměr třídy: ${souhrn.prumer} %`),
       souhrn.chyby.length ? ` · nejčastější chyby: ${souhrn.chyby.map(([c, n]) => `${c} (${n}×)`).join(', ')}` : ' · nikdo nechyboval 🎉'),
-    h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-csv', onclick: () => {
-      const url = URL.createObjectURL(new Blob([csvVysledku(radky)], { type: 'text/csv;charset=utf-8' }));
-      const a = h('a', { href: url, download: `vysledky-zaku-${dnesKlic()}.csv` });
-      document.body.append(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
-    } }, '⬇️ Stáhnout tabulku (CSV)')] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
+    h('div', { class: 'kviz-tlacitka' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-csv', onclick: () => {
+        const url = URL.createObjectURL(new Blob([csvVysledku(radky)], { type: 'text/csv;charset=utf-8' }));
+        const a = h('a', { href: url, download: `vysledky-zaku-${dnesKlic()}.csv` });
+        document.body.append(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+      } }, '⬇️ Stáhnout tabulku (CSV)'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=126f407d').then((m) => {
+        window.globus && (window.globus.posledniTiskTridy = m.tiskniHtml(htmlTabulkyTridy(radky, nadpis)));
+      }) }, '🖨️ Vytisknout tabulku'))] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
+  const vyhodnot = () => {
+    // Odkaz nese zkrácená pole: n = úkol, b = body, z = z kolika, c = chyby, j = jméno, d = den.
+    vsechny = pole.value.split(/\s+/).map((u) => { try { return new URL(u).searchParams.get('vysledek'); } catch { return null; } }).filter(Boolean).map(prectiVysledek)
+      .filter((v) => v && Number.isFinite(v.b) && v.z > 0);
+    const ukoly = [...new Set(vsechny.map((r) => r.n).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'cs'));
+    const byl = ukol.value;
+    ukol.replaceChildren(h('option', { value: '' }, 'Všechny úkoly'), ...ukoly.map((n) => h('option', { value: n }, n)));
+    ukol.value = ukoly.includes(byl) ? byl : '';
+    ovladani.hidden = vsechny.length < 2;
+    vykresli();
+  };
+  ukol.addEventListener('change', vykresli);
+  razeni.addEventListener('change', vykresli);
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🧑‍🏫 Výsledky žáků'),
     h('p', { class: 'poznamka' }, 'Žáci po úkolu pošlou odkaz s výsledkem. Vložte je sem a uvidíte tabulku třídy (nic se nikam neposílá).'),
-    pole, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: vyhodnot }, '📋 Ukázat tabulku'), tabulka);
+    pole, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: vyhodnot }, '📋 Ukázat tabulku'), ovladani, tabulka);
 }
 
 // ------------------------------------------------------------------ statistiky kvízů a kalendář aktivity
@@ -276,7 +416,7 @@ export function cilSplnenPoprve(pokrok, cile) {
   return true;
 }
 export function tiskniDiplomCile({ jmeno, ikona, cile, pokrok }) {
-  const NAZVY = { staty: 'nových států', otazky: 'otázek v kvízech', lekce: 'lekcí', minuty: 'minut na glóbu' };
+  const NAZVY = { staty: 'nových států', otazky: 'otázek v kvízech', lekce: 'lekcí', minuty: 'minut na glóbu', zvirata: 'nových zvířat', historie: 'přečtených historií států' };
   const radky = Object.entries(cile).filter(([, v]) => v > 0).map(([k, v]) => `<li>${esc(pokrok[k] || 0)} ${NAZVY[k] || k} (cíl ${esc(v)})</li>`).join('');
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
@@ -295,7 +435,7 @@ border:6px double #c9a227;padding:16mm}h1{font-size:40px;margin:0}p{font-size:20
 
 // ------------------------------------------------------------------ přehled jen pro čtení (dítě i rodič bez PINu)
 export function otevriPrehled({ souhrn, pokrok, cile }) {
-  const NAZVY = { staty: '🛂 nové státy', otazky: '🎯 otázky v kvízech', lekce: '🏫 lekce', minuty: '⏱️ minuty' };
+  const NAZVY = { staty: '🛂 nové státy', otazky: '🎯 otázky v kvízech', lekce: '🏫 lekce', minuty: '⏱️ minuty', zvirata: '🦁 nová zvířata', historie: '📜 přečtené historie států' };
   return okno('prehled-cteni', '📊 Můj přehled', 'Jen pro čtení – nic se tu nemění.',
     h('dl', { class: 'fakta' }, h('div', {}, h('dt', {}, 'Objevené státy'), h('dd', {}, String(souhrn.staty))), h('div', {}, h('dt', {}, 'Odznaky'), h('dd', {}, String(souhrn.odznaky))),
       h('div', {}, h('dt', {}, 'Hotové lekce'), h('dd', {}, String(souhrn.lekce)))),

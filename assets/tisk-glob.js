@@ -1,8 +1,8 @@
 // Glóbus k vystřižení (J043): 12 dílků mapy světa (každý 30° zeměpisné délky) na A4 na šířku. Dílky se dotýkají
 // na rovníku – vystřihne se celý pás a nalepí na míček o průměru asi 8,5 cm. Každý dílek je příčná Mercatorova
 // projekce kolem svého středního poledníku: na úzkém pruhu skoro nezkresluje.
-import { dataUrl } from './styl.js?v=6795bb30';
-import { nactiD3, otoc } from './tisk.js?v=6795bb30';
+import { dataUrl } from './styl.js?v=126f407d';
+import { nactiD3, otoc } from './tisk.js?v=126f407d';
 
 // Pastelové barvy států (Natural Earth MAPCOLOR7 – sousedé mají různé číslo), stejné jako na glóbu.
 const BARVY = { 1: '#f6d7a7', 2: '#cfe6b8', 3: '#f3c2c2', 4: '#c9d9f2', 5: '#efe3a6', 6: '#d9c7ec', 7: '#bfe3df' };

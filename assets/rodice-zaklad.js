@@ -136,6 +136,22 @@ export function zapisNovyStat(id) {
   den.noveStaty = [...(den.noveStaty || []).filter((x) => x !== id), id].slice(-60);
   zapis(KLIC_AKTIVITA, a);
 }
+// Co dítě nově objevilo (K221): zvířata, rostliny a přečtené krátké historie států – jména po dnech pro týdenní přehled
+// rodičů a počet v aktivitě pro cíle na týden („Objev 5 zvířat“, „Historie 10 států“ – K231, K232). Volá se jen při
+// prvním objevu (pas.objev vrací true jen poprvé).
+const SEZNAM_OBJEVU = { zvirata: 'noveZvirata', rostliny: 'noveRostliny', historie: 'noveHistorie' };
+export function zapisObjevDne(druh, nazev) {
+  const k = SEZNAM_OBJEVU[druh];
+  if (!k || !nazev) return false;
+  const a = cti(KLIC_AKTIVITA, {});
+  const den = (a[dnesKlic()] ||= {});
+  if ((den[k] || []).includes(nazev)) return false;
+  den[k] = [...(den[k] || []), nazev].slice(-40);
+  den[druh] = (den[druh] || 0) + 1;
+  zapis(KLIC_AKTIVITA, a);
+  queueMicrotask(() => document.dispatchEvent(new CustomEvent('globus-aktivita', { detail: { co: druh, den: { ...den } } })));
+  return true;
+}
 
 // ------------------------------------------------------------------ přestávka
 const KLIC_PRESTAVKA = 'globus-prestavka';

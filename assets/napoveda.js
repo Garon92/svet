@@ -1,13 +1,13 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=6795bb30';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=6795bb30';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=6795bb30';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=6795bb30';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=6795bb30';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=6795bb30';
-import { VEKY, nastavVek, vek } from './vek.js?v=6795bb30';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=6795bb30';
-import { OBJEVUJ } from './objevuj.js?v=6795bb30';
+import { h } from './dom.js?v=126f407d';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=126f407d';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=126f407d';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=126f407d';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=126f407d';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=126f407d';
+import { VEKY, nastavVek, vek } from './vek.js?v=126f407d';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=126f407d';
+import { OBJEVUJ } from './objevuj.js?v=126f407d';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -16,7 +16,7 @@ const PREDVOLBY_PRISTUPNOSTI = {
   zrak: ['👓 Zrak', ['kontrast', 'velkaTlacitka']],
   motorika: ['✋ Ovládání', ['velkaTlacitka', 'bezGest', 'sipky']],
 };
-export const NOVINKY_ID = '2026-12-17w';
+export const NOVINKY_ID = '2026-12-18w';
 // Klíče dlaždic z „Co je nového“, nejnovější první – sekce 🆕 Nové v Objevuj (K264).
 export const noveDlazdice = () => [...new Set(NOVE.map((x) => x[3]).filter(Boolean))];
 
@@ -56,6 +56,8 @@ const PRISTUPNOST_INFO = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda' && klic !== 'nastaveni') })), PRISTUPNOST_INFO, PRO_RODICE];
 
 const NOVE = [
+  ['💬', 'Pro rodiče a učitele', 'Dítě může na vzkaz od rodičů odpovědět hlasem a při nahrávání je vidět, že mikrofon slyší. Tabulka třídy jde filtrovat podle úkolu, řadit podle jména a tisknout na šířku, na telefonu jsou z řádků karty. Hotové sady otázek Zvířata světa a Krátká historie států do souboru, náhled souboru před načtením, kopírování otázky a test z vlastních otázek k tisku i s fotkami. Záloha obsahuje i fotky otázek a nahrávky, nové cíle týdne „Objev 5 zvířat“ a „Historie 10 států“ a v přehledu je vidět, co dítě nově objevilo. Bingo ukáže náhled karty a QR kód na dvou iPadech se zvětší klepnutím.', 'pas'],
+  ['👨‍👩‍👧', 'Rodinná výprava: jména a hlasování hlasem', 'V rodinné výpravě napište, kdo hlasuje – hlasuje se popořadě a u zastávky je vidět, kdo pro ni byl. Hlasovat jde i hlasem („první“, „druhá“) a zastávky mají obrázky, takže si vybere i malé dítě.', 'vypravy'],
   ['🗣️', 'Hlas, klávesy a pas jako knížka', 'Řekni „Ukaž zvířata“, „Ukaž okresy“ nebo „Kvíz historie“ – glóbus zapne vrstvu nebo spustí kvíz. Klávesy Z a R zapnou zvířata a rostliny. Karta zvířete přečte jedním 🔊 i velikost a co zvíře jí, krátká historie státu má vlastní 🔊 a stejná oznámení se nepřečtou dvakrát. Pas se listuje i klávesami Page Up a Page Down, v Objevuj je sekce 🆕 Nové a nápověda najde i hry a kvízy z Objevuj.', 'pas'],
   ['🖨️', 'Listy k tisku: zvířata, příroda a Česko', 'Nové okno Listy k tisku: pracovní listy Kde žijí zvířata? a Co jí zvíře?, kartičky zvířat k vystřižení, plakát zvířat podle prostředí, tvoje sbírka zvířat, kdy kvetou vzácné rostliny, gejzíry, slepá mapa okresů se starými SPZ, kartičky SPZ, trojmezí Česka, odkud jsou sporty a hry, státy bez moře a na ostrově a orloje s ciferníky k dokreslení. Úkoly mají klíč pro rodiče.', 'listyKTisku'],
   ['🇨🇿', 'Česko v číslech a okres podle SPZ', 'Nové okno Česko v číslech: kolik nás je, kolik máme obcí, měst, okresů a krajů, nejvyšší hora, nejnižší místo i nejmenší obec. A hledání najde okres i podle staré SPZ – napiš třeba BN.', 'ceskoVCislech'],
@@ -563,7 +565,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=6795bb30').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=126f407d').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -625,7 +627,7 @@ function nastaveni(api) {
     prepinac('❄️ Sezónní výzdoba (v zimě při spuštění chvilku sněží)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
       (zap) => { try { localStorage.setItem('globus-sezona', zap ? '1' : '0'); } catch { /* soukromé okno */ } }),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=6795bb30').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=126f407d').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -649,8 +651,8 @@ function nastaveni(api) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6795bb30').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=6795bb30').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=126f407d').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=126f407d').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy · ', h('kbd', {}, 'Z'), ' zvířata · ', h('kbd', {}, 'R'), ' rostliny'));
 }
@@ -696,7 +698,7 @@ function hledaniNapovedy(telo, api) {
       // Seznam dlaždic se načte při prvním hledání – pak se hledání zopakuje.
       if (q.length >= 3 && !dlazdice) {
         dlazdice = [];
-        import('./objevuj.js?v=6795bb30').then((m) => { dlazdice = m.OBJEVUJ.flatMap((x) => x.polozky); pole.dispatchEvent(new Event('input')); }).catch(() => {});
+        import('./objevuj.js?v=126f407d').then((m) => { dlazdice = m.OBJEVUJ.flatMap((x) => x.polozky); pole.dispatchEvent(new Event('input')); }).catch(() => {});
       }
       nic.hidden = celkem > 0;
     },

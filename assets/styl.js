@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=6795bb30';
+export const VERZE_DAT = '?v=126f407d';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 10.8, "data": 12.7, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;

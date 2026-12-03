@@ -1231,6 +1231,68 @@ const ticho = (k) => k.addInitScript(() => {
     });
     ocekavej(rodinna.volby === 2 && rodinna.hlasy === '2' && rodinna.krok === rodinna.druha && /^2 \//.test(rodinna.poradi || '') && rodinna.zpet === 0 && /^1 \//.test(rodinna.poradiZpet || ''),
       `rodinná výprava (${JSON.stringify(rodinna)})`);
+    // Kdo hlasuje (K223): popořadě, u zastávky kdo pro ni byl, čtvrtý hlas se nepočítá; hlasem „druhá“ (K237);
+    // u zastávky místo pro obrázek (K250). Pak znovunačtení stránky a pokračování i s tím, kde už rodina byla (K277).
+    const jmenaVyprava = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const vp = window.globus.vypravy;
+      localStorage.setItem('globus-rodina-hlasujici', JSON.stringify(['Máma', 'Táta', 'Ema']));
+      const puvodni = window.SpeechRecognition;
+      window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: 'druhá' }]] }); this.onend?.(); }, 10); } };
+      vp.rodinna = true;
+      vp.seznam();
+      const r = { pole: document.querySelector('#vyprava .vyprava-hlasujici')?.value, poleVidet: document.querySelector('#vyprava .vyprava-rodina-jmena')?.hidden === false };
+      [...document.querySelectorAll('#vyprava .vyprava-karta')].find((b) => /Karla IV/.test(b.textContent)).click();
+      for (let i = 0; i < 30 && !document.querySelector('#vyprava .vyprava-ovladani .tlacitko-start'); i += 1) await cekej(100);
+      document.querySelector('#vyprava .vyprava-ovladani .tlacitko-start').click();
+      for (let i = 0; i < 30 && document.querySelectorAll('#vyprava .vyprava-volba').length < 2; i += 1) await cekej(100);
+      const volby = [...document.querySelectorAll('#vyprava .vyprava-volba')];
+      const naRade = () => document.querySelector('#vyprava .vyprava-na-rade')?.textContent;
+      r.naRade = naRade();
+      volby[0].click();
+      r.naRade2 = naRade();
+      document.querySelector('#vyprava .kviz-hlasem')?.click();
+      for (let i = 0; i < 30 && volby[1].querySelector('.vyprava-hlasy').textContent !== '1'; i += 1) await cekej(50);
+      volby[1].click();
+      volby[1].click();
+      r.hlasy = volby.map((b) => b.querySelector('.vyprava-hlasy').textContent).join('/');
+      r.kdo = volby.map((b) => b.querySelector('.vyprava-volba-kdo')?.textContent);
+      r.hotovo = naRade();
+      r.misto = volby.filter((b) => b.querySelector('.vyprava-volba-foto')).length;
+      r.druha = Number(volby[1].dataset.krok);
+      document.querySelector('#vyprava .vyprava-letime').click();
+      await cekej(300);
+      r.krok = vp.krok;
+      r.ulozeno = JSON.parse(localStorage.getItem('globus-vyprava-rozehrana') || 'null');
+      if (puvodni) window.SpeechRecognition = puvodni; else delete window.SpeechRecognition;
+      localStorage.removeItem('globus-rodina-hlasujici');
+      return r;
+    });
+    ocekavej(jmenaVyprava.poleVidet && jmenaVyprava.pole === 'Máma, Táta, Ema' && jmenaVyprava.naRade === '🗳️ Hlasuje: Máma' && jmenaVyprava.naRade2 === '🗳️ Hlasuje: Táta'
+      && jmenaVyprava.hlasy === '1/2' && jmenaVyprava.kdo[0] === 'Máma' && jmenaVyprava.kdo[1] === 'Táta, Ema' && /Všichni hlasovali/.test(jmenaVyprava.hotovo || '')
+      && jmenaVyprava.misto === 2 && jmenaVyprava.krok === jmenaVyprava.druha && jmenaVyprava.ulozeno?.rodinna && jmenaVyprava.ulozeno.navstivene?.length === 2,
+      `rodinná výprava se jmény a hlasováním hlasem (${JSON.stringify(jmenaVyprava)})`);
+    await page.reload(OTEVRI);
+    // Po znovunačtení je glóbus přiblížený na poslední zastávce (názvy států nejsou vidět) – stačí načtený styl a výpravy.
+    await page.waitForFunction(() => window.globus?.map?.isStyleLoaded() && window.globus.vypravy, null, { timeout: 90_000 });
+    await page.evaluate(() => window.globus.nactiHry?.()).catch(() => {});
+    await klikni(page, '#vypravy-tlacitko');
+    const obnovaVypravy = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      for (let i = 0; i < 50 && !document.querySelector('#vyprava .vyprava-pokracovat'); i += 1) await cekej(100);
+      const b = document.querySelector('#vyprava .vyprava-pokracovat');
+      const r = { text: b?.textContent };
+      b?.click();
+      for (let i = 0; i < 50 && !document.querySelector('#vyprava .kviz-body'); i += 1) await cekej(100);
+      const vp = window.globus.vypravy;
+      Object.assign(r, { rodinna: vp.rodinnaVyprava, navstivene: vp.navstivene, krok: vp.krok, poradi: document.querySelector('#vyprava .kviz-body')?.textContent });
+      vp.rodinna = false;
+      localStorage.removeItem('globus-vyprava-rozehrana');
+      vp.seznam();
+      return r;
+    });
+    ocekavej(/👨‍👩‍👧/.test(obnovaVypravy.text || '') && /zastávka 2 z/.test(obnovaVypravy.text || '') && obnovaVypravy.rodinna && obnovaVypravy.navstivene?.length === 2
+      && obnovaVypravy.krok === jmenaVyprava.druha && /^2 \//.test(obnovaVypravy.poradi || ''), `rodinná výprava po znovunačtení stránky (${JSON.stringify(obnovaVypravy)})`);
     await klikni(page, '#vyprava .zavrit');
 
     krok('Měsíc a Mars');
@@ -3760,6 +3822,20 @@ const ticho = (k) => k.addInitScript(() => {
       // Připojení odkazem nebo QR kódem (E076): hostitel ukáže QR kód s odkazem ?pripojit=kód, druhé okno se otevře
       // tím odkazem a připojí se samo (bez psaní kódu).
       await page.waitForSelector('.dva-panel .dva-qr svg', { timeout: 15_000 });
+      // Klepnutím se QR kód zvětší a dalším zmenší (K249).
+      const qrVelikost = await page.evaluate(async () => {
+        const qr = document.querySelector('.dva-panel .dva-qr');
+        const sirka = () => Math.round(qr.getBoundingClientRect().width);
+        const r = { pred: sirka() };
+        qr.click();
+        await new Promise((ok) => setTimeout(ok, 400));
+        Object.assign(r, { velky: sirka(), stisknuto: qr.getAttribute('aria-pressed') });
+        qr.click();
+        await new Promise((ok) => setTimeout(ok, 400));
+        r.po = sirka();
+        return r;
+      });
+      ocekavej(qrVelikost.velky > qrVelikost.pred * 1.5 && qrVelikost.stisknuto === 'true' && qrVelikost.po === qrVelikost.pred, `QR kód se zvětší klepnutím (${JSON.stringify(qrVelikost)})`);
       const odkaz = await page.evaluate(() => window.globus.dvaIpady.odkaz);
       ocekavej(new RegExp(`\\?pripojit=${kod.trim()}$`).test(odkaz), `odkaz na hru na dvou iPadech (${odkaz})`);
       const page2 = await kontext.newPage();
@@ -4256,7 +4332,9 @@ const ticho = (k) => k.addInitScript(() => {
         const a = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
         const d = new Date();
         const den = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        a[den] = { ...(a[den] || {}), otazky: (a[den]?.otazky || 0) + 5, spravne: (a[den]?.spravne || 0) + 4, noveStaty: [...(a[den]?.noveStaty || []), 'FRA', 'ITA'] };
+        a[den] = { ...(a[den] || {}), otazky: (a[den]?.otazky || 0) + 5, spravne: (a[den]?.spravne || 0) + 4, noveStaty: [...(a[den]?.noveStaty || []), 'FRA', 'ITA'],
+          zvirata: (a[den]?.zvirata || 0) + 2, noveZvirata: [...(a[den]?.noveZvirata || []), 'Testovací lev', 'Testovací panda'],
+          historie: (a[den]?.historie || 0) + 1, noveHistorie: [...(a[den]?.noveHistorie || []), 'Testovací stát'] };
         localStorage.setItem('globus-aktivita', JSON.stringify(a));
       });
       // Pas → Pro rodiče.
@@ -4295,6 +4373,9 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(Object.values(diplom).every(Boolean) && diplom.poli === 6, `diplom za 30 dní (${JSON.stringify(diplom)})`);
       ocekavej(prehled.graf === 7 && /Otázek v kvízech: [1-9]/.test(prehled.text) && /Francie/.test(prehled.text) && /Itálie/.test(prehled.text), `týdenní přehled i s novými státy (${JSON.stringify(prehled)})`);
+      // Co dítě nově objevilo (K221): nová zvířata a přečtené historie se jmény.
+      ocekavej(/Nová zvířata: [2-9]/.test(prehled.text) && /Testovací panda/.test(prehled.text) && /Nové rostliny: \d/.test(prehled.text)
+        && /Přečtené historie států: [1-9]/.test(prehled.text) && /Testovací stát/.test(prehled.text), `týdenní přehled: nová zvířata, rostliny a historie (${prehled.text})`);
 
       // Skrytá témata: zemětřesení zmizí z Objevuj; projektor.
       await page.evaluate(() => [...document.querySelectorAll('#pas .rodice-sekce label')].find((l) => /Zemětřesení, sopky/.test(l.textContent)).querySelector('input').click());
@@ -5525,7 +5606,7 @@ const ticho = (k) => k.addInitScript(() => {
         return { cile: document.querySelectorAll('#pas .cil-radek').length, pokrok: !!document.querySelector('#pas .cil-pokrok'), oblibene: /Nejoblíbenější: .*Cestovatelský pas/.test(t),
           chybi: ['Odměna za odznaky', 'Vlastní otázky', 'Sdílet a tisknout', 'Kdy se dá glóbus používat', 'Po spuštění', 'Záloha do souboru'].filter((x) => !t.includes(x)) };
       });
-      ocekavej(rodice.cile === 4 && rodice.pokrok && rodice.oblibene && rodice.chybi.length === 0, `pro rodiče 2: sekce (${JSON.stringify(rodice)})`);
+      ocekavej(rodice.cile === 6 && rodice.pokrok && rodice.oblibene && rodice.chybi.length === 0, `pro rodiče 2: sekce (${JSON.stringify(rodice)})`);
 
       // Vlastní otázky: přidat a zahrát.
       const otazka = await page.evaluate(() => {
@@ -5584,7 +5665,7 @@ const ticho = (k) => k.addInitScript(() => {
         const data = r2.souborOtazek([{ q: 'Otázka?', a: 'Ano', s: ['Ne'], f: 'fx' }]);
         const r = { bezFotky: !('f' in data.otazky[0]) && data.typ === 'globus-otazky',
           cizi: r2.prectiSouborOtazek({ typ: 'neco', otazky: [{ q: 'x', a: 'y', s: ['z'] }] }).length,
-          oriznute: r2.prectiSouborOtazek({ typ: 'globus-otazky', otazky: [{ q: 'Q'.repeat(300), a: 'A', s: ['A', 'B', 'C', 'D', 'E'] }] })[0] };
+          oriznute: r2.prectiSouborOtazek({ typ: 'globus-otazky', otazky: [{ q: 'Q'.repeat(500), a: 'A', s: ['A', 'B', 'C', 'D', 'E'] }] })[0] };
         const pred = r2.vlastniOtazky().length;
         const soubor = new File([JSON.stringify({ typ: 'globus-otazky', verze: 1, otazky: [{ q: 'Hlavní město Itálie?', a: 'Řím', s: ['Milán', 'Neapol'] }, { q: 'Bez odpovědi', a: '', s: ['x'] }] })], 'otazky.json', { type: 'application/json' });
         const dt = new DataTransfer();
@@ -5592,6 +5673,10 @@ const ticho = (k) => k.addInitScript(() => {
         const vyber = sekce.querySelector('.vlastni-soubor');
         vyber.files = dt.files;
         vyber.dispatchEvent(new Event('change'));
+        // Náhled před načtením (K219): otázky se přidají až po „Načíst otázky“.
+        for (let i = 0; i < 30 && sekce.querySelector('.vlastni-soubor-nahled')?.hidden !== false; i += 1) await cekej(100);
+        r.nahled = /Hlavní město Itálie/.test(sekce.querySelector('.vlastni-soubor-nahled')?.textContent || '') && r2.vlastniOtazky().length === pred;
+        sekce.querySelector('.vlastni-soubor-nacist')?.click();
         for (let i = 0; i < 30 && r2.vlastniOtazky().length === pred; i += 1) await cekej(100);
         r.pribylo = r2.vlastniOtazky().length - pred;
         r.hlaska = sekce.querySelector('.vlastni-hromadne-blok:last-of-type .poznamka[aria-live]')?.textContent || '';
@@ -5600,8 +5685,67 @@ const ticho = (k) => k.addInitScript(() => {
         [...sekce.querySelectorAll('.vlastni-otazky li')].find((li) => /Hlavní město Itálie/.test(li.textContent))?.querySelector('button')?.click();
         return { ...r, oriznute: r.oriznute ? { q: r.oriznute.q.length, s: r.oriznute.s.length } : null };
       });
-      ocekavej(souborem.bezFotky && souborem.cizi === 0 && souborem.oriznute?.q === 120 && souborem.oriznute?.s === 3 && souborem.pribylo === 1 && souborem.seznam,
-        `sada otázek souborem (${JSON.stringify(souborem)})`);
+      ocekavej(souborem.bezFotky && souborem.cizi === 0 && souborem.oriznute?.q === 400 && souborem.oriznute?.s === 3 && souborem.nahled && souborem.pribylo === 1 && souborem.seznam,
+        `sada otázek souborem s náhledem (${JSON.stringify(souborem)})`);
+      // Kopírovat a upravit (K224), test z vlastních otázek k tisku i s fotkou (K218), hotové sady otázek do souboru
+      // Zvířata světa a Krátká historie států (K220, K230) – soubor se jen zachytí, nestahuje se.
+      const vlastni543 = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Vlastní otázky/.test(x.textContent));
+        const [q, a, sp] = sekce.querySelectorAll('.vlastni-formular input[type=text]');
+        const c = document.createElement('canvas');
+        c.width = 400; c.height = 300;
+        const g = c.getContext('2d');
+        g.fillStyle = '#37a'; g.fillRect(0, 0, 400, 300);
+        const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+        q.value = 'Kde je tahle modrá fotka?'; a.value = 'U moře'; sp.value = 'V lese, Na poli';
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], 'modra.png', { type: 'image/png' }));
+        sekce.querySelector('.vlastni-foto-soubor').files = dt.files;
+        [...sekce.querySelectorAll('button')].find((b) => /Přidat/.test(b.textContent)).click();
+        for (let i = 0; i < 50 && !r2.vlastniOtazky().some((o) => o.f && /modrá fotka/.test(o.q)); i += 1) await cekej(100);
+        const li = () => [...sekce.querySelectorAll('.vlastni-otazky li')].find((x) => /modrá fotka/.test(x.textContent));
+        li()?.querySelector('.vlastni-kopirovat')?.click();
+        const r = { kopie: [q.value, a.value, sp.value].join('|') };
+        q.value = ''; a.value = ''; sp.value = '';
+        sekce.querySelector('.vlastni-tisk').click();
+        for (let i = 0; i < 50 && !window.globus.posledniTestVlastni?.contentDocument?.querySelector('li img.foto'); i += 1) await cekej(100);
+        const doc = window.globus.posledniTestVlastni?.contentDocument;
+        r.tisk = { foto: /^data:image\//.test(doc?.querySelector('li img.foto')?.getAttribute('src') || ''), otazka: /modrá fotka/.test(doc?.body?.textContent || ''),
+          klic: /Klíč správných odpovědí/.test(doc?.body?.textContent || '') };
+        window.globus.posledniTestVlastni?.remove();
+        li()?.querySelector('button')?.click();
+        await cekej(200);
+        r.smazano = !r2.vlastniOtazky().some((o) => /modrá fotka/.test(o.q));
+        // Hotové sady: odkaz ke stažení se jen zachytí.
+        const klik = HTMLAnchorElement.prototype.click;
+        const stazene = [];
+        HTMLAnchorElement.prototype.click = function () { if (this.download) stazene.push(this.download); else klik.call(this); };
+        r.sady = {};
+        try {
+          for (const b of sekce.querySelectorAll('.vlastni-hotova-sada')) {
+            window.globus.posledniSadaOtazek = null;
+            b.click();
+            for (let i = 0; i < 150 && !window.globus.posledniSadaOtazek; i += 1) await cekej(100);
+            const s = window.globus.posledniSadaOtazek;
+            const ot = s?.data?.otazky || [];
+            r.sady[b.dataset.sada] = { jmeno: s?.jmeno, pocet: ot.length, platne: r2.prectiSouborOtazek(s?.data).length, ruzne: new Set(ot.map((o) => o.q)).size,
+              moznosti: ot.every((o) => o.s.length >= 1 && !o.s.includes(o.a)) };
+          }
+        } finally {
+          HTMLAnchorElement.prototype.click = klik;
+        }
+        r.stazene = stazene;
+        return r;
+      });
+      const sady = vlastni543.sady;
+      ocekavej(vlastni543.kopie === 'Kde je tahle modrá fotka?|U moře|V lese, Na poli' && vlastni543.tisk.foto && vlastni543.tisk.otazka && vlastni543.tisk.klic && vlastni543.smazano
+        && sady['zvirata-sveta']?.pocet === 30 && sady['zvirata-sveta'].platne === 30 && sady['zvirata-sveta'].ruzne === 30 && sady['zvirata-sveta'].moznosti
+        && sady['historie-statu']?.pocet >= 25 && sady['historie-statu'].platne === sady['historie-statu'].pocet && sady['historie-statu'].moznosti
+        && vlastni543.stazene.includes('otazky-zvirata-sveta.json') && vlastni543.stazene.includes('otazky-historie-statu.json'),
+        `vlastní otázky: kopie, tisk s fotkou a hotové sady (${JSON.stringify(vlastni543)})`);
       // Víc otázek najednou (D081): řádky se středníky i s tabulátory (z tabulky), neúplný řádek se přeskočí.
       const hromadne = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -6191,6 +6335,45 @@ const ticho = (k) => k.addInitScript(() => {
           csv: !!sekce.querySelector('.vysledky-csv') };
       });
       ocekavej(zaci.pocet === 2 && zaci.prvni === 'Jan' && /Průměr třídy: 90 %/.test(zaci.souhrn) && /Lotyšsko \(1×\)/.test(zaci.souhrn) && zaci.csv, `výsledky žáků (${JSON.stringify(zaci)})`);
+      // Tabulka třídy (K216, K217): filtr podle úkolu, řazení podle jména, tisk na A4 na šířku.
+      const trida = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const n = window.__m;
+        const odkazy = [n.odkazVysledku({ nazev: 'Evropa', body: 8, z: 10, chyby: ['Lotyšsko'], jmeno: 'Ema' }), n.odkazVysledku({ nazev: 'Evropa', body: 10, z: 10, chyby: [], jmeno: 'Jan' }),
+          n.odkazVysledku({ nazev: 'Asie', body: 5, z: 10, chyby: ['Laos'], jmeno: 'Bára' })];
+        const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Výsledky žáků/.test(x.textContent));
+        sekce.querySelector('textarea').value = odkazy.join('\n');
+        [...sekce.querySelectorAll('button')].find((b) => /Ukázat tabulku/.test(b.textContent)).click();
+        const jmena = () => [...sekce.querySelectorAll('tbody tr')].map((tr) => tr.querySelector('td').textContent);
+        const zmen = (sel, hodnota) => { const s = sekce.querySelector(sel); s.value = hodnota; s.dispatchEvent(new Event('change')); };
+        const r = { vse: jmena(), ukoly: [...sekce.querySelectorAll('.vysledky-ukol option')].map((o) => o.value), ovladani: sekce.querySelector('.vysledky-ovladani')?.hidden === false };
+        zmen('.vysledky-ukol', 'Evropa');
+        r.evropa = jmena();
+        r.souhrn = sekce.querySelector('.vysledky-souhrn')?.textContent;
+        zmen('.vysledky-ukol', '');
+        zmen('.vysledky-razeni', 'jmeno');
+        r.podleJmena = jmena();
+        r.popisky = [...sekce.querySelectorAll('tbody tr:first-child td')].map((td) => td.dataset.popis).join(',');
+        sekce.querySelector('.vysledky-tisk').click();
+        for (let i = 0; i < 50 && !window.globus.posledniTiskTridy?.contentDocument?.querySelector('tbody tr'); i += 1) await cekej(100);
+        const doc = window.globus.posledniTiskTridy?.contentDocument;
+        r.tisk = { radku: doc?.querySelectorAll('tbody tr').length, nasirku: /size:A4 landscape/.test(doc?.querySelector('style')?.textContent || ''), prvni: doc?.querySelector('tbody td')?.textContent };
+        window.globus.posledniTiskTridy?.remove();
+        return r;
+      });
+      ocekavej(trida.vse.join() === 'Jan,Ema,Bára' && trida.ukoly.join() === ',Asie,Evropa' && trida.ovladani && trida.evropa.join() === 'Jan,Ema' && /Průměr třídy: 90 %/.test(trida.souhrn || '')
+        && trida.podleJmena.join() === 'Bára,Ema,Jan' && trida.popisky === 'Žák,Úkol,Body,Chyby,Den' && trida.tisk.radku === 3 && trida.tisk.nasirku && trida.tisk.prvni === 'Bára',
+        `tabulka třídy: filtr, řazení a tisk (${JSON.stringify(trida)})`);
+      // Na telefonu karty místo tabulky (K251).
+      const velikostOkna = page.viewportSize();
+      await page.setViewportSize({ width: 390, height: 800 });
+      const naTelefonu = await page.evaluate(() => {
+        const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Výsledky žáků/.test(x.textContent));
+        const td = sekce.querySelector('tbody tr td');
+        return { radek: getComputedStyle(sekce.querySelector('tbody tr')).display, hlava: getComputedStyle(sekce.querySelector('thead')).display, popis: getComputedStyle(td, '::before').content };
+      });
+      await page.setViewportSize(velikostOkna);
+      ocekavej(naTelefonu.radek === 'block' && naTelefonu.hlava === 'none' && /Žák/.test(naTelefonu.popis), `tabulka třídy na telefonu jako karty (${JSON.stringify(naTelefonu)})`);
       // Tabulka třídy do CSV (J018): hlavička, středníky, úspěšnost v procentech, text se středníkem v uvozovkách.
       const csvTridy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -6235,6 +6418,59 @@ const ticho = (k) => k.addInitScript(() => {
         localStorage.removeItem('globus-vzkaz');
         return r;
       });
+      // Odpověď dítěte hlasem (K222): okno vzkazu s 🎙️, při nahrávání ukazatel hlasitosti (K247), odpověď se uloží
+      // a rodiče ji v sekci vzkazu uvidí a smažou. Mikrofon i nahrávání jsou podvržené (nic se nenahrává ani nehraje).
+      const odpovedDitete = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const m = window.__m;
+        const ac = new AudioContext();
+        const osc = ac.createOscillator();
+        const cil = ac.createMediaStreamDestination();
+        osc.connect(cil);
+        osc.start();
+        const Puvodni = window.MediaRecorder;
+        window.MediaRecorder = class {
+          constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm'; }
+          static isTypeSupported(t) { return t === 'audio/webm'; }
+          start() { this.state = 'recording'; }
+          stop() { this.state = 'inactive'; this.ondataavailable?.({ data: new Blob([new Uint8Array(48)], { type: 'audio/webm' }) }); this.onstop?.(); }
+        };
+        navigator.mediaDevices.getUserMedia = async () => cil.stream;
+        const r = {};
+        try {
+          const d = m.oknoVzkazu({ text: 'Ahoj z práce' });
+          r.text = d.querySelector('.vzkaz-text')?.textContent;
+          const tl = d.querySelector('.vzkaz-odpovedet');
+          tl.click();
+          for (let i = 0; i < 30 && d.querySelector('.nahravani-hlasitost')?.hidden !== false; i += 1) await cekej(100);
+          r.ukazatel = d.querySelector('.nahravani-hlasitost')?.hidden === false && d.querySelector('.nahravani-hlasitost')?.getAttribute('role') === 'meter';
+          r.behem = tl.textContent;
+          await cekej(300);
+          tl.click();
+          for (let i = 0; i < 50 && !JSON.parse(localStorage.getItem('globus-vzkaz') || '{}').odpoved; i += 1) await cekej(100);
+          r.ulozeno = !!(await m.nactiOdpoved());
+          r.poNahrani = d.querySelector('.nahravani-hlasitost')?.hidden === true;
+          r.stav = d.querySelector('.vzkaz-odpoved-stav')?.textContent;
+          d.close();
+          const sekce = m.sekceVzkaz();
+          document.body.append(sekce);
+          for (let i = 0; i < 30 && sekce.querySelector('.vzkaz-odpoved')?.hidden !== false; i += 1) await cekej(100);
+          r.rodice = sekce.querySelector('.vzkaz-odpoved')?.hidden === false && /nová odpověď/.test(sekce.querySelector('h3')?.textContent || '');
+          sekce.querySelector('.vzkaz-odpoved-smazat').click();
+          await cekej(300);
+          r.smazano = (await m.nactiOdpoved()) === null && !JSON.parse(localStorage.getItem('globus-vzkaz') || '{}').odpoved;
+          sekce.remove();
+        } finally {
+          window.MediaRecorder = Puvodni;
+          delete navigator.mediaDevices.getUserMedia;
+          osc.stop();
+          ac.close();
+          localStorage.removeItem('globus-vzkaz');
+        }
+        return r;
+      });
+      ocekavej(odpovedDitete.text === 'Ahoj z práce' && odpovedDitete.ukazatel && /Hotovo/.test(odpovedDitete.behem || '') && odpovedDitete.ulozeno && odpovedDitete.poNahrani
+        && /uložená/.test(odpovedDitete.stav || '') && odpovedDitete.rodice && odpovedDitete.smazano, `odpověď dítěte hlasem (${JSON.stringify(odpovedDitete)})`);
       ocekavej(hlasVz.textovy === null && hlasVz.text === 'Ahoj z práce' && hlasVz.prehraj === 'function' && hlasVz.precteno === true && hlasVz.znovu === null
         && hlasVz.prehravac && /Nahrát znovu/.test(hlasVz.nahrat) && hlasVz.poSmazani === null && !hlasVz.stav.hlas && hlasVz.stav.text === 'Ahoj z práce', `vzkaz hlasem (${JSON.stringify(hlasVz)})`);
       await page.evaluate(() => window.globus.kontrolaCilu());
@@ -8414,6 +8650,72 @@ const ticho = (k) => k.addInitScript(() => {
         return [r2.nahledZalohy(JSON.stringify(z)), r2.nahledZalohy('nesmysl')];
       });
       ocekavej(/2 razítka v pasu, 1 místo v deníku/.test(nahledZ[0] || '') && nahledZ[1] === null, `náhled zálohy (${JSON.stringify(nahledZ)})`);
+      // Záloha i s fotkami vlastních otázek a hlasovými vzkazy (K225): do souboru jako data URL, obnovení je vrátí.
+      const zalohaSoubory = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const db = (jmeno, sklad) => new Promise((ok) => { const q = indexedDB.open(jmeno, 1); q.onupgradeneeded = () => q.result.createObjectStore(sklad); q.onsuccess = () => ok(q.result); });
+        const zapis = async (jmeno, sklad, klic, hodnota) => { const d = await db(jmeno, sklad); await new Promise((ok) => { const t = d.transaction(sklad, 'readwrite'); if (hodnota) t.objectStore(sklad).put(hodnota, klic); else t.objectStore(sklad).delete(klic); t.oncomplete = ok; }); d.close(); };
+        await zapis('globus-otazky-fotky', 'fotky', 'ftest543', new Blob([new Uint8Array([137, 80, 78, 71, 1, 2, 3])], { type: 'image/png' }));
+        await zapis('globus-vzkaz-hlas', 'hlas', 'test543', new Blob([new Uint8Array(20)], { type: 'audio/webm' }));
+        const s = await r2.souboryZalohy();
+        const r = { fotka: /^data:image\/png;base64,/.test(s['globus-otazky-fotky']?.ftest543 || ''), hlas: /^data:audio\/webm;base64,/.test(s['globus-vzkaz-hlas']?.test543 || '') };
+        await zapis('globus-otazky-fotky', 'fotky', 'ftest543', null);
+        r.obnoveno = await r2.obnovSouboryZalohy({ soubory: { 'globus-otazky-fotky': { ftest543: s['globus-otazky-fotky'].ftest543 }, 'globus-vzkaz-hlas': { spatny: 'javascript:alert(1)' } } });
+        const f = await r2.fotkaOtazky('ftest543');
+        r.velikost = f?.size;
+        r.typ = f?.type;
+        r.nahled = r2.nahledZalohy({ aplikace: 'atlas-svet-globus', data: {}, soubory: s });
+        await zapis('globus-otazky-fotky', 'fotky', 'ftest543', null);
+        await zapis('globus-vzkaz-hlas', 'hlas', 'test543', null);
+        return r;
+      });
+      ocekavej(zalohaSoubory.fotka && zalohaSoubory.hlas && zalohaSoubory.obnoveno === 1 && zalohaSoubory.velikost === 7 && zalohaSoubory.typ === 'image/png'
+        && /fotky nebo nahrávky|fotek a nahrávek/.test(zalohaSoubory.nahled || ''), `záloha i s fotkami a nahrávkami (${JSON.stringify(zalohaSoubory)})`);
+      // Co dítě nově objevilo (K221) a cíle „Objev 5 zvířat“ a „Historie 10 států“ (K231, K232): objev se zapíše jen
+      // jednou, cíle týdne ho počítají, předvolba nastaví cíl; krátká historie z karty státu se zapíše sama.
+      const objevy543 = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const z = await import(`/assets/rodice-zaklad.js?v=${v}`);
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const den = z.dnesKlic();
+        const dnes = () => JSON.parse(localStorage.getItem('globus-aktivita') || '{}')[den] || {};
+        const pred = r2.pokrokTydne();
+        const r = { prvni: z.zapisObjevDne('zvirata', 'Testovací zvíře 543'), znovu: z.zapisObjevDne('zvirata', 'Testovací zvíře 543'), cizi: z.zapisObjevDne('neco', 'x') };
+        z.zapisObjevDne('historie', 'Testovací stát 543');
+        const po = r2.pokrokTydne();
+        r.zvirata = po.zvirata - (pred.zvirata || 0);
+        r.historie = po.historie - (pred.historie || 0);
+        r.seznam = dnes().noveZvirata?.includes('Testovací zvíře 543');
+        const cile = localStorage.getItem('globus-cile');
+        const sekce = r2.sekceCile();
+        r.radky = [...sekce.querySelectorAll('.cil-radek')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter((t) => /zvířat|histori/.test(t));
+        [...sekce.querySelectorAll('.cile-predvolby button')].find((b) => /Objev 5 zvířat/.test(b.textContent))?.click();
+        r.cilZvirat = JSON.parse(localStorage.getItem('globus-cile') || '{}');
+        if (cile) localStorage.setItem('globus-cile', cile); else localStorage.removeItem('globus-cile');
+        // Krátká historie z karty státu (Bhútán) – zapíše se jen poprvé.
+        const jmeno = window.globus.kviz.api.info().BTN?.name;
+        if (window.globus.pas?.d?.objev?.historie) delete window.globus.pas.d.objev.historie.BTN;
+        const aBtn = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
+        if (aBtn[den]?.noveHistorie) { aBtn[den].noveHistorie = aBtn[den].noveHistorie.filter((x) => x !== jmeno); localStorage.setItem('globus-aktivita', JSON.stringify(aBtn)); }
+        window.globus.ukazStat('BTN');
+        for (let i = 0; i < 80 && !(dnes().noveHistorie || []).includes(jmeno); i += 1) await cekej(100);
+        r.zKarty = (dnes().noveHistorie || []).includes(jmeno);
+        document.querySelector('#info .info-ovladani .zavrit')?.click();
+        // Úklid: testovací jména z dnešní aktivity pryč.
+        const a = JSON.parse(localStorage.getItem('globus-aktivita') || '{}');
+        if (a[den]) {
+          a[den].noveZvirata = (a[den].noveZvirata || []).filter((x) => x !== 'Testovací zvíře 543');
+          a[den].noveHistorie = (a[den].noveHistorie || []).filter((x) => x !== 'Testovací stát 543');
+          a[den].zvirata = Math.max(0, (a[den].zvirata || 0) - 1);
+          a[den].historie = Math.max(0, (a[den].historie || 0) - 1);
+          localStorage.setItem('globus-aktivita', JSON.stringify(a));
+        }
+        return r;
+      });
+      ocekavej(objevy543.prvni === true && objevy543.znovu === false && objevy543.cizi === false && objevy543.zvirata === 1 && objevy543.historie === 1 && objevy543.seznam
+        && objevy543.radky.length === 2 && objevy543.cilZvirat?.zvirata === 5 && objevy543.zKarty, `co dítě objevilo a cíle týdne (${JSON.stringify(objevy543)})`);
       ocekavej(zaloha.verze === 2 && zaloha.kontrola && /poškozená/.test(zaloha.chyba) && zaloha.podvrh === null && /nejde přečíst/.test(zaloha.rozbita), `záloha s kontrolním součtem (${JSON.stringify(zaloha)})`);
       // Nahlášení špatné otázky: uloží se do seznamu pro rodiče.
       const nahlaseni = await page.evaluate(async () => {
@@ -8617,6 +8919,18 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(bingoTrida.karty === 24 && bingoTrida.pole === 384 && !bingoTrida.mimo.length && bingoTrida.seznam === 30 && bingoTrida.praha && /hlavních měst/.test(bingoTrida.nadpis || ''),
         `bingo pro třídu (${JSON.stringify(bingoTrida)})`);
+      // Náhled první karty binga (K248): vytiskne se přesně karta z náhledu.
+      const bingoNahled = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const sada = m.pripravBingo(info, 12, { druh: 'mesta', oblast: 'evropa' });
+        const d = new DOMParser().parseFromString(m.htmlBinga(info, 12, {}, sada), 'text/html');
+        const prvni = [...d.querySelectorAll('.karta')][0];
+        return { karet: sada.karty.length, poli: sada.karty[0].length, stejne: [...prvni.querySelectorAll('.pole')].map((x) => x.textContent).join('|') === sada.karty[0].map((id) => info[id].mesta[0]).join('|'),
+          karty: d.querySelectorAll('.karta').length };
+      });
+      ocekavej(bingoNahled.karet === 12 && bingoNahled.poli === 16 && bingoNahled.stejne && bingoNahled.karty === 12, `bingo: náhled karty a tisk stejné sady (${JSON.stringify(bingoNahled)})`);
       // Řeky Česka k popisu: 12 řek s čísly, 12 řádků, banka slov i řešení.
       const rekyTisk = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=6795bb30';
-import { POZDRAVY } from './pozdravy.js?v=6795bb30';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=6795bb30';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=6795bb30';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=6795bb30';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=6795bb30';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=6795bb30';
-import { oslava, zvuk } from './efekty.js?v=6795bb30';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=6795bb30';
-import { vek } from './vek.js?v=6795bb30';
+import { h } from './dom.js?v=126f407d';
+import { POZDRAVY } from './pozdravy.js?v=126f407d';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=126f407d';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=126f407d';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=126f407d';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=126f407d';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=126f407d';
+import { oslava, zvuk } from './efekty.js?v=126f407d';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=126f407d';
+import { vek } from './vek.js?v=126f407d';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata,
-} from './kvizy-vrstvy.js?v=6795bb30';
+} from './kvizy-vrstvy.js?v=126f407d';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -161,7 +161,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=6795bb30').then((m) => {
+        import('./skola.js?v=126f407d').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -542,16 +542,22 @@ export function mestoJmenoZvire({ info, zvirata }) {
 // děti hledají jeho hlavní město) a státy z celého světa nebo jen z Evropy (pro menší děti).
 export const BINGO_DRUHY = { vlajky: 'Vlajky', mesta: 'Hlavní města' };
 export const BINGO_OBLASTI = { svet: 'Celý svět', evropa: 'Jen Evropa' };
-export function htmlBinga(info, pocet = 6, { druh = 'vlajky', oblast = 'svet' } = {}) {
+// Sada karet (K248): stejná pro náhled i tisk – náhled ukáže první kartu a vytiskne se přesně to, co bylo v náhledu.
+export function pripravBingo(info, pocet = 6, { druh = 'vlajky', oblast = 'svet' } = {}) {
+  const vse = zamichej(Object.entries(info).filter(([id, s]) => s.stat && s.iso2 && (druh !== 'mesta' || info[id].mesta?.[0])
+    && (oblast === 'evropa' ? s.kont === 'evropa' : (s.obyvatel || 0) >= 3e6)).map(([id]) => id)).slice(0, 30);
+  return { vse, druh, oblast, karty: Array.from({ length: Math.min(30, Math.max(1, pocet)) }, () => zamichej(vse).slice(0, 16)) };
+}
+export function htmlBinga(info, pocet = 6, volby = {}, pripraveno = null) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mesto = (id) => info[id].mesta?.[0];
-  const vse = zamichej(Object.entries(info).filter(([id, s]) => s.stat && s.iso2 && (druh !== 'mesta' || mesto(id))
-    && (oblast === 'evropa' ? s.kont === 'evropa' : (s.obyvatel || 0) >= 3e6)).map(([id]) => id)).slice(0, 30);
+  const sada = pripraveno || pripravBingo(info, pocet, volby);
+  const { vse, druh } = sada;
   const vlajka = (id) => `<img src="data/vlajky/${info[id].iso2}.png" alt="">`;
   const pole = (id) => (druh === 'mesta' ? `<div class="pole text">${esc(mesto(id))}</div>` : `<div class="pole">${vlajka(id)}</div>`);
   const nazev = druh === 'mesta' ? 'Bingo hlavních měst' : 'Bingo vlajek';
-  const karty = Array.from({ length: Math.min(30, Math.max(1, pocet)) }, (_, i) => `<section class="karta"><h2>🎯 ${nazev} <small>karta č. ${i + 1}</small></h2>
-<div class="mrizka">${zamichej(vse).slice(0, 16).map(pole).join('')}</div></section>`).join('');
+  const karty = sada.karty.map((k, i) => `<section class="karta"><h2>🎯 ${nazev} <small>karta č. ${i + 1}</small></h2>
+<div class="mrizka">${k.map(pole).join('')}</div></section>`).join('');
   const seznam = [...vse].sort((a, b) => info[a].name.localeCompare(info[b].name, 'cs'))
     .map((id) => `<li>${vlajka(id)} ${esc(info[id].name)}${druh === 'mesta' ? ` <small>– ${esc(mesto(id))}</small>` : ''}</li>`).join('');
   const navod = druh === 'mesta' ? 'Čti státy v libovolném pořadí a odškrtávej je – děti na kartě hledají jejich hlavní města. Kdo má na kartě celou řadu,'
@@ -640,13 +646,27 @@ function tiskBinga(info) {
   const pocet = vyber('Kolik karet', { 6: '6 karet', 12: '12 karet', 24: '24 karet', 30: '30 karet (celá třída)' }, '6');
   const druh = vyber('Co je na kartě', BINGO_DRUHY, 'vlajky');
   const oblast = vyber('Odkud jsou státy', BINGO_OBLASTI, 'svet');
-  return h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
+  // Náhled první karty (K248) – po změně nastavení nová sada; vytiskne se přesně ta z náhledu.
+  const nahled = h('div', { class: 'bingo-nahled' });
+  let sada = null;
+  const obnov = () => {
+    sada = pripravBingo(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value });
+    nahled.replaceChildren(h('p', { class: 'poznamka' }, `👀 Náhled karty č. 1 z ${sada.karty.length}:`),
+      h('div', { class: 'bingo-nahled-mrizka' }, ...sada.karty[0].map((id) => h('span', { class: 'bingo-nahled-pole', title: info[id].name },
+        sada.druh === 'mesta' ? info[id].mesta?.[0] : h('img', { src: `data/vlajky/${info[id].iso2}.png`, alt: info[id].name, loading: 'lazy' })))),
+      h('button', { type: 'button', class: 'odkaz-tlacitko bingo-zamichat', onclick: obnov }, '🔀 Zamíchat jinak'));
+  };
+  for (const s of [pocet, druh, oblast]) s.addEventListener('change', obnov);
+  const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=6795bb30').then((m) => {
-        window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value })));
+      onclick: () => import('./tisk-kraje.js?v=126f407d').then((m) => {
+        if (!sada) obnov();
+        window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),
-    }, '🖨️ Vytisknout')));
+    }, '🖨️ Vytisknout')), nahled);
+  blok.addEventListener('toggle', () => { if (blok.open && !sada) obnov(); });
+  return blok;
 }
 
 // ------------------------------------------------------------------ cesta po sousedech

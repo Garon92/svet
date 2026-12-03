@@ -744,6 +744,13 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Pro rodiče a učitele:** dítě může na vzkaz od rodičů odpovědět hlasem (s ukazatelem hlasitosti při nahrávání);
+  tabulka třídy s filtrem podle úkolu, řazením podle jména a tiskem na A4 na šířku, na telefonu jako karty; hotové
+  sady otázek Zvířata světa a Krátká historie států do souboru, náhled souboru před načtením, kopírování otázky
+  a test z vlastních otázek k tisku i s fotkami; záloha i s fotkami otázek a nahrávkami; cíle týdne „Objev 5 zvířat“
+  a „Historie 10 států“ a v týdenním přehledu nová zvířata, rostliny a přečtené historie; náhled karty binga před
+  tiskem, QR kód na dvou iPadech se zvětší klepnutím; rodinná výprava se jmény toho, kdo hlasuje, hlasováním hlasem
+  („první“, „druhá“) a obrázky zastávek.
 - **Hlas, klávesy a pas jako knížka:** povely „ukaž zvířata“, „ukaž okresy“, „zapni gejzíry“ (a „schovej …“)
   zapnou nebo vypnou vrstvu, „kvíz historie“, „kvíz rostliny“, „kvíz o zvířatech“ spustí rychlý kvíz; klávesy Z a R
   zapnou Zvířata a Rostliny světa; karta zvířete přečte jedním 🔊 i co zvíře jí a jak je velké, krátká historie státu

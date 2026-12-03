@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=6795bb30';
-import { h } from './dom.js?v=6795bb30';
-import { TEMATA } from './kviz.js?v=6795bb30';
-import { mluv } from './hlas.js?v=6795bb30';
+import { smazVsechnyFotky } from './denik.js?v=126f407d';
+import { h } from './dom.js?v=126f407d';
+import { TEMATA } from './kviz.js?v=126f407d';
+import { mluv } from './hlas.js?v=126f407d';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=6795bb30';
+} from './rodice-zaklad.js?v=126f407d';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -129,6 +129,12 @@ function noveStaty(dny, info) {
   if (!id.length) return null;
   const jmena = id.slice(0, 12).map((x) => info[x].name);
   return h('small', { class: 'tyden-nove' }, ` – ${jmena.join(', ')}${id.length > 12 ? ` a ${id.length - 12} dalších` : ''}`);
+}
+// Nová zvířata, rostliny a přečtené historie států za týden (K221) – jména, nejvýš 10.
+function noveZaTyden(dny, klic) {
+  const jmena = [...new Set(dny.flatMap((d) => d[klic] || []))];
+  if (!jmena.length) return null;
+  return h('small', { class: 'tyden-nove' }, ` – ${jmena.slice(0, 10).join(', ')}${jmena.length > 10 ? ` a ${jmena.length - 10} dalších` : ''}`);
 }
 // Přehled posledních 30 dní jako tabulka CSV (D078) – středníky a čárka v desetinných číslech, ať ji Excel
 // v češtině rovnou otevře. Jen čísla z tohohle zařízení, nic jiného (žádná jména).
@@ -271,11 +277,14 @@ export function sekceTyden(info = {}) {
       h('li', {}, `⏱️ Na glóbu: ${soucet('minuty')} minut${srovnani}`),
       h('li', {}, `🎯 Otázek v kvízech: ${otazky}${otazky ? `, správně ${Math.round((spravne / otazky) * 100)} %` : ''}`),
       h('li', {}, `🛂 Nově objevených států: ${soucet('staty')}`, noveStaty(hodnoty, info)),
+      h('li', {}, `🦁 Nová zvířata: ${soucet('zvirata')}`, noveZaTyden(hodnoty, 'noveZvirata')),
+      h('li', {}, `🌿 Nové rostliny: ${soucet('rostliny')}`, noveZaTyden(hodnoty, 'noveRostliny')),
+      h('li', {}, `📜 Přečtené historie států: ${soucet('historie')}`, noveZaTyden(hodnoty, 'noveHistorie')),
       h('li', {}, `🏫 Dokončených lekcí: ${soucet('lekce')}`)),
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=6795bb30').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=126f407d').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
@@ -421,7 +430,7 @@ export function otevriSoukromi() {
             const b = e.currentTarget;
             if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = 'Opravdu smazat fotky, hlasové vzkazy a uložené články? Nejde to vrátit.'; return; }
             b.disabled = true;
-            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=6795bb30').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=6795bb30').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=126f407d').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=126f407d').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
             b.replaceWith(h('span', { class: 'poznamka soukromi-db-smazano' }, '✓ Smazáno'));
           },
         }, 'Smazat'))))),
@@ -430,7 +439,7 @@ export function otevriSoukromi() {
         if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení, fotky v deníku a uložené články)?'; return; }
         b.disabled = true;
         for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
-        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=6795bb30').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=6795bb30').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=126f407d').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=126f407d').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
         location.reload();
       } }, '🗑️ Smazat všechno')),
       h('h3', {}, 'Kam se glóbus připojuje'),

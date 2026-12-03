@@ -2808,3 +2808,41 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 /* Nápověda: dlaždice z Objevuj při hledání (K265). */
 .napoveda-objevuj-mrizka { display: flex; flex-wrap: wrap; gap: 8px; }
 .napoveda-objevuj-dlazdice { margin: 0; max-width: 100%; white-space: normal; text-align: left; }
+/* Tabulka třídy (K216, K251): filtr a řazení; na telefonu karty místo tabulky – u každého údaje jeho popis. */
+.vysledky-ovladani[hidden] { display: none; }
+@media (max-width: 640px) {
+  .vysledky-tabulka, .vysledky-tabulka tbody, .vysledky-tabulka tr, .vysledky-tabulka td { display: block; width: auto; }
+  .vysledky-tabulka thead { display: none; }
+  .vysledky-tabulka tr { border: 1px solid var(--cara); border-radius: 10px; padding: 6px 10px; margin: 0 0 8px; }
+  .vysledky-tabulka td { border: 0; padding: 2px 0; text-align: left; }
+  .vysledky-tabulka td::before { content: attr(data-popis) ": "; font-weight: 600; }
+}
+/* Vlastní otázky: náhled souboru (K219) a hotové sady (K220, K230). */
+.vlastni-soubor-nahled { border: 1px solid var(--cara); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.vlastni-soubor-nahled[hidden] { display: none; }
+.vlastni-nahled-seznam { margin: 4px 0; padding-left: 1.4em; }
+.vlastni-hotove-sady { align-items: center; flex-wrap: wrap; }
+/* Ukazatel hlasitosti při nahrávání (K247). */
+.nahravani-hlasitost { display: block; height: 10px; max-width: 260px; margin: 6px 0; border-radius: 5px; background: var(--cara); overflow: hidden; }
+.nahravani-hlasitost[hidden] { display: none; }
+.nahravani-pruh { display: block; height: 100%; width: 0; background: #3fbf6f; transition: width 0.1s linear; }
+.vzkaz-text { font-size: 1.2em; font-weight: 600; }
+.vzkaz-odpoved { margin-top: 8px; }
+.vzkaz-odpoved[hidden] { display: none; }
+/* Bingo: náhled první karty (K248). */
+.bingo-nahled-mrizka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; max-width: 320px; margin: 4px 0; }
+.bingo-nahled-pole { display: grid; place-items: center; min-height: 44px; padding: 4px; border: 1px solid var(--cara); border-radius: 6px; background: var(--panel-plny);
+  font-size: 0.8em; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.bingo-nahled-pole img { max-width: 100%; max-height: 32px; }
+/* QR kód na dvou iPadech se zvětší klepnutím (K249). */
+button.dva-qr { display: block; border: 0; cursor: zoom-in; }
+.dva-qr.dva-qr-velky { width: min(86vw, 70vh, 460px); height: min(86vw, 70vh, 460px); cursor: zoom-out; }
+/* Rodinná výprava: kdo hlasuje (K223), obrázky zastávek a velká tlačítka pro malé děti (K250). */
+.vyprava-rodina-jmena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; }
+.vyprava-rodina-jmena[hidden] { display: none; }
+.vyprava-volba-foto img { display: block; width: 100%; height: 96px; object-fit: cover; border-radius: 10px; }
+.vyprava-volba-kdo { min-height: 1.2em; font-size: 0.85em; color: var(--text-tlumeny); }
+.vyprava-na-rade { text-align: center; font-weight: 700; }
+.vyprava-hlasem { text-align: center; }
+body.predskolak .vyprava-volba { min-height: 200px; padding: 18px; font-size: 1.25em; }
+body.predskolak .vyprava-volba-foto img { height: 140px; }
