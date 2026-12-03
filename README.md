@@ -655,7 +655,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   dalších 10 států.
 - **Pro rodiče a školu:** test pro třídu ve variantách A a B, tabulka Kvízy po tématech (CSV), každé dítě má vlastní
   nastavení přístupnosti i rozehraný kvíz, Soukromí maže i fotky z deníku a uložené články.
-- **Telefon na šířku:** karta je vpravo a List vlevo, oba přes celou výšku.
+- **Telefon na šířku:** karta je vpravo a List vlevo, oba přes celou výšku. **Na výšku** zaberou stránky Na glóbu
+  jen spodní část obrazovky – nad Listem je vidět mapa a co se právě zapnulo (přelet na Česko skončí nad Listem).
 - **Bezpečnost a spolehlivost:** Content Security Policy (skripty jen z webu), radar stahuje jen ukázaný snímek
   (RainViewer pustí nejvýš 500 dlaždic za minutu), test tisku přes PDF u 130 listů, test ovládání klávesnicí
   a `tools/test_vse.sh` na celý test lokálně.

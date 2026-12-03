@@ -2695,6 +2695,43 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(telefon.nahore && telefon.sbalena && telefon.vyska < 60 && telefon.rozbalena && telefon.pamet === '0', `telefon: sbalená legenda a hláška nahoře (${JSON.stringify(telefon)})`);
     }
 
+    krok('ovládání 4: telefon – stránka Na glóbu zabere jen spodní část, nad ní je mapa, přelet na Česko skončí nad Listem');
+    {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(400);
+      const list = await page.evaluate(async () => {
+        const o = window.globus.ovladani;
+        const cekej = () => new Promise((x) => setTimeout(x, 300));
+        const r = { okno: innerHeight, hlava: Math.round(document.querySelector('.hlavicka').getBoundingClientRect().bottom) };
+        // Domov se otevře na stránce, kde dítě naposledy bylo (třeba Na glóbu → Příroda) – ← vrátí na samotný domov.
+        o.otevri('objevuj', { fokus: false });
+        for (let i = 0; i < 20 && o.stranka !== 'objevuj'; i++) o.zpet();
+        await cekej();
+        r.domov = Math.round(document.getElementById('list').getBoundingClientRect().height);
+        o.otevri('vrstvy:cesko', { fokus: false });
+        await cekej();
+        const b = document.getElementById('list').getBoundingClientRect();
+        Object.assign(r, { vyska: Math.round(b.height), horni: Math.round(b.top) });
+        window.globus.map.jumpTo({ center: [60, 20], zoom: 2 });
+        document.getElementById('vrstva-zeme').click();
+        return r;
+      });
+      await page.waitForTimeout(500);
+      await page.waitForFunction(() => !window.globus.map.isMoving(), null, { timeout: 15_000 });
+      const cesko = await page.evaluate(() => {
+        const p = window.globus.map.project([15.5, 49.8]);
+        const r = { y: Math.round(p.y), zeme: document.getElementById('vrstva-zeme').checked };
+        document.getElementById('vrstva-zeme').click();
+        window.globus.ovladani.zavri();
+        return r;
+      });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      ocekavej(list.vyska <= list.okno * 0.5 && list.horni >= list.hlava + 150 && list.domov > list.vyska + 100,
+        `telefon: Na glóbu jen spodní část, nabídka vysoká (${JSON.stringify(list)})`);
+      ocekavej(cesko.zeme && cesko.y > list.hlava && cesko.y < list.horni, `telefon: přelet na Česko nad List (${JSON.stringify({ ...cesko, ...list })})`);
+    }
+
     krok('ovládání: ✕ v hledání, hledání v Objevuj, Naposledy, vypnutí vrstvy z dlaždice, jezera');
     {
       // ✕ v hledacím poli: ukáže se s textem, smaže ho.

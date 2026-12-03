@@ -3017,3 +3017,10 @@ body.list-otevreny .maplibregl-ctrl-bottom-left { visibility: hidden; }
 @media (max-width: 899px) {
   body:not(.list-otevreny) .stav { top: var(--pod-hlavickou, 76px); bottom: auto; }
 }
+
+/* Dávka 551 – telefon na výšku: stránky Na glóbu zaberou jen spodní část – nad Listem je vidět mapa a co se právě
+   zapnulo; hláška je nahoře pod hledáním jako bez Listu. Nabídky (domovy, skupiny) zůstávají vysoké. */
+@media (max-width: 899px) and (min-height: 521px) {
+  .list[data-stranka^="vrstvy:"] { max-height: 46vh; max-height: 46dvh; }
+  body.list-otevreny:has(.list[data-stranka^="vrstvy:"]) .stav { top: var(--pod-hlavickou, 76px); bottom: auto; }
+}
