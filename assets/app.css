@@ -1657,11 +1657,14 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 .souboj-druhy-vyber .poznamka { margin: 0 0 6px; }
 .souboj-druhy-vyber .kviz-tlacitka { margin-top: 4px; }
 .souboj-dalsi .poznamka { margin: 0 0 4px; }
-/* Začít souboj / Dál zůstanou vidět u spodního okraje panelu, i když je obsah delší. */
-.souboj-start, .souboj-pata:not(:empty) {
+/* Pata panelu (A091): tlačítka zůstanou vidět u spodního okraje panelu, i když je obsah delší – Začít souboj / Dál,
+   výprava a lekce (Zpět / Další), rádia (🎲). Jedno pravidlo pro všechny; nové patě stačí třída .pata-panelu. */
+.pata-panelu, .souboj-start, .souboj-pata:not(:empty), .vyprava-ovladani, .radia-pata {
   position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px -16px; padding: 10px 16px 16px;
   background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
 }
+/* Výprava a lekce: pata je nižší a nezasahuje pod spodní okraj. */
+.vyprava-ovladani { margin-bottom: 0; padding: 8px 16px 10px; }
 .souboj-start { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
 .souboj-start .poznamka { margin: 0; }
 .souboj-statistika { margin: 26px 0 0; }
@@ -2574,11 +2577,6 @@ dialog.cteci-rezim { max-width: min(96vw, 860px); }
   body.rezim-hry .hlavicka :is(.hledani, .nastroje) { display: none; }
   .vyprava-foto img { max-height: min(190px, 20vh); }
 }
-/* Výprava a lekce: Zpět / Další zůstanou vidět u spodního okraje panelu, i když je zastávka dlouhá. */
-.vyprava-ovladani {
-  position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px 0; padding: 8px 16px 10px;
-  background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
-}
 @media (max-width: 899px) {
   .vyprava-ovladani { bottom: calc(-18px - env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 }
@@ -2592,14 +2590,10 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
   /* Souboj na telefonu: otázka s možnostmi dostane vyšší spodní panel, ať jsou vidět všechny možnosti (u otázky na mapě zůstává malý). */
   .souboj:not(.mapa-ukol):has(.kviz-moznosti) { max-height: 66vh; }
 }
-/* Rádia: 🎲 přichycené u spodního okraje karty – jde házet dokola i u dlouhého seznamu stanic. */
-.radia-pata {
-  position: sticky; bottom: -16px; z-index: 2; margin: 10px -16px -16px; padding: 10px 16px 16px;
-  background: var(--panel-plny); box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.55); border-top: 1px solid var(--cara);
-}
+/* Rádia: 🎲 přichycené u spodního okraje karty (pravidlo .pata-panelu) – jde házet dokola i u dlouhého seznamu stanic. */
 .radia-pata .radia-kostka { width: 100%; margin: 0; }
 @media (max-width: 899px) {
-  .radia-pata {
+  .pata-panelu, .radia-pata {
     bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom));
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
   }
