@@ -719,6 +719,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Knihy:** vrstva 📚 Místa ze slavných knih (Heidi v Maienfeldu, Pipi ve Vimmerby, Malý princ v Tarfaji, Medvídek Pú,
   Petr Pan, Robinson, Tom Sawyer, Mumínci, Babiččino údolí, Rumcajsův Jičín, Ladovy Hrusice…) s kvízem „Ze které knihy je
   tohle místo?“ a rychlý kvíz **Která hora je vyšší?** (nejvyšší hory dvou států).
+- **Hranice a ostrovy:** rychlé kvízy **Kterou řekou vede hranice?** (Odra, Rýn, Dunaj, Rio Grande, Niagara, Zambezi,
+  Mekong, Olše, Dyje…) a **Ostrovní státy** (který ze čtyř států leží celý na ostrovech); o Česku **Okresy a kraje**
+  (do kterého kraje patří okres, s písmenem kraje na značkách aut).
 
 ## Mapy ke stažení
 

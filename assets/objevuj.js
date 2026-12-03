@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f8fd5601';
-import { KAMERY, SLUZBA } from './sluzba.js?v=f8fd5601';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f8fd5601';
+import { h } from './dom.js?v=edf979a7';
+import { KAMERY, SLUZBA } from './sluzba.js?v=edf979a7';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=edf979a7';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -73,6 +73,7 @@ export const OBJEVUJ = [
       ['📸', 'Česká města podle fotky', 'Poznáš Olomouc, Plzeň nebo Liberec z fotky? Glóbus pak ukáže, kde leží.', 'kvizCzMestaFoto'],
       ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
+      ['🗺️', 'Kvíz: okresy a kraje', 'Do kterého kraje patří okres Benešov, Jeseník nebo Tachov?', 'rychly_okresyKraje'],
       ['🚙', 'Kvíz: staré značky okresů', 'Auto se značkou BN bylo z Benešova – poznáš okresy podle starých SPZ?', 'rychly_spzOkresu'],
       ['🌷', 'Kvíz: kde u nás roste vzácná rostlina?', 'Koniklec, kandík psí zub, zvonek český – kde rostou?', 'rychly_rostlinyCeska'],
       ['🦊', 'Kvíz: kde u nás žije zvíře?', 'Rys, vlk, medvěd nebo vydra – ve kterých horách a krajích je potkáš?', 'rychly_zvirataCeska'],
@@ -307,6 +308,8 @@ export const OBJEVUJ = [
       ['🦖', 'Kvíz: dinosauři', 'Žil tyranosaurus v juře, nebo ve křídě? A kde našli velociraptora?', 'rychly_dinosauri'],
       ['🕰️', 'Kvíz: komu patřilo území?', 'Čí bylo území dnešního Česka v roce 1500? A Egypta v roce 1648? Z map minulosti.', 'rychly_rise'],
       ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
+      ['🌊', 'Kvíz: kterou řekou vede hranice?', 'Odra, Rýn, Dunaj, Rio Grande nebo naše Dyje – která řeka odděluje dva státy?', 'rychly_hranicniReky'],
+      ['🏝️', 'Kvíz: ostrovní státy', 'Který stát leží celý na ostrovech – Island, Japonsko, Kuba, nebo Maledivy?', 'rychly_ostrovniStaty'],
       ['⛰️', 'Kvíz: která hora je vyšší?', 'Kilimandžáro, nebo Mont Blanc? Dvě nejvyšší hory států – která je vyšší?', 'rychly_vyssiHora'],
       ['🧭', 'Kvíz: které město je severněji?', 'Berlín, nebo Vídeň? Madrid, nebo Řím? Které hlavní město je blíž severnímu pólu?', 'rychly_severneji'],
       ['🏞️', 'Kvíz: řeky hlavních měst', 'Praha a Vltava, Paříž a Seina – na které řece leží Londýn, Káhira nebo Bangkok?', 'rychly_rekyHlavnichMest'],

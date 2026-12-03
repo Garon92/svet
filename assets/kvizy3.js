@@ -2,20 +2,20 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=f8fd5601';
-import { POZDRAVY } from './pozdravy.js?v=f8fd5601';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=f8fd5601';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=f8fd5601';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=f8fd5601';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=f8fd5601';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=f8fd5601';
-import { oslava, zvuk } from './efekty.js?v=f8fd5601';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=f8fd5601';
-import { vek } from './vek.js?v=f8fd5601';
+import { h } from './dom.js?v=edf979a7';
+import { POZDRAVY } from './pozdravy.js?v=edf979a7';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=edf979a7';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=edf979a7';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=edf979a7';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=edf979a7';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=edf979a7';
+import { oslava, zvuk } from './efekty.js?v=edf979a7';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=edf979a7';
+import { vek } from './vek.js?v=edf979a7';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
-} from './kvizy-vrstvy.js?v=f8fd5601';
+} from './kvizy-vrstvy.js?v=edf979a7';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -160,7 +160,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=f8fd5601').then((m) => {
+        import('./skola.js?v=edf979a7').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -296,9 +296,14 @@ export function otazkyHory(info, n = 10) {
 }
 // Která hora je vyšší? (K082) – nejvyšší hory dvou států (každá hora jen jednou, rozdíl aspoň 300 m). Bez vlajky – prozradila by odpověď.
 export function otazkyVyssiHora(info, n = 10) {
-  const videno = new Set();
-  const hory = staty(info, 2e6).filter((s) => s.vrchol?.nazev && s.vrchol.vyska > 0 && !videno.has(s.vrchol.nazev) && videno.add(s.vrchol.nazev))
-    .map((s) => ({ nazev: s.vrchol.nazev, v: s.vrchol.vyska, stat: s.name }));
+  const podleJmena = new Map();
+  for (const s of staty(info, 2e6)) {
+    if (!s.vrchol?.nazev || !(s.vrchol.vyska > 0)) continue;
+    const x = podleJmena.get(s.vrchol.nazev) || { nazev: s.vrchol.nazev, v: s.vrchol.vyska, staty: [] };
+    x.staty.push(s.name);
+    podleJmena.set(x.nazev, x);
+  }
+  const hory = [...podleJmena.values()].map((x) => ({ ...x, stat: x.staty.join(' a ') }));
   const otazky = [];
   for (const a of zamichej(hory)) {
     if (otazky.length >= n) break;
@@ -309,6 +314,89 @@ export function otazkyVyssiHora(info, n = 10) {
       vysvetleni: `${vyssi.nazev} (${vyssi.stat}) má ${cislo.format(vyssi.v)} m, ${nizsi.nazev} (${nizsi.stat}) ${cislo.format(nizsi.v)} m.` });
   }
   return otazky;
+}
+// ------------------------------------------------------------------ Kterou řekou vede hranice? (K067)
+// [řeka, stát, stát, vysvětlení, jiné řeky na téže hranici] – řeka tvoří aspoň kus hranice mezi těmi dvěma státy.
+// Jiné řeky na téže hranici (Dunaj u Pasova a u Devína, Odra u Bohumína, Sáva u ústí Driny) nesmí být mezi špatnými možnostmi.
+const HRANICNI_REKY = [
+  ['Odra', 'DEU', 'POL', 'Odra a její přítok Lužická Nisa tvoří skoro celou hranici Německa a Polska. Odra pramení u nás v Oderských vrších.'],
+  ['Rýn', 'FRA', 'DEU', 'Rýn odděluje Francii a Německo u Štrasburku. Pak teče přes Německo a Nizozemsko do Severního moře.'],
+  ['Dunaj', 'SVK', 'HUN', 'Dunaj tvoří velkou část hranice Slovenska a Maďarska. U Štúrova přes něj vede most Márie Valérie do maďarského Ostřihomu.'],
+  ['Dunaj', 'ROU', 'BGR', 'Dunaj odděluje Rumunsko a Bulharsko na délce asi 470 km. Pak se rozlije do delty a vlévá se do Černého moře.'],
+  ['Rio Grande', 'USA', 'MEX', 'Rio Grande (Mexičané jí říkají Río Bravo) tvoří hranici mezi americkým Texasem a Mexikem.'],
+  ['Niagara', 'CAN', 'USA', 'Na řece Niagara mezi Kanadou a USA jsou slavné Niagarské vodopády – část z nich patří Kanadě a část USA.'],
+  ['Zambezi', 'ZMB', 'ZWE', 'Na Zambezi mezi Zambií a Zimbabwe jsou Viktoriiny vodopády – místní jim říkají „Kouř, který hřmí“.'],
+  ['Amur', 'CHN', 'RUS', 'Řeka Amur tvoří dlouhý kus hranice Ruska a Číny. V lesích kolem žije vzácný tygr ussurijský.'],
+  ['Mekong', 'LAO', 'THA', 'Mekong odděluje Laos a Thajsko. Laoské hlavní město Vientiane leží přímo na jeho břehu.'],
+  ['Iguaçu', 'ARG', 'BRA', 'Na řece Iguaçu mezi Argentinou a Brazílií jsou vodopády Iguaçu – víc než 200 vodopádů vedle sebe.'],
+  ['Olše', 'CZE', 'POL', 'Olše tvoří kus hranice Česka a Polska. Rozděluje i Těšín – Český Těšín je u nás, Cieszyn v Polsku.', ['Odra']],
+  ['Dyje', 'CZE', 'AUT', 'Dyje tvoří kus hranice Česka a Rakouska. Na našem břehu je Národní park Podyjí, na rakouském park Thayatal.'],
+  ['Morava', 'SVK', 'AUT', 'Řeka Morava tvoří hranici Slovenska a Rakouska až k soutoku s Dunajem pod hradem Devín.', ['Dunaj']],
+  ['Prut', 'ROU', 'MDA', 'Prut tvoří skoro celou hranici mezi Rumunskem a Moldavskem.'],
+  ['Sáva', 'HRV', 'BIH', 'Sáva tvoří dlouhou část hranice Chorvatska a Bosny a Hercegoviny. Do Dunaje se vlévá v Bělehradě.'],
+  ['Minho', 'ESP', 'PRT', 'Řeka Minho (Španělé jí říkají Miño) odděluje na severu Portugalsko od Španělska.'],
+  ['Drina', 'SRB', 'BIH', 'Drina tvoří velkou část hranice Srbska a Bosny a Hercegoviny. Ve Višegradu přes ni vede slavný kamenný most.', ['Sáva']],
+  ['Limpopo', 'ZAF', 'ZWE', 'Limpopo tvoří hranici Jihoafrické republiky s Botswanou a Zimbabwe. Na jejích březích žijí krokodýli a hroši.'],
+  ['Narva', 'EST', 'RUS', 'Řeka Narva odděluje Estonsko a Rusko. Na jejích březích stojí proti sobě dva hrady – estonský a ruský.'],
+  ['Jalu', 'CHN', 'PRK', 'Řeka Jalu odděluje Čínu a Severní Koreu.'],
+  ['Inn', 'DEU', 'AUT', 'Řeka Inn tvoří kus hranice Německa a Rakouska. Na jejím soutoku s Dunajem leží německé město Pasov.', ['Dunaj']],
+];
+export function otazkyHranicniReky(info, n = 10) {
+  const reky = [...new Set(HRANICNI_REKY.map((r) => r[0]))];
+  return zamichej(HRANICNI_REKY.filter(([, a, b]) => info[a] && info[b])).slice(0, n).map(([reka, a, b, proc, jine = []]) => ({
+    q: `🌊 Kterou řekou vede kus hranice mezi státy ${info[a].name} a ${info[b].name}?`, a: reka,
+    moznosti: zamichej([reka, ...zamichej(reky.filter((x) => x !== reka && !jine.includes(x))).slice(0, 3)]), vysvetleni: proc,
+  }));
+}
+
+// ------------------------------------------------------------------ Ostrovní státy (K084)
+// Státy jen na ostrovech. Kdo se o ostrov dělí se sousedem (Spojené království a Irsko, Indonésie, Papua-Nová Guinea,
+// Východní Timor, Haiti a Dominikánská republika, Malajsie, Brunej) nebo je zároveň světadílem (Austrálie), do otázek
+// ani mezi rušivé možnosti nepatří.
+const OSTROVNI_STATY = {
+  ISL: 'Island leží na ostrově v severním Atlantiku – mezi sopkami, gejzíry a ledovci.',
+  JPN: 'Japonsko leží na čtyřech velkých a tisících menších ostrovech.',
+  MDG: 'Madagaskar je čtvrtý největší ostrov světa.',
+  LKA: 'Srí Lanka je ostrov ve tvaru kapky kousek od jihu Indie.',
+  CUB: 'Kuba je největší ostrov v Karibském moři.',
+  JAM: 'Jamajka je hornatý ostrov v Karibském moři.',
+  NZL: 'Nový Zéland leží hlavně na dvou velkých ostrovech – Severním a Jižním.',
+  PHL: 'Filipíny mají přes 7 000 ostrovů.',
+  MLT: 'Malta je malé souostroví uprostřed Středozemního moře.',
+  CYP: 'Kypr je třetí největší ostrov ve Středozemním moři.',
+  BHR: 'Bahrajn leží na ostrovech v Perském zálivu.',
+  SGP: 'Singapur je město-stát na ostrově u jižního cípu Malajského poloostrova.',
+  MDV: 'Maledivy tvoří přes tisíc korálových ostrůvků v Indickém oceánu.',
+  MUS: 'Mauricius je sopečný ostrov v Indickém oceánu, kde kdysi žil pták dodo.',
+  FJI: 'Fidži má přes 300 ostrovů v Tichém oceánu.',
+  BHS: 'Bahamy jsou stovky ostrovů a ostrůvků v Atlantském oceánu.',
+  TTO: 'Trinidad a Tobago jsou dva ostrovy kousek od pobřeží Venezuely.',
+  SYC: 'Seychely jsou souostroví v Indickém oceánu, kde žijí obří želvy.',
+  CPV: 'Kapverdy jsou sopečné ostrovy v Atlantiku u západní Afriky.',
+};
+const SDILENE_OSTROVY = ['GBR', 'IRL', 'IDN', 'PNG', 'TLS', 'HTI', 'DOM', 'MYS', 'BRN', 'AUS'];
+export function otazkyOstrovniStaty(info, n = 10) {
+  const ostrovy = Object.keys(OSTROVNI_STATY).filter((id) => info[id]?.stat);
+  const pevnina = staty(info, 2e6).filter((s) => !OSTROVNI_STATY[s.id] && !SDILENE_OSTROVY.includes(s.id)).map((s) => s.name);
+  return zamichej(ostrovy).slice(0, n).map((id) => ({
+    q: '🏝️ Který z těchto států leží celý na ostrovech?', a: info[id].name,
+    moznosti: zamichej([info[id].name, ...zamichej(pevnina).slice(0, 3)]), vysvetleni: OSTROVNI_STATY[id],
+  }));
+}
+// ------------------------------------------------------------------ Okresy a kraje (K089)
+// Z dat starých SPZ (název okresu → [kódy, písmeno kraje na dnešních značkách]).
+const KRAJE_PODLE_PISMENE = {
+  S: 'Středočeský kraj', C: 'Jihočeský kraj', P: 'Plzeňský kraj', K: 'Karlovarský kraj', U: 'Ústecký kraj', L: 'Liberecký kraj',
+  H: 'Královéhradecký kraj', E: 'Pardubický kraj', J: 'Kraj Vysočina', B: 'Jihomoravský kraj', M: 'Olomoucký kraj', T: 'Moravskoslezský kraj', Z: 'Zlínský kraj',
+};
+export function otazkyOkresyKraje(spz, n = 10) {
+  const okresy = Object.entries(spz || {}).filter(([, x]) => KRAJE_PODLE_PISMENE[x[1]]);
+  const kraje = Object.values(KRAJE_PODLE_PISMENE);
+  return zamichej(okresy).slice(0, n).map(([okres, [kody, p]]) => ({
+    q: `🗺️ Do kterého kraje patří okres ${okres}?`, a: KRAJE_PODLE_PISMENE[p],
+    moznosti: zamichej([KRAJE_PODLE_PISMENE[p], ...zamichej(kraje.filter((k) => k !== KRAJE_PODLE_PISMENE[p])).slice(0, 3)]),
+    vysvetleni: `Okres ${okres}: ${KRAJE_PODLE_PISMENE[p]}. Dnešní značky aut z tohoto kraje začínají písmenem ${p}, staré značky okresu měly ${kody.join(', ')}.`,
+  }));
 }
 export const casV = (tz, d = new Date()) => new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d);
 export function otazkyHodiny(info, n = 8, d = new Date()) {
@@ -554,7 +642,7 @@ function tiskBinga(info) {
   return h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=f8fd5601').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=edf979a7').then((m) => {
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value })));
       }),
     }, '🖨️ Vytisknout')));
@@ -723,6 +811,7 @@ export const RYCHLE_KVIZY = {
   rostlinyCeska: ['🌷 Kde u nás roste vzácná rostlina?', (d) => otazkyKdeJe(d.sady2?.rostlinyCesko?.body, { otazka: (b) => `${b[2]} Kde u nás roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
   rostlinySveta: ['🌱 Kde roste ve světě?', (d) => otazkyKdeJe(d.sady2?.rostliny?.body, { otazka: (b) => `${b[2]} Kde roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
   spzOkresu: ['🚗 Staré značky aut okresů', (d) => otazkySpzOkresu(d.spz)],
+  okresyKraje: ['🗺️ Okresy a kraje', (d) => otazkyOkresyKraje(d.spz)],
   povestiKraj: ['🐉 Ve kterém kraji je pověst?', (d) => otazkyKrajBodu(d.sady?.povesti?.body, d.cesko?.kraje, { otazka: (b) => `${b[2]} Ve kterém kraji se odehrává pověst „${b[0]}“?` })],
   vynalezyStat: ['💡 Kde vznikl vynález?', (d) => otazkyStatBodu(d.sady?.vynalezy?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které dnešní zemi vznikl vynález: ${b[0]}?` })],
   ohrozenaStat: ['🐼 Kde žije ohrožené zvíře?', (d) => otazkyStatBodu(d.sady?.ohrozena?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které zemi žije ${b[0]}?` })],
@@ -742,6 +831,8 @@ export const RYCHLE_KVIZY = {
   majaky: ['⚓ Ve které zemi svítí maják?', (d) => otazkyKdeJe(d.sady2?.majaky?.body, { otazka: (b) => `${b[2]} Ve které zemi stojí ${b[0]}?` })],
   orloje: ['🕰️ Které hodiny to jsou?', (d) => otazkyPodlePopisu(d.sady2?.orloje?.body, { otazka: '🕰️ Které hodiny to jsou?' })],
   severneji: ['🧭 Které hlavní město je severněji?', (d) => otazkySeverneji(d.info, d.mesta)],
+  hranicniReky: ['🌊 Kterou řekou vede hranice?', (d) => otazkyHranicniReky(d.info)],
+  ostrovniStaty: ['🏝️ Ostrovní státy', (d) => otazkyOstrovniStaty(d.info)],
   rekyHlavnichMest: ['🏞️ Na které řece leží hlavní město?', () => otazkyRekyHlavnichMest()],
   zemeMest: ['🗺️ Čechy, Morava, nebo Slezsko?', () => otazkyZemeMest()],
   trojmezi: ['🔺 Trojmezí – které tři státy?', (d) => otazkyKdeJe(d.sady2?.trojmezi?.body, { otazka: (b) => `${b[2]} ${b[0]} – které tři státy se tu potkávají?` })],
