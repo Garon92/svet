@@ -1,13 +1,13 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=d3756043';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=d3756043';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=d3756043';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=d3756043';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=d3756043';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=d3756043';
-import { VEKY, nastavVek, vek } from './vek.js?v=d3756043';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=d3756043';
-import { OBJEVUJ } from './objevuj.js?v=d3756043';
+import { h } from './dom.js?v=f69028d9';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=f69028d9';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=f69028d9';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=f69028d9';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=f69028d9';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=f69028d9';
+import { VEKY, nastavVek, vek } from './vek.js?v=f69028d9';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=f69028d9';
+import { OBJEVUJ } from './objevuj.js?v=f69028d9';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -16,7 +16,7 @@ const PREDVOLBY_PRISTUPNOSTI = {
   zrak: ['👓 Zrak', ['kontrast', 'velkaTlacitka']],
   motorika: ['✋ Ovládání', ['velkaTlacitka', 'bezGest', 'sipky']],
 };
-export const NOVINKY_ID = '2026-12-21a';
+export const NOVINKY_ID = '2026-12-22a';
 // Klíče dlaždic z „Co je nového“, nejnovější první – sekce 🆕 Nové v Objevuj (K264).
 export const noveDlazdice = () => [...new Set(NOVE.map((x) => x[3]).filter(Boolean))];
 
@@ -56,7 +56,7 @@ const PRISTUPNOST_INFO = {
 const SKUPINY = [JAK_NA_TO, ...OBJEVUJ.map((s) => ({ ...s, polozky: s.polozky.filter(([, , , klic]) => klic !== 'napoveda' && klic !== 'nastaveni') })), PRISTUPNOST_INFO, PRO_RODICE];
 
 const NOVE = [
-  ['📷', 'Webkamery po celém světě', 'Vrstva Webkamery (živě) ukazuje tisíce žlutých bodů – webkamery z windy.com po celém světě a k tomu kamery na Sněžce, Pradědu a dalších horách Česka, v Laponsku, na Islandu, u sopek, na hvězdárnách i v Antarktidě. Když se přiblížíš nad stát, přibudou jeho další kamery (až tisíc). Klepni a uvidíš, jak to tam teď vypadá; v noci bývá obrázek tmavý.', 'kamery'],
+  ['📷', 'Webkamery po celém světě', 'Vrstva Webkamery (živě) ukazuje přes 10 000 žlutých bodů – webkamery z windy.com, kamery u silnic ve Španělsku, Finsku, na Islandu, v Londýně, Kanadě, Hongkongu a na Novém Zélandu, kamery hlídající lesy v Kalifornii a k tomu hory Česka, sopky, hvězdárny i Antarktida. Někde je víc pohledů z jednoho místa (👁️ 1, 2, 3). Dopravní kamery jdou v legendě schovat. Klepni a uvidíš, jak to tam teď vypadá; v noci bývá obrázek tmavý.', 'kamery'],
   ['⛰️', 'Cyklostezky: výškový profil a kvíz', 'V kartě dálkové cyklostezky (EuroVelo, Greenways, Panevropská) tlačítko ⛰️ Výškový profil trasy nakreslí, kde trasa stoupá a kde klesá – i s nejvyšším a nejnižším místem. Labská stezka začíná u Hřenska, v nejnižším místě Česka. Nový rychlý kvíz 🚴 Cyklostezky – kudy vede? se ptá, kterými městy trasy vedou.', 'cyklostezky'],
   ['🚲', 'Tři nové výpravy po Česku', 'Po Labské stezce na kole od pramene Labe do Hřenska, Greenways Praha – Vídeň přes Tábor, Třeboň, Telč a Lednici a výprava Čechy, Morava a Slezsko po třech historických zemích.', 'vypravy'],
   ['🚗', 'Okresní města na mapě okresů', 'Ve vrstvě Okresy a staré SPZ je každé okresní město bílou tečkou, zblízka i s názvem. Klepnutím se otevře karta města.', 'okresy'],
@@ -577,7 +577,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=d3756043').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=f69028d9').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -639,7 +639,7 @@ function nastaveni(api) {
     prepinac('❄️ Sezónní výzdoba (v zimě při spuštění chvilku sněží)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
       (zap) => { try { localStorage.setItem('globus-sezona', zap ? '1' : '0'); } catch { /* soukromé okno */ } }),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=d3756043').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=f69028d9').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -663,8 +663,8 @@ function nastaveni(api) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=d3756043').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=d3756043').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=f69028d9').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=f69028d9').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy · ', h('kbd', {}, 'Z'), ' zvířata · ', h('kbd', {}, 'R'), ' rostliny'));
 }
@@ -710,7 +710,7 @@ function hledaniNapovedy(telo, api) {
       // Seznam dlaždic se načte při prvním hledání – pak se hledání zopakuje.
       if (q.length >= 3 && !dlazdice) {
         dlazdice = [];
-        import('./objevuj.js?v=d3756043').then((m) => { dlazdice = m.OBJEVUJ.flatMap((x) => x.polozky); pole.dispatchEvent(new Event('input')); }).catch(() => {});
+        import('./objevuj.js?v=f69028d9').then((m) => { dlazdice = m.OBJEVUJ.flatMap((x) => x.polozky); pole.dispatchEvent(new Event('input')); }).catch(() => {});
       }
       nic.hidden = celkem > 0;
     },

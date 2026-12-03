@@ -3499,6 +3499,64 @@ const ticho = (k) => k.addInitScript(() => {
     await page.unroute('https://sluzba.test/**');
     await page.unroute(CHMI);
 
+    // Webkamery z otevřených dat (data/kamery_svet.json): tisíce bodů z víc zdrojů, karta španělské kamery se snímkem ze
+    // šablony zdroje (s časem), státem, zdrojem a licencí; víc pohledů z jednoho místa (Island) se přepíná tlačítky 👁️;
+    // dopravní kamery jdou v legendě schovat (filtr vrstvy, zařízení si to pamatuje) a zase ukázat.
+    const OTEVRENE_OBR = /^https:\/\/(etraffic\.dgt\.es|www\.vegagerdin\.is)\//;
+    await page.route(OTEVRENE_OBR, (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
+    const otevreneKamery = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const K = await window.globus.modulVrstvy('kamery');
+      K.sluzba = '';
+      window.globus.akce.kamery();
+      for (let i = 0; i < 150 && !K.otevrene.length; i += 1) await cekej(100);
+      const info = K.api.info();
+      const body = K.data().features.filter((x) => x.properties.o === 1);
+      const spatne = K.otevrene.filter((k) => !(k.n && Math.abs(k.lat) <= 90 && Math.abs(k.lon) <= 180 && /^https:\/\/[^{}]+\{id\}[^{}]*$/.test(k.z.o)
+        && /^https:\/\//.test(k.z.w) && k.z.z && k.z.l && k.z.m > 0 && k.z.p && info?.[k.z.s]
+        && (Array.isArray(k.id) ? k.id.length > 1 && k.id.every((x) => typeof x === 'string' && x) : typeof k.id === 'string' && k.id))).map((k) => k.n).slice(0, 5);
+      const i = K.otevrene.findIndex((k) => k.z.k === 'dgt' && !Array.isArray(k.id));
+      await K.karta(`o${i}`);
+      const el = document.querySelector('#info:not([hidden])');
+      const dgt = { nazev: K.otevrene[i]?.n, id: K.otevrene[i]?.id, nadpis: el?.querySelector('h2')?.textContent || '', obr: el?.querySelector('.kamera-foto img')?.src || '',
+        stat: el?.querySelector('.popis-mista')?.textContent || '', zdroj: el?.querySelector('.kamera-zdroj')?.textContent || '', pohledy: el?.querySelectorAll('.kamera-pohledy button').length };
+      const j = K.otevrene.findIndex((k) => k.z.k === 'vegagerdin' && Array.isArray(k.id) && k.id.length >= 2);
+      await K.karta(`o${j}`);
+      const el2 = document.querySelector('#info:not([hidden])');
+      const tl = [...(el2?.querySelectorAll('.kamera-pohledy button') || [])];
+      tl[1]?.click();
+      const island = { pocet: tl.length, ocekavano: K.otevrene[j]?.id.length, druhy: K.otevrene[j]?.id[1], obr: el2?.querySelector('.kamera-foto img')?.src || '',
+        stisk: tl.map((b) => b.getAttribute('aria-pressed')), stat: el2?.querySelector('.popis-mista')?.textContent || '' };
+      el2?.querySelector('.info-ovladani .zavrit')?.click();
+      return { pocet: K.otevrene.length, zdroje: [...new Set(K.otevrene.map((k) => k.z.k))], body: body.length, doprava: body.filter((x) => x.properties.d === 1).length, spatne, dgt, island };
+    });
+    ocekavej(otevreneKamery.pocet >= 3000 && otevreneKamery.zdroje.length >= 6 && otevreneKamery.body === otevreneKamery.pocet && otevreneKamery.doprava > 1000
+      && otevreneKamery.doprava < otevreneKamery.body && !otevreneKamery.spatne.length && otevreneKamery.dgt.nadpis.includes(otevreneKamery.dgt.nazev)
+      && otevreneKamery.dgt.obr.startsWith(`https://etraffic.dgt.es/camarasEtraffic/${otevreneKamery.dgt.id}.jpg?t=`) && otevreneKamery.dgt.stat === 'Španělsko'
+      && /DGT/.test(otevreneKamery.dgt.zdroj) && /CC BY/.test(otevreneKamery.dgt.zdroj) && otevreneKamery.dgt.pohledy === 0
+      && otevreneKamery.island.pocet === otevreneKamery.island.ocekavano && otevreneKamery.island.stat === 'Island'
+      && otevreneKamery.island.obr.startsWith(`https://www.vegagerdin.is/vgdata/vefmyndavelar/${otevreneKamery.island.druhy}.jpg?t=`)
+      && otevreneKamery.island.stisk[0] === 'false' && otevreneKamery.island.stisk[1] === 'true',
+      `webkamery z otevřených dat: body ze zdrojů, karta se snímkem a licencí, víc pohledů (${JSON.stringify({ ...otevreneKamery, zdroje: otevreneKamery.zdroje.join(',') })})`);
+    const dopravniKamery = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const m = window.globus.map;
+      const radek = () => [...document.querySelectorAll('#legenda-mapy .legenda-filtr')].find((b) => /dopravní kamery/.test(b.textContent));
+      const v = { radek: !!radek() };
+      radek()?.click();
+      await cekej(300);
+      v.schovane = JSON.stringify(m.getFilter('kamery')) === JSON.stringify(['!=', ['get', 'd'], 1]) && radek()?.getAttribute('aria-pressed') === 'true'
+        && localStorage.getItem('globus-kamery-bez-dopravy') === '1';
+      radek()?.click();
+      await cekej(300);
+      v.zpet = !m.getFilter('kamery') && radek()?.getAttribute('aria-pressed') === 'false' && localStorage.getItem('globus-kamery-bez-dopravy') === '0';
+      localStorage.removeItem('globus-kamery-bez-dopravy');
+      return v;
+    });
+    ocekavej(dopravniKamery.radek && dopravniKamery.schovane && dopravniKamery.zpet, `webkamery: dopravní kamery jdou v legendě schovat a ukázat (${JSON.stringify(dopravniKamery)})`);
+    await vypniZLegendy('Webkamery');
+    await page.unroute(OTEVRENE_OBR);
+
     await objevuj('Stěhování zvířat');
     await page.waitForFunction(() => document.querySelectorAll('.trasa-znacka').length >= 6, null, { timeout: 30_000 });
     await page.evaluate(() => document.querySelector('.trasa-znacka').click());

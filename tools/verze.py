@@ -22,6 +22,8 @@ VERZE = re.compile(r'\?v=[0-9a-f]+')
 MODULY = sorted(p.name for p in ASSETS.glob('*.js'))
 # Moduly, které se načítají až při použití (bodové vrstvy, listy k tisku, kvízy z vrstev) – nesmí se dostat mezi moduly
 # ze startu, jinak by se stahovaly hned při otevření glóbu (K286).
+# Rádia ani webkamery z otevřených dat bez internetu stejně nejdou – jejich seznamy se do zařízení neukládají.
+BEZ_OFFLINE = {'radia.json', 'kamery_svet.json'}
 LINE_MODULY = ['body-vrstvy.js', 'sady2.js', 'tisk-listy.js', 'tisk-kraje.js', 'velikosti-zvirat.js', 'kvizy-vrstvy.js', 'historie-statu.js']
 
 
@@ -82,7 +84,7 @@ def kontrola_modulu(v):
     for soubor in sorted(set(re.findall(r"""\b(?:data|dataUrl)\(\s*['"]([\w-]+\.json)['"]""", kod))):
         if not (ROOT / 'data' / soubor).exists():
             chyby.append(f'data/{soubor}: kód ho načítá, ale soubor neexistuje')
-        elif soubor != 'radia.json' and f"'data/{soubor}?v={v}'" not in sw:
+        elif soubor not in BEZ_OFFLINE and f"'data/{soubor}?v={v}'" not in sw:
             chyby.append(f'sw.js: data/{soubor} chybí v balíčku pro offline')
     staticke = set(staticke_moduly())
     chyby += [f'{m} se načítá hned při startu – má se načíst až při použití' for m in LINE_MODULY if m in staticke]
@@ -157,8 +159,7 @@ def service_worker(v):
               *[f'assets/{m}?v={v}' for m in MODULY],
               *[url(p) for p in sorted((ASSETS / 'fonts').rglob('*.pbf'))],
               *[f'data/{f}?v={v}' for f in ZAKLADNI_DATA], f'mapy/katalog.json?v={v}']
-    # Rádia bez internetu stejně nehrají – jejich seznam se do zařízení neukládá.
-    vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA and p.name != 'radia.json']
+    vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA and p.name not in BEZ_OFFLINE]
     vse += [f'data/pravek/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'pravek').glob('*.json'), key=lambda p: -int(p.stem))]
     vse += [f'data/dino/{p.name}?v={v}' for p in sorted((ROOT / 'data' / 'dino').glob('*.json'))]
     vse += [url(p) for p in sorted((ROOT / 'data' / 'dino').glob('*.png'))]  # siluety dinosaurů

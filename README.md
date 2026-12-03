@@ -807,6 +807,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   nad stát až 1 000 jeho kamer (`/kamery/svet?z=cz`) a zblízka 50 nejbližších se snímkem; kamera z přehledu si čerstvý
   snímek řekne až v kartě (`/kamery?id=…`). Bez klíče služba odpoví 503 a vrstva ukáže jen volné. Obrázky volných kamer
   ověří `tools/kontrola_kamer.py`.
+- **Webkamery z otevřených dat:** `data/kamery_svet.json` (6 200 míst, přes 9 000 kamer) z `python3 -I tools/kamery_svet.py`
+  – silniční správy Španělska (DGT), Finska (Digitraffic), Islandu (Vegagerðin), Londýna (TfL), Britské Kolumbie (DriveBC),
+  Hongkongu a Nového Zélandu a kamery hlídající lesy v Kalifornii (ALERTCalifornia). Skript stáhne seznamy kamer (bez klíče),
+  kamery na stejném místě spojí do jednoho bodu s víc pohledy (v kartě 👁️ 1, 2, 3…), vynechá kamery, které už jsou
+  v `data/kamery.json`, a u každého zdroje ověří pár snímků; když zdroj nejde, nechá jeho poslední seznam. Snímek se bere
+  přímo od provozovatele až v kartě (adresa ze šablony zdroje a s časem podle obnovy), v kartě je vždy kdo ho dává a s jakou
+  licencí. Dopravní kamery jdou v legendě vrstvy schovat (**🚗 Schovat dopravní kamery u silnic**, zařízení si to pamatuje).
+  Seznam se do zařízení pro offline neukládá (bez internetu kamery stejně nejdou).
 
 ## Mapy ke stažení
 
@@ -1047,7 +1055,7 @@ Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a 
 Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
 
 <!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
-Složka `data/` má 25,1 MB v 66 souborech a složkách. Největší:
+Složka `data/` má 25,5 MB v 67 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
@@ -1064,8 +1072,8 @@ Složka `data/` má 25,1 MB v 66 souborech a složkách. Největší:
 | `data/radia.json` | 0,7 MB |
 | `data/biomy.json` | 0,5 MB |
 | `data/hrady.json` | 0,5 MB |
+| `data/kamery_svet.json` | 0,4 MB |
 | `data/cesko_okresy.json` | 0,4 MB |
-| `data/cesko_obce.json` | 0,3 MB |
 <!-- přehled data: konec -->
 
 ## Zdroje a licence
@@ -1120,7 +1128,12 @@ Složka `data/` má 25,1 MB v 66 souborech a složkách. Největší:
   ČHMÚ (CC BY 4.0), Fintraffic / Digitraffic (CC BY 4.0), Statens vegvesen (NLOD 2.0), Vegagerðin, AEMET, Nordic Optical
   Telescope, OVPF-IPGP, SAAO, MLIT Japonsko (PDL 1.0), hvězdárny Gunma, Lulin a Hanle (IIA), USGS, NPS a NOAA (volné dílo),
   DriveBC (Open Government Licence – BC), APEX, Astronomický ústav AV ČR / ESO, IG-EPN, GeoNet (CC BY 3.0 NZ), USAP / NSF
-  a Antarctica New Zealand. Funkčnost obrázků ověří `python3 tools/kontrola_kamer.py`.
+  a Antarctica New Zealand. Funkčnost obrázků ověří `python3 tools/kontrola_kamer.py`. Webkamery z otevřených dat
+  (`data/kamery_svet.json`, seznamy staženy 3. 12. 2026): DGT – Dirección General de Tráfico (CC BY), Fintraffic /
+  digitraffic.fi (CC BY 4.0), Vegagerðin – Icelandic Road and Coastal Administration, silniční kamery (CC BY 4.0),
+  Transport for London (Powered by TfL Open Data), DriveBC (Open Government Licence – British Columbia), Transport
+  Department Hongkong (DATA.GOV.HK), NZ Transport Agency Waka Kotahi (CC BY 4.0) a ALERTCalifornia | UC San Diego
+  (nekomerční použití s uvedením zdroje).
 - Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 35 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard
   Rich, David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
   Jagged Fang Designs, JFstudios, Jack Mayer Wood, Craig Dylke, dannj, Scott Hartman), pod
