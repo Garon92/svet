@@ -2,16 +2,20 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a8aa778e';
-import { POZDRAVY } from './pozdravy.js?v=a8aa778e';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=a8aa778e';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=a8aa778e';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=a8aa778e';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a8aa778e';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=a8aa778e';
-import { oslava, zvuk } from './efekty.js?v=a8aa778e';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=a8aa778e';
-import { vek } from './vek.js?v=a8aa778e';
+import { h } from './dom.js?v=e8d3d9b5';
+import { POZDRAVY } from './pozdravy.js?v=e8d3d9b5';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=e8d3d9b5';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=e8d3d9b5';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e8d3d9b5';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e8d3d9b5';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=e8d3d9b5';
+import { oslava, zvuk } from './efekty.js?v=e8d3d9b5';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=e8d3d9b5';
+import { vek } from './vek.js?v=e8d3d9b5';
+import {
+  otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyKdeJe, otazkyPodlePopisu,
+  otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu,
+} from './kvizy-vrstvy.js?v=e8d3d9b5';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -156,7 +160,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=a8aa778e').then((m) => {
+        import('./skola.js?v=e8d3d9b5').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -530,7 +534,7 @@ function tiskBinga(info) {
   return h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=a8aa778e').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=e8d3d9b5').then((m) => {
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value })));
       }),
     }, '🖨️ Vytisknout')));
@@ -689,6 +693,27 @@ export const RYCHLE_KVIZY = {
   letadlo: ['✈️ Kam letí letadlo?', (d) => otazkyLetadlo(d.info, d.mesta, d.domov)],
   krajinyZivot: ['🌳 Kdo žije v jaké krajině?', () => otazkyKrajiny()],
   zvykySveta: ['🌍 Odkud je to? Oblečení, domy, tance', (d) => otazkyZvykySveta(d.info)],
+  // Kvízy z vrstev a nových dat (K036–K083) – generátor v kvizy-vrstvy.js.
+  historieStatu: ['📜 Krátká historie – který stát?', (d) => otazkyHistorieStatu(d.info, d.historie)],
+  vznikStatu: ['📅 Od kdy je stát samostatný?', (d) => otazkyVznikStatu(d.info, d.historie)],
+  prostrediZvirat: ['🐾 Kde zvíře žije?', (d) => otazkyProstrediZvirat(d.zvirata)],
+  potravaZvirat: ['🍽️ Co jí zvíře?', (d) => otazkyPotravaZvirat(d.zvirata, d.velikosti?.POTRAVA)],
+  velikostZvirat: ['📏 Které zvíře je větší?', (d) => otazkyVelikostZvirat(d.zvirata, d.velikosti?.VELIKOSTI)],
+  rostlinyCeska: ['🌷 Kde u nás roste vzácná rostlina?', (d) => otazkyKdeJe(d.sady2?.rostlinyCesko?.body, { otazka: (b) => `${b[2]} Kde u nás roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
+  rostlinySveta: ['🌱 Kde roste ve světě?', (d) => otazkyKdeJe(d.sady2?.rostliny?.body, { otazka: (b) => `${b[2]} Kde roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
+  spzOkresu: ['🚗 Staré značky aut okresů', (d) => otazkySpzOkresu(d.spz)],
+  povestiKraj: ['🐉 Ve kterém kraji je pověst?', (d) => otazkyKrajBodu(d.sady?.povesti?.body, d.cesko?.kraje, { otazka: (b) => `${b[2]} Ve kterém kraji se odehrává pověst „${b[0]}“?` })],
+  vynalezyStat: ['💡 Kde vznikl vynález?', (d) => otazkyStatBodu(d.sady?.vynalezy?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které dnešní zemi vznikl vynález: ${b[0]}?` })],
+  ohrozenaStat: ['🐼 Kde žije ohrožené zvíře?', (d) => otazkyStatBodu(d.sady?.ohrozena?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které zemi žije ${b[0]}?` })],
+  nastrojeStat: ['🎵 Odkud je hudební nástroj?', (d) => otazkyStatBodu(d.sady?.nastroje?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ze které země je hudební nástroj ${b[0]}?` })],
+  lazneCeska: ['♨️ Které lázně to jsou?', (d) => otazkyPodlePopisu(d.sady2?.lazne?.body, { otazka: '♨️ Které lázně to jsou?' })],
+  vyrobaCeska: ['🏭 Co se kde v Česku vyrábí?', (d) => otazkyVyroba(d.sady2?.vyroba?.body)],
+  technikaCeska: ['⛏️ Kde je technická památka?', (d) => otazkyKdeJe(d.sady2?.technika?.body, { otazka: (b) => `${b[2]} Kde najdeš ${b[0]}?` })],
+  rozhlednyVyssi: ['🗼 Která rozhledna je vyšší?', (d) => otazkyRozhledny(d.sady2?.rozhledny?.body)],
+  prehradyCeska: ['💧 Která přehrada nebo rybník to je?', (d) => otazkyPodlePopisu(d.sady2?.prehradyCesko?.body, { otazka: '💧 Která přehrada nebo rybník to je?' })],
+  panovniciDriv: ['👑 Kdo vládl dřív?', (d) => otazkyPanovnici(d.sady2?.panovnici?.body)],
+  pamatkyMest: ['🏙️ Ve kterém městě je památka?', (d) => otazkyKdeJe(d.sady2?.velkamesta?.body, { otazka: (b) => `${b[2]} Ve kterém městě je ${b[0]}?` })],
+  zvirataCeska: ['🦊 Kde u nás žije zvíře?', (d) => otazkyKdeJe(d.sady2?.zvirataCesko?.body, { otazka: (b) => `${b[2]} Kde u nás žije ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?`, vynech: (b) => !/^\p{Lu}/u.test(String(b[5] || '')) })],
 };
 // Kdo žije v jaké krajině? (F079): zvíře nebo rostlina → přírodní krajina. Do kvízu jdou jen jednoznačné položky
 // a špatné možnosti jsou krajiny, kde to určitě nežije ani neroste (VZDALENE v krajiny.js).

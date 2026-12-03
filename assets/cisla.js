@@ -1,7 +1,7 @@
 // Počítání do deseti v jazycích světa (F072): čísla 1–10 s výslovností pro české děti a 🔊 hlasem zařízení
 // (když tablet jazyk umí). Jazyk se vybírá štítkem s vlajkou; „🔊 Od 1 do 10“ přečte celou řadu.
-import { h } from './dom.js?v=a8aa778e';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=a8aa778e';
+import { h } from './dom.js?v=e8d3d9b5';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=e8d3d9b5';
 
 // [jazyk, vlajka (iso2), kód hlasu, [[slovo, výslovnost (u stejné jako slovo null)] × 10]]
 export const CISLA = [

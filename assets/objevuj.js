@@ -1,7 +1,7 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=a8aa778e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=a8aa778e';
+import { h } from './dom.js?v=e8d3d9b5';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e8d3d9b5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -57,6 +57,17 @@ export const OBJEVUJ = [
       ['📸', 'Česká města podle fotky', 'Poznáš Olomouc, Plzeň nebo Liberec z fotky? Glóbus pak ukáže, kde leží.', 'kvizCzMestaFoto'],
       ['🇨🇿', 'Kvíz: sousedé Česka pro nejmenší', 'Kdo je náš soused a na které straně leží?', 'rychly_sousedeCeska'],
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
+      ['🚙', 'Kvíz: staré značky okresů', 'Auto se značkou BN bylo z Benešova – poznáš okresy podle starých SPZ?', 'rychly_spzOkresu'],
+      ['🌷', 'Kvíz: kde u nás roste vzácná rostlina?', 'Koniklec, kandík psí zub, zvonek český – kde rostou?', 'rychly_rostlinyCeska'],
+      ['🦊', 'Kvíz: kde u nás žije zvíře?', 'Rys, vlk, medvěd nebo vydra – ve kterých horách a krajích je potkáš?', 'rychly_zvirataCeska'],
+      ['🐉', 'Kvíz: ve kterém kraji je pověst?', 'Blaník, Říp, Golem, Bílá paní – kde se pověsti odehrávají?', 'rychly_povestiKraj'],
+      ['♨️', 'Kvíz: které lázně to jsou?', 'Poznáš lázně podle popisu – Vřídlo, Vincentka, slatina?', 'rychly_lazneCeska'],
+      ['🏭', 'Kvíz: co se kde v Česku vyrábí?', 'Auta, tužky, klavíry, boty nebo korálky – které město to je?', 'rychly_vyrobaCeska'],
+      ['⛏️', 'Kvíz: technické památky', 'Doly, vysílače, lanovky a elektrárny – kde je najdeš?', 'rychly_technikaCeska'],
+      ['🗼', 'Kvíz: která rozhledna je vyšší?', 'Dvě rozhledny – víš, která je vyšší?', 'rychly_rozhlednyVyssi'],
+      ['💧', 'Kvíz: přehrady a rybníky', 'Lipno, Orlík, Rožmberk – poznáš je podle popisu?', 'rychly_prehradyCeska'],
+      ['👑', 'Kvíz: kdo vládl dřív?', 'Svatý Václav, Karel IV., Jiří z Poděbrad – kdo byl dřív?', 'rychly_panovniciDriv'],
+      ['🏙️', 'Kvíz: ve kterém městě je památka?', 'Špilberk, Techmania, Samsonova kašna – ve kterém městě jsou?', 'rychly_pamatkyMest'],
       ['🏞️', 'Přehrady a rybníky Česka', 'Lipno, Orlík, hráz jako hrad i rybník Karla IV.', 'prehradyCesko'],
       ['🔬', 'Muzea a vědecká centra pro děti', 'Techmania, VIDA!, iQLANDIA, letadla v Kbelích – kam o víkendu za pokusy?', 'muzeaDeti'],
       ['🦊', 'Zvířata Česka', 'Rys, vlk, bobr, čáp, losos i nejbarevnější pták – kde je potkáš?', 'zvirataCesko'],
@@ -285,6 +296,15 @@ export const OBJEVUJ = [
       ['🌊', 'Kvíz: kudy teče řeka?', 'Kterým státem protéká Dunaj, Rýn, Nil nebo Mekong?', 'rychly_rekyStaty'],
       ['🧭', 'Kvíz: objevitelé', 'Kolumbus, Magalhães, Amundsen, Armstrong – kdo co dokázal?', 'rychly_objevitele'],
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
+      ['📜', 'Kvíz: krátká historie – který stát?', 'Přečti si tři věty z dějin a hádej, o kterém státě jsou.', 'rychly_historieStatu'],
+      ['📅', 'Kvíz: od kdy je stát samostatný?', 'Česko 1993, Slovensko 1993, Indie 1947 – víš, kdy vznikly státy?', 'rychly_vznikStatu'],
+      ['🐾', 'Kvíz: kde zvíře žije?', 'V savaně, v pralese, nebo v moři? Prostředí zvířat ze Zvířat světa.', 'rychly_prostrediZvirat'],
+      ['🍽️', 'Kvíz: co jí zvíře?', 'Bambus, maso, nebo krill? Víš, co jí panda, lev nebo keporkak?', 'rychly_potravaZvirat'],
+      ['📏', 'Kvíz: které zvíře je větší?', 'Žirafa, nebo slon? Kosatka, nebo žralok? Porovnej velikosti.', 'rychly_velikostZvirat'],
+      ['🌱', 'Kvíz: kde roste ve světě?', 'Baobab, sekvoje, raflézie nebo kakaovník – odkud jsou?', 'rychly_rostlinySveta'],
+      ['💡', 'Kvíz: kde vznikl vynález?', 'Kolo, papír, kompas nebo knihtisk – ve které zemi vznikly?', 'rychly_vynalezyStat'],
+      ['🐼', 'Kvíz: kde žije ohrožené zvíře?', 'Tygři, pandy, gorily a nosorožci – ve které zemi žijí?', 'rychly_ohrozenaStat'],
+      ['🎵', 'Kvíz: odkud je hudební nástroj?', 'Didgeridoo, sitár, dudy nebo balalajka – ze které země jsou?', 'rychly_nastrojeStat'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],

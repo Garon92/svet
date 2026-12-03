@@ -1,0 +1,192 @@
+// Rychlé kvízy z vrstev a nových dat (K036–K083): společný generátor otázek. Každý kvíz je funkce, která z dat
+// (body vrstev, zvířata, krátké historie států…) udělá 10 otázek { q, a, moznosti, vysvetleni }. Rušivé možnosti
+// jsou vždycky jiné odpovědi z téže sady – takže k sobě patří (lázně k lázním, státy ke státům).
+const zamichej = (pole) => {
+  const a = [...pole];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const bez = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const misto = (b) => String(b?.[5] || '').split(' · ')[0].trim();
+const druhaCast = (b) => String(b?.[5] || '').split(' · ').slice(1).join(' · ').trim();
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Prostředí zvířat – stejné názvy jako PROSTREDI_ZVIRAT v app.js (legenda vrstvy Zvířata světa).
+export const PROSTREDI = {
+  savana: 'savany a suché křoviny', step: 'stepi a prérie', poust: 'pouště', prales: 'deštné pralesy', les: 'lesy',
+  hory: 'hory', polar: 'polární kraje', more: 'moře a oceány', reky: 'řeky, jezera a mokřady',
+};
+
+/** Otázky se 4 možnostmi: rušivé jsou jiné odpovědi ze sady (bez té správné a bez stejně znějících). */
+export function sMoznostmi(polozky, vsechnyOdpovedi, n = 10, pocet = 4) {
+  const odpovedi = [...new Set(vsechnyOdpovedi.filter(Boolean))];
+  if (odpovedi.length < pocet) return [];
+  return zamichej(polozky.filter((p) => p.q && p.a)).slice(0, n).map((p) => {
+    const jine = zamichej(odpovedi.filter((x) => bez(x) !== bez(p.a)));
+    const moznosti = [p.a];
+    for (const x of jine) {
+      if (moznosti.length >= pocet) break;
+      if (!moznosti.some((y) => bez(y) === bez(x))) moznosti.push(x);
+    }
+    return { ...p, moznosti: zamichej(moznosti) };
+  });
+}
+
+/** Text s „vyškrtnutým“ názvem: slova názvu (od 4 písmen) a jejich tvary se nahradí třemi tečkami. */
+export function zamaskuj(text, nazev) {
+  let t = String(text ?? '');
+  const slova = String(nazev ?? '').split(/[\s,–\-()]+/).filter((w) => w.length >= 4);
+  for (const slovo of slova) {
+    const kmen = slovo.slice(0, Math.max(4, slovo.length - 2));
+    t = t.replace(new RegExp(`${escRe(kmen)}[\\p{L}]*`, 'giu'), '…');
+  }
+  return t;
+}
+
+// Bod v polygonu (paprsek) – stát nebo kraj podle polohy bodu vrstvy.
+function vPolygonu(g, [x, y]) {
+  const polygony = g?.type === 'Polygon' ? [g.coordinates] : g?.type === 'MultiPolygon' ? g.coordinates : [];
+  for (const poly of polygony) {
+    let uvnitr = false;
+    for (const ring of poly) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) uvnitr = !uvnitr;
+      }
+    }
+    if (uvnitr) return true;
+  }
+  return false;
+}
+export const uzemiBodu = (bod, fc) => (fc?.features || []).find((f) => vPolygonu(f.geometry, bod)) || null;
+
+// ------------------------------------------------------------------ státy: krátká historie a rok vzniku
+/** Rok samostatnosti z krátké historie – z věty se slovem „samostatný“ nebo „nezávislost“ (poslední rok v ní). */
+export function rokSamostatnosti(text) {
+  const vety = String(text ?? '').split(/(?<=[.!?])\s+/).filter((v) => /samostatn|nezávislost/i.test(v));
+  const roky = vety.flatMap((v) => [...v.matchAll(/\b(1[0-9]{3}|20[0-2][0-9])\b/g)].map((m) => Number(m[1])));
+  return roky.length ? roky[roky.length - 1] : null;
+}
+export function otazkyHistorieStatu(info, historie, n = 10) {
+  const ids = Object.keys(historie || {}).filter((id) => info[id]?.stat);
+  const polozky = ids.map((id) => ({
+    q: `📜 O kterém státě je řeč? „${zamaskuj(historie[id], info[id].name)}“`, a: info[id].name, vysvetleni: historie[id], id, kont: info[id].kont,
+  }));
+  // Rušivé státy ze stejného světadílu – ať se nedá hádat podle Afriky nebo Evropy.
+  return zamichej(polozky).slice(0, n).map((p) => sMoznostmi([p], ids.filter((id) => info[id].kont === p.kont).map((id) => info[id].name), 1)[0]).filter(Boolean);
+}
+export function otazkyVznikStatu(info, historie, n = 10) {
+  const roky = Object.entries(historie || {}).filter(([id]) => info[id]?.stat).map(([id, t]) => [id, rokSamostatnosti(t)]).filter(([, r]) => r);
+  const polozky = roky.map(([id, r]) => ({ q: `📅 Od kterého roku je ${info[id].name} samostatný stát?`, a: String(r), vysvetleni: historie[id] }));
+  return sMoznostmi(polozky, roky.map(([, r]) => String(r)), n);
+}
+
+// ------------------------------------------------------------------ zvířata: prostředí, potrava, velikost
+const zvirataZDat = (fc) => {
+  const m = new Map();
+  for (const f of fc?.features || []) if (!m.has(f.properties.zid)) m.set(f.properties.zid, f.properties);
+  return [...m.values()];
+};
+export function otazkyProstrediZvirat(zvirataFc, n = 10) {
+  const z = zvirataZDat(zvirataFc).filter((p) => PROSTREDI[p.biom]);
+  return sMoznostmi(z.map((p) => ({ q: `Kde žije ${p.ikona} ${p.name}?`, a: PROSTREDI[p.biom], vysvetleni: `${p.name}: ${p.zije}.` })), Object.values(PROSTREDI), n);
+}
+export function otazkyPotravaZvirat(zvirataFc, potrava, n = 10) {
+  const kratce = (t) => String(t).split(' – ')[0].trim();
+  const z = zvirataZDat(zvirataFc).filter((p) => potrava?.[p.name]);
+  return sMoznostmi(z.map((p) => ({ q: `Co jí ${p.ikona} ${p.name}?`, a: kratce(potrava[p.name]), vysvetleni: `${p.name} jí ${potrava[p.name]}.` })),
+    Object.values(potrava || {}).map(kratce), n);
+}
+export function otazkyVelikostZvirat(zvirataFc, velikosti, n = 10) {
+  const druh = (jak) => (/rozpětí/.test(jak) ? 'rozpětí křídel' : /délka/.test(jak) ? 'délka' : 'výška');
+  const z = zvirataZDat(zvirataFc).filter((p) => velikosti?.[p.name]).map((p) => ({ ...p, jak: druh(velikosti[p.name][0]), m: velikosti[p.name][1] }));
+  const otazky = [];
+  for (const a of zamichej(z)) {
+    if (otazky.length >= n) break;
+    const b = zamichej(z).find((x) => x.name !== a.name && x.jak === a.jak && Math.max(x.m, a.m) / Math.min(x.m, a.m) >= 1.3
+      && !otazky.some((o) => o.moznosti.includes(`${x.ikona} ${x.name}`) && o.moznosti.includes(`${a.ikona} ${a.name}`)));
+    if (!b) continue;
+    const vetsi = a.m > b.m ? a : b;
+    const slovo = a.jak === 'výška' ? 'vyšší' : a.jak === 'délka' ? 'delší' : 'má větší rozpětí křídel';
+    const m = (x) => `${String(x.m).replace('.', ',')} m`;
+    otazky.push({ q: `Které zvíře je ${slovo}?`, a: `${vetsi.ikona} ${vetsi.name}`, moznosti: zamichej([`${a.ikona} ${a.name}`, `${b.ikona} ${b.name}`]),
+      vysvetleni: `${a.name}: ${a.jak} asi ${m(a)} · ${b.name}: ${b.jak} asi ${m(b)}.` });
+  }
+  return otazky;
+}
+
+// ------------------------------------------------------------------ rostliny a vrstvy Česka (místo z podtitulku)
+// Kmen místa (Brno → brn, Olomouc → olomo): když je v názvu, otázka by odpověď prozradila („Brněnský drak“).
+const prozradi = (nazev, odpoved) => bez(nazev).includes(bez(odpoved).slice(0, Math.max(3, String(odpoved).length - 2)));
+export function otazkyKdeJe(body, { otazka, vynech = () => false, n = 10 } = {}) {
+  const platne = (body || []).filter((x) => misto(x) && !/^Česko$/.test(misto(x)) && !vynech(x));
+  const b = platne.filter((x) => !prozradi(x[0], misto(x)));
+  return sMoznostmi(b.map((x) => ({ q: otazka(x), a: misto(x), vysvetleni: x[3] })), platne.map(misto), n);
+}
+export function otazkyPodlePopisu(body, { otazka, n = 10 } = {}) {
+  const b = (body || []).filter((x) => x[3] && x[0]);
+  return sMoznostmi(b.map((x) => ({ q: `${otazka} „${zamaskuj(x[3], x[0])}“`, a: x[0], vysvetleni: x[3] })), b.map((x) => x[0]), n);
+}
+export function otazkyVyroba(body, n = 10) {
+  const b = (body || []).filter((x) => misto(x) && druhaCast(x));
+  return sMoznostmi(b.map((x) => ({ q: `🏭 Které město je známé tím, že se tu vyrábí: ${druhaCast(x)}?`, a: misto(x), vysvetleni: `${x[0]}: ${x[3]}` })), b.map(misto), n);
+}
+// Dvojice „Která je vyšší / Kdo vládl dřív?“ – dvě možnosti, hodnota z podtitulku.
+function dvojice(polozky, { otazka, vyhrava, vysvetleni, n = 10, rozdil = () => true }) {
+  const otazky = [];
+  for (const a of zamichej(polozky)) {
+    if (otazky.length >= n) break;
+    const b = zamichej(polozky).find((x) => x.nazev !== a.nazev && rozdil(a, x));
+    if (!b) continue;
+    const v = vyhrava(a, b);
+    otazky.push({ q: otazka, a: v.nazev, moznosti: zamichej([a.nazev, b.nazev]), vysvetleni: vysvetleni(a, b) });
+  }
+  return otazky;
+}
+export function otazkyRozhledny(body, n = 10) {
+  const p = (body || []).map((x) => ({ nazev: x[0].replace(/\s*\([^)]*\)$/, ''), v: Number(String(druhaCast(x)).replace(',', '.').match(/[\d.]+/)?.[0]), misto: misto(x) }))
+    .filter((x) => Number.isFinite(x.v) && x.v > 0);
+  const m = (x) => `${String(x.v).replace('.', ',')} m`;
+  return dvojice(p, { otazka: '🗼 Která rozhledna je vyšší?', vyhrava: (a, b) => (a.v > b.v ? a : b), rozdil: (a, b) => Math.abs(a.v - b.v) >= 4,
+    vysvetleni: (a, b) => `${a.nazev} (${a.misto}): ${m(a)} · ${b.nazev} (${b.misto}): ${m(b)}.`, n });
+}
+export function otazkyPanovnici(body, n = 10) {
+  const rok = (x) => {
+    const t = String(x[5] || '');
+    const r = t.match(/\b(\d{3,4})\b/);
+    if (r) return Number(r[1]);
+    const st = t.match(/(\d{1,2})\. století/);
+    return st ? (Number(st[1]) - 1) * 100 + 50 : null;
+  };
+  const jmeno = (x) => {
+    const kdo = x[0].split(' – ')[0].trim();
+    const kniže = String(x[5] || '').match(/kníže ([A-ZČŘŠŽ][\p{L}]+)/u);
+    return /Velká Morava/.test(kdo) && kniže ? `kníže ${kniže[1]}` : kdo;
+  };
+  const p = (body || []).map((x) => ({ nazev: jmeno(x), rok: rok(x), text: x[3] })).filter((x) => x.rok);
+  return dvojice(p, { otazka: '👑 Kdo vládl dřív?', vyhrava: (a, b) => (a.rok < b.rok ? a : b), rozdil: (a, b) => Math.abs(a.rok - b.rok) >= 20,
+    vysvetleni: (a, b) => `${a.nazev}: asi ${a.rok} · ${b.nazev}: asi ${b.rok}.`, n });
+}
+export function otazkySpzOkresu(spz, n = 10) {
+  const okresy = Object.entries(spz || {}).filter(([nazev]) => !/^Praha/.test(nazev));
+  const polozky = okresy.map(([nazev, [kody]]) => ({ q: `🚗 Ve kterém okrese měla auta starou značku ${kody[0]}?`, a: nazev,
+    vysvetleni: `${nazev}: ${kody.join(', ')} – staré značky aut (do roku 2001) začínaly kódem okresu.` }));
+  return sMoznostmi(polozky, okresy.map(([nazev]) => nazev), n);
+}
+
+// ------------------------------------------------------------------ body vrstev podle polohy (stát nebo kraj)
+export function otazkyStatBodu(body, info, statyFc, { otazka, n = 10 } = {}) {
+  const s = (body || []).map((x) => ({ x, f: uzemiBodu(x[1], statyFc) })).filter(({ f }) => f && info[f.properties.id])
+    .filter(({ x, f }) => !prozradi(x[0], info[f.properties.id].name))
+    .map(({ x, f }) => ({ q: otazka(x), a: info[f.properties.id].name, vysvetleni: x[3] }));
+  return sMoznostmi(s, s.map((p) => p.a), n);
+}
+export function otazkyKrajBodu(body, krajeFc, { otazka, n = 10 } = {}) {
+  const s = (body || []).map((x) => ({ x, f: uzemiBodu(x[1], krajeFc) })).filter(({ f }) => f?.properties?.name)
+    .map(({ x, f }) => ({ q: otazka(x), a: f.properties.name, vysvetleni: x[3] }));
+  return sMoznostmi(s, (krajeFc?.features || []).map((f) => f.properties.name), n);
+}
