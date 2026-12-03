@@ -738,6 +738,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   propast, lázně, starověk, hieroglyfy, akvadukt, maják, orloj, solná pláň, vnitrozemský a ostrovní stát…); karta zvířete
   řekne, jestli je to býložravec, masožravec, všežravec nebo hmyzožravec a jestli je to endemit, a karty míst z vrstev
   (rostliny, gejzíry, majáky…) odkazují na pojmy ve svém textu; Věděl jsi? má nové skupiny Zvířata, Rostliny a Zvláštní místa.
+- **Nové řádky v kartách:** karta státu ukáže *Rostliny tady* (z vrstvy Rostliny světa) a u ostrovních států (i u Švédska,
+  Norska, Řecka, Chorvatska…) kolik mají ostrovů a který je největší; karta kraje má seznam okresů a historickou zemi
+  (s poznámkou, kudy krajem vede hranice – třeba řeka Ostravice mezi Slezskou a Moravskou Ostravou); karta okresu okresní
+  město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
+  karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
+  karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
 - **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
   a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
 

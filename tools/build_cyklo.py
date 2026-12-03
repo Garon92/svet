@@ -1,10 +1,11 @@
 """Cyklostezky Česka (H038): mezinárodní dálkové cyklotrasy (EuroVelo, Greenways, Panevropská) z OpenStreetMap.
 
 Zdroj: © přispěvatelé OpenStreetMap (ODbL) přes Overpass API. Trasy se oříznou na Česko, zjednoduší
-(čára stačí pro mapu do přiblížení ~10) a uloží do data/cyklostezky.json s českým názvem a popisem.
+(čára stačí pro mapu do přiblížení ~10) a uloží do data/cyklostezky.json s českým názvem, popisem a délkou v Česku (km).
 Mezipaměť dotazu je v tools/zdroje/cyklo.json (není v gitu).
 """
 import json
+import math
 import sys
 import time
 import urllib.parse
@@ -16,6 +17,17 @@ from shapely.ops import linemerge, unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
 from build_data import geojson_feature  # noqa: E402
+
+
+def delka_km(cara):
+    """Délka čáry po povrchu Země (haversine) v km."""
+    s = 0.0
+    body = list(cara.coords)
+    for (x1, y1), (x2, y2) in zip(body, body[1:]):
+        f1, f2 = math.radians(y1), math.radians(y2)
+        d = math.sin((f2 - f1) / 2) ** 2 + math.cos(f1) * math.cos(f2) * math.sin(math.radians(x2 - x1) / 2) ** 2
+        s += 2 * 6371.0088 * math.asin(math.sqrt(d))
+    return s
 
 UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
 OVERPASS = 'https://overpass-api.de/api/interpreter'
@@ -70,14 +82,17 @@ def main():
         if not cary:
             print('  bez geometrie:', ref)
             continue
-        g = linemerge(unary_union(cary)).intersection(cesko).simplify(0.0015, preserve_topology=False)
+        g = linemerge(unary_union(cary)).intersection(cesko)
+        # Délka v Česku (K284): z nezjednodušené čáry, jen kousky delší než ~1 km, zaokrouhlená na desítky km.
+        km = round(sum(delka_km(x) for x in getattr(g, 'geoms', [g]) if x.geom_type == 'LineString' and x.length > 0.01) / 10) * 10
+        g = g.simplify(0.0015, preserve_topology=False)
         dily = [x for x in getattr(g, 'geoms', [g]) if x.geom_type == 'LineString' and x.length > 0.01]
         if not dily:
             continue
         g = MultiLineString(dily) if len(dily) > 1 else dily[0]
         delka = sum(x.length for x in dily)
-        out.append(geojson_feature(g, {'ref': ref, 'n': nazev, 'popis': popis}, 4))
-        print(f'{ref}: {len(dily)} úseků, {delka:.1f}°')
+        out.append(geojson_feature(g, {'ref': ref, 'n': nazev, 'popis': popis, 'km': km}, 4))
+        print(f'{ref}: {len(dily)} úseků, {delka:.1f}°, {km} km')
     VYSTUP.write_text(json.dumps({'type': 'FeatureCollection', 'features': out}, ensure_ascii=False, separators=(',', ':')))
     print(f'{len(out)} tras, {VYSTUP.stat().st_size / 1000:.0f} kB')
 

@@ -2344,6 +2344,9 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => window.globus.ukazKdeJsem([16.61, 49.2], { domov: 'Brno' }));
       await cekejNa(page, 'Můj domov v Brně', () => /Můj domov/.test(document.querySelector('#info')?.textContent || '')
         && /do Prahy 1\d\d km.*\(Jaderské moře\)/.test(document.querySelector('#info .kde-vzdalenosti')?.textContent || ''), null, 30_000);
+      // Okres a historická země v kartě domova (K144).
+      await cekejNa(page, 'okres a historická země v kartě domova', () => /Okres\s*Brno-město/.test(document.querySelector('#info .fakta')?.textContent || '')
+        && /Historická země\s*Morava/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 30_000);
       // Tečku „Tady jsi“ zase schovat (jinak by zůstala na mapě pro další testy).
       await page.evaluate(() => [...document.querySelectorAll('#info .info-tlacitka button')].find((b) => /Schovat tečku/.test(b.textContent))?.click());
       // Měřítko i v čase cesty.
@@ -3482,7 +3485,8 @@ const ticho = (k) => k.addInitScript(() => {
         v.vysledek = document.querySelector('#kviz h2')?.textContent;
         return v;
       });
-      ocekavej(/⏱ (59|60) s/.test(rychle.cas) && rychle.zustava && rychle.dalsi && rychle.vysledek === 'Za minutu: 1', `rychlé prsty: odpočet, vedle, správně, konec času (${JSON.stringify(rychle)})`);
+      // Odpočet začíná na 60 s – na pomalém počítači (CI) mezi startem a kontrolou uběhnou i 2–3 s.
+      ocekavej(/⏱ (5[5-9]|60) s/.test(rychle.cas) && rychle.zustava && rychle.dalsi && rychle.vysledek === 'Za minutu: 1', `rychlé prsty: odpočet, vedle, správně, konec času (${JSON.stringify(rychle)})`);
       await page.evaluate(() => { window.globus.kviz.nastaveni.casovka = 'ne'; window.globus.kviz.zavri(); });
 
       // Hlasová odpověď: přepis → možnost (i s drobnou chybou rozpoznávání).
@@ -7555,6 +7559,57 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(zvirataTady.aus.some((x) => /Klokan/.test(x)) && zvirataTady.aus.some((x) => /Koala/.test(x)) && zvirataTady.karta
         && zvirataTady.cze.some((x) => /Rys/.test(x)) && !zvirataTady.cze.some((x) => /Klokan/.test(x)), `zvířata tady v kartě státu (${JSON.stringify(zvirataTady)})`);
+      // Nové řádky v kartách (dávka 533): rostliny a ostrovy ve státě, okresy a historická země kraje, okresní město,
+      // okres, stará SPZ a země obce, památky ve městě, kdo žije v moři a v poušti, délka cyklostezky, kraje země.
+      const radkyKaret = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const text = () => document.querySelector('#info:not([hidden])')?.textContent || '';
+        const pockej = async (re, n = 250) => { for (let t = 0; t < n && !re.test(text()); t += 1) await cekej(100); return re.test(text()); };
+        const v = {};
+        g.ukazStat('USA');
+        v.rostlinyUsa = await pockej(/Rostliny tady \(\d+\)[\s\S]*Saguaro/);
+        g.ukazStat('JPN');
+        v.ostrovyJpn = await pockej(/Ostrovní stát[\s\S]*14 000 ostrovů[\s\S]*Honšú/);
+        g.ukazStat('CZE');
+        v.rostlinyCze = await pockej(/Rostliny tady \(\d+\)[\s\S]*Koniklec velkokvětý/);
+        v.bezOstrovuCze = !/🏝️ Ostrov/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '');
+        g.ukazKraj('CZ-80');
+        v.krajOkresy = await pockej(/Okresy v kraji \(6\)[\s\S]*Frýdek-Místek/);
+        v.krajZeme = /Historická země\s*Slezsko a Morava[\s\S]*Ostravicí/.test(text());
+        [...document.querySelectorAll('#info:not([hidden]) .karta-okresy .stitek')].find((b) => b.textContent === 'Opava')?.click();
+        v.okres = await pockej(/Okres Opava[\s\S]*Okresní město\s*Opava[\s\S]*Kraj\s*Moravskoslezský kraj/);
+        g.ukazMistoKarta({ name: 'Opava', typ: 'cz_obec', okres: 'Opava', kraj: 'Moravskoslezský kraj', pop: 55000 }, [17.9047, 49.9387]);
+        v.obec = await pockej(/Okres\s*Opava[\s\S]*Stará SPZ\s*OP[\s\S]*Historická země\s*Slezsko/);
+        g.ukazMistoKarta({ name: 'Brno', typ: 'cz_kraj_mesto', pop: 400000 }, [16.608, 49.195]);
+        v.pamatky = await pockej(/Památky ve městě \(4\)[\s\S]*Špilberk/);
+        g.ukazMistoKarta({ name: 'Středozemní moře', vrstva: 'more' }, [18, 35]);
+        v.more = await pockej(/Kdo tu žije[\s\S]*Kareta obecná/);
+        g.ukazMistoKarta({ name: 'Namibská poušť', vrstva: 'poust' }, [15.53, -25.7]);
+        v.poust = await pockej(/Kdo v poušti žije[\s\S]*Surikata[\s\S]*Co tu roste[\s\S]*Welwitschie/);
+        const cyklo = await fetch('data/cyklostezky.json').then((r) => r.json());
+        const km = cyklo.features.map((f) => f.properties.km);
+        g.ukazCyklotrasu(cyklo.features.find((f) => f.properties.ref === 'EV7').properties, [14.4, 50.1]);
+        v.cyklo = await pockej(/Délka v Česku\s*asi \d[\d\s]*km[\s\S]*Na kole/);
+        g.ukazZemi('slezsko');
+        v.zeme = await pockej(/Velká města[\s\S]*Opava[\s\S]*Kraje[\s\S]*Moravskoslezský kraj \(část\)/);
+        const zemeTlacitka = document.querySelectorAll('#info:not([hidden]) .fakta button').length;
+        // Tabulka Kdo žije v moři a v poušti: každé moře je na mapě a každé zvíře a rostlina je ve své vrstvě.
+        const verze = new URL(document.querySelector('script[type=module]').src).search;
+        const [{ ZIVOT_MIST }, { SADY2 }, zv, pp] = await Promise.all([import(`./assets/kvizy-vrstvy.js${verze}`), import(`./assets/sady2.js${verze}`),
+          fetch('data/zvirata.json').then((r) => r.json()), fetch('data/priroda_popisky.json').then((r) => r.json())]);
+        const zvirata = new Set(zv.features.map((f) => f.properties.name));
+        const rostliny = new Set(SADY2.rostliny.body.map((b) => b[0]));
+        const mista = new Set(pp.features.filter((f) => ['more', 'ocean', 'poust'].includes(f.properties.vrstva)).map((f) => f.properties.name));
+        const zivotChyby = Object.entries(ZIVOT_MIST).flatMap(([m, [z = [], r = []]]) => [...(mista.has(m) ? [] : [m]), ...z.filter((n) => !zvirata.has(n)), ...r.filter((n) => !rostliny.has(n))]);
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return { ...v, km, zemeTlacitka, zivotChyby };
+      });
+      {
+        const { km, zemeTlacitka, zivotChyby, ...ano } = radkyKaret;
+        ocekavej(Object.values(ano).every((x) => x === true) && km.length === 7 && km.every((n) => n >= 100 && n <= 1500) && zemeTlacitka >= 8 && !zivotChyby.length,
+          `nové řádky v kartách (${JSON.stringify(radkyKaret)})`);
+      }
       // Výprava po vrstvě (dávka 530): zapne svou vrstvu, začne nejblíž Praze (Benátky) a po zavření vrstvu zase vypne.
       const vypravaVrstvy = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));

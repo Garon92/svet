@@ -307,3 +307,99 @@ export function otazkyKrajBodu(body, krajeFc, { otazka, n = 10 } = {}) {
     .map(({ x, f }) => ({ q: otazka(x), a: f.properties.name, vysvetleni: x[3] }));
   return sMoznostmi(s, (krajeFc?.features || []).map((f) => f.properties.name), n);
 }
+
+// Kdo žije v moři, v oceánu a v poušti (K033, K034): jméno moře / oceánu / pouště z mapy → [zvířata z vrstvy Zvířata světa
+// (data/zvirata.json), rostliny z vrstvy Rostliny světa]. Jen tam, kde tam ta zvířata opravdu žijí (ne jen poblíž).
+const DELFIN = 'Delfín skákavý';
+const KARETA = 'Kareta obecná';
+const CHOBOTNICE = 'Chobotnice pobřežní';
+const ZRALOK = 'Žralok bílý';
+const KEPORKAK = 'Keporkak';
+const KOSATKA = 'Kosatka dravá';
+const VYDRA = 'Vydra mořská';
+const KLAUN = 'Klaun očkatý';
+const MEDVED = 'Medvěd lední';
+const MROZ = 'Mrož lední';
+const NARVAL = 'Narval';
+const TUCNAK = 'Tučňák císařský';
+const VELBLOUD = 'Velbloud jednohrbý';
+const DVOUHRBY = 'Velbloud dvouhrbý';
+const KLOKAN = 'Klokan rudý';
+const STREDOZEMI = [[DELFIN, KARETA, CHOBOTNICE]];
+const ARKTIDA = [[MEDVED, MROZ]];
+const KORALY = [[KLAUN]];
+const ANTARKTIDA = [[TUCNAK, KOSATKA]];
+const SAHARA = [[VELBLOUD], ['Datlovník']];
+export const ZIVOT_MIST = {
+  'Tichý oceán': [[KEPORKAK, KOSATKA, ZRALOK, DELFIN, KARETA, VYDRA, KLAUN]],
+  'Atlantský oceán': [[KEPORKAK, KOSATKA, ZRALOK, DELFIN, KARETA, CHOBOTNICE]],
+  'Indický oceán': [[KEPORKAK, KOSATKA, ZRALOK, DELFIN, KARETA, KLAUN]],
+  'Severní ledový oceán': [[MEDVED, MROZ, NARVAL, KOSATKA]],
+  'Jižní oceán': [[TUCNAK, KOSATKA, KEPORKAK]],
+  'Středozemní moře': [[DELFIN, KARETA, CHOBOTNICE, ZRALOK]],
+  'Jaderské moře': STREDOZEMI, 'Tyrhénské moře': STREDOZEMI, 'Jónské moře': STREDOZEMI, 'Egejské moře': STREDOZEMI,
+  'Krétské moře': STREDOZEMI, 'Baleárské moře': STREDOZEMI,
+  'Ligurské moře': [[DELFIN, CHOBOTNICE]],
+  'Alboránské moře': [[DELFIN, CHOBOTNICE, KOSATKA]],
+  'Gibraltarský průliv': [[KOSATKA, DELFIN, CHOBOTNICE]],
+  'Lví záliv': [[DELFIN]],
+  'Černé moře': [[DELFIN]],
+  'Severní moře': [[DELFIN, KOSATKA]],
+  'Hebridské moře': [[DELFIN, KOSATKA]],
+  'Irské moře': [[DELFIN]], 'Lamanšský průliv': [[DELFIN]], 'Biskajský záliv': [[DELFIN]],
+  'Norské moře': [[KOSATKA, KEPORKAK]], 'Vestfjord': [[KOSATKA, KEPORKAK]],
+  'Barentsovo moře': [[MEDVED, MROZ, KOSATKA]],
+  'Grónské moře': [[NARVAL, MEDVED, MROZ]], 'Baffinovo moře': [[NARVAL, MEDVED, MROZ]], 'Davisův průliv': [[NARVAL, MROZ, MEDVED]],
+  'Severozápadní průjezd': [[MEDVED, NARVAL]],
+  'Hudsonův záliv': ARKTIDA, 'Hudsonův průliv': ARKTIDA, 'Čukotské moře': ARKTIDA, 'Východosibiřské moře': ARKTIDA,
+  'Karské moře': ARKTIDA, 'moře Laptěvů': ARKTIDA,
+  'Beaufortovo moře': [[MEDVED]], 'Lincolnovo moře': [[MEDVED]],
+  'Beringovo moře': [[VYDRA, MROZ, KEPORKAK, KOSATKA]],
+  'Aljašský záliv': [[KEPORKAK, KOSATKA, VYDRA]],
+  'Sališské moře': [[KOSATKA]],
+  'Záliv Monterey': [[VYDRA, ZRALOK, KEPORKAK, KOSATKA]],
+  'Kalifornský záliv': [[DELFIN, KEPORKAK]],
+  'Mexický záliv': [[DELFIN, KARETA]], 'Campečský záliv': [[DELFIN, KARETA]], 'Karibské moře': [[DELFIN, KARETA]],
+  'Floridský průliv': [[DELFIN, KARETA]], 'Honduraský záliv': [[DELFIN]],
+  'Sargasové moře': [[KARETA, KEPORKAK]],
+  'Mainský záliv': [[KEPORKAK]], 'záliv Fundy': [[KEPORKAK]], 'záliv svatého Vavřince': [[KEPORKAK]], 'Labradorské moře': [[KEPORKAK]],
+  'Guinejský záliv': [[KEPORKAK]],
+  'Mosambický průliv': [[KEPORKAK, KARETA]],
+  'Rudé moře': [[DELFIN]],
+  'Arabské moře': [[KEPORKAK]], 'Ománský záliv': [[KEPORKAK]],
+  'Andamanské moře': KORALY, 'Thajský záliv': KORALY, 'Suluské moře': KORALY, 'Celebeské moře': KORALY, 'Jávské moře': KORALY,
+  'Bandské moře': KORALY, 'Floreské moře': KORALY, 'Molucké moře': KORALY, 'Balijské moře': KORALY, 'Visayské moře': KORALY,
+  'Boholské moře': KORALY, 'Sibuyanské moře': KORALY,
+  'Jihočínské moře': [[KLAUN, DELFIN]],
+  'Filipínské moře': [[KEPORKAK]],
+  'Japonské moře': [[DELFIN]],
+  'Ochotské moře': [[KOSATKA]],
+  'Korálové moře': [[KEPORKAK, KARETA]], 'Velký bariérový útes': [[KARETA, KEPORKAK]],
+  'Tasmanovo moře': [[KEPORKAK, ZRALOK, KOSATKA, DELFIN]],
+  'Bassův průliv': [[ZRALOK]], 'Velký australský záliv': [[ZRALOK]],
+  'Žraločí zátoka': [[KEPORKAK]],
+  'záliv Hojnosti': [[DELFIN, KOSATKA]], 'Cookův průliv': [[KEPORKAK]],
+  'Weddellovo moře': [[TUCNAK, KOSATKA, KEPORKAK]], 'Rossovo moře': ANTARKTIDA, 'Bellingshausenovo moře': ANTARKTIDA,
+  'Amundsenovo moře': ANTARKTIDA, 'Davisovo moře': [[TUCNAK]], 'Prydzův záliv': [[TUCNAK]],
+  'moře Scotia': [[KEPORKAK, KOSATKA]], 'Drakeův průliv': [[KEPORKAK, KOSATKA]], 'Bransfieldův průliv': [[KEPORKAK, KOSATKA]],
+  // pouště
+  'Sahara': SAHARA, 'Libyjská poušť': SAHARA, 'Západní poušť': SAHARA, 'Núbijská poušť': SAHARA,
+  'Velký východní erg': SAHARA, 'Velký západní erg': SAHARA,
+  'Arabská poušť': [[VELBLOUD]], 'Ténéré': [[VELBLOUD]], 'Tassili': [[VELBLOUD]], 'erg Šeš': [[VELBLOUD]], 'erg Igidi': [[VELBLOUD]],
+  'el-Džuf': [[VELBLOUD]], 'Negevská poušť': [[VELBLOUD]], 'Syrská poušť': [[VELBLOUD]], 'Nafúd': [[VELBLOUD]],
+  'Rub al-Chálí': [[VELBLOUD]], 'Wahiba Sands': [[VELBLOUD]], 'Dašt-e Kavír': [[VELBLOUD]], 'Lút': [[VELBLOUD]],
+  'Régistán': [[VELBLOUD]], 'Karakum': [[VELBLOUD]],
+  'Thárská poušť': [[VELBLOUD, 'Páv korunkatý']],
+  'Kyzylkum': [[DVOUHRBY]], 'Taklamakan': [[DVOUHRBY]], 'Ordos': [[DVOUHRBY]],
+  'Gobi': [[DVOUHRBY, 'Kůň Převalského']],
+  'Kalahari': [['Surikata', 'Lev', 'Pakůň žíhaný', 'Pštros dvouprstý', 'Gepard štíhlý', 'Hyena skvrnitá']],
+  'Namibská poušť': [['Surikata', 'Pštros dvouprstý'], ['Welwitschie']],
+  'pánev Etoša': [['Slon africký', 'Žirafa', 'Zebra', 'Lev', 'Pštros dvouprstý', 'Plameňák']],
+  'Sonorská poušť': [['Puma americká'], ['Saguaro']],
+  'Čivavská poušť': [['Puma americká']],
+  'Atacama': [['Lama krotká', 'Kondor andský']],
+  'Salar de Uyuni': [['Plameňák', 'Lama krotká']],
+  'Caatinga': [['Pásovec devítipásý']],
+  'Velká písečná poušť': [[KLOKAN]], 'Gibsonova poušť': [[KLOKAN]], 'Velká Viktoriina poušť': [[KLOKAN]],
+  'Simpsonova poušť': [[KLOKAN]], 'Poušť Strzeleckého': [[KLOKAN]], 'poušť Tanami': [[KLOKAN]],
+};
