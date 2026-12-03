@@ -8,7 +8,7 @@
 // když vypadá jako „Interpret – Název“, ne jako zprávy, pořad, reklama nebo název rádia. Odkazy do Spotify a YouTube
 // pak hledají podle textu. Rádio, které názvy písní neposílá, to po chvíli řekne.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=46cdf8c4';
+import { SLUZBA } from './sluzba.js?v=520b026e';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
 // Šetření dotazů (služba Glóbu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,

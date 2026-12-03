@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=46cdf8c4';
-import { titulek } from './titulky.js?v=46cdf8c4';
-import { SADY2, textKvete } from './sady2.js?v=46cdf8c4';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=46cdf8c4';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=46cdf8c4';
+import { h, ostrejsiNahled } from './dom.js?v=520b026e';
+import { titulek } from './titulky.js?v=520b026e';
+import { SADY2, textKvete } from './sady2.js?v=520b026e';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=520b026e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=520b026e';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -249,7 +249,6 @@ class BodyVrstva {
     }
     this.pridej();
     this.map.setLayoutProperty(this.id, 'visibility', 'visible');
-    this.api.zobrazStav?.(`${this.d.ikona} ${this.d.nazev}: klepni na ikonku na glóbu.`, 4000);
   }
 
   // Rostliny: prostředí, kde rostou (K020), a kdy kvetou (K021) – řádky pod „Údaje“ v kartě.

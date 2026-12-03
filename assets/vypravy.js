@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=46cdf8c4';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=46cdf8c4';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=46cdf8c4';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=520b026e';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=520b026e';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=520b026e';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -1118,9 +1118,9 @@ export class Vypravy {
       pokracovat,
       rodinna,
       // V prosinci (do Tří králů) jsou Vánoce ve světě první.
-      karty(VYPRAVY.filter((v) => !v.plavba).sort((a, b) => (b.id === 'vanoce' && jeAdvent()) - (a.id === 'vanoce' && jeAdvent()))),
+      karty(VYPRAVY.filter((v) => !v.plavba && !this.api.skryta?.(v.id)).sort((a, b) => (b.id === 'vanoce' && jeAdvent()) - (a.id === 'vanoce' && jeAdvent()))),
       h('h3', { class: 'vypravy-nadpis' }, '⛵ Objevné plavby'),
-      karty(VYPRAVY.filter((v) => v.plavba)));
+      karty(VYPRAVY.filter((v) => v.plavba && !this.api.skryta?.(v.id))));
   }
 
   // Obrazovka nezhasne, dokud výprava běží (průvodce čte a glóbus letí) – na tabletu by jinak po chvíli usnula.
@@ -1394,8 +1394,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=46cdf8c4'), import('./denik.js?v=46cdf8c4').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=46cdf8c4').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=520b026e'), import('./denik.js?v=520b026e').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=520b026e').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));

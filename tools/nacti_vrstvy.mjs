@@ -14,6 +14,6 @@ export async function nactiVrstvy() {
     querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: () => ({ style: {} }),
   };
   const imp = (m) => import(pathToFileURL(path.join(KOREN, 'assets', m)).href);
-  const [{ SADY }, { SADY2 }, { OBJEVUJ, NA_GLOBU }] = await Promise.all([imp('body-vrstvy.js'), imp('sady2.js'), imp('objevuj.js')]);
-  return { SADY, SADY2, OBJEVUJ, NA_GLOBU };
+  const [{ SADY }, { SADY2 }, { OBJEVUJ, NA_GLOBU, STARE_POLOZKY, VZHLED }] = await Promise.all([imp('body-vrstvy.js'), imp('sady2.js'), imp('objevuj.js')]);
+  return { SADY, SADY2, OBJEVUJ, NA_GLOBU, STARE_POLOZKY, VZHLED };
 }

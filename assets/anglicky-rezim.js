@@ -51,7 +51,7 @@ export const SLOVNIK = {
   'Kvíz · slepá mapa': 'Quiz · blank map', 'Co si procvičíme?': 'What shall we practise?', 'Svět': 'World', 'Česko': 'Czechia', 'Jak': 'How',
   'Oblast': 'Region', 'Obtížnost': 'Difficulty', 'Otázky': 'Questions', 'Kolik vás hraje?': 'How many players?', 'Jen já': 'Just me',
   'Najdi na mapě': 'Find on the map', 'Poznej': 'Recognise', 'Kde to je?': 'Where is it?', 'Státy': 'Countries', 'Hlavní města ': 'Capital cities',
-  'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Názvy moří a oceánů': 'Names of seas and oceans', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
+  'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Názvy moří a oceánů': 'Names of seas and oceans', 'Názvy krajin a pouští': 'Names of landscapes and deserts', 'Na mapě': 'On the map', 'Zajímavá místa': 'Interesting places', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
   'Paráda!': 'Great!', 'Přesně tak!': 'Exactly!', 'Skvělé!': 'Brilliant!', 'Bezva!': 'Cool!',
   // Vrstvy a nastavení
   'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Co je nového': "What's new",

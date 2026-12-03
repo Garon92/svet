@@ -3011,3 +3011,9 @@ body.list-otevreny .maplibregl-ctrl-bottom-left { visibility: hidden; }
 @media (forced-colors: active) {
   .dok-tlacitko.aktivni, .list-dlazdice:focus-visible, .list-karta:focus-visible { outline: 3px solid Highlight; }
 }
+
+/* Dávka 550 – telefon: hláška nahoře pod hledáním (dole překrývala legendu, panel stroje času a přehrávač rádia).
+   Při otevřeném Listu zůstává nad jeho spodkem (pravidlo výš). */
+@media (max-width: 899px) {
+  body:not(.list-otevreny) .stav { top: var(--pod-hlavickou, 76px); bottom: auto; }
+}

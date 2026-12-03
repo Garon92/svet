@@ -3,9 +3,9 @@
 // dřívější panel Vrstvy, #vrstvy, přenesený do Listu). Hlavička je všude stejná: ← Zpět · název · ✕.
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo.
-import { h } from './dom.js?v=46cdf8c4';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=46cdf8c4';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=46cdf8c4';
+import { h } from './dom.js?v=520b026e';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=520b026e';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=520b026e';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -215,7 +215,7 @@ export function vytvorOvladani(api) {
       const jmeno = vidi(el) && bezEmoji(el.querySelector('strong')?.textContent);
       if (jmeno) vety.push(veta(jmeno, bezEmoji(el.querySelector('small')?.textContent)));
     }
-    for (const el of vrstvyEl.querySelectorAll('p.poznamka, button, .prepinac input[type="checkbox"]')) {
+    for (const el of vrstvyEl.querySelectorAll('h3.vrstvy-podnadpis, p.poznamka, button, .prepinac input[type="checkbox"]')) {
       if (!vidi(el) || el.closest('.vrstvy-hlava')) continue;
       if (el.matches('input')) {
         const jmeno = bezEmoji(el.closest('.prepinac').querySelector('.prepinac-text')?.firstChild?.textContent);

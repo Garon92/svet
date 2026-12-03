@@ -13,7 +13,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a stažení; Hraj: Dnes, Kvízy, Hry, Spolu, Výpravy, Škola; Moje: Pas a sbírky, Můj deník, Můj plán, Nastavení a pomoc).
   V Objevuj je i **🗺️ Na glóbu** – přepínače vrstev po skupinách (Živě, Příroda, Zvířata a rostliny, Lidé a stavby,
   Česko, Barvy na mapě, Fotky z okolí, Moje na mapě, Vzhled mapy) se štítky zapnutých vrstev (klepnutím se vrstva
-  vypne). Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
+  vypne). V Přírodě a Česku je nahoře **🗺️ Na mapě** (názvy, čáry a plochy) a pod tím **📍 Zajímavá místa** s kartou;
+  na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
   a otevřená karta místa ho zavře taky. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
   👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
   lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
@@ -59,7 +60,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a **Co dál?** nabídne kvíz, lekci a skládačku jeho světadílu.
 - **Živá Země:** stín noci podle toho, kde právě svítí Slunce, časová pásma s aktuálním časem, zemětřesení za posledních
   7 dní (USGS) a poloha Mezinárodní vesmírné stanice ISS i s dráhou (dá se sledovat). Co znamenají barvy a kroužky
-  zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout).
+  zapnutých vrstev, vysvětlí **legenda vlevo dole** (křížkem jde vrstva vypnout; na telefonu je ze začátku sbalená
+  na jeden řádek a krátké hlášky jsou tam nahoře pod hledáním, ať nic nepřekrývají).
 - **🌬️ Vítr teď, 🌧️ srážkový radar a ✈️ letový provoz:** tisíce čárek letí po větru nad celou Zemí (Open-Meteo, obnova
   po hodině), radar ukáže, kde právě prší nebo sněží, a jde přehrát poslední hodina (RainViewer). Zblízka jsou na mapě
   **skutečná letadla, která právě letí** (adsb.fi přes službu Glóbu, barva podle výšky) a karta letadla ukáže typ, výšku,
@@ -415,7 +417,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   se čeká 30 s, pak déle –, volba „nepouštět odkazy ven“ (Wikipedie, Mapy.cz, weby rádií se neotevřou), vypnutí věcí z internetu –
   rádia, fotky, Wikipedie, starty raket, hra na dvou iPadech), **⏸️ připomenutí přestávky** po 20–60 minutách
   (s nápadem na protažení), **🙈 skrytí témat** (zemětřesení a katastrofy, strašidelné pověsti, ohrožená zvířata,
-  války a dobývání), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
+  války a dobývání – skryté téma nenabídne ani hledání, Výpravy a Škola), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
   a **📅 týdenní přehled** (minuty na glóbu, otázky a úspěšnost, nové státy, lekce).
 - **🔒 Soukromí** (v nápovědě a u rodičů): co si glóbus pamatuje, kolik to zabírá, smazání po částech i všeho a seznam
   služeb, ke kterým se připojuje. **🐞 Nahlásit chybu** zkopíruje technické údaje (verze, prohlížeč, obrazovka,
@@ -442,7 +444,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   fraxen/tectonicplates), červeně podsouvání (sopky a zemětřesení),
   české názvy 15 hlavních desek; klepnutí vysvětlí, jak desky fungují. Data `tools/build_desky.py` → `data/desky.json`
   (načte se až se zapnutím vrstvy).
-- **💧 Vodopády** (🚀 Objevuj → Na glóbu → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
+- **💦 Vodopády** (🚀 Objevuj → Na glóbu → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
   po Pančavský vodopád (148 m, nejvyšší v Česku); karta ukáže výšku porovnanou s Petřínskou rozhlednou, kde vodopád je,
   zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0).
 - **🏅 Olympijské hry** (🚀 Objevuj → Na glóbu → Lidé a stavby): 45 měst, kde byly (nebo budou) letní a zimní hry –
@@ -1005,7 +1007,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   a `tools/kontrola_emoji.py`, že web nepoužívá emoji z Unicode 15 a novější (starší iPady by je neukázaly).
 - Při každém nasazení `tools/kontrola_vrstev.mjs` projde bodové vrstvy: platné souřadnice, žádné dvě ikony na stejném
   místě, bod leží ve státě z podtitulku karty, texty karet mají nejvýš 400 znaků (ať je dítě dočte) a nemají časté
-  překlepy, a každá vrstva má přepínač v Na glóbu, legendu a ikonu.
+  překlepy, a každá vrstva má přepínač v Na glóbu, legendu a ikonu (test v prohlížeči hlídá, že se na stránce
+  Na glóbu žádné jméno ani ikonka neopakuje).
 - `tools/verze.py` (i při nasazení) hlídá, že importy vlastních modulů mají `?v=…`, že každý modul a datový soubor,
   který kód načítá, je v seznamu pro stažení do zařízení, a že se bodové vrstvy, listy k tisku a kvízy z vrstev
   nenačítají hned při startu. Zároveň spustí `tools/prehled.mjs`, který přepíše přehled vrstev a velikosti dat níž.

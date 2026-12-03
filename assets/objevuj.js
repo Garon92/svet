@@ -1,7 +1,7 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=46cdf8c4';
-import { KAMERY, SLUZBA } from './sluzba.js?v=46cdf8c4';
+import { h } from './dom.js?v=520b026e';
+import { KAMERY, SLUZBA } from './sluzba.js?v=520b026e';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -12,12 +12,14 @@ export const DOMOVY = [
 ];
 
 // Na glóbu: přepínače vrstev po skupinách (id vrstev z VRSTVY v app.js). Přepínač = ukázat/schovat na glóbu.
+// mapa = co je nakreslené přímo v mapě (názvy, čáry, plochy) – stránka je má nahoře pod „Na mapě“, zbytek jsou
+// „Zajímavá místa“ s ikonkou a kartou.
 export const NA_GLOBU = [
   { id: 'zive', ikona: '📡', nazev: 'Živě', vrstvy: ['kamery', 'letadla', 'zemetreseni', 'iss', 'zare', 'pocasi', 'vitr', 'radar', 'snih', 'pasma', 'radia'] },
-  { id: 'priroda', ikona: '🏞️', nazev: 'Příroda', vrstvy: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'sopky', 'udalosti', 'desky', 'vodopady', 'koruna', 'pouste', 'jezeraSveta', 'jeskyne', 'kanony', 'ledovce', 'velkeOstrovy', 'moreOceany', 'divyPrirody', 'gejziry', 'solnaJezera', 'lesy', 'proudy', 'parky', 'rekordy', 'meteority', 'barevnaMista'] },
+  { id: 'priroda', ikona: '🏞️', nazev: 'Příroda', mapa: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy'], vrstvy: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy', 'sopky', 'udalosti', 'gejziry', 'koruna', 'ledovce', 'jeskyne', 'kanony', 'vodopady', 'jezeraSveta', 'solnaJezera', 'moreOceany', 'velkeOstrovy', 'pouste', 'lesy', 'parky', 'divyPrirody', 'barevnaMista', 'rekordy', 'meteority'] },
   { id: 'zvirata', ikona: '🦁', nazev: 'Zvířata a rostliny', vrstvy: ['zvirata', 'migrace', 'ohrozena', 'rekordniZvirata', 'ostrovyZvirat', 'rostliny', 'snidane'] },
   { id: 'lide', ikona: '🏛️', nazev: 'Lidé a stavby', vrstvy: ['unesco', 'jidla', 'olympiady', 'slavneStavby', 'stavby', 'mosty', 'majaky', 'orloje', 'trojmezi', 'letiste', 'kosmodromy', 'observatore', 'stanice', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'pravekLide', 'knihy', 'sporty', 'hracky', 'nastroje', 'povesti', 'vynalezy', 'jazykoveRodiny'] },
-  { id: 'cesko', ikona: '🇨🇿', nazev: 'Česko', vrstvy: ['kraje', 'hrady', 'chranene', 'umori', 'okresy', 'zeme', 'zeleznice', 'cyklostezky', 'osobnosti', 'panovnici', 'zoo', 'vylety', 'rozhledny', 'prehradyCesko', 'zvirataCesko', 'rostlinyCesko', 'muzeaDeti', 'zemedelstvi', 'dobroty', 'lazne', 'technika', 'vyroba', 'stromy', 'velkamesta', 'mestaKruhy'] },
+  { id: 'cesko', ikona: '🇨🇿', nazev: 'Česko', mapa: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy'], vrstvy: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy', 'hrady', 'zoo', 'vylety', 'rozhledny', 'prehradyCesko', 'lazne', 'technika', 'muzeaDeti', 'velkamesta', 'osobnosti', 'panovnici', 'zvirataCesko', 'rostlinyCesko', 'stromy', 'zemedelstvi', 'dobroty', 'vyroba'] },
   { id: 'barvy', ikona: '🎨', nazev: 'Barvy na mapě', vrstvy: ['svetadily', 'biomy', 'pasy', 'vyska'] },
   { id: 'fotky', ikona: '📷', nazev: 'Fotky z okolí', vrstvy: ['commons', 'wiki', 'inat'] },
   { id: 'moje', ikona: '🛂', nazev: 'Moje na mapě', vrstvy: ['denik', 'objevene', 'navstivene', 'znalosti'] },
@@ -433,9 +435,9 @@ export const STARE_POLOZKY = [
   ['🛰️', 'Vesmírná stanice ISS', 'Kde právě letí – živě.', 'iss'],
   ['🗣️', 'Jazykové rodiny', 'Které jazyky jsou příbuzné – barevně na mapě.', 'jazykoveRodiny'],
   ['🦇', 'Jeskyně světa', 'Svítící červíci, obří krystaly, pravěké malby a nejhlubší jeskyně.', 'jeskyne'],
-  ['💧', 'Jezera světa', 'Největší a nejhlubší – i růžové jezero, jezero pod ledem a Loch Ness.', 'jezera'],
-  ['🍽️', 'Jídla světa', 'Co se kde jí – od pizzy po momo.', 'jidla'],
-  ['🏜️', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],
+  ['🦢', 'Jezera světa', 'Největší a nejhlubší – i růžové jezero, jezero pod ledem a Loch Ness.', 'jezera'],
+  ['🍲', 'Jídla světa', 'Co se kde jí – od pizzy po momo.', 'jidla'],
+  ['🪨', 'Kaňony a soutěsky', 'Grand Canyon, nejhlubší kaňon v Tibetu a lodičky v Českém Švýcarsku.', 'kanony'],
   ['📚', 'Místa ze slavných knih', 'Kde žije Heidi, Pipi nebo Mumínci, kde přistál pilot z Malého prince a kde bydlel Rumcajs.', 'knihy'],
   ['👑', 'Koruna Země', 'Nejvyšší hory všech světadílů.', 'koruna'],
   ['🚀', 'Kosmodromy', 'Odkud startují rakety do vesmíru.', 'kosmodromy'],
@@ -451,7 +453,7 @@ export const STARE_POLOZKY = [
   ['🛶', 'Města na vodě', 'Benátky, Amsterdam, africké Ganvié nebo plovoucí ostrovy na jezeře Titicaca.', 'mestaNaVode'],
   ['☄️', 'Meteority a krátery', 'Kde na Zemi dopadly kameny z vesmíru.', 'meteority'],
   ['🐾', 'Stěhování zvířat', 'Velryby, rybáci, čápi a pakoně na svých dlouhých cestách.', 'migrace'],
-  ['🌊', 'Moře a oceány', 'Jak jsou velké a hluboké – a které moře nemá pobřeží.', 'moreOceany'],
+  ['🐚', 'Moře a oceány', 'Jak jsou velké a hluboké – a které moře nemá pobřeží.', 'moreOceany'],
   ['🌉', 'Mosty a tunely', 'Golden Gate, Eurotunel, nejdelší most světa.', 'mosty'],
   ['🔬', 'Muzea a vědecká centra pro děti', 'Techmania, VIDA!, iQLANDIA, letadla v Kbelích – kam o víkendu za pokusy?', 'muzeaDeti'],
   ['🎵', 'Hudební nástroje světa', 'Didgeridoo, sitár, djembe… klepni a poslouchej.', 'nastroje'],
@@ -463,26 +465,26 @@ export const STARE_POLOZKY = [
   ['🏅', 'Olympijské hry', 'Kde se konaly letní a zimní hry – a kde slavili Češi (Zátopek, Nagano…).', 'olympiady'],
   ['🕰️', 'Orloje a slavné hodiny', 'Pražský orloj, brněnský orloj s kuličkou, Big Ben a největší ciferník světa.', 'orloje'],
   ['⭐', 'Slavní Češi', 'Kde se narodil Smetana, Zátopek nebo Wichterle – a čím jsou slavní?', 'osobnosti'],
-  ['🏝️', 'Ostrovy zvláštních zvířat', 'Galapágy, Madagaskar, Komodo nebo Mauricius, kde žil dodo.', 'ostrovyZvirat'],
+  ['🦎', 'Ostrovy zvláštních zvířat', 'Galapágy, Madagaskar, Komodo nebo Mauricius, kde žil dodo.', 'ostrovyZvirat'],
   ['🤴', 'Panovníci Česka', 'Svatý Václav, Karel IV., Marie Terezie i první prezident – kde žili a co po nich zůstalo?', 'panovnici'],
-  ['🏞️', 'Národní parky', 'Yellowstone, Galapágy, Krkonoše a Šumava.', 'parky'],
+  ['🏕️', 'Národní parky', 'Yellowstone, Galapágy, Krkonoše a Šumava.', 'parky'],
   ['⛅', 'Počasí teď', 'Teplota a počasí v hlavních městech světa.', 'pocasi'],
-  ['🏜️', 'Pouště světa', 'Sahara, Atacama, Gobi – i ledová poušť.', 'pouste'],
+  ['🐪', 'Pouště světa', 'Sahara, Atacama, Gobi – i ledová poušť.', 'pouste'],
   ['🐉', 'Pověsti a báje', 'Blaník, Golem, Krakonoš, Théseus a Mínotauros, trojský kůň…', 'povesti'],
   ['🦴', 'Naleziště pravěkých lidí', 'Lucy, stopy v Laetoli, Neandertal, hobit z Floresu i naše Dolní Věstonice.', 'pravekLide'],
   ['🏞️', 'Přehrady a rybníky Česka', 'Lipno, Orlík, hráz jako hrad i rybník Karla IV.', 'prehradyCesko'],
-  ['🌊', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],
+  ['🌀', 'Mořské proudy', 'Golfský proud a další „řeky v oceánu“.', 'proudy'],
   ['🌧️', 'Srážkový radar', 'Kde právě prší nebo sněží.', 'radar'],
-  ['🏆', 'Rekordní zvířata', 'Nejrychlejší, největší, nejmenší i nejstarší zvířata světa – a kde žijí.', 'rekordniZvirata'],
+  ['🐆', 'Rekordní zvířata', 'Nejrychlejší, největší, nejmenší i nejstarší zvířata světa – a kde žijí.', 'rekordniZvirata'],
   ['🌱', 'Rostliny světa', 'Baobab, nejvyšší strom, největší květ i obří leknín – kde rostou?', 'rostliny'],
   ['🌷', 'Vzácné rostliny Česka', 'Koniklec, kandík psí zub nebo masožravá rosnatka – kde u nás rostou a proč se nesmí trhat?', 'rostlinyCesko'],
   ['🗼', 'Rozhledny Česka', '100 rozhleden – jak jsou vysoké, kdy je postavili a jak vypadají.', 'rozhledny'],
-  ['🏛️', 'Slavné stavby světa', 'Eiffelova věž, Koloseum, pyramidy, Tádž Mahal – kdy je postavili?', 'slavneStavby'],
+  ['🗽', 'Slavné stavby světa', 'Eiffelova věž, Koloseum, pyramidy, Tádž Mahal – kdy je postavili?', 'slavneStavby'],
   ['🥣', 'Odkud je moje snídaně?', 'Kakao z Afriky, káva z Brazílie, banány z Ekvádoru, vanilka z Madagaskaru – kde to roste?', 'snidane'],
   ['❄️', 'Kde leží sníh', 'Družice ukáže, kde na Zemi leží sníh – v zimě i v půlce Evropy.', 'snih'],
   ['🧂', 'Solná jezera a pláně', 'Obří solné zrcadlo v Bolívii, Mrtvé moře, ve kterém se nedá potopit, a růžové jezero.', 'solnaJezera'],
   ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
-  ['🏅', 'Odkud jsou sporty', 'Kde vznikl fotbal, lední hokej, basketbal, judo nebo nohejbal?', 'sporty'],
+  ['⚽', 'Odkud jsou sporty', 'Kde vznikl fotbal, lední hokej, basketbal, judo nebo nohejbal?', 'sporty'],
   ['🧊', 'Polární stanice', 'Kde v Antarktidě bádají vědci – i čeští na Mendelově stanici.', 'stanice'],
   ['🏛️', 'Dávné civilizace', 'Egypťané, Chetité, Mayové nebo Inkové – kde žili a co vymysleli?', 'starovek'],
   ['🏙️', 'Nejvyšší stavby světa', 'Burdž Chalífa, Eiffelovka… a kolikrát jsou vyšší než Petřín.', 'stavby'],
@@ -491,11 +493,11 @@ export const STARE_POLOZKY = [
   ['🔺', 'Trojmezí – kde se potkávají tři státy', 'Čtyři trojmezí Česka, žlutý kužel za polárním kruhem a hora tří států.', 'trojmezi'],
   ['💥', 'Slavné sopky a zemětřesení', 'Vesuv, Krakatoa, Tambora… co se kde stalo.', 'udalosti'],
   ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
-  ['🏛️', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],
+  ['🗿', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],
   ['🏙️', 'Památky velkých měst', 'Pražský hrad, orloj, Špilberk s brněnským drakem, ostravská radnice i plzeňská katedrála.', 'velkamesta'],
-  ['🏝️', 'Největší ostrovy světa', 'Grónsko, Borneo, Madagaskar… a ostrov jako matrjoška.', 'velkeOstrovy'],
+  ['🏖️', 'Největší ostrovy světa', 'Grónsko, Borneo, Madagaskar… a ostrov jako matrjoška.', 'velkeOstrovy'],
   ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
-  ['💧', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
+  ['💦', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],
   ['🔦', 'Jeskyně a rozhledny Česka', 'Macocha, Ještěd, Petřín, Adršpach, Pravčická brána… tipy na výlety.', 'vylety'],
   ['💡', 'Vynálezy', 'Kde lidé vymysleli kolo, papír, žárovku – a kontaktní čočky.', 'vynalezy'],
   ['🏭', 'Co se vyrábí v Česku', 'Auta Škoda, Tatry, žluté tužky, klavíry Petrof, klobouky i LEGO z Kladna – co se kde dělá?', 'vyroba'],
@@ -507,7 +509,7 @@ export const STARE_POLOZKY = [
   ['🌋', 'Zemětřesení', 'Kde se Země třásla za posledních 7 dní.', 'zemetreseni'],
   ['🧠', 'Co už umím', 'Státy se obarví podle kvízů: zeleně umím, žlutě se učím, červeně si pletu.', 'znalosti'],
   ['🦁', 'ZOO v Česku', '19 zoologických zahrad – zajímavost, web a cesta na výlet.', 'zoo'],
-  ['🦁', 'Zvířata světa', 'Kde žije lev, klokan, ptakopysk nebo narval – 80 zvířat na mapě.', 'zvirata'],
+  ['🦒', 'Zvířata světa', 'Kde žije lev, klokan, ptakopysk nebo narval – 80 zvířat na mapě.', 'zvirata'],
   ['🦊', 'Zvířata Česka', 'Rys, vlk, bobr, čáp, losos i nejbarevnější pták – kde je potkáš?', 'zvirataCesko'],
   ['🎲', 'Hry', 'Pexeso, kvarteto států a skládačka.', 'hry'],
   ['⚽', 'Mapa mistrů světa ve fotbale', 'Kdo vyhrál mistrovství světa a kolikrát? Brazílie pětkrát, Španělsko naposledy v roce 2026.', 'temaFotbal'],

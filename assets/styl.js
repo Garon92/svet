@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=46cdf8c4';
+export const VERZE_DAT = '?v=520b026e';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 10.9, "data": 12.8, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -649,8 +649,9 @@ export function vytvorStyl() {
     },
     {
       id: 'zajimavosti', type: 'symbol', source: 'priroda', minzoom: 2,
-      filter: ['match', ['get', 'vrstva'], ['vodopad', 'pol', 'proluka'], true, false], layout: {
-        ...vis(false), 'icon-image': ['match', ['get', 'vrstva'], 'vodopad', 'ikona-vodopad', 'pol', 'ikona-pol', 'ikona-proluka'],
+      // Póly a proláklina (vodopády jsou ve vlastní vrstvě Vodopády).
+      filter: ['match', ['get', 'vrstva'], ['pol', 'proluka'], true, false], layout: {
+        ...vis(false), 'icon-image': ['match', ['get', 'vrstva'], 'pol', 'ikona-pol', 'ikona-proluka'],
         'icon-size': 0.5, 'text-field': ['case', ['has', 'vyska'], ['concat', ['get', 'name'], '\n', ['to-string', ['get', 'vyska']], ' m'], ['get', 'name']],
         'text-font': PISMO, 'text-size': 11.5, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9,
       }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.3 },

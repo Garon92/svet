@@ -1,8 +1,8 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=46cdf8c4';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=46cdf8c4';
-import { TREK, registrujTrek } from './dlazdice.js?v=46cdf8c4';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=520b026e';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=520b026e';
+import { TREK, registrujTrek } from './dlazdice.js?v=520b026e';
 
 // Slunce dnes (I061): nejnovější snímky sondy SDO (NASA, volné dílo) – obnovují se zhruba každou čtvrthodinu.
 // Načtou se až po rozbalení (šetří data); bez internetu jen věta.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Kontrola bodových vrstev (dávka 541): platné souřadnice (K291), dvě ikony na stejném místě (K266), stát z podtitulku
-// karty (K267), délka textů karet pro čtení dětmi (K268), časté překlepy (K269) a ke každé vrstvě dlaždice v Objevuj,
-// legenda a ikona v seznamu vrstev (K272). Jen čte soubory, nic nestahuje.
+// karty (K267), délka textů karet pro čtení dětmi (K268), časté překlepy (K269), ke každé vrstvě dlaždice v Objevuj,
+// legenda a ikona v seznamu vrstev (K272) a jedna věc = jedna ikonka (dávka 550). Jen čte soubory, nic nestahuje.
 // Spuštění z kořene repozitáře: node tools/kontrola_vrstev.mjs   (chyby → návratový kód 1)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,7 @@ import { nactiVrstvy } from './nacti_vrstvy.mjs';
 
 const KOREN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cti = (soubor) => fs.readFileSync(path.join(KOREN, soubor), 'utf8');
-const { SADY, SADY2, OBJEVUJ, NA_GLOBU } = await nactiVrstvy();
+const { SADY, SADY2, OBJEVUJ, NA_GLOBU, STARE_POLOZKY, VZHLED } = await nactiVrstvy();
 const VSECHNY = { ...SADY, ...SADY2 };
 
 const chyby = [];
@@ -122,6 +122,24 @@ for (const sada of Object.keys(VSECHNY)) {
   if (!new RegExp(`\\b${id}: '`).test(ikony)) chybi.push('ikona');
   if (!dlazdice.has(sada) && !dlazdice.has(id)) chybi.push('dlaždice nebo přepínač Na glóbu');
   if (chybi.length) chyba(`vrstva ${sada}: chybí ${chybi.join(', ')}`);
+}
+
+// ---------------------------------------------------------------- jedna věc = jedna ikonka (dávka 550)
+// Na stránce Na glóbu (i ve Vzhledu mapy) se žádná ikonka neopakuje a dlaždice, která zapíná vrstvu (i stará z doby
+// před Listem v Oblíbených), má stejnou ikonku jako přepínač – legenda a štítek ji berou z IKONY_VRSTEV taky.
+const IKONY = Function(`return (${ikony.slice(ikony.indexOf('{'))}})`)();
+const AKTIVNI = Function(`return (${/const AKTIVNI_VRSTVA = (\{[^}]*\})/.exec(app)[1]})`)();
+for (const g of [...NA_GLOBU, { nazev: 'Vzhled mapy', vrstvy: VZHLED }]) {
+  const ik = g.vrstvy.map((id) => IKONY[id]).filter(Boolean);
+  const dvakrat = [...new Set(ik.filter((x, i) => ik.indexOf(x) !== i))];
+  if (dvakrat.length) chyba(`Na glóbu → ${g.nazev}: ikonka ${dvakrat.join(' ')} je na stránce víckrát`);
+}
+for (const [ikona, nazev, , klic] of [...OBJEVUJ.flatMap((s) => s.polozky), ...STARE_POLOZKY]) {
+  const id = AKTIVNI[klic] || klic;
+  if (IKONY[id] && IKONY[id] !== ikona) chyba(`dlaždice ${nazev}: ikonka ${ikona}, vrstva ${id} má v přepínači a legendě ${IKONY[id]}`);
+}
+for (const [, id, ikona] of blok('const VRSTVA_REKORDU = {', '\n};').matchAll(/['"\w-]+: \[['"](\w+)['"], ['"](\S+) /g)) {
+  if (IKONY[id] && IKONY[id] !== ikona) chyba(`VRSTVA_REKORDU: tlačítko vrstvy ${id} má ${ikona}, přepínač ${IKONY[id]}`);
 }
 
 const bodu = Object.values(VSECHNY).reduce((a, d) => a + (d.body || []).length, 0);

@@ -2,11 +2,11 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=46cdf8c4';
-import { mluv, sHlasem } from './hlas.js?v=46cdf8c4';
-import { oslava, zvuk } from './efekty.js?v=46cdf8c4';
-import { otazkyDuelu } from './duel.js?v=46cdf8c4';
-import { Spojeni } from './spojeni.js?v=46cdf8c4';
+import { h } from './dom.js?v=520b026e';
+import { mluv, sHlasem } from './hlas.js?v=520b026e';
+import { oslava, zvuk } from './efekty.js?v=520b026e';
+import { otazkyDuelu } from './duel.js?v=520b026e';
+import { Spojeni } from './spojeni.js?v=520b026e';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -123,7 +123,7 @@ class DvaIpady {
     const qr = h('button', { type: 'button', class: 'dva-qr', 'aria-label': 'QR kód s odkazem na hru – klepni pro zvětšení', 'aria-pressed': 'false', onclick: () => {
       qr.setAttribute('aria-pressed', String(qr.classList.toggle('dva-qr-velky')));
     } });
-    import('./denik.js?v=46cdf8c4').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    import('./denik.js?v=520b026e').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
     this.odkaz = odkaz;
     this.vykresli(h('p', {}, 'Na druhém tabletu otevři Objevuj → Souboj o mapu na dvou iPadech → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),
@@ -264,7 +264,8 @@ class DvaIpady {
       this.zpravaEl);
     if (this.ja === 0) {
       clearTimeout(this.limit);
-      this.limit = setTimeout(() => this.vyhodnot(), LIMIT_ODPOVEDI);
+      // limitOdpovedi: test na pomalém stroji si čas na odpověď prodlouží (jinak platí 20 s).
+      this.limit = setTimeout(() => this.vyhodnot(), this.limitOdpovedi || LIMIT_ODPOVEDI);
     }
   }
 

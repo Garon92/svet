@@ -1138,8 +1138,9 @@ const ticho = (k) => k.addInitScript(() => {
       sel.value = v;
       sel.dispatchEvent(new Event('change'));
     }, hodnota);
+    // Na GitHubu (bez grafické karty) se tematická mapa občas přebarvuje přes půl minuty – proto 60 s.
     await tema('hustota');
-    await page.waitForFunction(() => !!window.globus.map.getFeatureState({ source: 'staty', id: 'CZE' }).tema, null, { timeout: 30_000, polling: 250 });
+    await page.waitForFunction(() => !!window.globus.map.getFeatureState({ source: 'staty', id: 'CZE' }).tema, null, { timeout: 60_000, polling: 250 });
     // S tematickou mapou se samy zapnou vlajky v názvech států a barvy v legendě jdou rozbalit na vlajky a státy.
     const vlajkyVNazvech = () => page.evaluate(() => JSON.stringify(window.globus.map.getLayoutProperty('staty-popisky-1', 'text-field')).includes('vlajka-'));
     ocekavej(await vlajkyVNazvech(), 'tematická mapa: vlajky u názvů států');
@@ -1151,13 +1152,13 @@ const ticho = (k) => k.addInitScript(() => {
     });
     ocekavej(legenda.tridy >= 5 && legenda.statu > 0 && legenda.vlajky === legenda.statu && legenda.prepinac, `tematická mapa: legenda s vlajkami států (${JSON.stringify(legenda)})`);
     await tema('jizda');
-    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'GBR' }).tema === '#e4572e', null, { timeout: 30_000 });
+    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'GBR' }).tema === '#e4572e', null, { timeout: 60_000, polling: 250 });
     // Podnebí: v lednu je Helsinky pod nulou a Káhira v teple, v Káhiře skoro neprší.
     await tema('teplota1');
     await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'FIN' }).tema === '#6f91f2'
-      && window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f6d8a8', null, { timeout: 30_000, polling: 250 });
+      && window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f6d8a8', null, { timeout: 60_000, polling: 250 });
     await tema('srazky');
-    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f2deb0', null, { timeout: 30_000, polling: 250 });
+    await page.waitForFunction(() => window.globus.map.getFeatureState({ source: 'staty', id: 'EGY' }).tema === '#f2deb0', null, { timeout: 60_000, polling: 250 });
     // Karta státu ukáže, kam stát na zapnuté tematické mapě patří.
     await page.evaluate(() => window.globus.ukazStat('EGY'));
     await page.waitForFunction(() => /Srážky za rok/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
@@ -2598,6 +2599,102 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { document.getElementById('vrstva-pasy').click(); document.getElementById('hledat').blur(); });
     }
 
+    krok('ovládání 3: Na glóbu – na stránce každé jméno a ikonka jednou, Na mapě a Zajímavá místa, vodopády jednou, legenda s ikonkou přepínače, telefon');
+    {
+      // Na každé stránce Na glóbu má každý přepínač jiné jméno i jinou ikonku (dřív dvakrát „Moře a oceány“, 🌊 a 💧 třikrát).
+      const naGlobu = await page.evaluate(() => {
+        const dvakrat = (xs) => xs.filter((x, i) => xs.indexOf(x) !== i);
+        const r = { dvakrat: [], stranek: 0 };
+        for (const sek of document.querySelectorAll('#skupiny > section[data-skupina]')) {
+          const radky = [...sek.querySelectorAll('.prepinac, .vrstva-rezim')];
+          if (!radky.length) continue;
+          r.stranek += 1;
+          const jmena = radky.map((x) => (x.querySelector('.prepinac-text')?.firstChild?.textContent || x.textContent).replace(/ →$/, '').trim());
+          const ikony = radky.map((x) => x.querySelector('.vrstva-ikona')?.textContent || '');
+          for (const x of [...dvakrat(jmena), ...dvakrat(ikony)]) r.dvakrat.push(`${sek.dataset.skupina}: ${x}`);
+        }
+        // Příroda a Česko: nahoře „Na mapě“ (názvy, čáry, plochy), pod tím „Zajímavá místa“ s kartou.
+        const o = window.globus.ovladani;
+        for (const id of ['priroda', 'cesko']) {
+          o.otevri(`vrstvy:${id}`, { fokus: false });
+          const sek = document.querySelector(`#skupiny > section[data-skupina="${id}"]`);
+          r[id] = [...sek.querySelectorAll('h3.vrstvy-podnadpis, input[id^="vrstva-"]')].map((e) => (e.matches('h3') ? `|${e.textContent}` : e.id.slice(7))).join(' ');
+          r[`${id}Vidim`] = [...sek.querySelectorAll('h3.vrstvy-podnadpis')].every((x) => x.getBoundingClientRect().height > 0);
+        }
+        o.zavri();
+        return r;
+      });
+      ocekavej(naGlobu.stranek >= 10 && !naGlobu.dvakrat.length, `Na glóbu: na stránce každé jméno a ikonka jednou (${naGlobu.stranek} stránek, dvakrát: ${naGlobu.dvakrat.join(', ')})`);
+      ocekavej(/^\|🗺️ Na mapě more reky jezera pohori krajiny ostrovy desky proudy \|📍 Zajímavá místa sopky /.test(naGlobu.priroda) && naGlobu.prirodaVidim
+        && /^\|🗺️ Na mapě kraje .* \|📍 Zajímavá místa hrady /.test(naGlobu.cesko) && naGlobu.ceskoVidim, `Na mapě a Zajímavá místa (${naGlobu.priroda} ‖ ${naGlobu.cesko})`);
+
+      // Vodopády jen ve vrstvě Vodopády: vodopád z hledání zapne ji (dřív „Pouště, nížiny, vodopády“, kde byly
+      // čtyři z nich podruhé). Legenda má stejnou ikonku jako přepínač.
+      await page.fill('#hledat', 'Viktoriiny vodopády');
+      await page.waitForFunction(() => window.globus.hledani?.radky?.some((x) => x.e?.druh === 'vodopad'), null, { timeout: 30_000 })
+        .catch(async () => { throw new Error(`vodopád v hledání chybí: ${await page.textContent('#vysledky')}`); });
+      await page.evaluate(() => { const hl = window.globus.hledani; hl.vyber(hl.radky.findIndex((x) => x.e?.druh === 'vodopad')); });
+      await cekejNa(page, 'vodopád z hledání zapne vrstvu Vodopády', () => document.getElementById('vrstva-vodopady').checked, null, 15_000);
+      await page.waitForFunction(() => [...document.querySelectorAll('#legenda-mapy .legenda-mapy-hlava strong')].some((s) => /Vodopády/.test(s.textContent)), null, { timeout: 15_000 }).catch(() => {});
+      // Karta je stejná jako po klepnutí na vodopád ve vrstvě (výška, kde, zajímavost), ne obecná karta popisku.
+      await page.waitForFunction(() => /Viktoriiny vodopády/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 15_000 }).catch(() => {});
+      const vodopad = await page.evaluate(() => ({
+        karta: document.querySelector('#info:not([hidden]) h2')?.firstChild?.textContent,
+        fakta: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '',
+        krajiny: document.getElementById('vrstva-krajiny').checked,
+        filtr: JSON.stringify(window.globus.map.getFilter('zajimavosti')),
+        ikona: document.getElementById('vrstva-vodopady').closest('.prepinac').querySelector('.vrstva-ikona').textContent,
+        legenda: [...document.querySelectorAll('#legenda-mapy .legenda-mapy-hlava strong')].map((s) => s.textContent),
+        nazevKrajin: document.querySelector('#vrstva-krajiny').closest('.prepinac').querySelector('.prepinac-text').firstChild.textContent,
+      }));
+      await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.getElementById('hledat').blur(); });
+      ocekavej(!vodopad.krajiny && !/vodopad/.test(vodopad.filtr) && vodopad.legenda.includes(`${vodopad.ikona} Vodopády`) && vodopad.nazevKrajin === 'Názvy krajin a pouští'
+        && vodopad.karta === `${vodopad.ikona} Viktoriiny vodopády` && /Výška\s*108\s*m/.test(vodopad.fakta) && /Zambie a Zimbabwe/.test(vodopad.fakta),
+        `vodopády jednou a legenda s ikonkou přepínače (${JSON.stringify(vodopad)})`);
+
+      // Skrytá témata (Pro rodiče): hledání nenabídne místo ze skryté vrstvy, mapu minulosti, lekci ani výpravu, které
+      // by je ukázaly (dřív šlo přes hledání zapnout třeba Ohrožená zvířata nebo Mapy minulosti).
+      const hledejDruhy = (q) => page.evaluate(async (q) => {
+        const hl = window.globus.hledani;
+        hl.input.value = q;
+        await hl.hledej();
+        return hl.radky.map((x) => x.e?.druh).filter(Boolean);
+      }, q);
+      const dotazy = [['Tygr ussurijský', 'bod'], ['Římská říše', 'era'], ['Jak se měnila mapa Evropy', 'lekce'], ['Sopky a zemětřesení', 'vyprava']];
+      const predtim = [];
+      for (const [q, druh] of dotazy) predtim.push((await hledejDruhy(q)).includes(druh));
+      await page.evaluate(() => localStorage.setItem('globus-skryt', JSON.stringify({ ohrozena: true, valky: true, katastrofy: true })));
+      const potom = [];
+      for (const [q, druh] of dotazy) potom.push((await hledejDruhy(q)).includes(druh));
+      await page.evaluate(() => { localStorage.removeItem('globus-skryt'); const hl = window.globus.hledani; hl.input.value = ''; hl.zavri(); });
+      ocekavej(predtim.every(Boolean) && !potom.some(Boolean), `skrytá témata hledání nenabídne (${JSON.stringify({ predtim, potom })})`);
+
+      // Telefon: legenda je ze začátku sbalená (nezabere čtvrtinu mapy), hláška je nahoře pod hledáním (dole by
+      // překryla legendu a panel stroje času); legenda jde rozbalit a zařízení si to pamatuje.
+      await page.evaluate(() => localStorage.removeItem('globus-legenda-sbalena'));
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(400);
+      await page.fill('#hledat', 'Teplotní pásy');
+      await page.waitForFunction(() => window.globus.hledani?.radky?.some((x) => x.e?.druh === 'rezim' && x.e.vrstva === 'pasy'), null, { timeout: 30_000 });
+      await page.evaluate(() => { const hl = window.globus.hledani; hl.vyber(hl.radky.findIndex((x) => x.e?.druh === 'rezim' && x.e.vrstva === 'pasy')); document.getElementById('hledat').blur(); });
+      await cekejNa(page, 'Teplotní pásy zapnuté (telefon)', () => document.getElementById('vrstva-pasy').checked && !document.getElementById('stav').hidden, null, 15_000);
+      const telefon = await page.evaluate(async () => {
+        const st = document.getElementById('stav').getBoundingClientRect();
+        const hl = document.querySelector('.hlavicka').getBoundingClientRect();
+        const leg = document.getElementById('legenda-mapy');
+        const r = { nahore: st.top >= hl.bottom - 1 && st.bottom < innerHeight / 2, sbalena: !leg.hidden && leg.classList.contains('sbalena'), vyska: Math.round(leg.getBoundingClientRect().height) };
+        leg.querySelector('.legenda-mapy-sbalit').click();
+        await new Promise((x) => setTimeout(x, 100));
+        Object.assign(r, { rozbalena: !leg.classList.contains('sbalena'), pamet: localStorage.getItem('globus-legenda-sbalena') });
+        for (const id of ['pasy', 'vodopady']) { const cb = document.getElementById(`vrstva-${id}`); if (cb.checked) cb.click(); }
+        localStorage.removeItem('globus-legenda-sbalena');
+        return r;
+      });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      ocekavej(telefon.nahore && telefon.sbalena && telefon.vyska < 60 && telefon.rozbalena && telefon.pamet === '0', `telefon: sbalená legenda a hláška nahoře (${JSON.stringify(telefon)})`);
+    }
+
     krok('ovládání: ✕ v hledání, hledání v Objevuj, Naposledy, vypnutí vrstvy z dlaždice, jezera');
     {
       // ✕ v hledacím poli: ukáže se s textem, smaže ho.
@@ -3054,6 +3151,13 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#list .list-hlas').click(); });
     await page.waitForFunction(() => /Bez internetu/.test(window.__cteni.join(' ')) && /Uložit do zařízení/.test(window.__cteni.join(' ')), null, { timeout: 30_000 })
       .catch(async (e) => { throw new Error(`${e.message} – 🔊 na stránce Bez internetu přečetl: ${await page.evaluate(() => window.__cteni.join(' | ').slice(0, 200))}`); });
+    // Na glóbu → Příroda: 🔊 přečte i podnadpisy „Na mapě“ a „Zajímavá místa“ (až dočte předchozí stránku – druhé
+    // klepnutí během čtení by čtení zastavilo).
+    await page.evaluate(() => window.globus.ovladani.otevri('vrstvy:priroda', { fokus: false }));
+    await page.waitForFunction(() => document.querySelector('#list .list-hlas')?.getAttribute('aria-pressed') !== 'true', null, { timeout: 15_000 });
+    await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#list .list-hlas').click(); });
+    await page.waitForFunction(() => /Na mapě\./.test(window.__cteni.join(' ')) && /Zajímavá místa\./.test(window.__cteni.join(' ')), null, { timeout: 30_000 })
+      .catch(async (e) => { throw new Error(`${e.message} – 🔊 v Přírodě přečetl: ${await page.evaluate(() => window.__cteni.join(' | ').slice(0, 300))}`); });
     await page.evaluate(() => window.globus.ovladani.zavri());
     // Režim „Čti mi nahlas“ (přepínač v horní liště): otevřená karta se přečte sama.
     await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
@@ -4335,7 +4439,9 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => history.replaceState(null, '', `${location.pathname}?spojeni=kanal${location.hash}`));
       await objevuj('Souboj na dvou zařízeních');
       await page.waitForSelector('.dva-panel .tlacitko-start', { timeout: 30_000 });
-      await page.evaluate(() => { window.globus.dvaIpady.kol = 2; document.querySelector('.dva-panel .tlacitko-start').click(); });
+      // Na odpověď je 20 s – na GitHubu (bez grafické karty) se druhé okno rozbíhá déle a kolo by se vyhodnotilo bez
+      // odpovědí. Test si čas prodlouží; hra sama se tím nemění.
+      await page.evaluate(() => { window.globus.dvaIpady.kol = 2; window.globus.dvaIpady.limitOdpovedi = 300_000; document.querySelector('.dva-panel .tlacitko-start').click(); });
       await page.waitForSelector('.dva-panel .dva-kod', { timeout: 30_000 });
       const kod = await page.textContent('.dva-panel .dva-kod');
       // Připojení odkazem nebo QR kódem (E076): hostitel ukáže QR kód s odkazem ?pripojit=kód, druhé okno se otevře
@@ -4377,7 +4483,10 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(!cizi, 'dva iPady: cizí obsah místo smajlíka se nezobrazí');
       await odpovez(page, true);
       await odpovez(page2, false);
-      await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 60_000 });
+      await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 60_000 }).catch(async (e) => {
+        const hra = await page.evaluate(() => { const d = window.globus.dvaIpady; return { index: d.index, vyhodnoceno: d.vyhodnoceno, odpovedi: d.odpovedi, konec: !!d.konecHry, zprava: d.zpravaEl?.textContent }; });
+        throw new Error(`dva iPady: hostitel si nevybírá stát – ${JSON.stringify(hra)} (${String(e.message).split('\n')[0]})`);
+      });
       await zaber(page, [2.35, 46.8]);
       await page2.waitForFunction(() => window.globus.dvaIpady.index === 1 && window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva === 1, null, { timeout: 60_000 });
       await page.waitForFunction(() => window.globus.dvaIpady.index === 1, null, { timeout: 60_000 });
@@ -4665,14 +4774,19 @@ const ticho = (k) => k.addInitScript(() => {
         await new Promise((ok) => setTimeout(ok, 300));
         v.nadpis = document.getElementById('list-nadpis').textContent.trim();
         v.dlazdice = [...document.querySelectorAll('#list-telo .list-dlazdice strong')].map((x) => x.textContent).includes('Traveller game');
+        // Podnadpisy v Na glóbu → Příroda se přeloží (ikonka je zvlášť, text sám).
+        o.otevri('vrstvy:priroda');
+        await new Promise((ok) => setTimeout(ok, 300));
+        v.podnadpisy = [...document.querySelectorAll('#skupiny > section[data-skupina="priroda"] h3.vrstvy-podnadpis')].map((x) => x.textContent.trim()).join(' | ');
         o.zavri();
         return v;
       });
       await nastaveni('Anglicky');
       await page.evaluate(() => document.getElementById('napoveda').close());
       await cekejNa(page, 'anglický režim vypnutý: tlačítko Objevuj', () => /Objevuj/.test(document.querySelector('#objevuj-tlacitko').textContent), null, 10_000);
-      const cz = await page.evaluate(() => document.querySelector('#objevuj-tlacitko').textContent.trim());
-      ocekavej(/Explore/.test(en.objevuj) && /Play/.test(en.hraj) && /Games/.test(en.nadpis) && en.dlazdice && /Objevuj/.test(cz), `anglický režim a zpět (${JSON.stringify(en)}, ${cz})`);
+      const cz = await page.evaluate(() => `${document.querySelector('#objevuj-tlacitko').textContent.trim()} | ${document.querySelector('#skupiny > section[data-skupina="priroda"] h3.vrstvy-podnadpis')?.textContent.trim()}`);
+      ocekavej(/Explore/.test(en.objevuj) && /Play/.test(en.hraj) && /Games/.test(en.nadpis) && en.dlazdice && en.podnadpisy === '🗺️ On the map | 📍 Interesting places'
+        && /Objevuj/.test(cz) && / \| 🗺️ Na mapě$/.test(cz), `anglický režim a zpět (${JSON.stringify(en)}, ${cz})`);
 
       // Titulek při přehrávání hymny.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
@@ -8785,8 +8899,8 @@ const ticho = (k) => k.addInitScript(() => {
       const zvirataTady = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
         const stitky = async () => {
-          // Poprvé se načítají hranice států (750 kB) – na vytíženém počítači to trvá i přes 8 s.
-          for (let t = 0; t < 250 && !document.querySelector('#info:not([hidden]) .karta-zvirata:not([hidden]) .stitek'); t += 1) await cekej(100);
+          // Poprvé se načítají hranice států (750 kB) a zvířata – na vytíženém počítači (GitHub) to trvá i přes 25 s.
+          for (let t = 0; t < 600 && !document.querySelector('#info:not([hidden]) .karta-zvirata:not([hidden]) .stitek'); t += 1) await cekej(100);
           return [...document.querySelectorAll('#info:not([hidden]) .karta-zvirata .stitek')].map((b) => b.textContent);
         };
         window.globus.ukazStat('AUS');
