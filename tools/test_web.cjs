@@ -139,6 +139,10 @@ const ticho = (k) => k.addInitScript(() => {
     body: JSON.stringify({ t: null, cas: Date.now(), letadla: [], kamery: [] }) }));
   const page = await kontext.newPage();
   page.setDefaultTimeout(60_000);
+  // Při pádu vypsat začátek posledního page.evaluate – hned je vidět, která kontrola spadla (i v CI).
+  let posledniEvaluate = '';
+  const evaluate = page.evaluate.bind(page);
+  page.evaluate = (fn, ...args) => { posledniEvaluate = String(fn).replace(/\s+/g, ' ').slice(0, 240); return evaluate(fn, ...args); };
   // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
   if (Number(process.env.ZPOMALENI) > 1) {
     const cdp = await kontext.newCDPSession(page);
@@ -7497,6 +7501,22 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(zvirataTady.aus.some((x) => /Klokan/.test(x)) && zvirataTady.aus.some((x) => /Koala/.test(x)) && zvirataTady.karta
         && zvirataTady.cze.some((x) => /Rys/.test(x)) && !zvirataTady.cze.some((x) => /Klokan/.test(x)), `zvířata tady v kartě státu (${JSON.stringify(zvirataTady)})`);
+      // Výprava po vrstvě (dávka 530): zapne svou vrstvu, začne nejblíž Praze (Benátky) a po zavření vrstvu zase vypne.
+      const vypravaVrstvy = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { VYPRAVY } = await import(`/assets/vypravy.js?v=${v}`);
+        const vp = window.globus.vypravy;
+        const vrstva = () => [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].some((b) => (b.getAttribute('aria-label') || '').includes('Města na vodě'));
+        vp.start(VYPRAVY.find((x) => x.id === 'mesta-na-vode'));
+        for (let t = 0; t < 50 && !vrstva(); t += 1) await cekej(100);
+        const r = { zapnuta: vrstva(), text: document.querySelector('#vyprava .vyprava-krok-text')?.textContent || '' };
+        vp.zavri();
+        for (let t = 0; t < 30 && vrstva(); t += 1) await cekej(100);
+        r.vypnuta = !vrstva();
+        return r;
+      });
+      ocekavej(vypravaVrstvy.zapnuta && /Benátk/.test(vypravaVrstvy.text) && vypravaVrstvy.vypnuta, `výprava po vrstvě (${JSON.stringify(vypravaVrstvy)})`);
       // Rychlé kvízy podle věku (D067): 8–10 let čtyři možnosti, 5–7 let tři, předškoláci dvě – správná vždy zůstane.
       const proVek = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -8956,6 +8976,9 @@ const ticho = (k) => k.addInitScript(() => {
     console.log('Vše v pořádku ✔');
   } catch (e) {
     console.error(e.message);
+    // Řádek testu, na kterém to spadlo (v části z test_casti.cjs je to řádek sestaveného souboru .test_cast_N.cjs).
+    console.error((e.stack || '').split('\n').filter((l) => /test_(web|cast)/.test(l)).slice(0, 3).join('\n'));
+    if (posledniEvaluate) console.error(`poslední page.evaluate: ${posledniEvaluate}`);
     if (chyby.length) console.error(chyby.join('\n'));
     // Co bylo na stránce otevřené – pomůže najít příčinu, když test spadne jen na GitHubu.
     const stavStranky = await page.evaluate(() => ({
