@@ -800,6 +800,13 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   cyklostezky má **⛰️ Výškový profil trasy** (části čáry trasy se seřadí za sebe, souběžné varianty a smyčky se vynechají,
   80 bodů po cestě, výšky z terénu – nejvyšší i nejnižší místo) a rychlý kvíz **🚴 Cyklostezky – kudy vede?** (města do 3 km
   od čáry trasy; rušivá města a trasy leží dál než 20 km).
+- **Webkamery po celém světě:** vrstva Webkamery (živě) ukazuje 57 volných kamer bez klíče (`data/kamery.json`: hory Česka
+  od ČHMÚ, Laponsko, Norsko, Island, sopky, hvězdárny, Antarktida) – snímek přímo ze serveru provozovatele, adresa s časem
+  podle obnovy kamery, v noci upozornění na tmu, v kartě kdo snímek dává a s jakou licencí. Kamery Windy přes službu:
+  přehled po světadílech (`/kamery/svet?k=EU` – nejoblíbenějších až 1 000 na světadíl, dohromady asi 4 500), po přiblížení
+  nad stát až 1 000 jeho kamer (`/kamery/svet?z=cz`) a zblízka 50 nejbližších se snímkem; kamera z přehledu si čerstvý
+  snímek řekne až v kartě (`/kamery?id=…`). Bez klíče služba odpoví 503 a vrstva ukáže jen volné. Obrázky volných kamer
+  ověří `tools/kontrola_kamer.py`.
 
 ## Mapy ke stažení
 
@@ -942,7 +949,7 @@ všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje 
 - `sw.js` (v kořeni) – offline a mezipaměť: stránka se vždy ověří na serveru, moduly jdou z mezipaměti podle verze.
 
 **Služba Glóbu (`tools/sluzba/`).** Malý Cloudflare Worker na to, co prohlížeč sám nesmí: název písně z vysílání rádií
-(`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč jen jako tajemství
+(`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč uloží `tools/sluzba/klic-windy.sh`, jen jako tajemství
 Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
 je v `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby (prázdné `SLUZBA`) glóbus funguje
 dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo. Bezplatný Worker má limit 100 000 dotazů
@@ -1040,7 +1047,7 @@ Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a 
 Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
 
 <!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
-Složka `data/` má 25,1 MB v 65 souborech a složkách. Největší:
+Složka `data/` má 25,1 MB v 66 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
@@ -1108,7 +1115,12 @@ Složka `data/` má 25,1 MB v 65 souborech a složkách. Největší:
   z katalogu iTunes (Apple); tlačítka Spotify a YouTube jen otevřou jejich hledání.
 - Letadla (živě, se službou Glóbu): komunitní síť přijímačů ADS-B [adsb.fi](https://adsb.fi/) (nekomerční použití; záloha
   [adsb.lol](https://adsb.lol/), ODbL), trasy letů [adsbdb.com](https://www.adsbdb.com/), fotky letadel
-  [Planespotters.net](https://www.planespotters.net/) (vždy s autorem a odkazem). Webkamery: [windy.com](https://www.windy.com/).
+  [Planespotters.net](https://www.planespotters.net/) (vždy s autorem a odkazem). Webkamery: [windy.com](https://www.windy.com/)
+  a volné webkamery v `data/kamery.json` (snímek přímo ze serveru provozovatele, v kartě vždy kdo ho dává a s jakou licencí):
+  ČHMÚ (CC BY 4.0), Fintraffic / Digitraffic (CC BY 4.0), Statens vegvesen (NLOD 2.0), Vegagerðin, AEMET, Nordic Optical
+  Telescope, OVPF-IPGP, SAAO, MLIT Japonsko (PDL 1.0), hvězdárny Gunma, Lulin a Hanle (IIA), USGS, NPS a NOAA (volné dílo),
+  DriveBC (Open Government Licence – BC), APEX, Astronomický ústav AV ČR / ESO, IG-EPN, GeoNet (CC BY 3.0 NZ), USAP / NSF
+  a Antarctica New Zealand. Funkčnost obrázků ověří `python3 tools/kontrola_kamer.py`.
 - Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 35 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard
   Rich, David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
   Jagged Fang Designs, JFstudios, Jack Mayer Wood, Craig Dylke, dannj, Scott Hartman), pod

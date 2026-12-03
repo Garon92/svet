@@ -1,12 +1,16 @@
-// Webkamery (živě): zblízka žluté body – webkamery v okolí středu mapy z Windy Webcams API přes službu Glóbu
-// (tools/sluzba – klíč k Windy zůstává ve službě, do prohlížeče se nedostane). Klepnutí ukáže poslední snímek kamery.
-// Obrázky patří windy.com a podle jejích podmínek musí každý vést na stránku kamery – proto se při zamčených
-// odkazech ven (Pro rodiče) obrázky neukazují.
-import { h } from './dom.js?v=2a61d840';
-import { SLUZBA } from './sluzba.js?v=2a61d840';
-import { bezOdkazu } from './rodice-zaklad.js?v=2a61d840';
+// Webkamery (živě): žluté body – webkamery hor, sopek, hvězdáren a polárních stanic, které dávají poslední snímek volně
+// (data/kamery.json, L005: pevná adresa obrázku na serveru provozovatele, bez klíče, u každé kamery kdo snímek dává
+// a s jakou licencí), a zblízka webkamery v okolí středu mapy z Windy Webcams API přes službu Glóbu (tools/sluzba – klíč
+// k Windy zůstává ve službě, do prohlížeče se nedostane; bez klíče služba odpoví 503 a Windy se do znovunačtení vynechá).
+// Klepnutí ukáže poslední snímek kamery. Obrázky Windy podle jejích podmínek musí vést na stránku kamery – proto se při
+// zamčených odkazech ven (Pro rodiče) neukazují; volné kamery se ukážou i tak, jen bez odkazu.
+import { h } from './dom.js?v=d3756043';
+import { SLUZBA } from './sluzba.js?v=d3756043';
+import { bezOdkazu } from './rodice-zaklad.js?v=d3756043';
 
 export const ZOOM_KAMERY = 4.5; // od tohoto přiblížení se načítají kamery v okolí středu mapy (okruh nejvýš 250 km)
+const ZOOM_STATU = 3.5; // od tohoto přiblížení se načte až 1 000 nejoblíbenějších kamer státu pod středem mapy
+const SVETADILY = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC', 'AN']; // přehled kamer Windy po světadílech (až 1 000 na světadíl)
 const MAX_KAMER = 800; // víc jich mapa nedrží – nejdéle nevidané se zapomenou
 const STARE = 6 * 60_000; // adresa obrázku z Windy platí jen pár minut – starší kamera se před otevřením načte znovu
 const PAMET = 15 * 60_000; // kde se kamery hledaly, tam se čtvrt hodiny znovu nehledá (kamery se nehýbou; šetří se limit služby)
@@ -25,17 +29,28 @@ class Kamery {
     this.sluzba = SLUZBA;
     this.zapnuto = false;
     this.kamery = new Map(); // id → { id, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas, nacteno }
+    this.volne = []; // webkamery bez klíče z data/kamery.json: { n, s, b: [lon, lat], o, w, z, u, l, m, p }
+    this.windy = true; // false = služba nemá klíč Windy (503) – do znovunačtení se kamery Windy nehledají
+    this.svet = new Map(); // id → [lat, lon] – přehled kamer Windy (světadíly a státy) bez obrázků; snímek až v kartě
+    this.staty = new Set(); // dvoupísmenné kódy států, jejichž kamery se už načetly
     this.oblasti = []; // { lat, lon, km, cas } – kde už se kamery nedávno hledaly
     this.priPohybu = () => {
       clearTimeout(this.cekani);
-      this.cekani = setTimeout(() => this.nacti(), 600);
+      this.cekani = setTimeout(() => {
+        this.nacti();
+        this.nactiStat();
+      }, 600);
     };
   }
 
   data() {
     return {
       type: 'FeatureCollection',
-      features: [...this.kamery.values()].map((k) => ({ type: 'Feature', properties: { id: k.id, nazev: k.nazev }, geometry: { type: 'Point', coordinates: [k.lon, k.lat] } })),
+      features: [
+        ...this.volne.map((k, i) => ({ type: 'Feature', properties: { id: `v${i}`, nazev: k.n, v: 1 }, geometry: { type: 'Point', coordinates: k.b } })),
+        ...[...this.kamery.values()].map((k) => ({ type: 'Feature', properties: { id: k.id, nazev: k.nazev }, geometry: { type: 'Point', coordinates: [k.lon, k.lat] } })),
+        ...[...this.svet].filter(([id]) => !this.kamery.has(id)).map(([id, [lat, lon]]) => ({ type: 'Feature', properties: { id, s: 1 }, geometry: { type: 'Point', coordinates: [lon, lat] } })),
+      ],
     };
   }
 
@@ -45,15 +60,18 @@ class Kamery {
     this.map.addLayer({
       id: 'kamery', type: 'circle', source: 'kamery',
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 4.5, 8, 7, 12, 9],
-        'circle-color': '#ffd43b', 'circle-stroke-color': '#1b1e2b', 'circle-stroke-width': 1.5,
+        // Volné kamery jsou vidět i z dálky větší, tisíce kamer z přehledu Windy menší (ať se glóbus nezaplní).
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['case', ['==', ['get', 'v'], 1], 5, ['==', ['get', 's'], 1], 2.2, 3],
+          4, ['case', ['==', ['get', 'v'], 1], 6, ['==', ['get', 's'], 1], 3.5, 4.5], 8, 7, 12, 9],
+        'circle-color': '#ffd43b', 'circle-stroke-color': '#1b1e2b',
+        'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 2, ['case', ['==', ['get', 's'], 1], 0.6, 1.5], 6, 1.5],
       },
     });
   }
 
   // Kamery v okolí středu mapy (nebo zadaného místa) – přidají se k už známým.
   async nacti(okoli) {
-    if (!this.zapnuto || !this.sluzba || this.api.bezInternetu?.()) return;
+    if (!this.zapnuto || !this.sluzba || this.windy === false || this.api.bezInternetu?.()) return;
     let dotaz = okoli;
     if (!dotaz) {
       if (this.map.getZoom() < ZOOM_KAMERY || document.hidden) return;
@@ -69,6 +87,11 @@ class Kamery {
     try {
       const odpoved = await fetch(`${this.sluzba}kamery?lat=${dotaz.lat.toFixed(2)}&lon=${dotaz.lon.toFixed(2)}&r=${dotaz.r}`, { signal: ovladac.signal });
       const j = await odpoved.json();
+      // Služba bez klíče Windy (503 „webkamery nejsou nastavené“): kamery Windy se do znovunačtení nehledají, volné zůstanou.
+      if (odpoved.status === 503 && /nastaven/.test(j?.chyba || '')) {
+        this.windy = false;
+        return;
+      }
       if (!odpoved.ok && !j?.kamery?.length) throw new Error(j?.chyba || String(odpoved.status));
       const ted = Date.now();
       const nalezene = j.kamery || [];
@@ -122,8 +145,116 @@ class Kamery {
     this.map.setLayoutProperty('kamery', 'visibility', 'visible');
     this.map.on('moveend', this.priPohybu);
     this.reklPrazdno = false;
+    this.nactiVolne();
+    this.nactiSvet();
     this.nacti();
-    this.api.zobrazStav?.('📷 Webkamery: přibliž se nad nějaké místo – žluté body jsou kamery. Klepni na kameru a uvidíš, jak to tam teď vypadá.', 7000);
+    this.nactiStat();
+    this.api.zobrazStav?.('📷 Webkamery: žluté body jsou kamery po celém světě – když se přiblížíš, přibudou další. Klepni na kameru a uvidíš, jak to tam teď vypadá.', 7000);
+  }
+
+  // Přehled kamer Windy po světadílech (nejoblíbenějších až 1 000 na světadíl) – jednou při prvním zapnutí vrstvy.
+  async nactiSvet() {
+    if (this.svetNacten || !this.sluzba || this.windy === false || this.api.bezInternetu?.()) return;
+    this.svetNacten = true;
+    await Promise.all(SVETADILY.map((k) => this.nactiPrehled(`k=${k}`)));
+  }
+
+  // Přiblížení nad stát: až 1 000 jeho nejoblíbenějších kamer (každý stát jednou za návštěvu stránky).
+  async nactiStat() {
+    if (!this.zapnuto || !this.sluzba || this.windy === false || this.map.getZoom() < ZOOM_STATU || document.hidden || this.api.bezInternetu?.()) return;
+    const c = this.map.getCenter();
+    const id = await this.api.statNaMiste?.([c.lng, c.lat]).catch(() => null);
+    const stat = this.api.info?.()?.[id];
+    if (!stat?.iso2 || this.staty.has(stat.iso2)) return;
+    this.staty.add(stat.iso2);
+    const n = await this.nactiPrehled(`z=${stat.iso2}`);
+    if (n > 0 && this.zapnuto) {
+      const slovo = n === 1 ? 'Přibyla 1 webkamera' : n < 5 ? `Přibyly ${n} webkamery` : `Přibylo ${n} webkamer`;
+      this.api.zobrazStav?.(`📷 ${slovo} – ${stat.name}.`, 4000);
+    }
+  }
+
+  // Jeden přehled (světadíl nebo stát) – body [id, lat, lon] se přidají ke známým. Vrátí, kolik jich přibylo.
+  async nactiPrehled(dotaz) {
+    try {
+      const odpoved = await fetch(`${this.sluzba}kamery/svet?${dotaz}`);
+      const j = await odpoved.json();
+      if (odpoved.status === 503 && /nastaven/.test(j?.chyba || '')) {
+        this.windy = false;
+        return 0;
+      }
+      let n = 0;
+      for (const [id, lat, lon] of j?.kamery || []) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+        if (!this.svet.has(String(id)) && !this.kamery.has(String(id))) n += 1;
+        this.svet.set(String(id), [lat, lon]);
+      }
+      clearTimeout(this.kresleni);
+      this.kresleni = setTimeout(() => this.map.getSource('kamery')?.setData(this.data()), 100);
+      return n;
+    } catch {
+      return 0;
+    }
+  }
+
+  // Jedna kamera Windy podle id – čerstvý snímek pro kartu (adresa obrázku z Windy platí jen pár minut).
+  async nactiJednu(id) {
+    if (!this.sluzba) return;
+    try {
+      const odpoved = await fetch(`${this.sluzba}kamery?id=${encodeURIComponent(id)}`);
+      const j = await odpoved.json();
+      for (const [kid, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas] of j?.kamery || []) {
+        this.kamery.set(String(kid), { id: String(kid), nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas, nacteno: Date.now() });
+      }
+    } catch {
+      /* bez služby zůstane starší snímek */
+    }
+  }
+
+  // Webkamery bez klíče (data/kamery.json) – načtou se jednou, při prvním zapnutí vrstvy.
+  async nactiVolne() {
+    if (!this.volne.length) {
+      try {
+        this.volne = (await this.api.data('kamery.json'))?.kamery || [];
+      } catch {
+        return;
+      }
+    }
+    this.map.getSource('kamery')?.setData(this.data());
+  }
+
+  // Výška Slunce nad obzorem ve stupních (přibližně, bez rovnice času – na pár stupňů přesně): jestli je u kamery noc.
+  vyskaSlunce(lat, lon, cas = Date.now()) {
+    const rok = new Date(cas).getUTCFullYear();
+    const den = (cas - Date.UTC(rok, 0, 0)) / 86_400_000;
+    const deklinace = -23.44 * Math.cos(((2 * Math.PI) / 365) * (den + 10)) * RAD;
+    const hodinovyUhel = (((cas / 3_600_000) % 24) + lon / 15 - 12) * 15 * RAD;
+    const f = lat * RAD;
+    return Math.asin(Math.sin(f) * Math.sin(deklinace) + Math.cos(f) * Math.cos(deklinace) * Math.cos(hodinovyUhel)) / RAD;
+  }
+
+  // Karta volné webkamery: název, stát, popis, poslední snímek (adresa s časem zaokrouhleným na obnovu kamery – prohlížeč
+  // ani server nevrátí starý snímek z mezipaměti) a kdo snímek dává, s licencí. V noci upozorní, že obrázek bývá tmavý.
+  kartaVolne(i) {
+    const k = this.volne[i];
+    if (!k) return;
+    const { otevriInfo, hlavicka } = this.api;
+    const odkazy = !bezOdkazu();
+    const m = Math.max(1, k.m || 10);
+    const src = `${k.o}${k.o.includes('?') ? '&' : '?'}t=${Math.floor(Date.now() / (m * 60_000)) * m * 60_000}`;
+    const kazdych = m === 60 ? 'každou hodinu' : m % 60 === 0 && m < 300 ? `každé ${m / 60} hodiny` : m % 60 === 0 ? `každých ${m / 60} hodin` : `každých ${m} minut`;
+    const stat = this.api.info?.()?.[k.s]?.name || '';
+    const casti = [hlavicka('Webkamera – živě', `📷 ${k.n}`, `Webkamera ${k.n}`)];
+    if (stat) casti.push(h('p', { class: 'popis-mista' }, stat));
+    if (k.p) casti.push(h('p', {}, k.p));
+    if (this.vyskaSlunce(k.b[1], k.b[0]) < -6) casti.push(h('p', { class: 'poznamka kamera-noc' }, '🌙 Tam je teď noc – obrázek může být skoro černý. Podívej se, až tam bude den.'));
+    const obr = h('img', { src, alt: `Webkamera ${k.n}`, referrerpolicy: 'no-referrer', decoding: 'async' });
+    const popisek = h('figcaption', {}, `Snímek se obnovuje asi ${kazdych}${odkazy ? ' – klepni na obrázek a otevře se stránka kamery' : ''}.`);
+    obr.addEventListener('error', () => { popisek.textContent = 'Obrázek z kamery se teď nepodařilo načíst – zkus to za chvíli.'; }, { once: true });
+    casti.push(h('figure', { class: 'kamera-foto' }, odkazy ? h('a', { href: k.w, target: '_blank', rel: 'noopener' }, obr) : obr, popisek));
+    const zdroj = k.u && !k.z.includes(k.u) ? `${k.z} – ${k.u}` : k.z;
+    casti.push(h('p', { class: 'poznamka kamera-zdroj' }, 'Snímek: ', odkazy ? h('a', { href: k.w, target: '_blank', rel: 'noopener' }, zdroj) : zdroj, k.l ? ` (${k.l})` : ''));
+    otevriInfo(...casti);
   }
 
   // Česky pojmenovaná země podle kódu (cz → Česko); stát má přednost před zámořským územím se stejným kódem.
@@ -135,11 +266,16 @@ class Kamery {
 
   // Karta kamery: název, místo a poslední snímek (odkaz na stránku kamery na windy.com, v novém okně).
   async karta(id) {
+    if (/^v\d+$/.test(String(id))) return this.kartaVolne(Number(String(id).slice(1)));
     let k = this.kamery.get(String(id));
-    if (!k) return;
-    if (Date.now() - k.nacteno > STARE) {
-      await this.nacti({ lat: k.lat, lon: k.lon, r: 20 });
+    // Kamera z přehledu (zatím bez snímku) nebo se snímkem starším než pár minut – čerstvý snímek zvlášť.
+    if (!k || Date.now() - k.nacteno > STARE) {
+      await this.nactiJednu(String(id));
       k = this.kamery.get(String(id)) || k;
+    }
+    if (!k) {
+      this.api.zobrazStav?.('📷 Tahle webkamera teď neodpovídá – zkus jinou.', 4000);
+      return;
     }
     const { otevriInfo, hlavicka } = this.api;
     const odkazy = !bezOdkazu();

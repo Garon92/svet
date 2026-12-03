@@ -3379,9 +3379,18 @@ const ticho = (k) => k.addInitScript(() => {
     await vypniZLegendy('etový provoz');
 
     // Webkamery (služba Glóbu → Windy): podvržená služba – žluté body zblízka, karta se snímkem a odkazem na windy.com.
-    await page.route('https://sluzba.test/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ cas: Date.now(), kamery: [
+    // Přehled světa (/kamery/svet?k=EU) a státu (?z=cz) vrací jen [id, lat, lon]; jedna kamera (?id=) snímek.
+    const KAMERY_TEST = [
       ['1234567890', 'Praha – Staroměstské náměstí', 50.087, 14.421, 'https://fotky.test/kamera.png', 'Praha', 'cz', 'https://www.windy.com/webcams/1234567890', Date.UTC(2026, 11, 3, 9, 30)],
-      ['2234567890', 'Sněžka', 50.736, 15.74, 'https://fotky.test/snezka.png', 'Pec pod Sněžkou', 'cz', 'https://www.windy.com/webcams/2234567890', null]] }) }));
+      ['2234567890', 'Sněžka', 50.736, 15.74, 'https://fotky.test/snezka.png', 'Pec pod Sněžkou', 'cz', 'https://www.windy.com/webcams/2234567890', null],
+      ['3234567890', 'Vídeň – Stephansdom', 48.208, 16.373, 'https://fotky.test/viden.png', 'Vídeň', 'at', 'https://www.windy.com/webcams/3234567890', null]];
+    await page.route('https://sluzba.test/**', (route) => {
+      const u = new URL(route.request().url());
+      const id = u.searchParams.get('id');
+      const kamery = u.pathname === '/kamery/svet' ? (u.searchParams.get('k') === 'EU' ? [['3234567890', 48.208, 16.373]] : u.searchParams.get('z') === 'cz' ? [['5234567890', 49.195, 16.608]] : [])
+        : id ? KAMERY_TEST.filter((k) => k[0] === id) : KAMERY_TEST.slice(0, 2);
+      return route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ cas: Date.now(), kamery }) });
+    });
     await page.route('https://fotky.test/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
     const pohledPredKamerami = await page.evaluate(async () => {
       const m = window.globus.map;
@@ -3392,7 +3401,7 @@ const ticho = (k) => k.addInitScript(() => {
       K.nastav(true);
       return pohled;
     });
-    await page.waitForFunction(() => window.globus.map.queryRenderedFeatures({ layers: ['kamery'] }).length >= 2, null, { timeout: 15_000 });
+    await page.waitForFunction(() => window.globus.map.queryRenderedFeatures({ layers: ['kamery'] }).some((f) => f.properties.id === '1234567890'), null, { timeout: 15_000 });
     await page.evaluate(() => {
       const m = window.globus.map;
       const f = m.queryRenderedFeatures({ layers: ['kamery'] }).find((x) => x.properties.id === '1234567890');
@@ -3413,6 +3422,18 @@ const ticho = (k) => k.addInitScript(() => {
     ocekavej(pametKamer.uvnitr && !pametKamer.venku, `webkamery: oblast se znovu nehledá (${JSON.stringify(pametKamer)})`);
     ocekavej(/Staroměstské náměstí/.test(kamera.text) && /Praha, Česko/.test(kamera.text) && /Snímek z \d{1,2}:\d{2}/.test(kamera.text) && kamera.odkaz === 'https://www.windy.com/webcams/1234567890'
       && kamera.okno === '_blank' && kamera.obr === 'https://fotky.test/kamera.png' && kamera.windy.includes('https://www.windy.com/'), `karta webkamery: místo, snímek a odkaz na windy.com (${JSON.stringify({ ...kamera, text: kamera.text.slice(0, 200) })})`);
+    // Kamery z celého světa (přehled Windy po světadílech) a ze státu pod středem mapy (Česko); karta kamery z přehledu
+    // si čerstvý snímek řekne zvlášť (?id=).
+    const svetKamer = await page.evaluate(async () => {
+      const K = await window.globus.modulVrstvy('kamery');
+      for (let i = 0; i < 100 && !(K.svet.has('3234567890') && K.svet.has('5234567890')); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const body = K.data().features.filter((f) => f.properties.s === 1).map((f) => f.properties.id);
+      await K.karta('3234567890');
+      const info = document.querySelector('#info:not([hidden])');
+      return { svet: K.svet.has('3234567890'), stat: K.svet.has('5234567890'), staty: [...K.staty], body, text: info?.textContent || '', obr: info?.querySelector('.kamera-foto img')?.src || '' };
+    });
+    ocekavej(svetKamer.svet && svetKamer.stat && svetKamer.staty.includes('cz') && svetKamer.body.includes('5234567890') && /Stephansdom/.test(svetKamer.text)
+      && svetKamer.obr === 'https://fotky.test/viden.png', `webkamery z celého světa a ze státu (${JSON.stringify({ ...svetKamer, text: svetKamer.text.slice(0, 120) })})`);
     await page.evaluate(async (pohled) => {
       const K = await window.globus.modulVrstvy('kamery');
       K.nastav(false);
@@ -3420,6 +3441,63 @@ const ticho = (k) => k.addInitScript(() => {
       window.globus.map.jumpTo(pohled);
     }, pohledPredKamerami);
     for (const adresa of ['https://sluzba.test/**', 'https://fotky.test/**']) await page.unroute(adresa);
+
+    // Webkamery bez klíče (L005): data/kamery.json – žluté body hor, sopek, hvězdáren i Antarktidy, vidět i z dálky; karta
+    // se snímkem (adresa s časem podle obnovy kamery), státem, zdrojem a licencí; služba bez klíče Windy (503) → Windy se vynechá.
+    const CHMI = /^https:\/\/produkty\.chmi\.cz\//;
+    await page.route('https://sluzba.test/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', headers: CORS,
+      body: JSON.stringify({ chyba: 'webkamery nejsou nastavené', kamery: [] }) }));
+    await page.route(CHMI, (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
+    const volneKamery = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const m = window.globus.map;
+      const pohled = { center: m.getCenter().toArray(), zoom: m.getZoom() };
+      const K = await window.globus.modulVrstvy('kamery');
+      K.sluzba = 'https://sluzba.test/';
+      K.windy = true;
+      K.kamery.clear();
+      K.oblasti = [];
+      m.jumpTo({ center: [15.0, 50.3], zoom: 6.5 });
+      K.nastav(true);
+      for (let i = 0; i < 100 && (K.windy !== false || !K.volne.length); i += 1) await cekej(100);
+      const info = K.api.info();
+      const spatne = K.volne.filter((k) => !(/^https:\/\//.test(k.o) && /^https:\/\//.test(k.w) && k.n && k.p && k.p.length <= 120 && k.z && k.m > 0
+        && Math.abs(k.b[0]) <= 180 && Math.abs(k.b[1]) <= 90 && info?.[k.s])).map((k) => k.n);
+      const blizko = K.volne.filter((a, i) => K.volne.some((b, j) => j > i && Math.hypot(a.b[0] - b.b[0], a.b[1] - b.b[1]) < 0.01)).map((k) => k.n);
+      // Z dálky (celý glóbus nad Evropou) jsou volné kamery v dlaždicích mapy. (Dotaz na vykreslené body na malém glóbu
+      // vrací jen část z nich – proto dlaždice zdroje.) Počkat, až se mapa po skoku dokreslí (softwarová grafika).
+      const klid = new Promise((ok) => {
+        const t = setTimeout(ok, 30_000);
+        m.once('idle', () => { clearTimeout(t); ok(); });
+      });
+      m.jumpTo({ center: [10, 45], zoom: 1.6 });
+      await klid;
+      const zDalky = new Set(m.querySourceFeatures('kamery').filter((f) => f.properties.v === 1).map((f) => f.properties.id)).size;
+      await K.karta(`v${K.volne.findIndex((k) => k.n === 'Sněžka')}`);
+      const el = document.querySelector('#info:not([hidden])');
+      const a = el?.querySelector('.kamera-foto a');
+      const v = {
+        pocet: K.volne.length, body: K.data().features.filter((f) => f.properties.v === 1).length, windy: K.windy, spatne, blizko, zDalky,
+        nadpis: el?.querySelector('h2')?.textContent || '', obr: el?.querySelector('.kamera-foto img')?.src || '', odkaz: a?.href || '', okno: a?.target || '',
+        zdroj: el?.querySelector('.kamera-zdroj')?.textContent || '', stat: el?.querySelector('.popis-mista')?.textContent || '',
+        // Noc na Sněžce o půlnoci, den v poledne; v červnu je na jižním pólu půlroční noc.
+        noc: [K.vyskaSlunce(50.74, 15.74, Date.UTC(2026, 11, 3, 23)) < -6, K.vyskaSlunce(50.74, 15.74, Date.UTC(2026, 11, 3, 11)) > 5,
+          K.vyskaSlunce(-89.99, 0, Date.UTC(2026, 5, 21, 12)) < 0],
+      };
+      el?.querySelector('.info-ovladani .zavrit')?.click();
+      K.nastav(false);
+      K.sluzba = '';
+      K.windy = true;
+      m.jumpTo(pohled);
+      return v;
+    });
+    ocekavej(volneKamery.pocet >= 50 && volneKamery.body === volneKamery.pocet && volneKamery.windy === false && !volneKamery.spatne.length && !volneKamery.blizko.length
+      && volneKamery.zDalky >= 20 && /Sněžka/.test(volneKamery.nadpis) && volneKamery.obr.startsWith('https://produkty.chmi.cz/webkamery/input_data/kam/snezka.jpg?t=')
+      && volneKamery.odkaz === 'https://www.chmi.cz/namerena-data/webkamery' && volneKamery.okno === '_blank' && /ČHMÚ/.test(volneKamery.zdroj)
+      && /CC BY 4\.0/.test(volneKamery.zdroj) && volneKamery.stat === 'Česko' && volneKamery.noc.every(Boolean),
+      `webkamery bez klíče: body, karta se snímkem a zdrojem, služba bez klíče (${JSON.stringify(volneKamery)})`);
+    await page.unroute('https://sluzba.test/**');
+    await page.unroute(CHMI);
 
     await objevuj('Stěhování zvířat');
     await page.waitForFunction(() => document.querySelectorAll('.trasa-znacka').length >= 6, null, { timeout: 30_000 });
