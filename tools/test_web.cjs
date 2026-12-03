@@ -1130,6 +1130,36 @@ const ticho = (k) => k.addInitScript(() => {
       if (text.includes('Dokončit')) break;
     }
     await cekejNaData(page, 'vyprava-trasa');
+    // Rodinná výprava (F048): po zastávce hlasování o další ze dvou, dva hlasy pro druhou → letí se tam; Zpět vrací.
+    const rodinna = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const vp = window.globus.vypravy;
+      vp.seznam();
+      const volba = document.querySelector('#vyprava .vyprava-rodinna-volba');
+      volba.checked = true;
+      volba.dispatchEvent(new Event('change'));
+      [...document.querySelectorAll('#vyprava .vyprava-karta')].find((b) => /Karla IV/.test(b.textContent)).click();
+      for (let i = 0; i < 30 && !document.querySelector('#vyprava .vyprava-ovladani .tlacitko-start'); i += 1) await cekej(100);
+      document.querySelector('#vyprava .vyprava-ovladani .tlacitko-start').click();
+      for (let i = 0; i < 30 && document.querySelectorAll('#vyprava .vyprava-volba').length < 2; i += 1) await cekej(100);
+      const volby = [...document.querySelectorAll('#vyprava .vyprava-volba')];
+      const druha = Number(volby[1]?.dataset.krok);
+      volby[1]?.click();
+      volby[1]?.click();
+      const hlasy = volby[1]?.querySelector('.vyprava-hlasy')?.textContent;
+      document.querySelector('#vyprava .vyprava-letime').click();
+      await cekej(200);
+      const r = { volby: volby.length, druha, hlasy, krok: vp.krok, poradi: document.querySelector('#vyprava .kviz-body')?.textContent };
+      [...document.querySelectorAll('#vyprava .vyprava-ovladani button')].find((b) => /Zpět/.test(b.textContent)).click();
+      await cekej(200);
+      r.zpet = vp.krok;
+      r.poradiZpet = document.querySelector('#vyprava .kviz-body')?.textContent;
+      vp.rodinna = false;
+      vp.seznam();
+      return r;
+    });
+    ocekavej(rodinna.volby === 2 && rodinna.hlasy === '2' && rodinna.krok === rodinna.druha && /^2 \//.test(rodinna.poradi || '') && rodinna.zpet === 0 && /^1 \//.test(rodinna.poradiZpet || ''),
+      `rodinná výprava (${JSON.stringify(rodinna)})`);
     await klikni(page, '#vyprava .zavrit');
 
     krok('Měsíc a Mars');
@@ -5600,9 +5630,17 @@ const ticho = (k) => k.addInitScript(() => {
         const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Výsledky žáků/.test(x.textContent));
         sekce.querySelector('textarea').value = `${odkazy[0]}\n${odkazy[1]}\nnesmysl`;
         [...sekce.querySelectorAll('button')].find((b) => /Ukázat tabulku/.test(b.textContent)).click();
-        return { pocet: window.globus.vysledkyZaku, prvni: sekce.querySelector('tbody tr td')?.textContent };
+        return { pocet: window.globus.vysledkyZaku, prvni: sekce.querySelector('tbody tr td')?.textContent, souhrn: sekce.querySelector('.vysledky-souhrn')?.textContent || '',
+          csv: !!sekce.querySelector('.vysledky-csv') };
       });
-      ocekavej(zaci.pocet === 2 && zaci.prvni === 'Jan', `výsledky žáků (${JSON.stringify(zaci)})`);
+      ocekavej(zaci.pocet === 2 && zaci.prvni === 'Jan' && /Průměr třídy: 90 %/.test(zaci.souhrn) && /Lotyšsko \(1×\)/.test(zaci.souhrn) && zaci.csv, `výsledky žáků (${JSON.stringify(zaci)})`);
+      // Tabulka třídy do CSV (J018): hlavička, středníky, úspěšnost v procentech, text se středníkem v uvozovkách.
+      const csvTridy = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r3 = await import(`/assets/rodice3.js?v=${v}`);
+        return r3.csvVysledku([{ j: 'Ema', n: 'Evropa; hlavní města', b: 8, z: 10, c: ['Lotyšsko'], d: '2026-12-01' }]).split('\n');
+      });
+      ocekavej(/^\ufeffžák;úkol;body/.test(csvTridy[0]) && csvTridy[1] === 'Ema;"Evropa; hlavní města";8;10;80 %;Lotyšsko;2026-12-01', `tabulka třídy do CSV (${JSON.stringify(csvTridy)})`);
       // Diplom za splněný cíl.
       await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Vytisknout diplom/.test(b.textContent)).click());
       await cekejNa(page, 'diplom za cíl', () => window.globus.posledniDiplom?.contentDocument?.body?.textContent.includes('Diplom'));

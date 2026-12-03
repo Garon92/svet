@@ -2102,6 +2102,14 @@ body.predskolak .kviz-moznost, body.predskolak .tlacitko-start, body.predskolak 
 .vlastni-kviz-foto { display: block; max-width: 100%; max-height: 40vh; margin: 0 auto 10px; border-radius: 12px; object-fit: contain; }
 .dva-qr { width: 160px; height: 160px; margin: 6px auto; background: #fff; border-radius: 10px; padding: 6px; box-sizing: border-box; }
 .dva-qr svg { width: 100%; height: 100%; display: block; }
+.vyprava-rodinna { display: flex; align-items: center; gap: 6px; margin: 10px 0; font-weight: 600; }
+.vyprava-rodinna input { width: 22px; height: 22px; flex: none; }
+.vyprava-volby { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 10px 0; }
+.vyprava-volba { display: grid; gap: 8px; padding: 14px; border-radius: 14px; border: 2px solid var(--cara); background: var(--panel-plny); color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.vyprava-volba:active { transform: scale(0.98); }
+.vyprava-volba-nadpis { font-weight: 700; }
+.vyprava-volba-hlas { font-size: 1.3em; }
+.vysledky-souhrn { margin: 8px 0; }
 .rodice-pin { width: 160px; letter-spacing: 0.3em; }
 .profily { display: grid; gap: 6px; margin: 6px 0; }
 .profil { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 12px; background: var(--panel-svetly); }

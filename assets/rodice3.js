@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=7f959d38';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=7f959d38';
+import { h } from './dom.js?v=1ec3b180';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=1ec3b180';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -175,6 +175,20 @@ export async function hlasovyVzkaz() {
 }
 
 // ------------------------------------------------------------------ výsledky žáků (učitel)
+// Tabulka třídy (J018): bez serveru – žáci pošlou odkazy s výsledkem, učitel je vloží a dostane tabulku, průměr třídy,
+// nejčastější chyby a soubor CSV pro Excel nebo školní systém.
+export function souhrnTridy(radky) {
+  if (!radky.length) return null;
+  const prumer = Math.round((100 * radky.reduce((s, r) => s + r.b / r.z, 0)) / radky.length);
+  const chyby = new Map();
+  for (const r of radky) for (const c of r.c || []) chyby.set(c, (chyby.get(c) || 0) + 1);
+  return { prumer, chyby: [...chyby].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'cs')).slice(0, 5) };
+}
+export function csvVysledku(radky) {
+  const bunka = (x) => { const t = String(x ?? ''); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const rady = radky.map((r) => [r.j || '', r.n || '', r.b, r.z, `${Math.round((100 * r.b) / r.z)} %`, (r.c || []).join(', '), r.d || ''].map(bunka).join(';'));
+  return `\ufeffžák;úkol;body;z kolika;úspěšnost;chyby;den\n${rady.join('\n')}\n`;
+}
 export function sekceVysledkyZaku({ prectiVysledek }) {
   const pole = h('textarea', { class: 'denik-poznamka vysledky-zaku-pole', rows: 4, placeholder: 'Sem vložte odkazy s výsledky od žáků (každý na nový řádek).', 'aria-label': 'Odkazy s výsledky' });
   const tabulka = h('div', { class: 'vysledky-zaku' });
@@ -183,10 +197,21 @@ export function sekceVysledkyZaku({ prectiVysledek }) {
     const radky = pole.value.split(/\s+/).map((u) => { try { return new URL(u).searchParams.get('vysledek'); } catch { return null; } }).filter(Boolean).map(prectiVysledek)
       .filter((v) => v && Number.isFinite(v.b) && v.z > 0);
     window.globus && (window.globus.vysledkyZaku = radky.length);
-    tabulka.replaceChildren(radky.length ? h('table', { class: 'den-rok' },
+    radky.sort((a, b) => b.b / b.z - a.b / a.z);
+    const souhrn = souhrnTridy(radky);
+    tabulka.replaceChildren(...(radky.length ? [h('table', { class: 'den-rok' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Žák'), h('th', {}, 'Úkol'), h('th', {}, 'Body'), h('th', {}, 'Chyby'), h('th', {}, 'Den'))),
-      h('tbody', {}, ...radky.sort((a, b) => b.b / b.z - a.b / a.z).map((r) => h('tr', {}, h('td', {}, r.j || '?'), h('td', {}, r.n || ''), h('td', {}, `${r.b} z ${r.z}`),
-        h('td', {}, (r.c || []).join(', ') || '—'), h('td', {}, r.d || ''))))) : h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.'));
+      h('tbody', {}, ...radky.map((r) => h('tr', {}, h('td', {}, r.j || '?'), h('td', {}, r.n || ''), h('td', {}, `${r.b} z ${r.z}`),
+        h('td', {}, (r.c || []).join(', ') || '—'), h('td', {}, r.d || ''))))),
+    h('p', { class: 'vysledky-souhrn' }, h('strong', {}, `Průměr třídy: ${souhrn.prumer} %`),
+      souhrn.chyby.length ? ` · nejčastější chyby: ${souhrn.chyby.map(([c, n]) => `${c} (${n}×)`).join(', ')}` : ' · nikdo nechyboval 🎉'),
+    h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-csv', onclick: () => {
+      const url = URL.createObjectURL(new Blob([csvVysledku(radky)], { type: 'text/csv;charset=utf-8' }));
+      const a = h('a', { href: url, download: `vysledky-zaku-${dnesKlic()}.csv` });
+      document.body.append(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+    } }, '⬇️ Stáhnout tabulku (CSV)')] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🧑‍🏫 Výsledky žáků'),
     h('p', { class: 'poznamka' }, 'Žáci po úkolu pošlou odkaz s výsledkem. Vložte je sem a uvidíte tabulku třídy (nic se nikam neposílá).'),

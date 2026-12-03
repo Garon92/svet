@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=7f959d38';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=7f959d38';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=1ec3b180';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=1ec3b180';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -819,15 +819,24 @@ export class Vypravy {
       mapkaTrasy(v.kroky))));
     const r = rozehrana();
     const rv = r && VYPRAVY.find((v) => v.id === r.id);
-    const pokracovat = rv && r.krok > 0 && r.krok < rv.kroky.length - 1 ? h('button', {
-      type: 'button', class: 'tlacitko-start vyprava-pokracovat', onclick: () => this.start(rv, r.krok),
-    }, `▶ Pokračovat: ${rv.ikona} ${rv.nazev} – zastávka ${r.krok + 1} z ${rv.kroky.length}`) : null;
+    const hotovoZastavek = r?.rodinna && Array.isArray(r.navstivene) ? r.navstivene.length : (r?.krok ?? 0) + 1;
+    const pokracovat = rv && hotovoZastavek > 1 && hotovoZastavek < rv.kroky.length ? h('button', {
+      type: 'button', class: 'tlacitko-start vyprava-pokracovat', onclick: () => {
+        if (r.rodinna) this.rodinna = true;
+        this.start(rv, r.krok, r.rodinna ? r.navstivene : null);
+      },
+    }, `▶ Pokračovat: ${rv.ikona} ${rv.nazev}${r.rodinna ? ' 👨‍👩‍👧' : ''} – zastávka ${hotovoZastavek} z ${rv.kroky.length}`) : null;
+    // Rodinná výprava (F048): po každé zastávce si rodina odhlasuje, kam poletí dál (ze dvou zastávek, které ještě neviděla).
+    const rodinna = h('label', { class: 'vyprava-rodinna' },
+      h('input', { type: 'checkbox', class: 'vyprava-rodinna-volba', checked: !!this.rodinna, onchange: (e) => { this.rodinna = e.currentTarget.checked; } }),
+      ' 👨‍👩‍👧 Rodinná výprava – kam poletíte dál, rozhodne hlasování (objevné plavby jedou podle mapy)');
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Výpravy s průvodcem'),
       h('h2', {}, 'Kam se vydáme?'),
       h('p', { class: 'vyprava-uvod' }, 'Glóbus poletí z místa na místo a u každé zastávky ti něco poví.',
         umiCesky() ? ' Texty umí i přečíst nahlas.' : ''),
       pokracovat,
+      rodinna,
       // V prosinci (do Tří králů) jsou Vánoce ve světě první.
       karty(VYPRAVY.filter((v) => !v.plavba).sort((a, b) => (b.id === 'vanoce' && jeAdvent()) - (a.id === 'vanoce' && jeAdvent()))),
       h('h3', { class: 'vypravy-nadpis' }, '⛵ Objevné plavby'),
@@ -848,10 +857,13 @@ export class Vypravy {
     } catch { /* zařízení to nedovolí – nevadí */ }
   }
 
-  start(v, odKroku = 0) {
+  start(v, odKroku = 0, navstivene = null) {
     this.drzObrazovku(true);
     this.vyprava = v;
     this.krok = Math.max(0, Math.min(odKroku, v.kroky.length - 1));
+    // Rodinná výprava: pořadí zastávek si vybírá rodina – pamatuje se, kde už byla (Zpět vrací po vlastní cestě).
+    this.rodinnaVyprava = !!this.rodinna && !v.plavba;
+    this.navstivene = this.rodinnaVyprava ? (Array.isArray(navstivene) && navstivene.length ? navstivene.filter((i) => i >= 0 && i < v.kroky.length) : [this.krok]) : null;
     this.vratVrstvy?.();
     this.vratVrstvy = v.vrstvy ? this.api.zapniVrstvy(v.vrstvy) : null;
     this.prehrava = this.cteni;
@@ -876,8 +888,10 @@ export class Vypravy {
     this.uklid();
     const v = this.vyprava;
     const k = v.kroky[this.krok];
-    ulozRozehranou({ id: v.id, krok: this.krok, t: Date.now() });
-    const posledni = this.krok === v.kroky.length - 1;
+    ulozRozehranou({ id: v.id, krok: this.krok, t: Date.now(), ...(this.rodinnaVyprava ? { rodinna: true, navstivene: this.navstivene } : {}) });
+    const rodinna = this.rodinnaVyprava;
+    const poradi = rodinna ? this.navstivene.length : this.krok + 1;
+    const posledni = rodinna ? this.navstivene.length >= v.kroky.length : this.krok === v.kroky.length - 1;
     const foto = h('div', { class: 'vyprava-foto' });
     if (k.wiki) {
       this.api.souhrn(k.wiki).then((s) => {
@@ -887,7 +901,7 @@ export class Vypravy {
       });
     }
     // Fotku další zastávky stáhnout předem – po „Další“ se ukáže hned.
-    const dalsiKrok = v.kroky[this.krok + 1];
+    const dalsiKrok = rodinna ? null : v.kroky[this.krok + 1];
     if (dalsiKrok?.wiki) this.api.souhrn(dalsiKrok.wiki).then((s) => { if (s?.thumbnail?.source) new Image().src = ostrejsiNahled(s); }).catch(() => {});
     this.tlacitkoPrehrat = h('button', {
       type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.prepniPrehravani(),
@@ -895,13 +909,13 @@ export class Vypravy {
     }, this.prehrava ? '⏸ Pozastavit' : '▶ Přehrávat');
     const textKroku = h('p', { class: 'vyprava-krok-text' }, k.text);
     this.obrazovka(
-      h('div', { class: 'kviz-hlava' }, h('span', {}, `${v.ikona} ${v.nazev}`), h('span', { class: 'kviz-body' }, `${this.krok + 1} / ${v.kroky.length}`)),
-      h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${((this.krok + 1) / v.kroky.length) * 100}%` })),
+      h('div', { class: 'kviz-hlava' }, h('span', {}, `${v.ikona} ${v.nazev}${rodinna ? ' 👨‍👩‍👧' : ''}`), h('span', { class: 'kviz-body' }, `${poradi} / ${v.kroky.length}`)),
+      h('div', { class: 'kviz-prubeh' }, h('span', { style: `width:${(poradi / v.kroky.length) * 100}%` })),
       h('h2', {}, k.nadpis, tlacitkoCti(textKroku, 'Přečíst zastávku', { uvod: k.nadpis })),
       foto,
       textKroku,
       h('div', { class: 'vyprava-ovladani' },
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: this.krok === 0, onclick: () => this.zpet() }, '◀ Zpět'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: rodinna ? this.navstivene.length <= 1 : this.krok === 0, onclick: () => this.zpet() }, '◀ Zpět'),
         umiCesky() ? this.tlacitkoPrehrat : null,
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => (posledni ? this.konec() : this.dalsi()) }, posledni ? 'Dokončit ✓' : 'Další ▶')),
       h('div', { class: 'vyprava-rozhled' }, h('button', { type: 'button', class: 'odkaz-tlacitko vyprava-rozhledni', onclick: () => this.rozhledniSe(k) }, '🔭 Rozhlédni se kolem')),
@@ -965,10 +979,57 @@ export class Vypravy {
   }
 
   dalsi() {
+    if (this.rodinnaVyprava) return this.hlasovani();
     if (!this.vyprava || this.krok >= this.vyprava.kroky.length - 1) return;
     ztlum();
     this.krok += 1;
     this.ukazKrok();
+  }
+
+  // Hlasování rodiny (F048): dvě zastávky, které ještě neviděli (další podle mapy a jedna jiná). Každý klepne
+  // na tu svou, „Letíme!“ vybere tu s víc hlasy (při shodě rozhodne los).
+  hlasovani() {
+    const v = this.vyprava;
+    if (!v) return;
+    const zbyva = v.kroky.map((_, i) => i).filter((i) => !this.navstivene.includes(i));
+    if (!zbyva.length) return this.konec();
+    const jdi = (i) => {
+      ztlum();
+      this.krok = i;
+      this.navstivene.push(i);
+      this.ukazKrok();
+    };
+    if (zbyva.length === 1) return jdi(zbyva[0]);
+    this.stop(false);
+    this.uklid();
+    const prvni = zbyva.find((i) => i > this.krok) ?? zbyva[0];
+    const jine = zbyva.filter((i) => i !== prvni);
+    const moznosti = [prvni, jine[Math.floor(Math.random() * jine.length)]];
+    const hlasy = new Map(moznosti.map((i) => [i, 0]));
+    const pocty = new Map();
+    const karty = moznosti.map((i) => {
+      const k = v.kroky[i];
+      const pocet = h('strong', { class: 'vyprava-hlasy', 'aria-live': 'polite' }, '0');
+      pocty.set(i, pocet);
+      return h('button', { type: 'button', class: 'vyprava-volba', 'data-krok': String(i), onclick: () => {
+        hlasy.set(i, hlasy.get(i) + 1);
+        pocet.textContent = String(hlasy.get(i));
+      } }, h('span', { class: 'vyprava-volba-nadpis' }, k.nadpis), h('span', { class: 'vyprava-volba-hlas' }, '👍 ', pocet));
+    });
+    this.obrazovka(
+      h('div', { class: 'kviz-hlava' }, h('span', {}, `${v.ikona} ${v.nazev} 👨‍👩‍👧`), h('span', { class: 'kviz-body' }, `${this.navstivene.length} / ${v.kroky.length}`)),
+      h('h2', {}, '🗳️ Kam poletíme dál?'),
+      h('p', {}, 'Každý klepne na zastávku, kam chce letět. Pak stiskněte „Letíme!“.'),
+      h('div', { class: 'vyprava-volby' }, ...karty),
+      h('div', { class: 'vyprava-ovladani' },
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.ukazKrok() }, '◀ Zpět k zastávce'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-los', onclick: () => jdi(moznosti[Math.floor(Math.random() * moznosti.length)]) }, '🎲 Rozhodni za nás'),
+        h('button', { type: 'button', class: 'tlacitko-start vyprava-letime', onclick: () => {
+          const nejvic = Math.max(...hlasy.values());
+          const vitezove = moznosti.filter((i) => hlasy.get(i) === nejvic);
+          jdi(vitezove[Math.floor(Math.random() * vitezove.length)]);
+        } }, 'Letíme! ✈️')));
+    ctiSam('Kam poletíme dál? Hlasujte!');
   }
 
   // Rozhlédni se (F046): glóbus se na zastávce nakloní a za 10 s se otočí dokola, pak se vrátí do pohledu zastávky.
@@ -992,6 +1053,13 @@ export class Vypravy {
   }
 
   zpet() {
+    if (this.rodinnaVyprava) {
+      if (this.navstivene.length <= 1) return;
+      ztlum();
+      this.navstivene.pop();
+      this.krok = this.navstivene[this.navstivene.length - 1];
+      return this.ukazKrok();
+    }
     if (!this.vyprava || this.krok === 0) return;
     ztlum();
     this.krok -= 1;
@@ -1013,8 +1081,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=7f959d38'), import('./denik.js?v=7f959d38').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=7f959d38').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=1ec3b180'), import('./denik.js?v=1ec3b180').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=1ec3b180').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));
