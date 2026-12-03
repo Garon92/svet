@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=c12ac73f';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=c12ac73f';
-import { zvuk } from './efekty.js?v=c12ac73f';
-import { SVATKY } from './kultura.js?v=c12ac73f';
-import { JAZYKY } from './kvizdata.js?v=c12ac73f';
+import { h } from './dom.js?v=ba0d4852';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=ba0d4852';
+import { zvuk } from './efekty.js?v=ba0d4852';
+import { SVATKY } from './kultura.js?v=ba0d4852';
+import { JAZYKY } from './kvizdata.js?v=ba0d4852';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -12,6 +12,7 @@ const SVETADILY = {
   evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie',
 };
 const cislo = new Intl.NumberFormat('cs-CZ');
+const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
 const dni = (n) => (n === 1 ? '1 den' : n >= 2 && n <= 4 ? `${n} dny` : `${n} dní`);
 
 const datum = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -205,7 +206,7 @@ export class OtazkaDne {
       if (!b) return null;
       const moznosti = zamichej(rng, [a, b]);
       const vitez = a[klic] > b[klic] ? a : b;
-      const hodnota = (s) => (druh === 'vetsi' ? `${cislo.format(Math.round(s.rozloha))} km²` : `${cislo.format(Math.round(s.obyvatel / 1000) * 1000)} lidí`);
+      const hodnota = (s) => (druh === 'vetsi' ? `${cislo.format(naKm2(s.rozloha))} km²` : `${cislo.format(Math.round(s.obyvatel / 1000) * 1000)} lidí`);
       return {
         text: druh === 'vetsi' ? 'Který stát je větší?' : 'Ve kterém státě žije víc lidí?', moznosti: moznosti.map((x) => x.name),
         spravne: moznosti.indexOf(vitez), vysvetleni: `${a.name}: ${hodnota(a)}, ${b.name}: ${hodnota(b)}.`, stat: vitez.id,
@@ -332,7 +333,7 @@ export class OtazkaDne {
     }
     // Česko (H091): čím je známé české město a kam vede dálnice – data z rychlých kvízů.
     if (druh === 'ceskoMesto' || druh === 'dalnice') {
-      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=c12ac73f');
+      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=ba0d4852');
       const sada = druh === 'dalnice' ? DALNICE : CESKA_MISTA;
       const [co, kde, proc] = vyber(rng, sada);
       const spravne = druh === 'dalnice' ? kde : co;

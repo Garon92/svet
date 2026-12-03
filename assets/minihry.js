@@ -3,11 +3,12 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=c12ac73f';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=c12ac73f';
-import { oslava, zvuk } from './efekty.js?v=c12ac73f';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=ba0d4852';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=ba0d4852';
+import { oslava, zvuk } from './efekty.js?v=ba0d4852';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
+const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
 function zamichej(pole) {
   const a = [...pole];
@@ -119,7 +120,7 @@ export function balonky({ info, vek }) {
 
 // ------------------------------------------------------------------ Výš nebo níž?
 const VLASTNOSTI = [
-  ['rozloha', 'je větší', (s) => s.rozloha, (v) => `${cislo.format(Math.round(v))} km²`],
+  ['rozloha', 'je větší', (s) => s.rozloha, (v) => `${cislo.format(naKm2(v))} km²`],
   ['obyvatel', 'má víc obyvatel', (s) => s.obyvatel, (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`],
   ['hora', 'má vyšší nejvyšší horu', (s) => s.vrchol?.vyska, (v) => `${cislo.format(v)} m`],
 ];
@@ -230,7 +231,7 @@ const lidi = (n) => (n >= 1e6 ? `asi ${cislo.format(Math.round(n / 1e5) / 10)} m
 function napovedyStatu(s, info) {
   const n = [`🌍 Ležím ${SVETADIL[s.kont] || 'na Zemi'} a žije tu ${lidi(s.obyvatel)}.`];
   if (s.vrchol?.nazev) n.push(`⛰️ Moje nejvyšší hora je ${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}.`);
-  else n.push(`📏 Mám rozlohu ${cislo.format(Math.round(s.rozloha || 0))} km².`);
+  else n.push(`📏 Mám rozlohu ${cislo.format(naKm2(s.rozloha || 0))} km².`);
   const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
   n.push(sousede.length ? `🤝 Sousedím se ${sousede.length > 3 ? `státy ${zamichej(sousede).slice(0, 3).join(', ')} a dalšími` : `státy ${sousede.join(', ')}`}.`
     : '🌊 Po souši nesousedím s nikým – všude kolem je moře.');
@@ -660,7 +661,7 @@ export function seradStaty({ info }) {
       if (poradi.length === spravne.length) {
         const dobre = poradi.filter((x, i) => x === spravne[i]).length;
         if (dobre === spravne.length) { oslava(); zvuk('ok'); } else zvuk('chyba');
-        zprava.replaceChildren(dobre === spravne.length ? '🎉 Přesně tak!' : `Správně je: ${spravne.map((x) => `${x.name} (${cislo.format(Math.round(x.rozloha))} km²)`).join(' > ')}.`,
+        zprava.replaceChildren(dobre === spravne.length ? '🎉 Přesně tak!' : `Správně je: ${spravne.map((x) => `${x.name} (${cislo.format(naKm2(x.rozloha))} km²)`).join(' > ')}.`,
           ' ', h('button', { type: 'button', class: 'tlacitko-start', onclick: () => seradStaty({ info }) }, 'Další'));
       }
     },

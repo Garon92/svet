@@ -188,6 +188,7 @@ const SVETADILY_REFERAT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', se
 export function htmlReferatu(s, info = {}) {
   const e = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const cislo = new Intl.NumberFormat('cs-CZ');
+  const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
   const radek = (popis, hodnota) => (hodnota ? `<tr><th>${popis}</th><td>${e(hodnota)}</td></tr>` : '');
   const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
   const lidi = s.obyvatel ? (s.obyvatel >= 1e6 ? `asi ${cislo.format(Math.round(s.obyvatel / 1e5) / 10)} milionu` : `asi ${cislo.format(Math.round(s.obyvatel / 1000) * 1000)}`) : '';
@@ -207,7 +208,7 @@ td{padding:1.5mm 2mm;border:1px solid #ccc}.pole{border:1.5px dashed #777;border
 .hodnoceni b{grid-column:1/-1}.hodnoceni ul{list-style:none;margin:0;padding:0;line-height:1.65}.hodnoceni-tabulka{margin:0;font-size:13px}.hodnoceni-tabulka th{width:auto}
 .hvezdy{font-size:17px;letter-spacing:1px;white-space:nowrap;text-align:center}</style></head><body>
 <div class="hlava">${vlajka}<h1>📝 Můj referát: ${e(s.name)}</h1></div>
-<table>${radek('Hlavní město', s.mesta?.[0])}${radek('Světadíl', SVETADILY_REFERAT[s.kont])}${radek('Počet obyvatel', lidi)}${radek('Rozloha', s.rozloha ? `${cislo.format(Math.round(s.rozloha))} km²` : '')}${radek('Jazyky', (s.jazyky || []).slice(0, 3).join(', '))}${radek('Měna', (s.meny || [])[0])}${radek('Sousedé', sousede.slice(0, 8).join(', ') || (s.stat ? 'po souši nesousedí s nikým' : ''))}${radek('Nejvyšší hora', s.vrchol?.nazev ? `${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}` : '')}</table>
+<table>${radek('Hlavní město', s.mesta?.[0])}${radek('Světadíl', SVETADILY_REFERAT[s.kont])}${radek('Počet obyvatel', lidi)}${radek('Rozloha', s.rozloha ? `${cislo.format(naKm2(s.rozloha))} km²` : '')}${radek('Jazyky', (s.jazyky || []).slice(0, 3).join(', '))}${radek('Měna', (s.meny || [])[0])}${radek('Sousedé', sousede.slice(0, 8).join(', ') || (s.stat ? 'po souši nesousedí s nikým' : ''))}${radek('Nejvyšší hora', s.vrchol?.nazev ? `${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}` : '')}</table>
 ${misto('Co mě na tomhle státě nejvíc zaujalo:', 28)}${misto('Typické jídlo, zvíře nebo slavné místo:', 22)}${misto('🖍️ Nakresli mapu státu nebo obrázek:', 52)}
 ${hodnoceni}
 <p class="pata">Údaje z glóbu „Glóbus – atlas světa česky“ · doplň je z knížky nebo z internetu</p></body></html>`;

@@ -3,9 +3,9 @@
 // dřívější panel Vrstvy, #vrstvy, přenesený do Listu). Hlavička je všude stejná: ← Zpět · název · ✕.
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo.
-import { h } from './dom.js?v=c12ac73f';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=c12ac73f';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=c12ac73f';
+import { h } from './dom.js?v=ba0d4852';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=ba0d4852';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=ba0d4852';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.

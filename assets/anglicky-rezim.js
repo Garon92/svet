@@ -41,7 +41,11 @@ export const SLOVNIK = {
   'Souboj o mapu': 'Map battle', 'Otázka dne ': 'Question of the day', 'Cestovatelský pas': 'Travel passport', 'Tisk a mapy': 'Print and maps', 'Měření': 'Measuring',
   'Kde jsme byli': 'Where we have been', 'Kreslení po glóbu': 'Drawing on the globe', 'Nápověda a nastavení': 'Help and settings',
   'Mořské dno a hory v řezu': 'Sea floor and mountains in profile', 'Slavné sopky a zemětřesení': 'Famous volcanoes and earthquakes',
-  // Karta státu – popisky údajů
+  // Karta státu – oddíly (dávka 552) a popisky údajů
+  'O státě': 'About the country', 'Lidé a jazyk': 'People and language', 'Jídlo, svátky a sport': 'Food, holidays and sport',
+  'Historie a symboly': 'History and symbols', 'Sousedé a cestování': 'Neighbours and travel', 'Zahraj si': "Let's play",
+  'Vytvoř': 'Make something', 'Moje návštěva': 'My visit', 'Odkud jsou údaje': 'Where the facts come from',
+  '🧠 Zopakuj si – 3 otázky': '🧠 Revise – 3 questions',
   'Stát': 'Country', 'Hlavní město': 'Capital city', 'Hlavní města': 'Capital cities', 'Obyvatelé': 'Population', 'Rozloha': 'Area', 'Jazyky': 'Languages',
   'Jazyk': 'Language', 'Měna': 'Currency', 'Nejvyšší hora': 'Highest mountain', 'Místní čas': 'Local time', 'Světadíl': 'Continent', 'Moře': 'Sea',
   'Hustota zalidnění': 'Population density', 'Od Prahy': 'From Prague', 'Teď je tu': 'Season now', 'Anglicky': 'In English', 'Typické jídlo': 'Typical food',

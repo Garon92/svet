@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=c12ac73f';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=c12ac73f';
-import { oslava, zvuk } from './efekty.js?v=c12ac73f';
-import { pozdravStatu } from './pozdravy.js?v=c12ac73f';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=c12ac73f';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=c12ac73f';
-import { zapnuto } from './pristupnost.js?v=c12ac73f';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=c12ac73f';
+import { h, nastavSbaleni } from './dom.js?v=ba0d4852';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=ba0d4852';
+import { oslava, zvuk } from './efekty.js?v=ba0d4852';
+import { pozdravStatu } from './pozdravy.js?v=ba0d4852';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=ba0d4852';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=ba0d4852';
+import { zapnuto } from './pristupnost.js?v=ba0d4852';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=ba0d4852';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -138,6 +138,7 @@ const zamichej = (pole) => {
   return a;
 };
 const cislo = new Intl.NumberFormat('cs-CZ');
+const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
 const cislo1 = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 const bodu = (n) => `${n} ${n === 1 ? 'bod' : n >= 2 && n <= 4 ? 'body' : 'bodů'}`;
 const kolikrat = (k) => (k >= 10 ? cislo.format(Math.round(k)) : cislo1.format(Math.round(k * 10) / 10));
@@ -1899,7 +1900,7 @@ export class Souboj {
       if (!y) return null;
       const t = info[y];
       const vetsi = s[klic] > t[klic] ? jm : t.name;
-      const hodnota = (x) => (klic === 'rozloha' ? `${cislo.format(Math.round(x.rozloha))} km²` : `${cislo1.format(Math.round(x.obyvatel / 100000) / 10)} mil. lidí`);
+      const hodnota = (x) => (klic === 'rozloha' ? `${cislo.format(naKm2(x.rozloha))} km²` : `${cislo1.format(Math.round(x.obyvatel / 100000) / 10)} mil. lidí`);
       const moznosti = zamichej([jm, t.name]);
       return {
         druh, pevne: true, moznosti, spravne: moznosti.indexOf(vetsi),
@@ -1931,7 +1932,7 @@ export class Souboj {
       const k = r < 0.8 ? 0 : r < 2 ? 1 : r < 10 ? 2 : 3;
       return {
         druh, pevne: true, text: `Jak velký je stát ${jm} proti Česku?`, moznosti: VELIKOST_CESKO, spravne: k,
-        vysvetleni: `${jm} má ${cislo.format(Math.round(s.rozloha))} km², Česko 78 871 km² – to je ${r >= 1 ? `asi ${kolikrat(r)}× víc` : `asi ${kolikrat(1 / r)}× míň`}.`,
+        vysvetleni: `${jm} má ${cislo.format(naKm2(s.rozloha))} km², Česko 78 871 km² – to je ${r >= 1 ? `asi ${kolikrat(r)}× víc` : `asi ${kolikrat(1 / r)}× míň`}.`,
       };
     }
     // Zvířata států (K118): zvíře z vrstvy Zvířata světa, které ve státě žije; špatné možnosti jsou zvířata jiných států.

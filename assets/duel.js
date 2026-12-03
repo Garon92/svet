@@ -1,10 +1,10 @@
 // Souboj dvou hráčů na jednom tabletu: obrazovka je rozdělená napůl, horní polovina je otočená pro hráče
 // naproti. Oba vidí stejnou otázku (vlajka, hlavní město, světadíl, kdo je větší) a kdo první klepne správně,
 // získá bod. Kdo klepne špatně, musí v tomhle kole počkat – odpovídat může už jen druhý.
-import { h } from './dom.js?v=c12ac73f';
-import { mluv } from './hlas.js?v=c12ac73f';
-import { oslava, zvuk } from './efekty.js?v=c12ac73f';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=c12ac73f';
+import { h } from './dom.js?v=ba0d4852';
+import { mluv } from './hlas.js?v=ba0d4852';
+import { oslava, zvuk } from './efekty.js?v=ba0d4852';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=ba0d4852';
 
 const OTAZEK = 10;
 const KONTINENT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
@@ -19,6 +19,7 @@ function zamichej(pole) {
   return a;
 }
 const cislo = new Intl.NumberFormat('cs-CZ');
+const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
 
 /** Otázky pro souboj ze státních údajů. vek: '5-7' | '8-10' | '11+' */
 export function otazkyDuelu(info, vek = '8-10', pocet = OTAZEK) {
@@ -51,7 +52,7 @@ export function otazkyDuelu(info, vek = '8-10', pocet = OTAZEK) {
       if (!b) continue;
       const vetsi = s.rozloha > b.rozloha ? s : b;
       out.push({ druh, otazka: 'Který stát je větší?', odpovedi: zamichej([s.name, b.name]), spravne: vetsi.name,
-        vysvetleni: `${vetsi.name} má ${cislo.format(Math.round(vetsi.rozloha))} km², ${(vetsi === s ? b : s).name} ${cislo.format(Math.round((vetsi === s ? b : s).rozloha))} km².` });
+        vysvetleni: `${vetsi.name} má ${cislo.format(naKm2(vetsi.rozloha))} km², ${(vetsi === s ? b : s).name} ${cislo.format(naKm2((vetsi === s ? b : s).rozloha))} km².` });
     }
     pouzite.add(`${druh}${s.id}`);
   }

@@ -490,6 +490,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (vidět mapa), při rolování dlouhé karty zůstane nahoře název s vlajkou. Nejvyšší hora je odkaz na glóbus, u měny je
   přibližný kurz na koruny, u některých států „Dřívější jméno“ a „Co znamená jméno“. Přiblížení k místu při otevřené
   kartě posune cíl mimo kartu; místo prázdného místa se při načítání článku ukáže kostra textu.
+- **Karta státu přehledně:** nahoře vlajka, název a to hlavní (hlavní město, světadíl, obyvatelé, rozloha, Věděl jsi?)
+  s tlačítky Přiblížit na mapě, 📏 Porovnat velikost, 🎲 Jiný náhodný stát a ✈️ Letíme sem. Všechno ostatní je
+  v řádcích, které se rozbalí klepnutím: 📖 O státě (rozbalený), 🌦️ Příroda a počasí, 🗣️ Lidé a jazyk, 🍲 Jídlo,
+  svátky a sport, 📜 Historie a symboly, 🧭 Sousedé a cestování, 🎮 Zahraj si (i 🧠 Zopakuj si – 3 otázky), ✏️ Vytvoř
+  (tisk, referát, omalovánka, pohlednice), 📔 Moje návštěva (deník, oblíbené, cesta snů, sdílení) a 📚 Odkud jsou
+  údaje. Co dítě rozbalí nebo sbalí, si zařízení pamatuje i pro další státy; 🔊 přečte, co je vidět; tisk karty
+  vytiskne i sbalené řádky. Předškolák vidí tři údaje, text pro malé a Zahraj si. Malé státy mají rozlohu
+  s desetinou (Vatikán 0,4 km², dřív „0 km²“).
 - **Malé státy** mají na glóbu zlatý kroužek a **velikost písma** z Nastavení zvětší i popisky na mapě.
 - **Denní cíl:** kroužek na tlačítku Kvíz se plní s každou otázkou, po 10 otázkách za den je ✓. V nastavení kvízu je
   nahoře „▶ Hrát hned“; rychlé kvízy s vysvětlením čekají na „Další ▶“ (vysvětlení jde přečíst 🔊).

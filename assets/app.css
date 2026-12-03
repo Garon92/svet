@@ -1336,6 +1336,10 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
   body.tisk-karty #info .denik, body.tisk-karty #info .info-tlacitka, body.tisk-karty #info .info-mapy, body.tisk-karty #info::before { display: none !important; }
   body.tisk-karty #info .fakta button, body.tisk-karty #info .stitky button { display: inline !important; border: 0 !important; padding: 0 !important; font: inherit; }
   body.tisk-karty #info .stitky button::after { content: ", "; }
+  /* Oddíly karty (552): na papíře jako nadpisy bez šipky; oddíly jen s tlačítky (hraj, vytvoř, moje) se netisknou. */
+  body.tisk-karty #info .karta-oddil > summary::after { display: none; }
+  body.tisk-karty #info .karta-oddil[data-oddil="hrat"], body.tisk-karty #info .karta-oddil[data-oddil="vytvor"],
+  body.tisk-karty #info .karta-oddil[data-oddil="moje"], body.tisk-karty #info .karta-oddil[data-oddil="zdroje"] { display: none !important; }
   body.tisk-karty .jen-tisk { display: block; }
   .tisk-poznamky { margin-top: 18px; }
   .tisk-radek { height: 34px; border-bottom: 1px solid #999; }
@@ -2115,8 +2119,11 @@ body.velka-pismena .presne-pismo, body.velka-pismena .presne-pismo * { text-tran
 body.predskolak .objevuj-dlazdice { min-height: 92px; }
 body.predskolak .objevuj-ikona { font-size: 42px; }
 body.predskolak .objevuj-text small, body.predskolak .vyprava-text small, body.predskolak .napoveda-telo p.poznamka { display: none; }
-body.predskolak #info .fakta > div:nth-child(n+4), body.predskolak #info .wiki, body.predskolak #info .sousede, body.predskolak #info .info-mapy,
+body.predskolak #info .fakta > div:nth-child(n+4), body.predskolak #info .wiki:not(:has(.pro-male)), body.predskolak #info .sousede, body.predskolak #info .info-mapy,
 body.predskolak #info .minulost, body.predskolak #info .karta-navic, body.predskolak #info .podnebi, body.predskolak #info .srovnani { display: none; }
+/* Karta státu pro předškoláky: nahoře vlajka a tři údaje, text pro malé (O státě) a Zahraj si – ostatní oddíly ne. */
+body.predskolak #info .karta-oddil:not([data-oddil="o-state"]):not([data-oddil="hrat"]),
+body.predskolak #info .karta-oddil[data-oddil="o-state"]:not(:has(.pro-male)) { display: none; }
 body.predskolak #info .vlajka { width: 96px; height: auto; }
 body.predskolak .kviz-moznost, body.predskolak .tlacitko-start, body.predskolak .tlacitko-sekundarni { min-height: 52px; font-size: calc(17px * var(--pismo)); }
 
@@ -3024,3 +3031,35 @@ body.list-otevreny .maplibregl-ctrl-bottom-left { visibility: hidden; }
   .list[data-stranka^="vrstvy:"] { max-height: 46vh; max-height: 46dvh; }
   body.list-otevreny:has(.list[data-stranka^="vrstvy:"]) .stav { top: var(--pod-hlavickou, 76px); bottom: auto; }
 }
+
+/* ------------------------------------------------------------------ karta státu po oddílech (dávka 552) */
+/* Nahoře to hlavní (vlajka, název, hlavní město, světadíl, obyvatelé, rozloha) a hlavní tlačítka; pod tím řádky, které
+   jdou rozbalit – šipka vpravo se při rozbalení otočí dolů. */
+.karta-oddily { margin-top: 14px; border-top: 1px solid var(--cara); }
+.karta-oddil { border-bottom: 1px solid var(--cara); }
+.karta-oddil > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 6px 4px; font-weight: 700; font-size: calc(15px * var(--pismo));
+}
+.karta-oddil > summary::-webkit-details-marker { display: none; }
+.karta-oddil > summary::after {
+  content: '›'; margin-left: auto; font-size: 1.45em; line-height: 1; color: var(--text-tlumeny); transition: transform 0.15s;
+}
+.karta-oddil[open] > summary::after { transform: rotate(90deg); }
+.karta-oddil > summary:hover .karta-oddil-nazev { color: var(--akcent); }
+.karta-oddil-ikona { font-size: 1.2em; width: 1.6em; text-align: center; flex: none; }
+.karta-oddil-telo { padding: 0 2px 14px; }
+.karta-oddil-telo > .fakta:first-child { margin-top: 2px; }
+.karta-oddil-telo > .info-tlacitka:first-child .tlacitko-sekundarni { margin-top: 0; }
+.karta-oddil .co-dal { margin-top: 0; padding-top: 0; border-top: 0; }
+.karta-oddil .co-dal > .nadtitul { display: none; }
+.karta-oddil .info-mapy { margin-top: 12px; padding-top: 0; border-top: 0; }
+.karta-oddil .wiki { margin-top: 0; }
+.karta-oddil.zdroje-karty { margin-top: 0; font-size: inherit; color: inherit; }
+.karta-oddil.zdroje-karty > summary { min-height: 46px; }
+.karta-oddil.zdroje-karty .karta-oddil-telo { font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
+@media (prefers-reduced-motion: reduce) { .karta-oddil > summary::after { transition: none; } }
+/* Hlavní údaje karty zůstanou i na telefonu ve dvou sloupcích (krátké hodnoty – Paříž, Evropa) – karta je kratší. */
+.fakta.fakta-hlavni { grid-template-columns: 1fr 1fr; }
+/* 🔊 s nápisem (🔊 Přečíst) na dotykové obrazovce: široké podle nápisu – ne čtvereček 38 px, ze kterého nápis přetékal. */
+@media (pointer: coarse) { body.hlas-ok .tlacitko-hlas.s-textem, .tlacitko-hlas.s-textem.viditelne { width: auto; height: 38px; } }

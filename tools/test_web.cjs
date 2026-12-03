@@ -1178,8 +1178,9 @@ const ticho = (k) => k.addInitScript(() => {
     await page.fill('#hledat', 'japonsko');
     await cekejNaVysledky(page, 'japonsko');
     await page.keyboard.press('Enter');
-    await page.waitForSelector('#info .pozdrav', { timeout: 30_000 });
-    await page.waitForSelector('#info .podnebi .diagram-podnebi', { timeout: 30_000 });
+    // Pozdrav a podnebí jsou ve sbalených oddílech (dávka 552) – stačí, že v kartě jsou.
+    await page.waitForSelector('#info .pozdrav', { state: 'attached', timeout: 30_000 });
+    await page.waitForSelector('#info .podnebi .diagram-podnebi', { state: 'attached', timeout: 30_000 });
     await page.waitForFunction(() => /Suši/.test(document.querySelector('#info').textContent), null, { timeout: 30_000 });
     ocekavej(/Svátek/.test(await page.textContent('#info')), 'svátek v kartě státu');
     ocekavej(/Anglicky: Japan/.test(await page.textContent('#info')), 'anglický název v kartě státu');
@@ -1205,6 +1206,7 @@ const ticho = (k) => k.addInitScript(() => {
     });
     ocekavej(opakuj.tlacitko && /Výborně/.test(opakuj.dobre) && /banana/.test(opakuj.spatne) && /Japan/.test(opakuj.spatne), `opakuj po mně anglicky (${JSON.stringify(opakuj)})`);
     ocekavej(/Děkuji: ありがとう \(čti arigató\)/.test(await page.textContent('#info')), 'děkuji v místním jazyce v kartě státu');
+    await page.evaluate(() => { document.querySelector('#info details.karta-oddil[data-oddil="moje"]').open = true; });
     await klikni(page, '#info .denik-pridat .stitek');
     ocekavej(await page.evaluate(() => window.globus.denik.mista.length === 1), 'zápis do deníku');
     // Fotka nebo kresba k místu (E090): zmenší se na 1024 px, uloží jen v zařízení (IndexedDB) a jde smazat.
@@ -1235,6 +1237,100 @@ const ticho = (k) => k.addInitScript(() => {
       return r;
     });
     ocekavej(fotka.nahled && fotka.sirka === 1024 && fotka.mensi && fotka.foto && fotka.smazano, `fotka k místu v deníku (${JSON.stringify(fotka)})`);
+
+    krok('karta státu 2: nahoře hlavní údaje, zbytek ve sbalených oddílech, 🔊 čte, co je vidět, tisk všechno');
+    {
+      const karta = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const info = document.getElementById('info');
+        const vidno = (el) => !!el && el.checkVisibility() && el.getClientRects().length > 0;
+        const oddil = (k) => info.querySelector(`details.karta-oddil[data-oddil="${k}"]`);
+        const stavy = () => [...info.querySelectorAll('.karta-oddily > details.karta-oddil')].map((d) => `${d.dataset.oddil}${d.open ? '+' : ''}`).join(' ');
+        const ulozeno = () => localStorage.getItem('globus-karta-oddily');
+        const ukaz = async (id, jmeno) => {
+          g.ukazStat(id);
+          for (let i = 0; i < 100 && (info.hidden || !jmeno.test(info.querySelector('h2')?.textContent || '') || !oddil('cesta')); i += 1) await cekej(100);
+        };
+        const cteni = (o) => g.textKarty(o).map((c) => (typeof c === 'string' ? c : c.text)).join('');
+        localStorage.removeItem('globus-karta-oddily');
+        await ukaz('FRA', /Francie/);
+        const v = {};
+        v.hlavni = [...info.querySelectorAll('.fakta-hlavni > div > dt')].map((d) => d.textContent.trim());
+        v.oddily = stavy();
+        // Jedna věc jednou: žádný řádek údajů není v kartě dvakrát.
+        const dt = [...info.querySelectorAll('.fakta dt')].map((d) => d.textContent.trim());
+        v.radku = dt.length;
+        v.dvakrat = dt.filter((x, i) => dt.indexOf(x) !== i);
+        // Bez rozbalování je vidět jen pár tlačítek (hlavní město a hlavní řada) a řádky oddílů.
+        v.tlacitka = [...info.querySelectorAll('button')].filter((b) => vidno(b) && !b.closest('.info-ovladani, .info-hlava, .wiki') && !b.matches('.tlacitko-hlas'))
+          .map((b) => b.textContent.trim());
+        v.souhrny = [...info.querySelectorAll('details.karta-oddil > summary')].filter(vidno).length;
+        // 🔊 čte jen to, co je vidět – sbalený oddíl ne, rozbalený ano.
+        v.cteniSbalene = /Hlavní město: /.test(cteni({})) && !/Měna: /.test(cteni({})) && !/Nejvyšší hora: /.test(cteni({}));
+        oddil('cesta').open = true;
+        v.cteniRozbalene = /Měna: /.test(cteni({}));
+        // Rozbalení z programu (tisk, test) se nepamatuje – jen klepnutí dítěte.
+        v.poProgramu = ulozeno();
+        oddil('priroda').querySelector('summary').click();
+        await cekej(50);
+        v.klepnuti = [oddil('priroda').open, ulozeno()];
+        await ukaz('DEU', /Německo/);
+        v.dalsiKarta = stavy();
+        oddil('priroda').querySelector('summary').click();
+        await cekej(50);
+        v.sbaleni = [oddil('priroda').open, ulozeno()];
+        // 🧠 Zopakuj si v oddílu Zahraj si: tři otázky o státu, karta zůstane otevřená pod nimi.
+        oddil('hrat').open = true;
+        info.querySelector('.karta-zopakuj').click();
+        for (let i = 0; i < 50 && !document.querySelector('dialog#kvizy3[open] .kviz-moznost'); i += 1) await cekej(100);
+        v.zopakuj = [!!document.querySelector('dialog#kvizy3[open] .kviz-moznost'), /Německo/.test(document.querySelector('dialog#kvizy3')?.textContent || ''), !info.hidden];
+        document.getElementById('kvizy3')?.close();
+        // Tisk karty vytiskne i sbalené oddíly a po tisku je zase sbalí.
+        await ukaz('FRA', /Francie/);
+        const tisk = window.print;
+        let priTisku = null;
+        window.print = () => { priTisku = [...info.querySelectorAll('details.karta-oddil')].every((d) => d.open) && document.body.classList.contains('tisk-karty'); };
+        oddil('vytvor').querySelector('.info-tlacitka button').click();
+        for (let i = 0; i < 40 && priTisku === null; i += 1) await cekej(50);
+        window.dispatchEvent(new Event('afterprint'));
+        window.print = tisk;
+        v.tisk = [priTisku, stavy(), document.body.classList.contains('tisk-karty'), ulozeno()];
+        // Předškolák: nahoře tři údaje, krátký text pro malé a Zahraj si – ostatní oddíly ne.
+        document.body.classList.add('predskolak');
+        await ukaz('FRA', /Francie/);
+        for (let i = 0; i < 50 && !info.querySelector('.pro-male'); i += 1) await cekej(100);
+        v.predskolak = [[...info.querySelectorAll('details.karta-oddil')].filter(vidno).map((d) => d.dataset.oddil).join(' '), vidno(info.querySelector('.pro-male')),
+          [...info.querySelectorAll('.fakta-hlavni > div')].filter(vidno).length];
+        document.body.classList.remove('predskolak');
+        // Anglický režim přeloží názvy oddílů (a vypnutí je vrátí).
+        const ver = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const en = await import(`/assets/anglicky-rezim.js?v=${ver}`);
+        en.nastavAnglicky(true);
+        await ukaz('FRA', /France|Francie/);
+        await cekej(200);
+        v.anglicky = [...info.querySelectorAll('details.karta-oddil .karta-oddil-nazev')].map((x) => x.textContent).join(' | ');
+        en.nastavAnglicky(false);
+        await cekej(200);
+        v.cesky = info.querySelector('details.karta-oddil .karta-oddil-nazev')?.textContent;
+        info.querySelector('.info-ovladani .zavrit')?.click();
+        localStorage.removeItem('globus-karta-oddily');
+        return v;
+      });
+      ocekavej(['Hlavní město', 'Světadíl', 'Obyvatel', 'Rozloha'].every((x) => karta.hlavni.includes(x)) && karta.hlavni.length <= 6
+        && karta.oddily === 'o-state+ priroda lide zvyky historie cesta hrat vytvor moje zdroje' && karta.radku >= 20 && !karta.dvakrat.length
+        && karta.tlacitka.length <= 6 && karta.tlacitka.includes('📏 Porovnat velikost') && karta.souhrny === 10,
+      `karta státu: nahoře hlavní údaje, oddíly sbalené, nic dvakrát (${JSON.stringify(karta)})`);
+      ocekavej(karta.cteniSbalene && karta.cteniRozbalene && karta.poProgramu === null, `karta státu: 🔊 čte jen to, co je vidět (${JSON.stringify(karta)})`);
+      ocekavej(karta.klepnuti[0] && karta.klepnuti[1] === '{"priroda":true}' && karta.dalsiKarta === 'o-state+ priroda+ lide zvyky historie cesta hrat vytvor moje zdroje'
+        && !karta.sbaleni[0] && karta.sbaleni[1] === '{"priroda":false}', `karta státu: rozbalení oddílu si zařízení pamatuje (${JSON.stringify(karta)})`);
+      ocekavej(karta.zopakuj.every(Boolean), `karta státu: Zopakuj si – 3 otázky (${JSON.stringify(karta.zopakuj)})`);
+      ocekavej(karta.tisk[0] === true && karta.tisk[1] === 'o-state+ priroda lide zvyky historie cesta hrat vytvor moje zdroje' && !karta.tisk[2]
+        && karta.tisk[3] === '{"priroda":false}', `karta státu: tisk rozbalí všechno a pak zase sbalí (${JSON.stringify(karta.tisk)})`);
+      ocekavej(karta.predskolak[0] === 'o-state hrat' && karta.predskolak[1] && karta.predskolak[2] === 3, `karta státu pro předškoláky (${JSON.stringify(karta.predskolak)})`);
+      ocekavej(/^About the country \| Nature and weather \| People and language \| Food, holidays and sport \| History and symbols \| Neighbours and travel \| Let's play \| Make something \| My visit \| Where the facts come from$/.test(karta.anglicky)
+        && karta.cesky === 'O státě', `karta státu anglicky (${karta.anglicky} → ${karta.cesky})`);
+    }
 
     krok('mapy minulosti a objevné plavby');
     await page.evaluate(() => document.getElementById('vrstva-dejiny').click());
@@ -3004,7 +3100,7 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('karta státu: V minulosti a Dnes je tu; legenda na mapě');
     await page.evaluate(() => window.globus.ukazStat?.('CZE'));
-    await page.waitForSelector('#info:not([hidden]) details.minulost', { timeout: 30_000 });
+    await page.waitForSelector('#info:not([hidden]) details.minulost', { state: 'attached', timeout: 30_000 });
     await page.evaluate(() => { const d = document.querySelector('#info details.minulost'); d.open = true; d.dispatchEvent(new Event('toggle')); });
     await page.waitForFunction(() => /Velkomoravská říše/.test(document.querySelector('#info details.minulost')?.textContent || ''), null, { timeout: 30_000 });
     ocekavej(await page.$('#info .co-dal'), 'karta státu nabízí, co dál (kvíz, lekce, skládačka)');
@@ -3043,7 +3139,7 @@ const ticho = (k) => k.addInitScript(() => {
     await page.waitForFunction(() => [...document.querySelectorAll('#vysledky li[role="option"]')].some((li) => li.textContent.startsWith('Česko')), null, { timeout: 30_000 });
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info:not([hidden]) .fakta', { timeout: 30_000 });
-    await page.waitForFunction(() => /Roční období teď/.test(document.querySelector('#info .fakta')?.textContent) && !/…/.test(document.querySelector('#info .fakta')?.textContent), null, { timeout: 30_000 });
+    await page.waitForFunction(() => /Roční období teď/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')) && !/…/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')), null, { timeout: 30_000 });
     const kartaCz = await page.textContent('#info');
     ocekavej(/Hustota zalidnění/.test(kartaCz) && /Bez moře/.test(kartaCz) && /na světě/.test(kartaCz) && await page.$('#info .vlajka-zajimavost'),
       'karta Česka: hustota, moře, pořadí ve světě a zajímavost o vlajce');
@@ -4715,8 +4811,8 @@ const ticho = (k) => k.addInitScript(() => {
 
       // Karta Japonska: počítání a zmrzlina.
       await page.evaluate(() => window.globus.ukazStat('JPN'));
-      await cekejNa(page, 'karta Japonska: počítání a ceny', () => /いち/.test(document.querySelector('#info .karta-navic')?.textContent || '')
-        && /zmrzlin/.test(document.querySelector('#info .karta-navic')?.textContent || ''));
+      await cekejNa(page, 'karta Japonska: počítání a ceny', () => /いち/.test(document.querySelector('#info .karta-navic-jazyk')?.textContent || '')
+        && /zmrzlin/.test(document.querySelector('#info .karta-navic-ceny')?.textContent || ''));
       const navic = await page.evaluate(() => { const d = document.querySelector('#info .ceny'); d.open = true; return d.textContent; });
       ocekavej(/japonský jen/.test(navic) && /Kč/.test(navic), `karta Japonska: měna a zmrzlina v korunách (${navic.slice(0, 120)})`);
       // Na které straně se jezdí (doplní se z data/jizda.json).
@@ -4827,7 +4923,7 @@ const ticho = (k) => k.addInitScript(() => {
 
       // Titulek při přehrávání hymny.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
-      await page.waitForSelector('#info .hymna audio', { timeout: 30_000 });
+      await page.waitForSelector('#info .hymna audio', { state: 'attached', timeout: 30_000 });
       const titulek = await page.evaluate(async () => {
         const a = document.querySelector('#info .hymna audio');
         a.dispatchEvent(new Event('play'));
@@ -5353,8 +5449,8 @@ const ticho = (k) => k.addInitScript(() => {
       // Karta státu: od domova a východ a západ Slunce.
       const domovId = await page.evaluate(() => { window.globus.denik.pridej({ n: 'Test – domov', bod: [16.6, 49.2], druh: 'domov' }); return window.globus.denik.mista.find((m) => m.n === 'Test – domov').id; });
       await page.evaluate(() => window.globus.ukazStat('FRA'));
-      await cekejNa(page, 'karta Francie: od domova a Slunce', () => /Od domova/.test(document.querySelector('#info .fakta')?.textContent || '') && /vyjde v/.test(document.querySelector('#info .fakta')?.textContent || ''));
-      const fakta = await page.textContent('#info .fakta');
+      await cekejNa(page, 'karta Francie: od domova a Slunce', () => /Od domova/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')) && /vyjde v/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')));
+      const fakta = await page.evaluate(() => [...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' '));
       ocekavej(/od domova/.test(fakta) && /zapadne v/.test(fakta), 'karta státu: od domova a Slunce dnes');
       // Karta místa (město v Česku): od domova vzdušnou čarou a odkaz na výlet.
       await page.evaluate(() => window.globus.ukazMistoKarta({ name: 'Praha', typ: 'cz_mesto', pop: 1300000, kraj: 'Praha' }, [14.42, 50.09]));
@@ -8997,7 +9093,7 @@ const ticho = (k) => k.addInitScript(() => {
         v.ostrovyJpn = await pockej(/Ostrovní stát[\s\S]*14 000 ostrovů[\s\S]*Honšú/);
         g.ukazStat('CZE');
         v.rostlinyCze = await pockej(/Rostliny tady \(\d+\)[\s\S]*Koniklec velkokvětý/);
-        v.bezOstrovuCze = !/🏝️ Ostrov/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '');
+        v.bezOstrovuCze = !/🏝️ Ostrov/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' '));
         g.ukazKraj('CZ-80');
         v.krajOkresy = await pockej(/Okresy v kraji \(6\)[\s\S]*Frýdek-Místek/);
         v.krajZeme = /Historická země\s*Slezsko a Morava[\s\S]*Ostravicí/.test(text());
@@ -9786,7 +9882,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(domino.pocet === 14 && domino.kruh && domino.obrazky === 14, `domino vlajek (${JSON.stringify(domino)})`);
       // Dřívější jméno v kartě státu (Srí Lanka – Cejlon).
       await page.evaluate(() => window.globus.ukazStat('LKA'));
-      await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'dřívější jméno v kartě', () => /Dřívější jméno\s*Cejlon/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
       await cekejNa(page, 'oznámení pro čtečku', () => /Otevřena karta: Srí Lanka/.test(document.getElementById('ohlas')?.textContent || ''), null, 10_000);
       ocekavej(await page.evaluate(() => /\d\u00a0km²/.test(document.querySelector('#info .fakta')?.textContent || '')), 'rozloha: číslo a km² s pevnou mezerou');
       // Jazyk (C043): stránka je česky a cizí pozdrav v kartě má svůj jazyk (Francie – francouzsky), anglický název lang="en".
@@ -9802,10 +9898,10 @@ const ticho = (k) => k.addInitScript(() => {
           text: p ? hl.textPrvku(p) : '' };
       });
       ocekavej(odstavce.srovnani && !/🔊/.test(odstavce.text) && odstavce.text.length > 10, `🔊 u odstavců karty (${JSON.stringify(odstavce)})`);
-      ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test(document.querySelector('#info .fakta')?.textContent || '')
+      ocekavej(await page.evaluate(() => /Zásuvka.*jako u nás/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' '))
         && document.querySelectorAll('#info .zasuvka-obrazek circle.zasuvka-dira').length === 2), 'zásuvka v kartě Francie (s obrázkem)');
       await page.evaluate(() => window.globus.ukazStat('GBR'));
-      await cekejNa(page, 'zásuvka britská s obrázkem', () => /britská/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
+      await cekejNa(page, 'zásuvka britská s obrázkem', () => /britská/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' '))
         && document.querySelectorAll('#info:not([hidden]) .zasuvka-obrazek rect.zasuvka-dira').length === 3, null, 15_000);
       // Zvláštní hlavní města (A069): pod hlavním městem krátká vysvětlivka.
       for (const [id, vzor] of [['NLD', 'Haag'], ['AUS', 'Sydney'], ['NRU', 'úředně hlavní město nemá']]) {
@@ -9900,10 +9996,10 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(Object.values(tahOkna).every(Boolean), `zavření okna tahem dolů (${JSON.stringify(tahOkna)})`);
       await page.evaluate(() => window.globus.ukazStat('ISL'));
-      await cekejNa(page, 'co znamená jméno v kartě', () => /Co znamená jméno\s*🔤 ledová země/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '')
-        && !/Dřívější jméno/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 15_000);
-      await cekejNa(page, 'slavná osobnost v kartě Islandu se neukáže', () => !document.querySelector('#info .fakta')?.textContent.includes('Slavná osobnost'), null, 10_000);
-      await cekejNa(page, 'kurz islandské koruny v kartě', () => /islandská koruna: 100 ≈ [\d,]+ Kč/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'co znamená jméno v kartě', () => /Co znamená jméno\s*🔤 ledová země/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' '))
+        && !/Dřívější jméno/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
+      await cekejNa(page, 'slavná osobnost v kartě Islandu se neukáže', () => ![...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ').includes('Slavná osobnost'), null, 10_000);
+      await cekejNa(page, 'kurz islandské koruny v kartě', () => /islandská koruna: 100 ≈ [\d,]+ Kč/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
       // Razítko „buch“: otiskne se s vlajkou a jménem a samo zmizí.
       const buch = await page.evaluate(async () => {
         const el = window.globus.razitkoBuch('JPN');
@@ -9918,12 +10014,12 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNa(page, 'státy na Dunaji v kartě řeky', () => /Dunaj teče přes 10 států: Německo/.test(document.querySelector('#info:not([hidden]) .reka-staty')?.textContent || ''), null, 15_000);
       // Slavná osobnost v kartě Rakouska.
       await page.evaluate(() => window.globus.ukazStat('AUT'));
-      await cekejNa(page, 'slavná osobnost v kartě', () => /Slavná osobnost\s*⭐ Wolfgang Amadeus Mozart/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
-      await cekejNa(page, 'symbol v kartě', () => /Symbol\s*🦅 orel ve státním znaku/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
-      await cekejNa(page, 'sport v kartě', () => /Ve sportu\s*⛷️ sjezdové lyžování/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
-      await cekejNa(page, 'Věděl jsi? v kartě', () => /Věděl jsi\?\s*💡 Ve Vídni je nejstarší zoo/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'slavná osobnost v kartě', () => /Slavná osobnost\s*⭐ Wolfgang Amadeus Mozart/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
+      await cekejNa(page, 'symbol v kartě', () => /Symbol\s*🦅 orel ve státním znaku/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
+      await cekejNa(page, 'sport v kartě', () => /Ve sportu\s*⛷️ sjezdové lyžování/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
+      await cekejNa(page, 'Věděl jsi? v kartě', () => /Věděl jsi\?\s*💡 Ve Vídni je nejstarší zoo/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
       // Krátká historie (G023): v kartě Rakouska řádek o Habsburcích; každý stát světa má aspoň tři věty.
-      await cekejNa(page, 'krátká historie v kartě', () => /Krátká historie\s*Rakousku přes 600 let vládl rod Habsburků/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, 15_000);
+      await cekejNa(page, 'krátká historie v kartě', () => /Krátká historie\s*Rakousku přes 600 let vládl rod Habsburků/.test([...document.querySelectorAll('#info:not([hidden]) .fakta')].map((d) => d.textContent).join(' ')), null, 15_000);
       const historieStatu = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const { HISTORIE_STATU } = await import(`/assets/historie-statu.js?v=${v}`);
@@ -9950,7 +10046,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       // Referát o státě: vlajka a údaje (hlavní město, sousedé) + místa na poznámky.
       await page.evaluate(() => window.globus.ukazStat?.('FRA'));
-      await page.waitForSelector('#info:not([hidden]) .karta-referat', { timeout: 30_000 });
+      await page.waitForSelector('#info:not([hidden]) .karta-referat', { state: 'attached', timeout: 30_000 });
       await page.evaluate(() => document.querySelector('#info .karta-referat').click());
       await cekejNa(page, 'referát o státě k tisku', () => {
         const d = window.globus.posledniTiskReferatu?.contentDocument;
@@ -10041,7 +10137,7 @@ const ticho = (k) => k.addInitScript(() => {
         && /Můj referát/.test(los.nadpis) && los.kontrola === 5 && los.hvezdy === 6, `losování státu pro referát (${JSON.stringify(los)})`);
       // Omalovánka státu (E092): obrys Francie bez zámořských území, tečka Paříže, prázdná vlajka.
       await page.evaluate(() => window.globus.ukazStat?.('FRA'));
-      await page.waitForSelector('#info:not([hidden]) .karta-omalovanka', { timeout: 30_000 });
+      await page.waitForSelector('#info:not([hidden]) .karta-omalovanka', { state: 'attached', timeout: 30_000 });
       await page.evaluate(() => document.querySelector('#info .karta-omalovanka').click());
       await cekejNa(page, 'omalovánka státu k tisku', () => {
         const d = window.globus.posledniTiskOmalovanky?.contentDocument;
