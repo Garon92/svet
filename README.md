@@ -711,6 +711,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Voda, lodě a rekordy:** vrstvy 🛶 Města na vodě (Benátky, Amsterdam, Ganvié, Kampong Ayer, ostrovy Uros, Nan Madol…),
   🚢 Slavné lodě a vraky (Titanic, Vasa, Kon-Tiki, Endurance, Bounty, Chufuova bárka…) a 🏆 Rekordní zvířata (gepard,
   plejtvák, žirafa, kalypta, želva Jonathan, rybák dlouhoocasý…) s rychlými kvízy.
+- **Příroda a pravěk:** vrstvy 🌈 Barevná místa Země (duhové hory, růžové jezero Hillier, Caño Cristales, Dallol, svítící
+  pláž Vaadhoo…), 🦴 Naleziště pravěkých lidí (Lucy, Laetoli, Neandertal, hobit z Floresu, Dolní Věstonice, Předmostí…)
+  a 🏝️ Ostrovy zvláštních zvířat (Galapágy, Madagaskar, Komodo, Tasmánie, Vánoční ostrov, Mauricius…) s rychlými kvízy.
 
 ## Mapy ke stažení
 

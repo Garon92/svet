@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6471921e';
-import { ROZHLEDNY } from './rozhledny-data.js?v=6471921e';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=4c82fea8';
+import { ROZHLEDNY } from './rozhledny-data.js?v=4c82fea8';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -975,6 +975,70 @@ export const SADY2 = {
       ['Vorvaň', [-28.4, 38.25], '🧠', 'Vorvaň má největší mozek ze všech zvířat – váží asi 8 kilo, víc než pětkrát tolik co ten náš. Pro potravu, obří chobotnice, se potápí přes kilometr hluboko.', 'Vorvaň obrovský', 'Portugalsko · největší mozek'],
       ['Lenochod tříprstý', [-83.75, 9.75], '🦥', 'Je to nejpomalejší savec – za minutu ujde jen pár metrů. Většinu dne prospí zavěšený na větvi a v srsti mu rostou řasy, takže je trochu zelený.', 'Lenochod tříprstý', 'Kostarika · nejpomalejší savec'],
       ['Rybák dlouhoocasý', [-22.0, 64.5], '🧭', 'Každý rok letí z Arktidy až k Antarktidě a zpátky – přes 70 000 kilometrů. Za celý život nalétá tolik, jako by třikrát letěl na Měsíc a zpátky.', 'Rybák dlouhoocasý', 'Island · nejdelší cesta'],
+    ],
+  },
+  barevnaMista: {
+    nazev: 'Barevná místa Země', ikona: '🌈', barva: '#f06595', nadtitul: 'Barevné místo',
+    body: [
+      ['Duhové hory Čang-jie', [100.08, 38.93], '🌈', 'Skály v čínské provincii Kan-su mají pruhy červené, žluté, oranžové i modré jako duha. Barvy vznikly z vrstev písku a kamínků, které se tu ukládaly miliony let.', null, 'Čína · duhové hory'],
+      ['Vinicunca – Duhová hora', [-71.3036, -13.8697], '⛰️', 'Duhová hora v peruánských Andách leží přes 5 000 metrů vysoko. Její svahy mají pruhy červené, fialové, zelené a žluté – dlouho byly schované pod sněhem a ledem.', 'Vinicunca', 'Peru · duhová hora'],
+      ['Caño Cristales', [-73.79, 2.26], '🌺', 'Kolumbijské řece se říká „tekutá duha“. Od července do listopadu v ní kvetou rostlinky, které barví dno do červena, a k tomu se třpytí žlutý písek, zelené řasy a modrá voda.', 'Caño Cristales', 'Kolumbie · barevná řeka'],
+      ['Dallol', [40.3, 14.24], '🧪', 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.', 'Dallol', 'Etiopie · barevné prameny'],
+      ['Růžové jezero Hillier', [123.2028, -34.095], '💗', 'Jezero Hillier na ostrově u jižního pobřeží Austrálie je růžové jako žvýkačka – i když vodu nabereš do sklenice. Barvu mu dávají drobné řasy a bakterie, které mají rády slanou vodu.', null, 'Austrálie · růžové jezero'],
+      ['Laguna Colorada', [-67.78, -22.2], '🦩', 'Červené jezero vysoko v bolivijských Andách barví řasy do cihlově červena. Na jeho mělčinách se brodí stovky plameňáků.', 'Laguna Colorada', 'Bolívie · červené jezero'],
+      ['Sedmibarevná země Chamarel', [57.3728, -20.4406], '🎨', 'Na ostrově Mauricius jsou malé písečné duny v sedmi barvách – od červené přes fialovou po modrou. Vznikly z rozpadlé sopečné horniny a barvy se prý samy zase oddělí, i když je promícháš.', null, 'Mauricius · sedmibarevná země'],
+      ['Kelimutu', [121.82, -8.77], '🌋', 'Na vrcholu indonéské sopky jsou tři kráterová jezera vedle sebe a každé má jinou barvu – tyrkysovou, zelenou i skoro černou. Barvy se navíc časem mění.', 'Kelimutu', 'Indonésie · barevná jezera'],
+      ['Landmannalaugar', [-19.06, 63.99], '🏔️', 'Hory na Islandu tu hrají barvami – růžovou, žlutou, zelenou i modrou. Barvy má sopečná hornina ryolit a mezi horami vyvěrají horké prameny, ve kterých se dá koupat.', 'Landmannalaugar', 'Island · barevné hory'],
+      ['Moraine Lake', [-116.1773, 51.3217], '💎', 'Jezero v kanadských Skalistých horách má neuvěřitelně tyrkysovou barvu. Dělá ji jemný kamenný prach, který do jezera nosí voda z tajících ledovců.', 'Moraine Lake', 'Kanada · tyrkysové jezero'],
+      ['Ťiou-čaj-kou', [103.92, 33.26], '🐼', 'V čínském údolí jsou desítky jezer s křišťálově čistou vodou v barvě modré, zelené a tyrkysové. Na dně jsou vidět spadlé kmeny a v okolních lesích žijí i pandy.', 'Ťiou-čaj-kou', 'Čína · barevná jezera'],
+      ['Mramorové jeskyně', [-72.6155, -46.6466], '💙', 'V Chile na jezeře General Carrera vymyla voda do mramorových skal jeskyně a tunely. Jezdí se do nich na loďkách a stěny se lesknou modře a tyrkysově podle toho, jak vysoko je voda.', null, 'Chile · mramorové jeskyně'],
+      ['Svítící pláž Vaadhoo', [73.4733, 5.855], '✨', 'Na Maledivách na ostrově Vaadhoo v noci svítí vlny modrým světlem. Září drobounký plankton – když se voda pohne, rozsvítí se jako hvězdy.', null, 'Maledivy · svítící pláž'],
+      ['Antilopí kaňon', [-111.3743, 36.8619], '🔥', 'Úzká skalní soutěska v Arizoně má hladké vlnité stěny z červeného pískovce. Když dovnitř dopadne slunce, skály září oranžově a fialově jako oheň.', 'Antilopí kaňon', 'Spojené státy · barevný kaňon'],
+      ['Levandulová pole v Provence', [6.0, 43.83], '💜', 'Na náhorní plošině Valensole v létě kvetou nekonečná fialová pole levandule. Voní tak silně, že je cítit i z auta, a vyrábí se z ní voňavý olej a mýdla.', 'Provence', 'Francie · fialová pole'],
+    ],
+  },
+  pravekLide: {
+    nazev: 'Naleziště pravěkých lidí', ikona: '🦴', barva: '#a9734d', nadtitul: 'Naleziště pravěkých lidí',
+    body: [
+      ['Lucy – Hadar', [40.58, 11.1], '🦴', 'V Hadaru v Etiopii našli vědci v roce 1974 kostru, které dali jméno Lucy – podle písničky, která jim zrovna hrála. Lucy žila před 3,2 miliony let, chodila po dvou a byla malá asi jako dnešní šestileté dítě.', 'Lucy (Australopithecus)', 'Etiopie · Hadar'],
+      ['Olduvaj', [35.35, -2.99], '🪨', 'V rokli Olduvaj v Tanzanii se našly kosti pravěkých lidí a jedny z nejstarších kamenných nástrojů – kameny s ostrou hranou na krájení masa. Lidé tu žili už před 2 miliony let.', 'Olduvai', 'Tanzanie · Olduvaj'],
+      ['Stopy v Laetoli', [35.19, -3.21], '👣', 'V Laetoli v Tanzanii se v sopečném popelu zachovaly stopy pravěkých lidí, kteří tu šli vedle sebe před 3,6 miliony let. Jsou to nejstarší známé stopy chůze po dvou.', 'Laetoli', 'Tanzanie · Laetoli'],
+      ['Turkanský chlapec', [35.87, 4.12], '🧒', 'U jezera Turkana v Keni našli skoro celou kostru chlapce, který žil před 1,5 milionem let. Byl to člověk vzpřímený a na svůj věk byl hodně vysoký.', 'Turkanský chlapec', 'Keňa · jezero Turkana'],
+      ['Kolébka lidstva', [27.7333, -26.0167], '🏞️', 'V jeskyních Sterkfontein v Jižní Africe se našlo tolik kostí pravěkých lidí, že se celé oblasti říká Kolébka lidstva. Je tu i kostra zvaná Malá noha, stará přes 3 miliony let.', 'Kolébka lidstva', 'Jihoafrická republika · Sterkfontein'],
+      ['Jeskyně Blombos', [21.22, -34.42], '🖍️', 'V jeskyni na pobřeží Jižní Afriky našli kamínek, na který někdo před 73 000 lety nakreslil červenou hlinkou mřížku. Je to jedna z nejstarších kreseb na světě.', 'Blombos', 'Jihoafrická republika · Blombos'],
+      ['Džebel Irhúd', [-8.8722, 31.855], '🧑', 'V Maroku se našly kosti nejstarších známých lidí našeho druhu – člověka moudrého. Žili tu asi před 300 000 lety, a tak víme, že lidé jako my jsou starší, než se dlouho myslelo.', null, 'Maroko · Džebel Irhúd'],
+      ['Neandertal', [6.9506, 51.2269], '🧔', 'V údolí Neandertal u Düsseldorfu našli v roce 1856 kosti pravěkého člověka. Podle údolí dostal jméno člověk neandrtálský – žil v Evropě dávno předtím, než sem přišli lidé jako my.', 'Neandertal', 'Německo · Neandertal'],
+      ['Dolní Věstonice', [16.65, 48.88], '🏺', 'Pod Pálavou žili před 30 000 lety lovci mamutů. Z hlíny tu vymodelovali a vypálili Věstonickou venuši – jednu z nejstarších keramických sošek na světě.', 'Dolní Věstonice', 'Česko · Dolní Věstonice'],
+      ['Předmostí u Přerova', [17.43, 49.47], '🦣', 'V Předmostí žili před 27 000 lety lovci mamutů. Našly se tu kosti asi tisíce mamutů a také postava ženy vyrytá do mamutího klu.', 'Předmostí (Přerov)', 'Česko · Předmostí'],
+      ['Willendorf', [15.4, 48.32], '🗿', 'U vesnice Willendorf v rakouském údolí Wachau našli dělníci v roce 1908 malou sošku ženy z vápence. Willendorfská venuše je stará asi 30 000 let a vejde se do dlaně.', 'Willendorfská venuše', 'Rakousko · Willendorf'],
+      ['Atapuerca', [-3.5167, 42.35], '⛏️', 'V pohoří Atapuerca ve Španělsku našli kosti nejstarších lidí v západní Evropě – starých přes milion let. V jedné jeskyni leželo pohromadě přes 6 000 kostí.', 'Atapuerca', 'Španělsko · Atapuerca'],
+      ['Dmanisi', [44.3433, 41.3369], '🏰', 'V Dmanisi v Gruzii, pod zříceninou středověkého městečka, našli lebky lidí, kteří sem přišli z Afriky už před 1,8 milionem let. Jsou to nejstarší lidské kosti nalezené mimo Afriku.', 'Dmanisi', 'Gruzie · Dmanisi'],
+      ['Pekingský člověk', [115.9256, 39.6889], '🔥', 'V jeskyni Čou-kchou-tien u Pekingu se našly kosti člověka vzpřímeného, který tu žil před stovkami tisíc let. Vědci tu našli i stopy ohně.', 'Čou-kchou-tien', 'Čína · Čou-kchou-tien'],
+      ['Hobit z Floresu', [120.4433, -8.5344], '🧝', 'V jeskyni Liang Bua na indonéském ostrově Flores našli kosti malého člověka, kterému se přezdívá hobit – měřil jen asi metr. Žil tu ještě před 60 000 lety.', 'Homo floresiensis', 'Indonésie · Flores'],
+      ['Denisova jeskyně', [84.6761, 51.3975], '🦷', 'V jeskyni na Altaji v Rusku našli kost z prstu a pár zubů neznámých pravěkých lidí. Podle jeskyně je vědci pojmenovali denisované – a zjistili, že jsou příbuzní i dnešních lidí.', 'Denisova jeskyně', 'Rusko · Altaj'],
+      ['Jezero Mungo', [143.05, -33.74], '🌅', 'U vyschlého jezera Mungo v Austrálii se našly ostatky lidí, kteří tu žili před 40 000 lety. Patří k nejstarším obyvatelům Austrálie – předkům dnešních Aboriginců.', null, 'Austrálie · jezero Mungo'],
+      ['Monte Verde', [-73.2, -41.5], '🏕️', 'V Monte Verde v Chile se v rašelině zachovaly zbytky tábora – kůly ze stanů, ohniště a dokonce i kousky jídla. Lidé tu tábořili už před 14 500 lety, jako jedni z prvních v Americe.', null, 'Chile · Monte Verde'],
+    ],
+  },
+  ostrovyZvirat: {
+    nazev: 'Ostrovy zvláštních zvířat', ikona: '🏝️', barva: '#38d9a9', nadtitul: 'Ostrov zvláštních zvířat',
+    body: [
+      ['Galapágy', [-90.5, -0.7], '🐢', 'Na sopečných ostrovech v Tichém oceánu žijí obří želvy, leguáni, kteří se potápějí do moře, a tučňáci až u rovníku. Charles Darwin tu přišel na to, jak se zvířata během věků mění.', 'Galapágy', 'Ekvádor · Galapágy'],
+      ['Madagaskar', [46.87, -18.77], '🐾', 'Na Madagaskaru žijí lemuři – a nikde jinde na světě. Skoro všechna zvířata a rostliny ostrova jsou jen tady, třeba nejmenší chameleon světa, který se vejde na špičku prstu.', 'Madagaskar', 'Madagaskar · lemuři'],
+      ['Komodo', [119.45, -8.58], '🦎', 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Ostrovy jsou národním parkem a k varanům se chodí jen se strážcem s dlouhou vidlicí.', 'Komodo', 'Indonésie · Komodo'],
+      ['Sokotra', [53.9, 12.48], '🌳', 'Na ostrově Sokotra rostou dračí stromy, které vypadají jako obrácené deštníky, a jejich míza je rudá jako krev. Třetina rostlin ostrova neroste nikde jinde na světě.', 'Sokotra', 'Jemen · Sokotra'],
+      ['Nový Zéland', [172.5, -41.5], '🥝', 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů, a tak tu ptáci často zapomněli létat – třeba kiwi nebo papoušek kakapo, nejtěžší papoušek světa.', 'Nový Zéland', 'Nový Zéland · kiwi'],
+      ['Tasmánie', [146.6, -42.0], '😈', 'Jen na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Ještě před sto lety tu žil i vakovlk, který dnes už nežije nikde.', 'Tasmánie', 'Austrálie · Tasmánie'],
+      ['Borneo', [114.0, 0.5], '🦧', 'V pralesích Bornea žijí orangutani – lidoopi s rezavou srstí, kteří si každý večer staví v korunách stromů nové hnízdo na spaní. Žije tu i kahau nosatý, opice s obrovským nosem.', 'Borneo', 'Indonésie · Borneo'],
+      ['Vánoční ostrov', [105.6275, -10.49], '🦀', 'Na Vánočním ostrově žijí desítky milionů červených krabů. Jednou za rok se všichni vydají z lesa k moři naklást vajíčka – kvůli nim se zavírají silnice a lidé jim staví mosty.', 'Vánoční ostrov', 'Austrálie · Vánoční ostrov'],
+      ['Aldabra', [46.35, -9.42], '🐢', 'Na korálovém atolu Aldabra žije přes 100 000 obřích želv – víc než na Galapágách. Atol je tak odlehlý, že tu skoro nežijí lidé.', 'Aldabra', 'Seychely · Aldabra'],
+      ['Špicberky', [16.0, 78.5], '🐻‍❄️', 'Na Špicberkách daleko na severu žijí lední medvědi, polární lišky a sobi. Kdo jde ven z města, musí mít s sebou ochranu před medvědy – a v zimě tu celé měsíce nevyjde slunce.', 'Špicberky', 'Norsko · Špicberky'],
+      ['Wrangelův ostrov', [-179.7, 71.2], '🦣', 'Na ostrově v Severním ledovém oceánu žili poslední mamuti na světě – ještě před 4 000 lety, zhruba v době, kdy Egypťané stavěli pyramidy. Dnes tu rodí mláďata lední medvědice.', 'Wrangelův ostrov', 'Rusko · Wrangelův ostrov'],
+      ['Kodiak', [-153.4, 57.5], '🐻', 'Na ostrově Kodiak u Aljašky žijí jedni z největších medvědů na světě. Vztyčení na zadních měří přes tři metry a živí se hlavně lososy.', 'Kodiak (ostrov)', 'Spojené státy · Kodiak'],
+      ['Nová Guinea', [143.0, -6.0], '🪶', 'V pralesích Nové Guineje žijí rajky – ptáci s neuvěřitelně barevným peřím, kteří při námluvách předvádějí tance. Žijí tu i klokani, kteří šplhají po stromech.', 'Nová Guinea', 'Papua Nová Guinea · rajky'],
+      ['Sulawesi', [120.5, -1.5], '🐗', 'Na ostrově Sulawesi žije babirusa – prase, kterému horní kly prorůstají shora přes čenich. Žijí tu i černí makakové s chocholkou a drobní nártouni s obrovskýma očima.', 'Sulawesi', 'Indonésie · Sulawesi'],
+      ['Mauricius', [57.55, -20.25], '🦤', 'Na Mauriciu žil pták dodo – velký holub, který neuměl létat a nebál se lidí. Námořníci a zvířata, která přivezli, ho vyhubili asi před 350 lety. Dnes se tu zachraňují jiní vzácní ptáci.', 'Dronte mauricijský', 'Mauricius · dodo'],
+      ['Havajské ostrovy', [-155.5, 19.6], '🌺', 'Havajské ostrovy leží nejdál od pevniny ze všech souostroví – zvířata sem musela doplout, doletět, nebo je přinesl vítr. Ze suchozemských savců sem dorazil jen netopýr, zato ptáci se tu vyvinuli do mnoha podob.', 'Havajské ostrovy', 'Spojené státy · Havaj'],
     ],
   },
 };

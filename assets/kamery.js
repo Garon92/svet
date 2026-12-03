@@ -2,9 +2,9 @@
 // (tools/sluzba – klíč k Windy zůstává ve službě, do prohlížeče se nedostane). Klepnutí ukáže poslední snímek kamery.
 // Obrázky patří windy.com a podle jejích podmínek musí každý vést na stránku kamery – proto se při zamčených
 // odkazech ven (Pro rodiče) obrázky neukazují.
-import { h } from './dom.js?v=6471921e';
-import { SLUZBA } from './sluzba.js?v=6471921e';
-import { bezOdkazu } from './rodice-zaklad.js?v=6471921e';
+import { h } from './dom.js?v=4c82fea8';
+import { SLUZBA } from './sluzba.js?v=4c82fea8';
+import { bezOdkazu } from './rodice-zaklad.js?v=4c82fea8';
 
 export const ZOOM_KAMERY = 4.5; // od tohoto přiblížení se načítají kamery v okolí středu mapy (okruh nejvýš 250 km)
 const MAX_KAMER = 800; // víc jich mapa nedrží – nejdéle nevidané se zapomenou

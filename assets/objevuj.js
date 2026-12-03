@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=6471921e';
-import { KAMERY, SLUZBA } from './sluzba.js?v=6471921e';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6471921e';
+import { h } from './dom.js?v=4c82fea8';
+import { KAMERY, SLUZBA } from './sluzba.js?v=4c82fea8';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=4c82fea8';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -35,6 +35,9 @@ export const OBJEVUJ = [
       ['🛶', 'Města na vodě', 'Benátky, Amsterdam, africké Ganvié nebo plovoucí ostrovy na jezeře Titicaca.', 'mestaNaVode'],
       ['🚢', 'Slavné lodě a vraky', 'Titanic, Vasa, vor Kon-Tiki, pirátská loď nebo lodě Vikingů – kde jsou dnes?', 'lode'],
       ['🏆', 'Rekordní zvířata', 'Nejrychlejší, největší, nejmenší i nejstarší zvířata světa – a kde žijí.', 'rekordniZvirata'],
+      ['🌈', 'Barevná místa Země', 'Duhové hory, růžové jezero, řeka v pěti barvách nebo pláž, která v noci svítí.', 'barevnaMista'],
+      ['🦴', 'Naleziště pravěkých lidí', 'Lucy, stopy v Laetoli, Neandertal, hobit z Floresu i naše Dolní Věstonice.', 'pravekLide'],
+      ['🏝️', 'Ostrovy zvláštních zvířat', 'Galapágy, Madagaskar, Komodo nebo Mauricius, kde žil dodo.', 'ostrovyZvirat'],
     ],
   },
   {
@@ -336,6 +339,9 @@ export const OBJEVUJ = [
       ['🛶', 'Kvíz: města na vodě', 'Ve které zemi jsou Benátky, Ganvié nebo Kampong Ayer?', 'rychly_mestaNaVode'],
       ['🚢', 'Kvíz: slavné lodě', 'Poznáš loď podle jejího příběhu?', 'rychly_lode'],
       ['🏆', 'Kvíz: rekordní zvířata', 'Které zvíře je nejrychlejší, největší nebo nejstarší?', 'rychly_rekordniZvirata'],
+      ['🌈', 'Kvíz: barevná místa', 'Ve které zemi jsou duhové hory, růžové jezero nebo svítící pláž?', 'rychly_barevnaMista'],
+      ['🦴', 'Kvíz: pravěcí lidé', 'Ve které dnešní zemi našli Lucy, hobita nebo Pekingského člověka?', 'rychly_pravekLide'],
+      ['🏝️', 'Kvíz: ostrovy zvířat', 'Ke které zemi patří Galapágy, Špicberky nebo Vánoční ostrov?', 'rychly_ostrovyZvirat'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],
