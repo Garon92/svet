@@ -744,6 +744,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Váha, věk, rychlost a ohrožení zvířat:** karta zvířete řekne, kolik váží (a kolik dětí by vážilo stejně), kolik let
+  se v přírodě dožívá, jak rychle běží, letí nebo plave (proti autu ve městě, kolu nebo tobě) a stav ohrožení podle
+  Červeného seznamu IUCN s barevným štítkem (z Wikidat skriptem `tools/build_zvirata_iucn.py`, který zároveň porovná
+  ruční hmotnosti a délky života s Wikidaty); nové rychlé kvízy *Které zvíře je rychlejší?* a *Ohrožené, nebo ne?*
 - **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
   a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
 

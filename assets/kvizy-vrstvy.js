@@ -187,6 +187,25 @@ function dvojice(polozky, { otazka, vyhrava, vysvetleni, n = 10, rozdil = () => 
   }
   return otazky;
 }
+// Které zvíře je rychlejší? (K087) – jen dvojice, kde je jedno aspoň o polovinu rychlejší (rychlost je jen přibližná).
+export function otazkyRychlostZvirat(zvirataFc, rychlost, n = 10) {
+  const z = zvirataZDat(zvirataFc).filter((p) => rychlost?.[p.name]).map((p) => ({ nazev: `${p.ikona} ${p.name}`, name: p.name, v: rychlost[p.name][0], jak: rychlost[p.name][1] }));
+  const km = (x) => `${String(x.v).replace('.', ',')} km/h`;
+  return dvojice(z, { otazka: '💨 Které zvíře je rychlejší?', vyhrava: (a, b) => (a.v > b.v ? a : b), rozdil: (a, b) => Math.max(a.v, b.v) / Math.min(a.v, b.v) >= 1.5,
+    vysvetleni: (a, b) => `${a.name} ${a.jak} až ${km(a)} · ${b.name} ${b.jak} až ${km(b)}.`, n });
+}
+// Ohrožené, nebo ne? (K088) – podle Červeného seznamu IUCN: zranitelné, ohrožené a kriticky ohrožené druhy proti málo dotčeným.
+export function otazkyOhrozeniZvirat(zvirataFc, iucn, n = 10) {
+  const OHROZENE = { VU: 'zranitelný', EN: 'ohrožený', CR: 'kriticky ohrožený' };
+  const z = zvirataZDat(zvirataFc).filter((p) => OHROZENE[iucn?.[p.name]] || iucn?.[p.name] === 'LC');
+  const ano = zamichej(z.filter((p) => OHROZENE[iucn[p.name]])).slice(0, Math.ceil(n / 2));
+  const ne = zamichej(z.filter((p) => iucn[p.name] === 'LC')).slice(0, n - ano.length);
+  return zamichej([...ano, ...ne]).map((p) => ({
+    q: `🛡️ Je ${p.ikona} ${p.name} ohrožený druh?`, a: OHROZENE[iucn[p.name]] ? 'Ano, je ohrožený' : 'Ne, zatím ho je dost',
+    moznosti: ['Ano, je ohrožený', 'Ne, zatím ho je dost'],
+    vysvetleni: `${p.name}: ${OHROZENE[iucn[p.name]] || 'málo dotčený'} druh podle Červeného seznamu IUCN${OHROZENE[iucn[p.name]] ? ' – v přírodě ho ubývá' : ''}.`,
+  }));
+}
 export function otazkyRozhledny(body, n = 10) {
   const p = (body || []).map((x) => ({ nazev: x[0].replace(/\s*\([^)]*\)$/, ''), v: Number(String(druhaCast(x)).replace(',', '.').match(/[\d.]+/)?.[0]), misto: misto(x) }))
     .filter((x) => Number.isFinite(x.v) && x.v > 0);

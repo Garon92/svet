@@ -7,7 +7,8 @@ spuštění funguje i bez sítě (smazáním souboru se stáhne znovu).
 - Stav ohrožení zapíše do assets/velikosti-zvirat.js mezi značky „IUCN – vygenerováno“ (tabulka IUCN). Články, které
   popisují celý rod (Gorila, Žirafa, Zebra…) nebo domácí zvíře, stav nemají – ty doplní RUCNE níž.
 - Hmotnost a délku života z Wikidat porovná s ručními tabulkami HMOTNOST a ZIVOT v témže souboru a vypíše
-  zvířata, kde se liší víc než 2,5× (Wikidata u zvířat často mají jen jedno, ne vždy typické číslo).
+  zvířata, kde se liší víc než 2,5× (Wikidata u zvířat často mají jen jedno číslo – někdy hmotnost mláděte při narození –,
+  takže výpis je jen k ručnímu prohlédnutí).
 
 Spuštění: python3 tools/build_zvirata_iucn.py
 """
@@ -28,7 +29,8 @@ KODY = {
     'Q211005': 'LC',  # málo dotčený
     'Q719675': 'NT',  # téměř ohrožený
     'Q278113': 'VU',  # zranitelný
-    'Q11394': 'EN',   # ohrožený
+    'Q11394': 'EN',   # ohrožený (starší položka)
+    'Q96377276': 'EN',  # ohrožený (stav podle IUCN, Wikidata ho používají od roku 2020)
     'Q219127': 'CR',  # kriticky ohrožený
     'Q239509': 'EW',  # vyhynulý v přírodě
     'Q237350': 'EX',  # vyhynulý

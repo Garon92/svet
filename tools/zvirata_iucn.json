@@ -1,0 +1,720 @@
+{
+ "Mýval severní": {
+  "item": "Q121439",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": [
+   20.0,
+   2.45
+  ]
+ },
+ "Žralok bílý": {
+  "item": "Q129026",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": [
+   73.0
+  ]
+ },
+ "Keporkak": {
+  "item": "Q132905",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   1500.0,
+   45000.0
+  ],
+  "roky": [
+   47.5
+  ]
+ },
+ "Chobotnice pobřežní": {
+  "item": "Q651361",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": [
+   1.5
+  ]
+ },
+ "Varan komodský": {
+  "item": "Q4504",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   70.0
+  ],
+  "roky": [
+   30.0
+  ]
+ },
+ "Liška obecná (šelma)": {
+  "item": "Q8332",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": [
+   5.0
+  ]
+ },
+ "Medvěd lední": {
+  "item": "Q33609",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [
+   0.6,
+   450.0
+  ],
+  "roky": [
+   50.0
+  ]
+ },
+ "Koala medvídkovitý": {
+  "item": "Q36101",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": [
+   10.0
+  ]
+ },
+ "Velbloud jednohrbý": {
+  "item": "Q71516",
+  "status": [],
+  "kg": [
+   450.0,
+   500.0,
+   37.0
+  ],
+  "roky": []
+ },
+ "Ledňáček říční": {
+  "item": "Q79915",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   0.0043
+  ],
+  "roky": []
+ },
+ "Zubr evropský": {
+  "item": "Q81091",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Okapi": {
+  "item": "Q82037",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   250.0,
+   22.0
+  ],
+  "roky": []
+ },
+ "Bizon americký": {
+  "item": "Q82728",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [
+   20.0
+  ],
+  "roky": []
+ },
+ "Orel bělohlavý": {
+  "item": "Q127216",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   4.13,
+   5.35,
+   0.117
+  ],
+  "roky": []
+ },
+ "Kamzík horský": {
+  "item": "Q131340",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Kapybara": {
+  "item": "Q131538",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   1.5,
+   48.9
+  ],
+  "roky": []
+ },
+ "Velbloud dvouhrbý": {
+  "item": "Q132922",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Slon indický": {
+  "item": "Q133006",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   95.0
+  ],
+  "roky": []
+ },
+ "Surikata": {
+  "item": "Q134015",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   0.0305,
+   0.725
+  ],
+  "roky": []
+ },
+ "Ďábel medvědovitý": {
+  "item": "Q134964",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Lenochod tříprstý": {
+  "item": "Q142715",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Narval": {
+  "item": "Q159426",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   80.0
+  ],
+  "roky": []
+ },
+ "Nosorožec tuponosý": {
+  "item": "Q159918",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Tučňák císařský": {
+  "item": "Q161829",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [
+   0.425
+  ],
+  "roky": []
+ },
+ "Krokodýl nilský": {
+  "item": "Q168745",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Sovice sněžní": {
+  "item": "Q170177",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Kondor andský": {
+  "item": "Q170598",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Delfín skákavý": {
+  "item": "Q174199",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Hyena skvrnitá": {
+  "item": "Q178089",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Bobr evropský": {
+  "item": "Q181191",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Lemur kata": {
+  "item": "Q185385",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   0.06
+  ],
+  "roky": []
+ },
+ "Mandril rýholící": {
+  "item": "Q189868",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Kareta obecná": {
+  "item": "Q192095",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Aligátor severoamerický": {
+  "item": "Q193327",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Pelikán bílý": {
+  "item": "Q199427",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   0.18,
+   11.45,
+   7.59
+  ],
+  "roky": []
+ },
+ "Anakonda velká": {
+  "item": "Q207347",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Tapír jihoamerický": {
+  "item": "Q220271",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [
+   200.0,
+   4.5
+  ],
+  "roky": []
+ },
+ "Ara arakanga": {
+  "item": "Q243761",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Svišť horský": {
+  "item": "Q285884",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Pakůň žíhaný": {
+  "item": "Q328809",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Tukan obrovský": {
+  "item": "Q376038",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Pásovec devítipásý": {
+  "item": "Q649549",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Žirafa": {
+  "item": "Q862089",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Klaun očkatý": {
+  "item": "Q1126155",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Šimpanz učenlivý": {
+  "item": "Q4126704",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Plameňáci": {
+  "item": "Q7512165",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Želva sloní": {
+  "item": "Q20014035",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Klokan rudý": {
+  "item": "Q104831614",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Ježek západní": {
+  "item": "Q6145",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Ptakopysk podivný": {
+  "item": "Q15343",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Pštros dvouprstý": {
+  "item": "Q17592",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   1.5,
+   115.0,
+   100.0
+  ],
+  "roky": []
+ },
+ "Vlk obecný": {
+  "item": "Q18498",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Tygr": {
+  "item": "Q19939",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   120.0,
+   180.0,
+   1.19
+  ],
+  "roky": []
+ },
+ "Kůň Převalského": {
+  "item": "Q22712",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Gepard štíhlý": {
+  "item": "Q23907",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [
+   40.2,
+   35.0,
+   0.275
+  ],
+  "roky": []
+ },
+ "Čáp bílý": {
+  "item": "Q25352",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   0.11
+  ],
+  "roky": []
+ },
+ "Jak divoký": {
+  "item": "Q26547",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Kosatka dravá": {
+  "item": "Q26843",
+  "status": [
+   "Q3245245"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Irbis": {
+  "item": "Q30197",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Lev": {
+  "item": "Q140",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [
+   126.0,
+   1.65,
+   188.0
+  ],
+  "roky": []
+ },
+ "Zebra": {
+  "item": "Q32789",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Panda velká": {
+  "item": "Q33602",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [
+   0.10400000000000001,
+   117.5
+  ],
+  "roky": []
+ },
+ "Hroch obojživelný": {
+  "item": "Q34505",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Puma americká": {
+  "item": "Q35255",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Los evropský": {
+  "item": "Q35517",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Jaguár americký": {
+  "item": "Q35694",
+  "status": [
+   "Q719675"
+  ],
+  "kg": [
+   0.8
+  ],
+  "roky": []
+ },
+ "Medvěd hnědý": {
+  "item": "Q36341",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   500.0
+  ],
+  "roky": []
+ },
+ "Slon africký": {
+  "item": "Q36557",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Gorila": {
+  "item": "Q36611",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Sob polární": {
+  "item": "Q39624",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Mrož lední": {
+  "item": "Q40994",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Orangutan": {
+  "item": "Q41050",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Orel skalní": {
+  "item": "Q41181",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [
+   3.572,
+   5.194
+  ],
+  "roky": []
+ },
+ "Vydra mořská": {
+  "item": "Q41407",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   45.0,
+   1.868,
+   32.5
+  ],
+  "roky": []
+ },
+ "Panda červená": {
+  "item": "Q41960",
+  "status": [
+   "Q96377276"
+  ],
+  "kg": [
+   0.12,
+   4.95
+  ],
+  "roky": []
+ },
+ "Lama krotká": {
+  "item": "Q42569",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Rys ostrovid": {
+  "item": "Q43375",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Kiviové": {
+  "item": "Q43642",
+  "status": [],
+  "kg": [],
+  "roky": []
+ },
+ "Kobra královská": {
+  "item": "Q48186",
+  "status": [
+   "Q278113"
+  ],
+  "kg": [],
+  "roky": []
+ },
+ "Páv korunkatý": {
+  "item": "Q61865",
+  "status": [
+   "Q211005"
+  ],
+  "kg": [],
+  "roky": []
+ }
+}

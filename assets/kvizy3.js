@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=02eb2758';
-import { POZDRAVY } from './pozdravy.js?v=02eb2758';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=02eb2758';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=02eb2758';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=02eb2758';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=02eb2758';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=02eb2758';
-import { oslava, zvuk } from './efekty.js?v=02eb2758';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=02eb2758';
-import { vek } from './vek.js?v=02eb2758';
+import { h } from './dom.js?v=7132f0a8';
+import { POZDRAVY } from './pozdravy.js?v=7132f0a8';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=7132f0a8';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=7132f0a8';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=7132f0a8';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=7132f0a8';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=7132f0a8';
+import { oslava, zvuk } from './efekty.js?v=7132f0a8';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=7132f0a8';
+import { vek } from './vek.js?v=7132f0a8';
 import {
-  otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyKdeJe, otazkyPodlePopisu,
+  otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu,
-} from './kvizy-vrstvy.js?v=02eb2758';
+} from './kvizy-vrstvy.js?v=7132f0a8';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -161,7 +161,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=02eb2758').then((m) => {
+        import('./skola.js?v=7132f0a8').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -643,7 +643,7 @@ function tiskBinga(info) {
   return h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=02eb2758').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=7132f0a8').then((m) => {
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, Number(pocet.value), { druh: druh.value, oblast: oblast.value })));
       }),
     }, '🖨️ Vytisknout')));
@@ -810,6 +810,8 @@ export const RYCHLE_KVIZY = {
   zvireStatu: ['🐾 Které zvíře žije v tomhle státě?', (d) => otazkyZvireStatu(d.zvirata, d.info, d.statyGeo)],
   potravaZvirat: ['🍽️ Co jí zvíře?', (d) => otazkyPotravaZvirat(d.zvirata, d.velikosti?.POTRAVA)],
   velikostZvirat: ['📏 Které zvíře je větší?', (d) => otazkyVelikostZvirat(d.zvirata, d.velikosti?.VELIKOSTI)],
+  rychlostZvirat: ['💨 Které zvíře je rychlejší?', (d) => otazkyRychlostZvirat(d.zvirata, d.velikosti?.RYCHLOST)],
+  ohrozeniZvirat: ['🛡️ Ohrožené, nebo ne?', (d) => otazkyOhrozeniZvirat(d.zvirata, d.velikosti?.IUCN)],
   rostlinyCeska: ['🌷 Kde u nás roste vzácná rostlina?', (d) => otazkyKdeJe(d.sady2?.rostlinyCesko?.body, { otazka: (b) => `${b[2]} Kde u nás roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
   rostlinySveta: ['🌱 Kde roste ve světě?', (d) => otazkyKdeJe(d.sady2?.rostliny?.body, { otazka: (b) => `${b[2]} Kde roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
   spzOkresu: ['🚗 Staré značky aut okresů', (d) => otazkySpzOkresu(d.spz)],

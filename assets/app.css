@@ -2234,6 +2234,8 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .karticka { display: grid; justify-items: center; gap: 8px; padding: 16px; border-radius: 16px; background: var(--panel-svetly); text-align: center; }
 .karticka-otazka { font-size: calc(18px * var(--pismo)); font-weight: 700; margin: 0; }
 .karticka-odpoved { font-size: calc(26px * var(--pismo)); font-weight: 800; color: var(--zluta); margin: 0; }
+/* Stav ohrožení zvířete podle IUCN (K016) – barevný štítek v kartě zvířete. */
+.iucn-stav { display: inline-block; padding: 1px 8px; border-radius: 10px; font-weight: 700; font-size: 0.92em; }
 .karticka-ikona { font-size: calc(44px * var(--pismo)); line-height: 1; }
 .karticka-pozn { margin: 0; color: var(--text-tlumeny); font-size: calc(14px * var(--pismo)); }
 .karticky-krabicky { display: flex; flex-wrap: wrap; gap: 10px; color: var(--text-tlumeny); }

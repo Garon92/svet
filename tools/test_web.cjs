@@ -7371,13 +7371,22 @@ const ticho = (k) => k.addInitScript(() => {
         const z = await fetch('/data/zvirata.json').then((r) => r.json());
         const bez = [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.VELIKOSTI[n]);
         return { bez, bezPotravy: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.POTRAVA[n]), zirafa: m.radekVelikosti('Žirafa', '🦒')?.textContent || '', kivi: m.srovnaniSDitetem('výška', 0.4), tucnak: m.srovnaniSDitetem('výška', 1.2),
-          bezDruhu: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.DRUH_POTRAVY[n]), kiviKarta: m.radekVelikosti('Kivi', '🥝')?.textContent || '', pojmyLemura: m.pojmyZvirete('Lemur kata') };
+          bezDruhu: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.DRUH_POTRAVY[n]), kiviKarta: m.radekVelikosti('Kivi', '🥝')?.textContent || '', pojmyLemura: m.pojmyZvirete('Lemur kata'),
+          // Váha, věk, rychlost a ohrožení (K016–K019, K274): každé zvíře má váhu, skoro každé věk a stav IUCN.
+          bezVahy: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.HMOTNOST[n] && n !== 'Klaun očkatý'),
+          bezIucn: [...new Set(z.features.map((f) => f.properties.name))].filter((n) => !m.STAV_IUCN[m.IUCN[n]]),
+          lev: m.radekVelikosti('Lev', '🦁')?.textContent || '', ledacek: m.textHmotnosti(0.04), keporkak: m.textHmotnosti(30000), chobotnice: m.textZivota(1.5),
+          lenochod: m.textRychlosti(m.RYCHLOST['Lenochod tříprstý']), barva: getComputedStyle(document.body).color && !!m.radekVelikosti('Gorila', '🦍')?.querySelector('.iucn-stav[style*="background"]') };
       });
       ocekavej(!velikosti.bez.length && !velikosti.bezPotravy.length && /Co jí: listí z vysokých akácií/.test(velikosti.zirafa) && /Výška: asi 5,5 m\. Je to jako 5 dětí na sobě\./.test(velikosti.zirafa) && /🧒🧒🧒🧒🧒$/.test(velikosti.zirafa.split('Dítě na obrázku')[0])
         && /menší než polovina/.test(velikosti.kivi) && /asi jako ty/.test(velikosti.tucnak)
         // Býložravec/masožravec… a endemit (K184).
         && !velikosti.bezDruhu.length && /Je to býložravec\./.test(velikosti.zirafa) && /Je to hmyzožravec\./.test(velikosti.kiviKarta)
-        && /Endemit: žije jen na Novém Zélandu/.test(velikosti.kiviKarta) && velikosti.pojmyLemura === 'býložravec endemit', `jak velké je zvíře (${JSON.stringify(velikosti)})`);
+        && /Endemit: žije jen na Novém Zélandu/.test(velikosti.kiviKarta) && velikosti.pojmyLemura === 'býložravec endemit'
+        && !velikosti.bezVahy.length && !velikosti.bezIucn.length && /Váha: asi 190 kg – váží jako 8 dětí\./.test(velikosti.lev) && /Dožívá se: asi 14 let/.test(velikosti.lev)
+        && /Rychlost: běží až 80 km\/h – rychleji než auto ve městě/.test(velikosti.lev) && /Ohrožení: zranitelný druh/.test(velikosti.lev)
+        && velikosti.ledacek === 'asi 40 g – je asi 625× lehčí než ty' && velikosti.keporkak === 'asi 30 tun – váží jako 1\u00a0200 dětí' && velikosti.chobotnice === 'asi 1,5 roku'
+        && /leze až 0,24 km\/h – mnohem pomaleji, než chodíš pěšky/.test(velikosti.lenochod) && velikosti.barva, `jak velké je zvíře (${JSON.stringify(velikosti)})`);
       // Kdo koho jí? (F080): špatná karta poradí, správné pořadí dá hvězdu a ukáže řetězec se šipkami.
       const retezce = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
