@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=3a1109d5';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=3a1109d5';
-import { oslava, zvuk } from './efekty.js?v=3a1109d5';
+import { h, listovaniPrstem } from './dom.js?v=2eec49ec';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=2eec49ec';
+import { oslava, zvuk } from './efekty.js?v=2eec49ec';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -916,6 +916,292 @@ export const LEKCE = [
       ['Proč je Mars červený?', 'má rezavý prach', 'je na něm láva', 'je moc horký', 'svítí na něj Slunce'],
     ],
   },
+  // Dávka 531: lekce k tematickým vrstvám – zastávka sama zapne svou vrstvu (rostliny, okresy, starověk, sporty…).
+  {
+    id: 'zeme-ceska', ikona: '🛡️', nazev: 'Historické země Česka', trida: '4.–5. třída',
+    zastavky: [
+      { nadpis: 'Tři země v jednom státě', pohled: { center: [15.6, 49.8], zoom: 6.2 }, vrstvy: ['zeme'], text: 'Česko se skládá ze tří historických zemí: Čech, Moravy a Slezska. Na mapě vidíš hranice mezi nimi. Lidé o sobě dodnes říkají, že jsou z Čech, z Moravy nebo ze Slezska.' },
+      { nadpis: 'Čechy', pohled: { center: [14.3, 49.85], zoom: 6.6 }, vrstvy: ['zeme'], text: 'Čechy jsou největší – zabírají asi dvě třetiny Česka. Obklopují je hory: Šumava, Krušné hory, Krkonoše a na hranici s Moravou Českomoravská vrchovina. Hlavním městem Čech je Praha.' },
+      { nadpis: 'Morava', pohled: { center: [17, 49.35], zoom: 6.8 }, vrstvy: ['zeme'], text: 'Morava leží na východě a jméno má podle řeky Moravy, která jí protéká. Jejím hlavním městem byla dlouho Olomouc, později Brno. Na jižní Moravě se pěstuje víno a na Slovácku se nosí krásné kroje.' },
+      { nadpis: 'Slezsko', pohled: { center: [17.7, 49.95], zoom: 7.6 }, vrstvy: ['zeme'], text: 'České Slezsko je nejmenší. Je to jen kousek velké země Slezsko – většina z ní dnes patří Polsku. Hlavním městem českého Slezska byla Opava. Ostrava leží přesně na hranici Moravy a Slezska, rozděluje ji řeka Ostravice.' },
+      { nadpis: 'Země Koruny české', dejiny: 1378, pohled: { center: [15.5, 50.3], zoom: 5.4 }, text: 'Za Karla IV. patřily k Čechám, Moravě a Slezsku ještě Horní a Dolní Lužice. Všem dohromady se říkalo země Koruny české a vládl jim český král.' },
+      { nadpis: 'Kraje a země', pohled: { center: [15.6, 49.4], zoom: 7 }, vrstvy: ['zeme', 'kraje'], text: 'Kraje mají jiné hranice než historické země. Kraj Vysočina leží zčásti v Čechách a zčásti na Moravě – Havlíčkův Brod je v Čechách, Jihlava už na Moravě.' },
+    ],
+    otazky: [
+      ['Ze kterých tří historických zemí se skládá Česko?', 'Čechy, Morava a Slezsko', 'Čechy, Slovensko a Lužice', 'Morava, Bavorsko a Slezsko'],
+      ['Podle čeho dostala jméno Morava?', 'podle řeky Moravy', 'podle moře', 'podle krále Moravy'],
+      ['Která historická země je u nás nejmenší?', 'Slezsko', 'Čechy', 'Morava'],
+      ['Které město bylo hlavním městem českého Slezska?', 'Opava', 'Plzeň', 'Jihlava'],
+      ['Kterému státu dnes patří většina Slezska?', 'Polsku', 'Rakousku', 'Maďarsku'],
+    ],
+  },
+  {
+    id: 'rostliny-chranene', ikona: '🌷', nazev: 'Vzácné rostliny – proč se netrhají', trida: '2.–4. třída',
+    zastavky: [
+      { nadpis: 'Kytky, které se netrhají', pohled: { center: [15.5, 49.8], zoom: 6.2 }, vrstvy: ['rostlinyCesko'], text: 'Některé rostliny jsou tak vzácné, že je chrání zákon. Nesmí se trhat, vykopávat ani přesazovat na zahrádku. Když utrhneš květ, rostlina nevytvoří semínka – a příští rok tu může chybět.' },
+      { nadpis: '🌷 Koniklec na Pálavě', pohled: { center: [16.65, 48.87], zoom: 10 }, vrstvy: ['rostlinyCesko'], text: 'Koniklec velkokvětý má velké fialové chlupaté květy, které kvetou už v březnu. Roste jen na teplých stráních jižní Moravy, nejvíc na Pálavě a v Podyjí. Je silně ohrožený.' },
+      { nadpis: '🔔 Jen v Krkonoších', pohled: { center: [15.7, 50.73], zoom: 9.5 }, vrstvy: ['rostlinyCesko'], text: 'Některé rostliny nerostou nikde jinde na světě. Zvonek český a jeřáb sudetský najdeš jen v Krkonoších. Proto se v národním parku chodí jen po cestách.' },
+      { nadpis: '🦟 Masožravá rosnatka', pohled: { center: [15.9, 49.63], zoom: 10 }, vrstvy: ['rostlinyCesko'], text: 'V rašeliništích roste rosnatka okrouhlolistá. Na lístcích má lepkavé kapky – muška se na ně přilepí a rosnatka ji stráví. Rašeliniště potřebují hodně vody, a když vyschnou, rosnatka zmizí.' },
+      { nadpis: '❄️ Sněženka podsněžník', pohled: { center: [18.1, 49.64], zoom: 9.5 }, vrstvy: ['rostlinyCesko'], text: 'Sněženka kvete jako jedna z prvních jarních kytiček. Dřív rostla skoro všude, ale lidé ji trhali do kytic a vykopávali do zahrádek. Dnes je chráněná. Kytičky si radši vyfoť – fotka vydrží déle než kytice.' },
+      { nadpis: 'Jak rostlinám pomoct', pohled: { center: [16.6, 48.85], zoom: 8 }, vrstvy: ['rostlinyCesko', 'chranene'], text: 'Vzácné rostliny nejlépe chrání národní parky a chráněné krajinné oblasti. Pomůžeš i ty: choď po cestách, netrhej chráněné kytky, nešlapej po loukách, kde kvetou, a neodhazuj odpadky.' },
+    ],
+    otazky: [
+      ['Proč se vzácné rostliny netrhají?', 'aby vytvořily semínka a rostly i příští rok', 'protože jsou z plastu', 'protože by se rozbily'],
+      ['Kde na světě roste zvonek český?', 'jen v Krkonoších', 'všude v Evropě', 'v Austrálii'],
+      ['Co chytá rosnatka na lepkavé lístky?', 'malý hmyz', 'ryby', 'myši'],
+      ['Kdy kvete koniklec velkokvětý?', 'brzy na jaře', 'v zimě pod sněhem', 'na podzim'],
+      ['Co uděláš, když najdeš vzácnou kytku?', 'vyfotím si ji a nechám ji růst', 'utrhnu ji domů', 'vykopu ji na zahrádku'],
+    ],
+  },
+  {
+    id: 'na-kole', ikona: '🚲', nazev: 'Na kole po Česku', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Než vyjedeš', pohled: { center: [14.42, 50.09], zoom: 12 }, text: 'Na kolo patří helma – v Česku ji musí mít každý cyklista mladší 18 let. Kolo musí mít dvě brzdy, zvonek a odrazky. Za tmy svítí vpředu bílé a vzadu červené světlo.' },
+      { nadpis: 'Pravidla na silnici', pohled: { center: [14.47, 50.1], zoom: 14 }, text: 'Cyklista jezdí vpravo, u pravého okraje silnice, a ve skupině jeden za druhým. Když odbočuje, ukáže to rukou. Děti mladší 10 let smějí na silnici jen s někým starším 15 let. Nejbezpečnější jsou cyklostezky, kam auta nesmějí.' },
+      { nadpis: 'Podél Labe a Vltavy', pohled: { center: [14.3, 50.1], zoom: 7.4 }, vrstvy: ['cyklostezky'], text: 'Mezinárodní trasa EuroVelo 7 vede u nás podél Labe a Vltavy – od hranic s Německem přes Prahu až na jih Čech. Jede se skoro pořád po rovině kolem vody.' },
+      { nadpis: 'Zelená stezka do Vídně', pohled: { center: [15.3, 49.2], zoom: 7 }, vrstvy: ['cyklostezky'], text: 'Greenways Praha – Vídeň vede po klidných silničkách přes jižní Čechy a Moravu – kolem zámků, rybníků a malých měst. Je tak dlouhá, že se jede několik dní.' },
+      { nadpis: 'Mezi vinicemi', pohled: { center: [16.75, 48.8], zoom: 9.5 }, vrstvy: ['cyklostezky'], text: 'Na jižní Moravě vedou cyklostezky mezi vinicemi a rybníky – třeba kolem Pálavy, Lednice a Valtic. Je tu teplo, rovina a hodně stezek jen pro kola.' },
+      { nadpis: 'Stezka železné opony', pohled: { center: [13.7, 48.9], zoom: 7.5 }, vrstvy: ['cyklostezky'], text: 'EuroVelo 13 vede podél bývalé železné opony. Dřív tu byla přísně střežená hranice a přes ni se nesmělo. Dnes se tu dá klidně projet na kole lesy Šumavy a jižních Čech.' },
+    ],
+    otazky: [
+      ['Do kolika let musí cyklista v Česku nosit helmu?', 'do 18 let', 'do 6 let', 'nemusí nikdy'],
+      ['Jakou barvu má zadní světlo na kole?', 'červenou', 'zelenou', 'modrou'],
+      ['Po které straně silnice jezdí cyklista?', 'vpravo', 'vlevo', 'uprostřed'],
+      ['Kudy vede u nás trasa EuroVelo 7?', 'podél Labe a Vltavy', 'přes Krkonoše na Sněžku', 'podél Odry do Polska'],
+      ['Co uděláš, než na kole odbočíš?', 'ukážu to rukou', 'zazvoním třikrát', 'zavřu oči'],
+    ],
+  },
+  {
+    id: 'okresy-spz', ikona: '🚗', nazev: 'Okresy a staré SPZ', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Kraje a okresy', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['okresy'], text: 'Česko se dělí na 14 krajů a kraje na menší okresy. Okresů je 76 a k nim ještě hlavní město Praha. Okresy mají většinou jméno podle svého hlavního města – třeba Benešov, Tábor nebo Kutná Hora.' },
+      { nadpis: 'Značka podle okresu', pohled: { center: [15.27, 49.95], zoom: 8.5 }, vrstvy: ['okresy'], text: 'Až do roku 2001 začínala poznávací značka auta písmeny okresu. KH znamenalo Kutnou Horu, CK Český Krumlov a BN Benešov. Podle značky se dalo poznat, odkud auto je.' },
+      { nadpis: 'Velká města měla víc písmen', pohled: { center: [16.6, 49.2], zoom: 9.5 }, vrstvy: ['okresy'], text: 'Ve velkých městech bylo aut tolik, že jim jedna dvojice písmen nestačila. Brno mělo BM, BS i BZ, Ostrava OS, OT i OV a Praha všechny značky začínající písmenem A.' },
+      { nadpis: 'Nové značky podle kraje', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['kraje'], text: 'Od roku 2001 mají nová auta na značce písmeno kraje – A je Praha, B Jihomoravský kraj, S Středočeský a T Moravskoslezský kraj. Na většině značek je to druhý znak.' },
+      { nadpis: 'Hra na cesty', pohled: { center: [14.42, 50.09], zoom: 11 }, vrstvy: ['okresy'], text: 'Staré značky s písmeny okresu pořád platí. Když na cestě potkáš starší auto, zkus podle značky uhodnout, ze kterého okresu přijelo – v Glóbu na to je i kvíz.' },
+    ],
+    otazky: [
+      ['Na kolik krajů se dělí Česko?', '14', '7', '76'],
+      ['Kolik je v Česku okresů (bez Prahy)?', '76', '14', '200'],
+      ['Co znamenala stará značka KH?', 'okres Kutná Hora', 'okres Karlovy Vary', 'okres Kladno'],
+      ['Které písmeno mají na nových značkách auta z Prahy?', 'A', 'P', 'Z'],
+      ['Od kterého roku mají nová auta na značce písmeno kraje?', '2001', '1918', '1993'],
+    ],
+  },
+  {
+    id: 'zvirata-prostredi', ikona: '🐾', nazev: 'Zvířata a jejich prostředí', trida: '2.–4. třída',
+    zastavky: [
+      { nadpis: 'Každé zvíře má svůj domov', pohled: { center: [10, 15], zoom: 1.6 }, vrstvy: ['biomy'], text: 'Barvy na mapě ukazují přírodní krajiny: tmavě zelené jsou deštné pralesy, zelené lesy, žluté savany a stepi, pískové pouště a bílý led. Každé zvíře je přizpůsobené krajině, ve které žije.' },
+      { nadpis: '🐪 Poušť', pohled: { center: [10, 24], zoom: 3.4 }, vrstvy: ['biomy', 'zvirata'], text: 'V poušti je horko a skoro neprší. Velbloud vydrží dlouho bez vody a široká chodidla se mu neboří do písku. Malá liška fenek má velké uši – pomáhají jí zbavit se tepla.' },
+      { nadpis: '🦜 Deštný prales', pohled: { center: [-62, -4], zoom: 3.6 }, vrstvy: ['biomy', 'zvirata'], text: 'V pralese je teplo a prší skoro každý den. Žije tu nejvíc druhů zvířat na Zemi – papoušci ara, tukani, opice, jaguáři i lenochodi, kteří skoro celý život visí ve stromech.' },
+      { nadpis: '🦒 Savana', pohled: { center: [35, -2], zoom: 4 }, vrstvy: ['biomy', 'zvirata'], text: 'Savana je travnatá krajina s roztroušenými stromy. Žirafa dosáhne dlouhým krkem na listy akácií, zebry a pakoně spásají trávu a lvi na ně číhají.' },
+      { nadpis: '🦌 Jehličnaté lesy na severu', pohled: { center: [100, 60], zoom: 2.8 }, vrstvy: ['biomy'], text: 'Na severu Evropy, Asie a Ameriky se táhnou obrovské jehličnaté lesy – tajga. Zimy jsou tu dlouhé a mrazivé. Žijí tu losi, medvědi hnědí, vlci a rysi s hustou zimní srstí.' },
+      { nadpis: '🐻‍❄️ Led a sníh', pohled: { center: [-40, 75], zoom: 2.6 }, vrstvy: ['biomy', 'zvirata'], text: 'V Arktidě je skoro pořád zima. Lední medvěd má pod bílou srstí černou kůži a silnou vrstvu tuku, která ho hřeje i ve studené vodě. Tučňáci žijí na opačném konci Země – na jižní polokouli.' },
+    ],
+    otazky: [
+      ['Proč má fenek velké uši?', 'aby se zbavil tepla', 'aby lépe létal', 'aby se schoval v trávě'],
+      ['Kde žije nejvíc druhů zvířat?', 'v deštném pralese', 'v poušti', 'na ledu'],
+      ['Jak se jmenují severské jehličnaté lesy?', 'tajga', 'savana', 'prérie'],
+      ['Jakou barvu má kůže ledního medvěda?', 'černou', 'bílou', 'zelenou'],
+      ['Co jí žirafa?', 'listy stromů', 'ryby', 'hmyz'],
+    ],
+  },
+  {
+    id: 'co-jedi-zvirata', ikona: '🥕', nazev: 'Co jedí zvířata', trida: '2.–3. třída',
+    zastavky: [
+      { nadpis: '🦓 Býložravci', pohled: { center: [35, -2], zoom: 4 }, vrstvy: ['zvirata'], text: 'Býložravci jedí jen rostliny – trávu, listy, plody nebo kůru. Zebry, žirafy a sloni na savaně se pasou skoro celý den, protože v rostlinách je málo energie.' },
+      { nadpis: '🦁 Masožravci', pohled: { center: [36, -1.5], zoom: 5 }, vrstvy: ['zvirata'], text: 'Masožravci loví jiná zvířata. Lev má ostré zuby a drápy a lvice loví společně. Lev nemusí jíst každý den – maso je výživné a jedna velká kořist mu vydrží na několik dní.' },
+      { nadpis: '🐗 Všežravci', pohled: { center: [15.5, 49.8], zoom: 6.5 }, text: 'Všežravci jedí rostliny i maso. U nás jsou to třeba divoká prasata nebo jezevci – a taky lidé. Medvěd hnědý spořádá borůvky, kořínky a med, ale i ryby.' },
+      { nadpis: '🐼 Jen jedno jídlo', pohled: { center: [103, 31], zoom: 4.5 }, vrstvy: ['zvirata'], text: 'Někteří býložravci jedí skoro jen jednu rostlinu. Panda velká v Číně jí bambus, koala v Austrálii listy eukalyptu. Když jejich rostlina zmizí, nemají co jíst.' },
+      { nadpis: '🦭 Potravní řetězec', pohled: { center: [-40, 75], zoom: 2.6 }, text: 'Kdo koho jí? Řasy v moři sežerou drobní korýši, ty ryby, ryby tuleni a tuleně lední medvěd. Takové řadě se říká potravní řetězec – na jeho začátku skoro vždycky bývají rostliny nebo řasy.' },
+    ],
+    otazky: [
+      ['Co jedí býložravci?', 'rostliny', 'maso', 'kamínky'],
+      ['Které z těchto zvířat je masožravec?', 'lev', 'zebra', 'koala'],
+      ['Jak se říká zvířeti, které jí rostliny i maso?', 'všežravec', 'býložravec', 'masožravec'],
+      ['Co jí panda velká?', 'bambus', 'ryby', 'mravence'],
+      ['Co bývá na začátku potravního řetězce?', 'rostliny nebo řasy', 'lev', 'lední medvěd'],
+    ],
+  },
+  {
+    id: 'vznik-statu', ikona: '🗺️', nazev: 'Jak vznikaly státy', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Svět velkých říší', dejiny: 1914, pohled: { center: [20, 20], zoom: 1.6 }, text: 'Před sto lety vypadal svět úplně jinak. Velkou část Afriky a Asie ovládaly evropské říše – Británie, Francie a další. Takovým územím se říká kolonie: vládne jim vzdálený stát.' },
+      { nadpis: 'Nezávislost Ameriky', dejiny: 1848, pohled: { center: [-75, 15], zoom: 2 }, text: 'Jako první se od Evropanů odtrhly kolonie v Americe. Spojené státy vyhlásily nezávislost na Británii roku 1776 a o pár desítek let později se osamostatnily i španělské a portugalské kolonie v Jižní Americe.' },
+      { nadpis: 'Po první světové válce', dejiny: 1925, pohled: { center: [20, 50], zoom: 3 }, text: 'Na konci první světové války v roce 1918 se rozpadly velké říše ve střední a východní Evropě. Vznikly nové státy – Československo, Polsko, Litva, Lotyšsko, Estonsko nebo pozdější Jugoslávie.' },
+      { nadpis: 'Konec kolonií', dejiny: 1960, pohled: { center: [20, 5], zoom: 2.2 }, text: 'Po druhé světové válce získávaly nezávislost kolonie v Asii a Africe. Indie se osamostatnila v roce 1947 a v roce 1960 vzniklo v Africe najednou 17 nových států.' },
+      { nadpis: 'Rozpady na konci 20. století', dejiny: 1993, pohled: { center: [40, 52], zoom: 2.4 }, text: 'V roce 1991 se rozpadl Sovětský svaz na 15 států a začala se rozpadat Jugoslávie. 1. ledna 1993 vznikly rozdělením Československa samostatné státy Česko a Slovensko.' },
+      { nadpis: 'Nejmladší stát světa', pohled: { center: [30, 7.5], zoom: 4.5 }, staty: ['SDS'], text: 'Nejmladším státem světa je Jižní Súdán. Oddělil se od Súdánu v roce 2011, když lidé v hlasování rozhodli, že chtějí vlastní stát.' },
+    ],
+    otazky: [
+      ['Jak se říká území, kterému vládne vzdálený stát?', 'kolonie', 'okres', 'republika'],
+      ['Od koho získaly Spojené státy nezávislost v roce 1776?', 'od Británie', 'od Španělska', 'od Ruska'],
+      ['Ve kterém roce vzniklo Československo?', '1918', '1848', '1993'],
+      ['Kdy získala nezávislost Indie?', '1947', '1776', '2011'],
+      ['Který stát je nejmladší na světě?', 'Jižní Súdán', 'Egypt', 'Česko'],
+    ],
+  },
+  {
+    id: 'rok-afriky', ikona: '🌍', nazev: 'Rok Afriky 1960', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Afrika plná kolonií', dejiny: 1914, pohled: { center: [18, 3], zoom: 2.6 }, text: 'Kolem roku 1900 si skoro celou Afriku rozdělily evropské státy – hlavně Francie a Británie, ale i Belgie, Portugalsko, Německo a Itálie. Hranice často kreslili od stolu podle pravítka, bez ohledu na to, kde žijí jaké národy.' },
+      { nadpis: 'Rok 1960', dejiny: 1960, pohled: { center: [10, 8], zoom: 2.8 }, text: 'V roce 1960 získalo nezávislost 17 afrických států – proto se mu říká Rok Afriky. Čtrnáct z nich byly francouzské kolonie, třeba Senegal, Mali, Pobřeží slonoviny, Čad nebo Madagaskar.' },
+      { nadpis: 'Nigérie', pohled: { center: [8, 9.5], zoom: 4.6 }, staty: ['NGA'], text: 'Nigérie se osamostatnila od Británie 1. října 1960. Dnes je to stát s nejvíc obyvateli v Africe – žije tu přes 200 milionů lidí a mluví se tu stovkami jazyků.' },
+      { nadpis: 'Kongo', pohled: { center: [23, -3], zoom: 4.2 }, staty: ['COD'], text: 'Belgické Kongo získalo nezávislost 30. června 1960. Dnešní Demokratická republika Kongo je druhý největší stát Afriky a protéká jí mohutná řeka Kongo.' },
+      { nadpis: 'Madagaskar', pohled: { center: [46.9, -19], zoom: 4.6 }, staty: ['MDG'], text: 'Ostrov Madagaskar získal nezávislost na Francii 26. června 1960. Žijí tu lemuři a další zvířata, která nenajdeš nikde jinde.' },
+      { nadpis: 'Kdo kolonií nebyl', pohled: { center: [15, 8], zoom: 2.8 }, staty: ['ETH', 'LBR'], text: 'Etiopie a Libérie se kolonií nikdy nestaly. Etiopii sice v letech 1936 až 1941 obsadila Itálie, ale pak byla zase svobodná.' },
+    ],
+    otazky: [
+      ['Kolik afrických států získalo nezávislost v roce 1960?', '17', '3', '50'],
+      ['Které zemi patřilo nejvíc kolonií, které se v roce 1960 osamostatnily?', 'Francii', 'Česku', 'Švédsku'],
+      ['Od které země se osamostatnila Nigérie?', 'od Británie', 'od Francie', 'od Belgie'],
+      ['Který africký stát má nejvíc obyvatel?', 'Nigérie', 'Madagaskar', 'Čad'],
+      ['Která africká země nikdy nebyla kolonií?', 'Libérie', 'Nigérie', 'Senegal'],
+    ],
+  },
+  {
+    id: 'rozpady-statu', ikona: '🧩', nazev: 'Jak se rozpadly velké státy', trida: '6.–7. třída',
+    zastavky: [
+      { nadpis: 'Rakousko-Uhersko', dejiny: 1914, pohled: { center: [17, 47.5], zoom: 3.6 }, text: 'Před první světovou válkou patřily naše země do Rakouska-Uherska. Byla to velká říše mnoha národů – žili v ní Češi, Slováci, Němci, Maďaři, Poláci, Ukrajinci, Chorvati, Slovinci, Rumuni i Italové.' },
+      { nadpis: 'Rok 1918', dejiny: 1925, pohled: { center: [17, 48], zoom: 3.6 }, text: 'Po válce se říše rozpadla. 28. října 1918 vzniklo Československo, samostatné bylo Rakousko i Maďarsko a další území připadla Polsku, Rumunsku, Itálii a Království Srbů, Chorvatů a Slovinců – pozdější Jugoslávii.' },
+      { nadpis: 'Sovětský svaz', dejiny: 1960, pohled: { center: [80, 55], zoom: 2 }, text: 'Sovětský svaz byl největší stát na světě – sahal od Baltského moře až k Tichému oceánu. Na konci roku 1991 se rozpadl na 15 samostatných států. Největší z nich je Rusko, dalšími jsou třeba Ukrajina, Kazachstán nebo Estonsko.' },
+      { nadpis: 'Jugoslávie', dejiny: 1960, pohled: { center: [18.5, 44], zoom: 4.6 }, text: 'Jugoslávie se rozpadala od roku 1991, bohužel i ve válkách. Vzniklo z ní Slovinsko, Chorvatsko, Bosna a Hercegovina, Srbsko, Černá Hora a Severní Makedonie. Kosovo vyhlásilo nezávislost v roce 2008.' },
+      { nadpis: 'Sametový rozvod', dejiny: 1993, pohled: { center: [17, 49.2], zoom: 5.2 }, text: '1. ledna 1993 se Československo rozdělilo na Česko a Slovensko. Stalo se to pokojně, bez boje – proto se tomu říká sametový rozvod. Oba státy jsou dodnes dobří sousedé.' },
+    ],
+    otazky: [
+      ['Do které říše patřily naše země před rokem 1918?', 'do Rakouska-Uherska', 'do Římské říše', 'do Sovětského svazu'],
+      ['Kdy vzniklo Československo?', '28. října 1918', '1. ledna 1993', '1. května 2004'],
+      ['Na kolik států se rozpadl Sovětský svaz?', '15', '2', '50'],
+      ['Který stát vznikl rozpadem Jugoslávie?', 'Chorvatsko', 'Bulharsko', 'Řecko'],
+      ['Jak se říká pokojnému rozdělení Československa?', 'sametový rozvod', 'velká válka', 'sametová svatba'],
+    ],
+  },
+  {
+    id: 'starovek', ikona: '🏺', nazev: 'Starověké civilizace', trida: '5.–6. třída',
+    zastavky: [
+      { nadpis: '🔺 Egypt na Nilu', pohled: { center: [31.13, 29.98], zoom: 7 }, vrstvy: ['starovek'], text: 'Staří Egypťané žili podél řeky Nil. Každý rok se rozvodnil a nechal na polích úrodné bahno. Před víc než 4 500 lety postavili pyramidy pro své krále – faraony – a psali hieroglyfy.' },
+      { nadpis: '🏺 Mezopotámie', pohled: { center: [44.4, 32.5], zoom: 5.5 }, vrstvy: ['starovek'], text: 'Mezi řekami Eufrat a Tigris v dnešním Iráku vznikla jedna z prvních civilizací. Sumerové tu vymysleli klínové písmo – vtlačovali ho do hliněných tabulek.' },
+      { nadpis: '🐉 Stará Čína', pohled: { center: [114.3, 36.1], zoom: 4.5 }, vrstvy: ['starovek'], text: 'U Žluté řeky vznikla čínská civilizace. Číňané vymysleli papír, hedvábí i kompas a postavili Velkou čínskou zeď, která měla chránit říši před nájezdníky ze severu.' },
+      { nadpis: '🏛️ Staří Řekové', pohled: { center: [23.73, 37.97], zoom: 6 }, vrstvy: ['starovek'], text: 'Řekové žili v městských státech, jako byly Athény a Sparta. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které o věcech rozhodují občané.' },
+      { nadpis: '🏟️ Římská říše', pohled: { center: [12.49, 41.89], zoom: 4.5 }, vrstvy: ['starovek'], text: 'Římané ovládli celé okolí Středozemního moře. Stavěli silnice, akvadukty, které přiváděly vodu do měst, a Koloseum. Jejich písmo – latinku – používáme dodnes.' },
+      { nadpis: '🌽 Mayové v Americe', pohled: { center: [-89.62, 17.22], zoom: 5 }, vrstvy: ['starovek'], text: 'V pralesích Střední Ameriky stavěli Mayové města s pyramidami. Uměli počítat s nulou, pozorovali hvězdy a měli velmi přesný kalendář.' },
+    ],
+    otazky: [
+      ['U které řeky žili staří Egypťané?', 'u Nilu', 'u Dunaje', 'u Amazonky'],
+      ['Jak se říká písmu starých Egypťanů?', 'hieroglyfy', 'latinka', 'azbuka'],
+      ['Mezi kterými řekami ležela Mezopotámie?', 'Eufrat a Tigris', 'Nil a Kongo', 'Labe a Vltava'],
+      ['Kde vznikly olympijské hry?', 've starověkém Řecku', 've staré Číně', 'u Mayů'],
+      ['Které písmo po Římanech používáme dodnes?', 'latinku', 'hieroglyfy', 'klínové písmo'],
+    ],
+  },
+  {
+    id: 'divy-prirody', ikona: '🏞️', nazev: 'Divy přírody', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Sedm divů přírody', pohled: { center: [40, 0], zoom: 1.4 }, vrstvy: ['divyPrirody'], text: 'V roce 2011 vybírali lidé z celého světa v hlasování sedm nových divů přírody. Vyhrál prales, zátoka, vodopády, dva ostrovy, podzemní řeka a jedna hora. Pojďme se na ně podívat!' },
+      { nadpis: '🌳 Amazonský prales', pohled: { center: [-62, -3.5], zoom: 4 }, vrstvy: ['divyPrirody'], text: 'Největší deštný prales na světě se rozkládá v devíti zemích Jižní Ameriky, nejvíc v Brazílii. Žije v něm asi každý desátý druh zvířat a rostlin na Zemi.' },
+      { nadpis: '💦 Vodopády Iguaçu', pohled: { center: [-54.44, -25.69], zoom: 9 }, vrstvy: ['divyPrirody'], text: 'Na hranici Argentiny a Brazílie padá vedle sebe asi 275 vodopádů. Dohromady jsou široké skoro 3 kilometry a jejich hukot je slyšet zdaleka.' },
+      { nadpis: '🐉 Zátoka Ha Long', pohled: { center: [107.1, 20.9], zoom: 8 }, vrstvy: ['divyPrirody'], text: 'Ve Vietnamu trčí z moře přes 1 600 vápencových ostrůvků porostlých lesem. Podle pověsti je sem vyplivl drak, aby zastavil lodě nepřátel.' },
+      { nadpis: '🦎 Komodo', pohled: { center: [119.49, -8.55], zoom: 8 }, vrstvy: ['divyPrirody'], text: 'Na indonéském ostrově Komodo žije varan komodský – největší ještěr na světě. Měří až 3 metry. Kolem ostrova jsou korálové útesy plné ryb.' },
+      { nadpis: '⛰️ Stolová hora', pohled: { center: [18.4, -33.96], zoom: 9 }, vrstvy: ['divyPrirody'], text: 'Nad Kapským Městem v Jihoafrické republice se zvedá hora s rovným vrcholem jako stůl. Když ji přikryje oblak, místní říkají, že je prostřený ubrus.' },
+    ],
+    otazky: [
+      ['Ve kterém světadílu je Amazonský prales?', 'v Jižní Americe', 'v Africe', 'v Evropě'],
+      ['Kolik je asi vodopádů Iguaçu?', 'asi 275', 'jen jeden', 'asi 5'],
+      ['Kdo podle pověsti vytvořil zátoku Ha Long?', 'drak', 'obr', 'víla'],
+      ['Jaké zvíře žije na ostrově Komodo?', 'varan komodský', 'klokan', 'lední medvěd'],
+      ['Proč se Stolová hora jmenuje stolová?', 'má rovný vrchol jako stůl', 'stojí na ní stůl', 'je ze dřeva'],
+    ],
+  },
+  {
+    id: 'ostrovy-zvirat', ikona: '🏝️', nazev: 'Ostrovy zvláštních zvířat', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Proč jsou ostrovy zvláštní', pohled: { center: [100, -10], zoom: 1.6 }, vrstvy: ['ostrovyZvirat'], text: 'Ostrovy obklopuje moře, a tak se zvířata z ostrova nedostanou pryč a jiná se na něj nedostanou. Za tisíce let se tu vyvinula zvířata, která jinde na světě nežijí.' },
+      { nadpis: '🐢 Galapágy', pohled: { center: [-90.5, -0.7], zoom: 6.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Galapágách žijí obří želvy a leguáni, kteří se potápějí do moře. Přírodovědec Charles Darwin si tu všiml, že na každém ostrově vypadají zvířata trochu jinak – a pochopil, jak se druhy postupně mění.' },
+      { nadpis: '🐾 Madagaskar', pohled: { center: [46.87, -18.77], zoom: 4.6 }, vrstvy: ['ostrovyZvirat'], text: 'Madagaskar se oddělil od ostatní pevniny už před miliony let. Lemuři tu žijí a nikde jinde na světě. Žije tu i nejmenší chameleon světa – vejde se na špičku prstu.' },
+      { nadpis: '🥝 Nový Zéland', pohled: { center: [172.5, -41.5], zoom: 4.4 }, vrstvy: ['ostrovyZvirat'], text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů. Ptáci se tu neměli před kým schovávat, a tak mnozí zapomněli létat – třeba kiwi nebo papoušek kakapo.' },
+      { nadpis: '🦎 Komodo', pohled: { center: [119.45, -8.58], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Nežijí tu žádné velké šelmy, a tak se varan stal pánem ostrova.' },
+      { nadpis: '🦤 Mauricius a dodo', pohled: { center: [57.55, -20.25], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Mauriciu žil pták dodo, který neuměl létat a nebál se lidí. Námořníci a zvířata, která přivezli, ho vyhubili asi před 350 lety. Ostrovní zvířata jsou zranitelná – proto je chráníme.' },
+    ],
+    otazky: [
+      ['Proč na ostrovech žijí zvířata, která nejsou jinde?', 'žijí odděleně od pevniny tisíce let', 'protože tam pořád prší', 'protože je tam přivezli lidé'],
+      ['Kde žijí lemuři?', 'na Madagaskaru', 'na Islandu', 'v Česku'],
+      ['Proč mnoho ptáků na Novém Zélandu neumí létat?', 'neměli se před kým schovávat', 'mají moc těžká křídla od deště', 'nikdo je to nenaučil'],
+      ['Kdo zkoumal zvířata na Galapágách?', 'Charles Darwin', 'Kryštof Kolumbus', 'Karel IV.'],
+      ['Co se stalo s ptákem dodo?', 'lidé ho vyhubili', 'odletěl do Afriky', 'žije v každé zoo'],
+    ],
+  },
+  {
+    id: 'pravek-lide', ikona: '🦴', nazev: 'Pravěcí lidé', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: '🦴 Lucy', pohled: { center: [40.58, 11.1], zoom: 6 }, vrstvy: ['pravekLide'], text: 'V Etiopii našli vědci v roce 1974 kostru, které dali jméno Lucy. Lucy žila před 3,2 miliony let. Chodila po dvou nohách, ale ještě dobře šplhala po stromech.' },
+      { nadpis: '👣 Stopy v Laetoli', pohled: { center: [35.19, -3.21], zoom: 7 }, vrstvy: ['pravekLide'], text: 'V Tanzanii se ve ztvrdlém sopečném popelu zachovaly stopy pravěkých lidí, kteří tu šli před 3,6 miliony let. Jsou to nejstarší známé stopy chůze po dvou nohách.' },
+      { nadpis: '🧑 První lidé jako my', pohled: { center: [-8.87, 31.86], zoom: 6 }, vrstvy: ['pravekLide'], text: 'V Maroku se našly kosti nejstarších známých lidí našeho druhu – člověka moudrého. Žili tu asi před 300 000 lety. Z Afriky se pak lidé rozšířili do celého světa.' },
+      { nadpis: '🧔 Neandertálci', pohled: { center: [6.95, 51.23], zoom: 6 }, vrstvy: ['pravekLide'], text: 'V údolí Neandertal v Německu našli v roce 1856 kosti pravěkého člověka. Neandertálci žili v Evropě i v době ledové, uměli používat oheň a lovili velká zvířata.' },
+      { nadpis: '🏺 Lovci mamutů pod Pálavou', pohled: { center: [16.65, 48.88], zoom: 10 }, vrstvy: ['pravekLide'], text: 'V Dolních Věstonicích žili před 30 000 lety lovci mamutů. Vymodelovali tu z hlíny Věstonickou venuši – jednu z nejstarších vypálených sošek na světě. Dnes ji opatruje Moravské zemské muzeum v Brně.' },
+      { nadpis: '🦣 Předmostí', pohled: { center: [17.43, 49.47], zoom: 10 }, vrstvy: ['pravekLide'], text: 'V Předmostí u Přerova se našly kosti asi tisíce mamutů. Lovci si z jejich kostí a klů vyráběli nástroje, šperky i umělecká díla.' },
+    ],
+    otazky: [
+      ['Jak se jmenuje slavná kostra pravěké ženy z Etiopie?', 'Lucy', 'Venuše', 'Mína'],
+      ['Ve kterém světadílu žili první lidé?', 'v Africe', 'v Austrálii', 'v Americe'],
+      ['Z čeho je Věstonická venuše?', 'z vypálené hlíny', 'ze zlata', 'z plastu'],
+      ['Jaká zvířata lovili lovci v Dolních Věstonicích a v Předmostí?', 'mamuty', 'dinosaury', 'klokany'],
+      ['Podle čeho dostali jméno neandertálci?', 'podle údolí v Německu', 'podle krále', 'podle hory v Africe'],
+    ],
+  },
+  {
+    id: 'sporty-sveta', ikona: '⚽', nazev: 'Sporty a hry světa', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: '🏅 Olympie', pohled: { center: [21.63, 37.64], zoom: 7 }, vrstvy: ['sporty'], text: 'V řecké Olympii se konaly olympijské hry už v roce 776 před naším letopočtem. Novodobé olympijské hry začaly v roce 1896 v Athénách a olympijský oheň se dodnes zapaluje v Olympii.' },
+      { nadpis: '⚽ Fotbal z Anglie', pohled: { center: [-0.12, 51.52], zoom: 7 }, vrstvy: ['sporty'], text: 'Míč se kopal odedávna, ale pravidla dnešního fotbalu sepsali Angličané v roce 1863 v Londýně. Z Anglie pochází i ragby, badminton a tenis.' },
+      { nadpis: '🏒 Hokej z Kanady', pohled: { center: [-73.57, 45.5], zoom: 6 }, vrstvy: ['sporty'], text: 'První zápas ledního hokeje podle pravidel se hrál v roce 1875 v Montrealu v Kanadě. Hokej patří k nejoblíbenějším sportům i v Česku – naši hokejisté už mnohokrát vyhráli mistrovství světa.' },
+      { nadpis: '🏀 Basketbal a volejbal', pohled: { center: [-72.6, 42.15], zoom: 7 }, vrstvy: ['sporty'], text: 'Oba sporty vznikly v USA, ve dvou městech kousek od sebe. Basketbal vymyslel v roce 1891 učitel James Naismith – jako koše použil košíky na broskve. Volejbal přibyl v roce 1895.' },
+      { nadpis: '🥋 Judo z Japonska', pohled: { center: [139.75, 35.71], zoom: 7 }, vrstvy: ['sporty'], text: 'Judo založil v roce 1882 v Tokiu Kanó Džigoró. Jméno znamená „jemná cesta“ – soupeře nepřemůžeš silou, ale obratností.' },
+      { nadpis: '⚽ Nohejbal z Československa', pohled: { center: [14.44, 50.08], zoom: 7 }, vrstvy: ['sporty'], text: 'I u nás vznikl sport! Nohejbal začali hrát ve 20. letech 20. století fotbalisté v Československu – kopali si míč přes natažený provaz. Dnes se hraje přes síť.' },
+    ],
+    otazky: [
+      ['Kde se konaly první olympijské hry?', 'v řecké Olympii', 'v Londýně', 'v Praze'],
+      ['Ze které země pochází fotbal?', 'z Anglie', 'z Japonska', 'z Brazílie'],
+      ['Co použil James Naismith jako první basketbalové koše?', 'košíky na broskve', 'kbelíky na vodu', 'rybářské sítě'],
+      ['Ve které zemi vzniklo judo?', 'v Japonsku', 'v Kanadě', 'v Řecku'],
+      ['Který sport vymysleli v Československu?', 'nohejbal', 'basketbal', 'golf'],
+    ],
+  },
+  {
+    id: 'voda-pod-zemi', ikona: '♨️', nazev: 'Voda pod zemí – gejzíry a prameny', trida: '4.–6. třída',
+    zastavky: [
+      { nadpis: 'Voda, která se schovává', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Když prší, část vody se vsákne do země. Prosakuje pískem a mezi kameny a v hloubce se z ní stane podzemní voda. Tam, kde vytéká na povrch, je pramen – z pramenů vznikají potoky a řeky.' },
+      { nadpis: 'Kde pramení Labe', pohled: { center: [15.54, 50.77], zoom: 11 }, vrstvy: ['reky'], text: 'Pramen Labe je v Krkonoších na Labské louce, ve výšce asi 1 390 metrů. Voda odtud teče přes Čechy a Německo až do Severního moře.' },
+      { nadpis: '♨️ Vřídlo v Karlových Varech', pohled: { center: [12.881, 50.227], zoom: 13 }, vrstvy: ['gejziry'], text: 'Někde je voda pod zemí horká. Vřídlo v Karlových Varech má 73 °C a stříká až do výšky 12 metrů. Podle pověsti pramen objevil pes Karla IV. při honu.' },
+      { nadpis: '💨 Gejzíry na Islandu', pohled: { center: [-20.27, 64.31], zoom: 9 }, vrstvy: ['gejziry'], text: 'Gejzír je horký pramen, který čas od času vystříkne vodu a páru vysoko do vzduchu. Vodu pod zemí ohřívá žhavé magma. Islandský Strokkur stříká každých pár minut a podle sousedního Geysiru dostaly jméno všechny gejzíry.' },
+      { nadpis: '⛲ Old Faithful', pohled: { center: [-110.83, 44.46], zoom: 9 }, vrstvy: ['gejziry'], text: 'V Yellowstonském národním parku v USA je kolem 500 gejzírů – víc než kdekoli jinde na světě. Nejslavnější Old Faithful vystříkne zhruba každou hodinu a půl.' },
+      { nadpis: '🚣 Podzemní říčka Punkva', pohled: { center: [16.725, 49.372], zoom: 11 }, vrstvy: ['vylety'], text: 'V Moravském krasu teče voda i jeskyněmi. Říčka Punkva protéká pod zemí a v Punkevních jeskyních se po ní dá projet na loďce – až pod propast Macocha.' },
+    ],
+    otazky: [
+      ['Jak se říká místu, kde podzemní voda vytéká na povrch?', 'pramen', 'ústí', 'delta'],
+      ['Kde pramení Labe?', 'v Krkonoších', 'na Šumavě', 'v Alpách'],
+      ['Jak teplá je voda ve Vřídle v Karlových Varech?', '73 °C', '10 °C', '200 °C'],
+      ['Co ohřívá vodu v gejzírech?', 'žhavé magma pod zemí', 'slunce', 'lidé ji ohřívají'],
+      ['Jak se dá projet Punkevními jeskyněmi?', 'na loďce po podzemní říčce', 'na kole', 'vlakem'],
+    ],
+  },
+  {
+    id: 'mereni-casu', ikona: '🕰️', nazev: 'Jak měříme čas', trida: '3.–5. třída',
+    zastavky: [
+      { nadpis: 'Slunce jako hodiny', pohled: { center: [31.13, 29.98], zoom: 6 }, text: 'Nejstarší hodiny byly sluneční. Tyč nebo sloup vrhá stín a ten se během dne posouvá – podle něj se pozná, kolik je hodin. Používali je už staří Egypťané. V noci a při mracích ale nefungují.' },
+      { nadpis: '💀 Pražský orloj', pohled: { center: [14.4206, 50.087], zoom: 16 }, vrstvy: ['orloje'], text: 'Pražský orloj ukazuje čas od roku 1410. Je to nejstarší orloj na světě, který pořád funguje. Ukazuje i to, kde je na obloze Slunce a Měsíc, a každou celou hodinu se v okénkách objeví apoštolové.' },
+      { nadpis: '🔔 Big Ben', pohled: { center: [-0.1246, 51.5007], zoom: 15 }, vrstvy: ['orloje'], text: 'Hodinová věž londýnského parlamentu má čtyři ciferníky, každý o průměru 7 metrů. Jméno Big Ben ale patří hlavně obřímu zvonu uvnitř, který odbíjí celé hodiny.' },
+      { nadpis: '🌐 Nultý poledník', pohled: { center: [0, 51.48], zoom: 12 }, vrstvy: ['sit'], text: 'Přes Greenwich v Londýně vede nultý poledník. Od něj se počítají zeměpisné délky i čas na celém světě. Když je v Greenwichi poledne, u nás je v zimě 13 hodin.' },
+      { nadpis: '🕐 Časová pásma', pohled: { center: [20, 30], zoom: 1.4 }, vrstvy: ['pasma'], text: 'Země se otočí jednou za 24 hodin, a proto je svět rozdělený na časová pásma. Když u nás vychází slunce, v Americe je ještě noc a v Japonsku už je odpoledne.' },
+      { nadpis: '📅 Kde začíná nový den', pohled: { center: [180, 0], zoom: 2.4 }, vrstvy: ['pasma'], text: 'Uprostřed Tichého oceánu vede datová hranice. Kdo ji přepluje směrem na západ, přeskočí o den dopředu. Nový rok proto jako první slaví na ostrovech v Tichém oceánu.' },
+    ],
+    otazky: [
+      ['Podle čeho se řídí sluneční hodiny?', 'podle stínu', 'podle větru', 'podle vody'],
+      ['Od kterého roku ukazuje čas pražský orloj?', '1410', '1993', '1918'],
+      ['Kudy vede nultý poledník?', 'přes Greenwich v Londýně', 'přes Prahu', 'přes Tokio'],
+      ['Za jak dlouho se Země otočí kolem své osy?', 'za 24 hodin', 'za týden', 'za rok'],
+      ['Co je Big Ben?', 'obří zvon v hodinové věži', 'nejvyšší hora Anglie', 'londýnský most'],
+    ],
+  },
 ];
 
 const zamichej = (pole) => {
@@ -947,19 +1233,19 @@ export const MAPA_UCIVA = [
     ['První krůčky s mapou', 'barvy-mapy zvirata-domov kde-bydlim kontinenty-mali'],
   ]],
   ['1.–5. třída · Člověk a jeho svět', [
-    ['Místo, kde žijeme', 'domov kde-bydlim plan strany buzola meritko mapa-vznik globus cesko kraje reky hory mesta praha sousede-cr symboly chranene vyska znacky eu'],
-    ['Lidé kolem nás', 'obyvatele symboly eu sousede-cr'],
-    ['Lidé a čas', 'cas cestovani pravek-dinosauri evropa-cas'],
-    ['Rozmanitost přírody', 'vesmir-zeme vesmir obdobi voda zvirata-domov ochrana-prirody podnebi rostliny-pasy'],
-    ['Člověk a jeho zdraví', 'bezpecne znacky'],
+    ['Místo, kde žijeme', 'domov kde-bydlim plan strany buzola meritko mapa-vznik globus cesko kraje reky hory mesta praha sousede-cr symboly chranene vyska znacky eu zeme-ceska okresy-spz na-kole'],
+    ['Lidé kolem nás', 'obyvatele symboly eu sousede-cr sporty-sveta'],
+    ['Lidé a čas', 'cas cestovani pravek-dinosauri evropa-cas mereni-casu pravek-lide starovek zeme-ceska'],
+    ['Rozmanitost přírody', 'vesmir-zeme vesmir obdobi voda zvirata-domov ochrana-prirody podnebi rostliny-pasy zvirata-prostredi co-jedi-zvirata rostliny-chranene ostrovy-zvirat voda-pod-zemi divy-prirody'],
+    ['Člověk a jeho zdraví', 'bezpecne znacky na-kole'],
   ]],
   ['6.–9. třída · Zeměpis', [
     ['Mapy a práce s nimi', 'globus zkresleni meritko mapa-vznik vyska skutecne-velikosti buzola'],
-    ['Přírodní obraz Země', 'vesmir hory-sopky pasy podnebi rostliny-pasy krajiny oceany voda-svet polarni cas'],
-    ['Regiony světa', 'svetadily evropa afrika asie amerika australie polarni'],
-    ['Společnost a hospodářství', 'lide pestovani doprava-prumysl hranice-staty eu evropa-cas'],
-    ['Životní prostředí', 'ochrana-prirody chranene'],
-    ['Česká republika', 'cesko kraje reky hory sousede-cr praha obyvatele'],
+    ['Přírodní obraz Země', 'vesmir hory-sopky pasy podnebi rostliny-pasy krajiny oceany voda-svet polarni cas mereni-casu divy-prirody voda-pod-zemi ostrovy-zvirat'],
+    ['Regiony světa', 'svetadily evropa afrika asie amerika australie polarni rok-afriky'],
+    ['Společnost a hospodářství', 'lide pestovani doprava-prumysl hranice-staty eu evropa-cas vznik-statu rozpady-statu rok-afriky starovek pravek-lide'],
+    ['Životní prostředí', 'ochrana-prirody chranene rostliny-chranene'],
+    ['Česká republika', 'cesko kraje reky hory sousede-cr praha obyvatele zeme-ceska okresy-spz'],
     ['Venku a v terénu', 'strany buzola znacky plan vyska'],
   ]],
 ];
@@ -1043,9 +1329,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=3a1109d5').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=2eec49ec').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=3a1109d5').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=2eec49ec').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1167,7 +1453,7 @@ export class Skola {
   // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
   tematickyPlan() {
     this.uklid();
-    const tisk = (g) => import('./tisk-kraje.js?v=3a1109d5').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    const tisk = (g) => import('./tisk-kraje.js?v=2eec49ec').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, '🗓️ Tematický plán k tisku'),
@@ -1359,9 +1645,9 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=3a1109d5').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=2eec49ec').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=3a1109d5'), import('./rodice-zaklad.js?v=3a1109d5')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=2eec49ec'), import('./rodice-zaklad.js?v=2eec49ec')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

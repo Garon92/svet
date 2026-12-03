@@ -142,7 +142,18 @@ const ticho = (k) => k.addInitScript(() => {
   // Při pádu vypsat začátek posledního page.evaluate – hned je vidět, která kontrola spadla (i v CI).
   let posledniEvaluate = '';
   const evaluate = page.evaluate.bind(page);
-  page.evaluate = (fn, ...args) => { posledniEvaluate = String(fn).replace(/\s+/g, ' ').slice(0, 240); return evaluate(fn, ...args); };
+  // Chromium občas „ztratí“ promise rozběhnutého page.evaluate (dynamický import nového modulu přes service worker se
+  // zasekne a promise uklidí garbage collector) – takovou kontrolu jednou zopakujeme, jinak by test spadl náhodně.
+  page.evaluate = async (fn, ...args) => {
+    posledniEvaluate = String(fn).replace(/\s+/g, ' ').slice(0, 240);
+    try {
+      return await evaluate(fn, ...args);
+    } catch (e) {
+      if (!/promise was garbage collected/i.test(e.message)) throw e;
+      console.log(`  (ztracený promise – opakuji page.evaluate: ${posledniEvaluate.slice(0, 90)}…)`);
+      return evaluate(fn, ...args);
+    }
+  };
   // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
   if (Number(process.env.ZPOMALENI) > 1) {
     const cdp = await kontext.newCDPSession(page);
@@ -2039,6 +2050,7 @@ const ticho = (k) => k.addInitScript(() => {
         for (const z of l.zastavky) {
           if (!z.text || !z.pohled?.center || z.pohled.zoom == null) chyby.push(`lekce ${l.id}: zastávka ${z.nadpis}`);
           for (const id of z.staty || []) if (!info[id]) chyby.push(`lekce ${l.id}: neznámý stát ${id}`);
+          for (const id of z.vrstvy || []) if (!document.getElementById(`vrstva-${id}`)) chyby.push(`lekce ${l.id}: neznámá vrstva ${id}`);
         }
       }
       // Každý stát má české jméno, hlavní město (Nauru úřední nemá) a vlajku.
@@ -2049,6 +2061,7 @@ const ticho = (k) => k.addInitScript(() => {
         if (!s.mesta?.[0] && id !== 'NRU') chyby.push(`stát ${id}: bez hlavního města`);
       }
       for (const vy of VYPRAVY) {
+        for (const id of [...(vy.vrstvy || []), ...vy.kroky.flatMap((k) => k.vrstvy || [])]) if (!document.getElementById(`vrstva-${id}`)) chyby.push(`výprava ${vy.id}: neznámá vrstva ${id}`);
         for (const k of vy.kroky) {
           const [x, y] = k.bod || [];
           if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90) || !(k.zoom >= 0 && k.zoom <= 18) || !k.text) chyby.push(`výprava ${vy.id}: zastávka ${k.nadpis}`);
@@ -6387,6 +6400,22 @@ const ticho = (k) => k.addInitScript(() => {
         const hranice = [[5, 5], [4, 5], [3, 5], [2, 5], [1, 5], [0, 4]].map(([a, b]) => m.znamka(a, b)).join('');
         return { bez, text, hranice, vypnuto: localStorage.getItem('globus-skola-znamky') };
       });
+      // Lekce s vrstvou (K189): zastávka sama zapne svou vrstvu (Vzácné rostliny Česka) a návrat na seznam lekcí ji zase vypne.
+      const lekceVrstvy = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const sk = window.globus.skola;
+        const zapnuta = () => !!document.getElementById('vrstva-rostlinyCesko')?.checked;
+        const pred = zapnuta();
+        sk.startId('rostliny-chranene');
+        for (let t = 0; t < 50 && !zapnuta(); t += 1) await cekej(100);
+        const r = { pred, zapnuta: zapnuta(), nadpis: document.querySelector('#skola h2')?.textContent || '' };
+        // Seznam lekcí (ne zavření Školy) – další testy klepají na karty lekcí a počítají s otevřenou Školou.
+        sk.seznam();
+        for (let t = 0; t < 30 && zapnuta() !== pred; t += 1) await cekej(100);
+        r.vracena = zapnuta() === pred;
+        return r;
+      });
+      ocekavej(lekceVrstvy.zapnuta && lekceVrstvy.vracena, `lekce zapne a vrátí svou vrstvu (${JSON.stringify(lekceVrstvy)})`);
       // Mapa učiva (F001): každá lekce (kromě opakování) je aspoň v jednom okruhu, žádné neznámé id; klepnutí lekci spustí.
       const mapaUciva = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

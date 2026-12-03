@@ -726,6 +726,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   zvířat, starověké civilizace, nejstarší města, města na vodě, slavné knihy, lodě, barevná místa, pravěcí lidé, sporty,
   gejzíry, majáky, solná jezera, česká trojmezí, orloje Česka a vzácné rostliny Česka); výprava zapne svou vrstvu
   a v „Co dál?“ nabídne kvíz z míst, kudy vedla.
+- **Lekce k vrstvám:** 16 nových lekcí ve Škole – *Historické země Česka*, *Vzácné rostliny – proč se netrhají*,
+  *Na kole po Česku*, *Okresy a staré SPZ*, *Zvířata a jejich prostředí*, *Co jedí zvířata*, *Jak vznikaly státy*,
+  *Rok Afriky 1960*, *Jak se rozpadly velké státy*, *Starověké civilizace*, *Divy přírody*, *Ostrovy zvláštních zvířat*,
+  *Pravěcí lidé*, *Sporty a hry světa*, *Voda pod zemí* a *Jak měříme čas*; zastávky samy zapnou svou vrstvu (rostliny,
+  okresy, starověk, sporty, časová pásma…) nebo mapu minulosti, na konci je 5 otázek, pracovní list a scénář hodiny
+  a všechny jsou v Mapě učiva.
 - **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
   a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
 
