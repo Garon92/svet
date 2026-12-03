@@ -6750,9 +6750,11 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(/Pozdrav z Paříž/.test(pohl) && /⛰️/.test(pohl) && /známka/.test(pohl), `pohlednice s motivem a známkou (${pohl.slice(0, 60)})`);
       await zavriVse();
 
-      // Otočení iPadu (B039): karta odrolovaná do půlky zůstane po změně šířky okna zhruba v půlce.
+      // Otočení iPadu (B039): karta odrolovaná do půlky zůstane po změně šířky okna zhruba v půlce. Karta je od dávky 552
+      // krátká (řádky sbalené) – na výšku by se vešla celá, proto se tu rozbalí všechny řádky (z programu, nezapamatuje se).
       await page.evaluate(() => window.globus.ukazStat('FRA'));
       await page.waitForSelector('#info:not([hidden]) .info-ovladani .zavrit', { timeout: 30_000 });
+      await page.evaluate(() => { for (const d of document.querySelectorAll('#info details.karta-oddil')) d.open = true; });
       await page.waitForTimeout(1500);
       const pomerPred = await page.evaluate(() => { const k = document.getElementById('info'); k.scrollTop = (k.scrollHeight - k.clientHeight) / 2; k.dispatchEvent(new Event('scroll')); return k.scrollTop / (k.scrollHeight - k.clientHeight); });
       await page.setViewportSize({ width: 1024, height: 1366 });
