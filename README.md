@@ -704,6 +704,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a upozornění, když je paměť prohlížeče plná.
 - **Spolehlivost:** emoji, která starší iPady neumí, jsou nahrazená staršími; týdenní kontrola hlídá i podmínky
   služeb a jednou ročně se z Wikidat obnoví počet obyvatel států.
+- **Sporty a hračky:** vrstvy 🏅 Odkud jsou sporty (fotbal, lední hokej, basketbal, judo, capoeira, nohejbal…) a 🧸 Odkud
+  jsou hry a hračky (šachy, lego, matrjoška, Rubikova kostka, tetris, pexeso…) a k nim rychlé kvízy.
 
 ## Mapy ke stažení
 

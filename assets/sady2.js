@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=c7aa6bba';
-import { ROZHLEDNY } from './rozhledny-data.js?v=c7aa6bba';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=8eb6cc71';
+import { ROZHLEDNY } from './rozhledny-data.js?v=8eb6cc71';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -825,6 +825,48 @@ export const SADY2 = {
       ['Hora Roraima', [-60.7642, 5.1419], '⛰️', 'Stolová hora se strmými skalními stěnami, na jejímž plochém vrcholu se potkávají Venezuela, Brazílie a Guyana. Nahoře jsou černé skály, mlhy a rostliny, které nikde jinde nerostou.', 'Roraima (hora)', 'Brazílie, Guyana a Venezuela · Roraima'],
       ['Tři hranice', [-54.5915, -25.5925], '🔺', 'Na soutoku řek Iguaçu a Paraná se potkávají Argentina, Brazílie a Paraguay. Každá země má na svém břehu obelisk natřený v barvách své vlajky.', 'Paraná (řeka)', 'Argentina, Brazílie a Paraguay · Tři hranice'],
       ['Zlatý trojúhelník', [100.0835, 20.3536], '🔺', 'Místo na řece Mekong, kde se potkávají Thajsko, Laos a Myanmar. Z vyhlídky v Thajsku je vidět do všech tří zemí najednou.', 'Mekong', 'Laos, Myanmar a Thajsko · Mekong'],
+    ],
+  },
+  sporty: {
+    nazev: 'Odkud jsou sporty', ikona: '🏅', barva: '#4dabf7', nadtitul: 'Odkud je sport',
+    body: [
+      ['Fotbal', [-0.1215, 51.5152], '⚽', 'Míč se kopal odedávna, ale pravidla dnešního fotbalu sepsali Angličané v roce 1863 v jedné londýnské hospodě. Vznikl tam první fotbalový svaz na světě.', 'Fotbal', 'Spojené království · fotbal'],
+      ['Ragby', [-1.2633, 52.3703], '🏉', 'Podle legendy student William Webb Ellis v roce 1823 při fotbale ve škole v anglickém městě Rugby vzal míč do rukou a utíkal s ním. Hra dostala jméno podle té školy.', 'Ragby', 'Spojené království · ragby'],
+      ['Golf', [-2.803, 56.343], '⛳', 'Golf se ve Skotsku hraje už asi 600 let. Hřiště Old Course ve městě St Andrews je nejstarší golfové hřiště na světě.', 'Golf', 'Spojené království · golf'],
+      ['Badminton', [-2.2833, 51.545], '🏸', 'Hra s košíčkem dostala jméno podle anglického zámku Badminton House. Hráli ji tu v 19. století hosté vévody z Beaufortu.', 'Badminton', 'Spojené království · badminton'],
+      ['Lední hokej', [-73.5745, 45.499], '🏒', 'První zápas ledního hokeje podle pravidel se hrál v roce 1875 v kanadském Montrealu. Hráči tehdy místo míčku poprvé použili plochý kotouč – puk.', 'Lední hokej', 'Kanada · lední hokej'],
+      ['Basketbal', [-72.5579, 42.104], '🏀', 'Basketbal vymyslel v roce 1891 učitel tělocviku James Naismith ve Springfieldu v USA. Jako koše pověsil košíky na broskve – a po každém koši musel někdo vylézt pro míč.', 'Basketbal', 'USA · basketbal'],
+      ['Volejbal', [-72.617, 42.204], '🏐', 'Volejbal vymyslel v roce 1895 William Morgan v Holyoke v USA. Chtěl hru pro starší pány, která nebude tak divoká jako basketbal. Nejdřív se jmenovala mintonette.', 'Volejbal', 'USA · volejbal'],
+      ['Surfování', [-157.829, 21.276], '🏄', 'Na prknech po vlnách jezdili už staří Havajané – nejlepšími surfaři bývali náčelníci. Ze slavné pláže Waikiki se surfování rozšířilo do celého světa.', 'Surfing', 'USA · surfování'],
+      ['Judo', [139.752, 35.707], '🥋', 'Judo založil v roce 1882 v Tokiu Kanó Džigoró. Jeho škola Kódókan je dodnes hlavním centrem juda na světě. Judo znamená „jemná cesta“.', 'Judo', 'Japonsko · judo'],
+      ['Taekwondo', [127.029, 37.5], '🦵', 'Korejské bojové umění, ve kterém se hodně kope. Jméno dostalo v roce 1955 a jeho světové centrum Kukkiwon stojí v Soulu.', 'Taekwondo', 'Jižní Korea · taekwondo'],
+      ['Capoeira', [-38.5014, -12.9711], '🤸', 'Capoeiru vymysleli v Brazílii otroci přivezení z Afriky. Bojové umění schovali do tance a hudby – hraje se při ní na strunný nástroj berimbau.', 'Capoeira', 'Brazílie · capoeira'],
+      ['Pólo', [51.6776, 32.6573], '🏇', 'Pólo na koních hráli už ve staré Persii před víc než 2 000 lety. Na velkém náměstí v íránském Isfahánu dodnes stojí kamenné branky, mezi kterými se kdysi hrálo.', 'Pólo', 'Írán · pólo'],
+      ['Lyžování', [8.513, 59.487], '⛷️', 'Lyže znali lidé na severu už před tisíci lety, ale dnešní lyžování se zrodilo v Norsku. Z kraje Telemark pochází i slova telemark a slalom.', 'Lyžování', 'Norsko · lyžování'],
+      ['Olympijské hry', [21.63, 37.638], '🏅', 'V řecké Olympii se konaly olympijské hry už v roce 776 před naším letopočtem. Dodnes se tu zapaluje olympijský oheň pro každé nové hry.', 'Olympijské hry', 'Řecko · olympijské hry'],
+      ['Florbal', [18.0686, 59.3293], '🏑', 'Florbal se začal hrát v 70. letech 20. století ve Švédsku – Švédové mu říkají innebandy. Dnes ho hrají děti po celém světě a v Česku patří k nejoblíbenějším sportům.', 'Florbal', 'Švédsko · florbal'],
+      ['Nohejbal', [14.4378, 50.0755], '⚽', 'Nohejbal vymysleli ve 20. letech 20. století v Československu fotbalisté, kteří si kopali míč přes natažený provaz. Hraje se nohama a hlavou přes síť.', 'Nohejbal', 'Česko · nohejbal'],
+    ],
+  },
+  hracky: {
+    nazev: 'Odkud jsou hry a hračky', ikona: '🧸', barva: '#f783ac', nadtitul: 'Odkud je hra',
+    body: [
+      ['Šachy', [77.209, 28.6139], '♟️', 'Šachy vznikly v Indii asi před 1 500 lety. Jmenovaly se čaturanga a figurky byly jako indické vojsko – pěšáci, jezdci, sloni a válečné vozy.', 'Šachy', 'Indie · šachy'],
+      ['Hrací kostky', [61.3256, 30.5953], '🎲', 'Jedny z nejstarších hracích kostek na světě – i s deskovou hrou – našli archeologové ve Spáleném městě na východě Íránu. Je jim asi 5 000 let.', 'Hrací kostka', 'Írán · kostky'],
+      ['Jo-jo', [120.65, 18.23], '🪀', 'Jo-jo znali už staří Řekové, ale jméno má z Filipín. Filipínec Pedro Flores ho ve 20. letech 20. století začal vyrábět v Americe a jo-jo se rozšířilo po celém světě.', 'Jojo', 'Filipíny · jo-jo'],
+      ['Matrjoška', [38.133, 56.31], '🪆', 'První matrjošku vyrobili v roce 1890 u Moskvy – v jedné panence bylo schovaných dalších sedm. Nejstarší matrjošky jsou v muzeu hraček v Sergijev Posadu.', 'Matrjoška', 'Rusko · matrjoška'],
+      ['Rubikova kostka', [19.0402, 47.4979], '🟥', 'Hlavolam vymyslel v roce 1974 v Budapešti maďarský architekt a učitel Ernő Rubik. Kostka má přes 43 trilionů možných poloh a je to nejprodávanější hlavolam na světě.', 'Rubikova kostka', 'Maďarsko · Rubikova kostka'],
+      ['Origami', [135.7681, 35.0116], '🦢', 'Origami je japonské umění skládání papíru. Z jediného čtverce papíru bez lepidla a nůžek vznikne jeřáb, žabka nebo loďka. Kdo složí tisíc papírových jeřábů, tomu se podle pověsti splní přání.', 'Origami', 'Japonsko · origami'],
+      ['Lego', [9.1146, 55.731], '🧱', 'Kostičky Lego vznikly v dánském městečku Billund. Truhlář Ole Kirk Christiansen tu v roce 1932 začal vyrábět dřevěné hračky a jméno složil z dánského leg godt – hraj si dobře.', 'Lego', 'Dánsko · lego'],
+      ['Plyšový medvídek', [10.2442, 48.622], '🧸', 'Plyšového medvídka vymysleli v roce 1902 skoro zároveň v Německu – Richard Steiff v Giengenu – a v USA. Americký se jmenoval Teddy podle prezidenta Theodora Roosevelta.', 'Plyšák', 'Německo · plyšový medvídek'],
+      ['Papírový drak', [119.1617, 36.7069], '🪁', 'Draky, které létají ve větru, vymysleli v Číně před víc než 2 000 lety. Čínské město Weifang je hlavní město draků – každé jaro se tu koná obří festival draků.', 'Drak (předmět)', 'Čína · papírový drak'],
+      ['Hrací karty', [108.94, 34.26], '🃏', 'Hrací karty se objevily v Číně asi před 1 100 lety. Do Evropy se dostaly ve 14. století a značky srdce, piky, káry a kříže vymysleli Francouzi.', 'Hrací karta', 'Čína · karty'],
+      ['Pexeso', [14.4378, 50.0755], '🎴', 'Hru na hledání dvojic znají děti na celém světě, ale jméno pexeso vymysleli v Česku v 60. letech – z prvních písmen slov „pekelně se soustřeď“.', 'Pexeso', 'Česko · pexeso'],
+      ['Člověče, nezlob se', [11.576, 48.137], '🔴', 'Hru vymyslel kolem roku 1907 v Mnichově Josef Friedrich Schmidt podle staré indické hry pačísí. Indický císař Akbar ji prý hrál na obřím hracím plánu z kamenů a figurkami byli lidé.', 'Člověče, nezlob se!', 'Německo · Člověče, nezlob se'],
+      ['Monopoly', [-74.4229, 39.3643], '🏠', 'Monopoly vyšlo v USA v roce 1935. Ulice v původní hře mají jména podle opravdových ulic ve městě Atlantic City u moře.', 'Monopoly', 'USA · Monopoly'],
+      ['Oware', [-1.6244, 6.6885], '🌰', 'Oware je jedna z nejstarších her na světě – hraje se v Africe kamínky nebo semínky v důlcích vydlabaných do dřeva. V Ghaně ji hrají děti i dospělí.', 'Mankala', 'Ghana · oware'],
+      ['Tetris', [37.6173, 55.7558], '🎮', 'Tetris vymyslel v roce 1984 v Moskvě programátor Alexej Pažitnov. Hra s padajícími kostičkami se stala jednou z nejprodávanějších her na světě.', 'Tetris', 'Rusko · Tetris'],
+      ['Skládačka', [-0.1205, 51.5126], '🧩', 'První skládačku vyrobil kolem roku 1766 londýnský rytec map John Spilsbury. Nalepil mapu na dřevo a rozřezal ji podél hranic zemí – děti se z ní učily zeměpis.', 'Puzzle', 'Spojené království · skládačka'],
     ],
   },
 };

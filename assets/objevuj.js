@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=c7aa6bba';
-import { KAMERY, SLUZBA } from './sluzba.js?v=c7aa6bba';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c7aa6bba';
+import { h } from './dom.js?v=8eb6cc71';
+import { KAMERY, SLUZBA } from './sluzba.js?v=8eb6cc71';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8eb6cc71';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -28,6 +28,8 @@ export const OBJEVUJ = [
       ['⚓', 'Majáky světa', 'Starověký Faros, maják ve vlnách, maják posunutý po kolejích i socha, která svítila lodím.', 'majaky'],
       ['🕰️', 'Orloje a slavné hodiny', 'Pražský orloj, brněnský orloj s kuličkou, Big Ben a největší ciferník světa.', 'orloje'],
       ['🔺', 'Trojmezí – kde se potkávají tři státy', 'Čtyři trojmezí Česka, žlutý kužel za polárním kruhem a hora tří států.', 'trojmezi'],
+      ['🏅', 'Odkud jsou sporty', 'Kde vznikl fotbal, lední hokej, basketbal, judo nebo nohejbal?', 'sporty'],
+      ['🧸', 'Odkud jsou hry a hračky', 'Šachy, lego, matrjoška, Rubikova kostka i pexeso – kde je vymysleli?', 'hracky'],
     ],
   },
   {
@@ -322,6 +324,8 @@ export const OBJEVUJ = [
       ['⚓', 'Kvíz: majáky světa', 'Ve které zemi svítí Herkulova věž nebo maják na konci světa?', 'rychly_majaky'],
       ['🕰️', 'Kvíz: orloje a slavné hodiny', 'Kostlivec, kulička v 11 hodin, nebo medvídci – které hodiny to jsou?', 'rychly_orloje'],
       ['🔺', 'Kvíz: trojmezí', 'Které tři státy se potkávají u Hrčavy, na Šumavě nebo v Basileji?', 'rychly_trojmezi'],
+      ['🏅', 'Kvíz: odkud je sport?', 'Hokej, judo, volejbal nebo capoeira – ve které zemi vznikly?', 'rychly_sporty'],
+      ['🧸', 'Kvíz: odkud jsou hračky?', 'Lego, matrjoška, Rubikova kostka nebo tetris – kde je vymysleli?', 'rychly_hracky'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],
