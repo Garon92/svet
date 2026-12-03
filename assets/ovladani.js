@@ -3,10 +3,10 @@
 // dřívější panel Vrstvy, #vrstvy, přenesený do Listu). Hlavička je všude stejná: ← Zpět · název · ✕.
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
-// název, 🔊 a ✕ (dávka 553).
-import { h } from './dom.js?v=71575a38';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=71575a38';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=71575a38';
+// název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
+import { h } from './dom.js?v=f7911866';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=f7911866';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=f7911866';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -447,6 +447,40 @@ export function vytvorOvladani(api) {
       document.addEventListener(typ, (e) => {
         if (e.isTrusted && spustenaDlazdice && performance.now() - spustenaDlazdice.cas > 400) spustenaDlazdice = null;
       }, { capture: true, passive: true });
+    }
+
+    // Panely kvízu, výpravy, školy a skládačky (dávka 554): z dlaždice ← vlevo nahoře – zavře panel jeho vlastním ✕
+    // (kvíz si uloží rozehranou hru, výprava vrátí vrstvy…) a otevře List na stránce, odkud dítě přišlo. Panel skládá
+    // obsah při každé obrazovce znovu, proto se ← doplní i po ní. Souboj ne – jeho ✕ se nejdřív ptá, jestli skončit.
+    const doplnPanel = (p) => {
+      const odkud = puvod.get(p);
+      if (!odkud || p.hidden || p.querySelector(':scope > .panel-zpet')) return;
+      p.classList.add('s-zpet');
+      p.prepend(h('button', {
+        type: 'button', class: 'list-zpet panel-zpet', 'aria-label': 'Zpět', title: `Zpět: ${odkud.nazev}`,
+        onclick: () => {
+          puvod.delete(p);
+          const zavrit = p.querySelector(':scope > .zavrit');
+          if (zavrit) zavrit.click(); else p.hidden = true;
+          otevri(odkud.domov);
+        },
+      }, '←'));
+    };
+    for (const p of ['kviz', 'vyprava', 'skola', 'hry-panel'].map((id) => document.getElementById(id)).filter(Boolean)) {
+      new MutationObserver(() => doplnPanel(p)).observe(p, { childList: true });
+      new MutationObserver(() => {
+        if (!p.hidden) {
+          if (spustenaDlazdice && !puvod.has(p) && performance.now() - spustenaDlazdice.cas < 8000) {
+            puvod.set(p, spustenaDlazdice);
+            spustenaDlazdice = null;
+          }
+          doplnPanel(p);
+        } else {
+          puvod.delete(p);
+          p.classList.remove('s-zpet');
+          p.querySelector(':scope > .panel-zpet')?.remove();
+        }
+      }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
     }
   }
 

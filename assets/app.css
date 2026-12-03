@@ -325,6 +325,13 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
   .dialog-hlava > .dialog-zpet { width: 42px; height: 42px; }
   .dialog-hlava > .dialog-hlas { width: 40px; height: 40px; }
 }
+/* Panel z dlaždice (kvíz, výprava, škola, skládačka – dávka 554): ← vlevo nahoře, první řádek obsahu vedle něj. */
+.info > .panel-zpet { position: absolute; top: 10px; left: 10px; z-index: 1; }
+.info.s-zpet > .zavrit + * { margin-left: 38px; }
+@media (pointer: coarse) {
+  .info > .panel-zpet { width: 42px; height: 42px; }
+  .info.s-zpet > .zavrit + * { margin-left: 44px; }
+}
 /* Telefon: ← · název · 🔊 · ✕ v jednom řádku a popis pod nimi přes celou šířku (vedle tří tlačítek by se mačkal do úzkého sloupce). */
 @media (max-width: 560px) {
   .dialog-hlava:has(> .dialog-hlava-text) { flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 6px; }

@@ -16,7 +16,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   vypne). V Přírodě a Česku je nahoře **🗺️ Na mapě** (názvy, čáry a plochy) a pod tím **📍 Zajímavá místa** s kartou;
   na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
   a otevřená karta místa ho zavře taky. Okno spuštěné z dlaždice (pexeso, pas, otázka dne…) má stejnou hlavičku –
-  ← ho zavře a vrátí na stránku Listu, odkud dítě přišlo; 🔊 má u nadpisu každé okno. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
+  ← ho zavře a vrátí na stránku Listu, odkud dítě přišlo; 🔊 má u nadpisu každé okno. Stejnou ← vlevo nahoře mají
+  i panely kvízu, výpravy, školy a skládačky spuštěné z dlaždice. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
   👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
   lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde

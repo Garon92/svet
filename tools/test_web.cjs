@@ -1841,6 +1841,31 @@ const ticho = (k) => k.addInitScript(() => {
     });
     ocekavej(/^← · [^·]*pas[^·]* · 🔊 · ✕$/i.test(hlavaPasu) && pasZpet.zavreno && pasZpet.list === 'skupina:pas' && !pasZpet.odjinud[0] && pasZpet.odjinud[1]
       && pasZpet.hry[0] === 'skupina:hry' && !pasZpet.hry[1], `pas: ← zpátky do Moje, odjinud bez ← (${hlavaPasu} ${JSON.stringify(pasZpet)})`);
+    // Panel z dlaždice (dávka 554): výprava Po Labi má ← vlevo nahoře (✕ vpravo) – zavře výpravu a vrátí List na stránku
+    // Výpravy; první řádek panelu je vedle šipky. Kvíz otevřený odjinud (zkratka) ← nemá.
+    await spust('vypravaLabe');
+    await page.waitForSelector('#vyprava:not([hidden]) > .panel-zpet', { timeout: 30_000 });
+    const panelZpet = await page.evaluate(async () => {
+      const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const p = document.getElementById('vyprava');
+      const ram = p.getBoundingClientRect();
+      const zpet = p.querySelector(':scope > .panel-zpet').getBoundingClientRect();
+      const zavrit = p.querySelector(':scope > .zavrit').getBoundingClientRect();
+      const prvni = p.querySelector(':scope > .zavrit + *').getBoundingClientRect();
+      const v = { vlevo: zpet.left - ram.left < 20 && zavrit.right > zpet.right + 150, vedle: prvni.left >= zpet.right - 2 };
+      p.querySelector(':scope > .panel-zpet').click();
+      await cekej(300);
+      v.zavreno = p.hidden;
+      v.list = window.globus.ovladani.stranka;
+      window.globus.ovladani.zavri();
+      window.globus.akce.kviz();
+      for (let i = 0; i < 50 && document.getElementById('kviz').hidden; i += 1) await cekej(100);
+      v.kvizOdjinud = [!document.getElementById('kviz').hidden, !!document.querySelector('#kviz > .panel-zpet')];
+      document.querySelector('#kviz:not([hidden]) > .zavrit')?.click();
+      return v;
+    });
+    ocekavej(panelZpet.vlevo && panelZpet.vedle && panelZpet.zavreno && panelZpet.list === 'skupina:vypravy' && panelZpet.kvizOdjinud[0] && !panelZpet.kvizOdjinud[1],
+      `panel výpravy z dlaždice: ← zpátky na stránku Výpravy, kvíz odjinud bez ← (${JSON.stringify(panelZpet)})`);
 
     krok('hry: skládačka');
     await page.evaluate(() => window.globus.skladacka.start('evropa'));
