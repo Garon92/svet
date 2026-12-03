@@ -1,8 +1,8 @@
 // Cesta snů (F067): dítě si z karet států poskládá cestu přes víc míst (až 8 zastávek). Glóbus ji nakreslí
 // obloukem, spočítá kilometry a jak dlouho by se letělo. Ukládá se jen v tomhle zařízení (ke každému dítěti zvlášť).
-import { h } from './dom.js?v=6cdc2a64';
-import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=6cdc2a64';
-import { ctiSam } from './hlas.js?v=6cdc2a64';
+import { h } from './dom.js?v=2e12bd46';
+import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=2e12bd46';
+import { ctiSam } from './hlas.js?v=2e12bd46';
 
 const KLIC = 'globus-cesta-snu';
 export const MAX_ZASTAVEK = 8;

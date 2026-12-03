@@ -5,3 +5,4 @@ __pycache__/
 tools/zdroje/
 .claude/
 tools/.test_cast_*.cjs
+.wrangler/

@@ -1751,15 +1751,39 @@ body.souboj-otevreny .cas-panel, body.souboj-otevreny .stav { display: none; }
 @keyframes radio-ekvalizer { from { height: 20%; } to { height: 100%; } }
 @media (prefers-reduced-motion: reduce) { .radio-ekvalizer.hraje i { animation: none; height: 80%; } }
 body.radio-hraje .stav { bottom: calc(var(--okraj) + 64px + env(safe-area-inset-bottom)); }
+/* Teď hraje: bublina s písničkou nad přehrávačem (obal, název, interpret, odkazy do Spotify a YouTube). */
+.radio-pisen {
+  position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 10px;
+  width: max-content; max-width: min(460px, calc(100vw - 2 * var(--okraj))); padding: 8px 10px 8px 8px; border-radius: 18px;
+}
+.radio-obal { width: 48px; height: 48px; flex: none; border-radius: 10px; object-fit: cover; display: grid; place-items: center; font-size: 24px; background: var(--panel-svetly); }
+.radio-pisen-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.radio-pisen-text small { font-size: calc(11px * var(--pismo)); color: var(--text-tlumeny); }
+.radio-pisen-text strong, .radio-pisen-text span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+.radio-pisen-text strong { font-size: calc(14px * var(--pismo)); }
+.radio-pisen-text span { font-size: calc(12.5px * var(--pismo)); }
+.radio-odkazy { display: flex; gap: 6px; flex: none; }
+.radio-odkaz {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; font-weight: 700;
+  font-size: calc(13px * var(--pismo)); text-decoration: none;
+}
+.radio-spotify { background: #1db954; color: #04130a; }
+.radio-youtube { background: #cc0000; color: #fff; }
+body.radio-s-pisni .stav { bottom: calc(var(--okraj) + 140px + env(safe-area-inset-bottom)); }
 @media (max-width: 899px) {
   .radio-prehravac { left: var(--okraj); right: auto; bottom: calc(var(--okraj) + 58px + env(safe-area-inset-bottom)); }
   body.radio-hraje .stav { bottom: calc(var(--okraj) + 118px + env(safe-area-inset-bottom)); }
+  .radio-pisen { left: 0; right: auto; }
+  body.radio-s-pisni .stav { bottom: calc(var(--okraj) + 194px + env(safe-area-inset-bottom)); }
   body.info-otevrene .radio-prehravac, body.kviz-otevreny .radio-prehravac, body.vyprava-otevrena .radio-prehravac,
   body.skladacka-otevrena .radio-prehravac, body.souboj-otevreny .radio-prehravac { display: none; }
 }
 @media (max-width: 520px) {
   .radio-prehravac { right: var(--okraj); }
   .radio-text strong, .radio-text small { max-width: none; }
+  .radio-pisen { right: 0; width: auto; }
+  .radio-pisen-text { flex: 1 1 auto; }
+  .radio-pisen-text strong, .radio-pisen-text span { max-width: none; }
   .radio-tlacitko { width: 36px; height: 36px; }
 }
 /* Karta místa: seznam stanic s ▶ (hraje = zelená, ladí = bliká, nevysílá = přeškrtnuté). */
@@ -2614,6 +2638,12 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 }
 /* Rádia: 🎲 přichycené u spodního okraje karty (pravidlo .pata-panelu) – jde házet dokola i u dlouhého seznamu stanic. */
 .radia-pata .radia-kostka { width: 100%; margin: 0; }
+/* Nad 🎲 volba náhodného rádia: světadíl a styl hudby. */
+.radia-filtr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.radia-filtr-vyber {
+  width: 100%; min-width: 0; min-height: 40px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--cara);
+  background: var(--panel-svetly); color: inherit; font: inherit; font-size: calc(13.5px * var(--pismo));
+}
 @media (max-width: 899px) {
   .pata-panelu, .radia-pata {
     bottom: calc(-18px - env(safe-area-inset-bottom)); margin-bottom: calc(-18px - env(safe-area-inset-bottom));

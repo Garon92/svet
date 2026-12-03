@@ -2,7 +2,8 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=6cdc2a64';
+import { h } from './dom.js?v=2e12bd46';
+import { bezOdkazu } from './rodice-zaklad.js?v=2e12bd46';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -30,6 +31,41 @@ function zapisNefunkcni(id, ano) {
 
 const pocetRadii = (n) => `${n} ${n === 1 ? 'rádio' : n < 5 ? 'rádia' : 'rádií'}`;
 
+// Náhodné rádio jen z vybraného světadílu nebo stylu hudby – volba se pamatuje v zařízení.
+// Styl se pozná podle štítků stanice (Radio Browser) a jejího názvu; stanice bez štítků padnou jen na „jakoukoli hudbu“.
+const KLIC_NAHODNE = 'globus-radia-nahodne';
+export const SVETADILY = [['', '🌍 Celý svět'], ['evropa', '🏰 Evropa'], ['asie', '🐼 Asie'], ['afrika', '🦁 Afrika'],
+  ['severni_amerika', '🗽 Severní Amerika'], ['jizni_amerika', '🦜 Jižní Amerika'], ['oceanie', '🦘 Austrálie a Oceánie']];
+export const STYLY = [
+  ['', '🎶 Jakákoli hudba', null],
+  ['pop', '🎤 Pop a hity', /\b(pop|hits?|top ?40|charts?|mainstream|adult contemporary|chr)\b/],
+  ['rock', '🎸 Rock a metal', /rock|metal|punk|grunge|indie|alternative/],
+  ['tanec', '💃 Tanec a elektronika', /dance|electro|house|techno|trance|\bedm\b|club|drum.?(and|n|&).?bass|\bdnb\b|disco/],
+  ['retro', '📼 Staré hity', /oldies|\b[5-9]0'?s\b|classic hits|retro|golden|evergreen|nostalg/],
+  ['klasika', '🎻 Vážná hudba', /classical|klassik|klasick|opera|baroque|barok|symphon|orchest|clásica|clasica|classique|classica/],
+  ['jazz', '🎷 Jazz, blues a soul', /jazz|blues|swing|soul|funk/],
+  ['hiphop', '🎧 Hip hop a R&B', /hip.?hop|\brap\b|r ?& ?b|\brnb\b|urban|\btrap\b/],
+  ['pohoda', '😌 Pohoda a relax', /chill|lounge|ambient|easy listening|relax|smooth|lo.?fi|meditat/],
+  ['country', '🤠 Country a folk', /country|folk|bluegrass|americana|celtic|traditional|lidov|dechov/],
+  ['latino', '🌴 Latinskoamerická', /latin|salsa|merengue|bachata|reggaeton|cumbia|tropical|baladas|vallenato|ranchera|banda|mariachi|bossa|samba|tango|español|espanol/],
+  ['svet', '🥁 Hudba světa', /african|afro|highlife|bollywood|indian|hindi|punjabi|desi|arab|k-?pop|j-?pop|\bworld\b|ethnic|reggae|soca|calypso|zouk|kizomba|bongo|turk|greek|balkan|chanson/],
+  ['deti', '🧸 Pro děti', /\bkids?\b|child|kinder|enfant|niños|ninos|dětsk|detsk|pohádk|pohadk/],
+  ['zpravy', '📰 Zprávy a povídání', /news|talk|noticias|nachrichten|zpravodaj|information|sports?\b|public radio|speech/],
+];
+const ctiNahodne = () => {
+  try {
+    const x = JSON.parse(localStorage.getItem(KLIC_NAHODNE) || '{}');
+    return { k: SVETADILY.some(([id]) => id && id === x.k) ? x.k : '', s: STYLY.some(([id]) => id && id === x.s) ? x.s : '' };
+  } catch { return { k: '', s: '' }; }
+};
+const ulozNahodne = (x) => {
+  try {
+    if (x.k || x.s) localStorage.setItem(KLIC_NAHODNE, JSON.stringify({ k: x.k, s: x.s }));
+    else localStorage.removeItem(KLIC_NAHODNE);
+  } catch { /* plné úložiště */ }
+};
+const bezIkony = (t) => t.replace(/^\S+\s/, '');
+
 export class Radia {
   /** @param {object} api – data(soubor), info() (údaje o státech), zobrazStav(text, ms), priletNa(bod, zoom), ukazMisto(m), onMisto(m | null) */
   constructor(api) {
@@ -42,6 +78,8 @@ export class Radia {
     this.nefunguje = new Set();
     this.obnoveno = new Set();
     this.prehravac = document.getElementById('radio-prehravac');
+    this.pisen = null; // Teď hraje: písnička, kterou rádio právě hraje (radio-pisen.js)
+    this.tedHraje = null;
     // Hymna nebo hlas zvířete v kartě rádio ztlumí (zastaví) – nehrají přes sebe.
     document.addEventListener('play', (e) => {
       if (e.target !== this.audio && this.stav === 'hraje') this.pauza();
@@ -146,9 +184,38 @@ export class Radia {
       h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
         '. Zvuk jde přímo z internetu od rádia – co vysílají, glóbus neovlivní.'),
       // 🎲 vždy vidět u spodního okraje karty – jde házet pořád dokola, i když je seznam rádií dlouhý.
-      h('div', { class: 'radia-pata' },
-        h('button', { type: 'button', class: 'tlacitko-start radia-kostka', onclick: () => this.nahodne() }, '🎲 Náhodné rádio ze světa')),
+      // Nad ním volba, odkud a jaké rádio padne (světadíl a styl hudby).
+      h('div', { class: 'radia-pata' }, this.filtrNahodnych(),
+        h('button', { type: 'button', class: 'tlacitko-start radia-kostka', onclick: () => this.nahodne() }, `🎲 ${this.textKostky()}`)),
     ];
+  }
+
+  // Volba náhodného rádia: světadíl a styl hudby (platí i pro 🎲 v přehrávači).
+  filtrNahodnych() {
+    const f = ctiNahodne();
+    const vyber = (popis, moznosti, klic) => h('select', {
+      class: 'radia-filtr-vyber', 'aria-label': popis, title: popis,
+      onchange: (e) => {
+        ulozNahodne({ ...ctiNahodne(), [klic]: e.target.value });
+        for (const b of document.querySelectorAll('.radia-kostka')) b.textContent = `🎲 ${this.textKostky()}`;
+        this.vykresliPrehravac();
+      },
+    }, ...moznosti.map(([id, nazev]) => h('option', { value: id, selected: id === f[klic] }, nazev)));
+    return h('div', { class: 'radia-filtr' }, vyber('Odkud bude náhodné rádio', SVETADILY, 'k'), vyber('Jakou hudbu bude hrát', STYLY, 's'));
+  }
+
+  textKostky() {
+    const f = ctiNahodne();
+    const casti = [f.k && SVETADILY.find(([id]) => id === f.k)?.[1], f.s && STYLY.find(([id]) => id === f.s)?.[1]].filter(Boolean).map(bezIkony);
+    return casti.length ? `Náhodné rádio: ${casti.join(' · ')}` : 'Náhodné rádio ze světa';
+  }
+
+  // Hodí se stanice k volbě náhodného rádia (světadíl, styl)?
+  odpovida(i, { k, s }) {
+    const st = this.data.stanice[i];
+    if (k && this.api.info()?.[this.data.mista.features[st[0]]?.properties.s]?.kont !== k) return false;
+    const styl = s && STYLY.find(([id]) => id === s)?.[2];
+    return !styl || styl.test(`${st[4] || ''} ${st[1]}`.toLowerCase());
   }
 
   radek(i) {
@@ -273,7 +340,15 @@ export class Radia {
 
   async nahodne({ zPrehravace = false } = {}) {
     await this.nacti();
-    const kandidati = this.data.stanice.map((_, i) => i).filter((i) => !this.nefunguje.has(i) && i !== this.ted);
+    const volne = this.data.stanice.map((_, i) => i).filter((i) => !this.nefunguje.has(i) && i !== this.ted);
+    const f = ctiNahodne();
+    let kandidati = volne.filter((i) => this.odpovida(i, f));
+    if (!kandidati.length) {
+      // Takové rádio na glóbu není (třeba vážná hudba v Oceánii) – zkusí se stejný styl odjinud, pak cokoli.
+      kandidati = f.s ? volne.filter((i) => this.odpovida(i, { k: '', s: f.s })) : [];
+      this.api.zobrazStav(kandidati.length ? '📻 Tady takové rádio není – hraje stejná hudba odjinud.' : '📻 Takové rádio na glóbu není – hraje náhodné rádio.', 4500);
+      if (!kandidati.length) kandidati = volne;
+    }
     const i = kandidati[Math.floor(Math.random() * kandidati.length)];
     const s = this.stanice(i);
     this.api.ukazMisto(s.misto, { prelet: true, bezKarty: this.bezKarty(zPrehravace) });
@@ -282,6 +357,7 @@ export class Radia {
 
   nastavStav(stav) {
     this.stav = stav;
+    this.sledujPisne();
     for (const tl of document.querySelectorAll('.radio-stanice[data-stanice]')) this.oznacRadek(tl);
     this.api.onMisto?.(this.ted == null ? null : this.stanice(this.ted).misto);
     this.vykresliPrehravac();
@@ -294,7 +370,7 @@ export class Radia {
     if (!p) return;
     if (this.ted == null) {
       p.hidden = true;
-      document.body.classList.remove('radio-hraje');
+      document.body.classList.remove('radio-hraje', 'radio-s-pisni');
       return;
     }
     const s = this.stanice(this.ted);
@@ -309,17 +385,65 @@ export class Radia {
       tlacitko(this.stav === 'pauza' ? '▶' : '⏸', this.stav === 'pauza' ? 'Poslouchat' : 'Pauza', () => (this.stav === 'pauza' ? this.hraj(this.ted) : this.pauza()), 'radio-hlavni'),
       tlacitko('⏭', 'Další rádio', () => this.dalsi(1, { zPrehravace: true })),
       tlacitko(this.jeOblibene(this.ted) ? '❤️' : '🤍', this.jeOblibene(this.ted) ? 'Odebrat z oblíbených' : 'Přidat do oblíbených', () => this.prepniOblibene(this.ted), 'radio-oblibene'),
-      tlacitko('🎲', 'Náhodné rádio ze světa', () => this.nahodne({ zPrehravace: true })),
+      tlacitko('🎲', this.textKostky(), () => this.nahodne({ zPrehravace: true })),
       tlacitko('✕', 'Vypnout rádio', () => this.zastav()));
+    const bublina = this.bublinaPisne();
+    if (bublina) p.append(bublina);
     p.hidden = false;
     document.body.classList.add('radio-hraje');
+    document.body.classList.toggle('radio-s-pisni', !!bublina);
   }
 
-  // Ovládání ze zamčené obrazovky iPadu a z klávesnice (média).
-  mediaSession(s) {
-    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  // Teď hraje: při poslechu se glóbus ptá, jaká písnička hraje (radio-pisen.js se načte až při prvním poslechu).
+  sledujPisne() {
+    const s = this.ted == null ? null : this.stanice(this.ted);
+    if (!s || this.stav === 'pauza' || this.stav === 'stop') {
+      this.tedHraje?.zastav();
+      return;
+    }
+    const id = this.idStanice(this.ted);
+    if (this.tedHraje?.stanice && this.tedHraje.stanice.id !== id) this.tedHraje.zastav(); // přepnuto na jiné rádio
+    if (this.stav !== 'hraje') return;
+    if (this.tedHraje) {
+      this.tedHraje.sleduj({ id, url: s.url, nazev: s.nazev });
+      return;
+    }
+    if (this.nacitaPisne) return;
+    this.nacitaPisne = import('./radio-pisen.js?v=2e12bd46').then(({ TedHraje }) => {
+      this.tedHraje = new TedHraje((pisen) => {
+        this.pisen = pisen;
+        this.vykresliPrehravac();
+        this.mediaSession();
+      });
+      this.sledujPisne();
+    }).catch(() => { this.nacitaPisne = null; }); // bez internetu se modul nenačte – rádio hraje dál
+  }
+
+  // Bublina nad přehrávačem: obal alba, písnička a odkazy do Spotify a YouTube (v novém okně).
+  // Když rodiče vypnuli odkazy ven, ukáže se jen písnička.
+  bublinaPisne() {
+    const p = this.pisen;
+    if (!p || this.ted == null || this.stav === 'pauza' || this.stav === 'stop') return null;
+    const nota = () => h('span', { class: 'radio-obal', 'aria-hidden': 'true' }, '🎵');
+    const odkaz = (trida, href, text, kde) => h('a', {
+      class: `radio-odkaz ${trida}`, href, target: '_blank', rel: 'noopener noreferrer', title: `Najít písničku ${kde} (otevře se v novém okně)`,
+    }, text);
+    return h('div', { class: 'radio-pisen panel', role: 'group', 'aria-label': 'Teď hraje' },
+      p.obal ? h('img', { class: 'radio-obal', src: p.obal, alt: '', width: 48, height: 48, referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(nota()) }) : nota(),
+      h('span', { class: 'radio-pisen-text' }, h('small', {}, 'Teď hraje'), h('strong', {}, p.titul), h('span', {}, p.umelec)),
+      bezOdkazu() ? null : h('span', { class: 'radio-odkazy' },
+        odkaz('radio-spotify', p.spotify, 'Spotify', 've Spotify'), odkaz('radio-youtube', p.youtube, 'YouTube', 'na YouTube')));
+  }
+
+  // Ovládání ze zamčené obrazovky iPadu a z klávesnice (média). Když se ví písnička, ukáže ji i zamčená obrazovka.
+  mediaSession(s = this.ted == null ? null : this.stanice(this.ted)) {
+    if (!s || !('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
     const misto = this.misto(s.misto);
-    navigator.mediaSession.metadata = new MediaMetadata({ title: s.nazev, artist: `${misto.n}${misto.stat ? `, ${misto.stat.name}` : ''}`, album: 'Rádia světa – Glóbus' });
+    const odkud = `${misto.n}${misto.stat ? `, ${misto.stat.name}` : ''}`;
+    const p = this.pisen;
+    navigator.mediaSession.metadata = new MediaMetadata(p
+      ? { title: p.titul, artist: p.umelec, album: `${s.nazev} · ${odkud}`, ...(p.obal ? { artwork: [{ src: p.obal, sizes: '200x200', type: 'image/jpeg' }] } : {}) }
+      : { title: s.nazev, artist: odkud, album: 'Rádia světa – Glóbus' });
     const akce = { play: () => this.hraj(this.ted), pause: () => this.pauza(), stop: () => this.zastav(), nexttrack: () => this.dalsi(1), previoustrack: () => this.dalsi(-1) };
     for (const [k, f] of Object.entries(akce)) {
       try { navigator.mediaSession.setActionHandler(k, f); } catch { /* prohlížeč akci nezná */ }

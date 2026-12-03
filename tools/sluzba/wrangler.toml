@@ -1,0 +1,9 @@
+# Služba Glóbu (Cloudflare Worker): název písně z vysílání rádia a skutečná letadla v okolí (viz worker.js).
+name = "globus-sluzba"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
