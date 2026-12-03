@@ -708,6 +708,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   jsou hry a hračky (šachy, lego, matrjoška, Rubikova kostka, tetris, pexeso…) a k nim rychlé kvízy.
 - **Dějiny:** vrstvy 🏛️ Dávné civilizace (Egypťané, Mezopotámie, Chetité, Kušité, Mayové, Inkové…) a 🏺 Nejstarší města
   světa (Jericho, Uruk, Damašek, Plovdiv, Caral…) s rychlými kvízy.
+- **Voda, lodě a rekordy:** vrstvy 🛶 Města na vodě (Benátky, Amsterdam, Ganvié, Kampong Ayer, ostrovy Uros, Nan Madol…),
+  🚢 Slavné lodě a vraky (Titanic, Vasa, Kon-Tiki, Endurance, Bounty, Chufuova bárka…) a 🏆 Rekordní zvířata (gepard,
+  plejtvák, žirafa, kalypta, želva Jonathan, rybák dlouhoocasý…) s rychlými kvízy.
 
 ## Mapy ke stažení
 

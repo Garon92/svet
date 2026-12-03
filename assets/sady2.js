@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=c4cc8fdf';
-import { ROZHLEDNY } from './rozhledny-data.js?v=c4cc8fdf';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6471921e';
+import { ROZHLEDNY } from './rozhledny-data.js?v=6471921e';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -910,6 +910,71 @@ export const SADY2 = {
       ['Matera', [16.6043, 40.6664], '🪨', 'V Mateře na jihu Itálie lidé bydlí v jeskyních vytesaných do skály už od pravěku. Skalní čtvrti Sassi jsou dnes památkou UNESCO.', 'Matera', 'Itálie · Matera'],
       ['Cádiz', [-6.2925, 36.5271], '⛵', 'Cádiz na jihu Španělska založili Féničané asi před 3 100 lety. Je to nejstarší stále obývané město západní Evropy.', 'Cádiz', 'Španělsko · Cádiz'],
       ['Caral', [-77.5203, -10.8933], '🔺', 'Caral v Peru je nejstarší město Ameriky – jeho pyramidy postavili lidé před 5 000 lety, ve stejné době, kdy Egypťané stavěli první pyramidy.', 'Caral', 'Peru · Caral'],
+    ],
+  },
+  mestaNaVode: {
+    nazev: 'Města na vodě', ikona: '🛶', barva: '#22b8cf', nadtitul: 'Město na vodě',
+    body: [
+      ['Benátky', [12.3155, 45.4408], '🛶', 'Benátky stojí na 118 ostrůvcích v laguně. Místo ulic mají kanály, místo aut tu jezdí lodě, vodní autobusy a gondoly – a přes kanály vede přes 400 mostů.', 'Benátky', 'Itálie · Benátky'],
+      ['Amsterdam', [4.9041, 52.3676], '🚲', 'Hlavní město Nizozemska má přes 100 kilometrů kanálů a víc než 1 500 mostů. Staré domy stojí na dřevěných kůlech zaražených do bažiny a na kanálech kotví tisíce hausbótů.', 'Amsterdam', 'Nizozemsko · Amsterdam'],
+      ['Giethoorn', [6.0797, 52.7395], '🦆', 'Vesnice Giethoorn nemá v centru silnice. Domky s doškovými střechami spojují kanály a přes 170 dřevěných můstků – lidé jezdí na loďkách a v zimě po zamrzlých kanálech bruslí.', 'Giethoorn', 'Nizozemsko · Giethoorn'],
+      ['Bruggy', [3.2247, 51.2093], '🏰', 'Středověké Bruggy protínají kanály, po kterých se pluje kolem starých domů obchodníků a řemeslníků. Celé staré město je památkou UNESCO.', 'Bruggy', 'Belgie · Bruggy'],
+      ['Stockholm', [18.0686, 59.3293], '⛴️', 'Hlavní město Švédska leží na 14 ostrovech mezi jezerem Mälaren a Baltským mořem. Spojuje je přes 50 mostů a mezi ostrovy jezdí lodě jako autobusy.', 'Stockholm', 'Švédsko · Stockholm'],
+      ['Petrohrad', [30.3141, 59.9386], '🌉', 'Petrohrad stojí na mnoha ostrovech v deltě řeky Něvy a má stovky mostů. V létě se velké mosty v noci zvedají, aby mohly proplout lodě – kdo nestihne přejít, čeká do rána.', 'Petrohrad', 'Rusko · Petrohrad'],
+      ['Annecy', [6.1294, 45.8992], '🌸', 'Staré město Annecy u alpského jezera protínají kanály s květinami na zábradlí mostů. Říká se mu „Benátky Savojska“.', 'Annecy', 'Francie · Annecy'],
+      ['Aveiro', [-8.6538, 40.6405], '🚣', 'Městem Aveiro vedou kanály s pestře malovanými loďkami. Dřív se na nich z laguny vozily mořské řasy na hnojení polí, dnes vozí výletníky.', 'Aveiro', 'Portugalsko · Aveiro'],
+      ['Ganvié', [2.4167, 6.4667], '🏘️', 'Ganvié je vesnice na kůlech uprostřed jezera Nokoué. Žije tu asi 20 000 lidí a do školy, na trh i na návštěvu jezdí na loďkách. Říká se jí „africké Benátky“.', null, 'Benin · Ganvié'],
+      ['Ostrovy Uros', [-69.9586, -15.8189], '🌾', 'Na jezeře Titicaca žijí lidé na plovoucích ostrovech, které si spletli z rákosu totora. Z rákosu mají i domy a lodě – a ostrov musí pořád pokládat novým rákosem, protože spodek ve vodě hnije.', 'Titicaca', 'Peru · jezero Titicaca'],
+      ['Xochimilco', [-99.1036, 19.2572], '🌺', 'V Xochimilku na kraji Ciudad de México vedou kanály mezi umělými ostrůvky se zahradami – chinampami, které zakládali už Aztékové. Pluje se tu na pestrobarevných lodích trajinerách.', 'Xochimilco', 'Mexiko · Xochimilco'],
+      ['Kampong Ayer', [114.9402, 4.8846], '🏠', 'Kampong Ayer v Bruneji je jedna z největších vesnic na kůlech na světě. Žije tu přes 10 000 lidí – domy, školy, mešity i hasičskou stanici spojují kilometry dřevěných lávek.', 'Bandar Seri Begawan', 'Brunej · Kampong Ayer'],
+      ['Alappuzha', [76.3388, 9.4981], '🌴', 'Kolem Alappuzhy na jihu Indie se táhnou stovky kilometrů kanálů, řek a lagun. Lidé tu spí na hausbótech z bambusu a palmových listů, kterým se říká kettuvallam.', null, 'Indie · Kérala'],
+      ['Jezero Inle', [96.9083, 20.55], '🎣', 'Na jezeře Inle stojí vesnice na kůlech a zahrady na plovoucích ostrůvcích. Rybáři tu veslují nohou – stojí na jedné noze na kraji loďky a druhou nohou drží veslo.', 'Inle', 'Myanmar · jezero Inle'],
+      ['Tonlésap', [104.0, 12.9], '🐟', 'Na jezeře Tonlésap jsou celé plovoucí vesnice – domy, školy i obchody na vorech a lodích. V období dešťů je jezero několikrát větší a vesnice se stěhují s vodou.', 'Tonlésap (jezero)', 'Kambodža · jezero Tonlésap'],
+      ['Su-čou', [120.5853, 31.2989], '🏮', 'Su-čou je staré čínské město protkané kanály s kamennými mosty a slavnými zahradami. Už cestovatel Marco Polo ho přirovnal k Benátkám.', 'Su-čou', 'Čína · Su-čou'],
+      ['Bangkok – plovoucí trhy', [100.5018, 13.7563], '🍍', 'Bangkoku se dřív říkalo „Benátky Východu“, protože městem vedla spousta kanálů. Na plovoucích trzích se dodnes prodává ovoce a jídlo přímo z loděk.', 'Bangkok', 'Thajsko · Bangkok'],
+      ['Nan Madol', [158.3353, 6.8442], '🏝️', 'Nan Madol je opuštěné město na 92 umělých ostrůvcích z obřích kamenných sloupů u ostrova Pohnpei. Postavili ho před stovkami let a mezi ostrůvky se jezdilo na kánoích.', 'Nan Madol', 'Mikronésie · Pohnpei'],
+    ],
+  },
+  lode: {
+    nazev: 'Slavné lodě a vraky', ikona: '🚢', barva: '#748ffc', nadtitul: 'Slavná loď',
+    body: [
+      ['Titanic', [-49.9469, 41.7325], '🧊', 'Největší loď své doby se v roce 1912 na první plavbě srazila s ledovcem a potopila se. Vrak leží 3 800 metrů hluboko v Atlantském oceánu – našli ho až v roce 1985.', 'Titanic', 'Atlantský oceán · vrak'],
+      ['Vasa', [18.0914, 59.328], '👑', 'Švédská královská válečná loď se v roce 1628 potopila hned na první plavbě, kousek od břehu – byla nahoře moc těžká. Po 333 letech ji vylovili a dnes stojí celá v muzeu ve Stockholmu.', 'Vasa', 'Švédsko · muzeum'],
+      ['Kon-Tiki', [10.6981, 59.9036], '🪵', 'Na voru z balzových kmenů přeplul Thor Heyerdahl v roce 1947 s pěti přáteli Tichý oceán z Peru až do Polynésie – za 101 dní. Vor je dnes v muzeu v Oslu.', 'Kon-Tiki', 'Norsko · muzeum'],
+      ['HMS Victory', [-1.1094, 50.8023], '⚓', 'Na této válečné plachetnici velel admirál Nelson v bitvě u Trafalgaru v roce 1805. Je to nejstarší válečná loď na světě, která pořád patří námořnictvu – stojí v suchém doku v Portsmouthu.', 'HMS Victory', 'Spojené království · muzeum'],
+      ['Endurance', [-52.33, -68.739], '❄️', 'Loď polárníka Ernesta Shackletona v roce 1915 sevřel a rozdrtil led Antarktidy. Celá posádka se přesto zachránila. Vrak našli v roce 2022 tři kilometry hluboko – pořád v dobrém stavu.', 'Endurance (1912)', 'Weddellovo moře · vrak'],
+      ['Victoria', [-6.3528, 36.7781], '🌍', 'Loď z výpravy Fernãa de Magalhãese jako první obeplula celou Zemi. Do španělského přístavu Sanlúcar se vrátila v roce 1522 s 18 námořníky – vyplouvalo jich asi 240.', 'Victoria (loď)', 'Španělsko · cesta kolem světa'],
+      ['Cutty Sark', [-0.0096, 51.4827], '🍵', 'Tahle plachetnice byla jedna z nejrychlejších lodí, které vozily čaj z Číny do Anglie a později vlnu z Austrálie. Dnes stojí v Londýně v Greenwichi a dá se projít i pod jejím dnem.', 'Cutty Sark', 'Spojené království · muzeum'],
+      ['Mayflower', [-70.6625, 41.9584], '🦃', 'Na této lodi připluli v roce 1620 do Ameriky angličtí osadníci – poutníci. Jejich první úrodu slaví Američané dodnes svátkem Díkůvzdání. V Plymouthu kotví věrná kopie lodi.', 'Mayflower', 'Spojené státy · kopie lodi'],
+      ['Santa María', [-72.18, 19.8], '⛵', 'Kolumbova největší loď najela na Štědrý den 1492 na mělčinu u ostrova Hispaniola, kde je dnes Haiti, a ztroskotala. Z jejích trámů námořníci postavili první evropskou osadu v Americe.', 'Santa María (karaka)', 'Haiti · vrak'],
+      ['Vikingské lodě', [12.0784, 55.6511], '🛡️', 'V Roskilde vylovili z fjordu pět vikingských lodí, které tam Vikingové před 1 000 lety sami potopili, aby zatarasili cestu nepřátelům. Dnes jsou v muzeu vikingských lodí.', 'Roskilde', 'Dánsko · muzeum'],
+      ['Queen Mary', [-118.1897, 33.7529], '🛳️', 'Zaoceánská loď vozila cestující přes Atlantik z Evropy do Ameriky. Dnes kotví v kalifornském Long Beach a je z ní hotel – dá se v ní přespat.', 'RMS Queen Mary', 'Spojené státy · hotel'],
+      ['Bounty', [-130.1015, -25.0662], '🔥', 'Na této lodi se v roce 1789 vzbouřili námořníci proti kapitánovi. Vzbouřenci se ukryli na malém ostrově Pitcairn a loď spálili – jejich potomci tam žijí dodnes.', 'Bounty', 'Pitcairnovy ostrovy · vrak'],
+      ['Lodě admirála Čeng Che', [118.7333, 32.0667], '🐉', 'Čínský mořeplavec se před 600 lety plavil s flotilou obřích dřevěných lodí až do Afriky – byly mnohem větší než lodě Kolumbovy. Stavěly se v loděnici v Nankingu.', 'Čeng Che', 'Čína · loděnice'],
+      ['Nautilus', [-72.0881, 41.3876], '🌊', 'První ponorka s jaderným pohonem v roce 1958 jako první loď proplula pod ledem přes severní pól. Jméno dostala po ponorce kapitána Nema z románu Julese Verna. Dnes je muzeem.', 'USS Nautilus (SSN-571)', 'Spojené státy · muzeum'],
+      ['Chufuova bárka', [31.1171, 29.9946], '🔺', 'Loď faraona Chufua je 4 500 let stará a skoro celá z cedrového dřeva. Našli ji rozloženou na 1 224 kusů v jámě u Velké pyramidy a skládali ji jako stavebnici dlouhá léta.', 'Chufuova bárka', 'Egypt · muzeum'],
+      ['Pirátská loď Whydah', [-69.94, 41.88], '🏴‍☠️', 'Loď ukořistil pirát Černý Sam Bellamy a nakládal na ni poklady. V roce 1717 ji bouře rozbila u pobřeží Cape Cod. Je to první vrak pirátské lodi, o kterém se s jistotou ví – potápěči z něj vylovili tisíce mincí.', null, 'Spojené státy · vrak'],
+    ],
+  },
+  rekordniZvirata: {
+    nazev: 'Rekordní zvířata', ikona: '🏆', barva: '#ffa94d', nadtitul: 'Rekordní zvíře',
+    body: [
+      ['Gepard', [34.8333, -2.3333], '🐆', 'Gepard je nejrychlejší zvíře na souši – kořist dohoní rychlostí až 100 km/h, tak rychle jako auto na silnici. Vydrží to ale jen pár set metrů.', 'Gepard štíhlý', 'Tanzanie · nejrychlejší na souši'],
+      ['Sokol stěhovavý', [-73.9857, 40.7484], '🦅', 'Je to nejrychlejší zvíře na světě – když se střemhlav vrhá na kořist, letí přes 300 km/h. Hnízdí na skalách, ale i na mrakodrapech velkých měst, třeba v New Yorku.', 'Sokol stěhovavý', 'Spojené státy · nejrychlejší zvíře'],
+      ['Plejtvák obrovský', [80.45, 5.75], '🐋', 'Je to největší zvíře, jaké kdy na Zemi žilo – větší než kterýkoli dinosaurus. Měří až 30 metrů a váží víc než 25 slonů. U Srí Lanky ho lidé pozorují z lodí.', 'Plejtvák obrovský', 'Srí Lanka · největší zvíře'],
+      ['Žirafa', [35.1436, -1.4061], '🦒', 'Žirafa je nejvyšší zvíře světa – měří až 5,5 metru, takže by nakoukla do okna v prvním patře. Krk má sice dlouhý, ale má v něm jen sedm obratlů, stejně jako my.', 'Žirafa', 'Keňa · nejvyšší zvíře'],
+      ['Slon africký', [24.5, -18.5], '🐘', 'Je to největší a nejtěžší zvíře na souši – váží až 6 tun, jako šest aut. Za den sní přes 100 kilo trávy, listí a větví a vypije až 200 litrů vody.', 'Slon africký', 'Botswana · nejtěžší na souši'],
+      ['Želva Jonathan', [-5.73, -15.965], '🐢', 'Jonathan z ostrova Svatá Helena se vylíhl asi v roce 1832 – je to nejstarší známé zvíře na souši. Pamatuje dobu, kdy ještě nejezdila auta a nesvítily žárovky.', 'Jonathan (želva)', 'Svatá Helena · nejstarší zvíře na souši'],
+      ['Žralok malohlavý', [-54.0, 64.0], '🦈', 'Tenhle žralok ze studených moří kolem Grónska se může dožít asi 400 let – nejdéle ze všech zvířat s páteří. Roste jen asi centimetr za rok a plave velmi pomalu.', 'Žralok malohlavý', 'Grónsko · nejdéle žijící obratlovec'],
+      ['Kolibřík kalypta', [-81.2, 22.3], '🐦', 'Tenhle kolibřík z Kuby je nejmenší pták na světě – měří asi 5 centimetrů a váží méně než kostka cukru. Jeho hnízdo je velké jako náprstek.', 'Kalypta nejmenší', 'Kuba · nejmenší pták'],
+      ['Pštros', [15.9, -18.85], '🥚', 'Pštros je největší pták světa – měří až 2,7 metru. Létat neumí, ale běhá rychlostí až 70 km/h. Snáší největší vejce – jedno je jako 24 slepičích.', 'Pštros dvouprstý', 'Namibie · největší pták'],
+      ['Krokodýl mořský', [132.4, -12.6], '🐊', 'Je to největší plaz na světě – měří až 6 metrů a váží přes tunu. Žije v řekách i v moři a umí plavat daleko mezi ostrovy.', 'Krokodýl mořský', 'Austrálie · největší plaz'],
+      ['Varan komodský', [119.49, -8.55], '🦎', 'Je to největší ještěr světa – měří až 3 metry a váží jako dospělý člověk. Žije jen na několika indonéských ostrovech a umí běhat až 20 km/h.', 'Varan komodský', 'Indonésie · největší ještěr'],
+      ['Anakonda velká', [-57.0, -17.5], '🐍', 'Je to nejtěžší had světa – může vážit přes 200 kilo. Žije v řekách a bažinách Jižní Ameriky a kořist neotráví, ale obtočí a zmáčkne.', 'Anakonda velká', 'Brazílie · nejtěžší had'],
+      ['Albatros stěhovavý', [-38.05, -54.0], '🪶', 'Má největší rozpětí křídel ze všech ptáků – až 3,5 metru. Nad oceánem plachtí celé hodiny skoro bez mávnutí a za rok uletí desítky tisíc kilometrů.', 'Albatros stěhovavý', 'Jižní Georgie · největší rozpětí křídel'],
+      ['Vorvaň', [-28.4, 38.25], '🧠', 'Vorvaň má největší mozek ze všech zvířat – váží asi 8 kilo, víc než pětkrát tolik co ten náš. Pro potravu, obří chobotnice, se potápí přes kilometr hluboko.', 'Vorvaň obrovský', 'Portugalsko · největší mozek'],
+      ['Lenochod tříprstý', [-83.75, 9.75], '🦥', 'Je to nejpomalejší savec – za minutu ujde jen pár metrů. Většinu dne prospí zavěšený na větvi a v srsti mu rostou řasy, takže je trochu zelený.', 'Lenochod tříprstý', 'Kostarika · nejpomalejší savec'],
+      ['Rybák dlouhoocasý', [-22.0, 64.5], '🧭', 'Každý rok letí z Arktidy až k Antarktidě a zpátky – přes 70 000 kilometrů. Za celý život nalétá tolik, jako by třikrát letěl na Měsíc a zpátky.', 'Rybák dlouhoocasý', 'Island · nejdelší cesta'],
     ],
   },
 };
