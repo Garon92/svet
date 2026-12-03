@@ -291,7 +291,7 @@ export function otazkyRozhledny(body, n = 10) {
     vysvetleni: (a, b) => `${a.nazev} (${a.misto}): ${m(a)} · ${b.nazev} (${b.misto}): ${m(b)}.`, n });
 }
 // Na které řece leží hlavní město? (K045) – [město, stát, řeka, zajímavost]. Jen města, kterými velká řeka opravdu teče.
-const REKY_HLAVNICH_MEST = [
+export const REKY_HLAVNICH_MEST = [
   ['Praha', 'Česko', 'Vltava', 'Kousek za Prahou, u Mělníka, se Vltava vlévá do Labe.'],
   ['Bratislava', 'Slovensko', 'Dunaj', 'Z Bratislavy je to po Dunaji do Vídně jen asi 60 km.'],
   ['Vídeň', 'Rakousko', 'Dunaj', ''],

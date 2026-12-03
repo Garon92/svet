@@ -2302,6 +2302,31 @@ body.p-bezAnimaci .zavod-zvire { transition: none; }
 .houpacka-moznost { min-width: 100px; font-size: calc(18px * var(--pismo)); }
 @media (prefers-reduced-motion: reduce) { .houpacka-prkno, .houpacka-miska { transition: none; } }
 body.p-bezAnimaci :is(.houpacka-prkno, .houpacka-miska) { transition: none; }
+/* ------------------------------------------------------------------ Kterým směrem? a mapka Česka (dávka 537) */
+.smer-kompas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 420px; margin: 6px auto 8px; }
+.smer-strana { display: grid; justify-items: center; align-content: center; min-height: 64px; padding: 6px 4px; border-radius: 14px; border: 2px solid var(--cara);
+  background: var(--panel-svetly); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.smer-strana span { font-size: 26px; line-height: 1.1; }
+.smer-strana b { font-size: calc(13px * var(--pismo)); overflow-wrap: anywhere; }
+.smer-strana.ok { border-color: var(--zelena); background: rgba(47, 191, 99, 0.22); }
+.smer-strana.spatne { border-color: var(--cervena); background: rgba(255, 90, 74, 0.18); }
+.smer-strana:disabled { cursor: default; opacity: 1; }
+.smer-stred { display: grid; place-items: center; font-size: 34px; }
+.smer-kompas.jen4 .smer-strana { min-height: 84px; }
+.smer-kompas.jen4 .smer-strana span { font-size: 36px; }
+.smer-mapka { display: grid; justify-items: center; margin: 4px 0 2px; }
+.smer-mapka svg { width: min(100%, 420px); height: auto; overflow: visible; }
+.smer-obrys { fill: rgba(88, 196, 255, 0.14); stroke: var(--akcent); stroke-width: 1.5; stroke-linejoin: round; }
+.smer-mesto { stroke: #fff; stroke-width: 1.5; }
+.smer-mesto.m0 { fill: #3d8bfd; }
+.smer-mesto.m1 { fill: var(--cervena); }
+.smer-popisek { fill: var(--text); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--panel-plny); stroke-width: 3px; }
+.smer-sever { fill: var(--text-tlumeny); font-size: 12px; font-weight: 700; }
+.smer-sipka { stroke: var(--zluta); stroke-width: 3; stroke-linecap: round; }
+.smer-mapka marker path { fill: var(--zluta); }
+.smer-legenda { text-align: center; margin: 0 0 6px; }
+.odhad-rezim { justify-content: center; margin: 0 0 8px; }
+.odhad-rezim .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
 
 /* ------------------------------------------------------------------ druhá stovka: učení (dávka 12) */
 .deti-karta { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }

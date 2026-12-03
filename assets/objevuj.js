@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=1d28825a';
-import { KAMERY, SLUZBA } from './sluzba.js?v=1d28825a';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=1d28825a';
+import { h } from './dom.js?v=bb53aba5';
+import { KAMERY, SLUZBA } from './sluzba.js?v=bb53aba5';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=bb53aba5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -259,7 +259,8 @@ export const OBJEVUJ = [
       ['🎈', 'Balónky s vlajkami', 'Klepni na balónek se správnou vlajkou, než uletí!', 'balonky'],
       ['👥', 'Kolik lidí tam žije?', 'Odhadni posuvníkem, kolik lidí žije ve státě – pro srovnání máš Česko.', 'odhadniObyvatele'],
       ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty'],
-      ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost'],
+      ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…? Nebo mezi dvěma městy Česka – s mapkou.', 'odhadniVzdalenost'],
+      ['🧭', 'Kterým směrem?', 'Sever, jih, východ, nebo západ? Kterým směrem pojedeš z jednoho města Česka do druhého.', 'kterymSmerem'],
       ['🏠', 'Zvířata do domečků', 'Kde bydlí lev, tučňák nebo velbloud? Rozřaď zvířata do jejich domečků.', 'domecky'],
       ['🍽️', 'Krmení zvířat', 'Rostliny, maso, nebo hmyz? Dej každému zvířeti správnou misku.', 'krmeniZvirat'],
       ['🐭', 'Od nejmenšího po největší', 'Seřaď zvířata podle velikosti – od ledňáčka po slona.', 'odMalych'],
@@ -478,7 +479,7 @@ function doporuceni(api, oblibene, nedavne, kolik = 4) {
 export const PRO_PREDSKOLAKY = new Set(['zvirata', 'kvizZvuky', 'omalovanka', 'balonky', 'hry', 'rychly_najdiVlajku', 'rychly_svetadily',
   'rychly_sousedeCeska', 'zvireDne', 'raketa', 'advent', 'narozeninySveta', 'hrySveta', 'detiSveta', 'rocniObdobi', 'cislaSveta', 'tanceSveta',
   'obleceniSveta', 'bydleniSveta', 'kreslit', 'hadanka', 'vtipDne', 'pravek', 'sbirkaZvirat', 'krajiny', 'fotkaDne', 'mesic', 'planety',
-  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka']);
+  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka', 'kterymSmerem']);
 let vseProPredskolaka = false;
 
 export function vykresliObjevuj(el, api) {

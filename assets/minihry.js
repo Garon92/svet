@@ -1,10 +1,11 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem?, Balónky s vlajkami a Stavitel mostů. Hrají se v okně, data jsou ze státních údajů.
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
-// Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států.
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=1d28825a';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=1d28825a';
-import { oslava, zvuk } from './efekty.js?v=1d28825a';
+// Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
+// (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=bb53aba5';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=bb53aba5';
+import { oslava, zvuk } from './efekty.js?v=bb53aba5';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -516,6 +517,21 @@ export const TEMATA_OSMISMERKY = {
     'Vesuv', 'Fudži', 'Olymp', 'Tatry', 'Šumava', 'Krkonoše', 'Jeseníky', 'Beskydy', 'Brdy', 'Klínovec', 'Ještěd', 'Říp', 'Kavkaz']],
   cesko: ['🇨🇿 Česko', 'města Česka', () => ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Liberec', 'Olomouc', 'Jihlava', 'Zlín', 'Pardubice', 'Kladno', 'Most', 'Opava',
     'Tábor', 'Písek', 'Cheb', 'Kolín', 'Děčín', 'Třebíč', 'Znojmo', 'Teplice', 'Karviná', 'Přerov', 'Trutnov', 'Prostějov']],
+  // Dávka 537 (K103): zvířata z vrstvy Zvířata světa, vzácné rostliny Česka a okresní města – jen jednoslovné názvy.
+  zvirata: ['🦒 Zvířata', 'zvířata světa', () => ['Lev', 'Slon', 'Žirafa', 'Zebra', 'Hroch', 'Gorila', 'Šimpanz', 'Nosorožec', 'Gepard', 'Plameňák',
+    'Krokodýl', 'Velbloud', 'Lemur', 'Panda', 'Tygr', 'Orangutan', 'Irbis', 'Jak', 'Varan', 'Kobra', 'Medvěd', 'Vlk', 'Los', 'Sob', 'Rys', 'Bobr', 'Čáp',
+    'Delfín', 'Tučňák', 'Mrož', 'Keporkak', 'Bizon', 'Orel', 'Mýval', 'Aligátor', 'Jaguár', 'Lenochod', 'Lama', 'Ara', 'Anakonda', 'Želva', 'Klokan',
+    'Koala', 'Kivi', 'Žralok', 'Kareta', 'Liška', 'Ježek', 'Páv', 'Pakůň', 'Hyena', 'Pštros', 'Kapybara', 'Puma', 'Ptakopysk', 'Okapi', 'Pelikán',
+    'Sovice', 'Narval', 'Vydra', 'Mandril', 'Surikata', 'Pásovec', 'Tukan', 'Chobotnice', 'Klaun', 'Kosatka', 'Zubr', 'Kamzík', 'Svišť', 'Tapír',
+    'Kondor', 'Ledňáček']],
+  rostliny: ['🌷 Vzácné rostliny', 'vzácné rostliny Česka', () => ['Koniklec', 'Hlaváček', 'Střevíčník', 'Kandík', 'Zvonek', 'Jeřáb', 'Hořec', 'Arnika',
+    'Rosnatka', 'Leknín', 'Kotvice', 'Sněženka', 'Lilie', 'Tis', 'Tařice', 'Mečík', 'Rojovník', 'Moruška', 'Všivec', 'Rožec', 'Tořič', 'Kosatec',
+    'Větrnice', 'Tučnice', 'Bříza', 'Bledule']],
+  okresy: ['🏘️ Okresní města', 'okresní města Česka', () => ['Benešov', 'Beroun', 'Blansko', 'Bruntál', 'Břeclav', 'Děčín', 'Domažlice', 'Hodonín',
+    'Cheb', 'Chomutov', 'Chrudim', 'Jeseník', 'Jičín', 'Jihlava', 'Karviná', 'Kladno', 'Klatovy', 'Kolín', 'Kroměříž', 'Liberec', 'Litoměřice', 'Louny',
+    'Mělník', 'Most', 'Náchod', 'Nymburk', 'Olomouc', 'Opava', 'Pardubice', 'Pelhřimov', 'Písek', 'Prachatice', 'Prostějov', 'Přerov', 'Příbram',
+    'Rakovník', 'Rokycany', 'Semily', 'Sokolov', 'Strakonice', 'Svitavy', 'Šumperk', 'Tábor', 'Tachov', 'Teplice', 'Trutnov', 'Třebíč', 'Vsetín',
+    'Vyškov', 'Zlín', 'Znojmo']],
 };
 const VELIKOSTI_OSMISMERKY = { 8: ['Malá', 5], 10: ['Střední', 7], 12: ['Velká', 9] };
 const escHtml = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -681,6 +697,8 @@ export function odhadniObyvatele({ info }) {
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
     const tl = h('button', {
       type: 'button', class: 'tlacitko-start odhad-tipnout', onclick: () => {
+        // Po tipu je to tlačítko „Další →“ – body se už znovu nepočítají (dřív se připsaly dvakrát).
+        if (posuvnik.disabled) { dalsi(); return; }
         const pomer = zPolohy(posuvnik.value) / s.obyvatel;
         const odchylka = Math.max(pomer, 1 / pomer);
         const body = odchylka <= 1.25 ? 3 : odchylka <= 1.6 ? 2 : odchylka <= 2.5 ? 1 : 0;
@@ -689,7 +707,6 @@ export function odhadniObyvatele({ info }) {
         posuvnik.disabled = true;
         zprava.textContent = `Ve skutečnosti tam žije asi ${popisLidi(s.obyvatel)} lidí. ${['Vedle 🙈', 'Docela blízko!', 'Výborně!', 'Skoro přesně! 🎯'][body]} (+${body})`;
         tl.textContent = kolo >= KOL ? 'Výsledek' : 'Další →';
-        tl.onclick = dalsi;
       },
     }, 'Hádám');
     obrazovka('👥 Kolik lidí tam žije?', `Kolo ${kolo} z ${KOL} · ★ ${celkem}`,
@@ -702,42 +719,83 @@ export function odhadniObyvatele({ info }) {
 }
 
 // ------------------------------------------------------------------ Odhadni vzdálenost
-export async function odhadniVzdalenost({ info, data }) {
-  ++generace;
-  const m = await data('mesta.json');
-  const hlavni = m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
-  const PRAHA = [14.42, 50.09];
+// Svět: z Prahy do hlavních měst světa (posuvník do 20 000 km). Česko (K096): mezi dvěma městy Česka aspoň 40 km od sebe
+// (do 500 km), po tipu mapka s čarou. Body podle přesnosti: do 10 % 3, do 25 % 2, do 50 % 1. Vybraný režim si pamatuje.
+const KLIC_ODHAD = 'globus-odhad-vzdalenosti';
+export async function odhadniVzdalenost({ info, data, rezim }) {
+  const g = ++generace;
+  let r = rezim;
+  if (!r) { try { r = localStorage.getItem(KLIC_ODHAD); } catch { /* soukromé okno */ } }
+  r = r === 'cesko' ? 'cesko' : 'svet';
+  try { localStorage.setItem(KLIC_ODHAD, r); } catch { /* soukromé okno */ }
+  const cesko = r === 'cesko';
+  const nadpis = '📐 Odhadni vzdálenost';
+  const [m, obrys] = await Promise.all([data(cesko ? 'cesko_mesta.json' : 'mesta.json').catch(() => null),
+    cesko ? data('cesko_obrys.json').catch(() => null) : null]);
+  if (g !== generace) return null;
+  if (!m?.features?.length) return bezDat(nadpis);
+  const PRAHA = { name: 'Praha', bod: [14.42, 50.09] };
+  const hlavni = cesko ? [] : m.features.filter((f) => f.properties.typ === 'hl' && info[f.properties.id]?.stat);
+  const mestaCR = cesko ? m.features.map((f) => ({ name: f.properties.name, bod: f.geometry.coordinates })) : [];
+  const [MAX, KROK, START] = cesko ? [500, 5, 150] : [20000, 100, 5000];
+  const KOL = 5;
   let celkem = 0;
   let kolo = 0;
+  const prepinac = () => h('div', { class: 'stitky odhad-rezim', role: 'group', 'aria-label': 'Odkud kam' },
+    ...[['svet', '🌍 Z Prahy do světa'], ['cesko', '🇨🇿 Mezi městy Česka']].map(([k, t]) => h('button', {
+      type: 'button', class: 'stitek', 'data-rezim': k, 'aria-pressed': String(k === r), onclick: () => { if (k !== r) odhadniVzdalenost({ info, data, rezim: k }); },
+    }, t)));
   const dalsi = () => {
-    if (kolo >= 5) {
-      obrazovka('📐 Odhadni vzdálenost', null, h('h3', {}, `Celkem ★ ${celkem} z 15`), h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, '↺ Hrát znovu'));
+    if (g !== generace) return;
+    if (kolo >= KOL) {
+      obrazovka(nadpis, null, prepinac(), h('h3', {}, `Celkem ★ ${celkem} z ${KOL * 3}`),
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { celkem = 0; kolo = 0; dalsi(); } }, '↺ Hrát znovu'));
       if (celkem >= 12) oslava();
       return;
     }
     kolo += 1;
-    const f = nahodne(hlavni);
-    const skutecne = Math.round(km(PRAHA, f.geometry.coordinates));
-    const posuvnik = h('input', { type: 'range', min: 0, max: 20000, step: 100, value: 5000, 'aria-label': 'Odhad v kilometrech' });
-    const hodnota = h('strong', {}, '5 000 km');
+    let odkud = PRAHA;
+    let kam = null;
+    let otazka;
+    if (cesko) {
+      for (let pokus = 0; pokus < 300 && !kam; pokus += 1) {
+        const [a, b] = [nahodne(mestaCR), nahodne(mestaCR)];
+        if (a !== b && km(a.bod, b.bod) >= 40) [odkud, kam] = [a, b];
+      }
+      if (!kam) return bezDat(nadpis);
+      otazka = h('p', { class: 'minihra-otazka' }, 'Jak daleko je to vzdušnou čarou mezi městy ', h('strong', {}, odkud.name), ' a ', h('strong', {}, kam.name), '?');
+    } else {
+      const f = nahodne(hlavni);
+      kam = { name: f.properties.name, bod: f.geometry.coordinates };
+      otazka = h('p', { class: 'minihra-otazka' }, 'Jak daleko je to vzdušnou čarou z Prahy do města ', h('strong', {}, kam.name), ` (${info[f.properties.id].name})?`);
+    }
+    const skutecne = Math.round(km(odkud.bod, kam.bod));
+    const posuvnik = h('input', { type: 'range', min: 0, max: MAX, step: KROK, value: START, 'aria-label': 'Odhad v kilometrech' });
+    const hodnota = h('strong', {}, `${cislo.format(START)} km`);
     posuvnik.addEventListener('input', () => { hodnota.textContent = `${cislo.format(Number(posuvnik.value))} km`; });
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
+    const mapa = h('div', { class: 'odhad-mapa' });
     const tl = h('button', {
-      type: 'button', class: 'tlacitko-start', onclick: () => {
-        const chyba = Math.abs(Number(posuvnik.value) - skutecne) / skutecne;
+      type: 'button', class: 'tlacitko-start odhad-vzdalenost-tip', onclick: () => {
+        // Po tipu je to tlačítko „Další →“ – body se už znovu nepočítají (dřív se připsaly dvakrát).
+        if (posuvnik.disabled) { dalsi(); return; }
+        posuvnik.disabled = true;
+        const chyba = Math.abs(Number(posuvnik.value) - skutecne) / Math.max(skutecne, 1);
         const body = chyba < 0.1 ? 3 : chyba < 0.25 ? 2 : chyba < 0.5 ? 1 : 0;
         celkem += body;
         zvuk(body ? 'ok' : 'chyba');
         zprava.textContent = `Ve skutečnosti je to ${cislo.format(skutecne)} km. ${['Vedle 🙈', 'Docela blízko!', 'Výborně!', 'Skoro přesně! 🎯'][body]} (+${body})`;
-        tl.textContent = kolo >= 5 ? 'Výsledek' : 'Další →';
-        tl.onclick = dalsi;
+        if (cesko) mapa.replaceChildren(mapkaCeska(obrys, [odkud, kam], { sipka: true, popis: `Mapka Česka: ${odkud.name} a ${kam.name}` }));
+        tl.textContent = kolo >= KOL ? 'Výsledek' : 'Další →';
       },
     }, 'Hádám');
-    obrazovka('📐 Odhadni vzdálenost', `Kolo ${kolo} z 5 · ★ ${celkem}`,
-      h('p', { class: 'minihra-otazka' }, 'Jak daleko je to vzdušnou čarou z Prahy do města ', h('strong', {}, f.properties.name), ` (${info[f.properties.id].name})?`),
-      h('div', { class: 'rocni-ovladani' }, h('span', {}, '0'), posuvnik, h('span', {}, '20 000 km')), h('p', {}, 'Tvůj odhad: ', hodnota), tl, zprava);
+    obrazovka(nadpis, `Kolo ${kolo} z ${KOL} · ★ ${celkem}`, prepinac(), otazka,
+      cesko ? h('p', { class: 'poznamka' }, 'Pro srovnání: Česko je od západu na východ dlouhé asi 490 km.') : null,
+      h('div', { class: 'rocni-ovladani' }, h('span', {}, '0'), posuvnik, h('span', {}, `${cislo.format(MAX)} km`)), h('p', {}, 'Tvůj odhad: ', hodnota), tl, zprava, mapa);
+    okno.dataset.km = String(skutecne);
   };
   dalsi();
+  return r;
 }
 
 // ------------------------------------------------------------------ Stavitel mostů (E028)
@@ -1486,6 +1544,159 @@ export function houpacka({ zvirata, vel, vek = '8-10', maly = false }) {
   };
   dalsi();
   return { kol: KOL };
+}
+
+// ================================================================== Kterým směrem? (dávka 537, K095)
+// Světová strana z jednoho města Česka do druhého. Předškoláci a nejmladší mají jen 4 strany a mapku Česka hned – učí
+// se číst směr z mapy (sever je nahoře); starší mají 8 stran a mapka se ukáže až po odpovědi. Města jsou aspoň 40 km od
+// sebe a směr je jasný – ne na hraně mezi dvěma stranami (u 8 stran nejvýš 12° od středu strany, u 4 stran 20°).
+const STRANY = [
+  ['s', 'sever', '⬆️'], ['sv', 'severovýchod', '↗️'], ['v', 'východ', '➡️'], ['jv', 'jihovýchod', '↘️'],
+  ['j', 'jih', '⬇️'], ['jz', 'jihozápad', '↙️'], ['z', 'západ', '⬅️'], ['sz', 'severozápad', '↖️'],
+];
+// Tlačítka v mřížce 3 × 3 jako na kompasu, uprostřed střelka.
+const KOMPAS = ['sz', 's', 'sv', 'z', null, 'v', 'jz', 'j', 'jv'];
+const KLIC_SMER = 'globus-kterym-smerem';
+/** Směr z bodu a do bodu b ve stupních (0 = sever, 90 = východ) – na malém území stačí rovinná mapa. */
+export function azimut([lo1, la1], [lo2, la2]) {
+  const dx = (lo2 - lo1) * Math.cos(((la1 + la2) / 2) * RAD);
+  return (Math.atan2(dx, la2 - la1) / RAD + 360) % 360;
+}
+/** Světová strana podle azimutu (8, nebo jen 4 strany) a o kolik stupňů je směr vedle středu té strany. */
+export function stranaPodleAzimutu(az, pocet = 8) {
+  const dil = 360 / pocet;
+  const i = Math.round(az / dil) % pocet;
+  return { id: STRANY[i * (8 / pocet)][0], odStredu: Math.abs(((az - i * dil + 540) % 360) - 180) };
+}
+
+// Mapka Česka (obrys, dvě města a šipka mezi nimi) jako obrázek SVG – sever je nahoře.
+const CZ_OKRAJ = { z: 12.05, v: 18.9, s: 51.1, j: 48.5, kos: Math.cos(49.8 * RAD) };
+function mapkaCeska(obrys, mesta, { sipka = false, popis = 'Mapka Česka' } = {}) {
+  const W = 320;
+  const k = W / ((CZ_OKRAJ.v - CZ_OKRAJ.z) * CZ_OKRAJ.kos);
+  const H = Math.round((CZ_OKRAJ.s - CZ_OKRAJ.j) * k);
+  const xy = ([lo, la]) => [(lo - CZ_OKRAJ.z) * CZ_OKRAJ.kos * k, (CZ_OKRAJ.s - la) * k];
+  const f1 = (x) => x.toFixed(1);
+  const kruh = obrys?.features?.[0]?.geometry?.coordinates?.[0] || [];
+  const obrysD = kruh.filter((_, i) => i % 5 === 0).map((p, i) => `${i ? 'L' : 'M'}${xy(p).map(f1).join(',')}`).join('');
+  const body = mesta.map((m) => ({ name: m.name, xy: xy(m.bod) }));
+  let cara = '';
+  if (sipka && body.length === 2) {
+    const [[x1, y1], [x2, y2]] = body.map((b) => b.xy);
+    const d = Math.hypot(x2 - x1, y2 - y1) || 1;
+    const zkrat = Math.min(9, d / 3);
+    cara = `<line class="smer-sipka" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2 - ((x2 - x1) / d) * zkrat)}" y2="${f1(y2 - ((y2 - y1) / d) * zkrat)}" marker-end="url(#smer-hrot)"/>`;
+  }
+  const mistaHtml = body.map((b, i) => {
+    const [x, y] = b.xy;
+    const kotva = x > W * 0.72 ? 'end' : x < W * 0.28 ? 'start' : 'middle';
+    // Popisek na stranu od druhého města (ať nepřekáží šipce), u horního okraje vždy dolů.
+    const druhe = body[1 - i]?.xy;
+    const dolu = y < 22 || (druhe && druhe[1] < y && y < H - 14);
+    return `<circle class="smer-mesto m${i}" cx="${f1(x)}" cy="${f1(y)}" r="5"/>`
+      + `<text class="smer-popisek" x="${f1(x)}" y="${f1(dolu ? y + 19 : y - 9)}" text-anchor="${kotva}">${escHtml(b.name)}</text>`;
+  }).join('');
+  const el = h('div', { class: 'smer-mapka' });
+  el.innerHTML = `<svg viewBox="-8 -8 ${W + 16} ${H + 16}" role="img" aria-label="${escHtml(popis)}">`
+    + '<defs><marker id="smer-hrot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z"/></marker></defs>'
+    + `${obrysD ? `<path class="smer-obrys" d="${obrysD}Z"/>` : ''}${cara}${mistaHtml}<text class="smer-sever" x="${W}" y="10" text-anchor="end">⬆ S</text></svg>`;
+  return el;
+}
+
+export function kterymSmerem({ mesta, obrys, vek, maly = false }) {
+  const nadpis = '🧭 Kterým směrem?';
+  const lehke = maly || vek === '5-7';
+  const pocet = lehke ? 4 : 8;
+  const vsechna = (mesta?.features || []).map((f) => ({ name: f.properties.name, typ: f.properties.typ, pop: f.properties.pop || 0, bod: f.geometry.coordinates }));
+  // Nejmladší jen Praha a krajská města, 8–10 let i města nad 40 tisíc obyvatel, starší všechna.
+  const pool = lehke ? vsechna.filter((m) => m.typ !== 'mesto') : vek === '8-10' ? vsechna.filter((m) => m.typ !== 'mesto' || m.pop >= 40000) : vsechna;
+  if (pool.length < 4) return bezDat(nadpis);
+  const g = ++generace;
+  // Osm dvojic měst; každá strana nejvýš dvakrát (u 4 stran třikrát), ať se odpovědi střídají.
+  const kola = [];
+  const kolikrat = {};
+  for (let pokus = 0; kola.length < 8 && pokus < 4000; pokus += 1) {
+    const [a, b] = [nahodne(pool), nahodne(pool)];
+    if (a === b || kola.some((x) => x.a === a && x.b === b)) continue;
+    const vzd = km(a.bod, b.bod);
+    const { id, odStredu } = stranaPodleAzimutu(azimut(a.bod, b.bod), pocet);
+    if (vzd < 40 || odStredu > (pocet === 4 ? 20 : 12) || (pokus < 3000 && (kolikrat[id] || 0) >= (pocet === 4 ? 3 : 2))) continue;
+    kolikrat[id] = (kolikrat[id] || 0) + 1;
+    kola.push({ a, b, vzd, strana: id });
+  }
+  if (!kola.length) return bezDat(nadpis);
+  let nejlepsi = nactiRekord(KLIC_SMER);
+  let kolo = 0;
+  let body = 0;
+  const stavHry = h('p', { class: 'poznamka minihra-stav' });
+  const otazka = h('p', { class: 'minihra-otazka' });
+  const mapa = h('div', { class: 'smer-mapa' });
+  const kompas = h('div', { class: `smer-kompas${pocet === 4 ? ' jen4' : ''}`, role: 'group', 'aria-label': 'Světové strany' });
+  const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka(nadpis, lehke ? 'Podívej se na mapku: sever je nahoře, jih dole, západ vlevo a východ vpravo.'
+    : 'Kterým směrem pojedeš z jednoho města do druhého? Mapka se ukáže po odpovědi – sever je na ní nahoře.',
+  h('div', { class: 'smer' }, stavHry, otazka, mapa, kompas, zprava));
+  const o = okno;
+  const ukazStav = () => { stavHry.textContent = `Kolo ${kolo} z ${kola.length} · ${body} b. · rekord ${nejlepsi}`; };
+  let odpovez;
+  const kresli = (x, vybrana) => kompas.replaceChildren(...KOMPAS.map((id) => {
+    if (!id) return h('span', { class: 'smer-stred', 'aria-hidden': 'true' }, '🧭');
+    if (pocet === 4 && id.length > 1) return h('span', { class: 'smer-prazdne', 'aria-hidden': 'true' });
+    const s = STRANY.find((y) => y[0] === id);
+    const sem = !!x && x.strana === id;
+    return h('button', {
+      type: 'button', class: `smer-strana${vybrana && sem ? ' ok' : ''}${vybrana && !sem && vybrana === id ? ' spatne' : ''}`, 'data-strana': id,
+      disabled: !!vybrana || !x, onclick: () => odpovez(x, id),
+    }, h('span', { 'aria-hidden': 'true' }, s[2]), h('b', {}, s[1]));
+  }));
+  const mapka = (x, sipka) => h('div', {}, mapkaCeska(obrys, [x.a, x.b], { sipka, popis: `Mapka Česka s městy ${x.a.name} a ${x.b.name}` }),
+    h('p', { class: 'poznamka smer-legenda' }, `🔵 ${x.a.name} – odtud jedeš · 🔴 ${x.b.name} – sem dojedeš`));
+  const dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    const x = kola[kolo];
+    kolo += 1;
+    delete o.dataset.odpoved;
+    o.dataset.spravne = x.strana;
+    ukazStav();
+    const text = `Jedeš z města ${x.a.name} do města ${x.b.name}. Kterým směrem pojedeš?`;
+    otazka.replaceChildren('🚗 Z města ', h('strong', {}, x.a.name), ' do města ', h('strong', {}, x.b.name), ' – kterým směrem pojedeš? ', tlacitkoHlas(h, text));
+    mapa.replaceChildren(lehke ? mapka(x, false) : '');
+    zprava.replaceChildren();
+    kresli(x, null);
+    if (ctiNahlas()) mluv(text);
+  };
+  const konec = () => {
+    if (g !== generace) return;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; ulozRekord(KLIC_SMER, body); }
+    if (body === kola.length) oslava();
+    delete o.dataset.spravne;
+    delete o.dataset.odpoved;
+    stavHry.textContent = '';
+    otazka.textContent = `Hotovo – ${body} z ${kola.length}! ${hodnoceni(body, kola.length)}${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    mapa.replaceChildren();
+    kompas.replaceChildren();
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => kterymSmerem({ mesta, obrys, vek, maly }) }, '↺ Hrát znovu'));
+    if (ctiNahlas()) mluv(otazka.textContent);
+  };
+  odpovez = (x, id) => {
+    if (g !== generace || !x || o.dataset.odpoved) return;
+    o.dataset.odpoved = id;
+    const ok = id === x.strana;
+    if (ok) { body += 1; zvuk('ok'); } else zvuk('chyba');
+    kresli(x, id);
+    ukazStav();
+    const s = STRANY.find((y) => y[0] === x.strana);
+    const vzd = cislo.format(Math.round(x.vzd / 5) * 5);
+    const veta = `${x.b.name} leží od města ${x.a.name} na ${s[1]}`;
+    mapa.replaceChildren(mapka(x, true));
+    const posledni = kolo >= kola.length;
+    zprava.replaceChildren(h('p', {}, `${ok ? nahodne(['✅ Správně!', '✅ Výborně!', '✅ Ano!']) : '❌ Kdepak.'} ${veta} ${s[2]} – vzdušnou čarou asi ${vzd} km.`),
+      h('button', { type: 'button', class: 'tlacitko-start smer-dalsi', onclick: () => (posledni ? konec() : dalsi()) }, posledni ? 'Ukázat výsledek' : 'Další →'));
+    if (ctiNahlas()) mluv(`${ok ? 'Správně!' : 'Kdepak.'} ${veta}, vzdušnou čarou asi ${vzd} kilometrů.`);
+  };
+  dalsi();
+  return { kol: kola.length, stran: pocet };
 }
 
 const HRY_ZVIRAT = { domecky, krmeni, odMalych, zavod, houpacka };

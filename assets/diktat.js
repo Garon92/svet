@@ -1,8 +1,8 @@
 // Diktát (F074): hlas přečte název státu, města nebo řeky, dítě ho napíše a glóbus ukáže, co bylo dobře.
 // Počítají se velká písmena i háčky a čárky – u chyby se zvýrazní písmena, která chybí nebo jsou jinak.
-import { h } from './dom.js?v=1d28825a';
-import { mluv, ztlum } from './hlas.js?v=1d28825a';
-import { oslava, zvuk } from './efekty.js?v=1d28825a';
+import { h } from './dom.js?v=bb53aba5';
+import { mluv, ztlum } from './hlas.js?v=bb53aba5';
+import { oslava, zvuk } from './efekty.js?v=bb53aba5';
 
 const SADY = {
   staty: ['🌍 Státy', ['Česko', 'Slovensko', 'Německo', 'Rakousko', 'Polsko', 'Maďarsko', 'Francie', 'Itálie', 'Španělsko', 'Řecko',

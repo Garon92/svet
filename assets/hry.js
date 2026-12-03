@@ -1,10 +1,11 @@
-// Hry: pexeso (vlajky, hlavní města, anglické názvy – i ve dvou), kvarteto států proti počítači
+// Hry: pexeso (vlajky, hlavní města, anglické názvy, zvířata, rostliny, SPZ, řeky… – i ve dvou), kvarteto států, planet,
+// dinosaurů a zvířat proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=1d28825a';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=1d28825a';
-import { vzdalenost } from './mereni.js?v=1d28825a';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=1d28825a';
-import { oslava, zvuk } from './efekty.js?v=1d28825a';
+import { h } from './dom.js?v=bb53aba5';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=bb53aba5';
+import { vzdalenost } from './mereni.js?v=bb53aba5';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=bb53aba5';
+import { oslava, zvuk } from './efekty.js?v=bb53aba5';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -99,6 +100,33 @@ const VLASTNOSTI_DINO = [
   { id: 'stari', nazev: 'Stáří', ikona: '⏳', hodnota: (s) => s.ma, text: (v) => `před ${v} mil. let`, vic: 'žil dřív', popis: 'Před kolika miliony let žil – vyhrává ten starší.' },
 ];
 
+// Pexeso z vrstev mapy (dávka 537): zvíře + kde žije, rostlina, sport, gejzír a maják + stát, okres + stará SPZ,
+// hlavní město + řeka. Každá kartička je ve hře jen jednou – dvě stejné „USA“ nebo „savana“ by dvojici rozbily.
+const DRUHY_VRSTEV = {
+  zvirata: '🦁 Zvíře + kde žije', rostliny: '🌱 Rostlina + kde roste', spz: '🚗 Okres + stará SPZ', sporty: '🏅 Sport + kde vznikl',
+  reky: '🏞️ Hlavní město + řeka', gejziry: '⛲ Gejzír + stát', majaky: '⚓ Maják + stát',
+};
+const DOMOV_ZVIRAT = {
+  savana: '🌾 savana', step: '🌱 step a prérie', poust: '🏜️ poušť', prales: '🌴 deštný prales', les: '🌲 les', hory: '⛰️ hory',
+  polar: '🧊 led a sníh', more: '🌊 moře', reky: '🏞️ řeka a jezero',
+};
+const STITEK_VRSTVY = { rostliny: 'tady roste', sporty: 'tady vznikl', gejziry: 'stát', majaky: 'stát' };
+const prvniVeta = (t) => String(t || '').split(/(?<=[.!?])\s/)[0];
+// Kvarteto zvířat (dávka 537) – jen zvířata, u kterých známe velikost, hmotnost, rychlost i délku života.
+const desetinne = (v) => String(v).replace('.', ',');
+const VLASTNOSTI_ZVIRAT = [
+  { id: 'velikost', nazev: 'Velikost', ikona: '📏', hodnota: (s) => s.velikost, text: (v) => `${desetinne(v)} m`, vic: 'větší tělo',
+    popis: 'Výška, délka nebo rozpětí křídel – podle toho, jak se zvíře měří. Ty měříš asi 1,2 m.' },
+  { id: 'hmotnost', nazev: 'Hmotnost', ikona: '⚖️', hodnota: (s) => s.hmotnost,
+    text: (v) => (v >= 1000 ? `${cislo1.format(v / 1000)} t` : v < 1 ? `${Math.round(v * 1000)} g` : `${cislo1.format(v)} kg`), vic: 'větší hmotnost',
+    popis: 'Kolik váží dospělé zvíře. Ty vážíš asi 25 kg.' },
+  { id: 'rychlost', nazev: 'Rychlost', ikona: '💨', hodnota: (s) => s.rychlost, text: (v) => `${desetinne(v)} km/h`, vic: 'vyšší rychlost',
+    popis: 'Jak rychle zvíře nejvíc běží, plave nebo letí. Auto ve městě jede 50 km/h.' },
+  { id: 'zivot', nazev: 'Délka života', ikona: '⏳', hodnota: (s) => s.zivot,
+    text: (v) => `${desetinne(v)} ${!Number.isInteger(v) ? 'roku' : v === 1 ? 'rok' : v < 5 ? 'roky' : 'let'}`, vic: 'delší život',
+    popis: 'Kolik let se zvíře v přírodě obvykle dožívá.' },
+];
+
 export class Hry {
   /** @param {object} api – info(), onSkladacka(oblast), onVyhra(hra) */
   constructor(api) {
@@ -189,7 +217,8 @@ export class Hry {
     ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy', 8, 10],
     ['🧭', 'Co je dál na sever?', 'Které hlavní město je dál na sever, jih, východ nebo západ.', 'naSever', 9, 5],
     ['👥', 'Kolik lidí tam žije?', 'Odhadni posuvníkem, kolik lidí žije ve státě.', 'odhadniObyvatele', 9, 5],
-    ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost', 9, 5],
+    ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…? Nebo mezi dvěma městy Česka.', 'odhadniVzdalenost', 9, 5],
+    ['🧭', 'Kterým směrem?', 'Sever, jih, východ, nebo západ? Z jednoho města Česka do druhého.', 'kterymSmerem', 6, 5],
     ['🧳', 'Hra na cestovatele', 'Z Prahy do Tokia vlakem, lodí a letadlem – a vejdi se do rozpočtu.', 'cestovatel', 9, 15],
   ];
 
@@ -247,8 +276,8 @@ export class Hry {
       h('div', { class: 'hry-telo' },
         this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát',
           planety: '🪐 Vesmír: těleso + čím je zvláštní', dinosauri: '🦖 Dinosaurus + poznávací znamení', hrady: '🏰 Hrad + jeho fotka (internet)', obrysy: '🗺️ Obrys státu + stát',
-          kraje: '🇨🇿 Kraj + krajské město' }, n.druh, (v) => zmen('druh', v)),
-        ['planety', 'dinosauri', 'hrady', 'kraje'].includes(n.druh) ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
+          kraje: '🇨🇿 Kraj + krajské město', ...DRUHY_VRSTEV }, n.druh, (v) => zmen('druh', v)),
+        ['planety', 'dinosauri', 'hrady', 'kraje'].includes(n.druh) || DRUHY_VRSTEV[n.druh] ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké', 12: '12 – pro mistry' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
         rozehrane() ? h('div', { class: 'pexeso-rozehrane' },
@@ -291,7 +320,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=1d28825a')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=bb53aba5')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -324,6 +353,38 @@ export class Hry {
     });
   }
 
+  // Pexeso z vrstev mapy (dávka 537) – druhy v DRUHY_VRSTEV.
+  async dvojiceVrstev(druh, pocet) {
+    let polozky = [];
+    if (druh === 'zvirata') {
+      const d = await this.api.data?.('zvirata.json').catch(() => null);
+      const videna = new Set();
+      polozky = (d?.features || []).map((f) => f.properties).filter((p) => DOMOV_ZVIRAT[p.biom] && !videna.has(p.name) && videna.add(p.name))
+        .map((p) => ({ id: `z${p.zid}`, a: { text: `${p.ikona} ${p.name}` }, b: { text: DOMOV_ZVIRAT[p.biom], maly: 'tady žije' }, popis: `${p.name}: ${p.zije}.` }));
+    } else if (druh === 'spz') {
+      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=bb53aba5');
+      polozky = Object.entries(SPZ_OKRESU).map(([okres, [kody]]) => ({
+        id: `s${okres}`, a: { text: okres, maly: 'okres' }, b: { text: kody[0], maly: 'stará SPZ' },
+        popis: `Auta z okresu ${okres} měla na starých značkách písmena ${kody.join(' nebo ')}.`,
+      }));
+    } else if (druh === 'reky') {
+      const { REKY_HLAVNICH_MEST } = await import('./kvizy-vrstvy.js?v=bb53aba5');
+      polozky = REKY_HLAVNICH_MEST.map(([mesto, stat, reka, zajimavost]) => ({
+        id: `r${mesto}`, a: { text: `🏙️ ${mesto}`, maly: 'hlavní město' }, b: { text: `🏞️ ${reka}`, maly: 'řeka' },
+        popis: `${mesto} (${stat}) leží na řece ${reka}.${zajimavost ? ` ${zajimavost}` : ''}`,
+      }));
+    } else if (DRUHY_VRSTEV[druh]) {
+      const { SADY2 } = await import('./sady2.js?v=bb53aba5');
+      polozky = (SADY2[druh]?.body || []).map(([nazev, , ikona, popis, , stitek]) => {
+        const kde = String(stitek).split(' · ')[0];
+        return { id: `v${nazev}`, a: { text: `${ikona} ${nazev}` }, b: { text: kde, maly: STITEK_VRSTVY[druh] }, popis: `${nazev} (${kde}): ${prvniVeta(popis)}` };
+      });
+    }
+    // Každá kartička jen jednou (víc zvířat ze savany, víc majáků v USA…).
+    const videne = new Set();
+    return zamichej(polozky).filter((p) => !videne.has(p.a.text) && !videne.has(p.b.text) && videne.add(p.a.text).add(p.b.text)).slice(0, pocet);
+  }
+
   // Jídlo a stát, odkud pochází. Stejné jídlo z více států (ugali, arepa) jen jednou – jinak by dvojice nebyla jednoznačná.
   async dvojiceJidel(oblast, pocet) {
     const d = await this.api.jidla?.().catch(() => null);
@@ -348,6 +409,7 @@ export class Hry {
     const n = this.n.pexeso;
     const pary = obnova ? obnova.pary : n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, n.pary) : n.druh === 'hrady' ? await this.dvojiceHradu(n.pary)
       : n.druh === 'kraje' ? await this.dvojiceKraju(n.pary)
+      : DRUHY_VRSTEV[n.druh] ? await this.dvojiceVrstev(n.druh, n.pary)
       : n.druh === 'obrysy' ? await this.dvojiceObrysu(n.oblast, n.pary)
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, n.pary).map(([a, b], i) => ({
         id: `${n.druh}${i}`, a: { text: a }, b: { text: b }, popis: `${a.replace(/^\S+ /, '')} – ${b}.`,
@@ -466,10 +528,11 @@ export class Hry {
     const n = this.n.pexeso;
     const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, 12) : n.druh === 'hrady' ? await this.dvojiceHradu(12)
       : n.druh === 'kraje' ? await this.dvojiceKraju(12)
+      : DRUHY_VRSTEV[n.druh] ? await this.dvojiceVrstev(n.druh, 12)
       : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
         : this.dvojice(n.druh, n.oblast, 12);
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=1d28825a');
+    const m = await import('./rodice-nastroje.js?v=bb53aba5');
     const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
@@ -478,10 +541,10 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=1d28825a');
+    const m = await import('./rodice-nastroje.js?v=bb53aba5');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
-    this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů' }[n.balicek || 'staty'] || 'Kvarteto', karty);
+    this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů', zvirata: 'Kvarteto zvířat' }[n.balicek || 'staty'] || 'Kvarteto', karty);
     this.nastaveniKvarteta();
   }
 
@@ -493,7 +556,7 @@ export class Hry {
     this.el.replaceChildren(
       this.hlava('🎴 Kvarteto', 'Ty a počítač dostanete každý půlku karet. Kdo je na řadě, vybere vlastnost – kdo má vyšší číslo, bere obě karty. Vyhrává, kdo získá všechny karty (nebo jich má víc po 25 kolech).'),
       h('div', { class: 'hry-telo' },
-        this.volba('Karty', { staty: '🌍 Státy', planety: '🪐 Planety', dinosauri: '🦖 Dinosauři' }, n.balicek || 'staty', (v) => zmen('balicek', v)),
+        this.volba('Karty', { staty: '🌍 Státy', planety: '🪐 Planety', dinosauri: '🦖 Dinosauři', zvirata: '🦁 Zvířata světa' }, n.balicek || 'staty', (v) => zmen('balicek', v)),
         (n.balicek || 'staty') === 'staty' ? this.volba('Státy', { evropa: 'Evropa', svet: 'Celý svět' }, n.oblast, (v) => zmen('oblast', v)) : null,
         (n.balicek || 'staty') === 'staty' ? this.volba('Počet karet', { 12: '12 – krátká hra', 20: '20', 30: '30 – dlouhá hra' }, n.karet, (v) => zmen('karet', Number(v))) : null,
         this.volba('Soupeř', { hodny: '😊 Hodný počítač', chytry: '🧠 Chytrý počítač' }, n.souper, (v) => zmen('souper', v)),
@@ -514,6 +577,15 @@ export class Hry {
       const d = await this.api.data?.('dinosauri.json').catch(() => null);
       balicek = zamichej((d?.features || []).map((f) => f.properties).filter((p) => p.delka && DINO_HMOTNOST[p.n])
         .map((p) => ({ id: `d${p.did}`, s: { name: `${p.ikona || '🦕'} ${p.n}`, delka: p.delka, hmotnost: DINO_HMOTNOST[p.n], ma: p.ma } }))).slice(0, 20);
+    } else if (druh === 'zvirata') {
+      this.vl = VLASTNOSTI_ZVIRAT;
+      const [d, vel] = await Promise.all([this.api.data?.('zvirata.json').catch(() => null), import('./velikosti-zvirat.js?v=bb53aba5')]);
+      const videna = new Set();
+      balicek = zamichej((d?.features || []).map((f) => f.properties)
+        .filter((p) => !videna.has(p.name) && videna.add(p.name) && vel.VELIKOSTI[p.name] && vel.HMOTNOST[p.name] && vel.RYCHLOST[p.name] && vel.ZIVOT[p.name])
+        .map((p) => ({ id: `z${p.zid}`, s: {
+          name: `${p.ikona} ${p.name}`, velikost: vel.VELIKOSTI[p.name][1], hmotnost: vel.HMOTNOST[p.name], rychlost: vel.RYCHLOST[p.name][0], zivot: vel.ZIVOT[p.name],
+        } }))).slice(0, 20);
     } else {
       this.vl = VLASTNOSTI;
       const kont = OBLASTI[n.oblast]?.kont;
@@ -578,7 +650,7 @@ export class Hry {
         kv.bank = [];
         kv.naRade = kdo;
         zprava.replaceChildren(h('strong', { class: kdo === 'hrac' ? 'kviz-ok' : '' }, kdo === 'hrac' ? 'Bereš! ' : 'Bere počítač. '),
-          `${vitez.s.name} má ${v.vic} (${v.text(v.hodnota(vitez.s))}) než ${porazeny.s.name} (${v.text(v.hodnota(porazeny.s))}).`);
+          `${vitez.s.name} ${/^(je|žil) /.test(v.vic) ? v.vic : `má ${v.vic}`} (${v.text(v.hodnota(vitez.s))}) než ${porazeny.s.name} (${v.text(v.hodnota(porazeny.s))}).`);
       }
       kv.kolo += 1;
       const konec = !kv.hrac.length || !kv.pocitac.length || kv.kolo > 25;

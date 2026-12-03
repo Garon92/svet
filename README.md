@@ -744,6 +744,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Kterým směrem? a pexesa z mapy:** minihra Kterým směrem? (světová strana z jednoho města Česka do druhého – nejmladší mají 4 strany a mapku, starší 8 a mapku po odpovědi), Odhadni vzdálenost i mezi dvěma městy Česka; pexeso zvíře + kde žije, rostlina + kde roste, okres + stará SPZ, sport + kde vznikl, hlavní město + řeka, gejzír a maják + stát, kvarteto Zvířata světa a osmisměrka se zvířaty, vzácnými rostlinami a okresními městy.
 - **Minihry se zvířaty a státy:** Zvířata do domečků (rozřaď zvířata podle prostředí – předškolák má tři velké
   domečky, jen známá zvířata a velké obrázky), Krmení zvířat (miska s rostlinami, masem, „trochou všeho“, nebo hmyzem),
   Od nejmenšího po největší (seřaď zvířata podle váhy), Rychlejší vyhrává (tipni si vítěze závodu – zvířata běží, letí

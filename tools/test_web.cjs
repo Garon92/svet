@@ -3740,6 +3740,32 @@ const ticho = (k) => k.addInitScript(() => {
         return v;
       });
       ocekavej(sady.pexeso === 12 && sady.planeta && sady.kvartetoPlanet && sady.kvartetoDino, `nové sady pexesa a kvarteta (${JSON.stringify(sady)})`);
+      // Pexeso z vrstev mapy a kvarteto zvířat (dávka 537): žádné dvě stejné kartičky, žádné „undefined“.
+      const sady537 = await page.evaluate(async () => {
+        const hry = window.globus.hry;
+        const v = {};
+        for (const druh of ['zvirata', 'rostliny', 'spz', 'sporty', 'reky', 'gejziry', 'majaky']) {
+          const pary = await hry.dvojiceVrstev(druh, 12);
+          const texty = pary.flatMap((p) => [p.a.text, p.b.text]);
+          v[druh] = [pary.length, new Set(texty).size === texty.length, pary.every((p) => p.popis && !/undefined|null|NaN/.test(p.popis + texty.join('')))];
+        }
+        hry.n.pexeso.druh = 'spz';
+        hry.n.pexeso.pary = 6;
+        await hry.pexeso();
+        v.karet = document.querySelectorAll('#hry-obsah .pexeso-karta').length;
+        hry.n.kvarteto.balicek = 'zvirata';
+        await hry.kvarteto();
+        v.kvarteto = [hry.kv.vsechny.length, /Rychlost/.test(document.getElementById('hry-obsah').textContent),
+          hry.kv.vsechny.every((k) => k.s.velikost > 0 && k.s.hmotnost > 0 && k.s.rychlost > 0 && k.s.zivot > 0)];
+        hry.n.kvarteto.balicek = 'staty';
+        hry.n.pexeso.druh = 'vlajky';
+        hry.uklid?.();
+        return v;
+      });
+      const okPary = (x, min) => x?.[0] >= min && x[1] && x[2];
+      ocekavej(okPary(sady537.zvirata, 9) && okPary(sady537.rostliny, 12) && okPary(sady537.spz, 12) && okPary(sady537.sporty, 10) && okPary(sady537.reky, 12)
+        && okPary(sady537.gejziry, 10) && okPary(sady537.majaky, 11) && sady537.karet === 12 && sady537.kvarteto[0] === 20 && sady537.kvarteto[1] && sady537.kvarteto[2],
+        `pexeso z vrstev a kvarteto zvířat (${JSON.stringify(sady537)})`);
 
       // Nálepky do pasu za vesmír a dalekohled.
       const nalepky = await page.evaluate(() => {
@@ -4737,6 +4763,18 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(osm.nalezeno === 1 && osm.slov >= 5 && osm.bunek === 64 && osm.tema === 'reky' && osm.velka === 144 && osm.cesko === 'cesko'
         && osm.tisk.tabulek === 2 && osm.tisk.bunek === 288 && osm.tisk.reseni > 10 && osm.tisk.slov >= 5, `osmisměrka s tématy, velikostí a tiskem (${JSON.stringify(osm)})`);
+      const osm537 = await page.evaluate(() => {
+        const m = window.globus.minihry;
+        const puvodni = localStorage.getItem('globus-osmismerka');
+        const v = {};
+        for (const t of ['zvirata', 'rostliny', 'okresy']) {
+          const u = m.osmismerka({ info: window.globus.kviz.api.info(), tema: t, n: 10 });
+          v[t] = [u.length, document.getElementById('minihry').dataset.tema];
+        }
+        if (puvodni === null) localStorage.removeItem('globus-osmismerka'); else localStorage.setItem('globus-osmismerka', puvodni);
+        return v;
+      });
+      ocekavej(['zvirata', 'rostliny', 'okresy'].every((t) => osm537[t][0] >= 7 && osm537[t][1] === t), `osmisměrka: zvířata, vzácné rostliny a okresní města (${JSON.stringify(osm537)})`);
 
       const balonky = await page.evaluate(() => {
         const m = window.globus.minihry;
@@ -4759,9 +4797,12 @@ const ticho = (k) => k.addInitScript(() => {
         p.value = String(Math.round(((Math.log10(s.obyvatel) - 4) / 5.18) * 1000));
         p.dispatchEvent(new Event('input'));
         okno.querySelector('.odhad-tipnout').click();
-        return okno.querySelector('.kviz-zprava')?.textContent || '';
+        const zprava = okno.querySelector('.kviz-zprava')?.textContent || '';
+        // „Další →“ už body nepřičte znovu (dřív se počítaly dvakrát).
+        okno.querySelector('.odhad-tipnout').click();
+        return `${zprava} | ${okno.querySelector('.dialog-hlava p')?.textContent || ''}`;
       });
-      ocekavej(/\(\+3\)/.test(odhadLidi), `kolik lidí tam žije? (${odhadLidi})`);
+      ocekavej(/\(\+3\)/.test(odhadLidi) && /Kolo 2 z 5 · ★ 3$/.test(odhadLidi), `kolik lidí tam žije? (${odhadLidi})`);
 
       const serad = await page.evaluate(() => {
         const m = window.globus.minihry;
@@ -4839,11 +4880,63 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(plne(hry536.maly, 6) && hry536.maly[1] === 3 && plne(hry536.odMalych, 5) && plne(hry536.osa, 5) && plne(hry536.zavod, 6) && plne(hry536.houpacka, 6) && hry536.houpacka[2],
         `předškolák, řazení, závod a houpačka (${JSON.stringify([hry536.maly, hry536.odMalych, hry536.osa, hry536.zavod, hry536.houpacka])})`);
 
+      // Kterým směrem? (dávka 537): velký hráč má 8 stran a mapku až po odpovědi, předškolák 4 strany a mapku hned.
+      const smer = await page.evaluate(async () => {
+        document.body.classList.add('p-bezAnimaci');
+        const puvodniVek = localStorage.getItem('globus-vek');
+        localStorage.setItem('globus-vek', '8-10');
+        const o = () => document.getElementById('minihry');
+        const hraj = async () => {
+          await window.globus.akce.kterymSmerem();
+          const v = { stran: o().querySelectorAll('.smer-strana').length, predem: !!o().querySelector('.smer-mapka svg'), kol: 0, sipek: 0 };
+          while (o().dataset.spravne && v.kol < 12) {
+            o().querySelector(`.smer-strana[data-strana="${o().dataset.spravne}"]`).click();
+            if (o().querySelector('.smer-mapka svg .smer-sipka') && o().querySelector('.smer-strana.ok')) v.sipek += 1;
+            o().querySelector('.smer-dalsi').click();
+            v.kol += 1;
+          }
+          v.konec = o().querySelector('.minihra-otazka')?.textContent.slice(0, 18) || '';
+          return v;
+        };
+        const v = { velky: await hraj() };
+        document.body.classList.add('predskolak');
+        v.maly = await hraj();
+        document.body.classList.remove('predskolak');
+        if (puvodniVek === null) localStorage.removeItem('globus-vek'); else localStorage.setItem('globus-vek', puvodniVek);
+        o().close();
+        document.body.classList.remove('p-bezAnimaci');
+        return v;
+      });
+      ocekavej(smer.velky.stran === 8 && !smer.velky.predem && smer.velky.kol === 8 && smer.velky.sipek === 8 && /Hotovo – 8 z 8/.test(smer.velky.konec)
+        && smer.maly.stran === 4 && smer.maly.predem && smer.maly.kol === 8 && /Hotovo – 8 z 8/.test(smer.maly.konec), `kterým směrem? (${JSON.stringify(smer)})`);
+
       await objevuj11('Odhadni vzdálenost');
       await page.waitForSelector('dialog#minihry[open] input[type=range]', { timeout: 30_000 });
       const odhad = await page.evaluate(() => { [...document.querySelectorAll('#minihry button')].find((b) => /Hádám/.test(b.textContent)).click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
       ocekavej(/Ve skutečnosti je to/.test(odhad), `odhadni vzdálenost (${odhad.slice(0, 50)})`);
-      await page.evaluate(() => document.getElementById('minihry').close());
+      // „Další →“ už body nepřičte znovu; režim Česko: mezi dvěma městy, posuvník do 500 km, po tipu mapka.
+      const odhadCesko = await page.evaluate(async () => {
+        const o = document.getElementById('minihry');
+        const puvodni = localStorage.getItem('globus-odhad-vzdalenosti');
+        const prvni = Number((o.querySelector('.kviz-zprava').textContent.match(/\(\+(\d)\)/) || [])[1]);
+        o.querySelector('.odhad-vzdalenost-tip').click();
+        const v = { hvezdy: [prvni, o.querySelector('.dialog-hlava p')?.textContent || ''] };
+        o.querySelector('.odhad-rezim [data-rezim="cesko"]').click();
+        for (let i = 0; i < 100 && !/mezi městy/.test(o.querySelector('.minihra-otazka')?.textContent || ''); i += 1) await new Promise((r) => setTimeout(r, 100));
+        const p = o.querySelector('input[type=range]');
+        Object.assign(v, { otazka: o.querySelector('.minihra-otazka')?.textContent || '', max: p?.max, km: Number(o.dataset.km) });
+        p.value = String(Math.round(v.km / 5) * 5);
+        p.dispatchEvent(new Event('input'));
+        o.querySelector('.odhad-vzdalenost-tip').click();
+        v.zprava = o.querySelector('.kviz-zprava').textContent;
+        v.mapka = !!o.querySelector('.smer-mapka svg path.smer-obrys');
+        v.ulozeno = localStorage.getItem('globus-odhad-vzdalenosti');
+        if (puvodni === null) localStorage.removeItem('globus-odhad-vzdalenosti'); else localStorage.setItem('globus-odhad-vzdalenosti', puvodni);
+        o.close();
+        return v;
+      });
+      ocekavej(new RegExp(`Kolo 2 z 5 · ★ ${odhadCesko.hvezdy[0]}$`).test(odhadCesko.hvezdy[1]) && /mezi městy/.test(odhadCesko.otazka) && odhadCesko.max === '500'
+        && odhadCesko.km >= 40 && /\(\+3\)/.test(odhadCesko.zprava) && odhadCesko.mapka && odhadCesko.ulozeno === 'cesko', `odhadni vzdálenost i v Česku (${JSON.stringify(odhadCesko)})`);
 
       // Kvízy: zvuky zvířat a města podle fotky; odpočet a klávesy 1–4.
       for (const tema of ['zvuky', 'mestaFoto', 'cz_mestaFoto', 'stavbyFoto']) {
@@ -5245,8 +5338,13 @@ const ticho = (k) => k.addInitScript(() => {
       };
       const otevriRodice14 = async () => {
         await otevriPas14();
-        await page.evaluate(() => [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent))?.click());
-        await cekejNa(page, 'Pro rodiče: cíle na týden', () => document.querySelector('#pas .cil-radek'), null, 15_000);
+        // Tlačítko „Pro rodiče“ se v pasu může vykreslit až chvíli po otevření – klepne se, až tam je.
+        await cekejNa(page, 'Pro rodiče: cíle na týden', () => {
+          if (document.querySelector('#pas .cil-radek')) return true;
+          const t = [...document.querySelectorAll('#pas button')].find((b) => /Pro rodiče/.test(b.textContent));
+          if (t && !t.dataset.klepnuto) { t.dataset.klepnuto = '1'; t.click(); }
+          return false;
+        }, null, 25_000);
       };
       await modul14('rodice-zaklad.js');
       const vyberPred = await page.evaluate(() => {
