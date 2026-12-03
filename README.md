@@ -722,6 +722,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Hranice a ostrovy:** rychlé kvízy **Kterou řekou vede hranice?** (Odra, Rýn, Dunaj, Rio Grande, Niagara, Zambezi,
   Mekong, Olše, Dyje…) a **Ostrovní státy** (který ze čtyř států leží celý na ostrovech); o Česku **Okresy a kraje**
   (do kterého kraje patří okres, s písmenem kraje na značkách aut).
+- **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
+  a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
 
 ## Mapy ke stažení
 

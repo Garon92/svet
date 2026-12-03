@@ -7478,6 +7478,25 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(kvizZVrstvy.tlacitko && /Města na vodě/.test(kvizZVrstvy.nazev) && kvizZVrstvy.mapa && kvizZVrstvy.zavreno && kvizZVrstvy.karta,
         `kvíz z karty vrstvy a „Ukázat na mapě“ (${JSON.stringify(kvizZVrstvy)})`);
+      // Zvířata tady (K014): karta Austrálie ukáže klokana a koalu, klepnutí otevře kartu zvířete; Česko má mezi zvířaty rysa.
+      const zvirataTady = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const stitky = async () => {
+          for (let t = 0; t < 80 && !document.querySelector('#info:not([hidden]) .karta-zvirata:not([hidden]) .stitek'); t += 1) await cekej(100);
+          return [...document.querySelectorAll('#info:not([hidden]) .karta-zvirata .stitek')].map((b) => b.textContent);
+        };
+        window.globus.ukazStat('AUS');
+        const aus = await stitky();
+        [...document.querySelectorAll('#info .karta-zvirata .stitek')].find((b) => /Klokan/.test(b.textContent))?.click();
+        for (let t = 0; t < 50 && !/Klokan rudý/.test(document.querySelector('#info:not([hidden]) .info-hlava')?.textContent || ''); t += 1) await cekej(100);
+        const karta = /Klokan rudý/.test(document.querySelector('#info:not([hidden]) .info-hlava')?.textContent || '');
+        window.globus.ukazStat('CZE');
+        const cze = await stitky();
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        return { aus, karta, cze };
+      });
+      ocekavej(zvirataTady.aus.some((x) => /Klokan/.test(x)) && zvirataTady.aus.some((x) => /Koala/.test(x)) && zvirataTady.karta
+        && zvirataTady.cze.some((x) => /Rys/.test(x)) && !zvirataTady.cze.some((x) => /Klokan/.test(x)), `zvířata tady v kartě státu (${JSON.stringify(zvirataTady)})`);
       // Rychlé kvízy podle věku (D067): 8–10 let čtyři možnosti, 5–7 let tři, předškoláci dvě – správná vždy zůstane.
       const proVek = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

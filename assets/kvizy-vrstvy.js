@@ -119,6 +119,46 @@ export function otazkyVelikostZvirat(zvirataFc, velikosti, n = 10) {
   return otazky;
 }
 
+// Které zvíře žije v tomhle státě? (K085) – podle míst výskytu z vrstvy Zvířata světa. Rušivá zvířata žijí jen na jiném
+// světadíle (obě Ameriky jako jeden, Rusko na dvou) a jen tam – liška, vlk, mýval, velbloud nebo pštros mezi ně nepatří,
+// protože žijí (nebo zdivočeli) i jinde.
+const ZVIRATA_JEDNOHO_SVETADILU = new Set([
+  'Gorila', 'Hroch obojživelný', 'Hyena skvrnitá', 'Krokodýl nilský', 'Lemur kata', 'Mandril', 'Nosorožec tuponosý', 'Okapi', 'Pakůň žíhaný',
+  'Slon africký', 'Surikata', 'Zebra', 'Žirafa', 'Šimpanz učenlivý',
+  'Aligátor severoamerický', 'Anakonda velká', 'Ara arakanga', 'Bizon americký', 'Jaguár americký', 'Kapybara', 'Kondor andský',
+  'Lenochod tříprstý', 'Orel bělohlavý', 'Pásovec devítipásý', 'Puma americká', 'Tapír jihoamerický', 'Tukan obrovský', 'Želva sloní',
+  'Panda velká', 'Panda červená', 'Kobra královská', 'Orangutan', 'Varan komodský', 'Jak divoký', 'Irbis horský', 'Slon indický',
+  'Klokan rudý', 'Koala medvídkovitý', 'Kivi', 'Ptakopysk podivný', 'Ďábel medvědovitý', 'Zubr evropský', 'Svišť horský',
+]);
+const oblastiStatu = (id, info) => (id === 'RUS' ? ['evropa', 'asie'] : [/amerika/.test(info[id]?.kont) ? 'amerika' : info[id]?.kont]);
+export function otazkyZvireStatu(zvirataFc, info, statyFc, n = 10) {
+  const zvirata = new Map(); // jméno → { p, body: [[stát, bod]], oblasti }
+  for (const f of zvirataFc?.features || []) {
+    const id = uzemiBodu(f.geometry.coordinates, statyFc)?.properties?.id;
+    if (!info[id]?.stat) continue;
+    const z = zvirata.get(f.properties.name) || { p: f.properties, body: [], oblasti: new Set() };
+    z.body.push([id, f.geometry.coordinates]);
+    for (const o of oblastiStatu(id, info)) z.oblasti.add(o);
+    zvirata.set(f.properties.name, z);
+  }
+  const vse = [...zvirata.values()];
+  const jmeno = (z) => `${z.p.ikona} ${z.p.name}`;
+  const otazky = [];
+  const staty = new Set();
+  for (const z of zamichej(vse)) {
+    if (otazky.length >= n) break;
+    const [id, bod] = zamichej(z.body).find(([s]) => !staty.has(s)) || [];
+    if (!id) continue;
+    const ob = oblastiStatu(id, info);
+    const rusive = zamichej(vse.filter((x) => ZVIRATA_JEDNOHO_SVETADILU.has(x.p.name) && !ob.some((o) => x.oblasti.has(o)))).slice(0, 3);
+    if (rusive.length < 3) continue;
+    staty.add(id);
+    otazky.push({ q: `🐾 Které z těchto zvířat žije v zemi ${info[id].name}?`, a: jmeno(z), moznosti: zamichej([jmeno(z), ...rusive.map(jmeno)]),
+      vysvetleni: z.p.zije ? `${z.p.name}: ${z.p.zije}.` : `${z.p.name} žije i v zemi ${info[id].name}.`, bod });
+  }
+  return otazky;
+}
+
 // ------------------------------------------------------------------ rostliny a vrstvy Česka (místo z podtitulku)
 // Kmen místa (Brno → brn, Olomouc → olomo): když je v názvu, otázka by odpověď prozradila („Brněnský drak“).
 const prozradi = (nazev, odpoved) => bez(nazev).includes(bez(odpoved).slice(0, Math.max(3, String(odpoved).length - 2)));

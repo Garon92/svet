@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=edf979a7';
-import { KAMERY, SLUZBA } from './sluzba.js?v=edf979a7';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=edf979a7';
+import { h } from './dom.js?v=99b0e5c7';
+import { KAMERY, SLUZBA } from './sluzba.js?v=99b0e5c7';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=99b0e5c7';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -324,6 +324,7 @@ export const OBJEVUJ = [
       ['🏜️', 'Kvíz: pouště a pralesy', 'Kde leží Sahara, Gobi a Atacama? A kde roste největší prales?', 'rychly_pouste'],
       ['📜', 'Kvíz: krátká historie – který stát?', 'Přečti si tři věty z dějin a hádej, o kterém státě jsou.', 'rychly_historieStatu'],
       ['📅', 'Kvíz: od kdy je stát samostatný?', 'Česko 1993, Slovensko 1993, Indie 1947 – víš, kdy vznikly státy?', 'rychly_vznikStatu'],
+      ['🌍', 'Kvíz: které zvíře žije v tomhle státě?', 'Klokan, nebo panda? Které ze čtyř zvířat žije v Austrálii, v Česku nebo v Brazílii?', 'rychly_zvireStatu'],
       ['🐾', 'Kvíz: kde zvíře žije?', 'V savaně, v pralese, nebo v moři? Prostředí zvířat ze Zvířat světa.', 'rychly_prostrediZvirat'],
       ['🍽️', 'Kvíz: co jí zvíře?', 'Bambus, maso, nebo krill? Víš, co jí panda, lev nebo keporkak?', 'rychly_potravaZvirat'],
       ['📏', 'Kvíz: které zvíře je větší?', 'Žirafa, nebo slon? Kosatka, nebo žralok? Porovnej velikosti.', 'rychly_velikostZvirat'],
