@@ -2877,6 +2877,8 @@ const ticho = (k) => k.addInitScript(() => {
         out.push(...[...d.querySelectorAll('*')].filter((e) => {
           const cs = getComputedStyle(e);
           if (['auto', 'scroll', 'hidden'].includes(cs.overflowX)) return false;
+          // Stránky pasu-knížky (B055) leží záměrně vedle sebe ve vodorovně rolovaném pruhu – mimo obrazovku nejsou chybou.
+          if (e.closest('.pas-knizka')) return false;
           const r = e.getBoundingClientRect();
           return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
         }).slice(0, 2).map((e) => `${a}: ${e.tagName}.${String(e.className).slice(0, 30)}`));
@@ -3422,6 +3424,8 @@ const ticho = (k) => k.addInitScript(() => {
       page2.on('pageerror', (e) => chyby.push(`chyba skriptu (2. okno): ${e.message}`));
       await page2.goto(`${ADRESA}/?spojeni=kanal&pripojit=${kod.trim()}#pohled=2.5/48/15`, OTEVRI);
       await cekejNaGlobus(page2);
+      // Odkaz se zpracuje až po načtení mapy – na pomalém stroji (CI) to chvíli trvá.
+      await page2.waitForFunction(() => window.globus.dvaIpady?.spojeni?.otevreno, null, { timeout: 90_000 });
       const odpovez = (p, dobre) => p.evaluate((ok) => {
         const d = window.globus.dvaIpady;
         const o = d.otazky[d.index];
