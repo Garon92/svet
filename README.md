@@ -744,6 +744,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Rostliny – prostředí a květ:** Rostliny světa mají barevný kroužek ikony podle prostředí (jako zvířata, navíc pole
+  a sady), řádek Prostředí v kartě a filtr pod přepínačem vrstvy; přibylo 16 rostlin (kakaovník, kávovník, čajovník,
+  rýže, pšenice, divoká jabloň, láčkovka rádža, argánie, mangrovy, posidonie, vrba polární, opuncie, Old Tjikko,
+  píchoš Woodův, živé kameny, papyrus). Vzácné rostliny Česka mají v kartě měsíce květu a filtr **Co kvete teď?**,
+  přibylo 12 rostlin (celkem 30), rychlý kvíz *Kdy kvete?* a odznak **Botanik** za prohlédnutí všech 30.
 - **Váha, věk, rychlost a ohrožení zvířat:** karta zvířete řekne, kolik váží (a kolik dětí by vážilo stejně), kolik let
   se v přírodě dožívá, jak rychle běží, letí nebo plave (proti autu ve městě, kolu nebo tobě) a stav ohrožení podle
   Červeného seznamu IUCN s barevným štítkem (z Wikidat skriptem `tools/build_zvirata_iucn.py`, který zároveň porovná

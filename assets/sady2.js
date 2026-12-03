@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=7132f0a8';
-import { ROZHLEDNY } from './rozhledny-data.js?v=7132f0a8';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=e9a46f57';
+import { ROZHLEDNY } from './rozhledny-data.js?v=e9a46f57';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -560,6 +560,18 @@ export const SADY2 = {
   // ---- G048: rostliny světa – kde rostou nebo odkud pocházejí (baobab, sekvoje, raflézie…)
   rostliny: {
     nazev: 'Rostliny světa', ikona: '🌱', barva: '#8ce99a', nadtitul: 'Rostlina světa',
+    // Prostředí, kde rostlina roste (K020) – barva kroužku ikony, řádek v kartě a filtr pod přepínačem vrstvy
+    // (barvy jako u zvířat, navíc „pole“ – rostliny, které pěstují lidé).
+    prostredi: {
+      Baobab: 'savana', 'Sekvojovec obrovský': 'les', 'Sekvoje vždyzelená': 'les', Saguaro: 'poust', Bambus: 'les', Kukuřice: 'pole',
+      Brambory: 'pole', Ananas: 'pole', 'Kokosová palma': 'more', Datlovník: 'poust', Kaučukovník: 'prales', 'Viktorie královská': 'reky',
+      Raflézie: 'prales', Welwitschie: 'poust', 'Dračinec ze Sokotry': 'savana', 'Cedr libanonský': 'hory', 'Javor cukrový': 'les',
+      'Blahovičník (eukalyptus)': 'les', Lotos: 'reky', Tulipán: 'pole', Bavlník: 'pole', Sója: 'pole', Pepř: 'pole', Skořice: 'pole',
+      Mangovník: 'pole', Mucholapka: 'reky', Jinan: 'les', 'Borovice dlouhověká': 'hory', Lípa: 'les', 'Protěž alpská': 'hory',
+      Slunečnice: 'pole', Sakura: 'pole', 'Cukrová třtina': 'pole', Kakaovník: 'prales', Kávovník: 'hory', Čajovník: 'pole', Rýže: 'pole',
+      Pšenice: 'pole', 'Divoká jabloň': 'hory', 'Láčkovka rádža': 'hory', Argánie: 'savana', Mangrovy: 'more', Posidonie: 'more',
+      'Vrba polární': 'polar', Opuncie: 'poust', 'Smrk Old Tjikko': 'hory', 'Píchoš Woodův': 'les', 'Živé kameny': 'poust', Papyrus: 'reky',
+    },
     body: [
       ['Baobab', [44.42, -20.25], '🌳', 'Baobab má tlustý kmen, ve kterém si ukládá vodu na období sucha. Na Madagaskaru roste šest druhů baobabů, které jinde na světě nejsou – u města Morondava stojí slavná Alej baobabů.', 'Baobab', 'Madagaskar · baobab'],
       ['Sekvojovec obrovský', [-118.75, 36.58], '🌲', 'Nejmohutnější strom na Zemi. Sekvojovec Generál Sherman v Kalifornii je vysoký skoro 84 metrů a jeho kmen má dole obvod přes 30 metrů.', 'Sekvojovec obrovský', 'USA · sekvojovec'],
@@ -594,11 +606,39 @@ export const SADY2 = {
       ['Slunečnice', [33.0, 48.5], '🌻', 'Mladá slunečnice otáčí hlavu za sluncem, rozkvetlá už se dívá jen na východ. Ze semínek je olej – nejvíc slunečnic sklidí Ukrajina a Rusko.', 'Slunečnice roční', 'Ukrajina · slunečnice'],
       ['Sakura', [139.7, 35.7], '🌸', 'Když na jaře rozkvetou sakury (japonské třešně), lidé v Japonsku chodí na pikniky pod rozkvetlé stromy. Říká se tomu hanami.', 'Hanami', 'Japonsko · sakura'],
       ['Cukrová třtina', [-48.0, -21.0], '🎋', 'Z cukrové třtiny je většina cukru na světě. Třtina je obří tráva vysoká až 6 metrů – nejvíc jí vypěstuje Brazílie.', 'Cukrová třtina', 'Brazílie · cukrová třtina'],
+      // K023: dalších 16 rostlin (texty podle článků na české Wikipedii)
+      ['Kakaovník', [-5.55, 6.85], '🍫', 'Z bobů kakaovníku se dělá čokoláda. Jeho plody rostou přímo na kmeni. Kakaovník pochází z pralesů Jižní Ameriky, ale nejvíc kakaa dnes vypěstuje Pobřeží slonoviny v Africe.', 'Kakaovník pravý', 'Pobřeží slonoviny · kakaovník'],
+      ['Kávovník', [36.25, 7.3], '☕', 'Káva pochází z hor v Etiopii. Podle pověsti si tu pastevec všiml, že jeho kozy po červených plodech kávovníku skotačí a nemůžou usnout. Nejvíc kávy dnes vypěstuje Brazílie.', 'Kávovník arabský', 'Etiopie · kávovník'],
+      ['Čajovník', [100.8, 22.0], '🍵', 'Zelený, černý i bílý čaj se dělá z listů jediné rostliny – čajovníku. Pochází z jižní Číny, kde se čaj pije už tisíce let. Na plantážích se z keřů trhají jen ty nejmladší lístky.', 'Čajovník čínský', 'Čína · čajovník'],
+      ['Rýže', [112.9, 28.2], '🍚', 'Rýže roste na polích zaplavených vodou. Pochází z jihovýchodní Asie a pro víc než polovinu lidí na světě je hlavním jídlem. Nejvíc rýže sklidí Čína a Indie.', 'Rýže setá', 'Čína · rýže'],
+      ['Pšenice', [39.8, 37.7], '🌾', 'Z pšenice je mouka na chleba, rohlíky i těstoviny. Lidé ji začali pěstovat asi před 10 000 lety na Blízkém východě – i tady v horách na jihovýchodě Turecka. Dnes se pěstuje skoro po celém světě.', 'Pšenice setá', 'Turecko · pšenice'],
+      ['Divoká jabloň', [77.1, 43.15], '🍎', 'V horách Ťan-šan kolem kazašského města Almaty rostou divoké jabloně Sieversovy – předkové všech jablek, která jíme. V kazaštině znamená slovo alma jablko.', 'Jabloň Sieversova', 'Kazachstán · jabloň'],
+      ['Láčkovka rádža', [116.55, 6.08], '🏺', 'Masožravá rostlina s listy proměněnými v džbánky – láčky. Hmyz do nich sklouzne a utopí se. Láčkovka rádža roste jen na horách Kinabalu a Tambuyukon na Borneu a má jedny z největších láček na světě, dlouhé až 35 centimetrů. Malí savci z nich lížou sladký nektar a na oplátku do nich kálí – pro rostlinu je to hnojivo.', 'Láčkovka rádža', 'Malajsie · láčkovka'],
+      ['Argánie', [-9.2, 30.5], '🐐', 'Trnitý strom z jihozápadního Maroka. Kozy po argániích šplhají až do koruny, aby se dostaly k listům a plodům. Z jader plodů se lisuje vzácný arganový olej a stromy se dožívají i 200 let.', 'Argánie trnitá', 'Maroko · argánie'],
+      ['Mangrovy', [89.2, 21.95], '🌳', 'Mangrovníky rostou ve slané vodě u pobřeží teplých moří a stojí na kořenech jako na chůdách. Největší mangrovový les světa Sundarbans v Bangladéši a Indii je domovem tygrů, kteří výborně plavou.', 'Mangrovy', 'Bangladéš · mangrovy'],
+      ['Posidonie', [1.45, 38.65], '🌊', 'Posidonie není řasa, ale opravdová kvetoucí rostlina, která roste pod mořem. Na dně Středozemního moře tvoří podmořské louky – úkryt pro ryby, mořské koníky i sépie. Jméno má podle řeckého boha moří Poseidóna.', 'Posidonie mořská', 'Španělsko · posidonie'],
+      ['Vrba polární', [15.65, 78.2], '🌱', 'Nejseverněji rostoucí dřevina je zároveň jedna z nejmenších – vrba polární je vysoká jen 3 až 5 centimetrů a plazí se po zemi. Roste v arktické tundře, třeba na Špicberkách, kde ji spásají sobi.', 'Vrba polární', 'Norsko · vrba polární'],
+      ['Opuncie', [-99.13, 19.43], '🌵', 'Kaktus s plochými články jako placky. Opuncie je na státním znaku i na vlajce Mexika – sedí na ní orel, který v zobáku drží hada. V Mexiku se jedí její plody i mladé články.', 'Opuncie', 'Mexiko · opuncie'],
+      ['Smrk Old Tjikko', [12.6667, 61.5833], '🌲', 'Smrk na švédské hoře Fulufjället je vysoký necelých 5 metrů, ale jeho kořeny jsou staré asi 9 550 let. Kmen žije jen pár set let a z kořenů pak vyroste nový – proto se mu říká jeden z nejstarších stromů světa.', 'Old Tjikko', 'Švédsko · smrk'],
+      ['Píchoš Woodův', [31.72, -28.83], '🌴', 'V roce 1895 našel botanik v jihoafrickém lese Ngoye jediný strom tohoto cykasu. Byl to samec – samici nikdo nikdy nenašel, a tak se mu říká nejosamělejší rostlina na světě. Všechny pravé píchoše Woodovy jsou odnože toho jednoho stromu.', 'Píchoš Woodův', 'Jihoafrická republika · píchoš'],
+      ['Živé kameny', [17.9, -29.6], '🪨', 'Lithopsy z pouští jižní Afriky vypadají jako oblázky – tak se schovávají před zvířaty, která by je chtěla sníst. Mají jen dva tlusté listy plné vody a mezi nimi vykvete žlutý nebo bílý květ.', 'Lithops', 'Jihoafrická republika · živé kameny'],
+      ['Papyrus', [31.25, 30.6], '📜', 'Ze stonků šáchoru papírodárného dělali staří Egypťané papyrus – tenké proužky slisovali do listů, na které psali. Šáchor roste v bažinách, je vysoký až 5 metrů a na konci stonku má chomáček tenkých listů jako deštník.', 'Šáchor papírodárný', 'Egypt · papyrus'],
     ],
   },
   // ---- H023: vzácné a chráněné rostliny Česka – kde rostou (koniklec, kandík, rosnatka…); v přírodě se netrhají
   rostlinyCesko: {
     nazev: 'Vzácné rostliny Česka', ikona: '🌷', barva: '#f783ac', nadtitul: 'Vzácná rostlina Česka',
+    // Kdy kvetou (K021): [od měsíce, do měsíce] podle české Wikipedie – řádek v kartě, filtr „Co kvete teď?“ a kvíz
+    // Kdy kvete?; kapradina nekvete (null).
+    kvete: {
+      'Koniklec velkokvětý': [3, 4], 'Hlaváček jarní': [4, 5], 'Střevíčník pantoflíček': [5, 6], 'Kandík psí zub': [3, 4],
+      'Zvonek český': [7, 8], 'Jeřáb sudetský': [6, 7], 'Hořec tolitovitý': [7, 10], 'Prha arnika': [6, 8], 'Rosnatka okrouhlolistá': [7, 8],
+      'Leknín bílý': [6, 8], 'Kotvice plovoucí': [6, 8], 'Sněženka podsněžník': [2, 3], 'Lilie zlatohlavá': [6, 8], 'Tis červený': [3, 4],
+      'Tařice skalní': [4, 5], 'Mečík střechovitý': [6, 7], 'Jelení jazyk celolistý': null, 'Rojovník bahenní': [5, 6],
+      'Ostružiník moruška': [6, 7], 'Všivec krkonošský': [7, 8], 'Rožec kuřičkolistý': [4, 8], 'Tořič čmelákovitý': [5, 6],
+      'Kosatec nízký': [4, 5], 'Kosatec sibiřský': [5, 6], 'Hořec jarní': [4, 5], 'Hořec tečkovaný': [7, 9], 'Větrnice narcisokvětá': [5, 7],
+      'Tučnice obecná': [5, 6], 'Bříza zakrslá': [4, 5], 'Bledule jarní': [2, 4],
+    },
     body: [
       ['Koniklec velkokvětý', [16.6497, 48.8694], '🌷', 'Velké fialové chlupaté květy kvetou už v březnu na teplých stráních. V Česku roste jen na Moravě – nejvíc na Pálavě a v Podyjí. Je silně ohrožený a přísně chráněný.', 'Koniklec velkokvětý', 'Pálava · koniklec'],
       ['Hlaváček jarní', [16.6411, 48.9513], '🌼', 'Zářivě žluté květy svítí na jaře jako malá sluníčka. Roste na výslunných stráních – na jižní Moravě třeba v Pouzdřanské stepi, v Čechách od Českého středohoří po Polabí. Je jedovatý.', 'Hlaváček jarní', 'Pouzdřanská step · hlaváček'],
@@ -618,6 +658,19 @@ export const SADY2 = {
       ['Mečík střechovitý', [18.25, 49.45], '💐', 'Růžovofialové květy v klasu vypadají jako malý mečík ze zahrady. Roste na vlhkých loukách – nejvíc na Moravě v Bílých Karpatech, Beskydech a Jeseníkách. Je silně ohrožený.', 'Mečík střechovitý', 'Beskydy · mečík'],
       ['Jelení jazyk celolistý', [16.7298, 49.3732], '🌿', 'Kapradina s celými lesklými listy jako dlouhý jazyk. V Česku roste jen v Moravském krasu, v Hranické propasti a v moravských Karpatech – a taky ve starých opuštěných studnách v Brně.', 'Jelení jazyk celolistý', 'Moravský kras · jelení jazyk'],
       ['Rojovník bahenní', [14.8089, 48.8572], '🍃', 'Stálezelený keř z rašelinišť s bílými květy. Celý silně voní a je jedovatý. Největší populace v Česku roste na Třeboňsku, další na vlhkých skalách v Českém Švýcarsku.', 'Rojovník bahenní', 'Červené blato · rojovník'],
+      // K145: dalších 12 vzácných rostlin (místa a údaje podle článků na české Wikipedii)
+      ['Ostružiník moruška', [15.5394, 50.7639], '🍓', 'Severská bylina s jediným bílým květem. Její plod vypadá jako oranžová malina. Doma je v tundře daleko na severu – v Česku roste jen na několika rašeliništích na hřebenech Krkonoš, nejvíc na Pančavské louce. Zůstala tu z doby ledové a je kriticky ohrožená.', 'Ostružiník moruška', 'Krkonoše · moruška'],
+      ['Všivec krkonošský', [15.708, 50.736], '🌸', 'Drobná růžovofialová bylina z horských rašelinišť a pramenišť, třeba z Úpského rašeliniště. Všivec krkonošský pravý roste jen v českých a polských Krkonoších – nikde jinde na světě; jeho příbuzní rostou až v arktické tundře. Část potravy si bere z kořenů sousedních rostlin. Je ohrožený.', 'Všivec krkonošský', 'Krkonoše · všivec'],
+      ['Rožec kuřičkolistý', [12.6842, 50.0779], '⭐', 'Nízká bílá kytička, která na celém světě roste jen ve Slavkovském lese u Mariánských Lázní – na hadcových skalách a loukách na ploše asi 15 km². Je to český endemit a kvůli němu tu vyhlásili chráněné území Medvědí rozhledy.', 'Rožec kuřičkolistý', 'Slavkovský les · rožec'],
+      ['Tořič čmelákovitý', [17.41, 48.86], '🐝', 'Orchidej, jejíž květ vypadá jako chlupatý čmelák. Tořiče tak lákají samečky včel – ti si myslí, že na květu sedí samička, a přitom květ opylí. V Česku roste jen na jižní Moravě, hlavně v Bílých Karpatech. Je kriticky ohrožený.', 'Tořič čmelákovitý', 'Bílé Karpaty · tořič'],
+      ['Kosatec nízký', [16.7558, 49.1926], '💜', 'Malý kosatec, který vyroste sotva do výšky dlaně, s velkými modrofialovými, vzácně i žlutými květy. V přírodě roste jen na stepích jižní Moravy – nejvíc na Pavlovských kopcích a na Velatické slepencové stráni u Brna, kde kvete spolu s koniklecem. Je silně ohrožený.', 'Kosatec nízký', 'Velatice u Brna · kosatec'],
+      ['Kosatec sibiřský', [13.5333, 49.4686], '💙', 'Štíhlý kosatec s modrofialovými květy roste na vlhkých loukách, které na jaře zaplavuje voda. Takových luk ubývá, a proto je u nás silně ohrožený. Kvete třeba v přírodní památce Novoveská draha u Nepomuku.', 'Kosatec sibiřský', 'Nepomucko · kosatec'],
+      ['Hořec jarní', [13.9469, 49.288], '💠', 'Drobný hořec se sytě modrými květy, který kvete ze všech hořců nejdřív – už v dubnu. V Čechách roste na jediném místě, na louce Rovná u Strakonic, a jinak už jen v Jeseníkách pod Pradědem. Je kriticky ohrožený – na Rovné ho kvete jen pár rostlin.', 'Hořec jarní', 'Rovná u Strakonic · hořec'],
+      ['Hořec tečkovaný', [17.22, 50.075], '🌟', 'Hořec se žlutými zvonky posetými tmavými tečkami. V Česku roste jen na několika travnatých stráních na vrcholcích Hrubého Jeseníku a patří k nejvzácnějším rostlinám naší přírody. Za deště má květy zavřené. Je kriticky ohrožený.', 'Hořec tečkovaný', 'Hrubý Jeseník · hořec'],
+      ['Větrnice narcisokvětá', [17.2354, 50.0561], '🌼', 'Dřív se jí říkalo sasanka narcisokvětá. Její bílé květy kvetou po několika pohromadě jako malá kytička. V Česku už roste jen vzácně na horských loukách v Krkonoších a v Hrubém Jeseníku.', 'Větrnice narcisokvětá', 'Hrubý Jeseník · větrnice'],
+      ['Tučnice obecná', [13.68, 48.99], '🪰', 'Masožravá rostlinka s fialovými květy. Její světle zelené listy jsou pokryté lepkavým slizem – drobný hmyz se na ně přilepí a list ho stráví. V Česku roste nejvíc na Šumavě na podmáčených loukách a slatích. Je silně ohrožená.', 'Tučnice obecná', 'Šumava · tučnice'],
+      ['Bříza zakrslá', [12.905, 50.405], '🌳', 'Bříza, která je menší než ty – je to keřík vysoký jen 20 až 50 centimetrů s lístky velkými jako nehet. Doma je v tundře na severu, v Česku roste jen vzácně na rašeliništích v Krušných horách, Jizerských horách a na Šumavě – třeba v Božídarském rašeliništi. Je kriticky ohrožená.', 'Bříza zakrslá', 'Krušné hory · bříza'],
+      ['Bledule jarní', [14.5131, 50.6527], '🤍', 'Bílé zvonečky se zelenými nebo žlutými skvrnkami na špičkách kvetou už od února, někdy ještě ve sněhu. Roste ve vlhkých lesích a u potoků – v údolí Peklo u České Lípy jich na jaře kvetou celé koberce. Je chráněná zákonem.', 'Bledule jarní', 'Peklo u České Lípy · bledule'],
     ],
   },
   stromy: {
@@ -1071,3 +1124,12 @@ export const SADY2 = {
     ],
   },
 };
+
+// Kdy kvete vzácná rostlina (K021): [od, do] → „březen–duben“; když kvete právě teď, řekne to. Kapradina nekvete (null).
+export const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+export const kveteV = (k, mesic) => !!k && mesic >= k[0] && mesic <= k[1];
+export function textKvete(k, dnes = new Date()) {
+  if (!k) return 'nekvete – je to kapradina, množí se výtrusy';
+  const t = k[0] === k[1] ? MESICE[k[0] - 1] : `${MESICE[k[0] - 1]}–${MESICE[k[1] - 1]}`;
+  return kveteV(k, dnes.getMonth() + 1) ? `${t} · 🌸 kvete právě teď!` : t;
+}

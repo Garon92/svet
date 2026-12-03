@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=7132f0a8';
-import { titulek } from './titulky.js?v=7132f0a8';
-import { SADY2 } from './sady2.js?v=7132f0a8';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=7132f0a8';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=7132f0a8';
+import { h, ostrejsiNahled } from './dom.js?v=e9a46f57';
+import { titulek } from './titulky.js?v=e9a46f57';
+import { SADY2, textKvete } from './sady2.js?v=e9a46f57';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=e9a46f57';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=e9a46f57';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -168,7 +168,7 @@ export const SADY = {
   },
 };
 
-function ikona(emoji, barva) {
+function ikona(emoji, barva, tloustka = 3) {
   const s = 64;
   const c = document.createElement('canvas');
   c.width = c.height = s;
@@ -177,7 +177,7 @@ function ikona(emoji, barva) {
   g.arc(s / 2, s / 2, s / 2 - 3, 0, Math.PI * 2);
   g.fillStyle = 'rgba(255,255,255,0.93)';
   g.fill();
-  g.lineWidth = 3;
+  g.lineWidth = tloustka;
   g.strokeStyle = barva;
   g.stroke();
   g.font = `${s * 0.54}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
@@ -203,7 +203,9 @@ class BodyVrstva {
     const features = this.d.body.map((b, i) => {
       if (strasidelne && STRASIDELNE.some((n) => b[0].includes(n))) return null;
       const obr = `${this.id}-${i}`;
-      if (!this.map.hasImage(obr)) this.map.addImage(obr, ikona(b[2], this.d.barva), { pixelRatio: 2 });
+      // Rostliny světa (K020): barva kroužku podle prostředí, kde rostlina roste – jako u zvířat.
+      const prostredi = this.api.prostredi?.[this.d.prostredi?.[b[0]]];
+      if (!this.map.hasImage(obr)) this.map.addImage(obr, prostredi ? ikona(b[2], prostredi[0], 5) : ikona(b[2], this.d.barva), { pixelRatio: 2 });
       return { type: 'Feature', properties: { i, n: b[0], obr }, geometry: { type: 'Point', coordinates: b[1] } };
     }).filter(Boolean);
     this.map.addSource(this.id, { type: 'geojson', data: { type: 'FeatureCollection', features } });
@@ -228,6 +230,16 @@ class BodyVrstva {
     this.api.zobrazStav?.(`${this.d.ikona} ${this.d.nazev}: klepni na ikonku na glóbu.`, 4000);
   }
 
+  // Rostliny: prostředí, kde rostou (K020), a kdy kvetou (K021) – řádky pod „Údaje“ v kartě.
+  radkyRostliny(nazev) {
+    const prostredi = this.api.prostredi?.[this.d.prostredi?.[nazev]];
+    return [
+      prostredi ? this.api.fakt('Prostředí', h('span', { class: 'zvire-prostredi' },
+        h('span', { class: 'krajina-barva', style: `background:${prostredi[0]}` }), ` ${prostredi[1]}`)) : null,
+      this.d.kvete && nazev in this.d.kvete ? this.api.fakt('🌸 Kdy kvete', textKvete(this.d.kvete[nazev])) : null,
+    ].filter(Boolean);
+  }
+
   // Karta bodu po klepnutí.
   karta(i) {
     const b = this.d.body[i];
@@ -249,7 +261,8 @@ class BodyVrstva {
     if (this.sada === 'vynalezy' && navic) obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Kdy', navic)));
     // Sady s druhým údajem (sopky: kdy soptily) ho ukážou pod „Údaje“.
     if (SADY2[this.sada] && navic) {
-      obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic), ...(navic2 && this.d.druhyUdaj ? [this.api.fakt(this.d.druhyUdaj, navic2)] : [])));
+      obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic), ...(navic2 && this.d.druhyUdaj ? [this.api.fakt(this.d.druhyUdaj, navic2)] : []),
+        ...this.radkyRostliny(nazev)));
     }
     if (this.sada === 'ohrozena' && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));
@@ -278,6 +291,7 @@ class BodyVrstva {
       obsah.push(h('div', { class: 'info-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni vrstva-kviz', onclick: () => this.api.kviz() }, '🎯 Kvíz z této vrstvy')));
     }
+    this.api.onKarta?.(this.sada, i, nazev); // prohlédnuté body (odznak Botanik)
     this.api.otevriInfo(this.api.hlavicka(this.d.nadtitul, `${emoji} ${nazev}`, nazev), foto, ...obsah);
     ctiSam(null, { prvek: popis, uvod: nazev, zpozdeni: 500 });
     return bod;

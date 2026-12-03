@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=7132f0a8';
-import { blokNalepek } from './nalepky.js?v=7132f0a8';
+import { h } from './dom.js?v=e9a46f57';
+import { blokNalepek } from './nalepky.js?v=e9a46f57';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -47,6 +47,7 @@ const ODZNAKY = [
   { id: 'svatky-kviz', ikona: '🎊', nazev: 'Oslavenec', popis: 'Získej 3 hvězdy v kvízu Svátky světa.', splneno: (s) => !!s.kviz3.svatky },
   { id: 'jidla-kviz', ikona: '👨‍🍳', nazev: 'Šéfkuchař', popis: 'Získej 3 hvězdy v kvízu Jídla světa.', splneno: (s) => !!s.kviz3.jidla },
   { id: 'hrady-30', ikona: '🛡️', nazev: 'Rytíř', popis: 'Prohlédni si 30 hradů a zámků.', splneno: (s) => s.objev.hrad >= 30, postup: (s) => [s.objev.hrad || 0, 30] },
+  { id: 'botanik', ikona: '🌷', nazev: 'Botanik', popis: 'Prohlédni si všech 30 vzácných rostlin Česka (vrstva Vzácné rostliny Česka).', splneno: (s) => s.objev.rostlinaCZ >= 30, postup: (s) => [s.objev.rostlinaCZ || 0, 30] },
   { id: 'lekce-svetadily', ikona: '🗺️', nazev: 'Cestovatel po světadílech', popis: 'Dokonči ve Škole lekce Afrika, Asie, Amerika a Austrálie.', splneno: (s) => s.lekceSvetadily >= 4, postup: (s) => [s.lekceSvetadily, 4] },
   { id: 'hry-vse', ikona: '🎲', nazev: 'Hráč', popis: 'Dohraj pexeso, poraz počítač v kvartetu a slož skládačku.', splneno: (s) => s.hry.pexeso >= 1 && s.hry.kvarteto >= 1 && s.hry.skladacka >= 1,
     postup: (s) => [['pexeso', 'kvarteto', 'skladacka'].filter((x) => s.hry[x] >= 1).length, 3] },
@@ -468,7 +469,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         h('section', { class: 'pas-kniha' }, listovani, knizka, h('div', { class: 'pas-tecky' }, ...tecky)),
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=7132f0a8').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=e9a46f57').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

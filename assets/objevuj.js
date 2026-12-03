@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=7132f0a8';
-import { KAMERY, SLUZBA } from './sluzba.js?v=7132f0a8';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=7132f0a8';
+import { h } from './dom.js?v=e9a46f57';
+import { KAMERY, SLUZBA } from './sluzba.js?v=e9a46f57';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e9a46f57';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -334,6 +334,7 @@ export const OBJEVUJ = [
       ['📏', 'Kvíz: které zvíře je větší?', 'Žirafa, nebo slon? Kosatka, nebo žralok? Porovnej velikosti.', 'rychly_velikostZvirat'],
       ['💨', 'Kvíz: které zvíře je rychlejší?', 'Gepard, nebo lev? Sob, nebo medvěd? Kdo by vyhrál závod?', 'rychly_rychlostZvirat'],
       ['🛡️', 'Kvíz: ohrožené, nebo ne?', 'Je panda ohrožená? A liška? Hádej podle Červeného seznamu.', 'rychly_ohrozeniZvirat'],
+      ['🌸', 'Kvíz: kdy kvete?', 'Bledule, koniklec, nebo hořec – co kvete brzy na jaře a co až v létě?', 'rychly_kdyKvete'],
       ['🌱', 'Kvíz: kde roste ve světě?', 'Baobab, sekvoje, raflézie nebo kakaovník – odkud jsou?', 'rychly_rostlinySveta'],
       ['💡', 'Kvíz: kde vznikl vynález?', 'Kolo, papír, kompas nebo knihtisk – ve které zemi vznikly?', 'rychly_vynalezyStat'],
       ['🐼', 'Kvíz: kde žije ohrožené zvíře?', 'Tygři, pandy, gorily a nosorožci – ve které zemi žijí?', 'rychly_ohrozenaStat'],

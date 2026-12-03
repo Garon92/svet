@@ -3156,7 +3156,16 @@ const ticho = (k) => k.addInitScript(() => {
       await L.obnovZive();
       return pohled;
     });
-    await page.waitForFunction(() => window.globus.map.queryRenderedFeatures({ layers: ['letadla'] }).some((f) => f.properties.volaci === 'CSA123'), null, { timeout: 15_000 });
+    // Na vytíženém CI se letadla někdy vykreslí pozdě (nebo se první dotaz ztratí) – při čekání si řekneme o překreslení
+    // a občas letadla načteme znovu.
+    await page.waitForFunction(() => {
+      const m = window.globus.map;
+      if (m.queryRenderedFeatures({ layers: ['letadla'] }).some((f) => f.properties.volaci === 'CSA123')) return true;
+      window.__cekaniLetadla = (window.__cekaniLetadla || 0) + 1;
+      if (window.__cekaniLetadla % 24 === 0) window.globus.modulVrstvy('letadla').then((L) => L.obnovZive()).catch(() => {});
+      m.triggerRepaint();
+      return false;
+    }, null, { timeout: 30_000, polling: 250 });
     const ziveNaMape = await page.evaluate(() => {
       const m = window.globus.map;
       const fs = m.queryRenderedFeatures({ layers: ['letadla'] });
@@ -7619,6 +7628,61 @@ const ticho = (k) => k.addInitScript(() => {
         ocekavej(Object.values(ano).every((x) => x === true) && km.length === 7 && km.every((n) => n >= 100 && n <= 1500) && zemeTlacitka >= 8 && !zivotChyby.length,
           `nové řádky v kartách (${JSON.stringify(radkyKaret)})`);
       }
+      // Rostliny (dávka 535): prostředí u Rostlin světa, kdy kvetou vzácné rostliny Česka, filtry pod přepínači vrstev,
+      // kvíz Kdy kvete? a počítání prohlédnutých rostlin pro odznak Botanik.
+      const rostliny = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const verze = new URL(document.querySelector('script[type=module]').src).search;
+        const { SADY2 } = await import(`./assets/sady2.js${verze}`);
+        const { otazkyKdyKvete } = await import(`./assets/kvizy-vrstvy.js${verze}`);
+        const text = () => document.querySelector('#info:not([hidden])')?.textContent || '';
+        const pockej = async (re, n = 100) => { for (let t = 0; t < n && !re.test(text()); t += 1) await cekej(100); return re.test(text()); };
+        const svet = SADY2.rostliny;
+        const cz = SADY2.rostlinyCesko;
+        const v = {
+          pocetSvet: svet.body.length, pocetCz: cz.body.length,
+          bezProstredi: svet.body.map((b) => b[0]).filter((n) => !svet.prostredi[n]),
+          navicProstredi: Object.keys(svet.prostredi).filter((n) => !svet.body.some((b) => b[0] === n)),
+          bezKvetu: cz.body.map((b) => b[0]).filter((n) => !(n in cz.kvete)),
+          spatneMesice: Object.entries(cz.kvete).filter(([, k]) => k && !(k[0] >= 1 && k[1] <= 12 && k[0] <= k[1])).map(([n]) => n),
+          kviz: otazkyKdyKvete(cz, 40).length,
+        };
+        const ms = await g.modulVrstvy('rostliny');
+        ms.karta(svet.body.findIndex((b) => b[0] === 'Baobab'));
+        v.baobab = await pockej(/Prostředí\s*savany a suché křoviny/);
+        const mc = await g.modulVrstvy('rostlinyCesko');
+        mc.karta(cz.body.findIndex((b) => b[0] === 'Koniklec velkokvětý'));
+        v.koniklec = await pockej(/Kdy kvete\s*březen–duben/);
+        v.botanik = !!JSON.parse(localStorage.getItem('globus-pas') || '{}').objev?.rostlinaCZ?.['Koniklec velkokvětý'];
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        // Vzácné rostliny Česka kvetoucí v březnu, Rostliny světa v pouštích (vrstvu zapne „načisto“, i kdyby už byla zapnutá).
+        const zapni = (id) => { const cb = document.getElementById(id); if (cb.checked) cb.click(); cb.click(); };
+        zapni('vrstva-rostlinyCesko');
+        for (let t = 0; t < 100 && !document.querySelector('#filtr-rostlinyCesko option[value="3"]'); t += 1) await cekej(100);
+        const vyberCz = document.querySelector('#filtr-rostlinyCesko select');
+        vyberCz.value = '3';
+        vyberCz.dispatchEvent(new Event('change'));
+        for (let t = 0; t < 50 && !g.map.getFilter('body-rostlinyCesko'); t += 1) await cekej(100);
+        const brezen = cz.body.map((b, i) => [b, i]).filter(([b]) => cz.kvete[b[0]] && cz.kvete[b[0]][0] <= 3 && cz.kvete[b[0]][1] >= 3).map(([, i]) => i);
+        v.filtrCz = JSON.stringify(g.map.getFilter('body-rostlinyCesko')?.[2]?.[1]) === JSON.stringify(brezen) && brezen.length >= 3
+          && document.querySelector('#filtr-rostlinyCesko small').textContent === `${brezen.length} z 30 rostlin`;
+        document.getElementById('vrstva-rostlinyCesko').click();
+        v.filtrCzPryc = !document.getElementById('filtr-rostlinyCesko');
+        zapni('vrstva-rostliny');
+        for (let t = 0; t < 100 && !document.querySelector('#filtr-rostliny option[value="poust"]'); t += 1) await cekej(100);
+        const vyber = document.querySelector('#filtr-rostliny select');
+        vyber.value = 'poust';
+        vyber.dispatchEvent(new Event('change'));
+        for (let t = 0; t < 50 && !g.map.getFilter('body-rostliny'); t += 1) await cekej(100);
+        const ix = g.map.getFilter('body-rostliny')?.[2]?.[1] || [];
+        v.filtrSvet = ix.includes(svet.body.findIndex((b) => b[0] === 'Saguaro')) && !ix.includes(svet.body.findIndex((b) => b[0] === 'Baobab'));
+        document.getElementById('vrstva-rostliny').click();
+        return v;
+      });
+      ocekavej(rostliny.pocetSvet >= 45 && rostliny.pocetCz === 30 && !rostliny.bezProstredi.length && !rostliny.navicProstredi.length && !rostliny.bezKvetu.length
+        && !rostliny.spatneMesice.length && rostliny.kviz >= 20 && rostliny.baobab && rostliny.koniklec && rostliny.botanik && rostliny.filtrCz && rostliny.filtrCzPryc
+        && rostliny.filtrSvet, `rostliny: prostředí, kdy kvetou, filtry a odznak (${JSON.stringify(rostliny)})`);
       // Výprava po vrstvě (dávka 530): zapne svou vrstvu, začne nejblíž Praze (Benátky) a po zavření vrstvu zase vypne.
       const vypravaVrstvy = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));

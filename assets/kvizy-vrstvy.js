@@ -206,6 +206,21 @@ export function otazkyOhrozeniZvirat(zvirataFc, iucn, n = 10) {
     vysvetleni: `${p.name}: ${OHROZENE[iucn[p.name]] || 'málo dotčený'} druh podle Červeného seznamu IUCN${OHROZENE[iucn[p.name]] ? ' – v přírodě ho ubývá' : ''}.`,
   }));
 }
+// Kdy kvete vzácná rostlina Česka? (K086) – podle měsíce, kdy začíná kvést; kapradina (nekvete) se vynechá.
+const DOBY_KVETU = [[3, 'brzy na jaře (únor–březen)'], [5, 'na jaře (duben–květen)'], [8, 'v létě (červen–srpen)'], [12, 'na podzim (září–listopad)']];
+const MESICE_OD = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+export function otazkyKdyKvete(sada, n = 10) {
+  const body = (sada?.body || []).filter((b) => sada.kvete?.[b[0]]);
+  return sMoznostmi(body.map((b) => {
+    const [od, az] = sada.kvete[b[0]];
+    return {
+      q: `🌸 Kdy začíná kvést ${b[2]} ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?`,
+      a: DOBY_KVETU.find(([m]) => od <= m)[1],
+      vysvetleni: `${b[0]} kvete od ${MESICE_OD[od - 1]} do ${MESICE_OD[az - 1]}.`,
+      bod: b[1],
+    };
+  }), DOBY_KVETU.map(([, t]) => t), n);
+}
 export function otazkyRozhledny(body, n = 10) {
   const p = (body || []).map((x) => ({ nazev: x[0].replace(/\s*\([^)]*\)$/, ''), v: Number(String(druhaCast(x)).replace(',', '.').match(/[\d.]+/)?.[0]), misto: misto(x) }))
     .filter((x) => Number.isFinite(x.v) && x.v > 0);
@@ -344,7 +359,7 @@ const TUCNAK = 'Tučňák císařský';
 const VELBLOUD = 'Velbloud jednohrbý';
 const DVOUHRBY = 'Velbloud dvouhrbý';
 const KLOKAN = 'Klokan rudý';
-const STREDOZEMI = [[DELFIN, KARETA, CHOBOTNICE]];
+const STREDOZEMI = [[DELFIN, KARETA, CHOBOTNICE], ['Posidonie']];
 const ARKTIDA = [[MEDVED, MROZ]];
 const KORALY = [[KLAUN]];
 const ANTARKTIDA = [[TUCNAK, KOSATKA]];
@@ -355,13 +370,13 @@ export const ZIVOT_MIST = {
   'Indický oceán': [[KEPORKAK, KOSATKA, ZRALOK, DELFIN, KARETA, KLAUN]],
   'Severní ledový oceán': [[MEDVED, MROZ, NARVAL, KOSATKA]],
   'Jižní oceán': [[TUCNAK, KOSATKA, KEPORKAK]],
-  'Středozemní moře': [[DELFIN, KARETA, CHOBOTNICE, ZRALOK]],
+  'Středozemní moře': [[DELFIN, KARETA, CHOBOTNICE, ZRALOK], ['Posidonie']],
   'Jaderské moře': STREDOZEMI, 'Tyrhénské moře': STREDOZEMI, 'Jónské moře': STREDOZEMI, 'Egejské moře': STREDOZEMI,
   'Krétské moře': STREDOZEMI, 'Baleárské moře': STREDOZEMI,
-  'Ligurské moře': [[DELFIN, CHOBOTNICE]],
+  'Ligurské moře': [[DELFIN, CHOBOTNICE], ['Posidonie']],
   'Alboránské moře': [[DELFIN, CHOBOTNICE, KOSATKA]],
   'Gibraltarský průliv': [[KOSATKA, DELFIN, CHOBOTNICE]],
-  'Lví záliv': [[DELFIN]],
+  'Lví záliv': [[DELFIN], ['Posidonie']],
   'Černé moře': [[DELFIN]],
   'Severní moře': [[DELFIN, KOSATKA]],
   'Hebridské moře': [[DELFIN, KOSATKA]],
@@ -412,9 +427,9 @@ export const ZIVOT_MIST = {
   'Kyzylkum': [[DVOUHRBY]], 'Taklamakan': [[DVOUHRBY]], 'Ordos': [[DVOUHRBY]],
   'Gobi': [[DVOUHRBY, 'Kůň Převalského']],
   'Kalahari': [['Surikata', 'Lev', 'Pakůň žíhaný', 'Pštros dvouprstý', 'Gepard štíhlý', 'Hyena skvrnitá']],
-  'Namibská poušť': [['Surikata', 'Pštros dvouprstý'], ['Welwitschie']],
+  'Namibská poušť': [['Surikata', 'Pštros dvouprstý'], ['Welwitschie', 'Živé kameny']],
   'pánev Etoša': [['Slon africký', 'Žirafa', 'Zebra', 'Lev', 'Pštros dvouprstý', 'Plameňák']],
-  'Sonorská poušť': [['Puma americká'], ['Saguaro']],
+  'Sonorská poušť': [['Puma americká'], ['Saguaro', 'Opuncie']],
   'Čivavská poušť': [['Puma americká']],
   'Atacama': [['Lama krotká', 'Kondor andský']],
   'Salar de Uyuni': [['Plameňák', 'Lama krotká']],
