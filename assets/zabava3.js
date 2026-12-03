@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku.
-import { h } from './dom.js?v=bb53aba5';
-import { mluv } from './hlas.js?v=bb53aba5';
-import { oslava, zvuk } from './efekty.js?v=bb53aba5';
+import { h } from './dom.js?v=36618e65';
+import { mluv } from './hlas.js?v=36618e65';
+import { oslava, zvuk } from './efekty.js?v=36618e65';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -129,12 +129,24 @@ export function zapisZvire(nazev) {
   zapis(KLIC_ZVIRATA, [...v, nazev]);
   return true;
 }
-export function otevriSbirkuZvirat({ zvirata, ukaz }) {
+// Sbírka po prostředích (K108, K109): každé zvíře jen jednou, štítky prostředí s barvou jako na mapě a počítadlem.
+export function otevriSbirkuZvirat({ zvirata, ukaz, prostredi = {}, filtr = null }) {
   const v = new Set(videnaZvirata());
-  okno('sbirka-zvirat', '🐾 Moje sbírka zvířat', `Máš ${zvirata.filter((z) => v.has(z.name)).length} ze ${zvirata.length} zvířat. Zvíře přibude, když otevřeš jeho kartu na glóbu.`,
-    h('div', { class: 'album' }, ...zvirata.map((z) => (v.has(z.name)
-      ? h('button', { type: 'button', class: 'album-vlajka sbirka-zvire', onclick: () => ukaz?.(z) }, h('span', { class: 'sbirka-ikona', 'aria-hidden': 'true' }, z.ikona), h('small', {}, z.name))
-      : h('span', { class: 'album-vlajka chybi', title: 'Ještě neobjeveno' }, h('span', { 'aria-hidden': 'true' }, '?'), h('small', {}, '…'))))));
+  const jednou = new Map();
+  for (const z of zvirata) if (!jednou.has(z.name)) jednou.set(z.name, z);
+  const vsechna = [...jednou.values()];
+  const kolik = (seznam) => `${seznam.filter((z) => v.has(z.name)).length} z ${seznam.length}`;
+  const biomy = Object.keys(prostredi).filter((b) => vsechna.some((z) => z.biom === b));
+  const otevri = (f) => otevriSbirkuZvirat({ zvirata, ukaz, prostredi, filtr: f });
+  const zobrazena = filtr ? vsechna.filter((z) => z.biom === filtr) : vsechna;
+  const stitky = biomy.length ? h('div', { class: 'stitky sbirka-filtr', role: 'group', 'aria-label': 'Prostředí' },
+    h('button', { type: 'button', class: 'stitek', 'aria-pressed': String(!filtr), onclick: () => otevri(null) }, `🌍 Všechna · ${kolik(vsechna)}`),
+    ...biomy.map((b) => h('button', { type: 'button', class: 'stitek', 'data-biom': b, 'aria-pressed': String(filtr === b), onclick: () => otevri(b) },
+      h('span', { class: 'krajina-barva', style: `background:${prostredi[b][0]}` }), ` ${prostredi[b][1]} · ${kolik(vsechna.filter((z) => z.biom === b))}`))) : null;
+  okno('sbirka-zvirat', '🐾 Moje sbírka zvířat', `Máš ${kolik(vsechna)} zvířat. Zvíře přibude, když otevřeš jeho kartu na glóbu.`, stitky,
+    h('div', { class: 'album' }, ...zobrazena.map((z) => (v.has(z.name)
+      ? h('button', { type: 'button', class: 'album-vlajka sbirka-zvire', 'data-biom': z.biom || '', onclick: () => ukaz?.(z) }, h('span', { class: 'sbirka-ikona', 'aria-hidden': 'true' }, z.ikona), h('small', {}, z.name))
+      : h('span', { class: 'album-vlajka chybi', 'data-biom': z.biom || '', title: 'Ještě neobjeveno' }, h('span', { 'aria-hidden': 'true' }, '?'), h('small', {}, '…'))))));
 }
 
 // ------------------------------------------------------------------ zimní sníh
@@ -204,7 +216,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=bb53aba5');
+  const { velikonoce } = await import('./kultura.js?v=36618e65');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -244,12 +256,16 @@ export function otevriSamolepky({ lekce, hvezdy }) {
 const AKTIVITY_KOLA = [
   ['🎯', 'Kvíz', 'kviz'], ['🗺️', 'Výprava', 'vypravy'], ['🕵️', 'Kdo jsem?', 'kdoJsem'], ['☀️', 'Otázka dne', 'den'],
   ['🃏', 'Pexeso', 'pexeso'], ['🔍', 'Kdo sem nepatří?', 'kdoNepatri'], ['🚀', 'Přistání s raketou', 'raketa'], ['⬆️', 'Výš nebo níž?', 'vysNiz'],
+  // Dávka 538 (K105, K125): nové rychlé kvízy a Zvíře na mapě. Na kolo se vejde 8 polí – vybírají se napřeskáčku.
+  ['🦁', 'Kvíz o zvířatech', 'rychly_pravdaLezZvirata'], ['🌸', 'Kvíz o rostlinách', 'rychly_kdyKvete'], ['📜', 'Kvíz z historie', 'rychly_historieStatu'],
+  ['🐾', 'Zvíře na mapě', 'kvizZvirata'],
 ];
 export function kolo({ info, onCil, akce = null, druh = 'staty' }) {
   const hraci = druh === 'akce' && akce;
   const staty = Object.entries(info).filter(([, s]) => s.stat && s.iso2 && (s.obyvatel || 0) > 5e5);
   const dostupne = hraci ? AKTIVITY_KOLA.filter(([, , k]) => akce[k]) : [];
-  const vyber = hraci ? Array.from({ length: 8 }, (_, i) => dostupne[i % dostupne.length])
+  const naKolo = [...dostupne].sort(() => Math.random() - 0.5).slice(0, 8);
+  const vyber = hraci ? Array.from({ length: 8 }, (_, i) => naKolo[i % naKolo.length])
     : Array.from({ length: 8 }, () => staty[Math.floor(Math.random() * staty.length)]);
   const vysledek = Math.floor(Math.random() * 8);
   const kruh = h('div', { class: 'kolo', 'aria-hidden': 'true' }, ...vyber.map((x, i) => h('span', { class: 'kolo-dil', style: `--i:${i}` },

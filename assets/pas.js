@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=bb53aba5';
-import { blokNalepek } from './nalepky.js?v=bb53aba5';
+import { h } from './dom.js?v=36618e65';
+import { blokNalepek } from './nalepky.js?v=36618e65';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -48,6 +48,12 @@ const ODZNAKY = [
   { id: 'jidla-kviz', ikona: '👨‍🍳', nazev: 'Šéfkuchař', popis: 'Získej 3 hvězdy v kvízu Jídla světa.', splneno: (s) => !!s.kviz3.jidla },
   { id: 'hrady-30', ikona: '🛡️', nazev: 'Rytíř', popis: 'Prohlédni si 30 hradů a zámků.', splneno: (s) => s.objev.hrad >= 30, postup: (s) => [s.objev.hrad || 0, 30] },
   { id: 'botanik', ikona: '🌷', nazev: 'Botanik', popis: 'Prohlédni si všech 30 vzácných rostlin Česka (vrstva Vzácné rostliny Česka).', splneno: (s) => s.objev.rostlinaCZ >= 30, postup: (s) => [s.objev.rostlinaCZ || 0, 30] },
+  // Dávka 538 (K110, K112–K115).
+  { id: 'znalec-zvirat', ikona: '🦁', nazev: 'Znalec zvířat', popis: 'Prohlédni si kartu 50 různých zvířat (vrstva Zvířata světa).', splneno: (s) => s.zvirata >= 50, postup: (s) => [s.zvirata || 0, 50] },
+  { id: 'historik', ikona: '📜', nazev: 'Historik', popis: 'Přečti si krátkou historii 30 států (řádek 📜 v kartě státu).', splneno: (s) => s.objev.historie >= 30, postup: (s) => [s.objev.historie || 0, 30] },
+  { id: 'cyklista', ikona: '🚴', nazev: 'Cyklista', popis: 'Projeď všech 7 dálkových cyklostezek Česka – otevři kartu každé (vrstva Cyklostezky).', splneno: (s) => s.objev.cyklo >= 7, postup: (s) => [s.objev.cyklo || 0, 7] },
+  { id: 'rodinny-cestovatel', ikona: '👨‍👩‍👧', nazev: 'Rodinný cestovatel', popis: 'Dokonči rodinnou výpravu – kam se poletí dál, rozhoduje hlasování celé rodiny.', splneno: (s) => s.objev.rodinna >= 1 },
+  { id: 'knihomol', ikona: '📚', nazev: 'Knihomol', popis: 'Navštiv 10 míst ze slavných knih (vrstva Místa ze slavných knih).', splneno: (s) => s.objev.kniha >= 10, postup: (s) => [s.objev.kniha || 0, 10] },
   { id: 'lekce-svetadily', ikona: '🗺️', nazev: 'Cestovatel po světadílech', popis: 'Dokonči ve Škole lekce Afrika, Asie, Amerika a Austrálie.', splneno: (s) => s.lekceSvetadily >= 4, postup: (s) => [s.lekceSvetadily, 4] },
   { id: 'hry-vse', ikona: '🎲', nazev: 'Hráč', popis: 'Dohraj pexeso, poraz počítač v kvartetu a slož skládačku.', splneno: (s) => s.hry.pexeso >= 1 && s.hry.kvarteto >= 1 && s.hry.skladacka >= 1,
     postup: (s) => [['pexeso', 'kvarteto', 'skladacka'].filter((x) => s.hry[x] >= 1).length, 3] },
@@ -147,6 +153,8 @@ export class Pas {
       hry: this.d.hry || {}, kviz3: this.d.kviz3 || {},
       objev: Object.fromEntries(Object.entries(this.d.objev || {}).map(([k, v]) => [k, Object.keys(v).length])),
       tajne: this.d.tajne || {},
+      // Kolik různých zvířat dítě vidělo (sbírka zvířat) – pro odznak Znalec zvířat.
+      zvirata: (() => { try { return new Set(JSON.parse(localStorage.getItem('globus-zvirata-videl') || '[]')).size; } catch { return 0; } })(),
     };
   }
 
@@ -469,7 +477,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         h('section', { class: 'pas-kniha' }, listovani, knizka, h('div', { class: 'pas-tecky' }, ...tecky)),
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=bb53aba5').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=36618e65').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

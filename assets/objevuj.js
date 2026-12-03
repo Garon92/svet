@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=bb53aba5';
-import { KAMERY, SLUZBA } from './sluzba.js?v=bb53aba5';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=bb53aba5';
+import { h } from './dom.js?v=36618e65';
+import { KAMERY, SLUZBA } from './sluzba.js?v=36618e65';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=36618e65';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -270,6 +270,8 @@ export const OBJEVUJ = [
       ['🏝️', 'Ostrov, nebo pevnina?', 'Leží stát na ostrově, nebo na světadílu? Rozřaď státy.', 'ostrovPevnina'],
       ['📜', 'Časová osa států', 'Seřaď státy podle toho, odkdy jsou samostatné – od nejstaršího.', 'casovaOsaStatu'],
       ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
+      ['🐾', 'Hledačka zvířat', 'Najdi na glóbu, kde žije pět zvířat z pralesa, moře, hor nebo savany – každé kolo jiné prostředí.', 'hledackaZvirat'],
+      ['🔺', 'Najdi trojmezí', 'Kde se potkávají hranice tří států? Najdi trojmezí Česka i světa – bez názvů na mapě.', 'najdiTrojmezi'],
       ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka.', 'dinoExpedice'],
       ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
       ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],

@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=bb53aba5';
-import { mluv } from './hlas.js?v=bb53aba5';
-import { oslava, zvuk } from './efekty.js?v=bb53aba5';
+import { h } from './dom.js?v=36618e65';
+import { mluv } from './hlas.js?v=36618e65';
+import { oslava, zvuk } from './efekty.js?v=36618e65';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -36,6 +36,14 @@ export const HADANKY = [
   ['Mám fjordy a polární záři. Kdo jsem?', 'Norsko', 'NOR'], ['Jsem království s Big Benem. Kdo jsem?', 'Spojené království', 'GBR'],
   ['Mám tulipány a větrné mlýny. Kdo jsem?', 'Nizozemsko', 'NLD'], ['Jsem poloostrov s flamencem a paellou. Kdo jsem?', 'Španělsko', 'ESP'],
   ['Mám tacos a sopku Popocatépetl. Kdo jsem?', 'Mexiko', 'MEX'], ['Jsem modrá planeta a žiješ na mně. Kdo jsem?', 'Země', null],
+  // Zvířata z vrstvy Zvířata světa (K106) a místa z nových vrstev – gejzíry, majáky, orloje (K127).
+  ['Jsem nejrychlejší zvíře na souši – běžím až 110 km/h. Kdo jsem?', 'gepard', null], ['Jsem velryba, která zpívá dlouhé písně a vyskakuje z vody. Kdo jsem?', 'keporkak', null],
+  ['Mám obrovský barevný zobák a žiju v pralesích Jižní Ameriky. Kdo jsem?', 'tukan', 'BRA'], ['Žiju jen na Madagaskaru a mám černobíle pruhovaný ocas. Kdo jsem?', 'lemur kata', 'MDG'],
+  ['Jsem savec, ale kladu vejce a mám zobák jako kachna. Kdo jsem?', 'ptakopysk', 'AUS'], ['Jsem největší ještěr na světě a žiju na pár ostrovech Indonésie. Kdo jsem?', 'varan komodský', 'IDN'],
+  ['Lezu tak pomalu, že mi na srsti rostou řasy. Kdo jsem?', 'lenochod', null], ['Mám bílou hlavu a jsem znakem Spojených států. Kdo jsem?', 'orel bělohlavý', 'USA'],
+  ['Jsem gejzír v Yellowstonu a vystříknu vodu zhruba každou hodinu a půl. Kdo jsem?', 'Old Faithful', 'USA'],
+  ['Jsem gejzír na Islandu a vystříknu vodu každých pár minut. Kdo jsem?', 'Strokkur', 'ISL'],
+  ['Jsem staré hodiny na Staroměstské radnici v Praze a přes den se ve mně každou celou hodinu ukazují apoštolové. Kdo jsem?', 'Pražský orloj', 'CZE'],
 ];
 // Lehčí hádanky pro malé (5–7 let) a těžší pro starší (11+, E058).
 export const HADANKY_LEHKE = [
@@ -48,6 +56,10 @@ export const HADANKY_LEHKE = [
   ['V noci svítím na obloze a měním tvar – někdy jsem kulatý a někdy jako rohlík. Kdo jsem?', 'Měsíc', null],
   ['Všude kolem mě je voda. Co jsem?', 'ostrov', null], ['Jsem hlavní město Česka. Jak se jmenuji?', 'Praha', 'CZE'],
   ['Jsem malý a bodlinatý a v zimě spím. Kdo jsem?', 'ježek', null],
+  ['Mám dlouhý chobot a velké uši a jsem největší zvíře na souši. Kdo jsem?', 'slon', null], ['Jsem kůň v pruhovaném pyžamu a žiju na savaně. Kdo jsem?', 'zebra', null],
+  ['Jsem pták, neumím létat, ale skvěle plavu a žiju na ledu. Kdo jsem?', 'tučňák', null], ['Mám hrb na zádech a vydržím dlouho bez vody v poušti. Kdo jsem?', 'velbloud', null],
+  ['Mám hřívu a říkají mi král zvířat. Kdo jsem?', 'lev', null], ['Jím eukalyptové listy a skoro celý den spím. Kdo jsem?', 'koala', 'AUS'],
+  ['Jsem vysoká věž u moře a v noci svítím lodím na cestu. Co jsem?', 'maják', null], ['Jsem horký pramen a čas od času vystříknu vodu vysoko do vzduchu. Co jsem?', 'gejzír', 'ISL'],
 ];
 export const HADANKY_TEZKE = [
   ['Uvnitř mě leží celý jiný stát. Jaké město jsem?', 'Řím (uvnitř je Vatikán)', 'VAT'],
@@ -63,6 +75,14 @@ export const HADANKY_TEZKE = [
   ['Jsem jediný světadíl, kde nikdo natrvalo nebydlí. Kdo jsem?', 'Antarktida', null],
   ['Jsem úzký průliv mezi Evropou a Afrikou. Jak se jmenuji?', 'Gibraltarský průliv', 'ESP'],
   ['Jsem nejvyšší vodopád světa – voda ze mě letí dolů skoro kilometr. Kdo jsem?', 'Angelův vodopád', 'VEN'],
+  ['Mám dlouhý kel, který je ve skutečnosti zub, a žiju v ledových mořích Arktidy. Kdo jsem?', 'narval', null],
+  ['Jsem největší hlodavec na světě a žiju u řek Jižní Ameriky. Kdo jsem?', 'kapybara', 'BRA'],
+  ['Jsem příbuzný žirafy, mám pruhy na nohou jako zebra a žiju v pralesích Konga. Kdo jsem?', 'okapi', 'COD'],
+  ['Dožívám se i přes sto let a žiju na Galapágách. Kdo jsem?', 'želva sloní', 'ECU'],
+  ['Mám černou kůži, ale srst mi vypadá bíle, a lovím tuleně na mořském ledu. Kdo jsem?', 'lední medvěd', null],
+  ['Byl jsem jedním ze sedmi divů světa a svítil jsem lodím u egyptské Alexandrie. Co jsem?', 'maják na ostrově Faros', 'EGY'],
+  ['Jsem nejstarší maják, který pořád svítí – postavili mě Římané ve Španělsku. Kdo jsem?', 'Herkulova věž', 'ESP'],
+  ['Jsem nejteplejší pramen Karlových Varů a stříkám přes 10 metrů vysoko. Kdo jsem?', 'Vřídlo', 'CZE'],
 ];
 // Obtížnost: 'lehke' (5–7 let), 'stredni', 'tezke' (11+) – podle věku z nastavení, v okně jde přepnout.
 const SADY_HADANEK = { lehke: HADANKY_LEHKE, stredni: HADANKY, tezke: HADANKY_TEZKE };

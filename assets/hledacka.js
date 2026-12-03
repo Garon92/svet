@@ -1,9 +1,10 @@
 // Hledačka: najdi na glóbu nejvyšší horu, největší poušť, sopku… bez názvů na mapě. Po klepnutí glóbus řekne,
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
+// Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=bb53aba5';
-import { mluv } from './hlas.js?v=bb53aba5';
-import { oslava, zvuk } from './efekty.js?v=bb53aba5';
+import { h } from './dom.js?v=36618e65';
+import { mluv } from './hlas.js?v=36618e65';
+import { oslava, zvuk } from './efekty.js?v=36618e65';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -73,7 +74,7 @@ export function vzdalenostOdCile(cil, bod) {
     if (bod[1] >= od && bod[1] <= doo) return 0;
     return Math.min(Math.abs(bod[1] - od), Math.abs(bod[1] - doo)) * 111;
   }
-  const body = cil.cara ? hustaCara(cil.cara) : [cil.bod];
+  const body = cil.cara ? hustaCara(cil.cara) : cil.body || [cil.bod];
   const nejbliz = Math.min(...body.map((b) => km(b, bod)));
   return Math.max(0, nejbliz - cil.dosah);
 }
@@ -85,7 +86,7 @@ function hustaCara(cara) {
   out.push(cara.at(-1));
   return out;
 }
-const stredCile = (cil, bod) => (cil.bod ? cil.bod : cil.cara ? cil.cara[Math.floor(cil.cara.length / 2)] : [bod[0], (cil.sirka[0] + cil.sirka[1]) / 2]);
+const stredCile = (cil, bod) => (cil.bod ? cil.bod : cil.body ? cil.body.reduce((a, b) => (km(a, bod) <= km(b, bod) ? a : b)) : cil.cara ? cil.cara[Math.floor(cil.cara.length / 2)] : [bod[0], (cil.sirka[0] + cil.sirka[1]) / 2]);
 const cislo = new Intl.NumberFormat('cs-CZ');
 function zamichej(pole) {
   const a = [...pole];
@@ -106,13 +107,19 @@ class Hledacka {
     this.znacky = [];
   }
 
-  start({ ukoly = UKOLY, nazev = '🔎 Hledačka' } = {}) {
+  // „Další kolo“ hraje stejnou sadu (dinosauři, zvířata, trojmezí) – volby si pamatuje. ukoly může být i funkce,
+  // která vrátí { ukoly, nazev } – Hledačka zvířat tak má každé kolo jiné prostředí.
+  start(volby = this.volby || {}) {
+    this.volby = volby;
+    const sada = typeof volby.ukoly === 'function' ? volby.ukoly() : volby;
+    const { ukoly = UKOLY, nazev = '🔎 Hledačka' } = sada;
     this.ukonci(false);
     this.api.zapni?.();
     this.aktivni = true;
     this.nazev = nazev;
     const lehke = (this.api.vek?.() || '8-10') === '5-7';
-    const pool = ukoly.filter((u) => !lehke || u[6]);
+    const lehkeUkoly = ukoly.filter((u) => u[6]);
+    const pool = lehke && lehkeUkoly.length >= 3 ? lehkeUkoly : ukoly; // málo lehkých úkolů → hraje se se všemi
     this.ukoly = zamichej(pool).slice(0, KOLO).map(([id, ukol, ikona, svetadil, cil, fakt]) => ({ id, ukol, ikona, svetadil, cil, fakt, stav: null }));
     this.index = 0;
     this.body = 0;
@@ -137,7 +144,7 @@ class Hledacka {
       h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit hledačku', onclick: () => this.ukonci() }, '×'),
       h('div', { class: 'kviz-hlava' }, h('span', {}, this.nazev || '🔎 Hledačka'), h('span', { class: 'kviz-body' }, `★ ${this.body}`)),
       h('ol', { class: 'hledacka-seznam' }, ...this.ukoly.map((u, i) => h('li', { class: u.stav ? `hotovo-${u.stav}` : i === this.index ? 'ted' : '' },
-        h('span', { 'aria-hidden': 'true' }, u.stav === 'ok' ? '✅' : u.stav === 'ukazano' ? '👀' : u.ikona), ` ${u.stav ? u.ukol.replace(/^Najdi /, '') : i === this.index ? u.ukol.replace(/^Najdi /, '') : '…'}`))),
+        h('span', { 'aria-hidden': 'true' }, u.stav === 'ok' ? '✅' : u.stav === 'ukazano' ? '👀' : u.ikona), ` ${u.stav ? u.ukol.replace(/^Najdi,? /, '') : i === this.index ? u.ukol.replace(/^Najdi,? /, '') : '…'}`))),
       ...obsah);
     document.body.append(this.panel);
   }
@@ -223,4 +230,38 @@ export function hledacka(api) {
   instance ||= new Hledacka(api);
   instance.api = api;
   return instance;
+}
+
+// Hledačka zvířat (K104): pět zvířat z jednoho prostředí (prales, moře, hory…) – najdi, kde žijí. Cíl jsou všechna místa
+// zvířete z vrstvy Zvířata světa (stačí trefit jedno), nápověda je text „kde žije“. Prostředí s aspoň pěti zvířaty.
+export function ukolyZvirat(zvirataFc, prostredi) {
+  const mista = new Map(); // jméno → { p, body }
+  const podle = new Map(); // prostředí → Set jmen
+  for (const f of zvirataFc?.features || []) {
+    const p = f.properties;
+    if (!mista.has(p.name)) mista.set(p.name, { p, body: [] });
+    mista.get(p.name).body.push(f.geometry.coordinates);
+    if (prostredi[p.biom]) (podle.get(p.biom) || podle.set(p.biom, new Set()).get(p.biom)).add(p.name);
+  }
+  const vhodne = [...podle.entries()].filter(([, jmena]) => jmena.size >= 5);
+  if (!vhodne.length) return { ukoly: UKOLY };
+  const [biom, jmena] = vhodne[Math.floor(Math.random() * vhodne.length)];
+  const male = (t) => String(t).charAt(0).toLocaleLowerCase('cs') + String(t).slice(1);
+  return {
+    nazev: `🐾 Hledačka zvířat – ${prostredi[biom][1]}`,
+    ukoly: [...jmena].map((n) => mista.get(n)).map(({ p, body }) => [`zvire-${p.zid || p.name}`, `Najdi, kde žije ${male(p.name)}`, p.ikona, male(p.zije || prostredi[biom][1]),
+      { body, dosah: biom === 'more' ? 1500 : 1000 }, `${p.name}: ${p.zije}.`, ['🐾', '🐦'].includes(p.ikona) ? 0 : 1]),
+  };
+}
+
+// Najdi trojmezí (K128): místa z vrstvy Trojmezí – kde se potkávají hranice tří států. U Česka stačí trefit 30 km,
+// jinde 80 km; malí hledají jen trojmezí Česka.
+export function ukolyTrojmezi(body) {
+  const ukoly = (body || []).map(([nazev, bod, , popis, , stitek], i) => {
+    const staty = String(stitek).split(' · ')[0];
+    const cesko = /Česko/.test(staty);
+    const kde = cesko ? 'Evropa – na hranici Česka' : bod[1] > 60 ? 'Evropa – daleko na severu' : bod[0] < -30 ? 'Jižní Amerika' : bod[0] > 60 ? 'Asie' : 'Evropa';
+    return [`trojmezi-${i}`, `Najdi trojmezí: ${staty}`, '🔺', kde, { bod, dosah: cesko ? 30 : 80 }, `${nazev}: ${String(popis).split(/(?<=[.!?])\s/)[0]}`, cesko ? 1 : 0];
+  });
+  return { ukoly, nazev: '🔺 Najdi trojmezí' };
 }

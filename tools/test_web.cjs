@@ -3586,6 +3586,35 @@ const ticho = (k) => k.addInitScript(() => {
       });
       const DINO_IDS = ['tyranosaurus', 'velociraptor', 'spinosaurus', 'iguanodon', 'archeopteryx', 'stegosaurus', 'argentinosaurus', 'burianosaurus'];
       ocekavej(/Dinosauří expedice/.test(dinoExp.nazev) && dinoExp.ukoly.length >= 4 && dinoExp.ukoly.every((id) => DINO_IDS.includes(id)), `dinosauří expedice (${JSON.stringify(dinoExp)})`);
+      // Hledačka zvířat (K104) a Najdi trojmezí (K128): vlastní sada, trefa do jednoho z míst zvířete, „Další kolo“ zůstane u sady.
+      const hledSady = await page.evaluate(async () => {
+        const cekej = async (re) => { for (let i = 0; i < 80 && !(window.globus.hledacka?.aktivni && re.test(document.querySelector('.hledacka-panel')?.textContent || '')); i += 1) await new Promise((ok) => setTimeout(ok, 100)); };
+        const v = {};
+        await window.globus.akce.hledackaZvirat();
+        await cekej(/Hledačka zvířat/);
+        let hl = window.globus.hledacka;
+        const m = window.globus.map;
+        const u = hl.ukoly[hl.index];
+        v.zvirata = { nazev: document.querySelector('.hledacka-panel .kviz-hlava')?.textContent || '', ukoly: hl.ukoly.map((x) => x.id), mist: u.cil.body?.length || 0 };
+        const cil = u.cil.body[u.cil.body.length - 1];
+        m.fire('click', { point: m.project(cil), lngLat: { lng: cil[0], lat: cil[1] }, originalEvent: {} });
+        v.zvirata.stav = u.stav;
+        hl.index = hl.ukoly.length - 1;
+        hl.konec();
+        [...document.querySelectorAll('.hledacka-panel button')].find((b) => /Další kolo/.test(b.textContent)).click();
+        v.zvirata.dalsi = /Hledačka zvířat/.test(document.querySelector('.hledacka-panel')?.textContent || '') && hl.ukoly.every((x) => x.id.startsWith('zvire-'));
+        hl.ukonci();
+        await window.globus.akce.najdiTrojmezi();
+        await cekej(/trojmezí/);
+        hl = window.globus.hledacka;
+        v.trojmezi = { nazev: document.querySelector('.hledacka-panel .kviz-hlava')?.textContent || '', ukoly: hl.ukoly.map((x) => x.id), text: hl.ukoly[0]?.ukol };
+        hl.ukonci();
+        return v;
+      });
+      ocekavej(/Hledačka zvířat – /.test(hledSady.zvirata.nazev) && hledSady.zvirata.ukoly.length === 5 && hledSady.zvirata.ukoly.every((id) => id.startsWith('zvire-'))
+        && hledSady.zvirata.mist >= 1 && hledSady.zvirata.stav === 'ok' && hledSady.zvirata.dalsi
+        && /Najdi trojmezí/.test(hledSady.trojmezi.nazev) && hledSady.trojmezi.ukoly.length === 5 && hledSady.trojmezi.ukoly.every((id) => id.startsWith('trojmezi-'))
+        && /Najdi trojmezí: .+ a .+/.test(hledSady.trojmezi.text), `hledačka zvířat a trojmezí (${JSON.stringify(hledSady)})`);
 
       // Odkud hraje tohle rádio? (bez zvuku)
       await objevuj5('Odkud hraje tohle rádio?');
@@ -5778,8 +5807,18 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNa(page, 'samolepky ze Školy', () => document.querySelectorAll('dialog#samolepky[open] .album-vlajka').length >= 30);
       await page.evaluate(() => window.globus.akce.zvireDne());
       await cekejNa(page, 'zvíře dne do sbírky', () => JSON.parse(localStorage.getItem('globus-zvirata-videl') || '[]').length >= 1);
+      await cekejNa(page, 'zvíře dne: kde žije, co jí, kolik váží', () => /Zvíře dne: .+ – (žije|jí|váží)/.test(document.getElementById('stav').textContent));
       await page.evaluate(() => window.globus.akce.sbirkaZvirat());
       await cekejNa(page, 'sbírka zvířat', () => document.querySelectorAll('dialog#sbirka-zvirat[open] .sbirka-zvire').length >= 1);
+      const sbirka = await page.evaluate(() => {
+        const d = document.getElementById('sbirka-zvirat');
+        const v = { stitku: d.querySelectorAll('.sbirka-filtr .stitek').length, vse: d.querySelectorAll('.album > *').length, popis: d.querySelector('.dialog-hlava p')?.textContent || '' };
+        d.querySelector('.sbirka-filtr .stitek[data-biom="more"]').click();
+        const polozky = [...document.querySelectorAll('#sbirka-zvirat .album > *')];
+        v.more = [polozky.length, polozky.every((x) => x.dataset.biom === 'more'), document.querySelector('#sbirka-zvirat .sbirka-filtr .stitek[data-biom="more"]').getAttribute('aria-pressed')];
+        return v;
+      });
+      ocekavej(sbirka.stitku >= 8 && sbirka.vse >= 70 && sbirka.vse <= 100 && /z \d+ zvířat/.test(sbirka.popis) && sbirka.more[0] >= 5 && sbirka.more[1] && sbirka.more[2] === 'true', `sbírka zvířat po prostředích (${JSON.stringify(sbirka)})`);
       await zavriVse();
       await page.evaluate(() => window.globus.akce.omalovanka());
       await page.waitForSelector('dialog#omalovanka[open] :is(.omalovanka-pruh, .omalovanka-dil)', { timeout: 30_000 });
@@ -9156,8 +9195,9 @@ const ticho = (k) => k.addInitScript(() => {
         'zemetreseni', 'pocasi', 'vitr', 'radar', 'snih', 'migrace', 'udalosti', 'kapka', 'radia', 'skola', 'kviz', 'souboj', 'rychlePrsty', 'kvizZvuky', 'kvizMestaFoto', 'kvizCzMestaFoto', 'hledacka',
         'radiohra', 'kvizZvirata', 'kvizObrysy', 'cestovatel', 'duel', 'dvaIpady', 'turnaj', 'kvizSouhvezdi', 'mereni', 'mereniPlochy', 'kreslit', 'tisk', 'tiskKraju', 'raketa', 'statDne',
         'vypravaKarel4', 'vypravaRekordy', 'vypravaVynalezci', 'vypravaKraje', 'vypravaLabe', 'vypravaPrvniLide',
-        // Dinosauří expedice je Hledačka (herní režim, vlastní test) a polární záře stahuje živá data z NOAA.
-        'dinoExpedice', 'zare', 'tiskEvropy']);
+        // Dinosauří expedice, Hledačka zvířat a Najdi trojmezí jsou Hledačka (herní režim, vlastní test) a polární záře
+        // stahuje živá data z NOAA.
+        'dinoExpedice', 'hledackaZvirat', 'najdiTrojmezi', 'zare', 'tiskEvropy']);
       const dlazdice = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const { OBJEVUJ } = await import(`/assets/objevuj.js?v=${v}`);

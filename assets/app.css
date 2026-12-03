@@ -2327,6 +2327,10 @@ body.p-bezAnimaci :is(.houpacka-prkno, .houpacka-miska) { transition: none; }
 .smer-legenda { text-align: center; margin: 0 0 6px; }
 .odhad-rezim { justify-content: center; margin: 0 0 8px; }
 .odhad-rezim .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
+/* Sbírka zvířat po prostředích (dávka 538) */
+.sbirka-filtr { margin: 0 0 10px; }
+.sbirka-filtr .stitek { display: inline-flex; align-items: center; gap: 4px; }
+.sbirka-filtr .stitek[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); }
 
 /* ------------------------------------------------------------------ druhá stovka: učení (dávka 12) */
 .deti-karta { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
