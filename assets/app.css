@@ -2082,6 +2082,9 @@ body.predskolak .kviz-moznost, body.predskolak .tlacitko-start, body.predskolak 
 .rodice-sekce h3 { margin: 0 0 6px; }
 .rodice-radek { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .vzkaz-prehravac { display: block; width: 100%; max-width: 420px; margin: 4px 0 8px; }
+.vlastni-foto { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.92em; }
+.vlastni-foto-soubor { max-width: 100%; }
+.vlastni-kviz-foto { display: block; max-width: 100%; max-height: 40vh; margin: 0 auto 10px; border-radius: 12px; object-fit: contain; }
 .rodice-pin { width: 160px; letter-spacing: 0.3em; }
 .profily { display: grid; gap: 6px; margin: 6px 0; }
 .profil { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 12px; background: var(--panel-svetly); }

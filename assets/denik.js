@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=74fa0f7d';
+import { h } from './dom.js?v=1dd9fa50';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -70,6 +70,7 @@ async function obrazek(soubor) {
   }
 }
 // Zmenšení na delší stranu nejvýš 1024 px (JPEG) – i fotka z iPadu má pak jen pár set kB.
+export const zmensiFotku = (soubor, max) => zmensi(soubor, max);
 async function zmensi(soubor, max = 1024) {
   const o = await obrazek(soubor);
   const w = o.width || o.naturalWidth;

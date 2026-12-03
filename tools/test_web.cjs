@@ -3990,6 +3990,16 @@ const ticho = (k) => k.addInitScript(() => {
         return v;
       });
       ocekavej(nastroje.prestavka && nastroje.radku >= 8 && nastroje.smazano && nastroje.fotkySmazany && nastroje.sluzby && nastroje.udaje, `přestávka, soukromí a technické údaje (${JSON.stringify(nastroje)})`);
+      // Plné úložiště (A034): zápis přes kvótu chybu pořád vyhodí (moduly ji ošetří), ale jednou se oznámí.
+      const plne = await page.evaluate(async () => {
+        let chyba = '';
+        try { localStorage.setItem('globus-test-plne', 'x'.repeat(6 * 1024 * 1024)); } catch (e) { chyba = e.name; }
+        localStorage.removeItem('globus-test-plne');
+        for (let i = 0; i < 30 && !/Paměť prohlížeče je plná/.test(document.getElementById('oznameni')?.textContent || ''); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        return { chyba, oznameno: window.globus.plneUlozisteOznameno(), text: /Paměť prohlížeče je plná/.test(document.getElementById('oznameni')?.textContent || '') };
+      });
+      ocekavej(plne.chyba === 'QuotaExceededError' && plne.oznameno && plne.text, `plné úložiště se oznámí (${JSON.stringify(plne)})`);
+      await page.evaluate(() => document.getElementById('oznameni')?.click());
 
       // Výsledek úkolu pro učitele: odkaz a karta.
       const odkaz = await page.evaluate(() => window.__m.odkazVysledku({ nazev: 'Státy EU', body: 7, z: 10, chyby: ['Lotyšsko', 'Slovinsko'], jmeno: 'Testík' }));
@@ -4950,6 +4960,40 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNa(page, 'vlastní otázky: hotovo', () => /1 z 1 správně/.test(document.querySelector('#vlastni-kviz')?.textContent || ''));
       await page.evaluate(() => document.getElementById('vlastni-kviz').close());
       ocekavej(otazka.pocet === 1 && /naše řeka/.test(otazka.otazka || ''), `vlastní otázky (${JSON.stringify(otazka)})`);
+      // Otázka s fotkou (D079): fotka se zmenší a uloží v zařízení, v seznamu je 📷, v kvízu se ukáže, smazáním zmizí.
+      const sFotkou = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Vlastní otázky/.test(x.textContent));
+        const c = document.createElement('canvas');
+        c.width = 1600; c.height = 1200;
+        const g = c.getContext('2d');
+        g.fillStyle = '#3a7'; g.fillRect(0, 0, 1600, 1200);
+        const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+        const [q, a, sp] = sekce.querySelectorAll('.vlastni-formular input[type=text]');
+        q.value = 'Kde jsme byli na téhle fotce?'; a.value = 'U moře'; sp.value = 'V horách, V lese';
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], 'dovolena.png', { type: 'image/png' }));
+        sekce.querySelector('.vlastni-foto-soubor').files = dt.files;
+        [...sekce.querySelectorAll('button')].find((b) => /Přidat/.test(b.textContent)).click();
+        for (let i = 0; i < 50 && !r2.vlastniOtazky().some((o) => o.f); i += 1) await cekej(100);
+        const o = r2.vlastniOtazky().find((x) => x.f);
+        const ulozena = o ? await r2.fotkaOtazky(o.f) : null;
+        const r = { f: !!o, velikost: ulozena?.size || 0, typ: ulozena?.type, seznam: /📷 Kde jsme byli/.test(sekce.querySelector('.vlastni-otazky')?.textContent || '') };
+        r2.hrajOtazky([o]);
+        for (let i = 0; i < 30 && document.querySelector('#vlastni-kviz .vlastni-kviz-foto')?.hidden !== false; i += 1) await cekej(100);
+        const img = document.querySelector('#vlastni-kviz .vlastni-kviz-foto');
+        r.vKvizu = !!img && !img.hidden && /^blob:/.test(img.src);
+        document.getElementById('vlastni-kviz').close();
+        [...sekce.querySelectorAll('.vlastni-otazky li')].find((li) => /Kde jsme byli/.test(li.textContent))?.querySelector('button')?.click();
+        await cekej(300);
+        r.poSmazani = await r2.fotkaOtazky(o?.f);
+        r.zbyva = r2.vlastniOtazky().length;
+        return r;
+      });
+      ocekavej(sFotkou.f && sFotkou.velikost > 0 && sFotkou.typ === 'image/jpeg' && sFotkou.seznam && sFotkou.vKvizu && sFotkou.poSmazani === null && sFotkou.zbyva === 1,
+        `vlastní otázka s fotkou (${JSON.stringify(sFotkou)})`);
       // Víc otázek najednou (D081): řádky se středníky i s tabulátory (z tabulky), neúplný řádek se přeskočí.
       const hromadne = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

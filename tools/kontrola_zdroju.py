@@ -2,13 +2,18 @@
 
 Když některá neodpovídá, skript skončí chybou – GitHub pak pošle e-mail, že kontrola neprošla, a je jasné,
 kterou část webu prověřit (web sám výpadky ohlásí dítěti jednou hláškou a funguje dál bez té služby).
+Hlásí i změny (A073): přesměrování služby na jiný server a změnu podmínek užívání – na stránce s podmínkami
+musí dál stát věta, podle které glóbus službu používá (zdarma, nekomerčně, limit dotazů…).
 
 Spuštění: python3 tools/kontrola_zdroju.py
 """
+import html
 import json
+import re
 import sys
 import time
 import urllib.request
+from urllib.parse import urlparse
 
 UA = 'AtlasSvetaGlobus/1.0 (static educational website; source check)'
 
@@ -31,6 +36,18 @@ ZDROJE = [
     ('Dalekohled – vyhledání přehledu (CDS MocServer)', 'https://alasky.cds.unistra.fr/MocServer/query?ID=CDS/P/DSS2/color&fmt=json&get=record', 'DSS2'),
 ]
 
+# Podmínky užívání: (služba, stránka s podmínkami, věta, která tam musí zůstat). Když zmizí, podmínky se nejspíš
+# změnily – je potřeba je přečíst a rozhodnout, jestli glóbus službu může dál používat stejně.
+PODMINKY = [
+    ('Počasí (Open-Meteo)', 'https://open-meteo.com/en/terms', 'You may only use the free API services for non-commercial purposes'),
+    ('Počasí – licence dat (Open-Meteo)', 'https://open-meteo.com/en/terms', 'CC-BY 4.0'),
+    ('Hledání (Nominatim)', 'https://operations.osmfoundation.org/policies/nominatim/', 'absolute maximum of 1 request per second'),
+    ('Podrobná mapa (OpenFreeMap)', 'https://openfreemap.org/', 'there are no limits on the number of map views or requests'),
+    ('Radar (RainViewer)', 'https://www.rainviewer.com/api.html', 'The API is free for personal or educational use'),
+    ('Rádia (Radio Browser)', 'https://api.radio-browser.info/', 'completely free and open source'),
+    ('Poloha ISS (wheretheiss.at)', 'https://wheretheiss.at/w/developer', 'limited to roughly 1 per second'),
+]
+
 
 def zkus(url, musi):
     req = urllib.request.Request(url, headers={'User-Agent': UA})
@@ -38,9 +55,21 @@ def zkus(url, musi):
         telo = r.read(400_000)
         if r.status != 200:
             raise RuntimeError(f'HTTP {r.status}')
+        # Služba se přestěhovala na jiný server (přesměrování) – adresa v glóbu se má změnit.
+        if urlparse(r.geturl()).netloc != urlparse(url).netloc:
+            raise RuntimeError(f'přesměrováno na {r.geturl()}')
     if musi and musi.encode() not in telo:
         raise RuntimeError(f'v odpovědi chybí „{musi}“')
     return len(telo)
+
+
+def text_stranky(url):
+    """Text stránky bez značek HTML a se sloučenými mezerami."""
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        t = r.read(2_000_000).decode('utf-8', 'replace')
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', ' ', t, flags=re.S)
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
 
 
 def main():
@@ -58,10 +87,24 @@ def main():
                 else:
                     time.sleep(5)
         time.sleep(1)  # ohleduplně k cizím službám
+    stranky = {}
+    for nazev, url, veta in PODMINKY:
+        try:
+            if url not in stranky:
+                stranky[url] = text_stranky(url)
+                time.sleep(1)
+            if veta in stranky[url]:
+                print(f'✓ podmínky: {nazev}')
+            else:
+                print(f'✗ podmínky: {nazev} – na {url} už není „{veta}“ (podmínky se nejspíš změnily, přečíst je)')
+                chyby.append(f'podmínky: {nazev}')
+        except Exception as e:  # noqa: BLE001
+            print(f'✗ podmínky: {nazev}: {e}')
+            chyby.append(f'podmínky: {nazev}')
     if chyby:
         print(json.dumps({'nefunguje': chyby}, ensure_ascii=False))
         sys.exit(1)
-    print('Všechny zdroje odpovídají.')
+    print('Všechny zdroje odpovídají a podmínky se nezměnily.')
 
 
 if __name__ == '__main__':

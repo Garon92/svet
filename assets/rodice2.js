@@ -1,11 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=74fa0f7d';
-import { mluv } from './hlas.js?v=74fa0f7d';
-import { oslava, zvuk } from './efekty.js?v=74fa0f7d';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=74fa0f7d';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=74fa0f7d';
+import { h } from './dom.js?v=1dd9fa50';
+import { mluv } from './hlas.js?v=1dd9fa50';
+import { oslava, zvuk } from './efekty.js?v=1dd9fa50';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=1dd9fa50';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=1dd9fa50';
+import { zmensiFotku } from './denik.js?v=1dd9fa50';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -319,6 +320,50 @@ export function tiskniTest(info, ab = false) {
 // ------------------------------------------------------------------ kvíz s vlastními otázkami
 const KLIC_OTAZKY = 'globus-vlastni-otazky';
 export const vlastniOtazky = () => cti(KLIC_OTAZKY, []);
+// Fotka k otázce (D079): zmenšená (nejvýš 800 px) jen v tomhle zařízení (IndexedDB) – nikam se neposílá ani odkazem.
+let fotkyDb = null;
+function otevriFotky() {
+  fotkyDb ||= new Promise((ok) => {
+    try {
+      const r = indexedDB.open('globus-otazky-fotky', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('fotky');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ok(null);
+      r.onblocked = () => ok(null);
+    } catch { ok(null); }
+  });
+  return fotkyDb;
+}
+const fotky = (mod, fn) => otevriFotky().then((db) => new Promise((ok) => {
+  if (!db) { ok(null); return; }
+  try {
+    const q = fn(db.transaction('fotky', mod).objectStore('fotky'));
+    q.onsuccess = () => ok(q.result ?? null);
+    q.onerror = () => ok(null);
+  } catch { ok(null); }
+}));
+export const fotkaOtazky = (id) => fotky('readonly', (st) => st.get(id));
+const ulozFotkuOtazky = (id, blob) => fotky('readwrite', (st) => st.put(blob, id));
+const smazFotkuOtazky = (id) => (id ? fotky('readwrite', (st) => st.delete(id)) : Promise.resolve());
+/** Smazat fotky všech vlastních otázek (Soukromí). */
+export async function smazFotkyOtazek() {
+  const db = await fotkyDb;
+  db?.close();
+  fotkyDb = null;
+  await new Promise((ok) => {
+    try {
+      const r = indexedDB.deleteDatabase('globus-otazky-fotky');
+      r.onsuccess = () => ok();
+      r.onerror = () => ok();
+      r.onblocked = () => ok();
+    } catch { ok(); }
+  });
+}
+// Uložit seznam (nejvýš 30 otázek) – fotky otázek, které z něj vypadly, smazat.
+function ulozOtazky(v) {
+  for (const o of v.slice(0, -30)) smazFotkuOtazky(o.f);
+  zapis(KLIC_OTAZKY, v.slice(-30));
+}
 // Víc otázek najednou (D081): jeden řádek = „otázka; správná odpověď; špatná; špatná“ – oddělovač ; nebo | nebo
 // tabulátor (zkopírované řádky z tabulky). Špatné odpovědi jdou i za sebou s čárkou.
 export function prectiRadkyOtazek(text) {
@@ -332,26 +377,39 @@ export function sekceVlastniOtazky({ hraj }) {
   const q = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Otázka (třeba: Jak se jmenuje naše řeka?)', 'aria-label': 'Otázka' });
   const a = h('input', { type: 'text', maxlength: 40, class: 'denik-poznamka', placeholder: 'Správná odpověď', 'aria-label': 'Správná odpověď' });
   const spatne = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Špatné odpovědi oddělené čárkou', 'aria-label': 'Špatné odpovědi' });
-  const vykresli = () => seznam.replaceChildren(...vlastniOtazky().map((o, i) => h('li', {}, `${o.q} – `, h('strong', {}, o.a), ' ',
-    h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { const v = vlastniOtazky(); v.splice(i, 1); zapis(KLIC_OTAZKY, v); vykresli(); } }, 'smazat'))));
+  const foto = h('input', { type: 'file', accept: 'image/*', class: 'vlastni-foto-soubor', 'aria-label': 'Fotka k otázce (nepovinné)' });
+  const vykresli = () => seznam.replaceChildren(...vlastniOtazky().map((o, i) => h('li', {}, o.f ? '📷 ' : null, `${o.q} – `, h('strong', {}, o.a), ' ',
+    h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { const v = vlastniOtazky(); const [pryc] = v.splice(i, 1); smazFotkuOtazky(pryc?.f); zapis(KLIC_OTAZKY, v); vykresli(); } }, 'smazat'))));
   vykresli();
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '✍️ Vlastní otázky'),
-    h('p', { class: 'poznamka' }, 'Napište dítěti vlastní otázky – třeba o vašem městě nebo o dovolené.'), seznam,
-    h('div', { class: 'vlastni-formular' }, q, a, spatne, h('button', {
-      type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
+    h('p', { class: 'poznamka' }, 'Napište dítěti vlastní otázky – třeba o vašem městě nebo o dovolené. K otázce můžete přidat i fotku (třeba „Kde jsme byli na téhle fotce?“) – zůstane jen v tomhle zařízení.'), seznam,
+    h('div', { class: 'vlastni-formular' }, q, a, spatne, h('label', { class: 'vlastni-foto' }, '📷 Fotka (nepovinné) ', foto), h('button', {
+      type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
         const sp = spatne.value.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 3);
         if (!q.value.trim() || !a.value.trim() || !sp.length) return;
-        const v = vlastniOtazky();
-        v.push({ q: q.value.trim(), a: a.value.trim(), s: sp });
-        zapis(KLIC_OTAZKY, v.slice(-30));
+        const o = { q: q.value.trim(), a: a.value.trim(), s: sp };
+        const soubor = foto.files?.[0];
         q.value = ''; a.value = ''; spatne.value = '';
+        if (soubor) {
+          const b = e.currentTarget;
+          b.disabled = true;
+          try {
+            const blob = await zmensiFotku(soubor, 800);
+            const id = `f${Date.now().toString(36)}`;
+            if (blob && await ulozFotkuOtazky(id, blob) !== null) o.f = id;
+          } catch { /* fotku se nepodařilo načíst – otázka bez ní */ }
+          b.disabled = false;
+          foto.value = '';
+        }
+        ulozOtazky([...vlastniOtazky(), o]);
         vykresli();
       },
     }, '➕ Přidat')),
     hromadneOtazky(vykresli),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => hraj(vlastniOtazky()) }, '▶ Hrát'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
-        const url = `${location.origin}${location.pathname}?otazky=${b64(vlastniOtazky())}`;
+        // Fotky zůstávají v zařízení – odkazem jdou jen otázky.
+        const url = `${location.origin}${location.pathname}?otazky=${b64(vlastniOtazky().map(({ f, ...o }) => o))}`;
         try { await navigator.clipboard.writeText(url); e.currentTarget.textContent = '✓ Odkaz zkopírován'; } catch { e.currentTarget.replaceWith(h('input', { class: 'kviz-odkaz', value: url, readonly: true })); }
       } }, '🔗 Poslat odkazem')));
 }
@@ -362,7 +420,7 @@ function hromadneOtazky(vykresli) {
   const vlozit = h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => {
     const nove = prectiRadkyOtazek(pole.value);
     if (!nove.length) { hlaska.textContent = 'Nenašel jsem žádnou celou otázku – každý řádek potřebuje otázku, správnou a aspoň jednu špatnou odpověď.'; return; }
-    zapis(KLIC_OTAZKY, [...vlastniOtazky(), ...nove].slice(-30));
+    ulozOtazky([...vlastniOtazky(), ...nove]);
     pole.value = '';
     hlaska.textContent = `Přidáno ${nove.length} ${nove.length === 1 ? 'otázka' : nove.length < 5 ? 'otázky' : 'otázek'}.`;
     vykresli();
@@ -388,7 +446,16 @@ export function hrajOtazky(otazky) {
     const o = otazky[i];
     const moznosti = [o.a, ...o.s].sort(() => Math.random() - 0.5);
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
-    d.replaceChildren(h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length}`), h('h2', { id: 'vlastni-kviz-nadpis' }, o.q),
+    // Fotka k otázce (D079) – načte se ze zařízení; když tu není (otázky z odkazu), nic se neukáže.
+    const obrazek = o.f ? h('img', { class: 'vlastni-kviz-foto', alt: 'Fotka k otázce', hidden: true }) : null;
+    if (obrazek) {
+      fotkaOtazky(o.f).then((blob) => {
+        if (!blob) return;
+        obrazek.src = URL.createObjectURL(blob);
+        obrazek.hidden = false;
+      }).catch(() => {});
+    }
+    d.replaceChildren(h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length}`), ...(obrazek ? [obrazek] : []), h('h2', { id: 'vlastni-kviz-nadpis' }, o.q),
       h('div', { class: 'kviz-moznosti' }, ...moznosti.map((m) => h('button', {
         type: 'button', class: 'kviz-moznost', onclick: (e) => {
           const ok = m === o.a;
