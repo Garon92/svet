@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=1dd9fa50';
-import { ROZHLEDNY } from './rozhledny-data.js?v=1dd9fa50';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=cfb98f9f';
+import { ROZHLEDNY } from './rozhledny-data.js?v=cfb98f9f';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -133,7 +133,7 @@ export const SADY2 = {
       ['Ochridské jezero', [20.75, 41], '🐟', 'Jedno z nejstarších jezer Evropy – je staré přes milion let a žijí v něm ryby, které nejsou nikde jinde.', 'Ochridské jezero', 'sladké · 358 km² · 288 m hloubka'],
       ['Loch Ness', [-4.45, 57.3], '🦕', 'Skotské jezero, ve kterém má podle pověsti žít příšera Nessie. Nikdo ji ale nikdy pořádně nevyfotil.', 'Loch Ness', 'sladké · 56 km² · 230 m hloubka'],
       ['Kráterové jezero', [-122.1, 42.94], '🌋', 'Jezero v kráteru vyhaslé sopky v USA – je to nejhlubší jezero Ameriky a má neuvěřitelně modrou vodu.', 'Kráterové jezero', 'sladké · 53 km² · 594 m hloubka'],
-      ['Růžové jezero Retba', [-17.23, 14.84], '🩷', 'Jezero v Senegalu, které je opravdu růžové – barvu mu dávají drobné řasy. Je tak slané, že se v něm nedá potopit.', 'Retba', 'slané · růžová voda'],
+      ['Růžové jezero Retba', [-17.23, 14.84], '💗', 'Jezero v Senegalu, které je opravdu růžové – barvu mu dávají drobné řasy. Je tak slané, že se v něm nedá potopit.', 'Retba', 'slané · růžová voda'],
       ['Natron', [36, -2.4], '🦩', 'Horké a velmi slané jezero v Tanzanii. Skoro nic tu nepřežije – jen miliony plameňáků, kteří tu hnízdí.', null, 'slané · plameňáci'],
       ['Vostok', [106.8, -77.5], '🧊', 'Obří jezero ukryté pod čtyřkilometrovou vrstvou ledu v Antarktidě. Vědci se k jeho vodě provrtali až v roce 2012.', 'Vostok (jezero)', 'sladké · pod 4 km ledu'],
       ['Inle', [96.9, 20.55], '🛶', 'Jezero v Myanmaru, kde lidé bydlí v domech na kůlech, pěstují zeleninu na plovoucích zahradách a rybáři veslují nohou.', 'Inle', 'sladké · plovoucí zahrady'],
@@ -347,7 +347,7 @@ export const SADY2 = {
       ['Vydra říční', [14.85, 49.02], '🦦', 'Výborná plavkyně, která loví ryby v řekách a rybnících. Hodně jich žije na Třeboňsku.', 'Vydra říční', 'Třeboňsko'],
       ['Čáp bílý', [16.8, 48.8], '🪶', 'Hnízdí na komínech a sloupech ve vesnicích. Na zimu odlétá až do Afriky.', 'Čáp bílý', 'v létě u nás · zimu v Africe'],
       ['Kamzík horský', [17.23, 50.08], '🐐', 'V Jeseníkách skáčou po skalách kamzíci. Přivezli je sem z Alp před víc než sto lety.', 'Kamzík horský', 'Jeseníky'],
-      ['Los evropský', [14.05, 48.75], '🫎', 'Největší jelenovitý tvor. U Lipna se občas ukáže – v Česku jich žije jen pár.', 'Los evropský', 'Šumava a Lipensko · vzácný'],
+      ['Los evropský', [14.05, 48.75], '🦌', 'Největší jelenovitý tvor. U Lipna se občas ukáže – v Česku jich žije jen pár.', 'Los evropský', 'Šumava a Lipensko · vzácný'],
       ['Jelen', [13.9, 49.7], '🦌', 'Samci mají velké parohy, které každé jaro shodí a narostou jim nové. Na podzim v lesích troubí.', 'Jelen evropský', 'lesy · např. Brdy'],
       ['Zubr a divocí koně', [14.88, 50.24], '🦬', 'U Milovic se pasou zubři, divocí koně a pratuři. Spásají trávu jako před tisíci lety a krajina tak zůstává pestrá.', 'Zubr evropský', 'Milovice'],
       ['Losos', [14.3, 50.85], '🐟', 'Do řeky Kamenice v Českém Švýcarsku se vracejí lososi – doplavou sem až z moře.', 'Losos obecný', 'Kamenice · z moře'],

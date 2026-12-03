@@ -35,13 +35,13 @@ def commons(soubor):
 # Článek české Wikipedie → (jméno pro děti, ikona). Vybraná zvířata se známým hlasem a čistou nahrávkou na Commons.
 NAVIC = {
     'Kur domácí': ('Slepice', '🐔'), 'Prase domácí': ('Prase', '🐷'), 'Velbloud': ('Velbloud', '🐪'), 'Prase divoké': ('Divočák', '🐗'),
-    'Liška obecná (šelma)': ('Liška', '🦊'), 'Vrabec domácí': ('Vrabec', '🐦'), 'Žirafa severní': ('Žirafa', '🦒'), 'Krkavec velký': ('Krkavec', '🐦‍⬛'),
+    'Liška obecná (šelma)': ('Liška', '🦊'), 'Vrabec domácí': ('Vrabec', '🐦'), 'Žirafa severní': ('Žirafa', '🦒'), 'Krkavec velký': ('Krkavec', '🐦'),
     'Straka obecná': ('Straka', '🐦'), 'Dudek chocholatý': ('Dudek', '🐦'), 'Kukačka obecná': ('Kukačka', '🐦'), 'Kosatka dravá': ('Kosatka', '🐋'),
-    'Morče domácí': ('Morče', '🐹'), 'Husa velká': ('Husa', '🪿'), 'Včela medonosná': ('Včela', '🐝'), 'Sova pálená': ('Sova pálená', '🦉'),
+    'Morče domácí': ('Morče', '🐹'), 'Husa velká': ('Husa', '🦢'), 'Včela medonosná': ('Včela', '🐝'), 'Sova pálená': ('Sova pálená', '🦉'),
     'Slavík obecný': ('Slavík', '🐦'), 'Tetřev hlušec': ('Tetřev', '🐦'), 'Labuť velká': ('Labuť', '🦢'), 'Bažant obecný': ('Bažant', '🐦'),
     'Svišť': ('Svišť', '🐿️'), 'Skřivan polní': ('Skřivan', '🐦'), 'Jelen evropský': ('Jelen', '🦌'), 'Sýkora koňadra': ('Sýkora', '🐦'),
     'Vlaštovka obecná': ('Vlaštovka', '🐦'), 'Šakal obecný': ('Šakal', '🐺'), 'Jezevec lesní': ('Jezevec', '🦡'), 'Orel skalní': ('Orel skalní', '🦅'),
-    'Kavka obecná': ('Kavka', '🐦‍⬛'), 'Žluva hajní': ('Žluva', '🐦'),
+    'Kavka obecná': ('Kavka', '🐦'), 'Žluva hajní': ('Žluva', '🐦'),
 }
 
 

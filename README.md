@@ -859,7 +859,12 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
 - Jednou týdně GitHub Actions (`.github/workflows/zdroje.yml`) spustí `tools/kontrola_zdroju.py`: odpovídají cizí služby,
   ze kterých glóbus bere data za běhu (satelit, výšky, Wikipedie, fotky, počasí, zemětřesení, ISS, rádia, snímky oblohy)?
   Když ne, kontrola skončí chybou a přijde e-mail. Web sám výpadek ohlásí jednou stejnou hláškou a funguje dál.
-- Při každém nasazení `tools/kontrola_odkazu.py` ověří, že odkazy a cesty v README vedou na existující soubory.
+  Hlídá i přesměrování služby na jiný server a podmínky užívání (věta o bezplatném nebo nekomerčním použití
+  a limitu dotazů musí na stránce s podmínkami zůstat – když zmizí, je potřeba podmínky přečíst znovu).
+- Při každém nasazení `tools/kontrola_odkazu.py` ověří, že odkazy a cesty v README vedou na existující soubory,
+  a `tools/kontrola_emoji.py`, že web nepoužívá emoji z Unicode 15 a novější (starší iPady by je neukázaly).
+- `tools/kontrola_nazvu.py` vypíše do `tools/podezrele_nazvy.txt` názvy v datech, které vypadají anglicky,
+  k ruční kontrole; opravy patří do `tools/nazvy_opravy.json`.
 - Jednou měsíčně (`.github/workflows/radia.yml`) se znovu stáhne a ověří seznam rádií; když se změní, uloží se a web
   projde běžnou kontrolou a nasazením.
 

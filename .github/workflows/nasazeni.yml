@@ -94,6 +94,10 @@ jobs:
       - name: Kontrola odkazů v dokumentaci
         run: python3 tools/kontrola_odkazu.py
 
+      # Emoji z Unicode 15+ starší iPady (iPadOS 15) neukážou – jen starší podobná (A075).
+      - name: Emoji i pro starší iPady
+        run: python3 tools/kontrola_emoji.py
+
       - name: Verze souborů podle obsahu (?v=…)
         run: python3 tools/verze.py
 
