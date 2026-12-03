@@ -566,8 +566,14 @@ const ticho = (k) => k.addInitScript(() => {
     const pas = await page.evaluate(() => ({
       razitka: document.querySelectorAll('#pas .pas-razitko:not(.prazdne)').length,
       odznaky: document.querySelectorAll('#pas .pas-odznak.ziskany').length,
+      knizka: document.querySelectorAll('#pas .pas-knizka > .pas-kontinent').length,
+      strana: document.querySelector('#pas .pas-strana')?.textContent || '',
     }));
     ocekavej(pas.razitka >= 1 && pas.odznaky >= 2, `razítko za Francii a odznaky za první stát a výpravu (${pas.razitka} razítek, ${pas.odznaky} odznaků)`);
+    // Pas jako knížka (B055): stránka za každý světadíl, šipka ▶ přelistuje na další stranu.
+    await page.evaluate(() => document.querySelector('#pas .pas-listuj[aria-label="Další strana pasu"]').click());
+    await cekejNa(page, 'pas: další strana', () => /strana 2 z 6/.test(document.querySelector('#pas .pas-strana')?.textContent || ''), null, 10_000);
+    ocekavej(pas.knizka === 6 && /strana 1 z 6/.test(pas.strana), `pas jako knížka (${pas.knizka} stran, ${pas.strana})`);
     await klikni(page, '#pas .zavrit');
 
     krok('kvíz');
@@ -7543,6 +7549,20 @@ const ticho = (k) => k.addInitScript(() => {
         return { karty: d.querySelectorAll('.karta').length, pole: d.querySelectorAll('.karta .pole img').length, seznam: d.querySelectorAll('.vyvolavac li').length };
       });
       ocekavej(bingoTisk.karty === 6 && bingoTisk.pole === 96 && bingoTisk.seznam === 30, `bingo k tisku (${JSON.stringify(bingoTisk)})`);
+      // Bingo pro třídu (J047): 24 karet s hlavními městy jen z Evropy; list pro vyvolávače se státem a jeho městem.
+      const bingoTrida = await page.evaluate(async () => {
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/kvizy3.js?v=${v}`);
+        const info = window.globus.kviz.api.info();
+        const d = new DOMParser().parseFromString(m.htmlBinga(info, 24, { druh: 'mesta', oblast: 'evropa' }), 'text/html');
+        const evropska = new Set(Object.values(info).filter((s) => s.stat && s.kont === 'evropa').flatMap((s) => s.mesta || []));
+        const mesta = [...d.querySelectorAll('.karta .pole.text')].map((x) => x.textContent);
+        return { karty: d.querySelectorAll('.karta').length, pole: mesta.length, mimo: mesta.filter((x) => !evropska.has(x)).slice(0, 3),
+          seznam: d.querySelectorAll('.vyvolavac li').length, praha: /Česko – Praha/.test(d.querySelector('.vyvolavac')?.textContent.replace(/\s+/g, ' ') || '') || !mesta.includes('Praha'),
+          nadpis: d.querySelector('h1')?.textContent };
+      });
+      ocekavej(bingoTrida.karty === 24 && bingoTrida.pole === 384 && !bingoTrida.mimo.length && bingoTrida.seznam === 30 && bingoTrida.praha && /hlavních měst/.test(bingoTrida.nadpis || ''),
+        `bingo pro třídu (${JSON.stringify(bingoTrida)})`);
       // Řeky Česka k popisu: 12 řek s čísly, 12 řádků, banka slov i řešení.
       const rekyTisk = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

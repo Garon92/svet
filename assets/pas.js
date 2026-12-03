@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=9147d76c';
-import { blokNalepek } from './nalepky.js?v=9147d76c';
+import { h } from './dom.js?v=d442e0f1';
+import { blokNalepek } from './nalepky.js?v=d442e0f1';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -402,6 +402,28 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
             x.iso2 ? h('img', { src: `data/vlajky/${x.iso2}.png`, alt: x.name, loading: 'lazy' }) : h('span', {}, x.name.slice(0, 2)))
           : h('span', { class: 'pas-razitko prazdne', title: 'Ještě neobjeveno' }, '?')))));
     });
+    // Knížka (B055): stránka = světadíl, listuje se tažením prstem do stran (scroll-snap) nebo šipkami ◀ ▶.
+    const nazvyStran = Object.values(KONTINENTY).map(([nazev, ikona]) => `${ikona} ${nazev}`);
+    const knizka = h('div', { class: 'pas-knizka', tabindex: '0', role: 'region', 'aria-label': 'Razítka po světadílech – listuj do stran' }, ...radky);
+    const strana = h('span', { class: 'pas-strana', 'aria-live': 'polite' });
+    const tecky = nazvyStran.map((n, i) => h('button', { type: 'button', class: 'pas-tecka', 'aria-label': `Strana ${i + 1}: ${n}`, onclick: () => listujNa(i) }));
+    const listujNa = (i) => knizka.scrollTo({ left: Math.max(0, Math.min(radky.length - 1, i)) * knizka.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const cislo = () => Math.round(knizka.scrollLeft / Math.max(1, knizka.clientWidth));
+    const ukazStranu = () => {
+      const i = Math.max(0, Math.min(radky.length - 1, cislo()));
+      strana.textContent = `${nazvyStran[i]} · strana ${i + 1} z ${radky.length}`;
+      tecky.forEach((t, j) => t.classList.toggle('aktivni', j === i));
+    };
+    let snimek = 0;
+    knizka.addEventListener('scroll', () => { cancelAnimationFrame(snimek); snimek = requestAnimationFrame(ukazStranu); }, { passive: true });
+    knizka.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); listujNa(cislo() + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
+    const listovani = h('div', { class: 'pas-listovani' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni pas-listuj', 'aria-label': 'Předchozí strana pasu', onclick: () => listujNa(cislo() - 1) }, '◀'),
+      strana,
+      h('button', { type: 'button', class: 'tlacitko-sekundarni pas-listuj', 'aria-label': 'Další strana pasu', onclick: () => listujNa(cislo() + 1) }, '▶'));
+    ukazStranu();
     el.replaceChildren(
       h('div', { class: 'dialog-hlava' },
         h('div', {},
@@ -443,10 +465,10 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
               ? h('span', { class: 'pas-razitko pas-razitko-text', title: nazev }, ikona) : h('span', { class: 'pas-razitko prazdne', title: `${nazev} – ještě nenavštíveno` }, '?'))),
             ...MINULOST.map((rok) => (this.d.objev?.era?.[rok]
               ? h('span', { class: 'pas-razitko pas-razitko-text pas-razitko-rok', title: `Mapa roku ${rok}` }, String(rok)) : h('span', { class: 'pas-razitko prazdne', title: `Rok ${rok} – ještě neprošlý` }, '?'))))),
-        ...radky,
+        h('section', { class: 'pas-kniha' }, listovani, knizka, h('div', { class: 'pas-tecky' }, ...tecky)),
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=9147d76c').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=d442e0f1').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
