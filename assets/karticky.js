@@ -1,9 +1,9 @@
 // Kartičky na opakování hlavních měst (Leitnerovy krabičky): co umíš, posune se do další krabičky a ukáže se
 // až za pár dní; co nevíš, vrátí se do první a přijde hned zítra. Každý den jen pár kartiček.
-import { h } from './dom.js?v=a0076b86';
-import { mluv } from './hlas.js?v=a0076b86';
-import { oslava, zvuk } from './efekty.js?v=a0076b86';
-import { PROSTREDI, rokSamostatnosti } from './kvizy-vrstvy.js?v=a0076b86';
+import { h } from './dom.js?v=e8a85634';
+import { mluv } from './hlas.js?v=e8a85634';
+import { oslava, zvuk } from './efekty.js?v=e8a85634';
+import { PROSTREDI, rokSamostatnosti } from './kvizy-vrstvy.js?v=e8a85634';
 
 const KLICE = { mesta: 'globus-karticky', vlajky: 'globus-karticky-vlajky', hory: 'globus-karticky-hory', meny: 'globus-karticky-meny',
   zvirata: 'globus-karticky-zvirata', vznik: 'globus-karticky-vznik', spz: 'globus-karticky-spz', mista: 'globus-karticky-mista' };
@@ -26,7 +26,7 @@ const SADY = {
   vznik: {
     nadpis: '📅 Kartičky – rok vzniku států',
     nacti: async ({ info }) => {
-      const { HISTORIE_STATU } = await import('./historie-statu.js?v=a0076b86');
+      const { HISTORIE_STATU } = await import('./historie-statu.js?v=e8a85634');
       return Object.entries(HISTORIE_STATU).filter(([id]) => info[id]?.stat).map(([id, t]) => [id, rokSamostatnosti(t)]).filter(([, r]) => r)
         .sort((a, b) => (info[b[0]].obyvatel || 0) - (info[a[0]].obyvatel || 0))
         .map(([id, r]) => ({ id, iso2: info[id].iso2, otazka: `Od kterého roku je ${info[id].name} samostatný stát?`, odpoved: String(r) }));
@@ -35,7 +35,7 @@ const SADY = {
   spz: {
     nadpis: '🚗 Kartičky – staré SPZ okresů',
     nacti: async () => {
-      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=a0076b86');
+      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=e8a85634');
       const nebo = (k) => (k.length > 1 ? `${k.slice(0, -1).join(', ')} nebo ${k.at(-1)}` : k[0]);
       return Object.entries(SPZ_OKRESU).sort((a, b) => a[0].localeCompare(b[0], 'cs'))
         .map(([okres, [kody]]) => ({ id: okres, ikona: '🚗', otazka: `Ze kterého okresu bylo auto se starou SPZ ${nebo(kody)}?`, odpoved: `okres ${okres}` }));
@@ -44,7 +44,7 @@ const SADY = {
   mista: {
     nadpis: '🌋 Kartičky – gejzíry, majáky a orloje',
     nacti: async () => {
-      const { SADY2 } = await import('./sady2.js?v=a0076b86');
+      const { SADY2 } = await import('./sady2.js?v=e8a85634');
       return ['gejziry', 'majaky', 'orloje'].flatMap((k) => SADY2[k]?.body || []).map((b) => {
         const [kde, ...co] = String(b[5] || '').split(' · ');
         return { id: b[0], ikona: b[2], otazka: `${b[0]} – kde to je?`, odpoved: kde.trim(), pozn: co.join(' · ').trim() };
@@ -97,6 +97,14 @@ h1{font-size:18px;margin:0 0 2mm}.navod{font-size:12px;color:#444;margin:0 0 4mm
 odpověď z druhé. Pak se ptej sám sebe nebo kamaráda.</p><div class="mrizka">${karty}</div></body></html>`;
 }
 
+// Kartičky k vystřižení rovnou z okna Listy k tisku (K207) – i sady z dat vrstev (staré SPZ, kde žijí zvířata…).
+export async function htmlKarticekDruhu({ info, druh = 'mesta', data = null }) {
+  const sada = sadaDruhu(druh);
+  const cti = data || ((soubor) => fetch(`data/${soubor}`).then((r) => r.json()));
+  const polozky = sada.nacti ? await sada.nacti({ info, data: cti }) : null;
+  return htmlTiskuKarticek(info, druh, 12, polozky);
+}
+
 export async function otevriKarticky({ info, druh = 'mesta', data = null }) {
   const sada = sadaDruhu(druh);
   const cti = data || ((soubor) => fetch(`data/${soubor}`).then((r) => r.json()));
@@ -118,7 +126,7 @@ export async function otevriKarticky({ info, druh = 'mesta', data = null }) {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     telo,
     h('p', { class: 'karticky-tisk' }, h('button', {
-      type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./tisk-kraje.js?v=a0076b86').then((m) => m.tiskniHtml(htmlTiskuKarticek(info, druh, 12, polozky))),
+      type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./tisk-kraje.js?v=e8a85634').then((m) => m.tiskniHtml(htmlTiskuKarticek(info, druh, 12, polozky))),
     }, '🖨️ Kartičky k vystřižení')));
   const krabicky = () => {
     const pocty = [0, 0, 0, 0, 0, 0];

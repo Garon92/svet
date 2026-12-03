@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
-// samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech.
-import { h } from './dom.js?v=a0076b86';
-import { mluv } from './hlas.js?v=a0076b86';
-import { oslava, zvuk } from './efekty.js?v=a0076b86';
+// samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
+import { h } from './dom.js?v=e8a85634';
+import { mluv } from './hlas.js?v=e8a85634';
+import { oslava, zvuk } from './efekty.js?v=e8a85634';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -130,14 +130,14 @@ export function zapisZvire(nazev) {
   return true;
 }
 // Sbírka po prostředích (K108, K109): každé zvíře jen jednou, štítky prostředí s barvou jako na mapě a počítadlem.
-export function otevriSbirkuZvirat({ zvirata, ukaz, prostredi = {}, filtr = null }) {
+export function otevriSbirkuZvirat({ zvirata, ukaz, prostredi = {}, filtr = null, vytiskni = null }) {
   const v = new Set(videnaZvirata());
   const jednou = new Map();
   for (const z of zvirata) if (!jednou.has(z.name)) jednou.set(z.name, z);
   const vsechna = [...jednou.values()];
   const kolik = (seznam) => `${seznam.filter((z) => v.has(z.name)).length} z ${seznam.length}`;
   const biomy = Object.keys(prostredi).filter((b) => vsechna.some((z) => z.biom === b));
-  const otevri = (f) => otevriSbirkuZvirat({ zvirata, ukaz, prostredi, filtr: f });
+  const otevri = (f) => otevriSbirkuZvirat({ zvirata, ukaz, prostredi, filtr: f, vytiskni });
   const zobrazena = filtr ? vsechna.filter((z) => z.biom === filtr) : vsechna;
   const stitky = biomy.length ? h('div', { class: 'stitky sbirka-filtr', role: 'group', 'aria-label': 'Prostředí' },
     h('button', { type: 'button', class: 'stitek', 'aria-pressed': String(!filtr), onclick: () => otevri(null) }, `🌍 Všechna · ${kolik(vsechna)}`),
@@ -146,7 +146,9 @@ export function otevriSbirkuZvirat({ zvirata, ukaz, prostredi = {}, filtr = null
   okno('sbirka-zvirat', '🐾 Moje sbírka zvířat', `Máš ${kolik(vsechna)} zvířat. Zvíře přibude, když otevřeš jeho kartu na glóbu.`, stitky,
     h('div', { class: 'album' }, ...zobrazena.map((z) => (v.has(z.name)
       ? h('button', { type: 'button', class: 'album-vlajka sbirka-zvire', 'data-biom': z.biom || '', onclick: () => ukaz?.(z) }, h('span', { class: 'sbirka-ikona', 'aria-hidden': 'true' }, z.ikona), h('small', {}, z.name))
-      : h('span', { class: 'album-vlajka chybi', 'data-biom': z.biom || '', title: 'Ještě neobjeveno' }, h('span', { 'aria-hidden': 'true' }, '?'), h('small', {}, '…'))))));
+      : h('span', { class: 'album-vlajka chybi', 'data-biom': z.biom || '', title: 'Ještě neobjeveno' }, h('span', { 'aria-hidden': 'true' }, '?'), h('small', {}, '…'))))),
+    // Sbírka na papír (K213): zaškrtnutá zvířata, která už jsou objevená, po prostředích.
+    vytiskni ? h('p', { class: 'karticky-tisk' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => vytiskni() }, '🖨️ Vytisknout sbírku')) : null);
 }
 
 // ------------------------------------------------------------------ zimní sníh
@@ -216,7 +218,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=a0076b86');
+  const { velikonoce } = await import('./kultura.js?v=e8a85634');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -509,4 +511,38 @@ export function otevriCeskoVCislech({ obce, ukaz, vrstva }) {
     })),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => mluv(cteni) }, '🔊 Přečíst')),
     h('p', { class: 'poznamka' }, 'Obce a počty obyvatel podle Wikidat – čísla se rok od roku trochu mění.'));
+}
+
+// ------------------------------------------------------------------ listy k tisku (dávka 540)
+// Pracovní listy, plakáty a kartičky z dat glóbu – každý na A4. tiskni(akce) list sestaví a otevře tisk.
+export const LISTY_K_TISKU = [
+  ['🐾 Zvířata', [
+    ['tiskZvirataProstredi', '🐾', 'Kde žijí zvířata? Spoj čarou', 'Osm zvířat a osm prostředí – s klíčem'],
+    ['tiskCoJi', '🍽️', 'Co jí zvíře?', 'Býložravec, masožravec, hmyzožravec, nebo všežravec – s klíčem'],
+    ['tiskKarticekZvirat', '✂️', 'Kartičky zvířat k vystřižení', 'Velikost, váha, potrava a prostředí – na řazení i kvarteto'],
+    ['tiskPlakatuZvirat', '🌍', 'Plakát: zvířata světa podle prostředí', 'Savany, pralesy, pouště, moře, hory…'],
+    ['tiskSbirkyZvirat', '☑️', 'Moje sbírka zvířat', 'Která zvířata už máš objevená – a která tě čekají'],
+  ]],
+  ['🌷 Příroda', [
+    ['tiskRostlinCeska', '🌷', 'Kdy kvetou vzácné rostliny Česka', 'Kalendář kvetení na celý rok'],
+    ['tiskGejziru', '⛲', 'Plakát: gejzíry a horké prameny', 'Old Faithful, Strokkur, Karlovy Vary…'],
+  ]],
+  ['🇨🇿 Česko', [
+    ['tiskOkresu', '🗺️', 'Okresy Česka k vybarvení', 'Slepá mapa 77 okresů s písmeny starých SPZ'],
+    ['tiskKarticekSpz', '🚗', 'Staré SPZ – kartičky k vystřižení', 'Písmena na jedné straně, okres na druhé'],
+    ['tiskTrojmezi', '🔺', 'Trojmezí Česka', 'Kde se potkávají hranice tří států – s řešením'],
+  ]],
+  ['🌐 Svět', [
+    ['tiskSportu', '🏅', 'Odkud jsou sporty a hry?', 'Fotbal, šachy, lego… – s řešením'],
+    ['tiskMoreStatu', '🌊', 'Bez moře, na ostrově, nebo u moře?', 'Státy s vlajkami – s klíčem'],
+    ['tiskHodin', '🕰️', 'Orloje a hodiny – nakresli ručičky', 'Šest ciferníků a klíč'],
+  ]],
+];
+export function otevriListyKTisku({ tiskni }) {
+  return okno('listy-k-tisku', '🖨️ Listy k tisku', 'Pracovní listy, plakáty a kartičky na A4. Úkoly mají klíč pro rodiče – na další stránce, nebo vzhůru nohama dole.',
+    ...LISTY_K_TISKU.map(([nadpis, listy]) => h('section', { class: 'listy-tisk' }, h('h3', {}, nadpis),
+      h('div', { class: 'listy-tisk-mriz' }, ...listy.map(([akce, ikona, nazev, popis]) => h('button', {
+        type: 'button', class: 'listy-tisk-list', 'data-akce': akce, onclick: () => tiskni(akce),
+      }, h('span', { class: 'listy-tisk-ikona', 'aria-hidden': 'true' }, ikona), h('strong', {}, nazev), h('small', {}, popis)))))),
+    h('p', { class: 'poznamka' }, 'Tip: v okně tisku jde místo tiskárny vybrat „Uložit jako PDF“.'));
 }

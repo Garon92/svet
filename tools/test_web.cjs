@@ -6352,6 +6352,11 @@ const ticho = (k) => k.addInitScript(() => {
         await pridej('kartičky', 1, () => ka.htmlTiskuKarticek(info, 'mesta', 12));
         const tg = await imp('tisk-glob');
         await pridej('glóbus k vystřižení', 1, () => tg.htmlVystrihovanky());
+        // Listy k tisku (dávka 540, K278): úkoly s klíčem nejvýš na dvě stránky, plakáty, kartičky a sbírka na jednu.
+        for (const [klic, nejvic] of Object.entries({ tiskZvirataProstredi: 2, tiskCoJi: 2, tiskKarticekZvirat: 1, tiskPlakatuZvirat: 1, tiskSbirkyZvirat: 1,
+          tiskRostlinCeska: 1, tiskGejziru: 1, tiskOkresu: 1, tiskKarticekSpz: 1, tiskTrojmezi: 1, tiskSportu: 1, tiskMoreStatu: 2, tiskHodin: 2 })) {
+          await pridej(klic, nejvic, () => window.globus.htmlListu(klic));
+        }
         return out;
       });
       const mocStran = {};
@@ -6365,6 +6370,27 @@ const ticho = (k) => k.addInitScript(() => {
         if (stran < 1 || stran > nejvic) mocStran[nazev] = stran;
       }
       ocekavej(listy.length > 100 && !Object.keys(mocStran).length, `tisk: listy na víc stránek, než mají (${JSON.stringify(mocStran)}, listů ${listy.length})`);
+      // Listy k tisku (dávka 540): co na listu má být – 8 zvířat a 8 prostředí, 12 zvířat k zaškrtnutí, 12 kartiček, 77 okresů,
+      // 12 kartiček SPZ, 4 trojmezí, 12 sportů a her, 18 států, 6 ciferníků + 6 v klíči, 30 rostlin a 12 gejzírů. A okno se všemi listy.
+      const list540 = (n) => String(listy.find(([x]) => x === n)?.[2] || '');
+      const kolik540 = (n, re) => (list540(n).match(re) || []).length;
+      const obsah540 = { prostredi: kolik540('tiskZvirataProstredi', /class="pole"/g), coJi: kolik540('tiskCoJi', /<td class="jm">/g),
+        karticky: kolik540('tiskKarticekZvirat', /class="karta"/g), plakat: kolik540('tiskPlakatuZvirat', /<section/g), sbirka: kolik540('tiskSbirkyZvirat', /<li>/g),
+        okresy: kolik540('tiskOkresu', /<li><b>/g), spz: kolik540('tiskKarticekSpz', /class="k"/g), trojmezi: kolik540('tiskTrojmezi', /<li><b>/g),
+        sporty: kolik540('tiskSportu', /<li><span class="ik">/g), more: kolik540('tiskMoreStatu', /<td class="jm">/g), hodiny: kolik540('tiskHodin', /<svg/g),
+        rostliny: kolik540('tiskRostlinCeska', /<td class="jm">/g), kvete: kolik540('tiskRostlinCeska', /class="kvete"/g), gejziry: kolik540('tiskGejziru', /class="g"/g) };
+      obsah540.okno = await page.evaluate(async () => {
+        await window.globus.akce.listyKTisku();
+        const d = document.getElementById('listy-k-tisku');
+        const akce = [...d.querySelectorAll('[data-akce]')].map((b) => b.dataset.akce);
+        const r = { otevreno: d.open, listu: akce.length, bezAkce: akce.filter((a) => typeof window.globus.akce[a] !== 'function') };
+        d.close();
+        return r;
+      });
+      ocekavej(obsah540.prostredi === 16 && obsah540.coJi === 12 && obsah540.karticky === 12 && obsah540.plakat >= 8 && obsah540.sbirka >= 70 && obsah540.okresy === 77
+        && obsah540.spz === 12 && obsah540.trojmezi === 4 && obsah540.sporty === 12 && obsah540.more === 18 && obsah540.hodiny === 12 && obsah540.rostliny === 30
+        && obsah540.kvete >= 60 && obsah540.gejziry === 12 && obsah540.okno.otevreno && obsah540.okno.listu === 13 && !obsah540.okno.bezAkce.length,
+      `listy k tisku: obsah a okno (${JSON.stringify(obsah540)})`);
     }
 
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');

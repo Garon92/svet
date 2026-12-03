@@ -2337,6 +2337,14 @@ button.cesko-cisla-karta:hover, button.cesko-cisla-karta:focus-visible { border-
 .cesko-cisla-karta small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .cesko-cisla-karta strong { font-size: calc(19px * var(--pismo)); }
 .cesko-cisla-akce { font-size: calc(12px * var(--pismo)); color: var(--zluta); }
+/* Listy k tisku (dávka 540) */
+.listy-tisk h3 { margin: 12px 0 6px; font-size: calc(15px * var(--pismo)); }
+.listy-tisk-mriz { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 8px; }
+.listy-tisk-list { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center; text-align: left; padding: 10px 12px;
+  border-radius: 12px; background: var(--panel-svetly); border: 1px solid var(--cara); color: inherit; font: inherit; cursor: pointer; }
+.listy-tisk-list:hover, .listy-tisk-list:focus-visible { border-color: var(--zluta); }
+.listy-tisk-ikona { grid-row: span 2; font-size: calc(28px * var(--pismo)); line-height: 1; }
+.listy-tisk-list small { color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 /* Sbírka zvířat po prostředích (dávka 538) */
 .sbirka-filtr { margin: 0 0 10px; }
 .sbirka-filtr .stitek { display: inline-flex; align-items: center; gap: 4px; }

@@ -1,10 +1,10 @@
 // Hra na cestovatele: z Prahy do Tokia, New Yorku nebo Kapského Města vlakem, autobusem, lodí a letadlem.
 // Letadlo je rychlé, ale drahé, vlak a loď levnější, ale pomalé – kdo se vejde do rozpočtu, vyhrál.
 // Ceny a doby jsou zaokrouhlené a jen přibližné (aby šly porovnat), trasy podle skutečných spojení.
-import { h } from './dom.js?v=a0076b86';
-import { mluv } from './hlas.js?v=a0076b86';
-import { oslava, zvuk } from './efekty.js?v=a0076b86';
-import { oblouk } from './mereni.js?v=a0076b86';
+import { h } from './dom.js?v=e8a85634';
+import { mluv } from './hlas.js?v=e8a85634';
+import { oslava, zvuk } from './efekty.js?v=e8a85634';
+import { oblouk } from './mereni.js?v=e8a85634';
 
 export const MESTA = {
   PRG: ['Praha', 14.42, 50.09], VIE: ['Vídeň', 16.37, 48.21], BER: ['Berlín', 13.4, 52.52], MUN: ['Mnichov', 11.58, 48.14], PAR: ['Paříž', 2.35, 48.86],

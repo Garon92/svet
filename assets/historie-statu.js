@@ -204,6 +204,7 @@ export const OSTROVY_STATU = {
   JPN: ['Ostrovní stát', 'přes 14 000 ostrovů – největší je Honšú, kde leží i Tokio'],
   MDG: ['Ostrovní stát', 'ostrov Madagaskar – čtvrtý největší ostrov světa – a kolem něj pár malých'],
   LKA: ['Ostrovní stát', 'ostrov Srí Lanka a kolem něj malé ostrůvky'],
+  TWN: ['Ostrovní stát', 'velký ostrov Tchaj-wan a kolem něj malé ostrovy'],
   CUB: ['Ostrovní stát', 'ostrov Kuba (největší v Karibiku), Isla de la Juventud a přes 4 000 malých ostrůvků'],
   JAM: ['Ostrovní stát', 'ostrov Jamajka a kolem něj pár malých ostrůvků'],
   NZL: ['Ostrovní stát', 'dva velké ostrovy – Jižní (ten je větší) a Severní – a stovky menších'],
