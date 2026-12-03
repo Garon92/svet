@@ -679,6 +679,21 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   a u článků o válkách a násilí se fotka z Wikipedie neukáže (text ano).
 - **Ovládání na iPadu:** kartu jde tahem prstem po nadpisu schovat a zase ukázat, legenda vrstev se posune vedle
   otevřené karty a sevření nebo otáčení glóbu prsty už kartu neotevře.
+- **Karta státu:** krátká historie ve třech větách u všech 196 států, sbalený blok 📚 Odkud jsou údaje (Wikidata,
+  Natural Earth, Wikipedie, kurz ČNB…) a u anglického názvu 🗣️ Řekni to anglicky – mikrofon pozná, jestli výslovnost sedí.
+- **Příroda:** nové vrstvy Rostliny světa (33 rostlin – baobab, sekvoje, raflézie…), Vzácné rostliny Česka (18 chráněných
+  rostlin s místem, kde rostou) a Kde leží sníh (osmidenní souhrn z družice); Zvířata světa mají 80 zvířat a kroužek
+  každého zvířete má barvu prostředí, kde žije (savana, prales, moře, polární kraje…).
+- **Pravěk:** 25 nových dinosaurů i z Austrálie, Antarktidy nebo Maroka, nejstarší doby kambrium, devon a karbon
+  (500–300 mil. let) a u každého období podnebí.
+- **Česko:** vrstva Cyklostezky (sedm dálkových tras – Labská stezka, Greenways Praha–Vídeň, stezka železné opony…)
+  a plán rodinného výletu z míst ⭐ Chci se tam podívat.
+- **Hry a kvízy:** logická hra Stavitel mostů, kvíz 🎧 Bez dívání (hlas čte otázky, odpovídá se hlasem), krátká ukázka
+  pravidel před prvním Soubojem o mapu a desková hra Závod po Evropě k vytištění.
+- **Pro rodiče:** vzkaz pro dítě i namluvený vlastním hlasem (nahrávka zůstane v zařízení) a přepnutí na jiné dítě
+  chráněné PINem; kreslení po glóbu perem Apple Pencil podle přítlaku.
+- **Rychlost:** hry a nápověda se načtou až při prvním otevření, náhledy map ke stažení jsou ve WebP a okna jde zavřít
+  tahem prstem dolů jako kartu.
 
 ## Mapy ke stažení
 

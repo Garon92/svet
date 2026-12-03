@@ -812,7 +812,7 @@ def build_zvirata():
         for lon, lat in z['kde']:
             feats.append(geojson_feature(Point(lon, lat), {
                 'zid': i, 'name': z['name'], 'ikona': z['ikona'], 'wiki': z.get('wiki') or z['name'],
-                'zije': z['zije']}, 3))
+                'zije': z['zije'], 'biom': z.get('biom')}, 3))
     return feats
 
 

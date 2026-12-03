@@ -6891,6 +6891,18 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         }, [akce, okno, data]);
         ocekavej(karty.pocet >= aspon && !karty.neznamy.length && karty.zavreno, `${okno} (${JSON.stringify(karty)})`);
       }
+      // Prostředí zvířat (I015): každé zvíře z mapy má prostředí; legenda vrstvy vysvětlí barvy kroužků.
+      const prostredi = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const z = await fetch('/data/zvirata.json').then((r) => r.json());
+        const bez = [...new Set(z.features.filter((f) => !['savana', 'step', 'poust', 'prales', 'les', 'hory', 'polar', 'more', 'reky'].includes(f.properties.biom)).map((f) => f.properties.name))];
+        window.globus.akce.zvirata();
+        for (let i = 0; i < 50 && !/deštné pralesy/.test(document.getElementById('legenda-mapy')?.textContent || ''); i += 1) await cekej(100);
+        const legenda = document.getElementById('legenda-mapy')?.textContent || '';
+        document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Zvířata světa"]')?.click();
+        return { bez, legenda: /savany a suché křoviny/.test(legenda) && /polární kraje/.test(legenda) && /Barva kroužku/.test(legenda) };
+      });
+      ocekavej(!prostredi.bez.length && prostredi.legenda, `prostředí zvířat (${JSON.stringify(prostredi)})`);
       // Jak velké je zvíře (G046): každé zvíře z mapy zvířat má velikost; žirafa = 5 dětí na sobě, kivi je menší než polovina dítěte.
       const velikosti = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
