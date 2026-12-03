@@ -1,7 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=2e12bd46';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2e12bd46';
+import { h } from './dom.js?v=ab8832cc';
+import { KAMERY } from './sluzba.js?v=ab8832cc';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=ab8832cc';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -20,6 +21,7 @@ export const OBJEVUJ = [
       ['🏙️', 'Nejvyšší stavby světa', 'Burdž Chalífa, Eiffelovka… a kolikrát jsou vyšší než Petřín.', 'stavby'],
       ['🌉', 'Mosty a tunely', 'Golden Gate, Eurotunel, nejdelší most světa.', 'mosty'],
       ['✈️', 'Letový provoz', 'Letadla na nejrušnějších trasách světa – ukázka, kudy se létá.', 'letadla'],
+      ...(KAMERY ? [['📷', 'Webkamery světa', 'Jak to teď vypadá na horách, u moře i ve městech – obrázky z kamer.', 'kamery']] : []),
       ['🛫', 'Letiště', 'Letiště Česka a ta nejzajímavější na světě – na pláži, na umělém ostrově i s vodopádem uvnitř.', 'letiste'],
       ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
       ['🏛️', 'Slavné stavby světa', 'Eiffelova věž, Koloseum, pyramidy, Tádž Mahal – kdy je postavili?', 'slavneStavby'],
@@ -294,6 +296,9 @@ export const OBJEVUJ = [
       ['🦖', 'Kvíz: dinosauři', 'Žil tyranosaurus v juře, nebo ve křídě? A kde našli velociraptora?', 'rychly_dinosauri'],
       ['🕰️', 'Kvíz: komu patřilo území?', 'Čí bylo území dnešního Česka v roce 1500? A Egypta v roce 1648? Z map minulosti.', 'rychly_rise'],
       ['🧭', 'Kvíz: polokoule a rovník', 'Leží Austrálie na jižní polokouli? A Brazílie na západní? Které město je blíž rovníku?', 'rychly_polokoule'],
+      ['🧭', 'Kvíz: které město je severněji?', 'Berlín, nebo Vídeň? Madrid, nebo Řím? Které hlavní město je blíž severnímu pólu?', 'rychly_severneji'],
+      ['🏞️', 'Kvíz: řeky hlavních měst', 'Praha a Vltava, Paříž a Seina – na které řece leží Londýn, Káhira nebo Bangkok?', 'rychly_rekyHlavnichMest'],
+      ['🗺️', 'Kvíz: Čechy, Morava, nebo Slezsko?', 'Leží Jihlava v Čechách, nebo na Moravě? A Opava? Poznáš historickou zemi města?', 'rychly_zemeMest'],
       ['👋', 'Kvíz: jak se zdraví ve světě?', 'Bonjour, Hola, Konničiwa… Poznáš, ve kterém jazyce se takhle zdraví?', 'rychly_pozdravy'],
       ['✈️', 'Kvíz: kam letí letadlo?', 'Letadlo letí z Prahy na jihozápad 1 700 km – kam doletí? Světové strany a vzdálenosti.', 'rychly_letadlo'],
       ['🌳', 'Kvíz: kdo žije v jaké krajině?', 'Lev, sob, nebo kakaovník – ve které přírodní krajině je najdeš?', 'rychly_krajinyZivot'],
@@ -410,7 +415,7 @@ function prepniOblibenou(klic) {
 }
 
 // Dlaždice, které bez internetu nefungují (živá data, rádia, fotky z Wikimedia) – offline se ztlumí a řeknou proč (A009, E080).
-const JEN_ONLINE = new Set(['letadla', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'kvizCzMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
+const JEN_ONLINE = new Set(['letadla', 'kamery', 'zemetreseni', 'zare', 'pocasi', 'vitr', 'radar', 'radia', 'radiohra', 'iss', 'kvizMestaFoto', 'kvizCzMestaFoto', 'fotkaDne', 'snimekDne', 'pocasiDoma']);
 
 // Doporučení (E079): dlaždice ze stejných skupin jako oblíbené a naposledy otevřené, které tam ještě nejsou.
 // Pořadí se mění jednou za den (podle data) – při každém otevření Objevuj se tedy nepřehází.

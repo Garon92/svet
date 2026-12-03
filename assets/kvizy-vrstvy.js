@@ -154,6 +154,83 @@ export function otazkyRozhledny(body, n = 10) {
   return dvojice(p, { otazka: '🗼 Která rozhledna je vyšší?', vyhrava: (a, b) => (a.v > b.v ? a : b), rozdil: (a, b) => Math.abs(a.v - b.v) >= 4,
     vysvetleni: (a, b) => `${a.nazev} (${a.misto}): ${m(a)} · ${b.nazev} (${b.misto}): ${m(b)}.`, n });
 }
+// Na které řece leží hlavní město? (K045) – [město, stát, řeka, zajímavost]. Jen města, kterými velká řeka opravdu teče.
+const REKY_HLAVNICH_MEST = [
+  ['Praha', 'Česko', 'Vltava', 'Kousek za Prahou, u Mělníka, se Vltava vlévá do Labe.'],
+  ['Bratislava', 'Slovensko', 'Dunaj', 'Z Bratislavy je to po Dunaji do Vídně jen asi 60 km.'],
+  ['Vídeň', 'Rakousko', 'Dunaj', ''],
+  ['Budapešť', 'Maďarsko', 'Dunaj', 'Dunaj dělí město na dvě části – Budín a Pešť.'],
+  ['Bělehrad', 'Srbsko', 'Dunaj', 'V Bělehradu se do Dunaje vlévá řeka Sáva.'],
+  ['Berlín', 'Německo', 'Spréva', ''],
+  ['Paříž', 'Francie', 'Seina', 'Přes Seinu vede v Paříži přes 30 mostů.'],
+  ['Londýn', 'Spojené království', 'Temže', 'Přes Temži vede slavný zvedací most Tower Bridge.'],
+  ['Řím', 'Itálie', 'Tibera', 'Podle pověsti po Tibeře připluli v košíku malí Romulus a Remus a našla je vlčice.'],
+  ['Madrid', 'Španělsko', 'Manzanares', ''],
+  ['Lisabon', 'Portugalsko', 'Tejo', 'Tejo je nejdelší řeka Pyrenejského poloostrova.'],
+  ['Varšava', 'Polsko', 'Visla', 'Visla je nejdelší řeka Polska.'],
+  ['Moskva', 'Rusko', 'Moskva', 'Řeka se jmenuje stejně jako město!'],
+  ['Kyjev', 'Ukrajina', 'Dněpr', ''],
+  ['Dublin', 'Irsko', 'Liffey', ''],
+  ['Amsterdam', 'Nizozemsko', 'Amstel', 'Na řece Amstel postavili hráz (dam) – odtud jméno Amsterdam.'],
+  ['Bern', 'Švýcarsko', 'Aare', ''],
+  ['Lublaň', 'Slovinsko', 'Lublanica', ''],
+  ['Záhřeb', 'Chorvatsko', 'Sáva', ''],
+  ['Riga', 'Lotyšsko', 'Daugava', ''],
+  ['Vilnius', 'Litva', 'Neris', ''],
+  ['Skopje', 'Severní Makedonie', 'Vardar', ''],
+  ['Káhira', 'Egypt', 'Nil', 'Nil je jedna z nejdelších řek světa.'],
+  ['Chartúm', 'Súdán', 'Nil', 'V Chartúmu se stékají Modrý a Bílý Nil.'],
+  ['Bamako', 'Mali', 'Niger', ''],
+  ['Niamey', 'Niger', 'Niger', 'Řeka se jmenuje stejně jako stát.'],
+  ['Kinshasa', 'Demokratická republika Kongo', 'Kongo', 'Naproti přes řeku leží Brazzaville – kromě Říma a Vatikánu nejsou žádná dvě hlavní města blíž u sebe.'],
+  ['Brazzaville', 'Kongo', 'Kongo', 'Naproti přes řeku leží Kinshasa.'],
+  ['Bagdád', 'Irák', 'Tigris', ''],
+  ['Bangkok', 'Thajsko', 'Čao Praja', ''],
+  ['Phnompenh', 'Kambodža', 'Mekong', ''],
+  ['Vientiane', 'Laos', 'Mekong', 'Na druhém břehu Mekongu už je Thajsko.'],
+  ['Hanoj', 'Vietnam', 'Rudá řeka', 'Rudá je řeka od červenohnědého bahna, které nese.'],
+  ['Soul', 'Jižní Korea', 'Han', ''],
+  ['Washington', 'Spojené státy', 'Potomac', ''],
+  ['Ottawa', 'Kanada', 'Ottawa', 'Řeka se jmenuje stejně jako město.'],
+];
+export function otazkyRekyHlavnichMest(n = 10) {
+  const p = REKY_HLAVNICH_MEST.map(([m, s, r, z]) => ({ q: `🏞️ Na které řece leží ${m} (${s})?`, a: r, vysvetleni: `${m} – řeka ${r}.${z ? ` ${z}` : ''}` }));
+  return sMoznostmi(p, REKY_HLAVNICH_MEST.map((x) => x[2]), n);
+}
+// Které hlavní město je severněji? (K046) – dvojice ze stejného světadílu, aspoň 2° od sebe (na mapě je to vidět).
+export function otazkySeverneji(info, mesta, n = 10) {
+  const p = (mesta?.features || []).filter((f) => f.properties.typ === 'hl' && info?.[f.properties.id]?.stat)
+    .map((f) => ({ nazev: `${f.properties.name} (${info[f.properties.id].name})`, mesto: f.properties.name, lat: f.geometry.coordinates[1], kont: info[f.properties.id].kont }));
+  const kde = (x) => (Math.abs(x.lat) < 1 ? 'skoro přesně na rovníku' : `${Math.round(Math.abs(x.lat))}° ${x.lat >= 0 ? 'severně' : 'jižně'} od rovníku`);
+  return dvojice(p, { otazka: '🧭 Které hlavní město leží severněji – blíž severnímu pólu?', vyhrava: (a, b) => (a.lat > b.lat ? a : b),
+    rozdil: (a, b) => a.kont === b.kont && Math.abs(a.lat - b.lat) >= 2,
+    vysvetleni: (a, b) => `${a.mesto}: ${kde(a)} · ${b.mesto}: ${kde(b)}. Čím dál od rovníku na sever, tím severněji.`, n });
+}
+// Čechy, Morava, nebo Slezsko? (K044) – historická země města. Jen města celá v jedné zemi (Ostrava a Frýdek-Místek
+// leží na hranici Moravy a Slezska, proto tu nejsou).
+const ZEME_MEST = {
+  Čechy: ['Praha', 'Plzeň', 'Liberec', 'Ústí nad Labem', 'Hradec Králové', 'Pardubice', 'České Budějovice', 'Karlovy Vary', 'Tábor', 'Kladno',
+    'Mladá Boleslav', 'Teplice', 'Most', 'Děčín', 'Cheb', 'Písek', 'Kolín', 'Kutná Hora', 'Trutnov', 'Domažlice', 'Klatovy', 'Havlíčkův Brod',
+    'Český Krumlov', 'Litomyšl'],
+  Morava: ['Brno', 'Olomouc', 'Zlín', 'Jihlava', 'Prostějov', 'Přerov', 'Kroměříž', 'Uherské Hradiště', 'Hodonín', 'Znojmo', 'Břeclav',
+    'Vyškov', 'Třebíč', 'Šumperk', 'Vsetín', 'Valašské Meziříčí', 'Nový Jičín', 'Mikulov', 'Telč', 'Blansko'],
+  Slezsko: ['Opava', 'Karviná', 'Havířov', 'Třinec', 'Český Těšín', 'Bruntál', 'Krnov', 'Jeseník', 'Bohumín', 'Hlučín', 'Orlová'],
+};
+const V_ZEMI = { Čechy: 'v Čechách', Morava: 'na Moravě', Slezsko: 've Slezsku' };
+const POZNAMKA_ZEME = {
+  Praha: 'Praha je hlavní město Čech i celého Česka.', Brno: 'Brno je největší město Moravy.', Opava: 'Opava je historické hlavní město českého Slezska.',
+  Jihlava: 'Jihlava leží kousek od hranice s Čechami – na řece Jihlavě, která byla zemskou hranicí.', Olomouc: 'Olomouc bývala hlavním městem Moravy.',
+  'Český Těšín': 'Řeka Olše dělí Těšín na český Český Těšín a polský Cieszyn.', Hlučín: 'Hlučínsko patřilo do roku 1920 k Prusku.',
+};
+export function otazkyZemeMest(n = 10) {
+  const p = Object.entries(ZEME_MEST).flatMap(([zeme, mesta]) => mesta.map((m) => ({
+    q: `🗺️ Leží ${m} v Čechách, na Moravě, nebo ve Slezsku?`, a: zeme, vysvetleni: `${m} leží ${V_ZEMI[zeme]}.${POZNAMKA_ZEME[m] ? ` ${POZNAMKA_ZEME[m]}` : ''}`,
+  })));
+  // Slezska je méně – ať přijde aspoň jedno slezské město, vezme se z každé země zvlášť.
+  const slezska = p.filter((x) => x.a === 'Slezsko');
+  const vyber = [...sMoznostmi(slezska, Object.keys(ZEME_MEST), 2, 3), ...sMoznostmi(p.filter((x) => x.a !== 'Slezsko'), Object.keys(ZEME_MEST), n - 2, 3)];
+  return zamichej(vyber).map((x) => ({ ...x, moznosti: ['Čechy', 'Morava', 'Slezsko'] }));
+}
 export function otazkyPanovnici(body, n = 10) {
   const rok = (x) => {
     const t = String(x[5] || '');

@@ -7,6 +7,10 @@
 //  • GET /letadla?lat=50.1&lon=14.4&r=250  →  { "cas": …, "letadla": [[hex, volací znak, lat, lon, výška m, km/h, směr, typ,
 //    popis typu, registrace, kategorie], …] }
 //    Skutečná letadla v okruhu r námořních mil (nejvýš 250) z komunitní sítě přijímačů ADS-B: adsb.fi (záložně adsb.lol).
+//  • GET /kamery?lat=50.1&lon=14.4&r=100  →  { "kamery": [[id, název, lat, lon, obrázek, město, kód země, stránka kamery,
+//    čas snímku], …] }
+//    Webkamery v okruhu r km (nejvýš 250) z Windy Webcams API. Potřebuje klíč z https://api.windy.com/keys uložený
+//    jako tajemství Workeru (npx wrangler secret put WINDY_KEY) – klíč se nikdy neposílá do prohlížeče. Bez klíče 503.
 //
 // Nic neukládá a nic neloguje. Odpověď smí číst jen Glóbus (garon92.github.io) a jeho testovací verze na tomhle počítači.
 // Nasazení (jednou): cd tools/sluzba && npx wrangler deploy – adresu pak zapsat do assets/sluzba.js (SLUZBA).
@@ -26,7 +30,7 @@ const ZAKAZANE_PORTY = new Set([0, 21, 22, 23, 25, 53, 110, 111, 135, 139, 143, 
 const PLAYLIST = /mpegurl|x-scpls|pls\+xml/i;
 
 export default {
-  async fetch(pozadavek) {
+  async fetch(pozadavek, env = {}) {
     const puvod = pozadavek.headers.get('Origin') || '';
     const cors = { Vary: 'Origin', ...(PUVODY.some((r) => r.test(puvod)) ? { 'Access-Control-Allow-Origin': puvod } : {}) };
     const json = (data, status = 200, dalsi = {}) => new Response(JSON.stringify(data), {
@@ -36,6 +40,7 @@ export default {
     if (pozadavek.method !== 'GET') return json({ chyba: 'jen GET' }, 405);
     const url = new URL(pozadavek.url);
     if (url.pathname === '/letadla') return letadla(url.searchParams, json);
+    if (url.pathname === '/kamery') return kamery(url.searchParams, json, env.WINDY_KEY);
     if (url.pathname !== '/' && url.pathname !== '/pisen') return json({ chyba: 'neznámá služba' }, 404);
     const adresa = url.searchParams.get('u') || '';
     if (!povolena(adresa)) return json({ chyba: 'neplatná adresa' }, 400);
@@ -258,4 +263,48 @@ export function letadlo(a) {
     stopy == null ? null : Math.max(0, Math.round(stopy * 0.3048)), typeof a.gs === 'number' ? Math.round(a.gs * 1.852) : null,
     smer == null ? null : Math.round(smer), text(a.t, 6), text(a.desc, 60), text(a.r, 12), text(a.category, 3),
   ];
+}
+
+// ---------------------------------------------------------------- webkamery (Windy)
+async function kamery(parametry, json, klic) {
+  if (!klic) return json({ chyba: 'webkamery nejsou nastavené', kamery: [] }, 503);
+  const lat = Number(parametry.get('lat'));
+  const lon = Number(parametry.get('lon'));
+  const r = Math.round(Number(parametry.get('r') || 100));
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && r >= 5 && r <= 250)) return json({ chyba: 'neplatné místo' }, 400);
+  // Zaokrouhlení středu (0,25° ≈ do 28 km) a okruhu po 25 km: sousední dotazy dostanou stejnou odpověď z mezipaměti.
+  const la = (Math.round(lat * 4) / 4).toFixed(2);
+  const lo = (Math.round(lon * 4) / 4).toFixed(2);
+  const okruh = Math.min(250, Math.ceil((r + 20) / 25) * 25);
+  try {
+    const odpoved = await fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${la},${lo},${okruh}&limit=50&include=images,location,urls`, {
+      headers: { 'x-windy-api-key': klic, 'User-Agent': UA, Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      // Obrázky mají v adrese klíč platný jen pár minut – odpověď se proto drží nejvýš 4 minuty.
+      cf: { cacheTtl: 240, cacheEverything: true },
+    });
+    if (!odpoved.ok) return json({ chyba: `windy ${odpoved.status}`, kamery: [] }, 502);
+    const data = await odpoved.json();
+    const seznam = (data?.webcams || []).map(kamera).filter(Boolean);
+    return json({ cas: Date.now(), kamery: seznam }, 200, { 'Cache-Control': 'public, max-age=60' });
+  } catch {
+    return json({ chyba: 'windy neodpovídá', kamery: [] }, 502);
+  }
+}
+
+// Jedna kamera zkráceně: [id, název, lat, lon, obrázek (https), město, kód země (cz; když chybí, název země), stránka kamery
+// na windy.com, čas snímku (ms)].
+// Jen kamery, které teď fungují a mají obrázek.
+export function kamera(w) {
+  const m = w?.location || {};
+  const lat = Number(m.latitude);
+  const lon = Number(m.longitude);
+  const https = (x) => (typeof x === 'string' && /^https:\/\//.test(x) ? x : null);
+  const obrazek = https(w?.images?.current?.preview) || https(w?.images?.current?.thumbnail);
+  const id = String(w?.webcamId ?? w?.id ?? '').replace(/\D/g, '');
+  if (!id || !obrazek || !Number.isFinite(lat) || !Number.isFinite(lon) || (w.status && w.status !== 'active')) return null;
+  const text = (x, n) => String(x ?? '').trim().slice(0, n);
+  const cas = Date.parse(w.lastUpdatedOn || '');
+  return [id, text(w.title, 90), Math.round(lat * 1e4) / 1e4, Math.round(lon * 1e4) / 1e4, obrazek, text(m.city, 50), m.country_code ? text(m.country_code, 2).toLowerCase() : text(m.country, 50),
+    https(w.urls?.detail) || `https://www.windy.com/webcams/${id}`, Number.isFinite(cas) ? cas : null];
 }

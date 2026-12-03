@@ -117,6 +117,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Radio Browser (`tools/build_radia.py`) – jen stanice se zabezpečeným streamem (MP3/AAC, hrají i na iPadu), bez stanic pro
   dospělé; když stará adresa nehraje, glóbus se databáze zeptá na novou. Zvuk jde přímo od rádia a až po klepnutí, hymna
   nebo hlas zvířete rádio ztlumí a předčítání přes hrající rádio nemluví. Bez internetu rádia nehrají (do zařízení se neukládají).
+  **🎵 Teď hraje:** když rádio vysílá název písně, ukáže se nad přehrávačem s obalem desky a tlačítky **Spotify** a **YouTube**
+  (hledání v novém okně; rodičovský zámek odkazů je skryje). Název se bere z platformy rádia (Triton, Zeno, radio.co, radiojar,
+  laut.fm), přímo ze streamu, nebo přes službu Glóbu (viz Jak to funguje uvnitř) a písnička se ověří v katalogu iTunes – zprávy,
+  reklama ani název stanice se jako písnička neukážou. 🎲 **Náhodné rádio** jde vybrat podle světadílu a druhu hudby.
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
   Otevřenou fotku jde **listovat šipkami** ◀ ▶ (i klávesami ← → nebo přejetím prstem) na sousední fotky na obě strany –
   když dojdou, načtou se další o kus dál, takže se dá „procházet“ krajinou pořád dál.
@@ -843,6 +847,12 @@ všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje 
   `pravek.js`, `dejiny.js` – cesty časem.
 - `sw.js` (v kořeni) – offline a mezipaměť: stránka se vždy ověří na serveru, moduly jdou z mezipaměti podle verze.
 
+**Služba Glóbu (`tools/sluzba/`).** Malý Cloudflare Worker na to, co prohlížeč sám nesmí: název písně z vysílání rádií
+(`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč jen jako tajemství
+Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresu
+zapsat do `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby glóbus funguje dál – letadla
+jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo.
+
 **Data a nástroje.** `data/` – GeoJSON a JSON (státy, obce, vrstvy), vznikají skripty `tools/build_*.py` (viz Jak data
 vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `tools/test_casti.cjs` – jeho rozdělení na
 části, `tools/kontrola_wiki.py` – ověří odkazy na Wikipedii, `tools/kontrola_zdroju.py` – týdenní kontrola služeb.
@@ -921,7 +931,11 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
 - Výpočty oblohy: [astronomy-engine](https://github.com/cosinekitty/astronomy) (© Don Cross, MIT) a
   [satellite.js](https://github.com/shashwatak/satellite-js) (MIT) v `assets/vendor/`; dráha ISS (TLE) z wheretheiss.at.
 - Rádia: seznam stanic z komunitní databáze [Radio Browser](https://www.radio-browser.info/); vysílání patří jednotlivým
-  rádiím a přehrává se přímo z jejich serverů.
+  rádiím a přehrává se přímo z jejich serverů. Teď hraje: názvy písní posílají rádia ve vysílání, obaly desek a ověření písní
+  z katalogu iTunes (Apple); tlačítka Spotify a YouTube jen otevřou jejich hledání.
+- Letadla (živě, se službou Glóbu): komunitní síť přijímačů ADS-B [adsb.fi](https://adsb.fi/) (nekomerční použití; záloha
+  [adsb.lol](https://adsb.lol/), ODbL), trasy letů [adsbdb.com](https://www.adsbdb.com/), fotky letadel
+  [Planespotters.net](https://www.planespotters.net/) (vždy s autorem a odkazem). Webkamery: [windy.com](https://www.windy.com/).
 - Siluety dinosaurů: [PhyloPic](https://www.phylopic.org/) – 35 pod CC0 (Danny Anduza, Marie Aimée Allard, Richard
   Rich, David Maas, T. Michael Keesey, Rhiannon Dixon, thetruespinofanboi, François-Louis Pelissier, Amy Beauvois,
   Jagged Fang Designs, JFstudios, Jack Mayer Wood, Craig Dylke, dannj, Scott Hartman), pod

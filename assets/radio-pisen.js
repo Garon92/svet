@@ -2,13 +2,12 @@
 // a YouTube (otevřou se v novém okně). Název písně posílá rádio samo a glóbus se na něj ptá podle toho, kde stanice vysílá:
 //  • velké platformy rádií mají veřejné rozhraní: Triton (StreamTheWorld), Zeno, Radio.co, Radiojar a laut.fm,
 //  • ostatní rádia posílají název přímo ve vysílání (ICY metadata „StreamTitle“). Prohlížeč si o něj smí říct jen
-//    u některých serverů – proto se nejdřív zeptá malé služby glóbu (Cloudflare Worker, tools/radio-worker),
+//    u některých serverů – proto se nejdřív zeptá malé služby glóbu (Cloudflare Worker, tools/sluzba),
 //    která se k rádiu připojí, přečte jen název písně a hned se odpojí.
 // Odkazy se ukážou jen u písničky, kterou zná katalog iTunes – ne u zpráv, reklamy nebo názvu rádia.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
+import { SLUZBA } from './sluzba.js?v=ab8832cc';
 
-// Adresa služby Teď hraje (tools/radio-worker). Prázdná = jen platformy a servery, které dovolí přímé čtení.
-export const SLUZBA = '';
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
 const PRODLEVA = 2500; // první dotaz až po chvíli poslechu – rychlé přepínání ⏭ nic nestahuje
 const LIMIT_DOTAZU = 12_000;
@@ -233,7 +232,7 @@ export class TedHraje {
       if (z && PLATFORMY[z.druh]) return await PLATFORMY[z.druh](z.id, ovladac.signal);
       if (this.sluzba) {
         try {
-          const j = await json(`${this.sluzba}?u=${encodeURIComponent(s.url)}`, ovladac.signal);
+          const j = await json(`${this.sluzba}pisen?u=${encodeURIComponent(s.url)}`, ovladac.signal);
           return j?.t || null;
         } catch (e) {
           if (ovladac.signal.aborted) throw e; // služba neodpověděla včas – zkusí se to příště

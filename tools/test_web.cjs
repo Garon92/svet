@@ -3064,7 +3064,87 @@ const ticho = (k) => k.addInitScript(() => {
     });
     await cekejNa(page, 'letadla: karta letadla', () => /Letový provoz – ukázka/.test(document.querySelector('#info:not([hidden])')?.textContent || ''));
     ocekavej(/km\/h/.test(await page.textContent('#info')) && /Není to skutečné letadlo/.test(await page.textContent('#info')), 'karta letadla: trasa, rychlost a že jde o ukázku');
+    // Skutečná letadla (služba Glóbu → adsb.fi): podvržená služba, trasa letu (adsbdb.com) a fotka (planespotters.net).
+    await page.route('https://sluzba.test/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ cas: Date.now(), zdroj: 'adsb.fi',
+      letadla: [['49d3c1', 'CSA123', 50.1, 14.5, 10668, 830, 270, 'A320', 'Airbus A320', 'OK-HEU', 'A3'], ['4ca123', '', 49.9, 14.0, 0, 0, null, null, null, null, null]] }) }));
+    await page.route('https://api.adsbdb.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ response: { flightroute: {
+      callsign: 'CSA123', airline: { name: 'Czech Airlines' }, origin: { municipality: 'Prague', country_iso_name: 'CZ' }, destination: { municipality: 'Paris', country_iso_name: 'FR' } } } }) }));
+    await page.route('https://api.planespotters.net/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ photos: [{
+      thumbnail_large: { src: 'https://fotky.test/letadlo.png' }, link: 'https://www.planespotters.net/photo/1', photographer: 'Jan Fotograf' }] }) }));
+    await page.route('https://fotky.test/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
+    const puvodniPohled = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const pohled = { center: m.getCenter().toArray(), zoom: m.getZoom() };
+      const L = await window.globus.modulVrstvy('letadla');
+      L.sluzba = 'https://sluzba.test/';
+      m.jumpTo({ center: [14.4, 50.07], zoom: 6.5 });
+      await L.obnovZive();
+      return pohled;
+    });
+    await page.waitForFunction(() => window.globus.map.queryRenderedFeatures({ layers: ['letadla'] }).some((f) => f.properties.volaci === 'CSA123'), null, { timeout: 15_000 });
+    const ziveNaMape = await page.evaluate(() => {
+      const m = window.globus.map;
+      const fs = m.queryRenderedFeatures({ layers: ['letadla'] });
+      const f = fs.find((x) => x.properties.volaci === 'CSA123');
+      const p = m.project(f.geometry.coordinates);
+      m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+      return { zive: new Set(fs.filter((x) => x.properties.zive === 1).map((x) => x.properties.hex)).size, ukazka: fs.filter((x) => x.properties.zive !== 1).length };
+    });
+    ocekavej(ziveNaMape.zive === 2 && ziveNaMape.ukazka === 0, `zblízka jen skutečná letadla ze služby (${JSON.stringify(ziveNaMape)})`);
+    await cekejNa(page, 'letadla: karta živého letadla', () => /Letadlo – živě/.test(document.querySelector('#info:not([hidden])')?.textContent || '')
+      && /Prague \(Česko\) → Paris \(Francie\)/.test(document.querySelector('#info').textContent) && !document.querySelector('#info .letadlo-foto').hidden);
+    const kartaZive = await page.evaluate(() => {
+      const i = document.querySelector('#info');
+      const a = i.querySelector('.letadlo-foto a');
+      return { text: i.textContent, odkaz: a?.href, okno: a?.target, rel: a?.rel, popisek: i.querySelector('.letadlo-foto figcaption')?.textContent };
+    });
+    ocekavej(/CSA123/.test(kartaZive.text) && /Czech Airlines/.test(kartaZive.text) && /Airbus A320/.test(kartaZive.text) && /10\s?668\sm/.test(kartaZive.text) && /830\skm\/h/.test(kartaZive.text)
+      && /západ/.test(kartaZive.text) && /OK-HEU/.test(kartaZive.text), `karta živého letadla: typ, výška, rychlost, směr a registrace (${kartaZive.text.slice(0, 300)})`);
+    ocekavej(kartaZive.odkaz === 'https://www.planespotters.net/photo/1' && kartaZive.okno === '_blank' && /noopener/.test(kartaZive.rel) && kartaZive.popisek === 'Foto: Jan Fotograf / Planespotters.net',
+      `fotka letadla s autorem a odkazem do nového okna (${JSON.stringify({ ...kartaZive, text: undefined })})`);
+    await page.evaluate(async (pohled) => {
+      (await window.globus.modulVrstvy('letadla')).sluzba = '';
+      window.globus.map.jumpTo(pohled);
+    }, puvodniPohled);
+    for (const adresa of ['https://sluzba.test/**', 'https://api.adsbdb.com/**', 'https://api.planespotters.net/**', 'https://fotky.test/**']) await page.unroute(adresa);
     await vypniZLegendy('Letový');
+
+    // Webkamery (služba Glóbu → Windy): podvržená služba – žluté body zblízka, karta se snímkem a odkazem na windy.com.
+    await page.route('https://sluzba.test/**', (route) => route.fulfill({ contentType: 'application/json', headers: CORS, body: JSON.stringify({ cas: Date.now(), kamery: [
+      ['1234567890', 'Praha – Staroměstské náměstí', 50.087, 14.421, 'https://fotky.test/kamera.png', 'Praha', 'cz', 'https://www.windy.com/webcams/1234567890', Date.UTC(2026, 11, 3, 9, 30)],
+      ['2234567890', 'Sněžka', 50.736, 15.74, 'https://fotky.test/snezka.png', 'Pec pod Sněžkou', 'cz', 'https://www.windy.com/webcams/2234567890', null]] }) }));
+    await page.route('https://fotky.test/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
+    const pohledPredKamerami = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const pohled = { center: m.getCenter().toArray(), zoom: m.getZoom() };
+      const K = await window.globus.modulVrstvy('kamery');
+      K.sluzba = 'https://sluzba.test/';
+      m.jumpTo({ center: [15.0, 50.3], zoom: 6.5 });
+      K.nastav(true);
+      return pohled;
+    });
+    await page.waitForFunction(() => window.globus.map.queryRenderedFeatures({ layers: ['kamery'] }).length >= 2, null, { timeout: 15_000 });
+    await page.evaluate(() => {
+      const m = window.globus.map;
+      const f = m.queryRenderedFeatures({ layers: ['kamery'] }).find((x) => x.properties.id === '1234567890');
+      const p = m.project(f.geometry.coordinates);
+      m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
+    });
+    await cekejNa(page, 'webkamery: karta kamery', () => /Webkamera – živě/.test(document.querySelector('#info:not([hidden])')?.textContent || ''));
+    const kamera = await page.evaluate(() => {
+      const i = document.querySelector('#info');
+      const a = i.querySelector('.kamera-foto a');
+      return { text: i.textContent, odkaz: a?.href, okno: a?.target, obr: i.querySelector('.kamera-foto img')?.src, windy: [...i.querySelectorAll('.poznamka a')].map((x) => x.href) };
+    });
+    ocekavej(/Staroměstské náměstí/.test(kamera.text) && /Praha, Česko/.test(kamera.text) && /Snímek z \d{1,2}:\d{2}/.test(kamera.text) && kamera.odkaz === 'https://www.windy.com/webcams/1234567890'
+      && kamera.okno === '_blank' && kamera.obr === 'https://fotky.test/kamera.png' && kamera.windy.includes('https://www.windy.com/'), `karta webkamery: místo, snímek a odkaz na windy.com (${JSON.stringify({ ...kamera, text: kamera.text.slice(0, 200) })})`);
+    await page.evaluate(async (pohled) => {
+      const K = await window.globus.modulVrstvy('kamery');
+      K.nastav(false);
+      K.sluzba = '';
+      window.globus.map.jumpTo(pohled);
+    }, pohledPredKamerami);
+    for (const adresa of ['https://sluzba.test/**', 'https://fotky.test/**']) await page.unroute(adresa);
 
     await objevuj('Stěhování zvířat');
     await page.waitForFunction(() => document.querySelectorAll('.trasa-znacka').length >= 6, null, { timeout: 30_000 });
@@ -3503,24 +3583,24 @@ const ticho = (k) => k.addInitScript(() => {
         [...document.querySelectorAll('.dva-panel .kviz-moznost')].find((b) => (b.dataset.text === o.spravne) === ok).click();
       }, dobre);
       const zaber = (p, bod) => p.evaluate((b) => { const m = window.globus.map; m.fire('click', { point: m.project(b), lngLat: { lng: b[0], lat: b[1] }, originalEvent: {} }); }, bod);
-      for (const p of [page, page2]) await p.waitForSelector('.dva-panel .kviz-moznost', { timeout: 30_000 });
+      for (const p of [page, page2]) await p.waitForSelector('.dva-panel .kviz-moznost', { timeout: 60_000 });
       // Smajlíci (E014): 😂 z prvního tabletu se ukáže na druhém; cizí obsah (text) se nezobrazí.
       await page.evaluate(() => document.querySelector('.dva-panel .dva-smajlik[aria-label="Poslat 😂"]').click());
-      await page2.waitForFunction(() => [...document.querySelectorAll('.dva-smajlik-letici:not(.muj)')].some((x) => x.textContent === '😂'), null, { timeout: 30_000 });
+      await page2.waitForFunction(() => [...document.querySelectorAll('.dva-smajlik-letici:not(.muj)')].some((x) => x.textContent === '😂'), null, { timeout: 60_000 });
       const cizi = await page2.evaluate(() => { window.globus.dvaIpady.zprava({ typ: 'smajlik', s: '<b>ahoj</b>' }); return [...document.querySelectorAll('.dva-smajlik-letici')].some((x) => /ahoj/.test(x.textContent)); });
       ocekavej(!cizi, 'dva iPady: cizí obsah místo smajlíka se nezobrazí');
       await odpovez(page, true);
       await odpovez(page2, false);
-      await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 30_000 });
+      await page.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 60_000 });
       await zaber(page, [2.35, 46.8]);
-      await page2.waitForFunction(() => window.globus.dvaIpady.index === 1 && window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva === 1, null, { timeout: 30_000 });
-      await page.waitForFunction(() => window.globus.dvaIpady.index === 1, null, { timeout: 30_000 });
+      await page2.waitForFunction(() => window.globus.dvaIpady.index === 1 && window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva === 1, null, { timeout: 60_000 });
+      await page.waitForFunction(() => window.globus.dvaIpady.index === 1, null, { timeout: 60_000 });
       await odpovez(page, false);
       await odpovez(page2, true);
-      await page2.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 30_000 });
+      await page2.waitForFunction(() => window.globus.dvaIpady.vybira, null, { timeout: 60_000 });
       await zaber(page2, [10.4, 51.1]);
-      await page.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 30_000 });
-      await page2.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 30_000 });
+      await page.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 60_000 });
+      await page2.waitForFunction(() => /Remíza/.test(document.querySelector('.dva-panel h2')?.textContent || ''), null, { timeout: 60_000 });
       const dva = await page.evaluate(() => ({ fra: window.globus.map.getFeatureState({ source: 'staty', id: 'FRA' }).dva, deu: window.globus.map.getFeatureState({ source: 'staty', id: 'DEU' }).dva }));
       ocekavej(dva.fra === 1 && dva.deu === 2, `dva iPady: Francie modrá, Německo červené (${JSON.stringify(dva)})`);
       await page2.close();

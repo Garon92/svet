@@ -371,6 +371,10 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 .foto-sipka.nacita { opacity: 0.55; cursor: progress; }
 @media (pointer: coarse) { .foto-sipka { width: 58px; height: 58px; } }
 .dialog-foto figcaption { padding: 14px 20px 18px; }
+.letadlo-foto, .kamera-foto { margin: 10px 0 6px; }
+.letadlo-foto img { display: block; width: 100%; max-height: 230px; object-fit: cover; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.kamera-foto img { display: block; width: 100%; height: auto; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.letadlo-foto figcaption, .kamera-foto figcaption { font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); margin-top: 4px; }
 .dialog-foto h3 { margin: 0 0 4px; font-size: calc(18px * var(--pismo)); padding-right: 40px; }
 .dialog-foto p { margin: 4px 0; font-size: calc(14px * var(--pismo)); color: #c9d4e1; line-height: 1.5; }
 .dialog-foto .latinsky { font-style: italic; color: var(--text-tlumeny); }

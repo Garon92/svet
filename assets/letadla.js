@@ -1,6 +1,12 @@
-// Letový provoz (ukázka): letadla na skutečných nejrušnějších trasách světa a z Prahy, letí rychlostí dopravních
-// letadel po nejkratší cestě (oblouk na glóbu) a odlétají podle toho, jak často se na trase létá. Nejsou to skutečná
-// letadla – živá data letadel z webu bez vlastního serveru použít nejde (služby to nepovolují).
+// Letový provoz. Zblízka skutečná letadla, která právě letí (živě): polohu vysílá každé letadlo samo (ADS-B)
+// a zachytávají ji dobrovolníci s přijímači po celém světě – data adsb.fi přes službu Glóbu (tools/sluzba,
+// prohlížeč si je napřímo vzít nesmí). Mezi dvěma dotazy (po 10 s) se letadla posouvají sama podle rychlosti a směru.
+// Z dálky (celý glóbus) nebo bez služby ukázka: letadla na skutečných nejrušnějších trasách světa a z Prahy, letí
+// rychlostí dopravních letadel po nejkratší cestě (oblouk na glóbu) a odlétají podle toho, jak často se na trase létá.
+import { h } from './dom.js?v=ab8832cc';
+import { SLUZBA } from './sluzba.js?v=ab8832cc';
+import { bezOdkazu } from './rodice-zaklad.js?v=ab8832cc';
+
 const LETISTE = {
   PRG: ['Praha', 14.26, 50.1], LHR: ['Londýn', -0.46, 51.47], CDG: ['Paříž', 2.55, 49.01], FRA: ['Frankfurt', 8.57, 50.04], AMS: ['Amsterdam', 4.76, 52.31],
   MAD: ['Madrid', -3.57, 40.47], IST: ['Istanbul', 28.75, 41.26], DXB: ['Dubaj', 55.36, 25.25], JFK: ['New York', -73.78, 40.64], LAX: ['Los Angeles', -118.41, 33.94],
@@ -26,6 +32,9 @@ const TRASY = [
 const RAD = Math.PI / 180;
 const RYCHLOST = 850; // km/h
 const VYSKA = 11; // km
+export const ZOOM_ZIVE = 4.8; // od tohoto přiblížení skutečná letadla (okruh nejvýš 250 námořních mil ≈ 460 km kolem středu mapy – víc data nedají)
+const OBNOVA_ZIVE = 10_000; // nová poloha letadel jednou za 10 s
+const STARE_ZIVE = 90_000; // starší data se nepoužijí (letadla by „ujela“)
 
 // Nejkratší cesta po kouli: bod v části t (0–1) a kurz.
 function oblouk(a, b) {
@@ -48,13 +57,36 @@ function kurz(a, b) {
   return (Math.atan2(Math.sin(l2 - l1) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(l2 - l1)) / RAD + 360) % 360;
 }
 
+// Kam se letadlo dostane za `km` kilometrů letu směrem `smer` (stupně od severu).
+export function posun([lon, lat], smer, km) {
+  const d = km / 6371;
+  const f1 = lat * RAD;
+  const l1 = lon * RAD;
+  const t = smer * RAD;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(t));
+  const l2 = l1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(f1), Math.cos(d) - Math.sin(f1) * Math.sin(f2));
+  return [((l2 / RAD + 540) % 360) - 180, f2 / RAD];
+}
+
+const vzdalenostKm = (a, b) => oblouk(a, b).km;
+const SMERY = ['sever', 'severovýchod', 'východ', 'jihovýchod', 'jih', 'jihozápad', 'západ', 'severozápad'];
+export const smerSlovy = (stupne) => SMERY[Math.round((((stupne % 360) + 360) % 360) / 45) % 8];
+
 class Letadla {
-  constructor({ map, zobrazStav }) {
-    this.map = map;
-    this.zobrazStav = zobrazStav;
+  constructor(api) {
+    this.api = api;
+    this.map = api.map;
+    this.zobrazStav = api.zobrazStav;
     this.zapnuto = false;
+    this.sluzba = SLUZBA; // bez služby jen ukázka
+    this.zive = []; // skutečná letadla z posledního dotazu
+    this.casZive = 0;
     this.trasy = TRASY.flatMap(([a, b, denne], i) => [[a, b, denne, i], [b, a, denne, i + 1000]])
       .map(([a, b, denne, seme]) => ({ a, b, denne, seme, ...oblouk(LETISTE[a].slice(1), LETISTE[b].slice(1)) }));
+    this.priPohybu = () => {
+      clearTimeout(this.cekani);
+      this.cekani = setTimeout(() => this.obnovZive(), 700);
+    };
   }
 
   // Letadla, která jsou teď ve vzduchu: na každé trase odlétají pravidelně (posunuto podle trasy).
@@ -64,9 +96,9 @@ class Letadla {
     for (const tr of this.trasy) {
       const doba = tr.km / RYCHLOST + 0.4;
       const interval = 24 / tr.denne;
-      const posun = ((tr.seme * 7.31) % interval);
-      for (let k = Math.floor((t - doba - posun) / interval); k * interval + posun <= t; k += 1) {
-        const odlet = k * interval + posun;
+      const posunTrasy = ((tr.seme * 7.31) % interval);
+      for (let k = Math.floor((t - doba - posunTrasy) / interval); k * interval + posunTrasy <= t; k += 1) {
+        const odlet = k * interval + posunTrasy;
         const cast = (t - odlet) / doba;
         if (cast < 0 || cast > 1) continue;
         const bod = tr.bod(cast);
@@ -79,6 +111,67 @@ class Letadla {
       }
     }
     return { type: 'FeatureCollection', features: out };
+  }
+
+  // Skutečná letadla posunutá o kus cesty od posledních dat (rychlost a směr) – letí plynule i mezi dotazy.
+  zivaTed() {
+    const hodin = (Date.now() - this.casZive) / 3_600_000;
+    return {
+      type: 'FeatureCollection',
+      features: this.zive.map((a) => {
+        const leti = a.vyska !== 0 && a.rychlost > 0 && a.smer != null;
+        return {
+          type: 'Feature',
+          properties: { zive: 1, hex: a.hex, volaci: a.volaci, vyska: a.vyska ?? -1, rychlost: a.rychlost ?? -1, kurz: a.smer ?? 0, typ: a.typ, popis: a.popis, reg: a.reg, kat: a.kat, zeme: a.vyska === 0 ? 1 : 0 },
+          geometry: { type: 'Point', coordinates: leti ? posun([a.lon, a.lat], a.smer, a.rychlost * hodin) : [a.lon, a.lat] },
+        };
+      }),
+    };
+  }
+
+  rezimZive() {
+    return !!this.sluzba && this.map.getZoom() >= ZOOM_ZIVE;
+  }
+
+  krok() {
+    const zdroj = this.map.getSource('letadla');
+    if (!this.zapnuto || !zdroj) return;
+    const zive = this.rezimZive() && this.casZive && Date.now() - this.casZive < STARE_ZIVE;
+    zdroj.setData(zive ? this.zivaTed() : this.ted());
+    if (zive !== this.byloZive) {
+      this.byloZive = zive;
+      this.api.onRezim?.(zive);
+    }
+  }
+
+  // Nová data skutečných letadel pro okruh kolem středu mapy (jen zblízka – na celém glóbu by jich bylo moc).
+  async obnovZive() {
+    clearTimeout(this.casovacZive);
+    if (!this.zapnuto || !this.sluzba || this.api.bezInternetu?.()) return;
+    if (this.rezimZive() && !document.hidden) {
+      const c = this.map.getCenter();
+      const b = this.map.getBounds();
+      const r = Math.max(20, Math.min(250, Math.round(vzdalenostKm([c.lng, c.lat], [b.getEast(), b.getNorth()]) / 1.852)));
+      this.ovladac?.abort();
+      const ovladac = new AbortController();
+      this.ovladac = ovladac;
+      const limit = setTimeout(() => ovladac.abort(), 15_000);
+      try {
+        const r2 = await fetch(`${this.sluzba}letadla?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}&r=${r}`, { signal: ovladac.signal });
+        const j = await r2.json();
+        this.zive = (j.letadla || []).map(([hex, volaci, lat, lon, vyska, rychlost, smer, typ, popis, reg, kat]) => ({ hex, volaci, lat, lon, vyska, rychlost, smer, typ, popis, reg, kat }));
+        this.casZive = Date.now();
+        this.chyb = 0;
+      } catch (e) {
+        if (ovladac.signal.aborted && this.ovladac !== ovladac) return; // nahrazeno novějším dotazem
+        this.chyb = (this.chyb || 0) + 1;
+        if (this.chyb === 2) this.api.sluzbaNejde?.('Letadla živě');
+      } finally {
+        clearTimeout(limit);
+      }
+      this.krok();
+    }
+    if (this.zapnuto) this.casovacZive = setTimeout(() => this.obnovZive(), OBNOVA_ZIVE);
   }
 
   pridejVrstvy() {
@@ -98,7 +191,8 @@ class Letadla {
       g.lineTo(-18, 8); g.lineTo(-18, 4); g.lineTo(-3, -4); g.lineTo(-3, -12); g.closePath();
       g.stroke();
       g.fill();
-      this.map.addImage('letadlo', g.getImageData(0, 0, 48, 48), { pixelRatio: 2 });
+      // Ikona jako SDF (jednobarevná) – skutečná letadla se barví podle výšky.
+      this.map.addImage('letadlo', g.getImageData(0, 0, 48, 48), { pixelRatio: 2, sdf: true });
     }
     this.map.addSource('letadla', { type: 'geojson', data: this.ted() });
     this.map.addLayer({
@@ -107,28 +201,90 @@ class Letadla {
         'icon-image': 'letadlo', 'icon-rotate': ['get', 'kurz'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
         'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 5, 0.9, 8, 1.2],
       },
+      paint: {
+        // Skutečná letadla: čím výš, tím teplejší barva (na zemi šedá); ukázka bílá.
+        'icon-color': ['case', ['!=', ['get', 'zive'], 1], '#ffffff', ['==', ['get', 'zeme'], 1], '#b0b7c3',
+          ['interpolate', ['linear'], ['get', 'vyska'], 0, '#7cf3c6', 3000, '#ffe066', 8000, '#ffa94d', 12000, '#ff6b6b']],
+        'icon-halo-color': 'rgba(0, 0, 0, 0.6)', 'icon-halo-width': 1,
+      },
     });
   }
 
   nastav(zap) {
     this.zapnuto = zap;
     clearInterval(this.casovac);
+    clearTimeout(this.casovacZive);
+    clearTimeout(this.cekani);
+    this.ovladac?.abort();
+    this.map.off('moveend', this.priPohybu);
     if (!zap) {
       if (this.map.getLayer('letadla')) this.map.setLayoutProperty('letadla', 'visibility', 'none');
       return;
     }
     this.pridejVrstvy();
     this.map.setLayoutProperty('letadla', 'visibility', 'visible');
-    const obnov = () => this.map.getSource('letadla')?.setData(this.ted());
-    obnov();
-    this.casovac = setInterval(obnov, 2000);
-    this.zobrazStav?.('✈️ Letový provoz – ukázka: letadla letí po skutečných rušných trasách, ale nejsou to skutečná letadla. Klepni na letadlo.', 7000);
+    this.map.on('moveend', this.priPohybu);
+    this.byloZive = null;
+    this.krok();
+    this.casovac = setInterval(() => this.krok(), 2000);
+    this.obnovZive();
+    this.zobrazStav?.(this.sluzba
+      ? '✈️ Letadla: z dálky ukázka rušných tras – přibliž se nad nějaké místo a uvidíš skutečná letadla, která tam právě letí. Klepni na letadlo.'
+      : '✈️ Letový provoz – ukázka: letadla letí po skutečných rušných trasách, ale nejsou to skutečná letadla. Klepni na letadlo.', 7000);
   }
 
-  // Karta letadla po klepnutí.
+  // Karta ukázkového letadla po klepnutí.
   popis(f) {
     const p = f.properties;
-    return `✈️ ${p.z} → ${p.do} (ukázka): letí asi ${VYSKA} km vysoko rychlostí ${RYCHLOST} km/h, celá cesta ${p.km.toLocaleString('cs-CZ')} km. Přistane asi za ${p.zbyva >= 60 ? `${Math.floor(p.zbyva / 60)} h ${p.zbyva % 60} min` : `${p.zbyva} min`}.`;
+    return `✈️ ${p.z} → ${p.do} (ukázka): letí asi ${VYSKA} km vysoko rychlostí ${RYCHLOST} km/h, celá cesta ${p.km.toLocaleString('cs-CZ')} km. Přistane asi za ${p.zbyva >= 60 ? `${Math.floor(p.zbyva / 60)} h ` : ''}${p.zbyva % 60} min.`;
+  }
+
+  // Karta skutečného letadla: co je to za letadlo, jak vysoko a rychle letí, odkud a kam (adsbdb.com) a jeho fotka
+  // (planespotters.net – s autorem a odkazem, jak chtějí jejich podmínky).
+  kartaZive(p) {
+    const { otevriInfo, hlavicka, fakt, info } = this.api;
+    const nazev = p.volaci || p.reg || String(p.hex).toUpperCase();
+    const cislo = (n) => Math.round(n).toLocaleString('cs-CZ');
+    const trasa = h('p', { class: 'letadlo-trasa popis-mista' }, p.volaci ? '⏳ Zjišťuju, odkud a kam letí…' : 'Odkud a kam letí, letadlo nevysílá.');
+    const foto = h('figure', { class: 'letadlo-foto', hidden: true });
+    otevriInfo(hlavicka('Letadlo – živě', `✈️ ${nazev}`, `Letadlo ${nazev}`),
+      trasa,
+      h('dl', { class: 'fakta' },
+        fakt('Letadlo', p.popis || p.typ || 'neznámé'),
+        fakt('Výška', p.zeme ? 'na zemi' : p.vyska >= 0 ? `${cislo(p.vyska)} m` : '—'),
+        fakt('Rychlost', p.rychlost >= 0 ? `${cislo(p.rychlost)} km/h` : '—'),
+        fakt('Letí na', p.zeme ? '—' : smerSlovy(p.kurz)),
+        fakt('Registrace', p.reg || '—')),
+      foto,
+      h('p', { class: 'poznamka' }, 'Skutečné letadlo právě teď: svou polohu vysílá samo a zachytávají ji dobrovolníci s přijímači po celém světě (adsb.fi). Trasa letu: adsbdb.com.'));
+    const stat = (iso2) => {
+      const k = String(iso2 || '').toLowerCase();
+      const v = Object.values(info() || {}).filter((s) => s.iso2 === k);
+      return (v.find((s) => !s.sov) || v[0])?.name; // stát, ne jeho zámořské území se stejným kódem
+    };
+    const misto = (x) => (x ? `${x.municipality || x.name}${stat(x.country_iso_name) ? ` (${stat(x.country_iso_name)})` : ''}` : '');
+    if (p.volaci) {
+      fetch(`https://api.adsbdb.com/v0/callsign/${encodeURIComponent(p.volaci)}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        const t = j?.response?.flightroute;
+        if (!trasa.isConnected) return;
+        if (!t?.origin || !t?.destination) {
+          trasa.textContent = 'Odkud a kam letí, se nepodařilo zjistit (soukromé nebo malé letadlo, vrtulník…).';
+          return;
+        }
+        trasa.replaceChildren(h('strong', {}, `${misto(t.origin)} → ${misto(t.destination)}`), t.airline?.name ? ` · ${t.airline.name}` : '');
+      }).catch(() => { if (trasa.isConnected) trasa.textContent = 'Odkud a kam letí, se teď nepodařilo zjistit.'; });
+    }
+    fetch(`https://api.planespotters.net/pub/photos/hex/${encodeURIComponent(p.hex)}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      const f = j?.photos?.[0];
+      const src = f?.thumbnail_large?.src || f?.thumbnail?.src;
+      if (!src || !foto.isConnected || !/^https:\/\//.test(src)) return;
+      const obr = h('img', { src, alt: `Fotka letadla ${nazev}`, loading: 'lazy', referrerpolicy: 'no-referrer' });
+      // Odkaz na celou fotku (nové okno) jen když rodiče nezamkli odkazy ven.
+      const odkaz = !bezOdkazu() && /^https:\/\//.test(f.link || '');
+      foto.replaceChildren(odkaz ? h('a', { href: f.link, target: '_blank', rel: 'noopener' }, obr) : obr,
+        h('figcaption', {}, `Foto: ${f.photographer || 'neznámý autor'} / Planespotters.net`));
+      foto.hidden = false;
+    }).catch(() => {});
   }
 }
 
