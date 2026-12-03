@@ -48,6 +48,15 @@ async function klikni(page, selektor, timeout = 15_000) {
   let page;
   try {
     const context = await browser.newContext({ ...devices['iPad Pro 11'], locale: 'cs-CZ', timezoneId: 'Europe/Prague' });
+    // Ticho: test nesmí nic předčítat ani přehrávat nahlas (ani při spuštění na počítači).
+    await context.addInitScript(() => {
+      try {
+        const s = window.speechSynthesis;
+        if (s) { s.getVoices = () => []; s.speak = () => {}; }
+        const prehraj = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function play() { this.muted = true; return prehraj.call(this); };
+      } catch { /* bez řeči */ }
+    });
     // Průvodce pro nového návštěvníka zkouší test v Chromiu – tady by jen překážel.
     await context.addInitScript(() => { try { localStorage.setItem('globus-pruvodce', '1'); } catch { /* soukromé okno */ } });
     page = await context.newPage();

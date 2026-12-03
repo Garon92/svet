@@ -331,10 +331,55 @@ function uvolni() {
 
 export const mluviSe = () => podpora && (speechSynthesis.speaking || speechSynthesis.pending);
 
+// Fronta předčítání (A078). Důležitější čtení (karta, otázka, 🔊) přeruší rozečtené – ale až na konci právě
+// vyslovovaného slova, když hlas hlásí hranice slov (jinak hned); čeká nejvýš 400 ms. Oznámení (ctiSam
+// s `neprerusovat`) nic nepřeruší: počká a přečte se po dočtení, pokud mezitím nezestárlo (15 s).
+let hraniceFunguji = false;
+// Pro test: zapnout/vypnout čekání na hranici slova (jinak se zapne samo s prvním hlášením hranice od hlasu).
+export const nastavHraniceSlov = (zap) => { hraniceFunguji = !!zap; };
+let cekaniNaSlovo = null; // { spust, zrus, casovac }
+function poSlovu(spust, zrus) {
+  if (cekaniNaSlovo) {
+    // Novější čtení nahradí čekající – to staré skončí, jako by bylo přerušené (zavolá se jeho onEnd).
+    const stare = cekaniNaSlovo;
+    stare.spust = spust;
+    const zrusStare = stare.zrus;
+    stare.zrus = zrus;
+    zrusStare?.();
+    return;
+  }
+  const c = { spust, zrus };
+  c.casovac = setTimeout(() => dokonciCekani(c), 400);
+  cekaniNaSlovo = c;
+}
+function dokonciCekani(c = cekaniNaSlovo) {
+  if (!c || c !== cekaniNaSlovo) return;
+  clearTimeout(c.casovac);
+  cekaniNaSlovo = null;
+  c.spust();
+}
+function zrusCekani() {
+  const c = cekaniNaSlovo;
+  if (!c) return;
+  clearTimeout(c.casovac);
+  cekaniNaSlovo = null;
+  c.zrus?.();
+}
+// Jiné hlasy (třeba po stažení nového hlasu) hlásí hranice slov jinak – zjistí se znovu.
+if (podpora) speechSynthesis.addEventListener?.('voiceschanged', () => { hraniceFunguji = false; });
+let odlozene = null; // oznámení, které čeká na dočtení
+function prectiOdlozene() {
+  const o = odlozene;
+  odlozene = null;
+  if (!o || Date.now() - o.cas > 15000 || !ctiNahlas()) return;
+  setTimeout(() => { if (!mluviSe() && !cekaniNaSlovo) mluv(o.text, { docasne: o.docasne }); }, 300);
+}
+
 // Přečte text (řetězec nebo části s jazykem) – nebo `casti`: už rozdělené věty kvůli zvýrazňování.
 // `onEnd` se zavolá po dočtení (i když čtení selže nebo se přeruší), `onVeta(i)` při začátku každé věty.
 // Vrací false, když číst nejde.
-export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne = false } = {}) {
+export function mluv(obsah, volby = {}) {
+  const { onEnd, casti, docasne = false } = volby;
   if (!podpora || !hlasy.length) return false;
   // Promluvy: věta → česky upravený text a cizí slova zvlášť (s hlasem jejich jazyka).
   const promluvy = [];
@@ -358,6 +403,15 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne =
   if (!promluvy.length) return false;
   // Krátká oznámení (nové razítko, uloženo…) se pro 🔁 Přečti znovu nepamatují – zopakuje se karta nebo otázka.
   if (!docasne) posledni = { obsah, casti };
+  // Zrovna se čte a hlas hlásí hranice slov: začít až na konci slova (A078).
+  if (hraniceFunguji && (speechSynthesis.speaking || cekaniNaSlovo)) {
+    poSlovu(() => zacniMluvit(promluvy, volby), () => onEnd?.());
+    return true;
+  }
+  zacniMluvit(promluvy, volby);
+  return true;
+}
+function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo } = {}) {
   ztlum();
   const id = ++poradi;
   if (tlacitko) {
@@ -371,11 +425,19 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne =
   const cesky = hlasy.find((v) => v.name === cti(KLIC_HLAS)) || hlasy[0];
   const rychlost = RYCHLOSTI_CTENI[rychlostCteni()][1];
   let hotovo = false;
-  const konec = () => {
+  const konec = (chyba) => {
     if (hotovo) return;
     hotovo = true;
+    const docteno = id === poradi && !chyba;
     if (id === poradi) uvolni();
     onEnd?.();
+    // Dočteno až do konce (nic ho nepřerušilo) – na řadě je odložené oznámení.
+    if (docteno && id === poradi) prectiOdlozene();
+  };
+  const hranice = (e) => {
+    if (id !== poradi || (e?.name && e.name !== 'word')) return;
+    hraniceFunguji = true;
+    if (cekaniNaSlovo) dokonciCekani();
   };
   promluvy.forEach((p, i) => {
     const u = new SpeechSynthesisUtterance(p.text);
@@ -388,14 +450,16 @@ export function mluv(obsah, { onEnd, tlacitko, casti, onVeta, onSlovo, docasne =
     u.onstart = () => { if (id === poradi && p.prvni) onVeta?.(p.veta); };
     // Zvýraznění slova: kde v promluvě hlas právě je (poměr – text promluvy je upravený, čísla rozepsaná).
     if (onSlovo && !ciziHlas) u.onboundary = (e) => { if (id === poradi && (e.name === 'word' || !e.name)) onSlovo(p.veta, e.charIndex / Math.max(1, p.text.length)); };
-    if (i === promluvy.length - 1) u.onend = konec;
-    u.onerror = konec;
+    u.addEventListener?.('boundary', hranice);
+    if (i === promluvy.length - 1) u.onend = () => konec(false);
+    u.onerror = () => konec(true);
     speechSynthesis.speak(u);
   });
-  return true;
 }
 
 export function ztlum() {
+  zrusCekani();
+  odlozene = null;
   poradi += 1;
   if (podpora) speechSynthesis.cancel();
   if (typeof document !== 'undefined') uvolni();
@@ -532,13 +596,18 @@ export function tlacitkoCti(prvek, popis = 'Přečíst nahlas', { napis, uvod } 
 }
 
 // V režimu „Čti mi nahlas“ přečíst samo (s malým zpožděním – víc věcí najednou = přečte se ta poslední).
-// `neprerusovat`: nečíst, když se zrovna čte něco jiného (oznámení přes rozečtenou kartu).
+// `neprerusovat`: nepřerušit, když se zrovna čte něco jiného (oznámení přes rozečtenou kartu) – oznámení počká
+// a přečte se po dočtení (A078).
 let cekaniSam = null;
 export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod, docasne = false } = {}) {
   if (!ctiNahlas() || !umiCesky()) return;
   clearTimeout(cekaniSam);
   cekaniSam = setTimeout(() => {
-    if (neprerusovat && mluviSe()) return;
+    if (neprerusovat && (mluviSe() || cekaniNaSlovo)) {
+      const t = typeof text === 'function' ? text() : text;
+      if (t && (!Array.isArray(t) || t.length)) odlozene = { text: t, docasne, cas: Date.now() };
+      return;
+    }
     const el = typeof prvek === 'function' ? prvek() : prvek;
     if (el?.isConnected) ctiPrvek(el, { uvod: typeof uvod === 'function' ? uvod() : uvod });
     else {

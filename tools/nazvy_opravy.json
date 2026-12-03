@@ -87,6 +87,10 @@
   },
   "unesco": {
     "_poznamka": "České názvy památek UNESCO, které nejsou v seznamech na české Wikipedii (klíč je anglický název z Wikidat).",
+    "Great Zimbabwe": "Národní památka Velké Zimbabwe",
+    "Cornwall and West Devon Mining Landscape": "Důlní krajina Cornwallu a západního Devonu",
+    "Robben Island": "Robben Island",
+    "Island of Saint-Louis": "Ostrov Saint-Louis",
     "Archaeological Site of Panamá Viejo and Historic District of Panamá": "Archeologické naleziště Panamá Viejo a historická čtvrť Panamy",
     "Chinchorro mummies": "Mumie kultury Chinchorro",
     "Settlement and Artificial Mummification of the Chinchorro Culture in the Arica and Parinacota Region": "Osídlení a umělá mumifikace kultury Chinchorro v oblasti Arica a Parinacota",
@@ -96,6 +100,11 @@
     "San Marino Historic Centre and Mount Titano": "Historické centrum San Marina a hora Titano",
     "Sudanese style mosques in northern Côte d'Ivoire": "Mešity súdánského stylu na severu Pobřeží slonoviny",
     "Tokaj Wine Region Historic Cultural Landscape": "Historická kulturní krajina vinařské oblasti Tokaj"
+  },
+  "unesco_wiki": {
+    "_poznamka": "Článek české Wikipedie u památek UNESCO, kde ho Wikidata nemají (klíč je anglický název z Wikidat).",
+    "Great Zimbabwe": "Velké Zimbabwe",
+    "Island of Saint-Louis": "Saint-Louis (Senegal)"
   },
   "more": {},
   "reky": {},

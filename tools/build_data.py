@@ -721,7 +721,7 @@ def build_unesco(lab, a3_podle_qid):
         feats.append(geojson_feature(Point(*d['bod']), {
             'id': d['unesco'], 'name': name,
             'cesky': 1 if (opravy.get(d.get('en')) or ceske.get(cislo) or d.get('cs') or d.get('wiki')) else 0,
-            'wiki': d.get('wiki'), 'foto': d.get('foto'),  # název souboru na Wikimedia Commons
+            'wiki': d.get('wiki') or OPRAVY.get('unesco_wiki', {}).get(d.get('en')), 'foto': d.get('foto'),  # foto: soubor na Wikimedia Commons
             'stat': a3_podle_qid.get(d.get('stat')),
         }, 4))
     feats.sort(key=lambda f: (-f['properties']['cesky'], f['properties']['name']))

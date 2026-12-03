@@ -112,15 +112,27 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
   }
 }
 
+// Ticho: na Macu má prohlížeč systémové české hlasy a předčítání by bylo slyšet. Skutečná řeč se proto vypne
+// (žádné hlasy, nic se nepřečte) – stejně jako na GitHubu, kde hlasy nejsou. Kroky, které čtení zkoušejí,
+// si podvrhnou vlastní hlas, který jen zaznamená, co by se četlo.
+const ticho = (k) => k.addInitScript(() => {
+  try {
+    const s = window.speechSynthesis;
+    if (s) { s.getVoices = () => []; s.speak = () => {}; }
+  } catch { /* prohlížeč bez řeči */ }
+});
+
 (async () => {
   await new Promise((ok) => server.listen(PORT, ok));
   // Na serverech bez grafiky kreslí WebGL softwarově (SwiftShader).
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // --mute-audio: test nesmí být slyšet (zvuky zvířat, hymny, rádia) – ani na počítači, kde běží lokálně.
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
   // Omezený pohyb = přelety mapy proběhnou hned (softwarová grafika by jinak každý přelet kreslila desítky sekund).
   // Poloha pro „Kde jsem?“ je pevně Brno (prohlížeč ji dostane od testu, nikam se neposílá).
   const kontext = await browser.newContext({
     viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', geolocation: { latitude: 49.195, longitude: 16.608 }, permissions: ['geolocation'],
   });
+  await ticho(kontext);
   const page = await kontext.newPage();
   page.setDefaultTimeout(60_000);
   // ZPOMALENI=3 node tools/test_web.cjs – zpomalí procesor jako na GitHubu (odhalí kontroly, které nečekají).
@@ -6639,6 +6651,61 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
         return { predtim, po };
       });
       ocekavej(zamknuti.predtim.fronta > 0 && zamknuti.predtim.mluvi && zamknuti.po.fronta === 0 && !zamknuti.po.mluvi, `zamknutí iPadu ukončí čtení (${JSON.stringify(zamknuti)})`);
+      // Fronta předčítání (A078): oznámení počká, až se dočte karta; nové čtení přes rozečtenou větu začne až na hranici slova.
+      const fronta78 = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const m = await import(`/assets/hlas.js?v=${v}`);
+        const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
+        const puvodniObjekt = window.speechSynthesis;
+        const puvodniU = window.SpeechSynthesisUtterance;
+        const fronta = [];
+        const precteno = [];
+        const hlas = { lang: 'cs-CZ', name: 'Test', localService: true, default: true, voiceURI: 'cs-test' };
+        window.SpeechSynthesisUtterance = class {
+          constructor(t) { this.text = t; this.l = []; }
+          addEventListener(n, f) { if (n === 'boundary') this.l.push(f); }
+        };
+        Object.defineProperty(window, 'speechSynthesis', {
+          configurable: true,
+          value: {
+            getVoices: () => [hlas], addEventListener() {}, get speaking() { return fronta.length > 0; }, get pending() { return fronta.length > 1; },
+            speak: (u) => { fronta.push(u); precteno.push(u.text); if (fronta.length === 1) u.onstart?.({}); },
+            cancel: () => { for (const u of fronta.splice(0)) u.onerror?.({ error: 'interrupted' }); },
+          },
+        });
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        const dalsi = () => { const u = fronta.shift(); u?.onend?.({}); fronta[0]?.onstart?.({}); };
+        const hranice = () => fronta[0]?.l.forEach((f) => f({ name: 'word', charIndex: 3 }));
+        const cteni = localStorage.getItem('globus-cti-nahlas');
+        localStorage.setItem('globus-cti-nahlas', '1');
+        const r = {};
+        // 1) Oznámení během karty: nepřečte se hned, ale po dočtení karty.
+        m.mluv('Karta o Francii. Druhá věta karty.');
+        m.ctiSam('Nové razítko v pasu', { zpozdeni: 0, neprerusovat: true, docasne: true });
+        await cekej(50);
+        r.behem = precteno.includes('Nové razítko v pasu');
+        while (fronta.length) dalsi();
+        await cekej(450);
+        r.po = precteno.includes('Nové razítko v pasu');
+        while (fronta.length) dalsi();
+        // 2) Hlas hlásí hranice slov: nové čtení čeká na konec slova, pak přeruší.
+        precteno.length = 0;
+        m.mluv('První dlouhá věta o horách.');
+        hranice();
+        m.mluv('Nová otázka.');
+        r.hnedNova = precteno.includes('Nová otázka.');
+        hranice();
+        r.poHraniciNova = precteno.includes('Nová otázka.');
+        m.ztlum();
+        m.nastavHraniceSlov(false);
+        if (cteni == null) localStorage.removeItem('globus-cti-nahlas'); else localStorage.setItem('globus-cti-nahlas', cteni);
+        if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
+        window.SpeechSynthesisUtterance = puvodniU;
+        puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
+        return r;
+      });
+      ocekavej(!fronta78.behem && fronta78.po && !fronta78.hnedNova && fronta78.poHraniciNova, `fronta předčítání (${JSON.stringify(fronta78)})`);
       // Titulky v rychlém kvízu (C015): otázka se při čtení rozdělí na slova a čtené slovo se zvýrazní.
       const titulky = await page.evaluate(async () => {
         const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
@@ -7032,6 +7099,7 @@ async function cekejNaData(page, zdroj, minimum = 1, timeout = 15_000) {
       // Když se glóbus nespustí (A064): app.js se nestáhne → po 25 s hláška s tlačítkem „Zkusit znovu“, ne bílá obrazovka.
       {
         const k2 = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 800, height: 600 } });
+        await ticho(k2);
         const p2 = await k2.newPage();
         await p2.route('**/assets/app.js*', (r) => r.abort());
         await p2.clock.install();

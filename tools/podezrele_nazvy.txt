@@ -1,0 +1,34 @@
+# Podezřelé (anglické) názvy k ruční kontrole – vytváří tools/kontrola_nazvu.py
+# soubor	název	článek české Wikipedie
+reky_rejstrik.json	Great Kei	Great Kei River
+reky_rejstrik.json	South Nahanni	South Nahanni River
+pohori.json	pohoří Salmon River	Salmon River Mountains
+priroda_popisky.json	Clearwater Lakes	– bez českého článku –
+priroda_popisky.json	průliv Belle Isle	– bez českého článku –
+priroda_popisky.json	průliv Long Island	Long Island Sound
+priroda_popisky.json	pohoří Salmon River	Salmon River Mountains
+priroda_popisky.json	ostrov Cape Breton	Cape Breton
+priroda_popisky.json	Mount Oku	– bez českého článku –
+priroda_popisky.json	Slide Mountain	– bez českého článku –
+priroda_popisky.json	Humphrey's Peak	Humphreys Peak
+priroda_popisky.json	Mount Vsevidof	– bez českého článku –
+priroda_popisky.json	Outlook Peak	– bez českého článku –
+priroda_popisky.json	Mount Meharry	– bez českého článku –
+priroda_popisky.json	Mount Obama	Boggy Peak
+unesco.json	Baskická velrybářská osada v Red Bay	– bez českého článku –
+unesco.json	Jižní laguna Rock Islands	– bez českého článku –
+unesco.json	Kulturní krajina Mount Mulanje	– bez českého článku –
+unesco.json	Melka Kunture a Balchit: Archeologická a paleontologická naleziště v oblasti Highland v Etiopii	– bez českého článku –
+unesco.json	Mount Kumgang – Diamantové hory z moře	Diamantové hory (Korea)
+unesco.json	Mořské národní parky Sanganeb a Dungonab Bay – Mukkawar Island	– bez českého článku –
+unesco.json	Národní park Bale Mountains	– bez českého článku –
+unesco.json	Národní park Brimstone Hill	Brimstone Hill
+unesco.json	Národní park Manovo-Gounda Saint Floris	Manovo-Gounda Saint Floris
+unesco.json	Národní park Mount Kenya	– bez českého článku –
+unesco.json	Osada Jodensavanne a hřbitov Cassipora Creek	Jodensavanne
+unesco.json	Ostrov Saint-Louis	Saint-Louis (Senegal)
+unesco.json	Pohoří Blue and John Crow Mountains	– bez českého článku –
+unesco.json	Přírodní rezervace Talamanca Range-La Amistad	– bez českého článku –
+unesco.json	Saint-Savin-sur-Gartempe	Klášter Saint-Savin-sur-Gartempe
+unesco.json	Správní oblast Saint-Émilion	– bez českého článku –
+unesco.json	Útočiště divoké přírody okolo hory Mount Hamiguitan	– bez českého článku –
