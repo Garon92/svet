@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=d442e0f1';
-import { mluv } from './hlas.js?v=d442e0f1';
-import { oslava, zvuk } from './efekty.js?v=d442e0f1';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=d442e0f1';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=d442e0f1';
-import { zmensiFotku } from './denik.js?v=d442e0f1';
+import { h } from './dom.js?v=7f959d38';
+import { mluv } from './hlas.js?v=7f959d38';
+import { oslava, zvuk } from './efekty.js?v=7f959d38';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=7f959d38';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=7f959d38';
+import { zmensiFotku } from './denik.js?v=7f959d38';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -372,6 +372,52 @@ export function prectiRadkyOtazek(text) {
     .map(([q, a, ...sp]) => ({ q: q.slice(0, 120), a: a.slice(0, 40), s: sp.flatMap((x) => x.split(',')).map((x) => x.trim().slice(0, 40)).filter((x) => x && x !== a).slice(0, 3) }))
     .filter((o) => o.q && o.a && o.s.length);
 }
+// Soubor s otázkami (J080): učitel uloží sadu do souboru a pošle ji kolegům (e-mailem, přes školní disk);
+// ti ji načtou do svého glóbu. Fotky v souboru nejsou – zůstávají v zařízení.
+export function prectiSouborOtazek(d) {
+  if (!d || d.typ !== 'globus-otazky' || !Array.isArray(d.otazky)) return [];
+  const text = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+  return d.otazky.map((o) => ({ q: text(o?.q, 120), a: text(o?.a, 40), s: (Array.isArray(o?.s) ? o.s : []).map((x) => text(x, 40)).filter((x) => x && x !== text(o?.a, 40)).slice(0, 3) }))
+    .filter((o) => o.q && o.a && o.s.length).slice(0, 30);
+}
+export const souborOtazek = (otazky) => ({ typ: 'globus-otazky', verze: 1, otazky: otazky.map(({ f, ...o }) => o) });
+function sdileniSouborem(vykresli) {
+  const hlaska = h('p', { class: 'poznamka', 'aria-live': 'polite' });
+  const vyber = h('input', { type: 'file', accept: '.json,application/json', class: 'vlastni-soubor', hidden: true, 'aria-label': 'Soubor s otázkami' });
+  vyber.addEventListener('change', async () => {
+    const f = vyber.files?.[0];
+    if (!f) return;
+    try {
+      const nove = prectiSouborOtazek(JSON.parse(await f.text()));
+      if (!nove.length) hlaska.textContent = 'V souboru nejsou žádné otázky z glóbu.';
+      else {
+        ulozOtazky([...vlastniOtazky(), ...nove]);
+        vykresli();
+        hlaska.textContent = `Načteno ${nove.length} ${nove.length === 1 ? 'otázka' : nove.length < 5 ? 'otázky' : 'otázek'}.`;
+      }
+    } catch {
+      hlaska.textContent = 'Soubor se nepodařilo přečíst – je to soubor s otázkami z glóbu?';
+    }
+    vyber.value = '';
+  });
+  return h('details', { class: 'vlastni-hromadne-blok' }, h('summary', {}, '🗂️ Sdílet sadu otázek souborem (třeba s kolegy ve škole)'),
+    h('p', { class: 'poznamka' }, 'Uložte otázky do souboru a pošlete ho e-mailem nebo přes školní disk – kolega ho tady načte. Fotky se do souboru nedávají.'),
+    h('div', { class: 'rodice-radek' },
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-ulozit', onclick: () => {
+        const data = souborOtazek(vlastniOtazky());
+        if (!data.otazky.length) { hlaska.textContent = 'Zatím tu nejsou žádné otázky k uložení.'; return; }
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+        const a = h('a', { href: url, download: 'otazky-globus.json', hidden: true });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        hlaska.textContent = `Uloženo ${data.otazky.length} ${data.otazky.length === 1 ? 'otázka' : data.otazky.length < 5 ? 'otázky' : 'otázek'} do souboru otazky-globus.json.`;
+      } }, '💾 Uložit do souboru'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-nacist', onclick: () => vyber.click() }, '📂 Načíst ze souboru'),
+      vyber),
+    hlaska);
+}
 export function sekceVlastniOtazky({ hraj }) {
   const seznam = h('ol', { class: 'vlastni-otazky' });
   const q = h('input', { type: 'text', maxlength: 120, class: 'denik-poznamka', placeholder: 'Otázka (třeba: Jak se jmenuje naše řeka?)', 'aria-label': 'Otázka' });
@@ -406,6 +452,7 @@ export function sekceVlastniOtazky({ hraj }) {
       },
     }, '➕ Přidat')),
     hromadneOtazky(vykresli),
+    sdileniSouborem(vykresli),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => hraj(vlastniOtazky()) }, '▶ Hrát'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: async (e) => {
         // Fotky zůstávají v zařízení – odkazem jdou jen otázky.

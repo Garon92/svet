@@ -3383,17 +3383,15 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { window.globus.dvaIpady.kol = 2; document.querySelector('.dva-panel .tlacitko-start').click(); });
       await page.waitForSelector('.dva-panel .dva-kod', { timeout: 30_000 });
       const kod = await page.textContent('.dva-panel .dva-kod');
+      // Připojení odkazem nebo QR kódem (E076): hostitel ukáže QR kód s odkazem ?pripojit=kód, druhé okno se otevře
+      // tím odkazem a připojí se samo (bez psaní kódu).
+      await page.waitForSelector('.dva-panel .dva-qr svg', { timeout: 15_000 });
+      const odkaz = await page.evaluate(() => window.globus.dvaIpady.odkaz);
+      ocekavej(new RegExp(`\\?pripojit=${kod.trim()}$`).test(odkaz), `odkaz na hru na dvou iPadech (${odkaz})`);
       const page2 = await kontext.newPage();
       page2.on('pageerror', (e) => chyby.push(`chyba skriptu (2. okno): ${e.message}`));
-      await page2.goto(`${ADRESA}/?spojeni=kanal#pohled=2.5/48/15`, OTEVRI);
+      await page2.goto(`${ADRESA}/?spojeni=kanal&pripojit=${kod.trim()}#pohled=2.5/48/15`, OTEVRI);
       await cekejNaGlobus(page2);
-      await page2.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-      await page2.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-      await page2.evaluate(() => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith('Souboj o mapu na dvou')).click());
-      await page2.waitForSelector('.dva-panel .tlacitko-sekundarni', { timeout: 30_000 });
-      await page2.evaluate(() => document.querySelector('.dva-panel .tlacitko-sekundarni').click());
-      await page2.fill('.dva-panel .dva-kod-pole', kod.trim());
-      await page2.evaluate(() => document.querySelector('.dva-panel .tlacitko-start').click());
       const odpovez = (p, dobre) => p.evaluate((ok) => {
         const d = window.globus.dvaIpady;
         const o = d.otazky[d.index];
@@ -5000,6 +4998,33 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(sFotkou.f && sFotkou.velikost > 0 && sFotkou.typ === 'image/jpeg' && sFotkou.seznam && sFotkou.vKvizu && sFotkou.poSmazani === null && sFotkou.zbyva === 1,
         `vlastní otázka s fotkou (${JSON.stringify(sFotkou)})`);
+      // Sada otázek souborem (J080): uložení bez fotek, načtení ze souboru přidá otázky, cizí soubor se odmítne.
+      const souborem = await page.evaluate(async () => {
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const r2 = await import(`/assets/rodice2.js?v=${v}`);
+        const sekce = [...document.querySelectorAll('#pas .rodice-sekce')].find((x) => /Vlastní otázky/.test(x.textContent));
+        const data = r2.souborOtazek([{ q: 'Otázka?', a: 'Ano', s: ['Ne'], f: 'fx' }]);
+        const r = { bezFotky: !('f' in data.otazky[0]) && data.typ === 'globus-otazky',
+          cizi: r2.prectiSouborOtazek({ typ: 'neco', otazky: [{ q: 'x', a: 'y', s: ['z'] }] }).length,
+          oriznute: r2.prectiSouborOtazek({ typ: 'globus-otazky', otazky: [{ q: 'Q'.repeat(300), a: 'A', s: ['A', 'B', 'C', 'D', 'E'] }] })[0] };
+        const pred = r2.vlastniOtazky().length;
+        const soubor = new File([JSON.stringify({ typ: 'globus-otazky', verze: 1, otazky: [{ q: 'Hlavní město Itálie?', a: 'Řím', s: ['Milán', 'Neapol'] }, { q: 'Bez odpovědi', a: '', s: ['x'] }] })], 'otazky.json', { type: 'application/json' });
+        const dt = new DataTransfer();
+        dt.items.add(soubor);
+        const vyber = sekce.querySelector('.vlastni-soubor');
+        vyber.files = dt.files;
+        vyber.dispatchEvent(new Event('change'));
+        for (let i = 0; i < 30 && r2.vlastniOtazky().length === pred; i += 1) await cekej(100);
+        r.pribylo = r2.vlastniOtazky().length - pred;
+        r.hlaska = sekce.querySelector('.vlastni-hromadne-blok:last-of-type .poznamka[aria-live]')?.textContent || '';
+        r.seznam = /Hlavní město Itálie/.test(sekce.querySelector('.vlastni-otazky')?.textContent || '');
+        // Úklid: přidanou otázku zase smazat.
+        [...sekce.querySelectorAll('.vlastni-otazky li')].find((li) => /Hlavní město Itálie/.test(li.textContent))?.querySelector('button')?.click();
+        return { ...r, oriznute: r.oriznute ? { q: r.oriznute.q.length, s: r.oriznute.s.length } : null };
+      });
+      ocekavej(souborem.bezFotky && souborem.cizi === 0 && souborem.oriznute?.q === 120 && souborem.oriznute?.s === 3 && souborem.pribylo === 1 && souborem.seznam,
+        `sada otázek souborem (${JSON.stringify(souborem)})`);
       // Víc otázek najednou (D081): řádky se středníky i s tabulátory (z tabulky), neúplný řádek se přeskočí.
       const hromadne = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

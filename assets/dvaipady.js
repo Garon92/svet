@@ -2,11 +2,11 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=d442e0f1';
-import { mluv, sHlasem } from './hlas.js?v=d442e0f1';
-import { oslava, zvuk } from './efekty.js?v=d442e0f1';
-import { otazkyDuelu } from './duel.js?v=d442e0f1';
-import { Spojeni } from './spojeni.js?v=d442e0f1';
+import { h } from './dom.js?v=7f959d38';
+import { mluv, sHlasem } from './hlas.js?v=7f959d38';
+import { oslava, zvuk } from './efekty.js?v=7f959d38';
+import { otazkyDuelu } from './duel.js?v=7f959d38';
+import { Spojeni } from './spojeni.js?v=7f959d38';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -80,8 +80,9 @@ class DvaIpady {
       h('p', { class: 'poznamka' }, 'Tablety si posílají zprávy přes veřejný server (MQTT) – jen odpovědi a zabrané státy, žádná jména ani nic osobního. Potřebuje internet.'));
   }
 
-  formularKodu() {
-    const pole = h('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4, class: 'dva-kod-pole', 'aria-label': 'Kód hry', placeholder: '1234', autocomplete: 'off' });
+  // `kod` z odkazu nebo QR kódu (?pripojit=1234) – pole se vyplní a připojí se hned.
+  formularKodu(kod = '') {
+    const pole = h('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 4, class: 'dva-kod-pole', 'aria-label': 'Kód hry', placeholder: '1234', autocomplete: 'off', value: kod });
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
     const pripoj = () => {
       const kod = pole.value.replace(/\D/g, '');
@@ -95,7 +96,7 @@ class DvaIpady {
     this.vykresli(h('h2', {}, 'Napiš kód z druhého tabletu'), pole, zprava,
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: pripoj }, 'Připojit'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.otevri() }, 'Zpět')));
-    pole.focus();
+    if (/^\d{4}$/.test(kod)) pripoj(); else pole.focus();
   }
 
   novaSpojeni() {
@@ -116,8 +117,18 @@ class DvaIpady {
       try { kod = await s.zaloz(); } catch (e) { if (pokus === 2) return this.chyba(e); }
     }
     s.addEventListener('spojeno', () => this.zacni());
+    // Odkaz a QR kód (E076): druhý tablet ho naskenuje fotoaparátem (nebo otevře odkaz) a připojí se sám.
+    const odkaz = `${location.origin}${location.pathname}?pripojit=${kod}`;
+    const qr = h('div', { class: 'dva-qr', role: 'img', 'aria-label': 'QR kód s odkazem na hru' });
+    import('./denik.js?v=7f959d38').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    this.odkaz = odkaz;
     this.vykresli(h('p', {}, 'Na druhém tabletu otevři Objevuj → Souboj o mapu na dvou iPadech → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),
+      h('p', { class: 'poznamka' }, 'Nebo na druhém tabletu naskenuj QR kód fotoaparátem – připojí se sám:'), qr,
+      h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni dva-odkaz', onclick: async (e) => {
+        const b = e.currentTarget;
+        try { await navigator.clipboard.writeText(odkaz); b.textContent = '✓ Odkaz zkopírován'; } catch { b.replaceWith(h('input', { class: 'kviz-odkaz', value: odkaz, readonly: true, 'aria-label': 'Odkaz na hru' })); }
+      } }, '🔗 Kopírovat odkaz')),
       h('p', { class: 'kviz-zprava', 'aria-live': 'polite' }, '⏳ Čekám na druhého hráče…'));
     mluv(`Kód hry je ${kod.split('').join(' ')}.`);
   }
