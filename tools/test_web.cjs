@@ -3114,10 +3114,30 @@ const ticho = (k) => k.addInitScript(() => {
       for (let i = 0; i < 12; i += 1) await t.zpracuj('', s, Date.now());
       plan.dlouheTicho = t.dalsiDotaz();
       t.zastav();
+      // Písnička, kterou katalog nezná, se ukáže podle rádia (s hledáním); zprávy, pořad a název rádia ne.
+      // Po třech prázdných odpovědích po sobě přehrávač řekne, že rádio název neposílá.
+      const zmeny = [];
+      const t2 = new TedHraje((x) => zmeny.push(x));
+      const s2 = { id: 'test2', url: 'https://radio.test/proud2', nazev: 'Fresh radio 103.6' };
+      t2.stanice = s2;
+      for (const k of ['in memory thousand stories', 'fresh radio bud fresh', 'ranni vc repriza']) t2.katalog.set(k, null);
+      await t2.zpracuj('IN MEMORY - THOUSAND STORIES', s2, 0);
+      plan.mimoKatalog = zmeny.at(-1) && [zmeny.at(-1).overeno, zmeny.at(-1).hledat, zmeny.at(-1).spotify];
+      await t2.zpracuj('!!! FRESH RADIO - BUD FRESH', s2, 0);
+      plan.nazevRadia = zmeny.at(-1);
+      await t2.zpracuj('Ranní VC - repríza', s2, 0);
+      plan.porad = zmeny.at(-1);
+      for (let i = 0; i < 3; i += 1) await t2.zpracuj('Zprávy -', s2, 0);
+      plan.bezNazvu = t2.bezNazvu;
+      t2.zastav();
       return plan;
     });
     ocekavej(planDotazu.prvni === 20_000 && planDotazu.dlouha > 295_000 && planDotazu.dlouha <= 300_000 && planDotazu.kratka > 45_000 && planDotazu.kratka <= 50_000
-      && planDotazu.ticho === 60_000 && planDotazu.dlouheTicho === 180_000, `Teď hraje: další dotaz až před koncem písničky (${JSON.stringify(planDotazu)})`);
+      && planDotazu.ticho === 60_000 && planDotazu.dlouheTicho === 180_000
+      && planDotazu.mimoKatalog?.[0] === false && planDotazu.mimoKatalog[1] === 'IN MEMORY THOUSAND STORIES'
+      && planDotazu.mimoKatalog[2] === 'https://open.spotify.com/search/IN%20MEMORY%20THOUSAND%20STORIES'
+      && planDotazu.nazevRadia === null && planDotazu.porad === null && planDotazu.bezNazvu === true,
+    `Teď hraje: další dotaz až před koncem písničky, písnička mimo katalog, pořady ne (${JSON.stringify(planDotazu)})`);
     ocekavej(/Bohemian Rhapsody/.test(tedHraje.text) && /Queen/.test(tedHraje.text) && tedHraje.odkazy.length === 2
       && tedHraje.odkazy.every((a) => a.target === '_blank' && /noopener/.test(a.rel))
       && tedHraje.odkazy[0].href === 'https://open.spotify.com/search/Queen%20Bohemian%20Rhapsody'
@@ -3138,6 +3158,16 @@ const ticho = (k) => k.addInitScript(() => {
       localStorage.setItem('globus-radia-nahodne', JSON.stringify({ k: 'oceanie', s: 'latino' }));
       await R.nahodne();
       v.odjinud = [kont(R.ted), /latin|salsa|merengue|bachata|reggaeton|cumbia|tropical|tango|samba|bossa|banda|ranchera|vallenato|baladas|espa/.test(`${R.data.stanice[R.ted][4]} ${R.data.stanice[R.ted][1]}`.toLowerCase())];
+      // Elektro a techno zvlášť od tance; karta místa pak ukáže nejbližší rádia toho stylu (nejvýš 8, klepnutím hrají).
+      const ELEKTRO = /electro|techno|house|trance|\bedm\b|drum.?(and|n|&).?bass|\bdnb\b|dubstep|minimal|psytrance|darkpsy|\bgoa\b|hardstyle|breakbeat|synth|\bidm\b/;
+      localStorage.setItem('globus-radia-nahodne', JSON.stringify({ k: '', s: 'elektro' }));
+      await R.nahodne();
+      v.elektro = [R.textKostky(), ELEKTRO.test(`${R.data.stanice[R.ted][4]} ${R.data.stanice[R.ted][1]}`.toLowerCase())];
+      R.zastav();
+      const bod = R.data.mista.features[R.data.stanice[R.ted ?? 0]?.[0] ?? 0].geometry.coordinates;
+      const st = R.radiaStylu(bod);
+      v.stylu = [...(st?.querySelectorAll('.stitek') || [])].map((b) => ELEKTRO.test(`${R.data.stanice[b.dataset.stanice][4]} ${R.data.stanice[b.dataset.stanice][1]}`.toLowerCase()));
+      v.styly = (await import(`/assets/radia.js?v=${[...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1]}`)).STYLY.map(([id]) => id).join();
       localStorage.removeItem('globus-radia-nahodne');
       v.bezVolby = R.textKostky();
       R.zastav();
@@ -3145,7 +3175,10 @@ const ticho = (k) => k.addInitScript(() => {
       return v;
     });
     ocekavej(nahodneFiltr.kostka === 'Náhodné rádio: Afrika · Zprávy a povídání' && nahodneFiltr.kde.every((k) => k === 'afrika') && nahodneFiltr.styl.every(Boolean)
-      && nahodneFiltr.odjinud[0] !== 'oceanie' && nahodneFiltr.odjinud[1] && nahodneFiltr.bezVolby === 'Náhodné rádio ze světa',
+      && nahodneFiltr.odjinud[0] !== 'oceanie' && nahodneFiltr.odjinud[1] && nahodneFiltr.bezVolby === 'Náhodné rádio ze světa'
+      && nahodneFiltr.elektro[0] === 'Náhodné rádio: Elektro, techno a house' && nahodneFiltr.elektro[1]
+      && nahodneFiltr.stylu.length >= 3 && nahodneFiltr.stylu.length <= 8 && nahodneFiltr.stylu.every(Boolean)
+      && /tanec,elektro/.test(nahodneFiltr.styly) && /duchovni/.test(nahodneFiltr.styly) && /film/.test(nahodneFiltr.styly),
     `náhodné rádio podle světadílu a stylu (${JSON.stringify(nahodneFiltr)})`);
 
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
@@ -6082,16 +6115,16 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(omalCz.bile === false && omalCz.ok === true && omalCz.dilu === 3 && omalCz.klin === '#21468b' && !omalCz.chybi.length,
         `omalovánka: česká vlajka s klínem (${JSON.stringify(omalCz)})`);
-      // Omalovánka na papír: 6 prázdných vlajek s názvem státu a českými jmény barev.
+      // Omalovánka na papír: 6 prázdných vlajek s názvem státu; barvy si dítě musí pamatovat – jsou jen vzhůru nohama dole.
       await page.evaluate(() => document.querySelector('#omalovanka .omalovanka-tisk').click());
       await cekejNa(page, 'omalovánka k tisku', () => window.globus.poslednaOmalovankaTisk?.contentDocument?.querySelectorAll('.vlajka').length === 6);
       const papir = await page.evaluate(() => {
         const d = window.globus.poslednaOmalovankaTisk.contentDocument;
-        const v = { jmena: [...d.querySelectorAll('.jmeno')].map((x) => x.textContent), barvy: d.querySelector('.barvy')?.textContent };
+        const v = { jmena: [...d.querySelectorAll('.jmeno')].map((x) => x.textContent), barvy: d.querySelector('.reseni')?.textContent, podVlajkou: !!d.querySelector('.kus .barvy') };
         window.globus.poslednaOmalovankaTisk.remove();
         return v;
       });
-      ocekavej(papir.jmena.length === 6 && papir.jmena.every((j) => j && !/^[A-Z]{3}$/.test(j)) && /(bílá|černá|červená|oranžová|žlutá|zelená|modrá)/.test(papir.barvy || ''),
+      ocekavej(papir.jmena.length === 6 && papir.jmena.every((j) => j && !/^[A-Z]{3}$/.test(j)) && /(bílá|černá|červená|oranžová|žlutá|zelená|modrá)/.test(papir.barvy || '') && !papir.podVlajkou,
         `omalovánka k tisku (${JSON.stringify(papir)})`);
       await page.evaluate(() => window.globus.akce.koloStesti());
       await page.waitForSelector('dialog#kolo-stesti[open] .kolo-dil', { timeout: 30_000 });
@@ -6677,7 +6710,9 @@ const ticho = (k) => k.addInitScript(() => {
         await pridej('glóbus k vystřižení', 1, () => tg.htmlVystrihovanky());
         // Listy k tisku (dávka 540, K278): úkoly s klíčem nejvýš na dvě stránky, plakáty, kartičky a sbírka na jednu.
         for (const [klic, nejvic] of Object.entries({ tiskZvirataProstredi: 2, tiskCoJi: 2, tiskKarticekZvirat: 1, tiskPlakatuZvirat: 1, tiskSbirkyZvirat: 1,
-          tiskRostlinCeska: 1, tiskGejziru: 1, tiskOkresu: 1, tiskKarticekSpz: 1, tiskTrojmezi: 1, tiskSportu: 1, tiskMoreStatu: 2, tiskHodin: 2 })) {
+          tiskRostlinCeska: 1, tiskGejziru: 1, tiskOkresu: 1, tiskKarticekSpz: 1, tiskTrojmezi: 1, tiskSportu: 1, tiskMoreStatu: 2, tiskHodin: 2,
+          // Vlajky kontinentů k vybarvení: 6 na stránku a jedna stránka klíče.
+          tiskVlajekEvropa: 9, tiskVlajekAsie: 9, tiskVlajekAfrika: 10, tiskVlajekSevAmerika: 5, tiskVlajekJizAmerika: 3, tiskVlajekOceanie: 4 })) {
           await pridej(klic, nejvic, () => window.globus.htmlListu(klic));
         }
         return out;
@@ -6687,10 +6722,12 @@ const ticho = (k) => k.addInitScript(() => {
         if (typeof html !== 'string' || html.startsWith('CHYBA')) { mocStran[nazev] = String(html); continue; }
         const p = await page.context().newPage();
         await p.setContent(html.replace('<head>', `<head><base href="${ADRESA}/">`), { waitUntil: 'load' });
+        // Vlajky k vybarvení: všechny obrysy i barevné vlajky v klíči se načetly.
+        const rozbite = nazev.startsWith('tiskVlajek') ? await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).map((i) => i.src.split('/').pop())) : [];
         const pdf = await p.pdf({ preferCSSPageSize: true, printBackground: true });
         await p.close();
         const stran = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-        if (stran < 1 || stran > nejvic) mocStran[nazev] = stran;
+        if (stran < 1 || stran > nejvic || rozbite.length) mocStran[nazev] = rozbite.length ? { stran, rozbite } : stran;
       }
       ocekavej(listy.length > 100 && !Object.keys(mocStran).length, `tisk: listy na víc stránek, než mají (${JSON.stringify(mocStran)}, listů ${listy.length})`);
       // Listy k tisku (dávka 540): co na listu má být – 8 zvířat a 8 prostředí, 12 zvířat k zaškrtnutí, 12 kartiček, 77 okresů,
@@ -6701,7 +6738,11 @@ const ticho = (k) => k.addInitScript(() => {
         karticky: kolik540('tiskKarticekZvirat', /class="karta"/g), plakat: kolik540('tiskPlakatuZvirat', /<section/g), sbirka: kolik540('tiskSbirkyZvirat', /<li>/g),
         okresy: kolik540('tiskOkresu', /<li><b>/g), spz: kolik540('tiskKarticekSpz', /class="k"/g), trojmezi: kolik540('tiskTrojmezi', /<li><b>/g),
         sporty: kolik540('tiskSportu', /<li><span class="ik">/g), more: kolik540('tiskMoreStatu', /<td class="jm">/g), hodiny: kolik540('tiskHodin', /<svg/g),
-        rostliny: kolik540('tiskRostlinCeska', /<td class="jm">/g), kvete: kolik540('tiskRostlinCeska', /class="kvete"/g), gejziry: kolik540('tiskGejziru', /class="g"/g) };
+        rostliny: kolik540('tiskRostlinCeska', /<td class="jm">/g), kvete: kolik540('tiskRostlinCeska', /class="kvete"/g), gejziry: kolik540('tiskGejziru', /class="g"/g),
+        // Vlajky k vybarvení: obrys každého státu kontinentu, v klíči tytéž vlajky barevně, a nikde žádné jméno barvy.
+        vlajky: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].map((k) => kolik540(`tiskVlajek${k}`, /data\/vlajky-obrys\/[a-z]{2}\.png/g)),
+        klicVlajek: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].map((k) => kolik540(`tiskVlajek${k}`, /data\/vlajky\/[a-z]{2}\.png/g)),
+        barvyVlajek: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].filter((k) => /červen|modr|zelen|žlut|oranžov/.test(list540(`tiskVlajek${k}`).replace(/<section class="klic">[\s\S]*$/, ''))) };
       obsah540.okno = await page.evaluate(async () => {
         await window.globus.akce.listyKTisku();
         const d = document.getElementById('listy-k-tisku');
@@ -6712,7 +6753,8 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(obsah540.prostredi === 16 && obsah540.coJi === 12 && obsah540.karticky === 12 && obsah540.plakat >= 8 && obsah540.sbirka >= 70 && obsah540.okresy === 77
         && obsah540.spz === 12 && obsah540.trojmezi === 4 && obsah540.sporty === 12 && obsah540.more === 18 && obsah540.hodiny === 12 && obsah540.rostliny === 30
-        && obsah540.kvete >= 60 && obsah540.gejziry === 12 && obsah540.okno.otevreno && obsah540.okno.listu === 13 && !obsah540.okno.bezAkce.length,
+        && obsah540.kvete >= 60 && obsah540.gejziry === 12 && obsah540.okno.otevreno && obsah540.okno.listu === 19 && !obsah540.okno.bezAkce.length
+        && obsah540.vlajky.join() === '45,48,54,23,12,14' && obsah540.klicVlajek.join() === obsah540.vlajky.join() && !obsah540.barvyVlajek.length,
       `listy k tisku: obsah a okno (${JSON.stringify(obsah540)})`);
     }
 

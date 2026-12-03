@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h } from './dom.js?v=126f407d';
-import { mluv } from './hlas.js?v=126f407d';
-import { oslava, zvuk } from './efekty.js?v=126f407d';
+import { h } from './dom.js?v=e8f7e6ee';
+import { mluv } from './hlas.js?v=e8f7e6ee';
+import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -218,7 +218,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=126f407d');
+  const { velikonoce } = await import('./kultura.js?v=e8f7e6ee');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -328,18 +328,20 @@ const jmenoBarvy = (hex) => {
   return JMENA_BAREV.map(([x, n]) => { const [r2, g2, b2] = c(x); return [Math.hypot(r - r2, g - g2, b - b2), n]; }).sort((a, z) => a[0] - z[0])[0][1];
 };
 
-// Omalovánka na papír: A4 se šesti prázdnými vlajkami (pruhy k vybarvení), pod každou název státu a barvy.
+// Omalovánka na papír: A4 se šesti prázdnými vlajkami (pruhy k vybarvení), pod každou název státu. Barvy si dítě musí
+// pamatovat – pro kontrolu jsou vzhůru nohama dole.
 export function tiskOmalovanek({ info }) {
   const vyber = [...OMALOVANKY].sort(() => Math.random() - 0.5).slice(0, 6);
   const vlajky = vyber.map(([id, smer, barvy]) => `<div class="kus"><div class="vlajka ${smer}">${barvy.map(() => '<div class="pruh"></div>').join('')}</div>`
-    + `<p class="jmeno">${esc(info[id]?.name || id)}</p><p class="barvy">${barvy.map(jmenoBarvy).join(' – ')}</p></div>`).join('');
+    + `<p class="jmeno">${esc(info[id]?.name || id)}</p></div>`).join('');
+  const reseni = vyber.map(([id, , barvy]) => `${esc(info[id]?.name || id)}: ${barvy.map(jmenoBarvy).join(' – ')}`).join(' · ');
   return tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Vybarvi vlajky</title><style>
 @page{size:A4;margin:12mm}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}h1{font-size:24px;margin:0 0 2mm}
 .uvod{margin:0 0 6mm;color:#444}.mrizka{display:grid;grid-template-columns:1fr 1fr;gap:9mm 12mm}.vlajka{display:flex;height:44mm;border:1.6px solid #000}
 .vlajka.v{flex-direction:row}.vlajka.h{flex-direction:column}.pruh{flex:1;border:0.8px solid #000}.jmeno{font-size:17px;font-weight:700;margin:2mm 0 0}
-.barvy{font-size:13px;color:#444;margin:1mm 0 0}.pata{margin-top:8mm;font-size:11px;color:#777}</style></head><body>
-<h1>🖍️ Vybarvi vlajky</h1><p class="uvod">Vybarvi pruhy podle barev pod vlajkou. Víš, kde ty státy leží? Najdi je na glóbu!</p>
-<div class="mrizka">${vlajky}</div><p class="pata">Glóbus – atlas světa česky</p></body></html>`);
+.reseni{transform:rotate(180deg);font-size:11px;color:#555;margin-top:8mm;border-top:1px dashed #999;padding-top:2mm}.pata{margin-top:4mm;font-size:11px;color:#777}</style></head><body>
+<h1>🖍️ Vybarvi vlajky</h1><p class="uvod">Vybarvi pruhy správnými barvami – pamatuješ si je? Barvy jsou vzhůru nohama dole, podívej se až potom. Víš, kde ty státy leží? Najdi je na glóbu!</p>
+<div class="mrizka">${vlajky}</div><p class="reseni">${reseni}</p><p class="pata">Glóbus – atlas světa česky</p></body></html>`);
 }
 const PALETA = ['#ffffff', '#000000', '#ce1126', '#ef4135', '#ff883e', '#f77f00', '#fcd116', '#fae042', '#ffce00', '#169b62', '#009246', '#14b53a', '#008751', '#00966e', '#436f4d', '#0055a4', '#002b7f', '#0039a6', '#21468b', '#0072ce', '#3a75c4', '#00a1de'];
 // Vlajky s tvary (E031): česká s klínem, severské kříže a kruhy. Díly jsou SVG – pozdější leží navrch (kříž přes podklad).
@@ -516,6 +518,14 @@ export function otevriCeskoVCislech({ obce, ukaz, vrstva }) {
 // ------------------------------------------------------------------ listy k tisku (dávka 540)
 // Pracovní listy, plakáty a kartičky z dat glóbu – každý na A4. tiskni(akce) list sestaví a otevře tisk.
 export const LISTY_K_TISKU = [
+  ['🖍️ Vlajky k vybarvení', [
+    ['tiskVlajekEvropa', '🌍', 'Vlajky Evropy', '45 vlajek, 6 na stránku – barvy si dítě musí pamatovat'],
+    ['tiskVlajekAsie', '🌏', 'Vlajky Asie', '48 vlajek k vybarvení'],
+    ['tiskVlajekAfrika', '🌍', 'Vlajky Afriky', '54 vlajek k vybarvení'],
+    ['tiskVlajekSevAmerika', '🌎', 'Vlajky Severní a Střední Ameriky', '23 vlajek k vybarvení'],
+    ['tiskVlajekJizAmerika', '🌎', 'Vlajky Jižní Ameriky', '12 vlajek k vybarvení'],
+    ['tiskVlajekOceanie', '🌏', 'Vlajky Austrálie a Oceánie', '14 vlajek k vybarvení'],
+  ]],
   ['🐾 Zvířata', [
     ['tiskZvirataProstredi', '🐾', 'Kde žijí zvířata? Spoj čarou', 'Osm zvířat a osm prostředí – s klíčem'],
     ['tiskCoJi', '🍽️', 'Co jí zvíře?', 'Býložravec, masožravec, hmyzožravec, nebo všežravec – s klíčem'],

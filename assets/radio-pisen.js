@@ -4,9 +4,11 @@
 //  • ostatní rádia posílají název přímo ve vysílání (ICY metadata „StreamTitle“). Prohlížeč si o něj smí říct jen
 //    u některých serverů – proto se nejdřív zeptá malé služby glóbu (Cloudflare Worker, tools/sluzba),
 //    která se k rádiu připojí, přečte jen název písně a hned se odpojí.
-// Odkazy se ukážou jen u písničky, kterou zná katalog iTunes – ne u zpráv, reklamy nebo názvu rádia.
+// Písničku ověří katalog iTunes (pak má obal). Když ji nezná (třeba menší česká kapela), ukáže se text z rádia – ale jen
+// když vypadá jako „Interpret – Název“, ne jako zprávy, pořad, reklama nebo název rádia. Odkazy do Spotify a YouTube
+// pak hledají podle textu. Rádio, které názvy písní neposílá, to po chvíli řekne.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=126f407d';
+import { SLUZBA } from './sluzba.js?v=e8f7e6ee';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
 // Šetření dotazů (služba Glóbu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,
@@ -169,6 +171,27 @@ async function najdiVKatalogu(p, signal) {
   return null;
 }
 
+// Text z rádia, který katalog nezná: ukáže se jen, když vypadá jako písnička. Pořady, zprávy, reklama a jméno rádia ne
+// (stačí slovo jako „zprávy“, „ranní“, „radio“ nebo slovo z názvu stanice). Přívěsky v závorkách („(Radio Edit)“) se nepočítají.
+const PORAD = /\b(zprávy|zpravy|počasí|pocasi|doprava|reklama|repríza|repriza|pořad|porad|vysílání|vysilani|rozhovor|moderuj\w*|studio|live|show|jingle|news|weather|traffic|advert\w*|commercial|podcast|program\w*|rádio|radio|fm|ranní|ranni|odpolední|odpoledni|večerní|vecerni|noční|nocni|hitparáda|hitparada|magazín|magazin|sport\w*|mix|playlist|nonstop|non stop|unknown|neznám\w*|neznam\w*|untitled|instrumental)\b/i;
+export function vypadaJakoPisen(p, nazevStanice = '') {
+  if (!p) return false;
+  const u = bezPrivesku(p.umelec);
+  const t = bezPrivesku(p.titul);
+  if (u.length < 2 || t.length < 2 || u.length > 60 || t.length > 80 || zaklad(u) === zaklad(t)) return false;
+  if (!/\p{L}\p{L}/u.test(u) || !/\p{L}\p{L}/u.test(t) || PORAD.test(`${u} ${t}`)) return false;
+  const text = ` ${zaklad(`${u} ${t}`)} `;
+  return !zaklad(nazevStanice).split(' ').filter((w) => w.length >= 4).some((w) => text.includes(` ${w} `));
+}
+export function pisenZTextu(p) {
+  const hledat = `${bezPrivesku(p.umelec)} ${bezPrivesku(p.titul)}`.replace(/\s+/g, ' ').trim();
+  return {
+    titul: p.titul, umelec: p.umelec, obal: null, hledat, overeno: false,
+    spotify: `https://open.spotify.com/search/${encodeURIComponent(hledat)}`,
+    youtube: `https://www.youtube.com/results?search_query=${encodeURIComponent(hledat)}`,
+  };
+}
+
 // Písnička pro přehrávač: název, interpret, obal (u alb označených „explicit“ bez obalu) a text pro hledání.
 export function pisenZKatalogu(x) {
   const explicitni = x.trackExplicitness === 'explicit' || x.collectionExplicitness === 'explicit';
@@ -198,6 +221,8 @@ export class TedHraje {
     this.prazdnych = 0; // kolikrát po sobě rádio nic neposlalo
     this.minule = 0; // kdy se poslal minulý dotaz
     this.chyb = 0; // kolikrát po sobě se nepodařilo zeptat
+    this.bezNazvu = false; // rádio už potřetí po sobě neposlalo nic, co by byla písnička
+    this.bezNazvuOd = 0;
   }
 
   sleduj(s) {
@@ -219,6 +244,7 @@ export class TedHraje {
     this.prazdnych = 0;
     this.minule = 0;
     this.chyb = 0;
+    this.bezNazvu = false;
     if (this.pisen) {
       this.pisen = null;
       this.naZmenu(null);
@@ -306,6 +332,13 @@ export class TedHraje {
     const p = rozdel(x, s.nazev);
     const klic = p ? zaklad(`${p.umelec} ${p.titul}`) : '';
     this.prazdnych = klic ? 0 : this.prazdnych + 1;
+    // Potřetí po sobě nic (asi minuta poslechu): přehrávač na chvíli napíše, že tohle rádio název písně neposílá.
+    const bez = !klic && this.prazdnych >= 3;
+    if (bez !== this.bezNazvu) {
+      this.bezNazvu = bez;
+      this.bezNazvuOd = bez ? Date.now() : 0;
+      if (!this.pisen) this.naZmenu(null);
+    }
     if (klic === this.klic) return; // pořád stejná písnička
     // Jedna písnička vystřídala jinou: začala až po minulém dotazu – podle délky z katalogu se pozná, kdy asi skončí.
     const zacala = this.klic && klic && predchozi ? predchozi : 0;
@@ -329,7 +362,7 @@ export class TedHraje {
     if (this.stanice !== s || poradi !== this.poradi) return;
     const delka = Number(nalez?.trackTimeMillis) || 0;
     if (zacala && delka >= 60_000 && delka <= 10 * 60_000) this.konec = zacala + delka;
-    const pisen = nalez ? pisenZKatalogu(nalez) : null;
+    const pisen = nalez ? pisenZKatalogu(nalez) : vypadaJakoPisen(p, s.nazev) ? pisenZTextu(p) : null;
     if ((pisen?.hledat || null) === (this.pisen?.hledat || null)) return;
     this.pisen = pisen;
     this.naZmenu(pisen);

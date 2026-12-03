@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=126f407d';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=126f407d';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=126f407d';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=e8f7e6ee';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=e8f7e6ee';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=e8f7e6ee';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -1352,8 +1352,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=126f407d'), import('./denik.js?v=126f407d').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=126f407d').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=e8f7e6ee'), import('./denik.js?v=e8f7e6ee').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=e8f7e6ee').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));

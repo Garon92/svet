@@ -1,11 +1,11 @@
 // Kam o víkendu (H037): předpověď na sobotu a neděli (Open-Meteo) pro domov z deníku (jinak pro Prahu) a tipy
 // na výlet v okolí – když bude pršet, nejdřív pod střechu (muzea, vědecká centra, jeskyně), když bude hezky, ven
 // (rozhledny, zoo, skály a hory z tipů na výlet). Vzdálenost je vzdušnou čarou.
-import { h } from './dom.js?v=126f407d';
-import { SADY } from './body-vrstvy.js?v=126f407d';
-import { SADY2 } from './sady2.js?v=126f407d';
-import { vzdalenost } from './mereni.js?v=126f407d';
-import { popisPocasi } from './pocasi.js?v=126f407d';
+import { h } from './dom.js?v=e8f7e6ee';
+import { SADY } from './body-vrstvy.js?v=e8f7e6ee';
+import { SADY2 } from './sady2.js?v=e8f7e6ee';
+import { vzdalenost } from './mereni.js?v=e8f7e6ee';
+import { popisPocasi } from './pocasi.js?v=e8f7e6ee';
 
 const PRAHA = [14.42, 50.09];
 const DNY = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];

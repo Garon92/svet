@@ -1,7 +1,7 @@
 // Listy k tisku (dávka 540): pracovní listy, plakáty a kartičky ze zvířat, rostlin a vrstev mapy – každý na A4.
 // Úkoly mají klíč pro rodiče a učitele (na druhé stránce, nebo vzhůru nohama dole). Všechno se skládá jen z dat glóbu,
 // nic se nikam neposílá.
-import { svgKraju } from './tisk-kraje.js?v=126f407d';
+import { svgKraju } from './tisk-kraje.js?v=e8f7e6ee';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function zamichej(pole) {
@@ -240,4 +240,31 @@ export function htmlMoreStatu(info, vnitrozemske, ostrovy = {}) {
   `table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:13px;padding:1.5mm;border-bottom:2px solid #333}
 td{border-bottom:1px solid #ccc;padding:1.3mm 2mm;text-align:center}td.jm{text-align:left}img{width:26px;height:17px;object-fit:cover;border:1px solid #ccc;vertical-align:middle}
 .ctverec{display:inline-block;width:6.5mm;height:6.5mm;border:1.5px solid #333;border-radius:1mm}.klic ul{columns:2;font-size:14px}`);
+}
+
+// ------------------------------------------------------------------ Vlajky kontinentu k vybarvení
+// Černobílé obrysy vlajek všech států kontinentu (data/vlajky-obrys, tools/build_vlajky_obrys.py), šest na stránku.
+// Barvy se nikde nepíšou – dítě si je musí pamatovat (nebo je najít na glóbu). Barevné vlajky jsou až v klíči pro rodiče.
+export const VLAJKY_KONTINENTU = {
+  evropa: 'Evropy', asie: 'Asie', afrika: 'Afriky', severni_amerika: 'Severní a Střední Ameriky', jizni_amerika: 'Jižní Ameriky', oceanie: 'Austrálie a Oceánie',
+};
+export function htmlVlajekKVybarveni(info, kont) {
+  const staty = Object.values(info || {}).filter((s) => s.stat && s.iso2 && s.kont === kont).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+  const titulek = `🖍️ Vlajky ${VLAJKY_KONTINENTU[kont] || ''} k vybarvení`;
+  const adresa = (cesta) => esc(new URL(cesta, location.href).href);
+  const strany = [];
+  for (let i = 0; i < staty.length; i += 6) strany.push(staty.slice(i, i + 6));
+  const vlajka = (s) => `<figure class="v"><div class="ram"><img src="${adresa(`data/vlajky-obrys/${s.iso2}.png`)}" alt="Vlajka – ${esc(s.name)}"></div>`
+    + `<figcaption>${esc(s.name)}</figcaption></figure>`;
+  const obsah = strany.map((st, i) => `<section class="strana">${i ? `<p class="hlavicka">${esc(titulek)} · ${i + 1}/${strany.length}</p>` : ''}`
+    + `<div class="mriz">${st.map(vlajka).join('')}</div></section>`).join('');
+  const klic = staty.map((s) => `<figure><img src="${adresa(`data/vlajky/${s.iso2}.png`)}" alt=""><figcaption>${esc(s.name)}</figcaption></figure>`).join('');
+  return stranka(titulek, '<p class="uvod">Vybarvi vlajky tak, jak opravdu vypadají. Pamatuješ si jejich barvy? Když nevíš, najdi stát na glóbu – v kartě státu je jeho vlajka.</p>'
+    + `${obsah}<section class="klic"><h2>Klíč pro rodiče – jak vlajky vypadají</h2><div class="barevne">${klic}</div></section>`,
+  `.strana{break-after:page}.strana:last-of-type{break-after:auto}.hlavicka{font-size:11px;color:#777;margin:0 0 3mm}
+.mriz{display:grid;grid-template-columns:1fr 1fr;gap:6mm 10mm}.v{margin:0;break-inside:avoid}
+.ram{height:56mm;display:flex;align-items:center;justify-content:center}.ram img{max-width:100%;max-height:56mm}
+.v figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:2mm}
+.barevne{display:grid;grid-template-columns:repeat(6,1fr);gap:2.5mm 3mm;${BARVY}}.barevne figure{margin:0;text-align:center;break-inside:avoid}
+.barevne img{height:15mm;max-width:100%;object-fit:contain;border:0.3mm solid #ccc}.barevne figcaption{font-size:9.5px;line-height:1.15}`, { jmeno: true });
 }

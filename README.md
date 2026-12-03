@@ -119,8 +119,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   nebo hlas zvířete rádio ztlumí a předčítání přes hrající rádio nemluví. Bez internetu rádia nehrají (do zařízení se neukládají).
   **🎵 Teď hraje:** když rádio vysílá název písně, ukáže se nad přehrávačem s obalem desky a tlačítky **Spotify** a **YouTube**
   (hledání v novém okně; rodičovský zámek odkazů je skryje). Název se bere z platformy rádia (Triton, Zeno, radio.co, radiojar,
-  laut.fm), přímo ze streamu, nebo přes službu Glóbu (viz Jak to funguje uvnitř) a písnička se ověří v katalogu iTunes – zprávy,
-  reklama ani název stanice se jako písnička neukážou. 🎲 **Náhodné rádio** jde vybrat podle světadílu a druhu hudby.
+  laut.fm), přímo ze streamu, nebo přes službu Glóbu (viz Jak to funguje uvnitř) a písnička se ověří v katalogu iTunes (obal desky);
+  písnička, kterou katalog nezná, se ukáže „podle rádia“ s hledáním podle textu – zprávy, pořady, reklama ani název stanice se jako
+  písnička neukážou. Rádio, které názvy písní neposílá (třeba Český rozhlas), to přehrávač na chvíli napíše.
+  🎲 **Náhodné rádio** jde vybrat podle světadílu a druhu hudby (pop, rock, tanec a disco, 🎛️ elektro, techno a house, staré hity,
+  vážná hudba, jazz, hip hop, pohoda, country, latinskoamerická, hudba světa, duchovní, filmová a herní, pro děti, zprávy);
+  se zvoleným stylem karta ukáže i nejbližší rádia toho stylu.
 - **Fotky podle toho, kam se přiblížíš:** Wikimedia Commons, zajímavá místa z české Wikipedie a zvířata a rostliny z iNaturalist.
   Otevřenou fotku jde **listovat šipkami** ‹ › (i klávesami ← → nebo přejetím prstem): › ukáže další fotku kolem místa, kde
   listování začalo – od nejbližší dál, na směru nezáleží – a ‹ vrátí zpátky. Když fotky dojdou, načtou se další v širším okolí.
@@ -759,7 +763,9 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v Objevuj
   sekce 🆕 Nové, nápověda najde i dlaždice z Objevuj, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
   a fotky v kartách vrstev popis z názvu článku.
-- **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 13 listy na A4 – pracovní listy Kde žijí zvířata? (spoj čarou) a Co jí zvíře?, kartičky zvířat s velikostí, váhou, potravou a prostředím k vystřižení, plakát Zvířata světa podle prostředí, Moje sbírka zvířat (i tlačítkem ve sbírce), kalendář kvetení vzácných rostlin Česka, plakát gejzírů a horkých pramenů, slepá mapa 77 okresů s písmeny starých SPZ, kartičky starých SPZ, Trojmezí Česka, Odkud jsou sporty a hry, Bez moře, na ostrově, nebo u moře? (s vlajkami) a Orloje a hodiny k dokreslení ručiček; úkoly mají klíč na další stránce nebo vzhůru nohama dole; test počtu stránek a obsahu každého listu.
+- **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 19 listy na A4 – 🖍️ **vlajky k vybarvení pro každý kontinent**
+  (černobílé obrysy vlajek všech 196 států, šest na stránku, bez názvů barev – dítě je musí poznat samo; barevný klíč pro rodiče
+  na poslední stránce; obrysy dělá `tools/build_vlajky_obrys.py` z ostrých předloh vlajek), pracovní listy Kde žijí zvířata? (spoj čarou) a Co jí zvíře?, kartičky zvířat s velikostí, váhou, potravou a prostředím k vystřižení, plakát Zvířata světa podle prostředí, Moje sbírka zvířat (i tlačítkem ve sbírce), kalendář kvetení vzácných rostlin Česka, plakát gejzírů a horkých pramenů, slepá mapa 77 okresů s písmeny starých SPZ, kartičky starých SPZ, Trojmezí Česka, Odkud jsou sporty a hry, Bez moře, na ostrově, nebo u moře? (s vlajkami) a Orloje a hodiny k dokreslení ručiček; úkoly mají klíč na další stránce nebo vzhůru nohama dole; test počtu stránek a obsahu každého listu.
 - **Česko v číslech a zvířata Česka:** okno Česko v číslech (obyvatelé, rozloha, kraje, okresy, obce, města a městyse spočítané z dat obcí, největší město, nejmenší obec, nejvyšší hora, nejnižší místo, nejdelší řeka, největší vodní plocha, sousedé), hledání okresu podle staré SPZ („BN“ → okres Benešov), Zvířata Česka s barevným kroužkem a výběrem podle prostředí a s velikostí, váhou, potravou a délkou života v kartě, rozhledny s pořadím podle výšky, přehrady a rybníky s rozlohou ve fotbalových hřištích a karta rekordu Česka s tlačítkem, které zapne jeho vrstvu.
 - **Hledačka zvířat, trojmezí a odznaky:** Hledačka zvířat (pět zvířat z jednoho prostředí – najdi, kde žijí), Najdi trojmezí, sbírka zvířat po prostředích s počítadly, Zvíře dne s prostředím, potravou a váhou, hádanky o zvířatech, gejzírech, majácích a orlojích, Kolo štěstí s novými kvízy a odznaky Znalec zvířat, Historik, Cyklista, Rodinný cestovatel a Knihomol.
 - **Kterým směrem? a pexesa z mapy:** minihra Kterým směrem? (světová strana z jednoho města Česka do druhého – nejmladší mají 4 strany a mapku, starší 8 a mapku po odpovědi), Odhadni vzdálenost i mezi dvěma městy Česka; pexeso zvíře + kde žije, rostlina + kde roste, okres + stará SPZ, sport + kde vznikl, hlavní město + řeka, gejzír a maják + stát, kvarteto Zvířata světa a osmisměrka se zvířaty, vzácnými rostlinami a okresními městy.
@@ -1020,7 +1026,7 @@ Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a 
 Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
 
 <!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
-Složka `data/` má 24,3 MB v 63 souborech a složkách. Největší:
+Složka `data/` má 25,0 MB v 64 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
@@ -1031,6 +1037,7 @@ Složka `data/` má 24,3 MB v 63 souborech a složkách. Největší:
 | `data/jezera_vse.json` | 1,7 MB |
 | `data/vlajky/` (239 souborů) | 1,4 MB |
 | `data/reky.json` | 0,8 MB |
+| `data/vlajky-obrys/` (196 souborů) | 0,8 MB |
 | `data/staty_hruby.json` | 0,7 MB |
 | `data/jezera.json` | 0,7 MB |
 | `data/radia.json` | 0,7 MB |
@@ -1038,7 +1045,6 @@ Složka `data/` má 24,3 MB v 63 souborech a složkách. Největší:
 | `data/hrady.json` | 0,5 MB |
 | `data/cesko_okresy.json` | 0,3 MB |
 | `data/cesko_obce.json` | 0,3 MB |
-| `data/priroda_popisky.json` | 0,3 MB |
 <!-- přehled data: konec -->
 
 ## Zdroje a licence

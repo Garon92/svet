@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=126f407d';
-import { KAMERY, SLUZBA } from './sluzba.js?v=126f407d';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=126f407d';
+import { h } from './dom.js?v=e8f7e6ee';
+import { KAMERY, SLUZBA } from './sluzba.js?v=e8f7e6ee';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e8f7e6ee';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -227,7 +227,7 @@ export const OBJEVUJ = [
       ['🌐', 'Glóbus k vystřižení', 'Vytiskni 12 dílků mapy světa, vystřihni je a nalep na míček – máš vlastní glóbus!', 'tiskGlobusu'],
       ['🪐', 'Plakát Sluneční soustava', 'Vytiskni si plakát s osmi planetami a zajímavostmi o každé z nich.', 'tiskPlakatuSoustavy'],
       ['📜', 'Časová osa dějin Česka', 'Na tisk: od Sámovy říše přes Karla IV. a Husa po rok 1989 a vstup do Evropské unie.', 'tiskOsyCeska'],
-      ['🖨️', 'Listy k tisku: zvířata, příroda a Česko', 'Kde žijí zvířata, co jí, kartičky, okresy se SPZ, trojmezí, gejzíry, hodiny… Na A4 s klíčem.', 'listyKTisku'],
+      ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata, co jí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
       ['🗺️', 'Mapa Evropy s názvy k tisku', 'Mapa států Evropy s názvy – nebo slepá mapa či pracovní list s čísly, jak si vybereš.', 'tiskEvropy'],
       ['🎲', 'Vylosuj stát na referát', 'Losování ve třídě i doma – třeba jen z Evropy nebo Afriky. Hned vytiskneš list na referát.', 'losovaniReferat'],
       ['📺', 'Otázka na tabuli', 'Pro třídu: velká otázka s odpočtem, odpověď se ukáže až potom. Mezerníkem dál.', 'otazkaNaTabuli'],

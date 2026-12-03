@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=126f407d';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=126f407d';
-import { oslava, zvuk } from './efekty.js?v=126f407d';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=e8f7e6ee';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=e8f7e6ee';
+import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
