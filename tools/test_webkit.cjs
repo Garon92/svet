@@ -57,8 +57,6 @@ async function klikni(page, selektor, timeout = 15_000) {
         HTMLMediaElement.prototype.play = function play() { this.muted = true; return prehraj.call(this); };
       } catch { /* bez řeči */ }
     });
-    // Průvodce pro nového návštěvníka zkouší test v Chromiu – tady by jen překážel.
-    await context.addInitScript(() => { try { localStorage.setItem('globus-pruvodce', '1'); } catch { /* soukromé okno */ } });
     page = await context.newPage();
     page.on('pageerror', (e) => chyby.push(`chyba ve skriptu: ${e.message}`));
     page.on('console', (m) => {

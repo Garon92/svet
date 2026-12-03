@@ -1,5 +1,5 @@
 // Test v prohlížeči po částech, které na GitHubu běží souběžně: CAST=1/18 … 18/18 node tools/test_casti.cjs
-// Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, průvodce, podvržené
+// Každá část = úvod testu z tools/test_web.cjs (server, prohlížeč, načtení glóbu, klidný start, podvržené
 // přehrávání zvuku) + svůj souvislý úsek kroků + závěr (žádné chyby v konzoli). Celý test zůstává jeden
 // soubor (CAST=1/1 nebo node tools/test_web.cjs spustí celý); tady se z něj jen vyříznou kroky.
 // Rozdělení je v CASTI – když nějaký krok hodně naroste, stačí hranici posunout (časy kroků vypisuje
@@ -29,7 +29,7 @@ const CASTI = [
   ['technika: každá dlaždice', 'odkaz s výzvou', { DLAZDICE: '4/4' }],
   ['odkaz s výzvou', null],
 ];
-const UVOD = ['načtení glóbu', 'průvodce pro nového návštěvníka'];
+const UVOD = ['načtení glóbu', 'klidný start pro nového návštěvníka'];
 
 const [k, n] = String(process.env.CAST || '1/1').split('/').map(Number);
 if (!(n === 1 || n === CASTI.length) || !(k >= 1 && k <= n)) {

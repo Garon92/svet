@@ -581,7 +581,6 @@ body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .napoveda-rychlost, .napoveda-predvolby { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
 .napoveda-polozka strong .tlacitko-hlas, .objevuj-telo h3 .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
 .dejiny-text .tlacitko-hlas { width: 28px; height: 28px; margin-left: 4px; vertical-align: -6px; }
-.pruvodce-tlacitka .tlacitko-hlas { margin-left: 0; }
 
 /* ------------------------------------------------------------------ karta: doplňky */
 .fakta .siroky { grid-column: 1 / -1; }
@@ -1381,12 +1380,6 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .co-dal { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cara); }
 .co-dal-tlacitka { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Průvodce při první návštěvě – bublina u tlačítka, nic neblokuje. */
-.pruvodce-kruh { position: fixed; z-index: 60; border-radius: 14px; box-shadow: 0 0 0 3px var(--zluta), 0 0 0 9999px rgba(0, 0, 0, 0.25); pointer-events: none; transition: all 0.25s ease; }
-.pruvodce-bublina { position: fixed; z-index: 61; padding: 14px 14px 10px; border-radius: 14px; background: #fff7d6; color: #2a1a00; box-shadow: var(--stin); }
-.pruvodce-bublina p { margin: 0 0 10px; font-size: calc(15px * var(--pismo)); font-weight: 600; line-height: 1.4; }
-.pruvodce-tlacitka { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-.pruvodce-tlacitka .odkaz-tlacitko { color: #6b4a00; }
-.pruvodce-pocet { margin-right: auto; font-size: calc(12px * var(--pismo)); color: #6b4a00; }
 /* 12) Pohled shora: tlačítko uprostřed dole, jen když je mapa nakloněná nebo otočená. */
 .tlacitko-narovnat { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--okraj) + 72px + env(safe-area-inset-bottom)); z-index: 6;
   padding: 10px 16px; border-radius: 999px; border: 1px solid var(--zluta); color: var(--text); font-weight: 700; font-size: calc(14px * var(--pismo)); }

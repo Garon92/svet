@@ -276,13 +276,30 @@ const ticho = (k) => k.addInitScript(() => {
       .filter((id) => !window.globus.map.getLayer(id)));
     ocekavej(chybi.length === 0, `vrstvy krajin, pásů, rekordů, měření a porovnání (chybí: ${chybi.join(', ')})`);
 
-    krok('průvodce pro nového návštěvníka');
-    await page.waitForSelector('.pruvodce-bublina', { timeout: 30_000 });
-    ocekavej(/1 \/ 4/.test(await page.textContent('.pruvodce-pocet')), 'průvodce má čtyři kroky');
-    await page.evaluate(() => [...document.querySelectorAll('.pruvodce-bublina button')].find((b) => /Další/.test(b.textContent)).click());
-    ocekavej(/2 \/ 4/.test(await page.textContent('.pruvodce-pocet')), 'průvodce jde dál');
-    await page.evaluate(() => [...document.querySelectorAll('.pruvodce-bublina button')].find((b) => b.textContent === 'Přeskočit').click());
-    ocekavej(await page.evaluate(() => !document.querySelector('.pruvodce-bublina') && localStorage.getItem('globus-pruvodce') === '1'), 'průvodce jde přeskočit a příště se neukáže');
+    krok('klidný start pro nového návštěvníka');
+    // Nový návštěvník vidí jen glóbus: nic samo nevyskočí (průvodce, okno Co je nového, panel Vrstvy, zajímavost dne).
+    // Dřív se průvodce ukázal asi 2,6 s po načtení nápovědy – počkat na ni a pak ještě chvíli.
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /\/napoveda\.js/.test(e.name)), null, { timeout: 30_000 }).catch(() => {});
+    await page.waitForTimeout(3500);
+    const klid = await page.evaluate(() => {
+      const vidim = (el) => {
+        if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden' || el.closest('[hidden], dialog:not([open])')) return false;
+        const r = el.getBoundingClientRect();
+        return r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
+      };
+      return {
+        okna: [...document.querySelectorAll('dialog[open]')].map((d) => d.id || d.className),
+        bubliny: document.querySelectorAll('.pruvodce-bublina, .pruvodce-kruh').length,
+        vrstvy: document.getElementById('vrstvy').classList.contains('otevreny'),
+        karta: !document.getElementById('info').hidden,
+        stav: document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent,
+        prvku: [...document.querySelectorAll('button, input, select, a[href]')].filter(vidim).length,
+      };
+    });
+    ocekavej(!klid.okna.length && !klid.bubliny && !klid.vrstvy && !klid.karta && !/Věděl jsi/.test(klid.stav), `klidný start: nic se samo neotevře (${JSON.stringify(klid)})`);
+    // Rozpočet jednoduchosti: kolik ovládacích prvků je vidět na startu (hlídá, aby hlavní obrazovka znovu nezarostla).
+    console.log(`  rozpočet jednoduchosti: ${klid.prvku} ovládacích prvků na startu`);
+    ocekavej(klid.prvku <= 26, `rozpočet jednoduchosti: na startu nejvýš 26 ovládacích prvků (${klid.prvku})`);
 
     krok('Česko po přiblížení');
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15.45, 49.8], zoom: 6.5 }));
@@ -3758,17 +3775,6 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('hry a kvízy: věk, rychlé prsty, hledačka, rádio, zvířata, obrysy, hlas, chyby, cestovatel, raketa, duel, dva iPady, turnaj, pexeso a kvarteto, nálepky');
     {
-      const objevuj5 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
       // Bez zvuku: rádio ve hře „jako by hrálo“.
       await page.evaluate(() => {
         HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); };
@@ -3784,7 +3790,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { localStorage.setItem('globus-vek', '8-10'); window.globus.kviz.zavri(); });
 
       // Rychlé prsty: odpočet, vedle = hledá se dál, správně = hned další, konec času = výsledek.
-      await objevuj5('Rychlé prsty');
+      await objevuj('Rychlé prsty');
       await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 30_000 });
       await page.evaluate(() => { const k = window.globus.kviz; k.nastaveni.tema = 'staty'; k.nastaveni.oblast = '01_Evropa'; });
       await klikni(page, '#kviz .tlacitko-start');
@@ -3859,7 +3865,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => window.globus.kviz.zavri());
 
       // Kde žije zvíře?
-      await objevuj5('Kde žije zvíře?');
+      await objevuj('Kde žije zvíře?');
       await page.waitForSelector('#kviz:not([hidden]) .tlacitko-start', { timeout: 30_000 });
       await klikni(page, '#kviz .tlacitko-start');
       await page.waitForFunction(() => /Kde žije/.test(document.querySelector('#kviz h2')?.textContent || ''), null, { timeout: 30_000 });
@@ -3869,7 +3875,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => window.globus.kviz.zavri());
 
       // Hledačka: zima/teplo a nalezení.
-      await objevuj5('Hledačka');
+      await objevuj('Hledačka');
       await page.waitForSelector('.hledacka-panel', { timeout: 30_000 });
       const hled = await page.evaluate(async () => {
         const hl = window.globus.hledacka;
@@ -3930,7 +3936,7 @@ const ticho = (k) => k.addInitScript(() => {
         && /Najdi trojmezí: .+ a .+/.test(hledSady.trojmezi.text), `hledačka zvířat a trojmezí (${JSON.stringify(hledSady)})`);
 
       // Odkud hraje tohle rádio? (bez zvuku)
-      await objevuj5('Odkud hraje tohle rádio?');
+      await objevuj('Odkud hraje tohle rádio?');
       await page.waitForFunction(() => /Hraje živě/.test(document.querySelector('#info:not([hidden]) .radiohra-stav')?.textContent || ''), null, { timeout: 30_000 });
       for (let i = 0; i < 5; i += 1) {
         await page.evaluate(() => document.querySelector('#info .radiohra-moznost').click());
@@ -3942,7 +3948,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
 
       // Hra na cestovatele: přímým letem do New Yorku za 3 hvězdy.
-      await objevuj5('Hra na cestovatele');
+      await objevuj('Hra na cestovatele');
       await page.waitForSelector('.cestovatel-panel .cestovatel-moznost', { timeout: 30_000 });
       const cesta = await page.evaluate(async () => {
         const c = window.globus.cestovatel;
@@ -3959,7 +3965,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(cesta.rozpocet === 19000 && cesta.moznosti >= 8 && /New York/.test(cesta.konec) && cesta.hvezdy === '★★★' && cesta.cara === 1, `hra na cestovatele (${JSON.stringify(cesta)})`);
 
       // Přistaň s raketou.
-      await objevuj5('Přistaň s raketou');
+      await objevuj('Přistaň s raketou');
       await page.waitForSelector('dialog#raketa[open] .objevuj-dlazdice', { timeout: 30_000 });
       // Šest těles (E037): Pluto, Měsíc, Titan, Mars, Venuše a Země – každé se svou obtížností.
       ocekavej(await page.evaluate(() => [...document.querySelectorAll('#raketa .objevuj-dlazdice strong')].map((x) => x.textContent).join(',')) === 'Pluto,Měsíc,Titan,Mars,Venuše,Země', 'raketa: šest těles k přistání');
@@ -3992,7 +3998,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(raketa.konec === 'ok' && /povedlo/.test(raketa.text) && raketa.naraz === 'naraz', `raketa: měkké přistání a náraz (${JSON.stringify(raketa)})`);
 
       // Souboj dvou hráčů na jednom tabletu.
-      await objevuj5('Souboj dvou hráčů');
+      await objevuj('Souboj dvou hráčů');
       await page.waitForSelector('dialog#duel[open] .duel-pul.otocena', { timeout: 30_000 });
       const duel = await page.evaluate(async () => {
         [...document.querySelectorAll('#duel .tlacitko-start')][0].click();
@@ -4007,7 +4013,7 @@ const ticho = (k) => k.addInitScript(() => {
 
       // Souboj o mapu na dvou iPadech: dvě okna, spojení kódem (BroadcastChannel), dvě kola.
       await page.evaluate(() => history.replaceState(null, '', `${location.pathname}?spojeni=kanal${location.hash}`));
-      await objevuj5('Souboj o mapu na dvou iPadech');
+      await objevuj('Souboj o mapu na dvou iPadech');
       await page.waitForSelector('.dva-panel .tlacitko-start', { timeout: 30_000 });
       await page.evaluate(() => { window.globus.dvaIpady.kol = 2; document.querySelector('.dva-panel .tlacitko-start').click(); });
       await page.waitForSelector('.dva-panel .dva-kod', { timeout: 30_000 });
@@ -4070,7 +4076,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { const k = window.globus.kviz; k.otevri(); k.hraci = [{ jmeno: 'Test A', body: 3 }, { jmeno: 'Test B', body: 1 }]; k.vysledekHracu(); });
       const turnaj = await page.evaluate(() => ({ tabulka: document.querySelector('#kviz .turnaj')?.textContent || '', ulozeno: JSON.parse(localStorage.getItem('globus-turnaj') || '{}').hraci?.['Test A']?.body }));
       await page.evaluate(() => window.globus.kviz.zavri());
-      await objevuj5('Rodinný turnaj');
+      await objevuj('Rodinný turnaj');
       await page.waitForSelector('dialog#turnaj[open] .turnaj', { timeout: 30_000 });
       ocekavej(/Test A/.test(turnaj.tabulka) && turnaj.ulozeno >= 3 && /Test A/.test(await page.textContent('#turnaj')), `rodinný turnaj (${JSON.stringify(turnaj)})`);
       await page.evaluate(() => document.getElementById('turnaj').close());
@@ -4144,23 +4150,12 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('učení a obsah: pověsti, vynálezy, ohrožená zvířata, nástroje, výlety, slovníček, roční období, kalendář, počítání a ceny, škola od 1. třídy, výpravy');
     {
-      const objevuj6 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
       await page.evaluate(() => {
         HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); };
       });
       for (const [nazev, sada, nadtitul] of [['Pověsti a báje', 'povesti', 'Pověst'], ['Vynálezy', 'vynalezy', 'Vynález'], ['Ohrožená zvířata', 'ohrozena', 'Ohrožené zvíře'],
         ['Hudební nástroje světa', 'nastroje', 'Hudební nástroj'], ['Jeskyně a rozhledny Česka', 'vylety', 'Výlet po Česku']]) {
-        await objevuj6(nazev);
+        await objevuj(nazev);
         await cekejNaData(page, `body-${sada}`, 15);
         await cekejNaKlid(page);
         // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
@@ -4185,7 +4180,7 @@ const ticho = (k) => k.addInitScript(() => {
       }
 
       // Slovníček: hledání a „Ukaž na glóbu“.
-      await objevuj6('Slovníček');
+      await objevuj('Slovníček');
       await page.waitForSelector('dialog#slovnicek[open] .slovnicek-pojem', { timeout: 30_000 });
       const slov = await page.evaluate(async () => {
         const v = { vse: document.querySelectorAll('#slovnicek .slovnicek-pojem').length, bezKresby: [...document.querySelectorAll('#slovnicek .slovnicek-pojem')].filter((x) => !x.querySelector('.slovnicek-obrazek svg')).map((x) => x.querySelector('h3')?.textContent) };
@@ -4207,7 +4202,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(slov.vse >= 30 && !slov.bezKresby.length && slov.fjord === 1 && /NATO/.test(slov.nato) && slov.zavreno && slov.norsko, `slovníček (${JSON.stringify(slov)})`);
       // Kvíz pojmů ze Slovníčku: popis bez samotného slova a 4 možnosti, mezi nimi správný pojem.
-      await objevuj6('Slovníček');
+      await objevuj('Slovníček');
       await page.waitForSelector('dialog#slovnicek[open] .slovnicek-kviz', { timeout: 30_000 });
       await page.evaluate(() => document.querySelector('#slovnicek .slovnicek-kviz').click());
       await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
@@ -4226,7 +4221,7 @@ const ticho = (k) => k.addInitScript(() => {
         `kvíz pojmů ze Slovníčku (${JSON.stringify(pojmy)})`);
 
       // Roční období: délka dne v Praze v červnu a v prosinci.
-      await objevuj6('Proč máme roční období?');
+      await objevuj('Proč máme roční období?');
       await page.waitForSelector('dialog#rocni-obdobi[open] canvas', { timeout: 30_000 });
       const obdobi = await page.evaluate(() => {
         const r = document.querySelector('#rocni-obdobi input[type=range]');
@@ -4244,7 +4239,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.route('https://ll.thespacedevs.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({ results: [{ name: 'Testovací raketa | Družice', net: '2026-12-10T12:00:00Z', location: 'Kosmodrom Test', lsp_name: 'Test' }] }) }));
       await page.evaluate(() => sessionStorage.removeItem('globus-starty'));
-      await objevuj6('Vesmírný kalendář');
+      await objevuj('Vesmírný kalendář');
       await cekejNa(page, 'vesmírný kalendář: události a starty', () => document.querySelectorAll('#vesmirny-kalendar .kalendar li').length >= 10
         && /Testovací raketa/.test(document.querySelector('#vesmirny-kalendar .kalendar-rakety')?.textContent || ''));
       const kal = await page.evaluate(() => document.querySelector('#vesmirny-kalendar .kalendar').textContent);
@@ -4775,21 +4770,10 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('glóbus a mapa 2: sopky, stavby, mosty, parky, koruna, pouště, jezera, proudy, výšková mapa, města Česka, let přes pásma, Slunce a domov v kartě');
     {
-      const objevuj9 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
       for (const [dlazdice, sada, nadtitul, legenda] of [['Činné sopky', 'sopky', 'Sopka', 'Činné'], ['Nejvyšší stavby světa', 'stavby', 'Stavba', 'Nejvyšší stavby'],
         ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', 'Nejvyšší hora světadílu', 'Koruna'],
         ['Pouště světa', 'pouste', 'Poušť', 'Pouště'], ['Jezera světa', 'jezera', 'Jezero', 'Jezera světa']]) {
-        await objevuj9(dlazdice);
+        await objevuj(dlazdice);
         await cekejNaData(page, `body-${sada}`, 8);
         await cekejNaKlid(page);
         // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
@@ -4821,7 +4805,7 @@ const ticho = (k) => k.addInitScript(() => {
       }
 
       // Mořské proudy: klepnutí na Golfský proud.
-      await objevuj9('Mořské proudy');
+      await objevuj('Mořské proudy');
       await cekejNa(page, 'proudy na mapě', () => window.globus.map.getLayer('proudy-cary') && window.globus.map.getLayoutProperty('proudy-cary', 'visibility') === 'visible');
       await cekejNaKlid(page);
       await page.evaluate(() => { const m = window.globus.map; m.jumpTo({ center: [-50, 40], zoom: 2.6 }); });
@@ -4832,17 +4816,17 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Mořské"]')?.click());
 
       // Výšková mapa a města Česka.
-      await objevuj9('Výšková mapa');
+      await objevuj('Výšková mapa');
       await cekejNa(page, 'výšková mapa zapnutá', () => window.globus.map.getLayoutProperty('vyska-barvy', 'visibility') === 'visible');
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Výšková"]')?.click());
-      await objevuj9('Města Česka');
+      await objevuj('Města Česka');
       await cekejNaData(page, 'mesta-kruhy', 50);
       // Kde v Česku bydlí lidé (H087): pod kruhy měst tečky všech menších obcí.
       await cekejNaData(page, 'obce-tecky', 5000, 30_000);
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Města Česka"]')?.click());
 
       // Let přes časová pásma.
-      await objevuj9('Let přes časová pásma');
+      await objevuj('Let přes časová pásma');
       await page.waitForSelector('dialog#letovy-cas[open] .letovy-vysledek', { timeout: 30_000 });
       const let1 = await page.evaluate(() => {
         const v = { tokio: document.querySelector('#letovy-cas .letovy-vysledek').textContent };
@@ -4908,18 +4892,7 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('vesmír 2: já ve vesmíru, Voyager, astronauti, deník pozorování, měřítko, seřaď planety, příliv, sluneční hodiny, rekordy, kvíz souhvězdí');
     {
-      const objevuj10 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
-      await objevuj10('Já ve vesmíru');
+      await objevuj('Já ve vesmíru');
       await page.waitForSelector('dialog#ja-ve-vesmiru[open] table', { timeout: 30_000 });
       const ja = await page.evaluate(() => {
         const v = document.querySelector('#ja-ve-vesmiru input[type=number]');
@@ -4930,7 +4903,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(/5 kg/.test(ja.mesic) && /11,4 kg/.test(ja.mars) && ja.radku === 11, `já ve vesmíru (${JSON.stringify(ja)})`);
 
-      await objevuj10('Voyager právě teď');
+      await objevuj('Voyager právě teď');
       await page.waitForSelector('dialog#voyager[open] .voyager-km', { timeout: 30_000 });
       const v1 = await page.evaluate(() => document.querySelector('#voyager .voyager-km').textContent);
       await page.waitForFunction((a) => document.querySelector('#voyager .voyager-km').textContent !== a, v1, { timeout: 8_000 }).catch(() => {});
@@ -4940,12 +4913,12 @@ const ticho = (k) => k.addInitScript(() => {
       await page.route('https://ll.thespacedevs.com/**', (route) => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({ results: [{ name: 'Testovací Astronautka', agency: { abbrev: 'ESA' }, nationality: 'Czech' }, { name: 'Test Druhý', agency: { abbrev: 'NASA' }, nationality: 'American' }] }) }));
       await page.evaluate(() => sessionStorage.removeItem('globus-astronauti'));
-      await objevuj10('Kdo je teď ve vesmíru');
+      await objevuj('Kdo je teď ve vesmíru');
       await cekejNa(page, 'astronauti', () => /Testovací Astronautka/.test(document.querySelector('#astronauti')?.textContent || ''), null, 15_000);
       ocekavej(/ve vesmíru 2 lidé/.test(await page.textContent('#astronauti')), 'kdo je teď ve vesmíru: počet a jména');
       await page.unroute('https://ll.thespacedevs.com/**');
 
-      await objevuj10('Můj deník pozorování');
+      await objevuj('Můj deník pozorování');
       await page.waitForSelector('dialog#pozorovani[open] input', { timeout: 30_000 });
       await page.fill('#pozorovani input', 'Test – úplněk nad lesem');
       await page.evaluate(() => [...document.querySelectorAll('#pozorovani button')].find((b) => /Zapsat/.test(b.textContent)).click());
@@ -4953,10 +4926,10 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => localStorage.removeItem('globus-pozorovani'));
       ocekavej(/úplněk nad lesem/.test(poz.li) && poz.ulozeno === 1, `deník pozorování (${JSON.stringify(poz)})`);
 
-      await objevuj10('Kdyby Slunce byl míč');
+      await objevuj('Kdyby Slunce byl míč');
       await cekejNa(page, 'měřítko vesmíru: 8 planet', () => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8);
 
-      await objevuj10('Seřaď planety');
+      await objevuj('Seřaď planety');
       await page.waitForSelector('dialog#poradi-planet[open] .poradi-tlacitka button', { timeout: 30_000 });
       const poradi = await page.evaluate(() => {
         for (const n of ['Merkur', 'Venuše', 'Země', 'Mars', 'Jupiter', 'Saturn', 'Uran', 'Neptun']) [...document.querySelectorAll('#poradi-planet .poradi-tlacitka button')].find((b) => b.textContent.includes(n)).click();
@@ -4964,11 +4937,11 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(/Správně/.test(poradi), `seřaď planety (${poradi.slice(0, 40)})`);
 
-      await objevuj10('Příliv a odliv');
+      await objevuj('Příliv a odliv');
       await cekejNa(page, 'příliv a odliv: animace', () => !!document.querySelector('#priliv-odliv[open] canvas'));
-      await objevuj10('Sluneční hodiny');
+      await objevuj('Sluneční hodiny');
       await cekejNa(page, 'sluneční hodiny: výška Slunce', () => /°|pod obzorem/.test(document.querySelector('#slunecni-hodiny .rocni-fakta')?.textContent || ''));
-      await objevuj10('Vesmírné rekordy');
+      await objevuj('Vesmírné rekordy');
       await cekejNa(page, 'vesmírné rekordy', () => document.querySelectorAll('#vesmirne-rekordy li').length === 13 && /Artemis II/.test(document.getElementById('vesmirne-rekordy').textContent));
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
 
@@ -4989,20 +4962,9 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('hry a kvízy 2: minihry, zvuky zvířat, města s fotkou, odpočet, klávesy 1–4, stát dne, pexeso s obrysy');
     {
-      const objevuj11 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
       await page.evaluate(() => { HTMLMediaElement.prototype.play = function play() { setTimeout(() => this.dispatchEvent(new Event('playing')), 30); return Promise.resolve(); }; });
 
-      await objevuj11('Výš nebo níž?');
+      await objevuj('Výš nebo níž?');
       await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 30_000 });
       // Karta nese svou hodnotu (rozloha, obyvatelé, hora nebo obyvatelé města) – správná je ta větší.
       const vys = await page.evaluate(() => {
@@ -5053,7 +5015,7 @@ const ticho = (k) => k.addInitScript(() => {
         && teplo.hodnoty.every((x) => /°C/.test(x)), `výš nebo níž: kde je tepleji (${JSON.stringify(teplo)})`);
 
       // Kdo jsem?: jedna nápověda, špatná odpověď odkryje další (pak 5 b.), napoprvé 6 b.; po 5 kolech 29 z 30.
-      await objevuj11('Kdo jsem?');
+      await objevuj('Kdo jsem?');
       await page.waitForSelector('dialog#minihry[open] .kdojsem-moznost', { timeout: 30_000 });
       const kdo = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -5080,7 +5042,7 @@ const ticho = (k) => k.addInitScript(() => {
         `Kdo jsem? (${JSON.stringify(kdo)})`);
 
       // Kdo sem nepatří?: 4 státy, „vetřelec“ je jeden; vysvětlení řekne, co mají ti tři společného; 6 kol.
-      await objevuj11('Kdo sem nepatří?');
+      await objevuj('Kdo sem nepatří?');
       await page.waitForSelector('dialog#minihry[open] .nepatri-karta', { timeout: 30_000 });
       const nepatri = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -5101,12 +5063,12 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(nepatri.karet === 4 && /Správně/.test(nepatri.zprava) && /všech|všechny/.test(nepatri.zprava) && /Hotovo – 6 z 6/.test(nepatri.vysledek || '') && nepatri.rekord === '6',
         `Kdo sem nepatří? (${JSON.stringify(nepatri)})`);
 
-      await objevuj11('Co je dál na sever?');
+      await objevuj('Co je dál na sever?');
       await page.waitForSelector('dialog#minihry[open] .minihra-karta', { timeout: 30_000 });
       const sever = await page.evaluate(() => { document.querySelector('#minihry .minihra-karta').click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
       ocekavej(/je dál (na sever|na jih|na východ|na západ)/.test(sever), `co je dál na sever (${sever})`);
 
-      await objevuj11('Hádej stát (balónky)');
+      await objevuj('Hádej stát (balónky)');
       await page.waitForSelector('dialog#minihry[open] .sibenice-klavesy', { timeout: 30_000 });
       const sib = await page.evaluate(() => {
         for (let i = 0; i < 40; i += 1) {
@@ -5118,7 +5080,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(sib && !/_/.test(sib), `hádej stát s balónky – hra skončí a ukáže stát (${sib})`);
 
-      await objevuj11('Slovní fotbal');
+      await objevuj('Slovní fotbal');
       await page.waitForSelector('dialog#minihry[open] input', { timeout: 30_000 });
       const fotbal = await page.evaluate(() => {
         const info = window.globus.kviz.api.info();
@@ -5302,7 +5264,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(smer.velky.stran === 8 && !smer.velky.predem && smer.velky.kol === 8 && smer.velky.sipek === 8 && /Hotovo – 8 z 8/.test(smer.velky.konec)
         && smer.maly.stran === 4 && smer.maly.predem && smer.maly.kol === 8 && /Hotovo – 8 z 8/.test(smer.maly.konec), `kterým směrem? (${JSON.stringify(smer)})`);
 
-      await objevuj11('Odhadni vzdálenost');
+      await objevuj('Odhadni vzdálenost');
       await page.waitForSelector('dialog#minihry[open] input[type=range]', { timeout: 30_000 });
       const odhad = await page.evaluate(() => { [...document.querySelectorAll('#minihry button')].find((b) => /Hádám/.test(b.textContent)).click(); return document.querySelector('#minihry .kviz-zprava').textContent; });
       ocekavej(/Ve skutečnosti je to/.test(odhad), `odhadni vzdálenost (${odhad.slice(0, 50)})`);
@@ -5402,7 +5364,7 @@ const ticho = (k) => k.addInitScript(() => {
 
       // Stát dne a pexeso s obrysy.
       const statDne = await page.evaluate(() => window.globus.kviz.api.info()[window.globus.statDneId()].name);
-      await objevuj11('Stát dne');
+      await objevuj('Stát dne');
       await cekejNa(page, 'karta státu dne', (n) => document.querySelector('#info:not([hidden]) h2')?.textContent.includes(n), statDne);
       const pexeso = await page.evaluate(async () => {
         const hry = window.globus.hry;
@@ -5442,21 +5404,10 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('učení 2: kartičky, děti světa, zajímavosti, jazykové rodiny, místní názvy, kraje k vybarvení, nové lekce a výpravy');
     {
-      const objevuj12 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
 
       // Kartičky hlavních měst: otočit, „věděl jsem“ a posun do krabičky.
       await page.evaluate(() => localStorage.removeItem('globus-karticky'));
-      await objevuj12('Kartičky – hlavní města');
+      await objevuj('Kartičky – hlavní města');
       await page.waitForSelector('dialog#karticky[open] .karticka', { timeout: 30_000 });
       const kart = await page.evaluate(() => {
         const okno = document.getElementById('karticky');
@@ -5471,7 +5422,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(kart.odpoved && /Kartička 2 z 10/.test(kart.dalsi) && kart.ulozeno.length === 1 && kart.ulozeno[0].k === 1, `kartičky: otočit, umím, další (${JSON.stringify(kart)})`);
 
       // Den dětí ve světě a „Ukaž na glóbu“.
-      await objevuj12('Den dětí ve světě');
+      await objevuj('Den dětí ve světě');
       await page.waitForSelector('dialog#deti-sveta[open] .deti-karta', { timeout: 30_000 });
       const deti = await page.evaluate(() => document.querySelectorAll('#deti-sveta .deti-karta').length);
       ocekavej(deti >= 31, `den dětí ve světě (${deti} dětí)`);
@@ -5489,13 +5440,13 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNa(page, 'děti světa: Grónsko na glóbu', () => /Grónsko/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''));
 
       // Věděl jsi, že…?
-      await objevuj12('Věděl jsi, že…?');
+      await objevuj('Věděl jsi, že…?');
       await page.waitForSelector('dialog#zajimavosti[open] .zajimavosti-seznam li', { timeout: 30_000 });
       const zaj = await page.evaluate(() => { const n = document.querySelectorAll('#zajimavosti .zajimavosti-seznam li').length; document.getElementById('zajimavosti').close(); return n; });
       ocekavej(zaj >= 5, `zajímavosti (${zaj})`);
 
       // Jazykové rodiny na mapě.
-      await objevuj12('Jazykové rodiny');
+      await objevuj('Jazykové rodiny');
       await cekejNa(page, 'vrstva jazykových rodin', () => window.globus.map.getLayer('jazykove-rodiny') && window.globus.map.getLayoutProperty('jazykove-rodiny', 'visibility') === 'visible');
       const rodiny = await page.evaluate(() => {
         const m = window.globus.map;
@@ -5518,7 +5469,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
 
       // Kraje Česka k vybarvení (tisk).
-      await objevuj12('Kraje Česka k vybarvení');
+      await objevuj('Kraje Česka k vybarvení');
       await page.waitForFunction(() => window.globus.posledniTiskKraju?.contentDocument?.querySelector('svg'), null, { timeout: 30_000, polling: 'raf' });
       const kraje = await page.evaluate(() => {
         const ram = window.globus.posledniTiskKraju;
@@ -6960,17 +6911,6 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('třetí stovka C+D: meteority, kosmodromy, hvězdárny, vesmírné karty, kvíz měsíců a sond, lekce, výpravy, opakování chyb, kartičky vlajek, pracovní list');
     {
-      const objevuj18 = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); });
-        await page.evaluate(() => document.getElementById('objevuj-tlacitko').click());
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 30_000 });
-        // Dlaždice z běžných sekcí (ne z Naposledy / 🆕 Nové), přednost má přesný název – „Hledačka“ není „Hledačka zvířat“.
-        await page.evaluate((n) => {
-          const dl = [...document.querySelectorAll('#objevuj section:not([data-nedavne]) .objevuj-dlazdice')];
-          const jmeno = (b) => b.querySelector('strong').textContent.replace(/ ✓$/, '').trim();
-          (dl.find((b) => jmeno(b) === n) || dl.find((b) => jmeno(b).startsWith(n))).click();
-        }, nazev);
-      };
       // Nové vrstvy s kartou.
       for (const [dlazdice, sada, nadtitul, legenda, pocet] of [['Meteority a krátery', 'meteority', 'Meteorit', 'Meteority', 9], ['Kosmodromy', 'kosmodromy', 'Kosmodrom', 'Kosmodromy', 9],
         ['Hvězdárny a observatoře', 'observatore', 'Observatoř', 'Hvězdárny', 9], ['Jeskyně světa', 'jeskyne', 'Jeskyně', 'Jeskyně světa', 15],
@@ -6986,7 +6926,7 @@ const ticho = (k) => k.addInitScript(() => {
         ['Divy přírody', 'divyPrirody', 'Div přírody', 'Divy přírody', 7], ['Gejzíry a horké prameny', 'gejziry', 'Gejzír a horký pramen', 'Gejzíry a horké prameny', 12],
         ['Solná jezera a pláně', 'solnaJezera', 'Solné jezero nebo pláň', 'Solná jezera a pláně', 11], ['Majáky světa', 'majaky', 'Maják', 'Majáky světa', 14],
         ['Orloje a slavné hodiny', 'orloje', 'Slavné hodiny', 'Orloje a slavné hodiny', 13], ['Trojmezí', 'trojmezi', 'Trojmezí', 'Trojmezí', 11]]) {
-        await objevuj18(dlazdice);
+        await objevuj(dlazdice);
         await cekejNaData(page, `body-${sada}`, pocet);
         await cekejNaKlid(page);
         // Ikonky se na vytíženém stroji kreslí s prodlevou – zkoušet je najít každou půlsekundu až 20 s.
@@ -7111,7 +7051,7 @@ const ticho = (k) => k.addInitScript(() => {
       for (const [dlazdice, sel, min] of [['Planeta dne', '#planeta-dne .planeta-dne-nazev', 1], ['Měsíce planet', '#mesice-planet .vesmir3-karta', 11], ['Hvězdy proti Slunci', '#hvezdy-velikost li', 10],
         ['Vesmírné sondy', '#sondy .vesmir3-karta', 12], ['Den a rok na planetách', '#den-rok tbody tr', 8], ['Jak se žije na ISS', '#iss-zivot .vesmir3-karta', 6],
         ['Souhvězdí podle ročního období', '#souhvezdi-obdobi .deti-karta', 4], ['Báje o souhvězdích', '#souhvezdi-baje .vesmir3-karta', 8], ['Jak velké jsou rakety', '#rakety-velikost .rakety-radek', 9], ['Co žije v hlubinách moře', '#hlubiny-more .hlubiny-zona', 5], ['Proč fouká vítr', '#vetry .vetry-karta', 6], ['Proč je kde teplo', '#teplo .vetry-karta', 4], ['Vesmírná abeceda', '#vesmirna-abeceda .abeceda-pismeno', 27]]) {
-        await objevuj18(dlazdice);
+        await objevuj(dlazdice);
         await cekejNa(page, `vesmír: ${dlazdice}`, ([s, n]) => document.querySelectorAll(s).length >= n, [sel, min]);
       }
       // Příští starty raket (I083): odpověď Launch Library podvržená (bez sítě) – dva starty s odpočtem a „Ukázat na glóbu“.
@@ -7185,7 +7125,7 @@ const ticho = (k) => k.addInitScript(() => {
         return { n: o.length, ok: o.every((x) => x.moznosti.includes(x.a) && new Set(x.moznosti).size === x.moznosti.length) };
       });
       ocekavej(mesiceKviz.n === 10 && mesiceKviz.ok, `kvíz měsíce a sondy (${JSON.stringify(mesiceKviz)})`);
-      await objevuj18('Kvíz: měsíce a sondy');
+      await objevuj('Kvíz: měsíce a sondy');
       await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
       await page.evaluate(() => document.getElementById('kvizy3').close());
 
@@ -7393,7 +7333,7 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(['Po stopách Karla IV.', 'Za českými rekordy', 'Za českými vynálezci a vědci'].every((n) => vyp3.includes(n)), 'výpravy třetí stovky');
       await page.evaluate(() => document.querySelector('#vyprava .zavrit')?.click());
       await page.evaluate(() => localStorage.removeItem('globus-karticky-vlajky'));
-      await objevuj18('Kartičky – vlajky');
+      await objevuj('Kartičky – vlajky');
       await page.waitForSelector('dialog#karticky[open] .karticka img', { timeout: 30_000 });
       const kv = await page.evaluate(() => {
         const okno = document.getElementById('karticky');
@@ -7406,7 +7346,7 @@ const ticho = (k) => k.addInitScript(() => {
         return { otazka, odpoved, ulozeno };
       });
       ocekavej(/Čí je tahle vlajka/.test(kv.otazka) && kv.odpoved && kv.ulozeno === 1, `kartičky vlajek (${JSON.stringify(kv)})`);
-      await objevuj18('Hlavní města Evropy');
+      await objevuj('Hlavní města Evropy');
       await page.waitForFunction(() => window.globus.posledniTiskMest?.contentDocument?.querySelector('ol li'), null, { timeout: 30_000, polling: 'raf' });
       const list = await page.evaluate(() => {
         const ram = window.globus.posledniTiskMest;

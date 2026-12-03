@@ -1,8 +1,8 @@
-// Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
+// Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f69028d9';
-import { KAMERY, SLUZBA } from './sluzba.js?v=f69028d9';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=f69028d9';
+import { h } from './dom.js?v=9e7543a5';
+import { KAMERY, SLUZBA } from './sluzba.js?v=9e7543a5';
+import { tlacitkoHlas } from './hlas.js?v=9e7543a5';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -566,65 +566,4 @@ export function vykresliObjevuj(el, api) {
       h('div', {}, h('h2', {}, '🚀 Objevuj'), h('p', {}, 'Všechno, co tu jde dělat. Klepni a jde se na to.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     telo);
-}
-
-// ------------------------------------------------------------ průvodce při první návštěvě
-const KLIC_PRUVODCE = 'globus-pruvodce';
-export const pruvodceVidel = () => { try { return localStorage.getItem(KLIC_PRUVODCE) === '1'; } catch { return true; } };
-const pruvodceHotovo = () => { try { localStorage.setItem(KLIC_PRUVODCE, '1'); } catch { /* soukromé okno */ } };
-
-/**
- * Pár bublin u důležitých tlačítek. Nic neblokuje – mapa i tlačítka fungují dál, bublina jde přeskočit.
- * @param {Array<{cil: string, text: string}>} kroky
- */
-export function spustPruvodce(kroky) {
-  const platne = kroky.filter((k) => {
-    const el = document.querySelector(k.cil);
-    return el && el.getClientRects().length;
-  });
-  if (!platne.length) return;
-  let i = 0;
-  const kruh = h('div', { class: 'pruvodce-kruh', 'aria-hidden': 'true' });
-  const text = h('p', {});
-  const pocet = h('span', { class: 'pruvodce-pocet' });
-  const dalsi = h('button', { type: 'button', class: 'tlacitko-start' });
-  const bublina = h('div', { class: 'pruvodce-bublina', role: 'dialog', 'aria-label': 'Průvodce' },
-    text,
-    h('div', { class: 'pruvodce-tlacitka' }, tlacitkoHlas(h, () => text.textContent, 'Přečíst'), pocet,
-      h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => konec() }, 'Přeskočit'), dalsi));
-  const konec = () => {
-    ztlum();
-    pruvodceHotovo();
-    kruh.remove();
-    bublina.remove();
-    removeEventListener('resize', umisti);
-    document.removeEventListener('keydown', klavesa);
-  };
-  const klavesa = (e) => { if (e.key === 'Escape') konec(); };
-  const umisti = () => {
-    const el = document.querySelector(platne[i].cil);
-    if (!el) return konec();
-    const r = el.getBoundingClientRect();
-    Object.assign(kruh.style, { left: `${r.left - 6}px`, top: `${r.top - 6}px`, width: `${r.width + 12}px`, height: `${r.height + 12}px` });
-    const sirka = Math.min(320, innerWidth - 24);
-    const vlevo = Math.max(12, Math.min(innerWidth - sirka - 12, r.left + r.width / 2 - sirka / 2));
-    const pod = r.bottom + 12 + 150 < innerHeight;
-    Object.assign(bublina.style, { left: `${vlevo}px`, width: `${sirka}px`, top: pod ? `${r.bottom + 12}px` : 'auto', bottom: pod ? 'auto' : `${innerHeight - r.top + 12}px` });
-  };
-  const ukaz = () => {
-    text.textContent = platne[i].text;
-    ctiSam(platne[i].text, { zpozdeni: 400 });
-    pocet.textContent = `${i + 1} / ${platne.length}`;
-    dalsi.textContent = i === platne.length - 1 ? 'Jdu objevovat!' : 'Další →';
-    umisti();
-  };
-  dalsi.addEventListener('click', () => {
-    i += 1;
-    if (i >= platne.length) konec();
-    else ukaz();
-  });
-  addEventListener('resize', umisti);
-  document.addEventListener('keydown', klavesa);
-  document.body.append(kruh, bublina);
-  ukaz();
 }

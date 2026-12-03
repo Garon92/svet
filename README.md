@@ -7,7 +7,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 ## Co umí
 
 - **🚀 Objevuj** – rozcestník se vším, co glóbus umí, ve stejných skupinách jako nápověda (cestuj a poznávej, cestuj časem,
-  vesmír, živá Země a příroda, uč se a hraj, moje). Nový návštěvník dostane krátkého průvodce (4 bubliny, jde přeskočit)
+  vesmír, živá Země a příroda, uč se a hraj, moje). Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek)
   a na konci výpravy, lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
   tlačítkem **„▾ Schovat“** (nebo klepnutím na nadpis) zmenšit na jeden řádek a šipkami ◀ ▶ dál listovat obdobími či planetami.
@@ -288,15 +288,15 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.
   Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
-- **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a po aktualizaci jednou **novinky**
-  pro ty, kdo už web používali (a kdykoli tlačítkem „🆕 Co je nového“). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
+- **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a **novinkami** (tlačítko „🆕 Co je nového“ –
+  samy se neotvírají). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
   **výrazné panely** (bez průhlednosti) a návrat mapy a vrstev na začátek. Na počítači fungují **klávesové zkratky** `/` (hledání),
   `?` (nápověda), `Esc` (zavře, co je navrchu), `1`–`4` (odpovědi v kvízu, otázce dne a škole), šipky a mezerník ve výpravě.
   Odpovědi mají ✓ a ✗ i pro barvoslepé a při „omezeném pohybu“ v zařízení se vypnou animace.
 - **Pohodlné ovládání na tabletu:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
-  Panel Vrstvy si pamatuje, jestli byl otevřený, každá vrstva má **ikonku** (rychleji se hledá očima) a nadpis s křížkem
+  Panel Vrstvy se sám neotevře, každá vrstva má **ikonku** (rychleji se hledá očima) a nadpis s křížkem
   zůstává nahoře i v posunutém panelu. Tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
   Na iPadu na výšku a na telefonu jde kartu stáhnout prstem dolů, ťuknuté místo se posune nad kartu, tlačítka × a Zpět
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
