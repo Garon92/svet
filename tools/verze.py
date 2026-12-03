@@ -10,6 +10,8 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -18,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
 VERZE = re.compile(r'\?v=[0-9a-f]+')
 MODULY = sorted(p.name for p in ASSETS.glob('*.js'))
+# Moduly, které se načítají až při použití (bodové vrstvy, listy k tisku, kvízy z vrstev) – nesmí se dostat mezi moduly
+# ze startu, jinak by se stahovaly hned při otevření glóbu (K286).
+LINE_MODULY = ['body-vrstvy.js', 'sady2.js', 'tisk-listy.js', 'tisk-kraje.js', 'velikosti-zvirat.js', 'kvizy-vrstvy.js', 'historie-statu.js']
 
 
 def main():
@@ -53,7 +58,38 @@ def main():
         index.write_text(novy)
     service_worker(v)
     nepouzite_moduly()
+    kontrola_modulu(v)
+    # Přehled vrstev a velikosti dat v README (K271, K296) – potřebuje Node.
+    if shutil.which('node'):
+        subprocess.run(['node', str(ROOT / 'tools' / 'prehled.mjs')], check=True)
     print(f'Verze souborů: {v}')
+
+
+def kontrola_modulu(v):
+    """K300, K290, K286: import vlastního modulu vede na existující soubor a má ?v=, každý modul a datový soubor, který
+    kód načítá, je v seznamu service workeru pro offline a líně načítané moduly nejsou mezi moduly ze startu.
+    Při chybě skončí s návratovým kódem 1 – při nasazení se web pak nenasadí."""
+    chyby = []
+    sw = (ROOT / 'sw.js').read_text()
+    for p in sorted(ASSETS.glob('*.js')):
+        for m in re.finditer(r"""(?:from\s+|import\(\s*)['"]\./([\w-]+\.js)(\?v=[0-9a-f]+)?['"]""", p.read_text()):
+            if not (ASSETS / m[1]).exists():
+                chyby.append(f'{p.name}: import neexistujícího modulu {m[1]}')
+            elif m[2] != f'?v={v}':
+                chyby.append(f'{p.name}: import {m[1]} bez ?v={v}')
+    chyby += [f'sw.js: modul {m} chybí v seznamu pro offline' for m in MODULY if f"'assets/{m}?v={v}'" not in sw]
+    kod = '\n'.join(p.read_text() for p in ASSETS.glob('*.js'))
+    for soubor in sorted(set(re.findall(r"""\b(?:data|dataUrl)\(\s*['"]([\w-]+\.json)['"]""", kod))):
+        if not (ROOT / 'data' / soubor).exists():
+            chyby.append(f'data/{soubor}: kód ho načítá, ale soubor neexistuje')
+        elif soubor != 'radia.json' and f"'data/{soubor}?v={v}'" not in sw:
+            chyby.append(f'sw.js: data/{soubor} chybí v balíčku pro offline')
+    staticke = set(staticke_moduly())
+    chyby += [f'{m} se načítá hned při startu – má se načíst až při použití' for m in LINE_MODULY if m in staticke]
+    for c in chyby:
+        print(f'  ✗ {c}')
+    if chyby:
+        sys.exit(1)
 
 
 def csp(text):

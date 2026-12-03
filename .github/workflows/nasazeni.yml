@@ -98,6 +98,11 @@ jobs:
       - name: Emoji i pro starší iPady
         run: python3 tools/kontrola_emoji.py
 
+      # Bodové vrstvy: platné souřadnice, žádné dvě ikony na sobě, bod ve státě z podtitulku, texty karet krátké
+      # a bez častých překlepů, ke každé vrstvě dlaždice v Objevuj, legenda a ikona (tools/kontrola_vrstev.mjs).
+      - name: Kontrola bodových vrstev
+        run: node tools/kontrola_vrstev.mjs
+
       - name: Verze souborů podle obsahu (?v=…)
         run: python3 tools/verze.py
 

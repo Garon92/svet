@@ -20,11 +20,12 @@ export const PROSTREDI = {
   hory: 'hory', polar: 'polární kraje', more: 'moře a oceány', reky: 'řeky, jezera a mokřady',
 };
 
-/** Otázky se 4 možnostmi: rušivé jsou jiné odpovědi ze sady (bez té správné a bez stejně znějících). */
+/** Otázky se 4 možnostmi: rušivé jsou jiné odpovědi ze sady (bez té správné a bez stejně znějících). Otázka, ke které
+ *  se nenajdou aspoň tři rušivé možnosti (K295), se vynechá – kvíz nikdy nenabídne jen dvě nebo tři. */
 export function sMoznostmi(polozky, vsechnyOdpovedi, n = 10, pocet = 4) {
   const odpovedi = [...new Set(vsechnyOdpovedi.filter(Boolean))];
   if (odpovedi.length < pocet) return [];
-  return zamichej(polozky.filter((p) => p.q && p.a)).slice(0, n).map((p) => {
+  return zamichej(polozky.filter((p) => p.q && p.a)).map((p) => {
     const jine = zamichej(odpovedi.filter((x) => bez(x) !== bez(p.a)));
     const moznosti = [p.a];
     for (const x of jine) {
@@ -32,7 +33,7 @@ export function sMoznostmi(polozky, vsechnyOdpovedi, n = 10, pocet = 4) {
       if (!moznosti.some((y) => bez(y) === bez(x))) moznosti.push(x);
     }
     return { ...p, moznosti: zamichej(moznosti) };
-  });
+  }).filter((o) => o.moznosti.length >= pocet).slice(0, n);
 }
 
 /** Text s „vyškrtnutým“ názvem: slova názvu (od 4 písmen) a jejich tvary se nahradí třemi tečkami. */

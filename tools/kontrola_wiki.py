@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Kontrola odkazů na českou Wikipedii (A021): najde v assets/*.js tituly článků (wiki: '…' a pátý prvek bodů
-tematických vrstev) a ověří, že na cs.wikipedia.org existují. Dotazy jdou po 50 titulech s pauzou a při odpovědi 429
-(příliš mnoho dotazů) se počká. Spuštění z kořene repozitáře: python3 tools/kontrola_wiki.py
+"""Kontrola odkazů na českou Wikipedii (A021, K270, K285): najde v assets/*.js tituly článků (wiki: '…' a pátý prvek
+bodů tematických vrstev) a ověří, že na cs.wikipedia.org existují a nejsou rozcestníky (karta by ukázala seznam
+významů místo místa). Jedním dotazem zjistí i hlavní obrázek článku – články bez něj vypíše (karta pak nemá fotku),
+to ale chyba není. Dotazy jdou po 50 titulech s pauzou a při odpovědi 429 (příliš mnoho dotazů) se počká.
+Spuštění z kořene repozitáře: python3 tools/kontrola_wiki.py
 """
 import glob
 import json
@@ -30,7 +32,8 @@ def tituly():
 
 def dotaz(davka):
     url = 'https://cs.wikipedia.org/w/api.php?' + urllib.parse.urlencode(
-        {'action': 'query', 'format': 'json', 'redirects': 1, 'titles': '|'.join(davka), 'prop': 'info'})
+        {'action': 'query', 'format': 'json', 'redirects': 1, 'titles': '|'.join(davka), 'prop': 'info|pageprops|pageimages',
+         'ppprop': 'disambiguation', 'piprop': 'name', 'pilimit': 50})
     for _ in range(6):
         try:
             return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40))
@@ -43,15 +46,22 @@ def dotaz(davka):
 
 def main():
     vse = tituly()
-    chybi = []
+    chybi, rozcestniky, bez_obrazku = [], [], []
     for i in range(0, len(vse), 50):
         q = dotaz(vse[i:i + 50])['query']
-        chybi += [p.get('title') for p in q['pages'].values() if 'missing' in p or 'invalid' in p]
+        for p in q['pages'].values():
+            if 'missing' in p or 'invalid' in p:
+                chybi.append(p.get('title'))
+            elif 'disambiguation' in p.get('pageprops', {}):
+                rozcestniky.append(p['title'])
+            elif 'pageimage' not in p:
+                bez_obrazku.append(p['title'])
         time.sleep(6)
-    print(f'titulů: {len(vse)}, chybí na české Wikipedii: {len(chybi)}')
-    for t in chybi:
-        print('  ', t)
-    sys.exit(1 if chybi else 0)
+    print(f'titulů: {len(vse)}, chybí na české Wikipedii: {len(chybi)}, rozcestníky: {len(rozcestniky)}, bez obrázku: {len(bez_obrazku)}')
+    for nadpis, seznam in (('Chybí', chybi), ('Rozcestník', rozcestniky), ('Bez obrázku (jen pro informaci)', bez_obrazku)):
+        for t in seznam:
+            print(f'   {nadpis}: {t}')
+    sys.exit(1 if chybi or rozcestniky else 0)
 
 
 if __name__ == '__main__':

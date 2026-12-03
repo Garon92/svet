@@ -7138,12 +7138,25 @@ const ticho = (k) => k.addInitScript(() => {
         const norm = (x, presne) => (presne ? String(x) : String(x).toLowerCase()).replace(/[^\p{L}\p{N}]+/gu, '');
         const spatne = [];
         let pocet = 0;
+        // Nové rychlé kvízy z vrstev a dat zvířat (K273): aspoň 10 otázek (Sedm divů přírody jich má 7) a buď dvě možnosti
+        // (které je větší, pravda/lež), nebo aspoň čtyři různé.
+        const NOVE = ['historieStatu', 'vznikStatu', 'prostrediZvirat', 'zvireStatu', 'potravaZvirat', 'velikostZvirat', 'rychlostZvirat', 'ohrozeniZvirat',
+          'rostlinyCeska', 'kdyKvete', 'pravdaLezZvirata', 'nepatriZvirata', 'rostlinySveta', 'okresyKraje', 'povestiKraj', 'vynalezyStat', 'ohrozenaStat',
+          'nastrojeStat', 'lazneCeska', 'vyrobaCeska', 'technikaCeska', 'prehradyCeska', 'pamatkyMest', 'zvirataCeska', 'divyPrirody', 'gejziry', 'solnaJezera',
+          'majaky', 'orloje', 'trojmezi', 'sporty', 'hracky', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'rekordniZvirata', 'barevnaMista', 'pravekLide',
+          'ostrovyZvirat', 'knihy', 'rozhlednyVyssi', 'panovniciDriv'];
+        for (const k of NOVE) if (!m.RYCHLE_KVIZY[k]) spatne.push(`${k}: nový rychlý kvíz chybí`);
         for (const k of Object.keys(m.RYCHLE_KVIZY).filter((x) => x !== 'okoli')) {
           window.globus.posledniRychlaSada = null;
           window.globus.rychlyKviz(k);
           for (let i = 0; i < 100 && window.globus.posledniRychlaSada?.klic !== k; i += 1) await cekej(100);
           const sada = window.globus.posledniRychlaSada?.otazky;
           if (!sada?.length) { spatne.push(`${k}: žádné otázky`); continue; }
+          if (NOVE.includes(k)) {
+            const pocty = sada.map((o) => (o.moznosti || []).length);
+            if (sada.length < (k === 'divyPrirody' ? 7 : 10)) spatne.push(`${k}: jen ${sada.length} otázek`);
+            if (!pocty.every((x) => x === 2) && Math.min(...pocty) < 4) spatne.push(`${k}: otázka s ${Math.min(...pocty)} možnostmi`);
+          }
           for (const o of sada) {
             pocet += 1;
             const moz = o.moznosti || [];

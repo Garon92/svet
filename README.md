@@ -943,12 +943,88 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   a limitu dotazů musí na stránce s podmínkami zůstat – když zmizí, je potřeba podmínky přečíst znovu).
 - Při každém nasazení `tools/kontrola_odkazu.py` ověří, že odkazy a cesty v README vedou na existující soubory,
   a `tools/kontrola_emoji.py`, že web nepoužívá emoji z Unicode 15 a novější (starší iPady by je neukázaly).
+- Při každém nasazení `tools/kontrola_vrstev.mjs` projde bodové vrstvy: platné souřadnice, žádné dvě ikony na stejném
+  místě, bod leží ve státě z podtitulku karty, texty karet mají nejvýš 400 znaků (ať je dítě dočte) a nemají časté
+  překlepy, a každá vrstva má dlaždici v Objevuj, legendu a ikonu v seznamu vrstev.
+- `tools/verze.py` (i při nasazení) hlídá, že importy vlastních modulů mají `?v=…`, že každý modul a datový soubor,
+  který kód načítá, je v seznamu pro stažení do zařízení, a že se bodové vrstvy, listy k tisku a kvízy z vrstev
+  nenačítají hned při startu. Zároveň spustí `tools/prehled.mjs`, který přepíše přehled vrstev a velikosti dat níž.
+- `tools/kontrola_wiki.py` (ručně) ověří, že články na české Wikipedii, na které vedou karty, existují a nejsou
+  rozcestníky, a vypíše články bez hlavního obrázku (karta pak nemá fotku).
 - `tools/kontrola_nazvu.py` vypíše do `tools/podezrele_nazvy.txt` názvy v datech, které vypadají anglicky,
   k ruční kontrole; opravy patří do `tools/nazvy_opravy.json`.
 - Jednou měsíčně (`.github/workflows/radia.yml`) se znovu stáhne a ověří seznam rádií; když se změní, uloží se a web
   projde běžnou kontrolou a nasazením.
 - Jednou ročně (`.github/workflows/obyvatele.yml`, 20. ledna) `tools/obnov_obyvatele.py` stáhne z Wikidat nejnovější
   počet obyvatel států (s rokem, který ukazuje karta státu); když se čísla změní, uloží se a web se znovu otestuje a nasadí.
+
+## Bodové vrstvy a velikost dat
+
+Bodové vrstvy (sopky, gejzíry, majáky, zvířata Česka, rozhledny, přehrady…) jsou ručně vybraná místa
+v `assets/body-vrstvy.js` a `assets/sady2.js`. Každé místo má název, souřadnice, ikonu, krátký text karty pro děti,
+název článku na české Wikipedii (z něj se za běhu načte fotka a „Čti víc“) a podtitulek, obvykle „stát · údaj“.
+Údaje (výšky, rozlohy, roky, kdy kvete) pocházejí z české Wikipedie a Wikidat; některé vrstvy mají navíc vlastní
+tabulky – prostředí zvířat, rozlohy přehrad v km², měsíce kvetení. Při nasazení je kontroluje `tools/kontrola_vrstev.mjs`,
+odkazy na Wikipedii `tools/kontrola_wiki.py`. Seznam níž doplňuje automaticky `tools/prehled.mjs`.
+
+<!-- přehled vrstvy: začátek (doplňuje tools/prehled.mjs) -->
+Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a `assets/sady2.js`).
+
+| Vrstva | Míst | | Vrstva | Míst |
+| --- | ---: | --- | --- | ---: |
+| 🌈 Barevná místa Země | 15 | | 🏞️ Národní parky světa | 15 |
+| 🌾 Co se kde v Česku pěstuje a chová | 10 | | 🏺 Nejstarší města světa | 16 |
+| 🏭 Co se vyrábí v Česku | 14 | | 🏝️ Největší ostrovy světa | 27 |
+| 🌋 Činné sopky světa | 18 | | 🏙️ Nejvyšší stavby světa | 13 |
+| 🏛️ Dávné civilizace | 17 | | 🥣 Odkud je moje snídaně? | 10 |
+| ✨ Divy přírody | 7 | | 🧸 Odkud jsou hry a hračky | 16 |
+| 🥨 Dobroty z Česka – krajové speciality | 9 | | 🏅 Odkud jsou sporty | 16 |
+| ⛲ Gejzíry a horké prameny | 12 | | 🐼 Ohrožená zvířata | 20 |
+| 🎵 Hudební nástroje světa | 16 | | 🕰️ Orloje a slavné hodiny | 13 |
+| 🔭 Hvězdárny a observatoře | 9 | | 🏝️ Ostrovy zvláštních zvířat | 16 |
+| 🔦 Jeskyně a rozhledny Česka | 23 | | 🏙️ Památky velkých měst | 19 |
+| 🦇 Jeskyně světa | 17 | | 🤴 Panovníci Česka – kde žili a co po nich zůstalo | 14 |
+| 💧 Jezera světa – největší, nejhlubší i nejpodivnější | 32 | | 🏜️ Pouště světa | 11 |
+| 🏜️ Kaňony a soutěsky | 14 | | 🐉 Pověsti a báje | 36 |
+| 👑 Koruna Země – nejvyšší hory světadílů | 10 | | 🏞️ Přehrady a rybníky Česka | 12 |
+| 🚀 Kosmodromy – odkud startují rakety | 9 | | 🏆 Rekordní zvířata | 16 |
+| ♨️ Lázně Česka | 20 | | 🌱 Rostliny světa | 49 |
+| 🧊 Ledovce světa | 15 | | 🗼 Rozhledny Česka | 100 |
+| 🌳 Lesy a pralesy | 12 | | 🚢 Slavné lodě a vraky | 16 |
+| ✈️ Letiště | 62 | | 🏛️ Slavné stavby světa | 27 |
+| ⚓ Majáky světa | 14 | | 🧂 Solná jezera a pláně | 11 |
+| 🛶 Města na vodě | 18 | | 🌳 Stromy roku | 26 |
+| ☄️ Meteority a krátery | 9 | | ⚙️ Technické památky Česka | 16 |
+| 📚 Místa ze slavných knih | 24 | | 🔺 Trojmezí | 11 |
+| 🌊 Moře a oceány | 15 | | 💡 Vynálezy | 36 |
+| 🌉 Mosty a tunely světa | 17 | | 🌷 Vzácné rostliny Česka | 30 |
+| 🔬 Muzea a vědecká centra pro děti | 20 | | 🦊 Zvířata Česka | 20 |
+| 🦴 Naleziště pravěkých lidí | 18 | |  |  |
+<!-- přehled vrstvy: konec -->
+
+Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
+
+<!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
+Složka `data/` má 24,3 MB v 63 souborech a složkách. Největší:
+
+| Soubor | Velikost |
+| --- | ---: |
+| `data/dejiny/` (20 souborů) | 5,0 MB |
+| `data/staty.json` | 3,2 MB |
+| `data/reky_vse.json` | 2,5 MB |
+| `data/pravek/` (9 souborů) | 1,8 MB |
+| `data/jezera_vse.json` | 1,7 MB |
+| `data/vlajky/` (239 souborů) | 1,4 MB |
+| `data/reky.json` | 0,8 MB |
+| `data/staty_hruby.json` | 0,7 MB |
+| `data/jezera.json` | 0,7 MB |
+| `data/radia.json` | 0,7 MB |
+| `data/biomy.json` | 0,5 MB |
+| `data/hrady.json` | 0,5 MB |
+| `data/cesko_okresy.json` | 0,3 MB |
+| `data/cesko_obce.json` | 0,3 MB |
+| `data/priroda_popisky.json` | 0,3 MB |
+<!-- přehled data: konec -->
 
 ## Zdroje a licence
 

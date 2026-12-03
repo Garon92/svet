@@ -1,7 +1,7 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=e8a85634';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=e8a85634';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=6ca38211';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=6ca38211';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -115,7 +115,7 @@ export const VYPRAVY = [
       { nadpis: 'Lednicko-valtický areál', bod: [16.805, 48.8], zoom: 11, wiki: 'Lednicko-valtický areál', text: 'Obří zahrada se zámky, minaretem a rybníky – kdysi jedna velká krajinná zahrada Lichtenštejnů.' },
       { nadpis: 'Vila Tugendhat', bod: [16.616, 49.207], zoom: 15, wiki: 'Vila Tugendhat', text: 'Moderní vila v Brně z roku 1930 s pohyblivou skleněnou stěnou.' },
       { nadpis: 'Kroměříž', bod: [17.394, 49.299], zoom: 14, wiki: 'Arcibiskupský zámek Kroměříž', text: 'Arcibiskupský zámek a Květná zahrada s rotundou.' },
-      { nadpis: 'Olomouc', bod: [17.251, 49.594], zoom: 15, wiki: 'Sloup Nejsvětější Trojice', text: 'Sloup Nejsvětější Trojice – nejvyšší barokní sousoší ve střední Evropě.' },
+      { nadpis: 'Olomouc', bod: [17.251, 49.594], zoom: 15, wiki: 'Sloup Nejsvětější Trojice (Olomouc)', text: 'Sloup Nejsvětější Trojice – nejvyšší barokní sousoší ve střední Evropě.' },
       { nadpis: 'Holašovice', bod: [14.27, 48.9692], zoom: 15, wiki: 'Holašovice', text: 'Vesnice s domy v selském baroku – jako z pohádky.' },
       { nadpis: 'Český Krumlov', bod: [14.3152, 48.811], zoom: 14, wiki: 'Český Krumlov', text: 'Zámek nad Vltavou a středověké uličky.' },
       { nadpis: 'Krušnohoří', bod: [12.84, 50.42], zoom: 9, wiki: 'Hornický region Erzgebirge/Krušnohoří', text: 'Hornický kraj, kde se kdysi těžilo stříbro, cín a uran.' },
@@ -131,7 +131,7 @@ export const VYPRAVY = [
       { nadpis: 'Hřensko – nejnižší místo', bod: [14.24, 50.87], zoom: 12, wiki: 'Hřensko', text: 'Labe u Hřenska je nejníž položené místo Česka – jen 115 m nad mořem. Odtud řeka teče do Německa.' },
       { nadpis: 'Lobendava – nejsevernější', bod: [14.32, 51.06], zoom: 11, wiki: 'Lobendava', text: 'U Lobendavy ve Šluknovském výběžku je nejsevernější bod Česka.' },
       { nadpis: 'Sněžka – nejvyšší hora', bod: [15.74, 50.736], zoom: 12, wiki: 'Sněžka', text: 'Na Sněžce (1 603 m) se dá stát jednou nohou v Česku a druhou v Polsku.' },
-      { nadpis: 'Králický Sněžník – tři moře', bod: [16.85, 50.207], zoom: 11, wiki: 'Králický Sněžník', text: 'Na Králickém Sněžníku je rozvodí tří moří – Severního, Baltského a Černého.' },
+      { nadpis: 'Králický Sněžník – tři moře', bod: [16.85, 50.207], zoom: 11, wiki: 'Králický Sněžník (hora)', text: 'Na Králickém Sněžníku je rozvodí tří moří – Severního, Baltského a Černého.' },
       { nadpis: 'Bukovec – nejvýchodnější', bod: [18.86, 49.55], zoom: 11, wiki: 'Bukovec (okres Frýdek-Místek)', text: 'Obec Bukovec u Jablunkova je nejvýchodnější místo Česka, u hranice s Polskem a Slovenskem.' },
       { nadpis: 'Soutok Moravy a Dyje', bod: [16.94, 48.62], zoom: 11, wiki: 'Morava (řeka)', text: 'Na soutoku se stýkají hranice Česka, Slovenska a Rakouska. Lužní lesy tu bývají zaplavené.' },
       { nadpis: 'Vyšší Brod – nejjižnější', bod: [14.33, 48.55], zoom: 11, wiki: 'Vyšší Brod', text: 'Nejjižnější bod Česka je u Studánek nedaleko Vyššího Brodu na Šumavě.' },
@@ -203,7 +203,7 @@ export const VYPRAVY = [
       { nadpis: 'Viktoriino jezero', bod: [33.2042, 0.4244], zoom: 9, wiki: 'Viktoriino jezero', text: 'Bílý Nil vytéká z Viktoriina jezera u města Džindža v Ugandě. Viktoriino jezero je největší jezero Afriky – je skoro tak velké jako celé Česko.' },
       { nadpis: 'Chartúm – soutok dvou Nilů', bod: [32.5104, 15.6197], zoom: 11, wiki: 'Chartúm', text: 'V Chartúmu, hlavním městě Súdánu, se Bílý Nil setkává s Modrým Nilem, který přitéká z hor Etiopie. Na soutoku chvíli tečou vedle sebe dvě řeky různé barvy.' },
       { nadpis: 'Abú Simbel', bod: [31.6258, 22.3372], zoom: 13, wiki: 'Abú Simbel', text: 'Chrámy v Abú Simbel nechal vytesat do skály faraon Ramesse II. Když se stavěla velká přehrada, chrámy rozřezali na bloky a postavili je o kus výš, aby je nezatopila voda.' },
-      { nadpis: 'Asuánská přehrada', bod: [32.8775, 23.9706], zoom: 10, wiki: 'Asuánská přehrada', text: 'Velká Asuánská přehrada zadržuje Násirovo jezero, jedno z největších umělých jezer světa. Chrání Egypt před povodněmi a vyrábí elektřinu.' },
+      { nadpis: 'Asuánská přehrada', bod: [32.8775, 23.9706], zoom: 10, wiki: 'Vysoká Asuánská přehrada', text: 'Velká Asuánská přehrada zadržuje Násirovo jezero, jedno z největších umělých jezer světa. Chrání Egypt před povodněmi a vyrábí elektřinu.' },
       { nadpis: 'Údolí králů u Luxoru', bod: [32.6014, 25.7402], zoom: 13, wiki: 'Údolí králů', text: 'Ve skalách Údolí králů jsou ukryté hrobky faraonů. Nejslavnější je hrobka Tutanchamona – v roce 1922 ji objevil Howard Carter a byla plná zlata.' },
       { nadpis: 'Pyramidy v Gíze', bod: [31.1342, 29.9792], zoom: 13, wiki: 'Gízská nekropole', text: 'Pyramidy v Gíze stojí na okraji Káhiry přes 4 500 let. Hlídá je Velká sfinga – obří lev s lidskou hlavou.' },
       { nadpis: 'Delta a Alexandrie', bod: [29.9187, 31.2001], zoom: 8, wiki: 'Alexandrie', text: 'Před mořem se Nil rozdělí do mnoha ramen a vznikne delta – trojúhelník jako řecké písmeno Δ. Na jejím okraji leží Alexandrie, kde kdysi stál slavný maják, jeden ze sedmi divů světa.' },
@@ -251,7 +251,7 @@ export const VYPRAVY = [
     id: 'jizni-morava', nazev: 'Jižní Morava', ikona: '🏰', popis: 'Mikulov, Pálava, Věstonická venuše, zámky Lednice a Valtice a údolí Dyje v Podyjí.',
     kroky: [
       { nadpis: 'Mikulov', bod: [16.6378, 48.8056], zoom: 13, wiki: 'Mikulov', text: 'Nad Mikulovem se tyčí zámek a Svatý kopeček s kapličkou. Z kopečku je vidět až na Pálavu a do Rakouska.' },
-      { nadpis: 'Pálava', bod: [16.6503, 48.8664], zoom: 12.5, wiki: 'Pálava', text: 'Pálava jsou vápencové kopce, které vystupují z roviny jako ostrov. Nejvyšší je Děvín (550 m). Rostou tu vzácné rostliny, které mají rády teplo.' },
+      { nadpis: 'Pálava', bod: [16.6503, 48.8664], zoom: 12.5, wiki: 'Chráněná krajinná oblast Pálava', text: 'Pálava jsou vápencové kopce, které vystupují z roviny jako ostrov. Nejvyšší je Děvín (550 m). Rostou tu vzácné rostliny, které mají rády teplo.' },
       { nadpis: 'Dolní Věstonice', bod: [16.6435, 48.8885], zoom: 13, wiki: 'Věstonická venuše', text: 'Pod Pálavou našli archeologové Věstonickou venuši – sošku z pálené hlíny, starou přes 25 000 let. Patří k nejstarším keramickým soškám na světě.' },
       { nadpis: 'Zámek Lednice', bod: [16.8048, 48.7999], zoom: 14, wiki: 'Lednice (zámek)', text: 'Zámek Lednice vypadá jako z pohádky – je postavený ve stylu anglické gotiky. V parku je velký skleník s tropickými rostlinami.' },
       { nadpis: 'Minaret', bod: [16.7944, 48.8122], zoom: 15, wiki: 'Minaret (Lednicko-valtický areál)', text: 'V lednickém parku stojí Minaret – vyhlídková věž vysoká přes 60 metrů. Vypadá jako věž u mešity, ale mešita to nikdy nebyla.' },
@@ -275,7 +275,7 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Pustevny', bod: [18.2673, 49.4893], zoom: 14, pitch: 60, bearing: 240, wiki: 'Pustevny', text: 'Na Pustevnách stojí dřevěné chaty ve valašském stylu, které navrhl architekt Dušan Jurkovič. Odsud vede hřebenovka na Radhošť.' },
       { nadpis: 'Radhošť', bod: [18.2189, 49.4925], zoom: 13.5, pitch: 60, bearing: 90, wiki: 'Radhošť', text: 'Na Radhošti (1 129 m) stojí dřevěná kaple. Podle pověsti tu staří Slované uctívali boha Radegasta – jeho socha stojí na hřebeni u cesty.' },
-      { nadpis: 'Lysá hora', bod: [18.4475, 49.5458], zoom: 13, pitch: 60, bearing: 180, wiki: 'Lysá hora', text: 'Lysá hora (1 323 m) je nejvyšší hora Moravskoslezských Beskyd a jedno z nejdeštivějších míst Česka – spadne tu za rok nejvíc vody.' },
+      { nadpis: 'Lysá hora', bod: [18.4475, 49.5458], zoom: 13, pitch: 60, bearing: 180, wiki: 'Lysá hora (Moravskoslezské Beskydy)', text: 'Lysá hora (1 323 m) je nejvyšší hora Moravskoslezských Beskyd a jedno z nejdeštivějších míst Česka – spadne tu za rok nejvíc vody.' },
       { nadpis: 'Valašská dědina', bod: [18.1456, 49.4595], zoom: 15, wiki: 'Valašské muzeum v přírodě', text: 'V Rožnově pod Radhoštěm je muzeum v přírodě – celá valašská dědina s dřevěnými chalupami, kostelem a mlýnem. Uvidíš, jak se tu dřív žilo.' },
       { nadpis: 'Štramberk', bod: [18.1172, 49.5864], zoom: 14.5, pitch: 55, bearing: 30, wiki: 'Štramberk', text: 'Nad Štramberkem stojí válcová věž Trúba. Pečou se tu Štramberské uši – sladké perníčky, které připomínají pověst o Tatarech.' },
       { nadpis: 'Hukvaldy', bod: [18.2219, 49.6233], zoom: 14, pitch: 55, bearing: 0, wiki: 'Hukvaldy (hrad)', text: 'Pod zříceninou hradu Hukvaldy se narodil skladatel Leoš Janáček. V oboře je socha lišky Bystroušky z jeho opery.' },
@@ -439,7 +439,7 @@ export const VYPRAVY = [
       { nadpis: 'Koloseum', bod: [12.4922, 41.8903], zoom: 13, wiki: 'Koloseum', text: 'Koloseum v Římě je největší amfiteátr, jaký Římané postavili. Dovnitř vedlo osmdesát vchodů, aby diváci rychle přišli i odešli.' },
       { nadpis: 'Chichén Itzá', bod: [-88.5686, 20.6831], zoom: 13, wiki: 'Chichén Itzá', text: 'Chichén Itzá v Mexiku postavili Mayové. Pyramida El Castillo má 365 schodů – tolik, kolik má rok dní.' },
       { nadpis: 'Machu Picchu', bod: [-72.5456, -13.1633], zoom: 12.5, wiki: 'Machu Picchu', text: 'Machu Picchu leží na hřebeni hor v Peru, víc než dva tisíce metrů nad mořem. Inkové ho postavili bez malty – kameny do sebe přesně zapadají.' },
-      { nadpis: 'Kristus Spasitel', bod: [-43.2105, -22.9519], zoom: 12.5, wiki: 'Socha Krista Spasitele', text: 'Socha Krista Spasitele shlíží na Rio de Janeiro v Brazílii. Je vysoká třicet metrů a rozpažené ruce má od sebe dvacet osm metrů.' },
+      { nadpis: 'Kristus Spasitel', bod: [-43.2105, -22.9519], zoom: 12.5, wiki: 'Socha Krista Spasitele (Rio de Janeiro)', text: 'Socha Krista Spasitele shlíží na Rio de Janeiro v Brazílii. Je vysoká třicet metrů a rozpažené ruce má od sebe dvacet osm metrů.' },
       { nadpis: 'Tádž Mahal', bod: [78.0419, 27.175], zoom: 13, wiki: 'Tádž Mahal', text: 'Tádž Mahal v Indii mění barvu podle denní doby – ráno je narůžovělý, v poledne bílý a večer zlatavý.' },
       { nadpis: 'A co divy starověku?', bod: [25, 35], zoom: 3.6, wiki: 'Sedm divů světa', text: 'Ze sedmi divů starověku se kromě pyramid nic nezachovalo – zmizel třeba maják na ostrově Faros nebo visuté zahrady Semiramidiny. Pyramidy jsou tak nejstarším divem, který můžeš navštívit i dnes.' },
     ],
@@ -817,7 +817,7 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Levandulová pole v Provence', bod: [6, 43.83], zoom: 10, wiki: 'Provence', text: 'Na náhorní plošině Valensole v létě kvetou nekonečná fialová pole levandule. Voní tak silně, že je cítit i z auta, a vyrábí se z ní voňavý olej a mýdla.' },
       { nadpis: 'Landmannalaugar', bod: [-19.06, 63.99], zoom: 10, wiki: 'Landmannalaugar', text: 'Hory na Islandu tu hrají barvami – růžovou, žlutou, zelenou i modrou. Barvy má sopečná hornina ryolit a mezi horami vyvěrají horké prameny, ve kterých se dá koupat.' },
-      { nadpis: 'Dallol', bod: [40.3, 14.24], zoom: 10, wiki: 'Dallol', text: 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.' },
+      { nadpis: 'Dallol', bod: [40.3, 14.24], zoom: 10, wiki: 'Dallol (sopka)', text: 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.' },
       { nadpis: 'Duhové hory Čang-jie', bod: [100.08, 38.93], zoom: 10, text: 'Skály v čínské provincii Kan-su mají pruhy červené, žluté, oranžové i modré jako duha. Barvy vznikly z vrstev písku a kamínků, které se tu ukládaly miliony let.' },
       { nadpis: 'Kelimutu', bod: [121.82, -8.77], zoom: 10, wiki: 'Kelimutu', text: 'Na vrcholu indonéské sopky jsou tři kráterová jezera vedle sebe a každé má jinou barvu – tyrkysovou, zelenou i skoro černou. Barvy se navíc časem mění.' },
       { nadpis: 'Růžové jezero Hillier', bod: [123.2028, -34.095], zoom: 10, text: 'Jezero Hillier na ostrově u jižního pobřeží Austrálie je růžové jako žvýkačka – i když vodu nabereš do sklenice. Barvu mu dávají drobné řasy a bakterie, které mají rády slanou vodu.' },
@@ -1305,8 +1305,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=e8a85634'), import('./denik.js?v=e8a85634').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=e8a85634').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=6ca38211'), import('./denik.js?v=6ca38211').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=6ca38211').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));

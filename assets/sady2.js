@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=e8a85634';
-import { ROZHLEDNY } from './rozhledny-data.js?v=e8a85634';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=6ca38211';
+import { ROZHLEDNY } from './rozhledny-data.js?v=6ca38211';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -88,7 +88,7 @@ export const SADY2 = {
       ['Kakadu', [132.5, -12.8], '🐊', 'Krokodýli, vodopády a skalní malby domorodých Australanů staré desítky tisíc let.', 'Národní park Kakadu', 'Austrálie · 1979'],
       ['Fiordland', [167.7, -45.4], '🏞️', 'Fjordy, vodopády a deštné lesy na Novém Zélandu.', 'Národní park Fiordland', 'Nový Zéland · 1952'],
       ['Ťiou-čaj-kou', [103.9, 33.2], '🐼', 'Barevná jezera a vodopády v čínských horách, kde žijí i pandy.', 'Ťiou-čaj-kou', 'Čína · 1978'],
-      ['Virunga', [29.5, -1.4], '🦍', 'Nejstarší národní park Afriky – domov horských goril.', 'Národní park Virunga', 'Kongo · 1925'],
+      ['Virunga', [29.5, -1.4], '🦍', 'Nejstarší národní park Afriky – domov horských goril.', 'Národní park Virunga', 'DR Kongo · 1925'],
     ],
   },
   koruna: {
@@ -113,7 +113,7 @@ export const SADY2 = {
       ['Hořejší jezero', [-87.5, 47.7], '💧', 'Největší sladkovodní jezero světa podle plochy, na hranici USA a Kanady.', 'Hořejší jezero', 'sladké · 82 000 km²'],
       ['Viktoriino jezero', [33, -1], '🐟', 'Největší jezero Afriky – vytéká z něj Nil.', 'Viktoriino jezero', 'sladké · 68 800 km²'],
       ['Bajkal', [108.1, 53.6], '🦭', 'Nejhlubší (1 642 m) a nejstarší jezero světa. Je v něm pětina sladké vody všech jezer a žijí tu sladkovodní tuleni.', 'Bajkal', 'sladké · 31 500 km² · 1 642 m hloubka'],
-      ['Tanganika', [29.5, -6], '🐠', 'Druhé nejhlubší jezero světa a nejdelší sladkovodní jezero – 673 km.', 'Tanganika', 'sladké · 32 900 km² · 1 470 m'],
+      ['Tanganika', [29.5, -6], '🐠', 'Druhé nejhlubší jezero světa a nejdelší sladkovodní jezero – 673 km.', 'Tanganika (jezero)', 'sladké · 32 900 km² · 1 470 m'],
       ['Michiganské jezero', [-87, 44], '⛵', 'Jediné z Velkých jezer, které je celé v USA.', 'Michiganské jezero', 'sladké · 58 000 km²'],
       ['Malawi', [34.6, -12], '🐟', 'Jezero s největším počtem druhů ryb na světě – přes 700 druhů cichlid.', 'Malawi (jezero)', 'sladké · 29 600 km²'],
       ['Titicaca', [-69.4, -15.8], '🛶', 'Nejvýše položené splavné jezero světa (3 812 m) – lidé tu žijí na plovoucích ostrovech z rákosu.', 'Titicaca', 'sladké · 8 372 km²'],
@@ -132,7 +132,7 @@ export const SADY2 = {
       ['Gardské jezero', [10.67, 45.65], '🏖️', 'Největší jezero Itálie, kam jezdí spousta Čechů. Na severu ho obklopují vysoké Alpy.', 'Gardské jezero', 'sladké · 370 km² · 346 m hloubka'],
       ['Ochridské jezero', [20.75, 41], '🐟', 'Jedno z nejstarších jezer Evropy – je staré přes milion let a žijí v něm ryby, které nejsou nikde jinde.', 'Ochridské jezero', 'sladké · 358 km² · 288 m hloubka'],
       ['Loch Ness', [-4.45, 57.3], '🦕', 'Skotské jezero, ve kterém má podle pověsti žít příšera Nessie. Nikdo ji ale nikdy pořádně nevyfotil.', 'Loch Ness', 'sladké · 56 km² · 230 m hloubka'],
-      ['Kráterové jezero', [-122.1, 42.94], '🌋', 'Jezero v kráteru vyhaslé sopky v USA – je to nejhlubší jezero Ameriky a má neuvěřitelně modrou vodu.', 'Kráterové jezero', 'sladké · 53 km² · 594 m hloubka'],
+      ['Kráterové jezero', [-122.1, 42.94], '🌋', 'Jezero v kráteru vyhaslé sopky v USA – je to nejhlubší jezero Ameriky a má neuvěřitelně modrou vodu.', 'Kráterové jezero (Oregon)', 'sladké · 53 km² · 594 m hloubka'],
       ['Růžové jezero Retba', [-17.23, 14.84], '💗', 'Jezero v Senegalu, které je opravdu růžové – barvu mu dávají drobné řasy. Je tak slané, že se v něm nedá potopit.', 'Retba', 'slané · růžová voda'],
       ['Natron', [36, -2.4], '🦩', 'Horké a velmi slané jezero v Tanzanii. Skoro nic tu nepřežije – jen miliony plameňáků, kteří tu hnízdí.', null, 'slané · plameňáci'],
       ['Vostok', [106.8, -77.5], '🧊', 'Obří jezero ukryté pod čtyřkilometrovou vrstvou ledu v Antarktidě. Vědci se k jeho vodě provrtali až v roce 2012.', 'Vostok (jezero)', 'sladké · pod 4 km ledu'],
@@ -206,7 +206,7 @@ export const SADY2 = {
   jeskyne: {
     nazev: 'Jeskyně světa', ikona: '🦇', barva: '#a98bff', nadtitul: 'Jeskyně',
     body: [
-      ['Mamutí jeskyně', [-86.1, 37.19], '🦇', 'Nejdelší jeskynní systém světa v Kentucky. Jeskyňáři v něm prozkoumali přes 680 km chodeb – a pořád objevují další.', 'Mamutí jeskyně', 'USA · přes 680 km chodeb'],
+      ['Mamutí jeskyně', [-86.1, 37.19], '🦇', 'Nejdelší jeskynní systém světa v Kentucky. Jeskyňáři v něm prozkoumali přes 680 km chodeb – a pořád objevují další.', 'Mamutí jeskyně (USA)', 'USA · přes 680 km chodeb'],
       ['Son Doong', [106.29, 17.46], '🌿', 'Největší jeskynní chodba světa ve Vietnamu. Vešel by se do ní mrakodrap, uvnitř roste vlastní prales a tvoří se mraky. Prozkoumali ji až v roce 2009.', 'Son Doong', 'Vietnam · prozkoumána 2009'],
       ['Jeskyně Waitomo', [175.1, -38.26], '✨', 'Na stropě svítí tisíce larev hmyzu (houbomilek) jako hvězdy na obloze. Lidé tu potichu plují na loďce úplnou tmou.', null, 'Nový Zéland'],
       ['Škocjanské jeskyně', [13.99, 45.66], '🌉', 'Řeka Reka tu teče obrovským podzemním kaňonem. Přes něj vede most 45 m nad vodou – jako by člověk šel nad propastí v podzemí.', 'Škocjanské jeskyně', 'Slovinsko · UNESCO'],
@@ -462,7 +462,7 @@ export const SADY2 = {
       ['Vysočina', [15.6, 49.4], '🥔', 'Na Vysočině je výš a chladněji než v nížinách – daří se tu hlavně bramborám a obilí, na loukách se pase dobytek.', 'Českomoravská vrchovina', 'Vysočina · brambory'],
       ['Velké Pavlovice', [16.816, 48.905], '🍑', 'Tady vyšlechtili slavnou velkopavlovickou meruňku. Teplá jižní Morava je pro meruňky a broskve jako stvořená.', 'Velkopavlovická meruňka', 'Jižní Morava · meruňky'],
       ['Znojmo', [16.049, 48.856], '🥒', 'Nakládaným okurkám se v Česku říká znojemské – podle Znojma, kde se okurky pěstují a zavařují.', 'Nakládané okurky', 'Znojmo · okurky'],
-      ['Vinice pod Pálavou', [16.66, 48.83], '🍇', 'Na teplých jižních svazích kolem Mikulova a Pálavy rostou vinice. Hrozny tu dozrávají díky slunci a vápencovým kopcům – a na podzim se slaví vinobraní s krojovanými průvody a muzikou.', 'Pálava', 'jižní Morava · hrozny'],
+      ['Vinice pod Pálavou', [16.66, 48.83], '🍇', 'Na teplých jižních svazích kolem Mikulova a Pálavy rostou vinice. Hrozny tu dozrávají díky slunci a vápencovým kopcům – a na podzim se slaví vinobraní s krojovanými průvody a muzikou.', 'Chráněná krajinná oblast Pálava', 'jižní Morava · hrozny'],
       ['Kladruby nad Labem', [15.485, 50.058], '🐴', 'Národní hřebčín, kde se chová asi 300 starokladrubských běloušů – koní nejstaršího původního českého plemene. Krajina hřebčína je na seznamu UNESCO.', 'Národní hřebčín Kladruby nad Labem', 'Kladruby nad Labem · koně'],
     ],
   },
@@ -697,16 +697,16 @@ export const SADY2 = {
       ['Kotelská lípa', [14.948, 50.6854], '🌳', 'Strom roku 2009 – lípa velkolistá v Libereckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Tisíciletá lípa (Kotel)', '2009 · lípa velkolistá'],
       ['Hromův dub', [17.2525, 49.6397], '🌳', 'Strom roku 2010 – dub letní v Olomouckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Hromův dub', '2010 · dub letní'],
       ['Lípa z Novodvorské aleje', [16.7156, 49.3775], '🌳', 'Strom roku 2012 – lípa malolistá v Jihomoravském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Novodvorská alej', '2012 · lípa malolistá'],
-      ['Dub ochránce', [15.0273, 50.9389], '🌳', 'Strom roku 2013 – dub letní v Libereckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Dub ochránce', '2013 · dub letní'],
+      ['Dub ochránce', [15.0273, 50.9389], '🌳', 'Strom roku 2013 – dub letní v Libereckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2013 · dub letní'],
       ['Opatovická borovice', [16.6698, 49.6102], '🌲', 'Strom roku 2014 – borovice černá rakouská v Jihomoravském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Opatovická borovice', '2014 · borovice černá rakouská'],
       ['Tatobitská lípa', [15.2746, 50.5682], '🌳', 'Strom roku 2015 – kříženec lípy velkolisté a lípy zelené v Libereckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Tatobitská lípa', '2015 · kříženec lípy velkolisté a lípy zelené'],
       ['Lípa v Lipce', [15.733, 49.7959], '🌳', 'Strom roku 2016 – lípa malolistá v Pardubickém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Lípa v Lipce', '2016 · lípa malolistá'],
       ['Ořešák v Kvasicích', [17.4721, 49.2448], '🌳', 'Strom roku 2017 – ořešák černý ve Zlínském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Ořešák v Kvasicích', '2017 · ořešák černý'],
-      ['Zádvorská lepa', [16.6648, 49.6107], '🌳', 'Strom roku 2018 – lípa velkolistá v Jihomoravském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Zádvorská lepa', '2018 · lípa velkolistá'],
+      ['Zádvorská lepa', [16.6648, 49.6107], '🌳', 'Strom roku 2018 – lípa velkolistá v Jihomoravském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2018 · lípa velkolistá'],
       ['Chudobínská borovice', [16.2768, 49.5719], '🌲', 'Strom roku 2019 – borovice lesní na Vysočině. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím. Má i titul Evropský strom roku 2020.', 'Chudobínská borovice', '2019 · borovice lesní'],
       ['Jabloň u Lidmanů', [16.2938, 50.4975], '🍎', 'Strom roku 2020 – jabloň domácí (Blenheimská reneta) v Královéhradeckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2020 · jabloň domácí (Blenheimská reneta)'],
       ['Lukasova lípa', [16.1753, 49.7024], '🌳', 'Strom roku 2021 – lípa velkolistá v Pardubickém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Lukasova lípa', '2021 · lípa velkolistá'],
-      ['Hrušeň hnilička', [14.1138, 49.7077], '🍐', 'Strom roku 2022 – hrušeň obecná ve Středočeském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Hrušeň hnilička', '2022 · hrušeň obecná'],
+      ['Hrušeň hnilička', [14.1138, 49.7077], '🍐', 'Strom roku 2022 – hrušeň obecná ve Středočeském kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', null, '2022 · hrušeň obecná'],
       ['Hrušeň u Mrákotína', [15.9624, 49.8198], '🍐', 'Strom roku 2023 – hrušeň obecná v Pardubickém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Hrušeň u Mrákotína', '2023 · hrušeň obecná'],
       ['Lukavický dub', [15.835, 49.8894], '🌳', 'Strom roku 2024 – dub letní v Pardubickém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Dub na Hrádku', '2024 · dub letní'],
       ['Oldřichův dub', [13.9628, 50.3459], '🌳', 'Strom roku 2025 – dub letní v Ústeckém kraji. Vítěze vybírají lidé v anketě podle příběhu, který strom spojuje s okolím.', 'Oldřichův dub', '2025 · dub letní'],
@@ -968,7 +968,7 @@ export const SADY2 = {
       ['Váránasí', [83.0104, 25.3176], '🛕', 'Váránasí na řece Ganze je pro hinduisty nejposvátnější město. Lidé tu žijí přes 3 000 let a každé ráno se v řece koupou poutníci.', 'Váránasí', 'Indie · Váránasí'],
       ['Luo-jang', [112.454, 34.6197], '🌸', 'Luo-jang je jedno z nejstarších měst Číny – bylo hlavním městem třinácti čínských dynastií. Je slavné pivoňkami a jeskynními chrámy s tisíci sochami Buddhy.', 'Luo-jang', 'Čína · Luo-jang'],
       ['Plovdiv', [24.7453, 42.1354], '🏛️', 'Plovdiv v Bulharsku patří k nejstarším městům Evropy – lidé tu žijí asi 8 000 let. V centru je dobře zachované římské divadlo.', 'Plovdiv', 'Bulharsko · Plovdiv'],
-      ['Argos', [22.7253, 37.6333], '🎭', 'Argos na Peloponésu je jedno z nejdéle obývaných měst Evropy – lidé tu žijí asi 7 000 let. Má obrovské starověké divadlo vytesané do svahu.', 'Argos', 'Řecko · Argos'],
+      ['Argos', [22.7253, 37.6333], '🎭', 'Argos na Peloponésu je jedno z nejdéle obývaných měst Evropy – lidé tu žijí asi 7 000 let. Má obrovské starověké divadlo vytesané do svahu.', 'Argos (Peloponés)', 'Řecko · Argos'],
       ['Matera', [16.6043, 40.6664], '🪨', 'V Mateře na jihu Itálie lidé bydlí v jeskyních vytesaných do skály už od pravěku. Skalní čtvrti Sassi jsou dnes památkou UNESCO.', 'Matera', 'Itálie · Matera'],
       ['Cádiz', [-6.2925, 36.5271], '⛵', 'Cádiz na jihu Španělska založili Féničané asi před 3 100 lety. Je to nejstarší stále obývané město západní Evropy.', 'Cádiz', 'Španělsko · Cádiz'],
       ['Caral', [-77.5203, -10.8933], '🔺', 'Caral v Peru je nejstarší město Ameriky – jeho pyramidy postavili lidé před 5 000 lety, ve stejné době, kdy Egypťané stavěli první pyramidy.', 'Caral', 'Peru · Caral'],
@@ -984,7 +984,7 @@ export const SADY2 = {
       ['Stockholm', [18.0686, 59.3293], '⛴️', 'Hlavní město Švédska leží na 14 ostrovech mezi jezerem Mälaren a Baltským mořem. Spojuje je přes 50 mostů a mezi ostrovy jezdí lodě jako autobusy.', 'Stockholm', 'Švédsko · Stockholm'],
       ['Petrohrad', [30.3141, 59.9386], '🌉', 'Petrohrad stojí na mnoha ostrovech v deltě řeky Něvy a má stovky mostů. V létě se velké mosty v noci zvedají, aby mohly proplout lodě – kdo nestihne přejít, čeká do rána.', 'Petrohrad', 'Rusko · Petrohrad'],
       ['Annecy', [6.1294, 45.8992], '🌸', 'Staré město Annecy u alpského jezera protínají kanály s květinami na zábradlí mostů. Říká se mu „Benátky Savojska“.', 'Annecy', 'Francie · Annecy'],
-      ['Aveiro', [-8.6538, 40.6405], '🚣', 'Městem Aveiro vedou kanály s pestře malovanými loďkami. Dřív se na nich z laguny vozily mořské řasy na hnojení polí, dnes vozí výletníky.', 'Aveiro', 'Portugalsko · Aveiro'],
+      ['Aveiro', [-8.6538, 40.6405], '🚣', 'Městem Aveiro vedou kanály s pestře malovanými loďkami. Dřív se na nich z laguny vozily mořské řasy na hnojení polí, dnes vozí výletníky.', 'Aveiro (Portugalsko)', 'Portugalsko · Aveiro'],
       ['Ganvié', [2.4167, 6.4667], '🏘️', 'Ganvié je vesnice na kůlech uprostřed jezera Nokoué. Žije tu asi 20 000 lidí a do školy, na trh i na návštěvu jezdí na loďkách. Říká se jí „africké Benátky“.', null, 'Benin · Ganvié'],
       ['Ostrovy Uros', [-69.9586, -15.8189], '🌾', 'Na jezeře Titicaca žijí lidé na plovoucích ostrovech, které si spletli z rákosu totora. Z rákosu mají i domy a lodě – a ostrov musí pořád pokládat novým rákosem, protože spodek ve vodě hnije.', 'Titicaca', 'Peru · jezero Titicaca'],
       ['Xochimilco', [-99.1036, 19.2572], '🌺', 'V Xochimilku na kraji Ciudad de México vedou kanály mezi umělými ostrůvky se zahradami – chinampami, které zakládali už Aztékové. Pluje se tu na pestrobarevných lodích trajinerách.', 'Xochimilco', 'Mexiko · Xochimilco'],
@@ -1027,7 +1027,7 @@ export const SADY2 = {
       ['Žirafa', [35.1436, -1.4061], '🦒', 'Žirafa je nejvyšší zvíře světa – měří až 5,5 metru, takže by nakoukla do okna v prvním patře. Krk má sice dlouhý, ale má v něm jen sedm obratlů, stejně jako my.', 'Žirafa', 'Keňa · nejvyšší zvíře'],
       ['Slon africký', [24.5, -18.5], '🐘', 'Je to největší a nejtěžší zvíře na souši – váží až 6 tun, jako šest aut. Za den sní přes 100 kilo trávy, listí a větví a vypije až 200 litrů vody.', 'Slon africký', 'Botswana · nejtěžší na souši'],
       ['Želva Jonathan', [-5.73, -15.965], '🐢', 'Jonathan z ostrova Svatá Helena se vylíhl asi v roce 1832 – je to nejstarší známé zvíře na souši. Pamatuje dobu, kdy ještě nejezdila auta a nesvítily žárovky.', 'Jonathan (želva)', 'Svatá Helena · nejstarší zvíře na souši'],
-      ['Žralok malohlavý', [-54.0, 64.0], '🦈', 'Tenhle žralok ze studených moří kolem Grónska se může dožít asi 400 let – nejdéle ze všech zvířat s páteří. Roste jen asi centimetr za rok a plave velmi pomalu.', 'Žralok malohlavý', 'Grónsko · nejdéle žijící obratlovec'],
+      ['Žralok malohlavý', [-52.6, 64.0], '🦈', 'Tenhle žralok ze studených moří kolem Grónska se může dožít asi 400 let – nejdéle ze všech zvířat s páteří. Roste jen asi centimetr za rok a plave velmi pomalu.', 'Žralok malohlavý', 'Grónsko · nejdéle žijící obratlovec'],
       ['Kolibřík kalypta', [-81.2, 22.3], '🐦', 'Tenhle kolibřík z Kuby je nejmenší pták na světě – měří asi 5 centimetrů a váží méně než kostka cukru. Jeho hnízdo je velké jako náprstek.', 'Kalypta nejmenší', 'Kuba · nejmenší pták'],
       ['Pštros', [15.9, -18.85], '🥚', 'Pštros je největší pták světa – měří až 2,7 metru. Létat neumí, ale běhá rychlostí až 70 km/h. Snáší největší vejce – jedno je jako 24 slepičích.', 'Pštros dvouprstý', 'Namibie · největší pták'],
       ['Krokodýl mořský', [132.4, -12.6], '🐊', 'Je to největší plaz na světě – měří až 6 metrů a váží přes tunu. Žije v řekách i v moři a umí plavat daleko mezi ostrovy.', 'Krokodýl mořský', 'Austrálie · největší plaz'],
@@ -1045,7 +1045,7 @@ export const SADY2 = {
       ['Duhové hory Čang-jie', [100.08, 38.93], '🌈', 'Skály v čínské provincii Kan-su mají pruhy červené, žluté, oranžové i modré jako duha. Barvy vznikly z vrstev písku a kamínků, které se tu ukládaly miliony let.', null, 'Čína · duhové hory'],
       ['Vinicunca – Duhová hora', [-71.3036, -13.8697], '⛰️', 'Duhová hora v peruánských Andách leží přes 5 000 metrů vysoko. Její svahy mají pruhy červené, fialové, zelené a žluté – dlouho byly schované pod sněhem a ledem.', 'Vinicunca', 'Peru · duhová hora'],
       ['Caño Cristales', [-73.79, 2.26], '🌺', 'Kolumbijské řece se říká „tekutá duha“. Od července do listopadu v ní kvetou rostlinky, které barví dno do červena, a k tomu se třpytí žlutý písek, zelené řasy a modrá voda.', 'Caño Cristales', 'Kolumbie · barevná řeka'],
-      ['Dallol', [40.3, 14.24], '🧪', 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.', 'Dallol', 'Etiopie · barevné prameny'],
+      ['Dallol', [40.3, 14.24], '🧪', 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.', 'Dallol (sopka)', 'Etiopie · barevné prameny'],
       ['Růžové jezero Hillier', [123.2028, -34.095], '💗', 'Jezero Hillier na ostrově u jižního pobřeží Austrálie je růžové jako žvýkačka – i když vodu nabereš do sklenice. Barvu mu dávají drobné řasy a bakterie, které mají rády slanou vodu.', null, 'Austrálie · růžové jezero'],
       ['Laguna Colorada', [-67.78, -22.2], '🦩', 'Červené jezero vysoko v bolivijských Andách barví řasy do cihlově červena. Na jeho mělčinách se brodí stovky plameňáků.', 'Laguna Colorada', 'Bolívie · červené jezero'],
       ['Sedmibarevná země Chamarel', [57.3728, -20.4406], '🎨', 'Na ostrově Mauricius jsou malé písečné duny v sedmi barvách – od červené přes fialovou po modrou. Vznikly z rozpadlé sopečné horniny a barvy se prý samy zase oddělí, i když je promícháš.', null, 'Mauricius · sedmibarevná země'],
