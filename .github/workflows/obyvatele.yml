@@ -1,0 +1,38 @@
+# Jednou ročně: počet obyvatel států z Wikidat (tools/obnov_obyvatele.py). Když se čísla změní, uloží se
+# a spustí se běžná kontrola a nasazení webu (nasazeni.yml) – nová data se tedy otestují.
+name: Počet obyvatel – roční aktualizace
+
+on:
+  schedule:
+    - cron: '41 4 20 1 *'   # 20. ledna (Wikidata už mají odhady za minulý rok)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  obyvatele:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Stáhnout počty obyvatel z Wikidat
+        run: python3 tools/obnov_obyvatele.py
+      - name: Uložit a nasadit, když se čísla změnila
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/staty_info.json; then echo "Počty obyvatel se nezměnily."; exit 0; fi
+          python3 tools/verze.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/staty_info.json tools/wikidata_staty.json index.html sw.js assets
+          git commit -m "Počet obyvatel: roční aktualizace z Wikidat"
+          git push
+          gh workflow run nasazeni.yml --ref main

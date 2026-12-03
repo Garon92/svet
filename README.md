@@ -867,6 +867,8 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   k ruční kontrole; opravy patří do `tools/nazvy_opravy.json`.
 - Jednou měsíčně (`.github/workflows/radia.yml`) se znovu stáhne a ověří seznam rádií; když se změní, uloží se a web
   projde běžnou kontrolou a nasazením.
+- Jednou ročně (`.github/workflows/obyvatele.yml`, 20. ledna) `tools/obnov_obyvatele.py` stáhne z Wikidat nejnovější
+  počet obyvatel států (s rokem, který ukazuje karta státu); když se čísla změní, uloží se a web se znovu otestuje a nasadí.
 
 ## Zdroje a licence
 
