@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=9e7543a5';
+import { dataUrl } from './styl.js?v=46cdf8c4';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -271,7 +271,7 @@ const pockej = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
-  constructor({ input, seznam, info, onVyber, doplnky, onNahoda }) {
+  constructor({ input, seznam, info, onVyber, doplnky, onNahoda, skryte }) {
     this.input = input;
     this.onNahoda = onNahoda;
     this.rezimNabidky = false;
@@ -279,6 +279,7 @@ export class Hledani {
     this.info = info;
     this.onVyber = onVyber;
     this.doplnky = doplnky;
+    this.skryte = skryte; // (položka) → true, když ji rodiče schovali
     this.index = null;
     this.hotovo = null; // rejstřík načtený (pole položek)
     this.radky = [];
@@ -489,6 +490,7 @@ export class Hledani {
 
   serad(nalezene) {
     const videne = new Set();
+    if (this.skryte) nalezene = nalezene.filter(({ e }) => !this.skryte(e));
     return nalezene
       .sort((a, b) => a.s - b.s || b.nedavne - a.nedavne || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
       .filter(({ e }) => {
@@ -535,7 +537,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=9e7543a5').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=46cdf8c4').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -845,6 +847,7 @@ export class Hledani {
       this.aktivni = vybratelne[dalsi];
       this.vykresli();
     } else if (e.key === 'Escape') {
+      e.preventDefault();
       this.zavri();
     }
   }

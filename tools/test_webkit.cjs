@@ -99,7 +99,11 @@ async function klikni(page, selektor, timeout = 15_000) {
       await klikni(page, '#info .zavrit');
 
       krok('kvíz');
-      await klikni(page, '#kviz-tlacitko');
+      // Dávka 549: 🎯 Hraj → Kvízy → Kvíz na mapě (List).
+      await klikni(page, '#hraj-tlacitko');
+      await page.evaluate(() => { const o = window.globus.ovladani; for (let i = 0; i < 20 && o.stranka !== 'hraj'; i++) o.zpet(); });
+      await klikni(page, '#list-telo .list-karta[data-stranka="skupina:kvizy"]');
+      await klikni(page, '#list-telo .list-dlazdice[data-klic="kviz"]');
       await page.waitForSelector('#kviz:not([hidden]) .kviz-volba', { timeout: 30_000 });
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.querySelector('#kviz').hidden, null, { timeout: 10_000 });
@@ -127,15 +131,23 @@ async function klikni(page, selektor, timeout = 15_000) {
     }
 
     krok('nápověda a nastavení');
-    await klikni(page, '#napoveda-tlacitko');
+    // Dávka 549: 🛂 Moje → Nastavení a pomoc → Nastavení.
+    await klikni(page, '#moje-tlacitko');
+    await page.evaluate(() => { const o = window.globus.ovladani; for (let i = 0; i < 20 && o.stranka !== 'moje'; i++) o.zpet(); });
+    await klikni(page, '#list-telo .list-karta[data-stranka="skupina:nastaveni"]');
+    await klikni(page, '#list-telo .list-dlazdice[data-klic="nastaveni"]');
     await page.waitForSelector('#napoveda[open] .napoveda-nastaveni', { timeout: 15_000 });
     await page.$eval('#napoveda .napoveda-prepinac:has(input) input', (el) => el.click());
     await page.evaluate(() => document.querySelector('#napoveda').close());
 
     krok('hry: pexeso');
-    await klikni(page, '#hry-tlacitko');
-    await page.waitForSelector('#hry[open]', { timeout: 15_000 });
-    await page.evaluate(async () => { await window.globus.nactiHry(); window.globus.hry.otevri('pexeso'); });
+    // Dávka 549: 🎯 Hraj → Hry → Pexeso.
+    await klikni(page, '#hraj-tlacitko');
+    await page.evaluate(() => { const o = window.globus.ovladani; for (let i = 0; i < 20 && o.stranka !== 'hraj'; i++) o.zpet(); });
+    await klikni(page, '#list-telo .list-karta[data-stranka="skupina:hry"]');
+    await klikni(page, '#list-telo .list-dlazdice[data-klic="pexeso"]');
+    // Dlaždice sama otevře rovnou pexeso (nastavení s tlačítkem Hrát), ne nabídku všech her.
+    await page.waitForSelector('#hry[open] .tlacitko-start', { timeout: 15_000 });
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 15_000 });
     await page.$$eval('#hry .pexeso-karta', (k) => { k[0].click(); k[1].click(); });
@@ -144,7 +156,11 @@ async function klikni(page, selektor, timeout = 15_000) {
     await page.evaluate(() => document.querySelector('#hry').close());
 
     krok('pas');
-    await klikni(page, '#pas-tlacitko');
+    // Dávka 549: 🛂 Moje → Pas a sbírky → Cestovatelský pas.
+    await klikni(page, '#moje-tlacitko');
+    await page.evaluate(() => { const o = window.globus.ovladani; for (let i = 0; i < 20 && o.stranka !== 'moje'; i++) o.zpet(); });
+    await klikni(page, '#list-telo .list-karta[data-stranka="skupina:pas"]');
+    await klikni(page, '#list-telo .list-dlazdice[data-klic="pas"]');
     await page.waitForSelector('#pas[open] .pas-odznak', { timeout: 15_000 });
     await page.evaluate(() => document.querySelector('#pas').close());
 
@@ -175,16 +191,33 @@ async function klikni(page, selektor, timeout = 15_000) {
         route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
           body: JSON.stringify(Array.from({ length: n }, (_, i) => ({ current: { wind_speed_10m: 5 + (i % 9), wind_direction_10m: (i * 41) % 360 } }))) });
       });
+      // Dlaždice nabídky přes List (dávka 549): projde skupiny všech tří domovů a klepne na dlaždici podle začátku názvu.
       const objevuj = async (nazev) => {
-        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); document.getElementById('objevuj-tlacitko').click(); });
-        await page.waitForSelector('dialog#objevuj[open] .objevuj-dlazdice', { timeout: 10_000 });
-        await page.evaluate((n) => [...document.querySelectorAll('#objevuj .objevuj-dlazdice')].find((b) => b.querySelector('strong').textContent.startsWith(n)).click(), nazev);
+        await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); });
+        const nasel = await page.evaluate((n) => {
+          const o = window.globus.ovladani;
+          for (const domov of ['objevuj', 'hraj', 'moje']) {
+            o.otevri(domov, { fokus: false });
+            for (let i = 0; i < 20 && o.stranka !== domov; i++) o.zpet();
+            for (const s of [...document.querySelectorAll('#list-telo .list-karta[data-stranka^="skupina:"]')].map((b) => b.dataset.stranka)) {
+              document.querySelector(`#list-telo .list-karta[data-stranka="${s}"]`).click();
+              const b = [...document.querySelectorAll('#list-telo .list-dlazdice')].find((x) => x.querySelector('strong').textContent.startsWith(n));
+              if (b) { b.click(); return true; }
+              o.zpet();
+            }
+          }
+          o.zavri();
+          return false;
+        }, nazev);
+        if (!nasel) throw new Error(`dlaždice „${nazev}“ v nabídce není`);
       };
       const naObrazovce = (sel) => page.evaluate((s) => {
         const r = document.querySelector(s).getBoundingClientRect();
         return r.width > 0 && r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
       }, sel);
-      await objevuj('Vítr teď');
+      // Vítr je od dávky 549 přepínač: 🚀 Objevuj → Na glóbu → Živě → Vítr teď.
+      await page.evaluate(() => window.globus.ovladani.otevri('vrstvy:zive'));
+      await klikni(page, '#list:not([hidden]) #vrstva-vitr + .prepinac-ui');
       await page.waitForFunction(() => document.querySelector('.vitr-platno'), null, { timeout: 30_000 });
       await page.waitForTimeout(1500);
       const vitr = await page.evaluate(() => {

@@ -6,7 +6,7 @@ const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 // ------------------------------------------------------------------ profily dětí
 // Klíče, které patří dítěti (pas, deník, kvízy, série, hry, lekce…). Ostatní (zvuky, písmo, mapa) jsou společné.
-export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-objevuj-posledni', 'globus-objevuj-oblibene', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-rychle-vysledky', 'globus-kviz-nedavne', 'globus-radia-oblibena', 'globus-znalosti', 'globus-vyprava-rozehrana', 'globus-den',
+export const KLICE_DITETE = ['globus-pas', 'globus-pas-zaloha', 'globus-objevuj-posledni', 'globus-objevuj-oblibene', 'globus-objevuj-vyzkousene', 'globus-denik', 'globus-kviz', 'globus-kviz-rekordy', 'globus-kviz-chyby', 'globus-rychle-vysledky', 'globus-kviz-nedavne', 'globus-radia-oblibena', 'globus-znalosti', 'globus-vyprava-rozehrana', 'globus-den',
   'globus-hry', 'globus-lekce', 'globus-souboj', 'globus-souboj-hra', 'globus-souboj-pokrok', 'globus-souboj-chyby', 'globus-souboj-tipy', 'globus-souboj-navod', 'globus-vek',
   'globus-predskolak', 'globus-velka-pismena', 'globus-cti-nahlas', 'globus-kresby', 'globus-raketa', 'globus-radiohra', 'globus-hledano', 'globus-aktivita',
   'globus-pozorovani', 'globus-karticky', 'globus-karticky-hory', 'globus-karticky-meny', 'globus-cile', 'globus-odmena', 'globus-pexeso', 'globus-avatar', 'globus-poklad', 'globus-karticky-vlajky', 'globus-karticky-zvirata', 'globus-karticky-vznik', 'globus-karticky-spz', 'globus-karticky-mista', 'globus-lekce-chyby', 'globus-oblibene', 'globus-plan', 'globus-vzkaz', 'globus-cile-splneno', 'globus-zvirata-videl', 'globus-narozeniny', 'globus-rychle-kvizy', 'globus-lekce-kdy', 'globus-nahlasene', 'globus-pocasi-denik', 'globus-cesta-snu', 'globus-advent', 'globus-kviz-tydne',
@@ -83,7 +83,7 @@ export const TEMATA_SKRYTI = {
   valky: { nazev: 'Války a dobývání (mapy minulosti, Souboj o mapu)', akce: ['dejiny', 'souboj', 'dvaIpady'], vrstvy: ['dejiny'] },
   hry: {
     nazev: 'Hry a souboje (jen učení: zůstanou lekce, výpravy a kvízy)',
-    akce: ['souboj', 'hry', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'kdoNepatri', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'balonky', 'odhadniObyvatele', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
+    akce: ['souboj', 'hry', 'pexeso', 'kvarteto', 'skladacka', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'kdoNepatri', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'balonky', 'odhadniObyvatele', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
       'cestovatel', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad', 'mjz', 'bingo', 'cestaSousedy'],
     vrstvy: [],
   },

@@ -5,7 +5,7 @@
   <!-- Content Security Policy (A057): skripty jen z tohoto webu a dva vložené níž (jejich otisky sha256 doplňuje
        tools/verze.py), žádné pluginy ani cizí base; obrázky, data a zvuky odjinud jen přes HTTPS. 'unsafe-eval'
        a 'wasm-unsafe-eval' potřebuje Aladin Lite (noční obloha), 'unsafe-inline' u stylů tisk a obarvené prvky. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-EpM3yAVVv0+6RBKjNfXJALwNEfPIU34rfaMkZ+hJeVU=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-9078A71kQcxW9W4O4u0Vt6YpzWecJ3wiYTjH7tbIn8o=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
   <meta name="description" content="Interaktivní 3D glóbus s českými názvy pro děti i dospělé: kvízy a hry, výpravy s průvodcem, lekce do školy, cestovatelský pas, podrobné Česko, živá Země a mapy i slepé mapy k tisku.">
@@ -28,51 +28,52 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=9e7543a5">
+  <link rel="stylesheet" href="assets/app.css?v=46cdf8c4">
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
   <!-- moduly ze startu: začátek (doplňuje tools/verze.py) -->
-  <link rel="modulepreload" href="assets/styl.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/fotky.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/hledani.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/dom.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/hlas.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/anglicky.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/mereni.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/efekty.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/kultura.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/kvizdata.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/kviz.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/zive.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/pozdravy.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/rozpoznani.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/vypravy.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/nalepky.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/pas.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/denni.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/dejiny.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/dlazdice.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/planety.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/titulky.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/vek.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/rezimy.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/pristupnost.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/denik.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/skola.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/pravek.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/radia.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/vyska.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/pocasi.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/sluzba.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/objevuj.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/vlajky.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/offline.js?v=9e7543a5">
-  <link rel="modulepreload" href="assets/prstence.js?v=9e7543a5">
+  <link rel="modulepreload" href="assets/styl.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/fotky.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/hledani.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/dom.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/hlas.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/anglicky.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/mereni.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/efekty.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/kultura.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/kvizdata.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/kviz.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/zive.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/pozdravy.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/rozpoznani.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/vypravy.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/nalepky.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/pas.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/denni.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/dejiny.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/dlazdice.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/planety.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/titulky.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/vek.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/rezimy.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/pristupnost.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/denik.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/skola.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/pravek.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/radia.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/vyska.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/pocasi.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/sluzba.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/objevuj.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/ovladani.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/vlajky.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/offline.js?v=46cdf8c4">
+  <link rel="modulepreload" href="assets/prstence.js?v=46cdf8c4">
   <!-- moduly ze startu: konec -->
   <script>
     // Data pro hledání a karty států se začnou stahovat hned, app.js si je převezme (preload Safari nepoužije a stáhl by je dvakrát).
-    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=9e7543a5"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=9e7543a5") };
+    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=46cdf8c4"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=46cdf8c4") };
   </script>
   <script>
     // Když se glóbus do 25 s nespustí (výpadek sítě, chyba při stahování), ukáže se místo prázdné obrazovky hláška
@@ -90,7 +91,7 @@
       document.body.appendChild(d);
     }, 25000);
   </script>
-  <script type="module" src="assets/app.js?v=9e7543a5"></script>
+  <script type="module" src="assets/app.js?v=46cdf8c4"></script>
 </head>
 <body data-tema="tmave">
   <a class="preskocit" href="#hledat">Přeskočit na hledání</a>
@@ -123,22 +124,26 @@
         <h1>Glóbus</h1>
         <p>Atlas světa česky</p>
       </div>
-      <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne" aria-label="Otázka dne">
-        <span aria-hidden="true">☀️</span><span class="den-popisek">Otázka dne</span><span class="den-serie" hidden></span><span class="den-tecka" hidden></span>
-      </button>
-      <button id="mesic-tlacitko" class="mesic-tlacitko" type="button" title="Měsíc dnes" aria-label="Měsíc dnes">🌔</button>
-      <button id="cteni-tlacitko" class="cteni-tlacitko" type="button" aria-pressed="false" title="Čti mi nahlas" aria-label="Čti mi nahlas">🔈</button>
-      <button id="cteni-znovu" class="cteni-tlacitko" type="button" title="Přečti to znovu" aria-label="Přečti to znovu" hidden>🔁</button>
-      <button id="napoveda-tlacitko" class="napoveda-tlacitko" type="button" title="Co tu můžu dělat?" aria-label="Co tu můžu dělat? Nápověda">?</button>
     </div>
     <div class="hledani">
       <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
-      <input id="hledat" type="search" placeholder="Hledej stát, město, obec, řeku…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+      <input id="hledat" type="search" placeholder="Hledej stát, město…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">
       <button id="hledat-smazat" class="hledat-smazat" type="button" aria-label="Smazat hledání" title="Smazat" hidden>✕</button>
       <button id="hledat-hlasem" class="hledat-hlasem" type="button" aria-label="Hledat hlasem" aria-pressed="false" title="Hledat hlasem – řekni, co mám najít" hidden>🎤</button>
-      <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>
     </div>
+    <button id="cteni-tlacitko" class="cteni-tlacitko" type="button" aria-pressed="false" title="Čti mi nahlas" aria-label="Čti mi nahlas">🔈</button>
+    <button id="cteni-znovu" class="cteni-tlacitko" type="button" title="Přečti to znovu" aria-label="Přečti to znovu" hidden>🔁</button>
+    <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>
+  </header>
+  <!-- Dřívější tlačítka hlavičky a spodní lišty (do dávky 549). Schovaná – všechno z nich je v Objevuj, Hraj a Moje;
+       zůstávají kvůli zkratkám, odkazům a testům, dokud se kód nepřestěhuje. -->
+  <div id="stare-ovladani" hidden>
+    <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne" aria-label="Otázka dne">
+      <span aria-hidden="true">☀️</span><span class="den-popisek">Otázka dne</span><span class="den-serie" hidden></span><span class="den-tecka" hidden></span>
+    </button>
+    <button id="mesic-tlacitko" class="mesic-tlacitko" type="button" title="Měsíc dnes" aria-label="Měsíc dnes">🌔</button>
+    <button id="napoveda-tlacitko" class="napoveda-tlacitko" type="button" title="Co tu můžu dělat?" aria-label="Co tu můžu dělat? Nápověda">?</button>
     <nav class="nastroje" aria-label="Nástroje">
       <button id="vypravy-tlacitko" class="nastroj" type="button" title="Výpravy s průvodcem"><svg aria-hidden="true"><use href="#i-kompas"/></svg><span>Výpravy</span></button>
       <button id="skola-tlacitko" class="nastroj" type="button" title="Škola – lekce podle učiva"><svg aria-hidden="true"><use href="#i-skola"/></svg><span>Škola</span></button>
@@ -147,33 +152,57 @@
       <button id="mereni-tlacitko" class="nastroj" type="button" aria-pressed="false" title="Změřit vzdálenost"><svg aria-hidden="true"><use href="#i-pravitko"/></svg><span>Měřit</span></button>
       <button id="tisk-tlacitko" class="nastroj" type="button" title="Vytisknout tento výřez (slepá mapa, pracovní list)"><svg aria-hidden="true"><use href="#i-tisk"/></svg><span>Tisk</span></button>
     </nav>
-  </header>
+    <button id="vrstvy-prepinac" class="panel tlacitko-vrstvy" type="button" aria-expanded="false" aria-controls="vrstvy">
+      <svg aria-hidden="true"><use href="#i-vrstvy"/></svg><span>Vrstvy</span>
+    </button>
+    <button id="kviz-tlacitko" class="panel tlacitko-kviz" type="button" title="Kvíz – slepá mapa">
+      <svg aria-hidden="true"><use href="#i-kviz"/></svg><span>Kvíz</span>
+    </button>
+    <button id="hry-tlacitko" class="panel tlacitko-hry" type="button" title="Hry – pexeso, kvarteto států, skládačka">
+      <svg aria-hidden="true"><use href="#i-hry"/></svg><span>Hry</span>
+    </button>
+    <button id="otacet" class="panel tlacitko-kulate" type="button" aria-pressed="true" title="Otáčet Zemí" aria-label="Otáčet Zemí">
+      <svg aria-hidden="true"><use href="#i-otacet"/></svg>
+    </button>
+    <button id="kde-jsem" class="panel tlacitko-kulate" type="button" title="Kde jsem?" aria-label="Kde jsem? Ukázat mou polohu">
+      <svg aria-hidden="true"><use href="#i-poloha"/></svg>
+    </button>
+  </div>
 
-  <button id="vrstvy-prepinac" class="panel tlacitko-vrstvy" type="button" aria-expanded="false" aria-controls="vrstvy">
-    <svg aria-hidden="true"><use href="#i-vrstvy"/></svg><span>Vrstvy</span>
-  </button>
-  <aside id="vrstvy" class="panel vrstvy" aria-label="Vrstvy mapy">
-    <div class="vrstvy-hlava">
-      <h2>Vrstvy</h2>
-      <button class="zavrit" type="button" data-zavrit-vrstvy aria-label="Zavřít vrstvy">×</button>
+  <aside id="list" class="panel list" aria-labelledby="list-nadpis" hidden>
+    <div class="list-hlava">
+      <button id="list-zpet" class="list-zpet" type="button" aria-label="Zpět" title="Zpět" hidden>←</button>
+      <h2 id="list-nadpis" tabindex="-1"></h2>
+      <button id="list-zavrit" class="zavrit" type="button" aria-label="Zavřít" title="Zavřít">×</button>
     </div>
-    <section>
-      <h3>Podklad</h3>
-      <div id="podklady" class="podklady" role="radiogroup" aria-label="Podkladová mapa"></div>
-    </section>
-    <div id="skupiny"></div>
-    <section class="vrstvy-vychozi">
-      <button id="vrstvy-vychozi" class="tlacitko-sekundarni" type="button" title="Vypne, co sis zapnul/a, a vrátí satelitní mapu">↺ Výchozí vrstvy</button>
-      <button id="vrstvy-vypnout" class="tlacitko-sekundarni" type="button" title="Vypne úplně všechny vrstvy včetně názvů a hranic – zůstane čistý glóbus">🧹 Vypnout vše</button>
-    </section>
-    <section class="offline">
-      <h3>Bez internetu</h3>
-      <p class="poznamka">Ulož si glóbus do zařízení – politická mapa, kvíz, hry, výpravy, planety a hledání pak půjdou i offline.</p>
-      <button id="offline-ulozit" class="tlacitko-sekundarni" type="button">📥 Uložit do zařízení</button>
-      <p id="offline-info" class="poznamka" hidden></p>
-    </section>
+    <div class="list-obsah">
+      <div id="list-telo" class="list-telo"></div>
+      <div id="vrstvy" class="vrstvy" role="group" aria-label="Vrstvy mapy" hidden>
+        <div class="vrstvy-hlava" hidden>
+          <h2>Vrstvy</h2>
+          <button class="zavrit" type="button" data-zavrit-vrstvy aria-label="Zavřít vrstvy">×</button>
+        </div>
+        <section data-stranka="vzhled">
+          <h3>Podklad</h3>
+          <div id="podklady" class="podklady" role="radiogroup" aria-label="Podkladová mapa"></div>
+        </section>
+        <div id="skupiny"></div>
+        <section class="vrstvy-otaceni" data-stranka="vzhled">
+          <label class="prepinac"><input type="checkbox" id="otaceni-prepinac"><span class="prepinac-ui" aria-hidden="true"></span><span class="vrstva-ikona" aria-hidden="true">🔄</span><span class="prepinac-text">Otáčet Zemí</span></label>
+        </section>
+        <section class="vrstvy-vychozi" data-stranka="vzhled">
+          <button id="vrstvy-vychozi" class="tlacitko-sekundarni" type="button" title="Vypne, co sis zapnul/a, a vrátí satelitní mapu">↺ Výchozí vrstvy</button>
+          <button id="vrstvy-vypnout" class="tlacitko-sekundarni" type="button" title="Vypne úplně všechny vrstvy včetně názvů a hranic – zůstane čistý glóbus">🧹 Vypnout vše</button>
+        </section>
+        <section class="offline" data-stranka="offline">
+          <h3>Bez internetu</h3>
+          <p class="poznamka">Ulož si glóbus do zařízení – politická mapa, kvíz, hry, výpravy, planety a hledání pak půjdou i offline.</p>
+          <button id="offline-ulozit" class="tlacitko-sekundarni" type="button">📥 Uložit do zařízení</button>
+          <p id="offline-info" class="poznamka" hidden></p>
+        </section>
+      </div>
+    </div>
   </aside>
-
   <aside id="info" class="panel info" aria-label="Karta" hidden></aside>
   <div id="ohlas" class="jen-ctecka" aria-live="polite" aria-atomic="true"></div>
   <aside id="kviz" class="panel info kviz" aria-label="Kvíz" tabindex="-1" hidden></aside>
@@ -219,21 +248,17 @@
   <div id="oznameni" class="oznameni" role="status" hidden></div>
 
   <div class="akce">
-    <button id="objevuj-tlacitko" class="panel tlacitko-hlavni tlacitko-objevuj" type="button" title="Objevuj – všechno, co tu jde dělat">
-      <span class="objevuj-raketa" aria-hidden="true">🚀</span><span>Objevuj</span>
-    </button>
-    <button id="kviz-tlacitko" class="panel tlacitko-kviz" type="button" title="Kvíz – slepá mapa">
-      <svg aria-hidden="true"><use href="#i-kviz"/></svg><span>Kvíz</span>
-    </button>
-    <button id="hry-tlacitko" class="panel tlacitko-hry" type="button" title="Hry – pexeso, kvarteto států, skládačka">
-      <svg aria-hidden="true"><use href="#i-hry"/></svg><span>Hry</span>
-    </button>
-    <button id="otacet" class="panel tlacitko-kulate" type="button" aria-pressed="true" title="Otáčet Zemí" aria-label="Otáčet Zemí">
-      <svg aria-hidden="true"><use href="#i-otacet"/></svg>
-    </button>
-    <button id="kde-jsem" class="panel tlacitko-kulate" type="button" title="Kde jsem?" aria-label="Kde jsem? Ukázat mou polohu">
-      <svg aria-hidden="true"><use href="#i-poloha"/></svg>
-    </button>
+    <nav class="dok" aria-label="Nabídka">
+      <button id="objevuj-tlacitko" class="panel dok-tlacitko dok-objevuj" type="button" data-domov="objevuj" aria-controls="list" aria-expanded="false" title="Objevuj – co ukázat na glóbu">
+        <span class="dok-ikona" aria-hidden="true">🚀</span><span class="dok-popisek">Objevuj</span>
+      </button>
+      <button id="hraj-tlacitko" class="panel dok-tlacitko dok-hraj" type="button" data-domov="hraj" aria-controls="list" aria-expanded="false" title="Hraj – kvízy, hry, výpravy a škola">
+        <span class="dok-ikona" aria-hidden="true">🎯</span><span class="dok-popisek">Hraj</span>
+      </button>
+      <button id="moje-tlacitko" class="panel dok-tlacitko dok-moje" type="button" data-domov="moje" aria-controls="list" aria-expanded="false" title="Moje – pas, deník a nastavení">
+        <span class="dok-ikona" aria-hidden="true">🛂</span><span class="dok-popisek">Moje</span>
+      </button>
+    </nav>
     <button id="domu" class="panel tlacitko-kulate" type="button" title="Celá Země" aria-label="Ukázat celou Zemi">
       <svg aria-hidden="true"><use href="#i-zeme"/></svg>
     </button>
@@ -302,10 +327,6 @@
 
   <dialog id="hry" class="dialog dialog-hry" aria-label="Hry">
     <div id="hry-obsah"></div>
-  </dialog>
-
-  <dialog id="objevuj" class="dialog dialog-objevuj" aria-label="Objevuj">
-    <div id="objevuj-obsah"></div>
   </dialog>
 
   <dialog id="napoveda" class="dialog dialog-napoveda" aria-label="Nápověda">

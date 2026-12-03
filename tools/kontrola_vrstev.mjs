@@ -10,7 +10,7 @@ import { nactiVrstvy } from './nacti_vrstvy.mjs';
 
 const KOREN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cti = (soubor) => fs.readFileSync(path.join(KOREN, soubor), 'utf8');
-const { SADY, SADY2, OBJEVUJ } = await nactiVrstvy();
+const { SADY, SADY2, OBJEVUJ, NA_GLOBU } = await nactiVrstvy();
 const VSECHNY = { ...SADY, ...SADY2 };
 
 const chyby = [];
@@ -111,7 +111,8 @@ const blok = (zacatek, konec) => { const i = app.indexOf(zacatek); return i < 0 
 const vrstvy = blok('const VRSTVY = [', '\n];');
 const legendy = blok('const LEGENDY = {', '\n};');
 const ikony = blok('const IKONY_VRSTEV = {', '};');
-const dlazdice = new Set(OBJEVUJ.flatMap((s) => s.polozky.map((p) => p[3])));
+// Vrstva má v nabídce dlaždici, nebo (od dávky 549) přepínač v Objevuj → Na glóbu.
+const dlazdice = new Set([...OBJEVUJ.flatMap((s) => s.polozky.map((p) => p[3])), ...NA_GLOBU.flatMap((g) => g.vrstvy)]);
 for (const sada of Object.keys(VSECHNY)) {
   const chybi = [];
   // Vrstva v seznamu může mít jiné id než sada bodů (jezeraSveta → modul jezera).
@@ -119,7 +120,7 @@ for (const sada of Object.keys(VSECHNY)) {
   if (!new RegExp(`id: '${id}'`).test(vrstvy)) chybi.push('v seznamu vrstev');
   if (!new RegExp(`\\n  ${id}: \\['`).test(legendy)) chybi.push('legenda');
   if (!new RegExp(`\\b${id}: '`).test(ikony)) chybi.push('ikona');
-  if (!dlazdice.has(sada) && !dlazdice.has(id)) chybi.push('dlaždice v Objevuj');
+  if (!dlazdice.has(sada) && !dlazdice.has(id)) chybi.push('dlaždice nebo přepínač Na glóbu');
   if (chybi.length) chyba(`vrstva ${sada}: chybí ${chybi.join(', ')}`);
 }
 

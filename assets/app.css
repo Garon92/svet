@@ -94,12 +94,8 @@ a { color: var(--akcent); }
   display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; font-weight: 600;
 }
 .tlacitko-vrstvy[aria-expanded="true"] { visibility: hidden; }
-.vrstvy {
-  position: fixed; top: var(--okraj); right: var(--okraj); z-index: 6;
-  width: 300px; max-height: calc(100vh - 2 * var(--okraj) - 150px); overflow: auto;
-  padding: 6px 14px 14px; display: none; overscroll-behavior: contain;
-}
-.vrstvy.otevreny { display: block; }
+/* Vrstvy jsou od dávky 549 stránkou Listu (Na glóbu) – žádný vlastní plovoucí panel. */
+.vrstvy { padding: 0; }
 /* Nadpis s křížkem zůstane nahoře i po posunutí dlouhého seznamu vrstev. */
 .vrstvy-hlava {
   display: flex; align-items: center; justify-content: space-between; padding: 8px 0 6px;
@@ -405,7 +401,6 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 
 /* ------------------------------------------------------------------ mobil */
 @media (max-width: 899px) {
-  .vrstvy { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 72vh; border-radius: 18px 18px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 8; }
   .info { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 58vh; border-radius: 18px 18px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 7; }
   body.info-otevrene .akce, body.info-otevrene .stav { display: none; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group:not(:first-of-type) { display: none; }
@@ -416,7 +411,7 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 }
 /* Telefon na šířku (B072): karta a vrstvy vpravo přes celou výšku – dole by zakryly víc než půlku nízké obrazovky. */
 @media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
-  .info, .vrstvy {
+  .info {
     top: calc(var(--okraj) + env(safe-area-inset-top)); bottom: calc(var(--okraj) + env(safe-area-inset-bottom)); left: auto;
     right: calc(var(--okraj) + env(safe-area-inset-right)); width: min(380px, 46vw); max-height: none; border-radius: var(--radius); padding-bottom: 14px;
   }
@@ -2852,3 +2847,167 @@ button.dva-qr { display: block; border: 0; cursor: zoom-in; }
 .vyprava-hlasem { text-align: center; }
 body.predskolak .vyprava-volba { min-height: 200px; padding: 18px; font-size: 1.25em; }
 body.predskolak .vyprava-volba-foto img { height: 140px; }
+/* ---------------------------------------------------------------- hlavní ovládání (dávka 549): hlavička, dok, List */
+/* Hlavička: logo, hledání a 🔈 v jednom řádku – nic dalšího. Na počítači stejně široká jako List pod ní. */
+.hlavicka { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; width: min(400px, calc(100vw - 2 * var(--okraj))); }
+.hlavicka .logo { flex: none; gap: 8px; }
+.hlavicka .logo-ikona { width: 30px; height: 30px; }
+.hlavicka .logo h1 { font-size: calc(18px * var(--pismo)); }
+.hlavicka .logo p { display: none; }
+.hlavicka .hledani { flex: 1; min-width: 0; }
+.hlavicka #hledat { text-overflow: ellipsis; }
+.hlavicka .cteni-tlacitko { flex: none; }
+/* Výsledky hledání přes celou šířku hlavičky (= šířka Listu), ne jen pod úzkým polem. Jedno ✕ na smazání stačí (vlastní). */
+.hlavicka > .vysledky { left: 6px; right: 6px; }
+/* Otevřené výsledky hledání jsou nad Listem (hlavička je jinak pod ním – List začíná až pod hlavičkou). */
+.hlavicka:has(> .vysledky:not([hidden])) { z-index: 9; }
+#hledat::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+/* Dok: tři domovy (stejné barvy jako dřív Objevuj, Kvíz a Hry) a vedle 🌍 Celá Země. */
+.akce { align-items: center; }
+.dok { display: flex; gap: 8px; }
+.dok-tlacitko {
+  display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 18px 0 13px; border-radius: 16px;
+  font-weight: 700; font-size: calc(15px * var(--pismo)); color: #fff; border-color: rgba(255, 255, 255, 0.3);
+}
+.dok-ikona { font-size: calc(20px * var(--pismo)); line-height: 1; }
+.dok-objevuj { background: linear-gradient(180deg, #2aa8f0, #1680c4); }
+.dok-hraj { background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; }
+.dok-moje { background: linear-gradient(180deg, #7fe0a3, #34b36b); color: #052814; }
+.dok-tlacitko:hover { filter: brightness(1.07); }
+/* Otevřený domov: bílý rámeček – je vidět, ke kterému tlačítku List patří. */
+.dok-tlacitko.aktivni { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.92), var(--stin); }
+/* List: vlevo pod hlavičkou až k doku (na telefonu dole nad dokem). Nahoře proužek v barvě domova. */
+.list {
+  position: fixed; left: var(--okraj); top: var(--pod-hlavickou, 76px); z-index: 6;
+  width: min(400px, calc(100vw - 2 * var(--okraj)));
+  max-height: calc(100vh - var(--pod-hlavickou, 76px) - var(--nad-listou, 80px));
+  max-height: calc(100dvh - var(--pod-hlavickou, 76px) - var(--nad-listou, 80px));
+  display: flex; flex-direction: column; padding: 0; overflow: hidden;
+  border-top: 3px solid var(--barva-domova, var(--akcent)); background: var(--panel-plny);
+}
+.list[data-domov="objevuj"] { --barva-domova: #2aa8f0; }
+.list[data-domov="hraj"] { --barva-domova: #f0a92a; }
+.list[data-domov="moje"] { --barva-domova: #34b36b; }
+.list-hlava { display: flex; align-items: center; gap: 8px; padding: 9px 10px 8px 12px; border-bottom: 1px solid var(--cara); flex: none; }
+.list-hlava h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 8px; font-size: calc(18px * var(--pismo)); line-height: 1.2; }
+.list-hlava h2:focus { outline: none; box-shadow: none; }
+.list-hlava .list-hlas { margin-left: 0; width: 34px; height: 34px; flex: none; }
+.list-nadpis-ikona { font-size: 1.15em; line-height: 1; }
+.list-zpet {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
+  background: var(--panel-svetly); color: var(--text); font-size: calc(20px * var(--pismo)); line-height: 1;
+}
+.list-zpet:hover { background: rgba(255, 255, 255, 0.14); }
+.list-obsah { overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 14px; flex: 1; min-height: 0; }
+.list-sekce { margin: 0 0 4px; }
+.list-sekce > h3 { margin: 12px 2px 7px; font-size: calc(12px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-tlumeny); }
+/* Karty skupin: dvě vedle sebe, ikona, název a ukázka, co v nich je. */
+.list-karty { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.list-karta {
+  position: relative; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px; text-align: left;
+  border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text);
+  box-shadow: inset 3px 0 0 var(--barva-skupiny, transparent);
+}
+.list-karta:hover, .list-karta:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
+.list-karta.ma-zapnute { border-color: rgba(95, 212, 138, 0.7); }
+.list-karta-ikona { flex: none; width: 30px; text-align: center; font-size: calc(25px * var(--pismo)); line-height: 1; }
+.list-karta-text { display: grid; gap: 2px; min-width: 0; }
+.list-karta-text strong { font-size: calc(14px * var(--pismo)); line-height: 1.2; }
+.list-karta-text small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-karta-pocet {
+  position: absolute; top: -6px; right: -5px; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 11px;
+  display: grid; place-items: center; background: var(--zelena); color: #052814; font-size: 12px; font-weight: 800;
+}
+/* Dlaždice: řádek s ikonou, názvem a jednořádkovým popisem; ⭐ vpravo. */
+.list-seznam { display: grid; gap: 6px; }
+.list-polozka { position: relative; display: grid; }
+.list-dlazdice {
+  display: flex; align-items: center; gap: 11px; width: 100%; min-height: 56px; padding: 7px 44px 7px 10px; text-align: left;
+  border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text);
+  box-shadow: inset 3px 0 0 var(--barva-skupiny, transparent);
+}
+.list-dlazdice:hover, .list-dlazdice:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
+.list-dlazdice.zapnuto { border-color: var(--zelena); }
+.list-dlazdice.bez-internetu { opacity: 0.55; }
+.list-ikona { flex: none; width: 34px; text-align: center; font-size: calc(26px * var(--pismo)); line-height: 1; }
+.list-text { display: grid; gap: 2px; min-width: 0; }
+.list-text strong { font-size: calc(14.5px * var(--pismo)); line-height: 1.25; }
+.list-text small {
+  font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.list-hvezda {
+  position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+  background: none; font-size: 15px; opacity: 0.32; filter: grayscale(1); cursor: pointer;
+}
+.list-hvezda:hover, .list-hvezda:focus-visible { opacity: 0.85; }
+.list-hvezda[aria-pressed="true"] { opacity: 1; filter: none; background: rgba(255, 207, 90, 0.25); }
+/* Štítky: zapnuté vrstvy (klepnutí vypne) a skoky v dlouhém seznamu kvízů. */
+.list-zapnuto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 9px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
+.list-stitek {
+  min-height: 30px; padding: 4px 11px; border: 1px solid var(--cara); border-radius: 999px; background: var(--panel-svetly); color: var(--text);
+  font-size: calc(12.5px * var(--pismo)); cursor: pointer;
+}
+.list-stitek:hover, .list-stitek:focus-visible { border-color: var(--akcent); }
+.list-vychozi { color: var(--text-tlumeny); }
+.list-skoky { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.list-predskolak { text-align: center; margin: 14px 0 4px; }
+body.predskolak .list-dlazdice { min-height: 76px; }
+body.predskolak .list-ikona { font-size: 38px; width: 44px; }
+body.predskolak .list-text small { display: none; }
+body.p-velkaTlacitka .list-dlazdice, body.p-velkaTlacitka .list-karta { min-height: 68px; }
+/* Na glóbu: přepínače z panelu vrstev. Nadpis skupiny je v hlavičce Listu; hledání ve vrstvách nahradilo hledání nahoře. */
+.list .vrstvy-hledani, .list .vrstvy-nic { display: none; }
+.list #skupiny > section > h3:not(.vrstvy-podnadpis) { display: none; }
+.list #skupiny > section { margin: 4px 0 0; }
+.list .vrstvy > section > h3 { margin: 10px 2px 6px; }
+.list .prepinac { min-height: 42px; }
+.list .vrstvy-podnadpis { margin: 14px 2px 6px; }
+.list .offline > h3 { display: none; } /* „Bez internetu“ je už v hlavičce Listu */
+/* Pod Listem se karta, kvíz ani výprava neprosvítají (List je navrchu, po zavření jsou zase vidět). */
+body.list-otevreny :is(#kviz, #vyprava, #skola, #hry-panel, #souboj) { visibility: hidden; }
+/* Měřítko vlevo dole je pod Listem – vykukoval by z něj jen kousek. */
+body.list-otevreny .maplibregl-ctrl-bottom-left { visibility: hidden; }
+@media (min-width: 900px) {
+  body.list-otevreny .legenda-mapy { left: calc(var(--okraj) + min(400px, calc(100vw - 2 * var(--okraj))) + 12px); }
+}
+/* Telefon a úzké okno: hlavička přes celou šířku (jen ikona glóbu), dok přes celou šířku, List nad dokem. */
+@media (max-width: 899px) {
+  .hlavicka { width: calc(100vw - 2 * var(--okraj)); }
+  .akce { right: var(--okraj); }
+  .dok { flex: 1; }
+  .dok-tlacitko { flex: 1; justify-content: center; padding: 0 10px; }
+  .list {
+    top: auto; bottom: var(--nad-listou, 80px); left: var(--okraj); right: var(--okraj); width: auto; z-index: 7;
+    max-height: calc(100vh - var(--pod-hlavickou, 76px) - var(--nad-listou, 80px));
+    max-height: calc(100dvh - var(--pod-hlavickou, 76px) - var(--nad-listou, 80px));
+    border-radius: 18px;
+  }
+  body.list-otevreny .legenda-mapy, body.list-otevreny .souradnice { display: none; }
+  /* Dok je přes celou šířku – ovládání mapy (celá obrazovka, přiblížení) je nad ním, ne přes 🌍. */
+  .maplibregl-ctrl-bottom-right { bottom: calc(var(--nad-listou, 80px) - 8px); }
+  body.list-otevreny .maplibregl-ctrl-bottom-right { visibility: hidden; }
+  /* Hláška (vypnuto, zapnuto…) by byla za Listem dole – při otevřeném Listu je nad ním, těsně nad jeho spodním okrajem. */
+  body.list-otevreny .stav { bottom: calc(var(--nad-listou, 80px) + 10px); z-index: 8; }
+}
+@media (max-width: 599px) {
+  .hlavicka .logo h1 { display: none; }
+  .hlavicka .logo-ikona { width: 28px; height: 28px; }
+  .dok-tlacitko { flex-direction: column; justify-content: center; gap: 3px; height: 56px; padding: 4px 6px 3px; font-size: calc(12.5px * var(--pismo)); }
+  .dok-ikona { font-size: calc(21px * var(--pismo)); }
+}
+/* Telefon na šířku: List vlevo přes celou výšku (dole by zakryl skoro celou nízkou obrazovku). */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .list { top: var(--pod-hlavickou, 76px); bottom: var(--nad-listou, 80px); right: auto; width: min(380px, 50vw); }
+}
+/* Dotykové cíle (A086): na dotykové obrazovce aspoň 40 px – trefí je i malý prst. */
+@media (pointer: coarse) {
+  .list-zpet { width: 42px; height: 42px; }
+  .list-hlava .list-hlas { width: 40px; height: 40px; }
+  .list-hvezda { width: 40px; height: 40px; right: 4px; }
+  .list-dlazdice { padding-right: 48px; }
+  .list-stitek { min-height: 40px; }
+}
+@media (forced-colors: active) {
+  .dok-tlacitko.aktivni, .list-dlazdice:focus-visible, .list-karta:focus-visible { outline: 3px solid Highlight; }
+}

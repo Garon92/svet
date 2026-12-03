@@ -8,6 +8,14 @@ export const SLOVNIK = {
   // Horní lišta a tlačítka
   'Glóbus': 'Globe', 'Atlas světa česky': 'World atlas', 'Výpravy': 'Trips', 'Škola': 'School', 'Cesta': 'Journey', 'Pas': 'Passport', 'Měřit': 'Measure',
   'Tisk': 'Print', 'Objevuj': 'Explore', 'Kvíz': 'Quiz', 'Hry': 'Games', 'Vrstvy': 'Layers', 'Otázka dne': 'Question of the day',
+  // Nabídka (dávka 549): dok, domovy a skupiny
+  'Hraj': 'Play', 'Moje': 'Mine', 'Na glóbu': 'On the globe', '🗺️ Na glóbu': '🗺️ On the globe', '🔭 Poznávej': '🔭 Learn', 'Vzhled mapy': 'Map style',
+  'Vesmír': 'Space', 'Minulost a čas': 'Past and time', 'Svět a lidé': 'World and people', 'Příroda a počasí': 'Nature and weather', 'Nástroje': 'Tools',
+  'Tisk a stažení': 'Print and download', 'Dnes': 'Today', 'Kvízy': 'Quizzes', 'Spolu': 'Together', 'Pas a sbírky': 'Passport and collections',
+  'Můj deník': 'My diary', 'Můj plán': 'My plan', 'Nastavení a pomoc': 'Settings and help', 'Živě': 'Live', 'Příroda': 'Nature',
+  'Zvířata a rostliny': 'Animals and plants', 'Lidé a stavby': 'People and buildings', 'Barvy na mapě': 'Colours on the map',
+  'Fotky z okolí': 'Photos nearby', 'Moje na mapě': 'Mine on the map', 'Bez internetu': 'Offline', '⭐ Moje oblíbené': '⭐ My favourites',
+  '🕘 Naposledy': '🕘 Recently', '🆕 Nové': '🆕 New', '👋 Začni třeba tady': '👋 Start here', 'Kvíz na mapě': 'Map quiz', 'Pexeso': 'Memory game',
   'Hledat stát, město, řeku…': 'Search a country, city, river…', 'Zavřít': 'Close', 'Zpět': 'Back', '← Zpět': '← Back', '🌍 Zpět': '🌍 Back',
   'Další': 'Next', 'Další otázka →': 'Next question →', 'Ukázat výsledek': 'Show result', 'Hrát znovu': 'Play again', '↺ Hrát znovu': '↺ Play again', 'Začít kvíz': 'Start quiz',
   'Změnit nastavení': 'Change settings', 'Nevím – ukaž mi to': "I don't know – show me", 'Přeskočit': 'Skip', 'Hotovo': 'Done', '✓ Hotovo': '✓ Done',
@@ -43,7 +51,7 @@ export const SLOVNIK = {
   'Kvíz · slepá mapa': 'Quiz · blank map', 'Co si procvičíme?': 'What shall we practise?', 'Svět': 'World', 'Česko': 'Czechia', 'Jak': 'How',
   'Oblast': 'Region', 'Obtížnost': 'Difficulty', 'Otázky': 'Questions', 'Kolik vás hraje?': 'How many players?', 'Jen já': 'Just me',
   'Najdi na mapě': 'Find on the map', 'Poznej': 'Recognise', 'Kde to je?': 'Where is it?', 'Státy': 'Countries', 'Hlavní města ': 'Capital cities',
-  'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
+  'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Názvy moří a oceánů': 'Names of seas and oceans', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
   'Paráda!': 'Great!', 'Přesně tak!': 'Exactly!', 'Skvělé!': 'Brilliant!', 'Bezva!': 'Cool!',
   // Vrstvy a nastavení
   'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Co je nového': "What's new",

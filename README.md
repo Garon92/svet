@@ -6,9 +6,17 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 
 ## Co umí
 
-- **🚀 Objevuj** – rozcestník se vším, co glóbus umí, ve stejných skupinách jako nápověda (cestuj a poznávej, cestuj časem,
-  vesmír, živá Země a příroda, uč se a hraj, moje). Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek)
-  a na konci výpravy, lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
+- **Jednoduché ovládání:** nahoře je jen **hledání** (stát, město, řeka, hora, ale i vrstva nebo hra – 🎤 jde i hlasem)
+  a **🔈 Čti mi nahlas**, dole **dok se třemi domovy 🚀 Objevuj · 🎯 Hraj · 🛂 Moje**. Domov se otevře v jednom panelu
+  (**List** – na počítači vlevo, na telefonu dole nad dokem), který má všude stejnou hlavičku **← · název · 🔊 · ✕**:
+  karty skupin a v nich dlaždice (Objevuj: Vesmír, Minulost a čas, Svět a lidé, Příroda a počasí, Nástroje, Tisk
+  a stažení; Hraj: Dnes, Kvízy, Hry, Spolu, Výpravy, Škola; Moje: Pas a sbírky, Můj deník, Můj plán, Nastavení a pomoc).
+  V Objevuj je i **🗺️ Na glóbu** – přepínače vrstev po skupinách (Živě, Příroda, Zvířata a rostliny, Lidé a stavby,
+  Česko, Barvy na mapě, Fotky z okolí, Moje na mapě, Vzhled mapy) se štítky zapnutých vrstev (klepnutím se vrstva
+  vypne). Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
+  a otevřená karta místa ho zavře taky. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
+  👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
+  lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
   tlačítkem **„▾ Schovat“** (nebo klepnutím na nadpis) zmenšit na jeden řádek a šipkami ◀ ▶ dál listovat obdobími či planetami.
 - **3D glóbus** se satelitními snímky, který jde otáčet, přibližovat a naklánět (nebo přepnout na plochou mapu).
@@ -24,9 +32,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   ostrovů, poloostrovů, mysů a vodopádů. Zbytky anglických názvů z Wikidat se převádějí na české („Cree Lake“ → „jezero Cree“).
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
   pohoří s nejvyššími vrcholy, nížiny a pánve, 4 národní parky a 27 CHKO – vše s kartou a článkem z Wikipedie.
-- **⭐ Oblíbené v Objevuj**: hvězdička v rohu dlaždice ji dá nahoru do „Moje oblíbené“ (nejvýš 12).
-- **🇨🇿 Česko v Objevuj** má vlastní skupinu: výpravy (po krajích, UNESCO, Karel IV., rekordy, vynálezci, hranice), vrstvy
-  (Slavní Češi, Úmoří, jeskyně a rozhledny, města) a všechny rychlé kvízy o Česku.
+- **⭐ Oblíbené**: hvězdička v rohu dlaždice ji dá nahoru do „⭐ Moje oblíbené“ v jejím domově (nejvýš 12).
+- **🇨🇿 Česko** má své místo v každém domově: přepínače v 🚀 Objevuj → Na glóbu → Česko (kraje, hrady, Slavní Češi,
+  Úmoří, jeskyně a rozhledny, města…), výpravy v 🎯 Hraj → Výpravy (po krajích, UNESCO, Karel IV., rekordy, vynálezci,
+  hranice) a všechny rychlé kvízy o Česku v 🎯 Hraj → Kvízy → Česko.
 - **🏞️ Kraje Česka**: karta kraje ukáže **nejvyšší horu kraje** (koruna Česka – Sněžka, Praděd, Plechý, Klínovec…)
   a **co v kraji najdeš** – pohoří, řeky, přehrady a rybníky, národní parky a CHKO (spočítá se z dat glóbu podle toho,
   kudy vedou a kde leží; klepnutím glóbus doletí a ukáže kartu). V Rychlých kvízech **Kraj podle tvaru**,
@@ -81,7 +90,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   na opakování po dnech (Leitnerovy krabičky), 🗣️ **jazykové rodiny** na mapě, 🧒 **Den dětí ve světě**, 💡 **Věděl jsi, že…?**
   (a jedna zajímavost denně při spuštění), 🧳 **deník cestovatele k vyplnění** na tisk, 📝 **referát o státě** z karty státu (vlajka a údaje + místo na poznámky), 🖍️ **slepá mapa krajů k vybarvení** na tisk (A4 na šířku s co největší mapou) a v kartě státu **jak se hlavní město
   řekne místním jazykem** (i nahlas).
-- **Minihry** (Objevuj → Uč se a hraj): ⬆️ **Výš nebo níž?** (státy i velká města, série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
+- **Minihry** (🎯 Hraj → Hry): ⬆️ **Výš nebo níž?** (státy i velká města, série správných odpovědí, rekord), 🧭 **Co je dál na sever?**,
   🎈 **hádej stát s balónky**, ⚽ **slovní fotbal** proti počítači, 🎈 **balónky s vlajkami** (klepni na správnou vlajku, než uletí), 👥 **kolik lidí tam žije?** (odhad posuvníkem, Česko pro srovnání), 🔤 **osmisměrka** (témata: státy světadílů, hlavní města, řeky, hory a města Česka; velikost 8×8 až 12×12 podle věku; 🖨️ tisk na A4 i s řešením), 📏 **seřaď státy podle velikosti**
   a 📐 **odhadni vzdálenost** z Prahy. Kvízy **🔊 zvuky zvířat** a **📸 hlavní města podle fotky**, v režimu Poznej
   **15 sekund na otázku** a **klávesy 1–4**; **🌍 stát dne** a pexeso **obrys státu + název**.
@@ -109,7 +118,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   s obratníky a polárními kruhy.
 - **Den a noc – stroj času:** posuvníky dne v roce a hodin ukážou den a noc v jakémkoli ročním období, polární den a noc
   a místo, kde je Slunce v poledne přímo nad hlavou. Vysvětlí, proč se střídají roční období.
-- **📻 Rádia světa** (vrstva, nebo Objevuj → Živá Země): internetová rádia z celého světa jako zelené tečky na glóbu (větší
+- **📻 Rádia světa** (🚀 Objevuj → Na glóbu → Živě): internetová rádia z celého světa jako zelené tečky na glóbu (větší
   tečka = víc stanic). Klepnutím na tečku se otevře seznam rádií toho místa a ▶ pustí živé vysílání. Přehrávač dole hraje dál,
   i když se glóbus otočí jinam: předchozí a další rádio, 🎲 **náhodné rádio ze světa** (glóbus k němu přiletí), ovládání i ze
   zamčené obrazovky iPadu; místo, odkud hraje, má žlutý kroužek a karta nabídne rádia v okolí. 🤍 u rádia (i v přehrávači)
@@ -141,7 +150,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   posune nad kartu). Prázdné pole nabídne **🎲 náhodný stát** a **naposledy hledaná** místa, najdou se i výpravy a lekce
   a shoda je zvýrazněná. Kde to zařízení umí, jde hledat i **🎤 hlasem** – z více možných přepisů se vezme ten, pro který
   se něco najde.
-- **Kvíz „slepá mapa“** (tlačítko Kvíz), 10 otázek v kole:
+- **Kvíz „slepá mapa“** (🎯 Hraj → Kvízy → Kvíz na mapě), 10 otázek v kole:
   - témata **státy, hlavní města, vlajky, řeky, pohoří, moře a oceány, přírodní krajiny** a pro **Česko kraje,
     krajská města, řeky a hory**,
   - *Najdi na mapě* (ukáže se název, klikneš na mapu, 3 pokusy) nebo *Poznej* (místo svítí, vybereš ze 4 názvů),
@@ -166,7 +175,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - v režimu Poznej jde **odpovědět hlasem** (🎤 „Francie!“ – řeč převádí na text prohlížeč) a v kole **Procvič chyby**
     se špatně zodpovězená otázka vrátí ještě v tomtéž kole; chyba zmizí, až se otázka povede tolikrát, kolikrát se pokazila,
   - **🎂 věk hráče** (v Nastavení: 5–7, 8–10, 11+ let) – mladší děti dostanou jen známé státy a méně možností.
-- **Hry** (zelené tlačítko dole):
+- **Hry** (🎯 Hraj → Hry):
   - **Pexeso** – vlajka a stát, stát a hlavní město, vlajka a hlavní město, česky a anglicky, nebo jídlo a stát; sám, nebo ve dvou,
   - **⚔️ Souboj o mapu** – hra o území přímo na glóbu: kraje Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie
     nebo celý svět, proti počítači (začátečník, lehký, střední, chytrý) nebo 2–4 hráči na jednom zařízení (i kombinace). Každý začíná
@@ -215,15 +224,15 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (🔁 vedle přepínače přečte znovu, co zaznělo naposledy; čas čte jako „15 hodin 30 minut“),
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
-  u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a u skupin
-  v Objevuj. Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
+  u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a v hlavičce
+  nabídky (přečte celou stránku: dlaždice s popisem, u Na glóbu i co je zapnuté). Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení (předškolákům se čte pomaleji). Glóbus sám vybere
   **nejkvalitnější český hlas** zařízení („Vylepšený“ / „Prémiový“ hlas na iPadu, „Natural“ v Edge – v Nastavení označený ✨)
   a když zařízení česky číst neumí, Nastavení ukáže **návod, kde hlas přidat** (iPad, Mac, Android, Windows).
   Zvuky efektů se při čtení ztiší. Po hledání hlasem glóbus řekne, co našel.
   **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
   a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
-- **Čtení a ovládání pro malé i začínající čtenáře** (v Nastavení): **🧸 režim pro předškoláky** (v kvízu jen dvě možnosti, velká tlačítka a ikony,
+- **Čtení a ovládání pro malé i začínající čtenáře** (🛂 Moje → Nastavení a pomoc): **🧸 režim pro předškoláky** (v kvízu jen dvě možnosti, velká tlačítka a ikony,
   karty bez dlouhého textu, všechno se čte samo, lehčí otázky), **🔤 VELKÁ TISKACÍ PÍSMENA** (i názvy na glóbu), **výběr hlasu**
   (když jich zařízení má víc) a **zvýraznění právě čteného slova**, **💬 titulky ke zvukům** (hymna, zvíře, rádio, nástroj)
   a **🇬🇧 anglický režim** – ovládání v angličtině na procvičení slovíček (delší texty zůstanou česky).
@@ -249,7 +258,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   *Obyvatelé Česka* a *Jak vznikají hory a sopky*; výpravy *Po stopách Karla IV.*, *Za českými rekordy* a *Za českými
   vynálezci*; Škola nabídne **zopakovat chyby z lekcí**, **kartičky vlajek**, pracovní list **Hlavní města Evropy**
   a 12 nových pojmů ve slovníčku (gejzír, kaňon, oáza, monzun, meandr…).
-- **⚡ Rychlé kvízy a hry** (Objevuj): měny, nejvyšší hory, kolik je tam hodin, jízda vlevo/vpravo, pravda/lež,
+- **⚡ Rychlé kvízy a hry** (🎯 Hraj → Kvízy): měny, nejvyšší hory, kolik je tam hodin, jízda vlevo/vpravo, pravda/lež,
   světadíly pro malé, počet sousedů, víc lidí než Česko, u moře, nebo bez moře; zeměpisné **Město, jméno, zvíře**, **bingo vlajek** (i 🖨️ 6 karet a list vyvolávače k tisku pro třídu), **cesta po
   sousedech** (porovná s nejkratší cestou), **denní výzva** (tři úkoly podle dnešní aktivity) a **rodinná tabulka** profilů.
   Karta místa z tematické vrstvy nabídne **🎯 Kvíz z této vrstvy** a po odpovědi jde místo **🌍 ukázat na mapě** (zapne se
@@ -258,7 +267,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   od Česka (po souši), počet sousedů, kde se dnes slaví, roční období a délka dne právě teď, kolik je tam hodin, víc
   časových pásem, moje chyby v kvízech a podnebí: teplota v lednu a v červenci a srážky za rok (podle hlavního města,
   průměry 2001–2025 z NASA POWER). Se zapnutou tematickou mapou ukáže karta státu, do které barvy stát patří.
-- **🎉 Pro radost** (Objevuj): 🧩 hádanka dne (i hádanky z minulého týdne), 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
+- **🎉 Pro radost** (🎯 Hraj → Dnes): 🧩 hádanka dne (i hádanky z minulého týdne), 🐾 zvíře dne, 📷 fotka dne (Wikimedia Commons), 🛰️ satelitní snímek dne,
   💰 tajný poklad týdne (teplo/zima, 12 pokusů), 🦜 papoušek Kuba s tipy, 🏳️ album vlajek za objevené státy, 🏡 počasí doma
   (podle deníku) a 🧳 cestovatel na glóbu (postavička přeletí do každého otevřeného státu; za 10, 25, 50, 75, 100 a 150 objevených států
   se odemknou další postavičky). Při načítání glóbu zajímavost,
@@ -267,7 +276,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   se stahují souběžně (`<link rel="modulepreload">` doplňuje `tools/verze.py`) a spojení na satelitní dlaždice se otevře předem,
   rejstřík hledání se připraví, když glóbus nic nedělá, v úsporném režimu je menší mezipaměť dlaždic, **rozehrané pexeso**
   jde dohrát, po výpadku grafiky (WebGL) se glóbus obnoví sám a řekne to, tlačítko **✨ Nová verze** zůstane v liště
-  a přívětivější zpráva, když zařízení 3D neumí. Testy hlídají rozpočet stahování při startu a že každá dlaždice v Objevuj
+  a přívětivější zpráva, když zařízení 3D neumí. Testy hlídají rozpočet stahování při startu a že každá dlaždice v nabídce
   má svou akci.
 - **Pro rodiče 2:** 🎯 cíle na týden (státy, otázky, lekce, minuty), 🎁 odměna za odznaky (ukáže se i v pasu), 💡 co dál
   procvičit podle chyb a nejoblíbenější činnosti, ✍️ vlastní otázky do kvízu (i odkazem `?otazky=`), 🖨️ test k tisku s klíčem,
@@ -288,21 +297,21 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.
   Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
-- **Nápověda „Co tu můžu dělat?“** (otazník nahoře) s tlačítky „Vyzkoušet“ a **novinkami** (tlačítko „🆕 Co je nového“ –
-  samy se neotvírají). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
+- **Nápověda „Co tu můžu dělat?“** (🛂 Moje → Nastavení a pomoc → Jak na to, nebo klávesa `?`) s tlačítky „Vyzkoušet“
+  a **novinkami** (dlaždice „🆕 Co je nového“ – samy se neotvírají). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
   **výrazné panely** (bez průhlednosti) a návrat mapy a vrstev na začátek. Na počítači fungují **klávesové zkratky** `/` (hledání),
   `?` (nápověda), `Esc` (zavře, co je navrchu), `1`–`4` (odpovědi v kvízu, otázce dne a škole), šipky a mezerník ve výpravě.
   Odpovědi mají ✓ a ✗ i pro barvoslepé a při „omezeném pohybu“ v zařízení se vypnou animace.
 - **Pohodlné ovládání na tabletu:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
-  Panel Vrstvy se sám neotevře, každá vrstva má **ikonku** (rychleji se hledá očima) a nadpis s křížkem
-  zůstává nahoře i v posunutém panelu. Tlačítka dole mají na iPadu i popisky a výsledky hledání vlajky a ikonky.
+  Nic se samo neotevře, každý přepínač Na glóbu má **ikonku** (rychleji se hledá očima) a hlavička Listu ← · název · ✕
+  zůstává nahoře i v posunutém Listu. Tlačítka v doku mají ikonu i popisek a výsledky hledání vlajky a ikonky.
   Na iPadu na výšku a na telefonu jde kartu stáhnout prstem dolů, ťuknuté místo se posune nad kartu, tlačítka × a Zpět
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
   Oznámení jdou za sebou (nepřepíšou se), místní čas běží i po „← Zpět“ a po návratu do aplikace další den se
   ukáže nová otázka dne. Když vyjde nová verze webu, nabídne se „klepni a načte se“.
-- **Škola** (tlačítko Škola): 23 krátkých lekcí podle učiva prvouky (1.–3. třída: *Náš domov Česko*, *Světové strany a mapa*,
+- **Škola** (🎯 Hraj → Škola): 23 krátkých lekcí podle učiva prvouky (1.–3. třída: *Náš domov Česko*, *Světové strany a mapa*,
   *Den, noc a roční období*, *Voda na Zemi*), vlastivědy (4.–5. třída) a zeměpisu (6.–7. třída) – výběr podle třídy nahoře; po lekci jde
   vytisknout **pracovní list** (co jsme se naučili, otázky k zaškrtnutí a místo na kreslení) – světadíly
   a oceány, Česko a sousedé, kraje, řeky a hory Česka, Evropa, Afrika, Asie, Amerika, Austrálie a Oceánie, oceány a moře,
@@ -310,7 +319,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   (glóbus se sám promění v planety)…
   Každá lekce je pár zastávek s výkladem a ukázkou na glóbu,
   na konci otázky a až tři hvězdy.
-- **Výpravy s průvodcem** (tlačítko Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
+- **Výpravy s průvodcem** (🎯 Hraj → Výpravy): *Cesta kolem světa*, *Po Vltavě až do moře*, *Sedm divů světa*,
   *Safari v Africe*, *Amazonským pralesem*, *Výprava do Antarktidy* (i česká stanice Mendel), *Hedvábná stezka*, *Cesta po Japonsku*,
   *Za zvířaty světa*, *Na sever a na jih*, *Česko za jeden den*, *Hrady a zámky Česka*, *Sopky a zemětřesení* a *Největší řeky
   světa* (se živými zemětřeseními u Ohnivého kruhu), **Cesta časem po Česku** (od Římanů a Velké Moravy po rok 1993 na mapách
@@ -325,7 +334,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Pod otázkou je přehled **svátků ve světě** – co se kde slaví dnes a co přijde brzy (Mikuláš, Chanuka, Díválí,
   čínský Nový rok, Den díkůvzdání…), **kalendář svátků na celý rok** a v den svátku přivítá web oznámením „Dnes se slaví…“.
 - **Jídla světa:** vrstva s typickým jídlem 93 států (pizza, suši, svíčková, pavlova, momo, maté…) – karta s fotkou a popisem z Wikipedie.
-- **Mapy minulosti** (Objevuj → Cestuj časem): 12 období od Římské říše po rozdělení Československa,
+- **Mapy minulosti** (🚀 Objevuj → Minulost a čas): 12 období od Římské říše po rozdělení Československa,
   státy a říše s českými názvy a ke každému období krátké povídání o světě i o nás. Přes mapu jdou zapnout **dnešní hranice**
   a karta státu z minulosti řekne, které **dnešní státy** na jeho území leží (klepnutím zpátky do dneška).
 - **🚀 Do vesmíru – jedna cesta od Země ke galaxiím:** oddalování = dál od Země, přibližování = blíž k tomu, na co ukazuje
@@ -351,7 +360,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   povrchu se nepřistává. Glóbus Saturnu má přes MapLibre kreslené **prstence** (sklon podle toho, odkud se díváš;
   zadní polovinu zakryje planeta – `assets/prstence.js`). U hvězd s planetami (Proxima, TRAPPIST-1, 51 Pegasi…) obíhá
   na mapě hvězd planetka.
-- **Vesmírné nástroje** (řádek v panelu vesmíru, v Objevuj i v hledání): **🌙 Dnes večer na obloze** – kdy se setmí,
+- **Vesmírné nástroje** (řádek v panelu vesmíru, v 🚀 Objevuj → Vesmír i v hledání): **🌙 Dnes večer na obloze** – kdy se setmí,
   které planety a kde uvidíš (večer i ráno), Měsíc a jeho fáze na 30 dní dopředu, nejbližší čtvrti, přelety ISS
   na 3 dny (kdy, odkud kam, jak vysoko – jen ty, které jsou vidět) a zatmění Slunce a Měsíce, která odsud uvidíš;
   počítá se v zařízení z místa „Kde jsem?“, jinak z Prahy (`assets/nebe.js`, astronomy-engine a satellite.js,
@@ -359,7 +368,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **📏 Jak velké to je?** (Země, planety, Slunce a obří hvězdy vedle sebe), **🚀 Jak dlouho bychom letěli?**
   (pěšky, autem, letadlem, raketou a světlem), **🧑‍🚀 Lidé ve vesmíru** (časová osa od Sputniku po Webbův dalekohled,
   s Vladimírem Remkem) a **🎯 Vesmírný kvíz** (`assets/vesmir-nastroje.js`).
-- **🔭 Dalekohled – noční obloha** (tlačítko u hvězd a galaxií, v Objevuj i v hledání): opravdové snímky oblohy z dalekohledů
+- **🔭 Dalekohled – noční obloha** (tlačítko u hvězd a galaxií, v 🚀 Objevuj → Vesmír i v hledání): opravdové snímky oblohy z dalekohledů
   (Aladin Lite z CDS Strasbourg – barevná Mléčná dráha A. Mellingera, po přiblížení přehled DSS2), čáry a české názvy
   88 souhvězdí, 26 známých hvězd a 27 galaxií, mlhovin a hvězdokup s povídáním pro děti. Díváme se ze Země ven jako
   na planetáriu („rybí oko“, nejvýš 130° najednou – celá obloha jako koule děti mátla), hlavička říká, ke kterému souhvězdí
@@ -392,7 +401,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   aby byly vidět a šly trefit prstem; u městských států ukáže klepnutí kartu státu, ne hlavního města.
 - **Zeměpisná síť se stupni** a souřadnice místa pod kurzorem nebo prstem.
 - **Zvuky světa:** v kartě státu pozdrav v jeho jazyce (přečte ho hlas zařízení, když ho umí), u zvířat jejich hlas.
-- **Cestovatelský pas** (tlačítko Pas): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 45 odznaků (Znalec Evropy, Průzkumník,
+- **Cestovatelský pas** (🛂 Moje → Pas a sbírky): razítka za objevené státy a kraje, **razítka z vesmíru a z minulosti** a 45 odznaků (Znalec Evropy, Průzkumník,
   Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář, Rytíř, Vulkanolog, Kosmonaut,
   Astronaut, Cestovatel časem, Historik, Hvězdář, Vojevůdce…);
   získané a nejbližší jsou nahoře a u nezískaných je vidět postup („3 / 10“). **Objevené státy jdou obarvit na glóbu**,
@@ -422,27 +431,28 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Bez internetu je u názvu 📴 a když se satelitní nebo jiná podkladová mapa nenačítá, glóbus sám přepne na politickou.
   U uloženého glóbu je vidět, kolik místa zabírá, a prohlížeč dostane žádost o trvalé úložiště. Kvízová témata, která
   potřebují internet (fotky, hymny, satelit), jsou bez něj označená 📶.
-- **Objevuj** má nahoře hledání v dlaždicích (bez diakritiky – „sopky“, „mars“) a řádek 🕘 Naposledy; zapnutá vrstva se
-  druhým klepnutím na svou dlaždici vypne. Hledací pole na mapě má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku. Hledání mají i **Vrstvy**
-  („sopky“, „vítr“; u nadpisu skupiny je vidět, kolik je v ní zapnuto) a **nápověda** („rádio“, „tisk“, „PIN“), která má nahoře i obsah. Ve Vrstvách vedle
-  *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
+- **Hledání nahoře** najde i dlaždice a vrstvy (bez diakritiky – „sopky“, „mars“, „vítr“) a v podtitulku ukáže, kde
+  v nabídce jsou (🚀 Objevuj → Na glóbu → Příroda); spuštěné je pak v 🕘 Naposledy a zapnutý režim se druhým klepnutím
+  na svou dlaždici vypne. Hledací pole má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku.
+  Na kartě skupiny Na glóbu je vidět, kolik je v ní zapnuto, a **nápověda** má vlastní hledání („rádio“, „tisk“, „PIN“)
+  a nahoře obsah. Ve Vzhledu mapy vedle *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Zpět v prohlížeči** (na iPadu přejetí od levého okraje, na Androidu tlačítko) zavře, co je navrchu – kartu, okno,
   kvíz nebo vesmír – místo aby glóbus zmizel; když nic otevřené není, upozorní a až další Zpět glóbus opustí.
-- **🧩 Tektonické desky** (vrstva, Objevuj → Živá Země): hranice desek podle PB2002 (P. Bird 2003, data
+- **🧩 Tektonické desky** (🚀 Objevuj → Na glóbu → Příroda): hranice desek podle PB2002 (P. Bird 2003, data
   fraxen/tectonicplates), červeně podsouvání (sopky a zemětřesení),
   české názvy 15 hlavních desek; klepnutí vysvětlí, jak desky fungují. Data `tools/build_desky.py` → `data/desky.json`
   (načte se až se zapnutím vrstvy).
-- **💧 Vodopády** (vrstva, Objevuj → Živá Země): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
+- **💧 Vodopády** (🚀 Objevuj → Na glóbu → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
   po Pančavský vodopád (148 m, nejvyšší v Česku); karta ukáže výšku porovnanou s Petřínskou rozhlednou, kde vodopád je,
   zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0).
-- **🏅 Olympijské hry** (vrstva, Objevuj → Cestuj a poznávej): 45 měst, kde byly (nebo budou) letní a zimní hry –
+- **🏅 Olympijské hry** (🚀 Objevuj → Na glóbu → Lidé a stavby): 45 měst, kde byly (nebo budou) letní a zimní hry –
   oranžově letní, modře zimní, fialově obojí; karta s roky her, zajímavostí a českými úspěchy (Zátopek, Čáslavská, Nagano,
   Sáblíková, Ledecká). Data `tools/build_olympiady.py` → `data/olympiady.json` (seznam ruční, polohy z Wikidat, CC0).
-- **🦁 ZOO v Česku** (vrstva, Objevuj → Česko): 19 zoologických zahrad se zajímavostí, odkazem na web zoo a na výlet (Mapy.cz).
+- **🦁 ZOO v Česku** (🚀 Objevuj → Na glóbu → Česko): 19 zoologických zahrad se zajímavostí, odkazem na web zoo a na výlet (Mapy.cz).
   Data `tools/build_zoo.py` → `data/zoo.json` (seznam ruční, polohy a weby z Wikidat, CC0).
-- **🧊 Polární stanice** (vrstva, Objevuj → Živá Země): 9 stanic v Antarktidě včetně české Mendelovy stanice – čí jsou
+- **🧊 Polární stanice** (🚀 Objevuj → Na glóbu → Lidé a stavby): 9 stanic v Antarktidě včetně české Mendelovy stanice – čí jsou
   a co je na nich zajímavé. Data `tools/build_stanice.py` → `data/stanice.json` (seznam ruční, polohy z Wikidat, CC0).
-- **⭐ Slavní Češi** (vrstva, Objevuj → Cestuj a poznávej): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
+- **⭐ Slavní Češi** (🚀 Objevuj → Na glóbu → Česko): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
   ukáže karta seznam) – čím jsou slavní, roky a článek z Wikipedie. Data `tools/build_osobnosti.py` → `data/osobnosti.json`
   (seznam a popisy ruční, roky a místa narození z Wikidat, CC0).
 - **Karta státu** ukazuje i to, na které straně silnice jezdí auta (`data/jizda.json`), a má **🎲 Jiný náhodný stát**.
@@ -451,11 +461,11 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Odkaz na lekci:** `?lekce=symboly` (id lekce ze `assets/skola.js`) spustí lekci rovnou; na konci lekce je
   *🔗 Poslat lekci kamarádovi*.
 - **Odkaz na hru:** `?akce=kviz`, `?akce=souboj`, `?akce=den`… otevře rovnou kvíz, Souboj nebo otázku dne (klíče jako
-  dlaždice v Objevuj; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
+  dlaždice v nabídce; skrytá témata se neotevřou). Stejné odkazy používají zkratky nainstalované aplikace (manifest).
 - **Kvíz** střídá ve světových tématech světadíly (nejvýš dvě otázky ze stejného za sebou) a má volbu *Kolik otázek*: 5 (rychlovka), 10 (normálně), 20 (dlouhý kvíz) nebo **∞ do první chyby** (rekord se
   počítá zvlášť – kolik správně v řadě); v Rychlých prstech se hraje na minutu. Po kvízu svítí na glóbu místa z kvízu
   zeleně (povedlo se) a červeně (ještě se podívat).
-- **🧠 Co už umím** (vrstva, Objevuj → Moje): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
+- **🧠 Co už umím** (🚀 Objevuj → Na glóbu → Moje na mapě): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
   zeleně umím (aspoň 2× správně a málo chyb), žlutě se učím, červeně si pletu (`globus-znalosti`, patří k profilu dítěte).
   U otázek s možnostmi je jednou za kvíz **✂️ Polovička** (vyřadí polovinu špatných odpovědí) a *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
   kvíz začne otázkami, které v posledních kolech nepřišly.
@@ -514,7 +524,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   věty a otázky v kvízech a Souboji se čtou s titulky (zvýrazněné právě čtené slovo).
 - **Kvízy:** vždy právě jedna správná odpověď (u Ruska, Turecka nebo Egypta se druhý světadíl nenabízí; test projde
   všechny rychlé kvízy), Překvap mě kvízem, výslovnost u angličtiny, časovače se zastaví při zamčení iPadu.
-- **Drobnosti:** Kde jsem? ukáže přesnost polohy (GPS, nebo odhad podle Wi-Fi), Nastavení jako dlaždice v Objevuj,
+- **Drobnosti:** Kde jsem? ukáže přesnost polohy (GPS, nebo odhad podle Wi-Fi), Nastavení jako dlaždice v nabídce,
   kratší text z Wikipedie pro předškoláky a výraznější obrys fokusu.
 - **Další vrstvy:** Zvířata Česka (rys, vlci, bobři, lososi, zubři u Milovic…), Slavné stavby světa s rokem stavby,
   Přehrady a rybníky Česka, české mosty a tunely a všech šest přistání lidí na Měsíci. Hledání najde i místa
@@ -554,8 +564,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Souboj o mapu:** na konci graf, kolik území kdo měl po každém kole, „Co ses dnes dozvěděl/a“ a „Dřív to nešlo,
   dnes už ano“; s volbou Barvy pro barvoslepé má každé obsazené území i postavičku hráče.
 - **Cesta snů:** v kartě státu „✈️ Do cesty snů“ – cesta přes až 8 států nakreslená obloukem s kilometry a dobou letu.
-- **Objevuj:** sekce „✨ Mohlo by tě bavit“ se čtyřmi tipy podle oblíbených a nedávných dlaždic a nová vrstva Panovníci
-  Česka (14 míst od Velké Moravy po prvního prezidenta).
+- **Panovníci Česka:** nová vrstva se 14 místy od Velké Moravy po prvního prezidenta.
 - **Vesmír:** Báje o souhvězdích (osm řeckých příběhů i s tím, kdy je souhvězdí vidět) a Jak velké jsou rakety (Starship,
   Saturn V, SLS, Falcon 9, raketoplán, Sojuz a Vostok vedle Petřínské rozhledny a Sochy Svobody).
 - **Mapy minulosti:** města se jménem z té doby – Vindobona (Vídeň), Cařihrad (Istanbul), Prešpurk (Bratislava),
@@ -574,7 +583,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   televize, LEGO, internet, mobil…).
 - **Kvízy a lekce:** Jak se zdraví ve světě? (pozdrav → jazyk), Kam letí letadlo? (světové strany a vzdálenosti od Prahy
   nebo od domova) a lekce Jak vzniká mapa (od snímku z družice k mapě, lekce sama přepíná podklad).
-- **Objevuj a přístupnost:** skupiny mají své barvy, vysoký kontrast zesílí i hranice a popisky na glóbu.
+- **Nabídka a přístupnost:** skupiny mají své barvy (proužek na kartách i dlaždicích), vysoký kontrast zesílí i hranice a popisky na glóbu.
 - **Data:** okresy doplněné u obcí, které je ve Wikidatech neměly, a test, který hlídá data Česka.
 - **Pro celou rodinu:** Kolo úkolů (roztočit a splnit zeměpisný úkol), v rodinném kvízu 👶 ×2 – mladší hráč dostane
   dvojnásobek bodů, a tematická mapa Kde už je zítra? (na Silvestra ukáže, kde už slaví Nový rok).
@@ -605,7 +614,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Na papír:** Glóbus k vystřižení – 12 dílků mapy světa na A4, pás se nalepí na míček o průměru asi 8,5 cm.
 - **Pod kapotou:** hledání na internetu si pamatuje výsledky v téže návštěvě (OpenStreetMap dostane méně dotazů),
   test hlídá velikost dat při startu (dnes asi 250 kB).
-- **Pro nejmenší:** v režimu pro předškoláky ukáže Objevuj jen dlaždice pro malé (tlačítkem všechno), rychlé kvízy mají
+- **Pro nejmenší:** v režimu pro předškoláky ukáže nabídka jen dlaždice pro malé (tlačítkem všechno), rychlé kvízy mají
   podle věku méně možností (5–7 let tři, předškoláci dvě).
 - **Pro rodinu:** v okně Kvíz týdne společný cíl – 50 správných odpovědí za týden na každé dítě, sčítají se všechny profily.
 - **Souboj o mapu:** volitelný náhled před útokem – komu území patří a co hráč získá; útok až po potvrzení.
@@ -624,7 +633,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   internetu); když glóbus po startu běží trhaně (pod 18 snímků za sekundu), nabídne úsporný režim.
 - **Výpravy:** na každé zastávce tlačítko 🔭 Rozhlédni se kolem – glóbus se nakloní a pomalu otočí dokola.
 - **Měření plochy:** klikáním na rohy vznikne tvar, glóbus spočítá plochu po zakřiveném povrchu a obvod, porovná ho
-  s hřištěm, Prahou nebo Českem a najde podobně velký stát (Objevuj → Plocha, nebo 📐 v kartě měření).
+  s hřištěm, Prahou nebo Českem a najde podobně velký stát (🚀 Objevuj → Nástroje → Plocha, nebo 📐 v kartě měření).
 - **Kvízy:** v Najdi na mapě jde odpovědět i ze seznamu (pro VoiceOver a malé státy); kvíz zavřený uprostřed počká
   a příště jde Pokračovat od další otázky i s body.
 - **Přístupnost:** Barvy pro barvoslepé přebarví i politickou mapu (Okabe–Ito) a tematické mapy (stupnice viridis –
@@ -633,7 +642,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Partnerská města:** karta české obce ukáže její partnerská města ve světě (Plzeň – Řezno, Limoges, Winterthur…),
   klepnutím glóbus doletí a ukáže kartu.
 - **Pod kapotou:** `assets/vendor/README.md` s verzemi a licencemi knihoven, kontrola odkazů v README při nasazení
-  (`tools/kontrola_odkazu.py`), proklikání dlaždic Objevuj i na telefonu s kontrolou, že nic nepřetéká; „← Zpět“
+  (`tools/kontrola_odkazu.py`), proklikání dlaždic nabídky i na telefonu s kontrolou, že nic nepřetéká; „← Zpět“
   na předchozí kartu vrátí i vybraný stát na mapě.
 - **Nové vrstvy a okna:** Lesy a pralesy (Amazonie, tajga, obří sekvoje, Boubínský a Žofínský prales…), Letiště (pět
   v Česku a nejzajímavější letiště světa s kódem – na pláži, na umělém ostrově, s vodopádem uvnitř) a okno Proč je kde
@@ -644,7 +653,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   dalších 10 států.
 - **Pro rodiče a školu:** test pro třídu ve variantách A a B, tabulka Kvízy po tématech (CSV), každé dítě má vlastní
   nastavení přístupnosti i rozehraný kvíz, Soukromí maže i fotky z deníku a uložené články.
-- **Telefon na šířku:** karta a panel vrstev jsou vpravo přes celou výšku.
+- **Telefon na šířku:** karta je vpravo a List vlevo, oba přes celou výšku.
 - **Bezpečnost a spolehlivost:** Content Security Policy (skripty jen z webu), radar stahuje jen ukázaný snímek
   (RainViewer pustí nejvýš 500 dlaždic za minutu), test tisku přes PDF u 130 listů, test ovládání klávesnicí
   a `tools/test_vse.sh` na celý test lokálně.
@@ -760,10 +769,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   zapnou Zvířata a Rostliny světa; karta zvířete přečte jedním 🔊 i co zvíře jí a jak je velké, krátká historie státu
   má vlastní 🔊 a v režimu Čti mi nahlas se přečte sama; stejná oznámení se ve frontě nepřečtou dvakrát a ⏹ zahodí
   i čekající; výslovnost dalších cizích jmen (Strokkur, Ganvié, Willendorf, Weddellovo moře, Son Doong…); pas se
-  listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v Objevuj
-  sekce 🆕 Nové, nápověda najde i dlaždice z Objevuj, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
+  listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v nabídce
+  sekce 🆕 Nové, nápověda najde i dlaždice z nabídky, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
   a fotky v kartách vrstev popis z názvu článku.
-- **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 23 listy na A4 – 🖍️ **vlajky k vybarvení pro každý kontinent**
+- **Listy k tisku:** okno Listy k tisku (🚀 Objevuj → Tisk a stažení, hledání) se 23 listy na A4 – 🖍️ **vlajky k vybarvení pro každý kontinent**
   (černobílé obrysy vlajek všech 196 států, šest na stránku, bez názvů barev – dítě je musí poznat samo; barevný klíč pro rodiče
   na poslední stránce; obrysy dělá `tools/build_vlajky_obrys.py` z ostrých předloh vlajek), pracovní listy Kde žijí zvířata? (spoj čarou) a Co jí zvíře?, kartičky zvířat s velikostí, váhou, potravou a prostředím k vystřižení, plakát Zvířata světa podle prostředí, Moje sbírka zvířat (i tlačítkem ve sbírce), kalendář kvetení vzácných rostlin Česka, plakát gejzírů a horkých pramenů, slepá mapa 77 okresů s písmeny starých SPZ, kartičky starých SPZ, Trojmezí Česka, Odkud jsou sporty a hry, Bez moře, na ostrově, nebo u moře? (s vlajkami) a Orloje a hodiny k dokreslení ručiček; úkoly mají klíč na další stránce nebo vzhůru nohama dole; test počtu stránek a obsahu každého listu.
 - **Česko v číslech a zvířata Česka:** okno Česko v číslech (obyvatelé, rozloha, kraje, okresy, obce, města a městyse spočítané z dat obcí, největší město, nejmenší obec, nejvyšší hora, nejnižší místo, nejdelší řeka, největší vodní plocha, sousedé), hledání okresu podle staré SPZ („BN“ → okres Benešov), Zvířata Česka s barevným kroužkem a výběrem podle prostředí a s velikostí, váhou, potravou a délkou života v kartě, rozhledny s pořadím podle výšky, přehrady a rybníky s rozlohou ve fotbalových hřištích a karta rekordu Česka s tlačítkem, které zapne jeho vrstvu.
@@ -927,7 +936,7 @@ platné souřadnice a jídla, jazyky, satelitní místa a vlajky existující st
 zapíše seznam souborů a verzi do `sw.js` (service worker pro offline režim).
 Testy běží na GitHubu v **kontejneru Playwright** (prohlížeče i systémové knihovny jsou v něm hotové) a test v Chromiu je
 **rozdělený na 18 částí souběžně s testem ve WebKitu** (`tools/test_casti.cjs`, `CAST=1/18`…`18/18`): každá část si načte
-glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic Objevuj se dělí na čtvrtiny
+glóbus a projde svůj úsek kroků z `tools/test_web.cjs`; dlouhé proklikání dlaždic nabídky se dělí na čtvrtiny
 (`DLAZDICE=1/4` … `4/4`). Balíček webu se staví souběžně v samostatném jobu. Novější push zruší rozběhnutou kontrolu
 starší verze; nasazení se nepřeruší. Celý test jde dál spustit najednou (`node tools/test_web.cjs`) nebo po částech
 (`CAST=7/18 node tools/test_casti.cjs`); rozdělení je v `CASTI` v `tools/test_casti.cjs`. Souhrn běhu na GitHubu
@@ -944,9 +953,10 @@ a seznamy souborů v `sw.js`). Test v prohlížeči po částech: `CAST=12/18 PO
 všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje do logu i plynulost otáčení glóbu (snímky za sekundu).
 
 **Moduly (`assets/`).**
-- `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice Objevuj je jedna akce).
+- `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice nabídky je jedna akce).
 - `styl.js` – podklady a styl mapy; `body-vrstvy.js` + `sady2.js` – datové vrstvy s ikonkami (lázně, stromy roku…).
-- `objevuj.js` – nabídka Objevuj (skupiny, oblíbené, výběr pro předškoláky); `napoveda.js` – nápověda, nastavení, Co je nového.
+- `objevuj.js` – katalog nabídky (domovy, skupiny dlaždic, skupiny Na glóbu, oblíbené, výběr pro předškoláky);
+  `ovladani.js` – dok a List (stránky, ← zpět, Esc a Zpět v prohlížeči, ⭐ 🕘 🆕, 🔊 stránky); `napoveda.js` – nápověda, nastavení, Co je nového.
 - `kviz.js` – hlavní kvíz na mapě; `kvizy3.js` – rychlé kvízy, Kvíz týdne a Otázka na tabuli; `souboj.js` – Souboj o mapu.
 - `vypravy.js` – výpravy; `skola.js` – lekce; `slovnicek.js` – slovníček a Slova z textu; `hrysveta.js` – okna karet ze světa.
 - `hlas.js` – předčítání a hlasy jazyků; `rozpoznani.js` – odpovědi hlasem; `efekty.js` – zvuky, konfety, úsporný režim.
@@ -995,7 +1005,7 @@ vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `
   a `tools/kontrola_emoji.py`, že web nepoužívá emoji z Unicode 15 a novější (starší iPady by je neukázaly).
 - Při každém nasazení `tools/kontrola_vrstev.mjs` projde bodové vrstvy: platné souřadnice, žádné dvě ikony na stejném
   místě, bod leží ve státě z podtitulku karty, texty karet mají nejvýš 400 znaků (ať je dítě dočte) a nemají časté
-  překlepy, a každá vrstva má dlaždici v Objevuj, legendu a ikonu v seznamu vrstev.
+  překlepy, a každá vrstva má přepínač v Na glóbu, legendu a ikonu.
 - `tools/verze.py` (i při nasazení) hlídá, že importy vlastních modulů mají `?v=…`, že každý modul a datový soubor,
   který kód načítá, je v seznamu pro stažení do zařízení, a že se bodové vrstvy, listy k tisku a kvízy z vrstev
   nenačítají hned při startu. Zároveň spustí `tools/prehled.mjs`, který přepíše přehled vrstev a velikosti dat níž.
