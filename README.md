@@ -744,6 +744,14 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Hlas, klávesy a pas jako knížka:** povely „ukaž zvířata“, „ukaž okresy“, „zapni gejzíry“ (a „schovej …“)
+  zapnou nebo vypnou vrstvu, „kvíz historie“, „kvíz rostliny“, „kvíz o zvířatech“ spustí rychlý kvíz; klávesy Z a R
+  zapnou Zvířata a Rostliny světa; karta zvířete přečte jedním 🔊 i co zvíře jí a jak je velké, krátká historie státu
+  má vlastní 🔊 a v režimu Čti mi nahlas se přečte sama; stejná oznámení se ve frontě nepřečtou dvakrát a ⏹ zahodí
+  i čekající; výslovnost dalších cizích jmen (Strokkur, Ganvié, Willendorf, Weddellovo moře, Son Doong…); pas se
+  listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v Objevuj
+  sekce 🆕 Nové, nápověda najde i dlaždice z Objevuj, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
+  a fotky v kartách vrstev popis z názvu článku.
 - **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 13 listy na A4 – pracovní listy Kde žijí zvířata? (spoj čarou) a Co jí zvíře?, kartičky zvířat s velikostí, váhou, potravou a prostředím k vystřižení, plakát Zvířata světa podle prostředí, Moje sbírka zvířat (i tlačítkem ve sbírce), kalendář kvetení vzácných rostlin Česka, plakát gejzírů a horkých pramenů, slepá mapa 77 okresů s písmeny starých SPZ, kartičky starých SPZ, Trojmezí Česka, Odkud jsou sporty a hry, Bez moře, na ostrově, nebo u moře? (s vlajkami) a Orloje a hodiny k dokreslení ručiček; úkoly mají klíč na další stránce nebo vzhůru nohama dole; test počtu stránek a obsahu každého listu.
 - **Česko v číslech a zvířata Česka:** okno Česko v číslech (obyvatelé, rozloha, kraje, okresy, obce, města a městyse spočítané z dat obcí, největší město, nejmenší obec, nejvyšší hora, nejnižší místo, nejdelší řeka, největší vodní plocha, sousedé), hledání okresu podle staré SPZ („BN“ → okres Benešov), Zvířata Česka s barevným kroužkem a výběrem podle prostředí a s velikostí, váhou, potravou a délkou života v kartě, rozhledny s pořadím podle výšky, přehrady a rybníky s rozlohou ve fotbalových hřištích a karta rekordu Česka s tlačítkem, které zapne jeho vrstvu.
 - **Hledačka zvířat, trojmezí a odznaky:** Hledačka zvířat (pět zvířat z jednoho prostředí – najdi, kde žijí), Najdi trojmezí, sbírka zvířat po prostředích s počítadly, Zvíře dne s prostředím, potravou a váhou, hádanky o zvířatech, gejzírech, majácích a orlojích, Kolo štěstí s novými kvízy a odznaky Znalec zvířat, Historik, Cyklista, Rodinný cestovatel a Knihomol.

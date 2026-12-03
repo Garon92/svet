@@ -2797,3 +2797,14 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 .hymna-slova summary { cursor: pointer; font-weight: 700; color: var(--akcent); min-height: 32px; display: flex; align-items: center; }
 .hymna-text { margin: 6px 0; line-height: 1.6; font-style: italic; }
 .slovnicek-obrazek.slovnicek-emoji { display: grid; place-items: center; font-size: calc(46px * var(--pismo)); line-height: 1; }
+/* Pas: nápověda k listování při prvním otevření (K238) – ruka a knížka se dvakrát pohnou do strany. */
+.pas-napoveda { margin: 2px 0 8px; text-align: center; font-weight: 600; color: var(--text-tlumeny); }
+.pas-napoveda-ruka { display: inline-block; }
+.pas-kniha.pas-ukazka .pas-napoveda-ruka { animation: pas-ruka 1.6s ease-in-out 0.2s 2; }
+.pas-kniha.pas-ukazka .pas-knizka { animation: pas-ukazka 1.6s ease-in-out 0.2s 2; }
+@keyframes pas-ruka { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-28px); } }
+@keyframes pas-ukazka { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-48px); } }
+@media (prefers-reduced-motion: reduce) { .pas-kniha.pas-ukazka .pas-napoveda-ruka, .pas-kniha.pas-ukazka .pas-knizka { animation: none; } }
+/* Nápověda: dlaždice z Objevuj při hledání (K265). */
+.napoveda-objevuj-mrizka { display: flex; flex-wrap: wrap; gap: 8px; }
+.napoveda-objevuj-dlazdice { margin: 0; max-width: 100%; white-space: normal; text-align: left; }

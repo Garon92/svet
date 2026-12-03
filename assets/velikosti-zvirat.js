@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=6ca38211';
+import { h } from './dom.js?v=6795bb30';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -275,7 +275,7 @@ export function radekVelikosti(nazev, ikona) {
     STAV_IUCN[IUCN[nazev]] ? h('p', { class: 'zvire-iucn' }, h('strong', {}, '🛡️ Ohrožení: '),
       h('span', { class: 'iucn-stav', style: `background:${STAV_IUCN[IUCN[nazev]][1]};color:${STAV_IUCN[IUCN[nazev]][2]}` }, STAV_IUCN[IUCN[nazev]][0]),
       ` – ${STAV_IUCN[IUCN[nazev]][3]}${POZNAMKA_IUCN[nazev] ? `; ${POZNAMKA_IUCN[nazev]}` : ''}.`) : null,
-    h('p', {}, h('strong', {}, `📏 ${jak[0].toUpperCase()}${jak.slice(1)}: asi ${metru(m)}. `), srovnaniSDitetem(jak, m)),
+    h('p', { class: 'zvire-delka' }, h('strong', {}, `📏 ${jak[0].toUpperCase()}${jak.slice(1)}: asi ${metru(m)}. `), srovnaniSDitetem(jak, m)),
     h('p', { class: 'zvire-velikost-obrazek', 'aria-hidden': 'true' }, h('span', { class: 'zvire-velikost-zvire' }, ikona), ' ', '🧒'.repeat(deti)),
     h('p', { class: 'poznamka' }, 'Dítě na obrázku měří asi 1,2 metru – velikosti zvířat jsou přibližné, pro dospělé zvíře.'));
 }

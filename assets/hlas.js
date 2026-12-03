@@ -204,7 +204,19 @@ Cook*=kuk|Livingstone=livingston|Magalhães=magaljaeš|Hillary=hilary|Norgay=nor
 Stanley=stenly|Newton=ňútn|Einstein=ajnštajn|Mozart=mócart|da Vinci=da vinči|Curie=kiry|Lincoln=linkoln|van Gogh=van gog
 Picasso=pikaso|Verne=vern|Michelangelo=mikelandželo|Shakespeare=šejkspír|Beethoven=bétóvn|Chopin=šopen
 Vasco da Gama=vasko da gama|Freud=frojd|Porsche=porše|Wichterle=vichterle|Garrigue=garyk|Heyrovsk*=hejrovsk|Humboldt=humbolt
-Peary=píry`;
+Peary=píry
+Atapuerca=atapuerka|Bath=bát|Bounty=baunty|Caño Cristales=kaňo kristales|Chicxulub=čikšulub|Cordouan=kordván|Daintree=dejntrí
+Didgeridoo=didžeridú|Son Doong=son dong|Eisriesenwelt=ajsrízenvelt|Etosha=etoša|Fagradalsfjall=fagradalsfjatl|Old Faithful=ould fejsful
+Fish River=fiš rivr|Ganvié=ganvje|Giethoorn=chíthórn|Heathrow=hítrou|Hillier=hilijer|Jakobshavn=jakobshaun|Jonathan=džonatan
+Kansai=kansaj|Kõpu=kypu|Kourou=kurú|Kunshan=kunšan|Lascaux=lasko|Lærdal*=lérdal|Mayflower=mejflauer|Mayrau=majrau|Millau=mijó
+Moai=moaj|Moraine Lake=morejn lejk|Moraine=morejn|Newfoundland=ňúfaundlend|Torres del Paine=tores del pajne|Queensland*=kvínslend
+Queen Mary=kvín mery|Quijote=kichote|Roraima=rorajma|Sawyer*=sojer|Schwarzwald=švarcvald|Schönbrunn=šénbrun|Skytree=skajtrí
+Sulawesi=sulavesi|Taekwondo=tekvondo|Taipei=tajpej|Thar=tár|Thwaites*=tvejts|Treriksröset=trériksréset|Uyuni=ujuni|Vaadhoo=vádú
+Waitomo=vajtomo|Weddell*=vedel|Welwitsch*=velvič|Westerheversand=vestrhéfrsand|Whydah=vida|Willendorf*=vilendorf|Wood*=vud
+Wrangel*=vrangel|Xochimilco=sočimilko|Yading=jading|Yosemite=jousemity|Éclaireurs=eklérér|Øresund=érsund|Olduvai=olduvaj
+Strokkur=strokur|Pamukkale=pamukale|Old Tjikko=ould čiko|Banff=benf|Bryce Canyon=brajs keňon|Bryce=brajs|Redwood=redvud
+Dover=douvr|Yukon*=jukon|Wachau=vachau|Þingvellir=tingvetlir|Thingvellir=tingvetlir|Jökulsárlón=jékulsaurlaun|Geiranger*=gejranger
+Aletsch*=alač|Kiwis=kívís`;
 const KONCOVKY = new Set(['u', 'em', 'a', 'e', 'ě', 'y', 'ou', 'ů', 'ům', 'ech', 'i', 'í', 'ův', 'ova', 'ovu', 'ovo', 'ovi', 'ově', 'ovou', 'ovy', 'ových', 'ovým', 'ské', 'ský', 'ská', 'ského', 'ském', 'skou']);
 const SOUHLASKA = /[bcčdďfghjklmnňpqrřsštťvwxzž]$/i;
 let vyslovnost = null;
@@ -367,12 +379,26 @@ function zrusCekani() {
 }
 // Jiné hlasy (třeba po stažení nového hlasu) hlásí hranice slov jinak – zjistí se znovu.
 if (podpora) speechSynthesis.addEventListener?.('voiceschanged', () => { hraniceFunguji = false; });
-let odlozene = null; // oznámení, které čeká na dočtení
+// Oznámení, která čekají na dočtení (A078): nejvýš tři za sebou a stejné se nezařadí dvakrát (K245) – ani když se
+// zrovna čte. ⏹ i každé nové čtení frontu zahodí (K246).
+let odlozena = [];
+let cteneOznameni = null; // klíč oznámení, které se právě čte
+const klicOznameni = (t) => JSON.stringify(t);
 function prectiOdlozene() {
-  const o = odlozene;
-  odlozene = null;
-  if (!o || Date.now() - o.cas > 15000 || !ctiNahlas()) return;
-  setTimeout(() => { if (!mluviSe() && !cekaniNaSlovo) mluv(o.text, { docasne: o.docasne }); }, 300);
+  const ted = Date.now();
+  odlozena = odlozena.filter((o) => ted - o.cas <= 15000);
+  if (!odlozena.length || !ctiNahlas()) {
+    odlozena = [];
+    return;
+  }
+  setTimeout(() => {
+    if (mluviSe() || cekaniNaSlovo || !odlozena.length) return;
+    const [o, ...zbytek] = odlozena;
+    // mluv() začne čtení přes ztlum(), které frontu smaže – zbytek se vrátí a přečte se po tomhle oznámení.
+    const cte = mluv(o.text, { docasne: o.docasne });
+    odlozena = cte ? zbytek : [];
+    cteneOznameni = cte ? o.klic : null;
+  }, 300);
 }
 
 // Přečte text (řetězec nebo části s jazykem) – nebo `casti`: už rozdělené věty kvůli zvýrazňování.
@@ -459,7 +485,8 @@ function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo } = {}) {
 
 export function ztlum() {
   zrusCekani();
-  odlozene = null;
+  odlozena = [];
+  cteneOznameni = null;
   poradi += 1;
   if (podpora) speechSynthesis.cancel();
   if (typeof document !== 'undefined') uvolni();
@@ -605,14 +632,16 @@ export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod
   cekaniSam = setTimeout(() => {
     if (neprerusovat && (mluviSe() || cekaniNaSlovo)) {
       const t = typeof text === 'function' ? text() : text;
-      if (t && (!Array.isArray(t) || t.length)) odlozene = { text: t, docasne, cas: Date.now() };
+      if (!t || (Array.isArray(t) && !t.length)) return;
+      const klic = klicOznameni(t);
+      if (klic !== cteneOznameni && !odlozena.some((o) => o.klic === klic)) odlozena = [...odlozena, { text: t, docasne, cas: Date.now(), klic }].slice(-3);
       return;
     }
     const el = typeof prvek === 'function' ? prvek() : prvek;
     if (el?.isConnected) ctiPrvek(el, { uvod: typeof uvod === 'function' ? uvod() : uvod });
     else {
       const t = typeof text === 'function' ? text() : text;
-      if (t && (!Array.isArray(t) || t.length)) mluv(t, { docasne });
+      if (t && (!Array.isArray(t) || t.length) && mluv(t, { docasne }) && neprerusovat) cteneOznameni = klicOznameni(t);
     }
   }, zpozdeni);
 }

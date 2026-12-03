@@ -349,6 +349,12 @@ const ticho = (k) => k.addInitScript(() => {
         .catch(async () => { throw new Error(`hledání podle SPZ „${dotaz}“ nenašlo napřed ${cil}: ${await page.textContent('#vysledky')}`); });
     }
     ocekavej(/starou SPZ KV/.test(await page.textContent('#vysledky')), 'hledání podle SPZ: u okresu je napsaná stará SPZ');
+    // Nové vrstvy v rejstříku hledání (K263): „gejzíry“, „majáky“, „orloje“ najdou svou vrstvu.
+    for (const [dotaz, akce] of [['gejzíry', 'gejziry'], ['majáky', 'majaky'], ['orloje', 'orloje']]) {
+      await page.fill('#hledat', dotaz);
+      await page.waitForFunction(([d, a]) => window.globus.hledani.text === d && window.globus.hledani.radky.slice(0, 8).some((r) => r.e?.druh === 'rezim' && r.e.akce === a),
+        [dotaz, akce], { timeout: 30_000 }).catch(async () => { throw new Error(`hledání „${dotaz}“ nenašlo vrstvu ${akce}: ${await page.textContent('#vysledky')}`); });
+    }
     // Výškový profil napříč pohořím (G032): v kartě Krkonoš tlačítko spočítá řez přes hory a ukáže profil.
     await page.fill('#hledat', 'krkonoše');
     await page.waitForFunction((f) => new Function(`return (${f})()`)() === 'Krkonoše', prvni.toString(), { timeout: 30_000 });
@@ -624,6 +630,17 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => document.querySelector('#pas .pas-listuj[aria-label="Další strana pasu"]').click());
     await cekejNa(page, 'pas: další strana', () => /strana 2 z 6/.test(document.querySelector('#pas .pas-strana')?.textContent || ''), null, 10_000);
     ocekavej(pas.knizka === 6 && /strana 1 z 6/.test(pas.strana), `pas jako knížka (${pas.knizka} stran, ${pas.strana})`);
+    // Při prvním otevření nápověda k listování a ukázka, až je knížka vidět (K238); klávesy Page Down, End, Page Up
+    // a Home listují (K239, K276).
+    const napovedaPasu = await page.evaluate(() => !!document.querySelector('#pas .pas-napoveda'));
+    await page.evaluate(() => document.querySelector('#pas .pas-knizka').scrollIntoView({ block: 'center' }));
+    await cekejNa(page, 'pas: ukázka listování', () => localStorage.getItem('globus-pas-listovani') === '1', null, 10_000);
+    await page.focus('#pas .pas-knizka');
+    for (const [klavesa, strana] of [['PageDown', 3], ['End', 6], ['PageUp', 5], ['Home', 1]]) {
+      await page.keyboard.press(klavesa);
+      await cekejNa(page, `pas: ${klavesa}`, (s) => new RegExp(`strana ${s} z 6`).test(document.querySelector('#pas .pas-strana')?.textContent || ''), strana, 10_000);
+    }
+    ocekavej(napovedaPasu, 'pas: nápověda k listování při prvním otevření');
     await klikni(page, '#pas .zavrit');
 
     krok('kvíz');
@@ -1893,6 +1910,20 @@ const ticho = (k) => k.addInitScript(() => {
     ocekavej(hledaniNap.radia.length >= 1 && hledaniNap.radia.length < 15 && hledaniNap.radia.some((n) => /Rádi/.test(n)) && hledaniNap.nic && hledaniNap.nastaveni && hledaniNap.vse >= 20 && hledaniNap.obsah >= 5
       && hledaniNap.pismo[0] === '1.5' && hledaniNap.pismo[1] === '1.5' && hledaniNap.pismoZpet === '1',
       `hledání v nápovědě (${JSON.stringify(hledaniNap)})`);
+    // Hledání v nápovědě najde i dlaždice z Objevuj (K265) – „gejzír“ → Gejzíry a horké prameny.
+    const napovedaObjevuj = await page.evaluate(async () => {
+      const d = document.getElementById('napoveda');
+      const pole = d.querySelector('.napoveda-hledat');
+      pole.value = 'gejzir';
+      pole.dispatchEvent(new Event('input'));
+      for (let i = 0; i < 50 && !d.querySelector('.napoveda-objevuj:not([hidden]) button'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const v = { dlazdice: [...d.querySelectorAll('.napoveda-objevuj:not([hidden]) button')].map((b) => b.textContent) };
+      pole.value = '';
+      pole.dispatchEvent(new Event('input'));
+      v.schovano = d.querySelector('.napoveda-objevuj').hidden;
+      return v;
+    });
+    ocekavej(napovedaObjevuj.dlazdice.some((t) => /Gejzíry/.test(t)) && napovedaObjevuj.schovano, `nápověda najde i dlaždice z Objevuj (${JSON.stringify(napovedaObjevuj)})`);
     await page.evaluate(() => [...[...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelectorAll('button')]
       .find((b) => /Vyzkoušet/.test(b.textContent)).click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 30_000 });
@@ -1906,6 +1937,15 @@ const ticho = (k) => k.addInitScript(() => {
         zacatek: t.startsWith('BEGIN:VCALENDAR'), datum: /DTSTART;VALUE=DATE:\d{8}/.test(t), tlacitko: !!document.querySelector('#info .svatky-ics') };
     });
     ocekavej(ics.udalosti >= 20 && ics.dlouhe === 0 && ics.zacatek && ics.datum && ics.tlacitko, `svátky do kalendáře (${JSON.stringify(ics)})`);
+    // Objevuj: sekce 🆕 Nové s dlaždicemi z „Co je nového“ (K264) – nápověda se už načetla.
+    const noveObjevuj = await page.evaluate(async () => {
+      document.getElementById('objevuj-tlacitko').click();
+      for (let i = 0; i < 30 && !document.querySelector('#objevuj[open] section[data-nove="1"]'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      const nazvy = [...document.querySelectorAll('#objevuj section[data-nove="1"] .objevuj-dlazdice strong')].map((x) => x.textContent);
+      document.getElementById('objevuj').close();
+      return nazvy;
+    });
+    ocekavej(noveObjevuj.length >= 3 && noveObjevuj.length <= 8 && noveObjevuj.some((n) => /Listy k tisku/.test(n)), `Objevuj: sekce Nové (${noveObjevuj.join(', ')})`);
 
     await page.evaluate(() => document.querySelector('[data-zavrit-vrstvy]').click());
     ocekavej(await page.evaluate(() => localStorage.getItem('globus-panel-vrstev') === '0'), 'zavřený panel Vrstvy si prohlížeč pamatuje');
@@ -2924,10 +2964,12 @@ const ticho = (k) => k.addInitScript(() => {
       m.nastavVelikostPisma(1.6);
       const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
       const out = [];
-      for (const a of ['objevuj', 'pas', 'napoveda', 'seznamStatu']) {
+      // I nová okna a minihry (K258): listy k tisku, Česko v číslech, sbírka zvířat, Zvířata do domečků, Kterým směrem?
+      for (const a of ['objevuj', 'pas', 'napoveda', 'seznamStatu', 'listyKTisku', 'ceskoVCislech', 'sbirkaZvirat', 'domecky', 'kterymSmerem']) {
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
         window.globus.akce[a]();
-        await cekej(1000);
+        for (let i = 0; i < 40 && !document.querySelector('dialog[open]'); i += 1) await cekej(100);
+        await cekej(600);
         const d = document.querySelector('dialog[open]');
         if (!d) continue;
         out.push(...[...d.querySelectorAll('*')].filter((e) => {
@@ -5320,6 +5362,17 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.activeElement?.blur());
       const preskocit = await page.evaluate(() => !!document.querySelector('a.preskocit[href="#hledat"]'));
       ocekavej(fokus === 'hledat' && preskocit, `zkratky O a H, odkaz Přeskočit na hledání (${fokus}, ${preskocit})`);
+      // Zkratky Z a R (K252): zapnou a zase vypnou Zvířata světa a Rostliny světa.
+      const stavZR = () => page.evaluate(() => [document.getElementById('vrstva-zvirata')?.checked, document.getElementById('vrstva-rostliny')?.checked].map(Number).join(''));
+      const predZR = await stavZR();
+      const poZR = [];
+      for (const klavesa of ['z', 'r', 'z', 'r']) {
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.keyboard.press(klavesa);
+        await page.waitForTimeout(300);
+        poZR.push(await stavZR());
+      }
+      ocekavej(poZR[0][0] !== predZR[0] && poZR[1][1] !== predZR[1] && poZR[2][0] === predZR[0] && poZR[3] === predZR, `zkratky Z a R pro zvířata a rostliny (${predZR} → ${poZR.join(', ')})`);
 
       // Zvětšení vlajky v kartě klepnutím.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
@@ -7156,6 +7209,11 @@ const ticho = (k) => k.addInitScript(() => {
             const pocty = sada.map((o) => (o.moznosti || []).length);
             if (sada.length < (k === 'divyPrirody' ? 7 : 10)) spatne.push(`${k}: jen ${sada.length} otázek`);
             if (!pocty.every((x) => x === 2) && Math.min(...pocty) < 4) spatne.push(`${k}: otázka s ${Math.min(...pocty)} možnostmi`);
+            // Předškolák (K256): i nové kvízy nabídnou jen dvě možnosti a správná je mezi nimi.
+            const malyPred = document.body.classList.contains('predskolak');
+            document.body.classList.add('predskolak');
+            if (!sada.every((o) => { const n = m.moznostiProVek(o); return n.length === 2 && n.includes(o.a); })) spatne.push(`${k}: předškolák nemá dvě možnosti`);
+            if (!malyPred) document.body.classList.remove('predskolak');
           }
           for (const o of sada) {
             pocet += 1;
@@ -7185,6 +7243,42 @@ const ticho = (k) => k.addInitScript(() => {
         return { pocet, spatne };
       });
       ocekavej(vsechnyKvizy.pocet > 300 && vsechnyKvizy.spatne.length === 0, `všechny rychlé kvízy – ${vsechnyKvizy.pocet} otázek, chyby: ${vsechnyKvizy.spatne.slice(0, 4).join(' ; ')}`);
+      // Hlasem „ukaž gejzíry“ / „schovej gejzíry“ (K240) a „kvíz historie“ (K241); předškolák má větší ikonky vrstev i zvířat (K261).
+      const hlasVrstvy = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const cb = (id) => !!document.getElementById(`vrstva-${id}`)?.checked;
+        const r = {};
+        g.povel('ukaž gejzíry');
+        for (let i = 0; i < 50 && !g.map.getLayer('body-gejziry'); i += 1) await cekej(100);
+        r.zapnuto = cb('gejziry');
+        const velikost = () => g.map.getLayoutProperty('body-gejziry', 'icon-size')?.[4];
+        r.bezne = velikost();
+        const maly = document.body.classList.contains('predskolak');
+        document.body.classList.add('predskolak');
+        document.dispatchEvent(new CustomEvent('globus-rezim', { detail: { predskolak: true } }));
+        r.velke = velikost();
+        g.povel('ukaž zvířata');
+        r.zvirata = g.map.getLayoutProperty('zvirata-ikony', 'icon-size')?.[4];
+        if (!maly) document.body.classList.remove('predskolak');
+        document.dispatchEvent(new CustomEvent('globus-rezim', { detail: { predskolak: maly } }));
+        r.zpet = velikost();
+        g.povel('schovej zvířata');
+        g.povel('schovej gejzíry');
+        r.vypnuto = !cb('gejziry') && !cb('zvirata');
+        g.posledniRychlaSada = null;
+        g.povel('kvíz historie');
+        for (let i = 0; i < 100 && g.posledniRychlaSada?.klic !== 'historieStatu'; i += 1) await cekej(100);
+        r.kviz = g.posledniRychlaSada?.klic;
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { RYCHLE_KVIZY } = await import(`/assets/kvizy3.js?v=${v}`);
+        r.chybiKvizy = Object.entries(g.kvizyHlasem).filter(([, k]) => !RYCHLE_KVIZY[k]).map(([slovo]) => slovo);
+        return r;
+      });
+      ocekavej(hlasVrstvy.zapnuto && hlasVrstvy.bezne === 0.55 && Math.abs(hlasVrstvy.velke - 0.55 * 1.35) < 1e-9 && Math.abs(hlasVrstvy.zvirata - 0.5 * 1.35) < 1e-9
+        && hlasVrstvy.zpet === 0.55 && hlasVrstvy.vypnuto && hlasVrstvy.kviz === 'historieStatu' && !hlasVrstvy.chybiKvizy.length,
+        `hlasem vrstvy a kvízy, větší ikonky pro předškoláky (${JSON.stringify(hlasVrstvy)})`);
       // Diktát (F074): hodnocení napsaného slova (velká písmena, háčky) a jedno kolo v okně.
       const diktatHra = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -7342,6 +7436,27 @@ const ticho = (k) => k.addInitScript(() => {
           Object.assign(r, { pokus, precteno: [...precteno], zruseno: [...zruseno] });
           await cekej(1500);
         }
+        // 3) Dvě stejná oznámení během karty se přečtou jednou, různá obě a popořadě (K245); ⏹ zahodí i čekající (K246).
+        for (let pokus = 1; pokus <= 3; pokus += 1) {
+          precteno.length = 0;
+          m.mluv('Karta o Itálii. Druhá věta karty.');
+          for (const t of ['Zkušební oznámení sova', 'Zkušební oznámení sova', 'Zkušební oznámení liška']) {
+            m.ctiSam(t, { zpozdeni: 0, neprerusovat: true, docasne: true });
+            await cekej(30);
+          }
+          while (fronta.length) dalsi();
+          for (let t = 0; t < 40 && !precteno.includes('Zkušební oznámení liška'); t += 1) { await cekej(100); while (fronta.length) dalsi(); }
+          r.oznameni = precteno.filter((x) => /Zkušební/.test(x));
+          if (r.oznameni.join() === 'Zkušební oznámení sova,Zkušební oznámení liška') break;
+          await cekej(1500);
+        }
+        precteno.length = 0;
+        m.mluv('Karta o Španělsku.');
+        m.ctiSam('Zkušební oznámení ježek', { zpozdeni: 0, neprerusovat: true, docasne: true });
+        await cekej(50);
+        m.ztlum();
+        for (let t = 0; t < 8; t += 1) { await cekej(100); while (fronta.length) dalsi(); }
+        r.poZastaveni = precteno.filter((x) => /ježek/.test(x)).length;
         // 2) Hlas hlásí hranice slov: nové čtení čeká na konec slova, pak přeruší.
         precteno.length = 0;
         m.mluv('První dlouhá věta o horách.');
@@ -7358,7 +7473,8 @@ const ticho = (k) => k.addInitScript(() => {
         puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
         return r;
       });
-      ocekavej(!fronta78.behem && fronta78.po && !fronta78.hnedNova && fronta78.poHraniciNova, `fronta předčítání (${JSON.stringify(fronta78)})`);
+      ocekavej(!fronta78.behem && fronta78.po && !fronta78.hnedNova && fronta78.poHraniciNova
+        && fronta78.oznameni?.join() === 'Zkušební oznámení sova,Zkušební oznámení liška' && fronta78.poZastaveni === 0, `fronta předčítání (${JSON.stringify(fronta78)})`);
       // Titulky v rychlém kvízu (C015): otázka se při čtení rozdělí na slova a čtené slovo se zvýrazní.
       const titulky = await page.evaluate(async () => {
         const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
@@ -7742,13 +7858,19 @@ const ticho = (k) => k.addInitScript(() => {
       // Z karty číst jen to hlavní (C048): zkrácený text karty má nejvýš tři údaje.
       const kratce = await page.evaluate(async () => {
         window.globus.ukazStat('FRA');
-        for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .fakta'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
-        const delka = (o) => window.globus.textKarty(o).filter((c) => typeof c === 'string' && /: $/.test(c)).length;
-        const r = { vse: delka({}), kratce: delka({ kratce: true }) };
+        // Počká i na řádek Krátká historie (načítá se zvlášť) – ve zkráceném čtení je navíc ke třem údajům (K259).
+        // Řádek je v kartě hned (skrytý) – čeká se, až se historie načte a dostane své 🔊.
+        const radekHistorie = () => [...document.querySelectorAll('#info:not([hidden]) .fakta > div')].find((d) => /Krátká historie/.test(d.querySelector('dt')?.textContent || ''));
+        for (let i = 0; i < 100 && !radekHistorie()?.querySelector('dd .tlacitko-hlas'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const delka = (o) => window.globus.textKarty(o).filter((c) => typeof c === 'string' && /: $/.test(c) && !/Krátká historie/.test(c)).length;
+        const r = { vse: delka({}), kratce: delka({ kratce: true }),
+          historie: window.globus.textKarty({ kratce: true }).some((c) => typeof c === 'string' && /Krátká historie: $/.test(c)),
+          // 🔊 přímo u krátké historie (K244).
+          tlacitko: !!radekHistorie()?.querySelector('dd .tlacitko-hlas') };
         document.querySelector('#info .info-ovladani .zavrit')?.click();
         return r;
       });
-      ocekavej(kratce.kratce <= 3 && kratce.vse > kratce.kratce, `kratší čtení karty (${JSON.stringify(kratce)})`);
+      ocekavej(kratce.kratce <= 3 && kratce.vse > kratce.kratce && kratce.historie && kratce.tlacitko, `kratší čtení karty i s krátkou historií a jejím 🔊 (${JSON.stringify(kratce)})`);
       await page.evaluate(() => { document.querySelector('#info .info-ovladani .zavrit')?.click(); const v = document.getElementById('hledat'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); });
       // Pomalá akce (B065): po chvíli „⏳ Načítám…“, po dokončení hláška zmizí.
       const nacitam = await page.evaluate(async () => {
@@ -7947,6 +8069,10 @@ const ticho = (k) => k.addInitScript(() => {
         const mz = await g.modulVrstvy('zvirataCesko');
         mz.karta(z.body.findIndex((b) => b[0] === 'Vydra říční'));
         v.vydra = await pockej(/Prostředí\s*řeky, rybníky a mokřady/) && await pockej(/Co jí: ryby/) && await pockej(/Váha: asi 8 kg/);
+        // Karta zvířete se přečte i s potravou a velikostí (K243) – celá i zkráceně.
+        const cteni = (o) => g.textKarty(o).map((c) => (typeof c === 'string' ? c : c.text)).join('');
+        v.cteniVydry = /Co jí: ryby/.test(cteni({})) && /Váha: asi 8 kg/.test(cteni({})) && /Co jí: ryby/.test(cteni({ kratce: true }))
+          && /(Délka|Výška|Rozpětí)[^:]*: asi/.test(cteni({ kratce: true }));
         mz.karta(z.body.findIndex((b) => b[0] === 'Vlk'));
         v.vlk = await pockej(/Váha: asi 40 kg/);
         const r = SADY2.rozhledny.body;
@@ -7992,7 +8118,7 @@ const ticho = (k) => k.addInitScript(() => {
         v.cisla.zavreno = !d?.open;
         return v;
       });
-      ocekavej(!cesko539.bezProstredi.length && cesko539.vydra && cesko539.vlk && cesko539.treti && cesko539.nejvyssi && cesko539.lipno && !cesko539.bezPlochy.length
+      ocekavej(!cesko539.bezProstredi.length && cesko539.vydra && cesko539.cteniVydry && cesko539.vlk && cesko539.treti && cesko539.nejvyssi && cesko539.lipno && !cesko539.bezPlochy.length
         && cesko539.rekordTlacitko && cesko539.rekordVrstva && cesko539.filtr && cesko539.cisla.karet >= 12 && Object.values(cesko539.cisla).every(Boolean),
         `zvířata Česka, rozhledny, přehrady, rekord a Česko v číslech (${JSON.stringify(cesko539)})`);
       // Výprava po vrstvě (dávka 530): zapne svou vrstvu, začne nejblíž Praze (Benátky) a po zavření vrstvu zase vypne.
@@ -8700,7 +8826,8 @@ const ticho = (k) => k.addInitScript(() => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const m = await import(`/assets/hlas.js?v=${v}`);
         return ['V Tokiu je 15:30.', 'Slunce vyjde v 6:02.', 'Je 1:00.', 'Měřítko 1:50 000', 'Skóre 3:2'].map((x) => m.proRec(x))
-          .concat(m.proRec('Víno z Bordeaux, letěli jsme do New Yorku a pak do Chile; rwandská gorila, Mount Everest, Mountain, Nicea, K25.'));
+          .concat(m.proRec('Víno z Bordeaux, letěli jsme do New Yorku a pak do Chile; rwandská gorila, Mount Everest, Mountain, Nicea, K25.'))
+          .concat(m.vyslovCizi('Gejzír Strokkur, Willendorfská venuše, Weddellovo moře, píchoš Woodův, jeskyně Son Doong, vesnice Ganvié, Moraine Lake, Thwaitesův ledovec, Vlhké tropy Queenslandu.'));
       });
       // Referát o státě: vlajka a údaje (hlavní město, sousedé) + místa na poznámky.
       await page.evaluate(() => window.globus.ukazStat?.('FRA'));
@@ -9060,6 +9187,9 @@ const ticho = (k) => k.addInitScript(() => {
       // Výslovnost cizích názvů (Bordeaux → bordó) i s českou koncovkou, ale ne uprostřed jiných slov.
       ocekavej(casy[5] === 'Víno z bordó, letěli jsme do ňújorku a pak do čile; ruandská gorila, maunt Everest, Mountain, Nicea, K25.',
         `výslovnost cizích názvů (${casy[5]})`);
+      // Výslovnost jmen z nových vrstev (K242, K260).
+      ocekavej(casy[6] === 'Gejzír strokur, vilendorfská venuše, vedelovo moře, píchoš vudův, jeskyně son dong, vesnice ganvje, morejn lejk, tvejtsův ledovec, Vlhké tropy kvínslendu.',
+        `výslovnost jmen z nových vrstev (${casy[6]})`);
       await page.evaluate(() => window.globus.rychlyKviz('pravdaLez'));
       await page.waitForSelector('dialog#kvizy3[open] .kviz-moznost', { timeout: 30_000 });
       const hra = await page.evaluate(() => {

@@ -6,7 +6,7 @@
 //    která se k rádiu připojí, přečte jen název písně a hned se odpojí.
 // Odkazy se ukážou jen u písničky, kterou zná katalog iTunes – ne u zpráv, reklamy nebo názvu rádia.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=6ca38211';
+import { SLUZBA } from './sluzba.js?v=6795bb30';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
 // Šetření dotazů (služba Glóbu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,

@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=6ca38211';
-import { titulek } from './titulky.js?v=6ca38211';
-import { SADY2, textKvete } from './sady2.js?v=6ca38211';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=6ca38211';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=6ca38211';
+import { h, ostrejsiNahled } from './dom.js?v=6795bb30';
+import { titulek } from './titulky.js?v=6795bb30';
+import { SADY2, textKvete } from './sady2.js?v=6795bb30';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=6795bb30';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=6795bb30';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -173,19 +173,40 @@ function ikona(emoji, barva, tloustka = 3) {
   const c = document.createElement('canvas');
   c.width = c.height = s;
   const g = c.getContext('2d');
+  // Kroužek podle prostředí (tloušťka 5: zvířata Česka, rostliny) je o kousek menší a má tmavý obrys – světlé barvy
+  // prostředí jsou vidět i na světlé mapě (K255).
+  const r = s / 2 - (tloustka > 3 ? 4.5 : 3);
   g.beginPath();
-  g.arc(s / 2, s / 2, s / 2 - 3, 0, Math.PI * 2);
+  g.arc(s / 2, s / 2, r, 0, Math.PI * 2);
   g.fillStyle = 'rgba(255,255,255,0.93)';
   g.fill();
   g.lineWidth = tloustka;
   g.strokeStyle = barva;
   g.stroke();
+  if (tloustka > 3) {
+    g.beginPath();
+    g.arc(s / 2, s / 2, r + tloustka / 2 + 0.75, 0, Math.PI * 2);
+    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(0,0,0,0.6)';
+    g.stroke();
+  }
   g.font = `${s * 0.54}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(emoji, s / 2, s / 2 + s * 0.04);
   return g.getImageData(0, 0, s, s);
 }
+
+// Předškolák (K261): ikonky o třetinu větší – malý prst se do nich lépe trefí; přepnutí režimu je zvětší hned.
+const velikostIkon = () => {
+  const k = document.body?.classList.contains('predskolak') ? 1.35 : 1;
+  return ['interpolate', ['linear'], ['zoom'], 1, 0.55 * k, 5, 0.85 * k];
+};
+const NA_MAPE = new Set();
+document.addEventListener('globus-rezim', (e) => {
+  if (!('predskolak' in (e.detail || {}))) return;
+  for (const v of NA_MAPE) if (v.map.getLayer(v.id)) v.map.setLayoutProperty(v.id, 'icon-size', velikostIkon());
+});
 
 class BodyVrstva {
   /** api: { map, sada, prvniPopisek, otevriInfo, hlavicka, fakt, souhrn(wiki), zobrazStav } */
@@ -212,11 +233,12 @@ class BodyVrstva {
     this.map.addLayer({
       id: this.id, type: 'symbol', source: this.id,
       layout: {
-        'icon-image': ['get', 'obr'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.55, 5, 0.85], 'icon-allow-overlap': true,
+        'icon-image': ['get', 'obr'], 'icon-size': velikostIkon(), 'icon-allow-overlap': true,
         'text-field': ['step', ['zoom'], '', 3.2, ['get', 'n']], 'text-font': ['Noto Sans Bold'], 'text-size': 11.5, 'text-offset': [0, 1.5], 'text-anchor': 'top', 'text-optional': true,
       },
       paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     }, this.map.getLayer(this.api.prvniPopisek) ? this.api.prvniPopisek : undefined);
+    NA_MAPE.add(this);
   }
 
   nastav(zap) {
@@ -274,6 +296,7 @@ class BodyVrstva {
         const src = ostrejsiNahled(sh) || sh?.originalimage?.source;
         if (!src) return;
         foto.src = src;
+        foto.alt = `Fotka: ${sh?.title || nazev}`;
         foto.hidden = false;
       }).catch(() => {});
     }

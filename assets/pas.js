@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=6ca38211';
-import { blokNalepek } from './nalepky.js?v=6ca38211';
+import { h } from './dom.js?v=6795bb30';
+import { blokNalepek } from './nalepky.js?v=6795bb30';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -425,14 +425,36 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
     };
     let snimek = 0;
     knizka.addEventListener('scroll', () => { cancelAnimationFrame(snimek); snimek = requestAnimationFrame(ukazStranu); }, { passive: true });
-    knizka.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); listujNa(cislo() + (e.key === 'ArrowRight' ? 1 : -1)); }
-    });
+    // Klávesnice (K239): šipky i Page Up / Page Down listují, Home a End skočí na první a poslední stranu – i když je
+    // fokus na tlačítkách ◀ ▶ nebo na tečkách stran.
+    const klavesy = (e) => {
+      const krok = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+      if (krok) listujNa(cislo() + krok);
+      else if (e.key === 'Home' || e.key === 'End') listujNa(e.key === 'Home' ? 0 : radky.length - 1);
+      else return;
+      e.preventDefault();
+    };
+    // První otevření (K238): nad knížkou nápověda a knížka se dvakrát pohne do strany – až když je vidět na obrazovce.
+    let ukazka = false;
+    try { ukazka = !localStorage.getItem('globus-pas-listovani'); } catch { /* soukromé okno */ }
+    const napoveda = ukazka ? h('p', { class: 'pas-napoveda' }, h('span', { class: 'pas-napoveda-ruka', 'aria-hidden': 'true' }, '👆'),
+      ' Listuj do stran jako v knížce – táhni prstem, nebo klepni na ◀ ▶.') : null;
     const listovani = h('div', { class: 'pas-listovani' },
       h('button', { type: 'button', class: 'tlacitko-sekundarni pas-listuj', 'aria-label': 'Předchozí strana pasu', onclick: () => listujNa(cislo() - 1) }, '◀'),
       strana,
       h('button', { type: 'button', class: 'tlacitko-sekundarni pas-listuj', 'aria-label': 'Další strana pasu', onclick: () => listujNa(cislo() + 1) }, '▶'));
     ukazStranu();
+    const kniha = h('section', { class: 'pas-kniha', onkeydown: klavesy }, listovani, napoveda, knizka, h('div', { class: 'pas-tecky' }, ...tecky));
+    if (ukazka && typeof IntersectionObserver === 'function') {
+      const pozorovatel = new IntersectionObserver((zaznamy) => {
+        if (!zaznamy.some((z) => z.isIntersecting)) return;
+        pozorovatel.disconnect();
+        try { localStorage.setItem('globus-pas-listovani', '1'); } catch { /* soukromé okno */ }
+        kniha.classList.add('pas-ukazka');
+        setTimeout(() => { kniha.classList.remove('pas-ukazka'); napoveda?.remove(); }, 8000);
+      }, { threshold: 0.25 });
+      pozorovatel.observe(knizka);
+    }
     el.replaceChildren(
       h('div', { class: 'dialog-hlava' },
         h('div', {},
@@ -474,10 +496,10 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
               ? h('span', { class: 'pas-razitko pas-razitko-text', title: nazev }, ikona) : h('span', { class: 'pas-razitko prazdne', title: `${nazev} – ještě nenavštíveno` }, '?'))),
             ...MINULOST.map((rok) => (this.d.objev?.era?.[rok]
               ? h('span', { class: 'pas-razitko pas-razitko-text pas-razitko-rok', title: `Mapa roku ${rok}` }, String(rok)) : h('span', { class: 'pas-razitko prazdne', title: `Rok ${rok} – ještě neprošlý` }, '?'))))),
-        h('section', { class: 'pas-kniha' }, listovani, knizka, h('div', { class: 'pas-tecky' }, ...tecky)),
+        kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=6ca38211').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=6795bb30').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

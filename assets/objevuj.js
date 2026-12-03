@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=6ca38211';
-import { KAMERY, SLUZBA } from './sluzba.js?v=6ca38211';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6ca38211';
+import { h } from './dom.js?v=6795bb30';
+import { KAMERY, SLUZBA } from './sluzba.js?v=6795bb30';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=6795bb30';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -520,13 +520,16 @@ export function vykresliObjevuj(el, api) {
   const nedavne = posledni().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
   const oblibene = oblibeneDlazdice().map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]);
   const tipy = doporuceni(api, oblibene, nedavne);
+  // 🆕 Nové (K264): dlaždice z posledních novinek („Co je nového“) – nejvýš osm, nejnovější první.
+  const nove = [...new Set(api.nove || [])].map((k) => vsechny.get(k)).filter((p) => p && api.akce[p[3]]).slice(0, 8);
   const predskolak = document.body.classList.contains('predskolak');
   const jenProMale = predskolak && !vseProPredskolaka;
   const sekce = [...(oblibene.length ? [{ nazev: '⭐ Moje oblíbené', polozky: oblibene, nedavne: true }] : []),
     ...(nedavne.length ? [{ nazev: '🕘 Naposledy', polozky: nedavne, nedavne: true }] : []),
+    ...(nove.length ? [{ nazev: '🆕 Nové', polozky: nove, nedavne: true, nove: true }] : []),
     ...(tipy.length ? [{ nazev: '✨ Mohlo by tě bavit', polozky: tipy, nedavne: true }] : []), ...OBJEVUJ]
     .map((s) => (jenProMale ? { ...s, polozky: s.polozky.filter((p) => PRO_PREDSKOLAKY.has(p[3])) } : s)).filter((s) => s.polozky.length);
-  const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null, style: s.barva ? `--barva-skupiny:${s.barva}` : null },
+  const telo = h('div', { class: 'objevuj-telo' }, ...sekce.map((s) => h('section', { 'data-nedavne': s.nedavne ? '1' : null, 'data-nove': s.nove ? '1' : null, style: s.barva ? `--barva-skupiny:${s.barva}` : null },
     h('h3', {}, s.nazev, s.nedavne ? null : tlacitkoHlas(h, () => `${s.nazev}. ${s.polozky.filter(([, , , klic]) => api.akce[klic]).map(([, nazev, popis]) => `${nazev}: ${popis}`).join(' ')}`, `Přečíst: ${s.nazev}`)),
     h('div', { class: 'objevuj-mrizka' }, ...s.polozky.filter(([, , , klic]) => api.akce[klic]).map(dlazdice)))));
   // Hledání v dlaždicích (bez diakritiky): „sopky“, „vlajky“, „mars“…

@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=6ca38211';
+import { h } from './dom.js?v=6795bb30';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -241,11 +241,11 @@ export function tahemZavrit(el, zavri) {
 }
 
 // ------------------------------------------------------------------ klávesové zkratky
-/** akce: { objevuj, kviz, vrstvy, hledat, mereni, pas, domu }; smi(): zkratky jen na glóbu (ne ve vesmíru, kvízu…) */
+/** akce: { objevuj, kviz, vrstvy, hledat, mereni, pas, domu, zvirata, rostliny }; smi(): zkratky jen na glóbu (ne ve vesmíru, kvízu…) */
 export function zkratky(akce, smi = () => true) {
   document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]') || !smi()) return;
-    const mapa = { o: 'objevuj', k: 'kviz', v: 'vrstvy', h: 'hledat', m: 'mereni', p: 'pas', d: 'domu' };
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]') || !smi()) return;
+    const mapa = { o: 'objevuj', k: 'kviz', v: 'vrstvy', h: 'hledat', m: 'mereni', p: 'pas', d: 'domu', z: 'zvirata', r: 'rostliny' };
     const a = mapa[e.key.toLowerCase()];
     if (a && akce[a]) {
       e.preventDefault();
