@@ -4,9 +4,9 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=2d836094';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=2d836094';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=2d836094';
+import { h } from './dom.js?v=282c49d1';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=282c49d1';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=282c49d1';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -362,10 +362,8 @@ export function vytvorOvladani(api) {
   // (jinak by dítě v neviditelném kvízu odpovídalo). Psaní do polí a tlačítka v Listu fungují dál.
   window.addEventListener('keydown', (e) => {
     if (!otevreno || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    const naStrance = e.target === document.body || e.target === document.documentElement;
     const vyprava = document.getElementById('vyprava')?.hidden === false;
-    if (/^[1-4]$/.test(e.key) || (naStrance && (e.key === 'Enter' || e.key === ' '))
-      || (naStrance && vyprava && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) e.stopPropagation();
+    if (/^[1-4]$/.test(e.key) || e.key === 'Enter' || e.key === ' ' || (vyprava && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'))) e.stopPropagation();
   }, true);
   // Na telefonu jde List zavřít tahem dolů za hlavičku (nebo za obsah, když je odrolovaný nahoru).
   {

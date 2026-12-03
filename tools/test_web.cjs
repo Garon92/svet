@@ -2222,21 +2222,22 @@ const ticho = (k) => k.addInitScript(() => {
     ocekavej(hledaniNap.radia.length >= 1 && hledaniNap.radia.length < 15 && hledaniNap.radia.some((n) => /rádi/i.test(n)) && hledaniNap.nic && hledaniNap.nastaveni && hledaniNap.vse >= 20 && hledaniNap.obsah >= 5
       && hledaniNap.pismo[0] === '1.5' && hledaniNap.pismo[1] === '1.5' && hledaniNap.pismoZpet === '1',
       `hledání v nápovědě (${JSON.stringify(hledaniNap)})`);
-    // Hledání v nápovědě najde i dlaždice z Objevuj (K265) – „gejzír“ → kvíz a kartičky s gejzíry (vrstva Gejzíry
-    // a horké prameny je od dávky 549 přepínač Na glóbu, ne dlaždice).
+    // Hledání v nápovědě najde i dlaždice nabídky (K265) – „gejzír“ → řádek s „Vyzkoušet“ (kvíz a kartičky s gejzíry);
+    // každá jednou – dřívější oddíl „🚀 V Objevuj“ je ukazoval podruhé.
     const napovedaObjevuj = await page.evaluate(async () => {
       const d = document.getElementById('napoveda');
       const pole = d.querySelector('.napoveda-hledat');
       pole.value = 'gejzir';
       pole.dispatchEvent(new Event('input'));
-      for (let i = 0; i < 50 && !d.querySelector('.napoveda-objevuj:not([hidden]) button'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
-      const v = { dlazdice: [...d.querySelectorAll('.napoveda-objevuj:not([hidden]) button')].map((b) => b.textContent) };
+      const radky = [...d.querySelectorAll('.napoveda-polozka:not([hidden])')].filter((li) => !li.closest('[hidden]'));
+      const v = { radky: radky.map((li) => li.querySelector('strong')?.firstChild?.textContent || ''), vyzkouset: radky.filter((li) => [...li.querySelectorAll('button')].some((b) => /Vyzkoušet/.test(b.textContent))).length,
+        dvojnik: d.querySelectorAll('.napoveda-objevuj').length };
       pole.value = '';
       pole.dispatchEvent(new Event('input'));
-      v.schovano = d.querySelector('.napoveda-objevuj').hidden;
       return v;
     });
-    ocekavej(napovedaObjevuj.dlazdice.some((t) => /gejzír/i.test(t)) && napovedaObjevuj.schovano, `nápověda najde i dlaždice z Objevuj (${JSON.stringify(napovedaObjevuj)})`);
+    ocekavej(napovedaObjevuj.radky.some((t) => /gejzír/i.test(t)) && napovedaObjevuj.vyzkouset >= 1 && napovedaObjevuj.dvojnik === 0
+      && new Set(napovedaObjevuj.radky).size === napovedaObjevuj.radky.length, `nápověda najde i dlaždice nabídky, každou jednou (${JSON.stringify(napovedaObjevuj)})`);
     await page.evaluate(() => [...[...document.querySelectorAll('#napoveda .napoveda-polozka')].find((li) => li.textContent.includes('Kalendář svátků')).querySelectorAll('button')]
       .find((b) => /Vyzkoušet/.test(b.textContent)).click());
     await page.waitForSelector('#info:not([hidden]) .kalendar-mesic', { timeout: 30_000 });
@@ -3817,6 +3818,96 @@ const ticho = (k) => k.addInitScript(() => {
       && /tanec,elektro/.test(nahodneFiltr.styly) && /duchovni/.test(nahodneFiltr.styly) && /film/.test(nahodneFiltr.styly),
     `náhodné rádio podle světadílu a stylu (${JSON.stringify(nahodneFiltr)})`);
 
+    krok('ovládání 5: přechody mezi aktivitami – výprava z dlaždice zavře kvíz, šipky pod Listem, klávesy pod oknem, Hledačka, poklad');
+    {
+      // Výprava z dlaždice (Po Labi) nad rozehraným kvízem: kvíz se zavře jako při cestě přes výběr výprav.
+      // Pak List nad výpravou: šipky výpravě nepatří, ani když je fokus na nadpisu Listu (po otevření tam je).
+      const vyprava = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        g.kviz.otevri();
+        const r = { kvizPred: g.kviz.otevreny };
+        g.akce.vypravaLabe();
+        for (let i = 0; i < 50 && document.getElementById('vyprava').hidden; i += 1) await cekej(100);
+        Object.assign(r, { kvizPo: g.kviz.otevreny, vyprava: !document.getElementById('vyprava').hidden });
+        let sipek = 0;
+        const spion = (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') sipek += 1; };
+        document.addEventListener('keydown', spion);
+        g.ovladani.otevri('hraj', { fokus: true });
+        r.fokus = document.activeElement?.id;
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        g.ovladani.zavri();
+        document.activeElement?.blur();
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+        document.removeEventListener('keydown', spion);
+        r.sipek = sipek;
+        document.querySelector('#vyprava .zavrit')?.click();
+        return r;
+      });
+      ocekavej(vyprava.kvizPred && !vyprava.kvizPo && vyprava.vyprava && vyprava.fokus === 'list-nadpis' && vyprava.sipek === 1,
+        `výprava z dlaždice zavře kvíz, šipka pod Listem výpravu neposune (${JSON.stringify(vyprava)})`);
+
+      // Kvíz pod otevřeným oknem (nápověda) nedostane 1–4 – dítě by odpovídalo do kvízu, který nevidí.
+      const podOknem = await page.evaluate(async () => {
+        const g = window.globus;
+        const k = g.kviz;
+        Object.assign(k.nastaveni, { tema: 'staty', rezim: 'poznej', oblast: '01_Evropa', hraci: '1', vyber: 'vse' });
+        k.otevri();
+        await k.start();
+        await g.akce.napoveda();
+        const r = { okno: document.getElementById('napoveda').open };
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+        r.vOkne = !!k.vyreseno;
+        document.getElementById('napoveda').close();
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }));
+        r.bezOkna = !!k.vyreseno;
+        k.zavri();
+        k.zahodPauzu?.();
+        return r;
+      });
+      ocekavej(podOknem.okno && !podOknem.vOkne && podOknem.bezOkna, `kvíz pod otevřenou nápovědou na 1 neodpoví (${JSON.stringify(podOknem)})`);
+
+      // Hledačka: kvíz (klávesa K) ji ukončí – jinak by si dál brala klepnutí do mapy; Esc ji ukončí taky.
+      const hledacka = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        g.akce.hledacka();
+        for (let i = 0; i < 100 && !g.hledacka?.aktivni; i += 1) await cekej(100);
+        const r = { start: !!g.hledacka?.aktivni };
+        g.akce.kviz();
+        await cekej(100);
+        Object.assign(r, { poKvizu: g.hledacka?.aktivni, kviz: g.kviz.otevreny, panel: !!document.querySelector('.hledacka-panel') });
+        g.kviz.zavri();
+        g.akce.hledacka();
+        for (let i = 0; i < 100 && !g.hledacka?.aktivni; i += 1) await cekej(100);
+        r.znovu = !!g.hledacka?.aktivni;
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await cekej(100);
+        Object.assign(r, { poEsc: g.hledacka?.aktivni, panelPoEsc: !!document.querySelector('.hledacka-panel') });
+        return r;
+      });
+      ocekavej(hledacka.start && !hledacka.poKvizu && hledacka.kviz && !hledacka.panel && hledacka.znovu && !hledacka.poEsc && !hledacka.panelPoEsc,
+        `Hledačka: kvíz i Esc ji ukončí (${JSON.stringify(hledacka)})`);
+
+      // Tajný poklad: v hlášce „✕ Konec hledání“ (na telefonu Esc není); Esc, který zavírá okno, hledání neukončí.
+      const poklad = await page.evaluate(async () => {
+        const g = window.globus;
+        const stav = () => document.getElementById('stav');
+        const konec = () => [...stav().querySelectorAll('button')].find((b) => /Konec hledání/.test(b.textContent));
+        await g.akce.poklad();
+        const r = { tlacitko: !!konec() };
+        await g.akce.napoveda();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        document.getElementById('napoveda').close();
+        r.poEscVOkne = !!konec();
+        konec()?.click();
+        r.konec = /Hledání pokladu skončilo/.test(stav().textContent);
+        return r;
+      });
+      ocekavej(poklad.tlacitko && poklad.poEscVOkne && poklad.konec, `Tajný poklad: Konec hledání v hlášce, Esc v okně ho neukončí (${JSON.stringify(poklad)})`);
+    }
+
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
     // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
     const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -4596,15 +4687,19 @@ const ticho = (k) => k.addInitScript(() => {
       await objevuj('Souboj dvou hráčů');
       await page.waitForSelector('dialog#duel[open] .duel-pul.otocena', { timeout: 30_000 });
       const duel = await page.evaluate(async () => {
+        const krizek = () => document.querySelectorAll('#duel > .duel-zavrit').length;
+        const naUvodu = krizek();
         [...document.querySelectorAll('#duel .tlacitko-start')][0].click();
         const d = window.globus.duel;
         const o = d.o;
         document.querySelector(`#duel .duel-odpoved[data-hrac="0"][data-text="${CSS.escape(o.spravne)}"]`).click();
-        const v = { body: d.body.join(':'), otazek: d.otazky.length, zamceno: document.querySelectorAll('#duel .duel-odpoved:disabled').length > 0 };
+        const v = { body: d.body.join(':'), otazek: d.otazky.length, zamceno: document.querySelectorAll('#duel .duel-odpoved:disabled').length > 0, krizek: [naUvodu, krizek()] };
+        document.querySelector('#duel > .duel-zavrit')?.click();
+        v.zavreno = !document.getElementById('duel').open;
         d.zavri();
         return v;
       });
-      ocekavej(duel.body === '1:0' && duel.otazek === 10 && duel.zamceno, `souboj dvou hráčů (${JSON.stringify(duel)})`);
+      ocekavej(duel.body === '1:0' && duel.otazek === 10 && duel.zamceno && duel.krizek.join() === '1,1' && duel.zavreno, `souboj dvou hráčů, ✕ i během hry (${JSON.stringify(duel)})`);
 
       // Souboj o mapu na dvou iPadech: dvě okna, spojení kódem (BroadcastChannel), dvě kola.
       await page.evaluate(() => history.replaceState(null, '', `${location.pathname}?spojeni=kanal${location.hash}`));
@@ -6381,12 +6476,12 @@ const ticho = (k) => k.addInitScript(() => {
         [...sekce.querySelectorAll('button')].find((b) => /Přidat/.test(b.textContent)).click();
         const pocet = sekce.querySelectorAll('.vlastni-otazky li').length;
         [...sekce.querySelectorAll('button')].find((b) => /Hrát/.test(b.textContent)).click();
-        return { pocet, otazka: document.querySelector('#vlastni-kviz h2')?.textContent };
+        return { pocet, otazka: document.querySelector('#vlastni-kviz h2')?.textContent, zavrit: !!document.querySelector('#vlastni-kviz .dialog-hlava .zavrit') };
       });
       await page.evaluate(() => [...document.querySelectorAll('#vlastni-kviz .kviz-moznost')].find((b) => b.textContent === 'Labe').click());
       await cekejNa(page, 'vlastní otázky: hotovo', () => /1 z 1 správně/.test(document.querySelector('#vlastni-kviz')?.textContent || ''));
       await page.evaluate(() => document.getElementById('vlastni-kviz').close());
-      ocekavej(otazka.pocet === 1 && /naše řeka/.test(otazka.otazka || ''), `vlastní otázky (${JSON.stringify(otazka)})`);
+      ocekavej(otazka.pocet === 1 && /naše řeka/.test(otazka.otazka || '') && otazka.zavrit, `vlastní otázky, ✕ v hlavičce (${JSON.stringify(otazka)})`);
       // Otázka s fotkou (D079): fotka se zmenší a uloží v zařízení, v seznamu je 📷, v kvízu se ukáže, smazáním zmizí.
       const sFotkou = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -6608,6 +6703,10 @@ const ticho = (k) => k.addInitScript(() => {
         window.globus.hlidejHodiny();
       });
       await page.waitForSelector('dialog#odpocinek[open]', { timeout: 30_000 });
+      await page.keyboard.press('Shift'); // opravdová klávesa založí záznam pro Zpět
+      await page.evaluate(() => history.back());
+      await page.waitForTimeout(600);
+      ocekavej(await page.evaluate(() => document.getElementById('odpocinek').open), 'Zpět v prohlížeči okno „Glóbus teď odpočívá“ nezavře');
       await page.evaluate(() => [...document.querySelectorAll('#odpocinek button')].find((b) => /Odemknout/.test(b.textContent)).click());
       await page.waitForSelector('dialog.pin-dialog[open]', { timeout: 30_000 });
       await page.evaluate(() => [...document.querySelectorAll('dialog.pin-dialog button')].find((b) => /Odemknout/.test(b.textContent)).click());

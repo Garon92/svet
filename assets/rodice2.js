@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=2d836094';
-import { mluv } from './hlas.js?v=2d836094';
-import { oslava, zvuk } from './efekty.js?v=2d836094';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=2d836094';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=2d836094';
-import { zmensiFotku } from './denik.js?v=2d836094';
+import { h } from './dom.js?v=282c49d1';
+import { mluv } from './hlas.js?v=282c49d1';
+import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=282c49d1';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=282c49d1';
+import { zmensiFotku } from './denik.js?v=282c49d1';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -637,7 +637,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=2d836094')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=282c49d1')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);
@@ -665,11 +665,14 @@ export function hrajOtazky(otazky) {
   }
   let i = 0;
   let body = 0;
+  const hlava = (nadtitul, nadpis) => h('div', { class: 'dialog-hlava' },
+    h('div', {}, nadtitul ? h('p', { class: 'nadtitul' }, nadtitul) : null, h('h2', { id: 'vlastni-kviz-nadpis' }, nadpis)),
+    h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×')));
   const dalsi = () => {
     if (i >= otazky.length) {
       if (body === otazky.length && body) oslava();
-      d.replaceChildren(h('h2', { id: 'vlastni-kviz-nadpis' }, '✍️ Hotovo!'), h('p', {}, `${body} z ${otazky.length} správně.`),
-        h('form', { method: 'dialog' }, h('button', { class: 'tlacitko-start' }, 'Zavřít')));
+      d.replaceChildren(hlava(null, '✍️ Hotovo!'), h('div', { class: 'nastroj-obsah' }, h('p', {}, `${body} z ${otazky.length} správně.`),
+        h('form', { method: 'dialog' }, h('button', { class: 'tlacitko-start' }, 'Zavřít'))));
       return;
     }
     const o = otazky[i];
@@ -684,7 +687,7 @@ export function hrajOtazky(otazky) {
         obrazek.hidden = false;
       }).catch(() => {});
     }
-    d.replaceChildren(h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length}`), ...(obrazek ? [obrazek] : []), h('h2', { id: 'vlastni-kviz-nadpis' }, o.q),
+    d.replaceChildren(hlava(`Otázka ${i + 1} z ${otazky.length}`, o.q), h('div', { class: 'nastroj-obsah' }, ...(obrazek ? [obrazek] : []),
       h('div', { class: 'kviz-moznosti' }, ...moznosti.map((m) => h('button', {
         type: 'button', class: 'kviz-moznost', onclick: (e) => {
           const ok = m === o.a;
@@ -696,7 +699,7 @@ export function hrajOtazky(otazky) {
           i += 1;
           setTimeout(dalsi, 1400);
         },
-      }, m))), zprava);
+      }, m))), zprava));
     mluv(o.q);
   };
   dalsi();

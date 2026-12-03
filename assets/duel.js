@@ -1,10 +1,10 @@
 // Souboj dvou hráčů na jednom tabletu: obrazovka je rozdělená napůl, horní polovina je otočená pro hráče
 // naproti. Oba vidí stejnou otázku (vlajka, hlavní město, světadíl, kdo je větší) a kdo první klepne správně,
 // získá bod. Kdo klepne špatně, musí v tomhle kole počkat – odpovídat může už jen druhý.
-import { h } from './dom.js?v=2d836094';
-import { mluv } from './hlas.js?v=2d836094';
-import { oslava, zvuk } from './efekty.js?v=2d836094';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=2d836094';
+import { h } from './dom.js?v=282c49d1';
+import { mluv } from './hlas.js?v=282c49d1';
+import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=282c49d1';
 
 const OTAZEK = 10;
 const KONTINENT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
@@ -81,8 +81,10 @@ class Duel {
   }
 
   // Obě poloviny: horní (otočená) pro hráče 2, dolní pro hráče 1.
+  // Mezi polovinami ✕ po celou hru (dřív se během hry nedalo odejít jinak než klávesou Esc).
   poloviny(obsah) {
-    return [1, 0].map((i) => h('section', { class: `duel-pul duel-hrac-${i}${i === 1 ? ' otocena' : ''}`, style: `--barva:${HRACI[i].barva}`, 'aria-label': `${HRACI[i].nazev} hráč` }, ...obsah(i)));
+    const [nahore, dole] = [1, 0].map((i) => h('section', { class: `duel-pul duel-hrac-${i}${i === 1 ? ' otocena' : ''}`, style: `--barva:${HRACI[i].barva}`, 'aria-label': `${HRACI[i].nazev} hráč` }, ...obsah(i)));
+    return [nahore, h('button', { type: 'button', class: 'zavrit duel-zavrit', 'aria-label': 'Ukončit souboj', title: 'Ukončit souboj', onclick: () => this.zavri() }, '×'), dole];
   }
 
   uvod() {
@@ -91,7 +93,7 @@ class Duel {
       h('p', { class: 'duel-nazev' }, `${HRACI[i].ikona} ${HRACI[i].nazev} hráč`),
       h('p', {}, 'Sedněte si naproti sobě. Kdo první klepne na správnou odpověď, získá bod.'),
       i === 0 ? h('div', { class: 'duel-tlacitka' },
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.start() }, '▶ Začít souboj'),
+        h('button', { type: 'button', class: 'tlacitko-start', autofocus: true, onclick: () => this.start() }, '▶ Začít souboj'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')) : null,
     ]));
   }
