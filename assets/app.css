@@ -89,11 +89,6 @@ a { color: var(--akcent); }
 .vysledky .prazdne { color: var(--text-tlumeny); cursor: default; }
 
 /* ------------------------------------------------------------------ vrstvy */
-.tlacitko-vrstvy {
-  position: fixed; top: var(--okraj); right: var(--okraj); z-index: 5;
-  display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; font-weight: 600;
-}
-.tlacitko-vrstvy[aria-expanded="true"] { visibility: hidden; }
 /* Vrstvy jsou od dávky 549 stránkou Listu (Na glóbu) – žádný vlastní plovoucí panel. */
 .vrstvy { padding: 0; }
 /* Nadpis s křížkem zůstane nahoře i po posunutí dlouhého seznamu vrstev. */
@@ -199,7 +194,6 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .info-mapy p { margin: 0 0 8px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .stitky { display: flex; flex-wrap: wrap; gap: 6px; }
 .krajina-seznam h3 { font-size: calc(15px * var(--pismo)); margin: 12px 0 6px; }
-.objevuj-predskolak { text-align: center; margin: 18px 0 8px; }
 .vyprava-rozhled { text-align: center; margin: 4px 0; }
 /* Kdo koho jí? (F080) */
 .retezce-karty { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
@@ -273,10 +267,6 @@ body.p-bezAnimaci .kostra-radek, html.uspora .kostra-radek { animation: none; }
 .tlacitko-hlavni:hover { filter: brightness(1.08); }
 .tlacitko-kulate { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; padding: 0; }
 .tlacitko-kulate:hover { border-color: var(--akcent); }
-#otacet[aria-pressed="true"] { color: var(--akcent); border-color: rgba(88, 196, 255, 0.6); }
-#otacet[aria-pressed="true"] svg { animation: tocit 4s linear infinite; }
-@keyframes tocit { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { #otacet svg { animation: none !important; } }
 
 .stav {
   position: fixed; left: 50%; bottom: calc(var(--okraj) + 4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5;
@@ -445,8 +435,6 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
   .logo p { display: none; }
   .logo h1 { font-size: calc(17px * var(--pismo)); }
   .logo-ikona { width: 28px; height: 28px; }
-  .tlacitko-vrstvy span { display: none; }
-  .tlacitko-vrstvy { width: 46px; padding: 0; justify-content: center; }
   .fakta { grid-template-columns: 1fr; }
   .mapy-mrizka { grid-template-columns: 1fr; }
 }
@@ -456,11 +444,6 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 .dialog-foto > form .zavrit:hover { background: rgba(0, 0, 0, 0.8); }
 
 /* ------------------------------------------------------------------ kvíz */
-.tlacitko-kviz {
-  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: calc(15px * var(--pismo));
-  background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; border-color: rgba(255, 255, 255, 0.35);
-}
-.tlacitko-kviz:hover { filter: brightness(1.06); }
 .novinky-starsi { margin: 10px 0; }
 .novinky-starsi > summary { cursor: pointer; font-weight: 700; padding: 6px 0; color: var(--text-tlumeny); }
 .odpocet-seznam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
@@ -490,13 +473,6 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 .kviz-tyden-sloupec { display: block; width: 100%; max-width: 26px; height: calc(4px + var(--v, 0) * 34px); border-radius: 4px 4px 2px 2px; background: var(--akcent); opacity: 0.75; }
 .kviz-tyden-den.dnes .kviz-tyden-sloupec { opacity: 1; background: var(--zelena); }
 .kviz-tyden-den small { font-size: calc(10.5px * var(--pismo)); color: var(--text-tlumeny); }
-/* Denní cíl: kroužek v rohu tlačítka Kvíz se plní (--cil 0–1), po splnění zelené ✓. */
-#kviz-tlacitko { position: relative; }
-#kviz-tlacitko[data-cil]::after { content: ''; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, var(--panel-plny) 0 5px, transparent 5.5px), conic-gradient(var(--zelena) calc(var(--cil, 0) * 360deg), rgba(255, 255, 255, 0.35) 0);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
-#kviz-tlacitko[data-cil="hotovo"]::after { content: '✓'; background: var(--zelena); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
-body.kviz-otevreny .tlacitko-kviz { box-shadow: 0 0 0 3px rgba(255, 207, 90, 0.45), var(--stin); }
 .kviz h2 { margin: 2px 0 12px; font-size: calc(22px * var(--pismo)); line-height: 1.2; padding-right: 36px; }
 .kviz h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .kviz > .zavrit { position: absolute; top: 10px; right: 10px; }
@@ -587,17 +563,9 @@ body.hlas-ok .cteni-tlacitko[hidden] { display: none; }
 .cteni-tlacitko:hover { border-color: var(--akcent); }
 .cteni-tlacitko[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.22); box-shadow: 0 0 0 2px rgba(255, 207, 90, 0.35); }
 @media (pointer: coarse) { .cteni-tlacitko { width: 40px; height: 40px; } }
-.mesic-tlacitko {
-  flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara);
-  background: var(--panel-svetly); font-size: calc(18px * var(--pismo)); line-height: 1;
-}
-.mesic-tlacitko:hover { border-color: var(--akcent); }
-@media (pointer: coarse) { .mesic-tlacitko { width: 40px; height: 40px; } }
-/* Na úzkém telefonu by se hlavička nevešla – Měsíc je i v Objevuj (Dnes večer na obloze). */
-@media (max-width: 430px) { .mesic-tlacitko { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tlacitko-hlas.mluvi { animation: none; } }
 .napoveda-rychlost, .napoveda-predvolby { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 10px; font-size: calc(14px * var(--pismo)); }
-.napoveda-polozka strong .tlacitko-hlas, .objevuj-telo h3 .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
+.napoveda-polozka strong .tlacitko-hlas { width: 28px; height: 28px; font-size: calc(13px * var(--pismo)); vertical-align: -2px; }
 .dejiny-text .tlacitko-hlas { width: 28px; height: 28px; margin-left: 4px; vertical-align: -6px; }
 
 /* ------------------------------------------------------------------ karta: doplňky */
@@ -640,19 +608,6 @@ body.kviz-otevreny .znacka-obal { display: none; }
 @media (max-width: 899px) {
   .tisk-telo { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
   .tisk-nahled { order: -1; }
-}
-
-/* ------------------------------------------------------------------ nástroje v hlavičce */
-.nastroje { display: flex; gap: 6px; }
-.nastroj {
-  flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 8px;
-  border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 10px; font-size: calc(13px * var(--pismo)); font-weight: 600;
-}
-.nastroj svg { width: 18px; height: 18px; }
-.nastroj:hover { border-color: var(--akcent); }
-.nastroj[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.16); color: var(--zluta); }
-@media (max-width: 520px) {
-  .nastroj span { display: none; }
 }
 
 /* ------------------------------------------------------------------ karty: doplňky 2 */
@@ -814,14 +769,6 @@ button.pas-razitko:hover { outline: 2px solid var(--akcent); }
 .pas-pata { margin-top: 18px; font-size: calc(12.5px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ otázka dne */
-.den-tlacitko {
-  margin-left: auto; position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
-  border-radius: 999px; border: 1px solid rgba(255, 207, 90, 0.5); background: rgba(255, 207, 90, 0.1); font-size: calc(13px * var(--pismo)); font-weight: 700;
-}
-.den-tlacitko:hover { border-color: var(--zluta); }
-.den-serie { font-size: calc(12.5px * var(--pismo)); color: var(--zluta); }
-.den-tecka { position: absolute; top: -3px; right: -3px; width: 11px; height: 11px; border-radius: 50%; background: var(--cervena); box-shadow: 0 0 0 2px var(--panel-plny); }
-@media (max-width: 520px) { .den-popisek { display: none; } }
 .dialog-den { width: min(540px, calc(100vw - 24px)); }
 .den-telo { padding: 4px 22px 22px; overflow: auto; }
 .den-otazka { font-size: calc(21px * var(--pismo)); margin: 6px 0 14px; line-height: 1.3; }
@@ -946,8 +893,6 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
 }
 @media (pointer: coarse) {
   button, a, label, summary { -webkit-tap-highlight-color: transparent; }
-  .nastroj { height: 42px; }
-  .den-tlacitko { height: 40px; }
   .zavrit { min-width: 40px; min-height: 40px; }
   body.hlas-ok .tlacitko-hlas, .tlacitko-hlas.viditelne { width: 38px; height: 38px; }
   .stitek { min-height: 38px; padding-inline: 12px; }
@@ -955,12 +900,6 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
   .maplibregl-ctrl-group button { width: 38px; height: 38px; }
   .prepinac { min-height: 40px; }
 }
-
-/* ------------------------------------------------------------------ hlavička: šest nástrojů */
-.nastroj { flex-direction: column; gap: 2px; height: 46px; padding: 0 2px; font-size: calc(11px * var(--pismo)); min-width: 0; }
-.nastroj span { white-space: nowrap; }
-@media (pointer: coarse) { .nastroj { height: 50px; } }
-@media (max-width: 520px) { .nastroj { height: 42px; } }
 
 /* ------------------------------------------------------------------ plánovač cesty */
 .cesta-zabalit { margin: 4px 0 6px; padding-left: 4px; list-style: none; display: grid; gap: 4px; font-size: calc(14px * var(--pismo)); }
@@ -1027,11 +966,6 @@ button.ja-obal { pointer-events: auto; border: 0; padding: 0; background: none; 
 .svatek-popis { margin: 3px 0 0; font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: var(--text-tlumeny); }
 
 /* ------------------------------------------------------------------ hry: pexeso, kvarteto, skládačka */
-.tlacitko-hry {
-  display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 13px; font-weight: 700; font-size: calc(15px * var(--pismo));
-  background: linear-gradient(180deg, #7fe0a3, #34b36b); color: #052814; border-color: rgba(255, 255, 255, 0.35);
-}
-.tlacitko-hry:hover { filter: brightness(1.06); }
 @media (max-width: 899px) {
   body.skladacka-otevrena .akce { display: none; }
 }
@@ -1040,7 +974,6 @@ body.skladacka-otevrena .stav { display: none; }
 #hry-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .hry-telo { overflow: auto; padding: 4px 22px 22px; }
 .hry-volba h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
-.vyprava-text small.hry-rekord { color: var(--zluta); font-weight: 700; }
 .hry-konec h2 { margin: 10px 0; line-height: 1.3; }
 
 .pexeso-info { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 28px; margin: 6px 0 10px; font-weight: 700; }
@@ -1115,12 +1048,6 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
 .kalendar .svatek-ikona { font-size: calc(20px * var(--pismo)); }
 
 /* ------------------------------------------------------------------ nápověda a novinky */
-.napoveda-tlacitko {
-  flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--cara); background: var(--panel-svetly);
-  font-size: calc(17px * var(--pismo)); font-weight: 800; color: var(--akcent); display: grid; place-items: center;
-}
-.napoveda-tlacitko:hover { border-color: var(--akcent); }
-@media (pointer: coarse) { .napoveda-tlacitko { width: 40px; height: 40px; } }
 .dialog-napoveda { width: min(860px, calc(100vw - 24px)); }
 #napoveda-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .napoveda-telo { overflow: auto; padding: 4px 22px 22px; }
@@ -1141,28 +1068,15 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
   .napoveda-seznam, .napoveda-seznam.kratce { grid-template-columns: minmax(0, 1fr); }
   .napoveda-telo { padding: 4px 14px 18px; }
 }
-
-/* Tlačítka dole: na telefonu ikona a pod ní malý popisek (ikony samy o sobě děti neznají), na iPadu ikona s popiskem vedle. */
-@media (max-width: 599px) {
-  .tlacitko-hlavni, .tlacitko-kviz, .tlacitko-hry {
-    width: 54px; height: 54px; padding: 3px 0 0; flex-direction: column; justify-content: center; gap: 2px; border-radius: 16px;
-  }
-  .tlacitko-hlavni span:not(.objevuj-raketa), .tlacitko-kviz span, .tlacitko-hry span { font-size: 10.5px; line-height: 1; letter-spacing: -0.01em; }
-  .tlacitko-kviz svg, .tlacitko-hry svg { width: 20px; height: 20px; }
-  .tlacitko-objevuj .objevuj-raketa { font-size: 18px; line-height: 1; }
-}
 @media (min-width: 600px) and (max-width: 899px) {
   .tlacitko-hlavni { padding: 0 14px 0 12px; }
 }
 
-/* Oznámení: klepnutím se zavře; nepřekrývá otevřený panel (na užší obrazovce jde nahoru, na širší se uhne panelu Vrstvy). */
+/* Oznámení: klepnutím se zavře; na užší obrazovce nepřekrývá otevřený spodní panel (jde nahoru). */
 .oznameni { cursor: pointer; }
 @media (max-width: 899px) {
   body.info-otevrene .oznameni, body.kviz-otevreny .oznameni, body.vyprava-otevrena .oznameni,
-  body.skladacka-otevrena .oznameni, body.vrstvy-otevrene .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
-}
-@media (min-width: 900px) {
-  body.vrstvy-otevrene .oznameni { left: calc(50% - 170px); max-width: calc(100vw - 400px); }
+  body.skladacka-otevrena .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
 }
 
 /* Tlačítko „← Zpět“ v kartě (vedle zavírání). */
@@ -1195,7 +1109,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 /* Na užší obrazovce se ovládání mapy (vpravo dole) při otevřeném spodním panelu schová – prosvítalo by přes něj. */
 @media (max-width: 899px) {
   body.info-otevrene .maplibregl-ctrl-bottom-right, body.kviz-otevreny .maplibregl-ctrl-bottom-right, body.vyprava-otevrena .maplibregl-ctrl-bottom-right,
-  body.skladacka-otevrena .maplibregl-ctrl-bottom-right, body.vrstvy-otevrene .maplibregl-ctrl-bottom-right { visibility: hidden; }
+  body.skladacka-otevrena .maplibregl-ctrl-bottom-right { visibility: hidden; }
 }
 
 /* Spodní panel (karta) na užší obrazovce: úchyt nahoře naznačí, že jde stáhnout dolů. */
@@ -1266,10 +1180,10 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
    (uprostřed by zakrylo Otázku dne v hlavičce). */
 @keyframes oznameni-bok { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (min-width: 700px) and (max-width: 899px) {
-  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena, body.vrstvy-otevrene) .oznameni {
+  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena) .oznameni {
     left: 384px; transform: none; max-width: calc(100vw - 511px); border-radius: 18px;
   }
-  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena, body.vrstvy-otevrene) .oznameni.vidim { animation-name: oznameni-bok; }
+  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena) .oznameni.vidim { animation-name: oznameni-bok; }
 }
 /* ---------------------------------------------------------------- kolo 9 */
 .kviz-varovani { color: var(--zluta); }
@@ -1367,29 +1281,13 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 }
 .napoveda-novinky-odkaz { margin: 0 0 6px; }
 /* ---------------------------------------------------------------- kolo 10 */
-/* Objevuj: velké tlačítko dole a rozcestník s dlaždicemi. */
-.tlacitko-objevuj .objevuj-raketa { font-size: calc(18px * var(--pismo)); line-height: 1; }
-.dialog-objevuj { width: min(980px, calc(100vw - 24px)); }
-.objevuj-telo { display: grid; gap: 6px; padding: 4px 18px 18px; overflow-y: auto; max-height: calc(100dvh - 140px); }
-.objevuj-telo h3 { margin: 12px 0 6px; font-size: calc(15px * var(--pismo)); color: var(--text-tlumeny); }
-.objevuj-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 8px; }
-/* Prstem (B073): o kousek víc místa mezi dlaždicemi, ať se netrefí vedlejší. */
-@media (pointer: coarse) { .objevuj-mrizka { gap: 11px; } }
 .objevuj-dlazdice { display: flex; align-items: center; gap: 12px; padding: 12px; min-height: 64px; text-align: left; border-radius: 14px;
   border: 1px solid var(--cara); background: var(--panel-svetly); color: var(--text); cursor: pointer; }
 .objevuj-dlazdice:hover, .objevuj-dlazdice:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
 /* Barva skupiny (B081): proužek vlevo u dlaždice a u nadpisu skupiny (vesmír fialová, příroda zelená…). */
 .objevuj-dlazdice { box-shadow: inset 4px 0 0 var(--barva-skupiny, transparent); }
-.objevuj-telo section[style] > h3 { border-left: 4px solid var(--barva-skupiny); padding-left: 8px; border-radius: 2px; }
 .objevuj-dlazdice.zapnuto { border-color: var(--zelena); }
 .objevuj-dlazdice.bez-internetu { opacity: 0.55; }
-.objevuj-polozka { position: relative; display: grid; }
-.objevuj-polozka[hidden] { display: none; }
-.objevuj-polozka > .objevuj-dlazdice { width: 100%; height: 100%; padding-right: 40px; }
-.objevuj-hvezda { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
-  background: rgba(0, 0, 0, 0.18); font-size: 14px; line-height: 30px; opacity: 0.35; filter: grayscale(1); cursor: pointer; }
-.objevuj-hvezda:hover, .objevuj-hvezda:focus-visible { opacity: 0.8; }
-.objevuj-hvezda[aria-pressed="true"] { opacity: 1; filter: none; background: rgba(255, 207, 90, 0.28); }
 .objevuj-ikona { flex: none; font-size: calc(30px * var(--pismo)); line-height: 1; width: 40px; text-align: center; }
 .objevuj-text { display: grid; gap: 2px; }
 .objevuj-text strong { font-size: calc(15px * var(--pismo)); }
@@ -1460,17 +1358,13 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .filtr-zvirat-kont { display: flex; flex-wrap: wrap; gap: 4px; }
 .filtr-zvirat-kont .stitek.aktivni { outline: 2px solid var(--zluta); }
 @media (max-width: 899px) {
-  body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena, .vrstvy-otevrene) .legenda-mapy { display: none; }
+  body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena) .legenda-mapy { display: none; }
   .legenda-mapy { max-height: 26vh; }
 }
 /* Na širší obrazovce (iPad na šířku) se legenda při otevřené kartě, kvízu nebo výpravě posune vedle panelu (vlevo je
    široký 360 px) – jinak by zakryla jeho spodek (B023). */
 @media (min-width: 900px) {
   body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena) .legenda-mapy { left: calc(var(--okraj) + 372px); }
-}
-/* Na telefonu má Objevuj raketu a pod ní malý popisek (stejně jako Kvíz a Hry). */
-@media (max-width: 599px) {
-  .tlacitko-objevuj .objevuj-raketa { display: inline; font-size: calc(18px * var(--pismo)); }
 }
 /* Panely režimů (minulost, pravěk, planety, stroj času): „▾ Schovat“ je zmenší na jeden řádek, režim zůstane. */
 .cas-panel .cas-hlava { flex-wrap: wrap; row-gap: 6px; cursor: pointer; }
@@ -1847,7 +1741,7 @@ body.radio-s-pisni .stav { bottom: calc(var(--okraj) + 140px + env(safe-area-ins
 .vesmir canvas:active { cursor: grabbing; }
 #obloha-mapa { position: absolute; inset: 0; }
 /* Ve vesmíru a na obloze nejsou tlačítka glóbu, vrstvy ani legenda – panel režimu je dole. */
-body.ve-vesmiru .akce, body.na-obloze .akce, body.ve-vesmiru .tlacitko-vrstvy, body.na-obloze .tlacitko-vrstvy,
+body.ve-vesmiru .akce, body.na-obloze .akce,
 body.ve-vesmiru .vrstvy, body.na-obloze .vrstvy, body.ve-vesmiru .maplibregl-ctrl-bottom-right, body.na-obloze .maplibregl-ctrl-bottom-right,
 body.ve-vesmiru .maplibregl-ctrl-bottom-left, body.na-obloze .maplibregl-ctrl-bottom-left, body.ve-vesmiru .legenda-mapy, body.na-obloze .legenda-mapy,
 body.ve-vesmiru .tlacitko-narovnat, body.na-obloze .tlacitko-narovnat { display: none !important; }
@@ -1905,9 +1799,8 @@ body.ve-vesmiru .cas-panel, body.na-obloze .cas-panel { bottom: calc(var(--okraj
 .vesmir-zoom-tlacitko:active { transform: scale(0.94); }
 /* Sbalený panel vesmíru: hlavička a řada „kde jsem“ zůstanou. */
 #vesmir-panel.sbaleny > .vesmir-stupne { display: flex !important; }
-/* Malý displej: ve vesmíru a v dalekohledu jen hledání a logo – řádek nástrojů by zakryl půl vesmíru. */
+/* Malý displej: ve vesmíru a v dalekohledu menší hlavička – ať nezakryje půl vesmíru. */
 @media (max-width: 600px), (max-height: 600px) {
-  body.ve-vesmiru .hlavicka .nastroje, body.na-obloze .hlavicka .nastroje { display: none; }
   body.ve-vesmiru .hlavicka, body.na-obloze .hlavicka { padding: 8px; gap: 6px; }
   .vesmir-zoom { top: auto; bottom: calc(50% + 10px); transform: none; }
 }
@@ -2583,10 +2476,6 @@ body.predskolak .avatar-ikony { gap: 12px; }
 .mjz-radek .denik-poznamka { margin: 0; flex: 1; }
 .diktuj-hlasem { flex: none; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; font-size: 18px; }
 .diktuj-hlasem.posloucha { background: var(--zluta); color: #222; }
-.hry-dalsi { margin-top: 14px; }
-.hry-dalsi h3 { margin: 0 0 6px; }
-.hry-vek { margin: 0 0 10px; }
-.hry-vek-delka { color: var(--zluta); font-weight: 600; }
 .odmena-ikony { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
 .odmena-ikona { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-svetly); font-size: 22px; cursor: pointer; }
 .odmena-ikona[aria-checked="true"] { outline: 2px solid var(--zluta); outline-offset: 1px; }
@@ -2595,7 +2484,6 @@ body.predskolak .avatar-ikony { gap: 12px; }
 @media (pointer: coarse) {
   .zavrit, .cas-hlava .zavrit { width: 42px; height: 42px; }
   .info-ovladani > .karta-cteni, .info-ovladani > .karta-sbalit { width: 42px; height: 42px; }
-  .objevuj-hvezda { width: 40px; height: 40px; top: 3px; right: 3px; }
   .vysledek-smazat { width: 40px; height: 40px; }
   .legenda-mapy-sbalit { min-height: 40px; }
   .legenda-mapy-vypnout { min-width: 40px; min-height: 40px; }
@@ -2779,7 +2667,7 @@ dialog.cteci-rezim { max-width: min(96vw, 860px); }
     max-height: calc(100dvh - var(--pod-hlavickou, 196px) - var(--nad-listou, 125px));
   }
   /* Při kvízu a hrách je hledání vypnuté – z hlavičky zůstane jen řádek s logem a otázka začne výš. */
-  body.rezim-hry .hlavicka :is(.hledani, .nastroje) { display: none; }
+  body.rezim-hry .hlavicka .hledani { display: none; }
   .vyprava-foto img { max-height: min(190px, 20vh); }
 }
 @media (max-width: 899px) {
@@ -2813,8 +2701,7 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 .objevuj-hledani { position: sticky; top: -4px; z-index: 2; padding: 6px 0 4px; background: var(--panel-plny); }
 .objevuj-hledat { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); padding: 0 12px; font-size: calc(15px * var(--pismo)); color: var(--text); }
 .objevuj-hledat:focus { outline: none; border-color: var(--akcent); }
-.objevuj-telo section[hidden], .objevuj-dlazdice[hidden], .objevuj-nic[hidden] { display: none; }
-.objevuj-nic { margin: 8px 0; }
+.objevuj-dlazdice[hidden] { display: none; }
 /* Hledání v nápovědě – stejné pole jako v Objevuj. */
 .napoveda-telo > section[hidden], .napoveda-telo > p[hidden], .napoveda-telo > nav[hidden], .napoveda-polozka[hidden] { display: none; }
 .napoveda-obsah { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }

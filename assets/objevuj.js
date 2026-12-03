@@ -1,7 +1,7 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f7911866';
-import { KAMERY, SLUZBA } from './sluzba.js?v=f7911866';
+import { h } from './dom.js?v=2d836094';
+import { KAMERY, SLUZBA } from './sluzba.js?v=2d836094';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).

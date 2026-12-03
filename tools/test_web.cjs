@@ -2723,22 +2723,21 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(navic.tlacitko && !navic.sit && !navic.vodopady, `Vypnout vše navíc i s mřížkou (${JSON.stringify(navic)})`);
 
-      // Vzhled mapy: přepínač Otáčet Zemí (dřívější kulaté tlačítko je schované) – zapne a vypne otáčení.
+      // Vzhled mapy: přepínač Otáčet Zemí – zapne a vypne otáčení (a ukazuje, jestli se Země točí).
       const otaceni = await page.evaluate(() => {
         const o = window.globus.ovladani;
         o.otevri('vrstvy:vzhled', { fokus: false });
         const p = document.getElementById('otaceni-prepinac');
-        const tl = document.getElementById('otacet');
-        const r = { vidim: !!p?.closest('.prepinac')?.offsetParent, pred: tl.getAttribute('aria-pressed') };
+        const r = { vidim: !!p?.closest('.prepinac')?.offsetParent, pred: window.globus.otaceni(), ukazujePred: p.checked };
         p.click();
-        Object.assign(r, { po: tl.getAttribute('aria-pressed'), zaskrtnuto: p.checked });
+        Object.assign(r, { po: window.globus.otaceni(), zaskrtnuto: p.checked });
         p.click();
-        r.zpatky = tl.getAttribute('aria-pressed');
+        Object.assign(r, { zpatky: window.globus.otaceni(), ukazujeZpatky: p.checked });
         o.zavri();
         return r;
       });
-      ocekavej(otaceni.vidim && otaceni.pred !== otaceni.po && otaceni.zaskrtnuto === (otaceni.po === 'true') && otaceni.zpatky === otaceni.pred,
-        `Vzhled mapy: Otáčet Zemí (${JSON.stringify(otaceni)})`);
+      ocekavej(otaceni.vidim && otaceni.ukazujePred === otaceni.pred && otaceni.po === !otaceni.pred && otaceni.zaskrtnuto === otaceni.po
+        && otaceni.zpatky === otaceni.pred && otaceni.ukazujeZpatky === otaceni.pred, `Vzhled mapy: Otáčet Zemí (${JSON.stringify(otaceni)})`);
 
       // Přepínač bez dlaždice jde najít hledáním a výsledek ho zapne („Teplotní pásy“).
       await page.fill('#hledat', 'Teplotní pásy');
@@ -3418,7 +3417,6 @@ const ticho = (k) => k.addInitScript(() => {
       return { politicka, sat };
     });
     ocekavej(satelit.sat === 'visible' && satelit.politicka === 'none', `satelit: názvy měst a vesnic po přiblížení (${JSON.stringify(satelit)})`);
-    ocekavej(await page.evaluate(() => document.querySelector('.den-tecka')?.hidden !== false), 'otázka dne nebliká upozorněním');
 
     krok('vesmír: oddálení do vesmíru, přistání přiblížením, žádný skok zpět, Slunce, hvězdy a galaxie, dalekohled');
     // Vesmír se načítá až při první cestě do vesmíru – tady rovnou, ať jdou podmínky níž psát přímo.
@@ -3529,20 +3527,6 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Dnes večer/.test(b.textContent)).click());
     await page.waitForFunction(() => /Kdy se setmí/.test(document.querySelector('#nebe .nebe-obsah')?.textContent || '') && document.querySelectorAll('#nebe .nebe-den').length === 30, null, { timeout: 30_000, polling: 250 });
     await page.evaluate(() => document.getElementById('nebe').close());
-    // Měsíc dnes (I072): ikonka v hlavičce s fází (24. 12. 2026 úplněk, 9. 12. 2026 nov), klepnutí otevře oblohu.
-    const mesicDnes = await page.evaluate(async () => {
-      const g = window.globus;
-      const b = document.getElementById('mesic-tlacitko');
-      const v = { ikona: b?.textContent, popis: b?.getAttribute('aria-label'),
-        uplnek: g.fazeMesiceDnes(new Date(Date.UTC(2026, 11, 24, 12))).emoji, nov: g.fazeMesiceDnes(new Date(Date.UTC(2026, 11, 9, 12))).emoji };
-      b?.click();
-      for (let i = 0; i < 100 && !document.querySelector('dialog#nebe[open]'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
-      v.nebe = !!document.querySelector('dialog#nebe[open]');
-      document.getElementById('nebe')?.close();
-      return v;
-    });
-    ocekavej(['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'].includes(mesicDnes.ikona) && /Měsíc dnes/.test(mesicDnes.popis || '') && mesicDnes.uplnek === '🌕'
-      && mesicDnes.nov === '🌑' && mesicDnes.nebe, `Měsíc dnes v hlavičce (${JSON.stringify(mesicDnes)})`);
     await page.evaluate(() => [...document.querySelectorAll('#vesmir-panel button')].find((b) => /Vesmírný kvíz/.test(b.textContent)).click());
     await page.waitForSelector('#nastroj-kviz[open] .kviz-volba', { timeout: 30_000 });
     await page.evaluate(() => document.querySelector('#nastroj-kviz .kviz-volba').click());
@@ -4895,7 +4879,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(vznikMapy.podrobna === '#f2efe9' && vznikMapy.po === vznikMapy.pred && /Z fotky mapa/.test(vznikMapy.nadpis), `lekce Jak vzniká mapa přepne podklad a vrátí ho (${JSON.stringify(vznikMapy)})`);
       // Škola: filtr 1.–3. třída a pracovní list.
-      await page.evaluate(() => document.getElementById('skola-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.skola());
       await page.waitForSelector('#skola:not([hidden]) .skola-filtr', { timeout: 30_000 });
       const skola = await page.evaluate(async () => {
         [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /1\.–3\./.test(b.textContent)).click();
@@ -4924,7 +4908,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Nové výpravy.
-      await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.vypravy());
       await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const nazvyVyprav = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
       ocekavej(['Safari v Africe', 'Amazonským pralesem', 'Výprava do Antarktidy', 'Hedvábná stezka', 'Cesta po Japonsku', 'Po Nilu od pramene k moři', 'Austrálie a její zvířata', 'Island – země ohně a ledu', 'Napříč Saharou', 'Za českými pověstmi', 'Rekordy Země', 'Za dinosaury', 'Vánoce ve světě', 'Slavné cesty a průplavy']
@@ -4935,7 +4919,7 @@ const ticho = (k) => k.addInitScript(() => {
     krok('čtení a ovládání: předškolák, velká písmena, slova, titulky, anglický režim, povely, vesmír klávesnicí');
     {
       const nastaveni = async (popis) => {
-        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
         await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
       };
@@ -5124,7 +5108,7 @@ const ticho = (k) => k.addInitScript(() => {
         `hlas: kvalita, rychlost pro předškoláky, návod, mráz (${JSON.stringify(hlas)})`);
       if (hlas.bezHlasu) {
         // Bez českého hlasu Nastavení poradí, kde ho přidat.
-        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
         ocekavej(await page.evaluate(() => /neumí číst česky/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'bez českého hlasu je v Nastavení návod');
         await page.evaluate(() => document.getElementById('napoveda').close());
@@ -5210,7 +5194,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(async () => { const m = window.__m; m.ulozZamek({ pin: await m.hashPinu('1234'), nastaveni: true, bezInternetu: true }); });
       const radiaVNabidce = (await nazvyDlazdic()).some((n) => /Pusť náhodné rádio/.test(n));
       const zamek = await page.evaluate(async (radia) => {
-        document.getElementById('napoveda-tlacitko').click();
+        window.globus.akce.napoveda();
         await new Promise((ok) => setTimeout(ok, 300));
         const zamceno = /zamčené rodičovským PINem/.test(document.querySelector('#napoveda .napoveda-nastaveni')?.textContent || '');
         [...document.querySelectorAll('#napoveda .napoveda-nastaveni button')].find((b) => /Odemknout/.test(b.textContent)).click();
@@ -6111,7 +6095,7 @@ const ticho = (k) => k.addInitScript(() => {
         `kraje Česka k vybarvení (${JSON.stringify(kraje)})`);
 
       // Nové lekce a výpravy.
-      await page.evaluate(() => document.getElementById('skola-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.skola());
       await page.waitForSelector('#skola:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const lekce = await page.evaluate(() => {
         [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent)).click();
@@ -6119,7 +6103,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(['Mapa a plán obce', 'Evropská unie', 'Řeky a jezera světa', 'Co se kde pěstuje'].every((n) => lekce.includes(n)), 'škola: nové lekce');
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
-      await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.vypravy());
       await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const vypravy2 = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
       ocekavej(['Hanzelka a Zikmund Afrikou', 'Česko UNESCO', 'Kolem Česka po hranicích'].every((n) => vypravy2.includes(n)), 'výpravy: Hanzelka a Zikmund, UNESCO, hranice');
@@ -6129,7 +6113,7 @@ const ticho = (k) => k.addInitScript(() => {
     krok('přístupnost: kontrast, bez animací, barvy pro barvoslepé, zkratky, zvětšení vlajky, bez internetu, čtení výsledků hledání');
     {
       const prepni = async (popis) => {
-        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
         await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
       };
@@ -6221,7 +6205,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(skip.predtim === 'none' && skip.pri === 'block', `odkaz Přeskočit na kvíz (${JSON.stringify(skip)})`);
       // Rychlá předvolba „Zrak“: kontrast a velká tlačítka jedním klepnutím (a zase vypnout).
-      await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+      await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
       await page.waitForSelector('dialog#napoveda[open] .napoveda-predvolby button', { timeout: 30_000 });
       const pismoPred = await page.evaluate(() => localStorage.getItem('globus-pismo-velikost'));
       await page.evaluate(() => document.querySelector('#napoveda .napoveda-predvolby button[data-predvolba="zrak"]').click());
@@ -6969,7 +6953,7 @@ const ticho = (k) => k.addInitScript(() => {
         return true;
       }, jmeno);
       const prepni19 = async (popis) => {
-        await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+        await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
         await page.evaluate((p) => [...document.querySelectorAll('#napoveda .napoveda-prepinac')].find((l) => l.textContent.includes(p)).querySelector('input').click(), popis);
       };
@@ -7045,7 +7029,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.keyboard.type('francie', { delay: 30 });
       await cekejNa(page, 'oznámení počtu výsledků hledání', () => /Nalezen/.test(window.globus.posledniOhlasHledani || ''), null, 15_000);
       await page.evaluate(() => { const i = document.getElementById('hledat'); i.value = ''; i.dispatchEvent(new Event('input')); i.blur(); });
-      await page.evaluate(() => { if (!document.getElementById('napoveda').open) document.getElementById('napoveda-tlacitko').click(); });
+      await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
       await page.waitForSelector('dialog#napoveda[open] .napoveda-hlasitost input', { timeout: 30_000 });
       // Hlasitost zvuků zvlášť od čtení: posuvník uloží hodnotu (a pak se vrátí).
       const hlasitost = await page.evaluate(() => {
@@ -7773,7 +7757,7 @@ const ticho = (k) => k.addInitScript(() => {
 
       // Škola: nové lekce, opakování chyb.
       await page.evaluate(() => { for (const d of document.querySelectorAll('dialog[open]')) d.close(); localStorage.removeItem('globus-lekce-chyby'); });
-      await page.evaluate(() => document.getElementById('skola-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.skola());
       await page.waitForSelector('#skola:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const lekce3 = await page.evaluate(() => {
         [...document.querySelectorAll('#skola .skola-filtr button')].find((b) => /Všechny/.test(b.textContent)).click();
@@ -7940,17 +7924,17 @@ const ticho = (k) => k.addInitScript(() => {
           [...document.querySelectorAll('#skola button')].find((b) => /Další ▶/.test(b.textContent))?.click();
         }
         await cekej(300);
-        const zapnuto = document.getElementById('mereni-tlacitko').getAttribute('aria-pressed');
+        const zapnuto = window.globus.mereniZapnute();
         for (const bod of [[14.42, 50.08], [16.608, 49.195]]) m.fire('click', { lngLat: { lng: bod[0], lat: bod[1] }, point: m.project(bod), originalEvent: {} });
         await cekej(200);
         const popisky = ((await m.getSource('mereni')?.getData())?.features || []).map((f) => f.properties?.text).filter(Boolean);
         sk.seznam();
         await cekej(100);
-        const po = document.getElementById('mereni-tlacitko').getAttribute('aria-pressed');
+        const po = window.globus.mereniZapnute();
         sk.zavri();
         return { zapnuto, popisky, po };
       });
-      ocekavej(meritko.zapnuto === 'true' && meritko.popisky.some((t) => /^18\d km$/.test(t)) && meritko.po === 'false', `škola: lekce Měřítko mapy (${JSON.stringify(meritko)})`);
+      ocekavej(meritko.zapnuto === true && meritko.popisky.some((t) => /^18\d km$/.test(t)) && meritko.po === false, `škola: lekce Měřítko mapy (${JSON.stringify(meritko)})`);
       // Lekce o podnebí (F005): u tropického pásu podnebný diagram Singapuru.
       const grafLekce = await page.evaluate(async () => {
         const sk = window.globus.skola;
@@ -7969,7 +7953,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#skola > .zavrit')?.click());
 
       // Výpravy, kartičky vlajek, pracovní list.
-      await page.evaluate(() => document.getElementById('vypravy-tlacitko').click());
+      await page.evaluate(() => window.globus.akce.vypravy());
       await page.waitForSelector('#vyprava:not([hidden]) .vyprava-karta', { timeout: 30_000 });
       const vyp3 = await page.$$eval('#vyprava .vyprava-karta strong', (b) => b.map((x) => x.textContent).join('|'));
       ocekavej(['Po stopách Karla IV.', 'Za českými rekordy', 'Za českými vynálezci a vědci'].every((n) => vyp3.includes(n)), 'výpravy třetí stovky');
@@ -8682,27 +8666,6 @@ const ticho = (k) => k.addInitScript(() => {
         return text;
       });
       ocekavej(/Eiffelova věž/.test(proMale), `karta státu pro předškoláky (${proMale})`);
-      // Hry (E078): přehled dalších her s věkem a délkou, filtr podle věku a spuštění hry z přehledu.
-      const prehledHer = await page.evaluate(async () => {
-        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        document.getElementById('hry-tlacitko').click();
-        await cekej(300);
-        const vse = () => document.querySelectorAll('#hry .hry-dalsi .vyprava-karta').length;
-        [...document.querySelectorAll('#hry .hry-vek button')].find((b) => /Všechny/.test(b.textContent))?.click();
-        const vsechny = vse();
-        const delka = document.querySelector('#hry .hry-dalsi .hry-vek-delka')?.textContent || '';
-        [...document.querySelectorAll('#hry .hry-vek button')].find((b) => /Pro 5 let/.test(b.textContent))?.click();
-        const male = vse();
-        window.globus.minihry = null;
-        [...document.querySelectorAll('#hry .hry-dalsi .vyprava-karta')].find((b) => b.dataset.hra === 'balonky')?.click();
-        for (let i = 0; i < 50 && !window.globus.minihry; i += 1) await cekej(100);
-        const spusteno = !!window.globus.minihry && !document.getElementById('hry').open;
-        for (const d of document.querySelectorAll('dialog[open]')) d.close();
-        window.globus.hry.filtrVeku = null;
-        return { vsechny, male, delka, spusteno };
-      });
-      ocekavej(prehledHer.vsechny >= 20 && prehledHer.male >= 3 && prehledHer.male < prehledHer.vsechny && /od \d+ let · asi \d+ min/.test(prehledHer.delka) && prehledHer.spusteno,
-        `přehled her s věkem (${JSON.stringify(prehledHer)})`);
       // Stavitel mostů (E028): vytvořené hádanky sedí a postavené řešení (klepáním na ostrovy) vyhraje.
       const mostyTest = await page.evaluate(async () => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -9667,23 +9630,23 @@ const ticho = (k) => k.addInitScript(() => {
           n(['panda'], ['🐼 panda velká', '🦘 klokan a pštros emu', '🐓 galský kohout', '🥝 kivi']), n(['pes'], staty)];
       });
       ocekavej(JSON.stringify(hlasem) === JSON.stringify(['Jižní Súdán', 'Francie', 'Francie', '1930', '🐼 panda velká', null]), `odpověď hlasem v rychlých kvízech (${JSON.stringify(hlasem)})`);
-      // Denní cíl: 9 otázek = kroužek rozdělaný, 10 = hotovo (aktivita se pak vrátí).
+      // Denní cíl: po 10. otázce dne pochvala, po 9. ne (aktivita se pak vrátí).
       const cil = await page.evaluate(() => {
         const klic = 'globus-aktivita';
         const puvodni = localStorage.getItem(klic);
         const d = new Date();
         const dnes = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const nastav = (n) => { const a = JSON.parse(localStorage.getItem(klic) || '{}'); a[dnes] = { ...(a[dnes] || {}), otazky: n }; localStorage.setItem(klic, JSON.stringify(a)); window.globus.denniCil(); };
-        const b = document.getElementById('kviz-tlacitko');
-        nastav(9);
-        const r = { devet: b.dataset.cil, podil: b.style.getPropertyValue('--cil') };
-        nastav(10);
-        r.deset = b.dataset.cil;
+        const nastav = (n) => { const a = JSON.parse(localStorage.getItem(klic) || '{}'); a[dnes] = { ...(a[dnes] || {}), otazky: n }; localStorage.setItem(klic, JSON.stringify(a)); return window.globus.denniCil(true); };
+        const pochvala = () => /Dnešní cíl splněn/.test(document.getElementById('oznameni')?.textContent || '');
+        const r = { devet: nastav(9) };
+        r.pochvalaPoDevate = pochvala();
+        r.deset = nastav(10);
         if (puvodni === null) localStorage.removeItem(klic); else localStorage.setItem(klic, puvodni);
-        window.globus.denniCil();
         return r;
       });
-      ocekavej(cil.devet === 'rozdelano' && cil.podil === '0.9' && cil.deset === 'hotovo', `denní cíl na tlačítku Kvíz (${JSON.stringify(cil)})`);
+      ocekavej(cil.devet === 9 && !cil.pochvalaPoDevate && cil.deset === 10, `denní cíl: počet otázek dne (${JSON.stringify(cil)})`);
+      await cekejNa(page, 'pochvala za denní cíl', () => /Dnešní cíl splněn/.test(document.getElementById('oznameni')?.textContent || ''), null, 30_000);
+      await page.evaluate(() => document.getElementById('oznameni')?.click());
       // Graf týdne v nastavení kvízu: 7 sloupců z aktivity (dnes 4 otázky, 3 správně).
       const graf = await page.evaluate(async () => {
         const klic = 'globus-aktivita';
@@ -10031,7 +9994,7 @@ const ticho = (k) => k.addInitScript(() => {
           el.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t1], bubbles: true }));
         };
         for (const d of document.querySelectorAll('dialog[open]')) d.close();
-        document.getElementById('napoveda-tlacitko').click();
+        window.globus.akce.napoveda();
         for (let i = 0; i < 40 && !document.querySelector('dialog#napoveda[open] .dialog-hlava'); i += 1) await cekej(100);
         const hlava = document.querySelector('dialog#napoveda[open] .dialog-hlava');
         tahni(hlava, 40);

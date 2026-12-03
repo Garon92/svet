@@ -5,7 +5,7 @@
   <!-- Content Security Policy (A057): skripty jen z tohoto webu a dva vložené níž (jejich otisky sha256 doplňuje
        tools/verze.py), žádné pluginy ani cizí base; obrázky, data a zvuky odjinud jen přes HTTPS. 'unsafe-eval'
        a 'wasm-unsafe-eval' potřebuje Aladin Lite (noční obloha), 'unsafe-inline' u stylů tisk a obarvené prvky. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-4C48GRNEhkY5Zapk6gA4axVFMOrWQeU6rvceIOCdleY=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-E5O/AHYKV/2XBYAmoMpC95fUaZF059aW+mX2hxWggqM=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
   <meta name="description" content="Interaktivní 3D glóbus s českými názvy pro děti i dospělé: kvízy a hry, výpravy s průvodcem, lekce do školy, cestovatelský pas, podrobné Česko, živá Země a mapy i slepé mapy k tisku.">
@@ -28,52 +28,52 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=f7911866">
+  <link rel="stylesheet" href="assets/app.css?v=2d836094">
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
   <!-- moduly ze startu: začátek (doplňuje tools/verze.py) -->
-  <link rel="modulepreload" href="assets/styl.js?v=f7911866">
-  <link rel="modulepreload" href="assets/fotky.js?v=f7911866">
-  <link rel="modulepreload" href="assets/hledani.js?v=f7911866">
-  <link rel="modulepreload" href="assets/dom.js?v=f7911866">
-  <link rel="modulepreload" href="assets/hlas.js?v=f7911866">
-  <link rel="modulepreload" href="assets/anglicky.js?v=f7911866">
-  <link rel="modulepreload" href="assets/mereni.js?v=f7911866">
-  <link rel="modulepreload" href="assets/efekty.js?v=f7911866">
-  <link rel="modulepreload" href="assets/kultura.js?v=f7911866">
-  <link rel="modulepreload" href="assets/kvizdata.js?v=f7911866">
-  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=f7911866">
-  <link rel="modulepreload" href="assets/kviz.js?v=f7911866">
-  <link rel="modulepreload" href="assets/zive.js?v=f7911866">
-  <link rel="modulepreload" href="assets/pozdravy.js?v=f7911866">
-  <link rel="modulepreload" href="assets/rozpoznani.js?v=f7911866">
-  <link rel="modulepreload" href="assets/vypravy.js?v=f7911866">
-  <link rel="modulepreload" href="assets/nalepky.js?v=f7911866">
-  <link rel="modulepreload" href="assets/pas.js?v=f7911866">
-  <link rel="modulepreload" href="assets/denni.js?v=f7911866">
-  <link rel="modulepreload" href="assets/dejiny.js?v=f7911866">
-  <link rel="modulepreload" href="assets/dlazdice.js?v=f7911866">
-  <link rel="modulepreload" href="assets/planety.js?v=f7911866">
-  <link rel="modulepreload" href="assets/titulky.js?v=f7911866">
-  <link rel="modulepreload" href="assets/vek.js?v=f7911866">
-  <link rel="modulepreload" href="assets/rezimy.js?v=f7911866">
-  <link rel="modulepreload" href="assets/pristupnost.js?v=f7911866">
-  <link rel="modulepreload" href="assets/denik.js?v=f7911866">
-  <link rel="modulepreload" href="assets/skola.js?v=f7911866">
-  <link rel="modulepreload" href="assets/pravek.js?v=f7911866">
-  <link rel="modulepreload" href="assets/radia.js?v=f7911866">
-  <link rel="modulepreload" href="assets/vyska.js?v=f7911866">
-  <link rel="modulepreload" href="assets/pocasi.js?v=f7911866">
-  <link rel="modulepreload" href="assets/sluzba.js?v=f7911866">
-  <link rel="modulepreload" href="assets/objevuj.js?v=f7911866">
-  <link rel="modulepreload" href="assets/ovladani.js?v=f7911866">
-  <link rel="modulepreload" href="assets/vlajky.js?v=f7911866">
-  <link rel="modulepreload" href="assets/offline.js?v=f7911866">
-  <link rel="modulepreload" href="assets/prstence.js?v=f7911866">
+  <link rel="modulepreload" href="assets/styl.js?v=2d836094">
+  <link rel="modulepreload" href="assets/fotky.js?v=2d836094">
+  <link rel="modulepreload" href="assets/hledani.js?v=2d836094">
+  <link rel="modulepreload" href="assets/dom.js?v=2d836094">
+  <link rel="modulepreload" href="assets/hlas.js?v=2d836094">
+  <link rel="modulepreload" href="assets/anglicky.js?v=2d836094">
+  <link rel="modulepreload" href="assets/mereni.js?v=2d836094">
+  <link rel="modulepreload" href="assets/efekty.js?v=2d836094">
+  <link rel="modulepreload" href="assets/kultura.js?v=2d836094">
+  <link rel="modulepreload" href="assets/kvizdata.js?v=2d836094">
+  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=2d836094">
+  <link rel="modulepreload" href="assets/kviz.js?v=2d836094">
+  <link rel="modulepreload" href="assets/zive.js?v=2d836094">
+  <link rel="modulepreload" href="assets/pozdravy.js?v=2d836094">
+  <link rel="modulepreload" href="assets/rozpoznani.js?v=2d836094">
+  <link rel="modulepreload" href="assets/vypravy.js?v=2d836094">
+  <link rel="modulepreload" href="assets/nalepky.js?v=2d836094">
+  <link rel="modulepreload" href="assets/pas.js?v=2d836094">
+  <link rel="modulepreload" href="assets/denni.js?v=2d836094">
+  <link rel="modulepreload" href="assets/dejiny.js?v=2d836094">
+  <link rel="modulepreload" href="assets/dlazdice.js?v=2d836094">
+  <link rel="modulepreload" href="assets/planety.js?v=2d836094">
+  <link rel="modulepreload" href="assets/titulky.js?v=2d836094">
+  <link rel="modulepreload" href="assets/vek.js?v=2d836094">
+  <link rel="modulepreload" href="assets/rezimy.js?v=2d836094">
+  <link rel="modulepreload" href="assets/pristupnost.js?v=2d836094">
+  <link rel="modulepreload" href="assets/denik.js?v=2d836094">
+  <link rel="modulepreload" href="assets/skola.js?v=2d836094">
+  <link rel="modulepreload" href="assets/pravek.js?v=2d836094">
+  <link rel="modulepreload" href="assets/radia.js?v=2d836094">
+  <link rel="modulepreload" href="assets/vyska.js?v=2d836094">
+  <link rel="modulepreload" href="assets/pocasi.js?v=2d836094">
+  <link rel="modulepreload" href="assets/sluzba.js?v=2d836094">
+  <link rel="modulepreload" href="assets/objevuj.js?v=2d836094">
+  <link rel="modulepreload" href="assets/ovladani.js?v=2d836094">
+  <link rel="modulepreload" href="assets/vlajky.js?v=2d836094">
+  <link rel="modulepreload" href="assets/offline.js?v=2d836094">
+  <link rel="modulepreload" href="assets/prstence.js?v=2d836094">
   <!-- moduly ze startu: konec -->
   <script>
     // Data pro hledání a karty států se začnou stahovat hned, app.js si je převezme (preload Safari nepoužije a stáhl by je dvakrát).
-    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=f7911866"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=f7911866") };
+    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=2d836094"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=2d836094") };
   </script>
   <script>
     // Když se glóbus do 25 s nespustí (výpadek sítě, chyba při stahování), ukáže se místo prázdné obrazovky hláška
@@ -91,25 +91,13 @@
       document.body.appendChild(d);
     }, 25000);
   </script>
-  <script type="module" src="assets/app.js?v=f7911866"></script>
+  <script type="module" src="assets/app.js?v=2d836094"></script>
 </head>
 <body data-tema="tmave">
   <a class="preskocit" href="#hledat">Přeskočit na hledání</a>
   <a class="preskocit preskocit-kviz" href="#kviz">Přeskočit na kvíz</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-stahnout" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-vrstvy" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-otacet" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-zeme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
-    <symbol id="i-kviz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
-    <symbol id="i-tisk" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
-    <symbol id="i-kompas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" fill="currentColor"/></symbol>
-    <symbol id="i-pas" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 16h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-pravitko" viewBox="0 0 24 24"><path d="m3 17 14-14 4 4L7 21l-4-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-skola" viewBox="0 0 24 24"><path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10.5V15c0 1.4 2.2 3 5 3s5-1.6 5-3v-4.5M21 8.5V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-    <symbol id="i-letadlo" viewBox="0 0 24 24"><path d="M21 15.5v-1.8l-7.5-4.6V4.3a1.5 1.5 0 0 0-3 0v4.8L3 13.7v1.8l7.5-2.3v4.9l-2 1.5V21l3.5-1 3.5 1v-1.4l-2-1.5v-4.9L21 15.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-    <symbol id="i-poloha" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></symbol>
-    <symbol id="i-hry" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/></symbol>
     <symbol id="i-hledat" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </svg>
 
@@ -136,38 +124,6 @@
     <button id="cteni-znovu" class="cteni-tlacitko" type="button" title="Přečti to znovu" aria-label="Přečti to znovu" hidden>🔁</button>
     <ul id="vysledky" class="vysledky" role="listbox" aria-label="Výsledky hledání" hidden></ul>
   </header>
-  <!-- Dřívější tlačítka hlavičky a spodní lišty (do dávky 549). Schovaná – všechno z nich je v Objevuj, Hraj a Moje;
-       zůstávají kvůli zkratkám, odkazům a testům, dokud se kód nepřestěhuje. -->
-  <div id="stare-ovladani" hidden>
-    <button id="den-tlacitko" class="den-tlacitko" type="button" title="Otázka dne" aria-label="Otázka dne">
-      <span aria-hidden="true">☀️</span><span class="den-popisek">Otázka dne</span><span class="den-serie" hidden></span><span class="den-tecka" hidden></span>
-    </button>
-    <button id="mesic-tlacitko" class="mesic-tlacitko" type="button" title="Měsíc dnes" aria-label="Měsíc dnes">🌔</button>
-    <button id="napoveda-tlacitko" class="napoveda-tlacitko" type="button" title="Co tu můžu dělat?" aria-label="Co tu můžu dělat? Nápověda">?</button>
-    <nav class="nastroje" aria-label="Nástroje">
-      <button id="vypravy-tlacitko" class="nastroj" type="button" title="Výpravy s průvodcem"><svg aria-hidden="true"><use href="#i-kompas"/></svg><span>Výpravy</span></button>
-      <button id="skola-tlacitko" class="nastroj" type="button" title="Škola – lekce podle učiva"><svg aria-hidden="true"><use href="#i-skola"/></svg><span>Škola</span></button>
-      <button id="cesta-tlacitko" class="nastroj" type="button" title="Letíme do… – naplánuj si cestu"><svg aria-hidden="true"><use href="#i-letadlo"/></svg><span>Cesta</span></button>
-      <button id="pas-tlacitko" class="nastroj" type="button" title="Můj cestovatelský pas"><svg aria-hidden="true"><use href="#i-pas"/></svg><span>Pas</span></button>
-      <button id="mereni-tlacitko" class="nastroj" type="button" aria-pressed="false" title="Změřit vzdálenost"><svg aria-hidden="true"><use href="#i-pravitko"/></svg><span>Měřit</span></button>
-      <button id="tisk-tlacitko" class="nastroj" type="button" title="Vytisknout tento výřez (slepá mapa, pracovní list)"><svg aria-hidden="true"><use href="#i-tisk"/></svg><span>Tisk</span></button>
-    </nav>
-    <button id="vrstvy-prepinac" class="panel tlacitko-vrstvy" type="button" aria-expanded="false" aria-controls="vrstvy">
-      <svg aria-hidden="true"><use href="#i-vrstvy"/></svg><span>Vrstvy</span>
-    </button>
-    <button id="kviz-tlacitko" class="panel tlacitko-kviz" type="button" title="Kvíz – slepá mapa">
-      <svg aria-hidden="true"><use href="#i-kviz"/></svg><span>Kvíz</span>
-    </button>
-    <button id="hry-tlacitko" class="panel tlacitko-hry" type="button" title="Hry – pexeso, kvarteto států, skládačka">
-      <svg aria-hidden="true"><use href="#i-hry"/></svg><span>Hry</span>
-    </button>
-    <button id="otacet" class="panel tlacitko-kulate" type="button" aria-pressed="true" title="Otáčet Zemí" aria-label="Otáčet Zemí">
-      <svg aria-hidden="true"><use href="#i-otacet"/></svg>
-    </button>
-    <button id="kde-jsem" class="panel tlacitko-kulate" type="button" title="Kde jsem?" aria-label="Kde jsem? Ukázat mou polohu">
-      <svg aria-hidden="true"><use href="#i-poloha"/></svg>
-    </button>
-  </div>
 
   <aside id="list" class="panel list" aria-labelledby="list-nadpis" hidden>
     <div class="list-hlava">

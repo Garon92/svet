@@ -501,7 +501,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   vytiskne i sbalené řádky. Předškolák vidí tři údaje, text pro malé a Zahraj si. Malé státy mají rozlohu
   s desetinou (Vatikán 0,4 km², dřív „0 km²“).
 - **Malé státy** mají na glóbu zlatý kroužek a **velikost písma** z Nastavení zvětší i popisky na mapě.
-- **Denní cíl:** kroužek na tlačítku Kvíz se plní s každou otázkou, po 10 otázkách za den je ✓. V nastavení kvízu je
+- **Denní cíl:** po 10 otázkách za den pochvala 🎯, týden po dnech ukazuje graf v nastavení kvízu. V nastavení kvízu je
   nahoře „▶ Hrát hned“; rychlé kvízy s vysvětlením čekají na „Další ▶“ (vysvětlení jde přečíst 🔊).
 - **Na papír:** deník cestovatele s vlastními zápisy, pracovní list ke každé výpravě, osvědčení o dokončení lekce
   a Bingo vlajek pro třídu (6 karet a list vyvolávače). V kreslení po glóbu jsou i **razítka** (zvířata, hrad, srdce…).
@@ -541,8 +541,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Další vrstvy:** Zvířata Česka (rys, vlci, bobři, lososi, zubři u Milovic…), Slavné stavby světa s rokem stavby,
   Přehrady a rybníky Česka, české mosty a tunely a všech šest přistání lidí na Měsíci. Hledání najde i místa
   z tematických vrstev (Loch Ness, Son Doong, rozhledny) – zapne vrstvu a otevře kartu.
-- **Škola a hry:** lekce Pravěk a dinosauři (glóbus se přepíná do pravěku) a Měřítko mapy (s pravítkem), přehled všech
-  her s věkem a délkou, Hry dětí ve světě (27 tradičních her), hádanka dne ve třech obtížnostech, odpovídání hlasem
+- **Škola a hry:** lekce Pravěk a dinosauři (glóbus se přepíná do pravěku) a Měřítko mapy (s pravítkem),
+  Hry dětí ve světě (27 tradičních her), hádanka dne ve třech obtížnostech, odpovídání hlasem
   v Souboji i v Město–jméno–zvíře.
 - **Pro malé a pro rodiče:** krátké texty o 53 státech pro předškoláky, velké postavičky cestovatele se jmény, papoušek
   Kuba radí, co dítě ještě nezkusilo, odměna za odznaky s obrázkem a ukazatelem, přestávka s 16 nápady na pohyb.
@@ -567,7 +567,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   největším velkoměstem je podle OSN Džakarta (ne Tokio) a nové rekordy hlavních měst (La Paz, Reykjavík, Wellington).
 - **Pozorování venku:** Deník počasí (obrázek, teplota a vítr každý den, přehled týdne) a úkol Změř stín – z tyče
   a stínu se spočítá výška Slunce a porovná s výpočtem pro domov; v lekci Den, noc a čas nová zastávka o stínu.
-- **Drobnosti:** ikonka dnešní fáze Měsíce v hlavičce, vlastní 🔊 u odstavců karty státu, tečky měst podle počtu
+- **Drobnosti:** vlastní 🔊 u odstavců karty státu, tečky měst podle počtu
   obyvatel, známka i na konci rychlých kvízů (když ji rodič ve Škole zapne), ve Stroji času tlačítka o hodinu a o den
   a v Mapách minulosti políčko „Napiš rok“.
 - **Hry a kvízy:** Dinosauří expedice (najdi, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka),
