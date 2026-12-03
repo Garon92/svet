@@ -763,7 +763,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v Objevuj
   sekce 🆕 Nové, nápověda najde i dlaždice z Objevuj, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
   a fotky v kartách vrstev popis z názvu článku.
-- **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 19 listy na A4 – 🖍️ **vlajky k vybarvení pro každý kontinent**
+- **Listy k tisku:** okno Listy k tisku (Objevuj, hledání) se 23 listy na A4 – 🖍️ **vlajky k vybarvení pro každý kontinent**
   (černobílé obrysy vlajek všech 196 států, šest na stránku, bez názvů barev – dítě je musí poznat samo; barevný klíč pro rodiče
   na poslední stránce; obrysy dělá `tools/build_vlajky_obrys.py` z ostrých předloh vlajek), pracovní listy Kde žijí zvířata? (spoj čarou) a Co jí zvíře?, kartičky zvířat s velikostí, váhou, potravou a prostředím k vystřižení, plakát Zvířata světa podle prostředí, Moje sbírka zvířat (i tlačítkem ve sbírce), kalendář kvetení vzácných rostlin Česka, plakát gejzírů a horkých pramenů, slepá mapa 77 okresů s písmeny starých SPZ, kartičky starých SPZ, Trojmezí Česka, Odkud jsou sporty a hry, Bez moře, na ostrově, nebo u moře? (s vlajkami) a Orloje a hodiny k dokreslení ručiček; úkoly mají klíč na další stránce nebo vzhůru nohama dole; test počtu stránek a obsahu každého listu.
 - **Česko v číslech a zvířata Česka:** okno Česko v číslech (obyvatelé, rozloha, kraje, okresy, obce, města a městyse spočítané z dat obcí, největší město, nejmenší obec, nejvyšší hora, nejnižší místo, nejdelší řeka, největší vodní plocha, sousedé), hledání okresu podle staré SPZ („BN“ → okres Benešov), Zvířata Česka s barevným kroužkem a výběrem podle prostředí a s velikostí, váhou, potravou a délkou života v kartě, rozhledny s pořadím podle výšky, přehrady a rybníky s rozlohou ve fotbalových hřištích a karta rekordu Česka s tlačítkem, které zapne jeho vrstvu.
@@ -786,6 +786,20 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   ruční hmotnosti a délky života s Wikidaty); nové rychlé kvízy *Které zvíře je rychlejší?* a *Ohrožené, nebo ne?*
 - **Zvířata podle států:** karta státu ukáže **🐾 Zvířata tady** (zvířata z vrstvy Zvířata světa, klepnutím jejich karta)
   a rychlý kvíz **Které zvíře žije v tomhle státě?** (špatné možnosti jen ze zvířat jiných světadílů).
+- **Filtry zvířat, trojmezí a testy na papír:** v legendě Zvířat světa klepnutí na prostředí nebo světadíl nechá na glóbu
+  jen ta zvířata (světadíl bodu se dopočítá z hranic států, Rusko za Uralem je Asie, mořská zvířata mají vlastní „Moře“);
+  s volbou Barvy pro barvoslepé má každé prostředí i znak (▲ ■ ● ★ ♣ ◆ ✱ ≈ ▼) v legendě i v rohu ikonky; hledání
+  „savana“, „poušť“ nebo „prales“ najde zvířata a rostliny toho prostředí. Karta státu ukáže **🔺 Trojmezí** – místa, kde
+  se potkávají hranice tří států (`data/trojmezi.json` z `tools/trojmezi.py`: společné vrcholy hranic, sporná území se
+  nepočítají), karta hory z Koruny Země štítky ostatních nejvyšších hor. Po zavření karty státu, kterou si dítě chvíli
+  prohlíželo, nabídne glóbus **🧠 Zopakuj si** – 3 otázky o tom státě. V Pro rodiče ukáže „Co dál procvičit“ i rychlé
+  kvízy, které nešly; Souboj o mapu má otázky o zvířatech států. Listy k tisku mají testy s klíčem pro učitele (Krátká
+  historie států, Zvířata světa, Rostliny světa a Česka – každý vytištěný test je jiný) a list **Můj okres** (obrys okresu
+  podle domova v deníku, sousední okresy a okresní město). Vrstva Okresy ukazuje okresní města (`tools/okresni_mesta.py`
+  z dat obcí). Nové výpravy Po Labské stezce na kole, Greenways Praha – Vídeň a Čechy, Morava a Slezsko. Karta
+  cyklostezky má **⛰️ Výškový profil trasy** (části čáry trasy se seřadí za sebe, souběžné varianty a smyčky se vynechají,
+  80 bodů po cestě, výšky z terénu – nejvyšší i nejnižší místo) a rychlý kvíz **🚴 Cyklostezky – kudy vede?** (města do 3 km
+  od čáry trasy; rušivá města a trasy leží dál než 20 km).
 
 ## Mapy ke stažení
 
@@ -1026,7 +1040,7 @@ Bodových vrstev je 55 a mají dohromady 1 088 míst (`assets/body-vrstvy.js` a 
 Velikost dat (i ta jde do zařízení po klepnutí na „Uložit do zařízení“):
 
 <!-- přehled data: začátek (doplňuje tools/prehled.mjs) -->
-Složka `data/` má 25,0 MB v 64 souborech a složkách. Největší:
+Složka `data/` má 25,1 MB v 65 souborech a složkách. Největší:
 
 | Soubor | Velikost |
 | --- | ---: |
@@ -1043,7 +1057,7 @@ Složka `data/` má 25,0 MB v 64 souborech a složkách. Největší:
 | `data/radia.json` | 0,7 MB |
 | `data/biomy.json` | 0,5 MB |
 | `data/hrady.json` | 0,5 MB |
-| `data/cesko_okresy.json` | 0,3 MB |
+| `data/cesko_okresy.json` | 0,4 MB |
 | `data/cesko_obce.json` | 0,3 MB |
 <!-- přehled data: konec -->
 

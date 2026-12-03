@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=e8f7e6ee';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=e8f7e6ee';
-import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
-import { pozdravStatu } from './pozdravy.js?v=e8f7e6ee';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=e8f7e6ee';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=e8f7e6ee';
-import { zapnuto } from './pristupnost.js?v=e8f7e6ee';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=e8f7e6ee';
+import { h, nastavSbaleni } from './dom.js?v=2a61d840';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=2a61d840';
+import { oslava, zvuk } from './efekty.js?v=2a61d840';
+import { pozdravStatu } from './pozdravy.js?v=2a61d840';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=2a61d840';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=2a61d840';
+import { zapnuto } from './pristupnost.js?v=2a61d840';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=2a61d840';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -75,23 +75,24 @@ const NAZVY_DRUHU = {
   mesto: 'Hlavní a krajská města', vlajka: 'Vlajky', soused: 'Sousedé', velikost: 'Rozloha', lidi: 'Kde žije víc lidí', jazyk: 'Jazyky',
   mena: 'Měny', hora: 'Hory', pocet: 'Počet obyvatel', jidlo: 'Jídla', pozdrav: 'Pozdravy', unesco: 'Památky UNESCO', anglicky: 'Anglicky',
   spolecne: 'Porovnávání', cesko: 'Srovnání s Českem', mapa: 'Na mapě', spz: 'Značky aut', obec: 'Města v kraji', hrad: 'Hrady a zámky', svetadil: 'Světadíly',
+  zvire: 'Zvířata',
 };
 // Druhy otázek, které jde v nastavení vybrat (výchozí všechny) – zvlášť pro státy a pro kraje Česka.
-const DRUHY_SVET = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa', 'svetadil'];
+const DRUHY_SVET = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'zvire', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa', 'svetadil'];
 const DRUHY_CESKO = ['mesto', 'spz', 'obec', 'hrad', 'soused', 'velikost', 'lidi', 'pocet', 'mapa'];
 // Předvolby druhů otázek (E009): rychlý výběr podle toho, co se má hrát.
 const PREDVOLBY_DRUHU = {
-  svet: [['🧒 Pro malé', ['mesto', 'vlajka', 'svetadil', 'soused']], ['🗺️ Zeměpis', ['mapa', 'soused', 'velikost', 'hora', 'svetadil', 'mesto']],
+  svet: [['🧒 Pro malé', ['mesto', 'vlajka', 'svetadil', 'soused', 'zvire']], ['🗺️ Zeměpis', ['mapa', 'soused', 'velikost', 'hora', 'svetadil', 'mesto']],
     ['🎭 Lidé a kultura', ['jazyk', 'mena', 'jidlo', 'pozdrav', 'unesco', 'anglicky']]],
   // Pro nejmenší (E003): jen krajská města a „najdi kraj na mapě“ – bez čísel a značek aut.
   cesko: [['🧒 Pro malé', ['mesto', 'mapa']], ['🏰 Města a hrady', ['mesto', 'obec', 'hrad']], ['🗺️ Zeměpis', ['mapa', 'soused', 'velikost', 'lidi']]],
 };
 const IKONY_DRUHU = {
   mesto: '🏛️', vlajka: '🏳️', soused: '🤝', velikost: '📏', lidi: '👥', jazyk: '🗣️', mena: '💰', hora: '🏔️', pocet: '🔢', jidlo: '🍲', pozdrav: '👋',
-  unesco: '🗿', anglicky: '🔤', spolecne: '⚖️', cesko: '🇨🇿', mapa: '📍', svetadil: '🌍', spz: '🚗', obec: '🏘️', hrad: '🏰',
+  unesco: '🗿', anglicky: '🔤', spolecne: '⚖️', cesko: '🇨🇿', mapa: '📍', svetadil: '🌍', spz: '🚗', obec: '🏘️', hrad: '🏰', zvire: '🐾',
 };
 // Kvíz, který procvičí druh otázek, co hráčovi nešel (nabídka „Co dál?“).
-const KVIZ_PRO_DRUH = { vlajka: ['vlajky'], mesto: ['mesta'], jazyk: ['jazyky'], soused: ['sousede'], jidlo: ['jidla'], anglicky: ['anglicky'], mapa: ['mesta'] };
+const KVIZ_PRO_DRUH = { vlajka: ['vlajky'], mesto: ['mesta'], jazyk: ['jazyky'], soused: ['sousede'], jidlo: ['jidla'], anglicky: ['anglicky'], mapa: ['mesta'], zvire: ['zvirata'] };
 const KVIZ_PRO_DRUH_CZ = { mesto: ['cz_mesta'], obec: ['cz_mesta'], mapa: ['cz_mesta'], hrad: ['cz_hrady'], soused: ['cz_kraje'], spz: ['cz_kraje'] };
 // Pro hráče s „lehčími otázkami“ se tyhle nepoužijí (a otázky mají tři možnosti místo čtyř).
 const TEZKE = ['hora', 'mena', 'unesco', 'pozdrav', 'spolecne'];
@@ -173,6 +174,19 @@ function vychoziMista(n) {
 }
 
 // Tři (nebo dvě) jiné hodnoty – bez správné a bez duplicit – na špatné možnosti.
+function bodVPolygonech(polygony, [x, y]) {
+  return polygony.some((p) => {
+    let uvnitr = false;
+    for (const ring of p) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) uvnitr = !uvnitr;
+      }
+    }
+    return uvnitr;
+  });
+}
 function jine(spravna, kandidati, zakazane = [], kolik = 3) {
   const vyber = [];
   for (const k of zamichej(kandidati)) {
@@ -1803,6 +1817,24 @@ export class Souboj {
     return nahodne(z.filter((d) => (hra.pocty[d] || 0) <= min + 1));
   }
 
+  // Zvířata států (K118): stát → zvířata z vrstvy Zvířata světa, jejichž bod leží v jeho hrubých hranicích (spočítá se jednou).
+  zvirataStatu() {
+    this.zvirataVeStatech ||= Promise.all([this.api.data('zvirata.json'), this.api.data('staty_hruby.json')]).then(([z, g]) => {
+      const mapa = new Map();
+      for (const f of g.features) {
+        if (!f.geometry) continue;
+        const p = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+        const tady = [];
+        for (const zv of z.features) {
+          if (bodVPolygonech(p, zv.geometry.coordinates) && !tady.some((x) => x.name === zv.properties.name)) tady.push(zv.properties);
+        }
+        if (tady.length) mapa.set(f.properties.id, tady);
+      }
+      return mapa;
+    }).catch(() => new Map());
+    return this.zvirataVeStatech;
+  }
+
   async sestavOtazku(id, vynuceny = null, opakovani = false, kdo = null, vynutit = false) {
     if (!this.jidla && !this.mapa.cesko) {
       const j = await this.api.data('jidla.json').catch(() => null);
@@ -1836,7 +1868,7 @@ export class Souboj {
       const z = vMape.map(fn).filter(Boolean);
       return z.length >= 6 ? z : [...z, ...svet.map(fn).filter(Boolean)];
     };
-    const vse = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa'];
+    const vse = ['mesto', 'vlajka', 'soused', 'velikost', 'lidi', 'jazyk', 'mena', 'hora', 'pocet', 'jidlo', 'zvire', 'pozdrav', 'unesco', 'anglicky', 'spolecne', 'cesko', 'mapa'];
     if (this.hra.mapa === 'svet') vse.push('svetadil');
     const povolene = this.povoleneDruhy(vse.filter((d) => !(d === 'cesko' && id === 'CZE')));
     const lehke = povolene.filter((d) => !(kdo?.lehci && TEZKE.includes(d)));
@@ -1901,6 +1933,20 @@ export class Souboj {
         druh, pevne: true, text: `Jak velký je stát ${jm} proti Česku?`, moznosti: VELIKOST_CESKO, spravne: k,
         vysvetleni: `${jm} má ${cislo.format(Math.round(s.rozloha))} km², Česko 78 871 km² – to je ${r >= 1 ? `asi ${kolikrat(r)}× víc` : `asi ${kolikrat(1 / r)}× míň`}.`,
       };
+    }
+    // Zvířata států (K118): zvíře z vrstvy Zvířata světa, které ve státě žije; špatné možnosti jsou zvířata jiných států.
+    if (druh === 'zvire') {
+      const vsechna = await this.zvirataStatu();
+      const tady = vsechna.get(id);
+      if (!tady?.length) return null;
+      const z = nahodne(tady);
+      const popis = (x) => `${x.ikona} ${x.name}`;
+      const spatne = jine(popis(z), kandidati((x) => {
+        const t = vsechna.get(x)?.filter((a) => !tady.some((b) => b.name === a.name));
+        return t?.length ? popis(nahodne(t)) : null;
+      }));
+      if (spatne.length < 2) return null;
+      return sestav(druh, `Které zvíře žije ve státě ${jm}?`, popis(z), spatne, `${popis(z)} – ${z.zije}.`);
     }
     if (druh === 'jidlo') {
       const j = this.jidla?.get(id);

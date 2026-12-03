@@ -2,9 +2,9 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=e8f7e6ee';
+export const VERZE_DAT = '?v=2a61d840';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
-export const VELIKOST_OFFLINE = {"zaklad": 10.8, "data": 12.7, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
+export const VELIKOST_OFFLINE = {"zaklad": 10.9, "data": 12.7, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
 
 const PISMO = ['Noto Sans Regular'];
@@ -899,6 +899,16 @@ export function vytvorStyl() {
         'text-font': PISMO_TUCNE, 'text-size': zoomSize(5.6, 8.5, 9, 13), 'text-max-width': 9, 'text-padding': 1,
       }, paint: { 'text-color': '#fff3d1', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.4 },
     },
+    // Okresní města (K159): bílá tečka, zblízka i název (data z tools/okresni_mesta.py).
+    {
+      id: 'okresy-mesta', type: 'circle', source: 'okresy', filter: ['==', ['get', 'vrstva'], 'mesto'], minzoom: 5.6, layout: vis(false),
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 3, 9, 5.5], 'circle-color': '#ffffff', 'circle-stroke-color': '#5a3d10', 'circle-stroke-width': 1.5 },
+    },
+    {
+      id: 'okresy-mesta-popisky', type: 'symbol', source: 'okresy', filter: ['==', ['get', 'vrstva'], 'mesto'], minzoom: 7.2, layout: {
+        ...vis(false), 'text-field': ['get', 'n'], 'text-font': PISMO, 'text-size': 11.5, 'text-offset': [0, 0.8], 'text-anchor': 'top', 'text-optional': true,
+      }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.3 },
+    },
     // Historické země (H083): velký název země (nad popisky okresů, ať ho nepřekryjí).
     {
       id: 'zeme-popisky', type: 'symbol', source: 'zeme', filter: ['==', ['get', 'vrstva'], 'popisek'], minzoom: 4, layout: {
@@ -1258,6 +1268,8 @@ export const TEMA = [
   ['zeme-popisky', 'text-halo-color', 'rgba(0,0,0,0.8)', 'rgba(255,255,255,0.9)'],
   ['okresy-popisky', 'text-color', '#fff3d1', '#5a3d10'],
   ['okresy-popisky', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
+  ['okresy-mesta-popisky', 'text-color', '#ffffff', '#1f2937'],
+  ['okresy-mesta-popisky', 'text-halo-color', 'rgba(0,0,0,0.85)', 'rgba(255,255,255,0.9)'],
   ['reky-cary', 'line-color', '#7fd3ff', '#3f8fd2'],
   ...[1, 2, 3].map((r) => [`cz-reky-${r}`, 'line-color', '#7fd3ff', '#3f8fd2']),
   ['jezera-plochy', 'fill-color', '#7cc4f0', '#a9d6f5'],

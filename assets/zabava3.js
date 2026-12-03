@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h } from './dom.js?v=e8f7e6ee';
-import { mluv } from './hlas.js?v=e8f7e6ee';
-import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
+import { h } from './dom.js?v=2a61d840';
+import { mluv } from './hlas.js?v=2a61d840';
+import { oslava, zvuk } from './efekty.js?v=2a61d840';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -218,7 +218,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=e8f7e6ee');
+  const { velikonoce } = await import('./kultura.js?v=2a61d840');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -526,6 +526,11 @@ export const LISTY_K_TISKU = [
     ['tiskVlajekJizAmerika', '🌎', 'Vlajky Jižní Ameriky', '12 vlajek k vybarvení'],
     ['tiskVlajekOceanie', '🌏', 'Vlajky Austrálie a Oceánie', '14 vlajek k vybarvení'],
   ]],
+  ['📝 Testy s klíčem', [
+    ['tiskTestHistorie', '📜', 'Test: krátká historie států', '12 otázek a klíč pro učitele – každý test jiný'],
+    ['tiskTestZvirat', '🐾', 'Test: zvířata světa', 'Kde žijí, co jedí, které je větší – s klíčem'],
+    ['tiskTestRostlin', '🌱', 'Test: rostliny světa a Česka', 'Kde rostou a kdy kvetou – s klíčem'],
+  ]],
   ['🐾 Zvířata', [
     ['tiskZvirataProstredi', '🐾', 'Kde žijí zvířata? Spoj čarou', 'Osm zvířat a osm prostředí – s klíčem'],
     ['tiskCoJi', '🍽️', 'Co jí zvíře?', 'Býložravec, masožravec, hmyzožravec, nebo všežravec – s klíčem'],
@@ -541,6 +546,7 @@ export const LISTY_K_TISKU = [
     ['tiskOkresu', '🗺️', 'Okresy Česka k vybarvení', 'Slepá mapa 77 okresů s písmeny starých SPZ'],
     ['tiskKarticekSpz', '🚗', 'Staré SPZ – kartičky k vystřižení', 'Písmena na jedné straně, okres na druhé'],
     ['tiskTrojmezi', '🔺', 'Trojmezí Česka', 'Kde se potkávají hranice tří států – s řešením'],
+    ['tiskMehoOkresu', '🏡', 'Můj okres', 'Obrys okresu, kde bydlíš, se sousedy a okresním městem'],
   ]],
   ['🌐 Svět', [
     ['tiskSportu', '🏅', 'Odkud jsou sporty a hry?', 'Fotbal, šachy, lego… – s řešením'],

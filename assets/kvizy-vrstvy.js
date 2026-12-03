@@ -284,6 +284,35 @@ export function otazkyKdyKvete(sada, n = 10) {
     };
   }), DOBY_KVETU.map(([, t]) => t), n);
 }
+// Cyklostezky – kudy vede? (K062): města Česka do 3 km od čáry dálkové cyklotrasy. Buď „Kterým městem vede trasa?“
+// (rušivá města leží od trasy dál než 20 km), nebo „Která trasa vede přes město?“ (rušivé trasy jdou od města dál než 20 km).
+// Body tras jsou nejvýš asi 5 km od sebe, vzdálenost k nejbližšímu bodu tedy stačí.
+export function otazkyCyklostezky(cyklo, mesta, n = 10) {
+  const RAD = Math.PI / 180;
+  const km = (a, b) => Math.hypot((b[0] - a[0]) * Math.cos(((a[1] + b[1]) / 2) * RAD), b[1] - a[1]) * 111.2;
+  const trasy = (cyklo?.features || []).map((f) => {
+    const g = f.geometry;
+    return { n: f.properties?.n, body: (g?.type === 'LineString' ? [g.coordinates] : g?.type === 'MultiLineString' ? g.coordinates : []).flat() };
+  }).filter((t) => t.n && t.body.length);
+  const seznam = (mesta?.features || []).filter((f) => f.properties?.name && f.geometry?.type === 'Point')
+    .map((f) => ({ n: f.properties.name, b: f.geometry.coordinates }));
+  const od = trasy.map((t) => seznam.map((m) => Math.min(...t.body.map((b) => km(b, m.b)))));
+  const otazky = [];
+  trasy.forEach((t, i) => seznam.forEach((m, j) => {
+    if (od[i][j] >= 3) return;
+    const jinaMesta = zamichej(seznam.filter((_, k) => od[i][k] > 20)).slice(0, 3).map((x) => x.n);
+    if (jinaMesta.length === 3) {
+      otazky.push({ q: `🚴 Kterým městem vede ${t.n}?`, a: m.n, moznosti: zamichej([m.n, ...jinaMesta]), vysvetleni: `${t.n} vede přes město ${m.n}.`, bod: m.b });
+    }
+    const jineTrasy = zamichej(trasy.filter((_, k) => od[k][j] > 20)).slice(0, 3).map((x) => x.n);
+    if (jineTrasy.length === 3) {
+      otazky.push({ q: `🚴 Která dálková cyklotrasa vede přes město ${m.n}?`, a: t.n, moznosti: zamichej([t.n, ...jineTrasy]), vysvetleni: `Přes město ${m.n} vede ${t.n}.`, bod: m.b });
+    }
+  }));
+  // Každé město v kvízu nejvýš jednou.
+  const videna = new Set();
+  return zamichej(otazky).filter((o) => !videna.has(o.bod.join()) && videna.add(o.bod.join())).slice(0, n);
+}
 export function otazkyRozhledny(body, n = 10) {
   const p = (body || []).map((x) => ({ nazev: x[0].replace(/\s*\([^)]*\)$/, ''), v: Number(String(druhaCast(x)).replace(',', '.').match(/[\d.]+/)?.[0]), misto: misto(x) }))
     .filter((x) => Number.isFinite(x.v) && x.v > 0);

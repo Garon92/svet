@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=e8f7e6ee';
-import { mluv } from './hlas.js?v=e8f7e6ee';
-import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=e8f7e6ee';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=e8f7e6ee';
-import { zmensiFotku } from './denik.js?v=e8f7e6ee';
+import { h } from './dom.js?v=2a61d840';
+import { mluv } from './hlas.js?v=2a61d840';
+import { oslava, zvuk } from './efekty.js?v=2a61d840';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=2a61d840';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=2a61d840';
+import { zmensiFotku } from './denik.js?v=2a61d840';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -271,7 +271,7 @@ export function nazevChyby(klic, info = {}) {
   if (/^[A-Z]{3}$/.test(posledni)) return info[posledni]?.name || null;
   return /\d/.test(posledni) || !posledni ? null : posledni;
 }
-export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false, info = {} }) {
+export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false, info = {}, rychly = null }) {
   const chyby = cti('globus-kviz-chyby', {});
   // U tématu i to, v čem se dítě plete nejčastěji (nejvýš 4 položky).
   const nejcasteji = (t) => Object.entries(chyby[t] || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => [nazevChyby(k, info), n]).filter(([x]) => x).slice(0, 4);
@@ -287,8 +287,20 @@ export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust
         co.length ? h('small', { class: 'rodice-chyby-co' }, `(${co.map(([x, m]) => `${x}${m > 1 ? ` ${m}×` : ''}`).join(', ')}) `) : null,
         h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit'));
     })) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
+    rychleKNaprave(rychly),
     oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null,
     tipyNevyzkousene(dlazdice, akce, spust, pro5az7));
+}
+// Rychlé kvízy, které dítěti nešly (K076): poslední výsledek pod 70 %, nejhorší napřed, nejvýš tři – klepnutím znovu.
+function rychleKNaprave(rychly) {
+  if (!rychly) return null;
+  const v = cti('globus-rychle-vysledky', {});
+  const slabe = Object.entries(v || {}).filter(([, x]) => Array.isArray(x) && x[1] > 0 && x[0] / x[1] < 0.7)
+    .sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 3);
+  if (!slabe.length) return null;
+  return h('p', { class: 'poznamka rodice-rychle' }, '⚡ Rychlé kvízy, které ještě nejdou: ',
+    ...slabe.flatMap(([k, [b, z, , nazev]], i) => [i ? ', ' : null,
+      h('button', { type: 'button', class: 'odkaz-tlacitko rodice-rychly', 'data-klic': k, onclick: () => rychly(k) }, `${nazev || k} (${b} z ${z}) ▶`)]));
 }
 // Ještě nevyzkoušené (J004): tři náhodné dlaždice Objevuj, které dítě ještě neotevřelo – nejmenším jen ty pro malé.
 function tipyNevyzkousene(dlazdice, akce, spust, pro5az7) {
@@ -625,7 +637,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=e8f7e6ee')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=2a61d840')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);

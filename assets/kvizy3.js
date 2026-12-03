@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=e8f7e6ee';
-import { POZDRAVY } from './pozdravy.js?v=e8f7e6ee';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=e8f7e6ee';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=e8f7e6ee';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=e8f7e6ee';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=e8f7e6ee';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=e8f7e6ee';
-import { oslava, zvuk } from './efekty.js?v=e8f7e6ee';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=e8f7e6ee';
-import { vek } from './vek.js?v=e8f7e6ee';
+import { h } from './dom.js?v=2a61d840';
+import { POZDRAVY } from './pozdravy.js?v=2a61d840';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=2a61d840';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=2a61d840';
+import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=2a61d840';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=2a61d840';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=2a61d840';
+import { oslava, zvuk } from './efekty.js?v=2a61d840';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=2a61d840';
+import { vek } from './vek.js?v=2a61d840';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
-  otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata,
-} from './kvizy-vrstvy.js?v=e8f7e6ee';
+  otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
+} from './kvizy-vrstvy.js?v=2a61d840';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -161,7 +161,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=e8f7e6ee').then((m) => {
+        import('./skola.js?v=2a61d840').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -660,7 +660,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=e8f7e6ee').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=2a61d840').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),
@@ -839,6 +839,7 @@ export const RYCHLE_KVIZY = {
   rostlinySveta: ['🌱 Kde roste ve světě?', (d) => otazkyKdeJe(d.sady2?.rostliny?.body, { otazka: (b) => `${b[2]} Kde roste ${b[0].charAt(0).toLowerCase()}${b[0].slice(1)}?` })],
   spzOkresu: ['🚗 Staré značky aut okresů', (d) => otazkySpzOkresu(d.spz)],
   okresyKraje: ['🗺️ Okresy a kraje', (d) => otazkyOkresyKraje(d.spz)],
+  cyklostezky: ['🚴 Cyklostezky – kudy vede?', (d) => otazkyCyklostezky(d.cyklo, d.ceskoMesta)],
   povestiKraj: ['🐉 Ve kterém kraji je pověst?', (d) => otazkyKrajBodu(d.sady?.povesti?.body, d.cesko?.kraje, { otazka: (b) => `${b[2]} Ve kterém kraji se odehrává pověst „${b[0]}“?` })],
   vynalezyStat: ['💡 Kde vznikl vynález?', (d) => otazkyStatBodu(d.sady?.vynalezy?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které dnešní zemi vznikl vynález: ${b[0]}?` })],
   ohrozenaStat: ['🐼 Kde žije ohrožené zvíře?', (d) => otazkyStatBodu(d.sady?.ohrozena?.body, d.info, d.statyGeo, { otazka: (b) => `${b[2]} Ve které zemi žije ${b[0]}?` })],
@@ -1336,6 +1337,28 @@ export function otazkyObyvatele(info, n = 10) {
     if (i % 3 === 1) return { q: `👩 Jak se řekne obyvatelce státu ${info[id].name}?`, a: zena, stat: info[id], vysvetleni: proc, moznosti: zamichej([zena, ...jine.map((x) => x[2])]) };
     return { q: `🗺️ Odkud je ${muz}?`, a: info[id].name, vysvetleni: proc, moznosti: zamichej([info[id].name, ...jine.map((x) => info[x[0]].name)]) };
   });
+}
+
+// ------------------------------------------------------------------ Zopakuj si kartu (K074): tři otázky o jednom státě
+// Hlavní město (špatné možnosti z měst téhož světadílu), světadíl a měna (nebo jazyk, když stát měnu v datech nemá).
+export function otazkyOStatu(info, id) {
+  const s = info[id];
+  if (!s) return [];
+  const staty = Object.entries(info).filter(([k, x]) => x.stat && k !== id);
+  const blizke = staty.filter(([, x]) => x.kont === s.kont);
+  const tri = (seznam, spravne) => zamichej([...new Set(seznam.filter((x) => x && x !== spravne))]).slice(0, 3);
+  const otazky = [];
+  if (s.mesta?.[0]) {
+    const jina = tri((blizke.length >= 3 ? blizke : staty).map(([, x]) => x.mesta?.[0]), s.mesta[0]);
+    otazky.push({ q: `🏙️ Jaké je hlavní město státu ${s.name}?`, a: s.mesta[0], moznosti: zamichej([s.mesta[0], ...jina]) });
+  }
+  if (KONT[s.kont]) otazky.push({ q: `🌍 Na kterém světadílu leží ${s.name}?`, a: KONT[s.kont], moznosti: zamichej([KONT[s.kont], ...tri(Object.values(KONT), KONT[s.kont])]) });
+  if (s.meny?.[0]) {
+    otazky.push({ q: `💰 Čím se platí ve státě ${s.name}?`, a: s.meny[0], moznosti: zamichej([s.meny[0], ...tri(staty.map(([, x]) => x.meny?.[0]).filter((m) => !s.meny.includes(m)), s.meny[0])]) });
+  } else if (s.jazyky?.[0]) {
+    otazky.push({ q: `🗣️ Jakým jazykem se mluví ve státě ${s.name}?`, a: s.jazyky[0], moznosti: zamichej([s.jazyky[0], ...tri(staty.map(([, x]) => x.jazyky?.[0]).filter((j) => !s.jazyky.includes(j)), s.jazyky[0])]) });
+  }
+  return otazky;
 }
 
 // ------------------------------------------------------------------ Čtení s porozuměním (F073): krátký text o státě + 3 otázky
@@ -2110,7 +2133,7 @@ export function otevriRychlyKviz(klic, d, api = {}) {
           : v.rekord ? `🏆 Lepší než minule! Nejlepší výsledek týdne: ${v.body} z ${v.z}.` : `📅 Nejlepší výsledek týdne zůstává ${v.body} z ${v.z}.`),
         api.tabulka ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-tydne-tabulka-tl', onclick: () => api.tabulka() }, '🏆 Tabulka týdne')) : null);
     }
-    api.onKonec?.(klic, b, z);
+    api.onKonec?.(klic, b, z, nazevKvizu);
   };
   const spust = () => {
     const otazky = t ? sadaSeSeminkem(gen, d, `kviz-tydne:${t.tyden}`) : gen(d);

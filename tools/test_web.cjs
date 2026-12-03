@@ -1894,7 +1894,7 @@ const ticho = (k) => k.addInitScript(() => {
       s.otevri();
       const vyber = document.querySelector('#souboj .souboj-druhy-vyber');
       vyber.open = true;
-      // Předvolba „Pro malé“ (na mapě Evropy bez světadílů = 3 druhy otázek); pak zpět na jen vlajky.
+      // Předvolba „Pro malé“ (na mapě Evropy bez světadílů = 4 druhy otázek i se zvířaty); pak zpět na jen vlajky.
       [...vyber.querySelectorAll('button')].find((b) => /Pro malé/.test(b.textContent)).click();
       const predvolba = document.querySelector('#souboj .souboj-druhy-vyber summary')?.textContent || '';
       const vyberP = document.querySelector('#souboj .souboj-druhy-vyber');
@@ -1937,10 +1937,25 @@ const ticho = (k) => k.addInitScript(() => {
       const hledaniPotom = getComputedStyle(document.querySelector('.hlavicka .hledani')).display;
       return { souhrn, otazky, vse, obrana, rozlozeni, hlas, hledaniPotom, predvolba };
     });
-    ocekavej(/3 z \d+ druhů/.test(druhy.predvolba), `Souboj: předvolba Pro malé (${druhy.predvolba})`);
+    ocekavej(/4 z \d+ druhů/.test(druhy.predvolba), `Souboj: předvolba Pro malé (${druhy.predvolba})`);
     ocekavej(/jen vlajky/.test(druhy.souhrn) && druhy.otazky.length && druhy.otazky.every((d) => d === 'vlajka') && /všechny/.test(druhy.vse),
       `souboj: jen vlajky → jen otázky na vlajky, pak zase všechny druhy (${JSON.stringify(druhy)})`);
     ocekavej(druhy.obrana.join() === 'vlajka,vlajka,vlajka', `souboj: jen vlajky i při obraně už použitého území (${JSON.stringify(druhy.obrana)})`);
+    // Souboj o mapu (K118): „Které zvíře žije ve státě…?“ – správně zvíře, které ve státě žije, špatně zvířata jiných států.
+    const zvireSouboj = await page.evaluate(async () => {
+      const s = window.globus.souboj;
+      Object.assign(s.nastaveni, { mapa: 'afrika', hlavni: 'nahodne', mista: [{ typ: 'clovek', jmeno: '', avatar: '🦁', lehci: false }, { typ: 'pc' }, { typ: 'nikdo' }, { typ: 'nikdo' }] });
+      s.otevri();
+      await s.start({ zacinal: 0 });
+      const mapa = await s.zvirataStatu();
+      const id = s.hra.uzemi.find((x) => mapa.get(x)?.length);
+      const o = id ? await s.otazkaStatu(id, 'zvire', s.hra.hraci[0], true) : null;
+      const tady = (mapa.get(id) || []).map((z) => `${z.ikona} ${z.name}`);
+      s.zavri({ ulozit: false });
+      return { id, statu: mapa.size, druh: o?.druh, text: o?.text, moznosti: o?.moznosti, spravna: o?.moznosti?.[o.spravne], tady };
+    });
+    ocekavej(zvireSouboj.druh === 'zvire' && /Které zvíře žije ve státě/.test(zvireSouboj.text) && zvireSouboj.moznosti?.length >= 3 && zvireSouboj.tady.includes(zvireSouboj.spravna)
+      && zvireSouboj.moznosti.filter((m) => zvireSouboj.tady.includes(m)).length === 1 && zvireSouboj.statu >= 50, `souboj: otázka o zvířeti státu (${JSON.stringify(zvireSouboj)})`);
     ocekavej(druhy.rozlozeni.hledani === 'none' && druhy.rozlozeni.nahore < 150 && !druhy.rozlozeni.roluje && druhy.hledaniPotom !== 'none',
       `souboj: na počítači panel hned pod logem a otázka bez rolování (${JSON.stringify(druhy.rozlozeni)}, potom ${druhy.hledaniPotom})`);
     ocekavej(druhy.hlas.moznosti >= 2 && druhy.hlas.reproduktory === druhy.hlas.moznosti && !druhy.hlas.odpovezeno,
@@ -2199,6 +2214,15 @@ const ticho = (k) => k.addInitScript(() => {
           if (!(Math.abs(x) <= 180 && Math.abs(y) <= 90) || !(k.zoom >= 0 && k.zoom <= 18) || !k.text) chyby.push(`výprava ${vy.id}: zastávka ${k.nadpis}`);
         }
       }
+      // Nové výpravy po Česku (K134, K135, K137): osm zastávek ve střední Evropě (Greenways končí ve Vídni).
+      for (const id of ['labska-stezka', 'greenways', 'ceske-zeme']) {
+        const vy = VYPRAVY.find((x) => x.id === id);
+        if (!vy || vy.kroky.length !== 8 || !vy.kroky.every((k) => k.bod[0] > 12 && k.bod[0] < 19 && k.bod[1] > 48 && k.bod[1] < 51.1 && k.wiki)) chyby.push(`výprava ${id}`);
+      }
+      // Okresní města (K159): 72 teček ve vrstvě Okresy (Praha, Brno a Plzeň jednou), vrstva na mapě.
+      const okresyData = await fetch(`data/cesko_okresy.json${v}`).then((r) => r.json());
+      const mestaOkresu = okresyData.features.filter((f) => f.properties.vrstva === 'mesto');
+      if (mestaOkresu.length !== 72 || !mestaOkresu.some((f) => f.properties.n === 'Frýdek-Místek') || !window.globus.map.getLayer('okresy-mesta')) chyby.push('okresní města');
       for (const f of jidla.features) if (!info[f.properties.id] || !f.properties.wiki || !f.properties.n) chyby.push(`jídlo ${f.properties.n} (${f.properties.id})`);
       for (const [id, , taky = []] of JAZYKY) for (const x of [id, ...taky]) if (!info[x]) chyby.push(`jazyk: neznámý stát ${x}`);
       for (const m of SATELIT_MISTA) if (!info[m.stat] || !(Math.abs(m.bod[0]) <= 180 && Math.abs(m.bod[1]) <= 90)) chyby.push(`satelit: ${m.nazev}`);
@@ -4646,6 +4670,17 @@ const ticho = (k) => k.addInitScript(() => {
           soptila: /Kdy soptila/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
         // Sopky mají i druhý údaj – kdy naposledy soptily (G042).
         ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje && (sada !== 'sopky' || karta.soptila), `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
+        // Koruna Země (K025): v kartě štítky ostatních nejvyšších hor – klepnutí ukáže další horu.
+        if (sada === 'koruna' && klik === 'ok') {
+          const dalsi = await page.evaluate(async () => {
+            const st = [...document.querySelectorAll('#info:not([hidden]) .koruna-dalsi .stitek')];
+            const pred = document.querySelector('#info:not([hidden]) h2')?.textContent;
+            st[0]?.click();
+            for (let i = 0; i < 50 && document.querySelector('#info:not([hidden]) h2')?.textContent === pred; i += 1) await new Promise((r) => setTimeout(r, 100));
+            return { pocet: st.length, pred, po: document.querySelector('#info:not([hidden]) h2')?.textContent };
+          });
+          ocekavej(dalsi.pocet === 9 && dalsi.po && dalsi.po !== dalsi.pred, `Koruna Země: štítky dalších hor (${JSON.stringify(dalsi)})`);
+        }
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
 
@@ -5817,6 +5852,24 @@ const ticho = (k) => k.addInitScript(() => {
         return r;
       });
       ocekavej(tipy.pocet === 3 && new Set(tipy.klice).size === 3 && tipy.spusteno === tipy.klice[0] && !tipy.pas, `doporučení: tři nevyzkoušené tipy (${JSON.stringify(tipy)})`);
+      // Rychlé kvízy, které nešly (K076): v Co dál procvičit nejhorší napřed (pod 70 %), klepnutí kvíz spustí.
+      await page.evaluate(() => localStorage.setItem('globus-rychle-vysledky', JSON.stringify({ meny: [2, 10, '2026-12-01', '💰 Měny světa'],
+        hory: [9, 10, '2026-12-01', '⛰️ Nejvyšší hory států'], pozdravy: [5, 10, '2026-12-02', '👋 Jak se zdraví ve světě?'] })));
+      await otevriRodice14();
+      const rychle = await page.evaluate(async () => {
+        const b = [...document.querySelectorAll('#pas .rodice-rychly')];
+        const r = { klice: b.map((x) => x.dataset.klic), text: b[0]?.textContent };
+        window.globus.posledniRychlaSada = null;
+        b[0]?.click();
+        for (let i = 0; i < 100 && window.globus.posledniRychlaSada?.klic !== 'meny'; i += 1) await new Promise((x) => setTimeout(x, 100));
+        r.spusteno = window.globus.posledniRychlaSada?.klic;
+        r.pas = document.getElementById('pas').open;
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        localStorage.removeItem('globus-rychle-vysledky');
+        return r;
+      });
+      ocekavej(rychle.klice.join() === 'meny,pozdravy' && /Měny světa \(2 z 10\)/.test(rychle.text) && rychle.spusteno === 'meny' && !rychle.pas,
+        `doporučení: rychlé kvízy, které nešly (${JSON.stringify(rychle)})`);
 
       // Odkaz s pokrokem (bez jména) a test k tisku s klíčem.
       await otevriRodice14();
@@ -6712,9 +6765,15 @@ const ticho = (k) => k.addInitScript(() => {
         for (const [klic, nejvic] of Object.entries({ tiskZvirataProstredi: 2, tiskCoJi: 2, tiskKarticekZvirat: 1, tiskPlakatuZvirat: 1, tiskSbirkyZvirat: 1,
           tiskRostlinCeska: 1, tiskGejziru: 1, tiskOkresu: 1, tiskKarticekSpz: 1, tiskTrojmezi: 1, tiskSportu: 1, tiskMoreStatu: 2, tiskHodin: 2,
           // Vlajky kontinentů k vybarvení: 6 na stránku a jedna stránka klíče.
-          tiskVlajekEvropa: 9, tiskVlajekAsie: 9, tiskVlajekAfrika: 10, tiskVlajekSevAmerika: 5, tiskVlajekJizAmerika: 3, tiskVlajekOceanie: 4 })) {
+          tiskVlajekEvropa: 9, tiskVlajekAsie: 9, tiskVlajekAfrika: 10, tiskVlajekSevAmerika: 5, tiskVlajekJizAmerika: 3, tiskVlajekOceanie: 4,
+          // Testy s klíčem (K208, K233) a Můj okres (K161) – s domovem v Benešově i bez domova.
+          tiskTestHistorie: 3, tiskTestZvirat: 3, tiskTestRostlin: 3, tiskMehoOkresu: 1 })) {
           await pridej(klic, nejvic, () => window.globus.htmlListu(klic));
         }
+        const denik = window.globus.denik;
+        denik.mista.push({ id: 'test-domov', druh: 'domov', nazev: 'Benešov', bod: [14.687, 49.7817] });
+        await pridej('tiskMehoOkresuDomov', 2, () => window.globus.htmlListu('tiskMehoOkresu'));
+        denik.mista.splice(denik.mista.findIndex((m) => m.id === 'test-domov'), 1);
         return out;
       });
       const mocStran = {};
@@ -6742,7 +6801,11 @@ const ticho = (k) => k.addInitScript(() => {
         // Vlajky k vybarvení: obrys každého státu kontinentu, v klíči tytéž vlajky barevně, a nikde žádné jméno barvy.
         vlajky: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].map((k) => kolik540(`tiskVlajek${k}`, /data\/vlajky-obrys\/[a-z]{2}\.png/g)),
         klicVlajek: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].map((k) => kolik540(`tiskVlajek${k}`, /data\/vlajky\/[a-z]{2}\.png/g)),
-        barvyVlajek: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].filter((k) => /červen|modr|zelen|žlut|oranžov/.test(list540(`tiskVlajek${k}`).replace(/<section class="klic">[\s\S]*$/, ''))) };
+        barvyVlajek: ['Evropa', 'Asie', 'Afrika', 'SevAmerika', 'JizAmerika', 'Oceanie'].filter((k) => /červen|modr|zelen|žlut|oranžov/.test(list540(`tiskVlajek${k}`).replace(/<section class="klic">[\s\S]*$/, ''))),
+        // Testy s klíčem: aspoň 10 otázek a klíč pro učitele; Můj okres: Benešov se sousedy, okresní město a domov, bez domova rámeček.
+        testy: ['tiskTestHistorie', 'tiskTestZvirat', 'tiskTestRostlin'].map((k) => [kolik540(k, /<li><p>/g), /Klíč pro učitele/.test(list540(k))]),
+        mujOkres: [/Můj okres: Benešov/.test(list540('tiskMehoOkresuDomov')), kolik540('tiskMehoOkresuDomov', /<path /g), /okresní město Benešov/.test(list540('tiskMehoOkresuDomov')),
+          /class="ramec"/.test(list540('tiskMehoOkresu'))] };
       obsah540.okno = await page.evaluate(async () => {
         await window.globus.akce.listyKTisku();
         const d = document.getElementById('listy-k-tisku');
@@ -6753,7 +6816,8 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(obsah540.prostredi === 16 && obsah540.coJi === 12 && obsah540.karticky === 12 && obsah540.plakat >= 8 && obsah540.sbirka >= 70 && obsah540.okresy === 77
         && obsah540.spz === 12 && obsah540.trojmezi === 4 && obsah540.sporty === 12 && obsah540.more === 18 && obsah540.hodiny === 12 && obsah540.rostliny === 30
-        && obsah540.kvete >= 60 && obsah540.gejziry === 12 && obsah540.okno.otevreno && obsah540.okno.listu === 19 && !obsah540.okno.bezAkce.length
+        && obsah540.kvete >= 60 && obsah540.gejziry === 12 && obsah540.okno.otevreno && obsah540.okno.listu === 23 && !obsah540.okno.bezAkce.length
+        && obsah540.testy.every(([n, k]) => n >= 10 && n <= 12 && k) && obsah540.mujOkres[0] && obsah540.mujOkres[1] >= 6 && obsah540.mujOkres[2] && obsah540.mujOkres[3]
         && obsah540.vlajky.join() === '45,48,54,23,12,14' && obsah540.klicVlajek.join() === obsah540.vlajky.join() && !obsah540.barvyVlajek.length,
       `listy k tisku: obsah a okno (${JSON.stringify(obsah540)})`);
     }
@@ -7514,7 +7578,7 @@ const ticho = (k) => k.addInitScript(() => {
           'rostlinyCeska', 'kdyKvete', 'pravdaLezZvirata', 'nepatriZvirata', 'rostlinySveta', 'okresyKraje', 'povestiKraj', 'vynalezyStat', 'ohrozenaStat',
           'nastrojeStat', 'lazneCeska', 'vyrobaCeska', 'technikaCeska', 'prehradyCeska', 'pamatkyMest', 'zvirataCeska', 'divyPrirody', 'gejziry', 'solnaJezera',
           'majaky', 'orloje', 'trojmezi', 'sporty', 'hracky', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'rekordniZvirata', 'barevnaMista', 'pravekLide',
-          'ostrovyZvirat', 'knihy', 'rozhlednyVyssi', 'panovniciDriv'];
+          'ostrovyZvirat', 'knihy', 'rozhlednyVyssi', 'panovniciDriv', 'cyklostezky'];
         for (const k of NOVE) if (!m.RYCHLE_KVIZY[k]) spatne.push(`${k}: nový rychlý kvíz chybí`);
         for (const k of Object.keys(m.RYCHLE_KVIZY).filter((x) => x !== 'okoli')) {
           window.globus.posledniRychlaSada = null;
@@ -7596,6 +7660,59 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(hlasVrstvy.zapnuto && hlasVrstvy.bezne === 0.55 && Math.abs(hlasVrstvy.velke - 0.55 * 1.35) < 1e-9 && Math.abs(hlasVrstvy.zvirata - 0.5 * 1.35) < 1e-9
         && hlasVrstvy.zpet === 0.55 && hlasVrstvy.vypnuto && hlasVrstvy.kviz === 'historieStatu' && !hlasVrstvy.chybiKvizy.length,
         `hlasem vrstvy a kvízy, větší ikonky pro předškoláky (${JSON.stringify(hlasVrstvy)})`);
+      // Filtr Zvířat světa (K035, K234): prostředí a světadíl v legendě; světadíly bodů (tygr v Přímoří je Asie, medvěd lední
+      // na Špicberkách Evropa, keporkak u Havaje moře); znaky prostředí pro barvoslepé (K254); hledání „savana“ (K262).
+      const filtrZv = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        const filtr = () => JSON.stringify(g.map.getFilter('zvirata-ikony') || null);
+        const leg = () => document.querySelector('#legenda-mapy');
+        g.povel('ukaž zvířata');
+        for (let i = 0; i < 100 && !leg()?.querySelector('.legenda-filtr[data-filtr="savana"]'); i += 1) await cekej(100);
+        const r = { radku: leg()?.querySelectorAll('.legenda-filtr').length || 0, svetadilu: leg()?.querySelectorAll('.filtr-zvirat-kont .stitek').length || 0 };
+        leg().querySelector('.legenda-filtr[data-filtr="savana"]').click();
+        for (let i = 0; i < 50 && !/savana/.test(filtr()); i += 1) await cekej(100);
+        r.savana = filtr();
+        r.aktivni = leg().querySelector('.legenda-filtr.aktivni')?.dataset.filtr;
+        leg().querySelector('.filtr-zvirat-kont [data-kont="afrika"]').click();
+        for (let i = 0; i < 100 && !/afrika/.test(filtr()); i += 1) await cekej(100);
+        r.afrika = filtr();
+        for (let i = 0; i < 30 && !/Afriky/.test(document.querySelector('#stav')?.textContent || ''); i += 1) await cekej(100);
+        r.stav = document.querySelector('#stav')?.textContent || '';
+        const z = await g.kontinentyZvirat();
+        const kont = (jmeno, x) => z.features.find((f) => f.properties.name === jmeno && Math.round(f.geometry.coordinates[0]) === x)?.properties.kont;
+        r.kont = [kont('Tygr', 134), kont('Medvěd lední', 16), kont('Keporkak', -157), kont('Lev', 35), kont('Klokan rudý', 134), kont('Tučňák císařský', -57)];
+        r.bezKont = z.features.filter((f) => !f.properties.kont).length;
+        leg().querySelector('.filtr-zvirat-kont [data-kont=""]').click();
+        leg().querySelector('.legenda-filtr[data-filtr="savana"]').click();
+        for (let i = 0; i < 50 && filtr() !== 'null'; i += 1) await cekej(100);
+        r.vse = filtr();
+        // Barvy pro barvoslepé: znak prostředí v legendě.
+        const pred = localStorage.getItem('globus-pristupnost');
+        localStorage.setItem('globus-pristupnost', JSON.stringify({ ...JSON.parse(pred || '{}'), barvoslepost: true }));
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: true } }));
+        for (let i = 0; i < 30 && !leg()?.querySelector('.legenda-filtr[data-filtr="les"] .legenda-mapy-barva')?.textContent; i += 1) await cekej(100);
+        r.znaky = [...leg().querySelectorAll('.legenda-filtr .legenda-mapy-barva')].map((x) => x.textContent).join('');
+        if (pred === null) localStorage.removeItem('globus-pristupnost'); else localStorage.setItem('globus-pristupnost', pred);
+        document.dispatchEvent(new CustomEvent('globus-pristupnost', { detail: { barvoslepost: false } }));
+        g.povel('schovej zvířata');
+        // Hledání „savana“ → zvířata savany (vrstva zapnutá s filtrem) a rostliny savany.
+        const index = await g.hledani.pripravit();
+        r.hledani = index.filter((e) => e.druh === 'prostredi').length;
+        const e = index.find((x) => x.druh === 'prostredi' && x.co === 'zvirata' && x.k === 'savana');
+        g.hledani.onVyber(e);
+        for (let i = 0; i < 80 && !/savana/.test(filtr()); i += 1) await cekej(100);
+        r.zHledani = [filtr(), !!document.getElementById('vrstva-zvirata')?.checked];
+        g.povel('schovej zvířata');
+        await cekej(300);
+        r.poVypnuti = filtr();
+        return r;
+      });
+      ocekavej(filtrZv.radku === 9 && filtrZv.svetadilu === 9 && /"biom"\],"savana"/.test(filtrZv.savana) && filtrZv.aktivni === 'savana'
+        && /"kont"\],"afrika"/.test(filtrZv.afrika) && /"biom"\],"savana"/.test(filtrZv.afrika) && /Jen zvířata Afriky – savany/.test(filtrZv.stav)
+        && filtrZv.kont.join() === 'asie,evropa,more,afrika,oceanie,antarktida' && !filtrZv.bezKont && filtrZv.vse === 'null'
+        && filtrZv.znaky === '▲■●★♣◆✱≈▼' && filtrZv.hledani === 18 && /savana/.test(filtrZv.zHledani[0]) && filtrZv.zHledani[1] && filtrZv.poVypnuti === 'null',
+      `filtr Zvířat světa, znaky prostředí a hledání podle prostředí (${JSON.stringify(filtrZv)})`);
       // Diktát (F074): hodnocení napsaného slova (velká písmena, háčky) a jedno kolo v okně.
       const diktatHra = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -8266,6 +8383,37 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(zvirataTady.aus.some((x) => /Klokan/.test(x)) && zvirataTady.aus.some((x) => /Koala/.test(x)) && zvirataTady.karta
         && zvirataTady.cze.some((x) => /Rys/.test(x)) && !zvirataTady.cze.some((x) => /Klokan/.test(x)), `zvířata tady v kartě státu (${JSON.stringify(zvirataTady)})`);
+      // Trojmezí v kartě státu (K032, K298): Česko má čtyři trojmezí, klepnutí přiletí na místo. Zopakuj si kartu (K074):
+      // po zavření karty státu hláška dole nabídne tři otázky (v testu bez čekání 20 s) a ▶ Hrát je spustí.
+      const trojmezi = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+        g.ukazStat('CZE');
+        for (let t = 0; t < 150 && !document.querySelector('#info:not([hidden]) .trojmezi-statu:not([hidden]) .stitek'); t += 1) await cekej(100);
+        const stitky = [...document.querySelectorAll('#info:not([hidden]) .trojmezi-statu .stitek')];
+        const v = { trojmezi: stitky.map((b) => b.textContent).sort() };
+        stitky.find((b) => /Německo/.test(b.textContent) && /Polsko/.test(b.textContent))?.click();
+        await cekej(2500);
+        const c = g.map.getCenter();
+        v.stred = [Math.round(c.lng * 10) / 10, Math.round(c.lat * 10) / 10];
+        g.zopakujPo = 0;
+        document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
+        for (let t = 0; t < 30 && !document.querySelector('#stav:not([hidden]) .zopakuj-hrat'); t += 1) await cekej(100);
+        delete g.zopakujPo;
+        v.nabidka = document.querySelector('#stav')?.textContent || '';
+        const ver = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+        const { otazkyOStatu } = await import(`/assets/kvizy3.js?v=${ver}`);
+        v.otazky = otazkyOStatu(g.kviz.api.info(), 'CZE').map((o) => [o.a, o.moznosti.length, o.moznosti.includes(o.a)]);
+        document.querySelector('#stav .zopakuj-hrat')?.click();
+        for (let t = 0; t < 50 && !document.querySelector('dialog[open] .kviz-moznost'); t += 1) await cekej(100);
+        v.hra = document.querySelectorAll('dialog[open] .kviz-moznost').length;
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return v;
+      });
+      ocekavej(trojmezi.trojmezi.join() === '📍 Německo + Polsko,📍 Polsko + Slovensko,📍 Rakousko + Německo,📍 Rakousko + Slovensko'
+        && Math.abs(trojmezi.stred[0] - 14.8) < 0.15 && Math.abs(trojmezi.stred[1] - 50.9) < 0.15
+        && /Zopakuj si: Česko/.test(trojmezi.nabidka) && trojmezi.otazky.length === 3 && trojmezi.otazky[0][0] === 'Praha'
+        && trojmezi.otazky.every(([, n, ok]) => n === 4 && ok) && trojmezi.hra >= 3, `trojmezí v kartě státu a Zopakuj si kartu (${JSON.stringify(trojmezi)})`);
       // Nové řádky v kartách (dávka 533): rostliny a ostrovy ve státě, okresy a historická země kraje, okresní město,
       // okres, stará SPZ a země obce, památky ve městě, kdo žije v moři a v poušti, délka cyklostezky, kraje země.
       const radkyKaret = await page.evaluate(async () => {
@@ -8298,6 +8446,12 @@ const ticho = (k) => k.addInitScript(() => {
         const km = cyklo.features.map((f) => f.properties.km);
         g.ukazCyklotrasu(cyklo.features.find((f) => f.properties.ref === 'EV7').properties, [14.4, 50.1]);
         v.cyklo = await pockej(/Délka v Česku\s*asi \d[\d\s]*km[\s\S]*Na kole/);
+        v.kvizCyklo = !!document.querySelector('#info:not([hidden]) .karta-kviz-cyklo');
+        // Výškový profil cyklostezky (K160): EuroVelo 7 vede od Hřenska (nejnižší místo Česka, asi 115 m) přes Prahu k Rakousku (přes 500 m).
+        document.querySelector('#info:not([hidden]) .karta-profil-cyklo')?.click();
+        for (let t = 0; t < 300 && !document.querySelector('#info:not([hidden]) .profil-cyklo .profil[data-max]'); t += 1) await cekej(100);
+        const prof = document.querySelector('#info:not([hidden]) .profil-cyklo .profil');
+        v.profilCyklo = prof ? [Number(prof.dataset.min), Number(prof.dataset.max), !!prof.querySelector('svg')] : null;
         g.ukazZemi('slezsko');
         v.zeme = await pockej(/Velká města[\s\S]*Opava[\s\S]*Kraje[\s\S]*Moravskoslezský kraj \(část\)/);
         const zemeTlacitka = document.querySelectorAll('#info:not([hidden]) .fakta button').length;
@@ -8313,9 +8467,10 @@ const ticho = (k) => k.addInitScript(() => {
         return { ...v, km, zemeTlacitka, zivotChyby };
       });
       {
-        const { km, zemeTlacitka, zivotChyby, ...ano } = radkyKaret;
+        const { km, zemeTlacitka, zivotChyby, profilCyklo: pc, ...ano } = radkyKaret;
         ocekavej(Object.values(ano).every((x) => x === true) && km.length === 7 && km.every((n) => n >= 100 && n <= 1500) && zemeTlacitka >= 8 && !zivotChyby.length,
           `nové řádky v kartách (${JSON.stringify(radkyKaret)})`);
+        ocekavej(pc && pc[0] >= 90 && pc[0] < 250 && pc[1] > 400 && pc[1] < 1300 && pc[2], `výškový profil EuroVelo 7: nejníž u Hřenska, nejvýš na jihu (${JSON.stringify(pc)})`);
       }
       // Rostliny (dávka 535): prostředí u Rostlin světa, kdy kvetou vzácné rostliny Česka, filtry pod přepínači vrstev,
       // kvíz Kdy kvete? a počítání prohlédnutých rostlin pro odznak Botanik.

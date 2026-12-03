@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e8f7e6ee';
-import { KAMERY, SLUZBA } from './sluzba.js?v=e8f7e6ee';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e8f7e6ee';
+import { h } from './dom.js?v=2a61d840';
+import { KAMERY, SLUZBA } from './sluzba.js?v=2a61d840';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=2a61d840';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -75,6 +75,7 @@ export const OBJEVUJ = [
       ['🚗', 'Kvíz: značky aut v krajích', 'Auto s písmenem B na značce je z… Jihomoravského kraje!', 'rychly_spz'],
       ['🗺️', 'Kvíz: okresy a kraje', 'Do kterého kraje patří okres Benešov, Jeseník nebo Tachov?', 'rychly_okresyKraje'],
       ['🚙', 'Kvíz: staré značky okresů', 'Auto se značkou BN bylo z Benešova – poznáš okresy podle starých SPZ?', 'rychly_spzOkresu'],
+      ['🚴', 'Kvíz: kudy vede cyklostezka?', 'Vede Labská stezka přes Děčín, nebo přes Brno? Poznáš města na dálkových cyklotrasách?', 'rychly_cyklostezky'],
       ['🌷', 'Kvíz: kde u nás roste vzácná rostlina?', 'Koniklec, kandík psí zub, zvonek český – kde rostou?', 'rychly_rostlinyCeska'],
       ['🦊', 'Kvíz: kde u nás žije zvíře?', 'Rys, vlk, medvěd nebo vydra – ve kterých horách a krajích je potkáš?', 'rychly_zvirataCeska'],
       ['🐉', 'Kvíz: ve kterém kraji je pověst?', 'Blaník, Říp, Golem, Bílá paní – kde se pověsti odehrávají?', 'rychly_povestiKraj'],

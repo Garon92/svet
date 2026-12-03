@@ -1435,6 +1435,14 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 .legenda-mapy-vypnout:hover { background: var(--panel-svetly); color: var(--text); }
 .legenda-mapy-radek { display: flex; align-items: center; gap: 7px; margin: 2px 0 0; line-height: 1.3; color: var(--text-tlumeny); }
 .legenda-mapy-barva { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); }
+/* Řádky legendy jako filtr (K234) a znak prostředí v barevném kolečku (K254). */
+.legenda-filtr { width: 100%; padding: 2px 4px; border: 1px solid transparent; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.legenda-filtr:hover { border-color: rgba(255, 255, 255, 0.3); }
+.legenda-filtr.aktivni { border-color: var(--zluta); background: rgba(255, 212, 59, 0.14); color: var(--text); }
+.legenda-mapy-barva:not(:empty) { width: 18px; height: 18px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; line-height: 1;
+  color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.filtr-zvirat-kont { display: flex; flex-wrap: wrap; gap: 4px; }
+.filtr-zvirat-kont .stitek.aktivni { outline: 2px solid var(--zluta); }
 @media (max-width: 899px) {
   body:is(.info-otevrene, .kviz-otevreny, .vyprava-otevrena, .skladacka-otevrena, .vrstvy-otevrene) .legenda-mapy { display: none; }
   .legenda-mapy { max-height: 26vh; }

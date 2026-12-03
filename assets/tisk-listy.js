@@ -1,7 +1,7 @@
 // Listy k tisku (dávka 540): pracovní listy, plakáty a kartičky ze zvířat, rostlin a vrstev mapy – každý na A4.
 // Úkoly mají klíč pro rodiče a učitele (na druhé stránce, nebo vzhůru nohama dole). Všechno se skládá jen z dat glóbu,
 // nic se nikam neposílá.
-import { svgKraju } from './tisk-kraje.js?v=e8f7e6ee';
+import { svgKraju } from './tisk-kraje.js?v=2a61d840';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function zamichej(pole) {
@@ -22,6 +22,38 @@ function stranka(titulek, obsah, css = '', { jmeno = true } = {}) {
   return `<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>${esc(titulek)}</title><style>${ZAKLAD}${css}</style></head><body>`
     + `<h1>${esc(titulek)}</h1>${jmeno ? '<p class="jmeno">Jméno:</p>' : ''}${obsah}<p class="pata">Glóbus – atlas světa česky</p></body></html>`;
 }
+// ------------------------------------------------------------------ Test s klíčem pro učitele (K208, K233)
+// Otázky z rychlých kvízů glóbu (každý vytištěný test je jiný): zaškrtávací možnosti, klíč pro učitele na další stránce.
+export function htmlTestuSKlicem(titulek, uvod, otazky) {
+  const radky = otazky.map((o) => `<li><p>${esc(o.q)}</p>${o.moznosti?.length ? `<p class="moznosti">${o.moznosti.map((m) => `<span>☐ ${esc(m)}</span>`).join('')}</p>`
+    : '<p class="linka"></p>'}</li>`).join('');
+  const klic = otazky.map((o) => `<li>${esc(o.a)}</li>`).join('');
+  return stranka(titulek, `<p class="uvod">${esc(uvod)}</p><ol class="test">${radky}</ol><div class="klic"><h2>Klíč pro učitele</h2><ol>${klic}</ol></div>`,
+    `.test{padding-left:6mm;font-size:13.5px}.test li{margin:0 0 3.5mm;break-inside:avoid}.test p{margin:0 0 1.2mm}.moznosti span{display:inline-block;margin:0 6mm 1mm 0}
+.linka{border-bottom:1px solid #999;height:7mm}.klic ol{columns:2;font-size:12px}`);
+}
+
+// ------------------------------------------------------------------ Můj okres (K161)
+// Obrys okresu, kde dítě bydlí (domov z deníku), se sousedními okresy, okresním městem (M) a domovem (D); dítě doplní,
+// co o okrese ví – řešení je dole vzhůru nohama. Bez domova prázdný rámeček na nakreslení.
+export function htmlMehoOkresu({ okres = null, sousede = [], mesto = null, mestoNazev = '', domov = null } = {}) {
+  const css = `.mapa svg{width:100%;height:auto;max-height:135mm}.mapa text{font-size:16px}.seznam{list-style:none;padding:0;margin:3mm 0;columns:3;font-size:11px}
+.doplnovacka p{margin:3.5mm 0;font-size:14px}.linka{display:inline-block;min-width:80mm;border-bottom:1px solid #999}.ramec{height:140mm;border:2px dashed #999;border-radius:4mm;margin:2mm 0 4mm}`;
+  const doplnovacka = '<div class="doplnovacka"><p>Můj okres se jmenuje: <span class="linka"></span></p><p>Patří do kraje: <span class="linka"></span></p>'
+    + '<p>Okresní město: <span class="linka"></span></p><p>Stará písmena na značkách aut (SPZ): <span class="linka"></span></p>'
+    + '<p>Řeka nebo kopec, které v okrese znám: <span class="linka"></span></p></div>';
+  if (!okres) {
+    return stranka('🏡 Můj okres', '<p class="uvod">Nakresli obrys svého okresu a vyznač, kde bydlíš. (Na glóbu si v deníku označ domov – v kartě města „🏠 Tady bydlím“ – '
+      + 'a list pak ukáže tvůj okres i se sousedy.)</p><div class="ramec"></div>' + doplnovacka, css);
+  }
+  const p = okres.properties;
+  const body = [mesto ? [mesto, 'M'] : null, domov ? [domov, 'D'] : null].filter(Boolean);
+  const seznam = [okres, ...sousede].map((f, i) => `<li><b>${i + 1}</b> ${esc(f.properties.n)}${i ? '' : ' – můj okres'}</li>`).join('');
+  return stranka(`🏡 Můj okres: ${p.n}`, '<p class="uvod">Vybarvi svůj okres (číslo 1) a sousední okresy jinými barvami. M = okresní město, D = tady bydlíš.</p>'
+    + `<div class="mapa">${svgKraju([okres, ...sousede], 700, body)}</div><ol class="seznam">${seznam}</ol>${doplnovacka}`
+    + `<div class="reseni">Řešení: okres ${esc(p.n)} · ${esc(p.kraj || '')} · okresní město ${esc(mestoNazev || p.n)}${p.spz ? ` · SPZ ${esc(p.spz)}` : ''} · ${esc(String(p.km2 || ''))} km²</div>`, css);
+}
+
 // Zvířata z vrstvy Zvířata světa – každé jednou (některá žijí na víc místech).
 function jedinecna(zvirataFc) {
   const m = new Map();

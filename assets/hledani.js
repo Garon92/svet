@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=e8f7e6ee';
+import { dataUrl } from './styl.js?v=2a61d840';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -18,7 +18,7 @@ const DRUH = {
   mys: ['mys', 7], vodopad: ['vodopád', 5], pol: ['pól', 6], proluka: ['proláklina', 7], svetadil: ['světadíl', 0],
   kraj: ['kraj', 1], cz_mesto: ['město v Česku', 2], cz_kraj_mesto: ['krajské město', 1], np: ['národní park', 3], chko: ['CHKO', 4],
   nadrz: ['nádrž / jezero', 5], nizina: ['nížina / pánev', 5], unesco: ['památka UNESCO', 4], zvire: ['zvíře', 3], hrad: ['hrad / zámek', 3],
-  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4],
+  jidlo: ['typické jídlo', 3], svatek: ['svátek', 3], vyprava: ['výprava s průvodcem', 4], lekce: ['lekce ve Škole', 4], prostredi: ['zvířata a rostliny podle prostředí', 3],
   planeta: ['planeta', 2], 'planeta-misto': ['místo na planetě', 5], era: ['mapa minulosti', 4], pravek: ['pravěká Země', 4],
   dinosaurus: ['dinosaurus', 3], rezim: ['přepne glóbus', 4], alias: ['stát', 0], anglicky: ['anglicky', 1], obloha: ['na noční obloze', 4],
   cz_obec: ['obec', 4], cz_cast: ['část obce', 5], okres: ['okres', 4], osm: ['místo', 6], souradnice: ['souřadnice', 0],
@@ -535,7 +535,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=e8f7e6ee').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=2a61d840').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));

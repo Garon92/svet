@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=e8f7e6ee';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=e8f7e6ee';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=e8f7e6ee';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=2a61d840';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=2a61d840';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=2a61d840';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -946,6 +946,48 @@ export const VYPRAVY = [
       { nadpis: 'Hořec tolitovitý', bod: [15.25, 50.82], zoom: 11, wiki: 'Hořec tolitovitý', text: 'Tmavomodré zvonkovité květy kvetou na konci léta v horských lesích a na loukách. Přirozeně roste v Krkonoších, Jizerských horách a Beskydech. Je chráněný zákonem.' },
     ],
   },
+  {
+    id: 'labska-stezka', nazev: 'Po Labské stezce na kole', ikona: '🚲',
+    popis: 'Od pramene Labe v Krkonoších přes Hradec Králové a Mělník až do Hřenska, kde Labe opouští Česko.',
+    kroky: [
+      { nadpis: 'Pramen Labe', bod: [15.5363, 50.7757], zoom: 13, wiki: 'Pramen Labe', text: 'Labe pramení v Krkonoších na Labské louce ve výšce asi 1 380 metrů. U pramene je zídka se znaky měst, kterými Labe na cestě do moře protéká.' },
+      { nadpis: 'Špindlerův Mlýn', bod: [15.6096, 50.7261], zoom: 13, wiki: 'Špindlerův Mlýn', text: 'Horské městečko v Krkonoších. Tady začíná Labská stezka – cyklostezka podél Labe přes celé Česko a Německo až k Severnímu moři.' },
+      { nadpis: 'Dvůr Králové nad Labem', bod: [15.8141, 50.4318], zoom: 12, wiki: 'Zoologická zahrada Dvůr Králové', text: 'Kousek od Labe je ZOO se safari – žirafy, nosorožci a antilopy se tu pasou kolem cesty jako v Africe.' },
+      { nadpis: 'Hradec Králové', bod: [15.8328, 50.2092], zoom: 12, wiki: 'Hradec Králové', text: 'V Hradci Králové se do Labe vlévá Orlice. Město má staré náměstí s Bílou věží a krásné stavby, kterým se říká salon republiky.' },
+      { nadpis: 'Pardubice', bod: [15.7812, 50.0343], zoom: 12, wiki: 'Pardubice', text: 'Pardubice jsou známé perníkem, zámkem a dostihem Velká pardubická, ve kterém koně skáčou přes vysoké překážky.' },
+      { nadpis: 'Mělník', bod: [14.4742, 50.3505], zoom: 13, wiki: 'Mělník', text: 'Pod Mělníkem se do Labe vlévá Vltava. Na kopci nad soutokem je zámek a vinice – víno se tu pěstuje už od dob Karla IV.' },
+      { nadpis: 'Hrad Střekov', bod: [14.0574, 50.6457], zoom: 13, wiki: 'Střekov (hrad)', text: 'Hrad stojí na skále přímo nad Labem v Ústí nad Labem. Labe tu teče hlubokým údolím mezi kopci Českého středohoří.' },
+      { nadpis: 'Hřensko', bod: [14.2306, 50.8736], zoom: 13, wiki: 'Hřensko', text: 'Nejnižší místo Česka – jen 115 metrů nad mořem. Tady Labe opouští Česko a teče dál Německem až do Severního moře.' },
+    ],
+  },
+  {
+    id: 'greenways', nazev: 'Greenways Praha – Vídeň', ikona: '🌿',
+    popis: 'Dálková trasa pro cyklisty a pěší z Prahy do Vídně – zámky, rybníky, barevná náměstí a vinné sklepy.',
+    kroky: [
+      { nadpis: 'Praha', bod: [14.4213, 50.0875], zoom: 13, wiki: 'Praha', text: 'Zelená cesta Greenways Praha – Vídeň spojuje dvě hlavní města. Vede po tichých silničkách a stezkách přes jižní Čechy a jižní Moravu.' },
+      { nadpis: 'Konopiště', bod: [14.6567, 49.7797], zoom: 14, wiki: 'Konopiště', text: 'Zámek Konopiště patřil arcivévodovi Františku Ferdinandovi d’Este. Je v něm obrovská sbírka loveckých trofejí a v parku růžová zahrada.' },
+      { nadpis: 'Tábor', bod: [14.6578, 49.4136], zoom: 14, wiki: 'Tábor', text: 'Tábor založili husité. Pod náměstím vykopali chodby, kde skladovali jídlo a schovávali se – dnes se jimi chodí na prohlídky.' },
+      { nadpis: 'Třeboň', bod: [14.7706, 49.0037], zoom: 13, wiki: 'Třeboň', text: 'Třeboň je město rybníků. Kousek odsud je Rožmberk, největší rybník Česka, a kapři odtud jezdí na vánoční stůl.' },
+      { nadpis: 'Telč', bod: [15.4528, 49.1842], zoom: 15, wiki: 'Telč', text: 'Telč má jedno z nejkrásnějších náměstí na světě – barevné domy s podloubím. Patří k památkám UNESCO.' },
+      { nadpis: 'Znojmo', bod: [16.0488, 48.8555], zoom: 14, wiki: 'Znojmo', text: 'Znojmo je známé okurkami, vínem a chodbami pod městem. Z rotundy na skále je vidět hluboké údolí řeky Dyje.' },
+      { nadpis: 'Lednice', bod: [16.8048, 48.8019], zoom: 14, wiki: 'Lednicko-valtický areál', text: 'Lednicko-valtický areál je obrovská zahrada se zámkem, minaretem a rybníky. Patří k památkám UNESCO.' },
+      { nadpis: 'Vídeň', bod: [16.3731, 48.2085], zoom: 12, wiki: 'Vídeň', text: 'Cíl cesty: Vídeň, hlavní město Rakouska. Uprostřed města stojí chrám svatého Štěpána s vysokou věží.' },
+    ],
+  },
+  {
+    id: 'ceske-zeme', nazev: 'Čechy, Morava a Slezsko', ikona: '🦁',
+    popis: 'Tři historické země Česka – od Prahy přes Brno a Olomouc až do Opavy, Ostravy a Těšína.',
+    kroky: [
+      { nadpis: 'Čechy – Praha', bod: [14.4213, 50.0875], zoom: 11, wiki: 'Čechy', text: 'Čechy jsou největší ze tří historických zemí Česka a jejich srdcem je Praha. Znakem Čech je stříbrný dvouocasý lev na červeném štítu.' },
+      { nadpis: 'Jihlava', bod: [15.5906, 49.3961], zoom: 12, wiki: 'Jihlava', text: 'Jihlava leží na Moravě blízko hranice s Čechami. Kdysi se tu těžilo stříbro a razily se z něj mince.' },
+      { nadpis: 'Morava – Brno', bod: [16.6083, 49.1953], zoom: 11, wiki: 'Morava', text: 'Morava je druhá historická země a jejím největším městem je Brno. Znakem Moravy je červeno-stříbrně kostkovaná orlice na modrém štítu.' },
+      { nadpis: 'Olomouc', bod: [17.2509, 49.5938], zoom: 13, wiki: 'Olomouc', text: 'Olomouc bývala hlavním městem Moravy. Na náměstí stojí obrovský sloup Nejsvětější Trojice – památka UNESCO.' },
+      { nadpis: 'Králický Sněžník', bod: [16.8475, 50.2076], zoom: 12, wiki: 'Králický Sněžník (hora)', text: 'Na Králickém Sněžníku se kdysi potkávaly hranice Čech, Moravy a Kladska. Pramení tu řeka Morava, podle které se jmenuje celá země.' },
+      { nadpis: 'Slezsko – Opava', bod: [17.9046, 49.9387], zoom: 12, wiki: 'České Slezsko', text: 'Opava bývala hlavním městem českého Slezska. Většina Slezska dnes leží v Polsku – v Česku je jen jeho malý kousek.' },
+      { nadpis: 'Ostrava', bod: [18.282, 49.8209], zoom: 12, wiki: 'Ostrava', text: 'Ostrava leží na hranici Moravy a Slezska – odděluje je řeka Ostravice. Těžilo se tu černé uhlí a vyráběla ocel.' },
+      { nadpis: 'Český Těšín', bod: [18.6245, 49.7461], zoom: 13, wiki: 'Český Těšín', text: 'Český Těšín a polský Cieszyn byly kdysi jedno město. Dnes je dělí řeka Olše a přes most se dá přejít pěšky do Polska.' },
+    ],
+  },
 ];
 
 const PRAZDNE = { type: 'FeatureCollection', features: [] };
@@ -1352,8 +1394,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=e8f7e6ee'), import('./denik.js?v=e8f7e6ee').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=e8f7e6ee').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=2a61d840'), import('./denik.js?v=2a61d840').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=2a61d840').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.zavri() }, 'Zavřít')),
       this.api.coDal?.(v.id));

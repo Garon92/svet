@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=e8f7e6ee';
-import { titulek } from './titulky.js?v=e8f7e6ee';
-import { SADY2, textKvete } from './sady2.js?v=e8f7e6ee';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=e8f7e6ee';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=e8f7e6ee';
+import { h, ostrejsiNahled } from './dom.js?v=2a61d840';
+import { titulek } from './titulky.js?v=2a61d840';
+import { SADY2, textKvete } from './sady2.js?v=2a61d840';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=2a61d840';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2a61d840';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -312,6 +312,13 @@ class BodyVrstva {
     if (SADY2[this.sada] && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Údaje', navic), ...(navic2 && this.d.druhyUdaj ? [this.api.fakt(this.d.druhyUdaj, navic2)] : []),
         ...this.radkyRostliny(nazev), ...this.radkyPoradi(nazev)));
+    }
+    // Koruna Země (K025): štítky ostatních nejvyšších hor světadílů – klepnutím se glóbus přesune k další.
+    if (this.sada === 'koruna' && this.api.ukazBod) {
+      obsah.push(h('div', { class: 'sousede koruna-dalsi' }, h('p', {}, '👑 Další nejvyšší hory světadílů:'),
+        h('div', { class: 'stitky' }, ...this.d.body.map((x, j) => [x, j]).filter(([, j]) => j !== i).map(([x, j]) => h('button', {
+          type: 'button', class: 'stitek', 'data-hora': String(j), onclick: () => this.api.ukazBod(this.sada, j),
+        }, `🏔️ ${x[0]}`, h('small', {}, ` ${String(x[5] || '').split(' · ')[0]}`))))));
     }
     if (this.sada === 'ohrozena' && navic) {
       obsah.unshift(h('dl', { class: 'fakta' }, this.api.fakt('Jak na tom je', navic)));
