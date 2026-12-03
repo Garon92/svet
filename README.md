@@ -15,7 +15,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Česko, Barvy na mapě, Fotky z okolí, Moje na mapě, Vzhled mapy) se štítky zapnutých vrstev (klepnutím se vrstva
   vypne). V Přírodě a Česku je nahoře **🗺️ Na mapě** (názvy, čáry a plochy) a pod tím **📍 Zajímavá místa** s kartou;
   na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
-  a otevřená karta místa ho zavře taky. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
+  a otevřená karta místa ho zavře taky. Okno spuštěné z dlaždice (pexeso, pas, otázka dne…) má stejnou hlavičku –
+  ← ho zavře a vrátí na stránku Listu, odkud dítě přišlo; 🔊 má u nadpisu každé okno. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
   👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
   lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
@@ -967,7 +968,7 @@ všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje 
 - `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice nabídky je jedna akce).
 - `styl.js` – podklady a styl mapy; `body-vrstvy.js` + `sady2.js` – datové vrstvy s ikonkami (lázně, stromy roku…).
 - `objevuj.js` – katalog nabídky (domovy, skupiny dlaždic, skupiny Na glóbu, oblíbené, výběr pro předškoláky);
-  `ovladani.js` – dok a List (stránky, ← zpět, Esc a Zpět v prohlížeči, ⭐ 🕘 🆕, 🔊 stránky); `napoveda.js` – nápověda, nastavení, Co je nového.
+  `ovladani.js` – dok a List (stránky, ← zpět, Esc a Zpět v prohlížeči, ⭐ 🕘 🆕, 🔊 stránky; ← a 🔊 do hlaviček oken); `napoveda.js` – nápověda, nastavení, Co je nového.
 - `kviz.js` – hlavní kvíz na mapě; `kvizy3.js` – rychlé kvízy, Kvíz týdne a Otázka na tabuli; `souboj.js` – Souboj o mapu.
 - `vypravy.js` – výpravy; `skola.js` – lekce; `slovnicek.js` – slovníček a Slova z textu; `hrysveta.js` – okna karet ze světa.
 - `hlas.js` – předčítání a hlasy jazyků; `rozpoznani.js` – odpovědi hlasem; `efekty.js` – zvuky, konfety, úsporný režim.

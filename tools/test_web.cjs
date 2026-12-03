@@ -1779,15 +1779,18 @@ const ticho = (k) => k.addInitScript(() => {
     await page.waitForFunction(() => /Pizza/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
 
     krok('hry: pexeso a kvarteto');
-    // 🎯 Hraj → Hry → Pexeso otevře rovnou pexeso; ← Hry ukáže nabídku všech her.
+    // 🎯 Hraj → Hry → Pexeso otevře rovnou pexeso. Hlavička jako v Listu (dávka 553): ← · název · 🔊 · ✕ – i když
+    // se při spuštění hry složí znovu; ← vrátí na stránku Hry v Listu (stará nabídka her v dialogu už není).
+    const hlavickaDialogu = (id) => page.evaluate((x) => [...(document.querySelector(`#${x} .dialog-hlava`)?.children || [])].map((c) => (c.matches('.dialog-zpet') ? '←'
+      : c.matches('.dialog-hlava-text') ? c.querySelector('h2')?.textContent.trim() : c.matches('.tlacitko-hlas') ? '🔊' : c.matches('.zavrit') || c.querySelector('.zavrit') ? '✕' : `?${c.className}`)).join(' · '), id);
     await spust('pexeso');
     await page.waitForSelector('#hry[open] .tlacitko-start', { timeout: 30_000 });
-    await page.evaluate(() => [...document.querySelectorAll('#hry .tlacitko-sekundarni')].find((b) => b.textContent === '← Hry').click());
-    await page.waitForSelector('#hry[open] .vyprava-karta', { timeout: 30_000 });
-    ocekavej((await page.$$('#hry .hry-telo > .vypravy-seznam > .vyprava-karta')).length === 4 && /Souboj o mapu/.test(await page.textContent('#hry')), 'čtyři hry v nabídce (i Souboj o mapu)');
-    await page.evaluate(() => document.querySelectorAll('#hry .vyprava-karta')[0].click());
+    const hlavaNastaveni = await hlavickaDialogu('hry');
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 30_000 });
+    const hlavaHry = await hlavickaDialogu('hry');
+    ocekavej([hlavaNastaveni, hlavaHry].every((x) => /^← · [^·]*Pexeso[^·]* · 🔊 · ✕$/.test(x)) && !(await page.$('#hry .hry-hlava-tlacitka')),
+      `pexeso: hlavička ← · název · 🔊 · ✕ i po spuštění hry (${hlavaNastaveni} | ${hlavaHry})`);
     // Otočit a zkontrolovat najednou – nespárované kartičky se po 1,2 s otočí zpátky (na vytíženém stroji by to test nestihl).
     const pexeso = await page.evaluate(() => {
       const k = document.querySelectorAll('#hry .pexeso-karta');
@@ -1800,8 +1803,11 @@ const ticho = (k) => k.addInitScript(() => {
       };
     });
     ocekavej(pexeso.otocene === 2 && pexeso.viditelna === 'visible', `pexeso: otočené kartičky jsou vidět (${JSON.stringify(pexeso)})`);
-    await page.evaluate(() => [...document.querySelectorAll('#hry .tlacitko-sekundarni')].find((b) => b.textContent === '← Hry').click());
-    await page.evaluate(() => document.querySelectorAll('#hry .vyprava-karta')[1].click());
+    // ← z rozehrané hry: dialog se zavře a List je zpátky na stránce Hry (s dlaždicemi Pexeso a Kvarteto) – odtud Kvarteto.
+    await page.evaluate(() => document.querySelector('#hry .dialog-zpet').click());
+    await cekejNa(page, 'po ← zpátky na stránce Hry v Listu', () => !document.getElementById('hry').open && window.globus.ovladani.stranka === 'skupina:hry'
+      && !!document.querySelector('#list-telo .list-dlazdice[data-klic="pexeso"]') && !!document.querySelector('#list-telo .list-dlazdice[data-klic="kvarteto"]'), null, 10_000);
+    await page.evaluate(() => document.querySelector('#list-telo .list-dlazdice[data-klic="kvarteto"]').click());
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry button.kvarteto-obsah', { timeout: 30_000 });
     await page.evaluate(() => document.querySelector('#hry button.kvarteto-obsah').click());
@@ -1812,6 +1818,29 @@ const ticho = (k) => k.addInitScript(() => {
     await page.waitForSelector('#hry[open]', { timeout: 30_000 });
     await page.mouse.click(8, 8);
     await page.waitForFunction(() => !document.getElementById('hry').open, null, { timeout: 5_000 });
+    // Dialog se statickou hlavičkou (pas): z dlaždice ← · název · 🔊 · ✕ a ← vrátí na stránku Pas a sbírky; otevřený odjinud (zkratka,
+    // odkaz, hledání) ← nemá – jen 🔊 a ✕. Dlaždice „Hry“ (staré oblíbené, ?akce=hry) otevře stránku Hry v Listu.
+    await spust('pas');
+    await page.waitForSelector('dialog#pas[open] .dialog-hlava .dialog-zpet', { timeout: 30_000 });
+    const hlavaPasu = await hlavickaDialogu('pas');
+    const pasZpet = await page.evaluate(async () => {
+      document.querySelector('#pas .dialog-zpet').click();
+      await new Promise((ok) => setTimeout(ok, 200));
+      const v = { zavreno: !document.getElementById('pas').open, list: window.globus.ovladani.stranka };
+      window.globus.ovladani.zavri();
+      window.globus.akce.pas();
+      for (let i = 0; i < 50 && !document.getElementById('pas').open; i += 1) await new Promise((ok) => setTimeout(ok, 100));
+      await new Promise((ok) => setTimeout(ok, 100));
+      v.odjinud = [!!document.querySelector('#pas .dialog-zpet'), !!document.querySelector('#pas .dialog-hlava .tlacitko-hlas')];
+      document.getElementById('pas').close();
+      window.globus.akce.hry();
+      await new Promise((ok) => setTimeout(ok, 200));
+      v.hry = [window.globus.ovladani.stranka, document.getElementById('hry').open];
+      window.globus.ovladani.zavri();
+      return v;
+    });
+    ocekavej(/^← · [^·]*pas[^·]* · 🔊 · ✕$/i.test(hlavaPasu) && pasZpet.zavreno && pasZpet.list === 'skupina:pas' && !pasZpet.odjinud[0] && pasZpet.odjinud[1]
+      && pasZpet.hry[0] === 'skupina:hry' && !pasZpet.hry[1], `pas: ← zpátky do Moje, odjinud bez ← (${hlavaPasu} ${JSON.stringify(pasZpet)})`);
 
     krok('hry: skládačka');
     await page.evaluate(() => window.globus.skladacka.start('evropa'));

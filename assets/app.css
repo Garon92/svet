@@ -317,6 +317,22 @@ body.p-bezAnimaci :is(dialog[open], .info:not([hidden])) { animation: none; }
 .dialog-hlava h2 { margin: 0 0 6px; font-size: calc(22px * var(--pismo)); }
 .dialog-hlava p { margin: 0; color: var(--text-tlumeny); font-size: calc(14px * var(--pismo)); line-height: 1.5; max-width: 760px; }
 .dialog-hlava strong { color: var(--text); }
+/* Hlavička jako v Listu (dávka 553): ← · název · 🔊 · ✕ – ← jen u dialogu z dlaždice, 🔊 jen s českým hlasem. */
+.dialog-hlava-text { flex: 1; min-width: 0; }
+.dialog-hlava > .dialog-zpet { margin: 1px -6px 0 0; }
+.dialog-hlava > .dialog-hlas { width: 34px; height: 34px; margin: 0 -6px 0 0; flex: none; }
+@media (pointer: coarse) {
+  .dialog-hlava > .dialog-zpet { width: 42px; height: 42px; }
+  .dialog-hlava > .dialog-hlas { width: 40px; height: 40px; }
+}
+/* Telefon: ← · název · 🔊 · ✕ v jednom řádku a popis pod nimi přes celou šířku (vedle tří tlačítek by se mačkal do úzkého sloupce). */
+@media (max-width: 560px) {
+  .dialog-hlava:has(> .dialog-hlava-text) { flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 6px; }
+  .dialog-hlava-text:not(h2) { display: contents; }
+  .dialog-hlava-text > h2 { flex: 1 1 0; min-width: 0; margin: 0; }
+  .dialog-hlava-text > :not(h2) { flex: 0 0 100%; order: 5; }
+  .dialog-hlava > .dialog-zpet, .dialog-hlava > .dialog-hlas { margin: 0; }
+}
 .zalozky { display: flex; gap: 6px; padding: 10px 22px; overflow-x: auto; flex: none; scrollbar-width: thin; }
 .zalozka {
   border: 1px solid var(--cara); background: var(--panel-svetly); border-radius: 999px; padding: 8px 14px;
@@ -1016,8 +1032,6 @@ body.skladacka-otevrena .stav { display: none; }
 .dialog-hry { width: min(860px, calc(100vw - 24px)); }
 #hry-obsah { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .hry-telo { overflow: auto; padding: 4px 22px 22px; }
-.hry-hlava-tlacitka { display: flex; align-items: center; gap: 8px; flex: none; }
-.hry-hlava-tlacitka .tlacitko-sekundarni { margin: 0; }
 .hry-volba h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .vyprava-text small.hry-rekord { color: var(--zluta); font-weight: 700; }
 .hry-konec h2 { margin: 10px 0; line-height: 1.3; }

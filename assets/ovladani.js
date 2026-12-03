@@ -2,10 +2,11 @@
 // na telefonu dole nad dokem. Stránky Listu: domov → skupina dlaždic, nebo skupina přepínačů „Na glóbu“ (to je
 // dřívější panel Vrstvy, #vrstvy, přenesený do Listu). Hlavička je všude stejná: ← Zpět · název · ✕.
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
-// dok ho otevře zase tam, kde dítě skončilo.
-import { h } from './dom.js?v=ba0d4852';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=ba0d4852';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=ba0d4852';
+// dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
+// název, 🔊 a ✕ (dávka 553).
+import { h } from './dom.js?v=71575a38';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=71575a38';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=71575a38';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -45,6 +46,8 @@ export function vytvorOvladani(api) {
   // Domov, ve kterém dítě právě klepnulo na dlaždici – jen po dobu jejího spuštění (stránka, kterou dlaždice otevře,
   // patří do stejného domova; cokoli odjinud se otevře ve svém).
   let zDlazdice = null;
+  // Dlaždice, kterou dítě právě spustilo – dialog, který se po ní otevře, dostane ← zpátky na tuhle stránku Listu.
+  let spustenaDlazdice = null;
 
   const stranka = () => zasobniky[domov].at(-1);
   const domovStranky = (s) => {
@@ -75,6 +78,7 @@ export function vytvorOvladani(api) {
         style: barva ? `--barva-skupiny:${barva}` : null,
         onclick: () => {
           zapisPosledni(klic);
+          spustenaDlazdice = { domov, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
           zavri(false);
           zDlazdice = domov;
           try {
@@ -383,6 +387,69 @@ export function vytvorOvladani(api) {
       start = null;
     });
   }
+  // ------------------------------------------------------------------ dialogy (dávka 553)
+  // Hlavička dialogu jako v Listu: ← · název · 🔊 · ✕. Dialog otevřený z dlaždice dostane ← zpátky na stránku
+  // Listu, odkud dítě přišlo; každý dialog s hlavičkou dostane 🔊, které přečte nadpis a popis. Hlavičky skládá
+  // každý modul sám (.dialog-hlava) – tady se jen doplní, i když ji modul při další obrazovce složí znovu.
+  {
+    const puvod = new WeakMap(); // otevřený dialog → { domov, nazev } (stránka Listu, odkud se otevřel)
+    const hlidani = new WeakMap(); // otevřený dialog → MutationObserver jeho obsahu
+    const doplnHlavicku = (d) => {
+      const hlava = d.querySelector('.dialog-hlava');
+      if (!hlava) return;
+      const text = hlava.querySelector('h2')?.closest('.dialog-hlava > *') || null;
+      if (text && !text.classList.contains('dialog-hlava-text')) text.classList.add('dialog-hlava-text');
+      const odkud = puvod.get(d);
+      if (odkud && !hlava.querySelector(':scope > .dialog-zpet')) {
+        hlava.prepend(h('button', {
+          type: 'button', class: 'list-zpet dialog-zpet', 'aria-label': 'Zpět', title: `Zpět: ${odkud.nazev}`,
+          onclick: () => {
+            puvod.delete(d);
+            d.close();
+            otevri(odkud.domov);
+          },
+        }, '←'));
+      }
+      if (text && !hlava.querySelector('.tlacitko-hlas')) {
+        // Přečte nadpis a popis (ne tlačítka v popisu – „⤓ Nebo hotové mapy…“ v okně Tisk).
+        const cti = tlacitkoHlas(h, () => [...hlava.querySelectorAll('h2, p')].filter((x) => !x.closest('button, form')
+          && x.querySelector('button')?.textContent.trim() !== x.textContent.trim()).map((x) => bezIkony(x.textContent.trim())).filter(Boolean).join('. '), 'Přečíst nadpis');
+        cti.classList.add('dialog-hlas');
+        const zavrit = hlava.querySelector('.zavrit');
+        const misto = zavrit ? [...hlava.children].find((c) => c.contains(zavrit)) : null;
+        if (misto) misto.before(cti); else hlava.append(cti);
+      }
+    };
+    new MutationObserver((zaznamy) => {
+      for (const { target: d } of zaznamy) {
+        if (!(d instanceof HTMLDialogElement)) continue;
+        if (d.open) {
+          if (spustenaDlazdice && !puvod.has(d) && performance.now() - spustenaDlazdice.cas < 8000) {
+            puvod.set(d, spustenaDlazdice);
+            spustenaDlazdice = null;
+          }
+          doplnHlavicku(d);
+          if (!hlidani.has(d)) {
+            const mo = new MutationObserver(() => doplnHlavicku(d));
+            mo.observe(d, { childList: true, subtree: true });
+            hlidani.set(d, mo);
+          }
+        } else {
+          puvod.delete(d);
+          hlidani.get(d)?.disconnect();
+          hlidani.delete(d);
+          d.querySelector('.dialog-hlava > .dialog-zpet')?.remove();
+        }
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
+    // Spuštěná dlaždice platí jen do další akce dítěte (jinak by ← dostal dialog, který dítě pak otevřelo odjinud).
+    for (const typ of ['pointerdown', 'keydown']) {
+      document.addEventListener(typ, (e) => {
+        if (e.isTrusted && spustenaDlazdice && performance.now() - spustenaDlazdice.cas > 400) spustenaDlazdice = null;
+      }, { capture: true, passive: true });
+    }
+  }
+
   // Když se otevře karta, kvíz, výprava, škola nebo hra (klepnutím do mapy, z hledání, zkratkou), List jim uvolní místo.
   {
     const panely = ['info', 'kviz', 'vyprava', 'skola', 'hry-panel', 'souboj'].map((id) => document.getElementById(id)).filter(Boolean);
