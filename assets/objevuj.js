@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=8eb6cc71';
-import { KAMERY, SLUZBA } from './sluzba.js?v=8eb6cc71';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=8eb6cc71';
+import { h } from './dom.js?v=c4cc8fdf';
+import { KAMERY, SLUZBA } from './sluzba.js?v=c4cc8fdf';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=c4cc8fdf';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -30,6 +30,8 @@ export const OBJEVUJ = [
       ['🔺', 'Trojmezí – kde se potkávají tři státy', 'Čtyři trojmezí Česka, žlutý kužel za polárním kruhem a hora tří států.', 'trojmezi'],
       ['🏅', 'Odkud jsou sporty', 'Kde vznikl fotbal, lední hokej, basketbal, judo nebo nohejbal?', 'sporty'],
       ['🧸', 'Odkud jsou hry a hračky', 'Šachy, lego, matrjoška, Rubikova kostka i pexeso – kde je vymysleli?', 'hracky'],
+      ['🏛️', 'Dávné civilizace', 'Egypťané, Chetité, Mayové nebo Inkové – kde žili a co vymysleli?', 'starovek'],
+      ['🏺', 'Nejstarší města světa', 'Jericho, Damašek, Plovdiv nebo peruánský Caral – města stará tisíce let.', 'nejstarsiMesta'],
     ],
   },
   {
@@ -326,6 +328,8 @@ export const OBJEVUJ = [
       ['🔺', 'Kvíz: trojmezí', 'Které tři státy se potkávají u Hrčavy, na Šumavě nebo v Basileji?', 'rychly_trojmezi'],
       ['🏅', 'Kvíz: odkud je sport?', 'Hokej, judo, volejbal nebo capoeira – ve které zemi vznikly?', 'rychly_sporty'],
       ['🧸', 'Kvíz: odkud jsou hračky?', 'Lego, matrjoška, Rubikova kostka nebo tetris – kde je vymysleli?', 'rychly_hracky'],
+      ['🏛️', 'Kvíz: dávné civilizace', 'Mayové, Chetité nebo Kušité – ve které dnešní zemi žili?', 'rychly_starovek'],
+      ['🏺', 'Kvíz: nejstarší města', 'Ve které dnešní zemi leží Jericho, Uruk nebo Caral?', 'rychly_nejstarsiMesta'],
       ['🏛️', 'Slavné stavby podle fotky', 'Eiffelova věž, Koloseum, Tádž Mahal… poznáš je z fotky? Glóbus pak přiletí až k nim.', 'kvizStavbyFoto'],
       ['🚢', 'Kvíz: doplul bys tam lodí?', 'Z Prahy do moře po Labi, z Chicaga do Atlantiku – a kudy vede Suez a Panama?', 'rychly_lodniCesta'],
       ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],

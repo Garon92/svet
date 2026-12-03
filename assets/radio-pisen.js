@@ -6,9 +6,15 @@
 //    která se k rádiu připojí, přečte jen název písně a hned se odpojí.
 // Odkazy se ukážou jen u písničky, kterou zná katalog iTunes – ne u zpráv, reklamy nebo názvu rádia.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=8eb6cc71';
+import { SLUZBA } from './sluzba.js?v=c4cc8fdf';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
+// Šetření dotazů (služba Glóbu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,
+// se další dotaz pošle až kousek před jejím koncem; rádio, které dlouho nic neposílá, a skrytá stránka se ptají řidčeji.
+const REZERVA = 30_000; // ptát se začne o tolik dřív, než by písnička měla skončit (v rádiu bývá kratší verze)
+const CEKANI_MAX = 5 * 60_000; // nejdéle tak dlouho se čeká na konec známé písničky
+const POMALU = 60_000; // rádio, které dvě minuty nic neposlalo, a skrytá stránka (zamčený iPad)
+const VELMI_POMALU = 3 * 60_000; // rádio, které skoro čtvrt hodiny nic neposlalo – název asi vůbec neposílá
 const PRODLEVA = 2500; // první dotaz až po chvíli poslechu – rychlé přepínání ⏭ nic nestahuje
 const LIMIT_DOTAZU = 12_000;
 const LIMIT_PROUDU = 200_000; // přímé čtení vysílání: nejvýš tolik bajtů, než přijde blok s názvem
@@ -188,6 +194,10 @@ export class TedHraje {
     this.bezPrima = new Set(); // servery, které přímé čtení nedovolí
     this.bezZeno = new Set(); // stanice Zeno, kde nefunguje jejich rozhraní (pak jako ostatní rádia)
     this.poradi = 0;
+    this.konec = 0; // kdy asi skončí písnička, které jsme viděli začátek (0 = nevíme)
+    this.prazdnych = 0; // kolikrát po sobě rádio nic neposlalo
+    this.minule = 0; // kdy se poslal minulý dotaz
+    this.chyb = 0; // kolikrát po sobě se nepodařilo zeptat
   }
 
   sleduj(s) {
@@ -205,6 +215,10 @@ export class TedHraje {
     this.ovladac = null;
     this.stanice = null;
     this.klic = null;
+    this.konec = 0;
+    this.prazdnych = 0;
+    this.minule = 0;
+    this.chyb = 0;
     if (this.pisen) {
       this.pisen = null;
       this.naZmenu(null);
@@ -215,13 +229,32 @@ export class TedHraje {
     if (this.stanice !== s) return;
     const z = platforma(s.url);
     if (z?.druh === 'zeno' && !this.bezZeno.has(z.id) && typeof EventSource !== 'undefined') return this.poslouchejZeno(z.id, s);
+    const cas = Date.now();
     let x = null;
+    let odpoved = true;
     try {
       x = await this.zeptejSe(z, s);
-    } catch { /* rádio ani služba teď neodpovídají – zkusí se to příště */ }
+      this.chyb = 0;
+    } catch {
+      // Rádio ani služba teď neodpovídají – zkusí se to příště; písnička se schová až po třech nezdarech po sobě.
+      odpoved = (this.chyb += 1) >= 3;
+    }
     if (this.stanice !== s) return;
-    await this.zpracuj(x, s);
-    if (this.stanice === s) this.casovac = setTimeout(() => this.zjisti(s), INTERVAL);
+    if (odpoved) {
+      await this.zpracuj(x, s, this.minule);
+      this.minule = cas;
+    }
+    if (this.stanice === s) this.casovac = setTimeout(() => this.zjisti(s), this.dalsiDotaz());
+  }
+
+  // Za jak dlouho se zeptat znovu (ms).
+  dalsiDotaz() {
+    const zbyva = this.konec - REZERVA - Date.now();
+    let za = zbyva > INTERVAL ? Math.min(CEKANI_MAX, zbyva) : INTERVAL;
+    if (this.prazdnych >= 18) za = VELMI_POMALU;
+    else if (this.prazdnych >= 6) za = POMALU;
+    if (typeof document !== 'undefined' && document.hidden) za = Math.max(za, POMALU);
+    return za;
   }
 
   async zeptejSe(z, s) {
@@ -269,11 +302,15 @@ export class TedHraje {
     };
   }
 
-  async zpracuj(x, s) {
+  async zpracuj(x, s, predchozi = 0) {
     const p = rozdel(x, s.nazev);
     const klic = p ? zaklad(`${p.umelec} ${p.titul}`) : '';
+    this.prazdnych = klic ? 0 : this.prazdnych + 1;
     if (klic === this.klic) return; // pořád stejná písnička
+    // Jedna písnička vystřídala jinou: začala až po minulém dotazu – podle délky z katalogu se pozná, kdy asi skončí.
+    const zacala = this.klic && klic && predchozi ? predchozi : 0;
     this.klic = klic;
+    this.konec = 0;
     const poradi = ++this.poradi; // starší dotaz, který doběhne později, už nic nepřepíše
     let nalez = null;
     if (p) {
@@ -290,6 +327,8 @@ export class TedHraje {
       }
     }
     if (this.stanice !== s || poradi !== this.poradi) return;
+    const delka = Number(nalez?.trackTimeMillis) || 0;
+    if (zacala && delka >= 60_000 && delka <= 10 * 60_000) this.konec = zacala + delka;
     const pisen = nalez ? pisenZKatalogu(nalez) : null;
     if ((pisen?.hledat || null) === (this.pisen?.hledat || null)) return;
     this.pisen = pisen;

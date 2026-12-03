@@ -3,9 +3,9 @@
 // prohlížeč si je napřímo vzít nesmí). Mezi dvěma dotazy (po 10 s) se letadla posouvají sama podle rychlosti a směru.
 // Z dálky (celý glóbus) nebo bez služby ukázka: letadla na skutečných nejrušnějších trasách světa a z Prahy, letí
 // rychlostí dopravních letadel po nejkratší cestě (oblouk na glóbu) a odlétají podle toho, jak často se na trase létá.
-import { h } from './dom.js?v=8eb6cc71';
-import { SLUZBA } from './sluzba.js?v=8eb6cc71';
-import { bezOdkazu } from './rodice-zaklad.js?v=8eb6cc71';
+import { h } from './dom.js?v=c4cc8fdf';
+import { SLUZBA } from './sluzba.js?v=c4cc8fdf';
+import { bezOdkazu } from './rodice-zaklad.js?v=c4cc8fdf';
 
 const LETISTE = {
   PRG: ['Praha', 14.26, 50.1], LHR: ['Londýn', -0.46, 51.47], CDG: ['Paříž', 2.55, 49.01], FRA: ['Frankfurt', 8.57, 50.04], AMS: ['Amsterdam', 4.76, 52.31],
@@ -33,7 +33,9 @@ const RAD = Math.PI / 180;
 const RYCHLOST = 850; // km/h
 const VYSKA = 11; // km
 export const ZOOM_ZIVE = 4.8; // od tohoto přiblížení skutečná letadla (okruh nejvýš 250 námořních mil ≈ 460 km kolem středu mapy – víc data nedají)
-const OBNOVA_ZIVE = 10_000; // nová poloha letadel jednou za 10 s
+const OBNOVA_ZIVE = 20_000; // nová poloha letadel jednou za 20 s – mezitím letí samy podle rychlosti a směru
+const OBNOVA_NECINNE = 60_000; // když na mapu dlouho nikdo nesáhl, stačí jednou za minutu (šetří se denní limit služby)
+const NECINNOST = 3 * 60_000;
 const STARE_ZIVE = 90_000; // starší data se nepoužijí (letadla by „ujela“)
 
 // Nejkratší cesta po kouli: bod v části t (0–1) a kurz.
@@ -85,10 +87,29 @@ class Letadla {
     this.casZive = 0;
     this.trasy = TRASY.flatMap(([a, b, denne], i) => [[a, b, denne, i], [b, a, denne, i + 1000]])
       .map(([a, b, denne, seme]) => ({ a, b, denne, seme, ...oblouk(LETISTE[a].slice(1), LETISTE[b].slice(1)) }));
+    this.dotek = Date.now(); // kdy naposledy někdo pohnul mapou nebo na ni klepnul
+    this.okruh = null; // kde a kdy se naposledy ptalo na skutečná letadla: { c: [lon, lat], km, cas }
+    this.casDotazu = 0;
     this.priPohybu = () => {
+      this.dotek = Date.now();
       clearTimeout(this.cekani);
+      if (this.pokryto()) return; // posun v okruhu čerstvého dotazu – letadla tu už jsou, obnoví se v pravidelném čase
       this.cekani = setTimeout(() => this.obnovZive(), 700);
     };
+    // Klepnutí na mapu nebo návrat na stránku: když jsou letadla starší, hned čerstvá (jinak by se čekalo až minutu).
+    this.priDotyku = () => {
+      this.dotek = Date.now();
+      if (this.zapnuto && !document.hidden && Date.now() - this.casDotazu > OBNOVA_ZIVE) this.obnovZive();
+    };
+  }
+
+  // Je celé zobrazené místo v okruhu posledního (čerstvého) dotazu? Pak se po posunu mapy nemusí ptát hned znovu.
+  pokryto() {
+    const o = this.okruh;
+    if (!o || Date.now() - o.cas > OBNOVA_ZIVE || !this.rezimZive()) return false;
+    const c = this.map.getCenter();
+    const b = this.map.getBounds();
+    return vzdalenostKm(o.c, [c.lng, c.lat]) + vzdalenostKm([c.lng, c.lat], [b.getEast(), b.getNorth()]) <= o.km;
   }
 
   // Letadla, která jsou teď ve vzduchu: na každé trase odlétají pravidelně (posunuto podle trasy).
@@ -158,11 +179,13 @@ class Letadla {
       const ovladac = new AbortController();
       this.ovladac = ovladac;
       const limit = setTimeout(() => ovladac.abort(), 15_000);
+      this.casDotazu = Date.now();
       try {
         const r2 = await fetch(`${this.sluzba}letadla?lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}&r=${r}`, { signal: ovladac.signal });
         const j = await r2.json();
         this.zive = (j.letadla || []).map(([hex, volaci, lat, lon, vyska, rychlost, smer, typ, popis, reg, kat]) => ({ hex, volaci, lat, lon, vyska, rychlost, smer, typ, popis, reg, kat }));
         this.casZive = Date.now();
+        this.okruh = { c: [c.lng, c.lat], km: r * 1.852, cas: this.casZive };
         this.chyb = 0;
       } catch (e) {
         if (ovladac.signal.aborted && this.ovladac !== ovladac) return; // nahrazeno novějším dotazem
@@ -173,7 +196,8 @@ class Letadla {
       }
       this.krok();
     }
-    if (this.zapnuto) this.casovacZive = setTimeout(() => this.obnovZive(), OBNOVA_ZIVE);
+    const za = Date.now() - this.dotek > NECINNOST ? OBNOVA_NECINNE : OBNOVA_ZIVE;
+    if (this.zapnuto) this.casovacZive = setTimeout(() => this.obnovZive(), za);
   }
 
   pridejVrstvy() {
@@ -219,6 +243,8 @@ class Letadla {
     clearTimeout(this.cekani);
     this.ovladac?.abort();
     this.map.off('moveend', this.priPohybu);
+    this.map.off('click', this.priDotyku);
+    document.removeEventListener('visibilitychange', this.priDotyku);
     if (!zap) {
       if (this.map.getLayer('letadla')) this.map.setLayoutProperty('letadla', 'visibility', 'none');
       return;
@@ -226,6 +252,9 @@ class Letadla {
     this.pridejVrstvy();
     this.map.setLayoutProperty('letadla', 'visibility', 'visible');
     this.map.on('moveend', this.priPohybu);
+    this.map.on('click', this.priDotyku);
+    document.addEventListener('visibilitychange', this.priDotyku);
+    this.dotek = Date.now();
     this.byloZive = null;
     this.krok();
     this.casovac = setInterval(() => this.krok(), 2000);

@@ -706,6 +706,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   služeb a jednou ročně se z Wikidat obnoví počet obyvatel států.
 - **Sporty a hračky:** vrstvy 🏅 Odkud jsou sporty (fotbal, lední hokej, basketbal, judo, capoeira, nohejbal…) a 🧸 Odkud
   jsou hry a hračky (šachy, lego, matrjoška, Rubikova kostka, tetris, pexeso…) a k nim rychlé kvízy.
+- **Dějiny:** vrstvy 🏛️ Dávné civilizace (Egypťané, Mezopotámie, Chetité, Kušité, Mayové, Inkové…) a 🏺 Nejstarší města
+  světa (Jericho, Uruk, Damašek, Plovdiv, Caral…) s rychlými kvízy.
 
 ## Mapy ke stažení
 
@@ -851,7 +853,10 @@ všech 18 částí souběžně a po úspěchu se web nasadí. Část 1 zapisuje 
 (`/pisen`), skutečná letadla v okolí (`/letadla`, adsb.fi) a webkamery (`/kamery`, Windy Webcams API – klíč jen jako tajemství
 Workeru `WINDY_KEY`). Odpověď smí číst jen Glóbus, nic neukládá. Nasazení `cd tools/sluzba && npx wrangler deploy`, adresa
 je v `assets/sluzba.js` (`SLUZBA`; po uložení klíče Windy i `KAMERY = true`). Bez služby (prázdné `SLUZBA`) glóbus funguje
-dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo.
+dál – letadla jako ukázka rušných tras, Teď hraje jen u rádií, která to dovolí přímo. Bezplatný Worker má limit 100 000 dotazů
+denně (pak do půlnoci UTC neodpovídá, nic se neplatí) – Glóbus se proto ptá šetrně: Teď hraje po změně písničky až kousek
+před jejím koncem (délka z katalogu iTunes), u rádia bez názvů písní a na skryté stránce řidčeji; letadla jednou za 20 s
+(bez doteku mapy jednou za minutu, posun v už načteném okruhu se neptá); webkamery stejnou oblast čtvrt hodiny nehledají.
 
 **Data a nástroje.** `data/` – GeoJSON a JSON (státy, obce, vrstvy), vznikají skripty `tools/build_*.py` (viz Jak data
 vznikla). `tools/test_web.cjs` – test v prohlížeči (kroky `krok('…')`), `tools/test_casti.cjs` – jeho rozdělení na

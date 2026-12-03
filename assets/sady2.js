@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=8eb6cc71';
-import { ROZHLEDNY } from './rozhledny-data.js?v=8eb6cc71';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=c4cc8fdf';
+import { ROZHLEDNY } from './rozhledny-data.js?v=c4cc8fdf';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -867,6 +867,49 @@ export const SADY2 = {
       ['Oware', [-1.6244, 6.6885], '🌰', 'Oware je jedna z nejstarších her na světě – hraje se v Africe kamínky nebo semínky v důlcích vydlabaných do dřeva. V Ghaně ji hrají děti i dospělí.', 'Mankala', 'Ghana · oware'],
       ['Tetris', [37.6173, 55.7558], '🎮', 'Tetris vymyslel v roce 1984 v Moskvě programátor Alexej Pažitnov. Hra s padajícími kostičkami se stala jednou z nejprodávanějších her na světě.', 'Tetris', 'Rusko · Tetris'],
       ['Skládačka', [-0.1205, 51.5126], '🧩', 'První skládačku vyrobil kolem roku 1766 londýnský rytec map John Spilsbury. Nalepil mapu na dřevo a rozřezal ji podél hranic zemí – děti se z ní učily zeměpis.', 'Puzzle', 'Spojené království · skládačka'],
+    ],
+  },
+  starovek: {
+    nazev: 'Dávné civilizace', ikona: '🏛️', barva: '#e8b04a', nadtitul: 'Dávná civilizace',
+    body: [
+      ['Staří Egypťané – pyramidy v Gíze', [31.1342, 29.9792], '🔺', 'Egypťané žili u řeky Nil a před víc než 4 500 lety postavili pyramidy pro své krále – faraony. Psali obrázkovým písmem, hieroglyfy.', 'Starověký Egypt', 'Egypt · Egypťané'],
+      ['Mezopotámie – Babylon', [44.4209, 32.5364], '🏺', 'Mezi řekami Eufrat a Tigris vznikla jedna z prvních civilizací světa. Lidé tu vymysleli klínové písmo a nejspíš i kolo. Babylon byl kdysi největším městem světa.', 'Mezopotámie', 'Irák · Mezopotámie'],
+      ['Údolí Indu – Mohendžodáro', [68.1386, 27.3242], '🧱', 'U řeky Indus stálo před 4 500 lety město Mohendžodáro s rovnými ulicemi, kanalizací a velkými lázněmi. Jeho písmo dodnes nikdo neumí přečíst.', 'Harappská kultura', 'Pákistán · Indus'],
+      ['Stará Čína – Anjang', [114.3, 36.1], '🐉', 'V Anjangu bylo před 3 300 lety hlavní město dynastie Šang. Na želví krunýře a zvířecí kosti tu psali nejstarší čínské znaky.', 'Šang', 'Čína · stará Čína'],
+      ['Staří Řekové – Akropolis', [23.7257, 37.9715], '🏛️', 'Řekové postavili na athénské Akropoli chrám Parthenón. Vymysleli divadlo, olympijské hry a demokracii – vládu, ve které rozhodují občané.', 'Starověké Řecko', 'Řecko · Řekové'],
+      ['Minojci – Knóssos', [25.1631, 35.298], '🐂', 'Na ostrově Kréta stál palác Knóssos s mnoha chodbami a sály. Podle řecké báje žil v jeho bludišti Mínotauros – napůl člověk, napůl býk.', 'Mínojská civilizace', 'Řecko · Minojci'],
+      ['Staří Římané – Koloseum', [12.4922, 41.8902], '🏟️', 'Římané ovládli celé Středomoří. Stavěli silnice, mosty, akvadukty a Koloseum, kde zápasili gladiátoři. Jejich latinka je písmo, kterým píšeme i my.', 'Starověký Řím', 'Itálie · Římané'],
+      ['Peršané – Persepolis', [52.8916, 29.9352], '🦁', 'Perská říše byla ve své době největší říší světa. V Persepoli měli perští králové nádherný palác se schodišti plnými kamenných reliéfů.', 'Persepolis', 'Írán · Peršané'],
+      ['Chetité – Chattuša', [34.615, 40.019], '⚔️', 'Chetité měli říši v dnešním Turecku a jako jedni z prvních uměli vyrábět železo. Jejich písmo rozluštil český vědec Bedřich Hrozný.', 'Chetité', 'Turecko · Chetité'],
+      ['Féničané – Byblos', [35.6478, 34.1208], '🔤', 'Féničané z měst jako Byblos vymysleli abecedu – písmo, ve kterém každá značka znamená jednu hlásku. Z ní vznikla řecká abeceda i naše latinka.', 'Féničané', 'Libanon · Féničané'],
+      ['Kartágo', [10.3233, 36.8528], '⛵', 'Kartágo založili Féničané na pobřeží Afriky. Byli to skvělí námořníci a obchodníci a dlouho soupeřili s Římem – jejich vojevůdce Hannibal přešel se slony Alpy.', 'Kartágo', 'Tunisko · Kartágo'],
+      ['Kušité – pyramidy v Meroe', [33.7486, 16.9381], '🔺', 'V dnešním Súdánu stojí přes 200 strmých pyramid králů a královen z Kuše – Súdán má víc pyramid než Egypt. Kušité kdysi vládli i Egyptu.', 'Meroe', 'Súdán · Kuš'],
+      ['Aksum – obelisky', [38.719, 14.131], '🪨', 'V Aksumu na severu dnešní Etiopie vládli mocní králové. Dodnes tu stojí obří kamenné obelisky – nejvyšší z nich měřil 33 metrů.', 'Aksumské království', 'Etiopie · Aksum'],
+      ['Olmékové – obří hlavy', [-94.0425, 18.1036], '🗿', 'Olmékové z mexického pobřeží patří k nejstarším civilizacím Ameriky. Z kamene vytesali obří hlavy, vyšší než dospělý člověk.', 'Olmékové', 'Mexiko · Olmékové'],
+      ['Mayové – Tikal', [-89.6233, 17.222], '🌽', 'Mayové stavěli v pralese města s vysokými pyramidami. Uměli počítat s nulou, pozorovali hvězdy a měli přesný kalendář.', 'Mayové', 'Guatemala · Mayové'],
+      ['Aztékové – Tenochtitlán', [-99.1332, 19.4326], '🦅', 'Aztékové postavili hlavní město Tenochtitlán na ostrově uprostřed jezera. Dnes na jeho místě stojí Ciudad de México. Od Aztéků pochází čokoláda – pili ji jako hořký nápoj.', 'Aztékové', 'Mexiko · Aztékové'],
+      ['Inkové – Machu Picchu', [-72.545, -13.1631], '🦙', 'Inkové měli říši v horách Andách. Machu Picchu postavili vysoko na hřebeni bez malty – kameny do sebe přesně zapadají. Místo písma si zprávy zapisovali uzlíky na šňůrách.', 'Incká říše', 'Peru · Inkové'],
+    ],
+  },
+  nejstarsiMesta: {
+    nazev: 'Nejstarší města světa', ikona: '🏺', barva: '#c08457', nadtitul: 'Starobylé město',
+    body: [
+      ['Jericho', [35.4444, 31.8711], '🌴', 'Jericho patří k nejstarším městům světa – lidé tu bydleli už před 11 000 lety. Leží v oáze u Mrtvého moře, přes 250 metrů pod hladinou moře, a je to nejníže položené město světa.', 'Jericho', 'Palestina · Jericho'],
+      ['Čatal Hüyük', [32.8282, 37.6669], '🏘️', 'Čatal Hüyük v Turecku je jedno z nejstarších sídel světa. Před 9 000 lety tu stály domy natěsno vedle sebe, bez ulic – do domů se lezlo dírou ve střeše.', 'Çatal Hüyük', 'Turecko · Čatal Hüyük'],
+      ['Damašek', [36.3065, 33.5138], '🕌', 'Hlavní město Sýrie patří k nejstarším stále obývaným městům na světě – lidé tu bydlí už přes 4 000 let. Proslavila ho damascénská ocel na meče.', 'Damašek', 'Sýrie · Damašek'],
+      ['Aleppo', [37.1613, 36.2021], '🏰', 'Aleppo v Sýrii je obývané asi 8 000 let. Nad městem se na kopci tyčí obrovská citadela.', 'Aleppo', 'Sýrie · Aleppo'],
+      ['Uruk', [45.6375, 31.3243], '📜', 'Uruk byl před 5 000 lety největším městem světa. Lidé tu začali psát – klínovým písmem do hliněných tabulek. Vládl tu král Gilgameš z nejstaršího příběhu světa.', 'Uruk', 'Irák · Uruk'],
+      ['Irbíl', [44.0091, 36.1912], '🏰', 'Citadela v iráckém Irbílu stojí na kopci, který lidé po tisíciletí navršili ze svých domů. Obývaná je asi 6 000 let a patří k nejdéle obývaným místům světa.', 'Irbíl', 'Irák · Irbíl'],
+      ['Šúš', [48.2575, 32.1893], '🏛️', 'Šúš v Íránu, dříve Súsy, je obývané asi 6 000 let. Bylo hlavním městem Elamu a později i perských králů.', 'Súsy', 'Írán · Šúš'],
+      ['Fajjúm', [30.8418, 29.3084], '🐊', 'Fajjúm je nejstarší město Egypta – lidé tu žijí asi 6 000 let. Staří Egypťané tu uctívali boha s hlavou krokodýla.', 'Fajjúm', 'Egypt · Fajjúm'],
+      ['Balch', [66.8975, 36.7581], '🏺', 'Balch na severu Afghánistánu je obývaný přes 2 500 let. Arabové mu říkali „matka měst“.', 'Balch', 'Afghánistán · Balch'],
+      ['Váránasí', [83.0104, 25.3176], '🛕', 'Váránasí na řece Ganze je pro hinduisty nejposvátnější město. Lidé tu žijí přes 3 000 let a každé ráno se v řece koupou poutníci.', 'Váránasí', 'Indie · Váránasí'],
+      ['Luo-jang', [112.454, 34.6197], '🌸', 'Luo-jang je jedno z nejstarších měst Číny – bylo hlavním městem třinácti čínských dynastií. Je slavné pivoňkami a jeskynními chrámy s tisíci sochami Buddhy.', 'Luo-jang', 'Čína · Luo-jang'],
+      ['Plovdiv', [24.7453, 42.1354], '🏛️', 'Plovdiv v Bulharsku patří k nejstarším městům Evropy – lidé tu žijí asi 8 000 let. V centru je dobře zachované římské divadlo.', 'Plovdiv', 'Bulharsko · Plovdiv'],
+      ['Argos', [22.7253, 37.6333], '🎭', 'Argos na Peloponésu je jedno z nejdéle obývaných měst Evropy – lidé tu žijí asi 7 000 let. Má obrovské starověké divadlo vytesané do svahu.', 'Argos', 'Řecko · Argos'],
+      ['Matera', [16.6043, 40.6664], '🪨', 'V Mateře na jihu Itálie lidé bydlí v jeskyních vytesaných do skály už od pravěku. Skalní čtvrti Sassi jsou dnes památkou UNESCO.', 'Matera', 'Itálie · Matera'],
+      ['Cádiz', [-6.2925, 36.5271], '⛵', 'Cádiz na jihu Španělska založili Féničané asi před 3 100 lety. Je to nejstarší stále obývané město západní Evropy.', 'Cádiz', 'Španělsko · Cádiz'],
+      ['Caral', [-77.5203, -10.8933], '🔺', 'Caral v Peru je nejstarší město Ameriky – jeho pyramidy postavili lidé před 5 000 lety, ve stejné době, kdy Egypťané stavěli první pyramidy.', 'Caral', 'Peru · Caral'],
     ],
   },
 };

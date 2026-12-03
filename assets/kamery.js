@@ -2,13 +2,15 @@
 // (tools/sluzba – klíč k Windy zůstává ve službě, do prohlížeče se nedostane). Klepnutí ukáže poslední snímek kamery.
 // Obrázky patří windy.com a podle jejích podmínek musí každý vést na stránku kamery – proto se při zamčených
 // odkazech ven (Pro rodiče) obrázky neukazují.
-import { h } from './dom.js?v=8eb6cc71';
-import { SLUZBA } from './sluzba.js?v=8eb6cc71';
-import { bezOdkazu } from './rodice-zaklad.js?v=8eb6cc71';
+import { h } from './dom.js?v=c4cc8fdf';
+import { SLUZBA } from './sluzba.js?v=c4cc8fdf';
+import { bezOdkazu } from './rodice-zaklad.js?v=c4cc8fdf';
 
 export const ZOOM_KAMERY = 4.5; // od tohoto přiblížení se načítají kamery v okolí středu mapy (okruh nejvýš 250 km)
 const MAX_KAMER = 800; // víc jich mapa nedrží – nejdéle nevidané se zapomenou
 const STARE = 6 * 60_000; // adresa obrázku z Windy platí jen pár minut – starší kamera se před otevřením načte znovu
+const PAMET = 15 * 60_000; // kde se kamery hledaly, tam se čtvrt hodiny znovu nehledá (kamery se nehýbou; šetří se limit služby)
+const NA_DOTAZ = 50; // tolik kamer služba vrátí nejvýš – ty nejbližší ke středu
 const RAD = Math.PI / 180;
 
 const vzdalenostKm = ([lon1, lat1], [lon2, lat2]) => {
@@ -23,6 +25,7 @@ class Kamery {
     this.sluzba = SLUZBA;
     this.zapnuto = false;
     this.kamery = new Map(); // id → { id, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas, nacteno }
+    this.oblasti = []; // { lat, lon, km, cas } – kde už se kamery nedávno hledaly
     this.priPohybu = () => {
       clearTimeout(this.cekani);
       this.cekani = setTimeout(() => this.nacti(), 600);
@@ -57,6 +60,7 @@ class Kamery {
       const c = this.map.getCenter();
       const b = this.map.getBounds();
       dotaz = { lat: c.lat, lon: c.lng, r: Math.max(20, Math.min(250, Math.round(vzdalenostKm([c.lng, c.lat], [b.getEast(), b.getNorth()])))) };
+      if (this.pokryto(dotaz)) return; // tady se nedávno hledalo – kamery už na mapě jsou
     }
     this.ovladac?.abort();
     const ovladac = new AbortController();
@@ -67,14 +71,22 @@ class Kamery {
       const j = await odpoved.json();
       if (!odpoved.ok && !j?.kamery?.length) throw new Error(j?.chyba || String(odpoved.status));
       const ted = Date.now();
-      for (const [id, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas] of j.kamery || []) {
+      const nalezene = j.kamery || [];
+      for (const [id, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas] of nalezene) {
         this.kamery.delete(id); // na konec – nejnověji viděné
         this.kamery.set(id, { id, nazev, lat, lon, obrazek, mesto, zeme, odkaz, cas, nacteno: ted });
       }
-      for (const id of this.kamery.keys()) {
+      // Plná odpověď = jen kamery nejbližší ke středu: prohledáno je tedy jen do vzdálenosti té nejvzdálenější.
+      const km = nalezene.length >= NA_DOTAZ ? Math.max(0, ...nalezene.map(([, , lat, lon]) => vzdalenostKm([dotaz.lon, dotaz.lat], [lon, lat]))) : dotaz.r;
+      this.oblasti.push({ lat: dotaz.lat, lon: dotaz.lon, km, cas: ted });
+      let zapomenuto = 0;
+      for (const [id, k] of this.kamery) {
         if (this.kamery.size <= MAX_KAMER) break;
+        zapomenuto = Math.max(zapomenuto, k.nacteno);
         this.kamery.delete(id);
       }
+      // Oblasti, ze kterých se nějaká kamera zapomněla, se příště prohledají znovu.
+      if (zapomenuto) this.oblasti = this.oblasti.filter((o) => o.cas > zapomenuto);
       this.chyb = 0;
       this.map.getSource('kamery')?.setData(this.data());
       if (!okoli && !(j.kamery || []).length && !this.reklPrazdno) {
@@ -88,6 +100,13 @@ class Kamery {
     } finally {
       clearTimeout(limit);
     }
+  }
+
+  // Leží celý hledaný okruh v oblasti, kde se kamery nedávno hledaly?
+  pokryto(d) {
+    const ted = Date.now();
+    this.oblasti = this.oblasti.filter((o) => ted - o.cas < PAMET);
+    return this.oblasti.some((o) => vzdalenostKm([o.lon, o.lat], [d.lon, d.lat]) + d.r <= o.km);
   }
 
   nastav(zap) {

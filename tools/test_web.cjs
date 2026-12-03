@@ -2937,6 +2937,32 @@ const ticho = (k) => k.addInitScript(() => {
     await page.unroute('https://np.tritondigital.com/**');
     await page.unroute('https://itunes.apple.com/**');
     await page.unroute('https://obaly.test/**');
+    // Šetření dotazů (služba Glóbu má denní limit): po změně písničky se známou délkou se další dotaz pošle až před
+    // jejím koncem, první písnička po naladění se hlídá normálně, rádio, které dlouho nic neposílá, se ptá řidčeji.
+    const planDotazu = await page.evaluate(async () => {
+      const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
+      const { TedHraje } = await import(`/assets/radio-pisen.js?v=${v}`);
+      const t = new TedHraje(() => {});
+      const s = { id: 'test', url: 'https://radio.test/proud', nazev: 'Testovací rádio' };
+      t.stanice = s;
+      t.katalog.set('queen we will rock you', { kind: 'song', artistName: 'Queen', trackName: 'We Will Rock You', trackTimeMillis: 122_000 });
+      t.katalog.set('queen bohemian rhapsody', { kind: 'song', artistName: 'Queen', trackName: 'Bohemian Rhapsody', trackTimeMillis: 354_000 });
+      t.katalog.set('queen radio ga ga', { kind: 'song', artistName: 'Queen', trackName: 'Radio Ga Ga', trackTimeMillis: 100_000 });
+      await t.zpracuj('Queen - We Will Rock You', s, 0);
+      const plan = { prvni: t.dalsiDotaz() };
+      await t.zpracuj('Queen - Bohemian Rhapsody', s, Date.now() - 20_000);
+      plan.dlouha = t.dalsiDotaz();
+      await t.zpracuj('Queen - Radio Ga Ga', s, Date.now() - 20_000);
+      plan.kratka = t.dalsiDotaz();
+      for (let i = 0; i < 6; i += 1) await t.zpracuj('', s, Date.now());
+      plan.ticho = t.dalsiDotaz();
+      for (let i = 0; i < 12; i += 1) await t.zpracuj('', s, Date.now());
+      plan.dlouheTicho = t.dalsiDotaz();
+      t.zastav();
+      return plan;
+    });
+    ocekavej(planDotazu.prvni === 20_000 && planDotazu.dlouha > 295_000 && planDotazu.dlouha <= 300_000 && planDotazu.kratka > 45_000 && planDotazu.kratka <= 50_000
+      && planDotazu.ticho === 60_000 && planDotazu.dlouheTicho === 180_000, `Teď hraje: další dotaz až před koncem písničky (${JSON.stringify(planDotazu)})`);
     ocekavej(/Bohemian Rhapsody/.test(tedHraje.text) && /Queen/.test(tedHraje.text) && tedHraje.odkazy.length === 2
       && tedHraje.odkazy.every((a) => a.target === '_blank' && /noopener/.test(a.rel))
       && tedHraje.odkazy[0].href === 'https://open.spotify.com/search/Queen%20Bohemian%20Rhapsody'
@@ -3111,6 +3137,19 @@ const ticho = (k) => k.addInitScript(() => {
       && /západ/.test(kartaZive.text) && /OK-HEU/.test(kartaZive.text), `karta živého letadla: typ, výška, rychlost, směr a registrace (${kartaZive.text.slice(0, 300)})`);
     ocekavej(kartaZive.odkaz === 'https://www.planespotters.net/photo/1' && kartaZive.okno === '_blank' && /noopener/.test(kartaZive.rel) && kartaZive.popisek === 'Foto: Jan Fotograf / Planespotters.net',
       `fotka letadla s autorem a odkazem do nového okna (${JSON.stringify({ ...kartaZive, text: undefined })})`);
+    // Šetření dotazů: posun mapy v okruhu čerstvého dotazu se znovu neptá, posun daleko ano.
+    const usporaLetadel = await page.evaluate(async () => {
+      const m = window.globus.map;
+      const L = await window.globus.modulVrstvy('letadla');
+      const v = { okruh: !!L.okruh };
+      if (L.okruh) L.okruh.cas = Date.now(); // karta letadla se na pomalém stroji mohla načítat déle než 20 s
+      m.jumpTo({ center: [14.45, 50.08], zoom: 7.5 });
+      v.blizko = L.pokryto();
+      m.jumpTo({ center: [2.35, 48.85], zoom: 6.5 });
+      v.daleko = L.pokryto();
+      return v;
+    });
+    ocekavej(usporaLetadel.okruh && usporaLetadel.blizko && !usporaLetadel.daleko, `letadla: posun v okruhu dotazu se neptá znovu (${JSON.stringify(usporaLetadel)})`);
     await page.evaluate(async (pohled) => {
       (await window.globus.modulVrstvy('letadla')).sluzba = '';
       window.globus.map.jumpTo(pohled);
@@ -3145,6 +3184,12 @@ const ticho = (k) => k.addInitScript(() => {
       const a = i.querySelector('.kamera-foto a');
       return { text: i.textContent, odkaz: a?.href, okno: a?.target, obr: i.querySelector('.kamera-foto img')?.src, windy: [...i.querySelectorAll('.poznamka a')].map((x) => x.href) };
     });
+    // Šetření dotazů: kde se kamery nedávno hledaly, tam se znovu nehledá (posun dovnitř oblasti), jinde ano.
+    const pametKamer = await page.evaluate(async () => {
+      const K = await window.globus.modulVrstvy('kamery');
+      return { uvnitr: K.pokryto({ lat: 50.35, lon: 15.1, r: 30 }), venku: K.pokryto({ lat: 48.2, lon: 16.37, r: 30 }) };
+    });
+    ocekavej(pametKamer.uvnitr && !pametKamer.venku, `webkamery: oblast se znovu nehledá (${JSON.stringify(pametKamer)})`);
     ocekavej(/Staroměstské náměstí/.test(kamera.text) && /Praha, Česko/.test(kamera.text) && /Snímek z \d{1,2}:\d{2}/.test(kamera.text) && kamera.odkaz === 'https://www.windy.com/webcams/1234567890'
       && kamera.okno === '_blank' && kamera.obr === 'https://fotky.test/kamera.png' && kamera.windy.includes('https://www.windy.com/'), `karta webkamery: místo, snímek a odkaz na windy.com (${JSON.stringify({ ...kamera, text: kamera.text.slice(0, 200) })})`);
     await page.evaluate(async (pohled) => {
