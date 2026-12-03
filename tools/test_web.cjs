@@ -4771,6 +4771,73 @@ const ticho = (k) => k.addInitScript(() => {
         return document.querySelector('#minihry .kviz-zprava').textContent;
       });
       ocekavej(/Přesně tak/.test(serad), `seřaď státy podle velikosti (${serad.slice(0, 40)})`);
+      // Minihry se zvířaty a státy (dávka 536, K275, K294): každá dojde do konce a správné odpovědi dají plný počet bodů
+      // (bez animací – závod skončí hned). Předškolák má u domečků 6 kol a 3 domečky.
+      const hry536 = await page.evaluate(async () => {
+        document.body.classList.add('p-bezAnimaci');
+        const A = window.globus.akce;
+        const o = () => document.getElementById('minihry');
+        const v = {};
+        const konec = () => o().querySelector('.minihra-otazka')?.textContent.slice(0, 18) || '';
+        const rozrad = async (klic, spust) => {
+          await spust();
+          const kose = o().querySelectorAll('.rozrad-kos').length;
+          let kol = 0;
+          while (o().dataset.spravne && kol < 20) {
+            o().querySelector(`.rozrad-kos[data-kos="${o().dataset.spravne.split(' ')[0]}"]`).click();
+            o().querySelector('.rozrad-dalsi').click();
+            kol += 1;
+          }
+          v[klic] = [kol, kose, konec(), o().querySelectorAll('.rozrad-sbirka > *').length];
+        };
+        await rozrad('domecky', A.domecky);
+        await rozrad('krmeni', A.krmeniZvirat);
+        await rozrad('vnitrozemi', A.vnitrozemiMore);
+        await rozrad('ostrov', A.ostrovPevnina);
+        document.body.classList.add('predskolak');
+        await rozrad('maly', A.domecky);
+        document.body.classList.remove('predskolak');
+        const serad = async (klic, spust) => {
+          await spust();
+          let kol = 0;
+          while (o().dataset.poradi && kol < 10) {
+            for (const id of o().dataset.poradi.split('|')) o().querySelector(`.serad-karta[data-id="${CSS.escape(id)}"]`).click();
+            o().querySelector('.serad-dalsi').click();
+            kol += 1;
+          }
+          v[klic] = [kol, konec()];
+        };
+        await serad('odMalych', A.odMalych);
+        await serad('osa', A.casovaOsaStatu);
+        await A.zavodZvirat();
+        let kol = 0;
+        while (o().dataset.vitez && kol < 10) {
+          o().querySelector(`.zavod-tip[data-id="${CSS.escape(o().dataset.vitez)}"]`).click();
+          o().querySelector('.zavod-dalsi').click();
+          kol += 1;
+        }
+        v.zavod = [kol, konec()];
+        await A.houpacka();
+        kol = 0;
+        const rovne = [];
+        while (o().dataset.spravne && kol < 10) {
+          o().querySelector(`.houpacka-moznost[data-pocet="${o().dataset.spravne}"]`).click();
+          rovne.push(o().querySelector('.houpacka').style.getPropertyValue('--uhel') === '0deg');
+          o().querySelector('.houpacka-dalsi').click();
+          kol += 1;
+        }
+        v.houpacka = [kol, konec(), rovne.every(Boolean)];
+        o().close();
+        document.body.classList.remove('p-bezAnimaci');
+        return v;
+      });
+      const plne = (x, kol) => x?.[0] === kol && x[1] !== undefined && new RegExp(`Hotovo – ${kol} z ${kol}`).test(String(x.find((y) => /Hotovo/.test(y)) || ''));
+      ocekavej(plne(hry536.domecky, 10) && hry536.domecky[1] >= 3 && hry536.domecky[3] === 10 && plne(hry536.krmeni, 10) && hry536.krmeni[1] >= 2,
+        `minihry Zvířata do domečků a Krmení zvířat dojdou do konce (${JSON.stringify([hry536.domecky, hry536.krmeni])})`);
+      ocekavej(plne(hry536.vnitrozemi, 10) && hry536.vnitrozemi[1] === 2 && plne(hry536.ostrov, 10) && hry536.ostrov[1] === 2,
+        `minihry Vnitrozemí, nebo moře? a Ostrov, nebo pevnina? dojdou do konce (${JSON.stringify([hry536.vnitrozemi, hry536.ostrov])})`);
+      ocekavej(plne(hry536.maly, 6) && hry536.maly[1] === 3 && plne(hry536.odMalych, 5) && plne(hry536.osa, 5) && plne(hry536.zavod, 6) && plne(hry536.houpacka, 6) && hry536.houpacka[2],
+        `předškolák, řazení, závod a houpačka (${JSON.stringify([hry536.maly, hry536.odMalych, hry536.osa, hry536.zavod, hry536.houpacka])})`);
 
       await objevuj11('Odhadni vzdálenost');
       await page.waitForSelector('dialog#minihry[open] input[type=range]', { timeout: 30_000 });

@@ -206,6 +206,68 @@ export function otazkyOhrozeniZvirat(zvirataFc, iucn, n = 10) {
     vysvetleni: `${p.name}: ${OHROZENE[iucn[p.name]] || 'málo dotčený'} druh podle Červeného seznamu IUCN${OHROZENE[iucn[p.name]] ? ' – v přírodě ho ubývá' : ''}.`,
   }));
 }
+// Pravda, nebo lež o zvířatech? (K116) – o prostředí, potravě a váze. Lež bere jen „opačné“ prostředí (mořské zvíře
+// v poušti, polární v pralese) a opačnou potravu (býložravec × masožravec), ať nikdy omylem nelže samo tvrzení.
+// Plameňáci, pelikáni, orli bělohlaví a krokodýli žijí i u vody v poušti – u nich se lež o poušti nedělá.
+const PROSTREDI_KDE = {
+  savana: 'na savaně', step: 've stepi', poust: 'v poušti', prales: 'v deštném pralese', les: 'v lese', hory: 'v horách',
+  polar: 'v polárních krajích', more: 'v moři', reky: 'u řek a jezer',
+};
+const OPACNE_PROSTREDI = {
+  savana: ['more', 'polar'], step: ['more', 'prales'], poust: ['more', 'polar', 'prales'], prales: ['more', 'polar', 'poust'], les: ['more'],
+  hory: ['more'], polar: ['poust', 'savana', 'prales'], more: ['poust', 'step', 'savana'], reky: ['poust'],
+};
+const I_U_VODY_V_POUSTI = new Set(['Plameňák', 'Pelikán bílý', 'Orel bělohlavý', 'Krokodýl nilský']);
+const CO_JI = { býložravec: 'jí jen rostliny', masožravec: 'jí maso jiných zvířat', všežravec: 'jí rostliny i maso', hmyzožravec: 'jí hlavně hmyz' };
+const male = (t) => String(t).charAt(0).toLocaleLowerCase('cs') + String(t).slice(1);
+export function otazkyPravdaLezZvirata(zvirataFc, velikosti, n = 10) {
+  const potrava = velikosti?.DRUH_POTRAVY || {};
+  const vaha = velikosti?.HMOTNOST || {};
+  const kolik = (kg) => (velikosti?.textHmotnosti ? velikosti.textHmotnosti(kg).split(' – ')[0] : `asi ${kg} kg`);
+  const PRAVDA = '✅ Pravda';
+  const LEZ = '❌ Lež';
+  const z = zvirataZDat(zvirataFc);
+  const out = [];
+  for (const [i, p] of zamichej(z).entries()) {
+    if (out.length >= n) break;
+    const pravda = Math.random() < 0.5;
+    const jmeno = `${p.ikona} ${p.name}`;
+    if (i % 3 === 0 && PROSTREDI_KDE[p.biom]) {
+      const lzive = (OPACNE_PROSTREDI[p.biom] || []).filter((b) => !(b === 'poust' && I_U_VODY_V_POUSTI.has(p.name)));
+      if (!pravda && !lzive.length) continue;
+      const b = pravda ? p.biom : lzive[Math.floor(Math.random() * lzive.length)];
+      out.push({ q: `🤔 ${jmeno} žije ${PROSTREDI_KDE[b]}.`, a: pravda ? PRAVDA : LEZ, moznosti: [PRAVDA, LEZ], vysvetleni: `${p.name}: ${p.zije}.` });
+    } else if (i % 3 === 1 && CO_JI[potrava[p.name]]) {
+      const d = potrava[p.name];
+      const opak = { býložravec: 'masožravec', masožravec: 'býložravec' }[d];
+      if (!pravda && !opak) continue;
+      const t = pravda ? d : opak;
+      out.push({ q: `🤔 ${jmeno} je ${t} – ${CO_JI[t]}.`, a: pravda ? PRAVDA : LEZ, moznosti: [PRAVDA, LEZ], vysvetleni: `${p.name} je ${d} – ${CO_JI[d]}.` });
+    } else if (i % 3 === 2 && vaha[p.name]) {
+      const jine = zamichej(z).find((x) => x.name !== p.name && vaha[x.name] && Math.max(vaha[x.name], vaha[p.name]) / Math.min(vaha[x.name], vaha[p.name]) >= 3);
+      if (!jine) continue;
+      out.push({ q: `🤔 ${jmeno} je těžší než ${jine.ikona} ${male(jine.name)}.`, a: vaha[p.name] > vaha[jine.name] ? PRAVDA : LEZ, moznosti: [PRAVDA, LEZ],
+        vysvetleni: `${p.name} váží ${kolik(vaha[p.name])}, ${male(jine.name)} ${kolik(vaha[jine.name])}.` });
+    }
+  }
+  return out;
+}
+// Které zvíře sem nepatří? (K117) – tři zvířata ze stejného prostředí a jedno z „opačného“ (mořské mezi pouštními…).
+export function otazkyNepatriZvirata(zvirataFc, n = 10) {
+  const skupiny = {};
+  for (const p of zvirataZDat(zvirataFc)) if (PROSTREDI_KDE[p.biom]) (skupiny[p.biom] ||= []).push(p);
+  const biomy = Object.keys(skupiny).filter((b) => skupiny[b].length >= 3 && OPACNE_PROSTREDI[b].some((x) => skupiny[x]?.length));
+  const jmeno = (x) => `${x.ikona} ${x.name}`;
+  return zamichej([...biomy, ...biomy]).slice(0, n).map((b) => {
+    const tri = zamichej(skupiny[b]).slice(0, 3);
+    const jine = OPACNE_PROSTREDI[b].flatMap((x) => skupiny[x] || []);
+    const vetrelec = jine[Math.floor(Math.random() * jine.length)];
+    return {
+      q: '🔍 Kdo sem nepatří? Tři zvířata žijí ve stejném prostředí – které ne?', a: jmeno(vetrelec), moznosti: zamichej([...tri, vetrelec].map(jmeno)),
+      vysvetleni: `${tri[0].name}, ${male(tri[1].name)} a ${male(tri[2].name)} žijí ${PROSTREDI_KDE[b]}, ${male(vetrelec.name)} ${PROSTREDI_KDE[vetrelec.biom]}.`,
+    };
+  });
+}
 // Kdy kvete vzácná rostlina Česka? (K086) – podle měsíce, kdy začíná kvést; kapradina (nekvete) se vynechá.
 const DOBY_KVETU = [[3, 'brzy na jaře (únor–březen)'], [5, 'na jaře (duben–květen)'], [8, 'v létě (červen–srpen)'], [12, 'na podzim (září–listopad)']];
 const MESICE_OD = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];

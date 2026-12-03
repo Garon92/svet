@@ -1,8 +1,8 @@
 // Rozcestník „Objevuj“ (všechno, co tu jde dělat, na jednom místě) a krátký průvodce při první návštěvě.
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=e9a46f57';
-import { KAMERY, SLUZBA } from './sluzba.js?v=e9a46f57';
-import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=e9a46f57';
+import { h } from './dom.js?v=1d28825a';
+import { KAMERY, SLUZBA } from './sluzba.js?v=1d28825a';
+import { ctiSam, tlacitkoHlas, ztlum } from './hlas.js?v=1d28825a';
 
 // [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js
 export const OBJEVUJ = [
@@ -260,6 +260,14 @@ export const OBJEVUJ = [
       ['👥', 'Kolik lidí tam žije?', 'Odhadni posuvníkem, kolik lidí žije ve státě – pro srovnání máš Česko.', 'odhadniObyvatele'],
       ['📏', 'Seřaď podle velikosti', 'Od největšího státu po nejmenší.', 'seradStaty'],
       ['📐', 'Odhadni vzdálenost', 'Jak daleko je to z Prahy do…?', 'odhadniVzdalenost'],
+      ['🏠', 'Zvířata do domečků', 'Kde bydlí lev, tučňák nebo velbloud? Rozřaď zvířata do jejich domečků.', 'domecky'],
+      ['🍽️', 'Krmení zvířat', 'Rostliny, maso, nebo hmyz? Dej každému zvířeti správnou misku.', 'krmeniZvirat'],
+      ['🐭', 'Od nejmenšího po největší', 'Seřaď zvířata podle velikosti – od ledňáčka po slona.', 'odMalych'],
+      ['🏁', 'Rychlejší vyhrává', 'Závod zvířat: tipni si, kdo bude v cíli první – gepard, nebo pštros?', 'zavodZvirat'],
+      ['⚖️', 'Váha zvířat – houpačka', 'Kolik zeber vyváží slona? Vyrovnej houpačku.', 'houpacka'],
+      ['🌊', 'Vnitrozemí, nebo moře?', 'Má stát mořské pobřeží, nebo leží uprostřed pevniny? Rozřaď státy.', 'vnitrozemiMore'],
+      ['🏝️', 'Ostrov, nebo pevnina?', 'Leží stát na ostrově, nebo na světadílu? Rozřaď státy.', 'ostrovPevnina'],
+      ['📜', 'Časová osa států', 'Seřaď státy podle toho, odkdy jsou samostatné – od nejstaršího.', 'casovaOsaStatu'],
       ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
       ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka.', 'dinoExpedice'],
       ['📻', 'Odkud hraje tohle rádio?', 'Poslouchej živé rádio a hádej, ze kterého je státu.', 'radiohra'],
@@ -335,6 +343,8 @@ export const OBJEVUJ = [
       ['💨', 'Kvíz: které zvíře je rychlejší?', 'Gepard, nebo lev? Sob, nebo medvěd? Kdo by vyhrál závod?', 'rychly_rychlostZvirat'],
       ['🛡️', 'Kvíz: ohrožené, nebo ne?', 'Je panda ohrožená? A liška? Hádej podle Červeného seznamu.', 'rychly_ohrozeniZvirat'],
       ['🌸', 'Kvíz: kdy kvete?', 'Bledule, koniklec, nebo hořec – co kvete brzy na jaře a co až v létě?', 'rychly_kdyKvete'],
+      ['🤔', 'Kvíz: pravda, nebo lež o zvířatech?', 'Žije lední medvěd v poušti? Je panda masožravec? Rozhodni, co je pravda.', 'rychly_pravdaLezZvirata'],
+      ['🔍', 'Kvíz: které zvíře sem nepatří?', 'Tři zvířata žijí ve stejném prostředí – najdi to čtvrté, které ne.', 'rychly_nepatriZvirata'],
       ['🌱', 'Kvíz: kde roste ve světě?', 'Baobab, sekvoje, raflézie nebo kakaovník – odkud jsou?', 'rychly_rostlinySveta'],
       ['💡', 'Kvíz: kde vznikl vynález?', 'Kolo, papír, kompas nebo knihtisk – ve které zemi vznikly?', 'rychly_vynalezyStat'],
       ['🐼', 'Kvíz: kde žije ohrožené zvíře?', 'Tygři, pandy, gorily a nosorožci – ve které zemi žijí?', 'rychly_ohrozenaStat'],
@@ -468,7 +478,7 @@ function doporuceni(api, oblibene, nedavne, kolik = 4) {
 export const PRO_PREDSKOLAKY = new Set(['zvirata', 'kvizZvuky', 'omalovanka', 'balonky', 'hry', 'rychly_najdiVlajku', 'rychly_svetadily',
   'rychly_sousedeCeska', 'zvireDne', 'raketa', 'advent', 'narozeninySveta', 'hrySveta', 'detiSveta', 'rocniObdobi', 'cislaSveta', 'tanceSveta',
   'obleceniSveta', 'bydleniSveta', 'kreslit', 'hadanka', 'vtipDne', 'pravek', 'sbirkaZvirat', 'krajiny', 'fotkaDne', 'mesic', 'planety',
-  'koloUkolu', 'albumVlajek', 'avatar', 'pas']);
+  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka']);
 let vseProPredskolaka = false;
 
 export function vykresliObjevuj(el, api) {

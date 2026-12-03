@@ -744,6 +744,12 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   město a odkaz na kraj; karta obce okres, starou SPZ a historickou zemi (okres a zemi ukáže i Kde jsem a Můj domov);
   karta historické země má klepací města a kraje; karty moří, oceánů a pouští řeknou, kdo v nich žije a co tam roste;
   karty velkých měst ukážou své památky a cyklostezky délku v Česku (spočítanou z trasy) a kolik dní se jedou na kole.
+- **Minihry se zvířaty a státy:** Zvířata do domečků (rozřaď zvířata podle prostředí – předškolák má tři velké
+  domečky, jen známá zvířata a velké obrázky), Krmení zvířat (miska s rostlinami, masem, „trochou všeho“, nebo hmyzem),
+  Od nejmenšího po největší (seřaď zvířata podle váhy), Rychlejší vyhrává (tipni si vítěze závodu – zvířata běží, letí
+  nebo plavou podle skutečné rychlosti), Váha zvířat (kolik lehčích zvířat vyrovná houpačku), Vnitrozemí, nebo moře?,
+  Ostrov, nebo pevnina? a Časová osa států (seřaď státy podle roku samostatnosti); rychlé kvízy Pravda, nebo lež
+  o zvířatech a Které zvíře sem nepatří?
 - **Rostliny – prostředí a květ:** Rostliny světa mají barevný kroužek ikony podle prostředí (jako zvířata, navíc pole
   a sady), řádek Prostředí v kartě a filtr pod přepínačem vrstvy; přibylo 16 rostlin (kakaovník, kávovník, čajovník,
   rýže, pšenice, divoká jabloň, láčkovka rádža, argánie, mangrovy, posidonie, vrba polární, opuncie, Old Tjikko,

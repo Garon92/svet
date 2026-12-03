@@ -1,8 +1,10 @@
 // Zeměpisné minihry (druhá stovka): Výš nebo níž?, Co je dál na sever?, Šibenice s balónky, Slovní fotbal,
 // Osmisměrka (státy, města, řeky, hory, Česko), Seřaď státy podle velikosti, Odhadni vzdálenost, Kolik lidí tam žije?, Kdo jsem?, Balónky s vlajkami a Stavitel mostů. Hrají se v okně, data jsou ze státních údajů.
-import { h } from './dom.js?v=e9a46f57';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=e9a46f57';
-import { oslava, zvuk } from './efekty.js?v=e9a46f57';
+// Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
+// Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států.
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=1d28825a';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=1d28825a';
+import { oslava, zvuk } from './efekty.js?v=1d28825a';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const nahodne = (pole) => pole[Math.floor(Math.random() * pole.length)];
@@ -918,3 +920,576 @@ export function mosty({ vek } = {}) {
   okno2.hadankaMostu = hadanka; // pro test
   vykresli();
 }
+
+// ================================================================== Minihry se zvířaty a státy (dávka 536)
+// Třídění – Zvířata do domečků (K090, pro předškoláky K257), Krmení zvířat (K091), Vnitrozemí, nebo moře? (K120)
+// a Ostrov, nebo pevnina? (K121) – má jeden společný základ: nahoře jedna věc, dole „domečky“; klepne se na ten, kam
+// patří, a roztříděné věci se v domečcích sbírají. Řazení – Od nejmenšího po největší (K092) a Časová osa států (K093) –
+// taky. Rychlejší vyhrává (K122) je závod zvířat, Váha zvířat (K123) houpačka. Data (zvířata, váhy, rychlosti, státy)
+// dodá app.js. Předškolák má méně domečků, jen zvířata, která pozná, a velké obrázky.
+const male = (t) => String(t).charAt(0).toLocaleLowerCase('cs') + String(t).slice(1);
+const nactiRekord = (klic) => Number((() => { try { return localStorage.getItem(klic); } catch { return 0; } })()) || 0;
+const ulozRekord = (klic, body) => { try { localStorage.setItem(klic, String(body)); } catch { /* soukromé okno */ } };
+const bezPohybu = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('p-bezAnimaci');
+const hodnoceni = (body, z) => (body === z ? '🏆 Všechno správně!' : body >= z * 0.7 ? '👍 Skvělé!' : 'Příště to půjde ještě líp!');
+/** Zvířata z vrstvy Zvířata světa – každé jen jednou (vrstva má u některých víc míst). */
+function zvirataJednou(fc) {
+  const m = new Map();
+  for (const f of fc?.features || []) if (!m.has(f.properties.zid)) m.set(f.properties.zid, f.properties);
+  return [...m.values()];
+}
+// Předškolák: bez zvířat, jejichž obrázek je jen 🐾 nebo 🐦 (ten má víc zvířat), a bez těch, u kterých obrázek mate
+// (ptakopysk jako kachna) nebo je malé děti skoro neznají.
+const NEZNAMA_PRO_MALE = new Set(['Ptakopysk podivný', 'Kapybara', 'Okapi', 'Mandril', 'Varan komodský', 'Pakůň žíhaný', 'Lemur kata']);
+const znamaZvirata = (z) => z.filter((p) => !['🐾', '🐦'].includes(p.ikona) && !NEZNAMA_PRO_MALE.has(p.name));
+/** n věcí střídavě z několika skupin (z každé skoro stejně), zamíchaných. */
+function zeSkupin(skupiny, n) {
+  const fronty = skupiny.map((s) => zamichej(s)).filter((f) => f.length);
+  const vysledek = [];
+  for (let i = 0; vysledek.length < n && fronty.some((f) => f.length); i += 1) {
+    const f = fronty[i % fronty.length];
+    if (f.length) vysledek.push(f.shift());
+  }
+  return zamichej(vysledek);
+}
+/** Výběr, kde se každé dvě věci dost liší (váha, rok) – ať se dá poznat pořadí. Ještě nepoužité mají přednost. */
+function sRozestupem(pool, pocet, liseSe, pouzite) {
+  const vyber = [];
+  for (const p of zamichej(pool).sort((a, b) => Number(pouzite.has(a)) - Number(pouzite.has(b)))) {
+    if (vyber.every((x) => liseSe(x, p))) vyber.push(p);
+    if (vyber.length === pocet) {
+      for (const x of vyber) pouzite.add(x);
+      return vyber;
+    }
+  }
+  return null;
+}
+// Fotka z Wikipedie (jen s internetem, a když ji rodiče neskryli) – do té doby a bez ní zůstane velký obrázek (emoji).
+function fotkaClanku(wiki, alt) {
+  const obal = h('figure', { class: 'minihra-foto', hidden: true });
+  const souhrn = window.globus?.wikiSouhrn;
+  if (wiki && souhrn) {
+    souhrn(wiki).then((s) => {
+      const src = ostrejsiNahled(s);
+      if (!src || !obal.isConnected) return;
+      obal.replaceChildren(h('img', { src, alt }), popisekFotky(souborCommons(src)));
+      obal.hidden = false;
+    }).catch(() => {});
+  }
+  return obal;
+}
+const obrazekVeci = (x, trida = '') => (typeof x.obrazek === 'function' ? x.obrazek()
+  : h('span', { class: `minihra-emoji${trida ? ` ${trida}` : ''}`, 'aria-hidden': 'true' }, x.obrazek));
+const bezDat = (nadpis) => { obrazovka(nadpis, 'Teď to nejde – nepodařilo se načíst data. Zkus to za chvíli znovu.'); return null; };
+
+// ------------------------------------------------------------------ Rozřaď! (společný základ třídicích her)
+// polozky: [{ obrazek, nazev, wiki?, kos: [id domečku], otazka, proc }], kose: [{ id, ikona, nazev, popis }].
+function rozrad({ klic, nadpis, popis, kose, polozky, maly = false, znovu }) {
+  if (!polozky.length || kose.length < 2) return bezDat(nadpis);
+  const g = ++generace;
+  const KLIC = `globus-rozrad-${klic}`;
+  let nejlepsi = nactiRekord(KLIC);
+  let kolo = 0;
+  let body = 0;
+  const sebrane = new Map(kose.map((k) => [k.id, []]));
+  const stavHry = h('p', { class: 'poznamka minihra-stav' });
+  const otazka = h('p', { class: 'minihra-otazka' });
+  const vec = h('div', { class: 'rozrad-vec' });
+  const domecky = h('div', { class: 'rozrad-kose', style: `--sloupcu:${Math.min(kose.length, maly ? 3 : 4)}` });
+  const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka(nadpis, popis, h('div', { class: `rozrad${maly ? ' rozrad-maly' : ''}` }, stavHry, otazka, vec, domecky, zprava));
+  const o = okno;
+  const ukazStav = () => { stavHry.textContent = `Kolo ${kolo} z ${polozky.length} · ${body} b. · rekord ${nejlepsi}`; };
+  let odpovez;
+  const kresli = (p, vybrany) => domecky.replaceChildren(...kose.map((k) => {
+    const sem = !!p && p.kos.includes(k.id);
+    return h('button', {
+      type: 'button', class: `rozrad-kos${vybrany && sem ? ' ok' : ''}${vybrany && !sem && vybrany === k.id ? ' spatne' : ''}`, 'data-kos': k.id,
+      disabled: !!vybrany, 'aria-label': `${k.nazev}${k.popis ? ` – ${k.popis}` : ''}`, onclick: () => odpovez(p, k.id),
+    }, h('span', { class: 'rozrad-ikona', 'aria-hidden': 'true' }, k.ikona), h('b', {}, k.nazev), maly || !k.popis ? null : h('small', {}, k.popis),
+    h('span', { class: 'rozrad-sbirka', 'aria-hidden': 'true' }, ...sebrane.get(k.id).map((x) => obrazekVeci(x, 'male'))));
+  }));
+  const dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    const p = polozky[kolo];
+    kolo += 1;
+    delete o.dataset.odpoved;
+    o.dataset.spravne = p.kos.join(' ');
+    ukazStav();
+    otazka.replaceChildren(p.otazka, ' ', tlacitkoHlas(h, p.otazka));
+    vec.replaceChildren(obrazekVeci(p, 'velke'), p.wiki ? fotkaClanku(p.wiki, p.nazev) : null, h('b', { class: 'rozrad-nazev' }, p.nazev));
+    zprava.replaceChildren();
+    kresli(p, null);
+    if (ctiNahlas()) mluv(p.otazka);
+  };
+  const konec = () => {
+    if (g !== generace) return;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; ulozRekord(KLIC, body); }
+    if (body === polozky.length) oslava();
+    delete o.dataset.spravne;
+    delete o.dataset.odpoved;
+    stavHry.textContent = '';
+    otazka.textContent = `Hotovo – ${body} z ${polozky.length}! ${hodnoceni(body, polozky.length)}${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    vec.replaceChildren();
+    kresli(null, 'konec');
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: znovu }, '↺ Hrát znovu'));
+    if (ctiNahlas()) mluv(otazka.textContent);
+  };
+  odpovez = (p, id) => {
+    if (g !== generace || !p || o.dataset.odpoved) return;
+    o.dataset.odpoved = id;
+    const ok = p.kos.includes(id);
+    sebrane.get(ok ? id : p.kos[0]).push(p);
+    if (ok) { body += 1; zvuk('ok'); } else zvuk('chyba');
+    kresli(p, id);
+    ukazStav();
+    const spravny = kose.find((k) => k.id === p.kos[0]);
+    const posledni = kolo >= polozky.length;
+    const text = `${ok ? nahodne(['✅ Správně!', '✅ Výborně!', '✅ Ano!']) : `❌ Kdepak – správně je ${spravny.ikona} ${spravny.nazev}.`} ${p.proc}`;
+    zprava.replaceChildren(h('p', {}, text), h('button', {
+      type: 'button', class: 'tlacitko-start rozrad-dalsi', onclick: () => (posledni ? konec() : dalsi()),
+    }, posledni ? 'Ukázat výsledek' : 'Další →'));
+    if (ctiNahlas()) mluv(text.replace(/^[✅❌]\s*/u, ''));
+  };
+  dalsi();
+  return { kol: polozky.length, kose: kose.map((k) => k.id) };
+}
+
+// ------------------------------------------------------------------ Seřaď! (společný základ řazení)
+// kola: [[{ id, nazev, obrazek, v, text }]] – řadí se od nejmenšího v (váha, rok) po největší.
+function serad({ klic, nadpis, popis, pokyn, kola, znovu }) {
+  if (!kola.length) return bezDat(nadpis);
+  const g = ++generace;
+  const KLIC = `globus-serad-${klic}`;
+  let nejlepsi = nactiRekord(KLIC);
+  let kolo = 0;
+  let body = 0;
+  let poradi = [];
+  let spravne = [];
+  const stavHry = h('p', { class: 'poznamka minihra-stav' });
+  const otazka = h('p', { class: 'minihra-otazka' }, pokyn, ' ', tlacitkoHlas(h, pokyn));
+  const karty = h('div', { class: 'serad-karty' });
+  const rada = h('ol', { class: 'serad-rada' });
+  const zpet = h('button', { type: 'button', class: 'tlacitko-sekundarni serad-zpet', disabled: true }, '↩ Vrátit poslední');
+  const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka(nadpis, popis, stavHry, otazka, karty, rada, h('div', { class: 'kviz-tlacitka' }, zpet), zprava);
+  const o = okno;
+  const ukazStav = () => { stavHry.textContent = `Kolo ${kolo} z ${kola.length} · ${body} b. · rekord ${nejlepsi}`; };
+  const kresliRadu = () => {
+    rada.replaceChildren(...spravne.map((_, i) => {
+      const x = poradi[i];
+      return h('li', {}, h('span', { class: 'serad-cislo' }, `${i + 1}.`), x ? obrazekVeci(x) : null, x ? h('span', {}, x.nazev) : null);
+    }));
+    for (const b of karty.querySelectorAll('.serad-karta')) {
+      const pouzita = poradi.some((x) => x.id === b.dataset.id);
+      b.disabled = pouzita || poradi.length === spravne.length;
+      b.classList.toggle('pouzita', pouzita);
+    }
+    zpet.disabled = !poradi.length || poradi.length === spravne.length;
+  };
+  zpet.addEventListener('click', () => { if (poradi.length < spravne.length) { poradi.pop(); kresliRadu(); } });
+  const konec = () => {
+    if (g !== generace) return;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; ulozRekord(KLIC, body); }
+    if (body === kola.length) oslava();
+    delete o.dataset.poradi;
+    stavHry.textContent = '';
+    otazka.textContent = `Hotovo – ${body} z ${kola.length}! ${hodnoceni(body, kola.length)}${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    karty.replaceChildren();
+    rada.replaceChildren();
+    zpet.hidden = true;
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: znovu }, '↺ Hrát znovu'));
+    if (ctiNahlas()) mluv(otazka.textContent);
+  };
+  let dalsi;
+  const vyhodnot = () => {
+    const dobre = poradi.every((x, i) => x === spravne[i]);
+    if (dobre) { body += 1; zvuk('ok'); } else zvuk('chyba');
+    [...rada.children].forEach((li, i) => li.classList.add(poradi[i] === spravne[i] ? 'ok' : 'spatne'));
+    ukazStav();
+    const posledni = kolo >= kola.length;
+    zprava.replaceChildren(h('p', {}, dobre ? '🎉 Přesně tak!' : '❌ Skoro! Správně je to takhle:'),
+      h('ol', { class: 'serad-reseni' }, ...spravne.map((x) => h('li', {}, obrazekVeci(x), ` ${x.nazev} – ${x.text}`))),
+      h('button', { type: 'button', class: 'tlacitko-start serad-dalsi', onclick: () => (posledni ? konec() : dalsi()) }, posledni ? 'Ukázat výsledek' : 'Další kolo →'));
+    if (ctiNahlas()) mluv(`${dobre ? 'Přesně tak!' : 'Správně je to takhle:'} ${spravne.map((x) => `${x.nazev}, ${x.text}`).join('. ')}.`);
+  };
+  dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    const sada = kola[kolo];
+    kolo += 1;
+    poradi = [];
+    spravne = [...sada].sort((a, b) => a.v - b.v);
+    o.dataset.poradi = spravne.map((x) => x.id).join('|');
+    ukazStav();
+    zprava.replaceChildren();
+    karty.replaceChildren(...zamichej(sada).map((x) => h('button', {
+      type: 'button', class: 'serad-karta', 'data-id': x.id, onclick: () => {
+        if (g !== generace || poradi.includes(x) || poradi.length >= spravne.length) return;
+        poradi.push(x);
+        kresliRadu();
+        if (poradi.length === spravne.length) vyhodnot();
+      },
+    }, obrazekVeci(x), h('span', {}, x.nazev))));
+    kresliRadu();
+    if (ctiNahlas()) mluv(`${pokyn} ${sada.map((x) => x.nazev).join(', ')}.`);
+  };
+  dalsi();
+  return { kol: kola.length };
+}
+
+// ------------------------------------------------------------------ Zvířata do domečků (K090) a pro předškoláky (K257)
+// Domečky jsou prostředí jako v legendě vrstvy Zvířata světa; ve hře jich je 3–5 (podle věku), v každém aspoň tři
+// zvířata (předškolák dvě, jen ze šesti nejsnazších prostředí).
+const DOMECKY = {
+  savana: ['🌾', 'savana', 'tráva, pár stromů a horko'], step: ['🌱', 'step', 'travnaté pláně bez stromů'], poust: ['🏜️', 'poušť', 'písek, skály a málo vody'],
+  prales: ['🌴', 'prales', 'deštný prales v teplých krajích'], les: ['🌲', 'les', 'stromy, keře a stín'], hory: ['⛰️', 'hory', 'skály a vysoké hory'],
+  polar: ['🧊', 'led a sníh', 'polární kraje'], more: ['🌊', 'moře', 'moře a oceány'], reky: ['🏞️', 'řeka a jezero', 'řeky, jezera a bažiny'],
+};
+const DOMECKY_PRO_MALE = ['savana', 'prales', 'les', 'polar', 'more', 'poust'];
+export function domecky({ zvirata, vek = '8-10', maly = false }) {
+  const vse = zvirataJednou(zvirata).filter((p) => DOMECKY[p.biom]);
+  const skupiny = new Map();
+  for (const p of maly ? znamaZvirata(vse) : vse) {
+    if (!skupiny.has(p.biom)) skupiny.set(p.biom, []);
+    skupiny.get(p.biom).push(p);
+  }
+  const mozne = [...skupiny].filter(([b, s]) => s.length >= (maly ? 2 : 3) && (!maly || DOMECKY_PRO_MALE.includes(b))).map(([b]) => b);
+  const kose = zamichej(mozne).slice(0, maly || vek === '5-7' ? 3 : vek === '11+' ? 5 : 4);
+  const polozky = zeSkupin(kose.map((b) => skupiny.get(b)), maly ? 6 : 10).map((p) => ({
+    obrazek: p.ikona, nazev: p.name, wiki: p.wiki, kos: [p.biom], otazka: `Kde bydlí ${male(p.name)}?`, proc: `${p.name}: ${p.zije}.`,
+  }));
+  return rozrad({
+    klic: maly ? 'domecky-maly' : 'domecky', nadpis: '🏠 Zvířata do domečků', popis: 'Kde které zvíře bydlí? Klepni na jeho domeček.',
+    kose: kose.map((b) => ({ id: b, ikona: DOMECKY[b][0], nazev: DOMECKY[b][1], popis: DOMECKY[b][2] })), polozky, maly,
+    znovu: () => domecky({ zvirata, vek, maly }),
+  });
+}
+
+// ------------------------------------------------------------------ Krmení zvířat (K091)
+// Misky podle toho, co zvíře jí (býložravec, masožravec, všežravec, hmyzožravec – jako v kartě zvířete); nejmenší
+// mají jen dvě misky: rostliny a maso.
+const MISKY = {
+  býložravec: ['🌿', 'rostliny', 'tráva, listí a plody'], masožravec: ['🍖', 'maso a ryby', 'jiná zvířata'],
+  všežravec: ['🍽️', 'trochu všeho', 'rostliny i maso'], hmyzožravec: ['🐜', 'hmyz', 'brouci, mravenci a červi'],
+};
+export function krmeni({ zvirata, vel, vek = '8-10', maly = false }) {
+  const druh = vel?.DRUH_POTRAVY || {};
+  const vse = zvirataJednou(zvirata).filter((p) => MISKY[druh[p.name]]);
+  const z = maly ? znamaZvirata(vse) : vse;
+  const misky = maly || vek === '5-7' ? ['býložravec', 'masožravec'] : Object.keys(MISKY);
+  const polozky = zeSkupin(misky.map((d) => z.filter((p) => druh[p.name] === d)), maly ? 6 : 10).map((p) => ({
+    obrazek: p.ikona, nazev: p.name, wiki: p.wiki, kos: [druh[p.name]], otazka: `Co jí ${male(p.name)}? Vyber správnou misku.`,
+    proc: `${p.name} je ${druh[p.name]}${vel.POTRAVA?.[p.name] ? ` – jí ${vel.POTRAVA[p.name]}` : ''}.`,
+  }));
+  return rozrad({
+    klic: misky.length === 2 ? 'krmeni-male' : 'krmeni', nadpis: '🍽️ Krmení zvířat', popis: 'Co které zvíře jí? Dej mu správnou misku.',
+    kose: misky.map((d) => ({ id: d, ikona: MISKY[d][0], nazev: MISKY[d][1], popis: MISKY[d][2] })), polozky, maly,
+    znovu: () => krmeni({ zvirata, vel, vek, maly }),
+  });
+}
+
+// ------------------------------------------------------------------ Vnitrozemí, nebo moře? (K120)
+// Státy u Kaspického moře (Kazachstán, Turkmenistán, Ázerbájdžán) jsou vnitrozemské – Kaspické moře je jezero.
+export function vnitrozemi({ info, vnitrozemske, kaspicke = new Set(), vek = '8-10' }) {
+  const pool = staty(info, vek === '5-7' ? 3e6 : vek === '8-10' ? 3e5 : 0);
+  const sousede = (s) => (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
+  const vycet = (ss) => (ss.length > 5 ? `${ss.slice(0, 5).join(', ')} a dalšími` : `${ss.slice(0, -1).join(', ')} a ${ss[ss.length - 1]}`);
+  const polozky = zeSkupin([pool.filter((s) => vnitrozemske.has(s.id)), pool.filter((s) => !vnitrozemske.has(s.id))], 10).map((s) => {
+    const vnitro = vnitrozemske.has(s.id);
+    const ss = sousede(s);
+    const proc = kaspicke.has(s.id) ? `${s.name} leží u Kaspického moře – to je ale ve skutečnosti obrovské slané jezero, takže je to vnitrozemský stát.`
+      : vnitro ? `${s.name} nemá moře – je to vnitrozemský stát.${ss.length === 1 ? ` Sousedí jen s jedním státem: ${ss[0]}.` : ss.length ? ` Sousedí se státy ${vycet(ss)}.` : ''}`
+        : `${s.name} má mořské pobřeží – můžeš tam jet k moři.`;
+    return { obrazek: () => vlajka(s), nazev: s.name, kos: [vnitro ? 'vnitro' : 'more'], otazka: `Má ${s.name} moře, nebo leží ve vnitrozemí?`, proc };
+  });
+  return rozrad({
+    klic: 'vnitrozemi', nadpis: '🌊 Vnitrozemí, nebo moře?', popis: 'Má stát mořské pobřeží, nebo leží uprostřed pevniny? Klepni na správný domeček.',
+    kose: [{ id: 'vnitro', ikona: '🏔️', nazev: 'vnitrozemí', popis: 'stát nemá moře' }, { id: 'more', ikona: '🌊', nazev: 'u moře', popis: 'stát má mořské pobřeží' }],
+    polozky, znovu: () => vnitrozemi({ info, vnitrozemske, kaspicke, vek }),
+  });
+}
+
+// ------------------------------------------------------------------ Ostrov, nebo pevnina? (K121)
+// Na ostrově jsou ostrovní státy a Brunej (kousek Bornea). Malajsie a Rovníková Guinea leží napůl na ostrově a napůl
+// na pevnině – ty se vynechají. Švédsko, Řecko nebo Dánsko mají ostrovy, ale leží hlavně na pevnině.
+const NAPUL_NA_OSTROVE = new Set(['MYS', 'GNQ']);
+export function ostrovPevnina({ info, ostrovy = {}, vek = '8-10' }) {
+  const pool = staty(info, vek === '5-7' ? 1e6 : 0).filter((s) => !NAPUL_NA_OSTROVE.has(s.id));
+  const naOstrove = (id) => ['Ostrovní stát', 'Na ostrově'].includes(ostrovy[id]?.[0]);
+  const polozky = zeSkupin([pool.filter((s) => naOstrove(s.id)), pool.filter((s) => !naOstrove(s.id))], 10).map((s) => {
+    const [typ, text] = ostrovy[s.id] || [];
+    const proc = typ === 'Ostrovní stát' ? `${s.name} je ostrovní stát: ${text}.` : typ === 'Na ostrově' ? `${s.name} leží na ostrově: ${text}.`
+      : typ ? `${s.name} leží hlavně na pevnině, má ale i ostrovy (${text}).` : `${s.name} leží na pevnině${SVETADIL[s.kont] ? ` ${SVETADIL[s.kont]}` : ''}.`;
+    return { obrazek: () => vlajka(s), nazev: s.name, kos: [naOstrove(s.id) ? 'ostrov' : 'pevnina'], otazka: `Leží ${s.name} na ostrově, nebo na pevnině?`, proc };
+  });
+  return rozrad({
+    klic: 'ostrov', nadpis: '🏝️ Ostrov, nebo pevnina?', popis: 'Leží stát na ostrově, nebo na pevnině světadílu? Klepni na správný domeček.',
+    kose: [{ id: 'ostrov', ikona: '🏝️', nazev: 'ostrov', popis: 'stát leží na ostrovech' }, { id: 'pevnina', ikona: '🌍', nazev: 'pevnina', popis: 'stát leží na světadílu' }],
+    polozky, znovu: () => ostrovPevnina({ info, ostrovy, vek }),
+  });
+}
+
+// ------------------------------------------------------------------ Od nejmenšího po největší (K092)
+// Čtyři zvířata (předškolák tři), každé aspoň dvakrát těžší než ostatní – rozhoduje, kolik zvíře váží.
+export function odMalych({ zvirata, vel, maly = false }) {
+  const vaha = vel?.HMOTNOST || {};
+  const vse = zvirataJednou(zvirata).filter((p) => vaha[p.name]);
+  const z = maly ? znamaZvirata(vse) : vse;
+  const pouzite = new Set();
+  const kola = [];
+  for (let k = 0; k < 5; k += 1) {
+    const vyber = sRozestupem(z, maly ? 3 : 4, (a, b) => Math.max(vaha[a.name], vaha[b.name]) / Math.min(vaha[a.name], vaha[b.name]) >= 2, pouzite);
+    if (!vyber) break;
+    kola.push(vyber.map((p) => ({ id: p.name, nazev: p.name, obrazek: p.ikona, v: vaha[p.name], text: vel.textHmotnosti(vaha[p.name]) })));
+  }
+  return serad({
+    klic: 'odMalych', nadpis: '🐭 Od nejmenšího po největší', popis: 'Seřaď zvířata od nejmenšího po největší – rozhoduje, kolik váží.',
+    pokyn: 'Klepej na zvířata od nejmenšího po největší.', kola, znovu: () => odMalych({ zvirata, vel, maly }),
+  });
+}
+
+// ------------------------------------------------------------------ Časová osa států (K093)
+// Státy podle roku, od kdy jsou samostatné (z krátké historie státu, jako kvíz Rok vzniku států) – od nejstaršího.
+// Čtyři státy (od 11 let pět), roky aspoň 10 let od sebe; mladší děti jen větší státy.
+export function casovaOsa({ info, historie = {}, rokSamostatnosti, vek = '8-10' }) {
+  const roky = Object.entries(historie).filter(([id]) => info[id]?.stat && info[id]?.iso2)
+    .map(([id, t]) => ({ s: { id, ...info[id] }, r: rokSamostatnosti(t) })).filter((x) => x.r);
+  const pool = vek === '11+' ? roky : roky.filter((x) => (x.s.obyvatel || 0) >= 2e6);
+  const pouzite = new Set();
+  const kola = [];
+  for (let k = 0; k < 5; k += 1) {
+    const vyber = sRozestupem(pool, vek === '11+' ? 5 : 4, (a, b) => Math.abs(a.r - b.r) >= 10, pouzite);
+    if (!vyber) break;
+    kola.push(vyber.map(({ s, r }) => ({ id: s.id, nazev: s.name, obrazek: () => vlajka(s), v: r, text: `samostatný stát od roku ${r}` })));
+  }
+  return serad({
+    klic: 'casovaOsa', nadpis: '📜 Časová osa států', popis: 'Který stát je samostatný nejdéle? Seřaď je od nejstaršího po nejmladší.',
+    pokyn: 'Klepej na státy od toho, který je samostatný nejdéle.', kola, znovu: () => casovaOsa({ info, historie, rokSamostatnosti, vek }),
+  });
+}
+
+// ------------------------------------------------------------------ Rychlejší vyhrává (K122)
+// Závod zvířat podle rychlosti (jako v kartě zvířete): dítě si tipne vítěze, pak zvířata běží, letí nebo plavou.
+// Nejrychlejší je v cíli za 2 s, ostatní za tolikrát déle, kolikrát jsou pomalejší (nejvýš 6 s – želva za tu dobu
+// doleze jen kousek). Závodníci se liší aspoň o třetinu rychlosti. Bez animací se výsledek ukáže hned.
+const DRUH_ZAVODU = { zem: ['🌿', 'Závod na louce'], voda: ['🌊', 'Závod ve vodě'], vzduch: ['☁️', 'Závod v oblacích'] };
+export function zavod({ zvirata, vel, vek = '8-10', maly = false }) {
+  const rychlost = vel?.RYCHLOST || {};
+  const z = zvirataJednou(zvirata).filter((p) => rychlost[p.name]);
+  if (z.length < 3) return bezDat('🏁 Rychlejší vyhrává');
+  const g = ++generace;
+  const v = (p) => rychlost[p.name][0];
+  const druh = (p) => (/letí/.test(rychlost[p.name][1]) ? 'vzduch' : rychlost[p.name][1] === 'plave' ? 'voda' : 'zem');
+  const KOL = 6;
+  const n = maly || vek === '5-7' ? 2 : 3;
+  const KLIC = 'globus-zavod';
+  let nejlepsi = nactiRekord(KLIC);
+  let kolo = 0;
+  let body = 0;
+  const pouzite = new Set();
+  const vyber = () => {
+    for (let pokus = 0; pokus < 40; pokus += 1) {
+      const d = pokus < 30 && Math.random() < 0.3 ? nahodne(['voda', 'vzduch']) : 'zem';
+      const zavodnici = sRozestupem(z.filter((x) => druh(x) === d), n, (a, b) => Math.max(v(a), v(b)) / Math.min(v(a), v(b)) >= 1.3, pouzite);
+      if (zavodnici) return [d, zavodnici];
+    }
+    return null;
+  };
+  const stavHry = h('p', { class: 'poznamka minihra-stav' });
+  const otazka = h('p', { class: 'minihra-otazka' });
+  const draha = h('div', { class: 'zavod-draha' });
+  const tipy = h('div', { class: 'zavod-tipy' });
+  const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka('🏁 Rychlejší vyhrává', 'Kdo bude v cíli první? Tipni si vítěze – a pak se dívej!', stavHry, otazka, draha, tipy, zprava);
+  const o = okno;
+  const ukazStav = () => { stavHry.textContent = `Závod ${kolo} z ${KOL} · ${body} b. · rekord ${nejlepsi}`; };
+  let dalsi;
+  const konec = () => {
+    if (g !== generace) return;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; ulozRekord(KLIC, body); }
+    if (body === kolo) oslava();
+    delete o.dataset.vitez;
+    delete o.dataset.tip;
+    stavHry.textContent = '';
+    otazka.textContent = `Hotovo – ${body} z ${kolo}! ${hodnoceni(body, kolo)}${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    draha.replaceChildren();
+    tipy.replaceChildren();
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => zavod({ zvirata, vel, vek, maly }) }, '↺ Hrát znovu'));
+    if (ctiNahlas()) mluv(otazka.textContent);
+  };
+  const vysledek = (tip, zavodnici, vitez) => {
+    if (g !== generace || !okno?.open) return;
+    const ok = tip.name === vitez.name;
+    if (ok) { body += 1; zvuk('ok'); } else zvuk('chyba');
+    ukazStav();
+    const posledni = kolo >= KOL;
+    const text = `🏁 V cíli je první ${vitez.ikona} ${male(vitez.name)}! ${ok ? '✅ Tvůj tip vyšel.' : `❌ Tvůj tip byl ${male(tip.name)}.`}`;
+    zprava.replaceChildren(h('p', {}, text),
+      h('ol', { class: 'serad-reseni' }, ...[...zavodnici].sort((a, b) => v(b) - v(a)).map((p) => h('li', {}, `${p.ikona} ${p.name} ${vel.textRychlosti(rychlost[p.name])}`))),
+      h('button', { type: 'button', class: 'tlacitko-start zavod-dalsi', onclick: () => (posledni ? konec() : dalsi()) }, posledni ? 'Ukázat výsledek' : 'Další závod →'));
+    if (ctiNahlas()) mluv(`V cíli je první ${male(vitez.name)}. ${ok ? 'Tvůj tip vyšel.' : ''}`);
+  };
+  const start = (tlacitko, tip, zavodnici, vitez) => {
+    if (g !== generace || o.dataset.tip) return;
+    o.dataset.tip = tip.name;
+    for (const b of tipy.querySelectorAll('button')) { b.disabled = true; b.setAttribute('aria-pressed', String(b === tlacitko)); }
+    const MAX = 6;
+    let doCile = 0;
+    for (const el of draha.querySelectorAll('.zavod-zvire')) {
+      const doba = 2 * (v(vitez) / v(zavodnici.find((x) => x.name === el.dataset.id)));
+      el.style.setProperty('--doba', `${Math.min(doba, MAX).toFixed(2)}s`);
+      el.style.setProperty('--kam', (doba <= MAX ? 1 : MAX / doba).toFixed(3));
+      doCile = Math.max(doCile, Math.min(doba, MAX));
+    }
+    if (bezPohybu()) {
+      draha.classList.add('bezi');
+      vysledek(tip, zavodnici, vitez);
+      return;
+    }
+    zprava.replaceChildren(h('p', {}, '🏁 Připravit, pozor, start!'));
+    void draha.offsetWidth; // start až po vykreslení výchozí polohy – jinak by zvířata skočila rovnou do cíle
+    draha.classList.add('bezi');
+    // Výsledek nejpozději 2,5 s po vítězi – pomalí závodníci mezitím dál běží (lezou).
+    dalsiKolo(g, () => vysledek(tip, zavodnici, vitez), Math.min(doCile, 4.5) * 1000 + 300);
+  };
+  dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    const zavod1 = kolo < KOL ? vyber() : null;
+    if (!zavod1) { konec(); return; }
+    const [d, zavodnici] = zavod1;
+    kolo += 1;
+    const vitez = zavodnici.reduce((a, b) => (v(b) > v(a) ? b : a));
+    delete o.dataset.tip;
+    o.dataset.vitez = vitez.name;
+    ukazStav();
+    const t = `${DRUH_ZAVODU[d][0]} ${DRUH_ZAVODU[d][1]}: kdo bude v cíli první?`;
+    otazka.replaceChildren(t, ' ', tlacitkoHlas(h, t));
+    draha.className = `zavod-draha ${d}`;
+    draha.replaceChildren(...zavodnici.map((p) => h('div', { class: 'zavod-pruh' },
+      h('span', { class: 'zavod-zvire', 'data-id': p.name, 'aria-hidden': 'true' }, p.ikona), h('span', { class: 'zavod-jmeno' }, p.name))));
+    zprava.replaceChildren();
+    tipy.replaceChildren(...zavodnici.map((p) => h('button', {
+      type: 'button', class: 'kviz-moznost zavod-tip', 'data-id': p.name, 'aria-pressed': 'false', onclick: (e) => start(e.currentTarget, p, zavodnici, vitez),
+    }, h('span', { class: 'minihra-emoji', 'aria-hidden': 'true' }, p.ikona), h('span', {}, p.name))));
+    if (ctiNahlas()) mluv(`${t} ${zavodnici.map((p) => p.name).join(', nebo ')}?`);
+  };
+  dalsi();
+  return { kol: KOL };
+}
+
+// ------------------------------------------------------------------ Váha zvířat – houpačka (K123)
+// Na jedné straně houpačky sedí těžké zvíře, na druhou se dá několik lehčích – kolik jich houpačku vyrovná? Dvojice
+// se vybírají tak, aby vyšel celý počet (±15 %); možnosti jsou třikrát méně a třikrát víc (předškolák jen dvě možnosti
+// a nejvýš 10 zvířat). Houpačka se nakloní k těžší straně.
+export function houpacka({ zvirata, vel, vek = '8-10', maly = false }) {
+  const vaha = vel?.HMOTNOST || {};
+  const vse = zvirataJednou(zvirata).filter((p) => vaha[p.name]);
+  const z = maly ? znamaZvirata(vse) : vse;
+  if (z.length < 4) return bezDat('⚖️ Váha zvířat');
+  const g = ++generace;
+  const kratce = (kg) => vel.textHmotnosti(kg).split(' – ')[0];
+  const KOL = 6;
+  const [od, az] = maly || vek === '5-7' ? [2, 10] : [3, 60];
+  const KLIC = 'globus-houpacka';
+  let nejlepsi = nactiRekord(KLIC);
+  let kolo = 0;
+  let body = 0;
+  const pouzite = new Set();
+  const vyber = () => {
+    for (let pokus = 0; pokus < 400; pokus += 1) {
+      const a = nahodne(z);
+      const b = nahodne(z);
+      const r = vaha[a.name] / vaha[b.name];
+      const pocet = Math.round(r);
+      // Stejný obrázek (anakonda a kobra 🐍) nebo jen tlapka 🐾 na hromádce by mátly.
+      if (a === b || a.ikona === b.ikona || b.ikona === '🐾' || pouzite.has(a.name) || pouzite.has(b.name) || pocet < od || pocet > az || Math.abs(pocet - r) / r > 0.15) continue;
+      pouzite.add(a.name);
+      pouzite.add(b.name);
+      return [a, b, pocet];
+    }
+    return null;
+  };
+  const moznosti = (n) => {
+    const nizsi = Math.max(1, Math.round(n / 3));
+    return [...new Set(maly ? [n, Math.random() < 0.5 ? nizsi : n * 3] : [nizsi, n, n * 3])].sort((x, y) => x - y);
+  };
+  const hromadka = (p, k) => (k <= 12 ? Array.from({ length: k }, () => h('span', { class: 'houpacka-zvire male', 'aria-hidden': 'true' }, p.ikona))
+    : [h('span', { class: 'houpacka-zvire', 'aria-hidden': 'true' }, p.ikona), h('b', { class: 'houpacka-pocet' }, `× ${k}`)]);
+  const stavHry = h('p', { class: 'poznamka minihra-stav' });
+  const otazka = h('p', { class: 'minihra-otazka' });
+  const vlevo = h('div', { class: 'houpacka-miska vlevo' });
+  const vpravo = h('div', { class: 'houpacka-miska vpravo' });
+  const houp = h('div', { class: 'houpacka', role: 'img', 'aria-label': 'Houpačka' }, h('div', { class: 'houpacka-prkno' }, vlevo, vpravo), h('div', { class: 'houpacka-podpera' }));
+  const volby = h('div', { class: 'houpacka-moznosti' });
+  const zprava = h('div', { class: 'kviz-zprava', 'aria-live': 'polite' });
+  obrazovka('⚖️ Váha zvířat', 'Kolik lehčích zvířat vyrovná houpačku? Těžší strana klesne dolů.', stavHry, otazka, houp, volby, zprava);
+  const o = okno;
+  const ukazStav = () => { stavHry.textContent = `Kolo ${kolo} z ${KOL} · ${body} b. · rekord ${nejlepsi}`; };
+  let dalsi;
+  const konec = () => {
+    if (g !== generace) return;
+    const novy = body > nejlepsi;
+    if (novy) { nejlepsi = body; ulozRekord(KLIC, body); }
+    if (body === kolo) oslava();
+    delete o.dataset.spravne;
+    delete o.dataset.odpoved;
+    stavHry.textContent = '';
+    otazka.textContent = `Hotovo – ${body} z ${kolo}! ${hodnoceni(body, kolo)}${novy && body ? ' Nový rekord! 🎉' : ''}`;
+    houp.hidden = true;
+    volby.replaceChildren();
+    zprava.replaceChildren(h('button', { type: 'button', class: 'tlacitko-start', onclick: () => houpacka({ zvirata, vel, vek, maly }) }, '↺ Hrát znovu'));
+    if (ctiNahlas()) mluv(otazka.textContent);
+  };
+  const odpovez = (tlacitko, k, a, b, n) => {
+    if (g !== generace || o.dataset.odpoved) return;
+    o.dataset.odpoved = String(k);
+    const ok = k === n;
+    for (const x of volby.querySelectorAll('button')) {
+      x.disabled = true;
+      if (Number(x.dataset.pocet) === n) x.classList.add('ok');
+    }
+    if (!ok) tlacitko.classList.add('spatne');
+    vpravo.replaceChildren(...hromadka(b, k));
+    houp.style.setProperty('--uhel', ok ? '0deg' : k < n ? '-12deg' : '12deg');
+    if (ok) { body += 1; zvuk('ok'); } else zvuk('chyba');
+    ukazStav();
+    const posledni = kolo >= KOL;
+    const proc = `${a.name} váží ${kratce(vaha[a.name])}, ${male(b.name)} ${kratce(vaha[b.name])} – takže ${n} × ${male(b.name)} váží skoro stejně.`;
+    const text = ok ? `⚖️ Rovnováha! ${proc}` : `❌ Houpačka se převážila – ${k < n ? 'to je málo' : 'to je moc'}. ${proc}`;
+    zprava.replaceChildren(h('p', {}, text), h('button', {
+      type: 'button', class: 'tlacitko-start houpacka-dalsi', onclick: () => (posledni ? konec() : dalsi()),
+    }, posledni ? 'Ukázat výsledek' : 'Další kolo →'));
+    if (ctiNahlas()) mluv(text.replace(/^[⚖️❌]+\s*/u, ''));
+  };
+  dalsi = () => {
+    if (g !== generace || !okno?.open) return;
+    const par = kolo < KOL ? vyber() : null;
+    if (!par) { konec(); return; }
+    const [a, b, n] = par;
+    kolo += 1;
+    delete o.dataset.odpoved;
+    o.dataset.spravne = String(n);
+    ukazStav();
+    const t = `Na houpačce sedí ${a.ikona} ${male(a.name)}. Kolik zvířat ${b.ikona} ${male(b.name)} musí sednout na druhou stranu, aby se houpačka vyrovnala?`;
+    otazka.replaceChildren(t, ' ', tlacitkoHlas(h, t));
+    houp.style.setProperty('--uhel', '-12deg');
+    vlevo.replaceChildren(h('span', { class: 'houpacka-zvire', 'aria-hidden': 'true' }, a.ikona));
+    vpravo.replaceChildren(h('span', { class: 'houpacka-otaznik', 'aria-hidden': 'true' }, '❓'));
+    zprava.replaceChildren();
+    volby.replaceChildren(...moznosti(n).map((k) => h('button', {
+      type: 'button', class: 'kviz-moznost houpacka-moznost', 'data-pocet': String(k), onclick: (e) => odpovez(e.currentTarget, k, a, b, n),
+    }, `${k} × ${b.ikona}`)));
+    if (ctiNahlas()) mluv(t);
+  };
+  dalsi();
+  return { kol: KOL };
+}
+
+const HRY_ZVIRAT = { domecky, krmeni, odMalych, zavod, houpacka };
+const HRY_STATU = { casovaOsa, vnitrozemi, ostrovPevnina };
+/** Spuštění z app.js: hraZvirat('domecky', { zvirata, vel, vek, maly }), hraStatu('ostrovPevnina', { info, ostrovy, vek }). */
+export const hraZvirat = (hra, d) => HRY_ZVIRAT[hra]?.(d) ?? null;
+export const hraStatu = (hra, d) => HRY_STATU[hra]?.(d) ?? null;

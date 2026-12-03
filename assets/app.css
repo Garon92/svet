@@ -2227,6 +2227,82 @@ body.projektor .panel { background: rgba(10, 18, 34, 0.96); }
 .pexeso-obrys svg { width: 80%; height: auto; max-height: 90%; }
 .pexeso-obrys path { fill: #4fb3ff; }
 
+/* ------------------------------------------------------------------ minihry se zvířaty a státy (dávka 536) */
+.minihra-stav { margin: 0 0 2px; }
+.minihra-emoji { line-height: 1.1; }
+.minihra-emoji.velke { font-size: 64px; }
+.rozrad-vec { display: grid; justify-items: center; gap: 4px; margin: 2px 0 10px; text-align: center; }
+.rozrad-vec img.vlajka { width: 120px; height: auto; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.rozrad-nazev { font-size: calc(20px * var(--pismo)); }
+.minihra-foto { margin: 0; display: grid; justify-items: center; gap: 2px; }
+.minihra-foto[hidden] { display: none; }
+.minihra-foto img { max-width: min(100%, 320px); max-height: 170px; object-fit: cover; border-radius: 12px; }
+.minihra-foto .foto-zdroj { margin: 0; font-size: 11px; }
+.rozrad-kose { display: grid; grid-template-columns: repeat(var(--sloupcu, 3), minmax(0, 1fr)); gap: 8px; }
+.rozrad-kos { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 96px; padding: 10px 6px; border-radius: 14px;
+  border: 2px solid var(--cara); background: var(--panel-svetly); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.rozrad-kos .rozrad-ikona { font-size: 34px; line-height: 1.1; }
+.rozrad-kos small { color: var(--text-tlumeny); font-size: 12px; }
+.rozrad-sbirka { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 22px; font-size: 18px; }
+.rozrad-sbirka img.vlajka { width: 22px; height: auto; border-radius: 2px; }
+.rozrad-kos.ok { border-color: var(--zelena); background: rgba(47, 191, 99, 0.22); }
+.rozrad-kos.spatne { border-color: var(--cervena); background: rgba(255, 90, 74, 0.18); }
+.rozrad-kos:disabled { cursor: default; opacity: 1; }
+.rozrad-maly .minihra-emoji.velke { font-size: 110px; }
+.rozrad-maly .minihra-foto img { max-height: 230px; }
+.rozrad-maly .rozrad-kos { min-height: 130px; }
+.rozrad-maly .rozrad-kos .rozrad-ikona { font-size: 56px; }
+.rozrad-maly .rozrad-kos b { font-size: calc(18px * var(--pismo)); }
+@media (max-width: 520px) { .rozrad-kose { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.serad-karty { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 10px; }
+.serad-karta { display: grid; justify-items: center; gap: 2px; min-width: 96px; max-width: 150px; padding: 8px 10px; border-radius: 12px;
+  border: 2px solid var(--cara); background: var(--panel-svetly); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.serad-karta .minihra-emoji { font-size: 40px; }
+.serad-karta img.vlajka { width: 56px; height: auto; border-radius: 4px; }
+.serad-karta.pouzita { opacity: 0.3; }
+.serad-rada { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; padding: 0; margin: 0 0 8px; list-style: none; }
+.serad-rada li { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 4px 8px; border-radius: 10px; border: 2px dashed var(--cara); }
+.serad-rada li .minihra-emoji { font-size: 26px; }
+.serad-rada li img.vlajka, .serad-reseni img.vlajka { width: 28px; height: auto; border-radius: 3px; vertical-align: middle; }
+.serad-rada li.ok { border-style: solid; border-color: var(--zelena); background: rgba(47, 191, 99, 0.15); }
+.serad-rada li.spatne { border-style: solid; border-color: var(--cervena); background: rgba(255, 90, 74, 0.12); }
+.serad-cislo { font-weight: 800; color: var(--text-tlumeny); }
+.serad-reseni { display: grid; gap: 3px; margin: 4px 0 8px; padding-left: 22px; }
+.zavod-draha { position: relative; display: grid; gap: 4px; margin: 4px 0 10px; padding: 8px 24px 8px 8px; border-radius: 14px; background: linear-gradient(90deg, #5fae4f, #8fd16f); }
+.zavod-draha.voda { background: linear-gradient(90deg, #2f7fd6, #58b4f0); }
+.zavod-draha.vzduch { background: linear-gradient(90deg, #6bb8f5, #cfe9ff); }
+.zavod-draha::after { content: ''; position: absolute; top: 6px; bottom: 6px; right: 8px; width: 8px; border-radius: 2px;
+  background: repeating-linear-gradient(#fff 0 8px, #222 8px 16px); }
+.zavod-pruh { position: relative; height: 54px; border-bottom: 2px dashed rgba(255, 255, 255, 0.5); }
+.zavod-pruh:last-child { border-bottom: 0; }
+.zavod-zvire { position: absolute; left: 0; top: 4px; font-size: 40px; line-height: 1; transform: scaleX(-1); transition: left var(--doba, 2s) linear; }
+.zavod-draha.bezi .zavod-zvire { left: calc((100% - 46px) * var(--kam, 1)); }
+.zavod-jmeno { position: absolute; left: 52px; bottom: 2px; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+.zavod-tipy { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.zavod-tip { display: grid; justify-items: center; gap: 2px; min-width: 110px; }
+.zavod-tip .minihra-emoji { font-size: 34px; }
+.zavod-tip[aria-pressed="true"] { border-color: var(--zluta); background: rgba(255, 207, 90, 0.25); }
+@media (prefers-reduced-motion: reduce) { .zavod-zvire { transition: none; } }
+body.p-bezAnimaci .zavod-zvire { transition: none; }
+.houpacka { position: relative; height: 200px; max-width: 460px; margin: 8px auto 4px; --uhel: 0deg; }
+.houpacka[hidden] { display: none; }
+.houpacka-prkno { position: absolute; left: 3%; right: 3%; top: 120px; height: 12px; border-radius: 6px; background: #b07a3f;
+  transform: rotate(var(--uhel)); transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.houpacka-podpera { position: absolute; left: calc(50% - 26px); top: 130px; width: 0; height: 0;
+  border-left: 26px solid transparent; border-right: 26px solid transparent; border-bottom: 56px solid #7a5230; }
+.houpacka-miska { position: absolute; bottom: 12px; width: 46%; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end; gap: 1px;
+  transform: rotate(calc(-1 * var(--uhel))); transform-origin: 50% 100%; transition: transform 0.9s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.houpacka-miska.vlevo { left: 0; }
+.houpacka-miska.vpravo { right: 0; }
+.houpacka-zvire { font-size: 48px; line-height: 1; }
+.houpacka-zvire.male { font-size: 24px; }
+.houpacka-pocet { font-size: 22px; align-self: center; }
+.houpacka-otaznik { font-size: 36px; line-height: 1; }
+.houpacka-moznosti { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.houpacka-moznost { min-width: 100px; font-size: calc(18px * var(--pismo)); }
+@media (prefers-reduced-motion: reduce) { .houpacka-prkno, .houpacka-miska { transition: none; } }
+body.p-bezAnimaci :is(.houpacka-prkno, .houpacka-miska) { transition: none; }
+
 /* ------------------------------------------------------------------ druhá stovka: učení (dávka 12) */
 .deti-karta { padding: 10px 12px; border-radius: 12px; background: var(--panel-svetly); margin-bottom: 8px; }
 .deti-karta h3 { margin: 0 0 4px; }
