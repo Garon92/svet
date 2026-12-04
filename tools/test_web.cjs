@@ -1554,6 +1554,24 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => document.getElementById('vrstva-planety').click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mesic') && window.globus.map.getLayoutProperty('planeta-obraz-mesic', 'visibility') === 'visible', null, { timeout: 30_000 });
     ocekavej(await page.evaluate(() => !!window.globus.map.getLayer('planeta-detail-mesic') && window.globus.map.getMaxZoom() === 9), 'Měsíc má podrobné snímky z NASA Trek a omezené přiblížení');
+    // Na telefonu naležato detail uvolní levý panel pro mapu a křížek vrátí výběr na původní místo.
+    const rozmerPredMesicem = page.viewportSize();
+    await page.setViewportSize({ width: 844, height: 390 });
+    const mesicniPanel = page.locator('#planety-panel');
+    const apollo = mesicniPanel.getByRole('button', { name: /Apollo 11/ }).first();
+    await apollo.scrollIntoViewIfNeeded();
+    const posunMesice = await mesicniPanel.evaluate((el) => el.scrollTop);
+    await apollo.click();
+    await cekejNa(page, 'místo přistání Apollo 11 leží vedle karty', () => {
+      const m = window.globus.map;
+      const p = m.project([23.473, 0.674]), r = m.getCanvas().getBoundingClientRect();
+      return !m.isMoving() && document.querySelector('#info:not([hidden]) h2')?.textContent.includes('Apollo 11')
+        && document.elementFromPoint(r.left + p.x, r.top + p.y) === m.getCanvas();
+    });
+    ocekavej(!await mesicniPanel.isVisible(), 'detail místa skryje ovládání Měsíce na telefonu');
+    await page.locator('#info .info-ovladani .zavrit').click();
+    ocekavej(await apollo.isVisible() && await mesicniPanel.evaluate((el) => el.scrollTop) === posunMesice, 'zavření detailu vrátí posunutý výběr míst na Měsíci');
+    await page.setViewportSize(rozmerPredMesicem);
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Mars')).click());
     await page.waitForFunction(() => window.globus.map.getLayer('planeta-obraz-mars') && window.globus.map.getLayoutProperty('planeta-obraz-mars', 'visibility') === 'visible', null, { timeout: 30_000 });
     await page.evaluate(() => [...document.querySelectorAll('#planety-panel .dejiny-era')].find((b) => b.textContent.includes('Jupiter')).click());

@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=fad38cb1';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=fad38cb1';
+import { h } from './dom.js?v=c9f2a8ff';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=c9f2a8ff';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -334,7 +334,7 @@ export function sekceVysledkyZaku({ prectiVysledek }) {
         a.click();
         setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
       } }, '⬇️ Stáhnout tabulku (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=fad38cb1').then((m) => {
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=c9f2a8ff').then((m) => {
         window.globus && (window.globus.posledniTiskTridy = m.tiskniHtml(htmlTabulkyTridy(radky, nadpis)));
       }) }, '🖨️ Vytisknout tabulku'))] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
