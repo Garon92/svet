@@ -10761,22 +10761,24 @@ const ticho = (k) => k.addInitScript(() => {
         return { jmeno: d.querySelector('.jmeno')?.textContent, radky: d.querySelectorAll('tr').length, bez: m.htmlDiplomuTurnaje({ tyden: m.tydenTed(), hraci: {} }) };
       });
       ocekavej(diplomTurnaje.jmeno === 'Babička' && diplomTurnaje.radky === 2 && diplomTurnaje.bez === null, `diplom rodinného turnaje (${JSON.stringify(diplomTurnaje)})`);
-      // Bez internetu: dlaždice s živými daty a rádii se v Objevuj ztlumí a řeknou, že potřebují internet.
+      // Offline dlaždice mají symbol připojení a samostatný přístupný popis.
       const offlineDlazdice = await page.evaluate(async () => {
         Object.defineProperty(navigator, 'onLine', { get: () => false, configurable: true });
         const o = window.globus.ovladani;
-        const r = { ztlumene: 0, text: false };
+        const r = { ztlumene: 0, oznacene: 0 };
         for (const s of ['skupina:svet', 'skupina:dnes', 'skupina:kvizy', 'skupina:hry']) { // rádia, fotka a snímek dne, fotokvízy měst, hra s rádii
           o.otevri(s, { fokus: false });
           await new Promise((ok) => setTimeout(ok, 50));
-          r.ztlumene += document.querySelectorAll('#list-telo .list-dlazdice.bez-internetu').length;
-          r.text ||= /Potřebuje internet/.test(document.getElementById('list-telo').textContent);
+          const offline = [...document.querySelectorAll('#list-telo .list-dlazdice.bez-internetu')];
+          r.ztlumene += offline.length;
+          r.oznacene += offline.filter((tl) => tl.getAttribute('aria-description') === 'Potřebuje internet.'
+            && getComputedStyle(tl.querySelector('strong'), '::after').content.includes('📶')).length;
         }
         delete navigator.onLine;
         o.zavri();
         return r;
       });
-      ocekavej(offlineDlazdice.ztlumene >= 3 && offlineDlazdice.text, `dlaždice bez internetu (${JSON.stringify(offlineDlazdice)})`);
+      ocekavej(offlineDlazdice.ztlumene >= 3 && offlineDlazdice.oznacene === offlineDlazdice.ztlumene, `dlaždice bez internetu (${JSON.stringify(offlineDlazdice)})`);
       // List (dřív dialog Objevuj): z domova ho zavře Esc i křížek ✕.
       for (const jak of ['Esc', 'křížek']) {
         await page.evaluate(() => {
