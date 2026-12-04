@@ -4,9 +4,9 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=2b624eb0';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=2b624eb0';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=2b624eb0';
+import { h } from './dom.js?v=12b5b9ce';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=12b5b9ce';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=12b5b9ce';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -500,9 +500,10 @@ export function vytvorOvladani(api) {
       }, { capture: true, passive: true });
     }
 
-    // Panely kvízu, výpravy, školy a skládačky (dávka 554): z dlaždice ← vlevo nahoře – zavře panel jeho vlastním ✕
-    // (kvíz si uloží rozehranou hru, výprava vrátí vrstvy…) a otevře List na stránce, odkud dítě přišlo. Panel skládá
-    // obsah při každé obrazovce znovu, proto se ← doplní i po ní. Souboj ne – jeho ✕ se nejdřív ptá, jestli skončit.
+    // Panely kvízu, výpravy, školy a skládačky (dávka 554) a her, které panel skládají za běhu (dávka 558): z dlaždice
+    // ← vlevo nahoře – zavře panel jeho vlastním ✕ (kvíz si uloží rozehranou hru, výprava vrátí vrstvy…) a otevře List
+    // na stránce, odkud dítě přišlo. Panel skládá obsah při každé obrazovce znovu, proto se ← doplní i po ní.
+    // Souboj ne – jeho ✕ se nejdřív ptá, jestli skončit.
     const doplnPanel = (p) => {
       const odkud = puvod.get(p);
       if (!odkud || p.hidden || p.querySelector(':scope > .panel-zpet')) return;
@@ -533,6 +534,36 @@ export function vytvorOvladani(api) {
         }
       }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
     }
+    // Hledačka, Hra na cestovatele a Souboj na dvou zařízeních při každé obrazovce starý panel odeberou a nový přidají
+    // do stránky – původ se proto pamatuje podle druhu panelu. Nový panel téhož druhu ve stejné chvíli, kdy starý
+    // zmizel, je jen další obrazovka téže hry: ← zůstane, List se kvůli ní nezavře.
+    const ZA_BEHU = ['hledacka-panel', 'cestovatel-panel', 'dva-panel'];
+    const puvodDruhu = new Map();
+    const druhPanelu = (n) => (n.nodeType === 1 && n.classList.contains('panel') ? ZA_BEHU.find((c) => n.classList.contains(c)) : null);
+    new MutationObserver((zaznamy) => {
+      const odebrane = new Set();
+      const pridane = [];
+      for (const z of zaznamy) {
+        for (const n of z.removedNodes) { const druh = druhPanelu(n); if (druh) odebrane.add(druh); }
+        for (const n of z.addedNodes) { const druh = druhPanelu(n); if (druh) pridane.push([n, druh]); }
+      }
+      for (const [p, druh] of pridane) {
+        if (!p.isConnected) continue;
+        if (!odebrane.has(druh)) {
+          if (platnyPuvod()) {
+            puvodDruhu.set(druh, spustenaDlazdice);
+            spustenaDlazdice = null;
+          } else puvodDruhu.delete(druh);
+          if (otevreno) zavri(false); // hra spuštěná odjinud (hlasem, zkratkou) – List jí uvolní místo
+        }
+        const odkud = puvodDruhu.get(druh);
+        if (odkud) {
+          puvod.set(p, odkud);
+          doplnPanel(p);
+        }
+      }
+      for (const druh of [...puvodDruhu.keys()]) if (!document.querySelector(`body > .panel.${druh}`)) puvodDruhu.delete(druh);
+    }).observe(document.body, { childList: true });
   }
 
   // Když se otevře karta, kvíz, výprava, škola nebo hra (klepnutím do mapy, z hledání, zkratkou), List jim uvolní místo.

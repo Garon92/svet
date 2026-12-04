@@ -4052,6 +4052,95 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(dva.nadtitul === '📲 Souboj na dvou zařízeních' && !dva.ipad, `Souboj na dvou zařízeních – název jako dlaždice (${JSON.stringify(dva)})`);
     }
 
+    krok('ovládání 7: Hledačka, Hra na cestovatele a Souboj na dvou zařízeních – ← z dlaždice i po další obrazovce, pod Listem schované, oznámení na telefonu');
+    {
+      // Hry skládají panel při každé obrazovce znovu: ← z dlaždice vydrží i další obrazovku a vrátí do Listu.
+      const hry = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const vysledky = {};
+        const HRY = [
+          ['hledacka', 'skupina:hry', 'hledacka-panel', async (p) => {
+            p.querySelector('.kviz-tlacitka .tlacitko-sekundarni')?.click(); // Nevím – ukaž mi to
+            await cekej(50);
+            document.querySelector('body > .hledacka-panel .kviz-tlacitka .tlacitko-start')?.click(); // Další úkol →
+          }],
+          ['cestovatel', 'skupina:hry', 'cestovatel-panel', async (p) => p.querySelector('.cestovatel-moznost:not([disabled])')?.click()],
+          ['dvaIpady', 'skupina:spolu', 'dva-panel', async (p) => p.querySelector('.kviz-tlacitka .tlacitko-sekundarni')?.click()], // Připojit se ke hře
+        ];
+        for (const [klic, stranka, trida, dalsiObrazovka] of HRY) {
+          for (const d of document.querySelectorAll('dialog[open]')) d.close();
+          g.ovladani.otevri(stranka, { fokus: false });
+          document.querySelector(`#list .list-dlazdice[data-klic="${klic}"]`).click();
+          const panel = () => document.querySelector(`body > .panel.${trida}`);
+          const zpet = () => panel()?.querySelector(':scope > .panel-zpet');
+          for (let i = 0; i < 150 && !zpet(); i += 1) await cekej(100);
+          const prvni = panel();
+          const r = { zpet: zpet()?.title || null, list: g.ovladani.otevreny };
+          await dalsiObrazovka(prvni);
+          for (let i = 0; i < 30 && panel() === prvni; i += 1) await cekej(100);
+          r.dalsi = !!panel() && panel() !== prvni;
+          r.zpetDalsi = zpet()?.title || null;
+          zpet()?.click();
+          await cekej(300);
+          Object.assign(r, { panelPo: !!panel(), listPo: g.ovladani.otevreny, strankaPo: g.ovladani.stranka });
+          g.ovladani.zavri();
+          vysledky[klic] = r;
+        }
+        return vysledky;
+      });
+      for (const [klic, r] of Object.entries(hry)) {
+        ocekavej(/^Zpět: /.test(r.zpet || '') && !r.list && r.dalsi && r.zpetDalsi === r.zpet && !r.panelPo && r.listPo
+          && r.strankaPo === (klic === 'dvaIpady' ? 'skupina:spolu' : 'skupina:hry'), `${klic}: ← z dlaždice i po další obrazovce (${JSON.stringify(r)})`);
+      }
+
+      // Hra spuštěná odjinud (ne z dlaždice): List se zavře a uvolní jí místo, ← nemá. Otevřený List hru zakryje.
+      const odjinud = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        g.ovladani.otevri('moje', { fokus: false });
+        await g.akce.hledacka();
+        const panel = () => document.querySelector('body > .panel.hledacka-panel');
+        for (let i = 0; i < 50 && !panel(); i += 1) await cekej(100);
+        const r = { panel: !!panel(), list: g.ovladani.otevreny, zpet: !!panel()?.querySelector('.panel-zpet') };
+        g.ovladani.otevri('hraj', { fokus: false });
+        r.podListem = panel() ? getComputedStyle(panel()).visibility : null;
+        g.ovladani.zavri();
+        r.poListu = panel() ? getComputedStyle(panel()).visibility : null;
+        return r;
+      });
+      ocekavej(odjinud.panel && !odjinud.list && !odjinud.zpet && odjinud.podListem === 'hidden' && odjinud.poListu === 'visible',
+        `Hledačka odjinud: List se zavře, bez ←, pod Listem schovaná (${JSON.stringify(odjinud)})`);
+
+      // Telefon: oznámení nepřekryje hru ani otevřený List (jde nahoru).
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      const oznameni = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const prekryv = (a, b) => !(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left);
+        const el = document.getElementById('oznameni');
+        const zkus = async (co) => { // jen poloha z CSS – oznámení se ukáže bez fronty a časovače
+          el.textContent = '🏅 Zkouška';
+          el.hidden = false;
+          await cekej(100);
+          const r = prekryv(el.getBoundingClientRect(), co.getBoundingClientRect());
+          el.hidden = true;
+          return r;
+        };
+        const r = { hra: await zkus(document.querySelector('body > .panel.hledacka-panel')) };
+        g.hledacka.ukonci();
+        g.ovladani.otevri('hraj', { fokus: false });
+        await cekej(300);
+        r.list = await zkus(document.getElementById('list'));
+        g.ovladani.zavri();
+        return r;
+      });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      ocekavej(!oznameni.hra && !oznameni.list, `telefon: oznámení nepřekryje hru ani List (${JSON.stringify(oznameni)})`);
+    }
+
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
     // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
     const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');

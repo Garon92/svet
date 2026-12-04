@@ -1065,11 +1065,12 @@ button.kvarteto-obsah:hover, button.kvarteto-obsah:focus-visible { background: r
   .tlacitko-hlavni { padding: 0 14px 0 12px; }
 }
 
-/* Oznámení: klepnutím se zavře; na užší obrazovce nepřekrývá otevřený spodní panel (jde nahoru). */
+/* Oznámení: klepnutím se zavře; na užší obrazovce nepřekrývá otevřený spodní panel ani List (jde nahoru). */
 .oznameni { cursor: pointer; }
 @media (max-width: 899px) {
   body.info-otevrene .oznameni, body.kviz-otevreny .oznameni, body.vyprava-otevrena .oznameni,
-  body.skladacka-otevrena .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
+  body.skladacka-otevrena .oznameni, body.list-otevreny .oznameni,
+  body:has(> :is(.hledacka-panel, .cestovatel-panel, .dva-panel)) .oznameni { top: calc(var(--okraj) + 4px + env(safe-area-inset-top)); bottom: auto; }
 }
 
 /* Tlačítko „← Zpět“ v kartě (vedle zavírání). */
@@ -1165,15 +1166,6 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 /* Karta státu: pořadí ve světě a vysvětlivky pod údajem. */
 .fakta small.poradi { display: block; color: var(--text-tlumeny); font-size: calc(12px * var(--pismo)); }
 .fakta dd .odkaz-tlacitko { font-weight: 600; }
-/* iPad na výšku: s otevřeným spodním panelem je oznámení nahoře mezi hlavičkou a tlačítkem Vrstvy
-   (uprostřed by zakrylo Otázku dne v hlavičce). */
-@keyframes oznameni-bok { from { transform: translateY(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (min-width: 700px) and (max-width: 899px) {
-  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena) .oznameni {
-    left: 384px; transform: none; max-width: calc(100vw - 511px); border-radius: 18px;
-  }
-  :is(body.info-otevrene, body.kviz-otevreny, body.vyprava-otevrena, body.skladacka-otevrena) .oznameni.vidim { animation-name: oznameni-bok; }
-}
 /* ---------------------------------------------------------------- kolo 9 */
 .kviz-varovani { color: var(--zluta); }
 .zaloha { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--cara); }
@@ -2870,7 +2862,7 @@ body.p-velkaTlacitka .list-dlazdice, body.p-velkaTlacitka .list-karta { min-heig
 .list .vrstvy-podnadpis { margin: 14px 2px 6px; }
 .list .offline > h3 { display: none; } /* „Bez internetu“ je už v hlavičce Listu */
 /* Pod Listem se karta, kvíz ani výprava neprosvítají (List je navrchu, po zavření jsou zase vidět). */
-body.list-otevreny :is(#kviz, #vyprava, #skola, #hry-panel, #souboj) { visibility: hidden; }
+body.list-otevreny :is(#kviz, #vyprava, #skola, #hry-panel, #souboj, .hledacka-panel, .cestovatel-panel, .dva-panel) { visibility: hidden; }
 /* Měřítko vlevo dole je pod Listem – vykukoval by z něj jen kousek. */
 body.list-otevreny .maplibregl-ctrl-bottom-left { visibility: hidden; }
 @media (min-width: 900px) {
