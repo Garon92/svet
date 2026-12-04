@@ -1,6 +1,6 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=282c49d1';
-import { blokNalepek } from './nalepky.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { blokNalepek } from './nalepky.js?v=2b624eb0';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -81,7 +81,7 @@ const ODZNAKY = [
   { id: 'rychle', ikona: '⚡', nazev: 'Rychlé prsty', popis: 'Najdi v Rychlých prstech aspoň 10 míst za minutu.', splneno: (s) => s.hry.rychle >= 1 },
   { id: 'zvirata-kviz', ikona: '🦁', nazev: 'Zoolog', popis: 'Získej 3 hvězdy v kvízu Kde žije zvíře?', splneno: (s) => !!s.kviz3.zvirata },
   { id: 'obrysy-kviz', ikona: '🏝️', nazev: 'Kartograf', popis: 'Získej 3 hvězdy v kvízu Obrysy řek, ostrovů, hor a poloostrovů.', splneno: (s) => !!s.kviz3.obrysy },
-  { id: 'duel', ikona: '🆚', nazev: 'Soupeř', popis: 'Dohraj souboj dvou hráčů – na jednom tabletu nebo na dvou iPadech.', splneno: (s) => s.hry.duel >= 1 },
+  { id: 'duel', ikona: '🆚', nazev: 'Soupeř', popis: 'Dohraj souboj dvou hráčů – na jedné obrazovce nebo na dvou zařízeních.', splneno: (s) => s.hry.duel >= 1 },
   // Další odznaky (dávka 2) – mezistupně, ať je pořád na co se těšit.
   { id: 'cestovatel-25', ikona: '🎒', nazev: 'Zvídavý cestovatel', popis: 'Objev 25 států.', splneno: (s) => s.staty >= 25, postup: (s) => [s.staty, 25] },
   { id: 'cestovatel-50', ikona: '✈️', nazev: 'Letec', popis: 'Objev 50 států.', splneno: (s) => s.staty >= 50, postup: (s) => [s.staty, 50] },
@@ -501,7 +501,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=282c49d1').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=2b624eb0').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

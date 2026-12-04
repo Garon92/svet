@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=282c49d1';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=2b624eb0';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -12,7 +12,6 @@ function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
   if (!d) {
     d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),
@@ -158,7 +157,6 @@ export function oknoVzkazu({ text = '', prehraj = null } = {}) {
   let d = document.getElementById('vzkaz-od-rodicu');
   if (!d) {
     d = h('dialog', { id: 'vzkaz-od-rodicu', class: 'dialog dialog-nastroj', 'aria-labelledby': 'vzkaz-od-rodicu-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const stav = h('p', { class: 'poznamka vzkaz-odpoved-stav', 'aria-live': 'polite' }, 'Chceš rodičům odpovědět? Klepni na 🎙️, řekni jim to a pak klepni na ⏹️.');
@@ -336,7 +334,7 @@ export function sekceVysledkyZaku({ prectiVysledek }) {
         a.click();
         setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
       } }, '⬇️ Stáhnout tabulku (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=282c49d1').then((m) => {
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=2b624eb0').then((m) => {
         window.globus && (window.globus.posledniTiskTridy = m.tiskniHtml(htmlTabulkyTridy(radky, nadpis)));
       }) }, '🖨️ Vytisknout tabulku'))] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
@@ -454,11 +452,11 @@ export function otevriNavod() {
     ['🏫', 'Škola a tisk', 'Lekce podle učiva od 1. třídy, pracovní listy, slepé mapy a testy s klíčem na tisk.'],
     ['📴', 'Bez internetu', 'Přes „Uložit do zařízení“ funguje glóbus i v letadle. Fotky, rádia a počasí potřebují internet.'],
     ['🔐', 'Soukromí', 'Všechno se ukládá jen v tomto prohlížeči. Žádné účty, žádné reklamy, nic se neposílá na náš server.'],
-    // iPad krok za krokem (nejčastější otázky rodičů).
-    ['📱', 'Glóbus jako aplikace na iPadu', 'V Safari klepněte na Sdílet (čtvereček se šipkou) → „Přidat na plochu“. Glóbus se pak otevírá přes celou obrazovku jako aplikace.'],
-    ['🗣️', 'Český hlas na iPadu', 'Nastavení → Přístupnost → Mluvený obsah → Hlasy → Čeština. Stáhněte hlas (třeba Zuzana nebo Iveta, nejlépe „Vylepšený“) – glóbus pak čte hezčí češtinou.'],
-    ['🧷', 'Aby dítě neodběhlo z glóbu', 'Nastavení → Přístupnost → Řízený přístup → zapnout a nastavit kód. V glóbu pak třikrát stiskněte horní (boční) tlačítko → Start. Ukončí se zase třemi stisky a kódem.'],
-    ['🖨️', 'Tisk z iPadu', 'Slepé mapy a pracovní listy jsou PDF na A4. Otevřete PDF → Sdílet → Tisk (AirPrint). Mapa jde až ke krajům papíru – tiskárna si sama nechá malý okraj.'],
+    // Nastavení zařízení krok za krokem (nejčastější otázky rodičů) – počítač i iPad a iPhone.
+    ['📱', 'Glóbus jako aplikace', 'V Chrome na počítači: ikonka instalace v adresním řádku (nebo v menu ⋮ „Nainstalovat…“). Na iPadu a iPhonu v Safari: Sdílet (čtvereček se šipkou) → „Přidat na plochu“. Glóbus se pak otevírá ve vlastním okně jako aplikace.'],
+    ['🗣️', 'Český hlas', 'Na Macu: Nastavení systému → Zpřístupnění → Mluvený obsah → Systémový hlas → Spravovat hlasy → Čeština. Na iPadu a iPhonu: Nastavení → Přístupnost → Mluvený obsah → Hlasy → Čeština. Stáhněte hlas (třeba Zuzana, nejlépe „Vylepšený“) – glóbus pak čte hezčí češtinou.'],
+    ['🧷', 'Aby dítě neodběhlo z glóbu', 'Na iPadu: Nastavení → Přístupnost → Řízený přístup → zapnout a nastavit kód. V glóbu pak třikrát stiskněte horní (boční) tlačítko → Start. Ukončí se zase třemi stisky a kódem. Na počítači aspoň režim celé obrazovky (F11, na Macu ⌃⌘F) – nic jiného pak není vidět.'],
+    ['🖨️', 'Tisk', 'Slepé mapy a pracovní listy jsou PDF na A4. Na počítači je vytisknete z prohlížeče (⌘P, ve Windows Ctrl+P), na iPadu Sdílet → Tisk (AirPrint). Mapa jde až ke krajům papíru – tiskárna si sama nechá malý okraj.'],
   ];
   // Tipy, jak se s dítětem učit zeměpis (krátce, prakticky, s tím, co glóbus umí).
   const tipy = [
@@ -474,7 +472,7 @@ export function otevriNavod() {
     ['🖨️', 'Papír a tužka', 'Slepá mapa nebo pracovní list na lednici funguje dlouho. Doplňujte s dítětem jednu oblast týdně.'],
   ];
   const karta = ([i, n, t]) => h('article', { class: 'deti-karta' }, h('h3', {}, `${i} ${n}`), h('p', {}, t));
-  okno('navod-rodice', '👪 Jak glóbus používat – pro rodiče', 'Krátký průvodce – co umí a jak ho nastavit na iPadu.',
+  okno('navod-rodice', '👪 Jak glóbus používat – pro rodiče', 'Krátký průvodce – co umí a jak ho nastavit na počítači, tabletu i telefonu.',
     ...body.map(karta),
     h('h3', { class: 'navod-tipy-nadpis' }, '💡 Jak se učit zeměpis s dítětem'),
     ...tipy.map((t) => h('article', { class: 'deti-karta navod-tip' }, h('h3', {}, `${t[0]} ${t[1]}`), h('p', {}, t[2]))));

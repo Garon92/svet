@@ -1,13 +1,13 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=282c49d1';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=282c49d1';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=282c49d1';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=282c49d1';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=282c49d1';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=282c49d1';
-import { VEKY, nastavVek, vek } from './vek.js?v=282c49d1';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=282c49d1';
-import { OBJEVUJ } from './objevuj.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, vybranyHlas } from './hlas.js?v=2b624eb0';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=2b624eb0';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=2b624eb0';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=2b624eb0';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=2b624eb0';
+import { VEKY, nastavVek, vek } from './vek.js?v=2b624eb0';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=2b624eb0';
+import { OBJEVUJ } from './objevuj.js?v=2b624eb0';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -47,7 +47,7 @@ const PRISTUPNOST_INFO = {
   nazev: '♿ Přístupnost', polozky: [
     ['🔠', 'Velké písmo i na mapě', 'V Nastavení je posuvník Velikost písma (i rychlé A / A+ / A++) – zvětší text v kartách i názvy na mapě. Předvolba „Zrak“ zapne velké písmo, kontrast a velká tlačítka naráz.', null],
     ['🗣️', 'Čtení nahlas a po slabikách', 'Každý text jde přečíst (🔊), režim „Čti mi nahlas“ čte karty a otázky sám. Pro začínající čtenáře je text po slabikách, pro dyslektiky jiné písmo a větší mezery.', null],
-    ['◐', 'Kontrast a barvy', 'Vysoký kontrast (zapne se i podle iPadu), světlé panely, výrazné panely bez průhlednosti a barvy pro barvoslepé na mapě světadílů.', null],
+    ['◐', 'Kontrast a barvy', 'Vysoký kontrast (zapne se i podle nastavení zařízení), světlé panely, výrazné panely bez průhlednosti a barvy pro barvoslepé na mapě světadílů.', null],
     ['⌨️', 'Klávesnice a čtečka', 'Glóbus jde ovládat klávesnicí (Tab, Enter, Esc, šipky, 1–4 v kvízu; O Objevuj, K kvíz, V Na glóbu, Z zvířata, R rostliny, / hledání, ? nápověda) a po zavření okna se fokus vrátí na tlačítko. Tlačítka mají popisky pro čtečku obrazovky.', null],
     ['🤫', 'Klid a pohyb', 'Klidný režim vypne zvuky, vibrace a konfety; „Bez animací“ zastaví otáčení a přelety. Glóbus respektuje i omezený pohyb nastavený v zařízení.', null],
     ['🎤', 'Hlas místo psaní', 'Na 🎤 jde říct „Ukaž Francii“, „Ukaž zvířata“, „Kvíz vlajky“, „Kvíz historie“, „Přečti to“ nebo „Zpět“. Řeč převádí na text prohlížeč, glóbus nic neukládá.', null],
@@ -75,7 +75,7 @@ const NOVE = [
   ['🔺', 'Trojmezí a Koruna Země', 'Karta státu ukáže trojmezí – místa, kde se potkávají hranice tří států (Česko jich má čtyři). Klepnutím na ně glóbus přiletí. V kartě nejvyšší hory světadílu (Koruna Země) jdou štítkem přeskakovat na další nejvyšší hory.', null],
   ['📻', 'Rádia: elektro a techno zvlášť, Teď hraje častěji', 'Styl rádia má nově 🎛️ Elektro, techno a house (zvlášť od 💃 Tance a disca), ⛪ Duchovní hudbu a 🎬 Filmovou a herní hudbu. Když styl vybereš, karta rádia ukáže nejbližší rádia toho stylu – klepnutím hrají. Teď hraje ukáže i písničku, kterou katalog nezná (s hledáním ve Spotify a na YouTube), a když rádio názvy písní neposílá, přehrávač to řekne.', 'radia'],
   ['🖍️', 'Vlajky k vybarvení podle kontinentů', 'V Listech k tisku jsou černobílé vlajky všech států Evropy, Asie, Afriky, Ameriky i Oceánie – šest na stránku A4. Barvy nikde nejsou napsané, dítě si je musí pamatovat (nebo najít na glóbu); barevný klíč pro rodiče je na poslední stránce. I omalovánka vlajek na papír má barvy jen vzhůru nohama dole.', 'listyKTisku'],
-  ['💬', 'Pro rodiče a učitele', 'Dítě může na vzkaz od rodičů odpovědět hlasem a při nahrávání je vidět, že mikrofon slyší. Tabulka třídy jde filtrovat podle úkolu, řadit podle jména a tisknout na šířku, na telefonu jsou z řádků karty. Hotové sady otázek Zvířata světa a Krátká historie států do souboru, náhled souboru před načtením, kopírování otázky a test z vlastních otázek k tisku i s fotkami. Záloha obsahuje i fotky otázek a nahrávky, nové cíle týdne „Objev 5 zvířat“ a „Historie 10 států“ a v přehledu je vidět, co dítě nově objevilo. Bingo ukáže náhled karty a QR kód na dvou iPadech se zvětší klepnutím.', 'pas'],
+  ['💬', 'Pro rodiče a učitele', 'Dítě může na vzkaz od rodičů odpovědět hlasem a při nahrávání je vidět, že mikrofon slyší. Tabulka třídy jde filtrovat podle úkolu, řadit podle jména a tisknout na šířku, na telefonu jsou z řádků karty. Hotové sady otázek Zvířata světa a Krátká historie států do souboru, náhled souboru před načtením, kopírování otázky a test z vlastních otázek k tisku i s fotkami. Záloha obsahuje i fotky otázek a nahrávky, nové cíle týdne „Objev 5 zvířat“ a „Historie 10 států“ a v přehledu je vidět, co dítě nově objevilo. Bingo ukáže náhled karty a QR kód u hry na dvou zařízeních se zvětší klepnutím.', 'pas'],
   ['👨‍👩‍👧', 'Rodinná výprava: jména a hlasování hlasem', 'V rodinné výpravě napište, kdo hlasuje – hlasuje se popořadě a u zastávky je vidět, kdo pro ni byl. Hlasovat jde i hlasem („první“, „druhá“) a zastávky mají obrázky, takže si vybere i malé dítě.', 'vypravy'],
   ['🗣️', 'Hlas, klávesy a pas jako knížka', 'Řekni „Ukaž zvířata“, „Ukaž okresy“ nebo „Kvíz historie“ – glóbus zapne vrstvu nebo spustí kvíz. Klávesy Z a R zapnou zvířata a rostliny. Karta zvířete přečte jedním 🔊 i velikost a co zvíře jí, krátká historie státu má vlastní 🔊 a stejná oznámení se nepřečtou dvakrát. Pas se listuje i klávesami Page Up a Page Down, v Objevuj je sekce 🆕 Nové a nápověda najde i hry a kvízy z Objevuj.', 'pas'],
   ['🖨️', 'Listy k tisku: zvířata, příroda a Česko', 'Nové okno Listy k tisku: pracovní listy Kde žijí zvířata? a Co jí zvíře?, kartičky zvířat k vystřižení, plakát zvířat podle prostředí, tvoje sbírka zvířat, kdy kvetou vzácné rostliny, gejzíry, slepá mapa okresů se starými SPZ, kartičky SPZ, trojmezí Česka, odkud jsou sporty a hry, státy bez moře a na ostrově a orloje s ciferníky k dokreslení. Úkoly mají klíč pro rodiče.', 'listyKTisku'],
@@ -122,7 +122,7 @@ const NOVE = [
   ['🎯', 'Kvízy z vrstev', 'Přes 25 nových rychlých kvízů: kde zvíře žije a co jí, které je větší, kdy vznikl stát, kde roste vzácná rostlina, které hodiny to jsou nebo které tři státy se potkávají v trojmezí.', 'rychly_trojmezi'],
   ['👨‍👩‍👧', 'Rodinná výprava', 'Ve Výpravách zaškrtni Rodinná výprava – po každé zastávce si celá rodina odhlasuje, kam poletíte dál.', 'vypravy'],
   ['📖', 'Pas jako knížka', 'Razítka v cestovatelském pasu jsou teď po světadílech na stránkách – listuje se tažením prstem do stran.', 'pas'],
-  ['📷', 'Hra na dvou iPadech přes QR kód', 'Druhý tablet se do hry připojí i tak, že fotoaparátem naskenuje QR kód z prvního – bez psaní kódu.', 'dvaIpady'],
+  ['📷', 'Hra na dvou zařízeních přes QR kód', 'Druhé zařízení se do hry připojí i tak, že fotoaparátem naskenuje QR kód z prvního – bez psaní kódu.', 'dvaIpady'],
   ['🎯', 'Bingo pro celou třídu', 'Bingo vlajek jde vytisknout až pro 30 dětí – i s hlavními městy místo vlajek nebo jen s Evropou.', 'bingo'],
   ['📷', 'Vlastní otázky s fotkou', 'Rodiče teď můžou k vlastní otázce přidat fotku – třeba „Kde jsme byli na téhle fotce?“. Fotka zůstane jen v tomhle zařízení.', 'rodice'],
   ['🎨', 'Kde zvířata žijí', 'Na mapě Zvířata světa má každé zvíře kroužek v barvě svého prostředí – žlutá savana, zelený prales, modré moře, světle modré polární kraje… Barvy vysvětlí legenda.', 'zvirata'],
@@ -145,7 +145,7 @@ const NOVE = [
   ['🛡️', 'Čechy, Morava a Slezsko', 'Nová vrstva: tři historické země Česka v barvách svých znaků. Klepni na zemi a dozvíš se, jaký má znak a která města k ní patří.', 'zeme'],
   ['🚗', 'Okresy a staré SPZ', 'Nová vrstva: všech 77 okresů Česka. Pod názvem je kód ze starých značek aut – třeba BN pro Benešov. Klepni na okres a uvidíš i dnešní písmeno kraje.', 'okresy'],
   ['💾', 'Víc rozehraných Soubojů', 'Souboj o mapu si pamatuje až tři rozehrané hry najednou – nová hra už tu starou nesmaže. Každou jde dohrát nebo smazat zvlášť.', 'souboj'],
-  ['😂', 'Smajlíci na dvou iPadech', 'V Souboji o mapu na dvou iPadech si můžete během hry poslat smajlíka – 👍 😂 😮 🎉 😅 🙈 vyletí soupeři na obrazovce.', 'dvaIpady'],
+  ['😂', 'Smajlíci na dvou zařízeních', 'V Souboji na dvou zařízeních si můžete během hry poslat smajlíka – 👍 😂 😮 🎉 😅 🙈 vyletí soupeři na obrazovce.', 'dvaIpady'],
   ['🏘️', 'Kde v Česku bydlí lidé', 'Ve vrstvě Města Česka jsou teď i tečky všech menších obcí – v nížinách a kolem měst jsou husté, v horách a lesích skoro žádné.', 'mestaKruhy'],
   ['🚆', 'Železnice Česka', 'Nová vrstva: hlavní železniční tratě a 35 velkých nádraží. Klepni na nádraží a přečti si o něm – třeba o pražském hlavním nádraží.', 'zeleznice'],
   ['🌃', 'Světla měst v noci', 'Ve vrstvě Den a noc se na noční straně Země rozsvítí velká města – čím víc lidí, tím větší světlo. Zkus stroj času a uvidíš, jak se tma posouvá.', 'noc'],
@@ -174,7 +174,7 @@ const NOVE = [
   ['🌋', 'Kdy sopka soptila', 'Karty sopek ukazují, kdy naposledy soptily: Vesuv v roce 1944, Hekla v roce 2000 – a Etna nebo Stromboli soptí skoro pořád.', 'sopky'],
   ['🏰', 'Víc hradů v kvízu', 'Kvíz Hrady a zámky podle fotky se řídí věkem: nejmenší poznávají 40 nejznámějších, starší děti od 11 let až 150 hradů a zámků.', 'kviz'],
   ['🚢', 'Doplul bys tam lodí?', 'Nový rychlý kvíz: dá se z Prahy doplout do moře? Kudy vede nejkratší cesta do Indie? Moře, řeky, průplavy a průlivy s vysvětlením.', 'rychly_lodniCesta'],
-  ['🗣️', 'Poslechni si příbuzné jazyky', 'Ve vrstvě Jazykové rodiny jsou tlačítka 🔊 – tablet řekne „dobrý den“ česky, slovensky, polsky, rusky… a uslyšíš, jak jsou si příbuzné jazyky podobné.', 'jazykoveRodiny'],
+  ['🗣️', 'Poslechni si příbuzné jazyky', 'Ve vrstvě Jazykové rodiny jsou tlačítka 🔊 – zařízení řekne „dobrý den“ česky, slovensky, polsky, rusky… a uslyšíš, jak jsou si příbuzné jazyky podobné.', 'jazykoveRodiny'],
   ['🌍', 'Pevniny v pohybu', 'V Pravěké Zemi je tlačítko Přehrát pohyb pevnin – glóbus sám projde od Pangey po dnešek a značka Česka putuje s pevninami od rovníku až na 50. rovnoběžku.', 'pravek'],
   ['🏷️', 'Nálepky za hvězdy', 'V pasu je sbírka nálepek: za hvězdy z kvízů se odemyká tučňák, klokan, Eiffelova věž, panda… každá se zajímavostí. Kolik jich nasbíráš?', 'pas'],
   ['🇬🇧', 'Kvíz česky i anglicky', 'V nastavení kvízu se státy zvol Jazyk → Česky i anglicky: u každého státu uvidíš i anglický název (Německo – Germany). Angličtina se učí sama.', 'kviz'],
@@ -204,12 +204,12 @@ const NOVE = [
   ['🏭', 'Co se vyrábí v Česku', 'Nová vrstva: auta Škoda a Tatra, žluté tužky z Budějovic, klavíry Petrof, traktory Zetor, boty ze Zlína, klobouky, varhany i LEGO z Kladna.', 'vyroba'],
   ['⚙️', 'Technické památky Česka', 'Nová vrstva: doly v Ostravě, Ještěd, Žižkovský vysílač, lanovky, Temelín, ruční papírna i Schwarzenberský plavební kanál.', 'technika'],
   ['👆', 'Souboj: náhled před útokem', 'V Dalších možnostech Souboje jde zapnout, aby se po klepnutí na území nejdřív ukázalo, komu patří a co získáš – a útok až po potvrzení.', 'souboj'],
-  ['👨‍👩‍👧', 'Společný cíl rodiny', 'V okně Kvíz týdne je společný cíl: 50 správných odpovědí za týden na každé dítě – sčítají se všechny profily na tabletu.', 'kvizTydne'],
+  ['👨‍👩‍👧', 'Společný cíl rodiny', 'V okně Kvíz týdne je společný cíl: 50 správných odpovědí za týden na každé dítě – sčítají se všechny profily v zařízení.', 'kvizTydne'],
   ['👶', 'Rychlé kvízy podle věku', 'Když je v nastavení věk 5–7 let, mají rychlé kvízy jen tři možnosti – a v režimu pro předškoláky dvě.', 'nahodnyKviz'],
   ['🧸', 'Objevuj pro předškoláky', 'V režimu pro předškoláky ukáže Objevuj jen dlaždice pro nejmenší – zvířata, zvuky, omalovánky a hry. Tlačítkem dole se ukáže všechno.', 'objevuj'],
   ['🌍', 'Kvíz: odkud je to?', 'Kimono, jurta, tango, piňata – nový rychlý kvíz z oken Tance světa, Tradiční oblečení, Jak se bydlí a Narozeniny ve světě.', 'rychly_zvykySveta'],
   ['🌐', 'Glóbus k vystřižení', 'Vytiskni 12 dílků mapy světa na A4, vystřihni pás a nalep ho na míček – vlastní glóbus o průměru asi 8,5 cm.', 'tiskGlobusu'],
-  ['🔢', 'Počítání do deseti', 'Jedna, dva, tři ve 12 jazycích – anglicky, německy, polsky, japonsky, čínsky i svahilsky. S výslovností a hlasem tabletu.', 'cislaSveta'],
+  ['🔢', 'Počítání do deseti', 'Jedna, dva, tři ve 12 jazycích – anglicky, německy, polsky, japonsky, čínsky i svahilsky. S výslovností a hlasem zařízení.', 'cislaSveta'],
   ['🏠', 'Jak se bydlí ve světě', 'Jurta v Mongolsku, iglú, domy na kůlech, hausbóty v Amsterdamu i česká roubenka – nové okno v Objevuj.', 'bydleniSveta'],
   ['💃', 'Tance a oblečení světa', 'Dvě nová okna: Tance světa (polka, tango, haka, flamenco…) a Tradiční oblečení (kimono, sárí, kilt, kroj…) – s přeletem na stát.', 'tanceSveta'],
   ['🌃', 'Česko v noci', 'Světla měst z družice: jak svítí Česko v noci a kde na světě žije nejvíc lidí – v Objevuj.', 'ceskoVNoci'],
@@ -246,7 +246,7 @@ const NOVE = [
   ['🏅', 'Diplom za 30 dní', 'V Pro rodiče jde vytisknout diplom za posledních 30 dní: kolik dní dítě objevovalo, minuty, otázky, úspěšnost, nové státy a lekce.', 'rodice'],
   ['✏️', 'Jméno a datum na pracovním listu', 'Pracovní listy k lekcím a výpravám mají vyplněné jméno z profilu dítěte (jen v tomhle zařízení) a dnešní datum.', 'skola'],
   ['🏛️', 'Mapy minulosti: jak se dřív jmenovala města', 'V Mapách minulosti jsou města se jménem z té doby: Vindobona (Vídeň), Cařihrad (Istanbul), Prešpurk (Bratislava), Nový Amsterdam (New York) nebo Gottwaldov (Zlín).', 'dejiny'],
-  ['🔳', 'QR kód na pracovních listech', 'Pracovní list k lekci i k výpravě má v rohu QR kód – naskenuj ho tabletem a lekce nebo výprava se rovnou otevře.', 'skola'],
+  ['🔳', 'QR kód na pracovních listech', 'Pracovní list k lekci i k výpravě má v rohu QR kód – naskenuj ho telefonem nebo tabletem a lekce nebo výprava se rovnou otevře.', 'skola'],
   ['🚀', 'Jak velké jsou rakety', 'Ve vesmíru je porovnání raket: Starship, Saturn V, SLS, Falcon 9, raketoplán, Sojuz a Gagarinův Vostok – a pro srovnání Petřínská rozhledna a Socha Svobody.', 'raketyVelikost'],
   ['🪐', 'Kvíz: poznáš planetu?', 'Rezavý Mars, pruhovaný Jupiter, ledový Uran – poznáš planetu, Měsíc nebo Slunce jen podle povrchu?', 'rychly_povrchy'],
   ['📖', 'Báje o souhvězdích', 'Ve vesmíru je osm řeckých příběhů ke hvězdám: Velká medvědice, Orion a Štír, Andromeda a Perseus, Lyra, Labuť, Blíženci, Lev a Plejády – i s tím, kdy je u nás uvidíš.', 'souhvezdiBaje'],
@@ -266,7 +266,7 @@ const NOVE = [
   ['⛪', 'Sagrada Família je nejvyšší kostel', 'Ve vrstvě Slavné stavby: barcelonská Sagrada Família má od roku 2026 dostavěnou hlavní věž (172,5 m) – je to nejvyšší kostel na světě.', 'slavneStavby'],
   ['✈️', 'Cesta snů', 'V kartě státu je tlačítko „✈️ Do cesty snů“. Poskládej si cestu přes víc států – glóbus ji nakreslí a spočítá kilometry i dobu letu.', 'cestaSnu'],
   ['🦖', 'Dinosauří expedice', 'Nová hra jako Hledačka: najdi na glóbu, kde našli tyranosaura, velociraptora, spinosaura i jediného dinosaura z Česka.', 'dinoExpedice'],
-  ['📸', 'Ostřejší fotky', 'Fotky ve výpravách a v kartách se na iPadu načítají ve větší velikosti – jsou ostré i na jemném displeji.', null],
+  ['📸', 'Ostřejší fotky', 'Fotky ve výpravách a v kartách se načítají ve větší velikosti – jsou ostré i na jemném displeji.', null],
   ['🦖', 'Pravěk s názvy období', 'V Pravěké Zemi je u každé doby i název období – konec prvohor, jura, křída…', 'pravek'],
   ['📜', 'Mapy minulosti: napiš rok', 'V Mapách minulosti jde napsat rok, třeba 1620 – glóbus ukáže nejbližší starší mapu, kterou máme.', 'dejiny'],
   ['☀️', 'Stroj času po hodinách', 'Ve Stroji času (den a noc) jsou tlačítka o hodinu a o den dřív nebo později – jde to přesněji než posuvníkem.', 'noc'],
@@ -346,7 +346,7 @@ const NOVE = [
   ['🌊', 'Řeky Česka k popisu', 'Nový pracovní list: slepá mapa Česka s dvanácti očíslovanými řekami – Labe, Vltava, Morava… Napiš jejich jména, nápověda je pod mapou.', 'tiskRek'],
   ['📤', 'Výsledek kvízu jako obrázek', 'Na konci rychlého kvízu je 📤 Poslat výsledek jako obrázek – s hvězdami a body, bez jména. Třeba pro babičku.', 'rychly_sport'],
   ['🥾', 'Zeměpisná procházka', 'Nový list na tisk s deseti úkoly na vycházku: najdi sever podle Slunce, změř krokem 100 metrů, zjisti, kudy teče voda, a nakresli mapku cesty.', 'tiskProchazky'],
-  ['📅', 'Svátky do kalendáře', 'V Kalendáři svátků je tlačítko 📅 Přidat svátky do kalendáře – svátky ze světa na celý rok se přidají do kalendáře v iPadu nebo telefonu.', 'kalendar'],
+  ['📅', 'Svátky do kalendáře', 'V Kalendáři svátků je tlačítko 📅 Přidat svátky do kalendáře – svátky ze světa na celý rok se přidají do kalendáře v počítači nebo telefonu.', 'kalendar'],
   ['📸', 'Obrázek mých států', 'V pasu je tlačítko 📸 Obrázek mých států – uloží mapu světa, kde jsou zeleně všechny státy z pasu. Můžeš ji poslat babičce nebo vytisknout.', 'pas'],
   ['✂️', 'Domino vlajek', 'Nová dlaždice Domino vlajek k vystřižení: vytiskni 14 kostek a přikládej ke jménu státu jeho vlajku, až vznikne kruh.', 'tiskDomina'],
   ['✂️', 'Kartičky k vystřižení', 'V kartičkách na opakování je tlačítko 🖨️ Kartičky k vystřižení – vytiskne 12 kartiček (otázka a odpověď), které se přeloží napůl. Hlavně ty, které ještě neumíš.', 'karticky'],
@@ -446,7 +446,7 @@ const NOVE = [
   ['🗺️', 'Cesta po krajích a nové lekce', 'Nová výprava Cesta po krajích Česka projde všech 14 krajů – od Prahy přes lázně a rybníky až po Ostravu. Ve Škole jsou dvě nové lekce: Chráněná území Česka (národní parky a CHKO) a Praha – hlavní město.', 'vypravaKraje'],
   ['🔤', 'Osmisměrka s tématy', 'Osmisměrka má témata – státy Evropy, Afriky, Asie a Ameriky, hlavní města, řeky, hory a města Česka – a tři velikosti (8×8 pro nejmenší, 10×10 a 12×12). Hádanka dne ukáže i hádanky z minulých dní.', 'osmismerka'],
   ['🏞️', 'Kraje Česka zblízka', 'Karta kraje ukáže nejvyšší horu kraje (Sněžka, Praděd, Plechý…) a co v kraji najdeš: pohoří, řeky, přehrady a rybníky, národní parky a CHKO – klepni a glóbus tam doletí. V Rychlých kvízech jsou čtyři nové: Kraj podle tvaru, Ve kterém kraji to je?, Hory Česka a Která řeka teče městem?', 'rychly_krajKde'],
-  ['🗣️', 'Hezčí hlas a čtení podle iPadu', 'Glóbus sám vybere nejkvalitnější český hlas (✨ u vylepšených hlasů v Nastavení). Předškolákům čte pomaleji. Když zařízení česky číst neumí, Nastavení poradí, kde hlas přidat. Zvýšený kontrast a omezená průhlednost z nastavení iPadu platí i tady a s omezeným pohybem planety ve vesmíru stojí, dokud je nepustíš.', 'napoveda'],
+  ['🗣️', 'Hezčí hlas a čtení podle zařízení', 'Glóbus sám vybere nejkvalitnější český hlas (✨ u vylepšených hlasů v Nastavení). Předškolákům čte pomaleji. Když zařízení česky číst neumí, Nastavení poradí, kde hlas přidat. Zvýšený kontrast a omezená průhlednost z nastavení zařízení platí i tady a s omezeným pohybem planety ve vesmíru stojí, dokud je nepustíš.', 'napoveda'],
   ['🖍️', 'Omalovánka vlajek i na papír', 'Omalovánka vlajek má 7 nových vlajek (Arménie, Čad, Peru…) a tlačítko „🖨️ Vytisknout k vybarvení“ – na A4 je šest prázdných vlajek s názvem státu a barvami.', 'omalovanka'],
   ['🤠', 'Noví cestovatelé za razítka', 'V Objevuj → Můj cestovatel na glóbu se za objevené státy odemykají noví cestovatelé: kovboj za 10 států, kouzelník za 25, superhrdina za 50, pilot za 75, drak za 100 a král cestovatelů za 150.', 'avatar'],
   ['🔠', 'Rychlá velikost písma a čtení času', 'V Nastavení jsou u posuvníku tři tlačítka A, A+ a A++ – písmo se zvětší jedním klepnutím. Předčítání teď čte čas jako „15 hodin 30 minut“.', 'napoveda'],
@@ -518,19 +518,19 @@ const NOVE = [
   ['🏫', 'Škola od 1. třídy a pracovní listy', 'Nové lekce pro 1.–3. třídu (Náš domov, Světové strany, Roční období, Voda), výběr třídy a pracovní list k tisku po každé lekci. Přibylo 5 výprav: safari, Amazonie, Antarktida, Hedvábná stezka a Japonsko.', 'skola'],
   ['🔢', 'Počítání, „děkuji“ a zmrzlina', 'Karta státu umí počítat do deseti a říct „děkuji“ v jejich jazyce (i nahlas) a ukáže, kolik tam stojí kopeček zmrzliny. Na výlety po Česku jsou jeskyně a rozhledny.', 'vylety'],
   ['⚡', 'Nové hry: Rychlé prsty, Hledačka, rádia a raketa', 'Kolik států najdeš za minutu, hledání na glóbu bez názvů („teplo – zima“), hádání států podle živého rádia, hra na cestovatele s rozpočtem a přistání s raketou na Měsíci, Marsu i Zemi.', 'rychlePrsty'],
-  ['🆚', 'Dva hráči: na jednom tabletu i na dvou iPadech', 'Souboj dvou hráčů na rozdělené obrazovce a Souboj o mapu na dvou iPadech spojených kódem. Rodinný kvíz má týdenní turnaj se žebříčkem.', 'duel'],
+  ['🆚', 'Dva hráči: na jedné obrazovce i na dvou zařízeních', 'Souboj dvou hráčů na rozdělené obrazovce a Souboj na dvou zařízeních spojených kódem. Rodinný kvíz má týdenní turnaj se žebříčkem.', 'duel'],
   ['🦁', 'Nové kvízy a odpovídání hlasem', 'Kde žije zvíře? (s fotkami), obrysy řek, ostrovů a hor. V režimu Poznej jde odpovědět hlasem (🎤) a chyby se v Procvič chyby vracejí, dokud se je nenaučíš.', 'kvizZvirata'],
   ['🎴', 'Pexeso a kvarteto s planetami a dinosaury', 'Nové sady: planety, dinosauři a hrady (s fotkou). V Nastavení jde vybrat věk – mladší děti dostanou lehčí otázky. V pasu jsou nálepky za vesmír, galaxie a dalekohled.', 'hry'],
   ['🌬️', 'Vítr, radar a letadla', 'Ve Vrstvách je živý vítr nad celou Zemí, srážkový radar (kde právě prší) a ukázka letového provozu na nejrušnějších trasách.', 'vitr'],
   ['🐾', 'Stěhování zvířat a Pusť kapku', 'Velryby, čápi, rybáci a pakoně putují po glóbu – klepni na zvíře a leť s ním. Kapka vody ukáže, kudy teče Vltava, Dunaj nebo Nil až do moře.', 'migrace'],
   ['⏳', 'Časová osa, Dřív a dnes, slavné sopky', 'Jedna osa od vzniku Země po dnešek, satelitní snímky z roku 2000 a dnes (Aralské jezero, prales) a slavné výbuchy sopek a zemětřesení.', 'casovaOsa'],
-  ['🏙️', 'Města ve 3D, kompas a kreslení', 'Budovy Prahy, Paříže nebo New Yorku ve skutečné výšce, glóbus natočený podle tabletu a kreslení prstem po glóbu.', 'mesta3d'],
+  ['🏙️', 'Města ve 3D, kompas a kreslení', 'Budovy Prahy, Paříže nebo New Yorku ve skutečné výšce, glóbus natočený podle telefonu nebo tabletu a kreslení prstem po glóbu.', 'mesta3d'],
   ['🧳', 'Kde jsme byli', 'V deníku jde označit domov, rodinu a oblíbená místa. Vrstva „Kde jsme byli“ obarví státy, kde jste byli. Měření ukáže i cestu na kole.', 'navstivene'],
   ['🌙', 'Dnes večer na obloze', 'Které planety uvidíš a kde, Měsíc a jeho fáze na celý měsíc, kdy přeletí vesmírná stanice ISS a nejbližší zatmění – spočítané pro místo, kde jsi.', 'vecer'],
   ['🪐', 'Měsíce, Pluto a kometa', 'U Jupiteru jsou vidět jeho měsíce, u Saturnu Titan. Přibyly Pluto, Ceres, pás planetek, Halleyova kometa (přeskoč do roku 2061!) a sondy Voyager. Saturn má prstence i na glóbu.', 'vesmir'],
   ['💡', 'Cesta světlem a vesmírné nástroje', 'Cesta světlem od Země až ke vzdáleným galaxiím, porovnání velikostí, jak dlouho bychom kam letěli, lidé ve vesmíru a vesmírný kvíz.', 'cestaSvetlem'],
   ['🏹', 'Pověsti souhvězdí', 'V dalekohledu mají souhvězdí postavičky – klepni na název a přečti si pověst.', 'obloha'],
-  ['🔋', 'Úsporný režim a rychlejší start', 'Glóbus startuje rychleji (velké hry a vesmír se načtou, až je potřeba). Na starším tabletu zapni v Nastavení úsporný režim – poběží plynuleji.', null],
+  ['🔋', 'Úsporný režim a rychlejší start', 'Glóbus startuje rychleji (velké hry a vesmír se načtou, až je potřeba). Na starším zařízení zapni v Nastavení úsporný režim – poběží plynuleji.', null],
   ['📥', 'Uložit do zařízení po částech', 'V 🛂 Moje → Nastavení a pomoc → Bez internetu je vidět, kolik co zabere, jde vybrat, co uložit, a rozbalit, co bez internetu funguje.', 'offline'],
   ['➕', 'Vesmír i bez gest', 'Kdo ještě neumí přibližovat dvěma prsty, má ve vesmíru i v dalekohledu vpravo tlačítka ＋ a −. Dvojité klepnutí na planetu přiblíží a zblízka je planeta ostřejší.', 'vesmir'],
   ['🌌', 'Cesta vesmírem až ke galaxiím', 'Oddaluj dál než Sluneční soustava: Slunce se zmenší do hvězdy a kolem se objeví nejbližší hvězdy, pak hvězdy noční oblohy, celá Mléčná dráha a další galaxie – ve skutečných vzdálenostech. Řada ikon v panelu ukazuje, kde právě jsi, a klepnutím tam přeletíš.', 'hvezdy'],
@@ -586,7 +586,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=282c49d1').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=2b624eb0').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -648,7 +648,7 @@ function nastaveni(api) {
     prepinac('❄️ Sezónní výzdoba (v zimě při spuštění chvilku sněží)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
       (zap) => { try { localStorage.setItem('globus-sezona', zap ? '1' : '0'); } catch { /* soukromé okno */ } }),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=282c49d1').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=2b624eb0').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -670,10 +670,10 @@ function nastaveni(api) {
       }, popis))),
     ...Object.entries(PRISTUPNOST).map(([k, popis]) => prepinac(popis, pristupnostZapnuta(k), (zap) => nastavPristupnost(k, zap))),
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
-    prepinac('🔋 Úsporný režim – pro starší tablety: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
+    prepinac('🔋 Úsporný režim – pro starší zařízení: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=282c49d1').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=282c49d1').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=2b624eb0').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=2b624eb0').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy · ', h('kbd', {}, 'Z'), ' zvířata · ', h('kbd', {}, 'R'), ' rostliny'));
 }

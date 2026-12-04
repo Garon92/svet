@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=282c49d1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2b624eb0';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -330,7 +330,6 @@ export function otevriSlovnicek(api, hledat = '') {
   let d = document.getElementById('slovnicek');
   if (!d) {
     d = h('dialog', { id: 'slovnicek', class: 'dialog dialog-nastroj', 'aria-labelledby': 'slovnicek-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const pole = h('input', { type: 'search', class: 'slovnicek-hledat', placeholder: 'Hledat pojem…', 'aria-label': 'Hledat pojem', value: hledat });
@@ -355,7 +354,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=282c49d1').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=2b624eb0').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

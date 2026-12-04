@@ -1,8 +1,8 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=282c49d1';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { h, listovaniPrstem } from './dom.js?v=2b624eb0';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -1265,7 +1265,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color
 .zastavka{margin:0 0 10px}.zastavka strong{display:block}ol{padding-left:22px}li{margin-bottom:14px}.moznosti span{display:inline-block;margin-right:18px}
 .kresli{border:1.5px dashed #999;height:180px;border-radius:10px;margin-top:8px}.jmeno{margin:16px 0;border-bottom:1px solid #999;width:75%;padding-bottom:4px;display:flex;justify-content:space-between;gap:12px}
 .qr{float:right;width:30mm;margin:0 0 3mm 5mm;text-align:center;font-size:10px;line-height:1.25;color:#555}.qr svg{display:block;width:30mm;height:30mm}
-</style></head><body>${qr ? `<div class="qr">${qr}<span>Naskenuj tabletem – lekce se otevře v Glóbu</span></div>` : ''}<h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
+</style></head><body>${qr ? `<div class="qr">${qr}<span>Naskenuj telefonem nebo tabletem – lekce se otevře v Glóbu</span></div>` : ''}<h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
 <p class="jmeno"><span>Jméno: ${esc(jmeno)}</span><span>Datum: ${esc(datum)}</span></p><h2>Co už vím</h2>${l.zastavky.map((z) => `<div class="zastavka"><strong>${esc(z.nadpis)}</strong>${esc(z.text)}</div>`).join('')}
 <h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
 }
@@ -1308,7 +1308,7 @@ td.min{width:16mm;font-weight:700;text-align:center;background:#f3f3f3}ul{margin
 ${krok(5, 'Úvod', `<p>Ukažte na glóbu místo z první zastávky (${esc(l.zastavky[0]?.nadpis || '')}) a zeptejte se dětí, co o něm vědí.</p>`)}
 ${krok(15, 'Lekce v Glóbu', `<p>Hraj → Škola → ${esc(l.nazev)}. Na každé zastávce nechte děti nejdřív hádat, pak přečtěte text (🔊).</p><ul>${l.zastavky.map((z) => `<li>${esc(z.nadpis)}</li>`).join('')}</ul>`)}
 ${krok(10, 'Otázky', `<p>Otázky z lekce – nahlas, ve dvojicích, nebo v Otázce na tabuli se soutěží týmů:</p><ul>${l.otazky.map(([q]) => `<li>${esc(q)}</li>`).join('')}</ul>`)}
-${krok(10, 'Pracovní list', '<p>Vytiskněte pracovní list z lekce (tlačítko 🖨️ Pracovní list). Má QR kód, kterým se lekce otevře na tabletu.</p>')}
+${krok(10, 'Pracovní list', '<p>Vytiskněte pracovní list z lekce (tlačítko 🖨️ Pracovní list). Má QR kód, kterým se lekce otevře na telefonu nebo tabletu.</p>')}
 ${krok(5, 'Závěr', `<p>Každý řekne jednu věc, kterou se dnes dozvěděl. Doma si mohou lekci projít znovu: <br><small>${esc(odkaz)}</small></p>`)}
 </table>
 <p class="pata">Glóbus – atlas světa česky · scénář je návrh – upravte ho podle třídy</p></body></html>`;
@@ -1329,9 +1329,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=282c49d1').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=2b624eb0').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=282c49d1').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=2b624eb0').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1453,7 +1453,7 @@ export class Skola {
   // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
   tematickyPlan() {
     this.uklid();
-    const tisk = (g) => import('./tisk-kraje.js?v=282c49d1').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    const tisk = (g) => import('./tisk-kraje.js?v=2b624eb0').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, '🗓️ Tematický plán k tisku'),
@@ -1645,9 +1645,9 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=282c49d1').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=2b624eb0').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=282c49d1'), import('./rodice-zaklad.js?v=282c49d1')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=2b624eb0'), import('./rodice-zaklad.js?v=2b624eb0')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

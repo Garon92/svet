@@ -1,15 +1,14 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=282c49d1';
-import { mluv } from './hlas.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { mluv } from './hlas.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
   if (!d) {
     d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),

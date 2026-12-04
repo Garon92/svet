@@ -1,7 +1,7 @@
 // Slavné výbuchy sopek a zemětřesení v historii (vrstva s kartami) a Časová osa Země: jedna osa od vzniku Země
 // přes dinosaury a mapy minulosti až po dnešek – klepnutím se glóbus přepne do té doby.
-import { h } from './dom.js?v=282c49d1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2b624eb0';
 
 export const UDALOSTI = [
   { id: 'vesuv', n: 'Vesuv', rok: 79, druh: 'sopka', bod: [14.426, 40.821], text: 'Výbuch zasypal římská města Pompeje a Herculaneum popelem. Archeologové je vykopávají dodnes – jsou tam ulice, domy, nápisy na zdech i chleba v pecích.' },
@@ -41,7 +41,6 @@ export function otevriCasovouOsu(api) {
         h('div', {}, h('h2', { id: 'casova-osa-nadpis' }, '⏳ Časová osa Země'), h('p', {}, 'Od dinosaurů po dnešek – klepni na dobu a glóbus se přepne.')),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
       h('div', { class: 'nastroj-obsah' }));
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const obsah = d.querySelector('.nastroj-obsah');

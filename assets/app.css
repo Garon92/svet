@@ -91,13 +91,6 @@ a { color: var(--akcent); }
 /* ------------------------------------------------------------------ vrstvy */
 /* Vrstvy jsou od dávky 549 stránkou Listu (Na glóbu) – žádný vlastní plovoucí panel. */
 .vrstvy { padding: 0; }
-/* Nadpis s křížkem zůstane nahoře i po posunutí dlouhého seznamu vrstev. */
-.vrstvy-hlava {
-  display: flex; align-items: center; justify-content: space-between; padding: 8px 0 6px;
-  position: sticky; top: -6px; z-index: 3; margin: -6px -14px 0; padding: 12px 14px 8px; background: var(--panel-plny);
-  box-shadow: 0 8px 12px -10px rgba(0, 0, 0, 0.6);
-}
-.vrstvy h2 { margin: 0; font-size: calc(16px * var(--pismo)); }
 .vrstvy h3 { margin: 14px 0 6px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-tlumeny); }
 .vrstvy .poznamka { margin: -2px 0 6px; font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); }
 
@@ -1157,11 +1150,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 /* Vrstvy: tlačítko Výchozí vrstvy. */
 .vrstvy-vychozi { padding-top: 0; }
 .vrstvy-vychozi { display: flex; gap: 8px; flex-wrap: wrap; }
-/* Hledání ve vrstvách (pod nadpisem panelu). */
-.vrstvy-hledani { padding: 8px 0 2px; }
-.vrstvy-hledat { height: 38px; }
-.vrstvy > section[hidden], #skupiny > section[hidden], #skupiny .prepinac[hidden], #skupiny .vrstva-rezim[hidden], .vrstvy-nic[hidden] { display: none; }
-.vrstvy-nic { margin: 10px 0; }
+.vrstvy > section[hidden], #skupiny > section[hidden], #skupiny .prepinac[hidden], #skupiny .vrstva-rezim[hidden] { display: none; }
 .napoveda-pismo-volby { display: flex; gap: 6px; margin: 2px 0 8px; }
 .napoveda-pismo-volby .stitek:nth-child(2) { font-size: calc(15px * var(--pismo)); }
 .napoveda-pismo-volby .stitek:nth-child(3) { font-size: calc(17px * var(--pismo)); }
@@ -1965,7 +1954,7 @@ dialog.duel::backdrop { background: #0b1424; }
 .duel-odpoved:disabled { opacity: 0.7; }
 .duel-zprava { min-height: 1.4em; margin: 0; font-weight: 700; }
 .duel-tlacitka { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-/* Hledačka, hra na cestovatele, souboj na dvou iPadech (boční panel jako kvíz). */
+/* Hledačka, hra na cestovatele, souboj na dvou zařízeních (boční panel jako kvíz). */
 .hledacka-seznam { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: calc(13px * var(--pismo)); color: var(--text-tlumeny); }
 .hledacka-seznam li.ted { color: var(--text); font-weight: 700; }
 .hledacka-seznam li.hotovo-ok { color: #8dffb0; }
@@ -2562,7 +2551,7 @@ body.p-bezAnimaci .souboj-navod-obr { animation: none; }
 .zdroje-karty { margin-top: 10px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 .zdroje-karty summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
 .zdroje-karty ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.5; }
-/* Smajlíci na dvou iPadech (E014): lišta v panelu a smajlík, který vyletí doprostřed obrazovky. */
+/* Smajlíci na dvou zařízeních (E014): lišta v panelu a smajlík, který vyletí doprostřed obrazovky. */
 .dva-smajliky { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .dva-smajlik { font-size: 22px; line-height: 1; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--cara); background: var(--panel-svetly); cursor: pointer; }
 .dva-smajlik-letici { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 96px; z-index: 60; pointer-events: none;
@@ -2752,7 +2741,7 @@ body.hlas-ok .moznost-obal > .kviz-moznost { padding-right: 42px; }
 .bingo-nahled-pole { display: grid; place-items: center; min-height: 44px; padding: 4px; border: 1px solid var(--cara); border-radius: 6px; background: var(--panel-plny);
   font-size: 0.8em; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 .bingo-nahled-pole img { max-width: 100%; max-height: 32px; }
-/* QR kód na dvou iPadech se zvětší klepnutím (K249). */
+/* QR kód u hry na dvou zařízeních se zvětší klepnutím (K249). */
 button.dva-qr { display: block; border: 0; cursor: zoom-in; }
 .dva-qr.dva-qr-velky { width: min(86vw, 70vh, 460px); height: min(86vw, 70vh, 460px); cursor: zoom-out; }
 /* Rodinná výprava: kdo hlasuje (K223), obrázky zastávek a velká tlačítka pro malé děti (K250). */
@@ -2873,8 +2862,7 @@ body.predskolak .list-dlazdice { min-height: 76px; }
 body.predskolak .list-ikona { font-size: 38px; width: 44px; }
 body.predskolak .list-text small { display: none; }
 body.p-velkaTlacitka .list-dlazdice, body.p-velkaTlacitka .list-karta { min-height: 68px; }
-/* Na glóbu: přepínače z panelu vrstev. Nadpis skupiny je v hlavičce Listu; hledání ve vrstvách nahradilo hledání nahoře. */
-.list .vrstvy-hledani, .list .vrstvy-nic { display: none; }
+/* Na glóbu: přepínače z panelu vrstev. Nadpis skupiny je v hlavičce Listu. */
 .list #skupiny > section > h3:not(.vrstvy-podnadpis) { display: none; }
 .list #skupiny > section { margin: 4px 0 0; }
 .list .vrstvy > section > h3 { margin: 10px 2px 6px; }

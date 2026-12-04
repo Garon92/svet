@@ -1,4 +1,4 @@
-// Spojení dvou zařízení pro hru na dvou iPadech. Zprávy jdou přes veřejný MQTT server (EMQX, HiveMQ nebo
+// Spojení dvou zařízení pro hru na dvou zařízeních. Zprávy jdou přes veřejný MQTT server (EMQX, HiveMQ nebo
 // Mosquitto – zdarma, přes WebSocket); první číslice kódu hry říká, přes který, takže se obě zařízení potkají vždy
 // na stejném. Posílají se jen čísla otázek, odpovědi a zabrané státy – nic osobního (žádná jména).
 // Ve dvou oknech jednoho prohlížeče (a v testech) jde spojení i přes BroadcastChannel, bez internetu.

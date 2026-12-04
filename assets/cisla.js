@@ -1,7 +1,7 @@
 // Počítání do deseti v jazycích světa (F072): čísla 1–10 s výslovností pro české děti a 🔊 hlasem zařízení
 // (když tablet jazyk umí). Jazyk se vybírá štítkem s vlajkou; „🔊 Od 1 do 10“ přečte celou řadu.
-import { h } from './dom.js?v=282c49d1';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=2b624eb0';
 
 // [jazyk, vlajka (iso2), kód hlasu, [[slovo, výslovnost (u stejné jako slovo null)] × 10]]
 export const CISLA = [
@@ -25,17 +25,16 @@ export function otevriCisla() {
   let d = document.getElementById('cisla-sveta');
   if (!d) {
     d = h('dialog', { id: 'cisla-sveta', class: 'dialog dialog-nastroj', 'aria-labelledby': 'cisla-sveta-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const mriz = h('div', { class: 'cisla-mriz' });
   const poznamka = h('p', { class: 'poznamka cisla-poznamka', 'aria-live': 'polite' });
   const jazyky = h('div', { class: 'stitky cisla-jazyky', role: 'radiogroup', 'aria-label': 'Jazyk' });
-  const precti = (text, kod) => { if (!mluvJazykem(text, kod)) poznamka.textContent = '🔇 Tenhle tablet jazyk neumí přečíst – zkus výslovnost pod slovem.'; };
+  const precti = (text, kod) => { if (!mluvJazykem(text, kod)) poznamka.textContent = '🔇 Tohle zařízení jazyk neumí přečíst – zkus výslovnost pod slovem.'; };
   const ukaz = () => {
     const [jazyk, , kod, cisla] = CISLA[vybrany];
     for (const [i, b] of [...jazyky.children].entries()) b.setAttribute('aria-checked', String(i === vybrany));
-    poznamka.textContent = umiJazyk(kod) ? '' : '🔇 Tenhle tablet jazyk neumí přečíst – zkus výslovnost pod slovem.';
+    poznamka.textContent = umiJazyk(kod) ? '' : '🔇 Tohle zařízení jazyk neumí přečíst – zkus výslovnost pod slovem.';
     mriz.replaceChildren(...cisla.map(([slovo, vyslovnost], i) => h('button', {
       type: 'button', class: 'cisla-karta', 'aria-label': `${i + 1} – ${jazyk}: ${slovo}${vyslovnost ? `, čti ${vyslovnost}` : ''}`, onclick: () => precti(slovo, kod),
     }, h('span', { class: 'cisla-cislo', 'aria-hidden': 'true' }, String(i + 1)), h('strong', { lang: kod.split('-')[0] }, slovo),

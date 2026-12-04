@@ -574,6 +574,8 @@ const ticho = (k) => k.addInitScript(() => {
       if (text.includes('Dokončit')) break;
     }
     await page.waitForFunction(() => /Další výprava/.test(document.querySelector('#vyprava').textContent), null, { timeout: 30_000 });
+    ocekavej(await page.evaluate(() => !!document.querySelector('#vyprava .zavrit')
+      && ![...document.querySelectorAll('#vyprava .vyprava-konec-tlacitka button')].some((b) => b.textContent.trim() === 'Zavřít')), 'konec výpravy: zavírá ✕ nahoře, žádné druhé „Zavřít“ dole');
     // Zastávky v nových státech daly razítka do pasu (první výprava je Karel IV., v adventu Vánoce ve světě).
     await cekejNa(page, 'razítko z výpravy', (n) => Object.keys(JSON.parse(localStorage.getItem('globus-pas') || '{}').staty || {}).length > n, razitekPred, 20_000);
     // Kvíz z výpravy: po dokončení výpravy přes víc států (Livingstone) se nabídne kvíz „Ve kterém státě je zastávka…?“.
@@ -3345,6 +3347,15 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#list .list-hlas').click(); });
     await page.waitForFunction(() => /Na mapě\./.test(window.__cteni.join(' ')) && /Zajímavá místa\./.test(window.__cteni.join(' ')), null, { timeout: 30_000 })
       .catch(async (e) => { throw new Error(`${e.message} – 🔊 v Přírodě přečetl: ${await page.evaluate(() => window.__cteni.join(' | ').slice(0, 300))}`); });
+    // Vzhled mapy: 🔊 přečte i podklady mapy (a který je vybraný), Barvy na mapě vybranou tematickou mapu.
+    for (const [stranka, vzor] of [['vrstvy:vzhled', /Satelit.*Politická|Politická.*Satelit/], ['vrstvy:vzhled', /– vybráno/], ['vrstvy:barvy', /Tematická mapa: /]]) {
+      await page.waitForFunction(() => document.querySelector('#list .list-hlas')?.getAttribute('aria-pressed') !== 'true', null, { timeout: 15_000 });
+      await page.evaluate((s) => window.globus.ovladani.otevri(s, { fokus: false }), stranka);
+      await page.waitForFunction(() => document.querySelector('#list .list-hlas')?.getAttribute('aria-pressed') !== 'true', null, { timeout: 15_000 });
+      await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#list .list-hlas').click(); });
+      await page.waitForFunction((v) => new RegExp(v).test(window.__cteni.join(' ')), vzor.source, { timeout: 30_000 })
+        .catch(async (e) => { throw new Error(`${e.message} – 🔊 na stránce ${stranka} přečetl: ${await page.evaluate(() => window.__cteni.join(' | ').slice(0, 300))}`); });
+    }
     await page.evaluate(() => window.globus.ovladani.zavri());
     // Režim „Čti mi nahlas“ (přepínač v horní liště): otevřená karta se přečte sama.
     await page.evaluate(() => document.querySelector('#cteni-tlacitko').click());
@@ -3906,6 +3917,139 @@ const ticho = (k) => k.addInitScript(() => {
         return r;
       });
       ocekavej(poklad.tlacitko && poklad.poEscVOkne && poklad.konec, `Tajný poklad: Konec hledání v hlášce, Esc v okně ho neukončí (${JSON.stringify(poklad)})`);
+    }
+
+    krok('ovládání 6: ← z dlaždice u karty a Skládačky, Enter a Esc, klepnutí vedle okna, hlas v Listu, Souboj na dvou zařízeních');
+    {
+      // Karta z dlaždice (Náhodný stát) má „← Zpět“ do Listu – na stránku, odkud dítě přišlo.
+      const karta = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        g.ovladani.otevri('skupina:svet', { fokus: false });
+        document.querySelector('#list .list-dlazdice[data-klic="nahodnyStat"]').click();
+        for (let i = 0; i < 100 && document.getElementById('info').hidden; i += 1) await cekej(100);
+        const zpet = document.querySelector('#info .karta-zpet');
+        const r = { karta: !document.getElementById('info').hidden, zpet: zpet?.title || null };
+        zpet?.click();
+        await cekej(100);
+        Object.assign(r, { kartaPo: !document.getElementById('info').hidden, list: g.ovladani.otevreny, stranka: g.ovladani.stranka });
+        g.ovladani.zavri();
+        return r;
+      });
+      ocekavej(karta.karta && /^Zpět: /.test(karta.zpet || '') && !karta.kartaPo && karta.list && karta.stranka === 'skupina:svet',
+        `karta z dlaždice: „← Zpět“ do Listu (${JSON.stringify(karta)})`);
+
+      // Skládačka: ← z okna nastavení přejde po „Začít skládat“ na panel hry a vrátí do Listu.
+      const sklad = await page.evaluate(async () => {
+        const g = window.globus;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        g.ovladani.otevri('skupina:hry', { fokus: false });
+        document.querySelector('#list .list-dlazdice[data-klic="skladacka"]').click();
+        let start = null;
+        for (let i = 0; i < 150 && !start; i += 1) {
+          start = [...document.querySelectorAll('dialog[open] .tlacitko-start')].find((b) => /Začít skládat/.test(b.textContent));
+          if (!start) await cekej(100);
+        }
+        const r = { okno: !!start?.closest('dialog')?.querySelector('.dialog-zpet') };
+        start?.click();
+        const p = document.getElementById('hry-panel');
+        for (let i = 0; i < 100 && (p.hidden || !p.querySelector(':scope > .panel-zpet')); i += 1) await cekej(100);
+        r.panel = !p.hidden && !!p.querySelector(':scope > .panel-zpet');
+        p.querySelector(':scope > .panel-zpet')?.click();
+        await cekej(300);
+        Object.assign(r, { panelPo: !p.hidden, hra: !!g.skladacka?.aktivni, stranka: g.ovladani.stranka });
+        g.ovladani.zavri();
+        return r;
+      });
+      ocekavej(sklad.okno && sklad.panel && !sklad.panelPo && !sklad.hra && sklad.stranka === 'skupina:hry', `Skládačka: ← i po „Začít skládat“ (${JSON.stringify(sklad)})`);
+
+      // Rychlý kvíz vrací příslib (společné „⏳ Načítám…“ a ← i po dlouhém načítání).
+      const rychly = await page.evaluate(async () => {
+        const r = window.globus.rychlyKviz('meny');
+        const slib = typeof r?.then === 'function';
+        await r;
+        const okno = !!document.querySelector('dialog[open]');
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        return { slib, okno };
+      });
+      ocekavej(rychly.slib && rychly.okno, `rychlý kvíz vrací příslib (${JSON.stringify(rychly)})`);
+
+      // Klávesnice: Enter na dlaždici Kvíz na mapě → fokus v panelu kvízu; Esc kvíz zavře → fokus na „Hraj“ v doku.
+      await page.evaluate(() => {
+        window.globus.ovladani.otevri('skupina:kvizy', { fokus: false });
+        document.querySelector('#list .list-dlazdice[data-klic="kviz"]').focus();
+      });
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => window.globus.kviz.otevreny && !!document.activeElement?.closest?.('#kviz'), null, { timeout: 10_000 }).catch(() => {});
+      const fokusKviz = await page.evaluate(() => ({ kviz: window.globus.kviz.otevreny, vKvizu: !!document.activeElement?.closest?.('#kviz'), prvek: document.activeElement?.tagName }));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !window.globus.kviz.otevreny, null, { timeout: 10_000 }).catch(() => {});
+      await page.waitForTimeout(200);
+      const fokusDok = await page.evaluate(() => { window.globus.kviz.zahodPauzu?.(); return document.activeElement?.id; });
+      ocekavej(fokusKviz.kviz && fokusKviz.vKvizu && fokusDok === 'hraj-tlacitko', `klávesnice: Enter na dlaždici → fokus v kvízu, Esc → Hraj v doku (${JSON.stringify({ ...fokusKviz, fokusDok })})`);
+
+      // Klepnutí vedle okna zavře i okno, které vzniklo až později (Přistaň s raketou); tah z okna ven ne.
+      const bodVedle = () => page.evaluate(() => {
+        const r = document.getElementById('raketa').getBoundingClientRect();
+        const x = r.left > 20 ? r.left / 2 : r.right < innerWidth - 20 ? (r.right + innerWidth) / 2 : null;
+        return x == null ? null : { x, y: (r.top + r.bottom) / 2, stred: { x: (r.left + r.right) / 2, y: r.top + 20 } };
+      });
+      await page.evaluate(() => window.globus.akce.raketa());
+      await page.waitForSelector('#raketa[open]', { timeout: 30_000 });
+      const vedle = await bodVedle();
+      if (vedle) {
+        await page.mouse.move(vedle.stred.x, vedle.stred.y);
+        await page.mouse.down();
+        await page.mouse.move(vedle.x, vedle.y, { steps: 4 });
+        await page.mouse.up();
+      }
+      const poTahu = await page.evaluate(() => document.getElementById('raketa').open);
+      if (vedle) await page.mouse.click(vedle.x, vedle.y);
+      const raketa = await page.evaluate(() => document.getElementById('raketa').open);
+      await page.evaluate(() => document.getElementById('raketa')?.close());
+      ocekavej(vedle && poTahu && !raketa, `klepnutí vedle zavře i okno Rakety, tah z okna ven ne (${JSON.stringify({ vedle, poTahu, raketa })})`);
+
+      // Hlas: „zpět“ jde v otevřeném Listu o stránku zpátky, „zavři“ ho zavře.
+      const hlas = await page.evaluate(() => {
+        const g = window.globus;
+        // List si pamatuje, kde dítě skončilo; otevřený znovu odjinud je stránka hned pod úvodní stránkou domova.
+        g.ovladani.zavri(false);
+        g.ovladani.otevri('skupina:hry', { fokus: false });
+        const r = { pred: g.ovladani.stranka, zpet: g.povel('zpět') };
+        r.po = g.ovladani.stranka;
+        r.zavri = g.povel('zavři');
+        r.otevreny = g.ovladani.otevreny;
+        return r;
+      });
+      ocekavej(hlas.pred === 'skupina:hry' && hlas.zpet && hlas.po === 'hraj' && hlas.zavri && !hlas.otevreny, `hlas „zpět“ a „zavři“ v Listu (${JSON.stringify(hlas)})`);
+
+      // Moje na mapě: stejná ikona v deníku i na stránce; starý panel vrstev (skrytá hlavička, hledání) je pryč.
+      const moje = await page.evaluate(() => {
+        const g = window.globus;
+        g.ovladani.otevri('skupina:denik', { fokus: false });
+        const tl = document.querySelector('#list .list-dlazdice[data-klic="mojeNaMape"]');
+        const ikona = tl?.querySelector('.list-ikona')?.textContent;
+        tl?.click();
+        const r = { ikona, stranka: g.ovladani.stranka, nadpis: document.querySelector('#list-nadpis .list-nadpis-ikona')?.textContent,
+          stare: document.querySelectorAll('.vrstvy-hlava, .vrstvy-hledat, .vrstvy-nic, [data-zavrit-vrstvy]').length };
+        g.ovladani.zavri();
+        g.ovladani.prevezmiPuvod?.();
+        return r;
+      });
+      ocekavej(moje.stranka === 'vrstvy:moje' && moje.ikona && moje.ikona === moje.nadpis && moje.stare === 0,
+        `Moje na mapě: stejná ikona v deníku i na stránce, bez starého panelu vrstev (${JSON.stringify(moje)})`);
+
+      // Souboj na dvou zařízeních: panel má stejný název jako dlaždice, žádné „iPady“ ani „tablety“.
+      const dva = await page.evaluate(async () => {
+        window.globus.akce.dvaIpady();
+        let panel = null;
+        for (let i = 0; i < 100 && !(panel = document.querySelector('.dva-panel')); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const r = { nadtitul: panel?.querySelector('.nadtitul')?.textContent, ipad: /iPad|tablet/i.test(panel?.textContent || '') };
+        window.globus.dvaIpady?.ukonci?.();
+        return r;
+      });
+      ocekavej(dva.nadtitul === '📲 Souboj na dvou zařízeních' && !dva.ipad, `Souboj na dvou zařízeních – název jako dlaždice (${JSON.stringify(dva)})`);
     }
 
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
@@ -4701,7 +4845,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(duel.body === '1:0' && duel.otazek === 10 && duel.zamceno && duel.krizek.join() === '1,1' && duel.zavreno, `souboj dvou hráčů, ✕ i během hry (${JSON.stringify(duel)})`);
 
-      // Souboj o mapu na dvou iPadech: dvě okna, spojení kódem (BroadcastChannel), dvě kola.
+      // Souboj na dvou zařízeních: dvě okna, spojení kódem (BroadcastChannel), dvě kola.
       await page.evaluate(() => history.replaceState(null, '', `${location.pathname}?spojeni=kanal${location.hash}`));
       await objevuj('Souboj na dvou zařízeních');
       await page.waitForSelector('.dva-panel .tlacitko-start', { timeout: 30_000 });
@@ -4728,7 +4872,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(qrVelikost.velky > qrVelikost.pred * 1.5 && qrVelikost.stisknuto === 'true' && qrVelikost.po === qrVelikost.pred, `QR kód se zvětší klepnutím (${JSON.stringify(qrVelikost)})`);
       const odkaz = await page.evaluate(() => window.globus.dvaIpady.odkaz);
-      ocekavej(new RegExp(`\\?pripojit=${kod.trim()}$`).test(odkaz), `odkaz na hru na dvou iPadech (${odkaz})`);
+      ocekavej(new RegExp(`\\?pripojit=${kod.trim()}$`).test(odkaz), `odkaz na hru na dvou zařízeních (${odkaz})`);
       const page2 = await kontext.newPage();
       page2.on('pageerror', (e) => chyby.push(`chyba skriptu (2. okno): ${e.message}`));
       await page2.goto(`${ADRESA}/?spojeni=kanal&pripojit=${kod.trim()}#pohled=2.5/48/15`, OTEVRI);
@@ -6707,6 +6851,12 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => history.back());
       await page.waitForTimeout(600);
       ocekavej(await page.evaluate(() => document.getElementById('odpocinek').open), 'Zpět v prohlížeči okno „Glóbus teď odpočívá“ nezavře');
+      const vedleOdpocinku = await page.evaluate(() => {
+        const r = document.getElementById('odpocinek').getBoundingClientRect();
+        return r.left > 20 ? { x: r.left / 2, y: (r.top + r.bottom) / 2 } : r.top > 20 ? { x: innerWidth / 2, y: r.top / 2 } : null;
+      });
+      if (vedleOdpocinku) await page.mouse.click(vedleOdpocinku.x, vedleOdpocinku.y);
+      ocekavej(vedleOdpocinku && await page.evaluate(() => document.getElementById('odpocinek').open), 'klepnutí vedle okno „Glóbus teď odpočívá“ nezavře');
       await page.evaluate(() => [...document.querySelectorAll('#odpocinek button')].find((b) => /Odemknout/.test(b.textContent)).click());
       await page.waitForSelector('dialog.pin-dialog[open]', { timeout: 30_000 });
       await page.evaluate(() => [...document.querySelectorAll('dialog.pin-dialog button')].find((b) => /Odemknout/.test(b.textContent)).click());

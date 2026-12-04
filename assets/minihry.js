@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=282c49d1';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=2b624eb0';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -30,7 +30,6 @@ const dalsiKolo = (g, fn, ms) => setTimeout(() => { if (okno?.open && g === gene
 function obrazovka(nadpis, popis, ...obsah) {
   if (!okno) {
     okno = h('dialog', { id: 'minihry', class: 'dialog dialog-nastroj', 'aria-labelledby': 'minihry-nadpis' });
-    okno.addEventListener('click', (e) => { if (e.target === okno) okno.close(); });
     document.body.append(okno);
   }
   okno.replaceChildren(

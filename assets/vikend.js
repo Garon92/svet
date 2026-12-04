@@ -1,11 +1,11 @@
 // Kam o víkendu (H037): předpověď na sobotu a neděli (Open-Meteo) pro domov z deníku (jinak pro Prahu) a tipy
 // na výlet v okolí – když bude pršet, nejdřív pod střechu (muzea, vědecká centra, jeskyně), když bude hezky, ven
 // (rozhledny, zoo, skály a hory z tipů na výlet). Vzdálenost je vzdušnou čarou.
-import { h } from './dom.js?v=282c49d1';
-import { SADY } from './body-vrstvy.js?v=282c49d1';
-import { SADY2 } from './sady2.js?v=282c49d1';
-import { vzdalenost } from './mereni.js?v=282c49d1';
-import { popisPocasi } from './pocasi.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { SADY } from './body-vrstvy.js?v=2b624eb0';
+import { SADY2 } from './sady2.js?v=2b624eb0';
+import { vzdalenost } from './mereni.js?v=2b624eb0';
+import { popisPocasi } from './pocasi.js?v=2b624eb0';
 
 const PRAHA = [14.42, 50.09];
 const DNY = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
@@ -53,7 +53,6 @@ function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
   if (!d) {
     d = h('dialog', { id, class: 'dialog dialog-nastroj', 'aria-labelledby': `${id}-nadpis` });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   d.replaceChildren(h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: `${id}-nadpis` }, nadpis), popis ? h('p', {}, popis) : null),

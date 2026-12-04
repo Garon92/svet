@@ -1,7 +1,7 @@
 // Můj cestovatel na glóbu: postavička (emoji), která stojí v hlavním městě státu, který dítě naposledy otevřelo,
 // a při otevření dalšího státu k němu „přeletí“. Vybírá se v Objevuj → Můj cestovatel; pamatuje si ji prohlížeč.
-import { mluv, ctiNahlas } from './hlas.js?v=282c49d1';
-import { h } from './dom.js?v=282c49d1';
+import { mluv, ctiNahlas } from './hlas.js?v=2b624eb0';
+import { h } from './dom.js?v=2b624eb0';
 
 const KLIC = 'globus-avatar';
 export const IKONY = ['🧒', '👧', '👦', '🧑‍🚀', '🦊', '🐻', '🐼', '🦁', '🐸', '🦄', '🐧', '🚀'];
@@ -86,7 +86,6 @@ export function otevriVyber({ avatar, onZap, objeveno = 0 }) {
   let d = document.getElementById('avatar-vyber');
   if (!d) {
     d = h('dialog', { id: 'avatar-vyber', class: 'dialog dialog-nastroj', 'aria-labelledby': 'avatar-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const vykresli = () => {

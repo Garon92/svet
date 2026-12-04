@@ -2,7 +2,7 @@
 // planety svítí a kde, Měsíc a jeho fáze na měsíc dopředu, přelety vesmírné stanice ISS (kdy, odkud kam, jak vysoko)
 // a nejbližší zatmění Slunce a Měsíce. Počítá se v zařízení (astronomy-engine a satellite.js, obojí MIT);
 // z internetu se stahuje jen dráha ISS (wheretheiss.at) – poloha pozorovatele se nikam neposílá.
-import { h } from './dom.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
 
 const RAD = Math.PI / 180;
 let astroP = null;
@@ -123,7 +123,6 @@ function dialog() {
       h('div', {}, h('h2', { id: 'nebe-nadpis' }, '🌙 Dnes večer na obloze'), h('p', { class: 'nebe-misto' })),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nebe-obsah' }));
-  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   document.body.append(d);
   return d;
 }

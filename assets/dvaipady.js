@@ -1,12 +1,12 @@
-// ⚔️ Souboj o mapu na dvou iPadech: dva hráči, každý na svém zařízení, spojení čtyřmístným kódem.
+// 📲 Souboj na dvou zařízeních: dva hráči, každý na svém zařízení, spojení čtyřmístným kódem.
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=282c49d1';
-import { mluv, sHlasem } from './hlas.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
-import { otazkyDuelu } from './duel.js?v=282c49d1';
-import { Spojeni } from './spojeni.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { mluv, sHlasem } from './hlas.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
+import { otazkyDuelu } from './duel.js?v=2b624eb0';
+import { Spojeni } from './spojeni.js?v=2b624eb0';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -28,7 +28,7 @@ function vPolygonu(geometrie, [x, y]) {
   return uvnitr;
 }
 
-// Smajlíci, které si tablety smějí poslat (nic jiného se nezobrazí).
+// Smajlíci, které si zařízení smějí poslat (nic jiného se nezobrazí).
 const SMAJLICI = ['👍', '😂', '😮', '🎉', '😅', '🙈'];
 
 class DvaIpady {
@@ -44,9 +44,9 @@ class DvaIpady {
   // ------------------------------------------------------------------ obrazovky
   vykresli(...obsah) {
     this.panel?.remove();
-    this.panel = h('section', { class: 'panel info kviz dva-panel', 'aria-label': 'Souboj o mapu na dvou iPadech' },
+    this.panel = h('section', { class: 'panel info kviz dva-panel', 'aria-label': 'Souboj na dvou zařízeních' },
       h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit hru', onclick: () => this.ukonci() }, '×'),
-      h('p', { class: 'nadtitul' }, '⚔️ Souboj o mapu na dvou iPadech'), ...obsah,
+      h('p', { class: 'nadtitul' }, '📲 Souboj na dvou zařízeních'), ...obsah,
       this.otazky?.length && this.spojeni ? this.listaSmajliku() : null);
     document.body.append(this.panel);
   }
@@ -73,11 +73,11 @@ class DvaIpady {
   otevri() {
     this.ukonci(false);
     this.vykresli(
-      h('p', {}, 'Hrajte každý na svém tabletu. Jeden hru založí a druhému řekne čtyřmístný kód.'),
+      h('p', {}, 'Hrajte každý na svém zařízení. Jeden hru založí a druhému řekne čtyřmístný kód.'),
       h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.zaloz() }, '➕ Založit hru'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.formularKodu() }, '🔗 Připojit se ke hře')),
-      h('p', { class: 'poznamka' }, 'Tablety si posílají zprávy přes veřejný server (MQTT) – jen odpovědi a zabrané státy, žádná jména ani nic osobního. Potřebuje internet.'));
+      h('p', { class: 'poznamka' }, 'Zařízení si posílají zprávy přes veřejný server (MQTT) – jen odpovědi a zabrané státy, žádná jména ani nic osobního. Potřebuje internet.'));
   }
 
   // `kod` z odkazu nebo QR kódu (?pripojit=1234) – pole se vyplní a připojí se hned.
@@ -87,13 +87,13 @@ class DvaIpady {
     const pripoj = () => {
       const kod = pole.value.replace(/\D/g, '');
       if (kod.length !== 4) {
-        zprava.textContent = 'Kód má 4 číslice – najdeš ho na druhém tabletu.';
+        zprava.textContent = 'Kód má 4 číslice – najdeš ho na druhém zařízení.';
         return;
       }
       this.pripoj(kod, zprava);
     };
     pole.addEventListener('keydown', (e) => { if (e.key === 'Enter') pripoj(); });
-    this.vykresli(h('h2', {}, 'Napiš kód z druhého tabletu'), pole, zprava,
+    this.vykresli(h('h2', {}, 'Napiš kód z druhého zařízení'), pole, zprava,
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: pripoj }, 'Připojit'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.otevri() }, 'Zpět')));
     if (/^\d{4}$/.test(kod)) pripoj(); else pole.focus();
@@ -117,17 +117,17 @@ class DvaIpady {
       try { kod = await s.zaloz(); } catch (e) { if (pokus === 2) return this.chyba(e); }
     }
     s.addEventListener('spojeno', () => this.zacni());
-    // Odkaz a QR kód (E076): druhý tablet ho naskenuje fotoaparátem (nebo otevře odkaz) a připojí se sám.
+    // Odkaz a QR kód (E076): druhé zařízení ho naskenuje fotoaparátem (nebo otevře odkaz) a připojí se sám.
     const odkaz = `${location.origin}${location.pathname}?pripojit=${kod}`;
-    // Klepnutím se QR kód zvětší (K249) – druhý tablet ho naskenuje i z dálky; další klepnutí ho zmenší.
+    // Klepnutím se QR kód zvětší (K249) – druhé zařízení ho naskenuje i z dálky; další klepnutí ho zmenší.
     const qr = h('button', { type: 'button', class: 'dva-qr', 'aria-label': 'QR kód s odkazem na hru – klepni pro zvětšení', 'aria-pressed': 'false', onclick: () => {
       qr.setAttribute('aria-pressed', String(qr.classList.toggle('dva-qr-velky')));
     } });
-    import('./denik.js?v=282c49d1').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    import('./denik.js?v=2b624eb0').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
     this.odkaz = odkaz;
-    this.vykresli(h('p', {}, 'Na druhém tabletu otevři Objevuj → Souboj o mapu na dvou iPadech → Připojit se a napiš kód:'),
+    this.vykresli(h('p', {}, 'Na druhém zařízení otevři Hraj → Spolu → Souboj na dvou zařízeních → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),
-      h('p', { class: 'poznamka' }, 'Nebo na druhém tabletu naskenuj QR kód fotoaparátem – připojí se sám:'), qr,
+      h('p', { class: 'poznamka' }, 'Nebo na druhém zařízení naskenuj QR kód fotoaparátem – připojí se sám:'), qr,
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni dva-odkaz', onclick: async (e) => {
         const b = e.currentTarget;
         try { await navigator.clipboard.writeText(odkaz); b.textContent = '✓ Odkaz zkopírován'; } catch { b.replaceWith(h('input', { class: 'kviz-odkaz', value: odkaz, readonly: true, 'aria-label': 'Odkaz na hru' })); }
@@ -140,7 +140,7 @@ class DvaIpady {
     this.ja = 1;
     const s = this.novaSpojeni();
     zprava.textContent = '⏳ Připojuji…';
-    const limit = setTimeout(() => { if (!s.otevreno) zprava.textContent = '😕 Hra s tímhle kódem se nenašla. Zkontroluj kód a že je druhý tablet na stejné obrazovce.'; }, 15_000);
+    const limit = setTimeout(() => { if (!s.otevreno) zprava.textContent = '😕 Hra s tímhle kódem se nenašla. Zkontroluj kód a že je druhé zařízení na stejné obrazovce.'; }, 15_000);
     s.addEventListener('plno', () => { clearTimeout(limit); zprava.textContent = '🙅 Tahle hra už má dva hráče. Požádej o nový kód.'; });
     s.addEventListener('spojeno', () => {
       clearTimeout(limit);
@@ -156,14 +156,14 @@ class DvaIpady {
 
   chyba(e) {
     console.warn('dva iPady', e);
-    this.vykresli(h('p', {}, '😕 Spojení se nepodařilo navázat. Jsou oba tablety připojené k internetu? (Školní nebo firemní síť někdy takové spojení blokuje.)'),
+    this.vykresli(h('p', {}, '😕 Spojení se nepodařilo navázat. Jsou obě zařízení připojená k internetu? (Školní nebo firemní síť někdy takové spojení blokuje.)'),
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.otevri() }, 'Zkusit znovu')));
   }
 
   odpojeno() {
     if (this.konecHry) return;
     this.vybira = false;
-    this.vykresli(h('p', {}, '📴 Spojení s druhým tabletem se přerušilo.'),
+    this.vykresli(h('p', {}, '📴 Spojení s druhým zařízením se přerušilo.'),
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.otevri() }, 'Nová hra')));
   }
 

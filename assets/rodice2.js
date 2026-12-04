@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=282c49d1';
-import { mluv } from './hlas.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=282c49d1';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=282c49d1';
-import { zmensiFotku } from './denik.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { mluv } from './hlas.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=2b624eb0';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=2b624eb0';
+import { zmensiFotku } from './denik.js?v=2b624eb0';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -149,7 +149,7 @@ export function sekceZaloha() {
       ' ', h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { stav.textContent = 'Obnovení zrušeno – nic se nezměnilo.'; soubor.value = ''; } }, 'Zrušit'));
   });
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '💾 Záloha do souboru'),
-    h('p', { class: 'poznamka' }, 'Pas, deník, kvízy, profily dětí i nastavení – všechno do jednoho souboru, i s fotkami vlastních otázek a hlasovými vzkazy. Hodí se při výměně tabletu.'),
+    h('p', { class: 'poznamka' }, 'Pas, deník, kvízy, profily dětí i nastavení – všechno do jednoho souboru, i s fotkami vlastních otázek a hlasovými vzkazy. Hodí se při výměně zařízení.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { stahniZalohu(); stav.textContent = '✓ Soubor se stahuje.'; } }, '⬇️ Stáhnout zálohu'),
       h('label', { class: 'tlacitko-sekundarni zaloha-nahrat' }, '⬆️ Obnovit ze souboru', soubor)), stav);
 }
@@ -637,7 +637,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=282c49d1')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=2b624eb0')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);

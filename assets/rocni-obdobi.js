@@ -1,8 +1,8 @@
 // Proč máme roční období? Animace: Země obíhá kolem Slunce a její osa je pořád nakloněná stejným směrem.
 // V červnu je k Slunci natočená severní polokoule (u nás léto), v prosinci jižní (u nás zima). Posuvník měsíců,
 // tlačítko ▶ a pod tím, jak dlouhý je v ten den den v Praze a jak vysoko vystoupá Slunce v poledne.
-import { h } from './dom.js?v=282c49d1';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=2b624eb0';
 
 const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 const SKLON = 23.44;
@@ -31,7 +31,6 @@ export function otevriRocniObdobi() {
   let d = document.getElementById('rocni-obdobi');
   if (!d) {
     d = h('dialog', { id: 'rocni-obdobi', class: 'dialog dialog-nastroj', 'aria-labelledby': 'rocni-obdobi-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => cancelAnimationFrame(d.smycka));
     document.body.append(d);
   }

@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -190,7 +190,6 @@ export function cteciRezim(info) {
   let d = document.getElementById('cteci-rezim');
   if (!d) {
     d = h('dialog', { id: 'cteci-rezim', class: 'dialog cteci-rezim', 'aria-label': 'Čtecí režim' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const kopie = info.cloneNode(true);

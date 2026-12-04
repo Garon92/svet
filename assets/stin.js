@@ -1,7 +1,7 @@
 // Změř stín (F064): praktický úkol venku. Dítě změří tyč a její stín, glóbus z toho spočítá, jak vysoko je Slunce,
 // a porovná to s výpočtem pro dnešní čas a místo (domov z deníku, jinak Praha).
-import { h } from './dom.js?v=282c49d1';
-import { ctiSam } from './hlas.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { ctiSam } from './hlas.js?v=2b624eb0';
 
 const RAD = Math.PI / 180;
 // Výška Slunce nad obzorem ve stupních (zjednodušený astronomický výpočet – na desetiny stupně přesně).
@@ -48,7 +48,6 @@ export function otevriMereniStinu({ domov = null } = {}) {
   let d = document.getElementById('mereni-stinu');
   if (!d) {
     d = h('dialog', { id: 'mereni-stinu', class: 'dialog dialog-nastroj', 'aria-labelledby': 'mereni-stinu-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const vyska = h('input', { type: 'number', min: '1', max: '1000', step: '1', inputmode: 'numeric', class: 'stin-vstup', 'aria-label': 'Výška tyče v centimetrech', placeholder: 'třeba 100' });

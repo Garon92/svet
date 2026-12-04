@@ -4,9 +4,9 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=282c49d1';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=282c49d1';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=2b624eb0';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=2b624eb0';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -48,6 +48,39 @@ export function vytvorOvladani(api) {
   let zDlazdice = null;
   // Dlaždice, kterou dítě právě spustilo – dialog, který se po ní otevře, dostane ← zpátky na tuhle stránku Listu.
   let spustenaDlazdice = null;
+  // Platí 8 s po spuštění – nebo dokud se akce načítá (rychlý kvíz na pomalém internetu).
+  const platnyPuvod = () => (spustenaDlazdice && (spustenaDlazdice.ceka || performance.now() - spustenaDlazdice.cas < 8000) ? spustenaDlazdice : null);
+  // Klávesnice: dlaždice spuštěná Enterem se schová i se Listem – fokus přejde na nadpis panelu, který se otevřel
+  // (okno si fokus řídí samo), jinak na tlačítko domova v doku. Když pak ✕ nebo Esc panel zavře a fokus zůstane
+  // „nikde“, vrátí se taky do doku.
+  const PANELY = '.panel.info, .panel.cas-panel, .kresleni-panel, .trasa-panel, .cesta-svetlem';
+  const viditelnePanely = () => [...document.querySelectorAll(PANELY)].filter((p) => !p.hidden && p.getClientRects().length);
+  const fokusNikde = () => {
+    const a = document.activeElement;
+    return !a || a === document.body || !a.getClientRects().length;
+  };
+  const doDoku = () => dok.find((b) => b.dataset.domov === domov)?.focus({ preventScroll: true });
+  function fokusDoPanelu(predtim) {
+    let pokusu = 0;
+    const zkus = () => {
+      if (otevreno || document.querySelector('dialog[open]') || !fokusNikde()) return;
+      const novy = viditelnePanely().find((p) => !predtim.includes(p));
+      if (novy) {
+        const cil = novy.querySelector('h2') || novy;
+        if (!cil.matches('[tabindex], button, a[href], input, select, textarea')) cil.setAttribute('tabindex', '-1');
+        cil.focus({ preventScroll: true });
+      } else if (pokusu++ < 20) setTimeout(zkus, 100);
+      else doDoku();
+    };
+    setTimeout(zkus, 0);
+  }
+  const poZavreni = (e) => {
+    if (!e.isTrusted || otevreno || !e.target.closest?.(`${PANELY}, dialog`)) return;
+    const zavira = e.type === 'keydown' ? e.key === 'Escape' || (e.key === 'Enter' && e.target.closest('.zavrit')) : e.key === ' ' && e.target.closest('.zavrit');
+    if (zavira) setTimeout(() => { if (!otevreno && !document.querySelector('dialog[open]') && fokusNikde()) doDoku(); }, 0);
+  };
+  document.addEventListener('keydown', poZavreni, true);
+  document.addEventListener('keyup', poZavreni, true);
 
   const stranka = () => zasobniky[domov].at(-1);
   const domovStranky = (s) => {
@@ -76,14 +109,23 @@ export function vytvorOvladani(api) {
       h('button', {
         type: 'button', class: `list-dlazdice${zapnuto ? ' zapnuto' : ''}${bezSite ? ' bez-internetu' : ''}`, 'data-klic': klic,
         style: barva ? `--barva-skupiny:${barva}` : null,
-        onclick: () => {
+        onclick: (e) => {
           zapisPosledni(klic);
-          spustenaDlazdice = { domov, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
+          const spustena = spustenaDlazdice = { domov, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
+          const predtim = e.isTrusted && e.detail === 0 ? viditelnePanely() : null; // Enter na dlaždici
           zavri(false);
           zDlazdice = domov;
+          let vysledek;
           try {
-            if (vypnout) api.vypni(klic); else api.spust(klic);
+            vysledek = vypnout ? api.vypni(klic) : api.spust(klic);
           } finally { zDlazdice = null; }
+          // Akce se načítá (modul, data): ← dostane okno nebo panel, i když se otevře až za dlouho.
+          if (typeof vysledek?.then === 'function') {
+            spustena.ceka = true;
+            const hotovo = () => { spustena.ceka = false; spustena.cas = performance.now(); };
+            vysledek.then(hotovo, hotovo);
+          }
+          if (predtim) fokusDoPanelu(predtim);
         },
       }, h('span', { class: 'list-ikona', 'aria-hidden': 'true' }, ikona),
       h('span', { class: 'list-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''),
@@ -209,7 +251,7 @@ export function vytvorOvladani(api) {
   }
 
   // Co přečte 🔊: název stránky, pak dlaždice a karty (název: popis), na stránkách Na glóbu po pořádku poznámky,
-  // tlačítka (podklad mapy, Uložit do zařízení) a přepínače (i co je zapnuté).
+  // tlačítka (Uložit do zařízení), podklady mapy (i který je vybraný), přepínače (i co je zapnuté) a tematickou mapu.
   const bezEmoji = (t) => String(t || '').replace(/\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*/gu, '').replace(/ ✓$/, '').replace(/\s+/g, ' ').trim();
   const veta = (jmeno, popis) => (popis ? `${jmeno}: ${popis}.` : `${jmeno}.`).replace(/([.!?…])\.$/, '$1');
   function textStranky() {
@@ -219,9 +261,16 @@ export function vytvorOvladani(api) {
       const jmeno = vidi(el) && bezEmoji(el.querySelector('strong')?.textContent);
       if (jmeno) vety.push(veta(jmeno, bezEmoji(el.querySelector('small')?.textContent)));
     }
-    for (const el of vrstvyEl.querySelectorAll('h3.vrstvy-podnadpis, p.poznamka, button, .prepinac input[type="checkbox"]')) {
-      if (!vidi(el) || el.closest('.vrstvy-hlava')) continue;
-      if (el.matches('input')) {
+    for (const el of vrstvyEl.querySelectorAll('h3.vrstvy-podnadpis, p.poznamka, button, .prepinac input[type="checkbox"], .podklad input[type="radio"], select')) {
+      if (!vidi(el)) continue;
+      if (el.matches('.podklad input')) {
+        const p = el.closest('.podklad');
+        const jmeno = bezEmoji(p.querySelector('strong')?.textContent);
+        if (jmeno) vety.push(veta(el.checked ? `${jmeno} – vybráno` : jmeno, bezEmoji(p.querySelector('small')?.textContent)));
+      } else if (el.matches('select')) {
+        const vybrano = bezEmoji(el.selectedOptions[0]?.textContent);
+        if (vybrano) vety.push(`${el.getAttribute('aria-label') || 'Vybráno'}: ${vybrano}.`);
+      } else if (el.matches('input')) {
         const jmeno = bezEmoji(el.closest('.prepinac').querySelector('.prepinac-text')?.firstChild?.textContent);
         if (jmeno) vety.push(`${jmeno}${el.checked ? ' – zapnuto' : ''}.`);
       } else {
@@ -422,7 +471,7 @@ export function vytvorOvladani(api) {
       for (const { target: d } of zaznamy) {
         if (!(d instanceof HTMLDialogElement)) continue;
         if (d.open) {
-          if (spustenaDlazdice && !puvod.has(d) && performance.now() - spustenaDlazdice.cas < 8000) {
+          if (platnyPuvod() && !puvod.has(d)) {
             puvod.set(d, spustenaDlazdice);
             spustenaDlazdice = null;
           }
@@ -433,6 +482,10 @@ export function vytvorOvladani(api) {
             hlidani.set(d, mo);
           }
         } else {
+          // Okno, které spustí hru (Skládačka: „Začít skládat“), předá ← panelu nebo oknu, které se hned otevře
+          // (← v okně původ maže ještě před zavřením – pak se nepředává).
+          const odkud = puvod.get(d);
+          if (odkud) spustenaDlazdice = { ...odkud, cas: performance.now(), ceka: false };
           puvod.delete(d);
           hlidani.get(d)?.disconnect();
           hlidani.delete(d);
@@ -468,7 +521,7 @@ export function vytvorOvladani(api) {
       new MutationObserver(() => doplnPanel(p)).observe(p, { childList: true });
       new MutationObserver(() => {
         if (!p.hidden) {
-          if (spustenaDlazdice && !puvod.has(p) && performance.now() - spustenaDlazdice.cas < 8000) {
+          if (platnyPuvod() && !puvod.has(p)) {
             puvod.set(p, spustenaDlazdice);
             spustenaDlazdice = null;
           }
@@ -506,6 +559,12 @@ export function vytvorOvladani(api) {
 
   return {
     otevri, zavri, zpet, obnov, prekresli,
+    // Karta otevřená z dlaždice (Náhodný stát…) si vezme původ pro své „← Zpět“ do Listu (app.js).
+    prevezmiPuvod() {
+      const p = platnyPuvod();
+      spustenaDlazdice = null;
+      return p;
+    },
     get otevreny() { return otevreno; },
     get stranka() { return otevreno ? stranka() : null; },
     get domov() { return domov; },

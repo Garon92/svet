@@ -1,7 +1,7 @@
 // Kdo koho jí? (F080): potravní řetězce z různých krajin – dítě seřadí karty od rostliny (nebo drobného tvora)
 // po lovce. Pět řetězců za hru, správně napoprvé = hvězda.
-import { h } from './dom.js?v=282c49d1';
-import { oslava, zvuk } from './efekty.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { oslava, zvuk } from './efekty.js?v=2b624eb0';
 
 // { kde, clanky: [[ikona, kdo], …] } – od toho, koho jedí, po toho, kdo jí.
 export const RETEZCE = [
@@ -29,7 +29,6 @@ let dialog = null;
 export function otevriRetezce() {
   if (!dialog) {
     dialog = h('dialog', { id: 'retezce', class: 'dialog dialog-nastroj', 'aria-labelledby': 'retezce-nadpis' });
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     document.body.append(dialog);
   }
   const hra = { kola: zamichej(RETEZCE.filter((r) => r.clanky.length >= 3)).slice(0, KOL), kolo: 0, hvezdy: 0 };

@@ -1,7 +1,7 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=282c49d1';
-import { KAMERY, SLUZBA } from './sluzba.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
+import { KAMERY, SLUZBA } from './sluzba.js?v=2b624eb0';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -116,7 +116,7 @@ export const OBJEVUJ = [
       ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
       ['📐', 'Plocha', 'Obejdi kus mapy a zjisti, jak je velký.', 'mereniPlochy'],
       ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
-      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří tablet.', 'kompas'],
+      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří telefon nebo tablet.', 'kompas'],
       ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
       ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
       ['📏', 'Změř stín', 'Venku změř tyč a její stín – glóbus spočítá, jak vysoko je Slunce.', 'zmerStin'],
@@ -344,8 +344,8 @@ export const OBJEVUJ = [
   {
     domov: 'hraj', id: 'spolu', barva: '#e64980', ikona: '👨‍👩‍👧', nazev: '👨‍👩‍👧 Spolu', polozky: [
       ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
-      ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jednom tabletu – kdo dřív klepne správně.', 'duel'],
-      ['📲', 'Souboj na dvou zařízeních', 'Každý na svém tabletu nebo telefonu – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
+      ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jedné obrazovce – kdo dřív klepne správně.', 'duel'],
+      ['📲', 'Souboj na dvou zařízeních', 'Každý na svém zařízení – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
       ['🏆', 'Rodinný turnaj', 'Žebříček týdne z rodinného kvízu.', 'turnaj'],
       ['🏆', 'Rodinná tabulka', 'Kdo z rodiny má nejvíc odznaků?', 'rodinnaTabulka'],
       ['🎡', 'Kolo úkolů pro rodinu', 'Roztočte kolo: kdo dřív najde Austrálii? Vyjmenuj sousedy Česka! Zeměpisná hra pro celou rodinu.', 'koloUkolu'],
@@ -396,7 +396,7 @@ export const OBJEVUJ = [
     domov: 'moje', id: 'denik', barva: '#a9e34b', ikona: '📔', nazev: '📔 Můj deník', polozky: [
       ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
       ['⭐', 'Moje oblíbené státy', 'Státy, které sis označil hvězdičkou.', 'oblibeneStaty'],
-      ['🗺️', 'Moje na mapě', 'Kde jsme byli, co už umím a objevené státy – barevně na glóbu.', 'mojeNaMape'],
+      ['🛂', 'Moje na mapě', 'Kde jsme byli, co už umím a objevené státy – barevně na glóbu.', 'mojeNaMape'],
       ['❌', 'Moje chyby v kvízech', 'Státy, které si nejčastěji pleteš, se obarví.', 'temaChyby'],
       ['🏡', 'Počasí doma', 'Jaké je teď počasí tam, kde bydlíš (podle deníku).', 'pocasiDoma'],
       ['🌦️', 'Deník počasí', 'Zapiš každý den, jaké je venku počasí – sluníčko, déšť, kolik je stupňů.', 'pocasiDenik'],

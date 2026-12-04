@@ -14,10 +14,10 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   V Objevuj je i **🗺️ Na glóbu** – přepínače vrstev po skupinách (Živě, Příroda, Zvířata a rostliny, Lidé a stavby,
   Česko, Barvy na mapě, Fotky z okolí, Moje na mapě, Vzhled mapy) se štítky zapnutých vrstev (klepnutím se vrstva
   vypne). V Přírodě a Česku je nahoře **🗺️ Na mapě** (názvy, čáry a plochy) a pod tím **📍 Zajímavá místa** s kartou;
-  na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc a Zpět v prohlížeči) jde o stránku zpět, ✕ List zavře
+  na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc, Zpět v prohlížeči a hlasem „zpět“) jde o stránku zpět, ✕ (i hlasem „zavři“) List zavře
   a otevřená karta místa ho zavře taky. Okno spuštěné z dlaždice (pexeso, pas, otázka dne…) má stejnou hlavičku –
   ← ho zavře a vrátí na stránku Listu, odkud dítě přišlo; 🔊 má u nadpisu každé okno. Stejnou ← vlevo nahoře mají
-  i panely kvízu, výpravy, školy a skládačky spuštěné z dlaždice. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
+  i panely kvízu, výpravy, školy a skládačky spuštěné z dlaždice; karta z dlaždice (Náhodný stát) má „← Zpět“ do Listu. Nahoře v domově jsou ⭐ Moje oblíbené, 🕘 Naposledy a 🆕 Nové, nováček uvidí
   👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
   lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
@@ -171,7 +171,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - oblast (světadíl nebo celý svět), obtížnost, rekordy (u každého tématu jsou vidět nejlepší hvězdy), **„Procvič chyby“**
     (kvíz si pamatuje, co se plete) a předčítání otázek,
   - po kole jde **vyzvat kamaráda** – odkaz otevře úplně stejné otázky a ukáže, kolik bodů měl ten, kdo výzvu poslal,
-  - **rodinný kvíz** – 2 až 4 hráči na jednom tabletu se střídají, na konci je tabulka s vítězem; body se sčítají
+  - **rodinný kvíz** – 2 až 4 hráči na jednom zařízení se střídají, na konci je tabulka s vítězem; body se sčítají
     do **🏆 rodinného turnaje** se žebříčkem týdne (v pondělí začíná nový, vítěz minulého týdne se pamatuje),
   - **⚡ Rychlé prsty** – kolik států, hlavních měst, vlajek nebo krajů najdeš na mapě za minutu (rekord pro každé téma),
   - **🦁 Kde žije zvíře?** (fotka z Wikipedie, klepne se kamkoli, kde zvíře žije) a **🏝️ Obrysy řek, ostrovů a hor**
@@ -216,8 +216,8 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   - **🧳 Hra na cestovatele** – z Prahy do Tokia, New Yorku nebo Kapského Města vlakem, autobusem, lodí a letadlem
     s rozpočtem (Transsibiřská magistrála, Eurotunel, trajekt do Japonska…); trasa se kreslí na glóbu,
   - **🚀 Přistaň s raketou** – mini-hra se skutečnou gravitací Měsíce, Marsu a Země (vítr a vzduch na Marsu a Zemi),
-  - **🆚 Souboj dvou hráčů** na jednom tabletu (rozdělená obrazovka, horní polovina otočená pro hráče naproti) a
-    **📲 Souboj o mapu na dvou iPadech** – spojení čtyřmístným kódem: kdo odpoví rychleji, zabere si stát Evropy.
+  - **🆚 Souboj dvou hráčů** na jedné obrazovce (rozdělená obrazovka, horní polovina otočená pro hráče naproti) a
+    **📲 Souboj na dvou zařízeních** – spojení čtyřmístným kódem: kdo odpoví rychleji, zabere si stát Evropy.
     Zprávy jdou přes veřejný MQTT server (EMQX, HiveMQ nebo Mosquitto – první číslice kódu říká, přes který) a jsou to jen
     odpovědi a zabrané státy; jména ani nic osobního se neposílají,
   - **Skládačka** – obrys státu nebo kraje Česka ve skutečné velikosti se přetáhne na své místo na glóbu
@@ -306,7 +306,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   **výrazné panely** (bez průhlednosti) a návrat mapy a vrstev na začátek. Na počítači fungují **klávesové zkratky** `/` (hledání),
   `?` (nápověda), `Esc` (zavře, co je navrchu), `1`–`4` (odpovědi v kvízu, otázce dne a škole), šipky a mezerník ve výpravě.
   Odpovědi mají ✓ a ✗ i pro barvoslepé a při „omezeném pohybu“ v zařízení se vypnou animace.
-- **Pohodlné ovládání na tabletu:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
+- **Pohodlné ovládání dotykem:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
   Nic se samo neotevře, každý přepínač Na glóbu má **ikonku** (rychleji se hledá očima) a hlavička Listu ← · název · ✕
@@ -417,7 +417,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   Dál tu jsou: **👧👦 profily dětí** (každé dítě má svůj pas, deník, sérii, kvízy a hry; přepnutí jedním klepnutím,
   jména zůstanou jen v zařízení), **🔒 rodičovský zámek** (PIN na nastavení a „Pro rodiče“ – po třech špatných pokusech
   se čeká 30 s, pak déle –, volba „nepouštět odkazy ven“ (Wikipedie, Mapy.cz, weby rádií se neotevřou), vypnutí věcí z internetu –
-  rádia, fotky, Wikipedie, starty raket, hra na dvou iPadech), **⏸️ připomenutí přestávky** po 20–60 minutách
+  rádia, fotky, Wikipedie, starty raket, hra na dvou zařízeních), **⏸️ připomenutí přestávky** po 20–60 minutách
   (s nápadem na protažení), **🙈 skrytí témat** (zemětřesení a katastrofy, strašidelné pověsti, ohrožená zvířata,
   války a dobývání – skryté téma nenabídne ani hledání, Výpravy a Škola), **📽️ režim pro školní projektor** (velké písmo, bez nastavení; i odkazem s `?projektor`)
   a **📅 týdenní přehled** (minuty na glóbu, otázky a úspěšnost, nové státy, lekce).
@@ -477,7 +477,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   za správné odpovědi v řadě roste série 🔥. Karta státu ukazuje i „děkuji“ v místním jazyce (s přepisem a poslechem),
   karta Česka slova hymny; slovníček má 74 pojmů a pas přes 70 odznaků.
 - **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
-  🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou iPadech) – pozdravy
+  🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou zařízeních) – pozdravy
   a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
 - **Na počítači i nízkém notebooku** (třeba MacBook Air) sahají panely vlevo od hlavičky až ke spodní liště; při kvízu
   a hrách zůstane z hlavičky jen řádek s logem, takže se u otázek nemusí rolovat. Výprava a lekce mají Zpět/Další
@@ -704,7 +704,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   státu ukáže jeho hudební nástroj (16 států, s ukázkou zvuku), kalendář svátků má 21 nových významných dnů a kvíz
   Zvuky zvířat 44 hlasů.
 - **Hry:** Dobrodružství kolem světa (dítě samo vybírá, kam poletí dál), Souboj o mapu si pamatuje až tři rozehrané hry
-  a na dvou iPadech si hráči posílají smajlíky (jen pevná sada, žádný volný text); tlačítko ↺ Hrát znovu je všude stejné.
+  a na dvou zařízeních si hráči posílají smajlíky (jen pevná sada, žádný volný text); tlačítko ↺ Hrát znovu je všude stejné.
 - **Pro rodiče a školu:** hmatová mapa státu k tisku na reliéfní papír, v Co dál procvičit i nejčastější chyby dítěte
   a u článků o válkách a násilí se fotka z Wikipedie neukáže (text ano).
 - **Ovládání na iPadu:** kartu jde tahem prstem po nadpisu schovat a zase ukázat, legenda vrstev se posune vedle
@@ -725,7 +725,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
 - **Rychlost:** hry a nápověda se načtou až při prvním otevření, náhledy map ke stažení jsou ve WebP a okna jde zavřít
   tahem prstem dolů jako kartu.
 - **Rodina a hry:** rodinná výprava (o další zastávce se hlasuje), cestovatelský pas jako knížka (světadíly na stránkách,
-  listuje se do stran), hra na dvou iPadech i přes QR kód nebo odkaz a předčítání, které nepřeruší rozečtené slovo
+  listuje se do stran), hra na dvou zařízeních i přes QR kód nebo odkaz a předčítání, které nepřeruší rozečtené slovo
   (oznámení počká, až se dočte).
 - **Pro rodiče a školu:** vlastní otázky i s fotkou a sdílení sady otázek souborem, bingo až pro 30 dětí (vlajky nebo
   hlavní města, svět nebo Evropa), tabulka třídy z odkazů žáků s průměrem, nejčastějšími chybami a exportem do CSV
@@ -775,7 +775,7 @@ Interaktivní 3D glóbus s českými názvy a mapami k tisku. Běží jako stati
   sady otázek Zvířata světa a Krátká historie států do souboru, náhled souboru před načtením, kopírování otázky
   a test z vlastních otázek k tisku i s fotkami; záloha i s fotkami otázek a nahrávkami; cíle týdne „Objev 5 zvířat“
   a „Historie 10 států“ a v týdenním přehledu nová zvířata, rostliny a přečtené historie; náhled karty binga před
-  tiskem, QR kód na dvou iPadech se zvětší klepnutím; rodinná výprava se jmény toho, kdo hlasuje, hlasováním hlasem
+  tiskem, QR kód na dvou zařízeních se zvětší klepnutím; rodinná výprava se jmény toho, kdo hlasuje, hlasováním hlasem
   („první“, „druhá“) a obrázky zastávek.
 - **Hlas, klávesy a pas jako knížka:** povely „ukaž zvířata“, „ukaž okresy“, „zapni gejzíry“ (a „schovej …“)
   zapnou nebo vypnou vrstvu, „kvíz historie“, „kvíz rostliny“, „kvíz o zvířatech“ spustí rychlý kvíz; klávesy Z a R
@@ -1128,7 +1128,7 @@ Složka `data/` má 25,5 MB v 67 souborech a složkách. Největší:
 - Hudební nástroje: nahrávky z [Wikimedia Commons](https://commons.wikimedia.org/) (volné licence, odkaz na soubor je v kartě).
   Starty raket: [Launch Library 2](https://thespacedevs.com/llapi) (The Space Devs). Pověsti, vynálezy, ohrožená zvířata
   a výlety: vlastní texty, fotky z Wikipedie.
-- Hra na dvou iPadech: zprávy přes veřejné MQTT servery [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker),
+- Hra na dvou zařízeních: zprávy přes veřejné MQTT servery [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker),
   [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/) a [Mosquitto](https://test.mosquitto.org/) (zdarma, bez účtu).
 - Srážkový radar: [RainViewer](https://www.rainviewer.com/) (zdarma s uvedením zdroje). Vítr: [Open-Meteo](https://open-meteo.com/)
   (CC BY 4.0). Dřív a dnes: denní snímky NASA MODIS Terra z [NASA GIBS](https://earthdata.nasa.gov/gibs) (volné dílo).

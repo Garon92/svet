@@ -1,7 +1,7 @@
 // Losování státu pro referát (J096): učitel na tabuli nebo dítě doma vylosuje stát – z celého světa, nebo jen
 // z jednoho světadílu. Ukáže se velká vlajka a jméno; stát se v tomhle losování neopakuje, dokud se nevystřídají
 // všechny. Z výsledku rovnou karta státu na glóbu, nebo referát k tisku (s kontrolou a hodnocením – J098).
-import { h } from './dom.js?v=282c49d1';
+import { h } from './dom.js?v=2b624eb0';
 
 const SVETADILY = [['', '🌍 Celý svět'], ['evropa', '🏰 Evropa'], ['asie', '🐼 Asie'], ['afrika', '🦁 Afrika'],
   ['severni_amerika', '🦅 Severní Amerika'], ['jizni_amerika', '🦜 Jižní Amerika'], ['oceanie', '🦘 Austrálie a Oceánie']];
@@ -14,7 +14,6 @@ export function otevriLosovani({ info, ukazStat, referat }) {
   let d = document.getElementById('losovani');
   if (!d) {
     d = h('dialog', { id: 'losovani', class: 'dialog dialog-nastroj', 'aria-labelledby': 'losovani-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     d.addEventListener('close', () => clearInterval(casovac));
     document.body.append(d);
   }

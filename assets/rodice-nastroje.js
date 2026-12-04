@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=282c49d1';
-import { h } from './dom.js?v=282c49d1';
-import { TEMATA } from './kviz.js?v=282c49d1';
-import { mluv } from './hlas.js?v=282c49d1';
+import { smazVsechnyFotky } from './denik.js?v=2b624eb0';
+import { h } from './dom.js?v=2b624eb0';
+import { TEMATA } from './kviz.js?v=2b624eb0';
+import { mluv } from './hlas.js?v=2b624eb0';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=282c49d1';
+} from './rodice-zaklad.js?v=2b624eb0';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -64,7 +64,7 @@ export function sekceZamek({ onZmena }) {
     h('input', { type: 'checkbox', checked: !!z[klic], onchange: (e) => { const zz = zamek(); zz[klic] = e.target.checked; ulozZamek(zz); onZmena?.(); } }), h('span', {}, popis));
   return h('section', { class: 'rodice-sekce' },
     h('h3', {}, '🔒 Rodičovský zámek'),
-    prepinac('Vypnout věci z internetu: rádia, fotky, články z Wikipedie, starty raket a hru na dvou iPadech', 'bezInternetu'),
+    prepinac('Vypnout věci z internetu: rádia, fotky, články z Wikipedie, starty raket a hru na dvou zařízeních', 'bezInternetu'),
     prepinac('Nepouštět odkazy ven (Wikipedie, Mapy.cz, weby rádií…) – glóbus zůstane jediná otevřená stránka', 'bezOdkazu'),
     prepinac('Nastavení a „Pro rodiče“ chránit PINem', 'nastaveni'),
     // Sourozenci (J008): přepnout na jiné dítě jde jen s PINem – nikdo si „nepůjčí“ cizí pas.
@@ -284,7 +284,7 @@ export function sekceTyden(info = {}) {
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=282c49d1').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=2b624eb0').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
@@ -399,7 +399,6 @@ export function otevriSoukromi() {
   let d = document.getElementById('soukromi');
   if (!d) {
     d = h('dialog', { id: 'soukromi', class: 'dialog dialog-nastroj', 'aria-labelledby': 'soukromi-nadpis' });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     document.body.append(d);
   }
   const velikost = (klice) => klice.reduce((s, k) => { try { return s + (localStorage.getItem(k)?.length || 0); } catch { return s; } }, 0);
@@ -430,7 +429,7 @@ export function otevriSoukromi() {
             const b = e.currentTarget;
             if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = 'Opravdu smazat fotky, hlasové vzkazy a uložené články? Nejde to vrátit.'; return; }
             b.disabled = true;
-            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=282c49d1').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=282c49d1').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=2b624eb0').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=2b624eb0').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
             b.replaceWith(h('span', { class: 'poznamka soukromi-db-smazano' }, '✓ Smazáno'));
           },
         }, 'Smazat'))))),
@@ -439,7 +438,7 @@ export function otevriSoukromi() {
         if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení, fotky v deníku a uložené články)?'; return; }
         b.disabled = true;
         for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
-        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=282c49d1').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=282c49d1').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=2b624eb0').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=2b624eb0').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
         location.reload();
       } }, '🗑️ Smazat všechno')),
       h('h3', {}, 'Kam se glóbus připojuje'),
@@ -447,7 +446,7 @@ export function otevriSoukromi() {
         h('li', {}, 'Mapy a satelitní snímky: Esri, NASA GIBS, OpenFreeMap, AWS (výšky terénu).'),
         h('li', {}, 'Články a fotky: Wikipedie, Wikimedia Commons, iNaturalist.'),
         h('li', {}, 'Počasí a vítr: Open-Meteo · radar: RainViewer · zemětřesení: USGS · ISS: wheretheiss.at · starty raket: The Space Devs.'),
-        h('li', {}, 'Rádia: servery jednotlivých rádií (Radio Browser) · hra na dvou iPadech: veřejný MQTT server (jen odpovědi, žádná jména).'),
+        h('li', {}, 'Rádia: servery jednotlivých rádií (Radio Browser) · hra na dvou zařízeních: veřejný MQTT server (jen odpovědi, žádná jména).'),
         h('li', {}, 'Noční obloha: snímky a polohy hvězd z CDS (Štrasburk) · polární záře: NOAA · hledání míst, která glóbus nezná: OpenStreetMap (Nominatim).'),
         h('li', {}, 'Kvůli připojení vidí tyto služby adresu (IP) zařízení – jako každá webová stránka. Poloha z „Kde jsem?“ se nikam neposílá.')),
       h('p', { class: 'poznamka' }, 'Žádné reklamy, měření návštěvnosti ani cookies třetích stran.')));
