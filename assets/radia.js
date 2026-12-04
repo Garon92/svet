@@ -2,8 +2,8 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=c9f2a8ff';
-import { bezOdkazu } from './rodice-zaklad.js?v=c9f2a8ff';
+import { h } from './dom.js?v=9703fc8c';
+import { bezOdkazu } from './rodice-zaklad.js?v=9703fc8c';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -440,7 +440,7 @@ export class Radia {
       return;
     }
     if (this.nacitaPisne) return;
-    this.nacitaPisne = import('./radio-pisen.js?v=c9f2a8ff').then(({ TedHraje }) => {
+    this.nacitaPisne = import('./radio-pisen.js?v=9703fc8c').then(({ TedHraje }) => {
       this.tedHraje = new TedHraje((pisen) => {
         this.pisen = pisen;
         this.vykresliPrehravac();

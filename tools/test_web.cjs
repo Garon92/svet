@@ -9811,12 +9811,18 @@ const ticho = (k) => k.addInitScript(() => {
         [...document.querySelectorAll('#kvizy3 .kviz-moznost')].find((b) => b.dataset.moznost === String(o?.a))?.click();
         const mapa = document.querySelector('#kvizy3 .kvizy3-mapa');
         v.mapa = !!mapa;
+        const puvodniHlava = document.querySelector('#info .info-hlava');
         mapa?.click();
         for (let t = 0; t < 50 && document.querySelector('#kvizy3[open]'); t += 1) await cekej(100);
         v.zavreno = !document.querySelector('#kvizy3[open]');
         const text = (o?.vysvetleni || '@@').slice(0, 40);
-        for (let t = 0; t < 80 && !(document.querySelector('#info:not([hidden])')?.textContent || '').includes(text); t += 1) await cekej(100);
-        v.karta = (document.querySelector('#info:not([hidden])')?.textContent || '').includes(text);
+        const novaKarta = () => {
+          const el = document.querySelector('#info:not([hidden])');
+          return !!el && el.querySelector('.info-hlava') !== puvodniHlava && el.textContent.includes(text);
+        };
+        // Kvíz může vylosovat stejné město jako původní karta pod dialogem.
+        for (let t = 0; t < 80 && !novaKarta(); t += 1) await cekej(100);
+        v.karta = novaKarta();
         document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
         [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].find((b) => b.getAttribute('aria-label').includes('Města na vodě'))?.click();
         return v;
@@ -9853,9 +9859,15 @@ const ticho = (k) => k.addInitScript(() => {
         const stitky = [...document.querySelectorAll('#info:not([hidden]) .trojmezi-statu .stitek')];
         const v = { trojmezi: stitky.map((b) => b.textContent).sort() };
         stitky.find((b) => /Německo/.test(b.textContent) && /Polsko/.test(b.textContent))?.click();
-        await cekej(2500);
-        const c = g.map.getCenter();
-        v.stred = [Math.round(c.lng * 10) / 10, Math.round(c.lat * 10) / 10];
+        for (let t = 0; t < 100 && (g.map.isMoving() || Math.abs(g.map.getZoom() - 9) > 0.1); t += 1) await cekej(100);
+        const bod = g.map.project([14.81, 50.858]);
+        const platno = g.map.getCanvas().getBoundingClientRect();
+        const x = platno.left + bod.x, y = platno.top + bod.y;
+        const levyOkraj = Math.max(...['#info', '.hlavicka', '.akce', '#legenda-mapy'].map((selektor) =>
+          document.querySelector(selektor).getBoundingClientRect().right));
+        v.poloha = [(x - levyOkraj) / (platno.right - levyOkraj), bod.y / platno.height];
+        v.zoom = g.map.getZoom();
+        v.naMape = !!document.elementFromPoint(x, y)?.closest('.maplibregl-canvas-container');
         g.zopakujPo = 0;
         document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
         for (let t = 0; t < 30 && !document.querySelector('#stav:not([hidden]) .zopakuj-hrat'); t += 1) await cekej(100);
@@ -9871,7 +9883,7 @@ const ticho = (k) => k.addInitScript(() => {
         return v;
       });
       ocekavej(trojmezi.trojmezi.join() === '📍 Německo + Polsko,📍 Polsko + Slovensko,📍 Rakousko + Německo,📍 Rakousko + Slovensko'
-        && Math.abs(trojmezi.stred[0] - 14.8) < 0.15 && Math.abs(trojmezi.stred[1] - 50.9) < 0.15
+        && trojmezi.naMape && Math.abs(trojmezi.zoom - 9) < 0.1 && trojmezi.poloha.every((osa) => Math.abs(osa - 0.5) < 0.12)
         && /Zopakuj si: Česko/.test(trojmezi.nabidka) && trojmezi.otazky.length === 3 && trojmezi.otazky[0][0] === 'Praha'
         && trojmezi.otazky.every(([, n, ok]) => n === 4 && ok) && trojmezi.hra >= 3, `trojmezí v kartě státu a Zopakuj si kartu (${JSON.stringify(trojmezi)})`);
       // Nové řádky v kartách (dávka 533): rostliny a ostrovy ve státě, okresy a historická země kraje, okresní město,
