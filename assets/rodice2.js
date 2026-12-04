@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=ade2004f';
-import { mluv } from './hlas.js?v=ade2004f';
-import { oslava, zvuk } from './efekty.js?v=ade2004f';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=ade2004f';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=ade2004f';
-import { zmensiFotku } from './denik.js?v=ade2004f';
+import { h } from './dom.js?v=fad38cb1';
+import { mluv } from './hlas.js?v=fad38cb1';
+import { oslava, zvuk } from './efekty.js?v=fad38cb1';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=fad38cb1';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=fad38cb1';
+import { zmensiFotku } from './denik.js?v=fad38cb1';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -621,7 +621,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=ade2004f')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=fad38cb1')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);

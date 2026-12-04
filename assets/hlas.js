@@ -1,4 +1,4 @@
-import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=ade2004f';
+import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=fad38cb1';
 
 // Pro čtení má přednost český hlas zařízení. Při ručním čtení jej může zastoupit přibalený český hlas.
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.
@@ -738,7 +738,7 @@ export function sHlasem(moznost, cteni) {
     const maHlas = !jeCesky(c.jazyk) && umiJazyk(c.jazyk);
     mluv(maHlas ? c : c.prepis || c.text, { tlacitko: b });
   });
-  reproduktor.classList.add('moznost-hlas');
+  reproduktor.classList.add('moznost-hlas', 'hlas-v-rohu');
   obal.append(moznost, reproduktor);
   return obal;
 }

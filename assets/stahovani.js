@@ -1,8 +1,9 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { $, h } from './dom.js?v=ade2004f';
-import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
-import { tlacitkoHlas } from './hlas.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { $, h } from './dom.js?v=fad38cb1';
+import { sCtenimDialogu } from './dialog-cteni.js?v=fad38cb1';
+import { tlacitkoHlas } from './hlas.js?v=fad38cb1';
 
 // Slepé a obrysové mapy jsou přesně na A4 (na šířku nebo na výšku) – náhled se pak neořezává.
 const jeA4 = (m) => m.format?.startsWith('A4');
@@ -52,7 +53,7 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
     d.close();
     api.zastavOtaceni();
     const o = api.oblasti[oblast.slozka];
-    api.map?.flyTo({ center: o.center, zoom: api.zoomCeleZeme() + (o.zoom - 1.4), pitch: 0, bearing: 0, duration: 1800 });
+    api.map?.flyTo({ center: o.center, offset: oblast.slozka === '07_Cely_svet' ? [0, 0] : posunNaMape(api.map), zoom: api.zoomCeleZeme() + (o.zoom - 1.4), pitch: 0, bearing: 0, duration: 1800 });
   };
   ukazat.textContent = `Ukázat ${api.oblasti[oblast.slozka]?.koho || oblast.nazev} na glóbu`;
   sCtenimDialogu(ukazat);

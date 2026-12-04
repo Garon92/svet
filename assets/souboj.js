@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni } from './dom.js?v=ade2004f';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=ade2004f';
-import { oslava, zvuk } from './efekty.js?v=ade2004f';
-import { pozdravStatu } from './pozdravy.js?v=ade2004f';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=ade2004f';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=ade2004f';
-import { zapnuto } from './pristupnost.js?v=ade2004f';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=ade2004f';
+import { h, nastavSbaleni } from './dom.js?v=fad38cb1';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=fad38cb1';
+import { oslava, zvuk } from './efekty.js?v=fad38cb1';
+import { pozdravStatu } from './pozdravy.js?v=fad38cb1';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=fad38cb1';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=fad38cb1';
+import { zapnuto } from './pristupnost.js?v=fad38cb1';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=fad38cb1';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -809,13 +809,16 @@ export class Souboj {
     this.pozdeji(() => { z.remove(); this.pulzy = this.pulzy.filter((x) => x !== z); }, 1800, true);
   }
 
-  // Když je cíl mimo obrazovku, glóbus se k němu posune.
+  // Bod musí být na odkryté části mapy. Jeho souřadnice mohou spadat i pod panel s otázkou.
   ukazNaMape(id) {
     const bod = this.hra?.body[id];
     if (!bod) return;
     const p = this.map.project(bod);
     const r = this.map.getCanvas().getBoundingClientRect();
-    if (p.x < 40 || p.y < 40 || p.x > r.width - 40 || p.y > r.height - 40) this.map.easeTo({ center: bod, offset: this.api.posun(), duration: 900 });
+    const naMape = document.elementFromPoint(r.left + p.x, r.top + p.y)?.closest('.maplibregl-canvas-container');
+    if (!naMape || p.x < 40 || p.y < 40 || p.x > r.width - 40 || p.y > r.height - 40) {
+      this.map.easeTo({ center: bod, offset: this.api.posun(), duration: 900 });
+    }
   }
 
   // Přiblížit všechna území hráče (B050) – i s hlavním městem. Bez území se ukáže celá mapa hry.
@@ -1157,8 +1160,8 @@ export class Souboj {
     const obrance = akce !== 'oprava' && hra.vlastnik[id] != null ? hra.hraci[hra.vlastnik[id]] : null;
     this.utok = { utocnik: p, obrance, id };
     if (akce !== 'oprava') this.cara(p, id);
-    if (p.pc) this.ukazNaMape(id);
     this.otazka(p, akce === 'oprava' ? 'oprava' : obrance ? 'utok' : 'volne');
+    if (p.pc) this.ukazNaMape(id);
   }
 
   // Hot-seat: obránce je jiný člověk – nejdřív předat zařízení (ať nevidí odpověď útočníka napřed).

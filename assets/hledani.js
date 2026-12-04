@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=ade2004f';
-import { dataUrl } from './styl.js?v=ade2004f';
+import { tlacitkoHlas } from './hlas.js?v=fad38cb1';
+import { dataUrl } from './styl.js?v=fad38cb1';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -540,7 +540,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=ade2004f').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=fad38cb1').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -754,6 +754,7 @@ export class Hledani {
       volba.append(ikona, n);
       if (d.textContent) volba.append(d);
       const hlas = tlacitkoHlas(null, { text: n.textContent, jazyk: n.lang || undefined }, `Přečíst: ${n.textContent}`);
+      hlas.classList.add('hlas-v-rohu');
       hlas.addEventListener('mousedown', (ev) => ev.preventDefault());
       li.append(volba, hlas);
       volba.addEventListener('mousedown', (ev) => ev.preventDefault());

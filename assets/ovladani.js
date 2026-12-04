@@ -4,10 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=ade2004f';
-import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=ade2004f';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=ade2004f';
+import { h } from './dom.js?v=fad38cb1';
+import { sCtenimDialogu } from './dialog-cteni.js?v=fad38cb1';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=fad38cb1';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=fad38cb1';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };
@@ -15,7 +15,11 @@ const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'd
 const DALSI_STRANKY = { vzhled: { ikona: '⚙️', nazev: 'Vzhled mapy' }, offline: { ikona: '📥', nazev: 'Bez internetu' } };
 const bezIkony = (t) => String(t).replace(/^\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*\s*/u, '');
 function sHlasem(prvek, nazev) {
-  return akceSCtenim(prvek, nazev, 'list-par', { znacka: 'div', tridaHlasu: 'list-hlas-akce' });
+  const obal = akceSCtenim(prvek, nazev, 'list-par', { znacka: 'div', tridaHlasu: 'list-hlas-akce' });
+  if (prvek.matches('#list-zpet, .list-karta, .list-stitek, .prepinac, .podklad, .offline-cast, details, .tlacitko-sekundarni')) {
+    obal.lastElementChild.classList.add('hlas-v-rohu');
+  }
+  return obal;
 }
 
 /**
@@ -160,7 +164,7 @@ export function vytvorOvladani(api) {
       }, '⭐'));
     const tl = polozka.firstElementChild;
     const hlas = tlacitkoNazvu(tl, () => tl.querySelector('strong').textContent);
-    hlas.classList.add('list-hlas-akce');
+    hlas.classList.add('list-hlas-akce', 'hlas-v-rohu');
     tl.after(hlas);
     obnovDlazdici(tl);
     return polozka;

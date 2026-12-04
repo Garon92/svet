@@ -2,9 +2,10 @@
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 // Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=ade2004f';
-import { mluv } from './hlas.js?v=ade2004f';
-import { oslava, zvuk } from './efekty.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h } from './dom.js?v=fad38cb1';
+import { mluv } from './hlas.js?v=fad38cb1';
+import { oslava, zvuk } from './efekty.js?v=fad38cb1';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -179,7 +180,6 @@ class Hledacka {
     this.vyreseno = true;
     const stred = stredCile(u.cil, bod || this.map.getCenter().toArray());
     this.znacka(stred, u.ikona);
-    this.map.flyTo({ center: stred, zoom: Math.max(this.map.getZoom(), u.cil.dosah && u.cil.dosah < 400 ? 4.2 : 2.6), duration: 1400 });
     const posledni = this.index + 1 >= this.ukoly.length;
     this.zprava.textContent = `${uvod} ${u.fakt}`;
     mluv(`${uvod} ${u.fakt}`);
@@ -187,6 +187,7 @@ class Hledacka {
     this.panel.querySelector('.kviz-body').textContent = `★ ${this.body}`;
     const li = this.panel.querySelectorAll('.hledacka-seznam li')[this.index];
     if (li) li.className = `hotovo-${u.stav}`;
+    this.map.flyTo({ center: stred, offset: posunNaMape(this.map), zoom: Math.max(this.map.getZoom(), u.cil.dosah && u.cil.dosah < 400 ? 4.2 : 2.6), duration: 1400 });
   }
 
   dalsi() {

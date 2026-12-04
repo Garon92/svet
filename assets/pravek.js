@@ -2,8 +2,9 @@
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json;
 // kambrium, devon a karbon (500–300 mil. let) model Merdith et al. 2021 (EarthByte, CC BY 4.0).
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ade2004f';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=fad38cb1';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=fad38cb1';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: [27.38, 10.09], 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -150,7 +151,6 @@ export class Pravek {
   kdeCesko() {
     const bod = CESKO_V_PRAVEKU[this.era.ma];
     if (!bod) return;
-    this.map.flyTo({ center: bod, zoom: Math.max(this.map.getZoom(), 2.6), pitch: 0, bearing: 0, duration: 1400 });
     const sirka = Math.abs(Math.round(bod[1]));
     const jih = bod[1] < 0;
     const kde = sirka < 24 ? 'v teplých tropech u rovníku – jako dnes Sahara nebo Karibik' : sirka < 40 ? 'v teplém subtropickém pásu – jako dnes Středomoří'
@@ -158,6 +158,7 @@ export class Pravek {
     this.zprava.textContent = this.era.ma
       ? `Před ${this.era.ma} miliony let leželo území dnešního Česka asi na ${sirka}. rovnoběžce ${jih ? 'jižní' : 'severní'} šířky – ${kde}. Dnes je na 50. rovnoběžce severní šířky.`
       : 'Dnes leží Česko na 50. rovnoběžce severní šířky.';
+    this.map.flyTo({ center: bod, offset: posunNaMape(this.map), zoom: Math.max(this.map.getZoom(), 2.6), pitch: 0, bearing: 0, duration: 1400 });
   }
 
   vykresli() {
@@ -180,8 +181,8 @@ export class Pravek {
       this.zprava,
       this.dino.length ? h('div', { class: 'stitky planeta-mista' }, ...this.dino.map((f) => h('button', {
         type: 'button', class: 'stitek', onclick: () => {
-          this.map.flyTo({ center: f.geometry.coordinates, zoom: Math.max(this.map.getZoom(), 2.4), duration: 1400 });
           this.api.karta(f.properties, era);
+          this.map.flyTo({ center: f.geometry.coordinates, offset: posunNaMape(this.map), zoom: Math.max(this.map.getZoom(), 2.4), duration: 1400 });
         },
       }, f.properties.ikona === '☄️' ? `${f.properties.ikona} ` : h('img', {
         class: 'dino-ikonka', src: `data/dino/${f.properties.did}.png`, alt: '', onerror: (e) => e.currentTarget.replaceWith(`${f.properties.ikona} `),
@@ -199,8 +200,8 @@ export class Pravek {
   ukazDino(nazev) {
     const f = this.dino.find((x) => x.properties.n === nazev);
     if (!f) return;
-    this.map.flyTo({ center: f.geometry.coordinates, zoom: Math.max(this.map.getZoom(), 2.4), pitch: 0, bearing: 0, duration: 1400 });
     this.api.karta(f.properties, this.era);
+    this.map.flyTo({ center: f.geometry.coordinates, offset: posunNaMape(this.map), zoom: Math.max(this.map.getZoom(), 2.4), pitch: 0, bearing: 0, duration: 1400 });
   }
 
   klik(e) {

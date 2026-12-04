@@ -1,10 +1,11 @@
 // Hra na cestovatele: z Prahy do Tokia, New Yorku nebo Kapského Města vlakem, autobusem, lodí a letadlem.
 // Letadlo je rychlé, ale drahé, vlak a loď levnější, ale pomalé – kdo se vejde do rozpočtu, vyhrál.
 // Ceny a doby jsou zaokrouhlené a jen přibližné (aby šly porovnat), trasy podle skutečných spojení.
-import { h } from './dom.js?v=ade2004f';
-import { mluv } from './hlas.js?v=ade2004f';
-import { oslava, zvuk } from './efekty.js?v=ade2004f';
-import { oblouk } from './mereni.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h } from './dom.js?v=fad38cb1';
+import { mluv } from './hlas.js?v=fad38cb1';
+import { oslava, zvuk } from './efekty.js?v=fad38cb1';
+import { oblouk } from './mereni.js?v=fad38cb1';
 
 export const MESTA = {
   PRG: ['Praha', 14.42, 50.09], VIE: ['Vídeň', 16.37, 48.21], BER: ['Berlín', 13.4, 52.52], MUN: ['Mnichov', 11.58, 48.14], PAR: ['Paříž', 2.35, 48.86],
@@ -86,9 +87,9 @@ class Cestovatel {
     this.zprava = 'Vyber, čím pojedeš dál. Letadlo je rychlé, ale drahé – vlak a loď jsou levnější, ale pomalé.';
     this.pridejVrstvu();
     this.nakresli();
-    this.map.flyTo({ center: MESTA.PRG.slice(1), zoom: 3.2, pitch: 0, bearing: 0, duration: 1400 });
     mluv(`Cestuješ z Prahy do města ${MESTA[this.cil][0]}. Máš ${kc(this.rozpocet)}.`);
     this.vykresli();
+    this.map.flyTo({ center: MESTA.PRG.slice(1), offset: posunNaMape(this.map), zoom: 3.2, pitch: 0, bearing: 0, duration: 1400 });
   }
 
   pridejVrstvu() {
@@ -145,13 +146,19 @@ class Cestovatel {
     this.zprava = `${DOPRAVA[s.druh].ikona} ${DOPRAVA[s.druh].nazev} z města ${MESTA[s.z][0]} do města ${MESTA[s.do][0]}.${s.fakt ? ` ${s.fakt}` : ''}`;
     if (s.fakt) mluv(s.fakt);
     this.nakresli();
-    this.map.flyTo({ center: MESTA[s.do].slice(1), zoom: Math.min(this.map.getZoom(), 3.4), duration: 1600 });
-    if (this.ted === this.cil) return this.konec();
-    if (!spojeniZ(this.ted).some((x) => x.cena <= this.penize)) {
-      this.zprava += ' 😬 Došly ti peníze – odsud už se dál nedostaneš. Vrať poslední cestu nebo začni znovu.';
-      zvuk('chyba');
+    if (this.ted === this.cil) this.konec();
+    else {
+      if (!spojeniZ(this.ted).some((x) => x.cena <= this.penize)) {
+        this.zprava += ' 😬 Došly ti peníze – odsud už se dál nedostaneš. Vrať poslední cestu nebo začni znovu.';
+        zvuk('chyba');
+      }
+      this.vykresli();
     }
-    this.vykresli();
+    this.ukazMesto();
+  }
+
+  ukazMesto() {
+    this.map.flyTo({ center: MESTA[this.ted].slice(1), offset: posunNaMape(this.map), zoom: Math.min(this.map.getZoom(), 3.4), duration: 1600 });
   }
 
   zpet() {
@@ -163,6 +170,7 @@ class Cestovatel {
     this.zprava = `Vrátil ses do města ${MESTA[s.z][0]}.`;
     this.nakresli();
     this.vykresli();
+    this.ukazMesto();
   }
 
   konec() {

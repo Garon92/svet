@@ -352,7 +352,8 @@ const ticho = (k) => k.addInitScript(() => {
         stav: document.getElementById('stav').hidden ? '' : document.getElementById('stav').textContent,
         prvku: [...document.querySelectorAll('button, input, select, a[href]')].filter(vidim).length,
         // Vlastní ovládání glóbu (bez tlačítek mapy MapLibre vpravo dole): hledání, 🎤, 🔈, dok a 🌍.
-        vlastni: [...document.querySelectorAll('button, input, select, a[href]')].filter((el) => vidim(el) && !el.closest('.maplibregl-ctrl')).map((el) => el.id || el.className),
+        vlastni: [...document.querySelectorAll('button, input, select, a[href]')].filter((el) => vidim(el) && !el.closest('.maplibregl-ctrl'))
+          .map((el) => el.classList.contains('tlacitko-hlas') ? 'tlacitko-hlas' : el.id || el.className),
       };
     });
     ocekavej(!klid.okna.length && !klid.bubliny && !klid.list && !klid.karta && !/Věděl jsi/.test(klid.stav), `klidný start: nic se samo neotevře (${JSON.stringify(klid)})`);
@@ -3467,11 +3468,43 @@ const ticho = (k) => k.addInitScript(() => {
       const rec = await page.evaluate(() => window.__cteni.join(' '));
       ocekavej(rec === nazev, `tlampač má přečíst „${nazev}“, přečetl „${rec}“`);
     };
+    // Každé písmeno tlačítka se dá stisknout i s reproduktorem v jeho rohu.
+    const overNazevAKlep = async (text, akce) => {
+      await text.scrollIntoViewIfNeeded();
+      const vsechnaPismena = await text.evaluate((el, selektor) => {
+        const cil = el.closest(selektor);
+        if (!cil) return false;
+        const hlas = cil.nextElementSibling;
+        if (!hlas?.matches('button.tlacitko-hlas')) return false;
+        const h = hlas.getBoundingClientRect();
+        const stredHlasu = document.elementFromPoint(h.left + h.width / 2, h.top + h.height / 2);
+        if (!hlas.contains(stredHlasu)) return false;
+        const strom = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let uzel;
+        while ((uzel = strom.nextNode())) {
+          if (!uzel.textContent.trim()) continue;
+          const rozsah = document.createRange();
+          rozsah.selectNodeContents(uzel);
+          for (const r of rozsah.getClientRects()) {
+            if (!r.width || !r.height) continue;
+            if (r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top) return false;
+            const y = r.top + r.height / 2;
+            for (const x of [r.left + 1, r.left + r.width / 2, r.right - 1]) {
+              if (!cil.contains(document.elementFromPoint(x, y))) return false;
+            }
+          }
+        }
+        return true;
+      }, akce);
+      ocekavej(vsechnaPismena, `název „${await text.innerText()}“ zůstává dosažitelný po celé šířce`);
+    };
+    await overNazevAKlep(page.locator('#hraj-tlacitko .dok-popisek'), 'button');
     await prectiNazev(page.locator('#hraj-tlacitko + .tlacitko-hlas'), 'Hraj');
     ocekavej(await page.locator('#list').isHidden(), 'přečtení Hraj neotevřelo nabídku');
     await page.evaluate(() => window.globus.akce.tisk());
     const prvniVolbaTisku = page.locator('#tisk[open] .tisk-volba').first();
     const volbaPredCtenim = await prvniVolbaTisku.locator('input').isChecked();
+    await overNazevAKlep(prvniVolbaTisku, 'label');
     await prectiNazev(page.locator('#tisk .tisk-volba + .tlacitko-hlas').first(), 'Zeměpisná síť');
     ocekavej(await prvniVolbaTisku.locator('input').isChecked() === volbaPredCtenim, 'Přečtení volby tisku nezměnilo zaškrtnutí.');
     await prectiNazev(page.locator('#tisk .dialog-hlas-zavrit'), 'Zavřít');
@@ -3481,10 +3514,12 @@ const ticho = (k) => k.addInitScript(() => {
     await page.fill('#hledat', 'francie');
     await cekejNaVysledky(page, 'francie');
     const vysledekFrancie = page.locator('#vysledky .vysledek-radek').filter({ has: page.getByText('Francie', { exact: true }) }).first();
+    await overNazevAKlep(vysledekFrancie.locator('.nazev'), '[role="option"]');
     await prectiNazev(vysledekFrancie.locator('.tlacitko-hlas'), 'Francie');
     ocekavej(await vysledekFrancie.isVisible() && await page.locator('#info').isHidden(), 'poslech výsledku hledání ponechal otevřený seznam');
     await vysledekFrancie.getByRole('option').click();
-    await page.waitForFunction(() => /Francie/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, { timeout: 30_000 });
+    await cekejNa(page, 'načtené údaje před čtením karty Francie', () => /Francie/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || '')
+      && [...document.querySelectorAll('#info .fakta dt')].some((d) => /Rozloha/.test(d.textContent)));
     await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#info .info-hlava .tlacitko-hlas').click(); });
     await page.waitForFunction(() => /Francie/.test(window.__cteni.join(' ')) && /Rozloha/.test(window.__cteni.join(' ')), null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
@@ -3512,6 +3547,15 @@ const ticho = (k) => k.addInitScript(() => {
     ]) {
       if (stranka) await page.evaluate((s) => window.globus.ovladani.otevri(s), stranka);
       const predPoslechem = await stavListu();
+      if (nazev === 'Pexeso') {
+        const hra = page.locator(`#list ${volba}`).first();
+        await overNazevAKlep(hra.locator('strong'), 'button');
+        const sPoslechem = await hra.boundingBox();
+        await page.locator('#tlampace').click();
+        const bezPoslechu = await hra.boundingBox();
+        ocekavej(Math.abs(sPoslechem.width - bezPoslechu.width) < 1 && Math.abs(sPoslechem.height - bezPoslechu.height) < 1, 'poslech nemění rozměry herní dlaždice');
+        await page.locator('#tlampace').click();
+      }
       await prectiNazev(page.locator(`#list ${volba} + .list-hlas-akce`).first(), nazev);
       ocekavej(JSON.stringify(await stavListu()) === JSON.stringify(predPoslechem), `hlavní nabídka zůstala po předčítání ${volba} nezměněná`);
     }
@@ -3819,13 +3863,84 @@ const ticho = (k) => k.addInitScript(() => {
     // Telefon: 🎲 v přehrávači jen přeletí a hraje (velká karta by přehrávač i s kostkou zakryla);
     // v kartě je 🎲 přichycené dole, takže jde házet dokola.
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(async () => {
+      document.getElementById('vrstva-radia').click();
+      const R = window.globus.radia;
+      const praha = R.data.mista.features.find((f) => f.properties.s === 'CZE').properties;
+      await R.api.ukazMisto(praha.i);
+    });
+    // Výběr sousedního města nechá na mapě vidět i jeho značku. Cílové místo vezmeme z otevřené karty,
+    // střed volné mapy určíme podle skutečných panelů, nezávisle na tom, jak jej počítá aplikace.
+    const prvniStanice = page.locator('#info .radio-stanice').first();
+    for (const [width, height] of [[844, 390], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      const puvodni = await prvniStanice.getAttribute('data-stanice');
+      await page.locator('#info .radia-okoli .stitek').first().click();
+      await cekejNa(page, 'přelet k jiné stanici se stejnou otevřenou kartou', (i) => {
+        const j = document.querySelector('#info:not([hidden]) .radio-stanice')?.dataset.stanice;
+        return j && j !== i && !window.globus.map.isMoving();
+      }, puvodni);
+      const poloha = await page.evaluate(() => {
+        const { map, radia } = window.globus;
+        const id = Number(document.querySelector('#info .radio-stanice').dataset.stanice);
+        const { n, bod } = radia.misto(radia.stanice(id).misto);
+        const { x, y } = map.project(bod);
+        const platno = map.getContainer().getBoundingClientRect();
+        const hlavicka = document.querySelector('.hlavicka').getBoundingClientRect();
+        const karta = document.getElementById('info').getBoundingClientRect();
+        const dok = document.querySelector('.akce').getBoundingClientRect();
+        const sirka = innerWidth > innerHeight;
+        const pravy = sirka ? karta.left : platno.right;
+        const spodni = sirka ? dok.top : karta.top;
+        const px = platno.left + x, py = platno.top + y;
+        return {
+          misto: n, x: (px - platno.left) / (pravy - platno.left), y: (py - hlavicka.bottom) / (spodni - hlavicka.bottom),
+          naMape: !!document.elementFromPoint(px, py)?.closest('.maplibregl-canvas-container'),
+        };
+      });
+      ocekavej(poloha.naMape && Math.abs(poloha.x - 0.5) <= 0.18 && Math.abs(poloha.y - 0.5) <= 0.18,
+        `stanice uprostřed odkryté mapy při otevřené kartě ${width}×${height} (${JSON.stringify(poloha)})`);
+    }
+    await page.locator('#info .radio-stanice').first().click();
+    await cekejNa(page, 'spuštěný přehrávač rádia', () => window.globus.radia.stav === 'hraje');
+    await page.locator('#objevuj-tlacitko .dok-popisek').click();
+    ocekavej(await page.locator('#list').isVisible(), 'Objevuj lze otevřít přímo z karty hrající stanice');
+    await page.locator('#list-zavrit').click();
+    const zavritKartuRadia = page.locator('#info .info-ovladani .zavrit');
+    if (await zavritKartuRadia.isVisible()) await zavritKartuRadia.click();
+    for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      const rozmeryDoku = () => page.locator('.dok-tlacitko, #domu').evaluateAll((tlacitka) => tlacitka.map((b) => {
+        const { x, y, width, height } = b.getBoundingClientRect();
+        return [x, y, width, height];
+      }));
+      await page.locator('#radio-prehravac .radio-hlavni').waitFor();
+      const sPoslechem = await rozmeryDoku();
+      const prekryti = await page.evaluate(() => {
+        const r = document.getElementById('radio-prehravac').getBoundingClientRect();
+        const chyby = [];
+        for (const b of document.querySelectorAll('.dok-tlacitko, #domu, .dok-volba .tlacitko-hlas')) {
+          const box = b.getBoundingClientRect();
+          if (r.left < box.right && box.left < r.right && r.top < box.bottom && box.top < r.bottom) chyby.push(b.id || b.getAttribute('aria-label'));
+        }
+        return chyby;
+      });
+      ocekavej(!prekryti.length, `rádio zakrývá ovládání glóbu na ${width}×${height}: ${prekryti.join(', ')}`);
+      await page.locator('#tlampace').click();
+      const bezPoslechu = await rozmeryDoku();
+      ocekavej(sPoslechem.length === 4 && bezPoslechu.every((r, i) => r.every((v, j) => Math.abs(v - sPoslechem[i][j]) < 1)),
+        `dok drží polohu i rozměry při přepnutí poslechu na ${width}×${height} (${JSON.stringify({ sPoslechem, bezPoslechu })})`);
+      await page.locator('#tlampace').click();
+      await page.locator('#objevuj-tlacitko .dok-popisek').click();
+      ocekavej(await page.locator('#list').isVisible() && await page.locator('#objevuj-tlacitko').getAttribute('aria-expanded') === 'true',
+        `při poslechu rádia lze na ${width}×${height} otevřít Objevuj`);
+      await page.locator('#list-zavrit').click();
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
     const kostka = await page.evaluate(async () => {
       const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
       const R = window.globus.radia;
-      document.getElementById('vrstva-radia').click();
       const praha = R.data.mista.features.find((f) => f.properties.s === 'CZE').properties;
-      R.hraj(R.podleMista.get(praha.i)[0]);
-      for (let i = 0; i < 40 && R.stav !== 'hraje'; i++) await cekej(25);
       const pred = R.ted;
       [...document.querySelectorAll('#radio-prehravac button')].find((b) => b.getAttribute('aria-label') === 'Náhodné rádio ze světa').click();
       for (let i = 0; i < 80 && R.ted === pred; i++) await cekej(25);
@@ -3847,6 +3962,63 @@ const ticho = (k) => k.addInitScript(() => {
       document.getElementById('vrstva-radia').click();
       return v;
     });
+    // Otevírání karty bez přeletu má ponechat původní místo uprostřed odkryté mapy.
+    // Očekávaný bod vychází z viditelných hran panelů, bez použití výpočtu kamery aplikace.
+    {
+      await page.evaluate(() => {
+        document.querySelector('#vrstvy-vychozi').click();
+        window.globus.map.jumpTo({ center: [15, 49], zoom: 6, bearing: 0, pitch: 0 });
+      });
+      const stredMeziPanely = () => page.evaluate(() => {
+        const hlavicka = document.querySelector('.hlavicka').getBoundingClientRect();
+        const karta = document.querySelector('#info').getBoundingClientRect();
+        const dok = document.querySelector('.akce').getBoundingClientRect();
+        const vpravo = innerWidth > innerHeight && karta.width ? karta.left : innerWidth;
+        const dole = Math.min(dok.height ? dok.top : innerHeight, innerWidth < innerHeight && karta.height ? karta.top : innerHeight);
+        return [vpravo / 2, (hlavicka.bottom + dole) / 2];
+      });
+      const zemepisnyBod = (misto) => page.evaluate((p) => window.globus.map.unproject(p).toArray(), misto);
+      const overBod = (bod, misto, popis) => cekejNa(page, popis, ({ bod, misto }) => {
+        const p = window.globus.map.project(bod);
+        return Math.hypot(p.x - misto[0], p.y - misto[1]) < 12;
+      }, { bod, misto });
+      const sbalit = page.locator('#info .karta-sbalit');
+      const zavrit = page.locator('#info .info-ovladani .zavrit');
+      // Po zavření rádia se prostor pro mapu přeměří v dalším snímku.
+      await overBod([15, 49], await stredMeziPanely(), 'střed před otevřením karty bez rádia');
+      const puvodni = await zemepisnyBod(await stredMeziPanely());
+      await page.evaluate(() => { window.globus.ukazStat('CZE'); });
+      await sbalit.waitFor();
+      await overBod(puvodni, await stredMeziPanely(), 'střed po otevření dlouhé karty');
+      await page.setViewportSize({ width: 844, height: 390 });
+      await overBod(puvodni, await stredMeziPanely(), 'střed po otočení telefonu s kartou');
+      await page.setViewportSize({ width: 390, height: 844 });
+      await overBod(puvodni, await stredMeziPanely(), 'střed po návratu na výšku');
+      await sbalit.click();
+      await overBod(puvodni, await stredMeziPanely(), 'střed po sbalení karty');
+      await zavrit.click();
+      await overBod(puvodni, await stredMeziPanely(), 'střed po zavření karty');
+
+      // Dítě drží mapu. Změna panelu mu nesmí vytáhnout místo zpod prstu ani mapu vrátit po puštění.
+      await page.evaluate(() => { window.globus.ukazStat('CZE'); });
+      await overBod(puvodni, await stredMeziPanely(), 'střed před ručním tahem');
+      const [x, y] = await stredMeziPanely();
+      const uchopeny = await zemepisnyBod([x, y]);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      try {
+        await page.mouse.move(x + 36, y, { steps: 4 });
+        await sbalit.evaluate((tl) => tl.click());
+        await page.mouse.move(x + 80, y, { steps: 5 });
+        await overBod(uchopeny, [x + 80, y], 'místo pod prstem při sbalení karty během tahu');
+        await page.waitForTimeout(300); // puštění v klidu bez setrvačného posunu
+      } finally {
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(400);
+      await overBod(uchopeny, [x + 80, y], 'mapa po puštění zůstala v ručně zvolené poloze');
+      await zavrit.click();
+    }
     // Velké písmo na úzkém telefonu (A090, C066): nic nepřeteče přes okraj – Objevuj, pas, nápověda, seznam států.
     const preteka = await page.evaluate(async () => {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -4296,14 +4468,20 @@ const ticho = (k) => k.addInitScript(() => {
         const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
         const prekryv = (a, b) => !(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left);
         const el = document.getElementById('oznameni');
-        const zkus = async (co) => { // jen poloha z CSS – oznámení se ukáže bez fronty a časovače
+        const zkus = async (co) => {
           el.textContent = '🏅 Zkouška';
           el.hidden = false;
-          await cekej(100);
-          const oznameni = el.getBoundingClientRect();
-          const r = prekryv(oznameni, co.getBoundingClientRect()) || prekryv(oznameni, document.querySelector('.hlavicka').getBoundingClientRect());
+          el.classList.add('vidim');
+          const animace = el.getAnimations()[0];
+          animace?.pause();
+          await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+          const prekryva = [0, 100, 500].some((ms) => {
+            if (animace) animace.currentTime = ms;
+            const r = el.getBoundingClientRect();
+            return prekryv(r, co.getBoundingClientRect()) || prekryv(r, document.querySelector('.hlavicka').getBoundingClientRect());
+          });
           el.hidden = true;
-          return r;
+          return prekryva;
         };
         const r = { hra: await zkus(document.querySelector('body > .panel.hledacka-panel')) };
         g.hledacka.ukonci();
@@ -8168,18 +8346,32 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNaKlid(page);
       const cyklo = await page.waitForFunction(() => {
         const m = window.globus.map;
-        const f = m.queryRenderedFeatures({ layers: ['cyklo-cary'] }).find((x) => x.geometry.type.includes('LineString'));
-        if (!f) return false;
-        const g = f.geometry.type === 'LineString' ? f.geometry.coordinates : f.geometry.coordinates[0];
-        const bod = g[Math.floor(g.length / 2)];
-        const p = m.project(bod);
-        if (p.x < 420 || p.x > 1240 || p.y < 140 || p.y > 760) return false;
-        m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
-        return 'ok';
-      }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná trasa na obrazovce');
-      if (cyklo === 'ok') await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Cyklostezka', null, { timeout: 30_000 }).catch(() => {});
-      const trasa = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, mapy: document.querySelector('#info .odkaz-vylet')?.href || '' }));
-      ocekavej(cyklo === 'ok' && trasa.nadtitul === 'Cyklostezka' && /mapy\.cz\/cyklo/.test(trasa.mapy), `cyklostezky: karta trasy (${cyklo}, ${JSON.stringify(trasa)})`);
+        const platno = m.getCanvas();
+        const r = platno.getBoundingClientRect();
+        for (const f of m.queryRenderedFeatures({ layers: ['cyklo-cary'] })) {
+          const body = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates.flat() : f.geometry.coordinates;
+          for (const bod of body) {
+            const p = m.project(bod).round();
+            const x = r.left + p.x, y = r.top + p.y;
+            if (document.elementFromPoint(x, y) !== platno) continue;
+            // Mimo křižovatky a značky lze jednoznačně ověřit, kterou trasu dítě trefilo.
+            const pobliz = m.queryRenderedFeatures([[p.x - 8, p.y - 8], [p.x + 8, p.y + 8]]);
+            if (pobliz.some((g) => g.layer.id === 'cyklo-cary' && g.properties.ref === f.properties.ref)
+              && !pobliz.some((g) => g.layer.id.startsWith('cyklo-') ? g.properties.ref !== f.properties.ref : ['symbol', 'circle'].includes(g.layer.type))) {
+              return { x, y, ref: f.properties.ref };
+            }
+          }
+        }
+        return false;
+      }, null, { timeout: 20_000, polling: 500 }).then((h) => h.jsonValue(), () => null);
+      ocekavej(cyklo, 'cyklostezky: na odkryté části mapy je vykreslená trasa');
+      await page.mouse.click(cyklo.x, cyklo.y);
+      await cekejNa(page, 'cyklostezky: klepnutí otevře kartu trasy', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Cyklostezka');
+      const trasa = await page.evaluate(() => ({
+        znaceni: [...document.querySelectorAll('#info .fakta dt')].find((dt) => dt.textContent === 'Značení')?.nextElementSibling?.textContent,
+        mapy: document.querySelector('#info .odkaz-vylet')?.href || '',
+      }));
+      ocekavej(trasa.znaceni === cyklo.ref && /mapy\.cz\/cyklo/.test(trasa.mapy), `cyklostezky: karta trasy ${cyklo.ref} (${JSON.stringify(trasa)})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Cyklostezky"]')?.click(); });
       // Slavná stavba v kartě státu (G004): Francie → Eiffelova věž, klepnutím se otevře karta stavby.
       await page.evaluate(() => window.globus.ukazStat('FRA'));
@@ -9227,7 +9419,7 @@ const ticho = (k) => k.addInitScript(() => {
         return { chyby: chyby.slice(0, 3), ostrovu: hadanka.ostrovy.length, hotovo };
       });
       ocekavej(!mostyTest.chyby.length && mostyTest.ostrovu >= 5 && mostyTest.hotovo, `stavitel mostů (${JSON.stringify(mostyTest)})`);
-      // Dotykové cíle (A086): s dotykovým displejem (pointer: coarse) mají ovládací kroužky aspoň 40 px.
+      // Hlavní dotykové cíle mají aspoň 40 px. Rohový poslech má vlastní dosažitelný cíl a název pro čtečku.
       const cdpDotyk = await kontext.newCDPSession(page);
       await cdpDotyk.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
       let cile;
@@ -9238,7 +9430,11 @@ const ticho = (k) => k.addInitScript(() => {
           const zmer = (sel, popis) => {
             for (const el of document.querySelectorAll(sel)) {
               const r = el.getBoundingClientRect();
-              if (r.width && r.height && Math.min(r.width, r.height) < 40) mensi.push(`${popis} ${Math.round(r.width)}×${Math.round(r.height)}`);
+              if (!r.width || !r.height) continue;
+              const poslech = el.classList.contains('tlacitko-hlas');
+              if (Math.min(r.width, r.height) < (poslech ? 24 : 40) || (poslech && (el.tabIndex < 0 || !el.getAttribute('aria-label')))) {
+                mensi.push(`${popis} ${Math.round(r.width)}×${Math.round(r.height)}`);
+              }
             }
           };
           for (const d of document.querySelectorAll('dialog[open]')) d.close();
@@ -9248,7 +9444,8 @@ const ticho = (k) => k.addInitScript(() => {
           zmer('#list .list-hvezda', 'hvězdička v Listu');
           zmer('#list-zpet, #list-zavrit', 'zpět a zavřít List');
           zmer('#list .list-stitek', 'štítek v Listu');
-          zmer('.dok-tlacitko', 'dok');
+          zmer('.dok-tlacitko, .dok-volba .tlacitko-hlas', 'dok');
+          zmer('#list .list-hlas-akce', 'poslech v Listu');
           o.zavri();
           window.globus.ukazStat('CZE');
           for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-sbalit'); i += 1) await cekej(100);
@@ -9265,7 +9462,7 @@ const ticho = (k) => k.addInitScript(() => {
         await cdpDotyk.send('Emulation.setTouchEmulationEnabled', { enabled: false });
         await cdpDotyk.detach().catch(() => {});
       }
-      ocekavej(cile.coarse && cile.mensi.length === 0, `dotykové cíle aspoň 40 px (${JSON.stringify(cile)})`);
+      ocekavej(cile.coarse && cile.mensi.length === 0, `dotykové cíle akcí a jejich poslechu (${JSON.stringify(cile)})`);
       // 🎤 v Souboji (D084): tlačítko pro odpověď hlasem najde zvolenou možnost (rozpoznávání podvržené).
       const hlasSouboj = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

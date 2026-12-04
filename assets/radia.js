@@ -2,8 +2,8 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=ade2004f';
-import { bezOdkazu } from './rodice-zaklad.js?v=ade2004f';
+import { h } from './dom.js?v=fad38cb1';
+import { bezOdkazu } from './rodice-zaklad.js?v=fad38cb1';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -185,7 +185,7 @@ export class Radia {
         h('div', { class: 'stitky' }, ...oblibena.map((i) => h('button', { type: 'button', class: 'stitek', onclick: () => this.hrajOblibene(i) },
           `📻 ${this.stanice(i).nazev}`, h('small', {}, ` ${this.misto(this.stanice(i).misto).n}`))))) : null,
       okoli.length ? h('div', { class: 'radia-okoli' }, h('p', { class: 'nadtitul' }, 'Rádia v okolí'),
-        h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i) },
+        h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i, { prelet: true }) },
           `📻 ${x.n}`, h('small', {}, ` ${x.p}`))))) : null,
       stylu,
       h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
@@ -211,7 +211,7 @@ export class Radia {
       .map((i) => [i, vzdal(i)]).sort((a, b) => a[1] - b[1]).slice(0, 8).map(([i]) => i);
     return h('div', { class: 'radia-stylu' }, h('p', { class: 'nadtitul' }, `${styl[1]} – nejbližší rádia`),
       vyber.length ? h('div', { class: 'stitky' }, ...vyber.map((i) => h('button', {
-        type: 'button', class: 'stitek', 'data-stanice': String(i), onclick: () => { this.api.ukazMisto(this.data.stanice[i][0]); this.hraj(i); },
+        type: 'button', class: 'stitek', 'data-stanice': String(i), onclick: () => { this.api.ukazMisto(this.data.stanice[i][0], { prelet: true }); this.hraj(i); },
       }, `▶ ${this.stanice(i).nazev}`, h('small', {}, ` ${this.misto(this.data.stanice[i][0]).n}`))))
         : h('p', { class: 'poznamka' }, 'Takové rádio na glóbu nemám – zkus jiný světadíl.'));
   }
@@ -248,7 +248,11 @@ export class Radia {
   radek(i) {
     const s = this.stanice(i);
     const tl = h('button', {
-      type: 'button', class: 'radio-stanice', 'data-stanice': String(i), onclick: () => (this.ted === i && this.stav !== 'pauza' ? this.pauza() : this.hraj(i)),
+      type: 'button', class: 'radio-stanice', 'data-stanice': String(i), onclick: () => {
+        if (this.ted === i && this.stav !== 'pauza') return this.pauza();
+        this.hraj(i);
+        this.api.ukazMisto(s.misto, { prelet: true, bezKarty: true });
+      },
     }, h('span', { class: 'radio-ikona', 'aria-hidden': 'true' }), h('span', { class: 'radio-text' }, h('strong', {}, s.nazev), s.stitky ? h('small', {}, s.stitky) : null));
     this.oznacRadek(tl);
     return h('li', {}, tl, this.srdce(i), s.web ? h('a', { class: 'radio-web', href: s.web, target: '_blank', rel: 'noopener', title: 'Web rádia', 'aria-label': `Web rádia ${s.nazev}` }, '↗') : null);
@@ -436,7 +440,7 @@ export class Radia {
       return;
     }
     if (this.nacitaPisne) return;
-    this.nacitaPisne = import('./radio-pisen.js?v=ade2004f').then(({ TedHraje }) => {
+    this.nacitaPisne = import('./radio-pisen.js?v=fad38cb1').then(({ TedHraje }) => {
       this.tedHraje = new TedHraje((pisen) => {
         this.pisen = pisen;
         this.vykresliPrehravac();

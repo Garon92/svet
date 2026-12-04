@@ -1,7 +1,8 @@
 // Dřív a dnes: stejné místo ze satelitu v roce 2000 a teď (NASA MODIS, denní snímky ve dnech bez mraků).
 // Posuvníkem se jeden snímek prolíná do druhého – je vidět, jak vysychají jezera, mizí prales a rostou města.
-import { h } from './dom.js?v=ade2004f';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h } from './dom.js?v=fad38cb1';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=fad38cb1';
 
 const VRSTVA = 'MODIS_Terra_CorrectedReflectance_TrueColor';
 const url = (datum) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${VRSTVA}/default/${datum}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
@@ -42,7 +43,6 @@ class DriveDnes {
       this.map.addLayer({ id: `drive-dnes-${i}`, type: 'raster', source: `drive-dnes-${i}`, paint: { 'raster-opacity': i === 0 ? 1 : 0, 'raster-fade-duration': 0 } },
         this.map.getLayer(this.prvniPopisek) ? this.prvniPopisek : undefined);
     });
-    this.map.flyTo({ center: s.bod, zoom: s.zoom, pitch: 0, bearing: 0, duration: 2000 });
     const roky = s.dny.map((d) => d.slice(0, 4));
     const stitek = h('strong', { class: 'drive-dnes-rok' }, roky[0]);
     const posuvnik = h('input', { type: 'range', min: 0, max: 100, value: 0, 'aria-label': `Prolnutí: ${roky[0]} až ${roky[1]}` });
@@ -74,6 +74,7 @@ class DriveDnes {
       text,
       h('p', { class: 'dejiny-zdroj' }, `Snímky NASA (MODIS Terra) z ${s.dny.map((d) => new Date(d).toLocaleDateString('cs-CZ')).join(' a ')} – volné dílo.`));
     document.body.append(this.panel);
+    this.map.flyTo({ center: s.bod, offset: posunNaMape(this.map), zoom: s.zoom, pitch: 0, bearing: 0, duration: 2000 });
     ctiSam(null, { prvek: text, uvod: s.nazev, zpozdeni: 900 });
   }
 

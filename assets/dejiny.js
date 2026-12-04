@@ -1,7 +1,8 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=ade2004f';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=fad38cb1';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=fad38cb1';
 
 export const ERY = [
   {
@@ -238,7 +239,7 @@ export class Dejiny {
       this.zprava,
       h('div', { class: 'dejiny-ovladani' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === 0, onclick: () => this.ukaz(ERY[i - 1].rok) }, '◀ Dřív'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.map.flyTo({ center: [15.5, 49.8], zoom: 4.6, pitch: 0, duration: 1600 }) }, '📍 Kde je Česko?'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.map.flyTo({ center: [15.5, 49.8], offset: posunNaMape(this.map), zoom: 4.6, pitch: 0, duration: 1600 }) }, '📍 Kde je Česko?'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', disabled: i === ERY.length - 1, onclick: () => this.ukaz(ERY[i + 1].rok) }, 'Později ▶')),
       h('label', { class: 'napoveda-prepinac dejiny-dnes' },
         h('input', { type: 'checkbox', checked: this.dnes, onchange: () => this.prepniDnes() }), h('span', {}, '🗺️ Ukázat přes mapu dnešní hranice států')),

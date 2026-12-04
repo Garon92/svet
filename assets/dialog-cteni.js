@@ -1,6 +1,7 @@
-import { akceSCtenim } from './hlas.js?v=ade2004f';
+import { akceSCtenim } from './hlas.js?v=fad38cb1';
 
 // Akce i čtení jejího názvu mají vlastní tlačítko.
 export function sCtenimDialogu(prvek, nazev) {
-  return akceSCtenim(prvek, nazev, 'dialog-volba-s-hlasem');
+  const roh = prvek.matches('.tlacitko-start, .tlacitko-sekundarni, .tlacitko-stahnout, .vyprava-karta, .kviz-volba, .mapa-nahled, .tisk-volba, .napoveda-prepinac');
+  return akceSCtenim(prvek, nazev, 'dialog-volba-s-hlasem', { tridaHlasu: roh ? 'hlas-v-rohu' : null });
 }

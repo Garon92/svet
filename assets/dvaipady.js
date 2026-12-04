@@ -2,11 +2,12 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { h } from './dom.js?v=ade2004f';
-import { mluv, sHlasem } from './hlas.js?v=ade2004f';
-import { oslava, zvuk } from './efekty.js?v=ade2004f';
-import { otazkyDuelu } from './duel.js?v=ade2004f';
-import { Spojeni } from './spojeni.js?v=ade2004f';
+import { posunNaMape } from './vyrez-mapy.js?v=fad38cb1';
+import { h } from './dom.js?v=fad38cb1';
+import { mluv, sHlasem } from './hlas.js?v=fad38cb1';
+import { oslava, zvuk } from './efekty.js?v=fad38cb1';
+import { otazkyDuelu } from './duel.js?v=fad38cb1';
+import { Spojeni } from './spojeni.js?v=fad38cb1';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -123,7 +124,7 @@ class DvaIpady {
     const qr = h('button', { type: 'button', class: 'dva-qr', 'aria-label': 'QR kód s odkazem na hru – klepni pro zvětšení', 'aria-pressed': 'false', onclick: () => {
       qr.setAttribute('aria-pressed', String(qr.classList.toggle('dva-qr-velky')));
     } });
-    import('./denik.js?v=ade2004f').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    import('./denik.js?v=fad38cb1').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
     this.odkaz = odkaz;
     this.vykresli(h('p', {}, 'Na druhém zařízení otevři Hraj → Spolu → Souboj na dvou zařízeních → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),
@@ -190,6 +191,7 @@ class DvaIpady {
       this.konecHry = false;
       this.pripravMapu();
       this.kolo(0);
+      this.map.flyTo({ center: [15, 52], offset: posunNaMape(this.map), zoom: 2.9, pitch: 0, bearing: 0, duration: 1400 });
     } else if (z.typ === 'odpoved' && hostitel && !odeMne) {
       this.zapisOdpoved(1, z);
     } else if (z.typ === 'vysledek' && !hostitel) {
@@ -221,7 +223,6 @@ class DvaIpady {
     }
     m.setLayoutProperty('dva-plochy', 'visibility', 'visible');
     this.obarvi(true);
-    m.flyTo({ center: [15, 52], zoom: 2.9, pitch: 0, bearing: 0, duration: 1400 });
   }
 
   obarvi(vse = false) {

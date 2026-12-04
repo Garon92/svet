@@ -24,7 +24,7 @@ export function titulek(text, audio = null, ms = 6000) {
     pruh.className = 'titulky';
     pruh.setAttribute('role', 'status');
     pruh.setAttribute('aria-live', 'polite');
-    document.body.append(pruh);
+    document.querySelector('.mapove-pomucky').append(pruh);
   }
   pruh.textContent = text;
   pruh.hidden = false;
