@@ -3,9 +3,9 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=12b5b9ce';
-import { nactiAstronomy } from './nebe.js?v=12b5b9ce';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=12b5b9ce';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=f3016380';
+import { nactiAstronomy } from './nebe.js?v=f3016380';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=f3016380';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
@@ -193,7 +193,7 @@ export class Obloha {
       this.planety.removeAll?.();
       this.planety.addSources(PL.map(([id, n, popis]) => {
         const eq = Ast.Equator(Ast.Body[id], t, pozor, true, true);
-        return A.source(eq.ra * 15, eq.dec, { n, typ: 'planeta', id, ra: eq.ra * 15, dec: eq.dec, popis });
+        return this.A.source(eq.ra * 15, eq.dec, { n, typ: 'planeta', id, ra: eq.ra * 15, dec: eq.dec, popis });
       }));
     } catch (e) {
       console.warn('planety na obloze', e);

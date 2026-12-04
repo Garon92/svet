@@ -4,9 +4,9 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=12b5b9ce';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=12b5b9ce';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=12b5b9ce';
+import { h } from './dom.js?v=f3016380';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=f3016380';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=f3016380';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -40,6 +40,9 @@ export function vytvorOvladani(api) {
   const SKUPINY = new Map(OBJEVUJ.map((s) => [s.id, s]));
   const zasobniky = Object.fromEntries(DOMOVY.map((d) => [d.id, [d.id]]));
   const posunuti = new Map(); // stránka → kam byla odrolovaná (po návratu ← zpět stejné místo)
+  const odkazyZDlazdic = new Map(); // některé dlaždice otevřou další stránku Listu, např. Bez internetu
+  const temata = new Map();
+  const rozbaleneOblibene = new Set();
   let domov = 'objevuj';
   let otevreno = false;
   let vseProMale = false;
@@ -100,23 +103,34 @@ export function vytvorOvladani(api) {
   }
 
   // ------------------------------------------------------------------ dlaždice a karty
+  const textyDlazdic = new WeakMap();
+  function obnovDlazdici(tl) {
+    const klic = tl.dataset.klic;
+    const zapnuto = !!api.aktivni?.(klic);
+    const bezSite = !navigator.onLine && JEN_ONLINE.has(klic);
+    if (tl.classList.contains('zapnuto') === zapnuto && tl.classList.contains('bez-internetu') === bezSite) return;
+    const [nazev, popis] = textyDlazdic.get(tl);
+    tl.classList.toggle('zapnuto', zapnuto);
+    tl.classList.toggle('bez-internetu', bezSite);
+    tl.querySelector('strong').textContent = zapnuto ? nazev + ' ✓' : nazev;
+    tl.querySelector('small').textContent = zapnuto && api.vypni?.(klic, true) ? 'Zapnuto – klepnutím vypneš.'
+      : bezSite ? '📶 Potřebuje internet – teď nefunguje.' : popis;
+  }
   function dlazdice([ikona, nazev, popis, klic], barva) {
-    const zapnuto = api.aktivni?.(klic);
-    const vypnout = zapnuto && api.vypni?.(klic, true);
     const oblibena = oblibeneDlazdice().includes(klic);
-    const bezSite = navigator.onLine === false && JEN_ONLINE.has(klic);
-    return h('div', { class: 'list-polozka' },
+    const polozka = h('div', { class: 'list-polozka' },
       h('button', {
-        type: 'button', class: `list-dlazdice${zapnuto ? ' zapnuto' : ''}${bezSite ? ' bez-internetu' : ''}`, 'data-klic': klic,
+        type: 'button', class: 'list-dlazdice', 'data-klic': klic,
         style: barva ? `--barva-skupiny:${barva}` : null,
         onclick: (e) => {
           zapisPosledni(klic);
-          const spustena = spustenaDlazdice = { domov, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
+          const spustena = spustenaDlazdice = { domov, klic, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
           const predtim = e.isTrusted && e.detail === 0 ? viditelnePanely() : null; // Enter na dlaždici
           zavri(false);
           zDlazdice = domov;
           let vysledek;
           try {
+            const vypnout = api.aktivni?.(klic) && api.vypni?.(klic, true);
             vysledek = vypnout ? api.vypni(klic) : api.spust(klic);
           } finally { zDlazdice = null; }
           // Akce se načítá (modul, data): ← dostane okno nebo panel, i když se otevře až za dlouho.
@@ -128,31 +142,42 @@ export function vytvorOvladani(api) {
           if (predtim) fokusDoPanelu(predtim);
         },
       }, h('span', { class: 'list-ikona', 'aria-hidden': 'true' }, ikona),
-      h('span', { class: 'list-text' }, h('strong', {}, nazev, zapnuto ? ' ✓' : ''),
-        h('small', {}, vypnout ? 'Zapnuto – klepnutím vypneš.' : bezSite ? '📶 Potřebuje internet – teď nefunguje.' : popis))),
+      h('span', { class: 'list-text' }, h('strong', {}, nazev), h('small', {}, popis))),
       h('button', {
         type: 'button', class: 'list-hvezda', 'data-klic': klic, 'aria-pressed': String(oblibena),
-        'aria-label': `${oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${nazev}`, title: oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených',
+        'aria-label': `${oblibena ? 'Odebrat z oblíbených' : 'Přidat do oblíbených'}: ${nazev}`,
         onclick: () => {
           prepniOblibenou(klic);
           prekresli();
           // Překreslení tlačítko nahradí – fokus (klávesnice) zůstane na hvězdičce té dlaždice, jinak na nadpisu Listu.
-          (telo.querySelector(`.list-hvezda[data-klic="${klic}"]`) || nadpis).focus({ preventScroll: true });
+          const hvezda = [...telo.querySelectorAll(`.list-hvezda[data-klic="${klic}"]`)].find((tl) => tl.getClientRects().length);
+          (hvezda || telo.querySelector('.list-oblibene > summary') || nadpis).focus({ preventScroll: true });
         },
       }, '⭐'));
+    const tl = polozka.firstElementChild;
+    textyDlazdic.set(tl, [nazev, popis]);
+    obnovDlazdici(tl);
+    return polozka;
   }
   const barvaKlice = new Map(OBJEVUJ.flatMap((s) => s.polozky.map((p) => [p[3], s.barva])));
   const mrizka = (polozky) => h('div', { class: 'list-seznam' }, ...polozky.map((p) => dlazdice(p, barvaKlice.get(p[3]))));
   const sekce = (nazev, obsahSekce, data = {}) => h('section', { class: 'list-sekce', ...data }, nazev ? h('h3', {}, nazev) : null, obsahSekce);
   function karta(cil, ikona, nazev, podtitul, { barva = null, pocet = 0 } = {}) {
-    return h('button', {
-      type: 'button', class: `list-karta${pocet ? ' ma-zapnute' : ''}`, 'data-stranka': cil, style: barva ? `--barva-skupiny:${barva}` : null,
+    const tl = h('button', {
+      type: 'button', class: 'list-karta', 'data-stranka': cil, style: barva ? `--barva-skupiny:${barva}` : null,
       onclick: () => jdi(cil),
     }, h('span', { class: 'list-karta-ikona', 'aria-hidden': 'true' }, ikona),
-    h('span', { class: 'list-karta-text' }, h('strong', {}, nazev), podtitul ? h('small', {}, podtitul) : null),
-    pocet ? h('span', { class: 'list-karta-pocet', title: `Zapnuto: ${pocet}`, 'aria-label': `zapnuto ${pocet}` }, String(pocet)) : null);
+    h('span', { class: 'list-karta-text' }, h('strong', {}, nazev), podtitul ? h('small', {}, podtitul) : null));
+    if (pocet) pocetNaKarte(tl, pocet);
+    return tl;
   }
-  const ukazky = (nazvy) => (nazvy.length > 3 ? `${nazvy.slice(0, 3).join(', ')}…` : nazvy.join(', '));
+  function pocetNaKarte(tl, pocet) {
+    const stary = tl.querySelector('.list-karta-pocet');
+    if (Number(stary?.textContent || 0) === pocet) return;
+    tl.classList.toggle('ma-zapnute', pocet > 0);
+    stary?.remove();
+    if (pocet) tl.append(h('span', { class: 'list-karta-pocet', 'aria-label': `zapnuto ${pocet}` }, String(pocet)));
+  }
 
   // ------------------------------------------------------------------ stránky
   function polozkySkupiny(s) {
@@ -168,11 +193,12 @@ export function vytvorOvladani(api) {
     const stare = id === 'objevuj' && !jenMale() ? STARE_POLOZKY.filter((p) => api.maAkci(p[3])).map((p) => [p[3], p]) : [];
     const sDrivejsimi = new Map([...stare, ...podle]);
     const vyber = (klice, uz, kolik, mapa = podle) => klice.filter((k) => mapa.has(k) && !uz.has(k)).slice(0, kolik);
+    const rychle = [];
     const casti = [];
     const zkusene = vyzkousene();
     if (!oblibeneDlazdice().length && !zkusene.length) {
       const zacni = vyber(ZACNI[id] || [], new Set(), 3);
-      if (zacni.length) casti.push(sekce('👋 Začni třeba tady', mrizka(zacni.map((k) => podle.get(k))), { 'data-rychle': 'zacni' }));
+      if (zacni.length) rychle.push(sekce('👋 Začni třeba tady', mrizka(zacni.map((k) => podle.get(k))), { 'data-rychle': 'zacni' }));
     } else {
       const uz = new Set();
       const oblibene = vyber(oblibeneDlazdice(), uz, 12, sDrivejsimi);
@@ -180,13 +206,26 @@ export function vytvorOvladani(api) {
       const nedavne = vyber(posledni(), uz, 3, sDrivejsimi);
       nedavne.forEach((k) => uz.add(k));
       const nove = vyber([...new Set(api.nove?.() || [])].filter((k) => !zkusene.includes(k)), uz, 2);
-      if (oblibene.length) casti.push(sekce('⭐ Moje oblíbené', mrizka(oblibene.map((k) => sDrivejsimi.get(k))), { 'data-rychle': 'oblibene' }));
-      if (nedavne.length) casti.push(sekce('🕘 Naposledy', mrizka(nedavne.map((k) => sDrivejsimi.get(k))), { 'data-rychle': 'naposledy' }));
-      if (nove.length) casti.push(sekce('🆕 Nové', mrizka(nove.map((k) => podle.get(k))), { 'data-rychle': 'nove' }));
+      if (oblibene.length) {
+        const seznam = mrizka(oblibene.map((k) => sDrivejsimi.get(k)));
+        const nazev = '⭐ Moje oblíbené';
+        casti.push(oblibene.length <= 3 ? sekce(nazev, seznam, { 'data-rychle': 'oblibene' })
+          : h('details', {
+            class: 'list-oblibene', 'data-rychle': 'oblibene', open: rozbaleneOblibene.has(id),
+            ontoggle: ({ currentTarget: d }) => {
+              if (!d.isConnected) return;
+              if (d.open) rozbaleneOblibene.add(id);
+              else rozbaleneOblibene.delete(id);
+            },
+          }, h('summary', {}, h('span', {}, nazev), ' (' + oblibene.length + ')'), seznam));
+      }
+      if (nedavne.length) rychle.push(sekce('🕘 Naposledy', mrizka(nedavne.map((k) => sDrivejsimi.get(k))), { 'data-rychle': 'naposledy' }));
+      if (nove.length) rychle.push(sekce('🆕 Nové', mrizka(nove.map((k) => podle.get(k))), { 'data-rychle': 'nove' }));
     }
-    if (id === 'objevuj') casti.push(naGlobuSekce());
-    const karty = skupiny.map((s) => karta(`skupina:${s.id}`, s.ikona, bezIkony(s.nazev), ukazky(polozkySkupiny(s).map((p) => p[1])), { barva: s.barva }));
+    const karty = skupiny.map((s) => karta(`skupina:${s.id}`, s.ikona, bezIkony(s.nazev), s.popis, { barva: s.barva }));
     casti.push(sekce(id === 'objevuj' ? '🔭 Poznávej' : null, h('div', { class: 'list-karty' }, ...karty), { 'data-karty': id }));
+    if (id === 'objevuj') casti.push(naGlobuSekce());
+    casti.push(...rychle);
     if (document.body.classList.contains('predskolak')) casti.push(tlacitkoProMale());
     return casti;
   }
@@ -194,25 +233,31 @@ export function vytvorOvladani(api) {
   function naGlobuSekce() {
     const zapnute = api.zapnute?.() || [];
     const karty = NA_GLOBU.map((g) => {
-      const vrstvy = g.vrstvy.map((id) => api.vrstva(id)).filter(Boolean);
+      const vrstvy = g.vrstvy.filter((id) => api.vrstva(id));
       if (!vrstvy.length) return null;
       const pocet = g.vrstvy.filter((id) => zapnute.includes(id)).length;
-      return karta(`vrstvy:${g.id}`, g.ikona, g.nazev, ukazky(vrstvy.map((v) => bezIkony(v.nazev))), { pocet });
+      const ukazky = g.ukazky.filter(([id]) => vrstvy.includes(id)).map(([, nazev]) => h('span', {}, nazev));
+      const popis = ukazky.length ? ukazky.flatMap((vzorek, i) => i ? [' · ', vzorek] : [vzorek]) : bezIkony(api.vrstva(vrstvy[0]).nazev);
+      return karta(`vrstvy:${g.id}`, g.ikona, g.nazev, popis, { pocet });
     }).filter(Boolean);
-    karty.push(karta('vrstvy:vzhled', DALSI_STRANKY.vzhled.ikona, DALSI_STRANKY.vzhled.nazev, 'Podklad, názvy, hranice, 3D hory'));
+    karty.push(karta('vrstvy:vzhled', DALSI_STRANKY.vzhled.ikona, DALSI_STRANKY.vzhled.nazev, 'Podklad a názvy'));
+    return sekce('🗺️ Na glóbu', [stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
+  }
+
+  function stitkyVrstev(zapnute) {
     // Co je zapnuté navíc: štítek = vypnout jednu vrstvu, ↺ = vypnout všechny navíc (stejně jako ✕ v legendě mapy).
     const stitky = zapnute.slice(0, 6).map((id) => {
       const v = api.vrstva(id);
       return v ? h('button', {
-        type: 'button', class: 'list-stitek', 'data-vrstva': id, title: `Vypnout: ${bezIkony(v.nazev)}`, 'aria-label': `Vypnout: ${bezIkony(v.nazev)}`,
+        type: 'button', class: 'list-stitek', 'data-vrstva': id, 'aria-label': `Vypnout: ${bezIkony(v.nazev)}`,
         onclick: () => api.vypniVrstvu(id),
       }, `${v.ikona} ${bezIkony(v.nazev)} ✕`) : null;
     }).filter(Boolean);
-    const zapnuto = zapnute.length ? h('div', { class: 'list-zapnuto' },
+    return zapnute.length ? h('div', { class: 'list-zapnuto', 'data-stav': klicZapnutych(zapnute) },
       h('span', {}, `Zapnuto (${zapnute.length}):`), ...stitky, zapnute.length > stitky.length ? h('span', {}, '…') : null,
       zapnute.length > 1 ? h('button', { type: 'button', class: 'list-stitek list-vychozi', onclick: () => api.vychozi() }, '↺ Vypnout vše navíc') : null) : null;
-    return sekce('🗺️ Na glóbu', [zapnuto, h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
   }
+  const klicZapnutych = (ids) => ids.map((id) => id === 'tema' ? api.vrstva(id)?.nazev : id).join('|');
 
   function tlacitkoProMale() {
     return h('p', { class: 'list-predskolak' }, h('button', {
@@ -224,13 +269,23 @@ export function vytvorOvladani(api) {
     const casti = [];
     if (s.podskupiny) {
       const podskupiny = s.podskupiny.map((p) => ({ ...p, polozky: polozkySkupiny(p) })).filter((p) => p.polozky.length);
-      // Dlouhý seznam (kvízy): štítky nahoře skočí na podskupinu.
-      if (podskupiny.length > 2) {
-        casti.push(h('div', { class: 'list-skoky', role: 'group', 'aria-label': 'Skočit na' }, ...podskupiny.map((p, i) => h('button', {
-          type: 'button', class: 'list-stitek', onclick: () => telo.querySelector(`[data-podskupina="${i}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
-        }, p.nazev))));
+      const zvolene = podskupiny.find((p) => p.nazev === temata.get(s.id))?.nazev || '';
+      // Dítě si může vybrat jen jedno téma. Filtr zůstane vybraný i po návratu z rozehrané hry.
+      if (podskupiny.length > 1) {
+        const vyber = h('select', {
+          onchange: (e) => {
+            temata.set(s.id, e.target.value);
+            ztisList();
+            prekresli();
+            telo.querySelector('.list-tema select')?.focus({ preventScroll: true });
+          },
+        }, h('option', { value: '' }, 'Všechna témata'),
+        ...podskupiny.map((p) => h('option', { value: p.nazev, selected: p.nazev === zvolene }, p.nazev)));
+        casti.push(h('label', { class: 'list-tema' }, h('span', {}, 'Téma'), vyber));
       }
-      podskupiny.forEach((p, i) => casti.push(sekce(p.nazev, mrizka(p.polozky), { 'data-podskupina': String(i) })));
+      for (const p of podskupiny) if (!zvolene || p.nazev === zvolene) {
+        casti.push(sekce(zvolene ? null : p.nazev, mrizka(p.polozky), { 'data-podskupina': p.nazev }));
+      }
     } else casti.push(mrizka(polozkySkupiny(s)));
     if (document.body.classList.contains('predskolak')) casti.push(tlacitkoProMale());
     return casti;
@@ -256,7 +311,7 @@ export function vytvorOvladani(api) {
   const veta = (jmeno, popis) => (popis ? `${jmeno}: ${popis}.` : `${jmeno}.`).replace(/([.!?…])\.$/, '$1');
   function textStranky() {
     const vety = [`${popisStranky(stranka()).nazev}.`];
-    const vidi = (el) => !el.closest('[hidden]');
+    const vidi = (el) => !el.closest('[hidden], details:not([open])');
     for (const el of telo.querySelectorAll('.list-dlazdice, .list-karta')) {
       const jmeno = vidi(el) && bezEmoji(el.querySelector('strong')?.textContent);
       if (jmeno) vety.push(veta(jmeno, bezEmoji(el.querySelector('small')?.textContent)));
@@ -292,6 +347,14 @@ export function vytvorOvladani(api) {
     const { ikona, nazev } = popisStranky(s);
     nadpis.replaceChildren(h('span', { class: 'list-nadpis-ikona', 'aria-hidden': 'true' }, ikona), h('span', {}, nazev));
     zpetTl.hidden = zasobniky[domov].length < 2;
+    if (!zpetTl.hidden) {
+      const predchozi = zasobniky[domov].at(-2);
+      const rodic = DOMOVY.find((d) => d.id === predchozi);
+      zpetTl.replaceChildren(h('span', { 'aria-hidden': 'true' }, '←'), h('span', { class: rodic ? 'jen-ctecka' : null }, 'Zpět'));
+      if (rodic) zpetTl.append(h('span', {}, rodic.nazev));
+      zpetTl.removeAttribute('aria-label');
+      zpetTl.removeAttribute('title');
+    }
     const vrstvy = s.startsWith('vrstvy:') ? s.slice(7) : null;
     if (DOMOVY.some((d) => d.id === s)) telo.replaceChildren(...domovska(s));
     else if (s.startsWith('skupina:') && SKUPINY.get(s.slice(8))) telo.replaceChildren(...skupinova(SKUPINY.get(s.slice(8))));
@@ -358,6 +421,10 @@ export function vytvorOvladani(api) {
       }
       const z = zasobniky[domov];
       if (z.at(-1) !== cil) {
+        if (zDlazdice && spustenaDlazdice) {
+          odkazyZDlazdic.set(z.at(-1), { cil, klic: spustenaDlazdice.klic });
+          spustenaDlazdice = null;
+        } else odkazyZDlazdic.delete(z.at(-1));
         const i = z.indexOf(cil);
         if (i > 0) z.length = i + 1; else z.push(cil);
       }
@@ -367,26 +434,37 @@ export function vytvorOvladani(api) {
   }
   function jdi(cil) {
     zapamatujPosun();
+    odkazyZDlazdic.delete(stranka());
     zasobniky[domov].push(cil);
     vykresli({ fokus: true });
   }
   function zpet() {
     const z = zasobniky[domov];
     if (z.length < 2) return zavri();
-    posunuti.delete(z.pop());
+    const odkud = z.pop();
+    posunuti.delete(odkud);
+    if (odkud.startsWith('skupina:')) temata.delete(odkud.slice(8));
     vykresli({ fokus: true });
+    const dlazdice = odkazyZDlazdic.get(stranka());
+    odkazyZDlazdic.delete(stranka());
+    const selektor = dlazdice?.cil === odkud ? `.list-dlazdice[data-klic="${dlazdice.klic}"]` : `.list-karta[data-stranka="${odkud}"]`;
+    telo.querySelector(selektor)?.focus({ preventScroll: true });
+  }
+  function vratZDlazdice(odkud) {
+    otevri(odkud.domov);
+    const tl = telo.querySelector(`.list-dlazdice[data-klic="${odkud.klic}"]`);
+    if (tl?.getClientRects().length) tl.focus();
   }
   function zavri(vratitFokus = true) {
     if (!otevreno) return;
     zapamatujPosun();
-    const fokusUvnitr = list.contains(document.activeElement);
     otevreno = false;
     ztisList();
     vykreslena = null;
     list.hidden = true;
     document.body.classList.remove('list-otevreny');
     oznacDok();
-    if (vratitFokus && fokusUvnitr) dok.find((b) => b.dataset.domov === domov)?.focus({ preventScroll: true });
+    if (vratitFokus) doDoku();
   }
 
   for (const b of dok) {
@@ -449,11 +527,11 @@ export function vytvorOvladani(api) {
       const odkud = puvod.get(d);
       if (odkud && !hlava.querySelector(':scope > .dialog-zpet')) {
         hlava.prepend(h('button', {
-          type: 'button', class: 'list-zpet dialog-zpet', 'aria-label': 'Zpět', title: `Zpět: ${odkud.nazev}`,
+          type: 'button', class: 'list-zpet dialog-zpet', 'aria-label': `Zpět: ${odkud.nazev}`,
           onclick: () => {
             puvod.delete(d);
             d.close();
-            otevri(odkud.domov);
+            vratZDlazdice(odkud);
           },
         }, '←'));
       }
@@ -509,12 +587,12 @@ export function vytvorOvladani(api) {
       if (!odkud || p.hidden || p.querySelector(':scope > .panel-zpet')) return;
       p.classList.add('s-zpet');
       p.prepend(h('button', {
-        type: 'button', class: 'list-zpet panel-zpet', 'aria-label': 'Zpět', title: `Zpět: ${odkud.nazev}`,
+        type: 'button', class: 'list-zpet panel-zpet', 'aria-label': `Zpět: ${odkud.nazev}`,
         onclick: () => {
           puvod.delete(p);
           const zavrit = p.querySelector(':scope > .zavrit');
           if (zavrit) zavrit.click(); else p.hidden = true;
-          otevri(odkud.domov);
+          vratZDlazdice(odkud);
         },
       }, '←'));
     };
@@ -575,8 +653,8 @@ export function vytvorOvladani(api) {
     for (const p of panely) mo.observe(p, { attributes: true, attributeFilter: ['hidden'] });
   }
   // Bez internetu / zase online: dlaždice, které potřebují internet, se ztlumí nebo zase rozsvítí.
-  addEventListener('online', prekresli);
-  addEventListener('offline', prekresli);
+  addEventListener('online', obnov);
+  addEventListener('offline', obnov);
 
   // Vrstvy se změnily (přepínač, legenda, klávesa): na domově Objevuj obnovit počty a „Zapnuto“.
   let ceka = 0;
@@ -584,12 +662,32 @@ export function vytvorOvladani(api) {
     if (!otevreno || ceka) return;
     ceka = requestAnimationFrame(() => {
       ceka = 0;
-      if (otevreno && !stranka().includes(':')) prekresli();
+      if (!otevreno) return;
+      telo.querySelectorAll('.list-dlazdice').forEach(obnovDlazdici);
+      const sek = telo.querySelector('[data-na-globu]');
+      if (!sek) return;
+      const zapnute = api.zapnute?.() || [];
+      const stare = sek.querySelector('.list-zapnuto');
+      if ((stare?.dataset.stav || '') === klicZapnutych(zapnute)) return;
+      // Načtení podkladů smí změnit štítky a počty, ale dítěti pod prstem musí zůstat stejná karta.
+      for (const g of NA_GLOBU) {
+        const tl = sek.querySelector(`.list-karta[data-stranka="vrstvy:${g.id}"]`);
+        if (tl) pocetNaKarte(tl, g.vrstvy.filter((id) => zapnute.includes(id)).length);
+      }
+      const fokus = document.activeElement;
+      const vratit = stare?.contains(fokus);
+      const nove = stitkyVrstev(zapnute);
+      if (nove) sek.querySelector('.list-karty').before(nove);
+      stare?.remove();
+      if (vratit) {
+        const tl = nove?.querySelector(`[data-vrstva="${fokus.dataset.vrstva}"]`) || nove?.querySelector('button') || sek.querySelector('.list-karta');
+        tl?.focus({ preventScroll: true });
+      }
     });
   }
 
   return {
-    otevri, zavri, zpet, obnov, prekresli,
+    otevri, zavri, zpet, obnov, prekresli, vratZDlazdice,
     // Karta otevřená z dlaždice (Náhodný stát…) si vezme původ pro své „← Zpět“ do Listu (app.js).
     prevezmiPuvod() {
       const p = platnyPuvod();

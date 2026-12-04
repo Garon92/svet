@@ -1607,7 +1607,7 @@ const ticho = (k) => k.addInitScript(() => {
     await page.evaluate(() => document.getElementById('tisk-hotove').click());
     await page.waitForSelector('#stahovani[open] .mapa-karta .tlacitko-stahnout', { timeout: 30_000 });
     // Slepé a obrysové mapy jsou přesně na A4 (Jižní Amerika na výšku) a všechny soubory z katalogu existují.
-    await page.evaluate(() => [...document.querySelectorAll('#stahovani-zalozky button')].find((b) => /Jižní Amerika/.test(b.textContent)).click());
+    await page.locator('#stahovani-oblast').selectOption({ label: 'Jižní Amerika' });
     await cekejNa(page, 'mapy ke stažení: Jižní Amerika na výšku', () => [...document.querySelectorAll('#stahovani .mapa-karta.a4 .meta')].some((p) => /A4 na výšku/.test(p.textContent)));
     const soubory = await page.evaluate(async () => {
       const k = await fetch('mapy/katalog.json', { cache: 'no-store' }).then((r) => r.json());
@@ -1620,6 +1620,19 @@ const ticho = (k) => k.addInitScript(() => {
     });
     ocekavej(soubory.a4 === 17 && soubory.pdf === 17 && soubory.cesko === 'A4 na šířku|A4 na šířku|A4 na šířku' && !soubory.chybi.length,
       `mapy ke stažení: slepé mapy na A4 a všechny soubory (${JSON.stringify(soubory)})`);
+    const predMapami = page.viewportSize();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.locator('#stahovani-oblast').selectOption({ label: 'Česko' });
+    const pdfCeska = page.locator('#stahovani .druh-slepa_mapa a[download]').first();
+    const pdfNaDohled = await pdfCeska.evaluate((odkaz) => {
+      const r = odkaz.getBoundingClientRect();
+      const obsah = odkaz.closest('.stahovani-obsah').getBoundingClientRect();
+      return r.top >= obsah.top && r.bottom <= obsah.bottom && r.bottom <= innerHeight;
+    });
+    ocekavej(pdfNaDohled, 'slepá mapa Česka: PDF je na otočeném telefonu vidět hned po výběru oblasti');
+    await pdfCeska.click({ trial: true });
+    ocekavej((await pdfCeska.getAttribute('href')).endsWith('_A4.pdf'), 'slepá mapa Česka: PDF je dostupné i na otočeném telefonu');
+    await page.setViewportSize(predMapami);
     await page.evaluate(() => document.getElementById('stahovani').close());
     await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 
@@ -2543,13 +2556,23 @@ const ticho = (k) => k.addInitScript(() => {
       kroky.push(['Hraj', await stav()]);
       await page.click('#list-telo .list-karta[data-stranka="skupina:kvizy"]');
       kroky.push(['Kvízy', await stav()]);
-      const skoky = await page.$$eval('#list-telo .list-skoky .list-stitek', (b) => b.length);
+      const temata = page.locator('#list-telo .list-tema select');
+      const pocetTemat = await temata.locator('option').count();
+      await temata.selectOption('Česko');
+      const jenCesko = await page.$$eval('#list-telo [data-podskupina]', (s) => s.length === 1 && s[0].dataset.podskupina === 'Česko' && !!s[0].querySelector('.list-dlazdice'));
       await page.click('#moje-tlacitko');
       kroky.push(['Moje', await stav()]);
       await page.click('#hraj-tlacitko');
       kroky.push(['Hraj znovu (kde jsem skončil)', await stav()]);
+      const stejneTema = await temata.inputValue() === 'Česko';
       await page.click('#list-zpet');
       kroky.push(['← zpět', await stav()]);
+      const fokusZpet = await page.evaluate(async () => {
+        const karta = document.activeElement;
+        window.globus.ovladani.obnov();
+        await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        return karta?.dataset.stranka === 'skupina:kvizy' && document.activeElement === karta && karta.isConnected;
+      });
       await page.click('#list-telo .list-karta[data-stranka="skupina:hry"]');
       await page.keyboard.press('Escape');
       kroky.push(['Esc ze skupiny', await stav()]);
@@ -2569,7 +2592,8 @@ const ticho = (k) => k.addInitScript(() => {
         ['dvakrát Objevuj', (x) => !x.otevreno],
       ];
       const spatne = ocekavane.filter(([n, f], i) => kroky[i][0] !== n || !f(kroky[i][1])).map(([n]) => `${n}: ${JSON.stringify(kroky.find((k) => k[0] === n)?.[1])}`);
-      ocekavej(!spatne.length && skoky > 2, `dok a List: domovy, stránky, ← a Esc (${spatne.join(' | ') || 'ok'}; skoků v kvízech ${skoky})`);
+      ocekavej(!spatne.length && pocetTemat > 2 && jenCesko && stejneTema, `dok a List: domovy, stránky, ← a Esc (${spatne.join(' | ') || 'ok'}; výběr tématu kvízu ${jenCesko}, zachování při návratu ${stejneTema})`);
+      ocekavej(fokusZpet, 'Návrat ze skupiny zaměří původní kartu a změna vrstev ji při otevřené nabídce nenahradí.');
       // Zpět v prohlížeči (Android, gesto): o stránku zpět jako Esc – glóbus neopustí.
       await page.click('#objevuj-tlacitko');
       await page.click('#list-telo .list-karta[data-stranka="vrstvy:priroda"]');
@@ -2591,6 +2615,7 @@ const ticho = (k) => k.addInitScript(() => {
         nadpis: document.getElementById('list-nadpis').textContent.trim(), dvojiNadpis: [...document.querySelectorAll('#list .offline > h3')].some((x) => x.offsetParent) }));
       await page.click('#list-zpet');
       offline.zpet = await page.evaluate(() => window.globus.ovladani.stranka);
+      ocekavej(await page.evaluate(() => document.activeElement?.dataset.klic === 'offline'), 'Bez internetu vrací fokus na původní dlaždici v Nastavení.');
       ocekavej(offline.tlacitko && offline.domov === 'moje' && /Bez internetu/.test(offline.nadpis) && !offline.dvojiNadpis && offline.zpet === 'skupina:nastaveni',
         `Moje → Bez internetu a ← zpět (${JSON.stringify(offline)})`);
       // Vzhled mapy: podklad a pod ním přepínače s vlastním nadpisem.
@@ -3180,6 +3205,21 @@ const ticho = (k) => k.addInitScript(() => {
     ocekavej(await page.evaluate(() => document.querySelector('#legenda-mapy').hidden && !document.getElementById('vrstva-pasy').checked), 'křížek v legendě vrstvu vypne');
 
     krok('hledání: nabídka, výpravy a lekce; karta státu a porovnání');
+    for (const [dotaz, akce] of [['pas', 'pas'], ['kviz', 'kviz'], ['sopky', 'sopky']]) {
+      await page.fill('#hledat', dotaz);
+      await page.waitForFunction(([q, k]) => {
+        const hl = window.globus.hledani;
+        return hl.text === q && hl.radky[hl.aktivni]?.e?.akce === k;
+      }, [dotaz, akce]);
+    }
+    await page.fill('#hledat', 'slepou mapu Česka');
+    await page.locator('#vysledky [role="option"][aria-selected="true"]').filter({ hasText: 'Slepá mapa Česka' }).waitFor();
+    await page.keyboard.press('Enter');
+    await page.locator('#foto[open] a[download][href*="08_Cesko"][href$="_A4.pdf"]').waitFor();
+    await page.keyboard.press('Escape');
+    ocekavej(await page.locator('#stahovani-oblast').inputValue() === '08_Cesko', 'návrat z náhledu zachová vybranou oblast Česko');
+    await page.keyboard.press('Escape');
+    ocekavej(await page.locator('#hledat').evaluate((pole) => document.activeElement === pole), 'návrat z katalogu otevřeného klávesnicí vrátí fokus do hledání');
     await page.evaluate(() => { const i = document.querySelector('#hledat'); i.value = ''; i.blur(); });
     await page.focus('#hledat');
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Náhodný stát'), null, { timeout: 30_000 });
@@ -4076,11 +4116,11 @@ const ticho = (k) => k.addInitScript(() => {
           const zpet = () => panel()?.querySelector(':scope > .panel-zpet');
           for (let i = 0; i < 150 && !zpet(); i += 1) await cekej(100);
           const prvni = panel();
-          const r = { zpet: zpet()?.title || null, list: g.ovladani.otevreny };
+          const r = { zpet: zpet()?.getAttribute('aria-label') || null, list: g.ovladani.otevreny };
           await dalsiObrazovka(prvni);
           for (let i = 0; i < 30 && panel() === prvni; i += 1) await cekej(100);
           r.dalsi = !!panel() && panel() !== prvni;
-          r.zpetDalsi = zpet()?.title || null;
+          r.zpetDalsi = zpet()?.getAttribute('aria-label') || null;
           zpet()?.click();
           await cekej(300);
           Object.assign(r, { panelPo: !!panel(), listPo: g.ovladani.otevreny, strankaPo: g.ovladani.stranka });
@@ -4124,7 +4164,8 @@ const ticho = (k) => k.addInitScript(() => {
           el.textContent = '🏅 Zkouška';
           el.hidden = false;
           await cekej(100);
-          const r = prekryv(el.getBoundingClientRect(), co.getBoundingClientRect());
+          const oznameni = el.getBoundingClientRect();
+          const r = prekryv(oznameni, co.getBoundingClientRect()) || prekryv(oznameni, document.querySelector('.hlavicka').getBoundingClientRect());
           el.hidden = true;
           return r;
         };
@@ -4138,7 +4179,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.waitForTimeout(300);
-      ocekavej(!oznameni.hra && !oznameni.list, `telefon: oznámení nepřekryje hru ani List (${JSON.stringify(oznameni)})`);
+      ocekavej(!oznameni.hra && !oznameni.list, `telefon: oznámení nepřekryje hledání, hru ani List (${JSON.stringify(oznameni)})`);
     }
 
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
@@ -7168,11 +7209,12 @@ const ticho = (k) => k.addInitScript(() => {
       await page.waitForSelector('#info:not([hidden]) .info-ovladani .zavrit', { timeout: 30_000 });
       const sirka = await page.evaluate(() => {
         const r = document.getElementById('info').getBoundingClientRect();
-        return { vlevo: Math.round(r.left), vpravo: Math.round(r.right), vyska: Math.round(r.height), sirka: innerWidth, preteka: document.documentElement.scrollWidth > innerWidth + 1 };
+        const hledaniVolne = document.querySelector('.hlavicka').getBoundingClientRect().right <= r.left;
+        return { hledaniVolne, vlevo: Math.round(r.left), vpravo: Math.round(r.right), vyska: Math.round(r.height), sirka: innerWidth, preteka: document.documentElement.scrollWidth > innerWidth + 1 };
       });
       await zavriVse();
       await page.setViewportSize({ width: 1280, height: 800 });
-      ocekavej(sirka.vlevo > sirka.sirka / 2 && sirka.vpravo <= sirka.sirka && sirka.vyska > 300 && !sirka.preteka, `telefon na šířku: karta vpravo (${JSON.stringify(sirka)})`);
+      ocekavej(sirka.hledaniVolne && sirka.vlevo > sirka.sirka / 2 && sirka.vpravo <= sirka.sirka && sirka.vyska > 300 && !sirka.preteka, `telefon na šířku: hledání vlevo, karta vpravo (${JSON.stringify(sirka)})`);
 
       // Zábava 3.
       await page.evaluate(() => window.globus.akce.vtipDne());
@@ -8949,7 +8991,7 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(!fronta78.behem && fronta78.po && !fronta78.hnedNova && fronta78.poHraniciNova
         && fronta78.oznameni?.join() === 'Zkušební oznámení sova,Zkušební oznámení liška' && fronta78.poZastaveni === 0, `fronta předčítání (${JSON.stringify(fronta78)})`);
-      // Titulky v rychlém kvízu (C015): otázka se při čtení rozdělí na slova a čtené slovo se zvýrazní.
+      // Titulky v rychlém kvízu (C015): při vypnutém automatickém čtení začne až tlačítkem a jde zastavit.
       const titulky = await page.evaluate(async () => {
         const puvodniPopis = Object.getOwnPropertyDescriptor(window, 'speechSynthesis');
         const puvodniObjekt = window.speechSynthesis;
@@ -8970,20 +9012,28 @@ const ticho = (k) => k.addInitScript(() => {
         let videno = 0;
         const pozorovatel = new MutationObserver(() => { videno = Math.max(videno, document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length); });
         pozorovatel.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
-        window.globus.rychlyKviz('pravdaLez');
-        for (let i = 0; i < 50 && !document.querySelector('#kvizy3[open] .kvizy3-otazka .slovo'); i += 1) await new Promise((ok) => setTimeout(ok, 100));
+        const puvodniCteni = localStorage.getItem('globus-cti-nahlas');
+        localStorage.setItem('globus-cti-nahlas', '0');
+        await window.globus.rychlyKviz('pravdaLez');
+        const tl = document.querySelector('#kvizy3[open] .kvizy3-otazka .tlacitko-hlas');
+        const ticho = fronta.length === 0;
+        tl.click();
         await new Promise((ok) => setTimeout(ok, 50));
         pozorovatel.disconnect();
         const slova = document.querySelectorAll('#kvizy3 .kvizy3-otazka .slovo').length;
         const zvyraznene = Math.max(videno, document.querySelectorAll('#kvizy3 .kvizy3-otazka .cte-se-slovo').length);
+        const jdeZastavit = tl.getAttribute('aria-pressed') === 'true';
+        tl.click();
+        const zastaveno = tl.getAttribute('aria-pressed') === 'false' && fronta.length === 0;
+        if (puvodniCteni == null) localStorage.removeItem('globus-cti-nahlas'); else localStorage.setItem('globus-cti-nahlas', puvodniCteni);
         document.getElementById('kvizy3')?.close();
         window.speechSynthesis.cancel();
         if (puvodniPopis) Object.defineProperty(window, 'speechSynthesis', puvodniPopis); else delete window.speechSynthesis;
         window.SpeechSynthesisUtterance = puvodniU;
         puvodniObjekt?.dispatchEvent?.(new Event('voiceschanged'));
-        return { slova, zvyraznene };
+        return { slova, zvyraznene, ticho, jdeZastavit, zastaveno };
       });
-      ocekavej(titulky.slova >= 3 && titulky.zvyraznene === 1, `titulky v rychlém kvízu (${JSON.stringify(titulky)})`);
+      ocekavej(titulky.slova >= 3 && titulky.zvyraznene === 1 && titulky.ticho && titulky.jdeZastavit && titulky.zastaveno, `titulky v rychlém kvízu (${JSON.stringify(titulky)})`);
       // Režim pro předškoláky (G092): karta státu ukáže krátký text pro malé místo Wikipedie.
       const proMale = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=12b5b9ce';
-import { POZDRAVY } from './pozdravy.js?v=12b5b9ce';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=12b5b9ce';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=12b5b9ce';
-import { ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=12b5b9ce';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=12b5b9ce';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=12b5b9ce';
-import { oslava, zvuk } from './efekty.js?v=12b5b9ce';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=12b5b9ce';
-import { vek } from './vek.js?v=12b5b9ce';
+import { h } from './dom.js?v=f3016380';
+import { POZDRAVY } from './pozdravy.js?v=f3016380';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=f3016380';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=f3016380';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=f3016380';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=f3016380';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=f3016380';
+import { oslava, zvuk } from './efekty.js?v=f3016380';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=f3016380';
+import { vek } from './vek.js?v=f3016380';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
-} from './kvizy-vrstvy.js?v=12b5b9ce';
+} from './kvizy-vrstvy.js?v=f3016380';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -32,7 +32,11 @@ function obrazovka(nadpis, ...obsah) {
   if (!okno) {
     okno = h('dialog', { id: 'kvizy3', class: 'dialog dialog-nastroj', 'aria-labelledby': 'kvizy3-nadpis' });
     document.body.append(okno);
+    okno.addEventListener('close', () => {
+      if (!okno.open) generace += 1;
+    });
   }
+  if (okno.open) ztlum();
   okno.classList.remove('tabule');
   okno.replaceChildren(
     h('div', { class: 'dialog-hlava' }, h('div', {}, h('h2', { id: 'kvizy3-nadpis' }, nadpis)),
@@ -160,7 +164,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=12b5b9ce').then((m) => {
+        import('./skola.js?v=f3016380').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -188,6 +192,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
         zvuk(ok ? 'ok' : 'chyba');
         api.onOdpoved?.(ok);
         for (const b of moznosti.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.dataset.moznost === String(o.a)) b.classList.add('ok'); }
+        ztlum();
         if (!ok) e.currentTarget.classList.add('spatne');
         rada = ok ? rada + 1 : 0;
         // Nahlásit jde jen u otázek s vysvětlením – jinde kvíz za vteřinu pokračuje a tlačítko by nešlo trefit.
@@ -207,8 +212,9 @@ export function hrajSadu(nazev, otazky, api = {}) {
           const naMape = o.bod && api.ukazBod ? h('button', {
             type: 'button', class: 'tlacitko-sekundarni kvizy3-mapa', onclick: () => { ztlum(); okno?.close(); api.ukazBod(o.bod); },
           }, '🌍 Ukázat na mapě') : null;
-          zprava.after(h('div', { class: 'kviz-tlacitka' }, tlacitkoCti(zprava, 'Přečíst vysvětlení'), naMape, dal));
-          ctiSam(zprava.textContent);
+          const ctiVysvetleni = tlacitkoCti(zprava, 'Přečíst vysvětlení');
+          zprava.after(h('div', { class: 'kviz-tlacitka' }, ctiVysvetleni, naMape, dal));
+          ctiSam(null, { prvek: zprava, tlacitko: ctiVysvetleni });
           dal.focus({ preventScroll: true });
         } else setTimeout(() => { if (g === generace && okno?.open) dalsi(); }, ok ? 1300 : 2600);
       },
@@ -217,7 +223,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
     const mikrofon = lzeHlasem ? h('button', { type: 'button', class: 'tlacitko-sekundarni kviz-hlasem', 'aria-label': 'Odpovědět hlasem' }, '🎤 Řeknu to') : null;
     // Poslouchání odpovědi – po klepnutí na 🎤, nebo samo po přečtení otázky v režimu Bez dívání.
     const poslouchej = (pokus = 1) => {
-      if (!mikrofon || g !== generace || moznosti.querySelector('.kviz-moznost:disabled')) return;
+      if (!mikrofon || !okno?.open || g !== generace || moznosti.querySelector('.kviz-moznost:disabled')) return;
       const r = new Rozpoznani();
       r.lang = o.jazyk || 'cs-CZ';
       r.maxAlternatives = 5;
@@ -259,7 +265,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
     }, '🎧 Bez dívání') : null;
     const ctiOtazku = () => {
       const text = lzeHlasem ? `${o.q} ${nabidka.map((m, k) => `${PISMENA_MOZNOSTI[k]}: ${m}.`).join(' ')}` : o.q;
-      if (!rekni(text, { onEnd: () => poslouchej() })) {
+      if (!rekni(text, { onEnd: () => { if (poslech) poslouchej(); } })) {
         // Zařízení neumí číst nahlas – poslechový režim by nefungoval.
         poslech = false;
         prepinacPoslechu?.setAttribute('aria-pressed', 'false');
@@ -268,11 +274,13 @@ export function hrajSadu(nazev, otazky, api = {}) {
     };
     // Titulky (C015): čtená slova otázky se zvýrazňují – začínající čtenář může sledovat prstem.
     const otazkaEl = h('p', { class: 'kvizy3-otazka' }, o.q);
+    const ctiOtazkuTl = tlacitkoCti(otazkaEl, 'Přečíst otázku');
+    otazkaEl.append(' ', ctiOtazkuTl);
     obrazovka(nazev, h('p', { class: 'nadtitul' }, `Otázka ${i + 1} z ${otazky.length} · ★ ${body}`), o.stat ? vlajka(o.stat) : null,
       o.obrazek ? h('div', { class: 'kvizy3-obrazek' }, o.obrazek) : null,
       otazkaEl, moznosti, mikrofon || prepinacPoslechu ? h('div', { class: 'kviz-tlacitka kvizy3-hlasem' }, mikrofon, prepinacPoslechu) : null, zprava);
     if (poslech) ctiOtazku();
-    else if (!ctiPrvek(otazkaEl)) mluv(o.q);
+    else if (ctiNahlas()) ctiPrvek(otazkaEl, { tlacitko: ctiOtazkuTl });
   };
   dalsi();
 }
@@ -659,7 +667,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=12b5b9ce').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=f3016380').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),

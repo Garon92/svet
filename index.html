@@ -5,7 +5,7 @@
   <!-- Content Security Policy (A057): skripty jen z tohoto webu a dva vložené níž (jejich otisky sha256 doplňuje
        tools/verze.py), žádné pluginy ani cizí base; obrázky, data a zvuky odjinud jen přes HTTPS. 'unsafe-eval'
        a 'wasm-unsafe-eval' potřebuje Aladin Lite (noční obloha), 'unsafe-inline' u stylů tisk a obarvené prvky. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-1G7HGe95nOttoc4EsJF+NmwrPCqjdyNkxIGl8XlPn9E=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-1IZF0WoIp+JpiWP+0H7eBFWQs9Y/c4D2n1HyCzwU2oI=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
   <meta name="description" content="Interaktivní 3D glóbus s českými názvy pro děti i dospělé: kvízy a hry, výpravy s průvodcem, lekce do školy, cestovatelský pas, podrobné Česko, živá Země a mapy i slepé mapy k tisku.">
@@ -28,52 +28,52 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=12b5b9ce">
+  <link rel="stylesheet" href="assets/app.css?v=f3016380">
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
   <!-- moduly ze startu: začátek (doplňuje tools/verze.py) -->
-  <link rel="modulepreload" href="assets/styl.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/fotky.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/hledani.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/dom.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/hlas.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/anglicky.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/mereni.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/efekty.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/kultura.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/kvizdata.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/kviz.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/zive.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/pozdravy.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/rozpoznani.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/vypravy.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/nalepky.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/pas.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/denni.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/dejiny.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/dlazdice.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/planety.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/titulky.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/vek.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/rezimy.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/pristupnost.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/denik.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/skola.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/pravek.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/radia.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/vyska.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/pocasi.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/sluzba.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/objevuj.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/ovladani.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/vlajky.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/offline.js?v=12b5b9ce">
-  <link rel="modulepreload" href="assets/prstence.js?v=12b5b9ce">
+  <link rel="modulepreload" href="assets/styl.js?v=f3016380">
+  <link rel="modulepreload" href="assets/fotky.js?v=f3016380">
+  <link rel="modulepreload" href="assets/hledani.js?v=f3016380">
+  <link rel="modulepreload" href="assets/dom.js?v=f3016380">
+  <link rel="modulepreload" href="assets/hlas.js?v=f3016380">
+  <link rel="modulepreload" href="assets/anglicky.js?v=f3016380">
+  <link rel="modulepreload" href="assets/mereni.js?v=f3016380">
+  <link rel="modulepreload" href="assets/efekty.js?v=f3016380">
+  <link rel="modulepreload" href="assets/kultura.js?v=f3016380">
+  <link rel="modulepreload" href="assets/kvizdata.js?v=f3016380">
+  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=f3016380">
+  <link rel="modulepreload" href="assets/kviz.js?v=f3016380">
+  <link rel="modulepreload" href="assets/zive.js?v=f3016380">
+  <link rel="modulepreload" href="assets/pozdravy.js?v=f3016380">
+  <link rel="modulepreload" href="assets/rozpoznani.js?v=f3016380">
+  <link rel="modulepreload" href="assets/vypravy.js?v=f3016380">
+  <link rel="modulepreload" href="assets/nalepky.js?v=f3016380">
+  <link rel="modulepreload" href="assets/pas.js?v=f3016380">
+  <link rel="modulepreload" href="assets/denni.js?v=f3016380">
+  <link rel="modulepreload" href="assets/dejiny.js?v=f3016380">
+  <link rel="modulepreload" href="assets/dlazdice.js?v=f3016380">
+  <link rel="modulepreload" href="assets/planety.js?v=f3016380">
+  <link rel="modulepreload" href="assets/titulky.js?v=f3016380">
+  <link rel="modulepreload" href="assets/vek.js?v=f3016380">
+  <link rel="modulepreload" href="assets/rezimy.js?v=f3016380">
+  <link rel="modulepreload" href="assets/pristupnost.js?v=f3016380">
+  <link rel="modulepreload" href="assets/denik.js?v=f3016380">
+  <link rel="modulepreload" href="assets/skola.js?v=f3016380">
+  <link rel="modulepreload" href="assets/pravek.js?v=f3016380">
+  <link rel="modulepreload" href="assets/radia.js?v=f3016380">
+  <link rel="modulepreload" href="assets/vyska.js?v=f3016380">
+  <link rel="modulepreload" href="assets/pocasi.js?v=f3016380">
+  <link rel="modulepreload" href="assets/sluzba.js?v=f3016380">
+  <link rel="modulepreload" href="assets/objevuj.js?v=f3016380">
+  <link rel="modulepreload" href="assets/ovladani.js?v=f3016380">
+  <link rel="modulepreload" href="assets/vlajky.js?v=f3016380">
+  <link rel="modulepreload" href="assets/offline.js?v=f3016380">
+  <link rel="modulepreload" href="assets/prstence.js?v=f3016380">
   <!-- moduly ze startu: konec -->
   <script>
     // Data pro hledání a karty států se začnou stahovat hned, app.js si je převezme (preload Safari nepoužije a stáhl by je dvakrát).
-    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=12b5b9ce"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=12b5b9ce") };
+    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=f3016380"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=f3016380") };
   </script>
   <script>
     // Když se glóbus do 25 s nespustí (výpadek sítě, chyba při stahování), ukáže se místo prázdné obrazovky hláška
@@ -91,7 +91,7 @@
       document.body.appendChild(d);
     }, 25000);
   </script>
-  <script type="module" src="assets/app.js?v=12b5b9ce"></script>
+  <script type="module" src="assets/app.js?v=f3016380"></script>
 </head>
 <body data-tema="tmave">
   <a class="preskocit" href="#hledat">Přeskočit na hledání</a>
@@ -115,7 +115,7 @@
     </div>
     <div class="hledani">
       <svg class="hledani-ikona" aria-hidden="true"><use href="#i-hledat"/></svg>
-      <input id="hledat" type="search" placeholder="Hledej stát, město…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+      <input id="hledat" type="search" placeholder="Místo, mapa, hra…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">
       <button id="hledat-smazat" class="hledat-smazat" type="button" aria-label="Smazat hledání" title="Smazat" hidden>✕</button>
       <button id="hledat-hlasem" class="hledat-hlasem" type="button" aria-label="Hledat hlasem" aria-pressed="false" title="Hledat hlasem – řekni, co mám najít" hidden>🎤</button>
@@ -227,19 +227,21 @@
     <div class="dialog-hlava">
       <div>
         <h2 id="stahovani-nadpis">Mapy ke stažení a tisku</h2>
-        <p><strong>Slepé, obrysové a výškové mapy jsou přesně na A4</strong> (i jako PDF) – přes celou stránku až ke krajům papíru.
-          Ostatní mapy mají 3600 × 2400 px, 300 DPI, poměr 3 : 2 – na fotopapír 30 × 20 cm. Mapy jsou bez popisků, aby se daly použít k učení.</p>
       </div>
       <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
     </div>
-    <div id="stahovani-zalozky" class="zalozky" role="tablist" aria-label="Oblast"></div>
-    <div id="stahovani-mapy" class="mapy-mrizka"></div>
-    <div class="dialog-pata">
-      <div class="dialog-pata-tlacitka">
-        <button id="stahovani-ukazat" class="tlacitko-sekundarni" type="button">Ukázat na glóbu</button>
-        <button id="stahovani-vlastni" class="tlacitko-sekundarni" type="button">🖨 Vlastní výřez k tisku…</button>
+    <div class="stahovani-obsah">
+      <label class="stahovani-vyber" for="stahovani-oblast">Oblast
+        <select id="stahovani-oblast" disabled></select>
+      </label>
+      <div id="stahovani-mapy" class="mapy-mrizka"></div>
+      <div class="dialog-pata">
+        <div class="dialog-pata-tlacitka">
+          <button id="stahovani-ukazat" class="tlacitko-sekundarni" type="button">Ukázat na glóbu</button>
+          <button id="stahovani-vlastni" class="tlacitko-sekundarni" type="button">🖨 Vlastní výřez k tisku…</button>
+        </div>
+        <p>Mapy: Natural Earth (public domain), vlajky flagcdn.com, koláže vytvořené AI. Tisk: celý obrázek bez ořezu.</p>
       </div>
-      <p>Mapy: Natural Earth (public domain), vlajky flagcdn.com, koláže vytvořené AI. Tisk: celý obrázek bez ořezu.</p>
     </div>
   </dialog>
 
@@ -285,7 +287,7 @@
     <div id="napoveda-obsah"></div>
   </dialog>
 
-  <dialog id="foto" class="dialog dialog-foto" aria-label="Fotka">
+  <dialog id="foto" class="dialog dialog-foto" aria-labelledby="foto-nazev">
     <form method="dialog"><button class="zavrit" aria-label="Zavřít">×</button></form>
     <div id="foto-obsah"></div>
   </dialog>

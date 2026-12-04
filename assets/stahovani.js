@@ -1,46 +1,62 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { $, h } from './dom.js?v=12b5b9ce';
+import { $, h } from './dom.js?v=f3016380';
 
-const NOVE_DRUHY = ['slepa_mapa', 'obrysova_mapa', 'slepa_mapa_vyskova'];
-let katalog = null;
 // Slepé a obrysové mapy jsou přesně na A4 (na šířku nebo na výšku) – náhled se pak neořezává.
 const jeA4 = (m) => m.format?.startsWith('A4');
 
-function nactiKatalog(api) {
-  katalog ||= fetch(`mapy/katalog.json${api.verzeDat}`).then((r) => r.json()).catch((e) => { katalog = null; throw e; });
-  return katalog;
-}
-
-/** @param {object} api – map, verzeDat, cislo1, zastavOtaceni(), oblasti, zoomCeleZeme(), ceskoBbox */
-export async function otevriStahovani(api, slozka = '07_Cely_svet') {
+/** @param {object} api – map, katalogMap(), cislo1, zastavOtaceni(), oblasti, zoomCeleZeme(), ceskoBbox */
+export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
   const d = $('#stahovani');
-  if (!d.open) d.showModal();
-  const k = await nactiKatalog(api);
-  const zalozky = $('#stahovani-zalozky');
-  zalozky.replaceChildren(...k.oblasti.map((o) => h('button', {
-    type: 'button', role: 'tab', class: 'zalozka', 'aria-selected': String(o.slozka === slozka),
-    onclick: () => otevriStahovani(api, o.slozka),
-  }, o.nazev)));
+  if (!d.open) {
+    d.showModal();
+    d.querySelector('.stahovani-obsah').scrollTop = 0;
+  }
+  const vyber = $('#stahovani-oblast');
+  const mrizka = $('#stahovani-mapy');
+  const ukazat = $('#stahovani-ukazat');
+  let k;
+  try {
+    if (!vyber.options.length) mrizka.textContent = 'Načítám mapy…';
+    k = await api.katalogMap();
+  } catch {
+    vyber.disabled = true;
+    ukazat.hidden = true;
+    mrizka.replaceChildren(h('div', {}, h('p', { role: 'status' }, 'Mapy se nepodařilo načíst.'),
+      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => otevriStahovani(api, slozka, soubor) }, 'Zkusit znovu')));
+    return;
+  }
   const oblast = k.oblasti.find((o) => o.slozka === slozka) || k.oblasti[0];
+  if (!vyber.options.length) vyber.replaceChildren(...k.oblasti.map((o) => h('option', { value: o.slozka }, o.nazev)));
+  vyber.disabled = false;
+  vyber.value = oblast.slozka;
+  vyber.onchange = () => otevriStahovani(api, vyber.value);
   const mb = (x) => `${api.cislo1.format(x)} MB`;
-  $('#stahovani-mapy').replaceChildren(...oblast.mapy.map((m) => h('article', { class: `mapa-karta druh-${m.druh}${jeA4(m) ? ' a4' : ''}` },
+  const mapy = [...oblast.mapy].sort((a, b) => Number(jeA4(b)) - Number(jeA4(a)));
+  mrizka.replaceChildren(...mapy.map((m) => h('article', { class: `mapa-karta druh-${m.druh}${jeA4(m) ? ' a4' : ''}` },
     h('button', {
       type: 'button', class: 'mapa-nahled', 'aria-label': `Zvětšit náhled: ${m.nazev} – ${oblast.nazev}`,
       onclick: () => ukazNahled(m, oblast),
-    }, h('img', { src: m.nahled, alt: '', loading: 'lazy', width: 480, height: 320 }),
-    NOVE_DRUHY.includes(m.druh) || oblast.slozka === '08_Cesko' ? h('span', { class: 'novinka' }, 'nové') : null),
-    h('div', { class: 'mapa-text' }, h('h4', {}, m.nazev), h('p', {}, m.popis), h('p', { class: 'meta' }, `${m.px} px · ${m.dpi} DPI · ${m.format || '3 : 2'}`)),
+    }, h('img', { src: m.nahled, alt: '', loading: 'lazy', width: 480, height: 320 })),
+    h('div', { class: 'mapa-text' }, h('h3', {}, m.nazev), h('p', {}, m.popis), h('p', { class: 'meta' }, jeA4(m) ? m.format : `30 × 20 cm · ${m.dpi} DPI`)),
     h('div', { class: 'mapa-tlacitka' },
-      h('a', { class: 'tlacitko-stahnout', href: m.png, download: '' }, `PNG · ${mb(m.png_mb)}`),
-      m.pdf ? h('a', { class: 'tlacitko-stahnout druhotne', href: m.pdf, download: '' }, `PDF na A4 · ${mb(m.pdf_mb)}`) : null))));
-  $('#stahovani-ukazat').onclick = () => {
+      m.pdf ? h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '', 'aria-label': `${m.nazev} – stáhnout PDF na A4` }, `PDF · ${mb(m.pdf_mb)}`) : null,
+      h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '', 'aria-label': `${m.nazev} – stáhnout PNG` }, `PNG · ${mb(m.png_mb)}`)))));
+  ukazat.hidden = false;
+  ukazat.onclick = () => {
     d.close();
     api.zastavOtaceni();
     const o = api.oblasti[oblast.slozka];
     api.map?.flyTo({ center: o.center, zoom: api.zoomCeleZeme() + (o.zoom - 1.4), pitch: 0, bearing: 0, duration: 1800 });
   };
-  $('#stahovani-ukazat').textContent = `Ukázat ${api.oblasti[oblast.slozka]?.koho || oblast.nazev} na glóbu`;
+  ukazat.textContent = `Ukázat ${api.oblasti[oblast.slozka]?.koho || oblast.nazev} na glóbu`;
+  if (soubor && d.open) {
+    const i = mapy.findIndex((m) => m.png === soubor);
+    if (i !== -1) {
+      mrizka.children[i].querySelector('.mapa-nahled').focus();
+      ukazNahled(mapy[i], oblast);
+    }
+  }
 }
 
 function ukazNahled(m, oblast) {
@@ -48,12 +64,12 @@ function ukazNahled(m, oblast) {
   $('#foto-obsah').replaceChildren(h('figure', {},
     h('img', { src: m.nahled_velky, alt: `${m.nazev} – ${oblast.nazev}` }),
     h('figcaption', {},
-      h('h3', {}, `${m.nazev} – ${oblast.nazev}`),
+      h('h3', { id: 'foto-nazev' }, `${m.nazev} – ${oblast.nazev}`),
       h('p', {}, m.popis),
       h('p', { class: 'autor' }, `Tiskový soubor ${m.px} px, ${m.dpi} DPI${jeA4(m) ? ` – přesně na ${m.format}, mapa až ke krajům papíru` : ''}. Náhled je zmenšený.`),
       h('p', { class: 'mapa-tlacitka' },
-        h('a', { class: 'tlacitko-stahnout', href: m.png, download: '' }, 'Stáhnout PNG'),
-        m.pdf ? h('a', { class: 'tlacitko-stahnout druhotne', href: m.pdf, download: '' }, 'Stáhnout PDF na A4') : null))));
+        m.pdf ? h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '' }, 'Stáhnout PDF na A4') : null,
+        h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '' }, 'Stáhnout PNG')))));
   d.showModal();
 }
 

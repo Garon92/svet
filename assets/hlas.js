@@ -325,6 +325,8 @@ function normalizujCasti(obsah) {
 // Co se právě čte: tlačítko (ukazuje ⏹) a zvýrazněné věty.
 let aktivni = null;
 let poradi = 0;
+const dialogCteni = (prvek) => prvek ? prvek.closest('dialog')
+  : document.activeElement?.closest('dialog') || [...document.querySelectorAll('dialog[open]')].at(-1) || null;
 // Poslední přečtený text – „🔁 Přečti znovu“ ho přečte ještě jednou.
 let posledni = null;
 export const zopakuj = () => (posledni ? mluv(posledni.obsah, { casti: posledni.casti }) : false);
@@ -430,23 +432,24 @@ export function mluv(obsah, volby = {}) {
   // Krátká oznámení (nové razítko, uloženo…) se pro 🔁 Přečti znovu nepamatují – zopakuje se karta nebo otázka.
   if (!docasne) posledni = { obsah, casti };
   // Zrovna se čte a hlas hlásí hranice slov: začít až na konci slova (A078).
-  if (hraniceFunguji && (speechSynthesis.speaking || cekaniNaSlovo)) {
-    poSlovu(() => zacniMluvit(promluvy, volby), () => onEnd?.());
+  const dialog = dialogCteni(volby.tlacitko);
+  if (hraniceFunguji && dialog === aktivni?.dialog && (speechSynthesis.speaking || cekaniNaSlovo)) {
+    poSlovu(() => zacniMluvit(promluvy, volby, dialog), () => onEnd?.());
     return true;
   }
-  zacniMluvit(promluvy, volby);
+  zacniMluvit(promluvy, volby, dialog);
   return true;
 }
-function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo } = {}) {
+function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo }, dialog) {
   ztlum();
   const id = ++poradi;
+  aktivni = { tlacitko, dialog };
   if (tlacitko) {
-    aktivni = { tlacitko };
     tlacitko.classList.add('mluvi');
     tlacitko.textContent = tlacitko.dataset.text ? '⏹ Zastavit' : '⏹';
     tlacitko.setAttribute('aria-label', 'Zastavit čtení');
     tlacitko.setAttribute('aria-pressed', 'true');
-  } else aktivni = {};
+  }
   // Vybraný hlas, jinak nejkvalitnější (seznam je seřazený podle kvality).
   const cesky = hlasy.find((v) => v.name === cti(KLIC_HLAS)) || hlasy[0];
   const rychlost = RYCHLOSTI_CTENI[rychlostCteni()][1];
@@ -483,24 +486,39 @@ function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo } = {}) {
   });
 }
 
-export function ztlum() {
+function zastavRec() {
   zrusCekani();
   odlozena = [];
   cteneOznameni = null;
   poradi += 1;
   if (podpora) speechSynthesis.cancel();
   if (typeof document !== 'undefined') uvolni();
-  clearTimeout(cekaniSam);
+}
+export function ztlum() {
+  clearTimeout(cekaniSam?.casovac);
+  cekaniSam = null;
+  zastavRec();
 }
 
 // Zamknutí iPadu nebo přepnutí do jiné aplikace uprostřed čtení (A079): Safari čtení přeruší a tlačítko by zůstalo
 // ve stavu „⏹ Zastavit“ – při schování stránky se proto čtení čistě ukončí (další 🔊 pokračuje rozečtenou větou).
 // Po návratu se hlas odblokuje, když v Safari zůstal „pozastavený“ a nic by už nepřečetl.
 if (podpora && typeof document !== 'undefined') {
+  // Ukončit četbu hned při skrytí okna. Událost close se může opozdit o celý snímek.
+  new MutationObserver((zmeny) => {
+    for (const { target } of zmeny) {
+      if (target.tagName !== 'DIALOG' || target.open) continue;
+      odlozena = odlozena.filter((o) => o.dialog !== target);
+      if (cekaniSam?.dialog === target) {
+        clearTimeout(cekaniSam.casovac);
+        cekaniSam = null;
+      }
+      if (aktivni?.dialog === target) zastavRec();
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (speechSynthesis.speaking || speechSynthesis.pending) ztlum();
-    } else if (speechSynthesis.paused) speechSynthesis.cancel();
+    if (document.hidden) ztlum();
+    else if (speechSynthesis.paused) speechSynthesis.cancel();
   });
 }
 
@@ -592,7 +610,6 @@ function tlacitko(popis, napis, akce) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `tlacitko-hlas${napis ? ' s-textem' : ''}`;
-  b.title = popis;
   b.dataset.popis = popis;
   if (napis) b.dataset.text = napis;
   b.textContent = napis || '🔊';
@@ -626,24 +643,28 @@ export function tlacitkoCti(prvek, popis = 'Přečíst nahlas', { napis, uvod } 
 // `neprerusovat`: nepřerušit, když se zrovna čte něco jiného (oznámení přes rozečtenou kartu) – oznámení počká
 // a přečte se po dočtení (A078).
 let cekaniSam = null;
-export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, uvod, docasne = false } = {}) {
+export function ctiSam(text, { zpozdeni = 350, neprerusovat = false, prvek, tlacitko, uvod, docasne = false } = {}) {
   if (!ctiNahlas() || !umiCesky()) return;
-  clearTimeout(cekaniSam);
-  cekaniSam = setTimeout(() => {
+  clearTimeout(cekaniSam?.casovac);
+  const dialog = dialogCteni(tlacitko || (typeof prvek === 'object' ? prvek : null));
+  const casovac = setTimeout(() => {
+    cekaniSam = null;
+    if (document.hidden || (dialog && !dialog.open)) return;
     if (neprerusovat && (mluviSe() || cekaniNaSlovo)) {
       const t = typeof text === 'function' ? text() : text;
       if (!t || (Array.isArray(t) && !t.length)) return;
       const klic = klicOznameni(t);
-      if (klic !== cteneOznameni && !odlozena.some((o) => o.klic === klic)) odlozena = [...odlozena, { text: t, docasne, cas: Date.now(), klic }].slice(-3);
+      if (klic !== cteneOznameni && !odlozena.some((o) => o.klic === klic)) odlozena = [...odlozena, { text: t, docasne, cas: Date.now(), klic, dialog }].slice(-3);
       return;
     }
     const el = typeof prvek === 'function' ? prvek() : prvek;
-    if (el?.isConnected) ctiPrvek(el, { uvod: typeof uvod === 'function' ? uvod() : uvod });
+    if (el?.isConnected) ctiPrvek(el, { tlacitko, uvod: typeof uvod === 'function' ? uvod() : uvod });
     else {
       const t = typeof text === 'function' ? text() : text;
-      if (t && (!Array.isArray(t) || t.length) && mluv(t, { docasne }) && neprerusovat) cteneOznameni = klicOznameni(t);
+      if (t && (!Array.isArray(t) || t.length) && mluv(t, { tlacitko, docasne }) && neprerusovat) cteneOznameni = klicOznameni(t);
     }
   }, zpozdeni);
+  cekaniSam = { casovac, dialog };
 }
 
 // 🔊 u možnosti odpovědi (kvíz, Souboj, lekce, otázka dne…). Tlačítko v tlačítku nejde, proto obal: možnost a malý
@@ -654,8 +675,8 @@ export function sHlasem(moznost, cteni) {
   const obal = document.createElement('div');
   obal.className = 'moznost-obal';
   const reproduktor = tlacitko(`Přečíst možnost: ${c.prepis || c.text}`, null, (b) => {
-    if (c.jazyk && !jeCesky(c.jazyk) && mluvJazykem(c.text, c.jazyk)) return;
-    mluv(c.prepis || c.text, { tlacitko: b });
+    const maHlas = !jeCesky(c.jazyk) && umiJazyk(c.jazyk);
+    mluv(maHlas ? c : c.prepis || c.text, { tlacitko: b });
   });
   reproduktor.classList.add('moznost-hlas');
   obal.append(moznost, reproduktor);
@@ -668,11 +689,14 @@ export function mluvJazykem(text, jazyk, zaradit = false) {
   const hlas = hlasPro(jazyk);
   if (!hlas || !text) return false;
   if (!zaradit) ztlum();
+  aktivni ||= { dialog: dialogCteni() };
+  const id = ++poradi;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = hlas.lang;
   u.voice = hlas;
   u.rate = 0.85;
   u.volume = hlasitostHlasu();
+  u.onend = u.onerror = () => { if (id === poradi) uvolni(); };
   speechSynthesis.speak(u);
   return true;
 }

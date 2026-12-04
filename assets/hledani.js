@@ -2,7 +2,7 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=12b5b9ce';
+import { dataUrl } from './styl.js?v=f3016380';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -110,6 +110,7 @@ function varianty(text) {
     if (slova.length > 1 && PREDLOZKY.includes(slova[0])) { t = slova.slice(1).join(' '); zmena = true; predlozka = true; }
   }
   pridej(t, 0, predlozka);
+  pridej(t.replace(/^(slepou|obrysovou|malovanou|vlajkovou) mapu\b/, (_, adj) => adj.slice(0, -2) + 'a mapa'), 0, predlozka);
   // „Lhota u Kladna“, „Záryby nedaleko Čelákovic“, „Nová Ves okres Kolín“: hledá se první část, druhá je okolí.
   const okoli = /^(.+?) (?:u|blizko|nedaleko|vedle|kolem|okolo|v okrese|okres|v kraji|kraj) (.+)$/.exec(t);
   if (okoli) {
@@ -145,6 +146,7 @@ function slovaSedi(dotaz, nazev, kmen = false, odZacatku = false) {
 
 // Jak dobře položka sedí na variantu dotazu (menší = lepší, null = nesedí).
 function shoda(e, v) {
+  if (e.kratkeNazvy?.includes(v.norm)) return 0;
   if (v.predlozka) {
     // Po předložce bývá slovo skloňované („do Prahy“, „z Brna“, „na Sněžku“, „ve Vídni“): názvy, které tak začínají,
     // jdou napřed – čím míň písmen se muselo ubrat a čím významnější místo, tím dřív (Praha před Jílovým u Prahy).
@@ -373,6 +375,7 @@ export class Hledani {
   }
 
   doplnTvary(e) {
+    if (e.kratkeNazvy) e.kratkeNazvy = e.kratkeNazvy.map(normalizuj);
     e.tokeny = e.norm.split(' ');
     e.kompakt = e.norm.replace(/ /g, '');
     e.fon = fonetika(e.norm);
@@ -537,7 +540,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=12b5b9ce').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=f3016380').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -559,7 +562,8 @@ export class Hledani {
         for (const x of podobne) radky.push({ typ: 'polozka', e: x.e, v: x.v, navrh: true });
       }
     }
-    if ((nalezene.length < 3 || !nalezene.some((x) => x.s <= 2)) && normalizuj(text).length >= 3 && !sour) radky.push({ typ: 'akce', akce: 'online', text: `Hledat „${text}“ na internetu`, popis: 'OpenStreetMap' });
+    const presnaFunkce = nalezene[0]?.e.druh === 'rezim' && nalezene[0].s === 0;
+    if (!presnaFunkce && (nalezene.length < 3 || !nalezene.some((x) => x.s <= 2)) && normalizuj(text).length >= 3 && !sour) radky.push({ typ: 'akce', akce: 'online', text: `Hledat „${text}“ na internetu`, popis: 'OpenStreetMap' });
     if (!nalezene.length && !this.castiHotovo) radky.push({ typ: 'info', text: '⏳ Ještě načítám vesnice a čtvrti…' });
     else if (!nalezene.length) radky.push({ typ: 'info', text: 'Tip: stačí napsat začátek názvu, třeba „Čelák“.' });
     if (this.online?.text === text) radky.push(...this.online.radky);
@@ -770,7 +774,7 @@ export class Hledani {
           img.className = 'dino-ikonka';
           img.onerror = () => img.replaceWith(e.dino.ikona || '🦖');
           ikona.append(img);
-        } else ikona.textContent = e.p?.ikona || e.x?.s?.ikona || (e.druh === 'cz_obec' && e.priorita === 3 ? '🏙️' : IKONA[e.druh]) || '📍';
+        } else ikona.textContent = e.ikona || e.p?.ikona || e.x?.s?.ikona || (e.druh === 'cz_obec' && e.priorita === 3 ? '🏙️' : IKONA[e.druh]) || '📍';
         if (this.rezimNabidky || e.druh === 'souradnice') n.textContent = e.name;
         else this.zvyrazni(n, e, r.v || this.dotazy?.[0]);
         if (e.druh === 'anglicky') n.lang = 'en';
@@ -826,14 +830,14 @@ export class Hledani {
       const nabidkaPlati = this.rezimNabidky && this.input.value === this.hodnotaNabidky;
       if (!this.seznam.hidden && this.aktivni >= 0 && (nabidkaPlati || (!this.rezimNabidky && this.text === ted))) {
         e.preventDefault();
-        return this.vyber(this.aktivni);
+        return this.vyber(this.aktivni, true);
       }
       if (normalizuj(ted).length < 2) return;
       e.preventDefault();
       clearTimeout(this.cekani);
       return this.hledej().then(() => {
         const prvni = this.radky.findIndex((r) => r.typ === 'polozka' && !r.navrh);
-        if (prvni >= 0 && !this.radky[prvni].e?.druh?.startsWith('nahoda')) this.vyber(prvni);
+        if (prvni >= 0 && !this.radky[prvni].e?.druh?.startsWith('nahoda')) this.vyber(prvni, true);
         else if (this.radky.some((r) => r.akce === 'online')) this.hledejOnline();
       });
     }
@@ -852,7 +856,7 @@ export class Hledani {
     }
   }
 
-  vyber(i) {
+  vyber(i, klavesnici = false) {
     const r = this.radky[i];
     if (!r) return;
     if (r.typ === 'akce') {
@@ -874,7 +878,8 @@ export class Hledani {
     this.zapamatuj(e);
     this.input.value = e.name;
     this.zavri();
-    this.input.blur();
+    // Po zavření tiskové mapy se klávesnice vrátí do pole, ze kterého se dialog otevřel.
+    if (!klavesnici || e.akce !== 'stahovani') this.input.blur();
     this.onVyber(e);
   }
 

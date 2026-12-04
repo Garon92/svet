@@ -1,11 +1,11 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=12b5b9ce';
+import { h } from './dom.js?v=f3016380';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
 const IKONA_DRUHU = { byl: '✓', chci: '⭐', domov: '🏠', rodina: '👵', oblibene: '❤️' };
-const POPIS_DRUHU = { byl: 'tady jsi byl/a ✓', chci: 'sem se chceš podívat ⭐', domov: 'tady bydlíš 🏠', rodina: 'tady bydlí rodina 👵', oblibene: 'oblíbené místo ❤️' };
+export const POPIS_DRUHU = { byl: 'tady jsi byl/a ✓', chci: 'sem se chceš podívat ⭐', domov: 'tady bydlíš 🏠', rodina: 'tady bydlí rodina 👵', oblibene: 'oblíbené místo ❤️' };
 // Druhy, které znamenají „tady jsme opravdu byli“ (vrstva Kde jsme byli).
 export const BYLI_JSME = new Set(['byl', 'domov', 'rodina', 'oblibene']);
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
@@ -225,12 +225,12 @@ h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin
   }
 
   // Seznam do pasu. onVylet: plán výletu z míst „⭐ Chci se tam podívat“ v Česku (J084).
-  seznam({ onMisto, onPridat, onVylet }) {
+  seznam({ onMisto, onPridat, onVylet, sNadpisem = true }) {
     const vCesku = (m) => m.bod?.[0] > 12 && m.bod[0] < 18.9 && m.bod[1] > 48.5 && m.bod[1] < 51.1;
     const naVylet = this.mista.filter((m) => m.druh === 'chci' && vCesku(m)).length;
-    const byl = this.mista.filter((m) => m.druh === 'byl').length;
+    const byl = this.mista.filter((m) => BYLI_JSME.has(m.druh)).length;
     return h('section', { class: 'pas-denik' },
-      h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)),
+      sNadpisem ? h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)) : null,
       this.mista.length
         ? h('ul', { class: 'denik-seznam' }, ...[...this.mista].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map((m) => h('li', {},
           h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${IKONA_DRUHU[m.druh] || '⭐'} ${m.n}${m.foto ? ' 📷' : ''}`),
