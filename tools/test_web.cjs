@@ -5825,6 +5825,10 @@ const ticho = (k) => k.addInitScript(() => {
           const start = AudioBufferSourceNode.prototype.start;
           AudioBufferSourceNode.prototype.start = function (...args) {
             window.__zaznelaRec = this.buffer?.getChannelData(0).some((vzorek) => Math.abs(vzorek) > 0.01);
+            // Krátká věta by na pomalém stroji mohla dohrát před druhým kliknutím.
+            // V testu zní ztlumená ve smyčce, takže skončí až po skutečném zastavení zdroje.
+            this.loop = true;
+            this.addEventListener('ended', () => { window.__zastavenaRec = true; }, { once: true });
             return start.apply(this, args);
           };
           document.body.append(m.tlacitkoHlas(null, 'Největší řeky v Česku.', 'Přečíst řeky'));
@@ -5832,8 +5836,10 @@ const ticho = (k) => k.addInitScript(() => {
         const cteni = bezRece.getByRole('button');
         await cteni.click();
         await bezRece.waitForFunction(() => window.__zaznelaRec === true, null, { timeout: 15_000 });
+        ocekavej(await cteni.getAttribute('aria-pressed') === 'true', 'během lokálního čtení je tlampač aktivní');
         await cteni.click();
         ocekavej(await cteni.getAttribute('aria-pressed') === 'false', 'druhé kliknutí zastaví lokální čtení bez systémové řeči');
+        await bezRece.waitForFunction(() => window.__zastavenaRec === true, null, { timeout: 15_000 });
       } finally { await bezRece.close(); }
     }
 
