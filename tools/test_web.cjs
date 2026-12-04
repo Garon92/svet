@@ -1003,6 +1003,40 @@ const ticho = (k) => k.addInitScript(() => {
       await cekejNaKlid(page);
     }
 
+    krok('obnovení atlasových vrstev a vypnutí v legendě');
+    {
+      const novy = await browser.newContext({ viewport: { width: 1200, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await ticho(novy);
+      try {
+        const atlas = await novy.newPage();
+        await atlas.goto(ADRESA, OTEVRI);
+        await cekejNaGlobus(atlas, { hry: false });
+        await atlas.click('#objevuj-tlacitko');
+        await atlas.click('#list [data-stranka="vrstvy:priroda"]');
+        await atlas.click('#list .prepinac:has(#vrstva-pouste)');
+        await atlas.click('#list-zavrit');
+        await atlas.evaluate(() => {
+          // Lekce zapůjčí gejzíry. Uložení další běžné volby při otevřené lekci je nesmí převzít.
+          const skola = window.globus.skola;
+          skola.startId('voda-pod-zemi');
+          skola.krok = 2;
+          skola.ukazZastavku();
+          document.getElementById('vrstva-mesta').click();
+        });
+        await atlas.waitForFunction(() => window.globus.map.getLayer('body-gejziry'));
+        await atlas.reload(OTEVRI);
+        await atlas.waitForFunction(() => {
+          const m = window.globus?.map;
+          return m?.getLayer('body-pouste') && m.getLayoutProperty('body-pouste', 'visibility') === 'visible';
+        });
+        ocekavej(await atlas.isChecked('#vrstva-pouste') && !await atlas.isChecked('#vrstva-gejziry'), 'obnoví se vybrané Pouště, nikoli dočasné gejzíry z lekce');
+        await atlas.click('#legenda-mapy [data-vrstva="pouste"] .legenda-mapy-vypnout');
+        await atlas.reload(OTEVRI);
+        await atlas.waitForFunction(() => window.globus?.map?.isStyleLoaded());
+        ocekavej(!await atlas.isChecked('#vrstva-pouste') && !await atlas.locator('#legenda-mapy [data-vrstva="pouste"]').count(), 'vypnutí Pouští v legendě vydrží i další obnovení');
+      } finally { await novy.close(); }
+    }
+
     krok('rekordy podle tvaru, přehled a kamera po odpovědi');
     // Rekordy počasí Česka (H027) a nový teplotní rekord z Doksan (28. 6. 2026).
     const pocasiCz = await page.evaluate(async () => {
