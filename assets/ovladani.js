@@ -4,9 +4,9 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=f3016380';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=f3016380';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { tlacitkoHlas, ztlum } from './hlas.js?v=30de82d8';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=30de82d8';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -241,7 +241,7 @@ export function vytvorOvladani(api) {
       return karta(`vrstvy:${g.id}`, g.ikona, g.nazev, popis, { pocet });
     }).filter(Boolean);
     karty.push(karta('vrstvy:vzhled', DALSI_STRANKY.vzhled.ikona, DALSI_STRANKY.vzhled.nazev, 'Podklad a názvy'));
-    return sekce('🗺️ Na glóbu', [stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
+    return sekce('🗺️ Vrstvy mapy', [stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
   }
 
   function stitkyVrstev(zapnute) {
@@ -536,9 +536,16 @@ export function vytvorOvladani(api) {
         }, '←'));
       }
       if (text && !hlava.querySelector('.tlacitko-hlas')) {
-        // Přečte nadpis a popis (ne tlačítka v popisu – „⤓ Nebo hotové mapy…“ v okně Tisk).
-        const cti = tlacitkoHlas(h, () => [...hlava.querySelectorAll('h2, p')].filter((x) => !x.closest('button, form')
-          && x.querySelector('button')?.textContent.trim() !== x.textContent.trim()).map((x) => bezIkony(x.textContent.trim())).filter(Boolean).join('. '), 'Přečíst nadpis');
+        // Některá okna mají delší popis v rolovatelném obsahu pod hlavičkou.
+        const cti = tlacitkoHlas(h, () => {
+          const casti = new Set(hlava.querySelectorAll('h2, p'));
+          for (const id of (d.getAttribute('aria-describedby') || '').split(/\s+/)) {
+            const popis = document.getElementById(id);
+            if (popis) casti.add(popis);
+          }
+          return [...casti].filter((x) => !x.closest('button, form') && x.querySelector('button')?.textContent.trim() !== x.textContent.trim())
+            .map((x) => bezIkony(x.textContent.trim())).filter(Boolean).join('. ');
+        }, 'Přečíst nadpis');
         cti.classList.add('dialog-hlas');
         const zavrit = hlava.querySelector('.zavrit');
         const misto = zavrit ? [...hlava.children].find((c) => c.contains(zavrit)) : null;

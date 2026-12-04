@@ -101,10 +101,12 @@ export function tlacitkoSbalit(panel) {
   queueMicrotask(() => nastavSbaleni(panel, panel.classList.contains('sbaleny')));
   return b;
 }
-// Klepnutí na nadpis (ne na tlačítko) panel sbalí nebo rozbalí.
+// Poslední položka je vždy návrat z režimu. V nízkém okně zůstane při rolování na místě.
+// Klepnutí na nadpis panel sbalí nebo rozbalí.
 export function hlavaSbalovaci(panel, ...obsah) {
+  const zavrit = obsah.pop();
   return h('div', {
     class: 'cas-hlava',
     onclick: (e) => { if (!e.target.closest('button, a, input, label')) nastavSbaleni(panel, !panel.classList.contains('sbaleny')); },
-  }, ...obsah);
+  }, h('div', { class: 'cas-udaje' }, ...obsah), zavrit);
 }

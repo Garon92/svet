@@ -1,9 +1,9 @@
 // Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Pluta, Marsu, Titanu, Venuše nebo Země a hráč motorem
 // brzdí a stranou míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Pluto 0,6 m/s², Měsíc 1,6, Titan 1,4,
 // Mars 3,7, Venuše 8,9, Země 9,8), na Marsu a Titanu fouká vítr a na Titanu, Venuši a Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
-import { h } from './dom.js?v=f3016380';
-import { mluv } from './hlas.js?v=f3016380';
-import { oslava, zvuk } from './efekty.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { mluv } from './hlas.js?v=30de82d8';
+import { oslava, zvuk } from './efekty.js?v=30de82d8';
 
 export const TELESA_RAKETY = {
   pluto: {
@@ -57,6 +57,7 @@ class Raketa {
       this.dialog = h('dialog', { id: 'raketa', class: 'dialog dialog-nastroj raketa', 'aria-labelledby': 'raketa-nadpis' });
       this.dialog.addEventListener('close', () => this.zastav());
       this.dialog.addEventListener('keydown', (e) => {
+        if (e.key === ' ' && e.target.closest('button:not(.raketa-tlacitko)')) return;
         if (['ArrowLeft', 'ArrowRight', 'ArrowUp', ' '].includes(e.key)) {
           e.preventDefault();
           this.klavesy.add(e.key);
@@ -70,16 +71,16 @@ class Raketa {
     if (!this.dialog.open) this.dialog.showModal();
   }
 
-  hlava(nadpis, popis) {
-    return h('div', { class: 'dialog-hlava' },
+  obrazovka(nadpis, popis, ...obsah) {
+    const hlava = h('div', { class: 'dialog-hlava' },
       h('div', {}, h('h2', { id: 'raketa-nadpis' }, nadpis), popis ? h('p', {}, popis) : null),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×')));
+    this.dialog.replaceChildren(hlava, h('div', { class: 'nastroj-obsah' }, ...obsah));
   }
 
   nabidka() {
     this.zastav();
-    this.dialog.replaceChildren(
-      this.hlava('🚀 Přistaň s raketou', 'Brzdi motorem 🔥 a šipkami ◀ ▶ doleť nad zelenou plochu. Dopadni pomalu – jinak raketa nevydrží!'),
+    this.obrazovka('🚀 Přistaň s raketou', 'Brzdi motorem 🔥 a šipkami ◀ ▶ doleť nad zelenou plochu. Dopadni pomalu – jinak raketa nevydrží!',
       h('div', { class: 'raketa-volby' }, ...Object.entries(TELESA_RAKETY).map(([id, t]) => h('button', {
         type: 'button', class: 'objevuj-dlazdice', onclick: () => this.start(id),
       }, h('span', { class: 'objevuj-ikona', 'aria-hidden': 'true' }, t.ikona),
@@ -107,8 +108,7 @@ class Raketa {
       onpointerup: () => this.klavesy.delete(klic), onpointercancel: () => this.klavesy.delete(klic), onpointerleave: () => this.klavesy.delete(klic),
       oncontextmenu: (e) => e.preventDefault(),
     });
-    this.dialog.replaceChildren(
-      this.hlava(`🚀 Přistání: ${t.ikona} ${t.nazev}`, null),
+    this.obrazovka(`🚀 Přistání: ${t.ikona} ${t.nazev}`, null,
       h('div', { class: 'raketa-hra' }, this.platno, this.stavEl),
       h('div', { class: 'raketa-ovladani' },
         h('button', { type: 'button', class: 'raketa-tlacitko', 'aria-label': 'Doleva', ...drz('ArrowLeft') }, '◀'),

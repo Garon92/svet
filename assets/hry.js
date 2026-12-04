@@ -1,11 +1,11 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy, zvířata, rostliny, SPZ, řeky… – i ve dvou), kvarteto států, planet,
 // dinosaurů a zvířat proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=f3016380';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=f3016380';
-import { vzdalenost } from './mereni.js?v=f3016380';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=f3016380';
-import { oslava, zvuk } from './efekty.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=30de82d8';
+import { vzdalenost } from './mereni.js?v=30de82d8';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=30de82d8';
+import { oslava, zvuk } from './efekty.js?v=30de82d8';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -185,29 +185,39 @@ export class Hry {
   volba(nazev, moznosti, hodnota, zmena) {
     return h('div', { class: 'hry-volba' }, h('h3', {}, nazev),
       h('div', { class: 'kviz-volby', role: 'radiogroup', 'aria-label': nazev }, ...Object.entries(moznosti).map(([k, v]) => h('button', {
-        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(String(k) === String(hodnota)), onclick: () => zmena(k),
+        type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(String(k) === String(hodnota)), onclick: (e) => {
+          for (const volba of e.currentTarget.parentElement.children) volba.setAttribute('aria-checked', String(volba === e.currentTarget));
+          zmena(k);
+        },
       }, v))));
   }
 
   // ------------------------------------------------------------ pexeso
-  nastaveniPexesa() {
+  nastaveniPexesa(chyba = '') {
     this.uklid();
     const n = this.n.pexeso;
-    const zmen = (k, v) => { n[k] = v; this.uloz(); this.nastaveniPexesa(); };
+    const zmen = (k, v) => { n[k] = v; this.uloz(); };
+    const vyber = (id, nazev, moznosti, hodnota, zmena) => h('div', { class: 'hry-volba pexeso-vyber' }, h('label', { for: id }, nazev),
+      h('select', { id, onchange: (e) => zmena(e.target.value) }, ...Object.entries(moznosti).map(([k, v]) => h('option', { value: k, selected: k === hodnota }, v))));
+    const vyberOblasti = vyber('pexeso-oblast', 'Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v));
+    const ukazOblast = () => { vyberOblasti.hidden = ['planety', 'dinosauri', 'hrady', 'kraje'].includes(n.druh) || !!DRUHY_VRSTEV[n.druh]; };
+    ukazOblast();
+    const ulozenaHra = rozehrane();
     this.el.replaceChildren(
       this.hlava('🃏 Pexeso', 'Otáčej kartičky a hledej dvojice, které k sobě patří.'),
       h('div', { class: 'hry-telo' },
-        this.volba('Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát',
+        chyba ? h('p', { role: 'alert' }, chyba) : null,
+        vyber('pexeso-druh', 'Dvojice', { vlajky: '🏳️ Vlajka + stát', mesta: '🏙️ Stát + hlavní město', vlajkymesta: '🏳️ Vlajka + hlavní město', anglicky: '🔤 Česky + anglicky', jidla: '🍽️ Jídlo + stát',
           planety: '🪐 Vesmír: těleso + čím je zvláštní', dinosauri: '🦖 Dinosaurus + poznávací znamení', hrady: '🏰 Hrad + jeho fotka (internet)', obrysy: '🗺️ Obrys státu + stát',
-          kraje: '🇨🇿 Kraj + krajské město', ...DRUHY_VRSTEV }, n.druh, (v) => zmen('druh', v)),
-        ['planety', 'dinosauri', 'hrady', 'kraje'].includes(n.druh) || DRUHY_VRSTEV[n.druh] ? null : this.volba('Státy', Object.fromEntries(Object.entries(OBLASTI).map(([k, o]) => [k, o.nazev])), n.oblast, (v) => zmen('oblast', v)),
+          kraje: '🇨🇿 Kraj + krajské město', ...DRUHY_VRSTEV }, n.druh, (v) => { zmen('druh', v); ukazOblast(); }),
+        vyberOblasti,
         this.volba('Počet dvojic', { 6: '6 – lehké', 8: '8', 10: '10 – těžké', 12: '12 – pro mistry' }, n.pary, (v) => zmen('pary', Number(v))),
         this.volba('Hráči', { 1: 'Hraju sám', 2: 'Hrajeme ve dvou' }, n.hraci, (v) => zmen('hraci', Number(v))),
-        rozehrane() ? h('div', { class: 'pexeso-rozehrane' },
-          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pexeso(rozehrane()) },
-            `▶ Dohrát rozehranou hru (${rozehrane().nalezene.length / 2} z ${rozehrane().pary.length} dvojic)`),
+        ulozenaHra ? h('div', { class: 'pexeso-rozehrane' },
+          h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.pexeso(ulozenaHra) },
+            `▶ Dohrát rozehranou hru (${ulozenaHra.nalezene.length / 2} z ${ulozenaHra.pary.length} dvojic)`),
           h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => { smazRozehrane(); this.nastaveniPexesa(); } }, 'zahodit')) : null,
-        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: rozehrane() ? 'tlacitko-sekundarni' : 'tlacitko-start', onclick: () => { smazRozehrane(); this.pexeso(); } }, 'Začít novou hru'),
+        h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: ulozenaHra ? 'tlacitko-sekundarni' : 'tlacitko-start', onclick: () => this.pexeso() }, 'Začít novou hru'),
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.tiskPexesa() }, '🖨️ Vytisknout na papír'))));
   }
 
@@ -243,7 +253,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=f3016380')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=30de82d8')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -285,19 +295,19 @@ export class Hry {
       polozky = (d?.features || []).map((f) => f.properties).filter((p) => DOMOV_ZVIRAT[p.biom] && !videna.has(p.name) && videna.add(p.name))
         .map((p) => ({ id: `z${p.zid}`, a: { text: `${p.ikona} ${p.name}` }, b: { text: DOMOV_ZVIRAT[p.biom], maly: 'tady žije' }, popis: `${p.name}: ${p.zije}.` }));
     } else if (druh === 'spz') {
-      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=f3016380');
+      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=30de82d8');
       polozky = Object.entries(SPZ_OKRESU).map(([okres, [kody]]) => ({
         id: `s${okres}`, a: { text: okres, maly: 'okres' }, b: { text: kody[0], maly: 'stará SPZ' },
         popis: `Auta z okresu ${okres} měla na starých značkách písmena ${kody.join(' nebo ')}.`,
       }));
     } else if (druh === 'reky') {
-      const { REKY_HLAVNICH_MEST } = await import('./kvizy-vrstvy.js?v=f3016380');
+      const { REKY_HLAVNICH_MEST } = await import('./kvizy-vrstvy.js?v=30de82d8');
       polozky = REKY_HLAVNICH_MEST.map(([mesto, stat, reka, zajimavost]) => ({
         id: `r${mesto}`, a: { text: `🏙️ ${mesto}`, maly: 'hlavní město' }, b: { text: `🏞️ ${reka}`, maly: 'řeka' },
         popis: `${mesto} (${stat}) leží na řece ${reka}.${zajimavost ? ` ${zajimavost}` : ''}`,
       }));
     } else if (DRUHY_VRSTEV[druh]) {
-      const { SADY2 } = await import('./sady2.js?v=f3016380');
+      const { SADY2 } = await import('./sady2.js?v=30de82d8');
       polozky = (SADY2[druh]?.body || []).map(([nazev, , ikona, popis, , stitek]) => {
         const kde = String(stitek).split(' · ')[0];
         return { id: `v${nazev}`, a: { text: `${ikona} ${nazev}` }, b: { text: kde, maly: STITEK_VRSTVY[druh] }, popis: `${nazev} (${kde}): ${prvniVeta(popis)}` };
@@ -327,20 +337,40 @@ export class Hry {
     return pary;
   }
 
+  async pripravDvojice(n) {
+    if (n.druh === 'jidla') return this.dvojiceJidel(n.oblast, n.pary);
+    if (n.druh === 'hrady') return this.dvojiceHradu(n.pary);
+    if (n.druh === 'kraje') return this.dvojiceKraju(n.pary);
+    if (DRUHY_VRSTEV[n.druh]) return this.dvojiceVrstev(n.druh, n.pary);
+    if (n.druh === 'obrysy') return this.dvojiceObrysu(n.oblast, n.pary);
+    if (n.druh === 'planety' || n.druh === 'dinosauri') {
+      return zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, n.pary).map(([a, b], i) => ({
+        id: `${n.druh}${i}`, a: { text: a }, b: { text: b }, popis: `${a.replace(/^\S+ /, '')} – ${b}.`,
+      }));
+    }
+    return this.dvojice(n.druh, n.oblast, n.pary);
+  }
+
+  async nactiDvojice(n) {
+    const hlava = this.el.firstElementChild;
+    const otevreno = this.dialog.open;
+    const pary = await this.pripravDvojice(n).catch(() => []);
+    // Pomalé načtení po návratu z okna nebo změně voleb už nesmí otevřít předchozí hru ani tisk.
+    if (hlava !== this.el.firstElementChild || (otevreno && !this.dialog.open) || Object.entries(n).some(([k, v]) => this.n.pexeso[k] !== v)) return null;
+    if (pary.length < 3) {
+      this.nastaveniPexesa('Pro tuto volbu se nepodařilo připravit dost dvojic. Zkus jiné dvojice nebo oblast.');
+      return null;
+    }
+    return pary;
+  }
+
   async pexeso(obnova = null) {
     this.uklid();
-    const n = this.n.pexeso;
-    const pary = obnova ? obnova.pary : n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, n.pary) : n.druh === 'hrady' ? await this.dvojiceHradu(n.pary)
-      : n.druh === 'kraje' ? await this.dvojiceKraju(n.pary)
-      : DRUHY_VRSTEV[n.druh] ? await this.dvojiceVrstev(n.druh, n.pary)
-      : n.druh === 'obrysy' ? await this.dvojiceObrysu(n.oblast, n.pary)
-      : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, n.pary).map(([a, b], i) => ({
-        id: `${n.druh}${i}`, a: { text: a }, b: { text: b }, popis: `${a.replace(/^\S+ /, '')} – ${b}.`,
-      })) : this.dvojice(n.druh, n.oblast, n.pary);
-    if (pary.length < 3) {
-      this.el.replaceChildren(this.hlava('🃏 Pexeso', 'Na tuhle kombinaci není dost států – vyber jinou.'));
-      return;
-    }
+    const n = { ...this.n.pexeso };
+    const klavesnici = this.el.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+    const pary = obnova ? obnova.pary : await this.nactiDvojice(n);
+    if (!pary) return;
+    if (!obnova) smazRozehrane();
     const karty = obnova ? obnova.karty : zamichej(pary.flatMap((p, i) => [{ par: i, ...p.a }, { par: i, ...p.b }]));
     const hraci = obnova ? obnova.hraci : n.hraci === 2 ? [{ jmeno: 'Hráč 1', body: 0 }, { jmeno: 'Hráč 2', body: 0 }] : null;
     const st = { otocene: [], nalezene: obnova ? obnova.nalezene.length / 2 : 0, tahy: obnova?.tahy || 0, zamek: false, naRade: obnova?.naRade || 0, start: Date.now() - (obnova?.cas || 0) };
@@ -356,7 +386,7 @@ export class Hry {
       } catch { /* plné úložiště */ }
     };
     const info = h('p', { class: 'pexeso-info', 'aria-live': 'polite' });
-    const zprava = h('p', { class: 'pexeso-zprava', 'aria-live': 'polite' }, hraci ? 'Hráč 1 začíná. Kdo najde dvojici, hraje znovu.' : 'Otoč dvě kartičky – patří k sobě?');
+    const zprava = h('p', { class: 'pexeso-zprava', 'aria-live': 'polite' }, hraci ? `${hraci[st.naRade].jmeno} ${obnova ? 'pokračuje' : 'začíná'}. Kdo najde dvojici, hraje znovu.` : 'Otoč dvě kartičky – patří k sobě?');
     const tlacitka = h('div', { class: 'kviz-tlacitka' },
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.pexeso() }, '↺ Zamíchat znovu'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.nastaveniPexesa() }, 'Nastavení'));
@@ -382,16 +412,18 @@ export class Hry {
       const [x, y] = st.otocene;
       st.otocene = [];
       if (karty[x].par === karty[y].par) {
+        const fokusNaDvojici = prvky[i] === document.activeElement && prvky[i].matches(':focus-visible');
         st.nalezene += 1;
-        for (const j of [x, y]) prvky[j].classList.add('nalezena');
-        ulozRozehranou();
+        for (const j of [x, y]) oznacDvojici(j);
         if (hraci) hraci[st.naRade].body += 1;
+        ulozRozehranou();
         const p = pary[karty[x].par];
         zvuk('ok');
         zprava.textContent = `✔ ${p.popis}`;
         if (p.en && umiJazyk('en')) mluvJazykem(p.en, 'en-GB');
         obnovInfo();
         if (st.nalezene === pary.length) this.konecPexesa(st, hraci, zprava, tlacitka);
+        if (fokusNaDvojici) (prvky.slice(i + 1).find((b) => !b.disabled) || prvky.find((b) => !b.disabled) || tlacitka.querySelector('button')).focus();
       } else {
         st.zamek = true;
         zprava.textContent = hraci ? `Vedle – teď hraje ${hraci[1 - st.naRade].jmeno}.` : 'Vedle – zapamatuj si, co kde je.';
@@ -407,7 +439,12 @@ export class Hry {
         }, 1200);
       }
     };
-    for (const i of obnova?.nalezene || []) prvky[i].classList.add('otocena', 'nalezena');
+    const oznacDvojici = (i) => {
+      prvky[i].classList.add('otocena', 'nalezena');
+      prvky[i].disabled = true;
+      prvky[i].setAttribute('aria-label', karty[i].text || karty[i].popis);
+    };
+    for (const i of obnova?.nalezene || []) oznacDvojici(i);
     window.globus && (window.globus.pexesoKarty = karty);
     obnovInfo();
     if (!hraci) this.stopky = setInterval(() => { if (info.isConnected && st.nalezene < pary.length) obnovInfo(); }, 1000);
@@ -416,6 +453,7 @@ export class Hry {
       h('div', { class: 'hry-telo' }, info,
         h('div', { class: `pexeso-mrizka pexeso-${karty.length}` }, ...prvky),
         zprava, tlacitka));
+    if (klavesnici) prvky.find((b) => !b.disabled)?.focus();
   }
 
   konecPexesa(st, hraci, zprava, tlacitka) {
@@ -448,15 +486,16 @@ export class Hry {
 
   // Pexeso a kvarteto k vytištění (stejné dvojice / karty jako ve hře).
   async tiskPexesa() {
-    const n = this.n.pexeso;
-    const pary = n.druh === 'jidla' ? await this.dvojiceJidel(n.oblast, 12) : n.druh === 'hrady' ? await this.dvojiceHradu(12)
-      : n.druh === 'kraje' ? await this.dvojiceKraju(12)
-      : DRUHY_VRSTEV[n.druh] ? await this.dvojiceVrstev(n.druh, 12)
-      : n.druh === 'planety' || n.druh === 'dinosauri' ? zamichej(n.druh === 'planety' ? PEXESO_PLANETY : PEXESO_DINO).slice(0, 12).map(([a, b]) => ({ a: { text: a }, b: { text: b } }))
-        : this.dvojice(n.druh, n.oblast, 12);
+    const hlava = this.el.firstElementChild;
+    const otevreno = this.dialog.open;
+    const [m, pary] = await Promise.all([import('./rodice-nastroje.js?v=30de82d8'), this.nactiDvojice({ ...this.n.pexeso })]);
+    if (!pary || hlava !== this.el.firstElementChild || (otevreno && !this.dialog.open)) return;
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=f3016380');
-    const karta = (k) => m.kartaHtml({ obrazek: k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek, text: k.text, maly: k.maly });
+    const karta = (k) => {
+      const obrazek = k.tvar ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(k.tvar))}`
+        : k.vlajka ? `${zaklad}data/vlajky/${k.vlajka}.png` : k.obrazek;
+      return m.kartaHtml({ obrazek, text: k.text, maly: k.maly });
+    };
     this.posledniTisk = m.tiskniKarty('Pexeso k vystřižení', pary.flatMap((p) => [karta(p.a), karta(p.b)]));
   }
 
@@ -464,7 +503,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=f3016380');
+    const m = await import('./rodice-nastroje.js?v=30de82d8');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů', zvirata: 'Kvarteto zvířat' }[n.balicek || 'staty'] || 'Kvarteto', karty);
@@ -502,7 +541,7 @@ export class Hry {
         .map((p) => ({ id: `d${p.did}`, s: { name: `${p.ikona || '🦕'} ${p.n}`, delka: p.delka, hmotnost: DINO_HMOTNOST[p.n], ma: p.ma } }))).slice(0, 20);
     } else if (druh === 'zvirata') {
       this.vl = VLASTNOSTI_ZVIRAT;
-      const [d, vel] = await Promise.all([this.api.data?.('zvirata.json').catch(() => null), import('./velikosti-zvirat.js?v=f3016380')]);
+      const [d, vel] = await Promise.all([this.api.data?.('zvirata.json').catch(() => null), import('./velikosti-zvirat.js?v=30de82d8')]);
       const videna = new Set();
       balicek = zamichej((d?.features || []).map((f) => f.properties)
         .filter((p) => !videna.has(p.name) && videna.add(p.name) && vel.VELIKOSTI[p.name] && vel.HMOTNOST[p.name] && vel.RYCHLOST[p.name] && vel.ZIVOT[p.name])

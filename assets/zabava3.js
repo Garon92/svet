@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h } from './dom.js?v=f3016380';
-import { mluv } from './hlas.js?v=f3016380';
-import { oslava, zvuk } from './efekty.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { mluv } from './hlas.js?v=30de82d8';
+import { oslava, zvuk } from './efekty.js?v=30de82d8';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -217,7 +217,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=f3016380');
+  const { velikonoce } = await import('./kultura.js?v=30de82d8');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -554,10 +554,13 @@ export const LISTY_K_TISKU = [
   ]],
 ];
 export function otevriListyKTisku({ tiskni }) {
+  const sekce = LISTY_K_TISKU.map(([nadpis, listy]) => h('section', { class: 'listy-tisk' }, h('h3', {}, nadpis),
+    h('div', { class: 'listy-tisk-mriz' }, ...listy.map(([akce, ikona, nazev, popis]) => h('button', {
+      type: 'button', class: 'listy-tisk-list', 'data-akce': akce, onclick: () => tiskni(akce),
+    }, h('span', { class: 'listy-tisk-ikona', 'aria-hidden': 'true' }, ikona), h('strong', {}, nazev), h('small', {}, popis))))));
+  const tema = h('select', { id: 'listy-k-tisku-tema', onchange: () => sekce.forEach((s, i) => { s.hidden = tema.value !== '' && tema.value !== String(i); }) },
+    h('option', { value: '' }, 'Všechna témata'), ...LISTY_K_TISKU.map(([nadpis], i) => h('option', { value: i }, nadpis.slice(nadpis.indexOf(' ') + 1))));
   return okno('listy-k-tisku', '🖨️ Listy k tisku', 'Pracovní listy, plakáty a kartičky na A4. Úkoly mají klíč pro rodiče – na další stránce, nebo vzhůru nohama dole.',
-    ...LISTY_K_TISKU.map(([nadpis, listy]) => h('section', { class: 'listy-tisk' }, h('h3', {}, nadpis),
-      h('div', { class: 'listy-tisk-mriz' }, ...listy.map(([akce, ikona, nazev, popis]) => h('button', {
-        type: 'button', class: 'listy-tisk-list', 'data-akce': akce, onclick: () => tiskni(akce),
-      }, h('span', { class: 'listy-tisk-ikona', 'aria-hidden': 'true' }, ikona), h('strong', {}, nazev), h('small', {}, popis)))))),
+    h('div', { class: 'list-tema' }, h('label', { for: tema.id }, 'Téma'), tema), ...sekce,
     h('p', { class: 'poznamka' }, 'Tip: v okně tisku jde místo tiskárny vybrat „Uložit jako PDF“.'));
 }

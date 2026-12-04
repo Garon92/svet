@@ -5,11 +5,19 @@ const KLIC = 'globus-anglicky';
 export const anglickyRezim = () => { try { return localStorage.getItem(KLIC) === '1'; } catch { return false; } };
 
 export const SLOVNIK = {
+  '▾ Sbalit legendu': '▾ Collapse legend', 'Vypnout': 'Turn off',
+  'Kde máš domov?': 'Where is your home?', 'Najít město nebo obec': 'Find a town or village',
+  'Změřit vzdálenost': 'Measure distance', 'Změřit plochu': 'Measure area', 'Ukončit měření': 'Finish measuring',
+  'Vyber na mapě dvě místa.': 'Choose two places on the map.', 'Označ na mapě rohy oblasti.': 'Mark the corners of an area on the map.',
+  'Zrušit přidání': 'Cancel adding a place', 'Konec hledání': 'End the hunt',
+  'Vybrat si kvíz': 'Choose a quiz', 'Pro rodiče: nastavit plán': 'Parents: set the schedule',
+  'Dnes nemáš naplánovaný žádný kvíz.': 'You have no quiz planned for today.',
+  'Vrátit původní podklad': 'Restore previous base map', 'Vybrat podklad': 'Choose a base map',
   // Horní lišta a tlačítka
   'Glóbus': 'Globe', 'Atlas světa česky': 'World atlas', 'Výpravy': 'Trips', 'Škola': 'School', 'Cesta': 'Journey', 'Pas': 'Passport', 'Měřit': 'Measure',
   'Tisk': 'Print', 'Objevuj': 'Explore', 'Kvíz': 'Quiz', 'Hry': 'Games', 'Vrstvy': 'Layers', 'Otázka dne': 'Question of the day',
   // Nabídka (dávka 549): dok, domovy a skupiny
-  'Hraj': 'Play', 'Moje': 'Mine', 'Na glóbu': 'On the globe', '🗺️ Na glóbu': '🗺️ On the globe', '🔭 Poznávej': '🔭 Learn', 'Vzhled mapy': 'Map style',
+  'Hraj': 'Play', 'Moje': 'Mine', 'Vrstvy mapy': 'Map layers', '🗺️ Vrstvy mapy': '🗺️ Map layers', '🔭 Poznávej': '🔭 Learn', 'Vzhled mapy': 'Map style',
   'Vesmír': 'Space', 'Minulost a čas': 'Past and time', 'Svět a lidé': 'World and people', 'Příroda a počasí': 'Nature and weather', 'Nástroje': 'Tools',
   'Tisk a stažení': 'Print and download', 'Dnes': 'Today', 'Kvízy': 'Quizzes', 'Spolu': 'Together', 'Pas a sbírky': 'Passport and collections',
   'Můj deník': 'My diary', 'Můj plán': 'My plan', 'Nastavení a pomoc': 'Settings and help', 'Živě': 'Live', 'Příroda': 'Nature',

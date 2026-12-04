@@ -1,7 +1,7 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=f3016380';
-import { KAMERY, SLUZBA } from './sluzba.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { KAMERY, SLUZBA } from './sluzba.js?v=30de82d8';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -121,8 +121,8 @@ export const OBJEVUJ = [
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['🏡', 'Můj domov', 'Jak daleko to máš k moři, do Prahy a na Sněžku? A který hrad je nejblíž?', 'mujDomov'],
-      ['📏', 'Měření', 'Jak daleko je to odsud tam.', 'mereni'],
-      ['📐', 'Plocha', 'Obejdi kus mapy a zjisti, jak je velký.', 'mereniPlochy'],
+      ['📏', 'Změřit vzdálenost', 'Vyber na mapě dvě místa.', 'mereni'],
+      ['📐', 'Změřit plochu', 'Označ na mapě rohy oblasti.', 'mereniPlochy'],
       ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
       ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří telefon nebo tablet.', 'kompas'],
       ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],

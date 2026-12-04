@@ -25,7 +25,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   (**List** – na počítači vlevo, na telefonu dole nad dokem), který má všude stejnou hlavičku **← · název · 🔊 · ✕**:
   karty skupin a v nich dlaždice (Objevuj: Vesmír, Minulost a čas, Svět a lidé, Příroda a počasí, Nástroje, Tisk
   a stažení; Hraj: Dnes, Kvízy, Hry, Spolu, Výpravy, Škola; Moje: Pas a sbírky, Můj deník, Můj plán, Nastavení a pomoc).
-  V Objevuj je i **🗺️ Na glóbu** – přepínače vrstev po skupinách (Živě, Příroda, Zvířata a rostliny, Lidé a stavby,
+  V Objevuj je i **🗺️ Vrstvy mapy** – přepínače vrstev po skupinách (Živě, Příroda, Zvířata a rostliny, Lidé a stavby,
   Česko, Barvy na mapě, Fotky z okolí, Moje na mapě, Vzhled mapy) se štítky zapnutých vrstev (klepnutím se vrstva
   vypne). V Přírodě a Česku je nahoře **🗺️ Na mapě** (názvy, čáry a plochy) a pod tím **📍 Zajímavá místa** s kartou;
   na stránce má každý přepínač jiné jméno i ikonku a stejnou ikonku má i v legendě. Domov si pamatuje, kde dítě skončilo; ← (i Esc, Zpět v prohlížeči a hlasem „zpět“) jde o stránku zpět, ✕ (i hlasem „zavři“) List zavře
@@ -62,9 +62,9 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   a shoda je zvýrazněná. Kde to zařízení umí, jde hledat i **🎤 hlasem** – z více možných přepisů se vezme ten, pro který
   se něco najde.
 - **Hledání nahoře** najde i dlaždice a vrstvy (bez diakritiky – „sopky“, „mars“, „vítr“) a v podtitulku ukáže, kde
-  v nabídce jsou (🚀 Objevuj → Na glóbu → Příroda); spuštěné je pak v 🕘 Naposledy a zapnutý režim se druhým klepnutím
+  v nabídce jsou (🚀 Objevuj → Vrstvy mapy → Příroda); spuštěné je pak v 🕘 Naposledy a zapnutý režim se druhým klepnutím
   na svou dlaždici vypne. Hledací pole má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku.
-  Na kartě skupiny Na glóbu je vidět, kolik je v ní zapnuto, a **nápověda** má vlastní hledání („rádio“, „tisk“, „PIN“)
+  Na kartě skupiny vrstev je vidět, kolik je v ní zapnuto, a **nápověda** má vlastní hledání („rádio“, „tisk“, „PIN“)
   a nahoře obsah. Ve Vzhledu mapy vedle *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Nápověda „Co tu můžu dělat?“** (🛂 Moje → Nastavení a pomoc → Jak na to, nebo klávesa `?`) s tlačítky „Vyzkoušet“
   a **novinkami** (dlaždice „🆕 Co je nového“ – samy se neotvírají). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
@@ -76,7 +76,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 - **Pohodlné ovládání dotykem:** karty mají tlačítko **„← Zpět“** (stát → soused → jídlo a zase zpátky), okna se zavřou
   klepnutím vedle, oznámení se zavřou klepnutím a nepřekrývají otevřený panel, odkazy a řádky svátků mají větší plochu
   pro prst, v kvízu se na dotykovém displeji počítá větší okolí klepnutí a stránka se nechtěně nezvětší dvojklepem.
-  Nic se samo neotevře, každý přepínač Na glóbu má **ikonku** (rychleji se hledá očima) a hlavička Listu ← · název · ✕
+  Nic se samo neotevře, každý přepínač vrstev má **ikonku** (rychleji se hledá očima) a hlavička Listu ← · název · ✕
   zůstává nahoře i v posunutém Listu. Tlačítka v doku mají ikonu i popisek a výsledky hledání vlajky a ikonky.
   Na iPadu na výšku a na telefonu jde kartu stáhnout prstem dolů, ťuknuté místo se posune nad kartu, tlačítka × a Zpět
   zůstávají vidět i v dlouhé kartě a vysoké panely (planety, mapy minulosti) se dají posouvat. Esc ukončí i skládačku.
@@ -93,7 +93,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 - **Drobnosti:** Kde jsem? ukáže přesnost polohy (GPS, nebo odhad podle Wi-Fi), Nastavení jako dlaždice v nabídce,
   kratší text z Wikipedie pro předškoláky a výraznější obrys fokusu.
 - **Nabídka a přístupnost:** skupiny mají své barvy (proužek na kartách i dlaždicích), vysoký kontrast zesílí i hranice a popisky na glóbu.
-- **Telefon na šířku:** karta je vpravo a List vlevo, oba přes celou výšku. **Na výšku** zaberou stránky Na glóbu
+- **Telefon na šířku:** karta je vpravo a List vlevo, oba přes celou výšku. **Na výšku** zaberou stránky vrstev
   jen spodní část obrazovky – nad Listem je vidět mapa a co se právě zapnulo (přelet na Česko skončí nad Listem).
 - **Ovládání na iPadu:** kartu jde tahem prstem po nadpisu schovat a zase ukázat, legenda vrstev se posune vedle
   otevřené karty a sevření nebo otáčení glóbu prsty už kartu neotevře.
@@ -112,7 +112,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a v hlavičce
-  nabídky (přečte celou stránku: dlaždice s popisem, u Na glóbu i co je zapnuté). Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
+  nabídky (přečte celou stránku: dlaždice s popisem, u vrstev i co je zapnuté). Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení (předškolákům se čte pomaleji). Glóbus sám vybere
   **nejkvalitnější český hlas** zařízení („Vylepšený“ / „Prémiový“ hlas na iPadu, „Natural“ v Edge – v Nastavení označený ✨)
   a když zařízení česky číst neumí, Nastavení ukáže **návod, kde hlas přidat** (iPad, Mac, Android, Windows).
@@ -220,10 +220,10 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   nabídne samo z přání.
 - **Jazyky a slova:** Počítání do deseti ve 12 jazycích s výslovností a hlasem tabletu; každý pojem ve slovníčku má
   vlastní obrázek.
-- **🏅 Olympijské hry** (🚀 Objevuj → Na glóbu → Lidé a stavby): 45 měst, kde byly (nebo budou) letní a zimní hry –
+- **🏅 Olympijské hry** (🚀 Objevuj → Vrstvy mapy → Lidé a stavby): 45 měst, kde byly (nebo budou) letní a zimní hry –
   oranžově letní, modře zimní, fialově obojí; karta s roky her, zajímavostí a českými úspěchy (Zátopek, Čáslavská, Nagano,
   Sáblíková, Ledecká). Data `tools/build_olympiady.py` → `data/olympiady.json` (seznam ruční, polohy z Wikidat, CC0).
-- **🧊 Polární stanice** (🚀 Objevuj → Na glóbu → Lidé a stavby): 9 stanic v Antarktidě včetně české Mendelovy stanice – čí jsou
+- **🧊 Polární stanice** (🚀 Objevuj → Vrstvy mapy → Lidé a stavby): 9 stanic v Antarktidě včetně české Mendelovy stanice – čí jsou
   a co je na nich zajímavé. Data `tools/build_stanice.py` → `data/stanice.json` (seznam ruční, polohy z Wikidat, CC0).
 - **🏙️ Města ve 3D** (budovy z OpenStreetMap ve skutečné výšce – Praha, Paříž, New York, Londýn, Tokio, Dubaj, Řím),
   **🧭 Kompas** (na tabletu se glóbus natočí podle světových stran), **✏️ Kreslení po glóbu** (prstem nebo myší, šest barev,
@@ -254,7 +254,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 
 ## Česko a výlety
 
-- **🇨🇿 Česko** má své místo v každém domově: přepínače v 🚀 Objevuj → Na glóbu → Česko (kraje, hrady, Slavní Češi,
+- **🇨🇿 Česko** má své místo v každém domově: přepínače v 🚀 Objevuj → Vrstvy mapy → Česko (kraje, hrady, Slavní Češi,
   Úmoří, jeskyně a rozhledny, města…), výpravy v 🎯 Hraj → Výpravy (po krajích, UNESCO, Karel IV., rekordy, vynálezci,
   hranice) a všechny rychlé kvízy o Česku v 🎯 Hraj → Kvízy → Česko.
 - **Česko podrobně** (po přiblížení): 14 krajů, krajská a další města nad 20 000 obyvatel, 60 řek, vodní nádrže,
@@ -272,9 +272,9 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   (Cejlon, Siam, Persie, Barma… – karta státu ukáže i „Dřívější jméno“), **🥨 Čím je známé české město?** (21 měst – perník, tvarůžky, okurky, Jízda králů…) a **🔤 Co znamená jméno státu?** (39 států – Island = ledová
   země, Argentina = stříbrná; v kartě státu řádek „Co znamená jméno“)
 - **Hrady a zámky Česka:** 1 763 hradů, zámků a zřícenin s fotkou a článkem z Wikipedie, výběr podle kraje.
-- **🦁 ZOO v Česku** (🚀 Objevuj → Na glóbu → Česko): 19 zoologických zahrad se zajímavostí, odkazem na web zoo a na výlet (Mapy.cz).
+- **🦁 ZOO v Česku** (🚀 Objevuj → Vrstvy mapy → Česko): 19 zoologických zahrad se zajímavostí, odkazem na web zoo a na výlet (Mapy.cz).
   Data `tools/build_zoo.py` → `data/zoo.json` (seznam ruční, polohy a weby z Wikidat, CC0).
-- **⭐ Slavní Češi** (🚀 Objevuj → Na glóbu → Česko): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
+- **⭐ Slavní Češi** (🚀 Objevuj → Vrstvy mapy → Česko): 36 osobností v místech narození (kde jich je víc, třeba v Praze,
   ukáže karta seznam) – čím jsou slavní, roky a článek z Wikipedie. Data `tools/build_osobnosti.py` → `data/osobnosti.json`
   (seznam a popisy ruční, roky a místa narození z Wikidat, CC0).
 - **Panovníci Česka:** nová vrstva se 14 místy od Velké Moravy po prvního prezidenta.
@@ -326,14 +326,14 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   pohoří i Tichý oceán počítají podle **skutečného tvaru** (Nil jde najít kdekoli na jeho toku) a po odpovědi se celý rozsvítí.
 - **Počasí teď a podnebí:** vrstva s aktuálním počasím u hlavních měst a v kartě státu podnebný diagram
   (teploty a srážky po měsících), typ podnebí a srovnání s Prahou.
-- **🧩 Tektonické desky** (🚀 Objevuj → Na glóbu → Příroda): hranice desek podle PB2002 (P. Bird 2003, data
+- **🧩 Tektonické desky** (🚀 Objevuj → Vrstvy mapy → Příroda): hranice desek podle PB2002 (P. Bird 2003, data
   fraxen/tectonicplates), červeně podsouvání (sopky a zemětřesení),
   české názvy 15 hlavních desek; klepnutí vysvětlí, jak desky fungují. Data `tools/build_desky.py` → `data/desky.json`
   (načte se až se zapnutím vrstvy).
-- **💦 Vodopády** (🚀 Objevuj → Na glóbu → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
+- **💦 Vodopády** (🚀 Objevuj → Vrstvy mapy → Příroda): 30 nejznámějších vodopádů světa a Česka – od Angelova vodopádu (979 m)
   po Pančavský vodopád (148 m, nejvyšší v Česku); karta ukáže výšku porovnanou s Petřínskou rozhlednou, kde vodopád je,
   zajímavost a článek z Wikipedie. Data `tools/build_vodopady.py` → `data/vodopady.json` (seznam ruční, polohy z Wikidat, CC0).
-- **📻 Rádia světa** (🚀 Objevuj → Na glóbu → Živě): internetová rádia z celého světa jako zelené tečky na glóbu (větší
+- **📻 Rádia světa** (🚀 Objevuj → Vrstvy mapy → Živě): internetová rádia z celého světa jako zelené tečky na glóbu (větší
   tečka = víc stanic). Klepnutím na tečku se otevře seznam rádií toho místa a ▶ pustí živé vysílání. Přehrávač dole hraje dál,
   i když se glóbus otočí jinam: předchozí a další rádio, 🎲 **náhodné rádio ze světa** (glóbus k němu přiletí), ovládání i ze
   zamčené obrazovky iPadu; místo, odkud hraje, má žlutý kroužek a karta nabídne rádia v okolí. 🤍 u rádia (i v přehrávači)
@@ -767,7 +767,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   státy, kde jste byli. Měření vzdálenosti ukáže kromě letadla, auta a chůze i cestu 🚲 na kole.
 - **Můj domov:** když je v deníku označený domov, dlaždice Můj domov ukáže kraj, výšku, vzdálenost k moři, do Prahy
   a na Sněžku, nejbližší hrady a zoo; kvíz Obce kolem domova se ptá, která obec je nejblíž a kterým směrem leží.
-- **🧠 Co už umím** (🚀 Objevuj → Na glóbu → Moje na mapě): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
+- **🧠 Co už umím** (🚀 Objevuj → Vrstvy mapy → Moje na mapě): státy obarvené podle odpovědí ve všech kvízech, kde je odpovědí stát –
   zeleně umím (aspoň 2× správně a málo chyb), žlutě se učím, červeně si pletu (`globus-znalosti`, patří k profilu dítěte).
   U otázek s možnostmi je jednou za kvíz **✂️ Polovička** (vyřadí polovinu špatných odpovědí) a *Nevím – ukaž mi to* (správná možnost se označí a otázka se vrátí v Procvič chyby) a další
   kvíz začne otázkami, které v posledních kolech nepřišly.

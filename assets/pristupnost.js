@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
 // na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
 // tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -214,7 +214,8 @@ export function zvetsiObrazek(src, popis = '') {
     d.addEventListener('click', () => d.close());
     document.body.append(d);
   }
-  d.replaceChildren(h('img', { src, alt: popis }), popis ? h('p', {}, popis) : null, h('p', { class: 'poznamka' }, 'Klepni kamkoli a zavře se.'));
+  d.replaceChildren(h('div', { class: 'lupa-hlava' }, h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít' }, '×')),
+    h('div', { class: 'lupa-obsah' }, h('img', { src, alt: popis }), popis ? h('p', {}, popis) : null));
   if (!d.open) d.showModal();
 }
 

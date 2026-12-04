@@ -1,7 +1,7 @@
 // Dřív a dnes: stejné místo ze satelitu v roce 2000 a teď (NASA MODIS, denní snímky ve dnech bez mraků).
 // Posuvníkem se jeden snímek prolíná do druhého – je vidět, jak vysychají jezera, mizí prales a rostou města.
-import { h } from './dom.js?v=f3016380';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=f3016380';
+import { h } from './dom.js?v=30de82d8';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=30de82d8';
 
 const VRSTVA = 'MODIS_Terra_CorrectedReflectance_TrueColor';
 const url = (datum) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${VRSTVA}/default/${datum}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
@@ -66,7 +66,7 @@ class DriveDnes {
     const text = h('p', { class: 'dejiny-text' }, s.text, ' ', tlacitkoCti(() => text, 'Přečíst'));
     this.panel?.remove();
     this.panel = h('section', { class: 'panel cas-panel drive-dnes-panel', 'aria-label': 'Dřív a dnes' },
-      h('div', { class: 'cas-hlava' }, h('strong', {}, '🛰️ Dřív a dnes'), h('span', {}, s.nazev),
+      h('div', { class: 'cas-hlava' }, h('div', { class: 'cas-udaje' }, h('strong', {}, '🛰️ Dřív a dnes'), h('span', {}, s.nazev)),
         h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Zavřít', onclick: () => this.zavri() }, '×')),
       h('div', { class: 'drive-dnes-ovladani' }, h('span', {}, roky[0]), posuvnik, h('span', {}, roky[1]), stitek),
       h('div', { class: 'stitky' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: prehraj }, '▶ Přehrát'),
