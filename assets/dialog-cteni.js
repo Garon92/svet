@@ -1,4 +1,4 @@
-import { akceSCtenim } from './hlas.js?v=242b47f5';
+import { akceSCtenim } from './hlas.js?v=5ebfca0b';
 
 // Akce i čtení mají vlastní tlačítko. Předčítání tak neodešle formulář,
 // nevybere odpověď ani nezmění nastavení. Text může vycházet z aktuální volby.

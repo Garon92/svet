@@ -3050,7 +3050,11 @@ body.hlas-rucni:not(.skryte-tlampace) .list-hlava > .list-par > button { border-
 
 .list-hlava > .list-par:last-child { justify-self: end; }
 @media (pointer: coarse) {
-  .list .list-hlas-akce { min-height: 44px; min-width: 44px; }
+  .list .list-hlas-akce, .list-hlava .list-par > button,
+  .info-ovladani > .tlacitko-hlas, .info > .panel-hlas-akce,
+  .dok-volba > .tlacitko-hlas, .vysledek-radek > .tlacitko-hlas {
+    min-height: 44px; min-width: 44px;
+  }
 }
 /* Na glóbu: přepínače z panelu vrstev. Nadpis skupiny je v hlavičce Listu. */
 .list #skupiny > section > h3:not(.vrstvy-podnadpis) { display: none; }
