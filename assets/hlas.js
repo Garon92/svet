@@ -1,11 +1,12 @@
-// Předčítání česky přes Web Speech API – funguje bez serveru, pokud má zařízení český hlas
-// (iPad, iPhone, Mac a Android ho mají; na Windows záleží na prohlížeči a nainstalovaných hlasech).
+import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=242b47f5';
+
+// Pro čtení má přednost český hlas zařízení. Při ručním čtení jej může zastoupit přibalený český hlas.
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.
 // Cizí slova (anglické názvy států, pozdravy označené jazykem) čte hlas toho jazyka, čísla a jednotky česky
 // („643 801 km²“ → „643801 kilometrů čtverečních“, „68,6 mil.“ → „68,6 milionu“).
 // Tlačítko 🔊 při čtení ukazuje ⏹ – dalším klepnutím se čtení zastaví.
 // Režim „Čti mi nahlas“ (horní lišta, nápověda → Nastavení): karty, otázky, vysvětlení, kroky výprav a oznámení se přečtou samy.
-const podpora = typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const podpora = typeof window !== 'undefined' && !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
 let hlasy = [];
 const KLIC_CTENI = 'globus-cti-nahlas';
 const KLIC_RYCHLOST = 'globus-hlas-rychlost';
@@ -25,24 +26,25 @@ export function kvalitaHlasu(v) {
 }
 
 function nactiHlasy() {
-  hlasy = speechSynthesis.getVoices().filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('cs'))
+  hlasy = (podpora ? speechSynthesis.getVoices() : []).filter((v) => v.lang?.toLowerCase().replace('_', '-').startsWith('cs'))
     .sort((a, b) => kvalitaHlasu(b) - kvalitaHlasu(a));
-  // Tlačítka 🔊 se ukážou jen tam, kde je opravdu český hlas – jinak by česká slova četl anglický.
   document.body.classList.toggle('hlas-ok', hlasy.length > 0);
+  document.body.classList.toggle('hlas-rucni', hlasy.length > 0 || umiMistniHlas);
 }
 
+if (typeof document !== 'undefined') nactiHlasy();
 if (podpora) {
-  nactiHlasy();
   speechSynthesis.addEventListener?.('voiceschanged', nactiHlasy);
 }
 
 export const umiCesky = () => hlasy.length > 0;
+export const umiRucne = () => umiCesky() || umiMistniHlas;
 // Výběr českého hlasu (když jich zařízení má víc – třeba Zuzana a Iveta na iPadu).
 export const ceskeHlasy = () => hlasy.map((v) => ({ jmeno: v.name, mistni: v.localService, kvalitni: kvalitaHlasu(v) >= 3 }));
 
 // Kde přidat český hlas, když ho zařízení nemá (ukáže se v Nastavení místo voleb čtení).
 export function navodHlas(ua = navigator.userAgent, dotyk = navigator.maxTouchPoints || 0) {
-  if (!podpora) return 'Tenhle prohlížeč neumí číst nahlas – zkus Safari, Chrome nebo Edge.';
+  if (!podpora) return 'Pro automatické čtení otevři Glóbus v prohlížeči se systémovým hlasem, třeba v Safari, Chromu nebo Edge.';
   if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && dotyk > 1)) {
     return 'Na iPadu a iPhonu: Nastavení → Přístupnost → Mluvený obsah → Hlasy → Čeština → stáhni hlas (třeba Zuzana, nejlépe „Vylepšený“). Pak glóbus zavři a otevři znovu.';
   }
@@ -56,6 +58,13 @@ export const nastavHlas = (jmeno) => zapis(KLIC_HLAS, jmeno || '');
 
 const cti = (klic) => { try { return localStorage.getItem(klic); } catch { return null; } };
 const zapis = (klic, hodnota) => { try { localStorage.setItem(klic, hodnota); } catch { /* soukromé okno */ } };
+const KLIC_TLAMPACE = 'globus-tlampace';
+export function nastavViditelnostTlampacu(ukazat) {
+  document.body.classList.toggle('skryte-tlampace', !ukazat);
+  zapis(KLIC_TLAMPACE, ukazat ? '1' : '0');
+  if (!ukazat && (aktivni?.tlacitko || cekaniNaSlovo)) ztlum();
+}
+if (typeof document !== 'undefined') document.body.classList.toggle('skryte-tlampace', cti(KLIC_TLAMPACE) === '0');
 // Hlasitost čtení (C045): 0–1, výchozí plná – nastavuje se zvlášť od zvukových efektů.
 const KLIC_HLASITOST_HLASU = 'globus-hlasitost-hlasu';
 export const hlasitostHlasu = () => { const x = cti(KLIC_HLASITOST_HLASU); const n = Number(x); return x === null || !Number.isFinite(n) ? 1 : Math.min(1, Math.max(0, n)); };
@@ -343,7 +352,7 @@ function uvolni() {
   aktivni = null;
 }
 
-export const mluviSe = () => podpora && (speechSynthesis.speaking || speechSynthesis.pending);
+export const mluviSe = () => Boolean(aktivni?.zastavMistni || (podpora && (speechSynthesis.speaking || speechSynthesis.pending)));
 
 // Fronta předčítání (A078). Důležitější čtení (karta, otázka, 🔊) přeruší rozečtené – ale až na konci právě
 // vyslovovaného slova, když hlas hlásí hranice slov (jinak hned); čeká nejvýš 400 ms. Oznámení (ctiSam
@@ -408,7 +417,8 @@ function prectiOdlozene() {
 // Vrací false, když číst nejde.
 export function mluv(obsah, volby = {}) {
   const { onEnd, casti, docasne = false } = volby;
-  if (!podpora || !hlasy.length) return false;
+  if (podpora && !hlasy.length) nactiHlasy();
+  if (!umiRucne()) return false;
   // Promluvy: věta → česky upravený text a cizí slova zvlášť (s hlasem jejich jazyka).
   const promluvy = [];
   const pridejVetu = (veta, i, jazyk) => {
@@ -433,7 +443,7 @@ export function mluv(obsah, volby = {}) {
   if (!docasne) posledni = { obsah, casti };
   // Zrovna se čte a hlas hlásí hranice slov: začít až na konci slova (A078).
   const dialog = dialogCteni(volby.tlacitko);
-  if (hraniceFunguji && dialog === aktivni?.dialog && (speechSynthesis.speaking || cekaniNaSlovo)) {
+  if (podpora && hlasy.length && hraniceFunguji && dialog === aktivni?.dialog && (speechSynthesis.speaking || cekaniNaSlovo)) {
     poSlovu(() => zacniMluvit(promluvy, volby, dialog), () => onEnd?.());
     return true;
   }
@@ -463,12 +473,31 @@ function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo }, dialog) {
     // Dočteno až do konce (nic ho nepřerušilo) – na řadě je odložené oznámení.
     if (docteno && id === poradi) prectiOdlozene();
   };
+  let pouzivaMistni = false;
+  const spustMistni = (od) => {
+    pouzivaMistni = true;
+    if (cesky) speechSynthesis.cancel();
+    const dokonciMistni = (chyba) => {
+      if (chyba && id === poradi) document.dispatchEvent(new CustomEvent('globus-chyba-cteni'));
+      konec(chyba);
+    };
+    try {
+      const zastav = prectiMistne(promluvy.slice(od), { rychlost, hlasitost: hlasitostHlasu(), onVeta, onKonec: dokonciMistni });
+      aktivni.zastavMistni = () => { zastav(); konec(true); };
+    } catch { dokonciMistni(true); }
+  };
+  if (!cesky) return spustMistni(0);
+  if (umiMistniHlas && cesky.localService === false && (navigator.userActivation?.isActive ?? !!tlacitko)) {
+    // Pokud online hlas selže, dovolí Safari číst lokálně i po odeznění kliknutí.
+    try { odemkniMistniHlas().catch(() => {}); } catch { /* systémový hlas má dál přednost */ }
+  }
   const hranice = (e) => {
-    if (id !== poradi || (e?.name && e.name !== 'word')) return;
+    if (id !== poradi || pouzivaMistni || (e?.name && e.name !== 'word')) return;
     hraniceFunguji = true;
     if (cekaniNaSlovo) dokonciCekani();
   };
   promluvy.forEach((p, i) => {
+    if (pouzivaMistni || hotovo) return;
     const u = new SpeechSynthesisUtterance(p.text);
     // Cizí slovo hlasem jeho jazyka (když ho zařízení nemá, přečte ho český hlas).
     const ciziHlas = !jeCesky(p.jazyk) && hlasPro(p.jazyk);
@@ -476,13 +505,19 @@ function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo }, dialog) {
     u.voice = ciziHlas || cesky;
     u.rate = ciziHlas ? Math.min(rychlost, 0.85) : rychlost;
     u.volume = hlasitostHlasu();
-    u.onstart = () => { if (id === poradi && p.prvni) onVeta?.(p.veta); };
+    u.onstart = () => { if (id === poradi && !pouzivaMistni && p.prvni) onVeta?.(p.veta); };
     // Zvýraznění slova: kde v promluvě hlas právě je (poměr – text promluvy je upravený, čísla rozepsaná).
-    if (onSlovo && !ciziHlas) u.onboundary = (e) => { if (id === poradi && (e.name === 'word' || !e.name)) onSlovo(p.veta, e.charIndex / Math.max(1, p.text.length)); };
+    if (onSlovo && !ciziHlas) u.onboundary = (e) => { if (id === poradi && !pouzivaMistni && (e.name === 'word' || !e.name)) onSlovo(p.veta, e.charIndex / Math.max(1, p.text.length)); };
     u.addEventListener?.('boundary', hranice);
-    if (i === promluvy.length - 1) u.onend = () => konec(false);
-    u.onerror = () => konec(true);
-    speechSynthesis.speak(u);
+    if (i === promluvy.length - 1) u.onend = () => { if (!pouzivaMistni) konec(false); };
+    u.onerror = (e) => {
+      if (pouzivaMistni || hotovo) return;
+      const nedostupny = ['network', 'language-unavailable', 'voice-unavailable', 'synthesis-unavailable', 'synthesis-failed'].includes(e?.error);
+      if (id === poradi && umiMistniHlas && nedostupny) spustMistni(i);
+      else konec(true);
+    };
+    try { speechSynthesis.speak(u); }
+    catch { u.onerror({ error: 'synthesis-failed' }); }
   });
 }
 
@@ -491,8 +526,10 @@ function zastavRec() {
   odlozena = [];
   cteneOznameni = null;
   poradi += 1;
+  const zastavMistni = aktivni?.zastavMistni;
   if (podpora) speechSynthesis.cancel();
   if (typeof document !== 'undefined') uvolni();
+  zastavMistni?.();
 }
 export function ztlum() {
   clearTimeout(cekaniSam?.casovac);
@@ -503,7 +540,7 @@ export function ztlum() {
 // Zamknutí iPadu nebo přepnutí do jiné aplikace uprostřed čtení (A079): Safari čtení přeruší a tlačítko by zůstalo
 // ve stavu „⏹ Zastavit“ – při schování stránky se proto čtení čistě ukončí (další 🔊 pokračuje rozečtenou větou).
 // Po návratu se hlas odblokuje, když v Safari zůstal „pozastavený“ a nic by už nepřečetl.
-if (podpora && typeof document !== 'undefined') {
+if ((podpora || umiMistniHlas) && typeof document !== 'undefined') {
   // Ukončit četbu hned při skrytí okna. Událost close se může opozdit o celý snímek.
   new MutationObserver((zmeny) => {
     for (const { target } of zmeny) {
@@ -518,7 +555,7 @@ if (podpora && typeof document !== 'undefined') {
   }).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ztlum();
-    else if (speechSynthesis.paused) speechSynthesis.cancel();
+    else if (podpora && speechSynthesis.paused) speechSynthesis.cancel();
   });
 }
 
@@ -629,6 +666,18 @@ function tlacitko(popis, napis, akce) {
 // `_h` zůstává kvůli dřívějšímu volání.
 export function tlacitkoHlas(_h, text, popis = 'Přečíst nahlas', { napis } = {}) {
   return tlacitko(popis, napis, (b) => mluv(typeof text === 'function' ? text() : text, { tlacitko: b }));
+}
+
+// Pro akci, která má zůstat samostatná i při čtení: tlačítka jsou sourozenci, nikdy vnořená do sebe ani do popisku pole.
+export function akceSCtenim(prvek, nazev, obsah, tridaObalu, { znacka = 'span', tridaHlasu } = {}) {
+  if (prvek.parentElement?.classList.contains(tridaObalu)) return prvek.parentElement;
+  const obal = document.createElement(znacka);
+  obal.className = tridaObalu;
+  const hlas = tlacitkoHlas(null, obsah, `Přečíst: ${nazev}`);
+  if (tridaHlasu) hlas.classList.add(tridaHlasu);
+  prvek.before(obal);
+  obal.append(prvek, hlas);
+  return obal;
 }
 
 // Tlačítko, které přečte prvek se zvýrazněním vět (`prvek` může být funkce – prvek se najde až při kliknutí).

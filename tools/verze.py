@@ -168,6 +168,7 @@ def service_worker(v):
     vse += [url(p) for p in sorted((ASSETS / 'planety' / 'male').glob('*.webp'))]  # zmenšené pro pohled z vesmíru
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'astronomy').glob('*.js'))]  # výpočty oblohy (Dnes večer) i bez internetu
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'satellite').rglob('*.js'))]
+    vse += ['assets/vendor/mespeak-2.0.7/mespeak-core.js', 'assets/vendor/mespeak-2.0.7/cs.json']
     velikosti(zaklad, vse)
     sw = ROOT / 'sw.js'
     text = sw.read_text()

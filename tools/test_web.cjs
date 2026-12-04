@@ -75,7 +75,7 @@ const OTEVRI = { waitUntil: 'domcontentloaded', timeout: 90_000 };
 // Počká, až mapa doběhne (dlaždice načtené, nic se nepřekresluje) – pod softwarovou grafikou to chvíli trvá.
 // Po napsání do hledání počkat na výsledky právě tohoto dotazu (ne na nabídku naposledy hledaných, která se ukáže po klepnutí do pole).
 const cekejNaVysledky = (page, dotaz) => page.waitForFunction((d) => window.globus.hledani?.text === d && !window.globus.hledani.rezimNabidky
-  && document.querySelector('#vysledky li[role="option"]'), dotaz, { timeout: 30_000 });
+  && document.querySelector('#vysledky [role="option"]'), dotaz, { timeout: 30_000 });
 const cekejNaKlid = (page) => page.evaluate(() => new Promise((ok) => {
   const m = window.globus.map;
   if (m.loaded() && !m.isMoving()) return ok();
@@ -357,9 +357,17 @@ const ticho = (k) => k.addInitScript(() => {
       };
     });
     ocekavej(!klid.okna.length && !klid.bubliny && !klid.list && !klid.karta && !/Věděl jsi/.test(klid.stav), `klidný start: nic se samo neotevře (${JSON.stringify(klid)})`);
-    // Rozpočet jednoduchosti (dávka 549): na startu nejvýš 7 vlastních ovládacích prvků – hlavní obrazovka nesmí znovu zarůst.
-    console.log(`  rozpočet jednoduchosti: ${klid.vlastni.length} vlastních ovládacích prvků (${klid.vlastni.join(', ')}), s mapou ${klid.prvku}`);
-    ocekavej(klid.vlastni.length <= 7 && klid.prvku <= 16, `rozpočet jednoduchosti: na startu nejvýš 7 vlastních ovládacích prvků (${klid.vlastni.join(', ')}; celkem ${klid.prvku})`);
+    // Nový návštěvník má vedle čtyř hlavních akcí jeden poslech u každé a jedno společné ovládání.
+    // Původní limit stále platí pro samostatné akce, mapa i ostatní ovládání mají stejný rozpočet.
+    const poslech = klid.vlastni.filter((id) => id === 'tlacitko-hlas');
+    const zakladni = klid.vlastni.filter((id) => id !== 'tlacitko-hlas' && id !== 'tlampace');
+    ocekavej(poslech.length === 4 && klid.vlastni.includes('tlampace') && zakladni.length <= 7 && klid.prvku <= 21,
+      `ovládání po startu: čtyři poslechy a jedno společné schování vedle nejvýš sedmi hlavních prvků (${klid.vlastni.join(', ')}; celkem ${klid.prvku})`);
+    await page.locator('#tlampace').click();
+    ocekavej(await page.locator('.dok-volba .tlacitko-hlas:visible').count() === 0 && await page.getByRole('button', { name: 'Ukázat tlampače', exact: true }).isVisible(),
+      'schování tlampačů zachová přepínač pro jejich návrat');
+    await page.locator('#tlampace').click();
+    ocekavej(await page.locator('.dok-volba .tlacitko-hlas:visible').count() === 4, 'opětovné zobrazení všech čtyř poslechů');
 
     krok('Česko po přiblížení');
     await page.evaluate(() => window.globus.map.jumpTo({ center: [15.45, 49.8], zoom: 6.5 }));
@@ -1867,15 +1875,20 @@ const ticho = (k) => k.addInitScript(() => {
     krok('hry: pexeso a kvarteto');
     // 🎯 Hraj → Hry → Pexeso otevře rovnou pexeso. Hlavička jako v Listu (dávka 553): ← · název · 🔊 · ✕ – i když
     // se při spuštění hry složí znovu; ← vrátí na stránku Hry v Listu (stará nabídka her v dialogu už není).
-    const hlavickaDialogu = (id) => page.evaluate((x) => [...(document.querySelector(`#${x} .dialog-hlava`)?.children || [])].map((c) => (c.matches('.dialog-zpet') ? '←'
-      : c.matches('.dialog-hlava-text') ? c.querySelector('h2')?.textContent.trim() : c.matches('.tlacitko-hlas') ? '🔊' : c.matches('.zavrit') || c.querySelector('.zavrit') ? '✕' : `?${c.className}`)).join(' · '), id);
+    const hlavickaDialogu = (id) => page.evaluate((x) => [...document.querySelector(`#${x} .dialog-hlava`).children].map((c) => {
+      if (c.querySelector('.dialog-zpet + .tlacitko-hlas')) return '←🔊';
+      if (c.matches('.dialog-hlava-text')) return c.querySelector('h2')?.textContent.trim();
+      if (c.matches('.dialog-hlas')) return '🔊';
+      if (c.querySelector('.zavrit + .dialog-hlas-zavrit')) return '✕🔊';
+      return c.className;
+    }).join(' · '), id);
     await spust('pexeso');
     await page.waitForSelector('#hry[open] .tlacitko-start', { timeout: 30_000 });
     const hlavaNastaveni = await hlavickaDialogu('hry');
     await klikni(page, '#hry .tlacitko-start');
     await page.waitForSelector('#hry .pexeso-karta', { timeout: 30_000 });
     const hlavaHry = await hlavickaDialogu('hry');
-    ocekavej([hlavaNastaveni, hlavaHry].every((x) => /^← · [^·]*Pexeso[^·]* · 🔊 · ✕$/.test(x)) && !(await page.$('#hry .hry-hlava-tlacitka')),
+    ocekavej([hlavaNastaveni, hlavaHry].every((x) => /^←🔊 · [^·]*Pexeso[^·]* · 🔊 · ✕🔊$/.test(x)) && !(await page.$('#hry .hry-hlava-tlacitka')),
       `pexeso: hlavička ← · název · 🔊 · ✕ i po spuštění hry (${hlavaNastaveni} | ${hlavaHry})`);
     // Otočit a zkontrolovat najednou – nespárované kartičky se po 1,2 s otočí zpátky (na vytíženém stroji by to test nestihl).
     const pexeso = await page.evaluate(() => {
@@ -1925,7 +1938,7 @@ const ticho = (k) => k.addInitScript(() => {
       window.globus.ovladani.zavri();
       return v;
     });
-    ocekavej(/^← · [^·]*pas[^·]* · 🔊 · ✕$/i.test(hlavaPasu) && pasZpet.zavreno && pasZpet.list === 'skupina:pas' && !pasZpet.odjinud[0] && pasZpet.odjinud[1]
+    ocekavej(/^←🔊 · [^·]*pas[^·]* · 🔊 · ✕🔊$/i.test(hlavaPasu) && pasZpet.zavreno && pasZpet.list === 'skupina:pas' && !pasZpet.odjinud[0] && pasZpet.odjinud[1]
       && pasZpet.hry[0] === 'skupina:hry' && !pasZpet.hry[1], `pas: ← zpátky do Moje, odjinud bez ← (${hlavaPasu} ${JSON.stringify(pasZpet)})`);
     // Panel z dlaždice (dávka 554): výprava Po Labi má ← vlevo nahoře (✕ vpravo) – zavře výpravu a vrátí List na stránku
     // Výpravy; první řádek panelu je vedle šipky. Kvíz otevřený odjinud (zkratka) ← nemá.
@@ -2727,7 +2740,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.click('#objevuj-tlacitko');
       await page.fill('#hledat', 'Francie');
       // Shodná část názvu je v <mark> – proto filtr podle celého textu názvu, ne :text-is.
-      const francie = page.locator('#vysledky li[role="option"]', { has: page.locator('.nazev', { hasText: /^Francie$/ }) }).first();
+      const francie = page.locator('#vysledky [role="option"]', { has: page.locator('.nazev', { hasText: /^Francie$/ }) }).first();
       await francie.waitFor({ timeout: 30_000 });
       await francie.click({ timeout: 10_000 });
       await cekejNa(page, 'výsledek hledání nad Listem jde kliknout (otevře kartu a List zavře)', () => !document.getElementById('info').hidden && document.getElementById('list').hidden, null, 15_000);
@@ -3015,7 +3028,7 @@ const ticho = (k) => k.addInitScript(() => {
       const zapomenout = await page.evaluate(async (pred) => {
         const x = document.querySelector('#vysledky .vysledek-smazat');
         const jmeno = x.closest('li').querySelector('.nazev').textContent;
-        x.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+        x.click();
         await new Promise((r) => setTimeout(r, 300));
         const v = { jmeno, zbyva: JSON.parse(localStorage.getItem('globus-hledano')).map((n) => n.name), vNabidce: [...document.querySelectorAll('#vysledky .nazev')].map((n) => n.textContent) };
         document.getElementById('hledat').blur();
@@ -3318,12 +3331,12 @@ const ticho = (k) => k.addInitScript(() => {
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Sopky a zemětřesení'), null, { timeout: 30_000 });
     await page.fill('#hledat', 'oceány a moře');
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Oceány a moře (lekce)'), null, { timeout: 30_000 });
-    await page.evaluate(() => [...document.querySelectorAll('#vysledky li[role="option"]')].find((li) => li.textContent.includes('Oceány a moře (lekce)'))
-      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+    await page.evaluate(() => [...document.querySelectorAll('#vysledky [role="option"]')].find((li) => li.textContent.includes('Oceány a moře (lekce)'))
+      .click());
     await page.waitForFunction(() => !document.querySelector('#skola').hidden && document.querySelector('#skola').textContent.includes('Modrá planeta'), null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
     await page.fill('#hledat', 'česko');
-    await page.waitForFunction(() => [...document.querySelectorAll('#vysledky li[role="option"]')].some((li) => li.textContent.startsWith('Česko')), null, { timeout: 30_000 });
+    await page.waitForFunction(() => [...document.querySelectorAll('#vysledky [role="option"]')].some((li) => li.textContent.startsWith('Česko')), null, { timeout: 30_000 });
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info:not([hidden]) .fakta', { timeout: 30_000 });
     await page.waitForFunction(() => /Roční období teď/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')) && !/…/.test([...document.querySelectorAll('#info .fakta')].map((d) => d.textContent).join(' ')), null, { timeout: 30_000 });
@@ -3452,6 +3465,16 @@ const ticho = (k) => k.addInitScript(() => {
       puvodni?.dispatchEvent?.(new Event('voiceschanged'));
     });
     await page.waitForFunction(() => document.body.classList.contains('hlas-ok'), null, { timeout: 5_000 });
+    await page.evaluate(() => window.globus.akce.tisk());
+    const prvniVolbaTisku = page.locator('#tisk[open] .tisk-volba').first();
+    const volbaPredCtenim = await prvniVolbaTisku.locator('input').isChecked();
+    await page.locator('#tisk .tisk-volba + .tlacitko-hlas').first().click();
+    await page.waitForFunction(() => /Zeměpisná síť/.test(window.__cteni.join(' ')));
+    ocekavej(await prvniVolbaTisku.locator('input').isChecked() === volbaPredCtenim, 'Přečtení volby tisku nezměnilo zaškrtnutí.');
+    await page.locator('#tisk .dialog-hlas-zavrit').click();
+    await page.waitForFunction(() => window.__cteni.some((t) => /Zavřít/.test(t)));
+    ocekavej(await page.locator('#tisk[open]').isVisible(), 'Přečtení křížku nezavřelo tisk.');
+    await page.locator('#tisk .zavrit').click();
     // 🔊 v nadpisu karty přečte i údaje z karty (ne jen název).
     await page.fill('#hledat', 'francie');
     await cekejNaVysledky(page, 'francie');
@@ -3486,6 +3509,29 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => { window.__cteni.length = 0; document.querySelector('#list .list-hlas').click(); });
       await page.waitForFunction((v) => new RegExp(v).test(window.__cteni.join(' ')), vzor.source, { timeout: 30_000 })
         .catch(async (e) => { throw new Error(`${e.message} – 🔊 na stránce ${stranka} přečetl: ${await page.evaluate(() => window.__cteni.join(' | ').slice(0, 300))}`); });
+    }
+    // Poslech jednotlivé volby nesmí přejít na jinou stránku, spustit hru ani měnit přepínač nebo filtr.
+    await page.evaluate(() => {
+      const o = window.globus.ovladani;
+      o.otevri('skupina:hry');
+      o.zpet();
+    });
+    const stavListu = () => page.evaluate(() => [window.globus.ovladani.stranka, !!document.querySelector('dialog[open]'),
+      document.getElementById('vrstva-pouste').checked, document.querySelector('.list-tema select')?.value || '']);
+    for (const [stranka, volba, slova] of [
+      [null, '.list-karta[data-stranka="skupina:hry"]', 'nabídku činností'],
+      ['skupina:hry', '.list-dlazdice[data-klic="pexeso"]', 'Hvězdičkou'],
+      ['skupina:hry', '.list-tema', 'zúžíš nabídku'],
+      ['vrstvy:priroda', '.prepinac:has(#vrstva-pouste)', 'vrstvu'],
+      ['vrstvy:priroda', '#list-zpet', 'Vrátíš se do nabídky'],
+      ['vrstvy:priroda', '#list-zavrit', 'Vrátíš se na mapu'],
+    ]) {
+      if (stranka) await page.evaluate((s) => window.globus.ovladani.otevri(s), stranka);
+      const predPoslechem = await stavListu();
+      await page.evaluate(() => { window.__cteni.length = 0; });
+      await page.locator(`#list ${volba} + .list-hlas-akce`).first().click();
+      await page.waitForFunction((s) => window.__cteni.join(' ').includes(s), slova, { timeout: 10_000 });
+      ocekavej(JSON.stringify(await stavListu()) === JSON.stringify(predPoslechem), `hlavní nabídka zůstala po předčítání ${volba} nezměněná`);
     }
     await page.evaluate(() => window.globus.ovladani.zavri());
     // Režim „Čti mi nahlas“ (přepínač v horní liště): otevřená karta se přečte sama.
@@ -5587,9 +5633,30 @@ const ticho = (k) => k.addInitScript(() => {
         // Bez českého hlasu Nastavení poradí, kde ho přidat.
         await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
-        ocekavej(await page.evaluate(() => /neumí číst česky/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'bez českého hlasu je v Nastavení návod');
+        ocekavej(await page.evaluate(() => /český hlas Glóbu/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'Nastavení odlišuje vestavěný hlas Glóbu od systémového čtení');
         await page.evaluate(() => document.getElementById('napoveda').close());
       }
+      const bezRece = await browser.newPage();
+      try {
+        await bezRece.route(`${ADRESA}/test-hlas`, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body></body>' }));
+        await bezRece.goto(`${ADRESA}/test-hlas`);
+        await bezRece.evaluate(async () => {
+          Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+          const m = await import('/assets/hlas.js');
+          m.nastavHlasitostHlasu(0);
+          const start = AudioBufferSourceNode.prototype.start;
+          AudioBufferSourceNode.prototype.start = function (...args) {
+            window.__zaznelaRec = this.buffer?.getChannelData(0).some((vzorek) => Math.abs(vzorek) > 0.01);
+            return start.apply(this, args);
+          };
+          document.body.append(m.tlacitkoHlas(null, 'Největší řeky v Česku.', 'Přečíst řeky'));
+        });
+        const cteni = bezRece.getByRole('button');
+        await cteni.click();
+        await bezRece.waitForFunction(() => window.__zaznelaRec === true, null, { timeout: 15_000 });
+        await cteni.click();
+        ocekavej(await cteni.getAttribute('aria-pressed') === 'false', 'druhé kliknutí zastaví lokální čtení bez systémové řeči');
+      } finally { await bezRece.close(); }
     }
 
     krok('pro rodiče: profily, PIN, bez internetu, přestávka, skrytá témata, projektor, přehled, soukromí, chyba, úkol, tisk karet');
@@ -9488,7 +9555,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.fill('#hledat', 'Son Doong');
       await cekejNaVysledky(page, 'Son Doong');
       // Výsledek se vybírá stiskem (mousedown), ne klepnutím – pole hledání tak neztratí fokus.
-      await page.evaluate(() => [...document.querySelectorAll('#vysledky li')].find((li) => /Son Doong/.test(li.textContent))?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+      await page.evaluate(() => [...document.querySelectorAll('#vysledky [role="option"]')].find((li) => /Son Doong/.test(li.textContent))?.click());
       await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Jeskyně', null, { timeout: 30_000 }).catch(() => {});
       const hledaniBodu = await page.evaluate(() => ({
         nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, vrstva: !!document.getElementById('vrstva-jeskyne')?.checked,

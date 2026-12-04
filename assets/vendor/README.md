@@ -11,6 +11,10 @@ a nezávisel na cizích serverech. Každá složka má u sebe text licence.
 | `astronomy/` | [Astronomy Engine](https://github.com/cosinekitty/astronomy) | – | MIT | polohy planet, Měsíce a zatmění (Dnes večer na obloze) |
 | `satellite/` | [satellite.js](https://github.com/shashwatak/satellite-js) | – | MIT | dráha ISS z prvků TLE |
 | `qrcode/` | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | – | MIT | QR kódy na pracovních listech a pro přenos pasu |
+| `mespeak-2.0.7/` | [meSpeak](https://www.masswerk.at/mespeak/) | 2.0.7 | GPL-3.0 | samostatný worker pro české čtení v zařízení bez českého hlasu |
+
+Worker a slovník češtiny jsou beze změn z [vydání meSpeak 2.0.7](https://www.masswerk.at/mespeak/mespeak.zip?v=2.0.7) (SHA-256 `0f64d9659cff8551d16473b65fae6e02439292c249e0c2c76f602b16838e5156`).
+[Zdrojový archiv](mespeak-2.0.7/source.zip) obsahuje plné zdrojové JS jádro, jeho fonetická data, slovník a zdroje, slovníky i pokyny pro sestavení původního [eSpeak / speak.js](https://github.com/kripken/speak.js/tree/9c6f642f7d78bab51d16b2e8b79cdf205643ec35). [Licence](mespeak-2.0.7/License.txt)
 
 Jak knihovnu aktualizovat: nahradit soubory ve složce (i licenci), opravit verzi v téhle tabulce, spustit
 `python3 tools/verze.py` a celý test (`node tools/test_web.cjs`). U Aladin Lite znovu vypnout odesílání statistiky.

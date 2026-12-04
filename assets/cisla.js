@@ -1,7 +1,7 @@
 // Počítání do deseti v jazycích světa (F072): čísla 1–10 s výslovností pro české děti a 🔊 hlasem zařízení
 // (když tablet jazyk umí). Jazyk se vybírá štítkem s vlajkou; „🔊 Od 1 do 10“ přečte celou řadu.
-import { h } from './dom.js?v=51281893';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=242b47f5';
 
 // [jazyk, vlajka (iso2), kód hlasu, [[slovo, výslovnost (u stejné jako slovo null)] × 10]]
 export const CISLA = [
@@ -50,7 +50,7 @@ export function otevriCisla() {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, jazyky, mriz, poznamka,
       h('div', { class: 'kviz-tlacitka' }, h('button', {
-        type: 'button', class: 'tlacitko-start cisla-vse',
+        type: 'button', class: 'tlacitko-hlas s-textem viditelne cisla-vse',
         onclick: () => { const [, , kod, cisla] = CISLA[vybrany]; precti(cisla.map(([s]) => s).join(', '), kod); },
       }, '🔊 Od 1 do 10'))));
   ukaz();

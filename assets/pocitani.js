@@ -1,7 +1,7 @@
 // Počítání do deseti a „děkuji“ v jazyce státu – s výslovností psanou česky. Když má zařízení hlas toho jazyka,
 // jde si to i poslechnout. Ukáže se v kartě státu (podle prvního úředního jazyka).
-import { h } from './dom.js?v=51281893';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=242b47f5';
 
 // jazyk: [kód hlasu, [1–10], děkuji, [výslovnost 1–10] | null, výslovnost děkuji | null]
 export const POCITANI = {
@@ -96,5 +96,5 @@ export function sekcePocitani(stat) {
     h('ol', { class: 'pocitani-cisla' }, ...cisla.map((c, i) => h('li', {},
       h('strong', { lang: kod }, c), prepis && prepis[i] !== c ? h('small', {}, ` (${prepis[i]})`) : null, poslech(c)))),
     h('p', { class: 'pocitani-dekuji' }, '🙏 Děkuji: ', h('strong', { lang: kod }, dekuji), prepisDekuji && prepisDekuji !== dekuji ? h('small', {}, ` (čti ${prepisDekuji})`) : null, poslech(dekuji)),
-    hlas ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => mluvJazykem(cisla.join(', '), kod) }, '🔊 Napočítej do deseti') : h('p', { class: 'poznamka' }, 'Hlas tohoto jazyka v zařízení není – výslovnost je napsaná v závorce.'));
+    hlas ? h('button', { type: 'button', class: 'tlacitko-hlas s-textem viditelne', onclick: () => mluvJazykem(cisla.join(', '), kod) }, '🔊 Napočítej do deseti') : h('p', { class: 'poznamka' }, 'Hlas tohoto jazyka v zařízení není – výslovnost je napsaná v závorce.'));
 }

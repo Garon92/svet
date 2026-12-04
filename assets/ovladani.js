@@ -4,9 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=51281893';
-import { tlacitkoHlas, ztlum } from './hlas.js?v=51281893';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { sCtenimDialogu } from './dialog-cteni.js?v=242b47f5';
+import { akceSCtenim, tlacitkoHlas, ztlum } from './hlas.js?v=242b47f5';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, posledni, prepniOblibenou, vyzkousene, zapisPosledni } from './objevuj.js?v=242b47f5';
 
 // Pro úplně nové návštěvníky (nic oblíbeného ani spuštěného) – tři věci, kterými se dá začít. 🆕 Nové se ukáže až potom
 // (nováčkovi je nové všechno) a jen s tím, co dítě ještě nezkusilo.
@@ -14,6 +15,16 @@ const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'd
 // Stránky Na glóbu bez skupiny v NA_GLOBU: vzhled mapy (podklad, názvy, hranice, 3D) a uložení do zařízení.
 const DALSI_STRANKY = { vzhled: { ikona: '⚙️', nazev: 'Vzhled mapy' }, offline: { ikona: '📥', nazev: 'Bez internetu' } };
 const bezIkony = (t) => String(t).replace(/^\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*\s*/u, '');
+const bezEmoji = (t) => String(t || '').replace(/\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*/gu, '').replace(/ ✓$/, '').replace(/\s+/g, ' ').trim();
+const veta = (jmeno, popis) => (popis ? `${jmeno}: ${popis}.` : `${jmeno}.`).replace(/([.!?…])\.$/, '$1');
+function hlasAkce(nazev, text) {
+  const tl = tlacitkoHlas(h, text, `Přečíst: ${bezEmoji(nazev)}`);
+  tl.classList.add('list-hlas-akce');
+  return tl;
+}
+function sHlasem(prvek, nazev, text) {
+  return akceSCtenim(prvek, bezEmoji(nazev), text, 'list-par', { znacka: 'div', tridaHlasu: 'list-hlas-akce' });
+}
 
 /**
  * @param {object} api
@@ -34,7 +45,7 @@ export function vytvorOvladani(api) {
   hlasTl.classList.add('list-hlas');
   nadpis.after(hlasTl);
   // Jiná stránka nebo zavřený List rozečtené čtení zastaví – nečte se dál, co už není vidět.
-  const ztisList = () => { if (hlasTl.getAttribute('aria-pressed') === 'true') ztlum(); };
+  const ztisList = () => { if (list.querySelector('.tlacitko-hlas[aria-pressed="true"]')) ztlum(); };
   let vykreslena = null;
   const dok = [...document.querySelectorAll('.dok-tlacitko')];
   const SKUPINY = new Map(OBJEVUJ.map((s) => [s.id, s]));
@@ -86,6 +97,9 @@ export function vytvorOvladani(api) {
   document.addEventListener('keyup', poZavreni, true);
 
   const stranka = () => zasobniky[domov].at(-1);
+  const zavritTl = document.getElementById('list-zavrit');
+  const sHlasemZpet = sHlasem(zpetTl, 'Zpět', () => `Zpět. Vrátíš se do nabídky ${popisStranky(zasobniky[domov].at(-2) || domov).nazev}.`);
+  sHlasem(zavritTl, 'Zavřít nabídku', 'Zavřít nabídku. Vrátíš se na mapu.');
   const domovStranky = (s) => {
     if (DOMOVY.some((d) => d.id === s)) return s;
     if (s.startsWith('skupina:')) return SKUPINY.get(s.slice(8))?.domov || null;
@@ -155,6 +169,11 @@ export function vytvorOvladani(api) {
         },
       }, '⭐'));
     const tl = polozka.firstElementChild;
+    tl.after(hlasAkce(nazev, () => {
+      const stav = bezEmoji(tl.querySelector('small').textContent);
+      const akce = tl.classList.contains('bez-internetu') || (api.aktivni?.(klic) && api.vypni?.(klic, true)) ? '' : ' Klepnutím tuto činnost otevřeš.';
+      return veta(bezEmoji(nazev), stav) + akce + (oblibena ? ' Hvězdičkou ji odebereš z oblíbených.' : ' Hvězdičkou ji přidáš do oblíbených.');
+    }));
     textyDlazdic.set(tl, [nazev, popis]);
     obnovDlazdici(tl);
     return polozka;
@@ -169,7 +188,11 @@ export function vytvorOvladani(api) {
     }, h('span', { class: 'list-karta-ikona', 'aria-hidden': 'true' }, ikona),
     h('span', { class: 'list-karta-text' }, h('strong', {}, nazev), podtitul ? h('small', {}, podtitul) : null));
     if (pocet) pocetNaKarte(tl, pocet);
-    return tl;
+    return sHlasem(tl, nazev, () => {
+      const popis = bezEmoji(tl.querySelector('small')?.textContent).replace(/ · /g, ', ');
+      const zapnute = tl.querySelector('.list-karta-pocet')?.textContent;
+      return veta(bezEmoji(nazev), popis) + ` Otevřeš ${cil.startsWith('vrstvy:') ? 'nastavení mapy' : 'nabídku činností'}.` + (zapnute ? ` Počet zapnutých vrstev: ${zapnute}.` : '');
+    });
   }
   function pocetNaKarte(tl, pocet) {
     const stary = tl.querySelector('.list-karta-pocet');
@@ -210,14 +233,15 @@ export function vytvorOvladani(api) {
         const seznam = mrizka(oblibene.map((k) => sDrivejsimi.get(k)));
         const nazev = '⭐ Moje oblíbené';
         casti.push(oblibene.length <= 3 ? sekce(nazev, seznam, { 'data-rychle': 'oblibene' })
-          : h('details', {
+          : sHlasem(h('details', {
             class: 'list-oblibene', 'data-rychle': 'oblibene', open: rozbaleneOblibene.has(id),
             ontoggle: ({ currentTarget: d }) => {
               if (!d.isConnected) return;
               if (d.open) rozbaleneOblibene.add(id);
               else rozbaleneOblibene.delete(id);
             },
-          }, h('summary', {}, h('span', {}, nazev), ' (' + oblibene.length + ')'), seznam));
+          }, h('summary', {}, h('span', {}, nazev), ' (' + oblibene.length + ')'), seznam), 'Moje oblíbené',
+          () => `Moje oblíbené. ${seznam.closest('details').open ? 'Sbalíš' : 'Rozbalíš'} seznam svých oblíbených činností.`));
       }
       if (nedavne.length) rychle.push(sekce('🕘 Naposledy', mrizka(nedavne.map((k) => sDrivejsimi.get(k))), { 'data-rychle': 'naposledy' }));
       if (nove.length) rychle.push(sekce('🆕 Nové', mrizka(nove.map((k) => podle.get(k))), { 'data-rychle': 'nove' }));
@@ -248,21 +272,23 @@ export function vytvorOvladani(api) {
     // Co je zapnuté navíc: štítek = vypnout jednu vrstvu, ↺ = vypnout všechny navíc (stejně jako ✕ v legendě mapy).
     const stitky = zapnute.slice(0, 6).map((id) => {
       const v = api.vrstva(id);
-      return v ? h('button', {
+      return v ? sHlasem(h('button', {
         type: 'button', class: 'list-stitek', 'data-vrstva': id, 'aria-label': `Vypnout: ${bezIkony(v.nazev)}`,
         onclick: () => api.vypniVrstvu(id),
-      }, `${v.ikona} ${bezIkony(v.nazev)} ✕`) : null;
+      }, `${v.ikona} ${bezIkony(v.nazev)} ✕`), v.nazev, `${bezEmoji(v.nazev)}. Klepnutím vypneš tuto vrstvu na mapě.`) : null;
     }).filter(Boolean);
     return zapnute.length ? h('div', { class: 'list-zapnuto', 'data-stav': klicZapnutych(zapnute) },
       h('span', {}, `Zapnuto (${zapnute.length}):`), ...stitky, zapnute.length > stitky.length ? h('span', {}, '…') : null,
-      zapnute.length > 1 ? h('button', { type: 'button', class: 'list-stitek list-vychozi', onclick: () => api.vychozi() }, '↺ Vypnout vše navíc') : null) : null;
+      zapnute.length > 1 ? sHlasem(h('button', { type: 'button', class: 'list-stitek list-vychozi', onclick: () => api.vychozi() }, '↺ Vypnout vše navíc'),
+        'Vypnout vše navíc', 'Vypnout vše navíc. Z mapy odstraníš všechny přidané vrstvy.') : null) : null;
   }
   const klicZapnutych = (ids) => ids.map((id) => id === 'tema' ? api.vrstva(id)?.nazev : id).join('|');
 
   function tlacitkoProMale() {
-    return h('p', { class: 'list-predskolak' }, h('button', {
+    const napis = vseProMale ? '🧸 Zpátky jen pro malé' : '👀 Ukázat všechno (pro starší děti)';
+    return h('div', { class: 'list-predskolak' }, sHlasem(h('button', {
       type: 'button', class: 'tlacitko-sekundarni objevuj-vse', onclick: () => { vseProMale = !vseProMale; prekresli(); },
-    }, vseProMale ? '🧸 Zpátky jen pro malé' : '👀 Ukázat všechno (pro starší děti)'));
+    }, napis), napis, vseProMale ? 'V nabídce zůstanou jen činnosti pro malé děti.' : 'Ukážeš v nabídce i činnosti pro starší děti.'));
   }
 
   function skupinova(s) {
@@ -281,7 +307,8 @@ export function vytvorOvladani(api) {
           },
         }, h('option', { value: '' }, 'Všechna témata'),
         ...podskupiny.map((p) => h('option', { value: p.nazev, selected: p.nazev === zvolene }, p.nazev)));
-        casti.push(h('label', { class: 'list-tema' }, h('span', {}, 'Téma'), vyber));
+        casti.push(sHlasem(h('label', { class: 'list-tema' }, h('span', {}, 'Téma'), vyber), 'Téma',
+          () => `Téma. Teď je vybráno ${bezEmoji(vyber.selectedOptions[0].textContent)}. Výběrem tématu zúžíš nabídku činností.`));
       }
       for (const p of podskupiny) if (!zvolene || p.nazev === zvolene) {
         casti.push(sekce(zvolene ? null : p.nazev, mrizka(p.polozky), { 'data-podskupina': p.nazev }));
@@ -307,8 +334,6 @@ export function vytvorOvladani(api) {
 
   // Co přečte 🔊: název stránky, pak dlaždice a karty (název: popis), na stránkách Na glóbu po pořádku poznámky,
   // tlačítka (Uložit do zařízení), podklady mapy (i který je vybraný), přepínače (i co je zapnuté) a tematickou mapu.
-  const bezEmoji = (t) => String(t || '').replace(/\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*/gu, '').replace(/ ✓$/, '').replace(/\s+/g, ' ').trim();
-  const veta = (jmeno, popis) => (popis ? `${jmeno}: ${popis}.` : `${jmeno}.`).replace(/([.!?…])\.$/, '$1');
   function textStranky() {
     const vety = [`${popisStranky(stranka()).nazev}.`];
     const vidi = (el) => !el.closest('[hidden], details:not([open])');
@@ -316,7 +341,7 @@ export function vytvorOvladani(api) {
       const jmeno = vidi(el) && bezEmoji(el.querySelector('strong')?.textContent);
       if (jmeno) vety.push(veta(jmeno, bezEmoji(el.querySelector('small')?.textContent)));
     }
-    for (const el of vrstvyEl.querySelectorAll('h3.vrstvy-podnadpis, p.poznamka, button, .prepinac input[type="checkbox"], .podklad input[type="radio"], select')) {
+    for (const el of vrstvyEl.querySelectorAll('h3.vrstvy-podnadpis, p.poznamka, button:not(.tlacitko-hlas), .prepinac input[type="checkbox"], .podklad input[type="radio"], select')) {
       if (!vidi(el)) continue;
       if (el.matches('.podklad input')) {
         const p = el.closest('.podklad');
@@ -337,6 +362,43 @@ export function vytvorOvladani(api) {
     return vety.join(' ');
   }
 
+  // Přepínače staví mapa, volby uložení a filtry přibývají až po otevření nebo zapnutí vrstvy.
+  // Hlas je vlastní tlačítko vedle prvku; klepnutí na něj nemění stav přepínače ani výběr.
+  const cteniVrstev = 'label.prepinac, label.podklad, label.offline-cast, label.tema-rok-obal, select, details, button:not(.tlacitko-hlas)';
+  function doplnHlasVrstvy(el) {
+    if (el.parentElement?.classList.contains('list-par') || el.closest('section[hidden]')) return;
+    const pole = el.querySelector('input');
+    const nazev = bezEmoji(el.getAttribute('aria-label') || pole?.getAttribute('aria-label') || el.querySelector('.prepinac-text, strong, summary')?.textContent || el.textContent);
+    if (!nazev) return;
+    const text = () => {
+      if (el.matches('select')) {
+        const ucinek = el.id === 'tema-vyber' ? 'Vybereš, podle čeho se státy obarví.' : 'Vybereš, která místa se na mapě ukážou.';
+        return `${nazev}. Vybráno: ${bezEmoji(el.selectedOptions[0]?.textContent)}. ${ucinek}`;
+      }
+      if (el.matches('details')) return `${nazev}. Klepnutím ${el.open ? 'sbalíš' : 'rozbalíš'} podrobnosti.`;
+      if (pole?.type === 'range') return `Rok ${el.querySelector('strong')?.textContent}. Posunutím změníš rok zobrazený na mapě.`;
+      if (pole?.type === 'radio') return veta(nazev, bezEmoji(el.querySelector('small')?.textContent)) + (pole.checked ? ' Tento podklad právě vidíš.' : ' Zvolíš tento podklad mapy.');
+      if (pole?.type === 'checkbox') {
+        if (el.matches('.offline-cast')) return `${nazev}. ${pole.checked ? 'Vybráno. Klepnutím vynecháš' : 'Klepnutím přidáš'} tuto část při ukládání do zařízení.`;
+        if (pole.id === 'otaceni-prepinac') return `${nazev}. Klepnutím ${pole.checked ? 'zastavíš' : 'spustíš'} otáčení glóbu.`;
+        return `${nazev}. ${pole.checked ? 'Zapnuto. Klepnutím vrstvu skryješ.' : 'Vypnuto. Klepnutím vrstvu zobrazíš na mapě.'}`;
+      }
+      if (el.id === 'offline-ulozit') return `${bezEmoji(el.textContent)}. Uložíš vybrané části glóbu pro použití bez internetu.`;
+      if (el.matches('.legenda-staty .stitek')) return `${nazev}. Otevřeš kartu tohoto státu.`;
+      if (el.matches('.legenda-polozka')) return `${nazev}. Otevřeš kartu této krajiny.`;
+      return veta(nazev, el.title || 'Přepneš zobrazení glóbu');
+    };
+    sHlasem(el, nazev, text);
+  }
+  function ozvucVrstvy(uzel) {
+    if (uzel.nodeType !== 1 || !vrstvyEl.contains(uzel)) return;
+    if (uzel.matches(cteniVrstev)) doplnHlasVrstvy(uzel);
+    uzel.querySelectorAll(cteniVrstev).forEach(doplnHlasVrstvy);
+  }
+  new MutationObserver((zmeny) => {
+    if (otevreno && !vrstvyEl.hidden) for (const zmena of zmeny) zmena.addedNodes.forEach(ozvucVrstvy);
+  }).observe(vrstvyEl, { childList: true, subtree: true });
+
   // ------------------------------------------------------------------ vykreslení
   function vykresli({ fokus = false } = {}) {
     const s = stranka();
@@ -347,6 +409,7 @@ export function vytvorOvladani(api) {
     const { ikona, nazev } = popisStranky(s);
     nadpis.replaceChildren(h('span', { class: 'list-nadpis-ikona', 'aria-hidden': 'true' }, ikona), h('span', {}, nazev));
     zpetTl.hidden = zasobniky[domov].length < 2;
+    sHlasemZpet.hidden = zpetTl.hidden;
     if (!zpetTl.hidden) {
       const predchozi = zasobniky[domov].at(-2);
       const rodic = DOMOVY.find((d) => d.id === predchozi);
@@ -371,6 +434,7 @@ export function vytvorOvladani(api) {
         const radek = cb.closest('.prepinac');
         if (radek) radek.hidden = !!api.skryta?.(cb.id.slice(7));
       }
+      ozvucVrstvy(vrstvyEl);
     }
     oznacDok();
     obsah.scrollTop = posunuti.get(s) || 0;
@@ -513,29 +577,35 @@ export function vytvorOvladani(api) {
     });
   }
   // ------------------------------------------------------------------ dialogy (dávka 553)
-  // Hlavička dialogu jako v Listu: ← · název · 🔊 · ✕. Dialog otevřený z dlaždice dostane ← zpátky na stránku
-  // Listu, odkud dítě přišlo; každý dialog s hlavičkou dostane 🔊, které přečte nadpis a popis. Hlavičky skládá
-  // každý modul sám (.dialog-hlava) – tady se jen doplní, i když ji modul při další obrazovce složí znovu.
+  // Hlavičky skládají jednotlivá okna znovu i při změně obrazovky. Zpět, nadpis a zavření se čtou odděleně.
   {
     const puvod = new WeakMap(); // otevřený dialog → { domov, nazev } (stránka Listu, odkud se otevřel)
     const hlidani = new WeakMap(); // otevřený dialog → MutationObserver jeho obsahu
     const doplnHlavicku = (d) => {
       const hlava = d.querySelector('.dialog-hlava');
+      const zavrit = hlava?.querySelector('.zavrit') || d.querySelector(':scope > form > .zavrit, :scope > .lupa-hlava > .zavrit');
+      if (zavrit && !zavrit.parentElement.querySelector(':scope > .dialog-hlas-zavrit')) {
+        const popis = zavrit.getAttribute('aria-label') || 'Zavřít';
+        const hlas = tlacitkoHlas(h, popis, `Přečíst: ${popis}`);
+        hlas.classList.add('dialog-hlas-zavrit');
+        zavrit.after(hlas);
+      }
       if (!hlava) return;
       const text = hlava.querySelector('h2')?.closest('.dialog-hlava > *') || null;
       if (text && !text.classList.contains('dialog-hlava-text')) text.classList.add('dialog-hlava-text');
       const odkud = puvod.get(d);
-      if (odkud && !hlava.querySelector(':scope > .dialog-zpet')) {
-        hlava.prepend(h('button', {
-          type: 'button', class: 'list-zpet dialog-zpet', 'aria-label': `Zpět: ${odkud.nazev}`,
+      if (odkud && !hlava.querySelector('.dialog-zpet')) {
+        const popis = `Zpět: ${odkud.nazev}`;
+        hlava.prepend(sCtenimDialogu(h('button', {
+          type: 'button', class: 'list-zpet dialog-zpet', 'aria-label': popis,
           onclick: () => {
             puvod.delete(d);
             d.close();
             vratZDlazdice(odkud);
           },
-        }, '←'));
+        }, '←'), popis));
       }
-      if (text && !hlava.querySelector('.tlacitko-hlas')) {
+      if (text && !hlava.querySelector('.dialog-hlas') && !text.querySelector('.tlacitko-hlas')) {
         // Některá okna mají delší popis v rolovatelném obsahu pod hlavičkou.
         const cti = tlacitkoHlas(h, () => {
           const casti = new Set(hlava.querySelectorAll('h2, p'));
@@ -547,7 +617,6 @@ export function vytvorOvladani(api) {
             .map((x) => bezIkony(x.textContent.trim())).filter(Boolean).join('. ');
         }, 'Přečíst nadpis');
         cti.classList.add('dialog-hlas');
-        const zavrit = hlava.querySelector('.zavrit');
         const misto = zavrit ? [...hlava.children].find((c) => c.contains(zavrit)) : null;
         if (misto) misto.before(cti); else hlava.append(cti);
       }
@@ -574,7 +643,7 @@ export function vytvorOvladani(api) {
           puvod.delete(d);
           hlidani.get(d)?.disconnect();
           hlidani.delete(d);
-          d.querySelector('.dialog-hlava > .dialog-zpet')?.remove();
+          d.querySelector('.dialog-zpet')?.closest('.dialog-volba-s-hlasem')?.remove();
         }
       }
     }).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
@@ -591,23 +660,32 @@ export function vytvorOvladani(api) {
     // Souboj ne – jeho ✕ se nejdřív ptá, jestli skončit.
     const doplnPanel = (p) => {
       const odkud = puvod.get(p);
-      if (!odkud || p.hidden || p.querySelector(':scope > .panel-zpet')) return;
-      p.classList.add('s-zpet');
-      p.prepend(h('button', {
-        type: 'button', class: 'list-zpet panel-zpet', 'aria-label': `Zpět: ${odkud.nazev}`,
-        onclick: () => {
-          puvod.delete(p);
-          const zavrit = p.querySelector(':scope > .zavrit');
-          if (zavrit) zavrit.click(); else p.hidden = true;
-          vratZDlazdice(odkud);
-        },
-      }, '←'));
+      if (p.hidden) return;
+      if (odkud && !p.querySelector(':scope > .panel-zpet')) {
+        p.classList.add('s-zpet');
+        p.prepend(h('button', {
+          type: 'button', class: 'list-zpet panel-zpet', 'aria-label': `Zpět: ${odkud.nazev}`,
+          onclick: () => {
+            puvod.delete(p);
+            const zavrit = p.querySelector(':scope > .zavrit');
+            if (zavrit) zavrit.click(); else p.hidden = true;
+            vratZDlazdice(odkud);
+          },
+        }, '←'));
+      }
+      for (const akce of p.querySelectorAll(':scope > .panel-zpet, :scope > .zavrit')) {
+        if (akce.nextElementSibling?.classList.contains('panel-hlas-akce')) continue;
+        const popis = akce.getAttribute('aria-label') || 'Zavřít';
+        const hlas = tlacitkoHlas(null, popis, `Přečíst: ${popis}`);
+        hlas.classList.add('panel-hlas-akce');
+        akce.after(hlas);
+      }
     };
-    for (const p of ['kviz', 'vyprava', 'skola', 'hry-panel'].map((id) => document.getElementById(id)).filter(Boolean)) {
+    for (const p of ['kviz', 'vyprava', 'skola', 'hry-panel', 'souboj'].map((id) => document.getElementById(id)).filter(Boolean)) {
       new MutationObserver(() => doplnPanel(p)).observe(p, { childList: true });
       new MutationObserver(() => {
         if (!p.hidden) {
-          if (platnyPuvod() && !puvod.has(p)) {
+          if (p.id !== 'souboj' && platnyPuvod() && !puvod.has(p)) {
             puvod.set(p, spustenaDlazdice);
             spustenaDlazdice = null;
           }
@@ -615,6 +693,7 @@ export function vytvorOvladani(api) {
         } else {
           puvod.delete(p);
           p.classList.remove('s-zpet');
+          p.querySelector(':scope > .panel-zpet + .panel-hlas-akce')?.remove();
           p.querySelector(':scope > .panel-zpet')?.remove();
         }
       }).observe(p, { attributes: true, attributeFilter: ['hidden'] });
@@ -642,10 +721,8 @@ export function vytvorOvladani(api) {
           if (otevreno) zavri(false); // hra spuštěná odjinud (hlasem, zkratkou) – List jí uvolní místo
         }
         const odkud = puvodDruhu.get(druh);
-        if (odkud) {
-          puvod.set(p, odkud);
-          doplnPanel(p);
-        }
+        if (odkud) puvod.set(p, odkud);
+        doplnPanel(p);
       }
       for (const druh of [...puvodDruhu.keys()]) if (!document.querySelector(`body > .panel.${druh}`)) puvodDruhu.delete(druh);
     }).observe(document.body, { childList: true });

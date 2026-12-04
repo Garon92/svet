@@ -1,7 +1,7 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=51281893';
-import { KAMERY, SLUZBA } from './sluzba.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { KAMERY, SLUZBA } from './sluzba.js?v=242b47f5';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -134,7 +134,7 @@ export const OBJEVUJ = [
   {
     domov: 'objevuj', id: 'tisk', popis: 'Mapy a listy', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení', polozky: [
       ['🖨️', 'Vytisknout tento výřez', 'Slepá mapa, mapa s názvy nebo pracovní list z toho, co je teď vidět.', 'tisk'],
-      ['⤓', 'Mapy ke stažení', 'Hotové mapy světadílů a Česka – i slepé a obrysové, přesně na A4.', 'stahovani'],
+      ['⤓', 'Slepé a další mapy ke stažení', 'Hotové mapy světadílů a Česka – i slepé a obrysové, přesně na A4.', 'stahovani'],
       ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata, co jí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
       ['🗺️', 'Mapa Evropy s názvy k tisku', 'Mapa států Evropy s názvy – nebo slepá mapa či pracovní list s čísly, jak si vybereš.', 'tiskEvropy'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],

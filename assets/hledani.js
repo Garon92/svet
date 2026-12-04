@@ -2,7 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { dataUrl } from './styl.js?v=51281893';
+import { tlacitkoHlas } from './hlas.js?v=242b47f5';
+import { dataUrl } from './styl.js?v=242b47f5';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -323,7 +324,18 @@ export class Hledani {
     input.addEventListener('search', () => { if (!input.value) this.nabidka(true); });
     input.addEventListener('keydown', (e) => this.klavesy(e));
     // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).
-    input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) this.zavri(); }, 150));
+    const poOdchodu = () => setTimeout(() => {
+      if (document.activeElement !== input && !this.seznam.contains(document.activeElement)) this.zavri();
+    }, 150);
+    input.addEventListener('blur', poOdchodu);
+    this.seznam.addEventListener('focusout', poOdchodu);
+    this.seznam.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      input.focus();
+      this.zavri();
+    });
   }
 
   // ------------------------------------------------------------ rejstřík
@@ -540,7 +552,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=51281893').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=242b47f5').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -742,9 +754,12 @@ export class Hledani {
         this.seznam.append(li);
         return;
       }
-      li.setAttribute('role', 'option');
-      li.id = `vysledek-${i}`;
-      li.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
+      li.className = 'vysledek-radek';
+      li.setAttribute('role', 'presentation');
+      const volba = document.createElement('div');
+      volba.setAttribute('role', 'option');
+      volba.id = `vysledek-${i}`;
+      volba.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
       const ikona = document.createElement('span');
       ikona.className = 'ikona';
       ikona.setAttribute('aria-hidden', 'true');
@@ -780,7 +795,10 @@ export class Hledani {
         if (e.druh === 'anglicky') n.lang = 'en';
         d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
       }
-      li.append(ikona, n, d);
+      volba.append(ikona, n, d);
+      const hlas = tlacitkoHlas(null, () => [n.textContent, d.textContent].filter(Boolean).join('. '), `Přečíst: ${n.textContent}`);
+      hlas.addEventListener('mousedown', (ev) => ev.preventDefault());
+      li.append(volba, hlas);
       // V nabídce naposledy hledaných jde položku ✕ smazat (třeba omylem hledané slovo).
       if (this.rezimNabidky && r.e && r.e !== NAHODA) {
         const x = document.createElement('button');
@@ -788,17 +806,12 @@ export class Hledani {
         x.className = 'vysledek-smazat';
         x.textContent = '✕';
         x.setAttribute('aria-label', `Smazat z naposledy hledaných: ${r.e.name}`);
-        x.addEventListener('mousedown', (ev) => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          this.zapomen(r.e);
-        });
+        x.addEventListener('mousedown', (ev) => ev.preventDefault());
+        x.addEventListener('click', () => this.zapomen(r.e));
         li.append(x);
       }
-      li.addEventListener('mousedown', (ev) => {
-        ev.preventDefault();
-        this.vyber(i);
-      });
+      volba.addEventListener('mousedown', (ev) => ev.preventDefault());
+      volba.addEventListener('click', () => this.vyber(i));
       this.seznam.append(li);
     });
     this.seznam.hidden = !this.radky.length;

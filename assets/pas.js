@@ -1,6 +1,7 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=51281893';
-import { blokNalepek } from './nalepky.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { sCtenimDialogu } from './dialog-cteni.js?v=242b47f5';
+import { blokNalepek } from './nalepky.js?v=242b47f5';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -359,7 +360,7 @@ export class Pas {
               stav.textContent = '💾 Diplom je uložený jako obrázek – jde vytisknout.';
             }, 'image/png'),
           }, '💾 Uložit obrázek'),
-          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: zpet }, '← Zpět do pasu')),
+          sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: zpet }, '← Zpět do pasu'), 'Zpět do pasu')),
         stav));
     kresli();
   }
@@ -467,9 +468,9 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít', onclick: onZavri }, '×'))),
       h('div', { class: 'pas-telo' },
         h('div', { class: 'kviz-tlacitka pas-akce' },
-          onNaGlobu ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onNaGlobu }, '🗺️ Moje státy na glóbu') : null,
-          onObrazek ? h('button', { type: 'button', class: 'tlacitko-sekundarni pas-obrazek', onclick: onObrazek }, '📸 Obrázek mých států') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, moznosti)) }, '🎓 Diplom')),
+          onNaGlobu ? sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onNaGlobu }, '🗺️ Moje státy na glóbu')) : null,
+          onObrazek ? sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni pas-obrazek', onclick: onObrazek }, '📸 Obrázek mých států')) : null,
+          sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, moznosti)) }, '🎓 Diplom'))),
         odmena?.() || null,
         this.d.naposledy?.length ? h('section', { class: 'pas-naposledy' },
           h('h3', {}, '🆕 Naposledy objeveno'),
@@ -501,7 +502,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=51281893').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=242b47f5').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

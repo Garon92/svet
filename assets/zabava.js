@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=51281893';
-import { mluv } from './hlas.js?v=51281893';
-import { oslava, zvuk } from './efekty.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { mluv, tlacitkoHlas } from './hlas.js?v=242b47f5';
+import { oslava, zvuk } from './efekty.js?v=242b47f5';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -97,9 +97,14 @@ export function otevriHadanku(api, obtiznost = obtiznostHadanky(api.vek?.())) {
     ...[['lehke', '🐣 Pro malé'], ['stredni', '🧒 Střední'], ['tezke', '🧠 Těžší']].map(([k, popis]) => h('button', {
       type: 'button', class: 'kviz-volba', role: 'radio', 'aria-checked': String(k === obtiznost), 'data-obtiznost': k, onclick: () => otevriHadanku(api, k),
     }, popis)));
-  okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', volba, h('p', { class: 'hadanka-otazka' }, q), odpoved,
+  okno('hadanka', '🧩 Hádanka dne', 'Každý den jedna nová.', volba, h('p', { class: 'hadanka-otazka' }, q),
+    tlacitkoHlas(h, q, 'Přečíst hádanku'), odpoved,
     h('div', { class: 'kviz-tlacitka' },
-      h('button', { type: 'button', class: 'tlacitko-start', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, '👀 Ukaž odpověď'),
+      h('button', { type: 'button', class: 'tlacitko-start', onclick: (e) => {
+        odpoved.hidden = false;
+        mluv(a);
+        e.currentTarget.replaceWith(tlacitkoHlas(h, a, 'Přečíst odpověď'));
+      } }, '👀 Ukaž odpověď'),
       stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { document.getElementById('hadanka').close(); api.ukazStat?.(stat); } }, '🌍 Ukaž na glóbu') : null),
     archivHadanek(6, obtiznost));
   mluv(q);
@@ -115,7 +120,8 @@ function archivHadanek(dni = 6, obtiznost = 'stredni') {
       const [q, a] = hadankaDne(d, obtiznost);
       const odpoved = h('span', { class: 'hadanka-odpoved', hidden: true }, ` 👉 ${a}`);
       return h('li', {}, h('small', {}, `${nazevDne(d, i)}: `), q, ' ',
-        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, 'Ukaž'), odpoved);
+        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: (e) => { odpoved.hidden = false; mluv(a); e.currentTarget.remove(); } }, 'Ukaž'),
+        tlacitkoHlas(h, q, `Přečíst hádanku: ${nazevDne(d, i)}`), odpoved);
     })));
 }
 

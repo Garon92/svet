@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h } from './dom.js?v=51281893';
-import { mluv } from './hlas.js?v=51281893';
-import { oslava, zvuk } from './efekty.js?v=51281893';
+import { h } from './dom.js?v=242b47f5';
+import { mluv, tlacitkoHlas } from './hlas.js?v=242b47f5';
+import { oslava, zvuk } from './efekty.js?v=242b47f5';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -205,11 +205,13 @@ export function otevriVtip() {
     h('ul', {}, ...Array.from({ length: 6 }, (_, k) => k + 1).map((i) => {
       const d = new Date(dnes.getFullYear(), dnes.getMonth(), dnes.getDate() - i);
       const text = vtipDne(d);
-      return h('li', {}, h('small', {}, i === 1 ? 'včera: ' : `${d.toLocaleDateString('cs-CZ', { weekday: 'long' })}: `), text, ' ',
-        h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => mluv(text) }, '🔊'));
+      const den = i === 1 ? 'včera' : d.toLocaleDateString('cs-CZ', { weekday: 'long' });
+      return h('li', {}, h('small', {}, `${den}: `), text, ' ', tlacitkoHlas(h, text, `Přečíst vtip: ${den}`));
     })));
+  const ctiVtip = tlacitkoHlas(h, v, 'Přečíst vtip', { napis: '🔊 Přečíst vtip' });
+  ctiVtip.classList.add('vtip-precist');
   okno('vtip-dne', '😄 Zeměpisný vtip dne', 'Každý den jiný.', h('p', { class: 'hadanka-otazka' }, v),
-    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni vtip-precist', onclick: () => mluv(v) }, '🔊 Přečíst vtip')), archiv);
+    h('div', { class: 'kviz-tlacitka' }, ctiVtip), archiv);
   mluv(v);
   return v;
 }
@@ -217,7 +219,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=51281893');
+  const { velikonoce } = await import('./kultura.js?v=242b47f5');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -510,7 +512,7 @@ export function otevriCeskoVCislech({ obce, ukaz, vrstva }) {
       return h('button', { type: 'button', class: 'cesko-cisla-karta', 'data-cil': id || akce[1], onclick: () => (akce[0] === 'vrstva' ? vrstva(akce[1]) : ukaz(akce[1], akce[2])) },
         ...obsah, h('span', { class: 'cesko-cisla-akce' }, akce[0] === 'vrstva' ? '🗺️ Ukázat na mapě' : '📍 Ukázat'));
     })),
-    h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => mluv(cteni) }, '🔊 Přečíst')),
+    h('div', { class: 'kviz-tlacitka' }, tlacitkoHlas(h, cteni, 'Přečíst Česko v číslech', { napis: '🔊 Přečíst' })),
     h('p', { class: 'poznamka' }, 'Obce a počty obyvatel podle Wikidat – čísla se rok od roku trochu mění.'));
 }
 

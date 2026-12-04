@@ -1,6 +1,8 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { $, h } from './dom.js?v=51281893';
+import { $, h } from './dom.js?v=242b47f5';
+import { sCtenimDialogu } from './dialog-cteni.js?v=242b47f5';
+import { tlacitkoHlas } from './hlas.js?v=242b47f5';
 
 // Slepé a obrysové mapy jsou přesně na A4 (na šířku nebo na výšku) – náhled se pak neořezává.
 const jeA4 = (m) => m.format?.startsWith('A4');
@@ -15,6 +17,9 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
   const vyber = $('#stahovani-oblast');
   const mrizka = $('#stahovani-mapy');
   const ukazat = $('#stahovani-ukazat');
+  sCtenimDialogu(vyber.closest('label'), 'Oblast');
+  sCtenimDialogu(ukazat, 'Ukázat oblast na glóbu', () => ukazat.textContent);
+  sCtenimDialogu($('#stahovani-vlastni'));
   let k;
   try {
     if (!vyber.options.length) mrizka.textContent = 'Načítám mapy…';
@@ -23,7 +28,7 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
     vyber.disabled = true;
     ukazat.hidden = true;
     mrizka.replaceChildren(h('div', {}, h('p', { role: 'status' }, 'Mapy se nepodařilo načíst.'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => otevriStahovani(api, slozka, soubor) }, 'Zkusit znovu')));
+      sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => otevriStahovani(api, slozka, soubor) }, 'Zkusit znovu'))));
     return;
   }
   const oblast = k.oblasti.find((o) => o.slozka === slozka) || k.oblasti[0];
@@ -34,14 +39,16 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
   const mb = (x) => `${api.cislo1.format(x)} MB`;
   const mapy = [...oblast.mapy].sort((a, b) => Number(jeA4(b)) - Number(jeA4(a)));
   mrizka.replaceChildren(...mapy.map((m) => h('article', { class: `mapa-karta druh-${m.druh}${jeA4(m) ? ' a4' : ''}` },
-    h('button', {
+    sCtenimDialogu(h('button', {
       type: 'button', class: 'mapa-nahled', 'aria-label': `Zvětšit náhled: ${m.nazev} – ${oblast.nazev}`,
       onclick: () => ukazNahled(m, oblast),
     }, h('img', { src: m.nahled, alt: '', loading: 'lazy', width: 480, height: 320 })),
-    h('div', { class: 'mapa-text' }, h('h3', {}, m.nazev), h('p', {}, m.popis), h('p', { class: 'meta' }, jeA4(m) ? m.format : `30 × 20 cm · ${m.dpi} DPI`)),
+    `Zvětšit náhled: ${m.nazev} – ${oblast.nazev}`, `Zvětšit náhled. ${m.nazev}. ${oblast.nazev}. ${m.popis}`),
+    h('div', { class: 'mapa-text' }, h('h3', {}, m.nazev),
+      h('p', {}, m.popis), h('p', { class: 'meta' }, jeA4(m) ? m.format : `30 × 20 cm · ${m.dpi} DPI`)),
     h('div', { class: 'mapa-tlacitka' },
-      m.pdf ? h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '', 'aria-label': `${m.nazev} – stáhnout PDF na A4` }, `PDF · ${mb(m.pdf_mb)}`) : null,
-      h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '', 'aria-label': `${m.nazev} – stáhnout PNG` }, `PNG · ${mb(m.png_mb)}`)))));
+      m.pdf ? sCtenimDialogu(h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '', 'aria-label': `${m.nazev} – stáhnout PDF na A4` }, `PDF · ${mb(m.pdf_mb)}`)) : null,
+      sCtenimDialogu(h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '', 'aria-label': `${m.nazev} – stáhnout PNG` }, `PNG · ${mb(m.png_mb)}`))))));
   ukazat.hidden = false;
   ukazat.onclick = () => {
     d.close();
@@ -65,11 +72,12 @@ function ukazNahled(m, oblast) {
     h('img', { src: m.nahled_velky, alt: `${m.nazev} – ${oblast.nazev}` }),
     h('figcaption', {},
       h('h3', { id: 'foto-nazev' }, `${m.nazev} – ${oblast.nazev}`),
+      tlacitkoHlas(h, `${m.nazev}. ${oblast.nazev}. ${m.popis}`, 'Přečíst popis mapy'),
       h('p', {}, m.popis),
       h('p', { class: 'autor' }, `Tiskový soubor ${m.px} px, ${m.dpi} DPI${jeA4(m) ? ` – přesně na ${m.format}, mapa až ke krajům papíru` : ''}. Náhled je zmenšený.`),
       h('p', { class: 'mapa-tlacitka' },
-        m.pdf ? h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '' }, 'Stáhnout PDF na A4') : null,
-        h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '' }, 'Stáhnout PNG')))));
+        m.pdf ? sCtenimDialogu(h('a', { class: 'tlacitko-stahnout', href: m.pdf, download: '' }, 'Stáhnout PDF na A4')) : null,
+        sCtenimDialogu(h('a', { class: `tlacitko-stahnout${m.pdf ? ' druhotne' : ''}`, href: m.png, download: '' }, 'Stáhnout PNG'))))));
   d.showModal();
 }
 

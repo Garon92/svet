@@ -21,7 +21,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 ## Ovládání glóbu a hledání
 
 - **Jednoduché ovládání:** nahoře je jen **hledání** (stát, město, řeka, hora, ale i vrstva nebo hra – 🎤 jde i hlasem)
-  a **🔈 Čti mi nahlas**, dole **dok se třemi domovy 🚀 Objevuj · 🎯 Hraj · 🛂 Moje**. Domov se otevře v jednom panelu
+  a **🗣️ Čti mi nahlas**, dole **dok se třemi domovy 🚀 Objevuj · 🎯 Hraj · 🛂 Moje**. Domov se otevře v jednom panelu
   (**List** – na počítači vlevo, na telefonu dole nad dokem), který má všude stejnou hlavičku **← · název · 🔊 · ✕**:
   karty skupin a v nich dlaždice (Objevuj: Vesmír, Minulost a čas, Svět a lidé, Příroda a počasí, Nástroje, Tisk
   a stažení; Hraj: Dnes, Kvízy, Hry, Spolu, Výpravy, Škola; Moje: Pas a sbírky, Můj deník, Můj plán, Nastavení a pomoc).
@@ -106,7 +106,8 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 
 ## Přístupnost, hlas a čtení
 
-- **🗣️ Předčítání** pro děti, které ještě nerady čtou: tlačítko **🔈 Čti mi nahlas** v horní liště zapne režim, ve kterém
+- **Tlampače v nabídce** jsou při první návštěvě vidět. Dítě si může poslechnout, co položka udělá, a pak ji vybrat. Tlačítkem **🔊 Schovat** v horní liště je schováš, tlačítkem **🔇 Ukázat** je vrátíš. Glóbus si volbu pamatuje.
+- **🗣️ Předčítání** pro děti, které ještě nerady čtou: tlačítko **🗣️ Čti mi nahlas** v horní liště zapne režim, ve kterém
   se samy přečtou otevřené karty (název, hlavní údaje a text z Wikipedie), otázky kvízu, lekcí, otázky dne a Souboje o mapu
   (🔁 vedle přepínače přečte znovu, co zaznělo naposledy; čas čte jako „15 hodin 30 minut“),
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
@@ -115,7 +116,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   nabídky (přečte celou stránku: dlaždice s popisem, u vrstev i co je zapnuté). Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení (předškolákům se čte pomaleji). Glóbus sám vybere
   **nejkvalitnější český hlas** zařízení („Vylepšený“ / „Prémiový“ hlas na iPadu, „Natural“ v Edge – v Nastavení označený ✨)
-  a když zařízení česky číst neumí, Nastavení ukáže **návod, kde hlas přidat** (iPad, Mac, Android, Windows).
+  a pro zařízení bez něj nabízí **vlastní český hlas** pro poslech po klepnutí. Nastavení ukáže také návod k přidání systémového hlasu pro automatické čtení.
   Zvuky efektů se při čtení ztiší. Po hledání hlasem glóbus řekne, co našel.
   **Cizí slova čte cizí hlas** (pozdrav „Guten Tag“ německý, anglický název „Germany“ anglický – když ho zařízení má)
   a **čísla a jednotky celými slovy** („643 801 km²“ jako „643 801 kilometrů čtverečních“, „68,6 mil.“ jako „68,6 milionu“).
@@ -136,8 +137,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 - **🎤 Hlasové povely** u hledání: „Ukaž Francii“, „Kde je Nil“, „Leť do vesmíru“, „Hvězdy“, „Kvíz“, „Domů“, „Přibliž“,
   „Oddal“, „Zavři“, „Překvap mě“, „Přečti“ – co není povel, se hledá. **Vesmír jde ovládat klávesnicí** (← → tělesa,
   + a − přiblížení, Enter přistání, Esc zpět na Zemi) a čtečka obrazovky hlásí vybrané těleso.
-  Čte český hlas zařízení (iPad, iPhone, Mac, Android) – bez něj se tlačítka neukážou.
-- **Předčítání česky** 🔊 – názvy v kartách i otázky kvízu přečte český hlas zařízení (iPad, Mac, Android…).
+- **Předčítání česky** 🔊 umožňuje poslechnout si názvy v kartách i otázky kvízu.
   🔊 je i u každé možnosti odpovědi (kvíz, Souboj, rychlé kvízy, škola, otázka dne, hra na dvou zařízeních) – pozdravy
   a anglická slova přečte hlas jejich jazyka, a když ho zařízení nemá, český hlas přečte přepis (Γεια σας → „jia sas“).
 - **Hlas a klávesnice:** povely „přečti to“ a „zpět“, při poslechu 🎤 nápověda povelů a limit ticha; po zavření okna

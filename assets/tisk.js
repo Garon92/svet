@@ -1,7 +1,8 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=51281893';
-import { $, h } from './dom.js?v=51281893';
+import { dataUrl } from './styl.js?v=242b47f5';
+import { $, h } from './dom.js?v=242b47f5';
+import { sCtenimDialogu } from './dialog-cteni.js?v=242b47f5';
 
 const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm
@@ -70,6 +71,7 @@ export class Tisk {
     this.stav = $('#tisk-stav');
     this.volby = { obsah: { sit: true, reky: true, jezera: true, mesta: true, kraje: true }, popisky: 'cisla', co: 'staty', nadpis: '', strana: 'sirka', barvy: 'barevne' };
     this.data = null;
+    for (const id of ['#tisk-hotove', '#tisk-pdf', '#tisk-png']) sCtenimDialogu($(id));
     $('#tisk-pdf').addEventListener('click', () => this.stahni('pdf'));
     $('#tisk-png').addEventListener('click', () => this.stahni('png'));
   }
@@ -119,7 +121,8 @@ export class Tisk {
   vykresliVolby() {
     const v = this.volby;
     const zmena = () => this.prekresli();
-    const skupina = (nadpis, ...deti) => h('fieldset', { class: 'tisk-skupina' }, h('legend', {}, nadpis), ...deti);
+    const skupina = (nadpis, ...deti) => h('fieldset', { class: 'tisk-skupina' }, h('legend', {}, nadpis),
+      ...deti.map((d) => sCtenimDialogu(d, d.matches('label') ? `${nadpis}. ${d.textContent.trim()}` : nadpis)));
     const radio = (jmeno, hodnoty, aktualni, nastav) => Object.entries(hodnoty).map(([k, popis]) => h('label', { class: 'tisk-volba' },
       h('input', { type: 'radio', name: jmeno, value: k, checked: aktualni === k, onchange: () => { nastav(k); zmena(); } }), ' ', popis));
     const co = Object.fromEntries(Object.entries(CO).filter(([k]) => this.vCesku || !k.startsWith('cz_')));
@@ -132,7 +135,7 @@ export class Tisk {
       skupina('Popisky', ...radio('tisk-popisky', POPISKY, v.popisky, (k) => { v.popisky = k; })),
       skupina('Co popsat nebo očíslovat', ...radio('tisk-co', co, v.co, (k) => { v.co = k; })),
       skupina('Nadpis (nepovinný)', h('input', {
-        type: 'text', class: 'tisk-nadpis', maxlength: 60, value: v.nadpis, placeholder: this.vCesku ? 'Třeba: Kraje Česka' : 'Třeba: Sousedé Česka',
+        type: 'text', class: 'tisk-nadpis', 'aria-label': 'Nadpis mapy', maxlength: 60, value: v.nadpis, placeholder: this.vCesku ? 'Třeba: Kraje Česka' : 'Třeba: Sousedé Česka',
         oninput: (e) => { v.nadpis = e.target.value; clearTimeout(this.cekani); this.cekani = setTimeout(zmena, 300); },
       })));
   }
