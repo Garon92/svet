@@ -3026,16 +3026,53 @@ const ticho = (k) => k.addInitScript(() => {
 
     krok('ovládání: ✕ v hledání, hledání v Objevuj, oblíbené, vypnutí vrstvy z dlaždice, jezera');
     {
-      // ✕ v hledacím poli: ukáže se s textem, smaže ho.
-      await page.fill('#hledat', 'fra');
-      const smazat = await page.evaluate(() => {
-        const tl = document.getElementById('hledat-smazat');
-        const pred = !tl.hidden;
-        tl.click();
-        return { pred, prazdne: document.getElementById('hledat').value === '', schovane: tl.hidden };
+      // Při dostupném mikrofonu a českém hlasu dřív ovladače zabraly skoro celé pole.
+      const rozmer = page.viewportSize();
+      const pred = await page.evaluate(() => {
+        const mikrofon = document.getElementById('hledat-hlasem');
+        const stav = { mikrofonSkryty: mikrofon.hidden, hlas: document.body.classList.contains('hlas-ok'),
+          opakovaniSkryte: document.getElementById('cteni-znovu').hidden, pismo: document.documentElement.style.getPropertyValue('--pismo') };
+        mikrofon.hidden = false;
+        document.body.classList.add('hlas-ok');
+        return stav;
       });
+      const pole = page.locator('#hledat'), smazat = page.locator('#hledat-smazat');
+      await pole.fill('');
+      for (const [width, height] of [[1280, 800], [320, 568], [568, 320]]) {
+        await page.setViewportSize({ width, height });
+        if (width === 568) await page.evaluate(() => {
+          document.documentElement.style.setProperty('--pismo', '1.6');
+          document.getElementById('cteni-znovu').hidden = false;
+        });
+        await pole.evaluate((el) => el.blur());
+        await page.locator('#vysledky').waitFor({ state: 'hidden' });
+        const prazdne = await pole.boundingBox();
+        ocekavej(prazdne?.width >= 44, `do prázdného hledání při ${width}×${height} lze klepnout (${JSON.stringify(prazdne)})`);
+        await pole.click();
+        ocekavej(await pole.evaluate((el) => el === document.activeElement), 'první klepnutí do prázdného hledání umístí kurzor');
+        for (const dotaz of ['iss', 'Portugalsko']) {
+          await pole.pressSequentially(dotaz);
+          const stav = await pole.evaluate((el) => {
+            const styl = getComputedStyle(el), text = document.createElement('canvas').getContext('2d');
+            text.font = styl.font;
+            return { sirka: el.clientWidth - parseFloat(styl.paddingLeft) - parseFloat(styl.paddingRight),
+              y: el.getBoundingClientRect().top, text: text.measureText(el.value).width, posun: el.scrollLeft, hodnota: el.value, kurzor: el.selectionStart };
+          });
+          ocekavej(stav.hodnota === dotaz && stav.kurzor === dotaz.length && stav.posun === 0 && stav.sirka >= stav.text + 1 && Math.abs(stav.y - prazdne.y) < 1,
+            `celý dotaz „${dotaz}“ a kurzor při šířce ${width} px (${JSON.stringify(stav)})`);
+          await page.locator('#hledat-hlasem').click({ trial: true, timeout: 3000 });
+          await smazat.click();
+          ocekavej(await pole.inputValue() === '' && await smazat.isHidden(), '✕ smaže dotaz a skryje se');
+        }
+      }
+      await page.setViewportSize(rozmer);
+      await page.evaluate(({ mikrofonSkryty, hlas, opakovaniSkryte, pismo }) => {
+        document.getElementById('hledat-hlasem').hidden = mikrofonSkryty;
+        document.getElementById('cteni-znovu').hidden = opakovaniSkryte;
+        document.documentElement.style.setProperty('--pismo', pismo);
+        document.body.classList.toggle('hlas-ok', hlas);
+      }, pred);
       await page.evaluate(() => document.getElementById('hledat').blur());
-      ocekavej(smazat.pred && smazat.prazdne && smazat.schovane, `✕ v hledání (${JSON.stringify(smazat)})`);
       // Starší uložená historie se ve vyhledávací nabídce neobjeví.
       const hledanoPred = await page.evaluate(() => {
         const v = localStorage.getItem('globus-hledano');

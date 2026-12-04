@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=9703fc8c';
-import { dataUrl } from './styl.js?v=9703fc8c';
+import { tlacitkoHlas } from './hlas.js?v=b5bf8b11';
+import { dataUrl } from './styl.js?v=b5bf8b11';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -303,7 +303,8 @@ export class Hledani {
       input.addEventListener('input', ukaz);
       input.addEventListener('focus', ukaz);
       input.addEventListener('blur', () => setTimeout(ukaz, 160));
-      smazat.addEventListener('pointerdown', (e) => e.preventDefault()); // pole neztratí fokus (nabídka se nezavře)
+      // Myš ponechá fokus v poli. Safari potřebuje výchozí dotyk, aby doručilo kliknutí.
+      smazat.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); });
       smazat.addEventListener('click', () => {
         input.value = '';
         input.focus();
@@ -540,7 +541,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=9703fc8c').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=b5bf8b11').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));

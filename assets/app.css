@@ -69,14 +69,20 @@ a { color: var(--akcent); }
 .logo h1 { margin: 0; font-size: calc(19px * var(--pismo)); letter-spacing: 0.01em; line-height: 1.1; }
 .logo p { margin: 0; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
 
-.hledani { position: relative; }
-.hledani-ikona { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-tlumeny); width: 18px; height: 18px; pointer-events: none; }
+.hledani {
+  display: flex; align-items: center; gap: 4px; padding: 0 3px;
+  border: 1px solid var(--cara); border-radius: 10px; background: rgba(0, 0, 0, 0.28);
+}
+.hledani-lupa { display: grid; place-items: center; align-self: stretch; flex: none; width: 26px; cursor: text; }
+.hledani-lupa svg { width: 18px; height: 18px; color: var(--text-tlumeny); }
 #hledat {
-  width: 100%; height: 42px; padding: 0 12px 0 38px; border-radius: 10px;
-  border: 1px solid var(--cara); background: rgba(0, 0, 0, 0.28); font-size: calc(15px * var(--pismo));
+  flex: 1; min-width: 0; height: 40px; padding: 0 2px; border: 0;
+  background: transparent; font-size: calc(15px * var(--pismo));
 }
 #hledat::placeholder { color: #7d8ea3; }
-#hledat:focus { outline: none; border-color: var(--akcent); background: rgba(0, 0, 0, 0.4); }
+#hledat:focus { outline: none; box-shadow: none; }
+.hledani:focus-within { border-color: var(--akcent); background: rgba(0, 0, 0, 0.4); }
+.hledani:has(#hledat:focus-visible) { outline: 2px solid var(--akcent); outline-offset: 1px; }
 .vysledky {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none;
   background: var(--panel-plny); border: 1px solid var(--cara); border-radius: 12px; box-shadow: var(--stin); z-index: 10;
@@ -1300,20 +1306,15 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .zaloha h3 { margin: 0 0 4px; font-size: calc(15px * var(--pismo)); }
 #offline-info { margin-top: 6px; }
 /* 9) Hledání hlasem: mikrofon v poli hledání (při kvízu se schová s polem). */
-.hledat-hlasem { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px;
-  background: transparent; font-size: calc(16px * var(--pismo)); line-height: 1; }
+.hledat-hlasem, .hledat-smazat { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: transparent; line-height: 1; }
+.hledat-hlasem { font-size: calc(16px * var(--pismo)); }
 .hledat-hlasem:hover { background: rgba(255, 255, 255, 0.08); }
 .hledat-hlasem.posloucha { background: rgba(255, 91, 91, 0.25); animation: posloucha 1.2s ease-in-out infinite; }
 @keyframes posloucha { 50% { box-shadow: 0 0 0 6px rgba(255, 91, 91, 0.25); } }
-.hledani:has(.hledat-hlasem:not([hidden])) #hledat { padding-right: 44px; }
-.hledat-smazat { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 8px;
-  background: transparent; color: var(--text-tlumeny); font-size: calc(15px * var(--pismo)); line-height: 1; }
+.hledat-smazat { color: var(--text-tlumeny); font-size: calc(15px * var(--pismo)); }
 .hledat-smazat:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
-.hledani:has(.hledat-hlasem:not([hidden])) .hledat-smazat { right: 41px; }
-.hledani:has(.hledat-smazat:not([hidden])) #hledat { padding-right: 44px; }
-.hledani:has(.hledat-smazat:not([hidden])):has(.hledat-hlasem:not([hidden])) #hledat { padding-right: 80px; }
 #hledat:disabled ~ .hledat-hlasem { display: none; }
-@media (pointer: coarse) { .hledat-hlasem { width: 40px; height: 40px; right: 2px; } }
+@media (pointer: coarse) { .hledat-hlasem, .hledat-smazat { width: 40px; height: 40px; } }
 /* 10) Na počítači čísla 1–4 u odpovědí (dají se zmáčknout na klávesnici). */
 .kviz-moznosti { counter-reset: volba; }
 .kviz-moznosti .kviz-moznost { counter-increment: volba; }
@@ -2933,16 +2934,42 @@ button.dva-qr { display: block; border: 0; cursor: zoom-in; }
 body.predskolak .vyprava-volba { min-height: 200px; padding: 18px; font-size: 1.25em; }
 body.predskolak .vyprava-volba-foto img { height: 140px; }
 /* ---------------------------------------------------------------- hlavní ovládání (dávka 549): hlavička, dok, List */
-/* Hlavička: logo, hledání a 🔈 v jednom řádku – nic dalšího. Na počítači stejně široká jako List pod ní. */
+/* Hlavička se přizpůsobí dostupným ovladačům řeči. */
 .hlavicka { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; width: min(400px, calc(100vw - 2 * var(--okraj))); }
 .hlavicka .logo { flex: none; gap: 8px; }
 .hlavicka .logo-ikona { width: 30px; height: 30px; }
 .hlavicka .logo h1 { font-size: calc(18px * var(--pismo)); }
 .hlavicka .logo p { display: none; }
 .hlavicka .hledani { flex: 1; min-width: 0; }
-.hlavicka #hledat { text-overflow: ellipsis; }
+.hlavicka #hledat:not(:focus) { text-overflow: ellipsis; }
 .hlavicka .cteni-tlacitko { flex: none; }
-/* Výsledky hledání přes celou šířku hlavičky (= šířka Listu), ne jen pod úzkým polem. Jedno ✕ na smazání stačí (vlastní). */
+@media (min-width: 900px) {
+  .hlavicka:has(#hledat:enabled) { width: max-content; min-width: 400px; max-width: calc(100vw - 2 * var(--okraj)); }
+  .hlavicka .hledani { flex: 1 1 auto; width: calc(112px + 11em * var(--pismo)); }
+}
+/* Rozepsaný dotaz zůstane pod prstem na prvním řádku.
+   Po odchodu z hledání se mapa a její panely zase vejdou pod krátkou hlavičku. */
+@media (max-width: 699px), (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .hlavicka:has(#hledat:enabled) { flex-wrap: wrap; gap: 4px; }
+  .hlavicka:has(.hledani:focus-within, #vysledky:not([hidden])) .hledani {
+    order: -1; flex: 1 0 100%;
+  }
+}
+@media (max-width: 410px), (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .hlavicka:has(#hledat:enabled) { padding-inline: 4px; column-gap: 3px; }
+  .hlavicka:has(#hledat:enabled) .logo { display: none; }
+  .hlavicka .hledani { gap: 2px; padding-inline: 1px; }
+  .hledani:not(:focus-within):has(#hledat:not(:placeholder-shown)) .hledani-lupa { display: none; }
+  .hlavicka:has(#hledat:enabled) .tlampace-prepinac { width: 42px; justify-content: center; }
+  .hlavicka:has(#hledat:enabled) .tlampace-prepinac span:last-child { display: none; }
+}
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .hlavicka:has(.hledani:focus-within, #vysledky:not([hidden])) {
+    min-width: min(360px, calc(100vw - 2 * var(--okraj) - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    z-index: 9;
+  }
+}
+/* Výsledky přes celou šířku hlavičky. Jedno ✕ na smazání stačí (vlastní). */
 .hlavicka > .vysledky { left: 6px; right: 6px; }
 /* Otevřené výsledky hledání jsou nad Listem (hlavička je jinak pod ním – List začíná až pod hlavičkou). */
 .hlavicka:has(> .vysledky:not([hidden])) { z-index: 9; }
