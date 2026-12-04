@@ -1383,6 +1383,7 @@ body.rezim-z-aktivity #dejiny-panel, body.rezim-z-aktivity #planety-panel, body.
 }
 .legenda-mapy[hidden] { display: none; }
 .legenda-mapy.sbalena { width: auto; padding: 4px 6px; }
+.legenda-podklad { align-self: flex-start; min-height: 36px; }
 .legenda-mapy-lista { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 6px; }
 .legenda-mapy-obsah { display: grid; gap: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .legenda-mapy-sbalit { justify-self: start; border: 0; background: none; color: var(--text-tlumeny); font: inherit; font-size: calc(12px * var(--pismo)); cursor: pointer; padding: 4px 6px; border-radius: 6px; min-height: 32px; }

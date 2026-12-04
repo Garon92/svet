@@ -1,8 +1,8 @@
 // Adventní kalendář na glóbu (E070): 24 okének – každý prosincový den jedno otevře vánoční zvyk jedné země
 // a tlačítkem glóbus přiletí. Okénko jde otevřít až v jeho den (po Vánocích do Tří králů všechna).
-import { h } from './dom.js?v=21d184ad';
-import { tlacitkoCti } from './hlas.js?v=21d184ad';
-import { oslava, zvuk } from './efekty.js?v=21d184ad';
+import { h } from './dom.js?v=51281893';
+import { tlacitkoCti } from './hlas.js?v=51281893';
+import { oslava, zvuk } from './efekty.js?v=51281893';
 
 // [den, id státu, místo, ikona, zvyk]
 export const ADVENT = [

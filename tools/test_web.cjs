@@ -9458,6 +9458,8 @@ const ticho = (k) => k.addInitScript(() => {
       });
       ocekavej(cisla.jazyku === 12 && !cisla.spatne.length && cisla.karet === 10 && /^1一čti: iči$/.test(cisla.japonsky) && !cisla.bezVlajky.length, `počítání do deseti (${JSON.stringify(cisla)})`);
       // Každý noční pohled umí vrátit předchozí podklad. Při dalším nočním pohledu nabídne výběr podkladu.
+      const nocniDlazdice = '**/VIIRS_Black_Marble/**';
+      await page.route(nocniDlazdice, (r) => r.fulfill({ path: path.join(ROOT, 'assets', 'ikona-192.png'), contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' } }));
       const puvodniPodklad = await page.locator('input[name="podklad"]:checked').inputValue();
       await page.evaluate(() => document.querySelector('input[name="podklad"][value="politicka"]').click());
       for (const [klic, misto] of [['ceskoVNoci', 'Praha'], ['svetVNoci', 'nejvíc lidí']]) {
@@ -9472,6 +9474,16 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(await page.locator('#list').getAttribute('data-stranka') === 'vrstvy:vzhled', 'Volba podkladu z již noční mapy');
       await page.locator(`#list label:has(input[name="podklad"][value="${puvodniPodklad}"])`).click();
       await page.locator('#list-zavrit').click();
+      // Výpadek dlaždic vrátí dostupnou politickou mapu a aspoň po návratu z nočního pohledu nechá volbu po ruce.
+      await page.evaluate(() => {
+        window.globus.akce.ceskoVNoci();
+        for (let i = 0; i < 8; i++) window.globus.map.fire('error', { sourceId: 'podklad-noc', error: new Error('Dlaždice není dostupná') });
+      });
+      ocekavej(await page.locator('input[name="podklad"]:checked').inputValue() === 'politicka', 'Nedostupný noční snímek nahradí politická mapa');
+      await page.getByRole('button', { name: 'Vybrat podklad' }).click();
+      await page.locator(`#list label:has(input[name="podklad"][value="${puvodniPodklad}"])`).click();
+      await page.locator('#list-zavrit').click();
+      await page.unroute(nocniDlazdice);
       // Hledání najde místo z tematické vrstvy (H093): „Son Doong“ → zapne Jeskyně světa a otevře kartu.
       await page.fill('#hledat', 'Son Doong');
       await cekejNaVysledky(page, 'Son Doong');
