@@ -1,7 +1,7 @@
 // Kalkulačka letu přes časová pásma: „Když odletíme z Prahy v 10:00, kolik bude hodin v Tokiu, až přistaneme?“
 // Doba letu se odhadne podle vzdálenosti (850 km/h + půl hodiny na vzlet a přistání).
-import { h } from './dom.js?v=5ebfca0b';
-import { ctiSam } from './hlas.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { ctiSam } from './hlas.js?v=ade2004f';
 
 export const MESTA_CASU = [
   ['Praha', 50.08, 14.42, 'Europe/Prague'], ['Londýn', 51.51, -0.13, 'Europe/London'], ['Lisabon', 38.72, -9.14, 'Europe/Lisbon'],
@@ -68,7 +68,7 @@ export function otevriLetovyCas() {
   for (const el of [odkud, kam, cas]) el.addEventListener('change', spocitej);
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'letovy-cas-nadpis' }, '🕐 Let přes časová pásma'), h('p', {}, 'Kolik bude hodin, až přistaneme?')),
+      h('h2', { id: 'letovy-cas-nadpis' }, '🕐 Let přes časová pásma'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' },
       h('div', { class: 'letovy-formular' }, h('label', {}, 'Odkud ', odkud), h('label', {}, 'Kam ', kam), h('label', {}, 'Odlet v ', cas)),

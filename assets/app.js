@@ -1,39 +1,39 @@
 // Glóbus – atlas světa česky. Hlavní skript stránky.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PASTEL, PASTEL_BARVOSLEPE, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=5ebfca0b';
-import { Fotky, popisFotky } from './fotky.js?v=5ebfca0b';
-import { ALIASY, Hledani } from './hledani.js?v=5ebfca0b';
-import { doOdkazu, htmlDiplomuTurnaje, Kviz, tabulkaTurnaje, TEMATA as KVIZ_TEMATA } from './kviz.js?v=5ebfca0b';
-import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=5ebfca0b';
-import { akceSCtenim, castiPrvku, ctiKratce, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, nastavViditelnostTlampacu, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, umiCesky, umiJazyk, zopakuj, ztlum } from './hlas.js?v=5ebfca0b';
-import { pozdravStatu } from './pozdravy.js?v=5ebfca0b';
-import { Vypravy, VYPRAVY } from './vypravy.js?v=5ebfca0b';
-import { Pas } from './pas.js?v=5ebfca0b';
-import { OtazkaDne } from './denni.js?v=5ebfca0b';
-import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=5ebfca0b';
-import { PLANETY, Planety } from './planety.js?v=5ebfca0b';
-import { titulek } from './titulky.js?v=5ebfca0b';
-import { pouzijRezimy, velkaPismena } from './rezimy.js?v=5ebfca0b';
-import { aktivita, aktivniProfil, bezOdkazu, dnesKlic, hlidejPrestavku, profily, projektor, skryto, skrytaAkce, skrytaVrstva, zamcenaNastaveni, zapisAktivitu, zapisNovyStat, zapisObjevDne } from './rodice-zaklad.js?v=5ebfca0b';
-import { SVETADILY_BARVOSLEPE, cteciRezim, faktorPisma, gestaNaMape, hlidejPripojeni, nastaveni as pristupnost, pouzij as pouzijPristupnost, sipkyNaMape, slabikujPrvek, tahemZavrit, zkratky, zvetsiObrazek } from './pristupnost.js?v=5ebfca0b';
-import { vek } from './vek.js?v=5ebfca0b';
-import { BYLI_JSME, Denik, POPIS_DRUHU, qrKod, rozbal, zabal } from './denik.js?v=5ebfca0b';
-import { LEKCE, Skola } from './skola.js?v=5ebfca0b';
-import { ERY_PRAVEK, Pravek } from './pravek.js?v=5ebfca0b';
-import { Radia, pocetRadii } from './radia.js?v=5ebfca0b';
-import { vychodZapad, vyska } from './vyska.js?v=5ebfca0b';
-import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=5ebfca0b';
-import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, srovnaniPlochy, textPlochy, vzdalenost } from './mereni.js?v=5ebfca0b';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, VZHLED, zapisPosledni } from './objevuj.js?v=5ebfca0b';
-import { vytvorOvladani } from './ovladani.js?v=5ebfca0b';
-import { nastavUsporu, slabeZarizeni, usporny, uspornyNastaven, zvuk } from './efekty.js?v=5ebfca0b';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=5ebfca0b';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=5ebfca0b';
-import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=5ebfca0b';
-import { $, h, nastavSbaleni, tlacitkoSbalit, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=5ebfca0b';
-import { nastavOffline } from './offline.js?v=5ebfca0b';
-import { Prstence } from './prstence.js?v=5ebfca0b';
-import { KAMERY, SLUZBA } from './sluzba.js?v=5ebfca0b';
+import { BIOMY_PRUHLEDNOST, vytvorStyl, obloha, PASTEL, PASTEL_BARVOSLEPE, PODKLADY, PODROBNA_VRSTVY, POLITICKA_DETAIL, SATELIT_DETAIL, STATY_PASMA, SVETADILY_BARVY, TEMA, VLAJKY_V_NAZVECH, dataUrl, VERZE_DAT, souradniceText } from './styl.js?v=ade2004f';
+import { Fotky, popisFotky } from './fotky.js?v=ade2004f';
+import { ALIASY, Hledani } from './hledani.js?v=ade2004f';
+import { doOdkazu, htmlDiplomuTurnaje, Kviz, tabulkaTurnaje, TEMATA as KVIZ_TEMATA } from './kviz.js?v=ade2004f';
+import { ZivaZeme, slunce, rocniObdobi } from './zive.js?v=ade2004f';
+import { akceSCtenim, castiPrvku, ctiKratce, ctiNahlas, ctiSam, mluv, mluvJazykem, nastavCteni, nastavViditelnostTlampacu, registrujCizi, rozdelNaVety, textPrvku, tlacitkoCti, tlacitkoHlas, tlacitkoNazvu, umiCesky, umiJazyk, zopakuj, ztlum } from './hlas.js?v=ade2004f';
+import { pozdravStatu } from './pozdravy.js?v=ade2004f';
+import { Vypravy, VYPRAVY } from './vypravy.js?v=ade2004f';
+import { Pas } from './pas.js?v=ade2004f';
+import { OtazkaDne } from './denni.js?v=ade2004f';
+import { Dejiny, ERY, faktaDejin, rokText } from './dejiny.js?v=ade2004f';
+import { PLANETY, Planety } from './planety.js?v=ade2004f';
+import { titulek } from './titulky.js?v=ade2004f';
+import { pouzijRezimy, velkaPismena } from './rezimy.js?v=ade2004f';
+import { aktivita, aktivniProfil, bezOdkazu, dnesKlic, hlidejPrestavku, profily, projektor, skryto, skrytaAkce, skrytaVrstva, zamcenaNastaveni, zapisAktivitu, zapisNovyStat, zapisObjevDne } from './rodice-zaklad.js?v=ade2004f';
+import { SVETADILY_BARVOSLEPE, cteciRezim, faktorPisma, gestaNaMape, hlidejPripojeni, nastaveni as pristupnost, pouzij as pouzijPristupnost, sipkyNaMape, slabikujPrvek, tahemZavrit, zkratky, zvetsiObrazek } from './pristupnost.js?v=ade2004f';
+import { vek } from './vek.js?v=ade2004f';
+import { BYLI_JSME, Denik, POPIS_DRUHU, qrKod, rozbal, zabal } from './denik.js?v=ade2004f';
+import { LEKCE, Skola } from './skola.js?v=ade2004f';
+import { ERY_PRAVEK, Pravek } from './pravek.js?v=ade2004f';
+import { Radia, pocetRadii } from './radia.js?v=ade2004f';
+import { vychodZapad, vyska } from './vyska.js?v=ade2004f';
+import { IKONY_POCASI, diagramPodnebi, nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, shrnutiPodnebi, typPodnebi } from './pocasi.js?v=ade2004f';
+import { Pravitko, Porovnani, Skladacka, dobaCesty, oblouk, srovnaniPlochy, textPlochy, vzdalenost } from './mereni.js?v=ade2004f';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, STARE_POLOZKY, VZHLED, zaznamenejZacatek } from './objevuj.js?v=ade2004f';
+import { vytvorOvladani } from './ovladani.js?v=ade2004f';
+import { nastavUsporu, slabeZarizeni, usporny, uspornyNastaven, zvuk } from './efekty.js?v=ade2004f';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=ade2004f';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=ade2004f';
+import { datumText, dnesniSvatky, jmenoSvatku, kalendarSvatku, kdyText, svatekStatu, svatkyBlok, svatkyOd } from './kultura.js?v=ade2004f';
+import { $, h, nastavSbaleni, tlacitkoSbalit, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=ade2004f';
+import { nastavOffline } from './offline.js?v=ade2004f';
+import { Prstence } from './prstence.js?v=ade2004f';
+import { KAMERY, SLUZBA } from './sluzba.js?v=ade2004f';
 
 // Zoom, při kterém glóbus zabere asi tři čtvrtiny menšího rozměru okna.
 const zoomCeleZeme = () => Math.max(0.2, Math.min(2.1, Math.log2((Math.min(innerWidth, innerHeight) * 0.37) / 81.5)));
@@ -305,7 +305,7 @@ const TEMATA_MAPY = {
   },
   pisma: {
     nazev: 'Písma světa', popis: 'Jakým písmem se ve státě píše – většina světa latinkou jako my, ale i azbukou, arabským písmem nebo čínskými znaky.',
-    nacti: () => import('./jmena-statu.js?v=5ebfca0b').then((m) => m.pismoStatu),
+    nacti: () => import('./jmena-statu.js?v=ade2004f').then((m) => m.pismoStatu),
     kategorie: (s, id, pismoStatu) => (s.stat ? pismoStatu(id)?.[3] || 'latinka' : null),
     barvy: {
       latinka: '#e2dccf', azbuka: '#9b5de5', 'arabské písmo': '#2a9d8f', 'čínské znaky': '#d62828', 'japonské písmo': '#ff6b6b',
@@ -429,7 +429,7 @@ const TEMATA_MAPY = {
   sport: {
     nazev: 'Ve kterém sportu jsou slavní',
     popis: 'Kanada a Česko v hokeji, Brazílie ve fotbale, Indie v kriketu, Keňa v běhu… Barevně jsou státy, u kterých glóbus sport zná – víc najdeš v kartě státu v řádku „Ve sportu“.',
-    nacti: () => import('./jmena-statu.js?v=5ebfca0b').then((m) => m.SPORT_STATU),
+    nacti: () => import('./jmena-statu.js?v=ade2004f').then((m) => m.SPORT_STATU),
     kategorie: (s, id, sporty) => {
       const x = s.stat && sporty?.[id]?.[0];
       if (!x) return null;
@@ -1084,7 +1084,7 @@ function nastavDataZdroje(zdroj, d) {
 function nactiVrstvu(klic) {
   // Slavné výbuchy a zemětřesení: data jsou v assets/historie.js.
   if (klic === 'udalosti') {
-    nactene[klic] ||= import('./historie.js?v=5ebfca0b').then((m) => {
+    nactene[klic] ||= import('./historie.js?v=ade2004f').then((m) => {
       const fc = m.geojsonUdalosti();
       pridejIkonyEmoji(fc, 'udalost-', 'uid', 'ikona', '#e8743b');
       nastavDataZdroje('udalosti', fc);
@@ -1224,7 +1224,7 @@ async function ukazProstredi(co, k) {
   // Filtr pod přepínačem vrstvy se dostaví po načtení dat rostlin – pak se v něm vybere prostředí.
   let vyber = null;
   for (let i = 0; i < 40 && !(vyber = document.querySelector(`#filtr-rostliny select option[value="${k}"]`)?.parentElement); i += 1) await new Promise((r) => setTimeout(r, 50));
-  const { SADY2 } = await import('./sady2.js?v=5ebfca0b');
+  const { SADY2 } = await import('./sady2.js?v=ade2004f');
   const ix = SADY2.rostliny.body.map((b, i) => (SADY2.rostliny.prostredi?.[b[0]] === k ? i : -1)).filter((i) => i >= 0);
   if (vyber) {
     vyber.value = k;
@@ -1886,7 +1886,7 @@ function vykresliPanelVrstev() {
     box.append(h('label', { class: 'podklad' },
       h('input', { type: 'radio', name: 'podklad', value: id, checked: id === stav.podklad, onchange: () => nastavPodklad(id) }),
       h('span', { class: `podklad-nahled podklad-${id}`, style: nahledy[id] ? `background-image:url("${nahledy[id]}")` : null }),
-      h('span', { class: 'podklad-text' }, h('strong', {}, p.nazev), h('small', {}, p.popis))));
+      h('span', { class: 'podklad-text' }, h('strong', {}, p.nazev))));
   }
   const sk = $('#skupiny');
   const ikonaVrstvy = (v) => h('span', { class: 'vrstva-ikona', 'aria-hidden': 'true' }, IKONY_VRSTEV[v.id] || '•');
@@ -2227,16 +2227,14 @@ function vykresliKartu(obsah) {
     h('div', { class: 'info-ovladani' },
       historieKaret.length ? h('button', { class: 'karta-zpet', type: 'button', 'aria-label': 'Zpět na předchozí kartu', onclick: kartaZpet }, '← Zpět')
         : puvodKarty ? h('button', { class: 'karta-zpet', type: 'button', 'aria-label': `Zpět: ${puvodKarty.nazev}`, title: `Zpět: ${puvodKarty.nazev}`, onclick: kartaDoListu }, '← Zpět') : null,
-      h('button', { class: 'karta-cteni', type: 'button', 'aria-label': 'Čtecí režim – velké písmo', title: 'Čtecí režim', onclick: () => cteciRezim(info) }, '📖'),
+      h('button', { class: 'karta-cteni', type: 'button', 'aria-label': 'Čtecí režim', title: 'Čtecí režim', onclick: () => cteciRezim(info) }, '📖'),
       h('button', { class: 'karta-sbalit', type: 'button', 'aria-expanded': 'true', onclick: () => sbalKartu(!info.classList.contains('sbaleny')) }),
       h('button', { class: 'zavrit', type: 'button', 'aria-label': 'Zavřít', onclick: zavriInfo }, '×')),
     // Zápisy z cest se při návratu z detailu sestaví znovu – místo mohlo mezitím změnit poznámku nebo zmizet.
     ...obsah.map((prvek) => typeof prvek === 'function' ? prvek() : prvek)].filter(Boolean));
   sbalKartu(false);
   for (const akce of info.querySelectorAll('.info-ovladani > button')) {
-    const popis = () => akce.getAttribute('aria-label');
-    const hlas = tlacitkoHlas(h, popis, `Přečíst: ${popis()}`);
-    akce.after(hlas);
+    akce.after(tlacitkoNazvu(akce));
   }
   info.scrollTop = 0;
   obnovHodiny();
@@ -2248,7 +2246,7 @@ function sbalKartu(sbalit) {
   const b = info.querySelector('.karta-sbalit');
   if (!b) return;
   b.textContent = sbalit ? '▲' : '▼';
-  const popis = sbalit ? 'Ukázat celou kartu' : 'Schovat kartu a dívat se na mapu';
+  const popis = sbalit ? 'Rozbalit kartu' : 'Sbalit kartu';
   b.setAttribute('aria-label', popis);
   b.title = popis;
   b.setAttribute('aria-expanded', String(!sbalit));
@@ -2369,7 +2367,7 @@ function nabidniZopakovani({ id, cas }) {
   }, 600);
 }
 function zopakujStat(id) {
-  return import('./kvizy3.js?v=5ebfca0b').then((m) => m.hrajSadu(`🧠 Zopakuj si: ${stav.info[id]?.name}`, m.otazkyOStatu(stav.info, id), {
+  return import('./kvizy3.js?v=ade2004f').then((m) => m.hrajSadu(`🧠 Zopakuj si: ${stav.info[id]?.name}`, m.otazkyOStatu(stav.info, id), {
     onOdpoved: (ok) => { zapisAktivitu('otazky'); if (ok) zapisAktivitu('spravne'); },
   }));
 }
@@ -2542,7 +2540,7 @@ function letNaPriklad([lng, lat, zoom]) { naDnesniZemi(); zastavOtaceni(); map?.
 // Slova z textu (C079, C080): pojmy ze slovníčku, které se v článku objevily – klepnutím se vysvětlí.
 function pojmyBlok(text) {
   const el = h('div', { class: 'pojmy-misto' });
-  import('./slovnicek.js?v=5ebfca0b').then((m) => {
+  import('./slovnicek.js?v=ade2004f').then((m) => {
     const r = m.radekPojmu(text, { letNa: letNaPriklad, otevri: (nazev) => m.otevriSlovnicek({ letNa: letNaPriklad }, nazev) });
     if (r) el.replaceChildren(r);
   }).catch(() => {});
@@ -2589,7 +2587,7 @@ function wikiStatu(id, s) {
   const blok = wikiBlok(s.wiki, { obrazek: false });
   if (!document.body.classList.contains('predskolak')) return blok;
   const box = h('div', { class: 'wiki' });
-  import('./jmena-statu.js?v=5ebfca0b').then(({ PRO_MALE }) => {
+  import('./jmena-statu.js?v=ade2004f').then(({ PRO_MALE }) => {
     if (!PRO_MALE[id]) { box.replaceWith(blok); return; }
     const odstavec = h('p', { class: 'pro-male' }, PRO_MALE[id]);
     box.replaceChildren(odstavec, h('div', { class: 'wiki-ovladani' }, tlacitkoCti(odstavec, 'Přečíst', { napis: '🔊 Přečíst' })));
@@ -2686,70 +2684,70 @@ const tlacitkoPriblizit = (fn, text = 'Přiblížit na mapě') => h('button', { 
 // Moje objevené státy: zeleně všechny státy s razítkem v pasu.
 // ---------------------------------------------------------------- vrstvy z modulů (vítr, radar, letadla, stěhování zvířat)
 const NACITANI_MODULU = {
-  vitr: () => import('./vitr.js?v=5ebfca0b'),
-  snih: () => import('./snih.js?v=5ebfca0b'),
-  radar: () => import('./radar.js?v=5ebfca0b'),
-  letadla: () => import('./letadla.js?v=5ebfca0b'),
-  kamery: () => import('./kamery.js?v=5ebfca0b'),
-  trasy: () => import('./trasy.js?v=5ebfca0b'),
-  povesti: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  vynalezy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  ohrozena: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  nastroje: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  vylety: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  sopky: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  stavby: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  mosty: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  parky: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  koruna: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  pouste: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  jezera: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  meteority: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  kosmodromy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  observatore: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  jeskyne: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  kanony: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  ledovce: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  velkeOstrovy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  moreOceany: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  prehradyCesko: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  zvirataCesko: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  slavneStavby: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  muzeaDeti: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  panovnici: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  zemedelstvi: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  dobroty: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  lazne: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  technika: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  vyroba: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  stromy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  velkamesta: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  snidane: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  rostliny: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  rostlinyCesko: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  divyPrirody: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  gejziry: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  solnaJezera: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  majaky: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  orloje: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  trojmezi: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  sporty: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  hracky: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  starovek: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  nejstarsiMesta: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  mestaNaVode: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  lode: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  rekordniZvirata: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  barevnaMista: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  pravekLide: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  ostrovyZvirat: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  knihy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  lesy: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  rozhledny: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  letiste: () => import('./body-vrstvy.js?v=5ebfca0b'),
-  proudy: () => import('./proudy.js?v=5ebfca0b'),
-  mestaKruhy: () => import('./mesta-kruhy.js?v=5ebfca0b'),
-  jazykoveRodiny: () => import('./jazykove-rodiny.js?v=5ebfca0b'),
+  vitr: () => import('./vitr.js?v=ade2004f'),
+  snih: () => import('./snih.js?v=ade2004f'),
+  radar: () => import('./radar.js?v=ade2004f'),
+  letadla: () => import('./letadla.js?v=ade2004f'),
+  kamery: () => import('./kamery.js?v=ade2004f'),
+  trasy: () => import('./trasy.js?v=ade2004f'),
+  povesti: () => import('./body-vrstvy.js?v=ade2004f'),
+  vynalezy: () => import('./body-vrstvy.js?v=ade2004f'),
+  ohrozena: () => import('./body-vrstvy.js?v=ade2004f'),
+  nastroje: () => import('./body-vrstvy.js?v=ade2004f'),
+  vylety: () => import('./body-vrstvy.js?v=ade2004f'),
+  sopky: () => import('./body-vrstvy.js?v=ade2004f'),
+  stavby: () => import('./body-vrstvy.js?v=ade2004f'),
+  mosty: () => import('./body-vrstvy.js?v=ade2004f'),
+  parky: () => import('./body-vrstvy.js?v=ade2004f'),
+  koruna: () => import('./body-vrstvy.js?v=ade2004f'),
+  pouste: () => import('./body-vrstvy.js?v=ade2004f'),
+  jezera: () => import('./body-vrstvy.js?v=ade2004f'),
+  meteority: () => import('./body-vrstvy.js?v=ade2004f'),
+  kosmodromy: () => import('./body-vrstvy.js?v=ade2004f'),
+  observatore: () => import('./body-vrstvy.js?v=ade2004f'),
+  jeskyne: () => import('./body-vrstvy.js?v=ade2004f'),
+  kanony: () => import('./body-vrstvy.js?v=ade2004f'),
+  ledovce: () => import('./body-vrstvy.js?v=ade2004f'),
+  velkeOstrovy: () => import('./body-vrstvy.js?v=ade2004f'),
+  moreOceany: () => import('./body-vrstvy.js?v=ade2004f'),
+  prehradyCesko: () => import('./body-vrstvy.js?v=ade2004f'),
+  zvirataCesko: () => import('./body-vrstvy.js?v=ade2004f'),
+  slavneStavby: () => import('./body-vrstvy.js?v=ade2004f'),
+  muzeaDeti: () => import('./body-vrstvy.js?v=ade2004f'),
+  panovnici: () => import('./body-vrstvy.js?v=ade2004f'),
+  zemedelstvi: () => import('./body-vrstvy.js?v=ade2004f'),
+  dobroty: () => import('./body-vrstvy.js?v=ade2004f'),
+  lazne: () => import('./body-vrstvy.js?v=ade2004f'),
+  technika: () => import('./body-vrstvy.js?v=ade2004f'),
+  vyroba: () => import('./body-vrstvy.js?v=ade2004f'),
+  stromy: () => import('./body-vrstvy.js?v=ade2004f'),
+  velkamesta: () => import('./body-vrstvy.js?v=ade2004f'),
+  snidane: () => import('./body-vrstvy.js?v=ade2004f'),
+  rostliny: () => import('./body-vrstvy.js?v=ade2004f'),
+  rostlinyCesko: () => import('./body-vrstvy.js?v=ade2004f'),
+  divyPrirody: () => import('./body-vrstvy.js?v=ade2004f'),
+  gejziry: () => import('./body-vrstvy.js?v=ade2004f'),
+  solnaJezera: () => import('./body-vrstvy.js?v=ade2004f'),
+  majaky: () => import('./body-vrstvy.js?v=ade2004f'),
+  orloje: () => import('./body-vrstvy.js?v=ade2004f'),
+  trojmezi: () => import('./body-vrstvy.js?v=ade2004f'),
+  sporty: () => import('./body-vrstvy.js?v=ade2004f'),
+  hracky: () => import('./body-vrstvy.js?v=ade2004f'),
+  starovek: () => import('./body-vrstvy.js?v=ade2004f'),
+  nejstarsiMesta: () => import('./body-vrstvy.js?v=ade2004f'),
+  mestaNaVode: () => import('./body-vrstvy.js?v=ade2004f'),
+  lode: () => import('./body-vrstvy.js?v=ade2004f'),
+  rekordniZvirata: () => import('./body-vrstvy.js?v=ade2004f'),
+  barevnaMista: () => import('./body-vrstvy.js?v=ade2004f'),
+  pravekLide: () => import('./body-vrstvy.js?v=ade2004f'),
+  ostrovyZvirat: () => import('./body-vrstvy.js?v=ade2004f'),
+  knihy: () => import('./body-vrstvy.js?v=ade2004f'),
+  lesy: () => import('./body-vrstvy.js?v=ade2004f'),
+  rozhledny: () => import('./body-vrstvy.js?v=ade2004f'),
+  letiste: () => import('./body-vrstvy.js?v=ade2004f'),
+  proudy: () => import('./proudy.js?v=ade2004f'),
+  mestaKruhy: () => import('./mesta-kruhy.js?v=ade2004f'),
+  jazykoveRodiny: () => import('./jazykove-rodiny.js?v=ade2004f'),
 };
 const modulyVrstev = {};
 // Filtr pod přepínačem rostlin: Rostliny světa podle prostředí (K236), Vzácné rostliny Česka podle měsíce, kdy kvetou –
@@ -2768,7 +2766,7 @@ function ukazFiltrRostlin(sada, zap) {
   const vyber = h('select', { class: 'tema-vyber', 'aria-label': zvirata ? 'Zvířata podle prostředí' : sada === 'rostliny' ? 'Rostliny podle prostředí' : 'Rostliny podle toho, kdy kvetou' });
   const blok = h('div', { id: idFiltru, class: 'legenda legenda-tema' }, vyber, pocet);
   (label.closest('.list-par') || label).after(blok);
-  import('./sady2.js?v=5ebfca0b').then(({ SADY2, MESICE, kveteV }) => {
+  import('./sady2.js?v=ade2004f').then(({ SADY2, MESICE, kveteV }) => {
     const d = SADY2[sada];
     if (!d || !blok.isConnected) return;
     const indexy = (podminka) => d.body.map((b, i) => (podminka(b[0]) ? i : -1)).filter((i) => i >= 0);
@@ -2849,7 +2847,7 @@ function ukazMigraci(zvire) {
 function pustKapku() {
   naDnesniZemi();
   zastavOtaceni();
-  import('./trasy.js?v=5ebfca0b').then(({ KAPKY }) => otevriInfo(hlavicka('Pusť kapku', '💧 Kudy teče voda do moře', 'Pusť kapku'),
+  import('./trasy.js?v=ade2004f').then(({ KAPKY }) => otevriInfo(hlavicka('Pusť kapku', '💧 Kudy teče voda do moře', 'Pusť kapku'),
     h('p', { class: 'popis-mista' }, 'Vyber řeku a pusť do ní kapku vody – uvidíš, kudy teče až do moře a kolem kterých měst.'),
     h('div', { class: 'stitky' }, ...KAPKY.map((k) => h('button', {
       type: 'button', class: 'stitek', onclick: () => { zavriInfo(); modulVrstvy('trasy').then((t) => t.prohlidka(k)); },
@@ -3301,7 +3299,7 @@ function ukazPorovnaniStatu(a, b = a === 'CZE' ? 'DEU' : 'CZE') {
 // Kraj: nejvyšší hora a co v kraji najdeš (pohoří, řeky, přehrady, národní parky a CHKO) – klepnutím glóbus ukáže.
 function obsahKrajeBlok(id, cz) {
   const el = h('div', { class: 'kraj-obsah' });
-  Promise.all([import('./cesko-kraje.js?v=5ebfca0b'), data('cesko_kraje_obsah.json')]).then(([m, obsah]) => {
+  Promise.all([import('./cesko-kraje.js?v=ade2004f'), data('cesko_kraje_obsah.json')]).then(([m, obsah]) => {
     const o = m.obsahKraje(cz, obsah, id);
     const hora = m.NEJVYSSI[id];
     const jmenoKraje = cz.kraje.features.find((k) => k.properties.id === id)?.properties.name;
@@ -3383,7 +3381,7 @@ function hymnaBlok(hy, id = null) {
   const nazev = h('p', {}, h('strong', {}, hy.nazev ? 'Hymna: ' : 'Hymna'), hy.nazev || '');
   const autor = h('p', { class: 'hymna-autor', hidden: true });
   if (id) {
-    import('./jmena-statu.js?v=5ebfca0b').then(({ HYMNY }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ HYMNY }) => {
       const x = HYMNY[id];
       if (!x) return;
       nazev.replaceChildren(h('strong', {}, 'Hymna: '), x[0]);
@@ -3487,7 +3485,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     const radekOstrovy = faktSiroky('🏝️ Ostrovy', ostrovy);
     radekOstrovy.style.display = 'none';
     udajePriroda.push(radekOstrovy);
-    import('./historie-statu.js?v=5ebfca0b').then(({ OSTROVY_STATU }) => {
+    import('./historie-statu.js?v=ade2004f').then(({ OSTROVY_STATU }) => {
       const o = OSTROVY_STATU?.[id];
       if (!o) return radekOstrovy.remove();
       radekOstrovy.firstChild.textContent = `🏝️ ${o[0]}`;
@@ -3517,7 +3515,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
       odPrahy?.replaceChildren(km(PRAHA), h('small', {}, ` vzdušnou čarou do města ${f.properties.name} – letadlem asi ${dobaCesty(vzdalenost(PRAHA, bod)).letadlo}`));
       odTebe?.replaceChildren(km(odkudCesta), h('small', {}, ' od místa, kde jsi (podle „Kde jsem?“)'));
       odDomova?.replaceChildren(km(domov.bod), h('small', {}, ` od domova (${domov.n})`));
-      import('./slunce-den.js?v=5ebfca0b').then((m) => slunce.replaceChildren(m.textSlunce(bod[1], bod[0], s.tz))).catch(() => slunce.closest('div')?.remove());
+      import('./slunce-den.js?v=ade2004f').then((m) => slunce.replaceChildren(m.textSlunce(bod[1], bod[0], s.tz))).catch(() => slunce.closest('div')?.remove());
       const [nazev, vysvetleni] = obdobiText(bod[1]);
       obdobi.replaceChildren(nazev, h('small', {}, vysvetleni));
     }).catch(pryc);
@@ -3574,7 +3572,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     const historie = h('span', {}, '…');
     const radekHistorie = faktSiroky('📜 Krátká historie', historie);
     radekHistorie.style.display = 'none';
-    import('./historie-statu.js?v=5ebfca0b').then(({ HISTORIE_STATU }) => {
+    import('./historie-statu.js?v=ade2004f').then(({ HISTORIE_STATU }) => {
       if (!HISTORIE_STATU[id]) return radekHistorie.remove();
       // 🔊 přímo u řádku (K244) – přečte jen krátkou historii.
       const text = h('span', {}, HISTORIE_STATU[id]);
@@ -3589,7 +3587,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     const stavba = h('span', { class: 'karta-stavba' }, '…');
     const radekStavba = faktSiroky('Slavná stavba', stavba);
     radekStavba.style.display = 'none';
-    import('./sady2.js?v=5ebfca0b').then(({ SADY2 }) => {
+    import('./sady2.js?v=ade2004f').then(({ SADY2 }) => {
       const body = SADY2.slavneStavby?.body || [];
       const tady = body.map((b, i) => [b, i]).filter(([b]) => { const k = String(b[5] || '').split(' · ').at(-1); return k === s.name || (k === 'USA' && id === 'USA'); });
       if (!tady.length) return radekStavba.remove();
@@ -3603,7 +3601,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     const radekNastroj = NASTROJ_STATU[id] ? faktSiroky('🎵 Hudební nástroj', nastroj) : null;
     if (radekNastroj) {
       radekNastroj.style.display = 'none';
-      import('./body-vrstvy.js?v=5ebfca0b').then(({ SADY }) => {
+      import('./body-vrstvy.js?v=ade2004f').then(({ SADY }) => {
         const i = (SADY.nastroje?.body || []).findIndex((b) => b[0] === NASTROJ_STATU[id]);
         if (i < 0) return radekNastroj.remove();
         const b = SADY.nastroje.body[i];
@@ -3614,18 +3612,18 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     const symbol = h('span', {}, '…');
     const radekSymbol = faktSiroky('Symbol', symbol);
     radekSymbol.style.display = 'none';
-    import('./jmena-statu.js?v=5ebfca0b').then(({ SYMBOLY_STATU }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ SYMBOLY_STATU }) => {
       if (!SYMBOLY_STATU[id]) return radekSymbol.remove();
       symbol.replaceChildren(SYMBOLY_STATU[id]);
       radekSymbol.style.display = '';
     }).catch(() => radekSymbol.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ SPORT_STATU }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ SPORT_STATU }) => {
       const x = SPORT_STATU[id];
       if (!x) return radekSport.remove();
       sport.replaceChildren(x[0], h('small', { class: 'poradi' }, x[1]));
       radekSport.style.display = '';
     }).catch(() => radekSport.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ VEDEL_JSI }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ VEDEL_JSI }) => {
       if (!VEDEL_JSI[id]) return radekVedel.remove();
       vedel.replaceChildren(`💡 ${VEDEL_JSI[id]}`);
       radekVedel.style.display = '';
@@ -3639,31 +3637,31 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
     sportANastroj.push(radekSport, radekNastroj);
     // Věděl jsi? – zajímavost hned nahoře (jen státy, které ji mají).
     fakta.push(radekVedel);
-    import('./jmena-statu.js?v=5ebfca0b').then(({ pismoStatu }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ pismoStatu }) => {
       const p = pismoStatu(id);
       if (!p) return radekPismo.remove();
       pismo.replaceChildren(`📝 ${p[0]}`, h('small', { class: 'poradi' }, '„Ahoj“: ', h('span', { class: 'ukazka-pisma' }, p[1])));
       radekPismo.style.display = '';
     }).catch(() => radekPismo.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ OSOBNOSTI_STATU }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ OSOBNOSTI_STATU }) => {
       const x = OSOBNOSTI_STATU[id];
       if (!x) return radekOsobnost.remove();
       osobnost.replaceChildren(`⭐ ${x[0]}`, h('small', { class: 'poradi' }, x[1]));
       radekOsobnost.style.display = '';
     }).catch(() => radekOsobnost.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ STARA_JMENA }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ STARA_JMENA }) => {
       const x = STARA_JMENA[id];
       if (!x) return radek.remove();
       stare.replaceChildren(`${x[0]} (do roku ${x[1]})`, h('small', { class: 'poradi' }, x[2]));
       radek.style.display = '';
     }).catch(() => radek.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ NEZAVISLOST }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ NEZAVISLOST }) => {
       const x = NEZAVISLOST[id];
       if (!x) return radekVznik.remove();
       vznik.replaceChildren(`🎂 roku ${x[0]}`, h('small', { class: 'poradi' }, x[1]));
       radekVznik.style.display = '';
     }).catch(() => radekVznik.remove());
-    import('./jmena-statu.js?v=5ebfca0b').then(({ VYZNAM_JMEN }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ VYZNAM_JMEN }) => {
       const x = VYZNAM_JMEN[id];
       if (!x) return radekVyznam.remove();
       vyznam.replaceChildren(`🔤 ${x[0]}`, h('small', { class: 'poradi' }, x[1]));
@@ -3703,7 +3701,7 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
   const mapy = (s.atlas || []).map((sl) => h('button', { type: 'button', class: 'stitek', onclick: () => otevriStahovani(sl) }, `⤓ ${OBLASTI[sl]?.nazev || sl}`));
   // Hmatová mapa (C096): obrys státu silnou čarou bez výplně – k tisku na reliéfní papír pro nevidomé a slabozraké.
   if (s.stat) {
-    mapy.push(h('button', { type: 'button', class: 'stitek karta-hmatova', onclick: () => Promise.all([import('./tisk-kraje.js?v=5ebfca0b'), data('staty.json'), data('mesta.json').catch(() => null)])
+    mapy.push(h('button', { type: 'button', class: 'stitek karta-hmatova', onclick: () => Promise.all([import('./tisk-kraje.js?v=ade2004f'), data('staty.json'), data('mesta.json').catch(() => null)])
       .then(([m, st, me]) => {
         const g = st.features.find((x) => x.properties.id === id)?.geometry;
         const hl = me?.features.find((x) => x.properties.id === id && x.properties.typ === 'hl');
@@ -3769,22 +3767,22 @@ function ukazStat(id, { prelet = false, nahodny = false } = {}) {
       oddilKarty('vytvor', '✏️', 'Vytvoř', [
         radaTlacitek(
           h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: tiskKarty }, '🖨️ Vytisknout kartu'),
-          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-referat', onclick: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskReferatu = m.tiskniReferat(s, stav.info); }) }, '📝 Referát k tisku') : null,
+          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-referat', onclick: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskReferatu = m.tiskniReferat(s, stav.info); }) }, '📝 Referát k tisku') : null,
           // Omalovánka (E092): obrys státu k vybarvení s tečkou hlavního města.
-          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-omalovanka', onclick: () => Promise.all([import('./tisk-kraje.js?v=5ebfca0b'), data('staty.json'), data('mesta.json').catch(() => null)])
+          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-omalovanka', onclick: () => Promise.all([import('./tisk-kraje.js?v=ade2004f'), data('staty.json'), data('mesta.json').catch(() => null)])
             .then(([m, st, me]) => {
               const g = st.features.find((x) => x.properties.id === id)?.geometry;
               const hl = me?.features.find((x) => x.properties.id === id && x.properties.typ === 'hl');
               if (g) window.globus.posledniTiskOmalovanky = m.tiskniHtml(m.htmlOmalovanky(s, g, hl ? { nazev: hl.properties.name, bod: hl.geometry.coordinates } : null));
             }) }, '🖍️ Omalovánka') : null,
-          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./zabava3.js?v=5ebfca0b').then((m) => m.otevriPohlednici({ info: stav.info, id })) }, '💌 Pohlednice') : null),
+          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./zabava3.js?v=ade2004f').then((m) => m.otevriPohlednici({ info: stav.info, id })) }, '💌 Pohlednice') : null),
         mapy.length ? h('div', { class: 'info-mapy' }, h('p', {}, 'Mapy k tisku:'), h('div', { class: 'stitky' }, mapy)) : null]),
       oddilKarty('moje', '📔', 'Moje návštěva', [
         denik?.tlacitka(s.name, () => data('staty_popisky.json').then((d) => d.features.find((f) => f.properties.id === id)?.geometry.coordinates
           || [(s.bbox[0] + s.bbox[2]) / 2, (s.bbox[1] + s.bbox[3]) / 2])),
         radaTlacitek(
           s.stat ? tlacitkoOblibeny(id) : null,
-          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-cesta-snu', onclick: () => Promise.all([import('./cesta-snu.js?v=5ebfca0b'), data('mesta.json').catch(() => null)])
+          s.stat ? h('button', { type: 'button', class: 'tlacitko-sekundarni karta-cesta-snu', onclick: () => Promise.all([import('./cesta-snu.js?v=ade2004f'), data('mesta.json').catch(() => null)])
             .then(([m, me]) => {
               const hl = me?.features.find((x) => x.properties.id === id && x.properties.typ === 'hl');
               const bod = hl?.geometry.coordinates || [(s.bbox[0] + s.bbox[2]) / 2, (s.bbox[1] + s.bbox[3]) / 2];
@@ -3809,7 +3807,7 @@ function odstavecSeCtenim(p, popis) {
 
 function kartaNavic(s, id, co = 'vse') {
   const el = h('div', { class: `karta-navic karta-navic-${co}` });
-  Promise.all([import('./pocitani.js?v=5ebfca0b'), import('./ceny.js?v=5ebfca0b'), import('./mistni-nazvy.js?v=5ebfca0b')]).then(([p, c, mn]) => {
+  Promise.all([import('./pocitani.js?v=ade2004f'), import('./ceny.js?v=ade2004f'), import('./mistni-nazvy.js?v=ade2004f')]).then(([p, c, mn]) => {
     const casti = co === 'ceny' ? [c.sekceCeny(s)] : co === 'jazyk' ? [mn.mistniNazev(id), p.sekcePocitani(s)] : [mn.mistniNazev(id), p.sekcePocitani(s), c.sekceCeny(s)];
     el.replaceChildren(...casti.filter(Boolean));
   }).catch(() => {});
@@ -3923,7 +3921,7 @@ function partneriBlok(p) {
 function pamatkyMesta(p) {
   if (!['hl', 'cz_kraj_mesto', 'cz_mesto', 'cz_obec'].includes(p.typ) || (p.typ === 'hl' && p.id !== 'CZE')) return null;
   const blok = h('div', { class: 'sousede karta-pamatky', hidden: true });
-  import('./sady2.js?v=5ebfca0b').then(({ SADY2 }) => {
+  import('./sady2.js?v=ade2004f').then(({ SADY2 }) => {
     const tady = (SADY2.velkamesta?.body || []).map((b, i) => [b, i]).filter(([b]) => b[5] === p.name);
     if (!tady.length) return;
     blok.append(h('p', {}, `🏛️ Památky ve městě (${tady.length}):`), h('div', { class: 'stitky' },
@@ -3939,7 +3937,7 @@ function zivotMista(p, bod) {
   const druh = p.vrstva || p.typ;
   if (!['more', 'ocean', 'poust'].includes(druh) || !p.name) return null;
   const blok = h('div', { class: 'sousede karta-zivot', hidden: true });
-  Promise.all([import('./kvizy-vrstvy.js?v=5ebfca0b'), data('zvirata.json'), import('./sady2.js?v=5ebfca0b')]).then(([{ ZIVOT_MIST }, z, { SADY2 }]) => {
+  Promise.all([import('./kvizy-vrstvy.js?v=ade2004f'), data('zvirata.json'), import('./sady2.js?v=ade2004f')]).then(([{ ZIVOT_MIST }, z, { SADY2 }]) => {
     const [zvirata = [], rostliny = []] = ZIVOT_MIST[p.name] || [];
     const stitek = (text, onclick) => h('button', { type: 'button', class: 'stitek', onclick }, text);
     const zv = zvirata.map((n) => {
@@ -4001,7 +3999,7 @@ function ukazMisto(p, lngLat) {
     radky.push(fakt('Okres', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => ukazOkresPodleJmena(p.okres) }, p.okres)));
     const spz = h('div', { class: 'okres-spz', hidden: true });
     radky.push(spz);
-    import('./okresy-spz.js?v=5ebfca0b').then(({ SPZ_OKRESU }) => {
+    import('./okresy-spz.js?v=ade2004f').then(({ SPZ_OKRESU }) => {
       const z = SPZ_OKRESU[p.okres];
       if (z) spz.replaceWith(fakt('🚗 Stará SPZ', `${z[0].join(', ')} (do roku 2001)`));
       else spz.remove();
@@ -4044,7 +4042,7 @@ function ukazMisto(p, lngLat) {
   if (p.vrstva === 'reka' && !p.ceska && p.name) {
     rekaStaty = h('p', { class: 'popis-mista reka-staty' });
     rekaStaty.style.display = 'none';
-    import('./jmena-statu.js?v=5ebfca0b').then(({ REKY_STATY }) => {
+    import('./jmena-statu.js?v=ade2004f').then(({ REKY_STATY }) => {
       const r = REKY_STATY.find(([n]) => n === p.name);
       const jmena = (r?.[1] || []).map((id) => stav.info[id]?.name).filter(Boolean);
       if (!jmena.length) return rekaStaty.remove();
@@ -4417,7 +4415,7 @@ async function ukazKdeJsem(bod, { domov, misto = false, presnost = null } = {}) 
         h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => ukazZoo(z[0].properties, z[0].geometry.coordinates) }, z[0].properties.n), ` (${km(z[1])})`));
     }
     // Tipy na výlet (J014): nejbližší muzea a vědecká centra pro děti a jeskyně či rozhledny – klepnutím karta (a zapne se vrstva).
-    const [s2, s1] = await Promise.all([import('./sady2.js?v=5ebfca0b').catch(() => null), import('./body-vrstvy.js?v=5ebfca0b').catch(() => null)]);
+    const [s2, s1] = await Promise.all([import('./sady2.js?v=ade2004f').catch(() => null), import('./body-vrstvy.js?v=ade2004f').catch(() => null)]);
     const tipy = [['muzeaDeti', s2?.SADY2?.muzeaDeti], ['vylety', s1?.SADY?.vylety]].flatMap(([sada, def]) => (def?.body || [])
       .map((b, i) => ({ sada, i, n: b[0], ikona: b[2], x: vzdalenost(bod, b[1]) })).sort((a, b) => a.x - b.x).slice(0, 2));
     if (tipy.length) {
@@ -4436,10 +4434,10 @@ const apiCesty = () => ({
   cislo, cislo1, hodin, velkym, denik, ukazStat, odkud: () => odkudCesta, praha: PRAHA,
 });
 function otevriCestu() {
-  return import('./cesta.js?v=5ebfca0b').then((m) => m.otevriCestu(apiCesty()));
+  return import('./cesta.js?v=ade2004f').then((m) => m.otevriCestu(apiCesty()));
 }
 function ukazCestu(id, mesic) {
-  return import('./cesta.js?v=5ebfca0b').then((m) => m.ukazCestu(apiCesty(), id, mesic));
+  return import('./cesta.js?v=ade2004f').then((m) => m.ukazCestu(apiCesty(), id, mesic));
 }
 
 // ---------------------------------------------------------------- tematické mapy
@@ -4606,7 +4604,7 @@ function ukazKraj(id) {
         tlacitkoPriblizit(() => priletNaRamecek(bboxGeometrie(f.geometry), 9)),
         tlacitkoSdilet({ kraj: id }, p.name),
         // Slepá mapa kraje k tisku (J056): obrys s tečkou krajského města.
-        h('button', { type: 'button', class: 'tlacitko-sekundarni karta-slepa-kraj', onclick: () => Promise.all([import('./tisk-kraje.js?v=5ebfca0b'), data('cesko_mesta.json').catch(() => null)]).then(([m, me]) => {
+        h('button', { type: 'button', class: 'tlacitko-sekundarni karta-slepa-kraj', onclick: () => Promise.all([import('./tisk-kraje.js?v=ade2004f'), data('cesko_mesta.json').catch(() => null)]).then(([m, me]) => {
           const c = me?.features.find((x) => x.properties.kraj === id && ['kraj', 'hl'].includes(x.properties.typ));
           window.globus.posledniTiskSlepehoKraje = m.tiskniHtml(m.htmlSlepeMapyKraje(p.name, f.geometry, c ? { nazev: c.properties.name, bod: c.geometry.coordinates } : null));
         }) }, '🖨️ Slepá mapa kraje')));
@@ -4663,7 +4661,7 @@ function rostlinyStatu(id) {
   const nadpis = h('p', {}, '🌿 Rostliny tady:');
   const stitky = h('div', { class: 'stitky' });
   const blok = h('div', { class: 'sousede karta-rostliny', hidden: true }, nadpis, stitky);
-  Promise.all([import('./sady2.js?v=5ebfca0b'), data('staty_hruby.json')]).then(([{ SADY2 }, g]) => {
+  Promise.all([import('./sady2.js?v=ade2004f'), data('staty_hruby.json')]).then(([{ SADY2 }, g]) => {
     const geo = g.features.find((f) => f.properties.id === id)?.geometry;
     const polygony = geo?.type === 'Polygon' ? [geo.coordinates] : geo?.type === 'MultiPolygon' ? geo.coordinates : [];
     const tady = [
@@ -4746,7 +4744,7 @@ function anglickyBlok(id, s) {
       tl.textContent = '🗣️ Poslouchám…';
       r.onresult = (ev) => {
         const prepisy = Array.from(ev.results[ev.results.length - 1] || [], (x) => x.transcript);
-        import('./rozpoznani.js?v=5ebfca0b').then(({ najdiMoznost }) => {
+        import('./rozpoznani.js?v=ade2004f').then(({ najdiMoznost }) => {
           const sedi = najdiMoznost(prepisy, [en]) != null;
           vysledek.textContent = sedi ? ` ✅ Výborně! Řekl/a jsi ${en}.` : ` 🙂 Slyšel jsem „${prepisy[0] || '…'}“ – zkus to ještě jednou: ${en}.`;
           if (sedi) zvuk('ok');
@@ -4845,12 +4843,12 @@ function ukazFiltrHradu(zap) {
 // Zvířata Česka (K147): totéž v kartě z vrstvy Zvířata Česka (slova ze slovníčku tam už jsou z popisu).
 function velikostZvireteCeska(nazev, ikona) {
   const el = h('div', { class: 'zvire-velikost-misto' });
-  import('./velikosti-zvirat.js?v=5ebfca0b').then((m) => { const r = m.radekVelikosti(nazev, ikona); if (r) el.replaceChildren(r); }).catch(() => {});
+  import('./velikosti-zvirat.js?v=ade2004f').then((m) => { const r = m.radekVelikosti(nazev, ikona); if (r) el.replaceChildren(r); }).catch(() => {});
   return el;
 }
 function velikostZvirete(p) {
   const el = h('div', { class: 'zvire-velikost-misto' });
-  import('./velikosti-zvirat.js?v=5ebfca0b').then((m) => { const r = m.radekVelikosti(p.name, p.ikona); if (r) el.replaceChildren(r, pojmyBlok(m.pojmyZvirete(p.name))); }).catch(() => {});
+  import('./velikosti-zvirat.js?v=ade2004f').then((m) => { const r = m.radekVelikosti(p.name, p.ikona); if (r) el.replaceChildren(r, pojmyBlok(m.pojmyZvirete(p.name))); }).catch(() => {});
   return el;
 }
 function ukazZvire(p, lngLat) {
@@ -5265,7 +5263,7 @@ window.globus.ukazRekord = (id) => data('rekordy.json').then((d) => {
 // Kdo tu žije a co tu roste (F079) – seznamy z assets/krajiny.js, načtené až s kartou krajiny.
 function zivotKrajinyBlok(bid) {
   const el = h('div', { class: 'krajina-zivot' });
-  import('./krajiny.js?v=5ebfca0b').then((m) => el.replaceChildren(...m.zivotKrajiny(bid))).catch(() => {});
+  import('./krajiny.js?v=ade2004f').then((m) => el.replaceChildren(...m.zivotKrajiny(bid))).catch(() => {});
   return el;
 }
 function ukazKrajinu(p, statId) {
@@ -5355,7 +5353,7 @@ function klikNaPrvek(f, e) {
       h('p', { class: 'poznamka' }, 'Není to skutečné letadlo – jen ukázka, kudy a jak často se na téhle trase létá.')));
   }
   if (l === 'udalosti-ikony') {
-    return import('./historie.js?v=5ebfca0b').then(({ UDALOSTI }) => {
+    return import('./historie.js?v=ade2004f').then(({ UDALOSTI }) => {
       const u = UDALOSTI[p.i];
       otevriInfo(hlavicka(u.druh === 'sopka' ? 'Slavný výbuch sopky' : 'Slavné zemětřesení', `${u.druh === 'sopka' ? '🌋' : '💥'} ${u.n}`, u.n),
         h('dl', { class: 'fakta' }, fakt('Rok', u.rok < 1000 ? `${u.rok} n. l.` : String(u.rok))),
@@ -5689,7 +5687,7 @@ async function doplnkyHledani() {
   for (const l of LEKCE) out.push({ name: `${l.nazev} (lekce)`, druh: 'lekce', lekce: l.id, lng: 15, lat: 50, vaha: 3 });
   // Místa z tematických vrstev (jeskyně, kaňony, slavné stavby, rozhledny…): výsledek zapne vrstvu a otevře kartu (H093).
   try {
-    const [{ SADY }, { SADY2 }] = await Promise.all([import('./body-vrstvy.js?v=5ebfca0b'), import('./sady2.js?v=5ebfca0b')]);
+    const [{ SADY }, { SADY2 }] = await Promise.all([import('./body-vrstvy.js?v=ade2004f'), import('./sady2.js?v=ade2004f')]);
     for (const [sada, d] of Object.entries({ ...SADY, ...SADY2 })) {
       d.body.forEach((b, i) => out.push({ name: b[0], druh: 'bod', sada, i, popis: d.nadtitul, p: { ikona: b[2] }, lng: b[1][0], lat: b[1][1], vaha: 1 }));
     }
@@ -5764,7 +5762,7 @@ async function doplnkyHledani() {
 async function ukazMistoZKvizu(bod, klic) {
   naDnesniZemi();
   try {
-    const [{ SADY }, { SADY2 }] = await Promise.all([import('./body-vrstvy.js?v=5ebfca0b'), import('./sady2.js?v=5ebfca0b')]);
+    const [{ SADY }, { SADY2 }] = await Promise.all([import('./body-vrstvy.js?v=ade2004f'), import('./sady2.js?v=ade2004f')]);
     const vlastni = Object.keys(KVIZ_K_VRSTVE).find((s) => KVIZ_K_VRSTVE[s] === klic);
     const sady = Object.entries({ ...SADY, ...SADY2 }).sort(([a], [b]) => (b === vlastni) - (a === vlastni));
     for (const [sada, d] of sady) {
@@ -5821,7 +5819,7 @@ const hledani = new Hledani({
       if (e.vrstva) return zapniVrstvuZHledani(e);
       // Výsledek z rejstříku načteného dřív, než rodiče téma schovali – nespustí se.
       if (skrytaAkce(e.akce)) return zobrazStav(SKRYTE_TEMA, 5000);
-      if (akceDlazdice(e.akce)) zapisPosledni(e.akce);
+      if (akceDlazdice(e.akce)) zaznamenejZacatek();
       if (e.souborMapy) return otevriStahovani(e.oblastMapy, e.souborMapy);
       return AKCE[e.akce]?.();
     }
@@ -5942,7 +5940,7 @@ function ukazOkres(e, { prelet = true } = {}) {
   const nazev = e.name.replace(/^okres /, '');
   // Stará SPZ (H005): kód okresu na značkách do roku 2001 a dnešní písmeno kraje (malý modul, načte se až tady).
   const spz = h('div', { class: 'okres-spz', hidden: true });
-  import('./okresy-spz.js?v=5ebfca0b').then(({ SPZ_OKRESU }) => {
+  import('./okresy-spz.js?v=ade2004f').then(({ SPZ_OKRESU }) => {
     const z = SPZ_OKRESU[nazev];
     if (z) spz.replaceWith(fakt('🚗 Stará SPZ', `${z[0].join(', ')} (do roku 2001)`), fakt('🚘 Dnešní SPZ', `${z[1]} – písmeno kraje (1${z[1]}2 3456)`));
   }).catch(() => {});
@@ -5987,10 +5985,10 @@ function katalogMap() {
 }
 const apiStahovani = () => ({ map, katalogMap, cislo1, zastavOtaceni, oblasti: OBLASTI, zoomCeleZeme, ceskoBbox: CESKO_BBOX });
 function otevriStahovani(slozka, soubor) {
-  return import('./stahovani.js?v=5ebfca0b').then((m) => m.otevriStahovani(apiStahovani(), slozka, soubor));
+  return import('./stahovani.js?v=ade2004f').then((m) => m.otevriStahovani(apiStahovani(), slozka, soubor));
 }
 function otevriMapyKeStazeni() {
-  return import('./stahovani.js?v=5ebfca0b').then((m) => m.otevriMapyKeStazeni(apiStahovani()));
+  return import('./stahovani.js?v=ade2004f').then((m) => m.otevriMapyKeStazeni(apiStahovani()));
 }
 
 // ---------------------------------------------------------------- vlastní mapa k tisku
@@ -6000,7 +5998,7 @@ function otevriTisk(predvolby = null) {
   if (!map) return;
   zastavOtaceni();
   naDnesniZemi();
-  tiskP ||= import('./tisk.js?v=5ebfca0b').then(({ Tisk }) => {
+  tiskP ||= import('./tisk.js?v=ade2004f').then(({ Tisk }) => {
     window.globus.tisk = new Tisk({ map, info: () => stav.info, cesko: nactiCesko });
     return window.globus.tisk;
   }).catch((e) => {
@@ -6044,7 +6042,7 @@ const kviz = new Kviz({
   vek,
   onZnalost: (id, z) => { if (map && stav.vrstvy.znalosti) map.setFeatureState({ source: 'staty', id }, { znalost: urovenZnalosti(z) }); },
   onOdpoved: (ok) => { zapisAktivitu('otazky'); if (ok) zapisAktivitu('spravne'); },
-  onVysledekUkolu: (v) => import('./rodice-nastroje.js?v=5ebfca0b').then((m) => m.odkazVysledku(v)),
+  onVysledekUkolu: (v) => import('./rodice-nastroje.js?v=ade2004f').then((m) => m.odkazVysledku(v)),
   onRychle: (n) => { if (n >= 10) pas?.hra('rychle'); },
   coDal: (tema) => coDal('kviz', tema),
   info: () => stav.info,
@@ -6188,7 +6186,7 @@ function vypniRezimKvizu() {
 let hry = null;
 let hryP = null;
 function nactiHry() {
-  hryP ||= import('./hry.js?v=5ebfca0b').then(({ Hry, SkladackaHra }) => {
+  hryP ||= import('./hry.js?v=ade2004f').then(({ Hry, SkladackaHra }) => {
     vytvorHry(Hry, SkladackaHra);
     return hry;
   }).catch((e) => {
@@ -6239,7 +6237,7 @@ let souboj = null;
 let soubojP = null;
 function nactiSouboj() {
   if (!map) return Promise.resolve(null);
-  soubojP ||= Promise.all([import('./souboj.js?v=5ebfca0b'), nactiHry()]).then(([{ Souboj }]) => {
+  soubojP ||= Promise.all([import('./souboj.js?v=ade2004f'), nactiHry()]).then(([{ Souboj }]) => {
     souboj = vytvorSouboj(Souboj);
     window.globus.souboj = souboj;
     return souboj;
@@ -6275,13 +6273,13 @@ const vytvorSouboj = (Souboj) => new Souboj({
 // Minihry se zvířaty a se státy (dávka 536) – data se načtou, až když se hra spustí. V režimu Předškolák jsou hry
 // jednodušší: méně domečků a misek, dvě zvířata v závodě, jen zvířata, která malé děti znají, a velké obrázky (K257).
 function minihraZvirat(hra) {
-  return Promise.all([import('./minihry.js?v=5ebfca0b'), data('zvirata.json'), import('./velikosti-zvirat.js?v=5ebfca0b')]).then(([m, zvirata, vel]) => {
+  return Promise.all([import('./minihry.js?v=ade2004f'), data('zvirata.json'), import('./velikosti-zvirat.js?v=ade2004f')]).then(([m, zvirata, vel]) => {
     window.globus.minihry = m;
     return m.hraZvirat(hra, { zvirata, vel, vek: vek(), maly: document.body.classList.contains('predskolak') });
   });
 }
 function minihraStatu(hra) {
-  return Promise.all([import('./minihry.js?v=5ebfca0b'), import('./historie-statu.js?v=5ebfca0b'), import('./kvizy-vrstvy.js?v=5ebfca0b')]).then(([m, hs, kv]) => {
+  return Promise.all([import('./minihry.js?v=ade2004f'), import('./historie-statu.js?v=ade2004f'), import('./kvizy-vrstvy.js?v=ade2004f')]).then(([m, hs, kv]) => {
     window.globus.minihry = m;
     return m.hraStatu(hra, { info: stav.info, historie: hs.HISTORIE_STATU, ostrovy: hs.OSTROVY_STATU, rokSamostatnosti: kv.rokSamostatnosti,
       vnitrozemske: VNITROZEMSKE, kaspicke: U_KASPICKEHO, vek: vek() });
@@ -6291,20 +6289,20 @@ function minihraStatu(hra) {
 // ---------------------------------------------------------------- nápověda a novinky
 // Listy k tisku (dávka 540, K201–K229): pracovní listy, plakáty a kartičky z dat glóbu – každý na A4, úkoly s klíčem.
 const zvirataVidena = () => { try { return new Set(JSON.parse(localStorage.getItem('globus-zvirata-videl') || '[]')); } catch { return new Set(); } };
-const sady2 = () => import('./sady2.js?v=5ebfca0b').then((m) => m.SADY2);
+const sady2 = () => import('./sady2.js?v=ade2004f').then((m) => m.SADY2);
 const LISTY_K_TISKU = {
   tiskZvirataProstredi: (tl) => data('zvirata.json').then((d) => tl.htmlZvirataProstredi(d, PROSTREDI_ZVIRAT)),
-  tiskCoJi: (tl) => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=5ebfca0b')]).then(([d, vel]) => tl.htmlCoJi(d, vel.DRUH_POTRAVY)),
-  tiskKarticekZvirat: (tl) => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=5ebfca0b')]).then(([d, vel]) => tl.htmlKarticekZvirat(d, PROSTREDI_ZVIRAT, vel)),
+  tiskCoJi: (tl) => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=ade2004f')]).then(([d, vel]) => tl.htmlCoJi(d, vel.DRUH_POTRAVY)),
+  tiskKarticekZvirat: (tl) => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=ade2004f')]).then(([d, vel]) => tl.htmlKarticekZvirat(d, PROSTREDI_ZVIRAT, vel)),
   tiskPlakatuZvirat: (tl) => data('zvirata.json').then((d) => tl.htmlPlakatuZvirat(d, PROSTREDI_ZVIRAT)),
   tiskSbirkyZvirat: (tl) => data('zvirata.json').then((d) => tl.htmlSbirkyZvirat(d, zvirataVidena(), PROSTREDI_ZVIRAT)),
   tiskRostlinCeska: (tl) => sady2().then((s) => tl.htmlPlakatuRostlin(s.rostlinyCesko)),
   tiskGejziru: (tl) => sady2().then((s) => tl.htmlPlakatuGejziru(s.gejziry)),
   tiskOkresu: (tl) => data('cesko_okresy.json').then((d) => tl.htmlSlepeMapyOkresu(d)),
-  tiskKarticekSpz: () => import('./karticky.js?v=5ebfca0b').then((m) => m.htmlKarticekDruhu({ info: stav.info, druh: 'spz', data })),
+  tiskKarticekSpz: () => import('./karticky.js?v=ade2004f').then((m) => m.htmlKarticekDruhu({ info: stav.info, druh: 'spz', data })),
   tiskTrojmezi: (tl) => Promise.all([data('cesko_obrys.json'), sady2()]).then(([obrys, s]) => tl.htmlTrojmeziCeska(obrys, s.trojmezi.body)),
   tiskSportu: (tl) => sady2().then((s) => tl.htmlOdkudSporty(s.sporty.body, s.hracky.body)),
-  tiskMoreStatu: (tl) => import('./historie-statu.js?v=5ebfca0b').then((m) => tl.htmlMoreStatu(stav.info, VNITROZEMSKE, m.OSTROVY_STATU)),
+  tiskMoreStatu: (tl) => import('./historie-statu.js?v=ade2004f').then((m) => tl.htmlMoreStatu(stav.info, VNITROZEMSKE, m.OSTROVY_STATU)),
   tiskHodin: (tl) => tl.htmlHodin(),
   // Vlajky kontinentů k vybarvení: černobílé obrysy bez názvů barev, barevný klíč pro rodiče na konci.
   tiskVlajekEvropa: (tl) => tl.htmlVlajekKVybarveni(stav.info, 'evropa'),
@@ -6344,10 +6342,10 @@ function mujOkres(d) {
   const mesto = d.features.find((f) => f.properties.vrstva === 'mesto' && f.properties.n === mestoNazev);
   return { okres, sousede, domov, mesto: mesto?.geometry.coordinates || null, mestoNazev };
 }
-const htmlListu = (klic) => import('./tisk-listy.js?v=5ebfca0b').then((tl) => LISTY_K_TISKU[klic](tl));
+const htmlListu = (klic) => import('./tisk-listy.js?v=ade2004f').then((tl) => LISTY_K_TISKU[klic](tl));
 window.globus.htmlListu = htmlListu; // pro testy: HTML listu bez tisku
 function tiskListu(klic) {
-  return Promise.all([htmlListu(klic), import('./tisk-kraje.js?v=5ebfca0b')])
+  return Promise.all([htmlListu(klic), import('./tisk-kraje.js?v=ade2004f')])
     .then(([html, tk]) => { window.globus.posledniTiskListu = klic; tk.tiskniHtml(html); })
     .catch((e) => {
       console.warn('list k tisku', e);
@@ -6434,7 +6432,7 @@ const AKCE = {
     // Celý svět na šířku plátna (při zoomu 0 má svět 512 px).
     map.jumpTo({ center: [12, 22], zoom: Math.max(0, Math.log2(map.getContainer().clientWidth / 512)), pitch: 0, bearing: 0 });
     await new Promise((ok) => { const t = setTimeout(ok, 8000); map.once('idle', () => { clearTimeout(t); ok(); }); });
-    const url = await import('./zabava3.js?v=5ebfca0b').then((m) => m.snimekGlobu(map, `Moje objevené státy: ${pas.souhrn().staty}`)).catch(() => null);
+    const url = await import('./zabava3.js?v=ade2004f').then((m) => m.snimekGlobu(map, `Moje objevené státy: ${pas.souhrn().staty}`)).catch(() => null);
     map.setProjection({ type: 'globe' });
     map.setPaintProperty('pas-objevene', 'fill-opacity', pruhlednost);
     if (!bylo) nastavVrstvu('objevene', false);
@@ -6442,34 +6440,34 @@ const AKCE = {
     zobrazStav(url ? '📸 Obrázek mých států je uložený.' : '📸 Obrázek se nepodařilo uložit.', 5000);
     return url;
   },
-  seznamStatu: () => import('./zabava3.js?v=5ebfca0b').then((m) => { window.globus.poslednySeznamStatu = m.otevriSeznamStatu({ info: stav.info, objevene: pas.d.staty, ukaz: (id) => { document.getElementById('seznam-statu')?.close(); ukazStat(id, { prelet: true }); } }); }),
-  snimekGlobu: () => { if (!map) return; zobrazStav('📸 Ukládám obrázek glóbu…'); import('./zabava3.js?v=5ebfca0b').then((m) => m.snimekGlobu(map)).then((url) => zobrazStav(url ? '📸 Obrázek glóbu je uložený ve Stažených souborech.' : '😕 Obrázek se nepodařilo uložit.', 6000)); },
-  sbirkaZvirat: () => Promise.all([import('./zabava3.js?v=5ebfca0b'), data('zvirata.json')]).then(([m, d]) => m.otevriSbirkuZvirat({
+  seznamStatu: () => import('./zabava3.js?v=ade2004f').then((m) => { window.globus.poslednySeznamStatu = m.otevriSeznamStatu({ info: stav.info, objevene: pas.d.staty, ukaz: (id) => { document.getElementById('seznam-statu')?.close(); ukazStat(id, { prelet: true }); } }); }),
+  snimekGlobu: () => { if (!map) return; zobrazStav('📸 Ukládám obrázek glóbu…'); import('./zabava3.js?v=ade2004f').then((m) => m.snimekGlobu(map)).then((url) => zobrazStav(url ? '📸 Obrázek glóbu je uložený ve Stažených souborech.' : '😕 Obrázek se nepodařilo uložit.', 6000)); },
+  sbirkaZvirat: () => Promise.all([import('./zabava3.js?v=ade2004f'), data('zvirata.json')]).then(([m, d]) => m.otevriSbirkuZvirat({
     prostredi: PROSTREDI_ZVIRAT,
     zvirata: d.features.map((f) => ({ ...f.properties, bod: f.geometry.coordinates })),
     ukaz: (z) => { document.getElementById('sbirka-zvirat')?.close(); const ll = { lng: z.bod[0], lat: z.bod[1] }; priletNaBod(ll, 4); ukazZvire(z, ll); },
     vytiskni: () => tiskListu('tiskSbirkyZvirat'),
   })),
-  vtipDne: () => import('./zabava3.js?v=5ebfca0b').then((m) => m.otevriVtip()),
-  odpocet: () => import('./zabava3.js?v=5ebfca0b').then((m) => m.otevriOdpocet()).then((u) => { window.globus.posledniOdpocet = u; }),
-  samolepky: () => Promise.all([import('./zabava3.js?v=5ebfca0b'), import('./skola.js?v=5ebfca0b')]).then(([m, s]) => m.otevriSamolepky({ lekce: s.LEKCE, hvezdy: skola?.hvezdy || {} })),
-  koloStesti: () => import('./zabava3.js?v=5ebfca0b').then((m) => {
+  vtipDne: () => import('./zabava3.js?v=ade2004f').then((m) => m.otevriVtip()),
+  odpocet: () => import('./zabava3.js?v=ade2004f').then((m) => m.otevriOdpocet()).then((u) => { window.globus.posledniOdpocet = u; }),
+  samolepky: () => Promise.all([import('./zabava3.js?v=ade2004f'), import('./skola.js?v=ade2004f')]).then(([m, s]) => m.otevriSamolepky({ lekce: s.LEKCE, hvezdy: skola?.hvezdy || {} })),
+  koloStesti: () => import('./zabava3.js?v=ade2004f').then((m) => {
     const akce = Object.fromEntries(Object.entries(AKCE).filter(([k]) => !skrytaAkce(k)));
     window.globus.posledniKolo = m.kolo({ info: stav.info, onCil: (id) => ukazStat(id, { prelet: true }), akce });
   }),
-  omalovanka: () => import('./zabava3.js?v=5ebfca0b').then((m) => { window.globus.zabava3 = m; window.globus.poslednaOmalovanka = m.omalovanka({ info: stav.info }); }),
-  diplomRoku: () => Promise.all([import('./zabava3.js?v=5ebfca0b'), import('./rodice-zaklad.js?v=5ebfca0b')]).then(([m, r]) => {
+  omalovanka: () => import('./zabava3.js?v=ade2004f').then((m) => { window.globus.zabava3 = m; window.globus.poslednaOmalovanka = m.omalovanka({ info: stav.info }); }),
+  diplomRoku: () => Promise.all([import('./zabava3.js?v=ade2004f'), import('./rodice-zaklad.js?v=ade2004f')]).then(([m, r]) => {
     const p = r.aktivniProfil();
     window.globus.poslednaDiplomRoku = m.diplomRoku({ jmeno: p.jmeno, ikona: p.ikona, staty: pas.souhrn().staty, odznaky: pas.pocetOdznaku(), celkemOdznaku: pas.celkemOdznaku?.() || '?' });
   }),
   oblibeneStaty: () => otevriOblibene(),
-  mujPrehled: () => Promise.all([import('./rodice3.js?v=5ebfca0b'), import('./rodice2.js?v=5ebfca0b')]).then(([r3, r2]) => {
+  mujPrehled: () => Promise.all([import('./rodice3.js?v=ade2004f'), import('./rodice2.js?v=ade2004f')]).then(([r3, r2]) => {
     const s = pas.souhrn();
     let cile = {};
     try { cile = JSON.parse(localStorage.getItem('globus-cile') || '{}'); } catch { /* nic */ }
     r3.otevriPrehled({ souhrn: { staty: s.staty, odznaky: pas.pocetOdznaku(), lekce: s.lekce }, pokrok: r2.pokrokTydne(), cile });
   }),
-  planDne: () => import('./rodice3.js?v=5ebfca0b').then((m) => {
+  planDne: () => import('./rodice3.js?v=ade2004f').then((m) => {
     const t = m.planDnes();
     if (t && KVIZ_TEMATA[t]) return kvizTema(t)();
     otevriInfo(hlavicka('Můj plán', '📅 Dnešní plán', 'Dnešní plán'),
@@ -6478,8 +6476,8 @@ const AKCE = {
         h('button', { type: 'button', class: 'tlacitko-hlavni', onclick: () => { zavriInfo(); AKCE.kviz(); } }, 'Vybrat si kvíz'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { zavriInfo(); otevriPas(); ukazRodice({ denPlanu: new Date().getDay() }); } }, 'Pro rodiče: nastavit plán')));
   }),
-  navodRodice: () => import('./rodice3.js?v=5ebfca0b').then((m) => m.otevriNavod()),
-  zdroje: () => import('./rodice3.js?v=5ebfca0b').then((m) => m.otevriZdroje()),
+  navodRodice: () => import('./rodice3.js?v=ade2004f').then((m) => m.otevriNavod()),
+  zdroje: () => import('./rodice3.js?v=ade2004f').then((m) => m.otevriZdroje()),
   meteority: () => { naDnesniZemi(); nastavVrstvu('meteority', true); map?.flyTo({ center: [30, 35], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   jeskyne: () => { naDnesniZemi(); nastavVrstvu('jeskyne', true); map?.flyTo({ center: [15, 35], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   kanony: () => { naDnesniZemi(); nastavVrstvu('kanony', true); map?.flyTo({ center: [-40, 30], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
@@ -6489,7 +6487,7 @@ const AKCE = {
   prehradyCesko: () => { naDnesniZemi(); nastavVrstvu('prehradyCesko', true); map?.flyTo({ center: [15.5, 49.8], zoom: 6.3, pitch: 0, bearing: 0, duration: 1600 }); },
   zvirataCesko: () => { naDnesniZemi(); nastavVrstvu('zvirataCesko', true); map?.flyTo({ center: [15.5, 49.8], zoom: 6.3, pitch: 0, bearing: 0, duration: 1600 }); },
   // Česko v číslech (K153): přehled spočítaný z dat obcí – karty přiletí na místo nebo zapnou vrstvu.
-  ceskoVCislech: () => Promise.all([import('./zabava3.js?v=5ebfca0b'), data('cesko_obce.json')]).then(([m, obce]) => {
+  ceskoVCislech: () => Promise.all([import('./zabava3.js?v=ade2004f'), data('cesko_obce.json')]).then(([m, obce]) => {
     const zavri = () => document.getElementById('cesko-v-cislech')?.close();
     return m.otevriCeskoVCislech({
       obce,
@@ -6534,61 +6532,61 @@ const AKCE = {
   letiste: () => { naDnesniZemi(); nastavVrstvu('letiste', true); map?.flyTo({ center: [15, 40], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   kosmodromy: () => { naDnesniZemi(); nastavVrstvu('kosmodromy', true); map?.flyTo({ center: [60, 25], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   observatore: () => { naDnesniZemi(); nastavVrstvu('observatore', true); map?.flyTo({ center: [-30, 20], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
-  mesicePlanet: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriMesice()),
-  hvezdyVelikost: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriHvezdy()),
-  sondy: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriSondy()),
-  denRok: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriDenRok()),
-  planetaDne: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriPlanetuDne()),
-  vesmirnaAbeceda: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriAbecedu()),
-  souhvezdiObdobi: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriSouhvezdiObdobi()),
-  souhvezdiBaje: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriBajeSouhvezdi()),
-  pribeh: () => import('./pribeh.js?v=5ebfca0b').then((m) => ukazPribeh(m, 'start')),
+  mesicePlanet: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriMesice()),
+  hvezdyVelikost: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriHvezdy()),
+  sondy: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriSondy()),
+  denRok: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriDenRok()),
+  planetaDne: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriPlanetuDne()),
+  vesmirnaAbeceda: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriAbecedu()),
+  souhvezdiObdobi: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriSouhvezdiObdobi()),
+  souhvezdiBaje: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriBajeSouhvezdi()),
+  pribeh: () => import('./pribeh.js?v=ade2004f').then((m) => ukazPribeh(m, 'start')),
   // Kam o víkendu (H037): počasí na víkend u domova z deníku a tipy na výlet – klepnutí zapne vrstvu a přiletí k místu.
-  kamOVikendu: () => import('./vikend.js?v=5ebfca0b').then((m) => m.otevriVikend({
+  kamOVikendu: () => import('./vikend.js?v=ade2004f').then((m) => m.otevriVikend({
     domov: denik?.mista?.find((x) => x.druh === 'domov')?.bod || null,
     data,
     ukaz: (sada, bod) => { document.getElementById('kam-o-vikendu')?.close(); naDnesniZemi(); nastavVrstvu(sada, true); priletNaBod(bod, 11); },
   })),
   // Příští starty raket (I083): „Ukázat na glóbu“ zavře okno a přiletí ke startovací rampě.
-  startyRaket: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriStarty({
+  startyRaket: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriStarty({
     naGlobu: (bod) => { document.getElementById('starty-raket')?.close(); naDnesniZemi(); priletNaBod(bod, 11); },
   })),
-  raketyVelikost: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriRaketyVelikost()),
-  hlubinyMore: () => import('./hlubiny.js?v=5ebfca0b').then((m) => m.otevriHlubiny()),
-  vetry: () => import('./vetry.js?v=5ebfca0b').then((m) => m.otevriVetry({ zapniVitr: () => AKCE.vitr() })),
+  raketyVelikost: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriRaketyVelikost()),
+  hlubinyMore: () => import('./hlubiny.js?v=ade2004f').then((m) => m.otevriHlubiny()),
+  vetry: () => import('./vetry.js?v=ade2004f').then((m) => m.otevriVetry({ zapniVitr: () => AKCE.vitr() })),
   // Proč je kde teplo (G075): výška Slunce, tepelné pásy a teploty skutečných měst; tlačítkem vrstva Teplotní pásy.
-  teplo: () => import('./teplo.js?v=5ebfca0b').then((m) => m.otevriTeplo({
+  teplo: () => import('./teplo.js?v=ade2004f').then((m) => m.otevriTeplo({
     podnebi: () => nactiPodnebi(data),
     zapniPasy: () => { naDnesniZemi(); nastavVrstvu('pasy', true); map?.flyTo({ center: [15, 20], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   })),
-  issZivot: () => import('./vesmir3.js?v=5ebfca0b').then((m) => m.otevriISS()),
-  kvizMesiceSondy: () => Promise.all([import('./vesmir3.js?v=5ebfca0b'), import('./kvizy3.js?v=5ebfca0b')]).then(([v, k]) => {
+  issZivot: () => import('./vesmir3.js?v=ade2004f').then((m) => m.otevriISS()),
+  kvizMesiceSondy: () => Promise.all([import('./vesmir3.js?v=ade2004f'), import('./kvizy3.js?v=ade2004f')]).then(([v, k]) => {
     window.globus.kvizy3 = k;
     const spust = () => k.hrajSadu('🛰️ Kvíz: měsíce a sondy', v.otazkyMesiceSondy(), {
       onOdpoved: (ok) => { zapisAktivitu('otazky'); if (ok) zapisAktivitu('spravne'); }, znovu: spust,
     });
     spust();
   }),
-  kartickyVlajky: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'vlajky' })),
-  kartickyHory: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'hory' })),
-  kartickyMeny: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'meny' })),
+  kartickyVlajky: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'vlajky' })),
+  kartickyHory: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'hory' })),
+  kartickyMeny: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'meny' })),
   // Kartičky z dat vrstev (K185–K187, K200): kde žijí zvířata, rok vzniku států, staré SPZ okresů, gejzíry, majáky a orloje.
-  kartickyZvirata: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'zvirata', data })),
-  kartickyVznik: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'vznik', data })),
-  kartickySpz: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'spz', data })),
-  kartickyMista: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info, druh: 'mista', data })),
-  tiskMestEvropy: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskMest = m.tiskniMestaEvropy(stav.info); }),
-  tiskDeniku: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskDeniku = m.tiskniDenik(); }),
-  tiskMapyPokladu: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => m.tiskniHtml(m.htmlMapyPokladu())),
-  tiskZavodu: () => Promise.all([data('staty_hruby.json'), data('mesta.json'), import('./tisk-kraje.js?v=5ebfca0b')])
+  kartickyZvirata: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'zvirata', data })),
+  kartickyVznik: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'vznik', data })),
+  kartickySpz: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'spz', data })),
+  kartickyMista: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info, druh: 'mista', data })),
+  tiskMestEvropy: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskMest = m.tiskniMestaEvropy(stav.info); }),
+  tiskDeniku: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskDeniku = m.tiskniDenik(); }),
+  tiskMapyPokladu: () => import('./tisk-kraje.js?v=ade2004f').then((m) => m.tiskniHtml(m.htmlMapyPokladu())),
+  tiskZavodu: () => Promise.all([data('staty_hruby.json'), data('mesta.json'), import('./tisk-kraje.js?v=ade2004f')])
     .then(([st, me, m]) => { window.globus.posledniTiskZavodu = m.tiskniHtml(m.htmlZavoduEvropou(st, me, stav.info)); }),
-  tiskKostky: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskKostky = m.tiskniHtml(m.htmlKostkySvetadilu()); }),
-  tiskPlakatuSoustavy: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskPlakatu = m.tiskniHtml(m.htmlPlakatuSoustavy()); }),
-  tiskOsyCeska: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskOsy = m.tiskniHtml(m.htmlCasoveOsyCeska()); }),
-  tiskProchazky: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => m.tiskniHtml(m.htmlProchazky())),
-  tiskDomina: () => Promise.all([import('./kvizy3.js?v=5ebfca0b'), import('./tisk-kraje.js?v=5ebfca0b')]).then(([k, t]) => t.tiskniHtml(k.htmlDomina(stav.info))),
+  tiskKostky: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskKostky = m.tiskniHtml(m.htmlKostkySvetadilu()); }),
+  tiskPlakatuSoustavy: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskPlakatu = m.tiskniHtml(m.htmlPlakatuSoustavy()); }),
+  tiskOsyCeska: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskOsy = m.tiskniHtml(m.htmlCasoveOsyCeska()); }),
+  tiskProchazky: () => import('./tisk-kraje.js?v=ade2004f').then((m) => m.tiskniHtml(m.htmlProchazky())),
+  tiskDomina: () => Promise.all([import('./kvizy3.js?v=ade2004f'), import('./tisk-kraje.js?v=ade2004f')]).then(([k, t]) => t.tiskniHtml(k.htmlDomina(stav.info))),
   // Okno Listy k tisku a každý list zvlášť (i z hledání).
-  listyKTisku: () => import('./zabava3.js?v=5ebfca0b').then((m) => m.otevriListyKTisku({ tiskni: (klic) => tiskListu(klic) })),
+  listyKTisku: () => import('./zabava3.js?v=ade2004f').then((m) => m.otevriListyKTisku({ tiskni: (klic) => tiskListu(klic) })),
   ...Object.fromEntries(Object.keys(LISTY_K_TISKU).map((klic) => [klic, () => tiskListu(klic)])),
   vypravaKarel4: () => vypravaId('karel4')(),
   vypravaRekordy: () => vypravaId('rekordy-cesko')(),
@@ -6616,73 +6614,73 @@ const AKCE = {
   ...Object.fromEntries(['meny', 'hory', 'hodiny', 'jizda', 'pravdaLez', 'svetadily', 'sousede', 'vicNezCesko', 'more', 'krajTvar', 'krajKde', 'horyCeska', 'rekyMest', 'pravopis', 'pridavna', 'anglicky', 'sousedeCeska', 'spz', 'horyPohori', 'podobneVlajky', 'teplo', 'denNoc', 'vanoce', 'pohadky', 'slavniCesi', 'jmena', 'vyznam', 'ceskaMista', 'dalnice', 'tradice', 'lodniCesta', 'mladeStaty', 'obyvatele', 'cteni', 'matika', 'proc', 'pouste', 'objevitele', 'zajimavosti', 'rekyStaty', 'pisma', 'symboly', 'sport', 'okoli', 'drive', 'najdiVlajku', 'zasuvky', 'dinosauri', 'rise', 'polokoule', 'povrchy', 'pozdravy', 'letadlo', 'krajinyZivot', 'zvykySveta', 'historieStatu', 'vznikStatu', 'prostrediZvirat', 'potravaZvirat', 'velikostZvirat', 'rychlostZvirat', 'ohrozeniZvirat', 'kdyKvete', 'pravdaLezZvirata', 'nepatriZvirata', 'rostlinyCeska', 'rostlinySveta', 'spzOkresu', 'povestiKraj', 'vynalezyStat', 'ohrozenaStat', 'nastrojeStat', 'lazneCeska', 'vyrobaCeska', 'technikaCeska', 'rozhlednyVyssi', 'prehradyCeska', 'panovniciDriv', 'pamatkyMest', 'zvirataCeska', 'divyPrirody', 'gejziry', 'solnaJezera', 'majaky', 'orloje', 'trojmezi', 'severneji', 'rekyHlavnichMest', 'zemeMest', 'sporty', 'hracky', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'rekordniZvirata', 'barevnaMista', 'pravekLide', 'ostrovyZvirat', 'knihy', 'vyssiHora', 'hranicniReky', 'ostrovniStaty', 'okresyKraje', 'zvireStatu', 'cyklostezky'].map((k) => [`rychly_${k}`, () => rychlyKviz(k)])),
   // Hry dětí ve světě (G069): tradiční hry z různých zemí.
   // Seřaď události (D046): čtyři události od nejstarší po nejnovější.
-  seradUdalosti: () => import('./kvizy3.js?v=5ebfca0b').then((m) => {
+  seradUdalosti: () => import('./kvizy3.js?v=ade2004f').then((m) => {
     window.globus.kvizy3 = m;
     m.seradUdalosti({ onKonec: (body, z) => { const hv = body >= z * 0.9 ? 3 : body >= z * 0.6 ? 2 : body > 0 ? 1 : 0; if (hv) pas?.kviz?.(hv, 'serad-udalosti'); } });
   }),
   // Deník počasí (F065): dítě zapisuje, jaké je venku počasí.
-  pocasiDenik: () => import('./pocasi-denik.js?v=5ebfca0b').then((m) => m.otevriDenikPocasi()),
+  pocasiDenik: () => import('./pocasi-denik.js?v=ade2004f').then((m) => m.otevriDenikPocasi()),
   // Změř stín (F064): z tyče a stínu spočítat výšku Slunce a porovnat s výpočtem pro domov.
-  zmerStin: () => import('./stin.js?v=5ebfca0b').then((m) => m.otevriMereniStinu({ domov: denik?.mista?.find((x) => x.druh === 'domov') || null })),
+  zmerStin: () => import('./stin.js?v=ade2004f').then((m) => m.otevriMereniStinu({ domov: denik?.mista?.find((x) => x.druh === 'domov') || null })),
   // Cesta snů (F067): cesta přes víc států z karet, s kilometry a čarou na glóbu.
-  cestaSnu: () => import('./cesta-snu.js?v=5ebfca0b').then((m) => m.otevriCestuSnu({ map, priletNa: (b) => priletNaRamecek(b, 5) })),
-  hrySveta: () => import('./hrysveta.js?v=5ebfca0b').then((m) => m.otevriHrySveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
-  narozeninySveta: () => import('./hrysveta.js?v=5ebfca0b').then((m) => m.otevriNarozeninySveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
-  tanceSveta: () => import('./hrysveta.js?v=5ebfca0b').then((m) => m.otevriTanceSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
-  bydleniSveta: () => import('./hrysveta.js?v=5ebfca0b').then((m) => m.otevriBydleniSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
-  obleceniSveta: () => import('./hrysveta.js?v=5ebfca0b').then((m) => m.otevriObleceniSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  cestaSnu: () => import('./cesta-snu.js?v=ade2004f').then((m) => m.otevriCestuSnu({ map, priletNa: (b) => priletNaRamecek(b, 5) })),
+  hrySveta: () => import('./hrysveta.js?v=ade2004f').then((m) => m.otevriHrySveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  narozeninySveta: () => import('./hrysveta.js?v=ade2004f').then((m) => m.otevriNarozeninySveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  tanceSveta: () => import('./hrysveta.js?v=ade2004f').then((m) => m.otevriTanceSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  bydleniSveta: () => import('./hrysveta.js?v=ade2004f').then((m) => m.otevriBydleniSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  obleceniSveta: () => import('./hrysveta.js?v=ade2004f').then((m) => m.otevriObleceniSveta({ info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }) })),
   // Česko v noci (H097) a Kde žije nejvíc lidí (I013): podklad Noc – světla měst z družice NASA.
   ceskoVNoci: () => noc([15.4, 49.8], 6.3, '🌃 Takhle svítí Česko v noci z družice. Nejjasnější je Praha – najdeš i Brno, Ostravu a Plzeň?'),
   svetVNoci: () => noc([40, 30], zoomCeleZeme(), '🌃 Kde v noci svítí nejvíc světel, tam žije nejvíc lidí: Evropa, Indie, Čína, Japonsko a východ USA. Tmavé jsou pouště, pralesy a led.'),
   // Diktát (F074): hlas přečte stát, město nebo řeku, dítě to napíše.
-  diktat: () => import('./diktat.js?v=5ebfca0b').then((m) => {
+  diktat: () => import('./diktat.js?v=ade2004f').then((m) => {
     window.globus.diktat = m.otevriDiktat({
       onOdpoved: (ok) => { zapisAktivitu('otazky'); if (ok) zapisAktivitu('spravne'); },
       onKonec: (body, z) => { const hv = body >= z * 0.9 ? 3 : body >= z * 0.6 ? 2 : body > 0 ? 1 : 0; if (hv) pas?.kviz?.(hv, 'diktat'); },
     });
   }),
-  mjz: () => Promise.all([import('./kvizy3.js?v=5ebfca0b'), data('zvirata.json').catch(() => ({ features: [] }))]).then(([m, z]) => {
+  mjz: () => Promise.all([import('./kvizy3.js?v=ade2004f'), data('zvirata.json').catch(() => ({ features: [] }))]).then(([m, z]) => {
     window.globus.kvizy3 = m;
     m.mestoJmenoZvire({ info: stav.info, zvirata: z.features.map((f) => f.properties.name) });
   }),
-  bingo: () => import('./kvizy3.js?v=5ebfca0b').then((m) => { window.globus.kvizy3 = m; window.globus.posledniBingo = m.bingo({ info: stav.info }); }),
-  cestaSousedy: () => import('./kvizy3.js?v=5ebfca0b').then((m) => {
+  bingo: () => import('./kvizy3.js?v=ade2004f').then((m) => { window.globus.kvizy3 = m; window.globus.posledniBingo = m.bingo({ info: stav.info }); }),
+  cestaSousedy: () => import('./kvizy3.js?v=ade2004f').then((m) => {
     window.globus.kvizy3 = m;
     window.globus.posledniCesta = m.cestaPoSousedech({ info: stav.info, ukazStat: (id) => { document.getElementById('kvizy3')?.close(); ukazStat(id, { prelet: true }); } });
   }),
-  denniVyzva: () => Promise.all([import('./kvizy3.js?v=5ebfca0b'), import('./rodice-zaklad.js?v=5ebfca0b')]).then(([m, r]) => m.denniVyzva({ aktivitaDnes: r.aktivita()[r.dnesKlic()] || {} })),
-  rodinnaTabulka: () => Promise.all([import('./kvizy3.js?v=5ebfca0b'), import('./rodice-zaklad.js?v=5ebfca0b')]).then(([m, r]) => m.rodinnaTabulka(rodinaProfilu(r))),
+  denniVyzva: () => Promise.all([import('./kvizy3.js?v=ade2004f'), import('./rodice-zaklad.js?v=ade2004f')]).then(([m, r]) => m.denniVyzva({ aktivitaDnes: r.aktivita()[r.dnesKlic()] || {} })),
+  rodinnaTabulka: () => Promise.all([import('./kvizy3.js?v=ade2004f'), import('./rodice-zaklad.js?v=ade2004f')]).then(([m, r]) => m.rodinnaTabulka(rodinaProfilu(r))),
   // Otázka na tabuli (J095): téma a odpočet → velké otázky pro třídu, po sadě nové otázky nebo jiné téma.
-  otazkaNaTabuli: () => import('./kvizy3.js?v=5ebfca0b').then((m) => {
+  otazkaNaTabuli: () => import('./kvizy3.js?v=ade2004f').then((m) => {
     const vyber = () => m.otevriTabuli({ hraj });
     const hraj = (klic, sekund) => dataRychlehoKvizu(klic).then(([, d]) => m.hrajTabuli(klic, m.RYCHLE_KVIZY[klic][1](d), sekund, { znovu: () => hraj(klic, sekund), vyber }));
     vyber();
   }),
   // Glóbus k vystřižení (J043): 12 dílků mapy světa k nalepení na míček.
-  tiskGlobusu: () => Promise.all([import('./tisk-glob.js?v=5ebfca0b'), import('./tisk-kraje.js?v=5ebfca0b')])
+  tiskGlobusu: () => Promise.all([import('./tisk-glob.js?v=ade2004f'), import('./tisk-kraje.js?v=ade2004f')])
     .then(([g, t]) => g.htmlVystrihovanky().then((html) => { window.globus.posledniTiskGlobusu = t.tiskniHtml(html); })),
   // Kdo koho jí? (F080) – potravní řetězce z různých krajin.
-  potravniRetezce: () => import('./retezce.js?v=5ebfca0b').then((m) => m.otevriRetezce()),
+  potravniRetezce: () => import('./retezce.js?v=ade2004f').then((m) => m.otevriRetezce()),
   // Počítání do deseti v jazycích světa (F072).
-  cislaSveta: () => import('./cisla.js?v=5ebfca0b').then((m) => m.otevriCisla()),
+  cislaSveta: () => import('./cisla.js?v=ade2004f').then((m) => m.otevriCisla()),
   // Losování státu pro referát (J096): výsledek rovnou jako karta na glóbu, nebo referát k tisku.
-  losovaniReferat: () => import('./losovani.js?v=5ebfca0b').then((m) => m.otevriLosovani({
+  losovaniReferat: () => import('./losovani.js?v=ade2004f').then((m) => m.otevriLosovani({
     info: stav.info, ukazStat: (id) => ukazStat(id, { prelet: true }),
-    referat: (id) => import('./tisk-kraje.js?v=5ebfca0b').then((t) => { window.globus.posledniTiskReferatu = t.tiskniReferat(stav.info[id], stav.info); }),
+    referat: (id) => import('./tisk-kraje.js?v=ade2004f').then((t) => { window.globus.posledniTiskReferatu = t.tiskniReferat(stav.info[id], stav.info); }),
   })),
   // Kvíz týdne (D072): úvod s tabulkou rodiny → rychlý kvíz se sadou týdne → po kvízu zpět na tabulku.
-  kvizTydne: () => Promise.all([import('./kvizy3.js?v=5ebfca0b'), import('./rodice-zaklad.js?v=5ebfca0b')]).then(([m, r]) => {
+  kvizTydne: () => Promise.all([import('./kvizy3.js?v=ade2004f'), import('./rodice-zaklad.js?v=ade2004f')]).then(([m, r]) => {
     const uvod = () => m.otevriKvizTydne({ rodina: rodinaProfilu(r), hraj: (t) => rychlyKviz(t.klic, { tyden: t, tabulka: uvod }) });
     uvod();
   }),
-  hadanka: () => import('./zabava.js?v=5ebfca0b').then((m) => m.otevriHadanku({ ukazStat: (id) => ukazStat(id, { prelet: true }), vek: () => vek() })),
-  albumVlajek: () => Promise.all([import('./zabava.js?v=5ebfca0b'), import('./vlajky.js?v=5ebfca0b'), data('barvy_vlajek.json').catch(() => null)])
+  hadanka: () => import('./zabava.js?v=ade2004f').then((m) => m.otevriHadanku({ ukazStat: (id) => ukazStat(id, { prelet: true }), vek: () => vek() })),
+  albumVlajek: () => Promise.all([import('./zabava.js?v=ade2004f'), import('./vlajky.js?v=ade2004f'), data('barvy_vlajek.json').catch(() => null)])
     .then(([m, v, barvy]) => m.otevriAlbum({ info: stav.info, objevene: pas.d.staty, pribehy: v.ZAJIMAVOSTI_VLAJEK, barvy })),
-  fotkaDne: () => import('./zabava.js?v=5ebfca0b').then((m) => m.otevriFotkuDne()),
-  advent: () => import('./advent.js?v=5ebfca0b').then((m) => m.otevriAdvent({ ukazStat: (id) => ukazStat(id, { prelet: true }) })),
-  koloUkolu: () => import('./kolo.js?v=5ebfca0b').then((m) => m.otevriKolo()),
-  kuba: () => import('./zabava.js?v=5ebfca0b').then((m) => m.otevriKubu({ aktivita, akce: (k) => sNacitanim(AKCE[k]?.()), jeAkce: (k) => typeof AKCE[k] === 'function' && !skrytaAkce(k) })),
-  snimekDne: () => import('./zabava.js?v=5ebfca0b').then((m) => {
+  fotkaDne: () => import('./zabava.js?v=ade2004f').then((m) => m.otevriFotkuDne()),
+  advent: () => import('./advent.js?v=ade2004f').then((m) => m.otevriAdvent({ ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  koloUkolu: () => import('./kolo.js?v=ade2004f').then((m) => m.otevriKolo()),
+  kuba: () => import('./zabava.js?v=ade2004f').then((m) => m.otevriKubu({ aktivita, akce: (k) => sNacitanim(AKCE[k]?.()), jeAkce: (k) => typeof AKCE[k] === 'function' && !skrytaAkce(k) })),
+  snimekDne: () => import('./zabava.js?v=ade2004f').then((m) => {
     const [nazev, bod, zoom, popis] = m.snimekDne();
     naDnesniZemi();
     zavriInfo();
@@ -6691,7 +6689,7 @@ const AKCE = {
     map?.flyTo({ center: bod, zoom, pitch: 0, bearing: 0, duration: 2500 });
     zobrazStav(`🛰️ Satelitní snímek dne: ${nazev}. ${popis ? `${popis} ` : ''}Zítra bude jiný!`, 12000);
   }),
-  zvireDne: () => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=5ebfca0b').catch(() => null)]).then(([d, vel]) => {
+  zvireDne: () => Promise.all([data('zvirata.json'), import('./velikosti-zvirat.js?v=ade2004f').catch(() => null)]).then(([d, vel]) => {
     const f = d.features[Math.floor(Date.now() / 86400000) % d.features.length];
     naDnesniZemi();
     const lngLat = { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
@@ -6715,7 +6713,7 @@ const AKCE = {
     const domov = denik.mista.find((x) => x.druh === 'domov');
     if (!domov) return nabidniVyberDomova();
     zobrazStav('⏳ Zjišťuji počasí doma…');
-    import('./zabava.js?v=5ebfca0b').then((m) => m.pocasiDoma(domov.bod)).then((p) => {
+    import('./zabava.js?v=ade2004f').then((m) => m.pocasiDoma(domov.bod)).then((p) => {
       const predpoved = p.dny?.length ? ` ${p.dny.map((x, i) => `${i ? 'pozítří' : 'Zítra'} ${x.popis.split(' ')[0]} ${x.max} °C`).join(', ')}.` : '';
       // Východ a západ Slunce doma (I073).
       const sl = vychodZapad(domov.bod[1], domov.bod[0]);
@@ -6725,17 +6723,17 @@ const AKCE = {
       mluv(text.replace(/^\S+ /, ''));
     }).catch(() => sluzbaNejde('Počasí'));
   },
-  avatar: () => nactiAvatar().then((a) => import('./avatar.js?v=5ebfca0b').then((m) => m.otevriVyber({
+  avatar: () => nactiAvatar().then((a) => import('./avatar.js?v=ade2004f').then((m) => m.otevriVyber({
     avatar: a, onZap: (zap) => a.nastav(zap, posledniBodAvatara()), objeveno: Object.keys(pas?.d?.staty || {}).length,
   }))),
-  detiSveta: () => import('./deti-sveta.js?v=5ebfca0b').then((m) => m.otevriDetiSveta({ ukazStat: (id) => ukazStat(id, { prelet: true }) })),
+  detiSveta: () => import('./deti-sveta.js?v=ade2004f').then((m) => m.otevriDetiSveta({ ukazStat: (id) => ukazStat(id, { prelet: true }) })),
   jazykoveRodiny: () => { naDnesniZemi(); nastavVrstvu('jazykoveRodiny', true); map?.flyTo({ center: [40, 35], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
-  karticky: () => import('./karticky.js?v=5ebfca0b').then((m) => m.otevriKarticky({ info: stav.info })),
-  zajimavosti: () => import('./zajimavosti.js?v=5ebfca0b').then((m) => m.otevriZajimavosti()),
-  tiskPohori: () => Promise.all([data('cesko_kraje.json'), data('cesko_pohori.json'), import('./tisk-kraje.js?v=5ebfca0b')]).then(([d, pohori, m]) => m.tiskniHtml(m.htmlPohori(d.features, pohori.features))),
-  tiskRek: () => Promise.all([data('cesko_kraje.json'), data('cesko_reky.json'), import('./tisk-kraje.js?v=5ebfca0b')]).then(([d, reky, m]) => m.tiskniHtml(m.htmlRek(d.features, reky.features))),
-  tiskKraju: () => data('cesko_kraje.json').then((d) => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskKraju = m.tiskniKraje(d.features); })),
-  tiskKrajuMesta: () => Promise.all([data('cesko_kraje.json'), data('cesko_mesta.json'), import('./tisk-kraje.js?v=5ebfca0b')]).then(([d, mesta, m]) => {
+  karticky: () => import('./karticky.js?v=ade2004f').then((m) => m.otevriKarticky({ info: stav.info })),
+  zajimavosti: () => import('./zajimavosti.js?v=ade2004f').then((m) => m.otevriZajimavosti()),
+  tiskPohori: () => Promise.all([data('cesko_kraje.json'), data('cesko_pohori.json'), import('./tisk-kraje.js?v=ade2004f')]).then(([d, pohori, m]) => m.tiskniHtml(m.htmlPohori(d.features, pohori.features))),
+  tiskRek: () => Promise.all([data('cesko_kraje.json'), data('cesko_reky.json'), import('./tisk-kraje.js?v=ade2004f')]).then(([d, reky, m]) => m.tiskniHtml(m.htmlRek(d.features, reky.features))),
+  tiskKraju: () => data('cesko_kraje.json').then((d) => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskKraju = m.tiskniKraje(d.features); })),
+  tiskKrajuMesta: () => Promise.all([data('cesko_kraje.json'), data('cesko_mesta.json'), import('./tisk-kraje.js?v=ade2004f')]).then(([d, mesta, m]) => {
     window.globus.posledniTiskKraju = m.tiskniKraje(d.features, { mesta: mesta.features.filter((f) => ['kraj', 'hl'].includes(f.properties.typ)) });
   }),
   vypravaHanzelka: () => vypravaId('hanzelka')(),
@@ -6744,18 +6742,18 @@ const AKCE = {
   vypravaPrvniLide: () => vypravaId('prvni-lide')(),
   vypravaLabe: () => vypravaId('labe')(),
   vypravaHranice: () => vypravaId('hranice')(),
-  kdoNepatri: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.kdoNepatri({ info: stav.info }); }),
-  kdoJsem: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.kdoJsem({ info: stav.info }); }),
-  vysNiz: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.vysNiz({ info: stav.info, data }); }),
-  naSever: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.naSever({ info: stav.info, data }); }),
-  sibenice: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.sibenice({ info: stav.info, data }); }),
-  slovniFotbal: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.slovniFotbal({ info: stav.info, data }); }),
-  stavitelMostu: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.mosty({ vek: vek() }); }),
-  osmismerka: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.osmismerka({ info: stav.info, vek: vek() }); }),
-  balonky: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.balonky({ info: stav.info, vek: vek() }); }),
-  odhadniObyvatele: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.odhadniObyvatele({ info: stav.info }); }),
-  seradStaty: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.seradStaty({ info: stav.info, data }); }),
-  odhadniVzdalenost: () => import('./minihry.js?v=5ebfca0b').then((m) => { window.globus.minihry = m; return m.odhadniVzdalenost({ info: stav.info, data }); }),
+  kdoNepatri: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.kdoNepatri({ info: stav.info }); }),
+  kdoJsem: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.kdoJsem({ info: stav.info }); }),
+  vysNiz: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.vysNiz({ info: stav.info, data }); }),
+  naSever: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.naSever({ info: stav.info, data }); }),
+  sibenice: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.sibenice({ info: stav.info, data }); }),
+  slovniFotbal: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.slovniFotbal({ info: stav.info, data }); }),
+  stavitelMostu: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.mosty({ vek: vek() }); }),
+  osmismerka: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.osmismerka({ info: stav.info, vek: vek() }); }),
+  balonky: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.balonky({ info: stav.info, vek: vek() }); }),
+  odhadniObyvatele: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.odhadniObyvatele({ info: stav.info }); }),
+  seradStaty: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.seradStaty({ info: stav.info, data }); }),
+  odhadniVzdalenost: () => import('./minihry.js?v=ade2004f').then((m) => { window.globus.minihry = m; return m.odhadniVzdalenost({ info: stav.info, data }); }),
   domecky: () => minihraZvirat('domecky'),
   krmeniZvirat: () => minihraZvirat('krmeni'),
   odMalych: () => minihraZvirat('odMalych'),
@@ -6764,7 +6762,7 @@ const AKCE = {
   vnitrozemiMore: () => minihraStatu('vnitrozemi'),
   ostrovPevnina: () => minihraStatu('ostrovPevnina'),
   casovaOsaStatu: () => minihraStatu('casovaOsa'),
-  kterymSmerem: () => Promise.all([import('./minihry.js?v=5ebfca0b'), data('cesko_mesta.json'), data('cesko_obrys.json').catch(() => null)]).then(([m, mesta, obrys]) => {
+  kterymSmerem: () => Promise.all([import('./minihry.js?v=ade2004f'), data('cesko_mesta.json'), data('cesko_obrys.json').catch(() => null)]).then(([m, mesta, obrys]) => {
     window.globus.minihry = m;
     return m.kterymSmerem({ mesta, obrys, vek: vek(), maly: document.body.classList.contains('predskolak') });
   }),
@@ -6773,15 +6771,15 @@ const AKCE = {
   kvizCzMestaFoto: () => kvizTema('cz_mestaFoto')(),
   kvizStavbyFoto: () => kvizTema('stavbyFoto')(),
   statDne: () => ukazStatDne(),
-  jaVeVesmiru: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriJaVeVesmiru()),
-  voyager: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriVoyager()),
-  astronauti: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriAstronauty()),
-  pozorovani: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriPozorovani()),
-  meritkoVesmiru: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriMeritko()),
-  poradiPlanet: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriPoradiPlanet()),
-  prilivOdliv: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriPrilivOdliv()),
-  slunecniHodiny: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriSlunecniHodiny()),
-  vesmirneRekordy: () => import('./vesmir-hrani.js?v=5ebfca0b').then((m) => m.otevriRekordy()),
+  jaVeVesmiru: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriJaVeVesmiru()),
+  voyager: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriVoyager()),
+  astronauti: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriAstronauty()),
+  pozorovani: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriPozorovani()),
+  meritkoVesmiru: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriMeritko()),
+  poradiPlanet: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriPoradiPlanet()),
+  prilivOdliv: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriPrilivOdliv()),
+  slunecniHodiny: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriSlunecniHodiny()),
+  vesmirneRekordy: () => import('./vesmir-hrani.js?v=ade2004f').then((m) => m.otevriRekordy()),
   kvizSouhvezdi: () => kvizTema('souhvezdi')(),
 
   sopky: () => { naDnesniZemi(); nastavVrstvu('sopky', true); map?.flyTo({ center: [20, 25], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
@@ -6794,32 +6792,32 @@ const AKCE = {
   proudy: () => { naDnesniZemi(); nastavVrstvu('proudy', true); map?.flyTo({ center: [-30, 30], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   vyska: () => { naDnesniZemi(); nastavVrstvu('vyska', true); map?.flyTo({ center: [85, 30], zoom: zoomCeleZeme() + 0.6, pitch: 0, bearing: 0, duration: 1600 }); },
   mestaKruhy: () => { naDnesniZemi(); nastavVrstvu('mestaKruhy', true); map && priletNaRamecek([12.1, 48.55, 18.86, 51.06], 7.2); },
-  letovyCas: () => import('./letovy-cas.js?v=5ebfca0b').then((m) => m.otevriLetovyCas()),
-  soukromi: () => import('./rodice-nastroje.js?v=5ebfca0b').then((m) => m.otevriSoukromi()),
-  nahlasitChybu: () => import('./rodice-nastroje.js?v=5ebfca0b').then((m) => m.otevriNahlaseniChyby()),
+  letovyCas: () => import('./letovy-cas.js?v=ade2004f').then((m) => m.otevriLetovyCas()),
+  soukromi: () => import('./rodice-nastroje.js?v=ade2004f').then((m) => m.otevriSoukromi()),
+  nahlasitChybu: () => import('./rodice-nastroje.js?v=ade2004f').then((m) => m.otevriNahlaseniChyby()),
   povesti: () => { naDnesniZemi(); nastavVrstvu('povesti', true); map?.flyTo({ center: [15, 45], zoom: zoomCeleZeme() + 0.6, pitch: 0, bearing: 0, duration: 1600 }); },
   vynalezy: () => { naDnesniZemi(); nastavVrstvu('vynalezy', true); map?.flyTo({ center: [20, 35], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   ohrozena: () => { naDnesniZemi(); nastavVrstvu('ohrozena', true); map?.flyTo({ center: [40, 5], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   nastroje: () => { naDnesniZemi(); nastavVrstvu('nastroje', true); map?.flyTo({ center: [30, 15], zoom: zoomCeleZeme(), pitch: 0, bearing: 0, duration: 1600 }); },
   vylety: () => { naDnesniZemi(); nastavVrstvu('vylety', true); map && priletNaRamecek([12.1, 48.55, 18.86, 51.06], 7.4); },
-  slovnicek: () => import('./slovnicek.js?v=5ebfca0b').then((m) => m.otevriSlovnicek({ letNa: letNaPriklad })),
-  rocniObdobi: () => import('./rocni-obdobi.js?v=5ebfca0b').then((m) => m.otevriRocniObdobi()),
-  vesmirnyKalendar: () => import('./vesmir-kalendar.js?v=5ebfca0b').then((m) => m.otevriKalendar()),
-  raketa: () => import('./raketa.js?v=5ebfca0b').then((m) => (window.globus.raketa = m.otevriRaketu({ onPristani: (t) => pas?.objev('pristani', t) }))),
+  slovnicek: () => import('./slovnicek.js?v=ade2004f').then((m) => m.otevriSlovnicek({ letNa: letNaPriklad })),
+  rocniObdobi: () => import('./rocni-obdobi.js?v=ade2004f').then((m) => m.otevriRocniObdobi()),
+  vesmirnyKalendar: () => import('./vesmir-kalendar.js?v=ade2004f').then((m) => m.otevriKalendar()),
+  raketa: () => import('./raketa.js?v=ade2004f').then((m) => (window.globus.raketa = m.otevriRaketu({ onPristani: (t) => pas?.objev('pristani', t) }))),
   radiohra: () => {
     if (!radia) return;
     if (!navigator.onLine) return zobrazStav('📴 Rádia potřebují internet.', 4000);
-    import('./radiohra.js?v=5ebfca0b').then((m) => m.spustRadioHru({
+    import('./radiohra.js?v=ade2004f').then((m) => m.spustRadioHru({
       radia, info: () => stav.info, otevriInfo, hlavicka, naDnesniZemi, vek,
       priletNa: (bod, zoom) => { zastavOtaceni(); map?.flyTo({ center: bod, zoom, offset: posunKMistu(), duration: 1800 }); },
       onKonec: (body) => { if (body >= 4) pas?.hra('radiohra'); },
     }));
   },
-  duel: () => import('./duel.js?v=5ebfca0b').then((m) => (window.globus.duel = m.otevriDuel({ info: () => stav.info, vek, onKonec: () => pas?.hra('duel') }))),
+  duel: () => import('./duel.js?v=ade2004f').then((m) => (window.globus.duel = m.otevriDuel({ info: () => stav.info, vek, onKonec: () => pas?.hra('duel') }))),
   dvaIpady: () => otevriDvaIpady(),
   hledacka: ({ dino = false, volby = null } = {}) => {
     if (!map) return;
-    return import('./hledacka.js?v=5ebfca0b').then((m) => {
+    return import('./hledacka.js?v=ade2004f').then((m) => {
       hledackaHra = m.hledacka({
         map, vek, zoomCeleZeme,
         zapni: () => { kviz.zavri(); zapniRezimKvizu('hledacka', { hra: true }); },
@@ -6834,12 +6832,12 @@ const AKCE = {
   dinoExpedice: () => AKCE.hledacka({ dino: true }),
   // Hledačka zvířat (K104) – každé kolo pět zvířat z jiného prostředí; Najdi trojmezí (K128).
   hledackaZvirat: () => data('zvirata.json').then((d) => AKCE.hledacka({ volby: (m) => ({ ukoly: () => m.ukolyZvirat(d, PROSTREDI_ZVIRAT) }) })),
-  najdiTrojmezi: () => import('./sady2.js?v=5ebfca0b').then(({ SADY2 }) => AKCE.hledacka({ volby: (m) => m.ukolyTrojmezi(SADY2.trojmezi?.body) })),
+  najdiTrojmezi: () => import('./sady2.js?v=ade2004f').then(({ SADY2 }) => AKCE.hledacka({ volby: (m) => m.ukolyTrojmezi(SADY2.trojmezi?.body) })),
   cestovatel: () => {
     if (!map) return;
     naDnesniZemi();
     zavriInfo();
-    return import('./cestovatel.js?v=5ebfca0b').then((m) => (window.globus.cestovatel = m.cestovatel({ map, zastavOtaceni, onKonec: (hv) => { if (hv >= 3) pas?.hra('cestovatel'); } })).start());
+    return import('./cestovatel.js?v=ade2004f').then((m) => (window.globus.cestovatel = m.cestovatel({ map, zastavOtaceni, onKonec: (hv) => { if (hv >= 3) pas?.hra('cestovatel'); } })).start());
   },
   turnaj: () => otevriTurnaj(),
   kvizZvirata: () => kvizTema('zvirata')(),
@@ -6877,14 +6875,14 @@ const AKCE = {
       h('button', { type: 'button', class: 'stitek', onclick: () => { zavriInfo(); AKCE.rezPrikop(); } }, '🌊 Mariánský příkop'),
       h('button', { type: 'button', class: 'stitek', onclick: () => { zavriInfo(); AKCE.rezEverest(); } }, '🏔️ Mount Everest'),
       h('button', { type: 'button', class: 'stitek', onclick: () => { zavriInfo(); AKCE.rezAtlantik(); } }, '🌍 Dno Atlantiku'))),
-  casovaOsa: () => import('./historie.js?v=5ebfca0b').then((m) => m.otevriCasovouOsu({ eryPravek: ERY_PRAVEK, ery: ERY, ukazPravek, ukazEru, naDnesniZemi })),
-  driveDnes: () => { naDnesniZemi(); import('./drive-dnes.js?v=5ebfca0b').then((m) => m.otevriDriveDnes({ map, zastavOtaceni, prvniPopisek: prvniPopisek() })); },
+  casovaOsa: () => import('./historie.js?v=ade2004f').then((m) => m.otevriCasovouOsu({ eryPravek: ERY_PRAVEK, ery: ERY, ukazPravek, ukazEru, naDnesniZemi })),
+  driveDnes: () => { naDnesniZemi(); import('./drive-dnes.js?v=ade2004f').then((m) => m.otevriDriveDnes({ map, zastavOtaceni, prvniPopisek: prvniPopisek() })); },
   // Při kreslení se glóbus nesmí točit – čára by „ujela“ (dotyk v kreslení otáčení sám nezastaví).
   kreslit: () => {
     ukonciUkolNaMape();
     naDnesniZemi();
     zastavOtaceni();
-    return import('./kresleni.js?v=5ebfca0b').then((m) => {
+    return import('./kresleni.js?v=ade2004f').then((m) => {
       if (ukolNaMape) return;
       kresleniMapy = m.kresleni({ map, zobrazStav });
       kresleniMapy.zapni();
@@ -6941,7 +6939,7 @@ const AKCE = {
   mojeNaMape: () => ovladani?.otevri('vrstvy:moje'),
   // Nastavení rovnou (B059) – otevře nápovědu a skočí na ⚙️ Nastavení.
   // Náhodný rychlý kvíz – přednostně nehraný (stejně jako „👉 Zkus i…“).
-  nahodnyKviz: () => import('./kvizy3.js?v=5ebfca0b').then((m) => {
+  nahodnyKviz: () => import('./kvizy3.js?v=ade2004f').then((m) => {
     // Obce kolem domova bez nastaveného domova nejdou – pak jiný kvíz.
     const domov = denik.mista.some((x) => x.druh === 'domov');
     const k = m.doporucKviz(null);
@@ -6993,7 +6991,7 @@ async function spustPoklad() {
   if (!map) return;
   const ukol = zacniUkolNaMape('poklad', 'Načítám poklad…', 'Konec hledání');
   let poklad;
-  try { poklad = await import('./zabava.js?v=5ebfca0b'); } catch (e) {
+  try { poklad = await import('./zabava.js?v=ade2004f'); } catch (e) {
     if (ukolNaMape === ukol) ukonciUkolNaMape();
     throw e;
   }
@@ -7028,7 +7026,7 @@ function hledejPokladZMapy(e) {
 // Můj cestovatel na glóbu (postavička, která přeletí do každého otevřeného státu).
 let avatar = null;
 let avatarP = null;
-const nactiAvatar = () => (avatarP ||= import('./avatar.js?v=5ebfca0b').then((m) => {
+const nactiAvatar = () => (avatarP ||= import('./avatar.js?v=ade2004f').then((m) => {
   avatar = m.vytvorAvatar({ maplibregl, map, data, bezAnimaci: () => !!pristupnost().bezAnimaci });
   return avatar;
 }));
@@ -7076,20 +7074,20 @@ const DATA_KVIZU_VRSTEV = {
 function dataKvizuVrstev(klic) {
   const p = new Set(DATA_KVIZU_VRSTEV[klic] || []);
   return Promise.all([
-    p.has('historie') ? import('./historie-statu.js?v=5ebfca0b').then((m) => m.HISTORIE_STATU) : null,
+    p.has('historie') ? import('./historie-statu.js?v=ade2004f').then((m) => m.HISTORIE_STATU) : null,
     p.has('zvirata') ? data('zvirata.json') : null,
-    p.has('velikosti') ? import('./velikosti-zvirat.js?v=5ebfca0b') : null,
-    p.has('sady2') ? import('./sady2.js?v=5ebfca0b').then((m) => m.SADY2) : null,
-    p.has('sady') ? import('./body-vrstvy.js?v=5ebfca0b').then((m) => m.SADY) : null,
+    p.has('velikosti') ? import('./velikosti-zvirat.js?v=ade2004f') : null,
+    p.has('sady2') ? import('./sady2.js?v=ade2004f').then((m) => m.SADY2) : null,
+    p.has('sady') ? import('./body-vrstvy.js?v=ade2004f').then((m) => m.SADY) : null,
     p.has('statyGeo') ? data('staty_hruby.json') : null,
-    p.has('spz') ? import('./okresy-spz.js?v=5ebfca0b').then((m) => m.SPZ_OKRESU) : null,
+    p.has('spz') ? import('./okresy-spz.js?v=ade2004f').then((m) => m.SPZ_OKRESU) : null,
     p.has('cyklo') ? data('cyklostezky.json') : null, p.has('cyklo') ? data('cesko_mesta.json') : null,
   ]).then(([historie, zvirata, velikosti, sady2, sady, statyGeo, spz, cyklo, ceskoMesta]) => ({ historie, zvirata, velikosti, sady2, sady, statyGeo, spz, cyklo, ceskoMesta }));
 }
 function dataRychlehoKvizu(klic) {
   const domov = denik.mista.find((x) => x.druh === 'domov');
   // Kvízy o Česku potřebují data Česka (a „Ve kterém kraji to je?“ i hrady).
-  return Promise.all([import('./kvizy3.js?v=5ebfca0b'), klic === 'jizda' ? data('jizda.json').catch(() => ({})) : null,
+  return Promise.all([import('./kvizy3.js?v=ade2004f'), klic === 'jizda' ? data('jizda.json').catch(() => ({})) : null,
     ['krajTvar', 'krajKde', 'horyCeska', 'rekyMest', 'povestiKraj'].includes(klic) ? nactiCesko() : null, klic === 'krajKde' ? data('hrady.json').catch(() => null) : null,
     klic === 'krajKde' ? data('cesko_kraje_obsah.json').catch(() => null) : null,
     klic === 'teplo' ? data('podnebi.json').then((d) => d.mesta).catch(() => null) : null,
@@ -7163,7 +7161,7 @@ function otevriOblibene() {
 }
 
 // ---------------------------------------------------------------- rychlé přepnutí profilu (sourozenci)
-import('./rodice-zaklad.js?v=5ebfca0b').then((r) => {
+import('./rodice-zaklad.js?v=ade2004f').then((r) => {
   const p = r.profily();
   if (p.seznam.length < 2) return;
   const aktivni = r.aktivniProfil();
@@ -7182,7 +7180,7 @@ import('./rodice-zaklad.js?v=5ebfca0b').then((r) => {
         const z = r.zamek();
         if (x.id !== p.aktivni && z.pin && z.profily) {
           d.close();
-          const { zeptejSeNaPin } = await import('./rodice-nastroje.js?v=5ebfca0b');
+          const { zeptejSeNaPin } = await import('./rodice-nastroje.js?v=ade2004f');
           if (!(await zeptejSeNaPin())) return;
         }
         if (r.prepniProfil(x.id)) location.reload(); else d.close();
@@ -7195,11 +7193,11 @@ import('./rodice-zaklad.js?v=5ebfca0b').then((r) => {
 
 // ---------------------------------------------------------------- vzkaz, plán dne a splněný týdenní cíl
 function kontrolaCilu() {
-  Promise.all([import('./rodice3.js?v=5ebfca0b'), import('./rodice2.js?v=5ebfca0b')]).then(([r3, r2]) => {
+  Promise.all([import('./rodice3.js?v=ade2004f'), import('./rodice2.js?v=ade2004f')]).then(([r3, r2]) => {
     let cile = {};
     try { cile = JSON.parse(localStorage.getItem('globus-cile') || '{}'); } catch { /* nic */ }
     if (r3.cilSplnenPoprve(r2.pokrokTydne(), cile)) {
-      import('./efekty.js?v=5ebfca0b').then((m) => m.oslava());
+      import('./efekty.js?v=ade2004f').then((m) => m.oslava());
       oznam('🎉 Splnil(a) jsi týdenní cíl! Řekni to rodičům – v Pro rodiče je diplom na tisk.', 9000);
     }
   });
@@ -7218,8 +7216,6 @@ function sNacitanim(vysledek, zpozdeni = 400) {
   return vysledek;
 }
 window.globus.sNacitanim = sNacitanim;
-// Dlaždice z „Co je nového“ (K264) – sekce 🆕 Nové v Objevuj; seznam přijde s nápovědou (načte se po startu).
-let noveDlazdice = null;
 // Hlavní ovládání (dávka 549): dok 🚀 Objevuj · 🎯 Hraj · 🛂 Moje a List vlevo – viz ovladani.js.
 const akceDlazdice = (k) => typeof AKCE[k] === 'function' && !skrytaAkce(k);
 // Co je na glóbu zapnuté navíc (proti výchozí mapě, i mřížka nebo 3D z Vzhledu mapy) – štítky a počty na stránce
@@ -7251,7 +7247,6 @@ ovladani = vytvorOvladani({
     if (!jenZjistit) nastavVrstvu(id, false);
     return true;
   },
-  nove: () => noveDlazdice || [],
   vrstva: (id) => (id === 'tema' ? (TEMATA_MAPY[stav.tema] ? { nazev: TEMATA_MAPY[stav.tema].nazev, ikona: '🎨' } : null)
     : VRSTVA[id] && !skrytaVrstva(id) ? { nazev: VRSTVA[id].nazev, ikona: IKONY_VRSTEV[id] || '•' } : null),
   zapnute: zapnuteNavic,
@@ -7384,13 +7379,12 @@ function coDal(druh, id) {
     h('p', { class: 'nadtitul' }, 'Co dál?'),
     h('div', { class: 'co-dal-tlacitka' }, ...seznam.map(([ikona, text, akce]) => h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: akce }, `${ikona} ${text}`))));
 }
-// Nápověda a novinky (napoveda.js) se načtou až při otevření nebo po startu glóbu (A004).
-const nactiNapovedu = () => import('./napoveda.js?v=5ebfca0b');
+// Nápověda a novinky se načtou až při otevření.
+const nactiNapovedu = () => import('./napoveda.js?v=ade2004f');
 function otevriNapovedu(novinky = false) {
   const d = $('#napoveda');
   const api = { akce: AKCE, skryta: (k) => skrytaAkce(k), zavri: () => d.close() };
   return nactiNapovedu().then((m) => {
-    noveDlazdice ||= m.noveDlazdice?.() || null;
     (novinky ? m.vykresliNovinky : m.vykresliNapovedu)($('#napoveda-obsah'), api);
     if (!d.open) d.showModal();
   }).catch(() => sluzbaNejde('Nápověda'));
@@ -7410,18 +7404,9 @@ prepinacTlampacu.addEventListener('click', () => {
 ukazStavTlampacu();
 document.addEventListener('globus-chyba-cteni', () => oznam('Český hlas se nepodařilo načíst. Zkus čtení znovu.', 4500));
 
-const popisyDoku = {
-  objevuj: 'Objevuj. Vyber si mapu nebo místo, které chceš prozkoumat.',
-  hraj: 'Hraj. Vyber si hru, kvíz nebo výpravu.',
-  moje: 'Moje. Tady najdeš svůj pas, oblíbené položky a nastavení.',
-};
 for (const akce of document.querySelectorAll('.dok-tlacitko, #domu')) {
-  const domov = akce.dataset.domov;
   const nazev = akce.querySelector('.dok-popisek')?.textContent || 'Celá Země';
-  const popis = () => akce.getAttribute('aria-expanded') === 'true'
-    ? `${nazev}. Zavře otevřenou nabídku.`
-    : popisyDoku[domov] || 'Celá Země. Oddálí mapu a ukáže celý glóbus.';
-  akceSCtenim(akce, nazev, popis, 'dok-volba', { znacka: 'div' });
+  akceSCtenim(akce, nazev, 'dok-volba', { znacka: 'div' });
 }
 
 // Automatické předčítání může běžet i se schovanými tlampači.
@@ -7625,7 +7610,7 @@ let popiskyNacteny = false;
 let pismoCasovac = 0;
 function pismoNaMape() {
   if (!map || !stylMapyNacten || (faktorPisma() === 1 && !popiskyNacteny)) return;
-  import('./popisky.js?v=5ebfca0b').then((m) => { popiskyNacteny = true; m.nastavPopisky(map, faktorPisma()); }).catch(() => {});
+  import('./popisky.js?v=ade2004f').then((m) => { popiskyNacteny = true; m.nastavPopisky(map, faktorPisma()); }).catch(() => {});
 }
 document.addEventListener('globus-pismo', () => { clearTimeout(pismoCasovac); pismoCasovac = setTimeout(pismoNaMape, 250); });
 
@@ -7691,7 +7676,7 @@ const pas = new Pas({
       zobrazStav(`🛂 Razítko z výpravy: ${stav.info[id].name}`, 3500);
       razitkoBuch(id);
     } else if (!kviz.otevreny && !souboj?.aktivni && stav.info[id]) {
-      import('./efekty.js?v=5ebfca0b').then((m) => m.konfety(60));
+      import('./efekty.js?v=ade2004f').then((m) => m.konfety(60));
       zvuk('ok');
       oznam(`🛂 Nové razítko v pasu: ${stav.info[id].name}!`, 3500);
       razitkoBuch(id);
@@ -7888,7 +7873,7 @@ let nocniObloha = null;
 let vesmirP = null;
 function nactiVesmir() {
   if (!map) return Promise.resolve(null);
-  vesmirP ||= Promise.all([import('./vesmir.js?v=5ebfca0b'), import('./obloha.js?v=5ebfca0b')]).then(([{ Vesmir }, { Obloha }]) => {
+  vesmirP ||= Promise.all([import('./vesmir.js?v=ade2004f'), import('./obloha.js?v=ade2004f')]).then(([{ Vesmir }, { Obloha }]) => {
     vesmir = vytvorVesmir(Vesmir);
     nocniObloha = vytvorDalekohled(Obloha);
     window.globus.vesmir = vesmir;
@@ -7926,11 +7911,11 @@ const vytvorVesmir = (Vesmir) => new Vesmir({
 });
 // Vesmírné nástroje (assets/vesmir-nastroje.js) a „Dnes večer na obloze“ (assets/nebe.js) – načtou se až při použití.
 function otevriNebe() {
-  return import('./nebe.js?v=5ebfca0b').then((m) => m.otevriNebe({ bod: odkudCesta || PRAHA, kde: odkudCesta ? 'z místa, kde jsi' : 'z Prahy' }));
+  return import('./nebe.js?v=ade2004f').then((m) => m.otevriNebe({ bod: odkudCesta || PRAHA, kde: odkudCesta ? 'z místa, kde jsi' : 'z Prahy' }));
 }
 function otevriNastroj(id) {
   if (id === 'nebe') return otevriNebe();
-  return import('./vesmir-nastroje.js?v=5ebfca0b').then((m) => m.otevriNastroj(id, { vesmir, pas }));
+  return import('./vesmir-nastroje.js?v=ade2004f').then((m) => m.otevriNastroj(id, { vesmir, pas }));
 }
 // Cesta světlem a ostatní nástroje i z Objevuj a z hledání (vesmír se otevře, je-li potřeba).
 async function nastrojVeVesmiru(id) {
@@ -8179,8 +8164,7 @@ function otevriOtazkuDne() {
   });
   if (!d.open) d.showModal();
 }
-infoP.then(() => (location.search ? null : nactiNapovedu().catch(() => null))).then((napoveda) => {
-  noveDlazdice = napoveda?.noveDlazdice?.() || noveDlazdice;
+infoP.then(() => {
   // Klidný start: nic samo nevyskočí – žádný průvodce ani okno Co je nového (novinky jsou v nápovědě).
   // Vracejícímu se návštěvníkovi jen krátké oznámení o dnešním svátku, které samo zmizí.
   const text = NAVRAT ? svatekKOznameni() || '' : '';
@@ -8313,7 +8297,7 @@ function otevriPas() {
     onRodice: () => ukazRodice(),
   });
   if (!odmenaModul) {
-    import('./rodice2.js?v=5ebfca0b').then((x) => {
+    import('./rodice2.js?v=ade2004f').then((x) => {
       odmenaModul = x;
       // Jen doplnit řádek, nepřekreslovat – dítě mezitím mohlo otevřít diplom a překreslení by ho vrátilo zpět do pasu.
       // Při dalším vykreslení pasu už je řádek jeho součástí (odmena v možnostech).
@@ -8332,7 +8316,7 @@ const denik = new Denik({ map });
 let rodiceP = null;
 let rodiceOdemceno = false;
 function ukazRodice({ denPlanu } = {}) {
-  rodiceP ||= import('./rodice.js?v=5ebfca0b').then(({ Rodice }) => new Rodice({
+  rodiceP ||= import('./rodice.js?v=ade2004f').then(({ Rodice }) => new Rodice({
     info: () => stav.info, data, pas, denik,
     get denni() { return denni; },
     get skola() { return skola; },
@@ -8343,7 +8327,7 @@ function ukazRodice({ denPlanu } = {}) {
     console.warn('rodiče', e);
     return null;
   });
-  const zobraz = () => Promise.all([rodiceP, import('./rodice-nastroje.js?v=5ebfca0b'), import('./rodice2.js?v=5ebfca0b'), import('./rodice3.js?v=5ebfca0b'), import('./zabava3.js?v=5ebfca0b')]).then(([r, n, r2, r3, z3]) => r?.vykresli($('#pas-obsah'), () => [
+  const zobraz = () => Promise.all([rodiceP, import('./rodice-nastroje.js?v=ade2004f'), import('./rodice2.js?v=ade2004f'), import('./rodice3.js?v=ade2004f'), import('./zabava3.js?v=ade2004f')]).then(([r, n, r2, r3, z3]) => r?.vykresli($('#pas-obsah'), () => [
     n.sekceTyden(stav.info),
     r2.sekceCile(),
     (() => {
@@ -8353,7 +8337,7 @@ function ukazRodice({ denPlanu } = {}) {
       const nastavene = Object.entries(cile).filter(([, v]) => v > 0);
       if (!nastavene.length || !nastavene.every(([k, v]) => (pokrok[k] || 0) >= v)) return null;
       return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🏅 Týdenní cíl je splněný!'),
-        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => import('./rodice-zaklad.js?v=5ebfca0b').then((z) => { const p = z.aktivniProfil(); window.globus.posledniDiplom = r3.tiskniDiplomCile({ jmeno: p.jmeno, ikona: p.ikona, cile, pokrok }); }) }, '🖨️ Vytisknout diplom'));
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => import('./rodice-zaklad.js?v=ade2004f').then((z) => { const p = z.aktivniProfil(); window.globus.posledniDiplom = r3.tiskniDiplomCile({ jmeno: p.jmeno, ikona: p.ikona, cile, pokrok }); }) }, '🖨️ Vytisknout diplom'));
     })(),
     r3.sekcePlan({ temata: KVIZ_TEMATA }),
     r3.sekceVzkaz(),
@@ -8366,9 +8350,6 @@ function ukazRodice({ denPlanu } = {}) {
       temata: KVIZ_TEMATA,
       hraj: (t) => { $('#pas').close(); kviz.nastaveni.vyber = 'chyby'; kvizTema(t)(); },
       nazvy: Object.fromEntries(OBJEVUJ.flatMap((s) => s.polozky.map(([, nazev, , klic]) => [klic, nazev]))),
-      dlazdice: OBJEVUJ.flatMap((s) => s.polozky.map(([ikona, nazev, , klic]) => [klic, nazev, ikona, PRO_PREDSKOLAKY.has(klic)])).filter(([k]) => typeof AKCE[k] === 'function'),
-      spust: (k) => { $('#pas').close(); AKCE[k]?.(); },
-      pro5az7: vek() === '5-7' || document.body.classList.contains('predskolak'),
       info: stav.info,
       rychly: (k) => { $('#pas').close(); rychlyKviz(k); },
     }),
@@ -8402,7 +8383,7 @@ function ukazRodice({ denPlanu } = {}) {
     if (denPlanu != null) document.querySelector(`#pas[open] .plan-tydne select[data-den="${denPlanu}"]`)?.focus();
   });
   if (zamcenaNastaveni() && !rodiceOdemceno) {
-    import('./rodice-nastroje.js?v=5ebfca0b').then((n) => n.zeptejSeNaPin()).then((ok) => { if (ok) { rodiceOdemceno = true; zobraz(); } else $('#pas').close(); });
+    import('./rodice-nastroje.js?v=ade2004f').then((n) => n.zeptejSeNaPin()).then((ok) => { if (ok) { rodiceOdemceno = true; zobraz(); } else $('#pas').close(); });
   } else zobraz();
 }
 window.globus.denik = denik;
@@ -8590,10 +8571,10 @@ const vypravy = map ? new Vypravy({
   // Zastávka v novém státě = razítko do pasu (F042); vrací stát zastávky.
   // Postavička cestovatele (je-li zapnutá) letí se zastávkou (E052).
   navstivBod: (bod) => { avatar?.presunNa(bod); return statNaMiste(bod).then((id) => { pas.stat(id); return id; }).catch(() => null); },
-  vedelJsi: (id) => import('./jmena-statu.js?v=5ebfca0b').then((m) => m.VEDEL_JSI[id] || null).catch(() => null),
+  vedelJsi: (id) => import('./jmena-statu.js?v=ade2004f').then((m) => m.VEDEL_JSI[id] || null).catch(() => null),
   // Kvíz z výpravy (F038): státy zastávek a spuštění sady otázek v okně rychlých kvízů.
   statyBodu: (body) => Promise.all(body.map((b) => statNaMiste(b).catch(() => null))).then((ids) => ids.map((id) => (id && stav.info[id]?.stat ? { id, name: stav.info[id].name } : null))),
-  kviz: (nazev, otazky) => import('./kvizy3.js?v=5ebfca0b').then((m) => m.hrajSadu(nazev, otazky, {})),
+  kviz: (nazev, otazky) => import('./kvizy3.js?v=ade2004f').then((m) => m.hrajSadu(nazev, otazky, {})),
   coDal: (id) => coDal('vyprava', id),
 }) : null;
 window.globus.vypravy = vypravy;
@@ -9048,7 +9029,7 @@ Promise.all([infoP, mapaPripravena]).then(() => {
   history.replaceState(null, '', location.pathname + location.hash);
   zastavOtaceni();
   if (q.get('prehled') || q.get('otazky')) {
-    import('./rodice2.js?v=5ebfca0b').then((m) => {
+    import('./rodice2.js?v=ade2004f').then((m) => {
       if (q.get('prehled')) {
         const p = m.prectiPokrok(q.get('prehled'));
         if (p) otevriInfo(...m.kartaPokroku(p)); else oznam('Odkaz s pokrokem se nepodařilo přečíst.');
@@ -9059,7 +9040,7 @@ Promise.all([infoP, mapaPripravena]).then(() => {
       }
     });
   } else if (q.get('vysledek')) {
-    import('./rodice-nastroje.js?v=5ebfca0b').then((m) => {
+    import('./rodice-nastroje.js?v=ade2004f').then((m) => {
       const v = m.prectiVysledek(q.get('vysledek'));
       if (v) otevriInfo(...m.kartaVysledku(v)); else oznam('Odkaz s výsledkem se nepodařilo přečíst.');
     });
@@ -9236,16 +9217,16 @@ if (window.visualViewport) {
 
 // ---------------------------------------------------------------- pro rodiče: projektor, přestávka, profil
 document.body.classList.toggle('projektor', projektor());
-hlidejPrestavku(() => import('./rodice-nastroje.js?v=5ebfca0b').then((m) => m.ukazPrestavku()));
+hlidejPrestavku(() => import('./rodice-nastroje.js?v=ade2004f').then((m) => m.ukazPrestavku()));
 // Časový zámek („Kdy se dá glóbus používat“): mimo povolené hodiny glóbus odpočívá; rodič odemkne PINem.
 {
   const hlidejHodiny = () => {
     let nastaveno = false;
     try { nastaveno = !!JSON.parse(localStorage.getItem('globus-hodiny') || 'null') && sessionStorage.getItem('globus-hodiny-odemceno') !== '1'; } catch { /* nic */ }
     if (!nastaveno || document.getElementById('odpocinek')?.open) return;
-    import('./rodice2.js?v=5ebfca0b').then((m) => {
+    import('./rodice2.js?v=ade2004f').then((m) => {
       if (!m.jeMimoHodiny()) return;
-      m.ukazOdpocinek(() => import('./rodice-nastroje.js?v=5ebfca0b').then((n) => n.zeptejSeNaPin()).then((ok) => {
+      m.ukazOdpocinek(() => import('./rodice-nastroje.js?v=ade2004f').then((n) => n.zeptejSeNaPin()).then((ok) => {
         if (ok) try { sessionStorage.setItem('globus-hodiny-odemceno', '1'); } catch { /* nic */ }
         return ok;
       }));
@@ -9404,7 +9385,7 @@ function otevriDvaIpady(kod = '') {
   naDnesniZemi();
   zavriInfo();
   kviz.zavri();
-  return import('./dvaipady.js?v=5ebfca0b').then((m) => {
+  return import('./dvaipady.js?v=ade2004f').then((m) => {
     dvaHra = m.dvaIpady({
       map, info: () => stav.info, data, vek, zastavOtaceni, zobrazStav, prvniPopisek,
       kanal: () => SPOJENI_KANALEM || new URLSearchParams(location.search).get('spojeni') === 'kanal',
@@ -9436,7 +9417,7 @@ function otevriTurnaj() {
       }, '▶ Hrát rodinný kvíz'),
       htmlDiplomuTurnaje() ? h('button', {
         type: 'button', class: 'tlacitko-sekundarni turnaj-diplom',
-        onclick: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniDiplomTurnaje = m.tiskniHtml(htmlDiplomuTurnaje()); }),
+        onclick: () => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniDiplomTurnaje = m.tiskniHtml(htmlDiplomuTurnaje()); }),
       }, '🖨️ Diplom pro vítěze') : null)));
   if (!d.open) d.showModal();
 }
@@ -9549,14 +9530,14 @@ mapaPripravena.then(() => {
     const dnes = new Date().toISOString().slice(0, 10);
     if (localStorage.getItem('globus-zajimavost') !== dnes && NAVRAT) {
       // Jen když lišta zrovna nic neříká – zajímavost nesmí přepsat nápovědu nebo výsledek, který dítě čte.
-      import('./zajimavosti.js?v=5ebfca0b').then((m) => setTimeout(() => {
+      import('./zajimavosti.js?v=ade2004f').then((m) => setTimeout(() => {
         if (!$('#stav').hidden) return;
         try { localStorage.setItem('globus-zajimavost', dnes); } catch { /* nic */ }
         zobrazStav(`💡 Věděl jsi, že… ${m.zajimavostDne()}`, 9000);
       }, 4000));
     }
   } catch { /* soukromé okno */ }
-  setTimeout(() => import('./rodice3.js?v=5ebfca0b').then((m) => {
+  setTimeout(() => import('./rodice3.js?v=ade2004f').then((m) => {
     // Vzkaz hlasem (J017): oznámení, po klepnutí na ně se nahrávka pustí.
     // Po klepnutí se otevře okno vzkazu – dítě v něm může rodičům odpovědět hlasem (K222).
     m.hlasovyVzkaz?.().then((hv) => {
@@ -9579,13 +9560,13 @@ mapaPripravena.then(() => {
     kontrolaCilu();
   }), 6000);
   // Zima: chvilku sněží (jednou za den), narozeniny: přání a konfety (jednou za den).
-  setTimeout(() => import('./zabava3.js?v=5ebfca0b').then((m) => {
+  setTimeout(() => import('./zabava3.js?v=ade2004f').then((m) => {
     const dnes = new Date().toISOString().slice(0, 10);
     try {
       if (localStorage.getItem('globus-snih') !== dnes && m.snih()) localStorage.setItem('globus-snih', dnes);
       if (m.jsouNarozeniny() && localStorage.getItem('globus-narozeniny-prani') !== dnes) {
         localStorage.setItem('globus-narozeniny-prani', dnes);
-        import('./efekty.js?v=5ebfca0b').then((e) => e.oslava());
+        import('./efekty.js?v=ade2004f').then((e) => e.oslava());
         // Narozeninová výprava (E066): klepnutím na přání se otevře, jak se slaví narozeniny ve světě.
         oznam('🎂 Všechno nejlepší k narozeninám! Klepni a podívej se, jak se slaví narozeniny ve světě.', 12000, () => AKCE.narozeninySveta());
         mluv('Všechno nejlepší k narozeninám!');
@@ -9601,7 +9582,7 @@ mapaPripravena.then(() => {
   });
   // Úklid: data smazaných profilů a varování, když dochází místo v úložišti.
   setTimeout(() => {
-    import('./rodice-zaklad.js?v=5ebfca0b').then((r) => {
+    import('./rodice-zaklad.js?v=ade2004f').then((r) => {
       const ids = new Set(r.profily().seznam.map((x) => x.id));
       try { for (const k of Object.keys(localStorage)) if (k.startsWith('globus-profil:') && !ids.has(k.slice(14))) localStorage.removeItem(k); } catch { /* nic */ }
     });
@@ -9611,10 +9592,10 @@ mapaPripravena.then(() => {
     }).catch(() => {});
   }, 12_000);
   // Anglický režim (na procvičení) se načte, jen když je zapnutý.
-  try { if (localStorage.getItem('globus-anglicky') === '1') import('./anglicky-rezim.js?v=5ebfca0b').then((m) => m.pouzij(true)); } catch { /* soukromé okno */ }
+  try { if (localStorage.getItem('globus-anglicky') === '1') import('./anglicky-rezim.js?v=ade2004f').then((m) => m.pouzij(true)); } catch { /* soukromé okno */ }
   // Kresby z minula (kreslení po glóbu) se ukážou hned.
   try {
-    if (map && localStorage.getItem('globus-kresby')?.length > 4) import('./kresleni.js?v=5ebfca0b').then((m) => m.kresleni({ map, zobrazStav }));
+    if (map && localStorage.getItem('globus-kresby')?.length > 4) import('./kresleni.js?v=ade2004f').then((m) => m.kresleni({ map, zobrazStav }));
   } catch { /* soukromé okno */ }
   if (usporny()) pouzijUsporu(true);
   else if (!uspornyNastaven() && slabeZarizeni()) {

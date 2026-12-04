@@ -106,7 +106,6 @@ a { color: var(--akcent); }
 .podklad-politicka { background: linear-gradient(135deg, #f6d7a7 0 30%, #cfe6b8 30% 52%, #a8d5f2 52% 62%, #f3c2c2 62% 100%); }
 .podklad-text { display: grid; line-height: 1.2; }
 .podklad-text strong { font-size: calc(14px * var(--pismo)); }
-.podklad-text small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); }
 
 .prepinac { display: flex; align-items: center; gap: 10px; padding: 7px 4px; cursor: pointer; border-radius: 8px; }
 .prepinac:hover { background: var(--panel-svetly); }
@@ -735,9 +734,7 @@ body.offline .logo h1::after { content: "📴"; display: inline-block; margin-le
 .vyprava-karta:hover { border-color: var(--zluta); }
 .vypravy-seznam .dialog-volba-s-hlasem > .vyprava-karta { flex: 1; }
 .vyprava-ikona { font-size: calc(30px * var(--pismo)); line-height: 1; flex: none; }
-.vyprava-text { display: grid; gap: 2px; }
-.vyprava-text strong { font-size: calc(15px * var(--pismo)); }
-.vyprava-text small { color: var(--text-tlumeny); font-size: calc(12.5px * var(--pismo)); line-height: 1.35; }
+.vyprava-text { font-size: calc(15px * var(--pismo)); }
 .vyprava-foto img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 10px; display: block; margin: 6px 0 2px; background: #000; }
 .vyprava-krok-text { font-size: calc(15px * var(--pismo)); line-height: 1.55; color: #e3eaf3; }
 .vyprava-vedel { font-size: calc(14px * var(--pismo)); line-height: 1.5; color: #ffe8a3; background: rgba(255, 207, 90, 0.08); border-left: 3px solid #ffcf5a; padding: 6px 10px; border-radius: 6px; margin: 8px 0 0; }
@@ -1222,8 +1219,6 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 
 /* Výsledky hledání s ikonkou nebo vlajkou. */
 .vysledky li { display: flex; align-items: center; gap: 8px; }
-.vysledek-smazat { flex: none; margin-left: 4px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--text-tlumeny); font-size: 13px; }
-.vysledek-smazat:hover { background: var(--panel-svetly); color: var(--text); }
 .vysledky li .ikona { flex: none; width: 24px; display: grid; place-items: center; font-size: calc(16px * var(--pismo)); line-height: 1; }
 .vysledky li .ikona img { width: 24px; height: auto; max-height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); }
 .vysledky li .nazev { flex: 1; min-width: 0; }
@@ -1252,7 +1247,7 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 /* Oznámení s akcí (nová verze webu – klepnutím se načte). */
 .oznameni.s-akci { text-decoration: underline; text-underline-offset: 3px; }
 .zvuk-chyba, .wiki-chyba { margin: 6px 0 0; }
-/* Hledání: nadpis „Naposledy hledáno“ v nabídce prázdného pole. */
+/* Oddělení návrhů oprav a výsledků z internetu. */
 .vysledky li.nadpis { display: block; padding: 8px 10px 2px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tlumeny); cursor: default; }
 .vysledky li.nadpis:hover { background: none; }
 /* Kvíz: nejlepší hvězdy u tématu. */
@@ -1369,9 +1364,8 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 .porovnani-jmeno { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .porovnani-pruh { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .porovnani-pruh span { display: block; height: 100%; background: linear-gradient(90deg, #58c4ff, #5fd48a); border-radius: 5px; }
-/* Pas: akce nahoře, naposledy objevené, diplom. */
+/* Pas: akce nahoře a diplom. */
 .pas-akce { margin: 0 0 6px; }
-.pas-naposledy h3 { margin: 6px 0; font-size: calc(15px * var(--pismo)); }
 .diplom { display: grid; gap: 10px; }
 .diplom-platno { width: 100%; height: auto; border-radius: 10px; box-shadow: var(--stin); background: #fdf6e3; }
 /* Tisk karty státu (pracovní list): jen karta, světlé barvy, bez tlačítek. */
@@ -2159,7 +2153,7 @@ body.velka-pismena .presne-pismo, body.velka-pismena .presne-pismo * { text-tran
 /* Režim pro předškoláky: velká tlačítka a obrázky, méně textu */
 body.predskolak .objevuj-dlazdice { min-height: 92px; }
 body.predskolak .objevuj-ikona { font-size: 42px; }
-body.predskolak .objevuj-text small, body.predskolak .vyprava-text small, body.predskolak .napoveda-telo p.poznamka { display: none; }
+body.predskolak .objevuj-text small, body.predskolak .napoveda-telo p.poznamka { display: none; }
 body.predskolak #info .fakta > div:nth-child(n+4), body.predskolak #info .wiki:not(:has(.pro-male)), body.predskolak #info .sousede, body.predskolak #info .info-mapy,
 body.predskolak #info .minulost, body.predskolak #info .karta-navic, body.predskolak #info .podnebi, body.predskolak #info .srovnani { display: none; }
 /* Karta státu pro předškoláky: nahoře vlajka a tři údaje, text pro malé (O státě) a Zahraj si – ostatní oddíly ne. */
@@ -2613,7 +2607,6 @@ body.predskolak .avatar-ikony { gap: 12px; }
 @media (pointer: coarse) {
   .zavrit, .cas-hlava .zavrit { min-height: 42px; min-width: 42px; }
   .info-ovladani > .karta-cteni, .info-ovladani > .karta-sbalit { width: 42px; height: 42px; }
-  .vysledek-smazat { width: 40px; height: 40px; }
   .legenda-mapy-sbalit { min-height: 40px; }
   .legenda-mapy-vypnout { min-width: 40px; min-height: 40px; }
 }
@@ -2975,16 +2968,15 @@ body.hlas-rucni:not(.skryte-tlampace) .dok-volba {
 .list-karta:hover, .list-karta:focus-visible { border-color: var(--akcent); background: rgba(88, 196, 255, 0.12); }
 .list-karta.ma-zapnute { border-color: rgba(95, 212, 138, 0.7); }
 .list-karta-ikona { flex: none; width: max(30px, 1em); text-align: center; font-size: calc(25px * var(--pismo)); line-height: 1; }
-.list-karta-text { display: grid; gap: 2px; min-width: 0; }
+.list-karta-text { min-width: 0; }
 .list-karta-text strong { font-size: calc(14px * var(--pismo)); line-height: 1.2; }
-.list-karta-text small { font-size: calc(11.5px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.3; }
 .list-oblibene > summary { cursor: pointer; padding: 10px 3px; font-weight: 700; }
 .list-oblibene[open] { margin-bottom: 12px; }
 .list-karta-pocet {
   position: absolute; top: -6px; right: -5px; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 11px;
   display: grid; place-items: center; background: var(--zelena); color: #052814; font-size: 12px; font-weight: 800;
 }
-/* Dlaždice: řádek s ikonou, názvem a jednořádkovým popisem; ⭐ vpravo. */
+/* Dlaždice má ikonu, název a vpravo hvězdu pro uložení. */
 .list-seznam { display: grid; gap: 6px; }
 .list-polozka { position: relative; display: grid; }
 .list-dlazdice {
@@ -2996,12 +2988,10 @@ body.hlas-rucni:not(.skryte-tlampace) .dok-volba {
 .list-dlazdice.zapnuto { border-color: var(--zelena); }
 .list-dlazdice.bez-internetu { opacity: 0.55; }
 .list-ikona { flex: none; width: 34px; text-align: center; font-size: calc(26px * var(--pismo)); line-height: 1; }
-.list-text { display: grid; gap: 2px; min-width: 0; }
+.list-text { min-width: 0; }
 .list-text strong { font-size: calc(14.5px * var(--pismo)); line-height: 1.25; }
-.list-text small {
-  font-size: calc(12px * var(--pismo)); color: var(--text-tlumeny); line-height: 1.3;
-  display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
-}
+.list-dlazdice.zapnuto strong::after { content: " ✓" / ""; }
+.list-dlazdice.bez-internetu strong::after { content: " 📶" / ""; }
 .list-hvezda {
   position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
   background: none; font-size: 15px; opacity: 0.32; filter: grayscale(1); cursor: pointer;
@@ -3021,7 +3011,6 @@ body.hlas-rucni:not(.skryte-tlampace) .dok-volba {
 .list-predskolak { text-align: center; margin: 14px 0 4px; }
 body.predskolak .list-dlazdice { min-height: 76px; }
 body.predskolak .list-ikona { font-size: 38px; width: 44px; }
-body.predskolak .list-text small { display: none; }
 body.p-velkaTlacitka .list-dlazdice, body.p-velkaTlacitka .list-karta { min-height: 68px; }
 /* Čtení má vlastní dotykový cíl. Když je vypnuté, zůstane tlačítku celá šířka jako předtím. */
 .list-par { display: flex; min-width: 0; align-items: center; gap: 5px; }

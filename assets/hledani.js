@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=5ebfca0b';
-import { dataUrl } from './styl.js?v=5ebfca0b';
+import { tlacitkoHlas } from './hlas.js?v=ade2004f';
+import { dataUrl } from './styl.js?v=ade2004f';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -257,18 +257,8 @@ const OSM_DRUH = {
   state: 'kraj / země', region: 'oblast', county: 'okres', municipality: 'obec', road: 'ulice', residential: 'ulice', street: 'ulice',
 };
 
-// Naposledy hledané – název, druh a poloha (položka se při výběru najde znovu v rejstříku; místa z internetu se uloží celá).
-const NEDAVNE = 'globus-hledano';
 let spzOkresu = null; // kódy starých SPZ okresů (assets/okresy-spz.js) – načtou se, až je někdo hledá
-function nactiNedavne() {
-  try {
-    const x = JSON.parse(localStorage.getItem(NEDAVNE) || '[]');
-    return Array.isArray(x) ? x.filter((n) => n && typeof n.name === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-const NAHODA = { name: 'Náhodný stát', druh: 'nahoda', popis: 'Překvap mě!' };
+const NAHODA = { name: 'Náhodný stát', druh: 'nahoda' };
 const NA_STRANU = 10;
 const pockej = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -290,8 +280,7 @@ export class Hledani {
     this.aktivni = -1;
     this.poradi = 0; // pořadí dotazu – výsledky staršího dotazu (pomalé načítání, diktování po kouscích) se zahodí
     this.vic = false;
-    // Prázdné pole po klepnutí nabídne náhodný stát a naposledy hledané.
-    // Po výběru zůstane v poli název – klepnutí ho označí (psaní ho přepíše) a taky nabídne naposledy hledané.
+    // Při návratu jde přepsat celý původní dotaz.
     input.addEventListener('focus', () => {
       this.pripravit().catch(() => {});
       if (input.value) setTimeout(() => { if (document.activeElement === input) input.select(); }, 0);
@@ -307,7 +296,7 @@ export class Hledani {
       this.cekani = setTimeout(() => this.hledej(), 70);
     });
     input.addEventListener('compositionend', () => input.dispatchEvent(new Event('input')));
-    // ✕ v poli: smaže text a nabídne naposledy hledané (na iPadu Safari vlastní křížek nemá).
+    // ✕ v poli: smaže text a vrátí nabídku pro prázdné pole (na iPadu Safari vlastní křížek nemá).
     const smazat = document.getElementById('hledat-smazat');
     if (smazat) {
       const ukaz = () => { smazat.hidden = !input.value || input.disabled; };
@@ -471,7 +460,6 @@ export class Hledani {
   // ------------------------------------------------------------ hledání
   // Najde položky pro varianty dotazu (bez překlepů), seřazené od nejlepší.
   najdi(index, vars) {
-    const nedavne = new Set(nactiNedavne().map((n) => `${n.name}|${n.druh}`));
     const nalezene = [];
     for (const e of index) {
       let nej = null;
@@ -480,7 +468,7 @@ export class Hledani {
         const s = shoda(e, v);
         if (s != null && (nej == null || s + v.pokuta + prirazka < nej.s)) nej = { s: s + v.pokuta + prirazka, v };
       }
-      if (nej) nalezene.push({ e, s: nej.s, v: nej.v, nedavne: nedavne.has(`${e.name}|${e.druh}`) ? 1 : 0 });
+      if (nej) nalezene.push({ e, s: nej.s, v: nej.v });
     }
     return this.serad(nalezene);
   }
@@ -498,7 +486,7 @@ export class Hledani {
         if (e.tokeny.length > 1 && v.tokeny.length === 1) for (const w of e.tokeny) d = Math.min(d, vzdalenost(v.norm, w, max));
         if (d <= max && (!nej || 7 + d + v.pokuta < nej.s)) nej = { s: 7 + d + v.pokuta, v };
       }
-      if (nej) nalezene.push({ e, s: nej.s, v: nej.v, nedavne: 0 });
+      if (nej) nalezene.push({ e, s: nej.s, v: nej.v });
     }
     return this.serad(nalezene);
   }
@@ -507,7 +495,7 @@ export class Hledani {
     const videne = new Set();
     if (this.skryte) nalezene = nalezene.filter(({ e }) => !this.skryte(e));
     return nalezene
-      .sort((a, b) => a.s - b.s || b.nedavne - a.nedavne || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
+      .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
       .filter(({ e }) => {
         // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou; stejnojmenné obce v různých okresech zvlášť.
         const k = e.druh === 'reka' ? `${e.norm}|reka` : `${e.norm}|${e.popis}|${Math.round(e.lng * 20)},${Math.round(e.lat * 20)}`;
@@ -552,12 +540,12 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=5ebfca0b').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=ade2004f').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
       const e = okres && index.find((x) => x.druh === 'okres' && x.name === `okres ${okres}`);
-      if (e) nalezene = this.serad([{ e: { ...e, popis: `okres se starou SPZ ${kod}` }, s: spz[1] === kod || text.length > 2 ? -0.5 : 2.5, v: vars[0], nedavne: 0 },
+      if (e) nalezene = this.serad([{ e: { ...e, popis: `okres se starou SPZ ${kod}` }, s: spz[1] === kod || text.length > 2 ? -0.5 : 2.5, v: vars[0] },
         ...nalezene.filter((x) => x.e !== e)]);
     }
     const sour = souradnice(text);
@@ -658,45 +646,13 @@ export class Hledani {
     this.nastavRadky([...this.radky.filter((r) => r.akce !== 'online' && !(r.typ === 'info' && r.text.startsWith('🌐'))), ...radky]);
   }
 
-  // Nabídka pro prázdné pole: 🎲 náhodný stát a až pět naposledy hledaných míst.
-  async nabidka(vynutit = false) {
-    const puvodni = this.input.value;
-    if (!vynutit && normalizuj(puvodni).length >= 2) return;
+  nabidka(vynutit = false) {
+    if (!vynutit && normalizuj(this.input.value).length >= 2) return;
     this.poradi += 1;
-    let index = [];
-    try {
-      index = await this.pripravit();
-      if (nactiNedavne().some((n) => n.druh === 'cz_cast')) await this.nactiCasti().catch(() => {});
-    } catch { /* rejstřík se nenačetl – nabídne aspoň náhodný stát */ }
-    if (document.activeElement !== this.input) return;
-    // Mezitím se začalo psát → patří tam výsledky hledání.
-    if (normalizuj(this.input.value).length >= 2 && (!vynutit || this.input.value !== puvodni)) return;
-    const blizko = (e, n) => n.lng == null || (Math.abs(e.lng - n.lng) < 0.05 && Math.abs(e.lat - n.lat) < 0.05);
-    const nedavne = nactiNedavne().map((n) => index.find((e) => e.name === n.name && e.druh === n.druh && blizko(e, n))
-      || (['osm', 'souradnice'].includes(n.druh) && n.lng != null ? { ...n, norm: normalizuj(n.name), priorita: 6 } : null)).filter(Boolean).slice(0, 5);
+    if (document.activeElement !== this.input || !this.onNahoda) return this.zavri();
     this.rezimNabidky = true;
-    const radky = [];
-    if (this.onNahoda) radky.push({ typ: 'polozka', e: NAHODA });
-    if (nedavne.length) {
-      radky.push({ typ: 'nadpis', text: 'Naposledy hledáno' });
-      for (const e of nedavne) radky.push({ typ: 'polozka', e });
-    }
-    if (!radky.length) return this.zavri();
     this.hodnotaNabidky = this.input.value;
-    this.nastavRadky(radky, -1);
-  }
-
-  zapomen(e) {
-    const seznam = nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh));
-    try { localStorage.setItem(NEDAVNE, JSON.stringify(seznam)); } catch { /* soukromé okno */ }
-    this.nabidka(true);
-  }
-
-  zapamatuj(e) {
-    const ulozit = { name: e.name, druh: e.druh, lng: e.lng, lat: e.lat };
-    if (['osm', 'souradnice'].includes(e.druh)) Object.assign(ulozit, { popis: e.popis, stat: e.stat, bbox: e.bbox, adresa: e.adresa });
-    const seznam = [ulozit, ...nactiNedavne().filter((n) => !(n.name === e.name && n.druh === e.druh))].slice(0, 8);
-    try { localStorage.setItem(NEDAVNE, JSON.stringify(seznam)); } catch { /* soukromé okno */ }
+    this.nastavRadky([{ typ: 'polozka', e: NAHODA }], -1);
   }
 
   // ------------------------------------------------------------ seznam výsledků
@@ -795,21 +751,11 @@ export class Hledani {
         if (e.druh === 'anglicky') n.lang = 'en';
         d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
       }
-      volba.append(ikona, n, d);
-      const hlas = tlacitkoHlas(null, () => [n.textContent, d.textContent].filter(Boolean).join('. '), `Přečíst: ${n.textContent}`);
+      volba.append(ikona, n);
+      if (d.textContent) volba.append(d);
+      const hlas = tlacitkoHlas(null, { text: n.textContent, jazyk: n.lang || undefined }, `Přečíst: ${n.textContent}`);
       hlas.addEventListener('mousedown', (ev) => ev.preventDefault());
       li.append(volba, hlas);
-      // V nabídce naposledy hledaných jde položku ✕ smazat (třeba omylem hledané slovo).
-      if (this.rezimNabidky && r.e && r.e !== NAHODA) {
-        const x = document.createElement('button');
-        x.type = 'button';
-        x.className = 'vysledek-smazat';
-        x.textContent = '✕';
-        x.setAttribute('aria-label', `Smazat z naposledy hledaných: ${r.e.name}`);
-        x.addEventListener('mousedown', (ev) => ev.preventDefault());
-        x.addEventListener('click', () => this.zapomen(r.e));
-        li.append(x);
-      }
       volba.addEventListener('mousedown', (ev) => ev.preventDefault());
       volba.addEventListener('click', () => this.vyber(i));
       this.seznam.append(li);
@@ -888,7 +834,6 @@ export class Hledani {
       this.onNahoda?.();
       return;
     }
-    this.zapamatuj(e);
     this.input.value = e.name;
     this.zavri();
     // Po zavření tiskové mapy se klávesnice vrátí do pole, ze kterého se dialog otevřel.

@@ -1,7 +1,7 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=5ebfca0b';
-import { sCtenimDialogu } from './dialog-cteni.js?v=5ebfca0b';
-import { blokNalepek } from './nalepky.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
+import { blokNalepek } from './nalepky.js?v=ade2004f';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -472,10 +472,6 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
           onObrazek ? sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni pas-obrazek', onclick: onObrazek }, '📸 Obrázek mých států')) : null,
           sCtenimDialogu(h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.diplom(el, () => this.vykresli(el, moznosti)) }, '🎓 Diplom'))),
         odmena?.() || null,
-        this.d.naposledy?.length ? h('section', { class: 'pas-naposledy' },
-          h('h3', {}, '🆕 Naposledy objeveno'),
-          h('div', { class: 'pas-razitka' }, ...this.d.naposledy.filter((id) => info[id]).map((id) => h('button', { type: 'button', class: 'pas-razitko', title: info[id].name, onclick: () => onStat(id) },
-            info[id].iso2 ? h('img', { src: `data/vlajky/${info[id].iso2}.png`, alt: info[id].name, loading: 'lazy' }) : h('span', {}, info[id].name.slice(0, 2)))))) : null,
         h('section', { class: 'pas-odznaky' },
           h('h3', {}, 'Odznaky'),
           h('div', { class: 'pas-odznaky-mrizka' }, ...this.serazeneOdznaky(s).map((o) => {
@@ -502,7 +498,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=5ebfca0b').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=ade2004f').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {

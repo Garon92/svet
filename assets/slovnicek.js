@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=5ebfca0b';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=ade2004f';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -350,11 +350,11 @@ export function otevriSlovnicek(api, hledat = '') {
   pole.addEventListener('input', vykresli);
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'slovnicek-nadpis' }, '📖 Slovníček'), h('p', {}, 'Zeměpisné pojmy s obrázkem – klepni na „Ukaž na glóbu“ a uvidíš příklad.')),
+      h('h2', { id: 'slovnicek-nadpis' }, '📖 Slovníček'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=5ebfca0b').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=ade2004f').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

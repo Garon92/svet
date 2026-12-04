@@ -1,9 +1,9 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=5ebfca0b';
-import { sCtenimDialogu } from './dialog-cteni.js?v=5ebfca0b';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=5ebfca0b';
-import { oslava, zvuk } from './efekty.js?v=5ebfca0b';
+import { h, listovaniPrstem } from './dom.js?v=ade2004f';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=ade2004f';
+import { oslava, zvuk } from './efekty.js?v=ade2004f';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -1330,9 +1330,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=5ebfca0b').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=ade2004f').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=5ebfca0b').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=ade2004f').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1391,7 +1391,7 @@ export class Skola {
       ...obsah.filter(Boolean));
     for (const b of this.panel.querySelectorAll('.vyprava-karta')) {
       const nazev = b.querySelector('strong').textContent;
-      sCtenimDialogu(b, nazev, `${nazev}. ${b.querySelector('small').textContent}`);
+      sCtenimDialogu(b, nazev);
     }
     for (const b of this.panel.querySelectorAll('.skola-filtr [role="radio"], .skola-mapa-uciva-tlacitko, .skola-plan-tlacitko, .vyprava-ovladani button:enabled, .vyprava-zpet, .kviz-tlacitka > button')) {
       sCtenimDialogu(b);
@@ -1412,7 +1412,7 @@ export class Skola {
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, 'Lekce zeměpisu'),
-      h('p', { class: 'vyprava-uvod' }, `Krátké lekce podle učiva vlastivědy a zeměpisu. Hotovo ${s.hotovo} z ${s.celkem}, na tři hvězdy ${s.tri}.`),
+      h('p', { class: 'vyprava-uvod' }, `Hotovo ${s.hotovo} z ${s.celkem}, na tři hvězdy ${s.tri}.`),
       filtry,
       chybyLekci().length ? h('button', { type: 'button', class: 'tlacitko-sekundarni skola-opakovani', onclick: () => this.opakuj() },
         `🔁 Zopakovat chyby z lekcí (${chybyLekci().length})`) : null,
@@ -1423,9 +1423,7 @@ export class Skola {
       })(),
       h('div', { class: 'vypravy-seznam' }, ...LEKCE.filter((l) => sedi(l) && !this.api.skryta?.(l.id)).map((l) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(l) },
         h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, l.ikona),
-        h('span', { class: 'vyprava-text' },
-          h('strong', {}, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : ''),
-          h('small', {}, `${l.trida} · ${tvar(l.zastavky.length, 'zastávka', 'zastávky', 'zastávek')} a ${tvar(l.otazky.length, 'otázka', 'otázky', 'otázek')}`))))),
+        h('strong', { class: 'vyprava-text' }, l.nazev, this.hvezdy[l.id] ? ` ${'★'.repeat(this.hvezdy[l.id])}${'☆'.repeat(3 - this.hvezdy[l.id])}` : '')))),
       h('button', { type: 'button', class: 'tlacitko-sekundarni skola-mapa-uciva-tlacitko', onclick: () => this.mapaUciva() }, '📚 Mapa učiva podle RVP'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni skola-plan-tlacitko', onclick: () => this.tematickyPlan() }, '🗓️ Tematický plán k tisku'),
       h('label', { class: 'skola-znamky-volba' }, h('input', { type: 'checkbox', checked: znamkyZapnute(), onchange: (e) => nastavZnamky(e.target.checked) }),
@@ -1461,7 +1459,7 @@ export class Skola {
   // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
   tematickyPlan() {
     this.uklid();
-    const tisk = (g) => import('./tisk-kraje.js?v=5ebfca0b').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    const tisk = (g) => import('./tisk-kraje.js?v=ade2004f').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, '🗓️ Tematický plán k tisku'),
@@ -1653,9 +1651,9 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=5ebfca0b').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=ade2004f').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=5ebfca0b'), import('./rodice-zaklad.js?v=5ebfca0b')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=ade2004f'), import('./rodice-zaklad.js?v=ade2004f')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

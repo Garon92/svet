@@ -1,6 +1,6 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=5ebfca0b';
-import { TEMATA, doOdkazu } from './kviz.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { TEMATA, doOdkazu } from './kviz.js?v=ade2004f';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];
@@ -143,7 +143,7 @@ export class Rodice {
   vykresli(el, navic = null) {
     el.replaceChildren(
       h('div', { class: 'dialog-hlava' },
-        h('div', {}, h('h2', {}, '👪 Pro rodiče'), h('p', {}, 'Jak se dítěti daří, vlastní kvízy, profily dětí, zámek, přestávky a soukromí.')),
+        h('h2', {}, '👪 Pro rodiče'),
         h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
       h('div', { class: 'pas-telo' },
         this.prehled(),

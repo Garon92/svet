@@ -1,7 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { h } from './dom.js?v=5ebfca0b';
-import { KAMERY, SLUZBA } from './sluzba.js?v=5ebfca0b';
+import { KAMERY, SLUZBA } from './sluzba.js?v=ade2004f';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -15,14 +14,14 @@ export const DOMOVY = [
 // mapa = co je nakreslené přímo v mapě (názvy, čáry, plochy) – stránka je má nahoře pod „Na mapě“, zbytek jsou
 // „Zajímavá místa“ s ikonkou a kartou.
 export const NA_GLOBU = [
-  { id: 'zive', ikona: '📡', nazev: 'Živě', ukazky: [['letadla', 'Letadla'], ['radia', 'Rádia']], vrstvy: ['kamery', 'letadla', 'zemetreseni', 'iss', 'zare', 'pocasi', 'vitr', 'radar', 'snih', 'pasma', 'radia'] },
-  { id: 'priroda', ikona: '🏞️', nazev: 'Příroda', ukazky: [['reky', 'Řeky'], ['sopky', 'Sopky']], mapa: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy'], vrstvy: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy', 'sopky', 'udalosti', 'gejziry', 'koruna', 'ledovce', 'jeskyne', 'kanony', 'vodopady', 'jezeraSveta', 'solnaJezera', 'moreOceany', 'velkeOstrovy', 'pouste', 'lesy', 'parky', 'divyPrirody', 'barevnaMista', 'rekordy', 'meteority'] },
-  { id: 'zvirata', ikona: '🦁', nazev: 'Zvířata a rostliny', ukazky: [['zvirata', 'Zvířata světa'], ['rostliny', 'Rostliny']], vrstvy: ['zvirata', 'migrace', 'ohrozena', 'rekordniZvirata', 'ostrovyZvirat', 'rostliny', 'snidane'] },
-  { id: 'lide', ikona: '🏛️', nazev: 'Lidé a stavby', ukazky: [['unesco', 'Památky'], ['mosty', 'Mosty']], vrstvy: ['unesco', 'jidla', 'olympiady', 'slavneStavby', 'stavby', 'mosty', 'majaky', 'orloje', 'trojmezi', 'letiste', 'kosmodromy', 'observatore', 'stanice', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'pravekLide', 'knihy', 'sporty', 'hracky', 'nastroje', 'povesti', 'vynalezy', 'jazykoveRodiny'] },
-  { id: 'cesko', ikona: '🇨🇿', nazev: 'Česko', ukazky: [['kraje', 'Kraje'], ['hrady', 'Hrady']], mapa: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy'], vrstvy: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy', 'hrady', 'zoo', 'vylety', 'rozhledny', 'prehradyCesko', 'lazne', 'technika', 'muzeaDeti', 'velkamesta', 'osobnosti', 'panovnici', 'zvirataCesko', 'rostlinyCesko', 'stromy', 'zemedelstvi', 'dobroty', 'vyroba'] },
-  { id: 'barvy', ikona: '🎨', nazev: 'Barvy na mapě', ukazky: [['svetadily', 'Světadíly'], ['vyska', 'Výška']], vrstvy: ['svetadily', 'biomy', 'pasy', 'vyska'] },
-  { id: 'fotky', ikona: '📷', nazev: 'Fotky z okolí', ukazky: [['wiki', 'Místa'], ['inat', 'Příroda']], vrstvy: ['commons', 'wiki', 'inat'] },
-  { id: 'moje', ikona: '🛂', nazev: 'Moje na mapě', ukazky: [['denik', 'Deník'], ['objevene', 'Objevené státy']], vrstvy: ['denik', 'objevene', 'navstivene', 'znalosti'] },
+  { id: 'zive', ikona: '📡', nazev: 'Živě', vrstvy: ['kamery', 'letadla', 'zemetreseni', 'iss', 'zare', 'pocasi', 'vitr', 'radar', 'snih', 'pasma', 'radia'] },
+  { id: 'priroda', ikona: '🏞️', nazev: 'Příroda', mapa: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy'], vrstvy: ['more', 'reky', 'jezera', 'pohori', 'krajiny', 'ostrovy', 'desky', 'proudy', 'sopky', 'udalosti', 'gejziry', 'koruna', 'ledovce', 'jeskyne', 'kanony', 'vodopady', 'jezeraSveta', 'solnaJezera', 'moreOceany', 'velkeOstrovy', 'pouste', 'lesy', 'parky', 'divyPrirody', 'barevnaMista', 'rekordy', 'meteority'] },
+  { id: 'zvirata', ikona: '🦁', nazev: 'Zvířata a rostliny', vrstvy: ['zvirata', 'migrace', 'ohrozena', 'rekordniZvirata', 'ostrovyZvirat', 'rostliny', 'snidane'] },
+  { id: 'lide', ikona: '🏛️', nazev: 'Lidé a stavby', vrstvy: ['unesco', 'jidla', 'olympiady', 'slavneStavby', 'stavby', 'mosty', 'majaky', 'orloje', 'trojmezi', 'letiste', 'kosmodromy', 'observatore', 'stanice', 'starovek', 'nejstarsiMesta', 'mestaNaVode', 'lode', 'pravekLide', 'knihy', 'sporty', 'hracky', 'nastroje', 'povesti', 'vynalezy', 'jazykoveRodiny'] },
+  { id: 'cesko', ikona: '🇨🇿', nazev: 'Česko', mapa: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy'], vrstvy: ['kraje', 'zeme', 'okresy', 'chranene', 'umori', 'zeleznice', 'cyklostezky', 'mestaKruhy', 'hrady', 'zoo', 'vylety', 'rozhledny', 'prehradyCesko', 'lazne', 'technika', 'muzeaDeti', 'velkamesta', 'osobnosti', 'panovnici', 'zvirataCesko', 'rostlinyCesko', 'stromy', 'zemedelstvi', 'dobroty', 'vyroba'] },
+  { id: 'barvy', ikona: '🎨', nazev: 'Barvy na mapě', vrstvy: ['svetadily', 'biomy', 'pasy', 'vyska'] },
+  { id: 'fotky', ikona: '📷', nazev: 'Fotky z okolí', vrstvy: ['commons', 'wiki', 'inat'] },
+  { id: 'moje', ikona: '🛂', nazev: 'Moje na mapě', vrstvy: ['denik', 'objevene', 'navstivene', 'znalosti'] },
 ];
 // Vzhled mapy: názvy, hranice, síť a 3D hory (k tomu podklad, otáčení a výchozí stav).
 export const VZHLED = ['staty', 'hlavni', 'mesta', 'hranice', 'vlajky', 'sit', 'teren'];
@@ -31,11 +30,10 @@ export const VZHLED = ['staty', 'hlavni', 'mesta', 'hranice', 'vlajky', 'sit', '
 // a staré odkazy (?akce=, oblíbené) je dál znají; v domovech nejsou.
 export const STARE_DLAZDICE = ['barevnaMista', 'cyklostezky', 'desky', 'divyPrirody', 'dobroty', 'gejziry', 'hracky', 'hrady', 'iss', 'jazykoveRodiny', 'jeskyne', 'jezera', 'jidla', 'kanony', 'knihy', 'koruna', 'kosmodromy', 'krajiny', 'lazne', 'ledovce', 'lesy', 'letadla', 'letiste', 'lode', 'majaky', 'mestaKruhy', 'mestaNaVode', 'meteority', 'migrace', 'moreOceany', 'mosty', 'muzeaDeti', 'nastroje', 'navstivene', 'nejstarsiMesta', 'observatore', 'ohrozena', 'okresy', 'olympiady', 'orloje', 'osobnosti', 'ostrovyZvirat', 'panovnici', 'parky', 'pocasi', 'pouste', 'povesti', 'pravekLide', 'prehradyCesko', 'proudy', 'radar', 'rekordniZvirata', 'rostliny', 'rostlinyCesko', 'rozhledny', 'slavneStavby', 'snidane', 'snih', 'solnaJezera', 'sopky', 'sporty', 'stanice', 'starovek', 'stavby', 'stromy', 'technika', 'trojmezi', 'udalosti', 'umori', 'unesco', 'velkamesta', 'velkeOstrovy', 'vitr', 'vodopady', 'vylety', 'vynalezy', 'vyroba', 'vyska', 'zare', 'zeleznice', 'zeme', 'zemedelstvi', 'zemetreseni', 'znalosti', 'zoo', 'zvirata', 'zvirataCesko', 'hry', 'temaFotbal', 'temaHodiny', 'temaHranice', 'temaLetniCas', 'temaMapa', 'temaMeny', 'temaObdobi', 'temaPisma', 'temaSport', 'temaZasuvky', 'temaZitra'];
 
-// [ikona, název, popis, akce] – akce = klíč do mapy funkcí z app.js. Popis je na dlaždici na jeden řádek, celý ho
-// přečte 🔊 a je v nápovědě. Skupina s podskupinami má polozky = všechny dlaždice za sebou (hledání, testy).
+// [ikona, název, popis pro nápovědu, akce] – akce = klíč do mapy funkcí z app.js. Skupina s podskupinami má polozky = všechny dlaždice za sebou (hledání, testy).
 export const OBJEVUJ = [
   {
-    domov: 'objevuj', id: 'vesmir', popis: 'Planety a hvězdy', barva: '#9775fa', ikona: '🪐', nazev: '🪐 Vesmír', podskupiny: [
+    domov: 'objevuj', id: 'vesmir', barva: '#9775fa', ikona: '🪐', nazev: '🪐 Vesmír', podskupiny: [
       { nazev: 'Planety a měsíce', polozky: [
         ['🪐', 'Sluneční soustava', 'Merkur, Venuše, Jupiter, Saturn, Uran a Neptun.', 'planety'],
         ['🚀', 'Do vesmíru', 'Oddal glóbus až ke Slunci a planetám – obíhají tam, kde právě jsou. Přibliž se k planetě a přistaneš na ní.', 'vesmir'],
@@ -76,7 +74,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'minulost', popis: 'Dějiny a dinosauři', barva: '#f59f00', ikona: '⏳', nazev: '⏳ Minulost a čas', polozky: [
+    domov: 'objevuj', id: 'minulost', barva: '#f59f00', ikona: '⏳', nazev: '⏳ Minulost a čas', polozky: [
       ['📜', 'Mapy minulosti', 'Od Římské říše po rok 1993 – jak se měnily státy a říše.', 'dejiny'],
       ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],
       ['🌗', 'Den a noc', 'Stroj času: kde je den a kde noc v kterýkoli den roku.', 'noc'],
@@ -85,7 +83,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'svet', popis: 'Státy a zvyky', barva: '#4dabf7', ikona: '🌍', nazev: '🌍 Svět a lidé', polozky: [
+    domov: 'objevuj', id: 'svet', barva: '#4dabf7', ikona: '🌍', nazev: '🌍 Svět a lidé', polozky: [
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
       ['📋', 'Seznam států', 'Všechny státy pod sebou – podle světadílů, abecedy, velikosti nebo počtu lidí.', 'seznamStatu'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
@@ -107,7 +105,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'priroda', popis: 'Počasí a krajina', barva: '#51cf66', ikona: '🌋', nazev: '🌋 Příroda a počasí', polozky: [
+    domov: 'objevuj', id: 'priroda', barva: '#51cf66', ikona: '🌋', nazev: '🌋 Příroda a počasí', polozky: [
       ['🐙', 'Co žije v hlubinách moře', 'Od delfínů u hladiny po rybky v 8 300 m – a v jaké hloubce leží Titanic?', 'hlubinyMore'],
       ['🌍', 'Proč máme roční období?', 'Animace: Země obíhá Slunce s nakloněnou osou.', 'rocniObdobi'],
       ['🪁', 'Proč fouká vítr', 'Pasáty, západní větry u nás, monzun a proč se bouře točí do kruhu.', 'vetry'],
@@ -117,7 +115,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'nastroje', popis: 'Změř nebo kresli', barva: '#74c0fc', ikona: '🧭', nazev: '🧭 Nástroje', polozky: [
+    domov: 'objevuj', id: 'nastroje', barva: '#74c0fc', ikona: '🧭', nazev: '🧭 Nástroje', polozky: [
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
       ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['🏡', 'Můj domov', 'Jak daleko to máš k moři, do Prahy a na Sněžku? A který hrad je nejblíž?', 'mujDomov'],
@@ -132,7 +130,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'tisk', popis: 'Mapy a listy', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení', polozky: [
+    domov: 'objevuj', id: 'tisk', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení', polozky: [
       ['🖨️', 'Vytisknout tento výřez', 'Slepá mapa, mapa s názvy nebo pracovní list z toho, co je teď vidět.', 'tisk'],
       ['⤓', 'Slepé a další mapy ke stažení', 'Hotové mapy světadílů a Česka – i slepé a obrysové, přesně na A4.', 'stahovani'],
       ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata, co jí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
@@ -154,7 +152,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'dnes', popis: 'Denní výzvy', barva: '#fcc419', ikona: '☀️', nazev: '☀️ Dnes', polozky: [
+    domov: 'hraj', id: 'dnes', barva: '#fcc419', ikona: '☀️', nazev: '☀️ Dnes', polozky: [
       ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
       ['📅', 'Kvíz týdne', 'Každé pondělí nová sada – celý týden stejné otázky pro celou rodinu. Kdo zodpoví nejvíc?', 'kvizTydne'],
       ['🏅', 'Denní výzva', 'Tři úkoly na dnešek.', 'denniVyzva'],
@@ -170,7 +168,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'kvizy', popis: 'Otázky a odpovědi', barva: '#22b8cf', ikona: '🎯', nazev: '🎯 Kvízy', podskupiny: [
+    domov: 'hraj', id: 'kvizy', barva: '#22b8cf', ikona: '🎯', nazev: '🎯 Kvízy', podskupiny: [
       { nazev: 'Na glóbu a náhodně', polozky: [
         ['🎯', 'Kvíz na mapě', 'Najdi stát, město, řeku nebo horu na slepém glóbu – vyber si téma.', 'kviz'],
         ['🎲', 'Překvap mě kvízem', 'Náhodný rychlý kvíz – nejdřív ty, které jsi ještě nehrál/a.', 'nahodnyKviz'],
@@ -306,7 +304,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'hry', popis: 'Pexeso a hádanky', barva: '#ff922b', ikona: '🎲', nazev: '🎲 Hry', podskupiny: [
+    domov: 'hraj', id: 'hry', barva: '#ff922b', ikona: '🎲', nazev: '🎲 Hry', podskupiny: [
       { nazev: 'Karty a vlajky', polozky: [
         ['🃏', 'Pexeso', 'Najdi dvojice: vlajka a stát, stát a hlavní město – sám nebo ve dvou.', 'pexeso'],
         ['🎴', 'Kvarteto států', 'Karetní hra proti počítači: přebij soupeře rozlohou, obyvateli nebo horami.', 'kvarteto'],
@@ -362,7 +360,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'spolu', popis: 'Pro více hráčů', barva: '#e64980', ikona: '👨‍👩‍👧', nazev: '👨‍👩‍👧 Spolu', polozky: [
+    domov: 'hraj', id: 'spolu', barva: '#e64980', ikona: '👨‍👩‍👧', nazev: '👨‍👩‍👧 Spolu', polozky: [
       ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
       ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jedné obrazovce – kdo dřív klepne správně.', 'duel'],
       ['📲', 'Souboj na dvou zařízeních', 'Každý na svém zařízení – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
@@ -374,7 +372,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'vypravy', popis: 'Cesty s průvodcem', barva: '#20c997', ikona: '🧭', nazev: '🧭 Výpravy', polozky: [
+    domov: 'hraj', id: 'vypravy', barva: '#20c997', ikona: '🧭', nazev: '🧭 Výpravy', polozky: [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['⛵', 'Po Labi od pramene k moři', 'Z Krkonoš přes Mělník a Hřensko až do Severního moře.', 'vypravaLabe'],
@@ -388,7 +386,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'skola', popis: 'Lekce a kartičky', barva: '#748ffc', ikona: '🏫', nazev: '🏫 Škola', polozky: [
+    domov: 'hraj', id: 'skola', barva: '#748ffc', ikona: '🏫', nazev: '🏫 Škola', polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
       ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
       ['🏳️', 'Kartičky – vlajky', 'Poznáš vlajku? Každý den pár kartiček.', 'kartickyVlajky'],
@@ -403,7 +401,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'moje', id: 'pas', popis: 'Razítka a odznaky', barva: '#ffa94d', ikona: '🛂', nazev: '🛂 Pas a sbírky', polozky: [
+    domov: 'moje', id: 'pas', barva: '#ffa94d', ikona: '🛂', nazev: '🛂 Pas a sbírky', polozky: [
       ['🛂', 'Cestovatelský pas', 'Razítka za objevené státy, odznaky a diplom.', 'pas'],
       ['🏳️', 'Album vlajek', 'Samolepky vlajek za objevené státy.', 'albumVlajek'],
       ['🐾', 'Moje sbírka zvířat', 'Zvířata, která jsi už potkal na glóbu.', 'sbirkaZvirat'],
@@ -413,7 +411,7 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'moje', id: 'denik', popis: 'Zapsaná místa', barva: '#a9e34b', ikona: '📔', nazev: '📔 Můj deník', polozky: [
+    domov: 'moje', id: 'denik', barva: '#a9e34b', ikona: '📔', nazev: '📔 Můj deník', polozky: [
       ['📍', 'Zápisy z cest', 'Místa, kde už jsi byl/a nebo kam se chceš podívat. Tady můžeš přidat další.', 'zapisyZCest'],
       ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
       ['⭐', 'Moje oblíbené státy', 'Státy, které sis označil hvězdičkou.', 'oblibeneStaty'],
@@ -425,16 +423,16 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'moje', id: 'plan', popis: 'Úkoly na dnešek', barva: '#63e6be', ikona: '📅', nazev: '📅 Můj plán', polozky: [
+    domov: 'moje', id: 'plan', barva: '#63e6be', ikona: '📅', nazev: '📅 Můj plán', polozky: [
       ['📅', 'Dnešní plán', 'Co ti rodiče naplánovali na dnešek.', 'planDne'],
       ['⏳', 'Kolik dní zbývá?', 'Odpočet do Mikuláše, Vánoc, Velikonoc, prázdnin i narozenin.', 'odpocet'],
     ],
   },
   {
-    domov: 'moje', id: 'nastaveni', popis: 'Ovládání a pomoc', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
+    domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
       ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],
-      ['🆕', 'Co je nového', 'Co na glóbu nedávno přibylo.', 'novinky'],
+      ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbu.', 'novinky'],
       ['📥', 'Bez internetu', 'Ulož si glóbus do zařízení – pak funguje i offline.', 'offline'],
       ['👪', 'Pro rodiče', 'Přehled, vlastní kvíz, PIN, profily a vzkazy.', 'rodice'],
       ['👪', 'Návod pro rodiče', 'Jak glóbus používat – profily, PIN, tisk, bez internetu.', 'navodRodice'],
@@ -553,21 +551,16 @@ const seznamKlicu = (klic) => {
     return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : [];
   } catch { return []; }
 };
-const KLIC_POSLEDNI = 'globus-objevuj-posledni';
-export const posledni = () => seznamKlicu(KLIC_POSLEDNI);
-// Co už dítě z nabídky nebo z hledání spustilo (dávka 549) – 🆕 Nové v Listu ukazuje jen to, co ještě nezkusilo.
-// Kdo glóbus používal už dřív, má zatím jen „naposledy“ – to se počítá jako vyzkoušené.
+// Stačí vědět, zda už dítě něco spustilo. Starší profily tady mají seznam dřívějších voleb.
 const KLIC_VYZKOUSENE = 'globus-objevuj-vyzkousene';
-export const vyzkousene = () => {
-  const v = seznamKlicu(KLIC_VYZKOUSENE);
-  return v.length ? v : posledni();
-};
-export function zapisPosledni(klic) {
+export function uzZacal() {
   try {
-    const uz = vyzkousene();
-    localStorage.setItem(KLIC_POSLEDNI, JSON.stringify([klic, ...posledni().filter((k) => k !== klic)].slice(0, 6)));
-    if (!seznamKlicu(KLIC_VYZKOUSENE).includes(klic)) localStorage.setItem(KLIC_VYZKOUSENE, JSON.stringify([...uz.filter((k) => k !== klic), klic].slice(-300)));
-  } catch { /* plné úložiště */ }
+    return localStorage.getItem(KLIC_VYZKOUSENE) === 'true'
+      || seznamKlicu(KLIC_VYZKOUSENE).length > 0 || seznamKlicu('globus-objevuj-posledni').length > 0;
+  } catch { return false; }
+}
+export function zaznamenejZacatek() {
+  try { localStorage.setItem(KLIC_VYZKOUSENE, 'true'); } catch { /* soukromé okno */ }
 }
 export const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 // Oblíbené dlaždice (B011): ⭐ v rohu dlaždice, oblíbené jsou nahoře v „Moje oblíbené“ (nejvýš 12).

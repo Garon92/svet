@@ -1,7 +1,7 @@
 // Den dětí ve světě: jak vypadá obyčejný den dítěte ve třiceti zemích – škola, jídlo, hry. Krátké povídání,
 // „Ukaž na glóbu“ a výběr světadílu (F061). Jde o typický den, ne o každé dítě v té zemi.
-import { h } from './dom.js?v=5ebfca0b';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=ade2004f';
 
 export const DETI = [
   ['JPN', '🇯🇵', 'Haruto z Japonska', 'Do školy chodí pěšky sám, s velkou koženou aktovkou randoseru. Po obědě s ostatními uklízí třídu – uklízečky ve škole nemají. Doma jí rýži hůlkami a o víkendu hraje baseball.'],
@@ -65,7 +65,7 @@ export function otevriDetiSveta(api) {
     }, nazev)));
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'deti-sveta-nadpis' }, '🧒 Den dětí ve světě'), h('p', {}, 'Jak vypadá obyčejný den dětí v různých zemích?')),
+      h('h2', { id: 'deti-sveta-nadpis' }, '🧒 Den dětí ve světě'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, filtr, ...DETI.map(([id, vlajka, jmeno, text]) => {
       const p = h('p', {}, text);

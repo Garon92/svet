@@ -1,8 +1,8 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { $, h } from './dom.js?v=5ebfca0b';
-import { sCtenimDialogu } from './dialog-cteni.js?v=5ebfca0b';
-import { tlacitkoHlas } from './hlas.js?v=5ebfca0b';
+import { $, h } from './dom.js?v=ade2004f';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
+import { tlacitkoHlas } from './hlas.js?v=ade2004f';
 
 // Slepé a obrysové mapy jsou přesně na A4 (na šířku nebo na výšku) – náhled se pak neořezává.
 const jeA4 = (m) => m.format?.startsWith('A4');
@@ -17,8 +17,7 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
   const vyber = $('#stahovani-oblast');
   const mrizka = $('#stahovani-mapy');
   const ukazat = $('#stahovani-ukazat');
-  sCtenimDialogu(vyber.closest('label'), 'Oblast');
-  sCtenimDialogu(ukazat, 'Ukázat oblast na glóbu', () => ukazat.textContent);
+  sCtenimDialogu(vyber.closest('label'), () => vyber.selectedOptions[0]?.textContent || 'Oblast');
   sCtenimDialogu($('#stahovani-vlastni'));
   let k;
   try {
@@ -42,8 +41,7 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
     sCtenimDialogu(h('button', {
       type: 'button', class: 'mapa-nahled', 'aria-label': `Zvětšit náhled: ${m.nazev} – ${oblast.nazev}`,
       onclick: () => ukazNahled(m, oblast),
-    }, h('img', { src: m.nahled, alt: '', loading: 'lazy', width: 480, height: 320 })),
-    `Zvětšit náhled: ${m.nazev} – ${oblast.nazev}`, `Zvětšit náhled. ${m.nazev}. ${oblast.nazev}. ${m.popis}`),
+    }, h('img', { src: m.nahled, alt: '', loading: 'lazy', width: 480, height: 320 }))),
     h('div', { class: 'mapa-text' }, h('h3', {}, m.nazev),
       h('p', {}, m.popis), h('p', { class: 'meta' }, jeA4(m) ? m.format : `30 × 20 cm · ${m.dpi} DPI`)),
     h('div', { class: 'mapa-tlacitka' },
@@ -57,6 +55,7 @@ export async function otevriStahovani(api, slozka = '07_Cely_svet', soubor) {
     api.map?.flyTo({ center: o.center, zoom: api.zoomCeleZeme() + (o.zoom - 1.4), pitch: 0, bearing: 0, duration: 1800 });
   };
   ukazat.textContent = `Ukázat ${api.oblasti[oblast.slozka]?.koho || oblast.nazev} na glóbu`;
+  sCtenimDialogu(ukazat);
   if (soubor && d.open) {
     const i = mapy.findIndex((m) => m.png === soubor);
     if (i !== -1) {

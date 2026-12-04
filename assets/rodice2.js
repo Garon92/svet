@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=5ebfca0b';
-import { mluv } from './hlas.js?v=5ebfca0b';
-import { oslava, zvuk } from './efekty.js?v=5ebfca0b';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=5ebfca0b';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=5ebfca0b';
-import { zmensiFotku } from './denik.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { mluv } from './hlas.js?v=ade2004f';
+import { oslava, zvuk } from './efekty.js?v=ade2004f';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=ade2004f';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=ade2004f';
+import { zmensiFotku } from './denik.js?v=ade2004f';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -264,14 +264,13 @@ export function radekOdmeny(pocetOdznaku) {
 }
 
 // ------------------------------------------------------------------ doporučení podle chyb a oblíbené činnosti
-// dlazdice: [klíč, název, ikona, pro předškoláky] z Objevuj; spust(klíč) otevře dlaždici (J004).
 // Název položky kvízu z klíče chyby (J064): „FRA“ nebo „mf:FRA“ → stát, „zv:Lev“ → Lev; čísla (id památek) se vynechají.
 export function nazevChyby(klic, info = {}) {
   const posledni = String(klic).split(':').pop();
   if (/^[A-Z]{3}$/.test(posledni)) return info[posledni]?.name || null;
   return /\d/.test(posledni) || !posledni ? null : posledni;
 }
-export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust = null, pro5az7 = false, info = {}, rychly = null }) {
+export function sekceDoporuceni({ temata, hraj, nazvy = {}, info = {}, rychly = null }) {
   const chyby = cti('globus-kviz-chyby', {});
   // U tématu i to, v čem se dítě plete nejčastěji (nejvýš 4 položky).
   const nejcasteji = (t) => Object.entries(chyby[t] || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => [nazevChyby(k, info), n]).filter(([x]) => x).slice(0, 4);
@@ -288,8 +287,7 @@ export function sekceDoporuceni({ temata, hraj, nazvy = {}, dlazdice = [], spust
         h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => hraj(t) }, '▶ Procvičit'));
     })) : h('p', { class: 'poznamka' }, 'Zatím žádné chyby – výborně! 🎉'),
     rychleKNaprave(rychly),
-    oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null,
-    tipyNevyzkousene(dlazdice, akce, spust, pro5az7));
+    oblibene.length ? h('p', { class: 'poznamka' }, `Nejoblíbenější: ${oblibene.map(([k, n]) => `${nazvy[k] || k} (${n}×)`).join(', ')}.`) : null);
 }
 // Rychlé kvízy, které dítěti nešly (K076): poslední výsledek pod 70 %, nejhorší napřed, nejvýš tři – klepnutím znovu.
 function rychleKNaprave(rychly) {
@@ -302,20 +300,6 @@ function rychleKNaprave(rychly) {
     ...slabe.flatMap(([k, [b, z, , nazev]], i) => [i ? ', ' : null,
       h('button', { type: 'button', class: 'odkaz-tlacitko rodice-rychly', 'data-klic': k, onclick: () => rychly(k) }, `${nazev || k} (${b} z ${z}) ▶`)]));
 }
-// Ještě nevyzkoušené (J004): tři náhodné dlaždice Objevuj, které dítě ještě neotevřelo – nejmenším jen ty pro malé.
-function tipyNevyzkousene(dlazdice, akce, spust, pro5az7) {
-  if (!spust) return null;
-  const vhodne = dlazdice.filter(([k, , , proMale]) => !akce[k] && (!pro5az7 || proMale));
-  for (let i = vhodne.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [vhodne[i], vhodne[j]] = [vhodne[j], vhodne[i]];
-  }
-  const tipy = vhodne.slice(0, 3);
-  if (!tipy.length) return null;
-  return h('p', { class: 'poznamka rodice-tipy' }, '🆕 Ještě nevyzkoušené – zkuste spolu: ',
-    ...tipy.flatMap(([k, nazev, ikona], i) => [i ? ', ' : null, h('button', { type: 'button', class: 'odkaz-tlacitko rodice-tip', 'data-klic': k, onclick: () => spust(k) }, `${ikona} ${nazev}`)]));
-}
-
 // ------------------------------------------------------------------ začínat na Česku
 const KLIC_START = 'globus-start';
 export const startNaCesku = () => { try { return localStorage.getItem(KLIC_START) === 'cesko'; } catch { return false; } };
@@ -637,7 +621,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=5ebfca0b')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=ade2004f')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);

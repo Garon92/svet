@@ -32,9 +32,9 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   a otevřená karta místa ho zavře taky. Okno spuštěné z dlaždice (pexeso, pas, otázka dne…) má stejnou hlavičku –
   ← ho zavře a vrátí na stránku Listu, odkud dítě přišlo; 🔊 má u nadpisu každé okno. Stejnou ← vlevo nahoře mají
   i panely kvízu, výpravy, školy, skládačky, Hledačky, Hry na cestovatele a Souboje na dvou zařízeních spuštěné
-  z dlaždice. Karta z dlaždice (Náhodný stát) má „← Zpět“ do Listu. Domov ukáže hlavní skupiny hned pod vlastními oblíbenými.
+  z dlaždice. Karta z dlaždice (Náhodný stát) má „← Zpět“ do Listu. Domov ukáže hlavní skupiny hned pod vlastními oblíbenými. Tlampač vedle tlačítka přečte jeho název.
   V Hrách, Kvízech a Vesmíru jde vybrat téma. Při návratu z aktivity zůstane vybrané a fokus se vrátí na původní dlaždici.
-  Pod skupinami jsou 🕘 Naposledy a 🆕 Nové, nováček uvidí 👋 Začni třeba tady. Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
+  Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
   lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
   tlačítkem **„▾ Schovat“** (nebo klepnutím na nadpis) zmenšit na jeden řádek a šipkami ◀ ▶ dál listovat obdobími či planetami.
@@ -58,16 +58,16 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   Malé obce a osady se řadí za známá místa („Hradec“ → Hradec Králové), stejnojmenných obcí je víc („Ukázat další“),
   když nic nesedí, nabídne podobné názvy a **🌐 hledání na internetu** (OpenStreetMap, jen po klepnutí nebo Enteru –
   hledaný text se pošle službě Nominatim). Hledané místo má na mapě **značku 📍** a kartu nad mapou (na telefonu se mapa
-  posune nad kartu). Prázdné pole nabídne **🎲 náhodný stát** a **naposledy hledaná** místa, najdou se i výpravy a lekce
+  posune nad kartu). Prázdné pole nabídne **🎲 náhodný stát**, najdou se i výpravy a lekce
   a shoda je zvýrazněná. Kde to zařízení umí, jde hledat i **🎤 hlasem** – z více možných přepisů se vezme ten, pro který
   se něco najde.
 - **Hledání nahoře** najde i dlaždice a vrstvy (bez diakritiky – „sopky“, „mars“, „vítr“) a v podtitulku ukáže, kde
-  v nabídce jsou (🚀 Objevuj → Vrstvy mapy → Příroda); spuštěné je pak v 🕘 Naposledy a zapnutý režim se druhým klepnutím
-  na svou dlaždici vypne. Hledací pole má ✕ pro smazání a v nabídce naposledy hledaných jde ✕ smazat i jednu položku.
+  v nabídce jsou (🚀 Objevuj → Vrstvy mapy → Příroda); zapnutý režim se druhým klepnutím
+  na svou dlaždici vypne. Hledací pole má ✕ pro smazání.
   Na kartě skupiny vrstev je vidět, kolik je v ní zapnuto, a **nápověda** má vlastní hledání („rádio“, „tisk“, „PIN“)
   a nahoře obsah. Ve Vzhledu mapy vedle *↺ Výchozí vrstvy* je **🧹 Vypnout vše** – čistý glóbus bez názvů a hranic.
 - **Nápověda „Co tu můžu dělat?“** (🛂 Moje → Nastavení a pomoc → Jak na to, nebo klávesa `?`) s tlačítky „Vyzkoušet“
-  a **novinkami** (dlaždice „🆕 Co je nového“ – samy se neotvírají). Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
+  a odkazem na **📰 Přehled změn**. Dole je **⚙️ Nastavení**: zvuky, **větší písmo**,
   **výrazné panely** (bez průhlednosti) a návrat mapy a vrstev na začátek. Na počítači fungují **klávesové zkratky** `/` (hledání),
   `?` (nápověda), `Esc` (zavře, co je navrchu), `1`–`4` (odpovědi v kvízu, otázce dne a škole), šipky a mezerník ve výpravě.
   Odpovědi mají ✓ a ✗ i pro barvoslepé a při „omezeném pohybu“ v zařízení se vypnou animace.
@@ -113,7 +113,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   vysvětlení po odpovědi, kroky výprav a lekcí, popisy v mapách minulosti, pravěku a planet, rady ve skládačce, bubliny průvodce
   i oznámení. **🔊** je u nadpisu každé karty (přečte celou kartu s údaji, ne jen název), u textu z Wikipedie („🔊 Přečíst“),
   u vysvětlení po odpovědi, u zastávek výprav a lekcí, u pravidel Souboje, u každé položky nápovědy a novinek a v hlavičce
-  nabídky (přečte celou stránku: dlaždice s popisem, u vrstev i co je zapnuté). Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
+  nabídky. Dlouhý text se čte po větách a čtená věta svítí, druhé klepnutí na 🔊 (⏹) čtení zastaví, zavřením karty
   čtení skončí; rychlost čtení (pomalu, normálně, rychleji) je v Nastavení (předškolákům se čte pomaleji). Glóbus sám vybere
   **nejkvalitnější český hlas** zařízení („Vylepšený“ / „Prémiový“ hlas na iPadu, „Natural“ v Edge – v Nastavení označený ✨)
   a pro zařízení bez něj nabízí **vlastní český hlas** pro poslech po klepnutí. Nastavení ukáže také návod k přidání systémového hlasu pro automatické čtení.
@@ -160,8 +160,8 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   zapnou Zvířata a Rostliny světa; karta zvířete přečte jedním 🔊 i co zvíře jí a jak je velké, krátká historie státu
   má vlastní 🔊 a v režimu Čti mi nahlas se přečte sama; stejná oznámení se ve frontě nepřečtou dvakrát a ⏹ zahodí
   i čekající; výslovnost dalších cizích jmen (Strokkur, Ganvié, Willendorf, Weddellovo moře, Son Doong…); pas se
-  listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran; v nabídce
-  sekce 🆕 Nové, nápověda najde i dlaždice z nabídky, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
+  listuje i klávesami Page Up / Page Down / Home / End a při prvním otevření ukáže, že se listuje do stran;
+  nápověda najde i dlaždice z nabídky, kroužky zvířat mají tmavý obrys, předškolák má větší ikonky
   a fotky v kartách vrstev popis z názvu článku.
 
 ## Státy, města a kultury
@@ -245,7 +245,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 - **Památky UNESCO:** doplněno 78 památek, které chyběly (olomoucký Sloup Nejsvětější Trojice, opera v Sydney, Dolomity,
   Florencie…); karta české památky nabídne výpravu po všech českých památkách UNESCO.
 - **Drobnosti:** Jazykové rodiny s 🔊 pozdravy v příbuzných jazycích, měření ukáže i odhad po silnici, fotka po odpovědi
-  má odkaz na Wikipedii a Pro rodiče nabídne tři ještě nevyzkoušené aktivity.
+  má odkaz na Wikipedii.
 - **Sporty a hračky:** vrstvy 🏅 Odkud jsou sporty (fotbal, lední hokej, basketbal, judo, capoeira, nohejbal…) a 🧸 Odkud
   jsou hry a hračky (šachy, lego, matrjoška, Rubikova kostka, tetris, pexeso…) a k nim rychlé kvízy.
 - **Knihy:** vrstva 📚 Místa ze slavných knih (Heidi v Maienfeldu, Pipi ve Vimmerby, Malý princ v Tarfaji, Medvídek Pú,
@@ -695,7 +695,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   *Za zvířaty světa*, *Na sever a na jih*, *Česko za jeden den*, *Hrady a zámky Česka*, *Sopky a zemětřesení* a *Největší řeky
   světa* (se živými zemětřeseními u Ohnivého kruhu), **Cesta časem po Česku** (od Římanů a Velké Moravy po rok 1993 na mapách
   minulosti) a **Na Měsíc a na Mars** (Apollo 11, kráter Tycho, Olympus Mons, Perseverance). Obrazovka během výpravy nezhasne a fotka další zastávky se stáhne předem. Glóbus sám přeletí na každé místo, ukáže fotku
-  a průvodce řekne zajímavost (i nahlas). Karty výprav mají malou mapku trasy a přibližnou délku; rozjetou výpravu
+  a průvodce řekne zajímavost (i nahlas). Karty výprav mají malou mapku trasy; rozjetou výpravu
   nabídne seznam jako **▶ Pokračovat** od zastávky, kde dítě skončilo (`globus-vyprava-rozehrana`, 14 dní).
 - **Objevné plavby** jako výpravy s trasou lodi na glóbu: Kolumbus (1492), první plavba kolem světa (Magalhães
   a Elcano), Vasco da Gama do Indie, kapitán Cook a Amundsen na jižním pólu.
@@ -756,7 +756,7 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   Bystré oko, Celý týden, Pilný žák, Pexesák, Kastelán, Gurmán, Paleontolog, Angličtinář, Rytíř, Vulkanolog, Kosmonaut,
   Astronaut, Cestovatel časem, Historik, Hvězdář, Vojevůdce…);
   získané a nejbližší jsou nahoře a u nezískaných je vidět postup („3 / 10“). **Objevené státy jdou obarvit na glóbu**,
-  z pasu jde uložit **diplom cestovatele** (obrázek k tisku) a je vidět, co přibylo naposledy. Smazaný pas jde jednou vrátit
+  z pasu jde uložit **diplom cestovatele** (obrázek k tisku). Smazaný pas jde jednou vrátit
   a celý glóbus (pas, deník, rekordy, hry) jde **zálohovat do souboru** a obnovit. Ukládá se jen v prohlížeči, nikam se neposílá.
 - **❓ Tajné odznaky** v pasu (dokud je dítě nezíská, jsou skryté): Noční sova (glóbus večer po osmé), Za tučňáky
   (karta Antarktidy) a Zdvořilý cestovatel (do hledání napsat „ahoj“).

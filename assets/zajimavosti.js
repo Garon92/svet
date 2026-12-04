@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=5ebfca0b';
-import { ctiSam } from './hlas.js?v=5ebfca0b';
+import { h } from './dom.js?v=ade2004f';
+import { ctiSam } from './hlas.js?v=ade2004f';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
@@ -117,7 +117,7 @@ export function otevriZajimavosti(kont = null) {
   };
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'zajimavosti-nadpis' }, '💡 Věděl jsi, že…?'), h('p', {}, 'Zajímavosti o světadílech, o Zemi, o zvířatech, rostlinách a zvláštních místech.')),
+      h('h2', { id: 'zajimavosti-nadpis' }, '💡 Věděl jsi, že…?'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' },
       h('div', { class: 'stitky' }, h('button', { type: 'button', class: 'stitek', onclick: () => ukaz(null) }, '🎲 Náhodné'),

@@ -1,8 +1,8 @@
 // Vlastní mapa k tisku z toho, co je právě vidět na glóbu: slepá mapa, mapa s názvy,
 // nebo pracovní list s čísly (2. strana k doplnění, 3. strana řešení). Výstup PDF na A4 / PNG.
-import { dataUrl } from './styl.js?v=5ebfca0b';
-import { $, h } from './dom.js?v=5ebfca0b';
-import { sCtenimDialogu } from './dialog-cteni.js?v=5ebfca0b';
+import { dataUrl } from './styl.js?v=ade2004f';
+import { $, h } from './dom.js?v=ade2004f';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ade2004f';
 
 const A4 = { w: 3508, h: 2480 };   // A4 na šířku, 300 DPI (na výšku jsou rozměry prohozené)
 const OKRAJ = 59;                   // 5 mm
@@ -122,7 +122,7 @@ export class Tisk {
     const v = this.volby;
     const zmena = () => this.prekresli();
     const skupina = (nadpis, ...deti) => h('fieldset', { class: 'tisk-skupina' }, h('legend', {}, nadpis),
-      ...deti.map((d) => sCtenimDialogu(d, d.matches('label') ? `${nadpis}. ${d.textContent.trim()}` : nadpis)));
+      ...deti.map((d) => sCtenimDialogu(d, d.matches('input') ? nadpis : null)));
     const radio = (jmeno, hodnoty, aktualni, nastav) => Object.entries(hodnoty).map(([k, popis]) => h('label', { class: 'tisk-volba' },
       h('input', { type: 'radio', name: jmeno, value: k, checked: aktualni === k, onchange: () => { nastav(k); zmena(); } }), ' ', popis));
     const co = Object.fromEntries(Object.entries(CO).filter(([k]) => this.vCesku || !k.startsWith('cz_')));

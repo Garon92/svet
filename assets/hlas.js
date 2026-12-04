@@ -1,4 +1,4 @@
-import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=5ebfca0b';
+import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=ade2004f';
 
 // Pro čtení má přednost český hlas zařízení. Při ručním čtení jej může zastoupit přibalený český hlas.
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.
@@ -668,12 +668,23 @@ export function tlacitkoHlas(_h, text, popis = 'Přečíst nahlas', { napis } = 
   return tlacitko(popis, napis, (b) => mluv(typeof text === 'function' ? text() : text, { tlacitko: b }));
 }
 
+// Název se bere při klepnutí, i když se mezitím změnil text nebo výběr. U samotné ikony jej dá přístupný popisek.
+export function tlacitkoNazvu(prvek, nazev) {
+  const jmeno = () => {
+    const text = (typeof nazev === 'function' ? nazev() : nazev)
+      || (prvek.matches('select') ? prvek.selectedOptions[0]?.textContent : prvek.textContent);
+    const ciste = bezEmoji(text).replace(/^[←→↺⤓✓✔]\s*|\s*[←→✓✔]$/gu, '').trim();
+    return /[\p{L}\p{N}]/u.test(ciste) ? ciste : prvek.getAttribute('aria-label') || prvek.title || '';
+  };
+  return tlacitkoHlas(null, jmeno, `Přečíst: ${jmeno()}`);
+}
+
 // Pro akci, která má zůstat samostatná i při čtení: tlačítka jsou sourozenci, nikdy vnořená do sebe ani do popisku pole.
-export function akceSCtenim(prvek, nazev, obsah, tridaObalu, { znacka = 'span', tridaHlasu } = {}) {
+export function akceSCtenim(prvek, nazev, tridaObalu, { znacka = 'span', tridaHlasu } = {}) {
   if (prvek.parentElement?.classList.contains(tridaObalu)) return prvek.parentElement;
   const obal = document.createElement(znacka);
   obal.className = tridaObalu;
-  const hlas = tlacitkoHlas(null, obsah, `Přečíst: ${nazev}`);
+  const hlas = tlacitkoNazvu(prvek, nazev);
   if (tridaHlasu) hlas.classList.add(tridaHlasu);
   prvek.before(obal);
   obal.append(prvek, hlas);

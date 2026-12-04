@@ -23,7 +23,7 @@ export const SLOVNIK = {
   'Můj deník': 'My diary', 'Můj plán': 'My plan', 'Nastavení a pomoc': 'Settings and help', 'Živě': 'Live', 'Příroda': 'Nature',
   'Zvířata a rostliny': 'Animals and plants', 'Lidé a stavby': 'People and buildings', 'Barvy na mapě': 'Colours on the map',
   'Fotky z okolí': 'Photos nearby', 'Moje na mapě': 'Mine on the map', 'Bez internetu': 'Offline', '⭐ Moje oblíbené': '⭐ My favourites',
-  '🕘 Naposledy': '🕘 Recently', '🆕 Nové': '🆕 New', '👋 Začni třeba tady': '👋 Start here', 'Kvíz na mapě': 'Map quiz', 'Pexeso': 'Memory game',
+  '👋 Začni třeba tady': '👋 Start here', 'Kvíz na mapě': 'Map quiz', 'Pexeso': 'Memory game',
   'Místo, mapa, hra…': 'Place, map, game…', 'Hledat na glóbu': 'Search the globe', 'Zavřít': 'Close', 'Zpět': 'Back', '← Zpět': '← Back', '🌍 Zpět': '🌍 Back',
   'Další': 'Next', 'Další otázka →': 'Next question →', 'Ukázat výsledek': 'Show result', 'Hrát znovu': 'Play again', '↺ Hrát znovu': '↺ Play again', 'Začít kvíz': 'Start quiz',
   'Změnit nastavení': 'Change settings', 'Nevím – ukaž mi to': "I don't know – show me", 'Přeskočit': 'Skip', 'Hotovo': 'Done', '✓ Hotovo': '✓ Done',
@@ -79,7 +79,7 @@ export const SLOVNIK = {
   'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Názvy moří a oceánů': 'Names of seas and oceans', 'Názvy krajin a pouští': 'Names of landscapes and deserts', 'Na mapě': 'On the map', 'Zajímavá místa': 'Interesting places', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
   'Paráda!': 'Great!', 'Přesně tak!': 'Exactly!', 'Skvělé!': 'Brilliant!', 'Bezva!': 'Cool!',
   // Vrstvy a nastavení
-  'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Co je nového': "What's new",
+  'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Přehled změn': 'Release notes',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
 const ATRIBUTY = ['aria-label', 'title', 'placeholder'];

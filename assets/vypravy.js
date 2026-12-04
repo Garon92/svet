@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=5ebfca0b';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=5ebfca0b';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=5ebfca0b';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=ade2004f';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=ade2004f';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=ade2004f';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -1084,13 +1084,9 @@ export class Vypravy {
     this.vratVrstvy = null;
     this.vyprava = null;
     const hotove = this.api.dokoncene?.() || {};
-    // Délka: každá zastávka zabere asi tři čtvrtě minuty (přelet a vyprávění).
-    const minut = (v) => Math.max(2, Math.round(v.kroky.length * 0.75));
     const karty = (seznam) => h('div', { class: 'vypravy-seznam' }, ...seznam.map((v) => h('button', { type: 'button', class: 'vyprava-karta', onclick: () => this.start(v) },
       h('span', { class: 'vyprava-ikona', 'aria-hidden': 'true' }, v.ikona),
-      h('span', { class: 'vyprava-text' },
-        h('strong', {}, v.nazev, hotove[v.id] ? ' ✓' : ''),
-        h('small', {}, `${v.popis} · ${v.kroky.length} zastávek · asi ${minut(v)} min`)),
+      h('strong', { class: 'vyprava-text' }, v.nazev, hotove[v.id] ? ' ✓' : ''),
       mapkaTrasy(v.kroky))));
     const r = rozehrana();
     const rv = r && VYPRAVY.find((v) => v.id === r.id);
@@ -1113,8 +1109,6 @@ export class Vypravy {
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Výpravy s průvodcem'),
       h('h2', {}, 'Kam se vydáme?'),
-      h('p', { class: 'vyprava-uvod' }, 'Glóbus poletí z místa na místo a u každé zastávky ti něco poví.',
-        umiCesky() ? ' Texty umí i přečíst nahlas.' : ''),
       pokracovat,
       rodinna,
       // V prosinci (do Tří králů) jsou Vánoce ve světě první.
@@ -1394,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=5ebfca0b'), import('./denik.js?v=5ebfca0b').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=5ebfca0b').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=ade2004f'), import('./denik.js?v=ade2004f').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=ade2004f').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));
