@@ -61,7 +61,7 @@ def main():
     service_worker(v)
     nepouzite_moduly()
     kontrola_modulu(v)
-    # Přehled vrstev a velikosti dat v README (K271, K296) – potřebuje Node.
+    # Přehled vrstev a velikosti dat v docs/data.md (K271, K296) – potřebuje Node.
     if shutil.which('node'):
         subprocess.run(['node', str(ROOT / 'tools' / 'prehled.mjs')], check=True)
     print(f'Verze souborů: {v}')

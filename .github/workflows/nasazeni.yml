@@ -8,8 +8,8 @@ name: Kontrola a nasazení
 on:
   push:
     branches: [main]
-    # Změna jen v README nebo poznámkách (.claude) web nemění – testy ani nasazení nejsou potřeba.
-    paths-ignore: ['README.md', '.claude/**', '.gitignore']
+    # Změna jen v dokumentaci nebo poznámkách (.claude) web nemění.
+    paths-ignore: ['README.md', 'docs/**', '.claude/**', '.gitignore']
   workflow_dispatch:
 
 permissions:
@@ -90,7 +90,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Odkazy a cesty v README musí vést na existující soubory (A028).
+      # Odkazy v dokumentaci musí vést na existující soubory a nadpisy (A028).
       - name: Kontrola odkazů v dokumentaci
         run: python3 tools/kontrola_odkazu.py
 

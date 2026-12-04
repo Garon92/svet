@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Přehledy do README (K271, K296): seznam bodových vrstev s počty bodů a velikost dat (které soubory jsou největší).
-// Bloky mezi značkami <!-- … začátek/konec --> v README.md přepíše; spouští ho tools/verze.py (ručně: node tools/prehled.mjs).
+// Do docs/data.md doplňuje počty míst v bodových vrstvách a velikosti datových souborů (K271, K296).
+// Spouští ho tools/verze.py nebo ručně node tools/prehled.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { KOREN, nactiVrstvy } from './nacti_vrstvy.mjs';
@@ -33,16 +33,17 @@ const celkem = polozky.reduce((a, x) => a + x[1], 0);
 const blokDat = [`Složka \`data/\` má ${mb(celkem)} v ${polozky.length} souborech a složkách. Největší:`, '', '| Soubor | Velikost |', '| --- | ---: |',
   ...polozky.slice(0, 15).map(([f, b, n]) => `| \`${f}\`${n ? ` (${n} souborů)` : ''} | ${mb(b)} |`)];
 
-// ---------------------------------------------------------------- zápis do README
-const README = path.join(KOREN, 'README.md');
-let text = fs.readFileSync(README, 'utf8');
+// ---------------------------------------------------------------- zápis přehledů
+const soubor = path.join(KOREN, 'docs', 'data.md');
+const puvodni = fs.readFileSync(soubor, 'utf8');
+let text = puvodni;
 for (const [jmeno, radky] of [['vrstvy', blokVrstev], ['data', blokDat]]) {
   const zacatek = `<!-- přehled ${jmeno}: začátek (doplňuje tools/prehled.mjs) -->`;
   const konec = `<!-- přehled ${jmeno}: konec -->`;
   const i = text.indexOf(zacatek);
   const j = text.indexOf(konec);
-  if (i < 0 || j < i) throw new Error(`README.md: chybí značky ${zacatek} … ${konec}`);
+  if (i < 0 || j < i) throw new Error(`docs/data.md: chybí značky ${zacatek} … ${konec}`);
   text = `${text.slice(0, i + zacatek.length)}\n${radky.join('\n')}\n${text.slice(j)}`;
 }
-if (text !== fs.readFileSync(README, 'utf8')) fs.writeFileSync(README, text);
-console.log(`Přehled v README: ${vrstvy.length} vrstev, ${cislo(bodu)} míst, data ${mb(celkem)}`);
+if (text !== puvodni) fs.writeFileSync(soubor, text);
+console.log(`Přehled v docs/data.md: ${vrstvy.length} vrstev, ${cislo(bodu)} míst, data ${mb(celkem)}`);
