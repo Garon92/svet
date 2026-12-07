@@ -3489,7 +3489,7 @@ body.hlas-rucni:not(.skryte-tlampace) .mapa-globusu .mg-hlava.dialog-hlava:has(.
 .mg-stezka-stav { flex: none; color: var(--text-tlumeny); font-weight: 700; font-size: calc(13px * var(--pismo)); }
 .mg-stezka-hotova { justify-content: center; gap: 14px; margin: 10px 0 0; font-size: calc(26px * var(--pismo)); }
 .mg-stezka-hotova > .mg-hotova::after { width: 16px; height: 16px; font-size: 11px; }
-.mg-prohlidka-tl { width: 100%; margin-top: 10px; }
+.mg-prohlidka-tl { width: 100%; margin-top: 10px; min-height: 44px; }
 .mg-stezky .mg-karta-text h3 { margin: 0; }
 .mg-karta-stezka { color: var(--zluta); font-weight: 700; }
 .mg-stezka-cara {
@@ -3525,6 +3525,8 @@ body.hlas-rucni:not(.skryte-tlampace) .mapa-globusu .mg-hlava.dialog-hlava:has(.
 .mg-karta-popis { margin: 8px 0 0; color: var(--text-tlumeny); font-size: calc(14px * var(--pismo)); line-height: 1.45; }
 .mg-karta-tlacitka { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .mg-karta-tlacitka > button { margin-top: 0; }
+/* Dotyk: tlačítka kartičky (i ⏭ Další zastávka a konec stezky) mají výšku pevně – na Linuxu je emoji písmo nižší. */
+@media (pointer: coarse) { .mg-karta-tlacitka > button { min-height: 44px; } }
 .mg-hvezda {
   width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--cara); background: var(--panel-svetly);
   font-size: calc(19px * var(--pismo)); filter: grayscale(1) opacity(0.6); padding: 0;

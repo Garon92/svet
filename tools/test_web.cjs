@@ -10120,6 +10120,13 @@ const ticho = (k) => k.addInitScript(() => {
           mapaG.ukazStezky();
           await cekej(100);
           zmer('#mapa-globusu .mg-stezky button', 'nabídka stezek');
+          // Kartička zastávky během stezky má navíc ⏭ Další zastávka (výška nesmí záviset na emoji písmu systému).
+          mapaG.zacniStezku('mali');
+          await cekej(100);
+          mapaG.ukazKartu('pexeso');
+          for (let i = 0; i < 30 && !document.querySelector('#mapa-globusu .mg-dalsi'); i += 1) await cekej(100);
+          if (!document.querySelector('#mapa-globusu .mg-dalsi')) mensi.push('kartička stezky bez ⏭ Další zastávka');
+          zmer('#mapa-globusu .mg-karta button', 'kartička stezky');
           document.getElementById('mapa-globusu').close();
           window.globus.ukazStat('CZE');
           for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-sbalit'); i += 1) await cekej(100);

@@ -4,9 +4,9 @@
 // Vrstvy, K tisku…) rozsvítí, kde co je. Mapa nic nevysvětluje textem – ukazuje, z čeho se glóbus skládá.
 // Načítá se až po otevření (ovladani.js); rozložení se počítá při každém otevření z nabídky (objevuj.js),
 // takže sedí i se skrytými tématy a režimem pro předškoláky.
-import { h } from './dom.js?v=38675de0';
-import { tlacitkoHlas } from './hlas.js?v=38675de0';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=38675de0';
+import { h } from './dom.js?v=7387e621';
+import { tlacitkoHlas } from './hlas.js?v=7387e621';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=7387e621';
 
 export const DRUHY = [
   { id: 'kviz', ikona: '🎯', nazev: 'Kvízy', barva: '#3bc9db' },
