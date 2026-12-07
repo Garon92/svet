@@ -4,10 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=ed6ee1d7';
-import { sCtenimDialogu } from './dialog-cteni.js?v=ed6ee1d7';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=ed6ee1d7';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=ed6ee1d7';
+import { h } from './dom.js?v=7cfb2c58';
+import { sCtenimDialogu } from './dialog-cteni.js?v=7cfb2c58';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=7cfb2c58';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, vyzkousene, zaznamenejZacatek } from './objevuj.js?v=7cfb2c58';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };
@@ -30,6 +30,7 @@ function sHlasem(prvek, nazev) {
  *   vypniVrstvu(id), zavriKartu(), skryta(id) → vrstva ze skrytého tématu (Pro rodiče),
  *   Moje mapy (dávka 560): mapy() → { vestavene, ulozene, aktivni, lzeUlozit }, pouzijMapu(id), ulozMapu(),
  *   prejmenujMapu(id, nazev), smazMapu(id), qrMapy(id) → Promise<{ url, nazev, svg }>
+ *   Mapa Glóbusu (dávka 561): zapnuta(id), prepniVrstvu(id, zap) → false = teď nejde, oznam(text, ms, klik)
  */
 export function vytvorOvladani(api) {
   const list = document.getElementById('list');
@@ -58,7 +59,9 @@ export function vytvorOvladani(api) {
   // patří do stejného domova; cokoli odjinud se otevře ve svém).
   let zDlazdice = null;
   // Dlaždice, kterou dítě právě spustilo – dialog, který se po ní otevře, dostane ← zpátky na tuhle stránku Listu.
+  // Z Mapy Glóbusu má navíc zpet() – ← pak vrátí mapu.
   let spustenaDlazdice = null;
+  const puvod = new WeakMap(); // otevřený dialog nebo panel → spuštěná dlaždice (kam vede jeho ←)
   // Platí 8 s po spuštění – nebo dokud se akce načítá (rychlý kvíz na pomalém internetu).
   const platnyPuvod = () => (spustenaDlazdice && (spustenaDlazdice.ceka || performance.now() - spustenaDlazdice.cas < 8000) ? spustenaDlazdice : null);
   // Klávesnice: dlaždice spuštěná Enterem se schová i se Listem – fokus přejde na nadpis panelu, který se otevřel
@@ -133,7 +136,7 @@ export function vytvorOvladani(api) {
         type: 'button', class: 'list-dlazdice', 'data-klic': klic,
         style: barva ? `--barva-skupiny:${barva}` : null,
         onclick: (e) => {
-          zaznamenejZacatek();
+          zaznamenejZacatek(klic);
           const spustena = spustenaDlazdice = { domov, klic, nazev: bezIkony(nadpis.textContent.trim()), cas: performance.now() };
           const predtim = e.isTrusted && e.detail === 0 ? viditelnePanely() : null; // Enter na dlaždici
           zavri(false);
@@ -520,6 +523,7 @@ export function vytvorOvladani(api) {
     telo.querySelector(selektor)?.focus({ preventScroll: true });
   }
   function vratZDlazdice(odkud) {
+    if (odkud.zpet) return odkud.zpet();
     otevri(odkud.domov);
     const tl = telo.querySelector(`.list-dlazdice[data-klic="${odkud.klic}"]`);
     if (tl?.getClientRects().length) tl.focus();
@@ -584,7 +588,6 @@ export function vytvorOvladani(api) {
   // ------------------------------------------------------------------ dialogy (dávka 553)
   // Hlavičky skládají jednotlivá okna znovu i při změně obrazovky. Zpět, nadpis a zavření se čtou odděleně.
   {
-    const puvod = new WeakMap(); // otevřený dialog → { domov, nazev } (stránka Listu, odkud se otevřel)
     const hlidani = new WeakMap(); // otevřený dialog → MutationObserver jeho obsahu
     const doplnHlavicku = (d) => {
       const hlava = d.querySelector('.dialog-hlava');
@@ -783,8 +786,66 @@ export function vytvorOvladani(api) {
     }
   }
 
+  // ------------------------------------------------------------------ Mapa Glóbusu (dávka 561)
+  // Všechno, co glóbus umí, jako ostrovní svět (assets/mapa-globusu.js – načte se až při prvním otevření).
+  // Otevře se nad Listem (🗺️ v hlavičce) a ukáže „📍 Tady jsi“ u stránky, odkud se otevřela. Dlaždice spuštěná
+  // z mapy dostane ← zpátky na mapu – na stejné místo i se stejnou kartičkou – a mapa pak ← zpátky do Listu.
+  let mapaModul = null;
+  let mapaMod = null;
+  let mapaZListu = null; // domov Listu, odkud se mapa otevřela (pro ← vrácené mapy)
+  const dialogMapy = () => document.getElementById('mapa-globusu');
+  function spustZMapy(klic, zpet) {
+    puvod.delete(dialogMapy()); // ← mapy (z dlaždice) se nepředá hře, ta vede zpátky na mapu
+    zaznamenejZacatek(klic);
+    const zList = mapaZListu;
+    const naMapu = () => {
+      // Vrácená mapa dostane ← do Listu, odkud se původně otevřela.
+      if (zList) spustenaDlazdice = { domov: zList, klic: 'mapaGlobusu', nazev: 'Mapa Glóbusu', cas: performance.now() };
+      return zpet();
+    };
+    const spustena = spustenaDlazdice = { domov, klic, nazev: 'Mapa Glóbusu', cas: performance.now(), zpet: naMapu };
+    zavri(false);
+    const vysledek = api.spust(klic);
+    if (typeof vysledek?.then === 'function') {
+      spustena.ceka = true;
+      const hotovo = () => { spustena.ceka = false; spustena.cas = performance.now(); };
+      vysledek.then(hotovo, hotovo);
+    }
+    return vysledek;
+  }
+  const apiMapy = () => ({
+    maAkci: (k) => api.maAkci(k),
+    vrstva: (id) => api.vrstva?.(id) || null,
+    zapnuta: (id) => !!api.zapnuta?.(id),
+    prepniVrstvu: (id, zap) => api.prepniVrstvu?.(id, zap),
+    spust: spustZMapy,
+    oblibene: oblibeneDlazdice,
+    prepniOblibenou: (k) => { prepniOblibenou(k); if (otevreno) prekresli(); },
+    vyzkousene,
+    doNabidky: (s) => { puvod.delete(dialogMapy()); otevri(s); },
+    jenMale,
+    oznam: (text, ms, klik) => api.oznam?.(text, ms, klik),
+  });
+  async function otevriMapu() {
+    // Odkud: otevřená stránka Listu, nebo stránka s dlaždicí „Mapa Glóbusu“, ze které se právě spustila.
+    const p = platnyPuvod();
+    const odkud = otevreno ? stranka() : p ? zasobniky[p.domov]?.at(-1) || p.domov : null;
+    mapaZListu = otevreno ? domov : p?.domov || null;
+    mapaModul ||= import('./mapa-globusu.js?v=7cfb2c58');
+    mapaMod = await mapaModul;
+    return mapaMod.otevriMapuGlobusu(apiMapy(), { cil: odkud });
+  }
+  const mapaTl = document.getElementById('list-mapa');
+  if (mapaTl) {
+    sHlasem(mapaTl);
+    mapaTl.addEventListener('click', () => { otevriMapu(); });
+  }
+
   return {
     otevri, zavri, zpet, obnov, prekresli, vratZDlazdice,
+    // Mapa Glóbusu: otevře ji (nad Listem, je-li otevřený) – vrátí ovladač mapy; mapaGlobusu = ovladač otevřené mapy (test).
+    mapa: otevriMapu,
+    get mapaGlobusu() { return mapaMod?.aktivniMapa() || null; },
     // Karta otevřená z dlaždice (Náhodný stát…) si vezme původ pro své „← Zpět“ do Listu (app.js).
     prevezmiPuvod() {
       const p = platnyPuvod();

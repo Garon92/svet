@@ -4765,6 +4765,198 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(telefon.sirka <= 1, `telefon: lišta Moje mapy nepřeteče (${JSON.stringify(telefon)})`);
     }
 
+    krok('Mapa Glóbusu: 🗺️ v hlavičce, celý svět a 📍, Spustit a ← zpátky na mapu i do Listu, vrstva a návrat z oznámení, filtr, 📍 do nabídky, Esc, dlaždice v Moje, hlas, hledání, telefon');
+    {
+      // Dávka 561: všechno, co glóbus umí, na jedné mapě (pevniny Objevuj/Hraj/Moje, ostrovy = skupiny, města = dlaždice).
+      const mg = await page.evaluate(async () => {
+        const g = window.globus;
+        const o = g.ovladani;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        // Modul mapy se načítá až při prvním otevření a hry (Pexeso) taky – na pomalém CI se čeká na stav, ne na pevný čas.
+        const dokud = async (f, n = 300) => { for (let i = 0; i < n && !f(); i += 1) await cekej(100); return f(); };
+        const mapa = () => document.getElementById('mapa-globusu');
+        const otevrena = () => !!mapa()?.open;
+        const karta = () => mapa()?.querySelector('.mg-karta:not([hidden])');
+        const cb = (id) => document.getElementById(`vrstva-${id}`);
+        const v = {};
+        for (const d of document.querySelectorAll('dialog[open]')) d.close();
+        if (cb('sopky')?.checked) cb('sopky').click();
+        // 1) 🗺️ v hlavičce Listu (Hraj): mapa nad Listem, 📍 u Hraj, celý svět s tečkami, sama sebe neukazuje.
+        o.otevri('hraj', { fokus: false, naGlobu: true });
+        await dokud(() => o.otevreny);
+        const tl = document.getElementById('list-mapa');
+        v.tlacitko = { videt: !!tl?.getClientRects().length, popis: tl?.getAttribute('aria-label') };
+        tl.click();
+        await dokud(() => otevrena() && mapa().querySelector('.mg-mesto'));
+        v.hlavicka = { otevrena: otevrena(), list: o.otevreny, tady: mapa().querySelector('.mg-tady')?.textContent.trim(), lod: mapa().dataset.lod,
+          mest: mapa().querySelectorAll('.mg-mesto').length, ostrovu: mapa().querySelectorAll('.mg-ostrov').length,
+          zpet: !!mapa().querySelector('.dialog-zpet'),
+          sebe: !!mapa().querySelector('.mg-mesto[data-klic="mapaGlobusu"]'), aktivni: !!o.mapaGlobusu };
+        // 2) Kolečko přiblíží (ikony se zmenšují zpátky – --ik klesá).
+        const ik = () => Number(mapa().querySelector('.mg-vrstva').style.getPropertyValue('--ik'));
+        const ik0 = ik();
+        mapa().querySelector('.mg-pohled').dispatchEvent(new WheelEvent('wheel', { deltaY: -400, clientX: 640, clientY: 420, bubbles: true, cancelable: true }));
+        v.kolecko = { pred: ik0, po: ik() };
+        mapa().close();
+        await dokud(() => !otevrena() && !o.mapaGlobusu, 40);
+        v.poZavreni = { list: o.otevreny, aktivni: !!o.mapaGlobusu };
+        // 3) Spustit z mapy (Pexeso) → hra má ← → zpátky na mapu se stejnou kartičkou → ← do Listu (Hraj).
+        let c = await o.mapa();
+        c.ukazKartu('pexeso');
+        v.kartaPexeso = karta()?.querySelector('h3')?.textContent;
+        [...karta().querySelectorAll('button')].find((x) => /Spustit/.test(x.textContent)).click();
+        const zpetHry = () => document.querySelector('dialog[open] .dialog-zpet') || document.querySelector('.panel:not([hidden]) > .panel-zpet');
+        await dokud(() => !otevrena() && zpetHry());
+        v.spusteno = { mapa: otevrena(), list: o.otevreny, zpet: !!zpetHry(), kde: zpetHry()?.closest('dialog, .panel')?.id };
+        zpetHry()?.click();
+        await dokud(() => otevrena() && karta() && mapa().querySelector('.dialog-zpet'));
+        v.zpetNaMapu = { mapa: otevrena(), karta: karta()?.querySelector('h3')?.textContent, vybrane: mapa().querySelector('.mg-vybrane')?.dataset.klic,
+          zpetDoListu: !!mapa().querySelector('.dialog-zpet'), vyzkousene: JSON.parse(localStorage.getItem('globus-objevuj-vyzkousene') || '[]').includes('pexeso'),
+          hotovo: !!mapa().querySelector('.mg-mesto[data-klic="pexeso"].mg-hotovo') };
+        mapa().querySelector('.dialog-zpet')?.click();
+        await dokud(() => o.otevreny && !otevrena());
+        v.doListu = { mapa: otevrena(), list: o.otevreny, stranka: o.stranka };
+        // 4) Vrstva: ▶ Ukázat na glóbu → zapnutá, mapa zavřená, oznámení vrátí mapu se stejnou kartičkou; přepínač ✅/➕ vrstvu vypne.
+        c = await o.mapa();
+        c.ukazKartu('vrstva:sopky');
+        v.kartaVrstvy = { nazev: karta()?.querySelector('h3')?.textContent, tlacitka: [...karta().querySelectorAll('.mg-karta-tlacitka button')].map((x) => x.textContent),
+          null: /null/.test(karta().textContent) };
+        [...karta().querySelectorAll('button')].find((x) => /Ukázat na glóbu/.test(x.textContent)).click();
+        const oznameni = document.getElementById('oznameni');
+        await dokud(() => !otevrena() && /vrátíš se na mapu/.test(oznameni.textContent));
+        v.ukazano = { mapa: otevrena(), zap: cb('sopky')?.checked, oznameni: oznameni.textContent.trim() };
+        oznameni.click();
+        await dokud(() => otevrena() && karta());
+        const prepinac = karta()?.querySelector('.mg-prepinac');
+        v.poOznameni = { karta: karta()?.querySelector('h3')?.textContent, text: prepinac?.textContent };
+        prepinac?.click();
+        await dokud(() => !cb('sopky')?.checked, 40);
+        v.prepnuto = { otevrena: otevrena(), aktivni: !!o.mapaGlobusu, zap: cb('sopky')?.checked, text: prepinac?.textContent, pressed: prepinac?.getAttribute('aria-pressed') };
+        // 5) Filtr Kvízy: kartička se zavře, ostatní druhy ztlumené, počet na čipu sedí s nevybledlými tečkami.
+        [...mapa().querySelectorAll('.mg-druh')].find((x) => /Kvízy/.test(x.textContent)).click();
+        v.filtr = { stisknuto: mapa().querySelector('.mg-druh[aria-pressed="true"]')?.textContent.trim(), karta: !!karta(),
+          tlumene: mapa().querySelectorAll('.mg-mesto.mg-tlumene').length, kvizu: mapa().querySelectorAll('.mg-mesto[data-druh="kviz"]:not(.mg-tlumene)').length,
+          jinych: mapa().querySelectorAll('.mg-mesto:not([data-druh="kviz"]):not(.mg-tlumene)').length };
+        [...mapa().querySelectorAll('.mg-druh')].find((x) => /Všechno/.test(x.textContent)).click();
+        v.filtrPryc = mapa().querySelectorAll('.mg-mesto.mg-tlumene').length;
+        // 6) 📍 Kde jsem (po přiblížení na ostrov) → klepnutím do nabídky na tu stránku.
+        c = o.mapaGlobusu;
+        v.aktualni = !!c;
+        c?.vyber('kvizy-0');
+        await dokud(() => !mapa().querySelector('.mg-kde').hidden, 40);
+        v.kde = mapa().querySelector('.mg-kde').textContent.trim();
+        mapa().querySelector('.mg-kde').click();
+        await dokud(() => o.otevreny && !otevrena());
+        v.doNabidky = { mapa: otevrena(), stranka: o.stranka };
+        o.zavri();
+        // 7) Dlaždice Mapa Glóbusu v Moje → Nastavení a pomoc: 📍 u ostrova, ← zpátky na tu stránku Listu.
+        o.otevri('skupina:nastaveni', { fokus: false });
+        await dokud(() => document.querySelector('#list-telo .list-dlazdice[data-klic="mapaGlobusu"]'));
+        document.querySelector('#list-telo .list-dlazdice[data-klic="mapaGlobusu"]')?.click();
+        await dokud(() => otevrena() && mapa().querySelector('.dialog-zpet'));
+        v.zDlazdice = { mapa: otevrena(), list: o.otevreny, tady: mapa().querySelector('.mg-tady')?.textContent.trim(), zpet: !!mapa().querySelector('.dialog-zpet') };
+        mapa().querySelector('.dialog-zpet')?.click();
+        await dokud(() => o.otevreny && !otevrena());
+        v.zDlazdiceZpet = { mapa: otevrena(), stranka: o.stranka };
+        o.zavri();
+        // 8) Hlasem.
+        g.povel('mapa glóbusu');
+        await dokud(() => otevrena(), 100);
+        v.hlasem = otevrena();
+        mapa().close();
+        await dokud(() => !o.mapaGlobusu, 40);
+        return v;
+      });
+      ocekavej(mg.tlacitko.videt && /Mapa Glóbusu/.test(mg.tlacitko.popis || ''), `🗺️ v hlavičce Listu (${JSON.stringify(mg.tlacitko)})`);
+      const hl = mg.hlavicka;
+      ocekavej(hl.otevrena && hl.list && /Hraj/.test(hl.tady || '') && hl.lod === 'z1' && hl.mest > 200 && hl.ostrovu > 40 && !hl.zpet && !hl.sebe && hl.aktivni,
+        `mapa z hlavičky: celý svět, 📍 u Hraj, List zůstane pod ní (${JSON.stringify(hl)})`);
+      ocekavej(mg.kolecko.po < mg.kolecko.pred, `kolečko přiblíží (${JSON.stringify(mg.kolecko)})`);
+      ocekavej(mg.poZavreni.list && !mg.poZavreni.aktivni, `po zavření mapy zůstane List (${JSON.stringify(mg.poZavreni)})`);
+      ocekavej(/Pexeso/.test(mg.kartaPexeso || '') && !mg.spusteno.mapa && !mg.spusteno.list && mg.spusteno.zpet, `Spustit z mapy: hra má ← (${JSON.stringify(mg.spusteno)})`);
+      const zn = mg.zpetNaMapu;
+      ocekavej(zn.mapa && /Pexeso/.test(zn.karta || '') && zn.vybrane === 'pexeso' && zn.zpetDoListu && zn.vyzkousene && zn.hotovo,
+        `← ze hry zpátky na mapu se stejnou kartičkou a ✓ vyzkoušeno (${JSON.stringify(zn)})`);
+      ocekavej(!mg.doListu.mapa && mg.doListu.list && mg.doListu.stranka === 'hraj', `← z mapy zpátky do Listu Hraj (${JSON.stringify(mg.doListu)})`);
+      const kv = mg.kartaVrstvy;
+      ocekavej(/sopky/i.test(kv.nazev || '') && kv.tlacitka.join('|') === '▶ Ukázat na glóbu|➕ Zapnout' && !kv.null, `kartička vrstvy (${JSON.stringify(kv)})`);
+      ocekavej(!mg.ukazano.mapa && mg.ukazano.zap && /vrátíš se na mapu/.test(mg.ukazano.oznameni), `Ukázat na glóbu: vrstva zapnutá, oznámení vede zpátky (${JSON.stringify(mg.ukazano)})`);
+      ocekavej(/sopky/i.test(mg.poOznameni.karta || '') && /Zapnuto/.test(mg.poOznameni.text || ''), `klepnutí na oznámení vrátí mapu s kartičkou (${JSON.stringify(mg.poOznameni)})`);
+      const pr = mg.prepnuto;
+      ocekavej(pr.otevrena && pr.aktivni && !pr.zap && /Zapnout/.test(pr.text || '') && pr.pressed === 'false', `přepínač na kartičce vrstvu vypne (${JSON.stringify(pr)})`);
+      const fi = mg.filtr;
+      const pocetNaCipu = Number((fi.stisknuto || '').match(/\d+/)?.[0]);
+      ocekavej(/Kvízy/.test(fi.stisknuto || '') && !fi.karta && fi.tlumene > 50 && fi.kvizu > 20 && fi.jinych === 0 && pocetNaCipu === fi.kvizu && mg.filtrPryc === 0,
+        `filtr Kvízy (${JSON.stringify(fi)}, potom ${mg.filtrPryc} ztlumených)`);
+      ocekavej(mg.aktualni && /Hraj › Kvízy/.test(mg.kde) && !mg.doNabidky.mapa && mg.doNabidky.stranka === 'skupina:kvizy', `📍 do nabídky (${mg.kde}, ${JSON.stringify(mg.doNabidky)})`);
+      const zd = mg.zDlazdice;
+      ocekavej(zd.mapa && !zd.list && /Nastavení/.test(zd.tady || '') && zd.zpet && !mg.zDlazdiceZpet.mapa && mg.zDlazdiceZpet.stranka === 'skupina:nastaveni',
+        `dlaždice Mapa Glóbusu v Moje a ← zpátky (${JSON.stringify(zd)}, ${JSON.stringify(mg.zDlazdiceZpet)})`);
+      ocekavej(mg.hlasem, 'hlasem „mapa glóbusu“');
+
+      // Esc opravdovou klávesou: první zavře kartičku, druhé mapu.
+      await page.evaluate(async () => { const c = await window.globus.ovladani.mapa(); c.ukazKartu('kviz'); });
+      await page.waitForFunction(() => document.querySelector('#mapa-globusu .mg-karta:not([hidden])'), null, { timeout: 30_000 });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      const esc1 = await page.evaluate(() => ({ mapa: document.getElementById('mapa-globusu').open, karta: !!document.querySelector('#mapa-globusu .mg-karta:not([hidden])') }));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.getElementById('mapa-globusu').open, null, { timeout: 10_000 }).catch(() => {});
+      const esc2 = await page.evaluate(() => document.getElementById('mapa-globusu').open);
+      ocekavej(esc1.mapa && !esc1.karta && !esc2, `Esc: nejdřív kartička, pak mapa (${JSON.stringify(esc1)}, potom ${esc2 ? 'otevřená' : 'zavřená'})`);
+
+      // Hledání: „mapa glóbusu“ i „co tu jde dělat“ najdou mapu na prvním místě.
+      const hledani = [];
+      for (const dotaz of ['mapa glóbusu', 'co tu jde dělat']) {
+        await page.fill('#hledat', dotaz);
+        await page.waitForFunction(() => window.globus.hledani?.radky?.some((x) => x.e?.akce === 'mapaGlobusu'), null, { timeout: 20_000 }).catch(() => {});
+        hledani.push(await page.evaluate(() => window.globus.hledani?.radky?.findIndex((x) => x.e?.akce === 'mapaGlobusu')));
+      }
+      await page.fill('#hledat', '');
+      ocekavej(hledani.every((i) => i === 0), `hledání najde Mapu Glóbusu jako první (${hledani.join(', ')})`);
+
+      // Hlavička Listu s tlačítky 🔊 (režim čtení): ←, nadpis, 🗺️ a ✕ se nepřekrývají a nic nepřeteče.
+      const hlavickaCteni = await page.evaluate(async () => {
+        const o = window.globus.ovladani;
+        const bylo = document.body.classList.contains('hlas-rucni');
+        document.body.classList.add('hlas-rucni');
+        o.otevri('skupina:kvizy', { fokus: false });
+        await new Promise((ok) => setTimeout(ok, 300));
+        const box = (sel) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r && r.width ? r : null; };
+        const prvky = ['#list-zpet', '#list-nadpis', '#list-mapa', '#list-zavrit'].map((s) => [s, box(s)]);
+        const list = box('#list');
+        const prekryvy = [];
+        for (const [a, ra] of prvky) for (const [b, rb] of prvky) {
+          if (a < b && ra && rb && ra.left < rb.right - 1 && rb.left < ra.right - 1 && ra.top < rb.bottom - 1 && rb.top < ra.bottom - 1) prekryvy.push(`${a}×${b}`);
+        }
+        const r = { chybi: prvky.filter(([, x]) => !x).map(([s]) => s), prekryvy, mimo: prvky.filter(([, x]) => x && (x.left < list.left - 1 || x.right > list.right + 1)).map(([s]) => s) };
+        o.zavri();
+        if (!bylo) document.body.classList.remove('hlas-rucni');
+        return r;
+      });
+      ocekavej(!hlavickaCteni.chybi.length && !hlavickaCteni.prekryvy.length && !hlavickaCteni.mimo.length, `hlavička Listu v režimu čtení (${JSON.stringify(hlavickaCteni)})`);
+
+      // Telefon: mapa přes celou obrazovku, kartička dole uvnitř, čipy druhů se posouvají, nic nepřeteče do strany.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(400);
+      const telefon = await page.evaluate(async () => {
+        const c = await window.globus.ovladani.mapa();
+        c.ukazKartu('pexeso');
+        await new Promise((ok) => setTimeout(ok, 300));
+        const d = document.getElementById('mapa-globusu');
+        const box = (e) => { const q = e.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.right), Math.round(q.bottom)]; };
+        const druhy = d.querySelector('.mg-druhy');
+        const r = { okno: box(d), karta: box(d.querySelector('.mg-karta')), druhyRoluji: druhy.scrollWidth > druhy.clientWidth && getComputedStyle(druhy).overflowX === 'auto',
+          stranka: document.documentElement.scrollWidth - innerWidth, oknoSirsi: d.scrollWidth - d.clientWidth };
+        d.close();
+        return r;
+      });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      ocekavej(telefon.okno.join() === '0,0,390,844' && telefon.karta[0] >= 0 && telefon.karta[2] <= 390 && telefon.karta[3] <= 844 && telefon.druhyRoluji
+        && telefon.stranka <= 0 && telefon.oknoSirsi <= 1, `telefon: mapa přes celou obrazovku (${JSON.stringify(telefon)})`);
+    }
+
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
     // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
     const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -9717,11 +9909,20 @@ const ticho = (k) => k.addInitScript(() => {
           o.otevri('skupina:kvizy');
           await cekej(300);
           zmer('#list .list-hvezda', 'hvězdička v Listu');
-          zmer('#list-zpet, #list-zavrit', 'zpět a zavřít List');
+          zmer('#list-zpet, #list-mapa, #list-zavrit', 'zpět, mapa a zavřít List');
           zmer('#list .list-stitek', 'štítek v Listu');
           zmer('.dok-tlacitko, .dok-volba .tlacitko-hlas', 'dok');
           zmer('#list .list-hlas-akce', 'poslech v Listu');
           o.zavri();
+          // Mapa Glóbusu (dávka 561): hlavička, čipy druhů, přiblížení a tlačítka kartičky.
+          const mapaG = await o.mapa();
+          for (let i = 0; i < 100 && !document.querySelector('#mapa-globusu[open] .mg-mesto'); i += 1) await cekej(100);
+          zmer('#mapa-globusu .mg-hlava button', 'hlavička mapy');
+          zmer('#mapa-globusu .mg-druh', 'čip druhu na mapě');
+          zmer('#mapa-globusu .mg-zoom > button', 'přiblížení mapy');
+          mapaG.ukazKartu('pexeso');
+          zmer('#mapa-globusu .mg-karta button', 'kartička na mapě');
+          document.getElementById('mapa-globusu').close();
           window.globus.ukazStat('CZE');
           for (let i = 0; i < 60 && !document.querySelector('#info:not([hidden]) .karta-sbalit'); i += 1) await cekej(100);
           zmer('#info:not([hidden]) .info-ovladani > button', 'ovládání karty');

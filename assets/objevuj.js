@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=ed6ee1d7';
+import { KAMERY, SLUZBA } from './sluzba.js?v=7cfb2c58';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -430,6 +430,7 @@ export const OBJEVUJ = [
   },
   {
     domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
+      ['🗺️', 'Mapa Glóbusu', 'Všechno, co glóbus umí, na jedné mapě – přibliž si ostrov a klepni na město.', 'mapaGlobusu'],
       ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],
       ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbu.', 'novinky'],
@@ -551,16 +552,23 @@ const seznamKlicu = (klic) => {
     return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : [];
   } catch { return []; }
 };
-// Stačí vědět, zda už dítě něco spustilo. Starší profily tady mají seznam dřívějších voleb.
+// Co už dítě vyzkoušelo: seznam klíčů dlaždic (a „vrstva:id“ zapnutých vrstev) – Mapa Glóbusu podle něj ukáže ✓
+// a „Začni třeba tady“ zmizí po prvním spuštění. Dávky 549–560 tu měly jen 'true' – pak se začne nový seznam.
 const KLIC_VYZKOUSENE = 'globus-objevuj-vyzkousene';
 export function uzZacal() {
   try {
     return localStorage.getItem(KLIC_VYZKOUSENE) === 'true'
-      || seznamKlicu(KLIC_VYZKOUSENE).length > 0 || seznamKlicu('globus-objevuj-posledni').length > 0;
+      || seznamKlicu(KLIC_VYZKOUSENE).some((k) => !k.startsWith('vrstva:')) || seznamKlicu('globus-objevuj-posledni').length > 0;
   } catch { return false; }
 }
-export function zaznamenejZacatek() {
-  try { localStorage.setItem(KLIC_VYZKOUSENE, 'true'); } catch { /* soukromé okno */ }
+export const vyzkousene = () => new Set(seznamKlicu(KLIC_VYZKOUSENE));
+export function zaznamenejZacatek(klic) {
+  try {
+    const s = seznamKlicu(KLIC_VYZKOUSENE);
+    if (!klic) { if (!s.length) localStorage.setItem(KLIC_VYZKOUSENE, 'true'); return; }
+    if (s.includes(klic)) return;
+    localStorage.setItem(KLIC_VYZKOUSENE, JSON.stringify([...s, klic].slice(-600)));
+  } catch { /* soukromé okno */ }
 }
 export const bezDiakritiky = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 // Oblíbené dlaždice (B011): ⭐ v rohu dlaždice, oblíbené jsou nahoře v „Moje oblíbené“ (nejvýš 12).
@@ -580,4 +588,4 @@ export const JEN_ONLINE = new Set(['letadla', 'kamery', 'zemetreseni', 'zare', '
 export const PRO_PREDSKOLAKY = new Set(['kvizZvuky', 'omalovanka', 'balonky', 'pexeso', 'rychly_najdiVlajku', 'rychly_svetadily',
   'rychly_sousedeCeska', 'zvireDne', 'raketa', 'advent', 'narozeninySveta', 'hrySveta', 'detiSveta', 'rocniObdobi', 'cislaSveta', 'tanceSveta',
   'obleceniSveta', 'bydleniSveta', 'kreslit', 'hadanka', 'vtipDne', 'pravek', 'sbirkaZvirat', 'fotkaDne', 'mesic', 'planety',
-  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka', 'kterymSmerem']);
+  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka', 'kterymSmerem', 'mapaGlobusu']);
