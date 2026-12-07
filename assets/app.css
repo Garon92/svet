@@ -1260,6 +1260,16 @@ button, a, label, summary, .stitek, .kviz-moznost, .pexeso-karta { touch-action:
 :root.velke-pismo { --pismo: 1.15; }
 /* Oznámení s akcí (nová verze webu – klepnutím se načte). */
 .oznameni.s-akci { text-decoration: underline; text-underline-offset: 3px; }
+/* Dávka 559: oznámení jde klepnutím zavřít (✕ vpravo) a prstem odšmahnout – tah ho nese za prstem, pak odletí. */
+.oznameni { touch-action: none; user-select: none; -webkit-user-select: none; padding-right: 40px; }
+.oznameni::after {
+  content: '✕'; position: absolute; right: 14px; top: 50%; translate: 0 -50%;
+  font-size: 0.85em; font-weight: 700; opacity: 0.55; text-decoration: none;
+}
+.oznameni.klidne { animation: none; transition: translate 0.15s ease-out, opacity 0.15s ease-out; }
+.oznameni.tazene { animation: none; transition: none; cursor: grabbing; }
+.oznameni.odchazi { transition: translate 0.18s ease-in, opacity 0.18s ease-in; }
+@media (prefers-reduced-motion: reduce) { .oznameni.klidne, .oznameni.odchazi { transition: none; } }
 .zvuk-chyba, .wiki-chyba { margin: 6px 0 0; }
 /* Oddělení návrhů oprav a výsledků z internetu. */
 .vysledky li.nadpis { display: block; padding: 8px 10px 2px; font-size: calc(11.5px * var(--pismo)); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tlumeny); cursor: default; }

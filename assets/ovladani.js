@@ -4,10 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=b5bf8b11';
-import { sCtenimDialogu } from './dialog-cteni.js?v=b5bf8b11';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=b5bf8b11';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=b5bf8b11';
+import { h } from './dom.js?v=8b77fee0';
+import { sCtenimDialogu } from './dialog-cteni.js?v=8b77fee0';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=8b77fee0';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=8b77fee0';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };

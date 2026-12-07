@@ -4551,6 +4551,85 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(!oznameni.hra && !oznameni.list, `telefon: oznámení nepřekryje hledání, hru ani List (${JSON.stringify(oznameni)})`);
     }
 
+    krok('oznámení: ✕ a klepnutí zavře, prst odšmahne, podržení zastaví odpočet, akce jen klepnutím');
+    {
+      // Dávka 559: žluté oznámení nikoho nezdržuje – jde odšmahnout, zavřít ✕ a podržením si ho dítě v klidu dočte.
+      await page.evaluate(() => {
+        const el = document.getElementById('oznameni');
+        for (let i = 0; i < 20 && !el.hidden; i += 1) window.globus.dalsiOznameni();
+      });
+      // Ukáže zkušební oznámení s vlastní značkou (jiná oznámení mohou čekat ve frontě) a změří ho bez příletové animace.
+      const ukaz = (ms, sAkci) => page.evaluate(([ms, sAkci]) => {
+        const el = document.getElementById('oznameni');
+        const znacka = `Zkouška ${Math.random().toString(36).slice(2, 7)}`;
+        window.akce559 = 0;
+        window.globus.oznam(`🧪 ${znacka}`, ms, sAkci ? () => { window.akce559 += 1; } : null, { prednost: true });
+        for (const a of el.getAnimations()) a.finish();
+        const r = el.getBoundingClientRect();
+        return { znacka, x: r.left, y: r.top, w: r.width, h: r.height, vpravo: r.right,
+          krizek: getComputedStyle(el, '::after').content, dotyk: getComputedStyle(el).touchAction };
+      }, [ms, sAkci]);
+      const stav = (znacka) => page.evaluate((z) => {
+        const el = document.getElementById('oznameni');
+        return { vidim: !el.hidden && el.textContent.includes(z), akce: window.akce559, posun: el.style.translate };
+      }, znacka);
+      const tahni = async (o, dx, dy, kroky) => {
+        const x = o.x + o.w / 2 - 30;
+        const y = o.y + o.h / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        for (let i = 1; i <= kroky; i += 1) await page.mouse.move(x + (dx * i) / kroky, y + (dy * i) / kroky);
+        await page.mouse.up();
+      };
+
+      // a) Odšmahnutí do strany: hned zmizí a akce se nespustí.
+      let o = await ukaz(8000, true);
+      ocekavej(/✕/.test(o.krizek) && o.dotyk === 'none', `oznámení má ✕ a prst ho může táhnout (${o.krizek}, ${o.dotyk})`);
+      await tahni(o, 140, 0, 7);
+      await page.waitForTimeout(450);
+      let s = await stav(o.znacka);
+      ocekavej(!s.vidim && s.akce === 0, `odšmahnutí do strany oznámení hned zavře a nic nespustí (${JSON.stringify(s)})`);
+
+      // b) Odšmahnutí nahoru.
+      o = await ukaz(8000, false);
+      await tahni(o, 0, -60, 6);
+      await page.waitForTimeout(450);
+      s = await stav(o.znacka);
+      ocekavej(!s.vidim, `odšmahnutí nahoru oznámení zavře (${JSON.stringify(s)})`);
+
+      // c) Podržení: oznámení na 1 s vydrží, dokud je na něm prst; puštění nic nespustí a pak samo zmizí.
+      o = await ukaz(1000, true);
+      await page.mouse.move(o.x + o.w / 2 - 30, o.y + o.h / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(1800);
+      const drzene = await stav(o.znacka);
+      await page.mouse.up();
+      await page.waitForTimeout(150);
+      const pustene = await stav(o.znacka);
+      await page.waitForTimeout(2200);
+      const pozdeji = await stav(o.znacka);
+      ocekavej(drzene.vidim && pustene.vidim && pustene.akce === 0 && !pozdeji.vidim && pozdeji.akce === 0,
+        `podržené oznámení nezmizí, puštění nic nespustí a pak zmizí (${JSON.stringify({ drzene, pustene, pozdeji })})`);
+
+      // d) Malý tah (kus pod hranicí): oznámení se vrátí na místo, zůstane a nic nespustí.
+      o = await ukaz(8000, true);
+      await tahni(o, 14, 0, 3);
+      await page.waitForTimeout(300);
+      s = await stav(o.znacka);
+      ocekavej(s.vidim && s.akce === 0 && s.posun === '', `malý tah oznámení vrátí na místo a nic nespustí (${JSON.stringify(s)})`);
+
+      // e) ✕ vpravo zavře i oznámení s akcí – akce se nespustí. f) Klepnutí na text akci spustí.
+      await page.mouse.click(o.vpravo - 18, o.y + o.h / 2);
+      await page.waitForTimeout(200);
+      s = await stav(o.znacka);
+      ocekavej(!s.vidim && s.akce === 0, `✕ oznámení zavře bez akce (${JSON.stringify(s)})`);
+      o = await ukaz(8000, true);
+      await page.mouse.click(o.x + o.w / 2 - 30, o.y + o.h / 2);
+      await page.waitForTimeout(200);
+      s = await stav(o.znacka);
+      ocekavej(!s.vidim && s.akce === 1, `klepnutí na text spustí akci a zavře (${JSON.stringify(s)})`);
+    }
+
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
     // Vítr a radar bez opravdových služeb – test nemá záviset na cizím serveru (a zbytečně ho zatěžovat).
     const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
