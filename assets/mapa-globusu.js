@@ -4,9 +4,9 @@
 // Vrstvy, K tisku…) rozsvítí, kde co je. Mapa nic nevysvětluje textem – ukazuje, z čeho se glóbus skládá.
 // Načítá se až po otevření (ovladani.js); rozložení se počítá při každém otevření z nabídky (objevuj.js),
 // takže sedí i se skrytými tématy a režimem pro předškoláky.
-import { h } from './dom.js?v=7cfb2c58';
-import { tlacitkoHlas } from './hlas.js?v=7cfb2c58';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=7cfb2c58';
+import { h } from './dom.js?v=38675de0';
+import { tlacitkoHlas } from './hlas.js?v=38675de0';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=38675de0';
 
 export const DRUHY = [
   { id: 'kviz', ikona: '🎯', nazev: 'Kvízy', barva: '#3bc9db' },
@@ -36,6 +36,29 @@ const MERITKO = 100; // vrstva s popisky má 100 px na jednotku světa – poloh
 // Sousední města jsou nejméně ~0,9 jednotky od sebe – kolečko má 0,62 jednotky (nejvýš 44 px), takže se nepřekrývají.
 const LOD = [[27, 'z1'], [80, 'z2'], [Infinity, 'z3']];
 const velikostMesta = (k) => Math.max(8, Math.min(44, k * 0.62));
+
+// Stezky (dávka 562): pět zastávek napříč mapou – něco na glóbu, poznávání, kvíz, hra, sbírka nebo list k tisku.
+// Pro toho, kdo neví, kde začít. Zastávka má ✓, když už ji dítě zkusilo (stejné ✓ jako na mapě); po návratu ze
+// spuštěné zastávky ukáže mapa rovnou další. Zastávky, které na mapě nejsou (skrytá témata, režim pro malé), se
+// přeskočí; stezka s méně než třemi se nenabízí.
+export const STEZKY = [
+  { id: 'mali', ikona: '🧸', nazev: 'Pro malé', zastavky: ['pexeso', 'balonky', 'omalovanka', 'kvizZvuky', 'krmeniZvirat'] },
+  { id: 'zvirata', ikona: '🐾', nazev: 'Zvířata', zastavky: ['vrstva:zvirata', 'kartickyZvirata', 'kvizZvirata', 'zavodZvirat', 'sbirkaZvirat'] },
+  { id: 'svet', ikona: '🌍', nazev: 'Kolem světa', zastavky: ['nahodnyStat', 'hrySveta', 'rychly_najdiVlajku', 'cestovatel', 'pas'] },
+  { id: 'cesko', ikona: '🇨🇿', nazev: 'Česko', zastavky: ['vrstva:kraje', 'vrstva:hrady', 'vypravaKraje', 'rychly_krajKde', 'tiskKraju'] },
+  { id: 'vesmir', ikona: '🚀', nazev: 'Vesmír', zastavky: ['planety', 'mesic', 'issZivot', 'vesmirKviz', 'raketa'] },
+  { id: 'pravek', ikona: '🦕', nazev: 'Dinosauři a dávné časy', zastavky: ['pravek', 'rychly_dinosauri', 'dinoExpedice', 'casovaOsa', 'seradUdalosti'] },
+];
+// Hladká čára přes body (Catmull–Rom jako kubické Bézierovy křivky).
+function hladkaCara(body) {
+  const f = (v) => v.toFixed(3);
+  let d = `M${f(body[0][0])} ${f(body[0][1])}`;
+  for (let i = 0; i < body.length - 1; i += 1) {
+    const [p0, p1, p2, p3] = [body[i - 1] || body[i], body[i], body[i + 1], body[i + 2] || body[i + 1]];
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d;
+}
 
 // ------------------------------------------------------------------ data: pevniny → (provincie) → ostrovy → města
 function postavSvet(api) {
@@ -311,7 +334,7 @@ export function otevriMapuGlobusu(api, volby = {}) {
   const filtrTl = (id, ikona, nazev, pocet) => h('button', {
     type: 'button', class: 'mg-druh', 'data-filtr': id || '', 'aria-pressed': String((filtr || '') === (id || '')),
     style: id && DRUH[id] ? `--barva-druhu:${DRUH[id].barva}` : null,
-    onclick: () => nastavFiltr(filtr === id || !id ? null : id, true),
+    onclick: () => { ukonciStezku({ tise: true }); nastavFiltr(filtr === id || !id ? null : id, true); },
   }, ikona ? h('span', { 'aria-hidden': 'true' }, ikona) : null, ` ${nazev} `, h('span', { class: 'mg-pocet' }, String(pocet)));
   const pocetHotovych = () => mesta.filter(hotovo).length;
   const druhy = h('div', { class: 'mg-druhy', role: 'toolbar', 'aria-label': 'Co je na mapě' },
@@ -332,10 +355,15 @@ export function otevriMapuGlobusu(api, volby = {}) {
     h('button', { type: 'button', 'aria-label': 'Oddálit', title: 'Oddálit', onclick: () => zoomStred(1 / 1.8) }, '−'),
     h('button', { type: 'button', 'aria-label': 'Celá mapa', title: 'Celá mapa', onclick: () => letNa(ramecSveta) }, '⤢'));
   const hlas = tlacitkoHlas(h, () => 'Mapa Glóbusu', 'Přečíst nadpis');
+  // 🧭 Stezky: nabídka stezek; během stezky „🐾 Zvířata ✕“ – klepnutím stezka skončí.
+  const stezkyTl = h('button', { type: 'button', class: 'mg-stezky-tl', 'aria-expanded': 'false', onclick: () => (stezka ? ukonciStezku() : prepniNabidkuStezek()) });
+  const nabidkaStezek = h('div', { class: 'mg-karta mg-stezky', role: 'region', 'aria-label': 'Stezky', hidden: true });
   dialog.replaceChildren(
     pohled,
-    h('div', { class: 'mg-hlava dialog-hlava' }, h('div', { class: 'mg-hlava-text' }, nadpis, hlas), h('form', { method: 'dialog' }, zavritTl)),
-    druhy, napoveda, cestaTl, ovladaniTl, karta);
+    h('div', { class: 'mg-horni' },
+      h('div', { class: 'mg-hlava dialog-hlava' }, h('div', { class: 'mg-hlava-text' }, nadpis, hlas), stezkyTl, h('form', { method: 'dialog' }, zavritTl)),
+      druhy),
+    napoveda, cestaTl, ovladaniTl, karta, nabidkaStezek);
 
   // ---------------------------------------------------------------- moře, mělčiny, pevniny
   const melciny = s('g', { class: 'mg-melciny' });
@@ -519,14 +547,15 @@ export function otevriMapuGlobusu(api, volby = {}) {
   function nastavFiltr(id, letet = false) {
     filtr = id;
     for (const tl of druhy.querySelectorAll('.mg-druh')) tl.setAttribute('aria-pressed', String((tl.dataset.filtr || '') === (id || '')));
-    const sedi = (m) => !id || (id === 'oblibene' ? oblibene.has(m.klic) : id === 'hotovo' ? !!hotovo(m) : m.druh === id);
+    const sedi = (m) => !id || (id === 'stezka' ? zastavky.includes(m) : id === 'oblibene' ? oblibene.has(m.klic) : id === 'hotovo' ? !!hotovo(m) : m.druh === id);
     const vybrana = mesta.filter(sedi);
     for (const m of mesta) m.el.classList.toggle('mg-tlumene', !!id && !sedi(m));
     dialog.classList.toggle('mg-s-filtrem', !!id);
     for (const p of popisky) {
       const n = id ? (p.u.typ === 'ostrov' ? p.u.mesta : cestaPod(p.u)).filter(sedi).length : 0;
       const el = p.el.querySelector('.mg-pocet');
-      el.hidden = !id || p.uroven === 'pevnina' && !n;
+      // Na stezce počty nejsou potřeba – zastávky mají svá čísla.
+      el.hidden = !id || id === 'stezka' || (p.uroven === 'pevnina' && !n);
       el.textContent = String(n);
       p.el.classList.toggle('mg-tlumene', !!id && !n);
     }
@@ -545,7 +574,10 @@ export function otevriMapuGlobusu(api, volby = {}) {
     vybrane = m;
     m.el.classList.add('mg-vybrane');
     const druh = DRUH[m.druh];
-    const cestaText = cestaUzlu(m.ostrov).map((u) => `${u.ikona} ${u.nazev}`).join(' › ');
+    const poradi = stezka ? zastavky.indexOf(m) : -1;
+    const cestaText = poradi >= 0 ? `${stezka.ikona} ${stezka.nazev} · zastávka ${poradi + 1} z ${zastavky.length}`
+      : cestaUzlu(m.ostrov).map((u) => `${u.ikona} ${u.nazev}`).join(' › ');
+    const dalsi = poradi >= 0 ? zastavky[poradi + 1] : null;
     const zapnuta = m.vrstva && api.zapnuta?.(m.vrstva);
     const hvezda = h('button', {
       type: 'button', class: 'mg-hvezda', 'aria-pressed': String(oblibene.has(m.klic)), 'aria-label': 'Oblíbené', title: 'Oblíbené',
@@ -575,20 +607,24 @@ export function otevriMapuGlobusu(api, volby = {}) {
       h('div', { class: 'mg-karta-hlava' },
         h('span', { class: 'mg-karta-ikona', 'aria-hidden': 'true' }, m.ikona),
         h('div', { class: 'mg-karta-text' },
-          h('p', { class: 'mg-karta-cesta' }, cestaText),
+          h('p', { class: poradi >= 0 ? 'mg-karta-cesta mg-karta-stezka' : 'mg-karta-cesta' }, cestaText),
           h('h3', {}, m.nazev, ' ', h('span', { class: 'mg-karta-druh', style: `--barva-druhu:${druh.barva}` }, `${druh.ikona} ${druh.nazev}`))),
         tlacitkoHlas(h, () => [m.nazev, m.popis].filter(Boolean).join('. '), 'Přečíst'),
         h('button', { type: 'button', class: 'zavrit mg-karta-zavrit', 'aria-label': 'Zavřít kartičku', onclick: () => zavriKartu() }, '×')),
       m.popis ? h('p', { class: 'mg-karta-popis' }, m.popis) : null,
-      h('div', { class: 'mg-karta-tlacitka' }, ...tlacitka, m.vrstva ? null : hvezda),
+      h('div', { class: 'mg-karta-tlacitka' }, ...tlacitka, m.vrstva ? null : hvezda,
+        dalsi ? h('button', { type: 'button', class: 'tlacitko-sekundarni mg-dalsi', onclick: () => ukazKartu(dalsi) }, '⏭ Další zastávka') : null),
     ].filter(Boolean)); // replaceChildren by z null udělal text „null“
+    nabidkaStezek.hidden = true;
+    stezkyTl.setAttribute('aria-expanded', 'false');
     karta.hidden = false;
     if (!bezLetu) {
-      // Město nesmí zůstat pod kartičkou: když je moc dole, mapa se posune.
-      const [, hh] = rozmer();
+      // Město nesmí zůstat pod kartičkou ani mimo obrazovku: když je moc dole, nahoře nebo do strany, mapa se posune.
+      const [w, hh] = rozmer();
+      const x = m.sx * k + tx;
       const y = m.sy * k + ty;
       const hranice = hh - karta.offsetHeight - 30;
-      if (y > hranice || y < horniOkraj()) animuj(m.sx, m.sy + (karta.offsetHeight / 2) / k, Math.max(k, 40));
+      if (y > hranice || y < horniOkraj() || x < 24 || x > w - 24) animuj(m.sx, m.sy + (karta.offsetHeight / 2) / k, Math.max(k, stezka ? k : 40));
     }
   }
   function zavriKartu({ fokus = true } = {}) {
@@ -599,7 +635,104 @@ export function otevriMapuGlobusu(api, volby = {}) {
     vybrane = null;
     if (fokus) v?.el.focus({ preventScroll: true });
   }
-  const ulozPohled = (m) => { const [cx, cy] = stred(); return { cx, cy, k, mesto: m?.klic || null, filtr, pomer }; };
+  const ulozPohled = (m) => {
+    const [cx, cy] = stred();
+    return { cx, cy, k, mesto: m?.klic || null, filtr: filtr === 'stezka' ? null : filtr, stezka: stezka?.id || null, pomer };
+  };
+
+  // ---------------------------------------------------------------- stezky
+  let stezka = null;
+  let zastavky = [];
+  let stezkaCara = null;
+  const mistaStezky = (st) => st.zastavky.map((klic) => mesta.find((m) => m.klic === klic)).filter(Boolean);
+  const nabizeneStezky = () => STEZKY.map((st) => ({ st, mista: mistaStezky(st) })).filter((x) => x.mista.length >= 3);
+  function popisStezek() {
+    stezkyTl.replaceChildren(...[h('span', { 'aria-hidden': 'true' }, stezka ? stezka.ikona : '🧭'), h('span', { class: 'mg-stezky-napis' }, ` ${stezka ? stezka.nazev : 'Stezky'}`),
+      stezka ? h('span', { class: 'mg-stezky-konec', 'aria-hidden': 'true' }, ' ✕') : null].filter(Boolean)); // null by byl text „null“
+    stezkyTl.setAttribute('aria-label', stezka ? `Ukončit stezku ${stezka.nazev}` : 'Stezky – kudy začít');
+    stezkyTl.classList.toggle('mg-stezka-bezi', !!stezka);
+  }
+  function prepniNabidkuStezek(ukaz = nabidkaStezek.hidden) {
+    stezkyTl.setAttribute('aria-expanded', String(ukaz));
+    if (!ukaz) { nabidkaStezek.hidden = true; return; }
+    zavriKartu({ fokus: false });
+    schovejNapovedu();
+    const radky = nabizeneStezky().map(({ st, mista }) => {
+      const hotovych = mista.filter(hotovo).length;
+      return h('button', {
+        type: 'button', class: 'mg-stezka', 'data-stezka': st.id, onclick: () => zacniStezku(st),
+        'aria-label': `${st.nazev}: ${mista.map((m) => m.nazev).join(', ')}. Hotovo ${hotovych} z ${mista.length}.`,
+      }, h('span', { class: 'mg-stezka-ikona', 'aria-hidden': 'true' }, st.ikona),
+      h('span', { class: 'mg-stezka-text' }, h('strong', {}, st.nazev),
+        h('span', { class: 'mg-stezka-zastavky', 'aria-hidden': 'true' }, ...mista.map((m) => h('span', { class: hotovo(m) ? 'mg-hotova' : null }, m.ikona)))),
+      h('span', { class: 'mg-stezka-stav', 'aria-hidden': 'true' }, hotovych === mista.length ? '🎉' : `${hotovych}/${mista.length}`));
+    });
+    nabidkaStezek.replaceChildren(...[
+      h('div', { class: 'mg-karta-hlava' },
+        h('span', { class: 'mg-karta-ikona', 'aria-hidden': 'true' }, '🧭'),
+        h('div', { class: 'mg-karta-text' }, h('h3', {}, 'Stezky – kudy začít'), h('p', { class: 'mg-karta-cesta' }, 'Pět zastávek po celé mapě. ✓ = tam už jsi byl.')),
+        tlacitkoHlas(h, () => ['Stezky – kudy začít', ...nabizeneStezky().map(({ st }) => st.nazev)].join('. '), 'Přečíst'),
+        h('button', { type: 'button', class: 'zavrit mg-karta-zavrit', 'aria-label': 'Zavřít stezky', onclick: () => { prepniNabidkuStezek(false); stezkyTl.focus({ preventScroll: true }); } }, '×')),
+      h('div', { class: 'mg-stezky-seznam' }, ...radky),
+      api.maAkci?.('prohlidka') ? h('button', {
+        type: 'button', class: 'tlacitko-sekundarni mg-prohlidka-tl',
+        onclick: () => { zavri('spusteno'); api.spust?.('prohlidka', () => otevriMapuGlobusu(api, { ...volby, cil: null })); },
+      }, '👋 Prohlídka za minutu – co je kde na glóbu') : null,
+    ].filter(Boolean));
+    nabidkaStezek.hidden = false;
+    nabidkaStezek.querySelector('.mg-stezka')?.focus({ preventScroll: true });
+  }
+  // Začne stezku: čára přes očíslované zastávky, ostatní města ztlumená, kartička první nevyzkoušené zastávky.
+  // po = klíč zastávky, ze které se dítě vrací (už vyzkoušená → další v pořadí; všechny hotové → 🎉).
+  function zacniStezku(st, { bezLetu = false, po = null } = {}) {
+    ukonciStezku({ tise: true });
+    nabidkaStezek.hidden = true;
+    stezkyTl.setAttribute('aria-expanded', 'false');
+    stezka = st;
+    zastavky = mistaStezky(st);
+    stezkaCara = s('path', { class: 'mg-stezka-cara', d: hladkaCara(zastavky.map((m) => [m.sx, m.sy])) });
+    svet.append(stezkaCara);
+    zastavky.forEach((m, i) => {
+      m.el.dataset.zastavka = String(i + 1);
+      m.el.append(h('span', { class: 'mg-cislo', 'aria-hidden': 'true' }, String(i + 1)));
+    });
+    nastavFiltr('stezka');
+    popisStezek();
+    if (!bezLetu) letNa(ramec(zastavky.map((m) => [m.sx, m.sy])).map((v, i) => v + (i < 2 ? -1.6 : 1.6)));
+    const odkud = zastavky.findIndex((m) => m.klic === po);
+    if (odkud >= 0 && !hotovo(zastavky[odkud])) return ukazKartu(zastavky[odkud], { bezLetu: true });
+    const dalsi = [...zastavky.slice(odkud + 1), ...zastavky.slice(0, Math.max(0, odkud + 1))].find((m) => !hotovo(m));
+    if (dalsi) ukazKartu(dalsi, { bezLetu: odkud < 0 });
+    else if (odkud >= 0) ukazKonecStezky();
+    else ukazKartu(zastavky[0], { bezLetu: true });
+  }
+  function ukonciStezku({ tise = false } = {}) {
+    if (!stezka) return;
+    stezkaCara?.remove();
+    stezkaCara = null;
+    for (const m of zastavky) { delete m.el.dataset.zastavka; m.el.querySelector('.mg-cislo')?.remove(); }
+    stezka = null;
+    zastavky = [];
+    popisStezek();
+    if (!tise) { zavriKartu({ fokus: false }); nastavFiltr(null); stezkyTl.focus({ preventScroll: true }); }
+  }
+  function ukazKonecStezky() {
+    vybrane?.el.classList.remove('mg-vybrane');
+    vybrane = null;
+    karta.replaceChildren(
+      h('div', { class: 'mg-karta-hlava' },
+        h('span', { class: 'mg-karta-ikona', 'aria-hidden': 'true' }, '🎉'),
+        h('div', { class: 'mg-karta-text' }, h('p', { class: 'mg-karta-cesta mg-karta-stezka' }, `${stezka.ikona} ${stezka.nazev}`), h('h3', {}, 'Stezka je hotová!')),
+        tlacitkoHlas(h, () => `Stezka ${stezka?.nazev || ''} je hotová!`, 'Přečíst'),
+        h('button', { type: 'button', class: 'zavrit mg-karta-zavrit', 'aria-label': 'Zavřít kartičku', onclick: () => zavriKartu() }, '×')),
+      h('p', { class: 'mg-stezka-zastavky mg-stezka-hotova', 'aria-hidden': 'true' }, ...zastavky.map((m) => h('span', { class: 'mg-hotova' }, m.ikona))),
+      h('div', { class: 'mg-karta-tlacitka' },
+        h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { ukonciStezku({ tise: true }); nastavFiltr(null); prepniNabidkuStezek(true); } }, '🧭 Další stezka'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => ukonciStezku() }, 'Konec stezky')));
+    nabidkaStezek.hidden = true;
+    karta.hidden = false;
+    karta.querySelector('.tlacitko-start')?.focus({ preventScroll: true });
+  }
   function spust(m) {
     const navrat = ulozPohled(m);
     zavri('spusteno');
@@ -738,15 +871,21 @@ export function otevriMapuGlobusu(api, volby = {}) {
   dialog.addEventListener('close', naZavreni);
   // Esc nejdřív zavře kartičku, až pak mapu.
   dialog.onkeydown = (e) => {
-    if (e.key === 'Escape' && !karta.hidden) { e.preventDefault(); zavriKartu(); }
+    if (e.key !== 'Escape') return;
+    if (!nabidkaStezek.hidden) { e.preventDefault(); prepniNabidkuStezek(false); stezkyTl.focus({ preventScroll: true }); } else if (!karta.hidden) { e.preventDefault(); zavriKartu(); }
   };
-  dialog.oncancel = (e) => { if (!karta.hidden) e.preventDefault(); };
+  dialog.oncancel = (e) => { if (!karta.hidden || !nabidkaStezek.hidden) e.preventDefault(); };
   const ovladac = {
     zrus: priZavreni,
     get pohled() { const [cx, cy] = stred(); return { cx, cy, k, lod: LOD[lod - 1][1] }; },
     mesta, ostrovy, pevniny, vyber: (id) => { const u = [...pevniny, ...pevniny.flatMap((p) => p.deti), ...ostrovy].find((x) => x.id === id); if (u) vyber(u); },
     ukazKartu: (klic) => { const m = mesta.find((x) => x.klic === klic); if (m) ukazKartu(m); },
     nastavFiltr: (id) => nastavFiltr(id, true),
+    get stezka() { return stezka ? { id: stezka.id, zastavky: zastavky.map((m) => m.klic) } : null; },
+    zacniStezku: (id) => { const st = STEZKY.find((x) => x.id === id); if (st) zacniStezku(st); },
+    ukazStezky: () => prepniNabidkuStezek(true),
+    // Krátký text místo nápovědy dole (konec prohlídky) – zmizí s prvním pohybem jako nápověda.
+    napoveda: (text) => { napoveda.textContent = text; napoveda.classList.remove('mg-pryc'); napovedaVidet = true; },
   };
   aktivni = ovladac;
   if (!dialog.open) dialog.showModal();
@@ -761,7 +900,10 @@ export function otevriMapuGlobusu(api, volby = {}) {
   else nastavPohled(...pohledNa(ramecSveta, 0.04));
   if (filtr) nastavFiltr(filtr);
   if (cil) cil.popisek?.classList.add('mg-tady');
-  if (p?.mesto) {
+  popisStezek();
+  const stezkaZpet = p?.stezka && STEZKY.find((x) => x.id === p.stezka);
+  if (stezkaZpet) zacniStezku(stezkaZpet, { bezLetu: true, po: p.mesto });
+  else if (p?.mesto) {
     const m = mesta.find((x) => x.klic === p.mesto);
     if (m) { ukazKartu(m, { bezLetu: true }); m.el.focus({ preventScroll: true }); }
   } else nadpis.focus({ preventScroll: true });

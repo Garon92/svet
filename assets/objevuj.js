@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=7cfb2c58';
+import { KAMERY, SLUZBA } from './sluzba.js?v=38675de0';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -431,6 +431,8 @@ export const OBJEVUJ = [
   {
     domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
       ['🗺️', 'Mapa Glóbusu', 'Všechno, co glóbus umí, na jedné mapě – přibliž si ostrov a klepni na město.', 'mapaGlobusu'],
+      ['🧭', 'Stezky – kudy začít', 'Pět zastávek po Mapě Glóbusu: zvířata, Česko, vesmír, pro malé… Po každé ukáže další.', 'stezky'],
+      ['👋', 'Prohlídka za minutu', 'Čtyři kroky: glóbus, hledání, troje dveře dole a Mapa Glóbusu. Kdykoli ji zavřeš ✕.', 'prohlidka'],
       ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],
       ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbu.', 'novinky'],
@@ -588,4 +590,4 @@ export const JEN_ONLINE = new Set(['letadla', 'kamery', 'zemetreseni', 'zare', '
 export const PRO_PREDSKOLAKY = new Set(['kvizZvuky', 'omalovanka', 'balonky', 'pexeso', 'rychly_najdiVlajku', 'rychly_svetadily',
   'rychly_sousedeCeska', 'zvireDne', 'raketa', 'advent', 'narozeninySveta', 'hrySveta', 'detiSveta', 'rocniObdobi', 'cislaSveta', 'tanceSveta',
   'obleceniSveta', 'bydleniSveta', 'kreslit', 'hadanka', 'vtipDne', 'pravek', 'sbirkaZvirat', 'fotkaDne', 'mesic', 'planety',
-  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka', 'kterymSmerem', 'mapaGlobusu']);
+  'koloUkolu', 'albumVlajek', 'avatar', 'pas', 'domecky', 'krmeniZvirat', 'zavodZvirat', 'houpacka', 'kterymSmerem', 'mapaGlobusu', 'stezky', 'prohlidka']);
