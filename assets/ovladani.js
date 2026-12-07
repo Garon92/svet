@@ -4,15 +4,15 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h } from './dom.js?v=8b77fee0';
-import { sCtenimDialogu } from './dialog-cteni.js?v=8b77fee0';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=8b77fee0';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=8b77fee0';
+import { h } from './dom.js?v=ed6ee1d7';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ed6ee1d7';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=ed6ee1d7';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, zaznamenejZacatek } from './objevuj.js?v=ed6ee1d7';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };
 // Stránky Na glóbu bez skupiny v NA_GLOBU: vzhled mapy (podklad, názvy, hranice, 3D) a uložení do zařízení.
-const DALSI_STRANKY = { vzhled: { ikona: '⚙️', nazev: 'Vzhled mapy' }, offline: { ikona: '📥', nazev: 'Bez internetu' } };
+const DALSI_STRANKY = { vzhled: { ikona: '⚙️', nazev: 'Vzhled mapy' }, offline: { ikona: '📥', nazev: 'Bez internetu' }, mapy: { ikona: '⭐', nazev: 'Moje mapy' } };
 const bezIkony = (t) => String(t).replace(/^\p{Extended_Pictographic}(‍\p{Extended_Pictographic}|️)*\s*/u, '');
 function sHlasem(prvek, nazev) {
   const obal = akceSCtenim(prvek, nazev, 'list-par', { znacka: 'div', tridaHlasu: 'list-hlas-akce' });
@@ -27,7 +27,9 @@ function sHlasem(prvek, nazev) {
  *   spust(klic) – spustí dlaždici (akce z app.js), maAkci(klic), aktivni(klic) → zapnutý režim (✓),
  *   vypni(klic, jenZjistit) → druhé klepnutí na zapnutý režim ho vypne,
  *   vrstva(id) → { nazev, ikona } nebo null (skrytá vrstva), zapnute() → id zapnutých vrstev z Na glóbu,
- *   vypniVrstvu(id), vychozi() → vypne, co je navíc, zavriKartu(), skryta(id) → vrstva ze skrytého tématu (Pro rodiče)
+ *   vypniVrstvu(id), zavriKartu(), skryta(id) → vrstva ze skrytého tématu (Pro rodiče),
+ *   Moje mapy (dávka 560): mapy() → { vestavene, ulozene, aktivni, lzeUlozit }, pouzijMapu(id), ulozMapu(),
+ *   prejmenujMapu(id, nazev), smazMapu(id), qrMapy(id) → Promise<{ url, nazev, svg }>
  */
 export function vytvorOvladani(api) {
   const list = document.getElementById('list');
@@ -224,6 +226,8 @@ export function vytvorOvladani(api) {
     const karty = skupiny.map((s) => karta(`skupina:${s.id}`, s.ikona, bezIkony(s.nazev), { barva: s.barva }));
     casti.push(sekce(id === 'objevuj' ? '🔭 Poznávej' : null, h('div', { class: 'list-karty' }, ...karty), { 'data-karty': id }));
     if (id === 'objevuj') casti.push(naGlobuSekce());
+    // Moje: uložené mapy (jen když nějaké jsou) – stejná lišta jako v Objevuj → Vrstvy mapy.
+    if (id === 'moje' && api.mapy?.().ulozene.length) casti.push(sekce('⭐ Moje mapy', listaMap({ popisek: false }), { 'data-moje-mapy': '1' }));
     if (!oblibene.length && !uzZacal()) {
       const zacni = ZACNI[id].map((k) => podle.get(k)).filter(Boolean);
       if (zacni.length) casti.push(sekce('👋 Začni třeba tady', mrizka(zacni), { 'data-rychle': 'zacni' }));
@@ -240,11 +244,90 @@ export function vytvorOvladani(api) {
       return karta(`vrstvy:${g.id}`, g.ikona, g.nazev, { pocet });
     }).filter(Boolean);
     karty.push(karta('vrstvy:vzhled', DALSI_STRANKY.vzhled.ikona, DALSI_STRANKY.vzhled.nazev));
-    return sekce('🗺️ Vrstvy mapy', [stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
+    return sekce('🗺️ Vrstvy mapy', [listaMap(), stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
+  }
+
+  // Moje mapy (dávka 560): jedna lišta – ↺ Výchozí, 🧹 Čistý glóbus, uložené mapy, 💾 Uložit tuhle (jen když je
+  // na glóbu něco, co ještě uložené není) a ✏️ na stránku, kde jde mapu přejmenovat, smazat nebo poslat do mobilu.
+  function listaMap({ popisek = true } = {}) {
+    const m = api.mapy?.();
+    if (!m) return null;
+    const mapa = (x) => sHlasem(h('button', {
+      type: 'button', class: 'list-stitek list-mapa', 'data-mapa': x.id, 'aria-pressed': String(m.aktivni === x.id), title: x.popis,
+      onclick: () => api.pouzijMapu(x.id),
+    }, h('span', { class: 'list-mapa-ikony', 'aria-hidden': 'true' }, x.ikony), ' ', h('span', { class: 'list-mapa-nazev' }, x.nazev)), () => x.nazev);
+    return h('div', { class: 'list-mapy', 'data-stav': stavRadyMap(m) },
+      popisek ? h('span', {}, 'Moje mapy:') : null,
+      ...m.vestavene.map(mapa), ...m.ulozene.map(mapa),
+      m.lzeUlozit ? sHlasem(h('button', { type: 'button', class: 'list-stitek list-mapa-uloz', onclick: () => api.ulozMapu() },
+        h('span', { 'aria-hidden': 'true' }, '💾'), ' Uložit tuhle'), () => 'Uložit tuhle mapu') : null,
+      m.ulozene.length ? h('button', {
+        type: 'button', class: 'list-stitek list-mapa-uprav', 'aria-label': 'Upravit moje mapy', title: 'Přejmenovat, smazat, poslat do mobilu',
+        onclick: () => jdi('vrstvy:mapy'),
+      }, '✏️') : null);
+  }
+  const stavRadyMap = (m) => `${m.aktivni}|${m.lzeUlozit}|${m.ulozene.map((x) => `${x.id}:${x.nazev}`).join(',')}`;
+
+  // Stránka ⭐ Moje mapy: přejmenovat (rovnou v políčku), zapnout, poslat do mobilu (QR kód a odkaz), smazat.
+  function strankaMap() {
+    const m = api.mapy?.() || { ulozene: [], lzeUlozit: false };
+    const radky = m.ulozene.map((x) => {
+      const qr = h('div', { class: 'list-mapa-qr', hidden: true });
+      const doMobilu = h('button', {
+        type: 'button', class: 'tlacitko-sekundarni', 'aria-expanded': 'false',
+        onclick: () => {
+          const otevrit = qr.hidden;
+          qr.hidden = !otevrit;
+          doMobilu.setAttribute('aria-expanded', String(otevrit));
+          if (otevrit && !qr.childElementCount) ukazQrMapy(qr, x.id);
+        },
+      }, '📲 Do mobilu');
+      return h('div', { class: 'list-mapa-radek', 'data-mapa': x.id },
+        h('div', { class: 'list-mapa-hlava' },
+          h('span', { class: 'list-mapa-ikony', 'aria-hidden': 'true' }, x.ikony),
+          h('input', {
+            class: 'list-mapa-pole', value: x.nazev, maxlength: '40', 'aria-label': 'Název mapy', enterkeyhint: 'done',
+            onchange: (e) => api.prejmenujMapu(x.id, e.target.value),
+            onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); },
+          })),
+        h('div', { class: 'list-mapa-tlacitka' },
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-pressed': String(m.aktivni === x.id), onclick: () => api.pouzijMapu(x.id) }, '▶ Zapnout'),
+          doMobilu,
+          h('button', { type: 'button', class: 'tlacitko-sekundarni', 'aria-label': `Smazat: ${x.nazev}`, title: 'Smazat', onclick: () => api.smazMapu(x.id) }, '🗑️')),
+        qr);
+    });
+    return [
+      h('p', { class: 'poznamka' }, 'Pamatují se v tomhle prohlížeči. Do mobilu nebo jiného počítače je přeneseš QR kódem nebo odkazem.'),
+      ...(radky.length ? radky : [h('p', { class: 'poznamka' }, 'Zatím tu žádná není. Zapni si vrstvy, jak se ti líbí, a klepni na 💾 Uložit tuhle.')]),
+      h('p', { class: 'list-mapa-ulozit', hidden: !m.lzeUlozit }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => api.ulozMapu() }, '💾 Uložit, co je teď na glóbu')),
+    ];
+  }
+  async function ukazQrMapy(el, id) {
+    el.replaceChildren(h('p', { class: 'poznamka' }, 'Chystám QR kód…'));
+    const d = await api.qrMapy?.(id).catch(() => null);
+    if (!d) return el.replaceChildren(h('p', { class: 'poznamka' }, 'Odkaz se nepodařilo připravit.'));
+    const obraz = h('div', { class: 'list-mapa-qr-obraz' });
+    // SVG z knihovny QR kódů (vendor/qrcode) z našeho vlastního odkazu – stejně jako přenos pasu.
+    if (d.svg) obraz.innerHTML = d.svg;
+    const stavEl = h('p', { class: 'poznamka', role: 'status' });
+    const pole = h('input', { class: 'kviz-odkaz', value: d.url, readonly: true, 'aria-label': 'Odkaz na mapu', onfocus: (e) => e.target.select() });
+    el.replaceChildren(
+      h('p', { class: 'poznamka' }, d.svg ? 'Naskenuj QR kód fotoaparátem mobilu, nebo si pošli odkaz.' : 'Pošli si odkaz do druhého zařízení.'),
+      d.svg ? obraz : null, pole,
+      h('button', {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: async () => {
+          try {
+            if (navigator.share) await navigator.share({ title: `Glóbus – ${d.nazev}`, url: d.url });
+            else { await navigator.clipboard.writeText(d.url); stavEl.textContent = 'Odkaz je zkopírovaný.'; }
+          } catch (err) { if (err?.name !== 'AbortError') { pole.focus(); stavEl.textContent = 'Zkopíruj si odkaz z políčka.'; } }
+        },
+      }, navigator.share ? 'Poslat odkaz' : 'Kopírovat odkaz'),
+      stavEl);
   }
 
   function stitkyVrstev(zapnute) {
-    // Co je zapnuté navíc: štítek = vypnout jednu vrstvu, ↺ = vypnout všechny navíc (stejně jako ✕ v legendě mapy).
+    // Co je zapnuté navíc: štítek = vypnout jednu vrstvu (stejně jako ✕ v legendě mapy). Všechno naráz vrátí
+    // ↺ Výchozí nebo 🧹 Čistý glóbus v liště Moje mapy nad tím.
     const stitky = zapnute.slice(0, 6).map((id) => {
       const v = api.vrstva(id);
       if (!v) return null;
@@ -255,8 +338,7 @@ export function vytvorOvladani(api) {
       }, h('span', { 'aria-hidden': 'true' }, v.ikona), ' ', nazev, ' ', h('span', { 'aria-hidden': 'true' }, '✕')), () => nazev.textContent);
     }).filter(Boolean);
     return zapnute.length ? h('div', { class: 'list-zapnuto', 'data-stav': klicZapnutych(zapnute) },
-      h('span', {}, `Zapnuto (${zapnute.length}):`), ...stitky, zapnute.length > stitky.length ? h('span', {}, '…') : null,
-      zapnute.length > 1 ? sHlasem(h('button', { type: 'button', class: 'list-stitek list-vychozi', onclick: () => api.vychozi() }, h('span', { 'aria-hidden': 'true' }, '↺'), ' Vypnout vše navíc')) : null) : null;
+      h('span', {}, `Zapnuto (${zapnute.length}):`), ...stitky, zapnute.length > stitky.length ? h('span', {}, '…') : null) : null;
   }
   const klicZapnutych = (ids) => ids.map((id) => id === 'tema' ? api.vrstva(id)?.nazev : id).join('|');
 
@@ -340,8 +422,9 @@ export function vytvorOvladani(api) {
     nadpis.replaceChildren(h('span', { class: 'list-nadpis-ikona', 'aria-hidden': 'true' }, ikona), h('span', {}, nazev));
     zpetTl.hidden = zasobniky[domov].length < 2;
     sHlasemZpet.hidden = zpetTl.hidden;
-    const vrstvy = s.startsWith('vrstvy:') ? s.slice(7) : null;
+    const vrstvy = s.startsWith('vrstvy:') && s !== 'vrstvy:mapy' ? s.slice(7) : null;
     if (DOMOVY.some((d) => d.id === s)) telo.replaceChildren(...domovska(s));
+    else if (s === 'vrstvy:mapy') telo.replaceChildren(...strankaMap());
     else if (s.startsWith('skupina:') && SKUPINY.get(s.slice(8))) telo.replaceChildren(...skupinova(SKUPINY.get(s.slice(8))));
     else telo.replaceChildren();
     // Na glóbu: jen sekce dané skupiny z panelu vrstev (podklad a „výchozí“ jen ve Vzhledu, uložení jen v Bez internetu).
@@ -658,6 +741,7 @@ export function vytvorOvladani(api) {
       ceka = 0;
       if (!otevreno) return;
       telo.querySelectorAll('.list-dlazdice').forEach(obnovDlazdici);
+      obnovRadyMap();
       const sek = telo.querySelector('[data-na-globu]');
       if (!sek) return;
       const zapnute = api.zapnute?.() || [];
@@ -678,6 +762,25 @@ export function vytvorOvladani(api) {
         tl?.focus({ preventScroll: true });
       }
     });
+  }
+
+  // Lišta Moje mapy: zvýraznit mapu, která je právě na glóbu (a ukázat/schovat 💾), fokus zůstane na stejném štítku.
+  function obnovRadyMap() {
+    const rady = telo.querySelectorAll('.list-mapy');
+    const radky = telo.querySelectorAll('.list-mapa-radek');
+    if (!rady.length && !radky.length) return;
+    const m = api.mapy?.();
+    // Stránka ⭐ Moje mapy: jen zvýraznění a 💾 – překreslení by vzalo fokus z políčka s názvem.
+    for (const r of radky) r.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', String(m?.aktivni === r.dataset.mapa));
+    const ulozit = telo.querySelector('.list-mapa-ulozit');
+    if (ulozit) ulozit.hidden = !m?.lzeUlozit;
+    for (const stara of rady) {
+      if (!m || stara.dataset.stav === stavRadyMap(m)) continue;
+      const fokus = stara.contains(document.activeElement) ? document.activeElement.dataset.mapa || (document.activeElement.classList.contains('list-mapa-uloz') ? 'uloz' : '') : null;
+      const nova = listaMap({ popisek: !!stara.closest('[data-na-globu]') });
+      stara.replaceWith(nova);
+      if (fokus != null) (nova.querySelector(fokus === 'uloz' ? '.list-mapa-uloz' : `[data-mapa="${fokus}"]`) || nova.querySelector('button'))?.focus({ preventScroll: true });
+    }
   }
 
   return {

@@ -3081,7 +3081,28 @@ body.predskolak .vyprava-volba-foto img { height: 140px; }
   font-size: calc(12.5px * var(--pismo)); cursor: pointer;
 }
 .list-stitek:hover, .list-stitek:focus-visible { border-color: var(--akcent); }
-.list-vychozi { color: var(--text-tlumeny); }
+/* Moje mapy (dávka 560): lišta rychlých map nad Zapnuto – zvýrazněná je ta, která je právě na glóbu. */
+.list-mapy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 9px; font-size: calc(12.5px * var(--pismo)); color: var(--text-tlumeny); }
+.list-mapa { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.list-mapa-nazev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 15em; }
+.list-mapa[aria-pressed="true"] { border-color: var(--akcent); background: rgba(88, 196, 255, 0.22); font-weight: 700; }
+.list-mapa-uloz { border-style: dashed; }
+.list-mapa-uprav { padding: 4px 9px; }
+/* Stránka ⭐ Moje mapy: ikony a název (políčko), pod tím Zapnout · Do mobilu · Smazat, případně QR kód. */
+.list-mapa-radek { display: grid; gap: 8px; margin: 0 0 10px; padding: 10px; border: 1px solid var(--cara); border-radius: 12px; background: var(--panel-svetly); }
+.list-mapa-hlava { display: flex; align-items: center; gap: 8px; }
+.list-mapa-hlava .list-mapa-ikony { flex: none; font-size: 20px; }
+.list-mapa-pole {
+  flex: 1; min-width: 0; min-height: 40px; padding: 6px 10px; border: 1px solid var(--cara); border-radius: 9px;
+  color: var(--text); background: rgba(0, 0, 0, 0.25); font: inherit; font-weight: 700;
+}
+.list-mapa-tlacitka { display: flex; flex-wrap: wrap; gap: 6px; }
+.list-mapa-tlacitka .tlacitko-sekundarni { flex: 1 1 auto; margin: 0; }
+.list-mapa-tlacitka [aria-pressed="true"] { border-color: var(--akcent); }
+.list-mapa-qr { display: grid; gap: 8px; }
+.list-mapa-qr[hidden] { display: none; }
+.list-mapa-qr-obraz { justify-self: center; width: min(240px, 70vw); padding: 6px; border-radius: 12px; background: #fff; }
+.list-mapa-qr-obraz svg { display: block; width: 100%; height: auto; }
 .list-tema { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; font-weight: 700; }
 .list-tema select { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; border: 1px solid var(--cara); border-radius: 9px; color: var(--text); background: var(--panel-svetly); font: inherit; }
 .list-predskolak { text-align: center; margin: 14px 0 4px; }

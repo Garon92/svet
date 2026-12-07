@@ -2747,7 +2747,7 @@ const ticho = (k) => k.addInitScript(() => {
       await page.evaluate(() => document.querySelector('#info .info-ovladani .zavrit')?.click());
     }
 
-    krok('ovládání 2: hledání nad Listem, odjinud do svého domova, V = Na glóbu, klávesy pod Listem, Esc v hledání, ⭐ klávesnicí, poškozené oblíbené, Vypnout vše navíc, otáčení');
+    krok('ovládání 2: hledání nad Listem, odjinud do svého domova, V = Na glóbu, klávesy pod Listem, Esc v hledání, ⭐ klávesnicí, poškozené oblíbené, ↺ Výchozí v Moje mapy, otáčení');
     {
       const domuVse = () => page.evaluate(() => {
         const o = window.globus.ovladani;
@@ -2851,20 +2851,24 @@ const ticho = (k) => k.addInitScript(() => {
       ocekavej(!pamet.chyba && pamet.karet > 2 && pamet.oblibene.includes('hrady') && !pamet.naposledy,
         `poškozené oblíbené a dřívější naposledy (${JSON.stringify(pamet)})`);
 
-      // ↺ Vypnout vše navíc vypne i mřížku z Vzhledu mapy, nejen vrstvy Na glóbu.
+      // ↺ Výchozí v liště Moje mapy (dřív „Vypnout vše navíc“) vypne i mřížku z Vzhledu mapy, nejen vrstvy Na glóbu.
       const navic = await page.evaluate(async () => {
         for (const id of ['sit', 'vodopady']) { const cb = document.getElementById(`vrstva-${id}`); if (!cb.checked) cb.click(); }
         const o = window.globus.ovladani;
         o.otevri('objevuj', { fokus: false });
         await new Promise((r) => setTimeout(r, 100));
-        const r = { tlacitko: !!document.querySelector('#list-telo .list-vychozi') };
-        document.querySelector('#list-telo .list-vychozi')?.click();
-        await new Promise((x) => setTimeout(x, 300));
-        Object.assign(r, { sit: document.getElementById('vrstva-sit').checked, vodopady: document.getElementById('vrstva-vodopady').checked });
+        const vychozi = () => document.querySelector('#list-telo .list-mapy [data-mapa="vychozi"]');
+        const r = { tlacitko: !!vychozi(), predtim: vychozi()?.getAttribute('aria-pressed') };
+        vychozi()?.click();
+        // Lišta se obnoví v dalším snímku – se softwarovou grafikou to chvíli trvá.
+        for (let i = 0; i < 80 && vychozi()?.getAttribute('aria-pressed') !== 'true'; i += 1) await new Promise((x) => setTimeout(x, 100));
+        Object.assign(r, { sit: document.getElementById('vrstva-sit').checked, vodopady: document.getElementById('vrstva-vodopady').checked,
+          potom: vychozi()?.getAttribute('aria-pressed') });
         o.zavri();
         return r;
       });
-      ocekavej(navic.tlacitko && !navic.sit && !navic.vodopady, `Vypnout vše navíc i s mřížkou (${JSON.stringify(navic)})`);
+      ocekavej(navic.tlacitko && navic.predtim === 'false' && !navic.sit && !navic.vodopady && navic.potom === 'true',
+        `↺ Výchozí v liště Moje mapy i s mřížkou (${JSON.stringify(navic)})`);
 
       // Vzhled mapy: přepínač Otáčet Zemí – zapne a vypne otáčení (a ukazuje, jestli se Země točí).
       const otaceni = await page.evaluate(() => {
@@ -4628,6 +4632,137 @@ const ticho = (k) => k.addInitScript(() => {
       await page.waitForTimeout(200);
       s = await stav(o.znacka);
       ocekavej(!s.vidim && s.akce === 1, `klepnutí na text spustí akci a zavře (${JSON.stringify(s)})`);
+    }
+
+    krok('Moje mapy: ↺ Výchozí a 🧹 Čistý glóbus v liště, uložit sadu vrstev, zapnout, přejmenovat, smazat s vrácením, odkaz do mobilu');
+    {
+      // Dávka 560: uložené sady vrstev na jedno klepnutí (Objevuj → Vrstvy mapy, v Moje, stránka ⭐ Moje mapy).
+      const mapy = await page.evaluate(async () => {
+        const g = window.globus;
+        const o = g.ovladani;
+        const cekej = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const cb = (id) => document.getElementById(`vrstva-${id}`);
+        const rada = () => document.querySelector('#list-telo [data-na-globu] .list-mapy');
+        const stisknute = () => [...(rada()?.querySelectorAll('.list-mapa[aria-pressed="true"]') || [])].map((b) => b.dataset.mapa);
+        const ulozene = () => JSON.parse(localStorage.getItem('globus-moje-mapy') || '[]');
+        // Lišta se obnoví v dalším snímku (se softwarovou grafikou i za několik sekund) – čeká se na ni, ne na pevný čas.
+        const dokud = async (f) => { for (let i = 0; i < 80 && !f(); i += 1) await cekej(100); };
+        const jen = (...ids) => () => stisknute().join() === ids.join();
+        localStorage.removeItem('globus-moje-mapy');
+        g.akce.vychoziVrstvy();
+        await cekej(300);
+        // naGlobu: domov od začátku – předchozí kroky mohly v Objevuj nechat otevřenou jinou stránku.
+        o.otevri('objevuj', { fokus: false, naGlobu: true });
+        await dokud(() => rada());
+        const r = { zacatek: { mapy: [...rada().querySelectorAll('.list-mapa')].map((b) => b.dataset.mapa), stisknute: stisknute(),
+          uloz: !!rada().querySelector('.list-mapa-uloz'), uprav: !!rada().querySelector('.list-mapa-uprav') } };
+        // Vlastní mapa: vlajky a velkoměsta navíc, bez hlavních měst – pak 💾 Uložit tuhle.
+        for (const [id, zap] of [['vlajky', true], ['mesta', true], ['hlavni', false]]) if (cb(id).checked !== zap) cb(id).click();
+        await dokud(() => rada()?.querySelector('.list-mapa-uloz'));
+        r.poZmene = { stisknute: stisknute(), uloz: !!rada().querySelector('.list-mapa-uloz') };
+        rada().querySelector('.list-mapa-uloz').click();
+        await dokud(() => ulozene().length && stisknute().length);
+        const m = ulozene()[0];
+        r.ulozena = { pocet: ulozene().length, nazev: m?.nazev, vrstvy: ['vlajky', 'mesta', 'hlavni'].map((id) => m?.vrstvy.includes(id)),
+          stisknute: stisknute(), uloz: !!rada().querySelector('.list-mapa-uloz'), uprav: !!rada().querySelector('.list-mapa-uprav') };
+        // ↺ Výchozí → zpátky; uložená mapa jedním klepnutím; 🧹 Čistý glóbus vypne i hranice.
+        rada().querySelector('[data-mapa="vychozi"]').click();
+        await dokud(jen('vychozi'));
+        r.vychozi = { vlajky: cb('vlajky').checked, hlavni: cb('hlavni').checked, stisknute: stisknute() };
+        rada().querySelector(`[data-mapa="${m.id}"]`).click();
+        await dokud(jen(m.id));
+        r.moje = { vlajky: cb('vlajky').checked, mesta: cb('mesta').checked, hlavni: cb('hlavni').checked, stisknute: stisknute() };
+        rada().querySelector('[data-mapa="cista"]').click();
+        await dokud(jen('cista'));
+        r.cista = { hranice: cb('hranice').checked, staty: cb('staty').checked, stisknute: stisknute() };
+        // Hlasem: „výchozí vrstvy“ a „ulož mapu“ (stejná mapa se podruhé neuloží).
+        g.povel('výchozí vrstvy');
+        await dokud(jen('vychozi'));
+        r.hlasem = { hranice: cb('hranice').checked, stisknute: stisknute() };
+        rada().querySelector(`[data-mapa="${m.id}"]`).click();
+        await dokud(jen(m.id));
+        g.povel('ulož mapu');
+        await cekej(200);
+        r.podruhe = ulozene().length;
+        // V Moje je stejná lišta (bez popisku).
+        o.otevri('moje', { fokus: false, naGlobu: true });
+        await cekej(200);
+        r.vMoje = [...document.querySelectorAll('#list-telo [data-moje-mapy] .list-mapa')].map((b) => `${b.dataset.mapa}:${b.getAttribute('aria-pressed')}`);
+        // ✏️ → stránka ⭐ Moje mapy: přejmenovat, odkaz do mobilu (QR), smazat a vrátit z oznámení.
+        o.otevri('objevuj', { fokus: false, naGlobu: true });
+        await cekej(200);
+        rada().querySelector('.list-mapa-uprav').click();
+        await cekej(200);
+        r.stranka = o.stranka;
+        const radek = document.querySelector(`#list-telo .list-mapa-radek[data-mapa="${m.id}"]`);
+        const pole = radek.querySelector('.list-mapa-pole');
+        pole.value = 'Moje vlajky';
+        pole.dispatchEvent(new Event('change', { bubbles: true }));
+        r.prejmenovana = ulozene()[0]?.nazev;
+        [...radek.querySelectorAll('button')].find((b) => /Do mobilu/.test(b.textContent)).click();
+        for (let i = 0; i < 50 && !radek.querySelector('.list-mapa-qr input'); i += 1) await cekej(100);
+        r.odkaz = radek.querySelector('.list-mapa-qr input')?.value || '';
+        r.qr = !!radek.querySelector('.list-mapa-qr svg');
+        const modul = await import(new URL('assets/moje-mapy.js', location.href).href);
+        const z = await modul.prectiOdkazMapy(new URL(r.odkaz).searchParams.get('mapa'));
+        r.zOdkazu = { nazev: z?.nazev, vlajky: z?.vrstvy.includes('vlajky'), hlavni: z?.vrstvy.includes('hlavni') };
+        radek.querySelector('[aria-label^="Smazat"]').click();
+        await cekej(200);
+        r.smazano = { pocet: ulozene().length, radky: document.querySelectorAll('#list-telo .list-mapa-radek').length,
+          oznameni: document.getElementById('oznameni').textContent };
+        document.getElementById('oznameni').click();
+        await cekej(200);
+        r.vraceno = { nazev: ulozene()[0]?.nazev, radky: document.querySelectorAll('#list-telo .list-mapa-radek').length };
+        o.zavri();
+        return r;
+      });
+      const z = mapy.zacatek;
+      ocekavej(z.mapy.join() === 'vychozi,cista' && z.stisknute.join() === 'vychozi' && !z.uloz && !z.uprav,
+        `Moje mapy na začátku: ↺ Výchozí (zvýrazněná) a 🧹 Čistý glóbus, bez 💾 a ✏️ (${JSON.stringify(z)})`);
+      ocekavej(!mapy.poZmene.stisknute.length && mapy.poZmene.uloz, `po změně vrstev se ukáže 💾 Uložit tuhle (${JSON.stringify(mapy.poZmene)})`);
+      const u = mapy.ulozena;
+      ocekavej(u.pocet === 1 && /Vlajky u států/.test(u.nazev) && /velkoměsta/.test(u.nazev) && u.vrstvy.join() === 'true,true,false'
+        && u.stisknute.length === 1 && !u.uloz && u.uprav, `uložená mapa: název, vrstvy, zvýraznění, ✏️ (${JSON.stringify(u)})`);
+      ocekavej(!mapy.vychozi.vlajky && mapy.vychozi.hlavni && mapy.vychozi.stisknute.join() === 'vychozi', `↺ Výchozí vrátí mapu (${JSON.stringify(mapy.vychozi)})`);
+      ocekavej(mapy.moje.vlajky && mapy.moje.mesta && !mapy.moje.hlavni && mapy.moje.stisknute.length === 1 && mapy.moje.stisknute[0] !== 'vychozi',
+        `uložená mapa jedním klepnutím (${JSON.stringify(mapy.moje)})`);
+      ocekavej(!mapy.cista.hranice && !mapy.cista.staty && mapy.cista.stisknute.join() === 'cista', `🧹 Čistý glóbus (${JSON.stringify(mapy.cista)})`);
+      ocekavej(mapy.hlasem.hranice && mapy.hlasem.stisknute.join() === 'vychozi' && mapy.podruhe === 1, `hlasem výchozí vrstvy a ulož mapu bez dvojice (${JSON.stringify([mapy.hlasem, mapy.podruhe])})`);
+      ocekavej(mapy.vMoje.length === 3 && mapy.vMoje.some((x) => /:true$/.test(x) && !/^(vychozi|cista):/.test(x)), `lišta Moje mapy i v Moje (${JSON.stringify(mapy.vMoje)})`);
+      ocekavej(mapy.stranka === 'vrstvy:mapy' && mapy.prejmenovana === 'Moje vlajky' && /\?mapa=/.test(mapy.odkaz) && mapy.qr
+        && mapy.zOdkazu.nazev === 'Moje vlajky' && mapy.zOdkazu.vlajky && !mapy.zOdkazu.hlavni,
+        `stránka Moje mapy: přejmenovat, QR a odkaz (${JSON.stringify({ s: mapy.stranka, n: mapy.prejmenovana, q: mapy.qr, z: mapy.zOdkazu, o: mapy.odkaz.length })})`);
+      ocekavej(mapy.smazano.pocet === 0 && mapy.smazano.radky === 0 && /Smazáno/.test(mapy.smazano.oznameni) && mapy.vraceno.nazev === 'Moje vlajky' && mapy.vraceno.radky === 1,
+        `smazání a vrácení z oznámení (${JSON.stringify([mapy.smazano, mapy.vraceno])})`);
+
+      // Odkaz z jiného zařízení (?mapa=…): mapu zapne a uloží (tady už uložená je – jen ji zapne).
+      await page.evaluate(() => localStorage.removeItem('globus-moje-mapy'));
+      const druhy = await kontext.newPage();
+      await druhy.goto(`${ADRESA}/?mapa=${new URL(mapy.odkaz).searchParams.get('mapa')}`);
+      await druhy.waitForFunction(() => /z odkazu je na glóbu/.test(document.getElementById('oznameni')?.textContent || ''), null, { timeout: 60_000 });
+      const prijato = await druhy.evaluate(() => ({ ulozene: JSON.parse(localStorage.getItem('globus-moje-mapy') || '[]').map((m) => m.nazev),
+        vlajky: document.getElementById('vrstva-vlajky')?.checked, hlavni: document.getElementById('vrstva-hlavni')?.checked, adresa: location.search }));
+      await druhy.close();
+      ocekavej(prijato.ulozene.join() === 'Moje vlajky' && prijato.vlajky && !prijato.hlavni && !prijato.adresa,
+        `odkaz ?mapa= mapu zapne a uloží (${JSON.stringify(prijato)})`);
+
+      // Telefon: lišta se zalomí a nic nepřeteče do strany.
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      const telefon = await page.evaluate(async () => {
+        const o = window.globus.ovladani;
+        o.otevri('objevuj', { fokus: false, naGlobu: true });
+        await new Promise((ok) => setTimeout(ok, 300));
+        const rada = document.querySelector('#list-telo [data-na-globu] .list-mapy');
+        const r = { sirka: rada.scrollWidth - rada.clientWidth, list: document.getElementById('list').getBoundingClientRect().width };
+        o.zavri();
+        localStorage.removeItem('globus-moje-mapy');
+        window.globus.akce.vychoziVrstvy();
+        return r;
+      });
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.waitForTimeout(300);
+      ocekavej(telefon.sirka <= 1, `telefon: lišta Moje mapy nepřeteče (${JSON.stringify(telefon)})`);
     }
 
     krok('glóbus a mapy: vítr, radar, letadla, stěhování zvířat, kapka, časová osa, dřív a dnes, události, kreslení, 3D, kompas, kde jsme byli');
