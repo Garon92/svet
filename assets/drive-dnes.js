@@ -1,8 +1,8 @@
 // Dřív a dnes: stejné místo ze satelitu v roce 2000 a teď (NASA MODIS, denní snímky ve dnech bez mraků).
 // Posuvníkem se jeden snímek prolíná do druhého – je vidět, jak vysychají jezera, mizí prales a rostou města.
-import { posunNaMape } from './vyrez-mapy.js?v=7387e621';
-import { h } from './dom.js?v=7387e621';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=7387e621';
+import { posunNaMape } from './vyrez-mapy.js?v=a2b9225c';
+import { h } from './dom.js?v=a2b9225c';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=a2b9225c';
 
 const VRSTVA = 'MODIS_Terra_CorrectedReflectance_TrueColor';
 const url = (datum) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${VRSTVA}/default/${datum}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;

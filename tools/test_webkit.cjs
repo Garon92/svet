@@ -56,6 +56,8 @@ async function klikni(page, selektor, timeout = 15_000) {
         const prehraj = HTMLMediaElement.prototype.play;
         HTMLMediaElement.prototype.play = function play() { this.muted = true; return prehraj.call(this); };
       } catch { /* bez řeči */ }
+      // Nabídka prohlídky na novém zařízení (dávka 563) by překryla, co test měří – zařízení se tváří jako známé.
+      try { if (!localStorage.getItem('globus-uvitani')) localStorage.setItem('globus-uvitani', 'hotovo'); } catch { /* about:blank */ }
     });
     page = await context.newPage();
     page.on('pageerror', (e) => chyby.push(`chyba ve skriptu: ${e.message}`));

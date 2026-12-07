@@ -1,11 +1,12 @@
-// Prohlídka za minutu (dávka 562): jen na přání – nikdy se nespustí sama (dlaždice v Moje → Nastavení a pomoc,
-// 🧭 Stezky na Mapě Glóbusu, nápověda, hledání a hlas „prohlídka“). Čtyři kroky ukážou to hlavní přímo na obrazovce:
-// glóbus, hledání, troje dveře dole a 🗺️ Mapu Glóbusu. Každý krok jde hned zkusit (pak sám pokračuje), přeskočit
-// tlačítkem Dál, nebo celou prohlídku zavřít ✕ či Esc. Zbytek obrazovky zůstává ovladatelný – rámeček jen ukazuje,
+// Prohlídka za minutu (dávka 562): na přání (dlaždice v Moje → Nastavení a pomoc, 🧭 Stezky na Mapě Glóbusu,
+// nápověda, hledání a hlas „prohlídka“) a na novém zařízení jako nabídka po startu (dávka 563, app.js – „Ukaž mi to“,
+// nebo Přeskočit). Čtyři kroky ukážou to hlavní přímo na obrazovce: glóbus, hledání, troje dveře dole a 🗺️ Mapu
+// Glóbusu. Každý krok jde hned zkusit (pak sám pokračuje), přeskočit tlačítkem Dál, nebo celou prohlídku ukončit
+// – Přeskočit vše, ✕ či Esc. Zbytek obrazovky zůstává ovladatelný – rámeček jen ukazuje,
 // kam se dívat, nic nezakrývá. Na telefonu mluví o prstech, na počítači o myši; 🔊 přečte krok nahlas (v režimu
 // Čti mi nahlas sám).
-import { h } from './dom.js?v=7387e621';
-import { ctiSam, tlacitkoHlas } from './hlas.js?v=7387e621';
+import { h } from './dom.js?v=a2b9225c';
+import { ctiSam, tlacitkoHlas } from './hlas.js?v=a2b9225c';
 
 const dotyk = () => matchMedia('(pointer: coarse)').matches;
 const viditelny = (el) => !!el && el.getClientRects().length > 0 && !el.closest('[hidden]');
@@ -60,10 +61,11 @@ export function spustProhlidku(api, { od = 0 } = {}) {
   const zpetTl = h('button', { type: 'button', class: 'tlacitko-sekundarni prohlidka-zpet', onclick: () => ukaz(i - 1) }, '‹ Zpět');
   const dalTl = h('button', { type: 'button', class: 'tlacitko-start prohlidka-dal', onclick: () => dal() });
   const zavritTl = h('button', { type: 'button', class: 'zavrit', 'aria-label': 'Ukončit prohlídku', title: 'Ukončit prohlídku', onclick: () => zavri() }, '×');
+  const preskocitTl = h('button', { type: 'button', class: 'prohlidka-preskocit', onclick: () => zavri() }, 'Přeskočit vše');
   const bublina = h('div', { class: 'prohlidka-bublina', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'prohlidka-nadpis', 'aria-describedby': 'prohlidka-text' },
     h('div', { class: 'prohlidka-hlava' }, ikona, nadpis, tlacitkoHlas(h, () => `${KROKY[i].nadpis}. ${KROKY[i].text()}`, 'Přečíst krok'), zavritTl),
     h('div', { 'aria-live': 'polite' }, text, pochvala),
-    h('div', { class: 'prohlidka-dole' }, tecky, krokText, zpetTl, dalTl));
+    h('div', { class: 'prohlidka-dole' }, tecky, krokText, preskocitTl, zpetTl, dalTl));
   const koren = h('div', { class: 'prohlidka', 'data-krok': '' }, ramecek, ruka, bublina);
   document.body.append(koren);
 
@@ -163,7 +165,7 @@ export function spustProhlidku(api, { od = 0 } = {}) {
   }
   // Mapa Glóbusu je cíl prohlídky: prohlídka skončí a mapa dole napíše, co dál.
   function dokonci() {
-    api.mapaGlobusu?.()?.napoveda?.('🎉 Hotovo! Zkus 🧭 Stezky nahoře.');
+    api.mapaGlobusu?.()?.napoveda?.('🎉 Hotovo! Klepni na kategorii – ukáže, co v ní je.');
     zavri();
   }
   function zavri() {
