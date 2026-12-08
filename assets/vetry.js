@@ -1,7 +1,7 @@
 // Proč fouká vítr (I022, F081): pásy větrů na Zemi – pasáty, západní větry (i u nás), polární větry, monzun
 // a proč se vítr stáčí. Obrázek je jednoduchý řez Zemí; tlačítkem se zapne živá vrstva Vítr teď.
-import { h } from './dom.js?v=aa012258';
-import { tlacitkoCti } from './hlas.js?v=aa012258';
+import { h } from './dom.js?v=8d0538d8';
+import { tlacitkoCti } from './hlas.js?v=8d0538d8';
 
 export const VETRY = [
   ['☀️', 'Proč vůbec fouká?', 'Slunce ohřívá Zemi nestejně: u rovníku hodně, u pólů málo. Teplý vzduch stoupá vzhůru a na jeho místo se hrne chladnější vzduch odjinud – to je vítr.'],

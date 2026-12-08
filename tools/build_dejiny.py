@@ -51,6 +51,11 @@ VYPLNIT = {1925: [('Republic of China', 1915, 'Čína (vláda v Pekingu)', None)
            # ač tam Kanada a Francie už vládly (Timbuktu od roku 1894, říše Mossi od 1896) – podle roku 1914, jen v daném výřezu.
            1900: [('British Colonial Empire', 1914, None, (-142, 41, -52, 84)), ('French Africa', 1914, None, (-18, 8, 24, 38))]}
 
+# Část státu, kterou zdroj přidal k jinému celku, jako samostatný útvar: v roce 1925 Cliopatria kreslí britské mandáty
+# Palestinu, Zajordánsko a Irák jako součást „Britské Afriky“ – leží ale v Asii.
+ROZDELIT = {1925: [('British Africa', (34.0, 28.5, 49.0, 38.0), 'British Mandates in the Middle East',
+                    'Britské mandáty na Blízkém východě', 'Mandátní území', 1920, 1948)]}
+
 
 def plocha_km2(g):
     """Přibližná plocha ve km² (stupně² zmenšené podle zeměpisné šířky každé části)."""
@@ -171,6 +176,14 @@ def main():
             s = next(s for s in staty if s['en'] == cil)
             s['geom'] = unary_union([s['geom'], g])
             s['km2'] += km2
+        for zdroj, ramec, en, cs, wiki, od, do in ROZDELIT.get(rok, []):
+            s = next(s for s in staty if s['en'] == zdroj)
+            cast, zbytek = zjednodus(s['geom'].intersection(shapely.box(*ramec))), zjednodus(s['geom'].difference(shapely.box(*ramec)))
+            if cast is None or zbytek is None:
+                continue
+            km2 = round(plocha_km2(cast))
+            s['geom'], s['km2'] = zbytek, s['km2'] - km2
+            staty.append({'geom': cast, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': do, 'km2': km2})
         for a3s, en, cs, wiki, od, km2, orez in Z_DNESNI_MAPY.get(rok, []):
             ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
             g = unary_union([shape(f['geometry']) for f in ne if f['properties']['ADM0_A3'] in a3s])
