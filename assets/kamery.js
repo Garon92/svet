@@ -2,13 +2,13 @@
 // (data/kamery.json, L005: pevná adresa obrázku na serveru provozovatele, bez klíče, u každé kamery kdo snímek dává
 // a s jakou licencí), tisíce kamer z otevřených dat silničních správ a hlídek lesů (data/kamery_svet.json z
 // tools/kamery_svet.py – Španělsko, Finsko, Island, Londýn, Britská Kolumbie, Hongkong, Nový Zéland, Kalifornie; víc
-// pohledů z jednoho místa, dopravní kamery jdou v legendě schovat) a kamery Windy Webcams API přes službu Glóbu (tools/sluzba – klíč
+// pohledů z jednoho místa, dopravní kamery jdou v legendě schovat) a kamery Windy Webcams API přes službu Glóbusu (tools/sluzba – klíč
 // k Windy zůstává ve službě, do prohlížeče se nedostane; bez klíče služba odpoví 503 a Windy se do znovunačtení vynechá).
 // Klepnutí ukáže poslední snímek kamery. Obrázky Windy podle jejích podmínek musí vést na stránku kamery – proto se při
 // zamčených odkazech ven (Pro rodiče) neukazují; volné kamery se ukážou i tak, jen bez odkazu.
-import { h } from './dom.js?v=a2b9225c';
-import { SLUZBA } from './sluzba.js?v=a2b9225c';
-import { bezOdkazu } from './rodice-zaklad.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { SLUZBA } from './sluzba.js?v=b3811dc4';
+import { bezOdkazu } from './rodice-zaklad.js?v=b3811dc4';
 
 export const ZOOM_KAMERY = 4.5; // od tohoto přiblížení se načítají kamery v okolí středu mapy (okruh nejvýš 250 km)
 const ZOOM_STATU = 3.5; // od tohoto přiblížení se načte až 1 000 nejoblíbenějších kamer státu pod středem mapy

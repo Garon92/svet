@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=a2b9225c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b3811dc4';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
@@ -140,7 +140,7 @@ const OSA = [
   [2021, '🚁', 'Vrtulníček Ingenuity – první let na jiné planetě (na Marsu, s vozítkem Perseverance).'],
   [2022, '✨', 'Vesmírný dalekohled Jamese Webba poslal první snímky – vidí nejvzdálenější galaxie.'],
   [2022, '🇨🇿', 'Aleš Svoboda vybrán mezi astronauty Evropské kosmické agentury.'],
-  [2026, '🌕', 'Artemis II: čtyři astronauti obletěli Měsíc – po 54 letech zase lidé u Měsíce a dál od Země než kdokoli předtím.'],
+  [2026, '🌕', 'Artemis II: čtyři astronauti obletěli Měsíc – po 53 letech zase lidé u Měsíce a dál od Země než kdokoli předtím.'],
   [2026, '☿️', 'Sonda BepiColombo začala obíhat Merkur.'],
 ];
 
@@ -220,7 +220,7 @@ const CESTA = [
   ['Hvězdy, které vidíš v noci, jsou desítky až stovky světelných let daleko. Vidíš je, jak vypadaly dávno předtím, než ses narodil.', (v) => v.naStupen('hvezdy')],
   ['Přes celou Mléčnou dráhu letí světlo 100 tisíc let.', (v) => v.naStupen('galaxie')],
   ['Z Andromedy k nám letí světlo 2,5 milionu let – vyrazilo, když na Zemi žili první pralidé.', (v) => v.ukazObjekt('Galaxie v Andromedě')],
-  ['Z galaxie M87 letí světlo 54 milionů let – vyrazilo jen o pár milionů let později, než vyhynuli dinosauři.', (v) => v.ukazObjekt('Galaxie M87 s černou dírou')],
+  ['Z galaxie M87 letí světlo 54 milionů let – vyrazilo asi 12 milionů let po vyhynutí dinosaurů.', (v) => v.ukazObjekt('Galaxie M87 s černou dírou')],
 ];
 
 function cestaSvetlem(api) {

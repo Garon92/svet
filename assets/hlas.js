@@ -1,4 +1,4 @@
-import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=a2b9225c';
+import { odemkniMistniHlas, prectiMistne, umiMistniHlas } from './hlas-mistni.js?v=b3811dc4';
 
 // Pro čtení má přednost český hlas zařízení. Při ručním čtení jej může zastoupit přibalený český hlas.
 // Delší text se čte po větách (Chrome by jinak dlouhé čtení po chvíli utnul) a čtená věta se dá zvýraznit.
@@ -345,6 +345,7 @@ function uvolni() {
     b.classList.remove('mluvi');
     b.textContent = b.dataset.text || '🔊';
     b.setAttribute('aria-label', b.dataset.popis || 'Přečíst nahlas');
+    if (b.title) b.title = b.dataset.popis || 'Přečíst nahlas';
     b.setAttribute('aria-pressed', 'false');
   }
   for (const el of document.querySelectorAll('.veta.cte-se')) el.classList.remove('cte-se');
@@ -458,6 +459,7 @@ function zacniMluvit(promluvy, { onEnd, tlacitko, onVeta, onSlovo }, dialog) {
     tlacitko.classList.add('mluvi');
     tlacitko.textContent = tlacitko.dataset.text ? '⏹ Zastavit' : '⏹';
     tlacitko.setAttribute('aria-label', 'Zastavit čtení');
+    if (tlacitko.title) tlacitko.title = 'Zastavit čtení';
     tlacitko.setAttribute('aria-pressed', 'true');
   }
   // Vybraný hlas, jinak nejkvalitnější (seznam je seřazený podle kvality).
@@ -651,6 +653,8 @@ function tlacitko(popis, napis, akce) {
   if (napis) b.dataset.text = napis;
   b.textContent = napis || '🔊';
   b.setAttribute('aria-label', popis);
+  // Bublinka po najetí myší – na notebooku jinak samotná ikona 🔊 neříká, co přečte.
+  b.title = popis;
   b.setAttribute('aria-pressed', 'false');
   b.addEventListener('click', (e) => {
     e.stopPropagation();

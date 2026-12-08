@@ -1,8 +1,8 @@
 // Cesta snů (F067): dítě si z karet států poskládá cestu přes víc míst (až 8 zastávek). Glóbus ji nakreslí
 // obloukem, spočítá kilometry a jak dlouho by se letělo. Ukládá se jen v tomhle zařízení (ke každému dítěti zvlášť).
-import { h } from './dom.js?v=a2b9225c';
-import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=a2b9225c';
-import { ctiSam } from './hlas.js?v=a2b9225c';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=b3811dc4';
+import { ctiSam } from './hlas.js?v=b3811dc4';
 
 const KLIC = 'globus-cesta-snu';
 export const MAX_ZASTAVEK = 8;
@@ -86,7 +86,7 @@ export function otevriCestuSnu(api = {}) {
             const lat = z.map((m) => m.bod[1]);
             api.priletNa?.([Math.min(...lon), Math.min(...lat), Math.max(...lon), Math.max(...lat)]);
             d.close();
-            ctiSam(`Cesta snů má ${z.length} zastávek a ${Math.round(km / 100) * 100} kilometrů.`);
+            ctiSam(`Cesta snů má ${sTvarem(z.length, 'zastávku', 'zastávky', 'zastávek')} a ${Math.round(km / 100) * 100} kilometrů.`);
           } }, '🗺️ Ukázat na glóbu') : null,
           // Smazat celou cestu až na druhé klepnutí – ať o ni dítě nepřijde omylem.
           z.length ? h('button', { type: 'button', class: 'tlacitko-sekundarni cesta-snu-smazat', onclick: (e) => {

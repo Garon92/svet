@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=a2b9225c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b3811dc4';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -47,7 +47,7 @@ export const POJMY = [
   ['Měřítko mapy', '📏', 'Říká, kolikrát je mapa menší než skutečnost. 1 : 100 000 znamená, že 1 cm na mapě je 1 km ve skutečnosti.', 'Měřítko je vlevo dole na glóbu.', null, 'meritko'],
   ['Legenda mapy', '🔑', 'Vysvětlivky ke značkám a barvám na mapě.', 'Legendu zapnutých vrstev máš vlevo dole.', null, 'legenda'],
   ['Světové strany', '🧭', 'Sever, jih, východ a západ. Na mapě je sever skoro vždy nahoře. Slunce vychází na východě a zapadá na západě.', 'Kompas ukazuje k severu.', null, 'strany'],
-  ['Časové pásmo', '🕐', 'Pruh Země, kde mají hodiny stejný čas. Když u nás je poledne, v Japonsku je už večer.', 'Na glóbu jdou zapnout ve Vrstvách.', null, 'pasmo'],
+  ['Časové pásmo', '🕐', 'Pruh Země, kde mají hodiny stejný čas. Když u nás je poledne, v Japonsku je už večer.', 'Na glóbu jdou zapnout ve Vrstvách mapy.', null, 'pasmo'],
   ['Nadmořská výška', '🏔️', 'Jak vysoko je místo nad hladinou moře. Sněžka má 1 603 metrů, Mount Everest 8 849 metrů.', 'Sněžka v Krkonoších.', [15.74, 50.736, 10], 'vyska'],
   // Další pojmy (dávka 2): krajiny, tvary povrchu, jevy a pojmy o státech – obrázek zastoupí velké emoji.
   ['Tajga', '🌲', 'Obrovský severský les jehličnatých stromů (smrky, modříny). Zimy jsou tu dlouhé a mrazivé.', 'Tajga pokrývá velkou část Sibiře v Rusku.', [100, 60, 3], 'tajga'],
@@ -354,7 +354,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=a2b9225c').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=b3811dc4').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

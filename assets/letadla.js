@@ -1,11 +1,11 @@
 // Letový provoz. Zblízka skutečná letadla, která právě letí (živě): polohu vysílá každé letadlo samo (ADS-B)
-// a zachytávají ji dobrovolníci s přijímači po celém světě – data adsb.fi přes službu Glóbu (tools/sluzba,
+// a zachytávají ji dobrovolníci s přijímači po celém světě – data adsb.fi přes službu Glóbusu (tools/sluzba,
 // prohlížeč si je napřímo vzít nesmí). Mezi dvěma dotazy (po 10 s) se letadla posouvají sama podle rychlosti a směru.
 // Z dálky (celý glóbus) nebo bez služby ukázka: letadla na skutečných nejrušnějších trasách světa a z Prahy, letí
 // rychlostí dopravních letadel po nejkratší cestě (oblouk na glóbu) a odlétají podle toho, jak často se na trase létá.
-import { h } from './dom.js?v=a2b9225c';
-import { SLUZBA } from './sluzba.js?v=a2b9225c';
-import { bezOdkazu } from './rodice-zaklad.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { SLUZBA } from './sluzba.js?v=b3811dc4';
+import { bezOdkazu } from './rodice-zaklad.js?v=b3811dc4';
 
 const LETISTE = {
   PRG: ['Praha', 14.26, 50.1], LHR: ['Londýn', -0.46, 51.47], CDG: ['Paříž', 2.55, 49.01], FRA: ['Frankfurt', 8.57, 50.04], AMS: ['Amsterdam', 4.76, 52.31],

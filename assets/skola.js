@@ -1,9 +1,9 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=a2b9225c';
-import { sCtenimDialogu } from './dialog-cteni.js?v=a2b9225c';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h, listovaniPrstem } from './dom.js?v=b3811dc4';
+import { sCtenimDialogu } from './dialog-cteni.js?v=b3811dc4';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -372,7 +372,7 @@ export const LEKCE = [
       { nadpis: 'Snímek z vesmíru', pohled: { center: [14.42, 50.087], zoom: 12 }, podklad: 'satelit', text: 'Družice obíhají Zemi stovky kilometrů vysoko a fotí ji. Na snímku poznáš řeku, parky, ulice i střechy domů – jen nikde nejsou napsané názvy.' },
       { nadpis: 'Z fotky mapa', pohled: { center: [14.42, 50.087], zoom: 12 }, podklad: 'podrobna', text: 'Podle snímků a měření v krajině lidé nakreslí silnice, řeky, lesy a budovy a dopíšou názvy. Tuhle mapu kreslí dobrovolníci z celého světa – jmenuje se OpenStreetMap.' },
       { nadpis: 'Značky a barvy', pohled: { center: [14.55, 49.98], zoom: 10 }, podklad: 'podrobna', text: 'Mapa mluví značkami a barvami: modrá je voda, zelená les nebo park, tlustší čáry jsou větší silnice. Co znamená která značka, vysvětluje legenda.' },
-      { nadpis: 'Výška krajiny', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['vyska'], text: 'Výšku krajiny ukazují barvy: zelená jsou nížiny, žlutá a hnědá kopce a hory, bílá nejvyšší štíty a modrá moře. Najdi Krkonoše a Šumavu – jsou do hněda.' },
+      { nadpis: 'Výška krajiny', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['vyska'], text: 'Výšku krajiny ukazují barvy: zelená jsou nížiny, žlutá a hnědá kopce a hory, bílá nejvyšší štíty a modrá moře. Najdi Krkonoše a Šumavu – jsou dohněda.' },
       { nadpis: 'Měřítko', pohled: { center: [15.5, 49.8], zoom: 6 }, podklad: 'politicka', text: 'Mapa je zmenšená krajina. Měřítko říká, kolikrát je zmenšená: 1 : 1 000 000 znamená, že 1 cm na mapě je ve skutečnosti 10 km.' },
       { nadpis: 'Glóbus a mapa', pohled: CELA_ZEME, text: 'Země je kulatá, a tak ji nejvěrněji ukazuje glóbus. Na rovném papíře se musí trochu natáhnout – proto na mapě vypadá Grónsko větší, než ve skutečnosti je.' },
     ],
@@ -979,7 +979,7 @@ export const LEKCE = [
       { nadpis: 'Značka podle okresu', pohled: { center: [15.27, 49.95], zoom: 8.5 }, vrstvy: ['okresy'], text: 'Až do roku 2001 začínala poznávací značka auta písmeny okresu. KH znamenalo Kutnou Horu, CK Český Krumlov a BN Benešov. Podle značky se dalo poznat, odkud auto je.' },
       { nadpis: 'Velká města měla víc písmen', pohled: { center: [16.6, 49.2], zoom: 9.5 }, vrstvy: ['okresy'], text: 'Ve velkých městech bylo aut tolik, že jim jedna dvojice písmen nestačila. Brno mělo BM, BS i BZ, Ostrava OS, OT i OV a Praha všechny značky začínající písmenem A.' },
       { nadpis: 'Nové značky podle kraje', pohled: { center: [15.5, 49.8], zoom: 6.3 }, vrstvy: ['kraje'], text: 'Od roku 2001 mají nová auta na značce písmeno kraje – A je Praha, B Jihomoravský kraj, S Středočeský a T Moravskoslezský kraj. Na většině značek je to druhý znak.' },
-      { nadpis: 'Hra na cesty', pohled: { center: [14.42, 50.09], zoom: 11 }, vrstvy: ['okresy'], text: 'Staré značky s písmeny okresu pořád platí. Když na cestě potkáš starší auto, zkus podle značky uhodnout, ze kterého okresu přijelo – v Glóbu na to je i kvíz.' },
+      { nadpis: 'Hra na cesty', pohled: { center: [14.42, 50.09], zoom: 11 }, vrstvy: ['okresy'], text: 'Staré značky s písmeny okresu pořád platí. Když na cestě potkáš starší auto, zkus podle značky uhodnout, ze kterého okresu přijelo – v Glóbusu na to je i kvíz.' },
     ],
     otazky: [
       ['Na kolik krajů se dělí Česko?', '14', '7', '76'],
@@ -1119,7 +1119,7 @@ export const LEKCE = [
       { nadpis: 'Proč jsou ostrovy zvláštní', pohled: { center: [100, -10], zoom: 1.6 }, vrstvy: ['ostrovyZvirat'], text: 'Ostrovy obklopuje moře, a tak se zvířata z ostrova nedostanou pryč a jiná se na něj nedostanou. Za tisíce let se tu vyvinula zvířata, která jinde na světě nežijí.' },
       { nadpis: '🐢 Galapágy', pohled: { center: [-90.5, -0.7], zoom: 6.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Galapágách žijí obří želvy a leguáni, kteří se potápějí do moře. Přírodovědec Charles Darwin si tu všiml, že na každém ostrově vypadají zvířata trochu jinak – a pochopil, jak se druhy postupně mění.' },
       { nadpis: '🐾 Madagaskar', pohled: { center: [46.87, -18.77], zoom: 4.6 }, vrstvy: ['ostrovyZvirat'], text: 'Madagaskar se oddělil od ostatní pevniny už před miliony let. Lemuři tu žijí a nikde jinde na světě. Žije tu i nejmenší chameleon světa – vejde se na špičku prstu.' },
-      { nadpis: '🥝 Nový Zéland', pohled: { center: [172.5, -41.5], zoom: 4.4 }, vrstvy: ['ostrovyZvirat'], text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů. Ptáci se tu neměli před kým schovávat, a tak mnozí zapomněli létat – třeba kiwi nebo papoušek kakapo.' },
+      { nadpis: '🥝 Nový Zéland', pohled: { center: [172.5, -41.5], zoom: 4.4 }, vrstvy: ['ostrovyZvirat'], text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů. Ptáci se tu neměli před kým schovávat, a tak mnozí zapomněli létat – třeba kivi nebo papoušek kakapo.' },
       { nadpis: '🦎 Komodo', pohled: { center: [119.45, -8.58], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Nežijí tu žádné velké šelmy, a tak se varan stal pánem ostrova.' },
       { nadpis: '🦤 Mauricius a dodo', pohled: { center: [57.55, -20.25], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Mauriciu žil pták dodo, který neuměl létat a nebál se lidí. Námořníci a zvířata, která přivezli, ho vyhubili asi před 350 lety. Ostrovní zvířata jsou zranitelná – proto je chráníme.' },
     ],
@@ -1266,7 +1266,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px;color
 .zastavka{margin:0 0 10px}.zastavka strong{display:block}ol{padding-left:22px}li{margin-bottom:14px}.moznosti span{display:inline-block;margin-right:18px}
 .kresli{border:1.5px dashed #999;height:180px;border-radius:10px;margin-top:8px}.jmeno{margin:16px 0;border-bottom:1px solid #999;width:75%;padding-bottom:4px;display:flex;justify-content:space-between;gap:12px}
 .qr{float:right;width:30mm;margin:0 0 3mm 5mm;text-align:center;font-size:10px;line-height:1.25;color:#555}.qr svg{display:block;width:30mm;height:30mm}
-</style></head><body>${qr ? `<div class="qr">${qr}<span>Naskenuj telefonem nebo tabletem – lekce se otevře v Glóbu</span></div>` : ''}<h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
+</style></head><body>${qr ? `<div class="qr">${qr}<span>Naskenuj telefonem nebo tabletem – lekce se otevře v Glóbusu</span></div>` : ''}<h1>${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">Pracovní list · ${esc(l.trida)} · Glóbus – atlas světa česky</p>
 <p class="jmeno"><span>Jméno: ${esc(jmeno)}</span><span>Datum: ${esc(datum)}</span></p><h2>Co už vím</h2>${l.zastavky.map((z) => `<div class="zastavka"><strong>${esc(z.nadpis)}</strong>${esc(z.text)}</div>`).join('')}
 <h2>Zaškrtni správnou odpověď</h2><ol>${otazky}</ol><h2>Nakresli</h2><p>Nakresli, co tě v lekci nejvíc zaujalo:</p><div class="kresli"></div></body></html>`;
 }
@@ -1286,16 +1286,16 @@ export function htmlTematickehoPlanu(g) {
 h1{font-size:22px;margin:0 0 2mm}.uvod{font-size:13px;margin:0 0 4mm}table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid #bbb;padding:2mm 2.5mm;text-align:left;vertical-align:top}th{background:#f0f0f0}td.cislo{width:12mm}td.hotovo{width:16mm;text-align:center;font-size:16px}
 .pata{font-size:11px;color:#777;margin-top:4mm}</style></head><body>
-<h1>🗓️ Tematický plán: zeměpis v Glóbu – ${g}. třída</h1>
+<h1>🗓️ Tematický plán: zeměpis v Glóbusu – ${g}. třída</h1>
 <p class="uvod">Jedna lekce týdně – asi 15 až 20 minut na tabletu nebo na tabuli, k ní pracovní list k tisku (je v každé lekci).
-Lekce najdete v Glóbu v Hraj → Škola. Lekce výuku doplňují, nenahrazují.</p>
+Lekce najdete v Glóbusu v Hraj → Škola. Lekce výuku doplňují, nenahrazují.</p>
 <table><tr><th>Týden</th><th>Lekce</th><th>Co v ní je</th><th>Hotovo</th></tr>
 ${lekce.map((l, i) => `<tr><td class="cislo">${i + 1}.</td><td>${esc(l.ikona)} ${esc(l.nazev)}</td><td>${tvar(l.zastavky.length, 'zastávka', 'zastávky', 'zastávek')} na glóbu, ${tvar(l.otazky.length, 'otázka', 'otázky', 'otázek')}</td><td class="hotovo">☐</td></tr>`).join('\n')}
 </table>
 <p class="pata">Glóbus – atlas světa česky · lekce podle RVP ZV (Člověk a jeho svět, Zeměpis) · ${lekce.length} ${lekce.length >= 5 ? 'týdnů' : 'týdny'}</p></body></html>`;
 }
 
-// Scénář hodiny (J025): 45 minut s lekcí z Glóbu – úvod, lekce na tabuli, otázky, pracovní list a závěr.
+// Scénář hodiny (J025): 45 minut s lekcí z Glóbusu – úvod, lekce na tabuli, otázky, pracovní list a závěr.
 export function htmlScenareHodiny(l) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const odkaz = `${location.origin}${location.pathname}?lekce=${encodeURIComponent(l.id)}`;
@@ -1307,7 +1307,7 @@ td.min{width:16mm;font-weight:700;text-align:center;background:#f3f3f3}ul{margin
 <h1>🧑‍🏫 Scénář hodiny: ${esc(l.ikona)} ${esc(l.nazev)}</h1><p class="trida">${esc(l.trida)} · 45 minut · Glóbus na tabuli nebo na tabletech</p>
 <table>
 ${krok(5, 'Úvod', `<p>Ukažte na glóbu místo z první zastávky (${esc(l.zastavky[0]?.nadpis || '')}) a zeptejte se dětí, co o něm vědí.</p>`)}
-${krok(15, 'Lekce v Glóbu', `<p>Hraj → Škola → ${esc(l.nazev)}. Na každé zastávce nechte děti nejdřív hádat, pak přečtěte text (🔊).</p><ul>${l.zastavky.map((z) => `<li>${esc(z.nadpis)}</li>`).join('')}</ul>`)}
+${krok(15, 'Lekce v Glóbusu', `<p>Hraj → Škola → ${esc(l.nazev)}. Na každé zastávce nechte děti nejdřív hádat, pak přečtěte text (🔊).</p><ul>${l.zastavky.map((z) => `<li>${esc(z.nadpis)}</li>`).join('')}</ul>`)}
 ${krok(10, 'Otázky', `<p>Otázky z lekce – nahlas, ve dvojicích, nebo v Otázce na tabuli se soutěží týmů:</p><ul>${l.otazky.map(([q]) => `<li>${esc(q)}</li>`).join('')}</ul>`)}
 ${krok(10, 'Pracovní list', '<p>Vytiskněte pracovní list z lekce (tlačítko 🖨️ Pracovní list). Má QR kód, kterým se lekce otevře na telefonu nebo tabletu.</p>')}
 ${krok(5, 'Závěr', `<p>Každý řekne jednu věc, kterou se dnes dozvěděl. Doma si mohou lekci projít znovu: <br><small>${esc(odkaz)}</small></p>`)}
@@ -1330,9 +1330,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=a2b9225c').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=b3811dc4').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=a2b9225c').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=b3811dc4').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1459,7 +1459,7 @@ export class Skola {
   // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
   tematickyPlan() {
     this.uklid();
-    const tisk = (g) => import('./tisk-kraje.js?v=a2b9225c').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    const tisk = (g) => import('./tisk-kraje.js?v=b3811dc4').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, '🗓️ Tematický plán k tisku'),
@@ -1651,9 +1651,9 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=a2b9225c').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=b3811dc4').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=a2b9225c'), import('./rodice-zaklad.js?v=a2b9225c')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=b3811dc4'), import('./rodice-zaklad.js?v=b3811dc4')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

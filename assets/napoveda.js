@@ -1,14 +1,14 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h } from './dom.js?v=a2b9225c';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, umiRucne, vybranyHlas } from './hlas.js?v=a2b9225c';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=a2b9225c';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=a2b9225c';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=a2b9225c';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=a2b9225c';
-import { VEKY, nastavVek, vek } from './vek.js?v=a2b9225c';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=a2b9225c';
-import { OBJEVUJ } from './objevuj.js?v=a2b9225c';
-import { sCtenimDialogu } from './dialog-cteni.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, umiRucne, vybranyHlas } from './hlas.js?v=b3811dc4';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=b3811dc4';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=b3811dc4';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=b3811dc4';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=b3811dc4';
+import { VEKY, nastavVek, vek } from './vek.js?v=b3811dc4';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavPismo, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=b3811dc4';
+import { OBJEVUJ } from './objevuj.js?v=b3811dc4';
+import { sCtenimDialogu } from './dialog-cteni.js?v=b3811dc4';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -163,7 +163,7 @@ const NOVE = [
   ['🎵', 'Hudební nástroj v kartě státu', 'Karta Indie, Austrálie, Japonska nebo Švýcarska ukáže jejich hudební nástroj – sitár, didgeridoo, koto, alpský roh… Klepni a poslechni si ho.', 'nastroje'],
   ['🔊', 'Víc zvuků zvířat', 'Kvíz Zvuky zvířat má nové hlasy: slepice, prase, morče, kukačka, slavík, jelen, svišť, včela, kosatka… Poznáš je po čuchu – teda po sluchu?', 'kvizZvuky'],
   ['📅', 'Víc svátků a významných dnů', 'Kalendář svátků má 21 nových dnů: Den čísla π, Den kosmonautiky, Světový den včel, Den Měsíce, Den slonů, Den korejského písma…', 'kalendar'],
-  ['📅', 'Připomenutí do kalendáře', 'Pro rodiče: vyber dny a čas a stáhni soubor do kalendáře – telefon pak každý týden připomene chvilku na Glóbu.', 'pas'],
+  ['📅', 'Připomenutí do kalendáře', 'Pro rodiče: vyber dny a čas a stáhni soubor do kalendáře – telefon pak každý týden připomene chvilku na Glóbusu.', 'pas'],
   ['🏛️', 'Slavné stavby podle fotky', 'Nový kvíz: poznáš z fotky Eiffelovu věž, Koloseum, Tádž Mahal nebo Pražský hrad? Po odpovědi glóbus přiletí až ke stavbě.', 'kvizStavbyFoto'],
   ['🌡️', 'Kde je tepleji?', 'Ve hře Výš nebo níž? je nové kolo: ve kterém městě je tento měsíc průměrně tepleji – a proč (jižní polokoule, rovník).', 'vysNiz'],
   ['✈️', 'Nejrušnější letiště', 'Vrstva Letiště má nově i 46 nejrušnějších letišť světa s kódem – Tokio, Chicago, Paříž, Peking… a kolik lidí jimi za rok projde.', 'letiste'],
@@ -205,7 +205,7 @@ const NOVE = [
   ['🏁', 'Otázka na tabuli: soutěž týmů', 'Třída se může rozdělit na 2 až 4 týmy – po odhalení odpovědi učitel klepne na týmy, které odpověděly správně, a na konci je vítěz.', 'otazkaNaTabuli'],
   ['🗓️', 'Tematický plán k tisku', 'Ve Škole je nové tlačítko: vyberete ročník a vytiskne se plán lekcí po týdnech s políčkem na odškrtnutí – pro učitele i rodiče.', 'skola'],
   ['🚀', 'Přistaň s raketou: nová tělesa', 'Raketa teď přistává i na Plutu (skoro plachtí), na Titanu s hustým vzduchem a na horké Venuši.', 'raketa'],
-  ['🦁', 'Kdo koho jí?', 'Nová hra: seřaď potravní řetězec od rostliny po lovce – tráva, zebra, lev; krill, tučňák, tuleň leopardí…', 'potravniRetezce'],
+  ['🦁', 'Kdo koho jí?', 'Nová hra: seřaď potravní řetězec od rostliny po lovce – tráva, zebra, lev; kril, tučňák, tuleň leopardí…', 'potravniRetezce'],
   ['📏', 'Jak velké je zvíře a co jí?', 'Karta zvířete ukáže, co zvíře jí a jak je velké proti dítěti – žirafa je jako 5 dětí na sobě, keporkak jako 12 dětí vleže za sebou.', 'zvirata'],
   ['🌳', 'Stromy roku', 'Nová vrstva: 26 vítězů ankety Strom roku od roku 2000 – lípy, duby, hrušně, borovice i Chudobínská borovice, Evropský strom roku 2020.', 'stromy'],
   ['🏭', 'Co se vyrábí v Česku', 'Nová vrstva: auta Škoda a Tatra, žluté tužky z Budějovic, klavíry Petrof, traktory Zetor, boty ze Zlína, klobouky, varhany i LEGO z Kladna.', 'vyroba'],
@@ -465,7 +465,7 @@ const NOVE = [
   ['🔍', 'Nová hra Kdo sem nepatří?', 'Tři státy mají něco společného – leží na stejném světadílu, platí eurem nebo se v nich mluví stejným jazykem. Najdi ten čtvrtý, který sem nepatří!', 'kdoNepatri'],
   ['🌊', 'Kvíz: u moře, nebo bez moře?', 'Nový rychlý kvíz v Objevuj: leží Švýcarsko u moře? A Portugalsko? Půlka států je u moře, půlka ve vnitrozemí jako Česko.', 'rychly_more'],
   ['🛳️', 'Výprava Slavné cesty a průplavy', 'Suezský a Panamský průplav, Bospor a Gibraltar, nejpomalejší rychlík v Alpách, Transsibiřská magistrála, Route 66 a Panamerická dálnice.', 'vypravy'],
-  ['🎄', 'Výprava Vánoce ve světě', 'Kdo kde nosí dárky: Ježíšek, Sinterklaas, svatá Lucie, Santa na polárním kruhu, třináct islandských skřítků, čarodějnice Befana, piñata v Mexiku a Vánoce na pláži v Austrálii.', 'vypravy'],
+  ['🎄', 'Výprava Vánoce ve světě', 'Kdo kde nosí dárky: Ježíšek, Sinterklaas, svatá Lucie, Santa na polárním kruhu, třináct islandských skřítků, čarodějnice Befana, piňata v Mexiku a Vánoce na pláži v Austrálii.', 'vypravy'],
   ['💡', 'Tipy pro rodiče a pestřejší kvíz', 'V Návodu pro rodiče je deset tipů, jak se s dítětem učit zeměpis (krátce a často, od domova, přes jídlo a hudbu…). Ve světovém kvízu se světadíly střídají – nejdou tři otázky z Afriky za sebou.', 'navodRodice'],
   ['▶️', 'Výpravy: pokračovat, mapka a délka', 'Rozjetou výpravu jde dokončit později – v seznamu výprav je nahoře „▶ Pokračovat“ od zastávky, kde jsi skončil. Každá výprava má malou mapku trasy a kolik minut asi trvá.', 'vypravy'],
   ['🦖', 'Výprava Za dinosaury', 'Naleziště dinosaurů po celém světě: nejstarší dinosauři v Argentině, archeopteryx, první vejce v poušti Gobi, dinosauři s peřím, tyranosaurus – a burianosaurus, jediný dinosaurus nalezený v Česku.', 'vypravy'],
@@ -510,7 +510,7 @@ const NOVE = [
   ['🌍', 'Stát dne a pexeso s obrysy', 'Každý den jiný stát v Objevuj a nová sada pexesa: obrys státu + jeho název.', 'statDne'],
   ['🧑‍🚀', 'Já ve vesmíru, Voyager a astronauti', 'Kolik bys vážil(a) a kolik by ti bylo let na jiných planetách, jak daleko jsou právě teď sondy Voyager a kdo je teď ve vesmíru.', 'jaVeVesmiru'],
   ['🔭', 'Planety v dalekohledu a deník pozorování', 'Dalekohled ukazuje planety a Měsíc tam, kde jsou na obloze právě teď. Co uvidíš večer, si zapiš do deníku pozorování.', 'pozorovani'],
-  ['✨', 'Kvíz souhvězdí a vesmírné hraní', 'Poznej souhvězdí podle tvaru, seřaď planety, kdyby Slunce byl míč, příliv a odliv, sluneční hodiny a vesmírné rekordy.', 'kvizSouhvezdi'],
+  ['✨', 'Kvíz souhvězdí a vesmírné hraní', 'Poznej souhvězdí podle tvaru, seřaď planety, kdyby Slunce bylo míč, příliv a odliv, sluneční hodiny a vesmírné rekordy.', 'kvizSouhvezdi'],
   ['🌋', 'Sopky, stavby, mosty, parky, pouště a jezera', 'Nové vrstvy s kartami: činné sopky, nejvyšší stavby (kolikrát vyšší než Petřín), mosty a tunely, národní parky, Koruna Země, pouště a jezera.', 'sopky'],
   ['🗻', 'Výšková mapa, mořské proudy a města Česka', 'Barevná mapa podle výšky hor i hloubky moře, plující mořské proudy a kruhy měst Česka podle počtu obyvatel.', 'vyska'],
   ['🕐', 'Let přes časová pásma a Slunce v kartě státu', 'Spočítej, kolik bude hodin, až přiletíš do Tokia. Karta státu ukáže, kdy tam dnes vychází a zapadá Slunce, a jak je to daleko od domova (z deníku).', 'letovyCas'],
@@ -593,7 +593,7 @@ function nastaveni(api) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, h('h3', {}, '⚙️ Nastavení'),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=a2b9225c').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=b3811dc4').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api));
@@ -608,7 +608,7 @@ function nastaveni(api) {
     umiCesky() ? prepinac('🗣️ Čti mi nahlas – karty, otázky, vysvětlení a výpravy se přečtou samy (taky tlačítko 🗣️ nahoře)', ctiNahlas(), (zap) => {
       nastavCteni(zap);
       if (zap) mluv('Budu ti číst nahlas.');
-    }) : h('p', { class: 'poznamka hlas-navod' }, umiRucne() ? 'Tlampače používají český hlas Glóbu. Pro automatické čtení si můžeš přidat český hlas do zařízení. ' : 'Pro čtení nahlas je potřeba český hlas. ', navodHlas()),
+    }) : h('p', { class: 'poznamka hlas-navod' }, umiRucne() ? 'Tlampače používají český hlas Glóbusu. Pro automatické čtení si můžeš přidat český hlas do zařízení. ' : 'Pro čtení nahlas je potřeba český hlas. ', navodHlas()),
     umiCesky() ? prepinac('🗒️ Z karty číst jen to hlavní – kratší čtení bez dlouhého výčtu čísel', ctiKratce(), nastavCtiKratce) : null,
     umiRucne() ? h('div', { class: 'napoveda-rychlost', role: 'radiogroup', 'aria-label': 'Rychlost čtení' }, h('span', {}, 'Rychlost čtení:'),
       ...Object.entries(RYCHLOSTI_CTENI).map(([k, [popis]]) => h('button', {
@@ -655,7 +655,7 @@ function nastaveni(api) {
     prepinac('❄️ Sezónní výzdoba (v zimě při spuštění chvilku sněží)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
       (zap) => { try { localStorage.setItem('globus-sezona', zap ? '1' : '0'); } catch { /* soukromé okno */ } }),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=a2b9225c').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=b3811dc4').then((m) => m.nastavAnglicky(zap))),
     prepinac('🔠 Větší písmo', vetsiPismo(), nastavPismo),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede.
     (() => {
@@ -679,8 +679,8 @@ function nastaveni(api) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší zařízení: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=a2b9225c').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=a2b9225c').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=b3811dc4').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=b3811dc4').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy · ', h('kbd', {}, 'Z'), ' zvířata · ', h('kbd', {}, 'R'), ' rostliny'));
 }

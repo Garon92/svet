@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h } from './dom.js?v=a2b9225c';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=a2b9225c';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=b3811dc4';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -334,7 +334,7 @@ export function sekceVysledkyZaku({ prectiVysledek }) {
         a.click();
         setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
       } }, '⬇️ Stáhnout tabulku (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=a2b9225c').then((m) => {
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=b3811dc4').then((m) => {
         window.globus && (window.globus.posledniTiskTridy = m.tiskniHtml(htmlTabulkyTridy(radky, nadpis)));
       }) }, '🖨️ Vytisknout tabulku'))] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
@@ -368,7 +368,7 @@ export function sekceStatistiky({ temata }) {
   const max = Math.max(1, ...radky.map((r) => r.chyby));
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '📈 Kvízy podle témat'),
     radky.length ? h('div', { class: 'statistiky' }, ...radky.sort((a, b) => b.chyby - a.chyby).map((r) => h('div', { class: 'statistika' },
-      h('span', {}, r.nazev), h('span', { class: 'statistika-pruh', title: `${r.chyby} chyb` }, h('span', { style: `width:${(r.chyby / max) * 100}%` })),
+      h('span', {}, r.nazev), h('span', { class: 'statistika-pruh', title: sTvarem(r.chyby, 'chyba', 'chyby', 'chyb') }, h('span', { style: `width:${(r.chyby / max) * 100}%` })),
       h('small', {}, `${r.chyby}× chyba${r.nej ? ` · nejlepší ${r.nej} b.` : ''}`)))) : h('p', { class: 'poznamka' }, 'Zatím žádné kvízy.'));
 }
 export function kalendarAktivity(dni = 35) {
@@ -380,7 +380,7 @@ export function kalendarAktivity(dni = 35) {
     const x = a[dnesKlic(d)] || {};
     const min = x.minuty || 0;
     const uroven = min === 0 ? 0 : min < 10 ? 1 : min < 20 ? 2 : min < 40 ? 3 : 4;
-    bunky.push(h('span', { class: `kalendar-den uroven-${uroven}`, title: `${d.getDate()}. ${d.getMonth() + 1}.: ${min} min, ${x.otazky || 0} otázek` }, String(d.getDate())));
+    bunky.push(h('span', { class: `kalendar-den uroven-${uroven}`, title: `${d.getDate()}. ${d.getMonth() + 1}.: ${min} min, ${sTvarem(x.otazky || 0, 'otázka', 'otázky', 'otázek')}` }, String(d.getDate())));
   }
   return h('div', { class: 'kalendar-aktivity', role: 'img', 'aria-label': `Aktivita za posledních ${dni} dní` }, ...bunky);
 }
@@ -424,7 +424,7 @@ export function tiskniDiplomCile({ jmeno, ikona, cile, pokrok }) {
   ram.contentDocument.open();
   ram.contentDocument.write(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Diplom</title><style>body{font-family:Georgia,serif;text-align:center;margin:20mm;
 border:6px double #c9a227;padding:16mm}h1{font-size:40px;margin:0}p{font-size:20px}ul{list-style:none;padding:0;font-size:18px}</style></head><body>
-<p style="font-size:60px;margin:0">${esc(ikona || '🏅')}</p><h1>Diplom</h1><p>pro <strong>${esc(jmeno || 'cestovatele')}</strong></p><p>za splněný týdenní cíl na Glóbu</p>
+<p style="font-size:60px;margin:0">${esc(ikona || '🏅')}</p><h1>Diplom</h1><p>pro <strong>${esc(jmeno || 'cestovatele')}</strong></p><p>za splněný týdenní cíl na Glóbusu</p>
 <ul>${radky}</ul><p style="font-size:14px;color:#666">${new Date().toLocaleDateString('cs-CZ')}</p></body></html>`);
   ram.contentDocument.close();
   setTimeout(() => { try { ram.contentWindow.print(); } catch { /* nic */ } setTimeout(() => ram.remove(), 60_000); }, 400);

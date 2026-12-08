@@ -1,7 +1,7 @@
 // Moje mapy (dávka 560): uložené sady vrstev – co je na glóbu zapnuté, podklad a barevná mapa – na jedno klepnutí.
 // Pamatují se jen v tomhle prohlížeči (každé dítě má svoje, viz KLICE_DITETE v rodice-zaklad.js). Do mobilu nebo
 // jiného počítače je přenese odkaz nebo QR kód (?mapa=…) – data jsou přímo v odkazu, žádný server ani přihlášení.
-import { rozbal, zabal } from './denik.js?v=a2b9225c';
+import { rozbal, zabal } from './denik.js?v=b3811dc4';
 
 export const KLIC_MAP = 'globus-moje-mapy';
 export const NEJVIC_MAP = 12;

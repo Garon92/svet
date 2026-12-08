@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -125,7 +125,7 @@ export const SVATKY = [
   { id: 'nemecko', n: 'Den německé jednoty', kdy: '10-03', ikona: '🧱', kde: 'Německo', staty: ['DEU'], wiki: 'Znovusjednocení Německa',
     co: 'Státní svátek Německa: 3. října 1990 se znovu spojilo západní a východní Německo, které byly po válce rozdělené – i Berlín rozdělovala zeď.' },
   { id: 'mexiko', n: 'Den nezávislosti Mexika', kdy: '09-16', ikona: '🔔', kde: 'Mexiko', staty: ['MEX'], wiki: 'Mexická válka za nezávislost',
-    co: 'V noci na 16. září 1810 rozezvonil kněz Miguel Hidalgo zvon a vyzval Mexičany k boji za nezávislost. Na náměstích se to každý rok o půlnoci opakuje.' },
+    co: 'V noci na 16. září 1810 rozezvonil kněz Miguel Hidalgo zvon a vyzval Mexičany k boji za nezávislost. Na náměstích se to každý rok večer 15. září opakuje.' },
   { id: 'turecko', n: 'Den republiky', kdy: '10-29', ikona: '🌙', kde: 'Turecko', staty: ['TUR'], wiki: 'Den republiky (Turecko)',
     co: 'Státní svátek Turecka: v roce 1923 vyhlásil Mustafa Kemal Atatürk republiku. Večer se pouštějí ohňostroje.' },
   { id: 'vznik-csr', n: 'Den vzniku Československa', kdy: '10-28', ikona: '🦁', kde: 'Česko', staty: ['CZE'], wiki: 'Den vzniku samostatného československého státu',

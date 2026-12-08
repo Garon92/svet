@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=a2b9225c';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=a2b9225c';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=a2b9225c';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=b3811dc4';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=b3811dc4';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=b3811dc4';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -55,7 +55,7 @@ li b{display:block;margin-bottom:1mm}.cara{display:block;border-bottom:1px solid
 .ram{border:1.5px dashed #555;border-radius:3mm;padding:2mm 3mm;height:55mm;font-weight:700;font-size:14px;margin-top:4mm}
 .pata{margin-top:4mm;font-size:11px;color:#777}.jmeno{margin:0 0 4mm;border-bottom:1px solid #999;width:75%;padding-bottom:1mm;display:flex;justify-content:space-between;gap:4mm;font-size:14px}
 .qr{float:right;width:30mm;margin:0 0 3mm 5mm;text-align:center;font-size:10px;line-height:1.25;color:#555}.qr svg{display:block;width:30mm;height:30mm}</style></head><body>
-${qr ? `<div class="qr">${qr}<span>Naskenuj telefonem nebo tabletem – výprava se otevře v Glóbu</span></div>` : ''}<h1>${v.ikona || '🧭'} Výprava: ${esc(v.nazev)}</h1><p class="uvod">${esc(v.popis || '')} Ke každé zastávce napiš, co ses tam dozvěděl/a.</p>
+${qr ? `<div class="qr">${qr}<span>Naskenuj telefonem nebo tabletem – výprava se otevře v Glóbusu</span></div>` : ''}<h1>${v.ikona || '🧭'} Výprava: ${esc(v.nazev)}</h1><p class="uvod">${esc(v.popis || '')} Ke každé zastávce napiš, co ses tam dozvěděl/a.</p>
 <p class="jmeno"><span>Jméno: ${esc(jmeno)}</span><span>Datum: ${esc(datum)}</span></p>
 <ol>${v.kroky.map((k) => `<li><b>☐ ${esc(k.nadpis)}</b><span class="cara"></span><span class="cara"></span></li>`).join('')}</ol>
 <div class="ram">🖍️ Nakresli, co se ti na výpravě líbilo nejvíc</div>
@@ -187,7 +187,7 @@ export const VYPRAVY = [
       { nadpis: 'Si-an', bod: [108.94, 34.34], zoom: 9, wiki: 'Terakotová armáda', text: 'Odsud, ze starého hlavního města Číny, vyrážely karavany s hedvábím. Nedaleko je Terakotová armáda – tisíce hliněných vojáků.' },
       { nadpis: 'Tun-chuang', bod: [94.66, 40.14], zoom: 9, wiki: 'Mo-kao', text: 'Oáza na okraji pouště Gobi. V jeskyních Mo-kao jsou stovky maleb a soch – a našla se tu nejstarší tištěná kniha na světě.' },
       { nadpis: 'Kašgar', bod: [75.99, 39.47], zoom: 10, wiki: 'Kašgar', text: 'Kašgar je oáza mezi horami Pamíru a pouští Taklamakan. Na jeho trhu se obchoduje už dva tisíce let.' },
-      { nadpis: 'Samarkand', bod: [66.97, 39.65], zoom: 12, wiki: 'Samarkand', text: 'Samarkand v Uzbekistánu má náměstí Registán s modrými mozaikami. Byl to jeden z nejbohatších obchodních měst stezky.' },
+      { nadpis: 'Samarkand', bod: [66.97, 39.65], zoom: 12, wiki: 'Samarkand', text: 'Samarkand v Uzbekistánu má náměstí Registán s modrými mozaikami. Bylo to jedno z nejbohatších obchodních měst stezky.' },
       { nadpis: 'Buchara', bod: [64.42, 39.77], zoom: 12, wiki: 'Buchara', text: 'Buchara má staré kryté bazary, kde se dodnes prodává koření, koberce a látky – jako za časů karavan.' },
       { nadpis: 'Isfahán', bod: [51.67, 32.66], zoom: 11, wiki: 'Isfahán', text: 'Perské město Isfahán má jedno z největších náměstí světa. Říkalo se o něm „Isfahán je půl světa“.' },
       { nadpis: 'Konstantinopol', bod: [28.98, 41.01], zoom: 11, wiki: 'Istanbul', text: 'Dnešní Istanbul leží na dvou světadílech – v Evropě i v Asii. Zboží ze stezky tu přeplouvalo do Evropy.' },
@@ -203,7 +203,7 @@ export const VYPRAVY = [
       { nadpis: 'Nara', bod: [135.843, 34.685], zoom: 13, wiki: 'Nara', text: 'V parku v Naře se volně procházejí jeleni – a umějí se uklonit, když od lidí chtějí sušenku.' },
       { nadpis: 'Mijadžima', bod: [132.3196, 34.2961], zoom: 13, wiki: 'Icukušima', text: 'Červená brána torii stojí přímo v moři. Při odlivu se k ní dá dojít suchou nohou, při přílivu jako by plavala.' },
       { nadpis: 'Hokkaidó', bod: [141.35, 43.06], zoom: 10, wiki: 'Sapporo', text: 'Na severním ostrově Hokkaidó padá spousta sněhu. V Sapporu se každou zimu staví obří sochy ze sněhu a ledu.' },
-      { nadpis: 'Okinawa', bod: [127.68, 26.21], zoom: 9, wiki: 'Okinawa', text: 'Na jihu leží teplé ostrovy Okinawa s korály a bílými plážemi. Lidé se tu dožívají nejvyššího věku na světě.' },
+      { nadpis: 'Okinawa', bod: [127.68, 26.21], zoom: 9, wiki: 'Okinawa', text: 'Na jihu leží teplé ostrovy Okinawa s korály a bílými plážemi. Lidé se tu dřív dožívali nejvyššího věku v celém Japonsku.' },
     ],
   },
   {
@@ -357,7 +357,7 @@ export const VYPRAVY = [
       { nadpis: 'Nejvyšší vodopád – Salto Ángel', bod: [-62.5356, 5.9675], zoom: 12, wiki: 'Salto Ángel', text: 'Ve Venezuele padá voda vodopádu Salto Ángel z výšky 979 metrů – skoro kilometr. Než dopadne, velká část se rozpráší na mlhu.' },
       { nadpis: 'Největší jezero – Kaspické moře', bod: [51, 41.7], zoom: 5, wiki: 'Kaspické moře', text: 'Kaspické moře je ve skutečnosti největší jezero světa. Je slané a tak velké, že by se do něj vešlo Česko skoro pětkrát.' },
       { nadpis: 'Nejhlubší jezero – Bajkal', bod: [108, 53.5], zoom: 6, wiki: 'Bajkal', text: 'Bajkal na Sibiři je nejhlubší jezero světa – má 1 642 metrů. Je v něm asi pětina všech sladkých vod na povrchu Země.' },
-      { nadpis: 'Nejsušší poušť – Atacama', bod: [-69.25, -24.5], zoom: 6, wiki: 'Atacama', text: 'V poušti Atacama v Chile na některých místech celá desetiletí nezaprší. Vědci tu zkoušejí vozítka pro Mars, protože je tu skoro jako na Marsu.' },
+      { nadpis: 'Nejsušší poušť mimo Antarktidu – Atacama', bod: [-69.25, -24.5], zoom: 6, wiki: 'Atacama', text: 'V poušti Atacama v Chile na některých místech celá desetiletí nezaprší. Vědci tu zkoušejí vozítka pro Mars, protože je tu skoro jako na Marsu.' },
       { nadpis: 'Nejtepleji – Údolí smrti', bod: [-116.87, 36.46], zoom: 9, wiki: 'Údolí smrti', text: 'V Údolí smrti v Kalifornii naměřili v roce 1913 rekordních 56,7 °C ve stínu – nejvyšší teplotu vzduchu na Zemi.' },
       { nadpis: 'Nejchladněji – stanice Vostok', bod: [106.8, -78.46], zoom: 5, wiki: 'Vostok (polární stanice)', text: 'Na ruské stanici Vostok v Antarktidě naměřili v roce 1983 −89,2 °C. Takovou zimu člověk vydrží venku jen chvíli.' },
     ],
@@ -385,7 +385,7 @@ export const VYPRAVY = [
       { nadpis: 'Island – třináct skřítků', bod: [-21.94, 64.15], zoom: 10, wiki: 'Island', text: 'Na Islandu chodí třináct vánočních skřítků. Každou noc před Vánoci přijde jeden a dá dětem do boty dárek – zlobivým prý jen brambor.' },
       { nadpis: 'Británie – punčochy a crackery', bod: [-0.1276, 51.5072], zoom: 11, wiki: 'Londýn', text: 'V Británii děti věší punčochy na krb a Father Christmas do nich v noci dá dárky. K obědu se trhají crackery – papírové trubičky, které prásknou.' },
       { nadpis: 'Itálie – čarodějnice Befana', bod: [12.4964, 41.9028], zoom: 11, wiki: 'Befana', text: 'V Itálii nosí dárky dobrá čarodějnice Befana – přilétá na koštěti v noci na 6. ledna. Hodným dětem dá sladkosti, zlobivým kousek uhlí.' },
-      { nadpis: 'Mexiko – piñata', bod: [-99.1332, 19.4326], zoom: 11, wiki: 'Piñata', text: 'V Mexiku se devět večerů před Vánocemi chodí v průvodech a děti se zavázanýma očima rozbíjejí piñatu plnou sladkostí.' },
+      { nadpis: 'Mexiko – piňata', bod: [-99.1332, 19.4326], zoom: 11, wiki: 'Piñata', text: 'V Mexiku se devět večerů před Vánocemi chodí v průvodech a děti se zavázanýma očima rozbíjejí piňatu plnou sladkostí.' },
       { nadpis: 'USA – mléko a sušenky', bod: [-73.9787, 40.7587], zoom: 14, wiki: 'Rockefellerovo centrum', text: 'V USA nechávají děti Santovi na Štědrý večer mléko a sušenky. U Rockefellerova centra v New Yorku svítí obří vánoční strom.' },
       { nadpis: 'Austrálie – Vánoce v létě', bod: [151.2153, -33.8568], zoom: 11, wiki: 'Sydney', text: 'V Austrálii jsou Vánoce uprostřed léta! Spousta rodin jde na pláž, griluje a vánoční stromek stojí vedle slunečníku.' },
       { nadpis: 'Japonsko – svátek světel', bod: [139.69, 35.68], zoom: 10, wiki: 'Tokio', text: 'V Japonsku jsou Vánoce hlavně svátkem světel a dobrot: ulice září a mnoho rodin si dá smažené kuře a jahodový dort.' },
@@ -458,7 +458,7 @@ export const VYPRAVY = [
     vrstvy: ['zvirata'],
     kroky: [
       { nadpis: 'Serengeti', bod: [34.6, -2.4], zoom: 7, wiki: 'Serengeti', text: 'V národním parku Serengeti v Tanzanii putuje každý rok přes milion pakoňů a statisíce zeber za čerstvou trávou. Za nimi chodí lvi a gepardi.' },
-      { nadpis: 'Madagaskar', bod: [46.8, -19.5], zoom: 5.5, wiki: 'Lemur kata', text: 'Madagaskar je velký ostrov u Afriky. Žijí tu lemuři – a nikde jinde na světě je ve volné přírodě nenajdeš.' },
+      { nadpis: 'Madagaskar', bod: [46.8, -19.5], zoom: 5.5, wiki: 'Lemur kata', text: 'Madagaskar je velký ostrov u Afriky. Žijí tu lemuři – skoro nikde jinde na světě je ve volné přírodě nenajdeš.' },
       { nadpis: 'Borneo', bod: [114, 0.5], zoom: 5.5, wiki: 'Orangutan', text: 'V pralesích Bornea žijí orangutani. Jejich jméno v malajštině znamená „lesní člověk“.' },
       { nadpis: 'Austrálie', bod: [140, -27], zoom: 4, wiki: 'Klokan rudý', text: 'V Austrálii skáčou klokani a na eukalyptech odpočívají koaly, které prospí až dvacet hodin denně.' },
       { nadpis: 'Galapágy', bod: [-90.55, -0.6667], zoom: 7.5, wiki: 'Galapágy', text: 'Na Galapágách žijí obří želvy, které se dožívají přes sto let. Tady přemýšlel Charles Darwin o tom, jak se zvířata vyvíjejí.' },
@@ -744,7 +744,7 @@ export const VYPRAVY = [
       { nadpis: 'Borneo', bod: [114, 0.5], zoom: 6, wiki: 'Borneo', text: 'V pralesích Bornea žijí orangutani – lidoopi s rezavou srstí, kteří si každý večer staví v korunách stromů nové hnízdo na spaní. Žije tu i kahau nosatý, opice s obrovským nosem.' },
       { nadpis: 'Komodo', bod: [119.45, -8.58], zoom: 9, wiki: 'Komodo', text: 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Ostrovy jsou národním parkem a k varanům se chodí jen se strážcem s dlouhou vidlicí.' },
       { nadpis: 'Tasmánie', bod: [146.6, -42], zoom: 6, wiki: 'Tasmánie', text: 'Jen na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Ještě před sto lety tu žil i vakovlk, který dnes už nežije nikde.' },
-      { nadpis: 'Nový Zéland', bod: [172.5, -41.5], zoom: 6, wiki: 'Nový Zéland', text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů, a tak tu ptáci často zapomněli létat – třeba kiwi nebo papoušek kakapo, nejtěžší papoušek světa.' },
+      { nadpis: 'Nový Zéland', bod: [172.5, -41.5], zoom: 6, wiki: 'Nový Zéland', text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů, a tak tu ptáci často zapomněli létat – třeba kivi nebo papoušek kakapo, nejtěžší papoušek světa.' },
       { nadpis: 'Havajské ostrovy', bod: [-155.5, 19.6], zoom: 6, wiki: 'Havajské ostrovy', text: 'Havajské ostrovy leží nejdál od pevniny ze všech souostroví – zvířata sem musela doplout, doletět, nebo je přinesl vítr. Ze suchozemských savců sem dorazil jen netopýr, zato ptáci se tu vyvinuli do mnoha podob.' },
       { nadpis: 'Galapágy', bod: [-90.5, -0.7], zoom: 6, wiki: 'Galapágy', text: 'Na sopečných ostrovech v Tichém oceánu žijí obří želvy, leguáni, kteří se potápějí do moře, a tučňáci až u rovníku. Charles Darwin tu přišel na to, jak se zvířata během věků mění.' },
     ],
@@ -816,7 +816,7 @@ export const VYPRAVY = [
       { nadpis: 'Cutty Sark', bod: [-0.0096, 51.4827], zoom: 13, wiki: 'Cutty Sark', text: 'Tahle plachetnice byla jedna z nejrychlejších lodí, které vozily čaj z Číny do Anglie a později vlnu z Austrálie. Dnes stojí v Londýně v Greenwichi a dá se projít i pod jejím dnem.' },
       { nadpis: 'HMS Victory', bod: [-1.1094, 50.8023], zoom: 13, wiki: 'HMS Victory', text: 'Na této válečné plachetnici velel admirál Nelson v bitvě u Trafalgaru v roce 1805. Je to nejstarší válečná loď na světě, která pořád patří námořnictvu – stojí v suchém doku v Portsmouthu.' },
       { nadpis: 'Titanic', bod: [-49.9469, 41.7325], zoom: 5, wiki: 'Titanic', text: 'Největší loď své doby se v roce 1912 na první plavbě srazila s ledovcem a potopila se. Vrak leží 3 800 metrů hluboko v Atlantském oceánu – našli ho až v roce 1985.' },
-      { nadpis: 'Santa María', bod: [-72.18, 19.8], zoom: 8, wiki: 'Santa María (karaka)', text: 'Kolumbova největší loď najela na Štědrý den 1492 na mělčinu u ostrova Hispaniola, kde je dnes Haiti, a ztroskotala. Z jejích trámů námořníci postavili první evropskou osadu v Americe.' },
+      { nadpis: 'Santa María', bod: [-72.18, 19.8], zoom: 8, wiki: 'Santa María (karaka)', text: 'Kolumbova největší loď najela na Štědrý den 1492 na mělčinu u ostrova Hispaniola, kde je dnes Haiti, a ztroskotala. Z jejích trámů námořníci postavili první španělskou osadu v Americe.' },
       { nadpis: 'Endurance', bod: [-52.33, -68.739], zoom: 5, wiki: 'Endurance (1912)', text: 'Loď polárníka Ernesta Shackletona v roce 1915 sevřel a rozdrtil led Antarktidy. Celá posádka se přesto zachránila. Vrak našli v roce 2022 tři kilometry hluboko – pořád v dobrém stavu.' },
     ],
   },
@@ -907,7 +907,7 @@ export const VYPRAVY = [
       { nadpis: 'Retba – Růžové jezero', bod: [-17.2344, 14.8389], zoom: 9, wiki: 'Retba', text: 'Jezero v Senegalu kousek od oceánu, které je sytě růžové – barví ho drobná řasa. Je tak slané, že se v něm nedá potopit. Místní z něj ručně těží sůl a natírají se bambuckým máslem, aby je sůl nepálila.' },
       { nadpis: 'Salar de Uyuni', bod: [-67.49, -20.13], zoom: 9, wiki: 'Salar de Uyuni', text: 'Největší solná pláň na světě, vysoko v Andách v Bolívii. Je rovná jako stůl a obrovská – měří přes 10 000 km². Když na ni naprší, mění se v obří zrcadlo, ve kterém se odráží nebe a mraky.' },
       { nadpis: 'Velké Solné jezero', bod: [-112.5, 41.1], zoom: 9, wiki: 'Velké Solné jezero', text: 'Největší slané jezero na západě USA, ve státě Utah. Ryby v něm nežijí – voda je pro ně moc slaná. Daří se tu ale drobným korýšům žábronožkám, které slouží za potravu milionům ptáků.' },
-      { nadpis: 'Eyreovo jezero', bod: [137.17, -28.67], zoom: 9, wiki: 'Eyreovo jezero', text: 'Největší jezero Austrálie, které ale většinu času nemá vodu – je to obrovská solná pláň 12 metrů pod hladinou moře. Celé se naplní jen výjimečně po velkých deštích a pak se sem slétnou tisíce ptáků.' },
+      { nadpis: 'Eyreovo jezero', bod: [137.17, -28.67], zoom: 9, wiki: 'Eyreovo jezero', text: 'Největší jezero Austrálie, které ale většinu času nemá vodu – je to obrovská solná pláň až 15 metrů pod hladinou moře. Celé se naplní jen výjimečně po velkých deštích a pak se sem slétnou tisíce ptáků.' },
     ],
   },
   {
@@ -1388,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=a2b9225c'), import('./denik.js?v=a2b9225c').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=a2b9225c').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=b3811dc4'), import('./denik.js?v=b3811dc4').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=b3811dc4').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

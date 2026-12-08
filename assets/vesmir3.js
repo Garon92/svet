@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=a2b9225c';
-import { mluv, tlacitkoCti } from './hlas.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { mluv, tlacitkoCti } from './hlas.js?v=b3811dc4';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -24,10 +24,10 @@ export const MESICE = [
   ['🌕', 'Měsíc', 'Země · 3 474 km', 'Jediné místo mimo Zemi, kde stáli lidé. Je vždycky otočený k Zemi stejnou stranou.'],
   ['🥔', 'Phobos', 'Mars · 22 km', 'Vypadá jako brambora. Pomalu se blíží k Marsu a za miliony let se rozpadne nebo na Mars spadne.'],
   ['🪨', 'Deimos', 'Mars · 12 km', 'Druhý malý měsíc Marsu – z povrchu Marsu vypadá jen jako jasná hvězda.'],
-  ['🌋', 'Io', 'Jupiter · 3 643 km', 'Nejsopečnatější místo ve sluneční soustavě – stovky sopek chrlí síru, proto je žlutooranžový.'],
+  ['🌋', 'Io', 'Jupiter · 3 643 km', 'Nejsopečnatější místo ve Sluneční soustavě – stovky sopek chrlí síru, proto je žlutooranžový.'],
   ['🧊', 'Europa', 'Jupiter · 3 122 km', 'Pod ledovým krunýřem je slaný oceán s víc vodou než na celé Zemi. Možná v něm je život – letí k němu sonda Europa Clipper.'],
-  ['👑', 'Ganymed', 'Jupiter · 5 268 km', 'Největší měsíc sluneční soustavy – je větší než planeta Merkur.'],
-  ['🌑', 'Kallisto', 'Jupiter · 4 821 km', 'Má nejvíc kráterů ze všech těles sluneční soustavy – povrch se nezměnil miliardy let.'],
+  ['👑', 'Ganymed', 'Jupiter · 5 268 km', 'Největší měsíc Sluneční soustavy – je větší než planeta Merkur.'],
+  ['🌑', 'Kallisto', 'Jupiter · 4 821 km', 'Má nejvíc kráterů ze všech těles Sluneční soustavy – povrch se nezměnil miliardy let.'],
   ['🌫️', 'Titan', 'Saturn · 5 150 km', 'Má hustou oranžovou atmosféru a jezera z kapalného metanu. V roce 2005 na něm přistála sonda Huygens.'],
   ['⛲', 'Enceladus', 'Saturn · 504 km', 'Z prasklin v ledu stříkají gejzíry vody až do vesmíru – pod ledem je oceán.'],
   ['🔄', 'Triton', 'Neptun · 2 707 km', 'Obíhá Neptun pozpátku – asi to byl kdysi samostatný trpaslík, kterého Neptun chytil.'],
@@ -78,7 +78,7 @@ export const SONDY = [
   ['☄️', 'Rosetta', 'start 2004 · kometa 2014', 'Doletěla ke kometě a spustila na ni přistávací modul Philae.', 'kometa'],
 ];
 export function otevriSondy() {
-  okno('sondy', '🛰️ Vesmírné sondy', 'Roboti, kteří za nás zkoumají sluneční soustavu.', karty(SONDY.map(([i, n, p, t]) => [i, n, p, t])));
+  okno('sondy', '🛰️ Vesmírné sondy', 'Roboti, kteří za nás zkoumají Sluneční soustavu.', karty(SONDY.map(([i, n, p, t]) => [i, n, p, t])));
 }
 
 // ------------------------------------------------------------------ den a rok na planetách
@@ -104,7 +104,7 @@ export function otevriDenRok() {
 export const planetaDne = (d = new Date()) => PLANETY[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % PLANETY.length];
 export function otevriPlanetuDne() {
   const [i, n, den, rok, mes, pozn] = planetaDne();
-  okno('planeta-dne', '🪐 Planeta dne', 'Každý den jedna planeta sluneční soustavy.',
+  okno('planeta-dne', '🪐 Planeta dne', 'Každý den jedna planeta Sluneční soustavy.',
     h('p', { class: 'planeta-dne-ikona', 'aria-hidden': 'true' }, i), h('h3', { class: 'planeta-dne-nazev' }, n),
     h('dl', { class: 'fakta' }, h('div', {}, h('dt', {}, 'Den'), h('dd', {}, den)), h('div', {}, h('dt', {}, 'Rok'), h('dd', {}, rok)), h('div', {}, h('dt', {}, 'Měsíců'), h('dd', {}, mes))),
     h('p', {}, pozn));
@@ -132,7 +132,7 @@ export const ABECEDA = [
   ['Č', '🕳️', 'Černá díra', 'místo, odkud neunikne ani světlo'], ['D', '🔭', 'Dalekohled', 'přiblíží vzdálené hvězdy'], ['E', '🧊', 'Europa', 'Jupiterův měsíc s oceánem pod ledem'],
   ['F', '🌗', 'Fáze Měsíce', 'Měsíc se mění z úplňku na nov a zpátky'], ['G', '🌀', 'Galaxie', 'obří skupina miliard hvězd'], ['H', '⭐', 'Hvězda', 'obří zářící koule plynu, jako Slunce'],
   ['CH', '☄️', 'Chvost komety', 'svítící ohon z prachu a plynu'], ['I', '🛰️', 'ISS', 'vesmírná stanice, kde bydlí astronauti'], ['J', '🟠', 'Jupiter', 'největší planeta'],
-  ['K', '☄️', 'Kometa', 'špinavá sněhová koule z kraje sluneční soustavy'], ['L', '🌕', 'Lunochod', 'vozítko, které jezdilo po Měsíci'], ['M', '🌌', 'Mléčná dráha', 'naše galaxie'],
+  ['K', '☄️', 'Kometa', 'špinavá sněhová koule z kraje Sluneční soustavy'], ['L', '🌕', 'Lunochod', 'vozítko, které jezdilo po Měsíci'], ['M', '🌌', 'Mléčná dráha', 'naše galaxie'],
   ['N', '🔵', 'Neptun', 'nejvzdálenější planeta'], ['O', '🔄', 'Oběžná dráha', 'cesta, po které těleso krouží'], ['P', '🪐', 'Planeta', 'velké těleso, které obíhá hvězdu'],
   ['R', '🚀', 'Raketa', 'dopraví lidi a družice do vesmíru'], ['Ř', '🌠', 'Řada meteorů', 'roj „padajících hvězd“ – třeba Perseidy v srpnu'], ['S', '☀️', 'Slunce', 'naše hvězda'],
   ['Š', '🧑‍🚀', 'Skafandr', 'oblek, který chrání astronauta ve vesmíru'], ['T', '🌫️', 'Titan', 'Saturnův měsíc s jezery metanu'], ['U', '🧊', 'Uran', 'planeta, která leží na boku'],

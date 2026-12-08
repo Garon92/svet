@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=a2b9225c';
+import { KAMERY, SLUZBA } from './sluzba.js?v=b3811dc4';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -62,7 +62,7 @@ export const OBJEVUJ = [
       ] },
       { ikona: '📏', nazev: 'Velikosti a pokusy', polozky: [
         ['🧑‍🚀', 'Já ve vesmíru', 'Kolik bys vážil(a) a kolik by ti bylo let na jiných planetách.', 'jaVeVesmiru'],
-        ['⚽', 'Kdyby Slunce byl míč', 'Jak malé jsou planety a jak strašně daleko.', 'meritkoVesmiru'],
+        ['⚽', 'Kdyby Slunce bylo míč', 'Jak malé jsou planety a jak strašně daleko.', 'meritkoVesmiru'],
         ['📏', 'Jak velké to je?', 'Země, planety, Slunce a obří hvězdy vedle sebe.', 'velikosti'],
         ['💡', 'Cesta světlem', 'Od Země přes Slunce a hvězdy až k Andromedě – jak dlouho k nám letí světlo.', 'cestaSvetlem'],
         ['☀️', 'Slunce zblízka', 'Naše hvězda: zrnitý povrch a sluneční skvrny.', 'slunce'],
@@ -159,7 +159,7 @@ export const OBJEVUJ = [
       ['💰', 'Tajný poklad týdne', 'Hledej poklad schovaný na glóbu – teplo, nebo zima?', 'poklad'],
       ['🌍', 'Stát dne', 'Každý den jiný stát – co o něm víš?', 'statDne'],
       ['🐾', 'Zvíře dne', 'Každý den jiné zvíře a kde žije.', 'zvireDne'],
-      ['🪐', 'Planeta dne', 'Každý den jedna planeta sluneční soustavy.', 'planetaDne'],
+      ['🪐', 'Planeta dne', 'Každý den jedna planeta Sluneční soustavy.', 'planetaDne'],
       ['🧩', 'Hádanka dne', 'Každý den jedna nová – uhodneš ji?', 'hadanka'],
       ['📷', 'Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', 'fotkaDne'],
       ['🛰️', 'Satelitní snímek dne', 'Zajímavé místo na Zemi z vesmíru.', 'snimekDne'],
@@ -237,7 +237,7 @@ export const OBJEVUJ = [
         ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
         ['🌍', 'Kvíz: které zvíře žije v tomhle státě?', 'Klokan, nebo panda? Které ze čtyř zvířat žije v Austrálii, v Česku nebo v Brazílii?', 'rychly_zvireStatu'],
         ['🐾', 'Kvíz: kde zvíře žije?', 'V savaně, v pralese, nebo v moři? Prostředí zvířat ze Zvířat světa.', 'rychly_prostrediZvirat'],
-        ['🍽️', 'Kvíz: co jí zvíře?', 'Bambus, maso, nebo krill? Víš, co jí panda, lev nebo keporkak?', 'rychly_potravaZvirat'],
+        ['🍽️', 'Kvíz: co jí zvíře?', 'Bambus, maso, nebo kril? Víš, co jí panda, lev nebo keporkak?', 'rychly_potravaZvirat'],
         ['📏', 'Kvíz: které zvíře je větší?', 'Žirafa, nebo slon? Kosatka, nebo žralok? Porovnej velikosti.', 'rychly_velikostZvirat'],
         ['💨', 'Kvíz: které zvíře je rychlejší?', 'Gepard, nebo lev? Sob, nebo medvěd? Kdo by vyhrál závod?', 'rychly_rychlostZvirat'],
         ['🛡️', 'Kvíz: ohrožené, nebo ne?', 'Je panda ohrožená? A liška? Hádej podle Červeného seznamu.', 'rychly_ohrozeniZvirat'],
@@ -435,7 +435,7 @@ export const OBJEVUJ = [
       ['👋', 'Prohlídka za minutu', 'Čtyři kroky: glóbus, hledání, troje dveře dole a Mapa Glóbusu. Kdykoli ji zavřeš ✕.', 'prohlidka'],
       ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],
-      ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbu.', 'novinky'],
+      ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbusu.', 'novinky'],
       ['📥', 'Bez internetu', 'Ulož si glóbus do zařízení – pak funguje i offline.', 'offline'],
       ['👪', 'Pro rodiče', 'Přehled, vlastní kvíz, PIN, profily a vzkazy.', 'rodice'],
       ['👪', 'Návod pro rodiče', 'Jak glóbus používat – profily, PIN, tisk, bez internetu.', 'navodRodice'],

@@ -163,7 +163,7 @@ export const HISTORIE_STATU = {
   VCT: 'Ostrovy dlouho bránili domorodí Karibové a potom je ovládli Britové. Na hlavním ostrově je sopka La Soufrière. Samostatné jsou od roku 1979.',
   SDN: 'Na severu Súdánu leželo starověké království Núbie, kde stojí víc pyramid než v Egyptě. Potom zemi spravovali Egypťané a Britové. Samostatný je od roku 1956 a v roce 2011 se od něj oddělil Jižní Súdán.',
   SYR: 'Damašek a Aleppo patří k nejstarším stále obývaným městům na světě. Sýrie pak stovky let patřila k Osmanské říši a po ní ji spravovala Francie. Samostatná je od roku 1946.',
-  TZA: 'V soutěsce Olduvai v Tanzanii našli vědci pozůstatky nejstarších předků člověka. Pevninu Tanganiku ovládli nejdřív Němci a pak Britové, ostrov Zanzibar patřil k Ománu a potom k Británii. V roce 1964 se Tanganika a Zanzibar spojily do Tanzanie.',
+  TZA: 'V soutěsce Olduvai v Tanzanii našli vědci pozůstatky dávných předků člověka. Pevninu Tanganiku ovládli nejdřív Němci a pak Britové, ostrov Zanzibar patřil k Ománu a potom k Británii. V roce 1964 se Tanganika a Zanzibar spojily do Tanzanie.',
   TWN: 'Na ostrově Tchaj-wan žili domorodí obyvatelé, později sem přišli Nizozemci a Číňané a v letech 1895–1945 tu vládlo Japonsko. Od roku 1949 má Tchaj-wan vlastní vládu, oddělenou od pevninské Číny. Čína ho ale považuje za svou součást a jako samostatný stát ho uznává jen málo zemí.',
   THA: 'Thajsko se dřív jmenovalo Siam a je to jediná země jihovýchodní Asie, která nikdy nebyla evropskou kolonií. Odedávna tu vládnou králové. Jméno Thajsko, které znamená Země svobodných, má od roku 1939.',
   TGO: 'Togo ovládli nejdřív Němci a potom si ho rozdělili Britové a Francouzi. Samostatné je od roku 1960. Je to úzká země – na šířku má jen asi 50 až 140 kilometrů.',

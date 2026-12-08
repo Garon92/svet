@@ -110,3 +110,13 @@ export function hlavaSbalovaci(panel, ...obsah) {
     onclick: (e) => { if (!e.target.closest('button, a, input, label')) nastavSbaleni(panel, !panel.classList.contains('sbaleny')); },
   }, h('div', { class: 'cas-udaje' }, ...obsah), zavrit);
 }
+
+// Český tvar podle počtu: sTvarem(3, 'stát', 'státy', 'států') → „3 státy“ (1 stát, 2–4 státy, 0 a 5+ států).
+export const sTvarem = (n, jeden, dva, pet) => `${n} ${n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet}`;
+// Počet v milionech zaokrouhlený na desetiny: „1 milion“, „3 miliony“, „12 milionů“, s desetinnou čárkou „1,5 milionu“.
+const desetiny = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
+export function vMilionech(m) {
+  const x = Math.round(m * 10) / 10;
+  if (!Number.isInteger(x)) return `${desetiny.format(x)} milionu`;
+  return `${desetiny.format(x)} ${x === 1 ? 'milion' : x >= 2 && x <= 4 ? 'miliony' : 'milionů'}`;
+}

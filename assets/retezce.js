@@ -1,7 +1,7 @@
 // Kdo koho jí? (F080): potravní řetězce z různých krajin – dítě seřadí karty od rostliny (nebo drobného tvora)
 // po lovce. Pět řetězců za hru, správně napoprvé = hvězda.
-import { h } from './dom.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 // { kde, clanky: [[ikona, kdo], …] } – od toho, koho jedí, po toho, kdo jí.
 export const RETEZCE = [
@@ -9,8 +9,8 @@ export const RETEZCE = [
   { kde: 'savana', clanky: [['🌳', 'listí akácie'], ['🦒', 'žirafa'], ['🦁', 'lev']] },
   { kde: 'savana', clanky: [['🌾', 'tráva'], ['🦌', 'gazela'], ['🐆', 'gepard']] },
   { kde: 'řeka v Africe', clanky: [['🌾', 'tráva'], ['🐃', 'pakůň'], ['🐊', 'krokodýl']] },
-  { kde: 'oceán', clanky: [['🦠', 'drobné řasy'], ['🦐', 'krill'], ['🐋', 'keporkak']] },
-  { kde: 'Antarktida', clanky: [['🦐', 'krill'], ['🐧', 'tučňák'], ['🦭', 'tuleň leopardí']] },
+  { kde: 'oceán', clanky: [['🦠', 'drobné řasy'], ['🦐', 'kril'], ['🐋', 'keporkak']] },
+  { kde: 'Antarktida', clanky: [['🦐', 'kril'], ['🐧', 'tučňák'], ['🦭', 'tuleň leopardí']] },
   { kde: 'Arktida', clanky: [['🐟', 'ryba'], ['🦭', 'tuleň'], ['🐻‍❄️', 'lední medvěd']] },
   { kde: 'moře', clanky: [['🦠', 'plankton'], ['🐟', 'sardinka'], ['🐬', 'delfín']] },
   { kde: 'tundra', clanky: [['🌿', 'lišejník'], ['🦌', 'sob'], ['🐺', 'vlk']] },

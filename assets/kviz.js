@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=a2b9225c';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=a2b9225c';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=a2b9225c';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=a2b9225c';
-import { souradniceText } from './styl.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
-import { SVATKY, datumSvatku } from './kultura.js?v=a2b9225c';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=a2b9225c';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a2b9225c';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=b3811dc4';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=b3811dc4';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=b3811dc4';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=b3811dc4';
+import { souradniceText } from './styl.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
+import { SVATKY, datumSvatku } from './kultura.js?v=b3811dc4';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=b3811dc4';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b3811dc4';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -230,7 +230,7 @@ export function htmlDiplomuTurnaje(d = nactiTurnaj()) {
 table{margin:3mm auto 0;border-collapse:collapse;font-family:system-ui,-apple-system,sans-serif;font-size:14px}td{padding:1.2mm 6mm;border-bottom:1px solid #e5d9b0;text-align:left}
 .pata{font-size:12px;color:#7a6a40;margin:3mm 0 0}</style></head><body><div class="ram">
 <div class="pohar">🏆</div><h1>DIPLOM</h1><p class="text">pro vítěze rodinného turnaje v zeměpisu</p>
-<p class="jmeno">${esc(vitez.jmeno)}</p><p class="text">${vitez.body} bodů${t ? ` · ${Number(t)}. týden roku ${rok}` : ''}</p>${tabulka}
+<p class="jmeno">${esc(vitez.jmeno)}</p><p class="text">${bodu(vitez.body)}${t ? ` · ${Number(t)}. týden roku ${rok}` : ''}</p>${tabulka}
 <p class="pata">Glóbus – atlas světa česky · ${new Date().toLocaleDateString('cs-CZ')}</p></div></body></html>`;
 }
 // Název svátku (u čínského Nového roku záleží na roce).
@@ -409,10 +409,10 @@ function grafTydne() {
   const spravne = dny.reduce((s, x) => s + x.ok, 0);
   const max = Math.max(...dny.map((x) => x.n));
   const zkratka = (d) => ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getDay()];
-  return h('div', { class: 'kviz-tyden', role: 'img', 'aria-label': `Za posledních 7 dní ${celkem} otázek, ${Math.round((100 * spravne) / celkem)} % správně.` },
-    h('div', { class: 'kviz-tyden-sloupce', 'aria-hidden': 'true' }, ...dny.map((x, i) => h('div', { class: `kviz-tyden-den${i === 6 ? ' dnes' : ''}`, title: `${x.n} otázek` },
+  return h('div', { class: 'kviz-tyden', role: 'img', 'aria-label': `Za posledních 7 dní ${otazek(celkem)}, ${Math.round((100 * spravne) / celkem)} % správně.` },
+    h('div', { class: 'kviz-tyden-sloupce', 'aria-hidden': 'true' }, ...dny.map((x, i) => h('div', { class: `kviz-tyden-den${i === 6 ? ' dnes' : ''}`, title: otazek(x.n) },
       h('span', { class: 'kviz-tyden-sloupec', style: `--v:${(x.n / max).toFixed(3)}` }), h('small', {}, zkratka(x.d))))),
-    h('p', { class: 'poznamka' }, `📈 Za týden ${celkem} otázek, ${Math.round((100 * spravne) / celkem)} % správně.`));
+    h('p', { class: 'poznamka' }, `📈 Za týden ${otazek(celkem)}, ${Math.round((100 * spravne) / celkem)} % správně.`));
 }
 
 export class Kviz {
@@ -818,7 +818,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=a2b9225c');
+      const { SADY2 } = await import('./sady2.js?v=b3811dc4');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));
@@ -1218,7 +1218,7 @@ export class Kviz {
     const n = this.nastaveni;
     const data = { t: n.tema, r: this.rezim, o: n.oblast, u: n.uroven, k: this.otazky.map((p) => p.klic), b: this.body, z: this.otazky.length, ...(this.trvani ? { s: this.trvani } : {}) };
     const url = `${location.origin}${location.pathname}?vyzva=${doOdkazu(data)}`;
-    const text = `Zkus kvíz „${this.tema.nazev}“ na Glóbu! Mám ${this.body} z ${this.otazky.length}${this.trvani ? ` za ${casKvizu(this.trvani)}` : ''} – překonáš mě?`;
+    const text = `Zkus kvíz „${this.tema.nazev}“ na Glóbusu! Mám ${this.body} z ${this.otazky.length}${this.trvani ? ` za ${casKvizu(this.trvani)}` : ''} – překonáš mě?`;
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Glóbus – výzva', text, url });

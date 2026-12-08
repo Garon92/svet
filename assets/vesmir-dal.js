@@ -74,7 +74,7 @@ export const OBJEKTY = [
   { id: 'trappist', n: 'TRAPPIST-1', ra: 346.6223, dec: -5.0414, ly: 40.7, druh: 'hvezda', typ: 'M', vel: 2.2, stupen: 'hvezdy', planety: 7,
     popis: 'Malý chladný červený trpaslík se sedmi planetami velkými asi jako Země. Tři z nich jsou ve vzdálenosti, kde by na povrchu mohla být voda.' },
   { id: 'peg51', n: '51 Pegasi', ra: 344.3667, dec: 20.7689, ly: 50.6, druh: 'hvezda', typ: 'G', vel: 3, stupen: 'hvezdy', planety: 1,
-    popis: 'U této hvězdy podobné Slunci našli astronomové v roce 1995 vůbec první planetu u jiné hvězdy, než je Slunce – obří planetu blízko hvězdy. Dostali za to Nobelovu cenu.' },
+    popis: 'U této hvězdy podobné Slunci našli astronomové v roce 1995 vůbec první planetu u takové hvězdy – obří planetu blízko hvězdy. Dostali za to Nobelovu cenu.' },
   { id: 'vega', n: 'Vega', o: 'Vega', ra: 279.2347, dec: 38.7837, ly: 25, druh: 'hvezda', typ: 'A', vel: 3.9, stupen: 'hvezdy' },
   { id: 'fomalhaut', n: 'Fomalhaut', o: 'Fomalhaut', ra: 344.4127, dec: -29.6222, ly: 25, druh: 'hvezda', typ: 'A', vel: 3.4, stupen: 'hvezdy' },
   { id: 'pollux', n: 'Pollux', o: 'Pollux', ra: 116.329, dec: 28.026, ly: 34, druh: 'hvezda', typ: 'K', vel: 4.2, stupen: 'hvezdy' },

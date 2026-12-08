@@ -49,6 +49,6 @@ export function blokNalepek(h) {
       : 'Máš všechny nálepky! 🏆'),
     h('div', { class: 'nalepky' }, ...NALEPKY.map(([prah, ikona, nazev, text]) => (hv >= prah
       ? h('button', { type: 'button', class: 'nalepka', title: nazev, 'aria-label': nazev, onclick: () => { fakt.textContent = `${ikona} ${nazev}: ${text}`; } }, ikona)
-      : h('span', { class: 'nalepka zamcena', title: `Za ${prah} ★`, role: 'img', 'aria-label': `Zamčená nálepka – za ${prah} hvězd` }, '🔒')))),
+      : h('span', { class: 'nalepka zamcena', title: `Za ${prah} ★`, role: 'img', 'aria-label': `Zamčená nálepka – za ${prah} ${prah === 1 ? 'hvězdu' : prah <= 4 ? 'hvězdy' : 'hvězd'}` }, '🔒')))),
     fakt);
 }

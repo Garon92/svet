@@ -1,6 +1,6 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=a2b9225c';
-import { TEMATA, doOdkazu } from './kviz.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { TEMATA, doOdkazu } from './kviz.js?v=b3811dc4';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];
@@ -115,7 +115,7 @@ export class Rodice {
       if (!poslat) { this.api.hraj(d); return; }
       const url = `${location.origin}${location.pathname}?vyzva=${doOdkazu(d)}`;
       try {
-        if (navigator.share) await navigator.share({ title: d.vlastni, text: `Kvíz na Glóbu: ${d.vlastni}`, url });
+        if (navigator.share) await navigator.share({ title: d.vlastni, text: `Kvíz na Glóbusu: ${d.vlastni}`, url });
         else { await navigator.clipboard.writeText(url); stavEl.textContent = 'Odkaz je zkopírovaný – pošli ho dítěti nebo třídě.'; }
       } catch (e) {
         if (e?.name !== 'AbortError') stavEl.replaceChildren('Zkopíruj si odkaz: ', h('input', { class: 'kviz-odkaz', value: url, readonly: true, onfocus: (ev) => ev.target.select() }));

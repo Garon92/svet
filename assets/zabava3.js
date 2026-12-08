@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h } from './dom.js?v=a2b9225c';
-import { mluv, tlacitkoHlas } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h, sTvarem, vMilionech } from './dom.js?v=b3811dc4';
+import { mluv, tlacitkoHlas } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -219,7 +219,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=a2b9225c');
+  const { velikonoce } = await import('./kultura.js?v=b3811dc4');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {
@@ -428,7 +428,7 @@ export function diplomRoku({ jmeno, ikona, staty, odznaky, celkemOdznaku }) {
   return tisk(`<!doctype html><html lang="cs"><head><meta charset="utf-8"><title>Cestovatel roku ${rok}</title><style>
 body{font-family:Georgia,serif;text-align:center;margin:18mm;border:8px double #c9a227;padding:14mm}h1{font-size:44px;margin:4mm 0;color:#8a6d00}
 p{font-size:20px}.velke{font-size:64px;margin:0}</style></head><body><p class="velke">${esc(ikona || '🌍')}🏆</p><h1>Cestovatel roku ${rok}</h1>
-<p>Tento diplom získává <strong>${esc(jmeno || 'cestovatel')}</strong></p><p>za ${esc(staty)} objevených států a ${esc(odznaky)} z ${esc(celkemOdznaku)} odznaků na Glóbu.</p>
+<p>Tento diplom získává <strong>${esc(jmeno || 'cestovatel')}</strong></p><p>za ${esc(sTvarem(Number(staty) || 0, 'objevený stát', 'objevené státy', 'objevených států'))} a ${esc(odznaky)} z ${esc(celkemOdznaku)} odznaků na Glóbusu.</p>
 <p style="font-size:14px;color:#666">${new Date().toLocaleDateString('cs-CZ')} · Glóbus – atlas světa česky</p></body></html>`);
 }
 
@@ -490,7 +490,7 @@ export function otevriCeskoVCislech({ obce, ukaz, vrstva }) {
   const mest = seznam.filter((o) => o[6] >= 2).length;
   const mestysu = seznam.filter((o) => o[6] === 1).length;
   const karty = [
-    ['👥', 'Obyvatel', `asi ${String(Math.round(lidi / 1e5) / 10).replace('.', ',')} milionu`,
+    ['👥', 'Obyvatel', `asi ${vMilionech(lidi / 1e6)}`,
       nejvetsi?.[0] === 'Praha' ? `Asi každý ${Math.round(lidi / nejvetsi[3])}. z nich bydlí v Praze.` : ''],
     ['📐', 'Rozloha', '78 871 km²', 'Od západu na východ asi 490 km, od severu na jih asi 280 km.'],
     ['🗺️', 'Kraje', `${(obce?.kraje || []).length} krajů`, 'Praha je hlavní město a zároveň samostatný kraj.', ['vrstva', 'kraje']],

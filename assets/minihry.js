@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=a2b9225c';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=b3811dc4';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -226,7 +226,7 @@ export async function vysNiz({ info, data }) {
 const SVETADIL = {
   evropa: 'v Evropě', asie: 'v Asii', afrika: 'v Africe', severni_amerika: 'v Severní Americe', jizni_amerika: 'v Jižní Americe', oceanie: 'v Austrálii a Oceánii',
 };
-const lidi = (n) => (n >= 1e6 ? `asi ${cislo.format(Math.round(n / 1e5) / 10)} milionu lidí` : `asi ${cislo.format(Math.round(n / 1e3) * 1000)} lidí`);
+const lidi = (n) => (n >= 1e6 ? `asi ${vMilionech(n / 1e6)} lidí` : `asi ${cislo.format(Math.round(n / 1e3) * 1000)} lidí`);
 function napovedyStatu(s, info) {
   const n = [`🌍 Ležím ${SVETADIL[s.kont] || 'na Zemi'} a žije tu ${lidi(s.obyvatel)}.`];
   if (s.vrchol?.nazev) n.push(`⛰️ Moje nejvyšší hora je ${s.vrchol.nazev}${s.vrchol.vyska ? ` (${cislo.format(s.vrchol.vyska)} m)` : ''}.`);
@@ -433,7 +433,7 @@ export function sibenice({ info }) {
     const odhaleno = [...slovo].map((p, i) => (/[\p{L}]/u.test(p) && !hadane.has(hledane[i]) ? '_' : p)).join(' ');
     const vyhra = !odhaleno.includes('_');
     const prohra = chyby >= MAX;
-    const balonky = h('p', { class: 'sibenice-balonky', 'aria-label': `Zbývá ${MAX - chyby} balónků` }, '🎈'.repeat(MAX - chyby) + '💥'.repeat(chyby));
+    const balonky = h('p', { class: 'sibenice-balonky', 'aria-label': `${MAX - chyby >= 2 && MAX - chyby <= 4 ? 'Zbývají' : 'Zbývá'} ${sTvarem(MAX - chyby, 'balónek', 'balónky', 'balónků')}` }, '🎈'.repeat(MAX - chyby) + '💥'.repeat(chyby));
     const klavesy = h('div', { class: 'sibenice-klavesy' }, ...'AÁBCČDĎEÉĚFGHIÍJKLMNŇOÓPQRŘSŠTŤUÚŮVWXYÝZŽ'.split('').filter((p) => p === bezDiakritiky(p) || false)
       .concat([]).map((p) => h('button', {
         type: 'button', class: 'stitek', disabled: hadane.has(p) || vyhra || prohra, onclick: () => {
@@ -672,8 +672,11 @@ export function seradStaty({ info }) {
 // ------------------------------------------------------------------ Kolik lidí tam žije? (D032)
 // Odhad počtu obyvatel posuvníkem (logaritmicky od 10 tisíc po 1,5 miliardy) – pro srovnání je vidět Česko.
 // Body podle přesnosti: do ±25 % tři hvězdy, do ×1,6 dvě, do ×2,5 jedna.
-const popisLidi = (n) => (n >= 1e9 ? `${cislo.format(Math.round(n / 1e8) / 10)} miliardy`
-  : n >= 1e6 ? `${cislo.format(n >= 1e8 ? Math.round(n / 1e6) : Math.round(n / 1e5) / 10)} milionu` : `${cislo.format(Math.round(n / 1000))} tisíc`);
+const popisLidi = (n) => {
+  const mld = Math.round(n / 1e8) / 10;
+  if (n >= 1e9) return `${cislo.format(mld)} ${!Number.isInteger(mld) ? 'miliardy' : mld === 1 ? 'miliarda' : mld <= 4 ? 'miliardy' : 'miliard'}`;
+  return n >= 1e6 ? vMilionech(n >= 1e8 ? Math.round(n / 1e6) : n / 1e6) : `${cislo.format(Math.round(n / 1000))} tisíc`;
+};
 export function odhadniObyvatele({ info }) {
   ++generace;
   const pool = staty(info, 1e5);

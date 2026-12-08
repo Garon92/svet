@@ -408,6 +408,14 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const tel = await stavUvitani();
         await p.setViewportSize({ width: 1280, height: 800 });
         await p.waitForTimeout(300);
+        // Esc hned po napsání, kdy se rejstřík teprve načítá: seznam se po načtení sám znovu neotevře (dávka 564).
+        const nacitalo = await p.evaluate(() => !window.globus.hledani?.hotovo);
+        await p.fill('#hledat', 'pra');
+        await p.keyboard.press('Escape');
+        await p.waitForFunction(() => !!window.globus.hledani?.hotovo, null, { timeout: 30_000 }).catch(() => {});
+        await p.waitForTimeout(400);
+        const poEscPriNacitani = await p.evaluate(() => document.getElementById('vysledky').hidden);
+        ocekavej(poEscPriNacitani, `Esc při načítání rejstříku: výsledky se znovu neotevřou (načítalo: ${nacitalo})`);
         // Rozepsané hledání: nabídka se schová, aby nepřekryla výsledky. Esc v hledání zavře výsledky (ne nabídku) –
         // nabídka se vrátí a čeká dál.
         await p.fill('#hledat', 'pra');
@@ -6603,7 +6611,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         // Bez českého hlasu Nastavení poradí, kde ho přidat.
         await page.evaluate(() => { if (!document.getElementById('napoveda').open) window.globus.akce.napoveda(); });
         await page.waitForSelector('dialog#napoveda[open] .napoveda-prepinac', { timeout: 30_000 });
-        ocekavej(await page.evaluate(() => /český hlas Glóbu/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'Nastavení odlišuje vestavěný hlas Glóbu od systémového čtení');
+        ocekavej(await page.evaluate(() => /český hlas Glóbusu/.test(document.querySelector('#napoveda .hlas-navod')?.textContent || '')), 'Nastavení odlišuje vestavěný hlas Glóbusu od systémového čtení');
         await page.evaluate(() => document.getElementById('napoveda').close());
       }
       const bezRece = await browser.newPage();
@@ -7055,7 +7063,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await page.evaluate(() => localStorage.removeItem('globus-pozorovani'));
       ocekavej(/úplněk nad lesem/.test(poz.li) && poz.ulozeno === 1, `deník pozorování (${JSON.stringify(poz)})`);
 
-      await objevuj('Kdyby Slunce byl míč');
+      await objevuj('Kdyby Slunce bylo míč');
       await cekejNa(page, 'měřítko vesmíru: 8 planet', () => document.querySelectorAll('#meritko-vesmiru tbody tr').length === 8);
 
       await objevuj('Seřaď planety');
@@ -11262,7 +11270,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         window.globus.denniCil();
         return r;
       });
-      ocekavej(graf.sloupcu === 7 && /4 otázek, 75 % správně/.test(graf.text), `graf týdne v kvízu (${JSON.stringify(graf)})`);
+      ocekavej(graf.sloupcu === 7 && /4 otázky, 75 % správně/.test(graf.text), `graf týdne v kvízu (${JSON.stringify(graf)})`);
       // Pracovní list k výpravě: všechny zastávky první výpravy v HTML k tisku.
       const listVypravy = await page.evaluate(async () => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];

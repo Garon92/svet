@@ -1,9 +1,9 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { posunNaMape } from './vyrez-mapy.js?v=a2b9225c';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=a2b9225c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a2b9225c';
-import { TREK, registrujTrek } from './dlazdice.js?v=a2b9225c';
+import { posunNaMape } from './vyrez-mapy.js?v=b3811dc4';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=b3811dc4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b3811dc4';
+import { TREK, registrujTrek } from './dlazdice.js?v=b3811dc4';
 
 // Slunce dnes (I061): nejnovější snímky sondy SDO (NASA, volné dílo) – obnovují se zhruba každou čtvrthodinu.
 // Načtou se až po rozbalení (šetří data); bez internetu jen věta.
@@ -260,7 +260,7 @@ export class Planety {
       uvod,
       this.planeta === 'slunce' ? slunceDnes() : null,
       h('details', { class: 'planeta-detail' }, h('summary', {}, '📏 Jak velká je Sluneční soustava?'),
-        h('p', { class: 'dejiny-text' }, 'Kdyby Slunce byl míč velký 30 cm, Země by byla zrnko pepře (3 mm) 32 metrů daleko. Jupiter by byl kulička velká 3 cm '
+        h('p', { class: 'dejiny-text' }, 'Kdyby Slunce bylo míč velký 30 cm, Země by byla zrnko pepře (3 mm) 32 metrů daleko. Jupiter by byl kulička velká 3 cm '
           + 'asi 170 metrů od míče a Neptun hrášek (1 cm) skoro kilometr daleko. Světlo ze Slunce letí k Zemi asi 8 minut, k Neptunu přes 4 hodiny.')),
       p ? h('details', { class: 'planeta-detail' }, h('summary', {}, `📋 Fakta – ${p.nazev}`),
         h('dl', { class: 'fakta planeta-fakta' }, ...p.fakta.map(([a, b]) => h('div', {}, h('dt', {}, a), h('dd', {}, b))))) : null,

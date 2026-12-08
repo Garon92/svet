@@ -1,12 +1,16 @@
 // Vesmírné hraní a nástroje (druhá stovka): kolik bys vážil a kolik by ti bylo let na jiných planetách,
 // jak daleko jsou sondy Voyager právě teď, kdo je teď ve vesmíru, deník pozorování oblohy, měřítko vesmíru
-// (kdyby Slunce byl míč), seřaď planety, proč je příliv a odliv, sluneční hodiny a vesmírné rekordy.
-import { h } from './dom.js?v=a2b9225c';
-import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+// (kdyby Slunce bylo míč), seřaď planety, proč je příliv a odliv, sluneční hodiny a vesmírné rekordy.
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 const cele = new Intl.NumberFormat('cs-CZ');
+// „Právě teď je ve vesmíru 1 člověk“, „… jsou … 3 lidé“, „… je … 12 lidí“.
+const veVesmiru = (n) => (n === 1 ? 'Právě teď je ve vesmíru 1 člověk' : n >= 2 && n <= 4 ? `Právě teď jsou ve vesmíru ${n} lidé` : `Právě teď je ve vesmíru ${n} lidí`);
+// Věk v letech: „1 rok“, „3 roky“, „12 let“, s desetinnou čárkou „8,5 roku“.
+const roku = (v) => { const x = Math.round(v * 10) / 10; return Number.isInteger(x) ? sTvarem(x, 'rok', 'roky', 'let') : `${cislo.format(x)} roku`; };
 
 function dialog(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -44,7 +48,7 @@ export function otevriJaVeVesmiru() {
       h('tbody', {}, ...TELESA_JA.map(([n, ik, g, obeh]) => {
         const vek = obeh ? vekNa(nar, obeh) : null;
         return h('tr', {}, h('th', {}, `${ik} ${n}`), h('td', {}, `${cislo.format(vahaNa(kg, g))} kg`),
-          h('td', {}, vek == null ? '–' : vek >= 1 ? `${cislo.format(vek)} let` : `${cele.format(Math.round(vek * obeh))} dní (${cislo.format(vek)} roku)`));
+          h('td', {}, vek == null ? '–' : vek >= 1 ? roku(vek) : `${cele.format(Math.round(vek * obeh))} dní (${cislo.format(vek)} roku)`));
       })));
   };
   vaha.addEventListener('input', vykresli);
@@ -101,9 +105,9 @@ export async function otevriAstronauty() {
   if (!navigator.onLine) return;
   try {
     const a = await astronautiTed();
-    seznam.replaceChildren(h('li', { class: 'astronauti-pocet' }, `Právě teď je ve vesmíru ${a.length} ${a.length === 1 ? 'člověk' : a.length < 5 ? 'lidé' : 'lidí'}:`),
+    seznam.replaceChildren(h('li', { class: 'astronauti-pocet' }, `${veVesmiru(a.length)}:`),
       ...a.map((x) => h('li', {}, h('strong', {}, x.jmeno), h('small', {}, ` – ${[x.narodnost, x.agentura].filter(Boolean).join(', ')}`))));
-    ctiSam(`Právě teď je ve vesmíru ${a.length} lidí.`, { zpozdeni: 300 });
+    ctiSam(`${veVesmiru(a.length)}.`, { zpozdeni: 300 });
   } catch {
     seznam.replaceChildren(h('li', {}, '😕 Teď se to nepodařilo zjistit – zkus to později.'));
   }
@@ -147,7 +151,7 @@ const PLANETY_M = [['Merkur', '🪨', 4879, 57.9e6], ['Venuše', '🌕', 12104, 
 const velikost = (m) => (m >= 0.01 ? `${cislo.format(m * 100)} cm` : `${cislo.format(m * 1000)} mm`);
 const vzdal = (m) => (m >= 1000 ? `${cislo.format(m / 1000)} km` : `${cele.format(Math.round(m))} m`);
 export function otevriMeritko() {
-  dialog('meritko-vesmiru', '⚽ Kdyby Slunce byl míč', 'Slunce zmenšíme na fotbalový míč (22 cm). Jak velké a jak daleko by byly planety?',
+  dialog('meritko-vesmiru', '⚽ Kdyby Slunce bylo míč', 'Slunce zmenšíme na fotbalový míč (22 cm). Jak velké a jak daleko by byly planety?',
     h('table', { class: 'ja-vesmir' }, h('thead', {}, h('tr', {}, h('th', {}, 'Planeta'), h('th', {}, 'Velká jako'), h('th', {}, 'Od míče'))),
       h('tbody', {}, ...PLANETY_M.map(([n, ik, prumer, vzd]) => h('tr', {}, h('th', {}, `${ik} ${n}`), h('td', {}, velikost(prumer * MERITKO)), h('td', {}, vzdal(vzd * MERITKO)))))),
     h('p', {}, `🌍 Země by byla zrnko pepře 24 metrů od míče a Neptun 700 metrů daleko. A nejbližší hvězda Proxima? Další míč ${cele.format(Math.round((4.0e13 * MERITKO) / 1000))} km daleko – to je jako z Prahy do Japonska!`),
@@ -302,7 +306,7 @@ export const REKORDY_VESMIRU = [
   ['🏃', 'Nejrychlejší planeta', 'Merkur oběhne Slunce za 88 dní rychlostí 47 km za sekundu.'],
   ['🔥', 'Nejteplejší planeta', 'Venuše – 464 °C, víc než v troubě na pizzu. Hustá oblaka drží teplo jako peřina.'],
   ['🥶', 'Nejstudenější planeta', 'Uran – až −224 °C.'],
-  ['🌋', 'Nejvyšší hora soustavy', 'Olympus Mons na Marsu – sopka vysoká asi 22 km, skoro třikrát víc než Everest.'],
+  ['🌋', 'Nejvyšší hora soustavy', 'Olympus Mons na Marsu – sopka vysoká asi 22 km, dvaapůlkrát víc než Everest.'],
   ['🌙', 'Nejvíc měsíců', 'Saturn – skoro 300 známých měsíců (v roce 2026 jich bylo 293), víc než všechny ostatní planety dohromady.'],
   ['🐢', 'Nejdelší den', 'Na Venuši trvá jedno otočení 243 pozemských dní – den je tam delší než rok!'],
   ['💨', 'Nejsilnější vítr', 'Na Neptunu fouká až 2 100 km/h.'],

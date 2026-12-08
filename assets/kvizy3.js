@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h } from './dom.js?v=a2b9225c';
-import { POZDRAVY } from './pozdravy.js?v=a2b9225c';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=a2b9225c';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=a2b9225c';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=a2b9225c';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=a2b9225c';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=a2b9225c';
-import { vek } from './vek.js?v=a2b9225c';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { POZDRAVY } from './pozdravy.js?v=b3811dc4';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=b3811dc4';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=b3811dc4';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=b3811dc4';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=b3811dc4';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=b3811dc4';
+import { vek } from './vek.js?v=b3811dc4';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
-} from './kvizy-vrstvy.js?v=a2b9225c';
+} from './kvizy-vrstvy.js?v=b3811dc4';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -164,7 +164,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=a2b9225c').then((m) => {
+        import('./skola.js?v=b3811dc4').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -667,7 +667,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=a2b9225c').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=b3811dc4').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),
@@ -768,7 +768,7 @@ export function rodinnaTabulka({ profily, aktivni, ctiBalik }) {
   obrazovka('🏆 Rodinná tabulka',
     h('p', { class: 'poznamka' }, 'Kdo z rodiny má nejvíc odznaků a objevených států (podle profilů na tomhle zařízení).'),
     h('ol', { class: 'rodinna-tabulka' }, ...radky.map((r, i) => h('li', {}, h('span', { class: 'rodina-poradi' }, ['🥇', '🥈', '🥉'][i] || `${i + 1}.`),
-      h('strong', {}, `${r.p.ikona || '🙂'} ${r.p.jmeno || 'Profil'}`), h('span', {}, ` · ${r.odznaky} odznaků · ${r.staty} států`)))));
+      h('strong', {}, `${r.p.ikona || '🙂'} ${r.p.jmeno || 'Profil'}`), h('span', {}, ` · ${sTvarem(r.odznaky, 'odznak', 'odznaky', 'odznaků')} · ${sTvarem(r.staty, 'stát', 'státy', 'států')}`)))));
   return radky;
 }
 
@@ -1271,7 +1271,7 @@ const TRADICE = [
   ['😈 Kdo chodí po domech 5. prosince večer?', 'Mikuláš, čert a anděl', ['Tři králové', 'Ježíšek', 'svatý Martin'], 'Hodné děti dostanou od Mikuláše sladkosti, zlobivé uhlí nebo brambory – a čert straší.'],
   ['🐴 Kdo podle pořekadla přijíždí 11. listopadu?', 'svatý Martin na bílém koni', ['Mikuláš na saních', 'Ježíšek na oslíkovi', 'Tři králové na velbloudech'], '„Martin přijíždí na bílém koni“ – když na svatého Martina sněží, přišla zima.'],
   ['👑 Kdy chodí koledníci jako Tři králové?', 'kolem 6. ledna', ['na Štědrý den', 'na Silvestra', 'na Velikonoce'], 'Tři králové – Kašpar, Melichar a Baltazar – píšou křídou nad dveře K+M+B a rok.'],
-  ['🍎 Co se na Štědrý večer dělá s jablkem?', 'rozkrojí se napříč – hvězdička znamená štěstí', ['peče se do cukroví', 'hází se přes rameno', 'zavěsí se do okna'], 'Když je uvnitř jadřinec ve tvaru hvězdičky, čeká rodinu podle zvyku zdraví a štěstí.'],
+  ['🍎 Co se na Štědrý večer dělá s jablkem?', 'rozkrojí se napříč – hvězdička znamená štěstí', ['peče se do cukroví', 'hází se přes rameno', 'zavěsí se do okna'], 'Když je uvnitř jádřinec ve tvaru hvězdičky, čeká rodinu podle zvyku zdraví a štěstí.'],
   ['🎭 Čím je známý masopust?', 'průvodem masek před postem', ['pouštěním lucerniček po vodě', 'stavěním sněhuláků', 'sbíráním hub'], 'Masopust se slaví před Velikonočním postem – lidé se převlékají do masek, tancují a hodují.'],
   ['🐟 Které jídlo v Česku patří ke Štědrému večeru?', 'kapr a bramborový salát', ['pizza a hranolky', 'pečená husa s dýní', 'sushi'], 'Kapr s bramborovým salátem je tradiční štědrovečerní večeře. Kapři se chovají třeba v rybnících u Třeboně.'],
   ['🕯️ Kolik svíček je na adventním věnci?', 'čtyři – jedna na každou adventní neděli', ['tři', 'sedm', 'dvanáct'], 'Každou adventní neděli se zapálí další svíčka – když hoří všechny čtyři, jsou brzy Vánoce.'],
@@ -1455,7 +1455,7 @@ export function otazkyProc(n = 10) {
 const POUSTE = [
   ['Sahara', '🏜️', 'afrika', null, 'Sahara je největší horká poušť na světě – je skoro tak velká jako celá Evropa.'],
   ['Gobi', '🏜️', 'asie', null, 'Gobi leží v Mongolsku a Číně. V zimě tu mrzne a našly se tu kosti i vejce dinosaurů.'],
-  ['Atacama', '🏜️', 'jizni_amerika', 'CHL', 'Atacama v Chile je nejsušší poušť na světě – na některých místech nepršelo mnoho let.'],
+  ['Atacama', '🏜️', 'jizni_amerika', 'CHL', 'Atacama v Chile je nejsušší poušť mimo Antarktidu – na některých místech nepršelo mnoho let.'],
   ['Namib', '🏜️', 'afrika', 'NAM', 'Namib je nejstarší poušť světa a má obrovské rudé duny. Podle ní se jmenuje Namibie.'],
   ['Kalahari', '🏜️', 'afrika', null, 'Kalahari pokrývá velkou část Botswany a kus Namibie a Jihoafrické republiky. Žijí tu surikaty i lvi.'],
   ['Velká Viktoriina poušť', '🏜️', 'oceanie', 'AUS', 'Velká Viktoriina poušť je největší poušť Austrálie.'],
@@ -1624,7 +1624,7 @@ const SPORT_OTAZKY = [
   ['⛷️ Která země má ze zimních olympiád nejvíc medailí?', 'NOR', 'Norsko – nejvíc medailí získalo v běhu na lyžích a v biatlonu.'],
   ['⛸️ Kde se v zimě bruslí po zamrzlých kanálech a rychlobruslaři patří k nejlepším na světě?', 'NLD', 'V Nizozemsku bruslí děti odmalička – rychlobruslení je tam oblíbené jako u nás hokej.', ['CAN']],
   ['🥊 Odkud pochází bojový sport muay thai?', 'THA', 'Muay thai je thajský box – bojuje se v něm pěstmi, lokty, koleny i nohama.'],
-  ['🤸 Odkud je gymnastka Nadia Comăneci, která jako první dostala plnou desítku?', 'ROU', 'Nadia Comăneci z Rumunska dostala desítku na olympiádě v Montrealu v roce 1976 – bylo jí 14 let.'],
+  ['🤸 Odkud je gymnastka Nadia Comăneci, která jako první na olympiádě dostala plnou desítku?', 'ROU', 'Nadia Comăneci z Rumunska dostala desítku na olympiádě v Montrealu v roce 1976 – bylo jí 14 let.'],
   ['🏑 Ve které zemi se hraje prastará hra hurling s hokejkou a míčkem?', 'IRL', 'Hurling je irská hra, prý stará přes 3 000 let.'],
   ['🏹 Kde se koná slavnost Naadam se zápasem, dostihy a lukostřelbou?', 'MNG', 'Naadam se v Mongolsku slaví každé léto v červenci.'],
   ['🏀 Ve které zemi je slavná basketbalová liga NBA?', 'USA', 'NBA je nejslavnější basketbalová liga světa. Skoro všechny týmy jsou z USA, jeden z Kanady.', ['CAN']],
@@ -1809,7 +1809,7 @@ const UDALOSTI_DRIVE = [
   ['Amundsen jako první stanul na jižním pólu', 1911],
   ['Vypustili první družici Sputnik', 1957],
   ['Vznikl web – World Wide Web', 1991],
-  ['Astronauti Artemis II po 54 letech zase obletěli Měsíc', 2026],
+  ['Astronauti Artemis II po 53 letech zase obletěli Měsíc', 2026],
 ];
 const rokText = ([, rok, asi]) => `${asi ? 'asi ' : ''}${rok < 0 ? `${-rok} před naším letopočtem` : `v roce ${rok}`}`;
 export function otazkyDrive(n = 10) {
@@ -1998,13 +1998,13 @@ export function otazkyPolokoule(info, mesta, n = 10) {
 // Mapy povrchu z režimu Planety (assets/planety/male, 1024 × 512) zabalené do otáčející se kuličky.
 const POVRCHY = [
   ['merkur', 'Merkur', 'Šedý a plný kráterů skoro jako Měsíc – nejmenší planeta a nejblíž Slunci.'],
-  ['mars', 'Mars', 'Rezavě červený kvůli prachu plnému rzi. Je na něm největší sopka sluneční soustavy – Olympus Mons.'],
+  ['mars', 'Mars', 'Rezavě červený kvůli prachu plnému rzi. Je na něm největší sopka Sluneční soustavy – Olympus Mons.'],
   ['zeme', 'Země', 'Modrá od oceánů, se zelenou a hnědou pevninou a bílými ledovci. Jediná planeta, kde víme o životě.'],
   ['mesic', 'Měsíc', 'Šedý, s tmavými skvrnami – to jsou „moře“ ze ztuhlé lávy. Není to planeta, ale měsíc naší Země.'],
   ['jupiter', 'Jupiter', 'Největší planeta – pruhy mraků a Velká rudá skvrna, obří bouře větší než Země.'],
   ['saturn', 'Saturn', 'Žlutohnědé pruhy mraků. Kolem Saturnu jsou nádherné prstence z ledu a kamení.'],
   ['uran', 'Uran', 'Světle modrozelený a skoro bez skvrn – ledový obr, který obíhá Slunce vleže na boku.'],
-  ['neptun', 'Neptun', 'Sytě modrý – nejvzdálenější planeta, kde foukají nejrychlejší větry ve sluneční soustavě.'],
+  ['neptun', 'Neptun', 'Sytě modrý – nejvzdálenější planeta, kde foukají nejrychlejší větry ve Sluneční soustavě.'],
   ['slunce', 'Slunce', 'Žhavá koule plynu – naše hvězda, ne planeta. Všechny planety obíhají kolem ní.'],
 ];
 export function otazkyPovrchPlanet(n = 8) {
@@ -2203,7 +2203,7 @@ export function hrajTabuli(klic, otazky, sekund, api = {}) {
     const znovu = h('button', { type: 'button', class: 'tlacitko-start tabule-znovu', onclick: () => api.znovu?.() }, '↺ Nové otázky');
     if (pocetTymu) kresliSkore();
     obrazovka(nazev, h('p', { class: 'kvizy3-vysledek' }, '🎉'), pocetTymu ? h('p', { class: 'tabule-vitez' }, vitezove()) : null, pocetTymu ? skore : null,
-      h('p', {}, `To bylo ${otazky.length} otázek. Jak to šlo třídě?`),
+      h('p', {}, `${otazky.length === 1 ? 'To byla' : otazky.length >= 2 && otazky.length <= 4 ? 'To byly' : 'To bylo'} ${sTvarem(otazky.length, 'otázka', 'otázky', 'otázek')}. Jak to šlo třídě?`),
       h('div', { class: 'kviz-tlacitka' }, znovu, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => api.vyber?.() }, '📚 Jiné téma')));
     znovu.focus({ preventScroll: true });
   };

@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=a2b9225c';
-import { titulek } from './titulky.js?v=a2b9225c';
-import { SADY2, textKvete } from './sady2.js?v=a2b9225c';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=a2b9225c';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=a2b9225c';
+import { h, ostrejsiNahled } from './dom.js?v=b3811dc4';
+import { titulek } from './titulky.js?v=b3811dc4';
+import { SADY2, textKvete } from './sady2.js?v=b3811dc4';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=b3811dc4';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=b3811dc4';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -113,7 +113,7 @@ export const SADY = {
       ['Korály', [146.5, -17.5], '🪸', 'Korálové útesy jsou domovem čtvrtiny mořských živočichů. V příliš teplé vodě korály blednou a odumírají.', 'Velký bariérový útes', 'ohrožené oteplováním'],
       ['Rys ostrovid', [13.5, 49], '🐈', 'Největší kočkovitá šelma Česka žije hlavně na Šumavě. Ohrožují ho pytláci a auta na silnicích.', 'Rys ostrovid', 'v Česku ohrožený'],
       ['Sysel obecný', [13.77, 50.4], '🐿️', 'Kdysi žil na každé louce, dnes v Česku jen na pár místech – třeba na letištích, kde se tráva pravidelně seká.', 'Sysel obecný', 'v Česku kriticky ohrožený'],
-      ['Perlorodka říční', [13.95, 48.95], '🦪', 'Mlž, který se dožívá přes sto let. Potřebuje úplně čistou vodu – v Česku žije už jen v pár šumavských potocích.', 'Perlorodka říční', 'v Česku kriticky ohrožená'],
+      ['Perlorodka říční', [13.95, 48.95], '🦪', 'Mlž, který se dožívá přes sto let. Potřebuje úplně čistou vodu – v Česku žije už jen v pár potocích na jihu a západě Čech.', 'Perlorodka říční', 'v Česku kriticky ohrožená'],
     ],
     pomoc: 'Jak můžeš pomoct: netrhat a nelovit, šetřit vodou a energií, nevyhazovat plasty do přírody, nekupovat výrobky ze vzácných zvířat a podporovat zoo a ochránce, kteří zvířata chrání a vracejí do přírody.',
   },
@@ -129,10 +129,10 @@ export const SADY = {
       ['Alpský roh', [8.23, 46.8], '📯', 'Švýcarská dřevěná trouba dlouhá i přes 3 metry. Pastýři se s ní kdysi dorozumívali přes údolí.', 'Alpský roh', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2a/Alphorn-Fa.ogg/Alphorn-Fa.ogg.mp3', 'Alphorn-Fa.ogg']],
       ['Ukulele', [-157.86, 21.31], '🎸', 'Malá kytara se čtyřmi strunami z Havaje. Jméno prý znamená „skákající blecha“.', 'Ukulele', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c3/Ukulele_playing.ogg/Ukulele_playing.ogg.mp3', 'Ukulele playing.ogg']],
       ['Kastaněty', [-5.98, 37.39], '💃', 'Dvě dřevěné mušličky, které klapou v ruce tanečníků flamenca ve Španělsku.', 'Kastaněty', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3d/Casta%C3%B1uelas.ogg/Casta%C3%B1uelas.ogg.mp3', 'Castañuelas.ogg']],
-      ['Gamelan', [110.36, -7.8], '🔔', 'Indonéský orchestr gongů, zvonkohér a bubnů. Hraje se na něj při slavnostech a stínovém divadle.', 'Gamelan', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg.mp3', 'Gamelan angka 1 Kraton Ngayogyakarta.ogg']],
+      ['Gamelan', [110.36, -7.8], '🔔', 'Indonéský orchestr gongů, zvonkoher a bubnů. Hraje se na něj při slavnostech a stínovém divadle.', 'Gamelan', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/6/68/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg/Gamelan_angka_1_Kraton_Ngayogyakarta.ogg.mp3', 'Gamelan angka 1 Kraton Ngayogyakarta.ogg']],
       ['Charango', [-65.26, -19.04], '🪕', 'Malá kytara z And (Bolívie a Peru) s deseti strunami. Dřív se dělala z krunýře pásovce.', 'Charango', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e2/Charango_-_cuerdas_al_aire.ogg/Charango_-_cuerdas_al_aire.ogg.mp3', 'Charango - cuerdas al aire.ogg']],
       ['Buzuki', [23.73, 37.98], '🪕', 'Řecký strunný nástroj s kulatým bříškem a dlouhým krkem – zní vesele a jasně.', 'Buzuki', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e5/The_Mountain_Road_-_Medium_-_Bouzouki.ogg/The_Mountain_Road_-_Medium_-_Bouzouki.ogg.mp3', 'The Mountain Road - Medium - Bouzouki.ogg']],
-      ['Duduk', [44.51, 40.18], '🎷', 'Arménská flétna z meruňkového dřeva. Má smutný, sametový zvuk.', 'Duduk', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Sound_of_Armenian_Duduk.ogg/Sound_of_Armenian_Duduk.ogg.mp3', 'Sound of Armenian Duduk.ogg']],
+      ['Duduk', [44.51, 40.18], '🎷', 'Arménský dechový nástroj z meruňkového dřeva – hraje se na široký plátek jako u hoboje. Má smutný, sametový zvuk.', 'Duduk', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7c/Sound_of_Armenian_Duduk.ogg/Sound_of_Armenian_Duduk.ogg.mp3', 'Sound of Armenian Duduk.ogg']],
       ['Bandoneon', [-58.38, -34.6], '🪗', 'Hranatá tahací harmonika, bez které si Argentinci neumějí představit tango.', 'Bandoneon', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Bandone%C3%B3n.ogg/Bandone%C3%B3n.ogg.mp3', 'Bandoneón.ogg']],
       ['Berimbau', [-38.5, -12.97], '🏹', 'Brazilský luk se strunou a tykví. Jeho rytmus řídí capoeiru – boj, který vypadá jako tanec.', 'Berimbau', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/f/fa/Toque-de-angola.ogg/Toque-de-angola.ogg.mp3', 'Toque-de-angola.ogg']],
       ['Akordeon', [16.37, 48.2], '🪗', 'Tahací harmoniku si dal patentovat Cyrill Demian ve Vídni v roce 1829. Hraje se na ni po celém světě.', 'Akordeon', ['https://upload.wikimedia.org/wikipedia/commons/transcoded/9/91/Accordion_registers.ogg/Accordion_registers.ogg.mp3', 'Accordion registers.ogg']],

@@ -1,8 +1,8 @@
 // Adventní kalendář na glóbu (E070): 24 okének – každý prosincový den jedno otevře vánoční zvyk jedné země
 // a tlačítkem glóbus přiletí. Okénko jde otevřít až v jeho den (po Vánocích do Tří králů všechna).
-import { h } from './dom.js?v=a2b9225c';
-import { tlacitkoCti } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { tlacitkoCti } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 // [den, id státu, místo, ikona, zvyk]
 export const ADVENT = [
@@ -15,7 +15,7 @@ export const ADVENT = [
   [7, 'ITA', 'Itálie', '🧹', 'Svatý František z Assisi postavil v roce 1223 v Grecciu první živý betlém. A 6. ledna nosí hodným dětem sladkosti čarodějnice Befana.'],
   [8, 'ESP', 'Španělsko', '🍇', 'Dárky přinášejí Tři králové v noci na 6. ledna. A na Silvestra o půlnoci se k dvanácti úderům hodin sní dvanáct kuliček hroznového vína.'],
   [9, 'FRA', 'Francie', '🪵', 'Ke Štědrému večeru patří bûche de Noël – dort ve tvaru polena. Dárky nosí Père Noël.'],
-  [10, 'GBR', 'Spojené království', '🎉', 'Na sváteční tabuli nechybějí crackers – papírové válečky, které při roztržení bouchnou a vypadne z nich papírová koruna a vtip.'],
+  [10, 'GBR', 'Spojené království', '🎉', 'Na sváteční tabuli nechybějí crackery – papírové válečky, které při roztržení bouchnou a vypadne z nich papírová koruna a vtip.'],
   [11, 'SWE', 'Švédsko', '👑', 'Na svátek svaté Lucie 13. prosince chodí dívky v bílých šatech s věncem svíček na hlavě a zpívají.'],
   [12, 'FIN', 'Finsko', '🧖', 'Joulupukki, finský Santa, bydlí v Laponsku. Na Štědrý den chodí Finové do sauny.'],
   [13, 'NOR', 'Norsko', '🧹', 'Na Štědrý večer se schovávají košťata, aby si na nich čarodějnice a zlí duchové nemohli zalétat.'],

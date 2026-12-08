@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=a2b9225c';
-import { ctiSam } from './hlas.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { ctiSam } from './hlas.js?v=b3811dc4';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
@@ -38,7 +38,7 @@ export const ZAJIMAVOSTI = {
   oceanie: ['🦘 V Austrálii žije víc klokanů než lidí.', '🐨 Koala spí až 20 hodin denně.', '🐠 Velký bariérový útes je největší stavba vytvořená živými tvory.',
     '🇳🇿 Na Novém Zélandu je víc ovcí než lidí – asi pět na každého obyvatele.', '🏝️ Tichý oceán je větší než všechna pevnina dohromady.'],
   zeme: ['🌍 Země se otáčí rychlostí asi 1 670 km/h (na rovníku) – a my to necítíme.', '💧 Voda pokrývá 71 % povrchu Země.', '🌋 Na Zemi je asi 1 350 činných sopek.',
-    '⚡ Na Zemi udeří blesk asi 100krát za sekundu.', '🧊 Antarktida je největší poušť světa – je to ledová poušť.'],
+    '⚡ Na Zemi se každou sekundu asi 45krát zablýskne.', '🧊 Antarktida je největší poušť světa – je to ledová poušť.'],
   // Dávka 532 (K188, K199): zvířata a rostliny z vrstev, gejzíry, majáky, orloje a solná jezera.
   zvirata: ['🐧 Tučňák císařský se potápí do hloubky přes 500 metrů a pod vodou vydrží přes 20 minut.',
     '🦒 Žirafa má v krku stejně obratlů jako člověk – jen sedm. Každý je ale dlouhý až 25 centimetrů.',
@@ -67,7 +67,7 @@ export const ZAJIMAVOSTI = {
     '🌵 Obří kaktus saguaro roste tak pomalu, že mu první větve vyrostou až po mnoha desítkách let.',
     '🌷 Koniklec kvete brzy na jaře a jeho květy i listy jsou chlupaté – chloupky ho chrání před mrazem.',
     '🪴 Rosnatka z rašelinišť je masožravá rostlina – lepkavými kapkami chytá hmyz.',
-    '🌸 Kandík psí zub roste v Česku jen na pár místech. Jméno má podle cibulky, která vypadá jako psí zub.',
+    '🌸 Kandík psí zub roste v Česku volně jen na jediném místě – na Medníku. Jméno má podle cibulky, která vypadá jako psí zub.',
     '🍃 Z listů lotosu steče voda i se špínou – podle nich vědci vymysleli samočisticí nátěry.',
     '🎋 Některé bambusy vyrostou skoro o metr za jediný den.',
     '🌿 Welwitschie z pouště Namib má celý život jen dva listy – a žije i přes 1 000 let.',

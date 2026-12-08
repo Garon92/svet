@@ -2,12 +2,12 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { posunNaMape } from './vyrez-mapy.js?v=a2b9225c';
-import { h } from './dom.js?v=a2b9225c';
-import { mluv, sHlasem } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
-import { otazkyDuelu } from './duel.js?v=a2b9225c';
-import { Spojeni } from './spojeni.js?v=a2b9225c';
+import { posunNaMape } from './vyrez-mapy.js?v=b3811dc4';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { mluv, sHlasem } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
+import { otazkyDuelu } from './duel.js?v=b3811dc4';
+import { Spojeni } from './spojeni.js?v=b3811dc4';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -124,7 +124,7 @@ class DvaIpady {
     const qr = h('button', { type: 'button', class: 'dva-qr', 'aria-label': 'QR kód s odkazem na hru – klepni pro zvětšení', 'aria-pressed': 'false', onclick: () => {
       qr.setAttribute('aria-pressed', String(qr.classList.toggle('dva-qr-velky')));
     } });
-    import('./denik.js?v=a2b9225c').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    import('./denik.js?v=b3811dc4').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
     this.odkaz = odkaz;
     this.vykresli(h('p', {}, 'Na druhém zařízení otevři Hraj → Spolu → Souboj na dvou zařízeních → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),
@@ -380,7 +380,7 @@ class DvaIpady {
     const [a, b] = this.skore();
     const moje = this.ja === 0 ? a : b;
     const jeho = this.ja === 0 ? b : a;
-    const text = moje === jeho ? `Remíza ${moje} : ${jeho}!` : moje > jeho ? `Vyhrál jsi! Máš ${moje} států, soupeř ${jeho}.` : `Tentokrát vyhrál soupeř – ${jeho} : ${moje}.`;
+    const text = moje === jeho ? `Remíza ${moje} : ${jeho}!` : moje > jeho ? `Vyhrál jsi! Máš ${sTvarem(moje, 'stát', 'státy', 'států')}, soupeř ${jeho}.` : `Tentokrát vyhrál soupeř – ${jeho} : ${moje}.`;
     if (moje > jeho) oslava();
     mluv(text);
     this.vykresli(this.hlavicka(), h('h2', {}, moje > jeho ? '🏆 Vítězství!' : moje === jeho ? '🤝 Remíza' : '💪 Příště to vyjde'), h('p', {}, text),

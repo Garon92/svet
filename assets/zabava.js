@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=a2b9225c';
-import { mluv, tlacitkoHlas } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { mluv, tlacitkoHlas } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -25,7 +25,7 @@ export const HADANKY = [
   ['Mám javorový list na vlajce. Kdo jsem?', 'Kanada', 'CAN'], ['Jsem stát i světadíl zároveň a skáčou po mně klokani. Kdo jsem?', 'Austrálie', 'AUS'],
   ['Moje hlavní město má Eiffelovu věž. Kdo jsem?', 'Francie', 'FRA'], ['Mám na vlajce slunce a moje hlavní město je Tokio. Kdo jsem?', 'Japonsko', 'JPN'],
   ['Jsem nejmenší stát světa a bydlí ve mně papež. Kdo jsem?', 'Vatikán', 'VAT'], ['Mám tisíce jezer a vymyslela jsem saunu. Kdo jsem?', 'Finsko', 'FIN'],
-  ['Mám pyramidy a řeku Nil. Kdo jsem?', 'Egypt', 'EGY'], ['Jsem nejsušší místo na Zemi a ležím v Chile. Co jsem?', 'poušť Atacama', 'CHL'],
+  ['Mám pyramidy a řeku Nil. Kdo jsem?', 'Egypt', 'EGY'], ['Jsem nejsušší poušť mimo Antarktidu a ležím v Chile. Co jsem?', 'poušť Atacama', 'CHL'],
   ['Mám 365 ostrovů jako dní v roce? Ne, mám jich přes 17 000! Kdo jsem?', 'Indonésie', 'IDN'], ['Jsem nejhlubší jezero a zamrzám na zimu. Kdo jsem?', 'Bajkal', 'RUS'],
   ['Máme dvouocasého lva ve znaku a Sněžku. Kdo jsme?', 'Česko', 'CZE'], ['Moje vlajka má hvězdy a pruhy. Kdo jsem?', 'Spojené státy americké', 'USA'],
   ['Jsem ostrov ohně a ledu – mám sopky i ledovce. Kdo jsem?', 'Island', 'ISL'], ['Ve mně žijí pandy a mám Velkou zeď. Kdo jsem?', 'Čína', 'CHN'],

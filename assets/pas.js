@@ -1,7 +1,7 @@
 // Cestovatelský pas: razítka za objevené státy a kraje, odznaky za úspěchy. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=a2b9225c';
-import { sCtenimDialogu } from './dialog-cteni.js?v=a2b9225c';
-import { blokNalepek } from './nalepky.js?v=a2b9225c';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { sCtenimDialogu } from './dialog-cteni.js?v=b3811dc4';
+import { blokNalepek } from './nalepky.js?v=b3811dc4';
 
 const KLIC = 'globus-pas';
 const KONTINENTY = {
@@ -31,7 +31,7 @@ const ODZNAKY = [
   { id: 'kviz-10', ikona: '🥇', nazev: 'Kvízový šampion', popis: 'Získej 3 hvězdy v 10 kvízech.', splneno: (s) => s.kvizy3 >= 10, postup: (s) => [s.kvizy3, 10] },
   { id: 'vyprava', ikona: '🧭', nazev: 'Průzkumník', popis: 'Dokonči výpravu s průvodcem.', splneno: (s) => s.vypravy >= 1 },
   { id: 'vypravy', ikona: '🗺️', nazev: 'Velký průzkumník', popis: 'Dokonči všechny výpravy.', splneno: (s) => s.vypravyCelkem > 0 && s.vypravy >= s.vypravyCelkem, postup: (s) => [s.vypravy, s.vypravyCelkem] },
-  { id: 'foto', ikona: '📷', nazev: 'Bystré oko', popis: 'Ve fotokvízu se 10× trefi.', splneno: (s) => s.foto >= 10, postup: (s) => [s.foto, 10] },
+  { id: 'foto', ikona: '📷', nazev: 'Bystré oko', popis: 'Ve fotokvízu se 10× tref.', splneno: (s) => s.foto >= 10, postup: (s) => [s.foto, 10] },
   { id: 'rekordy', ikona: '🏅', nazev: 'Lovec rekordů', popis: 'Najdi v kvízu 10 rekordů Země.', splneno: (s) => s.rekordy >= 10, postup: (s) => [s.rekordy, 10] },
   { id: 'serie-3', ikona: '🔥', nazev: 'Tři dny v řadě', popis: 'Odpověz na otázku dne tři dny po sobě.', splneno: (s) => s.serie >= 3, postup: (s) => [s.serie, 3] },
   { id: 'serie-7', ikona: '📅', nazev: 'Celý týden', popis: 'Odpověz na otázku dne sedm dní po sobě.', splneno: (s) => s.serie >= 7, postup: (s) => [s.serie, 7] },
@@ -387,7 +387,7 @@ h2 small{font-weight:400;color:#777;font-size:13px}.razitka{display:grid;grid-te
 .razitko:nth-child(even){transform:rotate(5deg)}.razitko img{width:60%;border:1px solid #ccc}.razitko span{font-size:9px;font-weight:700;color:#c0392b;text-transform:uppercase}
 .odznaky{columns:2;font-size:12px}.souhrn{font-size:13px}</style></head><body>
 <div class="obalka"><div style="font-size:64px">🛂</div><h1>Cestovatelský pas</h1><p>Glóbus – atlas světa česky</p>
-<p>${s.staty} ${s.staty === 1 ? 'stát' : s.staty >= 2 && s.staty <= 4 ? 'státy' : 'států'} · ${s.vypravy} výprav · ${odznaky.length} odznaků</p><p style="margin-top:12mm">Majitel/ka pasu: ____________________</p></div>
+<p>${sTvarem(s.staty, 'stát', 'státy', 'států')} · ${sTvarem(s.vypravy, 'výprava', 'výpravy', 'výprav')} · ${sTvarem(odznaky.length, 'odznak', 'odznaky', 'odznaků')}</p><p style="margin-top:12mm">Majitel/ka pasu: ____________________</p></div>
 ${stranky || '<p>Zatím žádná razítka – otevři kartu nějakého státu na glóbu.</p>'}
 ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odznaky">${odznaky.map((o) => `<li>${esc(o.ikona || '🏅')} ${esc(o.nazev)}</li>`).join('')}</ul></section>` : ''}
 <p class="souhrn">Vytištěno ${new Date().toLocaleDateString('cs-CZ')} · ${s.staty} z ${s.celkem} států světa</p></body></html>`;
@@ -498,7 +498,7 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
         kniha,
         h('p', { class: 'pas-prenos' },
           onPrenos ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onPrenos }, '📲 Přenést pas a deník na jiné zařízení') : null,
-          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=a2b9225c').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
+          h('button', { type: 'button', class: 'tlacitko-sekundarni pas-tisk', onclick: () => import('./tisk-kraje.js?v=b3811dc4').then((m) => m.tiskniHtml(this.htmlTisku())) }, '🖨️ Vytisknout pas'),
           onRodice ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: onRodice }, '👪 Pro rodiče') : null),
         h('p', { class: 'pas-pata' },
           h('button', {
@@ -519,6 +519,6 @@ ${odznaky.length ? `<section class="strana"><h2>🏅 Odznaky</h2><ul class="odzn
               try { localStorage.removeItem(ZALOHA); } catch { /* soukromé okno */ }
               this.vykresli(el, moznosti);
             },
-          }, `↶ Vrátit smazaný pas (${Object.keys(zaloha.pas?.staty || {}).length} razítek)`) : null)));
+          }, `↶ Vrátit smazaný pas (${sTvarem(Object.keys(zaloha.pas?.staty || {}).length, 'razítko', 'razítka', 'razítek')})`) : null)));
   }
 }

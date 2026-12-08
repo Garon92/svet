@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h } from './dom.js?v=a2b9225c';
-import { mluv } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=a2b9225c';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=a2b9225c';
-import { zmensiFotku } from './denik.js?v=a2b9225c';
+import { h, sTvarem } from './dom.js?v=b3811dc4';
+import { mluv } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b3811dc4';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=b3811dc4';
+import { zmensiFotku } from './denik.js?v=b3811dc4';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -139,7 +139,7 @@ export function sekceZaloha() {
           try {
             const n = obnovZalohu(text);
             const s = await obnovSouboryZalohy(text);
-            stav.textContent = `✓ Obnoveno ${n} položek${s ? ` a ${s} fotek a nahrávek` : ''} – glóbus se teď znovu načte.`;
+            stav.textContent = `✓ Obnoveno: ${sTvarem(n, 'položka', 'položky', 'položek')}${s ? `, fotky a nahrávky: ${s}` : ''} – glóbus se teď znovu načte.`;
             setTimeout(() => location.reload(), 1200);
           } catch (e) {
             stav.textContent = `😕 ${e.message || 'Soubor nejde načíst.'}`;
@@ -251,14 +251,14 @@ export function sekceOdmena(pocetOdznaku) {
   }, x)));
   return h('section', { class: 'rodice-sekce' }, h('h3', {}, '🎁 Odměna za odznaky'),
     h('div', { class: 'rodice-radek' }, text, h('span', {}, 'za'), pocet, h('span', {}, 'odznaků')), ikony,
-    o.text ? h('p', { class: 'poznamka' }, `Teď má dítě ${pocetOdznaku} odznaků – ${pocetOdznaku >= o.pocet ? '🎉 odměna je splněná!' : `chybí ${o.pocet - pocetOdznaku}.`}`) : null);
+    o.text ? h('p', { class: 'poznamka' }, `Teď má dítě ${sTvarem(pocetOdznaku, 'odznak', 'odznaky', 'odznaků')} – ${pocetOdznaku >= o.pocet ? '🎉 odměna je splněná!' : `chybí ${o.pocet - pocetOdznaku}.`}`) : null);
 }
 /** Řádek do pasu: „🎁 Ještě 3 odznaky a bude: výlet do ZOO“. */
 export function radekOdmeny(pocetOdznaku) {
   const o = cti(KLIC_ODMENA, {});
   if (!o.text) return null;
   const ik = IKONY_ODMENY.includes(o.ikona) ? o.ikona : '🎁';
-  const radek = h('p', { class: 'odmena-radek' }, pocetOdznaku >= o.pocet ? `${ik} Hurá! Máš ${pocetOdznaku} odznaků – odměna: ${o.text}!` : `${ik} Ještě ${o.pocet - pocetOdznaku} ${o.pocet - pocetOdznaku === 1 ? 'odznak' : o.pocet - pocetOdznaku < 5 ? 'odznaky' : 'odznaků'} a bude: ${o.text}`);
+  const radek = h('p', { class: 'odmena-radek' }, pocetOdznaku >= o.pocet ? `${ik} Hurá! Máš ${sTvarem(pocetOdznaku, 'odznak', 'odznaky', 'odznaků')} – odměna: ${o.text}!` : `${ik} Ještě ${o.pocet - pocetOdznaku} ${o.pocet - pocetOdznaku === 1 ? 'odznak' : o.pocet - pocetOdznaku < 5 ? 'odznaky' : 'odznaků'} a bude: ${o.text}`);
   radek.append(h('progress', { class: 'odmena-pruh', max: o.pocet, value: Math.min(pocetOdznaku, o.pocet), 'aria-label': `Odznaky: ${Math.min(pocetOdznaku, o.pocet)} z ${o.pocet}` }));
   return radek;
 }
@@ -621,7 +621,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=a2b9225c')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=b3811dc4')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);

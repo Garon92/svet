@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -62,8 +62,8 @@ export const POTRAVA = {
   'Kobra královská': 'hlavně jiné hady', 'Medvěd hnědý': 'skoro všechno – bobule, kořínky, ryby i maso', 'Vlk obecný': 'maso – jeleny, srnce a divočáky',
   'Los evropský': 'listí, větvičky a vodní rostliny', 'Sob polární': 'lišejníky, kterým se říká sobí mech, a trávu', 'Rys ostrovid': 'maso – srnce a zajíce',
   'Bobr evropský': 'kůru a větvičky stromů', 'Čáp bílý': 'žáby, myši a velký hmyz', 'Delfín skákavý': 'ryby a chobotnice',
-  'Medvěd lední': 'tuleně – loví je na ledu', 'Tučňák císařský': 'ryby, krill a olihně', 'Mrož lední': 'mlže (škeble) ze dna moře',
-  Keporkak: 'krill a drobné rybky – cedí je kosticemi', 'Bizon americký': 'trávu', 'Orel bělohlavý': 'hlavně ryby',
+  'Medvěd lední': 'tuleně – loví je na ledu', 'Tučňák císařský': 'ryby, kril a olihně', 'Mrož lední': 'mlže (škeble) ze dna moře',
+  Keporkak: 'kril a drobné rybky – cedí je kosticemi', 'Bizon americký': 'trávu', 'Orel bělohlavý': 'hlavně ryby',
   'Mýval severní': 'skoro všechno – ovoce, ořechy, raky i odpadky', 'Aligátor severoamerický': 'ryby, želvy a ptáky',
   'Jaguár americký': 'maso – kapybary, pekari i kajmany', 'Lenochod tříprstý': 'listí stromů', 'Lama krotká': 'trávu',
   'Ara arakanga': 'semena, ořechy a ovoce – zobák rozlouskne i tvrdou skořápku', 'Anakonda velká': 'kapybary, ptáky a ryby – škrtí je',

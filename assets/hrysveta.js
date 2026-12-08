@@ -1,7 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
 // A jak se slaví narozeniny (E066), tance (G067), tradiční oblečení (G068) a bydlení (G025) – vše ve stejném okně s kartami.
-import { h } from './dom.js?v=a2b9225c';
-import { tlacitkoCti } from './hlas.js?v=a2b9225c';
+import { h } from './dom.js?v=b3811dc4';
+import { tlacitkoCti } from './hlas.js?v=b3811dc4';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [
@@ -113,7 +113,7 @@ export const OBLECENI_SVETA = [
 export const BYDLENI_SVETA = [
   ['CZE', 'Roubenka', '🏡', 'Dřevěná chalupa z kmenů položených na sebe. Spáry mezi trámy se vymazávaly hlínou a vápnem – proto má bílé pruhy.'],
   ['MNG', 'Jurta', '⛺', 'Kulatý stan z dřevěné kostry a plsti. Kočovní pastevci ho rozeberou a na novém místě postaví za pár hodin.'],
-  ['CAN', 'Iglú', '🧊', 'Inuité stavěli z ledových kvádrů iglú jako úkryt na lovu. Uvnitř bývá o desítky stupňů tepleji než venku.'],
+  ['CAN', 'Iglú', '🧊', 'Inuité stavěli ze sněhových kvádrů iglú jako úkryt na lovu. Uvnitř bývá o desítky stupňů tepleji než venku.'],
   ['ISL', 'Drnové domy', '🌱', 'Na Islandu se dřív stavěly domy se střechou z drnů. Tráva na střeše dobře držela teplo.'],
   ['THA', 'Domy na kůlech', '🛖', 'V jihovýchodní Asii stojí domy na vysokých kůlech – v období dešťů pod nimi teče voda a dovnitř se nedostanou zvířata.'],
   ['MLI', 'Hliněné domy', '🧱', 'V Mali se staví z nepálených cihel z bláta a slámy. Po každém období dešťů se domy musí znovu omítnout blátem.'],

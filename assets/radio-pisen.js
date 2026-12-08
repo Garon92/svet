@@ -8,10 +8,10 @@
 // když vypadá jako „Interpret – Název“, ne jako zprávy, pořad, reklama nebo název rádia. Odkazy do Spotify a YouTube
 // pak hledají podle textu. Rádio, které názvy písní neposílá, to po chvíli řekne.
 // Nikam se neposílá nic o dítěti: jen adresa vysílání a název písně.
-import { SLUZBA } from './sluzba.js?v=a2b9225c';
+import { SLUZBA } from './sluzba.js?v=b3811dc4';
 
 const INTERVAL = 20_000; // jak často se ptát na novou písničku
-// Šetření dotazů (služba Glóbu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,
+// Šetření dotazů (služba Glóbusu má denní limit): u písničky, které jsme viděli začátek a katalog zná její délku,
 // se další dotaz pošle až kousek před jejím koncem; rádio, které dlouho nic neposílá, a skrytá stránka se ptají řidčeji.
 const REZERVA = 30_000; // ptát se začne o tolik dřív, než by písnička měla skončit (v rádiu bývá kratší verze)
 const CEKANI_MAX = 5 * 60_000; // nejdéle tak dlouho se čeká na konec známé písničky

@@ -2,10 +2,10 @@
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 // Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=a2b9225c';
-import { h } from './dom.js?v=a2b9225c';
-import { mluv } from './hlas.js?v=a2b9225c';
-import { oslava, zvuk } from './efekty.js?v=a2b9225c';
+import { posunNaMape } from './vyrez-mapy.js?v=b3811dc4';
+import { h } from './dom.js?v=b3811dc4';
+import { mluv } from './hlas.js?v=b3811dc4';
+import { oslava, zvuk } from './efekty.js?v=b3811dc4';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -20,10 +20,10 @@ export const UKOLY = [
   ['nil', 'Najdi nejdelší řeku Afriky', '🐊', 'Afrika', { cara: [[31.2, 30], [31.3, 27.2], [32.9, 24.1], [32.5, 19.6], [32.5, 15.6], [31.6, 11.5], [31.6, 9.5], [32.4, 3.6], [32.9, 0.4]], dosah: 180 }, 'Nil teče přes 6 600 km do Středozemního moře. Bez jeho vody by ve starém Egyptě nemohly vyrůst pyramidy.', 1],
   ['australie', 'Najdi stát, který je zároveň světadílem', '🦘', 'Austrálie a Oceánie', { bod: [134, -25], dosah: 1500 }, 'Austrálie je jediný stát, který zabírá celý světadíl. Žijí tam klokani, koaly a ptakopysk.', 1],
   ['etna', 'Najdi nejvyšší činnou sopku Evropy', '🌋', 'Evropa', { bod: [14.993, 37.751], dosah: 150 }, 'Etna na Sicílii soptí skoro pořád. Je vysoká asi 3 300 metrů a pořád roste.', 0],
-  ['kilimandzaro', 'Najdi nejvyšší horu Afriky', '⛰️', 'Afrika', { bod: [37.355, -3.066], dosah: 250 }, 'Kilimandžáro (5 895 m) je vyhaslá sopka a na vrcholu má sníh, i když leží skoro na rovníku.', 0],
+  ['kilimandzaro', 'Najdi nejvyšší horu Afriky', '⛰️', 'Afrika', { bod: [37.355, -3.066], dosah: 250 }, 'Kilimandžáro (5 895 m) je spící sopka a na vrcholu má sníh, i když leží skoro na rovníku.', 0],
   ['bajkal', 'Najdi nejhlubší jezero světa', '💧', 'Asie', { bod: [108.1, 53.6], dosah: 350 }, 'Bajkal je hluboký 1 642 metrů. Je v něm pětina sladké vody všech jezer na světě.', 0],
   ['utes', 'Najdi největší korálový útes', '🐠', 'Austrálie a Oceánie', { bod: [146.5, -17.5], dosah: 800 }, 'Velký bariérový útes u Austrálie je dlouhý přes 2 000 km – je vidět i z vesmíru.', 0],
-  ['mrtve', 'Najdi nejníž položené místo na souši', '🧂', 'Asie', { bod: [35.5, 31.5], dosah: 120 }, 'Břeh Mrtvého moře je asi 430 m pod hladinou oceánu. Voda je tak slaná, že se v ní nedá potopit.', 0],
+  ['mrtve', 'Najdi nejníž položené místo na souši', '🧂', 'Asie', { bod: [35.5, 31.5], dosah: 120 }, 'Břeh Mrtvého moře je asi 440 m pod hladinou oceánu. Voda je tak slaná, že se v ní nedá potopit.', 0],
   ['prikop', 'Najdi nejhlubší místo oceánů', '🌊', 'Tichý oceán', { bod: [142.2, 11.35], dosah: 350 }, 'Mariánský příkop je hluboký skoro 11 km – Mount Everest by se do něj schoval celý.', 0],
   ['snezka', 'Najdi nejvyšší horu Česka', '🇨🇿', 'Evropa', { bod: [15.74, 50.736], dosah: 30 }, 'Sněžka v Krkonoších má 1 603 m. Vede na ni lanovka a stojí na ní česko-polská hranice.', 0],
   ['fuji', 'Najdi nejvyšší horu Japonska', '🗻', 'Asie', { bod: [138.727, 35.361], dosah: 150 }, 'Fudži je sopka vysoká 3 776 m. Japonci ji považují za posvátnou a v létě na ni lezou tisíce lidí.', 0],
@@ -34,7 +34,7 @@ export const UKOLY = [
   ['vesuv', 'Najdi sopku, která zasypala Pompeje', '🏛️', 'Evropa', { bod: [14.426, 40.821], dosah: 120 }, 'Vesuv vybuchl v roce 79 a popel zasypal římská města Pompeje a Herculaneum.', 0],
   ['island', 'Najdi ostrov ohně a ledu', '🔥', 'Evropa', { bod: [-19, 64.9], dosah: 350 }, 'Na Islandu jsou sopky pod ledovci a horké prameny – teplou vodou z nich tam topí v domech.', 0],
   ['madagaskar', 'Najdi ostrov, kde žijí lemuři', '🐒', 'Afrika', { bod: [46.8, -19], dosah: 550 }, 'Madagaskar je čtvrtý největší ostrov světa. Lemuři žijí ve volné přírodě jen tady.', 0],
-  ['atacama', 'Najdi nejsušší poušť světa', '🌵', 'Jižní Amerika', { bod: [-69.5, -24], dosah: 450 }, 'V poušti Atacama v Chile někde nepršelo stovky let. Vědci tam zkoušejí vozítka pro Mars.', 0],
+  ['atacama', 'Najdi nejsušší poušť mimo Antarktidu', '🌵', 'Jižní Amerika', { bod: [-69.5, -24], dosah: 450 }, 'V poušti Atacama v Chile někde nepršelo stovky let. Vědci tam zkoušejí vozítka pro Mars.', 0],
   // Další úkoly (E043): Česko, slavné stavby a místa a příroda.
   ['praha', 'Najdi hlavní město Česka', '🏰', 'Evropa', { bod: [14.42, 50.087], dosah: 40 }, 'Praha leží na Vltavě a žije v ní přes milion lidí. Pražský hrad je největší starobylý hradní komplex na světě.', 1],
   ['brno', 'Najdi druhé největší město Česka', '🐊', 'Evropa', { bod: [16.608, 49.195], dosah: 30 }, 'V Brně stojí hrad Špilberk a na staré radnici visí brněnský drak – ve skutečnosti je to vycpaný krokodýl.', 0],

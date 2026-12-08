@@ -1,4 +1,6 @@
 // Slepá mapa krajů Česka k vybarvení (na tisk): obrysy krajů s čísly, seznam krajů a úkoly k vybarvení.
+// „1 milion“, „3 miliony“, „12 milionů“, „1,5 milionu“ (tisk se načítá bez dalších modulů).
+const milionu = (m) => { const x = Math.round(m * 10) / 10; const t = String(x).replace('.', ','); return `${t} ${!Number.isInteger(x) ? 'milionu' : x === 1 ? 'milion' : x <= 4 ? 'miliony' : 'milionů'}`; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // Bod uvnitř kraje co nejdál od jeho hranic (jako polylabel): číslo nepadne mimo kraj ani do „díry“
@@ -191,7 +193,7 @@ export function htmlReferatu(s, info = {}) {
   const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
   const radek = (popis, hodnota) => (hodnota ? `<tr><th>${popis}</th><td>${e(hodnota)}</td></tr>` : '');
   const sousede = (s.sousede || []).map((id) => info[id]?.name).filter(Boolean);
-  const lidi = s.obyvatel ? (s.obyvatel >= 1e6 ? `asi ${cislo.format(Math.round(s.obyvatel / 1e5) / 10)} milionu` : `asi ${cislo.format(Math.round(s.obyvatel / 1000) * 1000)}`) : '';
+  const lidi = s.obyvatel ? (s.obyvatel >= 1e6 ? `asi ${milionu(s.obyvatel / 1e6)}` : `asi ${cislo.format(Math.round(s.obyvatel / 1000) * 1000)}`) : '';
   const misto = (popis, vyska) => `<div class="pole" style="min-height:${vyska}mm"><b>${popis}</b></div>`;
   // Kontrola před přednesem a hodnocení hvězdičkami – dítě samo i učitel/ka (J098).
   const KONTROLA = ['kde stát leží (ukážu ho na mapě)', 'hlavní město a vlajku', 'kolik tam žije lidí a jakou mluví řečí', 'aspoň jednu zajímavost', 'obrázek nebo mapu'];

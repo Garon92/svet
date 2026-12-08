@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=a2b9225c';
-import { dataUrl } from './styl.js?v=a2b9225c';
+import { tlacitkoHlas } from './hlas.js?v=b3811dc4';
+import { dataUrl } from './styl.js?v=b3811dc4';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -541,7 +541,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=a2b9225c').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=b3811dc4').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -644,6 +644,8 @@ export class Hledani {
     }
     if (poradi !== this.poradi && this.text !== text) return;
     this.online = { text, radky, hotovo: true };
+    // Seznam zavřený mezitím (Esc, odchod z pole) se sám znovu neotevře – výsledky počkají v paměti.
+    if (this.seznam.hidden) return;
     this.nastavRadky([...this.radky.filter((r) => r.akce !== 'online' && !(r.typ === 'info' && r.text.startsWith('🌐'))), ...radky]);
   }
 
@@ -844,6 +846,9 @@ export class Hledani {
   }
 
   zavri() {
+    // Rozběhnuté hledání (rejstřík se teprve načítá, diktování po kouscích) po zavření seznam znovu neotevře.
+    clearTimeout(this.cekani);
+    this.poradi += 1;
     this.seznam.hidden = true;
     this.input.setAttribute('aria-expanded', 'false');
     this.input.removeAttribute('aria-activedescendant');
