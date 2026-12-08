@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=b3811dc4';
-import { dataUrl } from './styl.js?v=b3811dc4';
+import { tlacitkoHlas } from './hlas.js?v=f18f7234';
+import { dataUrl } from './styl.js?v=f18f7234';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -451,7 +451,8 @@ export class Hledani {
       }
       this.castiHotovo = true;
       // Kdo mezitím hledal, uvidí i vesnice a čtvrti.
-      if (document.activeElement === this.input && !this.rezimNabidky && normalizuj(this.input.value).length >= 2) this.hledej();
+      // Výsledky se obnoví jen v otevřeném seznamu – po Esc zůstane zavřený, i když fokus zůstal v poli.
+      if (document.activeElement === this.input && !this.seznam.hidden && !this.rezimNabidky && normalizuj(this.input.value).length >= 2) this.hledej();
       return index;
     })();
     this.casti.catch(() => { this.casti = null; });
@@ -541,7 +542,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=b3811dc4').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=f18f7234').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
