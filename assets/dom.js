@@ -52,7 +52,8 @@ export function h(tag, attrs = {}, ...deti) {
     else if (k === 'style') el.style.cssText = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
-  for (const d of deti.flat()) if (d != null && d !== false) el.append(d.nodeType ? d : String(d));
+  // Odstavce mají českou typografii (vlna): předložka „v“, „s“, „a“ nezůstane na konci řádku, číslo se neoddělí od jednotky.
+  for (const d of deti.flat()) if (d != null && d !== false) el.append(d.nodeType ? d : tag === 'p' ? vlna(String(d)) : String(d));
   return el;
 }
 

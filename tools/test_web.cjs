@@ -3783,7 +3783,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const stav = await page.evaluate(() => ({
           precteno: window.__cteni.join(' | ').slice(0, 300),
           fakta: [...document.querySelectorAll('#info .fakta dt')].map((d) => d.textContent).join(', '),
-          nadtitul: document.querySelector('#info .nadtitul')?.textContent,
+          nadtitul: document.querySelector('#info .nadtitul')?.textContent.replace(/\u00a0/g, ' '),
         })).catch(() => null);
         throw new Error(`${e.message} – čtení karty Čelákovice: ${JSON.stringify(stav)}`);
       });
@@ -4603,7 +4603,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         window.globus.akce.dvaIpady();
         let panel = null;
         for (let i = 0; i < 100 && !(panel = document.querySelector('.dva-panel')); i += 1) await new Promise((ok) => setTimeout(ok, 100));
-        const r = { nadtitul: panel?.querySelector('.nadtitul')?.textContent, ipad: /iPad|tablet/i.test(panel?.textContent || '') };
+        const r = { nadtitul: panel?.querySelector('.nadtitul')?.textContent.replace(/\u00a0/g, ' '), ipad: /iPad|tablet/i.test(panel?.textContent || '') };
         window.globus.dvaIpady?.ukonci?.();
         return r;
       });
@@ -6314,9 +6314,9 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
           return 'ok';
         }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         if (karta === 'ok') {
-          await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
+          await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === t, nadtitul, { timeout: 30_000 }).catch(() => {});
         }
-        const nadtitulKarty = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent || 'karta se neotevřela');
+        const nadtitulKarty = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') || 'karta se neotevřela');
         ocekavej(karta === 'ok' && nadtitulKarty === nadtitul, `vrstva ${nazev}: karta po klepnutí (${karta}, ${nadtitulKarty})`);
         if (sada === 'nastroje') {
           await page.evaluate(() => [...document.querySelectorAll('#info button')].find((b) => /Poslechnout/.test(b.textContent)).click());
@@ -6969,8 +6969,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
         // Koruna Země: body „pro srovnání“ (Mont Blanc, Kosciuszko, Sněžka) mají vlastní nadtitul (dávka 565).
         const nadtituly = [nadtitul].flat();
-        if (klik === 'ok') await page.waitForFunction((t) => t.includes(document.querySelector('#info:not([hidden]) .nadtitul')?.textContent), nadtituly, { timeout: 30_000 }).catch(() => {});
-        const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''),
+        if (klik === 'ok') await page.waitForFunction((t) => t.includes(document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ')), nadtituly, { timeout: 30_000 }).catch(() => {});
+        const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' '), udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''),
           soptila: /Kdy soptila/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
         // Sopky mají i druhý údaj – kdy naposledy soptily (G042).
         ocekavej(klik === 'ok' && nadtituly.includes(karta.nadtitul) && karta.udaje && (sada !== 'sopky' || karta.soptila), `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
@@ -8877,7 +8877,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         }
         return r;
       });
-      ocekavej(odpovedDitete.text === 'Ahoj z práce' && odpovedDitete.ukazatel && /Hotovo/.test(odpovedDitete.behem || '') && odpovedDitete.ulozeno && odpovedDitete.poNahrani
+      ocekavej(/^Ahoj z\spráce$/.test(odpovedDitete.text || '') && odpovedDitete.ukazatel && /Hotovo/.test(odpovedDitete.behem || '') && odpovedDitete.ulozeno && odpovedDitete.poNahrani
         && /uložená/.test(odpovedDitete.stav || '') && odpovedDitete.rodice && odpovedDitete.smazano, `odpověď dítěte hlasem (${JSON.stringify(odpovedDitete)})`);
       ocekavej(hlasVz.textovy === null && hlasVz.text === 'Ahoj z práce' && hlasVz.prehraj === 'function' && hlasVz.precteno === true && hlasVz.znovu === null
         && hlasVz.prehravac && /Nahrát znovu/.test(hlasVz.nahrat) && hlasVz.poSmazani === null && !hlasVz.stav.hlas && hlasVz.stav.text === 'Ahoj z práce', `vzkaz hlasem (${JSON.stringify(hlasVz)})`);
@@ -8994,7 +8994,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         return r;
       });
       await cekejNa(page, 'karta Řezna', () => /Řezno/.test(document.querySelector('#info h2')?.textContent || ''));
-      const rezno = await page.evaluate(() => ({ druh: document.querySelector('#info .nadtitul')?.textContent, stat: /Německo/.test(document.getElementById('info').textContent) }));
+      const rezno = await page.evaluate(() => ({ druh: document.querySelector('#info .nadtitul')?.textContent.replace(/\u00a0/g, ' '), stat: /Německo/.test(document.getElementById('info').textContent) }));
       await page.evaluate(() => document.querySelector('#info .karta-zpet')?.click());
       await cekejNa(page, 'zpět na Plzeň', () => /Plzeň/.test(document.querySelector('#info h2')?.textContent || ''));
       ocekavej(partneri.pocet >= 5 && /^Plzeň má \d+ partnerských měst v\s\d+ zemích/.test(partneri.text) && rezno.druh === 'Partnerské město' && rezno.stat,
@@ -9180,8 +9180,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
           m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
           return 'ok';
         }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
-        if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
-        const karta = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent);
+        if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === t, nadtitul, { timeout: 30_000 }).catch(() => {});
+        const karta = await page.evaluate(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' '));
         ocekavej(klik === 'ok' && karta === nadtitul, `vrstva ${dlazdice}: karta (${klik}, ${karta})`);
         await page.evaluate((t) => document.querySelector(`#legenda-mapy .legenda-mapy-vypnout[aria-label*="${t}"]`)?.click(), legenda);
       }
@@ -9197,8 +9197,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
         return 'ok';
       }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádné nádraží na obrazovce');
-      if (vlak === 'ok') await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Nádraží', null, { timeout: 30_000 }).catch(() => {});
-      const nadrazi = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '' }));
+      if (vlak === 'ok') await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === 'Nádraží', null, { timeout: 30_000 }).catch(() => {});
+      const nadrazi = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' '), nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '' }));
       ocekavej(vlak === 'ok' && nadrazi.nadtitul === 'Nádraží' && /🚉/.test(nadrazi.nazev), `železnice: karta nádraží (${vlak}, ${JSON.stringify(nadrazi)})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Železnice"]')?.click(); });
       // Okresy Česka (H005): 76 okresů a Praha se starou SPZ; klepnutí na název okresu otevře jeho kartu.
@@ -9215,7 +9215,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádný okres na obrazovce');
       if (okresKlik === 'ok') await page.waitForFunction(() => /^(Okres|Hlavní město)$/.test(document.querySelector('#info:not([hidden]) .nadtitul')?.textContent || '')
         && /Stará SPZ/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''), null, { timeout: 30_000 }).catch(() => {});
-      const okres = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, text: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
+      const okres = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' '), text: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
       ocekavej(okresKlik === 'ok' && /^(Okres|Hlavní město)$/.test(okres.nadtitul || '') && /Stará SPZ/.test(okres.text) && /Dnešní SPZ/.test(okres.text),
         `okresy: karta okresu se SPZ (${okresKlik}, ${JSON.stringify(okres)})`);
       await page.evaluate(() => { document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click(); document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Okresy"]')?.click(); });
@@ -9231,7 +9231,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
         return f.properties.n;
       }, null, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná země na obrazovce');
-      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Historická země', null, { timeout: 30_000 }).catch(() => {});
+      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === 'Historická země', null, { timeout: 30_000 }).catch(() => {});
       const zeme = await page.evaluate(() => ({ nazev: document.querySelector('#info:not([hidden]) h2')?.textContent || '', fakta: document.querySelector('#info:not([hidden]) .fakta')?.textContent || '' }));
       ocekavej(/^(Čechy|Morava|Slezsko)$/.test(zemeKlik) && zeme.nazev.includes(zemeKlik) && /Znak/.test(zeme.fakta) && /% Česka/.test(zeme.fakta),
         `historické země: karta země (${zemeKlik}, ${JSON.stringify(zeme)})`);
@@ -9271,7 +9271,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       }, null, { timeout: 20_000, polling: 500 }).then((h) => h.jsonValue(), () => null);
       ocekavej(cyklo, 'cyklostezky: na odkryté části mapy je vykreslená trasa');
       await page.mouse.click(cyklo.x, cyklo.y);
-      await cekejNa(page, 'cyklostezky: klepnutí otevře kartu trasy', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Cyklostezka');
+      await cekejNa(page, 'cyklostezky: klepnutí otevře kartu trasy', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === 'Cyklostezka');
       const trasa = await page.evaluate(() => ({
         znaceni: [...document.querySelectorAll('#info .fakta dt')].find((dt) => dt.textContent === 'Značení')?.nextElementSibling?.textContent,
         mapy: document.querySelector('#info .odkaz-vylet')?.href || '',
@@ -9299,7 +9299,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       ocekavej(/Sitár/.test(nastrojIndie), `karta Indie: hudební nástroj (${nastrojIndie})`);
       await cekejNa(page, 'karta Francie znovu', () => /Eiffelova věž/.test(document.querySelector('#info:not([hidden]) .karta-stavba')?.textContent || ''), null, 30_000);
       await page.evaluate(() => document.querySelector('#info .karta-stavba button').click());
-      await cekejNa(page, 'karta Eiffelovy věže', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Slavná stavba'
+      await cekejNa(page, 'karta Eiffelovy věže', () => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === 'Slavná stavba'
         && /Eiffelova/.test(document.querySelector('#info:not([hidden]) h2')?.textContent || ''), null, 30_000);
       await page.evaluate(() => document.querySelector('#legenda-mapy .legenda-mapy-vypnout[aria-label*="Slavné stavby"]')?.click());
 
@@ -10644,9 +10644,9 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await cekejNaVysledky(page, 'Son Doong');
       // Výsledek se vybírá stiskem (mousedown), ne klepnutím – pole hledání tak neztratí fokus.
       await page.evaluate(() => [...document.querySelectorAll('#vysledky [role="option"]')].find((li) => /Son Doong/.test(li.textContent))?.click());
-      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === 'Jeskyně', null, { timeout: 30_000 }).catch(() => {});
+      await page.waitForFunction(() => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' ') === 'Jeskyně', null, { timeout: 30_000 }).catch(() => {});
       const hledaniBodu = await page.evaluate(() => ({
-        nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, vrstva: !!document.getElementById('vrstva-jeskyne')?.checked,
+        nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent.replace(/\u00a0/g, ' '), vrstva: !!document.getElementById('vrstva-jeskyne')?.checked,
       }));
       ocekavej(hledaniBodu.nadtitul === 'Jeskyně' && hledaniBodu.vrstva, `hledání místa z vrstvy (${JSON.stringify(hledaniBodu)})`);
       // Z karty číst jen to hlavní (C048): zkrácený text karty má nejvýš tři údaje.
@@ -10718,7 +10718,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const text = (o?.vysvetleni || '@@').slice(0, 40);
         const novaKarta = () => {
           const el = document.querySelector('#info:not([hidden])');
-          return !!el && el.querySelector('.info-hlava') !== puvodniHlava && el.textContent.includes(text);
+          return !!el && el.querySelector('.info-hlava') !== puvodniHlava && el.textContent.replace(/\u00a0/g, ' ').includes(text);
         };
         // Kvíz může vylosovat stejné město jako původní karta pod dialogem.
         for (let t = 0; t < 80 && !novaKarta(); t += 1) await cekej(100);
@@ -12248,7 +12248,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
         const z = await import(`/assets/zabava.js?v=${v}`);
         document.querySelector('#hadanka .hadanka-obtiznost [data-obtiznost="lehke"]')?.click();
-        const q = document.querySelector('#hadanka .hadanka-otazka')?.textContent;
+        const q = document.querySelector('#hadanka .hadanka-otazka')?.textContent.replace(/\u00a0/g, ' ');
         return { q, lehka: z.HADANKY_LEHKE.some(([x]) => x === q), vybrano: document.querySelector('#hadanka [data-obtiznost="lehke"]')?.getAttribute('aria-checked') };
       });
       ocekavej(lehka.lehka && lehka.vybrano === 'true', `hádanka pro malé (${JSON.stringify(lehka)})`);

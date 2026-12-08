@@ -28,6 +28,9 @@ DATA = ROOT / 'data'
 
 MIN_PODIL_STATU = 12  # % území dnešního státu, od kolika se tehdejší stát uvede
 MIN_PODIL_RISE = 4  # % území tehdejšího státu, od kolika se dnešní stát uvede v „Dnes je tu…“
+# Malé samostatné státy, které mapy minulosti nezakreslují (leží uvnitř jiného státu), a od kdy byly samostatné.
+# San Marino je samostatná republika od středověku – nikdy nepatřilo Papežskému státu ani Itálii.
+SAMOSTATNE = {'SMR': ('San Marino', 1300)}
 
 # Kvíz „Mapy minulosti“: známé státy a říše v jednotlivých obdobích (názvy jako v mapách).
 KVIZ = {
@@ -86,6 +89,9 @@ def main():
                 podle_statu.setdefault(sid, []).append([risse[rid]['n'], min(podil, 100), rid])
         for sid, seznam in podle_statu.items():
             vystup['staty'][sid][i] = sorted(seznam, key=lambda x: -x[1])[:3]
+        for sid, (nazev, od) in SAMOSTATNE.items():
+            if rok >= od and sid in vystup['staty']:
+                vystup['staty'][sid][i] = [[nazev, 100, None]]
         # Tehdejší stát → dnešní státy (seřazené podle toho, kolik z něj zabírají).
         plocha_rise = {}
         for (sid, rid), km2 in prekryv.items():
@@ -94,6 +100,8 @@ def main():
         for (sid, rid), km2 in prekryv.items():
             podil_rise = 100 * km2 / plocha_rise[rid]
             podil_statu = 100 * km2 / plochy_statu[sid]
+            if sid in SAMOSTATNE and rok >= SAMOSTATNE[sid][1]:
+                continue
             if podil_rise >= MIN_PODIL_RISE or podil_statu >= 50:
                 dnes.setdefault(rid, []).append((km2, sid))
         vystup['rise'][str(rok)] = {str(rid): [sid for _, sid in sorted(seznam, reverse=True)][:12] for rid, seznam in dnes.items()}

@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=040ce876';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=040ce876';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=040ce876';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=040ce876';
-import { souradniceText } from './styl.js?v=040ce876';
-import { oslava, zvuk } from './efekty.js?v=040ce876';
-import { SVATKY, datumSvatku } from './kultura.js?v=040ce876';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=040ce876';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=040ce876';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, vlna } from './dom.js?v=b7ca7403';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=b7ca7403';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=b7ca7403';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=b7ca7403';
+import { souradniceText } from './styl.js?v=b7ca7403';
+import { oslava, zvuk } from './efekty.js?v=b7ca7403';
+import { SVATKY, datumSvatku } from './kultura.js?v=b7ca7403';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=b7ca7403';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=b7ca7403';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -822,7 +822,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=040ce876');
+      const { SADY2 } = await import('./sady2.js?v=b7ca7403');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));
@@ -1757,11 +1757,11 @@ export class Kviz {
 
   vysvetleniKde(c) {
     const tema = this.nastaveni.tema;
-    return tema === 'foto' || tema === 'zvirata'
+    return vlna(tema === 'foto' || tema === 'zvirata'
       ? (c.druh === 'zvire' ? `${c.name} – ${c.zije.toLowerCase()}.` : `${c.name}${c.stat ? ` (${c.stat})` : ''}.`)
       : tema === 'souradnice' ? `${c.name}: nejblíž odtud je hlavní město ${c.mesto} (${c.stat}), asi ${cislo.format(c.km)} km.`
         : tema === 'dinosauri' ? `${c.name} – naleziště ${c.misto} (${c.stat}), žil asi před ${c.ma} miliony let.`
-          : `${c.nazev}: ${c.name} – ${c.hodnota}.`;
+          : `${c.nazev}: ${c.name} – ${c.hodnota}.`);
   }
 
   // Nakreslí cíl (bod nebo celý tvar), kliknutí a čáru mezi nimi, natočí kameru. Vrací vzdálenost v km (null bez kliknutí).
@@ -1869,7 +1869,7 @@ export class Kviz {
     // Vlajka státu (D006) – obrázek k odpovědi pomáhá zapamatovat si stát. U kvízu vlajek už vlajka v panelu je.
     const iso2 = tema !== 'vlajky' ? c.iso2 : null;
     const vlajka = iso2 ? h('img', { class: 'kviz-vlajka-odpoved', src: `data/vlajky/${iso2}.png`, alt: `Vlajka – ${c.stat || c.name}`, onerror: (e) => e.target.remove() }) : null;
-    return [pochvala, text, vlajka];
+    return [pochvala, vlna(text), vlajka];
   }
 
   spravne() {
@@ -1973,7 +1973,7 @@ export class Kviz {
       tlacitko?.classList.add('spatne');
       this.chyby.push(this.cil);
       this.zprava.replaceChildren(...(volba ? ['Kdepak, tohle je '] : [uvod, 'Správně je ']), h('strong', {}, this.cil.name), volba ? '.' : '. Příště to dáš!',
-        this.nastaveni.tema === 'dejiny' ? this.dnesText(this.cil) : this.nastaveni.tema === 'planety' ? ` ${this.cil.uvod || ''}` : '');
+        this.nastaveni.tema === 'dejiny' ? this.dnesText(this.cil) : this.nastaveni.tema === 'planety' ? vlna(` ${this.cil.uvod || ''}`) : '');
     }
     if (this.nastaveni.tema === 'cz_hrady') {
       this.pulz(this.cil);

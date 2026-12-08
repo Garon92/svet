@@ -26,6 +26,10 @@ VYSTUP = ROOT / 'data' / 'dejiny'
 UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
 ROKY = [1, 117, 800, 880, 1000, 1212, 1270, 1378, 1453, 1500, 1600, 1648, 1750, 1812, 1848, 1900, 1914, 1925, 1960, 1993]
 TOLERANCE = 0.08
+# Chyby ve zdroji: tvar státu zasahuje i na ostrovy jinde na světě (Kapverdy v Cliopatrii obsahují i Komory a Mayotte,
+# „Saint Kitts“ leží na ostrově Saint Croix v Amerických Panenských ostrovech). Zůstanou jen části v rámečku
+# (západ, jih, východ, sever); když nic nezbude, stát se vynechá.
+OREZ = {'Republic of Cabo Verde': (-26, 14, -22, 18), 'Saint Kitts': (-63, 17, -62.5, 17.5)}
 BARVY = 7
 
 
@@ -96,17 +100,23 @@ def main():
     vybrane = {rok: [f for f in radky if f['properties']['FromYear'] <= rok <= f['properties']['ToYear']] for rok in ROKY}
     wd = wikidata({f['properties'].get('Wikidata') for r in vybrane.values() for f in r})
     nazvy = json.loads((ROOT / 'tools' / 'dejiny_nazvy.json').read_text())
+    opravy = nazvy.get('_opravy', {})  # české názvy místo chybných z Wikidat (např. „dějiny Rakouska“)
     VYSTUP.mkdir(parents=True, exist_ok=True)
     for rok, rows in vybrane.items():
         staty, risse = [], []
         for f in rows:
             p = f['properties']
             g = zjednodus(shape(f['geometry']))
+            en = p['Name'].strip('()')
+            if g is not None and en in OREZ:
+                ramecek = shapely.box(*OREZ[en])
+                casti = [x for x in getattr(g, 'geoms', [g]) if ramecek.contains(x.representative_point())]
+                g = unary_union(casti) if casti else None
             if g is None:
                 continue
             info = wd.get(p.get('Wikidata') or '', {})
             zaznam = {
-                'geom': g, 'en': p['Name'].strip('()'), 'cs': info.get('cs') or nazvy.get(p['Name'].strip('()')), 'wiki': info.get('wiki'),
+                'geom': g, 'en': en, 'cs': opravy.get(en) or info.get('cs') or nazvy.get(en), 'wiki': info.get('wiki'),
                 'od': trvani[p['Name']][0], 'do': trvani[p['Name']][1], 'km2': round(p.get('Area') or 0),
             }
             (risse if p['Name'].startswith('(') else staty).append(zaznam)
