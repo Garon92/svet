@@ -896,6 +896,9 @@ export const SLOVNIK = {
   'Test pro třídu – varianty A a B': 'Class test – versions A and B',
   'skály a vysoké hory': 'rocks and high mountains', 'Vzácné rostliny': 'Rare plants', 'Kraj podle tvaru': 'Region by its shape',
   'Ukázat Evropu na glóbu': 'Show Europe on the globe', 'Polární záře': 'Polar lights',
+  // Fáze Měsíce na obloze (dávka 576).
+  'nov – Měsíc není vidět': 'new moon – you can’t see the Moon', nov: 'new moon', 'dorůstající srpek': 'waxing crescent', 'první čtvrť': 'first quarter',
+  dorůstá: 'waxing gibbous', úplněk: 'full moon', couvá: 'waning gibbous', 'poslední čtvrť': 'last quarter', 'couvající srpek': 'waning crescent',
   'Nastavení a „Pro rodiče“ chránit PINem': 'Protect settings and “For parents” with a PIN', 'Přepnutí na jiné dítě chránit PINem': 'Protect switching to another child with a PIN',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
@@ -1118,6 +1121,9 @@ const VZORY_EN = [
   [/^Na severní polokouli je (jaro|léto|podzim|zima), na jižní (jaro|léto|podzim|zima)\. Slunce je v poledne přímo nad hlavou nad (rovníkem|obratníkem Raka|obratníkem Kozoroha|(\d+(?:,\d+)?)° (severní|jižní) šířky)\. (?:(Den a noc trvají skoro všude na Zemi stejně dlouho\.)|Od (\d+)° severní šířky k pólu je polární (den|noc), od (\d+)° jižní šířky k pólu polární (den|noc)\.)$/,
     (_, s, j, kde, st, ss, rovno, hs, ps, hj, pj) => `In the northern hemisphere it is ${ROCNI_EN[s]}, in the southern one ${ROCNI_EN[j]}. At noon the Sun is right overhead at ${st ? `${tecka(st)}° ${ss === 'severní' ? 'north' : 'south'} latitude` : NAD_EN[kde]}. ${rovno ? STEJNE_EN : `From ${hs}° north to the pole it is polar ${VEN[ps]}, from ${hj}° south to the pole polar ${VEN[pj]}.`}`],
   // Filtry s počtem („hory (3)“), sbírka zvířat („hory · 0 z 10“), cestovatel, raketa, úkoly (dávka 574).
+  [/^(\S+) Měsíc: (.+)$/su, (m, e, x) => (SLOVNIK[x] ? `${e} Moon: ${SLOVNIK[x]}` : m)],
+  [/^(\S+\s)(nov|první čtvrť|úplněk|poslední čtvrť):\s(pondělí|úterý|středa|čtvrtek|pátek|sobota|neděle)\s(\d{1,2})\.\s(\d{1,2})\.\sv\s(\d{1,2}:\d{2})$/u,
+    (_, e, f, d, den, mes, t) => `${e}${SLOVNIK[f]}: ${DNY_EN[d]} ${den} ${MESICE_EN[mes - 1]} at ${t}`],
   [/^🌸 Co kvete teď – (\p{L}+) \((\d+)\)$/u, (m, x, n) => (SLOVNIK[x] ? `🌸 What’s in bloom now – ${SLOVNIK[x]} (${n})` : m)],
   [/^🌍 Všechna · (\d+) z (\d+)$/, '🌍 All · $1 of $2'],
   [/^(.+) · (\d+) z (\d+)$/su, (m, x, a, b) => { const v = vnitrek(x, SLOVNIK); return v !== x ? `${v} · ${a} of ${b}` : m; }],
@@ -1216,6 +1222,9 @@ const VZORY_CS = [
   [/^How many people lived in each country in (\d{4}) \(World Bank\)\. Move the year to see how Africa and Asia grew\.$/, 'Kolik lidí žilo v roce $1 v každém státě (Světová banka). Posuň rok a uvidíš, jak rostla Afrika a Asie.'],
   [/^In the northern hemisphere it is (spring|summer|autumn|winter), in the southern one (spring|summer|autumn|winter)\. At noon the Sun is right overhead at (the equator|the Tropic of Cancer|the Tropic of Capricorn|(\d+(?:\.\d+)?)° (north|south) latitude)\. (?:(Day and night are almost the same length everywhere on Earth\.)|From (\d+)° north to the pole it is polar (day|night), from (\d+)° south to the pole polar (day|night)\.)$/,
     (_, s, j, kde, st, ss, rovno, hs, ps, hj, pj) => `Na severní polokouli je ${naKlic(ROCNI_EN, s)}, na jižní ${naKlic(ROCNI_EN, j)}. Slunce je v poledne přímo nad hlavou nad ${st ? `${carka(st)}° ${ss === 'north' ? 'severní' : 'jižní'} šířky` : naKlic(NAD_EN, kde)}. ${rovno ? STEJNE_CS : `Od ${hs}° severní šířky k pólu je polární ${naKlic(VEN, ps)}, od ${hj}° jižní šířky k pólu polární ${naKlic(VEN, pj)}.`}`],
+  [/^(\S+) Moon: (.+)$/su, (m, e, x) => (OBRACENE[x] ? `${e} Měsíc: ${OBRACENE[x]}` : m)],
+  [/^(\S+\s)(new moon|first quarter|full moon|last quarter): (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}) (\p{L}+) at (\d{1,2}:\d{2})$/u,
+    (m, e, f, d, den, mes, t) => (MESICE_EN.includes(mes) ? `${e}${OBRACENE[f]}: ${naKlic(DNY_EN, d)} ${den}. ${MESICE_EN.indexOf(mes) + 1}. v ${t}` : m)],
   [/^🌸 What’s in bloom now – (\p{L}+) \((\d+)\)$/u, (m, x, n) => (OBRACENE[x] ? `🌸 Co kvete teď – ${OBRACENE[x]} (${n})` : m)],
   [/^🌍 All · (\d+) of (\d+)$/, '🌍 Všechna · $1 z $2'],
   [/^(.+) · (\d+) of (\d+)$/su, (m, x, a, b) => { const v = vnitrek(x, OBRACENE); return v !== x ? `${v} · ${a} z ${b}` : m; }],

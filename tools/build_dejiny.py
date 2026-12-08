@@ -34,6 +34,9 @@ OREZ = {'Republic of Cabo Verde': (-26, 14, -22, 18), 'Saint Kitts': (-63, 17, -
 # a východním pobřeží dnešních Emirátů (samotný Katar byl tehdy pod Osmany) – patřilo to k Smluvním státům;
 # v roce 1453 „Oldenburkové“ přes sever Švédska a Finsko (Oldenburkové tam vládli až od roku 1457) – Kalmarská unie.
 PRIPOJIT = {1900: {'Qatar Dynasty': 'Trucial States'}, 1453: {'House of Oldenburg': 'Kalmar Union'}}
+# Mezery v Cliopatrii: Mexiko v letech 1913–1919 (revoluce) v datech vůbec není, hranice se přitom nezměnily –
+# v roce 1914 použijeme jeho tvar z roku 1912.
+DOPLNIT = {1914: [('Mexico', 1912)]}
 BARVY = 7
 
 
@@ -102,6 +105,9 @@ def main():
         t[0] = min(t[0], p['FromYear'])
         t[1] = max(t[1], p['ToYear'])
     vybrane = {rok: [f for f in radky if f['properties']['FromYear'] <= rok <= f['properties']['ToYear']] for rok in ROKY}
+    for rok, seznam in DOPLNIT.items():
+        for jmeno, zrok in seznam:
+            vybrane[rok] += [f for f in radky if f['properties']['Name'] == jmeno and f['properties']['FromYear'] <= zrok <= f['properties']['ToYear']]
     wd = wikidata({f['properties'].get('Wikidata') for r in vybrane.values() for f in r})
     nazvy = json.loads((ROOT / 'tools' / 'dejiny_nazvy.json').read_text())
     opravy = nazvy.get('_opravy', {})  # české názvy místo chybných z Wikidat (např. „dějiny Rakouska“)
