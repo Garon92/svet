@@ -1,12 +1,12 @@
 // Hry: pexeso (vlajky, hlavní města, anglické názvy, zvířata, rostliny, SPZ, řeky… – i ve dvou), kvarteto států, planet,
 // dinosaurů a zvířat proti počítači
 // a skládačka (obrys státu nebo kraje se přetáhne na jeho místo na glóbu). Rekordy si pamatuje jen tento prohlížeč.
-import { h } from './dom.js?v=1fe0d2b2';
-import { sCtenimDialogu } from './dialog-cteni.js?v=1fe0d2b2';
-import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=1fe0d2b2';
-import { vzdalenost } from './mereni.js?v=1fe0d2b2';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=1fe0d2b2';
-import { oslava, zvuk } from './efekty.js?v=1fe0d2b2';
+import { h } from './dom.js?v=57d77630';
+import { sCtenimDialogu } from './dialog-cteni.js?v=57d77630';
+import { ctiNahlas, ctiSam, mluv, mluvJazykem, tlacitkoHlas, umiJazyk } from './hlas.js?v=57d77630';
+import { vzdalenost } from './mereni.js?v=57d77630';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=57d77630';
+import { oslava, zvuk } from './efekty.js?v=57d77630';
 
 const KLIC = 'globus-hry';
 const KLIC_ROZEHRANE = 'globus-pexeso';
@@ -254,7 +254,7 @@ export class Hry {
 
   // Obrys státu a jeho název (obrys jako obrázek SVG – stejný jako v kvízu Obrysy států).
   async dvojiceObrysu(oblast, pocet) {
-    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=1fe0d2b2')]);
+    const [geo, { silueta }] = await Promise.all([this.api.data('staty_hruby.json'), import('./kviz.js?v=57d77630')]);
     const tvary = new Map(geo.features.map((f) => [f.properties.id, f.geometry]));
     return this.dvojice('vlajky', oblast, pocet).filter((p) => tvary.has(p.id)).map((p) => ({
       id: p.id, a: { tvar: silueta(tvary.get(p.id)), popis: `obrys – ${p.b.text}` }, b: { text: p.b.text }, popis: `Obrys státu ${p.b.text}.`,
@@ -296,19 +296,19 @@ export class Hry {
       polozky = (d?.features || []).map((f) => f.properties).filter((p) => DOMOV_ZVIRAT[p.biom] && !videna.has(p.name) && videna.add(p.name))
         .map((p) => ({ id: `z${p.zid}`, a: { text: `${p.ikona} ${p.name}` }, b: { text: DOMOV_ZVIRAT[p.biom], maly: 'tady žije' }, popis: `${p.name}: ${p.zije}.` }));
     } else if (druh === 'spz') {
-      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=1fe0d2b2');
+      const { SPZ_OKRESU } = await import('./okresy-spz.js?v=57d77630');
       polozky = Object.entries(SPZ_OKRESU).map(([okres, [kody]]) => ({
         id: `s${okres}`, a: { text: okres, maly: 'okres' }, b: { text: kody[0], maly: 'stará SPZ' },
         popis: `Auta z okresu ${okres} měla na starých značkách písmena ${kody.join(' nebo ')}.`,
       }));
     } else if (druh === 'reky') {
-      const { REKY_HLAVNICH_MEST } = await import('./kvizy-vrstvy.js?v=1fe0d2b2');
+      const { REKY_HLAVNICH_MEST } = await import('./kvizy-vrstvy.js?v=57d77630');
       polozky = REKY_HLAVNICH_MEST.map(([mesto, stat, reka, zajimavost]) => ({
         id: `r${mesto}`, a: { text: `🏙️ ${mesto}`, maly: 'hlavní město' }, b: { text: `🏞️ ${reka}`, maly: 'řeka' },
         popis: `${mesto} (${stat}) leží na řece ${reka}.${zajimavost ? ` ${zajimavost}` : ''}`,
       }));
     } else if (DRUHY_VRSTEV[druh]) {
-      const { SADY2 } = await import('./sady2.js?v=1fe0d2b2');
+      const { SADY2 } = await import('./sady2.js?v=57d77630');
       polozky = (SADY2[druh]?.body || []).map(([nazev, , ikona, popis, , stitek]) => {
         const kde = String(stitek).split(' · ')[0];
         return { id: `v${nazev}`, a: { text: `${ikona} ${nazev}` }, b: { text: kde, maly: STITEK_VRSTVY[druh] }, popis: `${nazev} (${kde}): ${prvniVeta(popis)}` };
@@ -489,7 +489,7 @@ export class Hry {
   async tiskPexesa() {
     const hlava = this.el.firstElementChild;
     const otevreno = this.dialog.open;
-    const [m, pary] = await Promise.all([import('./rodice-nastroje.js?v=1fe0d2b2'), this.nactiDvojice({ ...this.n.pexeso })]);
+    const [m, pary] = await Promise.all([import('./rodice-nastroje.js?v=57d77630'), this.nactiDvojice({ ...this.n.pexeso })]);
     if (!pary || hlava !== this.el.firstElementChild || (otevreno && !this.dialog.open)) return;
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
     const karta = (k) => {
@@ -504,7 +504,7 @@ export class Hry {
     const n = this.n.kvarteto;
     await this.kvarteto();
     const zaklad = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`;
-    const m = await import('./rodice-nastroje.js?v=1fe0d2b2');
+    const m = await import('./rodice-nastroje.js?v=57d77630');
     const karty = this.kv.vsechny.map((k) => m.kartaKvartetaHtml(k.s.name, k.s.iso2 ? `${zaklad}data/vlajky/${k.s.iso2}.png` : null,
       this.vl.map((v) => [`${v.ikona} ${v.nazev}`, v.text(v.hodnota(k.s))])));
     this.posledniTisk = m.tiskniKarty({ staty: 'Kvarteto států', planety: 'Kvarteto planet', dinosauri: 'Kvarteto dinosaurů', zvirata: 'Kvarteto zvířat' }[n.balicek || 'staty'] || 'Kvarteto', karty);
@@ -542,7 +542,7 @@ export class Hry {
         .map((p) => ({ id: `d${p.did}`, s: { name: `${p.ikona || '🦕'} ${p.n}`, delka: p.delka, hmotnost: DINO_HMOTNOST[p.n], ma: p.ma } }))).slice(0, 20);
     } else if (druh === 'zvirata') {
       this.vl = VLASTNOSTI_ZVIRAT;
-      const [d, vel] = await Promise.all([this.api.data?.('zvirata.json').catch(() => null), import('./velikosti-zvirat.js?v=1fe0d2b2')]);
+      const [d, vel] = await Promise.all([this.api.data?.('zvirata.json').catch(() => null), import('./velikosti-zvirat.js?v=57d77630')]);
       const videna = new Set();
       balicek = zamichej((d?.features || []).map((f) => f.properties)
         .filter((p) => !videna.has(p.name) && videna.add(p.name) && vel.VELIKOSTI[p.name] && vel.HMOTNOST[p.name] && vel.RYCHLOST[p.name] && vel.ZIVOT[p.name])

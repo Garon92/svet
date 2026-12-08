@@ -2,6 +2,7 @@
   "_poznamka": "České názvy pro státy z Cliopatrie, které na Wikidatech český název nemají (tools/build_dejiny.py).",
   "_opravy_roku": {
     "_poznamka": "Jen pro jeden rok map – stejný stát Cliopatrie má jindy správný název (Uhersko do roku 1918, Britské impérium do roku 1960, Srí Lanka až od roku 1972 – předtím Cejlon).",
+    "1914": {"Tangier International Zone": "Tanger (zvláštní území)"},
     "1925": {"Kingdom of Hungary": "Maďarské království", "Pahlavi Dynasty": "Persie (dynastie Pahlaví)", "Great Mongol State": "Mongolská lidová republika"},
     "1960": {"Sri Lanka": "Cejlon", "Socialist Republic of Romania": "Rumunská lidová republika", "People's Socialist Republic of Albania": "Albánská lidová republika",
              "Socialist Federal Republic of Yugoslavia": "Federativní lidová republika Jugoslávie", "Democratic Republic of the Congo": "Kongo (Léopoldville)", "Belgian Congo": "Ruanda-Urundi"},
