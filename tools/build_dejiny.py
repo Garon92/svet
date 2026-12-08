@@ -40,8 +40,12 @@ PRIPOJIT = {1900: {'Qatar Dynasty': 'Trucial States'}, 1453: {'House of Oldenbur
 DOPLNIT = {1914: [('Mexico', 1912)]}
 # Státy, které v Cliopatrii v daném roce chybí úplně (v mapě by bylo prázdné místo): tvar z dnešní mapy Natural Earth.
 # Komory jsou nezávislé od roku 1975; Západní Saharu po odchodu Španělů (1976) drží převážně Maroko, část fronta Polisario.
-Z_DNESNI_MAPY = {1993: [('COM', 'Comoros', 'Komory', 'Komory', 1975, 1862),
-                        ('SAH', 'Western Sahara', 'Západní Sahara (sporné území)', 'Západní Sahara', 1976, 266000)]}
+# Natural Earth kreslí většinu Západní Sahary (západně od valu) jako Maroko – bereme celé území jižně od 27° 40′ s. š.
+Z_DNESNI_MAPY = {1993: [(['COM'], 'Comoros', 'Komory', 'Komory', 1975, 1862, None),
+                        (['SAH', 'MAR'], 'Western Sahara', 'Západní Sahara (sporné území)', 'Západní Sahara', 1976, 266000, (-18, 20, -8, 27.6667))]}
+# Území, které v Cliopatrii v daném roce nemá nikdo, ač patřilo státu: jeho tvar z jiného roku bez částí jiných států.
+# Rok 1925: sever Číny a Mandžusko (pekingská vláda, mezinárodně uznaná Čínská republika) ve zdroji chybí.
+VYPLNIT = {1925: [('Republic of China', 1915, 'Čína (vláda v Pekingu)')]}
 # Malé státy bez českého názvu ve Wikidatech (sultanáty, hrabství…): aspoň obecný český tvar, ať mají v mapě popisek.
 OBECNE_NAZVY = [
     (r'^Sultanate of (.+)$', r'Sultanát \1'), (r'^(.+) Sultanate$', r'Sultanát \1'), (r'^(.+) Sunanate$', r'Sunanát \1'),
@@ -158,10 +162,22 @@ def main():
             s = next(s for s in staty if s['en'] == cil)
             s['geom'] = unary_union([s['geom'], g])
             s['km2'] += km2
-        for a3, en, cs, wiki, od, km2 in Z_DNESNI_MAPY.get(rok, []):
+        for a3s, en, cs, wiki, od, km2, orez in Z_DNESNI_MAPY.get(rok, []):
             ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
-            g = zjednodus(shape(next(f['geometry'] for f in ne if f['properties']['ADM0_A3'] == a3)))
+            g = unary_union([shape(f['geometry']) for f in ne if f['properties']['ADM0_A3'] in a3s])
+            g = zjednodus(g.intersection(shapely.box(*orez)) if orez else g)
+            for jiny in staty:  # dnešní hranice mají přednost (Cliopatria tu kreslí Mauritánii o kousek dál na sever)
+                if jiny['geom'].intersection(g).area > 0.001:
+                    jiny['geom'] = zjednodus(jiny['geom'].difference(g)) or jiny['geom']
             staty.append({'geom': g, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': 2024, 'km2': km2})
+        for jmeno, zrok, cs in VYPLNIT.get(rok, []):
+            f = next(f for f in radky if f['properties']['Name'] == jmeno and f['properties']['FromYear'] <= zrok <= f['properties']['ToYear'])
+            cely = shapely.make_valid(shape(f['geometry']))
+            g = cely.difference(unary_union([s['geom'] for s in staty])).buffer(-0.05).buffer(0.05)  # bez tenkých proužků na hranicích
+            g = zjednodus(g)
+            info = wd.get(f['properties'].get('Wikidata') or '', {})
+            staty.append({'geom': g, 'en': jmeno, 'cs': cs, 'wiki': info.get('wiki'), 'od': trvani[jmeno][0], 'do': trvani[jmeno][1],
+                          'km2': round((f['properties'].get('Area') or 0) * g.area / cely.area)})
         barvy = obarvi(staty)
         features = []
         for i, s in enumerate(staty):
