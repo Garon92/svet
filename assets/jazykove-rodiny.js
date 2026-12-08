@@ -28,6 +28,9 @@ const JAZYK_RODINA = {
   'maorština': 'austronesske', 'tetumština': 'austronesske',
   // Jazyky z „jiných rodin“ uvedené jako hlavní – jinak by se stát obarvil podle druhého jazyka v seznamu.
   'řečtina': 'ostatni', 'albánština': 'ostatni', 'tamilština': 'ostatni', 'svahilština': 'ostatni', 'kirundi': 'ostatni', 'rwandština': 'ostatni',
+  'komorština': 'ostatni', 'tigrajština': 'semitske',
+  // Kreolštiny vzniklé z francouzštiny (Haiti, Seychely) – na mapě s románskými jazyky, ze kterých mají většinu slov.
+  'haitská kreolština': 'romanske', 'seychelská kreolština': 'romanske',
 };
 
 export function rodinaStatu(s) {

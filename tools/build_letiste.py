@@ -22,7 +22,8 @@ CIL = ROOT / 'assets' / 'letiste-data.js'
 POCET = 50
 CESKO = 10.9  # milionů obyvatel – pro srovnání v popisu
 # Město, podle kterého se letiště jmenuje, když Wikidata u „obsluhovaného místa“ (P931) uvádějí víc míst.
-MESTO = {'DFW': 'Dallas', 'MNL': 'Manila', 'CGK': 'Jakarta', 'IST': 'Istanbul', 'SAW': 'Istanbul', 'EWR': 'New York', 'JFK': 'New York'}
+MESTO = {'DFW': 'Dallas', 'MNL': 'Manila', 'CGK': 'Jakarta', 'IST': 'Istanbul', 'SAW': 'Istanbul', 'EWR': 'New York', 'JFK': 'New York',
+         'ORD': 'Chicago', 'BKK': 'Bangkok', 'DMK': 'Bangkok', 'LAS': 'Las Vegas'}
 
 DOTAZ = '''
 SELECT ?a ?iata ?n ?t ?coord ?mesto ?mestoCs ?mestoEn ?wiki WHERE {

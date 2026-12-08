@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=d7fbebec';
-import { dataUrl } from './styl.js?v=d7fbebec';
+import { tlacitkoHlas } from './hlas.js?v=45f535bc';
+import { dataUrl } from './styl.js?v=45f535bc';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -226,7 +226,9 @@ export function souradnice(text) {
   if (['vd', 'zd', 'e', 'w', 'v', 'z'].includes(svet(a)) || ['ss', 'js', 'n', 's', 'j'].includes(svet(b))) [a, b] = [b, a];
   let lat = hodnota(a);
   let lng = hodnota(b);
-  if (['js', 'j'].includes(svet(a))) lat = -Math.abs(lat);
+  // „S“ je česky sever, anglicky jih (South) – anglicky, když je délka E/W nebo šířka N („33.9 S 18.4 E“ = Kapské Město).
+  const anglicky = ['e', 'w'].includes(svet(b)) || svet(a) === 'n';
+  if (['js', 'j'].includes(svet(a)) || (anglicky && svet(a) === 's')) lat = -Math.abs(lat);
   if (['zd', 'w', 'z'].includes(svet(b))) lng = -Math.abs(lng);
   if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
   const f = (x) => new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 4 }).format(Math.abs(x));
@@ -251,7 +253,7 @@ const OSM_DRUH = {
   isolated_dwelling: 'samota', farm: 'statek', locality: 'místo', island: 'ostrov', islet: 'ostrůvek', peak: 'hora', hill: 'kopec',
   volcano: 'sopka', river: 'řeka', stream: 'potok', lake: 'jezero', reservoir: 'nádrž', pond: 'rybník', water: 'vodní plocha',
   castle: 'hrad / zámek', ruins: 'zřícenina', museum: 'muzeum', zoo: 'zoo', attraction: 'zajímavost', viewpoint: 'vyhlídka',
-  monument: 'památník', memorial: 'památník', church: 'kostel', place_of_worship: 'kostel', park: 'park', forest: 'les', wood: 'les',
+  monument: 'památník', memorial: 'památník', church: 'kostel', place_of_worship: 'místo modliteb', park: 'park', forest: 'les', wood: 'les',
   mountain_range: 'pohoří', ridge: 'hřbet', bay: 'záliv', beach: 'pláž', cave_entrance: 'jeskyně', waterfall: 'vodopád',
   station: 'nádraží', aerodrome: 'letiště', school: 'škola', stadium: 'stadion', administrative: 'území', country: 'stát',
   state: 'kraj / země', region: 'oblast', county: 'okres', municipality: 'obec', road: 'ulice', residential: 'ulice', street: 'ulice',
@@ -550,7 +552,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=d7fbebec').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=45f535bc').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));

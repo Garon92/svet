@@ -19,6 +19,10 @@ import wikidata  # noqa: E402
 ZDROJ = ROOT / 'tools' / 'zdroje' / 'rozhledny.json'
 CIL = ROOT / 'assets' / 'rozhledny-data.js'
 POCET = 100
+# Ruční opravy chyb ve Wikidatech (podle článku na české Wikipedii nebo webu obce):
+OPRAVY_VYSKY = {'Strupčice (rozhledna)': 7.5}  # web obce Strupčice: celková výška 7,5 m (Wikidata 75 m)
+# Stavby, které nejsou rozhlednou přístupnou veřejnosti.
+VYRADIT = {'Vysílač Velká Javořina'}
 
 DOTAZ = '''
 SELECT ?item ?nazev ?coord ?vyska ?jednotka ?rok ?presnost ?obecNazev ?wiki ?odkazu WHERE {
@@ -44,6 +48,15 @@ def velke(t):
     return t[:1].upper() + t[1:] if t else t
 
 
+def jmeno(nazev):
+    """„Krudum (rozhledna)“ → „Rozhledna Krudum“ – závorka z Wikipedie dětem nic neříká."""
+    m = re.match(r'^(.*?) \((?:(.*), )?rozhledna\)$', nazev)
+    if not m:
+        return nazev
+    zaklad = m[1] + (f' ({m[2]})' if m[2] else '')
+    return zaklad if re.search(r'rozhledn|vyhlídk|věž', zaklad, re.I) else f'Rozhledna {zaklad}'
+
+
 def main():
     rows = stahni()
     vezi = {}
@@ -67,7 +80,9 @@ def main():
                 v['rok'] = int(rok[1])
         if r.get('obecNazev') and not v['obec']:
             v['obec'] = r['obecNazev']['value']
-    vyber = sorted(vezi.values(), key=lambda v: (-v['odkazu'], -(v['vyska'] or 0), v['nazev']))[:POCET]
+    for v in vezi.values():
+        v['vyska'] = OPRAVY_VYSKY.get(v['wiki'], v['vyska'])
+    vyber = sorted((v for v in vezi.values() if v['wiki'] not in VYRADIT), key=lambda v: (-v['odkazu'], -(v['vyska'] or 0), v['nazev']))[:POCET]
     vyber.sort(key=lambda v: v['nazev'])
     radky = []
     for v in vyber:
@@ -86,7 +101,7 @@ def main():
         if v['nazev'] == 'Petřínská rozhledna':
             vyska, veta = '63,5', 'Pražská „Eiffelovka“ – podle ní tu porovnáváme výšku ostatních rozhleden.' + (f" Postavili ji v roce {v['rok']}." if v['rok'] else '')
         udaje = ' · '.join(x for x in [v['obec'], f'{vyska} m' if vyska else None, str(v['rok']) if v['rok'] else None] if x) or 'Česko'
-        radky.append([velke(v['nazev']), v['bod'], '🗼', veta, v['wiki'], udaje])
+        radky.append([velke(jmeno(v['nazev'])), v['bod'], '🗼', veta, v['wiki'], udaje])
     js = ('// Rozhledny Česka (H018): 100 nejznámějších podle Wikidat (CC0) – vytvořil tools/build_rozhledny.py, ručně neupravovat.\n'
           '// [jméno, [délka, šířka], ikona, popis, článek české Wikipedie, výška · rok]\n'
           'export const ROZHLEDNY = [\n'

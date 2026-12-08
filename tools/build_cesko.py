@@ -116,6 +116,11 @@ VRCHOL_POHORI = {
     'Brdy': ('Tok', 865), 'Český les': ('Čerchov', 1042), 'České středohoří': ('Milešovka', 837),
     'Žďárské vrchy': ('Devět skal', 836), 'Jihlavské vrchy': ('Javořice', 837), 'Bílé Karpaty': ('Velká Javořina', 970),
 }
+# Pohoří přes hranici, jehož nejvyšší vrchol leží v sousední zemi (karta pak neříká, že je nejvyšší celé pohoří).
+VRCHOL_ZA_HRANICI = {
+    'Šumava': 'celé Šumavy Velký Javor (1456 m) v Německu',
+    'Jizerské hory': 'celých Jizerských hor Wysoka Kopa (1126 m) v Polsku',
+}
 # Nížiny a pánve – jen popisky (přibližný střed).
 NIZINY = [
     ('Polabská nížina', 15.1, 50.15), ('Hornomoravský úval', 17.2, 49.45), ('Dolnomoravský úval', 17.1, 48.9),
@@ -416,7 +421,9 @@ def main():
                          and abs(v['properties']['vyska'] - hledany[1]) < 15), None)
         props = {'pid': len(pohori), 'name': zobrazeny, 'r': r, 'druh': druh,
                  'wiki': (wiki(e) if e else None) or zobrazeny,
-                 'vrchol': f"{nejvyssi['properties']['name']} ({nejvyssi['properties']['vyska']} m)" if nejvyssi else None}
+                 'vrchol': (f"{nejvyssi['properties']['name']} ({nejvyssi['properties']['vyska']} m)"
+                            + (f" na české straně, {VRCHOL_ZA_HRANICI[zobrazeny]}" if zobrazeny in VRCHOL_ZA_HRANICI else ''))
+                 if nejvyssi else None}
         pohori.append(geojson_feature(osa, props, 4))
         # Popisek uprostřed nejdelší části osy, natočený podél ní.
         nejdelsi = max(getattr(osa, 'geoms', [osa]), key=lambda x: x.length)

@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h, sTvarem } from './dom.js?v=d7fbebec';
-import { POZDRAVY } from './pozdravy.js?v=d7fbebec';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=d7fbebec';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=d7fbebec';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=d7fbebec';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=d7fbebec';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=d7fbebec';
-import { oslava, zvuk } from './efekty.js?v=d7fbebec';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=d7fbebec';
-import { vek } from './vek.js?v=d7fbebec';
+import { h, sTvarem } from './dom.js?v=45f535bc';
+import { POZDRAVY } from './pozdravy.js?v=45f535bc';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=45f535bc';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=45f535bc';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=45f535bc';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=45f535bc';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=45f535bc';
+import { oslava, zvuk } from './efekty.js?v=45f535bc';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=45f535bc';
+import { vek } from './vek.js?v=45f535bc';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
-} from './kvizy-vrstvy.js?v=d7fbebec';
+} from './kvizy-vrstvy.js?v=45f535bc';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -164,7 +164,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=d7fbebec').then((m) => {
+        import('./skola.js?v=45f535bc').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -668,7 +668,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=d7fbebec').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=45f535bc').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),
@@ -718,7 +718,7 @@ export function cestaPoSousedech({ info, ukazStat, start = null, cil = null }) {
       return;
     }
     obrazovka('🚶 Cesta po sousedech',
-      h('p', {}, 'Dojdi z ', h('strong', {}, info[z].name), ' do ', h('strong', {}, info[k].name), ' jen přes sousední státy. Co nejméně kroky!'),
+      h('p', {}, 'Dojdi z ', h('strong', {}, info[z].name), ' do ', h('strong', {}, info[k].name), ' jen přes sousední státy. Co nejméně kroků!'),
       h('p', { class: 'cesta-ted' }, vlajka(info[ted]), ` Teď jsi v zemi ${info[ted].name}. Kam dál?`),
       h('div', { class: 'stitky' }, ...info[ted].sousede.filter((x) => info[x]?.stat).map((x) => h('button', {
         type: 'button', class: `stitek${x === k ? ' aktivni' : ''}`, 'data-id': x, onclick: () => { cesta.push(x); kresli(); },
@@ -1127,16 +1127,16 @@ export function otazkyDenNoc(info, mesta, n = 8, t = new Date()) {
 // [otázka, správně, špatné…, vysvětlení, stát pro vlajku]
 const VANOCE = [
   ['Kdo nosí dárky v Česku?', 'Ježíšek', 'Děda Mráz', 'Befana', 'Sinterklaas', 'U nás nosí dárky Ježíšek na Štědrý večer 24. prosince.', 'CZE'],
-  ['Kdo nosí dárky v Rusku?', 'Děda Mráz', 'Ježíšek', 'Befana', 'Tři králové', 'V Rusku nosí dárky Děda Mráz se Sněhurkou – a to na Nový rok.', 'RUS'],
+  ['Kdo nosí dárky v Rusku?', 'Děda Mráz', 'Ježíšek', 'Befana', 'tři králové', 'V Rusku nosí dárky Děda Mráz se Sněhurkou – a to na Nový rok.', 'RUS'],
   ['Kdo nosí dětem dárky v Itálii 6. ledna?', 'čarodějnice Befana', 'Děda Mráz', 'Ježíšek', 'sob Rudolf', 'Hodná čarodějnice Befana létá na koštěti a hodným dětem nosí sladkosti.', 'ITA'],
-  ['Kdo nosí dárky ve Španělsku?', 'Tři králové', 'Děda Mráz', 'Befana', 'Joulupukki', 'Ve Španělsku přinášejí dárky Tři králové v noci na 6. ledna.', 'ESP'],
+  ['Kdo nosí dárky ve Španělsku?', 'tři králové', 'Děda Mráz', 'Befana', 'Joulupukki', 'Ve Španělsku přinášejí dárky tři králové v noci na 6. ledna.', 'ESP'],
   ['Kdy dostávají děti dárky od Sinterklaase v Nizozemsku?', '5. prosince', '24. prosince', '1. ledna', '6. ledna', 'Sinterklaas připlouvá do Nizozemska lodí a dárky nosí večer 5. prosince.', 'NLD'],
   ['Kde žije Joulupukki, finský Santa?', 'v Laponsku', 'na Sahaře', 'v Austrálii', 'na Havaji', 'Joulupukki žije na severu Finska v Laponsku – v Rovaniemi má i svou vesnici.', 'FIN'],
   ['Kde se o Vánocích chodí na pláž?', 'v Austrálii', 've Finsku', 'v Kanadě', 'v Rusku', 'Na jižní polokouli je v prosinci léto – Australané slaví Vánoce často u moře.', 'AUS'],
   ['Co se v Česku tradičně jí na Štědrý večer?', 'kapr a bramborový salát', 'krocan', 'smažené kuře', 'pizza', 'Kapr s bramborovým salátem je česká štědrovečerní klasika.', 'CZE'],
   ['Co jí o Vánocích spousta rodin v Japonsku?', 'smažené kuře', 'kapra', 'vánočku', 'krocana s brusinkami', 'V Japonsku se Vánoce moc neslaví, ale smažené kuře k nim patří – objednává se dlouho dopředu.', 'JPN'],
   ['Ve kterém státě rozbíjejí děti o Vánocích piňatu plnou sladkostí?', 'v Mexiku', 'v Norsku', 'v Japonsku', 'v Česku', 'Piňata je papírová figurka plná sladkostí – děti ji rozbíjejí holí se zavázanýma očima.', 'MEX'],
-  ['Kdo nosí dárky v USA?', 'Santa Claus', 'Ježíšek', 'Befana', 'Tři králové', 'Santa Claus přiletí na saních se soby a dárky nechá ráno 25. prosince.', 'USA'],
+  ['Kdo nosí dárky v USA?', 'Santa Claus', 'Ježíšek', 'Befana', 'tři králové', 'Santa Claus přiletí na saních se soby a dárky nechá ráno 25. prosince.', 'USA'],
   ['Kde slaví 13. prosince svátek svaté Lucie se svíčkami na hlavě?', 've Švédsku', 'v Brazílii', 'v Egyptě', 'v Japonsku', 'Ve Švédsku chodí Lucie v bílých šatech s věncem svíček na hlavě.', 'SWE'],
 ];
 export function otazkyVanoce(info, n = 8) {
@@ -1265,15 +1265,15 @@ export function otazkyDalnice(n = 10) {
 // [otázka, správně, [špatně ×3], vysvětlení]
 const TRADICE = [
   ['🧹 Kdy se pálí čarodějnice?', '30. dubna', ['1. května', '24. června', '31. října'], 'Pálení čarodějnic je poslední dubnový večer – oheň má zahnat zimu a zlé síly.'],
-  ['🌳 Co se staví 1. května?', 'máj – vysoký ozdobený strom', ['sněhulák', 'betlém', 'velikonoční strom s vajíčky'], 'Mladí lidé na vesnici staví máj a celou noc ho hlídají, aby ho jim sousedé nepokáceli.'],
+  ['🌳 Co se staví 1. května?', 'máj – vysoký ozdobený strom', ['sněhulák', 'betlém', 'velikonoční strom s vajíčky'], 'Mladí lidé na vesnici staví máj a celou noc ho hlídají, aby jim ho sousedé nepokáceli.'],
   ['🥚 Co jsou kraslice?', 'malovaná vajíčka', ['pletené pomlázky', 'velikonoční koláče', 'jarní kytičky'], 'Kraslice se malují nebo zdobí voskem a slámou a dávají se koledníkům na Velikonoce.'],
   ['🌿 Co dělají chlapci na Velikonoční pondělí?', 'chodí s pomlázkou koledovat', ['zdobí stromeček', 'pálí ohně', 'pouštějí draky'], 'Pomlázka je spletená z vrbových proutků – podle zvyku dívky „omladí“ a dodá jim zdraví.'],
   ['❄️ Koho vynášejí děti na jaře z vesnice a hodí do vody?', 'Moranu – symbol zimy', ['Krakonoše', 'Mikuláše', 'vodníka'], 'Morana je slaměná panna oblečená jako zima. Když ji děti hodí do potoka, má odejít zima a přijít jaro.'],
-  ['😈 Kdo chodí po domech 5. prosince večer?', 'Mikuláš, čert a anděl', ['Tři králové', 'Ježíšek', 'svatý Martin'], 'Hodné děti dostanou od Mikuláše sladkosti, zlobivé uhlí nebo brambory – a čert straší.'],
-  ['🐴 Kdo podle pořekadla přijíždí 11. listopadu?', 'svatý Martin na bílém koni', ['Mikuláš na saních', 'Ježíšek na oslíkovi', 'Tři králové na velbloudech'], '„Martin přijíždí na bílém koni“ – když na svatého Martina sněží, přišla zima.'],
-  ['👑 Kdy chodí koledníci jako Tři králové?', 'kolem 6. ledna', ['na Štědrý den', 'na Silvestra', 'na Velikonoce'], 'Tři králové – Kašpar, Melichar a Baltazar – píšou křídou nad dveře K+M+B a rok.'],
+  ['😈 Kdo chodí po domech 5. prosince večer?', 'Mikuláš, čert a anděl', ['tři králové', 'Ježíšek', 'svatý Martin'], 'Hodné děti dostanou od Mikuláše sladkosti, zlobivé uhlí nebo brambory – a čert straší.'],
+  ['🐴 Kdo podle pořekadla přijíždí 11. listopadu?', 'svatý Martin na bílém koni', ['Mikuláš na saních', 'Ježíšek na oslíkovi', 'tři králové na velbloudech'], '„Martin přijíždí na bílém koni“ – když na svatého Martina sněží, přišla zima.'],
+  ['👑 Kdy chodí koledníci jako tři králové?', 'kolem 6. ledna', ['na Štědrý den', 'na Silvestra', 'na Velikonoce'], 'Tři králové – Kašpar, Melichar a Baltazar – píšou křídou nad dveře K+M+B a rok.'],
   ['🍎 Co se na Štědrý večer dělá s jablkem?', 'rozkrojí se napříč – hvězdička znamená štěstí', ['peče se do cukroví', 'hází se přes rameno', 'zavěsí se do okna'], 'Když je uvnitř jádřinec ve tvaru hvězdičky, čeká rodinu podle zvyku zdraví a štěstí.'],
-  ['🎭 Čím je známý masopust?', 'průvodem masek před postem', ['pouštěním lucerniček po vodě', 'stavěním sněhuláků', 'sbíráním hub'], 'Masopust se slaví před Velikonočním postem – lidé se převlékají do masek, tancují a hodují.'],
+  ['🎭 Čím je známý masopust?', 'průvodem masek před postem', ['pouštěním lucerniček po vodě', 'stavěním sněhuláků', 'sbíráním hub'], 'Masopust se slaví před velikonočním postem – lidé se převlékají do masek, tancují a hodují.'],
   ['🐟 Které jídlo v Česku patří ke Štědrému večeru?', 'kapr a bramborový salát', ['pizza a hranolky', 'pečená husa s dýní', 'sushi'], 'Kapr s bramborovým salátem je tradiční štědrovečerní večeře. Kapři se chovají třeba v rybnících u Třeboně.'],
   ['🕯️ Kolik svíček je na adventním věnci?', 'čtyři – jedna na každou adventní neděli', ['tři', 'sedm', 'dvanáct'], 'Každou adventní neděli se zapálí další svíčka – když hoří všechny čtyři, jsou brzy Vánoce.'],
 ];
@@ -1314,7 +1314,7 @@ export function otazkyMladeStaty(info, n = 10) {
       if (roky.filter((r) => r === max).length > 1) continue;
       const [id, [rok, proc]] = ctyri.find(([, x]) => x[0] === max);
       if (otazky.some((o) => o.a === info[id].name)) continue;
-      otazky.push({ q: '🎂 Který z těchto států vznikl nejpozději?', a: info[id].name, moznosti: ctyri.map(([j]) => info[j].name), vysvetleni: `${info[id].name} je samostatná od roku ${rok}. ${proc}` });
+      otazky.push({ q: '🎂 Který z těchto států vznikl nejpozději?', a: info[id].name, moznosti: ctyri.map(([j]) => info[j].name), vysvetleni: `Stát ${info[id].name} je samostatný od roku ${rok}. ${proc}` });
     } else {
       const [id, [rok, proc]] = zamichej(vse)[0];
       if (otazky.some((o) => o.stat === info[id])) continue;

@@ -1,14 +1,14 @@
 // Nástroje pro rodiče (načtou se až při použití): profily dětí, rodičovský zámek, připomenutí přestávky,
 // skrytá témata, režim pro projektor, týdenní přehled, stránka Soukromí, technické údaje k nahlášení chyby,
 // výsledek úkolu od učitele a tisk pexesa a kvarteta.
-import { smazVsechnyFotky } from './denik.js?v=d7fbebec';
-import { h, sTvarem } from './dom.js?v=d7fbebec';
-import { TEMATA } from './kviz.js?v=d7fbebec';
-import { mluv } from './hlas.js?v=d7fbebec';
+import { smazVsechnyFotky } from './denik.js?v=45f535bc';
+import { h, sTvarem } from './dom.js?v=45f535bc';
+import { TEMATA } from './kviz.js?v=45f535bc';
+import { mluv } from './hlas.js?v=45f535bc';
 import {
   IKONY_PROFILU, KLICE_DITETE, TEMATA_SKRYTI, aktivita, dnesKlic, hashPinu, jmenoNaList, limitPrestavky, nastavLimitPrestavky, overPin, prepniProfil, profily,
   skrytaTemata, smazProfil, ulozProfily, ulozSkryta, ulozZamek, vynulujPrestavku, zamek,
-} from './rodice-zaklad.js?v=d7fbebec';
+} from './rodice-zaklad.js?v=45f535bc';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -284,7 +284,7 @@ export function sekceTyden(info = {}) {
     h('p', { class: 'poznamka' }, 'Co se plete nejvíc, je výš v „Přehledu“ – a kvíz „Procvič chyby“ to procvičí.'),
     h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv', onclick: () => stahniCsv() }, '⬇️ Stáhnout přehled 30 dní (tabulka CSV)'),
       h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-csv-kvizy', onclick: () => stahniCsv(true) }, '⬇️ Kvízy po tématech (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=d7fbebec').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
+      h('button', { type: 'button', class: 'tlacitko-sekundarni rodice-diplom', onclick: () => import('./tisk-kraje.js?v=45f535bc').then((t) => t.tiskniHtml(htmlDiplomuMesice(aktivita(), jmenoNaList()))) }, '🏅 Diplom za 30 dní (tisk)')));
 }
 
 // ------------------------------------------------------------------ přestávka (okno)
@@ -368,7 +368,7 @@ export function zeptejSeNaPin() {
       const spatne = (ctiPokusy().spatne || 0) + 1;
       const pauza = spatne % 3 === 0 ? Math.min(300, 30 * 2 ** (spatne / 3 - 1)) : 0;
       zapisPokusy({ spatne, do: pauza ? Date.now() + pauza * 1000 : 0 });
-      zprava.textContent = `❌ Špatný PIN.${pauza ? '' : ` Zbývá ${3 - (spatne % 3)} ${3 - (spatne % 3) === 1 ? 'pokus' : 'pokusy'}, pak se chvíli čeká.`}`;
+      zprava.textContent = `❌ Špatný PIN.${pauza ? '' : ` ${3 - (spatne % 3) === 1 ? 'Zbývá 1 pokus' : `Zbývají ${3 - (spatne % 3)} pokusy`}, pak se chvíli čeká.`}`;
       pole.value = '';
       if (pauza) hlidej();
       return undefined;
@@ -419,7 +419,7 @@ export function otevriSoukromi() {
       h('h2', { id: 'soukromi-nadpis' }, '🔒 Soukromí'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' },
-      h('p', {}, 'Glóbus nemá účty ani server: všechno, co si pamatuje, je jen v tomhle prohlížeči na tomhle zařízení. Nic z toho se nikam neposílá.'),
+      h('p', {}, 'Glóbus nemá účty: všechno, co si pamatuje, je jen v tomhle prohlížeči na tomhle zařízení a nikam se to neposílá. Pomocná služba Glóbusu jen zjišťuje, co hraje rádio, a ukazuje letadla a webkamery – nic z toho, co si Glóbus pamatuje, se jí neposílá.'),
       h('table', { class: 'soukromi-tabulka' }, h('tbody', {}, ...kategorie.map(([nazev, klice]) => {
         const v = velikost(klice);
         return h('tr', {}, h('td', {}, nazev), h('td', {}, v ? `${Math.max(1, Math.round(v / 1024))} kB` : '–'), h('td', {}, v ? smazat(klice, nazev.replace(/^\S+ /, '').toLowerCase()) : null));
@@ -432,7 +432,7 @@ export function otevriSoukromi() {
             const b = e.currentTarget;
             if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = 'Opravdu smazat fotky, hlasové vzkazy a uložené články? Nejde to vrátit.'; return; }
             b.disabled = true;
-            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=d7fbebec').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=d7fbebec').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+            await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=45f535bc').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=45f535bc').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
             b.replaceWith(h('span', { class: 'poznamka soukromi-db-smazano' }, '✓ Smazáno'));
           },
         }, 'Smazat'))))),
@@ -441,7 +441,7 @@ export function otevriSoukromi() {
         if (!b.dataset.potvrd) { b.dataset.potvrd = '1'; b.textContent = '⚠️ Opravdu smazat úplně všechno (i nastavení, fotky v deníku a uložené články)?'; return; }
         b.disabled = true;
         for (const k of vse()) try { localStorage.removeItem(k); } catch { /* nic */ }
-        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=d7fbebec').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=d7fbebec').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
+        await Promise.all([smazVsechnyFotky(), window.globus?.smazUlozeneClanky?.(), import('./rodice3.js?v=45f535bc').then((r3) => r3.smazHlasoveVzkazy()).catch(() => {}), import('./rodice2.js?v=45f535bc').then((r2) => r2.smazFotkyOtazek()).catch(() => {})]);
         location.reload();
       } }, '🗑️ Smazat všechno')),
       h('h3', {}, 'Kam se glóbus připojuje'),

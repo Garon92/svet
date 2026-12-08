@@ -303,7 +303,7 @@ export const SLOVNIK = {
   'Ukážu název, ty klikneš na mapu.': 'I show a name, you click on the map.',
   'Ukážu fotku nebo otázku, ty klikneš na mapu.': 'I show a photo or a question, you click on the map.', 'Na čas': 'Timed', 'Bez času': 'No timer',
   'Kolik otázek': 'How many questions', '🔄 Otočit': '🔄 Flip', '🖨️ Kartičky k vystřižení': '🖨️ Cut-out cards', '🌍 Zpět na Zemi': '🌍 Back to Earth',
-  '🌍 Ukaž na glóbu': '🌍 Show on the globe', 'Hledej planetu, místo nebo dnešní Zemi…': "Search for a planet, a place or today's Earth…",
+  '🌍 Ukaž na glóbu': '🌍 Show me on the globe', 'Hledej planetu, místo nebo dnešní Zemi…': "Search for a planet, a place or today's Earth…",
   '🚀 Vesmír': '🚀 Space', 'Zavřít a vrátit se na Zemi': 'Close and return to Earth',
   '📏 Jak velká je Sluneční soustava?': '📏 How big is the Solar System?', '🌙 Dnes večer na obloze': '🌙 Tonight in the sky',
   '📏 Jak velké to je?': '📏 How big is it?', '🎯 Vesmírný kvíz': '🎯 Space quiz', '🧑‍🚀 Lidé ve vesmíru': '🧑‍🚀 People in space', 'Všechny': 'All',
@@ -358,6 +358,87 @@ export const SLOVNIK = {
   '📅 Stáhnout připomenutí (.ics)': '📅 Download reminder (.ics)', '🙈 Skrýt témata': '🙈 Hide topics', '⬇️ Stáhnout zálohu': '⬇️ Download backup',
   '← Zpět do pasu': '← Back to the passport',
   '🗂️ Sdílet sadu otázek souborem (třeba s kolegy ve škole)': '🗂️ Share a question set as a file (e.g. with colleagues at school)',
+  // Hra o území (nastavení Souboje o mapu): rychlé hry, mapy, hráči, druhy otázek a další možnosti.
+  'Hra o území': 'Territory game', 'Rychlá hra': 'Quick game', 'Kraje Česka, ty a počítač': 'Czech regions, you and the computer',
+  'Ve dvou': 'Two players', 'Evropa, dva hráči a počítač': 'Europe, two players and the computer', 'Velký souboj': 'Big battle',
+  'Celý svět, ty a dva počítače': 'Whole world, you and two computers', 'nebo si nastav vlastní hru': 'or set up your own game',
+  'Kraje Česka': 'Czech regions', 'Evropa': 'Europe', 'Afrika': 'Africa', 'Asie': 'Asia', 'Amerika': 'America', 'Austrálie a Oceánie': 'Australia and Oceania',
+  'Kdo hraje': 'Who is playing', '➕ Hráč': '➕ Player', '➕ Počítač': '➕ Computer', 'Počítač': 'Computer', 'Člověk': 'Human', 'Odebrat ze hry': 'Remove from the game',
+  'Hlavní a krajská města': 'Capitals and regional cities', 'Sousedé': 'Neighbours', 'Kde žije víc lidí': 'Where more people live', 'Měny': 'Currencies',
+  'Hory': 'Mountains', 'Počet obyvatel': 'Number of people', 'Jídla': 'Food', 'Pozdravy': 'Greetings', 'Porovnávání': 'Comparing',
+  'Srovnání s Českem': 'Compared with Czechia', 'Značky aut': 'Number plates', 'Města v kraji': 'Towns in the region',
+  'Klepnutím zapni nebo vypni druh otázek. Aspoň jeden musí zůstat.': 'Tap to turn a type of question on or off. At least one must stay.',
+  '✓ Všechny': '✓ All', '🏳️ Jen vlajky': '🏳️ Only flags', '🏛️ Jen hlavní města': '🏛️ Only capitals', '🏛️ Jen krajská města': '🏛️ Only regional cities',
+  '🗺️ Zeměpis': '🗺️ Geography', '🎭 Lidé a kultura': '🎭 People and culture', '🏰 Města a hrady': '🏰 Towns and castles',
+  'Délka hry': 'Game length', 'Do rozdělení mapy': 'Until the whole map is taken', 'Počítač hraje': 'The computer plays',
+  'Začátečník': 'Beginner', 'Lehký': 'Easy', 'Střední': 'Medium', 'Chytrý': 'Clever', 'Vyrovnaný – jako ty': 'Even – like you',
+  'Tahy počítače': "Computer's turns", 'Normální': 'Normal speed', 'Rychlá': 'Fast', 'Čeká na „Dál“': 'Waits for “Next”',
+  'Vybereme si sami': 'We choose ourselves', 'Rozdělí je glóbus': 'The globe hands them out',
+  '🐣 Lehčí otázky': '🐣 Easier questions', 'Tři možnosti místo čtyř, bez nejtěžších otázek a s žolíkem navíc.': 'Three options instead of four, no hardest questions and an extra joker.',
+  '🔊 Předčítat otázky nahlas': '🔊 Read the questions aloud',
+  '🎲 Náhodné události – občas štěstí (hvězda navíc), nebo bouře (tah se vynechá)': '🎲 Random events – sometimes luck (an extra star), sometimes a storm (a turn is skipped)',
+  '👆 Před útokem ukázat, co získám (a zeptat se) – proti omylům na malých státech': '👆 Before an attack, show what I would win (and ask) – stops mistakes on small countries',
+  '❓ Jak se hraje': '❓ How to play', '▶ Pokračovat ve hře': '▶ Continue the game', 'Smazat': 'Delete', 'Ano, nová hra': 'Yes, a new game', 'Ne, zpátky': 'No, go back',
+  // Barvy na mapě (výběr v legendě)
+  'Žádná – běžná mapa': 'None – ordinary map', 'Teplota v lednu': 'Temperature in January', 'Teplota v červenci': 'Temperature in July',
+  'Srážky za rok': 'Rain and snow in a year', 'Lesy': 'Forests', 'Obyvatelé v čase (1960–2024)': 'Population over time (1960–2024)',
+  'Písma světa': 'Writing systems of the world', 'Mistrovství světa ve fotbale': 'Football World Cup', 'Kde se platí eurem': 'Where people pay in euros',
+  'Kde se jezdí vlevo': 'Where people drive on the left', 'Měny světa': 'Currencies of the world', 'Zásuvky ve světě': 'Plug sockets around the world',
+  'Moře, nebo vnitrozemí': 'Sea or landlocked', 'Nejvyšší hora státu': "The country's highest mountain", 'Kolikrát větší než Česko': 'How many times bigger than Czechia',
+  'Kolik hranic od Česka': 'How many borders from Czechia', 'Počet sousedů': 'Number of neighbours', 'Kde se dnes slaví': 'Where people celebrate today',
+  'Roční období právě teď': 'The season right now', 'Jak dlouhý je dnes den': 'How long the day is today', 'Kolik je tam teď hodin': 'What time it is there now',
+  'Víc časových pásem': 'More than one time zone', 'Ve kterém sportu jsou slavní': 'Which sport they are famous for', 'Kde se mění čas (letní čas)': 'Where clocks change (summer time)',
+  // Výpravy a lekce: tlačítka mezi zastávkami
+  'Další ▶': 'Next ▶', '◀ Zpět': '◀ Back', 'Otázky ▶': 'Questions ▶', '← Jiná lekce': '← Another lesson', '🔭 Rozhlédni se kolem': '🔭 Look around',
+  '← Jiná výprava': '← Another trip', 'Dokončit ✓': 'Finish ✓', 'Přečíst zastávku': 'Read this stop aloud', '⏸ Pozastavit': '⏸ Pause', '▶ Přehrávat': '▶ Play',
+  'Číst nahlas a pokračovat samo': 'Read aloud and go on by itself',
+  // Moje na mapě, Bez internetu, nápověda
+  'Můj deník cestovatele': "My traveller's diary", 'Moje objevené státy (z pasu)': 'My discovered countries (from the passport)',
+  'Kde jsme byli (podle deníku)': 'Where we have been (from the diary)', 'Co už umím (z kvízů)': 'What I already know (from quizzes)',
+  'Co uložit': 'What to save', 'Pravěk a dinosauři': 'Prehistory and dinosaurs', 'Planety a vesmír': 'Planets and space', 'Vlajky v kartách': 'Flags in the cards',
+  'Co bez internetu funguje?': 'What works without the internet?', '✓ Funguje': '✓ Works', '✗ Potřebuje internet': '✗ Needs the internet',
+  'Co tu můžu dělat?': 'What can I do here?', 'Přístupnost': 'Accessibility', 'Světadíly a oceány': 'Continents and oceans',
+  // Prostředí zvířat a rostlin (legenda a karta), údaje o planetách, názvy planet
+  'savany a suché křoviny': 'savannas and dry scrubland', 'stepi a prérie': 'steppes and prairies', 'pouště': 'deserts', 'deštné pralesy': 'rainforests',
+  'lesy': 'forests', 'hory': 'mountains', 'polární kraje': 'polar regions', 'moře a oceány': 'seas and oceans', 'řeky, jezera a mokřady': 'rivers, lakes and wetlands',
+  'pouště a suché kraje': 'deserts and dry lands', 'tundra a polární kraje': 'tundra and polar regions', 'moře a mořská pobřeží': 'seas and coasts',
+  'pole, sady a zahrady – pěstují je lidé': 'fields, orchards and gardens – grown by people',
+  'Průměr': 'Diameter', 'Rok': 'Year', 'Teplota': 'Temperature', 'Den': 'Day', 'Otočení kolem osy': 'One spin on its axis', 'Gravitace': 'Gravity',
+  'Z čeho je': 'What it is made of', 'Vzduch': 'Air', 'Stáří': 'Age', 'Povrch': 'Surface', 'Den a rok': 'Day and year', 'Od Slunce': 'From the Sun',
+  'Vzdálenost od Země': 'Distance from Earth', 'Severní polární čepička': 'North polar cap',
+  'Slunce': 'Sun', 'Merkur': 'Mercury', 'Venuše': 'Venus', 'Země': 'Earth', 'Uran': 'Uranus', 'Neptun': 'Neptune',
+  // Témata kvízu (s ikonou na konci) a pas
+  'Dinosauři': 'Dinosaurs', 'Hymny': 'Anthems', 'Planety': 'Planets', 'Satelitní hádanka': 'Satellite puzzle', 'Souhvězdí': 'Constellations',
+  'Stopovačka': 'Trail hunt', 'Svátky světa': 'Holidays of the world',
+  'Můj cestovatelský pas': 'My travel passport', 'Moje státy na glóbu': 'My countries on the globe', 'Obrázek mých států': 'A picture of my countries',
+  'Nálepky za hvězdy': 'Stickers for stars', 'Razítka z vesmíru a z minulosti': 'Stamps from space and the past',
+  'Přenést pas a deník na jiné zařízení': 'Move the passport and diary to another device',
+  // Karty států, měst a míst – popisky údajů (fakt/faktSiroky v app.js a dalších modulech).
+  'Auta jezdí': 'Driving side', 'Co to znamená': 'What it means', 'Co znamená jméno': 'What the name means', Druh: 'Type',
+  Délka: 'Length', 'Délka v Česku': 'Length in Czechia', 'Dřívější jméno': 'Former name', 'Historická země': 'Historical land',
+  Hloubka: 'Depth', 'Jak na tom je': 'How it is doing', 'Jí se i jinde': 'Also eaten in', Kde: 'Where', 'Kde (anglicky)': 'Where (in English)',
+  'Kde se slaví': 'Where it is celebrated', 'Kde to je': 'Where it is', 'Kde žije': 'Where it lives', Kdy: 'When',
+  'Když je u nás poledne': 'When it is noon in Czechia', Kolik: 'How much', Kraj: 'Czech region', 'Krajské město': 'Regional capital',
+  Latinsky: 'In Latin', Letadlo: 'Plane', 'Letí na': 'Flying to', 'Moje místo': 'My place', 'Městská část': 'City district',
+  'Na stanici je': 'At the station it is', 'Nadmořská výška': 'Height above sea level', 'Naleziště dnes': 'Fossil site today',
+  'Nejbližší obec': 'Nearest village', 'Nejbližší větší město': 'Nearest bigger town', 'Nejvyšší vrchol': 'Highest peak', Obcí: 'Municipalities',
+  Obyvatel: 'Inhabitants', 'Obyvatel (i s okolím)': 'Inhabitants (with suburbs)', 'Od domova': 'From home', 'Od tebe': 'From you',
+  'Odkud je': 'Where it comes from', Okres: 'District', 'Okresní město': 'District town', 'Patří k': 'Belongs to',
+  'Pod hladinou moře': 'Below sea level', Potrava: 'Diet', Poznámka: 'Note', Prostředí: 'Habitat', 'Proti Praze': 'Compared with Prague',
+  'Právě letí nad': 'Now flying over', 'Píše se': 'Written as', 'Přesnost polohy': 'Location accuracy', Registrace: 'Registration',
+  'Roční období teď': 'Season right now', Rychlost: 'Speed', 'Samostatný stát od': 'Independent since', 'Slavná osobnost': 'Famous person',
+  'Slavná stavba': 'Famous building', 'Slunce dnes': 'Sun today', Symbol: 'Symbol', 'Tady je stát': 'Country here', 'Ve sportu': 'In sports',
+  'Velká města': 'Big cities', 'Vlévá se do': 'Flows into', Vzdálenost: 'Distance', Zapsáno: 'Saved on', Znak: 'Coat of arms',
+  Značení: 'Route number', Zásuvka: 'Plug socket', Údaje: 'Facts', 'Část obce': 'Part of', 'Letní hry': 'Summer Games',
+  Letadlem: 'By plane', 'Zimní hry': 'Winter Games', 'Podobně velký stát': 'Country of similar size', 'Kdy kvete': 'When it blooms',
+  'Hudební nástroj': 'Musical instrument', Ostrovy: 'Islands', Pozdrav: 'Greeting', Pořadí: 'Rank', Plocha: 'Surface area',
+  'Krátká historie': 'Short history', Obvod: 'Perimeter', 'Časový posun': 'Time difference', Autem: 'By car', 'Stará SPZ': 'Old number plate',
+  'Dnešní SPZ': 'Number plate today', 'Na kole': 'By bike', Pěšky: 'On foot', 'Po silnici': 'By road', 'První výstup': 'First ascent',
+  'Věděl jsi?': 'Did you know?', 'Jiný náhodný stát': 'A different random country',
+  'Číst dál na Wikipedii': 'Read more on Wikipedia', 'Nahrávka z Wikimedia Commons': 'Recording from Wikimedia Commons',
+  'Kolik tu stojí zmrzlina?': 'How much is an ice cream here?', 'Světová banka': 'World Bank', 'česká Wikipedie': 'Czech Wikipedia',
+  'Česká národní banka': 'Czech National Bank', 'Ukázat všechny na mapě': 'Show all on the map', 'Slepá mapa kraje': 'Blank map of the region',
+  'Největší města a obce': 'Biggest towns and villages', 'Výškový profil napříč': 'Elevation profile across',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
 const ATRIBUTY = ['aria-label', 'title', 'placeholder'];
@@ -377,6 +458,19 @@ const VZORY_EN = [
   // Mapa Glóbusu: „Vesmír, 12 věcí“ a „Stezky – kudy začít – Moje“.
   [/^(.+), (\d+) (?:věc|věci|věcí)$/s, (_, x, n) => `${vnitrek(x, SLOVNIK)}, ${n} ${n === '1' ? 'item' : 'items'}`],
   [/^(.+) – (Objevuj|Hraj|Moje)$/s, (_, x, d) => `${vnitrek(x, SLOVNIK)} – ${SLOVNIK[d]}`],
+  // Hra o území: „39 států · umíš 80 %“, „Krátká (8 kol)“, „🌍 Celý svět · 3 hráči · asi 20 min“, lekce před hrou, druhy otázek.
+  [/^(\d+) (krajů|států)( · umíš (\d+) %)?$/, (_, n, co, u, p) => `${n} ${co === 'krajů' ? 'regions' : 'countries'}${u ? ` · you know ${p} %` : ''}`],
+  [/^(Krátká|Střední|Dlouhá) \((\d+) kol\)$/, (_, d, n) => `${{ Krátká: 'Short', Střední: 'Medium', Dlouhá: 'Long' }[d]} (${n} rounds)`],
+  [/^(.+) · (\d+) hráči · asi (\d+) min$/s, (_, x, n, m) => `${vnitrek(x, SLOVNIK)} · ${n} players · about ${m} min`],
+  [/^📖 Nejdřív si projdi lekci (.+)$/s, (_, x) => `📖 First go through the lesson: ${vnitrek(x, SLOVNIK)}`],
+  [/^❓ Otázky: všechny druhy$/, '❓ Questions: all types'], [/^❓ Otázky: (\d+) z (\d+) druhů$/, '❓ Questions: $1 of $2 types'],
+  // Bez internetu: „🦖 Pravěk a dinosauři (2,1 MB)“ – jen když je název ve slovníku.
+  [/^(.+) \((\d+(?:,\d+)? [MG]B)\)$/s, (m, x, v) => (vnitrek(x, SLOVNIK) === x ? m : `${vnitrek(x, SLOVNIK)} (${v.replace(',', '.')})`)],
+  [/^📥 Uložit do zařízení \(asi (\d+) MB\)$/, '📥 Save to this device (about $1 MB)'],
+  // Karta státu: „🌡️ Počasí a podnebí – Paříž“, „🎯 Kvíz: státy – Evropa“, „🏫 Lekce: Evropa“, „🧩 Skládačka: Evropa“.
+  [/^Počasí a podnebí – (.+)$/s, (_, x) => `Weather and climate – ${x}`], [/^Počítání a „děkuji“ – (.+)$/s, (_, x) => `Counting and “thank you” – ${x}`],
+  [/^Kvíz: státy – (.+)$/s, (_, x) => `Quiz: countries – ${vnitrek(x, SLOVNIK)}`], [/^Lekce: (.+)$/s, (_, x) => `Lesson: ${vnitrek(x, SLOVNIK)}`],
+  [/^Skládačka: (.+)$/s, (_, x) => `Puzzle: ${vnitrek(x, SLOVNIK)}`],
 ];
 const VZORY_CS = [
   [/^Question (\d+) of (\d+)/, 'Otázka $1 z $2'], [/^Question (\d+) · ∞ until the first mistake/, 'Otázka $1 · ∞ do první chyby'],
@@ -388,12 +482,26 @@ const VZORY_CS = [
   [/^⏱ (\d+) seconds per question$/, '⏱ $1 sekund na otázku'],
   [/^(.+), (\d+) items?$/s, (_, x, n) => `${vnitrek(x, OBRACENE)}, ${n} ${slovoVeci(Number(n))}`],
   [/^(.+) – (Explore|Play|My stuff)$/s, (_, x, d) => `${vnitrek(x, OBRACENE)} – ${OBRACENE[d]}`],
+  [/^(\d+) (regions|countries)( · you know (\d+) %)?$/, (_, n, co, u, p) => `${n} ${co === 'regions' ? 'krajů' : 'států'}${u ? ` · umíš ${p} %` : ''}`],
+  [/^(Short|Medium|Long) \((\d+) rounds\)$/, (_, d, n) => `${{ Short: 'Krátká', Medium: 'Střední', Long: 'Dlouhá' }[d]} (${n} kol)`],
+  [/^(.+) · (\d+) players · about (\d+) min$/s, (_, x, n, m) => `${vnitrek(x, OBRACENE)} · ${n} hráči · asi ${m} min`],
+  [/^📖 First go through the lesson: (.+)$/s, (_, x) => `📖 Nejdřív si projdi lekci ${vnitrek(x, OBRACENE)}`],
+  [/^❓ Questions: all types$/, '❓ Otázky: všechny druhy'], [/^❓ Questions: (\d+) of (\d+) types$/, '❓ Otázky: $1 z $2 druhů'],
+  [/^(.+) \((\d+(?:\.\d+)? [MG]B)\)$/s, (m, x, v) => (vnitrek(x, OBRACENE) === x ? m : `${vnitrek(x, OBRACENE)} (${v.replace('.', ',')})`)],
+  [/^📥 Save to this device \(about (\d+) MB\)$/, '📥 Uložit do zařízení (asi $1 MB)'],
+  [/^Weather and climate – (.+)$/s, (_, x) => `Počasí a podnebí – ${x}`], [/^Counting and “thank you” – (.+)$/s, (_, x) => `Počítání a „děkuji“ – ${x}`],
+  [/^Quiz: countries – (.+)$/s, (_, x) => `Kvíz: státy – ${vnitrek(x, OBRACENE)}`], [/^Lesson: (.+)$/s, (_, x) => `Lekce: ${vnitrek(x, OBRACENE)}`],
+  [/^Puzzle: (.+)$/s, (_, x) => `Skládačka: ${vnitrek(x, OBRACENE)}`],
 ];
 const slovoVeci = (n) => (n === 1 ? 'věc' : n >= 2 && n <= 4 ? 'věci' : 'věcí');
 
 // „Přečíst: …“ u tlačítek 🔊 (bublinka a popisek pro čtečku): popisek se najde ve slovníku i bez ikony na začátku.
 const bezIkony = (s) => s.replace(/^[^\p{L}\p{N}]+/u, '');
 const BEZ_IKON = new Map();
+// „⏳ Minulost a čas“: ikona a text v jednom uzlu – přeloží se text za ikonou, když je ve slovníku.
+const IKONA_NA_ZACATKU = /^([^\p{L}\p{N}„“"(]+)(\p{L}.*)$/su;
+// „Planety 🪐“: ikona za textem.
+const IKONA_NA_KONCI = /^(\p{L}.*?)(\s+[^\p{L}\p{N}]+)$/su;
 function vnitrek(x, slovnik) {
   if (slovnik[x]) return slovnik[x];
   if (!BEZ_IKON.has(slovnik)) {
@@ -401,15 +509,29 @@ function vnitrek(x, slovnik) {
     for (const [k, v] of Object.entries(slovnik)) { const kk = bezIkony(k); if (kk && kk !== k && !m.has(kk)) m.set(kk, bezIkony(v)); }
     BEZ_IKON.set(slovnik, m);
   }
-  return BEZ_IKON.get(slovnik).get(x) ?? x;
+  const bez = BEZ_IKON.get(slovnik).get(x);
+  if (bez != null) return bez;
+  const ik = x.match(IKONA_NA_ZACATKU);
+  return ik && slovnik[ik[2]] ? ik[1] + slovnik[ik[2]] : x;
 }
 
 function prelozText(t, slovnik) {
   const s = t.trim();
   if (!s) return null;
   if (slovnik[s]) return t.replace(s, () => slovnik[s]);
+  const ik = s.match(IKONA_NA_ZACATKU);
+  if (ik && slovnik[ik[2]]) return t.replace(s, () => ik[1] + slovnik[ik[2]]);
+  const ik2 = s.match(IKONA_NA_KONCI);
+  if (ik2 && slovnik[ik2[1]]) return t.replace(s, () => slovnik[ik2[1]] + ik2[2]);
+  const vzory = slovnik === SLOVNIK ? VZORY_EN : VZORY_CS;
   let v = s;
-  for (const [vzor, za] of slovnik === SLOVNIK ? VZORY_EN : VZORY_CS) v = v.replace(vzor, za);
+  for (const [vzor, za] of vzory) v = v.replace(vzor, za);
+  // „🦁 Hráč 1“: vzor platí i pro text za ikonou.
+  if (v === s && ik) {
+    let w = ik[2];
+    for (const [vzor, za] of vzory) w = w.replace(vzor, za);
+    if (w !== ik[2]) v = ik[1] + w;
+  }
   return v === s ? null : t.replace(s, () => v);
 }
 

@@ -28,7 +28,9 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
   [Open Data Commons Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/) – `data/desky.json`.
 - Česko: © [přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) – soubory `data/cesko_*.json` jsou
   z OpenStreetMap odvozené, a proto jsou pod licencí [ODbL](https://opendatacommons.org/licenses/odbl/).
-- České názvy, počet obyvatel, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).
+- České názvy, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).
+- Počet obyvatel států (karty, kvízy, tematické mapy): [Světová banka](https://data.worldbank.org/indicator/SP.POP.TOTL)
+  (CC BY 4.0), nejnovější rok – `tools/build_data.py`; Vatikán a Tchaj-wan z Wikidat.
 - Lesnatost států (tematická mapa Lesy): [Světová banka](https://data.worldbank.org/indicator/AG.LND.FRST.ZS) podle FAO
   (CC BY 4.0) – `data/lesnatost.json` z `tools/build_lesnatost.py`; rozhledny Česka: Wikidata (CC0) – `tools/build_rozhledny.py`.
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;

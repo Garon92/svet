@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=d7fbebec';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=d7fbebec';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=d7fbebec';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=45f535bc';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=45f535bc';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=45f535bc';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -144,7 +144,7 @@ export const VYPRAVY = [
       { nadpis: 'Bukovec – nejvýchodnější', bod: [18.86, 49.55], zoom: 11, wiki: 'Bukovec (okres Frýdek-Místek)', text: 'Obec Bukovec u Jablunkova je nejvýchodnější místo Česka, u hranice s Polskem a Slovenskem.' },
       { nadpis: 'Soutok Moravy a Dyje', bod: [16.94, 48.62], zoom: 11, wiki: 'Morava (řeka)', text: 'Na soutoku se stýkají hranice Česka, Slovenska a Rakouska. Lužní lesy tu bývají zaplavené.' },
       { nadpis: 'Vyšší Brod – nejjižnější', bod: [14.33, 48.55], zoom: 11, wiki: 'Vyšší Brod', text: 'Nejjižnější bod Česka je u Studánek nedaleko Vyššího Brodu na Šumavě.' },
-      { nadpis: 'Zpátky uprostřed', bod: [15.34, 49.74], zoom: 7, wiki: 'Česko', text: 'Hranice Česka měří přes 2 200 km. Uprostřed země leží – podle toho, jak se počítá – nedaleko Číhoště na Vysočině.' },
+      { nadpis: 'Zpátky uprostřed', bod: [15.34, 49.74], zoom: 7, wiki: 'Česko', text: 'Hranice Česka měří přes 2 200 km. Střed Česka leží – podle toho, jak se počítá – nedaleko Číhoště na Vysočině.' },
     ],
   },
   {
@@ -352,7 +352,7 @@ export const VYPRAVY = [
     id: 'rekordy-zeme', nazev: 'Rekordy Země', ikona: '🏆', popis: 'Nejvyšší hora, nejhlubší místo, největší ostrov, nejvyšší vodopád, nejsušší i nejchladnější místo na Zemi.',
     kroky: [
       { nadpis: 'Nejvyšší hora – Mount Everest', bod: [86.925, 27.9881], zoom: 9, wiki: 'Mount Everest', text: 'Mount Everest v Himálaji je s 8 849 metry nejvyšší horou světa. Na vrcholu je tak řídký vzduch, že horolezci většinou dýchají kyslík z lahví.' },
-      { nadpis: 'Nejhlubší místo – Marianský příkop', bod: [142.2, 11.35], zoom: 6, wiki: 'Marianský příkop', text: 'V Marianském příkopu v Tichém oceánu je dno skoro 11 kilometrů pod hladinou. Kdyby tam někdo postavil Mount Everest, jeho vrchol by byl pořád přes 2 km pod vodou.' },
+      { nadpis: 'Nejhlubší místo – Mariánský příkop', bod: [142.2, 11.35], zoom: 6, wiki: 'Mariánský příkop', text: 'V Mariánském příkopu v Tichém oceánu je dno skoro 11 kilometrů pod hladinou. Kdyby tam někdo postavil Mount Everest, jeho vrchol by byl pořád přes 2 km pod vodou.' },
       { nadpis: 'Největší ostrov – Grónsko', bod: [-42, 72], zoom: 3.4, wiki: 'Grónsko', text: 'Grónsko je největší ostrov světa (Austrálie se počítá jako světadíl). Skoro celé ho pokrývá led, místy silný přes tři kilometry.' },
       { nadpis: 'Nejvyšší vodopád – Salto Ángel', bod: [-62.5356, 5.9675], zoom: 12, wiki: 'Salto Ángel', text: 'Ve Venezuele padá voda vodopádu Salto Ángel z výšky 979 metrů – skoro kilometr. Než dopadne, velká část se rozpráší na mlhu.' },
       { nadpis: 'Největší jezero – Kaspické moře', bod: [51, 41.7], zoom: 5, wiki: 'Kaspické moře', text: 'Kaspické moře je ve skutečnosti největší jezero světa. Je slané a tak velké, že by se do něj vešlo Česko skoro pětkrát.' },
@@ -484,7 +484,7 @@ export const VYPRAVY = [
   {
     id: 'cesko', nazev: 'Česko za jeden den', ikona: '🇨🇿', popis: 'Hrady, skály, propasti a hory – to nejlepší z Česka.',
     kroky: [
-      { nadpis: 'Pražský hrad', bod: [14.4, 50.09], zoom: 13.5, wiki: 'Pražský hrad', text: 'Pražský hrad bylo sídlo českých knížat a králů a dnes tu sídlí prezident. Uprostřed stojí katedrála svatého Víta.' },
+      { nadpis: 'Pražský hrad', bod: [14.4, 50.09], zoom: 13.5, wiki: 'Pražský hrad', text: 'Pražský hrad byl sídlem českých knížat a králů a dnes tu sídlí prezident. Uprostřed stojí katedrála svatého Víta.' },
       { nadpis: 'Kutná Hora', bod: [15.2636, 49.9449], zoom: 13.5, wiki: 'Chrám svaté Barbory', text: 'Kutná Hora zbohatla na stříbře – razily se tu pražské groše. Chrám svaté Barbory je památkou UNESCO.' },
       { nadpis: 'Sněžka', bod: [15.7403, 50.7361], zoom: 12, wiki: 'Sněžka', text: 'Sněžka v Krkonoších je nejvyšší hora Česka, 1 603 metrů. Na vrcholu stojí česká poštovna i polská meteorologická stanice.' },
       { nadpis: 'Adršpašské skály', bod: [16.115, 50.6114], zoom: 13, wiki: 'Adršpašsko-teplické skály', text: 'Adršpašsko-teplické skály jsou skalní město s pískovcovými věžemi. Některé mají jména – třeba Starosta a Starostová.' },
@@ -615,7 +615,7 @@ export const VYPRAVY = [
       { nadpis: 'Tichý oceán', bod: [-118, -20], zoom: 2.6, pres: [[-76.5, -52], [-84, -38]], wiki: 'Tichý oceán', text: 'Za průlivem se otevřel nekonečný oceán. Byl tak klidný, že ho Magalhães nazval Tichý. Plavba přes něj trvala přes tři měsíce – námořníci hladověli a jedli i kůži z lodního vybavení.' },
       { nadpis: 'Guam', bod: [144.79, 13.44], zoom: 5, pres: [[-150, -6], [175, 8]], wiki: 'Guam', text: 'V březnu 1521 konečně přistáli na ostrově Guam a dostali čerstvé jídlo.' },
       { nadpis: 'Mactan, Filipíny', bod: [123.98, 10.31], zoom: 6, pres: [[132, 11.5]], wiki: 'Mactan', text: 'Na Filipínách se Magalhães zapletl do sporu místních vládců. 27. dubna 1521 v bitvě na ostrově Mactan zahynul.' },
-      { nadpis: 'Moluky – ostrovy koření', bod: [127.4, 0.68], zoom: 5, pres: [[125.5, 6]], wiki: 'Moluky', text: 'V listopadu 1521 doplula zbylá posádka na Moluky. Hřebíček a další koření bylo v Evropě tak drahé, že náklad jediné lodi zaplatil celou výpravu.' },
+      { nadpis: 'Moluky – ostrovy koření', bod: [127.4, 0.68], zoom: 5, pres: [[125.5, 6]], wiki: 'Moluky', text: 'V listopadu 1521 doplula zbylá posádka na Moluky. Hřebíček a další koření byly v Evropě tak drahé, že náklad jediné lodi zaplatil celou výpravu.' },
       { nadpis: 'Mys Dobré naděje', bod: [18.47, -34.6], zoom: 5, pres: [[118, -12], [80, -32], [40, -37]], wiki: 'Mys Dobré naděje', text: 'Poslední loď Victoria pod velením Juana Sebastiána Elcana přeplula Indický oceán a obeplula jižní cíp Afriky.' },
       { nadpis: 'Zpátky ve Španělsku', bod: [-6.35, 36.78], zoom: 3.5, pres: [[4, -15], [-15, 6], [-23, 15], [-17, 30]], wiki: 'Juan Sebastián Elcano', text: '6. září 1522 se do Španělska vrátila jediná loď s 18 muži. Byla to první plavba kolem celé Země – dokázali, že se Země dá obeplout dokola.' },
     ],
@@ -701,7 +701,7 @@ export const VYPRAVY = [
       { nadpis: 'Velká Morava', dejiny: 880, bod: [17.08, 48.8], zoom: 4.8, wiki: 'Velkomoravská říše', text: 'Za knížete Svatopluka byla Velkomoravská říše nejmocnějším slovanským státem. Jedním z jejích center bylo hradiště Mikulčice. Konstantin a Metoděj sem přinesli slovanské písmo – hlaholici.' },
       { nadpis: 'Král železný a zlatý', dejiny: 1270, bod: [15.2, 48.6], zoom: 3.9, wiki: 'Přemysl Otakar II.', text: 'Přemysl Otakar II. vládl od Krkonoš až k Jadranu. Říkali mu král železný – pro sílu jeho vojska – a zlatý – pro bohatství ze stříbrných dolů.' },
       { nadpis: 'Karel IV.', dejiny: 1378, bod: [14.42, 50.09], zoom: 4.6, wiki: 'Karel IV.', text: 'Karel IV. byl českým králem a římským císařem. Praha patřila k největším městům Evropy – založil tu univerzitu a Nové Město a začal stavět Karlův most.' },
-      { nadpis: 'Třicetiletá válka', dejiny: 1648, bod: [14.4, 50.09], zoom: 4.2, wiki: 'Třicetiletá válka', text: 'Válka začala roku 1618 v Praze a trvala třicet let. Skončila Vestfálským mírem v roce 1648. České země pak zůstaly součástí habsburské monarchie.' },
+      { nadpis: 'Třicetiletá válka', dejiny: 1648, bod: [14.4, 50.09], zoom: 4.2, wiki: 'Třicetiletá válka', text: 'Válka začala roku 1618 v Praze a trvala třicet let. Skončila vestfálským mírem v roce 1648. České země pak zůstaly součástí habsburské monarchie.' },
       { nadpis: 'Bitva tří císařů', dejiny: 1812, bod: [16.76, 49.13], zoom: 4.4, wiki: 'Bitva u Slavkova', text: 'Roku 1805 porazil Napoleon u Slavkova u Brna rakouského a ruského císaře. České země tehdy patřily do Rakouského císařství.' },
       { nadpis: 'Rakousko-Uhersko', dejiny: 1914, bod: [16.37, 48.21], zoom: 4, wiki: 'Rakousko-Uhersko', text: 'Naše země byly součástí Rakouska-Uherska s hlavním městem Vídní. V létě 1914 začala první světová válka.' },
       { nadpis: 'Československo', dejiny: 1925, bod: [19, 49], zoom: 4.3, wiki: 'Československo', text: '28. října 1918 vzniklo Československo – o rok později se k němu připojila i Podkarpatská Rus. Jeho prvním prezidentem byl Tomáš Garrigue Masaryk.' },
@@ -927,7 +927,7 @@ export const VYPRAVY = [
       { nadpis: 'Staroměstský orloj', bod: [14.4206, 50.087], zoom: 16, wiki: 'Staroměstský orloj', text: 'Nejstarší orloj na světě, který pořád funguje – od roku 1410 ukazuje čas i to, kde je na obloze Slunce a Měsíc. Každou celou hodinu se v okénkách ukážou apoštolové a kostlivec zazvoní zvoncem.' },
       { nadpis: 'Orloj Martina Chaloupky', bod: [14.8644, 50.7397], zoom: 16, wiki: 'Orloj Martina Chaloupky', text: 'Orloj inspirovaný tím pražským. Od roku 2008 stál v Kryštofově Údolí naproti muzeu betlémů, dnes je na hasičské zbrojnici v Žibřidicích u Liberce. Ukazuje i fáze Měsíce a znamení zvěrokruhu.' },
       { nadpis: 'Kadaňský orloj', bod: [13.27, 50.3742], zoom: 16, wiki: 'Kadaňský orloj', text: 'Obří kovaná socha – kopie hodinového stroje pražského orloje. Umělecký kovář Karel Meloun ji vykoval v roce 2014 na počest hodináře Mikuláše, místního rodáka, který podle starých zpráv pražský orloj sestrojil.' },
-      { nadpis: 'Brněnský orloj', bod: [16.6086, 49.1947], zoom: 16, wiki: 'Brněnský orloj', text: 'Černý kamenný orloj ve tvaru obřího náboje. Každý den v 11 hodin z něj vykutálí skleněná kulička a kdo ji chytí, může si ji nechat. Připomíná pověst o tom, jak se město v roce 1645 ubránilo Švédům, když zvoník odzvonil poledne o hodinu dřív.' },
+      { nadpis: 'Brněnský orloj', bod: [16.6086, 49.1947], zoom: 16, wiki: 'Brněnský orloj', text: 'Černý kamenný orloj ve tvaru obřího náboje. Každý den v 11 hodin se z něj vykutálí skleněná kulička, a kdo ji chytí, může si ji nechat. Připomíná pověst o tom, jak se město v roce 1645 ubránilo Švédům, když zvoník odzvonil poledne o hodinu dřív.' },
       { nadpis: 'Prostějovský orloj', bod: [17.1094, 49.4722], zoom: 16, wiki: 'Nová radnice (Prostějov)', text: 'Menší orloj na věži secesní Nové radnice ze začátku 20. století. Ukazuje čas a to, kde je zrovna na obloze Slunce. Pohání ho stejný stroj jako hodiny na všech čtyřech stranách věže.' },
       { nadpis: 'Olomoucký orloj', bod: [17.2515, 49.594], zoom: 16, wiki: 'Olomoucký orloj', text: 'Orloj na severní stěně radnice. Po válce dostal novou výzdobu, a tak v něm místo svatých chodí dělníci, sportovci a vědci. Je to jeden z mála orlojů na světě, který ukazuje planety obíhající kolem Slunce.' },
     ],
@@ -1388,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=d7fbebec'), import('./denik.js?v=d7fbebec').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=d7fbebec').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=45f535bc'), import('./denik.js?v=45f535bc').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=45f535bc').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

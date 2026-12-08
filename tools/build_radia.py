@@ -174,7 +174,13 @@ def main():
     print(f'v databázi (funkční): {len(vse)}')
 
     info = json.loads((DATA / 'staty_info.json').read_text())
-    iso2 = {(v.get('iso2') or '').upper(): k for k, v in info.items() if v.get('iso2')}
+    # Kód ISO2 → stát. Některá území mají stejný kód jako jejich stát (Brazilský ostrov BR, Bajkonur KZ, Clipperton FR,
+    # Ashmorův ostrov AU) – vyhraje samostatný stát, jinak by tam spadla rádia z Brazílie nebo Austrálie.
+    iso2 = {}
+    for k, v in info.items():
+        kod = (v.get('iso2') or '').upper()
+        if kod and (kod not in iso2 or (v.get('stat') and not info[iso2[kod]].get('stat'))):
+            iso2[kod] = k
     mesta_fc = json.loads((DATA / 'mesta.json').read_text())['features']
     mesta = [(tuple(f['geometry']['coordinates']), f['properties']['name'], f['properties'].get('pop') or 0, f['properties'].get('id')) for f in mesta_fc]
     hlavni = {}
@@ -204,6 +210,17 @@ def main():
         for m in mesta_podle_nazvu.get(st, []):
             if m[3] == iso2[cc]:
                 return m[0]
+        # Regionální stanice bez polohy mívají město v názvu (Český rozhlas Brno, ČRo Hradec Králové, Radio Hamburg).
+        slova = re.findall(r'\w+', bez_diakritiky(s.get('name')))
+        for n in (3, 2, 1):
+            for i in range(len(slova) - n + 1):
+                kus = ' '.join(slova[i:i + n])
+                o = obce_podle_nazvu.get(kus) if cc == 'CZ' else None
+                if o and o[2] >= 20000:
+                    return o[0]
+                for m in mesta_podle_nazvu.get(kus, []):
+                    if m[3] == iso2[cc]:
+                        return m[0]
         return hlavni[iso2[cc]][0] if iso2[cc] in hlavni else None
 
     # Výběr: vhodné stanice, jedna od každého názvu ve státě (nejvíc hlasů), z každého státu ty nejoblíbenější,

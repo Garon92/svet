@@ -1,7 +1,7 @@
 // Proč fouká vítr (I022, F081): pásy větrů na Zemi – pasáty, západní větry (i u nás), polární větry, monzun
 // a proč se vítr stáčí. Obrázek je jednoduchý řez Zemí; tlačítkem se zapne živá vrstva Vítr teď.
-import { h } from './dom.js?v=d7fbebec';
-import { tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { tlacitkoCti } from './hlas.js?v=45f535bc';
 
 export const VETRY = [
   ['☀️', 'Proč vůbec fouká?', 'Slunce ohřívá Zemi nestejně: u rovníku hodně, u pólů málo. Teplý vzduch stoupá vzhůru a na jeho místo se hrne chladnější vzduch odjinud – to je vítr.'],
@@ -44,7 +44,7 @@ export function otevriVetry(api = {}) {
   });
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('div', {}, h('h2', { id: 'vetry-nadpis' }, '🌬️ Proč fouká vítr'), h('p', {}, 'Na Zemi vanou větry v pásech – podle toho, jak daleko jsou od rovníku.')),
+      h('div', {}, h('h2', { id: 'vetry-nadpis' }, '🪁 Proč fouká vítr'), h('p', {}, 'Na Zemi vanou větry v pásech – podle toho, jak daleko jsou od rovníku.')),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, rezZemi(), h('div', { class: 'vesmir3-karty' }, ...karty),
       api.zapniVitr ? h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start', onclick: () => { d.close(); api.zapniVitr(); } }, '🌬️ Ukázat, jak fouká teď')) : null));

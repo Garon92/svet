@@ -1,8 +1,8 @@
 // Cesta snů (F067): dítě si z karet států poskládá cestu přes víc míst (až 8 zastávek). Glóbus ji nakreslí
 // obloukem, spočítá kilometry a jak dlouho by se letělo. Ukládá se jen v tomhle zařízení (ke každému dítěti zvlášť).
-import { h, sTvarem } from './dom.js?v=d7fbebec';
-import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=d7fbebec';
-import { ctiSam } from './hlas.js?v=d7fbebec';
+import { h, sTvarem } from './dom.js?v=45f535bc';
+import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=45f535bc';
+import { ctiSam } from './hlas.js?v=45f535bc';
 
 const KLIC = 'globus-cesta-snu';
 export const MAX_ZASTAVEK = 8;
@@ -78,7 +78,7 @@ export function otevriCestuSnu(api = {}) {
           : h('p', { class: 'poznamka' }, 'Zatím je cesta prázdná. Otevři kartu státu, třeba Francie, a klepni na „✈️ Do cesty snů“.'),
         z.length > 1 ? h('p', { class: 'cesta-snu-souhrn' },
           `Celkem ${cislo.format(Math.round(km / 10) * 10)} km – letadlem asi ${dobaCesty(km).letadlo} (bez přestupů).`,
-          km > 40_075 ? ' To je víc než jednou kolem celé Země!' : km > 20_000 ? ' To je skoro půlka cesty kolem Země!' : '') : null,
+          km > 40_075 ? ' To je víc než jednou kolem celé Země!' : km > 20_000 ? ' To je víc než půlka cesty kolem Země!' : km > 17_000 ? ' To je skoro půlka cesty kolem Země!' : '') : null,
         h('div', { class: 'kviz-tlacitka' },
           z.length > 1 ? h('button', { type: 'button', class: 'tlacitko-start cesta-snu-ukazat', onclick: () => {
             nakresliCestu(api.map);

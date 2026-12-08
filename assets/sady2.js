@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=d7fbebec';
-import { ROZHLEDNY } from './rozhledny-data.js?v=d7fbebec';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=45f535bc';
+import { ROZHLEDNY } from './rozhledny-data.js?v=45f535bc';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -40,7 +40,7 @@ export const SADY2 = {
       ['Tokyo Skytree', [139.81, 35.71], '📡', `Nejvyšší televizní věž světa – 634 m, ${kolikPetrinu(634)}.`, 'Tokyo Skytree', '634 m · 2012'],
       ['Mekka – věž s hodinami', [39.826, 21.419], '🕰️', 'Obří hodiny na věži v Mekce jsou vidět na 25 km daleko.', 'Abraj Al Bait', '601 m · 2012'],
       ['One World Trade Center', [-74.013, 40.713], '🗽', 'Nejvyšší budova Ameriky v New Yorku – vysoká 1 776 stop podle roku vyhlášení nezávislosti USA.', 'One World Trade Center', '541 m · 2014'],
-      ['CN Tower', [-79.387, 43.643], '📡', 'Věž v Torontu s proskleným podlahou ve výšce 342 metrů – dá se po ní chodit nad prázdnotou.', 'CN Tower', '553 m · 1976'],
+      ['CN Tower', [-79.387, 43.643], '📡', 'Věž v Torontu s prosklenou podlahou ve výšce 342 metrů – dá se po ní chodit nad prázdnotou.', 'CN Tower', '553 m · 1976'],
       ['Taipei 101', [121.565, 25.034], '🎋', 'Mrakodrap na Tchaj-wanu má uvnitř obří kouli, která ho ve vichřici a zemětřesení drží v klidu.', 'Taipei 101', '508 m · 2004'],
       ['Petronas Towers', [101.712, 3.158], '🌉', 'Dvojčata v Kuala Lumpuru spojená mostem ve 41. patře.', 'Petronas Towers', '452 m · 1998'],
       ['Eiffelova věž', [2.2945, 48.8584], '🗼', `Byla 41 let nejvyšší stavbou světa. Je vysoká 330 m, ${kolikPetrinu(330)} – Petřínská rozhledna je její malá napodobenina.`, 'Eiffelova věž', '330 m · 1889'],
@@ -423,7 +423,7 @@ export const SADY2 = {
       ['Království železnic', [14.4036, 50.0703], '🚆', 'Obří modelová železnice – Česko v malém s Pražským hradem a Karlštejnem, kudy jezdí vláčky.', 'Království železnic', 'Praha · modely vlaků'],
       ['Muzeum MHD Střešovice', [14.3793, 50.0936], '🚋', 'Staré tramvaje a autobusy ve staré vozovně – jak se jezdilo po Praze dřív.', 'Muzeum městské hromadné dopravy v Praze', 'Praha · tramvaje'],
       ['Technické muzeum v Brně', [16.5937, 49.2314], '🛠️', 'Parní stroje, auta, tramvaje a dílny, kde se ukazuje, jak se věci dřív vyráběly.', 'Technické muzeum v Brně', 'Brno · technika'],
-      ['Landek Park', [18.2549, 49.8686], '⛏️', 'Hornické muzeum – sfáraš do štoly a uvidíš, jak se dřív těžilo uhlí.', 'Hornické muzeum Landek Park', 'Ostrava · důl'],
+      ['Landek Park', [18.2549, 49.8686], '⛏️', 'Hornické muzeum – sfáráš do štoly a uvidíš, jak se dřív těžilo uhlí.', 'Hornické muzeum Landek Park', 'Ostrava · důl'],
       ['Letecké muzeum Kbely', [14.5421, 50.1238], '✈️', 'Největší letecké muzeum v Česku – přes sto letadel, od dřevěných dvouplošníků po stíhačky.', 'Letecké muzeum Kbely', 'Praha · letadla'],
       ['Třebechovický betlém', [16.0232, 50.2004], '🎄', 'Dřevěný betlém, na kterém truhlář Josef Probošt pracoval přes 40 let. Stovky figurek se pohybují.', 'Třebechovický betlém', 'Třebechovice pod Orebem · betlém'],
       ['Muzeum Karla Zemana', [14.4065, 50.0864], '🎬', 'Filmové triky z dobrodružných filmů Karla Zemana – můžeš si zahrát ve filmové scéně.', 'Muzeum Karla Zemana', 'Praha · filmové triky'],
@@ -861,7 +861,7 @@ export const SADY2 = {
     body: [
       ['Staroměstský orloj', [14.4206, 50.087], '💀', 'Nejstarší orloj na světě, který pořád funguje – od roku 1410 ukazuje čas i to, kde je na obloze Slunce a Měsíc. Každou celou hodinu se v okénkách ukážou apoštolové a kostlivec zazvoní zvoncem.', 'Staroměstský orloj', 'Praha · orloj z roku 1410'],
       ['Olomoucký orloj', [17.2515, 49.594], '👷', 'Orloj na severní stěně radnice. Po válce dostal novou výzdobu, a tak v něm místo svatých chodí dělníci, sportovci a vědci. Je to jeden z mála orlojů na světě, který ukazuje planety obíhající kolem Slunce.', 'Olomoucký orloj', 'Olomouc · orloj'],
-      ['Brněnský orloj', [16.6086, 49.1947], '🔮', 'Černý kamenný orloj ve tvaru obřího náboje. Každý den v 11 hodin z něj vykutálí skleněná kulička a kdo ji chytí, může si ji nechat. Připomíná pověst o tom, jak se město v roce 1645 ubránilo Švédům, když zvoník odzvonil poledne o hodinu dřív.', 'Brněnský orloj', 'Brno · orloj s kuličkou'],
+      ['Brněnský orloj', [16.6086, 49.1947], '🔮', 'Černý kamenný orloj ve tvaru obřího náboje. Každý den v 11 hodin se z něj vykutálí skleněná kulička, a kdo ji chytí, může si ji nechat. Připomíná pověst o tom, jak se město v roce 1645 ubránilo Švédům, když zvoník odzvonil poledne o hodinu dřív.', 'Brněnský orloj', 'Brno · orloj s kuličkou'],
       ['Kadaňský orloj', [13.27, 50.3742], '⚒️', 'Obří kovaná socha – kopie hodinového stroje pražského orloje. Umělecký kovář Karel Meloun ji vykoval v roce 2014 na počest hodináře Mikuláše, místního rodáka, který podle starých zpráv pražský orloj sestrojil.', 'Kadaňský orloj', 'Kadaň · kovaný orloj'],
       ['Prostějovský orloj', [17.1094, 49.4722], '☀️', 'Menší orloj na věži secesní Nové radnice ze začátku 20. století. Ukazuje čas a to, kde je zrovna na obloze Slunce. Pohání ho stejný stroj jako hodiny na všech čtyřech stranách věže.', 'Nová radnice (Prostějov)', 'Prostějov · orloj na radnici'],
       ['Orloj Martina Chaloupky', [14.8644, 50.7397], '🌙', 'Orloj inspirovaný tím pražským. Od roku 2008 stál v Kryštofově Údolí naproti muzeu betlémů, dnes je na hasičské zbrojnici v Žibřidicích u Liberce. Ukazuje i fáze Měsíce a znamení zvěrokruhu.', 'Orloj Martina Chaloupky', 'Žibřidice · orloj'],
@@ -1111,7 +1111,7 @@ export const SADY2 = {
       ['Malý princ', [-12.9316, 27.9133], '🌹', 'Pilot z knihy nouzově přistane uprostřed Sahary a potká tam chlapce z planetky, který doma pečuje o růži. Spisovatel Antoine de Saint-Exupéry poušť dobře znal – jako poštovní pilot vedl letiště v Tarfaji na pobřeží Maroka. Dnes tu má malé muzeum.', 'Malý princ', 'Maroko · Tarfaja · Antoine de Saint-Exupéry'],
       ['Heidi, děvčátko z hor', [9.5311, 47.008], '🐐', 'Osiřelá Heidi žije s dědečkem v chaloupce na horské pastvině nad Maienfeldem ve švýcarských Alpách a s pasáčkem Petrem pase kozy. Na stráni nad městečkem je dnes Heidina vesnička s chaloupkou a kozami.', 'Heidi, děvčátko z hor', 'Švýcarsko · Maienfeld · Johanna Spyriová'],
       ['Pipi Dlouhá punčocha', [15.85, 57.6667], '🐒', 'Nejsilnější holka na světě bydlí sama ve vile Vilekule s koněm a opičkou panem Nilssonem. Vymyslela ji Astrid Lindgrenová, která vyrůstala u švédského městečka Vimmerby – v tamním zábavním parku si můžeš její vilu prohlédnout.', 'Pipi Dlouhá punčocha', 'Švédsko · Vimmerby · Astrid Lindgrenová'],
-      ['Nils Holgersson', [13.4708, 55.4264], '🦢', 'Zlobivý kluk ze statku ve Västra Vemmenhögu na jihu Švédska se promění v malého skřítka a odletí na hřbetě domácího houseru Martina s divokými husami až do Laponska. Selma Lagerlöfová knihu napsala, aby se děti ve škole učily zeměpis Švédska.', 'Podivuhodná cesta Nilse Holgerssona Švédskem', 'Švédsko · Västra Vemmenhög · Selma Lagerlöfová'],
+      ['Nils Holgersson', [13.4708, 55.4264], '🦢', 'Zlobivý kluk ze statku ve Västra Vemmenhögu na jihu Švédska se promění v malého skřítka a odletí na hřbetě domácího housera Martina s divokými husami až do Laponska. Selma Lagerlöfová knihu napsala, aby se děti ve škole učily zeměpis Švédska.', 'Podivuhodná cesta Nilse Holgerssona Švédskem', 'Švédsko · Västra Vemmenhög · Selma Lagerlöfová'],
       ['Kniha džunglí', [79.25, 21.73], '🐯', 'Mauglí vyrůstá ve vlčí smečce v indické džungli u Seoni s medvědem Balúem a panterem Bagírou a utká se s tygrem Šer Chánem. Rudyard Kipling se v Indii narodil. Lesy, kde se příběh odehrává, dnes chrání národní park Pench a tygři v nich žijí dodnes.', 'Knihy džunglí', 'Indie · Seoni · Rudyard Kipling'],
       ['Alenka v říši divů', [-1.2558, 51.7503], '🐇', 'Holčička spadne králičí norou do podivuhodné země, kde potká Kloboučníka a Šklíbu. Matematik Lewis Carroll příběh vymyslel v létě 1862 na výletě loďkou po Temži u Oxfordu – vyprávěl ho malé Alici Liddellové a jejím sestrám a pak jí ho na přání sepsal.', 'Alenka v říši divů', 'Velká Británie · Oxford · Lewis Carroll'],
       ['Medvídek Pú', [0.06, 51.07], '🍯', 'Les, kde bydlí medvídek s Prasátkem, Ijáčkem a Kryštůfkem Robinem, má skutečný vzor – les Ashdown na jihu Anglie u domu spisovatele A. A. Milnea. Na dřevěném mostku tu děti dodnes hází do potoka klacíky a čekají, který vyplave první.', 'Medvídek Pú', 'Velká Británie · Ashdown Forest · A. A. Milne'],

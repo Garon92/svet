@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=d7fbebec';
+import { KAMERY, SLUZBA } from './sluzba.js?v=45f535bc';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -49,7 +49,7 @@ export const OBJEVUJ = [
         ['🌙', 'Dnes večer na obloze', 'Které planety uvidíš a kde, Měsíc a jeho fáze, přelety ISS a nejbližší zatmění.', 'vecer'],
         ['✨', 'Souhvězdí podle ročního období', 'Co je na obloze v zimě a co v létě.', 'souhvezdiObdobi'],
         ['📖', 'Báje o souhvězdích', 'Proč je na nebi medvědice, lovec Orion nebo Andromeda? Řecké příběhy ke hvězdám.', 'souhvezdiBaje'],
-        ['📅', 'Vesmírný kalendář', 'Zatmění, meteorické roje a starty raket na rok dopředu.', 'vesmirnyKalendar'],
+        ['📅', 'Vesmírný kalendář', 'Zatmění a meteorické roje na rok dopředu a nejbližší starty raket.', 'vesmirnyKalendar'],
       ] },
       { ikona: '🚀', nazev: 'Rakety a astronauti', polozky: [
         ['🧑‍🚀', 'Lidé ve vesmíru', 'Gagarin, Apollo 11, Vladimír Remek a další.', 'lideVesmir'],
@@ -57,7 +57,7 @@ export const OBJEVUJ = [
         ['🛰️', 'Jak se žije na ISS', 'Spaní, jídlo, záchod a 16 východů Slunce za den.', 'issZivot'],
         ['🛰️', 'Voyager právě teď', 'Jak daleko jsou nejvzdálenější sondy – živé počítadlo.', 'voyager'],
         ['🛰️', 'Vesmírné sondy', 'Roboti, kteří zkoumají planety.', 'sondy'],
-        ['⏱️', 'Příští starty raket', 'Kdy a odkud poletí další raketa do vesmíru – s odpočtem.', 'startyRaket'],
+        ['🚀', 'Příští starty raket', 'Kdy a odkud poletí další raketa do vesmíru – s odpočtem.', 'startyRaket'],
         ['🚀', 'Jak velké jsou rakety', 'Starship, Saturn V, Sojuz i Gagarinův Vostok – a vedle nich Petřínská rozhledna.', 'raketyVelikost'],
       ] },
       { ikona: '📏', nazev: 'Velikosti a pokusy', polozky: [
@@ -79,7 +79,7 @@ export const OBJEVUJ = [
       ['🦕', 'Pravěká Země', 'Pangea, dinosauři a kde tehdy leželo Česko.', 'pravek'],
       ['🌗', 'Den a noc', 'Stroj času: kde je den a kde noc v kterýkoli den roku.', 'noc'],
       ['⏳', 'Časová osa Země', 'Od vzniku Země přes dinosaury a Římany až po dnešek.', 'casovaOsa'],
-      ['🛰️', 'Dřív a dnes', 'Satelit v roce 2000 a teď: vysychající jezera, mizející prales, nová města.', 'driveDnes'],
+      ['🛰️', 'Dřív a dnes', 'Satelitní snímky z roku 2000 a z posledních let: vysychající jezera, mizející prales, nová města.', 'driveDnes'],
     ],
   },
   {
@@ -133,7 +133,7 @@ export const OBJEVUJ = [
     domov: 'objevuj', id: 'tisk', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení', polozky: [
       ['🖨️', 'Vytisknout tento výřez', 'Slepá mapa, mapa s názvy nebo pracovní list z toho, co je teď vidět.', 'tisk'],
       ['⤓', 'Slepé a další mapy ke stažení', 'Hotové mapy světadílů a Česka – i slepé a obrysové, přesně na A4.', 'stahovani'],
-      ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata, co jí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
+      ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata a co jedí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
       ['🗺️', 'Mapa Evropy s názvy k tisku', 'Mapa států Evropy s názvy – nebo slepá mapa či pracovní list s čísly, jak si vybereš.', 'tiskEvropy'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
       ['🖍️', 'Kraje Česka k vybarvení', 'Slepá mapa krajů s úkoly na tisk.', 'tiskKraju'],
@@ -164,7 +164,7 @@ export const OBJEVUJ = [
       ['📷', 'Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', 'fotkaDne'],
       ['🛰️', 'Satelitní snímek dne', 'Zajímavé místo na Zemi z vesmíru.', 'snimekDne'],
       ['😄', 'Zeměpisný vtip dne', 'Každý den jeden vtip.', 'vtipDne'],
-      ['🎄', 'Adventní kalendář', 'Každý den v prosinci jedno okénko – vánoční zvyk jedné země a glóbus tam přiletí.', 'advent'],
+      ['🎄', 'Adventní kalendář', 'Od 1. do 24. prosince každý den jedno okénko – vánoční zvyk jedné země a glóbus tam přiletí.', 'advent'],
     ],
   },
   {
@@ -210,7 +210,7 @@ export const OBJEVUJ = [
         ['🏞️', 'Kvíz: ve kterém kraji to je?', 'Sněžka, Lipno, Karlštejn – ve kterém kraji leží?', 'rychly_krajKde'],
         ['📸', 'Česká města podle fotky', 'Poznáš Olomouc, Plzeň nebo Liberec z fotky? Glóbus pak ukáže, kde leží.', 'kvizCzMestaFoto'],
         ['🏔️', 'Kvíz: hory Česka', 'Která hora je nejvyšší v Krkonoších nebo na Šumavě?', 'rychly_horyCeska'],
-        ['🏙️', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
+        ['🌊', 'Kvíz: která řeka teče městem?', 'Praha a Vltava, Brno a Svratka – poznáš řeky měst?', 'rychly_rekyMest'],
         ['🏡', 'Kvíz: obce kolem domova', 'Která obec je nejblíž tvému domovu a kterým směrem leží sousední obce?', 'rychly_okoli'],
         ['🗺️', 'Kvíz: Čechy, Morava, nebo Slezsko?', 'Leží Jihlava v Čechách, nebo na Moravě? A Opava? Poznáš historickou zemi města?', 'rychly_zemeMest'],
         ['🗺️', 'Kvíz: okresy a kraje', 'Do kterého kraje patří okres Benešov, Jeseník nebo Tachov?', 'rychly_okresyKraje'],
@@ -235,14 +235,14 @@ export const OBJEVUJ = [
       { ikona: '🦁', nazev: 'Zvířata a příroda', polozky: [
         ['🔊', 'Zvuky zvířat', 'Poslechni si zvuk a hádej zvíře.', 'kvizZvuky'],
         ['🦁', 'Kde žije zvíře?', 'Fotka zvířete – klepni na glóbus tam, kde žije.', 'kvizZvirata'],
-        ['🌍', 'Kvíz: které zvíře žije v tomhle státě?', 'Klokan, nebo panda? Které ze čtyř zvířat žije v Austrálii, v Česku nebo v Brazílii?', 'rychly_zvireStatu'],
+        ['🐾', 'Kvíz: které zvíře žije v tomhle státě?', 'Klokan, nebo panda? Které ze čtyř zvířat žije v Austrálii, v Česku nebo v Brazílii?', 'rychly_zvireStatu'],
         ['🐾', 'Kvíz: kde zvíře žije?', 'V savaně, v pralese, nebo v moři? Prostředí zvířat ze Zvířat světa.', 'rychly_prostrediZvirat'],
         ['🍽️', 'Kvíz: co jí zvíře?', 'Bambus, maso, nebo kril? Víš, co jí panda, lev nebo keporkak?', 'rychly_potravaZvirat'],
         ['📏', 'Kvíz: které zvíře je větší?', 'Žirafa, nebo slon? Kosatka, nebo žralok? Porovnej velikosti.', 'rychly_velikostZvirat'],
         ['💨', 'Kvíz: které zvíře je rychlejší?', 'Gepard, nebo lev? Sob, nebo medvěd? Kdo by vyhrál závod?', 'rychly_rychlostZvirat'],
         ['🛡️', 'Kvíz: ohrožené, nebo ne?', 'Je panda ohrožená? A liška? Hádej podle Červeného seznamu.', 'rychly_ohrozeniZvirat'],
         ['🐼', 'Kvíz: kde žije ohrožené zvíře?', 'Tygři, pandy, gorily a nosorožci – ve které zemi žijí?', 'rychly_ohrozenaStat'],
-        ['🤔', 'Kvíz: pravda, nebo lež o zvířatech?', 'Žije lední medvěd v poušti? Je panda masožravec? Rozhodni, co je pravda.', 'rychly_pravdaLezZvirata'],
+        ['🦁', 'Kvíz: pravda, nebo lež o zvířatech?', 'Žije lední medvěd v poušti? Je panda masožravec? Rozhodni, co je pravda.', 'rychly_pravdaLezZvirata'],
         ['🔍', 'Kvíz: které zvíře sem nepatří?', 'Tři zvířata žijí ve stejném prostředí – najdi to čtvrté, které ne.', 'rychly_nepatriZvirata'],
         ['🏆', 'Kvíz: rekordní zvířata', 'Které zvíře je nejrychlejší, největší nebo nejstarší?', 'rychly_rekordniZvirata'],
         ['🏝️', 'Kvíz: ostrovy zvířat', 'Ke které zemi patří Galapágy, Špicberky nebo Vánoční ostrov?', 'rychly_ostrovyZvirat'],
@@ -264,7 +264,7 @@ export const OBJEVUJ = [
       { ikona: '🪐', nazev: 'Vesmír', polozky: [
         ['🎯', 'Vesmírný kvíz', 'Planety, hvězdy, galaxie a lidé ve vesmíru.', 'vesmirKviz'],
         ['🪐', 'Kvíz: poznáš planetu?', 'Rezavý Mars, pruhovaný Jupiter, modrý Neptun – poznáš je podle povrchu?', 'rychly_povrchy'],
-        ['🎯', 'Kvíz: měsíce a sondy', 'Kolem čeho obíhá Titan? Kam letí Juno?', 'kvizMesiceSondy'],
+        ['🛰️', 'Kvíz: měsíce a sondy', 'Kolem čeho obíhá Titan? Kam letí Juno?', 'kvizMesiceSondy'],
         ['✨', 'Kvíz souhvězdí', 'Poznáš Orion nebo Velký vůz podle tvaru?', 'kvizSouhvezdi'],
       ] },
       { ikona: '🏛️', nazev: 'Lidé a dějiny', polozky: [
@@ -282,7 +282,7 @@ export const OBJEVUJ = [
         ['🎵', 'Kvíz: odkud je hudební nástroj?', 'Didgeridoo, sitár, dudy nebo balalajka – ze které země jsou?', 'rychly_nastrojeStat'],
         ['🏛️', 'Kvíz: dávné civilizace', 'Mayové, Chetité nebo Kušité – ve které dnešní zemi žili?', 'rychly_starovek'],
         ['🏺', 'Kvíz: nejstarší města', 'Ve které dnešní zemi leží Jericho, Uruk nebo Caral?', 'rychly_nejstarsiMesta'],
-        ['🦴', 'Kvíz: pravěcí lidé', 'Ve které dnešní zemi našli Lucy, hobita nebo Pekingského člověka?', 'rychly_pravekLide'],
+        ['🦴', 'Kvíz: pravěcí lidé', 'Ve které dnešní zemi našli Lucy, hobita nebo pekingského člověka?', 'rychly_pravekLide'],
         ['🛶', 'Kvíz: města na vodě', 'Ve které zemi jsou Benátky, Ganvié nebo Kampong Ayer?', 'rychly_mestaNaVode'],
         ['🚢', 'Kvíz: slavné lodě', 'Poznáš loď podle jejího příběhu?', 'rychly_lode'],
         ['⚓', 'Kvíz: majáky světa', 'Ve které zemi svítí Herkulova věž nebo maják na konci světa?', 'rychly_majaky'],
@@ -292,7 +292,7 @@ export const OBJEVUJ = [
         ['📚', 'Kvíz: místa ze slavných knih', 'Ze které knížky je švýcarská pastvina, vila ve Švédsku nebo ostrov v Tichém oceánu?', 'rychly_knihy'],
       ] },
       { ikona: '📖', nazev: 'Čtení, slova a počítání', polozky: [
-        ['📄', 'Čtení s porozuměním', 'Krátký text o státě a tři otázky – kdo pozorně čte, ví odpověď.', 'rychly_cteni'],
+        ['📖', 'Čtení s porozuměním', 'Krátký text o státě a tři otázky – kdo pozorně čte, ví odpověď.', 'rychly_cteni'],
         ['🤔', 'Pravda, nebo lež?', 'Je Francie větší než Německo? Rozhodni!', 'rychly_pravdaLez'],
         ['🤔', 'Kvíz: pravda, nebo lež? Zajímavosti', 'Je Velká čínská zeď vidět z Měsíce? Má velbloud ve hrbu vodu? 30 tvrzení s vysvětlením.', 'rychly_zajimavosti'],
         ['❓', 'Kvíz: Proč?', 'Proč je v Antarktidě zima, proč je obloha modrá a proč je moře slané?', 'rychly_proc'],
@@ -431,7 +431,7 @@ export const OBJEVUJ = [
   {
     domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
       ['🗺️', 'Mapa Glóbusu', 'Všechno, co glóbus umí, na jedné mapě – klepni na kategorii a ukáže, co v ní je.', 'mapaGlobusu'],
-      ['🧭', 'Stezky – kudy začít', 'Pět zastávek po Mapě Glóbusu: zvířata, Česko, vesmír, pro malé… Po každé ukáže další.', 'stezky'],
+      ['🧭', 'Stezky – kudy začít', 'Několik zastávek po Mapě Glóbusu: zvířata, Česko, vesmír, pro malé… Po každé ukáže další.', 'stezky'],
       ['👋', 'Prohlídka za minutu', 'Čtyři kroky: glóbus, hledání, troje dveře dole a Mapa Glóbusu. Kdykoli ji zavřeš ✕.', 'prohlidka'],
       ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],

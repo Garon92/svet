@@ -1,6 +1,6 @@
 // Pro rodiče: přehled pokroku (z dat v tomhle prohlížeči) a vlastní kvízy – hrát hned nebo poslat odkazem.
-import { h } from './dom.js?v=d7fbebec';
-import { TEMATA, doOdkazu } from './kviz.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { TEMATA, doOdkazu } from './kviz.js?v=45f535bc';
 
 const EU = ['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE'];
@@ -126,7 +126,7 @@ export class Rodice {
       h('h3', {}, '🧩 Vlastní kvíz'),
       h('p', { class: 'poznamka' }, 'Vyber státy (třeba co se probírá ve škole), téma a režim. Kvíz jde hrát hned, nebo ho pošli odkazem – na druhém zařízení se otevře se stejnými otázkami.'),
       h('div', { class: 'stitky' },
-        sada(EU, 'Státy Evropské unie'), sada(['DEU', 'POL', 'SVK', 'AUT', 'HUN'], 'Česko a okolí'), sada(velke, 'Největší státy světa'),
+        sada(EU, 'Státy Evropské unie'), sada(['CZE', 'DEU', 'POL', 'SVK', 'AUT', 'HUN'], 'Česko a okolí'), sada(velke, 'Největší státy světa'),
         sada(staty.filter(([, s]) => s.kont === 'evropa').map(([id]) => id), 'Celá Evropa')),
       h('div', { class: 'rodice-volby' },
         h('label', {}, 'Téma ', vyberSelect(TEMATA_VLASTNI, this.tema, (v) => { this.tema = v; })),

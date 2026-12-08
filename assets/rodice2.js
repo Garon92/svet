@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h, sTvarem } from './dom.js?v=d7fbebec';
-import { mluv } from './hlas.js?v=d7fbebec';
-import { oslava, zvuk } from './efekty.js?v=d7fbebec';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=d7fbebec';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=d7fbebec';
-import { zmensiFotku } from './denik.js?v=d7fbebec';
+import { h, sTvarem } from './dom.js?v=45f535bc';
+import { mluv } from './hlas.js?v=45f535bc';
+import { oslava, zvuk } from './efekty.js?v=45f535bc';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=45f535bc';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=45f535bc';
+import { zmensiFotku } from './denik.js?v=45f535bc';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -621,7 +621,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=d7fbebec')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=45f535bc')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);
@@ -673,11 +673,11 @@ export function hrajOtazky(otazky) {
     }
     d.replaceChildren(hlava(`Otázka ${i + 1} z ${otazky.length}`, o.q), h('div', { class: 'nastroj-obsah' }, ...(obrazek ? [obrazek] : []),
       h('div', { class: 'kviz-moznosti' }, ...moznosti.map((m) => h('button', {
-        type: 'button', class: 'kviz-moznost', onclick: (e) => {
+        type: 'button', class: 'kviz-moznost', 'data-spravna': m === o.a, onclick: (e) => {
           const ok = m === o.a;
           if (ok) body += 1;
           zvuk(ok ? 'ok' : 'chyba');
-          for (const b of d.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.textContent === o.a) b.classList.add('ok'); }
+          for (const b of d.querySelectorAll('.kviz-moznost')) { b.disabled = true; if (b.hasAttribute('data-spravna')) b.classList.add('ok'); }
           if (!ok) e.currentTarget.classList.add('spatne');
           zprava.textContent = ok ? '✅ Správně!' : `❌ Správně je: ${o.a}`;
           i += 1;

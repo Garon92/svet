@@ -1,7 +1,7 @@
 // Změř stín (F064): praktický úkol venku. Dítě změří tyč a její stín, glóbus z toho spočítá, jak vysoko je Slunce,
 // a porovná to s výpočtem pro dnešní čas a místo (domov z deníku, jinak Praha).
-import { h } from './dom.js?v=d7fbebec';
-import { ctiSam } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { ctiSam } from './hlas.js?v=45f535bc';
 
 const RAD = Math.PI / 180;
 // Výška Slunce nad obzorem ve stupních (zjednodušený astronomický výpočet – na desetiny stupně přesně).
@@ -87,7 +87,7 @@ export function otevriMereniStinu({ domov = null } = {}) {
         h('label', {}, 'Výška tyče (cm) ', vyska), h('label', {}, 'Délka stínu (cm) ', stin)),
       h('div', { class: 'kviz-tlacitka' }, h('button', { type: 'button', class: 'tlacitko-start stin-spocitej', onclick: spocitej }, 'Spočítat ▶')),
       vysledek,
-      h('p', { class: 'poznamka' }, `🧭 Tip: v poledne je stín nejkratší a ukazuje k severu. V zimě bývá poledne kolem 12:00, v létě kvůli letnímu času kolem 13:00. Počítá se pro: ${misto.n}.`)));
+      h('p', { class: 'poznamka' }, `🧭 Tip: v poledne je stín nejkratší a ukazuje ${misto.bod[1] > 23.44 ? 'k severu' : misto.bod[1] < -23.44 ? 'k jihu' : 'podle ročního období k severu nebo k jihu'}. V Česku bývá poledne v zimě kolem 12:00, v létě kvůli letnímu času kolem 13:00. Počítá se pro: ${misto.n}.`)));
   if (!d.open) d.showModal();
   return { spocitej };
 }

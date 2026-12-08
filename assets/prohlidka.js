@@ -5,8 +5,8 @@
 // – Přeskočit vše, ✕ či Esc. Zbytek obrazovky zůstává ovladatelný – rámeček jen ukazuje,
 // kam se dívat, nic nezakrývá. Na telefonu mluví o prstech, na počítači o myši; 🔊 přečte krok nahlas (v režimu
 // Čti mi nahlas sám).
-import { h } from './dom.js?v=d7fbebec';
-import { ctiSam, tlacitkoHlas } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { ctiSam, tlacitkoHlas } from './hlas.js?v=45f535bc';
 
 const dotyk = () => matchMedia('(pointer: coarse)').matches;
 const viditelny = (el) => !!el && el.getClientRects().length > 0 && !el.closest('[hidden]');
@@ -22,7 +22,7 @@ export const KROKY = [
   },
   {
     id: 'hledani', ikona: '🔎', nadpis: 'Hledání',
-    text: () => 'Sem napiš, co hledáš: stát, město, zvíře nebo hru. Nebo klepni na 🎤 a řekni to.',
+    text: () => `Sem napiš, co hledáš: stát, město, zvíře nebo hru.${document.getElementById('hledat-hlasem')?.hidden === false ? ' Nebo klepni na 🎤 a řekni to.' : ''}`,
     cil: () => document.querySelector('.hledani'),
   },
   {

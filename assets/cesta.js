@@ -1,9 +1,9 @@
 // Plánovač cesty „Letíme do…“: vzdálenost a doba letu, časový posun, měna a pozdrav, počasí teď, podnebí
 // v měsíci cesty a co si zabalit. Načte se až při prvním otevření (z app.js – otevriCestu, ukazCestu).
-import { h } from './dom.js?v=d7fbebec';
-import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=d7fbebec';
-import { nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, typPodnebi } from './pocasi.js?v=d7fbebec';
-import { pozdravStatu } from './pozdravy.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { dobaCesty, oblouk, vzdalenost } from './mereni.js?v=45f535bc';
+import { nactiPodnebi, pocasiTed, podnebiMesta, popisPocasi, typPodnebi } from './pocasi.js?v=45f535bc';
+import { pozdravStatu } from './pozdravy.js?v=45f535bc';
 
 const EU = new Set(['BEL', 'BGR', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'HRV', 'IRL', 'ITA', 'CYP', 'LTU', 'LVA', 'LUX', 'HUN', 'MLT', 'DEU', 'NLD', 'POL',
   'PRT', 'AUT', 'ROU', 'GRC', 'SVK', 'SVN', 'ESP', 'SWE']);
@@ -89,7 +89,7 @@ export async function ukazCestu(api, id, mesic = new Date().getMonth()) {
       api.fakt('✈️ Letadlem', `asi ${doba.letadlo}`),
       doba.auto ? api.fakt('🚗 Autem', `asi ${doba.auto}`) : null,
       posun != null ? api.fakt('🕐 Časový posun', posun === 0 ? 'stejný čas jako u nás' : `${posun > 0 ? '+' : '−'}${api.hodin(posun)}`) : null,
-      poledne != null && posun ? api.faktSiroky('Když je u nás poledne', `tam je ${String(Math.floor(poledne)).padStart(2, '0')}:${poledne % 1 ? '30' : '00'}`) : null,
+      poledne != null && posun ? api.faktSiroky('Když je u nás poledne', `tam je ${String(Math.floor(poledne)).padStart(2, '0')}:${String(Math.round((poledne % 1) * 60)).padStart(2, '0')}`) : null,
       s.meny?.length ? api.fakt('💰 Měna', s.meny[0]) : null,
       pozdrav ? api.fakt('👋 Pozdrav', `${pozdrav.text}${pozdrav.prepis ? ` (${pozdrav.prepis})` : ''}`) : null,
       m ? api.faktSiroky(`🌡️ Počasí teď (${m.n})`, ted) : null),

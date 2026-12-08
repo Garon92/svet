@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=d7fbebec';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=45f535bc';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -103,7 +103,7 @@ export const POJMY = [
   ['Cyklostezka', '🚲', 'Cesta jen pro kola (a často i chodce), kam nesmí auta. Značí se modrou kulatou značkou s bílým kolem. Cyklotrasy po silnicích a cestách se v Česku značí žlutými tabulkami s číslem.', 'Labská stezka vede podél Labe z Krkonoš až k Severnímu moři.', [14.03, 50.66, 8], 'cyklostezka'],
   ['Poznávací značka', '🚗', 'Tabulka s písmeny a čísly na autě – podle ní se dá každé auto poznat. Na dnešních českých značkách je písmeno kraje, staré značky (SPZ) měly dvě písmena okresu.', 'Písmeno A mají auta z Prahy, B z Jihomoravského kraje.', null, 'znacka'],
   ['Datová hranice', '📅', 'Pomyslná čára v Tichém oceánu, kde se mění datum. Kdo ji přepluje nebo přeletí na západ, přeskočí o den dopředu, kdo na východ, prožije ten den znovu.', 'Vede mezi ostrovy Samoa a Americká Samoa.', [-171, -14, 5], 'datova'],
-  ['Pravěk', '🦴', 'Nejstarší období dějin lidí – od prvních lidí až do doby, kdy se začalo psát. Známe ho jen z vykopávek: z kostí, nástrojů a kreseb v jeskyních. Pravěkem se někdy říká i době dinosaurů, ta ale skončila dávno předtím, než se objevili první lidé.', 'V Dolních Věstonicích žili pravěcí lovci mamutů.', [16.65, 48.88, 10], 'pravek'],
+  ['Pravěk', '🦴', 'Nejstarší období dějin lidí – od prvních lidí až do doby, kdy se začalo psát. Známe ho jen z vykopávek: z kostí, nástrojů a kreseb v jeskyních. I době dinosaurů se někdy říká pravěk, ta ale skončila dávno předtím, než se objevili první lidé.', 'V Dolních Věstonicích žili pravěcí lovci mamutů.', [16.65, 48.88, 10], 'pravek'],
   ['Starověk', '🏺', 'Období dějin, kdy vznikly první státy, města a písmo – zhruba od roku 3000 před naším letopočtem do konce Západořímské říše v roce 476.', 'Staří Egypťané postavili pyramidy v Gíze.', [31.1342, 29.9792, 13], 'starovek'],
   ['Civilizace', '🏛️', 'Vyspělá společnost lidí s městy, písmem, zákony a řemesly. Nejstarší civilizace vznikly u velkých řek – Nilu, Eufratu a Tigridu, Indu a Žluté řeky.', 'Mayové vybudovali města s pyramidami v pralesích Střední Ameriky.', [-89.6234, 17.222, 13], 'civilizace'],
   ['Archeolog', '🔍', 'Vědec, který hledá a zkoumá stopy dávných lidí – kosti, nástroje, nádoby nebo zbytky domů. Kopá opatrně, vrstvu po vrstvě, a každý nález zapíše.', 'Archeologové objevili hrobku faraona Tutanchamona v roce 1922.', [32.6014, 25.7402, 14], 'archeolog'],
@@ -354,7 +354,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=d7fbebec').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=45f535bc').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

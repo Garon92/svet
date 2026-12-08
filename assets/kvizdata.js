@@ -3,7 +3,7 @@
 // [kód státu, jazyk, státy, kde je to taky hlavní (nebo velmi rozšířený) jazyk – ty se nenabízejí jako špatná odpověď]
 export const JAZYKY = [
   ['HUN', 'maďarština'], ['POL', 'polština'], ['SVK', 'slovenština'], ['GRC', 'řečtina', ['CYP']], ['FIN', 'finština'],
-  ['SWE', 'švédština'], ['NOR', 'norština'], ['DNK', 'dánština'], ['ISL', 'islandština'], ['EST', 'estonština'],
+  ['SWE', 'švédština', ['FIN']], ['NOR', 'norština'], ['DNK', 'dánština'], ['ISL', 'islandština'], ['EST', 'estonština'],
   ['LVA', 'lotyština'], ['LTU', 'litevština'], ['UKR', 'ukrajinština'], ['ROU', 'rumunština', ['MDA']], ['BGR', 'bulharština'],
   ['SRB', 'srbština', ['BIH', 'MNE', 'KOS']], ['HRV', 'chorvatština', ['BIH']], ['SVN', 'slovinština'], ['ALB', 'albánština', ['KOS', 'MKD']],
   ['TUR', 'turečtina', ['CYP']], ['GEO', 'gruzínština'], ['ARM', 'arménština'], ['ISR', 'hebrejština'], ['IRN', 'perština', ['AFG', 'TJK']],

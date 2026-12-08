@@ -1,19 +1,19 @@
 // Co žije v hlubinách moře (G076): řez oceánem po pásmech od hladiny až na dno nejhlubšího příkopu.
 // Hloubky podle Wikipedie: pásma 200 / 1 000 / 4 000 / 6 000 m, Challengerova prohlubeň 10 935 m (měření 2021),
-// vrak Titaniku 3 800 m, tučňák císařský 535 m, vorvaň 2 250 m, vorvaňovec zobatý 2 992 m, chobotnice Dumbo 1 000–7 000 m,
+// vrak Titaniku 3 800 m, tučňák císařský 564 m (rekordní ponor), vorvaň 2 250 m, vorvaňovec zobatý 2 992 m, chobotnice Dumbo 1 000–7 000 m,
 // ryby z čeledi Liparidae přes 8 300 m, kožatka velká až 2,7 m, krakatice obrovská s chapadly až 10 m.
-import { h } from './dom.js?v=d7fbebec';
-import { tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { tlacitkoCti } from './hlas.js?v=45f535bc';
 
 export const PASMA_MORE = [
   {
     od: 0, do: 200, ikona: '☀️', nazev: 'Sluneční pásmo', barva: '#1971c2', text: 'Sem ještě dosvítí slunce, a proto tu roste nejvíc řas a žije nejvíc ryb.',
     zvirata: [['🐬', 'Delfíni a velryby se chodí nadechnout k hladině.'], ['🐢', 'Kožatka velká – největší želva na světě, dlouhá až 2,7 m.'],
-      ['🤿', 'Potápěči s bombou sestupují nanejvýš asi do 40 m.']],
+      ['🤿', 'Rekreační potápěči s bombou sestupují nejvýš asi do 40 m.']],
   },
   {
     od: 200, do: 1000, ikona: '🌆', nazev: 'Soumračné pásmo', barva: '#1864ab', text: 'Světla ubývá, je tu jen modré šero. Spousta zvířat si tu svítí sama.',
-    zvirata: [['🐧', 'Tučňák císařský se při lovu potopí až do 535 m.'], ['🦑', 'Krakatice obrovská – oliheň s chapadly dlouhými až 10 m.']],
+    zvirata: [['🐧', 'Tučňák císařský se při lovu potopí i hlouběji než 550 m.'], ['🦑', 'Krakatice obrovská – oliheň s chapadly dlouhými až 10 m.']],
   },
   {
     od: 1000, do: 4000, ikona: '🌑', nazev: 'Půlnoční pásmo', barva: '#124a80', text: 'Úplná tma a obrovský tlak vody. Jediné světlo tu dělají svítící zvířata.',
@@ -47,7 +47,7 @@ export function otevriHlubiny() {
   });
   d.replaceChildren(
     h('div', { class: 'dialog-hlava' },
-      h('h2', { id: 'hlubiny-nadpis' }, '🌊 Co žije v hlubinách moře'),
+      h('h2', { id: 'hlubiny-nadpis' }, '🐙 Co žije v hlubinách moře'),
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah hlubiny' }, ...zony));
   if (!d.open) d.showModal();

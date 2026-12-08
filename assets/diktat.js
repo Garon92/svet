@@ -1,8 +1,8 @@
 // Diktát (F074): hlas přečte název státu, města nebo řeky, dítě ho napíše a glóbus ukáže, co bylo dobře.
 // Počítají se velká písmena i háčky a čárky – u chyby se zvýrazní písmena, která chybí nebo jsou jinak.
-import { h } from './dom.js?v=d7fbebec';
-import { mluv, ztlum } from './hlas.js?v=d7fbebec';
-import { oslava, zvuk } from './efekty.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { mluv, ztlum } from './hlas.js?v=45f535bc';
+import { oslava, zvuk } from './efekty.js?v=45f535bc';
 
 const SADY = {
   staty: ['🌍 Státy', ['Česko', 'Slovensko', 'Německo', 'Rakousko', 'Polsko', 'Maďarsko', 'Francie', 'Itálie', 'Španělsko', 'Řecko',
@@ -12,7 +12,7 @@ const SADY = {
   mesta: ['🏙️ Města', ['Praha', 'Brno', 'Ostrava', 'Plzeň', 'Olomouc', 'Liberec', 'České Budějovice', 'Hradec Králové', 'Ústí nad Labem',
     'Pardubice', 'Zlín', 'Jihlava', 'Karlovy Vary', 'Vídeň', 'Berlín', 'Paříž', 'Řím', 'Londýn', 'Varšava', 'Bratislava', 'Budapešť',
     'Madrid', 'Moskva', 'Peking', 'Tokio', 'Kodaň']],
-  priroda: ['⛰️ Řeky a hory', ['Vltava', 'Labe', 'Morava', 'Odra', 'Ohře', 'Jizera', 'Sázava', 'Dunaj', 'Nil', 'Amazonka', 'Sněžka',
+  priroda: ['⛰️ Příroda', ['Vltava', 'Labe', 'Morava', 'Odra', 'Ohře', 'Jizera', 'Sázava', 'Dunaj', 'Nil', 'Amazonka', 'Sněžka',
     'Krkonoše', 'Šumava', 'Jeseníky', 'Beskydy', 'Tatry', 'Alpy', 'Himálaj', 'Sahara', 'Lipno']],
 };
 const PISMENA = ['á', 'č', 'ď', 'é', 'ě', 'í', 'ň', 'ó', 'ř', 'š', 'ť', 'ú', 'ů', 'ý', 'ž'];

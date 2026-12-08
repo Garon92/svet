@@ -1,11 +1,11 @@
 // Hra na cestovatele: z Prahy do Tokia, New Yorku nebo Kapského Města vlakem, autobusem, lodí a letadlem.
 // Letadlo je rychlé, ale drahé, vlak a loď levnější, ale pomalé – kdo se vejde do rozpočtu, vyhrál.
 // Ceny a doby jsou zaokrouhlené a jen přibližné (aby šly porovnat), trasy podle skutečných spojení.
-import { posunNaMape } from './vyrez-mapy.js?v=d7fbebec';
-import { h } from './dom.js?v=d7fbebec';
-import { mluv } from './hlas.js?v=d7fbebec';
-import { oslava, zvuk } from './efekty.js?v=d7fbebec';
-import { oblouk } from './mereni.js?v=d7fbebec';
+import { posunNaMape } from './vyrez-mapy.js?v=45f535bc';
+import { h } from './dom.js?v=45f535bc';
+import { mluv } from './hlas.js?v=45f535bc';
+import { oslava, zvuk } from './efekty.js?v=45f535bc';
+import { oblouk } from './mereni.js?v=45f535bc';
 
 export const MESTA = {
   PRG: ['Praha', 14.42, 50.09], VIE: ['Vídeň', 16.37, 48.21], BER: ['Berlín', 13.4, 52.52], MUN: ['Mnichov', 11.58, 48.14], PAR: ['Paříž', 2.35, 48.86],
@@ -29,7 +29,7 @@ export const SPOJENI = [
   ['MOS', 'PEK', 'vlak', 16000, 144, 'Transmongolská železnice: 6 dní vlakem přes Sibiř, poušť Gobi a Mongolsko.'],
   ['MOS', 'VLA', 'vlak', 14000, 160, 'Transsibiřská magistrála – nejdelší železnice světa, 9 288 km a 7 časových pásem.'],
   ['PEK', 'SHA', 'vlak', 1800, 5, 'Rychlovlak jede až 350 km/h.'], ['VLA', 'PEK', 'vlak', 6000, 48], ['BKK', 'SIN', 'vlak', 3000, 40, 'Vlakem přes celou Malajsii, kolem pralesů a plantáží.'],
-  ['SHA', 'TYO', 'lod', 5000, 48, 'Trajekt pluje dva dny přes Východočínské moře do Japonska.'], ['VLA', 'TYO', 'lod', 6000, 40],
+  ['SHA', 'TYO', 'lod', 5000, 48, 'Trajekt pluje dva dny přes Východočínské moře do Ósaky, odtud do Tokia jede rychlovlak.'], ['VLA', 'TYO', 'lod', 6000, 40],
   ['LON', 'NYC', 'lod', 30000, 168, 'Zaoceánská loď pluje přes Atlantik celý týden – jako lidé před sto lety.'], ['LIS', 'RIO', 'lod', 26000, 260],
   ['SIN', 'SYD', 'lod', 22000, 300], ['CPT', 'RIO', 'lod', 25000, 250],
   ['LON', 'NYC', 'letadlo', 12000, 8], ['PAR', 'NYC', 'letadlo', 12000, 8.5], ['LIS', 'NYC', 'letadlo', 12000, 8], ['DXB', 'DEL', 'letadlo', 5000, 3.5],
@@ -84,7 +84,7 @@ class Cestovatel {
     this.hodin = 0;
     this.ted = 'PRG';
     this.cesta = [];
-    this.zprava = 'Vyber, čím pojedeš dál. Letadlo je rychlé, ale drahé – vlak a loď jsou levnější, ale pomalé.';
+    this.zprava = 'Vyber, čím pojedeš dál. Porovnej cenu i čas: letadlo je nejrychlejší, vlak bývá levnější, loď je pomalá.';
     this.pridejVrstvu();
     this.nakresli();
     mluv(`Cestuješ z Prahy do města ${MESTA[this.cil][0]}. Máš ${kc(this.rozpocet)}.`);

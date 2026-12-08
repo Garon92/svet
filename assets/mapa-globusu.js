@@ -7,9 +7,9 @@
 // jako v doku); úzké (telefon): kořen nahoře a strom pod ním jako osnova. Přibližuje se i prsty, kolečkem a + −.
 // Načítá se až po otevření (ovladani.js); strom se staví při každém otevření z nabídky (objevuj.js), takže sedí
 // i se skrytými tématy a režimem pro předškoláky.
-import { h } from './dom.js?v=d7fbebec';
-import { tlacitkoHlas } from './hlas.js?v=d7fbebec';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { tlacitkoHlas } from './hlas.js?v=45f535bc';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=45f535bc';
 
 // Druh věci – jen štítek na kartičce (mapa sama třídí podle dveří a kategorií, ne podle druhů).
 export const DRUHY = [
@@ -674,7 +674,7 @@ export function otevriMapuGlobusu(api, volby = {}) {
     nabidkaStezek.replaceChildren(...[
       h('div', { class: 'mg-karta-hlava' },
         h('span', { class: 'mg-karta-ikona', 'aria-hidden': 'true' }, '🧭'),
-        h('div', { class: 'mg-karta-text' }, h('h3', {}, 'Stezky – kudy začít'), h('p', { class: 'mg-karta-cesta' }, 'Pět zastávek po celé mapě. ✓ = tam už jsi byl.')),
+        h('div', { class: 'mg-karta-text' }, h('h3', {}, 'Stezky – kudy začít'), h('p', { class: 'mg-karta-cesta' }, 'Několik zastávek po celé mapě. ✓ = tam už jsi byl.')),
         tlacitkoHlas(h, () => ['Stezky – kudy začít', ...nabizeneStezky().map(({ st }) => st.nazev)].join('. '), 'Přečíst'),
         h('button', { type: 'button', class: 'zavrit mg-karta-zavrit', 'aria-label': 'Zavřít stezky', onclick: () => { prepniNabidkuStezek(false); stezkyTl.focus({ preventScroll: true }); } }, '×')),
       h('div', { class: 'mg-stezky-seznam' }, ...radky),

@@ -1,8 +1,8 @@
 // Adventní kalendář na glóbu (E070): 24 okének – každý prosincový den jedno otevře vánoční zvyk jedné země
 // a tlačítkem glóbus přiletí. Okénko jde otevřít až v jeho den (po Vánocích do Tří králů všechna).
-import { h } from './dom.js?v=d7fbebec';
-import { tlacitkoCti } from './hlas.js?v=d7fbebec';
-import { oslava, zvuk } from './efekty.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { tlacitkoCti } from './hlas.js?v=45f535bc';
+import { oslava, zvuk } from './efekty.js?v=45f535bc';
 
 // [den, id státu, místo, ikona, zvyk]
 export const ADVENT = [
@@ -13,7 +13,7 @@ export const ADVENT = [
   [5, 'AUT', 'Rakousko', '🎶', 'Koleda Tichá noc zazněla poprvé na Štědrý den 1818 v kostele v Oberndorfu u Salcburku. Dnes se zpívá ve stovkách jazyků.'],
   [6, 'NLD', 'Nizozemsko', '⛵', 'Sinterklaas připlouvá lodí a dárky nosí večer 5. prosince. Děti mu do bot nechávají mrkev pro jeho koně.'],
   [7, 'ITA', 'Itálie', '🧹', 'Svatý František z Assisi postavil v roce 1223 v Grecciu první živý betlém. A 6. ledna nosí hodným dětem sladkosti čarodějnice Befana.'],
-  [8, 'ESP', 'Španělsko', '🍇', 'Dárky přinášejí Tři králové v noci na 6. ledna. A na Silvestra o půlnoci se k dvanácti úderům hodin sní dvanáct kuliček hroznového vína.'],
+  [8, 'ESP', 'Španělsko', '🍇', 'Dárky přinášejí tři králové v noci na 6. ledna. A na Silvestra o půlnoci se k dvanácti úderům hodin sní dvanáct kuliček hroznového vína.'],
   [9, 'FRA', 'Francie', '🪵', 'Ke Štědrému večeru patří bûche de Noël – dort ve tvaru polena. Dárky nosí Père Noël.'],
   [10, 'GBR', 'Spojené království', '🎉', 'Na sváteční tabuli nechybějí crackery – papírové válečky, které při roztržení bouchnou a vypadne z nich papírová koruna a vtip.'],
   [11, 'SWE', 'Švédsko', '👑', 'Na svátek svaté Lucie 13. prosince chodí dívky v bílých šatech s věncem svíček na hlavě a zpívají.'],

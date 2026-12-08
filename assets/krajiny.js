@@ -1,7 +1,7 @@
 // Co žije v přírodních krajinách (F079): typická zvířata a rostliny ke kartě krajiny (bid jako v data/biomy.json)
 // a k rychlému kvízu „Kdo žije v jaké krajině?“. Položka [ikona, název, 1] = jednoznačná, smí do kvízu: nežije ani
 // neroste v krajinách, které kvíz nabízí jako špatné možnosti (VZDALENE podle skupiny).
-import { h } from './dom.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
 
 export const ZIVOT_KRAJIN = {
   1: {
@@ -21,7 +21,7 @@ export const ZIVOT_KRAJIN = {
   },
   4: {
     nazev: 'Listnatý a smíšený les', skupina: 'mirny',
-    zvirata: [['🦉', 'puštík', 1], ['🦌', 'jelen'], ['🐗', 'prase divoké'], ['🦊', 'liška'], ['🦔', 'ježek'], ['🐿️', 'veverka']],
+    zvirata: [['🦉', 'puštík obecný', 1], ['🦌', 'jelen'], ['🐗', 'prase divoké'], ['🦊', 'liška'], ['🦔', 'ježek'], ['🐿️', 'veverka']],
     rostliny: [['🌳', 'buk', 1], ['🍁', 'javor', 1], ['🌰', 'líska', 1], ['🌳', 'dub']],
   },
   5: {
@@ -31,7 +31,7 @@ export const ZIVOT_KRAJIN = {
   },
   6: {
     nazev: 'Tajga', skupina: 'chlad',
-    zvirata: [['🦌', 'los', 1], ['🐱', 'rys', 1], ['🐻', 'medvěd hnědý'], ['🐺', 'vlk'], ['🦉', 'výr']],
+    zvirata: [['🦌', 'los', 1], ['🐱', 'rys kanadský', 1], ['🐻', 'medvěd hnědý'], ['🐺', 'vlk'], ['🦉', 'výr']],
     rostliny: [['🌲', 'smrk', 1], ['🌲', 'modřín', 1], ['🌳', 'bříza', 1], ['🫐', 'borůvky', 1], ['🌲', 'borovice']],
   },
   7: {

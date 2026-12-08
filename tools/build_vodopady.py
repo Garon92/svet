@@ -19,10 +19,10 @@ UA = 'AtlasSvetaGlobus/1.0 (static educational website)'
 VODOPADY = [
     ('Q80299', 'Angelův vodopád', 979, 'Venezuela', 'Nejvyšší vodopád na světě – voda padá skoro kilometr, takže se cestou rozpráší na mlhu.', 'Salto Angel'),
     ('Q223649', 'Tugela', 948, 'Jihoafrická republika', 'Druhý nejvyšší vodopád světa – padá v pěti stupních z Dračích hor.', 'Tugela (vodopád)'),
-    ('Q512389', 'Gocta', 771, 'Peru', 'Padá ve dvou stupních v peruánském pralese. Svět se o něm dozvěděl až v roce 2005.', 'Gocta'),
+    ('Q512389', 'Gocta', 771, 'Peru', 'Padá ve dvou stupních v peruánském pralese. Místní ho znali odedávna, svět se o něm dozvěděl až v roce 2006.', 'Gocta'),
     ('Q491677', 'Yosemitský vodopád', 739, 'USA', 'Jeden z nejvyšších vodopádů Severní Ameriky, padá ze žulových skal v Yosemitském národním parku.', 'Yosemitský vodopád'),
     ('Q38408', 'Sutherland Falls', 580, 'Nový Zéland', 'Jeden z nejvyšších vodopádů Nového Zélandu, padá ve třech stupních v horách u Milford Sound.', None),
-    ('Q1496402', 'Vodopád Gavarnie', 422, 'Francie', 'Nejvyšší vodopád Francie, padá ve skalním kotli v Pyrenejích.', 'Cirque de Gavarnie'),
+    ('Q1496402', 'Vodopád Gavarnie', 422, 'Francie', 'Nejvyšší vodopád evropské části Francie, padá ve skalním kotli v Pyrenejích.', 'Cirque de Gavarnie'),
     ('Q639731', 'Krimmelské vodopády', 380, 'Rakousko', 'Nejvyšší vodopády Rakouska, padají ve třech stupních v Alpách.', 'Krimmelské vodopády'),
     ('Q40417', 'Wallamanův vodopád', 268, 'Austrálie', 'Nejvyšší vodopád Austrálie, který padá v jednom kuse.', 'Wallamanův vodopád'),
     ('Q672241', 'Džók', 253, 'Indie', 'Jeden z nejvyšších vodopádů Indie – nejmohutnější je v době monzunových dešťů.', 'Džók'),

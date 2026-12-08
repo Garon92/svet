@@ -1,8 +1,8 @@
 // Dřív a dnes: stejné místo ze satelitu v roce 2000 a teď (NASA MODIS, denní snímky ve dnech bez mraků).
 // Posuvníkem se jeden snímek prolíná do druhého – je vidět, jak vysychají jezera, mizí prales a rostou města.
-import { posunNaMape } from './vyrez-mapy.js?v=d7fbebec';
-import { h } from './dom.js?v=d7fbebec';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { posunNaMape } from './vyrez-mapy.js?v=45f535bc';
+import { h } from './dom.js?v=45f535bc';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=45f535bc';
 
 const VRSTVA = 'MODIS_Terra_CorrectedReflectance_TrueColor';
 const url = (datum) => `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${VRSTVA}/default/${datum}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
@@ -13,7 +13,7 @@ export const SROVNANI = [
   { id: 'rondonia', nazev: 'Prales v Brazílii', bod: [-62.8, -10.4], zoom: 6.4, dny: ['2000-07-25', '2024-07-16'],
     text: 'Amazonský prales ve státě Rondônie. Hnědé a světlé pruhy jsou místa, kde lidé prales vykáceli na pastviny a pole – vypadá to jako rybí kost.' },
   { id: 'mead', nazev: 'Jezero Mead v USA', bod: [-114.55, 36.25], zoom: 8.3, dny: ['2000-06-01', '2022-07-04'],
-    text: 'Největší přehrada v USA na řece Colorado. Po letech sucha v ní bylo v roce 2022 vody jen asi čtvrtina.' },
+    text: 'Objemem největší přehradní nádrž v USA, na řece Colorado. Po letech sucha v ní bylo v roce 2022 vody jen asi čtvrtina.' },
   { id: 'urmia', nazev: 'Jezero Urmia v Íránu', bod: [45.45, 37.6], zoom: 7.4, dny: ['2000-08-01', '2023-08-22'],
     text: 'Velké slané jezero, které ztratilo většinu vody. Zbytky solanky jsou červené od drobných řas.' },
   { id: 'dubaj', nazev: 'Dubaj', bod: [55.17, 25.1], zoom: 9.3, dny: ['2000-11-01', '2024-11-01'],

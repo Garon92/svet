@@ -1,7 +1,7 @@
 // Sbírka nálepek za hvězdy (E050): hvězdy z kvízů se neutrácejí – s každou další se odemkne nálepka se zajímavostí.
 // Hvězdy: nejlepší výsledek v každém tématu kvízu na slepé mapě (až 3) a 1 za každý vyzkoušený rychlý kvíz.
 export const NALEPKY = [
-  [1, '🐧', 'Tučňák', 'Tučňáci žijí na jižní polokouli, nejvíc kolem Antarktidy. Létat neumí, ale skvěle plavou.'],
+  [1, '🐧', 'Tučňák', 'Tučňáci žijí skoro jen na jižní polokouli, nejvíc kolem Antarktidy. Létat neumí, ale skvěle plavou.'],
   [3, '🦘', 'Klokan', 'Klokani žijí v Austrálii. Mládě nosí matka v kapse na břiše.'],
   [5, '🗼', 'Eiffelova věž', 'Eiffelova věž v Paříži měří asi 330 metrů. Postavili ji v roce 1889 na světovou výstavu.'],
   [8, '🐼', 'Panda velká', 'Panda velká žije jen v horách Číny a skoro celý den jí bambus.'],

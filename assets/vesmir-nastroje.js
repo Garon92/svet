@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=d7fbebec';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=45f535bc';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
@@ -189,14 +189,14 @@ function kviz(api) {
     const [otazka, moznosti, vysvetleni] = otazky[i];
     const zprava = h('p', { class: 'kviz-zprava', 'aria-live': 'polite' });
     const volby = h('div', { class: 'kviz-volby' }, ...zamichej(moznosti).map((m) => h('button', {
-      type: 'button', class: 'kviz-volba',
+      type: 'button', class: 'kviz-volba', 'data-spravna': m === moznosti[0],
       onclick: (e) => {
         if (volby.dataset.hotovo) return;
         volby.dataset.hotovo = '1';
         const spravne = m === moznosti[0];
         if (spravne) body += 1;
         e.currentTarget.classList.add(spravne ? 'spravne' : 'spatne');
-        for (const b of volby.children) if (b.textContent === moznosti[0]) b.classList.add('spravne');
+        for (const b of volby.children) if (b.hasAttribute('data-spravna')) b.classList.add('spravne');
         zprava.replaceChildren(spravne ? '✅ Správně! ' : '❌ Ne tak docela. ', vysvetleni);
         ctiSam(`${spravne ? 'Správně.' : 'Ne tak docela.'} ${vysvetleni}`, { zpozdeni: 200 });
         i += 1;

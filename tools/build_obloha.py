@@ -53,9 +53,9 @@ HVEZDY = {
 # Galaxie, mlhoviny a hvězdokupy: (jméno pro Sesame, český název, druh, zorné pole ve stupních, vzdálenost, povídání).
 OBJEKTY = [
     ('M31', 'Galaxie v Andromedě', 'galaxie', 3.5, '2,5 milionu světelných let',
-     'Nejbližší velká galaxie – asi bilion hvězd. Za tmavé noci ji uvidíš i bez dalekohledu jako mlhavou skvrnku. Za pár miliard let se srazí s naší Mléčnou dráhou.'),
+     'Nejbližší velká galaxie – asi bilion hvězd. Za tmavé noci ji uvidíš i bez dalekohledu jako mlhavou skvrnku. Za několik miliard let se možná srazí s naší Mléčnou dráhou – vědci to zatím odhadují asi napůl.'),
     ('M33', 'Galaxie v Trojúhelníku', 'galaxie', 1.2, '2,7 milionu světelných let', 'Spirální galaxie, třetí největší v naší Místní skupině galaxií.'),
-    ('LMC', 'Velký Magellanův oblak', 'galaxie', 11, '160 tisíc světelných let', 'Malá galaxie, která obíhá kolem Mléčné dráhy. Vidět je jen z jižní polokoule.'),
+    ('LMC', 'Velký Magellanův oblak', 'galaxie', 11, '160 tisíc světelných let', 'Malá galaxie, která obíhá kolem Mléčné dráhy. Vidět je hlavně z jižní polokoule, z Česka ji neuvidíš.'),
     ('SMC', 'Malý Magellanův oblak', 'galaxie', 5, '200 tisíc světelných let', 'Další malá sousední galaxie na jižní obloze.'),
     ('M42', 'Mlhovina v Orionu', 'mlhovina', 1.1, '1 300 světelných let',
      'Obrovský oblak plynu a prachu, ve kterém se právě rodí nové hvězdy. Je vidět i pouhým okem pod Orionovým pásem.'),

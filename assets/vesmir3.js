@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=d7fbebec';
-import { mluv, tlacitkoCti } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { mluv, tlacitkoCti } from './hlas.js?v=45f535bc';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -156,7 +156,7 @@ export const OBDOBI_SOUHVEZDI = [
 export const obdobiTed = (d = new Date()) => ['zima', 'zima', 'jaro', 'jaro', 'jaro', 'leto', 'leto', 'leto', 'podzim', 'podzim', 'podzim', 'zima'][d.getMonth()];
 export function otevriSouhvezdiObdobi() {
   const ted = obdobiTed();
-  okno('souhvezdi-obdobi', '✨ Co je na obloze v kterém období', 'Během roku se obloha mění – v zimě vidíme jiné hvězdy než v létě.',
+  okno('souhvezdi-obdobi', '✨ Souhvězdí podle ročního období', 'Během roku se obloha mění – v zimě vidíme jiné hvězdy než v létě.',
     ...OBDOBI_SOUHVEZDI.map(([k, nazev, text]) => h('article', { class: `deti-karta${k === ted ? ' teď' : ''}` }, h('h3', {}, nazev, k === ted ? h('small', {}, ' · právě teď') : null), h('p', {}, text))));
 }
 

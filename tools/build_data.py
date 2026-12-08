@@ -4,8 +4,10 @@
 Zdroje
   * Natural Earth 1 : 10 mil. (public domain) – státy, města, řeky, jezera,
     pohoří, vrcholy, moře a oceány, ostrovy, pouště.
-  * Wikidata (CC0) – české názvy, odkaz na českou Wikipedii, počet obyvatel
-    a rozloha států.
+  * Wikidata (CC0) – české názvy, odkaz na českou Wikipedii, rozloha států
+    a počet obyvatel tam, kde chybí údaj Světové banky.
+  * Světová banka (CC BY 4.0) – počet obyvatel samostatných států za nejnovější rok
+    (tools/zdroje/obyvatele_roky.json z tools/build_obyvatele_roky.py).
   * tools/nazvy_opravy.json – ruční opravy a doplnění českých názvů.
 
 Spuštění (z kořene repozitáře):
@@ -48,6 +50,26 @@ SOURCES = [
 ZONE_TAB = Path('/usr/share/zoneinfo/zone.tab')  # časová pásma podle států (tzdata, public domain)
 GEOD = Geod(ellps='WGS84')
 OPRAVY = json.loads((TOOLS / 'nazvy_opravy.json').read_text()) if (TOOLS / 'nazvy_opravy.json').exists() else {}
+
+
+def obyvatele_sb():
+    """Počet obyvatel podle Světové banky (SP.POP.TOTL, CC BY 4.0) za nejnovější rok – klíčem je kód ISO3 i ISO2.
+    Soubor stahuje tools/build_obyvatele_roky.py; bez něj zůstanou údaje z Wikidat."""
+    zdroj = TOOLS / 'zdroje' / 'obyvatele_roky.json'
+    if not zdroj.exists():
+        return {}
+    rows = json.loads(zdroj.read_text())[1]
+    posledni = max(int(r['date']) for r in rows if r['value'] is not None)
+    vysl = {}
+    for r in rows:
+        if int(r['date']) == posledni and r['value'] is not None:
+            for k in (r['countryiso3code'], r['country']['id']):
+                if k:
+                    vysl.setdefault(k.upper(), (r['value'], r['date']))
+    return vysl
+
+
+OBYVATELE_SB = obyvatele_sb()
 
 KONTINENT = {
     'Europe': 'evropa', 'Africa': 'afrika', 'Asia': 'asie', 'North America': 'severni_amerika',
@@ -309,6 +331,13 @@ def build_staty(lab, fakta, extra, prehled=False):
         plocha = abs(GEOD.geometry_area_perimeter(shape(f['geometry']))[0]) / 1e6
         if plocha > 1000 and (not fa.get('rozloha') or fa['rozloha'] < plocha * 0.2):
             fa['rozloha'] = round(plocha, -2)
+        # Samostatné státy mají počet obyvatel ze stejného zdroje a roku (Světová banka). Wikidata míchala odhady
+        # z let 2005–2026, takže třeba Čína vycházela lidnatější než Indie a pořadí v kvízech nesedělo.
+        sb = OBYVATELE_SB.get(a3) or OBYVATELE_SB.get((iso2 or '').upper())
+        obyv_sb = bool(sb) and P(f, 'SOVEREIGNT') == P(f, 'ADMIN') and P(f, 'TYPE') != 'Indeterminate' \
+            and a3 not in BEZ_POPISKU and a3 not in NESTATY
+        if obyv_sb:
+            fa['obyvatel'], fa['rok'] = sb
         ex = extra.get(qid, {})
         info[a3] = {
             'name': name, 'en': P(f, 'NAME'), 'iso2': iso2, 'kont': kont,
@@ -328,6 +357,8 @@ def build_staty(lab, fakta, extra, prehled=False):
             'bbox': [round(v, 2) for v in max(polygon_parts(shape(f['geometry'])), key=lambda q: q.area).bounds],
             'mesta': [],
         }
+        if obyv_sb:
+            info[a3]['obyvSB'] = True
         info[a3].update(OPRAVY.get('fakta', {}).get(a3, {}))
         if prehled:
             print(f"  {a3:4} {P(f, 'TYPE')[:10]:10} {P(f, 'NAME')[:28]:28} -> {name:32} | {info[a3]['wiki']}")

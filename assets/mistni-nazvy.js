@@ -1,7 +1,7 @@
 // Jak to řeknou místní: hlavní města v jazyce země (München ne, ale Paris, Wien, Warszawa…), přečtená hlasem
 // toho jazyka, když ho zařízení má.
-import { h } from './dom.js?v=d7fbebec';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=d7fbebec';
+import { h } from './dom.js?v=45f535bc';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=45f535bc';
 
 // stát: [místní název hlavního města, kód hlasu, výslovnost česky]
 export const MISTNI = {
@@ -10,10 +10,10 @@ export const MISTNI = {
   HUN: ['Budapest', 'hu-HU', 'budapešť'], NLD: ['Amsterdam', 'nl-NL', 'amstrdam'], DNK: ['København', 'da-DK', 'københaun'], SWE: ['Stockholm', 'sv-SE', 'stokholm'],
   NOR: ['Oslo', 'nb-NO', 'ušlu'], FIN: ['Helsinki', 'fi-FI', 'helsinki'], GBR: ['London', 'en-GB', 'landn'], IRL: ['Dublin', 'en-GB', 'dablin'], ISL: ['Reykjavík', 'is-IS', 'rejkjavík'],
   GRC: ['Αθήνα', 'el-GR', 'athína'], TUR: ['Ankara', 'tr-TR', 'ankara'], RUS: ['Москва', 'ru-RU', 'maskva'], UKR: ['Київ', 'uk-UA', 'kyjiv'], ROU: ['București', 'ro-RO', 'bukurešť'],
-  BGR: ['София', 'bg-BG', 'sofija'], SRB: ['Београд', 'sr-RS', 'beograd'], HRV: ['Zagreb', 'hr-HR', 'záhřeb'], JPN: ['東京', 'ja-JP', 'tókjó'], CHN: ['北京', 'zh-CN', 'pej-ťing'],
+  BGR: ['София', 'bg-BG', 'sofija'], SRB: ['Београд', 'sr-RS', 'beograd'], HRV: ['Zagreb', 'hr-HR', 'zágreb'], JPN: ['東京', 'ja-JP', 'tókjó'], CHN: ['北京', 'zh-CN', 'pej-ťing'],
   KOR: ['서울', 'ko-KR', 'soul'], THA: ['กรุงเทพ', 'th-TH', 'krung thep'], VNM: ['Hà Nội', 'vi-VN', 'ha noj'], IND: ['नई दिल्ली', 'hi-IN', 'naí dillí'], EGY: ['القاهرة', 'ar-SA', 'al-káhira'],
   ISR: ['ירושלים', 'he-IL', 'jerušalajim'], IRN: ['تهران', 'fa-IR', 'tehrán'], MEX: ['Ciudad de México', 'es-MX', 'sjudad de mechiko'], ARG: ['Buenos Aires', 'es-ES', 'buenos ajres'],
-  BRA: ['Brasília', 'pt-BR', 'braziglja'], USA: ['Washington', 'en-US', 'vošingtn'], CAN: ['Ottawa', 'en-US', 'otava'], AUS: ['Canberra', 'en-GB', 'kenbra'], IDN: ['Jakarta', 'id-ID', 'džakarta'],
+  BRA: ['Brasília', 'pt-BR', 'brazílja'], USA: ['Washington', 'en-US', 'vošingtn'], CAN: ['Ottawa', 'en-US', 'otava'], AUS: ['Canberra', 'en-GB', 'kenbra'], IDN: ['Jakarta', 'id-ID', 'džakarta'],
   KEN: ['Nairobi', 'sw-KE', 'najrobi'], CZE: ['Praha', 'cs-CZ', 'praha'],
 };
 

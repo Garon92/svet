@@ -579,6 +579,9 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => /stát Česko/.test(document.querySelector('#info:not([hidden])')?.textContent || ''), null, { timeout: 30_000 });
     await page.keyboard.press('Escape');
+    // „S“ anglicky = jih (Kapské Město), česky „s“ = sever.
+    await page.fill('#hledat', '33.9 S 18.4 E');
+    await page.waitForFunction(() => /^33,9° j\. š\., 18,4° v\. d\.$/.test(window.globus.hledani.radky[0]?.e?.name || ''), null, { timeout: 30_000 });
     // Hodně stejnojmenných obcí: „Ukázat další“.
     await page.fill('#hledat', 'Lhota');
     await page.waitForFunction(() => window.globus.hledani.radky.some((r) => r.akce === 'vice'), null, { timeout: 30_000 });
@@ -1520,6 +1523,17 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const dlg = document.querySelector('dialog[open]');
         v.nastaveniCesky = dlg ? [...dlg.querySelectorAll('h2, h3, label span, button')].map((x) => x.textContent.trim()).filter((t) => /[ěščřžýáíéůú]/i.test(t)) : ['žádný dialog'];
         dlg?.close();
+        // Hra o území v angličtině: nastavení souboje (mapy, hráči, druhy otázek, další možnosti) bez češtiny.
+        const s = window.globus.souboj || await window.globus.nactiSouboj();
+        s.otevri();
+        await cekej(400);
+        const panel = document.getElementById('souboj');
+        panel?.querySelectorAll('details').forEach((d) => { d.open = true; });
+        await cekej(300);
+        v.soubojCesky = panel ? [...panel.querySelectorAll('button, summary, .nadtitul, h2, strong, small, label')]
+          .filter((x) => !x.closest('.souboj-pravidla-det'))
+          .map((x) => x.textContent.trim()).filter((t) => /[ěščřžýáíéůú]/i.test(t)) : ['žádný souboj'];
+        s.zavri({ ulozit: false });
         en.nastavAnglicky(false);
         await cekej(200);
         return v;
@@ -1541,6 +1555,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         && karta.cislaCs === 'Otázka 3 z 10 | Kolo 2 z 5 · 4 b. · rekord 9 | Hráč 1/Hráč 2 | Ukázat všech 47 › | Otázka 7 · ∞ do první chyby | Kvíz: měny světa | 🔊/Přečíst: Zvuky v kvízu a ve hrách',
       `anglický režim: texty s čísly (${karta.cislaEn} → ${karta.cislaCs})`);
       ocekavej(karta.nastaveniCesky.length === 0, `anglický režim: Nastavení bez češtiny (${karta.nastaveniCesky.join(' | ')})`);
+      ocekavej(karta.soubojCesky.length === 0, `anglický režim: nastavení Hry o území bez češtiny (${karta.soubojCesky.join(' | ')})`);
     }
 
     krok('mapy minulosti a objevné plavby');
@@ -1880,13 +1895,17 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.evaluate(() => document.getElementById('vrstva-noc').click());
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('noc').length > 0, null, { timeout: 30_000 });
     await page.waitForSelector('#cas-panel:not([hidden])', { timeout: 30_000 });
-    await klikni(page, '#cas-panel [data-den="171"]');
+    await klikni(page, '#cas-panel [data-obdobi="Léto"]');
     const leto = await page.textContent('#cas-info');
-    ocekavej(/severní polokouli je léto/.test(leto) && /obratníkem Raka/.test(leto), `stroj času v létě (${leto})`);
+    // Tlačítka mají letošní data slunovratů a rovnodenností (Meeus) – v létě polární den od 67° severní šířky.
+    const letoTlacitko = await page.textContent('#cas-panel [data-obdobi="Léto"]');
+    ocekavej(/severní polokouli je léto/.test(leto) && /obratníkem Raka/.test(leto) && /Od 67° severní šířky k pólu je polární den/.test(leto)
+      && /^Léto 2[01]\. 6\.$/.test(letoTlacitko), `stroj času v létě (${letoTlacitko}: ${leto})`);
     // ± hodina a ± den (B093): 21. 6. v poledne → +1 h = 13:00, −1 h přes půlnoc vrátí den zpátky.
     const strojKrok = await page.evaluate(() => {
       const klik = (sel) => document.querySelector(`#cas-panel ${sel}`).click();
       const stav = () => ({ den: document.getElementById('cas-den').value, cas: document.getElementById('cas-cas').value });
+      const den0 = stav().den;
       klik('[data-krok-min="60"]');
       const plus = stav();
       klik('[data-krok-den="1"]');
@@ -1894,9 +1913,9 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       document.getElementById('cas-cas').value = '30';
       klik('[data-krok-min="-60"]');
       const predPulnoci = stav();
-      return { plus, zitra, predPulnoci, popis: document.getElementById('cas-popis').textContent };
+      return { den0, plus, zitra, predPulnoci, popis: document.getElementById('cas-popis').textContent };
     });
-    ocekavej(strojKrok.plus.cas === '780' && strojKrok.zitra.den === '172' && strojKrok.predPulnoci.den === '171' && strojKrok.predPulnoci.cas === '1410' && /23:30/.test(strojKrok.popis),
+    ocekavej(strojKrok.plus.cas === '780' && +strojKrok.zitra.den === +strojKrok.den0 + 1 && strojKrok.predPulnoci.den === strojKrok.den0 && strojKrok.predPulnoci.cas === '1410' && /23:30/.test(strojKrok.popis),
       `stroj času ± hodina a den (${JSON.stringify(strojKrok)})`);
     await klikni(page, '#cas-zavrit');
     // Světla měst v noci (I043): 3. 12. 2026 v 15:00 UTC je v Tokiu tma (svítí), v New Yorku den (nesvítí).
@@ -7690,6 +7709,40 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         return { tmave, svetle };
       });
       ocekavej(Math.min(kontrasty.tmave.text, kontrasty.tmave.tlumeny, kontrasty.svetle.text, kontrasty.svetle.tlumeny) >= 4.5, `kontrast textu na panelech (${JSON.stringify(kontrasty)})`);
+      // Světlý režim: texty s vlastní pevnou barvou (výklad, zprávy kvízu, výprava, seznamy, odkazy) mají na bílém aspoň 4,5 : 1.
+      const vlastniBarvy = await page.evaluate(() => {
+        const lum = (c) => { const [r, g, b] = c.match(/\d+(\.\d+)?/g).map(Number); const f = (x) => { const v = x / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const svetle = document.body.classList.contains('p-svetle');
+        document.body.classList.add('p-svetle');
+        const obal = document.createElement('div'); obal.className = 'hymna'; document.body.append(obal);
+        const vysl = {};
+        for (const [trida, tag = 'p'] of [['wiki'], ['kviz-zprava'], ['srovnani'], ['vyprava-uvod'], ['vyprava-krok-text'], ['vyprava-vedel'], ['cas-info'], ['hymna-autor'],
+          ['seznam-pocet'], ['seznam-udaj', 'span'], ['odkaz-tlacitko', 'button'], ['radiohra-ok', 'span'], ['radiohra-spatne', 'span'], ['obloha-druh'], ['nadtitul']]) {
+          const el = document.createElement(tag); el.className = trida; el.textContent = 'Ab'; obal.append(el);
+          vysl[trida] = Math.round((1.05 / (lum(getComputedStyle(el).color) + 0.05)) * 10) / 10;
+        }
+        obal.remove();
+        // Mapa Glóbusu je navržená na tmavém pozadí: i ve světlém režimu má světlé písmo na tmavých uzlech.
+        const mg = document.createElement('dialog'); mg.className = 'mapa-globusu';
+        const uzel = document.createElement('button'); uzel.className = 'mg-uzel'; uzel.textContent = 'Ab'; mg.append(uzel); document.body.append(mg);
+        const pomer = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round(((x + 0.05) / (y + 0.05)) * 10) / 10; };
+        vysl.mapaGlobusu = pomer(getComputedStyle(uzel).color, getComputedStyle(mg).backgroundColor);
+        mg.remove();
+        if (!svetle) document.body.classList.remove('p-svetle');
+        return vysl;
+      });
+      ocekavej(Object.values(vlastniBarvy).every((v) => v >= 4.5), `světlý režim: texty s vlastní barvou jsou na bílém čitelné (${JSON.stringify(vlastniBarvy)})`);
+      // Rodinné Kolo úkolů (kolo.js) má třídu kolo-obal jako Kolo štěstí, ale nesmí se stáhnout do posuvného čtverce 240 px.
+      const koloUkolu = await page.evaluate(async () => {
+        await window.globus.akce.koloUkolu();
+        const obsah = document.querySelector('#kolo-ukolu .nastroj-obsah');
+        const svg = obsah?.querySelector('.kolo-svg');
+        const r = { sirka: Math.round(obsah?.getBoundingClientRect().width || 0), preteka: obsah ? obsah.scrollWidth > obsah.clientWidth + 1 : true,
+          svg: Math.round(svg?.getBoundingClientRect().width || 0), vyska: obsah ? Math.round(obsah.getBoundingClientRect().height) : 0 };
+        document.getElementById('kolo-ukolu')?.close();
+        return r;
+      });
+      ocekavej(koloUkolu.sirka > 260 && koloUkolu.vyska > 260 && !koloUkolu.preteka && koloUkolu.svg > 150, `Kolo úkolů má celou šířku okna (${JSON.stringify(koloUkolu)})`);
       const VOLBY = ['Vysoký kontrast', 'Lepší čitelnost', 'Velká tlačítka', 'Světlé panely'];
       const sirkaHranic = () => page.evaluate(() => JSON.stringify(window.globus.map.getPaintProperty('hranice', 'line-width')));
       const sirkaPred = await sirkaHranic();
@@ -10506,7 +10559,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         document.getElementById('retezce')?.close();
         return r;
       });
-      ocekavej(retezce.karet >= 3 && /Začni tím/.test(retezce.rada) && /Hotovo!.*→.*každý jí toho/.test(retezce.hotovo) && retezce.sipek === retezce.karet - 1 && /^Řetězec 2 z 5/.test(retezce.dalsi),
+      ocekavej(retezce.karet >= 3 && /Začni od začátku/.test(retezce.rada) && /Hotovo!.*→.*každý jí toho/.test(retezce.hotovo) && retezce.sipek === retezce.karet - 1 && /^Řetězec 2 z 5/.test(retezce.dalsi),
         `kdo koho jí (${JSON.stringify(retezce)})`);
       // Mezipaměť Wikipedie (A040): souhrn se uloží do IndexedDB – podruhé přijde i bez internetu a bez paměti stránky.
       await page.route('**/api/rest_v1/page/summary/Testovac*A040', (r) => r.fulfill({ status: 200, contentType: 'application/json',

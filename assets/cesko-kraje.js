@@ -1,7 +1,7 @@
 // Kraje Česka: co v kraji najdeš (pohoří, řeky, přehrady a rybníky, národní parky a CHKO – předem spočítané
 // z dat glóbu podle toho, kudy vedou a kde leží, tools/build_kraje_obsah.py), nejvyšší hora každého kraje a otázky pro rychlé kvízy
 // „Kraj podle tvaru“, „Ve kterém kraji to je?“, „Hory Česka“ a „Která řeka teče městem?“.
-import { silueta } from './kviz.js?v=d7fbebec';
+import { silueta } from './kviz.js?v=45f535bc';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -143,14 +143,14 @@ export function otazkyHoryCeska(cz, n = 8) {
   const pary = [];
   const videno = new Set();
   for (const f of cz.pohori.features) {
-    const m = /^(.+?) \((\d+) m\)$/.exec(f.properties.vrchol || '');
+    const m = /^(.+?) \((\d+) m\)( na české straně)?/.exec(f.properties.vrchol || ''); // Šumava a Jizerské hory: nejvyšší vrchol je za hranicí
     if (!m || m[1] === f.properties.name || videno.has(m[1])) continue;
     videno.add(m[1]);
-    pary.push({ pohori: f.properties.name, hora: m[1], vyska: Number(m[2]) });
+    pary.push({ pohori: f.properties.name, hora: m[1], vyska: Number(m[2]), jenCeska: Boolean(m[3]) });
   }
   const hory = pary.map((x) => x.hora);
   return zamichej(pary).slice(0, n).map((x) => ({
-    q: `⛰️ Která hora je nejvyšší v pohoří ${x.pohori}?`, a: x.hora,
+    q: `⛰️ Která hora je nejvyšší v ${x.jenCeska ? 'české části pohoří' : 'pohoří'} ${x.pohori}?`, a: x.hora,
     moznosti: zamichej([x.hora, ...zamichej(hory.filter((y) => y !== x.hora)).slice(0, 3)]), vysvetleni: `${x.hora} má ${cislo.format(x.vyska)} m.`,
   }));
 }

@@ -1,7 +1,7 @@
 // Listy k tisku (dávka 540): pracovní listy, plakáty a kartičky ze zvířat, rostlin a vrstev mapy – každý na A4.
 // Úkoly mají klíč pro rodiče a učitele (na druhé stránce, nebo vzhůru nohama dole). Všechno se skládá jen z dat glóbu,
 // nic se nikam neposílá.
-import { svgKraju } from './tisk-kraje.js?v=d7fbebec';
+import { svgKraju } from './tisk-kraje.js?v=45f535bc';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function zamichej(pole) {
@@ -212,7 +212,7 @@ td{border:1px solid #ddd;height:6.3mm;padding:0 1.5mm}td.jm{border-left:none;whi
 // ------------------------------------------------------------------ Orloje a hodiny – nakresli ručičky (K227)
 const HODINY = [
   ['🏰 Pražský orloj', 'Apoštolové se v okénkách poprvé za den ukážou v 9 hodin ráno.', 9, 0],
-  ['🔮 Brněnský orloj', 'Skleněná kulička z něj vykutálí v 11 hodin dopoledne.', 11, 0],
+  ['🔮 Brněnský orloj', 'Skleněná kulička se z něj vykutálí v 11 hodin dopoledne.', 11, 0],
   ['👷 Olomoucký orloj', 'Figurky se rozpohybují každý den v poledne – ve 12 hodin.', 12, 0],
   ['🏫 Škola', 'První hodina začíná v 8 hodin.', 8, 0],
   ['🍲 Oběd', 'Obědvá se v půl jedné – ve 12:30.', 12, 30],
