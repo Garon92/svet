@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=3d079553';
-import { titulek } from './titulky.js?v=3d079553';
-import { SADY2, textKvete } from './sady2.js?v=3d079553';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=3d079553';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
+import { h, ostrejsiNahled } from './dom.js?v=87a9a1e7';
+import { titulek } from './titulky.js?v=87a9a1e7';
+import { SADY2, textKvete } from './sady2.js?v=87a9a1e7';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=87a9a1e7';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=87a9a1e7';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -69,7 +69,7 @@ export const SADY = {
       ['Dynamit', [18.07, 59.33], '🧨', 'Švéd Alfred Nobel vynalezl dynamit. Z peněz za něj pak založil Nobelovy ceny.', 'Dynamit', '1867'],
       ['Telefon', [-71.06, 42.36], '☎️', 'Alexander Graham Bell v Bostonu poprvé přenesl hlas drátem: „Pane Watsone, pojďte sem, potřebuji vás.“', 'Telefon', '1876'],
       ['Žárovka', [-74.33, 40.56], '💡', 'Thomas Edison v Menlo Parku vyrobil žárovku, která svítila dlouho a dala se levně vyrábět.', 'Žárovka', '1879'],
-      ['Automobil', [8.47, 49.49], '🚗', 'Karl Benz v Mannheimu sestrojil první automobil se spalovacím motorem – tříkolku.', 'Automobil', '1886'],
+      ['Automobil', [8.47, 49.49], '🚗', 'Karl Benz v Mannheimu sestrojil první prakticky použitelný automobil s benzinovým motorem – tříkolku.', 'Automobil', '1886'],
       ['Rádio', [11.34, 44.49], '📻', 'Ital Guglielmo Marconi poslal zprávu vzduchem bez drátů. Za pár let už se rádiem dorozumívaly lodě na moři.', 'Rádio', '1895'],
       ['Kino', [4.87, 45.75], '🎬', 'Bratři Lumièrové z Lyonu promítli první film lidem v kavárně. Prý se báli vlaku, který jel přímo na ně.', 'Kinematograf', '1895'],
       ['Letadlo', [-75.67, 36.02], '✈️', 'Bratři Wrightové u Kitty Hawk poprvé vzlétli s letadlem s motorem. První let trval 12 sekund.', 'Bratři Wrightové', '1903'],
@@ -103,13 +103,13 @@ export const SADY = {
       ['Slon africký', [24, -19], '🐘', 'Největší suchozemské zvíře. Pytláci ho loví kvůli klům ze slonoviny – proto je prodej slonoviny zakázaný.', 'Slon africký', 'ohrožený'],
       ['Sviňucha kalifornská', [-114.7, 31], '🐬', 'Nejmenší kytovec světa. Zbývá jich jen asi deset – zamotávají se do rybářských sítí.', 'Sviňucha kalifornská', 'kriticky ohrožená'],
       ['Lední medvěd', [-95, 74], '🐻‍❄️', 'Loví tuleně z mořského ledu. Jak se Země otepluje, ledu ubývá a medvědi mají méně potravy.', 'Lední medvěd', 'zranitelný'],
-      ['Koala', [151, -29], '🐨', 'Jí jen listy blahovičníků. Ohrožují ho požáry, sucho a kácení lesů.', 'Koala', 'ohrožená'],
+      ['Koala', [151, -29], '🐨', 'Jí jen listy blahovičníků. Ohrožují ho požáry, sucho a kácení lesů.', 'Koala', 'zranitelný'],
       ['Axolotl', [-99.1, 19.26], '🦎', 'Mlok, který se usmívá a umí si nechat dorůst ztracenou nohu. Ve volné přírodě žije už jen v kanálech u Mexika.', 'Axolotl mexický', 'kriticky ohrožený'],
       ['Kakapo', [168, -46.9], '🦜', 'Nelétavý noční papoušek z Nového Zélandu. Je jich jen asi 250 a každý má své jméno.', 'Kakapo soví', 'kriticky ohrožený'],
       ['Tasmánský čert', [146.5, -42], '😈', 'Hlasitý dravec z Tasmánie. Ohrožuje ho nakažlivá nemoc, proto vědci chovají zdravé čerty v bezpečí.', 'Ďábel medvědovitý', 'ohrožený'],
       ['Želva kožatka', [-40, 10], '🐢', 'Největší želva světa plave přes celé oceány. Často spolkne plastový sáček, protože vypadá jako medúza.', 'Kožatka velká', 'zranitelná'],
       ['Okapi', [28.5, 1.5], '🦓', 'Vypadá jako zebra, ale je to příbuzný žirafy. Žije v pralesích Konga.', 'Okapi', 'ohrožené'],
-      ['Luskoun', [104, 15], '🦔', 'Má šupiny jako šiška a při nebezpečí se stočí do klubíčka. Je to nejvíc pašované zvíře světa.', 'Luskouni', 'kriticky ohrožený'],
+      ['Luskoun', [104, 15], '🦔', 'Má šupiny jako šiška a při nebezpečí se stočí do klubíčka. Je to nejvíc pašovaný savec světa.', 'Luskouni', 'kriticky ohrožený'],
       ['Korály', [146.5, -17.5], '🪸', 'Korálové útesy jsou domovem čtvrtiny mořských živočichů. V příliš teplé vodě korály blednou a odumírají.', 'Velký bariérový útes', 'ohrožené oteplováním'],
       ['Rys ostrovid', [13.5, 49], '🐈', 'Největší kočkovitá šelma Česka žije hlavně na Šumavě. Ohrožují ho pytláci a auta na silnicích.', 'Rys ostrovid', 'v Česku ohrožený'],
       ['Sysel obecný', [13.77, 50.4], '🐿️', 'Kdysi žil na každé louce, dnes v Česku jen na pár místech – třeba na letištích, kde se tráva pravidelně seká.', 'Sysel obecný', 'v Česku kriticky ohrožený'],
@@ -163,7 +163,7 @@ export const SADY = {
       ['Tiské stěny', [14.0289, 50.7878], '🪨', 'Bludiště pískovcových skal a úzkých uliček. Natáčely se tu i filmy, třeba Letopisy Narnie.', 'Tiské stěny'],
       ['Broumovské stěny', [16.3086, 50.5328], '🌲', 'Dlouhý skalnatý hřbet s vyhlídkami a roklemi, třeba Kovářovou roklí.', 'Broumovské stěny'],
       ['Drábské světničky', [15.0319, 50.5319], '🏚️', 'Zbytky skalního hradu – místnosti tu ve středověku vytesali přímo do pískovce.', 'Drábské světničky'],
-      ['Pravčická brána', [14.2817, 50.8844], '🌉', 'Největší přírodní skalní brána v Evropě – je široká přes 26 metrů.', 'Pravčická brána'],
+      ['Pravčická brána', [14.2817, 50.8844], '🌉', 'Největší pískovcová skalní brána v Evropě – je široká přes 26 metrů.', 'Pravčická brána'],
     ],
   },
 };

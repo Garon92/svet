@@ -1,8 +1,8 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { posunNaMape } from './vyrez-mapy.js?v=3d079553';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3d079553';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
+import { posunNaMape } from './vyrez-mapy.js?v=87a9a1e7';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=87a9a1e7';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=87a9a1e7';
 
 export const ERY = [
   {
@@ -39,7 +39,7 @@ export const ERY = [
   },
   {
     rok: 1453, titul: 'Knihtisk a pád Cařihradu',
-    text: 'Johannes Gutenberg v Mohuči tiskl první knihy pohyblivými písmeny. Roku 1453 dobyli Turci Konstantinopol (Cařihrad) a skončila Byzantská říše. Za mladého krále Ladislava Pohrobka spravoval Čechy Jiří z Poděbrad.',
+    text: 'Johannes Gutenberg v Mohuči jako první v Evropě tiskl knihy pohyblivými písmeny. Roku 1453 dobyli Turci Konstantinopol (Cařihrad) a skončila Byzantská říše. Za mladého krále Ladislava Pohrobka spravoval Čechy Jiří z Poděbrad.',
   },
   {
     rok: 1500, titul: 'Objevné plavby',

@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni, vMilionech } from './dom.js?v=3d079553';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
-import { pozdravStatu } from './pozdravy.js?v=3d079553';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=3d079553';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=3d079553';
-import { zapnuto } from './pristupnost.js?v=3d079553';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=3d079553';
+import { h, nastavSbaleni, vMilionech } from './dom.js?v=87a9a1e7';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
+import { pozdravStatu, jazykyPozdravuStatu } from './pozdravy.js?v=87a9a1e7';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=87a9a1e7';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=87a9a1e7';
+import { zapnuto } from './pristupnost.js?v=87a9a1e7';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=87a9a1e7';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -102,8 +102,14 @@ const SPZ = {
 };
 const LIDI = ['méně než 1 milion', '1 až 10 milionů', '10 až 50 milionů', 'víc než 50 milionů'];
 const LIDI_KRAJ = ['méně než 400 tisíc', '400 až 700 tisíc', '700 tisíc až 1 milion', 'víc než 1 milion'];
-const VELIKOST_CESKO = ['menší než Česko', 'asi jako Česko (do dvojnásobku)', '2× až 10× větší než Česko', 'víc než 10× větší než Česko'];
+const VELIKOST_CESKO = ['menší než Česko', 'větší, ale nejvýš 2× větší', '2× až 10× větší než Česko', 'víc než 10× větší než Česko'];
 const CESKO = { rozloha: 78871, obyvatel: 10900000 };
+// Zmínky světadílu v popisu zvířete (zvirata.json, pole zije).
+const ZMINKY_SVETADILU = {
+  evropa: /Evrop|Arktid|dalekém severu/, asie: /Asi[eií]|Arktid|dalekém severu/, afrika: /Afri[kc]/, severni_amerika: /Severní Ameri|Arktid|dalekém severu/,
+  jizni_amerika: /Jižní Ameri/, oceanie: /Austráli|Oceáni|Zéland/, antarktida: /Antarkt/,
+};
+const NEJAKY_SVETADIL = /Evrop|Asi[eií]|Afri[kc]|Ameri|Austráli|Oceáni|Antarkt|Arktid|Zéland/;
 // Tipy pro první hru (každý se ukáže jednou).
 const TIPY = {
   hlavni: '👋 Nejdřív si každý vybere hlavní město. Má dva životy a přidá dva body.',
@@ -1913,7 +1919,7 @@ export class Souboj {
     }
     if (druh === 'jazyk' && s.jazyky?.[0]) {
       return sestav(druh, `Kterým jazykem se hlavně mluví ve státě ${jm}?`, s.jazyky[0], jine(s.jazyky[0], kandidati((x) => info[x].jazyky?.[0]), s.jazyky),
-        `Ve státě ${jm} se mluví hlavně jazykem ${s.jazyky[0]}.`);
+        `Ve státě ${jm} se mluví hlavně jazykem ${s.jazyky[0]}.${s.jazyky.length > 1 ? ` Úředních jazyků je tu víc: ${s.jazyky.join(', ')}.` : ''}`);
     }
     if (druh === 'mena' && s.meny?.[0]) {
       return sestav(druh, `Jakou měnou se platí ve státě ${jm}?`, s.meny[0], jine(s.meny[0], kandidati((x) => info[x].meny?.[0]), s.meny),
@@ -1932,7 +1938,7 @@ export class Souboj {
     }
     if (druh === 'cesko' && s.rozloha) {
       const r = s.rozloha / CESKO.rozloha;
-      const k = r < 0.8 ? 0 : r < 2 ? 1 : r < 10 ? 2 : 3;
+      const k = r < 1 ? 0 : r < 2 ? 1 : r < 10 ? 2 : 3;
       return {
         druh, pevne: true, text: `Jak velký je stát ${jm} proti Česku?`, moznosti: VELIKOST_CESKO, spravne: k,
         vysvetleni: `${jm} má ${cislo.format(naKm2(s.rozloha))} km², Česko 78 871 km² – to je ${r >= 1 ? `asi ${kolikrat(r)}× víc` : `asi ${kolikrat(1 / r)}× míň`}.`,
@@ -1945,17 +1951,24 @@ export class Souboj {
       if (!tady?.length) return null;
       const z = nahodne(tady);
       const popis = (x) => `${x.ikona} ${x.name}`;
-      const spatne = jine(popis(z), kandidati((x) => {
-        const t = vsechna.get(x)?.filter((a) => !tady.some((b) => b.name === a.name));
-        return t?.length ? popis(nahodne(t)) : null;
+      // Špatná možnost nesmí ve státě taky žít: nesmí zmiňovat jeho světadíl (lev „Savany Afriky“ u Keni) a bez zmínky
+      // světadílu musí být z jiného světadílu. Kandidáti z celého světa – mapa souboje bývá jen z jednoho světadílu.
+      const nas = ZMINKY_SVETADILU[s.kont];
+      const muze = (a, x) => !tady.some((b) => b.name === a.name) && !nas?.test(a.zije || '')
+        && (info[x]?.kont !== s.kont || NEJAKY_SVETADIL.test(a.zije || ''));
+      const spatne = jine(popis(z), [...vsechna.keys()].filter((x) => x !== id).map((x) => {
+        const t = vsechna.get(x).filter((a) => muze(a, x));
+        return t.length ? popis(nahodne(t)) : null;
       }));
-      if (spatne.length < 2) return null;
+      if (!spatne) return null;
       return sestav(druh, `Které zvíře žije ve státě ${jm}?`, popis(z), spatne, `${popis(z)} – ${z.zije}.`);
     }
     if (druh === 'jidlo') {
       const j = this.jidla?.get(id);
       if (!j) return null;
-      const spatne = jine(j.n, kandidati((x) => (j.jinde?.includes(x) ? null : this.jidla.get(x)?.n)));
+      // Ani jídlo jiného státu, které je typické i tady (guláš z Maďarska u Česka).
+      const spatne = jine(j.n, kandidati((x) => (j.jinde?.includes(x) || this.jidla.get(x)?.jinde?.includes(id) ? null : this.jidla.get(x)?.n)));
+      if (!spatne) return null;
       return sestav(druh, `Které jídlo je typické pro stát ${jm}?`, j.n, spatne, `${j.ikona} ${j.n} – ${j.popis}.`);
     }
     if (druh === 'pozdrav') {
@@ -1964,9 +1977,11 @@ export class Souboj {
       // Pro 🔊 u možností: který pozdrav je v jakém jazyce (a jak se čte).
       const cteni = new Map();
       const popis = (q) => { const t = `${q.text}${q.prepis ? ` (${q.prepis})` : ''}`; cteni.set(t, { text: q.text, jazyk: q.jazyk, prepis: q.prepis }); return t; };
-      const text = (x) => { const q = pozdravStatu(info[x]); return q && q.jazyk !== p.jazyk ? popis(q) : null; };
+      const nase = jazykyPozdravuStatu(s);
+      const text = (x) => { const q = pozdravStatu(info[x]); return q && q.jazyk !== p.jazyk && !nase.has(q.jazyk) ? popis(q) : null; };
       const spravny = popis(p);
       const o = sestav(druh, `Jak tě pozdraví ve státě ${jm}?`, spravny, jine(spravny, kandidati(text)), `Ve státě ${jm} se zdraví „${p.text}“${p.prepis ? ` – čti ${p.prepis}` : ''}.`);
+      if (!o) return null;
       return { ...o, cteni: o.moznosti.map((m) => cteni.get(m) || m) };
     }
     if (druh === 'unesco') {
@@ -1979,7 +1994,7 @@ export class Souboj {
       const pam = nahodne(tady);
       const jinde = this.unesco.filter((x) => x.stat !== id && vMape.includes(x.stat)).map((x) => x.name);
       return sestav(druh, `Která památka UNESCO je ve státě ${jm}?`, pam.name, jine(pam.name, jinde, tady.map((x) => x.name)),
-        `${pam.name} – ${jm}. Památek UNESCO tu je ${tady.length}.`);
+        `${pam.name} – ${jm}. Patří na seznam světového dědictví UNESCO.`);
     }
     if (druh === 'anglicky' && s.en && s.en !== jm) {
       return sestav(druh, `Jak se řekne anglicky ${jm}?`, s.en, jine(s.en, kandidati((x) => info[x].en)), `${jm} se anglicky řekne ${s.en}.`);
@@ -2010,9 +2025,12 @@ export class Souboj {
     const info = this.api.info();
     for (const y of zamichej(kandidati).slice(0, 12)) {
       const t = info[y];
+      // Společný může být kterýkoli úřední jazyk a měna (Švýcarsko a Rakousko mají obě němčinu).
+      const jazyk = s.jazyky?.find((j) => t.jazyky?.includes(j));
+      const mena = s.meny?.find((m) => t.meny?.includes(m));
       const vlastnosti = [
-        ['mluví se tam stejným jazykem', s.jazyky?.[0] && s.jazyky[0] === t.jazyky?.[0], `obě mají hlavní jazyk ${s.jazyky?.[0]}`],
-        ['platí se tam stejnou měnou', s.meny?.[0] && s.meny[0] === t.meny?.[0], `obě platí měnou ${s.meny?.[0]}`],
+        ['mluví se tam stejným jazykem', !!jazyk, `obě mají úřední jazyk ${jazyk}`],
+        ['platí se tam stejnou měnou', !!mena, `obě platí měnou ${mena}`],
         ['sousedí spolu', (s.sousede || []).includes(y), 'mají společnou hranici'],
         ['obě jsou větší než Česko', s.rozloha > CESKO.rozloha && t.rozloha > CESKO.rozloha, 'obě jsou větší než Česko'],
         ['v obou žije přes 50 milionů lidí', s.obyvatel > 5e7 && t.obyvatel > 5e7, 'v obou žije přes 50 milionů lidí'],

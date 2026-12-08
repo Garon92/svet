@@ -1,7 +1,7 @@
 // Deník počasí (F065): dítě každý den zapíše, jaké je venku počasí – obrázek, teplota a vítr – a vidí přehled
 // posledního týdne. Jako pozorování počasí v prvouce. Ukládá se jen v tomhle zařízení (posledních 60 dní).
-import { h } from './dom.js?v=3d079553';
-import { ctiSam } from './hlas.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { ctiSam } from './hlas.js?v=87a9a1e7';
 
 const KLIC = 'globus-pocasi-denik';
 export const POCASI = [['slunce', '☀️', 'slunečno'], ['polojasno', '⛅', 'polojasno'], ['zatazeno', '☁️', 'zataženo'], ['dest', '🌧️', 'prší'],

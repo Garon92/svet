@@ -1,7 +1,7 @@
 // Vesmír 3 (třetí stovka): měsíce planet, hvězdy proti Slunci, sondy, planeta dne, kvíz o měsících a sondách,
 // vesmírná abeceda, souhvězdí podle ročního období, jak se žije na ISS a den a rok na planetách.
-import { h } from './dom.js?v=3d079553';
-import { mluv, tlacitkoCti } from './hlas.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { mluv, tlacitkoCti } from './hlas.js?v=87a9a1e7';
 
 function okno(id, nadpis, popis, ...obsah) {
   let d = document.getElementById(id);
@@ -65,8 +65,8 @@ export function otevriHvezdy() {
 // ------------------------------------------------------------------ sondy
 export const SONDY = [
   ['🛰️', 'Voyager 1', 'start 1977 · mezihvězdný prostor', 'Nejvzdálenější věc, kterou kdy lidé vyrobili. Nese zlatou desku se zvuky Země pro mimozemšťany.', 'hvězdy'],
-  ['🛰️', 'Voyager 2', 'start 1977 · Uran a Neptun', 'Jediná sonda, která navštívila Uran a Neptun.', 'Neptun'],
-  ['🐾', 'New Horizons', 'start 2006 · Pluto 2015', 'Proletěla kolem Pluta a vyfotila na něm ledové srdce.', 'Pluto'],
+  ['🛰️', 'Voyager 2', 'start 1977 · Uran a Neptun', 'Jediná sonda, která navštívila Uran a Neptun.', 'Neptun', ['Jupiter']],
+  ['🐾', 'New Horizons', 'start 2006 · Pluto 2015', 'Proletěla kolem Pluta a vyfotila na něm ledové srdce.', 'Pluto', ['Jupiter']],
   ['🌀', 'Juno', 'start 2011 · Jupiter od 2016', 'Obíhá Jupiter a zkoumá jeho bouře a polární záře.', 'Jupiter'],
   ['🔥', 'Parker Solar Probe', 'start 2018 · Slunce', 'Nejrychlejší věc, kterou lidé postavili, a sonda, která se dostala nejblíž ke Slunci.', 'Slunce'],
   ['🔭', 'Vesmírný dalekohled Jamese Webba', 'start 2021 · 1,5 milionu km od Země', 'Největší vesmírný dalekohled. Vidí první galaxie, které vznikly po velkém třesku.', 'galaxie'],
@@ -74,8 +74,8 @@ export const SONDY = [
   ['🚙', 'Curiosity', 'přistála 2012 · Mars', 'Vozítko velké jako auto, které na Marsu jezdí už přes deset let.', 'Mars'],
   ['☿️', 'BepiColombo', 'start 2018 · u Merkuru od 2026', 'Evropská a japonská sonda, která v roce 2026 začala obíhat Merkur – teprve druhá v historii.', 'Merkur'],
   ['🧊', 'JUICE', 'start 2023 · Jupiterovy měsíce', 'Evropská sonda letí k ledovým měsícům Jupiteru – Ganymedu, Europě a Kallisto. Doletí v roce 2031.', 'Jupiter'],
-  ['🌊', 'Europa Clipper', 'start 2024 · Europa', 'Bude zkoumat, jestli je v oceánu pod ledem Europy život.', 'Jupiter'],
-  ['☄️', 'Rosetta', 'start 2004 · kometa 2014', 'Doletěla ke kometě a spustila na ni přistávací modul Philae.', 'kometa'],
+  ['🌊', 'Europa Clipper', 'start 2024 · Europa', 'Bude zkoumat, jestli by v oceánu pod ledem Europy mohl být život.', 'Jupiter', ['Mars']],
+  ['☄️', 'Rosetta', 'start 2004 · kometa 2014', 'Doletěla ke kometě a spustila na ni přistávací modul Philae.', 'kometa', ['Mars']],
 ];
 export function otevriSondy() {
   okno('sondy', '🛰️ Vesmírné sondy', 'Roboti, kteří za nás zkoumají Sluneční soustavu.', karty(SONDY.map(([i, n, p, t]) => [i, n, p, t])));
@@ -88,8 +88,8 @@ export const PLANETY = [
   ['♀️', 'Venuše', '243 dní', '225 dní', 'žádný', 'Den je delší než rok! A Slunce tu vychází na západě.'],
   ['🌍', 'Země', '24 hodin', '365 dní', '1', 'Jediná planeta, o které víme, že na ní je život.'],
   ['🔴', 'Mars', '24 h 37 min', '687 dní', '2', 'Den je skoro stejný jako u nás, ale rok skoro dvakrát delší.'],
-  ['🟠', 'Jupiter', '10 hodin', '12 let', 'přes 90', 'Největší planeta – točí se tak rychle, že je zploštělý.'],
-  ['🪐', 'Saturn', '11 hodin', '29 let', 'přes 270', 'Planeta s nejvíc měsíci a nejkrásnějšími prstenci.'],
+  ['🟠', 'Jupiter', '10 hodin', '12 let', 'přes 100', 'Největší planeta – točí se tak rychle, že je zploštělý.'],
+  ['🪐', 'Saturn', '11 hodin', '29 let', 'přes 280', 'Planeta s nejvíc měsíci a nejkrásnějšími prstenci.'],
   ['🧊', 'Uran', '17 hodin', '84 let', '29', 'Leží na boku – jeden pól má 42 let den a pak 42 let noc.'],
   ['🔵', 'Neptun', '16 hodin', '165 let', '16', 'Největrnější planeta – vítr tu fičí přes 2 000 km/h.'],
 ];
@@ -120,8 +120,9 @@ export function otazkyMesiceSondy() {
     return { q: `Kolem čeho obíhá měsíc ${n}?`, a, moznosti: zam([a, ...zam(planety.filter((x) => x !== a)).slice(0, 3)]) };
   });
   const cile = [...new Set(SONDY.map((s) => s[4]))];
-  const s = zam(SONDY.filter((x) => !['hvězdy', 'galaxie'].includes(x[4]))).slice(0, 5).map(([, n, , , cil]) => ({
-    q: `Co zkoumá (nebo zkoumala) sonda ${n}?`, a: cil, moznosti: zam([cil, ...zam(cile.filter((x) => x !== cil && !['hvězdy', 'galaxie'].includes(x))).slice(0, 3)]),
+  // Cestou sondy prolétají i kolem jiných těles (Voyager 2 u Jupiteru) – ta se jako špatná odpověď nenabízejí.
+  const s = zam(SONDY.filter((x) => !['hvězdy', 'galaxie'].includes(x[4]))).slice(0, 5).map(([, n, , , cil, cestou = []]) => ({
+    q: `Co hlavně zkoumá (nebo zkoumala) sonda ${n}?`, a: cil, moznosti: zam([cil, ...zam(cile.filter((x) => x !== cil && !cestou.includes(x) && !['hvězdy', 'galaxie'].includes(x))).slice(0, 3)]),
   }));
   return zam([...m, ...s]);
 }
@@ -162,7 +163,7 @@ export function otevriSouhvezdiObdobi() {
 // ------------------------------------------------------------------ báje o souhvězdích (I078) – řecké příběhy pro děti
 // [ikona, souhvězdí, kdy je u nás vidět, příběh]
 export const BAJE_SOUHVEZDI = [
-  ['🐻', 'Velká medvědice', 'Celý rok – na jaře vysoko nad hlavou', 'Bohyně Héra ze žárlivosti proměnila krásnou Kallistó v medvědici. Když na ni jednou málem vystřelil její vlastní syn Arkas, bůh Zeus je oba vynesl na nebe – jako Velkou a Malou medvědici. Sedm nejjasnějších hvězd Velké medvědice tvoří Velký vůz.'],
+  ['🐻', 'Velká medvědice', 'Celý rok – na jaře vysoko nad hlavou', 'Bohyně Héra ze žárlivosti proměnila krásnou Kallistó v medvědici. Když na ni jednou málem vystřelil její vlastní syn Arkas, bůh Zeus je oba vynesl na nebe – jako Velkou a Malou medvědici. Sedm jasných hvězd Velké medvědice tvoří Velký vůz.'],
   ['🏹', 'Orion a Štír', 'Orion v zimě, Štír v létě', 'Lovec Orion se chlubil, že uloví každé zvíře na světě. Bohyně Země na něj proto poslala malého štíra, který ho bodl. Oba skončili na obloze, ale každý na opačné straně – když Štír vychází, Orion zapadá, a tak je nikdy neuvidíš spolu. U Orionových nohou běží jeho pes, Velký pes s jasným Siriem.'],
   ['⛓️', 'Andromeda, Perseus a Kasiopeja', 'Na podzim', 'Královna Kasiopeja se chlubila, že její dcera Andromeda je krásnější než mořské víly. Rozzlobený bůh moří Poseidon poslal mořskou obludu a Andromedu připoutali ke skále. Na poslední chvíli přiletěl hrdina Perseus a obludu přemohl. Na podzimní obloze jsou všichni spolu – i s okřídleným koněm Pegasem.'],
   ['🎵', 'Lyra', 'V létě vysoko nad hlavou', 'Lyra patřila hudebníkovi Orfeovi. Hrál na ni tak krásně, že ho poslouchala zvířata, stromy i kameny. Po jeho smrti dali bohové lyru na nebe. Nejjasnější hvězda Lyry se jmenuje Vega.'],

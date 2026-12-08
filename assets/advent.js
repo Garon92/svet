@@ -1,15 +1,15 @@
 // Adventní kalendář na glóbu (E070): 24 okének – každý prosincový den jedno otevře vánoční zvyk jedné země
 // a tlačítkem glóbus přiletí. Okénko jde otevřít až v jeho den (po Vánocích do Tří králů všechna).
-import { h } from './dom.js?v=3d079553';
-import { tlacitkoCti } from './hlas.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { tlacitkoCti } from './hlas.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
 
 // [den, id státu, místo, ikona, zvyk]
 export const ADVENT = [
   [1, 'CZE', 'Česko', '🐟', 'U nás nosí dárky Ježíšek. Na Štědrý večer se jí kapr s bramborovým salátem, rozkrojí se jablko – hvězdička uvnitř znamená štěstí – a po vodě se pouštějí lodičky ze skořápek ořechů.'],
   [2, 'SVK', 'Slovensko', '🍯', 'Štědrovečerní večeře začíná oplatkou s medem a česnekem, pak přijde kapustnica – hustá polévka z kysaného zelí.'],
   [3, 'POL', 'Polsko', '🍽️', 'Na Wigilii se dává na stůl dvanáct jídel a jedno místo zůstane volné – pro pocestného, který by mohl zaklepat.'],
-  [4, 'DEU', 'Německo', '🕯️', 'Adventní věnec se čtyřmi svíčkami vymyslel v roce 1839 v Hamburku Johann Hinrich Wichern. Z Německa jsou i vánoční trhy a štola.'],
+  [4, 'DEU', 'Německo', '🕯️', 'První adventní věnec udělal v roce 1839 v Hamburku Johann Hinrich Wichern z kola od vozu – na každý den adventu jedna svíčka, na neděle čtyři velké. Z Německa jsou i vánoční trhy a štola.'],
   [5, 'AUT', 'Rakousko', '🎶', 'Koleda Tichá noc zazněla poprvé na Štědrý den 1818 v kostele v Oberndorfu u Salcburku. Dnes se zpívá ve stovkách jazyků.'],
   [6, 'NLD', 'Nizozemsko', '⛵', 'Sinterklaas připlouvá lodí a dárky nosí večer 5. prosince. Děti mu do bot nechávají mrkev pro jeho koně.'],
   [7, 'ITA', 'Itálie', '🧹', 'Svatý František z Assisi postavil v roce 1223 v Grecciu první živý betlém. A 6. ledna nosí hodným dětem sladkosti čarodějnice Befana.'],

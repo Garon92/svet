@@ -6,15 +6,15 @@
 // + kraje, krajská města, řeky, hory a rekordy Česka.
 // Kvíz si pamatuje chyby, umí z nich udělat kolo „Procvič chyby“ a z výsledku výzvu pro kamaráda.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=3d079553';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=3d079553';
-import { anglicky, jinakAnglicky } from './anglicky.js?v=3d079553';
-import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=3d079553';
-import { souradniceText } from './styl.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
-import { SVATKY, datumSvatku } from './kultura.js?v=3d079553';
-import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=3d079553';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=3d079553';
+import { h, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=87a9a1e7';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, mluvJazykem, sHlasem, tlacitkoHlas, umiCesky, umiJazyk, ztlum } from './hlas.js?v=87a9a1e7';
+import { anglicky, jinakAnglicky } from './anglicky.js?v=87a9a1e7';
+import { hlavniCasti, oblouk, vzdalenost } from './mereni.js?v=87a9a1e7';
+import { souradniceText } from './styl.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
+import { SVATKY, datumSvatku } from './kultura.js?v=87a9a1e7';
+import { JAZYKY, SATELIT_MISTA } from './kvizdata.js?v=87a9a1e7';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=87a9a1e7';
 
 const POCET_OTAZEK = 10;
 const KLIC_NEDAVNE = 'globus-kviz-nedavne';
@@ -147,17 +147,17 @@ function obrysSouhvezdi(cary) {
 // Rychlé prsty: kolik toho najdeš za minutu (jen témata, kde se klepe na mapu).
 const RYCHLE = new Set(['staty', 'mesta', 'vlajky', 'anglicky', 'cz_kraje', 'cz_mesta']);
 const MINUTA = 60_000;
-// Obrysy: řeky, ostrovy a pohoří (ostrov = část státu, ve které leží bod).
+// Obrysy: řeky, ostrovy a pohoří (ostrov = část státu, ve které leží bod; Irsko i se Severním Irskem ze Spojeného království).
 const OBRYSY_REKY = ['Nil', 'Amazonka', 'Mississippi', 'Dunaj', 'Volha', 'Rýn', 'Labe', "Jang-c'-ťiang", 'Ganga', 'Mekong', 'Kongo', 'Niger', 'Zambezi',
   'Lena', 'Jenisej', 'Amur', 'Paraná', 'Indus', 'Eufrat', 'Dněpr', 'Yukon', 'Colorado', 'Seina', 'Temže', 'Odra', 'Visla', 'Pád', 'Rhôna'];
 const OBRYSY_OSTROVY = [['Island', 'ISL', [-19, 65]], ['Madagaskar', 'MDG', [46.8, -19]], ['Grónsko', 'GRL', [-41, 72]], ['Velká Británie', 'GBR', [-2, 54]],
-  ['Irsko', 'IRL', [-8, 53]], ['Sicílie', 'ITA', [14, 37.5]], ['Sardinie', 'ITA', [9, 40]], ['Korsika', 'FRA', [9.1, 42.1]], ['Kréta', 'GRC', [24.9, 35.2]],
+  ['Irsko', 'IRL', [-8, 53], [['GBR', [-7, 54.7]]]], ['Sicílie', 'ITA', [14, 37.5]], ['Sardinie', 'ITA', [9, 40]], ['Korsika', 'FRA', [9.1, 42.1]], ['Kréta', 'GRC', [24.9, 35.2]],
   ['Kypr', 'CYP', [33, 35]], ['Srí Lanka', 'LKA', [80.7, 7.8]], ['Kuba', 'CUB', [-79, 21.6]], ['Tasmánie', 'AUS', [146.5, -42]], ['Honšú', 'JPN', [138, 36]],
   ['Tchaj-wan', 'TWN', [121, 23.7]], ['Jamajka', 'JAM', [-77.3, 18.1]], ['Nový Zéland – Jižní ostrov', 'NZL', [170.5, -43.8]], ['Mallorca', 'ESP', [3, 39.6]]];
 const OBRYSY_POHORI = ['Alpy', 'Himálaj', 'Andy', 'Skalnaté hory', 'Karpaty', 'Ural', 'Pyreneje', 'Kavkaz', 'Apeniny', 'Skandinávské pohoří', 'Altaj', 'Ťan-šan', 'Appalačské pohoří', 'Velké předělové pohoří', 'Atlas'];
 // Poloostrovy (D021): obrys složený z největší části každého státu, který na poloostrově leží.
 const OBRYSY_POLOOSTROVY = [['Pyrenejský poloostrov', ['ESP', 'PRT']], ['Apeninský poloostrov', ['ITA']], ['Skandinávský poloostrov', ['NOR', 'SWE']],
-  ['Arabský poloostrov', ['SAU', 'YEM', 'OMN', 'ARE', 'QAT', 'KWT']], ['Korejský poloostrov', ['PRK', 'KOR']], ['Jutský poloostrov', ['DNK']],
+  ['Arabský poloostrov', ['SAU', 'YEM', 'OMN', 'ARE', 'QAT', 'KWT']], ['Korejský poloostrov', ['PRK', 'KOR']], ['Jutský poloostrov (dánská část)', ['DNK']],
   ['Malá Asie (Anatolie)', ['TUR']]];
 // Fotka hledaného místa po odpovědi (D089) – u témat, kde otázka fotku neukazovala (náhled z článku na Wikipedii).
 const FOTKA_PO_ODPOVEDI = new Set(['mesta', 'reky', 'pohori']);
@@ -791,12 +791,16 @@ export class Kviz {
       }
       for (const [n, cary] of reky) out.push({ id: `r-${n}`, klic: `o:r:${n}`, name: n, druhObrysu: 'řeka', tvar: { type: 'MultiLineString', coordinates: cary } });
       const staty = new Map(g.features.map((f) => [f.properties.id, f.geometry]));
-      for (const [n, id, bod] of OBRYSY_OSTROVY) {
+      const castStatu = (id, bod) => {
         const geo = staty.get(id);
-        if (!geo) continue;
+        if (!geo) return null;
         const casti = geo.type === 'Polygon' ? [geo.coordinates] : geo.coordinates;
-        const cast = casti.find((poly) => vPolygonu([poly], bod)) || (casti.length === 1 ? casti[0] : null);
-        if (cast) out.push({ id: `o-${n}`, klic: `o:o:${n}`, name: n, druhObrysu: 'ostrov', tvar: { type: 'Polygon', coordinates: cast } });
+        return casti.find((poly) => vPolygonu([poly], bod)) || (casti.length === 1 ? casti[0] : null);
+      };
+      for (const [n, id, bod, navic = []] of OBRYSY_OSTROVY) {
+        const cast = castStatu(id, bod);
+        const dalsi = navic.map(([id2, bod2]) => castStatu(id2, bod2)).filter(Boolean);
+        if (cast) out.push({ id: `o-${n}`, klic: `o:o:${n}`, name: n, druhObrysu: 'ostrov', tvar: dalsi.length ? { type: 'MultiPolygon', coordinates: [cast, ...dalsi] } : { type: 'Polygon', coordinates: cast } });
       }
       for (const f of p.features) {
         const n = f.properties.name;
@@ -818,7 +822,7 @@ export class Kviz {
       const d = await this.api.data('cesko_mesta.json');
       out = d.features.filter((f) => f.properties.wiki).map((f) => ({ id: `cmf${f.properties.cid}`, klic: `cmf:${f.properties.name}`, name: f.properties.name, wiki: f.properties.wiki, bod: f.geometry.coordinates }));
     } else if (tema === 'stavbyFoto') {
-      const { SADY2 } = await import('./sady2.js?v=3d079553');
+      const { SADY2 } = await import('./sady2.js?v=87a9a1e7');
       out = (SADY2.slavneStavby?.body || []).filter((b) => b[4]).map((b, i) => ({ id: `sf${i}`, klic: `sf:${b[0]}`, name: b[0], wiki: b[4], bod: b[1], kde: b[5] }));
     } else if (tema === 'mestaFoto') {
       out = stat.filter(([, s]) => (s.obyvatel || 0) >= 3e6 && s.mesta?.[0] && s.mesta[0] !== s.name).map(([id, s]) => ({ id, klic: `mf:${id}`, name: s.mesta[0], stat: s.name, iso2: s.iso2 }));

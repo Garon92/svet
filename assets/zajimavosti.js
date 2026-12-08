@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=3d079553';
-import { ctiSam } from './hlas.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { ctiSam } from './hlas.js?v=87a9a1e7';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
@@ -16,7 +16,7 @@ export const ZAJIMAVOSTI = {
     '⛏️ V Kutné Hoře se ve středověku těžila asi třetina všeho evropského stříbra.',
     '🗿 V Dolních Věstonicích na Moravě našli Věstonickou venuši – sošku starou asi 29 000 let.',
     '🌲 Lesy pokrývají asi třetinu Česka.',
-    '🏞️ Pravčická brána v Českém Švýcarsku je největší skalní brána v Evropě.',
+    '🏞️ Pravčická brána v Českém Švýcarsku je největší pískovcová skalní brána v Evropě.',
     '🐈 Na Šumavě žije rys ostrovid – největší kočkovitá šelma u nás.',
     '🚀 Vladimír Remek letěl v roce 1978 do vesmíru jako první člověk z jiné země než Sovětský svaz a USA.',
     '💧 Vltava je nejdelší řeka, která celá teče Českem – pramení na Šumavě a měří 430 km.',
@@ -30,11 +30,11 @@ export const ZAJIMAVOSTI = {
   asie: ['🏔️ V Asii je všech 14 hor vyšších než 8 000 metrů.', '🇨🇳 V Číně žije skoro každý šestý člověk na světě.', '🇮🇩 Indonésie má přes 17 000 ostrovů.',
     '🌊 Bajkal obsahuje víc vody než všechna Velká jezera v Americe dohromady.', '🇯🇵 V Japonsku stojí automat na pití skoro na každém rohu – vzhledem k počtu obyvatel jich nikde jinde není tolik.'],
   afrika: ['🌍 Afrikou prochází rovník i nultý poledník – leží tak na severní i jižní a na východní i západní polokouli.', '🐘 V Africe žije největší suchozemské zvíře (slon) i nejrychlejší (gepard).',
-    '🏜️ Sahara je skoro tak velká jako celé Spojené státy.', '🗣️ V Africe se mluví asi dvěma tisíci jazyků.', '🌊 Nil teče přes jedenáct států.'],
+    '🏜️ Sahara je skoro tak velká jako celé Spojené státy.', '🗣️ V Africe se mluví asi dvěma tisíci jazyků.', '🌊 Povodí Nilu zasahuje do jedenácti států.'],
   severni_amerika: ['🇨🇦 Kanada má nejdelší pobřeží na světě.', '🌋 Na Havaji vzniká nová pevnina – láva tuhne v moři.',
     '🇺🇸 Grand Canyon je hluboký skoro 2 km a dlouhý 446 km.', '❄️ Grónsko je největší ostrov světa, ale žije na něm jen asi 56 tisíc lidí.', '🦅 Orel bělohlavý je symbolem USA.'],
   jizni_amerika: ['🌳 Amazonskému pralesu se říká „plíce Země“ – roste v něm asi 390 miliard stromů a žije tam každý desátý druh zvířat a rostlin.', '💦 Nejvyšší vodopád světa, Salto Ángel ve Venezuele, padá z výšky 979 m.',
-    '🏔️ Andy jsou nejdelší pohoří na souši – 7 000 km.', '🌵 V poušti Atacama jsou místa, kde nikdy nepršelo.', '🦙 Lamy a alpaky pocházejí z And.'],
+    '🏔️ Andy jsou nejdelší pohoří na souši – 7 000 km.', '🌵 V poušti Atacama jsou místa, kde někdy neprší i mnoho let v kuse.', '🦙 Lamy a alpaky pocházejí z And.'],
   oceanie: ['🦘 V Austrálii žije víc klokanů než lidí.', '🐨 Koala spí až 20 hodin denně.', '🐠 Velký bariérový útes je největší stavba vytvořená živými tvory.',
     '🇳🇿 Na Novém Zélandu je víc ovcí než lidí – asi pět na každého obyvatele.', '🏝️ Tichý oceán je větší než všechna pevnina dohromady.'],
   zeme: ['🌍 Země se otáčí rychlostí asi 1 670 km/h (na rovníku) – a my to necítíme.', '💧 Voda pokrývá 71 % povrchu Země.', '🌋 Na Zemi je asi 1 350 činných sopek.',
@@ -81,7 +81,7 @@ export const ZAJIMAVOSTI = {
     '♨️ Karlovarské Vřídlo stříká do výšky až 12 metrů a jeho voda má asi 73 °C.',
     '🏛️ Maják na ostrově Faros u Alexandrie patřil k sedmi divům světa – stál tam přes 1 500 let, než ho zbořila zemětřesení.',
     '🗼 Herkulova věž ve Španělsku je nejstarší maják, který pořád svítí – lodím ukazuje cestu od dob starých Římanů.',
-    '💡 Každý maják bliká v jiném rytmu, aby ho lodníci v noci poznali.',
+    '💡 Sousední majáky blikají každý v jiném rytmu, aby je lodníci v noci rozeznali.',
     '🔍 Francouz Augustin Fresnel vymyslel pro majáky čočku ze soustředných prstenců – světlo pak dosvítí desítky kilometrů.',
     '🏠 Na majácích dřív bydleli strážci, kteří každou noc doplňovali olej do lampy a leštili skla. Dnes svítí většina majáků sama.',
     '🏜️ Maják Rubjerg Knude v Dánsku v roce 2019 posunuli po kolejích o 70 metrů dál od padajícího útesu.',

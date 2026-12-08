@@ -36,8 +36,8 @@ export const STUPNE = [
   { id: 'blizke', ikona: '✨', kratce: 'Blízké hvězdy', nazev: 'Nejbližší hvězdy', R: 14, x: 0, y: 0, text: 'Slunce je taky hvězda – ostatní hvězdy jsou jen mnohem dál. Jejich vzdálenost se měří ve světelných letech: kolik let k nám letí jejich světlo. Z nejbližší hvězdy letí přes 4 roky, přitom ze Slunce jen 8 minut.' },
   { id: 'hvezdy', ikona: '⭐', kratce: 'Hvězdy', nazev: 'Hvězdy noční oblohy', R: 1500, x: 0, y: 0, text: 'Skoro všechny hvězdy, které v noci uvidíš, jsou tady kolem Slunce – desítky až tisíce světelných let daleko. Jsou tu i hvězdokupy a mlhoviny, oblaka plynu, ve kterých se rodí nové hvězdy.' },
   { id: 'galaxie', ikona: '🌌', kratce: 'Mléčná dráha', nazev: 'Mléčná dráha – naše Galaxie', R: 62_000, x: 0, y: -26_000, text: 'Mléčná dráha je naše Galaxie: obří vír asi 200 miliard hvězd. Slunce je jedna z nich, na kraji jednoho ramene. Přes celou Galaxii letí světlo 100 tisíc let. Uprostřed je obří černá díra.' },
-  { id: 'skupina', ikona: '🌀', kratce: 'Galaxie', nazev: 'Sousední galaxie', R: 1.8e6, x: -1.0e6, y: 0.9e6, text: 'Kolem Mléčné dráhy obíhají menší galaxie – Magellanova mračna. Nejbližší velká galaxie je Andromeda: světlo z ní k nám letí 2,5 milionu let. Za pár miliard let se s Mléčnou dráhou srazí.' },
-  { id: 'vesmir', ikona: '🌠', kratce: 'Vesmír', nazev: 'Daleké galaxie', R: 4e7, x: 1.5e7, y: -2e6, text: 'Galaxií je ve vesmíru víc než stovky miliard a v každé jsou miliardy hvězd. Tyhle patří k těm nejbližším – i tak k nám jejich světlo letí desítky milionů let. Klepni na galaxii a podívej se na ni dalekohledem.' },
+  { id: 'skupina', ikona: '🌀', kratce: 'Galaxie', nazev: 'Sousední galaxie', R: 1.8e6, x: -1.0e6, y: 0.9e6, text: 'Kolem Mléčné dráhy obíhají menší galaxie – Magellanova mračna. Nejbližší velká galaxie je Andromeda: světlo z ní k nám letí 2,5 milionu let. Za několik miliard let se s Mléčnou dráhou možná srazí – vědci si tím ale nejsou jistí.' },
+  { id: 'vesmir', ikona: '🌠', kratce: 'Vesmír', nazev: 'Daleké galaxie', R: 4e7, x: 1.5e7, y: -2e6, text: 'Galaxií je ve vesmíru víc než stovky miliard a ve velkých galaxiích jsou miliardy hvězd. Tyhle patří k těm nejbližším – i tak k nám jejich světlo letí desítky milionů let. Klepni na galaxii a podívej se na ni dalekohledem.' },
 ];
 
 const PORADI = ['blizke', 'hvezdy', 'galaxie', 'skupina', 'vesmir'];
@@ -69,7 +69,7 @@ export const OBJEKTY = [
   { id: 'tauceti', n: 'Tau Ceti', ra: 26.017, dec: -15.9375, ly: 11.9, druh: 'hvezda', typ: 'G', vel: 3.1, stupen: 'blizke',
     popis: 'Hvězda hodně podobná Slunci. Na ni a na Epsilon Eridani se lidé v roce 1960 poprvé zaposlouchali rádiovým dalekohledem, jestli odtud nevysílají mimozemšťané.' },
   { id: 'teegarden', n: 'Teegardenova hvězda', ra: 43.2537, dec: 16.8814, ly: 12.5, druh: 'hvezda', typ: 'M', vel: 2.1, stupen: 'blizke',
-    popis: 'Malý červený trpaslík, kolem kterého obíhají planety velké asi jako Země.', planety: 2 },
+    popis: 'Malý červený trpaslík, kolem kterého obíhají planety velké asi jako Země.', planety: 3 },
   { id: 'altair', n: 'Altair', o: 'Altair', ra: 297.6958, dec: 8.8683, ly: 16.7, druh: 'hvezda', typ: 'A', vel: 3.7, stupen: 'blizke' },
   { id: 'trappist', n: 'TRAPPIST-1', ra: 346.6223, dec: -5.0414, ly: 40.7, druh: 'hvezda', typ: 'M', vel: 2.2, stupen: 'hvezdy', planety: 7,
     popis: 'Malý chladný červený trpaslík se sedmi planetami velkými asi jako Země. Tři z nich jsou ve vzdálenosti, kde by na povrchu mohla být voda.' },

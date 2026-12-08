@@ -95,6 +95,11 @@ const DEKUJI = {
   zuluština: ['Ngiyabonga', 'ngijabonga'], xhoština: ['Enkosi', null], turkmenština: ['Sag boluň', null],
 };
 
+// Jazyky pozdravů všech úředních jazyků státu – v Souboji se pak nenabídne pozdrav, který tam taky platí (Švýcarsko).
+export function jazykyPozdravuStatu(s) {
+  return new Set((s?.jazyky || []).map((j) => POZDRAVY[j]?.[2]).filter(Boolean));
+}
+
 // Pozdrav pro stát: první jeho úřední jazyk, který ve slovníku máme.
 export function pozdravStatu(s) {
   for (const j of s?.jazyky || []) {

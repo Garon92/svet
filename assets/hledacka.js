@@ -2,10 +2,10 @@
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 // Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=3d079553';
-import { h } from './dom.js?v=3d079553';
-import { mluv } from './hlas.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
+import { posunNaMape } from './vyrez-mapy.js?v=87a9a1e7';
+import { h } from './dom.js?v=87a9a1e7';
+import { mluv } from './hlas.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -27,13 +27,13 @@ export const UKOLY = [
   ['prikop', 'Najdi nejhlubší místo oceánů', '🌊', 'Tichý oceán', { bod: [142.2, 11.35], dosah: 350 }, 'Mariánský příkop je hluboký skoro 11 km – Mount Everest by se do něj schoval celý.', 0],
   ['snezka', 'Najdi nejvyšší horu Česka', '🇨🇿', 'Evropa', { bod: [15.74, 50.736], dosah: 30 }, 'Sněžka v Krkonoších má 1 603 m. Vede na ni lanovka a stojí na ní česko-polská hranice.', 0],
   ['fuji', 'Najdi nejvyšší horu Japonska', '🗻', 'Asie', { bod: [138.727, 35.361], dosah: 150 }, 'Fudži je sopka vysoká 3 776 m. Japonci ji považují za posvátnou a v létě na ni lezou tisíce lidí.', 0],
-  ['iguacu', 'Najdi nejširší vodopády světa', '💦', 'Jižní Amerika', { bod: [-54.44, -25.69], dosah: 200 }, 'Vodopády Iguaçu na hranici Brazílie a Argentiny tvoří skoro 300 vodopádů vedle sebe.', 0],
+  ['iguacu', 'Najdi skoro 300 vodopádů vedle sebe', '💦', 'Jižní Amerika', { bod: [-54.44, -25.69], dosah: 200 }, 'Vodopády Iguaçu na hranici Brazílie a Argentiny tvoří skoro 300 vodopádů vedle sebe.', 0],
   ['panama', 'Najdi průplav mezi dvěma oceány', '🚢', 'Severní Amerika', { bod: [-79.68, 9.08], dosah: 150 }, 'Panamským průplavem proplouvají lodě z Atlantiku do Tichého oceánu. Nemusí obeplouvat celou Jižní Ameriku.', 0],
   ['kaspicke', 'Najdi největší jezero světa', '🐟', 'Asie', { bod: [50.5, 41.5], dosah: 550 }, 'Kaspické moře je ve skutečnosti obrovské slané jezero – větší než celé Německo.', 0],
   ['andy', 'Najdi nejdelší pohoří na souši', '🦙', 'Jižní Amerika', { cara: [[-75, 8], [-78, -2], [-77, -10], [-70, -18], [-68, -25], [-70, -33], [-71, -42], [-73, -50]], dosah: 350 }, 'Andy se táhnou 7 000 km podél celé Jižní Ameriky. Žijí tam lamy a kondoři.', 0],
   ['vesuv', 'Najdi sopku, která zasypala Pompeje', '🏛️', 'Evropa', { bod: [14.426, 40.821], dosah: 120 }, 'Vesuv vybuchl v roce 79 a popel zasypal římská města Pompeje a Herculaneum.', 0],
   ['island', 'Najdi ostrov ohně a ledu', '🔥', 'Evropa', { bod: [-19, 64.9], dosah: 350 }, 'Na Islandu jsou sopky pod ledovci a horké prameny – teplou vodou z nich tam topí v domech.', 0],
-  ['madagaskar', 'Najdi ostrov, kde žijí lemuři', '🐒', 'Afrika', { bod: [46.8, -19], dosah: 550 }, 'Madagaskar je čtvrtý největší ostrov světa. Lemuři žijí ve volné přírodě jen tady.', 0],
+  ['madagaskar', 'Najdi ostrov, kde žijí lemuři', '🐒', 'Afrika', { bod: [46.8, -19], dosah: 550 }, 'Madagaskar je čtvrtý největší ostrov světa. Lemuři žijí ve volné přírodě skoro jen tady – pár druhů lidé přivezli i na Komory.', 0],
   ['atacama', 'Najdi nejsušší poušť mimo Antarktidu', '🌵', 'Jižní Amerika', { bod: [-69.5, -24], dosah: 450 }, 'V poušti Atacama v Chile někde nepršelo stovky let. Vědci tam zkoušejí vozítka pro Mars.', 0],
   // Další úkoly (E043): Česko, slavné stavby a místa a příroda.
   ['praha', 'Najdi hlavní město Česka', '🏰', 'Evropa', { bod: [14.42, 50.087], dosah: 40 }, 'Praha leží na Vltavě a žije v ní přes milion lidí. Pražský hrad je největší starobylý hradní komplex na světě.', 1],
@@ -59,7 +59,7 @@ function km(a, b) {
 // Vzdálenost bodu od cíle (0 = trefa).
 // Dinosauří expedice (E038): stejná hra jako Hledačka, ale hledají se místa, kde našli slavné dinosaury.
 export const UKOLY_DINO = [
-  ['tyranosaurus', 'Najdi, kde našli prvního tyranosaura', '🦖', 'Severní Amerika', { bod: [-106.9, 47.6], dosah: 700 }, 'Kostru Tyrannosaura rexe objevil v roce 1902 Barnum Brown v Montaně v USA. Byl dlouhý přes 12 metrů.', 1],
+  ['tyranosaurus', 'Najdi, kde našli kostru, podle které tyranosaura pojmenovali', '🦖', 'Severní Amerika', { bod: [-106.9, 47.6], dosah: 700 }, 'Kostru Tyrannosaura rexe objevil v roce 1902 Barnum Brown v Montaně v USA. Podle ní vědci v roce 1905 tyranosaura pojmenovali. Byl dlouhý přes 12 metrů.', 1],
   ['velociraptor', 'Najdi, kde našli velociraptora', '🦎', 'Asie', { bod: [103.7, 44.1], dosah: 700 }, 'Velociraptora našli v roce 1923 v poušti Gobi v Mongolsku. Byl velký asi jako krocan a měl peří.', 1],
   ['spinosaurus', 'Najdi, kde našli spinosaura s plachtou na zádech', '🐊', 'Afrika', { bod: [28.9, 28.35], dosah: 700 }, 'Spinosaura objevili v roce 1912 v egyptské oáze Bahríja. Lovil ryby a byl ještě delší než tyranosaurus.', 0],
   ['iguanodon', 'Najdi uhelný důl, kde našli 38 iguanodonů', '⛏️', 'Evropa', { bod: [3.73, 50.47], dosah: 400 }, 'V roce 1878 našli horníci v belgickém Bernissartu v uhelném dole kostry 38 iguanodonů najednou.', 0],

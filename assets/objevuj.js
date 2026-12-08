@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=3d079553';
+import { KAMERY, SLUZBA } from './sluzba.js?v=87a9a1e7';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -96,7 +96,7 @@ export const OBJEVUJ = [
       ['🔢', 'Počítání do deseti', 'Jedna, dva, tři anglicky, německy, japonsky i svahilsky – s výslovností a hlasem.', 'cislaSveta'],
       ['📅', 'Kalendář svátků', 'Co se kde slaví – Vánoce na pláži, svátek barev, svátek světel…', 'kalendar'],
       ['📻', 'Pusť náhodné rádio', 'Zapne rádia na glóbu a pustí stanici odněkud ze světa.', 'radia'],
-      ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde svítí nejvíc, tam žije nejvíc lidí.', 'svetVNoci'],
+      ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde je hodně světel, tam obvykle žije hodně lidí.', 'svetVNoci'],
       ['🌃', 'Česko v noci', 'Světla měst z družice – nejjasněji svítí Praha. Najdeš Brno, Ostravu a Plzeň?', 'ceskoVNoci'],
       ['🇨🇿', 'Česko v číslech', 'Kolik nás je, kolik máme obcí a okresů, co je u nás nejvyšší, nejnižší a nejmenší.', 'ceskoVCislech'],
       ['🌤️', 'Kam o víkendu', 'Jaké bude počasí a kam na výlet kousek od domova – do deště i na slunce.', 'kamOVikendu'],
@@ -516,7 +516,7 @@ export const STARE_POLOZKY = [
   ['💥', 'Slavné sopky a zemětřesení', 'Vesuv, Krakatoa, Tambora… co se kde stalo.', 'udalosti'],
   ['🌊', 'Úmoří Česka', 'Kam teče voda z Česka – do tří moří. A kde je střecha Evropy?', 'umori'],
   ['🗿', 'Památky UNESCO', 'Přes 1 200 nejvzácnějších míst světa.', 'unesco'],
-  ['🏙️', 'Památky velkých měst', 'Pražský hrad, orloj, Špilberk s brněnským drakem, ostravská radnice i plzeňská katedrála.', 'velkamesta'],
+  ['🏙️', 'Památky velkých měst', 'Pražský hrad, orloj, Špilberk, brněnský drak, ostravská radnice i plzeňská katedrála.', 'velkamesta'],
   ['🏖️', 'Největší ostrovy světa', 'Grónsko, Borneo, Madagaskar… a ostrov jako matrjoška.', 'velkeOstrovy'],
   ['🌬️', 'Vítr teď', 'Odkud zrovna fouká – vítr nad celou Zemí jako animace.', 'vitr'],
   ['💦', 'Vodopády světa', 'Angelův vodopád padá skoro kilometr. A který je nejvyšší v Česku?', 'vodopady'],

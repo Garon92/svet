@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=3d079553';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=87a9a1e7';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -127,10 +127,11 @@ const VLASTNOSTI = [
 const MESICE_V = ['v lednu', 'v únoru', 'v březnu', 'v dubnu', 'v květnu', 'v červnu', 'v červenci', 'v srpnu', 'v září', 'v říjnu', 'v listopadu', 'v prosinci'];
 const stupne = (v) => `${String(Math.round(v * 10) / 10).replace('.', ',').replace('-', '−')} °C`;
 export function procTepleji(tepleji, chladneji, mesic) {
-  const leto = [10, 11, 0, 1].includes(mesic); // listopad až únor: na jihu léto
-  const zima = [4, 5, 6, 7].includes(mesic); // květen až srpen: na jihu zima
-  if (tepleji.lat < 0 && chladneji.lat > 0 && leto) return `${tepleji.name} leží na jižní polokouli – tam je teď léto.`;
-  if (tepleji.lat > 0 && chladneji.lat < 0 && zima) return `${chladneji.name} leží na jižní polokouli – tam je teď zima.`;
+  // Na jihu je léto v prosinci až únoru a zima v červnu až srpnu; listopad je tam konec jara, květen konec podzimu.
+  const leto = [11, 0, 1].includes(mesic);
+  const zima = [5, 6, 7].includes(mesic);
+  if (tepleji.lat < 0 && chladneji.lat > 0 && (leto || mesic === 10)) return `${tepleji.name} leží na jižní polokouli – ${leto ? 'tam je teď léto' : 'tam je teď jaro a blíží se léto'}.`;
+  if (tepleji.lat > 0 && chladneji.lat < 0 && (zima || mesic === 4)) return `${chladneji.name} leží na jižní polokouli – ${zima ? 'tam je teď zima' : 'tam je teď podzim a blíží se zima'}.`;
   if (Math.abs(tepleji.lat) < 15) return `${tepleji.name} leží blízko rovníku – tam je teplo celý rok.`;
   if (Math.abs(chladneji.lat) > Math.abs(tepleji.lat) + 8) return `${chladneji.name} leží dál od rovníku, blíž k pólu.`;
   return 'Rozhoduje i moře a hory – vysoko v horách bývá chladněji.';

@@ -1,9 +1,9 @@
 // Vesmírné hraní a nástroje (druhá stovka): kolik bys vážil a kolik by ti bylo let na jiných planetách,
 // jak daleko jsou sondy Voyager právě teď, kdo je teď ve vesmíru, deník pozorování oblohy, měřítko vesmíru
 // (kdyby Slunce bylo míč), seřaď planety, proč je příliv a odliv, sluneční hodiny a vesmírné rekordy.
-import { h, sTvarem } from './dom.js?v=3d079553';
-import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=3d079553';
-import { oslava, zvuk } from './efekty.js?v=3d079553';
+import { h, sTvarem } from './dom.js?v=87a9a1e7';
+import { ctiSam, mluv, tlacitkoCti } from './hlas.js?v=87a9a1e7';
+import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
 
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
 const cele = new Intl.NumberFormat('cs-CZ');
@@ -154,7 +154,7 @@ export function otevriMeritko() {
   dialog('meritko-vesmiru', '⚽ Kdyby Slunce bylo míč', 'Slunce zmenšíme na fotbalový míč (22 cm). Jak velké a jak daleko by byly planety?',
     h('table', { class: 'ja-vesmir' }, h('thead', {}, h('tr', {}, h('th', {}, 'Planeta'), h('th', {}, 'Velká jako'), h('th', {}, 'Od míče'))),
       h('tbody', {}, ...PLANETY_M.map(([n, ik, prumer, vzd]) => h('tr', {}, h('th', {}, `${ik} ${n}`), h('td', {}, velikost(prumer * MERITKO)), h('td', {}, vzdal(vzd * MERITKO)))))),
-    h('p', {}, `🌍 Země by byla zrnko pepře 24 metrů od míče a Neptun 700 metrů daleko. A nejbližší hvězda Proxima? Další míč ${cele.format(Math.round((4.0e13 * MERITKO) / 1000))} km daleko – to je jako z Prahy do Japonska!`),
+    h('p', {}, `🌍 Země by byla zrnko pepře 24 metrů od míče a Neptun 700 metrů daleko. A nejbližší hvězda Proxima? Kulička asi šestkrát menší než míč, ${cele.format(Math.round((4.0e13 * MERITKO) / 1000))} km daleko – to je skoro jako z Prahy do New Yorku!`),
     h('p', { class: 'poznamka' }, 'Vesmír je skoro celý prázdný – planety jsou maličké a strašně daleko od sebe.'));
 }
 
@@ -310,7 +310,7 @@ export const REKORDY_VESMIRU = [
   ['🌙', 'Nejvíc měsíců', 'Saturn – skoro 300 známých měsíců (v roce 2026 jich bylo 293), víc než všechny ostatní planety dohromady.'],
   ['🐢', 'Nejdelší den', 'Na Venuši trvá jedno otočení 243 pozemských dní – den je tam delší než rok!'],
   ['💨', 'Nejsilnější vítr', 'Na Neptunu fouká až 2 100 km/h.'],
-  ['⭐', 'Největší známá hvězda', 'Stephenson 2-18 – kdyby byla místo Slunce, sahala by až za Saturn.'],
+  ['⭐', 'Jedna z největších známých hvězd', 'Stephenson 2-18 – kdyby byla místo Slunce, sahala by možná až za Saturn.'],
   ['🌌', 'Nejbližší velká galaxie', 'Andromeda – světlo z ní letí 2,5 milionu let. Je vidět i pouhým okem.'],
   ['🛰️', 'Nejvzdálenější sonda', 'Voyager 1 – přes 25 miliard km od Slunce.'],
   ['👩‍🚀', 'Lidé nejdál od Země', 'Čtyři astronauti lodi Orion při letu Artemis II kolem Měsíce v dubnu 2026 – 406 771 km od Země.'],

@@ -3,9 +3,9 @@
 // a hvězdokupy s povídáním pro děti. Díváme se ze Země ven, jako na planetáriu: zobrazení „rybí oko“ (STG)
 // a nejvýš 130° najednou – celá obloha jako koule by děti mátla; další oddálení dalekohled odloží (zpátky,
 // odkud se otevřel). Knihovna (2,6 MB) se načte až při prvním otevření, snímky jdou z internetu.
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3d079553';
-import { nactiAstronomy } from './nebe.js?v=3d079553';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=87a9a1e7';
+import { nactiAstronomy } from './nebe.js?v=87a9a1e7';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=87a9a1e7';
 
 const PRUZKUM_SIROKY = 'P/Mellinger/color';
 const PRUZKUM_DETAIL = 'P/DSS2/color';
@@ -17,10 +17,10 @@ const POSTAVY = {
   Del: '🐬', Mon: '🦄', Hya: '🐍', Her: '💪', Cru: '✝️', Aur: '🐐', Cet: '🐋', Col: '🕊️', Lup: '🐺', Lep: '🐇', Lyn: '🐈', Cam: '🦒', Vul: '🦊',
   Car: '⛵', Pup: '⛵', Vel: '⛵', Phe: '🔥', Tuc: '🐦', Pav: '🦚', Gru: '🐦', Crv: '🐦', Equ: '🐴', Sge: '➹', Oph: '🐍', Ser: '🐍', Cen: '🐎', Boo: '🐄',
 };
-const ZVERETNIK = 'Je to jedno z 12 souhvězdí zvířetníku – Slunce jimi během roku postupně prochází.';
+const ZVERETNIK = 'Je to jedno z 12 souhvězdí zvířetníku – Slunce jimi během roku postupně prochází (a navíc i souhvězdím Hadonoše).';
 const POVESTI = {
   Ori: 'Orion byl obří lovec. Na obloze má pás ze tří hvězd a vztyčený kyj. Pronásleduje ho Štír – proto spolu nikdy nejsou na obloze zároveň.',
-  UMa: 'Sedm nejjasnějších hvězd tvoří Velký vůz. Podle řecké báje se v medvědici proměnila nymfa Kallistó.',
+  UMa: 'Sedm jasných hvězd tvoří Velký vůz. Podle řecké báje se v medvědici proměnila nymfa Kallistó.',
   UMi: 'Na konci jejího ocasu je Polárka – hvězda, která celou noc ukazuje k severu.',
   Sco: 'Štír, který podle báje uštkl lovce Oriona. Jeho rudé srdce je hvězda Antares. ' + ZVERETNIK,
   Leo: 'Lev, kterého podle báje přemohl Herkules. Jeho srdce je hvězda Regulus. ' + ZVERETNIK,
@@ -34,7 +34,7 @@ const POVESTI = {
   Her: 'Silák Herkules, který vykonal dvanáct těžkých úkolů. Je v něm slavná kulová hvězdokupa.',
   CMa: 'Lovecký pes Oriona. Jeho hvězda Sirius je nejjasnější na celé noční obloze.',
   CMi: 'Malý pes – druhý lovecký pes Oriona. Jeho hvězda Procyon svítí nedaleko Siria.',
-  Peg: 'Okřídlený kůň Pegas. Čtyři jeho hvězdy tvoří na podzimní obloze velký čtverec.',
+  Peg: 'Okřídlený kůň Pegas. Tři jeho hvězdy spolu s jednou hvězdou Andromedy tvoří na podzimní obloze velký čtverec.',
   Dra: 'Drak, který podle báje hlídal zlatá jablka. Vine se mezi Velkou a Malou medvědicí.',
   Cru: 'Malé souhvězdí jižní oblohy – podle něj námořníci hledali jih. Z Česka ho neuvidíš.',
   Aql: 'Orel, který nosil bohu Diovi blesky. Jeho hvězda Altair je vrcholem Letního trojúhelníku.',

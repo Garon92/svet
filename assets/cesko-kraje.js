@@ -1,7 +1,7 @@
 // Kraje Česka: co v kraji najdeš (pohoří, řeky, přehrady a rybníky, národní parky a CHKO – předem spočítané
 // z dat glóbu podle toho, kudy vedou a kde leží, tools/build_kraje_obsah.py), nejvyšší hora každého kraje a otázky pro rychlé kvízy
 // „Kraj podle tvaru“, „Ve kterém kraji to je?“, „Hory Česka“ a „Která řeka teče městem?“.
-import { silueta } from './kviz.js?v=3d079553';
+import { silueta } from './kviz.js?v=87a9a1e7';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const cislo = new Intl.NumberFormat('cs-CZ');
@@ -28,7 +28,7 @@ export const NEJVYSSI = {
 const ZNAMA_MISTA = [
   ['⛰️', 'hora Sněžka', 'CZ-52', 'Sněžka (1 603 m) je nejvyšší hora Česka.'], ['⛰️', 'hora Klínovec', 'CZ-41', 'Klínovec je nejvyšší hora Krušných hor.'],
   ['⛰️', 'hora Plechý', 'CZ-31', 'Plechý je nejvyšší hora české Šumavy.'], ['⛰️', 'hora Javořice', 'CZ-63', 'Javořice je nejvyšší hora Vysočiny.'],
-  ['⛰️', 'Lysá hora', 'CZ-80', 'Lysá hora je nejvyšší hora Beskyd.'], ['⛰️', 'hora Milešovka', 'CZ-42', 'Na Milešovce je meteorologická stanice – fouká tam nejvíc v Česku.'],
+  ['⛰️', 'Lysá hora', 'CZ-80', 'Lysá hora je nejvyšší hora Moravskoslezských Beskyd.'], ['⛰️', 'hora Milešovka', 'CZ-42', 'Na Milešovce je meteorologická stanice – fouká tam nejvíc v Česku.'],
   ['⛰️', 'hora Ještěd', 'CZ-51', 'Na Ještědu stojí slavný vysílač, ve kterém je i hotel.'], ['⛰️', 'hora Říp', 'CZ-42', 'Podle pověsti z Řípu praotec Čech uviděl zemi, kde se usadil.'],
   ['⛰️', 'hora Blaník', 'CZ-20', 'V Blaníku podle pověsti spí rytíři, kteří pomohou, až bude nejhůř.'], ['⛰️', 'hora Kleť', 'CZ-31', 'Na Kleti je nejstarší kamenná rozhledna v Česku a hvězdárna.'],
 ];

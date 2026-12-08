@@ -1,7 +1,7 @@
 // Hry dětí ve světě (G069): tradiční hry z různých zemí s krátkými pravidly – a kde ta země leží na glóbu.
 // A jak se slaví narozeniny (E066), tance (G067), tradiční oblečení (G068) a bydlení (G025) – vše ve stejném okně s kartami.
-import { h } from './dom.js?v=3d079553';
-import { tlacitkoCti } from './hlas.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { tlacitkoCti } from './hlas.js?v=87a9a1e7';
 
 // [stát, název hry, ikona, pravidla krátce]
 export const HRY_SVETA = [
@@ -45,7 +45,7 @@ export const NAROZENINY_SVETA = [
   ['KOR', 'Polévka z mořských řas', '🥣', 'V Koreji se k narozeninám jí polévka z mořských řas. Stejnou polévku jedí maminky po porodu – připomíná den, kdy se dítě narodilo.'],
   ['VNM', 'Všichni naráz', '🧧', 'Ve Vietnamu se dřív o rok starším stával každý najednou – o svátku Tết, na začátku roku podle Měsíce. Děti dostávají červené obálky s penězi pro štěstí.'],
   ['NLD', 'Korunní narozeniny', '👑', 'Pět, deset, patnáct… Kulatým narozeninám se v Nizozemsku říká korunní a oslavenec dostane větší dárek. Gratuluje se i rodičům a sourozencům.'],
-  ['GHA', 'Snídaně oto', '🍠', 'V Ghaně dostane oslavenec k snídani oto – placky z rozmačkaných jamů (sladkých hlíz) a vajec, smažené na palmovém oleji.'],
+  ['GHA', 'Snídaně oto', '🍠', 'V Ghaně dostane oslavenec k snídani oto – rozmačkané vařené jamy (sladké hlízy) s palmovým olejem, ozdobené vařenými vejci.'],
   ['BRA', 'Tahání za ouško', '👂', 'V Brazílii oslavence jemně zatahají za ušní lalůček – jednou za každý rok. K oslavě patří čokoládové kuličky brigadeiro.'],
   ['IRL', 'Ťuknutí pro štěstí', '🙌', 'V Irsku oslavence zvednou za ruce a nohy a jemně ho ťuknou o zem – jednou za každý rok a ještě jednou pro štěstí.'],
   ['JAM', 'Mouka na hlavu', '🌾', 'Na Jamajce kamarádi oslavence pro legraci posypou moukou. Kdo má narozeniny, musí počítat s bílými vlasy!'],

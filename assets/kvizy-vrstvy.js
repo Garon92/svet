@@ -26,7 +26,8 @@ export function sMoznostmi(polozky, vsechnyOdpovedi, n = 10, pocet = 4) {
   const odpovedi = [...new Set(vsechnyOdpovedi.filter(Boolean))];
   if (odpovedi.length < pocet) return [];
   return zamichej(polozky.filter((p) => p.q && p.a)).map((p) => {
-    const jine = zamichej(odpovedi.filter((x) => bez(x) !== bez(p.a)));
+    // nenabizet: odpovědi, které by u této otázky byly taky správně (Bělehrad leží i na Sávě).
+    const jine = zamichej(odpovedi.filter((x) => bez(x) !== bez(p.a) && !p.nenabizet?.some((y) => bez(y) === bez(x))));
     const moznosti = [p.a];
     for (const x of jine) {
       if (moznosti.length >= pocet) break;
@@ -92,15 +93,24 @@ const zvirataZDat = (fc) => {
   for (const f of fc?.features || []) if (!m.has(f.properties.zid)) m.set(f.properties.zid, f.properties);
   return [...m.values()];
 };
+// Prostředí, která se překrývají (panda žije v horských lesích, deštný prales je taky les) – nenabízejí se spolu.
+const PODOBNE_PROSTREDI = { hory: ['les'], les: ['hory', 'prales'], prales: ['les'], savana: ['step'], step: ['savana'] };
 export function otazkyProstrediZvirat(zvirataFc, n = 10) {
   const z = zvirataZDat(zvirataFc).filter((p) => PROSTREDI[p.biom]);
-  return sMoznostmi(z.map((p) => ({ q: `Kde žije ${p.ikona} ${p.name}?`, a: PROSTREDI[p.biom], vysvetleni: `${p.name}: ${p.zije}.` })), Object.values(PROSTREDI), n);
+  return sMoznostmi(z.map((p) => ({ q: `Kde žije ${p.ikona} ${p.name}?`, a: PROSTREDI[p.biom], vysvetleni: `${p.name}: ${p.zije}.`,
+    nenabizet: (PODOBNE_PROSTREDI[p.biom] || []).map((b) => PROSTREDI[b]) })), Object.values(PROSTREDI), n);
 }
 export function otazkyPotravaZvirat(zvirataFc, potrava, n = 10) {
   const kratce = (t) => String(t).split(' – ')[0].trim();
   const z = zvirataZDat(zvirataFc).filter((p) => potrava?.[p.name]);
-  return sMoznostmi(z.map((p) => ({ q: `Co jí ${p.ikona} ${p.name}?`, a: kratce(potrava[p.name]), vysvetleni: `${p.name} jí ${potrava[p.name]}.` })),
-    Object.values(potrava || {}).map(kratce), n);
+  // Špatná odpověď nesmí obsahovat nic z toho, co zvíře opravdu jí („ovoce“ u gorily, která jí listí, stonky a ovoce).
+  const slova = (t) => new Set(String(t).toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length >= 4 && !['hlavně', 'také', 'občas', 'někdy', 'nebo'].includes(w)).map((w) => w.slice(0, 4)));
+  const vse = Object.values(potrava || {}).map(kratce);
+  return sMoznostmi(z.map((p) => {
+    const a = kratce(potrava[p.name]);
+    const s = slova(a);
+    return { q: `Co jí ${p.ikona} ${p.name}?`, a, vysvetleni: `${p.name} jí ${potrava[p.name]}.`, nenabizet: vse.filter((x) => [...slova(x)].some((w) => s.has(w))) };
+  }), vse, n);
 }
 export function otazkyVelikostZvirat(zvirataFc, velikosti, n = 10) {
   const druh = (jak) => (/rozpětí/.test(jak) ? 'rozpětí křídel' : /délka/.test(jak) ? 'délka' : 'výška');
@@ -204,7 +214,7 @@ export function otazkyOhrozeniZvirat(zvirataFc, iucn, n = 10) {
   return zamichej([...ano, ...ne]).map((p) => ({
     q: `🛡️ Je ${p.ikona} ${p.name} ohrožený druh?`, a: OHROZENE[iucn[p.name]] ? 'Ano, je ohrožený' : 'Ne, zatím ho je dost',
     moznosti: ['Ano, je ohrožený', 'Ne, zatím ho je dost'],
-    vysvetleni: `${p.name}: ${OHROZENE[iucn[p.name]] || 'málo dotčený'} druh podle Červeného seznamu IUCN${OHROZENE[iucn[p.name]] ? ' – v přírodě ho ubývá' : ''}.`,
+    vysvetleni: `${p.name}: ${OHROZENE[iucn[p.name]] || 'málo dotčený'} druh podle Červeného seznamu IUCN${OHROZENE[iucn[p.name]] ? ' – potřebuje ochranu' : ''}.`,
   }));
 }
 // Pravda, nebo lež o zvířatech? (K116) – o prostředí, potravě a váze. Lež bere jen „opačné“ prostředí (mořské zvíře
@@ -326,7 +336,7 @@ export const REKY_HLAVNICH_MEST = [
   ['Bratislava', 'Slovensko', 'Dunaj', 'Z Bratislavy je to po Dunaji do Vídně jen asi 60 km.'],
   ['Vídeň', 'Rakousko', 'Dunaj', ''],
   ['Budapešť', 'Maďarsko', 'Dunaj', 'Dunaj dělí město na dvě části – Budín a Pešť.'],
-  ['Bělehrad', 'Srbsko', 'Dunaj', 'V Bělehradu se do Dunaje vlévá řeka Sáva.'],
+  ['Bělehrad', 'Srbsko', 'Dunaj', 'V Bělehradu se do Dunaje vlévá řeka Sáva.', ['Sáva']],
   ['Berlín', 'Německo', 'Spréva', ''],
   ['Paříž', 'Francie', 'Seina', 'Přes Seinu vede v Paříži přes 30 mostů.'],
   ['Londýn', 'Spojené království', 'Temže', 'Přes Temži vede slavný zvedací most Tower Bridge.'],
@@ -339,7 +349,7 @@ export const REKY_HLAVNICH_MEST = [
   ['Dublin', 'Irsko', 'Liffey', ''],
   ['Amsterdam', 'Nizozemsko', 'Amstel', 'Na řece Amstel postavili hráz (dam) – odtud jméno Amsterdam.'],
   ['Bern', 'Švýcarsko', 'Aare', ''],
-  ['Lublaň', 'Slovinsko', 'Lublanica', ''],
+  ['Lublaň', 'Slovinsko', 'Lublanica', 'Severním okrajem Lublaně teče i řeka Sáva.', ['Sáva']],
   ['Záhřeb', 'Chorvatsko', 'Sáva', ''],
   ['Riga', 'Lotyšsko', 'Daugava', ''],
   ['Vilnius', 'Litva', 'Neris', ''],
@@ -360,7 +370,7 @@ export const REKY_HLAVNICH_MEST = [
   ['Ottawa', 'Kanada', 'Ottawa', 'Řeka se jmenuje stejně jako město.'],
 ];
 export function otazkyRekyHlavnichMest(n = 10) {
-  const p = REKY_HLAVNICH_MEST.map(([m, s, r, z]) => ({ q: `🏞️ Na které řece leží ${m} (${s})?`, a: r, vysvetleni: `${m} – řeka ${r}.${z ? ` ${z}` : ''}` }));
+  const p = REKY_HLAVNICH_MEST.map(([m, s, r, z, i = []]) => ({ q: `🏞️ Na které řece leží ${m} (${s})?`, a: r, vysvetleni: `${m} – řeka ${r}.${z ? ` ${z}` : ''}`, nenabizet: i }));
   return sMoznostmi(p, REKY_HLAVNICH_MEST.map((x) => x[2]), n);
 }
 // Které hlavní město je severněji? (K046) – dvojice ze stejného světadílu, aspoň 2° od sebe (na mapě je to vidět).
@@ -373,19 +383,19 @@ export function otazkySeverneji(info, mesta, n = 10) {
     vysvetleni: (a, b) => `${a.mesto}: ${kde(a)} · ${b.mesto}: ${kde(b)}. Čím dál od rovníku na sever, tím severněji.`, n });
 }
 // Čechy, Morava, nebo Slezsko? (K044) – historická země města. Jen města celá v jedné zemi (Ostrava a Frýdek-Místek
-// leží na hranici Moravy a Slezska, proto tu nejsou).
+// leží na hranici Moravy a Slezska, Jihlava na hranici Čech a Moravy, proto tu nejsou).
 const ZEME_MEST = {
   Čechy: ['Praha', 'Plzeň', 'Liberec', 'Ústí nad Labem', 'Hradec Králové', 'Pardubice', 'České Budějovice', 'Karlovy Vary', 'Tábor', 'Kladno',
     'Mladá Boleslav', 'Teplice', 'Most', 'Děčín', 'Cheb', 'Písek', 'Kolín', 'Kutná Hora', 'Trutnov', 'Domažlice', 'Klatovy', 'Havlíčkův Brod',
     'Český Krumlov', 'Litomyšl'],
-  Morava: ['Brno', 'Olomouc', 'Zlín', 'Jihlava', 'Prostějov', 'Přerov', 'Kroměříž', 'Uherské Hradiště', 'Hodonín', 'Znojmo', 'Břeclav',
+  Morava: ['Brno', 'Olomouc', 'Zlín', 'Prostějov', 'Přerov', 'Kroměříž', 'Uherské Hradiště', 'Hodonín', 'Znojmo', 'Břeclav',
     'Vyškov', 'Třebíč', 'Šumperk', 'Vsetín', 'Valašské Meziříčí', 'Nový Jičín', 'Mikulov', 'Telč', 'Blansko'],
   Slezsko: ['Opava', 'Karviná', 'Havířov', 'Třinec', 'Český Těšín', 'Bruntál', 'Krnov', 'Jeseník', 'Bohumín', 'Hlučín', 'Orlová'],
 };
 const V_ZEMI = { Čechy: 'v Čechách', Morava: 'na Moravě', Slezsko: 've Slezsku' };
 const POZNAMKA_ZEME = {
   Praha: 'Praha je hlavní město Čech i celého Česka.', Brno: 'Brno je největší město Moravy.', Opava: 'Opava je historické hlavní město českého Slezska.',
-  Jihlava: 'Jihlava leží kousek od hranice s Čechami – na řece Jihlavě, která byla zemskou hranicí.', Olomouc: 'Olomouc bývala hlavním městem Moravy.',
+  Olomouc: 'Olomouc bývala hlavním městem Moravy.',
   'Český Těšín': 'Řeka Olše dělí Těšín na český Český Těšín a polský Cieszyn.', Hlučín: 'Hlučínsko patřilo do roku 1920 k Prusku.',
 };
 export function otazkyZemeMest(n = 10) {

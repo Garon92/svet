@@ -22,9 +22,12 @@ const JAZYK_RODINA = {
   'turečtina': 'turkicke', 'ázerbájdžánština': 'turkicke', 'kazaština': 'turkicke', 'uzbečtina': 'turkicke', 'turkmenština': 'turkicke', 'kyrgyzština': 'turkicke',
   'arabština': 'semitske', 'hebrejština': 'semitske', 'amharština': 'semitske', 'somálština': 'semitske', 'tigriňa': 'semitske', 'maltština': 'semitske',
   'hindština': 'indoiranske', 'urdština': 'indoiranske', 'bengálština': 'indoiranske', 'perština': 'indoiranske', 'paštština': 'indoiranske', 'nepálština': 'indoiranske',
-  'tádžičtina': 'indoiranske', 'sinhálština': 'indoiranske', 'dhivehi': 'indoiranske',
-  Putonghua: 'cinskotibetske', 'čínština': 'cinskotibetske', 'barmština': 'cinskotibetske', Dzongkä: 'cinskotibetske',
+  'tádžičtina': 'indoiranske', 'sinhálština': 'indoiranske', 'maledivština': 'indoiranske',
+  Putonghua: 'cinskotibetske', 'čínština': 'cinskotibetske', 'barmština': 'cinskotibetske', 'dzongkha': 'cinskotibetske', 'kantonština': 'cinskotibetske',
   'indonéština': 'austronesske', 'malajština': 'austronesske', 'filipínština': 'austronesske', 'malgaština': 'austronesske', 'samojština': 'austronesske', 'tonžština': 'austronesske',
+  'maorština': 'austronesske', 'tetumština': 'austronesske',
+  // Jazyky z „jiných rodin“ uvedené jako hlavní – jinak by se stát obarvil podle druhého jazyka v seznamu.
+  'řečtina': 'ostatni', 'svahilština': 'ostatni', 'kirundi': 'ostatni', 'rwandština': 'ostatni',
 };
 
 export function rodinaStatu(s) {

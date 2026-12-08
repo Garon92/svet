@@ -1,15 +1,24 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h } from './dom.js?v=3d079553';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=3d079553';
-import { zvuk } from './efekty.js?v=3d079553';
-import { SVATKY } from './kultura.js?v=3d079553';
-import { JAZYKY } from './kvizdata.js?v=3d079553';
+import { h } from './dom.js?v=87a9a1e7';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=87a9a1e7';
+import { zvuk } from './efekty.js?v=87a9a1e7';
+import { SVATKY } from './kultura.js?v=87a9a1e7';
+import { JAZYKY } from './kvizdata.js?v=87a9a1e7';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const SVETADILY = {
   evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie',
+};
+// Světadíl nálezu dinosaura (pole stat v dinosauri.json) a zmínky světadílů v popisu zvířete.
+const KONT_NALEZU = {
+  USA: 'sev_am', Kanada: 'sev_am', Mongolsko: 'as', Čína: 'as', Indie: 'as', Argentina: 'jiz_am', Německo: 'eu', 'Velká Británie': 'eu', Česko: 'eu', Belgie: 'eu',
+  Tanzanie: 'af', Egypt: 'af', Maroko: 'af', Austrálie: 'oc', Antarktida: 'an',
+};
+const ZMINKY_SVETADILU = {
+  evropa: /Evrop|Arktid|dalekém severu/, asie: /Asi[eií]|Arktid|dalekém severu/, afrika: /Afri[kc]/, severni_amerika: /Severní Ameri|Arktid|dalekém severu/,
+  jizni_amerika: /Jižní Ameri/, oceanie: /Austráli|Oceáni|Zéland/,
 };
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -172,14 +181,15 @@ export class OtazkaDne {
     }
     if (druh === 'dino') {
       const dd = await this.api.data('dinosauri.json');
-      const dino = dd.features.filter((f) => !f.properties.jine);
+      const dino = dd.features.filter((f) => !f.properties.jine && KONT_NALEZU[f.properties.stat]);
       const f = vyber(rng, dino);
       const pp = f.properties;
-      const jine = zamichej(rng, [...new Set(dino.map((x) => x.properties.stat).filter((s) => s && s !== pp.stat))]).slice(0, 3);
+      // Špatné možnosti jen z jiných světadílů – tyranosaura našli v USA i v Kanadě, velociraptora v Mongolsku i v Číně.
+      const jine = zamichej(rng, [...new Set(dino.map((x) => x.properties.stat).filter((s) => KONT_NALEZU[s] !== KONT_NALEZU[pp.stat]))]).slice(0, 3);
       if (jine.length < 3) return null;
       const moznosti = zamichej(rng, [pp.stat, ...jine]);
       return {
-        text: `${pp.ikona || '🦕'} Ve kterém státě našli zkameněliny dinosaura ${pp.n.toLowerCase()}?`, moznosti, spravne: moznosti.indexOf(pp.stat),
+        text: `${pp.ikona || '🦕'} Kde našli zkameněliny dinosaura ${pp.n.toLowerCase()}?`, moznosti, spravne: moznosti.indexOf(pp.stat),
         vysvetleni: `${pp.n} – ${pp.misto} (${pp.stat}). Žil asi před ${pp.ma} miliony let. ${pp.fakt || ''}`.trim(),
         akce: { ma: pp.era, dino: pp.n }, akceText: '🦕 Ukázat v pravěku',
       };
@@ -240,9 +250,12 @@ export class OtazkaDne {
       // (medvěd hnědý žije v Evropě, Asii i Americe).
       const spravny = kontinenty.find(Boolean);
       if (!spravny || kontinenty.some((k) => k && k !== spravny) || staty.some((id) => ['RUS', 'KAZ', 'TUR', 'EGY', 'AZE', 'GEO'].includes(id))) return null;
-      const jine = zamichej(rng, Object.keys(SVETADILY).filter((k) => !kontinenty.includes(k))).slice(0, 3);
-      const moznosti = zamichej(rng, [spravny, ...jine]);
       const f = body[kontinenty.indexOf(spravny)];
+      // Světadíly, které zmiňuje popis zvířete („Lesy Evropy a Asie“), se jako špatná odpověď nenabízejí.
+      const zije = body.map((b) => b.properties.zije || '').join(' ');
+      const jine = zamichej(rng, Object.keys(SVETADILY).filter((k) => !kontinenty.includes(k) && !ZMINKY_SVETADILU[k].test(zije))).slice(0, 3);
+      if (jine.length < 3) return null;
+      const moznosti = zamichej(rng, [spravny, ...jine]);
       return {
         text: `Na kterém světadílu žije ${f.properties.ikona} ${jmeno.toLowerCase()}?`, moznosti: moznosti.map((k) => SVETADILY[k]),
         spravne: moznosti.indexOf(spravny), vysvetleni: `${jmeno}: ${f.properties.zije}.`, bod: f.geometry.coordinates, zoom: 3.5,
@@ -333,7 +346,7 @@ export class OtazkaDne {
     }
     // Česko (H091): čím je známé české město a kam vede dálnice – data z rychlých kvízů.
     if (druh === 'ceskoMesto' || druh === 'dalnice') {
-      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=3d079553');
+      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=87a9a1e7');
       const sada = druh === 'dalnice' ? DALNICE : CESKA_MISTA;
       const [co, kde, proc] = vyber(rng, sada);
       const spravne = druh === 'dalnice' ? kde : co;
