@@ -11720,6 +11720,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
             for (let i = 0; i < 20 && o.stranka !== domov; i++) o.zpet();
             for (const s of [...document.querySelectorAll('#list-telo .list-karta[data-stranka^="skupina:"]')].map((b) => b.dataset.stranka)) {
               document.querySelector(`#list-telo .list-karta[data-stranka="${s}"]`).click();
+              for (let i = 0, t; i < 20 && (t = document.querySelector('#list-telo .list-vsechny')); i++) t.click(); // sbalená témata Kvízů
               for (const b of document.querySelectorAll('#list-telo .list-dlazdice[data-klic]')) k.add(b.dataset.klic);
               o.zpet();
             }
@@ -12387,7 +12388,10 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         await page.evaluate((s) => { const o = window.globus.ovladani; o.zavri(); o.otevri(`skupina:${s}`, { fokus: false }); }, skupina);
         await page.waitForSelector('#list:not([hidden]) .list-dlazdice', { timeout: 30_000 });
         const nasel = await page.evaluate((k) => {
-          const b = document.querySelector(`#list-telo .list-dlazdice[data-klic="${k}"]`);
+          const najdi = () => document.querySelector(`#list-telo .list-dlazdice[data-klic="${k}"]`);
+          // Dlouhá témata (Kvízy) ukazují jen prvních osm dlaždic – dítě klepne na „Ukázat všech“.
+          for (let i = 0, t; i < 20 && !najdi() && (t = document.querySelector('#list-telo .list-vsechny')); i++) t.click();
+          const b = najdi();
           if (b?.classList.contains('zapnuto')) return 'zapnuto'; // režim už je zapnutý (✓) – klepnutí nic dalšího nedělá
           window.__pred.stranka = window.globus.ovladani.stranka;
           b?.click();
