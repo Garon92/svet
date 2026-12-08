@@ -424,7 +424,7 @@ export const SLOVNIK = {
   Latinsky: 'In Latin', Letadlo: 'Plane', 'Letí na': 'Direction of flight', 'Moje místo': 'My place', 'Městská část': 'City district',
   'Na stanici je': 'At the station it is', 'Nadmořská výška': 'Height above sea level', 'Naleziště dnes': 'Fossil site today',
   'Nejbližší obec': 'Nearest town or village', 'Nejbližší větší město': 'Nearest bigger town', 'Nejvyšší vrchol': 'Highest peak', Obcí: 'Municipalities',
-  Obyvatel: 'Inhabitants', 'Obyvatel (i s okolím)': 'Inhabitants (with suburbs)', 'Od domova': 'From home', 'Od tebe': 'From you',
+  Obyvatel: 'Inhabitants', 'Obyvatel (i s okolím)': 'Inhabitants (with suburbs)', 'Obyvatel (i s okolím, OSN 2025)': 'Inhabitants (with suburbs, UN 2025)', 'Obyvatelé měst': 'City populations', 'Od domova': 'From home', 'Od tebe': 'From you',
   'Odkud je': 'Where it comes from', Okres: 'District', 'Okresní město': 'District town', 'Patří k': 'Belongs to',
   'Pod hladinou moře': 'Below sea level', Potrava: 'Diet', Poznámka: 'Note', Prostředí: 'Habitat', 'Proti Praze': 'Compared with Prague',
   'Právě letí nad': 'Now flying over', 'Píše se': 'Written in', 'Přesnost polohy': 'Location accuracy', Registrace: 'Registration',

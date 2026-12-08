@@ -1,8 +1,8 @@
 // Pro rodiče a učitele 3 (třetí stovka): plán na týden, vzkaz od rodičů, výsledky žáků z odkazů, statistiky kvízů,
 // kalendář aktivity, export do CSV, oslava a diplom za splněný týdenní cíl, přehled jen pro čtení, návod pro rodiče
 // a zdroje s licencemi.
-import { h, sTvarem } from './dom.js?v=0d66770f';
-import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=0d66770f';
+import { h, sTvarem } from './dom.js?v=b107e2dd';
+import { aktivita, dnesKlic, profily } from './rodice-zaklad.js?v=b107e2dd';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -334,7 +334,7 @@ export function sekceVysledkyZaku({ prectiVysledek }) {
         a.click();
         setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
       } }, '⬇️ Stáhnout tabulku (CSV)'),
-      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=0d66770f').then((m) => {
+      h('button', { type: 'button', class: 'tlacitko-sekundarni vysledky-tisk', onclick: () => import('./tisk-kraje.js?v=b107e2dd').then((m) => {
         window.globus && (window.globus.posledniTiskTridy = m.tiskniHtml(htmlTabulkyTridy(radky, nadpis)));
       }) }, '🖨️ Vytisknout tabulku'))] : [h('p', { class: 'poznamka' }, 'Žádný platný odkaz s výsledkem.')]));
   };
@@ -481,6 +481,7 @@ export const ZDROJE = [
   ['Mapy a hranice', 'Natural Earth (volné dílo), Česko z OpenStreetMap (© přispěvatelé OSM, ODbL)'],
   ['Satelitní snímky', 'Esri World Imagery (© Esri, Maxar, Earthstar Geographics), NASA GIBS (Blue Marble, VIIRS, MODIS)'],
   ['Údaje o státech', 'Wikidata (CC0), Wikipedie (CC BY-SA) – texty a fotky v kartách s odkazem na článek'],
+  ['Obyvatelé měst', 'OSN – World Urbanization Prospects 2025 (CC BY 3.0 IGO), odhady na rok 2025'],
   ['Zvuky a hymny', 'Wikimedia Commons (volné licence – odkaz na soubor je u každé nahrávky)'],
   ['Počasí a vítr', 'Open-Meteo (CC BY 4.0), srážkový radar RainViewer'],
   ['Vesmír', 'astronomy-engine (MIT), satellite.js (MIT), Aladin Lite (CDS, LGPL-3.0), d3-celestial (BSD), NASA'],

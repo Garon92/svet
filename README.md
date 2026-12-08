@@ -31,6 +31,9 @@ Glóbus běží jako statický web na GitHub Pages. K používání atlasu nepot
 - České názvy, rozloha, jazyky, měny, hymny, památky UNESCO: [Wikidata](https://www.wikidata.org/) (CC0).
 - Počet obyvatel států (karty, kvízy, tematické mapy): [Světová banka](https://data.worldbank.org/indicator/SP.POP.TOTL)
   (CC BY 4.0), nejnovější rok – `tools/build_data.py`; Vatikán a Tchaj-wan z Wikidat.
+- Počet obyvatel velkoměst (karta města, minihra „Které město má víc obyvatel?“): UN DESA, Population Division (2025),
+  [World Urbanization Prospects 2025](https://population.un.org/wup/) (CC BY 3.0 IGO), odhad na rok 2025 –
+  `tools/build_mesta_osn.py`; města bez jistého páru mají čísla z Natural Earth.
 - Lesnatost států (tematická mapa Lesy): [Světová banka](https://data.worldbank.org/indicator/AG.LND.FRST.ZS) podle FAO
   (CC BY 4.0) – `data/lesnatost.json` z `tools/build_lesnatost.py`; rozhledny Česka: Wikidata (CC0) – `tools/build_rozhledny.py`.
 - Okresy Česka: RÚIAN © [ČÚZK](https://cuzk.gov.cz/) (CC BY 4.0) – `data/cesko_okresy.json` z `tools/build_okresy.py`;

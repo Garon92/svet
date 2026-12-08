@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h, sTvarem, vMilionech } from './dom.js?v=0d66770f';
-import { mluv, tlacitkoHlas } from './hlas.js?v=0d66770f';
-import { oslava, zvuk } from './efekty.js?v=0d66770f';
+import { h, sTvarem, vMilionech } from './dom.js?v=b107e2dd';
+import { mluv, tlacitkoHlas } from './hlas.js?v=b107e2dd';
+import { oslava, zvuk } from './efekty.js?v=b107e2dd';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -219,7 +219,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=0d66770f');
+  const { velikonoce } = await import('./kultura.js?v=b107e2dd');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {

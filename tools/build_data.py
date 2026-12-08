@@ -437,6 +437,14 @@ def build_mesta(lab, info, prehled=False):
     for a3, data in OPRAVY.get('hlavni_mesta', {}).items():
         if a3 in info:
             info[a3]['mesta'] = data
+    # Počty obyvatel podle OSN 2025 (tools/build_mesta_osn.py) místo starších čísel z Natural Earth.
+    osn = TOOLS / 'mesta_osn2025.json'
+    vytah = json.loads(osn.read_text()) if osn.exists() else {}
+    for f in feats:
+        p = f['properties']
+        if f"{p['name']}|{p['id']}" in vytah:
+            p['pop'] = vytah[f"{p['name']}|{p['id']}"]
+            p['osn'] = 1
     feats.sort(key=lambda x: ({'hl': 0, 'hl2': 1, 'reg': 2, 'mesto': 3}[x['properties']['typ']],
                               -x['properties']['pop']))
     for i, f in enumerate(feats):
