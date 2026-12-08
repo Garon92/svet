@@ -67,6 +67,8 @@ VLASTNICI = {
     # Komory: samostatné sultanáty až do francouzského protektorátu (1886) – francouzská byla od roku 1841 jen Mayotte.
     # Mapa je kreslí jako Francouzskou Indii nebo Francouzskou Afriku.
     'COM': {1750: 'Komorské sultanáty', 1812: 'Komorské sultanáty', 1848: 'Komorské sultanáty'},
+    # Cejlon: samostatná britská korunní kolonie (1802–1948), k Britské Indii nepatřil – mapy ho k ní kreslí.
+    'LKA': {r: 'Britský Cejlon' for r in (1848, 1900, 1914, 1925)},
 }
 
 # Kvíz „Mapy minulosti“: známé státy a říše v jednotlivých obdobích (názvy jako v mapách).

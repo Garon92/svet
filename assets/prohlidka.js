@@ -5,8 +5,8 @@
 // – Přeskočit vše, ✕ či Esc. Zbytek obrazovky zůstává ovladatelný – rámeček jen ukazuje,
 // kam se dívat, nic nezakrývá. Na telefonu mluví o prstech, na počítači o myši; 🔊 přečte krok nahlas (v režimu
 // Čti mi nahlas sám).
-import { h } from './dom.js?v=b7674fff';
-import { ctiSam, tlacitkoHlas } from './hlas.js?v=b7674fff';
+import { h } from './dom.js?v=0d66770f';
+import { ctiSam, tlacitkoHlas } from './hlas.js?v=0d66770f';
 
 const dotyk = () => matchMedia('(pointer: coarse)').matches;
 const viditelny = (el) => !!el && el.getClientRects().length > 0 && !el.closest('[hidden]');

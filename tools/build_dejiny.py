@@ -30,6 +30,10 @@ TOLERANCE = 0.08
 # „Saint Kitts“ leží na ostrově Saint Croix v Amerických Panenských ostrovech). Zůstanou jen části v rámečku
 # (západ, jih, východ, sever); když nic nezbude, stát se vynechá.
 OREZ = {'Republic of Cabo Verde': (-26, 14, -22, 18), 'Saint Kitts': (-63, 17, -62.5, 17.5)}
+# Chyby Cliopatrie, které část území připojí k sousedovi: v roce 1900 „Katar“ omylem na poloostrově Musandam
+# a východním pobřeží dnešních Emirátů (samotný Katar byl tehdy pod Osmany) – patřilo to k Smluvním státům;
+# v roce 1453 „Oldenburkové“ přes sever Švédska a Finsko (Oldenburkové tam vládli až od roku 1457) – Kalmarská unie.
+PRIPOJIT = {1900: {'Qatar Dynasty': 'Trucial States'}, 1453: {'House of Oldenburg': 'Kalmar Union'}}
 BARVY = 7
 
 
@@ -104,7 +108,7 @@ def main():
     opravy_roku = nazvy.get('_opravy_roku', {})  # oprava jen pro jeden rok (Uhersko 1925 = už Maďarské království)
     VYSTUP.mkdir(parents=True, exist_ok=True)
     for rok, rows in vybrane.items():
-        staty, risse = [], []
+        staty, risse, pripojit = [], [], []
         for f in rows:
             p = f['properties']
             g = zjednodus(shape(f['geometry']))
@@ -115,12 +119,19 @@ def main():
                 g = unary_union(casti) if casti else None
             if g is None:
                 continue
+            if en in PRIPOJIT.get(rok, {}):
+                pripojit.append((PRIPOJIT[rok][en], g, round(p.get('Area') or 0)))
+                continue
             info = wd.get(p.get('Wikidata') or '', {})
             zaznam = {
                 'geom': g, 'en': en, 'cs': opravy_roku.get(str(rok), {}).get(en) or opravy.get(en) or info.get('cs') or nazvy.get(en), 'wiki': info.get('wiki'),
                 'od': trvani[p['Name']][0], 'do': trvani[p['Name']][1], 'km2': round(p.get('Area') or 0),
             }
             (risse if p['Name'].startswith('(') else staty).append(zaznam)
+        for cil, g, km2 in pripojit:
+            s = next(s for s in staty if s['en'] == cil)
+            s['geom'] = unary_union([s['geom'], g])
+            s['km2'] += km2
         barvy = obarvi(staty)
         features = []
         for i, s in enumerate(staty):
