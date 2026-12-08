@@ -3,9 +3,9 @@
 // Na konci minihry se zvířaty a státy (dávka 536): Zvířata do domečků, Krmení zvířat, Od nejmenšího po největší, Rychlejší vyhrává,
 // Váha zvířat (houpačka), Vnitrozemí, nebo moře?, Ostrov, nebo pevnina? a Časová osa států. Dávka 537: Kterým směrem?
 // (světové strany mezi městy Česka) a Odhadni vzdálenost i mezi dvěma městy Česka – obojí s mapkou Česka.
-import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=8d0538d8';
-import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=8d0538d8';
-import { oslava, zvuk } from './efekty.js?v=8d0538d8';
+import { h, ostrejsiNahled, popisekFotky, souborCommons, sTvarem, vMilionech } from './dom.js?v=0ac12d7d';
+import { ctiNahlas, mluv, tlacitkoHlas } from './hlas.js?v=0ac12d7d';
+import { oslava, zvuk } from './efekty.js?v=0ac12d7d';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 const naKm2 = (v) => (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)); // malé státy s desetinou (Vatikán 0,4 km²)
@@ -160,11 +160,12 @@ export async function vysNiz({ info, data }) {
     let text;
     const los = Math.random();
     if (mesta.length > 10 && los < 0.35) {
-      // Dvě města, z nichž jedno je aspoň dvakrát větší: počty obyvatel jsou z doby kolem roku 2010
-      // a rychle rostoucí města (Kinšasa, Lagos, Dháka) mezitím vyrostla – odpověď musí platit i dnes.
+      // Dvě města, z nichž jedno je aspoň dvakrát větší: počty obyvatel jsou odhady (OSN 2025, u části měst
+      // ještě z doby kolem roku 2010) – odpověď musí platit, i když se číslo trochu liší. Nikdy dvě stejnojmenná
+      // města (dvě Su-čou v Číně by nešlo rozlišit).
       let a;
       let b;
-      do { [a, b] = zamichej(mesta).slice(0, 2); } while (Math.max(a.pop, b.pop) < Math.min(a.pop, b.pop) * 2);
+      do { [a, b] = zamichej(mesta).slice(0, 2); } while (a.name === b.name || Math.max(a.pop, b.pop) < Math.min(a.pop, b.pop) * 2);
       vl = 'mesto';
       otazka = 'má víc obyvatel (i s okolím)';
       text = (v) => `${cislo.format(Math.round(v / 1e5) / 10)} mil.`;

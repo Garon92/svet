@@ -440,10 +440,16 @@ def build_mesta(lab, info, prehled=False):
     # Počty obyvatel podle OSN 2025 (tools/build_mesta_osn.py) místo starších čísel z Natural Earth.
     osn = TOOLS / 'mesta_osn2025.json'
     vytah = json.loads(osn.read_text()) if osn.exists() else {}
+    # Dvě stejnojmenná města v jednom státě (Su-čou v An-chueji a v Ťiang-su) rozliší zeměpisná délka – jako v build_mesta_osn.py.
+    pocet = defaultdict(int)
+    for f in feats:
+        pocet[f"{f['properties']['name']}|{f['properties']['id']}"] += 1
     for f in feats:
         p = f['properties']
-        if f"{p['name']}|{p['id']}" in vytah:
-            p['pop'] = vytah[f"{p['name']}|{p['id']}"]
+        k = f"{p['name']}|{p['id']}"
+        k = f"{k}|{f['geometry']['coordinates'][0]:.1f}" if pocet[k] > 1 else k
+        if k in vytah:
+            p['pop'] = vytah[k]
             p['osn'] = 1
     feats.sort(key=lambda x: ({'hl': 0, 'hl2': 1, 'reg': 2, 'mesto': 3}[x['properties']['typ']],
                               -x['properties']['pop']))

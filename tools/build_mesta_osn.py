@@ -14,6 +14,7 @@ import re
 import sys
 import unicodedata
 import zipfile
+from collections import Counter
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -25,6 +26,16 @@ ALIASY = {'Konakry': ['Conacry']}
 # Hlavní města, kde OSN počítá celé souměstí a číslo je víc než pětkrát větší než staré „i s okolím“ z Natural Earth –
 # ověřeno ručně: Kuala Lumpur s Klangským údolím, Ammán se Zarkou, Islámábád s Rávalpindí, Kolombo s Kotte.
 PRIJMOUT = {'Kuala Lumpur', 'Ammán', 'Islámábád', 'Kolombo'}
+
+
+def klice(feats):
+    """Klíč města ve výtahu: jméno|stát, u dvou stejnojmenných měst v jednom státě (Su-čou) i zeměpisná délka."""
+    pocet = Counter(f"{f['properties']['name']}|{f['properties']['id']}" for f in feats)
+
+    def klic(f):
+        k = f"{f['properties']['name']}|{f['properties']['id']}"
+        return f"{k}|{f['geometry']['coordinates'][0]:.1f}" if pocet[k] > 1 else k
+    return klic
 
 
 def mesta_osn(cesta):
@@ -96,7 +107,7 @@ def main():
             vybrane[p['mid']] = kandidati[0][1]
     # Jen shoda jména: podle polohy by se k městu přiřadilo sousední předměstí (Birmingham → Homewood).
     bez = [f['properties']['name'] for f in data['features'] if f['properties']['mid'] not in vybrane]
-    vytah = {}
+    vytah, klic = {}, klice(data['features'])
     for f in data['features']:
         p = f['properties']
         if p['mid'] in vybrane:
@@ -104,7 +115,7 @@ def main():
             # OSN počítá „město“ jinde jako celé souměstí (Jakarta), jinde jen jádro (Chicago, Benátky) –
             # hodnoty víc než dvakrát menší než dosavadní (i s okolím) necháme být.
             if 0.5 <= o['pop'] / max(p['pop'], 1) <= 5 or p['name'] in PRIJMOUT:
-                vytah[f"{p['name']}|{p['id']}"] = o['pop']
+                vytah[klic(f)] = o['pop']
             elif '--ukaz' in sys.argv:
                 print(f"  ponechano {p['name']:22} {p['id']} {p['pop']:>11,} (OSN {o['pop']:>11,} {o['jmeno']})")
     (ROOT / 'tools' / 'mesta_osn2025.json').write_text(json.dumps(dict(sorted(vytah.items())), ensure_ascii=False, indent=0) + '\n')
@@ -115,9 +126,10 @@ def main():
 
 def pouzij_osn(feats, vytah):
     """Počty OSN 2025 místo Natural Earth (sdílí tools/build_data.py), pak stejné řazení a čísla mid jako při sestavení."""
+    klic = klice(feats)
     for f in feats:
         p = f['properties']
-        k = f"{p['name']}|{p['id']}"
+        k = klic(f)
         if k in vytah:
             p['pop'] = vytah[k]
             p['osn'] = 1
