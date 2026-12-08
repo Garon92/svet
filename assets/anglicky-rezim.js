@@ -901,6 +901,8 @@ export const SLOVNIK = {
   dorůstá: 'waxing gibbous', úplněk: 'full moon', couvá: 'waning gibbous', 'poslední čtvrť': 'last quarter', 'couvající srpek': 'waning crescent',
   // Zkratky dnů v týdenním grafu kvízů a v nástrojích pro rodiče (dávka 582).
   ne: 'Su', po: 'Mo', út: 'Tu', st: 'We', čt: 'Th', pá: 'Fr', so: 'Sa',
+  'Místa bez barvy = tehdy tam žádný stát nebyl (jen kmeny a národy bez státu) nebo o něm nevíme.': 'Uncoloured places = there was no state there at the time (only tribes and peoples without a state), or we don’t know of one.',
+  'Tady tehdy žádný stát nebyl – jen kmeny a národy bez státu, nebo o něm nevíme.': 'There was no state here at the time – only tribes and peoples without a state, or we don’t know of one.',
   'Nastavení a „Pro rodiče“ chránit PINem': 'Protect settings and “For parents” with a PIN', 'Přepnutí na jiné dítě chránit PINem': 'Protect switching to another child with a PIN',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));

@@ -1,8 +1,8 @@
 // Mapy minulosti: jak vypadal svět (a naše země) v různých dobách.
 // Hranice: Cliopatria © Seshat Global History Databank (CC BY 4.0), data/dejiny/<rok>.json vyrábí tools/build_dejiny.py.
-import { posunNaMape } from './vyrez-mapy.js?v=3a8ecf44';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3a8ecf44';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=3a8ecf44';
+import { posunNaMape } from './vyrez-mapy.js?v=aa012258';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=aa012258';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=aa012258';
 
 export const ERY = [
   {
@@ -244,6 +244,7 @@ export class Dejiny {
       h('label', { class: 'napoveda-prepinac dejiny-dnes' },
         h('input', { type: 'checkbox', checked: this.dnes, onchange: () => this.prepniDnes() }), h('span', {}, '🗺️ Ukázat přes mapu dnešní hranice států')),
       h('p', { class: 'poznamka dejiny-cesko-vysvetlivka' }, h('span', { class: 'dejiny-cesko-cara', 'aria-hidden': 'true' }), ' Oranžová čárkovaná čára = dnešní hranice Česka.'),
+      h('p', { class: 'poznamka dejiny-prazdna' }, 'Místa bez barvy = tehdy tam žádný stát nebyl (jen kmeny a národy bez státu) nebo o něm nevíme.'),
       h('p', { class: 'dejiny-zdroj' }, 'Hranice: Cliopatria (Seshat Global History Databank, CC BY 4.0) – kde se historici neshodnou, jsou jen přibližné.')].filter(Boolean));
   }
 
@@ -253,7 +254,10 @@ export class Dejiny {
     const b = 5;
     const f = this.map.queryRenderedFeatures([[e.point.x - b, e.point.y - b], [e.point.x + b, e.point.y + b]], { layers: vrstvy })
       .sort((a, c) => vrstvy.indexOf(a.layer.id) - vrstvy.indexOf(c.layer.id))[0];
-    if (!f) return;
+    if (!f) {
+      this.api.prazdne?.([e.lngLat.lng, e.lngLat.lat]);  // pevnina bez státu: krátké vysvětlení (na moři nic)
+      return;
+    }
     let p = f.properties;
     if (p.popisek) {
       const plocha = this.map.querySourceFeatures('dejiny').find((x) => x.properties.id === p.id && !x.properties.popisek && !x.properties.risse);
