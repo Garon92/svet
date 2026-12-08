@@ -38,6 +38,10 @@ PRIPOJIT = {1900: {'Qatar Dynasty': 'Trucial States'}, 1453: {'House of Oldenbur
 # Mezery v Cliopatrii: Mexiko v letech 1913–1919 (revoluce) v datech vůbec není, hranice se přitom nezměnily –
 # v roce 1914 použijeme jeho tvar z roku 1912.
 DOPLNIT = {1914: [('Mexico', 1912)]}
+# Státy, které v Cliopatrii v daném roce chybí úplně (v mapě by bylo prázdné místo): tvar z dnešní mapy Natural Earth.
+# Komory jsou nezávislé od roku 1975; Západní Saharu po odchodu Španělů (1976) drží převážně Maroko, část fronta Polisario.
+Z_DNESNI_MAPY = {1993: [('COM', 'Comoros', 'Komory', 'Komory', 1975, 1862),
+                        ('SAH', 'Western Sahara', 'Západní Sahara (sporné území)', 'Západní Sahara', 1976, 266000)]}
 # Malé státy bez českého názvu ve Wikidatech (sultanáty, hrabství…): aspoň obecný český tvar, ať mají v mapě popisek.
 OBECNE_NAZVY = [
     (r'^Sultanate of (.+)$', r'Sultanát \1'), (r'^(.+) Sultanate$', r'Sultanát \1'), (r'^(.+) Sunanate$', r'Sunanát \1'),
@@ -154,6 +158,10 @@ def main():
             s = next(s for s in staty if s['en'] == cil)
             s['geom'] = unary_union([s['geom'], g])
             s['km2'] += km2
+        for a3, en, cs, wiki, od, km2 in Z_DNESNI_MAPY.get(rok, []):
+            ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
+            g = zjednodus(shape(next(f['geometry'] for f in ne if f['properties']['ADM0_A3'] == a3)))
+            staty.append({'geom': g, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': 2024, 'km2': km2})
         barvy = obarvi(staty)
         features = []
         for i, s in enumerate(staty):
