@@ -1,8 +1,20 @@
 {
   "_poznamka": "České názvy pro státy z Cliopatrie, které na Wikidatech český název nemají (tools/build_dejiny.py).",
+  "_opravy_roku": {
+    "_poznamka": "Jen pro jeden rok map – stejný stát Cliopatrie má jindy správný název (Uhersko do roku 1918, Britské impérium do roku 1960).",
+    "1925": {"Kingdom of Hungary": "Maďarské království"},
+    "1993": {"British Colonial Empire": "Britská zámořská území", "British Empire": "Britská zámořská území"}
+  },
   "_opravy": {
     "_poznamka": "Mají přednost před Wikidaty – tam je místo názvu státu jazyk, období nebo článek o dějinách.",
     "Greek City-States": "Řecké městské státy",
+    "British Africa": "Britská Afrika",
+    "Tibet": "Tibet",
+    "Kuomintang": "Čínská republika",
+    "British Gold Coast": "Britská západní Afrika",
+    "Estado Novo": "Portugalsko (Estado Novo)",
+    "Former Yugoslav Republic of Macedonia": "Makedonie",
+    "Sultanate of Terengganu": "Sultanát Terengganu",
     "Viking settlements": "Vikingové",
     "Scandinavian minor kingdoms": "Malá skandinávská království",
     "Heian Japan": "Japonsko",

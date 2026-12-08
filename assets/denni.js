@@ -1,10 +1,10 @@
 // Otázka dne: každý den jedna nová otázka (vybírá se podle data, takže je pro všechny stejná)
 // a série dní v řadě. Pamatuje si to prohlížeč.
-import { h, vlna } from './dom.js?v=b7ca7403';
-import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=b7ca7403';
-import { zvuk } from './efekty.js?v=b7ca7403';
-import { SVATKY } from './kultura.js?v=b7ca7403';
-import { JAZYKY } from './kvizdata.js?v=b7ca7403';
+import { h, vlna } from './dom.js?v=b7674fff';
+import { castiPrvku, ctiNahlas, ctiSam, mluv, sHlasem, tlacitkoHlas } from './hlas.js?v=b7674fff';
+import { zvuk } from './efekty.js?v=b7674fff';
+import { SVATKY } from './kultura.js?v=b7674fff';
+import { JAZYKY } from './kvizdata.js?v=b7674fff';
 
 const KLIC = 'globus-den';
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
@@ -346,7 +346,7 @@ export class OtazkaDne {
     }
     // Česko (H091): čím je známé české město a kam vede dálnice – data z rychlých kvízů.
     if (druh === 'ceskoMesto' || druh === 'dalnice') {
-      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=b7ca7403');
+      const { CESKA_MISTA, DALNICE } = await import('./kvizy3.js?v=b7674fff');
       const sada = druh === 'dalnice' ? DALNICE : CESKA_MISTA;
       const [co, kde, proc] = vyber(rng, sada);
       const spravne = druh === 'dalnice' ? kde : co;

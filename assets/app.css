@@ -823,6 +823,8 @@ body.kviz-otevreny .cas-panel, body.vyprava-otevrena .cas-panel { display: none;
 @media (max-width: 899px) {
   .cas-panel { bottom: calc(var(--okraj) + 60px + env(safe-area-inset-bottom)); }
   body.info-otevrene .cas-panel:not([hidden]) { display: none; }
+  /* Legenda vrstev by na úzkém displeji zakryla tlačítka stroje času (▶ Přehrát den) – po dobu stroje času se schová. */
+  body:has(.cas-panel:not([hidden])) .legenda-mapy { display: none; }
 }
 
 /* ------------------------------------------------------------------ porovnání velikosti, oznámení */

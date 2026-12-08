@@ -101,6 +101,7 @@ def main():
     wd = wikidata({f['properties'].get('Wikidata') for r in vybrane.values() for f in r})
     nazvy = json.loads((ROOT / 'tools' / 'dejiny_nazvy.json').read_text())
     opravy = nazvy.get('_opravy', {})  # české názvy místo chybných z Wikidat (např. „dějiny Rakouska“)
+    opravy_roku = nazvy.get('_opravy_roku', {})  # oprava jen pro jeden rok (Uhersko 1925 = už Maďarské království)
     VYSTUP.mkdir(parents=True, exist_ok=True)
     for rok, rows in vybrane.items():
         staty, risse = [], []
@@ -116,7 +117,7 @@ def main():
                 continue
             info = wd.get(p.get('Wikidata') or '', {})
             zaznam = {
-                'geom': g, 'en': en, 'cs': opravy.get(en) or info.get('cs') or nazvy.get(en), 'wiki': info.get('wiki'),
+                'geom': g, 'en': en, 'cs': opravy_roku.get(str(rok), {}).get(en) or opravy.get(en) or info.get('cs') or nazvy.get(en), 'wiki': info.get('wiki'),
                 'od': trvani[p['Name']][0], 'do': trvani[p['Name']][1], 'km2': round(p.get('Area') or 0),
             }
             (risse if p['Name'].startswith('(') else staty).append(zaznam)

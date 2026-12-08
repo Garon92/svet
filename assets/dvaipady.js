@@ -2,12 +2,12 @@
 // Oba dostanou stejnou otázku; kdo odpoví správně a rychleji, vybere si na svém glóbu jeden volný stát Evropy
 // a obarví ho svou barvou (modrá = kdo hru založil, červená = kdo se připojil). Po posledním kole vyhrává,
 // kdo má víc států. Hru řídí zařízení, které ji založilo; druhé posílá jen odpovědi a výběr státu.
-import { posunNaMape } from './vyrez-mapy.js?v=b7ca7403';
-import { h, sTvarem } from './dom.js?v=b7ca7403';
-import { mluv, sHlasem } from './hlas.js?v=b7ca7403';
-import { oslava, zvuk } from './efekty.js?v=b7ca7403';
-import { otazkyDuelu } from './duel.js?v=b7ca7403';
-import { Spojeni } from './spojeni.js?v=b7ca7403';
+import { posunNaMape } from './vyrez-mapy.js?v=b7674fff';
+import { h, sTvarem } from './dom.js?v=b7674fff';
+import { mluv, sHlasem } from './hlas.js?v=b7674fff';
+import { oslava, zvuk } from './efekty.js?v=b7674fff';
+import { otazkyDuelu } from './duel.js?v=b7674fff';
+import { Spojeni } from './spojeni.js?v=b7674fff';
 
 const KOL = 8;
 const LIMIT_ODPOVEDI = 20_000;
@@ -124,7 +124,7 @@ class DvaIpady {
     const qr = h('button', { type: 'button', class: 'dva-qr', 'aria-label': 'QR kód s odkazem na hru – klepni pro zvětšení', 'aria-pressed': 'false', onclick: () => {
       qr.setAttribute('aria-pressed', String(qr.classList.toggle('dva-qr-velky')));
     } });
-    import('./denik.js?v=b7ca7403').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
+    import('./denik.js?v=b7674fff').then((m) => m.qrKod(odkaz)).then((svg) => { if (svg) qr.innerHTML = svg; }).catch(() => qr.remove());
     this.odkaz = odkaz;
     this.vykresli(h('p', {}, 'Na druhém zařízení otevři Hraj → Spolu → Souboj na dvou zařízeních → Připojit se a napiš kód:'),
       h('p', { class: 'dva-kod', 'aria-label': `Kód ${kod.split('').join(' ')}` }, kod),

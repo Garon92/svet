@@ -30,7 +30,44 @@ MIN_PODIL_STATU = 12  # % území dnešního státu, od kolika se tehdejší st�
 MIN_PODIL_RISE = 4  # % území tehdejšího státu, od kolika se dnešní stát uvede v „Dnes je tu…“
 # Malé samostatné státy, které mapy minulosti nezakreslují (leží uvnitř jiného státu), a od kdy byly samostatné.
 # San Marino je samostatná republika od středověku – nikdy nepatřilo Papežskému státu ani Itálii.
-SAMOSTATNE = {'SMR': ('San Marino', 1300)}
+# Lichtenštejnsko je samostatné knížectví od roku 1719 (předtím hrabství ve Svaté říši římské), Švýcarsku nikdy nepatřilo.
+SAMOSTATNE = {'SMR': ('San Marino', 1300), 'LIE': ('Lichtenštejnsko', 1719)}
+# Malá území, která mapy minulosti (Cliopatria) kreslí zjednodušeně jako část sousední kolonie nebo státu (celý ostrov
+# Svatý Martin jako Nizozemské Antily, Nová Kaledonie jako Francouzská Indočína…). Tady je skutečný vlastník v daném roce
+# podle dějin území (None = tehdy tu žádný stát nebyl); k názvu se v mapě toho roku dohledá nejbližší stát stejného
+# jména, ať ho klepnutí na rok zvýrazní. Roky, které tu nejsou, zůstávají podle mapy.
+FRANCIE = {1648: 'Francouzské království', 1750: 'Francouzské království', 1848: 'Druhá Francouzská republika',
+           1900: 'Třetí Francouzská republika', 1914: 'Třetí Francouzská republika', 1925: 'Třetí Francouzská republika',
+           1960: 'Pátá Francouzská republika', 1993: 'Pátá Francouzská republika'}
+BRITOVE = {**{r: 'Britské impérium' for r in (1750, 1812, 1848, 1900, 1914, 1925, 1960)}, 1993: 'Spojené království'}
+VLASTNICI = {
+    # Lichtenštejnsko do roku 1719: hrabství Vaduz a Schellenberg ve Svaté říši římské.
+    'LIE': {1600: 'Svatá říše římská', 1648: 'Svatá říše římská'},
+    # Svatý Martin (francouzská část): francouzský od smlouvy z Concordie (1648); 1810–1816 ho drželi Britové (rok 1812 podle mapy).
+    'MAF': FRANCIE,
+    # Anguilla: britská od roku 1650, od roku 1980 zámořské území Spojeného království.
+    'AIA': {1648: None, **BRITOVE},
+    # Americké Panenské ostrovy: Dánská Západní Indie (1672–1917, v letech 1807–1815 britská), od roku 1917 USA.
+    'VIR': {1750: 'Dánsko-Norsko', 1848: 'Dánsko', 1900: 'Dánsko', 1914: 'Dánsko',
+            1925: 'Spojené státy americké', 1960: 'Spojené státy americké', 1993: 'Spojené státy americké'},
+    # Surinam: samostatná nizozemská kolonie (k Nizozemským Antilám nikdy nepatřil), nezávislý od roku 1975.
+    'SUR': {r: 'Nizozemsko' for r in (1848, 1900, 1914, 1925, 1960)},
+    # Aruba: od roku 1986 nepatří k Nizozemským Antilám, je samostatnou zemí Nizozemského království.
+    'ABW': {1993: 'Nizozemsko'},
+    # Nová Kaledonie (francouzská od 1853) a Kerguelenovy ostrovy (od 1893) – v mapách jako Francouzská Indočína.
+    'NCL': {r: 'Třetí Francouzská republika' for r in (1900, 1914, 1925)},
+    'ATF': {r: 'Třetí Francouzská republika' for r in (1900, 1914, 1925)},
+    # Turks a Caicos: britské (v mapách jen kousek, nebo vůbec).
+    'TCA': {**{r: 'Britské impérium' for r in (1812, 1848, 1900, 1914, 1925, 1960)}, 1993: 'Spojené království'},
+    # Britské mandáty Společnosti národů (1920–1948): mapa roku 1925 je kreslí jako součást Britské Afriky.
+    'ISR': {1925: 'Britský mandát Palestina'},
+    'PSX': {1925: 'Britský mandát Palestina'},
+    'JOR': {1925: 'Zajordánsko (britský mandát)'},
+    'IRQ': {1925: 'Irácké království (britský mandát)'},
+    # Komory: samostatné sultanáty až do francouzského protektorátu (1886) – francouzská byla od roku 1841 jen Mayotte.
+    # Mapa je kreslí jako Francouzskou Indii nebo Francouzskou Afriku.
+    'COM': {1750: 'Komorské sultanáty', 1812: 'Komorské sultanáty', 1848: 'Komorské sultanáty'},
+}
 
 # Kvíz „Mapy minulosti“: známé státy a říše v jednotlivých obdobích (názvy jako v mapách).
 KVIZ = {
@@ -58,6 +95,7 @@ def main():
     staty = [(f['properties']['id'], shape(f['geometry']).buffer(0)) for f in json.loads((DATA / 'staty_hruby.json').read_text())['features']]
     staty = [(sid, g) for sid, g in staty if not g.is_empty]
     plochy_statu = {sid: plocha(g) for sid, g in staty}
+    geom_statu = dict(staty)
     strom = STRtree([g for _, g in staty])
     roky = sorted(int(p.stem) for p in (DATA / 'dejiny').glob('*.json'))
     vystup = {'roky': roky, 'staty': {sid: [None] * len(roky) for sid, _ in staty}, 'rise': {}}
@@ -89,9 +127,15 @@ def main():
                 podle_statu.setdefault(sid, []).append([risse[rid]['n'], min(podil, 100), rid])
         for sid, seznam in podle_statu.items():
             vystup['staty'][sid][i] = sorted(seznam, key=lambda x: -x[1])[:3]
-        for sid, (nazev, od) in SAMOSTATNE.items():
-            if rok >= od and sid in vystup['staty']:
-                vystup['staty'][sid][i] = [[nazev, 100, None]]
+        # Pevně daní vlastníci (SAMOSTATNE, VLASTNICI) místo spočítaného překryvu.
+        def najdi_rid(nazev, sid):
+            kandidati = [rid for rid, r in risse.items() if r['n'] == nazev]
+            return min(kandidati, key=lambda rid: min(g.distance(geom_statu[sid]) for g in risse[rid]['g'])) if kandidati else None
+        pevne = {sid: VLASTNICI[sid][rok] for sid in VLASTNICI if rok in VLASTNICI[sid]}
+        pevne.update({sid: nazev for sid, (nazev, od) in SAMOSTATNE.items() if rok >= od})
+        pevne = {sid: (nazev, najdi_rid(nazev, sid) if nazev else None) for sid, nazev in pevne.items() if sid in vystup['staty']}
+        for sid, (nazev, rid) in pevne.items():
+            vystup['staty'][sid][i] = [[nazev, 100, rid]] if nazev else None
         # Tehdejší stát → dnešní státy (seřazené podle toho, kolik z něj zabírají).
         plocha_rise = {}
         for (sid, rid), km2 in prekryv.items():
@@ -100,10 +144,13 @@ def main():
         for (sid, rid), km2 in prekryv.items():
             podil_rise = 100 * km2 / plocha_rise[rid]
             podil_statu = 100 * km2 / plochy_statu[sid]
-            if sid in SAMOSTATNE and rok >= SAMOSTATNE[sid][1]:
+            if sid in pevne:
                 continue
             if podil_rise >= MIN_PODIL_RISE or podil_statu >= 50:
                 dnes.setdefault(rid, []).append((km2, sid))
+        for sid, (nazev, rid) in pevne.items():
+            if rid is not None:
+                dnes.setdefault(rid, []).append((prekryv.get((sid, rid), 0), sid))  # bez překryvu v mapě až na konec
         vystup['rise'][str(rok)] = {str(rid): [sid for _, sid in sorted(seznam, reverse=True)][:12] for rid, seznam in dnes.items()}
         # Kvíz: vybrané známé státy a říše (dítě o nich slyší ve škole) – v každém období několik.
         for rid, r in risse.items():

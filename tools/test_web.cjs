@@ -7458,7 +7458,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const puvodni = localStorage.getItem('globus-odhad-vzdalenosti');
         const prvni = Number((o.querySelector('.kviz-zprava').textContent.match(/\(\+(\d)\)/) || [])[1]);
         o.querySelector('.odhad-vzdalenost-tip').click();
-        const v = { hvezdy: [prvni, o.querySelector('.dialog-hlava p')?.textContent || ''] };
+        const v = { hvezdy: [prvni, (o.querySelector('.dialog-hlava p')?.textContent || '').replace(/\u00a0/g, ' ')] };
         o.querySelector('.odhad-rezim [data-rezim="cesko"]').click();
         for (let i = 0; i < 100 && !/mezi městy/.test(o.querySelector('.minihra-otazka')?.textContent || ''); i += 1) await new Promise((r) => setTimeout(r, 100));
         const p = o.querySelector('input[type=range]');
