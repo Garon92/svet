@@ -2,8 +2,8 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=f2a3ccba';
-import { bezOdkazu } from './rodice-zaklad.js?v=f2a3ccba';
+import { h } from './dom.js?v=040ce876';
+import { bezOdkazu } from './rodice-zaklad.js?v=040ce876';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -34,6 +34,17 @@ const pocetRadii = (n) => `${n} ${n === 1 ? 'rádio' : n < 5 ? 'rádia' : 'rádi
 // Náhodné rádio jen z vybraného světadílu nebo stylu hudby – volba se pamatuje v zařízení.
 // Styl se pozná podle štítků stanice (Radio Browser) a jejího názvu; stanice bez štítků padnou jen na „jakoukoli hudbu“.
 const KLIC_NAHODNE = 'globus-radia-nahodne';
+
+// Kudy k jinému místu: „5 km na jih“ (vzdálenost po povrchu Země a jeden z osmi směrů).
+const SMERY = ['na sever', 'na severovýchod', 'na východ', 'na jihovýchod', 'na jih', 'na jihozápad', 'na západ', 'na severozápad'];
+function kudyKam([lo1, la1], [lo2, la2]) {
+  const r = Math.PI / 180;
+  const km = 2 * 6371 * Math.asin(Math.sqrt(Math.sin(((la2 - la1) * r) / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin(((lo2 - lo1) * r) / 2) ** 2));
+  const y = Math.sin((lo2 - lo1) * r) * Math.cos(la2 * r);
+  const x = Math.cos(la1 * r) * Math.sin(la2 * r) - Math.sin(la1 * r) * Math.cos(la2 * r) * Math.cos((lo2 - lo1) * r);
+  const smer = SMERY[Math.round(((Math.atan2(y, x) / r + 360) % 360) / 45) % 8];
+  return `${km < 100 ? Math.max(1, Math.round(km)) : Math.round(km / 10) * 10} km ${smer}`;
+}
 export const SVETADILY = [['', '🌍 Celý svět'], ['evropa', '🏰 Evropa'], ['asie', '🐼 Asie'], ['afrika', '🦁 Afrika'],
   ['severni_amerika', '🗽 Severní Amerika'], ['jizni_amerika', '🦜 Jižní Amerika'], ['oceanie', '🦘 Austrálie a Oceánie']];
 export const STYLY = [
@@ -173,6 +184,7 @@ export class Radia {
     const statNazev = misto.stat?.name || '';
     const vlajka = misto.stat?.iso2 ? h('img', { class: 'vlajka', src: `data/vlajky/${misto.stat.iso2}.png`, alt: '', onerror: (e) => e.target.remove() }) : null;
     const okoli = this.okoli(misto.bod, m, 4);
+    const jmenaOkoli = [misto.n, ...okoli.map((x) => x.n)];
     const oblibena = this.oblibena();
     const stylu = h('div', { class: 'radia-stylu-obal' });
     const prekresliStyl = () => stylu.replaceChildren(...[this.radiaStylu(misto.bod)].filter(Boolean));
@@ -186,7 +198,9 @@ export class Radia {
           `📻 ${this.stanice(i).nazev}`, h('small', {}, ` ${this.misto(this.stanice(i).misto).n}`))))) : null,
       okoli.length ? h('div', { class: 'radia-okoli' }, h('p', { class: 'nadtitul' }, 'Rádia v okolí'),
         h('div', { class: 'stitky' }, ...okoli.map((x) => h('button', { type: 'button', class: 'stitek', onclick: () => this.api.ukazMisto(x.i, { prelet: true }) },
-          `📻 ${x.n}`, h('small', {}, ` ${x.p}`))))) : null,
+          `📻 ${x.n}`, h('small', {}, ` ${x.p}`),
+          // Víc bodů v jednom městě nebo „Thajsko“ bez blízkého města – stejná jména rozliší směr a vzdálenost.
+          jmenaOkoli.filter((n) => n === x.n).length > 1 ? h('small', { class: 'radia-smer' }, ` · ${kudyKam(misto.bod, x.bod)}`) : null)))) : null,
       stylu,
       h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
         '. Zvuk jde přímo z internetu od rádia – co vysílají, glóbus neovlivní.'),
@@ -270,7 +284,7 @@ export class Radia {
   okoli(bod, bez, kolik) {
     const cos = Math.cos((bod[1] * Math.PI) / 180);
     return this.data.mista.features.filter((f) => f.properties.i !== bez)
-      .map((f) => ({ ...f.properties, d: ((f.geometry.coordinates[0] - bod[0]) * cos) ** 2 + (f.geometry.coordinates[1] - bod[1]) ** 2 }))
+      .map((f) => ({ ...f.properties, bod: f.geometry.coordinates, d: ((f.geometry.coordinates[0] - bod[0]) * cos) ** 2 + (f.geometry.coordinates[1] - bod[1]) ** 2 }))
       .sort((a, b) => a.d - b.d).slice(0, kolik);
   }
 
@@ -440,7 +454,7 @@ export class Radia {
       return;
     }
     if (this.nacitaPisne) return;
-    this.nacitaPisne = import('./radio-pisen.js?v=f2a3ccba').then(({ TedHraje }) => {
+    this.nacitaPisne = import('./radio-pisen.js?v=040ce876').then(({ TedHraje }) => {
       this.tedHraje = new TedHraje((pisen) => {
         this.pisen = pisen;
         this.vykresliPrehravac();

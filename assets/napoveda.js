@@ -1,14 +1,14 @@
 // Nápověda „Co tu můžu dělat?“ a novinky po aktualizaci (ty se ukážou jednou – jen tomu, kdo už web dřív používal).
-import { h, vlna } from './dom.js?v=f2a3ccba';
-import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, umiRucne, vybranyHlas } from './hlas.js?v=f2a3ccba';
-import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=f2a3ccba';
-import { nastavTitulky, titulkyZapnute } from './titulky.js?v=f2a3ccba';
-import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=f2a3ccba';
-import { zamcenaNastaveni } from './rodice-zaklad.js?v=f2a3ccba';
-import { VEKY, nastavVek, vek } from './vek.js?v=f2a3ccba';
-import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=f2a3ccba';
-import { OBJEVUJ } from './objevuj.js?v=f2a3ccba';
-import { sCtenimDialogu } from './dialog-cteni.js?v=f2a3ccba';
+import { h, vlna } from './dom.js?v=040ce876';
+import { ceskeHlasy, ctiKratce, ctiNahlas, hlasitostHlasu, mluv, nastavCteni, nastavCtiKratce, nastavHlas, nastavHlasitostHlasu, nastavRychlost, navodHlas, rychlostCteni, RYCHLOSTI_CTENI, tlacitkoHlas, umiCesky, umiRucne, vybranyHlas } from './hlas.js?v=040ce876';
+import { nastavPredskolak, nastavVelkaPismena, predskolak, velkaPismena } from './rezimy.js?v=040ce876';
+import { nastavTitulky, titulkyZapnute } from './titulky.js?v=040ce876';
+import { VOLBY as PRISTUPNOST, nastav as nastavPristupnost, nastavVelikostPisma, velikostPisma, zapnuto as pristupnostZapnuta } from './pristupnost.js?v=040ce876';
+import { zamcenaNastaveni } from './rodice-zaklad.js?v=040ce876';
+import { VEKY, nastavVek, vek } from './vek.js?v=040ce876';
+import { hlasitostEfektu, nastavHlasitostEfektu, nastavPanely, nastavUsporu, nastavZvuky, nastavZvukyOdpovedi, usporny, vetsiPismo, vyraznePanely, zvuk, zvukyOdpovedi, zvukyZapnute } from './efekty.js?v=040ce876';
+import { OBJEVUJ } from './objevuj.js?v=040ce876';
+import { sCtenimDialogu } from './dialog-cteni.js?v=040ce876';
 
 // Při každé větší novince změnit – vracejícím se uživatelům se pak novinky jednou ukážou.
 // Předvolby přístupnosti: [popis, volby z pristupnost.js] (Zrak navíc zvětší písmo).
@@ -597,7 +597,7 @@ function nastaveni(api, sNadpisem = true) {
     const sekce = h('section', { class: 'napoveda-nastaveni' }, nadpis(),
       h('p', {}, '🔒 Nastavení je zamčené rodičovským PINem.'),
       h('button', {
-        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=f2a3ccba').then((m) => m.zeptejSeNaPin()).then((ok) => {
+        type: 'button', class: 'tlacitko-sekundarni', onclick: () => import('./rodice-nastroje.js?v=040ce876').then((m) => m.zeptejSeNaPin()).then((ok) => {
           if (!ok) return;
           odemceno = true;
           sekce.replaceWith(nastaveni(api, sNadpisem));
@@ -659,7 +659,7 @@ function nastaveni(api, sNadpisem = true) {
     prepinac('❄️ Sezónní výzdoba (v zimě při spuštění chvilku sněží)', (() => { try { return localStorage.getItem('globus-sezona') !== '0'; } catch { return true; } })(),
       (zap) => { try { localStorage.setItem('globus-sezona', zap ? '1' : '0'); } catch { /* soukromé okno */ } }),
     prepinac('🇬🇧 Anglicky – ovládání v angličtině na procvičení', (() => { try { return localStorage.getItem('globus-anglicky') === '1'; } catch { return false; } })(),
-      (zap) => import('./anglicky-rezim.js?v=f2a3ccba').then((m) => m.nastavAnglicky(zap))),
+      (zap) => import('./anglicky-rezim.js?v=040ce876').then((m) => m.nastavAnglicky(zap))),
     // Posuvník a k němu tři rychlé velikosti (A, A+, A++) – dítě posuvník snadno přejede. Dřívější přepínač „Větší písmo“
     // posuvník přebíjel (nastavená velikost vyhrála a přepínač pak nic nedělal) – velikost písma se nastavuje jen tady.
     (() => {
@@ -689,8 +689,8 @@ function nastaveni(api, sNadpisem = true) {
     prepinac('🌓 Výrazné panely (bez průhlednosti – lépe se čtou)', vyraznePanely(), nastavPanely),
     prepinac('🔋 Úsporný režim – pro starší zařízení: méně animací, glóbus se sám neotáčí, menší rozlišení', usporny(), nastavUsporu),
     api.akce.vychoziVrstvy ? h('p', {}, h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { api.zavri(); api.akce.vychoziVrstvy(); } }, '↺ Vrátit mapu a vrstvy na začátek')) : null,
-    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=f2a3ccba').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
-      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=f2a3ccba').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
+    h('p', {}, h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=040ce876').then((m) => m.otevriSoukromi()) }, '🔒 Soukromí – co glóbus ukládá'),
+      ' · ', h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => import('./rodice-nastroje.js?v=040ce876').then((m) => m.otevriNahlaseniChyby()) }, '🐞 Nahlásit chybu')),
     h('p', { class: 'poznamka' }, '⌨️ Na klávesnici: ', h('kbd', {}, '/'), ' hledání · ', h('kbd', {}, '?'), ' nápověda · ', h('kbd', {}, 'Esc'), ' zavře okno · ',
       h('kbd', {}, '←'), ' ', h('kbd', {}, '→'), ' kroky výpravy · ', h('kbd', {}, 'Z'), ' zvířata · ', h('kbd', {}, 'R'), ' rostliny'));
 }

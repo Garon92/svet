@@ -1,7 +1,7 @@
 // Kdo koho jí? (F080): potravní řetězce z různých krajin – dítě seřadí karty od rostliny (nebo drobného tvora)
 // po lovce. Pět řetězců za hru, správně napoprvé = hvězda.
-import { h } from './dom.js?v=f2a3ccba';
-import { oslava, zvuk } from './efekty.js?v=f2a3ccba';
+import { h } from './dom.js?v=040ce876';
+import { oslava, zvuk } from './efekty.js?v=040ce876';
 
 // { kde, clanky: [[ikona, kdo], …] } – od toho, koho jedí, po toho, kdo jí.
 export const RETEZCE = [

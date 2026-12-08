@@ -473,6 +473,7 @@ const VZORY_EN = [
   [/^Počasí a podnebí – (.+)$/s, (_, x) => `Weather and climate – ${x}`], [/^Počítání a „děkuji“ – (.+)$/s, (_, x) => `Counting and “thank you” – ${JAZYKY_EN[x] || x}`],
   [/^Kvíz: státy – (.+)$/s, (_, x) => `Quiz: countries – ${vnitrek(x, SLOVNIK)}`], [/^Lekce: (.+)$/s, (_, x) => `Lesson: ${vnitrek(x, SLOVNIK)}`],
   [/^Skládačka: (.+)$/s, (_, x) => `Puzzle: ${vnitrek(x, SLOVNIK)}`],
+  [/^· (\d+) km na (sever|severovýchod|východ|jihovýchod|jih|jihozápad|západ|severozápad)$/, (_, n, d) => `· ${n} km ${SMERY_EN[d]}`],
 ];
 const VZORY_CS = [
   [/^Question (\d+) of (\d+)/, 'Otázka $1 z $2'], [/^Question (\d+) · ∞ until the first mistake/, 'Otázka $1 · ∞ do první chyby'],
@@ -494,9 +495,12 @@ const VZORY_CS = [
   [/^Weather and climate – (.+)$/s, (_, x) => `Počasí a podnebí – ${x}`], [/^Counting and “thank you” – (.+)$/s, (_, x) => `Počítání a „děkuji“ – ${Object.keys(JAZYKY_EN).find((k) => JAZYKY_EN[k] === x) || x}`],
   [/^Quiz: countries – (.+)$/s, (_, x) => `Kvíz: státy – ${vnitrek(x, OBRACENE)}`], [/^Lesson: (.+)$/s, (_, x) => `Lekce: ${vnitrek(x, OBRACENE)}`],
   [/^Puzzle: (.+)$/s, (_, x) => `Skládačka: ${vnitrek(x, OBRACENE)}`],
+  [/^· (\d+) km (north|north-east|east|south-east|south|south-west|west|north-west)$/, (_, n, d) => `· ${n} km na ${Object.keys(SMERY_EN).find((k) => SMERY_EN[k] === d)}`],
 ];
 // Názvy jazyků v nadpisu „🔢 Počítání a „děkuji“ – angličtina“ v kartě státu (pocitani.js).
 const JAZYKY_EN = { 'angličtina': 'English', 'němčina': 'German', 'francouzština': 'French', 'španělština': 'Spanish', 'italština': 'Italian', 'portugalština': 'Portuguese', 'polština': 'Polish', 'slovenština': 'Slovak', 'maďarština': 'Hungarian', 'ruština': 'Russian', 'ukrajinština': 'Ukrainian', 'řečtina': 'Greek', 'turečtina': 'Turkish', 'arabština': 'Arabic', 'hebrejština': 'Hebrew', 'perština': 'Persian', 'čínština': 'Chinese', 'japonština': 'Japanese', 'korejština': 'Korean', 'hindština': 'Hindi', 'svahilština': 'Swahili', 'nizozemština': 'Dutch', 'švédština': 'Swedish', 'norština': 'Norwegian', 'dánština': 'Danish', 'finština': 'Finnish', 'islandština': 'Icelandic', 'chorvatština': 'Croatian', 'srbština': 'Serbian', 'rumunština': 'Romanian', 'bulharština': 'Bulgarian', 'vietnamština': 'Vietnamese', 'thajština': 'Thai', 'indonéština': 'Indonesian', 'malajština': 'Malay' };
+// „· 5 km na jih“ u stejně pojmenovaných rádií v okolí (radia.js).
+const SMERY_EN = { sever: 'north', severovýchod: 'north-east', východ: 'east', jihovýchod: 'south-east', jih: 'south', jihozápad: 'south-west', západ: 'west', severozápad: 'north-west' };
 const slovoVeci = (n) => (n === 1 ? 'věc' : n >= 2 && n <= 4 ? 'věci' : 'věcí');
 
 // „Přečíst: …“ u tlačítek 🔊 (bublinka a popisek pro čtečku): popisek se najde ve slovníku i bez ikony na začátku.
