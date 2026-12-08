@@ -20,6 +20,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 M = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 ROK = '2025'
+# Jiný přepis jména u OSN (Konakry je u OSN „Coyah (Conacry)“).
+ALIASY = {'Konakry': ['Conacry']}
+# Hlavní města, kde OSN počítá celé souměstí a číslo je víc než pětkrát větší než staré „i s okolím“ z Natural Earth –
+# ověřeno ručně: Kuala Lumpur s Klangským údolím, Ammán se Zarkou, Islámábád s Rávalpindí, Kolombo s Kotte.
+PRIJMOUT = {'Kuala Lumpur', 'Ammán', 'Islámábád', 'Kolombo'}
 
 
 def mesta_osn(cesta):
@@ -84,6 +89,7 @@ def main():
     for f in data['features']:
         p, bod = f['properties'], f['geometry']['coordinates']
         jm = jmena_ne(ne.get((round(bod[0], 4), round(bod[1], 4)), {})) | {norm(p['name'])}
+        jm |= {norm(x) for x in ALIASY.get(p['name'], [])}
         kandidati = sorted((km(bod, (o['lon'], o['lat'])), i) for i, o in enumerate(osn) if abs(o['lat'] - bod[1]) < 1 and shoda(jm, o['jmeno']))
         kandidati = [k for k in kandidati if k[0] <= 50]
         if kandidati:
@@ -97,7 +103,7 @@ def main():
             o = osn[vybrane[p['mid']]]
             # OSN počítá „město“ jinde jako celé souměstí (Jakarta), jinde jen jádro (Chicago, Benátky) –
             # hodnoty víc než dvakrát menší než dosavadní (i s okolím) necháme být.
-            if 0.5 <= o['pop'] / max(p['pop'], 1) <= 5:
+            if 0.5 <= o['pop'] / max(p['pop'], 1) <= 5 or p['name'] in PRIJMOUT:
                 vytah[f"{p['name']}|{p['id']}"] = o['pop']
             elif '--ukaz' in sys.argv:
                 print(f"  ponechano {p['name']:22} {p['id']} {p['pop']:>11,} (OSN {o['pop']:>11,} {o['jmeno']})")
