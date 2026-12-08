@@ -899,6 +899,8 @@ export const SLOVNIK = {
   // Fáze Měsíce na obloze (dávka 576).
   'nov – Měsíc není vidět': 'new moon – you can’t see the Moon', nov: 'new moon', 'dorůstající srpek': 'waxing crescent', 'první čtvrť': 'first quarter',
   dorůstá: 'waxing gibbous', úplněk: 'full moon', couvá: 'waning gibbous', 'poslední čtvrť': 'last quarter', 'couvající srpek': 'waning crescent',
+  // Zkratky dnů v týdenním grafu kvízů a v nástrojích pro rodiče (dávka 582).
+  ne: 'Su', po: 'Mo', út: 'Tu', st: 'We', čt: 'Th', pá: 'Fr', so: 'Sa',
   'Nastavení a „Pro rodiče“ chránit PINem': 'Protect settings and “For parents” with a PIN', 'Přepnutí na jiné dítě chránit PINem': 'Protect switching to another child with a PIN',
 };
 const OBRACENE = Object.fromEntries(Object.entries(SLOVNIK).map(([cs, en]) => [en, cs]));
@@ -1024,6 +1026,8 @@ const MENY_EN = {
 };
 const POHLED_EN = { 'pohled na světadíl': 'continent view', 'pohled na stát': 'country view', zblízka: 'close up' };
 // Cestovatel (doprava a cena), raketa (obtížnost) – dávka 574.
+const DNY_KR = { ne: 'Sun', po: 'Mon', út: 'Tue', st: 'Wed', čt: 'Thu', pá: 'Fri', so: 'Sat' };
+const MES_KR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DOPRAVA_EN = { Vlakem: 'By train', Autobusem: 'By bus', Lodí: 'By boat', Letadlem: 'By plane' };
 const OBTIZNOST_EN = { Nejlehčí: 'Lightest', Lehké: 'Light', Střední: 'Medium', Těžké: 'Heavy' };
 const dnyEn = (d) => d.replace(/(\d+) (den|dny|dní)/, (_, k) => `${k} ${k === '1' ? 'day' : 'days'}`);
@@ -1121,6 +1125,9 @@ const VZORY_EN = [
   [/^Na severní polokouli je (jaro|léto|podzim|zima), na jižní (jaro|léto|podzim|zima)\. Slunce je v poledne přímo nad hlavou nad (rovníkem|obratníkem Raka|obratníkem Kozoroha|(\d+(?:,\d+)?)° (severní|jižní) šířky)\. (?:(Den a noc trvají skoro všude na Zemi stejně dlouho\.)|Od (\d+)° severní šířky k pólu je polární (den|noc), od (\d+)° jižní šířky k pólu polární (den|noc)\.)$/,
     (_, s, j, kde, st, ss, rovno, hs, ps, hj, pj) => `In the northern hemisphere it is ${ROCNI_EN[s]}, in the southern one ${ROCNI_EN[j]}. At noon the Sun is right overhead at ${st ? `${tecka(st)}° ${ss === 'severní' ? 'north' : 'south'} latitude` : NAD_EN[kde]}. ${rovno ? STEJNE_EN : `From ${hs}° north to the pole it is polar ${VEN[ps]}, from ${hj}° south to the pole polar ${VEN[pj]}.`}`],
   // Filtry s počtem („hory (3)“), sbírka zvířat („hory · 0 z 10“), cestovatel, raketa, úkoly (dávka 574).
+  // Den a datum v deníku počasí („po 14. 12.“) a u startů raket („ · po 14. 12. 18:30“).
+  [/^((?:\s*·\s)?)(ne|po|út|st|čt|pá|so)\s(\d{1,2})\.\s(\d{1,2})\.(?:\s(\d{1,2}:\d{2}))?$/u,
+    (_, pre, d, den, m, t) => `${pre}${DNY_KR[d]} ${den} ${MES_KR[m - 1]}${t ? `, ${t}` : ''}`],
   [/^(\S+) Měsíc: (.+)$/su, (m, e, x) => (SLOVNIK[x] ? `${e} Moon: ${SLOVNIK[x]}` : m)],
   [/^(\S+\s)(nov|první čtvrť|úplněk|poslední čtvrť):\s(pondělí|úterý|středa|čtvrtek|pátek|sobota|neděle)\s(\d{1,2})\.\s(\d{1,2})\.\sv\s(\d{1,2}:\d{2})$/u,
     (_, e, f, d, den, mes, t) => `${e}${SLOVNIK[f]}: ${DNY_EN[d]} ${den} ${MESICE_EN[mes - 1]} at ${t}`],
@@ -1222,6 +1229,8 @@ const VZORY_CS = [
   [/^How many people lived in each country in (\d{4}) \(World Bank\)\. Move the year to see how Africa and Asia grew\.$/, 'Kolik lidí žilo v roce $1 v každém státě (Světová banka). Posuň rok a uvidíš, jak rostla Afrika a Asie.'],
   [/^In the northern hemisphere it is (spring|summer|autumn|winter), in the southern one (spring|summer|autumn|winter)\. At noon the Sun is right overhead at (the equator|the Tropic of Cancer|the Tropic of Capricorn|(\d+(?:\.\d+)?)° (north|south) latitude)\. (?:(Day and night are almost the same length everywhere on Earth\.)|From (\d+)° north to the pole it is polar (day|night), from (\d+)° south to the pole polar (day|night)\.)$/,
     (_, s, j, kde, st, ss, rovno, hs, ps, hj, pj) => `Na severní polokouli je ${naKlic(ROCNI_EN, s)}, na jižní ${naKlic(ROCNI_EN, j)}. Slunce je v poledne přímo nad hlavou nad ${st ? `${carka(st)}° ${ss === 'north' ? 'severní' : 'jižní'} šířky` : naKlic(NAD_EN, kde)}. ${rovno ? STEJNE_CS : `Od ${hs}° severní šířky k pólu je polární ${naKlic(VEN, ps)}, od ${hj}° jižní šířky k pólu polární ${naKlic(VEN, pj)}.`}`],
+  [/^((?:\s*·\s)?)(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?:, (\d{1,2}:\d{2}))?$/,
+    (_, pre, d, den, m, t) => `${pre}${naKlic(DNY_KR, d)} ${den}. ${MES_KR.indexOf(m) + 1}.${t ? ` ${t}` : ''}`],
   [/^(\S+) Moon: (.+)$/su, (m, e, x) => (OBRACENE[x] ? `${e} Měsíc: ${OBRACENE[x]}` : m)],
   [/^(\S+\s)(new moon|first quarter|full moon|last quarter): (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}) (\p{L}+) at (\d{1,2}:\d{2})$/u,
     (m, e, f, d, den, mes, t) => (MESICE_EN.includes(mes) ? `${e}${OBRACENE[f]}: ${naKlic(DNY_EN, d)} ${den}. ${MESICE_EN.indexOf(mes) + 1}. v ${t}` : m)],
