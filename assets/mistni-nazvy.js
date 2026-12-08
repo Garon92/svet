@@ -1,7 +1,7 @@
 // Jak to řeknou místní: hlavní města v jazyce země (München ne, ale Paris, Wien, Warszawa…), přečtená hlasem
 // toho jazyka, když ho zařízení má.
-import { h } from './dom.js?v=0ac12d7d';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=0ac12d7d';
+import { h } from './dom.js?v=42603703';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=42603703';
 
 // stát: [místní název hlavního města, kód hlasu, výslovnost česky]
 export const MISTNI = {

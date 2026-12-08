@@ -59,11 +59,12 @@ VLASTNICI = {
     'ATF': {r: 'Třetí Francouzská republika' for r in (1900, 1914, 1925)},
     # Turks a Caicos: britské (v mapách jen kousek, nebo vůbec).
     'TCA': {**{r: 'Britské impérium' for r in (1812, 1848, 1900, 1914, 1925, 1960)}, 1993: 'Spojené království'},
-    # Britské mandáty Společnosti národů (1920–1948): mapa roku 1925 je kreslí jako součást Britské Afriky.
-    'ISR': {1925: 'Britský mandát Palestina'},
-    'PSX': {1925: 'Britský mandát Palestina'},
-    'JOR': {1925: 'Zajordánsko (britský mandát)'},
-    'IRQ': {1925: 'Irácké království (britský mandát)'},
+    # Britské mandáty Společnosti národů (1920–1948): mapa roku 1925 je kreslí jako jeden celek – karta státu
+    # ukáže přesnější název a odkáže na ten celek (dvojice: název na kartě, název v mapě).
+    'ISR': {1925: ('Britský mandát Palestina', 'Britské mandáty na Blízkém východě')},
+    'PSX': {1925: ('Britský mandát Palestina', 'Britské mandáty na Blízkém východě')},
+    'JOR': {1925: ('Zajordánsko (britský mandát)', 'Britské mandáty na Blízkém východě')},
+    'IRQ': {1925: ('Irácké království (britský mandát)', 'Britské mandáty na Blízkém východě')},
     # Komory: samostatné sultanáty až do francouzského protektorátu (1886) – francouzská byla od roku 1841 jen Mayotte.
     # Mapa je kreslí jako Francouzskou Indii nebo Francouzskou Afriku.
     'COM': {1750: 'Komorské sultanáty', 1812: 'Komorské sultanáty', 1848: 'Komorské sultanáty'},
@@ -135,7 +136,8 @@ def main():
             return min(kandidati, key=lambda rid: min(g.distance(geom_statu[sid]) for g in risse[rid]['g'])) if kandidati else None
         pevne = {sid: VLASTNICI[sid][rok] for sid in VLASTNICI if rok in VLASTNICI[sid]}
         pevne.update({sid: nazev for sid, (nazev, od) in SAMOSTATNE.items() if rok >= od})
-        pevne = {sid: (nazev, najdi_rid(nazev, sid) if nazev else None) for sid, nazev in pevne.items() if sid in vystup['staty']}
+        pevne = {sid: (h if isinstance(h, tuple) else (h, h)) for sid, h in pevne.items() if sid in vystup['staty']}
+        pevne = {sid: (nazev, najdi_rid(mapa, sid) if mapa else None) for sid, (nazev, mapa) in pevne.items()}
         for sid, (nazev, rid) in pevne.items():
             vystup['staty'][sid][i] = [[nazev, 100, rid]] if nazev else None
         # Tehdejší stát → dnešní státy (seřazené podle toho, kolik z něj zabírají).
