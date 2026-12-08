@@ -207,6 +207,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         for (let i = 0; i < 20 && o.stranka !== domov; i++) o.zpet();
         for (const s of [...document.querySelectorAll('#list-telo .list-karta[data-stranka^="skupina:"]')].map((b) => b.dataset.stranka)) {
           document.querySelector('#list-telo .list-karta[data-stranka="' + s + '"]').click();
+          // Dlouhá témata (Kvízy) ukazují jen prvních osm dlaždic – „Ukázat všech“ rozbalí zbytek (dávka 565).
+          for (let i = 0, b; i < 20 && (b = document.querySelector('#list-telo .list-vsechny')); i++) b.click();
           if (kazda(s)) return true;
           o.zpet();
         }
@@ -2738,12 +2740,14 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const cekej = (ms) => new Promise((r) => setTimeout(r, ms));
         const info = window.globus.kviz.api.info();
         const ids = Object.keys(info).filter((id) => info[id].stat).sort();
-        const vzorek = ids.filter((_, i) => i % Math.max(1, Math.floor(ids.length / 30)) === 0).slice(0, 30);
+        // Česko vždy – má v kartě vlastní řádky („stejně jako u nás“ chybí jen u něj).
+        const vzorek = [...new Set(['CZE', ...ids.filter((_, i) => i % Math.max(1, Math.floor(ids.length / 30)) === 0).slice(0, 30)])];
         const spatne = [];
         for (const id of vzorek) {
           window.globus.ukazStat(id);
           await cekej(150);
-          const m = (document.querySelector('#info')?.textContent || '').match(/\b(undefined|NaN|null|\[object Object\])\b/);
+          // „null“ i přilepené za slovem („🚗 vpravonull“ – DOM vypíše null jako text), ne ale uvnitř slova.
+          const m = (document.querySelector('#info')?.textContent || '').match(/(undefined|NaN|\[object Object\]|null(?![a-zá-ž]))/);
           if (m) spatne.push(`${id}: ${m[1]}`);
         }
         document.querySelector('#info:not([hidden]) .info-ovladani .zavrit')?.click();
@@ -6908,7 +6912,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     krok('glóbus a mapa 2: sopky, stavby, mosty, parky, koruna, pouště, jezera, proudy, výšková mapa, města Česka, let přes pásma, Slunce a domov v kartě');
     {
       for (const [dlazdice, sada, nadtitul, legenda] of [['Činné sopky', 'sopky', 'Sopka', 'Činné'], ['Nejvyšší stavby světa', 'stavby', 'Stavba', 'Nejvyšší stavby'],
-        ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', 'Nejvyšší hora světadílu', 'Koruna'],
+        ['Mosty a tunely', 'mosty', 'Most nebo tunel', 'Mosty'], ['Národní parky', 'parky', 'Národní park', 'Národní parky'], ['Koruna Země', 'koruna', ['Nejvyšší hora světadílu', 'Nejvyšší hora Alp', 'Nejvyšší hora australské pevniny', 'Nejvyšší hora Česka'], 'Koruna'],
         ['Pouště světa', 'pouste', 'Poušť', 'Pouště'], ['Jezera světa', 'jezera', 'Jezero', 'Jezera světa']]) {
         await objevuj(dlazdice);
         await cekejNaData(page, `body-${sada}`, 8);
@@ -6922,11 +6926,13 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
           m.fire('click', { point: p, lngLat: m.unproject(p), originalEvent: {} });
           return 'ok';
         }, sada, { timeout: 20_000, polling: 500 }).then((x) => x.jsonValue(), () => 'žádná ikonka na obrazovce');
-        if (klik === 'ok') await page.waitForFunction((t) => document.querySelector('#info:not([hidden]) .nadtitul')?.textContent === t, nadtitul, { timeout: 30_000 }).catch(() => {});
+        // Koruna Země: body „pro srovnání“ (Mont Blanc, Kosciuszko, Sněžka) mají vlastní nadtitul (dávka 565).
+        const nadtituly = [nadtitul].flat();
+        if (klik === 'ok') await page.waitForFunction((t) => t.includes(document.querySelector('#info:not([hidden]) .nadtitul')?.textContent), nadtituly, { timeout: 30_000 }).catch(() => {});
         const karta = await page.evaluate(() => ({ nadtitul: document.querySelector('#info:not([hidden]) .nadtitul')?.textContent, udaje: /Údaje/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || ''),
           soptila: /Kdy soptila/.test(document.querySelector('#info:not([hidden]) .fakta')?.textContent || '') }));
         // Sopky mají i druhý údaj – kdy naposledy soptily (G042).
-        ocekavej(klik === 'ok' && karta.nadtitul === nadtitul && karta.udaje && (sada !== 'sopky' || karta.soptila), `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
+        ocekavej(klik === 'ok' && nadtituly.includes(karta.nadtitul) && karta.udaje && (sada !== 'sopky' || karta.soptila), `vrstva ${dlazdice}: karta (${klik}, ${JSON.stringify(karta)})`);
         // Koruna Země (K025): v kartě štítky ostatních nejvyšších hor – klepnutí ukáže další horu.
         if (sada === 'koruna' && klik === 'ok') {
           const dalsi = await page.evaluate(async () => {

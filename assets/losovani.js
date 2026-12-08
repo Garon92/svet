@@ -1,7 +1,7 @@
 // Losování státu pro referát (J096): učitel na tabuli nebo dítě doma vylosuje stát – z celého světa, nebo jen
 // z jednoho světadílu. Ukáže se velká vlajka a jméno; stát se v tomhle losování neopakuje, dokud se nevystřídají
 // všechny. Z výsledku rovnou karta státu na glóbu, nebo referát k tisku (s kontrolou a hodnocením – J098).
-import { h } from './dom.js?v=f18f7234';
+import { h } from './dom.js?v=8426f073';
 
 const SVETADILY = [['', '🌍 Celý svět'], ['evropa', '🏰 Evropa'], ['asie', '🐼 Asie'], ['afrika', '🦁 Afrika'],
   ['severni_amerika', '🦅 Severní Amerika'], ['jizni_amerika', '🦜 Jižní Amerika'], ['oceanie', '🦘 Austrálie a Oceánie']];
@@ -30,10 +30,10 @@ export function otevriLosovani({ info, ukazStat, referat }) {
     vysledek.replaceChildren(
       h('img', { class: 'losovani-vlajka', src: `data/vlajky/${s.iso2}.png`, alt: '' }),
       h('strong', { class: 'losovani-jmeno' }, s.name),
-      konec && s.mesta?.[0] ? h('span', { class: 'losovani-mesto' }, `Hlavní město: ${s.mesta[0]}`) : null,
+      konec && s.mesta?.[0] ? h('span', { class: 'losovani-mesto' }, `Hlavní město: ${s.mesta[0]}`) : '',
       konec ? h('div', { class: 'kviz-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { d.close(); ukazStat(id); } }, '🌍 Ukázat na glóbu'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni losovani-referat', onclick: () => referat(id) }, '📝 Referát k tisku')) : null);
+        h('button', { type: 'button', class: 'tlacitko-sekundarni losovani-referat', onclick: () => referat(id) }, '📝 Referát k tisku')) : '');
     if (konec) { vysledek.dataset.id = id; vysledek.dataset.kont = s.kont || ''; }
   };
   const losuj = () => {

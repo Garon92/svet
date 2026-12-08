@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=f18f7234';
-import { mluv, tlacitkoHlas } from './hlas.js?v=f18f7234';
-import { oslava, zvuk } from './efekty.js?v=f18f7234';
+import { h } from './dom.js?v=8426f073';
+import { mluv, tlacitkoHlas } from './hlas.js?v=8426f073';
+import { oslava, zvuk } from './efekty.js?v=8426f073';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -319,7 +319,7 @@ export async function otevriFotkuDne() {
   if (!navigator.onLine) return;
   try {
     const f = await fotkaDne();
-    telo.replaceChildren(h('img', { class: 'fotka-dne', src: f.src, alt: f.popis || 'Fotka dne' }), f.popis ? h('p', {}, f.popis) : null,
+    telo.replaceChildren(h('img', { class: 'fotka-dne', src: f.src, alt: f.popis || 'Fotka dne' }), f.popis ? h('p', {}, f.popis) : '',
       h('p', { class: 'poznamka' }, h('a', { href: f.odkaz, target: '_blank', rel: 'noopener' }, 'Autor a licence na Wikimedia Commons ↗')));
   } catch {
     telo.replaceChildren(h('p', {}, '😕 Dnešní fotku se nepodařilo načíst.'));

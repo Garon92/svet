@@ -1,8 +1,8 @@
 // Adventní kalendář na glóbu (E070): 24 okének – každý prosincový den jedno otevře vánoční zvyk jedné země
 // a tlačítkem glóbus přiletí. Okénko jde otevřít až v jeho den (po Vánocích do Tří králů všechna).
-import { h } from './dom.js?v=f18f7234';
-import { tlacitkoCti } from './hlas.js?v=f18f7234';
-import { oslava, zvuk } from './efekty.js?v=f18f7234';
+import { h } from './dom.js?v=8426f073';
+import { tlacitkoCti } from './hlas.js?v=8426f073';
+import { oslava, zvuk } from './efekty.js?v=8426f073';
 
 // [den, id státu, místo, ikona, zvyk]
 export const ADVENT = [
@@ -81,8 +81,8 @@ export function otevriAdvent(api = {}, { datum = new Date() } = {}) {
     const p = h('p', {}, text);
     detail.replaceChildren(
       h('h3', {}, `${ikona} ${den}. prosince – ${misto}`, tlacitkoCti(() => p, 'Přečíst', { uvod: misto })), p,
-      api.ukazStat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { d.close(); api.ukazStat(id); } }, '🌍 Ukázat na glóbu') : null,
-      hotova.length === 24 ? h('p', { class: 'kviz-ok' }, '🎉 Otevřel/a jsi všech 24 okének – krásné Vánoce!') : null);
+      api.ukazStat ? h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => { d.close(); api.ukazStat(id); } }, '🌍 Ukázat na glóbu') : '',
+      hotova.length === 24 ? h('p', { class: 'kviz-ok' }, '🎉 Otevřel/a jsi všech 24 okének – krásné Vánoce!') : '');
     vykresli();
   };
   vykresli();

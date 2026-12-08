@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=f18f7234';
-import { dataUrl } from './styl.js?v=f18f7234';
+import { tlacitkoHlas } from './hlas.js?v=8426f073';
+import { dataUrl } from './styl.js?v=8426f073';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -495,14 +495,22 @@ export class Hledani {
 
   serad(nalezene) {
     const videne = new Set();
+    const mista = new Map(); // název|druh|stát → už ukázané polohy
     if (this.skryte) nalezene = nalezene.filter(({ e }) => !this.skryte(e));
     return nalezene
       .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
       .filter(({ e }) => {
         // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou; stejnojmenné obce v různých okresech zvlášť.
-        const k = e.druh === 'reka' ? `${e.norm}|reka` : `${e.norm}|${e.popis}|${Math.round(e.lng * 20)},${Math.round(e.lat * 20)}`;
-        if (videne.has(k)) return false;
-        videne.add(k);
+        if (e.druh === 'reka') {
+          if (videne.has(e.norm)) return false;
+          videne.add(e.norm);
+          return true;
+        }
+        // Stejný název, druh i stát (okres) do ~5 km = totéž místo – Sněžka je v datech světa i Česka o kousek jinde.
+        const k = `${e.norm}|${e.popis}|${e.stat || ''}`;
+        const uz = mista.get(k) || [];
+        if (uz.some(([x, y]) => Math.abs(x - e.lng) < 0.07 && Math.abs(y - e.lat) < 0.05)) return false;
+        mista.set(k, [...uz, [e.lng, e.lat]]);
         return true;
       });
   }
@@ -542,7 +550,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=f18f7234').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=8426f073').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));

@@ -1,8 +1,8 @@
 // Další tematické vrstvy s kartou (druhá stovka): činné sopky, nejvyšší stavby, mosty a tunely, národní parky,
 // Koruna Země (nejvyšší hory světadílů) a pouště. Formát bodů jako v body-vrstvy.js:
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, údaj navíc]
-import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=f18f7234';
-import { ROZHLEDNY } from './rozhledny-data.js?v=f18f7234';
+import { NEJRUSNEJSI_LETISTE } from './letiste-data.js?v=8426f073';
+import { ROZHLEDNY } from './rozhledny-data.js?v=8426f073';
 const PETRIN = 63.5;
 const kolikPetrinu = (m) => `${String(Math.round((m / PETRIN) * 10) / 10).replace('.', ',')}× Petřínská rozhledna`;
 
@@ -93,6 +93,8 @@ export const SADY2 = {
   },
   koruna: {
     nazev: 'Koruna Země – nejvyšší hory světadílů', ikona: '👑', barva: '#ffd54a', nadtitul: 'Nejvyšší hora světadílu',
+    // Body „pro srovnání“ nejsou nejvyšší horou světadílu – mají vlastní nadtitul (karta i hledání).
+    nadtitulBodu: { 'Mont Blanc': 'Nejvyšší hora Alp', Kosciuszko: 'Nejvyšší hora australské pevniny', 'Sněžka': 'Nejvyšší hora Česka' },
     body: [
       ['Mount Everest', [86.925, 27.988], '🏔️', 'Nejvyšší hora Asie i celého světa. Poprvé na vrcholu stáli Edmund Hillary a Tenzing Norgay v roce 1953.', 'Mount Everest', 'Asie · 8 849 m'],
       ['Aconcagua', [-70.011, -32.653], '🏔️', 'Nejvyšší hora Jižní Ameriky i celé západní polokoule, v Andách v Argentině.', 'Aconcagua', 'Jižní Amerika · 6 961 m'],

@@ -1,6 +1,6 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=f18f7234';
+import { h } from './dom.js?v=8426f073';
 
 const KLIC = 'globus-denik';
 // Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
@@ -184,7 +184,7 @@ export class Denik {
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'rodina' ? ' aktivni' : ''}`, onclick: () => zapis('rodina') }, '👵 Tady bydlí rodina'),
           h('button', { type: 'button', class: `stitek${zapsano?.druh === 'oblibene' ? ' aktivni' : ''}`, onclick: () => zapis('oblibene') }, '❤️ Oblíbené místo'),
           zapsano ? h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(zapsano.id); ukaz(); } }, '× Smazat z deníku') : null),
-        zapsano ? this.blokFotky(zapsano, n, ukaz) : null);
+        zapsano ? this.blokFotky(zapsano, n, ukaz) : '');
     };
     const nastavBod = (b) => {
       bod = b;

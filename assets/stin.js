@@ -1,7 +1,7 @@
 // Změř stín (F064): praktický úkol venku. Dítě změří tyč a její stín, glóbus z toho spočítá, jak vysoko je Slunce,
 // a porovná to s výpočtem pro dnešní čas a místo (domov z deníku, jinak Praha).
-import { h } from './dom.js?v=f18f7234';
-import { ctiSam } from './hlas.js?v=f18f7234';
+import { h } from './dom.js?v=8426f073';
+import { ctiSam } from './hlas.js?v=8426f073';
 
 const RAD = Math.PI / 180;
 // Výška Slunce nad obzorem ve stupních (zjednodušený astronomický výpočet – na desetiny stupně přesně).
@@ -71,7 +71,7 @@ export function otevriMereniStinu({ domov = null } = {}) {
     const ocekavany = skutecna > 2 ? Math.round(v / Math.tan(skutecna * RAD)) : null;
     const text = `Podle tvého stínu je Slunce ${Math.round(nameril)}° nad obzorem. Podle výpočtu je teď (${cas(ted)}) nad místem ${misto.n} ${Math.round(skutecna)}°. ${hodnoceni}`;
     vysledek.replaceChildren(obrazek(nameril), h('p', {}, text),
-      ocekavany ? h('p', { class: 'poznamka' }, `Kdyby bylo měření přesné, měl by stín tvé tyče měřit asi ${ocekavany} cm.`) : null);
+      ocekavany ? h('p', { class: 'poznamka' }, `Kdyby bylo měření přesné, měl by stín tvé tyče měřit asi ${ocekavany} cm.`) : '');
     ctiSam(text);
   };
   d.replaceChildren(

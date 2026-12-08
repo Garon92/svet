@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=f18f7234';
-import { titulek } from './titulky.js?v=f18f7234';
-import { SADY2, textKvete } from './sady2.js?v=f18f7234';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=f18f7234';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=f18f7234';
+import { h, ostrejsiNahled } from './dom.js?v=8426f073';
+import { titulek } from './titulky.js?v=8426f073';
+import { SADY2, textKvete } from './sady2.js?v=8426f073';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=8426f073';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=8426f073';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -347,7 +347,7 @@ class BodyVrstva {
         h('button', { type: 'button', class: 'tlacitko-sekundarni vrstva-kviz', onclick: () => this.api.kviz() }, '🎯 Kvíz z této vrstvy')));
     }
     this.api.onKarta?.(this.sada, i, nazev); // prohlédnuté body (odznak Botanik)
-    this.api.otevriInfo(this.api.hlavicka(this.d.nadtitul, `${emoji} ${nazev}`, nazev), foto, ...obsah);
+    this.api.otevriInfo(this.api.hlavicka(this.d.nadtitulBodu?.[b[0]] || this.d.nadtitul, `${emoji} ${nazev}`, nazev), foto, ...obsah);
     ctiSam(null, { prvek: popis, uvod: nazev, zpozdeni: 500 });
     return bod;
   }

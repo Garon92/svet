@@ -85,7 +85,7 @@ export const SLOVNIK = {
   'Stezka je hotová!': 'Trail complete!', 'Zavřít stezky': 'Close trails', 'Zavřít kartičku': 'Close the card', 'Otevřít v nabídce': 'Open in the menu',
   'Vrstva na glóbu': 'Layer on the globe', 'Oddálit': 'Zoom out', 'Přiblížit': 'Zoom in', 'Pro malé': 'For little ones', 'Oblíbené': 'Favourites',
   'Kolem světa': 'Around the world', 'Dinosauři a dávné časy': 'Dinosaurs and ancient times', 'Zvířata': 'Animals', 'Přečíst': 'Read aloud',
-  'Moje mapy': 'My maps', 'Čistý glóbus': 'Clean globe', 'Výchozí': 'Default', '↺ Výchozí vrstvy': '↺ Default layers', '🧹 Vypnout vše': '🧹 Turn everything off',
+  '⚙️ Nastavení': '⚙️ Settings', '❓ Všechno, co tu jde dělat': '❓ Everything you can do here', '🔠 Velikost písma': '🔠 Text size', 'Velikost písma': 'Text size', 'Rychlá velikost písma': 'Quick text size', 'Běžné písmo': 'Normal text', 'Větší písmo': 'Bigger text', 'Největší písmo': 'Biggest text', 'Schovat': 'Hide', 'Ukázat': 'Show', 'tlampače': 'speakers', 'Schovat tlampače': 'Hide speakers', 'Ukázat tlampače': 'Show speakers', 'Hledat po kvízu 😉': 'Search after the quiz 😉', 'Hledat po hře 😉': 'Search after the game 😉', 'Moje mapy': 'My maps', 'Čistý glóbus': 'Clean globe', 'Výchozí': 'Default', '↺ Výchozí vrstvy': '↺ Default layers', '🧹 Vypnout vše': '🧹 Turn everything off',
   // Vrstvy a nastavení
   'Podklad': 'Base map', 'Satelit': 'Satellite', 'Politická': 'Political', 'Podrobná': 'Detailed', 'Nastavení': 'Settings', 'Přehled změn': "What's new",
 };

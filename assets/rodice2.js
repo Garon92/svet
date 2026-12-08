@@ -1,12 +1,12 @@
 // Další nástroje pro rodiče a učitele (druhá stovka): záloha všech dat do souboru a obnovení, časový zámek,
 // cíle na týden, odměny za odznaky, doporučení podle chyb, test k tisku, kvíz s vlastními otázkami,
 // sdílení pokroku odkazem a nejoblíbenější činnosti.
-import { h, sTvarem } from './dom.js?v=f18f7234';
-import { mluv } from './hlas.js?v=f18f7234';
-import { oslava, zvuk } from './efekty.js?v=f18f7234';
-import { aktivita, dnesKlic } from './rodice-zaklad.js?v=f18f7234';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=f18f7234';
-import { zmensiFotku } from './denik.js?v=f18f7234';
+import { h, sTvarem } from './dom.js?v=8426f073';
+import { mluv } from './hlas.js?v=8426f073';
+import { oslava, zvuk } from './efekty.js?v=8426f073';
+import { aktivita, dnesKlic } from './rodice-zaklad.js?v=8426f073';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=8426f073';
+import { zmensiFotku } from './denik.js?v=8426f073';
 
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
 const zapis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* soukromé okno */ } };
@@ -507,8 +507,8 @@ function sdileniSouborem(vykresli, sadaKvizu) {
         nahled.replaceChildren(
           h('p', {}, h('strong', {}, `📂 ${f.name}: ${pocetOtazek(nove.length)}`)),
           h('ol', { class: 'vlastni-nahled-seznam' }, ...nove.slice(0, 5).map((o) => h('li', {}, `${o.q} – `, h('strong', {}, o.a)))),
-          nove.length > 5 ? h('p', { class: 'poznamka' }, `… a ještě ${pocetOtazek(nove.length - 5)}.`) : null,
-          navic > 0 ? h('p', { class: 'poznamka' }, `Glóbus podrží nejvýš 30 otázek – ${pocetOtazek(navic)} z těch nejstarších vypadne.`) : null,
+          nove.length > 5 ? h('p', { class: 'poznamka' }, `… a ještě ${pocetOtazek(nove.length - 5)}.`) : '',
+          navic > 0 ? h('p', { class: 'poznamka' }, `Glóbus podrží nejvýš 30 otázek – ${pocetOtazek(navic)} z těch nejstarších vypadne.`) : '',
           h('div', { class: 'rodice-radek' },
             h('button', { type: 'button', class: 'tlacitko-start vlastni-soubor-nacist', onclick: () => {
               ulozOtazky([...vlastniOtazky(), ...nove]);
@@ -621,7 +621,7 @@ export function sekceVlastniOtazky({ hraj, sadaKvizu }) {
       h('button', { type: 'button', class: 'tlacitko-sekundarni vlastni-tisk', onclick: async () => {
         const otazky = vlastniOtazky();
         if (!otazky.length) { tiskHlaska.textContent = 'Zatím tu nejsou žádné otázky k tisku.'; return; }
-        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=f18f7234')]);
+        const [html, m] = await Promise.all([htmlTestuVlastnich(otazky), import('./tisk-kraje.js?v=8426f073')]);
         window.globus && (window.globus.posledniTestVlastni = m.tiskniHtml(html));
       } }, '🖨️ Vytisknout test')),
     tiskHlaska);
