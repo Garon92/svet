@@ -20,6 +20,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import mapping, shape
 from shapely.ops import unary_union
+from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parent.parent
 ZDROJ = ROOT / 'tools' / 'zdroje' / 'cliopatria' / 'cliopatria.geojson'
@@ -55,6 +56,30 @@ VYPLNIT = {1925: [('Republic of China', 1915, 'Čína (vláda v Pekingu)', None)
 # Palestinu, Zajordánsko a Irák jako součást „Britské Afriky“ – leží ale v Asii.
 ROZDELIT = {1925: [('British Africa', (34.0, 28.5, 49.0, 38.0), 'British Mandates in the Middle East',
                     'Britské mandáty na Blízkém východě', 'Mandátní území', 1920, 1948)]}
+
+# Dnešní území, které zdroj u státu vynechává: Grónsko bylo dánskou kolonií (od roku 1721, celý ostrov Dánsku
+# přiznaly USA roku 1916) – Cliopatria ho do roku 1925 nekreslí vůbec.
+PRIPOJIT_DNES = {r: [(['GRL'], 'Dánsko')] for r in (1900, 1914, 1925)}
+_EVROPA = []
+
+
+def evropa():
+    """Strom států z Natural Earth a u každého, zda leží v Evropě (Rusko celé)."""
+    if not _EVROPA:
+        ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
+        _EVROPA.extend([STRtree([shapely.make_valid(shape(f['geometry'])) for f in ne]), [f['properties']['CONTINENT'] == 'Europe' for f in ne]])
+    return _EVROPA
+
+
+def v_evrope(bod):
+    """Leží bod v Evropě (podle nejbližšího státu, Rusko jen po Ural)?"""
+    strom, evropske = evropa()
+    return bod.x < 60 and evropske[int(strom.nearest(bod))]
+
+
+def zasahuje_do_evropy(g):
+    strom, evropske = evropa()
+    return any(evropske[int(i)] for i in strom.query(g, predicate='intersects'))
 
 
 def plocha_km2(g):
@@ -192,6 +217,12 @@ def main():
                 if jiny['geom'].intersection(g).area > 0.001:
                     jiny['geom'] = zjednodus(jiny['geom'].difference(g)) or jiny['geom']
             staty.append({'geom': g, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': 2024, 'km2': km2})
+        for a3s, cs in PRIPOJIT_DNES.get(rok, []):
+            ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
+            g = zjednodus(unary_union([shape(f['geometry']) for f in ne if f['properties']['ADM0_A3'] in a3s]).difference(unary_union([s['geom'] for s in staty])))
+            s = next(s for s in staty if s['cs'] == cs)
+            if g is not None:
+                s['geom'], s['km2'] = unary_union([s['geom'], g]), s['km2'] + round(plocha_km2(g))
         for jmeno, zrok, cs, orez in VYPLNIT.get(rok, []):
             f = next(f for f in radky if f['properties']['Name'] == jmeno and f['properties']['FromYear'] <= zrok <= f['properties']['ToYear'])
             cely = shapely.make_valid(shape(f['geometry']))
@@ -215,14 +246,20 @@ def main():
             features.append({'type': 'Feature', 'properties': {
                 'id': i, 'n': s['cs'], 'en': s['en'], 'w': s['wiki'], 'od': s['od'], 'do': s['do'], 'km2': s['km2'], 'c': barvy[i],
             }, 'geometry': mapping(s['geom'])})
-        # Popisky: bod uvnitř největší části, větší státy dostanou přednost.
+        # Popisky: bod uvnitř největší části, větší státy dostanou přednost. Leží-li největší část mimo Evropu
+        # a do Evropy vůbec nezasahuje (Dánsko s Grónskem, Portugalsko s Angolou, Francie roku 1960), má svůj popisek
+        # i větší část v Evropě.
         for i, s in enumerate(staty):
             if not s['cs']:
                 continue
-            nejvetsi = max(getattr(s['geom'], 'geoms', [s['geom']]), key=lambda x: x.area)
-            bod = nejvetsi.representative_point()
-            features.append({'type': 'Feature', 'properties': {'id': i, 'n': s['cs'], 'km2': s['km2'], 'popisek': 1},
-                             'geometry': {'type': 'Point', 'coordinates': [round(bod.x, 3), round(bod.y, 3)]}})
+            casti = sorted(getattr(s['geom'], 'geoms', [s['geom']]), key=lambda x: -x.area)
+            body = [casti[0].representative_point()]
+            dalsi = [c.representative_point() for c in casti[1:] if plocha_km2(c) >= 20000]
+            if dalsi and not zasahuje_do_evropy(casti[0]):
+                body += [b for b in dalsi if v_evrope(b)][:1]
+            for bod in body:
+                features.append({'type': 'Feature', 'properties': {'id': i, 'n': s['cs'], 'km2': s['km2'], 'popisek': 1},
+                                 'geometry': {'type': 'Point', 'coordinates': [round(bod.x, 3), round(bod.y, 3)]}})
         # Velké říše složené z více částí jen jako čárkovaný obrys (jinak by se překrývaly se svými členy).
         for s in risse:
             if s['km2'] < 300_000:

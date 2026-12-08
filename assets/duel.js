@@ -1,10 +1,10 @@
 // Souboj dvou hráčů na jedné obrazovce: obrazovka je rozdělená napůl, horní polovina je otočená pro hráče
 // naproti. Oba vidí stejnou otázku (vlajka, hlavní město, světadíl, kdo je větší) a kdo první klepne správně,
 // získá bod. Kdo klepne špatně, musí v tomhle kole počkat – odpovídat může už jen druhý.
-import { h } from './dom.js?v=42603703';
-import { mluv } from './hlas.js?v=42603703';
-import { oslava, zvuk } from './efekty.js?v=42603703';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=42603703';
+import { h } from './dom.js?v=85f2a9bf';
+import { mluv } from './hlas.js?v=85f2a9bf';
+import { oslava, zvuk } from './efekty.js?v=85f2a9bf';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=85f2a9bf';
 
 const OTAZEK = 10;
 const KONTINENT = { evropa: 'Evropa', asie: 'Asie', afrika: 'Afrika', severni_amerika: 'Severní Amerika', jizni_amerika: 'Jižní Amerika', oceanie: 'Austrálie a Oceánie' };
