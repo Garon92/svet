@@ -1,7 +1,7 @@
 // Listy k tisku (dávka 540): pracovní listy, plakáty a kartičky ze zvířat, rostlin a vrstev mapy – každý na A4.
 // Úkoly mají klíč pro rodiče a učitele (na druhé stránce, nebo vzhůru nohama dole). Všechno se skládá jen z dat glóbu,
 // nic se nikam neposílá.
-import { svgKraju } from './tisk-kraje.js?v=8dbf15f4';
+import { svgKraju } from './tisk-kraje.js?v=1fe0d2b2';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function zamichej(pole) {

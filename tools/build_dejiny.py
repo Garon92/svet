@@ -8,6 +8,7 @@ Výstup: data/dejiny/<rok>.json – vybarvené státy (bez překryvů) + obrysy 
 Spuštění: python3 tools/build_dejiny.py
 """
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -37,6 +38,21 @@ PRIPOJIT = {1900: {'Qatar Dynasty': 'Trucial States'}, 1453: {'House of Oldenbur
 # Mezery v Cliopatrii: Mexiko v letech 1913–1919 (revoluce) v datech vůbec není, hranice se přitom nezměnily –
 # v roce 1914 použijeme jeho tvar z roku 1912.
 DOPLNIT = {1914: [('Mexico', 1912)]}
+# Malé státy bez českého názvu ve Wikidatech (sultanáty, hrabství…): aspoň obecný český tvar, ať mají v mapě popisek.
+OBECNE_NAZVY = [
+    (r'^Sultanate of (.+)$', r'Sultanát \1'), (r'^(.+) Sultanate$', r'Sultanát \1'), (r'^(.+) Sunanate$', r'Sunanát \1'),
+    (r'^Kingdom of (.+)$', r'Království \1'), (r'^(.+) Kingdom$', r'Království \1'), (r'^County of (.+)$', r'Hrabství \1'),
+    (r'^Duchy of (.+)$', r'Vévodství \1'), (r'^Principality of (.+)$', r'Knížectví \1'), (r'^Emirate of (.+)$', r'Emirát \1'),
+    (r'^Beylik of (.+)$', r'Bejlik \1'), (r'^Giudicato of (.+)$', r'Judikát \1'), (r'^Rajahnate of (.+)$', r'Rádžovství \1'),
+    (r'^(.+) Empire$', r'Říše \1'),
+]
+
+
+def obecny_nazev(en):
+    for vzor, cil in OBECNE_NAZVY:
+        if re.match(vzor, en):
+            return re.sub(vzor, cil, en)
+    return en if not re.search(r'\b(of|the|and|Dynasty|Culture|Confederation|Colony|City)\b', en) else None
 BARVY = 7
 
 
@@ -130,7 +146,7 @@ def main():
                 continue
             info = wd.get(p.get('Wikidata') or '', {})
             zaznam = {
-                'geom': g, 'en': en, 'cs': opravy_roku.get(str(rok), {}).get(en) or opravy.get(en) or info.get('cs') or nazvy.get(en), 'wiki': info.get('wiki'),
+                'geom': g, 'en': en, 'cs': opravy_roku.get(str(rok), {}).get(en) or opravy.get(en) or info.get('cs') or nazvy.get(en) or obecny_nazev(en), 'wiki': info.get('wiki'),
                 'od': trvani[p['Name']][0], 'do': trvani[p['Name']][1], 'km2': round(p.get('Area') or 0),
             }
             (risse if p['Name'].startswith('(') else staty).append(zaznam)
