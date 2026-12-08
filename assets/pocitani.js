@@ -1,7 +1,7 @@
 // Počítání do deseti a „děkuji“ v jazyce státu – s výslovností psanou česky. Když má zařízení hlas toho jazyka,
 // jde si to i poslechnout. Ukáže se v kartě státu (podle prvního úředního jazyka).
-import { h } from './dom.js?v=87a9a1e7';
-import { mluvJazykem, umiJazyk } from './hlas.js?v=87a9a1e7';
+import { h } from './dom.js?v=d7fbebec';
+import { mluvJazykem, umiJazyk } from './hlas.js?v=d7fbebec';
 
 // jazyk: [kód hlasu, [1–10], děkuji, [výslovnost 1–10] | null, výslovnost děkuji | null]
 export const POCITANI = {
@@ -24,7 +24,7 @@ export const POCITANI = {
   'maďarština': ['hu-HU', ['egy', 'kettő', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc', 'tíz'], 'köszönöm',
     ['eď', 'kettő', 'három', 'néď', 'öt', 'hot', 'hét', 'ňolc', 'kilenc', 'tíz'], 'kösönöm'],
   'ruština': ['ru-RU', ['один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять'], 'спасибо',
-    ['adin', 'dva', 'tri', 'čtyrje', 'pjať', 'šesť', 'sem', 'vosem', 'děvjať', 'děsjať'], 'spasiba'],
+    ['adin', 'dva', 'tri', 'čityre', 'pjať', 'šesť', 'sem', 'vosem', 'děvjať', 'děsjať'], 'spasiba'],
   'ukrajinština': ['uk-UA', ['один', 'два', 'три', 'чотири', 'пʼять', 'шість', 'сім', 'вісім', 'девʼять', 'десять'], 'дякую',
     ['odyn', 'dva', 'try', 'čotyry', 'pjať', 'šisť', 'sim', 'visim', 'devjať', 'desjať'], 'ďakuju'],
   'řečtina': ['el-GR', ['ένα', 'δύο', 'τρία', 'τέσσερα', 'πέντε', 'έξι', 'επτά', 'οκτώ', 'εννέα', 'δέκα'], 'ευχαριστώ',
@@ -53,7 +53,7 @@ export const POCITANI = {
   'norština': ['nb-NO', ['en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti'], 'takk',
     ['én', 'tú', 'tré', 'fíre', 'fem', 'seks', 'šú', 'otte', 'ní', 'tí'], 'tak'],
   'dánština': ['da-DK', ['en', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'otte', 'ni', 'ti'], 'tak',
-    ['én', 'tó', 'tré', 'fír', 'fem', 'seks', 'sju', 'óde', 'ní', 'tí'], 'tak'],
+    ['én', 'tó', 'tré', 'fír', 'fem', 'seks', 'sýu', 'óde', 'ní', 'tí'], 'tak'],
   'finština': ['fi-FI', ['yksi', 'kaksi', 'kolme', 'neljä', 'viisi', 'kuusi', 'seitsemän', 'kahdeksan', 'yhdeksän', 'kymmenen'], 'kiitos',
     ['yksi', 'kaksi', 'kolme', 'neljä', 'vísi', 'kúsi', 'sejtsemän', 'kahdeksan', 'yhdeksän', 'kymmenen'], 'kítos'],
   'islandština': ['is-IS', ['einn', 'tveir', 'þrír', 'fjórir', 'fimm', 'sex', 'sjö', 'átta', 'níu', 'tíu'], 'takk',
@@ -71,8 +71,11 @@ export const POCITANI = {
     ['nung', 'sǒng', 'sám', 'sí', 'há', 'hok', 'džet', 'pet', 'kau', 'sip'], 'khop khun'],
   'indonéština': ['id-ID', ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'], 'terima kasih',
     ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tudžuh', 'delapan', 'sembilan', 'sepuluh'], 'terima kasih'],
+  // Malajština (Malajsie, Brunej) počítá skoro stejně jako indonéština, jen osm je „lapan“.
+  'malajština': ['ms-MY', ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan', 'sepuluh'], 'terima kasih',
+    ['satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tudžuh', 'lapan', 'sembilan', 'sepuluh'], 'terima kasih'],
 };
-const ALIASY = { Putonghua: 'čínština', 'britská angličtina': 'angličtina', 'americká angličtina': 'angličtina', malajština: 'indonéština' };
+const ALIASY = { Putonghua: 'čínština', 'britská angličtina': 'angličtina', 'americká angličtina': 'angličtina' };
 
 export function jazykPocitani(stat) {
   for (const j of stat?.jazyky || []) {

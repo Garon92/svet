@@ -16,7 +16,7 @@ export function typPodnebi(k = '') {
   if (k === 'BWk') return ['studená poušť', 'skoro vůbec neprší, v zimě mrzne'];
   if (k === 'BSh') return ['horká step', 'málo prší, horko'];
   if (k === 'BSk') return ['studená step', 'málo prší, v zimě mrzne'];
-  if (k.startsWith('Cs')) return ['středomořské', 'léta suchá a horká, zimy mírné a deštivé'];
+  if (k.startsWith('Cs')) return ['středomořské', 'léta suchá a teplá až horká, zimy mírné a deštivé'];
   if (k.startsWith('Cw')) return [k === 'Cwa' ? 'subtropické s deštivým létem' : 'horské s deštivým létem', 'nejvíc prší v létě, zimy jsou suché'];
   if (k === 'Cfa') return ['vlhké subtropické', 'horká léta, mírné zimy, prší celý rok'];
   if (k.startsWith('Cf')) return ['mírné', 'teplá léta, chladnější zimy, prší celý rok'];

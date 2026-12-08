@@ -67,6 +67,8 @@ export function textPlochy(km2) {
 export function srovnaniPlochy(km2) {
   const kolikrat = (x) => cislo.format(x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
   if (km2 < 5) {
+    // Menší plocha než tři čtvrtě hřiště: kolik procent hřiště (dřív tu bylo „asi 1 hřiště“ i pro 100 m²).
+    if (km2 / 0.00714 < 0.75) return `Je to asi ${Math.max(1, Math.round((km2 / 0.00714) * 100))} % rozlohy fotbalového hřiště.`;
     const n = Math.max(1, Math.round(km2 / 0.00714));
     return `Vešlo by se sem asi ${cislo.format(n)} ${n === 1 ? 'fotbalové hřiště' : n < 5 ? 'fotbalová hřiště' : 'fotbalových hřišť'}.`;
   }

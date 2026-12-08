@@ -2,9 +2,9 @@
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json;
 // kambrium, devon a karbon (500–300 mil. let) model Merdith et al. 2021 (EarthByte, CC BY 4.0).
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=87a9a1e7';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=87a9a1e7';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=87a9a1e7';
+import { posunNaMape } from './vyrez-mapy.js?v=d7fbebec';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=d7fbebec';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=d7fbebec';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: [27.38, 10.09], 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -12,7 +12,7 @@ export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: 
 export const ERY_PRAVEK = [
   {
     ma: 500, nazev: 'Kambrium', obdobi: 'kambrium', model: 'Merdith',
-    text: 'Před 500 miliony lety byl život jen v moři – trilobiti, ramenonožci, houby a první rybky bez čelistí. Na souši nerostlo vůbec nic. Zkamenělé trilobity z té doby najdeš i v Česku, třeba u Skryjí.',
+    text: 'Před 500 miliony lety žil skoro všechen život v moři – trilobiti, ramenonožci, houby a první rybky bez čelistí. Na souši ještě nerostly žádné rostliny. Zkamenělé trilobity z té doby najdeš i v Česku, třeba u Skryjí.',
     klima: 'Teplo a hladina moří vysoko – velké kusy pevnin zalévalo mělké moře.',
   },
   {

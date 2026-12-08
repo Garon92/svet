@@ -125,6 +125,7 @@
     "MDV": {"jazyky": ["maledivština"]},
     "BTN": {"jazyky": ["dzongkha"]},
     "CHN": {"jazyky": ["čínština"]},
+    "LKA": {"jazyky": ["sinhálština", "tamilština"]},
     "FRA": {"meny": ["euro"]},
     "MHL": {"meny": ["americký dolar"]},
     "SLV": {"meny": ["americký dolar"]},

@@ -27,7 +27,7 @@ const JAZYK_RODINA = {
   'indonéština': 'austronesske', 'malajština': 'austronesske', 'filipínština': 'austronesske', 'malgaština': 'austronesske', 'samojština': 'austronesske', 'tonžština': 'austronesske',
   'maorština': 'austronesske', 'tetumština': 'austronesske',
   // Jazyky z „jiných rodin“ uvedené jako hlavní – jinak by se stát obarvil podle druhého jazyka v seznamu.
-  'řečtina': 'ostatni', 'svahilština': 'ostatni', 'kirundi': 'ostatni', 'rwandština': 'ostatni',
+  'řečtina': 'ostatni', 'albánština': 'ostatni', 'tamilština': 'ostatni', 'svahilština': 'ostatni', 'kirundi': 'ostatni', 'rwandština': 'ostatni',
 };
 
 export function rodinaStatu(s) {

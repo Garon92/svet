@@ -2,13 +2,13 @@
 // po ní jede značka a kamera ji sleduje; u důležitých míst se ukáže popisek (v režimu „Čti mi nahlas“ se přečte).
 // Trasy jsou zjednodušené (body podle měst a míst, kudy řeka teče nebo kudy zvířata táhnou).
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h } from './dom.js?v=87a9a1e7';
-import { ctiSam } from './hlas.js?v=87a9a1e7';
+import { h } from './dom.js?v=d7fbebec';
+import { ctiSam } from './hlas.js?v=d7fbebec';
 
 export const KAPKY = [
   {
     id: 'vltava', nazev: 'Z Vltavy do Severního moře', ikona: '💧', zoom: 6.4, barva: '#4fb3ff', body: [
-      [13.82, 48.97, 'Pramen Vltavy na Šumavě – kapka začíná cestu.'], [13.96, 48.82], [14.03, 48.73, 'Lipno – největší přehrada v Česku.'],
+      [13.82, 48.97, 'Pramen Vltavy na Šumavě – kapka začíná cestu.'], [13.96, 48.82], [14.03, 48.73, 'Lipno – rozlohou největší přehrada v Česku.'],
       [14.315, 48.81, 'Český Krumlov – Vltava se vine kolem zámku.'], [14.474, 48.975, 'České Budějovice.'], [14.36, 49.17],
       [14.22, 49.38, 'Orlík – přehrada pod zámkem.'], [14.37, 49.75], [14.42, 50.08, 'Praha – Vltava teče pod Karlovým mostem.'], [14.37, 50.25],
       [14.47, 50.355, 'Mělník – Vltava se vlévá do Labe. Dál kapka pluje Labem.'], [14.32, 50.51], [14.03, 50.66, 'Ústí nad Labem.'],
@@ -24,17 +24,17 @@ export const KAPKY = [
       [17.11, 48.14, 'Bratislava – Dunaj teče kolem hradu.'], [17.9, 47.75], [18.9, 47.8, 'Ostřihom – Dunajský ohyb.'],
       [19.05, 47.5, 'Budapešť – Dunaj dělí Budín a Pešť.'], [18.9, 46.5], [19.0, 45.6], [20.45, 44.82, 'Bělehrad – Dunaj se spojuje se Sávou.'],
       [21.5, 44.75], [22.5, 44.65, 'Železná vrata – Dunaj se prodírá horami.'], [23.0, 43.95], [24.5, 43.7],
-      [25.95, 43.85, 'Ruse – Dunaj je hranicí Bulharska a Rumunska.'], [27.6, 44.1], [28.1, 45.2], [28.9, 45.3, 'Galați.'],
+      [25.95, 43.85, 'Ruse – Dunaj je hranicí Bulharska a Rumunska.'], [27.6, 44.1], [27.95, 44.6], [27.97, 45.27], [28.05, 45.43, 'Galați – velký přístav na Dunaji v Rumunsku.'], [28.8, 45.18],
       [29.6, 45.2, 'Delta Dunaje – ráj pelikánů a dalších ptáků.'], [29.75, 45.15, 'Černé moře – po 2 850 km je kapka v moři! Protekla deseti státy.'],
     ],
   },
   {
     id: 'nil', nazev: 'Nilem do Středozemního moře', ikona: '💧', zoom: 4.6, barva: '#4fb3ff', body: [
-      [33.2, 0.42, 'Viktoriino jezero – největší jezero Afriky, odtud teče Bílý Nil.'], [32.6, 2.3], [31.6, 4.85, 'Džuba v Jižním Súdánu.'],
+      [33.2, 0.42, 'Viktoriino jezero – rozlohou největší jezero Afriky, odtud teče Bílý Nil.'], [32.6, 2.3], [31.6, 4.85, 'Džuba v Jižním Súdánu.'],
       [31.0, 7.5, 'Súdd – obří bažiny plné papyru.'], [32.5, 9.5], [32.53, 15.6, 'Chartúm – Bílý Nil se tu spojuje s Modrým Nilem.'],
       [33.6, 17.6], [31.5, 18.5], [32.6, 20.5], [32.9, 24.09, 'Asuán – obří přehrada a Násirovo jezero.'],
       [32.64, 25.69, 'Luxor – chrámy a hrobky faraonů.'], [31.3, 27.5], [31.24, 30.04, 'Káhira – kousek odsud stojí pyramidy v Gíze.'],
-      [30.9, 30.8], [30.6, 31.45, 'Delta Nilu – úrodná zem, kde žije většina Egypťanů.'], [30.5, 31.6, 'Středozemní moře – po více než 6 600 km! Nil je jedna z nejdelších řek světa.'],
+      [30.9, 30.8], [30.6, 31.45, 'Delta Nilu – úrodná zem, kde žije většina Egypťanů.'], [30.5, 31.6, 'Středozemní moře – od Viktoriina jezera urazila kapka asi 5 600 km! Celý Nil je jedna z nejdelších řek světa.'],
     ],
   },
 ];
@@ -56,7 +56,7 @@ export const MIGRACE = [
   {
     id: 'keporkak', nazev: 'Keporkak', ikona: '🐋', zoom: 3, barva: '#8fd0ff',
     text: 'Velryby keporkaci se v létě krmí krilem u Antarktidy a na zimu plavou 8 000 km k teplým břehům Ameriky, kde se rodí mláďata.',
-    body: [[-62, -64, 'Antarktida – keporkaci se tu krmí drobným krilem.'], [-68, -55], [-75, -40], [-78, -25], [-80, -10], [-79, 4, 'Kolumbie a Panama – teplé moře, tady se rodí mláďata.']],
+    body: [[-62, -64, 'Antarktida – keporkaci se tu krmí drobným krilem.'], [-68, -58], [-78, -54], [-77, -40], [-78, -25], [-80, -10], [-79, 4, 'Kolumbie a Panama – teplé moře, tady se rodí mláďata.']],
   },
   {
     id: 'monarcha', nazev: 'Motýl monarcha', ikona: '🦋', zoom: 3.4, barva: '#ffb347',

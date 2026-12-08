@@ -1,9 +1,9 @@
 // Mini-hra „Přistaň s raketou“: raketa padá k povrchu Měsíce, Pluta, Marsu, Titanu, Venuše nebo Země a hráč motorem
 // brzdí a stranou míří na přistávací plochu. Každé těleso má skutečnou gravitaci (Pluto 0,6 m/s², Měsíc 1,6, Titan 1,4,
 // Mars 3,7, Venuše 8,9, Země 9,8), na Marsu a Titanu fouká vítr a na Titanu, Venuši a Zemi brzdí vzduch. Ovládání: velká tlačítka (◀ 🔥 ▶), na klávesnici šipky a mezerník.
-import { h } from './dom.js?v=87a9a1e7';
-import { mluv } from './hlas.js?v=87a9a1e7';
-import { oslava, zvuk } from './efekty.js?v=87a9a1e7';
+import { h } from './dom.js?v=d7fbebec';
+import { mluv } from './hlas.js?v=d7fbebec';
+import { oslava, zvuk } from './efekty.js?v=d7fbebec';
 
 export const TELESA_RAKETY = {
   pluto: {
@@ -12,7 +12,7 @@ export const TELESA_RAKETY = {
   },
   mesic: {
     nazev: 'Měsíc', ikona: '🌕', obtiznost: 'Lehké', g: 1.62, vitr: 0, vzduch: 0, palivo: 100, obloha: ['#000008', '#050510'], povrch: '#9a9a9a', tmavy: '#6f6f6f',
-    fakt: 'Na Měsíci je gravitace šestkrát slabší než na Zemi – raketa padá pomalu, a proto se tu přistává nejsnáz. Vzduch tu není, takže nic nebrzdí.',
+    fakt: 'Na Měsíci je gravitace šestkrát slabší než na Zemi – raketa padá pomalu. Vzduch tu není, takže nic nebrzdí.',
   },
   titan: {
     nazev: 'Titan', ikona: '🟠', g: 1.35, vitr: 0.6, vzduch: 0.05, palivo: 100, obloha: ['#a8682a', '#e0a95a'], povrch: '#7a5a32', tmavy: '#5a4224', obtiznost: 'Lehké',
@@ -20,15 +20,15 @@ export const TELESA_RAKETY = {
   },
   mars: {
     nazev: 'Mars', ikona: '🔴', obtiznost: 'Střední', g: 3.71, vitr: 1.2, vzduch: 0.004, palivo: 110, obloha: ['#c9a27e', '#e8c49a'], povrch: '#b5502f', tmavy: '#8a3a22',
-    fakt: 'Na Marsu je gravitace asi třetinová než u nás a vzduch je tak řídký, že padák skoro nebrzdí. Vozítka Curiosity a Perseverance tu přistála na „nebeském jeřábu“.',
+    fakt: 'Na Marsu je gravitace jen asi třetinová oproti Zemi a vzduch je tak řídký, že samotný padák nestačí – musí pomoct motory. Vozítka Curiosity a Perseverance tu přistála na „nebeském jeřábu“.',
   },
   venuse: {
     nazev: 'Venuše', ikona: '🟡', g: 8.87, vitr: 0.4, vzduch: 0.07, palivo: 130, obloha: ['#c9862f', '#f0c46a'], povrch: '#a8723a', tmavy: '#7a5028', obtiznost: 'Těžké',
-    fakt: 'Na Venuši je vzduch devadesátkrát hustší než u nás a teplota přes 450 °C. Sovětské sondy Veněra tu přistály, ale vydržely jen hodinu či dvě.',
+    fakt: 'Na Venuši je vzduch asi padesátkrát hustší než u nás, tlačí devadesátkrát silněji a teplota je přes 450 °C. Sovětské sondy Veněra tu přistály, ale vydržely jen hodinu či dvě.',
   },
   zeme: {
     nazev: 'Země', ikona: '🌍', obtiznost: 'Těžké', g: 9.81, vitr: 2, vzduch: 0.02, palivo: 140, obloha: ['#4fa3e8', '#a8d5f2'], povrch: '#4f8f3a', tmavy: '#3a6f2a',
-    fakt: 'Země má nejsilnější gravitaci ze všech tří – raketa tu padá rychle. Pomáhá ale hustý vzduch, který pád brzdí. Rakety SpaceX takhle přistávají zpátky na plošinu!',
+    fakt: 'Země má nejsilnější gravitaci ze všech těles v této hře – raketa tu padá rychle. Pomáhá ale hustý vzduch, který pád brzdí. Rakety SpaceX takhle přistávají zpátky na plošinu!',
   },
 };
 const VYSKA = 600; // m nad povrchem na začátku

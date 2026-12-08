@@ -60,7 +60,7 @@ export const POZDRAVY = {
   indonéština: ['Selamat siang', null, 'id-ID', 'indonésky'],
   malajština: ['Selamat tengah hari', null, 'ms-MY', 'malajsky'],
   vietnamština: ['Xin chào', 'sin čao', 'vi-VN', 'vietnamsky'],
-  thajština: ['สวัสดี', 'sawasdí', 'th-TH', 'thajsky'],
+  thajština: ['สวัสดี', 'sawatdí', 'th-TH', 'thajsky'],
   khmerština: ['សួស្តី', 'suostej', 'km-KH', 'khmersky'],
   laoština: ['ສະບາຍດີ', 'sabajdí', 'lo-LA', 'laosky'],
   tamilština: ['வணக்கம்', 'vanakkam', 'ta-IN', 'tamilsky'],

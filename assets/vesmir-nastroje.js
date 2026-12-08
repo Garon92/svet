@@ -1,7 +1,7 @@
 // Nástroje ve vesmíru: jak velká jsou tělesa vedle sebe, jak dlouho bychom kam letěli, lidé ve vesmíru (časová osa),
 // vesmírný kvíz a výprava „Cesta světlem“ od Země až ke vzdáleným galaxiím. Načte se až při prvním použití.
-import { h } from './dom.js?v=87a9a1e7';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=87a9a1e7';
+import { h } from './dom.js?v=d7fbebec';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=d7fbebec';
 
 const cislo = new Intl.NumberFormat('cs-CZ');
 
@@ -90,8 +90,8 @@ function velikosti() {
 }
 
 // ------------------------------------------------------------------ jak dlouho bychom letěli?
-const CILE = [['🌙 K Měsíci', 384_400], ['🔴 K Marsu (když je nejblíž)', 55_000_000], ['☀️ Ke Slunci', 149_600_000], ['🔵 K Neptunu', 4_500_000_000], ['⭐ K nejbližší hvězdě Proximě', 40_100_000_000_000]];
-const STROJE = [['🚶', 'pěšky', 5], ['🚗', 'autem', 100], ['✈️', 'letadlem', 900], ['🚀', 'nejrychlejší raketou', 58_000], ['💡', 'světlem', 1_079_252_849]];
+const CILE = [['🌙 K Měsíci', 384_400], ['🔴 K Marsu (když je nejblíž)', 55_000_000], ['☀️ Ke Slunci', 149_600_000], ['🔵 K Neptunu', 4_500_000_000], ['⭐ K Proximě, nejbližší hvězdě po Slunci', 40_100_000_000_000]];
+const STROJE = [['🚶', 'pěšky', 5], ['🚗', 'autem', 100], ['✈️', 'letadlem', 900], ['🚀', 'rychlou sondou', 58_000], ['💡', 'světlem', 1_079_252_849]];
 
 export function doba(hodin) {
   const tvar = (n, j, d, m) => (!Number.isInteger(n) ? d : n === 1 ? j : n >= 2 && n <= 4 ? d : m);
@@ -119,7 +119,7 @@ function cesta() {
   obsah.replaceChildren(h('div', { class: 'cesta-tabulka-obal' }, h('table', { class: 'cesta-tabulka' },
     h('thead', {}, h('tr', {}, h('th', {}, ''), ...STROJE.map(([ikona, nazev]) => h('th', { scope: 'col' }, h('span', { 'aria-hidden': 'true' }, ikona), h('small', {}, nazev))))),
     h('tbody', {}, ...CILE.map(([cil, km]) => h('tr', {}, h('th', { scope: 'row' }, cil), ...STROJE.map(([, , rychlost]) => h('td', {}, doba(km / rychlost)))))))),
-  h('p', { class: 'poznamka' }, 'Pěšky 5 km/h, auto 100 km/h, letadlo 900 km/h, nejrychlejší raketa asi 58 000 km/h (sonda New Horizons), světlo skoro 1,1 miliardy km/h.'));
+  h('p', { class: 'poznamka' }, 'Pěšky 5 km/h, auto 100 km/h, letadlo 900 km/h, rychlá sonda asi 58 000 km/h (tak rychle odletěla od Země sonda New Horizons), světlo skoro 1,1 miliardy km/h.'));
 }
 
 // ------------------------------------------------------------------ lidé ve vesmíru
@@ -137,7 +137,7 @@ const OSA = [
   [2012, '🤖', 'Vozítko Curiosity přistálo na Marsu.'],
   [2015, '🪐', 'Sonda New Horizons vyfotila zblízka Pluto.'],
   [2019, '🌑', 'Čínská sonda Čchang-e 4 jako první přistála na odvrácené straně Měsíce.'],
-  [2021, '🚁', 'Vrtulníček Ingenuity – první let na jiné planetě (na Marsu, s vozítkem Perseverance).'],
+  [2021, '🚁', 'Vrtulníček Ingenuity – první řízený let s motorem na jiné planetě (na Marsu, s vozítkem Perseverance).'],
   [2022, '✨', 'Vesmírný dalekohled Jamese Webba poslal první snímky – vidí nejvzdálenější galaxie.'],
   [2022, '🇨🇿', 'Aleš Svoboda vybrán mezi astronauty Evropské kosmické agentury.'],
   [2026, '🌕', 'Artemis II: čtyři astronauti obletěli Měsíc – po 53 letech zase lidé u Měsíce a dál od Země než kdokoli předtím.'],
@@ -162,13 +162,13 @@ const OTAZKY = [
   ['Kdo byl první člověk ve vesmíru?', ['Jurij Gagarin', 'Neil Armstrong', 'Vladimír Remek', 'Buzz Aldrin'], 'Jurij Gagarin v roce 1961.'],
   ['Kdo jako první chodil po Měsíci?', ['Neil Armstrong', 'Jurij Gagarin', 'Vladimír Remek', 'Valentina Těreškovová'], 'Neil Armstrong v roce 1969 (s ním Buzz Aldrin).'],
   ['Která planeta je nejteplejší?', ['Venuše', 'Merkur', 'Mars', 'Jupiter'], 'Venuše – hustý vzduch drží teplo jako skleník, i když je dál od Slunce než Merkur.'],
-  ['Jak se jmenuje nejbližší velká galaxie?', ['Andromeda', 'Mléčná dráha', 'Orion', 'Plejády'], 'Andromeda – světlo z ní letí 2,5 milionu let.'],
+  ['Jak se jmenuje nejbližší velká galaxie kromě naší Mléčné dráhy?', ['Andromeda', 'Mléčná dráha', 'Orion', 'Plejády'], 'Andromeda – světlo z ní letí 2,5 milionu let.'],
   ['Co je Slunce?', ['hvězda', 'planeta', 'měsíc', 'kometa'], 'Slunce je hvězda – úplně obyčejná, jen je nám nejblíž.'],
   ['Kolik planet má Sluneční soustava?', ['8', '9', '7', '12'], 'Osm – Pluto je od roku 2006 trpasličí planeta.'],
   ['Která planeta je rudá?', ['Mars', 'Jupiter', 'Neptun', 'Venuše'], 'Mars – rezavou barvu mu dává prach s oxidy železa.'],
   ['Kdy se k nám vrátí Halleyova kometa?', ['v roce 2061', 'v roce 2030', 'v roce 2100', 'v roce 3000'], 'V roce 2061 – vrací se každých 76 let.'],
   ['Kdo byl první Čechoslovák ve vesmíru?', ['Vladimír Remek', 'Aleš Svoboda', 'Karel Čapek', 'Jan Žižka'], 'Vladimír Remek v roce 1978.'],
-  ['Za jak dlouho oběhne Země kolem Slunce?', ['za rok', 'za den', 'za měsíc', 'za 100 let'], 'Za rok – proto máme roční období.'],
+  ['Za jak dlouho oběhne Země kolem Slunce?', ['za rok', 'za den', 'za měsíc', 'za 100 let'], 'Za rok. Roční období se střídají proto, že je zemská osa nakloněná.'],
   ['Který měsíc je největší ve Sluneční soustavě?', ['Ganymed', 'náš Měsíc', 'Titan', 'Io'], 'Ganymed u Jupiteru – je větší než planeta Merkur.'],
 ];
 const zamichej = (pole) => pole.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -216,8 +216,8 @@ const CESTA = [
   ['Ke Slunci letí světlo 8 minut. Slunce tedy vidíš, jak vypadalo před 8 minutami.', (v) => v.vyber('slunce')],
   ['K Neptunu, poslední planetě, letí světlo přes 4 hodiny.', (v) => v.vyber('neptun')],
   ['K sondě Voyager 1, nejvzdálenějšímu lidskému výtvoru, letí rádiový signál skoro celý den.', (v) => v.vyber('voyager1')],
-  ['K nejbližší hvězdě, Proximě, letí světlo přes 4 roky.', (v) => v.ukazObjekt('Proxima Centauri')],
-  ['Hvězdy, které vidíš v noci, jsou desítky až stovky světelných let daleko. Vidíš je, jak vypadaly dávno předtím, než ses narodil.', (v) => v.naStupen('hvezdy')],
+  ['K Proximě, nejbližší hvězdě po Slunci, letí světlo přes 4 roky.', (v) => v.ukazObjekt('Proxima Centauri')],
+  ['Většina hvězd, které vidíš v noci, je desítky až stovky světelných let daleko – vidíš je, jak vypadaly dávno předtím, než ses narodil. Z jasného Siria k nám světlo letí asi 9 let.', (v) => v.naStupen('hvezdy')],
   ['Přes celou Mléčnou dráhu letí světlo 100 tisíc let.', (v) => v.naStupen('galaxie')],
   ['Z Andromedy k nám letí světlo 2,5 milionu let – vyrazilo, když na Zemi žili první pralidé.', (v) => v.ukazObjekt('Galaxie v Andromedě')],
   ['Z galaxie M87 letí světlo 54 milionů let – vyrazilo asi 12 milionů let po vyhynutí dinosaurů.', (v) => v.ukazObjekt('Galaxie M87 s černou dírou')],

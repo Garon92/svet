@@ -2,7 +2,7 @@
 // planety svítí a kde, Měsíc a jeho fáze na měsíc dopředu, přelety vesmírné stanice ISS (kdy, odkud kam, jak vysoko)
 // a nejbližší zatmění Slunce a Měsíce. Počítá se v zařízení (astronomy-engine a satellite.js, obojí MIT);
 // z internetu se stahuje jen dráha ISS (wheretheiss.at) – poloha pozorovatele se nikam neposílá.
-import { h } from './dom.js?v=87a9a1e7';
+import { h } from './dom.js?v=d7fbebec';
 
 const RAD = Math.PI / 180;
 let astroP = null;
@@ -146,6 +146,8 @@ export async function otevriNebe({ bod, kde }) {
   const poledne = new Date(ted);
   poledne.setHours(12, 0, 0, 0);
   const zapad = A.SearchRiseSet('Sun', pozorovatel, -1, poledne, 1);
+  // Bez západu Slunce je buď polární den (Slunce pořád nad obzorem), nebo polární noc (pořád pod ním).
+  const polarniDen = !zapad && poloha(A, 'Sun', A.MakeTime(poledne), pozorovatel).altitude > 0;
   const tma = A.SearchAltitude('Sun', pozorovatel, -1, poledne, 1, -6);
   // Večer: chvíli po setmění (nebo hned, když už je tma), ráno: chvíli před rozedněním.
   const vecer = new Date(Math.max(ted.getTime(), (tma?.date?.getTime() || ted.getTime()) + 45 * 60_000));
@@ -179,7 +181,7 @@ export async function otevriNebe({ bod, kde }) {
 
   obsah.replaceChildren(
     h('section', { class: 'nebe-cast' }, h('h3', {}, '🌇 Kdy se setmí'),
-      h('p', {}, zapad ? `Slunce zapadá v ${cas(zapad.date)}${tma ? `, tma je asi od ${cas(tma.date)}` : ''}.` : 'Dnes Slunce nezapadá (polární den).')),
+      h('p', {}, zapad ? `Slunce zapadá v ${cas(zapad.date)}${tma ? `, tma je asi od ${cas(tma.date)}` : ''}.` : polarniDen ? 'Dnes Slunce nezapadá (polární den).' : 'Dnes Slunce vůbec nevyjde (polární noc) – tma je celý den, nanejvýš kolem poledne trochu svítá.')),
     h('section', { class: 'nebe-cast' }, h('h3', {}, `🪐 Planety večer (kolem ${cas(vecer)})`),
       vecerni.length ? h('ul', {}, ...vecerni.map(planetaRadek)) : h('p', {}, 'Večer teď nad obzorem žádná jasná planeta není.'),
       ranni.length ? h('p', { class: 'poznamka' }, `Ráno před rozedněním (kolem ${cas(rano)}) uvidíš i: ${ranni.map((p) => `${p.nazev} ${strana(p.az)}`).join(', ')}.`) : null,
