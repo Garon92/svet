@@ -1,9 +1,9 @@
 // Měsíc a Mars jako glóbus: povrch (NASA LRO a USGS Viking – volné dílo), fakta a zajímavá místa
 // včetně přistání sond. Souřadnice: zeměpisná délka na východ kladná (−180 až 180).
-import { posunNaMape } from './vyrez-mapy.js?v=8426f073';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=8426f073';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=8426f073';
-import { TREK, registrujTrek } from './dlazdice.js?v=8426f073';
+import { posunNaMape } from './vyrez-mapy.js?v=3d079553';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3d079553';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
+import { TREK, registrujTrek } from './dlazdice.js?v=3d079553';
 
 // Slunce dnes (I061): nejnovější snímky sondy SDO (NASA, volné dílo) – obnovují se zhruba každou čtvrthodinu.
 // Načtou se až po rozbalení (šetří data); bez internetu jen věta.
@@ -70,7 +70,7 @@ export const PLANETY = {
     uvod: 'Jupiter je největší planeta – vešlo by se do něj přes tisíc Zemí. Nemá pevný povrch, je to obrovská koule plynů. Velká rudá skvrna je bouře větší než celá Země, která trvá stovky let.',
     fakta: [
       ['Průměr', '139 820 km – 11× víc než Země'], ['Od Slunce', 'asi 778 milionů km'], ['Den', 'necelých 10 hodin – nejkratší ze všech planet'],
-      ['Rok', 'skoro 12 let'], ['Měsíce', 'desítky – největší Ganymed je větší než planeta Merkur'],
+      ['Rok', 'skoro 12 let'], ['Měsíce', 'přes sto – největší Ganymed je větší než planeta Merkur'],
     ],
     mista: [],
   },

@@ -1,9 +1,9 @@
 // Škola: krátké lekce podle učiva vlastivědy (4.–5. třída) a zeměpisu (6. třída).
 // Každá lekce = pár zastávek s výkladem a ukázkou na glóbu + otázky na konec. Pokrok si pamatuje prohlížeč.
-import { h, listovaniPrstem } from './dom.js?v=8426f073';
-import { sCtenimDialogu } from './dialog-cteni.js?v=8426f073';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=8426f073';
-import { oslava, zvuk } from './efekty.js?v=8426f073';
+import { h, listovaniPrstem } from './dom.js?v=3d079553';
+import { sCtenimDialogu } from './dialog-cteni.js?v=3d079553';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, tlacitkoHlas, umiCesky, ztlum } from './hlas.js?v=3d079553';
+import { oslava, zvuk } from './efekty.js?v=3d079553';
 
 const KLIC = 'globus-lekce';
 // Kdy se lekce naposledy dokončila (F028) – po týdnu se nabídne k zopakování.
@@ -52,7 +52,7 @@ export const LEKCE = [
   {
     id: 'zvirata-domov', ikona: '🦘', nazev: 'Zvířata a kde žijí', trida: 'předškoláci',
     zastavky: [
-      { nadpis: '🦘 Klokan v Austrálii', pohled: { center: [134, -25], zoom: 3.3 }, text: 'Klokani žijí jen v Austrálii. Skáčou po zadních nohách a mládě nosí v kapse na břiše.' },
+      { nadpis: '🦘 Klokan v Austrálii', pohled: { center: [134, -25], zoom: 3.3 }, text: 'Klokani žijí v Austrálii. Skáčou po zadních nohách a mládě nosí v kapse na břiše.' },
       { nadpis: '🦁 Lev v Africe', pohled: { center: [35, -2], zoom: 3.6 }, text: 'Lvi žijí v Africe na savaně – v trávě, kde rostou jen sem tam stromy. Lvice spolu loví a lev hlídá rodinu.' },
       { nadpis: '🐼 Panda v Číně', pohled: { center: [103, 31], zoom: 4 }, text: 'Panda velká žije v horských bambusových lesích v Číně. Celý den skoro jen jí bambus.' },
       { nadpis: '🐻‍❄️ Lední medvěd na severu', pohled: { center: [-40, 75], zoom: 2.6 }, text: 'Lední medvěd žije daleko na severu, kde je led a sníh. Je výborný plavec a loví tuleně.' },
@@ -293,10 +293,10 @@ export const LEKCE = [
   {
     id: 'eu', ikona: '🇪🇺', nazev: 'Evropská unie', trida: '5.–6. třída',
     zastavky: [
-      { nadpis: '27 států', pohled: { center: [12, 50], zoom: 3.4 }, vrstvy: ['staty'], text: 'Evropská unie je společenství 27 evropských států, které spolu spolupracují – můžeš jezdit bez hraničních kontrol, obchodovat a studovat v jiných zemích.' },
-      { nadpis: 'Česko v EU', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'Česko je v Evropské unii od roku 2004. Na hranici s Německem, Polskem, Slovenskem a Rakouskem dnes nikdo nekontroluje pasy.' },
+      { nadpis: '27 států', pohled: { center: [12, 50], zoom: 3.4 }, vrstvy: ['staty'], text: 'Evropská unie je společenství 27 evropských států, které úzce spolupracují – lidé z nich můžou volně cestovat, pracovat a studovat v ostatních zemích Unie a obchoduje se tu bez cel.' },
+      { nadpis: 'Česko v EU', pohled: { center: [15.5, 49.8], zoom: 5.6 }, text: 'Česko je v Evropské unii od roku 2004 a od roku 2007 i v Schengenském prostoru. Přes hranice s Německem, Polskem, Slovenskem a Rakouskem se proto obvykle jezdí bez kontroly pasů – jen občas tam policie někoho namátkou zastaví.' },
       { nadpis: 'Brusel a Štrasburk', pohled: { center: [4.35, 50.85], zoom: 6.4 }, text: 'Hlavní úřady Unie jsou v Bruselu v Belgii, Evropský parlament zasedá i ve francouzském Štrasburku.' },
-      { nadpis: 'Euro', pohled: { center: [8, 47], zoom: 3.8 }, text: 'Dvacet zemí Unie platí společnými penězi – eurem. Česko zatím platí korunou. Vlajka EU je modrá s kruhem 12 zlatých hvězd.' },
+      { nadpis: 'Euro', pohled: { center: [8, 47], zoom: 3.8 }, text: 'Jednadvacet zemí Unie platí společnými penězi – eurem. Česko zatím platí korunou. Vlajka EU je modrá s kruhem 12 zlatých hvězd.' },
     ],
     otazky: [
       ['Kolik států má Evropská unie?', '27', '12', '50'],
@@ -438,7 +438,7 @@ export const LEKCE = [
       { nadpis: 'Co je stát', pohled: CELA_ZEME, vrstvy: ['hranice'], text: 'Stát je území s vlastní vládou, zákony a hranicemi. Na světě je asi 195 států – největší je Rusko, nejmenší Vatikán.' },
       { nadpis: 'Hranice po horách a řekách', pohled: { center: [1, 42.6], zoom: 5.5 }, vrstvy: ['hranice'], text: 'Hranice často vedou po horách nebo po řekách. Pyreneje oddělují Francii a Španělsko a kus hranice Německa a Polska tvoří řeka Odra.' },
       { nadpis: 'Rovné hranice', pohled: { center: [-100, 49], zoom: 3 }, vrstvy: ['hranice'], text: 'Některé hranice jsou rovné jako podle pravítka. Mezi USA a Kanadou vede dlouhý kus hranice po 49. rovnoběžce. Rovné hranice má i hodně států v Africe – kreslili je evropští dobyvatelé na mapě.' },
-      { nadpis: 'Hranice Česka', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['hranice'], text: 'Česko má hranici se čtyřmi státy. Do Německa, Polska, Rakouska i na Slovensko se dnes jezdí bez zastavení – všechny jsou v Schengenském prostoru.' },
+      { nadpis: 'Hranice Česka', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['hranice'], text: 'Česko má hranici se čtyřmi státy. Do Německa, Polska, Rakouska i na Slovensko se obvykle jezdí bez zastavení – všechny jsou v Schengenském prostoru. Jen občas tam policie namátkou kontroluje.' },
       { nadpis: 'Nejdelší hranice', pohled: { center: [-100, 55], zoom: 2.4 }, vrstvy: ['hranice'], text: 'Nejdelší hranice na světě je mezi Kanadou a Spojenými státy – měří skoro 9 000 kilometrů.' },
       { nadpis: 'Stát uprostřed města', pohled: { center: [12.453, 41.903], zoom: 13 }, staty: ['VAT'], text: 'Vatikán leží uprostřed Říma a jeho hranice je dlouhá jen asi 3 kilometry – obejdeš ji pěšky za necelou hodinu.' },
     ],
@@ -446,7 +446,7 @@ export const LEKCE = [
       ['Kolik je na světě přibližně států?', 'asi 195', 'asi 50', 'asi 1 000', 'asi 20'],
       ['Které hory oddělují Francii a Španělsko?', 'Pyreneje', 'Alpy', 'Krkonoše', 'Ural'],
       ['Kde je nejdelší hranice na světě?', 'mezi Kanadou a USA', 'mezi Českem a Německem', 'mezi Francií a Itálií', 'mezi Polskem a Slovenskem'],
-      ['Proč se do sousedních států jezdí bez zastavení na hranici?', 'jsou v Schengenském prostoru', 'hranice tam nejsou', 'jezdí se jen v noci', 'celnice mají dovolenou'],
+      ['Proč se do sousedních států obvykle jezdí bez zastavení na hranici?', 'jsou v Schengenském prostoru', 'hranice tam nejsou', 'jezdí se jen v noci', 'celnice mají dovolenou'],
       ['Který stát leží uprostřed Říma?', 'Vatikán', 'Monako', 'San Marino', 'Malta'],
     ],
   },
@@ -474,13 +474,13 @@ export const LEKCE = [
       { nadpis: 'Ohrožená zvířata', pohled: CELA_ZEME, vrstvy: ['ohrozena'], text: 'Některých zvířat na světě zbývá jen málo – třeba tygrů, nosorožců nebo orangutanů. Ohrožuje je kácení lesů, lov a znečištění.' },
       { nadpis: 'Pralesy mizí', pohled: { center: [-62, -4], zoom: 3.4 }, text: 'Deštné pralesy jsou domovem většiny zvířat a rostlin na Zemi. Každý rok jich ale kus zmizí kvůli polím a těžbě dřeva.' },
       { nadpis: 'Plasty v moři', pohled: { center: [-140, 32], zoom: 2.5 }, text: 'V Tichém oceánu se točí obrovská oblast plná kousků plastu. Želvy a ptáci si je pletou s potravou.' },
-      { nadpis: 'Národní parky v Česku', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['chranene'], text: 'V Česku je pět národních parků: Krkonoše, Šumava, Podyjí, České Švýcarsko a Křivoklátsko. Chrání nejcennější přírodu – je tu potřeba chodit jen po cestách.' },
+      { nadpis: 'Národní parky v Česku', pohled: { center: [15.3, 49.8], zoom: 6 }, vrstvy: ['chranene'], text: 'V Česku jsou čtyři národní parky: Krkonoše, Šumava, Podyjí a České Švýcarsko. Pátý, Křivoklátsko, se teprve připravuje. Parky chrání nejcennější přírodu – v nejvzácnějších místech se chodí jen po značených cestách.' },
       { nadpis: 'Co můžu dělat já', pohled: { center: [14.42, 50.09], zoom: 10 }, text: 'Třídit odpad: plasty do žlutého kontejneru, papír do modrého, sklo do zeleného (čiré do bílého). Šetřit vodou, zhasínat a nevyhazovat jídlo.' },
     ],
     otazky: [
       ['Do jaké barvy kontejneru patří plast?', 'do žlutého', 'do modrého', 'do zeleného', 'do hnědého'],
       ['Do jaké barvy kontejneru patří papír?', 'do modrého', 'do žlutého', 'do zeleného', 'do bílého'],
-      ['Kolik národních parků má Česko?', '5', '1', '12', '20'],
+      ['Kolik národních parků má Česko?', '4', '1', '12', '20'],
       ['Proč jsou plasty v moři nebezpečné?', 'zvířata si je pletou s potravou', 'barví vodu do modra', 'jsou moc těžké', 'nejsou nebezpečné'],
       ['Kde je největší deštný prales?', 'v Amazonii', 'v Česku', 'na Sahaře', 'v Grónsku'],
     ],
@@ -551,7 +551,7 @@ export const LEKCE = [
       { nadpis: 'Sedm státních symbolů', pohled: { center: [15.5, 49.8], zoom: 6 }, text: 'Česká republika má sedm státních symbolů: velký a malý státní znak, státní barvy, státní vlajku, vlajku prezidenta republiky, státní pečeť a státní hymnu. Stanoví je Ústava.' },
       { nadpis: 'Státní vlajka a barvy', pohled: { center: [14.4005, 50.0905], zoom: 15 }, text: 'Vlajka má nahoře bílý pruh, dole červený a od žerdi modrý klín, který sahá do poloviny vlajky. Bílá, červená a modrá jsou i státní barvy. Vlajku máme od roku 1920 – byla to vlajka Československa a Česko si ji v roce 1993 ponechalo.' },
       { nadpis: 'Velký a malý státní znak', pohled: { center: [16.2, 49.8], zoom: 6.3 }, text: 'Velký znak má čtyři pole: dvakrát stříbrného dvouocasého lva v červeném poli za Čechy, orlici s červeno-stříbrnou šachovnicí v modrém poli za Moravu a černou orlici ve zlatém poli za Slezsko. Malý znak je jen český lev se zlatou korunou.' },
-      { nadpis: 'Vlajka prezidenta a pečeť', pohled: { center: [14.4005, 50.0905], zoom: 16 }, text: 'Když je prezident na Pražském hradě, vlaje tu jeho vlajka s heslem „Pravda vítězí“. Státní pečeť má uprostřed malý státní znak a kolem nápis Česká republika – opatruje ji prezident.' },
+      { nadpis: 'Vlajka prezidenta a pečeť', pohled: { center: [14.4005, 50.0905], zoom: 16 }, text: 'Když je prezident na Pražském hradě, vlaje tu jeho vlajka s heslem „Pravda vítězí“. Státní pečeť má uprostřed velký státní znak s lipovými ratolestmi a kolem nápis Česká republika – opatruje ji prezident.' },
       { nadpis: 'Státní hymna', pohled: { center: [14.4234, 50.0862], zoom: 16 }, text: 'Hymna Kde domov můj zazněla poprvé v roce 1834 v divadelní hře Fidlovačka ve Stavovském divadle v Praze. Hudbu složil František Škroup a slova napsal Josef Kajetán Tyl. Při hymně se stojí.' },
     ],
     otazky: [
@@ -608,10 +608,10 @@ export const LEKCE = [
     id: 'znacky', ikona: '🥾', nazev: 'Turistické značky', trida: '2.–4. třída',
     zastavky: [
       { nadpis: 'Značky v lese', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Česko má jednu z nejhustších sítí značených turistických cest na světě – přes 40 tisíc kilometrů. Značky malují dobrovolníci z Klubu českých turistů.' },
-      { nadpis: 'První značená cesta', pohled: { center: [14.41, 49.85], zoom: 11 }, text: 'První turistickou značku u nás namalovali v roce 1889 – vedla ze Štěchovic ke Svatojánským proudům na Vltavě.' },
+      { nadpis: 'První cesta českých turistů', pohled: { center: [14.41, 49.85], zoom: 11 }, text: 'Klub českých turistů vyznačil svou první cestu v roce 1889 – vedla ze Štěchovic ke Svatojánským proudům na Vltavě.' },
       { nadpis: 'Tři pruhy', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Turistická značka má tři pruhy: nahoře a dole bílý a uprostřed barevný – červený, modrý, zelený nebo žlutý. Bílé pruhy pomáhají, aby byla značka vidět i za šera.' },
       { nadpis: 'Co znamenají barvy', pohled: { center: [15.62, 50.74], zoom: 10 }, text: 'Červená značí dlouhé a hřebenové cesty – třeba po hřebeni Krkonoš. Modrá vede k důležitým místům, zelená po okolí a žlutá jsou kratší spojky.' },
-      { nadpis: 'Rozcestník', pohled: { center: [15.74, 50.736], zoom: 13 }, text: 'Na rozcestí stojí rozcestník se žlutými směrovkami: na každé je cíl, barva cesty a kolik kilometrů je to tam pěšky.' },
+      { nadpis: 'Rozcestník', pohled: { center: [15.74, 50.736], zoom: 13 }, text: 'Na rozcestí stojí rozcestník se směrovkami: na každé je cíl, barva cesty a kolik kilometrů je to tam pěšky.' },
       { nadpis: 'Naučné stezky a lyžařské trasy', pohled: { center: [15.5, 49.8], zoom: 6.2 }, text: 'Naučnou stezku poznáš podle šikmého zeleného pruhu na bílém čtverci – po cestě jsou tabule s vyprávěním. Lyžařské trasy se v zimě značí oranžově.' },
     ],
     otazky: [
@@ -619,7 +619,7 @@ export const LEKCE = [
       ['Jakou barvu mají horní a dolní pruh značky?', 'bílou', 'černou', 'červenou', 'žlutou'],
       ['Která barva značí dlouhé a hřebenové cesty?', 'červená', 'žlutá', 'zelená', 'modrá'],
       ['Co je na směrovce rozcestníku?', 'cíl a kolik kilometrů to je', 'jméno lesníka', 'předpověď počasí'],
-      ['Kdy u nás vznikla první značená cesta?', 'v roce 1889', 'v roce 1989', 'v roce 1789', 'v roce 1945'],
+      ['Kdy vyznačil Klub českých turistů svou první cestu?', 'v roce 1889', 'v roce 1989', 'v roce 1789', 'v roce 1945'],
     ],
   },
   {
@@ -789,12 +789,12 @@ export const LEKCE = [
       { nadpis: 'Amerika', pohled: { center: [-80, 12], zoom: 1.5 }, vrstvy: ['svetadily'], staty: ['PAN'], text: 'Amerika se táhne od Arktidy skoro až k Antarktidě. Dělí se na Severní a Jižní Ameriku – spojuje je úzká Panamská šíje, přes kterou vede Panamský průplav.' },
       { nadpis: 'Severní Amerika', pohled: { center: [-100, 50], zoom: 2.2 }, staty: ['CAN', 'USA'], text: 'Největší stát Ameriky je Kanada – po Rusku druhý největší na světě. Nejvíc lidí žije ve Spojených státech. Na severovýchodě leží Grónsko, největší ostrov světa.' },
       { nadpis: 'Amazonka a prales', pohled: { center: [-60, -5], zoom: 3 }, staty: ['BRA'], text: 'Jižní Ameriku protéká Amazonka, řeka, která nese nejvíc vody na světě. Kolem ní roste největší deštný prales na Zemi. Největší stát Jižní Ameriky je Brazílie.' },
-      { nadpis: 'Andy', pohled: { center: [-70, -25], zoom: 2.8 }, staty: ['ARG'], text: 'Podél západního pobřeží se táhnou Andy, nejdelší pohoří světa (asi 7 000 km). Nejvyšší hora Ameriky je Aconcagua v Argentině (6 961 m).' },
+      { nadpis: 'Andy', pohled: { center: [-70, -25], zoom: 2.8 }, staty: ['ARG'], text: 'Podél západního pobřeží se táhnou Andy, nejdelší pohoří na souši (asi 7 000 km). Nejvyšší hora Ameriky je Aconcagua v Argentině (6 961 m).' },
     ],
     otazky: [
       ['Která řeka nese nejvíc vody na světě?', 'Amazonka', 'Nil', 'Mississippi', 'Dunaj'],
       ['Který stát je největší v Americe?', 'Kanada', 'USA', 'Brazílie', 'Mexiko'],
-      ['Jak se jmenuje nejdelší pohoří světa?', 'Andy', 'Himálaj', 'Alpy', 'Skalisté hory'],
+      ['Jak se jmenuje nejdelší pohoří na souši?', 'Andy', 'Himálaj', 'Alpy', 'Skalisté hory'],
       ['Jak se jmenuje největší ostrov světa?', 'Grónsko', 'Madagaskar', 'Island', 'Kuba'],
       ['Co spojuje Severní a Jižní Ameriku?', 'Panamská šíje', 'Beringův průliv', 'Gibraltarský průliv', 'Suezský průplav'],
     ],
@@ -802,10 +802,10 @@ export const LEKCE = [
   {
     id: 'australie', ikona: '🦘', nazev: 'Austrálie a Oceánie', trida: '6.–7. třída',
     zastavky: [
-      { nadpis: 'Nejmenší světadíl', pohled: { center: [150, -22], zoom: 2.4 }, vrstvy: ['svetadily'], staty: ['AUS'], text: 'Austrálie a Oceánie je nejmenší světadíl: pevnina Austrálie a tisíce ostrovů v Tichém oceánu, třeba Nový Zéland, Papua Nová Guinea nebo Fidži. Leží na jižní polokouli – když je u nás zima, mají tam léto.' },
+      { nadpis: 'Nejmenší světadíl', pohled: { center: [150, -22], zoom: 2.4 }, vrstvy: ['svetadily'], staty: ['AUS'], text: 'Austrálie a Oceánie je nejmenší světadíl: pevnina Austrálie a tisíce ostrovů v Tichém oceánu, třeba Nový Zéland, Papua Nová Guinea nebo Fidži. Skoro celý leží na jižní polokouli – když je u nás zima, mají v Austrálii léto.' },
       { nadpis: 'Uluru a outback', pohled: { center: [131.04, -25.34], zoom: 6 }, text: 'Většinu Austrálie zabírá suchá krajina s pouštěmi – Australané jí říkají outback. Uprostřed stojí obří červená skála Uluru, posvátná pro původní obyvatele, Aboridžince.' },
       { nadpis: 'Velký bariérový útes', pohled: { center: [147.7, -18.3], zoom: 5 }, text: 'U severovýchodního pobřeží leží Velký bariérový útes – největší korálový útes na světě. Měří přes 2 000 km a dá se rozeznat i z vesmíru.' },
-      { nadpis: 'Zvířata', pohled: { center: [135, -28], zoom: 3 }, staty: ['AUS'], text: 'V Austrálii žijí zvířata, která jinde ve volné přírodě nenajdeš: klokani, koaly, vombati nebo ptakopysk, savec, který klade vajíčka. Klokan a pštros emu jsou i ve státním znaku.' },
+      { nadpis: 'Zvířata', pohled: { center: [135, -28], zoom: 3 }, staty: ['AUS'], text: 'V Austrálii žijí zvířata, která jinde ve volné přírodě nenajdeš: koaly, vombati nebo ptakopysk, savec, který klade vajíčka. Klokani skáčou ještě na sousední Nové Guineji. Klokan a pták emu jsou i ve státním znaku.' },
     ],
     otazky: [
       ['Který světadíl je nejmenší?', 'Austrálie a Oceánie', 'Evropa', 'Antarktida', 'Afrika'],
@@ -957,7 +957,7 @@ export const LEKCE = [
   {
     id: 'na-kole', ikona: '🚲', nazev: 'Na kole po Česku', trida: '3.–5. třída',
     zastavky: [
-      { nadpis: 'Než vyjedeš', pohled: { center: [14.42, 50.09], zoom: 12 }, text: 'Na kolo patří helma – v Česku ji musí mít každý cyklista mladší 18 let. Kolo musí mít dvě brzdy, zvonek a odrazky. Za tmy svítí vpředu bílé a vzadu červené světlo.' },
+      { nadpis: 'Než vyjedeš', pohled: { center: [14.42, 50.09], zoom: 12 }, text: 'Na kolo patří helma – v Česku ji musí mít každý cyklista mladší 18 let. Kolo musí mít dvě brzdy a odrazky, hodí se i zvonek. Za tmy svítí vpředu bílé a vzadu červené světlo.' },
       { nadpis: 'Pravidla na silnici', pohled: { center: [14.47, 50.1], zoom: 14 }, text: 'Cyklista jezdí vpravo, u pravého okraje silnice, a ve skupině jeden za druhým. Když odbočuje, ukáže to rukou. Děti mladší 10 let smějí na silnici jen s někým starším 15 let. Nejbezpečnější jsou cyklostezky, kam auta nesmějí.' },
       { nadpis: 'Podél Labe a Vltavy', pohled: { center: [14.3, 50.1], zoom: 7.4 }, vrstvy: ['cyklostezky'], text: 'Mezinárodní trasa EuroVelo 7 vede u nás podél Labe a Vltavy – od hranic s Německem přes Prahu až na jih Čech. Jede se skoro pořád po rovině kolem vody.' },
       { nadpis: 'Zelená stezka do Vídně', pohled: { center: [15.3, 49.2], zoom: 7 }, vrstvy: ['cyklostezky'], text: 'Greenways Praha – Vídeň vede po klidných silničkách přes jižní Čechy a Moravu – kolem zámků, rybníků a malých měst. Je tak dlouhá, že se jede několik dní.' },
@@ -1119,14 +1119,14 @@ export const LEKCE = [
       { nadpis: 'Proč jsou ostrovy zvláštní', pohled: { center: [100, -10], zoom: 1.6 }, vrstvy: ['ostrovyZvirat'], text: 'Ostrovy obklopuje moře, a tak se zvířata z ostrova nedostanou pryč a jiná se na něj nedostanou. Za tisíce let se tu vyvinula zvířata, která jinde na světě nežijí.' },
       { nadpis: '🐢 Galapágy', pohled: { center: [-90.5, -0.7], zoom: 6.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Galapágách žijí obří želvy a leguáni, kteří se potápějí do moře. Přírodovědec Charles Darwin si tu všiml, že na každém ostrově vypadají zvířata trochu jinak – a pochopil, jak se druhy postupně mění.' },
       { nadpis: '🐾 Madagaskar', pohled: { center: [46.87, -18.77], zoom: 4.6 }, vrstvy: ['ostrovyZvirat'], text: 'Madagaskar se oddělil od ostatní pevniny už před miliony let. Lemuři tu žijí a nikde jinde na světě. Žije tu i nejmenší chameleon světa – vejde se na špičku prstu.' },
-      { nadpis: '🥝 Nový Zéland', pohled: { center: [172.5, -41.5], zoom: 4.4 }, vrstvy: ['ostrovyZvirat'], text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů. Ptáci se tu neměli před kým schovávat, a tak mnozí zapomněli létat – třeba kivi nebo papoušek kakapo.' },
+      { nadpis: '🥝 Nový Zéland', pohled: { center: [172.5, -41.5], zoom: 4.4 }, vrstvy: ['ostrovyZvirat'], text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů. Na zemi tu ptáky nelovily žádné šelmy, a tak mnozí postupně přestali létat – třeba kivi nebo papoušek kakapo.' },
       { nadpis: '🦎 Komodo', pohled: { center: [119.45, -8.58], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Nežijí tu žádné velké šelmy, a tak se varan stal pánem ostrova.' },
       { nadpis: '🦤 Mauricius a dodo', pohled: { center: [57.55, -20.25], zoom: 7.5 }, vrstvy: ['ostrovyZvirat'], text: 'Na Mauriciu žil pták dodo, který neuměl létat a nebál se lidí. Námořníci a zvířata, která přivezli, ho vyhubili asi před 350 lety. Ostrovní zvířata jsou zranitelná – proto je chráníme.' },
     ],
     otazky: [
       ['Proč na ostrovech žijí zvířata, která nejsou jinde?', 'žijí odděleně od pevniny tisíce let', 'protože tam pořád prší', 'protože je tam přivezli lidé'],
       ['Kde žijí lemuři?', 'na Madagaskaru', 'na Islandu', 'v Česku'],
-      ['Proč mnoho ptáků na Novém Zélandu neumí létat?', 'neměli se před kým schovávat', 'mají moc těžká křídla od deště', 'nikdo je to nenaučil'],
+      ['Proč mnoho ptáků na Novém Zélandu neumí létat?', 'na zemi je nelovily žádné šelmy', 'mají moc těžká křídla od deště', 'nikdo je to nenaučil'],
       ['Kdo zkoumal zvířata na Galapágách?', 'Charles Darwin', 'Kryštof Kolumbus', 'Karel IV.'],
       ['Co se stalo s ptákem dodo?', 'lidé ho vyhubili', 'odletěl do Afriky', 'žije v každé zoo'],
     ],
@@ -1330,9 +1330,9 @@ h2{font-size:30px;margin:0}.hvezdy{font-size:44px;margin:0;color:#e0a800;letter-
 
 export async function tiskniPracovniList(l) {
   // QR kód s odkazem na lekci (J052): z papíru se dá lekce otevřít na tabletu. Bez QR, když se knihovna nenačte.
-  const qr = await import('./denik.js?v=8426f073').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
+  const qr = await import('./denik.js?v=3d079553').then((m) => m.qrOdkazu(`?lekce=${encodeURIComponent(l.id)}`)).catch(() => '');
   // Jméno dítěte a datum (J053) – jen z profilu v tomhle zařízení.
-  const r = await import('./rodice-zaklad.js?v=8426f073').catch(() => null);
+  const r = await import('./rodice-zaklad.js?v=3d079553').catch(() => null);
   const ram = document.createElement('iframe');
   ram.className = 'tisk-ramec';
   ram.setAttribute('aria-hidden', 'true');
@@ -1459,7 +1459,7 @@ export class Skola {
   // Tematický plán k tisku (F089): vybrat ročník, vytiskne se tabulka lekcí po týdnech.
   tematickyPlan() {
     this.uklid();
-    const tisk = (g) => import('./tisk-kraje.js?v=8426f073').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
+    const tisk = (g) => import('./tisk-kraje.js?v=3d079553').then((m) => { window.globus.posledniTiskPlanu = m.tiskniHtml(htmlTematickehoPlanu(g)); });
     this.obrazovka(
       h('p', { class: 'nadtitul' }, 'Škola'),
       h('h2', {}, '🗓️ Tematický plán k tisku'),
@@ -1651,9 +1651,9 @@ export class Skola {
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.start(l) }, 'Znovu'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => this.seznam() }, 'Všechny lekce'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni', onclick: () => tiskniPracovniList(l) }, '🖨️ Pracovní list'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=8426f073').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
+        h('button', { type: 'button', class: 'tlacitko-sekundarni skola-scenar', onclick: () => import('./tisk-kraje.js?v=3d079553').then((t) => { window.globus.posledniTiskScenare = t.tiskniHtml(htmlScenareHodiny(l)); }) }, '🧑‍🏫 Scénář hodiny'),
         h('button', {
-          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=8426f073'), import('./rodice-zaklad.js?v=8426f073')])
+          type: 'button', class: 'tlacitko-sekundarni skola-osvedceni', onclick: () => Promise.all([import('./tisk-kraje.js?v=3d079553'), import('./rodice-zaklad.js?v=3d079553')])
             .then(([t, r]) => { const j = r.aktivniProfil()?.jmeno || ''; t.tiskniHtml(htmlOsvedceni(l, hvezdy, /^Dítě \d+$/.test(j) ? '' : j)); }),
         }, '🎓 Osvědčení'),
         h('button', { type: 'button', class: 'tlacitko-sekundarni skola-odkaz', onclick: (e) => this.posliLekci(l, e.currentTarget) }, '🔗 Poslat lekci kamarádovi')),

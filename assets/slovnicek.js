@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=8426f073';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=8426f073';
+import { h } from './dom.js?v=3d079553';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -59,7 +59,7 @@ export const POJMY = [
   ['Ústí', '🌊', 'Místo, kde řeka končí – vlévá se do moře, jezera nebo jiné řeky.', 'Labe ústí do Severního moře u Cuxhavenu v Německu.', [8.7, 53.9, 7], 'usti'],
   ['Přítok', '💧', 'Řeka nebo potok, který se vlévá do jiné, větší řeky.', 'Vltava je přítok Labe – spojují se u Mělníka.', [14.47, 50.35, 9], 'pritok'],
   ['Jezero', '🏞️', 'Voda, která se nashromáždila v prohlubni na souši. Může být sladká i slaná.', 'Bajkal v Rusku je nejhlubší jezero světa.', [108, 53.5, 5], 'jezero'],
-  ['Mokřad', '🐸', 'Krajina, kde je půda pořád nasáklá vodou – bažiny, rašeliniště, močály. Žije tu spousta ptáků a žab.', 'Pantanal v Brazílii je největší mokřad světa.', [-57, -17, 5], 'mokrad'],
+  ['Mokřad', '🐸', 'Krajina, kde je půda pořád nasáklá vodou – bažiny, rašeliniště, močály. Žije tu spousta ptáků a žab.', 'Pantanal v Brazílii je největší tropický mokřad světa.', [-57, -17, 5], 'mokrad'],
   ['Vrchovina', '⛰️', 'Kopcovitá krajina vyšší než pahorkatina, ale nižší než hory.', 'Českomoravská vrchovina mezi Čechami a Moravou.', [15.6, 49.5, 7], 'vrchovina'],
   ['Pahorkatina', '🌄', 'Mírně zvlněná krajina s nízkými kopci a širokými údolími.', 'Většina Česka jsou pahorkatiny a vrchoviny.', [14.5, 49.6, 7], 'pahorkatina'],
   ['Údolí', '🏞️', 'Protáhlá prohlubeň mezi kopci nebo horami, často s řekou na dně.', 'Údolím Vltavy vede řeka z Šumavy až do Prahy.', [14.4, 49.7, 8], 'udoli'],
@@ -75,11 +75,11 @@ export const POJMY = [
   ['Hlavní město', '🏛️', 'Město, kde sídlí vláda a parlament státu. Často je to i největší město.', 'Hlavní město Česka je Praha.', [14.42, 50.09, 9], 'hlavni'],
   ['Enkláva', '🧩', 'Území, které je ze všech stran obklopené jiným státem.', 'Vatikán leží uprostřed Říma a San Marino uprostřed Itálie.', [12.45, 41.9, 12], 'enklava'],
   // Zkratky a organizace (G093) – co znamenají OSN, EU nebo NATO, jednoduše pro děti.
-  ['OSN', '🇺🇳', 'Organizace spojených národů. Patří do ní skoro všechny státy světa – 193. Snaží se, aby byl na světě mír a lidé měli jídlo, školy a lékaře.', 'Hlavní sídlo OSN je v New Yorku u řeky East River.', [-73.968, 40.749, 15], 'osn'],
+  ['OSN', '🇺🇳', 'Organizace spojených národů. Patří do ní skoro všechny státy světa – 193. Snaží se, aby byl na světě mír a lidé měli jídlo, školy a lékaře.', 'Hlavní sídlo OSN je v New Yorku u průlivu East River.', [-73.968, 40.749, 15], 'osn'],
   ['EU', '🇪🇺', 'Evropská unie – spolek 27 evropských států. Obchodují spolu bez cel, mnohé z nich mají společné peníze a společně rozhodují o spoustě věcí. Česko je členem od roku 2004.', 'Hodně úřadů Evropské unie sídlí v Bruselu v Belgii.', [4.383, 50.839, 13], 'eu'],
   ['NATO', '🛡️', 'Severoatlantická aliance – spolek států Evropy a Severní Ameriky. Slíbily si, že se budou navzájem bránit, kdyby na některý z nich někdo zaútočil. Česko je členem od roku 1999.', 'Sídlo aliance je v Bruselu v Belgii.', [4.425, 50.879, 13], 'nato'],
   ['UNESCO', '🏛️', 'Organizace OSN pro výchovu, vědu a kulturu. Vede seznam světového dědictví – nejcennějších památek a přírodních míst světa.', 'V Česku je na seznamu třeba historické centrum Prahy nebo Českého Krumlova.', [14.315, 48.811, 14], 'unesco'],
-  ['Schengen', '🛂', 'Schengenský prostor – státy, mezi kterými se cestuje bez kontroly pasů na hranicích. Jméno má podle vesničky Schengen v Lucembursku, kde se na tom státy v roce 1985 dohodly.', 'Z Česka do Německa nebo Rakouska se jezdí bez zastavení na hranici.', [6.37, 49.47, 12], 'schengen'],
+  ['Schengen', '🛂', 'Schengenský prostor – státy, mezi kterými se obvykle cestuje bez kontroly pasů na hranicích. Jméno má podle vesničky Schengen v Lucembursku, kde se na tom státy v roce 1985 dohodly.', 'Z Česka do Německa nebo Rakouska se obvykle jezdí bez zastavení na hranici.', [6.37, 49.47, 12], 'schengen'],
   ['Červený kříž', '⛑️', 'Organizace, která pomáhá lidem v nouzi – při válkách, povodních nebo zemětřeseních. Založil ji Švýcar Henri Dunant.', 'Mezinárodní výbor Červeného kříže sídlí v Ženevě ve Švýcarsku.', [6.137, 46.227, 14], 'pomoc'],
   // Dávka 532 (K183, K198): pojmy z nových vrstev, lekcí a karet zvířat.
   ['Endemit', '🦎', 'Rostlina nebo zvíře, které žije jen na jednom místě na světě a nikde jinde. Nejvíc endemitů je na ostrovech, kam se jiné druhy těžko dostanou.', 'Lemuři žijí jen na Madagaskaru, v Krkonoších roste jen tam jeřáb sudetský.', [46.9, -19.0, 4.5], 'endemit'],
@@ -113,7 +113,7 @@ export const POJMY = [
   ['Vyhynulý druh', '🦤', 'Druh zvířete nebo rostliny, který už nikde na Zemi nežije. Patří k nim dinosauři, mamuti nebo pták dodo, kterého vyhubili lidé.', 'Pták dodo žil jen na ostrově Mauricius – zmizel asi před 350 lety.', [57.55, -20.25, 8], 'vyhynuly'],
   ['Ohrožený druh', '🦍', 'Druh, kterého na světě zbývá tak málo, že by mohl vyhynout. Chrání ho zákony, národní parky a záchranné chovy v zoo.', 'Gorila horská žije už jen v sopečných horách na pomezí Rwandy, Ugandy a Konga – zbývá jich asi tisíc.', [29.5, -1.45, 9], 'ohrozeny'],
   ['Chráněná krajinná oblast', '🌲', 'Velké území se vzácnou přírodou i krajinou, kde lidé žijí a hospodaří, ale musí přírodu šetřit. Zkracuje se CHKO.', 'CHKO Český ráj je plná pískovcových skal.', [15.2, 50.53, 10], 'chko'],
-  ['Národní park', '🏞️', 'Území s nejcennější přírodou, která je chráněná víc než kdekoli jinde. Část parku se nechává úplně divoká a lidé smějí chodit jen po vyznačených cestách.', 'Nejstarší národní park světa je Yellowstone v USA, v Česku je největší Šumava.', [-110.5885, 44.428, 8], 'narodniPark'],
+  ['Národní park', '🏞️', 'Území s nejcennější přírodou, která je chráněná víc než kdekoli jinde. Část parku se nechává úplně divoká a v nejcennějších místech se smí chodit jen po vyznačených cestách.', 'Nejstarší národní park světa je Yellowstone v USA, v Česku je největší Šumava.', [-110.5885, 44.428, 8], 'narodniPark'],
   ['Vnitrozemský stát', '🏔️', 'Stát, který nemá vlastní moře ani oceán – je ze všech stran obklopený jinými státy. Na světě je takových států přes 40.', 'Česko, Slovensko, Rakousko i Švýcarsko jsou vnitrozemské státy.', [15.47, 49.82, 5], 'vnitrozemsky'],
   ['Ostrovní stát', '🏝️', 'Stát, který leží celý na jednom nebo více ostrovech – žádná jeho část není na pevnině. Někdy se o ostrov dělí dva státy, jako Haiti a Dominikánská republika.', 'Island, Japonsko, Madagaskar i Nový Zéland jsou ostrovní státy.', [138.5, 36.5, 4], 'ostrovniStat'],
   ['Solná pláň', '🧂', 'Rovná bílá plocha ze soli. Vznikne, když se z jezera vypaří voda a sůl, která v ní byla rozpuštěná, zůstane ležet.', 'Salar de Uyuni v Bolívii je největší solná pláň světa.', [-67.49, -20.13, 7], 'solnaPlan'],
@@ -354,7 +354,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=8426f073').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=3d079553').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h, sTvarem } from './dom.js?v=8426f073';
-import { POZDRAVY } from './pozdravy.js?v=8426f073';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=8426f073';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=8426f073';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=8426f073';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=8426f073';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=8426f073';
-import { oslava, zvuk } from './efekty.js?v=8426f073';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=8426f073';
-import { vek } from './vek.js?v=8426f073';
+import { h, sTvarem } from './dom.js?v=3d079553';
+import { POZDRAVY } from './pozdravy.js?v=3d079553';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=3d079553';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=3d079553';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=3d079553';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=3d079553';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=3d079553';
+import { oslava, zvuk } from './efekty.js?v=3d079553';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=3d079553';
+import { vek } from './vek.js?v=3d079553';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
-} from './kvizy-vrstvy.js?v=8426f073';
+} from './kvizy-vrstvy.js?v=3d079553';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -164,7 +164,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=8426f073').then((m) => {
+        import('./skola.js?v=3d079553').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -381,6 +381,7 @@ const OSTROVNI_STATY = {
   TTO: 'Trinidad a Tobago jsou dva ostrovy kousek od pobřeží Venezuely.',
   SYC: 'Seychely jsou souostroví v Indickém oceánu, kde žijí obří želvy.',
   CPV: 'Kapverdy jsou sopečné ostrovy v Atlantiku u západní Afriky.',
+  TWN: 'Tchaj-wan leží hlavně na velkém ostrově Tchaj-wan u pobřeží Číny.',
 };
 const SDILENE_OSTROVY = ['GBR', 'IRL', 'IDN', 'PNG', 'TLS', 'HTI', 'DOM', 'MYS', 'BRN', 'AUS'];
 export function otazkyOstrovniStaty(info, n = 10) {
@@ -403,7 +404,7 @@ export function otazkyOkresyKraje(spz, n = 10) {
   return zamichej(okresy).slice(0, n).map(([okres, [kody, p]]) => ({
     q: `🗺️ Do kterého kraje patří okres ${okres}?`, a: KRAJE_PODLE_PISMENE[p],
     moznosti: zamichej([KRAJE_PODLE_PISMENE[p], ...zamichej(kraje.filter((k) => k !== KRAJE_PODLE_PISMENE[p])).slice(0, 3)]),
-    vysvetleni: `Okres ${okres}: ${KRAJE_PODLE_PISMENE[p]}. Dnešní značky aut z tohoto kraje začínají písmenem ${p}, staré značky okresu měly ${kody.join(', ')}.`,
+    vysvetleni: `Okres ${okres}: ${KRAJE_PODLE_PISMENE[p]}. Dnešní značky aut vydané v tomto kraji mají na druhém místě písmeno ${p}, staré značky okresu měly ${kody.join(', ')}.`,
   }));
 }
 export const casV = (tz, d = new Date()) => new Intl.DateTimeFormat('cs-CZ', { hour: '2-digit', minute: '2-digit', timeZone: tz }).format(d);
@@ -667,7 +668,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=8426f073').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=3d079553').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),
@@ -1022,8 +1023,8 @@ const SPZ = [['A', 'Praha'], ['S', 'Středočeský kraj'], ['C', 'Jihočeský kr
   ['M', 'Olomoucký kraj'], ['Z', 'Zlínský kraj'], ['T', 'Moravskoslezský kraj']];
 export function otazkySpz(n = 10) {
   return zamichej(SPZ).slice(0, n).map(([pismeno, kraj], i) => (i % 2
-    ? { q: `🚗 Auto má na značce písmeno ${pismeno} (třeba 1${pismeno}2 3456). Odkud je?`, a: kraj, moznosti: zamichej([kraj, ...zamichej(SPZ.filter((x) => x[1] !== kraj)).slice(0, 3).map((x) => x[1])]) }
-    : { q: `🚗 Jaké písmeno mají na značce auta z kraje ${kraj}?`, a: pismeno, moznosti: zamichej([pismeno, ...zamichej(SPZ.filter((x) => x[0] !== pismeno)).slice(0, 3).map((x) => x[0])]), presne: true }));
+    ? { q: `🚗 Značka auta má na druhém místě písmeno ${pismeno} (třeba 1${pismeno}2 3456). Ve kterém kraji ji vydali?`, a: kraj, moznosti: zamichej([kraj, ...zamichej(SPZ.filter((x) => x[1] !== kraj)).slice(0, 3).map((x) => x[1])]) }
+    : { q: `🚗 Jaké písmeno mají na druhém místě značky aut vydané v kraji ${kraj}?`, a: pismeno, moznosti: zamichej([pismeno, ...zamichej(SPZ.filter((x) => x[0] !== pismeno)).slice(0, 3).map((x) => x[0])]), presne: true }));
 }
 // ------------------------------------------------------------------ Ve kterém pohoří je…? (D018)
 const HORY_POHORI = [['Mont Blanc', 'Alpy'], ['Matterhorn', 'Alpy'], ['Zugspitze', 'Alpy'], ['Everest', 'Himálaj'], ['K2', 'Karákóram'], ['Aconcagua', 'Andy'],
@@ -1151,7 +1152,7 @@ const POHADKY = [
   ['Pinocchio', 'ITA', 'Dřevěného panáčka, kterému roste nos, když lže, vymyslel Ital Carlo Collodi.'],
   ['Malá mořská víla', 'DNK', 'Pohádku napsal Dán Hans Christian Andersen – v Kodani má mořská víla sochu.'],
   ['Sněhurka a sedm trpaslíků', 'DEU', 'Sněhurku zapsali v Německu bratři Grimmové.'],
-  ['Mauglí (Kniha džunglí)', 'IND', 'Mauglí vyrůstá v indické džungli s vlky, medvědem Balúem a panterem Bagírou.'],
+  ['Mauglí (Kniha džunglí)', 'IND', 'Mauglí vyrůstá v indické džungli s vlky, medvědem Balúem a panterem Bagírou. Příběhy napsal Rudyard Kipling, Brit narozený v Indii.', ['GBR']],
   ['Petr Pan', 'GBR', 'Petr Pan, který nechtěl vyrůst, létá nad Londýnem – napsal ho J. M. Barrie.'],
   ['Alenka v říši divů', 'GBR', 'Alenka spadla do králičí nory v Anglii – napsal ji Lewis Carroll.'],
   ['Medvídek Pú', 'GBR', 'Medvídek Pú žije ve Stokorcovém lese v Anglii – napsal ho A. A. Milne.'],
@@ -1168,9 +1169,9 @@ const POHADKY = [
 ];
 export function otazkyPohadky(info, n = 10) {
   const staty = [...new Set(POHADKY.map((p) => p[1]))].filter((id) => info[id]);
-  return zamichej(POHADKY.filter((p) => info[p[1]])).slice(0, n).map(([nazev, stat, proc]) => ({
+  return zamichej(POHADKY.filter((p) => info[p[1]])).slice(0, n).map(([nazev, stat, proc, bez = []]) => ({
     q: `📖 Odkud je pohádka „${nazev}“?`, a: info[stat].name,
-    moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat)).slice(0, 3).map((x) => info[x].name)]), vysvetleni: proc,
+    moznosti: zamichej([info[stat].name, ...zamichej(staty.filter((x) => x !== stat && !bez.includes(x))).slice(0, 3).map((x) => info[x].name)]), vysvetleni: proc,
   }));
 }
 
@@ -1205,11 +1206,11 @@ export function otazkyVyznamJmen(info, n = 10) {
 // ------------------------------------------------------------------ Čím je známé české město? (D044): jídla, výroba, tradice
 // [místo, čím je známé (otázka), vysvětlení]
 export const CESKA_MISTA = [
-  ['Pardubice', 'perníkem', 'Pardubický perník se peče už přes 400 let – a v Pardubicích je i Muzeum perníku.'],
+  ['Pardubice', 'perníkem', 'Pardubický perník se peče už přes 400 let – a kousek od Pardubic, v Rábech pod Kunětickou horou, je Perníková chaloupka s muzeem perníku.'],
   ['Olomouc', 'tvarůžky', 'Olomoucké tvarůžky jsou voňavý sýr – vyrábějí se v Lošticích nedaleko Olomouce.'],
   ['Karlovy Vary', 'lázeňskými oplatkami', 'Karlovarské oplatky se jedí k léčivé vodě z horkých pramenů.'],
   ['Hořice', 'trubičkami', 'Hořické trubičky jsou sladké trubičky plněné šlehačkou nebo krémem.'],
-  ['Štramberk', 'sladkými „ušima“', 'Štramberské uši připomínají pověst o Tatarech, kterým prý lidé uřezali uši.'],
+  ['Štramberk', 'sladkými „ušima“', 'Štramberské uši připomínají pověst o Tatarech, kteří prý svým zajatcům uřezávali uši.'],
   ['Znojmo', 'okurkami', 'Znojemské okurky se tu pěstují a nakládají už od 16. století.'],
   ['Třeboň', 'kapry a rybníky', 'Kolem Třeboně jsou stovky rybníků – největší z nich je Rožmberk.'],
   ['Žatec', 'chmelem', 'Žatecký chmel je slavný po celém světě. Ve městě je i chmelový maják.'],
@@ -1359,7 +1360,7 @@ export function otazkyOStatu(info, id) {
     const jina = tri((blizke.length >= 3 ? blizke : staty).map(([, x]) => x.mesta?.[0]), s.mesta[0]);
     otazky.push({ q: `🏙️ Jaké je hlavní město státu ${s.name}?`, a: s.mesta[0], moznosti: zamichej([s.mesta[0], ...jina]) });
   }
-  if (KONT[s.kont]) otazky.push({ q: `🌍 Na kterém světadílu leží ${s.name}?`, a: KONT[s.kont], moznosti: zamichej([KONT[s.kont], ...tri(Object.values(KONT), KONT[s.kont])]) });
+  if (KONT[s.kont]) otazky.push({ q: `🌍 Na kterém světadílu leží ${s.name}?`, a: KONT[s.kont], moznosti: zamichej([KONT[s.kont], ...tri(Object.values(KONT).filter((k) => k !== KONT[DRUHY_SVETADIL[id]]), KONT[s.kont])]) });
   if (s.meny?.[0]) {
     otazky.push({ q: `💰 Čím se platí ve státě ${s.name}?`, a: s.meny[0], moznosti: zamichej([s.meny[0], ...tri(staty.map(([, x]) => x.meny?.[0]).filter((m) => !s.meny.includes(m)), s.meny[0])]) });
   } else if (s.jazyky?.[0]) {
@@ -1436,14 +1437,14 @@ const PROC = [
   ['🌗 Proč se střídá den a noc?', 'Země se otáčí kolem své osy', ['Slunce na noc zhasne', 'Měsíc zakryje Slunce', 'Země obíhá kolem Měsíce'], 'Země se otočí jednou za 24 hodin. Kde je natočená ke Slunci, je den, na druhé straně noc.'],
   ['🍂 Proč máme roční období?', 'zemská osa je nakloněná', ['v létě jsme blíž ke Slunci', 'Slunce v zimě méně svítí', 'Měsíc zakrývá Slunce'], 'Země je nakloněná. Půl roku je k Slunci víc natočená severní polokoule (u nás léto), půl roku jižní (u nás zima).'],
   ['🌊 Proč je moře slané?', 'řeky do něj odnášejí soli z hornin', ['lidé do něj sypou sůl', 'rybám je to příjemné', 'déšť je slaný'], 'Řeky rozpouštějí soli z kamenů a nesou je do moře. Voda se z moře vypařuje, ale sůl v něm zůstává.'],
-  ['🌤️ Proč je obloha modrá?', 'vzduch rozptyluje modré světlo nejvíc', ['odráží se v ní moře', 'Slunce svítí modře', 'mraky jsou modré'], 'Sluneční světlo obsahuje všechny barvy. Vzduch nejvíc rozhazuje modrou – a ta k nám přichází z celé oblohy.'],
+  ['🌤️ Proč je obloha modrá?', 'vzduch rozptyluje modré světlo víc než červené', ['odráží se v ní moře', 'Slunce svítí modře', 'mraky jsou modré'], 'Sluneční světlo obsahuje všechny barvy. Vzduch rozhazuje modrou mnohem víc než červenou – a ta k nám pak přichází z celé oblohy.'],
   ['🌋 Proč sopky chrlí lávu?', 'pod zemí je žhavé roztavené kamení – magma', ['hoří v nich uhlí', 'zahřívá je Slunce', 'je v nich ropa'], 'Hluboko pod povrchem je tak horko, že se kameny taví na magma. Když se dostane ven, říká se mu láva.'],
   ['🏜️ Proč v poušti skoro neprší?', 'nad pouští klesá suchý vzduch a mraky nevznikají', ['písek odpuzuje vodu', 'velbloudi vypijí déšť', 'Slunce kapky spálí'], 'Nad velkými pouštěmi klesá suchý teplý vzduch. Aby pršelo, musí vzduch stoupat a ochlazovat se – tady se to skoro neděje.'],
   ['🏔️ Proč je na horách chladněji?', 'čím výš, tím je vzduch řidší a chladnější', ['hory jsou dál od Slunce', 'na hory nesvítí Slunce', 'sníh je tam pořád'], 'Každých 1 000 metrů výšky je asi o 6 °C chladněji. Proto je na Sněžce zima, i když je v nížině teplo.'],
   ['🌙 Proč je u moře příliv a odliv?', 'Měsíc přitahuje vodu v oceánech', ['fouká vítr', 'velryby vypouštějí vodu', 'Země se nafukuje'], 'Měsíc svou přitažlivostí trochu táhne oceány k sobě. Hladina proto dvakrát za den stoupá a klesá.'],
   ['🌘 Proč vidíme Měsíc pokaždé jinak?', 'vidíme jinou část, na kterou svítí Slunce', ['Měsíc se zmenšuje a roste', 'zakrývají ho mraky', 'Země mu dělá stín'], 'Měsíc sám nesvítí – svítí na něj Slunce. Jak obíhá kolem Země, vidíme z osvětlené půlky větší či menší kus.'],
   ['❄️ Proč někdy padá sníh místo deště?', 'v mracích je mráz a voda zmrzne na krystalky', ['sníh je zmrzlý mrak', 'sníh padá jen v noci', 'déšť se cestou zastaví'], 'Když je v mracích i pod nimi pod nulou, kapky zmrznou na šestiúhelníkové krystalky – sněhové vločky.'],
-  ['🏞️ Proč tečou řeky do moře?', 'voda teče z kopce dolů a moře je nejníž', ['moře vodu nasává', 'řeky tlačí vítr', 'tak je to nakreslené na mapě'], 'Voda teče vždy z výšky dolů. Hladina moře je nejníže, proto tam řeky nakonec dotečou.'],
+  ['🏞️ Proč tečou řeky do moře?', 'voda teče z kopce dolů a moře je nejníž', ['moře vodu nasává', 'řeky tlačí vítr', 'tak je to nakreslené na mapě'], 'Voda teče vždy z výšky dolů. Moře bývá nejníž, a tak tam většina řek nakonec doteče – některé ale skončí v jezeře nebo vyschnou v poušti.'],
   ['🎄 Proč se v Austrálii slaví Vánoce v létě?', 'leží na jižní polokouli, kde jsou roční období obráceně', ['v Austrálii nikdy není zima', 'Vánoce tam slaví v červenci', 'Santa tam jezdí na surfu'], 'Když je u nás zima, je na jižní polokouli léto. Australané proto slaví Vánoce často na pláži.'],
 ];
 export function otazkyProc(n = 10) {
@@ -1480,8 +1481,8 @@ export function otazkyPouste(info, n = 10) {
 
 // ------------------------------------------------------------------ Objevitelé (D048): kdo co dokázal
 const OBJEVITELE = [
-  ['Kryštof Kolumbus', 'doplul přes Atlantik do Ameriky', 'V roce 1492 doplul Kolumbus na ostrovy v Karibiku. Myslel si, že je v Indii – proto se tamním lidem říkalo Indiáni.'],
-  ['Vasco da Gama', 'doplul kolem Afriky do Indie', 'V roce 1498 obeplul Vasco da Gama jih Afriky a jako první Evropan doplul po moři do Indie.'],
+  ['Kryštof Kolumbus', 'v roce 1492 doplul přes Atlantik do Ameriky', 'V roce 1492 doplul Kolumbus na ostrovy v Karibiku. Myslel si, že je v Indii – proto se tamním lidem říkalo Indiáni.'],
+  ['Vasco da Gama', 'doplul kolem Afriky do Indie', 'V roce 1498 obeplul Vasco da Gama jih Afriky a jako první Evropan tak doplul lodí z Evropy až do Indie.'],
   ['Fernão de Magalhães', 'vedl první plavbu kolem světa', 'Jeho výprava vyplula v roce 1519. Magalhães cestou zahynul, ale loď Victoria se po třech letech vrátila – obeplula celý svět.'],
   ['James Cook', 'zmapoval pobřeží Austrálie a Nového Zélandu', 'Kapitán Cook v roce 1770 připlul k východnímu pobřeží Austrálie a nakreslil mapy, které se dlouho používaly.'],
   ['Roald Amundsen', 'jako první stál na jižním pólu', 'Nor Amundsen dorazil na jižní pól v prosinci 1911 se psím spřežením – o pět týdnů dřív než Angličan Scott.'],
@@ -1525,7 +1526,7 @@ const ZAJIMAVA_TVRZENI = [
   ['V Česku žije víc lidí než v Německu.', false, 'Německo má asi 84 milionů obyvatel, Česko asi 11 milionů.'],
   ['Eiffelova věž stojí v Římě.', false, 'Eiffelova věž stojí v Paříži ve Francii.'],
   ['Dunaj protéká Vídní, Bratislavou i Budapeští.', true, 'Dunaj protéká hned čtyřmi hlavními městy: Vídní, Bratislavou, Budapeští a Bělehradem.'],
-  ['V Mrtvém moři se člověk nepotopí.', true, 'Mrtvé moře je tak slané, že člověk na hladině plave sám od sebe.'],
+  ['V Mrtvém moři tě voda nadnáší víc než v obyčejném moři.', true, 'Mrtvé moře je tak slané, že člověk leží na hladině skoro sám od sebe. Slaná voda ale v očích a v puse moc pálí.'],
   ['Měsíc svítí vlastním světlem.', false, 'Měsíc sám nesvítí – jen odráží světlo Slunce.'],
   ['Lední medvěd má pod bílou srstí černou kůži.', true, 'Černá kůže lépe chytá teplo ze Slunce a srst ho drží.'],
   ['Velbloud má ve hrbu vodu.', false, 'Ve hrbu má velbloud tuk – zásobu energie. Bez vody ale vydrží i mnoho dní.'],
@@ -1730,7 +1731,7 @@ const MAJI_I_JINOU = { ITA: ['C/E/F'], DNK: ['C/E/F'], CHE: ['C/E/F'], ISR: ['C/
 // Zásuvky, které na obrázku vypadají skoro stejně, nedávat do jedné otázky (tři dírky do trojúhelníku, šikmé štěrbiny).
 const PODOBNE_ZASUVKY = { J: 'trojuhelnik', N: 'trojuhelnik', 'D/M': 'trojuhelnik', I: 'sikme', H: 'sikme' };
 const podobneZasuvky = (a, b) => a === b || (!!PODOBNE_ZASUVKY[a] && PODOBNE_ZASUVKY[a] === PODOBNE_ZASUVKY[b]);
-const POPIS_ZASUVKY = { 'C/E/F': 'dvě kulaté dírky', G: 'tři hranaté dírky', 'A/B': 'dvě ploché štěrbiny a kulatá dírka', I: 'tři šikmé štěrbiny', H: 'tři štěrbiny do tvaru Y',
+const POPIS_ZASUVKY = { 'C/E/F': 'dvě kulaté dírky', G: 'tři hranaté dírky', 'A/B': 'dvě ploché štěrbiny a kulatá dírka', I: 'dvě šikmé štěrbiny a jedna svislá', H: 'tři štěrbiny do tvaru Y',
   J: 'tři kulaté dírky do trojúhelníku', N: 'tři kulaté dírky do trojúhelníku', L: 'tři kulaté dírky v řadě', K: 'dvě kulaté dírky a půlkulatá pod nimi', 'D/M': 'tři velké kulaté dírky' };
 // Do britské, americké a australské zásuvky česká zástrčka nevleze. Do ostatních často jde aspoň plochá zástrčka od nabíječky.
 const BEZ_REDUKCE_NE = ['G', 'A/B', 'I'];
@@ -1781,7 +1782,7 @@ const UDALOSTI_DRIVE = [
   ['Karel IV. založil v Praze univerzitu', 1348],
   ['Začala stavba Karlova mostu', 1357],
   ['V Kostnici upálili mistra Jana Husa', 1415],
-  ['Gutenberg vymyslel knihtisk', 1450, true],
+  ['Gutenberg vymyslel v Evropě knihtisk s pohyblivými písmeny', 1450, true],
   ['Kolumbus doplul do Ameriky', 1492],
   ['Bitva na Bílé hoře', 1620],
   ['Jan Amos Komenský vydal obrázkovou učebnici Orbis pictus', 1658],
@@ -1805,10 +1806,10 @@ const UDALOSTI_DRIVE = [
   ['Magalhãesova výprava jako první obeplula svět', 1522],
   ['Bell vynalezl telefon', 1876],
   ['Edison předvedl žárovku', 1879],
-  ['Karl Benz postavil první automobil', 1886],
+  ['Karl Benz si nechal patentovat první automobil s benzinovým motorem', 1886],
   ['Amundsen jako první stanul na jižním pólu', 1911],
   ['Vypustili první družici Sputnik', 1957],
-  ['Vznikl web – World Wide Web', 1991],
+  ['Web (World Wide Web) se otevřel lidem po celém světě', 1991],
   ['Astronauti Artemis II po 53 letech zase obletěli Měsíc', 2026],
 ];
 const rokText = ([, rok, asi]) => `${asi ? 'asi ' : ''}${rok < 0 ? `${-rok} před naším letopočtem` : `v roce ${rok}`}`;
@@ -1894,15 +1895,15 @@ export function seradUdalosti({ kol = 5, onKonec } = {}) {
 // ------------------------------------------------------------------ Dinosauři (D051): ve kterém období žil a kde ho našli.
 // [jméno, období (trias/jura/křída), asi před kolika miliony let, stát nálezu, poznámka]
 const DINOSAURI_KVIZ = [
-  ['Tyrannosaurus rex', 'křída', 67, 'USA', 'Byl to jeden z největších masožravců všech dob.'],
-  ['Triceratops', 'křída', 67, 'USA', 'Měl tři rohy a velký kostěný límec.'],
+  ['Tyrannosaurus rex', 'křída', 67, 'USA', 'Byl to jeden z největších masožravců všech dob.', 'Kanada'],
+  ['Triceratops', 'křída', 67, 'USA', 'Měl tři rohy a velký kostěný límec.', 'Kanada'],
   ['Velociraptor', 'křída', 73, 'Mongolsko', 'Byl velký asi jako krocan a měl peří.'],
   ['Spinosaurus', 'křída', 96, 'Egypt', 'Měl na zádech plachtu a lovil ryby.'],
   ['Argentinosaurus', 'křída', 94, 'Argentina', 'Patří k největším zvířatům, která kdy chodila po souši.'],
-  ['Iguanodon', 'křída', 125, 'Belgie', 'V belgickém uhelném dole našli kostry 38 iguanodonů najednou.'],
-  ['Parasaurolophus', 'křída', 75, 'Kanada', 'Dutým hřebenem na hlavě prý troubil jako na trubku.'],
-  ['Ankylosaurus', 'křída', 67, 'USA', 'Měl pancíř a na konci ocasu kostěný palcát.'],
-  ['Burianosaurus', 'křída', 94, 'Česko', 'Jediný dinosaurus z Česka – našli ho u Kutné Hory.'],
+  ['Iguanodon', 'křída', 125, 'Belgie', 'V belgickém uhelném dole našli kostry 38 iguanodonů najednou.', 'Německo'],
+  ['Parasaurolophus', 'křída', 75, 'Kanada', 'Dutým hřebenem na hlavě prý troubil jako na trubku.', 'USA'],
+  ['Ankylosaurus', 'křída', 67, 'USA', 'Měl pancíř a na konci ocasu kostěný palcát.', 'Kanada'],
+  ['Burianosaurus', 'křída', 94, 'Česko', 'První pojmenovaný dinosaurus z Česka – našli ho u Kutné Hory.'],
   ['Stegosaurus', 'jura', 152, 'USA', 'Na zádech měl velké kostěné desky.'],
   ['Brachiosaurus', 'jura', 154, 'USA', 'Krk měl tak dlouhý, že by nahlédl do okna ve třetím patře.'],
   ['Diplodocus', 'jura', 153, 'USA', 'Byl dlouhý kolem 25 metrů – hlavně díky dlouhému krku a ocasu.'],
@@ -1913,11 +1914,11 @@ const DINOSAURI_KVIZ = [
 const OBDOBI_DINO = { trias: 'trias (začátek doby dinosaurů)', jura: 'jura', 'křída': 'křída (konec doby dinosaurů)' };
 export function otazkyDinosauri(n = 10) {
   const staty = [...new Set(DINOSAURI_KVIZ.map((d) => d[3]))];
-  return zamichej(DINOSAURI_KVIZ).slice(0, n).map(([jmeno, obdobi, mil, stat, pozn], i) => {
-    const vysvetleni = `${jmeno} žil ${obdobi === 'křída' ? 've křídě' : obdobi === 'jura' ? 'v juře' : 'v triasu'}, asi před ${mil} miliony let. Našli ho: ${stat}. ${pozn}`;
+  return zamichej(DINOSAURI_KVIZ).slice(0, n).map(([jmeno, obdobi, mil, stat, pozn, taky], i) => {
+    const vysvetleni = `${jmeno} žil ${obdobi === 'křída' ? 've křídě' : obdobi === 'jura' ? 'v juře' : 'v triasu'}, asi před ${mil} miliony let. Našli ho: ${stat}${taky ? ` (a také ${taky})` : ''}. ${pozn}`;
     return i % 2 === 0
       ? { q: `🦖 Ve kterém období žil ${jmeno}?`, a: OBDOBI_DINO[obdobi], moznosti: Object.values(OBDOBI_DINO), vysvetleni }
-      : { q: `🦴 Ve kterém dnešním státě našli dinosaura ${jmeno}?`, a: stat, moznosti: tri(staty, stat), vysvetleni };
+      : { q: `🦴 Ve kterém dnešním státě našli dinosaura ${jmeno}?`, a: stat, moznosti: tri(staty.filter((x) => x !== taky), stat), vysvetleni };
   });
 }
 
@@ -2004,7 +2005,7 @@ const POVRCHY = [
   ['jupiter', 'Jupiter', 'Největší planeta – pruhy mraků a Velká rudá skvrna, obří bouře větší než Země.'],
   ['saturn', 'Saturn', 'Žlutohnědé pruhy mraků. Kolem Saturnu jsou nádherné prstence z ledu a kamení.'],
   ['uran', 'Uran', 'Světle modrozelený a skoro bez skvrn – ledový obr, který obíhá Slunce vleže na boku.'],
-  ['neptun', 'Neptun', 'Sytě modrý – nejvzdálenější planeta, kde foukají nejrychlejší větry ve Sluneční soustavě.'],
+  ['neptun', 'Neptun', 'Modrozelený jako Uran, jen o kousek modřejší – nejvzdálenější planeta, kde foukají nejrychlejší větry ve Sluneční soustavě.'],
   ['slunce', 'Slunce', 'Žhavá koule plynu – naše hvězda, ne planeta. Všechny planety obíhají kolem ní.'],
 ];
 export function otazkyPovrchPlanet(n = 8) {

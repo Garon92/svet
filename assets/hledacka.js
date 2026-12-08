@@ -2,10 +2,10 @@
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 // Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=8426f073';
-import { h } from './dom.js?v=8426f073';
-import { mluv } from './hlas.js?v=8426f073';
-import { oslava, zvuk } from './efekty.js?v=8426f073';
+import { posunNaMape } from './vyrez-mapy.js?v=3d079553';
+import { h } from './dom.js?v=3d079553';
+import { mluv } from './hlas.js?v=3d079553';
+import { oslava, zvuk } from './efekty.js?v=3d079553';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }
@@ -23,14 +23,14 @@ export const UKOLY = [
   ['kilimandzaro', 'Najdi nejvyšší horu Afriky', '⛰️', 'Afrika', { bod: [37.355, -3.066], dosah: 250 }, 'Kilimandžáro (5 895 m) je spící sopka a na vrcholu má sníh, i když leží skoro na rovníku.', 0],
   ['bajkal', 'Najdi nejhlubší jezero světa', '💧', 'Asie', { bod: [108.1, 53.6], dosah: 350 }, 'Bajkal je hluboký 1 642 metrů. Je v něm pětina sladké vody všech jezer na světě.', 0],
   ['utes', 'Najdi největší korálový útes', '🐠', 'Austrálie a Oceánie', { bod: [146.5, -17.5], dosah: 800 }, 'Velký bariérový útes u Austrálie je dlouhý přes 2 000 km – je vidět i z vesmíru.', 0],
-  ['mrtve', 'Najdi nejníž položené místo na souši', '🧂', 'Asie', { bod: [35.5, 31.5], dosah: 120 }, 'Břeh Mrtvého moře je asi 440 m pod hladinou oceánu. Voda je tak slaná, že se v ní nedá potopit.', 0],
+  ['mrtve', 'Najdi nejníž položené místo na souši', '🧂', 'Asie', { bod: [35.5, 31.5], dosah: 120 }, 'Břeh Mrtvého moře je asi 440 m pod hladinou oceánu. Voda je tak slaná, že tě nadnese jako matrace.', 0],
   ['prikop', 'Najdi nejhlubší místo oceánů', '🌊', 'Tichý oceán', { bod: [142.2, 11.35], dosah: 350 }, 'Mariánský příkop je hluboký skoro 11 km – Mount Everest by se do něj schoval celý.', 0],
   ['snezka', 'Najdi nejvyšší horu Česka', '🇨🇿', 'Evropa', { bod: [15.74, 50.736], dosah: 30 }, 'Sněžka v Krkonoších má 1 603 m. Vede na ni lanovka a stojí na ní česko-polská hranice.', 0],
   ['fuji', 'Najdi nejvyšší horu Japonska', '🗻', 'Asie', { bod: [138.727, 35.361], dosah: 150 }, 'Fudži je sopka vysoká 3 776 m. Japonci ji považují za posvátnou a v létě na ni lezou tisíce lidí.', 0],
   ['iguacu', 'Najdi nejširší vodopády světa', '💦', 'Jižní Amerika', { bod: [-54.44, -25.69], dosah: 200 }, 'Vodopády Iguaçu na hranici Brazílie a Argentiny tvoří skoro 300 vodopádů vedle sebe.', 0],
   ['panama', 'Najdi průplav mezi dvěma oceány', '🚢', 'Severní Amerika', { bod: [-79.68, 9.08], dosah: 150 }, 'Panamským průplavem proplouvají lodě z Atlantiku do Tichého oceánu. Nemusí obeplouvat celou Jižní Ameriku.', 0],
   ['kaspicke', 'Najdi největší jezero světa', '🐟', 'Asie', { bod: [50.5, 41.5], dosah: 550 }, 'Kaspické moře je ve skutečnosti obrovské slané jezero – větší než celé Německo.', 0],
-  ['andy', 'Najdi nejdelší pohoří světa', '🦙', 'Jižní Amerika', { cara: [[-75, 8], [-78, -2], [-77, -10], [-70, -18], [-68, -25], [-70, -33], [-71, -42], [-73, -50]], dosah: 350 }, 'Andy se táhnou 7 000 km podél celé Jižní Ameriky. Žijí tam lamy a kondoři.', 0],
+  ['andy', 'Najdi nejdelší pohoří na souši', '🦙', 'Jižní Amerika', { cara: [[-75, 8], [-78, -2], [-77, -10], [-70, -18], [-68, -25], [-70, -33], [-71, -42], [-73, -50]], dosah: 350 }, 'Andy se táhnou 7 000 km podél celé Jižní Ameriky. Žijí tam lamy a kondoři.', 0],
   ['vesuv', 'Najdi sopku, která zasypala Pompeje', '🏛️', 'Evropa', { bod: [14.426, 40.821], dosah: 120 }, 'Vesuv vybuchl v roce 79 a popel zasypal římská města Pompeje a Herculaneum.', 0],
   ['island', 'Najdi ostrov ohně a ledu', '🔥', 'Evropa', { bod: [-19, 64.9], dosah: 350 }, 'Na Islandu jsou sopky pod ledovci a horké prameny – teplou vodou z nich tam topí v domech.', 0],
   ['madagaskar', 'Najdi ostrov, kde žijí lemuři', '🐒', 'Afrika', { bod: [46.8, -19], dosah: 550 }, 'Madagaskar je čtvrtý největší ostrov světa. Lemuři žijí ve volné přírodě jen tady.', 0],
@@ -66,7 +66,7 @@ export const UKOLY_DINO = [
   ['archeopteryx', 'Najdi, kde našli praptáka archeopteryxe', '🪶', 'Evropa', { bod: [11.0, 48.89], dosah: 400 }, 'Archeopteryx – napůl dinosaurus, napůl pták – se našel v kamenolomech u Solnhofenu v Německu.', 0],
   ['stegosaurus', 'Najdi, kde našli stegosaura s deskami na zádech', '🦕', 'Severní Amerika', { bod: [-105.2, 38.5], dosah: 700 }, 'Stegosaura objevili v Coloradu v USA. Mozek měl prý velký jen jako vlašský ořech.', 1],
   ['argentinosaurus', 'Najdi, kde našli jednoho z největších dinosaurů', '🦕', 'Jižní Amerika', { bod: [-68.9, -38.95], dosah: 900 }, 'Argentinosaurus z argentinské Patagonie byl dlouhý přes 30 metrů – jako tři autobusy za sebou.', 0],
-  ['burianosaurus', 'Najdi, kde našli jediného dinosaura z Česka', '🇨🇿', 'Evropa', { bod: [15.27, 49.95], dosah: 150 }, 'Burianosaura našli u Kutné Hory. Je to zatím jediný dinosaurus z Česka – pojmenovali ho po malíři Zdeňku Burianovi.', 1],
+  ['burianosaurus', 'Najdi, kde našli prvního pojmenovaného dinosaura z Česka', '🇨🇿', 'Evropa', { bod: [15.27, 49.95], dosah: 150 }, 'Burianosaura našli u Kutné Hory. Je to první dinosaurus z Česka, který dostal vlastní jméno – pojmenovali ho po malíři Zdeňku Burianovi.', 1],
 ];
 
 export function vzdalenostOdCile(cil, bod) {

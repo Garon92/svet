@@ -1,8 +1,8 @@
 // Výpravy s průvodcem: glóbus sám letí z místa na místo, ukazuje karty a čte texty nahlas.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=8426f073';
-import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=8426f073';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=8426f073';
+import { h, listovaniPrstem, ostrejsiNahled, popisekFotky, souborCommons } from './dom.js?v=3d079553';
+import { ctiPrvek, ctiSam, tlacitkoCti, umiCesky, ztlum } from './hlas.js?v=3d079553';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=3d079553';
 
 // Každá zastávka: kam letět (bod + zoom), nadpis, text, případně článek na Wikipedii (kvůli fotce),
 // zvýrazněný stát nebo řeka a vrstvy, které se mají zapnout.
@@ -82,9 +82,9 @@ export const VYPRAVY = [
       { nadpis: 'Hřensko', bod: [14.2306, 50.8736], zoom: 13, wiki: 'Hřensko', text: 'Nejníže položené místo Česka – hladina Labe u Hřenska, jen 115 metrů nad mořem.' },
       { nadpis: 'Macocha', bod: [16.7370, 49.3735], zoom: 14, wiki: 'Macocha', text: 'Propast v Moravském krasu hluboká přes 138 metrů. Na dně teče podzemní říčka Punkva.' },
       { nadpis: 'Hranická propast', bod: [17.7478, 49.5308], zoom: 14, wiki: 'Hranická propast', text: 'Nejhlubší zatopená propast na světě – potápěči a roboti změřili přes 470 metrů a dno pořád nenašli.' },
-      { nadpis: 'Lipno', bod: [14.15, 48.66], zoom: 10, wiki: 'Vodní nádrž Lipno', text: 'Největší vodní nádrž Česka. Lidé jí říkají Jihočeské moře.' },
+      { nadpis: 'Lipno', bod: [14.15, 48.66], zoom: 10, wiki: 'Vodní nádrž Lipno', text: 'Rozlohou největší vodní nádrž Česka. Lidé jí říkají Jihočeské moře.' },
       { nadpis: 'Černé jezero', bod: [13.1821, 49.1806], zoom: 13, wiki: 'Černé jezero', text: 'Největší přírodní jezero Česka na Šumavě – vzniklo po ledovci.' },
-      { nadpis: 'Praha', bod: [14.42, 50.08], zoom: 10, wiki: 'Praha', text: 'Největší město Česka s přes milionem obyvatel – a s největším hradním areálem na světě.' },
+      { nadpis: 'Praha', bod: [14.42, 50.08], zoom: 10, wiki: 'Praha', text: 'Největší město Česka s přes milionem obyvatel – a s jedním z největších hradních areálů na světě.' },
     ],
   },
   {
@@ -96,14 +96,14 @@ export const VYPRAVY = [
       { nadpis: 'Gregor Mendel', bod: [16.5937, 49.1913], zoom: 15, wiki: 'Gregor Johann Mendel', text: 'V brněnském klášteře zkoumal Gregor Mendel hrách a objevil, jak se vlastnosti dědí z rodičů na děti. Je otcem genetiky.' },
       { nadpis: 'Viktor Kaplan', bod: [16.6068, 49.2265], zoom: 13, wiki: 'Viktor Kaplan', text: 'V Brně vymyslel Viktor Kaplan vodní turbínu, která vyrábí elektřinu v přehradách po celém světě.' },
       { nadpis: 'Jaroslav Heyrovský', bod: [14.4227, 50.0745], zoom: 14, wiki: 'Jaroslav Heyrovský', text: 'Pražský chemik Jaroslav Heyrovský vynalezl polarograf a v roce 1959 dostal Nobelovu cenu.' },
-      { nadpis: 'Otto Wichterle', bod: [14.3700, 50.0950], zoom: 13, wiki: 'Otto Wichterle', text: 'Otto Wichterle vynalezl měkké kontaktní čočky – první vyrobil doma na stavebnici Merkur.' },
+      { nadpis: 'Otto Wichterle', bod: [14.3700, 50.0950], zoom: 13, wiki: 'Otto Wichterle', text: 'Otto Wichterle vynalezl měkké kontaktní čočky. Doma ze stavebnice Merkur sestavil přístroj, který je uměl odlévat.' },
     ],
   },
   {
     id: 'hanzelka', nazev: 'Hanzelka a Zikmund Afrikou', ikona: '🚙', popis: 'Dva čeští cestovatelé projeli v letech 1947–1950 tatrovkou celou Afriku.',
     kroky: [
-      { nadpis: 'Start v Praze', bod: [14.42, 50.09], zoom: 9, wiki: 'Jiří Hanzelka', text: 'Jiří Hanzelka a Miroslav Zikmund vyrazili v dubnu 1947 ze Zlína a Prahy ve stříbrné Tatře 87. Chtěli ukázat svět a dokázat, že české auto vydrží všechno.' },
-      { nadpis: 'Přes Středomoří do Tunisu', bod: [10.18, 36.8], zoom: 7, wiki: 'Tunis', text: 'Přes Itálii a Středozemní moře se dostali do Tunisu – a do Afriky.' },
+      { nadpis: 'Start v Praze', bod: [14.42, 50.09], zoom: 9, wiki: 'Jiří Hanzelka', text: 'Jiří Hanzelka a Miroslav Zikmund vyrazili 22. dubna 1947 z Prahy ve stříbrné Tatře 87. Chtěli ukázat svět a dokázat, že české auto vydrží všechno.' },
+      { nadpis: 'Lodí do Maroka', bod: [-6.5, 32.5], zoom: 5, wiki: 'Maroko', text: 'Přes Německo, Švýcarsko a Francii dojeli do Marseille a lodí se přeplavili do Maroka – do Afriky.' },
       { nadpis: 'Poušť v Libyi', bod: [20, 30], zoom: 5, wiki: 'Libyjská poušť', text: 'Projeli pouští Libye po stopách války – v písku ještě ležely tanky a miny.' },
       { nadpis: 'Pyramidy v Egyptě', bod: [31.13, 29.98], zoom: 10, wiki: 'Gízská nekropole', text: 'V Egyptě vyjeli tatrovkou až k pyramidám v Gíze.' },
       { nadpis: 'Súdán a Etiopie', bod: [38.75, 9.03], zoom: 6, wiki: 'Addis Abeba', text: 'Přes Súdán a hory Etiopie pokračovali na jih. Cesty byly rozbité a mosty často chyběly.' },
@@ -140,7 +140,7 @@ export const VYPRAVY = [
       { nadpis: 'Hřensko – nejnižší místo', bod: [14.24, 50.87], zoom: 12, wiki: 'Hřensko', text: 'Labe u Hřenska je nejníž položené místo Česka – jen 115 m nad mořem. Odtud řeka teče do Německa.' },
       { nadpis: 'Lobendava – nejsevernější', bod: [14.32, 51.06], zoom: 11, wiki: 'Lobendava', text: 'U Lobendavy ve Šluknovském výběžku je nejsevernější bod Česka.' },
       { nadpis: 'Sněžka – nejvyšší hora', bod: [15.74, 50.736], zoom: 12, wiki: 'Sněžka', text: 'Na Sněžce (1 603 m) se dá stát jednou nohou v Česku a druhou v Polsku.' },
-      { nadpis: 'Králický Sněžník – tři moře', bod: [16.85, 50.207], zoom: 11, wiki: 'Králický Sněžník (hora)', text: 'Na Králickém Sněžníku je rozvodí tří moří – Severního, Baltského a Černého.' },
+      { nadpis: 'Králický Sněžník – tři moře', bod: [16.85, 50.207], zoom: 11, wiki: 'Králický Sněžník (hora)', text: 'V pohoří Králický Sněžník, na hoře Klepý, je rozvodí tří moří – Severního, Baltského a Černého.' },
       { nadpis: 'Bukovec – nejvýchodnější', bod: [18.86, 49.55], zoom: 11, wiki: 'Bukovec (okres Frýdek-Místek)', text: 'Obec Bukovec u Jablunkova je nejvýchodnější místo Česka, u hranice s Polskem a Slovenskem.' },
       { nadpis: 'Soutok Moravy a Dyje', bod: [16.94, 48.62], zoom: 11, wiki: 'Morava (řeka)', text: 'Na soutoku se stýkají hranice Česka, Slovenska a Rakouska. Lužní lesy tu bývají zaplavené.' },
       { nadpis: 'Vyšší Brod – nejjižnější', bod: [14.33, 48.55], zoom: 11, wiki: 'Vyšší Brod', text: 'Nejjižnější bod Česka je u Studánek nedaleko Vyššího Brodu na Šumavě.' },
@@ -165,14 +165,14 @@ export const VYPRAVY = [
       { nadpis: 'Ústí Amazonky', bod: [-49.5, -0.5], zoom: 7, wiki: 'Amazonka', text: 'Amazonka vlévá do Atlantského oceánu tolik vody, že je moře sladké ještě daleko od pobřeží. Je to nejvodnatější řeka světa.' },
       { nadpis: 'Setkání vod u Manausu', bod: [-59.9, -3.13], zoom: 10.5, wiki: 'Encontro das Águas', text: 'U města Manaus se slévá černá řeka Rio Negro se světlou Solimões. Kilometry tečou vedle sebe a nemíchají se.' },
       { nadpis: 'Deštný prales', bod: [-63, -4], zoom: 7, wiki: 'Amazonský deštný prales', text: 'Amazonský prales je největší deštný prales světa. Žije tu desetina všech druhů zvířat a rostlin – mnohé ještě nikdo nepojmenoval.' },
-      { nadpis: 'Iquitos', bod: [-73.25, -3.75], zoom: 10, wiki: 'Iquitos', text: 'Iquitos v Peru je největší město na světě, kam nevede žádná silnice. Dostanete se sem jen lodí nebo letadlem.' },
+      { nadpis: 'Iquitos', bod: [-73.25, -3.75], zoom: 10, wiki: 'Iquitos', text: 'Iquitos v Peru je největší město světa, kam nevede silnice ze zbytku země. Dostanete se sem jen lodí nebo letadlem.' },
       { nadpis: 'Pramen v Andách', bod: [-71.69, -15.52], zoom: 9, wiki: 'Amazonka', text: 'Amazonka pramení vysoko v peruánských Andách, jen asi 150 km od Tichého oceánu – a teče přes celý světadíl až do Atlantiku.' },
     ],
   },
   {
     id: 'antarktida', nazev: 'Výprava do Antarktidy', ikona: '🐧', popis: 'Za tučňáky, k české polární stanici a až na jižní pól.',
     kroky: [
-      { nadpis: 'Ushuaia', bod: [-68.3, -54.8], zoom: 10, wiki: 'Ushuaia', text: 'Ushuaia v Argentině je nejjižnější město světa. Odtud vyplouvají lodě do Antarktidy.' },
+      { nadpis: 'Ushuaia', bod: [-68.3, -54.8], zoom: 10, wiki: 'Ushuaia', text: 'Ushuaia v Argentině je jedno z nejjižnějších měst světa. Odtud vyplouvají lodě do Antarktidy.' },
       { nadpis: 'Drakeův průliv', bod: [-63, -58], zoom: 5, wiki: 'Drakeův průliv', text: 'Mezi Jižní Amerikou a Antarktidou je nejbouřlivější moře světa. Vlny tu bývají vysoké jako dům.' },
       { nadpis: 'Tučňáci', bod: [-62.5, -64.5], zoom: 7, wiki: 'Antarktický poloostrov', text: 'Na Antarktickém poloostrově žijí kolonie tučňáků oslích a uzdičkových. Na souši chodí nemotorně, ale ve vodě jsou rychlí jako šipka.' },
       { nadpis: 'Česká stanice Mendel', bod: [-57.88, -63.8], zoom: 9, wiki: 'Mendelova polární stanice', text: 'Na ostrově Jamese Rosse stojí česká polární stanice Johanna Gregora Mendela. Čeští vědci tu v létě zkoumají ledovce, horniny i lišejníky.' },
@@ -185,7 +185,7 @@ export const VYPRAVY = [
     id: 'hedvabna', nazev: 'Hedvábná stezka', ikona: '🐫', popis: 'Po staré obchodní cestě z Číny přes pouště a oázy až do Benátek.',
     kroky: [
       { nadpis: 'Si-an', bod: [108.94, 34.34], zoom: 9, wiki: 'Terakotová armáda', text: 'Odsud, ze starého hlavního města Číny, vyrážely karavany s hedvábím. Nedaleko je Terakotová armáda – tisíce hliněných vojáků.' },
-      { nadpis: 'Tun-chuang', bod: [94.66, 40.14], zoom: 9, wiki: 'Mo-kao', text: 'Oáza na okraji pouště Gobi. V jeskyních Mo-kao jsou stovky maleb a soch – a našla se tu nejstarší tištěná kniha na světě.' },
+      { nadpis: 'Tun-chuang', bod: [94.66, 40.14], zoom: 9, wiki: 'Mo-kao', text: 'Oáza na okraji pouště Gobi. V jeskyních Mo-kao jsou stovky maleb a soch – a našla se tu nejstarší dochovaná tištěná kniha s datem.' },
       { nadpis: 'Kašgar', bod: [75.99, 39.47], zoom: 10, wiki: 'Kašgar', text: 'Kašgar je oáza mezi horami Pamíru a pouští Taklamakan. Na jeho trhu se obchoduje už dva tisíce let.' },
       { nadpis: 'Samarkand', bod: [66.97, 39.65], zoom: 12, wiki: 'Samarkand', text: 'Samarkand v Uzbekistánu má náměstí Registán s modrými mozaikami. Bylo to jedno z nejbohatších obchodních měst stezky.' },
       { nadpis: 'Buchara', bod: [64.42, 39.77], zoom: 12, wiki: 'Buchara', text: 'Buchara má staré kryté bazary, kde se dodnes prodává koření, koberce a látky – jako za časů karavan.' },
@@ -249,7 +249,7 @@ export const VYPRAVY = [
     id: 'ceske-svycarsko', nazev: 'České Švýcarsko', ikona: '🪨', vrstvy: ['teren'], popis: 'Pískovcové skály, Pravčická brána, soutěsky Kamenice a nejnižší místo Česka u Hřenska.',
     kroky: [
       { nadpis: 'Hřensko', bod: [14.2453, 50.8747], zoom: 14, pitch: 55, bearing: 60, wiki: 'Hřensko', reka: 'Labe', text: 'Vesnička Hřensko leží v soutěsce u Labe. Je tu nejnižší místo Česka – hladina Labe jen asi 115 metrů nad mořem.' },
-      { nadpis: 'Pravčická brána', bod: [14.2817, 50.8845], zoom: 15, pitch: 65, bearing: 30, wiki: 'Pravčická brána', text: 'Pravčická brána je největší přírodní skalní brána v Evropě – oblouk je široký přes 26 metrů. Na bránu se nesmí, aby se kámen nepoškodil.' },
+      { nadpis: 'Pravčická brána', bod: [14.2817, 50.8845], zoom: 15, pitch: 65, bearing: 30, wiki: 'Pravčická brána', text: 'Pravčická brána je největší pískovcová skalní brána v Evropě – oblouk je široký přes 26 metrů. Na bránu se nesmí, aby se kámen nepoškodil.' },
       { nadpis: 'Soutěsky Kamenice', bod: [14.301, 50.856], zoom: 14.5, pitch: 60, bearing: 300, wiki: 'Soutěsky Kamenice', text: 'V Edmundově a Divoké soutěsce se jezdí na loďkách mezi skalami. Převozník cestou vypráví a ukáže i malý vodopád.' },
       { nadpis: 'Jetřichovické vyhlídky', bod: [14.3936, 50.8614], zoom: 14, pitch: 60, bearing: 200, wiki: 'Jetřichovice', text: 'Nad Jetřichovicemi jsou na skalách vyhlídky s dřevěnými altánky – třeba Mariina vyhlídka. Je odsud vidět daleko přes lesy a skalní města.' },
       { nadpis: 'Děčínský Sněžník', bod: [14.1083, 50.7914], zoom: 13, pitch: 55, bearing: 90, wiki: 'Děčínský Sněžník', text: 'Děčínský Sněžník (723 m) je nejvyšší stolová hora Česka – nahoře je rovná plošina a kamenná rozhledna.' },
@@ -276,7 +276,7 @@ export const VYPRAVY = [
       { nadpis: 'Jezerní slať', bod: [13.585, 49.033], zoom: 13.5, pitch: 50, bearing: 0, wiki: 'Jezerní slať', text: 'Jezerní slať je rašeliniště – houbovitá mokřina z mechů. Je to jedno z nejchladnějších míst Česka: v zimě tu mrzne i přes −40 °C.' },
       { nadpis: 'Černé jezero', bod: [13.1817, 49.1806], zoom: 14, pitch: 65, bearing: 200, wiki: 'Černé jezero', text: 'Černé jezero je největší a nejhlubší přírodní jezero v Česku – hluboké skoro 40 metrů. Vyhloubil ho ledovec v době ledové.' },
       { nadpis: 'Plešné jezero', bod: [13.8667, 48.7767], zoom: 14, pitch: 65, bearing: 330, wiki: 'Plešné jezero', text: 'Plešné jezero leží pod strmou skalní stěnou. I ono vzniklo v době ledové, když ledovec vyhloubil v horách jámu.' },
-      { nadpis: 'Lipno', bod: [14.17, 48.64], zoom: 11, pitch: 45, bearing: 0, wiki: 'Vodní nádrž Lipno', reka: 'Vltava', text: 'Lipno je největší přehradní nádrž v Česku – říká se mu Jihočeské moře. V létě se tu koupe a jezdí na lodích, v zimě se po zamrzlé hladině bruslí.' },
+      { nadpis: 'Lipno', bod: [14.17, 48.64], zoom: 11, pitch: 45, bearing: 0, wiki: 'Vodní nádrž Lipno', reka: 'Vltava', text: 'Lipno je rozlohou největší přehradní nádrž v Česku – říká se mu Jihočeské moře. V létě se tu koupe a jezdí na lodích, v zimě se po zamrzlé hladině bruslí.' },
     ],
   },
   {
@@ -284,7 +284,7 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Pustevny', bod: [18.2673, 49.4893], zoom: 14, pitch: 60, bearing: 240, wiki: 'Pustevny', text: 'Na Pustevnách stojí dřevěné chaty ve valašském stylu, které navrhl architekt Dušan Jurkovič. Odsud vede hřebenovka na Radhošť.' },
       { nadpis: 'Radhošť', bod: [18.2189, 49.4925], zoom: 13.5, pitch: 60, bearing: 90, wiki: 'Radhošť', text: 'Na Radhošti (1 129 m) stojí dřevěná kaple. Podle pověsti tu staří Slované uctívali boha Radegasta – jeho socha stojí na hřebeni u cesty.' },
-      { nadpis: 'Lysá hora', bod: [18.4475, 49.5458], zoom: 13, pitch: 60, bearing: 180, wiki: 'Lysá hora (Moravskoslezské Beskydy)', text: 'Lysá hora (1 323 m) je nejvyšší hora Moravskoslezských Beskyd a jedno z nejdeštivějších míst Česka – spadne tu za rok nejvíc vody.' },
+      { nadpis: 'Lysá hora', bod: [18.4475, 49.5458], zoom: 13, pitch: 60, bearing: 180, wiki: 'Lysá hora (Moravskoslezské Beskydy)', text: 'Lysá hora (1 323 m) je nejvyšší hora Moravskoslezských Beskyd a jedno z nejdeštivějších míst Česka.' },
       { nadpis: 'Valašská dědina', bod: [18.1456, 49.4595], zoom: 15, wiki: 'Valašské muzeum v přírodě', text: 'V Rožnově pod Radhoštěm je muzeum v přírodě – celá valašská dědina s dřevěnými chalupami, kostelem a mlýnem. Uvidíš, jak se tu dřív žilo.' },
       { nadpis: 'Štramberk', bod: [18.1172, 49.5864], zoom: 14.5, pitch: 55, bearing: 30, wiki: 'Štramberk', text: 'Nad Štramberkem stojí válcová věž Trúba. Pečou se tu Štramberské uši – sladké perníčky, které připomínají pověst o Tatarech.' },
       { nadpis: 'Hukvaldy', bod: [18.2219, 49.6233], zoom: 14, pitch: 55, bearing: 0, wiki: 'Hukvaldy (hrad)', text: 'Pod zříceninou hradu Hukvaldy se narodil skladatel Leoš Janáček. V oboře je socha lišky Bystroušky z jeho opery.' },
@@ -304,11 +304,11 @@ export const VYPRAVY = [
     ],
   },
   {
-    id: 'pravek-cesko', nazev: 'Českem po stopách pravěku', ikona: '🦣', popis: 'Trilobiti z Barrandienu, jediný český dinosaurus, jeskyně a lovci mamutů v Předmostí a Věstonicích.',
+    id: 'pravek-cesko', nazev: 'Českem po stopách pravěku', ikona: '🦣', popis: 'Trilobiti z Barrandienu, první pojmenovaný český dinosaurus, jeskyně a lovci mamutů v Předmostí a Věstonicích.',
     kroky: [
       { nadpis: 'Barrandien – trilobiti', bod: [14.07, 49.96], zoom: 11, wiki: 'Barrandien', text: 'Mezi Prahou a Plzní jsou horniny plné zkamenělin. Francouz Joachim Barrande tu našel tisíce trilobitů – mořských živočichů starých přes 400 milionů let. Tehdy tu bylo moře!' },
       { nadpis: 'Koněpruské jeskyně', bod: [14.0717, 49.9146], zoom: 14, wiki: 'Koněpruské jeskyně', text: 'Koněpruské jeskyně jsou nejdelší jeskyně v Čechách. Ve středověku tu tajně razili falešné mince – našla se tu celá penězokazecká dílna.' },
-      { nadpis: 'Jediný český dinosaurus', bod: [15.27, 49.95], zoom: 11, wiki: 'Burianosaurus', text: 'U Kutné Hory našli v roce 2003 kost jediného dinosaura z Česka. Dostal jméno Burianosaurus – podle malíře pravěku Zdeňka Buriana.' },
+      { nadpis: 'První dinosaurus z Česka', bod: [15.27, 49.95], zoom: 11, wiki: 'Burianosaurus', text: 'U Kutné Hory našli v roce 2003 kost dinosaura. Jako první dinosaurus z Česka dostal vlastní jméno: Burianosaurus – podle malíře pravěku Zdeňka Buriana.' },
       { nadpis: 'Moravský kras', bod: [16.7317, 49.3733], zoom: 13, wiki: 'Macocha', text: 'Propast Macocha je hluboká přes 138 metrů. V jeskyních Moravského krasu žili lidé už v pravěku – v jeskyni Býčí skála našli i bronzovou sošku býčka.' },
       { nadpis: 'Předmostí – lovci mamutů', bod: [17.4417, 49.4728], zoom: 13, wiki: 'Předmostí (Přerov)', text: 'V Předmostí u Přerova žili před více než 25 000 lety lovci mamutů. Archeologové tu našli kosti stovek mamutů a rytinu ženy na mamutím klu.' },
       { nadpis: 'Dolní Věstonice', bod: [16.6435, 48.8885], zoom: 13, wiki: 'Věstonická venuše', text: 'Pod Pálavou našli Věstonickou venuši – sošku z pálené hlíny starou přes 25 000 let. Lovci mamutů tu tábořili a uměli už vypalovat hlínu.' },
@@ -322,7 +322,7 @@ export const VYPRAVY = [
       { nadpis: 'Uluru', bod: [131.0369, -25.3444], zoom: 12, wiki: 'Uluru', text: 'Uluru je obří skála uprostřed pouště, posvátná pro Aboridžince – původní obyvatele Austrálie. Při západu Slunce se zbarví do ruda.' },
       { nadpis: 'Klokaní ostrov', bod: [137.25, -35.8], zoom: 8, wiki: 'Klokan rudý', text: 'Na Klokaním ostrově žijí klokani, koaly i další vačnatci. Klokani nosí mláďata ve vaku a umějí skákat rychlostí přes 50 km/h.' },
       { nadpis: 'Canberra', bod: [149.1244, -35.3082], zoom: 12, wiki: 'Canberra', text: 'Hlavní město není Sydney ani Melbourne, ale Canberra. Postavili ji schválně mezi nimi, aby se ta dvě velká města nemusela přít, které bude hlavní.' },
-      { nadpis: 'Tasmánie', bod: [146.5, -42.0], zoom: 7, wiki: 'Tasmánie', text: 'Na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Jinde na světě v přírodě nežije.' },
+      { nadpis: 'Tasmánie', bod: [146.5, -42.0], zoom: 7, wiki: 'Tasmánie', text: 'Ve volné přírodě žije ďábel medvědovitý skoro jen na Tasmánii – je to malý černý vačnatec, který v noci hlasitě ječí.' },
     ],
   },
   {
@@ -356,14 +356,14 @@ export const VYPRAVY = [
       { nadpis: 'Největší ostrov – Grónsko', bod: [-42, 72], zoom: 3.4, wiki: 'Grónsko', text: 'Grónsko je největší ostrov světa (Austrálie se počítá jako světadíl). Skoro celé ho pokrývá led, místy silný přes tři kilometry.' },
       { nadpis: 'Nejvyšší vodopád – Salto Ángel', bod: [-62.5356, 5.9675], zoom: 12, wiki: 'Salto Ángel', text: 'Ve Venezuele padá voda vodopádu Salto Ángel z výšky 979 metrů – skoro kilometr. Než dopadne, velká část se rozpráší na mlhu.' },
       { nadpis: 'Největší jezero – Kaspické moře', bod: [51, 41.7], zoom: 5, wiki: 'Kaspické moře', text: 'Kaspické moře je ve skutečnosti největší jezero světa. Je slané a tak velké, že by se do něj vešlo Česko skoro pětkrát.' },
-      { nadpis: 'Nejhlubší jezero – Bajkal', bod: [108, 53.5], zoom: 6, wiki: 'Bajkal', text: 'Bajkal na Sibiři je nejhlubší jezero světa – má 1 642 metrů. Je v něm asi pětina všech sladkých vod na povrchu Země.' },
+      { nadpis: 'Nejhlubší jezero – Bajkal', bod: [108, 53.5], zoom: 6, wiki: 'Bajkal', text: 'Bajkal na Sibiři je nejhlubší jezero světa – má 1 642 metrů. Je v něm asi pětina sladké vody ze všech jezer a řek na Zemi.' },
       { nadpis: 'Nejsušší poušť mimo Antarktidu – Atacama', bod: [-69.25, -24.5], zoom: 6, wiki: 'Atacama', text: 'V poušti Atacama v Chile na některých místech celá desetiletí nezaprší. Vědci tu zkoušejí vozítka pro Mars, protože je tu skoro jako na Marsu.' },
       { nadpis: 'Nejtepleji – Údolí smrti', bod: [-116.87, 36.46], zoom: 9, wiki: 'Údolí smrti', text: 'V Údolí smrti v Kalifornii naměřili v roce 1913 rekordních 56,7 °C ve stínu – nejvyšší teplotu vzduchu na Zemi.' },
       { nadpis: 'Nejchladněji – stanice Vostok', bod: [106.8, -78.46], zoom: 5, wiki: 'Vostok (polární stanice)', text: 'Na ruské stanici Vostok v Antarktidě naměřili v roce 1983 −89,2 °C. Takovou zimu člověk vydrží venku jen chvíli.' },
     ],
   },
   {
-    id: 'dinosauri', nazev: 'Za dinosaury', ikona: '🦖', popis: 'Naleziště dinosaurů po celém světě – od tyranosaura a prvních vajec až po jediného dinosaura z Česka.',
+    id: 'dinosauri', nazev: 'Za dinosaury', ikona: '🦖', popis: 'Naleziště dinosaurů po celém světě – od tyranosaura a prvních vajec až po prvního pojmenovaného dinosaura z Česka.',
     kroky: [
       { nadpis: 'Ischigualasto – první dinosauři', bod: [-67.95, -30.0], zoom: 9, wiki: 'Ischigualasto', text: 'V argentinském údolí Ischigualasto leží kosti jedněch z nejstarších dinosaurů – eoraptora a herrerasaura. Žili před 230 miliony let.' },
       { nadpis: 'Solnhofen – archeopteryx', bod: [11.0, 48.9], zoom: 10, wiki: 'Archeopteryx', text: 'V jemném vápenci u Solnhofenu v Německu našli archeopteryxe – zvíře s peřím, křídly i zuby, napůl ptáka a napůl dinosaura.' },
@@ -371,7 +371,7 @@ export const VYPRAVY = [
       { nadpis: 'Liao-ning – dinosauři s peřím', bod: [120.5, 41.5], zoom: 7, wiki: 'Opeření dinosauři', text: 'V čínské provincii Liao-ning našli dinosaury s peřím. Dnes víme, že ptáci jsou potomci dinosaurů – vrabec na zahradě je vlastně malý dinosaurus.' },
       { nadpis: 'Dinosaur Provincial Park', bod: [-111.5, 50.76], zoom: 10, wiki: 'Dinosaur Provincial Park', text: 'V kaňonu v kanadské Albertě našli kostry desítek druhů dinosaurů. Kosti tu vyčnívají přímo ze skal.' },
       { nadpis: 'Hell Creek – tyranosaurus', bod: [-106.9, 47.6], zoom: 8, wiki: 'Tyrannosaurus', text: 'Ve skalách Hell Creek v Montaně našli tyranosaura i triceratopse. Žili tu před 66 miliony let – těsně předtím, než dinosauři vymřeli.' },
-      { nadpis: 'Kutná Hora – dinosaurus z Česka', bod: [15.268, 49.948], zoom: 11, wiki: 'Burianosaurus', text: 'Jediný dinosaurus nalezený v Česku: v roce 2003 našli u Kutné Hory jeho stehenní kost. Jmenuje se burianosaurus podle malíře pravěku Zdeňka Buriana.' },
+      { nadpis: 'Kutná Hora – dinosaurus z Česka', bod: [15.268, 49.948], zoom: 11, wiki: 'Burianosaurus', text: 'První dinosaurus z Česka, který dostal vlastní jméno: v roce 2003 našli u Kutné Hory jeho stehenní kost. Jmenuje se burianosaurus podle malíře pravěku Zdeňka Buriana.' },
     ],
   },
   {
@@ -512,10 +512,10 @@ export const VYPRAVY = [
     kroky: [
       { nadpis: 'Praha', bod: [14.4213, 50.0875], zoom: 10.5, wiki: 'Praha', text: 'Začínáme v Praze – hlavním městě Česka a zároveň samostatném kraji. Protéká jí Vltava, přes kterou vede slavný Karlův most, a nad městem stojí Pražský hrad, jeden z největších hradních areálů na světě.' },
       { nadpis: 'Středočeský kraj', bod: [14.1879, 49.9395], zoom: 8.5, wiki: 'Středočeský kraj', text: 'Středočeský kraj obepíná Prahu jako prstenec a je ze všech krajů největší. Stojí tu hrad Karlštejn, který postavil Karel IV., a v Kutné Hoře se kdysi těžilo stříbro na pražské groše.' },
-      { nadpis: 'Jihočeský kraj', bod: [14.4743, 48.9747], zoom: 8.3, wiki: 'Jihočeský kraj', text: 'Jižní Čechy jsou krajem rybníků – největší z nich je Rožmberk. Je tu i největší přehrada Lipno, pohádkový Český Krumlov a velká část Šumavy. Krajským městem jsou České Budějovice.' },
+      { nadpis: 'Jihočeský kraj', bod: [14.4743, 48.9747], zoom: 8.3, wiki: 'Jihočeský kraj', text: 'Jižní Čechy jsou krajem rybníků – největší z nich je Rožmberk. Je tu i rozlohou největší přehrada Lipno, pohádkový Český Krumlov a velká část Šumavy. Krajským městem jsou České Budějovice.' },
       { nadpis: 'Plzeňský kraj', bod: [13.3775, 49.7477], zoom: 8.5, wiki: 'Plzeňský kraj', text: 'Plzeň je čtvrté největší město Česka. Sídlí tu Škodovy závody, kde se dodnes vyrábějí tramvaje a vlaky. Na jihu kraje je Šumava a na západě Český les.' },
       { nadpis: 'Karlovarský kraj', bod: [12.8701, 50.2306], zoom: 9, wiki: 'Karlovarský kraj', text: 'Karlovarský kraj je krajem lázní – Karlovy Vary, Mariánské Lázně a Františkovy Lázně. Horký pramen Vřídlo v Karlových Varech má asi 73 °C a stříká až do výšky 12 metrů. Nejvyšší horou je Klínovec v Krušných horách.' },
-      { nadpis: 'Ústecký kraj', bod: [14.0381, 50.6603], zoom: 8.8, wiki: 'Ústecký kraj', text: 'Ústeckým krajem protéká Labe a u Hřenska opouští Česko – je to nejníže položené místo celé republiky. Kousek odtud je Pravčická brána, největší skalní brána v Evropě, a na jihu kraje hora Říp z pověsti o praotci Čechovi.' },
+      { nadpis: 'Ústecký kraj', bod: [14.0381, 50.6603], zoom: 8.8, wiki: 'Ústecký kraj', text: 'Ústeckým krajem protéká Labe a u Hřenska opouští Česko – je to nejníže položené místo celé republiky. Kousek odtud je Pravčická brána, největší pískovcová skalní brána v Evropě, a na jihu kraje hora Říp z pověsti o praotci Čechovi.' },
       { nadpis: 'Liberecký kraj', bod: [15.0584, 50.7703], zoom: 9, wiki: 'Liberecký kraj', text: 'Nad Libercem se tyčí Ještěd se slavným vysílačem, ve kterém je i hotel. Na jihu kraje je Český ráj se skalními městy a zříceninou Trosky, na severu Jizerské hory. Z Jablonce nad Nisou pochází známá bižuterie ze skla.' },
       { nadpis: 'Královéhradecký kraj', bod: [15.8328, 50.2092], zoom: 8.8, wiki: 'Královéhradecký kraj', text: 'Na severu Královéhradeckého kraje jsou Krkonoše se Sněžkou, nejvyšší horou Česka (1 603 m), kde podle pověsti vládne Krakonoš. Ve Dvoře Králové je zoo se safari, kde žijí žirafy, zebry a nosorožci.' },
       { nadpis: 'Pardubický kraj', bod: [15.7791, 50.0386], zoom: 8.8, wiki: 'Pardubický kraj', text: 'Pardubice jsou známé perníkem a koňským dostihem Velká pardubická. V Litomyšli se narodil skladatel Bedřich Smetana a tamní zámek patří k památkám UNESCO.' },
@@ -536,7 +536,7 @@ export const VYPRAVY = [
       { nadpis: 'Hluboká', bod: [14.4419, 49.0508], zoom: 14.5, wiki: 'Hluboká nad Vltavou (zámek)', text: 'Bílý zámek Hluboká vypadá jako z pohádky. Šlechtický rod Schwarzenbergů ho nechal přestavět podle hradu Windsor v Anglii.' },
       { nadpis: 'Český Krumlov', bod: [14.3153, 48.8125], zoom: 14.5, wiki: 'Český Krumlov (hrad a zámek)', text: 'Hrad a zámek Český Krumlov je po Pražském hradu druhý největší v Česku. V hradním příkopu odedávna chovají medvědy.' },
       { nadpis: 'Pernštejn', bod: [16.3189, 49.4508], zoom: 14.5, wiki: 'Pernštejn (hrad)', text: 'Pernštejn stojí na skále nad lesy Vysočiny. Za celou dobu ho nikdo nedobyl.' },
-      { nadpis: 'Bouzov', bod: [16.8897, 49.7044], zoom: 14.5, wiki: 'Bouzov (hrad)', text: 'Bouzov s mnoha věžemi patřil Řádu německých rytířů. Natáčely se tu pohádky, třeba Byl jednou jeden král…' },
+      { nadpis: 'Bouzov', bod: [16.8897, 49.7044], zoom: 14.5, wiki: 'Bouzov (hrad)', text: 'Bouzov s mnoha věžemi patřil Řádu německých rytířů. Natáčely se tu pohádky, třeba O princezně Jasněnce a létajícím ševci.' },
       { nadpis: 'Kroměříž', bod: [17.3931, 49.3003], zoom: 14.5, wiki: 'Arcibiskupský zámek Kroměříž', text: 'Arcibiskupský zámek v Kroměříži má krásné zahrady a je zapsaný na seznamu UNESCO. Natáčel se tu i slavný film Amadeus.' },
       { nadpis: 'Trosky', bod: [15.2308, 50.5162], zoom: 14.5, wiki: 'Trosky (hrad)', text: 'Zřícenina Trosky v Českém ráji má dvě věže na sopečných skalách. Vyšší se jmenuje Panna a nižší Baba.' },
       { nadpis: 'Loket', bod: [12.7544, 50.187], zoom: 14.5, wiki: 'Loket (hrad)', text: 'Hrad Loket stojí na skále v ohybu řeky Ohře, který připomíná loket – odtud jméno. Rád sem jezdil básník Johann Wolfgang Goethe.' },
@@ -704,7 +704,7 @@ export const VYPRAVY = [
       { nadpis: 'Třicetiletá válka', dejiny: 1648, bod: [14.4, 50.09], zoom: 4.2, wiki: 'Třicetiletá válka', text: 'Válka začala roku 1618 v Praze a trvala třicet let. Skončila Vestfálským mírem v roce 1648. České země pak zůstaly součástí habsburské monarchie.' },
       { nadpis: 'Bitva tří císařů', dejiny: 1812, bod: [16.76, 49.13], zoom: 4.4, wiki: 'Bitva u Slavkova', text: 'Roku 1805 porazil Napoleon u Slavkova u Brna rakouského a ruského císaře. České země tehdy patřily do Rakouského císařství.' },
       { nadpis: 'Rakousko-Uhersko', dejiny: 1914, bod: [16.37, 48.21], zoom: 4, wiki: 'Rakousko-Uhersko', text: 'Naše země byly součástí Rakouska-Uherska s hlavním městem Vídní. V létě 1914 začala první světová válka.' },
-      { nadpis: 'Československo', dejiny: 1925, bod: [19, 49], zoom: 4.3, wiki: 'Československo', text: '28. října 1918 vzniklo Československo – od Chebu až po Podkarpatskou Rus. Jeho prvním prezidentem byl Tomáš Garrigue Masaryk.' },
+      { nadpis: 'Československo', dejiny: 1925, bod: [19, 49], zoom: 4.3, wiki: 'Československo', text: '28. října 1918 vzniklo Československo – o rok později se k němu připojila i Podkarpatská Rus. Jeho prvním prezidentem byl Tomáš Garrigue Masaryk.' },
       { nadpis: 'Za železnou oponou', dejiny: 1960, bod: [14.42, 50.09], zoom: 3.4, wiki: 'Železná opona', text: 'Po druhé světové válce ovládli Československo komunisté a Sovětský svaz. Hranici na západ hlídala železná opona – ostnaté dráty a strážní věže.' },
       { nadpis: 'Česko', dejiny: 1993, bod: [15.4, 49.8], zoom: 4.8, wiki: 'Rozdělení Československa', text: '1. ledna 1993 se Československo pokojně rozdělilo na Česko a Slovensko. Od roku 2004 jsou obě země v Evropské unii.' },
     ],
@@ -739,11 +739,11 @@ export const VYPRAVY = [
     id: 'ostrovy-zvirat', nazev: 'Ostrovy zvláštních zvířat', ikona: '🏝️', vrstvy: ['ostrovyZvirat'],
     popis: 'Galapágy, Madagaskar, Komodo, Tasmánie… ostrovy, kde žijí zvířata, která jinde nenajdeš.',
     kroky: [
-      { nadpis: 'Madagaskar', bod: [46.87, -18.77], zoom: 6, wiki: 'Madagaskar', text: 'Na Madagaskaru žijí lemuři – a nikde jinde na světě. Skoro všechna zvířata a rostliny ostrova jsou jen tady, třeba nejmenší chameleon světa, který se vejde na špičku prstu.' },
+      { nadpis: 'Madagaskar', bod: [46.87, -18.77], zoom: 6, wiki: 'Madagaskar', text: 'Na Madagaskaru žijí lemuři – v přírodě je jinde potkáš jen na Komorách, kam je kdysi přivezli lidé. Skoro všechna zvířata a rostliny ostrova jsou jen tady, třeba nejmenší chameleon světa, který se vejde na špičku prstu.' },
       { nadpis: 'Mauricius', bod: [57.55, -20.25], zoom: 8, wiki: 'Dronte mauricijský', text: 'Na Mauriciu žil pták dodo – velký holub, který neuměl létat a nebál se lidí. Námořníci a zvířata, která přivezli, ho vyhubili asi před 350 lety. Dnes se tu zachraňují jiní vzácní ptáci.' },
       { nadpis: 'Borneo', bod: [114, 0.5], zoom: 6, wiki: 'Borneo', text: 'V pralesích Bornea žijí orangutani – lidoopi s rezavou srstí, kteří si každý večer staví v korunách stromů nové hnízdo na spaní. Žije tu i kahau nosatý, opice s obrovským nosem.' },
       { nadpis: 'Komodo', bod: [119.45, -8.58], zoom: 9, wiki: 'Komodo', text: 'Na ostrově Komodo a pár sousedních ostrovech žijí varani komodští – největší ještěři světa. Ostrovy jsou národním parkem a k varanům se chodí jen se strážcem s dlouhou vidlicí.' },
-      { nadpis: 'Tasmánie', bod: [146.6, -42], zoom: 6, wiki: 'Tasmánie', text: 'Jen na ostrově Tasmánie žije ďábel medvědovitý – malý černý vačnatec, který v noci hlasitě ječí. Ještě před sto lety tu žil i vakovlk, který dnes už nežije nikde.' },
+      { nadpis: 'Tasmánie', bod: [146.6, -42], zoom: 6, wiki: 'Tasmánie', text: 'Ve volné přírodě žije ďábel medvědovitý skoro jen na Tasmánii – je to malý černý vačnatec, který v noci hlasitě ječí. Ještě před sto lety tu žil i vakovlk, který dnes už nežije nikde.' },
       { nadpis: 'Nový Zéland', bod: [172.5, -41.5], zoom: 6, wiki: 'Nový Zéland', text: 'Na Novém Zélandu kdysi nežili žádní suchozemští savci kromě netopýrů, a tak tu ptáci často zapomněli létat – třeba kivi nebo papoušek kakapo, nejtěžší papoušek světa.' },
       { nadpis: 'Havajské ostrovy', bod: [-155.5, 19.6], zoom: 6, wiki: 'Havajské ostrovy', text: 'Havajské ostrovy leží nejdál od pevniny ze všech souostroví – zvířata sem musela doplout, doletět, nebo je přinesl vítr. Ze suchozemských savců sem dorazil jen netopýr, zato ptáci se tu vyvinuli do mnoha podob.' },
       { nadpis: 'Galapágy', bod: [-90.5, -0.7], zoom: 6, wiki: 'Galapágy', text: 'Na sopečných ostrovech v Tichém oceánu žijí obří želvy, leguáni, kteří se potápějí do moře, a tučňáci až u rovníku. Charles Darwin tu přišel na to, jak se zvířata během věků mění.' },
@@ -796,7 +796,7 @@ export const VYPRAVY = [
     popis: 'Kde žije Heidi, Pipi, Mumínci nebo medvídek Pú – a kde bydlel Rumcajs, kocour Mikeš a Babička.',
     kroky: [
       { nadpis: 'Kocour Mikeš', bod: [14.7381, 49.9099], zoom: 11, wiki: 'Hrusice', text: 'Mluvící kocour z Hrusic se vydá do světa a s prasátkem Pašíkem a kozlem Bobešem zažije spoustu dobrodružství. Napsal a nakreslil ho Josef Lada, který se v Hrusicích narodil – v jeho domě je dnes památník.' },
-      { nadpis: 'Rumcajs', bod: [15.3517, 50.4367], zoom: 11, wiki: 'Rumcajs', text: 'Ševcovský tovaryš z Jičína se stal loupežníkem a s Mankou a synem Cipískem bydlí v lese Řáholci. Vymyslel je Václav Čtvrtek, který v Jičíně vyrůstal. Jičín si dodnes říká město pohádky a ve Valdické bráně má Rumcajsovu ševcovskou dílnu.' },
+      { nadpis: 'Rumcajs', bod: [15.3517, 50.4367], zoom: 11, wiki: 'Rumcajs', text: 'Ševcovský tovaryš z Jičína se stal loupežníkem a s Mankou a synem Cipískem bydlí v lese Řáholci. Vymyslel je Václav Čtvrtek, který v Jičíně vyrůstal. Jičín si dodnes říká město pohádky a kousek od Valdické brány, v uličce Pod Koštofránkem, má Rumcajsovu ševcovnu.' },
       { nadpis: 'Babička', bod: [16.0432, 50.4365], zoom: 11, wiki: 'Babiččino údolí', text: 'Božena Němcová v knížce vzpomíná na dětství v údolí u Ratibořic, kde s ní žila babička. Najdeš tu Staré bělidlo, kde babička bydlela, Viktorčin splav i zámek, ve kterém sídlila paní kněžna.' },
       { nadpis: 'Brémští muzikanti', bod: [8.8075, 53.0762], zoom: 11, wiki: 'Brémští muzikanti', text: 'Osel, pes, kočka a kohout se vydali do velkého města hrát jako městští hudebníci a cestou vyhnali z chaloupky loupežníky. Do cíle nikdy nedošli, ale u tamní radnice mají bronzovou sochu. Kdo osla chytí za přední nohy, tomu se prý splní přání.' },
       { nadpis: 'Medvídek Pú', bod: [0.06, 51.07], zoom: 11, wiki: 'Medvídek Pú', text: 'Les, kde bydlí medvídek s Prasátkem, Ijáčkem a Kryštůfkem Robinem, má skutečný vzor – les Ashdown na jihu Anglie u domu spisovatele A. A. Milnea. Na dřevěném mostku tu děti dodnes hází do potoka klacíky a čekají, který vyplave první.' },
@@ -816,7 +816,7 @@ export const VYPRAVY = [
       { nadpis: 'Cutty Sark', bod: [-0.0096, 51.4827], zoom: 13, wiki: 'Cutty Sark', text: 'Tahle plachetnice byla jedna z nejrychlejších lodí, které vozily čaj z Číny do Anglie a později vlnu z Austrálie. Dnes stojí v Londýně v Greenwichi a dá se projít i pod jejím dnem.' },
       { nadpis: 'HMS Victory', bod: [-1.1094, 50.8023], zoom: 13, wiki: 'HMS Victory', text: 'Na této válečné plachetnici velel admirál Nelson v bitvě u Trafalgaru v roce 1805. Je to nejstarší válečná loď na světě, která pořád patří námořnictvu – stojí v suchém doku v Portsmouthu.' },
       { nadpis: 'Titanic', bod: [-49.9469, 41.7325], zoom: 5, wiki: 'Titanic', text: 'Největší loď své doby se v roce 1912 na první plavbě srazila s ledovcem a potopila se. Vrak leží 3 800 metrů hluboko v Atlantském oceánu – našli ho až v roce 1985.' },
-      { nadpis: 'Santa María', bod: [-72.18, 19.8], zoom: 8, wiki: 'Santa María (karaka)', text: 'Kolumbova největší loď najela na Štědrý den 1492 na mělčinu u ostrova Hispaniola, kde je dnes Haiti, a ztroskotala. Z jejích trámů námořníci postavili první španělskou osadu v Americe.' },
+      { nadpis: 'Santa María', bod: [-72.18, 19.8], zoom: 8, wiki: 'Santa María (karaka)', text: 'Kolumbova největší loď najela o Vánocích 1492, v noci na Boží hod, na mělčinu u ostrova Hispaniola, kde je dnes Haiti, a ztroskotala. Z jejích trámů námořníci postavili první španělskou osadu v Americe.' },
       { nadpis: 'Endurance', bod: [-52.33, -68.739], zoom: 5, wiki: 'Endurance (1912)', text: 'Loď polárníka Ernesta Shackletona v roce 1915 sevřel a rozdrtil led Antarktidy. Celá posádka se přesto zachránila. Vrak našli v roce 2022 tři kilometry hluboko – pořád v dobrém stavu.' },
     ],
   },
@@ -829,7 +829,7 @@ export const VYPRAVY = [
       { nadpis: 'Dallol', bod: [40.3, 14.24], zoom: 10, wiki: 'Dallol (sopka)', text: 'Dallol v Etiopii vypadá jako z jiné planety – horké prameny tu vytvářejí žlutá, zelená a oranžová jezírka a krusty ze soli a síry. Je to jedno z nejteplejších míst na Zemi.' },
       { nadpis: 'Duhové hory Čang-jie', bod: [100.08, 38.93], zoom: 10, text: 'Skály v čínské provincii Kan-su mají pruhy červené, žluté, oranžové i modré jako duha. Barvy vznikly z vrstev písku a kamínků, které se tu ukládaly miliony let.' },
       { nadpis: 'Kelimutu', bod: [121.82, -8.77], zoom: 10, wiki: 'Kelimutu', text: 'Na vrcholu indonéské sopky jsou tři kráterová jezera vedle sebe a každé má jinou barvu – tyrkysovou, zelenou i skoro černou. Barvy se navíc časem mění.' },
-      { nadpis: 'Růžové jezero Hillier', bod: [123.2028, -34.095], zoom: 10, text: 'Jezero Hillier na ostrově u jižního pobřeží Austrálie je růžové jako žvýkačka – i když vodu nabereš do sklenice. Barvu mu dávají drobné řasy a bakterie, které mají rády slanou vodu.' },
+      { nadpis: 'Růžové jezero Hillier', bod: [123.2028, -34.095], zoom: 10, text: 'Jezero Hillier na ostrově u jižního pobřeží Austrálie bývá růžové jako žvýkačka – i když vodu nabereš do sklenice. Barvu mu dávají drobné řasy a bakterie, které mají rády slanou vodu. Po velkých deštích ale může zblednout.' },
       { nadpis: 'Laguna Colorada', bod: [-67.78, -22.2], zoom: 10, wiki: 'Laguna Colorada', text: 'Červené jezero vysoko v bolivijských Andách barví řasy do cihlově červena. Na jeho mělčinách se brodí stovky plameňáků.' },
       { nadpis: 'Vinicunca – Duhová hora', bod: [-71.3036, -13.8697], zoom: 10, wiki: 'Vinicunca', text: 'Duhová hora v peruánských Andách leží přes 5 000 metrů vysoko. Její svahy mají pruhy červené, fialové, zelené a žluté – dlouho byly schované pod sněhem a ledem.' },
       { nadpis: 'Caño Cristales', bod: [-73.79, 2.26], zoom: 10, wiki: 'Caño Cristales', text: 'Kolumbijské řece se říká „tekutá duha“. Od července do listopadu v ní kvetou rostlinky, které barví dno do červena, a k tomu se třpytí žlutý písek, zelené řasy a modrá voda.' },
@@ -892,7 +892,7 @@ export const VYPRAVY = [
       { nadpis: 'Herkulova věž', bod: [-8.4064, 43.3858], zoom: 13, wiki: 'Herkulova věž', text: 'Maják z doby starověkého Říma na severozápadě Španělska, vysoký 55 metrů. Lodím svítí už skoro 2 000 let – je to nejstarší maják na světě, který pořád funguje.' },
       { nadpis: 'Maják na ostrově Faros', bod: [29.885, 31.2142], zoom: 13, wiki: 'Maják na ostrově Faros', text: 'Slavný maják starověku u přístavu Alexandrie v Egyptě – jeden ze sedmi divů světa. Byl prý vysoký přes 100 metrů a v noci na něm hořel oheň. Zbořila ho zemětřesení a na jeho místě dnes stojí pevnost.' },
       { nadpis: 'Maják na mysu Hatteras', bod: [-75.5288, 35.2506], zoom: 13, wiki: 'Mys Hatteras', text: 'Nejvyšší cihlový maják v USA s černobílým pruhem stočeným jako na lízátku. Moře mu ukusovalo pláž, a tak ho v roce 1999 celý přestěhovali skoro o kilometr dál od vody.' },
-      { nadpis: 'Maják Les Éclaireurs', bod: [-68.2207, -54.8708], zoom: 13, wiki: 'Ushuaia', text: 'Červenobílý maják na skalce v Beagleově průlivu u Ushuaie, nejjižnějšího města světa. Říká se mu „maják na konci světa“ a na okolních skalkách odpočívají lachtani a kormoráni.' },
+      { nadpis: 'Maják Les Éclaireurs', bod: [-68.2207, -54.8708], zoom: 13, wiki: 'Ushuaia', text: 'Červenobílý maják na skalce v Beagleově průlivu u Ushuaie, jednoho z nejjižnějších měst světa. Říká se mu „maják na konci světa“ a na okolních skalkách odpočívají lachtani a kormoráni.' },
     ],
   },
   {
@@ -904,7 +904,7 @@ export const VYPRAVY = [
       { nadpis: 'Aralské jezero', bod: [59.5, 45], zoom: 9, wiki: 'Aralské jezero', text: 'Kdysi čtvrté největší jezero světa ve Střední Asii. Lidé brali vodu z řek, které do něj tekly, na zavlažování polí s bavlnou – a jezero skoro vyschlo. Na jeho bývalém dně dnes v poušti rezaví staré lodě.' },
       { nadpis: 'Natronové jezero', bod: [36, -2.42], zoom: 9, wiki: 'Natronové jezero', text: 'Horké a velmi slané jezero v Tanzanii. Drobné sinice ho barví dočervena a na jeho březích hnízdí až dva a půl milionu plameňáků. Voda tu může mít až 60 °C.' },
       { nadpis: 'Etosha', bod: [16.3, -18.8], zoom: 9, wiki: 'Národní park Etosha', text: 'Obrovská solná pánev v Namibii, tak bílá a velká, že je dobře vidět i z vesmíru. Jméno znamená „velké bílé místo“. Kolem je národní park se slony, žirafami a nosorožci, kteří chodí pít k napajedlům.' },
-      { nadpis: 'Retba – Růžové jezero', bod: [-17.2344, 14.8389], zoom: 9, wiki: 'Retba', text: 'Jezero v Senegalu kousek od oceánu, které je sytě růžové – barví ho drobná řasa. Je tak slané, že se v něm nedá potopit. Místní z něj ručně těží sůl a natírají se bambuckým máslem, aby je sůl nepálila.' },
+      { nadpis: 'Retba – Růžové jezero', bod: [-17.2344, 14.8389], zoom: 9, wiki: 'Retba', text: 'Jezero v Senegalu kousek od oceánu, které je sytě růžové – barví ho drobná řasa. Je tak slané, že tě voda sama nadnáší. Místní z něj ručně těží sůl a natírají se bambuckým máslem, aby je sůl nepálila.' },
       { nadpis: 'Salar de Uyuni', bod: [-67.49, -20.13], zoom: 9, wiki: 'Salar de Uyuni', text: 'Největší solná pláň na světě, vysoko v Andách v Bolívii. Je rovná jako stůl a obrovská – měří přes 10 000 km². Když na ni naprší, mění se v obří zrcadlo, ve kterém se odráží nebe a mraky.' },
       { nadpis: 'Velké Solné jezero', bod: [-112.5, 41.1], zoom: 9, wiki: 'Velké Solné jezero', text: 'Největší slané jezero na západě USA, ve státě Utah. Ryby v něm nežijí – voda je pro ně moc slaná. Daří se tu ale drobným korýšům žábronožkám, které slouží za potravu milionům ptáků.' },
       { nadpis: 'Eyreovo jezero', bod: [137.17, -28.67], zoom: 9, wiki: 'Eyreovo jezero', text: 'Největší jezero Austrálie, které ale většinu času nemá vodu – je to obrovská solná pláň až 15 metrů pod hladinou moře. Celé se naplní jen výjimečně po velkých deštích a pak se sem slétnou tisíce ptáků.' },
@@ -1388,8 +1388,8 @@ export class Vypravy {
       h('p', {}, 'Skvělá cesta! Do cestovatelského pasu ti přibylo razítko za výpravu.'),
       h('div', { class: 'kviz-tlacitka vyprava-konec-tlacitka' },
         h('button', { type: 'button', class: 'tlacitko-start', onclick: () => this.seznam() }, 'Další výprava'),
-        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=8426f073'), import('./denik.js?v=8426f073').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
-          import('./rodice-zaklad.js?v=8426f073').catch(() => null)])
+        h('button', { type: 'button', class: 'tlacitko-sekundarni vyprava-list', onclick: () => Promise.all([import('./tisk-kraje.js?v=3d079553'), import('./denik.js?v=3d079553').then((d) => d.qrOdkazu(`?vyprava=${encodeURIComponent(v.id)}`)).catch(() => ''),
+          import('./rodice-zaklad.js?v=3d079553').catch(() => null)])
           .then(([m, qr, r]) => m.tiskniHtml(htmlListuVypravy(v, qr, r?.jmenoNaList() || '', r?.datumNaList() || ''))) }, '🖨️ Pracovní list')),
       this.api.coDal?.(v.id));
     this.pridejKvizVypravy(v, this.panel?.querySelector('.vyprava-konec-tlacitka'));

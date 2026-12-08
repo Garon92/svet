@@ -389,6 +389,16 @@ def build_mesta(lab, info, prehled=False):
                 regional[a3].append(name)
         if prehled and typ != 'mesto':
             print(f"  {typ:4} {a3:4} {P(f, 'NAME')[:26]:26} -> {name}")
+    # Města, která Natural Earth zatím nemá (Ciudad de la Paz – hlavní město Rovníkové Guineje od roku 2026).
+    for m in OPRAVY.get('mesta_navic', []):
+        feats.append(geojson_feature(Point(m['lon'], m['lat']), {
+            'name': m['name'], 'typ': m['typ'], 'pop': m['pop'], 'rank': m['rank'], 'id': m['id'], 'wiki': m.get('wiki'),
+        }, 4))
+        if m['id'] in info and m['typ'] == 'hl':
+            info[m['id']]['mesta'].insert(0, m['name'])
+            info[m['id']]['_bod'] = (m['lon'], m['lat'])
+        elif m['id'] in info and m['typ'] == 'hl2':
+            info[m['id']]['mesta'].append(m['name'])
     for a3, names in regional.items():
         if not info[a3]['mesta']:
             info[a3]['mesta'] = names

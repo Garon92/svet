@@ -1,7 +1,7 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=8426f073';
-import { ctiSam } from './hlas.js?v=8426f073';
+import { h } from './dom.js?v=3d079553';
+import { ctiSam } from './hlas.js?v=3d079553';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
@@ -34,7 +34,7 @@ export const ZAJIMAVOSTI = {
   severni_amerika: ['🇨🇦 Kanada má nejdelší pobřeží na světě.', '🌋 Na Havaji vzniká nová pevnina – láva tuhne v moři.',
     '🇺🇸 Grand Canyon je hluboký skoro 2 km a dlouhý 446 km.', '❄️ Grónsko je největší ostrov světa, ale žije na něm jen asi 56 tisíc lidí.', '🦅 Orel bělohlavý je symbolem USA.'],
   jizni_amerika: ['🌳 Amazonskému pralesu se říká „plíce Země“ – roste v něm asi 390 miliard stromů a žije tam každý desátý druh zvířat a rostlin.', '💦 Nejvyšší vodopád světa, Salto Ángel ve Venezuele, padá z výšky 979 m.',
-    '🏔️ Andy jsou nejdelší pohoří na světě – 7 000 km.', '🌵 V poušti Atacama jsou místa, kde nikdy nepršelo.', '🦙 Lamy a alpaky pocházejí z And.'],
+    '🏔️ Andy jsou nejdelší pohoří na souši – 7 000 km.', '🌵 V poušti Atacama jsou místa, kde nikdy nepršelo.', '🦙 Lamy a alpaky pocházejí z And.'],
   oceanie: ['🦘 V Austrálii žije víc klokanů než lidí.', '🐨 Koala spí až 20 hodin denně.', '🐠 Velký bariérový útes je největší stavba vytvořená živými tvory.',
     '🇳🇿 Na Novém Zélandu je víc ovcí než lidí – asi pět na každého obyvatele.', '🏝️ Tichý oceán je větší než všechna pevnina dohromady.'],
   zeme: ['🌍 Země se otáčí rychlostí asi 1 670 km/h (na rovníku) – a my to necítíme.', '💧 Voda pokrývá 71 % povrchu Země.', '🌋 Na Zemi je asi 1 350 činných sopek.',

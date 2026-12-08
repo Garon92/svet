@@ -1,6 +1,6 @@
 // Co zvíře jí (G047) a jak velké je ve srovnání s dítětem (G046): typická velikost dospělého zvířete a řádek dětí 🧒 (dítě asi 1,2 m).
 // [jak se měří, metrů] – výška (ve stoje / v kohoutku), délka (i s ocasem), rozpětí křídel.
-import { h } from './dom.js?v=8426f073';
+import { h } from './dom.js?v=3d079553';
 
 export const VELIKOSTI = {
   Lev: ['výška v kohoutku', 1.2], 'Slon africký': ['výška', 3.3], Žirafa: ['výška', 5.5], Zebra: ['výška v kohoutku', 1.4],
@@ -57,7 +57,7 @@ export const POTRAVA = {
   'Gepard štíhlý': 'maso – hlavně gazely, které dohoní nejrychlejším během', Plameňák: 'drobné korýše a řasy – po nich je růžový',
   'Krokodýl nilský': 'ryby a zvířata, která přijdou k vodě pít', 'Velbloud jednohrbý': 'trávu a keře, i trnité rostliny v poušti',
   'Lemur kata': 'ovoce a listy', 'Panda velká': 'bambus – skoro nic jiného', Tygr: 'maso – jeleny a divoká prasata',
-  'Slon indický': 'trávu, listí, větve a ovoce', Orangutan: 'ovoce – nejraději fíky – a listí', 'Irbis horský': 'maso – horské kozy a ovce',
+  'Slon indický': 'trávu, listí, větve a ovoce', Orangutan: 'ovoce – nejraději fíky –, listí a občas hmyz nebo ptačí vejce', 'Irbis horský': 'maso – horské kozy a ovce',
   'Jak divoký': 'trávu, mech a lišejníky', 'Varan komodský': 'maso – jeleny, divoká prasata i mršiny', 'Velbloud dvouhrbý': 'trávu a keře',
   'Kobra královská': 'hlavně jiné hady', 'Medvěd hnědý': 'skoro všechno – bobule, kořínky, ryby i maso', 'Vlk obecný': 'maso – jeleny, srnce a divočáky',
   'Los evropský': 'listí, větvičky a vodní rostliny', 'Sob polární': 'lišejníky, kterým se říká sobí mech, a trávu', 'Rys ostrovid': 'maso – srnce a zajíce',
@@ -90,7 +90,7 @@ export const POTRAVA = {
   Mandril: 'ovoce, semena, hmyz a malá zvířata – jídlo si schovává do lícních tašek',
   Surikata: 'brouky, štíry i ještěrky – jed štírů jí moc neublíží',
   'Pásovec devítipásý': 'mravence, termity a brouky – vyhrabává je silnými drápy',
-  'Tukan obrovský': 'ovoce – velkým zobákem dosáhne i na konec tenké větve',
+  'Tukan obrovský': 'hlavně ovoce – velkým zobákem dosáhne i na konec tenké větve –, ale i hmyz a ptačí vejce',
   'Chobotnice pobřežní': 'kraby, krevety a mušle – umí je otevřít',
   'Klaun očkatý': 'drobný plankton a řasy',
   'Kosatka dravá': 'ryby, tuleně i velryby – loví ve skupinách',
@@ -105,14 +105,14 @@ export const POTRAVA = {
 // Býložravec, masožravec, všežravec nebo hmyzožravec (K184) – podle toho, co zvíře jí (POTRAVA výš); slova vedou do slovníčku.
 const PODLE_POTRAVY = {
   býložravec: ['Slon africký', 'Žirafa', 'Zebra', 'Hroch obojživelný', 'Gorila', 'Nosorožec tuponosý', 'Velbloud jednohrbý', 'Lemur kata', 'Panda velká',
-    'Slon indický', 'Orangutan', 'Jak divoký', 'Velbloud dvouhrbý', 'Los evropský', 'Sob polární', 'Bobr evropský', 'Bizon americký', 'Lenochod tříprstý',
-    'Lama krotká', 'Ara arakanga', 'Želva sloní', 'Klokan rudý', 'Koala medvídkovitý', 'Pakůň žíhaný', 'Kapybara', 'Okapi', 'Panda červená', 'Tukan obrovský',
+    'Slon indický', 'Jak divoký', 'Velbloud dvouhrbý', 'Los evropský', 'Sob polární', 'Bobr evropský', 'Bizon americký', 'Lenochod tříprstý',
+    'Lama krotká', 'Ara arakanga', 'Želva sloní', 'Klokan rudý', 'Koala medvídkovitý', 'Pakůň žíhaný', 'Kapybara', 'Okapi', 'Panda červená',
     'Zubr evropský', 'Kamzík horský', 'Svišť horský', 'Tapír jihoamerický', 'Kůň Převalského'],
   masožravec: ['Lev', 'Gepard štíhlý', 'Krokodýl nilský', 'Tygr', 'Irbis horský', 'Varan komodský', 'Kobra královská', 'Vlk obecný', 'Rys ostrovid', 'Čáp bílý',
     'Delfín skákavý', 'Medvěd lední', 'Tučňák císařský', 'Mrož lední', 'Keporkak', 'Orel bělohlavý', 'Aligátor severoamerický', 'Jaguár americký',
     'Anakonda velká', 'Žralok bílý', 'Kareta obecná', 'Orel skalní', 'Hyena skvrnitá', 'Puma americká', 'Ďábel medvědovitý', 'Pelikán bílý', 'Sovice sněžní',
     'Narval', 'Vydra mořská', 'Chobotnice pobřežní', 'Kosatka dravá', 'Kondor andský', 'Ledňáček říční'],
-  všežravec: ['Šimpanz učenlivý', 'Plameňák', 'Medvěd hnědý', 'Mýval severní', 'Liška obecná', 'Páv korunkatý', 'Pštros dvouprstý', 'Mandril', 'Klaun očkatý'],
+  všežravec: ['Šimpanz učenlivý', 'Plameňák', 'Medvěd hnědý', 'Mýval severní', 'Liška obecná', 'Páv korunkatý', 'Pštros dvouprstý', 'Mandril', 'Klaun očkatý', 'Orangutan', 'Tukan obrovský'],
   hmyzožravec: ['Kivi', 'Ježek západní', 'Ptakopysk podivný', 'Surikata', 'Pásovec devítipásý'],
 };
 export const DRUH_POTRAVY = Object.fromEntries(Object.entries(PODLE_POTRAVY).flatMap(([druh, zvirata]) => zvirata.map((z) => [z, druh])));
@@ -172,7 +172,7 @@ export const IUCN = {
   'Nosorožec tuponosý': 'NT', 'Gepard štíhlý': 'VU', Plameňák: 'LC', 'Krokodýl nilský': 'LC', 'Velbloud jednohrbý': 'DOM', 'Lemur kata': 'EN',
   'Panda velká': 'VU', Tygr: 'EN', 'Slon indický': 'EN', Orangutan: 'CR', 'Irbis horský': 'VU', 'Jak divoký': 'VU', 'Varan komodský': 'EN',
   'Velbloud dvouhrbý': 'DOM', 'Kobra královská': 'VU', 'Medvěd hnědý': 'LC', 'Vlk obecný': 'LC', 'Los evropský': 'LC', 'Sob polární': 'VU',
-  'Rys ostrovid': 'LC', 'Bobr evropský': 'LC', 'Čáp bílý': 'LC', 'Delfín skákavý': 'LC', 'Medvěd lední': 'VU', 'Tučňák císařský': 'NT',
+  'Rys ostrovid': 'LC', 'Bobr evropský': 'LC', 'Čáp bílý': 'LC', 'Delfín skákavý': 'LC', 'Medvěd lední': 'VU', 'Tučňák císařský': 'EN',
   'Mrož lední': 'VU', Keporkak: 'LC', 'Bizon americký': 'NT', 'Orel bělohlavý': 'LC', 'Mýval severní': 'LC', 'Aligátor severoamerický': 'LC',
   'Jaguár americký': 'NT', 'Lenochod tříprstý': 'LC', 'Lama krotká': 'DOM', 'Ara arakanga': 'LC', 'Anakonda velká': 'LC', 'Želva sloní': 'VU',
   'Klokan rudý': 'LC', 'Koala medvídkovitý': 'VU', Kivi: 'VU', 'Žralok bílý': 'VU', 'Kareta obecná': 'VU', 'Liška obecná': 'LC', 'Ježek západní': 'NT',

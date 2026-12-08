@@ -1,8 +1,8 @@
 // Zábava 3 (třetí stovka): pohlednice z cest, snímek glóbu, sbírka zvířat, zimní sníh, narozeniny, vtip dne,
 // samolepky ze Školy, kolo štěstí, omalovánka vlajek a diplom Cestovatel roku, Česko v číslech, okno Listy k tisku.
-import { h, sTvarem, vMilionech } from './dom.js?v=8426f073';
-import { mluv, tlacitkoHlas } from './hlas.js?v=8426f073';
-import { oslava, zvuk } from './efekty.js?v=8426f073';
+import { h, sTvarem, vMilionech } from './dom.js?v=3d079553';
+import { mluv, tlacitkoHlas } from './hlas.js?v=3d079553';
+import { oslava, zvuk } from './efekty.js?v=3d079553';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const cti = (k, v = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? v; } catch { return v; } };
@@ -186,7 +186,7 @@ export function jsouNarozeniny(d = new Date()) {
 
 // ------------------------------------------------------------------ vtip dne
 export const VTIPY = [
-  'Které moře je nejhodnější? Přece Mrtvé – nikoho neutopí!', 'Proč má Itálie tvar boty? Aby mohla kopat do Sicílie.',
+  'Které moře je nejlínější? Přece Mrtvé – jen tak leží a nikam neteče!', 'Proč má Itálie tvar boty? Aby mohla kopat do Sicílie.',
   'Jak se jmenuje nejlínější řeka? Ta, co pořád jen teče z kopce.', 'Co řekl oceán pláži? Nic – jen zamával.',
   'Proč je Grónsko bílé? Protože zapomnělo, že je „zelená země“.', 'Která země je nejmlsnější? Čokoládové Švýcarsko!',
   'Proč astronauti nechodí na diskotéku? Protože tam není atmosféra.', 'Co dělá sopka, když se nudí? Láva si to.',
@@ -219,7 +219,7 @@ export function otevriVtip() {
 // ------------------------------------------------------------------ kolik dní zbývá? (E100)
 // Odpočet do svátků, prázdnin a narozenin (když je rodič zadal) – seřazeno od nejbližšího.
 export async function otevriOdpocet() {
-  const { velikonoce } = await import('./kultura.js?v=8426f073');
+  const { velikonoce } = await import('./kultura.js?v=3d079553');
   const dnes = new Date();
   dnes.setHours(0, 0, 0, 0);
   const dalsi = (mesic, den) => {

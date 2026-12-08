@@ -2,9 +2,9 @@
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json;
 // kambrium, devon a karbon (500–300 mil. let) model Merdith et al. 2021 (EarthByte, CC BY 4.0).
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=8426f073';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=8426f073';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=8426f073';
+import { posunNaMape } from './vyrez-mapy.js?v=3d079553';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=3d079553';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=3d079553';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: [27.38, 10.09], 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -39,7 +39,7 @@ export const ERY_PRAVEK = [
   },
   {
     ma: 100, nazev: 'Křída', obdobi: 'křída', klima: 'Jedno z nejteplejších období v dějinách Země – i u pólů rostly lesy a hladina moří byla mnohem výš než dnes.',
-    text: 'Kontinenty se dál rozjíždějí a Jižní Amerika se odtrhává od Afriky. Moře jsou teplá a velká – i velkou část Česka tehdy zalilo moře. Žije tu burianosaurus, jediný dinosaurus pojmenovaný podle nálezu z Česka.',
+    text: 'Kontinenty se dál rozjíždějí a Jižní Amerika se odtrhává od Afriky. Moře jsou teplá a velká – i velkou část Česka tehdy zalilo moře. Žije tu burianosaurus, první dinosaurus pojmenovaný podle nálezu z Česka.',
   },
   {
     ma: 66, nazev: 'Konec dinosaurů', obdobi: 'konec křídy', klima: 'Teplo – jenže po dopadu planetky zakryly prach a saze na čas Slunce a na celé Zemi se ochladilo.',

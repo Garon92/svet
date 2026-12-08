@@ -1499,11 +1499,29 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         await ukaz('FRA', /France|Francie/);
         await cekej(200);
         v.anglicky = [...info.querySelectorAll('details.karta-oddil .karta-oddil-nazev')].map((x) => x.textContent).join(' | ');
+        // Texty s čísly: slova se přeloží, čísla zůstanou, po vypnutí zpět česky.
+        const cisla = document.createElement('div');
+        cisla.innerHTML = '<span>Otázka 3 z 10</span><span>Kolo 2 z 5 · 4 b. · rekord 9</span><button aria-label="Hráč 2">Hráč 1</button><span>Ukázat všech 47 ›</span><span>Otázka 7 · ∞ do první chyby</span><span>Kvíz: měny světa</span><span aria-label="Přečíst: Zvuky v kvízu a ve hrách">🔊</span>';
+        document.body.append(cisla);
+        await cekej(200);
+        const texty = () => [...cisla.children].map((x) => x.textContent + (x.getAttribute('aria-label') ? `/${x.getAttribute('aria-label')}` : '')).join(' | ');
+        v.cislaEn = texty();
         en.nastavAnglicky(false);
         await cekej(200);
+        v.cislaCs = texty();
+        cisla.remove();
         v.cesky = info.querySelector('details.karta-oddil .karta-oddil-nazev')?.textContent;
         info.querySelector('.info-ovladani .zavrit')?.click();
         localStorage.removeItem('globus-karta-oddily');
+        // Nastavení v angličtině: nadpisy skupin, volby a tlačítka bez češtiny.
+        en.nastavAnglicky(true);
+        window.globus.akce.nastaveni();
+        await cekej(600);
+        const dlg = document.querySelector('dialog[open]');
+        v.nastaveniCesky = dlg ? [...dlg.querySelectorAll('h2, h3, label span, button')].map((x) => x.textContent.trim()).filter((t) => /[ěščřžýáíéůú]/i.test(t)) : ['žádný dialog'];
+        dlg?.close();
+        en.nastavAnglicky(false);
+        await cekej(200);
         return v;
       });
       ocekavej(['Hlavní město', 'Světadíl', 'Obyvatel', 'Rozloha'].every((x) => karta.hlavni.includes(x)) && karta.hlavni.length <= 6
@@ -1519,6 +1537,10 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       ocekavej(karta.predskolak[0] === 'o-state hrat' && karta.predskolak[1] && karta.predskolak[2] === 3, `karta státu pro předškoláky (${JSON.stringify(karta.predskolak)})`);
       ocekavej(/^About the country \| Nature and weather \| People and language \| Food, holidays and sport \| History and symbols \| Neighbours and travel \| Let's play \| Make something \| My visit \| Where the facts come from$/.test(karta.anglicky)
         && karta.cesky === 'O státě', `karta státu anglicky (${karta.anglicky} → ${karta.cesky})`);
+      ocekavej(karta.cislaEn === 'Question 3 of 10 | Round 2 of 5 · 4 pts · record 9 | Player 1/Player 2 | Show all 47 › | Question 7 · ∞ until the first mistake | Quiz: world currencies | 🔊/Read aloud: Sounds in quizzes and games'
+        && karta.cislaCs === 'Otázka 3 z 10 | Kolo 2 z 5 · 4 b. · rekord 9 | Hráč 1/Hráč 2 | Ukázat všech 47 › | Otázka 7 · ∞ do první chyby | Kvíz: měny světa | 🔊/Přečíst: Zvuky v kvízu a ve hrách',
+      `anglický režim: texty s čísly (${karta.cislaEn} → ${karta.cislaCs})`);
+      ocekavej(karta.nastaveniCesky.length === 0, `anglický režim: Nastavení bez češtiny (${karta.nastaveniCesky.join(' | ')})`);
     }
 
     krok('mapy minulosti a objevné plavby');

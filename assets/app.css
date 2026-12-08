@@ -1024,6 +1024,8 @@ body.kviz-otevreny .souradnice, body.dejiny-otevrene .souradnice, body.jina-plan
   body.hlas-rucni .tlacitko-hlas, .tlacitko-hlas.viditelne { width: 38px; height: 38px; }
   .stitek { min-height: 38px; padding-inline: 12px; }
   .kviz-volba, .kviz-moznost, .dejiny-era, .tlacitko-sekundarni { min-height: 40px; }
+  /* Posuvníky (písmo, hlasitost, den v roce…) jdou chytit prstem – klepnutí kamkoli do pruhu posune jezdec. */
+  input[type="range"] { min-height: 36px; }
   .maplibregl-ctrl-group button { width: 38px; height: 38px; }
   .prepinac { min-height: 40px; }
 }
@@ -2728,6 +2730,7 @@ body.p-bezAnimaci .souboj-navod-obr { animation: none; }
 .vylet-celkem { font-weight: 600; }
 /* Opakuj po mně (C061): malé tlačítko vedle anglického názvu. */
 .opakuj-po-mne { padding: 4px 10px; min-height: 32px; font-size: calc(13px * var(--pismo)); margin-left: 4px; }
+@media (pointer: coarse) { .opakuj-po-mne { min-height: 40px; } }
 /* Pravěk – podnebí v době (I088): na vlastním řádku. */
 .pravek-klima { display: block; margin-top: 6px; }
 /* Bez dívání (D083): zapnutý přepínač svítí. */

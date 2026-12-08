@@ -27,6 +27,7 @@
   "mesta_typ": {
     "Porto-Novo": "hl",
     "Cotonou": "hl2",
+    "Malabo": "hl2",
     "Yamoussoukro": "hl",
     "Abidjan": "hl2",
     "Dodoma": "hl",
@@ -44,6 +45,10 @@
     "Irvine": "x",
     "Haora": "x"
   },
+  "mesta_navic": [
+    {"name": "Ciudad de la Paz", "typ": "hl", "pop": 2000, "rank": 3, "id": "GNQ", "wiki": "Ciudad de la Paz", "lon": 10.8222, "lat": 1.5917,
+     "_poznamka": "Hlavní město Rovníkové Guineje od 2. 1. 2026 (dekret prezidenta); Natural Earth ho zatím nemá, Malabo je druhé sídlo."}
+  ],
   "mesta_kod": {
     "SSD": "SDS"
   },

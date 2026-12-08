@@ -1,8 +1,8 @@
 // Zábava navíc (druhá stovka): hádanka dne, tip dne (co jsi ještě nezkusil), album vlajek, počasí doma,
 // papoušek Kuba s tipy, satelitní snímek dne, tajný poklad týdne a fotka dne z Wikimedia Commons.
-import { h } from './dom.js?v=8426f073';
-import { mluv, tlacitkoHlas } from './hlas.js?v=8426f073';
-import { oslava, zvuk } from './efekty.js?v=8426f073';
+import { h } from './dom.js?v=3d079553';
+import { mluv, tlacitkoHlas } from './hlas.js?v=3d079553';
+import { oslava, zvuk } from './efekty.js?v=3d079553';
 
 const denCislo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 function okno(id, nadpis, popis, ...obsah) {
@@ -21,7 +21,7 @@ function okno(id, nadpis, popis, ...obsah) {
 // [hádanka, odpověď, stát (pro „Ukaž na glóbu“) | null]
 export const HADANKY = [
   ['Mám tvar boty a kopu do míče jménem Sicílie. Kdo jsem?', 'Itálie', 'ITA'], ['Jsem nejvyšší na světě, ale nemám nohy. Co jsem?', 'Mount Everest', 'NPL'],
-  ['Teču přes jedenáct států a začínám ve Viktoriině jezeře. Kdo jsem?', 'Nil', 'EGY'], ['Jsem největší ostrov, ale skoro celý jsem bílý. Kdo jsem?', 'Grónsko', 'GRL'],
+  ['Jsem nejdelší řeka Afriky, moje povodí sahá do jedenácti států a vlévám se do Středozemního moře. Kdo jsem?', 'Nil', 'EGY'], ['Jsem největší ostrov, ale skoro celý jsem bílý. Kdo jsem?', 'Grónsko', 'GRL'],
   ['Mám javorový list na vlajce. Kdo jsem?', 'Kanada', 'CAN'], ['Jsem stát i světadíl zároveň a skáčou po mně klokani. Kdo jsem?', 'Austrálie', 'AUS'],
   ['Moje hlavní město má Eiffelovu věž. Kdo jsem?', 'Francie', 'FRA'], ['Mám na vlajce slunce a moje hlavní město je Tokio. Kdo jsem?', 'Japonsko', 'JPN'],
   ['Jsem nejmenší stát světa a bydlí ve mně papež. Kdo jsem?', 'Vatikán', 'VAT'], ['Mám tisíce jezer a vymyslela jsem saunu. Kdo jsem?', 'Finsko', 'FIN'],
@@ -33,7 +33,7 @@ export const HADANKY = [
   ['Mám Amazonku a karneval v Riu. Kdo jsem?', 'Brazílie', 'BRA'], ['Tečou ze mě řeky do tří moří a mám 14 krajů. Kdo jsem?', 'Česko', 'CZE'],
   ['Jsem sopka a vybuchla jsem na Pompeje. Kdo jsem?', 'Vesuv', 'ITA'], ['Jsem nejvyšší hora Afriky a mám sníh skoro na rovníku. Kdo jsem?', 'Kilimandžáro', 'TZA'],
   ['Mám fjordy a polární záři. Kdo jsem?', 'Norsko', 'NOR'], ['Jsem království s Big Benem. Kdo jsem?', 'Spojené království', 'GBR'],
-  ['Mám tulipány a větrné mlýny. Kdo jsem?', 'Nizozemsko', 'NLD'], ['Jsem poloostrov s flamencem a paellou. Kdo jsem?', 'Španělsko', 'ESP'],
+  ['Mám tulipány a větrné mlýny. Kdo jsem?', 'Nizozemsko', 'NLD'], ['Jsem země flamenca a paelly na Pyrenejském poloostrově. Kdo jsem?', 'Španělsko', 'ESP'],
   ['Mám tacos a sopku Popocatépetl. Kdo jsem?', 'Mexiko', 'MEX'], ['Jsem modrá planeta a žiješ na mně. Kdo jsem?', 'Země', null],
   // Zvířata z vrstvy Zvířata světa (K106) a místa z nových vrstev – gejzíry, majáky, orloje (K127).
   ['Jsem nejrychlejší zvíře na souši – běžím až 110 km/h. Kdo jsem?', 'gepard', null], ['Jsem velryba, která zpívá dlouhé písně a vyskakuje z vody. Kdo jsem?', 'keporkak', null],
@@ -62,10 +62,10 @@ export const HADANKY_LEHKE = [
 ];
 export const HADANKY_TEZKE = [
   ['Uvnitř mě leží celý jiný stát. Jaké město jsem?', 'Řím (uvnitř je Vatikán)', 'VAT'],
-  ['Jsem jediný stát, který leží na severní i jižní a zároveň na východní i západní polokouli. Kdo jsem?', 'Kiribati', 'KIR'],
+  ['Jsem ostrovní stát v Tichém oceánu a moje ostrovy leží na severní i jižní a zároveň na východní i západní polokouli. Kdo jsem?', 'Kiribati', 'KIR'],
   ['Mám 11 časových pásem. Kdo jsem?', 'Rusko', 'RUS'], ['Jsem nejsevernější hlavní město světa. Kdo jsem?', 'Reykjavík', 'ISL'],
   ['Jsem nejvýše položené sídlo vlády na světě – skoro 3 700 m nad mořem. Kdo jsem?', 'La Paz v Bolívii', 'BOL'],
-  ['Neumím nikoho utopit a ležím přes 400 m pod hladinou oceánu. Co jsem?', 'Mrtvé moře', 'ISR'],
+  ['Jsem tak slané, že tě nadnesu jako matrace, a ležím přes 400 m pod hladinou oceánu. Co jsem?', 'Mrtvé moře', 'ISR'],
   ['Nemám armádu, platí se u mě švýcarským frankem a sousedím jen se Švýcarskem a Rakouskem. Kdo jsem?', 'Lichtenštejnsko', 'LIE'],
   ['Jsem řeka, která teče dvakrát přes rovník. Kdo jsem?', 'Kongo', 'COD'], ['Jsem nejdelší pohoří na souši a táhnu se celou Jižní Amerikou. Kdo jsem?', 'Andy', 'CHL'],
   ['Jsem největší sladkovodní jezero světa podle plochy. Kdo jsem?', 'Hořejší jezero', 'USA'],
@@ -261,7 +261,7 @@ export const SNIMKY = [
   ['Praha z vesmíru', [14.42, 50.08], 11, 'Vltava se kroutí městem – najdeš Pražský hrad a ostrovy na řece?'],
   ['Benátky', [12.33, 45.44], 12.5, 'Město na víc než stovce ostrovů v laguně – místo ulic jsou tu kanály.'],
   ['Uluru', [131.04, -25.34], 12, 'Obří červená skála uprostřed Austrálie, posvátná pro tamní domorodé obyvatele.'],
-  ['Pyramidy v Gíze', [31.134, 29.979], 15, 'Tři velké pyramidy staré přes 4 500 let – shora vypadají jako trojúhelníky v poušti.'],
+  ['Pyramidy v Gíze', [31.134, 29.979], 15, 'Tři velké pyramidy staré přes 4 500 let – shora vypadají jako čtverce rozdělené na čtyři trojúhelníky.'],
   ['Manhattan v New Yorku', [-73.97, 40.78], 12.5, 'Ostrov plný mrakodrapů – uprostřed je zelený obdélník Central Parku.'],
   ['Mont-Saint-Michel', [-1.511, 48.636], 14, 'Klášter na skalním ostrůvku ve Francii – při přílivu ho obklopí moře.'],
   ['Sundarbany – delta Gangy', [89.2, 21.9], 8.5, 'Největší mangrovový les na světě. Žijí v něm tygři.'],

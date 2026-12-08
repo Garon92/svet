@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=8426f073';
+import { KAMERY, SLUZBA } from './sluzba.js?v=3d079553';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -259,7 +259,7 @@ export const OBJEVUJ = [
         ['🌗', 'Kvíz: den, nebo noc – právě teď?', 'Je teď v Tokiu den, nebo noc? Glóbus to spočítá podle Slunce.', 'rychly_denNoc'],
         ['✨', 'Kvíz: divy přírody', 'Poznáš div přírody podle popisu – drak, varan, nebo podzemní řeka?', 'rychly_divyPrirody'],
         ['⛲', 'Kvíz: gejzíry a horké prameny', 'Old Faithful, Strokkur nebo opičí lázně – ve které zemi jsou?', 'rychly_gejziry'],
-        ['🧂', 'Kvíz: solná jezera', 'Solné zrcadlo, růžové jezero, nebo moře, ve kterém se nedá potopit?', 'rychly_solnaJezera'],
+        ['🧂', 'Kvíz: solná jezera', 'Solné zrcadlo, růžové jezero, nebo moře, které tě nadnese jako matrace?', 'rychly_solnaJezera'],
       ] },
       { ikona: '🪐', nazev: 'Vesmír', polozky: [
         ['🎯', 'Vesmírný kvíz', 'Planety, hvězdy, galaxie a lidé ve vesmíru.', 'vesmirKviz'],
@@ -324,7 +324,7 @@ export const OBJEVUJ = [
         ['🧩', 'Skládačka', 'Přetáhni obrys státu nebo kraje na jeho místo na glóbu.', 'skladacka'],
         ['⚡', 'Rychlé prsty', 'Kolik států najdeš na mapě za jednu minutu?', 'rychlePrsty'],
         ['🔎', 'Hledačka', 'Najdi na glóbu nejvyšší horu, poušť nebo sopku – bez názvů, jen podle „teplo, zima“.', 'hledacka'],
-        ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i jediného dinosaura z Česka.', 'dinoExpedice'],
+        ['🦖', 'Dinosauří expedice', 'Najdi na glóbu, kde našli tyranosaura, velociraptora i prvního pojmenovaného dinosaura z Česka.', 'dinoExpedice'],
         ['🧭', 'Kterým směrem?', 'Sever, jih, východ, nebo západ? Kterým směrem pojedeš z jednoho města Česka do druhého.', 'kterymSmerem'],
         ['🚶', 'Cesta po sousedech', 'Dojdi z jednoho státu do druhého přes sousedy.', 'cestaSousedy'],
         ['🧭', 'Co je dál na sever?', 'Které hlavní město je dál na sever, jih, východ nebo západ.', 'naSever'],
@@ -504,7 +504,7 @@ export const STARE_POLOZKY = [
   ['🗽', 'Slavné stavby světa', 'Eiffelova věž, Koloseum, pyramidy, Tádž Mahal – kdy je postavili?', 'slavneStavby'],
   ['🥣', 'Odkud je moje snídaně?', 'Kakao z Afriky, káva z Brazílie, banány z Ekvádoru, vanilka z Madagaskaru – kde to roste?', 'snidane'],
   ['❄️', 'Kde leží sníh', 'Družice ukáže, kde na Zemi leží sníh – v zimě i v půlce Evropy.', 'snih'],
-  ['🧂', 'Solná jezera a pláně', 'Obří solné zrcadlo v Bolívii, Mrtvé moře, ve kterém se nedá potopit, a růžové jezero.', 'solnaJezera'],
+  ['🧂', 'Solná jezera a pláně', 'Obří solné zrcadlo v Bolívii, Mrtvé moře, které tě nadnese jako matrace, a růžové jezero.', 'solnaJezera'],
   ['🌋', 'Činné sopky', 'Etna, Stromboli, Kīlauea… a nejmladší sopka v Česku.', 'sopky'],
   ['⚽', 'Odkud jsou sporty', 'Kde vznikl fotbal, lední hokej, basketbal, judo nebo nohejbal?', 'sporty'],
   ['🧊', 'Polární stanice', 'Kde v Antarktidě bádají vědci – i čeští na Mendelově stanici.', 'stanice'],

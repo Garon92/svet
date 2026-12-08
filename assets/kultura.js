@@ -1,7 +1,7 @@
 // Svátky ve světě: co se kde slaví dnes a co se chystá. Pevná data, data spočítaná z kalendáře
 // (Velikonoce, advent, Den díkůvzdání…) a tabulky pro svátky podle měsíčního kalendáře.
 // Tabulky (čínský Nový rok, Hólí, Íd al-fitr, Díválí, Chanuka) je potřeba jednou za čas prodloužit.
-import { h } from './dom.js?v=8426f073';
+import { h } from './dom.js?v=3d079553';
 
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROK_ZVIRETE = { 2026: 'koně', 2027: 'kozy', 2028: 'opice', 2029: 'kohouta', 2030: 'psa' };
@@ -46,7 +46,7 @@ export const SVATKY = [
     kde: 'Čína a další země východní Asie', staty: ['CHN', 'TWN', 'SGP'], wiki: 'Čínský Nový rok',
     co: 'Svátek jara podle měsíčního kalendáře: průvody s draky a lvy, červené lampiony, ohňostroje a velká rodinná hostina. Ve Vietnamu mu říkají Tết, v Koreji Seollal.' },
   { id: 'australie', n: 'Den Austrálie', kdy: '01-26', ikona: '🦘', kde: 'Austrálie', staty: ['AUS'], wiki: 'Den Austrálie',
-    co: 'Státní svátek Austrálie: 26. ledna 1788 připluly první lodě s osadníky z Británie. Slaví se grilováním na pláži a ohňostroji – v lednu je tam léto. Pro původní obyvatele, Aboridžince, je to ale smutný den: připomínají si, že přišli o svou zemi.' },
+    co: 'Státní svátek Austrálie: 26. ledna 1788 založili britští osadníci první osadu v zátoce Sydney Cove – vyrostlo z ní Sydney. Slaví se grilováním na pláži a ohňostroji – v lednu je tam léto. Pro původní obyvatele, Aboridžince, je to ale smutný den: připomínají si, že přišli o svou zemi.' },
   { id: 'waitangi', n: 'Den Waitangi', kdy: '02-06', ikona: '🥝', kde: 'Nový Zéland', staty: ['NZL'], wiki: 'Smlouva z Waitangi',
     co: 'Státní svátek Nového Zélandu: 6. února 1840 podepsali náčelníci Maorů a Britové smlouvu z Waitangi.' },
   { id: 'valentyn', n: 'Svatý Valentýn', kdy: '02-14', ikona: '💌', kde: 'mnoho zemí', wiki: 'Valentýn',
@@ -56,7 +56,7 @@ export const SVATKY = [
     co: 'Poslední veselý den před postní dobou. U nás chodí vesnicemi masopustní průvody masek, v brazilském Riu de Janeiro tančí na obřím karnevalu samba.' },
   { id: 'hinamacuri', n: 'Hinamacuri – svátek panenek', kdy: '03-03', ikona: '🎎', kde: 'Japonsko', staty: ['JPN'], wiki: 'Hinamacuri',
     co: 'Rodiny s dívkami vystavují na schůdky panenky císaře, císařovny a jejich dvora a přejí dcerám zdraví a štěstí.' },
-  { id: 'holi', n: 'Hólí – svátek barev', kdy: { 2026: '03-04', 2027: '03-22', 2028: '03-10', 2029: '03-01' }, ikona: '🎨', kde: 'Indie a Nepál', staty: ['IND'], wiki: 'Hólí',
+  { id: 'holi', n: 'Hólí – svátek barev', kdy: { 2026: '03-04', 2027: '03-22', 2028: '03-11', 2029: '03-01' }, ikona: '🎨', kde: 'Indie a Nepál', staty: ['IND'], wiki: 'Hólí',
     co: 'Svátek barev a příchodu jara: lidé po sobě házejí barevný prášek a stříkají obarvenou vodu – a nikdo se nezlobí.' },
   { id: 'patrik', n: 'Den svatého Patrika', kdy: '03-17', ikona: '☘️', kde: 'Irsko a Irové po celém světě', staty: ['IRL'], wiki: 'Den svatého Patrika',
     co: 'Irský národní svátek: průvody, hudba a všude zelená barva a trojlístky. V americkém Chicagu barví na zeleno i řeku.' },
@@ -183,11 +183,11 @@ export const SVATKY = [
   { id: 'den-kosmonautiky', n: 'Den kosmonautiky', kdy: '04-12', ikona: '🚀', kde: 'celý svět', wiki: 'Jurij Gagarin',
     co: '12. dubna 1961 vzlétl Jurij Gagarin jako první člověk do vesmíru – Zemi obletěl za 108 minut.' },
   { id: 'den-knihy', n: 'Světový den knihy', kdy: '04-23', ikona: '📚', kde: 'celý svět', wiki: 'Světový den knihy a autorských práv',
-    co: 'V Katalánsku si lidé na svatého Jiří dávají knihy a růže. Je to i výročí úmrtí spisovatelů Shakespeara a Cervantese.' },
+    co: 'V Katalánsku si lidé na svatého Jiří dávají knihy a růže. Den připomíná i spisovatele Shakespeara a Cervantese – oba zemřeli v dubnu 1616.' },
   { id: 'den-evropy', n: 'Den Evropy', kdy: '05-09', ikona: '🇪🇺', kde: 'Evropská unie', wiki: 'Den Evropy',
     co: '9. května 1950 navrhl francouzský ministr Robert Schuman, aby evropské státy spolupracovaly – z toho nakonec vznikla Evropská unie.' },
   { id: 'den-vcel', n: 'Světový den včel', kdy: '05-20', ikona: '🐝', kde: 'celý svět', wiki: 'Světový den včel',
-    co: 'Ten den se narodil slovinský včelař Anton Janša. Včely opylují květy – bez nich by nebylo ovoce ani med.' },
+    co: 'Ten den se narodil slovinský včelař Anton Janša. Včely opylují květy mnoha rostlin – bez nich by bylo mnohem méně ovoce a nebyl by med.' },
   { id: 'den-prostredi', n: 'Světový den životního prostředí', kdy: '06-05', ikona: '🌍', kde: 'celý svět', wiki: 'Světový den životního prostředí',
     co: 'Den, kdy se lidé po celém světě starají o přírodu – uklízejí, sázejí stromy a třídí odpad.' },
   { id: 'den-otcu', n: 'Den otců', kdy: (rok) => { const d = new Date(rok, 5, 1); return new Date(rok, 5, 1 + ((7 - d.getDay()) % 7) + 14); }, ikona: '👨‍👧',
@@ -208,7 +208,7 @@ export const SVATKY = [
   { id: 'guy-fawkes', n: 'Noc Guye Fawkese', kdy: '11-05', ikona: '🎆', kde: 'Spojené království', staty: ['GBR'], wiki: 'Noc Guye Fawkese',
     co: 'Britové pálí ohně a pouštějí ohňostroje na památku roku 1605, kdy se nepodařilo vyhodit do povětří parlament.' },
   { id: 'den-antarktidy', n: 'Den Antarktidy', kdy: '12-01', ikona: '🐧', kde: 'celý svět', wiki: 'Antarktida',
-    co: '1. prosince 1959 podepsaly státy Smlouvu o Antarktidě – na nejchladnějším kontinentu se smí jen bádat, ne bojovat.' },
+    co: '1. prosince 1959 podepsaly státy Smlouvu o Antarktidě – nejchladnější kontinent patří míru a vědě: nesmí se tu bojovat ani stavět vojenské základny.' },
   { id: 'den-hor', n: 'Mezinárodní den hor', kdy: '12-11', ikona: '🏔️', kde: 'celý svět', wiki: 'Mezinárodní den hor',
     co: 'Hory pokrývají asi čtvrtinu souše a pramení v nich mnoho velkých řek. Žije v nich i spousta vzácných zvířat.' },
 ];
