@@ -1,11 +1,11 @@
 // Tematické body na glóbu s kartou: pověsti a báje, vynálezy, ohrožená zvířata, hudební nástroje (se zvukem)
 // a výlety po Česku (jeskyně a rozhledny). Každá sada je vrstva ikonek; klepnutím se otevře karta s příběhem,
 // fotkou z Wikipedie (když je internet) a u nástrojů s nahrávkou z Wikimedia Commons.
-import { h, ostrejsiNahled } from './dom.js?v=45f535bc';
-import { titulek } from './titulky.js?v=45f535bc';
-import { SADY2, textKvete } from './sady2.js?v=45f535bc';
-import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=45f535bc';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=45f535bc';
+import { h, ostrejsiNahled } from './dom.js?v=f2a3ccba';
+import { titulek } from './titulky.js?v=f2a3ccba';
+import { SADY2, textKvete } from './sady2.js?v=f2a3ccba';
+import { STRASIDELNE, skryto } from './rodice-zaklad.js?v=f2a3ccba';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=f2a3ccba';
 
 // [název, [délka, šířka], ikona, text, článek na české Wikipedii, navíc]
 export const SADY = {
@@ -75,7 +75,7 @@ export const SADY = {
       ['Letadlo', [-75.67, 36.02], '✈️', 'Bratři Wrightové u Kitty Hawk poprvé vzlétli s letadlem s motorem. První let trval 12 sekund.', 'Bratři Wrightové', '1903'],
       ['Slovo robot', [14.43, 50.075], '🤖', 'Slovo robot vymyslel Josef Čapek pro hru svého bratra Karla Čapka R.U.R. Dnes ho zná celý svět.', 'Robot', '1920'],
       ['Penicilin', [-0.17, 51.52], '💊', 'Alexander Fleming v Londýně objevil, že plíseň zabíjí bakterie. Penicilin pak zachránil miliony lidí.', 'Penicilin', '1928'],
-      ['Kontaktní čočky', [14.39, 50.1], '👁️', 'Otto Wichterle vyrobil první měkké kontaktní čočky doma v kuchyni – stroj sestavil ze stavebnice Merkur.', 'Kontaktní čočka', '1961'],
+      ['Kontaktní čočky', [14.39, 50.1], '👁️', 'Otto Wichterle vynalezl měkké kontaktní čočky – stroj na jejich výrobu si sestavil doma v kuchyni ze stavebnice Merkur.', 'Kontaktní čočka', '1961'],
       ['Kyvadlové hodiny', [4.3, 52.08], '🕰️', 'Holanďan Christiaan Huygens sestrojil hodiny s kyvadlem. Skoro 300 let pak byly nejpřesnějšími hodinami na světě.', 'Kyvadlové hodiny', '1656'],
       ['Ponorka', [-0.12, 51.505], '🛥️', 'Nizozemský vynálezce Cornelis Drebbel postavil v Londýně první ponorku, která opravdu plula pod vodou – po řece Temži.', 'Ponorka', '1620'],
       ['Horkovzdušný balon', [4.67, 45.24], '🎈', 'Bratři Montgolfierové z francouzského Annonay vyrobili balon plněný horkým vzduchem. V roce 1783 s ním poprvé vzlétli do vzduchu lidé.', 'Bratři Montgolfierové', '1783'],

@@ -61,6 +61,9 @@
   "nazvy": {
     "_poznamka": "Oprava podle výsledného názvu (po Wikidatech). Hodnota je nový název, nebo {name, wiki}. Ostatní anglické výrazy (Lake, River, Bay…) převádí pravidla TVARY v build_data.py.",
     "Böhmerwald": {"name": "Šumava", "wiki": "Šumava"},
+    "Vodní elektrárna Três Marias": {"name": "Přehradní nádrž Três Marias", "wiki": "Vodní elektrárna Três Marias"},
+    "Centrální údolí (Chile)": {"name": "Centrální údolí", "wiki": "Centrální údolí (Chile)"},
+    "Guadeloupe (souostroví)": {"name": "Guadeloupe", "wiki": "Guadeloupe (souostroví)"},
     "Krkonošsko-jesenická subprovincie": {"name": "Sudety", "wiki": "Sudety"},
     "Georgian Bay": "Georgijská zátoka",
     "Bay of Plenty": "záliv Hojnosti",

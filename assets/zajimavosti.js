@@ -1,14 +1,14 @@
 // „Věděl jsi, že…?“ – zajímavosti o Česku, světadílech a o Zemi. Ukážou se v okně (náhodně nebo podle světadílu)
 // a jedna i při spuštění glóbu.
-import { h } from './dom.js?v=45f535bc';
-import { ctiSam } from './hlas.js?v=45f535bc';
+import { h } from './dom.js?v=f2a3ccba';
+import { ctiSam } from './hlas.js?v=f2a3ccba';
 
 export const ZAJIMAVOSTI = {
   cesko: ['🏰 Pražský hrad je podle Guinnessovy knihy rekordů největší starobylý hradní komplex na světě.',
     '🌊 Česku se říká střecha Evropy – velké řeky z něj vytékají do tří moří a žádná velká řeka do něj nepřitéká.',
     '🐟 Rybník Rožmberk je největší rybník v Česku. Když ho v roce 1590 dostavěli, byl ještě asi dvakrát větší než dnes.',
     '🕰️ Pražský orloj ukazuje čas od roku 1410 – je to nejstarší orloj na světě, který pořád funguje.',
-    '👁️ Měkké kontaktní čočky vynalezl Čech Otto Wichterle – ty první vyrobil doma na stavebnici Merkur.',
+    '👁️ Měkké kontaktní čočky vynalezl Čech Otto Wichterle – přístroj na jejich výrobu si postavil doma ze stavebnice Merkur.',
     '🤖 Slovo robot pochází z češtiny – poprvé zaznělo ve hře Karla Čapka R.U.R.',
     '🦁 Dvouocasý lev je v českém znaku už od 13. století.',
     '🚂 Česko má jednu z nejhustších železničních sítí na světě.',

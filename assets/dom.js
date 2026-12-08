@@ -32,6 +32,15 @@ export function popisekFotky(soubor) {
   return el;
 }
 
+// Česká typografie (vlna): jednopísmenná předložka nebo spojka (v, k, s, z, o, u, a, i) nezůstane na konci řádku
+// a číslo se nerozdělí („40 000 km“, „12 let“) – pevná mezera místo obyčejné. Pro odstavce textu, ne pro tlačítka.
+const VLNA = [
+  [/(?<=^|[\s(„“"'–—])([KkSsVvZzOoUuAaIi]) (?=[\p{L}\p{N}„“"'(])/gu, '$1\u00a0'],
+  [/(\d) (?=\d{3}(?!\d))/gu, '$1\u00a0'],
+  [/(\d) (?=(?:km²|km\/h|km|m²|m|cm|mm|°C|%|kg|t|mil\.|tis\.|mld\.|let|lidí|obyvatel)(?!\p{L}))/gu, '$1\u00a0'],
+];
+export const vlna = (t) => (typeof t === 'string' ? VLNA.reduce((x, [re, za]) => x.replace(re, za), t) : t);
+
 export function h(tag, attrs = {}, ...deti) {
   const el = document.createElement(tag);
   // Obrázky (vlajky, fotky) se dekódují mimo hlavní vlákno – seznamy plných vlajek se na iPadu posouvají plynuleji (A007).

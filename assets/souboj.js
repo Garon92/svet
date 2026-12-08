@@ -10,14 +10,14 @@
 // co se nepovedlo, přijde za pár tahů znovu (i v další hře), po odpovědi vysvětlení se srovnáním s Českem,
 // u špatné odpovědi i co platí pro tu zvolenou, žolík pro začátečníky a na konci shrnutí s kartičkami.
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { h, nastavSbaleni, vMilionech } from './dom.js?v=45f535bc';
-import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=45f535bc';
-import { oslava, zvuk } from './efekty.js?v=45f535bc';
-import { pozdravStatu, jazykyPozdravuStatu } from './pozdravy.js?v=45f535bc';
-import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=45f535bc';
-import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=45f535bc';
-import { zapnuto } from './pristupnost.js?v=45f535bc';
-import { DRUHY_SVETADIL } from './jmena-statu.js?v=45f535bc';
+import { h, nastavSbaleni, vMilionech, vlna } from './dom.js?v=f2a3ccba';
+import { castiPrvku, ctiNahlas, ctiPrvek, mluv, sHlasem, textPrvku, tlacitkoHlas, ztlum } from './hlas.js?v=f2a3ccba';
+import { oslava, zvuk } from './efekty.js?v=f2a3ccba';
+import { pozdravStatu, jazykyPozdravuStatu } from './pozdravy.js?v=f2a3ccba';
+import { ZAJIMAVOSTI_VLAJEK } from './vlajky.js?v=f2a3ccba';
+import { tlacitkoRekniOdpoved } from './rozpoznani.js?v=f2a3ccba';
+import { zapnuto } from './pristupnost.js?v=f2a3ccba';
+import { DRUHY_SVETADIL } from './jmena-statu.js?v=f2a3ccba';
 
 export const MAPY_SOUBOJE = {
   cesko: { nazev: 'Kraje Česka', ikona: '🇨🇿', oblast: '08_Cesko', cesko: true, ramecek: [12.09, 48.55, 18.86, 51.06], lekce: ['kraje', 'Kraje Česka'], kviz: ['cz_kraje'] },
@@ -1263,7 +1263,7 @@ export class Souboj {
       // U špatné odpovědi i to, co platí pro zvolenou možnost (porovnání pomáhá zapamatovat si obojí).
       const protiklad = !ok && !o.mapa && vybrana != null ? this.vysvetliVolbu(id, o, o.moznosti[vybrana]) : null;
       zprava.replaceChildren(...[
-        h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? '✅ Správně! ' : kdo.pc ? '❌ Vedle. ' : '❌ Kdepak – nevadí, příště to dáš. '), o.vysvetleni),
+        h('p', {}, h('strong', { class: ok ? 'kviz-ok' : '' }, ok ? '✅ Správně! ' : kdo.pc ? '❌ Vedle. ' : '❌ Kdepak – nevadí, příště to dáš. '), vlna(o.vysvetleni)),
         protiklad ? h('p', { class: 'souboj-protiklad' }, '↔ ', protiklad) : null,
         zajimavost ? h('p', { class: 'souboj-zajimavost' }, '💡 ', zajimavost) : null,
         tlacitkoHlas(h, () => castiPrvku(zprava), 'Přečíst vysvětlení'),
@@ -1679,7 +1679,7 @@ export class Souboj {
     const hra = this.hra;
     const c = hra.chyby[i];
     if (!c) return this.konec();
-    const odpoved = h('div', { class: 'souboj-karticka-odpoved', hidden: true }, h('strong', {}, c.odpoved), h('p', {}, c.vysvetleni));
+    const odpoved = h('div', { class: 'souboj-karticka-odpoved', hidden: true }, h('strong', {}, c.odpoved), h('p', {}, vlna(c.vysvetleni)));
     const tlacitka = h('div', { class: 'kviz-tlacitka' });
     const otoc = h('button', {
       type: 'button', class: 'tlacitko-start', onclick: () => {

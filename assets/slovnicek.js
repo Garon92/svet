@@ -1,7 +1,7 @@
 // Slovníček zeměpisných pojmů s obrázky: rovník, obratník, delta, fjord… Ke každému pojmu krátké vysvětlení,
 // malý obrázek (kreslený v SVG) a tlačítko „Ukaž na glóbu“, které přiletí k příkladu.
-import { h } from './dom.js?v=45f535bc';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=45f535bc';
+import { h, vlna } from './dom.js?v=f2a3ccba';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=f2a3ccba';
 
 // [pojem, ikona, vysvětlení, příklad (text), [délka, šířka, zoom] | null, obrázek]
 export const POJMY = [
@@ -309,7 +309,7 @@ export function radekPojmu(text, { letNa, otevri } = {}) {
     if (otevreno) { vysvetleni.replaceChildren(); return; }
     b.setAttribute('aria-expanded', 'true');
     const [nazev, ikona, popis, priklad, bod] = p;
-    const odstavec = h('p', {}, h('strong', {}, `${ikona} ${nazev}: `), popis, priklad ? ` ${priklad}` : '');
+    const odstavec = h('p', {}, h('strong', {}, `${ikona} ${nazev}: `), vlna(popis), priklad ? vlna(` ${priklad}`) : '');
     vysvetleni.replaceChildren(odstavec, h('div', { class: 'pojmy-tlacitka' }, tlacitkoCti(odstavec, `Přečíst: ${nazev}`),
       bod && letNa ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => letNa(bod) }, '🌍 Příklad na glóbu') : null,
       otevri ? h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => otevri(nazev) }, '📖 Ve slovníčku') : null));
@@ -340,7 +340,7 @@ export function otevriSlovnicek(api, hledat = '') {
       const obr = h('span', { class: 'slovnicek-obrazek', 'aria-hidden': 'true' });
       if (KRESBY[kresba]) obr.innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${KRESBY[kresba]}</svg>`;
       else { obr.textContent = ikona; obr.classList.add('slovnicek-emoji'); }
-      const popis = h('p', {}, text);
+      const popis = h('p', {}, vlna(text));
       return h('article', { class: 'slovnicek-pojem' }, obr,
         h('div', {}, h('h3', {}, `${ikona} ${pojem}`, tlacitkoCti(() => `${pojem}. ${text} ${priklad}`, 'Přečíst')), popis,
           h('p', { class: 'poznamka' }, priklad),
@@ -354,7 +354,7 @@ export function otevriSlovnicek(api, hledat = '') {
       h('form', { method: 'dialog' }, h('button', { class: 'zavrit', 'aria-label': 'Zavřít' }, '×'))),
     h('div', { class: 'nastroj-obsah' }, h('div', { class: 'slovnicek-nahore' }, pole, h('button', {
       type: 'button', class: 'tlacitko-sekundarni slovnicek-kviz', onclick: () => {
-        const hraj = () => import('./kvizy3.js?v=45f535bc').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
+        const hraj = () => import('./kvizy3.js?v=f2a3ccba').then((m) => m.hrajSadu('🎯 Kvíz pojmů', otazkyPojmu(), { znovu: hraj }));
         d.close();
         hraj();
       },

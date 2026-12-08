@@ -2,8 +2,8 @@
 // Hloubky podle Wikipedie: pásma 200 / 1 000 / 4 000 / 6 000 m, Challengerova prohlubeň 10 935 m (měření 2021),
 // vrak Titaniku 3 800 m, tučňák císařský 564 m (rekordní ponor), vorvaň 2 250 m, vorvaňovec zobatý 2 992 m, chobotnice Dumbo 1 000–7 000 m,
 // ryby z čeledi Liparidae přes 8 300 m, kožatka velká až 2,7 m, krakatice obrovská s chapadly až 10 m.
-import { h } from './dom.js?v=45f535bc';
-import { tlacitkoCti } from './hlas.js?v=45f535bc';
+import { h, vlna } from './dom.js?v=f2a3ccba';
+import { tlacitkoCti } from './hlas.js?v=f2a3ccba';
 
 export const PASMA_MORE = [
   {
@@ -40,7 +40,7 @@ export function otevriHlubiny() {
     document.body.append(d);
   }
   const zony = PASMA_MORE.map((z) => {
-    const telo = h('div', {}, h('p', {}, z.text), h('ul', {}, ...z.zvirata.map(([ikona, t]) => h('li', {}, h('span', { 'aria-hidden': 'true' }, ikona), ' ', t))));
+    const telo = h('div', {}, h('p', {}, vlna(z.text)), h('ul', {}, ...z.zvirata.map(([ikona, t]) => h('li', {}, h('span', { 'aria-hidden': 'true' }, ikona), ' ', vlna(t)))));
     return h('article', { class: 'hlubiny-zona', style: `--barva-zony:${z.barva}` },
       h('h3', {}, `${z.ikona} ${z.nazev}`, tlacitkoCti(() => telo, 'Přečíst', { uvod: z.nazev })),
       h('small', {}, `${cislo.format(z.od)} – ${cislo.format(z.do)} m`), telo);

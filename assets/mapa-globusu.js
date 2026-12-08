@@ -7,9 +7,9 @@
 // jako v doku); úzké (telefon): kořen nahoře a strom pod ním jako osnova. Přibližuje se i prsty, kolečkem a + −.
 // Načítá se až po otevření (ovladani.js); strom se staví při každém otevření z nabídky (objevuj.js), takže sedí
 // i se skrytými tématy a režimem pro předškoláky.
-import { h } from './dom.js?v=45f535bc';
-import { tlacitkoHlas } from './hlas.js?v=45f535bc';
-import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=45f535bc';
+import { h, vlna } from './dom.js?v=f2a3ccba';
+import { tlacitkoHlas } from './hlas.js?v=f2a3ccba';
+import { DOMOVY, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, VZHLED } from './objevuj.js?v=f2a3ccba';
 
 // Druh věci – jen štítek na kartičce (mapa sama třídí podle dveří a kategorií, ne podle druhů).
 export const DRUHY = [
@@ -185,7 +185,7 @@ export function otevriMapuGlobusu(api, volby = {}) {
   const pohled = h('div', { class: 'mg-pohled', tabindex: '0', role: 'group', 'aria-roledescription': 'mapa', 'aria-label': 'Mapa: táhni, přibližuj, šipky a + −' }, svg, vrstva);
   const karta = h('div', { class: 'mg-karta', role: 'region', 'aria-label': 'Vybraná věc', hidden: true });
   const cestaTl = h('button', { type: 'button', class: 'mg-kde', hidden: true, title: 'Otevřít v nabídce' });
-  const napoveda = h('p', { class: 'mg-napoveda', 'aria-hidden': 'true' }, '👆 Klepni na kategorii – ukáže, co v ní je');
+  const napoveda = h('p', { class: 'mg-napoveda', 'aria-hidden': 'true' }, vlna('👆 Klepni na kategorii – ukáže, co v ní je'));
   const ovladaniTl = h('div', { class: 'mg-zoom' },
     h('button', { type: 'button', 'aria-label': 'Přiblížit', title: 'Přiblížit', onclick: () => zoomStred(1.5) }, '+'),
     h('button', { type: 'button', 'aria-label': 'Oddálit', title: 'Oddálit', onclick: () => zoomStred(1 / 1.5) }, '−'),
@@ -619,7 +619,7 @@ export function otevriMapuGlobusu(api, volby = {}) {
           h('h3', {}, m.nazev, ' ', h('span', { class: 'mg-karta-druh', style: `--barva-druhu:${druh.barva}` }, `${druh.ikona} ${druh.nazev}`))),
         tlacitkoHlas(h, () => [m.nazev, m.popis].filter(Boolean).join('. '), 'Přečíst'),
         h('button', { type: 'button', class: 'zavrit mg-karta-zavrit', 'aria-label': 'Zavřít kartičku', onclick: () => zavriKartu() }, '×')),
-      m.popis ? h('p', { class: 'mg-karta-popis' }, m.popis) : null,
+      m.popis ? h('p', { class: 'mg-karta-popis' }, vlna(m.popis)) : null,
       h('div', { class: 'mg-karta-tlacitka' }, ...[...tlacitka, m.vrstva ? null : hvezda,
         dalsi ? h('button', { type: 'button', class: 'tlacitko-sekundarni mg-dalsi', onclick: () => ukazKartu(dalsi) }, '⏭ Další zastávka') : null].filter(Boolean)),
     ].filter(Boolean)); // replaceChildren by z null udělal text „null“
@@ -921,7 +921,7 @@ export function otevriMapuGlobusu(api, volby = {}) {
     zacniStezku: (id) => { const st = STEZKY.find((x) => x.id === id); if (st) zacniStezku(st); },
     ukazStezky: () => prepniNabidkuStezek(true),
     // Krátký text místo nápovědy dole (konec prohlídky) – zmizí s prvním rozbalením jako nápověda.
-    napoveda: (text) => { napoveda.textContent = text; napoveda.classList.remove('mg-pryc'); napovedaVidet = true; },
+    napoveda: (text) => { napoveda.textContent = vlna(text); napoveda.classList.remove('mg-pryc'); napovedaVidet = true; },
   };
   aktivni = ovladac;
   if (!dialog.open) dialog.showModal();
