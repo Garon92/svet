@@ -2,21 +2,21 @@
 // pravda/lež, světadíly, sousedé, víc lidí než Česko) a o Česku (kraj podle tvaru, ve kterém kraji to je, hory, řeky měst),
 // zeměpisné Město–jméno–zvíře, bingo vlajek, cesta po sousedech,
 // denní výzva a rodinná tabulka. Všechno běží v jednom okně (#kvizy3).
-import { h, sTvarem } from './dom.js?v=d3009a58';
-import { POZDRAVY } from './pozdravy.js?v=d3009a58';
-import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=d3009a58';
-import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=d3009a58';
-import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=d3009a58';
-import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=d3009a58';
-import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=d3009a58';
-import { oslava, zvuk } from './efekty.js?v=d3009a58';
-import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=d3009a58';
-import { vek } from './vek.js?v=d3009a58';
+import { h, sTvarem } from './dom.js?v=c326f405';
+import { POZDRAVY } from './pozdravy.js?v=c326f405';
+import { jmenoBezPopisu, VZDALENE, ZIVOT_KRAJIN } from './krajiny.js?v=c326f405';
+import { BYDLENI_SVETA, NAROZENINY_SVETA, OBLECENI_SVETA, TANCE_SVETA } from './hrysveta.js?v=c326f405';
+import { ctiNahlas, ctiPrvek, ctiSam, mluv, sHlasem, tlacitkoCti, ztlum } from './hlas.js?v=c326f405';
+import { otazkyHoryCeska, otazkyKdeVKraji, otazkyKrajTvar, otazkyRekyMest } from './cesko-kraje.js?v=c326f405';
+import { DRUHY_SVETADIL, NEZAVISLOST, PISMA, REKY_STATY, SPORT_STATU, STARA_JMENA, SYMBOLY_STATU, VYZNAM_JMEN } from './jmena-statu.js?v=c326f405';
+import { oslava, zvuk } from './efekty.js?v=c326f405';
+import { najdiMoznost, tlacitkoDiktuj } from './rozpoznani.js?v=c326f405';
+import { vek } from './vek.js?v=c326f405';
 import {
   otazkyHistorieStatu, otazkyVznikStatu, otazkyProstrediZvirat, otazkyPotravaZvirat, otazkyVelikostZvirat, otazkyRychlostZvirat, otazkyOhrozeniZvirat, otazkyKdyKvete, otazkyKdeJe, otazkyPodlePopisu,
   otazkyVyroba, otazkyRozhledny, otazkyPanovnici, otazkySpzOkresu, otazkyStatBodu, otazkyKrajBodu, otazkySeverneji, otazkyRekyHlavnichMest, otazkyZemeMest,
   otazkyZvireStatu, otazkyPravdaLezZvirata, otazkyNepatriZvirata, otazkyCyklostezky,
-} from './kvizy-vrstvy.js?v=d3009a58';
+} from './kvizy-vrstvy.js?v=c326f405';
 
 const zamichej = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const bez = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -164,7 +164,7 @@ export function hrajSadu(nazev, otazky, api = {}) {
       let znamky = false;
       try { znamky = localStorage.getItem('globus-skola-znamky') === '1'; } catch { /* soukromé okno */ }
       if (znamky) {
-        import('./skola.js?v=d3009a58').then((m) => {
+        import('./skola.js?v=c326f405').then((m) => {
           const zn = m.znamka(body, otazky.length);
           znamkaEl.replaceChildren(h('span', { class: 'skola-znamka-cislo', 'aria-hidden': 'true' }, String(zn)), ` ${m.NAZVY_ZNAMEK[zn]}`);
           znamkaEl.setAttribute('aria-label', `Známka ${zn} – ${m.NAZVY_ZNAMEK[zn]}`);
@@ -668,7 +668,7 @@ function tiskBinga(info) {
   const blok = h('details', { class: 'bingo-tisk-nastaveni' }, h('summary', {}, '🖨️ Karty pro třídu'),
     h('div', { class: 'rodice-radek' }, pocet, druh, oblast, h('button', {
       type: 'button', class: 'tlacitko-sekundarni bingo-tisk-tlacitko',
-      onclick: () => import('./tisk-kraje.js?v=d3009a58').then((m) => {
+      onclick: () => import('./tisk-kraje.js?v=c326f405').then((m) => {
         if (!sada) obnov();
         window.globus && (window.globus.posledniBingoTisk = m.tiskniHtml(htmlBinga(info, sada.karty.length, { druh: sada.druh, oblast: sada.oblast }, sada)));
       }),

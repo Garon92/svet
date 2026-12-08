@@ -8,6 +8,7 @@ Výstup: data/dejiny/<rok>.json – vybarvené státy (bez překryvů) + obrysy 
 Spuštění: python3 tools/build_dejiny.py
 """
 import json
+import math
 import re
 import time
 import urllib.error
@@ -45,7 +46,15 @@ Z_DNESNI_MAPY = {1993: [(['COM'], 'Comoros', 'Komory', 'Komory', 1975, 1862, Non
                         (['SAH', 'MAR'], 'Western Sahara', 'Západní Sahara (sporné území)', 'Západní Sahara', 1976, 266000, (-18, 20, -8, 27.6667))]}
 # Území, které v Cliopatrii v daném roce nemá nikdo, ač patřilo státu: jeho tvar z jiného roku bez částí jiných států.
 # Rok 1925: sever Číny a Mandžusko (pekingská vláda, mezinárodně uznaná Čínská republika) ve zdroji chybí.
-VYPLNIT = {1925: [('Republic of China', 1915, 'Čína (vláda v Pekingu)')]}
+VYPLNIT = {1925: [('Republic of China', 1915, 'Čína (vláda v Pekingu)', None)],
+           # Rok 1900: sever Kanady (Severozápadní teritoria, arktické ostrovy) a francouzský Sahel a Sahara ve zdroji chybí,
+           # ač tam Kanada a Francie už vládly (Timbuktu od roku 1894, říše Mossi od 1896) – podle roku 1914, jen v daném výřezu.
+           1900: [('British Colonial Empire', 1914, None, (-142, 41, -52, 84)), ('French Africa', 1914, None, (-18, 8, 24, 38))]}
+
+
+def plocha_km2(g):
+    """Přibližná plocha ve km² (stupně² zmenšené podle zeměpisné šířky každé části)."""
+    return sum(x.area * math.cos(math.radians(x.centroid.y)) * 111.32 ** 2 for x in getattr(g, 'geoms', [g]))
 # Malé státy bez českého názvu ve Wikidatech (sultanáty, hrabství…): aspoň obecný český tvar, ať mají v mapě popisek.
 OBECNE_NAZVY = [
     (r'^Sultanate of (.+)$', r'Sultanát \1'), (r'^(.+) Sultanate$', r'Sultanát \1'), (r'^(.+) Sunanate$', r'Sunanát \1'),
@@ -170,14 +179,23 @@ def main():
                 if jiny['geom'].intersection(g).area > 0.001:
                     jiny['geom'] = zjednodus(jiny['geom'].difference(g)) or jiny['geom']
             staty.append({'geom': g, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': 2024, 'km2': km2})
-        for jmeno, zrok, cs in VYPLNIT.get(rok, []):
+        for jmeno, zrok, cs, orez in VYPLNIT.get(rok, []):
             f = next(f for f in radky if f['properties']['Name'] == jmeno and f['properties']['FromYear'] <= zrok <= f['properties']['ToYear'])
             cely = shapely.make_valid(shape(f['geometry']))
+            if orez:
+                cely = cely.intersection(shapely.box(*orez))
             g = cely.difference(unary_union([s['geom'] for s in staty])).buffer(-0.05).buffer(0.05)  # bez tenkých proužků na hranicích
             g = zjednodus(g)
+            if g is None:
+                continue
+            km2 = round(plocha_km2(g))
+            stejny = next((s for s in staty if s['en'] == jmeno), None)
+            if stejny:  # stát v tom roce už je (Britské impérium, Francouzská Afrika) – jen se zvětší
+                stejny['geom'] = unary_union([stejny['geom'], g])
+                stejny['km2'] += km2
+                continue
             info = wd.get(f['properties'].get('Wikidata') or '', {})
-            staty.append({'geom': g, 'en': jmeno, 'cs': cs, 'wiki': info.get('wiki'), 'od': trvani[jmeno][0], 'do': trvani[jmeno][1],
-                          'km2': round((f['properties'].get('Area') or 0) * g.area / cely.area)})
+            staty.append({'geom': g, 'en': jmeno, 'cs': cs, 'wiki': info.get('wiki'), 'od': trvani[jmeno][0], 'do': trvani[jmeno][1], 'km2': km2})
         barvy = obarvi(staty)
         features = []
         for i, s in enumerate(staty):
