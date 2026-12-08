@@ -58,8 +58,8 @@ ROZDELIT = {1925: [('British Africa', (34.0, 28.5, 49.0, 38.0), 'British Mandate
                     'Britské mandáty na Blízkém východě', 'Mandátní území', 1920, 1948)]}
 
 # Dnešní území, které zdroj u státu vynechává: Grónsko bylo dánskou kolonií (od roku 1721, celý ostrov Dánsku
-# přiznaly USA roku 1916) – Cliopatria ho do roku 1925 nekreslí vůbec.
-PRIPOJIT_DNES = {r: [(['GRL'], 'Dánsko')] for r in (1900, 1914, 1925)}
+# přiznaly USA roku 1916) – Cliopatria do roku 1925 kreslí jen pobřeží, vnitrozemí patří ke kolonii taky.
+PRIPOJIT_DNES = {r: [(['GRL'], 'Greenland')] for r in (1900, 1914, 1925)}
 _EVROPA = []
 
 
@@ -217,10 +217,10 @@ def main():
                 if jiny['geom'].intersection(g).area > 0.001:
                     jiny['geom'] = zjednodus(jiny['geom'].difference(g)) or jiny['geom']
             staty.append({'geom': g, 'en': en, 'cs': cs, 'wiki': wiki, 'od': od, 'do': 2024, 'km2': km2})
-        for a3s, cs in PRIPOJIT_DNES.get(rok, []):
+        for a3s, en in PRIPOJIT_DNES.get(rok, []):
             ne = json.loads((ROOT / 'tools' / 'zdroje' / 'ne_10m_admin_0_countries.geojson').read_text())['features']
             g = zjednodus(unary_union([shape(f['geometry']) for f in ne if f['properties']['ADM0_A3'] in a3s]).difference(unary_union([s['geom'] for s in staty])))
-            s = next(s for s in staty if s['cs'] == cs)
+            s = next(s for s in staty if s['en'] == en)
             if g is not None:
                 s['geom'], s['km2'] = unary_union([s['geom'], g]), s['km2'] + round(plocha_km2(g))
         for jmeno, zrok, cs, orez in VYPLNIT.get(rok, []):

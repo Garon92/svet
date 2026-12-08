@@ -2,6 +2,8 @@
   "_poznamka": "České názvy pro státy z Cliopatrie, které na Wikidatech český název nemají (tools/build_dejiny.py).",
   "_opravy_roku": {
     "_poznamka": "Jen pro jeden rok map – stejný stát Cliopatrie má jindy správný název (Uhersko do roku 1918, Britské impérium do roku 1960, Srí Lanka až od roku 1972 – předtím Cejlon).",
+    "1750": {"Greenland": "Grónsko (dánsko-norská kolonie)"},
+    "1812": {"Greenland": "Grónsko (dánsko-norská kolonie)"},
     "1914": {"Tangier International Zone": "Tanger (zvláštní území)"},
     "1925": {"Kuomintang": "Kuomintang (vláda v Kantonu)", "Kingdom of Hungary": "Maďarské království", "Pahlavi Dynasty": "Persie (dynastie Pahlaví)", "Great Mongol State": "Mongolská lidová republika"},
     "1960": {"Sri Lanka": "Cejlon", "Socialist Republic of Romania": "Rumunská lidová republika", "People's Socialist Republic of Albania": "Albánská lidová republika",
@@ -10,6 +12,7 @@
   },
   "_opravy": {
     "_poznamka": "Mají přednost před Wikidaty – tam je místo názvu státu jazyk, období nebo článek o dějinách. U dynastií je vepředu země, ať dítě ví, kde to je.",
+    "Greenland": "Grónsko (dánská kolonie)",
     "Han Dynasty": "Čína (dynastie Chan)",
     "Tang Dynasty": "Čína (dynastie Tchang)",
     "Ming Dynasty": "Čína (dynastie Ming)",

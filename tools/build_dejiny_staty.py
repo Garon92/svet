@@ -65,9 +65,9 @@ VLASTNICI = {
     'PSX': {1925: ('Britský mandát Palestina', 'Britské mandáty na Blízkém východě')},
     'JOR': {1925: ('Zajordánsko (britský mandát)', 'Britské mandáty na Blízkém východě')},
     'IRQ': {1925: ('Irácké království (britský mandát)', 'Britské mandáty na Blízkém východě')},
-    # Grónsko: dánsko-norská kolonie od roku 1721 (misie Hanse Egedeho), po roce 1814 dánská. Mapy 1750–1848 ho
-    # nekreslí (Dánové tehdy měli jen osady na západním pobřeží, zbytek ostrova obývali Inuité bez státu).
-    'GRL': {1750: 'Dánsko-Norsko', 1812: 'Dánsko-Norsko', 1848: 'Dánsko'},
+    # Grónsko: dánsko-norská kolonie od roku 1721 (misie Hanse Egedeho), po roce 1814 dánská. Mapy 1750–1848 kreslí
+    # jen osady na západním pobřeží (zbytek ostrova obývali Inuité bez státu) – na celý ostrov by připadla malá část.
+    'GRL': {1750: 'Grónsko (dánsko-norská kolonie)', 1812: 'Grónsko (dánsko-norská kolonie)', 1848: 'Grónsko (dánská kolonie)'},
     # Komory: samostatné sultanáty až do francouzského protektorátu (1886) – francouzská byla od roku 1841 jen Mayotte.
     # Mapa je kreslí jako Francouzskou Indii nebo Francouzskou Afriku.
     'COM': {1750: 'Komorské sultanáty', 1812: 'Komorské sultanáty', 1848: 'Komorské sultanáty'},
