@@ -122,6 +122,9 @@ GitHub Pages nasadí balíček po úspěchu všech kontrol. Novější push mů�
   místě, bod leží ve státě z podtitulku karty, texty karet mají nejvýš 400 znaků (ať je dítě dočte) a nemají časté
   překlepy, a každá vrstva má přepínač v Na glóbu, legendu a ikonu (test v prohlížeči hlídá, že se na stránce
   Na glóbu žádné jméno ani ikonka neopakuje).
+- Při každém nasazení `tools/kontrola_slovniku.mjs` ověří, že v anglickém slovníku patří každý anglický překlad jen
+  k jednomu českému textu. Vypnutí anglického režimu vrací češtinu podle obráceného slovníku a dva texty se stejným
+  překladem by se zaměnily.
 - `tools/verze.py` (i při nasazení) hlídá, že importy vlastních modulů mají `?v=…`, že každý modul a datový soubor,
   který kód načítá, je v seznamu pro stažení do zařízení, a že se bodové vrstvy, listy k tisku a kvízy z vrstev
   nenačítají hned při startu. Zároveň spustí `tools/prehled.mjs`, který aktualizuje [přehled vrstev a velikosti dat](data.md#bodové-vrstvy-a-velikost-dat).

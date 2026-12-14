@@ -104,6 +104,11 @@ jobs:
       - name: Kontrola bodových vrstev
         run: node tools/kontrola_vrstev.mjs
 
+      # Anglický slovník: každý anglický překlad patří jen k jednomu českému textu – vypnutí anglického režimu vrací
+      # češtinu podle obráceného slovníku a dva texty se stejným překladem by se zaměnily (tools/kontrola_slovniku.mjs).
+      - name: Kontrola anglického slovníku
+        run: node tools/kontrola_slovniku.mjs
+
       - name: Verze souborů podle obsahu (?v=…)
         run: python3 tools/verze.py
 

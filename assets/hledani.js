@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=ef4f346c';
-import { dataUrl } from './styl.js?v=ef4f346c';
+import { tlacitkoHlas } from './hlas.js?v=91dfdd69';
+import { dataUrl } from './styl.js?v=91dfdd69';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -266,6 +266,8 @@ const pockej = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Barva ikony a krátký štítek místo přeskupení výsledků. Nejlepší shoda tak zůstane první i pro Enter.
 function stitekVysledku(e) {
+  // Položka bez popisu (třeba nová položka nabídky) dostane obecný štítek – chyba by jinak rozbila celý seznam výsledků.
+  const popis = e.popis || '';
   if (e.druh === 'vyprava' || e.oddil === 'vypravy') return ['poznavani', 'Výprava'];
   if (e.druh === 'lekce') return ['poznavani', 'Škola'];
   if (e.druh === 'era' || e.druh === 'pravek' || e.akce?.startsWith('tema')) return ['mapa', 'Mapa'];
@@ -274,13 +276,13 @@ function stitekVysledku(e) {
       ? ['poznavani', 'Objevuj'] : ['misto', 'Místo'];
     return [...druh, e.popis, e.druh !== 'stat' && e.stat];
   }
-  if (e.souborMapy) return ['mapa', 'Mapa k tisku', e.popis.split(' · ').at(-1)];
+  if (e.souborMapy) return ['mapa', 'Mapa k tisku', popis.split(' · ').at(-1)];
   if (e.akce === 'stahovani') return ['mapa', 'Mapa k tisku'];
-  if (e.jeVrstva) return ['mapa', 'Vrstva mapy', e.popis.split(' → ').at(-1)];
-  if (e.kvizTema || e.oddil === 'kvizy' || e.oddil === 'hry' || e.akce?.startsWith('kviz')) return ['hra', 'Hra', e.kvizTema && e.popis.split(' · ')[1]];
+  if (e.jeVrstva) return ['mapa', 'Vrstva mapy', popis.split(' → ').at(-1)];
+  if (e.kvizTema || e.oddil === 'kvizy' || e.oddil === 'hry' || e.akce?.startsWith('kviz')) return ['hra', 'Hra', e.kvizTema && popis.split(' · ')[1]];
   if (e.oddil === 'tisk' || e.akce?.startsWith('tisk')) return ['nabidka', 'Tisk'];
   // Další položky mají v popisu cestu z nabídky, např. „🚀 Objevuj → Vesmír“.
-  const [domov, oddil] = e.popis.split(' → ');
+  const [domov, oddil] = popis.split(' → ');
   return ['nabidka', oddil ? domov.replace(/^\S+\s/, '') : 'Nabídka', oddil];
 }
 
@@ -590,7 +592,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=ef4f346c').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=91dfdd69').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
