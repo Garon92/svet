@@ -7816,7 +7816,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await page.evaluate(() => { const o = window.globus.ovladani; o.otevri('objevuj'); for (let i = 0; i < 20 && o.stranka !== 'objevuj'; i++) o.zpet(); o.zavri(); });
       await page.focus('#objevuj-tlacitko');
       await page.keyboard.press('Enter');
-      await page.waitForSelector('#list:not([hidden]) .list-karta', { timeout: 30_000 });
+      // Po návratu z Přírody je aktivní skupina vrstev. První karta v DOM patří skryté části Poznávej.
+      await page.waitForSelector('#list[data-stranka="objevuj"] #list-vrstvy .list-karta[data-stranka="vrstvy:priroda"]', { timeout: 30_000 });
       const fokusVListu = await page.evaluate(() => document.activeElement?.id);
       await page.keyboard.press('Escape');
       await cekejNa(page, 'fokus zpět na tlačítko Objevuj', () => document.getElementById('list').hidden && document.activeElement?.id === 'objevuj-tlacitko', null, 10_000);
@@ -8452,7 +8453,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await page.waitForTimeout(400);
       // Dok otevře Objevuj tam, kde dítě skončilo – pro kontrolu rozměrů zpátky na domov (karty skupin).
       await page.evaluate(() => { const o = window.globus.ovladani; o.zavri(); document.getElementById('objevuj-tlacitko').click(); for (let i = 0; i < 20 && o.stranka !== 'objevuj'; i++) o.zpet(); });
-      await page.waitForSelector('#list:not([hidden]) .list-karta', { timeout: 30_000 });
+      await page.waitForSelector('#list[data-stranka="objevuj"] .list-karta:visible', { timeout: 30_000 });
       const telefon = await page.evaluate(() => {
         const o = document.getElementById('list').getBoundingClientRect();
         const dok = document.querySelector('.dok').getBoundingClientRect();
