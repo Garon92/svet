@@ -1,5 +1,5 @@
 // Nejpoužitelnější souvislý obdélník pro zobrazení místa mezi právě otevřenými panely.
-const PANELY = 'body > .info, body > .cas-panel, #list, .hlavicka, .mapove-pomucky, .akce, #radio-prehravac, .radio-pisen, #legenda-mapy';
+const PANELY = 'body > .info, body > .cas-panel, #list, .hlavicka, .uvitani, .mapove-pomucky, .akce, #radio-prehravac, .radio-pisen, #legenda-mapy';
 const mobil = matchMedia('(max-width: 899px), (pointer: coarse)');
 
 export function volnyVyrez(map) {

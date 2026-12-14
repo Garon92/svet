@@ -478,7 +478,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     }
 
     krok('Česko po přiblížení');
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [15.45, 49.8], zoom: 6.5 }));
+    // jumpTo vrací celou mapu – do testu ji neposíláme, serializace by trvala i minuty.
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [15.45, 49.8], zoom: 6.5 }));
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('cz-kraje').length > 0, null, { timeout: 60_000 });
 
     krok('hledání');
@@ -1133,6 +1134,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         await atlas.goto(ADRESA, OTEVRI);
         await cekejNaGlobus(atlas, { hry: false });
         await atlas.click('#objevuj-tlacitko');
+        await atlas.click('#list .list-volba[aria-controls="list-vrstvy"]');
         await atlas.click('#list [data-stranka="vrstvy:priroda"]');
         await atlas.click('#list .prepinac:has(#vrstva-pouste)');
         await atlas.click('#list-zavrit');
@@ -1891,7 +1893,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
 
     krok('živá Země a stroj času');
     // Celý glóbus – noční stín je tak vidět kdykoli během dne (přiblížené místo může mít zrovna den).
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 20], zoom: 1.4 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [15, 20], zoom: 1.4 }));
     await page.evaluate(() => document.getElementById('vrstva-noc').click());
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('noc').length > 0, null, { timeout: 30_000 });
     await page.waitForSelector('#cas-panel:not([hidden])', { timeout: 30_000 });
@@ -2823,6 +2825,15 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       kroky.push(['Hraj', await stav()]);
       await page.click('#list-telo .list-karta[data-stranka="skupina:kvizy"]');
       kroky.push(['Kvízy', await stav()]);
+      const dlouheTema = page.locator('#list-telo [data-podskupina]:has(.list-vsechny, .list-mene)').first();
+      const polozkyTematu = dlouheTema.locator('.list-dlazdice');
+      const puvodniPocet = await polozkyTematu.count();
+      await dlouheTema.locator('.list-vsechny').click();
+      ocekavej(await polozkyTematu.count() > puvodniPocet && await polozkyTematu.nth(puvodniPocet).evaluate((b) => document.activeElement === b),
+        'rozbalení kvízů zaměří první přidanou položku');
+      await dlouheTema.locator('.list-mene').click();
+      ocekavej(await polozkyTematu.count() === puvodniPocet && await dlouheTema.locator('.list-vsechny').evaluate((b) => document.activeElement === b),
+        'zkrácení kvízů vrátí původní počet položek i fokus na tlačítko');
       const temata = page.locator('#list-telo .list-tema select');
       const pocetTemat = await temata.locator('option').count();
       await temata.selectOption('Česko');
@@ -2863,10 +2874,17 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       ocekavej(fokusZpet, 'Návrat ze skupiny zaměří původní kartu a změna vrstev ji při otevřené nabídce nenahradí.');
       // Zpět v prohlížeči (Android, gesto): o stránku zpět jako Esc – glóbus neopustí.
       await page.click('#objevuj-tlacitko');
+      const poznavani = page.locator('.list-volba[aria-controls="list-poznavani"]');
+      const vrstvyMapy = page.locator('.list-volba[aria-controls="list-vrstvy"]');
+      await poznavani.click();
+      ocekavej(await page.locator('#list-poznavani').isVisible() && await page.locator('#list-vrstvy').isHidden(), 'Poznávej zobrazí témata');
+      await vrstvyMapy.click();
       await page.click('#list-telo .list-karta[data-stranka="vrstvy:priroda"]');
       ocekavej(await page.evaluate(() => history.state?.globus === 'zpet'), 'po klepnutí je v historii záchytný záznam pro Zpět');
       await page.evaluate(() => history.back());
       await cekejNa(page, 'Zpět v prohlížeči: List o stránku zpět', () => window.globus.ovladani.stranka === 'objevuj', null, 10_000);
+      ocekavej(await vrstvyMapy.getAttribute('aria-pressed') === 'true' && await page.locator('#list-vrstvy').isVisible()
+        && await page.locator('#list-poznavani').isHidden(), 'Zpět z Přírody se vrátí na Vrstvy mapy');
       // Hned ještě jednou Zpět (bez dalšího klepnutí): List je pořád otevřený, takže se záznam obnovil – List se zavře.
       await cekejNa(page, 'po Zpět nový záchytný záznam (List je pořád otevřený)', () => history.state?.globus === 'zpet', null, 5_000);
       await page.evaluate(() => history.back());
@@ -3193,7 +3211,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       });
       const pole = page.locator('#hledat'), smazat = page.locator('#hledat-smazat');
       await pole.fill('');
-      for (const [width, height] of [[1280, 800], [320, 568], [568, 320]]) {
+      for (const [width, height] of [[1280, 800], [320, 568], [568, 320], [411, 820]]) {
         await page.setViewportSize({ width, height });
         if (width === 568) await page.evaluate(() => {
           document.documentElement.style.setProperty('--pismo', '1.6');
@@ -3207,6 +3225,11 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         ocekavej(await pole.evaluate((el) => el === document.activeElement), 'první klepnutí do prázdného hledání umístí kurzor');
         for (const dotaz of ['iss', 'Portugalsko']) {
           await pole.pressSequentially(dotaz);
+          if (dotaz === 'iss' && width === 1280) {
+            await page.locator('#vysledky [role="option"][aria-selected="true"]').filter({ hasText: 'Vesmírná stanice ISS' }).waitFor({ timeout: 15_000 });
+            ocekavej(await page.locator('#vysledky [role="option"]').filter({ hasText: 'Issyk-kul' }).count() === 1,
+              'při hledání ISS je stanice první a stejné jezero ze dvou vrstev se ukáže jen jednou');
+          }
           const stav = await pole.evaluate((el) => {
             const styl = getComputedStyle(el), text = document.createElement('canvas').getContext('2d');
             text.font = styl.font;
@@ -3335,7 +3358,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       // Tektonické desky: data se načtou až se zapnutím vrstvy, klepnutí na název desky ji vysvětlí.
       await page.evaluate(() => { window.globus.akce.desky(); });
       await cekejNaData(page, 'desky', 200);
-      await page.evaluate(() => window.globus.map.jumpTo({ center: [-150, 5], zoom: 2.6 }));
+      await page.evaluate(() => void window.globus.map.jumpTo({ center: [-150, 5], zoom: 2.6 }));
       await cekejNaKlid(page);
       // Klepnout tam, kde je některý název desky opravdu vykreslený (popisky se mohou překrývat s jinými).
       const deska = await page.waitForFunction(() => {
@@ -3352,7 +3375,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       // Vodopády: 30 vodopádů s výškou – klepnutí ukáže kartu s výškou, porovnáním a zajímavostí.
       await page.evaluate(() => { window.globus.akce.vodopady(); });
       await cekejNaData(page, 'vodopady', 25);
-      await page.evaluate(() => window.globus.map.jumpTo({ center: [-62.5, 6], zoom: 5 }));
+      await page.evaluate(() => void window.globus.map.jumpTo({ center: [-62.5, 6], zoom: 5 }));
       await cekejNaKlid(page);
       const vodopad = await page.waitForFunction(() => {
         const m = window.globus.map;
@@ -3368,7 +3391,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       // Olympijské hry: klepnutí na město ukáže roky letních/zimních her.
       await page.evaluate(() => { window.globus.akce.olympiady(); });
       await cekejNaData(page, 'olympiady', 40);
-      await page.evaluate(() => window.globus.map.jumpTo({ center: [10, 50], zoom: 3.6 }));
+      await page.evaluate(() => void window.globus.map.jumpTo({ center: [10, 50], zoom: 3.6 }));
       await cekejNaKlid(page);
       const olympiada = await page.waitForFunction(() => {
         const m = window.globus.map;
@@ -3434,7 +3457,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       // Měřítko i v čase cesty.
       await cekejNa(page, 'měřítko v čase', () => /≈ .+ (autem|pěšky|letadlem)/.test(document.querySelector('.meritko-doba')?.textContent || ''), null, 15_000);
       // Malé státy: kroužek kolem Lichtenštejnska jde trefit a otevře kartu státu (ne hlavního města Vaduz).
-      await page.evaluate(() => window.globus.map.jumpTo({ center: [9.56, 47.11], zoom: 4.5 }));
+      await page.evaluate(() => void window.globus.map.jumpTo({ center: [9.56, 47.11], zoom: 4.5 }));
       await cekejNaKlid(page);
       const kruhy = await page.waitForFunction(() => {
         const m = window.globus.map;
@@ -3900,7 +3923,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await page.keyboard.press('Escape');
     }
     await cekejVesmir(() => !window.globus.vesmir.otevreno && !document.body.classList.contains('ve-vesmiru'), 'Esc zavře vesmír');
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [15, 30], zoom: 2.5 }));
     await page.mouse.move(640, 400);
     for (let i = 0; i < 60 && !(await page.evaluate(() => window.globus.vesmir.otevreno)); i++) {
       await page.mouse.wheel(0, 200);
@@ -4082,8 +4105,19 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     // Výběr sousedního města nechá na mapě vidět i jeho značku. Cílové místo vezmeme z otevřené karty,
     // střed volné mapy určíme podle skutečných panelů, nezávisle na tom, jak jej počítá aplikace.
     const prvniStanice = page.locator('#info .radio-stanice').first();
-    for (const [width, height] of [[844, 390], [390, 844]]) {
+    for (const [width, height] of [[568, 320], [844, 390], [390, 844]]) {
       await page.setViewportSize({ width, height });
+      if (width === 568) {
+        // Dřív se přichycená volba náhodného rádia překrývala s hlavičkou a žádná stanice nešla vybrat.
+        await page.locator('#info').evaluate((el) => el.style.setProperty('--pismo', '1.6'));
+        await page.locator('#info .radia-uvod .stitek').last().click();
+        const volbaViditelna = await page.locator('#info .radia-filtr-vyber').first().evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el === document.activeElement && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        });
+        ocekavej(volbaViditelna, 'zkratka k náhodnému rádiu odkryje a zaměří výběr světadílu');
+        await page.locator('#info .radia-uvod .stitek').first().click();
+      }
       const puvodni = await prvniStanice.getAttribute('data-stanice');
       await page.locator('#info .radia-okoli .stitek').first().click();
       await cekejNa(page, 'přelet k jiné stanici se stejnou otevřenou kartou', (i) => {
@@ -4110,6 +4144,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       });
       ocekavej(poloha.naMape && Math.abs(poloha.x - 0.5) <= 0.18 && Math.abs(poloha.y - 0.5) <= 0.18,
         `stanice uprostřed odkryté mapy při otevřené kartě ${width}×${height} (${JSON.stringify(poloha)})`);
+      if (width === 568) await page.locator('#info').evaluate((el) => el.style.removeProperty('--pismo'));
     }
     await page.locator('#info .radio-stanice').first().click();
     await cekejNa(page, 'spuštěný přehrávač rádia', () => window.globus.radia.stav === 'hraje');
@@ -5372,7 +5407,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       body: JSON.stringify({ host: 'https://tilecache.rainviewer.com', radar: { past: Array.from({ length: 13 }, (_, i) => ({ time: 1764590000 + i * 600, path: `/v2/radar/test${i}` })) } }) }));
     await page.route('https://tilecache.rainviewer.com/**', (route) => route.fulfill({ contentType: 'image/png', headers: CORS, body: PNG_1x1 }));
     const vypniZLegendy = (nazev) => page.evaluate((n) => [...document.querySelectorAll('#legenda-mapy .legenda-mapy-vypnout')].find((b) => b.getAttribute('aria-label').includes(n))?.click(), nazev);
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
 
     await objevuj('Vítr teď');
     await page.waitForFunction(() => document.querySelector('.vitr-platno') && localStorage.getItem('globus-vitr'), null, { timeout: 30_000 });
@@ -5850,7 +5885,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     ocekavej(guma === 0, `kreslení: guma smaže razítko (${guma})`);
 
     // „Co je tady?“ (B005): pravé tlačítko na Brazílii otevře kartu místa se státem.
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 3, pitch: 0, bearing: 0 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [-52, -10], zoom: 3, pitch: 0, bearing: 0 }));
     await cekejNaKlid(page);
     {
       const bod = await page.evaluate(() => { const m = window.globus.map; const p = m.project([-52, -10]); const r = m.getCanvas().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; });
@@ -5860,10 +5895,10 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       && /Brazílie/.test(document.querySelector('#info .fakta')?.textContent || ''), null, 20_000);
     await page.evaluate(() => [...document.querySelectorAll('#info .info-tlacitka button')].find((b) => /Schovat tečku/.test(b.textContent))?.click());
     // Popis pohledu pro čtečku (C073): po přiblížení na Brazílii plátno mapy řekne „Glóbus: Brazílie, …“.
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 4.2, pitch: 0, bearing: 0 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [-52, -10], zoom: 4.2, pitch: 0, bearing: 0 }));
     await cekejNa(page, 'popis pohledu pro čtečku', () => /^Glóbus: Brazílie, pohled na stát/.test(window.globus.map.getCanvas().getAttribute('aria-label') || ''), null, 15_000);
     // Dvojité klepnutí na stát přiblíží celý stát (B004).
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [-52, -10], zoom: 1.6, pitch: 0, bearing: 0 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [-52, -10], zoom: 1.6, pitch: 0, bearing: 0 }));
     await cekejNaKlid(page);
     {
       const bod = await page.evaluate(() => { const m = window.globus.map; const p = m.project([-52, -10]); const r = m.getCanvas().getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; });
@@ -5882,7 +5917,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.evaluate(() => [...document.querySelectorAll('#info button')].find((b) => /Zpátky z\s3D/.test(b.textContent)).click());
     await cekejNa(page, '3D: návrat do pohledu shora', () => window.globus.map.getPitch() < 1);
     ocekavej(await page.evaluate((p) => document.querySelector('input[name="podklad"]:checked')?.value === p, podkladPred), 'po 3D se vrátí původní podklad');
-    await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
+    await page.evaluate(() => void window.globus.map.jumpTo({ center: [15, 45], zoom: 2.5, pitch: 0, bearing: 0 }));
 
     await objevuj('Kompas');
     // Kompas se načítá až při zapnutí – natočení tabletu posílat, dokud se glóbus neotočí (pomalé CI).
@@ -12554,7 +12589,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
 
       // Obnova po ztrátě grafiky (WebGL): glóbus to řekne a sám se obnoví. Pohled na Evropu – poslední dlaždice mohla
       // skončit nad oceánem, kde žádný popisek státu není (a čekání na glóbus by ho nedočkalo).
-      await page.evaluate(() => window.globus.map.jumpTo({ center: [15, 48], zoom: 2.5, pitch: 0, bearing: 0 }));
+      await page.evaluate(() => void window.globus.map.jumpTo({ center: [15, 48], zoom: 2.5, pitch: 0, bearing: 0 }));
       await page.evaluate(() => { window.__ztrata = window.globus.map.painter.context.gl.getExtension('WEBGL_lose_context'); window.__ztrata.loseContext(); });
       await cekejNa(page, 'hláška po ztrátě grafiky', () => /odpočinul/.test(document.getElementById('stav').textContent));
       await page.evaluate(() => window.__ztrata.restoreContext());

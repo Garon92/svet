@@ -1,6 +1,18 @@
 // Drobní pomocníci pro práci se stránkou.
 export const $ = (s, el = document) => el.querySelector(s);
 
+// Stejné symboly jako ve statické hlavičce a spodní liště v index.html.
+export function ikonaSvg(jmeno, velikost) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  use.setAttribute('href', '#i-' + jmeno);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', velikost);
+  svg.setAttribute('height', velikost);
+  svg.append(use);
+  return svg;
+}
+
 // Vytvoří prvek bez innerHTML – texty z Wikipedie apod. se nikdy nevkládají jako HTML.
 // Autor a licence fotky z Wikimedia Commons (G087) – licence CC vyžadují uvést autora. Dotaz se pošle až u zobrazené
 // fotky a výsledek se pamatuje; bez internetu zůstane jen odkaz na stránku souboru (tam autor i licence jsou).

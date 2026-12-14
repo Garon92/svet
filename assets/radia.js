@@ -2,8 +2,8 @@
 // se seznamem stanic a přehrávač dole (hraje dál, i když se karta zavře a glóbus se otáčí jinam).
 // Seznam stanic: Radio Browser (komunitní databáze, tools/build_radia.py). Zvuk jde přímo ze serveru rádia,
 // a to až po klepnutí. Když stará adresa nehraje, zeptá se glóbus Radio Browser na novou (jen podle čísla stanice).
-import { h } from './dom.js?v=6e337122';
-import { bezOdkazu } from './rodice-zaklad.js?v=6e337122';
+import { h } from './dom.js?v=35a129d7';
+import { bezOdkazu } from './rodice-zaklad.js?v=35a129d7';
 
 const API = 'https://all.api.radio-browser.info';
 const LIMIT_NACITANI = 15_000; // když rádio do té doby nezačne hrát, nevysílá
@@ -188,10 +188,18 @@ export class Radia {
     const oblibena = this.oblibena();
     const stylu = h('div', { class: 'radia-stylu-obal' });
     const prekresliStyl = () => stylu.replaceChildren(...[this.radiaStylu(misto.bod)].filter(Boolean));
+    // Na nízké kartě jsou filtry za seznamem. Přeskočit k nim jde i z města se stovkami stanic.
+    const presun = (text, cil) => h('button', { type: 'button', class: 'stitek', onclick: (e) => {
+      const prvek = e.currentTarget.closest('#info').querySelector(cil);
+      prvek.focus({ preventScroll: true });
+      prvek.scrollIntoView({ block: 'start' });
+    } }, text);
     prekresliStyl();
     return [
       hlavicka(statNazev && statNazev !== misto.n ? `Rádia · ${statNazev}` : 'Rádia', `📻 ${misto.n}`, `Rádia: ${misto.n}`, vlajka),
-      h('p', { class: 'poznamka' }, `${pocetRadii(seznam.length)} – klepni na ▶ a poslouchej, co tu právě vysílají. 🤍 přidá rádio mezi oblíbená.`),
+      h('div', { class: 'radia-uvod' }, h('span', { class: 'poznamka' }, pocetRadii(seznam.length)),
+        okoli.length ? presun('V okolí ↓', '.radia-okoli button') : null,
+        presun('🎲 Náhodné rádio ↓', '.radia-filtr-vyber')),
       h('ul', { class: 'radia-seznam' }, ...seznam.map((i) => this.radek(i))),
       oblibena.length ? h('div', { class: 'radia-oblibena' }, h('p', { class: 'nadtitul' }, '❤️ Moje rádia'),
         h('div', { class: 'stitky' }, ...oblibena.map((i) => h('button', { type: 'button', class: 'stitek', onclick: () => this.hrajOblibene(i) },
@@ -204,7 +212,7 @@ export class Radia {
       stylu,
       h('p', { class: 'poznamka radia-zdroj' }, 'Seznam rádií: ', h('a', { href: 'https://www.radio-browser.info/', target: '_blank', rel: 'noopener', class: 'odkaz' }, 'Radio Browser'),
         '. Zvuk jde přímo z internetu od rádia – co vysílají, glóbus neovlivní.'),
-      // 🎲 vždy vidět u spodního okraje karty – jde házet pořád dokola, i když je seznam rádií dlouhý.
+      // Na vyšší kartě zůstává 🎲 u spodního okraje, i když je seznam rádií dlouhý.
       // Nad ním volba, odkud a jaké rádio padne (světadíl a styl hudby).
       h('div', { class: 'radia-pata' }, this.filtrNahodnych(prekresliStyl),
         h('button', { type: 'button', class: 'tlacitko-start radia-kostka', onclick: () => this.nahodne() }, `🎲 ${this.textKostky()}`)),
@@ -454,7 +462,7 @@ export class Radia {
       return;
     }
     if (this.nacitaPisne) return;
-    this.nacitaPisne = import('./radio-pisen.js?v=6e337122').then(({ TedHraje }) => {
+    this.nacitaPisne = import('./radio-pisen.js?v=35a129d7').then(({ TedHraje }) => {
       this.tedHraje = new TedHraje((pisen) => {
         this.pisen = pisen;
         this.vykresliPrehravac();

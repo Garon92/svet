@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=6e337122';
-import { dataUrl } from './styl.js?v=6e337122';
+import { tlacitkoHlas } from './hlas.js?v=35a129d7';
+import { dataUrl } from './styl.js?v=35a129d7';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -509,7 +509,8 @@ export class Hledani {
           return true;
         }
         // Stejný název, druh i stát (okres) do ~5 km = totéž místo – Sněžka je v datech světa i Česka o kousek jinde.
-        const k = `${e.norm}|${e.popis}|${e.stat || ''}`;
+        // Popisek z mapy a z tematické vrstvy se může lišit jen velikostí písmen (jezero / Jezero).
+        const k = `${e.norm}|${e.popis?.toLowerCase()}|${e.stat || ''}`;
         const uz = mista.get(k) || [];
         if (uz.some(([x, y]) => Math.abs(x - e.lng) < 0.07 && Math.abs(y - e.lat) < 0.05)) return false;
         mista.set(k, [...uz, [e.lng, e.lat]]);
@@ -552,7 +553,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=6e337122').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=35a129d7').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));

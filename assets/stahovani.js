@@ -1,9 +1,9 @@
 // Mapy ke stažení: tiskové mapy (PNG ve vysokém rozlišení a PDF na A4) podle oblastí z mapy/katalog.json,
 // zvětšený náhled a „Ukázat na glóbu“. Modul se načte až při prvním otevření (z app.js).
-import { posunNaMape } from './vyrez-mapy.js?v=6e337122';
-import { $, h } from './dom.js?v=6e337122';
-import { sCtenimDialogu } from './dialog-cteni.js?v=6e337122';
-import { tlacitkoHlas } from './hlas.js?v=6e337122';
+import { posunNaMape } from './vyrez-mapy.js?v=35a129d7';
+import { $, h } from './dom.js?v=35a129d7';
+import { sCtenimDialogu } from './dialog-cteni.js?v=35a129d7';
+import { tlacitkoHlas } from './hlas.js?v=35a129d7';
 
 // Slepé a obrysové mapy jsou přesně na A4 (na šířku nebo na výšku) – náhled se pak neořezává.
 const jeA4 = (m) => m.format?.startsWith('A4');

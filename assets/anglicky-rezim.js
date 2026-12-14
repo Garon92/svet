@@ -33,7 +33,7 @@ export const SLOVNIK = {
   'Denní výzvy': 'Daily challenges', 'Otázky a odpovědi': 'Questions and answers', 'Pexeso a hádanky': 'Matching and guessing games',
   'Pro více hráčů': 'Play with others', 'Cesty s průvodcem': 'Trips with a guide', 'Lekce a kartičky': 'Lessons and flashcards',
   'Razítka a odznaky': 'Stamps and badges', 'Zapsaná místa': 'Saved places', 'Úkoly na dnešek': 'Today’s tasks', 'Ovládání a pomoc': 'Controls and help',
-  'Téma': 'Topic', 'Všechna témata': 'All topics', 'Karty a vlajky': 'Cards and flags', 'Se zvířaty': 'Animal games',
+  'Téma': 'Topic', 'Všechna témata': 'All topics', 'Ukázat méně': 'Show less', 'Karty a vlajky': 'Cards and flags', 'Se zvířaty': 'Animal games',
   'Hledání na mapě': 'Map hunts', 'Slova a hádanky': 'Word games and puzzles', 'Odhady a řazení': 'Guessing and sorting', 'Cesty a dobrodružství': 'Travel and adventures',
   'Planety a měsíce': 'Planets and moons', 'Hvězdy a noční obloha': 'Stars and the night sky', 'Rakety a astronauti': 'Rockets and astronauts', 'Velikosti a pokusy': 'Sizes and experiments',
   'Zápisy z cest': 'Travel journal', '📍 Zápisy z cest': '📍 Travel journal',
@@ -79,7 +79,9 @@ export const SLOVNIK = {
   'Vlajky': 'Flags', 'Řeky': 'Rivers', 'Pohoří': 'Mountain ranges', 'Moře a oceány': 'Seas and oceans', 'Názvy moří a oceánů': 'Names of seas and oceans', 'Názvy krajin a pouští': 'Names of regions and deserts', 'Na mapě': 'On the map', 'Zajímavá místa': 'Interesting places', 'Správně!': 'Correct!', 'Výborně!': 'Excellent!',
   'Paráda!': 'Great!', 'Přesně tak!': 'Exactly!', 'Skvělé!': 'Brilliant!', 'Bezva!': 'Cool!',
   // Uvítání, prohlídka, Mapa Glóbusu a stezky (dávky 560–563)
-  'Vítej v Glóbusu!': 'Welcome to Globe!', '👋 Ukaž mi to': '👋 Show me', 'Přeskočit vše': 'Skip all', 'Dál ›': 'Next ›',
+  'Vítej v Glóbusu!': 'Welcome to Globe!', 'Ukaž mi to': 'Show me', 'Přeskočit vše': 'Skip all', 'Dál ›': 'Next ›',
+  'Za minutu ti ukážu, jak najít místa, mapy a hry.': 'In a minute I’ll show you how to find places, maps and games.',
+  'Poznávej': 'Discover', 'Uložit mapu': 'Save map',
   'Ukončit prohlídku': 'End the tour', 'Troje dveře': 'Three doors', '🗺️ Otevřít mapu': '🗺️ Open the map', 'Mapa Glóbusu': 'Globe map',
   '👆 Klepni na kategorii – ukáže, co v ní je': '👆 Tap a category to see what’s inside',
   '🎉 Hotovo! Klepni na kategorii – ukáže, co v ní je.': '🎉 Done! Tap a category to see what’s inside.',
@@ -840,6 +842,7 @@ export const SLOVNIK = {
   leden: 'January', únor: 'February', březen: 'March', duben: 'April', květen: 'May', červen: 'June',
   červenec: 'July', srpen: 'August', září: 'September', říjen: 'October', listopad: 'November', prosinec: 'December',
   'Ladím…': 'Tuning in…', 'Teď nevysílá': 'Not on air now', Pauza: 'Paused', Poslouchat: 'Listen', 'Rádia v okolí': 'Radios nearby',
+  'V okolí ↓': 'Nearby ↓', '🎲 Náhodné rádio ↓': '🎲 Random radio ↓',
   'Náhodné rádio ze světa': 'Random radio from around the world', 'Jakákoli hudba': 'Any music', 'Staré hity': 'Old hits',
   'Vážná hudba': 'Classical music', Latinskoamerická: 'Latin American', 'Hudba světa': 'World music', 'Duchovní hudba': 'Sacred music',
   'Filmová a herní hudba': 'Film and game music', 'Pro děti': 'For children', 'Zprávy a povídání': 'News and talk',
@@ -1038,6 +1041,7 @@ const VZORY_EN = [
   [/^Otázka (\d+) z (\d+)/, 'Question $1 of $2'], [/^Otázka (\d+) · ∞ do první chyby/, 'Question $1 · ∞ until the first mistake'],
   [/^Kolo (\d+) z (\d+)/, 'Round $1 of $2'], [/^Krok (\d+) ze? (\d+)/, 'Step $1 of $2'], [/^Hráč (\d+)$/, 'Player $1'],
   [/^Ukázat všech (\d+) ›$/, 'Show all $1 ›'], [/ · (\d+) b\. · rekord (\d+)$/, ' · $1 pts · record $2'],
+  [/^Přečíst: Ukázat všech (\d+)$/, 'Read aloud: Show all $1'],
   [/^Přečíst: (.+)$/s, (_, x) => `Read aloud: ${vnitrek(x, SLOVNIK)}`],
   [/^Zpět: (.+)$/s, (_, x) => `Back: ${vnitrek(x, SLOVNIK)}`], [/^(\d+) hráči$/, '$1 players'], [/^Otevřít okénko (\d+)$/, 'Open window $1'],
   [/^(\d+) – rychlovka$/, '$1 – quick'], [/^(\d+) – normálně$/, '$1 – normal'], [/^(\d+) – dlouhý kvíz$/, '$1 – long quiz'],
@@ -1145,6 +1149,7 @@ const VZORY_EN = [
   [/^🏅 Za objevené státy \(máš (\d+)\)$/, '🏅 For discovered countries (you have $1)'],
   [/^🪐 Planety večer \(kolem (\d{1,2}:\d{2})\)$/, '🪐 Planets this evening (around $1)'],
   [/^Poslouchat (.+)$/s, (m, x) => (x === 'Poslouchat' ? m : `Listen to ${x}`)],
+  [/^(\d+) (?:rádio|rádia|rádií)$/, (_, n) => `${n} radio station${n === '1' ? '' : 's'}`],
   // „led a sníh – polární kraje“ (popisky domečků a krmení pro čtečku): obě části ze slovníku.
   [/^([^–]+) – ([^–]+)$/su, (m, a, b) => (SLOVNIK[a] && SLOVNIK[b] ? `${SLOVNIK[a]} – ${SLOVNIK[b]}` : m)],
 ];
@@ -1152,6 +1157,7 @@ const VZORY_CS = [
   [/^Question (\d+) of (\d+)/, 'Otázka $1 z $2'], [/^Question (\d+) · ∞ until the first mistake/, 'Otázka $1 · ∞ do první chyby'],
   [/^Round (\d+) of (\d+)/, 'Kolo $1 z $2'], [/^Step (\d+) of (\d+)/, 'Krok $1 z $2'], [/^Player (\d+)$/, 'Hráč $1'],
   [/^Show all (\d+) ›$/, 'Ukázat všech $1 ›'], [/ · (\d+) pts · record (\d+)$/, ' · $1 b. · rekord $2'],
+  [/^Read aloud: Show all (\d+)$/, 'Přečíst: Ukázat všech $1'],
   [/^Read aloud: (.+)$/s, (_, x) => `Přečíst: ${vnitrek(x, OBRACENE)}`],
   [/^Back: (.+)$/s, (_, x) => `Zpět: ${vnitrek(x, OBRACENE)}`], [/^(\d+) players$/, '$1 hráči'], [/^Open window (\d+)$/, 'Otevřít okénko $1'],
   [/^(\d+) – quick$/, '$1 – rychlovka'], [/^(\d+) – normal$/, '$1 – normálně'], [/^(\d+) – long quiz$/, '$1 – dlouhý kvíz'],
@@ -1248,6 +1254,7 @@ const VZORY_CS = [
   [/^🏅 For discovered countries \(you have (\d+)\)$/, '🏅 Za objevené státy (máš $1)'],
   [/^🪐 Planets this evening \(around (\d{1,2}:\d{2})\)$/, '🪐 Planety večer (kolem $1)'],
   [/^Listen to (.+)$/s, 'Poslouchat $1'],
+  [/^(\d+) radio stations?$/, (_, n) => `${n} ${n === '1' ? 'rádio' : n >= 2 && n <= 4 ? 'rádia' : 'rádií'}`],
   [/^([^–]+) – ([^–]+)$/su, (m, a, b) => (OBRACENE[a] && OBRACENE[b] ? `${OBRACENE[a]} – ${OBRACENE[b]}` : m)],
 ];
 // Názvy jazyků v nadpisu „🔢 Počítání a „děkuji“ – angličtina“ v kartě státu (pocitani.js).

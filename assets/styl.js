@@ -2,7 +2,7 @@
 const BASE = new URL('.', import.meta.url).href;          // …/assets/
 export const DATA = new URL('../data/', import.meta.url).href;
 // Verze dat podle obsahu – doplňuje tools/verze.py, aby po nasazení nepřišla stará data z mezipaměti.
-export const VERZE_DAT = '?v=6e337122';
+export const VERZE_DAT = '?v=35a129d7';
 // Kolik MB zabere „Uložit do zařízení“ (doplňuje tools/verze.py).
 export const VELIKOST_OFFLINE = {"zaklad": 11.3, "data": 14.3, "pravek": 2.1, "vlajky": 1.5, "vesmir": 4.3};
 export const dataUrl = (soubor) => `${DATA}${soubor}${VERZE_DAT}`;
@@ -94,6 +94,7 @@ const kvizBod = (id, source) => ({
 export const MALE_STATY = ['VAT', 'MCO', 'SMR', 'LIE', 'AND', 'MLT', 'SGP', 'MDV', 'SYC', 'MUS', 'COM', 'STP', 'BRB', 'GRD', 'VCT', 'LCA', 'DMA', 'ATG', 'KNA',
   'TON', 'TUV', 'NRU', 'KIR', 'MHL', 'FSM', 'PLW'];
 export const STATY_PASMA = [[-1, 2.5, 0], [2.5, 3.5, 1.5], [3.5, 4.5, 2.5], [4.5, 99, 3.5]];
+export const ZOOM_HLAVNICH_MEST = 2.4;
 // Vlajka v popisku státu (zapíná aplikace): malá vlajka přímo v textu před názvem – posouvá se s názvem
 // a nikdy ho nepřekryje. Bez vlajek jen název (výchozí).
 export const VLAJKY_V_NAZVECH = {
@@ -754,9 +755,9 @@ export function vytvorStyl() {
     },
     // Kroužky malých států – jen do přiblížení, kdy už jde trefit samotný stát.
     {
-      id: 'male-staty', type: 'circle', source: 'staty-popisky', maxzoom: 7.5, filter: ['in', ['get', 'id'], ['literal', MALE_STATY]],
+      id: 'male-staty', type: 'circle', source: 'staty-popisky', minzoom: 2.3, maxzoom: 7.5, filter: ['in', ['get', 'id'], ['literal', MALE_STATY]],
       paint: {
-        'circle-radius': zoomSize(1, 6, 4, 9, 7, 12), 'circle-color': 'rgba(255, 207, 90, 0.1)',
+        'circle-radius': zoomSize(2.3, 4, 4, 9, 7, 12), 'circle-color': 'rgba(255, 207, 90, 0.1)',
         'circle-stroke-color': '#ffcf5a', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.85,
       },
     },
@@ -765,12 +766,12 @@ export function vytvorStyl() {
       id: `staty-popisky-${i + 1}`, type: 'symbol', source: 'staty-popisky', minzoom,
       filter: ['all', ['>', ['get', 'minz'], od], ['<=', ['get', 'minz'], doo]],
       layout: {
-        'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-transform': 'uppercase',
+        'text-field': ['get', 'name'], 'text-font': PISMO_TUCNE, 'text-transform': 'none',
         'text-size': ['interpolate', ['linear'], ['zoom'],
-          1, ['case', ['<=', ['get', 'rank'], 2], 11, ['<=', ['get', 'rank'], 4], 9.5, 8.5],
+          1, ['case', ['<=', ['get', 'rank'], 2], 13.5, ['<=', ['get', 'rank'], 4], 12, 11],
           4, ['case', ['<=', ['get', 'rank'], 2], 15, ['<=', ['get', 'rank'], 4], 13, 11.5],
           7, ['case', ['<=', ['get', 'rank'], 4], 18, 15]],
-        'text-letter-spacing': 0.08, 'text-max-width': 8, 'text-padding': 4,
+        'text-letter-spacing': 0.025, 'text-max-width': 8, 'text-padding': 7,
         // Když je uprostřed popisek hlavního města (Brusel, Amsterdam…), název státu se uhne – nezmizí.
         'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9, 'text-justify': 'auto',
         'symbol-sort-key': ['+', ['*', ['get', 'rank'], 10], ['get', 'minz']],
@@ -813,7 +814,7 @@ export function vytvorStyl() {
       paint: { 'circle-radius': zoomSize(4, 3, 9, 4.5), 'circle-color': '#ffffff', 'circle-stroke-color': '#ff5b5b', 'circle-stroke-width': 1.6 },
     },
     {
-      id: 'hlavni-body', type: 'circle', source: 'mesta', minzoom: 1.8, filter: ['==', ['get', 'typ'], 'hl'],
+      id: 'hlavni-body', type: 'circle', source: 'mesta', minzoom: ZOOM_HLAVNICH_MEST, filter: ['==', ['get', 'typ'], 'hl'],
       paint: { 'circle-radius': zoomSize(1.8, 2.2, 5, 4, 9, 5.5), 'circle-color': '#ff5b5b', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.4 },
     },
     kvizBod('kviz-mesta', 'mesta'),
