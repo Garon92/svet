@@ -5,9 +5,20 @@ const mobil = matchMedia('(max-width: 899px), (pointer: coarse)');
 export function volnyVyrez(map) {
   const platno = map.getContainer().getBoundingClientRect();
   let volne = [platno];
-  for (const el of document.querySelectorAll(PANELY)) {
+  const plocha = (r) => (r.right - r.left) * (r.bottom - r.top);
+  const nejvetsi = () => volne.reduce((nej, x) => !nej || plocha(x) > plocha(nej) ? x : nej, null) || platno;
+  const panely = [...document.querySelectorAll(PANELY)];
+  const oznameni = mobil.matches && document.getElementById('oznameni');
+  if (oznameni && !oznameni.hidden) panely.push(oznameni);
+  for (const el of panely) {
     const p = el.getBoundingClientRect();
     if (!p.width || !p.height || getComputedStyle(el).visibility === 'hidden') continue;
+    // Krátká hláška mapou nehýbe. Až když v úzkém pruhu nad kartou zakrývá
+    // vybraný bod, hledáme místo ve zbytku mapy.
+    if (el === oznameni) {
+      const v = nejvetsi(), x = (v.left + v.right) / 2, y = (v.top + v.bottom) / 2;
+      if (x < p.left || x > p.right || y < p.top - 10 || y > p.bottom + 10) continue;
+    }
     // Kolem každé překážky lze ponechat celý pruh nahoře, dole, vlevo nebo vpravo.
     // Pruhy se smějí překrývat: cíl bude uprostřed toho s největší volnou plochou.
     const dalsi = [];
@@ -23,8 +34,7 @@ export function volnyVyrez(map) {
     }
     volne = dalsi;
   }
-  const plocha = (r) => (r.right - r.left) * (r.bottom - r.top);
-  const r = volne.reduce((nej, x) => !nej || plocha(x) > plocha(nej) ? x : nej, null) || platno;
+  const r = nejvetsi();
   const sirka = r.right - r.left, vyska = r.bottom - r.top;
   const rezerva = Math.min(24, Math.min(sirka, vyska) / 8);
   const vodorovne = (platno.width - sirka) / 2 + rezerva;
@@ -94,7 +104,7 @@ export function sledujVyrezMapy(map) {
   window.addEventListener('blur', () => { prsty.clear(); rucni = false; naplanuj(); });
   const velikost = new ResizeObserver(naplanuj);
   function sledujPanely() {
-    for (const el of document.querySelectorAll(PANELY)) velikost.observe(el);
+    for (const el of document.querySelectorAll(PANELY + ', #oznameni')) velikost.observe(el);
     naplanuj();
   }
   sledujPanely();

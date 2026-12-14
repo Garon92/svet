@@ -2,8 +2,8 @@
 // Najde i nadiktovaný text („Najdi Čelákovice.“, „v Čelákovicích“), slova bez háčků a čárek, překlepy,
 // i/y a podobné záměny, rozdělená nebo slepená slova, zkratky („Ústí n. L.“), čísla slovy („Praha šest“)
 // a souřadnice („50,16 14,75“). Když nic nenajde, nabídne podobné názvy a hledání na internetu (OpenStreetMap).
-import { tlacitkoHlas } from './hlas.js?v=35a129d7';
-import { dataUrl } from './styl.js?v=35a129d7';
+import { tlacitkoHlas } from './hlas.js?v=ef4f346c';
+import { dataUrl } from './styl.js?v=ef4f346c';
 
 export const bezDiakritiky = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // Text k porovnání: bez háčků a čárek, malými písmeny, interpunkce a pomlčky jako mezera, jedna mezera mezi slovy.
@@ -264,6 +264,26 @@ const NAHODA = { name: 'Náhodný stát', druh: 'nahoda' };
 const NA_STRANU = 10;
 const pockej = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Barva ikony a krátký štítek místo přeskupení výsledků. Nejlepší shoda tak zůstane první i pro Enter.
+function stitekVysledku(e) {
+  if (e.druh === 'vyprava' || e.oddil === 'vypravy') return ['poznavani', 'Výprava'];
+  if (e.druh === 'lekce') return ['poznavani', 'Škola'];
+  if (e.druh === 'era' || e.druh === 'pravek' || e.akce?.startsWith('tema')) return ['mapa', 'Mapa'];
+  if (e.druh !== 'rezim') {
+    const druh = ['bod', 'zvire', 'jidlo', 'svatek', 'prostredi', 'dinosaurus', 'obloha', 'planeta'].includes(e.druh)
+      ? ['poznavani', 'Objevuj'] : ['misto', 'Místo'];
+    return [...druh, e.popis, e.druh !== 'stat' && e.stat];
+  }
+  if (e.souborMapy) return ['mapa', 'Mapa k tisku', e.popis.split(' · ').at(-1)];
+  if (e.akce === 'stahovani') return ['mapa', 'Mapa k tisku'];
+  if (e.jeVrstva) return ['mapa', 'Vrstva mapy', e.popis.split(' → ').at(-1)];
+  if (e.kvizTema || e.oddil === 'kvizy' || e.oddil === 'hry' || e.akce?.startsWith('kviz')) return ['hra', 'Hra', e.kvizTema && e.popis.split(' · ')[1]];
+  if (e.oddil === 'tisk' || e.akce?.startsWith('tisk')) return ['nabidka', 'Tisk'];
+  // Další položky mají v popisu cestu z nabídky, např. „🚀 Objevuj → Vesmír“.
+  const [domov, oddil] = e.popis.split(' → ');
+  return ['nabidka', oddil ? domov.replace(/^\S+\s/, '') : 'Nabídka', oddil];
+}
+
 export class Hledani {
   /** `doplnky` – volitelná funkce vracející Promise s dalšími položkami (Česko, památky…) */
   constructor({ input, seznam, info, onVyber, doplnky, onNahoda, skryte }) {
@@ -285,11 +305,14 @@ export class Hledani {
     // Při návratu jde přepsat celý původní dotaz.
     input.addEventListener('focus', () => {
       this.pripravit().catch(() => {});
-      if (input.value) setTimeout(() => { if (document.activeElement === input) input.select(); }, 0);
-      this.nabidka(true);
+      const predchozi = input.value;
+      if (predchozi) setTimeout(() => { if (document.activeElement === input && input.value === predchozi) input.select(); }, 0);
+      if (normalizuj(predchozi).length >= 2) this.hledej();
+      else this.nabidka(true);
     });
     // Diktování vkládá text po kouscích – hledá se chvilku po poslední změně.
     input.addEventListener('input', () => {
+      this.poradi += 1;
       this.vic = false;
       this.online = null;
       clearTimeout(this.cekani);
@@ -316,18 +339,22 @@ export class Hledani {
     input.addEventListener('search', () => { if (!input.value) this.nabidka(true); });
     input.addEventListener('keydown', (e) => this.klavesy(e));
     // Zavřít až po kliknutí do nabídky – a ne, když se mezitím do pole znovu kliklo (nové hledání).
+    const pole = input.closest('.hledani') || input;
     const poOdchodu = () => setTimeout(() => {
-      if (document.activeElement !== input && !this.seznam.contains(document.activeElement)) this.zavri();
+      if (!pole.contains(document.activeElement) && !this.seznam.contains(document.activeElement)) this.zavri();
     }, 150);
-    input.addEventListener('blur', poOdchodu);
+    pole.addEventListener('focusout', poOdchodu);
     this.seznam.addEventListener('focusout', poOdchodu);
-    this.seznam.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
+    document.getElementById('hledat-zpet')?.addEventListener('click', () => this.zpet());
+    // Esc i z mikrofonu, mazání a tlampačů má zavřít jen hledání, ne kartu pod ním.
+    const zavriNaEsc = (e) => {
+      if (e.key !== 'Escape' || this.seznam.hidden || e.isComposing) return;
       e.preventDefault();
       e.stopPropagation();
-      input.focus();
-      this.zavri();
-    });
+      this.zpet();
+    };
+    pole.addEventListener('keydown', zavriNaEsc);
+    this.seznam.addEventListener('keydown', zavriNaEsc);
   }
 
   // ------------------------------------------------------------ rejstřík
@@ -497,11 +524,21 @@ export class Hledani {
 
   serad(nalezene) {
     const videne = new Set();
+    const vypravy = new Set();
     const mista = new Map(); // název|druh|stát → už ukázané polohy
     if (this.skryte) nalezene = nalezene.filter(({ e }) => !this.skryte(e));
     return nalezene
-      .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
+      // U stejné přesné shody (Austrálie) má přednost karta státu před popiskem světadílu.
+      .sort((a, b) => a.s - b.s || a.e.priorita - b.e.priorita
+        || Number(b.s === 0 && b.e.druh === 'stat') - Number(a.s === 0 && a.e.druh === 'stat')
+        || (b.e.vaha ?? 0) - (a.e.vaha ?? 0) || a.e.name.length - b.e.name.length)
       .filter(({ e }) => {
+        // Stejná výprava z nabídky i přímo z katalogu, např. „Česko UNESCO – výprava“ a „Česko UNESCO“.
+        if (e.druh === 'vyprava' || e.oddil === 'vypravy') {
+          const nazev = e.norm.replace(/ vyprava$/, '');
+          if (vypravy.has(nazev)) return false;
+          vypravy.add(nazev);
+        }
         // Stejné místo z obou datových sad (např. Vltava ze světa i z Česka) jen jednou; stejnojmenné obce v různých okresech zvlášť.
         if (e.druh === 'reka') {
           if (videne.has(e.norm)) return false;
@@ -553,7 +590,7 @@ export class Hledani {
     // napřed, jinak („bn“) až za místy, jejichž název tak začíná.
     const spz = /^(?:(?:star[áa]\s+)?(?:spz|zna[čc]ka|poznávací značka)\s+)?([a-zA-Z]{2})$/i.exec(text);
     if (spz) {
-      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=35a129d7').then((m) => m.SPZ_OKRESU).catch(() => ({})));
+      const SPZ = await (spzOkresu ||= import('./okresy-spz.js?v=ef4f346c').then((m) => m.SPZ_OKRESU).catch(() => ({})));
       if (poradi !== this.poradi) return;
       const kod = spz[1].toUpperCase();
       const okres = Object.keys(SPZ).find((o) => SPZ[o][0].includes(kod));
@@ -581,6 +618,7 @@ export class Hledani {
     else if (!nalezene.length) radky.push({ typ: 'info', text: 'Tip: stačí napsat začátek názvu, třeba „Čelák“.' });
     if (this.online?.text === text) radky.push(...this.online.radky);
     this.nastavRadky(radky);
+    return true;
   }
 
   // Nadiktovaný text: rozpoznávání řeči vrátí víc možností – vezme se ta, pro kterou se nejlíp něco najde.
@@ -730,7 +768,7 @@ export class Hledani {
       const volba = document.createElement('div');
       volba.setAttribute('role', 'option');
       volba.id = `vysledek-${i}`;
-      volba.setAttribute('aria-selected', i === this.aktivni ? 'true' : 'false');
+      volba.setAttribute('aria-selected', 'false');
       const ikona = document.createElement('span');
       ikona.className = 'ikona';
       ikona.setAttribute('aria-hidden', 'true');
@@ -764,11 +802,19 @@ export class Hledani {
         if (this.rezimNabidky || e.druh === 'souradnice') n.textContent = e.name;
         else this.zvyrazni(n, e, r.v || this.dotazy?.[0]);
         if (e.druh === 'anglicky') n.lang = 'en';
-        d.textContent = e.stat && e.druh !== 'stat' ? `${e.popis} · ${e.stat}` : e.popis;
+        if (e.druh !== 'nahoda') {
+          const [typ, stitek, ...detaily] = stitekVysledku(e);
+          volba.dataset.typ = typ;
+          const kategorie = document.createElement('span');
+          kategorie.className = 'vysledek-druh';
+          kategorie.textContent = stitek;
+          d.append(kategorie);
+          for (const detail of detaily) if (detail) d.append(' · ', detail);
+        }
       }
       volba.append(ikona, n);
       if (d.textContent) volba.append(d);
-      const hlas = tlacitkoHlas(null, { text: n.textContent, jazyk: n.lang || undefined }, `Přečíst: ${n.textContent}`);
+      const hlas = tlacitkoHlas(null, () => ({ text: n.textContent, jazyk: n.lang || undefined }), `Přečíst: ${n.textContent}`);
       hlas.classList.add('hlas-v-rohu');
       hlas.addEventListener('mousedown', (ev) => ev.preventDefault());
       li.append(volba, hlas);
@@ -777,12 +823,20 @@ export class Hledani {
       this.seznam.append(li);
     });
     this.seznam.hidden = !this.radky.length;
+    this.seznam.scrollTop = 0;
     this.input.setAttribute('aria-expanded', String(!!this.radky.length));
     this.ohlasPocet();
-    if (this.aktivni >= 0) {
-      this.input.setAttribute('aria-activedescendant', `vysledek-${this.aktivni}`);
-      this.seznam.querySelector(`#vysledek-${this.aktivni}`)?.scrollIntoView({ block: 'nearest' });
-    } else this.input.removeAttribute('aria-activedescendant');
+    this.oznacAktivni();
+  }
+
+  // Šipka posune jen výběr. Obnova celého seznamu ztrácela pozici a znovu spouštěla čtení od začátku.
+  oznacAktivni() {
+    this.seznam.querySelector('[aria-selected="true"]')?.setAttribute('aria-selected', 'false');
+    const volba = this.seznam.querySelector(`#vysledek-${this.aktivni}`);
+    if (!volba) return this.input.removeAttribute('aria-activedescendant');
+    volba.setAttribute('aria-selected', 'true');
+    this.input.setAttribute('aria-activedescendant', volba.id);
+    volba.scrollIntoView({ block: 'nearest' });
   }
 
   // Čtečka obrazovky (C072): počet výsledků se oznámí, až se přestane psát (ne po každém písmenu).
@@ -798,6 +852,7 @@ export class Hledani {
   }
 
   klavesy(e) {
+    if (e.isComposing) return;
     if (e.key === 'Enter') {
       // Enter: vybraný řádek, jinak první výsledek; když nic není, hledat na internetu.
       // Výsledky staršího dotazu (psaní nebo diktování ještě běží) se nevyberou – nejdřív se dohledá.
@@ -810,7 +865,8 @@ export class Hledani {
       if (normalizuj(ted).length < 2) return;
       e.preventDefault();
       clearTimeout(this.cekani);
-      return this.hledej().then(() => {
+      return this.hledej().then((platne) => {
+        if (!platne || this.seznam.hidden) return;
         const prvni = this.radky.findIndex((r) => r.typ === 'polozka' && !r.navrh);
         if (prvni >= 0 && !this.radky[prvni].e?.druh?.startsWith('nahoda')) this.vyber(prvni, true);
         else if (this.radky.some((r) => r.akce === 'online')) this.hledejOnline();
@@ -824,10 +880,7 @@ export class Hledani {
       const ted = vybratelne.indexOf(this.aktivni);
       const dalsi = e.key === 'ArrowDown' ? (ted + 1) % vybratelne.length : (ted <= 0 ? vybratelne.length - 1 : ted - 1);
       this.aktivni = vybratelne[dalsi];
-      this.vykresli();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      this.zavri();
+      this.oznacAktivni();
     }
   }
 
@@ -855,6 +908,11 @@ export class Hledani {
     // Po zavření tiskové mapy se klávesnice vrátí do pole, ze kterého se dialog otevřel.
     if (!klavesnici || e.akce !== 'stahovani') this.input.blur();
     this.onVyber(e);
+  }
+
+  zpet() {
+    this.zavri();
+    this.input.blur();
   }
 
   zavri() {

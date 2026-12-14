@@ -1,7 +1,7 @@
 // Čitelnost a ovládání pro každého: vysoký kontrast, větší mezery mezi písmeny a řádky, bez animací, velká tlačítka
-// na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, zavření karty
-// tahem dolů, předčítání výsledků hledání a upozornění, když vypadne internet.
-import { h } from './dom.js?v=35a129d7';
+// na mapě, světlé panely, barvy pro barvoslepé, klávesové zkratky, zvětšení obrázků klepnutím, změna výšky
+// panelů, předčítání výsledků hledání a upozornění, když vypadne internet.
+import { h } from './dom.js?v=ef4f346c';
 
 const KLIC = 'globus-pristupnost';
 export const VOLBY = {
@@ -219,25 +219,93 @@ export function zvetsiObrazek(src, popis = '') {
   if (!d.open) d.showModal();
 }
 
-// ------------------------------------------------------------------ zavření karty tahem dolů (telefon)
-export function tahemZavrit(el, zavri) {
-  let start = null;
-  el.addEventListener('touchstart', (e) => {
-    if (el.scrollTop > 0 || e.touches.length !== 1) { start = null; return; }
-    start = { y: e.touches[0].clientY, t: Date.now() };
-  }, { passive: true });
-  el.addEventListener('touchmove', (e) => {
-    if (!start) return;
-    const dy = e.touches[0].clientY - start.y;
-    if (dy > 0) el.style.transform = `translateY(${Math.min(dy, 200)}px)`;
-  }, { passive: true });
-  el.addEventListener('touchend', (e) => {
-    if (!start) return;
-    const dy = (e.changedTouches[0]?.clientY ?? start.y) - start.y;
-    el.style.transform = '';
-    if (dy > 90 && Date.now() - start.t < 800 && innerWidth < 900) zavri();
-    start = null;
+// Spodní panel na telefonu. Na výšku má nabídka dvě polohy, kartu lze navíc sbalit na nadpis.
+// Tažení patří jen úchytu, aby šlo dál normálně rolovat i ve stanicích a dlouhých článcích.
+export function madloPanelu(panel, sbal) {
+  const tl = h('button', { type: 'button', class: 'madlo-panelu', 'aria-controls': panel.id, 'aria-label': 'Změnit výšku panelu' });
+  const obsah = panel.querySelector('.list-obsah') || panel;
+  const vrstvy = () => panel.dataset.stranka?.startsWith('vrstvy:');
+  const sbaleno = () => panel.classList.contains('sbaleny');
+  const vysoko = () => panel.dataset.vyska === 'velka' || (!sbal && !vrstvy() && !panel.dataset.vyska);
+  let tah = null, tazeno = false;
+
+  function popis() {
+    if (tah || panel.hidden) return;
+    const styl = getComputedStyle(panel);
+    if (!styl.getPropertyValue('--vyska-madla')) return;
+    const px = (nazev) => parseFloat(styl.getPropertyValue(nazev)) || 0;
+    const nad = px('--pod-hlavickou') + px('--misto-oznameni') + px('--rezerva-mapy');
+    const lzePridat = obsah.scrollHeight > obsah.clientHeight + 8 && panel.getBoundingClientRect().top > nad + 8;
+    if (!sbal) {
+      // I po zalomení nadpisu potřebujeme pod ním místo aspoň na jednu volbu.
+      const minimum = panel.querySelector('.list-hlava').offsetHeight + px('--vyska-madla') + 108;
+      const mala = Math.round(Math.max(minimum, vrstvy() ? innerHeight * 0.46 : Math.min(360, Math.max(240, innerHeight * 0.36))));
+      panel.style.setProperty('--mala-nabidka', mala + 'px');
+      tl.hidden = !lzePridat && panel.offsetHeight <= mala + 8;
+    }
+    const smer = sbaleno() || (!vysoko() && lzePridat) ? 'nahoru' : 'dolu';
+    if (tl.dataset.smer !== smer) {
+      tl.dataset.smer = smer;
+      tl.setAttribute('aria-label', smer === 'nahoru' ? 'Zvětšit panel' : 'Zmenšit panel');
+    }
+  }
+  function zmen(nahoru) {
+    if (!sbal) panel.dataset.vyska = nahoru ? 'velka' : 'mala';
+    else if (nahoru) {
+      if (sbaleno()) sbal(false);
+      else if (tl.dataset.smer === 'nahoru') panel.dataset.vyska = 'velka';
+    } else if (!sbaleno()) {
+      if (vysoko() && panel.offsetHeight > innerHeight * 0.58 + 8) delete panel.dataset.vyska;
+      else sbal(true);
+    }
+  }
+  const velikost = new ResizeObserver(() => requestAnimationFrame(popis));
+  velikost.observe(panel);
+  if (!sbal) velikost.observe(panel.querySelector('.list-hlava'));
+  const zmeny = new MutationObserver(popis);
+  zmeny.observe(panel, { childList: true, attributes: true, attributeFilter: ['class', 'data-stranka', 'data-vyska', 'hidden'] });
+  zmeny.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+
+  tl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary || tah) return;
+    tazeno = false;
+    tah = { id: e.pointerId, y: e.clientY, vyska: panel.offsetHeight, sbaleno: sbaleno(), posun: obsah.scrollTop };
+    try { tl.setPointerCapture(e.pointerId); } catch { tah = null; }
   });
+  tl.addEventListener('pointermove', (e) => {
+    if (tah?.id !== e.pointerId) return;
+    const dy = tah.y - e.clientY;
+    if (!tazeno && Math.abs(dy) < 6) return;
+    tazeno = true;
+    if (tah.sbaleno && dy > 0 && sbaleno()) sbal(false);
+    panel.style.setProperty('--vyska-pri-tahu', `${Math.round(tah.vyska + dy)}px`);
+  });
+  function pust(e) {
+    if (tah?.id !== e.pointerId) return;
+    const zacatek = tah;
+    tah = null;
+    panel.style.removeProperty('--vyska-pri-tahu');
+    if (!tazeno) return;
+    const dy = zacatek.y - e.clientY;
+    const zmena = e.type === 'pointerup' && Math.abs(dy) >= 26;
+    if (zacatek.sbaleno) sbal(!zmena || dy < 0);
+    else {
+      if (zmena) zmen(dy > 0);
+      if (!sbaleno()) obsah.scrollTop = zacatek.posun;
+    }
+    popis();
+  }
+  for (const typ of ['pointerup', 'pointercancel', 'lostpointercapture']) tl.addEventListener(typ, pust);
+  tl.addEventListener('click', (e) => {
+    if (!tazeno || !e.detail) zmen(tl.dataset.smer === 'nahoru');
+  });
+  tl.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    e.stopPropagation();
+    zmen(e.key === 'ArrowUp');
+  });
+  return tl;
 }
 
 // ------------------------------------------------------------------ klávesové zkratky

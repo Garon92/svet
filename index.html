@@ -5,7 +5,7 @@
   <!-- Content Security Policy (A057): skripty jen z tohoto webu a dva vložené níž (jejich otisky sha256 doplňuje
        tools/verze.py), žádné pluginy ani cizí base; obrázky, data a zvuky odjinud jen přes HTTPS. 'unsafe-eval'
        a 'wasm-unsafe-eval' potřebuje Aladin Lite (noční obloha), 'unsafe-inline' u stylů tisk a obarvené prvky. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-XlBRAD78Mv+QlbHp1WzRJJ4DPpxdoIi3FVSaya1j2gA=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' 'sha256-feCWvdvoscP2i2+8jytHuWHwJDH114ricJwdAsrPuDU=' 'sha256-JN2hudNpietD6WO8OK7vb9oecilkC1KEgdl/8LdbFvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; font-src 'self' data:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Glóbus – atlas světa česky</title>
   <meta name="description" content="Interaktivní 3D glóbus s českými názvy pro děti i dospělé: kvízy a hry, výpravy s průvodcem, lekce do školy, cestovatelský pas, podrobné Česko, živá Země a mapy i slepé mapy k tisku.">
@@ -28,56 +28,56 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Glóbus">
   <link rel="stylesheet" href="assets/vendor/maplibre-gl/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/app.css?v=35a129d7">
+  <link rel="stylesheet" href="assets/app.css?v=ef4f346c">
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
   <link rel="modulepreload" href="assets/vendor/maplibre-gl/maplibre-gl.mjs">
   <!-- moduly ze startu: začátek (doplňuje tools/verze.py) -->
-  <link rel="modulepreload" href="assets/vyrez-mapy.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/styl.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/fotky.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/hlas-mistni.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/hlas.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/hledani.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/dom.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/anglicky.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/mereni.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/efekty.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/kultura.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/kvizdata.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/kviz.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/zive.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/pozdravy.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/rozpoznani.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/vypravy.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/dialog-cteni.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/nalepky.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/pas.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/denni.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/dejiny.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/dlazdice.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/planety.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/titulky.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/vek.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/rezimy.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/pristupnost.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/denik.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/moje-mapy.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/skola.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/pravek.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/radia.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/vyska.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/pocasi.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/sluzba.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/objevuj.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/ovladani.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/vlajky.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/offline.js?v=35a129d7">
-  <link rel="modulepreload" href="assets/prstence.js?v=35a129d7">
+  <link rel="modulepreload" href="assets/vyrez-mapy.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/styl.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/fotky.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/hlas-mistni.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/hlas.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/hledani.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/dom.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/anglicky.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/mereni.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/efekty.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/kultura.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/kvizdata.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/rodice-zaklad.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/kviz.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/zive.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/pozdravy.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/rozpoznani.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/vypravy.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/dialog-cteni.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/nalepky.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/pas.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/denni.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/dejiny.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/dlazdice.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/planety.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/titulky.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/vek.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/rezimy.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/pristupnost.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/denik.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/moje-mapy.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/skola.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/pravek.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/radia.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/vyska.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/pocasi.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/sluzba.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/objevuj.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/ovladani.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/vlajky.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/offline.js?v=ef4f346c">
+  <link rel="modulepreload" href="assets/prstence.js?v=ef4f346c">
   <!-- moduly ze startu: konec -->
   <script>
     // Data pro hledání a karty států se začnou stahovat hned, app.js si je převezme (preload Safari nepoužije a stáhl by je dvakrát).
-    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=35a129d7"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=35a129d7") };
+    window.globusPredem = { 'staty_info.json': fetch("data/staty_info.json?v=ef4f346c"), 'staty_popisky.json': fetch("data/staty_popisky.json?v=ef4f346c") };
   </script>
   <script>
     // Když se glóbus do 25 s nespustí (výpadek sítě, chyba při stahování), ukáže se místo prázdné obrazovky hláška
@@ -95,7 +95,7 @@
       document.body.appendChild(d);
     }, 25000);
   </script>
-  <script type="module" src="assets/app.js?v=35a129d7"></script>
+  <script type="module" src="assets/app.js?v=ef4f346c"></script>
 </head>
 <body data-tema="tmave">
   <a class="preskocit" href="#hledat">Přeskočit na hledání</a>
@@ -141,6 +141,306 @@
       <path fill="#ffb24d" stroke="#fff1cd" stroke-width="1.5" d="M22 22c-2-2-8-8-8-13a8 8 0 0 1 16 0c0 5-6 11-8 13Z"/>
       <circle cx="22" cy="9" r="3" fill="#523b52"/>
     </symbol>
+    <!-- Stejné obrázky na kartách a po otevření v titulku. -->
+    <symbol id="i-skupina-vesmir" viewBox="0 0 40 40">
+      <path d="M7 3 8.2 6.8 12 8 8.2 9.2 7 13 5.8 9.2 2 8l3.8-1.2ZM33 27l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffdb7c"/>
+      <g transform="rotate(-27 20 20)">
+        <circle cx="20" cy="20" r="13" fill="#c2aaff"/>
+        <path d="M7 20h26a13 13 0 0 1-26 0" fill="#9771f3"/>
+        <path d="M10 12q10 3 20 0l2 3q-12 3-24 0Zm1 17q9 2 18 0-9 8-18 0" fill="#8664de"/>
+        <path d="M6 17c-14 8 42 8 28 0" fill="none" stroke="#ffe0a6" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="i-skupina-minulost" viewBox="0 0 40 40">
+      <g transform="rotate(10 20 20)">
+        <path d="M9 5h22v4c0 7-8 9-8 11s8 4 8 11v4H9v-4c0-7 8-9 8-11S9 16 9 9Z" fill="#9ee6ff"/>
+        <path d="M13 11h14c0 3-7 6-7 8 0-2-7-5-7-8m-2 22 9-7 9 7" fill="#ffb238"/>
+        <path d="M20 18v6" stroke="#f59b27" stroke-width="1.6" stroke-dasharray="2 2"/>
+        <path d="M8 5h24M8 35h24" stroke="#ffce71" stroke-width="5" stroke-linecap="round"/>
+        <path d="M11 5h7m-7 30h7" stroke="#fff1cd" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="i-skupina-svet" viewBox="0 0 40 40">
+      <circle cx="17" cy="22" r="15" fill="#55beff"/>
+      <path d="M3 17q2-6 10-9l4 4-5 4-2 5 5 2 6 1-3 6-2 6-4-7v-4l-6-3Zm16 0 5-5 6 3q4 6 0 13l-6-3-2-4Z" fill="#80f2bc"/>
+      <path d="M28 22c-2-2-9-9-9-12a9 9 0 1 1 18 0c0 4-7 10-9 12" fill="#ff7869" stroke="#fff3c9" stroke-width="1.6"/>
+      <circle cx="28" cy="10" r="3.6" fill="#fff5d5"/>
+    </symbol>
+    <symbol id="i-skupina-priroda" viewBox="0 0 40 40">
+      <circle cx="31" cy="11" r="6" fill="#ffcf62"/>
+      <path d="m3 34 9-18 10-1 14 19Z" fill="#8f9bdc"/>
+      <path d="M14 16h8l14 18H20Z" fill="#536fba"/>
+      <path d="m8 24 4-9h10l6 8-6-2-1 6-6-8Z" fill="#ff735b"/>
+      <path d="M16 12c-1-5-4-5-4-7s3-4 5-2c2-3 6-1 6 2 0 2-4 4-4 7" fill="#cbebff"/>
+      <path d="M2 32q5-6 20 1 10-6 16-2v5H2Z" fill="#5be0a4"/>
+    </symbol>
+    <symbol id="i-skupina-nastroje" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill="#77dfff"/><circle cx="20" cy="20" r="13.8" fill="#244772"/>
+      <path d="M20 7v3m0 20v3M7 20h3m20 0h3" stroke="#a9eaff" stroke-width="2" stroke-linecap="round"/>
+      <path d="m29 10-5 14-8-8Z" fill="#ff7663"/><path d="m11 30 5-14 8 8Z" fill="#f3fbff"/>
+      <circle cx="20" cy="20" r="2.5" fill="#304371"/>
+    </symbol>
+    <symbol id="i-skupina-tisk" viewBox="0 0 40 40">
+      <rect x="10" y="3" width="20" height="13" rx="2" fill="#d6e8fe"/>
+      <rect x="2" y="11" width="36" height="19" rx="5" fill="#7293dd"/>
+      <path d="M7 11h26a5 5 0 0 1 5 5v4H2v-4a5 5 0 0 1 5-5" fill="#a2c6ff"/>
+      <circle cx="31" cy="15.5" r="2" fill="#027865"/>
+      <path d="M8 24h24" stroke="#25486e" stroke-width="4" stroke-linecap="round"/>
+      <path d="M10 24h20v13H10Z" fill="#effaff"/>
+      <path d="M14 28h12m-12 5h8" stroke="#4880bf" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-skupina-dnes" viewBox="0 0 40 40">
+      <path d="M20 2v3m0 30v3M2 20h3m30 0h3M7.3 7.3l2 2m21.4 21.4 2 2m0-25.4-2 2M9.3 30.7l-2 2" stroke="#ffb443" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="11.5" fill="#ffcf57"/>
+      <path d="M16 17v2m8-2v2m-8 4q4 4 8 0" stroke="#62373b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-skupina-kvizy" viewBox="0 0 32 32"><use href="#i-hraj"/></symbol>
+    <symbol id="i-skupina-hry" viewBox="0 0 40 40">
+      <g transform="rotate(-12 20 20)">
+        <rect x="5" y="7" width="30" height="30" rx="7" fill="#e57540"/>
+        <rect x="5" y="3" width="30" height="29" rx="7" fill="#ffbb65"/>
+        <g fill="#70385a"><circle cx="13" cy="10.5" r="2.8"/><circle cx="27" cy="10.5" r="2.8"/><circle cx="20" cy="17.5" r="2.8"/><circle cx="13" cy="24.5" r="2.8"/><circle cx="27" cy="24.5" r="2.8"/></g>
+      </g>
+    </symbol>
+    <symbol id="i-skupina-spolu" viewBox="0 0 40 40">
+      <circle cx="12" cy="16" r="7" fill="#ffc676"/><circle cx="29" cy="15" r="7" fill="#cb815e"/>
+      <path d="M1 34q1-10 11-10t11 10" fill="#7cdcff"/><path d="M18 34q1-11 11-11t10 11" fill="#ff85ab"/>
+      <path d="M20 13C4 3 18-1 20 5c3-6 15-2 0 8" fill="#ff6588"/>
+      <path d="M6 15q1-11 11-5-3 5-11 5" fill="#f09e43"/><path d="M21 15q0-9 8-9t8 9q-5 0-8-5-3 4-8 5" fill="#714d69"/>
+    </symbol>
+    <symbol id="i-skupina-vypravy" viewBox="0 0 40 40">
+      <path d="m1 34 10-19 4 4L24 6l15 28Z" fill="#5fd9bb"/>
+      <path d="m24 6 15 28H20Z" fill="#21a38e"/>
+      <path d="m16 18 8-12 7 13-6-3-3 4-2-4Z" fill="#eaffff"/>
+      <path d="M24 7V1l11 3-11 3" fill="#ff7461" stroke="#ff7461" stroke-linejoin="round"/>
+      <path d="m2 36 9-14h7l8 14Z" fill="#ffca57"/><path d="m7 36 5-9 4 9Z" fill="#674456"/>
+    </symbol>
+    <symbol id="i-skupina-skola" viewBox="0 0 40 40">
+      <rect x="3" y="14" width="34" height="21" rx="2" fill="#8eb3fa"/>
+      <path d="M11 35V12l9-7 9 7v23" fill="#ffe2a2"/>
+      <path d="m9 13 11-9 11 9" stroke="#fa8461" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+      <circle cx="20" cy="16.5" r="4.4" fill="white" stroke="#bd6051" stroke-width="1.5"/>
+      <path d="M20 14v3h2" stroke="#654570" fill="none" stroke-width="1.3"/>
+      <path d="M16 35V25h8v10M5 18h4v5H5zm26 0h4v5h-4zM5 26h4v5H5zm26 0h4v5h-4z" fill="#3c598b"/>
+    </symbol>
+    <symbol id="i-skupina-pas" viewBox="0 0 32 32"><use href="#i-moje"/></symbol>
+    <symbol id="i-skupina-denik" viewBox="0 0 40 40">
+      <rect x="6" y="4" width="26" height="33" rx="4" fill="#269c89"/><rect x="8" y="4" width="24" height="30" rx="3" fill="#c5ef89"/>
+      <path d="M4 10h6m-6 7h6m-6 7h6m-6 7h6" stroke="#75bef7" stroke-width="3" stroke-linecap="round"/>
+      <path d="M14 11h10m-10 5h7" stroke="#338474" stroke-width="2" stroke-linecap="round"/>
+      <path d="m17 30 2-8L33 8l6 6-14 14Z" fill="#ffac46"/>
+      <path d="m33 8 6 6-4 4-6-6Z" fill="#ff6d74"/><path d="m17 30 2-8 6 6Z" fill="#4a4771"/>
+    </symbol>
+    <symbol id="i-skupina-plan" viewBox="0 0 40 40">
+      <rect x="3" y="6" width="34" height="30" rx="5" fill="#b9f4e3"/>
+      <path d="M3 16v-5q0-5 5-5h24q5 0 5 5v5" fill="#28bea9"/>
+      <path d="M12 4v6m16-6v6" stroke="#6b8ebd" stroke-width="5" stroke-linecap="round"/>
+      <path d="m13 25 5 5 9-10" stroke="#046e63" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </symbol>
+    <symbol id="i-skupina-nastaveni" viewBox="0 0 40 40">
+      <path d="M17 3h6l1 5 4 2 5-2 3 5-4 4v6l4 4-3 5-5-2-4 2-1 5h-6l-1-5-4-2-5 2-3-5 4-4v-6l-4-4 3-5 5 2 4-2Z" fill="#a7bee3" stroke="#a7bee3" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="20" cy="20" r="9" fill="#5174a8"/><circle cx="20" cy="20" r="5" fill="#deefff"/>
+    </symbol>
+    <symbol id="i-vrstvy-zive" viewBox="0 0 40 40">
+      <path d="m8 34 8-14 8 14Z" fill="#7091ce"/><path d="M5 35h23" stroke="#90b5e5" stroke-width="4" stroke-linecap="round"/>
+      <path d="M5 6q-8 26 26 23Z" fill="#b0e8ff"/><path d="M5 6q9 22 26 23Z" fill="#61bdf5"/>
+      <path d="m15 19 8-8" stroke="#5da1de" stroke-width="3"/><circle cx="23" cy="11" r="3" fill="#ffb356"/>
+      <path d="M23 4q7 0 7 7M26 1.8q9 1.2 10.4 11" fill="none" stroke="#ffb356" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-vrstvy-priroda" viewBox="0 0 40 40">
+      <circle cx="27" cy="11" r="8" fill="#ffcd69"/>
+      <path d="m1 28 12-22 8 12 4-2 13 12" fill="#8fb9e5"/><path d="M7 17 13 6l7 11-5-2-2 3-3-3Z" fill="#e1fbff"/>
+      <path d="M2 25h36l-5 11H7Z" fill="#54c6fc"/><path d="M1 22q10-2 22 4L5 31Zm38-2q-9 0-19 10l15 3Z" fill="#78e6a3"/>
+      <path d="M24 25 31 9l7 16Z" fill="#25b188"/><path d="M17 33h7" stroke="#c3f6ff" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-vrstvy-zvirata" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill="#ef8443"/>
+      <g fill="#ffce71"><circle cx="10" cy="10" r="4.5"/><circle cx="30" cy="10" r="4.5"/><circle cx="20" cy="20" r="12"/></g>
+      <ellipse cx="20" cy="25" rx="7" ry="5" fill="#ffedc0"/>
+      <path d="M14.5 17v2m11-2v2" stroke="#5b3a51" stroke-width="3" stroke-linecap="round"/>
+      <path d="M16 22q4-2 8 0l-4 4Z" fill="#5b3a51"/>
+    </symbol>
+    <symbol id="i-vrstvy-lide" viewBox="0 0 40 40">
+      <path d="m2 13 18-10 18 10v3H2Z" fill="#ffbe63"/><circle cx="20" cy="10" r="2.7" fill="#a36054"/>
+      <path d="M6 16h6v15H6zm11 0h6v15h-6zm11 0h6v15h-6z" fill="#ffe5ab"/>
+      <path d="M6 16h26v3H6Z" fill="#44416d" opacity=".25"/>
+      <path d="M5 30h30v3h3v4H2v-4h3Z" fill="#ffa860"/>
+    </symbol>
+    <symbol id="i-vrstvy-cesko" viewBox="0 0 40 40">
+      <path d="M4 5c12-6 19 5 33-1v22c-14 6-21-5-33 1Z" fill="#f3faff"/>
+      <path d="M4 16c12-6 19 5 33-1v11c-14 6-21-5-33 1Z" fill="#ef5662"/>
+      <path d="M4 5q6-3 17 11L4 27Z" fill="#235fad"/>
+      <path d="M4 4v32" stroke="#86a4cc" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-vrstvy-barvy" viewBox="0 0 40 40">
+      <path d="M38 20C38 5 20-2 9 7-5 18 4 38 18 37c9-1 0-12 9-12 4 0 11 4 11-5Z" fill="#ffdaa3"/>
+      <circle cx="11" cy="15" r="4" fill="#ee6062"/><circle cx="21" cy="10" r="4" fill="#9264fa"/>
+      <circle cx="30" cy="16" r="4" fill="#3ba8ff"/><circle cx="10" cy="26" r="4" fill="#21b492"/>
+      <circle cx="20" cy="19" r="2.5" fill="#845853"/>
+    </symbol>
+    <symbol id="i-vrstvy-fotky" viewBox="0 0 40 40">
+      <path d="M11 12 15 5h10l4 7" fill="#6593d9"/>
+      <rect x="2" y="10" width="36" height="24" rx="5" fill="#94c6ff"/>
+      <path d="M2 18h36v12H2Z" fill="#5c89c9"/>
+      <circle cx="20" cy="22" r="9" stroke="#e0f9ff" stroke-width="2.4" fill="#344777"/>
+      <circle cx="20" cy="22" r="5" fill="#3da3cc"/><circle cx="22" cy="20" r="2.6" fill="#e6fcff"/>
+      <circle cx="32" cy="14" r="2" fill="#ffec96"/>
+    </symbol>
+    <symbol id="i-vrstvy-moje" viewBox="0 0 40 40">
+      <use href="#i-moje" width="33" height="33" x="1" y="4"/>
+      <path d="M29 23C8 5 28 2 29 10c6-11 20-1 0 13" fill="#ff748e" stroke="#fff1cd" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-vrstvy-vzhled" viewBox="0 0 40 40">
+      <path d="M4 10h32M4 20h32M4 30h32" fill="none" stroke="#8ab8e7" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="13" cy="10" r="5.5" fill="#ffb454"/><circle cx="28" cy="20" r="5.5" fill="#75e8b3"/><circle cx="18" cy="30" r="5.5" fill="#aa98ff"/>
+    </symbol>
+    <!-- Obrázkové volby pro první návštěvu a nejmenší děti. -->
+    <symbol id="i-akce-dejiny" viewBox="0 0 40 40">
+      <path d="M4 10q0-7 6-7h23q-5 0-5 7v21q0 6-6 6H5Z" fill="#eaba74"/>
+      <path d="M8 3h24q5 0 5 8h-6v19q0 7-6 7H8Z" fill="#ffe1a3"/>
+      <path d="M4 10q0-7 5-7h23q-5 0-5 7Zm-2 20h18q0 7 6 7H8q-6 0-6-7" fill="#eba45b"/>
+      <path d="M12 15h13m-13 5h9m-9 5h12" stroke="#ae744f" stroke-linecap="round" stroke-width="2.4"/>
+    </symbol>
+    <symbol id="i-akce-mesic" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill="#c6d6f1"/>
+      <path d="M28 5A17 17 0 0 1 7 31Q31 34 28 5" fill="#a2b3dc"/>
+      <g fill="#8f9ec4"><circle cx="13" cy="13" r="4.3"/><circle cx="25" cy="23" r="5.6"/><circle cx="12" cy="26" r="2.5"/><circle cx="27" cy="11" r="2.3"/></g>
+    </symbol>
+    <symbol id="i-akce-pravek" viewBox="0 0 40 40">
+      <path d="m9 20-1-5 6 1 2-5 5 5 5-3 2 6" fill="#ffb951"/>
+      <path d="M1 22q4 2 10-3 6-5 14-1V9c0-9 14-9 14-1 0 5-3 5-8 5v10q0 4-2 6v8h-6v-6h-8v6H9V27q-6 0-8-5" fill="#5cd895"/>
+      <path d="M30 14v8q0 6-7 6H13q4 4 10 3v6h6v-8q3-3 3-7v-8" fill="#2cb69a"/>
+      <circle cx="31" cy="7" r="1.7" fill="#354076"/><circle cx="17" cy="21" r="2.6" fill="#c6f08f"/><circle cx="23" cy="23" r="1.8" fill="#c6f08f"/>
+    </symbol>
+    <symbol id="i-akce-detiSveta" viewBox="0 0 40 40">
+      <circle cx="20" cy="21" r="15" fill="#ffc88d"/><circle cx="5" cy="22" r="4" fill="#ffc88d"/><circle cx="35" cy="22" r="4" fill="#ffc88d"/>
+      <path d="M5 20Q0 3 19 4l5-3-1 4q16-2 12 16l-6-9q-5 4-15 4l4-5Z" fill="#824e4b"/>
+      <path d="M14 20v1m12-1v1m-10 6q4 4 8 0" fill="none" stroke="#52405c" stroke-width="2.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-akce-hrySveta" viewBox="0 0 40 40">
+      <path d="M19 25c-12 2-2 11-15 12" fill="none" stroke="#ffca65" stroke-width="2" stroke-linecap="round"/>
+      <path d="m7 11 19-9 11 16-18 10Z" fill="#ff7968"/><path d="m7 11 15 3-3 14Z" fill="#70deff"/>
+      <path d="M26 2 22 14l15 4Zm-9 24-2 6 8 1Z" fill="#ffce65"/>
+      <path d="M7 11q15-1 30 7M26 2l-7 26" stroke="#fff4e0" stroke-width="1.6" fill="none"/>
+    </symbol>
+    <symbol id="i-akce-narozeninySveta" viewBox="0 0 40 40">
+      <rect x="4" y="13" width="32" height="23" rx="4" fill="#ff889d"/><path d="M4 27h32v4H4Z" fill="#ffdc90"/>
+      <path d="M4 17q0-4 4-4h24q4 0 4 4v5q-5 3-8-1-4-4-8 0-4 4-8 0-4-4-8 0Z" fill="#fff5ce"/>
+      <path d="M12 9v5m8-5v5m8-5v5" stroke="#66c9ff" stroke-width="3"/>
+      <path d="M12 2q-5 6 0 6t0-6m8 0q-5 6 0 6t0-6m8 0q-5 6 0 6t0-6" fill="#ffb12b"/>
+    </symbol>
+    <symbol id="i-akce-tanceSveta" viewBox="0 0 40 40">
+      <circle cx="16" cy="8" r="5" fill="#ffc173"/>
+      <path d="M4 9q13 15 26-5M18 22l8 13m-8-13-2 13" fill="none" stroke="#ffc173" stroke-width="4" stroke-linecap="round"/>
+      <path d="M10 15h12v5l14 8q-14 8-32 1l10-9Z" fill="#fc6c99"/>
+      <path d="M4 29q18 7 32-1" stroke="#ffbb74" stroke-width="3" fill="none"/>
+      <path d="M31 19V9l7 2v4l-5-2v6" fill="#7ae9ff"/><circle cx="30" cy="19" r="3" fill="#7ae9ff"/>
+    </symbol>
+    <symbol id="i-akce-obleceniSveta" viewBox="0 0 40 40">
+      <path d="m4 10 11-6 5 3 5-3 11 6 2 15-10 1 3 11H9l3-11-10-1Z" fill="#af93ff"/>
+      <path d="m15 4 5 6 5-6 4 2-10 14h-6l4-6-6-8Z" fill="#f3eaff"/><path d="M10 18h20v7H10Z" fill="#ffb566"/>
+      <path d="m15 26 5 2-5 5m10-7-5 2 5 5" stroke="#fc7c80" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-akce-bydleniSveta" viewBox="0 0 40 40">
+      <path d="M6 17 20 5l14 12v19H6Z" fill="#ffe09b"/>
+      <path d="M3 19 20 4l17 15" stroke="#ff796a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M11 36V23h8v13Z" fill="#9e684c"/><path d="M22 22h8v8h-8Z" fill="#4ab4e9"/>
+    </symbol>
+    <symbol id="i-akce-cislaSveta" viewBox="0 0 40 40">
+      <rect x="2" y="4" width="18" height="24" rx="5" fill="#65cdfa"/>
+      <rect x="18" y="12" width="20" height="24" rx="5" fill="#ffb24e"/>
+      <path d="m8 13 4-4v14m12-3c2-6 12-3 7 3l-7 7h8" stroke="#304672" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/>
+    </symbol>
+    <symbol id="i-akce-kreslit" viewBox="0 0 40 40">
+      <path d="M3 35h33" stroke="#68cffe" stroke-width="3" stroke-linecap="round"/>
+      <path d="m4 32 3-12L26 1l10 10-20 19Z" fill="#ffbe58"/>
+      <path d="m7 20 9 10L4 32Z" fill="#ffe7bc"/>
+      <path d="m4 32 1-6 5 5Z" fill="#6366a0"/>
+      <path d="m21 6 5-5 10 10-5 5" fill="#fc7b88"/>
+      <path d="m19 8 10 10" stroke="#bce2ff" stroke-width="3.5"/>
+    </symbol>
+    <symbol id="i-akce-zvireDne" viewBox="0 0 40 40">
+      <g fill="#ffbf68">
+        <ellipse cx="6" cy="18" rx="4" ry="5.5"/><ellipse cx="14" cy="9" rx="4" ry="6"/><ellipse cx="26" cy="9" rx="4" ry="6"/><ellipse cx="34" cy="18" rx="4" ry="5.5"/>
+        <path d="M8 30q12-25 24 0 4 9-9 5h-6q-13 4-9-5"/>
+      </g>
+    </symbol>
+    <symbol id="i-akce-hadanka" viewBox="0 0 40 40">
+      <path d="M4 10h10C9-2 31-2 26 10h6v8c10-4 10 15 0 11v7H21C27 26 7 26 12 36H4v-8c11 4 11-14 0-10Z" fill="#52d9b2"/>
+      <path d="M4 10h10C9-2 31-2 26 10h6v4H4Z" fill="#99f1c7"/>
+    </symbol>
+    <symbol id="i-akce-vtipDne" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="17" fill="#ffcc58"/>
+      <path d="M9 16q3-6 7 0m8 0q4-6 7 0" fill="none" stroke="#643a49" stroke-width="3" stroke-linecap="round"/>
+      <path d="M9 21q11 4 22 0c-2 16-20 16-22 0" fill="#633b50"/><path d="M14 31q6-7 12 0-6 4-12 0" fill="#fa7882"/>
+    </symbol>
+    <symbol id="i-akce-advent" viewBox="0 0 40 40">
+      <path d="M17 28h6v10h-6Z" fill="#cb8352"/><path d="m20 5-10 12h5L7 25h5l-8 8h32l-8-8h5l-8-8h5Z" fill="#41ce91"/>
+      <path d="m20 0 2 4 5 1-4 3 1 5-4-2-4 2 1-5-4-3 5-1Z" fill="#ffcf62"/>
+      <circle cx="24" cy="21" r="3" fill="#ff7669"/><circle cx="15" cy="27" r="3" fill="#ffcf62"/>
+    </symbol>
+    <symbol id="i-akce-rychly_najdiVlajku" viewBox="0 0 40 40">
+      <path d="M7 6c10-7 18 5 29-1v21c-11 6-19-6-29 1Z" fill="#78e0bc"/>
+      <path d="M7 6c10-7 18 5 29-1v10c-11 6-19-6-29 1Z" fill="#6587f5"/>
+      <circle cx="21" cy="16.5" r="6" fill="#ffdf73"/>
+      <path d="M7 5v31" stroke="#95b5df" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-akce-kvizZvuky" viewBox="0 0 40 40">
+      <path d="M4 13h7l11-9v32l-11-9H4Z" fill="#72daff" stroke="#72daff" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M4 13h7v14H4Z" fill="#3881dc"/>
+      <path d="M28 14q6 6 0 12m4-18q11 12 0 24" fill="none" stroke="#ffbf57" stroke-width="3.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-akce-pexeso" viewBox="0 0 40 40">
+      <g transform="rotate(-12 14 17)"><rect x="4" y="3" width="21" height="28" rx="4" fill="#7ad3ff"/>
+        <path d="M14 23C0 13 12 9 14 14c2-5 14-1 0 9" fill="#c6f5fd"/></g>
+      <g transform="rotate(10 25 22)"><rect x="14" y="8" width="21" height="28" rx="4" fill="#fff1cd"/>
+        <path d="M25 29c-17-12-3-17 0-11 3-6 16-1 0 11" fill="#fb7084"/></g>
+    </symbol>
+    <symbol id="i-akce-balonky" viewBox="0 0 40 40">
+      <path d="M10 24q0 7 11 13m0 0q1-9 9-16m-9 2v14" fill="none" stroke="#90b5d5" stroke-width="1.8"/>
+      <ellipse cx="11" cy="16" rx="9" ry="11" fill="#ffb955"/><ellipse cx="29" cy="13" rx="9" ry="11" fill="#6bddff"/>
+      <ellipse cx="22" cy="20" rx="10" ry="12" fill="#ff748e"/><path d="m22 30-3 5h6" fill="#e44e7c"/>
+      <path d="M17 16q1-3 4-4M7 13q1-3 3-3" stroke="#fff1e0" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="i-akce-omalovanka" viewBox="0 0 40 40">
+      <path d="M6 17 10 5l4 12v19H6Z" fill="#ff737f"/><path d="M16 13 20 1l4 12v23h-8Z" fill="#ffca55"/><path d="m26 17 4-12 4 12v19h-8Z" fill="#53d8ac"/>
+      <path d="M6 17h8m2-4h8m2 4h8M6 31h8m2 0h8m2 0h8" stroke="#fff4e0" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="i-akce-krmeniZvirat" viewBox="0 0 40 40">
+      <path d="m12 20 8-11 4 7 5-6 7 10" fill="#d8794a"/><circle cx="11" cy="17" r="5" fill="#eea756"/>
+      <path d="M2 19h36l-4 14H6Z" fill="#7fd8ff"/><path d="M2 31h36v5H2Z" fill="#4388dc"/>
+      <circle cx="20" cy="25" r="6" fill="#ffdf91"/>
+    </symbol>
+    <symbol id="i-akce-zavodZvirat" viewBox="0 0 40 40">
+      <path d="M6 4h30v20H6Z" fill="#f3f8ff"/>
+      <path d="M6 4h6v5H6zm12 0h6v5h-6zm12 0h6v5h-6zM12 9h6v5h-6zm12 0h6v5h-6zM6 14h6v5H6zm12 0h6v5h-6zm12 0h6v5h-6zM12 19h6v5h-6zm12 0h6v5h-6z" fill="#3c507c"/>
+      <path d="M6 4v32" stroke="#ffa959" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-akce-houpacka" viewBox="0 0 40 40">
+      <path d="m10 36 10-17 10 17Z" fill="#ffbc5c"/>
+      <path d="m3 29 34-14" stroke="#5dccfa" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="22" r="2" fill="#324d79"/>
+      <circle cx="9" cy="18" r="7" fill="#ff7774"/><circle cx="29" cy="11" r="5" fill="#8ce7b7"/>
+    </symbol>
+    <symbol id="i-akce-koloUkolu" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="16" fill="#ffba62"/>
+      <path d="M20 20V4a16 16 0 0 1 14 8l-14 8 14 8a16 16 0 0 1-14 8V20L6 28a16 16 0 0 1 0-16Z" fill="#807cf1"/>
+      <path d="m6 12 14 8V4A16 16 0 0 0 6 12m14 8 14 8a16 16 0 0 0 0-16Z" fill="#52dca9"/>
+      <circle cx="20" cy="20" r="4" fill="#fff6d8"/><path d="m14 1 6 12 6-12Z" fill="#f96669"/>
+    </symbol>
+    <symbol id="i-akce-avatar" viewBox="0 0 40 40">
+      <rect x="14" y="4" width="12" height="12" rx="3" fill="none" stroke="#97baf6" stroke-width="4"/>
+      <rect x="2" y="10" width="36" height="25" rx="5" fill="#ffb959"/>
+      <path d="M2 18q18 5 36 0v5q-18 5-36 0Z" fill="#ffe49e"/>
+      <path d="M9 10h4v25H9zm18 0h4v25h-4z" fill="#bd674b"/>
+      <circle cx="20" cy="22" r="4.3" fill="#5378c1" stroke="#effaff" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-akce-prohlidka" viewBox="0 0 40 40">
+      <g transform="rotate(-18 20 20)">
+        <path d="M10 25V10q2-4 5 0v10V5q2.5-4 5 0v14V4q2.5-4 5 0v16V9q2.5-4 5 0v15q0 13-11 13C9 37 8 27 3 21q0-5 5 0Z" fill="#ffcd75"/>
+        <path d="M15 10v8m5-12v11m5-10v11" stroke="#ed9144" stroke-linecap="round" stroke-width="1.5"/>
+      </g>
+      <path d="M31 4q6 4 6 11M3 27q1 7 7 9" stroke="#7ed6fa" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-mikrofon" viewBox="0 0 24 24">
       <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></g>
     </symbol>
@@ -164,6 +464,7 @@
       </div>
     </div>
     <div class="hledani">
+      <button id="hledat-zpet" type="button" aria-label="Zavřít hledání">←</button>
       <label class="hledani-lupa" for="hledat" aria-hidden="true"><svg><use href="#i-hledat"/></svg></label>
       <input id="hledat" type="search" placeholder="Hledat…" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
         role="combobox" aria-label="Hledat na glóbu" aria-autocomplete="list" aria-controls="vysledky" aria-expanded="false">

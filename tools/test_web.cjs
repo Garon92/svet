@@ -69,6 +69,38 @@ async function klikni(page, selektor, timeout = 15_000) {
   await page.$eval(selektor, (el) => el.click());
 }
 
+// Skutečný tah kontroluje i zachycení ukazatele a to, že po puštění neproběhne ještě klepnutí.
+async function overVyskyPanelu(page) {
+  const vyska = (id) => page.locator(id).evaluate((el) => el.offsetHeight);
+  const tahni = async (id, dy) => {
+    const madlo = page.locator(id + ' > .madlo-panelu');
+    await madlo.waitFor();
+    const r = await madlo.boundingBox();
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    try { await page.mouse.move(x, y + dy, { steps: 4 }); } finally { await page.mouse.up(); }
+  };
+  await page.evaluate(() => window.globus.ovladani.otevri('vrstvy:cesko'));
+  const vrstvy = await vyska('#list');
+  await tahni('#list', -110);
+  ocekavej(await vyska('#list') > vrstvy + 40, 'tah nahoru odkryje další vrstvy v nabídce');
+  await page.locator('#list .madlo-panelu').press('Enter');
+  ocekavej(Math.abs(await vyska('#list') - vrstvy) < 2, 'Enter vrátí nabídku nad mapou do původní výšky');
+  await page.evaluate(() => { window.globus.ovladani.zavri(); window.globus.ukazStat('CZE'); });
+  const madlo = page.locator('#info .madlo-panelu');
+  await madlo.waitFor();
+  const karta = await vyska('#info');
+  await tahni('#info', -82);
+  ocekavej(await vyska('#info') > karta + 40, 'za úchyt se karta vytáhne výš');
+  await madlo.press('ArrowDown');
+  await tahni('#info', 118);
+  ocekavej(await page.locator('#info.sbaleny .info-hlava').isVisible(), 'tažení dolů kartu sbalí bez zavření');
+  await madlo.click();
+  ocekavej(Math.abs(await vyska('#info') - karta) < 2, 'klepnutí na úchyt rozbalí kartu');
+  await klikni(page, '#info .info-ovladani .zavrit');
+}
+
 // Stačí počkat na HTML – na vykreslený glóbus čeká test sám (událost „load“ se pod softwarovou grafikou zdrží).
 const OTEVRI = { waitUntil: 'domcontentloaded', timeout: 90_000 };
 
@@ -483,6 +515,53 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.waitForFunction(() => window.globus.map.querySourceFeatures('cz-kraje').length > 0, null, { timeout: 60_000 });
 
     krok('hledání');
+    {
+      // Na telefonu patří celý první řádek dotazu. I nad klávesnicí musí jít projít výsledky v pořadí shody.
+      const rozmer = page.viewportSize();
+      await page.setViewportSize({ width: 360, height: 740 });
+      const vyska = await page.locator('.hlavicka').evaluate((el) => el.offsetHeight);
+      await page.fill('#hledat', 'iss');
+      await page.locator('#vysledky [aria-selected="true"][data-typ="mapa"]').filter({ hasText: 'Vesmírná stanice ISS' }).waitFor();
+      const seznam = page.locator('#vysledky');
+      ocekavej(await page.locator('#hledat-zpet').isVisible() && await page.locator('#tlampace').isHidden()
+        && (await page.locator('.hlavicka').evaluate((el) => el.offsetHeight)) <= vyska,
+      'hledání na telefonu zůstane na jednom řádku');
+      ocekavej(await seznam.locator('[data-typ="misto"]').filter({ hasText: 'Issyk-kul' }).count() === 1
+        && await seznam.locator('[data-typ="nabidka"]').filter({ hasText: 'Přelety ISS' }).count() === 1,
+      'výsledky rozliší místo, vrstvu a další akci se stejnou zkratkou');
+      await page.evaluate(() => {
+        Object.defineProperty(visualViewport, 'height', { configurable: true, value: 265 });
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
+      ocekavej(await seznam.evaluate((el) => {
+        const seznam = el.getBoundingClientRect();
+        const volba = el.querySelector('[aria-selected="true"]');
+        const r = volba.getBoundingClientRect();
+        return volba.id === document.getElementById('hledat').getAttribute('aria-activedescendant')
+          && r.top >= seznam.top && r.bottom <= seznam.bottom && seznam.bottom <= visualViewport.height;
+      }), 'výběr šipkami zůstane nad klávesnicí');
+      await page.evaluate(() => { delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')); });
+      await page.locator('#hledat-zpet').click();
+      ocekavej(await seznam.isHidden() && await page.locator('#tlampace').isVisible() && await page.inputValue('#hledat') === 'iss',
+        'šipka zpět vrátí ovládání a ponechá dotaz');
+      await page.fill('#hledat', 'Austrálie');
+      await seznam.locator('[aria-selected="true"]').filter({ hasText: /Austrálie.*stát/ }).waitFor();
+      ocekavej(await seznam.locator('[data-typ="misto"]').filter({ hasText: /Austrálie.*světadíl/ }).count() === 1,
+        'Austrálie nabídne jako první stát a zachová i světadíl');
+      await seznam.locator('[data-typ="misto"]').filter({ hasText: /Austrálie.*světadíl/ }).click();
+      await page.locator('#info > .stat-objevy .stat-zeme').filter({ hasText: 'Austrálie' }).click();
+      await page.locator('#info .stat-zvire').filter({ hasText: 'Klokan rudý' }).waitFor();
+      await page.locator('#info .karta-zpet').click();
+      ocekavej(await page.locator('#info [data-oddil="staty"] .stat-zeme').count() > 4
+        && await page.locator('#info .co-dal').isVisible(), 'návrat ze státu k seznamu zemí a aktivitám světadílu');
+      await klikni(page, '#info .info-ovladani .zavrit');
+      await page.fill('#hledat', 'pexeso');
+      await seznam.locator('[aria-selected="true"][data-typ="hra"]').filter({ hasText: 'Pexeso' }).waitFor();
+      await page.keyboard.press('Escape');
+      ocekavej(await seznam.isHidden() && await page.locator('#tlampace').isVisible(), 'Esc vrátí ovládání');
+      await page.setViewportSize(rozmer);
+    }
     await page.fill('#hledat', 'sněžka');
     await cekejNaVysledky(page, 'sněžka');
     ocekavej((await page.textContent('#vysledky')).includes('Sněžka'), 'hledání najde Sněžku');
@@ -494,6 +573,10 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.waitForFunction(() => document.querySelector('#vysledky')?.textContent.includes('Sněžka'), null, { timeout: 30_000 });
     await page.keyboard.press('Enter');
     await page.waitForSelector('#info:not([hidden]) h2', { timeout: 30_000 });
+    await page.fill('#hledat', 'iss');
+    await page.locator('#vysledky [aria-selected="true"]').filter({ hasText: 'Vesmírná stanice ISS' }).waitFor();
+    await page.keyboard.press('Escape');
+    ocekavej(await page.locator('#vysledky').isHidden() && await page.locator('#info').isVisible(), 'Esc zavře jen hledání nad kartou');
     await page.keyboard.press('Escape');
     // Karta Mount Everestu z hledání: výška a první výstup (G031).
     await page.fill('#hledat', 'mount everest');
@@ -1456,8 +1539,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         const dt = [...info.querySelectorAll('.fakta dt')].map((d) => d.textContent.trim());
         v.radku = dt.length;
         v.dvakrat = dt.filter((x, i) => dt.indexOf(x) !== i);
-        // Bez rozbalování je vidět jen pár tlačítek (hlavní město a hlavní řada) a řádky oddílů.
-        v.tlacitka = [...info.querySelectorAll('button')].filter((b) => vidno(b) && !b.closest('.info-ovladani, .info-hlava, .wiki') && !b.matches('.tlacitko-hlas'))
+        // Místní tipy mají vlastní krátkou řadu, běžných akcí nepřibylo.
+        v.tlacitka = [...info.querySelectorAll('button')].filter((b) => vidno(b) && !b.closest('.info-ovladani, .info-hlava, .wiki, .stat-objevy') && !b.matches('.tlacitko-hlas, .madlo-panelu'))
           .map((b) => b.textContent.trim());
         v.souhrny = [...info.querySelectorAll('details.karta-oddil > summary')].filter(vidno).length;
         // 🔊 čte jen to, co je vidět – sbalený oddíl ne, rozbalený ano.
@@ -1474,12 +1557,26 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         oddil('priroda').querySelector('summary').click();
         await cekej(50);
         v.sbaleni = [oddil('priroda').open, ulozeno()];
-        // 🧠 Zopakuj si v oddílu Zahraj si: tři otázky o státu, karta zůstane otevřená pod nimi.
-        oddil('hrat').open = true;
+        // Tři otázky přímo z horní části karty, bez otevírání oddílu Zahraj si.
+        v.kvizNahore = vidno(info.querySelector('.stat-objevy .karta-zopakuj'));
         info.querySelector('.karta-zopakuj').click();
         for (let i = 0; i < 50 && !document.querySelector('dialog#kvizy3[open] .kviz-moznost'); i += 1) await cekej(100);
         v.zopakuj = [!!document.querySelector('dialog#kvizy3[open] .kviz-moznost'), /Německo/.test(document.querySelector('dialog#kvizy3')?.textContent || ''), !info.hidden];
         document.getElementById('kvizy3')?.close();
+        await ukaz('AUS', /Austrálie/);
+        for (let i = 0; i < 50 && info.querySelectorAll('.stat-objevy .karta-volba').length < 4; i++) await cekej(100);
+        const tipy = info.querySelector('.stat-objevy');
+        v.mistni = [/Klokan rudý/.test(tipy.textContent), /Velký bariérový útes/.test(tipy.textContent),
+          /Rádia.*Sydney/.test(tipy.textContent), tipy.querySelectorAll('.karta-volba > button + .tlacitko-hlas').length === 4];
+        const zvire = tipy.querySelector('.stat-zvire');
+        zvire?.focus();
+        zvire?.click();
+        v.mistni.push(/Klokan rudý/.test(info.querySelector('h2').textContent));
+        info.querySelector('.karta-zpet')?.click();
+        v.mistni.push(document.activeElement === zvire && /Austrálie/.test(info.querySelector('h2').textContent));
+        tipy.querySelector('.stat-unesco')?.click();
+        v.mistni.push(/Velký bariérový útes/.test(info.querySelector('h2').textContent));
+        info.querySelector('.karta-zpet')?.click();
         // Tisk karty vytiskne i sbalené oddíly a po tisku je zase sbalí.
         await ukaz('FRA', /Francie/);
         const tisk = window.print;
@@ -1547,7 +1644,8 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       ocekavej(karta.cteniSbalene && karta.cteniRozbalene && karta.poProgramu === null, `karta státu: 🔊 čte jen to, co je vidět (${JSON.stringify(karta)})`);
       ocekavej(karta.klepnuti[0] && karta.klepnuti[1] === '{"priroda":true}' && karta.dalsiKarta === 'o-state+ priroda+ lide zvyky historie cesta hrat vytvor moje zdroje'
         && !karta.sbaleni[0] && karta.sbaleni[1] === '{"priroda":false}', `karta státu: rozbalení oddílu si zařízení pamatuje (${JSON.stringify(karta)})`);
-      ocekavej(karta.zopakuj.every(Boolean), `karta státu: Zopakuj si – 3 otázky (${JSON.stringify(karta.zopakuj)})`);
+      ocekavej(karta.kvizNahore && karta.zopakuj.every(Boolean), `karta státu: Zopakuj si – 3 otázky (${JSON.stringify(karta.zopakuj)})`);
+      ocekavej(karta.mistni.every(Boolean), `karta státu: místní objevy, poslech a návrat (${JSON.stringify(karta.mistni)})`);
       ocekavej(karta.tisk[0] === true && karta.tisk[1] === 'o-state+ priroda lide zvyky historie cesta hrat vytvor moje zdroje' && !karta.tisk[2]
         && karta.tisk[3] === '{"priroda":false}', `karta státu: tisk rozbalí všechno a pak zase sbalí (${JSON.stringify(karta.tisk)})`);
       ocekavej(karta.predskolak[0] === 'o-state hrat' && karta.predskolak[1] && karta.predskolak[2] === 3, `karta státu pro předškoláky (${JSON.stringify(karta.predskolak)})`);
@@ -3190,6 +3288,7 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
         window.globus.ovladani.zavri();
         return r;
       });
+      await overVyskyPanelu(page);
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.waitForTimeout(300);
       ocekavej(list.vyska <= list.okno * 0.5 && list.horni >= list.hlava + 150 && list.domov > list.vyska + 100,
@@ -3536,6 +3635,26 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       <= document.querySelector('.maplibregl-ctrl-scale').getBoundingClientRect().top), 'legenda ponechá celé měřítko viditelné');
     await page.getByRole('button', { name: /Vypnout:.*Teplotní pásy/ }).click();
     ocekavej(await page.evaluate(() => document.querySelector('#legenda-mapy').hidden && !document.getElementById('vrstva-pasy').checked), 'Vypnout v legendě odstraní příslušnou vrstvu z mapy');
+
+    krok('z legendy rovnou na všechny zapnuté vrstvy, také ty výchozí');
+    await page.evaluate(() => {
+      for (const id of ['pouste', 'ledovce']) document.getElementById('vrstva-' + id).click();
+    });
+    await page.locator('#legenda-mapy .legenda-vrstvy').click();
+    const zapnuteVListu = page.locator('#list .list-zapnuto details[open] [data-vrstva]');
+    await zapnuteVListu.first().waitFor();
+    const vrstvyPred = await zapnuteVListu.evaluateAll((tl) => tl.map((b) => b.dataset.vrstva));
+    ocekavej(vrstvyPred.length > 6 && ['pouste', 'ledovce'].every((id) => vrstvyPred.slice(0, 2).includes(id)),
+      'přidané vrstvy jsou před těmi výchozími a seznam nekončí po šesté položce');
+    for (const id of ['pouste', 'ledovce']) {
+      const stitek = page.locator(`#list .list-zapnuto [data-vrstva="${id}"]`);
+      await stitek.click();
+      await stitek.waitFor({ state: 'detached' });
+      ocekavej(!await page.isChecked('#vrstva-' + id), 'štítek vypne vrstvu ' + id);
+    }
+    ocekavej(await zapnuteVListu.count() === vrstvyPred.length - 2 && await page.isHidden('#legenda-mapy'),
+      'po vypnutí poslední přidané vrstvy zůstanou v přehledu výchozí vrstvy');
+    await klikni(page, '#list-zavrit');
 
     krok('hledání: nabídka, výpravy a lekce; karta státu a porovnání');
     for (const [dotaz, akce] of [['pas', 'pas'], ['kviz', 'kviz'], ['sopky', 'sopky']]) {
@@ -7940,7 +8059,12 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       await page.evaluate(() => { window.__cteni.length = 0; if (document.querySelector('#cteni-tlacitko').getAttribute('aria-pressed') !== 'true') document.querySelector('#cteni-tlacitko').click(); });
       await page.fill('#hledat', 'japonsko');
       await cekejNaVysledky(page, 'japonsko');
-      await cekejNa(page, 'přečtení výsledků hledání', () => /Našel jsem: .*Japonsko/.test(window.__cteni.join(' ')));
+      await cekejNa(page, 'přečtení názvů výsledků hledání bez úvodu, ikon a štítků', () => {
+        const nazvy = [...document.querySelectorAll('#vysledky [role="option"] .nazev')].slice(0, 3).map((el) => el.textContent.trim());
+        // Zapnutí čtení má vlastní promluvu. Hledání může hlas rozdělit na několik vět.
+        const od = window.__cteni.findIndex((veta) => veta.startsWith('Japonsko'));
+        return od >= 0 && window.__cteni.slice(od).join(' ') === nazvy.join('. ');
+      });
       await page.evaluate(() => { document.querySelector('#cteni-tlacitko').click(); const v = document.getElementById('hledat'); v.value = ''; v.dispatchEvent(new Event('input')); v.blur(); });
     }
 

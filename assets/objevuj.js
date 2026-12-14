@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=35a129d7';
+import { KAMERY, SLUZBA } from './sluzba.js?v=ef4f346c';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -83,10 +83,16 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'svet', barva: '#4dabf7', ikona: '🌍', nazev: '🌍 Svět a lidé', polozky: [
+    domov: 'objevuj', id: 'svet', barva: '#4dabf7', ikona: '🌍', nazev: '🌍 Svět a lidé',
+    oddily: { nahodnyStat: 'Státy a zajímavosti', radia: 'Život ve světě', kamOVikendu: 'Kam se vydat' },
+    polozky: [
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
       ['📋', 'Seznam států', 'Všechny státy pod sebou – podle světadílů, abecedy, velikosti nebo počtu lidí.', 'seznamStatu'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
+      ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde je hodně světel, tam obvykle žije hodně lidí.', 'svetVNoci'],
+      ['🌃', 'Česko v noci', 'Světla měst z družice – nejjasněji svítí Praha. Najdeš Brno, Ostravu a Plzeň?', 'ceskoVNoci'],
+      ['🇨🇿', 'Česko v číslech', 'Kolik nás je, kolik máme obcí a okresů, co je u nás nejvyšší, nejnižší a nejmenší.', 'ceskoVCislech'],
+      ['📻', 'Pusť náhodné rádio', 'Zapne rádia na glóbu a pustí stanici odněkud ze světa.', 'radia'],
       ['🧒', 'Den dětí ve světě', 'Jak žijí děti v Japonsku, Keni nebo Mongolsku.', 'detiSveta'],
       ['🪁', 'Hry dětí ve světě', 'Na co si hrají děti jinde – kabaddi, kendama, piňata. Zkus to taky!', 'hrySveta'],
       ['🎂', 'Narozeniny ve světě', 'Piňata v Mexiku, nudle dlouhého života v Číně, vlajka v okně v Dánsku – jak se slaví jinde?', 'narozeninySveta'],
@@ -95,10 +101,6 @@ export const OBJEVUJ = [
       ['🏠', 'Jak se bydlí ve světě', 'Jurta, iglú, dům na kůlech, hausbót nebo roubenka – kde jak lidé bydlí?', 'bydleniSveta'],
       ['🔢', 'Počítání do deseti', 'Jedna, dva, tři anglicky, německy, japonsky i svahilsky – s výslovností a hlasem.', 'cislaSveta'],
       ['📅', 'Kalendář svátků', 'Co se kde slaví – Vánoce na pláži, svátek barev, svátek světel…', 'kalendar'],
-      ['📻', 'Pusť náhodné rádio', 'Zapne rádia na glóbu a pustí stanici odněkud ze světa.', 'radia'],
-      ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde je hodně světel, tam obvykle žije hodně lidí.', 'svetVNoci'],
-      ['🌃', 'Česko v noci', 'Světla měst z družice – nejjasněji svítí Praha. Najdeš Brno, Ostravu a Plzeň?', 'ceskoVNoci'],
-      ['🇨🇿', 'Česko v číslech', 'Kolik nás je, kolik máme obcí a okresů, co je u nás nejvyšší, nejnižší a nejmenší.', 'ceskoVCislech'],
       ['🌤️', 'Kam o víkendu', 'Jaké bude počasí a kam na výlet kousek od domova – do deště i na slunce.', 'kamOVikendu'],
       ['✈️', 'Cesta snů', 'Poskládej si cestu přes víc států – glóbus ji nakreslí a spočítá kilometry.', 'cestaSnu'],
       ['🦜', 'Papoušek Kuba radí', 'Tipy, co všechno jde na glóbu dělat.', 'kuba'],
@@ -115,24 +117,28 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'objevuj', id: 'nastroje', barva: '#74c0fc', ikona: '🧭', nazev: '🧭 Nástroje', polozky: [
+    domov: 'objevuj', id: 'nastroje', barva: '#74c0fc', ikona: '🧭', nazev: '🧭 Nástroje',
+    oddily: { kdeJsem: 'Poloha a cesta', mereni: 'Měření a kreslení', mesta3d: 'Pohled na mapu' },
+    polozky: [
       ['📍', 'Kde jsem?', 'Tvoje poloha, východ Slunce a protinožci.', 'kdeJsem'],
-      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
       ['🏡', 'Můj domov', 'Jak daleko to máš k moři, do Prahy a na Sněžku? A který hrad je nejblíž?', 'mujDomov'],
+      ['✈️', 'Letíme do…', 'Naplánuj cestu: jak daleko to je, jak dlouho se letí a co si zabalit.', 'cesta'],
+      ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
+      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří telefon nebo tablet.', 'kompas'],
       ['📏', 'Změřit vzdálenost', 'Vyber na mapě dvě místa.', 'mereni'],
       ['📐', 'Změřit plochu', 'Označ na mapě rohy oblasti.', 'mereniPlochy'],
-      ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
-      ['🧭', 'Kompas', 'Glóbus se natočí podle toho, kam míří telefon nebo tablet.', 'kompas'],
-      ['🕐', 'Let přes časová pásma', 'Kolik bude hodin v Tokiu, až tam přiletíme?', 'letovyCas'],
-      ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
       ['📏', 'Změř stín', 'Venku změř tyč a její stín – glóbus spočítá, jak vysoko je Slunce.', 'zmerStin'],
+      ['✏️', 'Kreslení po glóbu', 'Nakresli trasu výletu nebo zakroužkuj moře.', 'kreslit'],
+      ['🏙️', 'Města ve 3D', 'Praha, Paříž, New York… budovy ve skutečné výšce.', 'mesta3d'],
       ['📸', 'Snímek glóbu', 'Ulož si obrázek toho, co je teď na glóbu.', 'snimekGlobu'],
     ],
   },
   {
-    domov: 'objevuj', id: 'tisk', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení', polozky: [
-      ['🖨️', 'Vytisknout tento výřez', 'Slepá mapa, mapa s názvy nebo pracovní list z toho, co je teď vidět.', 'tisk'],
+    domov: 'objevuj', id: 'tisk', barva: '#adb5bd', ikona: '🖨️', nazev: '🖨️ Tisk a stažení',
+    oddily: { stahovani: 'Mapy a listy', tiskKraju: 'Česko', tiskGlobusu: 'Na zeď a na cesty', tiskMapyPokladu: 'Hry na papíře' },
+    polozky: [
       ['⤓', 'Slepé a další mapy ke stažení', 'Hotové mapy světadílů a Česka – i slepé a obrysové, přesně na A4.', 'stahovani'],
+      ['🖨️', 'Vytisknout tento výřez', 'Slepá mapa, mapa s názvy nebo pracovní list z toho, co je teď vidět.', 'tisk'],
       ['🖨️', 'Listy k tisku: vlajky, zvířata, příroda a Česko', 'Vlajky kontinentů k vybarvení, kde žijí zvířata a co jedí, kartičky, okresy se SPZ, trojmezí, hodiny… Na A4 s klíčem.', 'listyKTisku'],
       ['🗺️', 'Mapa Evropy s názvy k tisku', 'Mapa států Evropy s názvy – nebo slepá mapa či pracovní list s čísly, jak si vybereš.', 'tiskEvropy'],
       ['📝', 'Hlavní města Evropy – pracovní list', 'Doplň hlavní města k vlajkám. Na tisk, s klíčem.', 'tiskMestEvropy'],
@@ -140,9 +146,9 @@ export const OBJEVUJ = [
       ['🏙️', 'Krajská města k doplnění', 'Slepá mapa krajů s tečkami krajských měst – doplň jejich jména (tisk).', 'tiskKrajuMesta'],
       ['🌊', 'Řeky Česka k popisu', 'Slepá mapa s dvanácti očíslovanými řekami – napiš jejich jména (tisk, s nápovědou).', 'tiskRek'],
       ['⛰️', 'Pohoří Česka k popisu', 'Slepá mapa s dvanácti očíslovanými pohořími – Krkonoše, Šumava… (tisk, s nápovědou).', 'tiskPohori'],
+      ['📜', 'Časová osa dějin Česka', 'Na tisk: od Sámovy říše přes Karla IV. a Husa po rok 1989 a vstup do Evropské unie.', 'tiskOsyCeska'],
       ['🌐', 'Glóbus k vystřižení', 'Vytiskni 12 dílků mapy světa, vystřihni je a nalep na míček – máš vlastní glóbus!', 'tiskGlobusu'],
       ['🪐', 'Plakát Sluneční soustava', 'Vytiskni si plakát s osmi planetami a zajímavostmi o každé z nich.', 'tiskPlakatuSoustavy'],
-      ['📜', 'Časová osa dějin Česka', 'Na tisk: od Sámovy říše přes Karla IV. a Husa po rok 1989 a vstup do Evropské unie.', 'tiskOsyCeska'],
       ['🧳', 'Deník cestovatele na papír', 'Vytiskni si stránku do deníku z výletu – kam, s kým, vlajka a obrázek.', 'tiskDeniku'],
       ['🥾', 'Zeměpisná procházka', 'Úkoly na vycházku: najdi sever podle Slunce, změř krokem 100 metrů, zjisti, kudy teče voda. Na tisk.', 'tiskProchazky'],
       ['🏴‍☠️', 'Mapa pokladu k tisku', 'Nakresli mapu pokoje nebo zahrady, schovej poklad a napiš nápovědy se světovými stranami.', 'tiskMapyPokladu'],
@@ -152,15 +158,17 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'dnes', barva: '#fcc419', ikona: '☀️', nazev: '☀️ Dnes', polozky: [
+    domov: 'hraj', id: 'dnes', barva: '#fcc419', ikona: '☀️', nazev: '☀️ Dnes',
+    oddily: { den: 'Otázky a výzvy', statDne: 'Dnešní objevy' },
+    polozky: [
       ['☀️', 'Otázka dne', 'Každý den jedna nová – sbírej sérii.', 'den'],
       ['📅', 'Kvíz týdne', 'Každé pondělí nová sada – celý týden stejné otázky pro celou rodinu. Kdo zodpoví nejvíc?', 'kvizTydne'],
       ['🏅', 'Denní výzva', 'Tři úkoly na dnešek.', 'denniVyzva'],
       ['💰', 'Tajný poklad týdne', 'Hledej poklad schovaný na glóbu – teplo, nebo zima?', 'poklad'],
+      ['🧩', 'Hádanka dne', 'Každý den jedna nová – uhodneš ji?', 'hadanka'],
       ['🌍', 'Stát dne', 'Každý den jiný stát – co o něm víš?', 'statDne'],
       ['🐾', 'Zvíře dne', 'Každý den jiné zvíře a kde žije.', 'zvireDne'],
       ['🪐', 'Planeta dne', 'Každý den jedna planeta Sluneční soustavy.', 'planetaDne'],
-      ['🧩', 'Hádanka dne', 'Každý den jedna nová – uhodneš ji?', 'hadanka'],
       ['📷', 'Fotka dne', 'Vybraná fotografie dne z Wikimedia Commons.', 'fotkaDne'],
       ['🛰️', 'Satelitní snímek dne', 'Zajímavé místo na Zemi z vesmíru.', 'snimekDne'],
       ['😄', 'Zeměpisný vtip dne', 'Každý den jeden vtip.', 'vtipDne'],
@@ -360,7 +368,9 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'spolu', barva: '#e64980', ikona: '👨‍👩‍👧', nazev: '👨‍👩‍👧 Spolu', polozky: [
+    domov: 'hraj', id: 'spolu', barva: '#e64980', ikona: '👨‍👩‍👧', nazev: '👨‍👩‍👧 Spolu',
+    oddily: { souboj: 'Proti sobě', turnaj: 'S rodinou', otazkaNaTabuli: 'Ve třídě' },
+    polozky: [
       ['⚔️', 'Souboj o mapu', 'Dobývej území správnými odpověďmi – proti počítači nebo až ve čtyřech.', 'souboj'],
       ['🆚', 'Souboj dvou hráčů', 'Dva hráči proti sobě na jedné obrazovce – kdo dřív klepne správně.', 'duel'],
       ['📲', 'Souboj na dvou zařízeních', 'Každý na svém zařízení – kdo odpoví rychleji, zabere stát.', 'dvaIpady'],
@@ -372,8 +382,12 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'hraj', id: 'vypravy', barva: '#20c997', ikona: '🧭', nazev: '🧭 Výpravy', polozky: [
+    domov: 'hraj', id: 'vypravy', barva: '#20c997', ikona: '🧭', nazev: '🧭 Výpravy',
+    oddily: { vypravy: 'Po světě', vypravaKraje: 'Po Česku' },
+    polozky: [
       ['🧭', 'Výpravy s průvodcem', 'Glóbus tě provede kolem světa, po řekách, k sopkám i hradům.', 'vypravy'],
+      ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
+      ['👣', 'Cesta prvních lidí', 'Jak lidé z Afriky obsadili celý svět – přes Austrálii a Evropu až na Nový Zéland.', 'vypravaPrvniLide'],
       ['🗺️', 'Cesta po krajích Česka', 'Všech 14 krajů – v každém něco slavného.', 'vypravaKraje'],
       ['⛵', 'Po Labi od pramene k moři', 'Z Krkonoš přes Mělník a Hřensko až do Severního moře.', 'vypravaLabe'],
       ['🧭', 'Kolem Česka po hranicích', 'Nejzápadnější, nejsevernější, nejvýchodnější a nejjižnější místo.', 'vypravaHranice'],
@@ -381,13 +395,15 @@ export const OBJEVUJ = [
       ['👑', 'Po stopách Karla IV.', 'Karlův most, univerzita, Karlštejn i Karlovy Vary.', 'vypravaKarel4'],
       ['🏅', 'Za českými rekordy', 'Nejvyšší, nejnižší, nejhlubší místa Česka.', 'vypravaRekordy'],
       ['💡', 'Za českými vynálezci', 'Hromosvod, lodní šroub, kontaktní čočky…', 'vypravaVynalezci'],
-      ['🚙', 'Hanzelka a Zikmund', 'Výprava tatrovkou napříč Afrikou (1947–1950).', 'vypravaHanzelka'],
-      ['👣', 'Cesta prvních lidí', 'Jak lidé z Afriky obsadili celý svět – přes Austrálii a Evropu až na Nový Zéland.', 'vypravaPrvniLide'],
     ],
   },
   {
-    domov: 'hraj', id: 'skola', barva: '#748ffc', ikona: '🏫', nazev: '🏫 Škola', polozky: [
+    domov: 'hraj', id: 'skola', barva: '#748ffc', ikona: '🏫', nazev: '🏫 Škola',
+    oddily: { skola: 'Učení', karticky: 'Kartičky' },
+    polozky: [
       ['🏫', 'Škola', 'Krátké lekce podle učiva od 1. třídy, s otázkami a pracovním listem na tisk.', 'skola'],
+      ['✍️', 'Diktát', 'Hlas přečte stát, město nebo řeku a ty to napíšeš – s háčky a velkými písmeny.', 'diktat'],
+      ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],
       ['🗂️', 'Kartičky – hlavní města', 'Každý den pár kartiček na opakování.', 'karticky'],
       ['🏳️', 'Kartičky – vlajky', 'Poznáš vlajku? Každý den pár kartiček.', 'kartickyVlajky'],
       ['⛰️', 'Kartičky – nejvyšší hory', 'Nejvyšší hora každého státu – každý den pár kartiček.', 'kartickyHory'],
@@ -396,8 +412,6 @@ export const OBJEVUJ = [
       ['📅', 'Kartičky – rok vzniku států', 'Od kterého roku je který stát samostatný? Každý den pár kartiček.', 'kartickyVznik'],
       ['🚗', 'Kartičky – staré SPZ okresů', 'BN, KV, ZL… Ze kterého okresu bylo auto? Každý den pár kartiček.', 'kartickySpz'],
       ['🌋', 'Kartičky – gejzíry, majáky a orloje', 'Kde stříká Strokkur a kde svítí Herkulova věž? Každý den pár kartiček.', 'kartickyMista'],
-      ['✍️', 'Diktát', 'Hlas přečte stát, město nebo řeku a ty to napíšeš – s háčky a velkými písmeny.', 'diktat'],
-      ['📖', 'Slovníček', 'Rovník, obratník, delta, fjord… pojmy s obrázkem a příkladem na glóbu.', 'slovnicek'],
     ],
   },
   {
@@ -411,11 +425,13 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'moje', id: 'denik', barva: '#a9e34b', ikona: '📔', nazev: '📔 Můj deník', polozky: [
+    domov: 'moje', id: 'denik', barva: '#a9e34b', ikona: '📔', nazev: '📔 Můj deník',
+    oddily: { zapisyZCest: 'Moje cesty', mujPrehled: 'Můj pokrok', pocasiDoma: 'Pozorování' },
+    polozky: [
       ['📍', 'Zápisy z cest', 'Místa, kde už jsi byl/a nebo kam se chceš podívat. Tady můžeš přidat další.', 'zapisyZCest'],
-      ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
       ['⭐', 'Moje oblíbené státy', 'Státy, které sis označil hvězdičkou.', 'oblibeneStaty'],
       ['🛂', 'Moje na mapě', 'Kde jsme byli, co už umím a objevené státy – barevně na glóbu.', 'mojeNaMape'],
+      ['📊', 'Můj přehled', 'Kolik jsi toho tento týden zvládl.', 'mujPrehled'],
       ['❌', 'Moje chyby v kvízech', 'Státy, které si nejčastěji pleteš, se obarví.', 'temaChyby'],
       ['🏡', 'Počasí doma', 'Jaké je teď počasí tam, kde bydlíš (podle deníku).', 'pocasiDoma'],
       ['🌦️', 'Deník počasí', 'Zapiš každý den, jaké je venku počasí – sluníčko, déšť, kolik je stupňů.', 'pocasiDenik'],
@@ -429,16 +445,18 @@ export const OBJEVUJ = [
     ],
   },
   {
-    domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc', polozky: [
+    domov: 'moje', id: 'nastaveni', barva: '#adb5bd', ikona: '⚙️', nazev: '⚙️ Nastavení a pomoc',
+    oddily: { nastaveni: 'Nastavení', mapaGlobusu: 'Orientace v Glóbusu', navodRodice: 'O Glóbusu' },
+    polozky: [
+      ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
+      ['📥', 'Bez internetu', 'Ulož si glóbus do zařízení – pak funguje i offline.', 'offline'],
+      ['👪', 'Pro rodiče', 'Přehled, vlastní kvíz, PIN, profily a vzkazy.', 'rodice'],
       ['🗺️', 'Mapa Glóbusu', 'Všechno, co glóbus umí, na jedné mapě – klepni na kategorii a ukáže, co v ní je.', 'mapaGlobusu'],
       ['🧭', 'Stezky – kudy začít', 'Několik zastávek po Mapě Glóbusu: zvířata, Česko, vesmír, pro malé… Po každé ukáže další.', 'stezky'],
       ['👋', 'Prohlídka za minutu', 'Čtyři kroky: glóbus, hledání, troje dveře dole a Mapa Glóbusu. Kdykoli ji zavřeš ✕.', 'prohlidka'],
-      ['⚙️', 'Nastavení', 'Písmo, čtení nahlas, zvuky, přístupnost a další volby.', 'nastaveni'],
       ['👆', 'Jak na to', 'Ovládání glóbu, klávesy, přístupnost a tipy.', 'napoveda'],
-      ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbusu.', 'novinky'],
-      ['📥', 'Bez internetu', 'Ulož si glóbus do zařízení – pak funguje i offline.', 'offline'],
-      ['👪', 'Pro rodiče', 'Přehled, vlastní kvíz, PIN, profily a vzkazy.', 'rodice'],
       ['👪', 'Návod pro rodiče', 'Jak glóbus používat – profily, PIN, tisk, bez internetu.', 'navodRodice'],
+      ['📰', 'Přehled změn', 'Změny v jednotlivých vydáních Glóbusu.', 'novinky'],
       ['📚', 'Zdroje a licence', 'Odkud glóbus bere mapy, fotky a data.', 'zdroje'],
     ],
   },

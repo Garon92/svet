@@ -4,10 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h, ikonaSvg } from './dom.js?v=35a129d7';
-import { sCtenimDialogu } from './dialog-cteni.js?v=35a129d7';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=35a129d7';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, vyzkousene, zaznamenejZacatek } from './objevuj.js?v=35a129d7';
+import { h, ikonaSvg } from './dom.js?v=ef4f346c';
+import { sCtenimDialogu } from './dialog-cteni.js?v=ef4f346c';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=ef4f346c';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, vyzkousene, zaznamenejZacatek } from './objevuj.js?v=ef4f346c';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };
@@ -119,6 +119,21 @@ export function vytvorOvladani(api) {
   }
 
   // ------------------------------------------------------------------ dlaždice a karty
+  // Shodná činnost v různých nabídkách má stejný obrázek. Textová ikona z katalogu
+  // zůstává pro tisk, režim vynucených barev a akce bez vlastní ilustrace.
+  const obrazkyAkci = {
+    planety: 'skupina-vesmir', nahodnyStat: 'skupina-hry', rychly_svetadily: 'skupina-svet',
+    rocniObdobi: 'globus', den: 'skupina-dnes', fotkaDne: 'vrstvy-fotky', kviz: 'skupina-kvizy',
+    rychly_sousedeCeska: 'vrstvy-cesko', kterymSmerem: 'skupina-nastroje', raketa: 'objevuj',
+    pas: 'skupina-pas', mojeNaMape: 'vrstvy-moje', mapaGlobusu: 'mapa', stezky: 'skupina-vypravy',
+    nastaveni: 'skupina-nastaveni', sbirkaZvirat: 'akce-zvireDne', domecky: 'akce-bydleniSveta',
+    albumVlajek: 'akce-rychly_najdiVlajku',
+  };
+  function obrazekNabidky(trida, ikona, jmeno, velikost) {
+    const svg = jmeno && document.getElementById('i-' + jmeno) ? ikonaSvg(jmeno, velikost) : null;
+    return h('span', { class: trida, 'aria-hidden': 'true' }, svg,
+      svg && ikona ? h('span', { class: 'list-emoji' }, ikona) : ikona);
+  }
   function obnovDlazdici(tl) {
     const klic = tl.dataset.klic;
     const zapnuto = !!api.aktivni?.(klic);
@@ -156,7 +171,7 @@ export function vytvorOvladani(api) {
           }
           if (predtim) fokusDoPanelu(predtim);
         },
-      }, h('span', { class: 'list-ikona', 'aria-hidden': 'true' }, ikona),
+      }, obrazekNabidky('list-ikona', ikona, obrazkyAkci[klic] || 'akce-' + klic, 28),
       h('span', { class: 'list-text' }, h('strong', {}, nazev))),
       h('button', {
         type: 'button', class: 'list-hvezda', 'data-klic': klic, 'aria-pressed': String(oblibena),
@@ -183,7 +198,7 @@ export function vytvorOvladani(api) {
     const tl = h('button', {
       type: 'button', class: 'list-karta', 'data-stranka': cil, style: barva ? `--barva-skupiny:${barva}` : null,
       onclick: () => jdi(cil),
-    }, h('span', { class: 'list-karta-ikona', 'aria-hidden': 'true' }, ikona),
+    }, obrazekNabidky('list-karta-ikona', ikona, cil.replace(':', '-'), 40),
     h('span', { class: 'list-karta-text' }, h('strong', {}, nazev)));
     if (pocet) pocetNaKarte(tl, pocet);
     return sHlasem(tl, () => tl.querySelector('strong').textContent);
@@ -274,7 +289,7 @@ export function vytvorOvladani(api) {
       return karta(`vrstvy:${g.id}`, g.ikona, g.nazev, { pocet });
     }).filter(Boolean);
     karty.push(karta('vrstvy:vzhled', DALSI_STRANKY.vzhled.ikona, DALSI_STRANKY.vzhled.nazev));
-    return sekce(null, [listaMap(), stitkyVrstev(zapnute), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
+    return sekce(null, [stitkyVrstev(zapnute), listaMap(), h('div', { class: 'list-karty' }, ...karty)], { 'data-na-globu': '1' });
   }
 
   // Moje mapy (dávka 560): jedna lišta – ↺ Výchozí, 🧹 Čistý glóbus, uložené mapy, 💾 Uložit mapu (jen když je
@@ -355,20 +370,27 @@ export function vytvorOvladani(api) {
       stavEl);
   }
 
-  function stitkyVrstev(zapnute) {
-    // Co je zapnuté navíc: štítek = vypnout jednu vrstvu (stejně jako ✕ v legendě mapy). Všechno naráz vrátí
-    // ↺ Výchozí nebo 🧹 Čistý glóbus v liště Moje mapy nad tím.
-    const stitky = zapnute.slice(0, 6).map((id) => {
+  function stitkyVrstev(zapnute, zakladni = api.zapnute(true), otevrit = zapnute.length > 0) {
+    // Přidané vrstvy jsou první. Základní popisky a hranice až za nimi.
+    const vse = [...zapnute, ...zakladni];
+    if (!vse.length) return null;
+    const stitky = vse.map((id) => {
       const v = api.vrstva(id);
       if (!v) return null;
       const nazev = h('span', {}, bezIkony(v.nazev));
       return sHlasem(h('button', {
         type: 'button', class: 'list-stitek', 'data-vrstva': id, 'aria-label': `Vypnout: ${bezIkony(v.nazev)}`,
         onclick: () => api.vypniVrstvu(id),
-      }, h('span', { 'aria-hidden': 'true' }, v.ikona), ' ', nazev, ' ', h('span', { 'aria-hidden': 'true' }, '✕')), () => nazev.textContent);
+      }, h('span', { 'aria-hidden': 'true' }, v.ikona), ' ', nazev, '\u00a0', h('span', { 'aria-hidden': 'true' }, '✕')), () => nazev.textContent);
     }).filter(Boolean);
-    return zapnute.length ? h('div', { class: 'list-zapnuto', 'data-stav': klicZapnutych(zapnute) },
-      h('span', {}, `Zapnuto (${zapnute.length}):`), ...stitky, zapnute.length > stitky.length ? h('span', {}, '…') : null) : null;
+    const nazev = h('span', {}, 'Zapnuté vrstvy');
+    const seznam = h('details', { open: otevrit },
+      h('summary', {}, nazev, ' ', h('span', { class: 'list-pocet' }, String(stitky.length))),
+      h('div', { class: 'list-vypinace' }, ...stitky));
+    const obal = sHlasem(seznam, () => nazev.textContent);
+    obal.classList.add('list-zapnuto');
+    obal.dataset.stav = klicZapnutych(vse);
+    return obal;
   }
   const klicZapnutych = (ids) => ids.map((id) => id === 'tema' ? api.vrstva(id)?.nazev : id).join('|');
 
@@ -429,6 +451,17 @@ export function vytvorOvladani(api) {
         }
         casti.push(tema);
       }
+    } else if (s.oddily && !jenMale()) {
+      // Krátké oddíly jsou jen orientační předěly. Položka, kterou skryl rodič,
+      // nesmí schovat název celého oddílu nebo nechat viset prázdný nadpis.
+      const oddily = [];
+      for (const p of s.polozky) {
+        const nadpis = s.oddily[p[3]];
+        if (nadpis || !oddily.length) oddily.push({ nadpis, polozky: [] });
+        if (api.maAkci(p[3])) oddily.at(-1).polozky.push(p);
+      }
+      const viditelne = oddily.filter((o) => o.polozky.length);
+      for (const o of viditelne) casti.push(sekce(viditelne.length > 1 ? o.nadpis : null, mrizka(o.polozky)));
     } else casti.push(mrizka(polozkySkupiny(s)));
     if (document.body.classList.contains('predskolak')) casti.push(tlacitkoProMale());
     return casti;
@@ -472,13 +505,17 @@ export function vytvorOvladani(api) {
   // ------------------------------------------------------------------ vykreslení
   function vykresli({ fokus = false } = {}) {
     const s = stranka();
-    if (s !== vykreslena) ztisList();
+    if (s !== vykreslena) {
+      ztisList();
+      delete list.dataset.vyska;
+    }
     vykreslena = s;
     list.dataset.stranka = s;
     list.dataset.domov = domov;
+    list.classList.toggle('list-pro-male', jenMale());
     const { ikona, nazev } = popisStranky(s);
     const jeDomov = DOMOVY.some((d) => d.id === s);
-    nadpis.replaceChildren(h('span', { class: 'list-nadpis-ikona', 'aria-hidden': 'true' }, jeDomov ? ikonaSvg(s, 25) : ikona), h('span', {}, nazev));
+    nadpis.replaceChildren(obrazekNabidky('list-nadpis-ikona', jeDomov ? '' : ikona, s.replace(':', '-'), 27), h('span', {}, nazev));
     zpetTl.hidden = zasobniky[domov].length < 2;
     sHlasemZpet.hidden = zpetTl.hidden;
     const vrstvy = s.startsWith('vrstvy:') && s !== 'vrstvy:mapy' ? s.slice(7) : null;
@@ -528,7 +565,7 @@ export function vytvorOvladani(api) {
    * Otevře domov (objevuj/hraj/moje) tam, kde dítě skončilo, nebo rovnou stránku (skupina:…, vrstvy:…).
    * naGlobu: domov od začátku, v Objevuj přímo na Vrstvách mapy (klávesa V).
    */
-  function otevri(cil = domov, { fokus = true, naGlobu = false } = {}) {
+  function otevri(cil = domov, { fokus = true, naGlobu = false, aktivni = false } = {}) {
     zapamatujPosun();
     if (DOMOVY.some((d) => d.id === cil)) {
       domov = cil;
@@ -559,6 +596,17 @@ export function vytvorOvladani(api) {
       }
     }
     ukaz(fokus);
+    if (aktivni) {
+      const prehled = telo.querySelector('.list-zapnuto details');
+      if (prehled) {
+        prehled.open = true;
+        const prvni = prehled.querySelector('[data-vrstva]');
+        if (fokus) prehled.querySelector('summary').focus({ preventScroll: true });
+        if (prvni && prvni.getBoundingClientRect().bottom > obsah.getBoundingClientRect().bottom) {
+          prehled.scrollIntoView({ block: 'start' });
+        }
+      }
+    }
   }
   function jdi(cil) {
     zapamatujPosun();
@@ -616,7 +664,7 @@ export function vytvorOvladani(api) {
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !otevreno || document.querySelector('dialog[open]')) return;
     // Esc v hledání s otevřeným našeptávačem ho zavře (to obstará hledání samo); další Esc už jde v Listu zpět.
-    if (e.target.closest?.('.hledani') && !document.getElementById('vysledky')?.hidden) return;
+    if (e.target.closest?.('.hledani, #vysledky') && !document.getElementById('vysledky')?.hidden) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     zpet();
@@ -632,7 +680,7 @@ export function vytvorOvladani(api) {
   {
     let start = null;
     list.addEventListener('touchstart', (e) => {
-      start = e.touches.length === 1 && innerWidth < 900 && (e.target.closest('.list-hlava') || obsah.scrollTop <= 0)
+      start = e.touches.length === 1 && innerWidth < 900 && !e.target.closest('.madlo-panelu') && (e.target.closest('.list-hlava') || obsah.scrollTop <= 0)
         ? { y: e.touches[0].clientY, t: Date.now() } : null;
     }, { passive: true });
     list.addEventListener('touchmove', (e) => {
@@ -647,6 +695,7 @@ export function vytvorOvladani(api) {
       if (dy > 90 && Date.now() - start.t < 800) zavri();
       start = null;
     });
+    list.addEventListener('touchcancel', () => { start = null; list.style.transform = ''; }, { passive: true });
   }
   // ------------------------------------------------------------------ dialogy (dávka 553)
   // Hlavičky skládají jednotlivá okna znovu i při změně obrazovky. Zpět, nadpis a zavření se čtou odděleně.
@@ -811,8 +860,9 @@ export function vytvorOvladani(api) {
       const sek = telo.querySelector('[data-na-globu]');
       if (!sek) return;
       const zapnute = api.zapnute?.() || [];
+      const zakladni = api.zapnute(true);
       const stare = sek.querySelector('.list-zapnuto');
-      if ((stare?.dataset.stav || '') === klicZapnutych(zapnute)) return;
+      if ((stare?.dataset.stav || '') === klicZapnutych([...zapnute, ...zakladni])) return;
       // Načtení podkladů smí změnit štítky a počty, ale dítěti pod prstem musí zůstat stejná karta.
       for (const g of NA_GLOBU) {
         const tl = sek.querySelector(`.list-karta[data-stranka="vrstvy:${g.id}"]`);
@@ -820,13 +870,19 @@ export function vytvorOvladani(api) {
       }
       const fokus = document.activeElement;
       const vratit = stare?.contains(fokus);
-      const nove = stitkyVrstev(zapnute);
-      if (nove) sek.querySelector('.list-karty').before(nove);
-      stare?.remove();
+      const poradi = vratit ? [...stare.querySelectorAll('[data-vrstva]')].indexOf(fokus) : -1;
+      const posun = obsah.scrollTop;
+      const nove = stitkyVrstev(zapnute, zakladni, stare?.querySelector('details').open);
+      if (nove && stare) stare.replaceWith(nove);
+      else if (nove) sek.prepend(nove);
+      else stare?.remove();
       if (vratit) {
-        const tl = nove?.querySelector(`[data-vrstva="${fokus.dataset.vrstva}"]`) || nove?.querySelector('button') || sek.querySelector('.list-karta');
+        const nahrady = nove?.querySelectorAll('[data-vrstva]');
+        const tl = nove?.querySelector(`[data-vrstva="${fokus.dataset.vrstva}"]`) || nahrady?.[poradi]
+          || nahrady?.[poradi - 1] || nove?.querySelector('summary') || sek.querySelector('.list-karta');
         tl?.focus({ preventScroll: true });
       }
+      obsah.scrollTop = posun;
     });
   }
 
@@ -894,7 +950,7 @@ export function vytvorOvladani(api) {
     const p = platnyPuvod();
     const odkud = otevreno ? stranka() : p ? zasobniky[p.domov]?.at(-1) || p.domov : null;
     mapaZListu = otevreno ? domov : p?.domov || null;
-    mapaModul ||= import('./mapa-globusu.js?v=35a129d7');
+    mapaModul ||= import('./mapa-globusu.js?v=ef4f346c');
     mapaMod = await mapaModul;
     return mapaMod.otevriMapuGlobusu(apiMapy(), { cil: odkud });
   }

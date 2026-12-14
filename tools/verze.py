@@ -27,7 +27,20 @@ BEZ_OFFLINE = {'radia.json', 'kamery_svet.json'}
 LINE_MODULY = ['body-vrstvy.js', 'sady2.js', 'tisk-listy.js', 'tisk-kraje.js', 'velikosti-zvirat.js', 'kvizy-vrstvy.js', 'historie-statu.js']
 
 
+def radia_statu():
+    """Pro kartu země stačí název a číslo místa. Adresy streamů se načtou až po výběru rádia."""
+    data = ROOT / 'data'
+    mista = json.loads((data / 'radia.json').read_text())['mista']['features']
+    vyber = {}
+    for misto in sorted(mista, key=lambda m: -m['properties']['p']):
+        p = misto['properties']
+        if p['s'] and p['p']:
+            vyber.setdefault(p['s'], [p['i'], p['n']])
+    (data / 'radia_statu.json').write_text(json.dumps(vyber, sort_keys=True, ensure_ascii=False, separators=(',', ':')))
+
+
 def main():
+    radia_statu()
     soubory = sorted(ASSETS.glob('*.js')) + sorted(ASSETS.glob('*.css'))
     h = hashlib.sha1()
     for p in soubory:
