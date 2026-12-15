@@ -47,6 +47,25 @@ export function volnyVyrez(map) {
   };
 }
 
+// Na celé kouli by velký posun (karta vlevo a k ní třeba legenda) odsunul vybrané místo až k okraji koule,
+// kde je vidět zešikma a zkreslené. Posun se proto omezí podle poloměru koule při cílovém přiblížení: místo
+// zůstane nejvýš 30° od středu pohledu (sin 30° = 0,5). Okraj koule pak může zakrýt panel, ale vybrané místo
+// je vidět zepředu. Při větším přiblížení je koule mnohem větší než obrazovka a posun zůstane celý.
+const NEJVIC_Z_POLOMERU = 0.5;
+// Poloměr koule v pixelech jako v MapLibre: na rovníku 512 · 2^zoom / 2π, se zeměpisnou šířkou středu roste.
+const polomerKoule = (zoom, sirka) => (512 * 2 ** zoom) / (2 * Math.PI) / Math.cos(Math.min(Math.abs(sirka), 85.05) * Math.PI / 180);
+export function omezPosunNaKouli(map, moznosti) {
+  const posun = moznosti?.offset;
+  if (!posun || map.getProjection?.()?.type !== 'globe') return moznosti;
+  const [x, y] = Array.isArray(posun) ? posun : [posun.x, posun.y];
+  const stred = moznosti.center;
+  const sirka = Array.isArray(stred) ? stred[1] : stred?.lat ?? map.getCenter().lat;
+  const nejvic = NEJVIC_Z_POLOMERU * polomerKoule(moznosti.zoom ?? map.getZoom(), sirka);
+  const delka = Math.hypot(x, y);
+  if (!(delka > nejvic)) return moznosti;
+  return { ...moznosti, offset: [Math.round((x * nejvic) / delka), Math.round((y * nejvic) / delka)] };
+}
+
 // Na mobilu střed určuje přímo kamera. Pak i špendlík, zoom nebo další stanice míří
 // do stejného místa a změna rozměru karty může zachovat zeměpisný střed i u celé koule.
 let predPreletem;
@@ -94,6 +113,11 @@ export function sledujVyrezMapy(map) {
     if (!snimek) snimek = requestAnimationFrame(() => { snimek = 0; srovnej(); });
   }
   predPreletem = () => srovnej(true);
+  // Přelety s posunem (karta, výsledek hledání, kvízy, rádia…) projdou omezením na celé kouli.
+  for (const metoda of ['flyTo', 'easeTo']) {
+    const puvodni = map[metoda].bind(map);
+    map[metoda] = (moznosti, data) => puvodni(omezPosunNaKouli(map, moznosti), data);
+  }
   platno.addEventListener('pointerdown', (e) => prsty.add(e.pointerId), { passive: true });
   function pust(e) { if (prsty.delete(e.pointerId)) naplanuj(); }
   window.addEventListener('pointerup', pust, { passive: true, capture: true });

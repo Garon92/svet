@@ -562,6 +562,33 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       ocekavej(await seznam.isHidden() && await page.locator('#tlampace').isVisible(), 'Esc vrátí ovládání');
       await page.setViewportSize(rozmer);
     }
+    // Světadíl na celé kouli (dávka 593): vybrané místo leží na přivrácené straně koule, ne u jejího okraje,
+    // i když vedle karty svítí legenda Světadílů, kterou výběr sám zapnul. Panely ho přitom nezakryjí.
+    {
+      const zapnuto = await page.evaluate(() => {
+        const m = window.globus.map, let0 = m.flyTo;
+        m.jumpTo({ center: [15, 30], zoom: 1.6, pitch: 0, bearing: 0 });
+        window.__cilSvetadilu = null;
+        m.flyTo = (o, d) => { m.flyTo = let0; window.__cilSvetadilu = o.center; return let0.call(m, o, d); };
+        return document.getElementById('vrstva-svetadily')?.checked;
+      });
+      await page.fill('#hledat', 'Afrika');
+      await page.locator('#vysledky [data-typ="misto"]').filter({ hasText: /Afrika.*světadíl/ }).first().click();
+      await cekejNa(page, 'přelet k Africe', () => window.__cilSvetadilu && !window.globus.map.isMoving());
+      const afrika = await page.evaluate(() => {
+        const m = window.globus.map, s = m.getCenter(), rad = Math.PI / 180;
+        const c = window.__cilSvetadilu, [lng, lat] = Array.isArray(c) ? c : [c.lng, c.lat];
+        const cos = Math.sin(lat * rad) * Math.sin(s.lat * rad) + Math.cos(lat * rad) * Math.cos(s.lat * rad) * Math.cos((lng - s.lng) * rad);
+        const p = m.project([lng, lat]), r = m.getCanvas().getBoundingClientRect();
+        return {
+          uhel: Math.round(Math.acos(Math.min(1, cos)) / rad), zoom: +m.getZoom().toFixed(1), legenda: !document.getElementById('legenda-mapy')?.hidden,
+          naMape: document.elementFromPoint(r.left + p.x, r.top + p.y) === m.getCanvas(),
+        };
+      });
+      ocekavej(afrika.uhel <= 40 && afrika.naMape, `Afrika na celé kouli zepředu a nezakrytá kartou ani legendou (${JSON.stringify(afrika)})`);
+      await klikni(page, '#info .info-ovladani .zavrit');
+      if (!zapnuto) await page.evaluate(() => { const v = document.getElementById('vrstva-svetadily'); if (v?.checked) v.click(); });
+    }
     await page.fill('#hledat', 'sněžka');
     await cekejNaVysledky(page, 'sněžka');
     ocekavej((await page.textContent('#vysledky')).includes('Sněžka'), 'hledání najde Sněžku');
