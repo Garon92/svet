@@ -1,8 +1,9 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=8a021b73';
-import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=8a021b73';
+import { omez } from './prostor.js?v=043d9c8a';
+import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=043d9c8a';
+import { zed } from './ucel.js?v=043d9c8a';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -35,11 +36,24 @@ export function ulice(cesty) {
   };
 }
 
+// Párová okna mají společnou osu mezi pokoji. Obě úrovně podrobnosti
+// dostanou shodné členění včetně polohy dveří a vystouplých parapetů.
+function poleOken(d,L,modul,foto) {
+  const pole=rozvrh(L,modul,foto && d.pruceli.osy);
+  if(foto || d.pruceli?.roztec || d.styl<=.57 || pole.n%2 || pole.n<4 || pole.n>10 || pole.m<2.1) return pole;
+  if (d.arch===typ.mestsky || d.arch===typ.palac || d.arch===typ.vila || d.arch===typ.radovy || d.arch===typ.bungalov) {
+    pole.osy=Array.from({length:pole.n},(_,j)=>(j+(j%2 ? .372 : .628))*pole.m);
+  }
+  return pole;
+}
+
 export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
   const p=d.p;
   let celo=null, minimum=Infinity;
   if (d.kamen || d.sklenik || d.podchod || d.y-d.min<2.6) return;
+  if (d.zed && ![zed.lod,zed.oblouk,zed.svetlik].includes(d.zed)) return;
   for (let i=0;i<p.length;i++) {
+    if(d.pruceli?.plne?.includes(i)) continue;
     const [x,z]=p[i], [a,b]=p[(i+1)%p.length];
     const delka=Math.hypot(a-x,b-z);
     if (delka<2.9) continue;
@@ -47,7 +61,7 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const nx=uz*smer, nz=-ux*smer;
     const foto=d.pruceli?.hrana===i;
     const osazeni=foto ? zFotky : zaklad;
-    const osy=rozvrh(delka,osazeni.modul,foto && d.pruceli.osy);
+    const osy=poleOken(d,delka,osazeni.modul,foto);
     const sloupec=Math.floor(osy.n*(d.arch===typ.radovy || d.arch===typ.vila ? .25 : .5));
     const s=stredOkna(osy,sloupec);
     if (s<.91 || delka-s<.91) continue;
@@ -72,42 +86,53 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
 
 // Přední stěna, základní geometrie a UV. U po sobě jdoucích modulů
 // zůstává jediná souvislá plocha, každé ostění přidá jen vlastní čtyři boky.
-export function stena(d, i, hrana, osazeni, c, bod, rozpocet) {
-  const {p,min,y,styl}=d;
+export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
+  const {y,styl}=d;
+  const p=cast?.p || d.p, min=cast?.min ?? d.min;
+  const dvur=cast?.dvur;
   const [x,z]=p[i], [a,b]=p[(i+1)%p.length];
   const delka=Math.hypot(a-x,b-z);
   const {arch,posun,patra,krok,sirka,vyska}=osazeni;
-  const osy=hrana?.osy || rozvrh(delka,osazeni.modul,d.pruceli?.hrana===i && d.pruceli.osy);
+  const osy=hrana?.osy || (cast?.hlavni ? poleOken(d,delka,osazeni.modul,d.pruceli?.hrana===i) :
+    rozvrh(delka,osazeni.modul,!dvur && d.pruceli?.hrana===i && d.pruceli.osy));
   const n=osy.n;
   // U obsahuje typ a obchodní přízemí. V přenáší parametry skel a podlaží.
-  const obchod=!!d.prodejna;
+  const obchod=cast?.obchod ?? !!d.prodejna;
   const u0=512*(2*arch+Number(obchod))+(Math.floor(styl*137)+i*17)%193;
   const v0=patra-(y-min)/krok;
   const vstup=hrana?.sloupec;
   const ux=(a-x)/delka, uz=(b-z)/delka;
+  const skryte=cast?.teren && n<=80 ? new Uint8Array(n) : null;
+  if(skryte) {
+    const mez=obchod ? .19 : omez((.96-vyska)*.56+.165,.27,.46);
+    const zem=y-krok*(patra-mez);
+    for(let j=0;j<n;j++) {
+      const t=stredOkna(osy,j);
+      if(cast.teren(x+ux*t,z+uz*t)>zem) skryte[j]=1;
+    }
+  }
+  const zavreno=j=>j===vstup || !!skryte?.[j];
   const hloubka=arch===typ.sklo ? .066 : arch===typ.mestsky || arch===typ.cihla ? .185 : .118;
   function vrchol(t,h,u,v,jas,hl=0) {
     const souX=hl ? x+ux*t-hrana.nx*hl : x+ux*t;
     const souZ=hl ? z+uz*t-hrana.nz*hl : z+uz*t;
-    bod(souX,h,souZ,c,u0+u,posun+v,jas);
+    bod(souX,h,souZ,c,u0+u,posun+v,dvur ? jas*.76 : jas);
   }
   const uroven=v=>y+(v-patra)*krok;
-  function pas(l,r,u,v,dole,nahore,hl=0) {
+  function pas(l,r,u,v,dole,nahore,hl=0,hotovo=false) {
     if (nahore<=dole+.00001 || r-l<.00001) return;
-    // Jediný modul přízemí vynechá rolety, zasklení i jejich odlesk tam,
-    // kde skutečně stojí zárubeň. Ostatní podlaží zůstávají průběžná.
-    if (vstup!=null && dole<1 && v>vstup && u<vstup+1) {
-      if (u<vstup) {
-        const t=l+(r-l)*(vstup-u)/(v-u);
-        pas(l,t,u,vstup,dole,nahore,hl);
-        l=t; u=vstup;
+    // Stejný příznak vyhradí modul přízemí zárubni i zemnímu náspu.
+    // Sloučíme sousední pole beze změny v jediném pruhu stěny.
+    if (!hotovo && dole<1 && (vstup!=null || skryte)) {
+      let zavrit=zavreno(Math.floor(u));
+      for (let j=Math.floor(u)+1;j<v;j++) {
+        const dalsi=zavreno(j);
+        if (dalsi===zavrit) continue;
+        const t=l+(r-l)*(j-u)/(v-u), posun=zavrit ? 32768 : 0;
+        pas(l,t,u+posun,j+posun,dole,nahore,hl,true);
+        l=t; u=j; zavrit=dalsi;
       }
-      if (v>vstup+1) {
-        const t=l+(r-l)*(vstup+1-u)/(v-u);
-        pas(t,r,vstup+1,v,dole,nahore,hl);
-        r=t; v=vstup+1;
-      }
-      u+=32768; v+=32768;
+      if(zavrit) { u+=32768; v+=32768; }
     }
     const lo=uroven(dole), hi=uroven(nahore);
     const j0=.69+.31*omez((lo-min)/(y-min),0,1), j1=.69+.31*omez((hi-min)/(y-min),0,1);
@@ -153,7 +178,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet) {
       const l=s-(s-krajOkna(osy,k))*2*pul, r=s+(krajOkna(osy,k+1)-s)*2*pul;
       const u=k+.5-pul, v=k+.5+pul;
       pas(kraj,l,puvod,u,spodek,vrsek);
-      if (j===0 && k===vstup) {
+      if (j===0 && zavreno(k)) {
         pas(l,r,u,v,spodek,vrsek);
         kraj=r; puvod=v;
         continue;

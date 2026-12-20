@@ -42,6 +42,12 @@ nákup či zvednou fotoaparát. Za deště někteří chodci rozevřou deštník
 V zimě si obléknou šálu a čepici. Je-li aktivní místní předpověď, jejich
 oblečení se řídí také teplotou.
 
+[Chodci](../assets/planeta/zivot-chodci.js) porovnávají volné místo před
+sebou i po stranách. Při míjení odhadují, kam druhý člověk dojde za další
+sekundu. Mohou uhnout hráči, obejít sloupek, lavičku či kmen, zpomalit
+nebo se před zdí otočit. Při blízkém setkání se někteří podívají na hráče
+a zamávají. U zastávek chodí lidé k označníku i od něj.
+
 [Vybavení ulice](../assets/planeta/mobiliar.js) vychází z bodů online mapy.
 Uvidíš třeba pítko, sloupek, lavičku, schránku, tříděný odpad či stanoviště
 sdílených kol. Z mapy známe druh a místo předmětu. Natočení odvozujeme
@@ -55,26 +61,46 @@ jsou domyšlené. Pokud je příliš blízko dům či prudký svah, přístřeš
 v Indii a Keni vlevo. Pokud strana jízdy chybí, auta a kola vynecháme. V Indii
 se mezi auty objevují také motorové rikši, v Keni terénní vozy.
 
-- Chodci využívají cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
+- Chodci využívají hlavně cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
+  Na vybraných křižovatkách hra odhaduje polohu přechodu. Pruhy na asfaltu,
+  snížený obrubník a [pěší trasa](../assets/planeta/zivot-trasy.js) vycházejí
+  ze stejných souřadnic. Před vstupem na přechod se chodec rozhlédne.
+  Na široké pěší lávce se lidé rozptýlí po celé šířce, někteří se zastaví
+  u zábradlí a vyfotí si výhled. Ruch tu ovlivňuje zástavba na obou březích.
   Na březích tří připravených výprav se procházejí i po ručně navržených trasách.
 - Od osmi do sedmi večer potkáš nakupující. Brzy ráno a později odpoledne
   přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne.
   Světla reagují na soumrak, mlhu i srážky. Při otáčení auta bliká
   směrovka a při zpomalení se rozsvítí brzdová světla.
-- Cyklisté jezdí po cyklostezkách a vybraných ulicích. Pohyb chodidel na
-  pedálech i otáčení výpletu závisí na ujeté vzdálenosti.
+- Cyklisté jezdí po cyklostezkách a vybraných ulicích. Rytmus šlapání
+  a otáčení výpletu závisí na ujeté vzdálenosti. V zatáčce se nakloní,
+  při zastavení sundají jednu nohu z pedálu. Jejich počet ve hře roste
+  u stojanů a stanovišť sdílených kol. V Nizozemsku a Dánsku má hra
+  navíc vyšší základní odhad využití kola.
 - Pro auta vybíráme úseky delší než 35 metrů s šířkou alespoň pět metrů,
   u vyznačených jednosměrek tři metry. Šířka je orientační. Na konci
   obousměrné ulice auto zpomalí a po půlkruhu se vrátí opačným pruhem.
   Na jednosměrce začne znovu na začátku. Z online map využíváme také typ
   cesty a dostupná omezení vstupu. Připravené výpravy obsahují méně údajů.
-  Hra neřeší přednost, průjezdy křižovatkami ani vzájemné kolize.
-  Na vodě, pod budovami a v prudkém svahu může provoz zmizet.
+  V okolí přechodu hra vynechá zaparkované vozy, aby na chodce bylo vidět.
+  Na [mostech](../assets/planeta/mosty.js) jezdí auta po mostovce.
+  Nad vodou bez mostu, pod budovami a v prudkém svahu může provoz zmizet.
 - [Autobus](../assets/planeta/zivot-linky.js) jezdí u zmapovaných zastávek,
   pokud najdeme dostatečně dlouhý a široký úsek ulice. Zabrzdí u označníku,
   otevře dveře na straně chodníku, po několika sekundách je zavře a rozjede se.
+  Je-li mezi označníkem a předními dveřmi dost místa, můžeš sledovat
+  nástup čekajícího cestujícího. Práh překročí každou nohou zvlášť.
   Auta za ním na témže úseku zpomalují také. Pohyb vzniká ve hře, skutečné
   jízdní řády ani trasy linek neznáme.
+
+[Řidiči](../assets/planeta/zivot-doprava.js) blízko hráče porovnávají
+rychlosti, rozestupy a místa, kde se jejich dráhy mohou protnout. Brzdí
+před stojícím vozem či chodcem na přechodu a za deště zvětšují odstup.
+Při křížení cest rozhoduje nejprve to, zda už někdo do křižovatky vjel,
+pak význam obou ulic a strana příjezdu. Ve hře jde o zjednodušené rozhodování.
+Skutečné dopravní značky, světelné fáze i místní pravidla se mohou lišit.
+Na velmi složitých křižovatkách nebo při načtení nového kusu mapy se mohou
+dva modely překrýt. Hra nesimuluje nehody.
 
 ## Co uslyšíš
 
@@ -90,12 +116,37 @@ Pro tři nejbližší motory využíváme prostorový filtr HRTF, ostatní provo
 splývá v ruch ulice. [Zvuková scéna](../assets/planeta/zvuky.js) sleduje
 polohu zobrazených vozidel, jedoucích kol, lidí a zvířat. Směr šumění listí,
 vln a větru odhaduje z okolního terénu a počasí. Ptačí hlasy i noční hmyz
-jsou součástí herní atmosféry. Podle zvuku nelze určit výskyt druhu v místě.
+jsou součástí herní atmosféry. Zblízka uslyšíš i kroky běžců, řetěz kola
+a šum křídel vzlétajících holubů. V tropickém lese se přes den ozývají
+cikády, večer se přidá kvákání. Podle zvuku nelze určit výskyt druhu v místě.
+
+## Zvířata na online mapě
+
+[Výběr prostředí](../assets/planeta/zivot-zvirata.js) kombinuje stát, biom,
+polohu, výšku nad mořem a místní pokryv. Používáme jen některé části
+areálu každého druhu. Území Amazonie vymezujeme přibližně podle atlasu,
+souřadnic a nížinného tropického lesa. Zobrazená zvířata jsou příklady,
+jejich počet nevyjadřuje skutečnou hustotu populace. Pokud oblast nelze
+určit nebo je pod námi jen oceán, tato vrstva zůstane prázdná.
+
+| Kde se rozhlédnout | Co hra může přidat | Podklady pro výběr |
+| --- | --- | --- |
+| Nad korunami amazonských stromů | Ara arakanga s dlouhým ocasem v malém hejnu | [Výskyt ary](https://animaldiversity.org/accounts/Ara_macao/) a [způsob letu](https://animals.sandiegozoo.org/animals/macaw) |
+| U země v amazonském pralese | Modří motýli rodu Morpho a za šera častěji tapír jihoamerický | [Muzejní doklad z brazilského státu Amazonas](https://mczbase.mcz.harvard.edu/guid/MCZ%3AEnt%3A212637), [výzkum motýlů rodu Morpho](https://www.nature.com/articles/s41467-021-27549-1) a [prostředí tapíra](https://animaldiversity.org/accounts/Tapirus_terrestris/) |
+| Poblíž amazonského břehu | Skupina kapybar | [Animal Diversity Web o kapybarách](https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/) |
+| Na pěší ploše mezi domy | Hejno holubů, které před tebou vzlétne | [Rozšíření holubů](https://animaldiversity.org/accounts/Columba_livia/) |
+| Na okraji lesa ve vybraných zemích Evropy a v Japonsku | Liška obecná | [Prostředí lišky](https://animaldiversity.org/accounts/Vulpes_vulpes/) |
+| Na savaně Keni a Tanzanie | Pasoucí se zebry | [African Wildlife Foundation o zebrách](https://www.awf.org/wildlife-conservation/zebra) |
+
+Na loukách a v dalších tropických lesích se ve dne mohou objevit i motýli
+bez druhového určení. [Křídla, zobáky a další části těl](../assets/planeta/zivot-priroda.js)
+vznikají přímo ve hře. U ar se ohýbají dvě části křídla a u motýlů uvidíš
+odlišně zbarvený líc a rub.
 
 ## U vody
 
 Zdroje dokládají výskyt druhu v daném regionu. Konkrétní scény na břehu jsou
-výtvarná kompozice. Mimo připravené výpravy tato vrstva zvířata nevkládá.
+výtvarná kompozice připravená zvlášť pro každou ze tří výprav.
 
 | Výprava | Koho hledat | Podklady |
 | --- | --- | --- |
@@ -120,7 +171,11 @@ rychlost chůze a běhu, výskok, podchody, kameru, hustotu provozu,
 jednosměrky, cyklostezky a pěší náměstí bez cest.
 Příkaz `node --test tools/test_planeta_zivost.mjs` kontroluje polohu chodidel,
 obě strany nástupu do autobusu, brzdění, vybavení ulice, deštníky a směr zvuku.
+Testy v `tools/test_planeta_provoz.mjs` ověřují také míjení hráče, otočení u zdi,
+současný příjezd ze čtyř stran, přechody, nástup do autobusu, propojení tras
+a mosty. Soubor `tools/test_planeta_zvirata.mjs`
+kontroluje vhodnost prostředí, let ptáků, míjení kmenů a střídání dne a noci.
 S [lokálním serverem](vyvoj.md) a Playwrightem lze spustit
 `node tools/test_planeta_zvuk.cjs` a pro WebKit `WEBKIT=1 node tools/test_planeta_zvuk.cjs`.
-Test v paměti vytvoří osm zvukových scén a porovná levý a pravý kanál
+Test v paměti vytvoří čtrnáct zvukových scén a porovná levý a pravý kanál
 před otočením a po něm. Zvuk nejde do reproduktorů.

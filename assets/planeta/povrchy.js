@@ -1,7 +1,8 @@
-import { N, prameny, osvetli } from './horizont.js?v=8a021b73';
-import { povetrnost, jemnyRelief } from './materialy.js?v=8a021b73';
-import { texturaTerenu } from './podlozi.js?v=8a021b73';
-import { fasada } from './fasada.js?v=8a021b73';
+import { N, prameny, osvetli } from './horizont.js?v=043d9c8a';
+import { povetrnost, jemnyRelief } from './materialy.js?v=043d9c8a';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=043d9c8a';
+import { texturaTerenu } from './podlozi.js?v=043d9c8a';
+import { fasada } from './fasada.js?v=043d9c8a';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -29,6 +30,18 @@ float velke = makro.r + .47 * stred.r;
 float drobne = (stred.g + zrnka.g - 1.) * (1.-smoothstep(8.,85.,dal));
 float svah = 1.-smoothstep(.59,.87,patro.y+.12*(makro.b-.5)+.1*(stred.b-.5));
 float dlazba = smoothstep(.40,.64,kryt.x+.18*(stred.r-.5));
+vec2 uvZahrady=misto.xz/1024.+.5;
+float hraniceSnimku=1.-smoothstep(.46,.5,max(abs(uvZahrady.x-.5),abs(uvZahrady.y-.5)));
+float travnik=(texture2D(mapaZahrad,uvZahrady).r-.502)*2.*hraniceSnimku;
+if(travnik>.01){
+  float prevaha=smoothstep(.03,.81,travnik);
+  dlazba*=1.-prevaha;
+  vec3 list=vec3(.25,.39,.083)*(.81+.35*stred.r);
+  diffuseColor.rgb=mix(diffuseColor.rgb,list,prevaha*.49);
+}else if(travnik<-.15){
+  dlazba=max(dlazba,-travnik*.73);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.33,.278),-travnik*.51);
+}
 float pole = smoothstep(.12,.79,-kryt.y);
 float pisek = max(sucho, smoothstep(.32,.68,kryt.y))*(1.-dlazba)*(1.-pole);
 float rozmanitost = (velke-.72)*.67 + drobne*.38;
@@ -97,7 +110,12 @@ float poprasek = smoothstep(.18,.79,pocasiZeme.y-.28*svah+.41*(stred.r-.5));
 diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.73,.82,.93)*(.72+.4*stred.r),poprasek*.86);
 `;
 
-export function osvit(horizont, vzduch, cas, uspora) {
+export function osvit(horizont, vzduch, cas, uspora, zahrady) {
+  const n=zahrady?512:1;
+  const mapa=new T.DataTexture(zahrady || new Uint8Array([128]),n,n,T.RedFormat);
+  mapa.magFilter=T.LinearFilter;
+  mapa.minFilter=T.LinearMipmapLinearFilter;
+  mapa.generateMipmaps=mapa.needsUpdate=true;
   const zrno = new T.DataTexture(texturaTerenu(), 256, 256);
   zrno.magFilter = T.LinearFilter;
   zrno.minFilter = T.LinearMipmapLinearFilter;
@@ -106,7 +124,9 @@ export function osvit(horizont, vzduch, cas, uspora) {
   const siluety=new T.DataTexture(horizont.body,N,N);
   siluety.minFilter=siluety.magFilter=T.LinearFilter;
   siluety.needsUpdate=true;
+  const sken=skeny();
   const uniformy = {
+    mapaZahrad:{value:mapa}, skenyPovrchu:sken.detaily, zapniSkeny:sken.sila,
     zrno:{value:zrno}, siluety:{value:siluety}, datumVysky:{value:horizont.zaklad},
     slunce:{value:vzduch.sun}, oparOblohy:{value:vzduch.opar}, casPovrchu:cas,
     pocasiZeme:{value:new T.Vector2()}, sezona:{value:new T.Vector3()},
@@ -120,7 +140,7 @@ export function osvit(horizont, vzduch, cas, uspora) {
       uniformy.sezona.value.set(stav.rok.jaro,stav.rok.podzim,stav.rok.zima);
       uniformy.detailSvetla.value=detail ? 1 : 0;
     },
-    zrus(){zrno.dispose();siluety.dispose();}
+    zrus(){mapa.dispose();sken.zrus();zrno.dispose();siluety.dispose();}
   };
 }
 
@@ -147,7 +167,9 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
       uniform float noc;
       uniform float snih;
-      uniform sampler2D zrno;
+      uniform sampler2D zrno, mapaZahrad;
+      uniform highp sampler2DArray skenyPovrchu;
+      uniform float zapniSkeny;
       uniform float sucho;
       uniform vec2 posun, pocasiZeme;
       uniform bool okenice, evropa;
@@ -158,12 +180,14 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       float dal=length(vViewPosition);
       float mapaLesku=0.;
       ${domy ? fasada : zem}
+      ${povrchSkenu}
       ${povetrnost}
-    `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}`)
+    `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}
+ ${normalySkenu}`)
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>\n ${osvetli}`);
 
   };
   return mat;
 }
 
-export { strom } from './vegetace.js?v=8a021b73';
+export { strom } from './vegetace.js?v=043d9c8a';

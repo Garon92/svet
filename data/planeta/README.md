@@ -5,6 +5,8 @@ Výřez měří 2 560 × 2 560 m. Uprostřed se dá prozkoumat čtverec 2 × 2 k
 Okraj široký 280 m doplňuje výhled za jeho hranicí. Za ním navazuje řidší síť reliéfu.
 Při delším letu se načte [sousední oblast](../../docs/planeta-online.md). Stejný dokument
 popisuje i původ a sestavení přehledového souboru `etopo.bin`.
+[Fotografické materiály](../../docs/planeta-priroda.md) pro krajinu a zástavbu
+jsou uložené v `povrchy.bin` a dostupné i v režimu bez internetu.
 
 | Výřez ke stažení | Budovy | Z toho s výškou v mapě | Úseky cest | Velikost po gzip |
 | --- | ---: | ---: | ---: | ---: |

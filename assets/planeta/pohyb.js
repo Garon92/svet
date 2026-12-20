@@ -1,6 +1,7 @@
-import { kolizePamatek } from './pamatky.js?v=8a021b73';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=8a021b73';
-import { POSTAVA, povrchCesty } from './meritko.js?v=8a021b73';
+import { prekazky } from './prekazky.js?v=043d9c8a';
+import { kolizePamatek } from './pamatky.js?v=043d9c8a';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=043d9c8a';
+import { POSTAVA, povrchCesty } from './meritko.js?v=043d9c8a';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
@@ -8,11 +9,15 @@ export function pohyb(data, start, smer, zprava) {
   const teren = povrch(data), budova = indexBudov(data.domy);
   const stavby = kolizePamatek(data.pamatky);
   const cesta = povrchCesty(data);
+  const nadHlavou=(x,z,y)=>Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true));
   const zem = (x, z, y = Infinity, vyska = 1.8) => {
     const h = teren(x,z);
-    return Math.max(h > 0 ? h + cesta(x,z) : 0, budova(x,z,y,vyska), stavby(x,z));
+    return Math.max(h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z));
   };
-  const p = { x: start[0], z: start[1], y: zem(...start, teren(...start)), vy: 0, rychlost: 0,
+  zem.naraz=prekazky(data).naraz;
+  zem.strop=nadHlavou;
+  const vyskaStartu=Math.max(teren(...start),cesta.most(...start));
+  const p = { x: start[0], z: start[1], y: zem(...start, vyskaStartu), vy: 0, rychlost: 0,
     smer: smer * Math.PI / 180, sklon: -.075, leti: false, stoji: true, pristava: false, vyska: 0 };
   let vzlet = 0, predHranou = false;
   function zapni() {
@@ -46,15 +51,18 @@ export function pohyb(data, start, smer, zprava) {
         if (!d) continue;
         const cil = omez(p[osa] + d, -MEZ, MEZ);
         const x = osa === 'x' ? cil : p.x, z = osa === 'z' ? cil : p.z;
+        if(zem.naraz(x,z,p.y,.265,p.x,p.z) || cesta.zabradli(x,z,p.y,p.x,p.z)) continue;
         const h = zem(x, z, p.y);
-        const pred = budova(x + (osa === 'x' ? Math.sign(d) * .28 : 0), z + (osa === 'z' ? Math.sign(d) * .28 : 0), p.y);
+        const u=osa==='x'?Math.sign(d):0, v=osa==='z'?Math.sign(d):0;
+        const pred = Math.max(budova(x+u*.28,z+v*.28,p.y),
+          budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
         if (pred > p.y + .16 || h > p.y + (p.leti ? 1 : .24)) continue;
-        if (h > p.y && h + 1.81 > budova.strop(x,z,p.y)) continue;
+        if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) continue;
         if (!p.leti && h <= 0) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
         p[osa] = cil;
       }
       const h = zem(p.x, p.z, p.y);
-      const strop = budova.strop(p.x, p.z, p.y);
+      const strop = nadHlavou(p.x, p.z, p.y);
       if (p.leti) {
         if (p.pristava && h === 0) { p.pristava = false; zprava('K přistání potřebuješ souš.'); }
         const rychlostY = p.pristava ? -omez((p.y - h) * 2, 1.8, 24) : stoupani ? 21 * stoupani : omez((vzlet - p.y) * 3, 0, 13);
@@ -83,5 +91,5 @@ export function pohyb(data, start, smer, zprava) {
     predHranou = uKraje;
     p.rychlost = Math.hypot(p.x - puvodniX, p.z - puvodniZ) / dt;
   }
-  return { p, zem, strop: budova.strop, krok, skok, jetpack, pokracuj() { vzlet = -Infinity; } };
+  return { p, zem, strop: nadHlavou, krok, skok, jetpack, pokracuj() { vzlet = -Infinity; } };
 }

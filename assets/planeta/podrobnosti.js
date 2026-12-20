@@ -1,10 +1,13 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=8a021b73';
-import { openBuildings } from './open-buildings.js?v=8a021b73';
-import { chm } from './chm.js?v=8a021b73';
-import { gem15 } from './gem.js?v=8a021b73';
-import { meze, vBudove } from './prostor.js?v=8a021b73';
-import { plocha } from './zastavba.js?v=8a021b73';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=043d9c8a';
+import { ceskeBudovy } from './rso.js?v=043d9c8a';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=043d9c8a';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=043d9c8a';
+import { openBuildings } from './open-buildings.js?v=043d9c8a';
+import { chm } from './chm.js?v=043d9c8a';
+import { gem15 } from './gem.js?v=043d9c8a';
+import { meze, vBudove } from './prostor.js?v=043d9c8a';
+import { plocha } from './zastavba.js?v=043d9c8a';
 
 const vrstvy = new WeakMap();
 
@@ -19,6 +22,7 @@ export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
     const cesko=oblastCZ(origin);
     const vysledky=await Promise.allSettled([
       !jenKoruny && (cesko ? ceskyVyskopis(origin,uspora) : !uspora && openBuildings(origin,kontrola.signal)),
+      !jenKoruny && cesko && ceskeBudovy(origin,kontrola.signal),
       !jenKoruny && !cesko && !uspora && gem15(origin,kontrola.signal),
       chm(origin,kontrola.signal,uspora),
     ]);
@@ -65,8 +69,8 @@ export function zpresniTeren(data, jemne) {
 // Medián horní části vzorků tlumí vliv okrajů střech, komínů a přesahů
 // sousedních stromů. Na velkých půdorysech držíme počet vzorků omezený.
 export function odhadStrechy(b, nadZemi, krok) {
-  if (b.mereni || b.vyskaOSM || b.zdroj==='vyska' || b.levels || b.spodek || b.min_height ||
-      b.greenhouse || b.kamen || b.fotoVyska || (b.h && b.h!==5) || b.p.length<3) return;
+  if (b.mereni || b.vyskaOSM || b.zdroj==='vyska' || b.levels || chranenaCast(b) ||
+      b.fotoVyska || (b.h && b.h!==5)) return;
   const {x0,x1,z0,z1}=meze(b.p);
   const plochaM2=plocha(b.p);
   if (plochaM2<20 || x1-x0<3 || z1-z0<3) return;
@@ -93,18 +97,26 @@ export function odhadStrechy(b, nadZemi, krok) {
 function korunyCZ(data, nadZemi) {
   const {cover,size,step}=data;
   const c=(size**2-1)/2;
-  return (x,z)=>{
-    const t=cover[c+Math.round(x/step)+size*Math.round(z/step)];
-    // DMP zahrnuje i všechny domy. Ve městech je proto zásadní ověřit,
-    // že jde o skutečnou zeleň, a zachovat filtr půdorysů ve workeru.
-    if (![10,20,30,41,95].includes(t)) return;
+  return (x,z,chm)=>{
+    const i=c+Math.round(x/step)+size*Math.round(z/step), t=cover[i], u=data.uziti?.[i];
+    const zelen=t===10 || t===20 || t===30 || t===41 || t===95 ||
+      u===LES || u===LOUKA || u===PARK || u===ZAHRADA || u===SAD;
+    // DMP zahrnuje i domy. V běžné zástavbě musí korunu potvrdit CHM.
+    // Budovy, silnice a hřiště se zvlášť vylučují při rozmisťování kmenů.
+    if (!zelen && !(chm>=3 && (t===50 || !t))) return;
     const h=nadZemi(x,z);
-    if (h===undefined || h>48) return;
-    const a=nadZemi(x-2,z), b=nadZemi(x+2,z), u=nadZemi(x,z-2), v=nadZemi(x,z+2);
-    if (h<1.6 && Math.max(a,b,u,v)<1.9) return 0;
+    if (h===undefined || h>48 || (chm===0 && h<3)) return;
+    const a=nadZemi(x-2,z), b=nadZemi(x+2,z), d=nadZemi(x,z-2), e=nadZemi(x,z+2);
+    if (h<1.6 && Math.max(a,b,d,e)<1.9) return 0;
     if (h<2.8) return;
-    const souhlas = n=>Math.abs(h-n)<h*.55+1.5;
-    if (Number(souhlas(a))+Number(souhlas(b))+Number(souhlas(u))+Number(souhlas(v))<2) return;
+    const mez=h*.45+1.2;
+    if ((Math.abs(h-a)<mez)+(Math.abs(h-b)<mez)+(Math.abs(h-d)<mez)+(Math.abs(h-e)<mez)<2) return;
+    if (chm>=3 && (h<chm*.38 || h>chm*2.15+1)) return;
+    // Pokud CHM ukazuje prázdné místo, doplníme jen vrcholek nerovné
+    // koruny. Běžná plochá či rovnoměrně šikmá střecha tímto sítem neprojde.
+    if (chm===0 || (chm==null && t===50)) {
+      if (!(h>=4 && h>=Math.max(a,b,d,e)-1.2 && h-(a+b+d+e)/4>.85)) return;
+    }
     return h;
   };
 }
@@ -121,15 +133,8 @@ export function dokonciPodrobnosti(data) {
     }
     if (pocet) data.meta.openBuildings=pocet;
   }
-  if (jemne.nadZemi && data.meta.dmr5g) {
-    data.meta.dmp = true;
-    data.koruna=korunyCZ(data,jemne.nadZemi);
-    data.meta.dmpDomy=0;
-    for (const b of data.buildings) {
-      const h=odhadStrechy(b,jemne.nadZemi,jemne.krok);
-      if (h) { b.h=h; b.dmp=true; data.meta.dmpDomy++; }
-    }
-  }
+  if (jemne.nadZemi || jemne.rso) ceskeDomy(data,jemne);
+  if (data.meta.dmp) data.koruna=korunyCZ(data,jemne.nadZemi);
   dokonciVypravu(data,data.meta,jemne);
 }
 
@@ -144,6 +149,6 @@ export function dokonciVypravu(data, info, jemne) {
   data.koruna=(x,z)=>{
     const t=cover[c+Math.round(x/step)+size*Math.round(z/step)];
     const h=chm(x,z,t===10 || t===95 || t===41);
-    return h ?? zaloha?.(x,z);
+    return zaloha?.(x,z,h) ?? h;
   };
 }

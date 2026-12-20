@@ -1,0 +1,137 @@
+// Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
+// Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
+import { zed } from './ucel.js?v=043d9c8a';
+import { typ } from './ctvrt.js?v=043d9c8a';
+import { omez } from './prostor.js?v=043d9c8a';
+
+export function bezOtvoru(d) {
+  if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
+  if (d.hospodarska || d.arch===typ.drevo) return zed.drevo;
+  if (d.arch===typ.hala) return zed.plech;
+  if (d.arch===typ.cihla || d.arch===typ.radovy || d.arch===typ.dvorec) return zed.cihla;
+  if (d.arch===typ.bytovy || d.arch===typ.sklo || d.arch===typ.kancelare) return zed.beton;
+  return zed.omitka;
+}
+
+export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
+  const {x,z,xx,zz,delka:L,nx,nz,i,hlavni,dvur,nej}=f;
+  const plna=bezOtvoru(d);
+  f.kod=d.zed;
+  f.min=d.min;
+  // Podpěry, atiky a technologické prvky jsou plné po celém obvodu,
+  // včetně případných prostupů. Krátká hrana polygonu je často zkosení.
+  if (f.kod) {
+    if ((L<2.1 || d.vyska<3.21) && [zed.lod,zed.zvonice,zed.oblouk,zed.vez,zed.sal,zed.svetlik].includes(f.kod)) f.kod=plna;
+    return;
+  }
+  if (d.kamen || d.clanek || d.hospodarska || d.sklenik || L<1.8 || d.y-d.min<2.32 || d.vyska<2.25 ||
+      !dvur && d.pruceli?.plne?.includes(i)) {
+    f.kod=plna; return;
+  }
+  const foto=!dvur && i===d.pruceli?.hrana && !!(d.pruceli.roztec || d.pruceli.osy?.length);
+  const a=d.arch, prosklena=a===typ.sklo || a===typ.kancelare;
+  const stredX=.5*(x+xx), stredZ=.5*(z+zz);
+  // Při dotyku sousedních půdorysů bývá i pás vyčnívající nad nižší
+  // střechou plným štítem. Přemostění nad ulicí se jako soused nepočítá.
+  const spodek=d.podchod ? d.min : d.y-osazeni.patra*osazeni.krok;
+  const zem=teren(stredX,stredZ);
+  if (!hlavni && strecha) {
+    const blokuje=(u,v)=>strecha(u+nx*.39,v+nz*.39,spodek,.95)>Math.max(zem,spodek)+1.4;
+    if (blokuje(stredX,stredZ) && (L<8 || blokuje(.74*x+.26*xx,.74*z+.26*zz) ||
+        blokuje(.26*x+.74*xx,.26*z+.74*zz))) { f.kod=plna; return; }
+  }
+  if (!hlavni && !foto) {
+    const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
+    const kratka=L<nej*(dvur ? .21 : .52);
+    const bocni=kratka && !dvur && L<15.5;
+    const konecBloku=bocni && (a===typ.bytovy && d.styl<.74 || a===typ.radovy || a===typ.dvorec);
+    const ustupek=!prosklena && (L<2.54 || L<3.8 && nej>1.91*L);
+    const slepyStit=stit && (a===typ.statek || a===typ.dvorec ||
+      (d.styl<.56 && !prosklena && L<.88*nej));
+    if (ustupek || slepyStit || konecBloku || (bocni && !prosklena && d.styl<.26)) {
+      f.kod=plna; return;
+    }
+  }
+  // Zachováme rytmus všech pater. Okna v zemi nepromítneme ani na
+  // sousední kus soklu ve svahu a nepřidáváme pohyblivou řadu v suterénu.
+  if (!d.podchod) {
+    const a=teren(x,z), b=teren(xx,zz), nejvyssi=Math.max(zem,a,b);
+    // Nízký násep u jednoho rohu nemá uzavřít přízemí po celé délce.
+    // První řadu posoudíme po osách oken, vyšší zářez po celých patrech.
+    const spodni=Math.min(zem,a,b);
+    const skryto=Math.ceil((spodni-spodek)/osazeni.krok-.43);
+    if (skryto>=osazeni.patra || d.y-zem<2.25) f.kod=plna;
+    else if (skryto>0) f.min=spodek+skryto*osazeni.krok;
+    else if (nejvyssi>spodek+.21*osazeni.krok) f.teren=teren;
+  }
+  // Výloha patří do ulice, nikoli do průjezdu nebo zadního dvora.
+  f.obchod=!!(d.prodejna && hlavni && !f.kod && f.min===d.min);
+}
+
+function pocet(k,L) {
+  if (k===zed.zvonice || k===zed.vez || k===zed.sloup) return 1;
+  const modul=k===zed.lod ? 6.7 : k===zed.pavilon ? 4.29 : k===zed.oblouk ? 4.8 :
+    k===zed.svetlik ? 6.2 : k===zed.sal ? 5.3 : 3.35;
+  return omez(Math.round(L/modul),1,96);
+}
+
+// UV.x kóduje jeden celý úsek, UV.y počet polí a výšku od soklu po římsu.
+// Na rozdíl od modulu obytného okna je na celé věži jen jedna zvonice.
+export function celaStena(d,f,c,bod,barva,rozpocet) {
+  const {x,z,xx,zz,nx,nz,ux,uz,delka:L,dvur}=f;
+  const kod=f.kod || bezOtvoru(d);
+  const min=d.min, y=f.kod ? d.y : f.min;
+  if (y-min<.0001) return;
+  const n=pocet(kod,L);
+  const h=Math.min(y-min,Math.max(.32,d.vyska || y-min-1.5));
+  const v=8*n+5, w=v-Math.min(4.98,(y-min)/h);
+  const a=-kod-.4, b=-kod+.4, j=dvur ? .77 : 1, k=(d.podchod ? .54 : .69)*j;
+  bod(x,min,z,c,a,w,k); bod(x,y,z,c,a,v,j); bod(xx,y,zz,c,b,v,j);
+  bod(xx,y,zz,c,b,v,j); bod(xx,min,zz,c,b,w,k); bod(x,min,z,c,a,w,k);
+  if (!rozpocet || !f.kod || rozpocet.osobite<28 || dvur || h<3.4 || L<1.6) return;
+  const pagoda=kod===zed.pavilon;
+  const chram=kod===zed.zvonice || kod===zed.lod || kod===zed.oblouk;
+  if (!pagoda && !chram && kod!==zed.sal && kod!==zed.vez) return;
+  const rimsa=barva(pagoda ? 0x2a594e : 0xe7d8ba);
+  const telo=pagoda ? barva(0x9d3226) : c;
+  const spodek=y-h;
+  function vrchol(t,v,r,c,j) {
+    bod(x+ux*t+nx*r,v,z+uz*t+nz*r,c,-1,0,j);
+  }
+  // Obruba se vrací ke skutečnému líci zdi. Krytky nenechávají po stranách
+  // tenké otvory viditelné při průletu rovnoběžně s průčelím.
+  function profil(l,r,dole,nahore,ven,c,jas) {
+    if (rozpocet.osobite<10 || nahore<=dole || r<=l) return;
+    const strana=(a,b,u,v,t,q,s,p,j)=>{
+      vrchol(a,u,t,c,j); vrchol(b,v,q,c,j); vrchol(a,s,p,c,j);
+    };
+    const pred=(l,r,u,v,t,q,j)=>{
+      strana(l,r,u,u,t,t,v,q,j);
+      vrchol(r,u,t,c,j); vrchol(r,v,q,c,j); vrchol(l,v,q,c,j);
+    };
+    pred(l,r,dole,nahore,ven,ven,jas);
+    pred(l,r,dole,dole,0,ven,.46);
+    pred(l,r,nahore,nahore,ven,0,1.08);
+    for(const t of [l,r]) {
+      strana(t,t,dole,dole,0,ven,nahore,0,.68);
+      strana(t,t,nahore,nahore,ven,0,dole,ven,.68);
+    }
+    rozpocet.osobite-=10;
+  }
+  const presah=pagoda ? .64 : .34;
+  profil(0,L,y-.35,y,presah,rimsa,.83);
+  if (kod===zed.zvonice || kod===zed.vez) {
+    for (const t of [.66,.931]) profil(0,L,spodek+t*h-.15,spodek+t*h+.071,.24,rimsa,.93);
+  }
+  if (pagoda) profil(0,L,y-.743,y-.53,.481,barva(0xc4933b),1.08);
+  const m=L/n;
+  if (m<2.4 || n>20 || h<4.2) return;
+  const w2=pagoda ? .196 : kod===zed.lod ? .35 : .218;
+  for (let i=0;i<=n && rozpocet.osobite>=10;i++) {
+    const t=omez(i*m,w2+.015,L-w2-.015);
+    profil(t-w2,t+w2,Math.max(min,spodek-.61),y-.348,pagoda ? .37 : .26,telo,1.02);
+    if (chram && h>8) {
+      profil(t-w2-.046,t+w2+.046,spodek+h*.64,spodek+h*.64+.27,.31,rimsa,.96);
+    }
+  }
+}

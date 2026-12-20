@@ -1,6 +1,6 @@
 // Fotometrie na svislé rovině určené hranou půdorysu. Nevyžaduje přenos
 // plného snímku. Histogramy a pracovní mřížky se nepředávají do hry.
-import { omez } from './prostor.js?v=8a021b73';
+import { omez } from './prostor.js?v=043d9c8a';
 
 const krok = .20;
 const radky = 42;
@@ -136,6 +136,35 @@ function triOtvory(jas,n,h,m) {
   if(sirky.length) return {sirka:median(sirky),sila:.38};
 }
 
+// Nezjištěná perioda ještě neznamená plnou zeď. Požadujeme dostatečné
+// rozlišení, téměř celou šířku, svislý rozsah i mírnou kresbu omítky.
+// Plochy zakryté listím, oblohou, temné nebo přepálené vynecháme.
+function souvislaStena(jas,sirka,b,k,delka,odM,hrana) {
+  const h=b.levels ? b.levels*3.2 : b.h;
+  if(!(h>=4.5 && h<=11.8 && k.odchylka<=4.2) || b.spodek || b.greenhouse ||
+    sirka*krok<.87*delka || odM>.12*delka || !Number.isInteger(hrana)) return;
+  const radek=Math.min(radky,Math.floor((h*.8-1.6)/krok));
+  if(radek<10) return;
+  const [x0,z0]=b.p[hrana], [x1,z1]=b.p[(hrana+1)%b.p.length];
+  const vzd=Math.hypot((x0+x1)*.5-k.x,(z0+z1)*.5-k.z);
+  const px=k.sirka/(k.zaber>6 ? 2*Math.PI : 2*Math.tan(k.zaber/2))/vzd;
+  if(!(vzd>3 && px*delka>46 && px*radek*krok>22)) return;
+  let malba=0, chybi=0;
+  for(let y=0;y<radek;y++) {
+    let min=255,max=0,s=0,n=0;
+    for(let i=0;i<sirka;i++) {
+      const v=jas[i+y*sirka];
+      if(!v) { chybi++; continue; }
+      if(v<54 || v>240) return;
+      s+=v; n++; min=Math.min(min,v); max=Math.max(max,v);
+    }
+    if(n<sirka*.84 || max-min>42 || s/n<75 || s/n>220) return;
+    if(max-min>=6) malba++;
+  }
+  if(malba<radek*.65 || chybi>radek*sirka*.075) return;
+  return {plna:true,sila:0,hrana,x:k.x,z:k.z,chyba:k.odchylka,od:odM,doM:odM+sirka*krok};
+}
+
 export function rozbor(k,b,stena) {
   const {hrana,od,doM}=stena;
   if(!k.detail || doM-od<5) return;
@@ -172,7 +201,7 @@ export function rozbor(k,b,stena) {
   }
   if(celkem<140 || zelene>celkem*.39) return;
   const m=rozvrh(jas,sirka,radky);
-  if(!m) return;
+  if(!m) return souvislaStena(jas,sirka,b,k,delka,odM,hrana);
   const barva=sklo.length<16 ? undefined : [0,1,2].reduce((hex,j)=>hex*256+median(sklo.map(px=>px[j])),0);
   if(!m.roztec) return {...m,hrana,sklo:barva};
   return {...m, hrana, sklo:barva, osa:odM+m.prvni, od:odM, doM:odM+(m.konec ? m.konec+.1 : sirka*krok), x:k.x,z:k.z, chyba:k.odchylka};
@@ -198,18 +227,35 @@ export function prekryti(a,b){
 }
 
 export function spojRozvrhy(zhlednuto){
-  const list=zhlednuto.filter(Boolean).sort((a,b)=>b.sila-a.sila);
+  const list=zhlednuto.filter(a=>a && !a.plna).sort((a,b)=>b.sila-a.sila);
+  const plne=[];
+  const zdi=zhlednuto.filter(a=>a?.plna && a.chyba<=4.2 && Number.isInteger(a.hrana));
+  for(let i=0;i<zdi.length;i++) {
+    const a=zdi[i];
+    if(plne.includes(a.hrana) || list.some(p=>p.hrana===a.hrana)) continue;
+    for(let j=0;j<i;j++) {
+      const b=zdi[j];
+      if(a.hrana!==b.hrana || !(Math.hypot(a.x-b.x,a.z-b.z)>=5)) continue;
+      const vse=Math.max(a.doM,b.doM)-Math.min(a.od,b.od);
+      if(Math.min(a.doM,b.doM)-Math.max(a.od,b.od)>=Math.max(4.5,vse*.75)) {
+        plne.push(a.hrana);
+        break;
+      }
+    }
+  }
+  const cela=plne.length ? {plne} : undefined;
   for(const a of list) {
     for(const b of list){
       const spolu=prekryti(a,b);
       if(!spolu || spolu.roztec>5.3) continue;
-      return {...spolu,hrana:a.hrana,sirka:(a.sirka+b.sirka)/2, vyska:a.vyska ?? b.vyska,
+      return {...cela,...spolu,hrana:a.hrana,sirka:(a.sirka+b.sirka)/2, vyska:a.vyska ?? b.vyska,
         sklo:a.sklo ?? b.sklo,presne:true};
     }
   }
   const a=list[0];
-  if(a?.sila>.52) return {hrana:a.hrana,roztec:a.roztec,sirka:a.sirka,vyska:a.vyska,sklo:a.sklo,presne:false};
-  if(a?.sirka && !a.roztec) return {hrana:a.hrana,sirka:a.sirka,sklo:a.sklo,presne:false};
+  if(a?.sila>.52) return {...cela,hrana:a.hrana,roztec:a.roztec,sirka:a.sirka,vyska:a.vyska,sklo:a.sklo,presne:false};
+  if(a?.sirka && !a.roztec) return {...cela,hrana:a.hrana,sirka:a.sirka,sklo:a.sklo,presne:false};
+  return cela;
 }
 
 // Zeleň měříme v prostředním pásu snímku. Rozsah využijeme jen jako

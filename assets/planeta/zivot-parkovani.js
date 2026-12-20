@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=8a021b73';
-import { pokryv } from './meritko.js?v=8a021b73';
+import { generator, omez } from './prostor.js?v=043d9c8a';
+import { pokryv } from './meritko.js?v=043d9c8a';
 
 export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -59,6 +59,9 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
     const zaliv = !!trasa.stanice || (!jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo')));
     const obe = !zaliv && w>=8.85;
     const bok = zaliv ? w/2+2.76 : w/2-1.08;
+    // U přechodu potřebuje řidič vidět i člověka čekajícího na chodníku.
+    // Měříme podél celé osy, pruhy mohou být až na sousedním segmentu.
+    const zebry=Object.entries(usek.zebry || {}).flatMap(([i,body])=>body.map(d=>trasa.s[i-1]+d));
     for (let i=1; i<p.length; i++) {
       const [u,v]=p[i-1], delka=trasa.s[i]-trasa.s[i-1];
       if (delka<7) continue;
@@ -67,6 +70,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
         const smer = jednosmerka || (vlevo ? -s : s), dx=tx*smer, dz=tz*smer;
         for (let d=3.35+2.5*rng(); d<delka-3; d+=6.15+.62*rng()) {
           if (trasa.s[i-1]+d<8 || trasa.delka-trasa.s[i-1]-d<8) continue;
+          if (zebry.some(k=>Math.abs(k-trasa.s[i-1]-d)<6.4)) continue;
           const x=u+tx*d-tz*bok*s, z=v+tz*d+tx*bok*s;
           if (rng() > (.13+.54*intenzita(x,z))*(zaliv ? .68 : 1)) continue;
           if (!vObci(x,z,usek,i) || pokryv(data,x,z)===102) continue;

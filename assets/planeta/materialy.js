@@ -73,7 +73,7 @@ float lesk=0.;
   lesk=.012+.067*dlazba+.11*zvlhceni;
   vec3 listi=mix(vec3(.33,.22,.11),vec3(.67,.295,.052),makroDetail.b);
   float zelen=step(diffuseColor.r*1.1,diffuseColor.g)*step(diffuseColor.b*1.3,diffuseColor.g);
-  diffuseColor.rgb=mix(diffuseColor.rgb,listi*.56,zelen*(sezona.y*.3+sezona.z*.43)*(1.-poprasek));
+  diffuseColor.rgb=mix(diffuseColor.rgb,listi*.56,zelen*(sezona.y*.26+sezona.z*.23)*(1.-poprasek));
   diffuseColor.rgb*=mix(vec3(1.),vec3(.85,1.14,.91),zelen*sezona.x);
 #endif
 nerovnost+=.0027*detailKamene;

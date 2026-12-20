@@ -1,6 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=8a021b73';
-import { okno } from './okna.js?v=8a021b73';
-import { rozmery } from './ctvrt.js?v=8a021b73';
+import { povrchStrechy } from './krytina.js?v=043d9c8a';
+import { okno } from './okna.js?v=043d9c8a';
+import { rozmery } from './ctvrt.js?v=043d9c8a';
+import { zdivo } from './ornament.js?v=043d9c8a';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -22,7 +23,7 @@ if (patro.x>=0. && dal<630.) {
     indexSkla=clamp(floor(kod/64.),0.,11.);
   } else {
     const vec2 rozmery[${rozmery.length}]=vec2[${rozmery.length}](${rozmery.map(r=>'vec2('+r[1]+','+r[2]+')').join(',')});
-    vec2 zaklad=rozmery[int(clamp(druh,0.,17.))];
+    vec2 zaklad=rozmery[int(clamp(druh,0.,${rozmery.length-1}.))];
     sirka=zaklad.x;
     vyska=zaklad.y;
   }
@@ -36,12 +37,13 @@ if (patro.x>=0. && dal<630.) {
   bool parter=klic.y==0.;
   bool vstup=parter && patro.x>=32768.;
   bool vyloha=parter && !vstup && mod(floor(patro.x/512.),2.)>.5;
-  bool zdobena=druh==6. || druh==11. || druh==5.;
-  bool rolety=!vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || (okenice && druh==0. && sloupec>.21));
+  bool zdobena=druh==6. || druh==11. || druh==20. || druh==23.;
+  bool rolety=!vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || druh==24. || (okenice && druh==0. && sloupec>.21));
   float pul=vyloha ? .409 : sirka*.5;
   float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
   float vrsek=spodek+(vyloha ? .685 : vyska);
-  bool oblouk=druh==5. || (druh==6. && parter && !vyloha) || druh==9.;
+  bool oblouk=(druh==6. && parter && !vyloha) || druh==9. || (druh==20. && parter) ||
+    (druh==23. && (parter || klic.y==1.));
   if (oblouk) {
     float delka=max(.01,pul);
     float oblost=sqrt(max(0.,1.-dx*dx/(delka*delka)));
@@ -60,7 +62,41 @@ if (patro.x>=0. && dal<630.) {
     float znecisteni=.55+.19*noise2(misto.xz*1.41);
     zed*=znecisteni*.85+.21*smoothstep(.05,.13,cisloPatra);
   }
-  if (druh==1.) {
+  if (druh==23.) {
+    if(dx>.428) zed*=dx>.455 ? 1.16 : .67;
+    if(y<.103) zed*=y<.042 ? 1.21 : .54;
+    if(klic.y==1. && y>.86) zed*=y>.914 ? .582 : 1.18;
+    if(dx<pul+.061 && y>vrsek+.057 && y<vrsek+.128-.159*dx) zed=mix(zed,vec3(.864,.78,.681),.75);
+  } else if (druh==24.) {
+    if(y>.86 || y<.066) zed*=.643;
+    if(dx>.462) zed=mix(zed,vec3(.594,.526,.419),.48);
+    if(dx<pul && y>vrsek+.053 && y<vrsek+.117) {
+      zed*=.29+.48*step(.713,fract((uvOkna.x-.5)*17.));
+    }
+  } else if (druh==18. || druh==19.) {
+    // Pásy školních oken s vyšším parapetem a vodorovné kancelářské
+    // průčelí. Mezi okny pokračují stejné hliníkové příčle.
+    bool kancelar=druh==19.;
+    if (y>spodek-.037 && y<vrsek+.067) {
+      zed=mix(zed,kancelar ? vec3(.034,.051,.056) : vec3(.27,.29,.26),.8);
+      if (dx>.467) zed*=kancelar ? 1.53 : 1.17;
+    }
+    if (y>.93 || y<.03) zed*=y<.03 ? 1.22 : .54;
+    if (!kancelar && dx>.481) zed*=.61;
+  } else if (druh==20.) {
+    if (dx>.405) zed*=dx>.446 ? 1.2 : .67;
+    if (y<.108) zed*=y<.052 ? 1.24 : .54;
+  } else if (druh==21.) {
+    vec2 cihly=vec2(patro.x*11.,misto.y*9.);
+    cihly.x+=.5*mod(floor(cihly.y),2.);
+    vec2 spary=abs(fract(cihly)-.5);
+    zed*=.86+zrno*(.28*hash2(floor(cihly))-.27*smoothstep(.417,.478,max(spary.x,spary.y)));
+    if (dx>.452 || y>.876) zed=mix(zed,vec3(.132,.043,.018),.72);
+    if (y>.93) zed*=.42;
+  } else if (druh==22.) {
+    if(dx>.41 || y<.083 || y>.949) zed*=1.11;
+    else zed*=.526+.41*smoothstep(.02,.58,1.-y);
+  } else if (druh==1.) {
     zed=mix(zed,vec3(.112,.147,.175),.8);
     if (y<.03 || y>.965) zed*=.46;
   } else if (druh==2. || druh==11.) {
@@ -110,7 +146,6 @@ if (patro.x>=0. && dal<630.) {
     } else if (druh==6. && cisloPatra>1. && cisloPatra<1.17) {
       zed*=.83+.28*step(.089,y)-.33*step(.136,y);
     }
-    if (druh==5. && dx>.41) zed*=dx>.44 ? 1.21 : .54;
     if (druh==6. && !parter && dx<pul+.096 && y>vrsek+.042 && y<vrsek+.116-dx*.155) {
       zed=mix(zed,vec3(.85,.765,.626),.57)*(1.08-.41*step(.06,y-vrsek));
     }
@@ -129,9 +164,9 @@ if (patro.x>=0. && dal<630.) {
     float lem=zdobena ? .046 : druh==1. || druh==7. ? .019 : .033;
     if (dx<pul+lem+.023 && y<spodek && y>spodek-.067) zed*=y<spodek-.044 ? .51 : 1.21;
     if (dx<pul+lem && y>spodek-lem && y<vrsek+lem) {
-      vec3 ram=vyloha || druh==1. || druh==10. ? vec3(.067,.08,.088) :
+      vec3 ram=vyloha || druh==1. || druh==10. || druh==19. ? vec3(.067,.08,.088) :
         druh==7. || druh==3. || druh==11. ? vec3(.75,.727,.653) :
-        druh==5. || druh==9. || rolety ? vec3(.129,.066,.032) :
+        druh==9. || druh==21. || rolety ? vec3(.129,.066,.032) :
         mix(vec3(.159,.113,.067),vec3(.67,.618,.486),smoothstep(.2,.52,sloupec));
       zed=druh==1. ? vec3(.057,.074,.091) :
           druh==9. ? vec3(.49,.295,.171) : mix(zed,vec3(.823,.741,.593),zdobena ? .88 : .43);
@@ -150,6 +185,33 @@ if (patro.x>=0. && dal<630.) {
   diffuseColor.rgb=mix(zed,diffuseColor.rgb,smoothstep(360.,630.,dal));
 } else if (patro.x < -100.) {
   ${povrchStrechy}
+} else if (patro.x < -48.5) {
+  float stupen=patro.y*5.82;
+  float hrana=1.-smoothstep(.17,.95,fwidth(stupen));
+  diffuseColor.rgb*=.934+hrana*(.2*smoothstep(.44,.95,fract(stupen))-.41*step(.79,fract(stupen)));
+} else if (patro.x < -47.5) {
+  // Rozeta a kamenné pilířky ve štítě, ukotvené k reálné ose střechy.
+  float x=(patro.x+48.)*2.5;
+  float y=patro.y;
+  float kraj=1.-abs(x)-y;
+  vec3 kamen=diffuseColor.rgb;
+  float pilir=abs(fract(x*4.5)-.5);
+  kamen*=.81+.21*noise2(misto.xz+misto.y*.45);
+  if(pilir>.38) kamen*=pilir>.438 ? 1.27 : .611;
+  if(kraj<.096 || y<.052) kamen*=kraj<.027 || y<.028 ? 1.29 : .65;
+  vec2 ozdoba=vec2(x,(y-.371)*2.22);
+  float r=length(ozdoba);
+  if (r<.37) {
+    float paprsek=abs(cos(atan(ozdoba.y,ozdoba.x)*6.));
+    bool zlato=r<.107 || (r>.228 && r<.266) || r>.318 || paprsek<.174;
+    kamen=zlato ? vec3(.742,.47,.108) : vec3(.053,.081,.101);
+    mapaLesku=zlato ? .49 : .21;
+  }
+  diffuseColor.rgb=kamen;
+} else if (patro.x < -28.5) {
+  if (dal<736.) {
+    ${zdivo}
+  }
 } else if (patro.x < -27.5) {
   vec2 tabulka=vec2((patro.x+28.)*2.5,patro.y-.5);
   float ram=max(abs(tabulka.x),abs(tabulka.y));

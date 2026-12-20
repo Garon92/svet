@@ -1,10 +1,12 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=8a021b73';
+import { omez } from './prostor.js?v=043d9c8a';
+import { zed, trida } from './ucel.js?v=043d9c8a';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
   veranda:8, hlineny:9, posuvne:10, radovy:11, vila:12, okenice:13, obchod:14, letovisko:15, statek:16, zdeny:17,
+  skola:18, kancelare:19, ustav:20, dvorec:21, pavlac:22, palac:23, bungalov:24,
 });
 
 const prumysl = new Set(['warehouse','hangar','manufacture','industrial','garage','garages','shed','barn','stable']);
@@ -13,6 +15,9 @@ const rodinne = new Set(['bungalow','house','detached','semidetached_house','far
 const obytne = new Set(['apartments','residential','dormitory','terrace','flats']);
 const vez = new Set(['church','chapel','cathedral','temple','mosque','synagogue','religious','tower']);
 const holy = new Set(['garage','garages','shed','barn','hut']);
+const verejne=new Set(['government','administrative','civic','public','court','courthouse','city_hall',
+  'train_station','transportation','townhall','library']);
+const vyuka=new Set(['school','education','college','university','kindergarten','hospital','medical','clinic']);
 
 // Statistika se skládá po stejných buňkách jako odhad výšky v zastavba.js.
 // Plochu velkých hal omezíme, protože by vyplnily celý sousední blok.
@@ -36,6 +41,7 @@ export function ctvrt(s) {
   return {
     husta, stred, pokryti,
     bloky:n>=12 && s.vysoke/n>.26 && s.dvory<3,
+    dvory:s.dvory>=3 && s.dvory>n*.055,
     male:n>=8 && s.male/n>.58,
     obchodni:n>=8 && s.obchody/n>.22,
     haly:n>=5 && s.haly/n>.38,
@@ -46,25 +52,44 @@ export function ctvrt(s) {
 // Známá funkce a stavební materiál mají přednost před typem čtvrti.
 // V ostatních případech rozhoduje měřítko domu vůči sousedům, hustota
 // zástavby a region. Stejná ulice tak nemá přízemí obchodu v každé garáži.
-export function architektura(b,profil,c,m2,v,rozpeti) {
+export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   const r=profil.region, stat=profil.stat;
   if (b.greenhouse || b.kamen) return typ.omitka;
-  if (vez.has(b.typ) || (r==='stred' && v>32 && rozpeti<13 && !obytne.has(b.typ)) ||
-      (r==='stred' && v>18 && (b.tvar==='onion' || b.tvar==='dome'))) return typ.chram;
+  const druh=trida(b);
+  if ([zed.lod,zed.zvonice,zed.vez,zed.pavilon,zed.oblouk].includes(ucel) ||
+      vez.has(druh) || b.rodicSubtype==='religious' || b.subtype==='religious') return typ.chram;
+  if (ucel===zed.svetlik) return typ.hala;
+  if (ucel!=null) return typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
   if (b.material==='wood' || b.material==='timber') return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
   if (b.material==='glass' || (!b.material && b.typ==='office' && (v>17 || r!=='stred'))) return typ.sklo;
-  const rodinny=rodinne.has(b.typ), sluzba=sluzby.has(b.typ);
+  if (vyuka.has(druh) || vyuka.has(b.subtype)) return typ.skola;
+  if (verejne.has(druh) && m2>90) return typ.ustav;
+  if (druh==='office' || (druh==='commercial' && v>=10)) return typ.kancelare;
+  const rodinny=rodinne.has(druh), sluzba=sluzby.has(druh);
   if (!rodinny && !sluzba && c?.haly && m2>510 && v<13) return typ.hala;
   if (sluzba && v<=9 && m2>60 && !['hotel','restaurant'].includes(b.typ)) return typ.obchod;
+  // Čtyři až šest vysokých pater v souvislém bloku se dvory odpovídají
+  // zpravidla městskému domu. Celková výška sama nerozlišuje panelový dům.
+  if ((r==='stred' || stat==='FRA' || stat==='BEL') && !rodinny && b.tvar!=='flat' &&
+      v>=16 && v<36 && m2>147 && (b.diry?.length || c?.dvory && (v<30 || b.levels<=7))) {
+    return (m2>340 && v>=20 || b.levels>2 && v/b.levels>3.8) ? typ.palac : typ.mestsky;
+  }
   if (v>34 && rozpeti>15 && !obytne.has(b.typ) && !b.material && r!=='atlantik' &&
       (c?.obchodni || v>70 || ['USA','ARE','CHN','CAN','SGP'].includes(stat))) return typ.sklo;
   if (v>30 || (b.typ==='apartments' && (v>=19 || b.tvar==='flat' && r!=='stred'))) {
     return r==='atlantik' || r==='monzun' || r==='stredomori' ? typ.letovisko : typ.bytovy;
   }
+  if (stat==='CHN' && r!=='suche' && v<=9 && m2<590 && !sluzba) return typ.dvorec;
+  if (stat==='CHN' && v>9 && !rodinny) return typ.bytovy;
+  if (v>8 && b.diry?.length && m2>480 && (r==='stredomori' || r==='monzun' || r==='atlantik')) return typ.pavlac;
   if (r==='suche') return v>18 ? typ.bytovy : typ.hlineny;
-  if (r==='monzun' || r==='tropy' || r==='atlantik') return v>11 ? typ.letovisko : typ.veranda;
+  if (r==='monzun' || r==='tropy' || r==='atlantik') {
+    if (v>11) return typ.letovisko;
+    if (!sluzba && (v<5.4 && m2>52 || rodinny && v<7.7 || m2<65 && v<7.4)) return typ.bungalov;
+    return typ.veranda;
+  }
   if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : typ.posuvne;
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
   if (r==='sever' && v<=10 && !c?.stred) return typ.drevo;
@@ -85,8 +110,12 @@ export function architektura(b,profil,c,m2,v,rozpeti) {
 export function sklonStrechy(arch, lokalni, profil, v) {
   let s=profil.region==='stred' && v<22 ? .92 : profil.valba;
   if (arch===typ.statek) return .96;
+  if (arch===typ.palac) return .87;
+  if (arch===typ.bungalov) return .8;
   if (arch===typ.zdeny) return .83;
   if (arch===typ.sklo || arch===typ.hala) return 0;
+  if (arch===typ.dvorec) return .85;
+  if (arch===typ.kancelare || arch===typ.skola || arch===typ.pavlac) s*=.31;
   if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;
   if (arch===typ.radovy || arch===typ.mestsky || arch===typ.drevo) s=Math.max(.82,s);
   if (arch===typ.posuvne && v>8) s*=.51;
@@ -101,6 +130,10 @@ export function upravPruceli(p,obrys) {
     if (Number.isFinite(p[k]) && p[k]>=min && p[k]<=max) vysledek[k]=p[k];
   }
   if (Number.isInteger(p.sklo) && p.sklo>=0 && p.sklo<=0xffffff) vysledek.sklo=p.sklo;
+  if (!p.okoli && Array.isArray(p.plne)) {
+    const plne=[...new Set(p.plne.filter(i=>Number.isInteger(i) && i>=0 && i<obrys.length && i!==p.hrana))];
+    if(plne.length) vysledek.plne=plne;
+  }
   if (p.okoli===true) vysledek.okoli=true;
   else if (Number.isInteger(p.hrana) && p.hrana>=0 && p.hrana<obrys.length) {
     const [x,z]=obrys[p.hrana], [a,b]=obrys[(p.hrana+1)%obrys.length];
@@ -121,12 +154,15 @@ export function upravPruceli(p,obrys) {
 export function vlastnostiPruceli(d,b,arch,c) {
   d.arch=arch;
   if (arch>0 && arch<=5) d.povrch=arch;
-  const pruceli=upravPruceli(b.pruceli,b.p);
+  // Rytmus na sousedním průčelí není důvodem pro okna v nosném pilíři.
+  const pruceli=d.zed ? undefined : upravPruceli(b.pruceli,b.p);
   if (pruceli) d.pruceli=pruceli;
   if (holy.has(b.typ)) d.hospodarska=true;
-  const sluzba=sluzby.has(b.typ) || arch===typ.obchod;
-  const klid=rodinne.has(b.typ) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||
-    arch===typ.vila || arch===typ.statek || d.podchod || d.kamen || d.sklenik || d.vyska<2.8;
+  if (d.zed || d.podchod || d.kamen || d.sklenik || d.hospodarska || d.vyska<2.8) return;
+  const druh=trida(b);
+  const sluzba=sluzby.has(druh) || arch===typ.obchod;
+  const klid=rodinne.has(druh) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||
+    arch===typ.vila || arch===typ.statek || arch>=typ.skola || vyuka.has(druh) || verejne.has(druh);
   if (sluzba || (!klid && d.styl < (c?.obchodni ? .8 : c?.stred ? .55 : c?.husta ? .22 : .055))) d.prodejna=true;
 }
 
@@ -138,6 +174,9 @@ export const rozmery=[
   [3.35,.49,.59,3.29], [3.65,.31,.43,3.3], [2.68,.68,.56,2.93], [2.55,.47,.61,3.19],
   [3.26,.51,.51,3.06], [2.95,.36,.61,3.22], [3.7,.74,.66,3.75], [3.47,.66,.68,3.15],
   [3.08,.38,.48,3.43], [3.42,.34,.39,3.05],
+  [3.62,.76,.55,3.64], [2.28,.88,.62,3.67], [3.83,.41,.61,4.42],
+  [3.27,.53,.44,3.41], [3.43,.58,.67,3.18],
+  [3.62,.39,.66,4.18], [3.92,.47,.42,3.29],
 ];
 
 // Převod odstínu na malou paletu odrazů udržuje dvě původní UV složky.

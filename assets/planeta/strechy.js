@@ -90,6 +90,14 @@ const tvary = {
   onion: [[.98,.22],[.88,.42],[.61,.56],[.28,.67],[.13,.77],[.065,.91]],
   jehlan: [[.67,.08],[.34,.57],[.21,.63],[.18,.72]],
   mansarda: [[.61,.77]],
+  // Kruhový pavilon. Vyložené okraje kryjí tmavé dřevěné bubny.
+  // Oproti ostatním tvarům má v půdorysu i dvojici skutečných převisů.
+  pagoda: [[.993,.011,4],[.921,.026],[.796,.088],[.675,.169],[.619,.243],
+    [.616,.281,3],[.613,.303,4],[.61,.327,3],[.834,.353,3],
+    [.839,.368,4],[.77,.381],[.653,.409],[.498,.469],[.436,.534],
+    [.433,.577,3],[.429,.598,4],[.425,.62,3],[.613,.649,3],
+    [.62,.663,4],[.52,.679],[.357,.735],[.22,.813],[.105,.897],
+    [.063,.91,4],[.054,.924,4],[.048,.965,4],[.022,.98,4]],
 };
 
 // Dvojice vodorovných řezů valby. Kratší hrany tvoří boky, délka
@@ -100,6 +108,93 @@ export function rohy(d) {
 }
 const vzdalenost=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const mezi=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+
+// U víceboké lodi nebo lichoběžníkového odkapu určuje výšku jediná
+// souřadnice kolmá na hřeben. Zachováme i krátké hrany závěru a štít
+// skutečně vyplní prostor mezi římsou a svahy až k hřebeni.
+export function sikmyPrurez(b,celek,m2) {
+  const p=b.p, pult=b.tvar==='skillion';
+  if(p.length>32 || b.diry?.length || !pult && b.tvar!=='gabled') return;
+  let nx=0, nz=0, l=0;
+  for(let i=0,j=p.length-1;i<p.length;j=i++) {
+    const r=vzdalenost(p[i],p[j]);
+    if(r<=l) continue;
+    l=r; nx=(p[i][1]-p[j][1])/l; nz=(p[j][0]-p[i][0])/l;
+  }
+  if(l<.2) return;
+  if(Number.isFinite(b.smerStrechy)) {
+    nx=-Math.sin(b.smerStrechy*Math.PI/180);
+    nz=Math.cos(b.smerStrechy*Math.PI/180);
+  } else {
+    if(b.orientaceStrechy==='across') [nx,nz]=[-nz,nx];
+    if(pult && celek) {
+      let sum=0;
+      for(const [x,z] of p) sum+=(x-celek.x)*nx+(z-celek.z)*nz;
+      if(sum>0) { nx=-nx; nz=-nz; }
+    }
+  }
+  let a=Infinity,bx=-Infinity,c=Infinity,d=-Infinity;
+  for(const [x,z] of p) {
+    const u=x*nx+z*nz,v=x*nz-z*nx;
+    a=Math.min(a,u); bx=Math.max(bx,u);
+    c=Math.min(c,v); d=Math.max(d,v);
+  }
+  if(bx-a<.25 || !pult && m2<(bx-a)*(d-c)*.76) return;
+  return [nx,nz,a,bx-a];
+}
+
+function profilStitu(d) {
+  const [nx,nz,min,delka]=d.svah;
+  const v=d.hreben, sedlo=d.modelStrechy==='sedloSlozene';
+  const body=d.p.map(([x,z])=>{
+    const u=Math.max(0,Math.min(1,(x*nx+z*nz-min)/delka));
+    return [x,z,v*(sedlo ? 1-Math.abs(2*u-1) : u),u];
+  });
+  return {body, sedlo};
+}
+
+function vrcholNaHrebeni(a,b,hreben) {
+  const t=(.5-a[3])/(b[3]-a[3]);
+  return [...mezi(a,b,t),hreben,.5];
+}
+function sikmeSvahy(d,vloz) {
+  const {body,sedlo}=profilStitu(d);
+  const troj=ShapeUtils.triangulateShape(d.p.map(([x,z])=>new Vector2(x,z)),[]);
+  for(const t of troj) {
+    const [a,b,c]=t.map(i=>body[i]);
+    if(!sedlo || Math.min(a[3],b[3],c[3])>=.5 || Math.max(a[3],b[3],c[3])<=.5) {
+      vloz(a,b,c); continue;
+    }
+    const leva=[], prava=[];
+    for(let i=0,j=2;i<3;j=i++) {
+      const e=body[t[j]], f=body[t[i]];
+      if((e[3]-.5)*(f[3]-.5)<0) {
+        const q=vrcholNaHrebeni(e,f,d.hreben);
+        leva.push(q); prava.push(q);
+      }
+      if(f[3]<=.5) leva.push(f);
+      if(f[3]>=.5) prava.push(f);
+    }
+    for(const p of [leva,prava]) for(let i=2;i<p.length;i++) vloz(p[0],p[i-1],p[i]);
+  }
+}
+
+// Svislé plochy jsou pouze stěny. Kolizní síť nad půdorysem je neobsahuje.
+export function vyplneStitu(d,vloz) {
+  const {body,sedlo}=profilStitu(d);
+  function pas(a,b) {
+    const spodni=p=>[p[0],p[1],0,p[3]];
+    if(a[2]>.0001) vloz(spodni(a),a,b);
+    if(b[2]>.0001) vloz(b,spodni(b),spodni(a));
+  }
+  for(let i=0,j=body.length-1;i<body.length;j=i++) {
+    const a=body[j], b=body[i];
+    if(sedlo && (a[3]-.5)*(b[3]-.5)<0) {
+      const q=vrcholNaHrebeni(a,b,d.hreben);
+      pas(a,q); pas(q,b);
+    } else pas(a,b);
+  }
+}
 function valba(d,vloz) {
   const [a,b,c,e]=rohy(d), v=d.hreben;
   const delka=vzdalenost(a,b)+vzdalenost(e,c), sirka=vzdalenost(a,e)+vzdalenost(b,c);
@@ -171,12 +266,13 @@ export function sitStrechy(d) {
     }
   }
   const profil = tvary[d.modelStrechy];
-  if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
+  if (d.svah) sikmeSvahy(d,vloz);
+  else if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
   else if (d.osa!=null) valba(d,vloz);
   else if (profil) {
     const x=(d.x0+d.x1)/2, z=(d.z0+d.z1)/2;
     let rada=d.p.map(([u,v])=>[u,v,0]);
-    for (const [r,h] of profil) {
+    for (const [r,h,material] of profil) {
       const vyssi=d.p.map(([u,v])=>[x+(u-x)*r, z+(v-z)*r, h*d.hreben]);
       for (let i=0, j=rada.length-1; i<rada.length; j=i++) {
         // U vysokých středoevropských věží přidáme na obvodu stylizované
@@ -195,13 +291,13 @@ export function sitStrechy(d) {
           }
           continue;
         }
-        vloz(rada[j],rada[i],vyssi[i]);
-        vloz(rada[j],vyssi[i],vyssi[j]);
+        vloz(rada[j],rada[i],vyssi[i],material);
+        vloz(rada[j],vyssi[i],vyssi[j],material);
       }
       rada=vyssi;
     }
     const spicka=[x,z,d.hreben];
-    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka);
+    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' ? 4 : 0);
   } else hrebety(d,vloz);
   ulozene.set(d,troj);
   return troj;
@@ -209,7 +305,10 @@ export function sitStrechy(d) {
 
 export function vyskaStrechy(d,x,z) {
   const v=[x,z];
-  for (const [a,b,c] of sitStrechy(d)) {
+  // U převisů leží první průsečík shora na nejvyšším prstenci.
+  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda';
+  for (let i=0;i<sit.length;i++) {
+    const [a,b,c]=sit[shora ? sit.length-1-i : i];
     const s=kriz(a,b,c), u=kriz(v,b,c)/s, t=kriz(a,v,c)/s;
     if (u>=-1e-7 && t>=-1e-7 && u+t<=1+1e-7) return u*a[2]+t*b[2]+(1-u-t)*c[2];
   }

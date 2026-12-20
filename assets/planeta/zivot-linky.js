@@ -1,6 +1,6 @@
 // Pro každou mapovou zastávku hledáme jedinou vhodnou ulici a správný
 // směr jízdy podél nástupiště. Doba stání a pohyb autobusu jsou herní.
-import { omez } from './prostor.js?v=8a021b73';
+import { omez } from './prostor.js?v=043d9c8a';
 
 export function zastavky(data,vlevo) {
   const linky=new Map(), bunky=new Map();
@@ -41,7 +41,7 @@ export function zastavky(data,vlevo) {
             if(chyba>=stojan.nej) continue;
             stojan.nej=chyba;
             stojan.usek=usek;
-            stojan.bod={smer:jednosmerka || smer,d:s-2.51*(jednosmerka||smer)};
+            stojan.bod={smer:jednosmerka || smer,d:s-2.51*(jednosmerka||smer),misto:stojan.p};
           }
         }
       od+=len;
@@ -69,6 +69,7 @@ export function linka(trasa,lide,stanice,nahoda) {
   trasa.fazeLinky=nahoda();
   const v=6.7+nahoda()*1.8;
   auta.forEach((o,i)=>{o.poradi=i; o.rychlost=v;});
+  return auta[0];
 }
 
 // Celý okruh popisuje jediná spojitá funkce dráhy. Před zastávkou
@@ -77,14 +78,15 @@ export function linka(trasa,lide,stanice,nahoda) {
 function rozpis(trasa,rychlost,okraj,pul,navic) {
   const {stanice,jednosmerka,delka,pocetAut}=trasa;
   const celkem=pul*(jednosmerka ? 1 : 2);
-  const cile=stanice.map(({smer,d})=>(smer>0 ? d : delka-d)-okraj+navic*.5+
-    (smer<0 && !jednosmerka ? pul : 0)).sort((a,b)=>a-b);
+  const cile=stanice.map(({smer,d,misto})=>({misto,
+    cil:(smer>0 ? d : delka-d)-okraj+navic*.5+(smer<0 && !jednosmerka ? pul : 0)
+  })).sort((a,b)=>a.cil-b.cil);
   const brzda=14, doba=5.8*rychlost;
   let navyseni=0, posledni=-Infinity;
   const zastavky=[];
-  for(const cil of cile) {
+  for(const {cil,misto} of cile) {
     if(cil-posledni<40) continue;
-    zastavky.push(cil+navyseni-brzda);
+    zastavky.push({zacatek:cil+navyseni-brzda,misto});
     navyseni+=2*brzda+doba;
     posledni=cil;
   }
@@ -102,7 +104,8 @@ export function jizdaLinky(o,cas,okraj,pul,navic) {
   o.tah=1;
   o.dvere=0;
   o.brzdi=0;
-  for(const zacatek of zastavky) {
+  o.nastupiste=null;
+  for(const {zacatek,misto} of zastavky) {
     const v=u-zacatek;
     if(v<=0) break;
     if(v>=4*brzda+doba) {
@@ -117,7 +120,11 @@ export function jizdaLinky(o,cas,okraj,pul,navic) {
     } else if(stani<doba) {
       o.brzdi=1;
       o.tah=0;
-      if(poradi===0) o.dvere=omez((Math.min(stani,doba-stani)/rychlost-.29)*1.62,0,1);
+      if(poradi===0) {
+        o.dvere=omez((Math.min(stani,doba-stani)/rychlost-.29)*1.62,0,1);
+        o.nastupiste=misto;
+        o.stani=stani/rychlost;
+      }
       d-=v-brzda;
     } else {
       o.tah=(stani-doba)/(2*brzda);
@@ -126,4 +133,50 @@ export function jizdaLinky(o,cas,okraj,pul,navic) {
     break;
   }
   return d-celkem*Math.floor(d/celkem);
+}
+
+function vyskaPrahu(k) {
+  const u=omez((1.72-k)/.43,0,1);
+  return .381*u*u*(3-2*u);
+}
+
+// Přední dveře jsou 3,176 m před středem vozidla. Cestující se k nim
+// srovná ještě na chodníku, překročí práh a zůstane uvnitř do zavření.
+export function nastup(o,t,vlevo) {
+  const bus=o.spoj;
+  o.schudek=o.vstupuje=0;
+  if(o.odjel) return false;
+  if(bus.posledni!==t || bus.nastupiste!==o.oznacnik || bus.stani<.96) {
+    if(o.veVoze) o.odjel=true;
+    return !o.odjel;
+  }
+  const s=vlevo ? -1 : 1;
+  const x=bus.x+bus.dx*3.176,z=bus.z+bus.dz*3.176;
+  const a=(o.x-x)*bus.dx+(o.z-z)*bus.dz;
+  const b=((o.z-z)*bus.dx-(o.x-x)*bus.dz)*s;
+  if(b<1.53 || b>5.28 || Math.abs(a)>2.05) return true;
+  const delka=Math.hypot(b-.36,a);
+  const u=omez((bus.stani-.96)/Math.min(3.83,delka*.79+.21),0,1);
+  const bok=b+(.36-b)*u;
+  // Při jízdě vlevo stojí cestující na druhé straně označníku.
+  // Nejprve jej mine a až potom se stočí do středu dveří.
+  const stranou=vlevo ? Math.min(b-1.43,1.08) : 0;
+  const srovnani=Math.max(.51,b-stranou-1.49);
+  const v=omez((b-bok-stranou)/srovnani,0,1);
+  const dopredu=a*(1-v*v*(3-2*v));
+  const smer=-6*a*v*(1-v)/srovnani, k=1/Math.hypot(1,smer);
+  o.x=x+bus.dx*dopredu-bus.dz*s*bok;
+  o.z=z+bus.dz*dopredu+bus.dx*s*bok;
+  o.dx=(smer*bus.dx+bus.dz*s)*k;
+  o.dz=(smer*bus.dz-bus.dx*s)*k;
+  o.ujeto=delka*u;
+  o.krok=Math.min(1,12*u,7*(1-u));
+  o.vstupuje=Math.min(1,6*u);
+  o.schudek=vyskaPrahu(bok);
+  o.odDveri=bok;
+  // Kotníky překročí práh postupně. Výšku určujeme pod každou
+  // nohou zvlášť, ještě před výpočtem úhlů kyčlí a kolen.
+  o.podlaha ||= z=>(vyskaPrahu(o.odDveri+z*o.velikost)-o.schudek)/o.velikost;
+  if(u===1) o.veVoze=true;
+  return !o.odjel;
 }

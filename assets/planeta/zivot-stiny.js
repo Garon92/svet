@@ -4,6 +4,7 @@ const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
   terenni:[2.57,5.24], riksa:[1.86,3.54], auto:[2.44,4.91],
   volavka:[.53,.81], racek:[.49,.67], zebra:[1.47,2.84], lavicka:[1.25,1.3],
+  holub:[.35,.49], tapir:[1.54,2.67], kapybara:[.79,1.63], liska:[.54,1.12],
 };
 const chodec=[1.11,1.34];
 
@@ -46,7 +47,7 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       if(sit.count>=limit || o.dalka>68**2 || o.typ==='hroch') return;
       const [sirka,delka]=rozmery[o.typ] || (o.auto ? rozmery.auto : chodec);
       const r=o.auto ? .75 : .295;
-      const zleva=teren(o.x+o.dz*r,o.z-o.dx*r), zprava=teren(o.x-o.dz*r,o.z+o.dx*r);
+      const zleva=teren(o.x+o.dz*r,o.z-o.dx*r,o.most), zprava=teren(o.x-o.dz*r,o.z+o.dx*r,o.most);
       matice.position.set(o.x,y+.018,o.z);
       matice.rotation.set(Math.atan2(vpredu-vzadu,2*d),Math.atan2(-o.dx,-o.dz),Math.atan2(zprava-zleva,2*r),'YXZ');
       matice.scale.set(sirka*velikost,1,delka*velikost);

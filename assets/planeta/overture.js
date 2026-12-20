@@ -1,9 +1,12 @@
-// Jediná vrstva budov na jedno místo. OpenFreeMap zachováme tam, kde Overture
-// nemá data, nestačilo se stáhnout nebo by odstranilo podstatnou část zástavby.
+// Výchozí vrstvou je OpenFreeMap s doplňkovými údaji OSM a VIDA.
+// Prohlížení konkrétního vydání Overture je pouze pro místní vývoj.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=8a021b73';
-import { vyberSektory, plocha } from './zastavba.js?v=8a021b73';
-import { metry, meze } from './prostor.js?v=8a021b73';
+import { archiv } from './archiv.js?v=043d9c8a';
+import { vyberSektory, plocha } from './zastavba.js?v=043d9c8a';
+import { metry, meze } from './prostor.js?v=043d9c8a';
+import { budovyOSM, doplnOSM, regionOSM } from './osm-budovy.js?v=043d9c8a';
+import { budovyVIDA, doplnVIDA } from './vida.js?v=043d9c8a';
+import { najdi } from './oblasti.js?v=043d9c8a';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';
@@ -31,6 +34,9 @@ export function vlastnosti(t) {
   const h = kladne(t.height,1200), mereni = h > 0 && t['@height_source'] === 'OpenStreetMap';
   const levels = kladne(t.num_floors,300);
   const b = { id:t.id, overture:true, h, levels, mereni, zdroj: mereni ? 'vyska' : h ? 'model' : levels ? 'patra' : 'odhad' };
+  if (t.building_id) b.rodic=t.building_id;
+  if (t.subtype) b.subtype=t.subtype;
+  if (h && !mereni) b.modelVysky=true;
   const spodek = kladne(t.min_height,1200) || kladne(t.min_floor,300)*3;
   if (spodek) b.spodek = b.min_height = spodek;
   if (t.roof_color) b.krytina = b.barvaStrechy = barva(t.roof_color);
@@ -38,10 +44,24 @@ export function vlastnosti(t) {
   if (t.roof_material) b.materialStrechy = t.roof_material;
   if (t.roof_shape) b.tvar = t.roof_shape;
   if (t.roof_height) b.vyskaStrechy = kladne(t.roof_height,250);
+  if (Number.isFinite(t.roof_direction) && t.roof_direction>=0 && t.roof_direction<=360) b.smerStrechy=t.roof_direction;
+  if (['along','across'].includes(t.roof_orientation)) b.orientaceStrechy=t.roof_orientation;
   if (t.facade_material) b.material = t.facade_material;
   if (t.class) b.typ = t.class;
   if (t.class === 'greenhouse') b.greenhouse = true;
   return b;
+}
+
+// Vrstva building_part běžně nemá vlastní class ani subtype. Společný
+// účel převezmeme i u rodiče vynechaného kvůli překryvu. Výška, střecha
+// a podlaží naopak vždy patří konkrétní části, věž může převyšovat loď.
+export function doplnRodice(domy, rodice) {
+  for (const b of domy) {
+    if (!b.rodic) continue;
+    const r=rodice.get(b.rodic);
+    if (r?.typ) b.rodicTyp=r.typ;
+    if (r?.subtype) b.rodicSubtype=r.subtype;
+  }
 }
 
 function orez(p, box) {
@@ -51,7 +71,7 @@ function orez(p, box) {
     return x!==dalsi[0] || z!==dalsi[1];
   });
 }
-function preved(buf, sektor) {
+function preved(buf, sektor, rodice) {
   const {layers} = new VectorTile(new PbfReader(buf));
   const {box, bod} = sektor;
   const domy = [], casti = new Map();
@@ -62,6 +82,9 @@ function preved(buf, sektor) {
     for (let i=0; i<v.length; i++) {
       const f = v.feature(i), t = f.properties;
       if (f.type!==3 || t.is_underground || !t.id) continue;
+      if (typ==='building' && (t.has_parts || casti.has(t.id)) && (t.class || t.subtype)) {
+        rodice.set(t.id,{typ:t.class,subtype:t.subtype});
+      }
       for (const poly of classifyRings(f.loadGeometry())) {
         const p = orez(poly[0].map(souradnice),box), obsah = plocha(p);
         // Úzká podpěra a dřík sloupu mohou mít pod metr čtvereční.
@@ -71,7 +94,7 @@ function preved(buf, sektor) {
           if (t.building_id) casti.set(t.building_id, (casti.get(t.building_id)||0)+obsah);
         } else if (t.has_parts && casti.get(t.id) > obsah*.68) continue;
         const b = vlastnosti(t);
-        if(typ==='building_part' && t.building_id) b.rodic=t.building_id;
+        if (p.some(([x,z])=>x===box[0] || x===box[2] || z===box[1] || z===box[3])) b.okraj=true;
         b.p = p;
         const diry = poly.slice(1).map(r => orez(r.map(souradnice),box)).filter(r => r.length >= 3 && plocha(r) >= 3);
         if (diry.length) b.diry = diry;
@@ -104,13 +127,13 @@ export function nahrad(seznam, {box, domy}) {
   return domy.length < uvnitr*.65 ? seznam : mimo.concat(domy);
 }
 
-export async function podrobneDomy(origin) {
+async function pruzkum(origin) {
   if (Math.abs(origin[1])>84.9 || typeof DecompressionStream==='undefined') return [];
   const konec = new AbortController();
   const cas = setTimeout(()=>konec.abort(), 4250);
   try {
     const mapa = await archiv(URL_BUDOV,konec.signal,3600000);
-    const list = sektory(origin).slice(0,6);
+    const list = sektory(origin).slice(0,6), rodice=new Map();
     let i=0, pocet=0;
     async function nacti() {
       while (i<list.length && pocet < 24000 && !konec.signal.aborted) {
@@ -118,19 +141,61 @@ export async function podrobneDomy(origin) {
         try {
           const buf = await mapa.dlazdice(Z,cast.x,cast.j);
           if (!buf || konec.signal.aborted) continue;
-          cast.domy = preved(buf,cast);
+          cast.domy = preved(buf,cast,rodice);
           pocet += cast.domy.length;
         } catch { /* Ponecháme původní výřez. */ }
       }
     }
     await Promise.all([nacti(),nacti(),nacti()]);
-    return list.filter(s=>s.domy?.length);
+    const hotovo=list.filter(s=>s.domy?.length);
+    for (const s of hotovo) doplnRodice(s.domy,rodice);
+    return hotovo;
   } catch { return []; }
   finally { clearTimeout(cas); }
 }
 
+// Atlas již načítá svět. Kvůli případnému výpadku lokálních dat nemusí
+// začátek všech síťových vrstev čekat na vypršení jejich lhůty.
+async function vyberRegion(origin,vrstvy) {
+  let cas;
+  try {
+    const data=await Promise.race([vrstvy,new Promise(ok=>{cas=setTimeout(ok,90);})]);
+    return regionOSM(origin,najdi(data?.staty,origin));
+  } catch { return regionOSM(origin); }
+  finally { clearTimeout(cas); }
+}
+
+export async function podrobneDomy(origin,pruzkumPMTiles=false,vrstvy) {
+  const nav=globalThis.navigator;
+  if(nav?.onLine===false || nav?.connection?.saveData || Math.abs(origin[1])>=84) return [];
+  if(pruzkumPMTiles) {
+    const list=await pruzkum(origin);
+    if(list.length) return list;
+  }
+  const oblast=vrstvy ? await vyberRegion(origin,vrstvy) : regionOSM(origin);
+  if(!oblast) return [];
+  const c=new AbortController(), cas=setTimeout(()=>c.abort(),3100);
+  try {
+    const [osm,vida]=await Promise.allSettled([
+      budovyOSM(origin,c.signal,oblast),
+      oblast!=='EU' && budovyVIDA(sektory(origin),c.signal),
+    ]);
+    if(!osm.value?.length && !vida.value?.length) return [];
+    return [{doplnky:true,osm:osm.value,vida:vida.value}];
+  } finally { clearTimeout(cas); c.abort(); }
+}
+
 export function spojDomy(data, list) {
   if (!list?.length || data.meta?.zaloha) return;
+  if(list[0].doplnky) {
+    const {osm,vida}=list[0];
+    if(vida?.length) doplnVIDA(data,vida);
+    if(osm?.length) {
+      const pocet=doplnOSM(data.buildings,osm);
+      if(pocet) data.meta.osmBudovy=pocet;
+    }
+    return;
+  }
   let domy = data.buildings;
   for (const s of list) domy = nahrad(domy,s);
   if (domy === data.buildings) return;

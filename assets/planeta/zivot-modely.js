@@ -1,5 +1,6 @@
-import { autobus, dodavka } from './zivot-autobusy.js?v=8a021b73';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=8a021b73';
+import { autobus, dodavka } from './zivot-autobusy.js?v=043d9c8a';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=043d9c8a';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=043d9c8a';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -112,6 +113,24 @@ function stavebnice(T) {
     prvek(kolo)(rgb,0,.34,z,r,r,r);
     kolo.dispose();
   }
+  function list(lic,rub,body) {
+    const [a,b,d]=body;
+    const nahoru=(b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2]);
+    for(let i=0;i<2;i++) {
+      const k=pozice.length/3;
+      c.setHex(i ? rub : lic);
+      for(const bod of body) {
+        pozice.push(...bod);
+        c.toArray(barvy,barvy.length);
+        klouby.push(...kost);
+        povrchy.push(0);
+      }
+      for(let j=2;j<body.length;j++) {
+        if(nahoru!==!!i) index.push(k,k+j-1,k+j);
+        else index.push(k,k+j,k+j-1);
+      }
+    }
+  }
   function spoj() {
     const g = new T.BufferGeometry();
     g.setIndex(index);
@@ -122,20 +141,21 @@ function stavebnice(T) {
     for (const geo of [koule, bedna, kabina, valec, kuzel]) geo.dispose();
     return g;
   }
-  return { destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
+  return { list, destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
 }
 
 // Rozvor 1,07 m. Šlapky, nohy i výplet se animují podle ujeté vzdálenosti.
 function cyklista({ box, oval, tyc, kloub, obruc }) {
   for (const z of [-.535,.535]) {
-    kloub(6,0,.34,z);
+    kloub(z<0 ? 19 : 6,0,.34,z);
     obruc(tmava,z,.32);
     obruc(kov,z,.291);
-    for (let i=0; i<5; i++) {
-      const y = .3*Math.sin(i*Math.PI/5), dz = .3*Math.cos(i*Math.PI/5);
+    for (let i=0; i<8; i++) {
+      const y = .3*Math.sin(i*Math.PI/8), dz = .3*Math.cos(i*Math.PI/8);
       tyc(kov,[0,.34-y,z-dz],[0,.34+y,z+dz],.004);
     }
     tyc(tmava,[-.06,.34,z],[.06,.34,z],.029);
+    box(0xe4a92e,0,.55,z,.021,.045,.009);
   }
   kloub();
   tyc(kov,[-.126,.346,.03],[.126,.346,.03],.031);
@@ -145,6 +165,14 @@ function cyklista({ box, oval, tyc, kloub, obruc }) {
   }
   tyc(kov,[0,.34,-.535],[0,1.04,-.37],.023);
   tyc(tmava,[-.29,1.04,-.37],[.29,1.04,-.37],.018);
+  tyc(tmava,[.069,.34,.525],[.069,.414,.03],.009);
+  tyc(tmava,[.069,.313,.525],[.069,.277,.03],.009);
+  tyc(kov,[.063,.346,.03],[.075,.346,.03],.075);
+  box(svetlo,0,.948,-.446,.042,.024,.044);
+  box(0xd52f21,0,.805,.181,.036,.026,.034);
+  oval(kov,-.153,1.075,-.37,.036,.029,.036);
+  tyc(bila,[0,.603,.058],[0,.463,.005],.04);
+  tyc(0xb72d46,[0,.603,.058],[0,.632,.07],.026);
   box(tmava,0,.928,.156,.095,.037,.106);
   oval(0x273650,0,.986,.166,.15,.123,.14);
   oval(lak,0,1.216,-.013,.191,.312,.128,-.69);
@@ -152,11 +180,19 @@ function cyklista({ box, oval, tyc, kloub, obruc }) {
   oval(tmava,0,1.53,-.242,.13,.111,.142);
   oval(bila,0,1.581,-.241,.143,.088,.181,.12);
   box(sklo,0,1.507,-.345,.119,.036,.034);
+  for(const s of [-1,0,1]) oval(tmava,.056*s,1.666-.009*Math.abs(s),-.25,.017,.007,.084,-.057);
+  oval(plet,0,1.463,-.354,.018,.02,.026);
+  oval(0x2b4051,0,1.327,.071,.142,.197,.082,-.69);
+  box(0xade0bd,0,1.369,.137,.103,.015,.013,-.69);
   for (const s of [-1,1]) {
     const x = .113*s;
     kloub();
     tyc(lak,[s*.14,1.354,-.116],[s*.222,1.156,-.162],.067);
     tyc(plet,[s*.222,1.156,-.162],[s*.236,1.045,-.367],.048);
+    oval(tmava,.236*s,1.049,-.369,.044,.042,.059);
+    oval(plet,.113*s,1.488,-.221,.017,.031,.023);
+    tyc(tmava,[.123*s,1.55,-.181],[.077*s,1.39,-.285],.01);
+    tyc(0xe9eb80,[.145*s,1.387,-.102],[.12*s,1.269,.162],.016);
     // Místní souřadnice nohou od kyčle a kolena. Polohu kloubů dopočítá shader.
     for (const i of [10,11]) {
       kloub(s*i,x,0,0);
@@ -343,6 +379,7 @@ vec2 pedaly(float i, float s) {
   vec2 h=vec2(.986,.166);
   float a=zivot.x*.43;
   vec2 p=vec2(.397,.03)+s*.159*vec2(cos(a),-sin(a));
+  if(i<13. && s<0.) p=mix(p,vec2(.126,.157),provozZ.z);
   vec2 d=p-h;
   vec2 k=(p+h)*.5+normalize(vec2(-d.y,d.x))*sqrt(max(0.,.43*.43-.25*dot(d,d)));
   return i==10.?h:i==11.?k:i==12.?p:vec2(.346,.03);
@@ -371,18 +408,18 @@ mat3 pohybZ(){
   return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
 }`;
 
-function uprav(shader, cas, jeClovek) {
+function uprav(shader, cas, jeClovek, zPrirody) {
   shader.uniforms.zCas = cas;
   const vlasy=jeClovek ? `
     if(povrchZ==8. && postojZ.z>.5)
       lokalni.xz*=1.-.26*smoothstep(1.642,1.687,lokalni.y);` : '';
-  const uprava=jeClovek ? 'transformed=clovekZ(transformed);' :
+  const uprava=jeClovek ? 'transformed=clovekZ(transformed);' : zPrirody ? 'transformed=telo(transformed);' :
     `if(abs(kloub.w)>=10. && abs(kloub.w)<14.) transformed.yz+=pedaly(abs(kloub.w),sign(kloub.w));
      if(abs(kloub.w)==20.) {
        transformed.z+=sign(kloub.w)*provozZ.z*.481;
        transformed.x+=sign(position.x)*provozZ.z*.054;
      }`;
-  shader.vertexShader = (jeClovek ? pohybLidi : animace) + '\n' + shader.vertexShader
+  shader.vertexShader = (jeClovek ? pohybLidi : zPrirody ? pohybPrirody : animace) + '\n' + shader.vertexShader
     .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       objectNormal=pohybZ()*objectNormal;`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -396,7 +433,9 @@ function uprav(shader, cas, jeClovek) {
 // Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
 export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   const m = stavebnice(T);
-  if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
+  const zPrirody=!!priroda[typ];
+  if(zPrirody) priroda[typ](m);
+  else if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
   else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
   else if (['auto', 'terenni', 'riksa', 'stani', 'zaliv'].includes(typ)) vozidlo(m, typ);
   else if (typ === 'autobus') autobus(m,vlevo);
@@ -405,6 +444,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   else clovek(m, typ);
   const geo = m.spoj();
   const jeClovek=lide.has(typ);
+  if(jeClovek) geo.setAttribute('gestoZ',new T.InstancedBufferAttribute(new Float32Array(pocet*3),3).setUsage(T.DynamicDrawUsage));
   const vozidloSeSklem=['autobus','dodavka','auto','riksa','terenni','stani','zaliv'].includes(typ);
   for(const jmeno of jeClovek ? ['levaZ','pravaZ','postojZ'] : ['provozZ']) {
     geo.setAttribute(jmeno,new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
@@ -414,14 +454,16 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   const rozmery={
     autobus:[1.23,1.47,4.14], dodavka:[1.014,1.06,2.4], terenni:[1.02,.92,2.13],
     riksa:[.756,.94,1.36], kolo:[.315,.875,.914], zebra:[.38,.83,1.39], hroch:[.65,.83,1.4],
+    liska:[.143,.33,.41], kapybara:[.235,.31,.598], tapir:[.38,.6,1.02],
+    ara:[.091,.139,.24], holub:[.072,.125,.17], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
     racek:[.15,.22,.38], volavka:[.22,.42,.41]
   };
   const obalka=new T.Vector3(...(rozmery[typ] || (jeClovek ? [.24,.887,.226] : [.946,.814,2.03])));
   const mat = vozidloSeSklem ? new T.MeshPhongMaterial({vertexColors:true,shininess:54,specular:0x171b21}) :
     new T.MeshLambertMaterial({vertexColors:true});
-  mat.customProgramCacheKey=()=>jeClovek ? 'chodci' : vozidloSeSklem ? 'karoserie' : 'zvirata';
+  mat.customProgramCacheKey=()=>jeClovek ? 'chodci' : vozidloSeSklem ? 'karoserie' : zPrirody ? 'priroda' : 'zvirata';
   mat.onBeforeCompile = (shader) => {
-    uprav(shader, cas, jeClovek);
+    uprav(shader, cas, jeClovek, zPrirody);
     shader.uniforms.zNoc = noc;
     shader.uniforms.zObalka={value:obalka};
     const signal = vozidloSeSklem ? `zBrzdi=provozZ.w;
@@ -540,7 +582,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   }
   sit.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
   sit.customDepthMaterial.customProgramCacheKey=mat.customProgramCacheKey;
-  sit.customDepthMaterial.onBeforeCompile = (shader) => uprav(shader, cas, jeClovek);
+  sit.customDepthMaterial.onBeforeCompile = (shader) => uprav(shader, cas, jeClovek, zPrirody);
   sit.castShadow = true;
   sit.count = 0;
   sit.instanceMatrix.setUsage(T.DynamicDrawUsage);

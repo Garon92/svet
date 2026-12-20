@@ -1,6 +1,6 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=8a021b73';
+import { metry, omez, vBudove } from './prostor.js?v=043d9c8a';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -88,7 +88,8 @@ export function strechaZeSnimku(obraz,d) {
 export function barvaPole(odstin,c,t) {
   const r=c>>16, g=c>>8&255, b=c&255;
   if (!c || (r>235 && g>235 && b>235) || g<20) return odstin;
-  const vaha=t===50 || t===102 ? .16 : t===10 || t===95 ? .37 : t===101 ? .28 : .70;
+  const vaha=t===50 || t===102 ? .16 : t===10 || t===95 ? .37 : t===101 ? .28 :
+    (t===30 || t===41) ? (g>r*.98 && g>b*1.12 && g<172 ? .47 : .23) : .70;
   const jas = svetlo(r,g,b);
   // Z fyzikálně tmavého družicového snímku ponecháme rozdíly v půdě.
   // U měst neotiskujeme do dlažby tmavé obrysy domů a stíny korun.

@@ -1,6 +1,7 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=8a021b73';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=043d9c8a';
 
-import { obruba } from './krizovatka.js?v=8a021b73';
+import { stupne, nastup } from './mosty.js?v=043d9c8a';
+import { obruba } from './krizovatka.js?v=043d9c8a';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -31,7 +32,8 @@ export function pohled(kamera, p, zem, y, pristani, prvni, dalekohled) {
   while (i < rameno) {
     const r = Math.min(i + .17, rameno);
     const x = p.x + dx*r, z = p.z + dz*r, v = cil + dy*r;
-    if (v < zem(x, z, v, .19) + .19) break;
+    if (v < zem(x, z, v, .19) + .19 || zem.naraz?.(x,z,v,.19) ||
+        v+.19>zem.strop?.(x,z,v)) break;
     i = r;
   }
   // U zdi je čitelnější přejít do pohledu z očí než zvětšovat záda přes celý obraz.
@@ -51,13 +53,20 @@ export function povrchCesty(data) {
   if (povrchy.has(data)) return povrchy.get(data);
   const { trasy } = data;
   const bunky = new Map(), bunka = x => Math.floor(x / 24);
-  for (const { p, w, trida, povrch, zebry } of trasy || []) for (let i = 1; i < p.length; i++) {
+  let jsouMosty=false;
+  const teren=vyskopis(data);
+  for (const { p, w, trida, podtrida, povrch, zebry, niveleta } of trasy || []) for (let i = 1; i < p.length; i++) {
     const [x,z] = p[i-1], [xx,zz] = p[i];
     const dx = xx-x, dz = zz-z, delka2 = dx*dx+dz*dz;
     if (delka2 < .0025) continue;
-    if (w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
-    const r = w/2, kraj = w >= 5 && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
+    if (!niveleta && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
+    const r = w/2, kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
     const usek = { x, z, dx, dz, delka2, r, kraj, prechody:zebry?.[i] };
+    if(podtrida==='steps' && !niveleta) usek.schody=stupne(teren(x,z),teren(xx,zz),Math.sqrt(delka2));
+    if(niveleta){
+      jsouMosty=true;
+      usek.most=true; usek.od=niveleta[i-1]; usek.rozdil=niveleta[i]-usek.od;
+    }
     for (let a = bunka(Math.min(x,xx)-kraj); a <= bunka(Math.max(x,xx)+kraj); a++) {
       for (let b = bunka(Math.min(z,zz)-kraj); b <= bunka(Math.max(z,zz)+kraj); b++) {
         const k = a*65536+b;
@@ -70,10 +79,11 @@ export function povrchCesty(data) {
     const useky = bunky.get(bunka(x)*65536+bunka(z));
     let vyska = 0;
     if (useky) for (const u of useky) {
+      if(u.most) continue;
       const dx = x-u.x, dz = z-u.z;
       const t = omez((dx*u.dx+dz*u.dz)/u.delka2, 0, 1);
       const d = (dx-t*u.dx)**2 + (dz-t*u.dz)**2;
-      if (d <= u.r**2) return .048;
+      if (d <= u.r**2) return u.schody ? nastup(u.schody,t) : .048;
       if (d <= u.kraj**2) {
         let hrana=.17;
         if(u.prechody) for(const poloha of u.prechody) hrana=obruba(t*Math.sqrt(u.delka2),poloha,hrana);
@@ -82,8 +92,62 @@ export function povrchCesty(data) {
     }
     return vyska;
   };
+  // Průjezd po mostě a průchod pod ním jsou dvě nezávislé úrovně.
+  function most(x,z,y=Infinity,vyska=1.81,strop=false) {
+    let vrch=strop?Infinity:-Infinity;
+    if(!jsouMosty) return vrch;
+    const seznam=bunky.get(bunka(x)*65536+bunka(z));
+    if(seznam) for(const u of seznam){
+      if(!u.most) continue;
+      const dx=x-u.x,dz=z-u.z;
+      const delka=(dx*u.dx+dz*u.dz)/u.delka2;
+      if(delka<0 || delka>1){
+        const presah=delka-omez(delka,0,1);
+        if(presah*presah*u.delka2>.0225) continue;
+      }
+      const t=omez(delka,0,1);
+      const d=(dx-t*u.dx)**2+(dz-t*u.dz)**2;
+      if(d>u.kraj**2) continue;
+      const h=u.od+u.rozdil*t;
+      if(strop){
+        if(y<h-.48) vrch=Math.min(vrch,h-.48);
+      }else if(y+vyska>h-.48+1e-5){
+        vrch=Math.max(vrch,h+(d<=u.r**2?.048:.17));
+      }
+    }
+    return vrch;
+  }
+  povrch.zabradli=(x,z,y,predX,predZ)=>{
+    if(!jsouMosty) return false;
+    const seznam=bunky.get(bunka(x)*65536+bunka(z));
+    if(seznam) for(const u of seznam){
+      if(!u.most) continue;
+      const dx=x-u.x,dz=z-u.z;
+      const t=(dx*u.dx+dz*u.dz)/u.delka2;
+      if(t<0 || t>1) continue;
+      const h=u.od+u.rozdil*t;
+      if(y<h-.31 || y>h+1.12) continue;
+      const strana=(dx*u.dz-dz*u.dx)/Math.sqrt(u.delka2);
+      const pred=((predX-u.x)*u.dz-(predZ-u.z)*u.dx)/Math.sqrt(u.delka2);
+      if(Math.abs(Math.abs(strana)-u.kraj+.06)<.26 &&
+        Math.abs(Math.abs(strana)-u.kraj+.06)<Math.abs(Math.abs(pred)-u.kraj+.06)) return true;
+    }
+    return false;
+  };
+  povrch.most=most;
   povrchy.set(data,povrch);
   return povrch;
+}
+
+export function vyskaTrasy(data) {
+  const teren=vyskopis(data), cesta=povrchCesty(data);
+  return (x,z,most=false)=>{
+    if(most){
+      const h=cesta.most(x,z);
+      if(Number.isFinite(h)) return h;
+    }
+    return teren(x,z)+cesta(x,z);
+  };
 }
 
 // Dobrovolný přesun z vybraného bodu (třeba střechy) k nejbližší
@@ -92,9 +156,9 @@ export function nejblizsiUlice(data, {p,zem,strop}) {
   const teren=vyskopis(data), cesta=povrchCesty(data);
   const kandidat=[];
   for(const {p:linie,w,trida,most,povrch,podtrida,zakaz,bezPesich} of data.trasy || []){
-    if(most || zakaz || bezPesich || w>12 || ['trunk','motorway','primary','rail','transit'].includes(trida) ||
+    if(zakaz || bezPesich || w>12 || ['trunk','motorway','primary','rail','transit'].includes(trida) ||
        ['cycleway','steps','via_ferrata'].includes(podtrida)) continue;
-    const okraj=w>=5 && trida!=='track' && povrch!=='unpaved';
+    const okraj=w>=5 && trida!=='path' && trida!=='track' && povrch!=='unpaved';
     if(!okraj && w>=3 && !['path','pedestrian'].includes(trida)) continue;
     for(let i=1;i<linie.length;i++){
       const [x,z]=linie[i-1],[a,b]=linie[i];
@@ -105,24 +169,24 @@ export function nejblizsiUlice(data, {p,zem,strop}) {
         const u=x+dx*t+dz*k/d, v=z+dz*t-dx*k/d;
         const vzd=Math.hypot(u-p.x,v-p.z);
         if(vzd>150 || Math.max(Math.abs(u),Math.abs(v))>=MEZ-2) continue;
-        kandidat.push({x:u,z:v,vzd,smer:Math.atan2(dx,-dz),okraj});
+        kandidat.push({x:u,z:v,vzd,smer:Math.atan2(dx,-dz),okraj,most});
       }
     }
   }
   kandidat.sort((a,b)=>a.vzd-b.vzd);
   let vysledek, cena=Infinity;
-  for(const {x,z,vzd,smer,okraj} of kandidat){
+  for(const {x,z,vzd,smer,okraj,most} of kandidat){
     if(vzd>cena) break;
-    const h=teren(x,z);
-    if(!(h>0) || okraj && cesta(x,z)<.055) continue;
+    const h=most ? cesta.most(x,z) : teren(x,z);
+    if(!(h>0) || !most && okraj && cesta(x,z)<.055) continue;
     const y=zem(x,z,h);
-    if(y-h>.24 || strop(x,z,h)<y+2) continue;
+    if(y-h>.24 || strop(x,z,h)<y+2 || zem.naraz?.(x,z,y,.35)) continue;
     if([[.45,0],[-.45,0],[0,.45],[0,-.45]].some(([u,v])=>Math.abs(zem(x+u,z+v,h)-y)>.5)) continue;
     for(const dir of [smer,smer+Math.PI]){
       const dx=Math.sin(dir),dz=-Math.cos(dir);
       let d=1;
       for(;d<=12;d++){
-        const a=x+d*dx,b=z+d*dz,t=teren(a,b);
+        const a=x+d*dx,b=z+d*dz,t=most ? Math.max(cesta.most(a,b,y),teren(a,b)) : teren(a,b);
         if(t<=0 || zem(a,b,t)>t+.38 || Math.abs(y-t)>d*.25+.58) break;
       }
       if(d<4) continue;
@@ -143,11 +207,13 @@ export function vyhled(p,zem) {
     }
     return 18;
   }
-  if(p.leti || dohled(p.smer)>5) return p.smer;
+  if(p.leti || dohled(p.smer)>10) return p.smer;
   let nej=-Infinity, uhel=p.smer;
-  for(let i=0;i<24;i++) {
-    const s=p.smer+i*Math.PI/12;
-    const volno=dohled(s)*.55+.225*(dohled(s-.29)+dohled(s+.29));
+  for(let i=0;i<48;i++) {
+    const s=p.smer+i*Math.PI/24;
+    // Tenká mezera mezi stěnami nestačí. Vyhodnotíme i prostor
+    // po obou stranách očí a velmi úzké průhledy ohodnotíme níž.
+    const volno=dohled(s)*.42+.18*(dohled(s-.17)+dohled(s+.17))+.11*(dohled(s-.47)+dohled(s+.47));
     const skore=volno+Math.cos(s-p.smer)*2.5;
     if(skore>nej) { nej=skore; uhel=s; }
   }

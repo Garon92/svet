@@ -1,15 +1,16 @@
-import { detaily } from './podrost.js?v=8a021b73';
-import { atlasListi, podStromy, trava } from './vegetace.js?v=8a021b73';
-import { obzor } from './obzor.js?v=8a021b73';
-import { zivot } from './zivot.js?v=8a021b73';
-import { pobrezi } from './pobrezi.js?v=8a021b73';
-import { lanovka } from './lanovka.js?v=8a021b73';
+import { prekazky } from './prekazky.js?v=043d9c8a';
+import { detaily } from './podrost.js?v=043d9c8a';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=043d9c8a';
+import { obzor } from './obzor.js?v=043d9c8a';
+import { zivot } from './zivot.js?v=043d9c8a';
+import { pobrezi } from './pobrezi.js?v=043d9c8a';
+import { lanovka } from './lanovka.js?v=043d9c8a';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=8a021b73';
-import { postavPamatky } from './pamatky.js?v=8a021b73';
-import { DIL, klic } from './prostor.js?v=8a021b73';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=043d9c8a';
+import { postavPamatky } from './pamatky.js?v=043d9c8a';
+import { DIL, klic } from './prostor.js?v=043d9c8a';
 
-import { ovzdusi } from './ovzdusi.js?v=8a021b73';
+import { ovzdusi } from './ovzdusi.js?v=043d9c8a';
 
 function sit({ body, barvy, normaly, pole, uv }, material) {
   const geo = new T.BufferGeometry();
@@ -35,7 +36,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   const pristav = pobrezi(T, scena, zaklad.data, lokalita);
   const jizda = lanovka(T, scena, zaklad.data);
   const noc = { value: 0 };
-  const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora);
+  const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora,zaklad.zahrady);
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
@@ -43,18 +44,22 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   postavPamatky(T, scena, zaklad.data.pamatky);
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
+  const sad=zaklad.data.oblast.sady && zaklad.data.oblast.pas==='mirne';
+  if(sad) for(const detail of [false,true]) druhy.push(strom(3,detail,zaklad.data.oblast));
+  const typy=sad ? [0,1,2,3] : [0,1,2];
   const vitr = { value: 1 }, smerVetru={value:new T.Vector2(1,0)};
   const sezona=osvetleni.uniformy.sezona, snih=osvetleni.uniformy.pocasiZeme;
   const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
   let uroven=uspora ? 1 : 2;
+  const kmeny=prekazky(zaklad.data);
   const podrost = podStromy(zaklad.data);
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   listi.onBeforeCompile = (shader) => {
     shader.uniforms.cas = cas;
     shader.uniforms.vitr = vitr;
-    Object.assign(shader.uniforms,{sezona,snih,smerVetru});
+    Object.assign(shader.uniforms,{sezona,snih,smerVetru,prales:{value:zaklad.data.oblast.prales?1:0}});
     const promenne='uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost;\n';
-    shader.vertexShader = promenne+'attribute float opada; uniform float cas, vitr;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = promenne+'attribute float opada; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
       vec2 tok=vec2(dot(smerVetru,instanceMatrix[0].xz),dot(smerVetru,instanceMatrix[2].xz));
@@ -67,14 +72,24 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       if(uv.x>.502 && uv.x<.582 && uv.y<.41) {
         float vzd=distance(cameraPosition,(modelMatrix*vec4(kmen,1.)).xyz);
         float blizko=1.-smoothstep(31.,91.,vzd);
-        transformed.xz*=1.38;
-        vColor.rgb*=mix(vec3(1.),vec3(.51,.42,.26),sezona.z);
-        transformed.y=transformed.y*blizko*(1.-sezona.z*.74)-(1.-blizko)*.18;
+        transformed.xz*=1.04-.33*sezona.z;
+        vColor.rgb*=mix(vec3(1.),vec3(.83,.78,.58),sezona.z);
+        transformed.y=transformed.y*blizko*(1.-sezona.z*.49)-(1.-blizko)*.18;
         transformed.xz+=tok*.138*vitr*max(0.,transformed.y)*sin(faze*1.63);
       } else {
         // Průběžné pokřivení použijeme i na kůru, aby napojení větví drželo.
         transformed.xz+=position.y*vec2(.085*sin(tvar*.41),.072*cos(tvar*.33+los));
         transformed.xz*=1.+.139*vec2(cos(tvar),sin(tvar*.63));
+        // Kmeny v nižším patře se odklánějí za světlem. U paty
+        // zůstává síť na svém místě kvůli kolizím a kořenům.
+        if(prales>.5){
+          float koruna=smoothstep(3.,11.,position.y);
+          float semenac=1.-smoothstep(.42,1.3,length(instanceMatrix[1].xyz));
+          transformed.xz+=koruna*(.4+1.24*semenac)*vec2(sin(29.*los),cos(19.*los));
+          transformed.xz*=1.+koruna*.22*sin(14.7*los);
+          transformed.y+=koruna*(position.y-11.)*.23*cos(10.*los);
+          vColor.rgb*=mix(vec3(1.),vec3(.69,.85,.82)+vec3(.23,.12,.17)*sin(30.*los),koruna);
+        }
         transformed.xz+=tok*vitr*.00135*position.y*position.y*sin(faze+position.z*.33);
         transformed.y+=vitr*.0043*position.y*sin(faze*2.7+position.x*2.4);
       }
@@ -133,6 +148,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       if (m.isInstancedMesh) m.dispose();
       else m.geometry.dispose();
     }
+    kmeny.odeber(id);
     stary.skupina.removeFromParent();
     kresli.delete(id);
     okoliBot.obnov();
@@ -149,13 +165,14 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
         m.userData.predmety = d.predmety;
         skupina.add(m);
       }
-      if (d.detail) podrost.pridej(skupina, d.les);
+      if (d.detail) { podrost.pridej(skupina, d.les); kmeny.pridej(d.id,d.les); }
       const p = new T.Object3D(), c = new T.Color();
-      for (const typ of [0, 1, 2]) {
+      for (const typ of typy) {
         let n = 0;
         for (let i = 5; i < d.les.length; i += 7) if (d.les[i] === typ) n++;
         if (!n) continue;
-        const m = new T.InstancedMesh(druhy[typ === 2 ? 4 : (d.detail ? 2 : 0) + typ], listi, n);
+        const model=typ===3 ? (d.detail?6:5) : typ===2 ? 4 : (d.detail?2:0)+typ;
+        const m = new T.InstancedMesh(druhy[model], listi, n);
         n = 0;
         for (let i = 0; i < d.les.length; i += 7) {
           if (d.les[i + 5] !== typ) continue;
@@ -193,7 +210,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     obyvatele.krok(cas.value, p, stav.hodina, stav);
     jizda(cas.value);
     pristav(cas.value);
-    vzduch.krok(p, kamera, pocatek, stav);
+    vzduch.krok(p, kamera, pocatek, stav, vyska, dt);
     okoli(p.x, p.z);
   }
   function okoli(px, pz) {

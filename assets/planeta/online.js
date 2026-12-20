@@ -1,11 +1,14 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=8a021b73';
+import { doplnRelief, doplnVodu } from './relief.js?v=043d9c8a';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=8a021b73';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=043d9c8a';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=8a021b73';
-import { cestaZMapy } from './ulice.js?v=8a021b73';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=043d9c8a';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=043d9c8a';
+import { zaznamenejBreh } from './brehy.js?v=043d9c8a';
+import { vyuziti } from './puda.js?v=043d9c8a';
+import { cestaZMapy } from './ulice.js?v=043d9c8a';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -165,7 +168,7 @@ function vybarvi(pole, prstence, kod) {
   }
 }
 
-function preved(data, m, { i, j, x }, buf) {
+function preved(data, m, { i, j, x }, buf, cile, obrysy) {
   const { layers } = new VectorTile(new PbfReader(buf));
   // Mapové dlaždice mají přesahy. Ořízneme je na vlastní část výřezu.
   const box = [Math.max(-R, (i - m.cx) * m.delka), Math.max(-R, m.Z(j)),
@@ -176,15 +179,24 @@ function preved(data, m, { i, j, x }, buf) {
     const bod = (p) => [(i + p.x / vrstva.extent - m.cx) * m.delka, m.Z(j + p.y / vrstva.extent)];
     for (let k = 0; k < vrstva.length; k++) {
       const f = vrstva.feature(k), t = f.properties, trida = t.class;
-      if (t.brunnel === 'tunnel' || t.indoor || t.hide_3d) continue;
+      if (t.brunnel === 'tunnel' || t.indoor || t.hide_3d && typ!=='building') continue;
       const id = f.id ?? `${m.zoom}/${x}/${j}/${k}`;
       const dlazba = typ === 'transportation' && f.type === 3 && trida === 'path' &&
         ['pedestrian', 'footway', 'plaza'].includes(t.subclass) && t.surface !== 'unpaved' && !t.brunnel;
+      if (typ==='transportation' && f.type===3 && trida==='bridge'){
+        for(const poly of classifyRings(f.loadGeometry())){
+          if(!poly.length || data.obrysyMostu.length>=1000) continue;
+          const p=clipPolygon(poly[0].map(bod),box);
+          if(p.length>=3 && plocha(p)>5) data.obrysyMostu.push(p);
+        }
+        continue;
+      }
       if (typ === 'transportation' && !dlazba) {
         if (f.type !== 2) continue;
         const cesta = cestaZMapy(t);
         if (!cesta) continue;
         if(t.surface==='unpaved') cesta.povrch=t.surface;
+        if(t.width>.5 && t.width<=30) cesta.sirkaZMapy=true;
         for (const linie of f.loadGeometry()) {
           for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, p });
         }
@@ -196,7 +208,8 @@ function preved(data, m, { i, j, x }, buf) {
       if (typ === 'landcover') kod = t.subclass === 'mangrove' ? 95 : t.subclass === 'scrub' ? 20 :
         t.subclass === 'orchard' ? 41 : pokryv[trida];
       if (typ === 'water' && !t.intermittent && trida !== 'swimming_pool') kod = trida === 'ocean' ? 81 : 80;
-      if (typ !== 'building' && !kod) continue;
+      const ucel = vyuziti(typ, trida, t.subclass);
+      if (typ !== 'building' && !kod && !ucel) continue;
       for (const [cast, poly] of classifyRings(f.loadGeometry()).entries()) {
         if (!poly.length) continue;
         const obrys = clipPolygon(poly[0].map(bod), box);
@@ -206,7 +219,10 @@ function preved(data, m, { i, j, x }, buf) {
         });
         if (p.length < 3) continue;
         if (typ === 'building') {
-          if (plocha(p) < 3) continue;
+          // Zapsané podpěry nebývají ani metr široké. Bez nich se
+          // zvýšený překlad či vrchol pomníku vznáší nad prázdným místem.
+          const podpera=t.render_height>5 || t.render_min_height>0 || t.colour;
+          if (plocha(p) < (podpera ? .22 : 3)) continue;
           const diry = [];
           for (let l=1; l<poly.length; l++) {
             const dvur = clipPolygon(poly[l].map(bod), box);
@@ -219,21 +235,28 @@ function preved(data, m, { i, j, x }, buf) {
           // OpenMapTiles sdružuje i nepřilehlé půdorysy do jednoho prvku.
           const dum = { id: `${id}/${x}/${j}/${cast}`, ...atributyBudovy(t), p };
           if (diry.length) dum.diry = diry;
-          data.buildings.push(dum);
+          if (!t.hide_3d) data.buildings.push(dum);
+          else if (obrysy.length<2600) obrysy.push(dum);
         } else {
           const diry = poly.slice(1).map((prstenec) => clipPolygon(prstenec.map(bod), box));
+          if(typ==='water') zaznamenejBreh(data,[p,...diry],box);
           if (dlazba) {
             // Polygony dopravy na rozdíl od běžných linií zabírají celé náměstí.
             // Přesah mostu nebo nábřeží nesmí přepsat už rozpoznanou vodní plochu.
             data.dlazba ??= new Uint8Array(N * N);
             vybarvi(data.dlazba, [p, ...diry], kod);
-          } else vybarvi(data.cover, [p, ...diry], kod);
+          } else if (kod) vybarvi(data.cover, [p, ...diry], kod);
+          if (ucel) {
+            data.uziti ??= new Uint8Array(N * N);
+            vybarvi(data.uziti, [p, ...diry], ucel);
+          }
           if (t.subclass === 'beach') data.areas.push({ kind: 'beach', p });
         }
       }
     }
   }
   const prevedBod = (p, n) => [(i + p.x / n - m.cx) * m.delka, m.Z(j + p.y / n)];
+  bodyStaveb(layers.poi,prevedBod,box,cile);
   const vybaveni = vybaveniUlic(layers.poi, prevedBod, box);
   if (box[0] < 600 && box[2] > -600 && box[1] < 600 && box[3] > -600) {
     const popis = nejblizsiPopis(layers, prevedBod);
@@ -258,23 +281,27 @@ async function vektory(data, m, sit) {
     }
   }
   await Promise.all(Array.from({ length: 4 }, nacti));
+  const cile=[], obrysy=[];
   for (let i = 0; i < odpovedi.length; i++) {
     if (!odpovedi[i]) continue;
     // Chybná dlaždice nesmí nechat napůl vykreslené objekty ani zničit platné sousedy.
     const { buildings, roads, areas } = data;
-    const delky = [buildings.length, roads.length, areas.length];
-    const kod = data.cover.slice(), dlazba = data.dlazba?.slice();
+    const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length];
+    const kod = data.cover.slice(), dlazba = data.dlazba?.slice(), uziti = data.uziti?.slice(), breh = data.breh?.slice();
     try {
-      preved(data, m, m.tiles[i], odpovedi[i]);
+      preved(data, m, m.tiles[i], odpovedi[i],cile,obrysy);
       m.tiles[i].hotovo = true;
       data.meta.vectorLoaded++;
     } catch {
-      [buildings.length, roads.length, areas.length] = delky;
+      [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length] = delky;
       data.cover = kod;
+      data.uziti = uziti;
+      data.breh = breh;
       data.dlazba = dlazba;
       await zahod(adresa(m.tiles[i]));
     }
   }
+  doplnUcel(data.buildings,cile,obrysy);
 }
 
 function voda(data) {
@@ -310,7 +337,7 @@ function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=8a021b73';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=043d9c8a';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -320,7 +347,7 @@ export async function online(origin, internet = true) {
   if (Math.abs(lon) > 180) origin = [((lon % 360 + 540) % 360) - 180, lat];
   const meta = { terrainZoom: null, vectorZoom: null, vectorTiles: 0,
     vectorLoaded: 0, version: null, bytes: 0, cacheHits: 0, limited: false, zaloha: false };
-  const data = { origin, step: STEP, size: N, buildings: [], roads: [], areas: [], vybaveni: [],
+  const data = { origin, step: STEP, size: N, obrysyMostu: [], buildings: [], roads: [], areas: [], vybaveni: [],
     cover: new Uint8Array(N * N), spawn: [0, 0], waterLevel: 0, meta };
   const zaloha = async () => {
     await doplnRelief(data);

@@ -1,7 +1,7 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=8a021b73';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=043d9c8a';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -13,9 +13,9 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
   const {arch:a,krok,patra}=osazeni;
   const v=d.y-zem, h=v-krok*(patra-1);
   const styl=d.styl, prodej=d.prodejna;
-  const kostel=a===typ.chram, historicky=a===typ.mestsky || a===typ.radovy || kostel;
-  const letni=a===typ.veranda || a===typ.letovisko || a===typ.okenice;
-  const vchodSklo=a===typ.sklo || prodej || a===typ.bytovy;
+  const kostel=a===typ.chram, historicky=a===typ.mestsky || a===typ.radovy || a===typ.palac || kostel;
+  const letni=a===typ.veranda || a===typ.letovisko || a===typ.okenice || a===typ.bungalov;
+  const vchodSklo=a===typ.sklo || prodej || a===typ.bytovy || a===typ.kancelare || a===typ.skola;
   const teple=a===typ.hlineny || profil.pas==='sucho';
   const rimsa=barva(kostel ? 0xf3dbba : teple ? 0xd1a073 : 0xf6ebd0);
   const kov=barva(historicky ? 0x2c3634 : 0x3c474a);
@@ -87,9 +87,9 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
       kvadr(rimsa,s-.154,s+.154,strop-.14,strop+.29,.04,.32);
     }
   }
-  if (rozpocet.vyzdoba<12) return;
+  if (rozpocet.vyzdoba<12 || kostel) return;
   const bezpecnaHloubka=odstup<.48 ? .34 : odstup<1.6 ? .61 : 1.04;
-  const veranda=a===typ.veranda || a===typ.letovisko || a===typ.posuvne;
+  const veranda=a===typ.veranda || a===typ.letovisko || a===typ.posuvne || a===typ.pavlac || a===typ.bungalov;
   const stineni=(prodej || letni || teple || a===typ.vila || a===typ.drevo || a===typ.zdeny) &&
     v>2.88 && strop<Math.min(v-.25,3.2);
   if (stineni && (prodej || patra===1 || !veranda)) {
@@ -119,13 +119,13 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
     lista(material,0,L,v-.34,v-.191,.243);
     if (h>2.66 && h<v-.45) lista(material,0,L,h-.111,h+.047,.197);
     if (historicky && v>5.3) {
-      const krok=kostel ? Math.min(osy.n,8) : 1;
-      for (let j=0;j<=krok;j++) {
-        const t=.245+(L-.49)*j/krok;
-        const w=kostel ? .221 : .167;
-        kvadr(material,t-w,t+w,.02,v-.301,.003,kostel ? .35 : .186,.91);
-        deska(material,t-w-.043,t+w+.043,.0,.58,kostel ? .395 : .213,kostel ? .395 : .213,.79);
-        deska(material,t-w-.067,t+w+.067,v-.683,v-.301,kostel ? .393 : .219,kostel ? .393 : .219,1.07);
+      const pilastry=a===typ.palac && !osy.osy && osy.n<=9 ? osy.n : 1;
+      for (let j=0;j<=pilastry && rozpocet.vyzdoba>16;j++) {
+        const t=.245+(L-.49)*j/pilastry;
+        const w=.167;
+        kvadr(material,t-w,t+w,.02,v-.301,.003,.186,.91);
+        deska(material,t-w-.043,t+w+.043,.0,.58,.213,.213,.79);
+        deska(material,t-w-.067,t+w+.067,v-.683,v-.301,.219,.219,1.07);
       }
     }
   }
@@ -154,7 +154,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
         const y=nadprazi+.076;
         if (y<v-.31) {
           lista(rimsa,t-w,t+w,y,y+.095,.183);
-          if (a===typ.mestsky && styl>.21 && y<v-.47) {
+          if ((a===typ.palac || a===typ.mestsky && styl>.21) && y<v-.47) {
             // Mělký trojúhelný fronton nad oknem reprezentačního patra.
             const vrchol=y+.265+Math.min(.11,w*.076);
             function roh(t,y,r,j=1) { bodNaZdi(t,y,r,rimsa,-1,0,j); }
@@ -199,9 +199,9 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
   // Balkony mají boční zábradlí a stín pod deskou. U opakujících se
   // lodžií pokračuje parapet podél několika oken, u městských domů jen
   // před střední osou. Ve svahu musí zůstat průchozí prostor nad chodníkem.
-  const francouzsky=a===typ.mestsky || a===typ.okenice;
+  const francouzsky=a===typ.mestsky || a===typ.okenice || a===typ.palac;
   const panel=a===typ.bytovy || a===typ.letovisko;
-  const balkon=veranda || panel || a===typ.okenice || (a===typ.mestsky && styl>.32) ||
+  const balkon=veranda || panel || a===typ.okenice || a===typ.palac || (a===typ.mestsky && styl>.32) ||
     (a===typ.omitka && styl>.72);
   if (balkon && patra>1 && L>3.9 && rozpocet.vyzdoba>=28) {
     const W=veranda ? Math.min(L*.46,9.) : panel ? Math.min(osy.m*1.12,4.7,L*.42) :

@@ -1,0 +1,107 @@
+# Živá planeta zblízka
+
+## Jak se skládá povrch
+
+Hráč se pohybuje v metrech. Výška oka se odvozuje ze stejné kostry jako model
+cestovatele. Všechny výřezy používají stejná pravidla. V nabídce **Data** jsou
+podklady, které se při konkrétním přistání skutečně podařilo použít.
+
+[Mapové polygony](../assets/planeta/online.js) při převodu rozlišují způsob
+využití pozemku a povrch. Polygony obytné zóny mohou kolem domů obsahovat
+trávník, zahradu nebo dvůr. Hřiště, sady, zahrádkářské kolonie a parkové louky
+mají vlastní pravidla. Vyplněné plochy pěších zón, voda a půdorysy domů mají
+před odhadem trávy přednost. [Klasifikátor](../assets/planeta/puda.js) počítá
+s přebytkem zelené, barvou stínu i hustotou přilehlých střech. Podle jednoho
+zeleného pixelu nelze určit, zda jde o zahradu, keř či zelenou střechu.
+
+V Česku hra využívá také [Ortofoto ČR](https://geoportal.gov.cz/php/micka/record/basic/CZ-CUZK-ORTOFOTO-R?dlang=eng)
+z [mapové služby](https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO/MapServer).
+© ČÚZK, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Ze snímku odvozujeme barvu uvnitř půdorysu a odhad trávy. Při načtení jednoho
+online výřezu se žádá jediný obrázek o rozměru 1 024 × 1 024 bodů z území
+1 536 × 1 536 m se středem zaokrouhleným na 0,004°. Služba tak zná prohlíženou
+oblast. V režimu šetření dat a bez internetu se požadavek vynechává.
+Pracovní vlákno obraz po zpracování uvolní. Pro zobrazení zůstane jen maska
+s krokem dva metry uprostřed výřezu a odhady barev. Hranice mohou být posunuté
+a rok, počasí i roční období se u jednotlivých snímků liší. V ostatních zemích
+pomáhá zejména [Sentinel-2](planeta-snimky.md).
+
+## Kde vyrostou stromy
+
+Hra spojuje [typ biomu](../assets/planeta/oblasti.js), [pokryv a odhad výšek](planeta-porost.md)
+s [podrobnými mapami korun a povrchu](planeta-podrobnosti.md).
+O výsadbě rozhoduje [výška a její průběh v okolí](../assets/planeta/koruny.js).
+Na louce vybíráme spíše vrcholy korun. Viditelné mezery zůstávají volné,
+v trávě nadále rostou nízké trsy. Na sportovních hřištích stromy neumisťujeme.
+Na mapovaných sadech mírného pásu mají ovocné stromy nižší rozvětvení
+a širší korunu, vysoké lesní jehličnany se tam nevysazují. Rozteč kmenů,
+druh, přesný tvar i řádky v sadech jsou odhad.
+
+Ve vlhkém tropickém lese přibývá nižší patro, mladé palmy, široké listy,
+liány, [kořenové náběhy a opad](../assets/planeta/dzungle.js).
+Tyto detaily se používají poblíž postavy. Vlhký opar sílí při chůzi v lese
+a ztrácí se při letu nad korunami. Na okraji lesa a ve městě se řídí i tím,
+kolik lesa je v bezprostředním okolí. Není to údaj o skutečné vlhkosti.
+Při přepínání detailu zůstanou hlavní stromy na stejných místech.
+Kolize a kamera používají [index právě načtených kmenů](../assets/planeta/prekazky.js).
+Pružné větve a nízké rostliny jsou průchozí.
+
+## Cesty a voda
+
+- U [mostů](../assets/planeta/mosty.js) je výška pochozí plochy odvozená od
+  obou nástupů, vzdálenosti od nich a terénu. Přerušené osy se spojují
+  i na hranách dlaždic. U lávek pomáhají příčné řezy mapovým obrysem.
+  Pod mostem zůstává řeka nebo cesta. Strop a zábradlí omezují pohyb.
+  Výška nad hladinou, podpěry a tvar zábradlí jsou odhady.
+- Schody na svahu vycházejí ze známé trasy a výškového rozdílu. Výška
+  jednoho stupně nepřekročí 15,8 cm. U krátkého nebo velmi prudkého úseku
+  zůstane souvislá plocha. Skutečný počet stupňů hra nezná.
+- Při [zpřesnění břehu](../assets/planeta/brehy.js) se měří vzdálenost od hran
+  vektorové mapy. Při protnutí terénu s vodou mohou v zastavěných oblastech
+  vzniknout opěrné zdi. Ovladač postavy používá stejnou rovinu jako horní plocha.
+  Ve výřezu je dosud jedna společná hladina. Tok přes několik různých
+  výšek, jezy a nádrže v různých nadmořských výškách zůstávají omezením.
+- V místech s hrubým výškopisem hra [tlumí zbytky střech](../assets/planeta/podklad-mesta.js)
+  v reliéfu porovnáním protilehlých vzorků. Terén z DMR 5G se takto nevyhlazuje.
+
+## Materiály
+
+[Licence ambientCG](https://docs.ambientcg.com/license/) uvolňuje zdrojové
+materiály jako [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+Jde o fotografie typů povrchu. Nezachycují konkrétní ulici ani konkrétní fasádu.
+
+| Materiál | Sada |
+| --- | --- |
+| Trávník | [Ground037](https://ambientcg.com/a/Ground037) |
+| Lesní půda | [Ground020](https://ambientcg.com/a/Ground020) |
+| Písek | [Ground080](https://ambientcg.com/a/Ground080) |
+| Kámen | [Rock063](https://ambientcg.com/a/Rock063) |
+| Omítka | [PaintedPlaster017](https://ambientcg.com/a/PaintedPlaster017) |
+| Cihly | [Bricks105](https://ambientcg.com/a/Bricks105) |
+| Asfalt | [Asphalt033](https://ambientcg.com/a/Asphalt033) |
+| Dlažba | [PavingStones036](https://ambientcg.com/a/PavingStones036) |
+
+[Generátor](../tools/priprav_planeta_povrchy.mjs) očekává rozbalené sady 1K-JPG
+v jednom adresáři a ImageMagick s podporou WebP. Do dvou vrstev pro každý
+povrch balí odchylku od průměrného odstínu s okolním zastíněním, normálu
+a drsnost. [Společný soubor](../data/planeta/povrchy.bin) má asi 680 kB.
+Používá se i v režimu bez internetu. Při výpadku zůstane procedurální materiál.
+
+```sh
+node tools/priprav_planeta_povrchy.mjs /tmp/ambientcg
+node --test tools/test_planeta_priroda.mjs
+```
+
+## Opakovatelná kontrola v prohlížeči
+
+[Delší test](../tools/test_planeta_krajiny.cjs) postupně projde 116 různých
+bodů. Kontroluje zprávy z pracovního vlákna, konečnost souřadnic,
+výšku mostů, pohyb a vzlet. Když je zvolen výstupní adresář, uloží záběry
+za postavou, z očí a po vzletu. Na vodě se začíná ve visu a v podchodu může
+výšku omezit strop. Výsledek nevypovídá o geodetické přesnosti konkrétního domu.
+Test používá skutečné služby, běží ručně mimo průběžnou integraci.
+Pro kontrolu dílčí změny lze zadat názvy vybraných míst.
+
+```sh
+PLANETA_URL=http://127.0.0.1:8000/ PLANETA_FOTO=/tmp/vyrezy node tools/test_planeta_krajiny.cjs amaz ladronka ovocny tyn peking
+```

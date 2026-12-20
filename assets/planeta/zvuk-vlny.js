@@ -1,6 +1,6 @@
 // Původní krátké vzorky. Vznikají lokálně z šumu, mechanických pulzů a
 // rezonancí, bez mikrofonu, nahrávek řeči a stahování zvukových souborů.
-import { generator } from './prostor.js?v=8a021b73';
+import { generator } from './prostor.js?v=043d9c8a';
 export function banka(ctx) {
   const f=Math.min(24000,ctx.sampleRate), nahoda=generator('vlny na brehu');
   function vlna(delka, vzorek, smycka=false) {
@@ -59,5 +59,33 @@ export function banka(ctx) {
   const zvonek=vlna(1.38,(t,r)=>Math.min(1,t*700)*(
     Math.exp(-4.6*t)*(.32*Math.sin(2*Math.PI*1402*t)+.18*Math.sin(2*Math.PI*1407*t))+
     Math.exp(-9*t)*.21*Math.sin(2*Math.PI*2982*t)+.25*r*Math.exp(-139*t)));
-  return { sum, vitr, motor, hlasy, krok, zvonek };
+  // Tření řetězu, jednotlivá cvaknutí cvrčku zadního náboje.
+  const retez=vlna(1.6,(t,r)=>{
+    const u=t*17.5%1;
+    return Math.exp(-14*u)*(.18*Math.sin(t*17398)+.64*r)+r*.051;
+  },true);
+  const kridla=vlna(.86,(t,r)=>{
+    const u=t*(9.6-1.42*t)%1;
+    return r*Math.exp(-52*(u-.48)**2);
+  });
+  let hlasivka=0;
+  const skrek=vlna(.55,(t,r)=>{
+    const hz=632+251*Math.sin(t*10.4)+59*Math.sin(t*110)+r*81;
+    hlasivka+=hz*2*Math.PI/f;
+    return Math.min(1,t*42)*(.39*Math.sin(hlasivka)+.23*Math.sin(hlasivka*2.03)+
+      .166*Math.sin(hlasivka*4.06)+.24*r)*(.77+.21*Math.cos(112*t));
+  });
+  const cikady=vlna(4.5,(t,r)=>{
+    const a=2*Math.PI*t;
+    const pulz=Math.sin(a*42.222+.7*Math.sin(a*2.444));
+    const zbor=.24+.37*Math.sin(a*.444)**4+.39*Math.sin(a*.667+.32)**2;
+    return zbor*(.42+.58*pulz**2)*(.51*r+.21*Math.sin(a*4218+.85*Math.sin(a*104))
+      +.117*Math.sin(a*4371+.59*Math.sin(a*93)));
+  },true);
+  const kvaknuti=vlna(.47,(t,r)=>{
+    const a=2*Math.PI*t*(451-108*t)+.21*Math.sin(195*t);
+    return (.23+.77*Math.sin(114*t)**2)*(.52*Math.sin(a)+.21*Math.sin(2*a)+
+      .12*Math.sin(4*a)+r*.082);
+  });
+  return { sum, vitr, motor, hlasy, krok, zvonek, retez, kridla, skrek, cikady, kvaknuti };
 }

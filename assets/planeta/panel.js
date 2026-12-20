@@ -191,7 +191,10 @@ export function panel(d, akce, misto, hrat, signal) {
       $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
         (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
       const { meta, oblast } = zaklad.data;
-      if (meta?.dmr5g || meta?.dmp) $('zdroje').textContent += ' · © ČÚZK';
+      if (meta?.vida) $('zdroje').textContent += ' · © VIDA';
+      if (meta?.osmBudovy) $('zdroje').textContent += ' · Esri';
+      if (meta?.rso) $('zdroje').textContent += ' · © ČSÚ';
+      if (meta?.dmr5g || meta?.dmp || meta?.ortofoto) $('zdroje').textContent += ' · © ČÚZK';
       if (meta?.openBuildings) $('zdroje').textContent += ' · Google Open Buildings';
       if (oblast.snimky.chm) $('zdroje').textContent += ' · Meta/WRI';
       if (meta?.gem15) $('zdroje').textContent += ' · Google GEM-15';

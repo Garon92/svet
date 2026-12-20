@@ -1,11 +1,14 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=8a021b73';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=043d9c8a';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=8a021b73';
-import { lzeZastresit } from './domy.js?v=8a021b73';
+import { meze, omez, generator } from './prostor.js?v=043d9c8a';
+import { lzeZastresit } from './domy.js?v=043d9c8a';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=043d9c8a';
+import { sikmyPrurez } from './strechy.js?v=043d9c8a';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
-  sand:0xd9bf91, green:0x64906a, blue:0x5b80a5, orange:0xd17739, silver:0xb8bbba };
+  sand:0xd9bf91, green:0x64906a, blue:0x5b80a5, orange:0xd17739, silver:0xb8bbba,
+  darkgrey:0x626568, firebrick:0xb22222, maroon:0x800000, lightgray:0xd3d3d3, lightgrey:0xd3d3d3 };
 function odstin(text) {
   const k = String(text || '').toLowerCase().trim();
   if (/^#[0-9a-f]{6}$/.test(k)) return Number.parseInt(k.slice(1),16);
@@ -22,6 +25,16 @@ export function atributyBudovy(t) {
   const levels = cislo(t['building:levels'] ?? t.levels,300);
   const spodek = cislo(t.min_height ?? t.render_min_height,1200);
   const info = { h: vyska || model };
+  const druh=t.building && t.building!=='yes' ? t.building : t.class;
+  for (const [k,v] of [['typ',druh],['subtype',t.subtype],['tvar',t['roof:shape']],
+      ['material',t['building:material']],['materialStrechy',t['roof:material']]]) {
+    if (typeof v==='string' && /^[a-z_-]{2,43}$/.test(v)) info[k]=v;
+  }
+  const hreben=cislo(t['roof:height'],250);
+  if (hreben) info.vyskaStrechy=hreben;
+  if (['along','across'].includes(t['roof:orientation'])) info.orientaceStrechy=t['roof:orientation'];
+  const azimut=t['roof:direction'];
+  if (azimut!=null && azimut!=='' && +azimut>=0 && +azimut<=360) info.smerStrechy=+azimut;
   if (vyska) info.mereni = true;
   if (levels) info.levels = levels;
   if (spodek) info.spodek = spodek;
@@ -86,22 +99,43 @@ function zalozeni(buildings) {
     const k=celky.get(b.rodic);
     const m=meze(b.p);
     k.n++;
-    if (b.spodek || b.min_height) k.zvyseni=true;
+    if (b.spodek || b.min_height) {
+      k.zvyseni=true;
+      if (b.dilOMT && b.h-(b.spodek || b.min_height)<=4.1) k.presahy=(k.presahy || 0)+1;
+    }
     if (b.material==='stone') {
       k.kamen=true;
       if (b.h>9 && plocha(b.p)<12 && b.h-(b.spodek || 0)>5) k.sloup=true;
     }
     if (b.tvar==='pyramidal' && b.spodek>0 && plocha(b.p)<4) k.fialy=true;
+    if (b.tvar==='pyramidal' && b.h>24 && b.vyskaStrechy>7) k.spice=true;
+    if(b.dilOMT && b.h>(k.vrchol || 0)) {
+      k.vrchol=b.h;
+      k.vysokaVez=b.spodek>14 && b.h-b.spodek>=8 && b.p.length>=6 &&
+        b.p.length<=18 && plocha(b.p)<110;
+    }
+    if (b.material==='wood') k.drevo=true;
+    if(b.dilOMT && b.omitka!=null) {
+      const r=b.omitka>>16, g=b.omitka>>8&255, mod=b.omitka&255;
+      if (Math.max(r,g,mod)-Math.min(r,g,mod)<40 && r>110 && b.h<=11) k.terasy=(k.terasy || 0)+1;
+      if (r>138 && r>g*1.73 && r>mod*1.9) k.drevo=true;
+      if (r>160 && r>g*1.3 && g>mod*1.27 && b.h>5) k.taska=true;
+    }
+    if (b.barvaStrechy!=null && b.vyskaStrechy>0) k.taska=true;
     k.x0=Math.min(k.x0,m.x0); k.x1=Math.max(k.x1,m.x1);
     k.z0=Math.min(k.z0,m.z0); k.z1=Math.max(k.z1,m.z1);
   }
   return (b,teren)=>{
     const k=celky.get(b.rodic || b.id);
-    if (!k || !k.zvyseni || k.n<2) return;
-    const spolecny=k.x1-k.x0<=19 && k.z1-k.z0<=19;
+    if (!k || k.n<2) return;
+    const x=(k.x0+k.x1)/2, z=(k.z0+k.z1)/2;
+    const mala=k.x1-k.x0<=19 && k.z1-k.z0<=19;
+    const pavilon=k.drevo && (k.taska || k.presahy>=3) && k.zvyseni;
+    const spolecny=mala || ((k.spice || k.zvyseni) && k.x1-k.x0<102 && k.z1-k.z0<102);
     return {
-      zaklad:spolecny ? teren((k.x0+k.x1)/2,(k.z0+k.z1)/2) : undefined,
-      kamen:spolecny && k.kamen, fialy:k.fialy, sloup:k.sloup && k.n>=4,
+      x,z,pavilon,terasy:k.terasy>=3,zaklad:spolecny ? teren(x,z) : undefined,
+      vrcholVeze:k.vysokaVez && k.vrchol>29 && k.x1-k.x0<23 && k.z1-k.z0<23 ? k.vrchol : 0,
+      kamen:mala && k.kamen, fialy:k.fialy, spice:k.spice, sloup:k.sloup && k.n>=4,
     };
   };
 }
@@ -147,6 +181,56 @@ export function okoliDomu(buildings) {
   return najdi;
 }
 
+// Mezi dvěma rohy může být příkop, svah nebo okraj nábřeží. Minimum
+// a maximum na stěně leží buď v rohu, nebo na jedné ze tří os sítě
+// v povrch(). Do mediánu rohových výšek tyto průsečíky nezapočítáváme.
+function krajeTerenu(b,teren,krok,rohy) {
+  let min=rohy[0], max=rohy[rohy.length-1];
+  if (!(krok>=.5)) krok=8;
+  for (const p of b.diry ? [b.p,...b.diry] : [b.p]) {
+    for (let i=0,j=p.length-1;i<p.length;j=i++) {
+      const [x,z]=p[j], [u,v]=p[i];
+      if (p!==b.p) {
+        const h=teren(x,z);
+        min=Math.min(min,h); max=Math.max(max,h);
+      }
+      for (let osa=0;osa<3;osa++) {
+        const a=osa===0 ? x : osa===1 ? z : x+z;
+        const c=osa===0 ? u : osa===1 ? v : u+v;
+        const konec=Math.max(a,c)-.00001;
+        for (let r=(Math.floor(Math.min(a,c)/krok)+1)*krok;r<konec;r+=krok) {
+          const f=(r-a)/(c-a), h=teren(x+(u-x)*f,z+(v-z)*f);
+          min=Math.min(min,h); max=Math.max(max,h);
+        }
+      }
+    }
+  }
+  return {min,max};
+}
+
+// U pultové střechy je prvním okrajem nejnižší hrana. Azimut ukazuje
+// směr spádu. Chybí-li u dílčího přesahu, míří ven ze společného tělesa.
+function osaStrechy(b,delka,sirka,celek,x,z) {
+  const napric=b.orientaceStrechy==='across';
+  const bezna=(delka>=sirka)!==napric ? 0 : 1;
+  const pult=b.tvar==='skillion', azimut=b.smerStrechy;
+  let dx, dz;
+  if (Number.isFinite(azimut)) {
+    dx=Math.sin(azimut*Math.PI/180); dz=-Math.cos(azimut*Math.PI/180);
+  } else if (pult && celek) {
+    dx=x-celek.x; dz=z-celek.z;
+    if (Math.hypot(dx,dz)<1) return bezna;
+  } else return bezna;
+  let osa=bezna, nej=-Infinity;
+  for (let i=0;i<4;i++) {
+    const [a,c]=b.p[i], [u,v]=b.p[(i+1)%4];
+    const nx=a+u-2*x, nz=c+v-2*z;
+    const shoda=(nx*dx+nz*dz)/Math.max(.01,Math.hypot(nx,nz));
+    if (shoda>nej) { nej=shoda; osa=i; }
+  }
+  return pult ? osa : osa%2;
+}
+
 export function modelDomu(b, data, profil, teren, okoli) {
   const box = meze(b.p);
   const x = (box.x0+box.x1)/2, z = (box.z0+box.z1)/2;
@@ -182,17 +266,28 @@ export function modelDomu(b, data, profil, teren, okoli) {
       zdroj = 'odhad';
     }
   }
+  const rozsah=b.rozsahPater;
+  const interval=Array.isArray(rozsah) && rozsah.length===2 && rozsah.every(Number.isInteger) &&
+    rozsah[0]>=1 && rozsah[1]>=rozsah[0] && rozsah[1]<=300 && !podlaha && !b.levels;
+  if (interval && (!b.h || zdroj==='ghsl' || zdroj==='okoli' || zdroj==='odhad')) {
+    v=omez(Math.round(v/vyskaPatra),...rozsah)*vyskaPatra;
+    zdroj='patra';
+  }
   const celek=okoli?.zalozeni?.(b,teren);
-  const clanek=!!((b.rodic && m2<4) || (celek?.sloup && b.material==='stone' && m2<230) || ((celek?.kamen || b.material==='stone') &&
-    (m2<12 || v-(podlaha || 0)<2.4)));
+  b=odhadPrvku(b,profil,celek,m2,v);
   const spodek = podlaha > 0 && podlaha < v-.1 ? podlaha : 0;
+  const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek);
   const rozpeti = Math.min(box.x1-box.x0, box.z1-box.z0);
   const sikma = ['gabled','hipped','pyramidal','half-hipped','half_hipped','mansard','gambrel',
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
-  const arch=architektura(b,profil,mistni,m2,v,rozpeti);
-  const odhadSklonu = !clanek && !b.tvar && !spodek && v<27 && rozpeti<96 && m2<4700 &&
-    nahoda() < sklonStrechy(arch,mistni,profil,v);
+  const arch=architektura(b,profil,mistni,m2,v,rozpeti,povrch);
+  const sklon=b.dmp && Number.isFinite(b.sklonDmp) && b.sklonDmp>=0 ? b.sklonDmp : null;
+  const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
+  const mestsky=arch===typ.palac || arch===typ.mestsky;
+  const odhadSklonu = lzeOdhadnout && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
+    v<(mestsky ? 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
+    (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
     pocetVrcholu(b)<=144 && (sikma || odhadSklonu);
   let hreben=0;
@@ -209,29 +304,48 @@ export function modelDomu(b, data, profil, teren, okoli) {
     const statek=arch===typ.statek;
     const odhad=Math.min(zeZdi ? v*(statek ? .99 : .61) : (v-spodek)*(statek ? .445 : .35),
       7.5,sirka*(statek ? .42 : stred ? .31 : .21));
-    hreben=b.vyskaStrechy>0 ? Math.min(zeZdi ? Infinity : v-spodek,b.vyskaStrechy) : odhad;
+    const patra=b.levels || (interval ? rozsah[0] : 0);
+    const patroMin=b.dmp ? 2.55 : 2.35;
+    const misto=(!zeZdi && !spodek && patra) ? Math.max(.19,v-patra*patroMin) : Infinity;
+    const zeSnimku=sklon>=1.65 ? Math.min(.38*v,1.22*sklon,1.44*odhad) : odhad;
+    hreben=b.vyskaStrechy>0 ? Math.min(zeZdi ? Infinity : v-spodek,b.vyskaStrechy) :
+      pagoda ? Math.min(rozpeti*1.04,(v-spodek)*.693) : Math.min(misto,zeSnimku);
     // Výška z mapy zahrnuje i střechu. Počet běžných podlaží naopak ne.
     if (zeZdi) v+=hreben;
   }
   const h = b.p.map(([x,z]) => teren(x,z));
   // Výška je vztažená k terénu po obvodu, nikoli k nejvyššímu svahu.
   // Ponecháme malou rezervu, aby střechu neprořízl jediný vysoký roh.
-  const stredTerenu = stredni(h), nejvyssi = h[h.length-1];
+  h.sort((a,b)=>a-b);
+  const stredTerenu=(h[(h.length-1)>>1]+h[h.length>>1])*.5;
+  const kraj=krajeTerenu(b,teren,data.step,h);
   const zaklad = celek?.zaklad ?? stredTerenu;
-  const y = Math.max(zaklad+v-hreben, nejvyssi+Math.min(1.4, v*.3));
-  const d = { ...box, stit, hreben, vyska:v-spodek-hreben, zdroj, vyskaOSM:zdroj==='vyska' ? b.h : 0,
-    p:b.p, sklenik:b.greenhouse, kamen:b.kamen, min:spodek ? zaklad+spodek : h[0]-1.5, y, styl:nahoda() };
+  // Samostatný přesah může mít nulovou výšku stěny. Výšku střechy
+  // odečteme ještě před přičtením výšky terénu, aby okap nemohl skončit
+  // o zaokrouhlovací chybu níž než podhled téže konstrukce.
+  const vyska=Math.max(0,v-spodek-hreben);
+  const y=Math.max(zaklad+spodek+vyska,kraj.max+Math.min(1.4,(spodek+vyska)*.3));
+  const d = { ...box, stit, hreben, vyska, zdroj, vyskaOSM:zdroj==='vyska' ? b.h : 0,
+    p:b.p, sklenik:b.greenhouse, kamen:b.kamen, min:spodek ? zaklad+spodek : kraj.min-1.5, y, styl:nahoda() };
   if (clanek) d.clanek=true;
+  if (povrch) d.zed=povrch;
+  if (b.schody) d.schody=true;
+  if (celek?.pavilon && d.stit && ['CHN','TWN','KOR','PRK','JPN','VNM','MNG'].includes(profil.stat)) d.glazura=true;
+  if (b.rso) d.rso=true;
+  if (b.rsoPatra) d.rsoPatra=true;
+  if (interval) d.rozsahPater=rozsah;
   if (spodek) d.podchod = true;
   if (b.diry?.length) d.diry = b.diry;
   if (b.overture) d.overture = true;
   if (b.tvar==='flat') d.plocha = true;
-  if (b.levels > 0 && !spodek && d.vyska/b.levels >= 2.2 && d.vyska/b.levels <= 5) d.patra = Math.round(b.levels);
+  if (b.levels > 0 && !spodek && (b.dmp || d.vyska/b.levels >= 2.2 && d.vyska/b.levels <= 5.8)) d.patra = Math.max(1,Math.round(b.levels));
+  if (interval) d.patra=omez(Math.round(d.vyska/vyskaPatra),...rozsah);
   vlastnostiPruceli(d,b,arch,mistni);
   if (stit) {
     const jednoducha = !b.diry?.length && lzeZastresit(b.p,x,z);
     const mansarda = b.tvar==='mansard' || b.tvar==='gambrel';
     if (!jednoducha) d.modelStrechy=mansarda ? 'mansard' : 'sit';
+    else if (pagoda) d.modelStrechy='pagoda';
     else if (b.tvar==='onion') d.modelStrechy='onion';
     else if (b.tvar==='dome' || b.tvar==='round') d.modelStrechy='dome';
     else if (mansarda) d.modelStrechy='mansarda';
@@ -248,12 +362,12 @@ export function modelDomu(b, data, profil, teren, okoli) {
       return Math.abs((x-u)*(x-a)+(z-v)*(z-c))<.32*Math.hypot(x-u,z-v)*Math.hypot(x-a,z-c);
     });
     if (pravy) {
-      const osa=delka>=sirka ? 0 : 1;
+      const osa=osaStrechy(b,delka,sirka,celek,x,z);
       const sedlo=b.tvar==='gabled' || b.tvar==='saltbox' || (!b.tvar &&
         (arch===typ.statek || arch===typ.radovy || profil.valba>.5 && nahoda()<.72));
       if (sedlo) {
         d.sedlo=osa;
-        if (stred && hreben>2.65 && d.vyska>5 && Math.max(delka,sirka)>=12 &&
+        if (stred && !d.zed && !d.clanek && !d.hospodarska && hreben>2.65 && d.vyska>5 && Math.max(delka,sirka)>=12 &&
             Math.min(delka,sirka)>=5 && d.styl>.33) {
           d.osa=osa;
           d.modelStrechy='vikyre';
@@ -262,6 +376,13 @@ export function modelDomu(b, data, profil, teren, okoli) {
         d.osa=osa;
         d.modelStrechy=b.tvar==='skillion' ? 'pult' : d.modelStrechy==='mansarda' ? 'mansardaHreben' : 'valba';
       }
+    }
+  }
+  if (stit && d.sedlo==null && d.osa==null && (b.tvar==='skillion' || b.tvar==='gabled')) {
+    const svah=sikmyPrurez(b,celek,m2);
+    if (svah) {
+      d.svah=svah;
+      d.modelStrechy=b.tvar==='skillion' ? 'pultSlozeny' : 'sedloSlozene';
     }
   }
   if (typeof b.materialStrechy==='string') d.materialStrechy=b.materialStrechy;

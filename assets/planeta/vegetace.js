@@ -1,11 +1,12 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator, povrch } from './prostor.js?v=8a021b73';
+import { generator, povrch } from './prostor.js?v=043d9c8a';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
   prales:   [8.6, 6.4, 5.2, [0x367944, 0x519443, 0x76ad41]],
+  ovocny:   [2.78, 2.67, 1.65,[0x417332, 0x6a9c35, 0xa2be55]],
   listnac:  [5.4, 4.8, 4.3, [0x477f2c, 0x619634, 0x91b543]],
   briza:    [6.8, 3.2, 4.6, [0x669131, 0x8db642, 0xb6cb58]],
   akacie:   [4.9, 6.1, 1.65,[0x658033, 0x93a53d, 0xa2b24a]],
@@ -27,6 +28,7 @@ function nakresliListi() {
   for (let varianta = 0; varianta < 2; varianta++) {
     g.save();
     g.translate(256 + varianta * 512, 256);
+    g.scale(.89,.89);
     for (let i = 0; i < 84; i++) {
       const a = i * 2.4, r = Math.sqrt(nahoda()) * (122 + 78 * nahoda());
       const x = Math.cos(a)*r, y = Math.sin(a)*r;
@@ -65,18 +67,23 @@ function nakresliListi() {
   // Silueta jehličnanu. Drobné větévky směřují od kmene dolů.
   g.save();
   g.beginPath();
-  g.rect(598,512,426,512);
+  g.rect(625,530,391,482);
   g.clip();
-  g.translate(161,0);
-  g.scale(.847,1);
+  // Necháme prázdný pás mezi jehličím a kůrou i v menších úrovních
+  // textury, jinak se u špičky smrku vykreslí kousek vedlejšího kmene.
+  g.translate(215,0);
+  g.scale(.79,1);
+  g.fillStyle=jas(157);
+  g.beginPath();
+  g.moveTo(767,535);g.lineTo(776,730);g.lineTo(755,740);g.fill();
   for (let i = 0; i < 135; i++) {
-    const t = nahoda(), y = 525 + 395*t, r = (i%2 ? 1 : -1)*(16 + t*(126+88*nahoda()));
+    const t = nahoda(), y = 553 + 359*t, r = (i%2 ? 1 : -1)*(4 + t*(118+104*nahoda()));
     const sklon = 21 + nahoda()*37, v = 124 + nahoda()*94;
     for (let j = 0; j < 40; j++) {
       const u = j/40;
       g.fillStyle = jas(v+nahoda()*36);
       g.beginPath();
-      g.ellipse(768+r*u, y+sklon*u+nahoda()*15, 5+nahoda()*4,7+nahoda()*21,
+      g.ellipse(768+r*u, y+sklon*u+nahoda()*15, 3+nahoda()*4,4+nahoda()*(11+12*t),
         Math.sign(r)*(.1+nahoda()*.55),0,Math.PI*2);
       g.fill();
     }
@@ -134,14 +141,15 @@ export function atlasListi() {
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.
 // Kmeny i listy proto sdílejí indexovanou síť, materiál a stínový průchod.
 export function strom(druhyTyp, detail, oblast) {
-  const druh = oblast.stromy[Number(druhyTyp)];
+  const druh = druhyTyp===3 ? 'ovocny' : oblast.stromy[Number(druhyTyp)];
+  const sad=druh==='ovocny';
   const [v, r, h, barvy] = druhy[druh];
   const body = [], odstiny = [], normaly = [], uv = [], index = [];
   const nahoda = generator(['porost', druh]);
   const palma = druh === 'palma', datle = palma && oblast.pas === 'sucho';
   const jehlici = druh === 'smrk' || druh === 'cypris';
-  const kura = new T.Color(druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : 0x735640);
-  const sirka = druh === 'ker' ? .062 : druh === 'prales' ? .52 : palma && !datle ? .23 : .315;
+  const kura = new T.Color(druh === 'prales' ? 0x655440 : druh === 'briza' ? 0xdfddce : palma ? 0x957457 : druh === 'akacie' ? 0x695343 : 0x735640);
+  const sirka = sad ? .174 : druh === 'ker' ? .062 : druh === 'prales' ? .382 : palma && !datle ? .23 : .315;
   const barva = barvy.map(b => new T.Color(b));
   function bod(x, y, z, nx, ny, nz, c, jas, u, v) {
     body.push(x,y,z);
@@ -177,8 +185,8 @@ export function strom(druhyTyp, detail, oblast) {
     const prvni = body.length/3;
     for (const j of [-1,1]) for (const i of [-1,1]) {
       const bx = dx*i*w - dz*j*sklon, bz = dz*i*w + dx*j*sklon;
-      const u = typ === 2 ? .586 + (i+1)*.207 : (typ + .5 + i*.49)/2;
-      const v = (typ === 2 ? .25 : .75) + j*.247;
+      const u = typ === 2 ? .607 + (i+1)*.195 : (typ + .5 + i*.472)/2;
+      const v = (typ === 2 ? .25 : .75) + j*.236;
       bod(x+bx, y+j*vyska, z+bz, bx+x*.34, w*(.88+.48*j), bz+z*.34,
         c,sila*(1+.34*j),u,v);
     }
@@ -216,6 +224,23 @@ export function strom(druhyTyp, detail, oblast) {
         if (j) plocha(k-4,k-3,k-2,k-1);
       }
     }
+  } else if (sad && detail) {
+    // Po řezu roste několik kosterních větví do stran. Koruna začíná
+    // níž a zůstává uprostřed otevřená, i zespoda jsou vidět rozsochy.
+    for(let i=0;i<5;i++) {
+      const a=i*2.4, dx=Math.cos(a), dz=Math.sin(a);
+      const vyska=1.28+.18*i, ohyb=2.25+.47*nahoda();
+      const lom=.69+.35*nahoda();
+      vetev(x*.66,vyska,0,dx*lom,ohyb,dz*lom,.087,.054,4);
+      for(const s of [-1,1]){
+        const u=a+s*.38,d=r*(s>0?.71:.37),b=Math.cos(u)*d,c=Math.sin(u)*d;
+        const y=ohyb+.65+.61*nahoda()+(s<0?.45:0);
+        vetev(dx*lom,ohyb,dz*lom,b,y,c,.048,.019,3);
+        const ton=barva[(i+(s>0?0:1))%3];
+        trs(b,y,c,1.51,1.13,u+.74,.74,ton,1.04,i%2);
+        trs(b,y+.18,c,1.32,.81,u+2.03,-1.12,ton,.96,1-i%2);
+      }
+    }
   } else if (jehlici) {
     for (let i = 0; i < (detail ? 5 : 3); i++) {
       trs(x*.55,v,0, r*1.24,h,i*1.89,.04*i,barva[i%3],1.04,2);
@@ -238,7 +263,7 @@ export function strom(druhyTyp, detail, oblast) {
         // ve spodním patře. Jediná větev nezabere celou šířku stromu.
         const w = r*(.48+nahoda()*.21)*(druh==='prales' ? .61+t*.29 : 1);
         if (i<7) {
-          const t = .33+.053*i;
+          const t = druh==='prales' ? .54+.046*i : .33+.053*i;
           const k = t < .46 ? t/.46*.62 : .62+(t-.46)*.38/.54;
           if (rozlozita && i<5) {
             const bx = dx*.61+.18*Math.sin(a), bz = dz*.55, by = v*t+(dy-v*t)*.35;
@@ -265,7 +290,7 @@ export function strom(druhyTyp, detail, oblast) {
       trs(x,y+.28*h,0,r*1.3,h*.1,.14,r*1.26,barva[2],.97,1);
     }
   }
-  if (detail && !palma && druh!=='akacie' && druh!=='borovice') {
+  if (detail && !sad && !palma && druh!=='akacie' && druh!=='borovice') {
     // Kořenové náběhy a drobné rozvětvení. Limit 190 trojúhelníků na instanci.
     for(let i=0;i<5;i++){
       const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a);
@@ -282,7 +307,7 @@ export function strom(druhyTyp, detail, oblast) {
     }
   }
   const geo = new T.BufferGeometry();
-  geo.userData.opada=['listnac','briza','ker'].includes(druh);
+  geo.userData.opada=['ovocny','listnac','briza','ker'].includes(druh);
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
@@ -312,6 +337,7 @@ export function podStromy(data) {
       }`
   });
   const polomer = data.oblast.stromy.map(d => d === 'palma' ? 2.85 : druhy[d][1]*1.12);
+  polomer[3]=druhy.ovocny[1]*1.12;
   return {
     pridej(skupina, les) {
       if (!les.length) return;
@@ -350,8 +376,9 @@ export function trava(oblast) {
     const a=i*2.15, x=Math.cos(a), z=Math.sin(a);
     const k=body.length/3;
     for (const t of [0,1]) for (const s of [-1,1]) {
-      const bok = .22 + t*.15;
-      body.push(x*s*1.22+z*bok, -.085+t*(.57+i*.023), z*s*1.22-x*bok);
+      const bok = [.11,-.29,.34][i]+t*.05;
+      const delka=[.58,.46,.39][i];
+      body.push(x*s*delka+z*bok, -.052+t*(.46+i*.027), z*s*delka-x*bok);
       normaly.push(z*.6,.8,-x*.6);
       (t ? vrch : od).toArray(odstiny,odstiny.length);
       uv.push((516+t*77)/1024, (213-s*200)/1024);

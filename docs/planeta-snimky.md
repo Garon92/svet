@@ -10,9 +10,18 @@ nebo se zákazem od rodiče žádný doplněk nevyžaduje externí přenos.
 ## Půdorysy, části domů a jejich výška
 
 Základem jsou [vektorové dlaždice atlasu](planeta-online.md).
+Na webu hru doplňuje vrstva OpenStreetMap Buildings od Esri, mimo Evropu podle
+dostupnosti také VIDA. V Česku se porovnávají [údaje ČSÚ a ČÚZK](planeta-podrobnosti.md).
+K odhadu zeleně a barvy střech slouží i [Ortofoto ČR](planeta-priroda.md).
+
+### Volitelný místní průzkum
+
+Na lokálním serveru lze k adrese stránky přidat `?pruzkum=overture`.
+[Provozovatel určuje připravené PMTiles pouze pro zkoumání dat](https://docs.overturemaps.org/getting-data/cloud-sources/#pmtiles).
+Veřejná verze tento přepínač ignoruje a na uvedený archiv se nepřipojuje.
 [Čtečka PMTiles v3](../assets/planeta/archiv.js) vyhledá v [otevřeném archivu Overture Maps](https://docs.overturemaps.org/examples/overture-tiles/)
 podle Hilbertova pořadí nejvýše šest blízkých dlaždic na úrovni 14.
-Hra využívá vydání 2026-12-16.0, vrstvy building a building_part.
+Tento náhled využívá vydání 2026-12-16.0, vrstvy building a building_part.
 [Sloučení](../assets/planeta/overture.js) na hranici dlaždice rozřízne původní budovy,
 aby po přidání podrobnější vrstvy nevznikly dva domy na sobě. Pokud části pokrývají
 většinu půdorysu, vynechá společný plášť. Na hranicích, u překrývajících se částí
@@ -27,7 +36,9 @@ pod [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 je dostupný ve zdrojovém kódu.
 
 [Údaj o výšce a patrech](planeta-budovy.md) má přednost před odhady.
-U půdorysů bez výšky či pater zkoušíme [ČÚZK DMP OK a Google Open Buildings Temporal](planeta-podrobnosti.md).
+Kde chybí výška, zkoušíme v Česku [DMP OK od ČÚZK](planeta-podrobnosti.md)
+i u budov se zapsaným počtem podlaží. S počtem podlaží pomáhá registr ČSÚ.
+U budov bez obou údajů v pokrytých zemích lze použít také [Google Open Buildings Temporal](planeta-podrobnosti.md).
 Kde chybí i tyto podklady, lze využít [výškovou a populační síť](../assets/planeta/vysky-domu.js)
 Evropské komise, JRC, v kroku tří úhlových vteřin. To je přibližně 93 m
 v severojižním směru. Východozápadní rozměr se zmenšuje se zeměpisnou šířkou.
@@ -100,7 +111,10 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 
 | Doplněk výřezu | Strop požadavků na data | Lhůta |
 | --- | ---: | ---: |
-| Overture | 3,6 MB | 4,25 s |
+| Overture při místním vývoji | 3,6 MB | 4,25 s |
+| OpenStreetMap Buildings od Esri | 850 kB | 3,1 s |
+| VIDA | 1,45 MB | 3,1 s |
+| Ortofoto ČR | 770 kB | 3,1 s |
 | GHS-BUILT-H a GHS-POP | každá vrstva 1,599 MB | 1,9 s |
 | GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
 | Barevný kompozit | 680 kB | 3 s |

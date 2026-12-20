@@ -1,0 +1,232 @@
+// Místní modely bez textur. Osa zobáku či čenichu je -Z. Každý paprsek
+// křídla má vlastní líc a rub. Zápěstí přebírá úhel i polohu lokte.
+const tmava=0x20202a, svetla=0xfff0cc, zluta=0xffc321, cervena=0xe93827, modra=0x1653b0;
+const oko=0x141522, stribrna=0xb6bac2;
+
+// Kresba letky se rozbíhá k vnějšímu konci. Pět různých šířek
+// stačí k naznačení zakulacení a zúžení letky směrem ke špičce.
+function pero(m,s,c,rub,x0,x1,y,z0,z1,r) {
+  const x=x1-x0,z=z1-z0,d=r/Math.hypot(x,z);
+  m.list(c,rub,[[0,0],[.22,-.76],[.63,-1],[.89,-.58],[1,0],[.84,.77],[.36,.96]].map(([u,v])=>
+    [s*(x0+x*u-z*d*v),y+.009*Math.sin(Math.PI*u),z0+z*u+x*d*v]));
+}
+
+function ara(m) {
+  const {oval,tyc,kloub,list}=m;
+  oval(cervena,0,.123,.014,.078,.093,.226,.13);
+  oval(0xa41f32,0,.084,.013,.069,.061,.142);
+  kloub(38,0,.123,.156);
+  for(const s of [-1,1]) {
+    pero(m,s,modra,0x73223c,.011,.078,.129,.125,.455,.027);
+    pero(m,s,cervena,0x752337,.008,.024,.138,.119,.587,.029);
+  }
+  kloub(36,0,.177,-.117);
+  oval(cervena,0,.195,-.173,.078,.079,.089,.42);
+  oval(0xf4ca94,0,.174,-.252,.049,.051,.056);
+  tyc(0xe5b880,[0,.191,-.273],[0,.109,-.308],.03,true);
+  oval(tmava,0,.131,-.258,.032,.024,.038);
+  for(const s of [-1,1]) {
+    oval(svetla,s*.062,.186,-.197,.016,.046,.054);
+    oval(0xe6b353,s*.077,.199,-.201,.008,.012,.012);
+    oval(oko,s*.082,.198,-.201,.005,.008,.007);
+  }
+  for(const s of [-1,1]) {
+    kloub(30*s,.06*s,.157,-.04);
+    list(0xe13722,0x971f2a,[[.036,.165,-.108],[.282,.156,-.105],[.32,.154,.107],[.033,.143,.163]].map(([x,y,z])=>[s*x,y,z]));
+    for(let i=0;i<6;i++) {
+      const x=.052+i*.038;
+      pero(m,s,modra,0x312c5c,x,x+.055,.16-i*.0005,.039,.183-.013*i,.034);
+      pero(m,s,zluta,0xd58432,x,x+.056,.17-i*.0005,-.076,.103-.009*i,.038);
+      pero(m,s,cervena,0xaf1622,x,x+.067,.182-i*.0005,-.116,.024-.008*i,.04);
+    }
+    kloub(31*s,.286*s,.158,-.074);
+    for(let i=0;i<7;i++) {
+      const f=i/6;
+      pero(m,s,i<3 ? 0x1042a2 : 0x1762b9,0x393269,.267,.592-.164*f*f,.164+.001*i,
+        -.102+.029*i,-.028+.182*f,.034);
+      if(i<5) pero(m,s,i<2 ? cervena : 0x329389,0x982835,.236,.396-.08*f,.174,
+        -.109+.034*i,-.078+.042*i,.033);
+    }
+  }
+}
+
+function motyl(m,modry) {
+  const {oval,tyc,kloub,list}=m;
+  const c=modry ? 0x168eed : 0xef941e, b=modry ? 0x61d6ff : 0xffce42;
+  oval(0x26181c,0,0,.002,.003,.004,.021);
+  for(const s of [-1,1]) {
+    tyc(tmava,[s*.001,.003,-.015],[s*.008,.009,-.029],.00064);
+    kloub(32*s,0,0,0);
+    for(const [j,tvar] of [
+      [[.027,-.012],[[0,.003],[.011,-.019],[.056,-.042],[.066,-.038],[.067,-.022],[.051,.004],[.024,.016]]],
+      [[.021,.021],[[0,0],[.05,0],[.052,.019],[.033,.041],[.018,.043],[.005,.028]]],
+    ]) {
+      for(const [r,h,barva] of [[1,-.0001,0x201321],[.84,.0005,c],[.46,.0008,b]]) {
+        const body=tvar.map(([x,z])=>[s*(j[0]+(x-j[0])*r),h,j[1]+(z-j[1])*r]);
+        list(barva,r===1 ? 0x654332 : 0x82563e,body);
+      }
+    }
+    for(let i=0;i<4;i++) {
+      const x=.011+i*.009,z=.035-Math.pow(i-1,2)*.00265;
+      oval(0x33262b,x*s,-.0005,z,.0027,.0005,.0029);
+      oval(0xf5c684,x*s,-.001,z,.0014,.0005,.0016);
+    }
+  }
+}
+
+function holub(m) {
+  const {oval,tyc,kloub}=m;
+  oval(0x93949c,0,.126,.003,.073,.071,.134,.11);
+  oval(0x606574,0,.146,-.071,.058,.061,.07);
+  for(const s of [-1,1]) {
+    kloub(s,.021*s,.088,.004);
+    tyc(0xa45b54,[.022*s,.093,.009],[.025*s,.012,0],.006);
+    for(const x of [-.013,.013]) tyc(0xb05951,[.025*s,.005,0],[.024*s+x,.005,-.033],.004);
+    kloub(38,0,.141,.073);
+    pero(m,s,0x46505f,0x4f535d,.015,.037,.153,.081,.224,.036);
+    kloub(34*s,.044*s,.17,-.055);
+    for(let i=0;i<8;i++) {
+      const v=i/7;
+      pero(m,s,i<4 ? 0x474552 : 0x636674,0x797e88,.056,.32-.18*v*v,.159+i*.0006,-.077+.019*i,.023+.122*v,.029);
+      pero(m,s,stribrna,0x8c8f95,.04,.235-.12*v*v,.171+i*.0004,-.092+.021*i,-.036+.147*v,.024);
+    }
+    kloub(35*s,.052*s,.147,.016);
+    oval(0xadb0b7,.052*s,.144,.045,.03,.048,.108,-.07);
+    for(let j=0;j<2;j++) {
+      oval(0x394252,s*(.079-.009*j),.137,.058+j*.041,.006,.04,.009,-.27);
+    }
+  }
+  kloub(37,0,.165,-.067);
+  oval(0x345e59,0,.191,-.082,.041,.067,.042,-.25);
+  oval(0x6a4567,0,.206,-.075,.042,.034,.041);
+  oval(0x505664,0,.241,-.102,.044,.045,.046);
+  tyc(0x3e3337,[0,.233,-.139],[0,.219,-.188],.015,true);
+  oval(svetla,0,.242,-.147,.01,.009,.014);
+  for(const s of [-1,1]) {
+    oval(0xde7328,.042*s,.249,-.111,.005,.008,.008);
+    oval(oko,.045*s,.249,-.111,.003,.004,.004);
+  }
+}
+
+// Stehna a lýtka navazují na společnou osu. Přední a zadní noha
+// na každé straně se při pomalé chůzi střídají.
+function nohy(m,c,bok,kycel,delka,r,tlapky) {
+  const {oval,tyc,kloub}=m;
+  for(const s of [-1,1]) for(const q of [-1,1]) {
+    const x=bok*s,z=delka*q;
+    kloub(s*q,x,kycel,z);
+    oval(c,x,kycel*.84,z,r*1.35,kycel*.37,r*1.62);
+    tyc(c,[x,kycel*.72,z],[x,kycel*.31,z-q*r*.28],r*.86);
+    tyc(tlapky,[x,kycel*.38,z-q*r*.28],[x,r*.48,z],r*.68);
+    oval(tlapky,x,r*.39,z-r*.18,.81*r,.39*r,1.14*r);
+  }
+  kloub();
+}
+
+function tapir(m) {
+  const {oval,tyc,kloub}=m;
+  const hneda=0x50403a;
+  oval(hneda,0,.724,.025,.423,.451,.769,.09);
+  oval(0x58453d,0,.763,.447,.42,.424,.457);
+  oval(0x4e3d35,0,.733,-.425,.343,.372,.472);
+  nohy(m,hneda,.225,.777,.479,.13,0x312a2b);
+  kloub(8,0,.863,.84);
+  tyc(0x3b302b,[0,.863,.84],[0,.62,.912],.041,true);
+  kloub(7,0,.889,-.52);
+  oval(0x322c2e,0,1.03,-.576,.076,.188,.397,.05);
+  oval(hneda,0,.922,-.772,.242,.219,.386,-.32);
+  oval(0x5c4940,0,.766,-1,.176,.179,.235,-.74);
+  tyc(0x463a34,[0,.781,-1.092],[0,.539,-1.215],.098);
+  oval(0x292326,0,.526,-1.215,.096,.061,.091);
+  for(const s of [-1,1]) {
+    oval(svetla,s*.183,1.113,-.756,.079,.114,.049,-.16,-s*.43);
+    oval(tmava,s*.179,1.103,-.77,.075,.103,.057,-.16,-s*.43);
+    oval(0x9f8275,s*.199,.927,-.931,.021,.027,.026);
+    oval(oko,s*.212,.926,-.932,.016,.02,.021);
+    oval(0x151519,s*.04,.49,-1.261,.021,.022,.023);
+  }
+}
+
+function kapybara(m) {
+  const {oval,kloub,tyc}=m;
+  oval(0x9b5935,0,.364,.074,.239,.282,.515,.045);
+  oval(0xb57845,0,.367,-.167,.215,.252,.315,.16);
+  nohy(m,0x925935,.136,.344,.266,.069,0x623b2a);
+  kloub(7,0,.427,-.25);
+  oval(0xb37849,0,.492,-.38,.165,.177,.199,-.066);
+  oval(0x925934,0,.457,-.515,.14,.12,.143,-.13);
+  oval(0x6f4532,0,.469,-.613,.102,.069,.068,-.16);
+  for(const s of [-1,1]) {
+    oval(0x773f28,.123*s,.632,-.326,.048,.063,.029,.08,-s*.57);
+    oval(0xc78259,.127*s,.633,-.346,.031,.043,.018,.08,-s*.57);
+    oval(0x312630,.136*s,.545,-.47,.018,.017,.024);
+    oval(0x241d1b,.061*s,.497,-.66,.018,.014,.018);
+    tyc(0x512d28,[0,.405,-.646],[s*.078,.405,-.616],.006);
+  }
+}
+
+function liska(m) {
+  const {oval,tyc,kloub}=m;
+  const kuze=0xb54719;
+  oval(kuze,0,.34,.031,.138,.172,.35);
+  oval(svetla,0,.294,-.16,.104,.129,.163);
+  nohy(m,kuze,.077,.349,.202,.045,0x382425);
+  kloub(8,0,.371,.36);
+  oval(kuze,0,.31,.554,.061,.085,.261,.292);
+  oval(svetla,0,.233,.786,.047,.061,.114,.44);
+  kloub(7,0,.394,-.214);
+  oval(kuze,0,.46,-.286,.119,.121,.149,-.33);
+  oval(svetla,0,.408,-.364,.086,.059,.113,-.31);
+  tyc(kuze,[0,.468,-.354],[0,.401,-.527],.064,true);
+  oval(tmava,0,.403,-.522,.02,.017,.021);
+  for(const s of [-1,1]) {
+    tyc(kuze,[.062*s,.538,-.282],[.093*s,.671,-.261],.052,true);
+    tyc(0x3b2225,[.061*s,.548,-.318],[.094*s,.667,-.27],.035,true);
+    oval(oko,.067*s,.491,-.397,.011,.013,.012);
+  }
+}
+
+export const priroda={ara,holub,tapir,kapybara,liska,morfo:m=>motyl(m,true),motyl:m=>motyl(m,false)};
+
+export const pohybPrirody=`
+attribute vec4 kloub;
+attribute vec4 provozZ;
+attribute vec3 zivot;
+attribute float povrchZ;
+uniform float zCas;
+mat3 kridlo(float a){
+  float c=cos(a), s=sin(a);
+  return mat3(c,s,0., -s,c,0., 0.,0.,1.);
+}
+mat3 pohybZ(){
+  float i=abs(kloub.w), s=sign(kloub.w), cas=zCas+zivot.z*20.;
+  float a=0., b=0., f=zivot.x, krok=zivot.y;
+  if(i==30.) return kridlo(s*(.236+.72*krok*sin(f)));
+  if(i==31.) return kridlo(s*(.073+.995*krok*sin(f-.39)));
+  if(i==32.) return kridlo(s*(.457+.813*sin(f)));
+  if(i==34.) return kridlo(s*(.11+1.16*sin(f)));
+  if(i==1.) a=s*.34*sin(f)*krok;
+  if(i==7.) {
+    b=.224*sin(.78*cas);
+    a=-(1.-.84*krok)*.765*smoothstep(-.4,.51,sin(1.36*cas));
+  }
+  if(i==8.) b=.36*sin(2.94*cas);
+  if(i==36.) b=.167*sin(1.68*cas);
+  if(i==37.) {
+    b=.48*sin(2.07*cas);
+    a=-1.45*(1.-provozZ.y)*pow(max(0.,cos(cas*4.8)),5.);
+  }
+  if(i==38.) a=.067*sin(f-.85);
+  float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
+}
+vec3 telo(vec3 pos) {
+  float i=abs(kloub.w), s=sign(kloub.w);
+  if(i==31.) {
+    vec3 kost=vec3(.226*s,.001,-.034);
+    pos+=kridlo(s*(.236+.72*zivot.y*sin(zivot.x)))*kost-kost;
+  }
+  if((i==34. && provozZ.y<.03) || (i==35. && provozZ.y>=.03)) return vec3(0.,.14,0.);
+  if(i==37.) pos.z-=.026*sin(zivot.x);
+  return pos;
+}`;

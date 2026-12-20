@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=8a021b73';
+import { vBudove, zMapy } from './prostor.js?v=043d9c8a';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -53,7 +53,7 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   const h = 'Přibližná výška tohoto bodu je ' + vyska.toLocaleString('cs-CZ') + ' m n. m.';
   const puvod = odhad ? 'Přehledová mapa ukazuje velké tvary zemského povrchu. Podrobnosti jsou odhad.' : (data.oblast?.snimky?.druzice ? 'Výška terénu je z mapy. Barvu upravujeme podle družicového snímku, nerovnosti povrchu přidala hra.' : 'Výška terénu vychází z mapy. Barvu a drobné nerovnosti přidala hra.');
   if (druh === 'strom') return { id: 'strom', nazev: 'Strom', popis: 'Porovnej koruny blízkých stromů. ' + (data.oblast?.nazev ? 'Krajina kolem nás patří do oblasti „' + data.oblast.nazev + '“.' : 'Který z nich bude mít největší stín?'),
-    puvod: data.oblast?.snimky?.pocetKorun ? 'U některých stromů pomohl odhad výšky porostu z družice. Přesné místo kmene, druh i tvar koruny vybrala hra.' : 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
+    puvod: (data.oblast?.snimky?.pocetKorun || data.oblast?.snimky?.chm) ? 'U některých stromů pomohl odhad výšky porostu z družice. Přesné místo kmene, druh i tvar koruny vybrala hra.' : 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
   if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
     popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
     puvod: odhad ? puvod : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
@@ -86,6 +86,8 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
     if (dum) return { id: 'dum', nazev: dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
       puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' :
+        dum.rsoPatra ? 'Výška je odhad podle počtu nadzemních podlaží z registru ČSÚ.' :
+        dum.rozsahPater ? 'ČSÚ uvádí rozpětí počtu podlaží. Hra odhadla výšku budovy.' :
         dum.zdroj === 'patra' ? 'Hra odhadla výšku podle počtu podlaží v mapě.' :
         dum.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
         dum.zdroj === 'dmp' ? 'Výška vychází z rozdílu povrchu a terénu v datech ČÚZK.' :
@@ -94,11 +96,12 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
         dum.zdroj === 'snimky' ? 'Hra odhadla výšku porovnáním fotografií z ulice.' :
         dum.zdroj === 'model' ? 'Výška pochází z modelu v mapové dlaždici.' :
         'Výška je odhad.') + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
-        (dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
+        (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
+          dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :
           dum.pruceli?.roztec ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
           dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '') +
-        (dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
+        (dum.letecky ? ' Odstín střechy vychází z leteckého snímku ČÚZK.' : dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
       puvod: 'Z mapy známe průběh cest. Povrch, obrubníky a chybějící údaje o šířce doplnila hra.' };
   }

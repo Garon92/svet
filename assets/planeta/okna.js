@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=8a021b73';
+import { skla } from './ctvrt.js?v=043d9c8a';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -13,6 +13,7 @@ function linearni(rgb) {
 export const okno=`
 float h = (y-spodek)/(vrsek-spodek);
 float sx = (uvOkna.x-.5)/pul;
+bool pracovna=druh==1. || druh==18. || druh==19. || druh==20.;
 vec3 pohled = normalize(vViewPosition) * mat3(viewMatrix);
 vec3 normalZdi = normalize(vNormal) * mat3(viewMatrix);
 if (dot(pohled,normalZdi)<0.) normalZdi=-normalZdi;
@@ -49,25 +50,65 @@ if (delkaPaprsku<1.) {
 }
 if (dal<93.) {
   if (vyloha) {
-    // Regál před zadní stěnou a nižší pult blíže ke sklu.
-    vec2 police=(pozice+smer*.74)*vec2(12.,4.);
-    float zbozi=hash2(klic+floor(police));
-    if(delkaPaprsku>.74 && police.y<3.) {
-      float sirkaPosudu=.63+.28*sloupec;
-      if(fract(police.x)<sirkaPosudu && fract(police.y)<.19+.57*zbozi) {
-        uvnitr=mix(vec3(.054,.171,.143),vec3(.81,.321,.056),zbozi);
-        svetlo=.39;
-      }
-      if(fract(police.y)<.08) { uvnitr=vec3(.059,.034,.019); svetlo=.085; }
-    }
+    // Směr a poloha celé stěny vyberou provozovnu. Obsah výkladů
+    // se mění po polích, ale svítidla a příčky patří k sobě.
+    float provoz=hash2(vec2(floor(dot(misto.xz,normalZdi.xz)*.43+.5),druh));
     vec2 pult=pozice+smer*.236;
-    if(delkaPaprsku>.236 && pult.y<.34 && pult.x>.08 && pult.x<.92) {
-      uvnitr=vec3(.22,.123,.068)*(.6+.31*step(.06,fract(pult.x*16.)));
-      svetlo=.09;
+    if(provoz<.37) {
+      // Stoly a židle, teplá závěsná svítidla a opěradlo lavice.
+      vec2 lavice=pozice+smer*.66;
+      if(delkaPaprsku>.66 && lavice.y<.378) {
+        uvnitr=vec3(.256,.058,.028)*(.55+.42*step(.036,fract(lavice.x*9.)));
+        svetlo=.24;
+      }
+      vec2 stinidlo=pozice+smer*.44;
+      float lampa=abs(fract(stinidlo.x*2.)-.5);
+      if(delkaPaprsku>.44 && stinidlo.y>.666) {
+        if(lampa<.009) { uvnitr=vec3(.015); svetlo=.035; }
+        if(stinidlo.y<.76 && lampa<.168-1.42*(stinidlo.y-.666)) {
+          uvnitr=vec3(.875,.496,.136);
+          svetlo=stinidlo.y<.689 ? 2.45 : .62;
+        }
+      }
+      float noha=abs(fract(pult.x*2.)-.5);
+      if(delkaPaprsku>.236 && pult.y<.34 &&
+        (noha<.036 || noha<.354 && pult.y>.307 || noha>.39 && noha<.436 && pult.y<.404)) {
+        uvnitr=vec3(.091,.039,.013); svetlo=.075;
+      }
+    } else {
+      bool knihy=provoz>.738;
+      vec2 police=(pozice+smer*.74)*(knihy ? vec2(29.,6.) : vec2(11.,4.));
+      float zbozi=hash2(klic*vec2(17.,8.)+floor(police));
+      if(delkaPaprsku>.74 && police.y<(knihy ? 5. : 3.)) {
+        vec2 kus=fract(police);
+        float horni=knihy ? .56+.38*zbozi : .19+.57*zbozi;
+        if(kus.x<(knihy ? .96 : .63+.28*sloupec) && kus.y<horni) {
+          vec3 obal=mix(vec3(.064,.174,.128),vec3(.641,.177,.054),zbozi);
+          if(knihy && zbozi>.75) obal=vec3(.078,.173,.29);
+          if(abs(kus.y-horni*.76)<.063) obal=mix(obal,vec3(.766,.685,.48),.67);
+          uvnitr=obal; svetlo=.31+.44*zbozi;
+        }
+        if(kus.y<.08) { uvnitr=vec3(.059,.034,.019); svetlo=.085; }
+      }
+      if(delkaPaprsku>.236 && pult.y<.34 && pult.x>.08 && pult.x<.92) {
+        uvnitr=vec3(.22,.123,.068)*(.6+.31*step(.06,fract(pult.x*16.)));
+        svetlo=.09;
+      }
+      if(delkaPaprsku>.43 && abs(fract((pozice.x+smer.x*.43)*3.)-.5)<.043 && pozice.y+smer.y*.43>.8) {
+        uvnitr=vec3(.58,.47,.29);
+        svetlo=1.66;
+      }
     }
-    if(delkaPaprsku>.43 && abs(fract((pozice.x+smer.x*.43)*3.)-.5)<.043 && pozice.y+smer.y*.43>.8) {
-      uvnitr=vec3(.58,.47,.29);
-      svetlo=1.66;
+  } else if (pracovna) {
+    // Vysoký společný podhled, řada svítidel a úzký parapet za sklem.
+    if(delkaPaprsku>.81 && fract((pozice.x+smer.x*.81)*3.)<.48 &&
+       abs(pozice.y+smer.y*.81-.861)<.035) {
+      uvnitr=vec3(.66,.698,.704);
+      svetlo=1.5;
+    }
+    if(delkaPaprsku>.21 && pozice.y+smer.y*.21<.303) {
+      uvnitr=vec3(.074,.083,.089);
+      svetlo=.112;
     }
   } else {
     vec2 stolek=pozice+smer*.36;
@@ -84,7 +125,7 @@ if (dal<93.) {
     }
   }
 }
-if (!vyloha && druh!=5.) {
+if (!vyloha) {
   float okrajZavesu=.56+.32*sloupec+.06*(2.*h-1.)*(2.*h-1.);
   float zav = abs(sx+.08*smer.x);
   if (druh==10. && nahoda>.42) {
@@ -93,7 +134,7 @@ if (!vyloha && druh!=5.) {
   } else if (nahoda<.27 && h>.14+2.7*nahoda) {
     uvnitr=mix(vec3(.343,.339,.312),vec3(.465,.396,.292),sloupec)*(.83+.17*cos(h*161.)*blizko);
     svetlo=.24;
-  } else if (nahoda>.6 && zav>okrajZavesu && druh!=1.) {
+  } else if (nahoda>.6 && zav>okrajZavesu && !pracovna) {
     uvnitr=mix(vec3(.51,.43,.33),vec3(.48,.49,.43),sloupec)*(.77+.21*cos(zav*57.));
     svetlo=.59;
   }
@@ -122,7 +163,7 @@ if (indexSkla>0.) {
   odlesk=mix(odlesk,vzorky[int(indexSkla)],.45);
 }
 float fresnel=pow(1.-min(cosinus,1.),3.);
-float podil=(druh==1. ? .69 : vyloha ? .19 : .28);
+float podil=(druh==1. ? .69 : vyloha ? .19 : pracovna ? .48 : .28);
 podil+=.44*fresnel+.13*sloupec;
 vec3 sklo=mix(uvnitr,odlesk,podil);
 float osteni=min(min(pul-dx,y-spodek),vrsek-y);
@@ -130,7 +171,12 @@ sklo*=.51+.49*smoothstep(0.,.028,osteni);
 sklo*=.71+.29*smoothstep(0.,.065,vrsek-y);
 float pric=min(dx,abs(h-.72)*.66);
 if(druh==1. || druh==4.) pric=.36;
-if(druh==5.) pric=min(abs(dx-.052),abs(h-.61)*.57);
+if(druh==18.) pric=min(abs(dx-pul*.33),abs(h-.716)*.48);
+if(druh==19.) pric=abs(h-.823)*.51;
+if(druh==20.) pric=min(dx,abs(h-.724)*.63);
+if(druh==21.) pric=min(abs(fract(.5+sx*2.5)-.5)*.11,abs(fract(h*4.)-.5)*.13);
+if(druh==23.) pric=min(dx,abs(h-.64)*.67);
+if(druh==24.) pric=min(abs(dx-pul*.334),abs(h-.547)*.51);
 if(druh==7. || druh==15.) pric=min(abs(dx-pul*.33),abs(h-.8)*.55);
 if(druh==10.) pric=min(dx,min(abs(h-.81)*.44,abs(dx-pul*.48)));
 if(druh==17.) pric=min(abs(dx-.064),abs(h-.5)*.51);
@@ -140,6 +186,6 @@ float deleni=(1.-smoothstep(.006,.014,pric))*(1.-smoothstep(70.,170.,dal));
 zed=mix(sklo,ram,deleni);
 mapaLesku=.84*(1.-deleni);
 float sviti=noc*smoothstep(vyloha ? .05 : .53,vyloha ? .37 : .7,nahoda)*(1.-smoothstep(300.,570.,dal));
-totalEmissiveRadiance+=mix(vec3(.88,.371,.12),vec3(.78,.596,.377),sloupec)
+totalEmissiveRadiance+=(pracovna ? vec3(.448,.485,.512) : mix(vec3(.88,.371,.12),vec3(.78,.596,.377),sloupec))
   *sviti*svetlo*(1.-deleni)*(.53+.33*h);
 `;

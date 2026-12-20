@@ -74,7 +74,7 @@ const path = require('node:path');
       console.log(obdobi,nebe,(await mereni()).fps,'FPS');
     }
     const pred=await mereni();
-    if(pred.vrstvy.overture && pred.misto==='online') {
+    if(pred.vrstvy.ulice && pred.misto==='online') {
       await klik('.zp-misto');
       await klik('.zp-ulice');
       await p.waitForFunction(([x,z])=>{

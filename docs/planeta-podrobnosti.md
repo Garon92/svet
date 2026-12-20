@@ -7,12 +7,26 @@ Hra vybírá vrstvy podle místa přistání. Mapové obrysy, dopočítané vý�
 | Co hra zjišťuje | Přednostní zdroj | Kde získá náhradní údaj |
 | --- | --- | --- |
 | Nadmořská výška terénu | V Česku DMR 5G, jinde podle pokrytí GEM-15 DTM | Mapzen Terrain Tiles, při výpadku [místní reliéf](planeta-online.md) |
-| Výška střechy bez přímo zapsané výšky či podlaží | V Česku rozdíl DMP OK a DMR 5G, jinde podle pokrytí Open Buildings Temporal | Průměr GHSL pro okolí, sousední stavby a model podle typu domu |
-| Koruny | CHMv2 s jemným detailem uprostřed výřezu | Na českých plochách se zelení také rozdíl DMP a DMR. Dále [GLAD, WorldCover a herní vegetace](planeta-porost.md) |
+| Půdorysy budov | OpenFreeMap podle OpenStreetMap | V oblastech mimo evropský výřez doplnění z VIDA |
+| Počet nadzemních podlaží | Tam, kde lze přiřadit budovu, český RSO a značky OSM | V ostatních případech odhad podle výšky a typu budovy |
+| Výška střechy | Přímá výška v mapě, v Česku poté rozdíl DMP OK a DMR 5G | Známý počet podlaží, podle pokrytí Open Buildings Temporal, průměr GHSL, okolní stavby a model podle typu domu |
+| Koruny | V české zeleni rozdíl DMP a DMR s kontrolou proti CHMv2, jinde CHMv2 | [GLAD, WorldCover a herní vegetace](planeta-porost.md) |
 
 Při přistání na mapě mají nová data přednost jen tam, kde se načtou platné vzorky. U mezery nebo hranice jemného výškopisu se výška plynule vrací k základnímu terénu v pásu až osmi kroků sítě, tedy 64 m. Rozdílné výškové systémy, překryvy a místní chyby odhadu mohou být při změně výřezu pořád vidět. Připravené výpravy si ponechávají vlastní terén a půdorysy. Z těchto nových podkladů využijí jen CHMv2.
 
 Při zákazu internetu, práci offline nebo nastavení prohlížeče `saveData` se tyto podrobné vrstvy nevyžadují. U zařízení s hlášenou pamětí nejvýše 2 GB, nejvýše dvěma vlákny nebo připojením 2G hra sníží rozlišení DMP a CHM a vynechá oba zdroje od Googlu. Souběžné doplnění omezuje časový limit 3,3 s, u české služby 3,4 s. Narušení jednoho zdroje nevyřadí ostatní.
+
+## Půdorysy a vlastnosti budov
+
+Základní vektorové dlaždice [OpenFreeMap](https://openfreemap.org/) obsahují i výšku určenou pro vykreslení. Ta může být jen zástupná. Samotných 5 m nevypovídá o počtu pater. Hra rozlišuje výšku v metrech zapsanou v mapě, počet podlaží, výškový model a hrubý odhad. Ani hodnotu v metrech z mapy nemusí mít autor geodeticky zaměřenou.
+
+[OpenStreetMap Buildings od Esri](https://www.arcgis.com/home/item.html?id=b9abc540c5524258a673ded17cc5f4f9) dodává blízkým budovám dostupné značky pro účel, výšku, podlaží a vzhled střechy či fasády. © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), [využití veřejných vrstev v aplikacích](https://www.esri.com/arcgis-blog/products/arcgis-living-atlas/mapping/live-openstreetmap-data-in-arcgis). Hra zvolí jedinou regionální službu, pokud možno podle státu z místního atlasu. Z jejího [výřezu PBF](https://github.com/Esri/arcgis-pbf/blob/main/proto/FeatureCollection/FeatureCollection.proto) o straně přibližně 1 120 m využije pouze atributy staveb s odpovídajícím půdorysem. Porovná obálky, plochy i vzorky uvnitř obou obrysů. Zachová původní dvory, průchody a výšky složených částí, například jednotlivých věží kostela. Aktualizace a rozsah dostupných značek se mezi regiony liší. Zvláště v husté zástavbě nebo v okolí hranic může služba vrátit jen část staveb.
+
+[Google–Microsoft–OSM Open Buildings v2.0](https://data.source.coop/vida/google-microsoft-osm-open-buildings/README.md), © VIDA a © OpenStreetMap contributors, ODbL 1.0, je veřejný archiv na Source Cooperative. Prohlížeč z něj mimo evropský region ve výřezu na úrovni 14 přidá půdorysy míst, kde dosud dům chyběl. U kandidátů Googlu vyžaduje skóre alespoň 0,71. Vyřazuje duplicity, domy zasahující do zakreslených budov a půdorysy se středem ve vodě nebo na silnici. Celá scéna sdílí rozpočet 18 000 obrysů a 112 000 vrcholů s původní vrstvou. Automaticky rozpoznané budovy mohou být zastaralé, nepřesné nebo chybné. Výška ani počet podlaží z tohoto archivu nepocházejí.
+
+### Vývojový průzkum Overture
+
+[Podmínky vydání PMTiles Overture](https://docs.overturemaps.org/getting-data/cloud-sources/#pmtiles) vyhrazují tyto dlaždice k prohlížení dat. Veřejná aplikace je nekontaktuje. Při místním vývoji na localhostu lze jednotlivě prohlédnout vydání `2026-12-16.0` s parametrem `?pruzkum=overture`. Pro jednotlivé části staveb se přenese účel z rodičovského záznamu. Výška a počet podlaží se vyhodnocují pro každou část zvlášť. Při výpadku zůstávají veřejné vrstvy uvedené výše. [Atribuce Overture Maps](https://docs.overturemaps.org/attribution/). Samostatné soubory GeoParquet a jejich skupiny řádků mají příliš velký objem pro průběžné načítání výřezů během hry.
 
 ## Koruny ve světě
 
@@ -28,6 +42,27 @@ Každý blok má vlastní masku platnosti. Chybějící údaje mají odlišný v
 
 Dvojice požadavků `exportImage` čte numerické rastry bez stínování. Zaokrouhlené okolí bodu má stranu přibližně 3 072 m. Hra interpoluje terén v kroku 8 m, povrch v kroku 2 m nebo 4 m. Tyto rozestupy popisují výstup služby požadovaný hrou. Rozdíl ve výškách nad mořem zahrnuje i stromy a mosty. Na svazích se může projevit rozdílné rozlišení obou zdrojů. Český výškopis vybírá přibližná obálka a platnost vzorků. Výřez těsně za hranicí tak může zůstat u základního výškopisu.
 
+V české zeleni a parcích dává hra přednost DMP, pokud výšku potvrzují sousední vzorky. V běžné zástavbě vyžaduje ještě přítomnost koruny v CHMv2. Pokud CHMv2 v zeleni ukazuje nulu, potřebujeme pro přidání stromu výrazný místní vrcholek. Tím se omezuje záměna ploché střechy za strom. Plochý povrch těsně nad zemí naopak může zrušit strom z jiného roku. Při mezeře či silném výškovém rozporu zůstává původní odhad CHMv2. Nakonec se zvlášť zkontrolují cesty a půdorysy domů.
+
+U budov se počítá až 13 × 13 vzorků v půdorysu. Hra hledá horní část střechy na 87. percentilu s omezením podle 30. a 60. percentilu, aby výsledek neovládl jediný komín nebo strom. U dostatečně velkých střech odhad zpřesní z výšek uvnitř stavby. Přitom porovná rozptyl samotného povrchu se střední výškou podloží, takže na svahu může rozpoznat i plochou střechu. Přímou výšku v mapě nikdy nenahrazuje.
+
+### Nadzemní podlaží podle ČSÚ
+
+© ČSÚ, [Registr sčítacích obvodů a budov](https://geodata.csu.gov.cz/server/rest/services/Hosted/Open_data_RSO/FeatureServer/3), [otevřená GIS data](https://csu.gov.cz/produkty/statisticky-geoportal-nove-nabizi-otevrena-gis-data) a [podmínky užití, CC BY 4.0](https://csu.gov.cz/podminky_pro_vyuzivani_a_dalsi_zverejnovani_statistickych_udaju_csu). Přiřazení k herním modelům a odvozené odhady vytváří hra. ČSÚ tyto výsledky nevydává ani neověřuje.
+
+Hra používá [počet nadzemních podlaží JPPODLA](https://apl2.czso.cz/iSMS/cisdet.jsp?kodcis=3047&delka_strany=30&razeni=cd). [Metodika RSO](https://csu.gov.cz/docs/107871/4c7e3be8-7ca9-3a94-dbaa-e5a0ecd14055/METODIKA_RSO_01012018_v1fin.pdf?version=1.0#page=78) započítává přízemí a může zahrnout i obývané podkroví. [Počet podlaží v RÚIAN](https://vdp.cuzk.gov.cz/help/topics/teadefinice.htm) zahrnuje i podzemní podlaží, proto z něj výšku průčelí neurčujeme.
+
+| Kód JPPODLA | Význam pro hru |
+| --- | --- |
+| 01 až 05 | Konkrétní počet 1 až 5 |
+| 06, 07, 08 | 6 až 8, 9 až 12, 13 a více |
+| 51, 52, 53 | 1 až 2, 3 až 4, 5 a více |
+| Ostatní včetně 88, 99 | Počet neznámý |
+
+V rozmezí hra volí odhad podle výšky a okolí. U otevřených skupin má výpočet horní mez 60. Používají se pouze polohy definičních bodů s [kvalitou 1, 2 nebo 5](https://csu.gov.cz/rso/adresni-struktura), počet podlaží, [CZ-CC](https://csu.gov.cz/docs/107516/0ae65071-de67-b972-d979-9e18d07c42bc/cz_cc_od_2019_01_01.pdf) a [způsob využití stavby](https://apl2.czso.cz/iSMS/cisdet_prn.jsp?kodcis=76). Adresy, jména, počty bytů ani údaje o obyvatelích dotaz nežádá. Body zůstanou v pracovním vlákně.
+
+Bod musí ležet v půdorysu mimo dvůr. Při více kandidátech má přednost větší stavba, při více bodech je nutná shoda alespoň dvou třetin platných hodnot. Údaje z různých období mohou být v rozporu. Rozhoduje i dostupná výška v metrech a tvar střechy. U obytných budov se tak může opravit chybně zadané jediné podlaží. Při věrohodném údaji o více podlažích v mapě zůstane obvykle tento údaj. Složené objekty se známou výškou, průchody, věže a sakrální stavby chráníme před přenosem počtu pater ze společné základny.
+
 ## Terén mimo Česko
 
 [Google GEM-15 v1.1](https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1) je experimentální model z optických stereosnímků. **This dataset is produced by Google**. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Batchu a kol.](https://doi.org/10.31223/X55N75), [katalog STAC](https://storage.googleapis.com/climate-and-sustainability/gem-15_v1.1.0/stac/catalog.json). Hra převádí patnáctimetrový model terénu v příslušné zóně UTM na místní síť. Výšky se vztahují ke geoidu EGM2008. Veřejná verze nepokrývá například Rusko, Čínu, Mongolsko, Grónsko ani Antarktidu. Model vynechává vodu, led a sníh. V hustém lese či složité zástavbě mohou v terénu zůstat části vegetace nebo domů.
@@ -40,13 +75,13 @@ Zkoušený model povrchu DSM ukládá společně pět pásem. V souborech zahrnu
 
 Hra používá přehled ve čtyřmetrovém kroku odpovídajícím efektivnímu rozlišení. Ověřuje skóre přítomnosti budovy alespoň 0,55 a výšku do 100 m. Práh je volba hry, skóre není kalibrovaná pravděpodobnost. Vzhledem k limitu přenosu se čtou maximálně tři dvojice bloků nejblíže hráči. Okraj výřezu a některé velké budovy mohou být mimo dosah.
 
-U českých i světových výšek se počítá pouze uvnitř již známého půdorysu po vynechání dvorů. Alespoň čtyři platné vzorky musí pokrývat alespoň 52 % zkoušených bodů. Výška vychází ze 69. percentilu, aby se potlačily nízké okraje, výstupky a komíny. Velký rozptyl, průchody a neobvykle vysoké hodnoty u malých staveb odhad vylučují. Různá stáří snímků, staveb a blízké stromy mohou přesto výsledek zkreslit.
+U českých i světových výšek se počítá pouze uvnitř již známého půdorysu po vynechání dvorů. Alespoň čtyři platné vzorky musí pokrývat alespoň 52 % zkoušených bodů. U Open Buildings vychází výška ze 69. percentilu, aby se potlačily nízké okraje, výstupky a komíny. Velký rozptyl, průchody a neobvykle vysoké hodnoty u malých staveb odhad vylučují. Různá stáří snímků, staveb a blízké stromy mohou přesto výsledek zkreslit.
 
 [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas#access-to-the-data) výslovně omezuje automatické požadavky na svoji prohlížecí službu WFS. Hra ji nekontaktuje. Autoři [rozlišují licence a upozorňují na nesoulad s ODbL](https://github.com/zhu-xlab/GlobalBuildingAtlas#license-notice). GBA.ODbLPolygon poskytuje půdorysy, zatímco GBA.Polygon, GBA.Height a GBA.LoD1 mají licenci CC BY-NC 4.0. Tyto výšky jsme do hry ani připravených dat nepřevzali.
 
 ## Přenos, obnova katalogů a test
 
-Pro každý výřez je limit CHM 2 048 000 B, úsporně 900 000 B. GEM-15 má limit 1 950 000 B a Open Buildings 2 350 000 B. U ČÚZK platí samostatně 850 000 B pro DMR a 2 350 000 B pro DMP, úsporně 950 000 B pro DMP. Jde o limity příslušných vrstev nad rámec základní mapy. Při čtení archivů ověřujeme HTTP 206 a délku odpovědi. Výřezy archivů sdílejí mezipaměť nejvýše 112 položek a 28 MiB, s platností sedm dnů. Spotřeba sítě může být při dalším letu nižší. Adresa dlaždice, požadovaný rozsah nebo zaokrouhlený rámeček prozrazují poskytovateli přibližné okolí hráče. Požadavky neposílají přihlašovací údaje ani odkaz na stránku.
+Pro každý výřez je limit CHM 2 048 000 B, úsporně 900 000 B. GEM-15 má limit 1 950 000 B a Open Buildings 2 350 000 B. U ČÚZK platí samostatně 850 000 B pro DMR a 2 350 000 B pro DMP, úsporně 950 000 B pro DMP. ČSÚ má limit 1 170 000 B a 9 000 bodů. Esri má limit 850 000 B a 2 000 prvků. VIDA má limit 1 450 000 B a šest dlaždic. Esri a VIDA se načítají souběžně s lhůtou 3,1 s. Jde o limity příslušných vrstev nad rámec základní mapy. Při čtení archivů ověřujeme HTTP 206 a délku odpovědi. Výřezy archivů sdílejí mezipaměť nejvýše 112 položek a 28 MiB, s platností sedm dnů. Spotřeba sítě může být při dalším letu nižší. Adresa dlaždice, požadovaný rozsah nebo zaokrouhlený rámeček prozrazují poskytovateli přibližné okolí hráče. Požadavky neposílají přihlašovací údaje ani odkaz na stránku.
 
 Repozitář obsahuje pouze malé odvozené katalogy dostupnosti těchto vrstev. Celé mapy zůstávají u poskytovatelů. Pro běžný provoz se generátory nespouštějí. K obnově stačí Python 3.10+ a pro první skript balíček `duckdb`. Volitelná složka `--cache` u posledního generátoru šetří opakovaný přenos veřejných manifestů. Nové vydání dat vyžaduje kontrolu formátu a změnu verzovaných cest.
 
@@ -54,13 +89,23 @@ Repozitář obsahuje pouze malé odvozené katalogy dostupnosti těchto vrstev. 
 python3 tools/build_planeta_chm.py
 python3 tools/build_planeta_gem.py
 python3 tools/build_planeta_open_buildings.py --cache /tmp/svet-ob-2023
-node --test tools/test_planeta_podrobnosti.mjs tools/test_planeta_online.mjs tools/test_planeta_porost.mjs
+node --test tools/test_planeta_registr.mjs tools/test_planeta_podrobnosti.mjs tools/test_planeta_online.mjs tools/test_planeta_porost.mjs
 ```
 
 Stav při ověření 20. prosince 2026 byl 213 109 dlaždic korun v masce 11 182 B, 13 485 výřezů GEM v mapě 3 290 B a 13 988 skupin v 151 manifestech Open Buildings v rejstříku 99 052 B. Testy kontrolují i přechod datové hranice, chyby komprese, pořadí zdrojů, odmítnutí úplné odpovědi na částečný požadavek a vypnutí sítě.
 
 ## Zkouška v prohlížeči
 
-Při ověření v Chromiu se načetlo CHMv2 u deseti zkoušených přistání včetně Manily, Cali a Vysočiny. Pět opakovaných výřezů ve WebKitu vrátilo stejná data o počtu střech s doplněnou výškou jako v Chromiu. Například u bodu 36,817° v. d. a 1,286° j. š. v Nairobi přispělo Open Buildings k 1 263 částem staveb a kolem 14,421° v. d. a 50,0873° s. š. v Praze přispěl DMP k 1 229 částem. To ověřuje dostupnost a zpracování obou služeb. Přesnost jednotlivých výšek by vyžadovala srovnání s nezávislým měřením.
+Při ověření veřejného režimu v Chromiu a WebKitu se pracovní vlákno obešlo bez dotazů na Overture. U bodu 36,817° v. d. a 1,286° j. š. v Nairobi přibylo 1 046 půdorysů z VIDA ke 3 380 původním. Na Bali u 115,272° v. d. a 8,45° j. š. jich v Chromiu přibylo 4 296 ke 277 původním. Výsledek závisí na stáří map a dostupnosti dlaždic.
+
+Na veřejných místech v Česku jsme v Chromiu vybrali přiřazené obrysy nad 40 m² s kódem pro tři nadzemní podlaží. Níže je počet modelů s konkrétním údajem o třech podlažích po spojení mapy, ČSÚ a DMP. Část modelů se při rozporu opírá o jiný počet z mapy nebo jen o výšku v metrech.
+
+| Okolí | Odpovídající obrysy s kódem 03 | Modely s třemi podlažími |
+| --- | ---: | ---: |
+| Praha, Ladronka | 532 | 531 |
+| Praha, Staroměstské náměstí | 304 | 276 |
+| Brno, centrum | 337 | 290 |
+
+Kontrola dokládá přenos údajů do modelů. Přesnost jednotlivých domů by vyžadovala srovnání s nezávislým měřením. V pražském centru zůstala u všech 73 rozpoznaných částí kostelů se zadanou výškou od 15 m původní výška po spojení s českými zdroji.
 
 Pražský výřez u 14,4235° v. d. a 50,0873° s. š. protíná svislou hranu dvou souborů CHMv2. Po zohlednění rozdělených řádků se na testovací síti po 6 m snížil počet míst bez vzorku z 19 642 na nulu. První načtení korun včetně vzorkování v Chromiu trvalo přibližně 2,43 s při 877 kB, stejné místo z mezipaměti přibližně 46 ms. Při dalším posunu asi o 107 m se stahovaly tři nové úseky o souhrnné velikosti 112 kB. Jde o výsledky jednoho běhu samotné vrstvy, rychlost celé hry záleží také na dalších zdrojích, síti a zařízení.

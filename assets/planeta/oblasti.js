@@ -1,6 +1,6 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=8a021b73';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=043d9c8a';
 
 let cteni;
 export function atlas() {
@@ -136,7 +136,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [valba, fasady, strechy] = palety[styl];
   const [stromy, louka, les, skala, hlina] = krajiny[pas];
   const druhy = styl === 'vychod' && pas === 'mirne' ? ['listnac', 'borovice'] : stromy;
-  return { stat, biom, nazev, vlevo, pas, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
+  return { stat, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && nadMorem < 2700, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
     stromy: druhy, louka, les, skala, hlina, hranice, snih };
 }
 

@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=8a021b73';
+import { vyskaStrechy } from './strechy.js?v=043d9c8a';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -22,16 +22,18 @@ export function zMapy([lon, lat], [a, b]) {
 }
 
 // Vrací výšku na přesně stejném trojúhelníku jako vykreslená síť (úhlopříčka SV–JZ).
-export function povrch({ size, step, heights }) {
+export function povrch({ size, step, heights, nabrezi }) {
   const stred = (size - 1) / 2;
   return (x, z) => {
     const a = omez(stred + x / step, 0, size - 1);
     const b = omez(stred + z / step, 0, size - 1);
     const i = Math.min(size - 2, Math.floor(a)), j = Math.min(size - 2, Math.floor(b));
     const k = i + j * size, u = a - i, v = b - j;
-    return u + v <= 1
-      ? heights[k] * (1 - u - v) + heights[k + 1] * u + heights[k + size] * v
-      : heights[k + size + 1] * (u + v - 1) + heights[k + 1] * (1 - v) + heights[k + size] * (1 - u);
+    const a0=u+v<=1;
+    const p=a0?k:k+size+1,r=a0?1-u-v:u+v-1,s=a0?u:1-v,t=a0?v:1-u;
+    const h=heights[p]*r+heights[k+1]*s+heights[k+size]*t;
+    if(h<=0 || !nabrezi) return h;
+    return h+nabrezi[p]*r+nabrezi[k+1]*s+nabrezi[k+size]*t;
   };
 }
 

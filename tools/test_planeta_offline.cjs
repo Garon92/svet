@@ -17,7 +17,8 @@ const assert = require('node:assert/strict');
       // Pro výřez hry jsou výšky vždy na úrovni 10–13 a vektory od úrovně 11.
       const doplnek = /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
         r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU') ||
-        r.url().startsWith('https://ags.cuzk.gov.cz/arcgis2/') ||
+        r.url().startsWith('https://ags.cuzk.gov.cz/') ||
+        r.url().startsWith('https://geodata.csu.gov.cz/') || /\.(?:arcgis\.com|source\.coop)$/.test(new URL(r.url()).hostname) ||
         r.url().startsWith('https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/') ||
         /^https:\/\/storage\.googleapis\.com\/download\/storage\/v1\/b\/(open-buildings-temporal-data|climate-and-sustainability)\//.test(r.url()) ||
         (r.url().startsWith('https://api.open-meteo.com/') && r.url().includes('cloud_cover'));
@@ -32,7 +33,8 @@ const assert = require('node:assert/strict');
     }));
     assert.ok(await p.evaluate(async () => {
       const cache = await caches.open((await caches.keys()).find((n) => /^globus-[a-f0-9]{8}$/.test(n)));
-      return (await cache.keys()).some((q) => q.url.includes('/data/planeta/etopo.bin?v='));
+      const seznam=await cache.keys();
+      return ['etopo','povrchy'].every(k=>seznam.some(q=>q.url.includes('/data/planeta/'+k+'.bin?v=')));
     }));
     const cekej = (id) => p.waitForFunction((id) => {
       const m = document.querySelector('#zp')?.mereni;
@@ -77,7 +79,7 @@ const assert = require('node:assert/strict');
       await klik(id);
       const m = await p.locator('#zp').evaluate((d) => d.mereni);
       assert.equal(m.zaloha, !['kochi', 'naivasha'].includes(id));
-      assert.ok(!m.vrstvy.overture && !m.vrstvy.druzice && !m.vrstvy.foto && !m.vrstvy.populace && !m.vrstvy.ghsl);
+      assert.ok(!m.vrstvy.ortofoto && !m.vrstvy.rso && !m.vrstvy.osmBudovy && !m.vrstvy.vida && !m.vrstvy.overture && !m.vrstvy.druzice && !m.vrstvy.foto && !m.vrstvy.populace && !m.vrstvy.ghsl);
       console.log(id, m.zaloha ? 'přehled' : 'místní mapa', m.startMs, 'ms');
     }
     assert.deepEqual(mapa, []);

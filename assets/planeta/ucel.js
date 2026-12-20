@@ -1,0 +1,140 @@
+// Neobytné konstrukce mají vlastní průčelí. Kód putuje se záporným
+// znaménkem v UV, takže ani vzdálený model nedostane obytný shader.
+// Stěna se volí nejprve pro celou stavbu, pak případně pro jednotlivé boky.
+export const zed=Object.freeze({
+  omitka:29, kamen:30, beton:31, cihla:32, drevo:33, plech:34, zvonice:35,
+  lod:36, vez:37, pavilon:38, podstavec:39, sloup:40, svetlik:41,
+  vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47,
+});
+
+const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue',
+  'religious','shrine','pagoda','stupa','place_of_worship','minaret','bell_tower','belfry','steeple']);
+const veze=new Set(['tower','watchtower','observation_tower','water_tower','clock_tower','lighthouse','campanile']);
+const pomniky=new Set(['statue','obelisk','column','pillar','pier','monument','memorial','mausoleum','tomb','arch',
+  'pedestal','base','plinth','sculpture','fountain','triumphal_arch']);
+const bezOken=new Set(['roof','carport','canopy','shelter','ruins','construction','bridge','bridge_support','wall',
+  'gate','gatehouse','fort','bunker','retaining_wall','grandstand','stadium','sports_centre','sports_hall','stand',
+  'platform','steps','fence','foundation','storage','chimney','mast','pylon','ramp','staircase','dam','bastion']);
+const technicke=new Set(['tank','storage_tank','silo','digester','gasometer','cooling_tower','watertower','water_tower']);
+const hala=new Set(['warehouse','hangar','manufacture','industrial','factory','farm_auxiliary','stable','depot']);
+const kulturni=new Set(['theatre','theater','cinema','museum','exhibition_hall','auditorium','opera','concert_hall']);
+const bezna=new Set(['house','houses','apartments','residential','dormitory','detached','commercial','office','hotel',
+  'retail','school','hospital','university','terrace','mixed_use','bungalow','semidetached_house']);
+const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);
+const prazdne=new Set(['yes','building','building_part','part','other','unclassified','unknown']);
+
+// Část střechy uvnitř kostela může mít vlastní třídu. Typ nadřazené budovy
+// pomůže i když konkrétní sloup či stěna nemá ve zdrojové vrstvě třídu.
+export function trida(b) {
+  return b.typ && !prazdne.has(b.typ) ? b.typ : b.rodicTyp;
+}
+
+// OMT nemá roof:shape. Tvar odhadneme jen při společné shodě místa,
+// půdorysu a účelu, bez změny mapového obrysu či celkové výšky.
+export function odhadPrvku(b,profil,celek,m2,v) {
+  if (b.tvar) return b;
+  if (b.dilOMT && celek?.vrcholVeze===v && profil.region==='stred' && !b.levels && b.spodek>0) {
+    return {...b,tvar:'onion',vyskaStrechy:(v-b.spodek)*.79,barvaStrechy:b.barvaStrechy ?? 0x4e6965};
+  }
+  if (!asie.has(profil.stat)) return b;
+  if (b.typ==='attraction' && b.p.length>=8 && v>14 && m2>58 && m2<2200 && !b.spodek) {
+    let obvod=0;
+    for(let i=0,j=b.p.length-1;i<b.p.length;j=i++) obvod+=Math.hypot(b.p[i][0]-b.p[j][0],b.p[i][1]-b.p[j][1]);
+    if (4*Math.PI*m2>.89*obvod*obvod) return {...b,tvar:'pyramidal',subtype:'entertainment'};
+  }
+  if (!b.dilOMT) return b;
+  const r=b.omitka>>16, g=b.omitka>>8&255, mod=b.omitka&255;
+  const neutralni=Math.max(r,g,mod)-Math.min(r,g,mod)<40;
+  if(celek?.terasy && neutralni && b.omitka!=null && !b.spodek && b.h<=11 && !b.typ && !b.pruceli) {
+    let l=0;
+    for(let i=0,j=b.p.length-1;i<b.p.length;j=i++) l=Math.max(l,Math.hypot(b.p[i][0]-b.p[j][0],b.p[i][1]-b.p[j][1]));
+    const schody=l*l>m2*2.35 && l>2.86*v && b.p.length===4 && v>2.7;
+    if (schody) return {...b,schody:true,tvar:'skillion',orientaceStrechy:'across',vyskaStrechy:v-.31,material:'stone'};
+    return {...b,material:'stone'};
+  }
+  if (!celek?.pavilon) return b;
+  const tasky=r>161 && r>g*1.25 && g>(b.omitka&255)*1.27;
+  if (b.spodek && tasky) {
+    const konstrukce=v-b.spodek>6;
+    return {...b,tvar:'gabled',vyskaStrechy:(v-b.spodek)*(konstrukce ? .36 : 1),
+      material:'wood',omitka:0xa23224,barvaStrechy:b.barvaStrechy ?? b.omitka};
+  }
+  if (b.spodek && v-b.spodek<=Math.min(24,Math.max(11,Math.sqrt(m2)*.57)) && b.p.length<=6) {
+    return {...b,tvar:v-b.spodek>4.1 ? 'hipped' : 'skillion',vyskaStrechy:v-b.spodek,
+      barvaStrechy:b.barvaStrechy ?? 0xd89039};
+  }
+  if (tasky) return {...b,material:'wood',omitka:0xa23224};
+  if (r>138 && r>g*1.73) return {...b,material:'wood'};
+  return b;
+}
+
+export function rozlis(b,profil,celek,m2,v,spodek) {
+  const typ=trida(b);
+  const druh=b.subtype || b.rodicSubtype;
+  const h=v-spodek;
+  const patra=b.levels>1;
+  const bydleni=bezna.has(typ) || (druh==='residential' && !typ);
+  const asijsky=asie.has(profil.stat);
+  const kostel=chramy.has(typ) || chramy.has(b.rodicTyp) || druh==='religious' ||
+    b.rodicSubtype==='religious' || (!bydleni && celek?.fialy && celek?.spice);
+  const hranol=veze.has(typ) || (celek?.vrcholVeze && !bydleni && !patra);
+  const tvrz=typ==='castle' || typ==='fortress' || typ==='city_gate';
+  const pomnik=pomniky.has(typ) || pomniky.has(b.rodicTyp);
+  const kamen=b.material==='stone' || b.material==='sandstone' || b.material==='marble';
+  const drevo=b.material==='wood' || b.material==='timber';
+  const sedlo=b.tvar==='gabled' || b.tvar==='hipped' || b.tvar==='pyramidal';
+  const obla=b.tvar==='dome' || b.tvar==='onion';
+  const hv=h-(b.vyskaStrechy || 0);
+  // Obsah dělený průměrem udává příčnou šířku i u pootočené dlouhé zdi.
+  let delka=0, obvod=0;
+  for(let i=0, j=b.p.length-1;i<b.p.length;j=i++) {
+    const l=Math.hypot(b.p[i][0]-b.p[j][0],b.p[i][1]-b.p[j][1]);
+    delka=Math.max(delka,l);
+    obvod+=l;
+  }
+  const sirka=Math.min(m2/Math.max(.01,delka),4*m2/Math.max(.01,obvod));
+  const vysoka=v>12 && v>Math.sqrt(m2)*1.58;
+  const pilir=m2<5 || sirka<1.38 || (!bydleni && !patra &&
+    (m2<11 && h>5 || m2<27 && h>Math.sqrt(m2)*3.2 && !kostel && !obla && !sedlo));
+  const trn=!!(spodek && (m2<5 || h<2.45 || hv<1.1 || !bydleni && !patra && h<=3.35 && v>9));
+  const clanek=pilir || pomnik || trn || (celek?.sloup && kamen && m2<230) ||
+    ((celek?.kamen || kamen) && (m2<12 || h<2.4));
+  const uzky=!patra && !bydleni && m2<15 && !b.pruceli?.presne;
+  const vysokaVez=!patra && !bydleni && vysoka && (m2<33 ||
+    (m2<95 && (profil.region==='stred' && v>32 || b.rodic || kamen)) || obla || (sedlo && v>25));
+  const pagoda=asijsky && !patra && m2>58 && m2<2200 && v>11 && !b.diry?.length &&
+    b.p.length>=6 && b.p.length<=72 && b.tvar==='pyramidal' && Math.sqrt(m2)>.6*delka &&
+    (kostel || druh==='entertainment' || typ==='pagoda' || typ==='attraction');
+  const drevenaSin=asijsky && !bydleni && !patra && !kamen &&
+    (pagoda || kostel && typ!=='church' && typ!=='cathedral' && typ!=='mosque' ||
+    drevo && (celek?.pavilon || sedlo && b.barvaStrechy!=null || b.materialStrechy==='roof_tiles'));
+
+  let povrch;
+  if (b.kamen) povrch=zed.kamen;
+  else if (clanek) {
+    if (drevo) povrch=zed.drevo;
+    else if (sirka<4.2 && hv>3.1 && hv>sirka*1.35 && m2<24) povrch=zed.sloup;
+    else povrch=zed.podstavec;
+  }
+  else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : zed.beton;
+  else if (technicke.has(typ)) povrch=zed.silo;
+  else if (typ==='parking' || typ==='parking_garage' || typ==='multi_storey') povrch=zed.parkovani;
+  else if (drevenaSin) povrch=zed.pavilon;
+  else if (kostel) {
+    if (kamen && (h<4.5 || hv<2.8) || (asijsky && celek?.pavilon)) povrch=zed.podstavec;
+    else if (vysoka && (m2<210 || b.tvar==='pyramidal') || typ==='bell_tower' || typ==='minaret') {
+      povrch=typ==='mosque' || typ==='minaret' || spodek && hv<6 ? zed.vez : zed.zvonice;
+    } else if (obla && (hv<5 || spodek) || hv<3.8 || m2<32) povrch=zed.kamen;
+    else if (typ==='mosque' || typ==='synagogue' || typ==='temple' || typ==='shrine') povrch=zed.oblouk;
+    else povrch=zed.lod;
+  } else if (asijsky && celek?.pavilon || (kamen && b.rodic && !bydleni && !patra && m2>14)) {
+    povrch=zed.podstavec;
+  } else if (hranol || vysokaVez || tvrz) povrch=hranol || vysoka ? zed.vez : zed.hradba;
+  else if (uzky || (spodek && !bydleni && (hv<3 || m2<38))) povrch=kamen ? zed.kamen : zed.omitka;
+  else if (typ==='transformer_tower' || typ==='substation' || typ==='utility' || typ==='technical') povrch=zed.vetrani;
+  else if (hala.has(typ) && !patra) povrch=zed.svetlik;
+  else if (kulturni.has(typ) || druh==='entertainment' && m2>75 && (!patra || b.rodic)) {
+    povrch=m2<125 || spodek && hv<5 ? zed.kamen : zed.sal;
+  }
+  return {povrch,clanek,pagoda,delka,typ};
+}

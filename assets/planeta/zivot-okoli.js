@@ -1,11 +1,11 @@
 // Počítáme místní intenzitu činnosti z mapy, nikoli počet skutečných lidí.
 // Sto metrů je dost pro jednu stranu bloku, mírné vyhlazení přidá i okolní ulice.
-import { pokryv, povrchCesty } from './meritko.js?v=8a021b73';
-import { generator, omez } from './prostor.js?v=8a021b73';
+import { pokryv, povrchCesty } from './meritko.js?v=043d9c8a';
+import { generator, omez } from './prostor.js?v=043d9c8a';
 
 export function ruch(data) {
   const N = 32, D = 100;
-  const n = new Float32Array(N*N), zastavba = n.slice(), cesty = n.slice(), sluzby = n.slice();
+  const n = new Float32Array(N*N), zastavba = n.slice(), cesty = n.slice(), sluzby = n.slice(), kola = n.slice();
   const index = (x,z) => (Math.floor(x/D)+16) + (Math.floor(z/D)+16)*N;
   for (const d of data.domy || []) {
     if (d.sklenik || d.kamen) continue;
@@ -31,8 +31,9 @@ export function ruch(data) {
   }
   for (const { x,z,druh } of data.vybaveni || []) {
     sluzby[index(x,z)] += druh === 'bus' ? 3 : druh === 'bicycle_parking' ? 1 : .15;
+    if(druh==='bicycle_parking' || druh==='bicycle_rental') kola[index(x,z)]++;
   }
-  return (x,z) => {
+  function intenzita(x,z) {
     const k = index(x,z);
     let domy = 0, sit = 0, mista = 0;
     for (let i=-1; i<=1; i++) for (let j=-1; j<=1; j++) {
@@ -49,7 +50,16 @@ export function ruch(data) {
     const lide = data.populace?.[k];
     const hustota = lide>=0 ? Math.min(1,Math.sqrt(lide/12000)) : 0;
     return omez(lide>=0 ? okoli*.85 + hustota*.30 : okoli, 0, 1);
+  }
+  // Stojany a stanoviště sdílených kol z mapy jsou místní nápovědou.
+  // Chybějící bod nikdy nesnižuje základní odhad využití cyklostezky.
+  intenzita.kola=(x,z)=>{
+    const k=index(x,z);
+    let pocet=0;
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) pocet+=kola[k+i+j*N]/(1+i*i+j*j);
+    return Math.min(1.11,pocet*.28);
   };
+  return intenzita;
 }
 
 // Uvnitř pěší plochy bývá v mapě jen pár spojnic, někdy vůbec žádné.

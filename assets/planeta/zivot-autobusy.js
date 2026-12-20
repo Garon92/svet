@@ -27,9 +27,18 @@ function podvozek({tyc,box,kloub},w,r,napravy) {
 export function autobus(m, vlevo) {
   const {box,plech,kloub,tyc}=m;
   const w=1.094, d=4.067, r=.416;
-  box(pryž,0,.39,0,w-.076,.119,d-.092);
-  plech(bila,0,.814,0,w,.433,d);
-  box(ram,0,1.882,0,w-.02,.729,d-.074);
+  const bok=vlevo ? -1 : 1;
+  // Skutečný prostor u obou dveří. Práh a podlaha leží ve výšce,
+  // kam se při nástupu přenese těžiště postavy.
+  box(pryž,0,.332,0,w-.048,.067,d-.064);
+  box(bila,-bok*.61,.814,0,w-.61,.433,d);
+  box(ram,-bok*.61,1.882,0,w-.63,.729,d-.074);
+  for(const [od,konec] of [[-d,-3.72],[-2.632,.205],[1.293,d]]) {
+    const z=(od+konec)*.5, l=(konec-od)*.5;
+    box(bila,bok*.477,.814,z,w-.477,.433,l);
+    box(ram,bok*.477,1.882,z,w-.496,.729,l);
+    box(linka,bok*w,1.107,z,.011,.084,l);
+  }
   plech(bila,0,2.677,0,w,.112,d);
   box(kov,0,2.811,.614,.744,.077,1.04);
   for(let i=0;i<4;i++) box(ram,0,2.892,.08+i*.324,.551,.014,.078);
@@ -69,17 +78,23 @@ export function autobus(m, vlevo) {
         box(ram,s*(w-.009),1.911,z-sirka,.019,.698,.039);
       }
     }
-    box(linka,s*w,1.107,0,.011,.084,d-.136);
+    if(!vstup) box(linka,s*w,1.107,0,.011,.084,d-.136);
     box(ram,s*w,.716,-.862,.012,.155,.235);
     for(let i=0;i<4;i++) box(kov,s*(w+.014),.61+i*.078,-.862,.006,.013,.181);
     for(const z of [-3.61,-1.47,1.73,3.46]) box(zluta,s*(w+.006),.588,z,.015,.029,.067);
     if(!vstup) continue;
     // Dveřní křídla se po zastavení odsunou v obou směrech.
     for(const z of [-3.176,.749]) {
-      box(pryž,s*(w+.02),1.419,z,.023,1.038,.554);
-      box(kov,s*(w+.041),.452,z,.031,.034,.514);
+      box(pryž,s*.542,.411,z,.578,.014,.544);
+      box(zluta,s*(w+.016),.412,z,.018,.016,.539);
+      box(ram,-s*.105,1.443,z,.029,1.058,.544);
+      box(ram,s*.537,2.526,z,.575,.073,.544);
+      box(svetlo,s*.737,2.445,z,.085,.011,.37);
+      box(kov,s*.128,1.136,z-.451,.064,.272,.037);
       for(const d of [-1,1]) {
-        box(zluta,s*(w+.043),1.423,z+.443*d,.022,.923,.018);
+        box(ram,s*.535,1.445,z+.537*d,.579,1.056,.014);
+        box(zluta,s*(w-.094),1.423,z+.467*d,.022,.986,.018);
+        box(kov,s*.51,1.049,z+.469*d,.491,.014,.019);
         kloub(20*d,0,0,0);
         box(ram,s*(w+.091),1.417,z+.268*d,.024,1.037,.265);
         box(sklo,s*(w+.115),1.484,z+.268*d,.011,.891,.211);

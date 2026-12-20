@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=8a021b73';
-import { zaklad, obloha } from './obloha.js?v=8a021b73';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=8a021b73';
+import { generator } from './prostor.js?v=043d9c8a';
+import { zaklad, obloha } from './obloha.js?v=043d9c8a';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=043d9c8a';
 
 function sum() {
   const gen = generator('obloha');
@@ -52,6 +52,8 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   const sun = new T.Vector3(-.55, .82, .46).normalize();
   const opar = new T.Color(0xc3e6ee);
   s.fog = new T.FogExp2(opar, .00098);
+  const svitListi=new T.Color(0x9dcaab);
+  let prales=0;
   const uniformy = {
     unos:{value:new T.Vector2()}, smerVetru:{value:new T.Vector2(1,0)}, kapky:{value:0},
     cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: .00098 },
@@ -78,7 +80,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   s.add(nebe, more, okolni, svetlo, svetlo.target);
   return {
     sun, opar,
-    krok(p, kamera, pocatek, stav) {
+    krok(p, kamera, pocatek, stav, nadZemi=0, dt=1/60) {
       const { den, soumrak: teplo, mraky, mlha } = stav;
       // Modelový sluneční den. Poloha světla sleduje světové strany i polokouli.
       if (stav.slunceX == null) sun.set(Math.cos(stav.uhel), Math.sin(stav.uhel), 0);
@@ -87,8 +89,17 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       const vyska = T.MathUtils.smoothstep(kamera.y + data.waterLevel, 1100, 6400);
       barva.copy(denniOpar).lerp(vysoko, vyska).lerp(sede, zakryti);
       opar.copy(nocni).lerp(barva, den).lerp(rano, teplo * (1 - zakryti) * .75);
-      s.fog.color.copy(opar);
-      s.fog.density = .000855 - .000326 * vyska + .0067 * mlha + zakryti * .00068;
+      // Vlhký vzduch v přízemním patře. Na okraji, ve městě i při
+      // výstupu nad koruny propadne účinek pozvolna k nule.
+      let hustota=0;
+      if(data.oblast?.prales && nadZemi<40){
+        const i=(data.size**2-1)/2+Math.round(p.x/data.step)+data.size*Math.round(p.z/data.step);
+        for(let x=-2;x<=2;x++) for(let z=-2;z<=2;z++) if(data.kod[i+x+z*data.size]===10) hustota+=.04;
+        hustota*=1-T.MathUtils.smoothstep(nadZemi,4,36);
+      }
+      prales+=(hustota-prales)*(1-Math.exp(-dt*2.7));
+      s.fog.color.copy(opar).lerp(svitListi,prales*den*.64);
+      s.fog.density = .000855 - .000326 * vyska + .0067 * mlha + zakryti * .00068 + prales*.0091;
       uniformy.mlha.value = s.fog.density;
       uniformy.den.value = den;
       uniformy.teplo.value = teplo;
@@ -104,6 +115,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       okolni.color.setHex(0x93bafc).lerp(barva.setHex(0xe1ecff).lerp(podMrakem, zakryti), den)
         .lerp(soumrak, teplo * .6);
       okolni.intensity = .28 + den * 1.29 + teplo * .42 + zakryti * den * .8;
+      okolni.color.lerp(svitListi,prales*.21);
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
       nebe.position.copy(kamera);
       more.position.set(kamera.x, 0, kamera.z);

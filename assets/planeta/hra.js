@@ -1,17 +1,17 @@
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=8a021b73';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=043d9c8a';
 import * as T from '../vendor/three-187/three.module.js';
-import { panel } from './panel.js?v=8a021b73';
-import { mapaPuvodu } from './puvod.js?v=8a021b73';
-import { srazky } from './srazky.js?v=8a021b73';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=8a021b73';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=8a021b73';
-import { ozvuceni } from './zvuky.js?v=8a021b73';
-import { zacatek } from './cesta.js?v=8a021b73';
-import { proud } from './proud.js?v=8a021b73';
-import { vytvorCestovatele } from './cestovatel.js?v=8a021b73';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=8a021b73';
+import { panel } from './panel.js?v=043d9c8a';
+import { mapaPuvodu } from './puvod.js?v=043d9c8a';
+import { srazky } from './srazky.js?v=043d9c8a';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=043d9c8a';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=043d9c8a';
+import { ozvuceni } from './zvuky.js?v=043d9c8a';
+import { zacatek } from './cesta.js?v=043d9c8a';
+import { proud } from './proud.js?v=043d9c8a';
+import { vytvorCestovatele } from './cestovatel.js?v=043d9c8a';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=043d9c8a';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=8a021b73';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=043d9c8a';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -154,6 +154,7 @@ export function otevri(api) {
     const snimky = data.oblast.snimky;
     merit.vrstvy = {
       domy: data.domy.length, ulice: data.trasy.length, overture: data.meta?.overture || 0,
+      plne: data.domy.reduce((n,d)=>n+(d.pruceli?.plne?.length || 0),0),
       patra: data.domy.filter(d => d.zdroj === 'patra').length,
       vysky: data.domy.filter(d => d.zdroj === 'vyska').length,
       worldcover: !data.meta || !!data.meta.worldcover, porost: snimky.pocetKorun, ghsl: snimky.odhady, populace: snimky.populace,
@@ -161,6 +162,10 @@ export function otevri(api) {
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
       gem15: !!data.meta?.gem15, chm: !!snimky.chm, dmr5g: !!data.meta?.dmr5g, dmp: !!data.meta?.dmp, dmpDomy: data.meta?.dmpDomy || 0,
+      osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0,
+      ortofoto: !!data.meta?.ortofoto, travniky: data.meta?.travniky || 0, sady: data.meta?.sady || 0,
+      rso: data.meta?.rso || 0, rsoPatra: data.meta?.rsoPatra || 0, rsoRozsah: data.meta?.rsoRozsah || 0,
+      prales: data.oblast.prales,
       openBuildings: data.meta?.openBuildings || 0,
     };
     const okoli = data.meta?.okoli;
@@ -288,8 +293,13 @@ export function otevri(api) {
       else if (povrch[data.kod[i]]) radek('Přímo pod tebou', 'Nejbližší bod mapy má označení „' + povrch[data.kod[i]] + '“. Poloha se může o několik metrů lišit.');
       if (data.oblast?.nazev) radek('Krajina', data.oblast.nazev + '. Podle této oblasti hra vybírá podobu domů a rostlin.');
       const sn = data.oblast.snimky, v = merit.vrstvy;
+      if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
+      if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
+      if (v.mosty) radek('Mosty', 'Polohu mostů ukazuje mapa. Výšku nad hladinou, tvar mostovky, pilíře a zábradlí odhadla hra.');
       if (v.overture) radek('Podrobné budovy', 'Z mapy Overture pochází ' + v.overture + ' půdorysů včetně částí staveb.');
       if (v.domy) radek('Rozměry staveb', 'U ' + v.vysky + ' půdorysů je v mapě zapsaná výška. U ' + v.patra + ' ji odvozujeme z počtu pater.');
+      if (v.ortofoto) radek('Letecký snímek', 'Podle Ortofota ČR odhadujeme trávníky a odstíny střech. Snímky mohou pocházet z jiného roku než mapa.');
+      if (v.rso) radek('České budovy', 'S půdorysy jsme spojili údaje ČSÚ. Počet nadzemních podlaží známe u ' + v.rsoPatra + ' budov' + (v.rsoRozsah ? ', u dalších ' + v.rsoRozsah + ' známe rozpětí' : '') + '. Přiřazení i výška v metrech jsou odhady.');
       if (v.dmr5g || v.dmp) radek('Český výškopis', (v.dmr5g ? 'Terén v okolí vychází z DMR 5G. ' : '') +
         (v.dmp ? 'Srovnáním povrchu se zemí jsme zpřesnili odhad výšky ' + v.dmpDomy + ' staveb nebo jejich částí. Stromy mohou zakrývat střechy.' : ''));
       if (v.gem15) radek('Podrobnější terén', 'Tvar krajiny v okolí pomohl určit experimentální model GEM-15 s rozestupem vzorků asi 15 metrů.');
@@ -297,16 +307,17 @@ export function otevri(api) {
       if (v.openBuildings) radek('Výška ze snímků', 'U ' + v.openBuildings + ' částí staveb vycházíme z modelu Open Buildings Temporal pro rok 2023.');
       if (sn.odhady) radek('Výška okolních domů', 'U ' + sn.odhady + ' staveb jsme využili průměr z okolí podle družicové mapy GHSL z roku 2018. Na výšku konkrétního domu je taková mapa příliš hrubá.');
       if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020.');
-      if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z roku 2021. Jeden bod zachycuje asi 10 × 10 m. Odhad barvy máme pro ' + sn.strechy + ' střešních ploch.');
+      if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z roku 2021. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
       if (sn.prameny?.length) {
         radek('Fotky z ulic', 'Z náhledů Panoramax jsme odvodili barvu pro ' + sn.fasady + ' fasád' + (sn.paleta ? ' i paletu odstínů v okolí' : '') + '.' +
           (data.oblast.ulicniZelen ? ' V blízkosti záběrů pomohl odhad viditelné zeleně.' : '') +
           (sn.vysky ? ' U ' + sn.vysky + ' částí budov jsme porovnali i obrysy ve více záběrech.' : ''));
+        if (v.plne) radek('Stěny bez oken', 'U ' + v.plne + ' stěn jsme na dvou snímcích nenašli zřetelné otvory. Okna tam hra vynechala.');
         if (v.vyplne) radek('Šířka oken', 'U ' + v.vyplne + ' průčelí jsme podle tmavších ploch odhadli podíl oken. Umístění doplnila hra.');
         if (v.cleneni) radek('Rozložení oken', 'Z opakování tmavých a světlých ploch jsme odhadli členění u ' + v.cleneni + ' průčelí. ' +
           'Shodu polohy otvorů ze dvou úhlů jsme našli u ' + v.dvojice + ' z nich.' + (v.okoli ? ' Podobný vzor dostalo dalších ' + v.okoli + ' domů v okolí.' : ''));
       }
-      if (data.meta?.worldcover) radek('Pokryv krajiny', 'Z mapy ESA WorldCover z roku 2021 rozeznáváme lesy, louky, pole a zastavěné plochy s rozlišením 10 m.');
+      if (data.meta?.worldcover) radek('Pokryv krajiny', 'Mapa ESA WorldCover z roku 2021 rozlišuje lesy, louky, pole a zastavěné plochy po 10 m. Hranice zahrad a trávníků upřesňujeme podle mapy a snímků.');
       if (sn.porost && v.porost) radek('Výška porostu', 'Výšku korun odhadujeme z družicové mapy GLAD z roku 2020 po 30 metrech. Kmeny a druhy stromů doplňuje hra.');
       if (data.oblast?.everest) radek('Mount Everest', 'V okolí vrcholu jsme opravili tvar svahu podle změřené polohy a výšky 8 848,86 m.');
       if (data.oblast?.sady) radek('Sady', 'Obrysy sadů známe z mapy. Druh a rozestupy stromů jsme odhadli.');
@@ -325,10 +336,22 @@ export function otevri(api) {
       if (!data.meta?.zaloha) obsah.append(prvek('small', 'Mapzen Terrain Tiles · USGS / NOAA · ' + (online ? 'OpenFreeMap © OpenMapTiles · ' : '') +
         '© OpenStreetMap contributors (ODbL 1.0) · openstreetmap.org/copyright' + (online ? '' :
           ' · © ESA WorldCover project 2021 v200 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.')));
+      obsah.append(prvek('small','Povrchové materiály z ambientCG.com · CC0'));
+      if (v.ortofoto) obsah.append(prvek('small','© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
+      if (v.rso) {
+        const a = prvek(api.odkazy() ? 'a' : 'small','© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
+        if(api.odkazy()) {
+          a.href='https://csu.gov.cz/podminky_pro_vyuzivani_a_dalsi_zverejnovani_statistickych_udaju_csu';
+          a.target='_blank'; a.rel='noopener noreferrer';
+        }
+        obsah.append(a);
+      }
       if (v.dmr5g || v.dmp) obsah.append(prvek('small','© ČÚZK · ' + [v.dmr5g && 'DMR 5G', v.dmp && 'DMP OK'].filter(Boolean).join(' a ') + ' · upravená výšková data · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
       if (v.gem15) obsah.append(prvek('small','GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno'));
       if (v.chm) obsah.append(prvek('small','© Meta / Data for Good a WRI · CHMv2 · Taylor Geospatial Engine Labs, CC BY 4.0 · převzorkováno · source.coop/tge-labs/meta-chm-v2'));
       if (v.openBuildings) obsah.append(prvek('small','Google Open Buildings Temporal 2023 · obsahuje upravená data Copernicus Sentinel · ODbL 1.0'));
+      if (v.vida) obsah.append(prvek('small','Google–Microsoft–OSM Open Buildings © VIDA, © OpenStreetMap contributors · ODbL 1.0'));
+      if (v.osmBudovy) obsah.append(prvek('small','© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri'));
       if (v.overture) obsah.append(prvek('small','© Overture Maps Foundation · © OpenStreetMap contributors · ODbL 1.0 · otevřené půdorysy včetně Google Open Buildings a Microsoft ML Buildings'));
       if (online && (sn.druzice || data.meta?.worldcover)) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
       if (sn.odhady) obsah.append(prvek('small','© Evropská unie, JRC · Pesaresi a Politis (2023), GHS-BUILT-H R2023A · CC BY 4.0'));
@@ -483,6 +506,10 @@ export function otevri(api) {
         (sn.druzice || data.meta?.worldcover) && 'ESA WorldCover / Sentinel-2 2021',
         sn.porost && 'GLAD / UMD 2020', (sn.odhady || sn.populace) && 'EU, JRC GHSL'].filter(Boolean);
       if (navic.length) radky.push(navic.join(' · ') + ' · podrobnosti v Data');
+      if (data.meta?.vida) radky.push('Google–Microsoft–OSM Open Buildings © VIDA · © OpenStreetMap contributors · ODbL 1.0');
+      if (data.meta?.osmBudovy) radky.push('© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri');
+      if (data.meta?.rso) radky.push('© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
+      if (data.meta?.ortofoto) radky.push('© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0');
       if (data.meta?.dmr5g || data.meta?.dmp) radky.push('© ČÚZK · odvozený výškopis · CC BY 4.0');
       if (data.meta?.gem15) radky.push('GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno');
       if (sn.chm) radky.push('CHMv2 © Meta / WRI a Taylor Geospatial Engine Labs · převzorkováno · CC BY 4.0');

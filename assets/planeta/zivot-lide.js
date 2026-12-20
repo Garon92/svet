@@ -1,6 +1,6 @@
 // Jednotkou je metr. Siluetu oděvu a končetin tvoří proměnlivé průřezy.
 // Kloub označuje část, která se bude otáčet kolem společného bodu.
-import { postoj } from './kroky.js?v=8a021b73';
+import { postoj } from './kroky.js?v=043d9c8a';
 
 const plet=-1, triko=-2, vlasy=-8, kalhoty=-9, doplnek=-10, spodniRukav=-24, nohavice=-25;
 const tmava=0x202c38, bila=0xf5eddc, kuze=0x7d4428, zip=0x99a6a8;
@@ -187,10 +187,14 @@ const nohy=[{},{}];
 export function postavCloveka(sit,i,o,faze,cas,pocasi) {
   const beh=o.typ==='beh', sedi=o.typ==='lavicka';
   const krok=o.krok, t=cas+o.barva*13.7;
-  const h=postoj(nohy,faze,krok,beh ? 1 : 0,1,beh ? 1.04 : .682);
+  const h=postoj(nohy,faze,krok,beh ? 1 : 0,1,beh ? 1.04 : .682,0,false,o.vstupuje ? o.podlaha : null);
   const attr=sit.geometry.attributes;
   const mokro=pocasi && !pocasi.snih ? pocasi.voda : 0;
-  const destnik=destniky.has(o.typ) && mokro>.14+1.12*(o.barva*31%1);
+  const destnik=destniky.has(o.typ) && !o.spoj && mokro>.14+1.12*(o.barva*31%1);
+  o.destnik=destnik;
+  const rozhled=o.prechazi && o.doPrechodu>-.3 ? .83*Math.sin((o.rozhlizi||0)*6.32) : 0;
+  const pozdrav=o.mavani ? Math.max(0,Math.min(1,3.8*o.mavani,3.8*(1.72-o.mavani))) : 0;
+  attr.gestoZ.setXYZ(i,rozhled || (o.pohled||0)*.74,pozdrav,pozdrav*Math.sin(12.1*(o.mavani||0)));
   const teplota=pocasi?.zdroj?.teplota;
   const zima=Math.max(teplota==null ? pocasi?.rok?.zima || 0 : (14-teplota)*.078, pocasi?.snih ? pocasi.voda : 0);
   const cepice=zima>.19+.76*(o.barva*57%1);
@@ -211,7 +215,10 @@ export function postavCloveka(sit,i,o,faze,cas,pocasi) {
       rameno=.14*kyv-.04;
       loket=.119*kyv+.04;
     } else if(o.typ==='telefon'||o.typ==='ceka') {
-      if(s>0) { rameno=.21; loket=2.02+.059*Math.sin(2*t); }
+      if(s>0) {
+        rameno=.21-.31*(o.vstupuje || 0);
+        loket=2.02+.059*Math.sin(2*t)-1.51*(o.vstupuje || 0);
+      }
     } else if(sedi) {
       rameno=.77;
       loket=1.374;
@@ -220,10 +227,14 @@ export function postavCloveka(sit,i,o,faze,cas,pocasi) {
       rameno=.23;
       loket=1.63;
     }
+    if(pozdrav && s>0) {
+      rameno+=(.97-rameno)*pozdrav;
+      loket+=(2.78-loket)*pozdrav;
+    }
     r.setXYZW(i,a,b,rameno,loket);
     attr.postojZ.array[i*4+j]=spicka;
   }
-  attr.postojZ.array[i*4+2]=(cepice ? 1 : 0)+(sedi || o.typ==='telefon' || o.typ==='ceka' ? -.21 : 0);
+  attr.postojZ.array[i*4+2]=(cepice ? 1 : 0)+(sedi || o.typ==='telefon' || o.typ==='ceka' ? -.21*(1-(o.vstupuje||0)) : 0);
   attr.postojZ.array[i*4+3]=(destnik ? 1 : 0)+(beh ? -.142 : sedi ? -.164 : -.031*krok);
   return sedi ? .561-.915 : h-.915;
 }
@@ -231,6 +242,7 @@ export function postavCloveka(sit,i,o,faze,cas,pocasi) {
 export const pohybLidi = `
 attribute vec4 kloub;
 attribute vec3 zivot;
+attribute vec3 gestoZ;
 attribute vec4 levaZ, pravaZ, postojZ;
 attribute float povrchZ;
 uniform float zCas;
@@ -246,7 +258,7 @@ mat3 pohybZ(){
   if(i==16.) a=q.w;
   if(i==17.) a=q.w*.42;
   if(i==3. || i==23.) {
-    b=.186*sin(.91*cas)+.125*sin(.527*cas+.53);
+    b=gestoZ.x+(.186*sin(.91*cas)+.125*sin(.527*cas+.53))*(1.-abs(gestoZ.x));
     a=(postojZ.z-step(.5,postojZ.z))*(.8+.28*sin(.67*cas))+.025*sin(cas*3.1);
   }
   if(i==5.) a=.95*smoothstep(-.2,.65,sin(cas*.91));
@@ -266,6 +278,14 @@ vec3 clovekZ(vec3 pos) {
     vec2 k=vec2(-.305,0.);
     pos.yz+=otoc(q.z)*k-k;
     if(i==17.) { k=vec2(-.297,-.006); pos.yz+=otoc(q.w)*k-k; }
+  }
+  if(gestoZ.y>0. && (kloub.w==2. || kloub.w==16.)) {
+    vec2 k=vec2(.183,1.397);
+    if(kloub.w==16.) {
+      vec2 loket=vec2(.226,1.397-.305*cos(q.z));
+      pos.xy=loket+otoc(.41*gestoZ.z-.55*gestoZ.y)*(pos.xy-loket);
+    }
+    pos.xy=k+otoc(.82*gestoZ.y)*(pos.xy-k);
   }
   if(i==18.) {
     vec2 k=vec2(-.112,-.337);

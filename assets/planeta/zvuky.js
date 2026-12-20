@@ -1,13 +1,14 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
-import { generator, omez } from './prostor.js?v=8a021b73';
-import { delkaKroku } from './kroky.js?v=8a021b73';
-import { pokryv, povrchCesty } from './meritko.js?v=8a021b73';
-import { banka } from './zvuk-vlny.js?v=8a021b73';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=8a021b73';
+import { generator, omez } from './prostor.js?v=043d9c8a';
+import { delkaKroku } from './kroky.js?v=043d9c8a';
+import { pokryv, povrchCesty } from './meritko.js?v=043d9c8a';
+import { banka } from './zvuk-vlny.js?v=043d9c8a';
+import { amazonie } from './zivot-zvirata.js?v=043d9c8a';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=043d9c8a';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
-const zvire = new Set(['racek','volavka','hroch','zebra']);
+const zvire = new Set(['racek','volavka','hroch','zebra','liska','tapir','kapybara','ara','holub']);
 
 function prostor(ctx, hlavni) {
   // Dva časné odrazy od protilehlých fasád, bez zpětné vazby.
@@ -75,7 +76,8 @@ function krajina(ctx) {
   const motor=smycka(vzorky.vitr,'bandpass',178,1.14), proud=smycka(vzorky.sum,'bandpass',1730);
   const ulice=smycka(vzorky.vitr,'lowpass',431), voda=smycka(vzorky.sum,'bandpass',2730);
   const vozy=[], hlasy=[];
-  let naposledy=new WeakMap();
+  let naposledy=new WeakMap(), doslap=new WeakMap(), rozlet=new WeakSet();
+  let kolo, cikady, prales, dalsiZaba=0, dalsiHejno=0;
 
   // Krátké ruchy mají pozvolný náběh i konec. Po doznění zdroj odpojíme.
   function zvuk(t,od,do_,delka,hlas,pan,buffer,filtr=12000) {
@@ -89,7 +91,8 @@ function krajina(ctx) {
     rychlost.exponentialRampToValueAtTime(do_,t+delka);
     sila.gain.setValueAtTime(.00001,t);
     sila.gain.exponentialRampToValueAtTime(Math.max(.00002,hlas),t+(buffer ? .002 : .014));
-    if(!buffer) sila.gain.exponentialRampToValueAtTime(Math.max(.00002,hlas*.81),t+delka*.42);
+    if(!buffer || buffer===vzorky.skrek || buffer===vzorky.kridla || buffer===vzorky.kvaknuti)
+      sila.gain.exponentialRampToValueAtTime(Math.max(.00002,hlas*.81),t+delka*.42);
     sila.gain.exponentialRampToValueAtTime(.00001,t+delka);
     zdroj.connect(dolni).connect(sila).connect(ucho).connect(vstup);
     zdroj.onended=()=>{zdroj.disconnect(); dolni.disconnect(); sila.disconnect(); ucho.disconnect();};
@@ -99,8 +102,26 @@ function krajina(ctx) {
   }
 
   function detail(t,o,s,cas) {
-    if((naposledy.get(o)||0)>t || t<dalsiDetail || s.r>19) return;
-    if(o.typ==='kolo' && o.jizda>1 && s.radialni<-.5) {
+    if(o.typ==='holub') {
+      if(o.vyskaLetu && !rozlet.has(o) && t>=dalsiHejno && s.r<12) {
+        zvuk(t,.96,1.08,.75,.16*s.hlas,s.pan,vzorky.kridla,Math.min(2480,s.mez));
+        zvuk(t+.19,1.07,1,.59,.11*s.hlas,s.pan*.63,vzorky.kridla,Math.min(3610,s.mez));
+        dalsiHejno=t+1.6;
+      }
+      if(o.vyskaLetu) rozlet.add(o); else rozlet.delete(o);
+    }
+    if((naposledy.get(o)||0)>t || t<dalsiDetail || s.r>(o.typ==='ara' ? 77 : 19)) return;
+    if(o.typ==='ara') {
+      const posun=343/(343+omez(s.radialni,-22,22)), hlas=.297*s.hlas;
+      zvuk(t,1.03*posun,.87*posun,.45,hlas,s.pan,vzorky.skrek,s.mez);
+      zvuk(t+.326,1.18*posun,.97*posun,.36,.78*hlas,s.pan,vzorky.skrek,s.mez);
+    } else if(o.typ==='holub' && !o.vyskaLetu && s.r<9) {
+      zvuk(t,437,386,.243,.047*s.hlas,s.pan);
+      zvuk(t+.21,368,472,.47,.063*s.hlas,s.pan);
+      zvuk(t+.49,470,337,.32,.052*s.hlas,s.pan);
+    } else if((o.typ==='tapir'||o.typ==='kapybara'||o.typ==='liska') && o.krok>.62) {
+      zvuk(t,.82,.59,.39,.117*s.hlas,s.pan,vzorky.sum,1950);
+    } else if(o.typ==='kolo' && o.jizda>1 && s.radialni<-.5) {
       zvuk(t,.96,.96,.92,.17*s.hlas,s.pan,vzorky.zvonek,s.mez);
       zvuk(t+.142,1,1,.85,.12*s.hlas,s.pan,vzorky.zvonek,s.mez);
     } else if(o.typ==='autobus' && o.dvere>.3) {
@@ -117,7 +138,7 @@ function krajina(ctx) {
       zvuk(t,1.9,1.53,.036,.14*s.hlas,s.pan,vzorky.krok.kamen,s.mez);
       zvuk(t+.065,1.4,1.21,.029,.11*s.hlas,s.pan,vzorky.krok.kamen,s.mez);
     } else return;
-    dalsiDetail=t+1.6;
+    dalsiDetail=t+(o.typ==='ara' ? 3.63 : 1.6);
     naposledy.set(o,t+7+nahoda()*15);
   }
 
@@ -125,16 +146,32 @@ function krajina(ctx) {
   // znějí přímo, vzdálenější se slévají v tlumený ruch ulice.
   function provoz(t,p,scena,stav) {
     for(const slot of vozy) slot.aktivni=false;
-    let motoru=0, lidi=0, dalky=0, kasna, nej=42;
+    let motoru=0, lidi=0, kroky=0, cyklista=false, dalky=0, kasna, nej=42;
     for(const o of scena?.zdroje || []) {
       if(o.stoji || o.dalka>106**2) continue;
       const auto=o.auto && o.typ!=='kolo';
       if(auto && motoru>=3) { dalky+=1/(1+o.dalka*.003); continue; }
       const mluvi=o.typ==='rozhovor' || o.typ==='ceka' || o.typ==='lavicka';
-      if(!auto && !mluvi && !zvire.has(o.typ) && o.typ!=='foto' && o.typ!=='kolo') continue;
+      const kraci=o.fazeKroku!=null && o.krok>.29 && o.dalka<64 && kroky<3;
+      if(!kraci && !auto && !mluvi && !zvire.has(o.typ) && o.typ!=='foto' && o.typ!=='kolo') continue;
       const s=smerZvuku(p,o,scena.budova);
       if(s.r>115) continue;
       detail(t,o,s,stav.cas);
+      if(kraci) {
+        kroky++;
+        const k=Math.floor(o.fazeKroku*2);
+        if(doslap.has(o) && doslap.get(o)!==k) {
+          const a=.87+.26*o.barva;
+          const druh=stav.snih && stav.voda>.25 ? 'snih' : o.trasa?.pisek ? 'pisek' : 'kamen';
+          zvuk(t,a,a*.87,.31,(.121+.025*o.rychlost)*s.hlas,s.pan,vzorky.krok[druh],s.mez);
+        }
+        doslap.set(o,k);
+      }
+      if(o.typ==='kolo' && !cyklista && o.jizda>.29 && s.r<19) {
+        cyklista=true;
+        kolo ||= smycka(vzorky.retez,'lowpass',3100);
+        kolo(t,.221*s.hlas*sat(o.jizda/3),s,Math.min(s.mez,3000),.43+.139*o.jizda);
+      }
       if(auto) {
         motoru++;
         let slot=vozy.find(a=>a.o===o);
@@ -158,6 +195,7 @@ function krajina(ctx) {
         hlasy[i](t,.225*s.hlas,s,Math.min(s.mez,2120),.82+.53*o.barva);
       }
     }
+    if(kolo && !cyklista) kolo(t,0);
     for(const slot of vozy) if(!slot.aktivni) {
       slot.motor(t,0); slot.kola(t,0); slot.o=null;
     }
@@ -182,7 +220,8 @@ function krajina(ctx) {
         const strana=stoji ? -.115 : .115;
         stoji=!stoji;
         const typ=pokryv(data,p.x,p.z);
-        const druh=stav.snih&&stav.voda>.25 ? 'snih' : podklad(p.x,p.z)||typ===102||typ===50 ? 'kamen' :
+        const cesta=podklad(p.x,p.z) || Number.isFinite(podklad.most(p.x,p.z,p.y));
+        const druh=stav.snih&&stav.voda>.25 ? 'snih' : cesta||typ===102||typ===50 ? 'kamen' :
           [10,20,30,40,41,95].includes(typ) ? 'trava' : 'pisek';
         const vyska=.92+.15*nahoda(), hlas=n*(.27+.055*p.rychlost);
         zvuk(t,vyska,vyska*.85,.35,hlas,strana,vzorky.krok[druh]);
@@ -199,6 +238,10 @@ function krajina(ctx) {
       minule=data;
       podklad=povrchCesty(data);
       naposledy=new WeakMap();
+      doslap=new WeakMap();
+      rozlet=new WeakSet();
+      prales=amazonie(data) || data.oblast?.prales===true;
+      dalsiZaba=t+.42+nahoda()*1.14;
       dalsiProstredi=dalsi=0;
       posledniCas=stav.cas;
       faze=.83;
@@ -234,6 +277,22 @@ function krajina(ctx) {
     const podminky=kraj.sous && stav.voda<.27 && p.vyska<36 && Math.abs(data.origin[1])<67 &&
       p.y+data.waterLevel<3600;
     const chlad=stav.zdroj?.teplota!=null ? stav.zdroj.teplota<6 : stav.rok?.zima>.52;
+    // Vlhký les při zemi má vlastní denní a noční vrstvy. Směry jsou
+    // odvozené od porostu a břehů. Hra tím neurčuje druh žáby či cikády.
+    if(prales && kraj.sous && !chlad && zelen>.09 && p.vyska<74) {
+      const uteseni=zelen*vysoko*(1-.74*prsi), rozbresk=stav.soumrak||0;
+      cikady ||= smycka(vzorky.cikady,'bandpass',4510,.68);
+      cikady(t,uteseni*(.058+.071*stav.den+.033*rozbresk),strana(kraj.les,p),
+        4120+530*vitrV,.902+.14*stav.den,.44);
+      if(stav.den<.47 && t>dalsiZaba) {
+        const smer=strana(kraj.voda.vaha>2 ? kraj.voda : kraj.les,p);
+        const pan=omez(smer+(nahoda()-.5),-.89,.89);
+        const f=.75+.52*nahoda();
+        for(let i=0;i<3;i++)
+          zvuk(t+.31*i,f,f*.92,.29,.066*uteseni,pan,vzorky.kvaknuti,2720);
+        dalsiZaba=t+1.03+nahoda()*2.13;
+      }
+    } else if(cikady) cikady(t,0);
     if(podminky && stav.den>.65 && t>dalsiPtak && (zelen>.06 || kraj.trava.vaha>.3)) {
       const pan=omez(strana(kraj.les,p)+.55*(nahoda()-.5),-.86,.86), f=1530+1010*nahoda();
       const hlas=(chlad ? .013 : .025)*vysoko*(.45+zelen);
@@ -242,7 +301,11 @@ function krajina(ctx) {
         zvuk(t+.172*i,hz,hz*(i ? .84 : 1.3),.195,hlas,pan);
         zvuk(t+.172*i,hz*2.03,hz*(i ? 1.62 : 2.48),.17,hlas*.22,pan);
       }
-      dalsiPtak=t+(4+nahoda()*9)*(1-.45*stav.soumrak);
+      if(prales) {
+        zvuk(t+.78,1160,1740,.29,.027*vysoko,-pan);
+        zvuk(t+1.09,1430,1210,.42,.033*vysoko,-pan);
+      }
+      dalsiPtak=t+(4+nahoda()*9)*(1-.45*stav.soumrak)*(prales ? .51 : 1);
     }
     if(podminky && !chlad && t>dalsiHmyz && stav.den<.47 && Math.abs(data.origin[1])<54 &&
         (zelen>.18 || kraj.trava.vaha>2)) {

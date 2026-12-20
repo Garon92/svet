@@ -1,9 +1,9 @@
 // Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
 // náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
 // Z náhledu si ponecháme číselné údaje bez obrázků nebo identifikace osob.
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=8a021b73';
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=8a021b73';
-import { nacti, rastr } from './snimky.js?v=8a021b73';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=043d9c8a';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=043d9c8a';
+import { nacti, rastr } from './snimky.js?v=043d9c8a';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
@@ -176,7 +176,7 @@ export function pouzijFotky(data,fotky,profil) {
     if(vyuzito) prameny.push(k.udaje);
   }
   const info=profil.snimky;
-  let zmeny=0, vysky=0, clenenych=0, vyplne=0, shod=0, okolnich=0;
+  let zmeny=0, vysky=0, clenenych=0, vyplne=0, shod=0, okolnich=0, plne=0;
   if(zelen.length>=2){
     profil.ulicniZelen=zelen.map(({x,z,podil,udaje})=>{
       if(!prameny.includes(udaje)) prameny.push(udaje);
@@ -189,12 +189,13 @@ export function pouzijFotky(data,fotky,profil) {
     const pruceli=spojRozvrhy(poz.flatMap(p=>p.okna));
     if(pruceli && !b.greenhouse) {
       b.pruceli=pruceli;
+      plne+=pruceli.plne?.length || 0;
       if(pruceli.roztec) {
         clenenych++;
         if(pruceli.presne) shod++;
         const {x0,x1,z0,z1}=meze(b.p);
         vzory.push({x:(x0+x1)/2,z:(z0+z1)/2,b});
-      } else vyplne++;
+      } else if (pruceli.sirka) vyplne++;
     }
     const barva=vzorky.length>=2 ? odstin(vzorky) : undefined;
     if(barva!=null) paleta.push(barva);
@@ -217,6 +218,6 @@ export function pouzijFotky(data,fotky,profil) {
     okolnich++;
   }
   if(paleta.length>=3) profil.fasady=[...profil.fasady,...paleta.slice(0,4)];
-  else if(!zmeny && !vysky && !clenenych && !vyplne && !profil.ulicniZelen) return;
+  else if(!zmeny && !vysky && !clenenych && !vyplne && !plne && !profil.ulicniZelen) return;
   Object.assign(info,{prameny,fasady:zmeny,vysky,paleta:paleta.length>=3,clenenych,vyplne,shod,okolnich});
 }

@@ -1,9 +1,13 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=8a021b73';
+import { typ } from './ctvrt.js?v=043d9c8a';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
+export const glazura=-28000;
 export function druhStrechy(d,profil) {
+  if(d.schody) return -49;
+  if((d.glazura || d.modelStrechy==='pagoda') &&
+      (!d.materialStrechy || ['tile','tiles','roof_tiles','clay_tiles'].includes(d.materialStrechy))) return glazura;
   switch (d.materialStrechy) {
     case 'copper': case 'tin': case 'metal': case 'steel': case 'zinc': case 'metal_sheet':
     case 'corrugated_metal': return plech;
@@ -20,7 +24,18 @@ export function druhStrechy(d,profil) {
 }
 
 export const povrchStrechy=`
-  if (patro.x<-21000.) {
+  if (patro.x<-25200.) {
+    // Podélné válce a krátké přesahy glazovaných tašek. Věž používá
+    // místní obvodovou souřadnici, aby žebra sledovala každý svah.
+    vec2 radky=vec2((patro.x+28000.)*3.2,patro.y*3.75);
+    vec2 d=fract(radky);
+    vec2 ostrost=1.-smoothstep(vec2(.26),vec2(.81),fwidth(radky));
+    float oblouk=cos(6.283*d.x);
+    float vlna=ostrost.x*(.282*oblouk-.108*sin(d.x*12.566));
+    float hrana=ostrost.y*(.15*d.y-.29*smoothstep(.72,.995,d.y));
+    diffuseColor.rgb*=.872+.17*noise2(misto.xz*.48)+vlna+hrana;
+    mapaLesku=.325+.159*vlna;
+  } else if (patro.x<-21000.) {
     // Čelo vikýře je součástí sítě střechy. Rám i světlík jsou symetrické.
     float okraj=abs(patro.x+23000.-.5);
     float h=patro.y;

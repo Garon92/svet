@@ -1,5 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=8a021b73';
+import { tropickeRostliny } from './dzungle.js?v=043d9c8a';
+import { generator } from './prostor.js?v=043d9c8a';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -36,7 +37,15 @@ export function trsPodrostu(typ,tropy) {
       bod(od,c,.65,m);bod(doBodu,c,.76,m);bod(spodek,c,.3,m);
     }
   }
-  if(typ<=2){
+  if(typ===13){
+    for(let i=0;i<48;i++){
+      const a=i*2.39, r=.79*Math.sqrt(rng());
+      const x=Math.cos(a)*r,z=Math.sin(a)*r;
+      const v=.07+rng()*.16;
+      vyhon(v,.006+rng()*.011,a+.41,.058,.081,i%3?0x74953b:0x9ca74b,0,x,z,-.038,.114);
+    }
+  }else if(typ>=8) tropickeRostliny(typ,bod,rng);
+  else if(typ<=2){
     // Zrno / rýže, vysoké široké listy kukuřice a žluté květenství.
     const n=typ===1?6:14;
     for(let j=0;j<n;j++){
@@ -95,7 +104,7 @@ export function trsPodrostu(typ,tropy) {
   geo.setAttribute('color',new T.Float32BufferAttribute(barvy,3));
   geo.setAttribute('zila',new T.Float32BufferAttribute(zily,1));
   geo.setAttribute('vaha',new T.Float32BufferAttribute(vahy,1));
-  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ<=2?1:typ<5?.61:0),1));
+  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ<=2?1:typ<5?.61:typ===13?.39:typ===8||typ===9||typ===12?.34:0),1));
   geo.computeVertexNormals();
   // Spodní strana listu také propouští světlo.
   const norm=geo.attributes.normal;
@@ -108,7 +117,7 @@ export function trsPodrostu(typ,tropy) {
   return geo;
 }
 
-// Pouze osm sdílených sítí, bez nových instancí při každém snímku. Přestavění
+// Sdílené sítě, bez nových instancí při každém snímku. Přestavění
 // je vázané na přesun o šest metrů nebo příchod nového dílu od workeru.
 export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   const tropy=oblast.pas==='tropy', skupiny=new Map(), objekt=new T.Object3D();
@@ -132,7 +141,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       float vzdal=distance(cameraPosition,(modelMatrix*vec4(stred,1.)).xyz);
       float blizko=1.-smoothstep(20.,36.,vzdal);
       float tvar=rust>.9 ? 1. : min(1.,vaha);
-      float ohyb=position.y>.06 ? tvar*position.y*.076*vitr*vlneni : 0.;
+      float ohyb=position.y>.06 ? tvar*position.y*.076*vitr*vlneni/(1.+.62*position.y) : 0.;
       transformed.xz+=ohyb*vec2(dot(posunVetru,instanceMatrix[0].xz),dot(posunVetru,instanceMatrix[2].xz));
       transformed.y=transformed.y*blizko-.21*(1.-blizko);
       if(rust>.0){
@@ -161,7 +170,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       if(abs(zilnatina)<=1.){
         float blizko=1.-smoothstep(3.,11.,length(vViewPosition));
         float stred=1.-smoothstep(.015,.093,abs(zilnatina));
-        float zebro=.024*sin(123.*zilnatina)+.046*sin(58.*zilnatina);
+        float zebro=.039*sin(123.*zilnatina)+.066*sin(58.*zilnatina+17.*vViewPosition.y);
         diffuseColor.rgb*=1.+blizko*(.31*stred+zebro-.17*abs(zilnatina));
       }
       normal*=faceDirection;
@@ -181,7 +190,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   }
   function krok(p,kresli,vyska,uroven){
     chodec.value.copy(p);
-    const limit=uroven===2 ? 38 : uroven===1 ? 25 : 0;
+    const limit=uroven===2 ? 38 : uroven===1 ? 25 : oblast.prales ? 16 : 0;
     const k=[Math.round(p.x/6),Math.round(p.z/6),vyska>45,limit].join('/');
     if(!spinave && k===posledni) return;
     spinave=false; posledni=k;

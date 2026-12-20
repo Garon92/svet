@@ -1,6 +1,6 @@
 // Jednotkou fáze je celý cyklus (došlap stejné nohy). Během opory
 // se kotník vrací stejnou rychlostí, jakou se postava pohybuje vpřed.
-import { POSTAVA } from './meritko.js?v=8a021b73';
+import { POSTAVA } from './meritko.js?v=043d9c8a';
 
 const sat = x => Math.max(0, Math.min(1, x));
 const hladce = x => (3-2*x)*x*x;
@@ -36,7 +36,7 @@ function koleno(noha,vyska,a,b) {
 
 // Dvě stejně dlouhé fáze. Nejvýše smí být pánev tam, kam dosáhnou
 // obě nohy. Z dané polohy chodidla dopočítáme ohyb kolene kosinovou větou.
-export function postoj(nohy, faze, sila, sprint, smer, krok, stlaceni = 0, oblek = false) {
+export function postoj(nohy, faze, sila, sprint, smer, krok, stlaceni = 0, oblek = false, podlaha) {
   const a = oblek ? POSTAVA.stehno : .432, b = oblek ? POSTAVA.holen : .395;
   const bota = oblek ? POSTAVA.chodidlo : .088;
   const dech = Math.cos(faze*4*Math.PI);
@@ -44,6 +44,7 @@ export function postoj(nohy, faze, sila, sprint, smer, krok, stlaceni = 0, oblek
   for (let i=0; i<2; i++) {
     const n = nohy[i];
     chodidlo(n, faze+.5*i, sila, sprint, smer, krok, oblek ? .104 : .081, oblek ? .196 : .182, bota);
+    if(podlaha) n.y+=podlaha(n.z);
     vyska = Math.min(vyska,n.y + Math.sqrt(Math.max(0,(a+b)**2-n.z**2)) - .0015*sila);
   }
   for (const n of nohy) koleno(n,vyska,a,b);
