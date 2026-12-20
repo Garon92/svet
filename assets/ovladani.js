@@ -4,10 +4,10 @@
 // Esc a Zpět v prohlížeči jdou o stránku zpět a z domova List zavřou. Klepnutí na dlaždici List zavře a spustí ji;
 // dok ho otevře zase tam, kde dítě skončilo. Dialog z dlaždice má stejnou hlavičku: ← zpátky na stránku Listu,
 // název, 🔊 a ✕ (dávka 553); panel kvízu, výpravy, školy a skládačky z dlaždice má ← vlevo nahoře (dávka 554).
-import { h, ikonaSvg } from './dom.js?v=8fac7762';
-import { sCtenimDialogu } from './dialog-cteni.js?v=8fac7762';
-import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=8fac7762';
-import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, vyzkousene, zaznamenejZacatek } from './objevuj.js?v=8fac7762';
+import { h, ikonaSvg } from './dom.js?v=e31df466';
+import { sCtenimDialogu } from './dialog-cteni.js?v=e31df466';
+import { akceSCtenim, tlacitkoHlas, tlacitkoNazvu, ztlum } from './hlas.js?v=e31df466';
+import { DOMOVY, JEN_ONLINE, NA_GLOBU, OBJEVUJ, PRO_PREDSKOLAKY, STARE_POLOZKY, oblibeneDlazdice, prepniOblibenou, uzZacal, vyzkousene, zaznamenejZacatek } from './objevuj.js?v=e31df466';
 
 // Tři dostupné činnosti pro první návštěvu.
 const ZACNI = { objevuj: ['nahodnyStat', 'planety', 'dejiny'], hraj: ['kviz', 'den', 'pexeso'], moje: ['pas', 'avatar', 'nastaveni'] };
@@ -31,6 +31,7 @@ function sHlasem(prvek, nazev) {
  *   Moje mapy (dávka 560): mapy() → { vestavene, ulozene, aktivni, lzeUlozit }, pouzijMapu(id), ulozMapu(),
  *   prejmenujMapu(id, nazev), smazMapu(id), qrMapy(id) → Promise<{ url, nazev, svg }>
  *   Mapa Glóbusu (dávka 561): zapnuta(id), prepniVrstvu(id, zap) → false = teď nejde, oznam(text, ms, klik)
+ *   odAutora() → řádek „Od stejného autora“ na konec stránky Nastavení a pomoc, nebo null
  */
 export function vytvorOvladani(api) {
   const list = document.getElementById('list');
@@ -463,6 +464,9 @@ export function vytvorOvladani(api) {
       const viditelne = oddily.filter((o) => o.polozky.length);
       for (const o of viditelne) casti.push(sekce(viditelne.length > 1 ? o.nadpis : null, mrizka(o.polozky)));
     } else casti.push(mrizka(polozkySkupiny(s)));
+    // Nastavení a pomoc končí řádkem s dalšími weby stejného autora (app.js ho nevrátí, když rodič vypnul odkazy ven).
+    const odAutora = s.id === 'nastaveni' ? api.odAutora?.() : null;
+    if (odAutora) casti.push(odAutora);
     if (document.body.classList.contains('predskolak')) casti.push(tlacitkoProMale());
     return casti;
   }
@@ -950,7 +954,7 @@ export function vytvorOvladani(api) {
     const p = platnyPuvod();
     const odkud = otevreno ? stranka() : p ? zasobniky[p.domov]?.at(-1) || p.domov : null;
     mapaZListu = otevreno ? domov : p?.domov || null;
-    mapaModul ||= import('./mapa-globusu.js?v=8fac7762');
+    mapaModul ||= import('./mapa-globusu.js?v=e31df466');
     mapaMod = await mapaModul;
     return mapaMod.otevriMapuGlobusu(apiMapy(), { cil: odkud });
   }

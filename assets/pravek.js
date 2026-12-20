@@ -2,9 +2,9 @@
 // Pobřeží: GPlates Web Service, deskový model Müller et al. 2019 (EarthByte, CC BY 4.0) – data/pravek/<mil. let>.json;
 // kambrium, devon a karbon (500–300 mil. let) model Merdith et al. 2021 (EarthByte, CC BY 4.0).
 import * as maplibregl from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=8fac7762';
-import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=8fac7762';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=8fac7762';
+import { posunNaMape } from './vyrez-mapy.js?v=e31df466';
+import { h, hlavaSbalovaci, nastavSbaleni, tlacitkoSbalit } from './dom.js?v=e31df466';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=e31df466';
 
 // Kde ležela Praha (dnešní Česko) – GPlates Web Service, model Müller a kol. 2019.
 export const CESKO_V_PRAVEKU = { 500: [0.33, -53.97], 400: [5.41, -22.06], 300: [27.38, 10.09], 250: [22.87, 17.52], 200: [19.80, 21.21], 150: [14.65, 25.19], 100: [9.11, 33.26], 66: [5.80, 43.73], 0: [14.42, 50.08] };
@@ -54,7 +54,7 @@ export const ERY_PRAVEK = [
 const PRAZDNE = { type: 'FeatureCollection', features: [] };
 
 export class Pravek {
-  /** @param {object} api – map, data(soubor), schovej(), obnov(), ikony(fc), onZavri(), karta(p, era) */
+  /** @param {object} api – map, data(soubor), schovej(), obnov(), ikony(fc), onZavri(), karta(p, era), most(ma) → odkaz ven nebo null */
   constructor(api) {
     this.api = api;
     this.map = api.map;
@@ -179,6 +179,8 @@ export class Pravek {
         type: 'button', role: 'radio', 'aria-checked': String(e === era), class: 'dejiny-era', onclick: () => this.ukaz(e.ma),
       }, e.ma ? `${e.ma} mil. let` : 'dnes', e.ma ? h('small', { class: 'era-obdobi' }, e.obdobi) : null))),
       this.zprava,
+      // U kambria (trilobiti) jeden odkaz ven z app.js – mimo text, ať ho 🔊 nečte a „Kde bylo Česko?“ nepřepíše; při přehrávání ne.
+      era.ma === 500 && !this.prehravani ? this.api.most?.(era.ma) : null,
       this.dino.length ? h('div', { class: 'stitky planeta-mista' }, ...this.dino.map((f) => h('button', {
         type: 'button', class: 'stitek', onclick: () => {
           this.api.karta(f.properties, era);

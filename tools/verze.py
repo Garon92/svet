@@ -74,6 +74,9 @@ def main():
     service_worker(v)
     nepouzite_moduly()
     kontrola_modulu(v)
+    # Stránka Mapy k tisku (mapy/index.html) podle katalogu map – nasadí se vždy ve shodě s ním.
+    import build_mapy_stranka
+    build_mapy_stranka.main()
     # Přehled vrstev a velikosti dat v docs/data.md (K271, K296) – potřebuje Node.
     if shutil.which('node'):
         subprocess.run(['node', str(ROOT / 'tools' / 'prehled.mjs')], check=True)

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<!-- Vytváří tools/build_mapy_stranka.py z mapy/katalog.json – needitovat ručně. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'sha256-fEeFSJL8q+IkI5zloXT0nqGICyqIc9tc4BHJRmuNoNs='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapy k tisku: slepé, vlajkové a přírodní mapy zdarma · Glóbus</title>
+<meta name="description" content="Slepé a obrysové mapy světadílů, celého světa a Česka na A4 v PDF i PNG a velké přírodní, vlajkové a malované mapy k vytištění zdarma. Z atlasu Glóbus – atlas světa česky.">
+<link rel="canonical" href="https://garon92.github.io/svet/mapy/">
+<meta name="theme-color" content="#050a14">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:url" content="https://garon92.github.io/svet/mapy/">
+<meta property="og:title" content="Mapy k tisku: slepé, vlajkové a přírodní mapy zdarma">
+<meta property="og:description" content="Slepé a obrysové mapy světadílů, celého světa a Česka na A4 v PDF i PNG a velké přírodní, vlajkové a malované mapy k vytištění zdarma. Z atlasu Glóbus – atlas světa česky.">
+<meta property="og:image" content="https://garon92.github.io/svet/assets/nahled.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Glóbus s českými názvy států">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/ikona.svg" type="image/svg+xml">
+<style>:root { color-scheme: dark; --vesmir: #030916; --panel-svetly: rgba(166, 199, 255, 0.085); --cara: rgba(169, 203, 255, 0.17);
+  --text: #f4f8ff; --text-tlumeny: #b2c5e0; --akcent: #65d8ff; --akcent-tmavy: #0e6eb0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse at 50% -20%, rgba(28, 141, 216, 0.3), transparent 60%), var(--vesmir); }
+.obal { max-width: 1180px; margin: 0 auto; padding: 18px 18px 40px; }
+a { color: var(--akcent); }
+a:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.zpet { margin: 0 0 14px; font-size: 14px; }
+.zpet a { font-weight: 600; text-decoration: none; }
+h1 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 34px); line-height: 1.2; }
+.uvod { max-width: 780px; margin: 0 0 14px; color: #d6e0ec; }
+.v-atlasu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 18px; color: var(--text-tlumeny); font-size: 14px; }
+.tlacitko { display: inline-block; padding: 10px 18px; border-radius: 11px; font-weight: 800; text-decoration: none;
+  background: linear-gradient(180deg, #ffd45c, #f0a92a); color: #2a1a00; }
+nav ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+nav a { display: inline-block; padding: 7px 13px; border: 1px solid var(--cara); border-radius: 999px; background: var(--panel-svetly);
+  color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+nav a:hover, .soubory a:hover { border-color: var(--akcent); }
+section { margin-top: 30px; scroll-margin-top: 12px; }
+h2 { margin: 0 0 12px; font-size: 22px; }
+.mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.karta { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--cara); border-radius: 14px; background: var(--panel-svetly); }
+.nahled { display: block; aspect-ratio: 3 / 2; background: #0a0f1a; }
+.nahled img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.a4 .nahled img { padding: 8px; object-fit: contain; }
+.text { flex: 1; padding: 10px 12px 4px; }
+h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.3; }
+.text p { margin: 0 0 4px; color: #c3cfdc; font-size: 13px; line-height: 1.4; }
+.text .druh { color: var(--text-tlumeny); font-size: 12px; }
+.soubory { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 8px 12px 12px; }
+.soubory a { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 9px; background: var(--akcent-tmavy); color: #fff;
+  font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.soubory a.druhotne { border-color: var(--cara); background: transparent; color: var(--text); }
+footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--cara); color: var(--text-tlumeny); font-size: 13px; }
+footer p { margin: 0 0 6px; }</style>
+</head>
+<body>
+<div class="obal">
+<header>
+<p class="zpet"><a href="../">← Glóbus – atlas světa česky</a></p>
+<h1>Mapy k tisku: slepé, vlajkové a přírodní mapy zdarma</h1>
+<p class="uvod">Slepé a obrysové mapy jsou přesně na A4 – PDF stačí vytisknout, celý obrázek bez ořezu. Přírodní, vlajkové
+a malované mapy a ilustrované koláže jsou velké obrázky PNG na plakát, do sešitu nebo k promítání. Klepnutím na náhled
+se otevře větší.</p>
+<p class="v-atlasu"><a class="tlacitko" href="../?akce=stahovani">Mapy ke stažení v Glóbusu</a>
+<span>V glóbu jde oblast ukázat na mapě a vytisknout i vlastní výřez.</span></p>
+<nav aria-label="Oblasti">
+<ul>
+<li><a href="#evropa">Evropa</a></li>
+<li><a href="#afrika">Afrika</a></li>
+<li><a href="#asie">Asie</a></li>
+<li><a href="#severni-amerika">Severní Amerika</a></li>
+<li><a href="#jizni-amerika">Jižní Amerika</a></li>
+<li><a href="#australie-a-oceanie">Austrálie a Oceánie</a></li>
+<li><a href="#cely-svet">Celý svět</a></li>
+<li><a href="#cesko">Česko</a></li>
+</ul>
+</nav>
+</header>
+<main>
+<section id="evropa" aria-labelledby="h-evropa">
+<h2 id="h-evropa">Evropa</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/01_Evropa_05_slepa_mapa_v2_v.webp"><img src="nahledy/01_Evropa_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Evropy</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Evropy – PDF · 2,7 MB (na A4)">PDF · 2,7 MB</a> <a class="druhotne" href="01_Evropa/01_Evropa_05_slepa_mapa_v2.png" aria-label="Slepá mapa Evropy – PNG · 2,7 MB (3508 × 2480 px)">PNG · 2,7 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/01_Evropa_06_obrysova_mapa_v2_v.webp"><img src="nahledy/01_Evropa_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Evropy</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Evropy – PDF · 2,1 MB (na A4)">PDF · 2,1 MB</a> <a class="druhotne" href="01_Evropa/01_Evropa_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Evropy – PNG · 2,1 MB (3508 × 2480 px)">PNG · 2,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/01_Evropa_01_mapa_v1_v.webp"><img src="nahledy/01_Evropa_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Evropy</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_01_mapa_v1.png" aria-label="Přírodní mapa Evropy – PNG · 7,7 MB (3600 × 2400 px)">PNG · 7,7 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/01_Evropa_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/01_Evropa_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Evropy</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Evropy – PNG · 0,6 MB (3600 × 2400 px)">PNG · 0,6 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/01_Evropa_03_kolaz_v1_v.webp"><img src="nahledy/01_Evropa_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Evropy</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Evropy – PNG · 15,7 MB (3600 × 2400 px)">PNG · 15,7 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/01_Evropa_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/01_Evropa_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Evropy" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Evropy</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="01_Evropa/01_Evropa_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Evropy – PNG · 14 MB (3600 × 2400 px)">PNG · 14 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="afrika" aria-labelledby="h-afrika">
+<h2 id="h-afrika">Afrika</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/02_Afrika_05_slepa_mapa_v2_v.webp"><img src="nahledy/02_Afrika_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Afriky</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Afriky – PDF · 1,4 MB (na A4)">PDF · 1,4 MB</a> <a class="druhotne" href="02_Afrika/02_Afrika_05_slepa_mapa_v2.png" aria-label="Slepá mapa Afriky – PNG · 1,4 MB (3508 × 2480 px)">PNG · 1,4 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/02_Afrika_06_obrysova_mapa_v2_v.webp"><img src="nahledy/02_Afrika_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Afriky</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Afriky – PDF · 1,1 MB (na A4)">PDF · 1,1 MB</a> <a class="druhotne" href="02_Afrika/02_Afrika_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Afriky – PNG · 1,1 MB (3508 × 2480 px)">PNG · 1,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/02_Afrika_01_mapa_v1_v.webp"><img src="nahledy/02_Afrika_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Afriky</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_01_mapa_v1.png" aria-label="Přírodní mapa Afriky – PNG · 5,1 MB (3600 × 2400 px)">PNG · 5,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/02_Afrika_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/02_Afrika_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Afriky</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Afriky – PNG · 0,5 MB (3600 × 2400 px)">PNG · 0,5 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/02_Afrika_03_kolaz_v1_v.webp"><img src="nahledy/02_Afrika_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Afriky</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Afriky – PNG · 15,1 MB (3600 × 2400 px)">PNG · 15,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/02_Afrika_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/02_Afrika_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Afriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Afriky</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="02_Afrika/02_Afrika_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Afriky – PNG · 11,6 MB (3600 × 2400 px)">PNG · 11,6 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="asie" aria-labelledby="h-asie">
+<h2 id="h-asie">Asie</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/03_Asie_05_slepa_mapa_v2_v.webp"><img src="nahledy/03_Asie_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Asie</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Asie – PDF · 3,1 MB (na A4)">PDF · 3,1 MB</a> <a class="druhotne" href="03_Asie/03_Asie_05_slepa_mapa_v2.png" aria-label="Slepá mapa Asie – PNG · 3,1 MB (3508 × 2480 px)">PNG · 3,1 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/03_Asie_06_obrysova_mapa_v2_v.webp"><img src="nahledy/03_Asie_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Asie</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Asie – PDF · 2,5 MB (na A4)">PDF · 2,5 MB</a> <a class="druhotne" href="03_Asie/03_Asie_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Asie – PNG · 2,5 MB (3508 × 2480 px)">PNG · 2,5 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/03_Asie_01_mapa_v1_v.webp"><img src="nahledy/03_Asie_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Asie</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_01_mapa_v1.png" aria-label="Přírodní mapa Asie – PNG · 6,2 MB (3600 × 2400 px)">PNG · 6,2 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/03_Asie_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/03_Asie_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Asie</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Asie – PNG · 0,7 MB (3600 × 2400 px)">PNG · 0,7 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/03_Asie_03_kolaz_v1_v.webp"><img src="nahledy/03_Asie_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Asie</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Asie – PNG · 15,2 MB (3600 × 2400 px)">PNG · 15,2 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/03_Asie_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/03_Asie_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Asie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Asie</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="03_Asie/03_Asie_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Asie – PNG · 12,5 MB (3600 × 2400 px)">PNG · 12,5 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="severni-amerika" aria-labelledby="h-severni-amerika">
+<h2 id="h-severni-amerika">Severní Amerika</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/04_Severni_Amerika_05_slepa_mapa_v2_v.webp"><img src="nahledy/04_Severni_Amerika_05_slepa_mapa_v2_m.webp" width="339" height="480" alt="Větší náhled: Slepá mapa Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Severní Ameriky</h3>
+<p class="druh">Slepá mapa · A4 na výšku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Severní Ameriky – PDF · 2,8 MB (na A4)">PDF · 2,8 MB</a> <a class="druhotne" href="04_Severni_Amerika/04_Severni_Amerika_05_slepa_mapa_v2.png" aria-label="Slepá mapa Severní Ameriky – PNG · 2,8 MB (2480 × 3508 px)">PNG · 2,8 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/04_Severni_Amerika_06_obrysova_mapa_v2_v.webp"><img src="nahledy/04_Severni_Amerika_06_obrysova_mapa_v2_m.webp" width="339" height="480" alt="Větší náhled: Obrysová mapa Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Severní Ameriky</h3>
+<p class="druh">Obrysová mapa · A4 na výšku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Severní Ameriky – PDF · 2,2 MB (na A4)">PDF · 2,2 MB</a> <a class="druhotne" href="04_Severni_Amerika/04_Severni_Amerika_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Severní Ameriky – PNG · 2,2 MB (2480 × 3508 px)">PNG · 2,2 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/04_Severni_Amerika_01_mapa_v1_v.webp"><img src="nahledy/04_Severni_Amerika_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Severní Ameriky</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_01_mapa_v1.png" aria-label="Přírodní mapa Severní Ameriky – PNG · 3,8 MB (3600 × 2400 px)">PNG · 3,8 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/04_Severni_Amerika_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/04_Severni_Amerika_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Severní Ameriky</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Severní Ameriky – PNG · 0,6 MB (3600 × 2400 px)">PNG · 0,6 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/04_Severni_Amerika_03_kolaz_v1_v.webp"><img src="nahledy/04_Severni_Amerika_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Severní Ameriky</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Severní Ameriky – PNG · 15,4 MB (3600 × 2400 px)">PNG · 15,4 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/04_Severni_Amerika_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/04_Severni_Amerika_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Severní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Severní Ameriky</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="04_Severni_Amerika/04_Severni_Amerika_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Severní Ameriky – PNG · 11,2 MB (3600 × 2400 px)">PNG · 11,2 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="jizni-amerika" aria-labelledby="h-jizni-amerika">
+<h2 id="h-jizni-amerika">Jižní Amerika</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_05_slepa_mapa_v2_v.webp"><img src="nahledy/05_Jizni_Amerika_05_slepa_mapa_v2_m.webp" width="339" height="480" alt="Větší náhled: Slepá mapa Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Jižní Ameriky</h3>
+<p class="druh">Slepá mapa · A4 na výšku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Jižní Ameriky – PDF · 1,3 MB (na A4)">PDF · 1,3 MB</a> <a class="druhotne" href="05_Jizni_Amerika/05_Jizni_Amerika_05_slepa_mapa_v2.png" aria-label="Slepá mapa Jižní Ameriky – PNG · 1,3 MB (2480 × 3508 px)">PNG · 1,3 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_06_obrysova_mapa_v2_v.webp"><img src="nahledy/05_Jizni_Amerika_06_obrysova_mapa_v2_m.webp" width="339" height="480" alt="Větší náhled: Obrysová mapa Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Jižní Ameriky</h3>
+<p class="druh">Obrysová mapa · A4 na výšku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Jižní Ameriky – PDF · 0,9 MB (na A4)">PDF · 0,9 MB</a> <a class="druhotne" href="05_Jizni_Amerika/05_Jizni_Amerika_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Jižní Ameriky – PNG · 0,9 MB (2480 × 3508 px)">PNG · 0,9 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_01_mapa_v1_v.webp"><img src="nahledy/05_Jizni_Amerika_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Jižní Ameriky</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_01_mapa_v1.png" aria-label="Přírodní mapa Jižní Ameriky – PNG · 3,1 MB (3600 × 2400 px)">PNG · 3,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/05_Jizni_Amerika_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Jižní Ameriky</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Jižní Ameriky – PNG · 0,3 MB (3600 × 2400 px)">PNG · 0,3 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_03_kolaz_v1_v.webp"><img src="nahledy/05_Jizni_Amerika_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Jižní Ameriky</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Jižní Ameriky – PNG · 15,4 MB (3600 × 2400 px)">PNG · 15,4 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/05_Jizni_Amerika_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/05_Jizni_Amerika_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Jižní Ameriky" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Jižní Ameriky</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="05_Jizni_Amerika/05_Jizni_Amerika_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Jižní Ameriky – PNG · 10,7 MB (3600 × 2400 px)">PNG · 10,7 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="australie-a-oceanie" aria-labelledby="h-australie-a-oceanie">
+<h2 id="h-australie-a-oceanie">Austrálie a Oceánie</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v2_v.webp"><img src="nahledy/06_Australie_a_Oceanie_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Austrálie a Oceánie</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Austrálie a Oceánie – PDF · 1,2 MB (na A4)">PDF · 1,2 MB</a> <a class="druhotne" href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_05_slepa_mapa_v2.png" aria-label="Slepá mapa Austrálie a Oceánie – PNG · 1,2 MB (3508 × 2480 px)">PNG · 1,2 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v2_v.webp"><img src="nahledy/06_Australie_a_Oceanie_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Austrálie a Oceánie</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Austrálie a Oceánie – PDF · 1 MB (na A4)">PDF · 1 MB</a> <a class="druhotne" href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Austrálie a Oceánie – PNG · 1 MB (3508 × 2480 px)">PNG · 1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_01_mapa_v1_v.webp"><img src="nahledy/06_Australie_a_Oceanie_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa Austrálie a Oceánie</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_01_mapa_v1.png" aria-label="Přírodní mapa Austrálie a Oceánie – PNG · 2,1 MB (3600 × 2400 px)">PNG · 2,1 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/06_Australie_a_Oceanie_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa Austrálie a Oceánie</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa Austrálie a Oceánie – PNG · 0,4 MB (3600 × 2400 px)">PNG · 0,4 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_03_kolaz_v1_v.webp"><img src="nahledy/06_Australie_a_Oceanie_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž Austrálie a Oceánie</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_03_kolaz_v1.png" aria-label="Ilustrovaná koláž Austrálie a Oceánie – PNG · 15,6 MB (3600 × 2400 px)">PNG · 15,6 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/06_Australie_a_Oceanie_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/06_Australie_a_Oceanie_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa Austrálie a Oceánie" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa Austrálie a Oceánie</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="06_Australie_a_Oceanie/06_Australie_a_Oceanie_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa Austrálie a Oceánie – PNG · 9,6 MB (3600 × 2400 px)">PNG · 9,6 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="cely-svet" aria-labelledby="h-cely-svet">
+<h2 id="h-cely-svet">Celý svět</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/07_Cely_svet_05_slepa_mapa_v2_v.webp"><img src="nahledy/07_Cely_svet_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa světa</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Hranice, řeky, jezera a tečky hlavních měst – bez názvů.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa světa – PDF · 1,8 MB (na A4)">PDF · 1,8 MB</a> <a class="druhotne" href="07_Cely_svet/07_Cely_svet_05_slepa_mapa_v2.png" aria-label="Slepá mapa světa – PNG · 1,8 MB (3508 × 2480 px)">PNG · 1,8 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/07_Cely_svet_06_obrysova_mapa_v2_v.webp"><img src="nahledy/07_Cely_svet_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa světa</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy států a pobřeží – k vybarvení.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa světa – PDF · 1,5 MB (na A4)">PDF · 1,5 MB</a> <a class="druhotne" href="07_Cely_svet/07_Cely_svet_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa světa – PNG · 1,5 MB (3508 × 2480 px)">PNG · 1,5 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/07_Cely_svet_01_mapa_v1_v.webp"><img src="nahledy/07_Cely_svet_01_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Přírodní mapa světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Přírodní mapa světa</h3>
+<p class="druh">Přírodní mapa · 30 × 20 cm, 300 DPI</p>
+<p>Reliéf, řeky, jezera a hranice států – bez popisků.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_01_mapa_v1.png" aria-label="Přírodní mapa světa – PNG · 2,6 MB (3600 × 2400 px)">PNG · 2,6 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/07_Cely_svet_02_vlajkova_mapa_v1_v.webp"><img src="nahledy/07_Cely_svet_02_vlajkova_mapa_v1_m.webp" width="480" height="320" alt="Větší náhled: Vlajková mapa světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Vlajková mapa světa</h3>
+<p class="druh">Vlajková mapa · 30 × 20 cm, 300 DPI</p>
+<p>Státy vyplněné jejich vlajkami.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_02_vlajkova_mapa_v1.png" aria-label="Vlajková mapa světa – PNG · 0,7 MB (3600 × 2400 px)">PNG · 0,7 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/07_Cely_svet_03_kolaz_v1_v.webp"><img src="nahledy/07_Cely_svet_03_kolaz_v1_m.webp" width="480" height="320" alt="Větší náhled: Ilustrovaná koláž světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Ilustrovaná koláž světa</h3>
+<p class="druh">Ilustrovaná koláž · 30 × 20 cm, 300 DPI</p>
+<p>Příroda, zvířata, památky a lidé.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_03_kolaz_v1.png" aria-label="Ilustrovaná koláž světa – PNG · 15,5 MB (3600 × 2400 px)">PNG · 15,5 MB</a></p>
+</li>
+<li class="karta">
+<a class="nahled" href="nahledy/07_Cely_svet_04_mapa_hory_a_stromy_v2_v.webp"><img src="nahledy/07_Cely_svet_04_mapa_hory_a_stromy_v2_m.webp" width="480" height="320" alt="Větší náhled: Malovaná mapa světa" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Malovaná mapa světa</h3>
+<p class="druh">Malovaná mapa · 30 × 20 cm, 300 DPI</p>
+<p>Hory, lesy, pouště a moře jako obrázky.</p></div>
+<p class="soubory"><a href="07_Cely_svet/07_Cely_svet_04_mapa_hory_a_stromy_v2.png" aria-label="Malovaná mapa světa – PNG · 6 MB (3600 × 2400 px)">PNG · 6 MB</a></p>
+</li>
+</ul>
+</section>
+<section id="cesko" aria-labelledby="h-cesko">
+<h2 id="h-cesko">Česko</h2>
+<ul class="mrizka">
+<li class="karta a4">
+<a class="nahled" href="nahledy/08_Cesko_05_slepa_mapa_v2_v.webp"><img src="nahledy/08_Cesko_05_slepa_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Česka" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Česka</h3>
+<p class="druh">Slepá mapa · A4 na šířku</p>
+<p>Kraje, řeky, nádrže a tečky krajských měst – bez názvů.</p></div>
+<p class="soubory"><a href="08_Cesko/08_Cesko_05_slepa_mapa_v2_A4.pdf" aria-label="Slepá mapa Česka – PDF · 1,3 MB (na A4)">PDF · 1,3 MB</a> <a class="druhotne" href="08_Cesko/08_Cesko_05_slepa_mapa_v2.png" aria-label="Slepá mapa Česka – PNG · 1,3 MB (3508 × 2480 px)">PNG · 1,3 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/08_Cesko_06_obrysova_mapa_v2_v.webp"><img src="nahledy/08_Cesko_06_obrysova_mapa_v2_m.webp" width="480" height="339" alt="Větší náhled: Obrysová mapa Česka" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Obrysová mapa Česka</h3>
+<p class="druh">Obrysová mapa · A4 na šířku</p>
+<p>Jen obrysy krajů – k vybarvení.</p></div>
+<p class="soubory"><a href="08_Cesko/08_Cesko_06_obrysova_mapa_v2_A4.pdf" aria-label="Obrysová mapa Česka – PDF · 0,7 MB (na A4)">PDF · 0,7 MB</a> <a class="druhotne" href="08_Cesko/08_Cesko_06_obrysova_mapa_v2.png" aria-label="Obrysová mapa Česka – PNG · 0,7 MB (3508 × 2480 px)">PNG · 0,7 MB</a></p>
+</li>
+<li class="karta a4">
+<a class="nahled" href="nahledy/08_Cesko_07_slepa_mapa_vyskova_v2_v.webp"><img src="nahledy/08_Cesko_07_slepa_mapa_vyskova_v2_m.webp" width="480" height="339" alt="Větší náhled: Slepá mapa Česka s výškami" loading="lazy" decoding="async"></a>
+<div class="text"><h3>Slepá mapa Česka s výškami</h3>
+<p class="druh">Slepá mapa s výškami · A4 na šířku</p>
+<p>Barvy podle nadmořské výšky, řeky a nádrže – k učení hor a nížin.</p></div>
+<p class="soubory"><a href="08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v2_A4.pdf" aria-label="Slepá mapa Česka s výškami – PDF · 4,3 MB (na A4)">PDF · 4,3 MB</a> <a class="druhotne" href="08_Cesko/08_Cesko_07_slepa_mapa_vyskova_v2.png" aria-label="Slepá mapa Česka s výškami – PNG · 4,3 MB (3508 × 2480 px)">PNG · 4,3 MB</a></p>
+</li>
+</ul>
+</section>
+</main>
+<footer>
+<p>Mapy: Natural Earth (volné dílo), vlajky flagcdn.com, koláže vytvořené AI. Mapy Česka: © přispěvatelé OpenStreetMap (ODbL, openstreetmap.org/copyright), výšky Mapzen Terrain Tiles. Tisk: celý obrázek bez ořezu.</p>
+<p><a href="../">Glóbus – atlas světa česky</a> · <a href="../?akce=stahovani">mapy ke stažení v Glóbusu</a></p>
+</footer>
+</div>
+</body>
+</html>

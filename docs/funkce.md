@@ -35,7 +35,12 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   z dlaždice. Karta z dlaždice (Náhodný stát) má „← Zpět“ do Listu. Domov ukáže hlavní skupiny hned pod vlastními oblíbenými. Tlampač vedle tlačítka přečte jeho název.
   V Hrách, Kvízech a Vesmíru jde vybrat téma. Při návratu z aktivity zůstane vybrané a fokus se vrátí na původní dlaždici.
   Start je klidný – nic samo nevyskočí (žádný průvodce ani okno novinek) a na konci výpravy,
-  lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Minulost, pravěk, planety a stroj času jsou
+  lekce i kvízu je **„Co dál?“** s tím, co na to navazuje. Po lekci o Česku a světě (ne o vesmíru, zvířatech, ročních
+  obdobích a bezpečnosti) a po výpravě Českem po stopách pravěku je v něm i jeden odkaz na jiný web stejného autora
+  s jeho adresou: slepá mapa nebo cvičení podle věku na Domškolácích
+  (domskolaci.info), skládačka trilobita na Trilobitech (trilobiti.info, jen od 8 let – stejně jako u textu o kambriu
+  v pravěku). Bez internetu a se zámkem „nepouštět odkazy ven“ se neukáže. V 🛂 Moje → Nastavení a pomoc je dole
+  řádek „Od stejného autora“ (Domškoláci a všechny projekty na garon.cz). Minulost, pravěk, planety a stroj času jsou
   režimy, které se navzájem nepřekrývají, a zpátky vede vždy stejné tlačítko **„🌍 Zpět“** (nebo Esc). Jejich panel jde
   tlačítkem **„▾ Schovat“** (nebo klepnutím na nadpis) zmenšit na jeden řádek a šipkami ◀ ▶ dál listovat obdobími či planetami.
 - **3D glóbus** se satelitními snímky, který jde otáčet, přibližovat a naklánět (nebo přepnout na plochou mapu).
@@ -834,6 +839,8 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
   řeky a hory Česka.
 - **Mapy ke stažení** pro všech 7 oblastí a Česko, včetně slepých a obrysových map. Oblast vybereš nahoře, mapy na A4 jsou první.
   V hledání stačí napsat třeba „slepá mapa Česka“. Otevře se náhled s odkazy na PDF a PNG. Katalog jde otevřít i přímo z okna tisku.
+  Všechny mapy jsou i na samostatné stránce **Mapy k tisku** (`mapy/`, bez JavaScriptu) s náhledy a přímými odkazy
+  na PDF a PNG – viz [mapy](mapy.md#stránka-mapy-k-tisku).
 - **Na papír:** deník cestovatele s vlastními zápisy, pracovní list ke každé výpravě, osvědčení o dokončení lekce
   a Bingo vlajek pro třídu (6 karet a list vyvolávače). V kreslení po glóbu jsou i **razítka** (zvířata, hrad, srdce…).
 - **Další na papír:** kartičky k vystřižení (otázka a odpověď, přeložit napůl), domino vlajek, zeměpisná procházka

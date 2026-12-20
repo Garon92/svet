@@ -89,6 +89,9 @@ def main():
         print(f'  {nazev}: {len(mapy)} map')
     (MAPY / 'katalog.json').write_text(json.dumps(katalog, ensure_ascii=False, indent=1))
     print('Hotovo: mapy/katalog.json')
+    # Stránka Mapy k tisku (mapy/index.html) ze stejného katalogu – bez JavaScriptu, pro vyhledávače a tisk.
+    import build_mapy_stranka
+    build_mapy_stranka.main()
 
 
 if __name__ == '__main__':

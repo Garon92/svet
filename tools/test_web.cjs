@@ -870,6 +870,59 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
       return { karta, kroku: mp.kroky.length, peking: body.some(([x, y]) => Math.abs(x - 116.4) < 0.5 && Math.abs(y - 39.9) < 0.5), body: body.length };
     });
     ocekavej(marco.karta && marco.kroku === 10 && marco.peking && marco.body > 40, `výprava Marco Polo (${JSON.stringify(marco)})`);
+    // Odkazy na weby stejného autora: v „Co dál?“ po výpravě Českem po stopách pravěku skládačka trilobita jen od 8 let,
+    // po lekci slepá mapa (kraje, řeky, hory od 8 let) nebo cvičení podle věku na Domškolácích, u lekcí z jiného předmětu
+    // nic. Vedle odkazu adresa webu, rel="noopener" bez noreferrer; se zámkem „nepouštět odkazy ven“ žádný odkaz.
+    // Na konci Moje → Nastavení a pomoc řádek Od stejného autora (Domškoláci a garon.cz), se zámkem taky pryč.
+    const mosty = await page.evaluate(() => {
+      const g = window.globus;
+      const puvodni = { vek: localStorage.getItem('globus-vek'), zamek: localStorage.getItem('globus-zamek') };
+      const vrat = (k, v) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v));
+      const most = (el) => {
+        const p = el?.querySelector('.most-ven');
+        const a = p?.querySelector('a');
+        return p ? { text: p.textContent, href: a?.href, target: a?.target, rel: a?.rel, odkazu: p.querySelectorAll('a').length } : null;
+      };
+      const radek = () => {
+        g.ovladani.otevri('skupina:nastaveni', { fokus: false });
+        const p = document.querySelector('#list-telo .od-autora');
+        const r = p ? { text: p.textContent, odkazy: [...p.querySelectorAll('a')].map((a) => `${a.href} ${a.target} ${a.rel}`) } : null;
+        g.ovladani.zavri();
+        return r;
+      };
+      const r = {};
+      localStorage.setItem('globus-vek', '8-10');
+      r.pravek = most(g.vypravy.api.coDal('pravek-cesko'));
+      r.tlacitka = g.vypravy.api.coDal('pravek-cesko')?.querySelectorAll('.co-dal-tlacitka button').length;
+      r.kraje = most(g.skola.api.coDal('kraje'));
+      r.jinaVyprava = most(g.vypravy.api.coDal('vltava'));
+      localStorage.setItem('globus-vek', '11+');
+      r.evropa = most(g.skola.api.coDal('evropa'));
+      r.vesmir = g.skola.api.coDal('vesmir');
+      r.vesmir = r.vesmir ? { blok: true, most: most(r.vesmir) } : null;
+      localStorage.setItem('globus-vek', '5-7');
+      r.pravekMali = most(g.vypravy.api.coDal('pravek-cesko'));
+      r.krajeMali = most(g.skola.api.coDal('kraje'));
+      r.radek = radek();
+      localStorage.setItem('globus-vek', '8-10');
+      localStorage.setItem('globus-zamek', JSON.stringify({ bezOdkazu: true }));
+      r.zamek = [most(g.vypravy.api.coDal('pravek-cesko')), most(g.skola.api.coDal('kraje')), radek()];
+      vrat('globus-vek', puvodni.vek);
+      vrat('globus-zamek', puvodni.zamek);
+      return r;
+    });
+    const jeOdkaz = (m, href, text) => m && m.href === href && m.target === '_blank' && m.rel === 'noopener' && m.odkazu === 1 && m.text.startsWith(text);
+    ocekavej(jeOdkaz(mosty.pravek, 'https://trilobiti.info/skladacka/', 'Chceš trilobita vidět zblízka? Poskládej si ho ze sedmi částí.')
+      && /\(trilobiti\.info\)$/.test(mosty.pravek.text) && mosty.tlacitka === 2 && !mosty.pravekMali && !mosty.jinaVyprava,
+    `Co dál? po výpravě Českem po stopách pravěku: skládačka trilobita od 8 let (${JSON.stringify([mosty.pravek, mosty.tlacitka, mosty.pravekMali, mosty.jinaVyprava])})`);
+    ocekavej(jeOdkaz(mosty.kraje, 'https://domskolaci.info/cesko-a-svet/slepa-mapa/', 'Procvič si to: slepá mapa na Domškolácích.') && /\(domskolaci\.info\)$/.test(mosty.kraje.text)
+      && jeOdkaz(mosty.evropa, 'https://domskolaci.info/cesko-a-svet/?vek=12', 'Procvič si to:') && jeOdkaz(mosty.krajeMali, 'https://domskolaci.info/cesko-a-svet/?vek=6', 'Procvič si to:')
+      && mosty.vesmir?.blok && !mosty.vesmir.most,
+    `Co dál? po lekci: slepá mapa nebo cvičení podle věku na Domškolácích (${JSON.stringify([mosty.kraje, mosty.evropa, mosty.krajeMali, mosty.vesmir])})`);
+    ocekavej(mosty.radek?.text === 'Od stejného autora: Domškoláci, cvičení do školy ↗ (domskolaci.info) · všechny projekty na garon.cz ↗'
+      && mosty.radek.odkazy.join(' | ') === 'https://domskolaci.info/ _blank noopener | https://garon.cz/ _blank noopener',
+    `Nastavení a pomoc: řádek Od stejného autora (${JSON.stringify(mosty.radek)})`);
+    ocekavej(mosty.zamek.every((x) => x === null), `zámek „nepouštět odkazy ven“ schová odkazy na weby autora (${JSON.stringify(mosty.zamek)})`);
     // Věděl jsi? u první zastávky v Česku (výprava Po stopách Karla IV.).
     await page.evaluate(async () => {
       const v = [...document.querySelectorAll('script[type=module]')].map((x) => x.src).find((x) => /app\.js/.test(x))?.split('v=')[1];
@@ -2153,6 +2206,30 @@ const ticho = (k, { noveZarizeni = false } = {}) => k.addInitScript((nove) => {
     await page.evaluate(() => [...document.querySelectorAll('#pravek-panel .tlacitko-sipka')].find((x) => x.getAttribute('aria-label') === 'Dřív').click());
     ocekavej(await page.evaluate(() => window.globus.pravek.era.ma === 100 && document.querySelector('#pravek-panel').classList.contains('sbaleny')), 've schovaném panelu jdou doby přepínat šipkami');
     await page.evaluate(() => document.querySelector('#pravek-panel .tlacitko-sbalit').click());
+    // Kambrium (trilobiti): pod textem doby odkaz na skládačku trilobita (trilobiti.info) – jen od 8 let, v jiné době ne.
+    const kambrium = await page.evaluate(async () => {
+      const p = window.globus.pravek;
+      const vekPred = localStorage.getItem('globus-vek');
+      const odkaz = () => {
+        const el = document.querySelector('#pravek-panel .most-ven');
+        const a = el?.querySelector('a');
+        return el ? { text: el.textContent, href: a?.href, rel: a?.rel, target: a?.target, zaTextem: el.previousElementSibling?.classList.contains('dejiny-text') } : null;
+      };
+      localStorage.setItem('globus-vek', '11+');
+      await p.ukaz(500);
+      const r = { kambrium: odkaz() };
+      localStorage.setItem('globus-vek', '5-7');
+      p.vykresli();
+      r.mali = odkaz();
+      localStorage.setItem('globus-vek', '8-10');
+      await p.ukaz(250);
+      r.pangea = odkaz();
+      if (vekPred === null) localStorage.removeItem('globus-vek'); else localStorage.setItem('globus-vek', vekPred);
+      return r;
+    });
+    ocekavej(kambrium.kambrium?.href === 'https://trilobiti.info/skladacka/' && kambrium.kambrium.rel === 'noopener' && kambrium.kambrium.target === '_blank'
+      && kambrium.kambrium.zaTextem && /\(trilobiti\.info\)$/.test(kambrium.kambrium.text) && !kambrium.mali && !kambrium.pangea,
+    `pravěk: u kambria odkaz na skládačku trilobita od 8 let (${JSON.stringify(kambrium)})`);
     await klikni(page, '#pravek-panel .zavrit');
     ocekavej(await page.evaluate(() => window.globus.map.getLayoutProperty('staty-popisky-1', 'visibility') !== 'none'), 'návrat do dnešní doby');
 

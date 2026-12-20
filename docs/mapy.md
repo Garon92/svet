@@ -24,10 +24,23 @@ celé Česko) je zvětšená tak, aby od kraje papíru zbylo jen 6 mm, kam tisk�
 je stránka na šířku, nebo na výšku (Severní a Jižní Amerika). Malé ostrovy bez hlavního města, Havaj a Galapágy výřez
 neurčují. Zobrazení je stejné jako u ostatních map téže oblasti, výřez je jen těsnější.
 
+## Stránka Mapy k tisku
+
+[`mapy/index.html`](../mapy/index.html) (na webu `https://garon92.github.io/svet/mapy/`) je obyčejná stránka bez
+JavaScriptu se všemi mapami z katalogu: po oblastech, s náhledem, názvem, druhem a formátem a s přímými odkazy na PDF
+a PNG. Je pro vyhledávače a pro každého, kdo chce mapy rovnou vytisknout; tlačítko vede zpátky na mapy ke stažení
+v glóbu (`?akce=stahovani`). Ručně se needituje – vytváří ji [`tools/build_mapy_stranka.py`](../tools/build_mapy_stranka.py)
+z `mapy/katalog.json` a spouští ji `tools/build_katalog.py` i `tools/verze.py`, takže je vždy stejná jako katalog.
+Má vlastní Content-Security-Policy (jen obrázky z webu a vložený styl s otiskem sha256) a žádné odkazy ven.
+Dole jsou stejné zdroje jako v glóbu a u map Česka OpenStreetMap a výšky.
+
+Mapa webu pro vyhledávače [`sitemap.xml`](../sitemap.xml) uvádí jen glóbus a tuhle stránku (jednotlivé PDF a PNG ne).
+
 ## Jak přidat další mapu
 
 1. Ulož PNG do složky oblasti a pojmenuj ho podle vzoru `01_Evropa_07_nazev_mapy_v1.png` (oblast, číslo, název, verze).
    Volitelně přidej PDF se stejným jménem a koncovkou `_A4.pdf`.
 2. Pro nový druh mapy doplň český název a popis do slovníku `DRUHY` v `tools/build_katalog.py`.
-3. Spusť `python3 tools/build_katalog.py` z kořene projektu. Vytvoří náhledy a aktualizuje `mapy/katalog.json`.
+3. Spusť `python3 tools/build_katalog.py` z kořene projektu. Vytvoří náhledy, aktualizuje `mapy/katalog.json`
+   a stránku Mapy k tisku `mapy/index.html`.
 4. Commit + push – GitHub Pages web za chvíli aktualizuje.

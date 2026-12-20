@@ -2,7 +2,7 @@
 
 Interaktivní 3D atlas s českými názvy. Na glóbu můžeš hledat místa, zapínat mapové vrstvy, hrát zeměpisné kvízy a stáhnout si mapy k tisku.
 
-**[Otevřít atlas](https://garon92.github.io/svet/)** · [Katalog funkcí](docs/funkce.md) · [Mapy ke stažení](https://garon92.github.io/svet/?akce=stahovani)
+**[Otevřít atlas](https://garon92.github.io/svet/)** · [Katalog funkcí](docs/funkce.md) · [Mapy ke stažení](https://garon92.github.io/svet/?akce=stahovani) · [Mapy k tisku na jedné stránce](https://garon92.github.io/svet/mapy/)
 
 ## Práce s projektem
 

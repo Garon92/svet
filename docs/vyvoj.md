@@ -19,6 +19,7 @@ python3 -m http.server 8000
 | Text, ikonu nebo polohu místa | Vyhledej jméno místa v [základních bodových sadách](../assets/body-vrstvy.js) nebo [dalších sadách](../assets/sady2.js). Například sopky jsou v `SADY2.sopky`. Souřadnice mají pořadí délka, šířka. Po úpravě spusť `node tools/kontrola_vrstev.mjs`. |
 | Údaj vznikající ze zdrojových dat | V [návodu k přípravě dat](data.md) najdi zdroj a odpovídající skript v `tools/`. Například české názvy států oprav v [ručních opravách](../tools/nazvy_opravy.json) a znovu spusť příslušný generátor. |
 | Soubor mapy k tisku | [Postup přidání mapy](mapy.md#jak-přidat-další-mapu) ukazuje, kam patří PNG nebo PDF a jak obnovit náhled a katalog. |
+| Odkaz na jiný web stejného autora („Co dál?“ po výpravě a lekci, kambrium v pravěku, Nastavení a pomoc) | V [hlavním modulu](../assets/app.js) funkce `mostVen()` a `odStejnehoAutora()`. Odkaz ven ukazuje adresu webu, má `rel="noopener"` a nevykreslí se, když rodič vypnul odkazy ven, ani bez internetu. |
 
 ## Testy
 
@@ -58,6 +59,8 @@ Soubory webu najdeš v [assets/](../assets/).
 - `tisk.js`, `tisk-kraje.js`, `tisk-glob.js` – tisk map a pracovních listů; `vesmir*.js`, `planety.js` – vesmír;
   `pravek.js`, `dejiny.js` – cesty časem.
 - `sw.js` (v kořeni) – offline a mezipaměť: stránka se vždy ověří na serveru, moduly jdou z mezipaměti podle verze.
+- `mapy/index.html` – stránka Mapy k tisku bez JavaScriptu, vytváří ji `tools/build_mapy_stranka.py` (viz [mapy](mapy.md#stránka-mapy-k-tisku));
+  `sitemap.xml` – mapa webu pro vyhledávače.
 
 ## Služba Glóbu
 

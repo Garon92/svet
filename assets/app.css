@@ -1488,6 +1488,12 @@ body.hlas-rucni:not(.skryte-tlampace) .vysledek-radek [role="option"] { padding-
 /* „Co dál?“ na konci výpravy, lekce a kvízu. */
 .co-dal { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cara); }
 .co-dal-tlacitka { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Most na web stejného autora (po výpravě, lekci a u kambria) a řádek „Od stejného autora“ v Nastavení a pomoc.
+   Bez internetu se schovají i tehdy, když internet vypadne, až když jsou vidět. */
+.most-ven { margin: 10px 0 0; font-size: calc(13.5px * var(--pismo)); line-height: 1.45; color: var(--text-tlumeny); }
+#pravek-panel .most-ven { margin: 0 0 8px; }
+.od-autora { margin: 18px 4px 4px; font-size: calc(13px * var(--pismo)); line-height: 1.5; color: var(--text-tlumeny); }
+body.offline :is(.most-ven, .od-autora), body.offline .co-dal:not(:has(.co-dal-tlacitka)) { display: none; }
 /* Průvodce při první návštěvě – bublina u tlačítka, nic neblokuje. */
 /* 12) Pohled shora: tlačítko uprostřed dole, jen když je mapa nakloněná nebo otočená. */
 .tlacitko-narovnat { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--okraj) + 72px + env(safe-area-inset-bottom)); z-index: 6;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mapa webu pro vyhledávače: atlas a stránka Mapy k tisku (jednotlivé PDF a PNG ne). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://garon92.github.io/svet/</loc></url>
+  <url><loc>https://garon92.github.io/svet/mapy/</loc></url>
+</urlset>
