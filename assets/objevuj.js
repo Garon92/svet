@@ -1,6 +1,6 @@
 // Nabídka glóbu (všechno, co tu jde dělat) ve třech domovech Objevuj · Hraj · Moje – ukazuje ji List (ovladani.js).
 // Stejné skupiny a ikony používá i nápověda – ať má celý glóbus jeden „jazyk“.
-import { KAMERY, SLUZBA } from './sluzba.js?v=e31df466';
+import { KAMERY, SLUZBA } from './sluzba.js?v=86617177';
 
 // Tři domovy (dávka 549): 🚀 Objevuj = co ukázat na glóbu, 🎯 Hraj = co dělat (má to začátek a konec),
 // 🛂 Moje = já, můj pokrok a nastavení. Každá věc má právě jeden domov (hlídá to test „katalog“).
@@ -87,6 +87,7 @@ export const OBJEVUJ = [
     oddily: { nahodnyStat: 'Státy a zajímavosti', radia: 'Život ve světě', kamOVikendu: 'Kam se vydat' },
     polozky: [
       ['🎲', 'Náhodný stát', 'Překvap mě – kam se dnes podíváme?', 'nahodnyStat'],
+      ['🚀', 'Živá planeta · Přistát tady', 'Projdi se po pláži v Riu, vzlétni s jetpackem a vyfoť krajinu do deníku.', 'zivaPlaneta'],
       ['📋', 'Seznam států', 'Všechny státy pod sebou – podle světadílů, abecedy, velikosti nebo počtu lidí.', 'seznamStatu'],
       ['💡', 'Věděl jsi, že…?', 'Zajímavosti o světadílech a o Zemi.', 'zajimavosti'],
       ['🌃', 'Kde žije nejvíc lidí', 'Světla měst v noci z družice – kde je hodně světel, tam obvykle žije hodně lidí.', 'svetVNoci'],

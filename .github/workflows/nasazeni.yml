@@ -94,6 +94,11 @@ jobs:
       - name: Kontrola odkazů v dokumentaci
         run: python3 tools/kontrola_odkazu.py
 
+      - name: Živá planeta – data, pohyb a kolize
+        run: |
+          python3 tools/test_planeta_data.py
+          node tools/test_planeta.mjs
+
       # Emoji z Unicode 15+ starší iPady (iPadOS 15) neukážou – jen starší podobná (A075).
       - name: Emoji i pro starší iPady
         run: python3 tools/kontrola_emoji.py

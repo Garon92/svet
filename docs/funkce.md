@@ -742,6 +742,10 @@ Katalog zachycuje i postupná rozšíření funkcí. Počty u starších polože
 
 ## Cestování, poloha a měření
 
+- **[Živá planeta](planeta.md)** je v Objevuj → Svět a lidé i v kartě Co je tady? pod tlačítkem Přistát tady.
+  Projdi se, vzlétni s jetpackem, přibliž si krajinu dalekohledem a vyfoť ji do deníku.
+  Tlačítko Data ukáže, co pochází z mapy a co hra doplnila.
+
 - **Plánovač cesty „Letíme do…“** (tlačítko Cesta): jak daleko to je, jak dlouho se letí, časový posun, počasí teď,
   jak tam bývá v kterém měsíci a co si zabalit – a čára letu na glóbu.
 - **🕐 Let přes časová pásma:** odkud, kam a kdy odlétáš – kolik bude hodin v cíli (i „přiletíš dřív, než jsi odletěl“).

@@ -5,6 +5,8 @@ a nezávisel na cizích serverech. Každá složka má u sebe text licence.
 
 | Složka | Knihovna | Verze | Licence | K čemu |
 |---|---|---|---|---|
+| `vektor/` | [Mapbox Vector Tile](https://github.com/mapbox/vector-tile-js), Point Geometry, pbf a lineclip | 3.0.0, 1.1.0, 5.2.1, 2.0.0 | [licence](vektor/LICENSE.txt) | [dekódování mapy pro online přistání](../../docs/planeta-online.md) |
+| `three-187/` | [Three.js](https://github.com/mrdoob/three.js) | 0.187.0 | MIT | Živá planeta, soubory `build/three.{core,module}.js` z npm minifikované přes esbuild 0.28.2 (`--minify --legal-comments=inline`) |
 | `maplibre-gl/` | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) | 6.18.0 | BSD-3-Clause | glóbus a mapa (vektorové i rastrové vrstvy) |
 | `d3/` | [d3-array](https://github.com/d3/d3-array), [d3-geo](https://github.com/d3/d3-geo) | 3.2.4, 3.1.1 | ISC | vlastní mapy k tisku, glóbus k vystřižení (projekce) |
 | `aladin-lite/` | [Aladin Lite](https://github.com/cds-astro/aladin-lite) | 3.9.4 | LGPL-3.0-or-later | noční obloha dalekohledem (snímky HiPS z CDS); vypnuté odesílání statistiky (`yg.log`) |

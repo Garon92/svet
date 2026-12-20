@@ -1,0 +1,51 @@
+# Živá planeta – původ a přesnost dat
+
+Kontrola z 20. 12. 2026. U tří výřezů rozlišujeme mapové podklady, odhady
+z družic a detaily, které vytváří hra. Ani hustší síť trojúhelníků ve hře
+nezpřesní polohu skály, kterou původní výškový model zachytil jediným bodem.
+
+## Podklady tří výřezů
+
+Přesné verze, změny a původ souborů uvádí [popis balíčků](../data/planeta/).
+[Generátor](../tools/build_planeta.py) připravuje data předem. Prohlížeč pro tyto výřezy
+nepotřebuje posílat dotazy do databází poskytovatelů.
+
+| Podklad | Co z něj čteme | Na co si dát pozor |
+| --- | --- | --- |
+| [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Globální výšky z AWS ve formátu Terrarium. Stejné kódování používá [atlas](../assets/vyska.js). | [Zdroje se liší podle země a přiblížení](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md). Na souši ve všech třech oblastech v úrovni 13 převažuje SRTM (USGS, přibližně 30 m), v moři ETOPO1 (NOAA). Pro tato veřejně dostupná díla z USA platí public domain. Při rozšíření znovu zkontrolovat [licence a autory](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Výšky u břehu mohou zasahovat do moře. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Půdorysy, trasy cest, břehy a plochy z malých výřezů přes [Overpass](https://www.openstreetmap.fr/donnees/). © OpenStreetMap contributors, ODbL 1.0. | Množství zakreslených domů i výškových údajů se místně liší. Čára silnice většinou značí osu. Šířku, počet pater či podobu oken může doplnit hra. |
+| [ESA WorldCover 2021 v200](https://esa-worldcover.org/en/data-access) | Globální třídy pokryvu, asi 10 m. [Čtečka](../tools/build_planeta_cover.py) stáhne jen bloky GeoTIFFu potřebné pro výřez a každému bodu přiřadí třídu jeho pixelu. | Globální přesnost klasifikace činí 76,7 %. Jednotlivé stromy a jejich druhy z ní určit nelze. Vegetace i břehy se od roku 2021 mohly změnit. |
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+[Zanaga et al. (2022)](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Čtení z AWS i opakované čtení z mezipaměti jsme vyzkoušeli pro dlaždice
+`S24W045` (Rio), `N09E075` (Kóčin) a `S03E036` (Naivasha).
+
+### Zveřejnění a aktualizace
+
+- [Odvozená data](https://github.com/Garon92/svet/tree/main/data/planeta) jsou volně ke stažení ve strojově čitelném tvaru.
+  Při vydání zachovej odkaz, jméno přispěvatelů a [ODbL 1.0, zejména čl. 4.3–4.6](https://opendatacommons.org/licenses/odbl/1-0/).
+  Uvedení zdroje ve hře popisují [pravidla OSM Foundation](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines#Computer_games_and_simulations).
+- Pro větší dávky použij [regionální výřezy](https://download.geofabrik.de/). [Editační API](https://operations.osmfoundation.org/policies/api/)
+  slouží k úpravám mapy. Při obnově zkontroluj také datum, otisky vstupů a ručně porovnej břeh, místo přistání a nejstrmější svah.
+- Pro online mapu dalších míst už [styl atlasu](../assets/styl.js) zná [OpenFreeMap](https://openfreemap.org/).
+  Veřejná služba funguje bez klíče a bez záruky dostupnosti. Zachovej označení OpenFreeMap,
+  [© OpenMapTiles](https://openmaptiles.org/docs/) a © OpenStreetMap contributors.
+  [Podmínky](https://openfreemap.org/tos/) zakazují automatizovaný sběr dat mimo povolená stažení pro použití offline.
+  Na jedno takové stažení připadá nejvýše 3 000 dlaždic, 50 MB a na webu čtyři souběžné požadavky s hlavičkou `Referer`.
+
+## Další prověřené zdroje
+
+Tabulka uvádí možnosti rozšíření. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
+
+| Zdroj a licence | Ověření dostupnosti a rozsah | Vhodné použití a omezení |
+| --- | --- | --- |
+| [GEDTM30 v1.2](https://portal.opentopography.org/datasetMetadata?otCollectionID=OT.082025.4326.1), Ho a Hengl, CC BY 4.0 | Z původního 30m GeoTIFFu odkazovaného v [Zenodu](https://doi.org/10.5281/zenodo.18887460) se podařilo načíst okolí všech tří míst. Soubory uložené přímo na Zenodu mají 240 m. Rozsah OpenTopography je zhruba 62° j. š. až 84° s. š. | Autoři doporučují jen testování. U Naivashy jsme v surovém rastru načetli 1 874,5 až 1 925,9, přestože metadata uvádějí násobek 0,1. Před nasazením vyjasnit měřítko a výškový systém EGM2008. |
+| [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), [CC0](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3Aetopo_2022) | Ověřena hlavička dlaždice S30W045 pro Rio. Celá Země včetně dna oceánů a pólů, 15 úhlových vteřin (asi 460 m na rovníku). | Vzdálené hory a mořské dno. Pro přistání na úzké pláži příliš hrubé. |
+| [Overture Maps](https://docs.overturemaps.org/getting-data/), [licence témat](https://docs.overturemaps.org/attribution/) | Na S3 ověřeny oba adresáře vydání 2026-12-16.0. Globální [Buildings](https://docs.overturemaps.org/guides/buildings/) i [Transportation](https://docs.overturemaps.org/guides/transportation/) jsou pod ODbL, uvést i příslušné zdrojové sady. | GeoParquet umožňuje prostorový výběr. Řada prvků pochází z OSM, při slučování hrozí duplicity. Automaticky rozpoznaná střecha může být posunutá vůči základům. |
+| [Google Open Buildings 2.5D Temporal v1](https://sites.research.google/gr/open-buildings/temporal/), volba CC BY 4.0 nebo ODbL 1.0 | Ověřen veřejný seznam GeoTIFFů v Cloud Storage. Roční rastry 2016–2023 zahrnují Brazílii, Indii i Keňu. | Výška nad terénem do 100 m je odhad. Efektivní rozlišení je asi 4 m. Publikovaná chyba výšek vychází z jiných regionů. |
+| [GHSL GHS-POP R2023A](https://data.jrc.ec.europa.eu/dataset/2ff68a52-5b5b-4a22-8f40-c41da8332cfe), [CC BY 4.0 pro rok 2020](https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/copyright.txt) | Ověřen adresář JRC pro 100m síť v Mollweidově zobrazení. Celosvětové odhady po pěti letech v období 1975–2030. | Počet obyvatel v buňce je vodítko pro obydlenost. Skutečný počet kolemjdoucích během dne neznáme. |
+| [Köppen–Geiger V3](https://www.gloh2o.org/koppen/), [Beck et al. (2023)](https://doi.org/10.1038/s41597-023-02549-6), CC BY 4.0 | Ověřena hlavička ZIP na Figshare (soubor 61012822). Globální rastr asi 1 km. | Pro regionální skladbu vegetace použít historické období 1991–2020 a míru jistoty. Denní počasí z klimatické třídy nevyčteme. |
+| [JRC Global Surface Water v1.5](https://global-surface-water.appspot.com/download), podmínky programu Copernicus, uvést „Source: EC JRC/Google“ a [Pekel et al.](https://doi.org/10.1038/nature20584) | Ověřena hlavička dlaždice výskytu vody 50W 20S pro Rio. Globální přehled 1984–2024, 30 m. | Rozliší trvalou a sezónní vodu. U novějších snímků hrozí posun o pixel i více. Pro konkrétní rok je nutná příslušná roční vrstva. |
+| [GBIF](https://techdocs.gbif.org/en/openapi/v1/occurrence), [licence podle sady](https://training.gbif.org/en/data-use/gbif-mediated-data-principles) | API potvrdilo záznamy v okolí všech tří míst (±0,01° od středu, přítomnost bez označené prostorové chyby). Počet pozorování ve světě silně závisí na aktivitě pozorovatelů. | Agregovat podle druhu, sezóny a širší oblasti. Vynechat přesné polohy vzácných druhů a sady CC BY-NC. Pro CC0 a CC BY uchovat [citaci stažení s DOI](https://techdocs.gbif.org/en/data-use/citation). Fotky mají vlastní licence. |
+| [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) a [data atlasu](data.md) | Ověřena [položka Ria](https://www.wikidata.org/wiki/Special:EntityData/Q8678.json). Strukturované údaje Wikidat jsou CC0. U atlasu se řídit [licencemi jednotlivých vrstev](../README.md#zdroje-a-licence). | Názvy a zajímavosti pro deník. V [seznamu UNESCO](../data/unesco.json) má krajina Ria dva různé body. Před umístěním modelu ověřit konkrétní objekt. [Zvířata atlasu](../data/zvirata.json) ukazují příklady výskytu. |

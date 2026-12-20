@@ -84,7 +84,7 @@ export const TEMATA_SKRYTI = {
   hry: {
     nazev: 'Hry a souboje (jen učení: zůstanou lekce, výpravy a kvízy)',
     akce: ['souboj', 'hry', 'pexeso', 'kvarteto', 'skladacka', 'rychlePrsty', 'vysNiz', 'kdoJsem', 'kdoNepatri', 'naSever', 'sibenice', 'slovniFotbal', 'osmismerka', 'balonky', 'odhadniObyvatele', 'seradStaty', 'odhadniVzdalenost', 'hledacka', 'radiohra',
-      'cestovatel', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad', 'mjz', 'bingo', 'cestaSousedy'],
+      'cestovatel', 'zivaPlaneta', 'raketa', 'duel', 'dvaIpady', 'turnaj', 'poklad', 'mjz', 'bingo', 'cestaSousedy'],
     vrstvy: [],
   },
   internet: { nazev: 'Věci z internetu (rádia, fotky, Wikipedie)', akce: ['radia', 'radiohra', 'dvaIpady', 'vesmirnyKalendar', 'fotkaDne', 'pocasiDoma'], vrstvy: ['radia', 'commons', 'inat', 'wiki'] },

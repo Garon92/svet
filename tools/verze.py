@@ -19,7 +19,9 @@ from urllib.parse import quote, unquote
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / 'assets'
 VERZE = re.compile(r'\?v=[0-9a-f]+')
-MODULY = sorted(p.name for p in ASSETS.glob('*.js'))
+PLANETA = sorted((ASSETS / 'planeta').glob('*.js'))
+SKRIPTY = sorted(ASSETS.glob('*.js')) + PLANETA
+MODULY = [p.relative_to(ASSETS).as_posix() for p in SKRIPTY]
 # Moduly, které se načítají až při použití (bodové vrstvy, listy k tisku, kvízy z vrstev) – nesmí se dostat mezi moduly
 # ze startu, jinak by se stahovaly hned při otevření glóbu (K286).
 # Rádia ani webkamery z otevřených dat bez internetu stejně nejdou – jejich seznamy se do zařízení neukládají.
@@ -41,7 +43,7 @@ def radia_statu():
 
 def main():
     radia_statu()
-    soubory = sorted(ASSETS.glob('*.js')) + sorted(ASSETS.glob('*.css'))
+    soubory = SKRIPTY + sorted(ASSETS.glob('*.css')) + sorted((ASSETS / 'planeta').glob('*.css'))
     h = hashlib.sha1()
     for p in soubory:
         h.update(VERZE.sub('', p.read_text()).encode())
@@ -57,8 +59,8 @@ def main():
         styl.write_text(novy)
 
     # Importy vlastních modulů (i dynamické import('./…')) – všude stejně, jinak by se modul načetl dvakrát.
-    vzor = re.compile(r"""((?:from\s+|import\(\s*)['"]\./)(%s)(\?v=[0-9a-f]+)?(['"])""" % '|'.join(re.escape(m) for m in MODULY))
-    for p in ASSETS.glob('*.js'):
+    vzor = re.compile(r"""((?:from\s+|import\(\s*)['"]\./)(%s)(\?v=[0-9a-f]+)?(['"])""" % '|'.join(re.escape(m) for m in MODULY + [p.name for p in PLANETA]))
+    for p in SKRIPTY:
         text = p.read_text()
         novy = vzor.sub(lambda m: f'{m[1]}{m[2]}?v={v}{m[4]}', text)
         if novy != text:
@@ -89,14 +91,14 @@ def kontrola_modulu(v):
     Při chybě skončí s návratovým kódem 1 – při nasazení se web pak nenasadí."""
     chyby = []
     sw = (ROOT / 'sw.js').read_text()
-    for p in sorted(ASSETS.glob('*.js')):
-        for m in re.finditer(r"""(?:from\s+|import\(\s*)['"]\./([\w-]+\.js)(\?v=[0-9a-f]+)?['"]""", p.read_text()):
-            if not (ASSETS / m[1]).exists():
+    for p in SKRIPTY:
+        for m in re.finditer(r"""(?:from\s+|import\(\s*)['"]\./((?:planeta/)?[\w-]+\.js)(\?v=[0-9a-f]+)?['"]""", p.read_text()):
+            if not (p.parent / m[1]).exists():
                 chyby.append(f'{p.name}: import neexistujícího modulu {m[1]}')
             elif m[2] != f'?v={v}':
                 chyby.append(f'{p.name}: import {m[1]} bez ?v={v}')
     chyby += [f'sw.js: modul {m} chybí v seznamu pro offline' for m in MODULY if f"'assets/{m}?v={v}'" not in sw]
-    kod = '\n'.join(p.read_text() for p in ASSETS.glob('*.js'))
+    kod = '\n'.join(p.read_text() for p in SKRIPTY)
     for soubor in sorted(set(re.findall(r"""\b(?:data|dataUrl)\(\s*['"]([\w-]+\.json)['"]""", kod))):
         if not (ROOT / 'data' / soubor).exists():
             chyby.append(f'data/{soubor}: kód ho načítá, ale soubor neexistuje')
@@ -122,10 +124,10 @@ def csp(text):
 def nepouzite_moduly():
     """Varování (A030): modul v assets/, který nikdo neimportuje ani nenačítá – asi mrtvý kód."""
     # Jen kód webu – sw.js ukládá všechny moduly a testy si je načítají samy, to se nepočítá.
-    texty = {p.name: p.read_text() for p in ASSETS.glob('*.js')}
+    texty = {p.name: p.read_text() for p in SKRIPTY}
     texty['index.html'] = (ROOT / 'index.html').read_text()
     for m in MODULY:
-        if m == 'app.js':
+        if m.startswith('planeta/') or m == 'app.js':
             continue
         vzor = re.compile(r"['\"/]%s(\?v=[0-9a-f]+)?['\"]" % re.escape(m))
         if not any(vzor.search(t) for jmeno, t in texty.items() if jmeno != m):
@@ -172,7 +174,7 @@ def service_worker(v):
     zaklad = ['./', 'manifest.webmanifest', 'assets/ikona.svg', 'assets/ikona-192.png', f'assets/app.css?v={v}',
               'assets/vendor/maplibre-gl/maplibre-gl.css', 'assets/vendor/maplibre-gl/maplibre-gl.mjs',
               'assets/vendor/maplibre-gl/maplibre-gl-worker.mjs', 'assets/vendor/d3/d3-array.min.js', 'assets/vendor/d3/d3-geo.min.js',
-              *[f'assets/{m}?v={v}' for m in MODULY],
+              *[f'assets/{m}?v={v}' for m in MODULY if not m.startswith('planeta/')],
               *[url(p) for p in sorted((ASSETS / 'fonts').rglob('*.pbf'))],
               *[f'data/{f}?v={v}' for f in ZAKLADNI_DATA], f'mapy/katalog.json?v={v}']
     vse = [f'data/{p.name}?v={v}' for p in sorted((ROOT / 'data').glob('*.json')) if p.name not in ZAKLADNI_DATA and p.name not in BEZ_OFFLINE]
@@ -185,6 +187,10 @@ def service_worker(v):
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'astronomy').glob('*.js'))]  # výpočty oblohy (Dnes večer) i bez internetu
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'satellite').rglob('*.js'))]
     vse += ['assets/vendor/mespeak-2.0.7/mespeak-core.js', 'assets/vendor/mespeak-2.0.7/cs.json']
+    # Hra ani její podklady nepatří do instalace samotného atlasu.
+    vse += [f'{url(p)}?v={v}' for p in PLANETA + sorted((ASSETS / 'planeta').glob('*.css')) + sorted((ROOT / 'data' / 'planeta').glob('*.json'))]
+    vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'three-187').glob('*.js'))]
+    vse += ['assets/vendor/vektor/vektor.js']
     velikosti(zaklad, vse)
     sw = ROOT / 'sw.js'
     text = sw.read_text()

@@ -1,0 +1,198 @@
+// Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
+const cesty = {
+  zpet: 'M20 12H4m7-7-7 7 7 7',
+  misto: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  sipka: 'm6 9 6 6 6-6',
+  oci: 'M2 12Q12-4 22 12 12 28 2 12ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  dalekohled: 'M2 15 6 5q2-3 4 0v11M14 16V5q2-3 4 0l4 10M10 10h4M10 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M22 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  fotka: 'M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5h-1m1-4v.5',
+  pomoc: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v.6m0 3v.2',
+  raketa: 'M9 15 6 12Q12 2 22 2q0 10-10 16Zm-3-3H2l3-5 5-1m2 12v4l5-3 1-5M6 17l-3 4 4-2M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  nahoru: 'M12 20V4m-7 7 7-7 7 7',
+  dolu: 'M12 4v16m-7-7 7 7 7-7',
+  pristat: 'M12 2v14m-7-7 7 7 7-7M3 21h18',
+  konec: 'm6 6 12 12M6 18 18 6',
+  vyska: 'm3 17 9-6 9 6M3 10l9-6 9 6',
+};
+const ikona = (j) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${cesty[j]}"/></svg>`;
+const tl = (j, popis, text = '', znak = j) => `<button type="button" class="zp-${j}" data-zp="${j}" aria-label="${popis}" title="${popis}">${ikona(znak)}${text ? '<span>' + text + '</span>' : ''}</button>`;
+export function panel(d, akce, misto, hrat, signal) {
+  d.innerHTML = `<canvas class="zp-svet" tabindex="0" aria-label="Živá planeta, pohled do krajiny"></canvas>
+    <div class="zp-horni">
+      ${tl('zpet', 'Zpět na glóbus', 'Glóbus')}
+      <button type="button" data-zp="mista" class="zp-misto" title="Vybrat místo">
+        ${ikona('misto')}<span><small>Živá planeta</small><strong></strong></span>${ikona('sipka')}
+      </button>
+      <div class="zp-mereni"><div>${ikona('vyska')}<b>0 m</b></div><small>nad povrchem</small></div>
+      ${tl('pomoc', 'Jak se hraje?')}
+    </div>
+    <div class="zp-dolni">
+      <div class="zp-mapa"><canvas width="240" height="240"></canvas><i>S</i><b></b></div>
+      <div class="zp-palec"><i></i></div>
+      <div class="zp-nastroje">
+        ${tl('oci', 'Změnit pohled (V)', 'Pohled')}
+        ${tl('dalekohled', 'Dalekohled (B)', 'Přiblížit')}
+        ${tl('fotka', 'Vyfotit do deníku (F)', 'Vyfotit')}
+        ${tl('info', 'Co víme z mapy?', 'Data')}
+      </div>
+      <div class="zp-let">
+        ${tl('dolu', 'Klesat (Q)')}
+        ${tl('nahoru', 'Skočit (mezerník)', 'Skok')}
+        ${tl('raketa', 'Vzlétnout (J)', 'Vzlétnout')}
+      </div>
+    </div>
+    <button class="zp-zdroje" data-zp="info" type="button"></button>
+    <output class="zp-zprava" aria-live="polite" hidden></output>
+    <aside class="zp-okno" hidden><section><header><h2></h2>${tl('konec', 'Zavřít')}</header><div class="zp-obsah"></div></section></aside>
+    <div class="zp-start"><i>${ikona('raketa')}</i><small>Živá planeta</small><strong></strong><p role="status">Připravujeme krajinu…</p>
+      <button type="button" data-zp="mista" hidden>Vybrat jiné místo</button>${tl('zpet', 'Zpět na glóbus', 'Glóbus')}</div>`;
+  const $ = (v) => d.querySelector('.zp-' + v);
+  const ovladac = $('palec'), platno = $('svet'), okno = $('okno'), zprava = $('zprava');
+  const klavesy = new Set(), smer = { x: 0, z: 0 };
+  let timer, palec, tazeni, mys, rezim, posledni;
+  function rekni(text, ms = 3200) {
+    clearTimeout(timer);
+    zprava.textContent = text;
+    zprava.hidden = false;
+    timer = setTimeout(() => { zprava.hidden = true; }, ms);
+  }
+  function uvolni() {
+    palec = tazeni = null;
+    klavesy.clear();
+    smer.x = smer.z = 0;
+    ovladac.firstChild.style.transform = '';
+  }
+  function zavri() {
+    okno.hidden = true;
+    platno.focus({ preventScroll: true });
+  }
+  function otevri(nadpis, obsah) {
+    uvolni();
+    okno.hidden = false;
+    $('okno h2').textContent = nadpis;
+    $('obsah').replaceChildren(obsah);
+    $('konec').focus({ preventScroll: true });
+  }
+  function zacni(m) {
+    zavri();
+    $('start').hidden = false;
+    $('start strong').textContent = $('misto strong').textContent = m.nazev;
+    $('start p').textContent = 'Připravujeme krajinu…';
+    $('start [data-zp=mista]').hidden = true;
+    $('zdroje').textContent = (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
+    rezim = posledni = undefined;
+    zprava.hidden = true;
+  }
+  zacni(misto);
+  d.addEventListener('click', (e) => {
+    const j = e.target.closest('[data-zp]')?.dataset.zp;
+    if (j === 'konec' || e.target === okno) return zavri();
+    if (j) akce(j);
+  });
+  d.addEventListener('cancel', (e) => { if (!okno.hidden) { e.preventDefault(); zavri(); } });
+  const zkratky = { KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
+  const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
+  d.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || !okno.hidden || !hrat()) return;
+    if (e.code === 'Space' && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return;
+    if (!zkratky[e.code] && !pohyb.includes(e.code)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    klavesy.add(e.code);
+    if (!e.repeat && zkratky[e.code]) akce(zkratky[e.code]);
+  });
+  d.addEventListener('keyup', (e) => klavesy.delete(e.code));
+  window.addEventListener('blur', uvolni, { signal });
+  document.addEventListener('visibilitychange', uvolni, { signal });
+  signal.addEventListener('abort', () => clearTimeout(timer));
+  for (const [j, kl] of [['nahoru', 'KeyE'], ['dolu', 'KeyQ']]) {
+    const b = $(j);
+    b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); klavesy.add(kl); };
+    b.onlostpointercapture = () => klavesy.delete(kl);
+  }
+  platno.onpointerdown = (e) => {
+    if (tazeni != null) return;
+    platno.setPointerCapture(e.pointerId);
+    tazeni = e.pointerId; mys = e;
+  };
+  platno.onpointermove = (e) => {
+    if (tazeni !== e.pointerId) return;
+    akce('rozhled', e.clientX - mys.clientX, e.clientY - mys.clientY);
+    mys = e;
+  };
+  platno.onlostpointercapture = () => { tazeni = null; };
+  platno.oncontextmenu = (e) => e.preventDefault();
+  ovladac.onpointerdown = (e) => {
+    if (palec != null) return;
+    ovladac.setPointerCapture(e.pointerId);
+    palec = e.pointerId;
+    ovladac.onpointermove(e);
+  };
+  ovladac.onpointermove = (e) => {
+    if (palec !== e.pointerId) return;
+    const r = ovladac.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width / 2, z = r.top + r.height / 2 - e.clientY;
+    const delka = Math.max(r.width * .32, Math.hypot(x, z));
+    smer.x = x / delka; smer.z = z / delka;
+    ovladac.firstChild.style.transform = `translate(${smer.x * 32}%, ${-smer.z * 32}%)`;
+  };
+  ovladac.onlostpointercapture = () => {
+    smer.x = smer.z = 0;
+    palec = null;
+    ovladac.firstChild.style.transform = '';
+  };
+  const drzi = (...k) => +k.some((j) => klavesy.has(j));
+  const mapka = $('mapa canvas').getContext('2d');
+  let podklad;
+  return {
+    platno, rekni, otevri, zavri, zacni, uvolni,
+    pauza: () => !okno.hidden || document.hidden || (document.activeElement?.closest('dialog') && !d.contains(document.activeElement)),
+    chyba(text) {
+      $('start').hidden = false;
+      $('start p').textContent = text;
+      $('start [data-zp=mista]').hidden = false;
+    },
+    hotovo(zaklad) {
+      $('start').hidden = true;
+      platno.focus({ preventScroll: true });
+      const { size, domy } = zaklad.data;
+      podklad = document.createElement('canvas');
+      podklad.width = podklad.height = size;
+      const g = podklad.getContext('2d');
+      g.putImageData(new ImageData(zaklad.mapa, size, size), 0, 0);
+      g.fillStyle = '#fff3d1';
+      for (const b of domy) g.fillRect((b.x0 + 1280) / 8, (b.z0 + 1280) / 8, (b.x1 - b.x0) / 8, (b.z1 - b.z0) / 8);
+    },
+    vstup() {
+      return [smer.x + drzi('KeyD', 'ArrowRight') - drzi('KeyA', 'ArrowLeft'),
+        smer.z + drzi('KeyW', 'ArrowUp') - drzi('KeyS', 'ArrowDown'),
+        drzi('Space', 'KeyE') - drzi('KeyQ'), drzi('ShiftLeft', 'ShiftRight') || Math.hypot(smer.x, smer.z) > .93];
+    },
+    ukaz(p, prvni, dalekohled) {
+      const stav = [p.leti, p.pristava, prvni, dalekohled].join();
+      if (rezim !== stav) {
+        rezim = stav;
+        d.classList.toggle('zp-zoom', dalekohled);
+        $('oci').setAttribute('aria-pressed', prvni);
+        $('dalekohled').setAttribute('aria-pressed', dalekohled);
+        const nazev = p.pristava ? 'Zastavit' : p.leti ? 'Přistát' : 'Vzlétnout';
+        $('raketa').innerHTML = ikona(p.leti && !p.pristava ? 'pristat' : 'raketa') + '<span>' + nazev + '</span>';
+        $('raketa').title = nazev + ' (J)';
+        $('raketa').setAttribute('aria-label', $('raketa').title);
+        $('dolu').hidden = !p.leti;
+        $('nahoru span').textContent = p.leti ? 'Výš' : 'Skok';
+        $('nahoru').title = p.leti ? 'Stoupat (E)' : 'Skočit (mezerník)';
+        $('nahoru').setAttribute('aria-label', $('nahoru').title);
+      }
+      const m = Math.round(p.vyska);
+      if (m !== posledni) { $('mereni b').textContent = m + ' m'; posledni = m; }
+      if ($('mapa').offsetWidth) {
+        mapka.fillStyle = '#40657b';
+        mapka.fillRect(0, 0, 240, 240);
+        mapka.drawImage(podklad, (p.x + 1280) / 8 - 37, (p.z + 1280) / 8 - 37, 74, 74, 0, 0, 240, 240);
+        $('mapa b').style.transform = 'rotate(' + p.smer + 'rad)';
+      }
+    },
+  };
+}

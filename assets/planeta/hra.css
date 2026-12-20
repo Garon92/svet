@@ -1,0 +1,119 @@
+#zp {
+  --ink: #0e293a; --sklo: rgba(8,33,49,.86); --min: #7ff4d7; --slunce: #ffce58;
+  --pad: clamp(12px,2.1vw,30px); --horni: max(var(--pad),env(safe-area-inset-top));
+  --dolni: max(28px,calc(env(safe-area-inset-bottom) + 21px));
+  inset: 0; height: 100%; width: 100%; margin: 0; max-width: none; max-height: none;
+  padding: 0; border: 0; background: var(--ink); color: white; overflow: hidden;
+  font: 600 15px/1.35 system-ui, sans-serif; user-select: none; -webkit-user-select: none;
+}
+#zp::backdrop { background: #103047 }
+#zp button, #zp .zp-mereni, #zp .zp-nastroje, #zp .zp-zprava {
+  display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--sklo);
+  border:1px solid #ffffff47; border-radius:20px; font:inherit; font-weight:700; padding:0 16px; height:54px;
+  box-shadow:0 4px 16px #0a233129; min-width:48px; transition:background .16s; flex-shrink:0;
+}
+#zp button { touch-action:manipulation; cursor:pointer; -webkit-tap-highlight-color:transparent }
+#zp button:focus-visible { outline:3px solid white; outline-offset:3px }
+#zp button:hover, #zp button:active, #zp button[aria-pressed=true] { background:#126068; color:white }
+#zp canvas { display:block; touch-action:none; outline:none }
+#zp .zp-svet { width:100%; height:100%; cursor:grab }
+#zp .zp-svet:active { cursor:grabbing }
+#zp.zp-zoom::before { content:''; pointer-events:none; position:absolute; inset:0; background:radial-gradient(circle,#05111d00 35%,#05111d94 68%,#05111df5 90%) }
+#zp .zp-horni, #zp .zp-dolni { position:absolute; display:flex; align-items:center; gap:12px; pointer-events:none;
+  left:max(var(--pad),env(safe-area-inset-left)); right:max(var(--pad),env(safe-area-inset-right)) }
+#zp .zp-horni { top:var(--horni) }
+#zp .zp-dolni { bottom:var(--dolni); align-items:flex-end; justify-content:space-between }
+#zp .zp-horni > *, #zp .zp-dolni > * { pointer-events:auto }
+#zp .zp-misto { height:60px; padding:0 16px; text-align:left; gap:11px; min-width:0; flex-shrink:1 }
+#zp .zp-misto svg:first-child { color:var(--min) }
+#zp svg { flex:none }
+#zp .zp-misto span { overflow:hidden }
+#zp small { display:block; font-size:11px; font-weight:600; color:#d5e4ef }
+#zp .zp-misto small, #zp .zp-start small { font-size:10px; text-transform:uppercase; font-weight:800; letter-spacing:1.75px; color:var(--min) }
+#zp .zp-misto strong { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:750; font-size:17px }
+#zp .zp-misto svg:last-child { width:16px }
+#zp .zp-mereni { margin-left:auto; height:60px; flex-direction:column; gap:0 }
+#zp .zp-mereni div { display:flex; align-items:center; gap:6px; font-size:17px; font-variant-numeric:tabular-nums }
+#zp .zp-mereni svg { color:var(--min); width:17px }
+#zp .zp-pomoc, #zp .zp-konec, #zp .zp-dolu { width:54px; padding:0; border-radius:50% }
+#zp .zp-mapa, #zp .zp-palec {
+  position:relative; border:3px solid #ffffffe0; border-radius:50%; overflow:hidden;
+  box-shadow:0 0 0 5px #0e293aaa,0 6px 25px #0a233166; margin:4px;
+}
+#zp .zp-mapa canvas { width:clamp(100px,10vw,144px); aspect-ratio:1 }
+#zp .zp-mapa b { position:absolute; top:50%; left:50%; width:0; height:0; filter:drop-shadow(0 1px 3px #122) }
+#zp .zp-mapa b::after { content:''; position:absolute; left:-10px; top:-14px; width:20px; height:25px;
+  clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%); background:white }
+#zp .zp-mapa i { position:absolute; top:2px; left:calc(50% - 9px); font:800 12px/18px system-ui; text-align:center;
+  width:18px; background:var(--sklo); border-radius:50% }
+#zp .zp-palec { display:none; touch-action:none; width:116px; height:116px; background:#0e293a73; border:2px solid #ffffffaf; align-items:center; justify-content:center }
+#zp .zp-palec i { width:59%; height:59%; border-radius:50%; background:#ffffffe3; border:4px solid #a6c8cd; box-shadow:0 4px 14px #0004 }
+#zp .zp-nastroje { position:absolute; left:50%; transform:translateX(-50%); height:72px; padding:5px; gap:2px; border-radius:24px }
+#zp .zp-nastroje button { flex-direction:column; gap:4px; padding:0; width:76px; height:60px; border:0; border-radius:18px; box-shadow:none; background:none; font-size:12px }
+#zp .zp-nastroje button:hover, #zp .zp-nastroje [aria-pressed=true] { background:#ffffff21; color:var(--min) }
+#zp .zp-let { display:flex; gap:9px; align-items:center }
+#zp .zp-let button { touch-action:none }
+#zp .zp-let .zp-raketa { background:var(--slunce); color:var(--ink); font-size:16px; border-color:#fff1b7; border-bottom:4px solid #d69734; height:61px; border-radius:22px; min-width:134px }
+#zp .zp-let .zp-raketa:hover { background:#ffe08c }
+#zp .zp-zdroje { position:absolute; bottom:max(1px,env(safe-area-inset-bottom)); right:0; height:19px;
+  border-radius:6px 0 0 0; background:#0a2331ad; padding:1px 8px; border:0; font-size:10px; font-weight:500; box-shadow:none }
+#zp .zp-zprava { position:absolute; left:50%; transform:translateX(-50%); top:calc(var(--horni) + 78px);
+  height:auto; padding:10px 19px; text-align:center; width:max-content; max-width:88%; pointer-events:none; font-size:14px }
+#zp .zp-okno, #zp .zp-start { display:flex; position:absolute; inset:0; align-items:center; justify-content:center; background:#03172773; padding:14px }
+#zp .zp-okno { z-index:2 }
+#zp .zp-okno section { width:min(440px,100%); max-height:96%; padding:19px 24px 24px; background:var(--ink); border:1px solid #ffffff33;
+  border-radius:26px; overflow:auto; overscroll-behavior:contain; box-shadow:0 20px 70px #0724336e; user-select:text; -webkit-user-select:text }
+#zp header { display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 14px }
+#zp h2 { font-size:22px; letter-spacing:-.4px; margin:0; line-height:1.2 }
+#zp .zp-konec { min-width:42px; width:42px; height:42px; background:#ffffff12 }
+#zp .zp-obsah p { color:#e0e8ed; margin:12px 0; font-weight:480; line-height:1.5 }
+#zp .zp-obsah strong { color:var(--min); font-weight:750 }
+#zp .zp-obsah small { font-size:12px; font-weight:500; line-height:1.55; overflow-wrap:anywhere }
+#zp .zp-obsah button { width:100%; justify-content:flex-start; text-align:left; height:auto; min-height:48px; padding:12px 16px; margin:8px 0; background:#1b4051; border-radius:15px }
+#zp .zp-obsah button:hover { background:#205669 }
+#zp .zp-obsah button span:first-child { font-size:26px; margin-right:4px }
+#zp .zp-obsah a { color:var(--min); display:inline-block; padding:6px 14px 0 0; font-size:13px }
+#zp .zp-start { background:radial-gradient(ellipse at 50% 0%, #227684, #0d293e 74%); flex-direction:column; gap:12px; text-align:center }
+#zp .zp-start small { font-size:13px }
+#zp .zp-start strong { font-size:clamp(25px,4vw,47px); letter-spacing:-1px }
+#zp .zp-start i { display:grid; place-items:center; width:72px; height:72px; border-radius:50%; color:var(--ink); background:var(--slunce); margin-bottom:8px }
+#zp .zp-start p { margin:0 0 12px; max-width:360px; color:#deeffa }
+#zp .zp-start svg { width:32px; height:32px }
+#zp .zp-start button { height:44px }
+#zp .zp-start button svg { width:20px }
+@media (any-pointer:coarse) {
+  #zp .zp-palec { display:flex }
+  #zp .zp-mapa { display:none }
+}
+@media (max-width:970px) {
+  #zp .zp-let { flex-direction:column; align-items:flex-end }
+  #zp .zp-nastroje button { width:66px }
+  #zp .zp-let .zp-raketa { min-width:auto }
+}
+@media (max-width:680px), (max-height:490px) {
+  #zp .zp-misto strong { font-size:14px }
+  #zp .zp-horni { gap:6px }
+  #zp .zp-horni > *, #zp .zp-let button, #zp .zp-let .zp-raketa { min-width:44px; height:46px; padding:0 10px; font-size:14px }
+  #zp .zp-horni .zp-misto { gap:5px; min-width:0; height:48px }
+  #zp .zp-misto small { font-size:8px; letter-spacing:1px }
+  #zp .zp-misto svg:first-child, #zp .zp-horni .zp-zpet span, #zp .zp-mereni small, #zp .zp-mereni svg { display:none }
+  #zp .zp-horni .zp-pomoc, #zp .zp-let .zp-dolu { width:46px }
+  #zp .zp-mereni div { font-size:14px; white-space:nowrap }
+  #zp .zp-nastroje { height:52px; border-radius:18px; gap:0; padding:2px }
+  #zp .zp-nastroje button { width:48px; height:44px; border-radius:15px }
+  #zp .zp-nastroje button span { display:none }
+  #zp .zp-zprava { top:calc(var(--horni) + 54px); font-size:12px; padding:8px 12px }
+  #zp .zp-zdroje { font-size:9px }
+  #zp .zp-palec { width:100px; height:100px }
+}
+@media (max-width:540px) {
+  #zp .zp-dolni { padding-bottom:70px }
+  #zp .zp-nastroje { bottom:0; height:60px }
+  #zp .zp-nastroje button { width:64px; height:54px; font-size:11px }
+  #zp .zp-nastroje button span { display:block }
+}
+@media (max-height:450px) {
+  #zp .zp-let { max-width:134px; flex-flow:row-reverse wrap; justify-content:flex-start; gap:6px }
+  #zp .zp-nahoru span { display:none }
+  #zp .zp-zprava { display:none }
+}

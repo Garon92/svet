@@ -47,6 +47,7 @@ export NODE_PATH="$pw_dir/node_modules"
 
 Soubory webu najdeš v [assets/](../assets/).
 
+- [Živá planeta](planeta.md) – samostatný herní režim v [assets/planeta/](../assets/planeta/). [Kontrola změn](planeta.md#kontrola-změn) zahrnuje geografická data, pohyb a testy v Chromiu a WebKitu.
 - `app.js` – start, glóbus (MapLibre), karty států a míst, vrstvy, hledání a `AKCE` (každá dlaždice nabídky je jedna akce).
 - `styl.js` – podklady a styl mapy; `body-vrstvy.js` + `sady2.js` – datové vrstvy s ikonkami (lázně, stromy roku…).
 - `objevuj.js` – katalog nabídky (domovy, skupiny dlaždic, skupiny Na glóbu, oblíbené, výběr pro předškoláky);

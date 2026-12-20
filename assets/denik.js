@@ -1,11 +1,11 @@
 // Deník cestovatele: místa, kde dítě bylo (✓) nebo kam se chce podívat (⭐), s krátkou poznámkou.
 // A přenos pasu i deníku na jiné zařízení odkazem nebo QR kódem (bez serveru – data jsou přímo v odkazu).
-import { h } from './dom.js?v=e31df466';
+import { h } from './dom.js?v=86617177';
 
 const KLIC = 'globus-denik';
-// Druhy míst v deníku: byl/a jsem tu, chci se podívat, domov, rodina a kamarádi, oblíbené místo.
-const IKONA_DRUHU = { byl: '✓', chci: '⭐', domov: '🏠', rodina: '👵', oblibene: '❤️' };
-export const POPIS_DRUHU = { byl: 'tady jsi byl/a ✓', chci: 'sem se chceš podívat ⭐', domov: 'tady bydlíš 🏠', rodina: 'tady bydlí rodina 👵', oblibene: 'oblíbené místo ❤️' };
+// Snímky ze hry mají vlastní druh a nepočítají se mezi skutečné návštěvy.
+const IKONA_DRUHU = { byl: '✓', chci: '⭐', domov: '🏠', rodina: '👵', oblibene: '❤️', planeta: '🚀' };
+export const POPIS_DRUHU = { byl: 'tady jsi byl/a ✓', chci: 'sem se chceš podívat ⭐', domov: 'tady bydlíš 🏠', rodina: 'tady bydlí rodina 👵', oblibene: 'oblíbené místo ❤️', planeta: 'výprava v Živé planetě 🚀' };
 // Druhy, které znamenají „tady jsme opravdu byli“ (vrstva Kde jsme byli).
 export const BYLI_JSME = new Set(['byl', 'domov', 'rodina', 'oblibene']);
 const cislo = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 1 });
@@ -31,12 +31,17 @@ function otevriFotky() {
 const fotky = (mod, fn) => otevriFotky().then((db) => new Promise((ok) => {
   if (!db) { ok(null); return; }
   try {
-    const q = fn(db.transaction('fotky', mod).objectStore('fotky'));
-    q.onsuccess = () => ok(q.result ?? null);
-    q.onerror = () => ok(null);
+    // I po úspěšném put může zápis selhat kvůli plnému úložišti.
+    const tx = db.transaction('fotky', mod);
+    const q = fn(tx.objectStore('fotky'));
+    tx.oncomplete = () => ok(q.result ?? null);
+    tx.onabort = () => ok(null);
   } catch { ok(null); }
 }));
-const fotkaMista = (id) => fotky('readonly', (st) => st.get(id));
+const fotkaMista = async (id) => {
+  const obsah = await fotky('readonly', (st) => st.get(id));
+  return obsah instanceof ArrayBuffer ? new Blob([obsah], { type: 'image/jpeg' }) : obsah;
+};
 // Smazat všechny fotky a kresby z deníku (Soukromí, J011): databázi zavřít a smazat; otevřený deník pak zruší značky 📷.
 export async function smazVsechnyFotky() {
   const db = await fotkyDb;
@@ -116,9 +121,13 @@ export class Denik {
     });
   }
 
+  bezneMisto(n, bod) {
+    return this.mista.find((m) => m.druh !== 'planeta' && m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
+  }
+
   pridej({ n, bod, druh, pozn = '' }) {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-    const blizko = this.mista.find((m) => m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
+    const blizko = this.bezneMisto(n, bod);
     if (blizko) Object.assign(blizko, { druh, pozn: pozn || blizko.pozn });
     else this.mista.push({ id, n: n.slice(0, 60), bod: bod.map((x) => Math.round(x * 1e4) / 1e4), druh, pozn: pozn.slice(0, 140), datum: new Date().toISOString().slice(0, 10) });
     this.uloz();
@@ -133,6 +142,34 @@ export class Denik {
   najdi(id) { return this.mista.find((m) => m.id === id); }
 
   fotka(id) { return fotkaMista(id); }
+
+  // Každý snímek je samostatná výprava. Nemění skutečné návštěvy ani fotku místa ze stejné ulice.
+  async snimekPlanety(n, bod, blob) {
+    const id = 'let-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    // V soukromém okně WebKit odmítá uložit Blob. Ulož přímo bajty JPEG.
+    if (!blob || await ulozFotku(id, await blob.arrayBuffer()) == null) return false;
+    const misto = { id, n, bod: bod.map((x) => +x.toFixed(5)), druh: 'planeta', foto: true,
+      pozn: 'Živá planeta · 3D model', datum: new Date().toISOString().slice(0, 10) };
+    try { localStorage.setItem(KLIC, JSON.stringify([...this.mista, misto])); }
+    catch { await smazFotku(id); return false; }
+    this.mista.push(misto);
+    this.nakresli();
+    this.api.onZmena?.();
+    return true;
+  }
+
+  // Ze stejného místa může být několik záběrů. Vždy načíst a smazat jen ten vybraný.
+  zapisPlanety(m, poSmazani) {
+    const poznamka = h('small', { class: 'poznamka' }, 'Snímek zůstává v zařízení, kde vznikl.');
+    const el = h('div', { class: 'denik-foto' }, poznamka,
+      h('button', { type: 'button', class: 'stitek', onclick: () => { this.smaz(m.id); poSmazani(); } }, '× Smazat z deníku'));
+    if (m.foto) fotkaMista(m.id).then(async (blob) => {
+      if (!blob) return;
+      const src = await jakoDataUrl(blob);
+      if (src) el.prepend(h('img', { class: 'info-foto denik-foto-nahled', src, alt: `Živá planeta – ${m.n}` }));
+    });
+    return el;
+  }
 
   // Fotka nebo kresba k zapsanému místu (I058: na mapě má místo s fotkou zlatý kroužek).
   blokFotky(zapsano, n, ukaz) {
@@ -171,7 +208,7 @@ export class Denik {
     const el = h('div', { class: 'denik-pridat' });
     let bod = null;
     const ukaz = () => {
-      const zapsano = this.mista.find((m) => m.n === n && Math.abs(m.bod[0] - bod[0]) < 0.01 && Math.abs(m.bod[1] - bod[1]) < 0.01);
+      const zapsano = this.bezneMisto(n, bod);
       const pozn = h('input', { type: 'text', class: 'denik-poznamka', maxlength: 140, placeholder: 'Poznámka (nepovinné): s kým, kdy, co se líbilo…', 'aria-label': 'Poznámka do deníku', value: zapsano?.pozn || '' });
       const zapis = (druh) => { this.pridej({ n, bod, druh, pozn: pozn.value.trim() }); ukaz(); };
       el.replaceChildren(
@@ -199,7 +236,7 @@ export class Denik {
   htmlTisku() {
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const datum = (d) => (d ? new Date(d).toLocaleDateString('cs-CZ') : '');
-    const SKUPINY = [['byl', '✓ Tady jsem byl/a'], ['domov', '🏠 Domov'], ['rodina', '👵 Rodina a kamarádi'], ['oblibene', '❤️ Oblíbená místa'], ['chci', '⭐ Sem se chci podívat']];
+    const SKUPINY = [['byl', '✓ Tady jsem byl/a'], ['domov', '🏠 Domov'], ['rodina', '👵 Rodina a kamarádi'], ['oblibene', '❤️ Oblíbená místa'], ['chci', '⭐ Sem se chci podívat'], ['planeta', '🚀 Živá planeta']];
     const telo = SKUPINY.map(([druh, nadpis]) => {
       const m = this.mista.filter((x) => (IKONA_DRUHU[x.druh] ? x.druh : 'chci') === druh).sort((a, b) => (a.datum || '').localeCompare(b.datum || ''));
       return m.length ? `<h2>${nadpis} <small>(${m.length})</small></h2><ul>${m.map((x) => `<li><b>${esc(x.n)}</b>${x.pozn ? ` – ${esc(x.pozn)}` : ''} <span class="d">${datum(x.datum)}</span></li>`).join('')}</ul>` : '';
@@ -231,8 +268,10 @@ h2{font-size:18px;margin:6mm 0 2mm}h2 small{color:#777;font-weight:400}ul{margin
     const vCesku = (m) => m.bod?.[0] > 12 && m.bod[0] < 18.9 && m.bod[1] > 48.5 && m.bod[1] < 51.1;
     const naVylet = this.mista.filter((m) => m.druh === 'chci' && vCesku(m)).length;
     const byl = this.mista.filter((m) => BYLI_JSME.has(m.druh)).length;
+    const vypravy = this.mista.filter((m) => m.druh === 'planeta').length;
+    const pocty = `${byl} ✓ · ${this.mista.length - byl - vypravy} ⭐` + (vypravy ? ` · ${vypravy} 🚀` : '');
     return h('section', { class: 'pas-denik' },
-      sNadpisem ? h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, `${byl} ✓ · ${this.mista.length - byl} ⭐`)) : null,
+      sNadpisem ? h('h3', {}, '📔 Můj deník cestovatele', h('span', { class: 'pas-pocet' }, pocty)) : null,
       this.mista.length
         ? h('ul', { class: 'denik-seznam' }, ...[...this.mista].sort((a, b) => (b.datum || '').localeCompare(a.datum || '')).map((m) => h('li', {},
           h('button', { type: 'button', class: 'odkaz-tlacitko', onclick: () => onMisto(m) }, `${IKONA_DRUHU[m.druh] || '⭐'} ${m.n}${m.foto ? ' 📷' : ''}`),
