@@ -4,7 +4,7 @@ Interaktivní 3D atlas s českými názvy. Na glóbu můžeš hledat místa, zap
 
 **[Otevřít atlas](https://garon92.github.io/svet/)** · [Katalog funkcí](docs/funkce.md) · [Mapy ke stažení](https://garon92.github.io/svet/?akce=stahovani) · [Mapy k tisku na jedné stránce](https://garon92.github.io/svet/mapy/)
 
-**[Živá planeta](https://garon92.github.io/svet/?akce=zivaPlaneta)** přidává výpravy s jetpackem. Projdi se po pláži v Riu, přeleť nad Fort Kochi nebo vyfoť ptáky u jezera Naivasha. Jiné místo vybereš podržením prstu na glóbu. [Ovládání a vývoj hry](docs/planeta.md) · [Původ dat](docs/planeta-zdroje.md)
+**[Živá planeta](https://garon92.github.io/svet/?akce=zivaPlaneta)** přidává výpravy s jetpackem. Vydej se na sedm fotografických výprav od pláže v Riu po vrchol Everestu. Na glóbu podrž prst a vyber **Přistát tady**. Při letu se postupně načítá další krajina. [Ovládání a vývoj hry](docs/planeta.md) · [Původ dat](docs/planeta-zdroje.md)
 
 ## Práce s projektem
 

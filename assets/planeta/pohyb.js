@@ -1,10 +1,12 @@
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=86617177';
+import { kolizePamatek } from './pamatky.js?v=e41ce850';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=e41ce850';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
 export function pohyb(data, start, smer, zprava) {
   const teren = povrch(data), budova = indexBudov(data.domy);
-  const zem = (x, z) => Math.max(teren(x, z), budova(x, z), 0);
+  const stavby = kolizePamatek(data.pamatky);
+  const zem = (x, z) => Math.max(teren(x, z), budova(x, z), stavby(x, z), 0);
   const p = { x: start[0], z: start[1], y: zem(...start), vy: 0, rychlost: 0,
     smer: smer * Math.PI / 180, sklon: -.075, leti: false, stoji: true, pristava: false, vyska: 0 };
   let vzlet = 0, predHranou = false;
@@ -64,10 +66,10 @@ export function pohyb(data, start, smer, zprava) {
       }
       p.vyska = p.y - h;
     }
-    const uKraje = Math.max(Math.abs(p.x), Math.abs(p.z)) >= MEZ - 1;
-    if (uKraje && !predHranou) zprava('Tady končí výřez. Otoč se nebo vyber další místo.');
+    const uKraje = !!(smerX || smerZ) && Math.max(Math.abs(p.x), Math.abs(p.z)) >= MEZ - 1;
+    if (uKraje && !predHranou) zprava('Chvilku počkej, připravujeme další krajinu.');
     predHranou = uKraje;
     p.rychlost = Math.hypot(p.x - puvodniX, p.z - puvodniZ) / dt;
   }
-  return { p, zem, krok, skok, jetpack };
+  return { p, zem, krok, skok, jetpack, pokracuj() { vzlet = -Infinity; } };
 }

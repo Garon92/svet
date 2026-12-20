@@ -230,6 +230,16 @@ def build(site, cache):
     buildings = [b for b in buildings if not water.contains(geo.Polygon(b["p"]).centroid)]
     h, codes = ground_grid(site, cache, sources)
     heights = landscape(h, codes, water, areas, peaks, level)
+    # Vzdálená krajina za hlavní sítí. Stejná výšková data jako v detailu.
+    pole = np.arange(-5120, 5121, 64)
+    x, z = np.meshgrid(pole, pole)
+    lon, lat = origin
+    daleko = terrain(lon + x / (111320 * math.cos(math.radians(lat))), lat - z / 111320, cache, sources)
+    if level == 0:
+        # Jen pobřežní výřezy. U Kochi obsahuje rastr nad mořem i chybné hodnoty pod −14 km.
+        # Dno stejně jako v blízkém terénu kreslíme nejvýše 12 metrů pod hladinou.
+        daleko = np.maximum(daleko, -12)
+    daleko = np.rint(daleko).astype(int).ravel().tolist()
     here = geo.Point(spawn)
     if here.distance(water) < 10 or any(here.distance(geo.Polygon(b["p"])) < 8 for b in buildings):
         raise ValueError("Místo přistání je příliš blízko vody či stavby")
@@ -238,7 +248,7 @@ def build(site, cache):
     if any(not geo.Polygon(b["p"]).is_valid for b in buildings + areas):
         raise ValueError("Chybná geometrie po zaokrouhlení")
     data = dict(version=1, sources=sources, origin=origin, spawn=spawn, step=STEP, size=len(X),
-                waterLevel=level, heights=heights.ravel().tolist(), cover=codes.ravel().tolist(),
+                waterLevel=level, dalka=daleko, heights=heights.ravel().tolist(), cover=codes.ravel().tolist(),
                 buildings=buildings, roads=roads, areas=areas, lanovky=lifts)
     dest = OUT / f"{site}.json"
     dest.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")

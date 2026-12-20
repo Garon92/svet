@@ -1,0 +1,129 @@
+import * as T from '../vendor/three-187/three.module.js';
+import { uvnitr, zMapy } from './prostor.js?v=e41ce850';
+
+export const vypravy = [
+  { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
+    ukol: 'Vzleť aspoň 80 m nad pláž a vyfoť pobřeží.' },
+  { id: 'kochi', nazev: 'Fort Kochi', stat: 'IND', vlajka: '🇮🇳', popis: 'Kérala · Indie', origin: [76.242, 9.9655], smer: 30,
+    ukol: 'Najdi na vodě barevný člun a vyfoť ho.', cil: 'lod' },
+  { id: 'naivasha', nazev: 'Jezero Naivasha', stat: 'KEN', vlajka: '🇰🇪', popis: 'Velká příkopová propadlina · Keňa', origin: [36.4185, -.772], smer: 235,
+    ukol: 'Vyfoť zvíře u jezera. Počítají se i ptáci.', cil: 'zvire' },
+  { id: 'online', klic: 'pariz', nazev: 'Eiffelova věž', stat: 'FRA', vlajka: '🇫🇷', popis: 'Paříž · Francie', origin: [2.29755, 48.8565], smer: 312, sklon: .33,
+    ukol: 'Zachyť na fotce železnou věž nad Paříží.', cil: 'eiffel' },
+  { id: 'online', klic: 'giza', nazev: 'Pyramidy v Gíze', stat: 'EGY', vlajka: '🇪🇬', popis: 'Gíza · Egypt', origin: [31.1347, 29.9742], smer: 320, smerNaVysku: 299, sklon: -.14, vzlet: 90,
+    ukol: 'Vyfoť alespoň jednu ze tří velkých pyramid.', cil: 'pyramida' },
+  { id: 'online', klic: 'siva', nazev: 'Oáza Síwa', stat: 'EGY', vlajka: '🇪🇬', popis: 'Západní poušť · Egypt', origin: [25.5122, 29.21548], smer: 262, sklon: -.28, vzlet: 42, hodina: 16.8,
+    ukol: 'Vyfoť oázu z výšky alespoň 50 metrů.' },
+  { id: 'online', klic: 'everest', nazev: 'Mount Everest', vlajka: '🏔️', popis: 'Himálaj · hranice Nepálu a Číny', origin: [86.92846, 27.99057], smer: 237, sklon: -.095, vzlet: 288, hodina: 17.55,
+    ukol: 'Vyfoť horský hřeben při západu. Klepni na sluníčko a vyber Západ.' },
+];
+
+export const objev = {
+  lod: { id: 'lod', nazev: 'Člun', popis: 'Všimni si, jak hluboko sahá trup do vody. S těžším nákladem se ponoří víc.', puvod: 'Tvar, barvu a místo člunu vybrala hra.' },
+  ptaci: { id: 'zvire', nazev: 'Hejno nad jezerem', popis: 'Sleduj ptáky. Chvíli mávají křídly a pak plachtí nad hladinou.', puvod: 'Hejno a dráhu letu vytvořila hra.' },
+  site: { id: 'site', nazev: 'Rybářské sítě', popis: 'Dlouhá ramena pomáhají zvednout síť z vody. Na opačné straně je vyvažuje závaží.', puvod: 'Sítě jsou pro Fort Kochi typické. Jejich podobu a přesné umístění přibližuje hra.' },
+  lanovka: { id: 'lanovka', nazev: 'Lanovka na Cukrovou homoli', popis: 'Od pláže vede cesta nejprve na Morro da Urca. Pak kabina překoná sedlo k dalšímu vrcholu.', puvod: 'Trasa pochází z mapy. Výšku lana, podobu kabin i rychlost odhadla hra.' },
+  plaz: { id: 'plaz', nazev: 'Slunečník na pláži', popis: 'V poledne bývá stín krátký. Zkus změnit čas a podívej se, kam se posune.', puvod: 'Obrys pláže pochází z mapy. Vybavení na písku přidala hra.' },
+};
+
+const popisy = { 10: 'Les', 20: 'Křoviny', 30: 'Travnatá krajina', 40: 'Pole', 41: 'Ovocný sad', 50: 'Zastavěná plocha',
+  60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž' };
+
+function paprsek(scena, kamera, x, y, dosah = 5800) {
+  const r = new T.Raycaster();
+  r.setFromCamera({ x, y }, kamera);
+  r.far = dosah;
+  const site = [];
+  scena.traverseVisible((m) => { if (m.userData.objev || m.userData.druh) site.push(m); });
+  return r.intersectObjects(site, false)[0];
+}
+
+export function rozpoznej(scena, kamera, x, y, data, misto) {
+  const zasah = paprsek(scena, kamera, x, y);
+  const odhad = data.meta?.zaloha;
+  const { objev: popis, druh } = zasah?.object?.userData || {};
+  if (popis) return popis;
+  if (!zasah || druh === 'nebe') return { id: 'nebe', nazev: 'Obloha', popis: 'Otáčení Země způsobuje střídání dne a noci. Vyber sluníčko a porovnej ráno s večerem.',
+    puvod: 'Hra simuluje postup Slunce, mraky i hvězdy. Čas a počasí si volíš sám.' };
+  if (druh === 'obzor') return { id: 'obzor', nazev: 'V dálce', popis: 'Přileť blíž a prohlédni si krajinu zblízka.',
+    puvod: 'Za okrajem podrobné mapy se kreslí jen hrubý reliéf. Kde nám údaje chybějí, protáhneme poslední známý okraj do oparu.' };
+  const bod = zasah.point.sub(scena.position);
+  const vyska = Math.round(bod.y + data.waterLevel);
+  const i = Math.round(bod.x / data.step) + data.size * Math.round(bod.z / data.step) + (data.size ** 2 - 1) / 2;
+  const h = 'Přibližná výška tohoto bodu je ' + vyska.toLocaleString('cs-CZ') + ' m n. m.';
+  const puvod = odhad ? 'Přehledová mapa ukazuje velké tvary zemského povrchu. Podrobnosti jsou odhad.' : 'Výška terénu vychází z mapy. Barvu a drobné nerovnosti přidala hra.';
+  if (druh === 'strom') return { id: 'strom', nazev: 'Strom', popis: 'Porovnej koruny blízkých stromů. ' + (data.oblast?.nazev ? 'Krajina kolem nás patří do oblasti „' + data.oblast.nazev + '“.' : 'Který z nich bude mít největší stín?'),
+    puvod: 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
+  if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
+    popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
+    puvod: odhad ? puvod : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
+  if (druh === 'stavba') {
+    const dum = data.domy.find((b) => bod.x >= b.x0 - .2 && bod.x <= b.x1 + .2 && bod.z >= b.z0 - .2 && bod.z <= b.z1 + .2 &&
+      (uvnitr(b.p, bod.x, bod.z) || bod.y > b.min + 1.8));
+    if (dum?.kamen) return { id: 'kamen', nazev: 'Kamenná stavba v Gíze',
+      popis: 'U pyramid leží pohřebiště s mastabami. Tak se říká staroegyptským hrobkám s plochou střechou.',
+      puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
+    if (dum) return { id: 'dum', nazev: dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+      puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' : 'Výška je odhad.') + ' Vzhled fasády navrhla hra.' };
+    return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
+      puvod: 'Z mapy známe průběh cest. Šířku, povrch a obrubníky doplnila hra.' };
+  }
+  if (data.oblast?.everest) {
+    const [u, v] = zMapy(data.origin, [86.9252778, 27.9880556]);
+    if (Math.hypot(u - bod.x, v - bod.z) < 310) return { id: 'everest', nazev: 'Mount Everest',
+      popis: 'Vrcholek nejvyšší hory světa leží ve výšce téměř 8 849 metrů nad mořem. ' + h,
+      puvod: 'Poloha a výška vrcholu pocházejí z měření. Tvar přilehlých svahů hra upravila, aby se mapa s měřením shodovala.' };
+  }
+  if (data.meta?.led && data.kod[i] === 70) return { id: 'led', nazev: 'Mořský led', popis: 'Pod severním pólem je oceán. Led na jeho hladině se může pohybovat.', puvod: 'Rozmístění ker je vymyšlené.' };
+  return { id: 'teren', nazev: popisy[data.kod[i]] || 'Reliéf krajiny', popis: h + ' Zkus se podívat ze stejného místa očima cestovatele i z výšky.', puvod };
+}
+
+// Střed skutečného objektu musí být v záběru. Před uznáním snímku zkontrolujeme
+// i bližší překážky. U dutých modelů může paprsek projít otvorem v konstrukci.
+export function vZaberu(scena, kamera, cil) {
+  if (cil === 'pyramida' || cil === 'eiffel') {
+    for (const x of [0, -.62, .62]) if (paprsek(scena, kamera, x, .14)?.object.userData.objev?.id === cil) return true;
+  }
+  const matice = new T.Matrix4(), stred = new T.Vector3(), projekce = new T.Vector3();
+  const cile = [];
+  scena.traverseVisible((m) => { if (m.userData.objev?.id === cil && m.geometry) cile.push(m); });
+  for (const m of cile) {
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    // Eiffelova věž je jediný objekt z několika tisíc jednotlivých nosníků.
+    const skupina = m.isInstancedMesh && cil !== 'eiffel';
+    const koule = m.isInstancedMesh && !skupina ? m.boundingSphere : m.geometry.boundingSphere;
+    for (let i = 0; i < (skupina ? m.count : 1); i++) {
+      if (skupina) {
+        m.getMatrixAt(i, matice);
+        matice.premultiply(m.matrixWorld);
+      } else matice.copy(m.matrixWorld);
+      stred.copy(koule.center).applyMatrix4(matice);
+      const r = koule.radius * matice.getMaxScaleOnAxis();
+      projekce.copy(stred).project(kamera);
+      if (projekce.z < -1 || projekce.z > 1 || Math.max(Math.abs(projekce.x), Math.abs(projekce.y)) > .99) continue;
+      const delka = stred.distanceTo(kamera.position);
+      if (delka > 190 * r / Math.tan(kamera.fov * Math.PI / 360)) continue;
+      const zasah = paprsek(scena, kamera, projekce.x, projekce.y, Math.max(0, delka - r));
+      if (!zasah || zasah.object.userData.objev?.id === cil) return true;
+    }
+  }
+  return false;
+}
+export function vypravaNaBodu(bod) {
+  return vypravy.find((v) => {
+    const [x, z] = zMapy(v.origin, bod);
+    return Math.hypot(x, z) < (v.id === 'online' ? 1100 : 1250);
+  });
+}
+export function splneno(v, p, stav, scena, kamera) {
+  if (!v) return false;
+  if (v.cil) return vZaberu(scena, kamera, v.cil);
+  const hory = v.klic === 'everest';
+  if (hory && (stav.hodina < 17.4 || stav.hodina > 18.5)) return false;
+  if (!hory && p.vyska < (v.id === 'rio' ? 80 : 50)) return false;
+  for (const [x, y] of [[0, 0], [-.46, -.37], [.46, -.37], [0, -.75]]) {
+    const druh = paprsek(scena, kamera, x, y)?.object.userData.druh;
+    if (druh === 'teren' || (!hory && ['stavba', 'strom'].includes(druh))) return true;
+  }
+  return false;
+}

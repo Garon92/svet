@@ -1,0 +1,101 @@
+# Živá planeta – krajina a stavby
+
+[Zpět k přehledu hry](planeta.md) · [Původ mapových dat](planeta-zdroje.md)
+
+## Co je v mapě
+
+[Vyhledání oblasti](../assets/planeta/oblasti.js) používá tři soubory atlasu.
+Při výběru nového místa je worker načítá souběžně s reliéfem. Stejná data využívá
+i [záložní terén](../assets/planeta/relief.js). Při vstupu do tří připravených
+výprav stačí údaje uložené v modulu.
+
+| Vrstva | Použití |
+| --- | --- |
+| [Přírodní krajiny](../data/biomy.json), [Ecoregions 2017 © RESOLVE](https://ecoregions.appspot.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Atlas sloučil ekoregiony do 15 kategorií. Podle polohy středu výřezu v jejich polygonech vybíráme odstíny půdy a dvě skupiny rostlin. |
+| [Zjednodušené státy](../data/staty_hruby.json), [Natural Earth](https://www.naturalearthdata.com/), public domain | Kód území pro volbu místních architektonických prvků a pravidla provozu. |
+| [Strana jízdy](../data/jizda.json), [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0 | Pokud atlas zná místní stranu jízdy, předá ji hra spolu s liniemi tras [provozu](../assets/planeta/zivot.js). |
+
+V přístavu může bod ležet za obrysem zjednodušené pevniny. Zkoušíme i osm bodů
+při okraji hratelného území. Ve vzdálenosti do přibližně pěti kilometrů od středu
+každého balíčku se použije profil dané výpravy. Pokud se nepodaří krajinu určit,
+pomůže zeměpisná šířka. Neznámá strana jízdy zůstane neurčená.
+Hranice i určení krajiny jsou orientační, zvlášť u malých ostrůvků a na hranicích států.
+
+## Co odhaduje hra
+
+[Worker](../assets/planeta/svet.js) kombinuje přírodní krajinu s místním pokryvem
+z vrstvy ESA WorldCover nebo z mapových polygonů. Zohledňuje výšku nad mořem,
+strmost, vzdálenost od cesty a typ povrchu. Skloněné plochy bez porostu, sníh,
+zástavba a mokřady dostávají různé odstíny. Značky pro budovy, místo přistání,
+blízkost silnic a vyhrazený prostor památek omezují výsadbu.
+
+- V Riu převládají rozložité koruny, u vody se objevují palmy. Fort Kochi má
+  větší podíl palem, pálené krytiny, barevné omítky a okenice. U jezera Naivasha
+  má tráva sušší odstín, stromy připomínají akácie a skleníky mají světlé střechy.
+- V mírném pásu se poměr listnáčů a smrků mění s výškou. Další modely představují
+  břízy, borovice, středomořské olivovníky, cypřiše a nízké keře. Výskyt konkrétního
+  druhu u jednotlivého domu, hranice lesa i sněhu a barevnost krajiny jsou odhady.
+- [Domy](../assets/planeta/domy.js) přebírají půdorys z mapy. Při chybějící výšce
+  se zohlední počet pater, případně odhad podle lokality. Malé čtyřúhelníkové domy
+  mohou mít valbovou střechu. Její výška včetně šikmých ploch se promítá do kolizí.
+  Vchod hledáme na dostatečně dlouhé stěně směrem k cestě. Dveře, madlo, markýza,
+  zábradlí či květináče jsou výtvarné doplňky bez samostatných kolizí.
+- [Materiál](../assets/planeta/povrchy.js) rozlišuje asfalt, dlažbu, přerušované
+  čáry, střechy, omítky, okenice a prosklení. V noci část oken září podle
+  společného parametru osvětlení. Hra nesleduje lidi v budovách.
+
+### Sady a oáza Síwa
+
+Vektorové dlaždice [OpenFreeMap](https://openfreemap.org/) využívají údaje
+[© přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright).
+Plochy s označením `orchard` dostanou kód 41, ostatní pole kód 40.
+Hra vysazuje v sadech nepravidelné řady s rozestupem kolem 8,5 m.
+V teplých suchých nížinách převažují datlovníky. V egyptské oáze
+se tak nad světlým pískem rýsuje pás zeleně až k jezeru.
+[FAO popisuje tradiční zemědělství v Síwě](https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en)
+včetně kombinace datlovníků s dalšími plodinami. Hra odhaduje druh,
+počet a rozmístění jednotlivých stromů. Bez mapové vrstvy sadů se použije
+obecný profil krajiny.
+
+### Výšková pásma a Everest
+
+Při výběru krajiny i vykreslování sněhu používáme nadmořskou výšku.
+K výšce povrchu přičítáme úroveň místní hladiny `waterLevel`. Místo 50 m
+nad jezerem s hladinou ve výšce 4 950 m tak leží 5 000 m nad mořem.
+Pokud střed výřezu překročí odhadovanou hranici lesa či sněhu, hra zvolí
+horský profil a nastaví `oblast.vyskovyPas`. Na prudkých svazích vystupují
+ze sněhu pásy skály. Jejich kresbu i rozsah sněhu dopočítává shader.
+
+Výšková dlaždice v okolí Everestu vyhlazuje špičku hory. Pro podrobný
+online reliéf upravujeme nejbližší uzel sítě podle
+[souřadnic nepálské asociace horských vůdců](https://www.nnmga.org/mountainsofnepal/mount-everest/)
+(27° 59′ 17″ s. š., 86° 55′ 31″ v. d.) a
+[výšky podle nepálského úřadu pro cestovní ruch](https://giwmscdntwo.gov.np/media/pdf_upload/Facts%202025%20Final_jktttlf.pdf#page=7)
+8 848,86 m. Korekce se provede jen při chybějících méně než 250 m výšky
+a směrem od vrcholu slábne až k nule ve vzdálenosti 300 m. Tvar tohoto úseku
+je výtvarný odhad. Upravený reliéf používají mapa, pohyb i vykreslení.
+Příznak `oblast.everest` oznamuje, že se tato úprava provedla.
+
+## Rozpočet a opakovatelnost
+
+Na díl 256 × 256 m připadá jedna společná síť domů a cest a nejvýše dvě
+skupiny instancí stromů. Vyšší detail zkouší 900 bodů pro porost, nižší 250.
+Při změně detailu mají oba seznamy stejné první body. Základ generátoru tvoří
+souřadnice začátku výpravy a index dílu včetně posunů mezi výřezy.
+Odlišnosti původních map v překryvu se stále mohou projevit, zejména při přechodu
+z připraveného balíčku na online mapu.
+
+Pouze vysoký detail přidává chodníky, obrubníky a vybavení průčelí až 84 domů na díl.
+Pomocný index po 16 m vyhledává blízké silnice pro volbu místa porostu a přerušení
+chodníků u křižovatek. Mosty mohou zůstat v úrovni terénu. Každý vchod, balkon
+a střecha sdílí vykreslovací volání své dlaždice. Okna vznikají přímo ve shaderu.
+
+## Ověření
+
+V kořeni projektu spusť `node tools/test_planeta_oblasti.mjs` a `node tools/test_planeta.mjs`.
+První sada ověřuje mimo jiné polygony s vnitřními prstenci, profily míst, oba detaily
+stromů, střechy a předání nočního osvětlení. Druhá používá skutečný modul workeru
+a kontroluje návrat na stejné místo i opakovatelnost geometrie.
+Při ručním ověření v Chromiu s WebGL 2 jsme prohlédli ulice všech tří výprav
+a denní i noční vykreslení ve Fort Kochi. U online dat jsme zkontrolovali
+přelet nad ovocnými sady v Síwě a pohled od severovýchodu na Everest za soumraku.

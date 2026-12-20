@@ -48,7 +48,7 @@ def main():
     for p in soubory:
         h.update(VERZE.sub('', p.read_text()).encode())
     # I data a katalog map – nová data se tak nikdy nepotkají se starým skriptem a naopak.
-    for p in sorted((ROOT / 'data').glob('*.json')) + sorted((ROOT / 'data').glob('*/*.json')) + [ROOT / 'mapy' / 'katalog.json']:
+    for p in sorted((ROOT / 'data').glob('*.json')) + sorted((ROOT / 'data').glob('*/*.json')) + sorted((ROOT / 'data' / 'planeta').glob('*.bin')) + [ROOT / 'mapy' / 'katalog.json']:
         h.update(p.read_bytes())
     v = h.hexdigest()[:8]
 
@@ -188,7 +188,7 @@ def service_worker(v):
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'satellite').rglob('*.js'))]
     vse += ['assets/vendor/mespeak-2.0.7/mespeak-core.js', 'assets/vendor/mespeak-2.0.7/cs.json']
     # Hra ani její podklady nepatří do instalace samotného atlasu.
-    vse += [f'{url(p)}?v={v}' for p in PLANETA + sorted((ASSETS / 'planeta').glob('*.css')) + sorted((ROOT / 'data' / 'planeta').glob('*.json'))]
+    vse += [f'{url(p)}?v={v}' for p in PLANETA + sorted((ASSETS / 'planeta').glob('*.css')) + sorted((ROOT / 'data' / 'planeta').glob('*.json')) + sorted((ROOT / 'data' / 'planeta').glob('*.bin'))]
     vse += [url(p) for p in sorted((ASSETS / 'vendor' / 'three-187').glob('*.js'))]
     vse += ['assets/vendor/vektor/vektor.js']
     velikosti(zaklad, vse)

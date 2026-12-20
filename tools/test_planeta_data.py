@@ -51,6 +51,8 @@ class Planeta(unittest.TestCase):
                 self.assertEqual((data["size"], data["step"]), (321, 8))
                 h, cover = data["heights"], data["cover"]
                 self.assertEqual(len(h), 321**2)
+                self.assertEqual(len(data["dalka"]), 161**2)
+                self.assertTrue(all((-12 if level == 0 else 0) <= y < 9000 for y in data["dalka"]))
                 self.assertEqual(len(cover), len(h))
                 self.assertTrue(set(cover) <= {10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100})
                 self.assertTrue(all(-12 <= y <= peaks[1] for y in h))

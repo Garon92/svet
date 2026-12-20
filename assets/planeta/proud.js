@@ -1,0 +1,84 @@
+// Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
+// Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
+import * as T from '../vendor/three-187/three.module.js';
+import { krajina } from './krajina.js?v=e41ce850';
+import { pohyb } from './pohyb.js?v=e41ce850';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=e41ce850';
+const adresa = new URL('./svet.js', import.meta.url);
+adresa.search = new URL(import.meta.url).search;
+
+export function proud({ uspora, internet, oznam, zmena, chyba }) {
+  let aktivni, dalsi, odklad = 0, kandidat, od = 0;
+
+  function zahod(a) {
+    if (!a || a.zavreno) return;
+    a.zavreno = true;
+    a.worker?.terminate();
+    a.svet?.zrus();
+  }
+  function nacti(m, navazat) {
+    const a = { m, scena: new T.Scene() };
+    function selhani(text) {
+      if (a.zavreno) return;
+      zahod(a);
+      if (a === dalsi) {
+        dalsi = null;
+        odklad = performance.now() + 5500;
+        oznam('Další krajinu se nepovedlo načíst. Za chvíli to zkusíme znovu.');
+      } else chyba(text);
+    }
+    try {
+      const w = a.worker = new Worker(adresa, { type: 'module' });
+      w.onerror = () => selhani('Příprava krajiny se nepovedla. Zkus jiné místo nebo obnov stránku.');
+      w.onmessage = ({ data: z }) => {
+        if (a.zavreno) return;
+        if (z.druh === 'chyba') return selhani(m.id === 'online' ? z.chyba : 'Chybí mapová data. Zkus to znovu s připojením k internetu.');
+        if (z.druh === 'dil') return a.svet.pridej(z);
+        a.zaklad = z;
+        a.data = z.data;
+        a.svet = krajina(a.scena, w, z, m.id, uspora);
+        const bod = navazat ? mistniBod(aktivni.m, aktivni.fyzika.p, m) : m.start || z.data.spawn;
+        a.fyzika = pohyb(z.data, bod, m.smer, oznam);
+        if (!navazat) zmena(a, false);
+        else a.svet.okoli(...bod);
+      };
+      w.postMessage({ id: m.id, bod: m.origin, internet: internet() && navigator.onLine !== false, puvod: m.puvod, mrizka: m.mrizka });
+    } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
+    return a;
+  }
+  function zrus() {
+    zahod(aktivni); zahod(dalsi);
+    aktivni = dalsi = kandidat = null;
+    odklad = 0;
+  }
+  function krok(t) {
+    const { m, fyzika: { p } } = aktivni;
+    if (t < odklad) return;
+    const cil = soused(m, p);
+    if (!cil) {
+      kandidat = null;
+      if (dalsi && Math.max(Math.abs(p.x), Math.abs(p.z)) < 365) { zahod(dalsi); dalsi = null; }
+      return;
+    }
+    // Než začneme stahovat, necháme krátce ustálit směr na rozhraní dvou čtverců.
+    const klic = cil.mrizka.join();
+    if (klic !== kandidat) { kandidat = klic; od = t; }
+    if (dalsi?.m.mrizka.join() !== klic && t - od > 220) {
+      zahod(dalsi);
+      dalsi = nacti(cil, true);
+    }
+    if (!dalsi?.svet) return;
+    const [x, z] = mistniBod(m, p, dalsi.m);
+    dalsi.svet.okoli(x, z);
+    if (!prechod(m, p, dalsi.m)) return;
+    const [hotovo, celkem] = dalsi.svet.stav();
+    if (!celkem || hotovo !== celkem) return;
+    const stary = aktivni;
+    aktivni = dalsi;
+    kandidat = dalsi = null;
+    prenes(m, p, aktivni.m, aktivni.fyzika, stary.data.waterLevel - aktivni.data.waterLevel);
+    zmena(aktivni, true);
+    zahod(stary);
+  }
+  return { krok, zrus, spust(m) { zrus(); aktivni = nacti(m, false); } };
+}

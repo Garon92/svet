@@ -1,28 +1,71 @@
 # Živá planeta mimo připravené výpravy
 
-Volba **Přistát tady** na glóbu otevře kolem zvoleného bodu jednu oblast o rozměru 2 × 2 km. V [modulu pro online přistání](../assets/planeta/online.js) se na vyžádání připraví také 280 m okolního terénu na každé straně. Pro cestu dál je třeba vybrat další místo na glóbu. U pólů za 85° severně i jižně režim není dostupný.
+Volba **Přistát tady** na glóbu otevře kolem zvoleného bodu oblast o rozměru 2 × 2 km.
+[Modul pro přistání](../assets/planeta/online.js) přidá 280 m terénu na každé straně.
+Při pokračování v cestě se [sousední výřez](../assets/planeta/cesta.js) posune o 1 024 m.
+Polární oblasti za 85° severně i jižně využívají světový přehled uložený u atlasu.
+
+## Bez internetu a v blízkosti pólů
+
+Po uložení map a dat do zařízení umí hra sestavit i dosud nenavštívené místo bez internetu.
+Když přístup zakázal rodič, prohlížeč hlásí odpojení nebo místo leží za 85°, hra si nevyžádá
+žádnou cizí dlaždici. Při neohlášeném výpadku nejprve zkusí stáhnout výšky.
+Když se to nepodaří, použije stejnou zálohu. [Čtečka](../assets/planeta/relief.js) načte z atlasu
+[světový přehled](../data/planeta/etopo.bin) o velikosti 3,27 MB. Rozbalí jen potřebné
+řádky. Chybí podrobná síť ulic a domy. Výška hory, průběh břehu i malý ostrov
+se mohou od podrobné mapy výrazně lišit.
+
+- [NOAA NCEI ETOPO 2022](https://doi.org/10.25921/fd45-gt74) (CC0, zdroj stažen 20. 12. 2026).
+  Z [rastru povrchu včetně ledovců](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/)
+  s krokem 1′ vytváříme průměr z buněk mimo oceán po 6′ (asi 11 km na rovníku).
+  Kód výšky zabere jeden bajt a v nížinách má jemnější odstupňování. Hra interpoluje mezi středy buněk.
+- [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) (public domain).
+  V původním kroku 1′ rozlišujeme moře, souš a jezera podle [obrysů států](../data/staty.json),
+  [jezer](../data/jezera_vse.json) a kladných výšek v ETOPO. U moře zmírňujeme svah. Hra používá
+  zjednodušené dno. Maska i výšky jsou uložené po řádcích s délkami souvislých úseků.
+- [© RESOLVE Ecoregions 2017](https://developers.google.com/earth-engine/datasets/catalog/RESOLVE_ECOREGIONS_2017)
+  (CC BY 4.0). Podle [školní klasifikace atlasu](../data/biomy.json) hra odhadne v okolí středu výřezu
+  typ vegetace. Sněhové nerovnosti kolem jižního pólu i poloha a tvary plovoucích ker nad 87° s. š.
+  jsou výtvarný odhad. Aktuální rozsah mořského ledu hra nezjišťuje.
+
+[Generátor](../tools/build_planeta_etopo.py) vyžaduje Python 3.11+, NumPy a rasterio.
+Při prvním spuštění uloží do pracovní složky GeoTIFF (466 MB), před výpočtem kontroluje jeho SHA-256.
+
+```sh
+python3 tools/build_planeta_etopo.py /tmp/globus-etopo
+node tools/test_planeta_online.mjs
+```
 
 ## Co je v mapě a co hra odhaduje
 
-- [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/) poskytují reliéf. Worker čte PNG Terrarium stejně jako [atlas](../assets/vyska.js). Mezi středy sousedních pixelů interpoluje výšku do sítě 321 × 321 bodů s krokem 8 m. Podrobnost měření závisí na [zdroji, oblasti a úrovni přiblížení](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md). Platí [licence příslušných podkladů](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Ověřeno 20. 12. 2026.
+- [Mapzen Terrain Tiles na AWS](https://registry.opendata.aws/terrain-tiles/) poskytují reliéf. Worker čte PNG Terrarium stejně jako [atlas](../assets/vyska.js). Hodnoty pod −500 m omezujeme na tuto mez, aby poškozené pixely pod vodou nedeformovaly pobřeží. Mezi středy sousedních pixelů interpoluje výšku do sítě 321 × 321 bodů s krokem 8 m. Ze stejných PNG vzniká pro vzdálený horizont druhá síť `data.dalka` se 161 × 161 body po 64 m. Uchovává metry nad mořem a mimo stažené dlaždice hodnotu `NaN`. Podrobnost měření závisí na [zdroji, oblasti a úrovni přiblížení](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md). Platí [licence příslušných podkladů](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Ověřeno 20. 12. 2026.
 - [OpenFreeMap](https://openfreemap.org/), [© OpenMapTiles](https://openmaptiles.org/docs/schema/) a [© přispěvatelé OpenStreetMap](https://www.openstreetmap.org/copyright) dodávají vektorovou mapu. Při vstupu se čte [TileJSON](https://tiles.openfreemap.org/planet) s označením aktuálního vydání. Data OSM podléhají [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Postup zpracování](../assets/planeta/online.js) je veřejný, úpravy mapových dat jsou k dispozici za stejných podmínek ODbL 1.0. Schéma OpenMapTiles má licenci CC BY. Prohlížeč pro zobrazení konkrétního místa posílá poskytovatelům čísla dlaždic. Nespouští hromadný sběr okolních měst. Viz [podmínky OpenFreeMap](https://openfreemap.org/tos/).
 - Půdorysy mohou být sloučené, na okrajích dlaždic rozdělené a bez vnitřních dvorů. Výška `render_height` je odhad i tehdy, když ji dodá mapa. Pokud chybí, odhadne ji [generátor](../assets/planeta/svet.js). Základem silnic jsou jejich osy. Šířku určuje třída cesty. Chybí výškové oddělení mostů a tunely.
-- Kódy v poli `cover` se řídí třídami z [připravených výprav](planeta-zdroje.md). V online režimu je odvozujeme z polygonů využití půdy, pokryvu a vody v OpenMapTiles. Nula označuje místo bez určeného pokryvu. Třídy nemusí zachytit jednotlivé stromy, vzhled budov ani přesný druh vegetace. Ve vysokých zeměpisných šířkách se kvůli měřítku načítá menší přiblížení. Pod úrovní 13 v dodávaných dlaždicích chybějí budovy.
+- Kódy v poli `cover` se řídí třídami z [připravených výprav](planeta-zdroje.md). V online režimu je odvozujeme z polygonů využití půdy, pokryvu a vody v OpenMapTiles. Nula označuje místo bez určeného pokryvu. Pro sady označené v mapě jako `orchard` používáme vlastní kód 41, aby se daly rozlišit od běžných polí (40). Třídy nemusí zachytit jednotlivé stromy, vzhled budov ani přesný druh vegetace. Ve vysokých zeměpisných šířkách se kvůli měřítku načítá menší přiblížení. Pod úrovní 13 v dodávaných dlaždicích chybějí budovy.
 - Mapa určuje obrys vody, pokud ho obsahuje. Hra má jedinou vodní hladinu. U moře je to nula, ve vnitrozemí medián výšek pod vodními plochami. Výška břehu a dna se přizpůsobí hladině. Pokud by jezero zaplavilo více než 20 m hluboké údolí, hra dá přednost reliéfu a hladinu vynechá. Více nádrží v různých výškách ani spád řeky takto přesně zachytit nelze.
 
 ## Limity pro jedno přistání
 
 | Fáze | Rozpočet | Při výpadku |
 | --- | --- | --- |
-| Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 6 s | Přistání se zastaví a hráč může vybrat připravenou výpravu. Stejně se postupuje bez podpory OffscreenCanvas a createImageBitmap ve workeru. |
-| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, síťový limit 3,6 s | Chybějící dlaždice se přeskočí. Při úplném výpadku zbývá terén včetně vody odvozené z výšky vůči moři. U proláklin a jezer může být výsledek chybný. |
+| Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
+| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, síťový limit 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 4 800 půdorysů do 44 000 vrcholů, 3 200 cest do 23 000 vrcholů | Prioritu mají blízké objekty, velké bloky a hlavní silnice. Na okraji hustě zastavěného města může část geometrie chybět. |
 
 Obě síťové fáze následují po sobě, každá má nejvýše čtyři souběžné požadavky. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
 
+Když část vektorové mapy chybí a terén dosahuje k hladině moře nebo níže, hra si zkusí z místního přehledu vzít masku vody (limit 2,5 s). Maska odliší suchou proláklinu od jezera a oceánu jen v místech chybějících dlaždic. Zachová výšky Mapzen a nastaví `meta.maska`. Malá jezera mohou v hrubé masce chybět. Pokud chybí i přehled, zbývá odhad podle výšky vůči moři. Při úplné online mapě se přehled nenačítá.
+
+Překrývající se výřezy sdílejí [mezipaměť atlasu](../sw.js) pro nejvýše 500 dlaždic. Index TileJSON
+je v ní nejvýše 15 minut podle `Cache-Control` poskytovatele. Identifikátor vydání je součástí adresy
+každé vektorové dlaždice. Počet zásahů do této mezipaměti udává `meta.cacheHits`. Do limitu bajtů se
+počítají i tyto odpovědi. `meta.zaloha` rozliší místní přehled od výšek Mapzen, `meta.led` upozorní na modelované kry.
+
+Když se nepodaří dekódovat PNG nebo PBF, hra odstraní vadnou dlaždici ze sdílené mezipaměti. Při příštím přistání ji může stáhnout znovu, sousední platné dlaždice zůstanou k dispozici.
+
 ## Ověření a knihovny
 
-Dne 20. 12. 2026 načetl modulový worker v Chromiu centrum Prahy (14,4232° v. d., 50,087° s. š.) ze 4 PNG a 9 PBF vydání `20261214_190122_pt`. Zpracoval 4 602 186 bajtů a vypočetl hladinu 188 m. Při simulaci nedostupnosti OpenFreeMap vedle 180. poledníku použil obě strany datumové hranice a vrátil samotný terén. Při nedostupnosti AWS a při pokusu o přistání na 86° s. š. vrátil srozumitelnou chybu.
+Dne 20. 12. 2026 načetl modulový worker v Chromiu centrum Prahy (14,4232° v. d., 50,087° s. š.) ze 4 PNG a 9 PBF vydání `20261214_190122_pt`. Zpracoval 4 602 186 bajtů a vypočetl hladinu 188 m. [Test bez sítě](../tools/test_planeta_online.mjs) kontroluje skutečný přehled na pólech, v Himálaji, u Mrtvého moře i přes datumovou hranici. Se simulovanými službami ověřuje výpadky výškové i vektorové mapy a obnovu poškozených dlaždic. V Chromiu jsme také s reálnými PNG a zablokovaným OpenFreeMap ověřili, že střed oázy Síwa (25,51944° v. d., 29,20528° s. š.) zůstane souší přibližně 14 m pod hladinou moře.
 
 [Lokální dekodér PBF a ořez geometrie](../assets/vendor/vektor/vektor.js) má vedle sebe [licence závislostí](../assets/vendor/vektor/LICENSE.txt). Při obnově spusť v prázdné pracovní složce mimo repozitář následující příkazy a zkopíruj výstup včetně licencí do `assets/vendor/vektor/`.
 

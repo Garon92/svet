@@ -4,8 +4,21 @@ export const MEZ = 1000;
 export const omez = (x, a, b) => Math.min(b, Math.max(a, x));
 export const klic = (x, z) => x + ',' + z;
 export const metry = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
-export const doMapy = ([lon, lat], x, z) => [((lon + x / metry(lat) + 540) % 360) - 180, lat - z / 111320];
-export const zMapy = ([lon, lat], [a, b]) => [((a - lon + 540) % 360 - 180) * metry(lat), (lat - b) * 111320];
+const RAD = Math.PI / 180;
+const delka = (lon) => ((lon % 360 + 540) % 360) - 180;
+// Mapové dlaždice používají místní metry. Na polárních čepičkách měříme
+// vzdálenost přímo od pólu, aby i přelet přes 90° měl spojitý průběh.
+export function doMapy([lon, lat], x, z) {
+  if (Math.abs(lat) <= 85) return [delka(lon + x / metry(lat)), lat - z / 111320];
+  const s = Math.sign(lat), r = (90 - Math.abs(lat)) * 111320 + z * s;
+  return [delka(lon + Math.atan2(x, r) / RAD), s * (90 - Math.hypot(x, r) / 111320)];
+}
+export function zMapy([lon, lat], [a, b]) {
+  const d = delka(a - lon);
+  if (Math.abs(lat) <= 85) return [d * metry(lat), (lat - b) * 111320];
+  const s = Math.sign(lat), r = (90 - s * b) * 111320;
+  return [r * Math.sin(d * RAD), s * (r * Math.cos(d * RAD) - (90 - Math.abs(lat)) * 111320)];
+}
 
 // Vrací výšku na přesně stejném trojúhelníku jako vykreslená síť (úhlopříčka SV–JZ).
 export function povrch({ size, step, heights }) {

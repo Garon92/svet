@@ -1,21 +1,22 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { panel } from './panel.js?v=86617177';
-import { pohyb } from './pohyb.js?v=86617177';
-import { krajina } from './krajina.js?v=86617177';
-import { vytvorCestovatele } from './cestovatel.js?v=86617177';
-import { DIL, uvnitr, doMapy, zMapy, omez, MEZ } from './prostor.js?v=86617177';
+import { panel } from './panel.js?v=e41ce850';
+import { mapaPuvodu } from './puvod.js?v=e41ce850';
+import { srazky } from './srazky.js?v=e41ce850';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e41ce850';
+import { ozvuceni } from './zvuky.js?v=e41ce850';
+import { zacatek } from './cesta.js?v=e41ce850';
+import { proud } from './proud.js?v=e41ce850';
+import { vytvorCestovatele } from './cestovatel.js?v=e41ce850';
+import { DIL, uvnitr, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e41ce850';
 
-const vypravy = [
-  { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60 },
-  { id: 'kochi', nazev: 'Fort Kochi', stat: 'IND', vlajka: '🇮🇳', popis: 'Kérala · Indie', origin: [76.242, 9.9655], smer: 30 },
-  { id: 'naivasha', nazev: 'Jezero Naivasha', stat: 'KEN', vlajka: '🇰🇪', popis: 'Velká příkopová propadlina · Keňa', origin: [36.4185, -.772], smer: 235 },
-];
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e41ce850';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
 function mistoBodu(bod) {
   if (!bod) return vypravy[0];
   for (const m of vypravy) {
+    if (m.id === 'online') continue;
     const start = zMapy(m.origin, bod);
     if (start.every((s) => Math.abs(s) <= MEZ)) return { ...m, start };
   }
@@ -39,13 +40,26 @@ export function otevri(api) {
   const zivot = new AbortController();
   const { signal } = zivot;
   const prvniMisto = mistoBodu(api.bod);
-  let pripraveno = false, lokalita, worker, grafika, svet, postava, fyzika, data, snimek;
+  let pripraveno = false, lokalita, scena, grafika, svet, postava, fyzika, data, snimek;
   let prvni, dalekohled, uvod, ulozeni = false;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
   const kamera = new T.PerspectiveCamera(60, 1, .075, 6000);
-  const scena = new T.Scene();
+
   const uspora = api.uspora || matchMedia('(pointer:coarse)').matches;
   const merit = {};
+  const den = ovzdusi(), zvuk = ozvuceni();
+  const { stav } = den;
+  let upravenyCas = false, puvod;
+  function vrstva(zapnout) {
+    puvod?.zrus();
+    puvod = null;
+    if (zapnout && (data.domy.length || data.trasy.length)) puvod = mapaPuvodu(T, scena, data, uspora);
+    merit.puvod = !!puvod;
+    ui.legenda(!!puvod);
+    if (zapnout && !puvod) ui.rekni('Na tomto místě nemáme v mapě cesty ani domy.');
+  }
+  const kapky = srazky(ui.platno, uspora, signal);
+  const cesta = proud({ uspora, internet: api.internet, oznam: ui.rekni, zmena, chyba });
   // Základní měření je dostupné i bez vývojářských nástrojů v panelu Data.
   d.mereni = merit;
   let posledni, start, okno, pocet, meritko, snimky;
@@ -59,9 +73,11 @@ export function otevri(api) {
   }
   function zrusVypravu() {
     cancelAnimationFrame(snimek);
-    worker?.terminate();
-    worker = null;
-    svet?.zrus();
+    kapky.odpoj();
+    vrstva(false);
+    zvuk.krok(null, null, null, true);
+    cesta.zrus();
+    scena = null;
     svet = null;
     postava?.dispose();
     postava = null;
@@ -72,10 +88,25 @@ export function otevri(api) {
   }
   function chyba(text) {
     zrusVypravu();
-    ui.chyba(text);
+    ui.zavri();
+    ui.chyba(text, grafika && !grafika.getContext().isContextLost());
   }
+  let internet = api.internet();
+  window.addEventListener('storage', (e) => {
+    if (e.key && !['globus-zamek', 'globus-skryt'].includes(e.key)) return;
+    if (!api.povoleno()) return d.close();
+    if (!api.odkazy() && d.querySelector('.zp-obsah a[target]')) ui.zavri();
+    // Při novém zákazu ukončíme i sousední worker, který už mohl začít stahovat.
+    const povolen = api.internet();
+    if (internet && !povolen && grafika && lokalita) {
+      const m = lokalita;
+      spust({ ...m, start: fyzika ? [fyzika.p.x, fyzika.p.z] : m.start });
+    }
+    internet = povolen;
+  }, { signal });
   d.addEventListener('close', () => {
     zivot.abort();
+    zvuk.zrus();
     zrusVypravu();
     grafika?.dispose();
     grafika?.forceContextLoss();
@@ -86,9 +117,6 @@ export function otevri(api) {
     zrusVypravu();
     lokalita = m;
     ui.zacni(m);
-    if (m.id === 'online' && !api.internet) {
-      return chyba('Nový výřez potřebuje internet. Vyber některou ze tří připravených výprav.');
-    }
     prvni = dalekohled = false;
     uvod = api.bezPohybu ? 0 : 3.2;
     meritko = 1;
@@ -96,39 +124,72 @@ export function otevri(api) {
     start = performance.now();
     Object.assign(merit, { misto: m.id, fps: 0, dlouhe: 0, hotovo: 0, celkem: 0, startMs: 0 });
     pocet = snimky = 0;
-    try {
-      worker = new Worker(soubor('./svet.js'), { type: 'module' });
-      worker.onerror = () => chyba('Příprava krajiny se nepovedla. Zkus jiné místo nebo obnov stránku.');
-      worker.onmessage = ({ data: z }) => {
-        if (z.druh === 'chyba') return chyba(m.id === 'online' ? z.chyba : 'Chybí mapová data. Zkus to znovu s připojením k internetu.');
-        if (z.druh === 'dil') return svet.pridej(z);
-        data = z.data;
-        svet = krajina(scena, worker, z, m.id, uspora);
-        postava = vytvorCestovatele(T, api.ikona);
-        scena.add(postava.model);
-        fyzika = pohyb(data, m.start || data.spawn, m.smer, ui.rekni);
-        ui.hotovo(z);
-        pripraveno = true;
-        posledni = okno = performance.now();
-        if (m.stat) {
-          api.pas.stat(m.stat);
-          api.pas.objev('zivaPlaneta', m.id);
-        }
-        if (m.id === 'online' && !data.meta.vectorLoaded) ui.rekni('Načetl se reliéf. Podrobnosti mapy tu chybí.');
-        else if (fyzika.p.leti) ui.rekni('Jsme nad vodou. Doleť na břeh a přistaň.');
-        else ui.rekni(uspora ? 'Táhni po krajině a rozhlédni se. Kolečkem vlevo se rozejdeš.' : 'Pohybuj se šipkami nebo WASD. Tažením myši se rozhlédneš.', 5600);
-        snimek = requestAnimationFrame(krok);
-      };
-      worker.postMessage({ id: m.id, bod: m.origin });
-    } catch { chyba('Prohlížeč neumí připravit mapu na pozadí.'); }
+    if (!upravenyCas && m.hodina != null) stav.hodina = m.hodina;
+    merit.prechody = 0;
+    cesta.spust(zacatek(m));
   }
+  function zmena(a, navazuje) {
+    const puvodni = data;
+    if (navazuje && !api.bezPohybu) {
+      grafika.render(scena, kamera);
+      ui.prolinani();
+    }
+    kapky.odpoj();
+    ({ m: lokalita, data, scena, svet, fyzika } = a);
+    if (navazuje) {
+      merit.prechody++;
+    } else postava = vytvorCestovatele(T, api.ikona);
+    scena.add(postava.model);
+    ui.hotovo(a.zaklad, lokalita);
+    if (puvod) vrstva(true);
+    pripraveno = true;
+    const stat = lokalita.stat || data.oblast?.stat;
+    if (stat && /^[A-Z]{3}$/.test(stat)) api.pas.stat(stat);
+    if (lokalita.stat) api.pas.objev('zivaPlaneta', klic(lokalita));
+    if (!navazuje && lokalita.smerNaVysku && kamera.aspect < 1) fyzika.p.smer = lokalita.smerNaVysku * Math.PI / 180;
+    if (!navazuje && lokalita.sklon != null) fyzika.p.sklon = lokalita.sklon;
+    if (!navazuje && lokalita.vzlet) {
+      const { p, zem } = fyzika;
+      p.stoji = false; p.leti = true;
+      p.vyska = lokalita.vzlet;
+      p.y = zem(p.x, p.z) + p.vyska;
+      fyzika.pokracuj();
+    }
+    Object.assign(merit, { misto: lokalita.id, vyprava: klic(lokalita), zaloha: !!data.meta?.zaloha, origin: data.origin, hotovo: 0, celkem: 0 });
+    if (data.meta?.zaloha && !puvodni?.meta?.zaloha) ui.rekni('Používáme přehledovou mapu. Tvary krajiny jsou tu přibližné.', 4700);
+    else if (!navazuje && data.meta && !data.meta.vectorLoaded) ui.rekni('Načetl se reliéf. Podrobnosti mapy tu chybí.');
+    else if (!navazuje && lokalita.ukol && !mam(lokalita) && !lokalita.start) ui.rekni(lokalita.ukol, 6800);
+    else if (!navazuje && fyzika.p.leti) ui.rekni('Jsme nad vodou. Doleť na břeh a přistaň.');
+    else if (!navazuje) ui.rekni(uspora ? 'Táhni po krajině a rozhlédni se. Kolečkem vlevo se rozejdeš.' : 'Pohybuj se šipkami nebo WASD. Tažením myši se rozhlédneš.', 5600);
+    if (!navazuje) {
+      posledni = okno = performance.now();
+      snimek = requestAnimationFrame(krok);
+    }
+  }
+  function poznej(x, y) {
+    const r = ui.platno.getBoundingClientRect();
+    const objev = rozpoznej(scena, kamera, x == null ? 0 : (x - r.left) * 2 / r.width - 1,
+      y == null ? 0 : 1 - (y - r.top) * 2 / r.height, data, lokalita);
+    const obsah = prvek('div', '');
+    obsah.append(prvek('p', objev.popis), prvek('strong', 'Jak to víme?'), prvek('p', objev.puvod));
+    obsah.append(prvek('small', 'Klepni přímo na další věc v krajině. Tlačítko Poznat prozkoumá střed záběru.'));
+    api.pas.objev('planetaPoznavani', objev.id);
+    ui.otevri(objev.nazev, obsah);
+  }
+  const klic = (m) => m.klic || m.id;
+  const mam = (m) => !!api.pas.d.objev?.planetaFoto?.[klic(m)];
   function nabidka() {
     const obsah = document.createElement('div');
+    const pocet = vypravy.filter(mam).length;
+    obsah.append(prvek('strong', 'Fotografické výpravy · ' + pocet + ' ze ' + vypravy.length));
     for (const m of vypravy) {
+      if (m.klic === 'pariz') obsah.append(prvek('strong', 'Další místa na glóbu'));
       const b = document.createElement('button');
+      b.dataset.vyprava = klic(m);
       const span = prvek('span', m.nazev);
-      span.append(prvek('small', m.popis));
+      span.append(prvek('small', m.popis), prvek('small', m.ukol));
       b.append(prvek('span', m.vlajka), span);
+      if (mam(m)) b.append(prvek('strong', '✓'));
       b.onclick = () => spust(m);
       obsah.append(b);
     }
@@ -137,6 +198,7 @@ export function otevri(api) {
       b.onclick = () => spust(prvniMisto);
       obsah.append(b);
     }
+    obsah.append(prvek('small', 'První tři místa mají připravené mapy. Další výpravy potřebují pro detaily připojení.'));
     obsah.append(prvek('p', 'Chceš jinam? Vrať se na glóbus, podrž prst na mapě a zvol „Přistát tady“.'));
     ui.otevri('Kam poletíme?', obsah);
   }
@@ -152,30 +214,48 @@ export function otevri(api) {
       radek('Projdi se', 'Použij kolečko vlevo, šipky nebo WASD. Přidrž Shift nebo posuň kolečko až na okraj pro běh. Mezerou skočíš.');
       radek('Vzlétnout a přistát', 'Zapni jetpack tlačítkem nebo klávesou J. Drž šipku výš nebo E pro stoupání, dolů nebo Q pro klesání. Nad vodou jetpack zůstane zapnutý.');
       radek('Na výpravě', 'V mění pohled, B přiblíží okolí a F uloží obrázek do deníku v pasu. Klepni na název místa pro další výpravy.');
-      radek('Rozsah mapy', 'Z každého místa prozkoumáš čtverec o straně dvou kilometrů. Na okraji se otoč.');
+      radek('Fotografické výpravy', 'Klepni na název místa nahoře. Vyber úkol a vyfoť cíl. Hotové výpravy poznáš podle fajfky.');
+      radek('Co je to?', 'Klepni na strom, zvíře nebo budovu. Tlačítko Poznat nebo P prozkoumá střed obrazu.');
+      radek('Obloha a zvuk', 'Sluníčkem nebo T měníš denní dobu, počasí a zvuky okolí.');
+      radek('Rozsah mapy', 'Když poletíš dál, další krajina se připraví cestou. Bez internetu uvidíš jen přibližný tvar země.');
       const reset = prvek('button', 'Znovu na místo přistání');
-      reset.onclick = () => spust(lokalita);
+      reset.onclick = () => spust(lokalita.startovni);
       obsah.append(reset);
     } else {
       const online = lokalita.id === 'online';
       const [x, y] = doMapy(data.origin, fyzika.p.x, fyzika.p.z);
       radek('Tady jsi', y.toFixed(5) + '°, ' + x.toFixed(5) + '° · přibližně ' + Math.round(fyzika.p.y + data.waterLevel) + ' m n. m.');
+      if (data.domy.length || data.trasy.length) {
+        const prepinac = prvek('button', puvod ? 'Vypnout zvýraznění' : 'Zvýraznit původ v krajině');
+        prepinac.className = 'zp-puvod';
+        prepinac.onclick = () => { ui.zavri(); vrstva(!puvod); };
+        obsah.append(prepinac, prvek('small', 'Z výšky uvidíš tyrkysové obrysy domů a osy cest z mapy. Tyrkysová střecha značí zapsanou výšku domu, oranžová odhad. Vrstva se přepíná i klávesou M.'));
+      }
       const pod = fyzika.p;
       const i = Math.round(pod.x / data.step) + data.size * Math.round(pod.z / data.step) + (data.size ** 2 - 1) / 2;
       const dum = data.domy.find((b) => pod.x >= b.x0 && pod.x <= b.x1 && pod.z >= b.z0 && pod.z <= b.z1 && uvnitr(b.p, pod.x, pod.z));
-      const povrch = { 10: 'stromy', 20: 'keře', 30: 'tráva', 40: 'pole', 50: 'zástavba', 60: 'písek nebo skála',
+      const povrch = { 10: 'stromy', 20: 'keře', 30: 'tráva', 40: 'pole', 41: 'sad', 50: 'zástavba', 60: 'písek nebo skála',
         70: 'sníh nebo led', 80: 'voda', 90: 'mokřad', 95: 'mangrovy', 100: 'mechy a lišejníky', 101: 'pláž' };
       if (dum) radek('Pod tebou je dům.', 'Půdorys máme z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' : 'Výška domu je odhad.'));
       else if (povrch[data.kod[i]]) radek('Přímo pod tebou', 'Nejbližší bod mapy má označení „' + povrch[data.kod[i]] + '“. Poloha se může o několik metrů lišit.');
-      radek('Z mapy', 'Výšku kopců známe z výškových dlaždic. ' + (online ? 'V tomto náhledu mohou některé údaje chybět.' : 'Břeh, cesty a půdorysy domů určuje mapa. Družice ukazují, kde rostou lesy.') +
+      if (data.oblast?.nazev) radek('Krajina', data.oblast.nazev + '. Podle této oblasti hra vybírá podobu domů a rostlin.');
+      if (data.oblast?.everest) radek('Mount Everest', 'V okolí vrcholu jsme opravili tvar svahu podle změřené polohy a výšky 8 848,86 m.');
+      if (data.oblast?.sady) radek('Sady', 'Obrysy sadů známe z mapy. Druh a rozestupy stromů jsme odhadli.');
+      if (data.oblast?.vyskovyPas) radek('Ve vysokých horách', 'Vzhled krajiny odhadujeme také podle nadmořské výšky.');
+      if (data.meta?.zaloha) {
+        radek('Přehledová mapa', 'Znázorňuje velké tvary souše a oceánů. Tvar pobřeží a detaily jsou přibližné.' + (data.meta.led ? ' Ledové kry rozmístila hra.' : ''));
+      } else radek('Z mapy', 'Výšku kopců známe z výškových dlaždic. ' + (online ? 'V tomto náhledu mohou některé údaje chybět.' : 'Břeh, cesty a půdorysy domů určuje mapa. Družice ukazují, kde rostou lesy.') +
         ' Ve výřezu je ' + data.budovy + ' staveb a ' + data.cesty + ' cest.');
       radek('Hra doplnila', 'Barvy, okna a střechy domů, polohu jednotlivých stromů, vlny a oblohu. Lodě, slunečníky, rybářské sítě a ptáci jsou herní kulisy. Chybějící výšky budov a šířky cest odhadujeme.' +
         (lokalita.id === 'rio' ? ' Lanovka má skutečnou trasu, pohyb kabin je vymyšlený.' : ''));
-      if (online) radek('Živý výřez', 'Načteno ' + data.meta.vectorLoaded + ' z ' + data.meta.vectorTiles + ' mapových dlaždic. ' + (data.meta.limited ? 'Podrobnosti jsme omezili podle výkonu.' : ''));
-      obsah.append(prvek('small', 'Mapzen Terrain Tiles · USGS / NOAA · ' + (online ? 'OpenFreeMap © OpenMapTiles · ' : '') +
+      if (online && !data.meta.zaloha) radek('Živý výřez', 'Načteno ' + data.meta.vectorLoaded + ' z ' + data.meta.vectorTiles + ' mapových dlaždic. ' + (data.meta.limited ? 'Podrobnosti jsme omezili podle výkonu.' : ''));
+      obsah.append(prvek('small', 'Ecoregions 2017 © RESOLVE (CC BY 4.0) · Natural Earth · Wikidata'));
+      if (data.meta?.maska) radek('Mezery v mapě', 'V chybějících částech jsme odhadli břeh podle světového přehledu.');
+      if (data.meta?.zaloha || data.meta?.maska) obsah.append(prvek('small', 'NOAA NCEI ETOPO 2022 (CC0)'));
+      if (!data.meta?.zaloha) obsah.append(prvek('small', 'Mapzen Terrain Tiles · USGS / NOAA · ' + (online ? 'OpenFreeMap © OpenMapTiles · ' : '') +
         '© OpenStreetMap contributors (ODbL 1.0) · openstreetmap.org/copyright' + (online ? '' :
           ' · © ESA WorldCover project 2021 v200 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.')));
-      if (api.odkazy) {
+      if (api.odkazy()) {
         const a = prvek('a', 'Zdroje a licence ↗');
         a.href = 'https://github.com/Garon92/svet/blob/main/' + (online ? 'docs/planeta-online.md' : 'data/planeta/README.md');
         a.target = '_blank'; a.rel = 'noopener';
@@ -187,36 +267,111 @@ export function otevri(api) {
         a.download = lokalita.id + '.json';
         obsah.append(a);
       }
+      radek('Život kolem tebe', 'Lidé, zvířata, provoz a počasí jsou součástí hry. Skutečný svět se právě teď může lišit.');
       const m = merit;
-      obsah.append(prvek('p', `${m.fps} FPS · ${m.volani} volání · ${m.hotovo}/${m.celkem} dílů · ${m.dlouhe} snímků nad 50 ms · ${m.startMs} ms do prvního snímku`));
+      obsah.append(prvek('p', `${m.fps} FPS · ${m.volani} volání · ${m.hotovo}/${m.celkem} dílů · ${m.dlouhe} snímků nad 50 ms · ${m.startMs} ms do prvního snímku · srážky ${kapky.zdroj()}`));
     }
     ui.otevri(pomoc ? 'Jak se hraje?' : 'Co víme z mapy?', obsah);
+  }
+  function nastaveniDne() {
+    const obsah = prvek('div', '');
+    obsah.className = 'zp-podminky';
+    function vyber(pole, vybrane, volba, trida) {
+      const seznam = prvek('div', '');
+      seznam.className = 'zp-rada';
+      for (const [k, popis] of Object.entries(pole)) {
+        const b = prvek('button', popis);
+        b.dataset[trida] = k;
+        b.setAttribute('aria-pressed', vybrane === k);
+        b.onclick = () => {
+          volba(k);
+          for (const el of seznam.children) el.setAttribute('aria-pressed', el === b);
+        };
+        seznam.append(b);
+      }
+      obsah.append(seznam);
+    }
+    const cas = prvek('strong', '');
+    const hodiny = prvek('input', '');
+    hodiny.type = 'range'; hodiny.min = 0; hodiny.max = 1439; hodiny.step = 1;
+    hodiny.setAttribute('aria-label', 'Čas ve hře');
+    const bezi = prvek('button', '');
+    function nastav(t, plyne = false, rucne = true) {
+      if (rucne) upravenyCas = true;
+      stav.hodina = t; stav.plyne = plyne;
+      hodiny.value = Math.floor(t * 60);
+      cas.textContent = 'Čas ve hře · ' + casNaHodinach(t);
+      hodiny.setAttribute('aria-valuetext', casNaHodinach(t));
+      bezi.textContent = plyne ? 'Zastavit hodiny' : 'Spustit hodiny';
+      bezi.setAttribute('aria-pressed', plyne);
+    }
+    hodiny.oninput = () => {
+      nastav(+hodiny.value / 60);
+      for (const el of obsah.querySelectorAll('[data-hodina]')) el.setAttribute('aria-pressed', false);
+    };
+    bezi.onclick = () => nastav(stav.hodina, !stav.plyne);
+    nastav(stav.hodina, stav.plyne, false);
+    obsah.append(cas, hodiny);
+    vyber({ 7: 'Ráno', 12: 'Poledne', 18: 'Západ', 23: 'Noc' }, String(stav.hodina), (k) => nastav(+k), 'hodina');
+    obsah.append(bezi, prvek('strong', 'Počasí ve hře'));
+    vyber(podoby, stav.volba, (k) => { stav.volba = k; }, 'pocasi');
+    const b = prvek('button', '');
+    b.className = 'zp-zvuk';
+    const napis = () => {
+      b.textContent = zvuk.zapnuto() ? 'Vypnout zvuk krajiny' : 'Zapnout zvuk krajiny';
+      b.setAttribute('aria-pressed', zvuk.zapnuto());
+    };
+    napis();
+    b.onclick = () => {
+      if (zvuk.zapnuto()) zvuk.zrus();
+      else if (!zvuk.zapni()) { b.textContent = 'Zvuk není na zařízení dostupný'; return; }
+      napis();
+    };
+    obsah.append(b, prvek('small', 'Čas a počasí si tu můžeš zvolit. Ve hře trvá den 18 minut. Skutečné počasí najdeš na glóbu.'));
+    const hotovo = prvek('button', 'Zpět do krajiny');
+    hotovo.className = 'zp-potvrd';
+    hotovo.onclick = ui.zavri;
+    obsah.append(hotovo);
+    ui.otevri('Obloha a zvuk', obsah);
   }
   async function vyfot() {
     if (ulozeni) return;
     ulozeni = true;
-    const misto = lokalita.nazev;
     const bod = doMapy(data.origin, fyzika.p.x, fyzika.p.z);
+    const vyprava = vypravaNaBodu(bod);
+    const misto = vyprava?.nazev || lokalita.nazev;
     try {
+      kapky.priprav(scena, kamera, stav, pocatek);
       grafika.render(scena, kamera);
+      const splnil = vyprava && !mam(vyprava) && !uvod && splneno(vyprava, fyzika.p, stav, scena, kamera);
       const c = document.createElement('canvas'), pomer = Math.min(1, 1024 / Math.max(ui.platno.width, ui.platno.height));
       c.width = Math.round(ui.platno.width * pomer); c.height = Math.round(ui.platno.height * pomer);
       const g = c.getContext('2d');
       g.drawImage(ui.platno, 0, 0, c.width, c.height);
-      g.fillStyle = '#0a213bcc'; g.fillRect(0, c.height - 22, c.width, 22);
+      if (!kapky.vrstva.hidden) g.drawImage(kapky.vrstva, 0, 0, c.width, c.height);
+      const titulky = data.meta?.zaloha ? ['Živá planeta · NOAA ETOPO 2022 · Natural Earth', '© RESOLVE 2017 CC BY 4.0 · Wikidata'] :
+        ['Živá planeta · © OpenStreetMap contributors · ODbL · Mapzen', lokalita.id === 'online' ?
+          'OpenFreeMap © OpenMapTiles · © RESOLVE 2017 CC BY 4.0' + (data.meta.maska ? ' · NOAA ETOPO' : '') : '© ESA WorldCover 2021 v200 CC BY 4.0'];
+      const radky = c.width >= 850 ? [titulky.join(' · ')] : titulky;
+      const paticka = 7 + radky.length * 15;
+      g.fillStyle = '#0a213bcc'; g.fillRect(0, c.height - paticka, c.width, paticka);
       g.font = '12px system-ui'; g.fillStyle = '#fff';
-      g.fillText('Živá planeta  ·  © OpenStreetMap contributors  ·  ODbL  ·  Mapzen  ·  ' +
-        (lokalita.id === 'online' ? 'OpenFreeMap © OpenMapTiles' : 'ESA WorldCover 2021'), 8, c.height - 7, c.width - 16);
+      radky.forEach((radek, i) => g.fillText(radek, 8, c.height - paticka + 15 * (i + 1), c.width - 16));
       const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .88));
       if (!await api.denik.snimekPlanety(misto, bod, blob)) throw new Error();
-      if (!signal.aborted) ui.rekni('Fotka je v deníku v cestovatelském pasu.');
+      if (splnil) api.pas.objev('planetaFoto', klic(vyprava));
+      if (!signal.aborted) ui.rekni(splnil ? 'Výprava splněna! ' + misto + ' máš v deníku.' :
+        vyprava && !mam(vyprava) ? 'Fotka uložena. ' + vyprava.ukol : 'Fotka je v deníku v cestovatelském pasu.', 4400);
     } catch { if (!signal.aborted) ui.rekni('Fotku se nepodařilo uložit. Zkontroluj volné místo.'); }
     finally { ulozeni = false; }
   }
   function akce(j, dx, dy) {
     if (j === 'zpet') return d.close();
-    if (j === 'mista') return nabidka();
+    if (j === 'mista' && grafika && !grafika.getContext().isContextLost()) return nabidka();
     if (!pripraveno) return;
+    if (j === 'puvod') return vrstva(!puvod);
+    if (j === 'poznej') return poznej(dx, dy);
+    if (j === 'den') return nastaveniDne();
     if (j === 'pomoc' || j === 'info') return informace(j === 'pomoc');
     uvod = 0;
     const p = fyzika.p;
@@ -237,7 +392,7 @@ export function otevri(api) {
   function krok(t) {
     if (!pripraveno || !d.open) return;
     snimek = requestAnimationFrame(krok);
-    if (ui.pauza()) { posledni = okno = t; pocet = 0; ui.uvolni(); return; }
+    if (ui.pauza()) { zvuk.krok(null, null, null, true); posledni = okno = t; pocet = 0; ui.uvolni(); return; }
     const rozdil = t - posledni;
     if (api.uspora && rozdil < 31) return;
     const dt = omez(rozdil / 1000, .001, .08);
@@ -245,7 +400,11 @@ export function otevri(api) {
     const vstup = ui.vstup();
     uvod = vstup.some(Boolean) ? 0 : Math.max(0, uvod - dt);
     fyzika.krok(dt, ...vstup);
+    // Po přistání z glóbu i u okraje balíčku počkej, až se hráč vydá na cestu.
+    if (!uvod && (vstup[0] || vstup[1])) cesta.krok(t);
     const { p, zem } = fyzika;
+    den.krok(dt, data, p);
+    zvuk.krok(p, stav, data, false);
     const { model } = postava;
     const pristani = (uvod / 3.2) ** 3;
     const y = p.y + pristani * 140;
@@ -276,12 +435,13 @@ export function otevri(api) {
     // Odečti stejný počátek od celé scény i kamery, fyzika dále pracuje v souřadnicích výřezu.
     pocatek.set(Math.round(p.x / DIL) * DIL, 0, Math.round(p.z / DIL) * DIL);
     scena.position.copy(pocatek).negate();
-    svet.krok(model.position, kamera.position, dt, pocatek, p.vyska + pristani * 140);
+    svet.krok(model.position, kamera.position, dt, pocatek, p.vyska + pristani * 140, stav);
     kamera.position.sub(pocatek);
+    kapky.priprav(scena, kamera, stav, pocatek);
     grafika.render(scena, kamera);
     if (!(snimky++ % 3)) {
-      ui.ukaz(p, prvni, dalekohled);
-      Object.assign(merit, { x: p.x, z: p.z, vyska: p.vyska, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
+      ui.ukaz(p, prvni, dalekohled, casNaHodinach(stav.hodina));
+      Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
     }
     if (!merit.startMs) merit.startMs = Math.round(performance.now() - start);
     if (rozdil > 50) merit.dlouhe++;
@@ -307,6 +467,7 @@ export function otevri(api) {
     } catch {
       return ui.chyba('Pro výpravu potřebuješ WebGL 2. Zkus jiné zařízení nebo se vrať na glóbus.');
     }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) zvuk.krok(null, null, null, true); }, { signal });
     window.addEventListener('resize', velikost, { signal });
     ui.platno.addEventListener('webglcontextlost', () => chyba('Grafika se zastavila. Vrať se na glóbus a zkus to znovu.'), { signal });
     spust(prvniMisto);

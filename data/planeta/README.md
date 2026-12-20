@@ -2,13 +2,15 @@
 
 Kliknutím na oblast stáhneš úplný soubor, ze kterého hra staví scénu.
 Výřez měří 2 560 × 2 560 m. Uprostřed se dá prozkoumat čtverec 2 × 2 km.
-Okraj široký 280 m doplňuje výhled za jeho hranicí.
+Okraj široký 280 m doplňuje výhled za jeho hranicí. Za ním navazuje řidší síť reliéfu.
+Při delším letu se načte [sousední oblast](../../docs/planeta-online.md). Stejný dokument
+popisuje i původ a sestavení přehledového souboru `etopo.bin`.
 
 | Výřez ke stažení | Budovy | Z toho s výškou v mapě | Úseky cest | Velikost po gzip |
 | --- | ---: | ---: | ---: | ---: |
-| [Praia Vermelha, Rio de Janeiro](https://garon92.github.io/svet/data/planeta/rio.json) | 1 023 | 420 | 772 | 179 KiB |
-| [Fort Kochi, Indie](https://garon92.github.io/svet/data/planeta/kochi.json) | 5 073 | 11 | 666 | 213 KiB |
-| [Jezero Naivasha, Keňa](https://garon92.github.io/svet/data/planeta/naivasha.json) | 1 047 | 0 | 123 | 112 KiB |
+| [Praia Vermelha, Rio de Janeiro](https://garon92.github.io/svet/data/planeta/rio.json) | 1 023 | 420 | 772 | 195 KiB |
+| [Fort Kochi, Indie](https://garon92.github.io/svet/data/planeta/kochi.json) | 5 073 | 11 | 666 | 223 KiB |
+| [Jezero Naivasha, Keňa](https://garon92.github.io/svet/data/planeta/naivasha.json) | 1 047 | 0 | 123 | 130 KiB |
 
 Počty platí pro celý výřez včetně okraje. Velikosti vycházejí z místní komprese gzip.
 Rozsah přenosu záleží na webovém serveru a mezipaměti.
@@ -45,6 +47,8 @@ Kódu hry ani práv k původním samostatným vrstvám se tím licence nemění.
   čísla tříd pokryvu. Poloha jednotlivých stromů, jejich druh a výška jsou odhady.
 - Hranice vody vychází z pobřeží a vodních ploch OSM včetně ostrovů.
   Upravujeme výšku břehu a sklon písku, hloubku pod hladinou odhadujeme podle vzdálenosti od břehu.
+  V pobřežních balíčcích omezujeme dno moře i za hranicí výřezu na hloubku 12 metrů.
+  Tím odstraňujeme také chybné hodnoty pod −14 km v dlaždici `13/5829/3867` západně od Kochi.
   Pro jezero používáme referenční výšku [1 884 m](https://nema.go.ke/wp-content/uploads/2025/03/KENGEN-GREEN-ENERGY-PARK-FINAL-SEA-REPORT_v1-min.pdf#page=88).
   Skutečná hladina kolísá. Tyto údaje nejsou vhodné k navigaci.
 
@@ -55,6 +59,9 @@ Kódu hry ani práv k původním samostatným vrstvám se tím licence nemění.
 - `heights` a `cover` mají po 321 × 321 hodnotách, po řádcích od severozápadu.
   Rozteč `step` je 8 m. Zdrojový reliéf má rozlišení zhruba 30 m.
   K výšce v metrech se pro údaj nad mořem přičte `waterLevel`. Záporná hodnota v síti označuje vodu.
+- `dalka` má 161 × 161 nadmořských výšek v celých metrech včetně překryvu se středem.
+  Rozteč je 64 m. Vnější okraj leží 5 120 m od středu na každou stranu.
+  Je to zjednodušený reliéf z Mapzenu pro dokreslení obzoru. Kolize využívají výhradně podrobnou síť.
 - `buildings`, `roads`, `areas` a `lanovky` používají body `p`. Polygony neopakují první bod.
   `id` je číslo cesty OSM. Po oříznutí může jedna cesta tvořit víc úseků.
   U budov `h > 0` znamená výšku z OSM v metrech. Při `h = 0` pomůže volitelný počet pater `levels`.

@@ -1,5 +1,6 @@
+import { objev } from './objevy.js?v=e41ce850';
 // Půdorysy obou úseků jsou z OSM. Výšku lana, průvěs, vzhled i jízdní řád odhadujeme.
-import { indexBudov, povrch } from './prostor.js?v=86617177';
+import { indexBudov, povrch } from './prostor.js?v=e41ce850';
 
 // Sloučí barevné části do jedné sítě. Všechny čtyři kabiny sdílejí geometrii.
 function model(T, sestav) {
@@ -74,6 +75,7 @@ export function lanovka(T, scena, data) {
       for (const s of [-1, 1]) {
         const a = x + s * bokX, b = z + s * bokZ;
         const vuz = new T.Mesh(sit, material);
+        vuz.userData.objev = objev.lanovka;
         vuz.rotation.y = smer;
         scena.add(vuz);
         for (let i = 0; i < 48; i++) for (const t of [i / 48, (i + 1) / 48]) {

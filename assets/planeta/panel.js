@@ -1,6 +1,8 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
+  den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
+  poznej: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6M7 10h6m-3-3v6',
   misto: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   sipka: 'm6 9 6 6 6-6',
   oci: 'M2 12Q12-4 22 12 12 28 2 12ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
@@ -24,6 +26,7 @@ export function panel(d, akce, misto, hrat, signal) {
       <button type="button" data-zp="mista" class="zp-misto" title="Vybrat místo">
         ${ikona('misto')}<span><small>Živá planeta</small><strong></strong></span>${ikona('sipka')}
       </button>
+      ${tl('den', 'Čas, počasí a zvuk (T)', '14:30')}
       <div class="zp-mereni"><div>${ikona('vyska')}<b>0 m</b></div><small>nad povrchem</small></div>
       ${tl('pomoc', 'Jak se hraje?')}
     </div>
@@ -34,6 +37,7 @@ export function panel(d, akce, misto, hrat, signal) {
         ${tl('oci', 'Změnit pohled (V)', 'Pohled')}
         ${tl('dalekohled', 'Dalekohled (B)', 'Přiblížit')}
         ${tl('fotka', 'Vyfotit do deníku (F)', 'Vyfotit')}
+        ${tl('poznej', 'Prozkoumat krajinu (P)', 'Poznat')}
         ${tl('info', 'Co víme z mapy?', 'Data')}
       </div>
       <div class="zp-let">
@@ -43,6 +47,9 @@ export function panel(d, akce, misto, hrat, signal) {
       </div>
     </div>
     <button class="zp-zdroje" data-zp="info" type="button"></button>
+    <button class="zp-legenda" data-zp="puvod" type="button" aria-label="Vypnout zvýraznění původu dat" hidden>
+      <span>Mapa</span><span>Odhad výšky</span>${ikona('konec')}
+    </button>
     <output class="zp-zprava" aria-live="polite" hidden></output>
     <aside class="zp-okno" hidden><section><header><h2></h2>${tl('konec', 'Zavřít')}</header><div class="zp-obsah"></div></section></aside>
     <div class="zp-start"><i>${ikona('raketa')}</i><small>Živá planeta</small><strong></strong><p role="status">Připravujeme krajinu…</p>
@@ -65,13 +72,18 @@ export function panel(d, akce, misto, hrat, signal) {
   }
   function zavri() {
     okno.hidden = true;
+    for (const el of d.children) if (el !== okno) el.inert = false;
+    $('obsah').replaceChildren();
     platno.focus({ preventScroll: true });
   }
   function otevri(nadpis, obsah) {
     uvolni();
     okno.hidden = false;
+    for (const el of d.children) if (el !== okno) el.inert = true;
     $('okno h2').textContent = nadpis;
+    okno.setAttribute('aria-label', nadpis);
     $('obsah').replaceChildren(obsah);
+    $('okno section').scrollTop = 0;
     $('konec').focus({ preventScroll: true });
   }
   function zacni(m) {
@@ -91,7 +103,7 @@ export function panel(d, akce, misto, hrat, signal) {
     if (j) akce(j);
   });
   d.addEventListener('cancel', (e) => { if (!okno.hidden) { e.preventDefault(); zavri(); } });
-  const zkratky = { KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
+  const zkratky = { KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
   const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
   d.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || !okno.hidden || !hrat()) return;
@@ -111,15 +123,21 @@ export function panel(d, akce, misto, hrat, signal) {
     b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); klavesy.add(kl); };
     b.onlostpointercapture = () => klavesy.delete(kl);
   }
+  let dotyk;
   platno.onpointerdown = (e) => {
     if (tazeni != null) return;
     platno.setPointerCapture(e.pointerId);
-    tazeni = e.pointerId; mys = e;
+    tazeni = e.pointerId; dotyk = mys = e;
   };
   platno.onpointermove = (e) => {
     if (tazeni !== e.pointerId) return;
+    if (dotyk && Math.hypot(e.clientX - dotyk.clientX, e.clientY - dotyk.clientY) <= 5) return;
+    dotyk = null;
     akce('rozhled', e.clientX - mys.clientX, e.clientY - mys.clientY);
     mys = e;
+  };
+  platno.onpointerup = (e) => {
+    if (e.pointerId === tazeni && dotyk && e.button === 0 && hrat()) akce('poznej', e.clientX, e.clientY);
   };
   platno.onlostpointercapture = () => { tazeni = null; };
   platno.oncontextmenu = (e) => e.preventDefault();
@@ -147,13 +165,30 @@ export function panel(d, akce, misto, hrat, signal) {
   let podklad;
   return {
     platno, rekni, otevri, zavri, zacni, uvolni,
+    legenda(zapnout) {
+      $('legenda').hidden = !zapnout;
+      $('info').setAttribute('aria-pressed', zapnout);
+      zprava.hidden = true;
+    },
     pauza: () => !okno.hidden || document.hidden || (document.activeElement?.closest('dialog') && !d.contains(document.activeElement)),
-    chyba(text) {
+    chyba(text, dalsi = false) {
       $('start').hidden = false;
       $('start p').textContent = text;
-      $('start [data-zp=mista]').hidden = false;
+      $('start [data-zp=mista]').hidden = !dalsi;
     },
-    hotovo(zaklad) {
+    prolinani() {
+      const vrstva = document.createElement('canvas');
+      vrstva.className = 'zp-prolnout';
+      vrstva.width = platno.width;
+      vrstva.height = platno.height;
+      vrstva.getContext('2d').drawImage(platno, 0, 0);
+      platno.after(vrstva);
+      vrstva.addEventListener('animationend', () => vrstva.remove(), { once: true });
+    },
+    hotovo(zaklad, m) {
+      $('misto strong').textContent = m.nazev;
+      $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
+        (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
       $('start').hidden = true;
       platno.focus({ preventScroll: true });
       const { size, domy } = zaklad.data;
@@ -169,7 +204,8 @@ export function panel(d, akce, misto, hrat, signal) {
         smer.z + drzi('KeyW', 'ArrowUp') - drzi('KeyS', 'ArrowDown'),
         drzi('Space', 'KeyE') - drzi('KeyQ'), drzi('ShiftLeft', 'ShiftRight') || Math.hypot(smer.x, smer.z) > .93];
     },
-    ukaz(p, prvni, dalekohled) {
+    ukaz(p, prvni, dalekohled, cas) {
+      if ($('den span').textContent !== cas) $('den span').textContent = cas;
       const stav = [p.leti, p.pristava, prvni, dalekohled].join();
       if (rezim !== stav) {
         rezim = stav;

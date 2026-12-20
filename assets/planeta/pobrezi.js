@@ -1,6 +1,7 @@
+import { objev } from './objevy.js?v=e41ce850';
 // Místní motivy rozmístěné podle břehu. Pozice lodí, sítí, ptáků a travin jsou odhady hry.
 // Vzor vahadla a kamenných závaží: https://www.keralatourism.org/kochi/chinese-fishing-nets-kochi
-import { generator, povrch } from './prostor.js?v=86617177';
+import { generator, povrch } from './prostor.js?v=e41ce850';
 
 // Sdružená geometrie s barvami vrcholů. Každá loď se hýbe jako celek.
 function model(T, scena) {
@@ -67,6 +68,7 @@ function lod(T, scena, x, u, smer, lak, striska, velikost = 1) {
   tyc(drevo, [2.28, .5, 0], [2.28, 2.74, 0], .052);
   stena(koral, [2.28, 2.74, 0], [3.19, 2.51, .12], [2.28, 2.28, 0]);
   const sit = pridej();
+  sit.userData.objev = objev.lod;
   sit.scale.setScalar(velikost);
   sit.position.set(x, 0, -u);
   return (cas) => {
@@ -128,8 +130,8 @@ function site(T, scena, breh) {
       }
     }
   }
-  pridej();
-  sit.pridej({ transparent: true, opacity: .46, depthWrite: false });
+  pridej().userData.objev = objev.site;
+  sit.pridej({ transparent: true, opacity: .46, depthWrite: false }).userData.objev = objev.site;
 }
 
 function travy(T, scena, teren) {
@@ -197,6 +199,7 @@ function hejno(T, scena) {
   const ptaci = new T.InstancedMesh(ptak.geometry, ptak.material, 12);
   ptaci.geometry.addEventListener('dispose', () => ptaci.dispose());
   scena.add(ptaci);
+  ptaci.userData.objev = objev.ptaci;
   ptaci.frustumCulled = false;
   const p = new T.Object3D();
   return (t) => {
@@ -212,6 +215,7 @@ function hejno(T, scena) {
       ptaci.setMatrixAt(i, p.matrix);
     }
     ptaci.instanceMatrix.needsUpdate = true;
+    ptaci.computeBoundingSphere();
   };
 }
 
@@ -267,7 +271,7 @@ function plaz(T, scena, data) {
       stena(i === 1 || i === 7 ? platno : lak, r(a, .38), r(a, 1.17), r(a + .2, 1.17), r(a + .2, .38));
     }
   }
-  pridej();
+  pridej().userData.objev = objev.plaz;
   const plachetnice = model(T, scena);
   plachetnice.tyc(tmava, [0, 0, 0], [0, 11, 0], .065);
   plachetnice.stena(platno, [0, 10.8, 0], [0, 1.8, 0], [-5, 2, .3]);
@@ -280,6 +284,7 @@ function plaz(T, scena, data) {
   plachetnice.stena(koral, [-5, 1.08, -1.15], [-5, 1.08, 1.15], [-4, -.3, .78], [-4, -.3, -.78]);
   plachetnice.stena(platno, [-5, 1.3, -1.15], [-5, 1.3, 1.15], [5, 1.3, 0]);
   const lodka = plachetnice.pridej();
+  lodka.userData.objev = objev.lod;
   lodka.position.set(62, 0, 69);
   lodka.rotation.y = 1.17;
   return (t) => {

@@ -34,6 +34,14 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
   [Podmínky](https://openfreemap.org/tos/) zakazují automatizovaný sběr dat mimo povolená stažení pro použití offline.
   Na jedno takové stažení připadá nejvýše 3 000 dlaždic, 50 MB a na webu čtyři souběžné požadavky s hlavičkou `Referer`.
 
+## Zdroje pro další výpravy
+
+- [Online podklady, ETOPO a oblast bez podrobné mapy](planeta-online.md)
+- [Biomy, pravidla jízdy, místní architektura a poloha Everestu](planeta-oblasti.md)
+- [Pohyb a výskyt zvířat](planeta-zivot.md)
+- [Rozměry Eiffelovy věže a pyramid v Gíze](planeta-pamatky.md)
+- [Egyptské ministerstvo cestovního ruchu a památek o oáze Síwa](https://egymonuments.gov.eg/news/siwa-oasis-is-one-of-the-most-beautiful-oases-in-egypt)
+
 ## Další prověřené zdroje
 
 Tabulka uvádí možnosti rozšíření. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
@@ -41,7 +49,7 @@ Tabulka uvádí možnosti rozšíření. Ověření přístupu k souborům nebo 
 | Zdroj a licence | Ověření dostupnosti a rozsah | Vhodné použití a omezení |
 | --- | --- | --- |
 | [GEDTM30 v1.2](https://portal.opentopography.org/datasetMetadata?otCollectionID=OT.082025.4326.1), Ho a Hengl, CC BY 4.0 | Z původního 30m GeoTIFFu odkazovaného v [Zenodu](https://doi.org/10.5281/zenodo.18887460) se podařilo načíst okolí všech tří míst. Soubory uložené přímo na Zenodu mají 240 m. Rozsah OpenTopography je zhruba 62° j. š. až 84° s. š. | Autoři doporučují jen testování. U Naivashy jsme v surovém rastru načetli 1 874,5 až 1 925,9, přestože metadata uvádějí násobek 0,1. Před nasazením vyjasnit měřítko a výškový systém EGM2008. |
-| [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), [CC0](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3Aetopo_2022) | Ověřena hlavička dlaždice S30W045 pro Rio. Celá Země včetně dna oceánů a pólů, 15 úhlových vteřin (asi 460 m na rovníku). | Vzdálené hory a mořské dno. Pro přistání na úzké pláži příliš hrubé. |
+| [NOAA ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model), [CC0](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3Aetopo_2022) | Pro místní zálohu používáme globální rastr 60″ převzorkovaný po 6′. U jemnější řady ověřena hlavička dlaždice S30W045 pro Rio. Celá Země včetně dna oceánů a pólů, 15 úhlových vteřin (asi 460 m na rovníku). | Vzdálené hory a mořské dno. Pro přistání na úzké pláži příliš hrubé. |
 | [Overture Maps](https://docs.overturemaps.org/getting-data/), [licence témat](https://docs.overturemaps.org/attribution/) | Na S3 ověřeny oba adresáře vydání 2026-12-16.0. Globální [Buildings](https://docs.overturemaps.org/guides/buildings/) i [Transportation](https://docs.overturemaps.org/guides/transportation/) jsou pod ODbL, uvést i příslušné zdrojové sady. | GeoParquet umožňuje prostorový výběr. Řada prvků pochází z OSM, při slučování hrozí duplicity. Automaticky rozpoznaná střecha může být posunutá vůči základům. |
 | [Google Open Buildings 2.5D Temporal v1](https://sites.research.google/gr/open-buildings/temporal/), volba CC BY 4.0 nebo ODbL 1.0 | Ověřen veřejný seznam GeoTIFFů v Cloud Storage. Roční rastry 2016–2023 zahrnují Brazílii, Indii i Keňu. | Výška nad terénem do 100 m je odhad. Efektivní rozlišení je asi 4 m. Publikovaná chyba výšek vychází z jiných regionů. |
 | [GHSL GHS-POP R2023A](https://data.jrc.ec.europa.eu/dataset/2ff68a52-5b5b-4a22-8f40-c41da8332cfe), [CC BY 4.0 pro rok 2020](https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2020_GLOBE_R2023A_54009_100/copyright.txt) | Ověřen adresář JRC pro 100m síť v Mollweidově zobrazení. Celosvětové odhady po pěti letech v období 1975–2030. | Počet obyvatel v buňce je vodítko pro obydlenost. Skutečný počet kolemjdoucích během dne neznáme. |

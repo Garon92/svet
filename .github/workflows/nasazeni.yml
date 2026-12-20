@@ -97,7 +97,7 @@ jobs:
       - name: Živá planeta – data, pohyb a kolize
         run: |
           python3 tools/test_planeta_data.py
-          node tools/test_planeta.mjs
+          node --test tools/test_planeta*.mjs
 
       # Emoji z Unicode 15+ starší iPady (iPadOS 15) neukážou – jen starší podobná (A075).
       - name: Emoji i pro starší iPady

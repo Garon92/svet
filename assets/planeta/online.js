@@ -1,5 +1,6 @@
-// Jediný výřez na přání hráče. Běží v modulu workeru, podrobnosti v docs/planeta-online.md.
+// Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
+import { doplnRelief, doplnVodu } from './relief.js?v=e41ce850';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -9,16 +10,44 @@ const silnice = { motorway: 12, trunk: 10, primary: 9, secondary: 8, tertiary: 7
 const pokryv = { wood: 10, grass: 30, farmland: 40, rock: 60, sand: 60, ice: 70, wetland: 90 };
 const zastavba = new Set(['residential', 'commercial', 'industrial', 'retail', 'school', 'university', 'hospital', 'garages']);
 
-// Do limitu počítáme rozbalené bajty, včetně odpovědí bez Content-Length.
+// Sousedy připravují různé workery. PNG a verzované PBF do společné
+// mezipaměti ukládá sw.js (limit 500 dlaždic), tady doplníme jen jeden
+// krátkodobý index aktuálního vydání. Nezapisujeme druhou kopii dlaždic.
+const CACHE = 'globus-dlazdice';
+function adresaDlazdic(raw) {
+  const url = JSON.parse(new TextDecoder().decode(raw)).tiles[0];
+  if (!url.startsWith(PLANET + '/') || !url.endsWith('/{z}/{x}/{y}.pbf')) throw new Error('Neznámý zdroj mapy.');
+  return url;
+}
+
+async function ulozene(url) {
+  try {
+    const r = await caches.match(url, { cacheName: CACHE });
+    if (r?.ok && (url !== PLANET || Number(r.headers.get('x-platnost')) > Date.now())) return r;
+  } catch { /* Bez úložiště stačí prohlížeč a síť. */ }
+}
+
+// Service worker ukládá odpovědi HTTP 200 ještě před jejich dekódováním.
+// Při chybě formátu zahodíme jen dotčenou dlaždici, bez opakovací smyčky.
+async function zahod(url) {
+  try { await (await caches.open(CACHE)).delete(url); }
+  catch { /* Nedostupná mezipaměť neblokuje přistání. */ }
+}
+
+// Do limitu počítáme i rozbalené bajty z mezipaměti a odpovědi bez Content-Length.
 function prenos(limit, ms) {
   const kontrola = new AbortController();
   const cas = setTimeout(() => kontrola.abort(), ms);
-  let bajty = 0;
+  let bajty = 0, zasahy = 0;
   return {
     get bajty() { return bajty; },
+    get zasahy() { return zasahy; },
     konec() { clearTimeout(cas); kontrola.abort(); },
     async nacti(url, max) {
-      const r = await fetch(url, { signal: kontrola.signal, credentials: 'omit', redirect: 'error' });
+      const mistni = await ulozene(url);
+      if (mistni) zasahy++;
+      const r = mistni || await fetch(url, { signal: kontrola.signal, credentials: 'omit', redirect: 'error',
+        cache: url !== PLANET && globalThis.navigator?.serviceWorker?.controller ? 'reload' : 'default' });
       if (!r.ok || !r.body) throw new Error('Dlaždice není dostupná.');
       const ctecka = r.body.getReader(), casti = [];
       let n = 0;
@@ -37,6 +66,17 @@ function prenos(limit, ms) {
       const buf = new Uint8Array(n);
       let i = 0;
       for (const cast of casti) { buf.set(cast, i); i += cast.length; }
+      if (url === PLANET && !mistni) {
+        const pravidla = r.headers.get('cache-control') || '';
+        const vteriny = Math.min(900, Number(pravidla.match(/max-age=(\d+)/i)?.[1] || 0));
+        if (vteriny && !/no-store|no-cache/i.test(pravidla)) {
+          adresaDlazdic(buf); // Neplatný index neukládat ani pro další výřez.
+          try {
+            const c = await caches.open(CACHE);
+            await c.put(url, new Response(buf, { headers: { 'x-platnost': Date.now() + vteriny * 1000 } }));
+          } catch { /* Nedostatek místa neblokuje přistání. */ }
+        }
+      }
       return buf;
     },
   };
@@ -62,30 +102,46 @@ function mrizka([lon, lat], teren) {
   return { zoom, tiles, X, Y, Z, cx, delka };
 }
 
-async function vysky(m, sit) {
+async function vysky(data, m, sit) {
   const sloupec = Math.floor(m.X(-R) - .5 / 256), radek = Math.floor(m.Y(-R) - .5 / 256);
   const g = new OffscreenCanvas(512, 512).getContext('2d', { willReadFrequently: true });
   await Promise.all(m.tiles.map(async ({ i, j, x }) => {
-    const png = await sit.nacti(`${TEREN}/${m.zoom}/${x}/${j}.png`, 300000);
-    const obraz = await createImageBitmap(new Blob([png], { type: 'image/png' }), { colorSpaceConversion: 'none' });
+    const url = `${TEREN}/${m.zoom}/${x}/${j}.png`;
+    const png = await sit.nacti(url, 300000);
+    let obraz;
     try {
+      obraz = await createImageBitmap(new Blob([png], { type: 'image/png' }), { colorSpaceConversion: 'none' });
       if (obraz.width !== 256 || obraz.height !== 256) throw new Error('Rozměr výškové dlaždice nesouhlasí.');
       g.drawImage(obraz, (i - sloupec) * 256, (j - radek) * 256);
-    } finally { obraz.close(); }
+    } catch (e) {
+      await zahod(url);
+      throw e;
+    } finally { obraz?.close(); }
   }));
   const d = g.getImageData(0, 0, 512, 512).data;
-  const h = (k) => d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768;
-  const pole = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) {
-    const z = (m.Y(j * STEP - R) - radek) * 256 - .5;
-    const b = Math.floor(z), v = z - b;
-    for (let i = 0; i < N; i++) {
-      const x = (m.X(i * STEP - R) - sloupec) * 256 - .5;
-      const a = Math.floor(x), u = x - a, k = (a + b * 512) * 4;
-      pole[j * N + i] = (1 - v) * ((1 - u) * h(k) + u * h(k + 4)) + v * ((1 - u) * h(k + 2048) + u * h(k + 2052));
+  // Kreslíme povrch, nepotřebujeme hluboké dno. Ještě před interpolací
+  // omezíme i vadné vzorky u pobřeží. Zachováme souš pod úrovní moře.
+  const h = (k) => Math.max(-500, d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768);
+  const maxX = (Math.max(...m.tiles.map(t => t.i)) - sloupec + 1) * 256 - 1;
+  const maxZ = (Math.max(...m.tiles.map(t => t.j)) - radek + 1) * 256 - 1;
+  function vzorky(n, krok) {
+    const pole = new Float32Array(n * n).fill(NaN), stred = (n - 1) / 2;
+    for (let j = 0; j < n; j++) {
+      const z = (m.Y((j - stred) * krok) - radek) * 256 - .5;
+      if (z < 0 || z > maxZ) continue;
+      const b = Math.min(maxZ - 1, Math.floor(z)), v = z - b;
+      for (let i = 0; i < n; i++) {
+        const x = (m.X((i - stred) * krok) - sloupec) * 256 - .5;
+        if (x < 0 || x > maxX) continue;
+        const a = Math.min(maxX - 1, Math.floor(x)), u = x - a, k = (a + b * 512) * 4;
+        pole[j * n + i] = (1 - v) * ((1 - u) * h(k) + u * h(k + 4)) + v * ((1 - u) * h(k + 2048) + u * h(k + 2052));
+      }
     }
+    return pole;
   }
-  return pole;
+  data.heights = vzorky(N, STEP);
+  // Pro horizont stačí znovu využít stejné PNG. Mimo ně zůstává NaN.
+  data.dalka = vzorky(161, 64);
 }
 
 // Sudý–lichý průchod všemi prstenci zachová i ostrůvky v jezerech.
@@ -129,7 +185,8 @@ function preved(data, m, { i, j, x }, buf) {
       if (f.type !== 3) continue;
       let kod = 0;
       if (typ === 'landuse' && zastavba.has(trida)) kod = 50;
-      if (typ === 'landcover') kod = t.subclass === 'mangrove' ? 95 : t.subclass === 'scrub' ? 20 : pokryv[trida];
+      if (typ === 'landcover') kod = t.subclass === 'mangrove' ? 95 : t.subclass === 'scrub' ? 20 :
+        t.subclass === 'orchard' ? 41 : pokryv[trida];
       if (typ === 'water' && !t.intermittent && trida !== 'swimming_pool') kod = trida === 'ocean' ? 81 : 80;
       if (typ !== 'building' && !kod) continue;
       for (const [cast, poly] of classifyRings(f.loadGeometry()).entries()) {
@@ -161,24 +218,34 @@ function preved(data, m, { i, j, x }, buf) {
 
 async function vektory(data, m, sit) {
   const raw = await sit.nacti(PLANET, 96000);
-  const url = JSON.parse(new TextDecoder().decode(raw)).tiles[0];
-  if (!url.startsWith(PLANET + '/') || !url.endsWith('/{z}/{x}/{y}.pbf')) throw new Error('Neznámý zdroj mapy.');
+  const url = adresaDlazdic(raw);
+  const adresa = ({ x, j }) => url.replace('{z}', m.zoom).replace('{x}', x).replace('{y}', j);
   data.meta.version = url.slice(PLANET.length + 1).split('/')[0];
   // Fronta začíná dlaždicí uprostřed, skládání je nezávislé na pořadí stažení.
   const odpovedi = [];
   let dalsi = 0;
   async function nacti() {
     while (dalsi < m.tiles.length) {
-      const k = dalsi++, { x, j } = m.tiles[k];
-      const adresa = url.replace('{z}', m.zoom).replace('{x}', x).replace('{y}', j);
-      odpovedi[k] = await sit.nacti(adresa, 2300000).catch(() => null);
+      const k = dalsi++;
+      odpovedi[k] = await sit.nacti(adresa(m.tiles[k]), 2300000).catch(() => null);
     }
   }
   await Promise.all(Array.from({ length: 4 }, nacti));
   for (let i = 0; i < odpovedi.length; i++) {
     if (!odpovedi[i]) continue;
-    preved(data, m, m.tiles[i], odpovedi[i]);
-    data.meta.vectorLoaded++;
+    // Chybná dlaždice nesmí nechat napůl vykreslené objekty ani zničit platné sousedy.
+    const { buildings, roads, areas } = data;
+    const delky = [buildings.length, roads.length, areas.length];
+    const kod = data.cover.slice();
+    try {
+      preved(data, m, m.tiles[i], odpovedi[i]);
+      m.tiles[i].hotovo = true;
+      data.meta.vectorLoaded++;
+    } catch {
+      [buildings.length, roads.length, areas.length] = delky;
+      data.cover = kod;
+      await zahod(adresa(m.tiles[i]));
+    }
   }
 }
 
@@ -208,7 +275,11 @@ function omez(data, seznam, pocet, vrcholy) {
 
 function voda(data) {
   const { heights, cover, meta } = data;
-  if (!meta.vectorLoaded) { delete data.cover; return; }
+  const mezery = meta.vectorLoaded < meta.vectorTiles && !meta.maska;
+  if (!meta.vectorLoaded && mezery) {
+    for (let i = 0; i < heights.length; i++) if (heights[i] <= 0) cover[i] = 80;
+    return;
+  }
   const hladiny = [];
   let more = false, minimum = Infinity;
   for (let i = 0; i < cover.length; i++) {
@@ -225,37 +296,48 @@ function voda(data) {
       data.waterLevel = Math.min(0, Math.floor(minimum) - 2);
       for (let i = 0; i < cover.length; i++) if (cover[i] === 80) cover[i] = 0;
     }
-  } else if (!more && minimum <= 0 && meta.vectorLoaded === meta.vectorTiles) {
+  } else if (!more && minimum <= 0 && !mezery) {
     data.waterLevel = Math.floor(minimum) - 2;
   }
   for (let i = 0; i < heights.length; i++) {
     const h = heights[i] - data.waterLevel;
     if (cover[i] === 80) heights[i] = Math.min(-.6, h);
-    else heights[i] = meta.vectorLoaded < meta.vectorTiles && !cover[i] ? h : Math.max(.32, h);
+    else heights[i] = mezery && !cover[i] ? h : Math.max(.32, h);
   }
 }
 
-export async function online(origin) {
+export async function online(origin, internet = true) {
   const [lon, lat] = origin;
-  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 85) {
-    throw new Error('U pólů zatím nemáme podrobnou mapu. Zkus jiné místo.');
-  }
-  if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') {
-    throw new Error('Tento prohlížeč neumí přečíst výškovou mapu. Zkus připravenou výpravu.');
+  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90) {
+    throw new Error('Neplatné souřadnice přistání.');
   }
   if (Math.abs(lon) > 180) origin = [((lon % 360 + 540) % 360) - 180, lat];
-  const dem = mrizka(origin, true), mapa = mrizka(origin, false);
-  const meta = { terrainZoom: dem.zoom, vectorZoom: mapa.zoom, vectorTiles: mapa.tiles.length,
-    vectorLoaded: 0, version: null, bytes: 0, limited: false };
+  const meta = { terrainZoom: null, vectorZoom: null, vectorTiles: 0,
+    vectorLoaded: 0, version: null, bytes: 0, cacheHits: 0, limited: false, zaloha: false };
   const data = { origin, step: STEP, size: N, buildings: [], roads: [], areas: [],
     cover: new Uint8Array(N * N), spawn: [0, 0], waterLevel: 0, meta };
-  const png = prenos(1200000, 6000);
+  const zaloha = async () => {
+    await doplnRelief(data);
+    voda(data);
+    return data;
+  };
+  // Přihlédnout k rodičovskému nastavení ještě před prvním požadavkem na cizí server.
+  if (!internet || globalThis.navigator?.onLine === false || Math.abs(lat) > 85 ||
+      typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') return zaloha();
+  const dem = mrizka(origin, true);
+  const png = prenos(1200000, 4000);
   try {
-    data.heights = await vysky(dem, png);
+    await vysky(data, dem, png);
   } catch {
-    throw new Error('Výšková mapa se nenačetla. Zkus to znovu nebo vyber připravenou výpravu.');
+    meta.bytes = png.bajty;
+    meta.cacheHits = png.zasahy;
+    return zaloha();
   } finally { png.konec(); }
-  const pbf = prenos(8000000, 3600);
+  const mapa = mrizka(origin, false);
+  meta.terrainZoom = dem.zoom;
+  meta.vectorZoom = mapa.zoom;
+  meta.vectorTiles = mapa.tiles.length;
+  const pbf = prenos(8000000, 2800);
   try {
     await vektory(data, mapa, pbf);
   } catch {
@@ -264,7 +346,15 @@ export async function online(origin) {
     data.buildings = []; data.roads = []; data.areas = [];
   } finally { pbf.konec(); }
   meta.bytes = png.bajty + pbf.bajty;
+  meta.cacheHits = png.zasahy + pbf.zasahy;
   meta.limited = meta.vectorLoaded < meta.vectorTiles;
+  if (meta.limited && data.heights.some(h => h <= 0)) {
+    const mezery = mapa.tiles.filter(t => !t.hotovo).map(({ i, j }) => [
+      (i - mapa.cx) * mapa.delka, mapa.Z(j), (i + 1 - mapa.cx) * mapa.delka, mapa.Z(j + 1),
+    ]);
+    try { await doplnVodu(data, mezery); }
+    catch { /* Bez přehledu lze dál použít alespoň výšku vůči hladině moře. */ }
+  }
   omez(data, data.buildings, 4800, 44000);
   omez(data, data.roads, 3200, 23000);
   voda(data);

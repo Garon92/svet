@@ -1,0 +1,303 @@
+// Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
+// Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
+// kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
+const tmava = 0x182333, bila = 0xfff9e3, kov = 0x92acbc, sklo = 0x23556e;
+const zlata = 0xffb71e, cervena = 0xe94e32, vlasy = 0x432627;
+const plet = -1, lak = -2, pruhy = -3, svetlo = -4;
+
+function stavebnice(T) {
+  const pozice = [], barvy = [], klouby = [], povrchy = [], index = [];
+  const c = new T.Color(), bod = new T.Vector3(), q = new T.Quaternion(), osa = new T.Vector3(0, 1, 0);
+  const koule = new T.SphereGeometry(1, 8, 5), bedna = new T.BoxGeometry(2, 2, 2);
+  const kabina = bedna.clone();
+  const roh = kabina.attributes.position;
+  for (let i = 0; i < roh.count; i++) {
+    if (roh.getY(i) > 0) roh.setZ(i, roh.getZ(i) < 0 ? -.67 : .87);
+  }
+  const valec = new T.CylinderGeometry(1, 1, 1, 10), kuzel = new T.CylinderGeometry(.13, 1, 1, 6);
+  let kost = [0, 0, 0, 0];
+  function kloub(id = 0, x = 0, y = 0, z = 0) { kost = [x, y, z, id]; }
+  function dil(geo, rgb, x, y, z, w, h, d) {
+    c.setHex(rgb < 0 ? 0xffffff : rgb);
+    const p = geo.attributes.position, k = pozice.length / 3;
+    for (let i = 0; i < p.count; i++) {
+      bod.fromBufferAttribute(p, i);
+      bod.set(bod.x * w, bod.y * h, bod.z * d).applyQuaternion(q);
+      pozice.push(x + bod.x, y + bod.y, z + bod.z);
+      c.toArray(barvy, barvy.length);
+      klouby.push(...kost);
+      povrchy.push(Math.max(0, -rgb));
+    }
+    for (const i of geo.index.array) index.push(k + i);
+  }
+  function prvek(geo) {
+    return (rgb, x, y, z, w, h, d, sklon = 0, otoceni = 0) => {
+      q.setFromEuler(new T.Euler(sklon, 0, otoceni));
+      dil(geo, rgb, x, y, z, w, h, d);
+    };
+  }
+  function tyc(rgb, a, b, r, spicka = false) {
+    bod.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const delka = bod.length();
+    q.setFromUnitVectors(osa, bod.normalize());
+    dil(spicka ? kuzel : valec, rgb, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, r, delka, r);
+  }
+  function spoj() {
+    const g = new T.BufferGeometry();
+    g.setIndex(index);
+    for (const [jmeno, data, n] of [['position', pozice, 3], ['color', barvy, 3], ['kloub', klouby, 4], ['povrchZ', povrchy, 1]]) {
+      g.setAttribute(jmeno, new T.Float32BufferAttribute(data, n));
+    }
+    g.computeVertexNormals();
+    for (const geo of [koule, bedna, kabina, valec, kuzel]) geo.dispose();
+    return g;
+  }
+  return { oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, spoj };
+}
+
+function clovek({ oval, box, tyc, kloub }, typ) {
+  const foto = typ === 'foto', beh = typ === 'beh', taska = typ === 'nakup';
+  oval(tmava, 0, .84, 0, .195, .135, .125);
+  oval(lak, 0, 1.095, 0, .21, .316, .144);
+  tyc(plet, [0, 1.31, 0], [0, 1.45, 0], .079);
+  if (!beh && !taska) {
+    box(0x23516a, 0, 1.12, .17, .157, .206, .084);
+    box(0xdf833e, 0, 1.09, .25, .138, .081, .027);
+    for (const s of [-1, 1]) tyc(0x23516a, [.125 * s, 1.05, -.13], [s * .139, 1.38, -.068], .023);
+  }
+  kloub(3, 0, 1.395, 0);
+  oval(plet, 0, 1.542, -.019, .145, .177, .147);
+  oval(vlasy, 0, 1.64, .018, .157, .123, .156);
+  oval(vlasy, 0, 1.551, .086, .147, .115, .085);
+  if (foto || beh) {
+    oval(foto ? 0xd59849 : bila, 0, 1.68, -.018, .18, .119, .173);
+    oval(foto ? 0xf6c574 : lak, 0, 1.637, foto ? -.01 : -.124, foto ? .25 : .16, .022, foto ? .245 : .14);
+  }
+  if (taska) oval(vlasy, 0, 1.74, .087, .09, .091, .102);
+  for (const s of [-1, 1]) {
+    oval(plet, .141 * s, 1.534, .004, .031, .05, .031);
+    oval(tmava, .056 * s, 1.552, -.155, .012, .018, .009);
+    tyc(vlasy, [0, 1.481, -.156], [.034 * s, 1.491, -.15], .005);
+  }
+  for (const s of [-1, 1]) {
+    const x = .104 * s;
+    kloub(s, x, .84, 0);
+    tyc(tmava, [x, .85, 0], [x, .5, -.029], .088);
+    tyc(beh ? plet : 0x2c4760, [x, .525, -.028], [x, .12, 0], .068);
+    oval(bila, x, .089, -.046, .078, .079, .148);
+    box(tmava, x, .03, -.047, .073, .021, .126);
+    kloub(foto ? 5 : 2 * s, s * .207, 1.286, 0);
+    const rameno = [.202 * s, 1.294, 0], loket = [.276 * s, 1.015, foto ? -.09 : .019];
+    const ruka = foto ? [.104 * s, 1.23, -.352] : [.28 * s, beh ? 1.015 : .774, beh ? -.257 : -.072];
+    oval(lak, ...rameno, .08, .088, .086);
+    tyc(lak, rameno, loket, .072);
+    tyc(plet, loket, ruka, .053);
+    oval(plet, ...ruka, .061, .07, .06);
+    if (taska && s > 0) {
+      for (const z of [-.17, .17]) tyc(0x834f35, ruka, [.322, .62, -.072 + z], .016);
+      box(0xf8c065, .32, .468, -.072, .084, .16, .192);
+      box(0xe55933, .32, .443, -.072, .086, .027, .194);
+      oval(0x449953, .3, .686, -.02, .057, .141, .07, .45);
+    }
+  }
+  if (foto) {
+    box(tmava, 0, 1.24, -.35, .117, .067, .055);
+    tyc(kov, [0, 1.24, -.398], [0, 1.24, -.459], .05);
+    tyc(sklo, [0, 1.24, -.45], [0, 1.24, -.469], .039);
+  }
+}
+
+function vozidlo({ box, okna, oval, tyc, kloub }, typ) {
+  const riksa = typ === 'riksa', jeep = typ === 'terenni';
+  const w = riksa ? .665 : jeep ? .944 : .851, d = riksa ? 1.33 : 1.945;
+  const r = riksa ? .255 : jeep ? .399 : .319;
+  const karoserie = riksa ? 0x0d6254 : jeep ? 0xc4995b : lak;
+  function kolo(x, z) {
+    kloub(6, x, r, z);
+    tyc(tmava, [x - .118, r, z], [x + .118, r, z], r);
+    for (const s of x === 0 ? [-1, 1] : [Math.sign(x)]) {
+      tyc(kov, [x, r, z], [x + s * .13, r, z], .64 * r);
+      for (let i = 0; i < 5; i++) {
+        const a = i * 2 * Math.PI / 5;
+        box(tmava, x + .13 * s, r + r * .41 * Math.cos(a), z + r * .41 * Math.sin(a), .008, r * .14, r * .082, a);
+      }
+      tyc(tmava, [x, r, z], [x + s * .148, r, z], .16 * r);
+    }
+    kloub();
+  }
+  box(tmava, 0, r + .02, 0, w * .91, .104, d);
+  box(karoserie, 0, r + .295, .055, w, .256, d - .075);
+  if (riksa) {
+    box(0xeca713, 0, 1.198, -.891, .615, .458, .061, .31);
+    box(sklo, 0, 1.26, -.926, .539, .299, .046, .31);
+    box(0x15382e, 0, 1.172, 1.193, w, .476, .08);
+    box(sklo, 0, 1.32, 1.279, .431, .141, .02);
+    box(zlata, 0, 1.747, .236, w + .058, .093, 1.09);
+    box(tmava, 0, 1.641, .236, w + .049, .029, 1.075);
+    box(tmava, 0, .865, .788, .595, .106, .283);
+    oval(0x97d5ea, 0, 1.028, -.274, .19, .315, .158);
+    oval(0xa56646, 0, 1.383, -.28, .137, .157, .13);
+    oval(vlasy, 0, 1.485, -.28, .144, .078, .127);
+    kolo(0, -1.032);
+  } else {
+    if (jeep) box(sklo, 0, r + .856, .15, w * .9, .349, 1.33);
+    else okna(sklo, 0, r + .856, .15, w * .9, .349, 1.33);
+    box(jeep ? 0x615342 : karoserie, 0, r + 1.249, jeep ? .15 : .28, w * .93, .069, jeep ? 1.376 : 1.062);
+    box(bila, 0, r + .29, d, .194, .065, .029);
+    if (jeep) {
+      tyc(tmava, [0, .969, d], [0, .969, d + .245], .346);
+      tyc(kov, [0, .969, d], [0, .969, d + .261], .175);
+    }
+  }
+  box(tmava, 0, r + .153, -d, w * .97, .059, .057);
+  box(tmava, 0, r + .32, .005 - d, w * .38, .088, .034);
+  for (const s of [-1, 1]) {
+    for (const z of riksa ? [-.679, .481, 1.137] : jeep ? [-1.14, -.144, 1.44] : [.19]) {
+      box(riksa ? tmava : karoserie, s * w * .903, r + (riksa ? .95 : .858), z, .036, riksa ? .45 : .387, .044);
+    }
+    if (!riksa) {
+      if (!jeep) {
+        box(lak, s * w * .903, r + .856, -.947, .033, .417, .049, .562);
+        box(lak, s * w * .903, r + .856, 1.38, .033, .368, .068, -.24);
+      } else {
+        box(tmava, s * w * .78, r + 1.369, .17, .044, .044, 1.21);
+      }
+      for (const z of [-.01, .96]) box(kov, s * w, r + .426, z, .024, .027, .113);
+    }
+    box(riksa ? zlata : tmava, s * w, r + .183, 0, .016, .029, d * .95);
+    box(svetlo, .677 * s * w, r + .373, -d + .016, .155, .083, .039);
+    box(cervena, .686 * s * w, r + .4, d, .131, .07, .053);
+    box(tmava, .99 * s * w, r + .77, riksa ? -.86 : -1.03, .112, .066, .066);
+    kolo(s * (w - .054), d * .636);
+    if (!riksa) kolo(s * (w - .054), -d * .63);
+  }
+}
+
+function savec({ oval, tyc, kloub }, hroch) {
+  const kuze = hroch ? 0x8e6e74 : pruhy, nozka = hroch ? .515 : .939;
+  oval(kuze, 0, hroch ? .91 : 1.18, .078, hroch ? .674 : .363, hroch ? .68 : .394, hroch ? 1.225 : .872);
+  for (const s of [-1, 1]) for (const p of [-1, 1]) {
+    const x = s * (hroch ? .343 : .178), z = p * (hroch ? .72 : .484) + .079;
+    kloub(s * p, x, nozka + .22, z);
+    oval(kuze, x, nozka, z, hroch ? .243 : .165, .365, hroch ? .251 : .194);
+    tyc(kuze, [x, nozka, z], [x, .104, z - .016], hroch ? .187 : .069);
+    oval(tmava, x, .087, z - .039, hroch ? .219 : .093, .089, hroch ? .213 : .118);
+  }
+  kloub(8, 0, 1.22, hroch ? 1.21 : .884);
+  tyc(tmava, [0, 1.23, hroch ? 1.23 : .889], [0, .74, hroch ? 1.41 : 1.009], .031);
+  oval(tmava, 0, .741, hroch ? 1.41 : 1.013, .059, .177, .054);
+  if (hroch) {
+    kloub(3, 0, .966, -.754);
+    oval(kuze, 0, 1.053, -1.039, .537, .522, .482);
+    oval(0xb88782, 0, .987, -1.472, .526, .302, .383);
+    oval(0x6a484b, 0, .708, -1.417, .456, .139, .329);
+    for (const s of [-1, 1]) {
+      oval(kuze, s * .314, 1.409, -1.251, .145, .145, .136);
+      oval(tmava, s * .358, 1.443, -1.354, .05, .051, .043);
+      oval(kuze, s * .411, 1.486, -.885, .085, .141, .072, -.2, -s * .51);
+      oval(0x583f4a, s * .247, 1.207, -1.632, .081, .04, .063);
+      tyc(bila, [s * .359, .681, -1.602], [s * .351, .863, -1.72], .059, true);
+    }
+  } else {
+    kloub(7, 0, 1.244, -.544);
+    oval(pruhy, 0, 1.507, -.693, .212, .578, .269, -.485);
+    oval(tmava, 0, 1.693, -.502, .082, .507, .118, -.58);
+    oval(pruhy, 0, 1.849, -1.073, .193, .19, .38, -.62);
+    oval(tmava, 0, 1.678, -1.329, .15, .137, .151);
+    for (const s of [-1, 1]) {
+      oval(pruhy, s * .104, 2.101, -.916, .058, .141, .073, .13, -s * .395);
+      oval(tmava, s * .168, 1.858, -1.109, .032, .036, .037);
+    }
+  }
+}
+
+function ptak({ oval, tyc, kloub }, volavka) {
+  const y = volavka ? .383 : .213;
+  for (const s of [-1, 1]) {
+    const x = s * .056;
+    kloub(s, x, y, 0);
+    tyc(volavka ? tmava : zlata, [x, y, 0], [x, .019, -.019], .012);
+    tyc(zlata, [x, .016, .005], [x, .016, -.087], .015);
+    kloub();
+    oval(volavka ? bila : tmava, .093 * s, y + .048, .052, .044, .079, .235, -.155);
+  }
+  oval(bila, 0, y, 0, .118, .118, .235);
+  kloub(9, 0, y, -.122);
+  const krk = volavka ? .296 : .128;
+  tyc(bila, [0, y, -.117], [0, y + krk, -.172], volavka ? .043 : .066);
+  oval(bila, 0, y + krk, -.193, .068, .075, .1);
+  tyc(volavka ? tmava : zlata, [0, y + krk, -.237], [0, y + krk - .025, volavka ? -.483 : -.384], .034, true);
+  for (const s of [-1, 1]) oval(tmava, s * .062, y + krk + .01, -.215, .013, .013, .013);
+}
+
+const animace = `
+attribute vec4 kloub;
+attribute vec3 zivot;
+attribute float povrchZ;
+uniform float zCas;
+mat3 pohybZ(){
+  float i=abs(kloub.w), s=sign(kloub.w), cas=zCas+zivot.z*20.;
+  float a=0., b=0.;
+  float krok=sin(zivot.x)*zivot.y;
+  if(i==1.) a=s*krok*.42;
+  if(i==2.) a=-s*krok*.38;
+  if(i==3.) b=.27*sin(cas*.92);
+  if(i==5.) a=.82*smoothstep(-.2,.62,sin(cas*.91));
+  if(i==6.) a=-zivot.x;
+  if(i==7.) a=-1.52*smoothstep(-.46,.75,sin(cas*.83));
+  if(i==8.) b=.78*sin(cas*3.);
+  if(i==9.) a=-1.2*pow(max(0.,sin(cas*3.)),5.);
+  float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
+}`;
+
+function uprav(shader, cas) {
+  shader.uniforms.zCas = cas;
+  shader.vertexShader = animace + '\n' + shader.vertexShader
+    .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+      objectNormal=pohybZ()*objectNormal;`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed=kloub.xyz+pohybZ()*(position-kloub.xyz);`);
+}
+
+// Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
+export function modelZivota(T, typ, pocet, cas, noc) {
+  const m = stavebnice(T);
+  if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
+  else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
+  else if (['auto', 'terenni', 'riksa'].includes(typ)) vozidlo(m, typ);
+  else clovek(m, typ);
+  const geo = m.spoj();
+  const stav = new T.InstancedBufferAttribute(new Float32Array(pocet * 3), 3).setUsage(T.DynamicDrawUsage);
+  geo.setAttribute('zivot', stav);
+  const mat = new T.MeshLambertMaterial({ vertexColors: true });
+  mat.onBeforeCompile = (shader) => {
+    uprav(shader, cas);
+    shader.uniforms.zNoc = noc;
+    shader.vertexShader = 'varying vec3 zPoloha; varying float zPovrch;\n' + shader.vertexShader
+      .replace('#include <color_vertex>', `#include <color_vertex>
+        zPoloha=position+vec3(0.,0.,.096*zivot.z);
+        zPovrch=povrchZ;
+        if(povrchZ==1.) vColor.rgb=mix(vec3(.185,.068,.035),vec3(.99,.664,.415),fract(zivot.z*11.3));
+        if(povrchZ==2.) vColor.rgb=mix(mix(vec3(.008,.44,.49),vec3(.95,.11,.024),step(.28,zivot.z)),
+             mix(vec3(.17,.18,.62),vec3(.98,.56,.035),step(.78,zivot.z)),step(.55,zivot.z));`);
+    shader.fragmentShader = 'varying vec3 zPoloha; varying float zPovrch; uniform float zNoc;\n' + shader.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if(zPovrch==3.){
+          float p=zPoloha.z*40.+5.*sin(4.5*zPoloha.y+zPoloha.z*3.+zPoloha.x);
+          if(zPoloha.y<.72) p=zPoloha.y*49.+zPoloha.z*7.;
+          if(zPoloha.y>1.41 && zPoloha.z<-.21) p=zPoloha.y*40.-zPoloha.z*14.;
+          float v=smoothstep(-.18,.18,sin(p));
+          diffuseColor.rgb=mix(vec3(.021,.016,.02),vec3(.96,.91,.814),mix(v,.54,smoothstep(.72,2.4,fwidth(p))));
+        }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if(zPovrch==4.) totalEmissiveRadiance+=vec3(1.,.86,.52)*zNoc;`);
+  };
+  const sit = new T.InstancedMesh(geo, mat, pocet);
+  sit.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking });
+  sit.customDepthMaterial.onBeforeCompile = (shader) => uprav(shader, cas);
+  sit.castShadow = true;
+  sit.count = 0;
+  sit.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  return sit;
+}

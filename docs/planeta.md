@@ -6,20 +6,29 @@
 
 Na glóbu podrž prst nebo klikni pravým tlačítkem a vyber **Přistát tady**.
 V nabídce **Objevuj → Svět a lidé → Živá planeta** se začíná na Praia Vermelha.
-Klepnutím na název místa nahoře můžeš přeletět na další pobřeží.
+Klepni na název místa nahoře a vyber si fotografickou výpravu. Ke každé splněné
+výpravě přibude fajfka. Fotku si prohlédneš v cestovatelském deníku.
 
 | Místo | Co stojí za to zkusit |
 | --- | --- |
-| Praia Vermelha, Brazílie | Vzlétnout nad pláž v Riu, sledovat lanovku a najít Cukrovou homoli. |
-| Fort Kochi, Indie | Pozorovat rybářské sítě a čluny. Otočit se od vody a proletět nad střechami města. |
-| Jezero Naivasha, Keňa | Dojít k rákosí a vyfotit hejno ptáků nad vodou. |
+| Praia Vermelha, Brazílie | Vzlétnout alespoň 80 m nad pláž v Riu, vyfotit pobřeží a sledovat lanovku. |
+| Fort Kochi, Indie | Najít barevné čluny u rybářských sítí a proletět nad střechami města. |
+| Jezero Naivasha, Keňa | Vyfotit ptáky nad vodou nebo hledat zebry a hrochy poblíž břehu. |
+| Paříž, Francie | Podívat se na Eiffelovu věž a projít se pod jejími oblouky. |
+| Gíza, Egypt | Zachytit pyramidu na fotce a prozkoumat stavby v sousedství. |
+| Síwa, Egypt | Z výšky alespoň 50 m vyfotit palmové háje mezi pouští a jezerem. |
+| Mount Everest, Himálaj | Při západu slunce natočit fotoaparát na horský hřeben. |
 
-Hráč se pohybuje po čtverci 2 × 2 km. V jeho okolí je ještě 280 m podkladů pro výhled.
-V připravené oblasti se přistává přímo na zvolených souřadnicích. Jinde hra na vyžádání
-připraví [online výřez](planeta-online.md) do 85° zeměpisné šířky. Závisí na podkladech,
-připojení a podpoře zpracování obrázků ve workeru. Při výpadku podrobné mapy lze vidět jen reliéf.
-Na cestu přes hranici výřezu je třeba vybrat další bod. Tři připravené výpravy jsou
-i v balíčku „Uložit do zařízení“.
+První tři místa mají připravené podrobné mapy. Při cestě dál se na pozadí připraví
+[sousední oblast](planeta-online.md). Stačí pokračovat stejným směrem, pěšky nebo ve vzduchu.
+Při pomalém připojení se postava může na okamžik zastavit. Na přechodu mezi dvěma zdroji
+se může změnit tvar břehu, barva porostu, výška pod hráčem i počet domů.
+
+Volba **Uložit do zařízení → Mapy a data** přidá i přehled celé Země včetně obou pólů.
+Když chybí podrobná mapa nebo rodič zakáže internet, uvidíš za hranicí připravených
+výprav zjednodušený reliéf. Na přehledové mapě chybějí jednotlivé ulice a běžné domy.
+Modely věže a pyramid zůstanou dostupné. Údaje z map, herní odhady a použitá zjednodušení
+vysvětluje panel **Data**.
 
 | Akce | Klávesnice a myš | Dotyk |
 | --- | --- | --- |
@@ -30,6 +39,9 @@ i v balíčku „Uložit do zařízení“.
 | Stoupání a klesání | Drž E nebo mezerník, dolů Q | Drž šipku nahoru nebo dolů |
 | První a třetí osoba, dalekohled | V, B | Pohled, Přiblížit |
 | Uložit snímek do deníku | F | Vyfotit |
+| Poznat věc v krajině | Kliknout přímo na věc, P pro střed | Klepnout na věc nebo Poznat |
+| Čas, počasí a zvuk | T | Sluníčko |
+| Zvýraznění původu dat | M | Data → Zvýraznit původ v krajině |
 | Co pochází z mapy, návod | I, H | Data, otazník |
 | Návrat | Esc | Glóbus |
 
@@ -37,6 +49,11 @@ Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit
 **Data** ukazují polohu, výšku, typ nejbližšího povrchu nebo půdorys pod hráčem.
 Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Přesnost limitují původní měření.
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
+
+Při zapnutém [zvýraznění](../assets/planeta/puvod.js) jsou tyrkysové obrysy domů a osy
+cest převzaté z mapy. Tyrkysová výplň střechy znamená výšku zapsanou v podkladu.
+Oranžová označuje odhad, včetně výšek pro vykreslení z online dlaždic. Přepínač se ukáže
+tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k běžnému pohledu.
 
 ## Architektura a životnost
 
@@ -60,14 +77,38 @@ Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra
   hloubky. [Lanovka](../assets/planeta/lanovka.js) a [pobřežní motivy](../assets/planeta/pobrezi.js)
   jsou oddělené od přípravy dat. [Postavička](../assets/planeta/cestovatel.js) je jedna síť s kostrou
   a samostatnými tryskami. Výstroj se řídí volbou v „Můj cestovatel“.
-- Prototyp používá vlastní GLSL shadery. WebGPU vyžaduje převod materiálů a srovnání výkonu,
-  zatím se nepoužívá. Další vývoj zahrnuje návazné výřezy, podrobnější lokální architekturu,
-  modely významných míst, lidi, provoz a proměnlivé počasí.
+- [Příprava souseda](../assets/planeta/proud.js) začíná ve vzdálenosti 532 m od středu v jedné
+  nebo obou osách. Druhý worker načítá souběžně, obě scény používají jeden renderer.
+  Až jsou připravené i okolní díly, [převod souřadnic](../assets/planeta/cesta.js) předá
+  směr, rychlost, stav jetpacku a nadmořskou výšku. V nové oblasti má přednost bezpečná výška
+  nad zemí. Přechod po 846 m používá překryv obou výřezů, jejich středy jsou od sebe
+  1 024 m v příslušné ose. Krátké prolnutí lze vypnout omezením animací.
+  [Obzor](../assets/planeta/obzor.js) navazuje na okraj podrobné sítě. Za dosahem stažených
+  výšek se poslední známý okraj protahuje do oparu.
+- [Regionální podoba krajiny a zástavby](planeta-oblasti.md) se mění podle biomu, výšky,
+  státu a mapového pokryvu. [Lidé, provoz a zvířata](planeta-zivot.md) jsou herní modely.
+  Auta sledují osy skutečných cest. Chodci a vozidla jsou průchozí a nesimulují všechny
+  dopravní předpisy. [Památky](planeta-pamatky.md) mají vlastní geometrii. U věže mají
+  kolize jen patky. Při vzdáleném pohledu se mohou v mapě skrýt malé detaily.
+- [Simulovaný den](../assets/planeta/pocasi.js) trvá 18 minut. Polohu světla ovlivňuje polokoule
+  a herní čas. Čas lze zastavit. Proměnlivá obloha vybírá po 80 s další stav podle místa
+  a nadmořské výšky. Sníh i déšť lze zapnout ručně kdekoli. Obloha, hvězdy a počasí jsou
+  pro výpravu vymyšlené. [Místní zvuky](../assets/planeta/zvuky.js) syntetizuje Web Audio
+  po zapnutí ve hře. Poloha vody vůči kameře ovlivňuje směr a hlasitost příboje.
+- [Srážky](../assets/planeta/srazky.js) na podporovaných zařízeních vykresluje WebGPU
+  v samostatné průhledné vrstvě. Při nedostupnosti adaptéru nebo ztrátě zařízení
+  se použijí částice WebGL 2 v hlavní scéně. Sníh a déšť nemění kolize ani povrch země.
+  Samotná 3D krajina dále používá WebGL 2.
+- [Encyklopedie a úkoly](../assets/planeta/objevy.js) hledají průsečík paprsku z kamery
+  s geometrií. Fotografie člunu, zvířete či památky vyžaduje viditelný cíl v záběru.
+  U snímků krajiny ověřujeme polohu, viditelnost povrchu a výšku nebo denní dobu.
+  Jde o geometrickou aproximaci. Práce se snímky probíhá přímo v zařízení.
 - Nativní dialog izoluje vstup. Na pozadí nebo při čtení nápovědy je hra pozastavená.
   Při změně výpravy se ukončí worker, odstraní geometrie, instance, kostra, materiály, stíny a textury.
   Zavření navíc zruší posluchače, renderer a kontext WebGL. [Verzování](../tools/verze.py)
   zahrnuje moduly hry a podklady do služby [offline](../sw.js) mimo základní instalaci.
 - [Pas](../assets/pas.js) uloží při návštěvě připravené výpravy razítko země.
+  Za tři různé fotoúkoly získáš odznak Fotograf planety, za prozkoumání šesti druhů objektů Bystré oko.
   [Deník](../assets/denik.js) odděluje virtuální výpravy od skutečných návštěv. Na vyžádání
   uloží souřadnice, datum a JPEG do zařízení. Fotografie se nepřenášejí přes QR, popis místa ano.
   Při běžném hraní se neodesílá telemetrie. Poskytovatelé online mapy vidí požadované dlaždice.
@@ -78,7 +119,7 @@ Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra
 | --- | --- |
 | Dostupnost | Cíl do 5–10 s od vstupu na dobrém připojení. Čas ve hře se měří od žádosti o výřez po první vykreslení. |
 | Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 8 MB vektorů po rozbalení. |
-| Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Současně nejvýše tři požadavky workeru. |
+| Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker. Při přeletu běží nejvýše dva workery. |
 | Detail | Vyšší detail do 333 m od středu dílu, nižší do 1 160 m. Na dotykových zařízeních a při úspoře 234 a 810 m. Přepočet okruhu po 64 m. |
 | Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 1 024² jen ve vyšší kvalitě. |
 | Sledování | V panelu Data jsou FPS, počet snímků nad 50 ms, volání rendereru a počet připravených dílů. Pro testy je na dialogu `mereni` také počet trojúhelníků, geometrií, textur a velikost JS haldy, pokud ji prohlížeč zpřístupňuje. |
@@ -91,11 +132,18 @@ popisuje [návod k balíčkům](../data/planeta/README.md).
 
 ```sh
 python3 tools/test_planeta_data.py
-node tools/test_planeta.mjs
+node --test tools/test_planeta*.mjs
 node tools/test_planeta_web.cjs
 WEBKIT=1 DOTYK=1 node tools/test_planeta_web.cjs
 OPAKOVANI=7 node tools/test_planeta_web.cjs
+CESTA=1 node tools/test_planeta_vypravy.cjs
+WEBKIT=1 DOTYK=1 BEZ_GPU=1 node tools/test_planeta_vypravy.cjs
+node tools/test_planeta_offline.cjs
 ```
+
+Sada výprav používá živou mapu a kontroluje sedm fotografií včetně pasu. S volbou
+`CESTA=1` ověřuje i rychlý let do sousední oblasti a zpět. Test offline stáhne
+balíček v čistém místním profilu a odpojí síť. Ověří také zákaz internetu v druhé kartě.
 
 Pro test veřejného webu nastav `PLANETA_URL=https://garon92.github.io/svet/`.
 Prohlížeč běží v čistém dočasném profilu. Ověřuje i fotku, přepnutí pohledu,
@@ -117,3 +165,21 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
    99 a 105 MB, při stejném pohledu renderer hlásil 28 geometrií a 4 textury před přidáním kontaktního stínu.
    Emulace dotyků ve WebKitu na témže počítači ověřila ovládání. Výkon na fyzickém tabletu a
    paměť po několika hodinách ještě nejsou změřené.
+
+
+**20. 12. 2026 · Navazující krajina a fotografické výpravy**
+
+1. Přidali jsme světový přehled, práci na hranici výřezů i přes póly, místní styly
+   domů, biomy, vzdálený reliéf a korekci vrcholu Everestu.
+2. Vyzkoušeli jsme všech sedm fotografických výprav v Chromiu s WebGPU pro srážky
+   a v dotykovém WebKitu s částicemi WebGL 2. Kontrola odhalila příliš úzký záběr pyramid
+   na telefonu a uznání západu slunce bez viditelné hory. Pro svislé obrazovky má Gíza
+   vlastní směr pohledu. Snímky krajiny vyžadují zásah do terénu nebo jeho pokryvu.
+3. Při výpadku vektorů pod úrovní moře se hra opírá o místní masku pevniny.
+   Při přechodu u vysokých zeměpisných šířek kontroluje i skutečnou vzdálenost
+   od počátku cesty. Rozložení ovládání jsme testovali v 19 velikostech okna.
+4. Při desetiminutovém letu v Chromiu na M1 Pro při 1 366 × 768 jsme dvacetkrát přeletěli
+   mezi Riem a sousední oblastí. Ze 120 vzorků po pěti sekundách byl medián 120 FPS.
+   Hra zaznamenala šest snímků nad 50 ms. Po vynuceném úklidu každých 30 sekund zabíraly
+   objekty JavaScriptu v hlavním vlákně 42,1 až 44,5 MiB. Tento údaj nezahrnuje grafickou
+   paměť ani workery. Za letu byly aktivní nejvýš dva workery hry, po návratu na glóbus žádný.
