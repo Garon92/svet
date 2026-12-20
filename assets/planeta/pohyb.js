@@ -1,5 +1,5 @@
-import { kolizePamatek } from './pamatky.js?v=e41ce850';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=e41ce850';
+import { kolizePamatek } from './pamatky.js?v=472201b5';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=472201b5';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.

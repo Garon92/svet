@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { uvnitr, zMapy } from './prostor.js?v=e41ce850';
+import { uvnitr, zMapy } from './prostor.js?v=472201b5';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -27,7 +27,7 @@ export const objev = {
 };
 
 const popisy = { 10: 'Les', 20: 'Křoviny', 30: 'Travnatá krajina', 40: 'Pole', 41: 'Ovocný sad', 50: 'Zastavěná plocha',
-  60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž' };
+  60: 'Písek nebo skála', 70: 'Sníh nebo led', 80: 'Břeh', 90: 'Mokřad', 95: 'Mangrovy', 100: 'Mechy a lišejníky', 101: 'Pláž', 102: 'Pěší plocha' };
 
 function paprsek(scena, kamera, x, y, dosah = 5800) {
   const r = new T.Raycaster();
@@ -58,6 +58,16 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
     puvod: odhad ? puvod : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
   if (druh === 'stavba') {
+    const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
+    if (predmet) {
+      const [nazev, text] = {
+        bollard: ['Sloupek', 'Sloupky u chodníku pomáhají oddělit pěší zónu od aut.'],
+        bus: ['Autobusová zastávka', 'Značka ukazuje, kde se čeká na autobus.'],
+        waste_basket: ['Odpadkový koš', 'Zkus si všimnout, kde lidé cestou potřebují nejvíc košů.'],
+        bicycle_parking: ['Stojan na kola', 'Tady můžeš kolo zaparkovat a zamknout.'],
+      }[predmet.druh];
+      return { id: predmet.druh, nazev, popis: text, puvod: 'Mapa ukazuje polohu předmětu. Jeho podobu a natočení odhadla hra.' };
+    }
     const dum = data.domy.find((b) => bod.x >= b.x0 - .2 && bod.x <= b.x1 + .2 && bod.z >= b.z0 - .2 && bod.z <= b.z1 + .2 &&
       (uvnitr(b.p, bod.x, bod.z) || bod.y > b.min + 1.8));
     if (dum?.kamen) return { id: 'kamen', nazev: 'Kamenná stavba v Gíze',

@@ -1,15 +1,15 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { panel } from './panel.js?v=e41ce850';
-import { mapaPuvodu } from './puvod.js?v=e41ce850';
-import { srazky } from './srazky.js?v=e41ce850';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=e41ce850';
-import { ozvuceni } from './zvuky.js?v=e41ce850';
-import { zacatek } from './cesta.js?v=e41ce850';
-import { proud } from './proud.js?v=e41ce850';
-import { vytvorCestovatele } from './cestovatel.js?v=e41ce850';
-import { DIL, uvnitr, doMapy, zMapy, omez, MEZ } from './prostor.js?v=e41ce850';
+import { panel } from './panel.js?v=472201b5';
+import { mapaPuvodu } from './puvod.js?v=472201b5';
+import { srazky } from './srazky.js?v=472201b5';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=472201b5';
+import { ozvuceni } from './zvuky.js?v=472201b5';
+import { zacatek } from './cesta.js?v=472201b5';
+import { proud } from './proud.js?v=472201b5';
+import { vytvorCestovatele } from './cestovatel.js?v=472201b5';
+import { DIL, uvnitr, doMapy, zMapy, omez, MEZ } from './prostor.js?v=472201b5';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=e41ce850';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=472201b5';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -40,6 +40,7 @@ export function otevri(api) {
   const zivot = new AbortController();
   const { signal } = zivot;
   const prvniMisto = mistoBodu(api.bod);
+  if (Number.isFinite(api.smer)) prvniMisto.smer = api.smer;
   let pripraveno = false, lokalita, scena, grafika, svet, postava, fyzika, data, snimek;
   let prvni, dalekohled, uvod, ulozeni = false;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
@@ -140,6 +141,8 @@ export function otevri(api) {
       merit.prechody++;
     } else postava = vytvorCestovatele(T, api.ikona);
     scena.add(postava.model);
+    const okoli = data.meta?.okoli;
+    if (okoli && !lokalita.klic) lokalita.nazev = okoli.nazev;
     ui.hotovo(a.zaklad, lokalita);
     if (puvod) vrstva(true);
     pripraveno = true;
@@ -199,7 +202,7 @@ export function otevri(api) {
       obsah.append(b);
     }
     obsah.append(prvek('small', 'První tři místa mají připravené mapy. Další výpravy potřebují pro detaily připojení.'));
-    obsah.append(prvek('p', 'Chceš jinam? Vrať se na glóbus, podrž prst na mapě a zvol „Přistát tady“.'));
+    obsah.append(prvek('p', 'Chceš jinam? Na glóbu přibliž mapu, namiř značku na místo a zvol „Přistát tady“.'));
     ui.otevri('Kam poletíme?', obsah);
   }
   function informace(pomoc) {
@@ -235,13 +238,14 @@ export function otevri(api) {
       const i = Math.round(pod.x / data.step) + data.size * Math.round(pod.z / data.step) + (data.size ** 2 - 1) / 2;
       const dum = data.domy.find((b) => pod.x >= b.x0 && pod.x <= b.x1 && pod.z >= b.z0 && pod.z <= b.z1 && uvnitr(b.p, pod.x, pod.z));
       const povrch = { 10: 'stromy', 20: 'keře', 30: 'tráva', 40: 'pole', 41: 'sad', 50: 'zástavba', 60: 'písek nebo skála',
-        70: 'sníh nebo led', 80: 'voda', 90: 'mokřad', 95: 'mangrovy', 100: 'mechy a lišejníky', 101: 'pláž' };
+        70: 'sníh nebo led', 80: 'voda', 90: 'mokřad', 95: 'mangrovy', 100: 'mechy a lišejníky', 101: 'pláž', 102: 'pěší plocha' };
       if (dum) radek('Pod tebou je dům.', 'Půdorys máme z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' : 'Výška domu je odhad.'));
       else if (povrch[data.kod[i]]) radek('Přímo pod tebou', 'Nejbližší bod mapy má označení „' + povrch[data.kod[i]] + '“. Poloha se může o několik metrů lišit.');
       if (data.oblast?.nazev) radek('Krajina', data.oblast.nazev + '. Podle této oblasti hra vybírá podobu domů a rostlin.');
       if (data.oblast?.everest) radek('Mount Everest', 'V okolí vrcholu jsme opravili tvar svahu podle změřené polohy a výšky 8 848,86 m.');
       if (data.oblast?.sady) radek('Sady', 'Obrysy sadů známe z mapy. Druh a rozestupy stromů jsme odhadli.');
       if (data.oblast?.vyskovyPas) radek('Ve vysokých horách', 'Vzhled krajiny odhadujeme také podle nadmořské výšky.');
+      if (data.meta?.okoli) radek('Nedaleko středu mapy', data.meta.okoli.nazev + ' · přibližně ' + data.meta.okoli.vzdalenost + ' m od středu výřezu. Název z mapy je orientační.');
       if (data.meta?.zaloha) {
         radek('Přehledová mapa', 'Znázorňuje velké tvary souše a oceánů. Tvar pobřeží a detaily jsou přibližné.' + (data.meta.led ? ' Ledové kry rozmístila hra.' : ''));
       } else radek('Z mapy', 'Výšku kopců známe z výškových dlaždic. ' + (online ? 'V tomto náhledu mohou některé údaje chybět.' : 'Břeh, cesty a půdorysy domů určuje mapa. Družice ukazují, kde rostou lesy.') +

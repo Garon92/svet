@@ -1,6 +1,6 @@
 // „Jak to víme?“ zachovává polohu bodů z mapy. Odstín plochy střechy
 // označuje zdroj výšky, její obrys i osa cesty jsou vždy mapové údaje.
-import { povrch } from './prostor.js?v=e41ce850';
+import { povrch } from './prostor.js?v=472201b5';
 
 const MAPA = 0x24e4ce, ODHAD = 0xffad43;
 

@@ -4,8 +4,14 @@
 
 ## První výprava
 
-Na glóbu podrž prst nebo klikni pravým tlačítkem a vyber **Přistát tady**.
-V nabídce **Objevuj → Svět a lidé → Živá planeta** se začíná na Praia Vermelha.
+Přibliž mapu na úroveň města. Posuň požadované místo pod bílou značku uprostřed
+a klepni na **Přistát tady**. Když budeš přibližovat dál až k jednotlivým domům,
+přistání se spustí samo. Funguje kolečko, roztažení dvou prstů i tlačítko plus.
+Křížek vedle nabídky ponechá jen mapu až do oddálení. Kdykoli můžeš vybrat přesný bod
+dlouhým podržením nebo pravým tlačítkem a volbou **Přistát tady**.
+
+Z nabídky **Objevuj → Svět a lidé → Živá planeta** se při přiblížení vstupuje
+do místa uprostřed mapy. Ze vzdáleného pohledu a z přímého odkazu přistaneš v Riu.
 Klepni na název místa nahoře a vyber si fotografickou výpravu. Ke každé splněné
 výpravě přibude fajfka. Fotku si prohlédneš v cestovatelském deníku.
 
@@ -57,6 +63,11 @@ tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k 
 
 ## Architektura a životnost
 
+- [Přistání](../assets/pristani.js) od úrovně přiblížení 12 ukazuje skutečný střed kamery
+  včetně posunu kvůli panelům na telefonu. Na úrovni 19 po dokončení gesta předá hře
+  souřadnice a natočení mapy. Vyhledání, programový přelet a načtení uloženého pohledu
+  hru automaticky nespouštějí. Po návratu se automatika obnoví až při oddálení pod 18.
+  Po zavření nabídky křížkem je potřeba oddálit pod 11.
 - [Atlas](../assets/app.js) zůstává v MapLibre. Akce `zivaPlaneta` načítá
   [hru](../assets/planeta/hra.js), [ovládání](../assets/planeta/panel.js), CSS a lokální Three.js
   až po spuštění. Týká se jí rodičovské skrytí her. Zákaz internetu vypíná tvorbu nového výřezu.
@@ -77,6 +88,18 @@ tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k 
   hloubky. [Lanovka](../assets/planeta/lanovka.js) a [pobřežní motivy](../assets/planeta/pobrezi.js)
   jsou oddělené od přípravy dat. [Postavička](../assets/planeta/cestovatel.js) je jedna síť s kostrou
   a samostatnými tryskami. Výstroj se řídí volbou v „Můj cestovatel“.
+- [Terén](../assets/planeta/podlozi.js) odhaduje zastínění oblohy z reliéfu a střech
+  v okolí, v každém ze čtyř směrů od 8 do 128 metrů. [Materiály](../assets/planeta/povrchy.js)
+  využívají vlastní opakovatelnou texturu s jemným zrnem, skalními zlomy a pomalejšími
+  změnami barvy. Při dešti podloží tmavne, při sněžení se na mírných svazích objeví sníh.
+  Polohy trhlin, dlažebních kostek a kaluží jsou výtvarný odhad.
+- [Vegetace](../assets/planeta/vegetace.js) používá vlastní textury kůry, listů, palmových
+  větví a jehličí vytvořené v zařízení. Kolem blízkých stromů se přidávají kontaktní
+  stíny a trsy trávy. Zblízka je místy vidět křížení ploch s listy.
+- [Osvětlení](../assets/planeta/ovzdusi.js), [obloha](../assets/planeta/obloha.js)
+  a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
+  Odraz krajiny využívá další kameru a menší obraz o delší straně nejvýše 384 px,
+  v úsporném režimu 240 px. Při nízkém výkonu a vysoko nad hladinou zůstává odraz oblohy.
 - [Příprava souseda](../assets/planeta/proud.js) začíná ve vzdálenosti 532 m od středu v jedné
   nebo obou osách. Druhý worker načítá souběžně, obě scény používají jeden renderer.
   Až jsou připravené i okolní díly, [převod souřadnic](../assets/planeta/cesta.js) předá
@@ -139,6 +162,9 @@ OPAKOVANI=7 node tools/test_planeta_web.cjs
 CESTA=1 node tools/test_planeta_vypravy.cjs
 WEBKIT=1 DOTYK=1 BEZ_GPU=1 node tools/test_planeta_vypravy.cjs
 node tools/test_planeta_offline.cjs
+node tools/test_planeta_pristani.cjs
+DOTYK=1 node tools/test_planeta_pristani.cjs
+WEBKIT=1 node tools/test_planeta_pristani.cjs
 ```
 
 Sada výprav používá živou mapu a kontroluje sedm fotografií včetně pasu. S volbou
@@ -183,3 +209,15 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
    Hra zaznamenala šest snímků nad 50 ms. Po vynuceném úklidu každých 30 sekund zabíraly
    objekty JavaScriptu v hlavním vlákně 42,1 až 44,5 MiB. Tento údaj nezahrnuje grafickou
    paměť ani workery. Za letu byly aktivní nejvýš dva workery hry, po návratu na glóbus žádný.
+
+**20. 12. 2026 · Přistání z přiblížené mapy a podrobnější krajina**
+
+1. Vyzkoušeli jsme přistání na Staroměstském náměstí přes nabídku, kolečko, plus
+   i gesto dvěma prsty. Ověření porovnává střed mapy s počátkem výřezu, zkouší
+   opětovné přiblížení po návratu a skrytí her rodičem.
+2. V Praze chyběl obrys pěší plochy, v ulicích Kochi místy asfalt protínal terén.
+   Přidali jsme práci s plošnými daty pro pěší a přizpůsobení cesty výškové síti.
+   Domy dostaly lokálně odlišné fasády, přízemí, členění oken, římsy a střechy.
+3. Porovnali jsme denní i večerní odrazy na pobřeží Ria a na jezeře Naivasha.
+   V Chromiu a WebKitu jsme kontrolovali také rostliny, bouřkovou oblohu a přechody
+   počasí. Mobilní ovládání jsme ověřovali v emulaci.

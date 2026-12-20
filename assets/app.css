@@ -4019,3 +4019,15 @@ body:has(> .info:not([hidden]), #vysledky:not([hidden]), .cas-panel:not([hidden]
   .uvitani-nadpis { font-size: min(21px, calc(18px * var(--pismo))); }
 }
 @media (prefers-reduced-motion: reduce) { .uvitani { animation: none; } }
+
+/* Značka míří přesně na střed kamery. Mapa pod ní dál reaguje na dotek. */
+#pristani { position: fixed; z-index: 3; pointer-events: none; }
+.pristani-cil { position: absolute; width: 42px; height: 42px; left: -21px; top: -21px; fill: none; stroke: white; stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 1px 2px #001c32) drop-shadow(0 0 1px #001c32); }
+.pristani-volby { position: absolute; display: flex; top: clamp(32px, 12vh, 105px); left: 0; transform: translateX(-50%); background: #10243bea; box-shadow: var(--stin), 0 0 0 1px #ffffff57; border-radius: 25px; padding: 3px; align-items: center; pointer-events: auto; }
+.pristani-volby button { min-height: 42px; display: flex; align-items: center; justify-content: center; white-space: nowrap; border-radius: 24px; border: 0; font: inherit; cursor: pointer; }
+.pristani-volby .pristani-start { background: var(--zluta); color: #162334; font-weight: 750; padding: 5px 17px; gap: 9px; font-size: calc(15px * var(--pismo)); line-height: 1.15; }
+.pristani-start small { display: block; font-size: .79em; font-weight: 550; }
+.pristani-volby .pristani-zavrit { background: transparent; color: white; width: 42px; font-size: 24px; }
+.pristani-volby button:hover { filter: brightness(1.13); }
+.pristani-volby button:focus-visible { outline: 3px solid white; }
+@media (max-height: 460px) { .pristani-volby { top: 28px; } }

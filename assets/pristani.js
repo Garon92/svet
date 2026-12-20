@@ -1,0 +1,80 @@
+// Nabídka je součástí atlasu. Three.js a podklady hry se načtou až při přistání.
+export const ZOOM_PRISTANI = 12;
+const SESTUP = 19;
+export function pristani(map, povoleno, otevri) {
+  const panel = document.getElementById('pristani');
+  const start = panel.querySelector('button');
+  const napoveda = panel.querySelector('small');
+  const plocha = map.getCanvasContainer();
+  let skryto = false, navrat = false, nacitani = false, vstup = -Infinity;
+  let posledni = map.getZoom(), sestup = false;
+  function lze() {
+    return !nacitani && !skryto && povoleno() && !document.querySelector('dialog[open]');
+  }
+  function obnov() {
+    const z = map.getZoom();
+    if (z < ZOOM_PRISTANI - 1) skryto = false;
+    if (z < SESTUP - 1) navrat = false;
+    panel.hidden = z < ZOOM_PRISTANI || !lze();
+    if (panel.hidden) return;
+    // Na telefonu MapLibre posouvá střed podle výšky otevřených panelů.
+    const bod = map.project(map.getCenter());
+    panel.style.left = bod.x + 'px';
+    panel.style.top = bod.y + 'px';
+    napoveda.hidden = navrat || z < SESTUP - 3;
+  }
+  async function pristat() {
+    if (!lze() || map.getZoom() < ZOOM_PRISTANI) return;
+    sestup = false;
+    navrat = map.getZoom() >= SESTUP - 1;
+    nacitani = true;
+    const stred = map.getCenter().wrap();
+    const smer = map.getBearing();
+    panel.hidden = true;
+    try {
+      await otevri([stred.lng, stred.lat], smer);
+    } finally {
+      nacitani = false;
+      obnov();
+    }
+  }
+  start.onclick = pristat;
+  panel.querySelector('.pristani-zavrit').onclick = () => {
+    skryto = true;
+    sestup = false;
+    obnov();
+    map.getCanvas().focus({ preventScroll: true });
+  };
+  // Vyhledávání, odkazy, návrat z hry a programové přelety samy hru nespustí.
+  function uzivatel() { vstup = performance.now(); }
+  for (const typ of ['wheel', 'touchmove', 'dblclick', 'keydown']) {
+    plocha.addEventListener(typ, (e) => {
+      if (typ === 'keydown' && !['+', '='].includes(e.key)) return;
+      if (typ === 'touchmove' && e.touches.length !== 2) return;
+      if (typ === 'wheel' && e.deltaY >= 0) return;
+      uzivatel();
+      if (typ === 'wheel' && !navrat && map.getZoom() >= map.getMaxZoom() - .001) pristat();
+    }, { capture: true, passive: true });
+  }
+  document.querySelector('.maplibregl-ctrl-zoom-in')?.addEventListener('click', uzivatel, true);
+  map.on('zoom', () => {
+    const z = map.getZoom();
+    if (z < SESTUP) sestup = false;
+    else if (!navrat && z > posledni && performance.now() - vstup < 700 && lze()) sestup = true;
+    posledni = z;
+    obnov();
+  });
+  map.on('zoomend', () => {
+    vstup = -Infinity;
+    if (sestup && !navrat && map.getZoom() >= SESTUP) pristat();
+    sestup = false;
+  });
+  map.on('moveend', obnov);
+  map.on('resize', obnov);
+  window.addEventListener('storage', obnov);
+  const zmeny = new MutationObserver(obnov);
+  zmeny.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+  for (const id of ['info', 'list', 'vysledky']) zmeny.observe(document.getElementById(id), { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('close', obnov, true);
+  obnov();
+}

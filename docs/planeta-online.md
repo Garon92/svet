@@ -44,6 +44,26 @@ node tools/test_planeta_online.mjs
 - Kódy v poli `cover` se řídí třídami z [připravených výprav](planeta-zdroje.md). V online režimu je odvozujeme z polygonů využití půdy, pokryvu a vody v OpenMapTiles. Nula označuje místo bez určeného pokryvu. Pro sady označené v mapě jako `orchard` používáme vlastní kód 41, aby se daly rozlišit od běžných polí (40). Třídy nemusí zachytit jednotlivé stromy, vzhled budov ani přesný druh vegetace. Ve vysokých zeměpisných šířkách se kvůli měřítku načítá menší přiblížení. Pod úrovní 13 v dodávaných dlaždicích chybějí budovy.
 - Mapa určuje obrys vody, pokud ho obsahuje. Hra má jedinou vodní hladinu. U moře je to nula, ve vnitrozemí medián výšek pod vodními plochami. Výška břehu a dna se přizpůsobí hladině. Pokud by jezero zaplavilo více než 20 m hluboké údolí, hra dá přednost reliéfu a hladinu vynechá. Více nádrží v různých výškách ani spád řeky takto přesně zachytit nelze.
 
+## Ulice, náměstí a názvy
+
+[Čtečka ulic](../assets/planeta/ulice.js) používá stejné dlaždice OpenFreeMap jako budovy.
+Z vrstvy `transportation_name` vybírá nejbližší pojmenovanou linii do 45 metrů od středu.
+Pokud chybí, použije bod vrstvy `place` do 600 metrů. Název v záhlaví patří okolí
+přistání, přesnou polohu hráče zobrazí **Data**. Vzdálenost názvu se vztahuje
+ke středu výřezu. Při letu se mění s výřezem.
+
+Pěší plochy ve vrstvě `transportation` dostávají ve hře kód 102. Zpevněný povrch dvora
+v hustě zastavěné čtvrti bez údaje o pokryvu hra odhaduje podle podílu střech.
+Geometrii cest, domů a těchto ploch odvozujeme z mapy. [Fasády](../assets/planeta/fasada.js),
+tvary oken, krytinu, lampy a vzhled dlažby vymýšlí hra.
+
+[Pouliční vybavení](../assets/planeta/mobiliar.js) vychází z bodů vrstvy `poi`.
+Používáme jen sloupky, zastávky autobusu, koše a stojany na kola. Rozměry a orientace
+jsou odhad. Rozpočet je 1 200 bodů na výřez, nejvýš 96 v blízkém dílu. Hra vynechá
+duplicitní prvky stejného typu do metru, body uvnitř budov a ty pod vodou.
+Při klepnutí do scény používá číslo zasaženého trojúhelníku ve sloučené síti.
+Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
+
 ## Limity pro jedno přistání
 
 | Fáze | Rozpočet | Při výpadku |

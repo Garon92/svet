@@ -1,0 +1,110 @@
+import * as T from '../vendor/three-187/three.module.js';
+import { generator } from './prostor.js?v=472201b5';
+import { zaklad, obloha } from './obloha.js?v=472201b5';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=472201b5';
+
+function sum() {
+  const gen = generator('obloha');
+  const textura = new T.DataTexture(Uint8Array.from({ length: 256 * 256 * 4 }, () => gen() * 256), 256, 256);
+  textura.wrapS = textura.wrapT = T.RepeatWrapping;
+  textura.generateMipmaps = true;
+  textura.minFilter = T.LinearMipmapLinearFilter;
+  textura.magFilter = T.LinearFilter;
+  textura.needsUpdate = true;
+  return textura;
+}
+
+function sit(geo, uniforms, nebe) {
+  const material = new T.ShaderMaterial({
+    uniforms, side: nebe ? T.BackSide : T.FrontSide, depthWrite: !nebe,
+    vertexShader: `varying vec3 bod;
+    ${nebe ? '' : zaklad + vlny}
+    void main(){
+      vec4 world=modelMatrix*vec4(position,1.);
+      ${nebe ? '' : `
+      vec2 p=world.xz+pocatek.xz;
+      float blizko=1.-smoothstep(24.,85.,length(position.xz));
+      world.y+=vlna(p,hloubkaVody(p)).z*blizko;
+      `}
+      bod=world.xyz;
+      gl_Position=projectionMatrix*viewMatrix*world;
+      ${nebe ? 'gl_Position.z=gl_Position.w;' : ''}
+    }`,
+    fragmentShader: `varying vec3 bod;
+    ${zaklad}
+    ${nebe ? obloha : vlny + voda}
+    void main(){
+      gl_FragColor=vec4(vykresli(normalize(bod-cameraPosition)),1.);
+      #include <colorspace_fragment>
+    }`,
+  });
+  const mesh = new T.Mesh(geo, material);
+  mesh.userData.druh = nebe ? 'nebe' : 'voda';
+  mesh.renderOrder = nebe ? 8 : 7;
+  return mesh;
+}
+
+export function ovzdusi(s, cas, hloubka, data, jezero) {
+  const textura = new T.DataTexture(hloubka, data.size, data.size, T.RedFormat);
+  textura.magFilter = textura.minFilter = T.LinearFilter;
+  textura.needsUpdate = true;
+  const mracna = sum();
+  const sun = new T.Vector3(-.55, .82, .46).normalize();
+  const opar = new T.Color(0xc3e6ee);
+  s.fog = new T.FogExp2(opar, .00098);
+  const uniformy = {
+    cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: .00098 },
+    vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
+    sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
+    sirka: { value: data.size * data.step }, jezero: { value: jezero },
+    zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
+  };
+  const nebe = sit(new T.SphereGeometry(4400, 32, 16), uniformy, true);
+  const more = sit(hladina(), uniformy, false);
+  const zrusOdrazy = hloubka.some(h => h > 128) ? odrazy(more, nebe, uniformy) : null;
+  const okolni = new T.HemisphereLight(0xfffaff, 0x9f907c, 1.73);
+  const zlata = new T.Color(0xff9951), denni = new T.Color(0xffefd6), mesic = new T.Color(0x9bc7ff);
+  const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xc2e0ed);
+  const vysoko = new T.Color(0x7fa2ca), soumrak = new T.Color(0xe4abc6), podMrakem = new T.Color(0x9caab5);
+  const sede = new T.Color(0x9aaab6), barva = new T.Color();
+  const sklon = data.origin[1] * Math.PI / 180 * .78;
+  const svetlo = new T.DirectionalLight(0xffebc8, 2.12);
+  Object.assign(svetlo.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 240 });
+  svetlo.shadow.mapSize.set(1024, 1024);
+  svetlo.shadow.normalBias = .045;
+  svetlo.shadow.bias = -.00012;
+  svetlo.shadow.radius = 2;
+  svetlo.castShadow = true;
+  s.add(nebe, more, okolni, svetlo, svetlo.target);
+  return {
+    krok(p, kamera, pocatek, stav) {
+      const { uhel, den, soumrak: teplo, mraky, mlha } = stav;
+      // Modelový sluneční den. Poloha světla sleduje světové strany i polokouli.
+      sun.set(Math.cos(uhel), Math.sin(uhel) * Math.cos(sklon), Math.sin(uhel) * Math.sin(sklon));
+      const zakryti = mraky * mraky;
+      const vyska = T.MathUtils.smoothstep(kamera.y + data.waterLevel, 1100, 6400);
+      barva.copy(denniOpar).lerp(vysoko, vyska).lerp(sede, zakryti);
+      opar.copy(nocni).lerp(barva, den).lerp(rano, teplo * (1 - zakryti) * .75);
+      s.fog.color.copy(opar);
+      s.fog.density = .000855 - .000326 * vyska + .0067 * mlha + zakryti * .00068;
+      uniformy.mlha.value = s.fog.density;
+      uniformy.den.value = den;
+      uniformy.teplo.value = teplo;
+      uniformy.mraky.value = mraky;
+      uniformy.vyska.value = vyska;
+      uniformy.vitr.value = stav.vitr;
+      uniformy.pocatek.value.copy(pocatek);
+      svetlo.color.copy(denni).lerp(zlata, teplo).lerp(mesic, 1 - T.MathUtils.smoothstep(sun.y, -.085, -.006));
+      svetlo.intensity = (.44 + 2.16 * den) * (1 - zakryti * .88);
+      okolni.color.setHex(0x93bafc).lerp(barva.setHex(0xe1ecff).lerp(podMrakem, zakryti), den)
+        .lerp(soumrak, teplo * .6);
+      okolni.intensity = .28 + den * 1.29 + teplo * .42 + zakryti * den * .8;
+      svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
+      nebe.position.copy(kamera);
+      more.position.set(kamera.x, 0, kamera.z);
+      svetlo.target.position.copy(p);
+      svetlo.position.copy(p).addScaledVector(sun, sun.y < 0 ? -110 : 110);
+    },
+    zrus() { zrusOdrazy?.(); textura.dispose(); mracna.dispose(); svetlo.shadow.dispose(); },
+  };
+}

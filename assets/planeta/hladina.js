@@ -1,0 +1,164 @@
+import * as T from '../vendor/three-187/three.module.js';
+
+// Jemný krok v blízkosti oka, postupně se prodlužuje k horizontu.
+export function hladina() {
+  const geo = new T.PlaneGeometry(2, 2, 128, 128).rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  const vzdalenost = t => t * (21 + 295 * t ** 2 + 4220 * t ** 8);
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, vzdalenost(p.getX(i)), 0, vzdalenost(p.getZ(i)));
+  return geo;
+}
+
+// Tři směry vln a jejich svislý sklon. Vlny se při břehu zmenšují.
+export const vlny = `
+vec3 vlna(vec2 p,float h){
+  p+=(texture2D(poleSumu,(p*.117+cas*.047)/256.).gb-.5)*3.2;
+  vec3 faze=vec3(dot(p,vec2(.31,.73)),dot(p,vec2(-1.04,.91)),dot(p,vec2(1.86,.34)))-
+    cas*vec3(2.79,3.68,4.31);
+  vec3 amplituda=vec3(.116,.059,.034)*(jezero?.29:1.)*(.44+.66*vitr)*smoothstep(-.03,1.3,h);
+  vec3 derivace=amplituda*cos(faze);
+  return vec3(dot(derivace,vec3(.31,-1.04,1.86)),dot(derivace,vec3(.73,.91,.34)),
+    dot(amplituda,sin(faze)));
+}`;
+
+export const voda = `
+uniform sampler2D zrcadlo;
+uniform mat4 promitni;
+uniform float zrcadlit;
+vec3 vykresli(vec3 dir){
+  vec3 svet=bod+pocatek;
+  vec2 p=svet.xz;
+  float d=distance(bod,cameraPosition);
+  float h=max(.0,hloubkaVody(p));
+  float melko=1.-smoothstep(.0,3.3,h);
+  float dal=1.-smoothstep(70.,640.,d);
+  float detail=1.-smoothstep(.7,4.6,max(length(dFdx(p)),length(dFdy(p))));
+  vec2 proud=vec2(.43,-.29)*cas;
+  vec2 velke=texture2D(poleSumu,(p*vec2(.36,.88)-proud*.64)/256.).gb-.5;
+  vec2 stredni=texture2D(poleSumu,(p*vec2(1.43,3.35)+proud)/256.).gb-.5;
+  vec2 drobne=texture2D(poleSumu,(p*vec2(4.2,12.42)-proud*1.72)/256.).gb-.5;
+  vec2 vrasky=velke*.19+stredni*.144+drobne*.094;
+  vec3 vlneni=vlna(p,h)*detail;
+  vec2 sklon=(vrasky*(.35+.91*vitr)*(jezero?.82:1.)+vlneni.xy)*(.24+.76*dal);
+  vec3 normal=normalize(vec3(-sklon.x,1.,-sklon.y));
+  vec3 odraz=reflect(dir,normal);
+  float cosinus=clamp(dot(-dir,normal),.0,1.);
+  float fresnel=.026+.974*pow(1.-cosinus,5.);
+  // Rozptýlené světlo ve vodě přechází do barvy dna podle délky paprsku.
+  vec3 dno=jezero?vec3(.217,.292,.134):vec3(.47,.608,.415);
+  vec3 melcina=jezero?vec3(.072,.234,.171):vec3(.022,.432,.414);
+  vec3 hlubina=jezero?vec3(.022,.094,.087):vec3(.004,.069,.154);
+  float draha=h/max(.64,cosinus);
+  vec3 barva=mix(hlubina,melcina,exp(-draha*(jezero?.61:.18)));
+  barva=mix(barva,dno,exp(-draha*2.15)*.64);
+  float trsy=sum(p*.076+velke*.67);
+  barva*=.8+.28*trsy+.36*vlneni.z+.11*velke.x;
+  vec3 svetlo=mix(vec3(.016,.039,.096),vec3(1.),den);
+  svetlo*=mix(vec3(1.),vec3(1.,.68,.54),teplo)*(1.-mraky*.36);
+  barva*=svetlo;
+  vec3 obraz=vzduch(normalize(vec3(odraz.x,abs(odraz.y),odraz.z)));
+  if(zrcadlit>.001){
+    vec4 q=promitni*vec4(svet,1.);
+    vec2 uv=q.xy/max(.01,q.w)*.5+.5;
+    uv+=vec2(.068,.135)*sklon*(.53+.47*dal);
+    vec2 okraj=min(uv,1.-uv);
+    float vaha=smoothstep(.002,.066,min(okraj.x,okraj.y))*step(.01,q.w);
+    vec3 okoli=texture2D(zrcadlo,uv).rgb;
+    obraz=mix(obraz,okoli,zrcadlit*vaha);
+  }
+  vec3 rgb=mix(barva,obraz,clamp(.068+.74*fresnel,.0,.85));
+  // Sluneční i měsíční stopa. Delší vlny rozšiřují odlesk ve směru větru.
+  vec3 zdroj=sun.y>-.025?sun:-sun;
+  vec3 pulka=normalize(zdroj-dir);
+  float lesk=clamp(dot(normal,pulka),0.,1.);
+  float bodovy=pow(lesk,1230.)*4.25+.38*pow(lesk,119.);
+  float cisty=1.-mraky*mraky;
+  vec3 svetelny=mix(vec3(.18,.27,.39),mix(vec3(1.,.932,.799),vec3(1.,.357,.118),teplo),den);
+  float dlouhaStopa=pow(clamp(dot(normalize(dir.xz),normalize(zdroj.xz)),0.,1.),280.);
+  rgb+=svetelny*cisty*(bodovy*(.52+.48*dal)+.078*pow(max(0.,dot(odraz,zdroj)),9.)+
+    dlouhaStopa*teplo*smoothstep(.15,.83,stredni.x+.5)*.74*smoothstep(-.49,-.13,dir.y));
+  // Pásy příboje vycházejí z izobat výškové sítě, nikoli ze vzdálenosti od kamery.
+  float vzor=h*4.05+cas*1.97+1.6*velke.y+.54*stredni.x+.89*trsy;
+  float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko;
+  float breh=1.-smoothstep(.04,.44,h+.1*stredni.y);
+  float bile=clamp(breh+.94*pena,.0,1.)*(.75+.42*stredni.y);
+  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,bile*(jezero?.21:1.));
+  return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));
+}`;
+
+// Kamera zrcadlená podle vodní hladiny. Posunutá blízká rovina ořízne
+// podvodní terén ještě před rasterizací. Stávající stíny se znovu nepočítají.
+export function odrazy(voda, nebe, uniformy) {
+  const zrcadlo = new T.PerspectiveCamera();
+  const rovina = new T.Plane(), orez = new T.Vector4(), protilehly = new T.Vector4();
+  const stred = new T.Vector3(), svisle = new T.Vector3(0, 1, 0);
+  const posun = new T.Matrix4(), smer = new T.Vector3();
+  let plocha, posledni = -1, bezi = false, minuly = 0, interval = .016;
+  voda.onBeforeRender = (grafika, scena, kamera) => {
+    if (bezi || !kamera.isPerspectiveCamera) return;
+    const y = kamera.position.y;
+    const ted = uniformy.cas.value;
+    // Při nízké snímkové frekvenci postačí analytický odraz oblohy.
+    // Úsporná varianta se o druhý průchod pokusí až po ustálení hry.
+    const uspora = !grafika.shadowMap.enabled;
+    if (ted > minuly) interval += .06 * (Math.min(.08, ted - minuly) - interval);
+    minuly = ted;
+    if (y > 235 || y < .1 || kamera.getWorldDirection(smer).y > .71) {
+      uniformy.zrcadlit.value = 0;
+      return;
+    }
+    if (interval > (uniformy.zrcadlit.value ? .033 : .022) || (uspora && ted < 1.2)) {
+      uniformy.zrcadlit.value = Math.max(0, uniformy.zrcadlit.value - .14);
+      return;
+    }
+    const w = Math.max(1, Math.round((uspora ? 240 : 384) * Math.min(1, kamera.aspect)));
+    const h = Math.max(1, Math.round(w / kamera.aspect));
+    if (!plocha) {
+      plocha = new T.WebGLRenderTarget(w, h);
+      uniformy.zrcadlo.value = plocha.texture;
+    }
+    const sila = 1 - T.MathUtils.smoothstep(y, 145, 235);
+    if (ted - posledni < (uspora ? .19 : .082) && uniformy.zrcadlit.value && plocha.width === w && plocha.height === h) {
+      uniformy.zrcadlit.value = Math.min(sila, uniformy.zrcadlit.value + .047);
+      return;
+    }
+    posledni = ted;
+    plocha.setSize(w, h);
+    zrcadlo.position.copy(kamera.position);
+    zrcadlo.position.y = -y;
+    smer.y = -smer.y;
+    zrcadlo.up.set(0, 1, 0).applyQuaternion(kamera.quaternion);
+    zrcadlo.up.y *= -1;
+    zrcadlo.lookAt(stred.copy(zrcadlo.position).add(smer));
+    zrcadlo.updateMatrixWorld();
+    zrcadlo.projectionMatrix.copy(kamera.projectionMatrix);
+    rovina.set(svisle, -.025).applyMatrix4(zrcadlo.matrixWorldInverse);
+    orez.set(rovina.normal.x, rovina.normal.y, rovina.normal.z, rovina.constant);
+    const m = zrcadlo.projectionMatrix.elements;
+    protilehly.set((Math.sign(orez.x) + m[8]) / m[0], (Math.sign(orez.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]);
+    orez.multiplyScalar(2 / orez.dot(protilehly));
+    m[2] = orez.x; m[6] = orez.y; m[10] = orez.z + 1; m[14] = orez.w;
+    const p = uniformy.pocatek.value;
+    uniformy.promitni.value.multiplyMatrices(zrcadlo.projectionMatrix, zrcadlo.matrixWorldInverse)
+      .multiply(posun.makeTranslation(-p.x, 0, -p.z));
+    const cil = grafika.getRenderTarget(), stiny = grafika.shadowMap.autoUpdate, statistika = grafika.info.autoReset;
+    try {
+      bezi = true;
+      voda.visible = false;
+      nebe.position.y *= -1;
+      grafika.shadowMap.autoUpdate = grafika.info.autoReset = false;
+      grafika.setRenderTarget(plocha);
+      grafika.render(scena, zrcadlo);
+      uniformy.zrcadlit.value = Math.min(sila, uniformy.zrcadlit.value + .047);
+    } finally {
+      grafika.setRenderTarget(cil);
+      grafika.shadowMap.autoUpdate = stiny;
+      grafika.info.autoReset = statistika;
+      nebe.position.y *= -1;
+      nebe.updateMatrixWorld();
+      voda.visible = true;
+      bezi = false;
+    }
+  };
+  return () => plocha?.dispose();
+}
