@@ -1,6 +1,6 @@
 // Jednotkou je metr. Siluetu oděvu a končetin tvoří proměnlivé průřezy.
 // Kloub označuje část, která se bude otáčet kolem společného bodu.
-import { postoj } from './kroky.js?v=0ecac1f9';
+import { postoj } from './kroky.js?v=5cbaaea8';
 
 const plet=-1, triko=-2, vlasy=-8, kalhoty=-9, doplnek=-10, spodniRukav=-24, nohavice=-25;
 const tmava=0x202c38, bila=0xf5eddc, kuze=0x7d4428, zip=0x99a6a8;
@@ -230,6 +230,10 @@ export function postavCloveka(sit,i,o,faze,cas,pocasi) {
     if(pozdrav && s>0) {
       rameno+=(.97-rameno)*pozdrav;
       loket+=(2.78-loket)*pozdrav;
+    }
+    if(o.venci && s>0) {
+      rameno=-.052;
+      loket=1.222;
     }
     r.setXYZW(i,a,b,rameno,loket);
     attr.postojZ.array[i*4+j]=spicka;

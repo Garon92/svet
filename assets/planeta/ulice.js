@@ -66,6 +66,13 @@ const sirky = { motorway: 11, trunk: 10, primary: 8.5, secondary: 7.5, tertiary:
   minor: 5.5, service: 3.5, track: 3, path: 1.65, busway: 6.2 };
 export function cestaZMapy(t) {
   const trida = t.class, podtrida = t.subclass;
+  // Koleje na samostatném tělese. Tramvaje sdílející vozovku,
+  // opuštěné tratě a rozestavěné větve nemají druhý povrch.
+  if (trida === 'rail' && (podtrida === 'rail' || podtrida === 'narrow_gauge') &&
+      t.brunnel !== 'tunnel' && (!t.service || t.brunnel === 'bridge')) {
+    return { trida, podtrida, koleje:true, w:3.72, jednosmerka:0,
+      most:t.brunnel === 'bridge', zakaz:true, bezPesich:true };
+  }
   let w = sirky[trida];
   if (!Number.isFinite(w)) return null;
   const jednosmerka = Number(t.oneway) === -1 ? -1 : Number(t.oneway) === 1 || t.oneway === 'yes' ? 1 : 0;
@@ -76,5 +83,5 @@ export function cestaZMapy(t) {
   else if (jednosmerka && (trida === 'minor' || trida === 'tertiary')) w = 4.3;
   else if (t.service === 'driveway' || t.service === 'alley') w = 3;
   if (t.width > .5 && t.width <= 30) w = Number(t.width);
-  return { w, trida, podtrida, jednosmerka, most:t.brunnel === 'bridge', zakaz:t.access === 'no', bezPesich:t.foot === 'no' };
+  return { w, trida, podtrida, jednosmerka, most:t.brunnel === 'bridge', zakaz:t.access === 'no' || t.access === 'private', bezPesich:t.foot === 'no' };
 }

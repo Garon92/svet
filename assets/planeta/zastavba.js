@@ -1,9 +1,9 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=0ecac1f9';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=5cbaaea8';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=0ecac1f9';
-import { lzeZastresit } from './domy.js?v=0ecac1f9';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=0ecac1f9';
-import { sikmyPrurez } from './strechy.js?v=0ecac1f9';
+import { meze, omez, generator } from './prostor.js?v=5cbaaea8';
+import { lzeZastresit } from './domy.js?v=5cbaaea8';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=5cbaaea8';
+import { sikmyPrurez } from './strechy.js?v=5cbaaea8';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -63,7 +63,9 @@ export function vyberSektory(seznam, pocet, limit) {
     const vzd = Math.max(x0,-x1,z0,-z1,0);
     const pas = Math.floor(vzd / 256);
     const vyznam = Math.hypot(x1-x0,z1-z0) * (o.w || Math.sqrt(Math.max(1,o.h || 5)));
-    return { o, pas, vyznam, n:pocetVrcholu(o) };
+    // Při omezení hustého města nesmí krátká lávka vypadnout jen
+    // proto, že má menší plochu než běžná ulice ve stejném pásu.
+    return { o, pas:o.most ? -1 : pas, vyznam, n:pocetVrcholu(o) };
   });
   serazeno.sort((a,b) => a.pas-b.pas || b.vyznam-a.vyznam);
   let i = 0, vnitrek = 0;
@@ -153,7 +155,7 @@ export function okoliDomu(buildings) {
     if (b.spodek || b.min_height || b.kamen || b.greenhouse) continue;
     const m2=plocha(b.p);
     secti(bunka.okolni,b,m2-(b.diry || []).reduce((a,p)=>a+plocha(p),0));
-    if (b.dmp || b.openBuildings) continue;
+    if (b.dmp || b.openBuildings || b.zvoniceVez || b.zvoniceLod) continue;
     bunka.pocet++;
     if (b.h===5 && !b.mereni && b.zdroj!=='vyska' && !b.levels) bunka.pet++;
     else if (b.h>=3 && b.h<90 && m2>=55) bunka.vysky.push(b.h);
@@ -242,6 +244,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const podlaha = b.spodek || b.min_height;
   let v = b.h, zdroj = primo ? 'vyska' : 'model';
   if ((b.dmp || b.openBuildings) && Number.isFinite(v) && v>0) zdroj=b.openBuildings ? 'openBuildings' : 'dmp';
+  else if(b.zvoniceVez || b.zvoniceLod) zdroj='odhad';
   else if (b.greenhouse) { v = 3; zdroj = 'odhad'; }
   else if (b.fotoVyska) zdroj='snimky';
   else if (b.levels && !primo && (!v || v===5)) {
@@ -300,7 +303,8 @@ export function modelDomu(b, data, profil, teren, okoli) {
       for (let i=0,j=r.length-1;i<r.length;j=i++) obvod+=Math.hypot(r[i][0]-r[j][0],r[i][1]-r[j][1]);
     }
     const sirka=Math.min(rozpeti,Math.max(1.8,3.35*zastaveno/obvod));
-    const zeZdi=zdroj==='ghsl' || zdroj==='patra' || zdroj==='okoli' || (zdroj==='odhad' && !spodek);
+    const zeZdi=zdroj==='ghsl' || zdroj==='patra' || zdroj==='okoli' ||
+      (zdroj==='odhad' && !spodek && !b.zvoniceVez && !b.zvoniceLod);
     const statek=arch===typ.statek;
     const odhad=Math.min(zeZdi ? v*(statek ? .99 : .61) : (v-spodek)*(statek ? .445 : .35),
       7.5,sirka*(statek ? .42 : stred ? .31 : .21));
@@ -330,6 +334,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   if (clanek) d.clanek=true;
   if (povrch) d.zed=povrch;
   if (b.schody) d.schody=true;
+  if (b.zvoniceVez) d.zvoniceVez=true;
   if (celek?.pavilon && d.stit && ['CHN','TWN','KOR','PRK','JPN','VNM','MNG'].includes(profil.stat)) d.glazura=true;
   if (b.rso) d.rso=true;
   if (b.rsoPatra) d.rsoPatra=true;
@@ -346,7 +351,10 @@ export function modelDomu(b, data, profil, teren, okoli) {
     const mansarda = b.tvar==='mansard' || b.tvar==='gambrel';
     if (!jednoducha) d.modelStrechy=mansarda ? 'mansard' : 'sit';
     else if (pagoda) d.modelStrechy='pagoda';
-    else if (b.tvar==='onion') d.modelStrechy='onion';
+    else if (b.tvar==='onion') {
+      d.modelStrechy='onion';
+      if(b.ban && hreben>18 && b.p.length>=6 && b.p.length<=16) d.lucerna=true;
+    }
     else if (b.tvar==='dome' || b.tvar==='round') d.modelStrechy='dome';
     else if (mansarda) d.modelStrechy='mansarda';
     else if (v>=28 && hreben>7 && rozpeti<19 && (b.tvar==='pyramidal' || b.tvar==='hipped')) d.modelStrechy='jehlan';

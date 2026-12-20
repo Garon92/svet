@@ -48,6 +48,11 @@ sekundu. Mohou uhnout hráči, obejít sloupek, lavičku či kmen, zpomalit
 nebo se před zdí otočit. Při blízkém setkání se někteří podívají na hráče
 a zamávají. U zastávek chodí lidé k označníku i od něj.
 
+Někteří chodci [venčí psa](../assets/planeta/zivot-pes.js). Na úzké cestě
+jde pes před člověkem, na volném prostranství může odbočit do strany.
+Vodítko vede od obojku k ruce a při přiblížení se prověsí. Jde o společnou
+procházku, pes se neobjeví bez svého člověka.
+
 [Vybavení ulice](../assets/planeta/mobiliar.js) vychází z bodů online mapy.
 Uvidíš třeba pítko, sloupek, lavičku, schránku, tříděný odpad či stanoviště
 sdílených kol. Z mapy známe druh a místo předmětu. Natočení odvozujeme
@@ -84,6 +89,7 @@ se mezi auty objevují také motorové rikši, v Keni terénní vozy.
   cesty a dostupná omezení vstupu. Připravené výpravy obsahují méně údajů.
   V okolí přechodu hra vynechá zaparkované vozy, aby na chodce bylo vidět.
   Na [mostech](../assets/planeta/mosty.js) jezdí auta po mostovce.
+  Železniční mosty z pěších tras a silničního provozu vynecháváme.
   Nad vodou bez mostu, pod budovami a v prudkém svahu může provoz zmizet.
 - [Autobus](../assets/planeta/zivot-linky.js) jezdí u zmapovaných zastávek,
   pokud najdeme dostatečně dlouhý a široký úsek ulice. Zabrzdí u označníku,
@@ -117,10 +123,24 @@ splývá v ruch ulice. [Zvuková scéna](../assets/planeta/zvuky.js) sleduje
 polohu zobrazených vozidel, jedoucích kol, lidí a zvířat. Směr šumění listí,
 vln a větru odhaduje z okolního terénu a počasí. Ptačí hlasy i noční hmyz
 jsou součástí herní atmosféry. Zblízka uslyšíš i kroky běžců, řetěz kola
-a šum křídel vzlétajících holubů. V tropickém lese se přes den ozývají
+a šum křídel vzlétajících holubů. Pozorný posluchač zaslechne také
+zacinkání známky na obojku, štěbetání v zeleni nebo kachní zakvákání.
+V tropickém lese se přes den ozývají
 cikády, večer se přidá kvákání. Podle zvuku nelze určit výskyt druhu v místě.
 
 ## Zvířata na online mapě
+
+Procházej se ve dne po náměstí, v parku nebo kolem řeky. V nabídce **Data**
+se u blízkého zvířete objeví údaj **Zvířata poblíž** se jménem, přibližnou
+vzdáleností a světovou stranou. Zkus se otočit podle kompasu a přiblížit
+si výhled. Tip platí pro okamžik otevření nabídky. Hra ověří výhled přes
+terén a budovy, někdy může zvíře schovat tráva, strom či kolemjdoucí.
+
+Na novém výřezu mapy hra u ptáků nejdřív prozkoumá vhodná místa ve směru
+počátečního pohledu. Při dalším otáčení kamery už stanoviště nepřesouvá.
+Holubi se zvednou před blížícím se člověkem, drobní ptáci v zeleni
+poskakují a přeletují v krátkých obloucích. U břehů řek a rybníků
+ověřujeme celý prostor pro plavání i otáčení kachen.
 
 [Výběr prostředí](../assets/planeta/zivot-zvirata.js) kombinuje stát, biom,
 polohu, výšku nad mořem a místní pokryv. Používáme jen některé části
@@ -134,11 +154,13 @@ určit nebo je pod námi jen oceán, tato vrstva zůstane prázdná.
 | Nad korunami amazonských stromů | Ara arakanga s dlouhým ocasem v malém hejnu | [Výskyt ary](https://animaldiversity.org/accounts/Ara_macao/) a [způsob letu](https://animals.sandiegozoo.org/animals/macaw) |
 | U země v amazonském pralese | Modří motýli rodu Morpho a za šera častěji tapír jihoamerický | [Muzejní doklad z brazilského státu Amazonas](https://mczbase.mcz.harvard.edu/guid/MCZ%3AEnt%3A212637), [výzkum motýlů rodu Morpho](https://www.nature.com/articles/s41467-021-27549-1) a [prostředí tapíra](https://animaldiversity.org/accounts/Tapirus_terrestris/) |
 | Poblíž amazonského břehu | Skupina kapybar | [Animal Diversity Web o kapybarách](https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/) |
-| Na pěší ploše mezi domy | Hejno holubů, které před tebou vzlétne | [Rozšíření holubů](https://animaldiversity.org/accounts/Columba_livia/) |
+| Na náměstí, ve volném prostoru mezi domy, na chodníku či široké lávce | Hejno holubů, které před tebou vzlétne | [Rozšíření holubů](https://animaldiversity.org/accounts/Columba_livia/) |
+| U břehu ve vybraných zemích Evropy, Japonsku, USA a Kanadě | Kachna divoká s kačerem | [Rozšíření, prostředí a vzhled](https://animaldiversity.org/accounts/Anas_platyrhynchos/) |
 | Na okraji lesa ve vybraných zemích Evropy a v Japonsku | Liška obecná | [Prostředí lišky](https://animaldiversity.org/accounts/Vulpes_vulpes/) |
 | Na savaně Keni a Tanzanie | Pasoucí se zebry | [African Wildlife Foundation o zebrách](https://www.awf.org/wildlife-conservation/zebra) |
 
-Na loukách a v dalších tropických lesích se ve dne mohou objevit i motýli
+V parcích, na loukách i mezi stromy můžeš narazit na drobné ptáky
+bez druhového určení. Na loukách a v tropických lesích se ve dne mohou objevit i motýli
 bez druhového určení. [Křídla, zobáky a další části těl](../assets/planeta/zivot-priroda.js)
 vznikají přímo ve hře. U ar se ohýbají dvě části křídla a u motýlů uvidíš
 odlišně zbarvený líc a rub.
@@ -175,7 +197,9 @@ Testy v `tools/test_planeta_provoz.mjs` ověřují také míjení hráče, otoč
 současný příjezd ze čtyř stran, přechody, nástup do autobusu, propojení tras
 a mosty. Soubor `tools/test_planeta_zvirata.mjs`
 kontroluje vhodnost prostředí, let ptáků, míjení kmenů a střídání dne a noci.
+Ověřuje i tipy v nabídce, šířku vodní plochy, chůzi psa s vodítkem a rozdíl
+mezi pěším a železničním mostem.
 S [lokálním serverem](vyvoj.md) a Playwrightem lze spustit
 `node tools/test_planeta_zvuk.cjs` a pro WebKit `WEBKIT=1 node tools/test_planeta_zvuk.cjs`.
-Test v paměti vytvoří čtrnáct zvukových scén a porovná levý a pravý kanál
+Test v paměti vytvoří sedmnáct zvukových scén a porovná levý a pravý kanál
 před otočením a po něm. Zvuk nejde do reproduktorů.

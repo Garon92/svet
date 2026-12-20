@@ -1,6 +1,6 @@
 // Pro každou mapovou zastávku hledáme jedinou vhodnou ulici a správný
 // směr jízdy podél nástupiště. Doba stání a pohyb autobusu jsou herní.
-import { omez } from './prostor.js?v=0ecac1f9';
+import { omez } from './prostor.js?v=5cbaaea8';
 
 export function zastavky(data,vlevo) {
   const linky=new Map(), bunky=new Map();
@@ -15,7 +15,7 @@ export function zastavky(data,vlevo) {
   if(!bunky.size) return linky;
   for(const usek of data.trasy || []) {
     const {w,p,trida,zakaz,bezPesich,jednosmerka}=usek;
-    if(zakaz || bezPesich || w<(jednosmerka ? 3.3 : 5.8) ||
+    if(trida==='rail' || usek.koleje || zakaz || bezPesich || w<(jednosmerka ? 3.3 : 5.8) ||
         ['path','motorway','trunk','track','service'].includes(trida)) continue;
     const delka=p.reduce((l,[x,z],i)=>i ? l+Math.hypot(x-p[i-1][0],z-p[i-1][1]) : 0,0);
     if(delka<74) continue;

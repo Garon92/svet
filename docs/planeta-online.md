@@ -48,6 +48,22 @@ node tools/test_planeta_online.mjs
 - Kódy v poli `cover` se řídí třídami z [připravených výprav](planeta-zdroje.md). K mapovým polygonům přidáváme [pokryv a odhad výšky korun](planeta-porost.md). Nula označuje místo bez určeného pokryvu. Pro sady označené v mapě jako `orchard` používáme vlastní kód 41, aby se daly rozlišit od běžných polí (40). Třídy nemusí zachytit jednotlivé stromy, vzhled budov ani přesný druh vegetace. Ve vysokých zeměpisných šířkách se kvůli měřítku načítá menší přiblížení. Pod úrovní 13 v OpenMapTiles chybějí budovy. V některých oblastech je může doplnit VIDA.
 - Mapa určuje obrys vody, pokud ho obsahuje. Hra má jedinou vodní hladinu. U moře je to nula, ve vnitrozemí medián výšek pod vodními plochami. Výška břehu a dna se přizpůsobí hladině. Poblíž břehu se uplatní také vzdálenost vzorku od původní vektorové hrany vody. Pokud by jezero zaplavilo více než 20 m hluboké údolí, hra dá přednost reliéfu a hladinu vynechá. Více nádrží v různých výškách ani spád řeky takto přesně zachytit nelze.
 
+## Dohled na hory
+
+[Obzor](../assets/planeta/obzor.js) navazuje na okraj místní sítě v každém jejím vrcholu.
+Za ní používáme dvě další úrovně výškopisu Mapzen. Vnitřní přehled má 193 × 193
+vzorků po 64 m a vnější 257 × 257 po 320 m. To je rozteč herní sítě, skutečné
+rozlišení se mění se zeměpisnou šířkou a dostupným podkladem. Přehledy sahají
+přibližně 6 a 41 km od středu výřezu v každém světovém směru. Hornatý obzor
+se při letu pohybuje podle skutečné vzdálenosti. Zohledňujeme přibližné zakřivení
+Země, sklon, výšku, roční období a počasí. Vnější pás přechází do oparu.
+
+Měřením je podložený reliéf. Míru zasněžení, zbarvení skal a průzračnost vzduchu
+odhaduje hra. Daleké budovy a stromy za okrajem podrobné mapy chybějí. Lokální
+hladina řeky se za suchým okrajem neprodlužuje do vzdálených údolí. V režimu
+šetření dat se přehledy nestahují. Při použití místní zálohy ETOPO vidíš jen
+velké tvary hor podle stejného hrubého modelu jako v okolí hráče.
+
 ## Ulice, náměstí a názvy
 
 [Čtečka ulic](../assets/planeta/ulice.js) používá stejné dlaždice OpenFreeMap jako budovy.
@@ -73,10 +89,11 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 | Fáze | Rozpočet | Při výpadku |
 | --- | --- | --- |
 | Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
+| Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB a 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
 | Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, síťový limit 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
-| Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
+| Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 
-Tyto dvě základní síťové fáze následují po sobě, každá má nejvýše čtyři souběžné požadavky. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
+Výšková a vektorová mapa se stahují po sobě. Na každou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf se načítá souběžně s vektorovou mapou. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.
 
 Když část vektorové mapy chybí a terén dosahuje k hladině moře nebo níže, hra si zkusí z místního přehledu vzít masku vody (limit 2,5 s). Maska odliší suchou proláklinu od jezera a oceánu jen v místech chybějících dlaždic. Zachová výšky Mapzen a nastaví `meta.maska`. Malá jezera mohou v hrubé masce chybět. Pokud chybí i přehled, zbývá odhad podle výšky vůči moři. Při úplné online mapě se přehled nenačítá.
 
@@ -89,7 +106,7 @@ Když se nepodaří dekódovat PNG nebo PBF, hra odstraní vadnou dlaždici ze s
 
 ## Ověření a knihovny
 
-Dne 20. 12. 2026 načetl modulový worker v Chromiu centrum Prahy (14,4232° v. d., 50,087° s. š.) ze 4 PNG a 9 PBF vydání `20261214_190122_pt`. Zpracoval 4 602 186 bajtů a vypočetl hladinu 188 m. [Test bez sítě](../tools/test_planeta_online.mjs) kontroluje skutečný přehled na pólech, v Himálaji, u Mrtvého moře i přes datumovou hranici. Se simulovanými službami ověřuje výpadky výškové i vektorové mapy a obnovu poškozených dlaždic. V Chromiu jsme také s reálnými PNG a zablokovaným OpenFreeMap ověřili, že střed oázy Síwa (25,51944° v. d., 29,20528° s. š.) zůstane souší přibližně 14 m pod hladinou moře.
+Před přidáním přehledů hor dne 20. 12. 2026 načetl modulový worker v Chromiu centrum Prahy (14,4232° v. d., 50,087° s. š.) ze 4 PNG a 9 PBF vydání `20261214_190122_pt`. Zpracoval 4 602 186 bajtů a vypočetl hladinu 188 m. [Test bez sítě](../tools/test_planeta_online.mjs) kontroluje skutečný přehled na pólech, v Himálaji, u Mrtvého moře i přes datumovou hranici. Se simulovanými službami ověřuje výpadky výškové i vektorové mapy a obnovu poškozených dlaždic. V Chromiu jsme také s reálnými PNG a zablokovaným OpenFreeMap ověřili, že střed oázy Síwa (25,51944° v. d., 29,20528° s. š.) zůstane souší přibližně 14 m pod hladinou moře.
 
 [Lokální dekodér PBF a ořez geometrie](../assets/vendor/vektor/vektor.js) má vedle sebe [licence závislostí](../assets/vendor/vektor/LICENSE.txt). Při obnově spusť v prázdné pracovní složce mimo repozitář následující příkazy a zkopíruj výstup včetně licencí do `assets/vendor/vektor/`.
 

@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=0ecac1f9';
-import { zed, trida } from './ucel.js?v=0ecac1f9';
+import { omez } from './prostor.js?v=5cbaaea8';
+import { zed, trida } from './ucel.js?v=5cbaaea8';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -208,7 +208,7 @@ export function osazeni(d, p=d.pruceli) {
   // a zápornou rezervu soklu. Vyšší stavby používají výchozí podíly typu.
   const qs=omez(Math.round((sirka-.21)*10),0,7), qv=omez(Math.round((vyska-.21)*11),0,7);
   const kod=qs+8*qv+64*sklo(p?.sklo);
-  const krok=Math.max(2.35,(d.vyska || d.y-d.min-1.5)/patra);
+  const krok=Math.max(2.35,d.rada?.krok ?? (d.vyska || d.y-d.min-1.5)/patra);
   const posun=patra<=54 && d.y-d.min<krok*(patra+8) ? 520+64*kod : 0;
   return {arch,modul,patra,krok,posun,sirka:posun ? .21+.1*qs : s,vyska:posun ? .21+qv/11 : v};
 }

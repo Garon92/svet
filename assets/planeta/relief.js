@@ -1,6 +1,6 @@
 // Záložní výšky NOAA ETOPO 2022, břehy z Natural Earth. Žádné cizí požadavky.
-import { doMapy, omez } from './prostor.js?v=0ecac1f9';
-import { atlas, najdi } from './oblasti.js?v=0ecac1f9';
+import { doMapy, omez } from './prostor.js?v=5cbaaea8';
+import { atlas, najdi } from './oblasti.js?v=5cbaaea8';
 
 let prehled;
 function otevri(signal) {
@@ -109,6 +109,13 @@ export async function doplnRelief(data) {
   const biom = [0, 10, 10, 10, 10, 10, 10, 30, 30, 90, 30, 20, 20, 60, 95, 70][bid] || 30;
   meta.zaloha = meta.limited = true;
   meta.led = false;
+  const n = 65, krok = 1280, pole = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const [x,y] = doMapy(origin, (i - 32) * krok, (j - 32) * krok);
+    pole[j * n + i] = vzorek(x, y, false);
+  }
+  data.pohori = { n, krok, pole };
+  meta.dohled = 40960;
   for (let j = 0, k = 0; j < size; j++) for (let i = 0; i < size; i++, k++) {
     const [lon, lat] = doMapy(origin, (i - stred) * step, (j - stred) * step);
     const maska = vzorek(lon, lat, true);

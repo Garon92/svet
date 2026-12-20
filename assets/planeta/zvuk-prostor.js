@@ -1,6 +1,6 @@
 // Jediný seznam pro obraz i sluch. Neukládáme kopie scén ani polohy po odchodu.
 // Hráč si zvuk zapíná sám. Seznam nezakládá AudioContext.
-import { omez } from './prostor.js?v=0ecac1f9';
+import { omez } from './prostor.js?v=5cbaaea8';
 const okoli = new WeakMap();
 export const poslouchej = data => okoli.get(data);
 export function zvukovaScena(data, budova, teren) {
@@ -14,7 +14,7 @@ export function zvukovaScena(data, budova, teren) {
 
 // +X je východ, +Z jih. Výsledek ve směru pohledu má střed v uších.
 // Překážku zkoušíme na úsečce od posluchače k motoru, ústům nebo hladině.
-const nadZemi={holub:.21,ara:.18,kapybara:.51,tapir:.76,liska:.42,
+const nadZemi={holub:.21,ara:.18,kapybara:.51,tapir:.76,liska:.42,pevec:.16,kachna:.22,pes:.48,
   hroch:1.04,zebra:1.59,volavka:.77,racek:.324,fountain:.63};
 export function smerZvuku(p, o, budova) {
   const h=o.auto ? .56 : nadZemi[o.typ] ?? 1.32;

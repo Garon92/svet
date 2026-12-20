@@ -1,16 +1,16 @@
-import { prekazky } from './prekazky.js?v=0ecac1f9';
-import { detaily } from './podrost.js?v=0ecac1f9';
-import { atlasListi, podStromy, trava } from './vegetace.js?v=0ecac1f9';
-import { obzor } from './obzor.js?v=0ecac1f9';
-import { zivot } from './zivot.js?v=0ecac1f9';
-import { pobrezi } from './pobrezi.js?v=0ecac1f9';
-import { lanovka } from './lanovka.js?v=0ecac1f9';
+import { prekazky } from './prekazky.js?v=5cbaaea8';
+import { detaily } from './podrost.js?v=5cbaaea8';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=5cbaaea8';
+import { obzor } from './obzor.js?v=5cbaaea8';
+import { zivot } from './zivot.js?v=5cbaaea8';
+import { pobrezi } from './pobrezi.js?v=5cbaaea8';
+import { lanovka } from './lanovka.js?v=5cbaaea8';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=0ecac1f9';
-import { postavPamatky } from './pamatky.js?v=0ecac1f9';
-import { DIL, klic } from './prostor.js?v=0ecac1f9';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=5cbaaea8';
+import { postavPamatky } from './pamatky.js?v=5cbaaea8';
+import { DIL, klic } from './prostor.js?v=5cbaaea8';
 
-import { ovzdusi } from './ovzdusi.js?v=0ecac1f9';
+import { ovzdusi } from './ovzdusi.js?v=5cbaaea8';
 
 function sit({ body, barvy, normaly, pole, uv }, material) {
   const geo = new T.BufferGeometry();
@@ -40,7 +40,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
-  scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora));
+  scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora, osvetleni.uniformy));
   postavPamatky(T, scena, zaklad.data.pamatky);
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
@@ -197,7 +197,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     }
     dalsi();
   }
-  function krok(p, kamera, dt, pocatek, vyska, stav) {
+  function krok(p, kamera, dt, pocatek, vyska, stav, hrac) {
     stin.visible = vyska < 7;
     stin.position.set(p.x, p.y - vyska + .04, p.z);
     stin.material.uniforms.sila.value = .36 * (1 - vyska / 7);
@@ -207,7 +207,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     smerVetru.value.set(stav.vitrX,stav.vitrZ);
     osvetleni.krok(stav, uroven===2);
     okoliBot.krok(p,kresli,vyska,uroven);
-    obyvatele.krok(cas.value, p, stav.hodina, stav);
+    obyvatele.krok(cas.value, hrac, stav.hodina, stav);
     jizda(cas.value);
     pristav(cas.value);
     vzduch.krok(p, kamera, pocatek, stav, vyska, dt);

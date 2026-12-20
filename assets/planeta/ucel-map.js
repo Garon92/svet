@@ -1,7 +1,7 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=0ecac1f9';
-import { plocha } from './zastavba.js?v=0ecac1f9';
+import { meze, vBudove } from './prostor.js?v=5cbaaea8';
+import { plocha } from './zastavba.js?v=5cbaaea8';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -70,19 +70,33 @@ function kostel(k,casti,typ) {
     if (b.tvar) continue;
     if (m2<8 && b.h>13 && h>3) {
       b.tvar='pyramidal'; b.vyskaStrechy=Math.min(h*.59,8);
-    } else if (veze.includes(d) && !b.spodek) {
+    } else if (veze.includes(d) && (!b.spodek || h>=11 && b.p.length>=6)) {
       let nahore=false, spodek=0;
+      let mezikruzi=false;
       for(const q of veze) {
         if(d===q || q.m2<6 || !obsahuje(q,d.x,d.z)) continue;
         if(q.b.h>b.h+1) nahore=true;
-        else if(q.b.h<b.h-.7) spodek=Math.max(spodek,q.b.h);
+        else if(q.b.h<b.h-.7) {
+          spodek=Math.max(spodek,q.b.h);
+          if(q.b.spodek && q.b.h-q.b.spodek<5 && q.m2>m2 && q.b.p.length>=6) mezikruzi=true;
+        }
       }
-      if(!nahore && h>24 && (b.p.length>=6 || h>3.1*Math.sqrt(m2))) {
+      if(!nahore && b.spodek && h>2.7*Math.sqrt(m2)) {
+        // Samostatně mapovaný sanktusník nad křížením lodí.
+        b.tvar='pyramidal';
+        b.vyskaStrechy=h*.74;
+      } else if(!nahore && h>24 && (b.p.length>=6 || h>3.1*Math.sqrt(m2))) {
         b.tvar='pyramidal';
         b.vyskaStrechy=spodek ? Math.min(h-spodek,.49*h) : .307*h;
+        if(mezikruzi && m2>32 && b.p.length>=6 && b.vyskaStrechy>12) b.ban=true;
       }
     } else if (m2>125 && h>12 && m2<5700 && b.p.length<=64 && !b.spodek) {
-      const protahla=(d.x1-d.x0)**2+(d.z1-d.z0)**2>m2*3.1;
+      // Obálka pootočené lodi neudává poměr stran. Využijeme také
+      // nejdelší hranu půdorysu vůči jeho ploše.
+      const protahla=(d.x1-d.x0)**2+(d.z1-d.z0)**2>m2*3.1 || b.p.some(([x,z],i)=>{
+        const [u,v]=b.p[(i+1)%b.p.length];
+        return (u-x)**2+(v-z)**2>m2*1.94;
+      });
       if(protahla && (typ==='church' || typ==='religious')) {
         b.tvar='gabled';
         b.vyskaStrechy=Math.min(h*.32,.72*m2/Math.max(d.x1-d.x0,d.z1-d.z0)+h*.085);
@@ -124,8 +138,29 @@ export function doplnUcel(domy,body,obrysy) {
     });
     return [...casti];
   };
+  // U staveb s dílčími objemy bývá identifikátor bodu shodný s vnějším
+  // obrysem hide_3d. Samotný bod často leží jen v jedné z několika lodí.
+  const obalky=new Map();
+  for (const b of obrysy) {
+    const id=String(b.id).split('/')[0];
+    if(!obalky.has(id)) obalky.set(id,[]);
+    obalky.get(id).push(b);
+  }
+  const pouzite=new Set();
   for(const p of body) {
     if(dotazy<=0) break;
+    if(p.kostel && p.id!=null) {
+      const obalka=obalky.get(String(p.id))?.find(b=>vBudove(b,p.x,p.z));
+      if(obalka && pouzite.has(obalka)) continue;
+      if(obalka && plocha(obalka.p)<22000) {
+        const k=prvek(obalka), casti=prunik(k);
+        if(casti.length) {
+          pouzite.add(obalka);
+          kostel(k,casti,p.typ);
+          continue;
+        }
+      }
+    }
     const skupina=[];
     for (const d of bunky.get(klic(p.x,p.z)) || []) {
       if(--dotazy<=0) break;
@@ -139,7 +174,7 @@ export function doplnUcel(domy,body,obrysy) {
     if(!skupina.length) continue;
     skupina.sort((a,b)=>Number(b.shoda)-Number(a.shoda) || b.d.m2-a.d.m2);
     const k=skupina[0].d;
-    if(p.kostel) {
+    if(p.kostel && !k.b.rodicTyp) {
       const hlavni=skupina.reduce((a,{d})=>d.m2>a.m2 && d.m2<6500 ? d : a,k);
       hlavni.b.typ=p.typ;
       kostel(hlavni,prunik(hlavni),p.typ);
@@ -151,6 +186,7 @@ export function doplnUcel(domy,body,obrysy) {
   // další hmotu. Slouží jako vazba mezi podpěrou, překladem a střechou.
   for(const b of obrysy) {
     if(dotazy<=0) break;
+    if(pouzite.has(b)) continue;
     const k=prvek(b);
     if(k.m2>12500) continue;
     const casti=prunik(k).filter(d=>!d.b.rodic);

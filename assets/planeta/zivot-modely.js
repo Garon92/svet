@@ -1,6 +1,6 @@
-import { autobus, dodavka } from './zivot-autobusy.js?v=0ecac1f9';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=0ecac1f9';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=0ecac1f9';
+import { autobus, dodavka } from './zivot-autobusy.js?v=5cbaaea8';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=5cbaaea8';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=5cbaaea8';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -455,7 +455,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
     autobus:[1.23,1.47,4.14], dodavka:[1.014,1.06,2.4], terenni:[1.02,.92,2.13],
     riksa:[.756,.94,1.36], kolo:[.315,.875,.914], zebra:[.38,.83,1.39], hroch:[.65,.83,1.4],
     liska:[.143,.33,.41], kapybara:[.235,.31,.598], tapir:[.38,.6,1.02],
-    ara:[.091,.139,.24], holub:[.072,.125,.17], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
+    ara:[.091,.139,.24], holub:[.072,.125,.17], pevec:[.046,.102,.107],
+    kachna:[.113,.129,.247], pes:[.162,.317,.423], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
     racek:[.15,.22,.38], volavka:[.22,.42,.41]
   };
   const obalka=new T.Vector3(...(rozmery[typ] || (jeClovek ? [.24,.887,.226] : [.946,.814,2.03])));
@@ -487,6 +488,20 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
         vec3 okraj=abs(misto)-zObalka;
         zViditelnost=smoothstep(.062,.48,max(max(okraj.x,okraj.z),okraj.y));
         ${signal}
+        if(povrchZ>=30. && povrchZ<=35.) {
+          bool samec=zivot.z<.5;
+          if(povrchZ==30.) vColor.rgb=samec ? vec3(.46,.416,.349) : vec3(.409,.216,.088);
+          if(povrchZ==31.) vColor.rgb=samec ? vec3(.009,.106,.063) : vec3(.356,.195,.093);
+          if(povrchZ==32.) vColor.rgb=samec ? vec3(1.,.592,.038) : vec3(.658,.195,.027);
+          if(povrchZ==33.) vColor.rgb=samec ? vec3(.17,.042,.024) : vec3(.396,.238,.108);
+          if(povrchZ==34.) vColor.rgb=samec ? vec3(.966,.899,.801) : vec3(.391,.227,.098);
+          if(povrchZ==35.) vColor.rgb=samec ? vec3(.329,.311,.278) : vec3(.146,.068,.018);
+        }
+        if(povrchZ==36. || povrchZ==37.) {
+          vColor.rgb=zivot.z<.23 ? vec3(.063,.048,.038) : zivot.z<.55 ?
+            vec3(.914,.682,.369) : zivot.z<.79 ? vec3(.558,.195,.046) : vec3(.23,.081,.026);
+          if(povrchZ==37.) vColor.rgb*=.517;
+        }
         if(povrchZ==1. || povrchZ==24. || povrchZ==25.) vColor.rgb=mix(vec3(.185,.068,.035),vec3(.99,.664,.415),fract(zivot.z*11.3));
         ${zima}
         if(povrchZ==8.) {

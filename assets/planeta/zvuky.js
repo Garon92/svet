@@ -1,14 +1,14 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
-import { generator, omez } from './prostor.js?v=0ecac1f9';
-import { delkaKroku } from './kroky.js?v=0ecac1f9';
-import { pokryv, povrchCesty } from './meritko.js?v=0ecac1f9';
-import { banka } from './zvuk-vlny.js?v=0ecac1f9';
-import { amazonie } from './zivot-zvirata.js?v=0ecac1f9';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=0ecac1f9';
+import { generator, omez } from './prostor.js?v=5cbaaea8';
+import { delkaKroku } from './kroky.js?v=5cbaaea8';
+import { pokryv, povrchCesty } from './meritko.js?v=5cbaaea8';
+import { banka } from './zvuk-vlny.js?v=5cbaaea8';
+import { amazonie } from './zivot-zvirata.js?v=5cbaaea8';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=5cbaaea8';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
-const zvire = new Set(['racek','volavka','hroch','zebra','liska','tapir','kapybara','ara','holub']);
+const zvire = new Set(['racek','volavka','hroch','zebra','liska','tapir','kapybara','ara','holub','pevec','kachna','pes']);
 
 function prostor(ctx, hlavni) {
   // Dva časné odrazy od protilehlých fasád, bez zpětné vazby.
@@ -119,6 +119,19 @@ function krajina(ctx) {
       zvuk(t,437,386,.243,.047*s.hlas,s.pan);
       zvuk(t+.21,368,472,.47,.063*s.hlas,s.pan);
       zvuk(t+.49,470,337,.32,.052*s.hlas,s.pan);
+    } else if(o.typ==='pevec' && !o.vyskaLetu && s.r<15) {
+      const f=2320+731*o.barva;
+      for(let j=0;j<3;j++) {
+        zvuk(t+.179*j,f*(1+j*.047),f*.84,.146,.039*s.hlas,s.pan);
+        zvuk(t+.179*j+.021,f*1.84,f*2.1,.051,.011*s.hlas,s.pan);
+      }
+    } else if(o.typ==='kachna' && o.barva>.5) {
+      zvuk(t,.96,.85,.348,.188*s.hlas,s.pan,vzorky.kachna,Math.min(s.mez,3400));
+      zvuk(t+.314,1.08,.87,.27,.12*s.hlas,s.pan,vzorky.kachna,Math.min(s.mez,3400));
+    } else if(o.typ==='pes' && o.krok>.64 && s.r<5.4) {
+      // Krátké zacinkání kovové známky na obojku při klusu.
+      for(let i=0;i<2;i++) zvuk(t+.158*i,1.83+i*.47,1.83+i*.47,.163,
+        .062*s.hlas,s.pan,vzorky.zvonek,Math.min(5270,s.mez));
     } else if((o.typ==='tapir'||o.typ==='kapybara'||o.typ==='liska') && o.krok>.62) {
       zvuk(t,.82,.59,.39,.117*s.hlas,s.pan,vzorky.sum,1950);
     } else if(o.typ==='kolo' && o.jizda>1 && s.radialni<-.5) {

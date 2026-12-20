@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=0ecac1f9';
-import { zaklad, obloha } from './obloha.js?v=0ecac1f9';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=0ecac1f9';
+import { generator } from './prostor.js?v=5cbaaea8';
+import { zaklad, obloha } from './obloha.js?v=5cbaaea8';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=5cbaaea8';
 
 function sum() {
   const gen = generator('obloha');
@@ -99,7 +99,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       }
       prales+=(hustota-prales)*(1-Math.exp(-dt*2.7));
       s.fog.color.copy(opar).lerp(svitListi,prales*den*.64);
-      s.fog.density = .000855 - .000326 * vyska + .0067 * mlha + zakryti * .00068 + prales*.0091;
+      s.fog.density = (data.pohori ? .00055 - .000224 * vyska : .000855 - .000326 * vyska) + .0067 * mlha + zakryti * .00068 + prales*.0091;
       uniformy.mlha.value = s.fog.density;
       uniformy.den.value = den;
       uniformy.teplo.value = teplo;

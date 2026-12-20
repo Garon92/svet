@@ -30,6 +30,9 @@ vec3 vykresli(vec3 dir){
   vec2 p=svet.xz;
   float d=distance(bod,cameraPosition);
   float h=max(.0,hloubkaVody(p));
+  // Místní hladina řeky nebo jezera neplatí pro další údolí.
+  // Pokračování vody za okrajem povolíme jen od mokrého břehu sítě.
+  if(jezero && max(abs(bod.x),abs(bod.z))>sirka*.5 && h<=0.) discard;
   float melko=1.-smoothstep(.0,3.3,h);
   float dal=1.-smoothstep(70.,640.,d);
   float detail=1.-smoothstep(.7,4.6,max(length(dFdx(p)),length(dFdy(p))));

@@ -1,7 +1,7 @@
 // Počítáme místní intenzitu činnosti z mapy, nikoli počet skutečných lidí.
 // Sto metrů je dost pro jednu stranu bloku, mírné vyhlazení přidá i okolní ulice.
-import { pokryv, povrchCesty } from './meritko.js?v=0ecac1f9';
-import { generator, omez } from './prostor.js?v=0ecac1f9';
+import { pokryv, povrchCesty } from './meritko.js?v=5cbaaea8';
+import { generator, omez } from './prostor.js?v=5cbaaea8';
 
 export function ruch(data) {
   const N = 32, D = 100;
@@ -18,8 +18,8 @@ export function ruch(data) {
     zastavba[k] += Math.min(3000, Math.abs(plocha)*.5)*Math.sqrt(patra);
     n[k]++;
   }
-  for (const { p, zakaz } of data.trasy || []) {
-    if (zakaz) continue;
+  for (const { p, zakaz, trida, koleje } of data.trasy || []) {
+    if (zakaz || trida==='rail' || koleje) continue;
     for (let i=1; i<p.length; i++) {
       const [x,z] = p[i-1], dx = p[i][0]-x, dz = p[i][1]-z;
       const delka = Math.hypot(dx,dz), kusu = Math.ceil(delka/50);

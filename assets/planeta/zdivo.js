@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=0ecac1f9';
-import { typ } from './ctvrt.js?v=0ecac1f9';
-import { omez } from './prostor.js?v=0ecac1f9';
+import { zed } from './ucel.js?v=5cbaaea8';
+import { typ } from './ctvrt.js?v=5cbaaea8';
+import { omez } from './prostor.js?v=5cbaaea8';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -29,6 +29,10 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
     f.kod=plna; return;
   }
   const foto=!dvur && i===d.pruceli?.hrana && !!(d.pruceli.roztec || d.pruceli.osy?.length);
+  if (d.rada && !dvur && !foto && Math.abs(f.ux*d.rada.sx+f.uz*d.rada.sz)<.21) {
+    f.kod=plna;
+    return;
+  }
   const a=d.arch, prosklena=a===typ.sklo || a===typ.kancelare;
   const stredX=.5*(x+xx), stredZ=.5*(z+zz);
   // Při dotyku sousedních půdorysů bývá i pás vyčnívající nad nižší

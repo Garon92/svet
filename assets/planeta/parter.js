@@ -1,7 +1,7 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=0ecac1f9';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=5cbaaea8';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -170,7 +170,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
     }
   }
   // Svod je úzký hranol se světlým okrajem a tmavšími objímkami.
-  if (!kostel && L>6 && styl>.16 && v>2.9 && rozpocet.vyzdoba>20) {
+  if (!kostel && (!d.rada || d.spoje?.length===1) && L>6 && styl>.16 && v>2.9 && rozpocet.vyzdoba>20) {
     const t=styl<.56 ? .462 : L-.462;
     const svod=historicky ? barva(0x73634f) : barva(0x68706d);
     kvadr(svod,t-.047,t+.047,.16,v-.115,.047,.18,.88);
@@ -211,7 +211,8 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
     const desky=panel ? omitka : rimsa;
     const zabradli=letni && styl>.47 ? drevo : kov;
     const sloupky=veranda && a!==typ.posuvne && L<15.2;
-    const pocet=Math.min(patra,francouzsky ? 3 : 7);
+    const pocet=Math.min(patra,francouzsky ? 3 : d.rada ? 15 : 7);
+    const lodzie=d.rada && styl>.21;
     for (let j=1;j<pocet && rozpocet.vyzdoba>22;j++) {
       const y=h+(j-1)*krok;
       if (y<2.63 || y>v-1.6) continue;
@@ -223,9 +224,12 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
         deska(kov,l,r,y+.61,y+.93,R,R,.9,-8);
       } else deska(zabradli,l,r,y,y+.928,R,R,.8,-8);
       for (const t of [l,r]) {
-        bok(zabradli,t,y,y+.938,0,R,.77,-8);
-        deska(zabradli,t-.046,t+.046,y,y+1,R,R,.87);
+        const hrana=lodzie ? Math.min(y+krok,v-.13) : y+1;
+        if(lodzie) bok(desky,t,y,hrana,0,R,.54);
+        else bok(zabradli,t,y,y+.938,0,R,.77,-8);
+        deska(lodzie ? rimsa : zabradli,t-.046,t+.046,y,hrana,R,R,.87);
       }
+      if(lodzie && j===pocet-1) lista(desky,l,r,Math.min(y+krok,v-.13)-.14,Math.min(y+krok,v-.13),R);
       if (sloupky) {
         const y0=y-krok<.4 ? .02 : y-krok;
         const n=Math.max(2,Math.round((r-l)/3.7));
@@ -236,7 +240,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka) {
         }
       }
       const zelena=d.pruceli?.zelena ?? (teple ? .08 : letni ? .32 : .19);
-      if (zelena>.09 && (styl+j*.319)%1<zelena+.29) {
+      if (zelena>.09 && ((d.stylSekce??styl)+j*.319)%1<zelena+.29) {
         const t=l+.31, u=Math.min(l+1.19,r-.18);
         deska(plachta,t,u,y+.59,y+.818,R+.047,R+.047,.82);
         deska(rostlina,t-.078,u+.078,y+.779,y+1.094,R+.064,R+.064,.94,-18);

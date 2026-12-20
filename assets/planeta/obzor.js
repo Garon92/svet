@@ -1,53 +1,126 @@
-import { omez } from './prostor.js?v=0ecac1f9';
+import { omez } from './prostor.js?v=5cbaaea8';
 
-// Soustředné pásy od všech čtyř hran sítě bez mezer mezi vrcholy.
-// Vzdálená mapa má menší rozlišení. Za dosahem dlaždic necháme v oparu
-// pokračovat poslední dostupnou výšku, nepřidáváme náhodné pohoří.
-export function obzor(T, data, teren, uspora) {
-  const { size, step, dalka, waterLevel } = data;
-  const n = size - 1, r = n * step * .5, delka = 4 * n;
-  const pasy = uspora ? [0, 60, 135, 250, 405, 600, 870, 1250, 1740, 2620] :
-    [0, 42, 91, 145, 210, 285, 365, 450, 545, 650, 770, 910, 1070, 1260, 1500, 1810, 2180, 2660, 3300];
-  const body = new Float32Array(delka * pasy.length * 3);
-  const barvy = new Float32Array(body.length);
-  const index = new Uint16Array((pasy.length - 1) * delka * 6);
-  let poradi = 0;
-  function vyska(x, z) {
-    const a = 80 + x / 64, b = 80 + z / 64;
-    const i = Math.floor(a), j = Math.floor(b), k = i + j * 161, u = a - i, v = b - j;
-    return (1 - v) * ((1 - u) * dalka[k] + u * dalka[k + 1]) +
-      v * ((1 - u) * dalka[k + 161] + u * dalka[k + 162]) - waterLevel;
+// Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
+// pixelů, převod z Mercatorovy projekce už proběhl ve workeru.
+export function vzorekHor({pole, n, krok}, x, z) {
+  const a = (n-1)/2 + x/krok, b = (n-1)/2 + z/krok;
+  if (a<0 || b<0 || a>n-1 || b>n-1) return NaN;
+  const i = Math.min(n-2, Math.floor(a)), j = Math.min(n-2, Math.floor(b));
+  const k = i+j*n, u = a-i, v = b-j;
+  return (1-v)*((1-u)*pole[k]+u*pole[k+1]) + v*((1-u)*pole[k+n]+u*pole[k+n+1]);
+}
+
+function odstup(dosah, uspora) {
+  const pasy = [0];
+  const nasobek = uspora ? 1.65 : 1;
+  for(let d=0; d<dosah; ) {
+    const krok = omez(45+d*.046, 45, 870);
+    d = Math.min(dosah, d + nasobek*krok);
+    pasy.push(d);
   }
-  for (let i = 0; i < delka; i++) {
-    const strana = Math.floor(i / n), t = i % n;
-    const k = [t, n + t * size, n * size + n - t, (n - t) * size][strana];
-    const x = teren.body[k * 3], z = teren.body[k * 3 + 2], h = teren.body[k * 3 + 1];
+  return pasy;
+}
+
+// Přízemní opar pohlcuje sídla u paty hor. Nad ním záleží na celé
+// dráze paprsku, výšce a počasí. V mlze zůstane i hřeben skrytý.
+function vzdusnaPerspektiva(material, data, osvetleni) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.sezonaHor = osvetleni.sezona;
+    shader.uniforms.skalaHor = osvetleni.zrno;
+    shader.uniforms.hraniceSnehu = {value: (data.oblast?.snih ?? 4500)-data.waterLevel};
+    shader.vertexShader = 'varying vec3 hora; varying float sklonHor;\n' +
+      shader.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+        hora = position;
+        sklonHor = normal.y;`);
+    shader.fragmentShader = `varying vec3 hora;
+      varying float sklonHor;
+      uniform vec3 sezonaHor;
+      uniform sampler2D skalaHor;
+      uniform float hraniceSnehu;
+      ` + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 masiv = hora.xz + hora.y*vec2(.31,.18);
+        vec3 usek = texture2D(skalaHor,masiv/8200.).rgb-.5;
+        vec3 ryhy = texture2D(skalaHor,masiv/2800.+.012*usek.rb).rgb-.5;
+        float kamen = max(1.-smoothstep(.68,.985,sklonHor),smoothstep(-1320.,-650.,hora.y-hraniceSnehu));
+        float zavete = hora.y-hraniceSnehu+sezonaHor.z*880.+(sklonHor-.89)*1350.+240.*usek.r+380.*ryhy.b;
+        float led = smoothstep(-100.,70.,zavete)*smoothstep(.47,.89,sklonHor+usek.b*.4+ryhy.r*.33);
+        vec3 skala = vec3(.19,.178,.175)*(.79+.16*sklonHor);
+        vec3 svah = mix(diffuseColor.rgb,skala,kamen);
+        svah *= clamp(.86+usek.r*.62+ryhy.b*.97+ryhy.g*.34,.28,1.42);
+        vec3 zima = vec3(.84,.9,.98)*(.97+usek.b*.23+ryhy.r*.29);
+        float mira = smoothstep(1280.,1900.,max(abs(hora.x),abs(hora.z)));
+        diffuseColor.rgb = mix(diffuseColor.rgb,mix(svah,zima,led),mira);
+      `).replace('#include <fog_fragment>', `
+      #ifdef USE_FOG
+        float draha = distance(hora,cameraPosition);
+        float vyska = hora.y-cameraPosition.y;
+        float mlha = max(0.,fogDensity-.00064);
+        float nizko = exp(-pow(max(0.,vFogDepth)*fogDensity,2.));
+        float hloubka = 1.-smoothstep(-240.,820.,vyska);
+        float hory = exp(-.16-hloubka*.66-draha*(.000024+hloubka*.000070+mlha*.22)-mlha*1450.);
+        float videt = mix(nizko,hory,smoothstep(1280.,2040.,max(abs(hora.x),abs(hora.z))));
+        float okraj = 1.-smoothstep(33800.,40950.,max(abs(hora.x),abs(hora.z)));
+        gl_FragColor.rgb = mix(fogColor,gl_FragColor.rgb,videt*okraj);
+      #endif`);
+  };
+}
+
+export function obzor(T, data, teren, uspora, osvetleni) {
+  const {size, step, dalka, waterLevel, predhuri, pohori} = data;
+  const n = size-1, r = n*step/2, delka = 4*n;
+  const blizko = dalka && {pole:dalka, n:161, krok:64};
+  const posledni = pohori || predhuri;
+  const dosah = posledni ? (posledni.n-1)*posledni.krok/2 : r+3300;
+  const pasy = odstup(dosah-r, uspora);
+  // První řada kopíruje úplně každý vrchol místního terénu. Další
+  // potřebují jen každý druhý až čtvrtý směr, i na švu bez děr.
+  const pomer = n%4 ? 1 : uspora ? 4 : 2;
+  const sirka = delka/pomer, pocet = delka+sirka*(pasy.length-1);
+  const body = new Float32Array(pocet*3), barvy = new Float32Array(body.length);
+  const Index = pocet>65535 ? Uint32Array : Uint16Array;
+  const index = new Index((delka+sirka*(2*pasy.length-3))*3);
+  const barva = data.oblast?.region==='suche' ? [.56,.34,.18] : [.065,.155,.095];
+  let poradi = 0;
+  for(let i=0; i<delka; i++) {
+    const s = Math.floor(i/n), t = i%n;
+    const k = [t,n+t*size,n*size+n-t,(n-t)*size][s];
+    const x = teren.body[k*3], z = teren.body[k*3+2], h = teren.body[k*3+1];
+    body.set([x,h,z],i*3);
+    for(let c=0;c<3;c++) barvy[i*3+c] = teren.barvy[k*3+c];
+    if(i%pomer) continue;
     let dal = h;
-    for (let j = 0; j < pasy.length; j++) {
-      const krok = pasy[j], a = j * delka + i, b = j * delka + (i + 1) % delka;
-      const xx = x * (1 + krok / r), zz = z * (1 + krok / r);
-      const vzorek = dalka && vyska(xx, zz);
-      if (Number.isFinite(vzorek)) dal = vzorek;
-      const f = omez(krok / 195, 0, 1);
-      const y = h + (dal - h) * f;
-      body.set([xx, y, zz], a * 3);
-      if (j) {
-        index.set([a - delka, b - delka, a, b - delka, b, a], poradi);
-        poradi += 6;
-      }
-      for (let c = 0; c < 3; c++) {
-        const snih = y + waterLevel > 4500;
-        const barva = snih ? [.71, .8, .91][c] : data.oblast?.region === 'suche' ? [.56, .34, .18][c] : [.09, .208, .135][c];
-        barvy[a * 3 + c] = teren.barvy[k * 3 + c] * (1 - f) + barva * f;
+    for(let j=1; j<pasy.length; j++) {
+      const krok = pasy[j], d = r+krok;
+      const xx = x*d/r, zz = z*d/r;
+      const od = delka+(j-1)*sirka, a = od+i/pomer, b = od+(i/pomer+1)%sirka;
+      const mistni = blizko ? vzorekHor(blizko,xx,zz) : NaN;
+      const stred = predhuri ? vzorekHor(predhuri,xx,zz) : NaN;
+      const daleko = pohori ? vzorekHor(pohori,xx,zz) : NaN;
+      if(Number.isFinite(daleko)) dal = daleko-waterLevel;
+      if(Number.isFinite(stred)) dal += (stred-waterLevel-dal)*(pohori ? omez((6080-d)/1580,0,1) : 1);
+      if(Number.isFinite(mistni)) dal += (mistni-waterLevel-dal)*(posledni ? omez((3700-d)/1650,0,1) : 1);
+      const f = omez(krok/(predhuri ? 260 : 530),0,1);
+      const zakriveni = (xx*xx+zz*zz)/12742000;
+      body.set([xx,h+f*(dal-h-zakriveni),zz],a*3);
+      for(let c=0;c<3;c++) barvy[a*3+c] = teren.barvy[k*3+c]*(1-f)+barva[c]*f;
+      if(j===1) {
+        for(let l=i; l<i+pomer; l++) {
+          index.set([l,(l+1)%delka,a],poradi); poradi+=3;
+        }
+        index.set([(i+pomer)%delka,b,a],poradi); poradi+=3;
+      } else {
+        index.set([a-sirka,b-sirka,a,b-sirka,b,a],poradi); poradi+=6;
       }
     }
   }
   const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.BufferAttribute(body, 3));
-  geo.setAttribute('color', new T.BufferAttribute(barvy, 3));
-  geo.setIndex(new T.BufferAttribute(index, 1));
+  geo.setAttribute('position',new T.BufferAttribute(body,3));
+  geo.setAttribute('color',new T.BufferAttribute(barvy,3));
+  geo.setIndex(new T.BufferAttribute(index,1));
   geo.computeVertexNormals();
-  const sit = new T.Mesh(geo, new T.MeshLambertMaterial({ vertexColors: true }));
+  const material = new T.MeshLambertMaterial({vertexColors:true});
+  if(pohori && osvetleni) vzdusnaPerspektiva(material,data,osvetleni);
+  const sit = new T.Mesh(geo,material);
   sit.userData.druh = 'obzor';
   return sit;
 }

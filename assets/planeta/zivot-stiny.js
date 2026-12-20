@@ -4,7 +4,7 @@ const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
   terenni:[2.57,5.24], riksa:[1.86,3.54], auto:[2.44,4.91],
   volavka:[.53,.81], racek:[.49,.67], zebra:[1.47,2.84], lavicka:[1.25,1.3],
-  holub:[.35,.49], tapir:[1.54,2.67], kapybara:[.79,1.63], liska:[.54,1.12],
+  holub:[.35,.49], pevec:[.23,.38], pes:[.64,1.26], tapir:[1.54,2.67], kapybara:[.79,1.63], liska:[.54,1.12],
 };
 const chodec=[1.11,1.34];
 

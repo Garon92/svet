@@ -88,6 +88,13 @@ function hrebety(d, vloz) {
 const tvary = {
   dome: [[.97,.25],[.84,.54],[.58,.81],[.26,.96]],
   onion: [[.98,.22],[.88,.42],[.61,.56],[.28,.67],[.13,.77],[.065,.91]],
+  // Vysoká měděná báň s lucernou. Pásy 4 jsou pozlacené, 5 jsou
+  // obloukové otvory mezi sloupky. Profil vychází z výšky horního dílu.
+  lucerna: [[.984,.019,4],[.88,.114],[.71,.168],[.486,.213],
+    [.467,.227,4],[.455,.384,5],[.50,.393,4],[.61,.438],
+    [.65,.486],[.61,.525],[.44,.55],[.29,.587],[.24,.607,4],
+    [.227,.712,5],[.284,.731,4],[.325,.76],[.276,.793],
+    [.128,.835],[.043,.886],[.093,.904,4],[.051,.925,4],[.019,.946]],
   jehlan: [[.67,.08],[.34,.57],[.21,.63],[.18,.72]],
   mansarda: [[.61,.77]],
   // Kruhový pavilon. Vyložené okraje kryjí tmavé dřevěné bubny.
@@ -265,7 +272,7 @@ export function sitStrechy(d) {
       troj.push(t);
     }
   }
-  const profil = tvary[d.modelStrechy];
+  const profil = d.lucerna ? tvary.lucerna : tvary[d.modelStrechy];
   if (d.svah) sikmeSvahy(d,vloz);
   else if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
   else if (d.osa!=null) valba(d,vloz);
@@ -275,6 +282,12 @@ export function sitStrechy(d) {
     for (const [r,h,material] of profil) {
       const vyssi=d.p.map(([u,v])=>[x+(u-x)*r, z+(v-z)*r, h*d.hreben]);
       for (let i=0, j=rada.length-1; i<rada.length; j=i++) {
+        if(material===5) {
+          const a=[...rada[j],0,0], b=[...rada[i],1,0];
+          const c=[...vyssi[i],1,1], e=[...vyssi[j],0,1];
+          vloz(a,b,c,material); vloz(a,c,e,material);
+          continue;
+        }
         // U vysokých středoevropských věží přidáme na obvodu stylizované
         // fiály. Jejich základna vyplňuje právě jeden původní lichoběžník.
         if (d.fialy && i%2===0 && (r===.67 || r===.21)) {
@@ -297,7 +310,7 @@ export function sitStrechy(d) {
       rada=vyssi;
     }
     const spicka=[x,z,d.hreben];
-    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' ? 4 : 0);
+    for (let i=0,j=rada.length-1; i<rada.length; j=i++) vloz(rada[j],rada[i],spicka,d.modelStrechy==='pagoda' || d.lucerna ? 4 : 0);
   } else hrebety(d,vloz);
   ulozene.set(d,troj);
   return troj;
@@ -306,7 +319,7 @@ export function sitStrechy(d) {
 export function vyskaStrechy(d,x,z) {
   const v=[x,z];
   // U převisů leží první průsečík shora na nejvyšším prstenci.
-  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda';
+  const sit=sitStrechy(d), shora=d.modelStrechy==='pagoda' || d.lucerna;
   for (let i=0;i<sit.length;i++) {
     const [a,b,c]=sit[shora ? sit.length-1-i : i];
     const s=kriz(a,b,c), u=kriz(v,b,c)/s, t=kriz(a,v,c)/s;

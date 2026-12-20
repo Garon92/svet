@@ -120,6 +120,26 @@ const mista=[
   ['fjords',167.92,-44.668,56],
   ['fiji',178.43,-18.14,227],
   ['tahiti',-149.57,-17.54,115],
+  ['times',-73.985263,40.7578496,299.18],
+  ['empire',-73.9854538,40.7488348,119.12],
+  ['san',-122.4144308,37.7929584,170.96],
+  ['wtc',-74.0091473,40.7108301,212.65],
+  ['kampa',14.411496,50.086487,102],
+  ['vit',14.399289,50.09046,60],
+  ['kostel',14.752168,50.16636,105],
+  ['rada',14.747774,50.16308,9],
+  ['sid',14.341296,50.048756,130],
+  ['jez',14.75399,50.16825,311],
+  ['pevnina',14.75765,50.16906,19],
+  ['vlak',14.76876,50.17204,57],
+  ['mostek',14.750274,50.16634,354],
+  ['amster',4.90308,52.36891,110],
+  ['letna',14.42007,50.0968,145],
+  ['svaty',14.40033,50.09033,5],
+  ['japon',138.84232,35.42249,231],
+  ['polana',20.178,49.12,319],
+  ['ande',-70.632,-33.442,85],
+  ['pristav',14.75776,50.1697,37],
   ['antarktida',166.668,-77.845,98],
 ];
 const cil=process.env.PLANETA_FOTO;
@@ -141,6 +161,9 @@ function kontrola(){
         if(d.druh==='zaklad'){
           window.vyrez=test;
           const {domy,trasy,heights,kod,size,step}=d.data;
+          for(const prehled of [d.data.pohori,d.data.predhuri]){
+            if(prehled) over(prehled.pole.length===prehled.n**2 && prehled.pole.every(Number.isFinite),'obzor');
+          }
           over(heights.every(Number.isFinite),'výšky');
           over(d.teren.body.every(Number.isFinite) && d.teren.barvy.every(Number.isFinite),'terén');
           over(domy.every(b=>Number.isFinite(b.y) && Number.isFinite(b.min) && b.y>=b.min),'budovy');

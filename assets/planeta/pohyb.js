@@ -1,7 +1,7 @@
-import { prekazky } from './prekazky.js?v=0ecac1f9';
-import { kolizePamatek } from './pamatky.js?v=0ecac1f9';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=0ecac1f9';
-import { POSTAVA, povrchCesty } from './meritko.js?v=0ecac1f9';
+import { prekazky } from './prekazky.js?v=5cbaaea8';
+import { kolizePamatek } from './pamatky.js?v=5cbaaea8';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=5cbaaea8';
+import { POSTAVA, povrchCesty } from './meritko.js?v=5cbaaea8';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.

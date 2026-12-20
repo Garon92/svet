@@ -1,17 +1,18 @@
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=0ecac1f9';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=5cbaaea8';
 import * as T from '../vendor/three-187/three.module.js';
-import { panel } from './panel.js?v=0ecac1f9';
-import { mapaPuvodu } from './puvod.js?v=0ecac1f9';
-import { srazky } from './srazky.js?v=0ecac1f9';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=0ecac1f9';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=0ecac1f9';
-import { ozvuceni } from './zvuky.js?v=0ecac1f9';
-import { zacatek } from './cesta.js?v=0ecac1f9';
-import { proud } from './proud.js?v=0ecac1f9';
-import { vytvorCestovatele } from './cestovatel.js?v=0ecac1f9';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=0ecac1f9';
+import { tipNaZvire } from './zivot.js?v=5cbaaea8';
+import { panel } from './panel.js?v=5cbaaea8';
+import { mapaPuvodu } from './puvod.js?v=5cbaaea8';
+import { srazky } from './srazky.js?v=5cbaaea8';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=5cbaaea8';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=5cbaaea8';
+import { ozvuceni } from './zvuky.js?v=5cbaaea8';
+import { zacatek } from './cesta.js?v=5cbaaea8';
+import { proud } from './proud.js?v=5cbaaea8';
+import { vytvorCestovatele } from './cestovatel.js?v=5cbaaea8';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=5cbaaea8';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=0ecac1f9';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=5cbaaea8';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -46,7 +47,7 @@ export function otevri(api) {
   let pripraveno = false, lokalita, scena, grafika, svet, postava, fyzika, data, snimek;
   let prvni, dalekohled, uvod, ulozeni = false;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
-  const kamera = new T.PerspectiveCamera(60, 1, .075, 6000);
+  const kamera = new T.PerspectiveCamera(60, 1, .075, 66000);
 
   const uspora = api.uspora || matchMedia('(pointer:coarse)').matches;
   const merit = {};
@@ -161,6 +162,9 @@ export function otevri(api) {
       druzice: snimky.druzice, strechy: snimky.strechy, foto: snimky.prameny?.length || 0,
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
+      zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
+      koleje: data.meta?.koleje || 0, zavesy: data.meta?.zavesy || 0,
+      dohled: data.pohori ? 40960 : 0, usgs3dep: !!data.meta?.usgs3dep,
       gem15: !!data.meta?.gem15, chm: !!snimky.chm, dmr5g: !!data.meta?.dmr5g, dmp: !!data.meta?.dmp, dmpDomy: data.meta?.dmpDomy || 0,
       osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0, pruchody: data.meta?.pruchody || 0,
       ortofoto: !!data.meta?.ortofoto, travniky: data.meta?.travniky || 0, sady: data.meta?.sady || 0,
@@ -278,6 +282,8 @@ export function otevri(api) {
       const online = lokalita.id === 'online';
       const [x, y] = doMapy(data.origin, fyzika.p.x, fyzika.p.z);
       radek('Tady jsi', y.toFixed(5) + '°, ' + x.toFixed(5) + '° · přibližně ' + Math.round(fyzika.p.y + data.waterLevel) + ' m n. m.');
+      const tip = tipNaZvire(data, fyzika.p);
+      if (tip) radek('Zvířata poblíž', tip);
       if (data.domy.length || data.trasy.length) {
         const prepinac = prvek('button', puvod ? 'Vypnout zvýraznění' : 'Zvýraznit původ v krajině');
         prepinac.className = 'zp-puvod';
@@ -296,6 +302,9 @@ export function otevri(api) {
       if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
       if (v.mosty) radek('Mosty', 'Polohu mostů ukazuje mapa. Výšku nad hladinou, tvar mostovky, pilíře a zábradlí odhadla hra.');
+      if (v.koleje) radek('Železnice', 'Polohu kolejí známe z mapy. Příhradové nosníky jsou odhad. Hra při přesunu na ulici vynechává koleje i neveřejné lávky.');
+      if (v.zvonice) radek('Věže kostelů', 'U některých kostelů lze z půdorysu a dostupných výšek odhadnout samostatnou zvonici. Její silueta je přibližná.');
+      if (v.rady) radek('Souvislé domy', 'Počet dílů seskupených do souvislých řad je ' + v.sekce + '. Odhadujeme je podle společných zdí, výšek a tvaru.');
       if (v.pruchody) radek('Průchody', 'Některé krátké pěší spojky vedou skrz budovy. Šířku, výšku i tvar průchodu odhadujeme podle mapy stavby a cest.');
       if (v.overture) radek('Podrobné budovy', 'Z mapy Overture pochází ' + v.overture + ' půdorysů včetně částí staveb.');
       if (v.domy) radek('Rozměry staveb', 'U ' + v.vysky + ' půdorysů je v mapě zapsaná výška. U ' + v.patra + ' ji odvozujeme z počtu pater.');
@@ -303,6 +312,8 @@ export function otevri(api) {
       if (v.rso) radek('České budovy', 'S půdorysy jsme spojili údaje ČSÚ. Počet nadzemních podlaží známe u ' + v.rsoPatra + ' budov' + (v.rsoRozsah ? ', u dalších ' + v.rsoRozsah + ' známe rozpětí' : '') + '. Přiřazení i výška v metrech jsou odhady.');
       if (v.dmr5g || v.dmp) radek('Český výškopis', (v.dmr5g ? 'Terén v okolí vychází z DMR 5G. ' : '') +
         (v.dmp ? 'Srovnáním povrchu se zemí jsme zpřesnili odhad výšky ' + v.dmpDomy + ' staveb nebo jejich částí. Stromy mohou zakrývat střechy.' : ''));
+      if (v.dohled) radek('Hory na obzoru', 'Reliéf v okolí do 41 km pochází z ' + (data.meta?.zaloha ? 'hrubého přehledu ETOPO.' : 'výškových dlaždic Mapzen.') + ' Dohled závisí na počasí. Pro výhled na hory zkus v nabídce počasí Slunce.');
+      if (v.usgs3dep) radek('Podklad ulic', 'Mapzen v USA kombinuje výškopis USGS NED / 3DEP s dalšími daty. Ulice v zástavbě navíc vyhlazujeme.');
       if (v.gem15) radek('Podrobnější terén', 'Tvar krajiny v okolí pomohl určit experimentální model GEM-15 s rozestupem vzorků asi 15 metrů.');
       if (v.chm) radek('Koruny stromů', 'V okolí jsme využili podrobnější mapu výšek korun CHMv2. Výšku odhaduje z družicových snímků. Jednotlivé druhy a polohu kmenů odhaduje hra.');
       if (v.openBuildings) radek('Výška ze snímků', 'U ' + v.openBuildings + ' částí staveb vycházíme z modelu Open Buildings Temporal pro rok 2023.');
@@ -348,6 +359,7 @@ export function otevri(api) {
         obsah.append(a);
       }
       if (v.dmr5g || v.dmp) obsah.append(prvek('small','© ČÚZK · ' + [v.dmr5g && 'DMR 5G', v.dmp && 'DMP OK'].filter(Boolean).join(' a ') + ' · upravená výšková data · CC BY 4.0 · ags.cuzk.gov.cz/opendata/'));
+      if (v.usgs3dep) obsah.append(prvek('small','USGS · NED / 3DEP · The National Map přes Mapzen'));
       if (v.gem15) obsah.append(prvek('small','GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno'));
       if (v.chm) obsah.append(prvek('small','© Meta / Data for Good a WRI · CHMv2 · Taylor Geospatial Engine Labs, CC BY 4.0 · převzorkováno · source.coop/tge-labs/meta-chm-v2'));
       if (v.openBuildings) obsah.append(prvek('small','Google Open Buildings Temporal 2023 · obsahuje upravená data Copernicus Sentinel · ODbL 1.0'));
@@ -512,6 +524,7 @@ export function otevri(api) {
       if (data.meta?.rso) radky.push('© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
       if (data.meta?.ortofoto) radky.push('© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0');
       if (data.meta?.dmr5g || data.meta?.dmp) radky.push('© ČÚZK · odvozený výškopis · CC BY 4.0');
+      if (data.meta?.usgs3dep) radky.push('USGS · NED / 3DEP · The National Map přes Mapzen');
       if (data.meta?.gem15) radky.push('GEM-15 v1.1 · This dataset is produced by Google · CC BY 4.0 · převzorkováno');
       if (sn.chm) radky.push('CHMv2 © Meta / WRI a Taylor Geospatial Engine Labs · převzorkováno · CC BY 4.0');
       if (data.meta?.openBuildings) radky.push('Google Open Buildings Temporal 2023 · upravená data Copernicus Sentinel · ODbL 1.0');
@@ -596,7 +609,7 @@ export function otevri(api) {
     // Odečti stejný počátek od celé scény i kamery, fyzika dále pracuje v souřadnicích výřezu.
     pocatek.set(Math.round(p.x / DIL) * DIL, 0, Math.round(p.z / DIL) * DIL);
     scena.position.copy(pocatek).negate();
-    svet.krok(model.position, kamera.position, dt, pocatek, p.vyska + pristani * 140, stav);
+    svet.krok(model.position, kamera.position, dt, pocatek, p.vyska + pristani * 140, stav, p);
     kamera.position.sub(pocatek);
     kapky.priprav(scena, kamera, stav, pocatek);
     grafika.render(scena, kamera);

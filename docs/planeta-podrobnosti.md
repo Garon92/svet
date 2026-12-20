@@ -6,7 +6,7 @@ Hra vybírá vrstvy podle místa přistání. Mapové obrysy, dopočítané vý�
 
 | Co hra zjišťuje | Přednostní zdroj | Kde získá náhradní údaj |
 | --- | --- | --- |
-| Nadmořská výška terénu | V Česku DMR 5G, jinde podle pokrytí GEM-15 DTM | Mapzen Terrain Tiles, při výpadku [místní reliéf](planeta-online.md) |
+| Nadmořská výška terénu | V Česku DMR 5G, ve většině USA Mapzen, jinde podle pokrytí GEM-15 DTM | Mapzen Terrain Tiles, při výpadku [místní reliéf](planeta-online.md) |
 | Půdorysy budov | OpenFreeMap podle OpenStreetMap | V oblastech mimo evropský výřez doplnění z VIDA |
 | Počet nadzemních podlaží | Tam, kde lze přiřadit budovu, český RSO a značky OSM | V ostatních případech odhad podle výšky a typu budovy |
 | Výška střechy | Přímá výška v mapě, v Česku poté rozdíl DMP OK a DMR 5G | Známý počet podlaží, podle pokrytí Open Buildings Temporal, průměr GHSL, okolní stavby a model podle typu domu |
@@ -65,9 +65,48 @@ Bod musí ležet v půdorysu mimo dvůr. Při více kandidátech má přednost v
 
 ## Terén mimo Česko
 
+### USA a Portoriko
+
+[Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) v USA kombinují několik [zdrojů výškopisu](https://github.com/tilezen/joerd/blob/master/docs/data-sources.md), včetně [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program/about-3dep-products-services), dříve National Elevation Dataset (NED). [Podmínky a poděkování poskytovatelům](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Zaokrouhlení v síti ani výsledné herní metry nevyjadřují přesnost měření.
+
+Při ověření hlavička `x-amz-meta-x-imagery-sources` u [dlaždice Times Square](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/2412/3078.png) uvedla mimo jiné USGS NED v kroku 1/3 úhlové vteřiny. V [San Franciscu](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/13/1310/3165.png) uvedla NED Topobathy v kroku 1/9 úhlové vteřiny. Hra v souvislé části USA, na Havaji a v Portoriku ponechá výšky z již načtené vrstvy Mapzen. V těchto oblastech vynechá požadavek na GEM-15, který na Manhattanu obsahoval výrazné zbytky střech. Nepotřebuje další síťovou službu ani přímé stahování výřezů od USGS.
+
+Přesné složení jednotlivých dlaždic se liší a může zahrnout i jiné zdroje, například SRTM. Prohlížeč k uvedené hlavičce při načítání z cizí domény nemá vždy přístup. Příznak `meta.usgs3dep` proto znamená regionální volbu výškopisu Mapzen. Pro rozpoznání státu stačí jednoduchá mapa atlasu včetně okolních bodů na pobřeží. U hranic a ostrovů může být volba nepřesná.
+
+### Družicový model mimo tyto oblasti
+
 [Google GEM-15 v1.1](https://developers.google.com/earth-engine/datasets/catalog/projects_climate-and-sustainability_assets_gem-15_v1_1) je experimentální model z optických stereosnímků. **This dataset is produced by Google**. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [Batchu a kol.](https://doi.org/10.31223/X55N75), [katalog STAC](https://storage.googleapis.com/climate-and-sustainability/gem-15_v1.1.0/stac/catalog.json). Hra převádí patnáctimetrový model terénu v příslušné zóně UTM na místní síť. Výšky se vztahují ke geoidu EGM2008. Veřejná verze nepokrývá například Rusko, Čínu, Mongolsko, Grónsko ani Antarktidu. Model vynechává vodu, led a sníh. V hustém lese či složité zástavbě mohou v terénu zůstat části vegetace nebo domů.
 
 Zkoušený model povrchu DSM ukládá společně pět pásem. V souborech zahrnujících Prahu, Paříž, Rio de Janeiro a čtyři další oblasti měl medián délky běžného bloku nad 200 kB podle oblasti 3,49 až 4,22 MB. Na okrajích by bylo třeba stáhnout až čtyři takové bloky. Kvůli přenosu a smíchání střech s okolím v patnáctimetrových buňkách hra používá pouze terén DTM.
+
+## Terén pod domy a ulicemi
+
+[Úprava reliéfu v pracovní vrstvě](../assets/planeta/podklad-mesta.js) probíhá jednou na výřez před založením domů a vozovek. Využívá souvislou síť po osmi metrech. Vztahuje se na místa u budov, zpevněných ploch a ulic, směrem do okolní krajiny slábne. Hra zachová vodu, český DMR 5G i záložní místní reliéf.
+
+1. Porovnání protilehlých bodů odhalí ostrý zlom v povrchu. I strmá rovnoměrná ulice tímto testem projde bez zásahu do svého převýšení.
+2. V okolí zlomů hra hledá úzké výstupky ve třech poloměrech od 48 do 176 m. Pomocí místních minim a maxim odhadne okolní povrch pod falešným vrcholem. U širšího návrší vyžaduje větší rozdíl výšek. Všechny tyto meze jsou odhady hry.
+3. Dva průchody sousedními výškami na souši změkčí zbývající hrany. U vozovek od čtyř metrů šířky přiblížíme přilehlé vrcholy výšce osy ulice, čímž omezíme nežádoucí boční náklon. V křižovatkách se použije vážený průměr. Tato úprava podle osy se netýká mostů, tunelů ani kolejí.
+
+Algoritmus může potlačit i část skutečného ostrého zlomu, například u opěrné zdi. V blízkosti vody, velmi vysoké zástavby nebo mimo dosah přesného výškopisu mohou zůstat chyby. Mostní konstrukce, viadukty ani sklony pro bezpečnou dopravu z těchto údajů nelze určit.
+
+### Kontrola sklonu ulic
+
+V prohlížeči jsme uložili místní síť terénu po načtení výškopisu, vektorů a pokryvu. Na stejných osách komunikací od čtyř metrů šířky jsme vyhodnotili absolutní podélný sklon terénu před změnou a po ní. Tabulka uvádí 95. percentil. Jde o porovnání herních modelů, nikoli terénní měření.
+
+| Okolí | Střed výřezu v pořadí délka, šířka | Počet vzorků | Před úpravou | Po úpravě |
+| --- | --- | ---: | ---: | ---: |
+| New York, Times Square | −73.98513, 40.75803 | 7 031 | 44,86 % | 2,77 % |
+| New York, Empire State Building | −73.9857, 40.7485 | 7 367 | 32,82 % | 2,82 % |
+| New York, World Trade Center | −74.0096, 40.71105 | 6 825 | 35,23 % | 3,54 % |
+| New York, Wall Street | −74.0112, 40.7062 | 4 853 | 43,23 % | 3,49 % |
+| New York, Brooklyn | −73.9897, 40.6933 | 8 068 | 4,61 % | 4,14 % |
+| San Francisco, Nob Hill | −122.4141, 37.793 | 8 720 | 15,23 % | 15,90 % |
+| San Francisco, Lombard Street | −122.4188, 37.8021 | 7 336 | 15,76 % | 16,93 % |
+| Praha, Staroměstské náměstí | 14.421, 50.0873 | 5 947 | 5,06 % | 5,06 % |
+| Tokio, Šindžuku | 139.704, 35.691 | 9 387 | 13,79 % | 6,09 % |
+| Singapur, centrum | 103.852, 1.289 | 4 556 | 29,24 % | 6,13 % |
+
+Vzorky leží ve čtverci o straně 1 800 m kolem středu, po osmi metrech od počátku každého úseku délky alespoň tři metry. Sklon se počítá z výšek čtyři metry před bodem a za ním ve směru úseku. Vynechali jsme mosty, tunely, koleje a vzorky v kontaktu s vodou. Kontrola proběhla před doplněním nábřežních zdí. Při novém vydání map nebo výpadku podkladů se mohou hodnoty změnit.
 
 ## Domy v dalších zemích
 
@@ -89,7 +128,7 @@ Repozitář obsahuje pouze malé odvozené katalogy dostupnosti těchto vrstev. 
 python3 tools/build_planeta_chm.py
 python3 tools/build_planeta_gem.py
 python3 tools/build_planeta_open_buildings.py --cache /tmp/svet-ob-2023
-node --test tools/test_planeta_registr.mjs tools/test_planeta_podrobnosti.mjs tools/test_planeta_online.mjs tools/test_planeta_porost.mjs
+node --test tools/test_planeta_teren.mjs tools/test_planeta_registr.mjs tools/test_planeta_podrobnosti.mjs tools/test_planeta_online.mjs tools/test_planeta_porost.mjs
 ```
 
 Stav při ověření 20. prosince 2026 byl 213 109 dlaždic korun v masce 11 182 B, 13 485 výřezů GEM v mapě 3 290 B a 13 988 skupin v 151 manifestech Open Buildings v rejstříku 99 052 B. Testy kontrolují i přechod datové hranice, chyby komprese, pořadí zdrojů, odmítnutí úplné odpovědi na částečný požadavek a vypnutí sítě.

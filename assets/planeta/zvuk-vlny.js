@@ -1,6 +1,6 @@
 // Původní krátké vzorky. Vznikají lokálně z šumu, mechanických pulzů a
 // rezonancí, bez mikrofonu, nahrávek řeči a stahování zvukových souborů.
-import { generator } from './prostor.js?v=0ecac1f9';
+import { generator } from './prostor.js?v=5cbaaea8';
 export function banka(ctx) {
   const f=Math.min(24000,ctx.sampleRate), nahoda=generator('vlny na brehu');
   function vlna(delka, vzorek, smycka=false) {
@@ -87,5 +87,11 @@ export function banka(ctx) {
     return (.23+.77*Math.sin(114*t)**2)*(.52*Math.sin(a)+.21*Math.sin(2*a)+
       .12*Math.sin(4*a)+r*.082);
   });
-  return { sum, vitr, motor, hlasy, krok, zvonek, retez, kridla, skrek, cikady, kvaknuti };
+  let hlas=0;
+  const kachna=vlna(.36,(t,r)=>{
+    hlas+=2*Math.PI*(303-227*t+31*Math.sin(t*22)+r*39)/f;
+    return Math.min(1,t*73)*Math.exp(-4.9*t)*(
+      .195*Math.sin(hlas)+.314*Math.sin(hlas*2)+.252*Math.sin(hlas*3.01)+.217*Math.sin(hlas*5)+r*.14);
+  });
+  return { sum, vitr, motor, hlasy, krok, zvonek, retez, kridla, skrek, cikady, kvaknuti, kachna };
 }

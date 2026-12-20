@@ -1,9 +1,9 @@
 // Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
 // náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
 // Z náhledu si ponecháme číselné údaje bez obrázků nebo identifikace osob.
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=0ecac1f9';
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=0ecac1f9';
-import { nacti, rastr } from './snimky.js?v=0ecac1f9';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=5cbaaea8';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=5cbaaea8';
+import { nacti, rastr } from './snimky.js?v=5cbaaea8';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',

@@ -52,6 +52,20 @@ Důležitou částí rozpoznatelné siluety jsou velmi malé půdorysy. U část
 
 Každou [stěnu](../assets/planeta/zdivo.js) posuzujeme samostatně. Na styku se sousední stavbou, v krátkých ústupcích a na některých bočních štítech volíme plné zdivo. Výlohy směřují do ulice. Na svahu mohou být jednotlivá okna přízemí zakrytá, zatímco zbytek řady má stále stejnou výšku. Kde chybí účel i dostatečné detaily půdorysu, může hra zvolit chybný typ.
 
+## Kostel, loď a věže
+
+U katedrály rozdělené na více částí může bod z mapy ležet v jediné boční lodi. Má-li bod stejný identifikátor jako skrytá obálka a leží v ní, přeneseme účel přes celý obrys. U věží pak rozhoduje skutečná poloha jednotlivých dílů, jejich překryv a uvedené spodní a horní výšky. Zvlášť zakreslená věžička nad křížením lodí dostane stříšku. U vysoké věže s krátkým polygonálním mezikružím pod vrcholem lze ve střední Evropě odhadnout členitou báň. Zlacené pásy, lucerny a tvar báně jsou výtvarná volba. Celkovou výšku dál určuje zdroj. Tuto kombinaci lze vidět na katedrále sv. Víta.
+
+U [samostatného kostela s jedním půdorysem](../assets/planeta/zvonice.js) se naopak může ztratit celá zvonice. Hledáme jediný čtyřúhelníkový výstupek uprostřed čela protáhlé stavby, s výraznými rameny fasády na obou stranách. Výškopis ČÚZK dovoluje srovnat výšku hřebene lodi s výškami uvnitř výstupku. O věži rozhodne převýšení větší části výstupku, jediná vysoká hodnota nestačí. Když výškopis zachytí nízkou předsíň, ponecháme původní obrys. Bez výškopisu použijeme u jednoduchých středoevropských kostelů přísnější podmínky tvaru a výšku označíme jako odhad. U budov s přímým výškovým údajem či s více mapovými díly k takovému dělení nedochází.
+
+Při rozdělení zůstane součet půdorysů i průchozí prostor kolem stavby stejný. Obě části mají vlastní střechu a výškový profil pro přistání. V kontrolním výřezu kostela Nanebevzetí Panny Marie v Čelákovicích vyšel z DMP hřeben kolem 14 m a západní věž téměř 21 m nad terénem. Hodnoty ovlivňuje rozlišení výškopisu a poloha vzorků. Odhad nemusí zachytit například nejvyšší hrot nebo kříž.
+
+## Souvislé bytové domy
+
+Mapa někdy dělí dům po vchodech. [Rozpoznání řad](../assets/planeta/rady-domu.js) hledá opakující se vyšší bytové sekce podobné velikosti na opačných stranách společné stěny. Navazující příčné stěny musejí mít přibližně stejný směr. U dvojice požadujeme bytové využití obou domů a alespoň šest podlaží. Samostatnou mezeru mezi budovami, podchod ani odlišný typ stavby pravidlo nepřeklene. Při nepřesné návaznosti hran proto může zůstat skutečná řada rozdělená.
+
+Sekce sdílejí základní vzhled, orientaci krytiny, směr vchodů podle přístupových cest a rytmus lodžií. Každý vchod má dál vlastní polohu v terénu. Přímo zadané barvy, členění z fotografií, jednotlivá okna, osvětlení i kolize zůstávají samostatné. Při shodném počtu podlaží a rozptylu odhadovaných úrovní plochých střech menším než 87 cm použijeme jejich společný medián. Výškové odskoky doložené přímým údajem a rozdíly v počtu pater zůstávají. U sousedů se shodnou úrovní střechy se vynechají obě vnitřní stěny.
+
 ## Ráz čtvrti a členění oken
 
 [Čtvrť](../assets/planeta/ctvrt.js) vyhodnocujeme nad devíti sousedními buňkami po 128 m. Sledujeme přibližnou zastavěnou plochu, podíl malých domů, výškových budov, dvorů, hal a provozoven. Nejméně šest známých tvarů střech umožní přimíchat místní podíl šikmých střech do odhadu pro další domy. Funkce budovy, známé materiály a rozměry pomáhají rozlišit například nízkou usedlost, řadový dům, obchod, prosklenou kancelář, dům s verandou a městský blok s lodžiemi. Výsledný typ je výtvarný odhad. Hra z něj neurčuje adresu, stáří stavby ani název podniku.
@@ -68,4 +82,4 @@ Nejbližší výřezy přidávají ostění zapuštěná do fasády, rámy vstup
 
 Dlaždice 256 × 256 m může v blízkém detailu obsahovat až 320 modulů s fyzickým ostěním, 225 vstupů, 315 úseků okapů a 12 120 trojúhelníků výzdoby. Část rozpočtu zůstává na vchody ve zbytku ulice. Dalších nejvýše 1 880 trojúhelníků mohou využít římsy, opěráky a sloupky zvláštních staveb. Vzdálená síť zachovává půdorys, střechu, rytmus oken a vzhled stěn, zatímco drobná výzdoba mizí.
 
-Samostatnou kontrolu měřítka, dvorů, oken z fotografií, průchodů, drobných částí, husté zástavby a shody kolizí se střechami spustí `node --test tools/test_planeta_zastavba.mjs tools/test_planeta_architektura.mjs tools/test_planeta_zdivo.mjs`. Poslední sada ověřuje i seskupování kostela z OpenMapTiles, vzhled obou úrovní detailu a varianty bez podrobnějších doplňků.
+Samostatnou kontrolu měřítka, dvorů, oken z fotografií, průchodů, drobných částí, husté zástavby a shody kolizí se střechami spustí `node --test tools/test_planeta_zastavba.mjs tools/test_planeta_architektura.mjs tools/test_planeta_zdivo.mjs tools/test_planeta_klenba.mjs tools/test_planeta_rady.mjs`. Testy zahrnují obě úrovně detailu, složené kostely, výpadek výškopisu, nízkou předsíň, navazující domy i úmyslně oddělené řady.

@@ -186,7 +186,97 @@ function liska(m) {
   }
 }
 
-export const priroda={ara,holub,tapir,kapybara,liska,morfo:m=>motyl(m,true),motyl:m=>motyl(m,false)};
+function pevec(m) {
+  const {oval,tyc,kloub}=m;
+  const hneda=0x74513c;
+  oval(hneda,0,.097,.012,.049,.051,.097,.34);
+  oval(0xe4c49b,0,.082,-.007,.048,.045,.073,.27);
+  for(const s of [-1,1]) {
+    kloub(s,.021*s,.066,.007);
+    tyc(tmava,[.019*s,.063,.01],[.018*s,.006,.003],.0039);
+    tyc(tmava,[.018*s,.003,.012],[.018*s,.003,-.024],.0036);
+    kloub(38,0,.091,.072);
+    pero(m,s,hneda,0x443933,.011,.029,.083,.061,.191,.021);
+    kloub(34*s,.038*s,.114,-.042);
+    for(let i=0;i<6;i++) {
+      const v=i/5;
+      pero(m,s,i<3 ? 0x695242 : hneda,0x9b8166,.03,.203-.107*v*v,.121+i*.0008,-.052+.013*i,-.028+.134*v,.023);
+      pero(m,s,0xb19369,0xb19369,.023,.118-.04*v*v,.129+i*.0007,-.048+.016*i,-.019+.087*v,.017);
+    }
+    kloub(35*s,.043*s,.094,.018);
+    oval(0x51392e,.043*s,.105,.032,.016,.034,.077,.31);
+    oval(0xd4c19b,.057*s,.106,.014,.004,.025,.004,-.51);
+  }
+  kloub(37,0,.128,-.046);
+  oval(hneda,0,.146,-.049,.043,.046,.048);
+  oval(0xca7335,0,.116,-.061,.042,.041,.039);
+  tyc(0x392924,[0,.141,-.086],[0,.14,-.121],.013,true);
+  for(const s of [-1,1]) {
+    oval(svetla,.039*s,.156,-.051,.004,.005,.024,.1);
+    oval(oko,.038*s,.15,-.065,.006,.008,.008);
+  }
+}
+
+function kachna(m) {
+  const {oval,tyc,kloub}=m;
+  // Barevné plochy kačera i samice sdílejí geometrii, modré zrcátko
+  // na křídle se objeví u obou.
+  oval(-30,0,.057,.032,.116,.111,.251,.051);
+  oval(-33,0,.085,-.107,.11,.119,.124,-.18);
+  oval(tmava,0,.09,.241,.077,.054,.1,-.28);
+  kloub(7,0,.146,-.124);
+  oval(-31,0,.208,-.139,.058,.081,.059,-.22);
+  oval(-31,0,.258,-.164,.075,.069,.081);
+  oval(-32,0,.243,-.259,.041,.016,.072,-.157);
+  oval(0x302620,0,.232,-.324,.015,.01,.009);
+  oval(-34,0,.178,-.132,.064,.013,.067,.12);
+  for(const s of [-1,1]) {
+    oval(oko,.066*s,.271,-.188,.009,.012,.014);
+    oval(svetla,.074*s,.276,-.194,.002,.003,.003);
+    tyc(0x422c21,[s*.02,.253,-.261],[s*.017,.254,-.282],.003);
+    kloub();
+    oval(-30,.076*s,.109,.054,.047,.064,.165,.14);
+    oval(0xf6f1dc,.113*s,.108,.103,.015,.029,.06,.12);
+    oval(0x284479,.119*s,.109,.104,.013,.023,.043,.12);
+    for(let i=0;i<7;i++) {
+      const z=-.036+i*.028;
+      oval(-35,.119*s,.129,z,.008,.016,.005,-.59);
+    }
+  }
+}
+
+function pes(m) {
+  const {oval,tyc,kloub}=m;
+  const srst=-36, usi=-37;
+  oval(srst,0,.389,.021,.153,.176,.337,.016);
+  oval(srst,0,.39,-.176,.154,.193,.173);
+  oval(0xffeed9,0,.373,-.246,.124,.169,.116,-.31);
+  oval(srst,0,.491,-.233,.134,.193,.136,-.5);
+  nohy(m,srst,.099,.377,.214,.057,0xefe1ce);
+  kloub(8,0,.471,.314);
+  tyc(srst,[0,.472,.285],[0,.556,.539],.047);
+  tyc(svetla,[0,.553,.528],[0,.679,.651],.048,true);
+  kloub();
+  oval(0x2479a7,0,.528,-.251,.139,.043,.149,.38);
+  oval(0xfcbb37,0,.479,-.377,.031,.039,.012);
+  kloub(7,0,.518,-.227);
+  oval(srst,0,.632,-.321,.138,.143,.152,-.23);
+  oval(svetla,0,.583,-.433,.09,.069,.111,-.13);
+  oval(tmava,0,.55,-.449,.081,.022,.092);
+  oval(0xe48687,0,.522,-.497,.033,.044,.024,-.48);
+  oval(0x2d2627,0,.607,-.538,.049,.031,.027);
+  for(const s of [-1,1]) {
+    oval(usi,.135*s,.639,-.295,.045,.119,.076,.25,s*.18);
+    oval(0x47312a,.085*s,.658,-.431,.019,.023,.019);
+    oval(svetla,.089*s,.665,-.447,.006,.006,.004);
+    oval(0xf4ddba,.083*s,.697,-.422,.025,.01,.008,.1,-s*.19);
+  }
+  // Skutečný koncový bod vodítka je v souřadnicích ruky člověka.
+  kloub(42);
+  for(let i=0;i<10;i++) tyc(0x293f4c,[0,0,i*.1],[0,0,(i+1)*.1],.0083);
+}
+
+export const priroda={ara,holub,pevec,kachna,pes,tapir,kapybara,liska,morfo:m=>motyl(m,true),motyl:m=>motyl(m,false)};
 
 export const pohybPrirody=`
 attribute vec4 kloub;
@@ -228,5 +318,14 @@ vec3 telo(vec3 pos) {
   }
   if((i==34. && provozZ.y<.03) || (i==35. && provozZ.y>=.03)) return vec3(0.,.14,0.);
   if(i==37.) pos.z-=.026*sin(zivot.x);
+  if(i==42.) {
+    float u=pos.z;
+    vec3 uvaz=vec3(0.,.572,-.189);
+    vec3 voditko=provozZ.xyz-uvaz;
+    vec3 bok=normalize(cross(voditko,vec3(0.,1.,0.)));
+    vec3 normal=normalize(cross(bok,voditko));
+    pos=uvaz+voditko*u+bok*pos.x+normal*pos.y;
+    pos.y-=u*(1.-u)*provozZ.w;
+  }
   return pos;
 }`;

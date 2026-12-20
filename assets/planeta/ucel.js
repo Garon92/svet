@@ -32,6 +32,9 @@ export function trida(b) {
 // OMT nemá roof:shape. Tvar odhadneme jen při společné shodě místa,
 // půdorysu a účelu, bez změny mapového obrysu či celkové výšky.
 export function odhadPrvku(b,profil,celek,m2,v) {
+  if(b.ban && b.tvar==='pyramidal' && profil.region==='stred') {
+    return {...b,tvar:'onion'};
+  }
   if (b.tvar) return b;
   if (b.dilOMT && celek?.vrcholVeze===v && profil.region==='stred' && !b.levels && b.spodek>0) {
     return {...b,tvar:'onion',vyskaStrechy:(v-b.spodek)*.79,barvaStrechy:b.barvaStrechy ?? 0x4e6965};

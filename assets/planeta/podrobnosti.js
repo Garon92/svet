@@ -1,15 +1,40 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=0ecac1f9';
-import { ceskeBudovy } from './rso.js?v=0ecac1f9';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=0ecac1f9';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=0ecac1f9';
-import { openBuildings } from './open-buildings.js?v=0ecac1f9';
-import { chm } from './chm.js?v=0ecac1f9';
-import { gem15 } from './gem.js?v=0ecac1f9';
-import { meze, vBudove } from './prostor.js?v=0ecac1f9';
-import { plocha } from './zastavba.js?v=0ecac1f9';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=5cbaaea8';
+import { ceskeBudovy } from './rso.js?v=5cbaaea8';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=5cbaaea8';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=5cbaaea8';
+import { openBuildings } from './open-buildings.js?v=5cbaaea8';
+import { chm } from './chm.js?v=5cbaaea8';
+import { gem15 } from './gem.js?v=5cbaaea8';
+import { atlas, najdi } from './oblasti.js?v=5cbaaea8';
+import { meze, vBudove } from './prostor.js?v=5cbaaea8';
+import { plocha } from './zastavba.js?v=5cbaaea8';
 
 const vrstvy = new WeakMap();
+
+// Mapzen na úrovni 13 v USA používá i holý terén NED/3DEP. Přepsáním
+// družicovým GEM by se znovu objevily vrcholky budov, zejména v centrech.
+// Okolní body pokryjí i ostrovy a pobřeží zjednodušené v mapě států.
+export function oblastNED([lon,lat],staty) {
+  if (lon>=-161 && lon<=-154.7 && lat>=18.8 && lat<=22.4 ||
+      lon>=-67.4 && lon<=-65.1 && lat>=17.8 && lat<=18.6) return true;
+  if (lon< -125 || lon> -66.8 || lat<24.3 || lat>49.4) return false;
+  for (const [x,y] of [[0,0],[.04,0],[-.04,0],[0,.04],[0,-.04],[.09,0],[-.09,0],[0,.09],[0,-.09]]) {
+    const stat=najdi(staty,[lon+x,lat+y]);
+    if (stat) return stat.id==='USA';
+  }
+  // Území vzdálené od hranic s Mexikem a Kanadou při výpadku atlasu.
+  return !staty && lat>=33 && (lat<41 || lon< -95 && lat<49) && (lon< -75 || lat>=39);
+}
+
+async function svetovyTeren(origin,signal,uspora) {
+  const [lon,lat]=origin;
+  if (lon>=-161 && lon<=-65.1 && lat>=17.8 && lat<=49.4) {
+    const {staty}=await atlas();
+    if (oblastNED(origin,staty)) return {usgs3dep:true,bajty:0};
+  }
+  if (!uspora && !signal.aborted) return gem15(origin,signal);
+}
 
 export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
   const nav=globalThis.navigator;
@@ -23,7 +48,7 @@ export async function podrobnosti(origin, uspora=false, jenKoruny=false) {
     const vysledky=await Promise.allSettled([
       !jenKoruny && (cesko ? ceskyVyskopis(origin,uspora) : !uspora && openBuildings(origin,kontrola.signal)),
       !jenKoruny && cesko && ceskeBudovy(origin,kontrola.signal),
-      !jenKoruny && !cesko && !uspora && gem15(origin,kontrola.signal),
+      !jenKoruny && !cesko && svetovyTeren(origin,kontrola.signal,uspora),
       chm(origin,kontrola.signal,uspora),
     ]);
     const aktivni=vysledky.map(v=>v.value).filter(Boolean);
@@ -51,6 +76,7 @@ export function zpresniTeren(data, jemne) {
   vrstvy.set(data,jemne);
   data.meta.podrobnostiBajty = jemne.bajty;
   if (jemne.plnaCHM) data.meta.plnaCHM=true;
+  if (jemne.usgs3dep) data.meta.usgs3dep=true;
   if (!jemne.teren) return;
   const {size:n,step,heights} = data;
   const h=new Float32Array(heights.length), ok=new Uint8Array(h.length);

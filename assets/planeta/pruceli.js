@@ -1,9 +1,9 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=0ecac1f9';
-import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=0ecac1f9';
-import { zed } from './ucel.js?v=0ecac1f9';
+import { omez } from './prostor.js?v=5cbaaea8';
+import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=5cbaaea8';
+import { zed } from './ucel.js?v=5cbaaea8';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -47,17 +47,49 @@ function poleOken(d,L,modul,foto) {
   return pole;
 }
 
+// Jeden směr vchodů pro celou řadu. Vybíráme jej podle přístupových
+// cest i přes hranice vykreslovaných dílů, jednotlivým dveřím pořád
+// může bránit terén, pozorování plné stěny nebo sousední stavba.
+const pristupy=new WeakMap();
+function smerRady(rada,okoli) {
+  if(!okoli?.uCesty) return 0;
+  if(pristupy.has(rada)) return pristupy.get(rada);
+  const {x,z,sx,sz,polovina,roztec,delka}=rada;
+  function pristup(strana) {
+    let cena=0;
+    const n=Math.min(delka,4+delka%2);
+    for(let i=0;i<n;i++) {
+      const t=(i-(n-1)*.5)*roztec;
+      for (let r=1;r<22;r+=2) {
+        const d=(r+polovina)*strana;
+        if(okoli.uCesty(x+t*sx+sz*d,z+t*sz-sx*d,1.94)) {
+          cena+=r<4 ? 56-r : 22-r;
+          break;
+        }
+      }
+    }
+    return cena;
+  }
+  const smer=pristup(1)>=pristup(-1) ? 1 : -1;
+  pristupy.set(rada,smer);
+  return smer;
+}
+
 export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
   const p=d.p;
   let celo=null, minimum=Infinity;
   if (d.kamen || d.sklenik || d.podchod || d.y-d.min<2.6) return;
-  if (d.zed && ![zed.lod,zed.oblouk,zed.svetlik].includes(d.zed)) return;
+  if (d.zed && !d.zvoniceVez && ![zed.lod,zed.oblouk,zed.svetlik].includes(d.zed)) return;
+  const pristup=d.rada && smerRady(d.rada,okoli);
   for (let i=0;i<p.length;i++) {
     if(d.pruceli?.plne?.includes(i)) continue;
+    if(d.spoje?.includes(i)) continue;
+    if(d.zvoniceVez && i!==1) continue;
     const [x,z]=p[i], [a,b]=p[(i+1)%p.length];
     const delka=Math.hypot(a-x,b-z);
     if (delka<2.9) continue;
     const ux=(a-x)/delka, uz=(b-z)/delka;
+    if(d.rada && Math.abs(ux*d.rada.sx+uz*d.rada.sz)<.78) continue;
     const nx=uz*smer, nz=-ux*smer;
     const foto=d.pruceli?.hrana===i;
     const osazeni=foto ? zFotky : zaklad;
@@ -74,7 +106,10 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
       if (!okoli.uCesty(x0+nx*t,z0+nz*t,.54)) continue;
       nej=t*t; odstup=Math.max(.35,t-2.7); break;
     }
-    const vaha=nej-Math.min(delka,24)*1.8-(foto ? 2400 : 0);
+    const odvraceny=pristup && (nx*d.rada.sz-nz*d.rada.sx)*pristup<0;
+    // Směr celé řady má přednost před cestou, která zrovna spadla do
+    // stejného vykreslovacího dílu. Konkrétní průčelí ze snímku vyhrává.
+    const vaha=nej-Math.min(delka,24)*1.8-(foto ? 3600 : 0)+(odvraceny ? 1680 : 0);
     if (vaha>=minimum) continue;
     if (okoli?.strecha?.(x0+nx*.65,z0+nz*.65)>zem+.41) continue;
     if (Math.abs(teren(x0+ux,z0+uz)-teren(x0-ux,z0-uz))>.51) continue;
@@ -98,7 +133,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const n=osy.n;
   // U obsahuje typ a obchodní přízemí. V přenáší parametry skel a podlaží.
   const obchod=cast?.obchod ?? !!d.prodejna;
-  const u0=512*(2*arch+Number(obchod))+(Math.floor(styl*137)+i*17)%193;
+  const u0=512*(2*arch+Number(obchod))+(Math.floor((d.stylSekce??styl)*137)+i*17)%193;
   const v0=patra-(y-min)/krok;
   const vstup=hrana?.sloupec;
   const ux=(a-x)/delka, uz=(b-z)/delka;

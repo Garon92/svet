@@ -2,7 +2,7 @@
 import { test, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { online } from '../assets/planeta/online.js';
+import { online, mrizka } from '../assets/planeta/online.js';
 import { doMapy } from '../assets/planeta/prostor.js';
 
 const puvodni = globalThis.fetch;
@@ -151,7 +151,9 @@ test('Jediná PNG dlaždice uprostřed výřezu nemůže přetéct do prázdné 
   chyba = url => !url.endsWith('.png');
   dotazy.length = 0;
   const data = await online([.02197265625, .02197265]);
-  assert.equal(dotazy.filter(url => url.endsWith('.png')).length, 1);
+  assert.equal(dotazy.filter(url => url.includes('/terrarium/13/')).length, 1);
+  assert.ok(dotazy.filter(url => url.endsWith('.png')).length <= 9);
+  for (const pas of [data.predhuri,data.pohori]) assert.ok(pas.pole.every(v => v === 128));
   assert.ok(data.heights.every(v => v === 128));
   for (const [x, z] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
     assert.equal(data.dalka[80 * 161 + 80 + 35 * (x + 161 * z)], 128);
@@ -191,4 +193,19 @@ test('Chybné PNG a PBF v mezipaměti nahradí příští přistání bez staže
     assert.ok(!zdrava.meta.limited && !zdrava.meta.zaloha);
     assert.deepEqual(dotazy, [url]);
   }
+});
+
+test('Přehledy mají rozumný rozsah i na datové hranici, výpadek smí postihnout jen jeden pás', async () => {
+  for (const lat of [-84, -50, 0, 37, 83]) {
+    const m=mrizka([179.999,lat],true,40960);
+    assert.ok(m.tiles.length<=4);
+    assert.ok(m.tiles.some(t=>t.x===0) && m.tiles.some(t=>t.x===2**m.zoom-1));
+  }
+  chyba = url => url.includes('/terrarium/8/');
+  const data = await online([14.42,50.08]);
+  assert.ok(!data.meta.zaloha && !data.pohori && data.predhuri);
+  assert.ok(data.predhuri.pole.every(v=>v===128) && data.heights.every(v=>v===128));
+  assert.ok(dotazy.filter(url=>url.endsWith('.png')).length<=12);
+  const polar = await online([179.9,87]);
+  assert.ok(polar.meta.zaloha && polar.pohori.pole.every(Number.isFinite));
 });

@@ -1,14 +1,14 @@
-import { osazeni, typ } from './ctvrt.js?v=0ecac1f9';
-import { ulice, celoDomu, stena } from './pruceli.js?v=0ecac1f9';
-import { prizemi } from './parter.js?v=0ecac1f9';
-import { druhStrechy, izolace, vikyr } from './krytina.js?v=0ecac1f9';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=0ecac1f9';
+import { osazeni, typ } from './ctvrt.js?v=5cbaaea8';
+import { ulice, celoDomu, stena } from './pruceli.js?v=5cbaaea8';
+import { prizemi } from './parter.js?v=5cbaaea8';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=5cbaaea8';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=5cbaaea8';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=0ecac1f9';
-import { zed } from './ucel.js?v=0ecac1f9';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=0ecac1f9';
-import { klenba } from './klenba.js?v=0ecac1f9';
+import { bodySedla, svahySedla } from './prostor.js?v=5cbaaea8';
+import { zed } from './ucel.js?v=5cbaaea8';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=5cbaaea8';
+import { klenba } from './klenba.js?v=5cbaaea8';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -91,7 +91,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       d.modelStrechy==='dome' || d.modelStrechy==='onion' ? 0x608777 : povrch!==izolace ?
       profil.strechy[Math.floor((styl * 13 % 1) * profil.strechy.length)] :
       profil.region === 'suche' ? 0xdac6a9 : styl < .67 ? 0x94948c : 0xbeb9ae;
-    const barvaKrytiny=d.barvaStrechy ?? (vezicka ? odstin : d.krytina) ?? odstin;
+    const barvaKrytiny=d.barvaStrechy ?? d.rada?.krytina ?? (vezicka ? odstin : d.krytina) ?? odstin;
     const krytina=d.kamen || d.schody || (d.clanek && !d.stit && d.barvaStrechy==null) ? c :
       barva(d.sklenik ? 0xdddfe2 : d.glazura ? barvaKrytiny : stavebniBarva(barvaKrytiny));
     const cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
@@ -120,6 +120,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       return true;
     }
     for (let i = 0; i < p.length; i++) {
+      if(d.spoje?.includes(i)) continue;
       const [x, z] = p[i], [xx, zz] = p[(i + 1) % p.length];
       const delka = Math.hypot(xx - x, zz - z);
       if (delka < .01) continue;
@@ -168,6 +169,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         const u=(x-cx)*sx+(z-cz)*sz, v=(z-cz)*sx-(x-cx)*sz;
         if (t.material===3) bod(x,y+h,z,barva(0x285e63),-1,0,.82);
         else if (t.material===4) bod(x,y+h,z,barva(0xd0a550),-1,0,1.08);
+        else if (t.material===5) bod(x,y+h,z,krytina,otvorLucerny+l,r);
         else if (t.material===2) bod(x,y+h,z,rimsa,vikyr+l,r,.92);
         else if (t.material===1) bod(x,y+h,z,c,-1,0,.72);
         else if (d.schody) bod(x,y+h,z,c,-49,h,.92);
@@ -212,10 +214,12 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     } else if (!d.stit) {
       const diry = (d.diry || []).map(vektory);
       const vse = diry.length ? [p,...d.diry].flat() : p;
+      const rx=d.rada?.x ?? cx, rz=d.rada?.z ?? cz;
+      if(d.rada) { sx=d.rada.sx; sz=d.rada.sz; }
       for (const t of ShapeUtils.triangulateShape(obrys,diry)) {
         for (let j=2; j>=0; j--) {
           const [x,z] = vse[t[j]];
-          const u = (x-cx)*sx+(z-cz)*sz, v = (z-cz)*sx-(x-cx)*sz;
+          const u = (x-rx)*sx+(z-rz)*sz, v = (z-rz)*sx-(x-rx)*sz;
           bod(x,y,z,krytina,d.kamen || d.clanek ? -1 : povrch+u,v);
         }
         if (d.podchod && !d.pruchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);

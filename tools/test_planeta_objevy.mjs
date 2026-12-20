@@ -81,3 +81,33 @@ test('Vzdálený terén těsně naváže na všechny strany i bez dalších dla�
     m.material.dispose(); m.geometry.dispose();
   }
 });
+
+test('Poloha vzdáleného hřebene, zakřivení a spojitost terénu platí i na telefonu', () => {
+  const size=321, body=new Float32Array(size*size*3);
+  for(let i=0;i<size*size;i++) body.set([i%size*8-1280,10,Math.floor(i/size)*8-1280],i*3);
+  const n=257,krok=320;
+  const pole=Float32Array.from({length:n*n},(_,i)=>
+    410+Math.max(0,3200-Math.hypot((i%n-128)*krok-14080,(Math.floor(i/n)-128)*krok)));
+  for(const uspora of [true,false]){
+    const m=obzor(T,{size,step:8,pohori:{n,krok,pole},waterLevel:400},{body,barvy:body},uspora);
+    const v=m.geometry.attributes.position, index=m.geometry.index.array;
+    assert.ok(v.array.every(Number.isFinite) && index.every(i=>i<v.count));
+    assert.ok(index.length<480000 && index.length%3===0);
+    let vrchol=0,dosah=0;
+    for(let i=0;i<v.count;i++){
+      if(v.getY(i)>v.getY(vrchol)) vrchol=i;
+      dosah=Math.max(dosah,v.getX(i));
+      if(v.getX(i)===40960 && !v.getZ(i)) assert.ok(Math.abs(v.getY(i)-(10-40960**2/12742000))<.01);
+    }
+    assert.equal(dosah,40960);
+    assert.ok(Math.abs(v.getX(vrchol)-14080)<690 && Math.abs(v.getZ(vrchol))<240);
+    assert.ok(v.getY(vrchol)>2460 && v.getY(vrchol)<=3210);
+    for(let k=0;k<index.length;k+=3){
+      const a=index[k],b=index[k+1],c=index[k+2];
+      const u=(v.getZ(b)-v.getZ(a))*(v.getX(c)-v.getX(a));
+      const w=(v.getX(b)-v.getX(a))*(v.getZ(c)-v.getZ(a));
+      assert.ok(u>w);
+    }
+    m.geometry.dispose(); m.material.dispose();
+  }
+});

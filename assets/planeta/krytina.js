@@ -1,9 +1,10 @@
 // Posun osy U vybere materiál. Druhá složka zůstává v metrech.
 // Na proskleném čele vikýře jsou místo metrů podíly šířky a výšky.
-import { typ } from './ctvrt.js?v=0ecac1f9';
+import { typ } from './ctvrt.js?v=5cbaaea8';
 
 export const tasky=-3000, izolace=-8000, plech=-13000, bridlice=-18000, vikyr=-23000;
 export const glazura=-28000;
+export const otvorLucerny=-33000;
 export function druhStrechy(d,profil) {
   if(d.schody) return -49;
   if((d.glazura || d.modelStrechy==='pagoda') &&
@@ -24,7 +25,18 @@ export function druhStrechy(d,profil) {
 }
 
 export const povrchStrechy=`
-  if (patro.x<-25200.) {
+  if (patro.x<-30500.) {
+    float x=abs(patro.x+32999.5)*2.;
+    float y=patro.y;
+    float okraj=min(min(.65-x,y-.085),.768+.153*sqrt(max(0.,1.-x*x*2.37))-y);
+    if(okraj>0.) {
+      diffuseColor.rgb=vec3(.014,.019,.016)*(.8+.41*step(.22,fract(x*3.)));
+    } else {
+      diffuseColor.rgb*=x>.81 ? .64 : 1.24;
+      if(abs(y-.128)<.027 || y>.948 || -okraj<.024) diffuseColor.rgb=vec3(.67,.391,.113);
+      mapaLesku=.434;
+    }
+  } else if (patro.x<-25200.) {
     // Podélné válce a krátké přesahy glazovaných tašek. Věž používá
     // místní obvodovou souřadnici, aby žebra sledovala každý svah.
     vec2 radky=vec2((patro.x+28000.)*3.2,patro.y*3.75);

@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
       const {zvukovaScena}=await import(zdroj.name);
       const vysledky={};
       const hz=44100;
-      for(const typ of ['more','auto','mesto','les','beh','jet','dest','snih','prales','noc','ara','kolo','hejno','bezec']) {
+      for(const typ of ['more','auto','mesto','les','beh','jet','dest','snih','prales','noc','ara','kolo','hejno','bezec','pevec','kachna','pes']) {
         const ctx=new OfflineAudioContext(2,6*hz,hz);
         let cas=0,otevreno=0,zavreno=0,ticho=0;
         // OfflineAudioContext začne počítat až na konci. Předem rozvrhneme
@@ -53,6 +53,7 @@ const assert=require('node:assert/strict');
         if(typ==='ara')s.zdroje=[{x:4,y:5,z:0,typ:'ara',barva:.3,dalka:16,rychlost:9}];
         if(typ==='hejno')s.zdroje=[{x:1,y:3,z:0,typ:'holub',barva:.3,dalka:1,vyskaLetu:1}];
         if(typ==='bezec')s.zdroje=[{x:2,y:3,z:0,typ:'beh',barva:.45,dalka:4,krok:1,rychlost:3}];
+        if(['pevec','kachna','pes'].includes(typ)) s.zdroje=[{x:1.55,y:3,z:0,typ,barva:.722,dalka:2.4,krok:1}];
         const scena=ozvuceni();
         scena.krok(p,stav,d,false);
         if(otevreno || scena.zapnuto()) throw Error('Zvuk se spustil bez tlačítka');
@@ -92,8 +93,9 @@ const assert=require('node:assert/strict');
     assert.ok(data.dest[0][0]>data.snih[0][0]+2);
     assert.ok(data.beh[0][0]>data.les[0][0]+2);
     assert.ok(data.ara[1][3]>data.ara[0][3]+3 && data.hejno[1][3]>data.hejno[0][3]+1);
+    for(const druh of ['pevec','kachna','pes']) assert.ok(data[druh][1][3]>data[druh][0][3]+.65,druh);
     assert.ok(data.prales[0][0]>data.les[0][0]+1);
     assert.ok(Math.abs(data.noc[1][1]-data.prales[1][1])>.4);
-    console.log('Zvuk v pořádku. Otočení, přestávka, hlasitost a rozsah ve čtrnácti scénách.');
+    console.log('Zvuk v pořádku. Otočení, přestávka, hlasitost a rozsah v sedmnácti scénách.');
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});

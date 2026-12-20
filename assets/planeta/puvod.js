@@ -1,7 +1,7 @@
-import { sitStrechy } from './strechy.js?v=0ecac1f9';
+import { sitStrechy } from './strechy.js?v=5cbaaea8';
 // „Jak to víme?“ zachovává polohu bodů z mapy. Odstín plochy střechy
 // označuje zdroj výšky, její obrys i osa cesty jsou vždy mapové údaje.
-import { povrch, bodySedla, svahySedla } from './prostor.js?v=0ecac1f9';
+import { povrch, bodySedla, svahySedla } from './prostor.js?v=5cbaaea8';
 
 const MAPA = 0x24e4ce, ODHAD = 0xffad43;
 

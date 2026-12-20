@@ -1,14 +1,14 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=0ecac1f9';
+import { doplnRelief, doplnVodu } from './relief.js?v=5cbaaea8';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=0ecac1f9';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=5cbaaea8';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=0ecac1f9';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=0ecac1f9';
-import { zaznamenejBreh } from './brehy.js?v=0ecac1f9';
-import { vyuziti } from './puda.js?v=0ecac1f9';
-import { cestaZMapy } from './ulice.js?v=0ecac1f9';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=5cbaaea8';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=5cbaaea8';
+import { zaznamenejBreh } from './brehy.js?v=5cbaaea8';
+import { vyuziti } from './puda.js?v=5cbaaea8';
+import { cestaZMapy } from './ulice.js?v=5cbaaea8';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -89,18 +89,19 @@ function prenos(limit, ms) {
   };
 }
 
-function mrizka([lon, lat], teren) {
+export function mrizka([lon, lat], teren, dosah = R) {
   const obvod = 360 * 111320 * Math.cos(lat * rad);
   // Ve vysokých šířkách zůstaneme nejvýše na 2×2 PNG a 3×3 vektorových dlaždicích.
-  const zoom = Math.min(teren ? 13 : 14, Math.floor(Math.log2(obvod / (teren ? 2700 : 1350))));
+  const sirka = teren ? Math.max(2700, dosah * (Math.abs(lat) > 80 ? 2.24 : 2.10)) : 1350;
+  const zoom = Math.min(teren ? 13 : 14, Math.floor(Math.log2(obvod / sirka)));
   const n = 2 ** zoom, delka = obvod / n, cx = n * (lon + 180) / 360;
   const X = (x) => cx + x / delka;
   const Y = (z) => n * (1 - Math.asinh(Math.tan((lat - z / 111320) * rad)) / Math.PI) / 2;
   const Z = (y) => 111320 * (lat - Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) / rad);
   const okraj = teren ? .5 / 256 : 0;
   const tiles = [];
-  for (let j = Math.floor(Y(-R) - okraj); j <= Math.floor(Y(R) + okraj); j++) {
-    for (let i = Math.floor(X(-R) - okraj); i <= Math.floor(X(R) + okraj); i++) {
+  for (let j = Math.floor(Y(-dosah) - okraj); j <= Math.floor(Y(dosah) + okraj); j++) {
+    for (let i = Math.floor(X(-dosah) - okraj); i <= Math.floor(X(dosah) + okraj); i++) {
       const x = ((i % n) + n) % n; // přes datumovou hranici
       tiles.push({ i, j, x, vzdalenost: (i + .5 - cx) ** 2 + (j + .5 - Y(0)) ** 2 });
     }
@@ -109,8 +110,8 @@ function mrizka([lon, lat], teren) {
   return { zoom, tiles, X, Y, Z, cx, delka };
 }
 
-async function vysky(data, m, sit) {
-  const sloupec = Math.floor(m.X(-R) - .5 / 256), radek = Math.floor(m.Y(-R) - .5 / 256);
+async function vysky(m, sit) {
+  const sloupec = Math.min(...m.tiles.map(t => t.i)), radek = Math.min(...m.tiles.map(t => t.j));
   const g = new OffscreenCanvas(512, 512).getContext('2d', { willReadFrequently: true });
   await Promise.all(m.tiles.map(async ({ i, j, x }) => {
     const url = `${TEREN}/${m.zoom}/${x}/${j}.png`;
@@ -146,9 +147,32 @@ async function vysky(data, m, sit) {
     }
     return pole;
   }
-  data.heights = vzorky(N, STEP);
-  // Pro horizont stačí znovu využít stejné PNG. Mimo ně zůstává NaN.
-  data.dalka = vzorky(161, 64);
+  return vzorky;
+}
+
+// Přehledy mají vlastní čas i limit. Při výpadku jednoho přiblížení
+// zůstane druhé a především místní podrobný výškopis s mapou.
+export async function dohled(data) {
+  if (globalThis.navigator?.connection?.saveData) return;
+  const sit = prenos(1250000, 2350);
+  async function pas(n, krok) {
+    const m = mrizka(data.origin, true, (n - 1) * krok / 2);
+    if (m.tiles.length > 4 || m.tiles.some(t => t.j < 0 || t.j >= 2 ** m.zoom)) return;
+    const vzorky = await vysky(m, sit);
+    return { n, krok, pole: vzorky(n, krok) };
+  }
+  try {
+    const [dal, bliz] = await Promise.allSettled([pas(257, 320), pas(193, 64)]);
+    if (dal.value) {
+      data.pohori = dal.value;
+      if(data.meta) data.meta.dohled = 40960;
+    }
+    if (bliz.value) data.predhuri = bliz.value;
+  } finally { sit.konec(); }
+  if(data.meta) {
+    data.meta.bytes += sit.bajty;
+    data.meta.cacheHits += sit.zasahy;
+  }
 }
 
 // Sudý–lichý průchod všemi prstenci zachová i ostrůvky v jezerech.
@@ -346,7 +370,7 @@ function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=0ecac1f9';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=5cbaaea8';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -369,13 +393,16 @@ export async function online(origin, internet = true) {
   const dem = mrizka(origin, true);
   const png = prenos(1200000, 4000);
   try {
-    await vysky(data, dem, png);
+    const vzorky = await vysky(dem, png);
+    data.heights = vzorky(N, STEP);
+    data.dalka = vzorky(161, 64);
   } catch {
     meta.bytes = png.bajty;
     meta.cacheHits = png.zasahy;
     return zaloha();
   } finally { png.konec(); }
   const jemne = podrobnosti(origin);
+  const obzor = dohled(data);
   const mapa = mrizka(origin, false);
   meta.terrainZoom = dem.zoom;
   meta.vectorZoom = mapa.zoom;
@@ -388,8 +415,8 @@ export async function online(origin, internet = true) {
     meta.vectorLoaded = 0;
     data.buildings = []; data.roads = []; data.tunely = []; data.areas = [];
   } finally { pbf.konec(); }
-  meta.bytes = png.bajty + pbf.bajty;
-  meta.cacheHits = png.zasahy + pbf.zasahy;
+  meta.bytes += png.bajty + pbf.bajty;
+  meta.cacheHits += png.zasahy + pbf.zasahy;
   meta.limited = meta.vectorLoaded < meta.vectorTiles;
   if (meta.limited && data.heights.some(h => h <= 0)) {
     const mezery = mapa.tiles.filter(t => !t.hotovo).map(({ i, j }) => [
@@ -402,6 +429,7 @@ export async function online(origin, internet = true) {
   meta.cesty = vyberSektory(data.roads, 6500, 46000);
   if (meta.domy.vynechano || meta.cesty.vynechano || meta.zaloha) meta.limited = true;
   zpresniTeren(data, await jemne);
+  await obzor;
   voda(data);
   if (data.dlazba) {
     for (let i = 0; i < data.cover.length; i++) {
