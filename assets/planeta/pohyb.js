@@ -1,6 +1,6 @@
-import { kolizePamatek } from './pamatky.js?v=6898a4cb';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=6898a4cb';
-import { POSTAVA, povrchCesty } from './meritko.js?v=6898a4cb';
+import { kolizePamatek } from './pamatky.js?v=8a021b73';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=8a021b73';
+import { POSTAVA, povrchCesty } from './meritko.js?v=8a021b73';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.

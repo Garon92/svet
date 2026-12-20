@@ -29,7 +29,8 @@ export function nejblizsiPopis(vrstvy, bod) {
   return nej;
 }
 
-const prvky = new Set(['waste_basket', 'bollard', 'bus', 'bicycle_parking']);
+const prvky = new Set(['waste_basket', 'bollard', 'bus', 'bicycle_parking',
+  'bench', 'drinking_water', 'fountain', 'post_box', 'telephone', 'recycling', 'bicycle_rental', 'taxi']);
 
 // V jedné dlaždici centra města mohou být tisíce podniků. Z jejich značek
 // nevytváříme objekty a neukládáme jejich jména. Okraj vlastní jen jedna dlaždice.
@@ -39,8 +40,9 @@ export function vybaveniUlic(poi, bod, box) {
   const [x0, z0, x1, z1] = box;
   for (let k = 0; k < poi.length; k++) {
     const f = poi.feature(k);
-    if (f.type !== 1 || !prvky.has(f.properties.class) || f.properties.indoor) continue;
-    const druh = f.properties.class;
+    if (f.type !== 1 || f.properties.indoor) continue;
+    const druh = prvky.has(f.properties.class) ? f.properties.class : f.properties.subclass;
+    if (!prvky.has(druh)) continue;
     if (druh === 'bus' && f.properties.subclass !== 'bus_stop') continue;
     for (const cast of f.loadGeometry()) for (const p of cast) {
       const [x, z] = bod(p, poi.extent);

@@ -1,14 +1,15 @@
-import { atlasListi, podStromy, trava } from './vegetace.js?v=6898a4cb';
-import { obzor } from './obzor.js?v=6898a4cb';
-import { zivot } from './zivot.js?v=6898a4cb';
-import { pobrezi } from './pobrezi.js?v=6898a4cb';
-import { lanovka } from './lanovka.js?v=6898a4cb';
+import { detaily } from './podrost.js?v=8a021b73';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=8a021b73';
+import { obzor } from './obzor.js?v=8a021b73';
+import { zivot } from './zivot.js?v=8a021b73';
+import { pobrezi } from './pobrezi.js?v=8a021b73';
+import { lanovka } from './lanovka.js?v=8a021b73';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom } from './povrchy.js?v=6898a4cb';
-import { postavPamatky } from './pamatky.js?v=6898a4cb';
-import { DIL, klic } from './prostor.js?v=6898a4cb';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=8a021b73';
+import { postavPamatky } from './pamatky.js?v=8a021b73';
+import { DIL, klic } from './prostor.js?v=8a021b73';
 
-import { ovzdusi } from './ovzdusi.js?v=6898a4cb';
+import { ovzdusi } from './ovzdusi.js?v=8a021b73';
 
 function sit({ body, barvy, normaly, pole, uv }, material) {
   const geo = new T.BufferGeometry();
@@ -30,38 +31,80 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   const vzduch = ovzdusi(scena, cas, zaklad.hloubka, zaklad.data, jezero);
   s.fog = scena.fog;
   const obyvatele = zivot(T, scena, zaklad.data, lokalita, uspora);
+  obyvatele.kontakt();
   const pristav = pobrezi(T, scena, zaklad.data, lokalita);
   const jizda = lanovka(T, scena, zaklad.data);
   const noc = { value: 0 };
-  const zeme = materialPovrchu(false, zaklad.data.oblast, noc), domy = materialPovrchu(true, zaklad.data.oblast, noc);
+  const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora);
+  const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
   const relief = sit(zaklad.teren, zeme);
   relief.userData.druh = 'teren';
   scena.add(relief, obzor(T, zaklad.data, zaklad.teren, uspora));
   postavPamatky(T, scena, zaklad.data.pamatky);
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
-  const vitr = { value: 1 };
+  const vitr = { value: 1 }, smerVetru={value:new T.Vector2(1,0)};
+  const sezona=osvetleni.uniformy.sezona, snih=osvetleni.uniformy.pocasiZeme;
+  const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
+  let uroven=uspora ? 1 : 2;
   const podrost = podStromy(zaklad.data);
   const listi = new T.MeshLambertMaterial({ map: atlasListi(), alphaTest: .31, vertexColors: true, side: T.DoubleSide });
   listi.onBeforeCompile = (shader) => {
     shader.uniforms.cas = cas;
     shader.uniforms.vitr = vitr;
-    shader.vertexShader = 'uniform float cas, vitr;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    Object.assign(shader.uniforms,{sezona,snih,smerVetru});
+    const promenne='uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost;\n';
+    shader.vertexShader = promenne+'attribute float opada; uniform float cas, vitr;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
-      // Trsy blízko kamery, z výšky zůstane souvislá textura plodiny.
+      vec3 kmen=instanceMatrix[3].xyz;
+      vec2 tok=vec2(dot(smerVetru,instanceMatrix[0].xz),dot(smerVetru,instanceMatrix[2].xz));
+      tok/=max(length(tok),.01);
+      float faze=cas*1.54-dot(kmen.xz,smerVetru)*.42;
+      float los=fract(103.7*instanceColor.r+29.7*instanceColor.g);
+      float tvar=position.y*.29+6.283*los;
+      mistoListu=position;
+      opadavost=opada;
       if(uv.x>.502 && uv.x<.582 && uv.y<.41) {
-        float blizko=1.-smoothstep(27.,81.,distance(cameraPosition,instanceMatrix[3].xyz));
-        transformed.xz*=1.24;
-        transformed.y=transformed.y*blizko-(1.-blizko)*.18;
-        transformed.x+=.105*vitr*max(0.,transformed.y)*sin(cas*2.7+instanceMatrix[3].x*.4+instanceMatrix[3].z*.9);
+        float vzd=distance(cameraPosition,(modelMatrix*vec4(kmen,1.)).xyz);
+        float blizko=1.-smoothstep(31.,91.,vzd);
+        transformed.xz*=1.38;
+        vColor.rgb*=mix(vec3(1.),vec3(.51,.42,.26),sezona.z);
+        transformed.y=transformed.y*blizko*(1.-sezona.z*.74)-(1.-blizko)*.18;
+        transformed.xz+=tok*.138*vitr*max(0.,transformed.y)*sin(faze*1.63);
+      } else {
+        // Průběžné pokřivení použijeme i na kůru, aby napojení větví drželo.
+        transformed.xz+=position.y*vec2(.085*sin(tvar*.41),.072*cos(tvar*.33+los));
+        transformed.xz*=1.+.139*vec2(cos(tvar),sin(tvar*.63));
+        transformed.xz+=tok*vitr*.00135*position.y*position.y*sin(faze+position.z*.33);
+        transformed.y+=vitr*.0043*position.y*sin(faze*2.7+position.x*2.4);
       }
-      float faze=cas*1.54+instanceMatrix[3].x*.58+instanceMatrix[3].z*.18;
-      transformed.x+=vitr*.00115*position.y*position.y*sin(faze+position.z*.33);
-      transformed.y+=vitr*.0032*position.y*sin(faze*2.7+position.x*2.4);
     `);
     // Normály listí míří od středu trsu na obou stranách.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    shader.fragmentShader = promenne+shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       diffuseColor.rgb/=max(.36,diffuseColor.a);
+      bool kura=vMapUv.x>.50 && vMapUv.x<.584 && vMapUv.y>.416 && vMapUv.y<.5;
+      // Při průchodu korunou nesmí jediný lístek zaplnit celý výhled.
+      float vzdListu=length(vViewPosition);
+      if(!kura && vzdListu<2.1){
+        float pruchod=smoothstep(.57,2.1,vzdListu);
+        if(pruchod<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))) discard;
+      }
+      if(kura){
+        float vraska=sin(vMapUv.x*3564.+sin(mistoListu.y*4.)+.4*cos(16.*mistoListu.y+vMapUv.x*242.));
+        float sul=fract(sin(dot(floor(mistoListu*vec3(31.,9.,25.)),vec3(7.87,14.61,18.3)))*987.);
+        float kresba=.94+.15*vraska+.16*(sul-.5)-.24*smoothstep(.83,1.,vraska);
+        diffuseColor.rgb*=mix(kresba,1.,smoothstep(15.,52.,length(vViewPosition)));
+      }else{
+        float odchylka=.5+.5*sin(mistoListu.y*2.+mistoListu.z*1.17);
+        float podzim=opadavost*sezona.y;
+        vec3 zbarveni=mix(vec3(2.23,.56,.34),vec3(2.81,1.14,.42),odchylka);
+        diffuseColor.rgb*=mix(vec3(1.),zbarveni,podzim);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.85,1.22,.54),sezona.x);
+        float zima=opadavost*sezona.z;
+        if(zima>.01 && diffuseColor.a < .31+.64*zima+.045*odchylka) discard;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.086,.041),zima*.87);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.91),snih.y*abs(vNormal.y)*.86);
+      }
     `).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
       if(vMapUv.y>.5 || vMapUv.x<.5 || vMapUv.x>.585) normal*=faceDirection;
     `);
@@ -92,6 +135,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     }
     stary.skupina.removeFromParent();
     kresli.delete(id);
+    okoliBot.obnov();
   }
   function pridej(d) {
     ceka.delete(d.id);
@@ -122,7 +166,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
           p.updateMatrix();
           m.setMatrixAt(n, p.matrix);
           const f = d.les[i + 6];
-          m.setColorAt(n++, c.setRGB(.68 + f * .56, .73 + f * .38, 1.1 - f * .45));
+          const stin=typ===2 && zaklad.data.oblast.pas==='tropy'?.61:1;
+          m.setColorAt(n++, c.setRGB(.66 + f * .61, .73 + f * .38, 1.1 - f * .45).multiplyScalar(stin));
         }
         m.castShadow = d.detail && typ !== 2;
         if (typ === 2) m.raycast = () => {};
@@ -130,7 +175,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
         skupina.add(m);
       }
       scena.add(skupina);
-      kresli.set(d.id, { detail: d.detail, skupina });
+      kresli.set(d.id, { detail: d.detail, skupina, detailZeme:d.detailZeme });
+      if(d.detail) okoliBot.obnov();
     }
     dalsi();
   }
@@ -141,8 +187,10 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     cas.value = stav.cas;
     vitr.value = stav.vitr;
     noc.value = 1 - stav.den;
-    zeme.userData.pocasi.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0);
-    obyvatele.krok(cas.value, p, stav.hodina);
+    smerVetru.value.set(stav.vitrX,stav.vitrZ);
+    osvetleni.krok(stav, uroven===2);
+    okoliBot.krok(p,kresli,vyska,uroven);
+    obyvatele.krok(cas.value, p, stav.hodina, stav);
     jizda(cas.value);
     pristav(cas.value);
     vzduch.krok(p, kamera, pocatek, stav);
@@ -155,16 +203,27 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     const okolo = [];
     for (let x = -5; x < 5; x++) for (let z = -5; z < 5; z++) {
       const r = Math.hypot((x + .5) * DIL - px, (z + .5) * DIL - pz);
-      if (r <= (uspora ? 810 : 1160)) okolo.push({ x, z, r, detail: r < (uspora ? 234 : 333) });
+      // Při jízdě podél hranice se podrobné okolí neztratí při každém kroku.
+      const byl=kresli.get(klic(x,z))?.detail;
+      const kOkraji=Math.max(Math.abs((x+.5)*DIL-px),Math.abs((z+.5)*DIL-pz))-DIL/2;
+      if(r <= [740,920,1160][uroven]) okolo.push({ x,z,r,
+        detail:kOkraji<38 || r<[208,258,335][uroven]+(byl?32:0) });
     }
     oblast = new Map(okolo.sort((a, b) => a.r - b.r).map((d) => [klic(d.x, d.z), d]));
     for (const id of kresli.keys()) if (!oblast.has(id)) odeber(id);
     dalsi();
   }
   return {
+    detail(n){
+      if(n===undefined) return uroven;
+      const nova=Math.min(uspora?1:2,Math.max(0,n));
+      if(nova!==uroven){ uroven=nova; posledni=''; okoliBot.obnov(); }
+      return uroven;
+    },
     krok, okoli, pridej, stav: () => [kresli.size, oblast.size],
     zrus() {
       for (const id of kresli.keys()) odeber(id);
+      okoliBot.zrus();
       obyvatele.zrus();
       vzduch.zrus();
       for (const g of druhy) g.dispose();
@@ -173,6 +232,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       listi.dispose();
       podrost.zrus();
       domy.dispose();
+      osvetleni.zrus();
       scena.removeFromParent();
     },
   };

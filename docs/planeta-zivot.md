@@ -22,6 +22,12 @@ skutečně překonanou vzdáleností. Na rovině vyskočíš do výšky přibli�
 vzletu zastaví strop. Kamera za postavou se před zdí přiblíží. Když zbývá
 méně než 2,45 m místa, hra dočasně přepne do pohledu z očí.
 
+[Výpočet kroku](../assets/planeta/kroky.js) nejdřív určí, kde je pata a kde
+špička. Dokud je chodidlo na zemi, kotník se vůči tělu posouvá dozadu.
+Ze vzdálenosti kyčle a kotníku pak vypočítáme ohyb kolene. Při běhu se
+čas na jedné noze zkrátí a obě chodidla mohou být současně ve vzduchu.
+Při dopadu po skoku cestovatel pokrčí kolena podle rychlosti pádu.
+
 ## Kde potkáš lidi
 
 [Odhad ruchu](../assets/planeta/zivot-okoli.js) používá čtverce o straně
@@ -30,6 +36,17 @@ počet budov, délku cest, pokryv země i mapové body jako zastávky nebo stoja
 na kola. Čím méně údajů máme, tím méně spolehlivě odhadneme, jak je místo
 rušné. Na pěších plochách z mapy (kód 102) se lidé procházejí, fotografují
 a potkávají ve skupinkách i bez zakreslených tras. U označníků čekají cestující.
+
+[Postavy](../assets/planeta/zivot-lide.js) se rozhlížejí, mrkají, nesou
+nákup či zvednou fotoaparát. Za deště někteří chodci rozevřou deštník.
+V zimě si obléknou šálu a čepici. Je-li aktivní místní předpověď, jejich
+oblečení se řídí také teplotou.
+
+[Vybavení ulice](../assets/planeta/mobiliar.js) vychází z bodů online mapy.
+Uvidíš třeba pítko, sloupek, lavičku, schránku, tříděný odpad či stanoviště
+sdílených kol. Z mapy známe druh a místo předmětu. Natočení odvozujeme
+z blízké ulice. Vzhled, barvy, počet kol ve stojanu a přístřešek na zastávce
+jsou domyšlené. Pokud je příliš blízko dům či prudký svah, přístřešek vynecháme.
 
 ## Na cestě
 
@@ -41,8 +58,9 @@ se mezi auty objevují také motorové rikši, v Keni terénní vozy.
 - Chodci využívají cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
   Na březích tří připravených výprav se procházejí i po ručně navržených trasách.
 - Od osmi do sedmi večer potkáš nakupující. Brzy ráno a později odpoledne
-  přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne
-  a autům svítí světla. Rozhoduje herní hodina.
+  přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne.
+  Světla reagují na soumrak, mlhu i srážky. Při otáčení auta bliká
+  směrovka a při zpomalení se rozsvítí brzdová světla.
 - Cyklisté jezdí po cyklostezkách a vybraných ulicích. Pohyb chodidel na
   pedálech i otáčení výpletu závisí na ujeté vzdálenosti.
 - Pro auta vybíráme úseky delší než 35 metrů s šířkou alespoň pět metrů,
@@ -52,6 +70,27 @@ se mezi auty objevují také motorové rikši, v Keni terénní vozy.
   cesty a dostupná omezení vstupu. Připravené výpravy obsahují méně údajů.
   Hra neřeší přednost, průjezdy křižovatkami ani vzájemné kolize.
   Na vodě, pod budovami a v prudkém svahu může provoz zmizet.
+- [Autobus](../assets/planeta/zivot-linky.js) jezdí u zmapovaných zastávek,
+  pokud najdeme dostatečně dlouhý a široký úsek ulice. Zabrzdí u označníku,
+  otevře dveře na straně chodníku, po několika sekundách je zavře a rozjede se.
+  Auta za ním na témže úseku zpomalují také. Pohyb vzniká ve hře, skutečné
+  jízdní řády ani trasy linek neznáme.
+
+## Co uslyšíš
+
+V nabídce **Obloha a zvuk** zapni zvuk krajiny. Zkus se otočit u pobřeží
+nebo stát u silnice. Zvuk přejíždí mezi ušima a při průjezdu kolem tebe
+se mění výška zvuku motoru. Při chůzi poznáš i rozdíl mezi sněhem, trávou,
+pískem a dlažbou. Hra [vytváří krátké vzorky](../assets/planeta/zvuk-vlny.js)
+přímo v zařízení. Nepotřebuje nahrávky lidí, mikrofon ani další stahování.
+
+[Poslechové místo](../assets/planeta/zvuk-prostor.js) leží ve výšce očí
+postavy. Zvuk tlumí vzdálenost, záda posluchače i budovy mezi ním a zdrojem.
+Pro tři nejbližší motory využíváme prostorový filtr HRTF, ostatní provoz
+splývá v ruch ulice. [Zvuková scéna](../assets/planeta/zvuky.js) sleduje
+polohu zobrazených vozidel, jedoucích kol, lidí a zvířat. Směr šumění listí,
+vln a větru odhaduje z okolního terénu a počasí. Ptačí hlasy i noční hmyz
+jsou součástí herní atmosféry. Podle zvuku nelze určit výskyt druhu v místě.
 
 ## U vody
 
@@ -79,3 +118,9 @@ poloh po návratu i uvolnění zdrojů po odchodu.
 Další test `node tools/test_planeta_meritko.mjs` ověřuje výšku očí a přilby,
 rychlost chůze a běhu, výskok, podchody, kameru, hustotu provozu,
 jednosměrky, cyklostezky a pěší náměstí bez cest.
+Příkaz `node --test tools/test_planeta_zivost.mjs` kontroluje polohu chodidel,
+obě strany nástupu do autobusu, brzdění, vybavení ulice, deštníky a směr zvuku.
+S [lokálním serverem](vyvoj.md) a Playwrightem lze spustit
+`node tools/test_planeta_zvuk.cjs` a pro WebKit `WEBKIT=1 node tools/test_planeta_zvuk.cjs`.
+Test v paměti vytvoří osm zvukových scén a porovná levý a pravý kanál
+před otočením a po něm. Zvuk nejde do reproduktorů.

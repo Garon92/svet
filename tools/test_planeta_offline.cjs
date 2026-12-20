@@ -16,7 +16,11 @@ const assert = require('node:assert/strict');
       // MapLibre po návratu na glóbus žádá vlastní světový přehled (úrovně 0–3).
       // Pro výřez hry jsou výšky vždy na úrovni 10–13 a vektory od úrovně 11.
       const doplnek = /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
-        r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU');
+        r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU') ||
+        r.url().startsWith('https://ags.cuzk.gov.cz/arcgis2/') ||
+        r.url().startsWith('https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/') ||
+        /^https:\/\/storage\.googleapis\.com\/download\/storage\/v1\/b\/(open-buildings-temporal-data|climate-and-sustainability)\//.test(r.url()) ||
+        (r.url().startsWith('https://api.open-meteo.com/') && r.url().includes('cloud_cover'));
       if (doplnek || (/^https:\/\/(tiles\.openfreemap\.org\/planet|s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/\d{2}\/)/.test(r.url()) && r.resourceType() === 'fetch')) mapa.push(r.url());
     });
     await p.goto(zaklad + '?test=1', { waitUntil: 'domcontentloaded' });
@@ -49,6 +53,9 @@ const assert = require('node:assert/strict');
     mapa.length = 0;
     await klik('pariz');
     assert.ok(await p.locator('#zp').evaluate((d) => d.mereni.zaloha));
+    await p.click('.zp-den');
+    assert.equal(await p.locator('.zp-meteo').count(),0);
+    await p.click('.zp-konec');
     await p.click('.zp-info');
     assert.equal(await p.locator('.zp-obsah a[target]').count(), 0);
     await p.click('.zp-konec');

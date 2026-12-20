@@ -93,4 +93,9 @@ Po sestavení ze stejných uložených vstupů byly všechny tři JSON bajtově 
 a bez připojení. Ověřuje rozpočty, souřadnice, výšky, vodu, umístění přistání,
 orientaci obvodů budov, průniky hran a počet tras lanovky.
 
+Malé soubory `chm-v2.bin`, `gem-15-v1.1.bin` a `open-buildings/v1-2023.bin`
+obsahují rejstříky pro podrobnější výřezy v online režimu. Původ dat, způsob výběru
+a [obnovu rejstříků](../../docs/planeta-podrobnosti.md#přenos-obnova-katalogů-a-test)
+popisuje dokumentace k podrobným vrstvám.
+
 [Další prověřené zdroje a jejich omezení](../../docs/planeta-zdroje.md)

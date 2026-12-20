@@ -1,9 +1,9 @@
 // Jediná vrstva budov na jedno místo. OpenFreeMap zachováme tam, kde Overture
 // nemá data, nestačilo se stáhnout nebo by odstranilo podstatnou část zástavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=6898a4cb';
-import { vyberSektory, plocha } from './zastavba.js?v=6898a4cb';
-import { metry, meze } from './prostor.js?v=6898a4cb';
+import { archiv } from './archiv.js?v=8a021b73';
+import { vyberSektory, plocha } from './zastavba.js?v=8a021b73';
+import { metry, meze } from './prostor.js?v=8a021b73';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';
@@ -35,6 +35,7 @@ export function vlastnosti(t) {
   if (spodek) b.spodek = b.min_height = spodek;
   if (t.roof_color) b.krytina = b.barvaStrechy = barva(t.roof_color);
   if (t.facade_color) b.barva = b.omitka = barva(t.facade_color);
+  if (t.roof_material) b.materialStrechy = t.roof_material;
   if (t.roof_shape) b.tvar = t.roof_shape;
   if (t.roof_height) b.vyskaStrechy = kladne(t.roof_height,250);
   if (t.facade_material) b.material = t.facade_material;
@@ -63,11 +64,14 @@ function preved(buf, sektor) {
       if (f.type!==3 || t.is_underground || !t.id) continue;
       for (const poly of classifyRings(f.loadGeometry())) {
         const p = orez(poly[0].map(souradnice),box), obsah = plocha(p);
-        if (p.length<3 || obsah < 4) continue;
+        // Úzká podpěra a dřík sloupu mohou mít pod metr čtvereční.
+        const podpera=typ==='building_part' && t.height>0;
+        if (p.length<3 || obsah < (podpera ? .22 : 4)) continue;
         if (typ==='building_part') {
           if (t.building_id) casti.set(t.building_id, (casti.get(t.building_id)||0)+obsah);
         } else if (t.has_parts && casti.get(t.id) > obsah*.68) continue;
         const b = vlastnosti(t);
+        if(typ==='building_part' && t.building_id) b.rodic=t.building_id;
         b.p = p;
         const diry = poly.slice(1).map(r => orez(r.map(souradnice),box)).filter(r => r.length >= 3 && plocha(r) >= 3);
         if (diry.length) b.diry = diry;

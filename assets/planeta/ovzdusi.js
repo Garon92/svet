@@ -1,7 +1,7 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=6898a4cb';
-import { zaklad, obloha } from './obloha.js?v=6898a4cb';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=6898a4cb';
+import { generator } from './prostor.js?v=8a021b73';
+import { zaklad, obloha } from './obloha.js?v=8a021b73';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=8a021b73';
 
 function sum() {
   const gen = generator('obloha');
@@ -53,6 +53,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   const opar = new T.Color(0xc3e6ee);
   s.fog = new T.FogExp2(opar, .00098);
   const uniformy = {
+    unos:{value:new T.Vector2()}, smerVetru:{value:new T.Vector2(1,0)}, kapky:{value:0},
     cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: .00098 },
     vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
     sun: { value: sun }, opar: { value: opar }, hloubka: { value: textura }, poleSumu: { value: mracna },
@@ -67,7 +68,6 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xc2e0ed);
   const vysoko = new T.Color(0x7fa2ca), soumrak = new T.Color(0xe4abc6), podMrakem = new T.Color(0x9caab5);
   const sede = new T.Color(0x9aaab6), barva = new T.Color();
-  const sklon = data.origin[1] * Math.PI / 180 * .78;
   const svetlo = new T.DirectionalLight(0xffebc8, 2.12);
   Object.assign(svetlo.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 240 });
   svetlo.shadow.mapSize.set(1024, 1024);
@@ -77,10 +77,12 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   svetlo.castShadow = true;
   s.add(nebe, more, okolni, svetlo, svetlo.target);
   return {
+    sun, opar,
     krok(p, kamera, pocatek, stav) {
-      const { uhel, den, soumrak: teplo, mraky, mlha } = stav;
+      const { den, soumrak: teplo, mraky, mlha } = stav;
       // Modelový sluneční den. Poloha světla sleduje světové strany i polokouli.
-      sun.set(Math.cos(uhel), Math.sin(uhel) * Math.cos(sklon), Math.sin(uhel) * Math.sin(sklon));
+      if (stav.slunceX == null) sun.set(Math.cos(stav.uhel), Math.sin(stav.uhel), 0);
+      else sun.set(stav.slunceX,stav.slunceY,stav.slunceZ);
       const zakryti = mraky * mraky;
       const vyska = T.MathUtils.smoothstep(kamera.y + data.waterLevel, 1100, 6400);
       barva.copy(denniOpar).lerp(vysoko, vyska).lerp(sede, zakryti);
@@ -93,6 +95,9 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       uniformy.mraky.value = mraky;
       uniformy.vyska.value = vyska;
       uniformy.vitr.value = stav.vitr;
+      uniformy.smerVetru.value.set(stav.vitrX??1,stav.vitrZ??0);
+      uniformy.unos.value.set(stav.unosX??0,stav.unosZ??0);
+      uniformy.kapky.value=stav.snih ? 0 : (stav.voda||0);
       uniformy.pocatek.value.copy(pocatek);
       svetlo.color.copy(denni).lerp(zlata, teplo).lerp(mesic, 1 - T.MathUtils.smoothstep(sun.y, -.085, -.006));
       svetlo.intensity = (.44 + 2.16 * den) * (1 - zakryti * .88);

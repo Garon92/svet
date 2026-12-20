@@ -1,11 +1,11 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=6898a4cb';
+import { doplnRelief, doplnVodu } from './relief.js?v=8a021b73';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=6898a4cb';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=8a021b73';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=6898a4cb';
-import { cestaZMapy } from './ulice.js?v=6898a4cb';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=8a021b73';
+import { cestaZMapy } from './ulice.js?v=8a021b73';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -184,6 +184,7 @@ function preved(data, m, { i, j, x }, buf) {
         if (f.type !== 2) continue;
         const cesta = cestaZMapy(t);
         if (!cesta) continue;
+        if(t.surface==='unpaved') cesta.povrch=t.surface;
         for (const linie of f.loadGeometry()) {
           for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, p });
         }
@@ -309,6 +310,8 @@ function voda(data) {
   }
 }
 
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=8a021b73';
+
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
   if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90) {
@@ -336,6 +339,7 @@ export async function online(origin, internet = true) {
     meta.cacheHits = png.zasahy;
     return zaloha();
   } finally { png.konec(); }
+  const jemne = podrobnosti(origin);
   const mapa = mrizka(origin, false);
   meta.terrainZoom = dem.zoom;
   meta.vectorZoom = mapa.zoom;
@@ -361,6 +365,7 @@ export async function online(origin, internet = true) {
   meta.domy = vyberSektory(data.buildings, 18000, 112000);
   meta.cesty = vyberSektory(data.roads, 6500, 46000);
   if (meta.domy.vynechano || meta.cesty.vynechano || meta.zaloha) meta.limited = true;
+  zpresniTeren(data, await jemne);
   voda(data);
   if (data.dlazba) {
     for (let i = 0; i < data.cover.length; i++) {

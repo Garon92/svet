@@ -92,15 +92,88 @@ const tvary = {
   mansarda: [[.61,.77]],
 };
 
+// Dvojice vodorovných řezů valby. Kratší hrany tvoří boky, délka
+// hřebene vychází ze skutečné šířky křídel. Týž postup umí mansardu
+// s lomeným sklonem i pultovou střechu s jediným spádem.
+export function rohy(d) {
+  return Array.from({length:4},(_,i)=>d.p[(d.osa+i)%4]);
+}
+const vzdalenost=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const mezi=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function valba(d,vloz) {
+  const [a,b,c,e]=rohy(d), v=d.hreben;
+  const delka=vzdalenost(a,b)+vzdalenost(e,c), sirka=vzdalenost(a,e)+vzdalenost(b,c);
+  const k=Math.min(.46,.51*sirka/delka);
+  const levy=mezi(a,e,.5), pravy=mezi(b,c,.5);
+  const x=[...mezi(levy,pravy,k),v], z=[...mezi(pravy,levy,k),v];
+  let p=[a,b,c,e].map(([x,z])=>[x,z,0]);
+  if (d.modelStrechy==='pult') {
+    p[2][2]=p[3][2]=v;
+    vloz(p[0],p[1],p[2]); vloz(p[2],p[3],p[0]);
+    return;
+  }
+  if (d.modelStrechy==='mansardaHreben') {
+    const druha=p.map((q,i)=>[...mezi(q,i===0 || i===3 ? x : z,.36),v*.72]);
+    for (let i=0;i<4;i++) {
+      const j=(i+1)%4;
+      vloz(p[i],p[j],druha[j]); vloz(p[i],druha[j],druha[i]);
+    }
+    p=druha;
+  }
+  vloz(p[0],p[1],x); vloz(p[1],z,x);
+  vloz(p[1],p[2],z);
+  vloz(p[2],p[3],z); vloz(p[3],x,z);
+  vloz(p[3],p[0],x);
+}
+
+// Vikýř vyřízneme přímo do svahu. Spodek pod oknem ani stěna pod stříškou
+// nezůstává překrytá původním trojúhelníkem. Hráč stojí na stejném povrchu.
+// Čtvrtá a pátá složka vrcholu jsou lokální souřadnice zaskleného čela.
+function podkrovi(d,vloz) {
+  const [a,b,c,e]=rohy(d);
+  const L=mezi(a,e,.5), R=mezi(b,c,.5), h=d.hreben;
+  const delka=vzdalenost(L,R);
+  const pocet=Math.min(4,Math.max(1,Math.floor(delka/5.6)));
+  const pul=Math.min(.11,.88/delka);
+  const hmota=(a,b,c,e,k)=>{vloz(a,b,c,k);vloz(c,e,a,k);};
+  function svah(a,b,oken) {
+    const bod=(x,y,v=y)=>[...mezi(mezi(a,b,x),mezi(L,R,x),y),h*v];
+    const plocha=(l,r,y,z)=>hmota(bod(l,y),bod(r,y),bod(r,z),bod(l,z));
+    let zacatek=0;
+    for (let j=0;j<oken;j++) {
+      const stred=(j+.5)/oken, l=stred-pul, r=stred+pul;
+      const odkud=.21, kam=odkud+Math.min(.48,1.79/h);
+      plocha(zacatek,l,0,1); plocha(l,r,0,odkud); plocha(l,r,kam,1);
+      const vyska=kam-.046;
+      const x=[...bod(l,odkud),0,0], z=[...bod(r,odkud),1,0];
+      const u=[...bod(l+pul*.045,odkud+.02,vyska),0,1], v=[...bod(r-pul*.045,odkud+.02,vyska),1,1];
+      const m=bod(l,kam), n=bod(r,kam);
+      hmota(x,z,v,u,2);
+      vloz(x,u,m,1); vloz(z,v,n,1);
+      hmota(u,v,n,m);
+      zacatek=r;
+    }
+    plocha(zacatek,1,0,1);
+  }
+  svah(a,b,pocet);
+  svah(e,c,d.styl>.68 ? pocet : 0);
+}
+
 export function sitStrechy(d) {
   if (ulozene.has(d)) return ulozene.get(d);
   const troj = [];
-  function vloz(a,b,c) {
+  function vloz(a,b,c,material) {
     const s = kriz(a,b,c);
-    if (Math.abs(s)>1e-8) troj.push(s<0 ? [a,b,c] : [b,a,c]);
+    if (Math.abs(s)>1e-8) {
+      const t=s<0 ? [a,b,c] : [b,a,c];
+      if (material) t.material=material;
+      troj.push(t);
+    }
   }
   const profil = tvary[d.modelStrechy];
-  if (profil) {
+  if (d.modelStrechy==='vikyre') podkrovi(d,vloz);
+  else if (d.osa!=null) valba(d,vloz);
+  else if (profil) {
     const x=(d.x0+d.x1)/2, z=(d.z0+d.z1)/2;
     let rada=d.p.map(([u,v])=>[u,v,0]);
     for (const [r,h] of profil) {

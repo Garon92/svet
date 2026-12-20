@@ -21,7 +21,7 @@ async function uloz(c,klic,data,etag) {
 export async function vyrezSouboru(url,od,n,signal,overRozsah=false) {
   if (!Number.isSafeInteger(od) || !Number.isSafeInteger(n) || od<0 || n<1 || n>2300000)
     throw new Error('Nevhodný rozsah.');
-  const klic = url+'?od='+od+'&bajty='+n;
+  const klic = url+(url.includes('?') ? '&' : '?')+'od='+od+'&bajty='+n;
   let cache;
   if (globalThis.caches) {
     try {
@@ -34,11 +34,15 @@ export async function vyrezSouboru(url,od,n,signal,overRozsah=false) {
     } catch { /* Náhled funguje i v prohlížeči bez místa na disku. */ }
   }
   const rozsah=od+'-'+(od+n-1);
-  const r=await fetch(url,{signal, credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+  // Současná čtení různých částí jednoho TIFF nesmí čekat na zámek
+  // celého souboru v HTTP cache. Výřezy má samostatná cache výše.
+  const r=await fetch(url,{signal, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
     headers:{Range:'bytes='+rozsah}});
   if (r.status!==206 || Number(r.headers.get('content-length'))!==n ||
       (overRozsah && !r.headers.get('content-range')?.startsWith('bytes '+rozsah+'/'))) {
-    await r.body?.cancel();
+    // Pokud odpověď klonovala cache, dokončí se cancel() teprve po
+    // dočtení druhé větve. Na tu zde čekat nesmíme.
+    r.body?.cancel().catch(()=>{});
     throw new Error('Chybí část archivu.');
   }
   const data=await r.arrayBuffer(), etag=r.headers.get('etag');

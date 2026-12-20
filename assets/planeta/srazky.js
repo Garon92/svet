@@ -1,13 +1,14 @@
 // Jediný průchod instancovaných kapek. WebGPU je volitelné, načítá se až při srážkách.
 // Stejné souřadnice používá i varianta pro základní WebGL2 renderer.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=6898a4cb';
+import { generator } from './prostor.js?v=8a021b73';
 
 const wgsl = `
 struct Stav {
   oko: mat4x4f,
   cas: f32, snih: f32, voda: f32, svetlo: f32,
   poloha: vec4f,
+  unos: vec4f,
 }
 @group(0) @binding(0) var<uniform> s: Stav;
 struct Vystup {
@@ -18,8 +19,8 @@ struct Vystup {
 @vertex fn vrchol(@builtin(vertex_index) n: u32, @location(0) nahoda: vec3f) -> Vystup {
   let rohy = array<vec2f,6>(vec2f(-1,-1),vec2f(1,-1),vec2f(-1,1),vec2f(-1,1),vec2f(1,-1),vec2f(1,1));
   let uv = rohy[n];
-  let v = mix(vec3f(2.4,-12.,0.),vec3f(.8,-1.7,.32),s.snih);
-  let p = (fract(nahoda + (s.cas*v-s.poloha.xyz)/22.)-.5)*22.;
+  let v = vec3f(s.unos.x, mix(-12.,-1.7,s.snih)*s.cas, s.unos.y);
+  let p = (fract(nahoda + (v-s.poloha.xyz)/22.)-.5)*22.;
   let d = length(p);
   let k = smoothstep(.5,2.,d)*(1.-smoothstep(8.,11.,d));
   var q = s.oko * vec4f(p + vec3f(s.snih*.21*sin(s.cas+nahoda.y*77.),0.,0.),1.);
@@ -64,12 +65,13 @@ async function gpu(vrstva, castice, konec, ztrata) {
     if (konec()) { zrus(); return; }
     const body = device.createBuffer({ size: castice.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(body, 0, castice);
-    const data = new Float32Array(24);
+    const data = new Float32Array(28);
     const pole = device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const uniformy = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: pole } }] });
     function vykresli(oko, stav, kamera) {
       oko.toArray(data);
       data.set([stav.cas, Number(stav.snih), stav.voda, .45 + stav.den * .55, kamera.x, kamera.y, kamera.z], 16);
+      data.set([stav.unosX*2.7,stav.unosZ*2.7],24);
       device.queue.writeBuffer(pole, 0, data);
       const prikazy = device.createCommandEncoder();
       const pass = prikazy.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(),
@@ -90,15 +92,16 @@ function kapky(castice) {
   geometrie.setAttribute('position', new T.BufferAttribute(castice, 3));
   const material = new T.ShaderMaterial({
     transparent: true, depthWrite: false,
-    uniforms: { stav: { value: new T.Vector4() }, oko: { value: new T.Matrix4() }, poloha: { value: new T.Vector3() } },
+    uniforms: { unos: {value:new T.Vector2()}, stav: { value: new T.Vector4() }, oko: { value: new T.Matrix4() }, poloha: { value: new T.Vector3() } },
     vertexShader: `
       uniform vec4 stav;
       uniform mat4 oko;
+      uniform vec2 unos;
       uniform vec3 poloha;
       varying float sila;
       void main(){
-        vec3 v=mix(vec3(2.4,-12.,0.),vec3(.8,-1.7,.32),stav.y);
-        vec3 p=(fract(position+(stav.x*v-poloha)/22.)-.5)*22.;
+        vec3 v=vec3(unos.x, mix(-12.,-1.7,stav.y)*stav.x, unos.y);
+        vec3 p=(fract(position+(v-poloha)/22.)-.5)*22.;
         float d=length(p);
         sila=smoothstep(.5,2.,d)*(1.-smoothstep(8.,11.,d))*stav.z*stav.w;
         p.x+=stav.y*.21*sin(stav.x+position.y*77.);
@@ -158,6 +161,7 @@ export function srazky(platno, uspora, signal) {
       if (gl.parent !== scena) scena.add(gl);
       const u = gl.material.uniforms;
       u.stav.value.set(stav.cas, +stav.snih, stav.voda, .45 + stav.den * .55);
+      u.unos.value.set(stav.unosX*2.7,stav.unosZ*2.7);
       u.oko.value.copy(oko);
       u.poloha.value.copy(poloha);
     } else {

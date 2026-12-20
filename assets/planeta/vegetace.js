@@ -1,7 +1,7 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator, povrch } from './prostor.js?v=6898a4cb';
+import { generator, povrch } from './prostor.js?v=8a021b73';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -182,7 +182,7 @@ export function strom(druhyTyp, detail, oblast) {
       bod(x+bx, y+j*vyska, z+bz, bx+x*.34, w*(.88+.48*j), bz+z*.34,
         c,sila*(1+.34*j),u,v);
     }
-    if (detail && !jehlici && Math.abs(sklon) < .8*w) {
+    if (detail && !jehlici && Math.abs(sklon) < .8*w && (druh!=='prales' || vyska>h*.25 && sklon>0)) {
       // Vyklenutý střed rozbíjí rovné průsečnice mezi sousedními trsy.
       const stred = body.length/3, k = Math.sin(x*3+y*2+z)*.27*w;
       bod(x-dz*k,y+w*.06,z+dx*k,x*.39,w,z*.39,c,sila,
@@ -234,7 +234,9 @@ export function strom(druhyTyp, detail, oblast) {
         const a = i*2.4, t = i/9, vzdalenost = r*(.62 + nahoda()*.16 - t*t*.55);
         const dx = Math.cos(a)*vzdalenost, dz = Math.sin(a)*vzdalenost;
         const dy = y + h*((t-.5)*(rozlozita ? .62 : 1.25) + nahoda()*.22);
-        const w = r*(.48+nahoda()*.21);
+        // Vysoké tropické koruny mají drobnější převisy, zejména
+        // ve spodním patře. Jediná větev nezabere celou šířku stromu.
+        const w = r*(.48+nahoda()*.21)*(druh==='prales' ? .61+t*.29 : 1);
         if (i<7) {
           const t = .33+.053*i;
           const k = t < .46 ? t/.46*.62 : .62+(t-.46)*.38/.54;
@@ -247,7 +249,13 @@ export function strom(druhyTyp, detail, oblast) {
         const c = barva[Math.floor(t*2.99)];
         for (let j = 0; j < 3; j++) {
           const sklon = j===2 ? .97*w : j===1 ? -.34*w : .19*w;
-          trs(dx,dy,dz,w,h*(j===2 ? .14 : .66),a+j*1.73,sklon,c,.84+.34*t,(i+j)%2);
+          const trop=druh==='prales';
+          const u=a+j*1.73, rozptyl=trop ? w*.29 : 0;
+          trs(dx+rozptyl*Math.cos(u),dy,dz+rozptyl*Math.sin(u),w,
+            h*(j===2 ? .14 : trop ? .45+.2*t : .66),u,sklon,c,.84+.34*t,(i+j)%2);
+          if(trop && j===1){
+            trs(dx*1.14,dy-.29*h,dz*1.14,w*.49,h*.17,u+.71,.34*w,c,.92+.31*t,i%2);
+          }
         }
       }
     } else {
@@ -257,10 +265,28 @@ export function strom(druhyTyp, detail, oblast) {
       trs(x,y+.28*h,0,r*1.3,h*.1,.14,r*1.26,barva[2],.97,1);
     }
   }
+  if (detail && !palma && druh!=='akacie' && druh!=='borovice') {
+    // Kořenové náběhy a drobné rozvětvení. Limit 190 trojúhelníků na instanci.
+    for(let i=0;i<5;i++){
+      const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a);
+      if(i<3 || jehlici) {
+        vetev(.03,.81,0,sirka*3.1*dx,-.16,sirka*3.1*dz,sirka*.63,sirka*.14,3);
+      } else {
+        const by=vrchol*(.47+.063*i);
+        vetev(x*.76,by,0,r*.59*dx,by+.08*vrchol,r*.59*dz,sirka*.29,sirka*.054,3);
+      }
+    }
+    if(jehlici)for(let i=0;i<11;i++){
+      const a=i*2.39,t=i/11,delka=r*(1.09-.86*t),by=v-h*.54+t*h*.96;
+      vetev(x*.58,by,0,delka*Math.cos(a),by-.25,delka*Math.sin(a),sirka*.38,sirka*.04,3);
+    }
+  }
   const geo = new T.BufferGeometry();
+  geo.userData.opada=['listnac','briza','ker'].includes(druh);
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
+  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3).fill(Number(geo.userData.opada)),1));
   geo.setIndex(index);
   return geo;
 }
@@ -333,6 +359,7 @@ export function trava(oblast) {
     index.push(k,k+1,k+2,k+2,k+1,k+3);
   }
   geo.setIndex(index);
+  geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3),1));
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }

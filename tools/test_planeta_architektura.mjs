@@ -1,0 +1,189 @@
+// Jednotky jsou metry stejně jako ve workeru. Bez sítě i externích balíčků.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { Color } from '../assets/vendor/three-187/three.core.js';
+import { oblast } from '../assets/planeta/oblasti.js';
+import { modelDomu, okoliDomu, plocha } from '../assets/planeta/zastavba.js';
+import { postavDomy } from '../assets/planeta/domy.js';
+import { indexBudov } from '../assets/planeta/prostor.js';
+import { sitStrechy } from '../assets/planeta/strechy.js';
+import { osazeni, typ, upravPruceli, rozvrh } from '../assets/planeta/ctvrt.js';
+import { druhStrechy, bridlice, tasky, plech, izolace } from '../assets/planeta/krytina.js';
+
+const obrys=(x=0,z=0,l=18,w=9)=>[[x,z],[x+l,z],[x+l,z+w],[x,z+w]];
+const rovina=()=>6;
+const profil={...oblast([14.42,50.08],'online'),stat:'CZE',region:'stred',valba:.63};
+const data={origin:[14.42,50.08],meta:{}};
+const model=(b={},okoli,oblast=profil)=>modelDomu({p:obrys(),id:9,...b},data,oblast,rovina,okoli);
+const ulice=[{x:-3,z:-8,dx:25,dz:0,len:25,w:5}];
+const volno={strecha:()=>-Infinity,uCesty:()=>false,typ:()=>30};
+const blizko=(x,y)=>assert.ok(Math.abs(x-y)<1e-5,x+' ≠ '+y);
+function vykresli(d, detail=true, okoli=volno) {
+  const body=[];
+  postavDomy([d],ulice,profil,detail,(x,y,z,c,u=-1,v=0,jas=1)=>{
+    assert.ok([x,y,z,c.r,c.g,c.b,u,v,jas].every(Number.isFinite));
+    body.push({x,y,z,u,v});
+  },hex=>new Color(hex),rovina,okoli);
+  assert.equal(body.length%3,0);
+  return body;
+}
+
+test('Stejný dům v centru města a mezi usedlostmi dostane jiné členění',()=>{
+  const venkov=okoliDomu([{p:obrys(),levels:2}]);
+  const mesto=okoliDomu(Array.from({length:196},(_,i)=>({
+    p:obrys(i%14*24-115,Math.floor(i/14)*22-114,20,16),levels:5,tvar:'hipped',
+  })));
+  const dum={levels:2};
+  const v=model(dum,venkov), m=model(dum,mesto);
+  assert.equal(v.arch,typ.statek);
+  assert.equal(m.arch,typ.mestsky);
+  assert.notEqual(osazeni(v).vyska,osazeni(m).vyska);
+  assert.equal(model({...dum,typ:'warehouse'},mesto).arch,typ.hala);
+  assert.equal(model({...dum,material:'glass'},venkov).arch,typ.sklo);
+  assert.equal(model({...dum,typ:'church'},venkov).arch,typ.chram);
+  assert.equal(model(dum,venkov,{...profil,region:'vysocina'}).arch,typ.zdeny);
+  assert.equal(model(dum,venkov,{...profil,region:'monzun'}).arch,typ.veranda);
+});
+
+test('DMP i Open Buildings ponechají 5 m a nezaloží z těchto údajů další výškový odhad',()=>{
+  for (const zdroj of ['openBuildings','dmp']) {
+    const vzorek=Array.from({length:35},(_,i)=>({p:obrys(),[zdroj]:true,h:i<6 ? 14 : 5}));
+    const okoli=okoliDomu(vzorek);
+    assert.equal(okoli(0,0).vyska,0);
+    assert.equal(okoli(0,0).jednotne,false);
+    const d=model({...vzorek.at(-1),tvar:'gabled',levels:2},okoli);
+    blizko(d.y+d.hreben,11);
+    assert.equal(d.zdroj,zdroj);
+    assert.equal(d.vyskaOSM,0);
+  }
+});
+
+test('Uliční pozorování použije správnou stěnu, potlačí chybné hodnoty a drží osy v obou detailech',()=>{
+  const pruceli={hrana:0,osy:[15.1,11.3,-1,3.8,7.4,7.47,20,NaN],presne:true,
+    roztec:3.72,sirka:.55,vyska:.71,sklo:0x547881,zelena:.16};
+  const d=model({h:14,pruceli,tvar:'flat'});
+  assert.deepEqual(d.pruceli.osy,[3.8,7.4,11.3,15.1]);
+  assert.equal(osazeni(d).modul,3.72);
+  assert.ok(osazeni(d).posun>4096);
+  assert.equal(upravPruceli({hrana:-1,roztec:0,sirka:2,vyska:null,sklo:-100,zelena:Infinity},d.p),undefined);
+  assert.equal(upravPruceli({...pruceli,okoli:true},d.p).osy,undefined);
+  assert.equal(upravPruceli({...pruceli,presne:false},d.p).osy,undefined);
+  assert.deepEqual(rozvrh(18,3,[3,9,15]).osy,[3,6,9,12,15]);
+  for(const detail of [true,false]) {
+    const body=vykresli(d,detail);
+    for(const osa of d.pruceli.osy) {
+      assert.ok(body.some(b=>Math.abs(b.x-osa)<1e-6 && b.z>=0 && b.z<.24 && b.v>4096));
+    }
+    assert.ok(!body.some(b=>b.z===9 && b.v>4096));
+    assert.equal(body.some(b=>b.u>0 && b.z>.04 && b.z<.23),detail);
+  }
+});
+
+test('Předzahrádka nechává volný chodník, vodu, vchod i sousední půdorys',()=>{
+  const d=model({h:4,tvar:'flat',typ:'house'});
+  const plot=b=>b.u< -19.5 && b.u> -20.5;
+  const prkna=vykresli(d).filter(plot);
+  assert.ok(prkna.length);
+  assert.ok(prkna.every(b=>b.z< -1.4 && b.z>= -3.51));
+  for (const zakaz of [{uCesty:()=>true},{strecha:()=>10},{typ:()=>80},{typ:()=>102}]) {
+    assert.equal(vykresli(d,true,{...volno,...zakaz}).some(plot),false);
+  }
+  assert.equal(vykresli(d,false).some(plot),false);
+  assert.deepEqual(vykresli(d),vykresli(d));
+});
+
+test('Kolize a obrys přesně odpovídají valbě, pultu, mansardě a vystouplým vikýřům',()=>{
+  for(const [tvar,nazev] of [['hipped','valba'],['skillion','pult'],['mansard','mansardaHreben'],['gabled','vikyre']]) {
+    for(const p of [obrys(),obrys().reverse(),obrys(0,0,9,18)]) {
+      let d;
+      for(let id=10;id<70 && d?.modelStrechy!==nazev;id++) d=model({id,p,h:14,vyskaStrechy:4,tvar});
+      assert.equal(d.modelStrechy,nazev);
+      const f=indexBudov([d]);
+      let obsah=0, nejvyssi=0;
+      for (const t of sitStrechy(d)) {
+        const [x,z,v]=[0,1,2].map(i=>t.reduce((s,p)=>s+p[i]/3,0));
+        blizko(f(x,z),d.y+v);
+        for (const p of t) nejvyssi=Math.max(nejvyssi,d.y+p[2]);
+        obsah+=plocha(t);
+      }
+      blizko(obsah,plocha(p));
+      blizko(nejvyssi,20);
+      for (const detail of [true,false]) {
+        const body=vyberStrechu(vykresli(d,detail),d.y);
+        assert.equal(body.length,sitStrechy(d).length*3);
+        for(let i=0;i<body.length;i+=3) {
+          const [x,z,v]=['x','z','y'].map(k=>body.slice(i,i+3).reduce((s,p)=>s+p[k]/3,0));
+          blizko(f(x,z),v);
+        }
+      }
+    }
+  }
+  function vyberStrechu(body,y) {
+    const vysledek=[];
+    for (let i=0;i<body.length;i+=3) {
+      const t=body.slice(i,i+3);
+      if (t.some(b=>b.y>y+.001) && plocha(t.map(b=>[b.x,b.z]))>1e-8) vysledek.push(...t);
+    }
+    return vysledek;
+  }
+});
+
+test('Výslovná krytina přebije místní paletu a odhad tvaru',()=>{
+  for (const [materialStrechy, kod] of [['metal',plech],['slate',bridlice],['roof_tiles',tasky],['bitumen',izolace]]) {
+    assert.equal(druhStrechy(model({h:8,tvar:'gabled',materialStrechy}),profil),kod);
+  }
+});
+
+test('Články úzké podpěry navazují na svahu a prostor pod překladem zůstává průchozí',()=>{
+  const soucasti=[
+    {p:obrys(0,0,.68,.67),h:3.5},
+    {p:obrys(4.3,0,.68,.67),h:3.5},
+    {p:obrys(0,0,5,.67),spodek:3.5,h:4.15},
+    {p:obrys(2.2,0,.54,.67),spodek:4.15,h:13},
+    {p:obrys(2,0,1,.67),spodek:13,h:13.6},
+  ].map((b,id)=>({...b,id,rodic:'operna-konstrukce',material:'stone',mereni:true}));
+  const okoli=okoliDomu(soucasti);
+  const domy=soucasti.map(b=>modelDomu(b,data,profil,x=>6+.14*x,okoli));
+  assert.ok(domy.every(d=>d.clanek));
+  blizko(domy[0].y,domy[2].min);
+  blizko(domy[1].y,domy[2].min);
+  blizko(domy[2].y,domy[3].min);
+  blizko(domy[3].y,domy[4].min);
+  const f=indexBudov(domy);
+  assert.equal(f(2.4,.4,6.33),-Infinity);
+  blizko(f.strop(2.4,.4,6.33),domy[2].min);
+  assert.equal(f(.21,.32,6.03),domy[0].y);
+  assert.ok(domy.every(d=>!vykresli(d).some(b=>b.u>=0)));
+});
+
+test('Detailní mapa malých jehlanů nahradí ozdobné věžičky kolem hlavní věže',()=>{
+  const p=Array.from({length:8},(_,i)=>[4*Math.cos(i*Math.PI/4),4*Math.sin(i*Math.PI/4)]);
+  const kostel={p,id:22,rodic:'kostel',h:80,vyskaStrechy:22,tvar:'pyramidal'};
+  const spicka={p:obrys(3.2,0,1.1,1.1),id:23,rodic:'kostel',h:67,spodek:53,vyskaStrechy:8,tvar:'pyramidal'};
+  const okoli=okoliDomu([kostel,spicka]);
+  assert.ok(!model(kostel,okoli).fialy);
+  const f=model(spicka,okoli);
+  assert.ok(f.stit && f.clanek);
+  blizko(f.hreben,8);
+  blizko(f.y+f.hreben,73);
+});
+
+test('Stovky domů v jednom dílu zachovají prostorový rozpočet i poslední vchody',()=>{
+  const domy=Array.from({length:270},(_,i)=>model({
+    id:i,p:obrys(i%15*15,Math.floor(i/15)*13,12,10),tvar:'flat',h:21,typ:'apartments',
+  }));
+  function spocti(detail) {
+    let vrcholy=0;
+    const dvere=new Set();
+    postavDomy(domy,[],profil,detail,(x,y,z,c,u)=>{
+      if(!Number.isFinite(x+y+z)) assert.fail('Nečíselný vrchol');
+      vrcholy++;
+      if(u<=-20.8 && u>=-22.21) dvere.add(Math.floor(x/15)+15*Math.floor(z/13));
+    },hex=>new Color(hex),rovina,volno);
+    return {trojuhelniky:vrcholy/3,vchody:dvere.size};
+  }
+  const blizke=spocti(true), vzdalene=spocti(false);
+  assert.ok(blizke.vchody>=175);
+  assert.equal(vzdalene.vchody,0);
+  assert.ok(blizke.trojuhelniky-vzdalene.trojuhelniky<22500);
+});

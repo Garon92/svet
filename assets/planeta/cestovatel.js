@@ -1,4 +1,5 @@
-import { POSTAVA, KYCLE } from './meritko.js?v=6898a4cb';
+import { delkaKroku, beh, postoj } from './kroky.js?v=8a021b73';
+import { POSTAVA, KYCLE } from './meritko.js?v=8a021b73';
 // Vlastní model cestovatele. Chodidla v počátku, pohled k −Z, rozměry v metrech.
 // Volba z „Můj cestovatel“ určuje barvu výstroje a doplňky přilby.
 const BARVY = {
@@ -105,6 +106,12 @@ export function vytvorCestovatele(T, ikona = '🧒') {
   dil(boky, tmava, 0, .009, 0, .207, .115, .142, .65);
   dil(trup, bila, 0, .25, 0, .222, .269, .15, .65);
   dil(trup, tmava, 0, .04, 0, .221, .043, .162, .46);
+  // Mezivrstva v průramcích a žebrování po stranách pružné vesty.
+  for (const s of [-1,1]) {
+    dil(trup,modra,s*.179,.273,.018,.052,.169,.13,.69);
+    for(let i=0;i<3;i++) dil(trup,tmava,s*.217,.128+i*.031,.018,.014,.011,.086,.51);
+    dil(trup,kov,s*.16,.052,.123,.039,.037,.036,.47);
+  }
   dil(trup, kov, 0, .041, -.16, .055, .036, .01, .4);
   dil(trup, modra, 0, .3, -.144, .081, .058, .017, .45);
   dil(trup, azur, 0, .31, -.162, .045, .009, .004, .4);
@@ -120,6 +127,11 @@ export function vytvorCestovatele(T, ikona = '🧒') {
   dil(hlava, sklo, 0, .235, -.193, .268, .164, .14, .72, 0, 24);
   dil(hlava, 0x68a1ac, .117, .346, -.303, .048, .012, .008, .78, -.21);
   dil(hlava, tmava, 0, .151, .271, .115, .033, .018, .5);
+  for(const s of [-1,1]) {
+    for(let i=0;i<3;i++) dil(hlava,kov,.175*s,.137+.026*i,.225+i*.005,.027,.005,.009,.47);
+    dil(hlava,tmava,.295*s,.191,.109,.024,.064,.035,.61);
+    dil(hlava,zlata,.3*s,.203,.129,.012,.033,.015,.54);
+  }
   for (const s of [-1, 1]) {
     dil(hlava, azur, s * .086, .24, -.33, .021, .04, .01, .75);
     dil(hlava, azur, s * .02, .172, -.327, .024, .007, .01, .8, s * .3);
@@ -153,20 +165,34 @@ export function vytvorCestovatele(T, ikona = '🧒') {
     dil(trup, kov, x, .041, .246, .093, .045, .095, .52);
     dil(trup, azur, x, .008, .246, .085, .021, .087, .55);
 
-    const paze = kloub(trup, .24 * s, .408, 0);
-    const loket = kloub(paze, 0, -.255, 0);
-    dil(paze, bila, 0, -.153, 0, .087, .125, .091, .79);
+    for(let i=0;i<3;i++) {
+      dil(trup,tmava,x,.203+i*.023,.335,.043,.005,.009,.54);
+      dil(trup,kov,.125*s,.11+i*.131,.316,.009,.009,.009);
+    }
+    dil(trup,tmava,x,.044,.246,.097,.012,.101,.6);
+    dil(trup,kov,x,.08,.246,.091,.012,.095,.64);
+    const paze = kloub(trup, .226 * s, .432, 0);
+    const loket = kloub(paze, 0, -.289, 0);
+    dil(paze, bila, 0, -.158, 0, .081, .148, .085, .79);
+    dil(paze, modra, .011*s, -.111, 0, .082, .014, .085, .61);
+    dil(paze, tmava, .091*s, -.036, 0, .009, .044, .044, .86);
+    dil(paze, azur, .098*s, -.036, 0, .006, .025, .025, .86);
     dil(paze, lak, 0, -.025, 0, .096, .104, .1, .73);
     dil(loket, tmava, 0, -.014, 0, .075, .075, .077);
     dil(loket, bila, 0, -.112, 0, .083, .102, .089, .68);
     dil(loket, lak, 0, -.183, 0, .085, .037, .09, .54);
-    dil(loket, tmava, 0, -.263, 0, .075, .094, .086, .71);
+    dil(loket, kov, 0, -.221, 0, .079, .02, .087, .55);
+    dil(loket, tmava, 0, -.284, 0, .069, .084, .074, .71);
+    for(let i=0;i<4;i++) dil(loket,0x243b52,.001*s,-.338,-.043+i*.03,.054,.047,.018,.7);
     dil(loket, tmava, -.051 * s, -.25, -.06, .035, .051, .043);
 
     const stehno = kloub(boky, .118 * s, 0, 0);
     const koleno = kloub(stehno, 0, -POSTAVA.stehno, 0);
     const kotnik = kloub(koleno, 0, -POSTAVA.holen, 0);
-    dil(stehno, modra, 0, -.17, 0, .097, .226, .112, .71);
+    dil(stehno, modra, 0, -.17, 0, .097, .216, .112, .71);
+    dil(stehno,tmava,s*.085,-.156,0,.026,.092,.084,.4);
+    dil(stehno,kov,s*.1,-.152,0,.018,.074,.073,.51);
+    dil(stehno,lak,s*.115,-.112,0,.009,.026,.07,.45);
     dil(koleno, tmava, 0, -.023, 0, .092, .107, .101);
     dil(koleno, bila, 0, -.007, -.072, .077, .081, .049, .73);
     dil(koleno, bila, 0, -.203, 0, .09, .157, .1, .64);
@@ -175,6 +201,8 @@ export function vytvorCestovatele(T, ikona = '🧒') {
     dil(kotnik, lak, 0, -.051, -.114, .1, .064, .092, .54);
     dil(kotnik, kov, 0, -.12, -.046, .105, .02, .161, .41);
     dil(kotnik, lak, 0, -.035, .105, .034, .024, .006, .45);
+    dil(kotnik, tmava, 0, -.085, .107, .069, .016, .01, .46);
+    for (let i=0;i<4;i++) dil(kotnik, tmava, s*.104, -.12, -.125+i*.06, .005,.013,.012,.39);
     return { s, paze, loket, stehno, koleno, kotnik };
   });
   const model = spoj();
@@ -184,41 +212,42 @@ export function vytvorCestovatele(T, ikona = '🧒') {
   proud.position.set(0, .01, .246);
   proud.visible = false;
 
-  let cas = 0, faze = 0, chuze = 0, beh = 0, let_ = 0, skok = 0;
-  // Rychlosti v m/s, čas v sekundách. Plynulé přechody i při změně směru ve vzduchu.
+  let cas = 0, faze = 0, chuze = 0, sprint = 0, let_ = 0, skok = 0;
+  let dopad = 0, minuleVy = 0, minulost = true;
+  const nohy = [{},{}];
   function krok(dt, rychlost, leti, naZemi, vy = 0, smer = 1) {
     if (!Number.isFinite(rychlost)) rychlost = 0;
     cas += dt;
     const k = 1 - Math.exp(-15 * dt);
     const rychle = Math.min(1, rychlost / 18);
-    chuze += ((naZemi && !leti ? Math.min(1, rychlost / 1.3) : 0) - chuze) * k;
-    beh += (Math.min(1, Math.max(0, (rychlost - 1.55) / (POSTAVA.beh - 1.55))) - beh) * k;
+    if (!minulost && naZemi && minuleVy<-.5) dopad=Math.min(.09,-minuleVy*.021);
+    minulost=naZemi;
+    minuleVy=vy;
+    dopad*=Math.exp(-12*dt);
+    chuze += ((naZemi && !leti ? Math.min(1, rychlost / .74) : 0) - chuze) * k;
+    sprint += (beh(rychlost) - sprint) * k;
     let_ += (Number(leti) - let_) * k;
     skok += (Number(!naZemi && !leti) - skok) * k;
-    // Jeden cyklus tvoří dva kroky. Frekvence se řídí ujetou dráhou,
-    // délka kroku roste od pomalé chůze k běhu.
-    const delka = .73 + .36 * beh;
-    if (naZemi && !leti) faze += dt * smer * Math.PI * rychlost / delka;
-    const krok_ = Math.sin(faze), dech = Math.sin(cas * 2.8);
-    const naklon = chuze * (.055 + .19 * beh) + let_ * (.08 + rychle * .65);
-    // Při chůzi je podrážka stojné nohy celou dobu na zemi.
-    const uhel = chuze * Math.asin(krok_ * (.53 + .22 * beh));
-    boky.position.y = POSTAVA.chodidlo + (POSTAVA.stehno + POSTAVA.holen) * Math.cos(uhel) + .022 * dech * let_;
-    boky.rotation.y = .14 * krok_ * chuze;
-    trup.position.y = POSTAVA.trup + .006 * dech;
-    trup.rotation.set(-naklon, -2 * boky.rotation.y, .025 * krok_ * chuze);
-    hlava.rotation.set(.78 * naklon + .025 * dech, boky.rotation.y + .09 * Math.sin(cas * 1.27) * (1 - chuze), 0);
-    sal.rotation.set(0, .12 + .45 * let_ + .1 * Math.sin(cas * 8), .39 - .51 * let_ + .09 * Math.sin(cas * 9));
-    for (const { s, paze, loket, stehno, koleno, kotnik } of strany) {
-      const swing = s * krok_ * chuze;
-      const zvednuti = Math.max(0, s * smer * Math.cos(faze)) ** 2 * chuze;
-      const ohyb = zvednuti * (.79 + .65 * beh) + .52 * skok + let_ * (.44 + .16 * s);
-      stehno.rotation.x = s * uhel + .49 * ohyb + skok * (.29 + .27 * s) - naklon * let_;
-      koleno.rotation.x = -ohyb;
-      kotnik.rotation.x = -s * uhel + .25 * ohyb - .4 * let_;
-      paze.rotation.x = -swing * (.42 + .37 * beh) - .19 - beh * .23 - .28 * let_;
-      paze.rotation.z = s * (.115 + .02 * dech + .66 * let_ + .91 * skok);
-      loket.rotation.x = .33 + .74 * beh * chuze + .22 * skok + .19 * let_;
+    const delka = delkaKroku(rychlost);
+    if (naZemi && !leti) faze = (faze + dt*rychlost/(2*delka))%1;
+    const krok_ = Math.cos(faze*Math.PI*2+.15)*chuze*smer, dech = Math.sin(cas*2.8);
+    const naklon = chuze*(.049+.156*sprint) + let_*(.08+rychle*.65) + dopad*1.6;
+    boky.position.y = postoj(nohy,faze,chuze,sprint,smer,delka,dopad,true) + .022*dech*let_;
+    boky.position.x = -.03*chuze*Math.sin(faze*Math.PI*2);
+    boky.rotation.y = -.079*krok_;
+    trup.position.y = POSTAVA.trup + .006*dech;
+    trup.rotation.set(-naklon, -2.35*boky.rotation.y, .042*krok_);
+    hlava.rotation.set(.85*naklon+.021*dech, boky.rotation.y+.1*Math.sin(cas*1.27)*(1-chuze), -.025*krok_);
+    sal.rotation.set(0, .12+.45*let_+.1*Math.sin(cas*8), .39-.51*let_+.09*Math.sin(cas*9));
+    for (let i=0; i<2; i++) {
+      const { s, paze, loket, stehno, koleno, kotnik } = strany[i];
+      const n = nohy[i], ohyb = .69*skok+let_*(.44+.16*s);
+      stehno.rotation.x = n.stehno+.5*ohyb+skok*(.29+.27*s)-naklon*let_;
+      koleno.rotation.x = n.ohyb-ohyb;
+      kotnik.rotation.x = n.bota-n.stehno-n.ohyb+.19*ohyb-.4*let_;
+      paze.rotation.x = s*krok_*(.38+.28*sprint)-.18-chuze*sprint*.46-.28*let_;
+      paze.rotation.z = s*(.127+.02*dech+.66*let_+.91*skok);
+      loket.rotation.x = .33+(.95+.22*s*krok_)*sprint*chuze+.22*skok+.19*let_;
     }
     proud.visible = let_ > .025;
     proud.scale.y = let_ * (.59 + .45 * rychle + Math.min(.38, Math.max(-.21, vy * .025)) + .065 * Math.sin(cas * 29));

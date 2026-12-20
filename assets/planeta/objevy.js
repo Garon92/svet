@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=6898a4cb';
+import { vBudove, zMapy } from './prostor.js?v=8a021b73';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -10,7 +10,7 @@ export const vypravy = [
     ukol: 'Vyfoť zvíře u jezera. Počítají se i ptáci.', cil: 'zvire' },
   { id: 'online', klic: 'pariz', nazev: 'Eiffelova věž', stat: 'FRA', vlajka: '🇫🇷', popis: 'Paříž · Francie', origin: [2.29755, 48.8565], smer: 312, sklon: .35,
     ukol: 'Zachyť na fotce železnou věž nad Paříží.', cil: 'eiffel' },
-  { id: 'online', klic: 'giza', nazev: 'Pyramidy v Gíze', stat: 'EGY', vlajka: '🇪🇬', popis: 'Gíza · Egypt', origin: [31.1347, 29.9742], smer: 320, smerNaVysku: 299, sklon: -.14, vzlet: 90,
+  { id: 'online', klic: 'giza', nazev: 'Pyramidy v Gíze', stat: 'EGY', vlajka: '🇪🇬', popis: 'Gíza · Egypt', origin: [31.1347, 29.9742], smer: 299, sklon: -.14, vzlet: 90,
     ukol: 'Vyfoť alespoň jednu ze tří velkých pyramid.', cil: 'pyramida' },
   { id: 'online', klic: 'siva', nazev: 'Oáza Síwa', stat: 'EGY', vlajka: '🇪🇬', popis: 'Západní poušť · Egypt', origin: [25.5122, 29.21548], smer: 262, sklon: -.28, vzlet: 42, hodina: 16.8,
     ukol: 'Vyfoť oázu z výšky alespoň 50 metrů.' },
@@ -65,6 +65,14 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
         bus: ['Autobusová zastávka', 'Značka ukazuje, kde se čeká na autobus.'],
         waste_basket: ['Odpadkový koš', 'Zkus si všimnout, kde lidé cestou potřebují nejvíc košů.'],
         bicycle_parking: ['Stojan na kola', 'Tady můžeš kolo zaparkovat a zamknout.'],
+        bench: ['Lavička', 'Rozhlédni se. Jaký je odtud výhled?'],
+        drinking_water: ['Pítko', 'Tady mapa ukazuje místo, kde se lidé mohou napít.'],
+        fountain: ['Kašna', 'Voda v kašně zpříjemňuje horké dny.'],
+        post_box: ['Poštovní schránka', 'Do schránky lidé vhazují dopisy a pohlednice.'],
+        telephone: ['Veřejný telefon', 'Kdysi se odtud volalo i bez vlastního telefonu.'],
+        recycling: ['Tříděný odpad', 'Z vytříděného materiálu mohou vzniknout nové věci.'],
+        bicycle_rental: ['Půjčovna kol', 'Na takovém místě můžeš začít výlet na kole.'],
+        taxi: ['Stanoviště taxi', 'Tady taxíky čekají na cestující.'],
       }[predmet.druh];
       return { id: predmet.druh, nazev, popis: text, puvod: 'Mapa ukazuje polohu předmětu. Jeho podobu a natočení odhadla hra.' };
     }
@@ -80,10 +88,16 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' :
         dum.zdroj === 'patra' ? 'Hra odhadla výšku podle počtu podlaží v mapě.' :
         dum.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
+        dum.zdroj === 'dmp' ? 'Výška vychází z rozdílu povrchu a terénu v datech ČÚZK.' :
+        dum.zdroj === 'openBuildings' ? 'Výška vychází z modelu Open Buildings Temporal pro rok 2023.' :
         dum.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměrné výšky okolní zástavby v mapě GHS-BUILT-H.' :
         dum.zdroj === 'snimky' ? 'Hra odhadla výšku porovnáním fotografií z ulice.' :
         dum.zdroj === 'model' ? 'Výška pochází z modelu v mapové dlaždici.' :
         'Výška je odhad.') + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
+        (dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
+          dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :
+          dum.pruceli?.roztec ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
+          dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '') +
         (dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
       puvod: 'Z mapy známe průběh cest. Povrch, obrubníky a chybějící údaje o šířce doplnila hra.' };

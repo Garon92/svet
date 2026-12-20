@@ -1,5 +1,7 @@
-import { texturaTerenu } from './podlozi.js?v=6898a4cb';
-import { fasada } from './fasada.js?v=6898a4cb';
+import { N, prameny, osvetli } from './horizont.js?v=8a021b73';
+import { povetrnost, jemnyRelief } from './materialy.js?v=8a021b73';
+import { texturaTerenu } from './podlozi.js?v=8a021b73';
+import { fasada } from './fasada.js?v=8a021b73';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -52,8 +54,10 @@ if (pole>.01) {
   vec2 m = mat2(.932,-.362,.362,.932)*plan;
   vec2 usek = floor(m/vec2(188.,245.));
   float smer = hash2(usek);
-  float trasa = mix(m.x,m.y,step(.6,smer))+.65*makro.r;
-  float koreny = .5+.5*cos(trasa*19.6+.78*stred.b);
+  float k=mod(usek.x*17.+usek.y*23.+usek.x*usek.y*3.,11.);
+  float trasa = mix(m.x,m.y,mod(k,2.));
+  float rozestup=k==1. || k==4. || k==9. ? .71 : .32;
+  float koreny = .5+.5*cos(trasa*6.283185/rozestup+.28*(stred.b-.5));
   float koleje = abs(abs(mod(trasa+9.,18.)-9.)-.88);
   float stopa = 1.-smoothstep(.06,.22,koleje);
   float porost = (.66+.48*stred.r)+.19*koreny*(1.-smoothstep(8.,64.,dal));
@@ -93,26 +97,47 @@ float poprasek = smoothstep(.18,.79,pocasiZeme.y-.28*svah+.41*(stred.r-.5));
 diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.73,.82,.93)*(.72+.4*stred.r),poprasek*.86);
 `;
 
-export function materialPovrchu(domy, oblast, noc = { value: 0 }) {
+export function osvit(horizont, vzduch, cas, uspora) {
+  const zrno = new T.DataTexture(texturaTerenu(), 256, 256);
+  zrno.magFilter = T.LinearFilter;
+  zrno.minFilter = T.LinearMipmapLinearFilter;
+  zrno.wrapS = zrno.wrapT = T.RepeatWrapping;
+  zrno.generateMipmaps = zrno.needsUpdate = true;
+  const siluety=new T.DataTexture(horizont.body,N,N);
+  siluety.minFilter=siluety.magFilter=T.LinearFilter;
+  siluety.needsUpdate=true;
+  const uniformy = {
+    zrno:{value:zrno}, siluety:{value:siluety}, datumVysky:{value:horizont.zaklad},
+    slunce:{value:vzduch.sun}, oparOblohy:{value:vzduch.opar}, casPovrchu:cas,
+    pocasiZeme:{value:new T.Vector2()}, sezona:{value:new T.Vector3()},
+    zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}
+  };
+  return {
+    uniformy,
+    krok(stav, detail) {
+      uniformy.pocasiZeme.value.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0);
+      uniformy.zakryti.value=stav.mraky*stav.mraky;
+      uniformy.sezona.value.set(stav.rok.jaro,stav.rok.podzim,stav.rok.zima);
+      uniformy.detailSvetla.value=detail ? 1 : 0;
+    },
+    zrus(){zrno.dispose();siluety.dispose();}
+  };
+}
+
+export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: domy ? T.DoubleSide : T.FrontSide });
-  mat.customProgramCacheKey = () => domy ? 'fasada' : 'zem';
-  let textura;
-  if (!domy) {
-    textura = new T.DataTexture(texturaTerenu(), 256, 256);
-    textura.magFilter = T.LinearFilter;
-    textura.minFilter = T.LinearMipmapLinearFilter;
-    textura.wrapS = textura.wrapT = T.RepeatWrapping;
-    textura.generateMipmaps = textura.needsUpdate = true;
-    mat.userData.pocasi = new T.Vector2();
-    mat.addEventListener('dispose', () => textura.dispose());
+  // Samotný materiál bez výřezu (izolované náhledy) vlastní své textury.
+  if (!osvetleni) {
+    osvetleni=osvit({body:new Uint8Array(N*N*4),zaklad:-4096},
+      {sun:new T.Vector3(0,1,0),opar:new T.Color(0xc3e6ee)},{value:0},true);
+    mat.addEventListener('dispose',()=>osvetleni.zrus());
   }
+  mat.customProgramCacheKey = () => domy ? 'fasada' : 'zem';
+  if(domy) mat.defines={...mat.defines,STAVBY:1};
   mat.onBeforeCompile = (shader) => {
-    if (!domy) {
-      shader.uniforms.zrno = { value: textura };
-      shader.uniforms.sucho = { value: oblast.pas === 'sucho' ? 1 : 0 };
-      shader.uniforms.pocasiZeme = { value: mat.userData.pocasi };
-      shader.uniforms.posun = { value: new T.Vector2(...(oblast.posun || [0, 0])) };
-    }
+    Object.assign(shader.uniforms,osvetleni.uniformy);
+    shader.uniforms.sucho = { value: oblast.pas === 'sucho' ? 1 : 0 };
+    shader.uniforms.posun = { value: new T.Vector2(...(oblast.posun || [0, 0])) };
     shader.uniforms.noc = noc;
     shader.uniforms.snih = { value: oblast?.snihNadHladinou ?? 4800 };
     shader.uniforms.evropa = { value: ['stred','sever'].includes(oblast?.region) };
@@ -127,13 +152,18 @@ export function materialPovrchu(domy, oblast, noc = { value: 0 }) {
       uniform vec2 posun, pocasiZeme;
       uniform bool okenice, evropa;
       ${sum}
+      ${prameny}
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       float dal=length(vViewPosition);
+      float mapaLesku=0.;
       ${domy ? fasada : zem}
-    `);
+      ${povetrnost}
+    `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}`)
+      .replace('#include <aomap_fragment>',`#include <aomap_fragment>\n ${osvetli}`);
+
   };
   return mat;
 }
 
-export { strom } from './vegetace.js?v=6898a4cb';
+export { strom } from './vegetace.js?v=8a021b73';

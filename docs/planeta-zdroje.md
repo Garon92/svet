@@ -44,7 +44,9 @@ nepotřebuje posílat dotazy do databází poskytovatelů.
 
 ## Další prověřené zdroje
 
-Tabulka uvádí možnosti rozšíření. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
+Aktuální využití [výškopisu ČÚZK, GEM-15, Open Buildings Temporal a CHMv2](planeta-podrobnosti.md) i omezení GlobalBuildingAtlas popisujeme samostatně. [Podklady pro konkrétní místo](planeta-snimky.md) zahrnují také otevřené fotky ulic a odhady z nich.
+
+Tabulka shrnuje možnosti rozšíření a původní zkoušky. Ověření přístupu k souborům nebo katalogu samo o sobě nepotvrzuje přesnost v konkrétní ulici.
 
 | Zdroj a licence | Ověření dostupnosti a rozsah | Vhodné použití a omezení |
 | --- | --- | --- |

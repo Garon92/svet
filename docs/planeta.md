@@ -46,16 +46,22 @@ vysvětluje panel **Data**.
 | První a třetí osoba, dalekohled | V, B | Pohled, Přiblížit |
 | Uložit snímek do deníku | F | Vyfotit |
 | Poznat věc v krajině | Kliknout přímo na věc, P pro střed | Klepnout na věc nebo Poznat |
-| Čas, počasí a zvuk | T | Sluníčko |
+| Čas, roční období, počasí a zvuk | T | Hodiny |
+| Výhled bez panelů a návrat | C | Hodiny → Schovat panely, oko v rohu |
+| Přesun k blízkému chodníku nebo pěšině | U | Název místa → Přejít na ulici |
 | Zvýraznění původu dat | M | Data → Zvýraznit původ v krajině |
 | Co pochází z mapy, návod | I, H | Data, otazník |
 | Návrat | Esc | Glóbus |
+
+Přistání z glóbu zachová vybraný bod i na střeše. **Přejít na ulici** hledá v okruhu
+150 m místo na chodníku nebo pěší cestě s výhledem ve směru ulice. Volba se ukáže,
+pokud hra najde vhodný bod. Jde o pomůcku při prohlížení virtuální krajiny.
 
 Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit výchozí pozici.
 **Data** ukazují polohu, výšku, typ nejbližšího povrchu nebo půdorys pod hráčem.
 Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Na každém místě ukazují, které
 [mapy, družicové snímky a fotografie](planeta-snimky.md) se podařilo použít.
-[Budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
+[Podrobné mapy okolí](planeta-podrobnosti.md), [budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
 
 Při zapnutém [zvýraznění](../assets/planeta/puvod.js) jsou tyrkysové obrysy domů a osy
@@ -95,6 +101,10 @@ tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k 
   využívají vlastní opakovatelnou texturu s jemným zrnem, skalními zlomy a pomalejšími
   změnami barvy. Při dešti podloží tmavne, při sněžení se na mírných svazích objeví sníh.
   Polohy trhlin, dlažebních kostek a kaluží jsou výtvarný odhad.
+- [Obrysy okolí](../assets/planeta/horizont.js) doplňují blízkou stínovou mapu.
+  Ve vzorcích po 2,5 m sledujeme výšku střech a terénu podél směru světla a odrazu.
+  Okna a louže tak zachytí i přibližné siluety sousedních domů. V noci dlažbu a mokrou
+  silnici nasvětlují lampy. Rozmístění lamp, přechodů a snížení obrubníků hra odhaduje.
 - [Vegetace](../assets/planeta/vegetace.js) používá vlastní textury kůry, listů, palmových
   větví a jehličí vytvořené v zařízení. Kolem blízkých stromů se přidávají kontaktní
   stíny a trsy trávy. Zblízka je místy vidět křížení ploch s listy.
@@ -117,12 +127,16 @@ tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k 
   kolize jen patky. Při vzdáleném pohledu se mohou v mapě skrýt malé detaily.
 - [Simulovaný den](../assets/planeta/pocasi.js) trvá 18 minut. Polohu světla ovlivňuje polokoule
   a herní čas. Čas lze zastavit. Proměnlivá obloha vybírá po 80 s další stav podle místa
-  a nadmořské výšky. Sníh i déšť lze zapnout ručně kdekoli. Obloha, hvězdy a počasí jsou
-  pro výpravu vymyšlené. [Místní zvuky](../assets/planeta/zvuky.js) syntetizuje Web Audio
+  a nadmořské výšky. Sníh i déšť lze zapnout ručně kdekoli. Poloha hvězd je ilustrativní.
+  [Roční období](../assets/planeta/obdobi.js) se řídí datem a polokoulí nebo ruční volbou.
+  Pouze tlačítko **Načíst zdejší počasí a vítr** pošle prohlížený bod zaokrouhlený na
+  setiny stupně do [Open-Meteo](https://open-meteo.com/en/docs) (CC BY 4.0).
+  Údaje jsou odhadem pro okolí při načtení. Hra je v paměti znovu použije nejvýš deset minut.
+  Při omezení internetu se tlačítko neukazuje. [Místní zvuky](../assets/planeta/zvuky.js) syntetizuje Web Audio
   po zapnutí ve hře. Poloha vody vůči kameře ovlivňuje směr a hlasitost příboje.
 - [Srážky](../assets/planeta/srazky.js) na podporovaných zařízeních vykresluje WebGPU
   v samostatné průhledné vrstvě. Při nedostupnosti adaptéru nebo ztrátě zařízení
-  se použijí částice WebGL 2 v hlavní scéně. Sníh a déšť nemění kolize ani povrch země.
+  se použijí částice WebGL 2 v hlavní scéně. Sníh a déšť mění vzhled povrchů, kolizní síť zůstává stejná.
   Samotná 3D krajina dále používá WebGL 2.
 - [Encyklopedie a úkoly](../assets/planeta/objevy.js) hledají průsečík paprsku z kamery
   s geometrií. Fotografie člunu, zvířete či památky vyžaduje viditelný cíl v záběru.
@@ -145,7 +159,7 @@ tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k 
 | Dostupnost | Cíl do 5–10 s od vstupu na dobrém připojení. Čas ve hře se měří od žádosti o výřez po první vykreslení. |
 | Data | Jeden lokální výřez do 1,5 MB, do 256 KiB po gzip. Online do 1,2 MB reliéfu a 8 MB vektorů po rozbalení. |
 | Geometrie | 321 × 321 bodů terénu, krok 8 m. Jeden díl měří 256 × 256 m. Nejvýše tři požadavky na díly na jeden worker. Při přeletu běží nejvýše dva workery. |
-| Detail | Vyšší detail do 333 m od středu dílu, nižší do 1 160 m. Na dotykových zařízeních a při úspoře 234 a 810 m. Přepočet okruhu po 64 m. |
+| Detail | Tři stupně s dosahem detailu 208, 258 a 335 m od středu dílu. Okolí do 740, 920 a 1 160 m. Na hranicích zůstává detail blízko hráče. Přepočet okruhu po 64 m, snížení po třech pomalých intervalech, obnova po devíti rychlých. |
 | Grafika | Cíl 60 FPS při 1080p na M1 Pro, 30 FPS na tabletu. Přibližně 2,25 milionu pixelů, při úspoře 1,25 milionu. Pod 26 FPS se snižuje rozlišení. Stínová mapa 1 024² jen ve vyšší kvalitě. |
 | Sledování | V panelu Data jsou FPS, počet snímků nad 50 ms, volání rendereru a počet připravených dílů. Pro testy je na dialogu `mereni` také počet trojúhelníků, geometrií, textur a velikost JS haldy, pokud ji prohlížeč zpřístupňuje. |
 
@@ -163,6 +177,10 @@ WEBKIT=1 DOTYK=1 node tools/test_planeta_web.cjs
 OPAKOVANI=7 node tools/test_planeta_web.cjs
 CESTA=1 node tools/test_planeta_vypravy.cjs
 WEBKIT=1 DOTYK=1 BEZ_GPU=1 node tools/test_planeta_vypravy.cjs
+node tools/test_planeta_zvuk.cjs
+node tools/test_planeta_obdobi.cjs
+WEBKIT=1 node tools/test_planeta_obdobi.cjs
+node tools/test_planeta_prurez.cjs
 node tools/test_planeta_offline.cjs
 node tools/test_planeta_pristani.cjs
 DOTYK=1 node tools/test_planeta_pristani.cjs

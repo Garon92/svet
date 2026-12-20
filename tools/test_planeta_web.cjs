@@ -72,9 +72,9 @@ const assert = require('node:assert/strict');
       console.log('Rychlý let', let_);
       assert.ok(let_.vyska > 0);
     }
-    for (const [i, id] of [[1, 'kochi'], [2, 'naivasha'], [0, 'rio']]) {
+    for (const id of ['kochi', 'naivasha', 'rio']) {
       await klik('.zp-misto');
-      await page.locator('.zp-obsah button').nth(i).click();
+      await klik('[data-vyprava=' + id + ']');
       await pripraveno(id);
     }
     assert.equal((await stav()).x, start.x);

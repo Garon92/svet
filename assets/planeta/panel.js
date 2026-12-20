@@ -46,6 +46,7 @@ export function panel(d, akce, misto, hrat, signal) {
         ${tl('raketa', 'Vzlétnout (J)', 'Vzlétnout')}
       </div>
     </div>
+    <button class="zp-vrat-ovladani" data-zp="cisty" type="button" aria-label="Vrátit ovládání (C)">${ikona('oci')}</button>
     <button class="zp-zdroje" data-zp="info" type="button"></button>
     <button class="zp-legenda" data-zp="puvod" type="button" aria-label="Vypnout zvýraznění původu dat" hidden>
       <span>Mapa</span><span>Odhad výšky</span>${ikona('konec')}
@@ -103,7 +104,7 @@ export function panel(d, akce, misto, hrat, signal) {
     if (j) akce(j);
   });
   d.addEventListener('cancel', (e) => { if (!okno.hidden) { e.preventDefault(); zavri(); } });
-  const zkratky = { KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
+  const zkratky = { KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
   const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
   d.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || !okno.hidden || !hrat()) return;
@@ -190,6 +191,10 @@ export function panel(d, akce, misto, hrat, signal) {
       $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
         (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
       const { meta, oblast } = zaklad.data;
+      if (meta?.dmr5g || meta?.dmp) $('zdroje').textContent += ' · © ČÚZK';
+      if (meta?.openBuildings) $('zdroje').textContent += ' · Google Open Buildings';
+      if (oblast.snimky.chm) $('zdroje').textContent += ' · Meta/WRI';
+      if (meta?.gem15) $('zdroje').textContent += ' · Google GEM-15';
       if (meta?.overture) $('zdroje').textContent += ' · Overture';
       if (m.id === 'online' && (meta?.worldcover || oblast.snimky.druzice)) $('zdroje').textContent += ' · ESA';
       if (oblast.snimky.porost) $('zdroje').textContent += ' · GLAD';

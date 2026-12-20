@@ -1,8 +1,9 @@
 // Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
 // náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
-// Obraz nikdy neopustí worker. Do scény přejde odstín a původ pozorování.
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=6898a4cb';
-import { nacti, rastr } from './snimky.js?v=6898a4cb';
+// Z náhledu si ponecháme číselné údaje bez obrázků nebo identifikace osob.
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=8a021b73';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=8a021b73';
+import { nacti, rastr } from './snimky.js?v=8a021b73';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
@@ -48,7 +49,19 @@ export async function pruzkum(r,origin) {
     async function nactiDalsi(){
       while(dalsi<fotky.length && !uc.signal.aborted){
         const k=fotky[dalsi++];
-        try { k.pixely=await rastr(await nacti(k.src,uc.signal,145000,'image/jpeg'),W,H); }
+        try {
+          k.sirka=W*4; k.vyska=H*4;
+          k.detail=await rastr(await nacti(k.src,uc.signal,145000,'image/jpeg'),k.sirka,k.vyska);
+          // Menší rastr pro robustní barvu a hranu mezi domem a oblohou.
+          k.pixely=new Uint8ClampedArray(W*H*4);
+          for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+            const stred=(y*4+1)*k.sirka+x*4+1;
+            for(let c=0;c<3;c++){
+              const i=stred*4+c;
+              k.pixely[(y*W+x)*4+c]=(k.detail[i]+k.detail[i+4]+k.detail[i+k.sirka*4]+k.detail[i+k.sirka*4+4])/4;
+            }
+          }
+        }
         catch { /* Náhled může chybět, původní snímek nestahovat. */ }
       }
     }
@@ -63,7 +76,7 @@ export async function pruzkum(r,origin) {
 export function zasah(k,domy,u){
   const uhel=k.smer+(k.zaber>6 ? (u-.5)*k.zaber : Math.atan((2*u-1)*Math.tan(k.zaber/2)));
   const dx=Math.sin(uhel), dz=-Math.cos(uhel);
-  let dum, vzd=96;
+  let dum, vzd=96, hrana, delka;
   for(const d of domy) {
     for(let i=0,j=d.p.length-1;i<d.p.length;j=i++) {
       const [x,z]=d.p[j], ex=d.p[i][0]-x, ez=d.p[i][1]-z;
@@ -71,11 +84,11 @@ export function zasah(k,domy,u){
       if(Math.abs(det)<.001) continue;
       const t=((x-k.x)*ez-(z-k.z)*ex)/det;
       const v=((x-k.x)*dz-(z-k.z)*dx)/det;
-      if(t>0 && t<vzd && v>=0 && v<=1){dum=d;vzd=t;}
+      if(t>0 && t<vzd && v>=0 && v<=1){dum=d;vzd=t;hrana=j;delka=v*Math.hypot(ex,ez);}
     }
   }
   if(!dum || vzd<Math.max(4,k.odchylka*1.35)) return;
-  return {dum,vzd};
+  return {dum,vzd,hrana,delka};
 }
 
 const median = a=>a.sort((x,y)=>x-y)[a.length>>1];
@@ -123,47 +136,87 @@ export function shoda(pozorovani) {
 }
 
 export function pouzijFotky(data,fotky,profil) {
-  if(!fotky?.length || !data.buildings.length) return;
-  const zdi=new Map(), prameny=[], paleta=[];
+  if(!fotky?.length) return;
+  const zdi=new Map(), prameny=[], paleta=[], zelen=[];
   const seznam=data.buildings.map(b=>({b,...meze(b.p)}));
   for(const k of fotky) {
+    const podil=podilZelene(k);
+    if(podil!=null) zelen.push({x:k.x,z:k.z,podil,udaje:k.udaje});
     const blizke=seznam.filter(d=>k.x>d.x0-96 && k.x<d.x1+96 && k.z>d.z0-96 && k.z<d.z1+96)
       .map(d=>d.b).filter(b=>!b.spodek && !b.kamen);
     if(blizke.some(d=>uvnitr(d.p,k.x,k.z))) continue;
     const pozorovani=new Map();
-    for(let x=6;x<W-5;x+=4) {
+    for(let x=1;x<W-1;x++) {
       const stena=zasah(k,blizke,x/W);
       if(!stena) continue;
+      const {dum,vzd,hrana,delka}=stena;
+      if(!pozorovani.has(dum)) pozorovani.set(dum,{barvy:[],obrys:[],steny:[]});
+      const p=pozorovani.get(dum);
+      // Nepropojovat dvě části oddělené jinou budovou.
+      let s=p.steny.at(-1);
+      if(!s || s.hrana!==hrana || s.posledni!==x-1){
+        s={hrana,od:delka,doM:delka}; p.steny.push(s);
+      }
+      s.posledni=x; s.od=Math.min(s.od,delka); s.doM=Math.max(s.doM,delka);
+      if(x%4!==2 || x<6 || x>=W-5) continue;
       const rgb=omitka(k.pixely,x);
       if(!rgb) continue;
-      const {dum,vzd}=stena;
-      if(!pozorovani.has(dum)) pozorovani.set(dum,{barvy:[],obrys:[]});
-      const p=pozorovani.get(dum);
       p.barvy.push(rgb);
       const vyska=silueta(k,x,vzd);
       if(vyska) p.obrys.push(vyska);
     }
     let vyuzito=false;
     for(const [b,p] of pozorovani) {
-      if(p.barvy.length<2) continue;
+      const okna=p.steny.map(s=>rozbor(k,b,s)).filter(Boolean);
+      if(p.barvy.length<2 && !okna.length) continue;
       if(!zdi.has(b)) zdi.set(b,[]);
-      zdi.get(b).push({x:k.x,z:k.z,vyska:p.obrys.length>=3 ? median(p.obrys) : 0, barvy:p.barvy});
+      zdi.get(b).push({x:k.x,z:k.z,vyska:p.obrys.length>=3 ? median(p.obrys) : 0, barvy:p.barvy,okna});
       vyuzito=true;
     }
     if(vyuzito) prameny.push(k.udaje);
   }
   const info=profil.snimky;
-  let zmeny=0, vysky=0;
+  let zmeny=0, vysky=0, clenenych=0, vyplne=0, shod=0, okolnich=0;
+  if(zelen.length>=2){
+    profil.ulicniZelen=zelen.map(({x,z,podil,udaje})=>{
+      if(!prameny.includes(udaje)) prameny.push(udaje);
+      return {x,z,podil};
+    });
+  }
+  const vzory=[];
   for(const [b,poz] of zdi) {
     const vzorky=poz.flatMap(p=>p.barvy);
-    const barva=odstin(vzorky);
-    paleta.push(barva);
+    const pruceli=spojRozvrhy(poz.flatMap(p=>p.okna));
+    if(pruceli && !b.greenhouse) {
+      b.pruceli=pruceli;
+      if(pruceli.roztec) {
+        clenenych++;
+        if(pruceli.presne) shod++;
+        const {x0,x1,z0,z1}=meze(b.p);
+        vzory.push({x:(x0+x1)/2,z:(z0+z1)/2,b});
+      } else vyplne++;
+    }
+    const barva=vzorky.length>=2 ? odstin(vzorky) : undefined;
+    if(barva!=null) paleta.push(barva);
     if(b.omitka==null && vzorky.length>=3) { b.omitka=barva; b.zFotky=true; zmeny++; }
-    if(b.levels || b.mereni || b.h && b.h!==5 || b.greenhouse) continue;
+    if(b.levels || b.mereni || b.dmp || b.openBuildings || b.h && b.h!==5 || b.greenhouse) continue;
     const h=shoda(poz);
     if(h) { b.h=h; b.fotoVyska=true; vysky++; }
   }
+  // V okruhu jednoho bloku použijeme rytmus podobných domů jen při shodě
+  // dvou různých vzorů. Konkrétní polohu oken na sousedy nepřenášíme.
+  if(vzory.length>=2) for(const {b,x0,z0,x1,z1} of seznam){
+    if(b.pruceli || b.greenhouse || b.spodek || b.kamen || Math.max(x1-x0,z1-z0)>70) continue;
+    const vzor=vzory.filter(v=>Math.hypot((x0+x1)/2-v.x,(z0+z1)/2-v.z)<85 &&
+      v.b.typ===b.typ && Math.abs((v.b.levels||3)-(b.levels||3))<=2).map(v=>v.b.pruceli);
+    if(vzor.length<2) continue;
+    const m=median(vzor.map(p=>p.roztec));
+    const typ=vzor.filter(p=>Math.abs(p.roztec-m)<.17*m);
+    if(typ.length<2) continue;
+    b.pruceli={roztec:m,sirka:median(typ.map(p=>p.sirka)),okoli:true,presne:false};
+    okolnich++;
+  }
   if(paleta.length>=3) profil.fasady=[...profil.fasady,...paleta.slice(0,4)];
-  else if(!zmeny && !vysky) return;
-  Object.assign(info,{prameny,fasady:zmeny,vysky,paleta:paleta.length>=3});
+  else if(!zmeny && !vysky && !clenenych && !vyplne && !profil.ulicniZelen) return;
+  Object.assign(info,{prameny,fasady:zmeny,vysky,paleta:paleta.length>=3,clenenych,vyplne,shod,okolnich});
 }

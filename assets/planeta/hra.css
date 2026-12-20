@@ -179,3 +179,14 @@
   #zp .zp-legenda { top:calc(var(--horni) + 53px); height:36px; font-size:12px; padding:0 10px }
   #zp .zp-legenda:not([hidden]) ~ .zp-zprava { top:calc(var(--horni) + 96px) }
 }
+
+/* Výhled nechá přístupné ovládání chůze prstem i zdroje údajů. */
+#zp .zp-vrat-ovladani { display:none; position:absolute; top:var(--horni); right:max(14px,env(safe-area-inset-right)); min-width:44px; height:44px; padding:10px; opacity:.64 }
+#zp.zp-ciste .zp-vrat-ovladani { display:flex }
+#zp.zp-ciste .zp-horni, #zp.zp-ciste .zp-dolni > :not(.zp-palec), #zp.zp-ciste .zp-zprava { display:none }
+#zp.zp-ciste .zp-palec { opacity:.15 }
+#zp.zp-ciste .zp-palec:active, #zp.zp-ciste .zp-vrat-ovladani:focus-visible { opacity:1 }
+#zp .zp-podminky .zp-rada button[data-obdobi] { padding-inline:5px; flex-basis:16% }
+#zp .zp-podminky .zp-rada button[data-obdobi=ted] { flex-basis:21% }
+#zp .zp-podminky .zp-meteo, #zp .zp-podminky .zp-vyhled { justify-content:center; text-align:center; font-size:14px }
+#zp .zp-zdroje { height:auto; min-height:19px; white-space:normal; text-align:right }

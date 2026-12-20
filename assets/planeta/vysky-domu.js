@@ -1,8 +1,8 @@
-import { vyrezSouboru } from './vyrezy.js?v=6898a4cb';
+import { vyrezSouboru } from './vyrezy.js?v=8a021b73';
 // Evropská komise, JRC, GHSL R2023A (CC BY 4.0), síť 3″ v EPSG:4326.
 // Pesaresi a Politis, GHS-BUILT-H ANBH 2018, doi:10.2905/85005901-3A49-48DD-9D19-6261354F56FE
 // Schiavina, Freire, Carioli a MacManus, GHS-POP 2020, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE
-import { metry } from './prostor.js?v=6898a4cb';
+import { metry } from './prostor.js?v=8a021b73';
 
 const ROOT = 'https://jrc-ghsl.s3.eu-central-1.amazonaws.com/';
 const vysky = {

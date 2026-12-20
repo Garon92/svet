@@ -1,0 +1,125 @@
+// Výšky v lokálních souřadnicích, 2,5 m na vzorek. Osm vzorků
+// na každém paprsku doplňuje detailní stínovou mapu kolem postavy.
+// Rozsah ±800 m zahrnuje i okraj výřezu při načítání další části světa.
+export const N = 641;
+export const KROK = 2.5;
+export function obrysOkoli(teren, strecha, lampy=[]) {
+  const zaklad=Math.floor(teren(0,0))-4096, body=new Uint8Array(N*N*4);
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++) {
+    const x=(i-(N-1)/2)*KROK,z=(j-(N-1)/2)*KROK;
+    const h=teren(x,z), strop=Math.max(h,strecha(x,z));
+    const a=4*(i+j*N),v=Math.max(0,Math.min(65535,Math.round((strop-zaklad)*8)));
+    body[a]=v>>8;
+    body[a+1]=v&255;
+    body[a+2]=Math.min(255,Math.round(4*(strop-h)));
+  }
+  // Volný čtvrtý kanál zachovává kužely světla bez samostatného
+  // kreslení průsvitné plochy nebo světelného zdroje pro každý stožár.
+  for(const [x,z] of lampy){
+    const u=x/KROK+(N-1)/2,v=z/KROK+(N-1)/2;
+    for(let j=Math.max(0,Math.ceil(v-5));j<=Math.min(N-1,v+5);j++){
+      for(let i=Math.max(0,Math.ceil(u-5));i<=Math.min(N-1,u+5);i++){
+        const a=4*(i+j*N)+3;
+        const r2=((i-u)**2+(j-v)**2)*KROK*KROK;
+        const jas=255*Math.max(0,1-r2/138)**2/(1+r2/25);
+        body[a]=Math.min(255,body[a]+Math.round(jas));
+      }
+    }
+  }
+  return {body,zaklad};
+}
+
+// Rozptýlené světlo, stín u paty budov a odrazy počítáme ze stejného
+// výškového pole. Textura se interpoluje v obou bajtech zároveň.
+export const prameny = `
+uniform sampler2D siluety;
+uniform float datumVysky, casPovrchu, zakryti, detailSvetla;
+uniform vec3 slunce, oparOblohy, sezona;
+vec2 obrys(vec2 p){
+  vec3 b=texture2D(siluety,p/${(N*KROK).toFixed(2)}+.5).rgb;
+  return vec2(dot(b.rg,vec2(8160.,31.875))+datumVysky,b.b*63.75);
+}
+float odcloneni(vec3 p,vec2 dx){
+  vec2 h=obrys(p.xz+dx);
+  return smoothstep(.5,8.,h.x-p.y) * smoothstep(0.,2.8,h.y);
+}
+float stinOkoli(vec3 p,vec3 n){
+  float stin=0.;
+  float t=3.1;
+  p+=n*1.35;
+  for(int j=0;j<9;j++){
+    if(j==5 && detailSvetla<.5) break;
+    vec3 q=p+slunce*t;
+    vec2 h=obrys(q.xz);
+    float prekazka=h.x-q.y;
+    stin=max(stin,smoothstep(.35,2.4+.099*t,prekazka)*(.55+.45*smoothstep(0.,3.,h.y)));
+    t=t*1.44+1.48;
+  }
+  return stin;
+}
+vec3 okoliSkla(vec3 p,vec3 n,vec3 odraz){
+  vec3 nebe=mix(oparOblohy,vec3(.078,.262,.63)*(1.-noc),smoothstep(.0,.56,odraz.y)*(1.-zakryti));
+  vec3 obraz=mix(vec3(.12,.105,.094)*(1.-noc*.86),nebe,smoothstep(-.085,.025,odraz.y));
+  // Silueta proti sobě stojících domů ve skle i na mokrém asfaltu.
+  if(detailSvetla>.5 && odraz.y>-.36 && odraz.y<.85){
+    float t=4., dum=0.;
+    for(int j=0;j<6;j++){
+      vec3 q=p+n*1.6+t*odraz;
+      vec2 h=obrys(q.xz);
+      float vyska=h.x-q.y;
+      float stit=smoothstep(.6,2.5,vyska)*smoothstep(.0,4.,h.y);
+      dum=max(dum,stit*(1.-smoothstep(42.,86.,t)));
+      t=t*1.63+1.1;
+    }
+    obraz=mix(obraz,vec3(.092,.082,.073)*(1.-noc*.82),dum*.89);
+  }
+  return obraz;
+}`;
+
+export const osvetli = `
+vec3 zrak=normalize(vViewPosition)*mat3(viewMatrix);
+vec3 ven=normal*mat3(viewMatrix);
+float vzdalenostStinu=max(abs(misto.x),abs(misto.z));
+float vDosahu=(1.-smoothstep(692.,793.,vzdalenostStinu))*(1.-smoothstep(222.,532.,dal));
+float temno=0., zaclona=0.;
+if(vDosahu>.01){
+  vec3 zaklad=misto+ven*1.3;
+  float blizke=odcloneni(zaklad,vec2(3.1,0.))+odcloneni(zaklad,vec2(-3.1,0.))+
+                odcloneni(zaklad,vec2(0.,3.1))+odcloneni(zaklad,vec2(0.,-3.1));
+  zaclona=clamp(.119*blizke*vDosahu,.0,.39);
+  if(slunce.y>.02 && zakryti<.98){
+    temno=stinOkoli(misto,ven)*vDosahu*(1.-zakryti);
+  }
+}
+reflectedLight.directDiffuse*=1.-.85*temno;
+reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.67,.75,.91),.47*temno);
+reflectedLight.indirectDiffuse*=1.-zaclona;
+// Světlo odražené od chodníku, teplejší na svislých plochách.
+reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.074,.05,.028)*
+   (1.-abs(ven.y))*(1.-noc)*(1.-temno*.75);
+if(noc>.03 && vDosahu>.01 && ven.y>-.1) {
+  vec4 vzorek=texture2D(siluety,misto.xz/1602.50+.5);
+  float zem=dot(vzorek.rg,vec2(8160.,31.875))+datumVysky-vzorek.b*63.75;
+  float osvit=vzorek.a*noc*vDosahu*(1.-smoothstep(3.,7.,misto.y-zem));
+  vec3 teplo=vec3(1.,.624,.288)*osvit;
+  reflectedLight.indirectDiffuse+=teplo*diffuseColor.rgb*(.54+.77*max(0.,ven.y));
+  // Na mokré vozovce se odlesk protáhne ve směru pohledu.
+  if(osvit>.002 && mapaLesku>.009 && ven.y>.6){
+    vec2 bod=misto.xz-3.5*zrak.xz;
+    float pruh=texture2D(siluety,bod/1602.50+.5).a;
+    totalEmissiveRadiance+=teplo*mapaLesku*(.28+1.6*pruh*pruh);
+  }
+}
+if(mapaLesku>.006 && dal<205.){
+  float blizko=1.-smoothstep(75.,205.,dal);
+  vec3 r=reflect(-zrak,ven);
+  float fresnel=.073+.83*pow(1.-clamp(dot(ven,zrak),.0,1.),4.);
+  vec3 obraz=okoliSkla(misto,ven,r);
+  float zablesk=pow(max(0.,dot(r,slunce)),mix(18.,226.,mapaLesku));
+  float sklo=clamp(mapaLesku*blizko,.0,1.);
+  reflectedLight.directDiffuse*=1.-fresnel*sklo*.81;
+  reflectedLight.indirectDiffuse*=1.-fresnel*sklo*.81;
+  totalEmissiveRadiance+=sklo*(obraz*fresnel*(1.-zaclona)+
+    vec3(1.,.823,.62)*(1.-temno)*(1.-zakryti)*(1.-noc)*zablesk*.84);
+}
+`;

@@ -1,0 +1,203 @@
+// Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
+// Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
+import { omez } from './prostor.js?v=8a021b73';
+
+export const typ = Object.freeze({
+  omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
+  veranda:8, hlineny:9, posuvne:10, radovy:11, vila:12, okenice:13, obchod:14, letovisko:15, statek:16, zdeny:17,
+});
+
+const prumysl = new Set(['warehouse','hangar','manufacture','industrial','garage','garages','shed','barn','stable']);
+const sluzby = new Set(['retail','commercial','supermarket','shop','kiosk','restaurant','hotel','marketplace']);
+const rodinne = new Set(['bungalow','house','detached','semidetached_house','farm','cabin','villa']);
+const obytne = new Set(['apartments','residential','dormitory','terrace','flats']);
+const vez = new Set(['church','chapel','cathedral','temple','mosque','synagogue','religious','tower']);
+const holy = new Set(['garage','garages','shed','barn','hut']);
+
+// Statistika se skládá po stejných buňkách jako odhad výšky v zastavba.js.
+// Plochu velkých hal omezíme, protože by vyplnily celý sousední blok.
+// Zvýšené části nepočítá ani odhad výšky.
+export function secti(c, b, m2) {
+  c.n++;
+  c.plocha += Math.min(5400, Math.max(0,m2));
+  if (b.tvar) { c.strechy++; if (b.tvar==='flat') c.ploche++; }
+  if (m2<135) c.male++;
+  if (b.levels>=5 || (!b.openBuildings && !b.dmp && b.h>=17)) c.vysoke++;
+  if (prumysl.has(b.typ)) c.haly++;
+  if (sluzby.has(b.typ)) c.obchody++;
+  if (b.diry?.length) c.dvory++;
+}
+export const statistika = () => ({n:0,plocha:0,strechy:0,ploche:0,male:0,vysoke:0,haly:0,obchody:0,dvory:0});
+export function ctvrt(s) {
+  const n=s.n;
+  const pokryti=omez(s.plocha/(384*384),0,1);
+  const husta=pokryti>.28 || n>265;
+  const stred=husta && (s.dvory>=3 || s.vysoke>=n*.19 || s.obchody>=n*.13);
+  return {
+    husta, stred, pokryti,
+    bloky:n>=12 && s.vysoke/n>.26 && s.dvory<3,
+    male:n>=8 && s.male/n>.58,
+    obchodni:n>=8 && s.obchody/n>.22,
+    haly:n>=5 && s.haly/n>.38,
+    sklon:s.strechy>=6 ? 1-s.ploche/s.strechy : null,
+  };
+}
+
+// Známá funkce a stavební materiál mají přednost před typem čtvrti.
+// V ostatních případech rozhoduje měřítko domu vůči sousedům, hustota
+// zástavby a region. Stejná ulice tak nemá přízemí obchodu v každé garáži.
+export function architektura(b,profil,c,m2,v,rozpeti) {
+  const r=profil.region, stat=profil.stat;
+  if (b.greenhouse || b.kamen) return typ.omitka;
+  if (vez.has(b.typ) || (r==='stred' && v>32 && rozpeti<13 && !obytne.has(b.typ)) ||
+      (r==='stred' && v>18 && (b.tvar==='onion' || b.tvar==='dome'))) return typ.chram;
+  if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
+  if (b.material==='wood' || b.material==='timber') return typ.drevo;
+  if (b.material==='brick' || b.material==='bricks') return typ.cihla;
+  if (b.material==='glass' || (!b.material && b.typ==='office' && (v>17 || r!=='stred'))) return typ.sklo;
+  const rodinny=rodinne.has(b.typ), sluzba=sluzby.has(b.typ);
+  if (!rodinny && !sluzba && c?.haly && m2>510 && v<13) return typ.hala;
+  if (sluzba && v<=9 && m2>60 && !['hotel','restaurant'].includes(b.typ)) return typ.obchod;
+  if (v>34 && rozpeti>15 && !obytne.has(b.typ) && !b.material && r!=='atlantik' &&
+      (c?.obchodni || v>70 || ['USA','ARE','CHN','CAN','SGP'].includes(stat))) return typ.sklo;
+  if (v>30 || (b.typ==='apartments' && (v>=19 || b.tvar==='flat' && r!=='stred'))) {
+    return r==='atlantik' || r==='monzun' || r==='stredomori' ? typ.letovisko : typ.bytovy;
+  }
+  if (r==='suche') return v>18 ? typ.bytovy : typ.hlineny;
+  if (r==='monzun' || r==='tropy' || r==='atlantik') return v>11 ? typ.letovisko : typ.veranda;
+  if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : typ.posuvne;
+  if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
+  if (r==='sever' && v<=10 && !c?.stred) return typ.drevo;
+  if (r==='vysocina') return v>11 ? typ.bytovy : m2>270 && c?.stred ? typ.veranda : typ.zdeny;
+  if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return typ.radovy;
+  if (r==='stred' && !c?.husta && v<10 && !sluzba && !obytne.has(b.typ) &&
+      (b.typ==='farm' || m2>75 && (c?.pokryti || 0)<.24)) return typ.statek;
+  if (rodinny || (v<10 && m2<325 && !c?.husta)) return typ.vila;
+  if (v>11 && (b.tvar==='flat' || c?.bloky && m2>540 && !b.diry?.length)) return typ.bytovy;
+  if (r==='stred' || ['FRA','BEL','NLD','GBR'].includes(stat)) {
+    if (v<25 && (c?.stred || b.diry?.length || c?.husta || sluzba)) return typ.mestsky;
+  }
+  if (v>13 && m2>215) return typ.bytovy;
+  if (c?.obchodni && m2>130) return typ.obchod;
+  return typ.omitka;
+}
+
+export function sklonStrechy(arch, lokalni, profil, v) {
+  let s=profil.region==='stred' && v<22 ? .92 : profil.valba;
+  if (arch===typ.statek) return .96;
+  if (arch===typ.zdeny) return .83;
+  if (arch===typ.sklo || arch===typ.hala) return 0;
+  if (arch===typ.bytovy || arch===typ.letovisko || arch===typ.obchod) s*=.18;
+  if (arch===typ.radovy || arch===typ.mestsky || arch===typ.drevo) s=Math.max(.82,s);
+  if (arch===typ.posuvne && v>8) s*=.51;
+  if (lokalni?.sklon!=null) s=.47*s+.53*lokalni.sklon;
+  return s;
+}
+
+export function upravPruceli(p,obrys) {
+  if (!p || typeof p!=='object') return;
+  const vysledek={};
+  for (const [k,min,max] of [['roztec',1.1,7.5],['sirka',.14,.96],['vyska',.16,.94],['zelena',0,1]]) {
+    if (Number.isFinite(p[k]) && p[k]>=min && p[k]<=max) vysledek[k]=p[k];
+  }
+  if (Number.isInteger(p.sklo) && p.sklo>=0 && p.sklo<=0xffffff) vysledek.sklo=p.sklo;
+  if (p.okoli===true) vysledek.okoli=true;
+  else if (Number.isInteger(p.hrana) && p.hrana>=0 && p.hrana<obrys.length) {
+    const [x,z]=obrys[p.hrana], [a,b]=obrys[(p.hrana+1)%obrys.length];
+    const d=Math.hypot(a-x,b-z);
+    vysledek.hrana=p.hrana;
+    if (p.presne===true && Array.isArray(p.osy)) {
+      const osy=[];
+      for (const t of p.osy.filter(Number.isFinite).sort((a,b)=>a-b)) {
+        if (t>=.48 && d-t>=.48 && (!osy.length || t-osy.at(-1)>=.95)) osy.push(t);
+        if (osy.length===64) break;
+      }
+      if (osy.length) vysledek.osy=osy;
+    }
+  }
+  if (Object.keys(vysledek).length) return {...vysledek,presne:p.presne===true && !p.okoli};
+}
+
+export function vlastnostiPruceli(d,b,arch,c) {
+  d.arch=arch;
+  if (arch>0 && arch<=5) d.povrch=arch;
+  const pruceli=upravPruceli(b.pruceli,b.p);
+  if (pruceli) d.pruceli=pruceli;
+  if (holy.has(b.typ)) d.hospodarska=true;
+  const sluzba=sluzby.has(b.typ) || arch===typ.obchod;
+  const klid=rodinne.has(b.typ) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||
+    arch===typ.vila || arch===typ.statek || d.podchod || d.kamen || d.sklenik || d.vyska<2.8;
+  if (sluzba || (!klid && d.styl < (c?.obchodni ? .8 : c?.stred ? .55 : c?.husta ? .22 : .055))) d.prodejna=true;
+}
+
+// Střed rozteče, typická šířka a výška otvoru vyjádřená v násobku modulu,
+// typické patro. Hodnoty se mění pozvolna podle domu, okna lícují napříč patry.
+export const rozmery=[
+  [3.15,.42,.55,3.15], [1.68,.92,.78,3.64], [2.78,.44,.55,3.14], [2.92,.47,.54,2.95],
+  [5.66,.58,.24,5.4], [4.57,.32,.61,7.3], [3.05,.42,.62,3.52], [3.46,.65,.49,3.04],
+  [3.35,.49,.59,3.29], [3.65,.31,.43,3.3], [2.68,.68,.56,2.93], [2.55,.47,.61,3.19],
+  [3.26,.51,.51,3.06], [2.95,.36,.61,3.22], [3.7,.74,.66,3.75], [3.47,.66,.68,3.15],
+  [3.08,.38,.48,3.43], [3.42,.34,.39,3.05],
+];
+
+// Převod odstínu na malou paletu odrazů udržuje dvě původní UV složky.
+// Hodnota 0 vyhrazuje sklu barvu získanou jen z odrazu okolí.
+export const skla=[0,0x263344,0x52667c,0x7d99b7,0xaac0d2,0x4d817f,0x97aaa4,0x66696c,
+  0x46433c,0x928779,0xc0ad92,0xb7bdbe];
+function sklo(rgb) {
+  if (rgb==null) return 0;
+  let cislo=0, nej=Infinity;
+  for (let i=1;i<skla.length;i++) {
+    const d=(rgb>>16)-(skla[i]>>16), e=(rgb>>8&255)-(skla[i]>>8&255), f=(rgb&255)-(skla[i]&255);
+    const vzd=d*d+e*e+f*f;
+    if (vzd<nej) { nej=vzd; cislo=i; }
+  }
+  return cislo;
+}
+
+export function osazeni(d, p=d.pruceli) {
+  const arch=d.arch ?? d.povrch ?? 0;
+  const [m,s,v,patro]=rozmery[arch];
+  const w=p?.presne ? 1 : p?.okoli ? .45 : .78;
+  const smes=(a,b)=> b==null ? a : a+(b-a)*w;
+  const k=d.styl-.5;
+  const modul=smes(m*(1+.233*k),p?.roztec);
+  const sirka=smes(s-.109*k,p?.sirka);
+  const vyska=smes(v+.091*k,p?.vyska);
+  const patra=d.patra || Math.max(1,Math.round((d.vyska || d.y-d.min-1.5)/patro));
+  // Osm pásem na každou osu. 64 jednotek stačí pro okna až do 54. patra
+  // a zápornou rezervu soklu. Vyšší stavby používají výchozí podíly typu.
+  const qs=omez(Math.round((sirka-.21)*10),0,7), qv=omez(Math.round((vyska-.21)*11),0,7);
+  const kod=qs+8*qv+64*sklo(p?.sklo);
+  const krok=Math.max(2.35,(d.vyska || d.y-d.min-1.5)/patra);
+  const posun=patra<=54 && d.y-d.min<krok*(patra+8) ? 520+64*kod : 0;
+  return {arch,modul,patra,krok,posun,sirka:posun ? .21+.1*qs : s,vyska:posun ? .21+qv/11 : v};
+}
+
+// Úsek je popsaný v metrech od prvního vrcholu mapového obrysu.
+// U potvrzených čel držíme přesné rozestupy namísto opakování jediné osy.
+// V mezerách větších než půldruhý modul může být detail zakrytý třeba stromem.
+export function rozvrh(delka,modul,osy) {
+  if (!Number.isFinite(modul) || modul<1) modul=3;
+  if (!osy?.length || delka>240) {
+    const n=Math.max(1,Math.min(275,Math.round(delka/modul)));
+    return {n,m:delka/n};
+  }
+  const prvni=osy[0], posledni=osy.at(-1);
+  const a=[];
+  for (let t=prvni-modul;t>modul*.37;t-=modul) a.unshift(t);
+  for (let i=0;i<osy.length;i++) {
+    if (i) {
+      const mezera=osy[i]-osy[i-1];
+      const n=Math.max(1,Math.round(mezera/modul));
+      for (let j=1;j<n;j++) a.push(osy[i-1]+mezera*j/n);
+    }
+    a.push(osy[i]);
+  }
+  for (let t=posledni+modul;t<delka-modul*.37;t+=modul) a.push(t);
+  return {n:a.length,m:delka/a.length,osy:a};
+}
+export function stredOkna(osy,i) { return osy.osy ? osy.osy[i] : (i+.5)*osy.m; }
+export function krajOkna(osy,i) {
+  return !osy.osy || i===0 || i===osy.n ? i*osy.m : (osy.osy[i-1]+osy.osy[i])*.5;
+}

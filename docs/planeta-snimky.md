@@ -27,7 +27,8 @@ pod [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 je dostupný ve zdrojovém kódu.
 
 [Údaj o výšce a patrech](planeta-budovy.md) má přednost před odhady.
-Pokud chybí, lze využít [výškovou a populační síť](../assets/planeta/vysky-domu.js)
+U půdorysů bez výšky či pater zkoušíme [ČÚZK DMP OK a Google Open Buildings Temporal](planeta-podrobnosti.md).
+Kde chybí i tyto podklady, lze využít [výškovou a populační síť](../assets/planeta/vysky-domu.js)
 Evropské komise, JRC, v kroku tří úhlových vteřin. To je přibližně 93 m
 v severojižním směru. Východozápadní rozměr se zmenšuje se zeměpisnou šířkou.
 
@@ -60,7 +61,7 @@ Měřítko hry neznamená centimetrovou přesnost podkladů.
 náhledů z povolených serverů s uvedenou použitelnou licencí, autorem, směrem a úhlem záběru.
 Uživateli zobrazuje autora, licenci, rok a odkaz na metadata v panelu **Data**.
 Fotografie se do atlasu ani herní scény nevkládají. Zpracování probíhá ve workeru na zařízení.
-Odvozené barevné a výškové údaje zveřejňujeme jako otevřená data pod ODbL 1.0 v souladu
+Odvozené údaje o průčelích a okolí zveřejňujeme jako otevřená data pod ODbL 1.0 v souladu
 s [podmínkami federovaného katalogu](https://docs.panoramax.fr/federated-catalog/).
 
 Paprsek z místa pořízení snímku najde první viditelnou stěnu. Pro odstín využíváme
@@ -72,6 +73,23 @@ se shodou do 14 %. Velká část snímků podmínky nesplní. Záběry mohou bý
 GPS nepřesná, výhled zakrytý a fotoaparát nakloněný. Metoda předpokládá vyrovnaný
 horizont. Nevytváří plnou fotogrammetrickou síť. Samotné fotky s uvedeným místem
 bez směru a známého zorného úhlu by snadno obarvily jinou stavbu.
+
+[Analýza průčelí](../assets/planeta/okenni-rytmus.js) promítne stejný náhled na rovinu
+viditelné části stěny. Pracuje s obrazem 512 × 320 bodů. Převzorkování na pravidelnou
+mřížku po 20 cm slouží k porovnání rozestupů a neudává přesnost měření.
+Oblohu a zelené listy z porovnání vyřadíme.
+
+- Zřetelné tmavší výplně mezi světlejšími pásy napovědí šířku oken vůči zdi
+  a někdy i odstín. Na určení rozteče hledáme pravidelný vzor nebo tři podobné otvory.
+- Pro umístění konkrétních os do modelu musí mít kamery odstup aspoň 5 m, uváděnou
+  odchylku polohy nejvýše 6 m a vidět tutéž hranu půdorysu. Rozteče se mohou lišit
+  nejvýše o 13 % a polohy nejméně dvou os musí souhlasit do 40 cm. Čísla určují
+  podmínky shody. I při splnění podmínek mohou záběry zachytit například řadu stínů.
+- U podobných domů do 85 m přebíráme jen poměry a rytmus, když se shodují alespoň
+  dvě průčelí. V **Datech** se uvádějí jednotlivé počty odděleně.
+- Dva či více snímků mohou napovědět podíl zeleně v ulici. Upravujeme jím jen hustotu
+  vegetace v okolí, kde chybí jemná mapa korun. Přesná poloha jednotlivých stromů
+  se z fotek neurčuje. Chybějící údaje doplní model čtvrti a místní vegetace.
 
 ## Přenos, soukromí a ověření
 
@@ -87,6 +105,8 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
 | Barevný kompozit | 680 kB | 3 s |
 | Panoramax | katalog 750 kB a 5 × 145 kB | 2,7 s |
+
+Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrstvy](planeta-podrobnosti.md).
 
 [Mezipaměť výřezů](../assets/planeta/vyrezy.js) uchovává jen části veřejných
 verzovaných mapových souborů (cílově do 28 MiB a 112 bloků, nejvýše týden do obnovy).

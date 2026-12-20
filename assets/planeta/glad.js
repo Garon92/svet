@@ -1,15 +1,15 @@
 // University of Maryland GLAD, Potapov et al. (2022), CC BY 4.0.
 // Pouze konkrétní formát GLCLU v2 (2020). Rozložení a převod tříd v docs/planeta-porost.md.
-import { doMapy } from './prostor.js?v=6898a4cb';
+import { doMapy } from './prostor.js?v=8a021b73';
 
 const URL_GLAD = 'https://storage.googleapis.com/earthenginepartners-hansen/GLCLU2000-2020/v2/2020/';
 const SIRKA = 40000, VELIKOSTI = 230, POZICE = VELIKOSTI + SIRKA * 4;
 
 // Slovník TIFF LZW se obnovuje pro každou řádku, paměť zůstává jedna.
 // Kódy rostou z 9 na 12 bitů, nejvyšší bit se čte první.
-export function radekTIFF() {
+export function radekTIFF(velikost = SIRKA) {
   const pred = new Uint16Array(4096), znak = new Uint8Array(4096), zasobnik = new Uint8Array(4096);
-  const radek = new Uint8Array(SIRKA);
+  const radek = new Uint8Array(velikost);
   return (b) => {
     let dalsi = 258, sirka = 9, bit = 0, minuly = -1, prvni = 0, delka = 0;
     while (bit + sirka <= b.length * 8) {
@@ -25,7 +25,7 @@ export function radekTIFF() {
       prvni = k;
       radek[delka++] = k;
       while (n) radek[delka++] = zasobnik[--n];
-      if (delka > SIRKA) throw new Error('Přetečení řádky GLAD');
+      if (delka > velikost) throw new Error('Přetečení bloku TIFF');
       if (minuly >= 0 && dalsi < 4096) {
         pred[dalsi] = minuly;
         znak[dalsi++] = prvni;
@@ -33,7 +33,7 @@ export function radekTIFF() {
       }
       minuly = kod;
     }
-    if (delka !== SIRKA) throw new Error('Neúplná řádka GLAD');
+    if (delka !== velikost) throw new Error('Neúplný blok TIFF');
     return radek;
   };
 }

@@ -1,4 +1,5 @@
-import { generator, omez } from './prostor.js?v=6898a4cb';
+import { generator, omez } from './prostor.js?v=8a021b73';
+import { sezona, smerSlunce } from './obdobi.js?v=8a021b73';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {
@@ -6,7 +7,8 @@ const hladce = (a, b, x) => {
   return k * k * (3 - 2 * k);
 };
 export function ovzdusi() {
-  const stav = { hodina: 14.5, plyne: true, volba: 'auto', pocasi: 'jasno', cas: 0,
+  const mesic = new Date().getUTCMonth();
+  const stav = { obdobi:'ted', zdroj:null, vitrX:1, vitrZ:0, unosX:0, unosZ:0, hodina: 14.5, plyne: true, volba: 'auto', pocasi: 'jasno', cas: 0,
     den: 1, soumrak: 0, mraky: .14, mlha: 0, voda: 0, snih: false, vitr: .4 };
   let etapa = 0, aktualni = 'jasno';
   function krok(dt, data, p) {
@@ -17,22 +19,35 @@ export function ovzdusi() {
     stav.den = hladce(-.21, .28, vyska);
     stav.soumrak = hladce(-.23, .04, vyska) * (1 - hladce(.04, .43, vyska));
     stav.uhel = uhel;
+    const lat=data.origin?.[1] ?? 0;
+    if(stav.volene!==stav.obdobi || stav.poloha!==data.origin) {
+      stav.volene=stav.obdobi; stav.poloha=data.origin;
+      stav.rok=sezona(lat,stav.obdobi,mesic,data.oblast?.pas);
+    }
+    smerSlunce(stav,lat);
     const obdobi = Math.floor(stav.cas / 80);
     if (etapa !== obdobi) {
       etapa = obdobi;
       const sance = generator([data.origin, etapa])();
-      const chlad = Math.abs(data.origin[1]) > 63 || data.waterLevel + p.y > 3200;
+      const chlad = stav.rok.zima>.8 || Math.abs(lat) > 63 || data.waterLevel + p.y > 3200;
       const sucho = data.oblast?.region === 'suche';
       aktualni = etapa % 2 ? 'oblacno' : sance < (sucho ? .07 : .53) ? (chlad ? 'snih' : 'dest') : !sucho && sance < .66 ? 'mlha' : 'jasno';
     }
-    const volba = stav.pocasi = stav.volba === 'auto' ? aktualni : stav.volba;
+    const volba = stav.pocasi = stav.zdroj?.pocasi ?? (stav.volba === 'auto' ? aktualni : stav.volba);
     const pada = volba === 'snih' || volba === 'dest';
-    const k = 1 - Math.exp(-dt * (stav.volba === 'auto' ? .19 : 2.8));
-    stav.mraky += ((pada ? .96 : volba === 'oblacno' ? .74 : volba === 'mlha' ? .85 : .14) - stav.mraky) * k;
+    const k = 1 - Math.exp(-dt * (!stav.zdroj && stav.volba === 'auto' ? .19 : 2.8));
+    const mraky=stav.zdroj?.obloha ?? (pada ? .96 : volba === 'oblacno' ? .74 : volba === 'mlha' ? .85 : .14);
+    stav.mraky += (mraky - stav.mraky) * k;
     stav.mlha += ((volba === 'mlha' ? 1 : pada ? .23 : 0) - stav.mlha) * k;
     stav.voda += (Number(pada) - stav.voda) * k;
     if (pada) stav.snih = volba === 'snih';
-    stav.vitr = .35 + stav.mraky + .18 * Math.sin(stav.cas * .74);
+    const smer=stav.zdroj ? stav.zdroj.smer*Math.PI/180 : -.9+.42*Math.cos(stav.cas*.031);
+    stav.vitrX=-Math.sin(smer);
+    stav.vitrZ=Math.cos(smer);
+    const naraz=.91+.16*Math.sin(stav.cas*.74)+.077*Math.sin(stav.cas*2.7);
+    stav.vitr=naraz*(stav.zdroj ? Math.min(1.95,stav.zdroj.vitr*.19) : .42+stav.mraky);
+    stav.unosX+=dt*stav.vitrX*stav.vitr;
+    stav.unosZ+=dt*stav.vitrZ*stav.vitr;
   }
   return { stav, krok };
 }

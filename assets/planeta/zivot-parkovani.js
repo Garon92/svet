@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=6898a4cb';
-import { pokryv } from './meritko.js?v=6898a4cb';
+import { generator, omez } from './prostor.js?v=8a021b73';
+import { pokryv } from './meritko.js?v=8a021b73';
 
 export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -56,7 +56,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
     const strana = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : rng()<.5 ? -1 : 1;
     // Na úzké obousměrné silnici lze stát jen mimo chodník. Jinak vyčleníme
     // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
-    const zaliv = !jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo'));
+    const zaliv = !!trasa.stanice || (!jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo')));
     const obe = !zaliv && w>=8.85;
     const bok = zaliv ? w/2+2.76 : w/2-1.08;
     for (let i=1; i<p.length; i++) {

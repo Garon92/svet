@@ -1,99 +1,288 @@
-// Veškerý zvuk vzniká místně. Kontext otevře až gesto hráče.
-import { generator, omez } from './prostor.js?v=6898a4cb';
+// Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
+import { generator, omez } from './prostor.js?v=8a021b73';
+import { delkaKroku } from './kroky.js?v=8a021b73';
+import { pokryv, povrchCesty } from './meritko.js?v=8a021b73';
+import { banka } from './zvuk-vlny.js?v=8a021b73';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=8a021b73';
+
+const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
+const sat = k => omez(k,0,1);
+const zvire = new Set(['racek','volavka','hroch','zebra']);
+
+function prostor(ctx, hlavni) {
+  // Dva časné odrazy od protilehlých fasád, bez zpětné vazby.
+  const vstup = ctx.createGain(), ozvena=ctx.createGain();
+  ozvena.gain.value=0;
+  vstup.connect(hlavni);
+  vstup.connect(ozvena);
+  for (const s of [-1,1]) {
+    const zpozdeni=ctx.createDelay(.13), odraz=ctx.createStereoPanner(), filtr=ctx.createBiquadFilter();
+    zpozdeni.delayTime.value=s<0 ? .036 : .061;
+    odraz.pan.value=.76*s;
+    filtr.frequency.value=s<0 ? 2420 : 1850;
+    ozvena.connect(zpozdeni).connect(filtr).connect(odraz).connect(hlavni);
+  }
+  return { vstup, ozvena };
+}
+
+function krajina(ctx) {
+  const vzorky=banka(ctx), nahoda=generator('zvuky vypravy');
+  const hlavni=ctx.createGain(), {vstup,ozvena}=prostor(ctx,hlavni);
+  hlavni.gain.value=.42;
+  hlavni.connect(ctx.destination);
+  let minule, podklad, kraj, dalsi=0, dalsiProstredi=0, dalsiPtak=0, dalsiHmyz=0, dalsiDetail=0;
+  let posledniCas=0, faze=0, stoji=false, veVzduchu=false;
+  // Jen nejbližší pohybující se zdroje potřebují prostorové filtry HRTF.
+  function poloha(blizky=false) {
+    if(blizky && ctx.createPanner) {
+      const uzel=ctx.createPanner();
+      if(uzel.positionX) {
+        uzel.panningModel='HRTF';
+        uzel.rolloffFactor=0; // útlum počítáme včetně překážek
+        return {uzel, nastav(s,t) {
+          cil(uzel.positionX,s.pan,t,.044);
+          cil(uzel.positionY,s.vyska,t,.044);
+          cil(uzel.positionZ,s.hloubka,t,.044);
+        }};
+      }
+    }
+    const uzel=ctx.createStereoPanner();
+    return {uzel, nastav(s,t) {cil(uzel.pan,typeof s==='number'?s:s.pan,t,.054);}};
+  }
+  function smycka(buffer,typ,hz,q=.55,blizky=false) {
+    const zdroj=ctx.createBufferSource(), filtr=ctx.createBiquadFilter(), sila=ctx.createGain();
+    const smer=poloha(blizky);
+    zdroj.buffer=buffer;
+    zdroj.loop=true;
+    sila.gain.value=0;
+    filtr.type=typ;
+    filtr.frequency.value=hz;
+    filtr.Q.value=q;
+    zdroj.connect(filtr).connect(sila).connect(smer.uzel).connect(vstup);
+    zdroj.start(0,nahoda()*buffer.duration);
+    return function nastav(t,hlas,pan=0,vyska=hz,rychlost=1,cas=.095) {
+      cil(sila.gain,hlas,t,cas);
+      if(hlas>0) {
+        smer.nastav(pan,t);
+        cil(filtr.frequency,omez(vyska,38,ctx.sampleRate*.46),t,cas);
+        cil(zdroj.playbackRate,rychlost,t,cas);
+      }
+    };
+  }
+  const vitr=smycka(vzorky.vitr,'highpass',106), listi=smycka(vzorky.sum,'bandpass',1880,.82);
+  const vlna=smycka(vzorky.vitr,'bandpass',248), pena=smycka(vzorky.sum,'bandpass',1850);
+  const dest=[-1,1].map(()=>smycka(vzorky.sum,'bandpass',4250));
+  const motor=smycka(vzorky.vitr,'bandpass',178,1.14), proud=smycka(vzorky.sum,'bandpass',1730);
+  const ulice=smycka(vzorky.vitr,'lowpass',431), voda=smycka(vzorky.sum,'bandpass',2730);
+  const vozy=[], hlasy=[];
+  let naposledy=new WeakMap();
+
+  // Krátké ruchy mají pozvolný náběh i konec. Po doznění zdroj odpojíme.
+  function zvuk(t,od,do_,delka,hlas,pan,buffer,filtr=12000) {
+    const zdroj=buffer ? ctx.createBufferSource() : ctx.createOscillator();
+    if(buffer) zdroj.buffer=buffer;
+    const rychlost=buffer ? zdroj.playbackRate : zdroj.frequency;
+    const sila=ctx.createGain(), ucho=ctx.createStereoPanner(), dolni=ctx.createBiquadFilter();
+    dolni.frequency.value=Math.min(filtr,ctx.sampleRate*.46);
+    ucho.pan.value=pan;
+    rychlost.setValueAtTime(od,t);
+    rychlost.exponentialRampToValueAtTime(do_,t+delka);
+    sila.gain.setValueAtTime(.00001,t);
+    sila.gain.exponentialRampToValueAtTime(Math.max(.00002,hlas),t+(buffer ? .002 : .014));
+    if(!buffer) sila.gain.exponentialRampToValueAtTime(Math.max(.00002,hlas*.81),t+delka*.42);
+    sila.gain.exponentialRampToValueAtTime(.00001,t+delka);
+    zdroj.connect(dolni).connect(sila).connect(ucho).connect(vstup);
+    zdroj.onended=()=>{zdroj.disconnect(); dolni.disconnect(); sila.disconnect(); ucho.disconnect();};
+    if(buffer) zdroj.start(t,buffer===vzorky.sum ? nahoda()*3 : 0);
+    else zdroj.start(t);
+    zdroj.stop(t+delka+.01);
+  }
+
+  function detail(t,o,s,cas) {
+    if((naposledy.get(o)||0)>t || t<dalsiDetail || s.r>19) return;
+    if(o.typ==='kolo' && o.jizda>1 && s.radialni<-.5) {
+      zvuk(t,.96,.96,.92,.17*s.hlas,s.pan,vzorky.zvonek,s.mez);
+      zvuk(t+.142,1,1,.85,.12*s.hlas,s.pan,vzorky.zvonek,s.mez);
+    } else if(o.typ==='autobus' && o.dvere>.3) {
+      zvuk(t,.73,.38,.68,.26*s.hlas,s.pan,vzorky.sum,Math.min(3900,s.mez));
+    } else if(o.typ==='racek' && s.r<16) {
+      for(let i=0;i<2;i++) {
+        const f=810+i*47;
+        zvuk(t+i*.29,f,f*.61,.34,.086*s.hlas,s.pan);
+        zvuk(t+i*.29,f*2.03,f*1.08,.29,.037*s.hlas,s.pan);
+      }
+    } else if(o.typ==='hroch' || o.typ==='volavka') {
+      zvuk(t,.66,.42,.55,.185*s.hlas,s.pan,vzorky.sum,1170);
+    } else if(o.typ==='foto' && s.r<7 && Math.sin(.91*(cas+o.barva*13.7))>.65) {
+      zvuk(t,1.9,1.53,.036,.14*s.hlas,s.pan,vzorky.krok.kamen,s.mez);
+      zvuk(t+.065,1.4,1.21,.029,.11*s.hlas,s.pan,vzorky.krok.kamen,s.mez);
+    } else return;
+    dalsiDetail=t+1.6;
+    naposledy.set(o,t+7+nahoda()*15);
+  }
+
+  // Slot sleduje stejný vůz i při předjíždění. Tři nejbližší motory
+  // znějí přímo, vzdálenější se slévají v tlumený ruch ulice.
+  function provoz(t,p,scena,stav) {
+    for(const slot of vozy) slot.aktivni=false;
+    let motoru=0, lidi=0, dalky=0, kasna, nej=42;
+    for(const o of scena?.zdroje || []) {
+      if(o.stoji || o.dalka>106**2) continue;
+      const auto=o.auto && o.typ!=='kolo';
+      if(auto && motoru>=3) { dalky+=1/(1+o.dalka*.003); continue; }
+      const mluvi=o.typ==='rozhovor' || o.typ==='ceka' || o.typ==='lavicka';
+      if(!auto && !mluvi && !zvire.has(o.typ) && o.typ!=='foto' && o.typ!=='kolo') continue;
+      const s=smerZvuku(p,o,scena.budova);
+      if(s.r>115) continue;
+      detail(t,o,s,stav.cas);
+      if(auto) {
+        motoru++;
+        let slot=vozy.find(a=>a.o===o);
+        if(!slot) {
+          slot=vozy.find(a=>!a.aktivni && !scena.zdroje.includes(a.o)) || vozy.find(a=>!a.aktivni);
+          if(!slot) {
+            slot={ motor:smycka(vzorky.motor,'lowpass',920,0,true), kola:smycka(vzorky.sum,'bandpass',1110) };
+            vozy.push(slot);
+          }
+          slot.o=o;
+        }
+        slot.aktivni=true;
+        const v=o.jizda??o.rychlost, tezky=o.typ==='autobus'||o.typ==='dodavka';
+        const otacky=(tezky ? .78 : o.typ==='riksa' ? 1.53 : 1.02)+.095*v;
+        const posun=343/(343+omez(s.radialni,-30,30));
+        slot.motor(t,(tezky ? .39 : .264)*s.hlas,s,Math.min(s.mez,650+93*v),otacky*posun*(.91+.18*o.barva),.06);
+        slot.kola(t,.14*sat(v/10)*s.hlas*(1+.68*stav.voda),s,Math.min(s.mez,900+80*v),.96+.015*v);
+      } else if(mluvi && lidi<3 && s.r<28) {
+        const i=lidi++;
+        hlasy[i] ||= smycka(vzorky.hlasy,'lowpass',1800);
+        hlasy[i](t,.225*s.hlas,s,Math.min(s.mez,2120),.82+.53*o.barva);
+      }
+    }
+    for(const slot of vozy) if(!slot.aktivni) {
+      slot.motor(t,0); slot.kola(t,0); slot.o=null;
+    }
+    for(let i=lidi;i<hlasy.length;i++) hlasy[i](t,0);
+    for(const o of scena?.voda || []) {
+      const d=Math.hypot(o.x-p.x,o.z-p.z,o.y-p.y);
+      if(d<nej) { nej=d; kasna=smerZvuku(p,o,scena.budova); }
+    }
+    ulice(t,.043*sat(dalky/2)/(1+p.vyska/22),strana(kraj.mesto,p));
+    voda(t,kasna ? .183*kasna.hlas : 0,kasna,kasna ? Math.min(3250,kasna.mez) : 3250);
+  }
+
+  function nohy(t,p,stav,data) {
+    const dt=omez(stav.cas-posledniCas,0,.12);
+    posledniCas=stav.cas;
+    if(p.stoji && (p.rychlost>.09 || veVzduchu)) {
+      const krok=delkaKroku(p.rychlost);
+      faze+=dt*p.rychlost/krok;
+      if(faze>=1 || veVzduchu) {
+        faze%=1;
+        const n=veVzduchu?1.32:1;
+        const strana=stoji ? -.115 : .115;
+        stoji=!stoji;
+        const typ=pokryv(data,p.x,p.z);
+        const druh=stav.snih&&stav.voda>.25 ? 'snih' : podklad(p.x,p.z)||typ===102||typ===50 ? 'kamen' :
+          [10,20,30,40,41,95].includes(typ) ? 'trava' : 'pisek';
+        const vyska=.92+.15*nahoda(), hlas=n*(.27+.055*p.rychlost);
+        zvuk(t,vyska,vyska*.85,.35,hlas,strana,vzorky.krok[druh]);
+        if(stav.voda>.25 && !stav.snih)
+          zvuk(t+.033,1.16,.85,.24,.055*hlas*stav.voda,strana,vzorky.sum,6100);
+      }
+    } else faze=.83;
+    veVzduchu=!p.stoji;
+  }
+
+  function krok(p,stav,data) {
+    const t=ctx.currentTime;
+    if(minule!==data) {
+      minule=data;
+      podklad=povrchCesty(data);
+      naposledy=new WeakMap();
+      dalsiProstredi=dalsi=0;
+      posledniCas=stav.cas;
+      faze=.83;
+      veVzduchu=false;
+      dalsiPtak=t+1+nahoda()*3;
+    }
+    nohy(t,p,stav,data);
+    if(t<dalsi) return;
+    dalsi=t+.052;
+    if(t>=dalsiProstredi) {
+      kraj=prostredi(p,data);
+      dalsiProstredi=t+.27;
+    }
+    const scen=poslouchej(data);
+    const vysoko=1/(1+p.vyska/24), hladina=1/(1+Math.max(0,p.y)/26);
+    const vlneni=.5+.24*Math.cos(1.194*t)+.18*Math.cos(1.359*t)+.07*Math.sin(2.11*t);
+    const more=sat(kraj.voda.vaha*.135)*hladina, slabsi=data.waterLevel>3;
+    const zelen=sat(kraj.les.vaha*.174), mesto=sat(kraj.mesto.vaha*.069);
+    const prsi=stav.voda*(stav.snih ? .08 : 1);
+    const vitrV=.46+.23*Math.sin(.51*t)+.2*Math.sin(.724*t)+.09*Math.sin(1.93*t);
+    cil(ozvena.gain,mesto*.116*vysoko,t,.39);
+    const odkud=-((stav.vitrX||0)*Math.cos(p.smer)+(stav.vitrZ||0)*Math.sin(p.smer));
+    vitr(t,.034+.061*stav.vitr*vitrV+.0028*p.rychlost,.39*odkud+.12*Math.sin(.42*t),84+72*vitrV);
+    listi(t,.098*stav.vitr*zelen*vysoko*(.28+vitrV),strana(kraj.les,p),1220+1200*vitrV);
+    vlna(t,more*(slabsi ? .031:.188)*(.44+vlneni),strana(kraj.voda,p),180+124*vlneni);
+    pena(t,more*(slabsi ? .052:.161)*(.19+vlneni**2),strana(kraj.voda,p),1170+1630*vlneni);
+    dest[0](t,.113*prsi,-.63,4380+690*vitrV);
+    dest[1](t,.113*prsi,.63,3660+1480*vlneni,.91);
+    const tah=sat(p.rychlost/42+.47*Math.abs(p.vy)/18);
+    motor(t,p.leti ? .27+.23*tah:0,0,145+245*tah,1+.63*tah);
+    proud(t,p.leti ? .073+.1*tah:0,0,1190+1480*tah);
+    provoz(t,p,scen,stav);
+    const podminky=kraj.sous && stav.voda<.27 && p.vyska<36 && Math.abs(data.origin[1])<67 &&
+      p.y+data.waterLevel<3600;
+    const chlad=stav.zdroj?.teplota!=null ? stav.zdroj.teplota<6 : stav.rok?.zima>.52;
+    if(podminky && stav.den>.65 && t>dalsiPtak && (zelen>.06 || kraj.trava.vaha>.3)) {
+      const pan=omez(strana(kraj.les,p)+.55*(nahoda()-.5),-.86,.86), f=1530+1010*nahoda();
+      const hlas=(chlad ? .013 : .025)*vysoko*(.45+zelen);
+      for(let i=0;i<3;i++) {
+        const hz=f*(i===1 ? 1.32 : 1+.17*nahoda());
+        zvuk(t+.172*i,hz,hz*(i ? .84 : 1.3),.195,hlas,pan);
+        zvuk(t+.172*i,hz*2.03,hz*(i ? 1.62 : 2.48),.17,hlas*.22,pan);
+      }
+      dalsiPtak=t+(4+nahoda()*9)*(1-.45*stav.soumrak);
+    }
+    if(podminky && !chlad && t>dalsiHmyz && stav.den<.47 && Math.abs(data.origin[1])<54 &&
+        (zelen>.18 || kraj.trava.vaha>2)) {
+      const pan=omez(strana(kraj.trava,p)+.85*(nahoda()-.5),-.87,.87);
+      const hz=3550+680*nahoda();
+      for(let j=0;j<3;j++) for(let i=0;i<4;i++) {
+        zvuk(t+.25*j+.044*i,hz,hz*.97,.047,.011*vysoko,pan);
+      }
+      dalsiHmyz=t+.99+nahoda()*1.14;
+    }
+  }
+  return { krok };
+}
 
 export function ozvuceni() {
-  let ctx, hlavni, sumy, dalsiPtak = 0, dalsiKrok = 0, pauza = false;
-  const nahoda = generator('zp-ozvena');
+  let ctx, scena, pauza=false;
   function zapni() {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio) return false;
+    if(ctx) return true;
+    const Audio=window.AudioContext || window.webkitAudioContext;
+    if(!Audio) return false;
     try {
-      ctx = new Audio();
-      hlavni = ctx.createGain();
-      hlavni.gain.value = .36;
-      hlavni.connect(ctx.destination);
-      const n = ctx.sampleRate * 4, buffer = ctx.createBuffer(1, n, ctx.sampleRate);
-      const pole = buffer.getChannelData(0);
-      for (let i = 0; i < n; i++) pole[i] = nahoda() * 2 - 1;
-      sumy = [[300, 0], [1250, -.5], [6200, .28], [165, 0]].map(([hz, strana]) => {
-        const zdroj = ctx.createBufferSource(), filtr = ctx.createBiquadFilter(), sila = ctx.createGain();
-        zdroj.buffer = buffer;
-        zdroj.loop = true;
-        filtr.type = 'bandpass';
-        filtr.frequency.value = hz;
-        filtr.Q.value = .62;
-        sila.gain.value = 0;
-        zdroj.connect(filtr).connect(sila);
-        const smer = ctx.createStereoPanner();
-        smer.pan.value = strana;
-        sila.connect(smer).connect(hlavni);
-        zdroj.start(0, nahoda() * 3);
-        return { sila, filtr, smer };
-      });
-      ctx.resume().catch(() => {});
-      pauza = false;
+      ctx=new Audio();
+      scena=krajina(ctx);
+      pauza=false;
+      ctx.resume().catch(()=>{});
       return true;
     } catch { zrus(); return false; }
   }
-  function ton(t, od, do_, delka, hlas, pan) {
-    const zdroj = ctx.createOscillator(), sila = ctx.createGain(), smer = ctx.createStereoPanner();
-    smer.pan.value = pan;
-    zdroj.frequency.setValueAtTime(od, t);
-    zdroj.frequency.exponentialRampToValueAtTime(do_, t + delka);
-    sila.gain.setValueAtTime(.0001, t);
-    sila.gain.exponentialRampToValueAtTime(hlas, t + .012);
-    sila.gain.exponentialRampToValueAtTime(.0001, t + delka);
-    zdroj.connect(sila).connect(smer).connect(hlavni);
-    zdroj.start(t); zdroj.stop(t + delka);
-  }
-  function krok(p, stav, data, ticho) {
-    if (!ctx) return;
-    if (ticho !== pauza) {
-      pauza = ticho;
-      if (ticho) ctx.suspend().catch(() => {});
-      else ctx.resume().catch(() => {});
+  function krok(p,stav,data,ticho) {
+    if(!ctx) return;
+    if(ticho!==pauza) {
+      pauza=ticho;
+      if(ticho) ctx.suspend().catch(()=>{});
+      else ctx.resume().catch(()=>{});
     }
-    if (ticho) return;
-    const t = ctx.currentTime;
-    if (t < (sumy.dale || 0)) return;
-    sumy.dale = t + .085;
-    const hladina = data.waterLevel;
-    let more = 0, strana = 0;
-    for (let i = 0; i < 10; i++) {
-      const a = i * Math.PI / 5 + p.smer;
-      for (const r of [12, 42, 105]) {
-        const j = Math.round((p.x + Math.sin(a) * r) / data.step) + data.size *
-          Math.round((p.z - Math.cos(a) * r) / data.step) + (data.size ** 2 - 1) / 2;
-        if (data.heights[j] <= 0) {
-          const k = 1 / (1 + r / 30);
-          more += k;
-          strana += k * Math.sin(a - p.smer);
-          break;
-        }
-      }
-    }
-    sumy[1].smer.pan.setTargetAtTime(omez(strana / Math.max(1, more), -.8, .8), t, .2);
-    const hlas = [.055 + .08 * stav.vitr + p.rychlost * .006,
-      Math.min(1, more * .5) * (.13 + .071 * Math.sin(1.37 * t)) / (1 + p.y / 35),
-      stav.voda * (stav.snih ? .015 : .125), p.leti ? .31 + .005 * Math.abs(p.vy) : 0];
-    sumy.forEach((s, i) => s.sila.gain.setTargetAtTime(hlas[i], t, .085));
-    sumy[3].filtr.frequency.setTargetAtTime(168 + p.rychlost * 2.9 + Math.max(0, p.vy) * 7, t, .08);
-    if (p.rychlost > 1 && p.stoji && t >= dalsiKrok) {
-      ton(t, 154, 43, .092, .082, 0);
-      dalsiKrok = t + (p.rychlost > 4 ? .25 : .43);
-    }
-    if (t > dalsiPtak && p.vyska < 42 && p.y + hladina < 3900 && Math.abs(data.origin[1]) < 67 &&
-      stav.den > .67 && stav.voda < .2 && data.heights.some((h) => h > 1)) {
-      const strana = nahoda() * 1.6 - .8, hz = 1700 + 960 * nahoda();
-      ton(t, hz, hz * 1.37, .16, .035, strana);
-      ton(t + .2, hz * 1.12, hz * .87, .21, .023, strana);
-      dalsiPtak = t + 5.2 + nahoda() * 7.6;
-    }
+    if(!ticho) scena.krok(p,stav,data);
   }
   function zrus() {
-    if (ctx) ctx.close().catch(() => {});
-    ctx = hlavni = sumy = null;
-    dalsiPtak = dalsiKrok = 0;
+    if(ctx) ctx.close().catch(()=>{});
+    ctx=scena=null;
   }
-  return { zapni, zrus, krok, zapnuto: () => !!ctx };
+  return { zapni, zrus, krok, zapnuto:()=>!!ctx };
 }

@@ -33,13 +33,24 @@ vec3 vykresli(vec3 dir){
   float melko=1.-smoothstep(.0,3.3,h);
   float dal=1.-smoothstep(70.,640.,d);
   float detail=1.-smoothstep(.7,4.6,max(length(dFdx(p)),length(dFdy(p))));
-  vec2 proud=vec2(.43,-.29)*cas;
+  vec2 proud=unos*.43;
   vec2 velke=texture2D(poleSumu,(p*vec2(.36,.88)-proud*.64)/256.).gb-.5;
   vec2 stredni=texture2D(poleSumu,(p*vec2(1.43,3.35)+proud)/256.).gb-.5;
   vec2 drobne=texture2D(poleSumu,(p*vec2(4.2,12.42)-proud*1.72)/256.).gb-.5;
   vec2 vrasky=velke*.19+stredni*.144+drobne*.094;
   vec3 vlneni=vlna(p,h)*detail;
   vec2 sklon=(vrasky*(.35+.91*vitr)*(jezero?.82:1.)+vlneni.xy)*(.24+.76*dal);
+  // Větrné vlnky se skládají s kruhy dešťových kapek. V dálce
+  // zůstane drobná textura bez blikajících hřbetů.
+  if(d<48.){
+    sklon+=smerVetru*.039*vitr*sin(dot(p,smerVetru)*16.-cas*7.+velke.y*3.);
+    if(kapky>.02){
+      vec2 bunka=floor(p*2.7), q=fract(p*2.7)-.5;
+      float t=fract(cas*1.65+sum(bunka));
+      float r=length(q);
+      sklon+=kapky*(q/max(.003,r))*exp(-58.*abs(r-.43*t))*(1.-t)*.24;
+    }
+  }
   vec3 normal=normalize(vec3(-sklon.x,1.,-sklon.y));
   vec3 odraz=reflect(dir,normal);
   float cosinus=clamp(dot(-dir,normal),.0,1.);
@@ -50,7 +61,17 @@ vec3 vykresli(vec3 dir){
   vec3 hlubina=jezero?vec3(.022,.094,.087):vec3(.004,.069,.154);
   float draha=h/max(.64,cosinus);
   vec3 barva=mix(hlubina,melcina,exp(-draha*(jezero?.61:.18)));
-  barva=mix(barva,dno,exp(-draha*2.15)*.64);
+  // Posun vzorku dna podle lomu paprsku, písčiny v mělčinách
+  // s jasnějšími soustředěnými pruhy světla pod vlnami.
+  if(melko>.02 && d<135.){
+    vec3 lom=refract(dir,normal,.751);
+    vec2 pudorys=p+lom.xz*h/max(.23,-lom.y);
+    float pisek=sum(pudorys*1.68);
+    vec2 svetelnaSit=pudorys*vec2(4.6,6.8)+velke*2.;
+    float vrchol=1.-abs(.49*sin(svetelnaSit.x+.8*cas)+.47*sin(svetelnaSit.y-.95*cas));
+    dno*=.72+.35*pisek+.57*pow(vrchol,11.)*den*(1.-mraky);
+  }
+  barva=mix(barva,dno,exp(-draha*1.77)*.71);
   float trsy=sum(p*.076+velke*.67);
   barva*=.8+.28*trsy+.36*vlneni.z+.11*velke.x;
   vec3 svetlo=mix(vec3(.016,.039,.096),vec3(1.),den);
@@ -82,7 +103,10 @@ vec3 vykresli(vec3 dir){
   float pena=smoothstep(.64,.99,sin(vzor)+.27*drobne.x)*melko;
   float breh=1.-smoothstep(.04,.44,h+.1*stredni.y);
   float bile=clamp(breh+.94*pena,.0,1.)*(.75+.42*stredni.y);
-  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,bile*(jezero?.21:1.));
+  float hrebinek=smoothstep(.57,.84,abs(sklon.x)+abs(sklon.y)+drobne.x*.48)*smoothstep(.72,1.81,vitr);
+  float trhani=smoothstep(.11,.58,sum(p*4.9+proud)+.44*stredni.x);
+  float bubliny=mix(.53,1.1,trhani);
+  rgb=mix(rgb,vec3(.87,.968,.965)*svetlo,clamp((bile*bubliny+hrebinek)* (jezero?.25:1.),.0,1.));
   return mix(rgb,opar,1.-exp(-mlha*mlha*d*d));
 }`;
 

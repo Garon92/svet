@@ -1,7 +1,7 @@
-import { vyrezSouboru } from './vyrezy.js?v=6898a4cb';
+import { vyrezSouboru } from './vyrezy.js?v=8a021b73';
 // Viz docs/planeta-porost.md. Obě vrstvy jsou volitelné a selhávají samostatně.
-import { ramec, nacti, rastr } from './snimky.js?v=6898a4cb';
-import { glad } from './glad.js?v=6898a4cb';
+import { ramec, nacti, rastr } from './snimky.js?v=8a021b73';
+import { glad } from './glad.js?v=8a021b73';
 
 const tridy = new Map([
   [0x006400,10], [0xffbb22,20], [0xffff4c,30], [0xf096ff,40], [0xfa0000,50],
@@ -75,7 +75,17 @@ export async function porost(data, internet = true) {
     return b;
   }
   try {
-    const [g,e] = await Promise.allSettled([glad(data, rozsah), esa(data, signal)]);
+    // Pokud již známe podrobné koruny přes celou scénu, počkáme na
+    // WorldCover. GLAD doplní porost při výpadku nebo v mezerách mapy.
+    const mapa=esa(data, signal).catch(()=>undefined);
+    // Při pomalé síti necháme dost času i na samostatné načtení GLAD.
+    let cekani;
+    const rychlaMapa=data.meta.plnaCHM && await Promise.race([
+      mapa, new Promise(resolve=>{ cekani=setTimeout(resolve,750); }),
+    ]);
+    clearTimeout(cekani);
+    const plna=rychlaMapa?.mapa?.every(Boolean);
+    const [g,e] = await Promise.allSettled([plna ? undefined : glad(data, rozsah), mapa]);
     data.meta.porostBajty = bajty + (e.value?.bajty || 0);
     spojPorost(data, g.value, e.value?.mapa);
   } finally { clearTimeout(cas); limit.abort(); }

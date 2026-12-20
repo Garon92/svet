@@ -1,0 +1,286 @@
+// Jednotkou je metr. Siluetu oděvu a končetin tvoří proměnlivé průřezy.
+// Kloub označuje část, která se bude otáčet kolem společného bodu.
+import { postoj } from './kroky.js?v=8a021b73';
+
+const plet=-1, triko=-2, vlasy=-8, kalhoty=-9, doplnek=-10, spodniRukav=-24, nohavice=-25;
+const tmava=0x202c38, bila=0xf5eddc, kuze=0x7d4428, zip=0x99a6a8;
+const destniky = new Set(['cesta','nakup','vylet','telefon','ceka']);
+const dele = new Set(['nakup','lavicka','ceka']);
+export const lide = new Set(['cesta','beh','foto','nakup','ceka','rozhovor','lavicka','vylet','telefon']);
+
+function hlava({profil,kloub,tyc,oval,box},typ) {
+  kloub(3,0,1.485,0);
+  profil(plet,[
+    [1.507,.035,.041,0,-.045],[1.529,.061,.071,0,-.025],
+    [1.573,.082,.092,0,-.014],[1.618,.087,.104,0,-.006],
+    [1.665,.086,.099,0,-.005],[1.713,.066,.081,0,.002],[1.735,.025,.042],
+  ],12);
+  for(const s of [-1,1]) {
+    oval(plet,s*.084,1.603,.001,.012,.026,.016);
+    // Bělmo a duhovka sdílejí osu mrknutí.
+    oval(-11,s*.037,1.618,-.101,.016,.006,.003);
+    oval(-12,s*.037,1.618,-.104,.006,.0062,.003);
+    tyc(vlasy,[.021*s,1.637,-.109],[.053*s,1.639,-.095],.0037);
+    tyc(0x743c32,[0,1.552,-.104],[s*.017,1.556,-.1],.0025);
+  }
+  oval(plet,0,1.596,-.108,.014,.019,.016);
+  profil(vlasy,[
+    [1.552,.064,.047,0,.046],[1.607,.091,.069,0,.035],
+    [1.655,.094,.102,0,.009],[1.684,.094,.117,0,-.004],
+    [1.721,.082,.103,0,.007],[1.749,.044,.055,0,.012],[1.753,.016,.022],
+  ],10);
+  if(dele.has(typ)) {
+    oval(vlasy,0,1.592,.082,.089,.129,.054);
+    if(typ==='nakup') oval(vlasy,0,1.708,.099,.063,.071,.061);
+    if(typ==='ceka') oval(vlasy,.012,1.516,.115,.049,.112,.053,-.22);
+  } else {
+    oval(vlasy,-.036,1.694,-.058,.064,.045,.066,.28);
+  }
+  if(typ==='foto' || typ==='vylet' || typ==='beh') {
+    const lak=typ==='foto'?0xc99858:doplnek;
+    oval(lak,0,1.71,0,.111,.075,.126);
+    oval(lak,0,1.687,typ==='foto'?-.01:-.119,typ==='foto' ? .171:.091,.01,typ==='foto' ? .179:.073);
+    if(typ==='foto') oval(kuze,0,1.695,0,.113,.017,.127);
+  }
+  if(typ==='lavicka' || typ==='vylet') {
+    for(const s of [-1,1]) {
+      box(tmava,.037*s,1.618,-.111,.036,.021,.004);
+      box(0x416579,.037*s,1.618,-.116,.031,.016,.002);
+      tyc(tmava,[.072*s,1.626,-.109],[.094*s,1.625,.008],.003);
+    }
+  }
+}
+
+function trup({profil,tyc,oval,box,kloub},typ) {
+  const beh=typ==='beh', kabat=['vylet','lavicka','telefon'].includes(typ);
+  const svetr=typ==='nakup' || typ==='ceka';
+  const w=beh ? .16 : svetr ? .158 : .179;
+  kloub();
+  profil(kalhoty,[[.859,.146,.094],[.922,.168,.121,0,.01],[.978,.161,.112],[1.021,.151,.103]],10);
+  profil(triko,[
+    [kabat ? .932:.998,w,.125],[1.031,w-.005,.122],[1.146,w-.021,.101],
+    [1.272,w,.124,0,-.006],[1.367,w+.015,.118,0,-.007],
+    [1.419,w+.014,.087],[1.458,.098,.069],[1.474,.062,.058],
+  ],10);
+  profil(plet,[[1.437,.067,.067],[1.51,.054,.056],[1.57,.062,.067]]);
+  oval(beh ? bila : doplnek,0,1.461,0,.082,.022,.079);
+  if(kabat) {
+    for(const s of [-1,1]) {
+      tyc(doplnek,[.086*s,1.449,-.064],[.016*s,1.292,-.129],.014);
+      tyc(tmava,[.11*s,1.11,-.084],[.072*s,1.045,-.111],.007);
+    }
+    tyc(zip,[0,1.293,-.127],[0,1.02,-.122],.005);
+  }
+  if(svetr) {
+    for(const h of [1.265,1.296,1.327]) profil(doplnek,[
+      [h-.007,w+.016,.131,0,-.007],[h+.007,w+.016,.131,0,-.007]
+    ],10);
+  }
+  if(typ==='cesta' || typ==='foto' || typ==='vylet') {
+    const platno = typ==='vylet' ? 0x7d4930 : 0x315166;
+    profil(platno,[[1.006,.108,.053,0,.157],[1.042,.147,.079,0,.163],
+      [1.291,.145,.089,0,.159],[1.366,.112,.061,0,.135],[1.382,.055,.034,0,.134]],8);
+    box(doplnek,0,1.138,.244,.092,.084,.025);
+    box(kuze,0,1.177,.266,.093,.017,.009);
+    box(zip,0,1.162,.272,.016,.017,.005);
+    for(const s of [-1,1]) {
+      tyc(platno,[.13*s,1.083,-.078],[s*.133,1.246,-.11],.016);
+      tyc(platno,[.13*s,1.246,-.11],[s*.134,1.441,-.069],.021);
+      tyc(platno,[.134*s,1.441,-.069],[.12*s,1.332,.184],.021);
+    }
+  }
+  if(typ==='foto') {
+    kloub(18,0,1.29,-.337);
+    box(tmava,0,1.29,-.337,.092,.055,.043);
+    box(0x354758,0,1.346,-.332,.044,.015,.025);
+    tyc(0x738a94,[0,1.29,-.38],[0,1.29,-.438],.041);
+    tyc(0x234456,[0,1.29,-.431],[0,1.29,-.445],.034);
+  }
+}
+
+function ruka({profil,tyc,oval,box,kloub},typ,s) {
+  if(typ==='foto') {
+    kloub(5,0,1.402,0);
+    const loket=[.228*s,1.156,-.113], ruka=[.102*s,1.289,-.334];
+    tyc(triko,[.174*s,1.398,0],loket,.062);
+    oval(triko,.179*s,1.392,-.01,.066,.069,.076);
+    tyc(spodniRukav,loket,ruka,.041);
+    oval(plet,...ruka,.039,.049,.038);
+    return;
+  }
+  const dlouhy=typ!=='beh' && typ!=='cesta';
+  kloub(s*2,.183*s,1.397,0);
+  profil(triko,[
+    [dlouhy?1.071:1.215,.052,.059,s*(dlouhy ? .226:.216)],
+    [1.246,.061,.071,.213*s],[1.369,.069,.074,.189*s],[1.414,.053,.058,.176*s],
+    [1.438,.025,.041,.161*s],
+  ]);
+  if(!dlouhy) tyc(spodniRukav,[.218*s,1.238,0],[.226*s,1.08,0],.045);
+  kloub(s*16,.226*s,1.092,0);
+  const rukav=dlouhy ? triko : spodniRukav;
+  profil(rukav,[
+    [.853,.035,.038,.224*s],[.925,.038,.045,.227*s],[1.035,.051,.056,.231*s],
+    [1.095,.049,.051,.226*s],[1.13,.027,.039,.225*s],
+  ]);
+  if(dlouhy || typ==='beh') oval(dlouhy ? doplnek : tmava,.224*s,.869,0,.039,.018,.042);
+  oval(plet,.222*s,.795,-.006,.032,.087,.044);
+  oval(plet,.205*s,.804,-.04,.018,.042,.019);
+  if(typ==='nakup' && s>0) {
+    kloub(17,.222,.795,-.006);
+    for(const z of [-.126,.126]) tyc(kuze,[.225,.795,-.01],[.264,.673,z],.011);
+    box(0xe4b86c,.266,.547,0,.079,.13,.166);
+    box(0xce6844,.266,.512,0,.081,.017,.167);
+    oval(0x5c8d41,.283,.703,.023,.042,.118,.043,-.27);
+    oval(0x385835,.268,.692,-.063,.046,.09,.037,.41);
+    oval(0xd89646,.252,.699,.109,.046,.153,.045,-.15);
+  } else if((typ==='telefon'||typ==='ceka') && s>0) {
+    box(tmava,.216,.776,-.061,.014,.044,.081,-.42);
+    box(0x8ac9d9,.2,.776,-.061,.003,.04,.074,-.42);
+  }
+}
+
+function noha({profil,oval,box,kloub},typ,s) {
+  const x = .092*s, beh=typ==='beh';
+  kloub(s,x,.915,0);
+  profil(kalhoty,[
+    [beh ? .638:.455,.061,.068,x],[.67,.074,.083,x],
+    [.839,.086,.095,x],[.925,.08,.105,x],[.988,.065,.082,x],
+  ]);
+  if(beh) profil(nohavice,[[.45,.056,.06,x],[.53,.057,.061,x],[.69,.069,.08,x]]);
+  kloub(4*s,x,.483,0);
+  profil(beh ? nohavice : kalhoty,[
+    [.092,.045,.048,x],[.185,.044,.05,x],[.349,.058,.068,x,.012],
+    [.433,.054,.06,x],[.49,.061,.068,x],[.521,.046,.054,x],
+  ]);
+  if(beh) oval(bila,x,.138,0,.047,.058,.053);
+  kloub(15*s,x,.088,0);
+  profil(beh ? doplnek : tmava,[
+    [.019,.057,.132,x,-.049],[.054,.058,.131,x,-.047],[.092,.052,.082,x,-.009],[.117,.047,.054,x],
+  ]);
+  box(bila,x,.013,-.052,.052,.013,.126);
+  oval(bila,x,.077,-.079,.036,.01,.025);
+}
+
+export function clovek(m,typ) {
+  trup(m,typ);
+  hlava(m,typ);
+  if(destniky.has(typ)) m.destnik();
+  if(typ!=='beh') {
+    m.kloub(22,0,1.436,0);
+    m.oval(doplnek,0,1.468,0,.114,.057,.105);
+    m.box(doplnek,-.053,1.36,-.128,.041,.134,.016,-.124);
+    if(!['foto','vylet'].includes(typ)) {
+      m.kloub(23,0,1.485,0);
+      m.oval(doplnek,0,1.699,-.006,.115,.101,.136);
+      m.oval(doplnek,0,1.67,-.003,.118,.049,.138);
+    }
+  }
+  for(const s of [-1,1]) {
+    ruka(m,typ,s);
+    noha(m,typ,s);
+  }
+}
+
+// Postoj se spočítá jednou na viditelnou postavu. Pro každý její vrchol
+// i stín stačí v shaderu přenést lokální souřadnice přes dva sousední klouby.
+const nohy=[{},{}];
+export function postavCloveka(sit,i,o,faze,cas,pocasi) {
+  const beh=o.typ==='beh', sedi=o.typ==='lavicka';
+  const krok=o.krok, t=cas+o.barva*13.7;
+  const h=postoj(nohy,faze,krok,beh ? 1 : 0,1,beh ? 1.04 : .682);
+  const attr=sit.geometry.attributes;
+  const mokro=pocasi && !pocasi.snih ? pocasi.voda : 0;
+  const destnik=destniky.has(o.typ) && mokro>.14+1.12*(o.barva*31%1);
+  const teplota=pocasi?.zdroj?.teplota;
+  const zima=Math.max(teplota==null ? pocasi?.rok?.zima || 0 : (14-teplota)*.078, pocasi?.snih ? pocasi.voda : 0);
+  const cepice=zima>.19+.76*(o.barva*57%1);
+  for(let j=0;j<2;j++) {
+    const n=nohy[j], s=j ? 1 : -1;
+    const r= j ? attr.pravaZ : attr.levaZ;
+    const spicka=sedi ? 0 : n.bota;
+    const a=sedi ? 1.389 : n.stehno;
+    const b=sedi ? .113+.094*s : a+n.ohyb;
+    const kyv=Math.cos(2*Math.PI*faze+.16)*krok*s+.053*(1-krok)*Math.sin(t*1.68+s);
+    let rameno=(beh ? .64:.397)*kyv-(beh ? .721:.129);
+    let loket=rameno+(beh?1.42+.143*kyv:.197+.069*kyv);
+    if(o.typ==='rozhovor' && s>0) {
+      const m=Math.max(0,Math.sin(t*1.03));
+      rameno=-.056-.125*Math.sin(t*2.7);
+      loket=.38+m*(1.18+.31*Math.sin(t*4.8));
+    } else if(o.typ==='nakup' && s>0) {
+      rameno=.14*kyv-.04;
+      loket=.119*kyv+.04;
+    } else if(o.typ==='telefon'||o.typ==='ceka') {
+      if(s>0) { rameno=.21; loket=2.02+.059*Math.sin(2*t); }
+    } else if(sedi) {
+      rameno=.77;
+      loket=1.374;
+    }
+    if(destnik && s<0) {
+      rameno=.23;
+      loket=1.63;
+    }
+    r.setXYZW(i,a,b,rameno,loket);
+    attr.postojZ.array[i*4+j]=spicka;
+  }
+  attr.postojZ.array[i*4+2]=(cepice ? 1 : 0)+(sedi || o.typ==='telefon' || o.typ==='ceka' ? -.21 : 0);
+  attr.postojZ.array[i*4+3]=(destnik ? 1 : 0)+(beh ? -.142 : sedi ? -.164 : -.031*krok);
+  return sedi ? .561-.915 : h-.915;
+}
+
+export const pohybLidi = `
+attribute vec4 kloub;
+attribute vec3 zivot;
+attribute vec4 levaZ, pravaZ, postojZ;
+attribute float povrchZ;
+uniform float zCas;
+mat2 otoc(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+mat3 pohybZ(){
+  float i=abs(kloub.w), s=sign(kloub.w), cas=zCas+zivot.z*13.7;
+  vec4 q=s>0.?pravaZ:levaZ;
+  float a=0., b=0.;
+  if(i==1.) a=q.x;
+  if(i==4.) a=q.y;
+  if(i==15.) a=s>0.?postojZ.y:postojZ.x;
+  if(i==2.) a=q.z;
+  if(i==16.) a=q.w;
+  if(i==17.) a=q.w*.42;
+  if(i==3. || i==23.) {
+    b=.186*sin(.91*cas)+.125*sin(.527*cas+.53);
+    a=(postojZ.z-step(.5,postojZ.z))*(.8+.28*sin(.67*cas))+.025*sin(cas*3.1);
+  }
+  if(i==5.) a=.95*smoothstep(-.2,.65,sin(cas*.91));
+  if(i==18.) a=.085*smoothstep(-.2,.65,sin(cas*.91));
+  float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
+}
+vec3 clovekZ(vec3 pos) {
+  float i=abs(kloub.w), cas=zCas+zivot.z*13.7;
+  vec4 q=kloub.w>0.?pravaZ:levaZ;
+  if(i==4. || i==15.) {
+    vec2 k=vec2(-.432,0.);
+    pos.yz+=otoc(q.x)*k-k;
+    if(i==15.) { k=vec2(-.395,0.); pos.yz+=otoc(q.y)*k-k; }
+  }
+  if(i==16. || i==17.) {
+    vec2 k=vec2(-.305,0.);
+    pos.yz+=otoc(q.z)*k-k;
+    if(i==17.) { k=vec2(-.297,-.006); pos.yz+=otoc(q.w)*k-k; }
+  }
+  if(i==18.) {
+    vec2 k=vec2(-.112,-.337);
+    pos.yz+=otoc(.95*smoothstep(-.2,.65,sin(cas*.91)))*k-k;
+  }
+  if((i==21. && postojZ.w<.5) || (i>=22. && postojZ.z<.5)) return vec3(0.,1.,0.);
+  if(i==0. || i==3. || i==5. || i==2. || i==16. || i==17. || i>=18.) {
+    vec2 k=vec2(.975,0.);
+    pos.yz=k+otoc(postojZ.w-step(.5,postojZ.w))*(pos.yz-k);
+    pos.xz=otoc(.081*zivot.y*cos(zivot.x*6.283)) * pos.xz;
+    float klid=1.-zivot.y;
+    float dech=.005*klid*sin(1.714*cas);
+    pos.y+=dech*(i==0. ? smoothstep(.96,1.42,pos.y) : 1.);
+    pos.x+=.021*klid*sin(.897*cas)*max(0.,pos.y-.97);
+  }
+
+  return pos;
+}`;
