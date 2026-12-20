@@ -1,16 +1,16 @@
-import { prekazky } from './prekazky.js?v=5cbaaea8';
-import { detaily } from './podrost.js?v=5cbaaea8';
-import { atlasListi, podStromy, trava } from './vegetace.js?v=5cbaaea8';
-import { obzor } from './obzor.js?v=5cbaaea8';
-import { zivot } from './zivot.js?v=5cbaaea8';
-import { pobrezi } from './pobrezi.js?v=5cbaaea8';
-import { lanovka } from './lanovka.js?v=5cbaaea8';
+import { prekazky } from './prekazky.js?v=f9996463';
+import { detaily } from './podrost.js?v=f9996463';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=f9996463';
+import { obzor } from './obzor.js?v=f9996463';
+import { zivot } from './zivot.js?v=f9996463';
+import { pobrezi } from './pobrezi.js?v=f9996463';
+import { lanovka } from './lanovka.js?v=f9996463';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=5cbaaea8';
-import { postavPamatky } from './pamatky.js?v=5cbaaea8';
-import { DIL, klic } from './prostor.js?v=5cbaaea8';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=f9996463';
+import { postavPamatky } from './pamatky.js?v=f9996463';
+import { DIL, klic } from './prostor.js?v=f9996463';
 
-import { ovzdusi } from './ovzdusi.js?v=5cbaaea8';
+import { ovzdusi } from './ovzdusi.js?v=f9996463';
 
 function sit({ body, barvy, normaly, pole, uv }, material) {
   const geo = new T.BufferGeometry();

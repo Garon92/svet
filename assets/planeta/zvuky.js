@@ -1,10 +1,10 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
-import { generator, omez } from './prostor.js?v=5cbaaea8';
-import { delkaKroku } from './kroky.js?v=5cbaaea8';
-import { pokryv, povrchCesty } from './meritko.js?v=5cbaaea8';
-import { banka } from './zvuk-vlny.js?v=5cbaaea8';
-import { amazonie } from './zivot-zvirata.js?v=5cbaaea8';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=5cbaaea8';
+import { generator, omez } from './prostor.js?v=f9996463';
+import { delkaKroku } from './kroky.js?v=f9996463';
+import { pokryv, povrchCesty } from './meritko.js?v=f9996463';
+import { banka } from './zvuk-vlny.js?v=f9996463';
+import { amazonie } from './zivot-zvirata.js?v=f9996463';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=f9996463';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);

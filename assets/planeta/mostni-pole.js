@@ -1,4 +1,4 @@
-import { meze, uvnitr, zMapy } from './prostor.js?v=5cbaaea8';
+import { meze, uvnitr } from './prostor.js?v=f9996463';
 
 // Dlouhá zeď plavební komory mívá jen building=yes a výšku.
 // Samotná blízkost řeky nebo typ střechy pro přeznačení domu nestačí.
@@ -44,14 +44,14 @@ export function urciPrechody(trasy,plochy) {
   }
 }
 
-function osa(t,teren) {
+function osa(t,teren,hloubka) {
   const a=t.p[0], b=t.p.at(-1), d=vzd(a,b);
   if(d<18) return;
   let delka=0, voda=0;
   for(let i=1;i<t.p.length;i++){
     const usek=vzd(t.p[i],t.p[i-1]);
     delka+=usek;
-    if(teren(...t.p[i])<=0) voda+=usek;
+    if(teren(...t.p[i])<=0 || hloubka?.(...t.p[i])>0) voda+=usek;
   }
   if(delka>d*1.023) return;
   return {a,b,t,d,delka,voda,x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,ux:(b[0]-a[0])/d,uz:(b[1]-a[1])/d};
@@ -101,8 +101,8 @@ function stavidla(a,stavby) {
   }
 }
 
-export function mostniPole(trasy,teren,origin,stavby=[]) {
-  const osy=trasy.filter(t=>t.niveleta).map(t=>osa(t,teren)).filter(Boolean);
+export function mostniPole(trasy,teren,stavby=[],hloubka) {
+  const osy=trasy.filter(t=>t.niveleta).map(t=>osa(t,teren,hloubka)).filter(Boolean);
   const trat=osy.filter(a=>a.t.koleje);
   for(const a of trat) {
     const t=a.t;
@@ -134,13 +134,12 @@ export function mostniPole(trasy,teren,origin,stavby=[]) {
       t.klenba=true;
       continue;
     }
-    if(t.zakaz || t.podtrida!=='cycleway' || a.voda<75 || a.d<150 || a.d>430 || a.voda<a.d*.3 ||
+    if(t.zakaz || !['cycleway','footway','pedestrian'].includes(t.podtrida) || a.voda<75 || a.d<150 || a.d>430 || a.voda<a.d*.3 ||
        osy.some(b=>soubeh(a,b,20)) || Math.max(...a.a.map(Math.abs),...a.b.map(Math.abs))>1275) continue;
-    // Šířka a rozpětí lávky se obvykle v dlaždici neuvádějí.
-    // Pro známou konstrukci použijeme zveřejněné rozměry (viz dokumentace).
-    const grado=origin && vzd(zMapy(origin,[14.75827,50.17046]),[a.x,a.z])<22 && a.d>228 && a.d<290;
-    if(!t.sirkaZMapy && !t.podleObrysu) t.w=grado ? 3.5 : 3.1;
-    const pole=grado ? 156 : Math.min(a.delka*.7,Math.max(a.delka*.5,a.voda+12));
-    t.zavesy={delka:a.delka, pole, vyska:grado ? 30 : Math.min(37,pole*.18)};
+    // Typ nosné konstrukce dlaždice neobsahuje. Samostatnou dlouhou
+    // lávku přes širokou řeku modelujeme podle vody a délky nástupů.
+    if(!t.sirkaZMapy && !t.podleObrysu) t.w=t.podtrida==='cycleway' ? 3.4 : 2.6;
+    const pole=Math.min(a.delka*.75,Math.max(a.delka*.5,a.voda+12));
+    t.zavesy={delka:a.delka, pole, vyska:Math.min(42,pole*.18)};
   }
 }

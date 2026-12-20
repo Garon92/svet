@@ -1,8 +1,8 @@
-import { omez, meze, uvnitr } from './prostor.js?v=5cbaaea8';
+import { omez, meze, uvnitr } from './prostor.js?v=f9996463';
 
 // Vrcholy sdílejí výšku i na švu mapových dlaždic. Niveleta mostu
 // vychází z nástupů, pod vodou se nikdy neřídí hloubkou říčního dna.
-export function pripravMosty(trasy,teren,plochy=[]) {
+export function pripravMosty(trasy,teren,plochy=[],hloubka) {
   const tvary=plochy.map(p=>({p,...meze(p)}));
   const spoje=new Map(), mosty=[];
   const klic=([x,z])=>Math.round(x*2)+'/'+Math.round(z*2);
@@ -26,7 +26,10 @@ export function pripravMosty(trasy,teren,plochy=[]) {
     }
     const uzly=p.map(bod=>{
       const id=klic(bod);
-      if(!spoje.has(id)) spoje.set(id,{h:teren(...bod),bod,hrany:[],brehy:[]});
+      if(!spoje.has(id)) {
+        const voda = Math.max(0, hloubka?.(...bod) || 0);
+        spoje.set(id,{h:teren(...bod)+voda,voda,bod,hrany:[],brehy:[]});
+      }
       return spoje.get(id);
     });
     for(let i=1;i<p.length;i++){
@@ -42,7 +45,7 @@ export function pripravMosty(trasy,teren,plochy=[]) {
   // cesta k druhému břehu i tehdy, když mapář most rozdělil na více linií.
   const fronta=[];
   for(const a of spoje.values()){
-    const konec=a.hrany.length===1 && a.h>0 && Math.max(...a.bod.map(Math.abs))<1279;
+    const konec=a.hrany.length===1 && a.h>0 && !a.voda && Math.max(...a.bod.map(Math.abs))<1279;
     if(konec){a.brehy.push({cil:a,vzd:0});fronta.push([a,a.brehy[0]]);}
   }
   // Sledujeme dvě nejbližší různá předmostí. I na dlouhé lávce vysoko
@@ -79,7 +82,7 @@ export function pripravMosty(trasy,teren,plochy=[]) {
       if(!a.vzd || !a.hrany.length) continue;
       let vaha=0, soucet=0;
       for(const [b,d] of a.hrany){soucet+=b.y/d;vaha+=1/d;}
-      a.y=Math.max(a.h,.61*a.y+.39*soucet/vaha);
+      a.y=Math.max(a.h+(a.voda ? Math.min(.55,a.vzd*.075) : 0),.61*a.y+.39*soucet/vaha);
     }
   }
   for(const {cesta,uzly} of mosty) cesta.niveleta=uzly.map(a=>a.y);
@@ -131,12 +134,17 @@ export function sirkaLavky(p,tvary) {
   return Math.round(10*sirky[Math.floor((sirky.length-1)*.43)])/10;
 }
 
-export function konstrukce(usek,teren,detail,bod,barva) {
+export function konstrukce(usek,teren,detail,bod,barva,hloubka) {
   const {x,z,dx,dz,w,len,trasa,i,delka}=usek;
   const a=trasa.niveleta[i-1], b=trasa.niveleta[i];
   const r=w/2+(w>=5 && !trasa.koleje && trasa.trida!=='path' && trasa.trida!=='track' && trasa.povrch!=='unpaved' ? 1.53 : 0);
   const xz=(t,k)=>[x+dx*t+dz*k/len,z+dz*t-dx*k/len];
   const y=t=>a+(b-a)*t;
+  function hladina(t) {
+    if (!hloubka) return 0;
+    const [u,v]=xz(t,0);
+    return teren(u,v)+Math.max(0,hloubka(u,v));
+  }
   function nosnik(t0,t1,k0,k1,h0,h1,c){
     const obrys=[[t0,k0],[t0,k1],[t1,k1],[t1,k0]];
     const vrchol=(j,s,svetlo)=>{
@@ -173,7 +181,7 @@ export function konstrukce(usek,teren,detail,bod,barva) {
       const kde=s===1?od:d-od;
       if(kde<delka || kde>=delka+len) continue;
       const t=(kde-delka)/len;
-      nosnik(t-1.6/len,t+1.6/len,-r-1.36,r+1.36,-y(t)-2,-.25,0xaca89e);
+      nosnik(t-1.6/len,t+1.6/len,-r-1.36,r+1.36,hladina(t)-y(t)-2,-.25,0xaca89e);
       for(const strana of [-1,1]){
         const vne=strana*(r+.99), vrch=strana*.20;
         vzpera(t,-.91,vne,t,vyska,vrch,.58,0xb8c1c4,.30);
@@ -191,7 +199,7 @@ export function konstrukce(usek,teren,detail,bod,barva) {
       vzpera(t,vyska*.84,-.63,t,vyska*.84,.63,.24,0xb8c1c4);
     }
   }
-  if(trasa.klenba) oblouky(delka,len,xz,y,r,bod,barva);
+  if(trasa.klenba) oblouky(delka,len,xz,y,r,bod,barva,hladina);
   for(const s of [-1,1]){
     const k=s*(r-.06);
     if(trasa.koleje) {
@@ -228,8 +236,8 @@ export function konstrukce(usek,teren,detail,bod,barva) {
     const n=Math.ceil(len/2.1);
     for(let j=0;j<n;j++) nosnik(j/n,(j/n)+.085/len,k-.063,k+.063,.014,pata+.97,0x656159);
   }
-  if(trasa.jez && teren(...xz(.5,0))<=0) {
-    const h=-y(.5);
+  if(trasa.jez && (teren(...xz(.5,0))<=0 || hloubka?.(...xz(.5,0))>0)) {
+    const h=hladina(.5)-y(.5);
     nosnik(-.01,1.01,-1.45,1.45,h-2,h+.43,0x776e59);
     nosnik(-.01,1.01,-.61,.61,h+.37,h+1.23,0x506660);
     nosnik(-.01,1.01,-.67,.67,h+1.23,h+1.39,0x928978);
@@ -239,9 +247,9 @@ export function konstrukce(usek,teren,detail,bod,barva) {
   const vzd=(roztec/2-(delka%roztec)+roztec)%roztec;
   if(vzd>=len) return;
   const t=vzd/len,[u,v]=xz(t,0);
-  if(teren(u,v)>0) return;
+  if(teren(u,v)>0 && !(hloubka?.(u,v)>0)) return;
   const p=Math.min(1.65,r*.48);
-  nosnik(t-p/len,t+p/len,-r*.73,r*.73,Math.min(teren(u,v)-1,-y(t)-2),-.36,0x888379);
+  nosnik(t-p/len,t+p/len,-r*.73,r*.73,Math.min(teren(u,v)-1,hladina(t)-2)-y(t),-.36,0x888379);
 }
 
 // Čtyřboký prut s vlastní osou pro lana, šikmé pásy a pylony.
@@ -275,11 +283,11 @@ function naMoste(t,cil,k) {
 }
 
 // Podélný profil kamenné klenby sleduje skutečný oblouk cesty.
-function oblouky(delka,len,xz,y,r,bod,barva) {
+function oblouky(delka,len,xz,y,r,bod,barva,hladina) {
   const n=Math.ceil(len/1.1);
   function roh(i,s,d,c) {
     const t=i/n,[x,z]=xz(t,s*r), u=Math.abs((delka+len*t)%34-17);
-    const vyska=Math.max(0, y(t)-1.4);
+    const vyska=Math.max(0, y(t)-hladina(t)-1.4);
     const oblouk=vyska*(1-Math.sqrt(Math.max(0,1-Math.max(0,1-u/17)**2)));
     bod(x,y(t)-(d ? .93+oblouk : .39),z,barva(c),-1,0,d?.66:.95);
   }

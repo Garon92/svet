@@ -1,4 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
+import { stavPodkladu } from './podklady.js?v=f9996463';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -26,6 +27,7 @@ export function panel(d, akce, misto, hrat, signal) {
       <button type="button" data-zp="mista" class="zp-misto" title="Vybrat místo">
         ${ikona('misto')}<span><small>Živá planeta</small><strong></strong></span>${ikona('sipka')}
       </button>
+      <button type="button" class="zp-podklady" data-zp="info" title="Co o místě víme?">${ikona('info')}<span></span></button>
       ${tl('den', 'Čas, počasí a zvuk (T)', '14:30')}
       <div class="zp-mereni"><div>${ikona('vyska')}<b>0 m</b></div><small>nad povrchem</small></div>
       ${tl('pomoc', 'Jak se hraje?')}
@@ -49,7 +51,7 @@ export function panel(d, akce, misto, hrat, signal) {
     <button class="zp-vrat-ovladani" data-zp="cisty" type="button" aria-label="Vrátit ovládání (C)">${ikona('oci')}</button>
     <button class="zp-zdroje" data-zp="info" type="button"></button>
     <button class="zp-legenda" data-zp="puvod" type="button" aria-label="Vypnout zvýraznění původu dat" hidden>
-      <span>Mapa</span><span>Odhad výšky</span>${ikona('konec')}
+      <span class="zp-zapis">Z mapy</span><span class="zp-odvozeno">Patra či snímky</span><span class="zp-odhad">Odhad</span>${ikona('konec')}
     </button>
     <output class="zp-zprava" aria-live="polite" hidden></output>
     <aside class="zp-okno" hidden><section><header><h2></h2>${tl('konec', 'Zavřít')}</header><div class="zp-obsah"></div></section></aside>
@@ -188,6 +190,7 @@ export function panel(d, akce, misto, hrat, signal) {
     },
     hotovo(zaklad, m) {
       $('misto strong').textContent = m.nazev;
+      $('podklady span').textContent = stavPodkladu(zaklad.data).text;
       $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
         (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
       const { meta, oblast } = zaklad.data;

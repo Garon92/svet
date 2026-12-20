@@ -1,12 +1,12 @@
 // V panelových domech může mít každý vchod vlastní půdorys. Neslučujeme
 // je, protože mohou mít různá podlaží, průchody i kolize. Rozpoznáváme
 // opakované sekce se společnou stěnou, nikoli libovolné blízké domy.
-import { typ } from './ctvrt.js?v=5cbaaea8';
-import { plocha } from './zastavba.js?v=5cbaaea8';
+import { typ } from './ctvrt.js?v=f9996463';
+import { plocha } from './zastavba.js?v=f9996463';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 const soucasne=new Set(['apartments','residential','dormitory']);
-const odhad=new Set(['odhad','ghsl','okoli','patra','dmp','openBuildings']);
+const odhad=new Set(['odhad','ghsl','okoli','podobne','patra','dmp','openBuildings']);
 // Oba konce skutečně společné hrany musejí sedět na stejných bodech.
 // Při zaokrouhlení by tenká spára po odebrání obou zdí prosvítala.
 const bod=([x,z])=>x+','+z;
@@ -95,7 +95,7 @@ function pruh(spoj) {
     delete d.prodejna;
     if(d.stit && !b.tvar && odhad.has(d.zdroj)) {
       // U počtu podlaží byla střecha k výšce přičtena navíc.
-      if(d.zdroj==='dmp' || d.zdroj==='openBuildings') {
+      if(d.zdroj==='dmp' || d.zdroj==='openBuildings' || d.zdroj==='podobne' && !d.podlePodlazi) {
         d.vyska+=d.hreben; d.y+=d.hreben;
       }
       d.hreben=0;

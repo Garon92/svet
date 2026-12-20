@@ -64,9 +64,15 @@ test('Dvoukolejný most se souběžnou pěší lávkou i při protisměru',()=>{
 test('Lávka přes celé široké koryto, chůze oběma směry a most bez vymyšlených lan',()=>{
   const cyklo=trasa('cycleway',0,272);
   pripravMosty([cyklo],teren);
-  mostniPole([cyklo],teren,[14.75827,50.17046]);
-  assert.equal(cyklo.zavesy.pole,156);
-  assert.ok(geometrie(cyklo,true)>32);
+  mostniPole([cyklo],teren);
+  assert.ok(cyklo.zavesy.pole>148 && cyklo.zavesy.pole<175);
+  assert.ok(geometrie(cyklo,true)>30);
+  const jinde=trasa('footway',860,272);
+  jinde.p=jinde.p.map(([x,z])=>[z,x+460]);
+  const reka=(_,z)=>teren(z-460);
+  pripravMosty([jinde],reka);
+  mostniPole([jinde],reka);
+  for (const k of ['delka','pole','vyska']) assert.ok(Math.abs(jinde.zavesy[k]-cyklo.zavesy[k]) < 1e-8);
   const size=41, data={size,step:8,heights:Float32Array.from({length:size**2},(_,i)=>teren((i%size-20)*8)),domy:[],trasy:[cyklo]};
   for(const s of [-1,1]){
     const h=pohyb(data,[-s*143,0],90*s,assert.fail);
@@ -87,7 +93,7 @@ test('Pěší most se širokou klenbou, úzká lávka a pilíře jezu mají odli
   const domy=[-28,28].map(x=>({h:6,p:[[x-3,-14],[x+3,-14],[x+3,-2],[x-3,-2]]}));
   const zed={typ:'service',h:4,p:[[79,-9],[79,89],[82,89],[82,-9]]}, dum={...zed,levels:1};
   pripravMosty(t,teren);
-  mostniPole(t,teren,[0,0],[...domy,zed,dum]);
+  mostniPole(t,teren,[...domy,zed,dum]);
   assert.ok(a.klenba && !b.klenba && !b.jez && c.jez && c.zakaz);
   assert.ok(domy.every(b=>b.typ==='dam' && b.tvar==='flat'));
   assert.ok(zed.typ==='retaining_wall' && dum.typ==='service');

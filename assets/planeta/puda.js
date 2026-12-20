@@ -1,7 +1,7 @@
 // Využití parcely a její skutečný povrch jsou rozdílné vrstvy.
 // Ze značky residential nelze vyčíst, jestli je za domem trávník, nebo dvůr.
-import { nacti, rastr, ramec } from './snimky.js?v=5cbaaea8';
-import { vBudove, omez } from './prostor.js?v=5cbaaea8';
+import { nacti, rastr, ramec } from './snimky.js?v=f9996463';
+import { vBudove, omez } from './prostor.js?v=f9996463';
 
 export const BYDLENI=1, AREAL=2, ZAHRADA=3, SAD=4, PARK=5, LOUKA=6, LES=7, HRISTE=8;
 export function vyuziti(vrstva,trida,druh) {
@@ -58,7 +58,7 @@ export function zelen(c) {
   return omez(.33+((g-r)*.63+(g-b)*.37-5)/Math.max(14,.22*g),0,1);
 }
 
-function zelenost(orto,x,z,c) {
+function zelenost(orto,x,z,odhad) {
   if(orto){
     let n=0,s=0;
     for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){
@@ -67,7 +67,48 @@ function zelenost(orto,x,z,c) {
     }
     if(n>=4) return s/n;
   }
-  return zelen(c);
+  return odhad;
+}
+
+// Sentinel zachycuje i stíny a světlé povrchy. Poměr kanálů RGB je
+// odolnější vůči jasu než jejich prostý rozdíl. Tmavá či přepálená
+// místa nehlasují ani pro trávu, ani pro dvůr.
+function odstin(c) {
+  const r=c>>16,g=c>>8&255,b=c&255;
+  if(g<25 || g>237 || b>=248 || r>=248) return;
+  return omez(Math.round(100*(2*g-r-b)/(r+g+b)),-16,48);
+}
+
+function median(h,n,vychozi) {
+  if(n<100) return vychozi;
+  let zbyva=n/2;
+  for(let i=0;i<h.length;i++) if((zbyva-=h[i])<=0) return i-16;
+  return vychozi;
+}
+
+// Ve stejném výřezu porovnáme barvy koruny a trávy s barvami střech
+// a ulic. Rozsah prahů je omezený i u města bez parku nebo samého lesa.
+function zelenNaSnimku(rgb,kod,kryte) {
+  const priroda=new Uint32Array(65), mesto=new Uint32Array(65);
+  let a=0,b=0;
+  const pole=new Float32Array(kod.length);
+  for(let i=0;i<kod.length;i++){
+    const v=odstin(rgb[i]);
+    if(v==null){pole[i]=NaN; continue;}
+    pole[i]=v;
+    if(kryte[i] || kod[i]===50 || kod[i]===102){mesto[v+16]++;a++;}
+    else if(kod[i]===10 || kod[i]===30){priroda[v+16]++;b++;}
+  }
+  const nizko=omez(median(mesto,a,2),0,4);
+  const vysoko=omez(median(priroda,b,16),nizko+8,22);
+  for(let i=0;i<pole.length;i++) {
+    const c=rgb[i], r=c>>16,g=c>>8&255,b=c&255;
+    // Písek a okr s malým zastoupením modré nejsou důkaz zeleně.
+    // Podobně vyloučíme tyrkysové odlesky skla a vody.
+    const limit=b>=g ? 0 : omez((g-r)/Math.max(g,40)*4+.8,0,1);
+    pole[i]=Math.min(limit,omez((pole[i]-nizko)/(vysoko-nizko),0,1));
+  }
+  return pole;
 }
 
 // Z leteckého snímku vybíráme jen střed střechy. Volí se její vlastní
@@ -95,33 +136,103 @@ export function krytina(orto,d) {
   return slozka(r)<<16|slozka(g)<<8|slozka(b);
 }
 
-// Detail o velikosti 2 m je pouze maska trávníku pro nejbližší kilometr.
-// Střední šedá znamená „nevím“. Chodník nakreslený přes trávu, sousední
-// budova, pole ani vyznačené náměstí se kvůli barvě fotky nezmění.
-export function maskaZahrad({size,step,uziti,orto},kod){
-  if(!orto) return;
+// Obě části přípravy výřezu sdílejí test půdorysů. Po vytvoření masky
+// obě pomocné mřížky uvolníme, do vykreslovacího vlákna se nepřenášejí.
+const okoliDomu=new WeakMap();
+
+// Uliční stromy mohou zakrývat i celou vozovku. Pod jejich korunou
+// ponecháme ulici s krajem chodníku podle stejné osy jako v modelu.
+function okrajeUlic(maska,roads) {
+  for(const {p,w,trida,most,tunel,povrch,koleje} of roads || []) {
+    if(most || tunel || koleje || povrch==='unpaved' || trida==='track' || w<3) continue;
+    const r=w/2+(w>=5 ? 1.1 : .35);
+    for(let i=1;i<p.length;i++){
+      const [x,z]=p[i-1],[a,b]=p[i],dx=a-x,dz=b-z;
+      const x0=Math.max(0,Math.ceil((Math.min(x,a)-r+511)/2));
+      const x1=Math.min(511,Math.floor((Math.max(x,a)+r+511)/2));
+      const z0=Math.max(0,Math.ceil((Math.min(z,b)-r+511)/2));
+      const z1=Math.min(511,Math.floor((Math.max(z,b)+r+511)/2));
+      if(x0>x1 || z0>z1) continue;
+      const q=dx*dx+dz*dz || 1;
+      // I u dlouhé úhlopříčky procházíme jen úzký pás kolem osy.
+      const smer=dz ? dx/dz : 0, presah=r*(1+Math.abs(smer));
+      for(let j=z0;j<=z1;j++){
+        const v=j*2-511-z, stred=x+smer*v+511;
+        const od=dz ? Math.max(x0,Math.ceil((stred-presah)/2)) : x0;
+        const konec=dz ? Math.min(x1,Math.floor((stred+presah)/2)) : x1;
+        for(let k=od;k<=konec;k++){
+          const u=k*2-511-x, s=omez((u*dx+v*dz)/q,0,1);
+          if((u-s*dx)**2+(v-s*dz)**2<=r*r) maska[j*512+k]=128;
+        }
+      }
+    }
+  }
+}
+
+// Textura po 2 m pokrývá nejbližší kilometr. Mezi vzorky družice
+// se interpoluje síla odstínu, nikoli nová pozorování. Hodnota 128
+// nechá původní povrch beze změny. Výslovná dlažba zůstává chráněná.
+export function maskaZahrad(data,kod){
+  const {size,step,uziti,orto}=data;
+  const {ton,kryte}=okoliDomu.get(data) || {};
+  okoliDomu.delete(data);
+  if(!orto && !ton) return;
   const maska=new Uint8Array(512*512).fill(128);
   const c=(size**2-1)/2;
+  let zmen=0;
   for(let i=0;i<maska.length;i++) {
     const x=(i%512)*2-511,z=Math.floor(i/512)*2-511;
-    const k=c+Math.round(x/step)+size*Math.round(z/step);
+    const a=x/step,b=z/step;
+    if(Math.max(Math.abs(a),Math.abs(b))>(size-1)/2) continue;
+    const k=c+Math.round(a)+size*Math.round(b);
     const t=kod[k],u=uziti?.[k];
-    if(t!==30 && t!==50 && t!==41 || u===AREAL) continue;
-    const v=zelen(orto(x,z));
-    if(v==null) continue;
-    if(v>.44) maska[i]=128+Math.min(127,(v-.44)*310);
-    else if(v<.18 && t!==41 && u!==ZAHRADA && u!==PARK && u!==LOUKA) maska[i]=52+420*v;
+    if(t!==30 && t!==50 && t!==41 || u===AREAL || u===HRISTE || kryte?.[k]) continue;
+    const v=orto ? zelen(orto(x,z)) : undefined;
+    const dvur=t!==41 && u!==ZAHRADA && u!==PARK && u!==LOUKA;
+    if(v!=null){
+      if(v>.44) maska[i]=128+Math.min(127,(v-.44)*310);
+      else if(v<.18 && dvur) maska[i]=52+420*v;
+    }else if(ton && Number.isFinite(ton[k])){
+      const m=Math.floor(a),n=Math.floor(b),j=c+m+size*n;
+      const f=a-m,g=b-n;
+      const s=(1-g)*((1-f)*ton[j]+f*ton[j+1])+g*((1-f)*ton[j+size]+f*ton[j+size+1]);
+      if(s>.37) maska[i]=128+(s-.37)*125;
+      else if(s<.17 && dvur && t===50) maska[i]=82+s*270;
+    }
+    if(maska[i]!==128) zmen++;
   }
+  if(!zmen) return;
+  okrajeUlic(maska,data.roads);
   return maska;
 }
 
 export function upravPokryv(data,kod,strecha,profil) {
   const {size,step,heights,uziti,orto,rgb,meta}=data, osa=(size-1)/2;
-  let zmen=0, sad=0;
+  let zmen=0, sad=0, mezery=0;
   const kryte=new Uint8Array(kod.length);
   for(let i=0;i<kod.length;i++){
     const x=(i%size-osa)*step,z=(Math.floor(i/size)-osa)*step;
     if(strecha(x,z)>heights[i]+.5) kryte[i]=1;
+  }
+  const ton=rgb && zelenNaSnimku(rgb,kod,kryte);
+  if(ton || orto) okoliDomu.set(data,{ton,kryte});
+  else okoliDomu.delete(data);
+  function sousedi(i) {
+    let pocet=0;
+    const sloupec=i%size;
+    for(let a=-2;a<=2;a++) for(let b=Math.max(-2,-sloupec);b<=Math.min(2,size-1-sloupec);b++){
+      pocet+=kryte[i+a*size+b]||0;
+    }
+    return pocet;
+  }
+  const koruna=data.koruna;
+  function obruba(x,z) {
+    let pocet=0;
+    for(const h of [koruna(x-3,z),koruna(x+3,z),koruna(x,z-3),koruna(x,z+3)]){
+      if(h>=3) pocet++;
+      else if(h!==0) return;
+    }
+    return pocet;
   }
   for(let i=0;i<kod.length;i++) {
     const t=kod[i],u=uziti?.[i];
@@ -129,8 +240,8 @@ export function upravPokryv(data,kod,strecha,profil) {
     const x=(i%size-osa)*step,z=(Math.floor(i/size)-osa)*step;
     if(t===41 || u===SAD){kod[i]=41;sad++;continue;}
     const zahrada=u===ZAHRADA || u===PARK || u===LOUKA;
-    if(!zahrada && t!==50 && u!==BYDLENI && u!==HRISTE) continue;
-    const podil=zelenost(orto,x,z,rgb?.[i]);
+    if(!zahrada && t!==50 && u!==BYDLENI && u!==HRISTE && !(t===10 && u!==LES && koruna)) continue;
+    const podil=zelenost(orto,x,z,Number.isFinite(ton?.[i]) ? ton[i] : undefined);
     if(u===HRISTE){kod[i]=podil<.16?50:30;continue;}
     if(zahrada){
       // Ze stromu u cesty se nemá stát hustý les. Na okrajích zachováme
@@ -140,19 +251,25 @@ export function upravPokryv(data,kod,strecha,profil) {
           data.koruna(x-5,z)>=3 && data.koruna(x+5,z)>=3 &&
           data.koruna(x,z-5)>=3 && data.koruna(x,z+5)>=3) continue;
       kod[i]=30;
-    }else if(t===50 || !t){
-      if(podil>=.54 && u!==AREAL) kod[i]=30;
-      else if(u===BYDLENI && (podil==null || podil>.21) && !['sucho','led','tundra'].includes(profil.pas)){
-        let sousedi=0;
-        const sloupec=i%size;
-        for(let a=-2;a<=2;a++) for(let b=Math.max(-2,-sloupec);b<=Math.min(2,size-1-sloupec);b++){
-          sousedi+=kryte[i+a*size+b]||0;
-        }
-        if(sousedi<=6) kod[i]=30;
+    }else if(t===10 && u!==LES && koruna && podil!=null){
+      // Souhrnná třída lesa může v ulici zahrnout i otevřený dvůr.
+      // Jen pět platných nul potvrzuje mezeru. Les mimo zástavbu
+      // necháme beze změny, stejně jako chybějící výškový blok.
+      if(koruna(x,z)===0 && (u===BYDLENI || u===AREAL || sousedi(i)>=3) && obruba(x,z)===0){
+        if(podil<.18) kod[i]=50;
+        else if(podil>.43) kod[i]=30;
+        if(kod[i]!==t) mezery++;
       }
+    }else if(t===50 || !t){
+      // Koruna v jednom bodě ještě nedokazuje trávník. U smíšeného
+      // pixelu vyžadujeme i barvu a sousední vzorky výšky.
+      if(u!==AREAL && (podil>=.56 ||
+          podil>=.29 && koruna?.(x,z)>=3 && obruba(x,z)>=2)) kod[i]=30;
+      else if(u===BYDLENI && (podil==null && !rgb?.[i] || podil>.28) &&
+          !['sucho','led','tundra'].includes(profil.pas) && sousedi(i)<=6) kod[i]=30;
     }
     if(t===50 && kod[i]===30) zmen++;
   }
-  if(meta){meta.ortofoto=!!orto;meta.travniky=zmen;meta.sady=sad;}
+  if(meta){meta.ortofoto=!!orto;meta.travniky=zmen;meta.sady=sad;meta.mezeryKorun=mezery;}
   profil.sady=sad>0;
 }

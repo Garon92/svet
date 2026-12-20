@@ -1,8 +1,8 @@
 // DMR 5G (terén) a DMP OK (povrch včetně objektů). © ČÚZK, CC BY 4.0.
 // Používáme výřez veřejné služby exportImage, bez výchozího stínování.
 // Při každém přistání dvě souběžné žádosti o zaokrouhlené okolí bodu.
-import { ramec, nacti } from './snimky.js?v=5cbaaea8';
-import { radekTIFF } from './glad.js?v=5cbaaea8';
+import { ramec, nacti } from './snimky.js?v=f9996463';
+import { radekTIFF } from './glad.js?v=f9996463';
 
 const SLUZBA = 'https://ags.cuzk.gov.cz/arcgis2/rest/services/';
 const BLOK = 128, POLOVINA = 1536;

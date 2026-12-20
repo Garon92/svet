@@ -36,6 +36,66 @@ V průzkumu má každá výška vyznačen původ. Jen přímo zapsaná výška d
 - `snimky` je odhad ze shody několika pohledů z ulice. `ghsl` využívá průměr okolní zástavby v rastru [GHS-BUILT-H 2018, JRC](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE) po třech úhlových vteřinách.
 - `okoli` vychází z mediánu nejméně pěti použitelných výšek v devíti sousedních buňkách po 128 m. Výsledek omezí plocha domu, aby jediná věž neproměnila vedlejší garáže v mrakodrapy. Častou obecnou hodnotu 5 m může hra ve větších budovách nahradit odhadem, pokud chybí přímá výška i patra. `odhad` zbývá například tam, kde chybí i okolní údaje.
 
+## Jak hra porovnává výšku se sousedními budovami
+
+[Porovnání půdorysů](../assets/planeta/podobne-domy.js) je společné pro všechny země. Nevyžaduje další síťový dotaz. Výšku zapsanou u konkrétní stavby chápe v metrech, centimetrech i ve stopách s volitelnými palci. Údaj o počtu pater zůstává bez jednotek. Pokud výška chybí a počet podlaží známe, lze obvyklé metry na patro zpřesnit z osmi či více budov stejného využití ve výřezu. Ty musejí mít přímý údaj o výšce i počet podlaží. Odečteme uvedenou výšku střechy a vyžadujeme, aby se prostřední polovina přepočtů vešla do rozpětí 0,75 m na patro.
+
+- Pro dům bez výšky a pater hledáme samostatné stavby do 200 m. Plochu po odečtení dvorů srovnáváme v rozmezí poloviny až dvojnásobku, sledujeme poměr obvodu k ploše, orientaci stěn, dvory, střechu a využití stavby. Známou halu nesrovnáváme s bytem. Ze srovnání vyřazujeme mimo jiné věže, průchody, nadzemní části, drobné hospodářské objekty i vlastní předchozí odhady hry.
+- Z nejvýše devíti vhodných staveb mají větší váhu blízké domy podobného tvaru a údaje přímo z mapy. Při použití samotných výšek z mapového modelu potřebujeme alespoň pět kandidátů. Po vyloučení výšek mimo okolí váženého mediánu musí zbýt nejméně tři a alespoň 56 % váhy. Výsledek `podobne` spojuje tento medián s váženým průměrem zbývající skupiny. `vzorky` udává počet jejích členů. Výšku střechy přičteme jen tehdy, když převažují přepočty z pater.
+- Pokud chybí shoda, může pomoci hrubý rastr GHS-BUILT-H. V jedné buňce mohou ležet nízké domy vedle výškové budovy. Ve výřezu s alespoň 24 referenčními stavbami proto pro podobnou velikost, využití a úroveň zástavby sledujeme poměr známých výšek k rastru. Vyžadujeme alespoň 18 výšek z pěti nebo více čtverců po 100 m, nízký rozptyl a převažující odchylku jedním směrem. Místní oprava rastru je nanejvýš ±35 %. Pro výsledný odhad dál platí omezení podle plochy a funkce. Původ zůstává `ghsl`.
+- Když ve stejné čtvrti chybí podklady i pro srovnání, může vyjít pouze obecný odhad. U izolovaných výškových dominant, rozestavěných čtvrtí a staveb s neznámou funkcí může být chyba velká. Stejné pravidlo v různých zemích nezaručuje stejnou dostupnost vstupů.
+
+### Kontrola na zahraničních výřezech
+
+Dne 20. 12. 2026 jsme porovnali původní algoritmus z revize `32b79678` s novým na stejných 24 výřezech. Z každého seznamu po načtení podkladů a před sestavením okolí jsme vybrali indexy dělitelné čtyřmi, počítáno od nuly. Z nich jsme ponechali běžné domy o ploše 38 až 6 600 m² s výškou nad 2,65 a pod 230 m, bez dílčích konstrukcí, zvýšených spodních hran, skleníků, odhadů DMP, Open Buildings a fotografických odhadů. Vyřazena je také obecná hodnota 5 m bez přímého údaje. Přesný výběr funkcí a poloh je v [kontrolním skriptu](../tools/over_planeta_vysky.cjs).
+
+Všem kontrolním domům současně skryjeme výšku, počet podlaží a příznaky zdroje výšky. Teprve poté sestavíme pro každý algoritmus nový index okolí včetně místních přepočtů pater a korekcí rastru. Geometrie, funkce, značka střechy a zveřejněný rastr JRC zůstávají dostupné. Z publikovaného průměru nelze jednotlivé budovy odečíst. Výsledná chyba je absolutní rozdíl celkové výšky modelu včetně hřebene a skryté hodnoty v metrech. V agregaci má každý dům jednu váhu.
+
+| Výběr | Počet | Medián před → po | Průměr před → po |
+| --- | ---: | ---: | ---: |
+| První sada | 6 157 | 6,37 → 3,02 | 12,23 → 9,60 |
+| Z ní pouze přímé údaje | 586 | 9,00 → 4,10 | 14,76 → 11,24 |
+| Druhá sada | 4 753 | 5,33 → 2,74 | 9,63 → 7,49 |
+| Z ní pouze přímé údaje | 394 | 4,31 → 1,19 | 7,26 → 5,03 |
+
+Počty a mediány v jednotlivých výřezech ukazují, jak se liší pokrytí i výsledek.
+
+| První sada | Počet | Před → po (m) | Druhá sada | Počet | Před → po (m) |
+| --- | ---: | ---: | --- | ---: | ---: |
+| New York, Central Park | 1 295 | 5,65 → 1,25 | Melbourne | 239 | 17,60 → 15,40 |
+| Tokio | 449 | 7,00 → 5,00 | Dillí | 10 | 4,04 → 2,56 |
+| Hongkong | 217 | 17,00 → 9,00 | Dubaj | 100 | 18,00 → 17,40 |
+| Helsinky | 0 | – | San Francisco | 1 767 | 4,71 → 1,76 |
+| Nairobi | 114 | 10,00 → 10,59 | Buenos Aires | 93 | 15,20 → 13,80 |
+| Lima | 431 | 2,60 → 2,65 | Londýn | 922 | 4,60 → 2,48 |
+| Dakar | 14 | 13,40 → 13,40 | Berlín | 392 | 5,27 → 3,77 |
+| Chicago | 258 | 21,68 → 20,40 | Bali | 0 | – |
+| Singapur | 13 | 8,80 → 10,85 | Kapské Město | 200 | 7,52 → 5,60 |
+| Ciudad de México | 67 | 5,00 → 4,80 | Peking | 109 | 4,76 → 1,60 |
+| Lisabon | 530 | 4,15 → 2,66 | Krakov | 921 | 5,20 → 3,14 |
+| Káthmándú | 148 | 7,20 → 4,11 | | | |
+| São Paulo | 2 621 | 8,80 → 3,70 | | | |
+
+Kontrola měří shodu s mapou. Většina kontrolních hodnot sama pochází z modelu v dlaždici. Ani přímé zápisy nemusejí být geodeticky přesné. Výběr míst sloužil i při vývoji a zastoupení zemí je nerovnoměrné. Chybějící údaje v běžném provozu navíc často postihují celou čtvrť najednou. U Helsinek a Bali chyběla použitelná kontrolní výška. V Nairobi, Limě a Singapuru se medián zhoršil, v posledním případě při pouhých 13 kontrolách. Rozdíly při opakování mohou způsobit aktualizace map, pořadí prvků či nedostupnost některé vrstvy.
+
+Při druhém způsobu výběru (`PLANETA_BLOKY=1`) jsme skryli celé čtverce 500 × 500 m se středy v kilometrových odstupech od středu výřezu v obou osách. Podle středu obálky odstraníme výšku u všech domů ve čtverci včetně těch, které nesplňují podmínky hodnocení. V hlubokém vnitřku pak chybí srovnatelní sousedé v dosahu 200 m. Zlepšení je menší. V Dubaji se například medián u 147 domů nezměnil (21,60 m), v Melbourne stoupl z 16,20 na 16,30 m. Výsledky obou způsobů výběru se částečně překrývají, počty proto nesčítáme.
+
+| Skryté bloky | Počet | Medián před → po (m) | Průměr před → po (m) |
+| --- | ---: | ---: | ---: |
+| První sada | 8 667 | 6,00 → 5,00 | 11,43 → 10,38 |
+| Z ní pouze přímé údaje | 483 | 9,00 → 6,80 | 14,12 → 12,66 |
+| Druhá sada | 6 031 | 5,20 → 4,00 | 9,72 → 8,67 |
+| Z ní pouze přímé údaje | 337 | 4,20 → 2,12 | 6,15 → 4,71 |
+
+Pro opakování spusťte místní server, zpřístupněte Node.js knihovnu Playwright s Chromiem a v kořeni projektu proveďte následující příkazy. Skript načítá místa po jednom, jako argumenty přijímá i jednotlivá jména, například `hk melbourne`. Bez `PLANETA_PRED` vyhodnotí pouze aktuální algoritmus.
+
+```sh
+pred=$(mktemp)
+git show 32b79678:assets/planeta/zastavba.js > "$pred"
+PLANETA_URL=http://127.0.0.1:8751/ PLANETA_PRED="$pred" node tools/over_planeta_vysky.cjs
+rm "$pred"
+```
+
 ## Střechy, průchody a drobné stavby
 
 Dvorům ponecháváme volný prostor od terénu až k obloze. Zvýšené části mají spodní hranu a podhled, aby se dalo projít pod nimi. U nepravidelných obrysů dělíme půdorys na trojúhelníky a zvedáme společné body uvnitř podle vzdálenosti od vnějších i dvorních okapů. Pro zobrazení, přistání a vrstvu původu používáme tutéž síť. U půdorysů nad 144 bodů ponecháme kvůli výkonu plochou střechu.

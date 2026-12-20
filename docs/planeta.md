@@ -64,10 +64,23 @@ Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Na každém míst�
 [Podrobné mapy okolí](planeta-podrobnosti.md), [budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
 
-Při zapnutém [zvýraznění](../assets/planeta/puvod.js) jsou tyrkysové obrysy domů a osy
-cest převzaté z mapy. Tyrkysová výplň střechy znamená výšku zapsanou v podkladu.
-Oranžová označuje odhad, včetně výšek pro vykreslení z online dlaždic. Přepínač se ukáže
-tam, kde jsou k dispozici domy nebo cesty. Klepnutím na legendu se vrátíš k běžnému pohledu.
+Tlačítko **Mapa a odhady** u názvu místa upozorní i na chybějící podklady.
+Po klepnutí uvidíš, odkud hra bere výšky staveb, které zasahují do kruhu
+o poloměru 150 m kolem hráče. [Přehled](../assets/planeta/podklady.js) počítá části
+staveb zvlášť. Samostatné modely památek do součtu nevstupují. I zapsané údaje
+mohou obsahovat chyby. Podrobnost mapy se místo od místa mění.
+
+Klávesou **M** nebo tlačítkem v přehledu [zvýrazníš](../assets/planeta/puvod.js)
+obrysy staveb a osy cest včetně mostů. Barva střechy ukazuje původ výšky.
+Tyrkysová značí údaj zapsaný v mapě. Fialová označuje výšku odvozenou z pater,
+výškopisu povrchu nebo snímků. Oranžová patří ostatním odhadům včetně
+výšek z okolní zástavby a hodnot pro vykreslení z mapových dlaždic.
+Klepnutím na legendu se vrátíš k běžnému pohledu. Klepni na konkrétní dům nebo
+most a v části **Jak to víme?** najdeš podrobnosti. Fotky do deníku nesou
+označení herního modelu.
+
+[Kontrola na vylosovaných místech](planeta-kontrola.md) měří na šesti kontinentech
+pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 
 ## Architektura a životnost
 

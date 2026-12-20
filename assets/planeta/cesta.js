@@ -1,5 +1,5 @@
 // Posouváme vždy o celé díly. Když se hráč otočí, vrací se ke stejnému středu a stejnému osivu.
-import { DIL, doMapy, zMapy } from './prostor.js?v=5cbaaea8';
+import { DIL, doMapy, zMapy } from './prostor.js?v=f9996463';
 const KROK = DIL * 4;
 const pol = (m) => Math.abs(m.origin[1]) > 85;
 
@@ -36,7 +36,8 @@ export function prenes(m, stary, novy, pohyb, rozdilHladin) {
   const prenesenaY = stary.y + rozdilHladin;
   const zem = pohyb.zem(x, z, prenesenaY);
   const strop = pohyb.strop(x, z, prenesenaY);
-  const leti = stary.leti || zem <= 0;
+  const voda = zem <= 0 || pohyb.zem.nadVodou?.(x,z,zem);
+  const leti = stary.leti || !!voda;
   const minimum = zem + (leti ? 1.4 : 0);
   const y = stary.stoji && !leti ? zem : Math.max(zem, Math.min(strop - 1.81, Math.max(minimum, prenesenaY)));
   let smer = stary.smer;
@@ -45,6 +46,6 @@ export function prenes(m, stary, novy, pohyb, rozdilHladin) {
     smer = Math.atan2(u - x, z - v);
   }
   Object.assign(p, stary, { x, z, y, vyska: y - zem, smer, leti, stoji: !leti && stary.stoji,
-    pristava: stary.pristava && zem > 0 });
+    pristava: stary.pristava && !voda });
   pohyb.pokracuj();
 }

@@ -1,7 +1,7 @@
 // Valená klenba nad skutečným průchodem. k měříme napříč, s ve směru
 // průchodu. Seřazené průsečíky jednoho řezu párujeme i u konkávních zdí.
 // Půdorys je jednoduchý mnohoúhelník bez děr.
-import { zed } from './ucel.js?v=5cbaaea8';
+import { zed } from './ucel.js?v=f9996463';
 
 const eps=1e-7;
 

@@ -2,10 +2,10 @@
 // jestli je to „teplo“ nebo „zima“ (jak daleko jsi), po pár pokusech napoví světadíl. Pět úkolů v jednom kole.
 // Další sady: Dinosauří expedice, Hledačka zvířat (pět zvířat z jednoho prostředí) a Najdi trojmezí.
 import { Marker } from './vendor/maplibre-gl/maplibre-gl.mjs';
-import { posunNaMape } from './vyrez-mapy.js?v=5cbaaea8';
-import { h } from './dom.js?v=5cbaaea8';
-import { mluv } from './hlas.js?v=5cbaaea8';
-import { oslava, zvuk } from './efekty.js?v=5cbaaea8';
+import { posunNaMape } from './vyrez-mapy.js?v=f9996463';
+import { h } from './dom.js?v=f9996463';
+import { mluv } from './hlas.js?v=f9996463';
+import { oslava, zvuk } from './efekty.js?v=f9996463';
 
 const KOLO = 5;
 // [id, úkol, ikona, světadíl, cíl, fakt, lehký?] – cíl: { bod, dosah (km) } nebo { cara, dosah } nebo { sirka: [od, do] }

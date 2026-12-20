@@ -61,13 +61,10 @@ Pružné větve a nízké rostliny jsou průchozí.
   Pro umístění vlakových kolejí slouží mapové osy tratí. Jejich vzhled, rozchod
   i umístění pražců jsou ilustrativní. Přesun na ulici nenabízí koleje ani trasy
   se zákazem vstupu. Hra neslouží k ověření skutečné průchodnosti.
-- [Čelákovická lávka](https://www.metrostav.cz/cs/obory-pusobnosti/dopravni-stavby/reference/74-lavka-pro-pesi-pres-labe-v-celakovicich)
-  má doložené rozpětí hlavního pole 156 m a dva pylony ve tvaru písmene A.
-  Tuto hodnotu bereme v úvahu pouze u odpovídající mapové osy. Odhadujeme
-  přibližně 30 m pylonů nad mostovkou, nájezdy vycházejí z délky zakreslené trasy.
-  U [železničního mostu](https://www.lvvc.cz/databaze_mosty.php?UDALOST=33)
-  hra rozpozná dvě souběžné koleje s postranním chodníkem. Podoba příhrad,
-  počty polí a pilířů, závěsy, kamenné klenby a součásti jezu jsou odhad.
+- U samostatných dlouhých lávek přes široké koryto se rozpětí a výška pylonů
+  odvozují z délky mapované trasy a šířky koryta. Stejné pravidlo platí po celém
+  světě. Závěsy, kamenné klenby, příhrady a součásti jezu ilustrují možnou
+  konstrukci. Skutečný typ mostu, počet polí a pilířů mohou být jiné.
 - [Krátké pěší průchody](../assets/planeta/pruchody.js) vyžadují mapovanou
   pěší spojku, navazující povrchové cesty na obou koncích, vstup a výstup
   u obvodových stěn a dostatek prostoru pro boční pilíře. Křivá trasa, velký

@@ -12,6 +12,64 @@ Ze tříd GLAD 25–47 a 125–147 přebíráme výšku 3–25 m. Otevřenou tř
 
 Přednost mají vodní maska a upravené výšky terénu, zpevněné plochy, pláže, sady a mangrovy z mapy. Při výsadbě se vynechávají cesty, domy, vybrané památky a nejbližší okolí hráče. Rozdílná data pořízení mohou způsobit nesoulad se současnou zástavbou.
 
+## Zahrady, dvory a aleje
+
+Mezi domy se do jednoho pixelu často vejde kus střechy, strom i chodník.
+[Odhad povrchu](../assets/planeta/puda.js) proto v každém výřezu porovnává
+odstíny z [již načteného snímku Sentinel-2](planeta-snimky.md) na střechách
+a v zástavbě s odstíny lesa a luk. Používá poměr `(2G − R − B) / (R + G + B)`
+viditelných barev, vynechá velmi tmavá a přesvětlená místa a tlumí vliv
+žlutého písku i tyrkysových odlesků. Slabší zelený odstín v zastavěné ploše
+může podpořit koruna zachycená v několika sousedních bodech. V otevřených
+obytných zónách pomáhá také množství střech v okolí.
+
+Opačný případ nastává, když je v mapě městského porostu schovaný dvůr.
+Pokud střed a čtyři okolní vzorky výšky ukazují volno, může hra podle
+barvy odhadnout dlažbu nebo trávu. Při chybějící výšce tento krok vynechá.
+Takto se nemění výslovně zakreslené lesy. Uprostřed scény vznikne pro
+vykreslení přechodů maska po dvou metrech. Mezi vzorky družice se odstíny
+plynule mísí. Přesnost snímku zůstává přibližně deset metrů. Kolem os
+zpevněných silnic má přednost povrch vozovky a chodníků.
+
+Na trávníku a v zástavbě může [výběr kmene](../assets/planeta/koruny.js)
+vyzkoušet až osm sousedních míst do tří metrů. Pomáhá to úzkým alejím,
+které by propadly mezi body sítě. Pro přesun je nutná koruna vysoká
+alespoň tři metry na volném místě mimo cestu a dům. Přednost dostávají
+vrcholky podložené okolními vzorky. Řídká jednotlivá měření mají nižší
+váhu. Počet pokusných bodů na díl a objem síťových požadavků se nemění.
+
+### Kontrola na různých místech
+
+V Chromiu jsme nad stejnými vstupy porovnali původní a upravenou volbu
+povrchu a kmenů. Vždy šlo o prostředních 16 dílů v blízkém detailu
+(1 024 × 1 024 m). Tabulka počítá hlavní herní kmeny, u kterých vrstva
+CHMv2 ukazuje výšku alespoň 3 m. Vynechává mladiny a ilustrativně doplněné
+stromy bez této opory. Skutečný počet stromů z takového srovnání neznáme.
+
+| Místo | Délka, šířka | Původní výběr | Upravený výběr |
+|---|---|---:|---:|
+| Brooklyn | −73,975 a 40,6745 | 1 197 | 2 554 |
+| Tokio | 139,704 a 35,691 | 564 | 760 |
+| Dubaj | 55,276 a 25,19 | 192 | 759 |
+| Singapur | 103,852 a 1,289 | 548 | 976 |
+| Nairobi | 36,805 a −1,286 | 3 523 | 4 406 |
+| Niamey | 2,118 a 13,512 | 447 | 1 744 |
+| Melbourne | 144,985 a −37,822 | 502 | 1 165 |
+| Natal | −35,250566 a −5,782701 | 2 088 | 2 280 |
+| Amazonský prales | −62,653 a −3,15 | 8 054 | 8 054 |
+
+Na žádném z těchto míst se hlavní kmen neobjevil ve vzorku s výslovnou
+nulou. V Brooklynu a Niamey vyšly shodné počty také ve WebKitu. V hustém
+centru Tokia zůstává mezi silnicemi a domy málo místa pro kmeny. V Dubaji
+bylo málo kladných vzorků korun a světlé povrchy často neměly použitelnou
+barvu. I v dosahu CHM mohou chybět mladé stromky, nízké keře a úzké pásy
+zeleně. Ve vzdálenějších částech scény se používá hrubší náhled. Při chybě
+nebo výpadku snímku jsou zahrady obecnější a skutečné hranice parcel
+z těchto dat nelze zjistit. Výsledky ovlivňuje dostupnost jednotlivých vrstev.
+
+Regrese pro nezávislé výpadky, okraje ulic, odstíny, mezery a úzké koruny
+spouští `node --test tools/test_planeta_zelen.mjs`.
+
 ## Koruny, podrost a pole
 
 U kmene se rozšiřují kořeny. Z větví vyrůstají trsy listí, které se natáčejí ve větru.

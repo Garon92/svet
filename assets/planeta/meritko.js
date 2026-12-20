@@ -1,7 +1,7 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=5cbaaea8';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=f9996463';
 
-import { stupne, nastup } from './mosty.js?v=5cbaaea8';
-import { obruba } from './krizovatka.js?v=5cbaaea8';
+import { stupne, nastup } from './mosty.js?v=f9996463';
+import { obruba } from './krizovatka.js?v=f9996463';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -180,7 +180,7 @@ export function nejblizsiUlice(data, {p,zem,strop}) {
     const h=most ? cesta.most(x,z) : teren(x,z);
     if(!(h>0) || !most && okraj && cesta(x,z)<.055) continue;
     const y=zem(x,z,h);
-    if(y-h>.24 || strop(x,z,h)<y+2 || zem.naraz?.(x,z,y,.35)) continue;
+    if(zem.nadVodou?.(x,z,y) || y-h>.24 || strop(x,z,h)<y+2 || zem.naraz?.(x,z,y,.35)) continue;
     if([[.45,0],[-.45,0],[0,.45],[0,-.45]].some(([u,v])=>Math.abs(zem(x+u,z+v,h)-y)>.5)) continue;
     for(const dir of [smer,smer+Math.PI]){
       const dx=Math.sin(dir),dz=-Math.cos(dir);

@@ -1,18 +1,19 @@
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=5cbaaea8';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=f9996463';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=f9996463';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=5cbaaea8';
-import { panel } from './panel.js?v=5cbaaea8';
-import { mapaPuvodu } from './puvod.js?v=5cbaaea8';
-import { srazky } from './srazky.js?v=5cbaaea8';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=5cbaaea8';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=5cbaaea8';
-import { ozvuceni } from './zvuky.js?v=5cbaaea8';
-import { zacatek } from './cesta.js?v=5cbaaea8';
-import { proud } from './proud.js?v=5cbaaea8';
-import { vytvorCestovatele } from './cestovatel.js?v=5cbaaea8';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=5cbaaea8';
+import { tipNaZvire } from './zivot.js?v=f9996463';
+import { panel } from './panel.js?v=f9996463';
+import { mapaPuvodu } from './puvod.js?v=f9996463';
+import { srazky } from './srazky.js?v=f9996463';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=f9996463';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=f9996463';
+import { ozvuceni } from './zvuky.js?v=f9996463';
+import { zacatek } from './cesta.js?v=f9996463';
+import { proud } from './proud.js?v=f9996463';
+import { vytvorCestovatele } from './cestovatel.js?v=f9996463';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=f9996463';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=5cbaaea8';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=f9996463';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -156,6 +157,7 @@ export function otevri(api) {
     merit.vrstvy = {
       domy: data.domy.length, ulice: data.trasy.length, overture: data.meta?.overture || 0,
       plne: data.domy.reduce((n,d)=>n+(d.pruceli?.plne?.length || 0),0),
+      podobne: data.domy.filter(d => d.zdroj === 'podobne').length,
       patra: data.domy.filter(d => d.zdroj === 'patra').length,
       vysky: data.domy.filter(d => d.zdroj === 'vyska').length,
       worldcover: !data.meta || !!data.meta.worldcover, porost: snimky.pocetKorun, ghsl: snimky.odhady, populace: snimky.populace,
@@ -164,7 +166,7 @@ export function otevri(api) {
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
       koleje: data.meta?.koleje || 0, zavesy: data.meta?.zavesy || 0,
-      dohled: data.pohori ? 40960 : 0, usgs3dep: !!data.meta?.usgs3dep,
+      spad: !!data.meta?.spad, dohled: data.pohori ? 40960 : 0, usgs3dep: !!data.meta?.usgs3dep,
       gem15: !!data.meta?.gem15, chm: !!snimky.chm, dmr5g: !!data.meta?.dmr5g, dmp: !!data.meta?.dmp, dmpDomy: data.meta?.dmpDomy || 0,
       osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0, pruchody: data.meta?.pruchody || 0,
       ortofoto: !!data.meta?.ortofoto, travniky: data.meta?.travniky || 0, sady: data.meta?.sady || 0,
@@ -281,21 +283,42 @@ export function otevri(api) {
     } else {
       const online = lokalita.id === 'online';
       const [x, y] = doMapy(data.origin, fyzika.p.x, fyzika.p.z);
-      radek('Tady jsi', y.toFixed(5) + '°, ' + x.toFixed(5) + '° · přibližně ' + Math.round(fyzika.p.y + data.waterLevel) + ' m n. m.');
-      const tip = tipNaZvire(data, fyzika.p);
-      if (tip) radek('Zvířata poblíž', tip);
+      const stav = stavPodkladu(data);
+      const karta = prvek('div', '');
+      karta.className = 'zp-jistota';
+      karta.append(prvek('strong', stav.text),
+        prvek('p', stav.duvod + ' Přesná místa stromů, lidí a zvířat vybírá hra.'));
+      if (!data.meta?.zaloha) {
+        const { zapis, odvozeno, odhad } = vyskyPobliz(data.domy, fyzika.p);
+        if (zapis + odvozeno + odhad) {
+          karta.append(prvek('strong', 'Výšky staveb do 150 m od tebe'));
+          for (const [k, text, n] of [['zapis', 'Zapsané v mapě', zapis],
+            ['odvozeno', 'Odhad z pater nebo snímků', odvozeno], ['odhad', 'Ostatní odhady', odhad]]) {
+            const r = prvek('div', text);
+            r.className = 'zp-' + k;
+            r.append(prvek('b', n.toLocaleString('cs-CZ')));
+            karta.append(r);
+          }
+          karta.append(prvek('small', 'Části jednoho domu počítáme zvlášť. I zapsaná výška může být chybná.'));
+        } else karta.append(prvek('small', 'Do 150 m tu nemáme žádné půdorysy. Ve skutečnosti tu stavby být můžou.'));
+      }
+      if (data.pamatky?.length) karta.append(prvek('small', 'Známé památky tu mají vlastní modely podle zveřejněných rozměrů. Do počtu okolních staveb je nezahrnujeme.'));
+      obsah.append(karta);
       if (data.domy.length || data.trasy.length) {
         const prepinac = prvek('button', puvod ? 'Vypnout zvýraznění' : 'Zvýraznit původ v krajině');
         prepinac.className = 'zp-puvod';
         prepinac.onclick = () => { ui.zavri(); vrstva(!puvod); };
-        obsah.append(prepinac, prvek('small', 'Z výšky uvidíš tyrkysové obrysy domů a osy cest z mapy. Tyrkysová střecha značí zapsanou výšku domu, oranžová odhad. Vrstva se přepíná i klávesou M.'));
+        obsah.append(prepinac, prvek('small', data.domy.length ? 'Barvy střech ukazují, odkud známe výšku. Čáry sledují obrysy staveb a středy cest. Zvýraznění přepneš i klávesou M.' : 'Čáry sledují středy cest v mapě. Zvýraznění přepneš i klávesou M.'));
       }
+      radek('Tady jsi', y.toFixed(5) + '°, ' + x.toFixed(5) + '° · přibližně ' + Math.round(fyzika.p.y + data.waterLevel) + ' m n. m.');
+      const tip = tipNaZvire(data, fyzika.p);
+      if (tip) radek('Zvířata poblíž', tip);
       const pod = fyzika.p;
       const i = Math.round(pod.x / data.step) + data.size * Math.round(pod.z / data.step) + (data.size ** 2 - 1) / 2;
       const dum = data.domy.find((b) => pod.x >= b.x0 && pod.x <= b.x1 && pod.z >= b.z0 && pod.z <= b.z1 && vBudove(b, pod.x, pod.z) && (!b.podchod || pod.y >= b.min));
       const povrch = { 10: 'stromy', 20: 'keře', 30: 'tráva', 40: 'pole', 41: 'sad', 50: 'zástavba', 60: 'písek nebo skála',
         70: 'sníh nebo led', 80: 'voda', 90: 'mokřad', 95: 'mangrovy', 100: 'mechy a lišejníky', 101: 'pláž', 102: 'pěší plocha' };
-      if (dum) radek('Pod tebou je dům.', 'Půdorys máme z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' : 'Výška domu je odhad.'));
+      if (dum) radek('Stavba pod tebou', popisDomu(dum));
       else if (povrch[data.kod[i]]) radek('Přímo pod tebou', 'Nejbližší bod mapy má označení „' + povrch[data.kod[i]] + '“. Poloha se může o několik metrů lišit.');
       if (data.oblast?.nazev) radek('Krajina', data.oblast.nazev + '. Podle této oblasti hra vybírá podobu domů a rostlin.');
       const sn = data.oblast.snimky, v = merit.vrstvy;
@@ -307,11 +330,13 @@ export function otevri(api) {
       if (v.rady) radek('Souvislé domy', 'Počet dílů seskupených do souvislých řad je ' + v.sekce + '. Odhadujeme je podle společných zdí, výšek a tvaru.');
       if (v.pruchody) radek('Průchody', 'Některé krátké pěší spojky vedou skrz budovy. Šířku, výšku i tvar průchodu odhadujeme podle mapy stavby a cest.');
       if (v.overture) radek('Podrobné budovy', 'Z mapy Overture pochází ' + v.overture + ' půdorysů včetně částí staveb.');
-      if (v.domy) radek('Rozměry staveb', 'U ' + v.vysky + ' půdorysů je v mapě zapsaná výška. U ' + v.patra + ' ji odvozujeme z počtu pater.');
+      if (v.podobne) radek('Podobné stavby', 'U ' + v.podobne + ' částí staveb ve výřezu jsme výšku odhadli porovnáním s podobnými stavbami v okolí.');
+      if (v.domy) radek('Rozměry staveb', 'V celém výřezu u ' + v.vysky + ' půdorysů je v mapě zapsaná výška. U ' + v.patra + ' ji odvozujeme z počtu pater.');
       if (v.ortofoto) radek('Letecký snímek', 'Podle Ortofota ČR odhadujeme trávníky a odstíny střech. Snímky mohou pocházet z jiného roku než mapa.');
       if (v.rso) radek('České budovy', 'S půdorysy jsme spojili údaje ČSÚ. Počet nadzemních podlaží známe u ' + v.rsoPatra + ' budov' + (v.rsoRozsah ? ', u dalších ' + v.rsoRozsah + ' známe rozpětí' : '') + '. Přiřazení i výška v metrech jsou odhady.');
       if (v.dmr5g || v.dmp) radek('Český výškopis', (v.dmr5g ? 'Terén v okolí vychází z DMR 5G. ' : '') +
         (v.dmp ? 'Srovnáním povrchu se zemí jsme zpřesnili odhad výšky ' + v.dmpDomy + ' staveb nebo jejich částí. Stromy mohou zakrývat střechy.' : ''));
+      if (v.spad) radek('Voda ve svahu', 'Mapa ukazuje obrysy vody. Výšku hladiny a spád řeky hra odhaduje z okolního terénu.');
       if (v.dohled) radek('Hory na obzoru', 'Reliéf v okolí do 41 km pochází z ' + (data.meta?.zaloha ? 'hrubého přehledu ETOPO.' : 'výškových dlaždic Mapzen.') + ' Dohled závisí na počasí. Pro výhled na hory zkus v nabídce počasí Slunce.');
       if (v.usgs3dep) radek('Podklad ulic', 'Mapzen v USA kombinuje výškopis USGS NED / 3DEP s dalšími daty. Ulice v zástavbě navíc vyhlazujeme.');
       if (v.gem15) radek('Podrobnější terén', 'Tvar krajiny v okolí pomohl určit experimentální model GEM-15 s rozestupem vzorků asi 15 metrů.');
@@ -341,7 +366,7 @@ export function otevri(api) {
         ' Ve výřezu je ' + data.budovy + ' staveb a ' + data.cesty + ' cest.');
       radek('Hra doplnila', 'Chybějící barvy, okna a tvary střech, polohu kmenů, druhy rostlin, plodiny, přechody, vlny a oblohu. Lodě, slunečníky, rybářské sítě a ptáci jsou herní kulisy. Chybějící výšky budov a šířky cest odhadujeme.' +
         (lokalita.id === 'rio' ? ' Lanovka má skutečnou trasu, pohyb kabin je vymyšlený.' : ''));
-      if (online && !data.meta.zaloha) radek('Živý výřez', 'Načteno ' + data.meta.vectorLoaded + ' z ' + data.meta.vectorTiles + ' mapových dlaždic. ' + (data.meta.limited ? 'Podrobnosti jsme omezili podle výkonu.' : ''));
+      if (online && !data.meta.zaloha) radek('Živý výřez', 'Načteno ' + data.meta.vectorLoaded + ' z ' + data.meta.vectorTiles + ' mapových dlaždic. ' + (data.meta.limited ? stav.duvod : ''));
       obsah.append(prvek('small', 'Ecoregions 2017 © RESOLVE (CC BY 4.0) · Natural Earth · Wikidata'));
       if (data.meta?.maska) radek('Mezery v mapě', 'V chybějících částech jsme odhadli břeh podle světového přehledu.');
       if (data.meta?.zaloha || data.meta?.maska) obsah.append(prvek('small', 'NOAA NCEI ETOPO 2022 (CC0)'));
@@ -530,6 +555,7 @@ export function otevri(api) {
       if (data.meta?.openBuildings) radky.push('Google Open Buildings Temporal 2023 · upravená data Copernicus Sentinel · ODbL 1.0');
       if (stav.zdroj) radky.push('Předpověď pro okolí · Open-Meteo · CC BY 4.0');
       if (sn.prameny) radky.push('Panoramax · odvozené údaje · ' + [...new Set(sn.prameny.map(p=>p.autor + ' ' + p.licence))].join(' · '));
+      radky.unshift('Herní model · ' + stavPodkladu(data).text);
       const paticka = 7 + radky.length * 15;
       g.fillStyle = '#0a213bcc'; g.fillRect(0, c.height - paticka, c.width, paticka);
       g.font = '12px system-ui'; g.fillStyle = '#fff';

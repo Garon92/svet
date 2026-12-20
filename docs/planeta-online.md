@@ -46,7 +46,27 @@ node tools/test_planeta_online.mjs
   pokud chybějí, použijeme třídu cesty. [Mosty, schody a nábřeží](planeta-priroda.md)
   mají vlastní výšku a povrch pro chůzi. Tunely se zatím nevykreslují.
 - Kódy v poli `cover` se řídí třídami z [připravených výprav](planeta-zdroje.md). K mapovým polygonům přidáváme [pokryv a odhad výšky korun](planeta-porost.md). Nula označuje místo bez určeného pokryvu. Pro sady označené v mapě jako `orchard` používáme vlastní kód 41, aby se daly rozlišit od běžných polí (40). Třídy nemusí zachytit jednotlivé stromy, vzhled budov ani přesný druh vegetace. Ve vysokých zeměpisných šířkách se kvůli měřítku načítá menší přiblížení. Pod úrovní 13 v OpenMapTiles chybějí budovy. V některých oblastech je může doplnit VIDA.
-- Mapa určuje obrys vody, pokud ho obsahuje. Hra má jedinou vodní hladinu. U moře je to nula, ve vnitrozemí medián výšek pod vodními plochami. Výška břehu a dna se přizpůsobí hladině. Poblíž břehu se uplatní také vzdálenost vzorku od původní vektorové hrany vody. Pokud by jezero zaplavilo více než 20 m hluboké údolí, hra dá přednost reliéfu a hladinu vynechá. Více nádrží v různých výškách ani spád řeky takto přesně zachytit nelze.
+- Mapa určuje obrys vody, pokud ho obsahuje. U moře je hladina nula, ve vnitrozemí zpravidla medián výšek pod vodními plochami. Výška břehu a dna se přizpůsobí hladině. Poblíž břehu se uplatní také vzdálenost vzorku od původní vektorové hrany vody.
+
+## Pobřeží a voda ve svahu
+
+V původní výškové síti se na rozhraní moře a souše mohou vyskytnout úzké trhliny.
+Před interpolací srovnáváme výšky v obou směrech od podezřelého bodu.
+Náhradu připustíme jen při velkém skoku mezi dvěma blízkými okraji v podobné výšce poblíž
+hladiny moře. Souvislé prolákliny pod hladinou zůstávají. U větších vodních ploch mohou
+ojedinělé odlehlé hodnoty na souši zůstat. Rozhodnutí, zda použít rovnou hladinu,
+proto zohledňuje i počet a hloubku takových bodů.
+
+Když by jedna hladina překryla údolí hlubší než 20 m nebo se prostředních 80 % vzorků
+pod vodou liší o více než 18 m, podrobná mapa umožní [místní hladiny](../assets/planeta/spad.js).
+Jednotlivé propojené vodní plochy vycházejí ze stejných trojúhelníků jako terén.
+U malé odchylky se použije medián plochy, jinde vyhladíme spád jen přes vodní sousedy.
+Mřížka hloubek určuje břeh, výšku vody pod mosty, pohyb hráče a barvy na minimapě.
+V tomto režimu je `waterLevel` posun souřadnic, povrch vody v uzlu odpovídá
+`waterLevel + heights[i] + hloubky[i]` pro kladnou hloubku. Odraz oblohy zůstává,
+zrcadlení okolí podle jedné roviny je vypnuté. Jde o geometrický odhad.
+Nevyjadřuje skutečné hloubky, průtok nebo přesný tvar hrází. Potoky užší než rozteč
+sítě mohou chybět. [Testy](../tools/test_planeta_spad.mjs) ověřují i most, pohyb a oddělené nádrže.
 
 ## Dohled na hory
 

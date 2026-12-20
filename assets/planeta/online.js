@@ -1,14 +1,14 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=5cbaaea8';
+import { doplnRelief, doplnVodu } from './relief.js?v=f9996463';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=5cbaaea8';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=f9996463';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=5cbaaea8';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=5cbaaea8';
-import { zaznamenejBreh } from './brehy.js?v=5cbaaea8';
-import { vyuziti } from './puda.js?v=5cbaaea8';
-import { cestaZMapy } from './ulice.js?v=5cbaaea8';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=f9996463';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=f9996463';
+import { zaznamenejBreh } from './brehy.js?v=f9996463';
+import { vyuziti } from './puda.js?v=f9996463';
+import { cestaZMapy } from './ulice.js?v=f9996463';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -110,7 +110,42 @@ export function mrizka([lon, lat], teren, dosah = R) {
   return { zoom, tiles, X, Y, Z, cx, delka };
 }
 
-async function vysky(m, sit) {
+// Při spojení výškopisu pobřeží a mořského dna někdy vznikají úzké
+// trhliny hluboké stovky metrů. Jediný takový bod ovlivní i výběr
+// hladiny pro celé okolí. Opravujeme původní vzorky před interpolací,
+// jen mezi dvěma blízkými okraji u hladiny. Nezvedáme plošně záporné výšky.
+export function opravTrhliny(h, sirka, vyska, krok) {
+  if (krok > 40 || !h.some(v => v >= -10 && v <= 60)) return 0;
+  const opravy = [];
+  for (let k=0; k<h.length; k++) {
+    if (h[k] >= -18) continue;
+    const x=k%sirka, y=Math.floor(k/sirka);
+    let vaha=0, soucet=0, skok=0, pricny=false, uhlopricne=0;
+    for (const [dx,dy] of smery) {
+      const d=dx+dy*sirka;
+      let a=1, b=1;
+      while (a<=3 && x-dx*a>=0 && y-dy*a>=0 && y-dy*a<vyska && h[k-d*a]<-10) a++;
+      while (b<=3 && x+dx*b<sirka && y+dy*b>=0 && y+dy*b<vyska && h[k+d*b]<-10) b++;
+      if (a>3 || b>3 || a+b>5 || x-dx*a<0 || x+dx*b>=sirka || y-dy*a<0 || y+dy*b<0 || y-dy*a>=vyska || y+dy*b>=vyska) continue;
+      const l=h[k-d*a], r=h[k+d*b];
+      if (l < -10 || r < -10 || Math.max(l,r)>60 || Math.abs(l-r)>32) continue;
+      const delka=Math.hypot(dx,dy), g=1/((a+b)*delka)**2;
+      if (!dx || !dy) pricny=true;
+      else uhlopricne++;
+      soucet+=g*(l*b+r*a)/(a+b);
+      vaha+=g;
+      skok=Math.max(skok,(Math.min(l,r)-h[k])/(Math.max(a,b)*delka));
+    }
+    // Šikmá spojnice samotná by nařízla roh velké prolákliny.
+    if ((pricny || uhlopricne===2) && skok > Math.max(26,krok*1.35)) opravy.push([k,soucet/vaha]);
+  }
+  // Rozhodování nesmí záviset na pořadí průchodu nebo směru pobřeží.
+  for (const [k,v] of opravy) h[k]=v;
+  return opravy.length;
+}
+const smery = [[1,0],[0,1],[1,1],[1,-1]];
+
+async function vysky(m, sit, meta) {
   const sloupec = Math.min(...m.tiles.map(t => t.i)), radek = Math.min(...m.tiles.map(t => t.j));
   const g = new OffscreenCanvas(512, 512).getContext('2d', { willReadFrequently: true });
   await Promise.all(m.tiles.map(async ({ i, j, x }) => {
@@ -126,12 +161,14 @@ async function vysky(m, sit) {
       throw e;
     } finally { obraz?.close(); }
   }));
-  const d = g.getImageData(0, 0, 512, 512).data;
-  // Kreslíme povrch, nepotřebujeme hluboké dno. Ještě před interpolací
-  // omezíme i vadné vzorky u pobřeží. Zachováme souš pod úrovní moře.
-  const h = (k) => Math.max(-500, d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768);
   const maxX = (Math.max(...m.tiles.map(t => t.i)) - sloupec + 1) * 256 - 1;
   const maxZ = (Math.max(...m.tiles.map(t => t.j)) - radek + 1) * 256 - 1;
+  const w = maxX + 1;
+  const d = g.getImageData(0, 0, w, maxZ + 1).data;
+  const h = new Float32Array(w * (maxZ + 1));
+  for (let i=0, k=0; i<h.length; i++, k+=4) h[i] = Math.max(-500, d[k]*256 + d[k+1] + d[k+2]/256 - 32768);
+  const opravy = opravTrhliny(h, w, maxZ + 1, m.delka/256);
+  if (meta && opravy) meta.opravyTerenu = opravy;
   function vzorky(n, krok) {
     const pole = new Float32Array(n * n).fill(NaN), stred = (n - 1) / 2;
     for (let j = 0; j < n; j++) {
@@ -141,8 +178,8 @@ async function vysky(m, sit) {
       for (let i = 0; i < n; i++) {
         const x = (m.X((i - stred) * krok) - sloupec) * 256 - .5;
         if (x < 0 || x > maxX) continue;
-        const a = Math.min(maxX - 1, Math.floor(x)), u = x - a, k = (a + b * 512) * 4;
-        pole[j * n + i] = (1 - v) * ((1 - u) * h(k) + u * h(k + 4)) + v * ((1 - u) * h(k + 2048) + u * h(k + 2052));
+        const a = Math.min(maxX - 1, Math.floor(x)), u = x - a, k = a + b * w;
+        pole[j * n + i] = (1 - v) * ((1 - u) * h[k] + u * h[k + 1]) + v * ((1 - u) * h[k + w] + u * h[k + w + 1]);
       }
     }
     return pole;
@@ -337,7 +374,7 @@ async function vektory(data, m, sit) {
   doplnUcel(data.buildings,cile,obrysy);
 }
 
-function voda(data) {
+export function voda(data) {
   const { heights, cover, meta } = data;
   const mezery = meta.vectorLoaded < meta.vectorTiles && !meta.maska;
   if (!meta.vectorLoaded && mezery) {
@@ -354,11 +391,33 @@ function voda(data) {
   if (!more && hladiny.length) {
     hladiny.sort((a, b) => a - b);
     data.waterLevel = Math.round(hladiny[Math.floor(hladiny.length / 2)]);
-    // Jediná vodní rovina by pod vysoko položeným rybníkem zarovnala údolí.
-    if (data.waterLevel - minimum > 20) {
-      meta.limited = true;
-      data.waterLevel = Math.min(0, Math.floor(minimum) - 2);
-      for (let i = 0; i < cover.length; i++) if (cover[i] === 80) cover[i] = 0;
+    // Malá kapsa vadných vzorků na břehu nesmí vymazat celou řeku.
+    // Skutečné údolí pod vysoko položeným jezerem naopak nezasypeme.
+    const pocet = hladiny.length;
+    const rozdil = hladiny[Math.floor(pocet*.9)] - hladiny[Math.floor(pocet*.1)];
+    const ruzneHladiny = !meta.zaloha && pocet>=40 && rozdil>18;
+    if (ruzneHladiny || data.waterLevel - minimum > 20) {
+      let dole = 0, hluboko = 0;
+      for (let i=0; i<cover.length; i++) {
+        if (cover[i] === 80) continue;
+        const hloubka = data.waterLevel - heights[i];
+        if (hloubka > 6) dole++;
+        if (hloubka > 20) hluboko++;
+      }
+      const sous = cover.length - hladiny.length;
+      if (!ruzneHladiny && hluboko <= sous * .001 && dole <= sous * .01 && hladiny.length >= 100) {
+        meta.nerovnostiBrehu = hluboko;
+      } else {
+        // Posun souřadnic je nezávislý na úrovni jednotlivých nádrží.
+        // Místní hladiny dokončí worker po úpravách terénu.
+        data.waterLevel = Math.min(0, Math.floor(minimum) - 3);
+        if (!meta.zaloha) {
+          meta.spad = true;
+          for (let i=0; i<heights.length; i++) heights[i] = Math.max(.45, heights[i]-data.waterLevel);
+          return;
+        }
+        for (let i = 0; i < cover.length; i++) if (cover[i] === 80) cover[i] = 0;
+      }
     }
   } else if (!more && minimum <= 0 && !mezery) {
     data.waterLevel = Math.floor(minimum) - 2;
@@ -370,7 +429,7 @@ function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=5cbaaea8';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=f9996463';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -393,7 +452,7 @@ export async function online(origin, internet = true) {
   const dem = mrizka(origin, true);
   const png = prenos(1200000, 4000);
   try {
-    const vzorky = await vysky(dem, png);
+    const vzorky = await vysky(dem, png, meta);
     data.heights = vzorky(N, STEP);
     data.dalka = vzorky(161, 64);
   } catch {

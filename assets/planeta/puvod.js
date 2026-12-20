@@ -1,12 +1,13 @@
-import { sitStrechy } from './strechy.js?v=5cbaaea8';
-// „Jak to víme?“ zachovává polohu bodů z mapy. Odstín plochy střechy
-// označuje zdroj výšky, její obrys i osa cesty jsou vždy mapové údaje.
-import { povrch, bodySedla, svahySedla } from './prostor.js?v=5cbaaea8';
+import { sitStrechy } from './strechy.js?v=f9996463';
+import { puvodVysky } from './podklady.js?v=f9996463';
+// Barva plochy značí původ výšky. Čáry sledují obrys modelu a osy cest.
+import { povrch, bodySedla, svahySedla } from './prostor.js?v=f9996463';
 
-const MAPA = 0x24e4ce, ODHAD = 0xffad43;
+const MAPA = 0x24e4ce;
 
 export function mapaPuvodu(T, scena, data, uspora) {
-  const mapa = new T.Color(MAPA), odhad = new T.Color(ODHAD);
+  const mapa = new T.Color(MAPA);
+  const barvy = { zapis: mapa, odvozeno: new T.Color(0xa6a1ff), odhad: new T.Color(0xffad43) };
   const teren = povrch(data);
   const body = [], odstiny = [], plochy = [], cary = [];
   function bod(x, y, z, barva, kryti) {
@@ -20,7 +21,7 @@ export function mapaPuvodu(T, scena, data, uspora) {
     if (obrys.length && obrys[0].equals(obrys.at(-1))) obrys.pop();
     const n = obrys.length;
     if (n < 3) continue;
-    const barva = d.vyskaOSM > 0 ? mapa : odhad;
+    const barva = barvy[puvodVysky(d)];
     const start = body.length / 3, y = d.y + .075;
     // Valbovou střechu kopírujeme včetně sklonu. Svisle se základna
     // posouvá na úroveň římsy bez vodorovného zmenšení půdorysu.
@@ -59,7 +60,7 @@ export function mapaPuvodu(T, scena, data, uspora) {
     }
   }
 
-  for (const { p, w } of data.trasy || []) {
+  for (const { p, w, niveleta, koleje } of data.trasy || []) {
     // Osa má i při pohledu ze vzduchu čitelnou čáru. Zblízka ji zvýrazní
     // průsvitný pruh, který se směrem od středu ztrácí.
     const r = w > 0 ? w / 2 : .5, sirka = Math.min(1.35, r * .46);
@@ -73,8 +74,10 @@ export function mapaPuvodu(T, scena, data, uspora) {
         const x = x0 + dx * i / n, z = z0 + dz * i / n;
         // Pruh vozovky využívá terén u krajů, uprostřed může překlenout prohlubeň.
         const vlevo = teren(x - nx * r, z - nz * r), vpravo = teren(x + nx * r, z + nz * r);
-        const y = Math.max(teren(x, z), (vlevo + vpravo) / 2) + .18;
-        const h = (vpravo - vlevo) * sirka / (2 * r);
+        // Most sledujeme po mostovce, jinak by se osa kreslila na dně.
+        const y = niveleta ? niveleta[j-1] + (niveleta[j]-niveleta[j-1])*i/n + (koleje ? .3 : .21) :
+          Math.max(teren(x, z), (vlevo + vpravo) / 2) + .18;
+        const h = niveleta ? 0 : (vpravo - vlevo) * sirka / (2 * r);
         bod(x - nx * sirka, y - h, z - nz * sirka, mapa, .04);
         const k = bod(x, y, z, mapa, .99);
         bod(x + nx * sirka, y + h, z + nz * sirka, mapa, .04);

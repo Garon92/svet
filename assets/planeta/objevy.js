@@ -1,5 +1,6 @@
+import { popisDomu } from './podklady.js?v=f9996463';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=5cbaaea8';
+import { vBudove, zMapy } from './prostor.js?v=f9996463';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -56,9 +57,18 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     puvod: (data.oblast?.snimky?.pocetKorun || data.oblast?.snimky?.chm) ? 'U některých stromů pomohl odhad výšky porostu z družice. Přesné místo kmene, druh i tvar koruny vybrala hra.' : 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
   if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
     popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
-    puvod: odhad ? puvod : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
+    puvod: odhad ? puvod : data.hloubky ? 'Břehy vycházejí z mapy. Výšku vody a její spád, hloubku i barvu odhadla hra.' : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
   if (druh === 'stavba') {
     const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
+    if (predmet?.druh === 'most') {
+      const tvar = predmet.zavesy ? 'Pylony a lana' : predmet.klenba ? 'Kamenné oblouky' : predmet.prihrada ? 'Ocelové příhrady' : 'Podpěry a zábradlí';
+      return { id: 'most', nazev: predmet.koleje ? 'Železniční most' : predmet.lavka ? 'Lávka nebo pěší most' : 'Most',
+        popis: 'Zkus se podívat ze strany, jak most překonává překážku.' +
+          (predmet.zakaz || predmet.koleje ? ' Tahle trasa není určená k procházce.' : ''),
+        puvod: (predmet.zObrysu ? 'Trasu jsme spojili s obrysem mostu v mapě. ' : 'Mapa ukazuje trasu mostu. ') +
+          tvar + ' doplnila hra. Skutečný most může mít úplně jinou konstrukci. ' +
+          (predmet.sirkaZMapy ? 'Šířka je uvedená v mapě, výšku odhadujeme.' : 'Šířku i výšku odhadujeme.') };
+    }
     if (predmet) {
       const [nazev, text] = {
         bollard: ['Sloupek', 'Sloupky u chodníku pomáhají oddělit pěší zónu od aut.'],
@@ -84,18 +94,8 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     if (dum?.kamen) return { id: 'kamen', nazev: 'Kamenná stavba v Gíze',
       popis: 'U pyramid leží pohřebiště s mastabami. Tak se říká staroegyptským hrobkám s plochou střechou.',
       puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
-    if (dum) return { id: 'dum', nazev: dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
-      puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' :
-        dum.rsoPatra ? 'Výška je odhad podle počtu nadzemních podlaží z registru ČSÚ.' :
-        dum.rozsahPater ? 'ČSÚ uvádí rozpětí počtu podlaží. Hra odhadla výšku budovy.' :
-        dum.zdroj === 'patra' ? 'Hra odhadla výšku podle počtu podlaží v mapě.' :
-        dum.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
-        dum.zdroj === 'dmp' ? 'Výška vychází z rozdílu povrchu a terénu v datech ČÚZK.' :
-        dum.zdroj === 'openBuildings' ? 'Výška vychází z modelu Open Buildings Temporal pro rok 2023.' :
-        dum.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměrné výšky okolní zástavby v mapě GHS-BUILT-H.' :
-        dum.zdroj === 'snimky' ? 'Hra odhadla výšku porovnáním fotografií z ulice.' :
-        dum.zdroj === 'model' ? 'Výška pochází z modelu v mapové dlaždici.' :
-        'Výška je odhad.') + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
+    if (dum) return { id: 'dum', nazev: dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+      puvod: popisDomu(dum) + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
         (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
           dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :

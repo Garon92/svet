@@ -1,18 +1,18 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=5cbaaea8';
-import { namesti, ruch } from './zivot-okoli.js?v=5cbaaea8';
-import { parkovani } from './zivot-parkovani.js?v=5cbaaea8';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=5cbaaea8';
-import { postavCloveka } from './zivot-lide.js?v=5cbaaea8';
-import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=5cbaaea8';
-import { pohybUlice } from './zivot-chodci.js?v=5cbaaea8';
-import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=5cbaaea8';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=5cbaaea8';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=5cbaaea8';
-import { kontaktniStiny } from './zivot-stiny.js?v=5cbaaea8';
-import { modelZivota } from './zivot-modely.js?v=5cbaaea8';
-import { venci, prochazka } from './zivot-pes.js?v=5cbaaea8';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=f9996463';
+import { namesti, ruch } from './zivot-okoli.js?v=f9996463';
+import { parkovani } from './zivot-parkovani.js?v=f9996463';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=f9996463';
+import { postavCloveka } from './zivot-lide.js?v=f9996463';
+import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=f9996463';
+import { pohybUlice } from './zivot-chodci.js?v=f9996463';
+import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=f9996463';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=f9996463';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=f9996463';
+import { kontaktniStiny } from './zivot-stiny.js?v=f9996463';
+import { modelZivota } from './zivot-modely.js?v=f9996463';
+import { venci, prochazka } from './zivot-pes.js?v=f9996463';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],

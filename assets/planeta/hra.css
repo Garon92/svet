@@ -171,8 +171,31 @@
 #zp .zp-obsah [data-vyprava] + strong { display:block; margin-top:18px }
 #zp .zp-legenda { position:absolute; top:calc(var(--horni) + 74px); left:var(--pad); height:42px; border-radius:15px; font-size:13px }
 #zp .zp-legenda span { display:flex; gap:5px; align-items:center }
-#zp .zp-legenda span::before { content:''; display:block; width:12px; height:12px; border-radius:3px; background:#24e4ce }
-#zp .zp-legenda span:nth-child(2)::before { background:#ffad43 }
+#zp .zp-horni .zp-podklady { height:42px; border-radius:16px; padding:0 12px; gap:7px; font-size:13px }
+#zp .zp-podklady svg { color:var(--slunce); width:18px }
+#zp .zp-jistota { padding:14px; background:#173a4b; border-radius:16px; font-size:14px }
+#zp .zp-jistota > strong:first-child { color:var(--slunce); font-size:16px }
+#zp .zp-jistota p { margin:5px 0 12px }
+#zp .zp-jistota div { display:flex; align-items:center; gap:7px; margin-top:7px }
+#zp .zp-jistota b { margin-left:auto; font-variant-numeric:tabular-nums }
+#zp .zp-legenda span::before, #zp .zp-jistota div::before {
+  content:''; display:block; width:12px; height:12px; flex:none; border-radius:3px; background:var(--puvod) }
+#zp .zp-zapis { --puvod:#24e4ce }
+#zp .zp-odvozeno { --puvod:#a6a1ff }
+#zp .zp-odhad { --puvod:#ffad43 }
+@media (max-width:780px) {
+  #zp .zp-horni .zp-podklady { position:absolute; top:70px; left:0; height:36px; font-size:12px }
+  #zp .zp-zprava { top:calc(var(--horni) + 115px) }
+  #zp:has(.zp-legenda:not([hidden])) .zp-podklady { display:none }
+}
+@media (max-width:680px), (max-width:780px) and (max-height:490px) {
+  #zp .zp-horni .zp-podklady { top:54px }
+  #zp .zp-zprava { top:calc(var(--horni) + 96px) }
+}
+@media (max-width:370px) {
+  #zp .zp-legenda:not([hidden]) { gap:6px; font-size:11px; padding:0 6px }
+  #zp .zp-jistota { padding:12px; font-size:13px }
+}
 #zp .zp-legenda svg { width:17px }
 #zp .zp-legenda:not([hidden]) ~ .zp-zprava { top:calc(var(--horni) + 124px) }
 @media (max-width:680px), (max-height:490px) {

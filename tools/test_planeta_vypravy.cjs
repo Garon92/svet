@@ -32,9 +32,12 @@ const assert = require('node:assert/strict');
     if (process.env.BEZ_GPU) await stranka.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await stranka.goto(adresa + '?akce=zivaPlaneta', { waitUntil: 'domcontentloaded' });
     await cekej('rio');
-    await klik('.zp-info');
+    assert.equal(await stranka.innerText('.zp-podklady'), 'Mapa a odhady');
+    await klik('.zp-podklady');
+    assert.match(await stranka.innerText('.zp-jistota'),/150 m/);
     await klik('.zp-puvod');
     assert.ok((await cti()).puvod);
+    assert.equal(await stranka.locator('.zp-legenda span').count(),3);
     await klik('.zp-legenda');
     assert.equal((await cti()).puvod, false);
 

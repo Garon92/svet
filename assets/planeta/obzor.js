@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=5cbaaea8';
+import { omez } from './prostor.js?v=f9996463';
 
 // Stejná soustava metrů jako u hráče. Dlaždice mají vzorky ve středech
 // pixelů, převod z Mercatorovy projekce už proběhl ve workeru.

@@ -1,19 +1,28 @@
-import { prekazky } from './prekazky.js?v=5cbaaea8';
-import { kolizePamatek } from './pamatky.js?v=5cbaaea8';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=5cbaaea8';
-import { POSTAVA, povrchCesty } from './meritko.js?v=5cbaaea8';
+import { hloubkaVody } from './spad.js?v=f9996463';
+import { prekazky } from './prekazky.js?v=f9996463';
+import { kolizePamatek } from './pamatky.js?v=f9996463';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=f9996463';
+import { POSTAVA, povrchCesty } from './meritko.js?v=f9996463';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
 export function pohyb(data, start, smer, zprava) {
   const teren = povrch(data), budova = indexBudov(data.domy);
   const stavby = kolizePamatek(data.pamatky);
-  const cesta = povrchCesty(data);
+  const cesta = povrchCesty(data), hloubka = hloubkaVody(data);
+  const nadVodou = (x,z,h) => {
+    if (h<=0) return true;
+    if (!hloubka) return false;
+    const d=hloubka(x,z);
+    return d>0 && h<=teren(x,z)+d+.001;
+  };
   const nadHlavou=(x,z,y)=>Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true));
   const zem = (x, z, y = Infinity, vyska = 1.8) => {
     const h = teren(x,z);
-    return Math.max(h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z));
+    const d = hloubka?.(x,z);
+    return Math.max(d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z));
   };
+  zem.nadVodou=nadVodou;
   zem.naraz=prekazky(data).naraz;
   zem.strop=nadHlavou;
   const vyskaStartu=Math.max(teren(...start),cesta.most(...start));
@@ -25,11 +34,11 @@ export function pohyb(data, start, smer, zprava) {
     p.stoji = p.pristava = false;
     vzlet = zem(p.x, p.z, p.y) + 10;
   }
-  if (p.y <= 0) { zapni(); p.y = p.vyska = 10; }
+  if (nadVodou(p.x,p.z,p.y)) { zapni(); p.y += 10; p.vyska = 10; }
   function jetpack() {
     if (!p.leti) zapni();
     else if (p.pristava) p.pristava = false;
-    else if (zem(p.x, p.z, p.y) === 0) zprava('Nad vodou zůstaň ve vzduchu. Přistaň na břehu.');
+    else if (nadVodou(p.x,p.z,zem(p.x, p.z, p.y))) zprava('Nad vodou zůstaň ve vzduchu. Přistaň na břehu.');
     else p.pristava = true;
   }
   function skok() {
@@ -58,19 +67,20 @@ export function pohyb(data, start, smer, zprava) {
           budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
         if (pred > p.y + .16 || h > p.y + (p.leti ? 1 : .24)) continue;
         if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) continue;
-        if (!p.leti && h <= 0) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
+        if (!p.leti && nadVodou(x,z,h)) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
         p[osa] = cil;
       }
       const h = zem(p.x, p.z, p.y);
+      const voda = nadVodou(p.x,p.z,h);
       const strop = nadHlavou(p.x, p.z, p.y);
       if (p.leti) {
-        if (p.pristava && h === 0) { p.pristava = false; zprava('K přistání potřebuješ souš.'); }
+        if (p.pristava && voda) { p.pristava = false; zprava('K přistání potřebuješ souš.'); }
         const rychlostY = p.pristava ? -omez((p.y - h) * 2, 1.8, 24) : stoupani ? 21 * stoupani : omez((vzlet - p.y) * 3, 0, 13);
         p.vy += (rychlostY - p.vy) * (1 - Math.exp(-7 * t));
         if (p.y >= vzlet - .15) vzlet = -Infinity;
         p.y = Math.min(Math.max(600, h + 300), p.y + p.vy * t);
         if (!p.pristava && p.y < h + 1.4 && stoupani >= 0) p.y = h + 1.4;
-        if (h === 0 && p.y < 1.4) { p.y = 1.4; p.vy = 0; }
+        if (voda && p.y < h + 1.4) { p.y = h + 1.4; p.vy = 0; }
       } else {
         p.vy = Math.max(-13, p.vy - 9.81 * t);
         p.y += p.vy * t;
@@ -80,7 +90,7 @@ export function pohyb(data, start, smer, zprava) {
         p.vy = Math.min(0, p.vy);
         vzlet = -Infinity;
       }
-      p.stoji = h > 0 && p.y <= h + (p.stoji ? .13 : 0);
+      p.stoji = !voda && p.y <= h + (p.stoji ? .13 : 0);
       if (p.stoji) {
         p.y = h; p.vy = 0; p.leti = false; p.pristava = false;
       }
