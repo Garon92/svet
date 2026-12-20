@@ -1,7 +1,7 @@
-import { sitStrechy } from './strechy.js?v=439cb937';
+import { sitStrechy } from './strechy.js?v=6898a4cb';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { omez, bodySedla, svahySedla } from './prostor.js?v=439cb937';
+import { omez, bodySedla, svahySedla } from './prostor.js?v=6898a4cb';
 
 // Tatáž vrcholová vějířová síť se používá při přistání v indexBudov.
 // Ze středu musí být vidět všechny hrany, bez překrývajících se ploch.

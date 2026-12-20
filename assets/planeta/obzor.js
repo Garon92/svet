@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=439cb937';
+import { omez } from './prostor.js?v=6898a4cb';
 
 // Soustředné pásy od všech čtyř hran sítě bez mezer mezi vrcholy.
 // Vzdálená mapa má menší rozlišení. Za dosahem dlaždic necháme v oparu

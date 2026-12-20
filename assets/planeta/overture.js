@@ -1,9 +1,9 @@
 // Jediná vrstva budov na jedno místo. OpenFreeMap zachováme tam, kde Overture
 // nemá data, nestačilo se stáhnout nebo by odstranilo podstatnou část zástavby.
 import { VectorTile, PbfReader, classifyRings, clipPolygon } from '../vendor/vektor/vektor.js';
-import { archiv } from './archiv.js?v=439cb937';
-import { vyberSektory, plocha } from './zastavba.js?v=439cb937';
-import { metry, meze } from './prostor.js?v=439cb937';
+import { archiv } from './archiv.js?v=6898a4cb';
+import { vyberSektory, plocha } from './zastavba.js?v=6898a4cb';
+import { metry, meze } from './prostor.js?v=6898a4cb';
 
 export const VYDANI = '2026-12-16.0';
 const URL_BUDOV = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/' + VYDANI + '/buildings.pmtiles';

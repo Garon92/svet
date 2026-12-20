@@ -1,5 +1,5 @@
-import { texturaTerenu } from './podlozi.js?v=439cb937';
-import { fasada } from './fasada.js?v=439cb937';
+import { texturaTerenu } from './podlozi.js?v=6898a4cb';
+import { fasada } from './fasada.js?v=6898a4cb';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -136,4 +136,4 @@ export function materialPovrchu(domy, oblast, noc = { value: 0 }) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=439cb937';
+export { strom } from './vegetace.js?v=6898a4cb';

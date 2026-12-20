@@ -1,8 +1,8 @@
 // Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
 // náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
 // Obraz nikdy neopustí worker. Do scény přejde odstín a původ pozorování.
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=439cb937';
-import { nacti, rastr } from './snimky.js?v=439cb937';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=6898a4cb';
+import { nacti, rastr } from './snimky.js?v=6898a4cb';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',

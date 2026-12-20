@@ -1,5 +1,5 @@
 // Veškerý zvuk vzniká místně. Kontext otevře až gesto hráče.
-import { generator, omez } from './prostor.js?v=439cb937';
+import { generator, omez } from './prostor.js?v=6898a4cb';
 
 export function ozvuceni() {
   let ctx, hlavni, sumy, dalsiPtak = 0, dalsiKrok = 0, pauza = false;

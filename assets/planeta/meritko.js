@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=439cb937';
+import { omez } from './prostor.js?v=6898a4cb';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({

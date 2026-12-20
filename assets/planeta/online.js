@@ -1,11 +1,11 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=439cb937';
+import { doplnRelief, doplnVodu } from './relief.js?v=6898a4cb';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=439cb937';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=6898a4cb';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=439cb937';
-import { cestaZMapy } from './ulice.js?v=439cb937';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=6898a4cb';
+import { cestaZMapy } from './ulice.js?v=6898a4cb';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';

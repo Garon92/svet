@@ -1,19 +1,19 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=439cb937';
-import { atlas, oblast, upravEverest } from './oblasti.js?v=439cb937';
-import { upravPodklad } from './pamatky.js?v=439cb937';
-import { modelDomu, okoliDomu } from './zastavba.js?v=439cb937';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=439cb937';
-import { mobiliar } from './mobiliar.js?v=439cb937';
+import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=6898a4cb';
+import { atlas, oblast, upravEverest } from './oblasti.js?v=6898a4cb';
+import { upravPodklad } from './pamatky.js?v=6898a4cb';
+import { modelDomu, okoliDomu } from './zastavba.js?v=6898a4cb';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=6898a4cb';
+import { mobiliar } from './mobiliar.js?v=6898a4cb';
 
-import { okoliTerenu } from './podlozi.js?v=439cb937';
+import { okoliTerenu } from './podlozi.js?v=6898a4cb';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=439cb937';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=439cb937';
-import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=439cb937';
-import { podrobneDomy, spojDomy } from './overture.js?v=439cb937';
-import { porost } from './porost.js?v=439cb937';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=6898a4cb';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=6898a4cb';
+import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=6898a4cb';
+import { podrobneDomy, spojDomy } from './overture.js?v=6898a4cb';
+import { porost } from './porost.js?v=6898a4cb';
 
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
@@ -327,7 +327,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=439cb937');
+      const { online } = await import('./online.js?v=6898a4cb');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {

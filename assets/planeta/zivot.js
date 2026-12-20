@@ -1,9 +1,9 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=439cb937';
-import { namesti, ruch } from './zivot-okoli.js?v=439cb937';
-import { parkovani } from './zivot-parkovani.js?v=439cb937';
-import { modelZivota } from './zivot-modely.js?v=439cb937';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=6898a4cb';
+import { namesti, ruch } from './zivot-okoli.js?v=6898a4cb';
+import { parkovani } from './zivot-parkovani.js?v=6898a4cb';
+import { modelZivota } from './zivot-modely.js?v=6898a4cb';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],

@@ -1,4 +1,4 @@
-import { POSTAVA, KYCLE } from './meritko.js?v=439cb937';
+import { POSTAVA, KYCLE } from './meritko.js?v=6898a4cb';
 // Vlastní model cestovatele. Chodidla v počátku, pohled k −Z, rozměry v metrech.
 // Volba z „Můj cestovatel“ určuje barvu výstroje a doplňky přilby.
 const BARVY = {

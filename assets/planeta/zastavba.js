@@ -1,6 +1,6 @@
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=439cb937';
-import { lzeZastresit } from './domy.js?v=439cb937';
+import { meze, omez, generator } from './prostor.js?v=6898a4cb';
+import { lzeZastresit } from './domy.js?v=6898a4cb';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
