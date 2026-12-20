@@ -67,12 +67,13 @@ test('Chůze, běh diagonálně, skok bez druhého odrazu ve vzduchu a dosednut�
   hra.krok(0, 1, 0, 0, true);
   assert.equal(hra.p.rychlost, 0);
   postup(hra, 1, 0, 1);
-  blizko(hra.p.z, -3.2);
+  blizko(hra.p.z, -1.42);
   postup(hra, 1, 1, 1, 0, true);
-  blizko(Math.hypot(hra.p.x, hra.p.z + 3.2), 6.8);
+  blizko(Math.hypot(hra.p.x, hra.p.z + 1.42), 3.2);
   hra.skok();
   postup(hra, .35);
-  assert.ok(hra.p.vyska > 1 && !hra.p.stoji);
+  blizko(hra.p.vyska, .49, .01);
+  assert.ok(!hra.p.stoji);
   const pred = hra.p.vy;
   hra.skok();
   assert.equal(hra.p.vy, pred);
@@ -135,7 +136,7 @@ test('Vstup do vody zapne jetpack a rozběhnuté přistání nad vodou se přeru
       hra.jetpack();
       assert.ok(hra.p.pristava);
     }
-    postup(hra, 2, 1);
+    postup(hra, 3, 1);
     assert.ok(hra.p.x > 0 && hra.p.leti && !hra.p.pristava && hra.p.vyska >= 1.4);
   }
 });

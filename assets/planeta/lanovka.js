@@ -1,6 +1,6 @@
-import { objev } from './objevy.js?v=472201b5';
+import { objev } from './objevy.js?v=439cb937';
 // Půdorysy obou úseků jsou z OSM. Výšku lana, průvěs, vzhled i jízdní řád odhadujeme.
-import { indexBudov, povrch } from './prostor.js?v=472201b5';
+import { indexBudov, povrch } from './prostor.js?v=439cb937';
 
 // Sloučí barevné části do jedné sítě. Všechny čtyři kabiny sdílejí geometrii.
 function model(T, sestav) {

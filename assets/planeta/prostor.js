@@ -1,3 +1,4 @@
+import { vyskaStrechy } from './strechy.js?v=439cb937';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -52,7 +53,33 @@ export function meze(p) {
   return { x0, x1, z0, z1 };
 }
 
+export function vBudove(b, x, z) {
+  return uvnitr(b.p, x, z) && !b.diry?.some(p => uvnitr(p, x, z));
+}
+
+// Hřeben spojuje středy kratších stěn. Shodné trojúhelníky pro podklad,
+// průzkum původu a kolize. První čtyři body jsou rohy, poslední dva hřeben.
+export const svahySedla = [[0,4,1],[1,4,5],[2,5,3],[3,5,4]];
+export function bodySedla(b) {
+  const p = Array.from({length:4}, (_,i) => b.p[(i+b.sedlo)%4]);
+  const pul = (a,c) => [(a[0]+c[0])/2,(a[1]+c[1])/2];
+  return [...p,pul(p[0],p[3]),pul(p[1],p[2])];
+}
+
 function vyskaStitu(b, x, z) {
+  if (b.modelStrechy) return vyskaStrechy(b,x,z);
+  if (b.sedlo != null) {
+    const p = bodySedla(b);
+    for (const [i,j,k] of svahySedla) {
+      const [a,c] = p[i], [u,v] = p[j], [r,s] = p[k];
+      const d = (v-s)*(a-r) + (r-u)*(c-s);
+      if (!d) continue;
+      const t = ((v-s)*(x-r)+(r-u)*(z-s))/d;
+      const l = ((s-c)*(x-r)+(a-r)*(z-s))/d;
+      if (t>=-1e-8 && l>=-1e-8 && t+l<=1+1e-8) return b.hreben*(k>=4 ? 1-t : l);
+    }
+    return 0;
+  }
   // Na každé stěně valbové střechy výška roste lineárně od okapu k vrcholu.
   const dx = (b.x0 + b.x1) / 2 - x, dz = (b.z0 + b.z1) / 2 - z;
   for (let i = 0; i < b.p.length; i++) {
@@ -61,31 +88,47 @@ function vyskaStitu(b, x, z) {
     const r = (u - x) * dz - (v - z) * dx;
     const l = dx * (c - z) - dz * (a - x);
     const soucet = t + r + l;
-    if (soucet && t / soucet >= 0 && r / soucet >= 0 && l / soucet >= 0) return 1.4 * t / soucet;
+    if (soucet && t / soucet >= 0 && r / soucet >= 0 && l / soucet >= 0) return (b.hreben ?? 1.4) * t / soucet;
   }
   return 0;
 }
 
-// Malé buňky i pro dlouhé budovy. Kolize zůstávají při všech úrovních detailu.
+// Pohyb, okolní život i lanovka používají neměnnou sadu stejných půdorysů.
+const indexy = new WeakMap();
 export function indexBudov(budovy) {
+  if (indexy.has(budovy)) return indexy.get(budovy);
   const bunky = new Map(), bunka = (x) => Math.floor(x / 32);
+  const id = (x,z) => x*65536 + z;
   for (const b of budovy) {
     for (let x = bunka(b.x0); x <= bunka(b.x1); x++) for (let z = bunka(b.z0); z <= bunka(b.z1); z++) {
-      const i = klic(x, z);
+      const i = id(x, z);
       if (!bunky.has(i)) bunky.set(i, []);
       bunky.get(i).push(b);
     }
   }
-  return (x, z) => {
+  const blizko = (x,z) => bunky.get(id(bunka(x),bunka(z)));
+  const obsahuje = (b,x,z) => x>=b.x0 && x<=b.x1 && z>=b.z0 && z<=b.z1 && vBudove(b,x,z);
+  const strecha = (x, z, y = Infinity, vyska = 1.8) => {
     let vrch = -Infinity;
-    const blizke = bunky.get(klic(bunka(x), bunka(z)));
+    const blizke = blizko(x,z);
     if (blizke) for (const b of blizke) {
-      if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && b.y + 1.4 > vrch && uvnitr(b.p, x, z)) {
+      if (b.podchod && y + vyska <= b.min + 1e-5) continue;
+      if (b.y + (b.hreben ?? 1.4) > vrch && obsahuje(b,x,z)) {
         vrch = Math.max(vrch, b.y + (b.stit ? vyskaStitu(b, x, z) : 0));
       }
     }
     return vrch;
   };
+  strecha.strop = (x,z,y) => {
+    let strop = Infinity;
+    const blizke = blizko(x,z);
+    if (blizke) for (const b of blizke) {
+      if (b.podchod && b.min > y && b.min < strop && obsahuje(b,x,z)) strop = b.min;
+    }
+    return strop;
+  };
+  indexy.set(budovy,strecha);
+  return strecha;
 }
 
 export function generator(s) {

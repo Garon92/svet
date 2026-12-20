@@ -1,5 +1,5 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { uvnitr, zMapy } from './prostor.js?v=472201b5';
+import { vBudove, zMapy } from './prostor.js?v=439cb937';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -8,7 +8,7 @@ export const vypravy = [
     ukol: 'Najdi na vodě barevný člun a vyfoť ho.', cil: 'lod' },
   { id: 'naivasha', nazev: 'Jezero Naivasha', stat: 'KEN', vlajka: '🇰🇪', popis: 'Velká příkopová propadlina · Keňa', origin: [36.4185, -.772], smer: 235,
     ukol: 'Vyfoť zvíře u jezera. Počítají se i ptáci.', cil: 'zvire' },
-  { id: 'online', klic: 'pariz', nazev: 'Eiffelova věž', stat: 'FRA', vlajka: '🇫🇷', popis: 'Paříž · Francie', origin: [2.29755, 48.8565], smer: 312, sklon: .33,
+  { id: 'online', klic: 'pariz', nazev: 'Eiffelova věž', stat: 'FRA', vlajka: '🇫🇷', popis: 'Paříž · Francie', origin: [2.29755, 48.8565], smer: 312, sklon: .35,
     ukol: 'Zachyť na fotce železnou věž nad Paříží.', cil: 'eiffel' },
   { id: 'online', klic: 'giza', nazev: 'Pyramidy v Gíze', stat: 'EGY', vlajka: '🇪🇬', popis: 'Gíza · Egypt', origin: [31.1347, 29.9742], smer: 320, smerNaVysku: 299, sklon: -.14, vzlet: 90,
     ukol: 'Vyfoť alespoň jednu ze tří velkých pyramid.', cil: 'pyramida' },
@@ -51,9 +51,9 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   const vyska = Math.round(bod.y + data.waterLevel);
   const i = Math.round(bod.x / data.step) + data.size * Math.round(bod.z / data.step) + (data.size ** 2 - 1) / 2;
   const h = 'Přibližná výška tohoto bodu je ' + vyska.toLocaleString('cs-CZ') + ' m n. m.';
-  const puvod = odhad ? 'Přehledová mapa ukazuje velké tvary zemského povrchu. Podrobnosti jsou odhad.' : 'Výška terénu vychází z mapy. Barvu a drobné nerovnosti přidala hra.';
+  const puvod = odhad ? 'Přehledová mapa ukazuje velké tvary zemského povrchu. Podrobnosti jsou odhad.' : (data.oblast?.snimky?.druzice ? 'Výška terénu je z mapy. Barvu upravujeme podle družicového snímku, nerovnosti povrchu přidala hra.' : 'Výška terénu vychází z mapy. Barvu a drobné nerovnosti přidala hra.');
   if (druh === 'strom') return { id: 'strom', nazev: 'Strom', popis: 'Porovnej koruny blízkých stromů. ' + (data.oblast?.nazev ? 'Krajina kolem nás patří do oblasti „' + data.oblast.nazev + '“.' : 'Který z nich bude mít největší stín?'),
-    puvod: 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
+    puvod: data.oblast?.snimky?.pocetKorun ? 'U některých stromů pomohl odhad výšky porostu z družice. Přesné místo kmene, druh i tvar koruny vybrala hra.' : 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
   if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
     popis: 'Podívej se na barvu vody u břehu a dál od něj. Mělčiny tu uvidíš světlejší. ' + h,
     puvod: odhad ? puvod : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
@@ -68,15 +68,25 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       }[predmet.druh];
       return { id: predmet.druh, nazev, popis: text, puvod: 'Mapa ukazuje polohu předmětu. Jeho podobu a natočení odhadla hra.' };
     }
+    // Paprsek může skončit přesně na hraně průčelí, zkontrolujeme i body těsně za ní.
     const dum = data.domy.find((b) => bod.x >= b.x0 - .2 && bod.x <= b.x1 + .2 && bod.z >= b.z0 - .2 && bod.z <= b.z1 + .2 &&
-      (uvnitr(b.p, bod.x, bod.z) || bod.y > b.min + 1.8));
+      bod.y >= b.min-.05 && bod.y <= b.y+(b.hreben ?? 1.4)+.05 &&
+      (vBudove(b, bod.x, bod.z) || vBudove(b,bod.x+.19,bod.z) || vBudove(b,bod.x-.19,bod.z) ||
+       vBudove(b,bod.x,bod.z+.19) || vBudove(b,bod.x,bod.z-.19)));
     if (dum?.kamen) return { id: 'kamen', nazev: 'Kamenná stavba v Gíze',
       popis: 'U pyramid leží pohřebiště s mastabami. Tak se říká staroegyptským hrobkám s plochou střechou.',
       puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
     if (dum) return { id: 'dum', nazev: dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
-      puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' : 'Výška je odhad.') + ' Vzhled fasády navrhla hra.' };
+      puvod: 'Půdorys je z mapy. ' + (dum.vyskaOSM ? 'V mapě je zapsaná výška ' + dum.vyskaOSM + ' m.' :
+        dum.zdroj === 'patra' ? 'Hra odhadla výšku podle počtu podlaží v mapě.' :
+        dum.zdroj === 'okoli' ? 'Hra odhadla výšku podle okolních domů.' :
+        dum.zdroj === 'ghsl' ? 'Hra odhadla výšku podle průměrné výšky okolní zástavby v mapě GHS-BUILT-H.' :
+        dum.zdroj === 'snimky' ? 'Hra odhadla výšku porovnáním fotografií z ulice.' :
+        dum.zdroj === 'model' ? 'Výška pochází z modelu v mapové dlaždici.' :
+        'Výška je odhad.') + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
+        (dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
-      puvod: 'Z mapy známe průběh cest. Šířku, povrch a obrubníky doplnila hra.' };
+      puvod: 'Z mapy známe průběh cest. Povrch, obrubníky a chybějící údaje o šířce doplnila hra.' };
   }
   if (data.oblast?.everest) {
     const [u, v] = zMapy(data.origin, [86.9252778, 27.9880556]);

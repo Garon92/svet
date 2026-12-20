@@ -1,14 +1,14 @@
-import { atlasListi, podStromy, trava } from './vegetace.js?v=472201b5';
-import { obzor } from './obzor.js?v=472201b5';
-import { zivot } from './zivot.js?v=472201b5';
-import { pobrezi } from './pobrezi.js?v=472201b5';
-import { lanovka } from './lanovka.js?v=472201b5';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=439cb937';
+import { obzor } from './obzor.js?v=439cb937';
+import { zivot } from './zivot.js?v=439cb937';
+import { pobrezi } from './pobrezi.js?v=439cb937';
+import { lanovka } from './lanovka.js?v=439cb937';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom } from './povrchy.js?v=472201b5';
-import { postavPamatky } from './pamatky.js?v=472201b5';
-import { DIL, klic } from './prostor.js?v=472201b5';
+import { materialPovrchu, strom } from './povrchy.js?v=439cb937';
+import { postavPamatky } from './pamatky.js?v=439cb937';
+import { DIL, klic } from './prostor.js?v=439cb937';
 
-import { ovzdusi } from './ovzdusi.js?v=472201b5';
+import { ovzdusi } from './ovzdusi.js?v=439cb937';
 
 function sit({ body, barvy, normaly, pole, uv }, material) {
   const geo = new T.BufferGeometry();
@@ -48,6 +48,13 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     shader.uniforms.vitr = vitr;
     shader.vertexShader = 'uniform float cas, vitr;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
+      // Trsy blízko kamery, z výšky zůstane souvislá textura plodiny.
+      if(uv.x>.502 && uv.x<.582 && uv.y<.41) {
+        float blizko=1.-smoothstep(27.,81.,distance(cameraPosition,instanceMatrix[3].xyz));
+        transformed.xz*=1.24;
+        transformed.y=transformed.y*blizko-(1.-blizko)*.18;
+        transformed.x+=.105*vitr*max(0.,transformed.y)*sin(cas*2.7+instanceMatrix[3].x*.4+instanceMatrix[3].z*.9);
+      }
       float faze=cas*1.54+instanceMatrix[3].x*.58+instanceMatrix[3].z*.18;
       transformed.x+=vitr*.00115*position.y*position.y*sin(faze+position.z*.33);
       transformed.y+=vitr*.0032*position.y*sin(faze*2.7+position.x*2.4);

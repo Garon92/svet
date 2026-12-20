@@ -1,7 +1,7 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator, povrch } from './prostor.js?v=472201b5';
+import { generator, povrch } from './prostor.js?v=439cb937';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -89,6 +89,29 @@ function nakresliListi() {
     g.fillStyle = jas(80+nahoda()*175);
     g.fillRect(514+nahoda()*79,514+nahoda()*73,.5+nahoda(),1+nahoda()*9);
   }
+  // Volný pruh mezi palmou, kůrou a smrkem. Pootočený záhon s ohnutými
+  // listy a klasy dovoluje použít stejné čtyři vrcholy pro stovky stébel.
+  g.save();
+  g.translate(516,610);
+  g.rotate(Math.PI/2);
+  g.scale(1,-1);
+  for (let i=0; i<384; i++) {
+    const x = 26+nahoda()*350, u = (nahoda()-.5)*35;
+    const h = (19+nahoda()*49)*Math.min(1,x/61,(405-x)/62);
+    g.fillStyle = jas(142+nahoda()*110);
+    g.beginPath();
+    g.moveTo(x-2,0);
+    g.quadraticCurveTo(x-2,h*.75,x+u,h);
+    g.quadraticCurveTo(x+2,h*.68,x+2,0);
+    g.fill();
+    if (i%9===0) {
+      g.fillStyle='#ffedb9';
+      g.beginPath();
+      g.ellipse(x+u,h,1.9,5,-u*.035,0,Math.PI*2);
+      g.fill();
+    }
+  }
+  g.restore();
   return platno;
 }
 
@@ -294,20 +317,22 @@ export function podStromy(data) {
 // Lehké, nepravidelné trsy se širšími listy u paty a světlejšími špičkami.
 export function trava(oblast) {
   const geo = new T.BufferGeometry(), body = [], odstiny = [], normaly = [], uv = [];
-  const nahoda = generator('trsy');
-  const savana = oblast.pas === 'savana';
-  const od = new T.Color(savana ? 0x8c782e : 0x466826), do_ = new T.Color(savana ? 0xddc25e : 0xa2bd46);
-  for (let i=0; i<14; i++) {
-    const a=nahoda()*Math.PI*2, x=Math.cos(a), z=Math.sin(a);
-    const r=nahoda()*.28, h=.12+nahoda()*.34, k=.009+nahoda()*.022;
-    for (const s of [-1,1,0]) {
-      const v = s ? r : r+.13;
-      body.push(x*v + z*s*k,s ? -.09 : h,z*v - x*s*k);
-      normaly.push(x*.6,.8,z*.6);
-      (s ? od : do_).toArray(odstiny,odstiny.length);
-      uv.push(.542,.458);
+  const sucho = ['savana','sucho','step'].includes(oblast.pas);
+  const od = new T.Color(sucho ? 0x796f26 : 0x395b20), vrch = new T.Color(sucho ? 0xffdb71 : 0xb9cd59);
+  const index = [];
+  for (let i=0; i<3; i++) {
+    const a=i*2.15, x=Math.cos(a), z=Math.sin(a);
+    const k=body.length/3;
+    for (const t of [0,1]) for (const s of [-1,1]) {
+      const bok = .22 + t*.15;
+      body.push(x*s*1.22+z*bok, -.085+t*(.57+i*.023), z*s*1.22-x*bok);
+      normaly.push(z*.6,.8,-x*.6);
+      (t ? vrch : od).toArray(odstiny,odstiny.length);
+      uv.push((516+t*77)/1024, (213-s*200)/1024);
     }
+    index.push(k,k+1,k+2,k+2,k+1,k+3);
   }
+  geo.setIndex(index);
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }

@@ -1,6 +1,7 @@
+import { sitStrechy } from './strechy.js?v=439cb937';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { omez } from './prostor.js?v=472201b5';
+import { omez, bodySedla, svahySedla } from './prostor.js?v=439cb937';
 
 // Tatáž vrcholová vějířová síť se používá při přistání v indexBudov.
 // Ze středu musí být vidět všechny hrany, bez překrývajících se ploch.
@@ -56,16 +57,24 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren) {
   for (const d of domy) {
     const { min, y, p, styl } = d;
     const odstiny = d.kamen ? kamen : profil.fasady;
-    const c = barva(odstiny[Math.floor(styl * odstiny.length)]);
-    const tasky = d.stit || (!d.sklenik && profil.region !== 'suche' && styl < profil.valba && y - min < 28);
-    const krytina = d.kamen ? c : barva(d.sklenik ? 0xdddfe2 : tasky ?
+    const zaklad = odstiny[Math.floor(styl * odstiny.length)];
+    const c = barva(d.kamen ? zaklad : d.omitka ??
+      (d.povrch===2 ? 0xb0674e : d.povrch===3 ? 0x9b6946 : d.povrch===4 ? 0xadb4b5 : zaklad));
+    const tasky = d.stit || (!d.plocha && !d.sklenik && profil.region !== 'suche' && styl < profil.valba && y - min < 28);
+    const krytina = d.kamen ? c : barva(d.sklenik ? 0xdddfe2 : d.barvaStrechy ?? d.krytina ??
+      (d.modelStrechy==='jehlan' ? 0x46474c :
+      d.modelStrechy==='dome' || d.modelStrechy==='onion' ? 0x608777 : tasky ?
       profil.strechy[Math.floor((styl * 13 % 1) * profil.strechy.length)] :
-      profil.region === 'suche' ? 0xdac6a9 : styl < .67 ? 0x94948c : 0xbeb9ae);
+      profil.region === 'suche' ? 0xdac6a9 : styl < .67 ? 0x94948c : 0xbeb9ae));
     const cx = (d.x0 + d.x1) / 2, cz = (d.z0 + d.z1) / 2;
-    const obrys = p.map(([x, z]) => new Vector2(x, z));
+    const vektory = ring => ring.map(([x,z]) => new Vector2(x,z));
+    const obrys = vektory(p);
+    const hreben = d.hreben ?? 1.4;
+    const material = d.povrch || 0;
     const smer = ShapeUtils.isClockWise(obrys) ? -1 : 1;
     let vchod = null, cena = Infinity, nej = 0, sx = 1, sz = 0;
-    const patra = Math.max(1, Math.round((d.vyska || y - min - 1.5) / 3.2));
+    const patra = d.patra || Math.max(1, Math.round((d.vyska || y - min - 1.5) /
+      (material===5 ? 7.3 : material===4 ? 5.4 : 3.2)));
     const patro = Math.max(2.5, (d.vyska || y - min - 1.5) / patra);
     for (let i = 0; i < p.length; i++) {
       const [x, z] = p[i], [xx, zz] = p[(i + 1) % p.length];
@@ -74,20 +83,21 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren) {
       const ux = (xx - x) / delka, uz = (zz - z) / delka;
       const nx = uz * smer, nz = -ux * smer;
       if (delka > nej) { nej = delka; sx = ux; sz = uz; }
-      const sloupce = Math.max(1, Math.round(delka / (2.91 + styl * .65)));
+      const modul = material===1 ? 1.63 : material===5 ? 4.5 : material===4 ? 5.7 : 2.91+styl*.65;
+      const sloupce = Math.max(1, Math.round(delka/modul));
       const stred = (Math.floor(sloupce / 2) + .5) / sloupce;
       const a = x + (xx - x) * stred, b = z + (zz - z) * stred;
       const zem = teren(a, b), vyska = y - zem;
       // Shodná výška všech průčelí drží římsy v jedné rovině i ve svahu.
-      const okna = !d.kamen && !d.sklenik && delka >= 2.45 && vyska >= 2.45;
-      const u = okna ? Math.floor(styl * 233) + i * 19 : d.kamen ? -6 : -1;
+      const okna = !d.kamen && !d.sklenik && delka >= 2.25 && vyska >= 2.45 && y - min >= 2.25;
+      const u = okna ? material * 8192 + Math.floor(styl * 233) + (i*19)%1200 : d.kamen ? -6 : -1;
       const v = okna ? u + sloupce : u, dole = patra - (y - min) / patro;
       bod(x, min, z, c, u, dole, .7); bod(x, y, z, c, u, patra); bod(xx, y, zz, c, v, patra);
       bod(xx, y, zz, c, v, patra); bod(xx, min, zz, c, v, dole, .7); bod(x, min, z, c, u, dole, .7);
-      if (d.stit) {
-        const hloubka = Math.hypot((cx-x)*nx + (cz-z)*nz, 1.4);
+      if (d.stit && d.sedlo == null && !d.modelStrechy) {
+        const hloubka = Math.hypot((cx-x)*nx + (cz-z)*nz, hreben);
         bod(x, y, z, krytina, -3000, 0);
-        bod(cx, y + 1.4, cz, krytina, -3000 + (cx-x)*ux + (cz-z)*uz, hloubka, 1.08);
+        bod(cx, y + hreben, cz, krytina, -3000 + (cx-x)*ux + (cz-z)*uz, hloubka, 1.08);
         bod(xx, y, zz, krytina, -3000 + delka, 0);
       }
       if (okapy && okna) {
@@ -101,19 +111,58 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren) {
         kraj(0,.22,.16,.48); kraj(1,.22,.16,.48); kraj(0,.22,0,.33);
         kraj(0,.22,0,.33); kraj(1,.22,.16,.48); kraj(1,.22,0,.33);
       }
-      if (!zbyva || !okna || delka < 3.8) continue;
+      if (!zbyva || !okna || d.podchod || vyska<2.75 || delka<3.8 || material===5) continue;
       const hodnota = ulice(a, b, nx, nz, cesty) - Math.min(delka, 24);
       if (hodnota < cena && Math.abs(teren(a + ux, b + uz) - teren(a - ux, b - uz)) < .45) {
         cena = hodnota;
         vchod = { a, b, zem, ux, uz, nx, nz, patro, patra };
       }
     }
-    if (!d.stit) for (const t of ShapeUtils.triangulateShape(obrys, [])) {
-      for (let j = 2; j >= 0; j--) {
-        const [x, z] = p[t[j]];
-        // U ploché střechy se řady krytiny řídí nejdelší hranou domu.
-        const u = (x-cx)*sx + (z-cz)*sz, v = (z-cz)*sx - (x-cx)*sz;
-        bod(x, y, z, krytina, d.kamen ? -1 : (tasky ? -3000 : -8000) + u, v);
+    for (const dvur of d.diry || []) {
+      for (let i=0; i<dvur.length; i++) {
+        const [x,z] = dvur[i], [a,b] = dvur[(i+1)%dvur.length];
+        const n = Math.round(Math.hypot(a-x,b-z)/3.2);
+        const u = n && !d.kamen ? material*8192 : -1, v = u>=0 ? u+n : -1;
+        const dole = patra - (y-min)/patro;
+        bod(x,min,z,c,u,dole,.41); bod(x,y,z,c,u,patra,.84); bod(a,y,b,c,v,patra,.84);
+        bod(a,y,b,c,v,patra,.84); bod(a,min,b,c,v,dole,.41); bod(x,min,z,c,u,dole,.41);
+      }
+    }
+    if (d.podchod && d.stit) {
+      const vse = d.diry ? [p,...d.diry].flat() : p;
+      for (const t of ShapeUtils.triangulateShape(obrys,(d.diry||[]).map(vektory))) {
+        for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
+      }
+    }
+    if (d.modelStrechy) {
+      for (const t of sitStrechy(d)) for (const [x,z,h] of t) {
+        const u=(x-cx)*sx+(z-cz)*sz, v=(z-cz)*sx-(x-cx)*sz;
+        bod(x,y+h,z,krytina,-3000+u,v,.85+.23*h/hreben);
+      }
+    } else if (d.sedlo != null) {
+      const vrcholy = bodySedla(d);
+      const [x0,z0] = vrcholy[0], dx = vrcholy[1][0]-x0, dz = vrcholy[1][1]-z0;
+      const delka = Math.hypot(dx,dz);
+      for (const t of svahySedla) for (const k of t) {
+        const [x,z] = vrcholy[k];
+        const u = ((x-x0)*dx + (z-z0)*dz)/delka;
+        const v = ((x-x0)*dz - (z-z0)*dx)/delka;
+        bod(x,k>=4 ? y+hreben : y,z,krytina,-3000+u,v,k>=4 ? 1.08 : .9);
+      }
+      for (const i of [1,3]) {
+        const [x,z] = vrcholy[i], [u,v] = vrcholy[(i+1)%4], [a,b] = vrcholy[i===1 ? 5 : 4];
+        bod(x,y,z,c); bod(a,y+hreben,b,c); bod(u,y,v,c);
+      }
+    } else if (!d.stit) {
+      const diry = (d.diry || []).map(vektory);
+      const vse = diry.length ? [p,...d.diry].flat() : p;
+      for (const t of ShapeUtils.triangulateShape(obrys,diry)) {
+        for (let j=2; j>=0; j--) {
+          const [x,z] = vse[t[j]];
+          const u = (x-cx)*sx+(z-cz)*sz, v = (z-cz)*sx-(x-cx)*sz;
+          bod(x,y,z,krytina,d.kamen ? -1 : (tasky ? -3000 : -8000)+u,v);
+        }
+        if (d.podchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
       }
     }
     if (!vchod) continue;
@@ -134,6 +183,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren) {
     deska(kov, -.49, .49, .26, .83, .069, .069);
     deska(drevo, -.45, .45, .3, .79, .075, .075);
     deska(rimsa, .43, .58, .98, 1.05, .095, .095);
+    if (material===1 || material===4) continue;
     if (y - zem > 2.8 && (patra < 3 || styl > .5)) {
       deska(lak, -1.47, 1.47, 2.75, 2.41, -.01, 1, -9);
       deska(lak, -1.47, 1.47, 2.24, 2.41, 1, 1);

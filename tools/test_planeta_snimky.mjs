@@ -1,0 +1,113 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {gzipSync} from 'node:zlib';
+import {archiv, adresar, poradi} from '../assets/planeta/archiv.js';
+import {sektory, vlastnosti, nahrad} from '../assets/planeta/overture.js';
+import {vyhled} from '../assets/planeta/meritko.js';
+import {ramec, strechaZeSnimku, barvaPole} from '../assets/planeta/snimky.js';
+import {kamera, zasah, shoda, pouzijFotky} from '../assets/planeta/fotopruskum.js';
+import {vyrezSouboru} from '../assets/planeta/vyrezy.js';
+import {ruch} from '../assets/planeta/zivot-okoli.js';
+import {modelDomu} from '../assets/planeta/zastavba.js';
+
+test('PMTiles v3 – Hilbertovo pořadí a chybějící ID mezi běhy',()=>{
+  assert.equal(poradi(0,0,0),0);
+  assert.deepEqual([[0,0],[0,1],[1,1],[1,0]].map(([x,y])=>poradi(1,x,y)),[1,2,3,4]);
+  const find=adresar(Uint8Array.from([2,4,7,3,1,8,2,1,0]));
+  assert.equal(find(6).od,0);
+  assert.equal(find(7),undefined);
+  assert.equal(find(11).od,8);
+  assert.equal(find(12),undefined);
+  assert.throws(()=>adresar(new Uint8Array([128])));
+});
+test('Načte jen hlavičku a vyžádaný kus. Ignorovaný Range se nikdy nečte',async t=>{
+  const telo=gzipSync(Uint8Array.of(10,20));
+  const index=gzipSync(Uint8Array.of(1,1,1,telo.length,1));
+  const b=new Uint8Array(16384+telo.length), d=new DataView(b.buffer);
+  b.set(new TextEncoder().encode('PMTiles'));b[7]=3;
+  for(const [i,n] of [[8,127],[16,index.length],[56,16384]]) d.setBigUint64(i,BigInt(n),true);
+  b.set([2,2,1,0,14],97);b.set(index,127);b.set(telo,16384);
+  const puvodni=globalThis.fetch, cteni=[];
+  t.after(()=>{globalThis.fetch=puvodni;});
+  globalThis.fetch=async (url,{headers:{Range}})=>{
+    cteni.push(Range);
+    const [a,k]=Range.slice(6).split('-').map(Number);
+    return new Response(b.slice(a,k+1),{status:206,headers:{'content-length':k+1-a,'content-range':'bytes '+a+'-'+k+'/'+b.length}});
+  };
+  const mapa=await archiv('https://example.invalid/a',null,16420);
+  assert.deepEqual([...(await mapa.dlazdice(1,0,0))],[10,20]);
+  assert.equal(cteni.length,2);
+  globalThis.fetch=async()=>({status:200,body:{cancel:async()=>{}},arrayBuffer(){assert.fail();}});
+  await assert.rejects(vyrezSouboru('https://example.invalid/a',300,14,null),/archivu/);
+});
+test('Vektorové sektory na obou stranách 180. poledníku, zachování souseda a prázdné mapy',()=>{
+  const s=sektory([179.999,40]);
+  assert(s.some(p=>p.x===0)&&s.some(p=>p.x===16383));
+  const domy=[{p:[[-8,4],[8,4],[8,12],[-8,12]]}];
+  const box=[0,0,16,16];
+  assert.equal(nahrad(domy,{box,domy:[]}),domy);
+  const po=nahrad(domy,{box,domy:[{id:7}]});
+  assert.equal(po.length,2);
+  assert(po[0].p.every(([x])=>x<=0));
+  assert.equal(po[1].id,7);
+});
+test('Přímá výška a patra mají přednost před hustotou zástavby v rastru',()=>{
+  const d={meta:{},vyskyDomu:()=>20};
+  const profil={region:'zapad',valba:0};
+  const model=t=>modelDomu({...vlastnosti(t),p:[[0,0],[20,0],[20,12],[0,12]]},d,profil,()=>1);
+  assert.equal(model({height:5,'@height_source':'OpenStreetMap'}).vyskaOSM,5);
+  assert.equal(model({num_floors:2}).zdroj,'patra');
+  assert.equal(model({}).zdroj,'ghsl');
+  assert.equal(model({facade_color:'#ffaa33'}).omitka,0xffaa33);
+  assert.equal(model({height:15,'@height_source':'jiný'}).vyskaOSM,0);
+  const ob={size:3,step:8,kod:new Uint8Array(9)};
+  assert(ruch({...ob,populace:new Float32Array(1024).fill(15000)})(0,0)>ruch(ob)(0,0));
+});
+test('Shodné zaokrouhlení výřezů, mimo rozsah není žádný obrázek',()=>{
+  assert.equal(ramec([14.4201,50]).ulice,ramec([14.4202,50]).ulice);
+  assert.equal(ramec([0,86]),null);
+  assert.equal(ramec([180,0]),null);
+  const obraz=new Uint32Array(321**2), k=160*321+160;
+  const d={x0:-11,z0:-11,x1:12,z1:12,p:[[-11,-11],[12,-11],[12,12],[-11,12]]};
+  obraz[k]=0xbb6350;
+  assert.equal(strechaZeSnimku(obraz,d),undefined);
+  obraz[k+1]=0xbb6350;
+  const vysledek=strechaZeSnimku(obraz,d);
+  assert.ok((vysledek>>16)>(vysledek&255));
+  assert.equal(strechaZeSnimku(obraz,{...d,barvaStrechy:0x555555}),undefined);
+  assert.equal(strechaZeSnimku(obraz,{...d,diry:[[[-3,-3],[3,-3],[3,3],[-3,3]]]}),undefined);
+  assert.equal(barvaPole(0xaa8741,0,40),0xaa8741);
+});
+test('Fotky jen ze známého zdroje a s licencí, za první stěnu není vidět',()=>{
+  const id='12345678-1234-1234-1234-1234567890ab';
+  const f={id,collection:id,geometry:{type:'Point',coordinates:[0,0]},
+    properties:{'geovisio:producer':'Autor','view:azimuth':0,'pers:interior_orientation':{sensor_array_dimensions:[1600,1000],field_of_view:70},license:'CC-BY-SA-4.0'},
+    assets:{thumb:{href:'https://panoramax.openstreetmap.fr/derivates/12/34/'+id+'/thumb.jpg'}}};
+  const k=kamera(f,[0,0]);
+  assert(k);
+  f.properties.license='proprietary';
+  assert(!kamera(f,[0,0]));
+  f.properties.license='CC-BY-SA-4.0';
+  f.assets.thumb.href='https://example.invalid/derivates/12/34/'+id+'/thumb.jpg';
+  assert(!kamera(f,[0,0]));
+  const prvni={p:[[-12,-17],[12,-17],[12,-16],[-12,-16]]};
+  const dalsi={p:[[-12,-30],[12,-30],[12,-29],[-12,-29]]};
+  assert.equal(zasah(k,[dalsi,prvni],.5).dum,prvni);
+  k.pixely=new Uint8ClampedArray(128*80*4).fill(185);
+  const profil={snimky:{},fasady:[]};
+  pouzijFotky({buildings:[dalsi,prvni]},[k],profil);
+  assert.equal(profil.snimky.fasady,1);
+  assert.equal(dalsi.omitka,undefined);
+  const poz=[{x:0,z:0,vyska:12}];
+  assert.equal(shoda(poz),undefined);
+  assert.equal(shoda([...poz,{x:1,z:0,vyska:12}]),undefined);
+  assert.equal(shoda([...poz,{x:7,z:0,vyska:24}]),undefined);
+  assert.equal(shoda([...poz,{x:10,z:0,vyska:12.4}]),12.2);
+});
+test('Přistání před zdí zachová bod a otočí pohled do volného prostoru',()=>{
+  const p={x:0,y:0,z:0,smer:0};
+  assert.equal(vyhled(p,()=>0),0);
+  const s=vyhled(p,(_x,z)=>z< -2 ? 10 : 0);
+  assert(Math.cos(s)<.14);
+  assert.deepEqual(p,{x:0,y:0,z:0,smer:0});
+});

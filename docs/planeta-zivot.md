@@ -7,24 +7,51 @@ počet aut, jejich rychlost i umístění zvířat jsou **herní odhady**. Hra n
 pohyb skutečných lidí, vozidel ani zvířat. U každého modelu je pro průzkum a
 fotoúkoly k dispozici krátký popis a vysvětlení původu.
 
+## Výška a pohyb cestovatele
+
+Na ulici i na náměstí se místní hustota obyvatel z [GHS-POP](planeta-snimky.md)
+kombinuje s hustotou domů a zastávek. Obytné čtvrti se tak liší od průmyslových
+areálů i při podobném počtu cest. Jde o odhad provozu, stání a pohybu chodců.
+
+Ve scéně odpovídá jedna jednotka jednomu metru. [Cestovatel](../assets/planeta/cestovatel.js)
+měří včetně přilby zhruba 1,80 m. Výšku očí 1,59 m pro pohled z první osoby
+i pro dalekohled [odvozujeme z rozměrů kostry](../assets/planeta/meritko.js).
+Při chůzi rychlostí 1,42 m/s i při běhu rychlostí 3,2 m/s se krok řídí
+skutečně překonanou vzdáleností. Na rovině vyskočíš do výšky přibližně 49 cm.
+[Hráč](../assets/planeta/pohyb.js) vystoupí na obrubník a v podchodu ho při
+vzletu zastaví strop. Kamera za postavou se před zdí přiblíží. Když zbývá
+méně než 2,45 m místa, hra dočasně přepne do pohledu z očí.
+
+## Kde potkáš lidi
+
+[Odhad ruchu](../assets/planeta/zivot-okoli.js) používá čtverce o straně
+100 metrů a přihlíží i k sousedním čtvercům. Započítává plochu a výšku domů,
+počet budov, délku cest, pokryv země i mapové body jako zastávky nebo stojany
+na kola. Čím méně údajů máme, tím méně spolehlivě odhadneme, jak je místo
+rušné. Na pěších plochách z mapy (kód 102) se lidé procházejí, fotografují
+a potkávají ve skupinkách i bez zakreslených tras. U označníků čekají cestující.
+
 ## Na cestě
 
 [Simulace](../assets/planeta/zivot.js) přebírá linie cest z mapy a
 [stranu jízdy](../data/jizda.json) z profilu oblasti. V Riu jezdí auta vpravo,
-v Indii a Keni vlevo. Pokud strana jízdy chybí, auta vynecháme. V Indii
+v Indii a Keni vlevo. Pokud strana jízdy chybí, auta a kola vynecháme. V Indii
 se mezi auty objevují také motorové rikši, v Keni terénní vozy.
 
 - Chodci využívají cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
   Na březích tří připravených výprav se procházejí i po ručně navržených trasách.
-  Pozoruj fotografa u vody, běžce nebo někoho s batohem či taškou z nákupu.
-- Přes den od osmi do sedmi večer potkáš nakupující. Brzy ráno a později
-  odpoledne přibude běžců. Po osmé večer a před půl šestou ráno provoz
-  řídne a autům svítí světla. Rozhoduje herní hodina.
-- Pro auta vybíráme úseky delší než 35 metrů s šířkou alespoň pět metrů.
-  Každé auto jede po jedné linii a na konci se po půlkruhu vrací opačným
-  pruhem. Šířka je orientační. Hra neřeší jednosměrky, průjezdy křižovatkami,
-  přednost ani vzájemné kolize. Na vodě, pod budovami a v prudkém svahu
-  může provoz zmizet.
+- Od osmi do sedmi večer potkáš nakupující. Brzy ráno a později odpoledne
+  přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne
+  a autům svítí světla. Rozhoduje herní hodina.
+- Cyklisté jezdí po cyklostezkách a vybraných ulicích. Pohyb chodidel na
+  pedálech i otáčení výpletu závisí na ujeté vzdálenosti.
+- Pro auta vybíráme úseky delší než 35 metrů s šířkou alespoň pět metrů,
+  u vyznačených jednosměrek tři metry. Šířka je orientační. Na konci
+  obousměrné ulice auto zpomalí a po půlkruhu se vrátí opačným pruhem.
+  Na jednosměrce začne znovu na začátku. Z online map využíváme také typ
+  cesty a dostupná omezení vstupu. Připravené výpravy obsahují méně údajů.
+  Hra neřeší přednost, průjezdy křižovatkami ani vzájemné kolize.
+  Na vodě, pod budovami a v prudkém svahu může provoz zmizet.
 
 ## U vody
 
@@ -39,13 +66,16 @@ výtvarná kompozice. Mimo připravené výpravy tato vrstva zvířata nevklád�
 
 ## Vykreslení a kontrola
 
-[Jedenáct původních modelů](../assets/planeta/zivot-modely.js) vzniká přímo
+[Modely](../assets/planeta/zivot-modely.js) vznikají přímo
 z geometrických těles. Každý typ sdílí jednu geometrii a vykresluje se přes
 `InstancedMesh`. Shader otáčí klouby, kola i hlavy, liší barvy oděvů a
 vzor pruhů zeber. Stejný pohyb využívají stíny. V jednom snímku se vykreslí
-nejvýše 18 jedinců každého typu do vzdálenosti 188 metrů, v úsporném režimu
+nejvýše 25 jedinců každého typu do vzdálenosti 188 metrů, v úsporném režimu
 devět do 125 metrů.
 
 Příkaz `node tools/test_planeta_zivot.mjs` ověří bez sítě tři výpravy,
 oba směry jízdy, neznámou stranu provozu, den a noc, moře, opakovatelnost
 poloh po návratu i uvolnění zdrojů po odchodu.
+Další test `node tools/test_planeta_meritko.mjs` ověřuje výšku očí a přilby,
+rychlost chůze a běhu, výskok, podchody, kameru, hustotu provozu,
+jednosměrky, cyklostezky a pěší náměstí bez cest.

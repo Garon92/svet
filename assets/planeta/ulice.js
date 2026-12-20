@@ -57,3 +57,22 @@ export function omezVybaveni(body) {
     body.length = 1200;
   }
 }
+
+// Šířky jsou v metrech. Údaj o pruzích či jednosměrném provozu má u silnic
+// přednost před obecnou hodnotou. Stejná šířka určuje i umístění provozu.
+const sirky = { motorway: 11, trunk: 10, primary: 8.5, secondary: 7.5, tertiary: 6.5,
+  minor: 5.5, service: 3.5, track: 3, path: 1.65, busway: 6.2 };
+export function cestaZMapy(t) {
+  const trida = t.class, podtrida = t.subclass;
+  let w = sirky[trida];
+  if (!Number.isFinite(w)) return null;
+  const jednosmerka = Number(t.oneway) === -1 ? -1 : Number(t.oneway) === 1 || t.oneway === 'yes' ? 1 : 0;
+  if (trida === 'path') {
+    w = podtrida === 'pedestrian' ? 2.8 : podtrida === 'cycleway' ? 2.25 : podtrida === 'steps' ? 1.9 : 1.65;
+  } else if (t.lanes >= 1 && t.lanes <= 8) w = Math.round(t.lanes*31)/10;
+  else if (t.ramp) w = 3.8;
+  else if (jednosmerka && (trida === 'minor' || trida === 'tertiary')) w = 4.3;
+  else if (t.service === 'driveway' || t.service === 'alley') w = 3;
+  if (t.width > .5 && t.width <= 30) w = Number(t.width);
+  return { w, trida, podtrida, jednosmerka, most:t.brunnel === 'bridge', zakaz:t.access === 'no', bezPesich:t.foot === 'no' };
+}

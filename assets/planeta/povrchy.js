@@ -1,5 +1,5 @@
-import { texturaTerenu } from './podlozi.js?v=472201b5';
-import { fasada } from './fasada.js?v=472201b5';
+import { texturaTerenu } from './podlozi.js?v=439cb937';
+import { fasada } from './fasada.js?v=439cb937';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -27,7 +27,8 @@ float velke = makro.r + .47 * stred.r;
 float drobne = (stred.g + zrnka.g - 1.) * (1.-smoothstep(8.,85.,dal));
 float svah = 1.-smoothstep(.59,.87,patro.y+.12*(makro.b-.5)+.1*(stred.b-.5));
 float dlazba = smoothstep(.40,.64,kryt.x+.18*(stred.r-.5));
-float pisek = max(sucho, smoothstep(.32,.68,kryt.y))*(1.-dlazba);
+float pole = smoothstep(.12,.79,-kryt.y);
+float pisek = max(sucho, smoothstep(.32,.68,kryt.y))*(1.-dlazba)*(1.-pole);
 float rozmanitost = (velke-.72)*.67 + drobne*.38;
 diffuseColor.rgb *= 1. + rozmanitost * (1.-dlazba*.69);
 if (svah>.001 || misto.y > snih-100.) {
@@ -44,6 +45,21 @@ if (svah>.001 || misto.y > snih-100.) {
   vec3 led = mix(vec3(.50,.67,.87), vec3(1.,1.,1.), smoothstep(.7,1.09,zavete));
   vec3 povrch = mix(bridlice,led,sneh)*(.76+.3*velke+.19*drobne);
   diffuseColor.rgb = mix(diffuseColor.rgb,povrch,smoothstep(snih-100.,snih+70.,misto.y));
+}
+if (pole>.01) {
+  // Brázdy se směrem daným parcelou a dvojice stop traktoru.
+  // Při pohledu z výšky mizí dřív, než se rozteč dostane pod pixel.
+  vec2 m = mat2(.932,-.362,.362,.932)*plan;
+  vec2 usek = floor(m/vec2(188.,245.));
+  float smer = hash2(usek);
+  float trasa = mix(m.x,m.y,step(.6,smer))+.65*makro.r;
+  float koreny = .5+.5*cos(trasa*19.6+.78*stred.b);
+  float koleje = abs(abs(mod(trasa+9.,18.)-9.)-.88);
+  float stopa = 1.-smoothstep(.06,.22,koleje);
+  float porost = (.66+.48*stred.r)+.19*koreny*(1.-smoothstep(8.,64.,dal));
+  vec3 plodina = mix(vec3(1.13,.91,.69),vec3(.8,1.05,.86),smer);
+  plodina *= porost * (1.-.24*stopa*(1.-smoothstep(60.,285.,dal)));
+  diffuseColor.rgb *= mix(vec3(1.),plodina,pole*.8);
 }
 if (dlazba>.01 && dal<115.) {
   vec2 m = mat2(.949,-.316,.316,.949)*plan*vec2(4.25,5.25);
@@ -120,4 +136,4 @@ export function materialPovrchu(domy, oblast, noc = { value: 0 }) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=472201b5';
+export { strom } from './vegetace.js?v=439cb937';

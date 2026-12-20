@@ -71,11 +71,11 @@
 #zp .zp-konec { min-width:42px; width:42px; height:42px; background:#ffffff12 }
 #zp .zp-obsah p { color:#e0e8ed; margin:12px 0; font-weight:480; line-height:1.5 }
 #zp .zp-obsah strong { color:var(--min); font-weight:750 }
-#zp .zp-obsah small { font-size:12px; font-weight:500; line-height:1.55; overflow-wrap:anywhere }
+#zp .zp-obsah small { display:block; margin-top:7px; font-size:12px; font-weight:500; line-height:1.55; overflow-wrap:anywhere }
 #zp .zp-obsah button { width:100%; justify-content:flex-start; text-align:left; height:auto; min-height:48px; padding:12px 16px; margin:8px 0; background:#1b4051; border-radius:15px }
 #zp .zp-obsah button:hover { background:#205669 }
 #zp .zp-obsah button span:first-child { font-size:26px; margin-right:4px }
-#zp .zp-obsah a { color:var(--min); display:inline-block; padding:6px 14px 0 0; font-size:13px }
+#zp .zp-obsah a { color:var(--min); display:block; overflow-wrap:anywhere; padding:6px 14px 0 0; font-size:13px }
 #zp .zp-start { background:radial-gradient(ellipse at 50% 0%, #227684, #0d293e 74%); flex-direction:column; gap:12px; text-align:center }
 #zp .zp-start small { font-size:13px }
 #zp .zp-start strong { font-size:clamp(25px,4vw,47px); letter-spacing:-1px }

@@ -1,0 +1,100 @@
+# Podoba konkrétního místa v Živé planetě
+
+Přistání na glóbu používá stejné vyhodnocení podkladů bez ohledu na stát.
+Informace o skutečně využitých vrstvách jsou v nabídce **Data** včetně počtů
+půdorysů a zdrojů fotografií. **Poznat** popisuje objekt pod zaměřovačem.
+Poloha stěny, barva jejího povrchu i výška mohou mít různé zdroje a přesnost.
+Při výpadku služby se dostupné vrstvy skládají samostatně. V režimu bez internetu
+nebo se zákazem od rodiče žádný doplněk nevyžaduje externí přenos.
+
+## Půdorysy, části domů a jejich výška
+
+Základem jsou [vektorové dlaždice atlasu](planeta-online.md).
+[Čtečka PMTiles v3](../assets/planeta/archiv.js) vyhledá v [otevřeném archivu Overture Maps](https://docs.overturemaps.org/examples/overture-tiles/)
+podle Hilbertova pořadí nejvýše šest blízkých dlaždic na úrovni 14.
+Hra využívá vydání 2026-12-16.0, vrstvy building a building_part.
+[Sloučení](../assets/planeta/overture.js) na hranici dlaždice rozřízne původní budovy,
+aby po přidání podrobnější vrstvy nevznikly dva domy na sobě. Pokud části pokrývají
+většinu půdorysu, vynechá společný plášť. Na hranicích, u překrývajících se částí
+nebo při změně vydání mohou vzniknout švy. Neúspěšná či mimořádně řídká dlaždice
+ponechá původní půdorysy. Tři připravené balíčky zachovávají místní síť ulic a budov.
+
+© OpenStreetMap contributors, Overture Maps Foundation. [Zdroje a jejich licence](https://docs.overturemaps.org/attribution/)
+zahrnují [OpenStreetMap](https://www.openstreetmap.org/copyright), Microsoft ML Buildings
+a Google Open Buildings. Vektorové podklady a odvozenou databázi zástavby poskytujeme
+pod [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+[Postup sestavení budov](../assets/planeta/zastavba.js) i [modelování střech](../assets/planeta/strechy.js)
+je dostupný ve zdrojovém kódu.
+
+[Údaj o výšce a patrech](planeta-budovy.md) má přednost před odhady.
+Pokud chybí, lze využít [výškovou a populační síť](../assets/planeta/vysky-domu.js)
+Evropské komise, JRC, v kroku tří úhlových vteřin. To je přibližně 93 m
+v severojižním směru. Východozápadní rozměr se zmenšuje se zeměpisnou šířkou.
+
+- [GHS-BUILT-H R2023A](https://doi.org/10.2905/85005901-3A49-48DD-9D19-6261354F56FE)
+  © Evropská unie, JRC, Pesaresi a Politis (2023), CC BY 4.0. Průměrná výška
+  místní zástavby pro rok 2018 se kombinuje s údaji okolních domů a velikostí
+  půdorysu. Kůlna tak nepřevezme výšku sousedního věžáku.
+- [GHS-POP R2023A](https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE)
+  © Evropská unie, JRC, Schiavina, Freire, Carioli a MacManus (2023), CC BY 4.0.
+  Hustota obyvatel v roce 2020 je odvozena z počtu osob v okolí 3 × 3 buněk.
+  Hra ji promítá do [odhadu ruchu](planeta-zivot.md) společně s denní dobou, cestami,
+  pěšími plochami a zastávkami. Poloha chodců, provoz a parkování jsou simulované.
+
+## Povrch, vegetace a barva střech
+
+[ESA WorldCover](https://esa-worldcover.org/en/data-access) poskytuje přes Terrascope
+barevný kompozit Sentinel-2 z roku 2021 o rozlišení přibližně 10 m.
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+processed by ESA WorldCover consortium. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Zpracování](../assets/planeta/snimky.js) váží barvu podle povrchu, snižuje vliv
+stínů a ponechává sníh i skály. U větších střech vyžaduje nejméně dva přijatelné
+vzorky uvnitř obrysu mimo dvory. Malé střechy mohou sdílet pixel s ulicí nebo stromy.
+Měřítko hry neznamená centimetrovou přesnost podkladů.
+[Zdroje GLAD a ESA pro vegetaci](planeta-porost.md) popisují výšky korun i jejich meze.
+
+## Jak používáme pouliční fotografie
+
+[Panoramax](https://docs.panoramax.fr/federated-catalog/) umožňuje hledat snímky v okolí.
+[Průzkum](../assets/planeta/fotopruskum.js) vybírá z nejvýše 24 záznamů až pět malých
+náhledů z povolených serverů s uvedenou použitelnou licencí, autorem, směrem a úhlem záběru.
+Uživateli zobrazuje autora, licenci, rok a odkaz na metadata v panelu **Data**.
+Fotografie se do atlasu ani herní scény nevkládají. Zpracování probíhá ve workeru na zařízení.
+Odvozené barevné a výškové údaje zveřejňujeme jako otevřená data pod ODbL 1.0 v souladu
+s [podmínkami federovaného katalogu](https://docs.panoramax.fr/federated-catalog/).
+
+Paprsek z místa pořízení snímku najde první viditelnou stěnu. Pro odstín využíváme
+medián světlejších málo členitých ploch nad úrovní očí. Z více pozorovaných fasád
+lze obohatit místní paletu. Záznam v mapě má vždy přednost.
+U vhodných celých panoramat zkoušíme také porovnat úhel přechodu mezi domem a oblohou
+se vzdáleností k průčelí. Odhad výšky vyžaduje dva pohledy alespoň šest metrů od sebe
+se shodou do 14 %. Velká část snímků podmínky nesplní. Záběry mohou být zastaralé,
+GPS nepřesná, výhled zakrytý a fotoaparát nakloněný. Metoda předpokládá vyrovnaný
+horizont. Nevytváří plnou fotogrammetrickou síť. Samotné fotky s uvedeným místem
+bez směru a známého zorného úhlu by snadno obarvily jinou stavbu.
+
+## Přenos, soukromí a ověření
+
+Střed dotazu na kompozit a katalog fotek zaokrouhlujeme na 0,004°. Služby tak
+mohou určit prohlíženou oblast. Adresy náhledů jsou omezené na vybrané veřejné
+servery Panoramaxu. Dotazy jsou bez přihlašovacích údajů. Při aktivním nastavení
+prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů probíhá souběžně.
+
+| Doplněk výřezu | Strop požadavků na data | Lhůta |
+| --- | ---: | ---: |
+| Overture | 3,6 MB | 4,25 s |
+| GHS-BUILT-H a GHS-POP | každá vrstva 1,599 MB | 1,9 s |
+| GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
+| Barevný kompozit | 680 kB | 3 s |
+| Panoramax | katalog 750 kB a 5 × 145 kB | 2,7 s |
+
+[Mezipaměť výřezů](../assets/planeta/vyrezy.js) uchovává jen části veřejných
+verzovaných mapových souborů (cílově do 28 MiB a 112 bloků, nejvýše týden do obnovy).
+Při čtení velkého souboru vyžaduje částečnou odpověď HTTP 206 a přesnou délku.
+Při chybějící podpoře zůstane základní mapa. Snímky z ulic do této mezipaměti neukládáme.
+
+Lokální testy spustí `node --test tools/test_planeta*.mjs`.
+[Průřez](../tools/test_planeta_prurez.cjs) v Chromiu střídá čtyři náhodné body
+na pevnině se čtyřmi náhodnými místy poblíž měst z atlasu. Používá skutečná
+data ze sítě. Proměnná `PLANETA_SEED` určuje losování, `PLANETA_URL` adresu
+testované aplikace a volitelná `PLANETA_FOTO` existující složku pro kontrolní záběry.

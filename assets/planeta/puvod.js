@@ -1,6 +1,7 @@
+import { sitStrechy } from './strechy.js?v=439cb937';
 // „Jak to víme?“ zachovává polohu bodů z mapy. Odstín plochy střechy
 // označuje zdroj výšky, její obrys i osa cesty jsou vždy mapové údaje.
-import { povrch } from './prostor.js?v=472201b5';
+import { povrch, bodySedla, svahySedla } from './prostor.js?v=439cb937';
 
 const MAPA = 0x24e4ce, ODHAD = 0xffad43;
 
@@ -28,11 +29,31 @@ export function mapaPuvodu(T, scena, data, uspora) {
       bod(x, y, z, barva, .69);
       cary.push(start + i, start + (i + 1) % n);
     }
-    if (d.stit) {
-      const vrchol = bod((d.x0 + d.x1) / 2, y + 1.4, (d.z0 + d.z1) / 2, barva, .69);
+    const diry = (d.diry || []).map(p => p.map(([x,z]) => new T.Vector2(x,z)));
+    for (const dvur of diry) {
+      const prvni = body.length/3;
+      for (let i=0; i<dvur.length; i++) {
+        bod(dvur[i].x,y,dvur[i].y,barva,.69);
+        cary.push(prvni+i,prvni+(i+1)%dvur.length);
+      }
+    }
+    if (d.modelStrechy) {
+      const index = new Map();
+      for (const t of sitStrechy(d)) for (const v of t) {
+        if (!index.has(v)) index.set(v, bod(v[0],y+v[2],v[1],barva,.69));
+        plochy.push(index.get(v));
+      }
+    } else if (d.sedlo != null) {
+      const body = bodySedla(d);
+      for (const [x,z] of body.slice(4)) bod(x,y+d.hreben,z,barva,.69);
+      const id = k => start + (k>=4 ? k : (k+d.sedlo)%4);
+      for (const [a,b,c] of svahySedla) plochy.push(id(a),id(b),id(c));
+      cary.push(id(4),id(5));
+    } else if (d.stit) {
+      const vrchol = bod((d.x0 + d.x1) / 2, y + (d.hreben ?? 1.4), (d.z0 + d.z1) / 2, barva, .69);
       for (let i = 0; i < n; i++) plochy.push(start + i, vrchol, start + (i + 1) % n);
     } else {
-      for (const [a, b, c] of T.ShapeUtils.triangulateShape(obrys, [])) {
+      for (const [a, b, c] of T.ShapeUtils.triangulateShape(obrys, diry)) {
         plochy.push(start + a, start + b, start + c);
       }
     }

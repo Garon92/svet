@@ -4,18 +4,27 @@
 // -1 doplněk, -5 čára, -6 kámen, -7 dveře, -8 zábradlí, -9 markýza, -10 lucerna.
 export const fasada = `
 if (patro.x >= 0. && dal < 630.) {
+  // Horní část souřadnice U vybírá druh fasády. Všechny druhy se vykreslí najednou.
+  float druh = floor(patro.x/8192.);
   vec2 klic = floor(patro), uvOkna = fract(patro);
   float nahoda = hash2(klic);
   float sloupec = hash2(vec2(klic.x,11.));
   float dx = abs(uvOkna.x - .5), y = uvOkna.y;
   bool parter = klic.y == 0.;
-  bool vyloha = parter && sloupec > .62;
-  bool rolety = okenice && !vyloha && sloupec > .21;
+  bool vyloha = parter && sloupec > .62 && druh<3.5 && druh!=1.;
+  bool rolety = okenice && !vyloha && sloupec > .21 && druh==0.;
   float pul = vyloha ? .364 : (evropa ? .183 : .209);
   float spodek = vyloha ? .133 : .236;
   float vrsek = evropa ? .821 : .79;
   vec3 zed = diffuseColor.rgb;
   float blizko = 1. - smoothstep(45.,160.,dal);
+  if (druh==1.) { pul=.465; spodek=.095; vrsek=.887; }
+  if (druh==4.) { pul=.31; spodek=.616; vrsek=.824; }
+  if (druh==5.) {
+    pul=.149;
+    spodek=.29;
+    vrsek=.71+sqrt(max(0.,pul*pul-dx*dx))*.67;
+  }
 
   // Omítka, stín u římsy, masivní sokl a v přízemí oddělené pásy kamene.
   vec2 zdivo = vec2(patro.x,misto.y*.31);
@@ -28,6 +37,18 @@ if (patro.x >= 0. && dal < 630.) {
     zed = mix(zed,vec3(.39,.35,.29),.3) * (.93-.31*spoj*blizko);
   }
 
+  if (druh==2.) {
+    vec2 cihly = vec2(patro.x*11.,misto.y*12.);
+    cihly.x += .5*mod(floor(cihly.y),2.);
+    vec2 spara = abs(fract(cihly)-.5);
+    vec3 ci = zed * (.79+.37*hash2(floor(cihly)));
+    ci = mix(ci,vec3(.39,.34,.29),smoothstep(.42,.489,max(spara.y,spara.x*.946)));
+    zed = mix(zed,ci,1.-smoothstep(8.,32.,dal));
+  } else if (druh==3.) {
+    float tramy = misto.y*6.2;
+    zed *= .82 + .35*noise2(vec2(patro.x*1.6,tramy*5.)) - .21*smoothstep(.88,.97,fract(tramy));
+  } else if (druh==4.) zed *= 1.+.093*cos(patro.x*163.)*blizko;
+
   if (patro.y > 0.) {
     // Vržený stín překladu a parapetu. Okno má ostění, vlastní rám a příčky.
     if (dx < pul+.08 && y < spodek && y > spodek-.087) {
@@ -35,9 +56,9 @@ if (patro.x >= 0. && dal < 630.) {
     }
     if (dx < pul+.052 && y > vrsek+.034 && y < vrsek+.067) zed *= 1.18;
     if (dx < pul+.038 && y > spodek-.034 && y < vrsek+.034) {
-      zed = mix(zed,vec3(.91,.855,.735),.81);
+      zed = druh==1. ? vec3(.075,.112,.14) : mix(zed,vec3(.91,.855,.735),.81);
       if (dx < pul+.023 && y > spodek-.015 && y < vrsek+.017) {
-        vec3 ram = vyloha ? vec3(.09,.104,.104) : (okenice ? vec3(.18,.091,.052) : vec3(.59,.53,.42));
+        vec3 ram = vyloha || druh==1. ? vec3(.09,.104,.104) : (okenice ? vec3(.18,.091,.052) : vec3(.59,.53,.42));
         zed = ram * .62;
         if (dx < pul && y > spodek && y < vrsek) {
           float h = (y-spodek)/(vrsek-spodek);
@@ -47,7 +68,10 @@ if (patro.x >= 0. && dal < 630.) {
           vec3 sklo = mix(vec3(.024,.045,.062), vec3(.32,.54,.73), nebe*(.4+.46*nahoda));
           sklo += vec3(.083,.11,.14) * (h*.62 + nahoda*.22);
           float jas = 1.;
-          if (vyloha && dal < 100.) {
+          if (druh==1.) {
+            float opar = smoothstep(-.4,.5,-pohled.y+.08*h);
+            sklo = mix(sklo,mix(vec3(.029,.092,.146),vec3(.43,.69,.796),opar),.54+.35*sloupec);
+          } else if (vyloha && dal < 100.) {
             // Stupňovité police uvnitř výlohy, v důsledku paralaxy za sklem.
             vec2 vnitrek = vec2(uvOkna.x+.18*(pohled.x+pohled.z),h+.22*pohled.y);
             vec2 police = vnitrek * vec2(15.,4.);
@@ -68,6 +92,7 @@ if (patro.x >= 0. && dal < 630.) {
           sklo *= .46+.54*smoothstep(.0,.043,osteni);
           sklo *= .57+.43*smoothstep(.0,.11,vrsek-y);
           float pric = min(dx,abs(h-.72)*.66);
+          if (druh==1.) pric = .36;
           if (vyloha) pric = min(abs(dx-.128),abs(h-.82)*.66);
           float deleni = (1.-smoothstep(.006,.013,pric)) * (1.-smoothstep(70.,180.,dal));
           zed = mix(sklo,ram,deleni);

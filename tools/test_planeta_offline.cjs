@@ -15,7 +15,9 @@ const assert = require('node:assert/strict');
     p.on('request', (r) => {
       // MapLibre po návratu na glóbus žádá vlastní světový přehled (úrovně 0–3).
       // Pro výřez hry jsou výšky vždy na úrovni 10–13 a vektory od úrovně 11.
-      if (/^https:\/\/(tiles\.openfreemap\.org\/planet|s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/\d{2}\/)/.test(r.url()) && r.resourceType() === 'fetch') mapa.push(r.url());
+      const doplnek = /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
+        r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU');
+      if (doplnek || (/^https:\/\/(tiles\.openfreemap\.org\/planet|s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/\d{2}\/)/.test(r.url()) && r.resourceType() === 'fetch')) mapa.push(r.url());
     });
     await p.goto(zaklad + '?test=1', { waitUntil: 'domcontentloaded' });
     await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
@@ -68,6 +70,7 @@ const assert = require('node:assert/strict');
       await klik(id);
       const m = await p.locator('#zp').evaluate((d) => d.mereni);
       assert.equal(m.zaloha, !['kochi', 'naivasha'].includes(id));
+      assert.ok(!m.vrstvy.overture && !m.vrstvy.druzice && !m.vrstvy.foto && !m.vrstvy.populace && !m.vrstvy.ghsl);
       console.log(id, m.zaloha ? 'přehled' : 'místní mapa', m.startMs, 'ms');
     }
     assert.deepEqual(mapa, []);

@@ -1,9 +1,9 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { krajina } from './krajina.js?v=472201b5';
-import { pohyb } from './pohyb.js?v=472201b5';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=472201b5';
+import { krajina } from './krajina.js?v=439cb937';
+import { pohyb } from './pohyb.js?v=439cb937';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=439cb937';
 const adresa = new URL('./svet.js', import.meta.url);
 adresa.search = new URL(import.meta.url).search;
 

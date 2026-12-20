@@ -1,14 +1,16 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=472201b5';
+import { doplnRelief, doplnVodu } from './relief.js?v=439cb937';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=472201b5';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=439cb937';
+
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=439cb937';
+import { cestaZMapy } from './ulice.js?v=439cb937';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
 const R = 1280, STEP = 8, N = 2 * R / STEP + 1;
 const rad = Math.PI / 180;
-const silnice = { motorway: 12, trunk: 10, primary: 9, secondary: 8, tertiary: 7, minor: 5.5, service: 3.5, track: 3, path: 1.6 };
 const pokryv = { wood: 10, grass: 30, farmland: 40, rock: 60, sand: 60, ice: 70, wetland: 90 };
 const zastavba = new Set(['residential', 'commercial', 'industrial', 'retail', 'school', 'university', 'hospital', 'garages']);
 
@@ -179,10 +181,11 @@ function preved(data, m, { i, j, x }, buf) {
       const dlazba = typ === 'transportation' && f.type === 3 && trida === 'path' &&
         ['pedestrian', 'footway', 'plaza'].includes(t.subclass) && t.surface !== 'unpaved' && !t.brunnel;
       if (typ === 'transportation' && !dlazba) {
-        const w = silnice[trida];
-        if (f.type !== 2 || !Number.isFinite(w)) continue;
+        if (f.type !== 2) continue;
+        const cesta = cestaZMapy(t);
+        if (!cesta) continue;
         for (const linie of f.loadGeometry()) {
-          for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, w, p });
+          for (const p of clipPolyline(linie.map(bod), box)) if (p.length > 1) data.roads.push({ id, ...cesta, p });
         }
         continue;
       }
@@ -202,14 +205,20 @@ function preved(data, m, { i, j, x }, buf) {
         });
         if (p.length < 3) continue;
         if (typ === 'building') {
-          const plocha = p.reduce((soucet, [a, b], n) => {
-            const [c, d] = p[(n + 1) % p.length];
-            return soucet + a * d - b * c;
-          }, 0) / 2;
-          if (Math.abs(plocha) < 6) continue;
-          const h = t.render_height > 0 && t.render_height < 1200 ? t.render_height : 0;
+          if (plocha(p) < 3) continue;
+          const diry = [];
+          for (let l=1; l<poly.length; l++) {
+            const dvur = clipPolygon(poly[l].map(bod), box);
+            const cisty = dvur.filter(([x,z],k) => {
+              const dalsi = dvur[(k+1)%dvur.length];
+              return dalsi[0] !== x || dalsi[1] !== z;
+            });
+            if (cisty.length>=3 && plocha(cisty)>=1) diry.push(cisty);
+          }
           // OpenMapTiles sdružuje i nepřilehlé půdorysy do jednoho prvku.
-          data.buildings.push({ id: `${id}/${x}/${j}/${cast}`, h, p });
+          const dum = { id: `${id}/${x}/${j}/${cast}`, ...atributyBudovy(t), p };
+          if (diry.length) dum.diry = diry;
+          data.buildings.push(dum);
         } else {
           const diry = poly.slice(1).map((prstenec) => clipPolygon(prstenec.map(bod), box));
           if (dlazba) {
@@ -265,30 +274,6 @@ async function vektory(data, m, sit) {
       await zahod(adresa(m.tiles[i]));
     }
   }
-}
-
-// Při překročení rozpočtu mají přednost blízké objekty a na okraji
-// i delší domovní bloky a hlavní tahy. Nevznikne prázdný vnější prstenec.
-function omez(data, seznam, pocet, vrcholy) {
-  if (seznam.length <= pocet && seznam.reduce((n, o) => n + o.p.length, 0) <= vrcholy) return;
-  const poradi = seznam.map((prvek) => {
-    let vzdalenost = Infinity, delka = 0;
-    const { p, w } = prvek;
-    for (let i = 0; i < p.length; i++) {
-      const [x, z] = p[i];
-      vzdalenost = Math.min(vzdalenost, x * x + z * z);
-      if (i) delka += Math.hypot(x - p[i - 1][0], z - p[i - 1][1]);
-    }
-    return { prvek, cena: vzdalenost / ((w || 1) * Math.sqrt(1 + delka)) };
-  });
-  poradi.sort((a, b) => a.cena - b.cena);
-  let n = 0;
-  for (const { prvek } of poradi) {
-    if (n === pocet || prvek.p.length > vrcholy) { data.meta.limited = true; continue; }
-    seznam[n++] = prvek;
-    vrcholy -= prvek.p.length;
-  }
-  seznam.length = n;
 }
 
 function voda(data) {
@@ -373,8 +358,9 @@ export async function online(origin, internet = true) {
     try { await doplnVodu(data, mezery); }
     catch { /* Bez přehledu lze dál použít alespoň výšku vůči hladině moře. */ }
   }
-  omez(data, data.buildings, 4800, 44000);
-  omez(data, data.roads, 3200, 23000);
+  meta.domy = vyberSektory(data.buildings, 18000, 112000);
+  meta.cesty = vyberSektory(data.roads, 6500, 46000);
+  if (meta.domy.vynechano || meta.cesty.vynechano || meta.zaloha) meta.limited = true;
   voda(data);
   if (data.dlazba) {
     for (let i = 0; i < data.cover.length; i++) {

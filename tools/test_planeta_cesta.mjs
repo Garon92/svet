@@ -46,3 +46,20 @@ test('Dlouhý okruh na severu nikdy nevynutí návrat přes kilometr stranou', (
     }
   }
 });
+test('Přechod hranice mapy v podchodu pokračuje pod střechou, i při vzletu', () => {
+  const m = zacatek({ id: 'online', origin:[14,50] });
+  const a = { x: 890, z: 0, y: 75, smer: .3, sklon: -.5, leti:false, vy:0, stoji:true };
+  const n = soused(m,a);
+  const dum = { x0:-144, x1:-124, z0:-8, z1:8, y:19, min:8, vyska:11, podchod:true,
+    p:[[-144,-8],[-124,-8],[-124,8],[-144,8]] };
+  const f = pohyb({ domy:[dum], size:2, step:400, heights:[5,5,5,5] }, [0,0], 0, assert.fail);
+  prenes(m,a,n,f,-70);
+  blizko(f.p.x,-134);
+  blizko(f.p.y,5);
+  f.krok(1,0,1,0,false);
+  blizko(f.p.rychlost,1.42);
+  prenes(m,{...a, leti:true, stoji:false, y:76},n,f,-70);
+  assert.ok(f.p.leti && f.p.y >= 6 && f.p.y+1.8 < 8);
+  f.krok(.05,0,0,1,false);
+  assert.ok(f.p.leti && f.p.y+1.8 < 8);
+});

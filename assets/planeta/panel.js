@@ -189,6 +189,12 @@ export function panel(d, akce, misto, hrat, signal) {
       $('misto strong').textContent = m.nazev;
       $('zdroje').textContent = zaklad.data.meta?.zaloha ? 'Přehled · NOAA ETOPO · Natural Earth · © RESOLVE 2017' :
         (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
+      const { meta, oblast } = zaklad.data;
+      if (meta?.overture) $('zdroje').textContent += ' · Overture';
+      if (m.id === 'online' && (meta?.worldcover || oblast.snimky.druzice)) $('zdroje').textContent += ' · ESA';
+      if (oblast.snimky.porost) $('zdroje').textContent += ' · GLAD';
+      if (oblast.snimky.odhady || oblast.snimky.populace) $('zdroje').textContent += ' · GHSL';
+      if (oblast.snimky.prameny) $('zdroje').textContent += ' · Panoramax';
       $('start').hidden = true;
       platno.focus({ preventScroll: true });
       const { size, domy } = zaklad.data;

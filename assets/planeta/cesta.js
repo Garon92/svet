@@ -1,5 +1,5 @@
 // Posouváme vždy o celé díly. Když se hráč otočí, vrací se ke stejnému středu a stejnému osivu.
-import { DIL, doMapy, zMapy } from './prostor.js?v=472201b5';
+import { DIL, doMapy, zMapy } from './prostor.js?v=439cb937';
 const KROK = DIL * 4;
 const pol = (m) => Math.abs(m.origin[1]) > 85;
 
@@ -32,9 +32,13 @@ export function prechod(m, p, novy) {
 
 export function prenes(m, stary, novy, pohyb, rozdilHladin) {
   const p = pohyb.p, [x, z] = mistniBod(m, stary, novy);
-  const zem = pohyb.zem(x, z);
+  // Při přechodu podchodem zachováme výšku hráče vůči spodní hraně stavby.
+  const prenesenaY = stary.y + rozdilHladin;
+  const zem = pohyb.zem(x, z, prenesenaY);
+  const strop = pohyb.strop(x, z, prenesenaY);
   const leti = stary.leti || zem <= 0;
-  const y = stary.stoji && !leti ? zem : Math.max(zem + (leti ? 1.4 : 0), stary.y + rozdilHladin);
+  const minimum = zem + (leti ? 1.4 : 0);
+  const y = stary.stoji && !leti ? zem : Math.max(zem, Math.min(strop - 1.81, Math.max(minimum, prenesenaY)));
   let smer = stary.smer;
   if (pol(m) || pol(novy)) {
     const [u, v] = mistniBod(m, { x: stary.x + Math.sin(smer), z: stary.z - Math.cos(smer) }, novy);

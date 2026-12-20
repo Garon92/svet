@@ -1,3 +1,4 @@
+import { POSTAVA, KYCLE } from './meritko.js?v=439cb937';
 // Vlastní model cestovatele. Chodidla v počátku, pohled k −Z, rozměry v metrech.
 // Volba z „Můj cestovatel“ určuje barvu výstroje a doplňky přilby.
 const BARVY = {
@@ -97,17 +98,17 @@ export function vytvorCestovatele(T, ikona = '🧒') {
   const { kloub, dil, spoj } = stavebnice(T);
   const lak = BARVY[ikona] || BARVY['🧒'], bila = 0xfff9e9, kov = 0x668298, tmava = 0x172b43;
   const modra = 0x175e82, sklo = 0x082b46, azur = 0x51f9ff, zlata = 0xffc333;
-  const boky = kloub(null, 0, .66, 0);
-  const trup = kloub(boky, 0, .04, 0);
-  const hlava = kloub(trup, 0, .51, 0);
+  const boky = kloub(null, 0, KYCLE, 0);
+  const trup = kloub(boky, 0, POSTAVA.trup, 0);
+  const hlava = kloub(trup, 0, POSTAVA.krk, 0);
   const sal = kloub(trup, -.168, .485, .12);
   dil(boky, tmava, 0, .009, 0, .207, .115, .142, .65);
-  dil(trup, bila, 0, .235, 0, .222, .244, .15, .65);
+  dil(trup, bila, 0, .25, 0, .222, .269, .15, .65);
   dil(trup, tmava, 0, .04, 0, .221, .043, .162, .46);
   dil(trup, kov, 0, .041, -.16, .055, .036, .01, .4);
   dil(trup, modra, 0, .3, -.144, .081, .058, .017, .45);
   dil(trup, azur, 0, .31, -.162, .045, .009, .004, .4);
-  dil(trup, lak, 0, .482, 0, .223, .065, .201, .7);
+  dil(trup, lak, 0, .494, 0, .223, .079, .201, .7);
   dil(sal, lak, -.17, -.043, .025, .181, .052, .025, .64, .22);
   dil(sal, lak, -.181, .014, .016, .2, .061, .031, .58, -.13);
   dil(sal, zlata, -.315, .031, .016, .015, .062, .032, .5, -.13);
@@ -152,9 +153,9 @@ export function vytvorCestovatele(T, ikona = '🧒') {
     dil(trup, kov, x, .041, .246, .093, .045, .095, .52);
     dil(trup, azur, x, .008, .246, .085, .021, .087, .55);
 
-    const paze = kloub(trup, .252 * s, .366, 0);
-    const loket = kloub(paze, 0, -.207, 0);
-    dil(paze, bila, 0, -.128, 0, .087, .09, .091, .79);
+    const paze = kloub(trup, .24 * s, .408, 0);
+    const loket = kloub(paze, 0, -.255, 0);
+    dil(paze, bila, 0, -.153, 0, .087, .125, .091, .79);
     dil(paze, lak, 0, -.025, 0, .096, .104, .1, .73);
     dil(loket, tmava, 0, -.014, 0, .075, .075, .077);
     dil(loket, bila, 0, -.112, 0, .083, .102, .089, .68);
@@ -163,13 +164,13 @@ export function vytvorCestovatele(T, ikona = '🧒') {
     dil(loket, tmava, -.051 * s, -.25, -.06, .035, .051, .043);
 
     const stehno = kloub(boky, .118 * s, 0, 0);
-    const koleno = kloub(stehno, 0, -.269, 0);
-    const kotnik = kloub(koleno, 0, -.251, 0);
-    dil(stehno, modra, 0, -.123, 0, .101, .19, .112, .71);
+    const koleno = kloub(stehno, 0, -POSTAVA.stehno, 0);
+    const kotnik = kloub(koleno, 0, -POSTAVA.holen, 0);
+    dil(stehno, modra, 0, -.17, 0, .097, .226, .112, .71);
     dil(koleno, tmava, 0, -.023, 0, .092, .107, .101);
     dil(koleno, bila, 0, -.007, -.072, .077, .081, .049, .73);
-    dil(koleno, bila, 0, -.163, 0, .096, .113, .1, .64);
-    dil(koleno, lak, 0, -.118, 0, .099, .035, .103, .56);
+    dil(koleno, bila, 0, -.203, 0, .09, .157, .1, .64);
+    dil(koleno, lak, 0, -.151, 0, .095, .035, .103, .56);
     dil(kotnik, tmava, 0, -.045, -.041, .103, .091, .15, .58);
     dil(kotnik, lak, 0, -.051, -.114, .1, .064, .092, .54);
     dil(kotnik, kov, 0, -.12, -.046, .105, .02, .161, .41);
@@ -177,6 +178,7 @@ export function vytvorCestovatele(T, ikona = '🧒') {
     return { s, paze, loket, stehno, koleno, kotnik };
   });
   const model = spoj();
+  hlava.scale.set(.69, POSTAVA.prilba, .74);
   const proud = plameny(T);
   trup.add(proud);
   proud.position.set(0, .01, .246);
@@ -184,30 +186,33 @@ export function vytvorCestovatele(T, ikona = '🧒') {
 
   let cas = 0, faze = 0, chuze = 0, beh = 0, let_ = 0, skok = 0;
   // Rychlosti v m/s, čas v sekundách. Plynulé přechody i při změně směru ve vzduchu.
-  function krok(dt, rychlost, leti, naZemi, vy = 0) {
+  function krok(dt, rychlost, leti, naZemi, vy = 0, smer = 1) {
     if (!Number.isFinite(rychlost)) rychlost = 0;
     cas += dt;
     const k = 1 - Math.exp(-15 * dt);
     const rychle = Math.min(1, rychlost / 18);
     chuze += ((naZemi && !leti ? Math.min(1, rychlost / 1.3) : 0) - chuze) * k;
-    beh += (Math.min(1, Math.max(0, (rychlost - 2) / 3)) - beh) * k;
+    beh += (Math.min(1, Math.max(0, (rychlost - 1.55) / (POSTAVA.beh - 1.55))) - beh) * k;
     let_ += (Number(leti) - let_) * k;
     skok += (Number(!naZemi && !leti) - skok) * k;
-    faze += dt * (6.6 + 6.4 * beh) * chuze;
+    // Jeden cyklus tvoří dva kroky. Frekvence se řídí ujetou dráhou,
+    // délka kroku roste od pomalé chůze k běhu.
+    const delka = .73 + .36 * beh;
+    if (naZemi && !leti) faze += dt * smer * Math.PI * rychlost / delka;
     const krok_ = Math.sin(faze), dech = Math.sin(cas * 2.8);
     const naklon = chuze * (.055 + .19 * beh) + let_ * (.08 + rychle * .65);
     // Při chůzi je podrážka stojné nohy celou dobu na zemi.
-    const uhel = krok_ * chuze * (.5 + .21 * beh);
-    boky.position.y = .14 + .52 * Math.cos(uhel) + .058 * chuze * beh * krok_ ** 4 + .022 * dech * let_;
+    const uhel = chuze * Math.asin(krok_ * (.53 + .22 * beh));
+    boky.position.y = POSTAVA.chodidlo + (POSTAVA.stehno + POSTAVA.holen) * Math.cos(uhel) + .022 * dech * let_;
     boky.rotation.y = .14 * krok_ * chuze;
-    trup.position.y = .04 + .006 * dech;
+    trup.position.y = POSTAVA.trup + .006 * dech;
     trup.rotation.set(-naklon, -2 * boky.rotation.y, .025 * krok_ * chuze);
     hlava.rotation.set(.78 * naklon + .025 * dech, boky.rotation.y + .09 * Math.sin(cas * 1.27) * (1 - chuze), 0);
     sal.rotation.set(0, .12 + .45 * let_ + .1 * Math.sin(cas * 8), .39 - .51 * let_ + .09 * Math.sin(cas * 9));
     for (const { s, paze, loket, stehno, koleno, kotnik } of strany) {
       const swing = s * krok_ * chuze;
-      const zvednuti = Math.max(0, s * Math.cos(faze)) ** 2 * chuze;
-      const ohyb = zvednuti * (.64 + .69 * beh) + .52 * skok + let_ * (.44 + .16 * s);
+      const zvednuti = Math.max(0, s * smer * Math.cos(faze)) ** 2 * chuze;
+      const ohyb = zvednuti * (.79 + .65 * beh) + .52 * skok + let_ * (.44 + .16 * s);
       stehno.rotation.x = s * uhel + .49 * ohyb + skok * (.29 + .27 * s) - naklon * let_;
       koleno.rotation.x = -ohyb;
       kotnik.rotation.x = -s * uhel + .25 * ohyb - .4 * let_;

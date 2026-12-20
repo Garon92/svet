@@ -53,7 +53,9 @@ vysvětluje panel **Data**.
 
 Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit výchozí pozici.
 **Data** ukazují polohu, výšku, typ nejbližšího povrchu nebo půdorys pod hráčem.
-Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Přesnost limitují původní měření.
+Zobrazí také rozdíl mezi zapsanou výškou domu a odhadem. Na každém místě ukazují, které
+[mapy, družicové snímky a fotografie](planeta-snimky.md) se podařilo použít.
+[Budovy](planeta-budovy.md) a [porost](planeta-porost.md) mají podle lokality různou přesnost.
 Fasády, stromy, slunečníky, rybářské sítě, lodě i ptáky dokresluje hra. Provoz lanovky je modelový.
 
 Při zapnutém [zvýraznění](../assets/planeta/puvod.js) jsou tyrkysové obrysy domů a osy
@@ -221,3 +223,15 @@ přistání, návrat přes nabídku, výběr bodu na mapě a ukončení workeru.
 3. Porovnali jsme denní i večerní odrazy na pobřeží Ria a na jezeře Naivasha.
    V Chromiu a WebKitu jsme kontrolovali také rostliny, bouřkovou oblohu a přechody
    počasí. Mobilní ovládání jsme ověřovali v emulaci.
+
+### Měřítko a skutečné okolí při přistání
+
+1. Výška očí vychází z modelu cestovatele. V pohledu zezadu je při chůzi kamera
+   3,5 m za hráčem, na výšku 3,8 m. Při vzletu se plynule vzdálí. Blízko zdi může
+   sama přejít k pohledu z očí. Pokud by výchozí záběr zcela zakryla stěna, při
+   libovolném přistání se postava rozhlédne do volného směru na stejném místě.
+2. Vyzkoušeli jsme vyhodnocení výšek domů, místních fasád a střech, porostu a ruchu.
+   Hra zachovává funkci při výpadku jednotlivých mapových služeb. Ukázky na glóbu
+   doplňuje [zkouška na vylosovaných souřadnicích](../tools/test_planeta_prurez.cjs).
+3. Zmenšení odstupu kamery posunulo střed pohledu v Paříži mezi nosníky. Výchozí
+   pohled teď míří k vyhlídkovému patru. Výpravy ověřujeme v Chromiu i WebKitu.
