@@ -40,6 +40,13 @@ const assert = require('node:assert/strict');
     assert.equal(await stranka.locator('.zp-legenda span').count(),3);
     await klik('.zp-legenda');
     assert.equal((await cti()).puvod, false);
+    // Po kliknutí na mizející legendu musí hra dál přijímat klávesy.
+    if (!dotyk) {
+      await kl.press('m');
+      assert.equal((await cti()).puvod,true);
+      await kl.press('m');
+      assert.equal((await cti()).puvod,false);
+    }
 
     // Přímé klepnutí do krajiny i výběr středu záběru musí otevřít encyklopedii.
     await klik('.zp-svet');

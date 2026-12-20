@@ -1,4 +1,4 @@
-import { omez, meze, uvnitr } from './prostor.js?v=f9996463';
+import { omez, meze, uvnitr } from './prostor.js?v=ef895bd4';
 
 // Vrcholy sdílejí výšku i na švu mapových dlaždic. Niveleta mostu
 // vychází z nástupů, pod vodou se nikdy neřídí hloubkou říčního dna.

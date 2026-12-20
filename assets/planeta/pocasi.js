@@ -1,5 +1,5 @@
-import { generator, omez } from './prostor.js?v=f9996463';
-import { sezona, smerSlunce } from './obdobi.js?v=f9996463';
+import { generator, omez } from './prostor.js?v=ef895bd4';
+import { sezona, smerSlunce } from './obdobi.js?v=ef895bd4';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {

@@ -1,8 +1,8 @@
-import { hloubkaVody } from './spad.js?v=f9996463';
-import { prekazky } from './prekazky.js?v=f9996463';
-import { kolizePamatek } from './pamatky.js?v=f9996463';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=f9996463';
-import { POSTAVA, povrchCesty } from './meritko.js?v=f9996463';
+import { hloubkaVody } from './spad.js?v=ef895bd4';
+import { prekazky } from './prekazky.js?v=ef895bd4';
+import { kolizePamatek } from './pamatky.js?v=ef895bd4';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=ef895bd4';
+import { POSTAVA, povrchCesty } from './meritko.js?v=ef895bd4';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.

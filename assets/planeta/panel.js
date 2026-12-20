@@ -1,5 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=f9996463';
+import { stavPodkladu } from './podklady.js?v=ef895bd4';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -169,7 +169,10 @@ export function panel(d, akce, misto, hrat, signal) {
   return {
     platno, rekni, otevri, zavri, zacni, uvolni,
     legenda(zapnout) {
-      $('legenda').hidden = !zapnout;
+      // Skrytím aktivního tlačítka by se klávesnice vrátila na stránku pod hrou.
+      const legenda = $('legenda');
+      if (!zapnout && legenda.contains(document.activeElement)) platno.focus({ preventScroll: true });
+      legenda.hidden = !zapnout;
       $('info').setAttribute('aria-pressed', zapnout);
       zprava.hidden = true;
     },

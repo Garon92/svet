@@ -1,4 +1,4 @@
-import { meze, uvnitr } from './prostor.js?v=f9996463';
+import { meze, uvnitr } from './prostor.js?v=ef895bd4';
 
 // Dlouhá zeď plavební komory mívá jen building=yes a výšku.
 // Samotná blízkost řeky nebo typ střechy pro přeznačení domu nestačí.

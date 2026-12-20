@@ -1,33 +1,33 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=f9996463';
-import { atlas, oblast, upravEverest } from './oblasti.js?v=f9996463';
-import { upravPodklad } from './pamatky.js?v=f9996463';
-import { modelDomu, okoliDomu } from './zastavba.js?v=f9996463';
-import { oddelZvonice } from './zvonice.js?v=f9996463';
-import { sjednotRady } from './rady-domu.js?v=f9996463';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=f9996463';
-import { mobiliar, smerMobiliaru } from './mobiliar.js?v=f9996463';
+import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=ef895bd4';
+import { atlas, oblast, upravEverest } from './oblasti.js?v=ef895bd4';
+import { upravPodklad } from './pamatky.js?v=ef895bd4';
+import { modelDomu, okoliDomu } from './zastavba.js?v=ef895bd4';
+import { oddelZvonice } from './zvonice.js?v=ef895bd4';
+import { sjednotRady } from './rady-domu.js?v=ef895bd4';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=ef895bd4';
+import { mobiliar, smerMobiliaru } from './mobiliar.js?v=ef895bd4';
 
-import { prechod, obruba } from './krizovatka.js?v=f9996463';
-import { zahon } from './osev.js?v=f9996463';
-import { obrysOkoli } from './horizont.js?v=f9996463';
-import { okoliTerenu } from './podlozi.js?v=f9996463';
+import { prechod, obruba } from './krizovatka.js?v=ef895bd4';
+import { zahon } from './osev.js?v=ef895bd4';
+import { obrysOkoli } from './horizont.js?v=ef895bd4';
+import { okoliTerenu } from './podlozi.js?v=ef895bd4';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=f9996463';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=f9996463';
-import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=f9996463';
-import { podrobneDomy, spojDomy } from './overture.js?v=f9996463';
-import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=f9996463';
-import { upravBreh, zdiNabrezi } from './brehy.js?v=f9996463';
-import { terenMesta } from './podklad-mesta.js?v=f9996463';
-import { pruchody } from './pruchody.js?v=f9996463';
-import { mostniPole, urciPrechody } from './mostni-pole.js?v=f9996463';
-import { pripravSpad, hloubkaVody } from './spad.js?v=f9996463';
-import { pripravMosty, konstrukce, stupne } from './mosty.js?v=f9996463';
-import { cetnost, rozestupy, vyberKmen } from './koruny.js?v=f9996463';
-import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=f9996463';
-import { porost } from './porost.js?v=f9996463';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=ef895bd4';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=ef895bd4';
+import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=ef895bd4';
+import { podrobneDomy, spojDomy } from './overture.js?v=ef895bd4';
+import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=ef895bd4';
+import { upravBreh, zdiNabrezi } from './brehy.js?v=ef895bd4';
+import { terenMesta } from './podklad-mesta.js?v=ef895bd4';
+import { pruchody } from './pruchody.js?v=ef895bd4';
+import { mostniPole, urciPrechody } from './mostni-pole.js?v=ef895bd4';
+import { pripravSpad, hloubkaVody } from './spad.js?v=ef895bd4';
+import { pripravMosty, konstrukce, stupne } from './mosty.js?v=ef895bd4';
+import { cetnost, rozestupy, vyberKmen } from './koruny.js?v=ef895bd4';
+import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=ef895bd4';
+import { porost } from './porost.js?v=ef895bd4';
 
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
@@ -557,7 +557,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=f9996463');
+      const { online } = await import('./online.js?v=ef895bd4');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {
@@ -579,7 +579,7 @@ self.onmessage = async ({ data: zprava }) => {
     const zastavba = pripojeno && !pomalu ? vyskyDomu(bod) : null;
     const jemne = pripojeno && !onlineRezim ? podrobnosti(bod,false,true) : null;
     const hory = pripojeno && !onlineRezim && !pomalu ?
-      import('./online.js?v=f9996463').then(m=>m.dohled(data)).catch(()=>{}) : null;
+      import('./online.js?v=ef895bd4').then(m=>m.dohled(data)).catch(()=>{}) : null;
     const obyvatele = pripojeno && !pomalu ? obyvatelstvo(bod) : null;
     if (onlineRezim) {
       data = await zaklad;

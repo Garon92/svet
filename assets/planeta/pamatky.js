@@ -1,6 +1,6 @@
 // Jednotky jsou metry. Zeměpisné body, rozměry a zdroje viz docs/planeta-pamatky.md.
 // Worker připraví pouze polohu a podklad. Trojrozměrný model vznikne jednou pro celý výřez.
-import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=f9996463';
+import { zMapy, omez, povrch, generator, meze, uvnitr } from './prostor.js?v=ef895bd4';
 
 const stavby = [
   { id: 'eiffel', nazev: 'Eiffelova věž', bod: [2.294479, 48.858296], a: 62.5, b: 62.5, h: 330, uhel: .716,

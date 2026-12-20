@@ -1,14 +1,14 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=f9996463';
+import { doplnRelief, doplnVodu } from './relief.js?v=ef895bd4';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=f9996463';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=ef895bd4';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=f9996463';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=f9996463';
-import { zaznamenejBreh } from './brehy.js?v=f9996463';
-import { vyuziti } from './puda.js?v=f9996463';
-import { cestaZMapy } from './ulice.js?v=f9996463';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=ef895bd4';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=ef895bd4';
+import { zaznamenejBreh } from './brehy.js?v=ef895bd4';
+import { vyuziti } from './puda.js?v=ef895bd4';
+import { cestaZMapy } from './ulice.js?v=ef895bd4';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -429,7 +429,7 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=f9996463';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=ef895bd4';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;

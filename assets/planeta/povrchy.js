@@ -1,8 +1,8 @@
-import { N, prameny, osvetli } from './horizont.js?v=f9996463';
-import { povetrnost, jemnyRelief } from './materialy.js?v=f9996463';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=f9996463';
-import { texturaTerenu } from './podlozi.js?v=f9996463';
-import { fasada } from './fasada.js?v=f9996463';
+import { N, prameny, osvetli } from './horizont.js?v=ef895bd4';
+import { povetrnost, jemnyRelief } from './materialy.js?v=ef895bd4';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=ef895bd4';
+import { texturaTerenu } from './podlozi.js?v=ef895bd4';
+import { fasada } from './fasada.js?v=ef895bd4';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -190,4 +190,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=f9996463';
+export { strom } from './vegetace.js?v=ef895bd4';

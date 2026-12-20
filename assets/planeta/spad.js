@@ -1,4 +1,4 @@
-import { omez, povrch } from './prostor.js?v=f9996463';
+import { omez, povrch } from './prostor.js?v=ef895bd4';
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.
