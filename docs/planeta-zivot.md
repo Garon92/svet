@@ -39,8 +39,15 @@ a potkávají ve skupinkách i bez zakreslených tras. U označníků čekají c
 
 [Postavy](../assets/planeta/zivot-lide.js) se rozhlížejí, mrkají, nesou
 nákup či zvednou fotoaparát. Za deště někteří chodci rozevřou deštník.
-V zimě si obléknou šálu a čepici. Je-li aktivní místní předpověď, jejich
-oblečení se řídí také teplotou.
+V zimě si obléknou bundu, šálu a čepici. Za horka potkáš častěji lidi
+v krátkých kalhotách a tričku. Oblečení ovlivňuje aktivita a počasí.
+Při zapnutém místním počasí má přednost teplota z předpovědi. Jinak ji hra
+odhaduje podle přírodního pásu, nadmořské výšky, roční a denní doby.
+
+Účes, tělesné proporce, odstín pleti a doplňky se mezi postavami liší.
+Hra těmto znakům nepřiřazuje žádnou národnost. Neznáme složení skutečného
+davu na ulici. Rozdíly mezi místy se projevují především v oblečení,
+činnostech a hustotě pohybu.
 
 [Chodci](../assets/planeta/zivot-chodci.js) porovnávají volné místo před
 sebou i po stranách. Při míjení odhadují, kam druhý člověk dojde za další
@@ -63,8 +70,20 @@ jsou domyšlené. Pokud je příliš blízko dům či prudký svah, přístřeš
 
 [Simulace](../assets/planeta/zivot.js) přebírá linie cest z mapy a
 [stranu jízdy](../data/jizda.json) z profilu oblasti. V Riu jezdí auta vpravo,
-v Indii a Keni vlevo. Pokud strana jízdy chybí, auta a kola vynecháme. V Indii
-se mezi auty objevují také motorové rikši, v Keni terénní vozy.
+v Indii a Keni vlevo. Když v hrubé mapě chybí část pobřeží, lze pro
+dopravu odhadnout stranu jízdy podle jediného státu do osmi kilometrů.
+Druhý stát ve vzdálenosti do dvanácti kilometrů od středu výřezu odhad
+vyloučí. U vozidla takový odhad vysvětluje volba **Poznat**.
+Odhad státu neslouží pro cestovní pas ani pro volbu místních zvířat.
+Pokud strana jízdy chybí, jedoucí auta a kola vynecháme.
+
+[Modely vozů](../assets/planeta/zivot-vozy.js) mají různé rozvory,
+poloměry pneumatik a tvary střech a podběhů. Krátká městská auta se častěji
+objevují v úzkých rušných ulicích. Na širších cestách mimo města je větší
+šance potkat pick-up. Míjejí tě i sedany, kombi, SUV a dodávky.
+Hra přidává skútry častěji v teplých oblastech a v části jižní a jihovýchodní
+Asie a východní Afriky i motorové rikši. Jde o výtvarný odhad podle prostředí.
+Hra nemá údaje z registru vozidel ani z dopravních kamer.
 
 - Chodci využívají hlavně cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
   Na vybraných křižovatkách hra odhaduje polohu přechodu. Pruhy na asfaltu,
@@ -107,6 +126,37 @@ pak význam obou ulic a strana příjezdu. Ve hře jde o zjednodušené rozhodov
 Skutečné dopravní značky, světelné fáze i místní pravidla se mohou lišit.
 Na velmi složitých křižovatkách nebo při načtení nového kusu mapy se mohou
 dva modely překrýt. Hra nesimuluje nehody.
+
+## Parkoviště
+
+Kde je v mapě obrys parkoviště, navrhne hra [rozvržení míst](../assets/planeta/zivot-stani.js).
+Přednost mají řady vedle zakreslených průjezdů. Když průjezdy chybí, určuje
+směr nejdelší hrana plochy. Mezi protilehlými řadami se nechává ulička široká
+přibližně šest metrů. Jedno stání zabírá 2,64 × 5,2 m. Hra kontroluje rohy,
+vnitřní ostrovy a odstup od dalších řad i vozovky.
+
+Značení a [zaparkovaná auta](../assets/planeta/zivot-parkovani.js) používají
+stejný návrh. Auta se mohou lišit směrem zaparkování a drobným natočením.
+Část míst necháváme prázdných. Hra vynechá auta na prudkém svahu, v budově
+nebo u místa přistání. Obsazenost ani přesný počet a rozměry stání z mapy neznáme.
+
+## Lodě v přístavu
+
+[Rozmístění lodí](../assets/planeta/zivot-lode.js) vychází z obrysů či os mol,
+marín, kotvišť a zastávek přívozu v online mapě. U mola v maríně může vzniknout
+řada plachetnic, kajutových lodí a menších člunů. U jiných mol zkoušíme
+podélné stání a v pracovních přístavech přibývají lodě s volnou zadní
+palubou. Pro přívoz hledáme delší stranu mola poblíž značky zastávky.
+Jestliže mapa v okolí neuvádí žádná mola ani vhodná kotviště,
+samotná vodní plocha pro přidání lodí nestačí.
+
+Kontrolujeme hloubku pod délkou a šířkou trupu, nábřeží, budovy, blízké
+mosty a sousední plavidla. U vody se spádem používáme místní hladinu.
+Při výběru nástrojem **Poznat** se u lodi zobrazí vysvětlení původu.
+Poloha mola neříká, jestli u něj dnes opravdu kotví loď. Polohu, velikost
+a druh každé lodi odhaduje hra. Počet současně zobrazených modelů omezuje
+výkon zařízení. V připravených pobřežních výpravách zůstávají také ručně
+rozmístěné čluny a plachetnice.
 
 ## Co uslyšíš
 

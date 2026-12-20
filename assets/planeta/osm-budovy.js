@@ -2,14 +2,14 @@
 // Používáme jen typ a stavební atributy, bez adres, názvů a ID osob.
 // https://www.esri.com/arcgis-blog/products/arcgis-living-atlas/mapping/live-openstreetmap-data-in-arcgis
 import { PbfReader } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove } from './prostor.js?v=ef895bd4';
-import { nacti } from './snimky.js?v=ef895bd4';
-import { atributyBudovy, plocha } from './zastavba.js?v=ef895bd4';
+import { metry, meze, vBudove } from './prostor.js?v=dab74465';
+import { nacti } from './snimky.js?v=dab74465';
+import { atributyBudovy, plocha } from './zastavba.js?v=dab74465';
 
 const amerika='services6.arcgis.com/Do88DoK2xjTUCXd1';
 const evropa='services-eu1.arcgis.com/zci5bUiJ8olAal7N';
 const asie='services-ap1.arcgis.com/iA7fZQOnjY9D67Zx';
-const servery={NA:amerika,CA:amerika,SA:amerika,EU:evropa,AF:evropa,AS:asie,AU:asie};
+export const servery={NA:amerika,CA:amerika,SA:amerika,EU:evropa,AF:evropa,AS:asie,AU:asie};
 const zaklad='building,building_levels,height,building_material,building_colour,roof_shape,building_min_level,amenity';
 const navic=',man_made,historic,min_height,roof_colour,roof_height,roof_direction,roof_orientation';
 const posvatne=new Set(['church','mosque','chapel','shrine','cathedral','temple','synagogue','religious']);

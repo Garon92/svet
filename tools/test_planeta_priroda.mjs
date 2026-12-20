@@ -171,6 +171,19 @@ test('Břeh sleduje vektorový obrys a nábřeží nevysune mořské dno nad hla
   assert.ok(zdi>=16);
 });
 
+test('Otevřený břeh bez budov dostane zpevněnou hranu jen v úseku zakresleného nábřeží',()=>{
+  const d=rovina(17);
+  zaznamenejBreh(d,[[[3,-64],[64,-64],[64,64],[3,64]]],[-64,-64,64,64]);
+  const kod=Uint8Array.from(d.heights,(_,i)=>i%17>8?80:30);
+  for(let i=0;i<kod.length;i++) if(kod[i]===80) d.heights[i]=-1;
+  d.ploty=[{druh:'quay',p:[[3,-32],[3,0],[3,16]]}];
+  upravBreh(d,kod);
+  const h=povrch(d);
+  assert.ok(d.nabrezi[8*17+9]>1 && !d.nabrezi[15*17+9]);
+  blizko(h(0,0),h(2,0));
+  assert.ok(h(2.98,0)>2.98 && h(3.02,0)<0 && h(2,56)<h(2,0));
+});
+
 test('Město vyrovná falešnou vyvýšeninu pod stavbou a zachová DMR i sklon',()=>{
   const d=rovina(23,9);
   d.buildings=[{}];

@@ -1,14 +1,15 @@
-import { autobus, dodavka } from './zivot-autobusy.js?v=ef895bd4';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=ef895bd4';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=ef895bd4';
+import { karoserie, skutr, riksa } from './zivot-vozy.js?v=dab74465';
+import { autobus, dodavka } from './zivot-autobusy.js?v=dab74465';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=dab74465';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=dab74465';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
 const tmava = 0x182333, bila = 0xfff9e3, kov = 0x92acbc, sklo = 0x23556e;
-const zlata = 0xffb71e, vlasy = 0x432627;
-const plet = -1, lak = -2, pruhy = -3, svetlo = -4, barvaVozu = -5, zadniSvetlo = -6, autosklo = -7;
+const zlata = 0xffb71e;
+const plet = -1, lak = -2, pruhy = -3, svetlo = -4;
 
-function stavebnice(T) {
+export function stavebnice(T) {
   const pozice = [], barvy = [], klouby = [], povrchy = [], index = [];
   const c = new T.Color(), bod = new T.Vector3(), q = new T.Quaternion(), osa = new T.Vector3(0, 1, 0);
   const koule = new T.SphereGeometry(1, 8, 5), bedna = new T.BoxGeometry(2, 2, 2);
@@ -131,6 +132,22 @@ function stavebnice(T) {
       }
     }
   }
+  // Pravidelná síť z průřezů. Křivky sousedních řad mají společné
+  // normály, což vyhlazuje přechod mezi blatníkem a bokem karoserie.
+  function pas(rgb,rady,rub=false) {
+    const n=rady[0].length;
+    c.setHex(rgb<0 ? 0xffffff : rgb);
+    for(let i=0;i<rady.length;i++) for(let j=0;j<n;j++) {
+      const k=pozice.length/3;
+      pozice.push(...rady[i][j]);
+      c.toArray(barvy,barvy.length);
+      klouby.push(...kost);
+      povrchy.push(Math.max(0,-rgb));
+      if(!i || !j) continue;
+      if(rub) index.push(k-1-n,k-1,k-n,k-1,k,k-n);
+      else index.push(k-1-n,k-n,k-1,k-1,k-n,k);
+    }
+  }
   function spoj() {
     const g = new T.BufferGeometry();
     g.setIndex(index);
@@ -141,7 +158,7 @@ function stavebnice(T) {
     for (const geo of [koule, bedna, kabina, valec, kuzel]) geo.dispose();
     return g;
   }
-  return { list, destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
+  return { pas, list, destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
 }
 
 // Rozvor 1,07 m. Šlapky, nohy i výplet se animují podle ujeté vzdálenosti.
@@ -203,111 +220,6 @@ function cyklista({ box, oval, tyc, kloub, obruc }) {
     kloub(s*12,x,0,0);
     oval(bila,x,0,-.04,.061,.052,.129);
     box(tmava,x,-.055,0,.051,.014,.049);
-  }
-}
-
-function vozidlo({ plech, box, okna, oval, tyc, kloub }, typ) {
-  const stoji = typ === 'zaliv' || typ === 'stani';
-  const riksa = typ === 'riksa', jeep = typ === 'terenni';
-  const w = riksa ? .665 : jeep ? .944 : .851, d = riksa ? 1.33 : 1.945;
-  const r = riksa ? .255 : jeep ? .399 : .319;
-  const karoserie = riksa ? 0x0d6254 : jeep ? 0xc4995b : barvaVozu;
-  if (typ === 'zaliv') {
-    box(0x757679,0,-.076,0,1.17,.071,2.52);
-    for (const s of [-1,1]) box(0xe4ddca,0,-.003,s*2.41,1.088,.003,.042);
-  }
-  function kolo(x, z) {
-    kloub(z<0 ? 19 : 6, x, r, z);
-    tyc(tmava, [x - .118, r, z], [x + .118, r, z], r);
-    for (const s of x === 0 ? [-1, 1] : [Math.sign(x)]) {
-      tyc(kov, [x, r, z], [x + s * .13, r, z], .64 * r);
-      for (let i = 0; i < 5; i++) {
-        const a = i * 2 * Math.PI / 5;
-        box(tmava, x + .13 * s, r + r * .41 * Math.cos(a), z + r * .41 * Math.sin(a), .008, r * .14, r * .082, a);
-      }
-      tyc(tmava, [x, r, z], [x + s * .148, r, z], .16 * r);
-    }
-    kloub();
-    if(x && !riksa) {
-      for(let i=0;i<9;i++) {
-        const a=i*Math.PI/8;
-        box(tmava,Math.sign(x)*(w+.003),r+(r+.039)*Math.sin(a),z+(r+.039)*Math.cos(a),
-          .014,.027,r*.233,-Math.PI/2-a);
-      }
-    }
-  }
-  box(tmava, 0, r + .02, 0, w * .91, .104, d);
-  if (riksa || jeep) box(karoserie, 0, r + .295, .055, w, .256, d - .075);
-  else plech(karoserie,0,r+.321,0,w,.314,d);
-  if (riksa) {
-    box(0xeca713, 0, 1.198, -.891, .615, .458, .061, .31);
-    box(sklo, 0, 1.26, -.926, .539, .299, .046, .31);
-    box(0x15382e, 0, 1.172, 1.193, w, .476, .08);
-    box(sklo, 0, 1.32, 1.279, .431, .141, .02);
-    box(zlata, 0, 1.747, .236, w + .058, .093, 1.09);
-    box(tmava, 0, 1.641, .236, w + .049, .029, 1.075);
-    box(tmava, 0, .865, .788, .595, .106, .283);
-    oval(0x97d5ea, 0, 1.028, -.274, .19, .315, .158);
-    oval(0xa56646, 0, 1.383, -.28, .137, .157, .13);
-    oval(vlasy, 0, 1.485, -.28, .144, .078, .127);
-    kolo(0, -1.032);
-  } else {
-    if (jeep) box(autosklo, 0, r + .856, .15, w * .9, .349, 1.33);
-    else okna(autosklo, 0, r + .839, .15, w * .9, .253, 1.33);
-    if (jeep) box(0x615342,0,r+1.249,.15,w*.93,.069,1.376);
-    else plech(karoserie,0,r+1.128,.28,w*.94,.063,1.085);
-    box(bila, 0, r + .29, d, .194, .065, .029);
-    if (jeep) {
-      tyc(tmava, [0, .969, d], [0, .969, d + .245], .346);
-      tyc(kov, [0, .969, d], [0, .969, d + .261], .175);
-    }
-  }
-  box(tmava, 0, r + .153, -d, w * .97, .059, .057);
-  box(tmava, 0, r + .32, .005 - d, w * .38, .088, .034);
-  if (!riksa) {
-    box(bila, 0, r + .221, -d-.034, .196, .05, .02);
-    box(tmava, 0, r + .146, d+.009, w*.96, .049, .051);
-    box(kov, 0, r + .347, -d-.034, .058, .026, .012);
-    for(let i=0;i<3;i++) box(0x415058,0,r+.265+i*.048,-d-.03,.286,.008,.006);
-    if (!jeep) {
-      box(tmava,0,r+.415,d+.016,.47,.012,.014);
-      box(kov,0,r+.446,d+.034,.045,.033,.014);
-      tyc(tmava,[.28,r+.625,1.488],[.07,r+.718,1.452],.012);
-      box(tmava,.035,r+.718,1.452,.333,.013,.012,-.332);
-      box(stoji ? 0x901923 : zadniSvetlo,0,r+1.063,1.338,.16,.017,.024);
-      box(karoserie,0,r+1.122,1.363,.766,.032,.076);
-      for(const s of [-1,1]) {
-        box(kov,.698*s,r+.225,d+.051,.069,.032,.017);
-        box(tmava,.698*s,r+.225,d+.067,.052,.022,.006);
-        box(tmava,s*w,r+.337,.19,.004,.217,.007);
-        box(kov,s*w,r+.551,.133,.008,.009,1.195);
-      }
-    }
-  }
-  for (const s of [-1, 1]) {
-    for (const z of riksa ? [-.679, .481, 1.137] : jeep ? [-1.14, -.144, 1.44] : [.19]) {
-      box(riksa ? tmava : karoserie, s * w * .903, r + (riksa ? .95 : .858), z, .036, riksa ? .45 : jeep ? .387 : .262, .044);
-    }
-    if (!riksa) {
-      if (!jeep) {
-        box(karoserie, s * w * .903, r + .839, -.956, .033, .348, .049, .717);
-        box(karoserie, s * w * .903, r + .839, 1.39, .033, .28, .068, -.332);
-      } else {
-        box(tmava, s * w * .78, r + 1.369, .17, .044, .044, 1.21);
-      }
-      for (const z of [-.01, .96]) box(kov, s * w, r + .426, z, .024, .027, .113);
-    }
-    box(riksa ? zlata : tmava, s * w, r + .183, 0, .016, .029, d * .95);
-    box(stoji ? 0xb9cbd2 : svetlo,.677*s*w,r+.376,-d+.016,.155,.066,.039,0,.099*s);
-    if(!riksa) {
-      box(stoji ? 0xbb6721 : -17,s*w*.895,r+.402,-d+.038,.044,.058,.032,0,.08*s);
-      box(stoji ? 0xbb6721 : -17,s*w*.686,r+.415,d+.05,.132,.013,.012);
-      box(kov,s*w*.624,r+.182,-d-.053,.118,.016,.018);
-    }
-    box(stoji ? 0x912524 : zadniSvetlo, .686 * s * w, r + .4, d, .131, .07, .053);
-    box(tmava, .99 * s * w, r + .77, riksa ? -.86 : -1.03, .112, .066, .066);
-    kolo(s * (w - .054), d * .636);
-    if (!riksa) kolo(s * (w - .054), -d * .63);
   }
 }
 
@@ -431,13 +343,16 @@ function uprav(shader, cas, jeClovek, zPrirody) {
 }
 
 // Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
-export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
+export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan') {
   const m = stavebnice(T);
   const zPrirody=!!priroda[typ];
   if(zPrirody) priroda[typ](m);
   else if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
   else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
-  else if (['auto', 'terenni', 'riksa', 'stani', 'zaliv'].includes(typ)) vozidlo(m, typ);
+  else if (['auto','stani','zaliv'].includes(typ)) karoserie(m,typVozu,typ);
+  else if (typ==='skutr') skutr(m);
+  else if (typ==='riksa') riksa(m);
+  else if (typ==='terenni') karoserie(m,'suv',typ);
   else if (typ === 'autobus') autobus(m,vlevo);
   else if (typ === 'dodavka') dodavka(m);
   else if (typ === 'kolo') cyklista(m);
@@ -445,7 +360,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   const geo = m.spoj();
   const jeClovek=lide.has(typ);
   if(jeClovek) geo.setAttribute('gestoZ',new T.InstancedBufferAttribute(new Float32Array(pocet*3),3).setUsage(T.DynamicDrawUsage));
-  const vozidloSeSklem=['autobus','dodavka','auto','riksa','terenni','stani','zaliv'].includes(typ);
+  if(jeClovek) geo.setAttribute('vzhledZ',new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
+  const vozidloSeSklem=['autobus','dodavka','auto','skutr','riksa','terenni','stani','zaliv'].includes(typ);
   for(const jmeno of jeClovek ? ['levaZ','pravaZ','postojZ'] : ['provozZ']) {
     geo.setAttribute(jmeno,new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
   }
@@ -453,7 +369,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
   geo.setAttribute('zivot', stav);
   const rozmery={
     autobus:[1.23,1.47,4.14], dodavka:[1.014,1.06,2.4], terenni:[1.02,.92,2.13],
-    riksa:[.756,.94,1.36], kolo:[.315,.875,.914], zebra:[.38,.83,1.39], hroch:[.65,.83,1.4],
+    skutr:[.35,.8,.904], riksa:[.756,.94,1.36], kolo:[.315,.875,.914], zebra:[.38,.83,1.39], hroch:[.65,.83,1.4],
     liska:[.143,.33,.41], kapybara:[.235,.31,.598], tapir:[.38,.6,1.02],
     ara:[.091,.139,.24], holub:[.072,.125,.17], pevec:[.046,.102,.107],
     kachna:[.113,.129,.247], pes:[.162,.317,.423], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
@@ -469,13 +385,25 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
     shader.uniforms.zObalka={value:obalka};
     const signal = vozidloSeSklem ? `zBrzdi=provozZ.w;
        zOdbocuje=step(.5,provozZ.y*sign(position.x))*step(.47,fract(zCas*1.52+zivot.z));` : '';
-    const zima = jeClovek ? `
-      if(postojZ.z>.5) {
-        // V chladu přibude pod krátkým oděvem funkční vrstva.
-        if(povrchZ==25.) vColor.rgb=vec3(.021,.029,.045);
-        if(povrchZ==24.)
-          vColor.rgb=mix(vec3(.048,.067,.095),vec3(.149,.198,.217),fract(zivot.z*47.));
-      }` : '';
+    const odev=jeClovek ? `
+      float typUcesu=fract(zivot.z*47.);
+      if(povrchZ>=41. && povrchZ<=44.) vColor.rgb=typUcesu<.32 ? vec3(.022,.012,.01) :
+        typUcesu<.58 ? vec3(.107,.043,.018) : typUcesu<.71 ? vec3(.25,.083,.026) :
+        typUcesu<.87 ? vec3(.42,.247,.111) : vec3(.295,.274,.261);
+      if(povrchZ==45.) vColor.rgb=vec3(.039,.071,.086);
+      if(povrchZ==25. && vzhledZ.z<.724) {
+        float f=fract(zivot.z*131.);
+        vColor.rgb=f<.24 ? vec3(.021,.039,.068) : f<.55 ? vec3(.043,.092,.147) :
+          f<.74 ? vec3(.13,.129,.15) : f<.86 ? vec3(.31,.24,.135) : vec3(.056,.076,.059);
+      }
+      if(povrchZ==24. && vzhledZ.z<.601)
+        vColor.rgb=mix(vec3(.048,.067,.095),vec3(.119,.136,.164),fract(zivot.z*47.));
+      if(povrchZ==46. || ((povrchZ==2. || povrchZ==24.) && vzhledZ.z<=.415)) {
+        float f=fract(zivot.z*13.);
+        vColor.rgb=f<.21 ? vec3(.066,.099,.156) : f<.44 ? vec3(.038,.049,.056) :
+          f<.635 ? vec3(.219,.073,.068) : f<.846 ? vec3(.119,.124,.071) :vec3(.425,.272,.114);
+      }
+      if(povrchZ==47.) vColor.rgb=vec3(.017,.027,.039);` : '';
     shader.vertexShader = 'uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
         zPoloha=position+vec3(0.,0.,.096*zivot.z);
@@ -503,7 +431,6 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
           if(povrchZ==37.) vColor.rgb*=.517;
         }
         if(povrchZ==1. || povrchZ==24. || povrchZ==25.) vColor.rgb=mix(vec3(.185,.068,.035),vec3(.99,.664,.415),fract(zivot.z*11.3));
-        ${zima}
         if(povrchZ==8.) {
           float f=fract(zivot.z*47.);
           vColor.rgb=f<.32 ? vec3(.022,.012,.01) : f<.58 ? vec3(.107,.043,.018) :
@@ -522,8 +449,13 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
         if(povrchZ==12.) vColor.rgb=vec3(.022,.017,.016);
         if(povrchZ==5.) {
           float f=fract(zivot.z*17.);
-          vColor.rgb=f<.38 ? vec3(.87,.86,.81) : f<.61 ? vec3(.29,.32,.36) :
-            f<.74 ? vec3(.018,.035,.056) : f<.88 ? vec3(.63,.054,.032) : vec3(.024,.219,.46);
+          vColor.rgb=f<.21 ? vec3(.89,.895,.876) : f<.35 ? vec3(.421,.456,.484) :
+            f<.49 ? vec3(.034,.042,.053) : f<.585 ? vec3(.154,.166,.183) :
+            f<.646 ? vec3(.149,.198,.213) : f<.706 ? vec3(.368,.271,.187) :
+            f<.75 ? vec3(.096,.174,.159) : f<.83 ? vec3(.584,.044,.032) :
+            f<.87 ? vec3(.206,.017,.024) : f<.929 ? vec3(.017,.095,.229) :
+            f<.964 ? vec3(.098,.301,.469) : vec3(.751,.365,.061);
+          vColor.rgb*=.855+.27*fract(zivot.z*97.);
         }
         if(povrchZ==6.) vColor.rgb=vec3(.44,.015,.008);
         if(povrchZ==16.) {
@@ -543,7 +475,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
           float f=fract(zivot.z*31.);
           if(f<.41) vColor.rgb=f<.1 ? vec3(.022,.048,.083) : f<.21 ? vec3(.84,.78,.63) :
             f<.31 ? vec3(.091,.218,.14) : vec3(.38,.09,.19);
-        }`);
+        }
+        ${odev}`);
     const brzdovaSvetla = vozidloSeSklem ? `
         if(zPovrch==6.) totalEmissiveRadiance+=vec3(.97,.03,.004)*(.68*zNoc+1.63*zBrzdi);
         if(zPovrch==17.) totalEmissiveRadiance+=vec3(1.87,.635,.019)*zOdbocuje;` : '';
@@ -570,12 +503,13 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false) {
     if(vozidloSeSklem) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
       // Jemný přechod oblohy a odraz na skle pod ostrým úhlem.
-      if(zPovrch==7. || zPovrch==15.) {
+      if(zPovrch==5. || zPovrch==7. || zPovrch==15.) {
         vec3 pohled=normalize(vViewPosition);
         vec3 odraz=inverseTransformDirection(reflect(-pohled,normal),viewMatrix);
         float fresnel=pow(1.-clamp(dot(normal,pohled),0.,1.),3.);
         vec3 barvaOblohy=mix(vec3(.045,.065,.074),vec3(.43,.664,.83),smoothstep(-.05,.41,odraz.y));
-        diffuseColor.rgb=mix(diffuseColor.rgb,barvaOblohy,(.21+.53*fresnel)*(1.-.56*zNoc));
+        float odlesk=zPovrch==5. ? .018+.22*fresnel : .21+.53*fresnel;
+        diffuseColor.rgb=mix(diffuseColor.rgb,barvaOblohy,odlesk*(1.-.56*zNoc));
       }
     `);
   };

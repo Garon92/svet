@@ -1,19 +1,19 @@
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=ef895bd4';
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=ef895bd4';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=dab74465';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=dab74465';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=ef895bd4';
-import { panel } from './panel.js?v=ef895bd4';
-import { mapaPuvodu } from './puvod.js?v=ef895bd4';
-import { srazky } from './srazky.js?v=ef895bd4';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=ef895bd4';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=ef895bd4';
-import { ozvuceni } from './zvuky.js?v=ef895bd4';
-import { zacatek } from './cesta.js?v=ef895bd4';
-import { proud } from './proud.js?v=ef895bd4';
-import { vytvorCestovatele } from './cestovatel.js?v=ef895bd4';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=ef895bd4';
+import { tipNaZvire } from './zivot.js?v=dab74465';
+import { panel } from './panel.js?v=dab74465';
+import { mapaPuvodu } from './puvod.js?v=dab74465';
+import { srazky } from './srazky.js?v=dab74465';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=dab74465';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=dab74465';
+import { ozvuceni } from './zvuky.js?v=dab74465';
+import { zacatek } from './cesta.js?v=dab74465';
+import { proud } from './proud.js?v=dab74465';
+import { vytvorCestovatele } from './cestovatel.js?v=dab74465';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=dab74465';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=ef895bd4';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=dab74465';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -164,6 +164,7 @@ export function otevri(api) {
       druzice: snimky.druzice, strechy: snimky.strechy, foto: snimky.prameny?.length || 0,
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
+      ...Object.fromEntries(['oddeleneChodniky','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles'].map(k=>[k,data.meta?.[k]||0])),
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
       koleje: data.meta?.koleje || 0, zavesy: data.meta?.zavesy || 0,
       spad: !!data.meta?.spad, dohled: data.pohori ? 40960 : 0, usgs3dep: !!data.meta?.usgs3dep,
@@ -324,6 +325,20 @@ export function otevri(api) {
       const sn = data.oblast.snimky, v = merit.vrstvy;
       if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
+      if (v.parkoviste) radek('Parkoviště', 'Mapa ukazuje obrys parkoviště. Značky stání, počet aut a jejich rozmístění odhaduje hra.');
+      if (v.sportoviste) radek('Sportoviště', 'Hra zná polohu hřišť. Čáry, vybavení a tvar tribun odhaduje podle sportu a rozměrů plochy.');
+      if (v.pristavy) radek('V přístavu', 'Na mapě hledáme mola, přístaviště a kotviště. Lodě a jejich místa vybírá hra. Skutečné lodě odsud mohou odplout.');
+      if (v.plotyMapa || v.plotyOdhad) radek('Ploty a zídky',
+        (v.plotyMapa ? 'Část oplocení je zapsaná v mapě. ' : '') +
+        (v.plotyOdhad ? 'U některých zahrad a areálů hra odhaduje ploty podle zeleně, cest a budov. Odhadovanými ploty můžeš projít. ' : '') +
+        'Podle hry se nedá určit, kam se ve skutečnosti smí vstoupit.');
+      if (v.provozovny || v.vstupy || v.vstupyCesty) radek('Výlohy a dveře',
+        (v.provozovny ? 'Některé obchody a služby jsou v mapě označené bodem. ' : '') +
+        (v.vstupy ? 'Některé vchody ukazuje přímo mapa. ' : '') +
+        'U dalších vchodů pomáhají konce pěšin a poloha ulice. Výlohy a balkony doplnila hra.');
+      if (v.halyBudov) radek('Sportovní haly', 'K rozpoznání hal pomáhají značky v mapě. Stěny a okna jsou herní model. Pokud v mapě chybí tvar střechy, odhadujeme ho.');
+      if (v.ulice) radek('Život na ulici', 'Postavy a vozidla jsou vymyšlené. Oblečení se mění s počasím. Na druhy vozidel mají vliv ulice a okolní zástavba.');
+      if (v.profily || v.oddeleneChodniky) radek('Sklony a chodníky', 'Podél cest a kolejí hra vyrovnává krátké hrboly výškopisu. Chodníky můžou mít vlastní trasu v mapě. Šířku, dlažbu a obrubníky většinou odhadujeme.');
       if (v.mosty) radek('Mosty', 'Polohu mostů ukazuje mapa. Výšku nad hladinou, tvar mostovky, pilíře a zábradlí odhadla hra.');
       if (v.koleje) radek('Železnice', 'Polohu kolejí známe z mapy. Příhradové nosníky jsou odhad. Hra při přesunu na ulici vynechává koleje i neveřejné lávky.');
       if (v.zvonice) radek('Věže kostelů', 'U některých kostelů lze z půdorysu a dostupných výšek odhadnout samostatnou zvonici. Její silueta je přibližná.');
@@ -389,6 +404,8 @@ export function otevri(api) {
       if (v.chm) obsah.append(prvek('small','© Meta / Data for Good a WRI · CHMv2 · Taylor Geospatial Engine Labs, CC BY 4.0 · převzorkováno · source.coop/tge-labs/meta-chm-v2'));
       if (v.openBuildings) obsah.append(prvek('small','Google Open Buildings Temporal 2023 · obsahuje upravená data Copernicus Sentinel · ODbL 1.0'));
       if (v.vida) obsah.append(prvek('small','Google–Microsoft–OSM Open Buildings © VIDA, © OpenStreetMap contributors · ODbL 1.0'));
+      if (v.sportEsri || v.versatiles || v.detailyOSM) obsah.append(prvek('small','© OpenStreetMap contributors · ODbL 1.0 · ' +
+        [v.sportEsri && 'OSM Leisure, Esri',v.versatiles && 'VersaTiles',v.detailyOSM && 'Overpass, OSM France'].filter(Boolean).join(' · ')));
       if (v.osmBudovy) obsah.append(prvek('small','© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri'));
       if (v.overture) obsah.append(prvek('small','© Overture Maps Foundation · © OpenStreetMap contributors · ODbL 1.0 · otevřené půdorysy včetně Google Open Buildings a Microsoft ML Buildings'));
       if (online && (sn.druzice || data.meta?.worldcover)) obsah.append(prvek('small', '© ESA WorldCover project 2021 (CC BY 4.0) / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.'));
@@ -545,6 +562,9 @@ export function otevri(api) {
         sn.porost && 'GLAD / UMD 2020', (sn.odhady || sn.populace) && 'EU, JRC GHSL'].filter(Boolean);
       if (navic.length) radky.push(navic.join(' · ') + ' · podrobnosti v Data');
       if (data.meta?.vida) radky.push('Google–Microsoft–OSM Open Buildings © VIDA · © OpenStreetMap contributors · ODbL 1.0');
+      if (data.meta?.sportEsri) radky.push('OSM Leisure, Esri');
+      if (data.meta?.versatiles) radky.push('VersaTiles');
+      if (data.meta?.detailyOSM) radky.push('Overpass, OSM France');
       if (data.meta?.osmBudovy) radky.push('© OpenStreetMap contributors · ODbL 1.0 · OpenStreetMap Buildings, Esri');
       if (data.meta?.rso) radky.push('© ČSÚ · Registr sčítacích obvodů a budov · odvozené údaje · CC BY 4.0');
       if (data.meta?.ortofoto) radky.push('© ČÚZK · Ortofoto ČR · odvozené barvy a pokryv · CC BY 4.0');

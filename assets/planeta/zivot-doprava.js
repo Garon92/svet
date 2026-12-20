@@ -1,18 +1,18 @@
 // Jednotky jsou metry a sekundy. Každý vůz dostane vlastní omezení
 // rychlosti. Pořadí vyhodnocení sousedů ani pořadí vykreslení nerozhoduje.
-import { omez } from './prostor.js?v=ef895bd4';
+import { omez } from './prostor.js?v=dab74465';
 
 const tridy = {motorway:6,trunk:5,primary:4,secondary:3,busway:3,tertiary:2,minor:1};
 const rozmer = {
   autobus:[4.11,1.14], dodavka:[2.41,1.03], riksa:[1.36,.74],
-  kolo:[.89,.32], terenni:[2.18,1.02],
+  kolo:[.89,.32], skutr:[.963,.42], terenni:[2.45,1.02],
 };
 const osobni=[2.09,.95];
 
 export function pripravVuz(o) {
   const [delka,sirka]=rozmer[o.typ] || osobni;
-  o.predni=delka;
-  o.polovina=sirka;
+  o.predni=o.vuz ? .51*o.vuz[0]+.097 : delka;
+  o.polovina=o.vuz ? o.vuz[1]/2+.065 : sirka;
   o.hlavni=tridy[o.trasa.trida] || 0;
   o.kolo=o.typ==='kolo';
 }

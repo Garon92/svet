@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=ef895bd4';
-import { okno } from './okna.js?v=ef895bd4';
-import { rozmery } from './ctvrt.js?v=ef895bd4';
-import { zdivo } from './ornament.js?v=ef895bd4';
+import { povrchStrechy } from './krytina.js?v=dab74465';
+import { okno } from './okna.js?v=dab74465';
+import { rozmery } from './ctvrt.js?v=dab74465';
+import { zdivo } from './ornament.js?v=dab74465';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -185,6 +185,52 @@ if (patro.x>=0. && dal<630.) {
   diffuseColor.rgb=mix(zed,diffuseColor.rgb,smoothstep(360.,630.,dal));
 } else if (patro.x < -100.) {
   ${povrchStrechy}
+} else if (patro.x < -74.5) {
+  vec2 list=misto.xz+vec2(.31,.91)*misto.y;
+  diffuseColor.rgb*=.64+.47*noise2(list*3.2)+.32*noise2(list*32.);
+} else if (patro.x < -73.5) {
+  // Prkna mola a příčné spáry, udané v metrech.
+  float r=patro.y*5.3;
+  float hrana=1.-smoothstep(.15,.55,fwidth(r));
+  diffuseColor.rgb*=.91+.14*hash2(vec2(floor(r),5.))-.37*hrana*step(.91,fract(r));
+} else if (patro.x < -72.5) {
+  float pruh=mod(patro.y,11.);
+  diffuseColor.rgb*=.94+.08*step(5.5,pruh)+.08*noise2(misto.xz*4.4);
+} else if (patro.x < -71.5) {
+  // Oka pletiva a sítě v brankách. Ze vzdálenosti zůstávají jen sloupky.
+  vec2 osa=vec2(patro.y+misto.y,patro.y-misto.y)*8.;
+  vec2 oko=abs(fract(osa)-.5);
+  if(min(oko.x,oko.y)>.041 || dal>43.) discard;
+} else if (patro.x < -70.5) {
+  float lat=patro.y*6.8;
+  if(fract(lat)<.17) discard;
+  diffuseColor.rgb*=.83+.26*hash2(vec2(floor(lat),1.))+.11*noise2(vec2(lat*8.,misto.y*1.78));
+} else if (patro.x < -69.5) {
+  // Zářez mezi řadami sedadel.
+  float s=fract(patro.y*1.94);
+  diffuseColor.rgb*=1.-(1.-smoothstep(.12,.49,fwidth(patro.y)))*.32*step(.84,s);
+} else if (patro.x < -49.5) {
+  // Bezpečnostní prosklení ve výšce pod vazníky, spodní část stěny
+  // zůstává chráněná proti nárazu míče. Jeden svislý rastr na celou halu.
+  float pocet=floor(patro.y/8.);
+  float x=(.5+(patro.x+50.)*1.25)*pocet;
+  float y=mod(patro.y,8.)-4.;
+  vec3 panel=diffuseColor.rgb;
+  float sloup=abs(fract(x)-.5);
+  float detail=1.-smoothstep(.06,.32,fwidth(x));
+  float spoj=step(.94,fract(y*11.+.04));
+  panel*=.941+detail*(.12*fract(x*17.)-.24*spoj);
+  if(y<.128) panel*=.57;
+  if(y>.47 && y<.555) panel=mix(panel,vec3(.039,.175,.237),.68);
+  if(y>.613 && y<.912 && sloup<.46){
+    float pricel=abs(fract((y-.613)*6.69)-.5);
+    float ram=abs(fract((x-.5)*4.+.5)-.5);
+    vec3 sklo=mix(vec3(.051,.118,.165),vec3(.39,.57,.62),.44+.36*noise2(vec2(x,y*4.)));
+    panel=mix(sklo,vec3(.045,.065,.073),detail*max(step(.456,pricel),step(.46,ram)));
+    mapaLesku=.84;
+  }
+  if(sloup>.466) panel*=sloup>.489 ? 1.22 : .54;
+  diffuseColor.rgb=mix(panel,diffuseColor.rgb,smoothstep(338.,710.,dal));
 } else if (patro.x < -48.5) {
   float stupen=patro.y*5.82;
   float hrana=1.-smoothstep(.17,.95,fwidth(stupen));

@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=ef895bd4';
-import { typ } from './ctvrt.js?v=ef895bd4';
-import { omez } from './prostor.js?v=ef895bd4';
+import { zed } from './ucel.js?v=dab74465';
+import { typ } from './ctvrt.js?v=dab74465';
+import { omez } from './prostor.js?v=dab74465';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -21,7 +21,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   // Podpěry, atiky a technologické prvky jsou plné po celém obvodu,
   // včetně případných prostupů. Krátká hrana polygonu je často zkosení.
   if (f.kod) {
-    if ((L<2.1 || d.vyska<3.21) && [zed.lod,zed.zvonice,zed.oblouk,zed.vez,zed.sal,zed.svetlik].includes(f.kod)) f.kod=plna;
+    if ((L<2.1 || d.vyska<3.21) && [zed.lod,zed.zvonice,zed.oblouk,zed.vez,zed.sal,zed.svetlik,zed.sport].includes(f.kod)) f.kod=plna;
     return;
   }
   if (d.kamen || d.clanek || d.hospodarska || d.sklenik || L<1.8 || d.y-d.min<2.32 || d.vyska<2.25 ||
@@ -75,7 +75,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
 function pocet(k,L) {
   if (k===zed.zvonice || k===zed.vez || k===zed.sloup) return 1;
   const modul=k===zed.lod ? 6.7 : k===zed.pavilon ? 4.29 : k===zed.oblouk ? 4.8 :
-    k===zed.svetlik ? 6.2 : k===zed.sal ? 5.3 : 3.35;
+    k===zed.sport ? 4.9 : k===zed.svetlik ? 6.2 : k===zed.sal ? 5.3 : 3.35;
   return omez(Math.round(L/modul),1,96);
 }
 

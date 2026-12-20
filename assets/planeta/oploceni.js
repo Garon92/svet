@@ -1,0 +1,178 @@
+import { omez } from './prostor.js?v=dab74465';
+import { plocha } from './zastavba.js?v=dab74465';
+
+const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
+const vzd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const klic=(x,z)=>Math.round(x/1.6)*65536+Math.round(z/1.6);
+function hranaDlazdice([a,b],[x,z],box){
+  if(!box) return false;
+  return Math.abs(a-x)<.02 && (Math.abs(a-box[0])<.02 || Math.abs(a-box[2])<.02) ||
+    Math.abs(b-z)<.02 && (Math.abs(b-box[1])<.02 || Math.abs(b-box[3])<.02);
+}
+
+// U nízkých samostatných domů hledáme odstoupené průčelí s travnatým
+// předpolím. Dva úseky s krátkými boky, brána míří k nejbližšímu vchodu.
+// Hra nezná katastr ani hranice vlastnictví, nedoplňujeme uzavřené parcely.
+export function predzahradky(domy,okoli,typ,teren) {
+  const pole=[];
+  for(const d of domy) {
+    const x=(d.x0+d.x1)/2,z=(d.z0+d.z1)/2;
+    if(Math.max(Math.abs(x),Math.abs(z))>870 || d.vyska>11.8 || d.vyska<2.8 || d.podchod || d.zed || d.sklenik ||
+       d.obchody?.length || d.diry?.length || d.p.length>24 || d.clanek || d.sportovniHala) continue;
+    const m=plocha(d.p);
+    if(m<51 || m>337) continue;
+    let nej=24, k;
+    for(const s of okoli(x,z)){
+      if(s.most || !['minor','tertiary','service'].includes(s.trida) || s.w<3.2 || s.trasa.podtrida==='parking_aisle') continue;
+      const a=s.dx/s.len,b=s.dz/s.len,l=(x-s.x)*a+(z-s.z)*b;
+      if(l< -1.5 || l>s.len+1.5) continue;
+      const kolmo=(z-s.z)*a-(x-s.x)*b;
+      if(Math.abs(kolmo)>=nej || Math.abs(kolmo)<s.w/2+6) continue;
+      nej=Math.abs(kolmo);
+      const od=s.w/2+(s.w>=5?2.16:1.04);
+      k={a,b,u:s.x+a*l-b*Math.sign(kolmo)*od,v:s.z+b*l+a*Math.sign(kolmo)*od,d:nej-od};
+    }
+    if(!k) continue;
+    const {a,b,u,v,d:delka}=k;
+    const trava=(x,z)=>[30,41].includes(typ(x,z));
+    if(!trava(u,v) && !trava((u*2+x)/3,(v*2+z)/3)) continue;
+    let min=Infinity,max=-Infinity,hloubka=0;
+    for(const [px,pz] of d.p){
+      const t=(px-x)*a+(pz-z)*b;
+      min=Math.min(min,t);max=Math.max(max,t);
+      hloubka=Math.max(hloubka,Math.abs((pz-z)*a-(px-x)*b));
+    }
+    if(delka-hloubka<1.6 || delka-hloubka>13 || max-min<6.2 || Math.abs(teren(u,v)-teren(x,z))>delka*.27) continue;
+    const bod=(i,k=0)=>[u+a*i+(x-u)*k,v+b*i+(z-v)*k];
+    const drevo= ((Math.round(x*13)+Math.round(z*7))&3)!==0;
+    let brana=0,blizko=delka;
+    for(const {i,s} of d.vchody||[]){
+      const [m,n]=d.p[i],[r,t]=d.p[(i+1)%d.p.length],k=s/(Math.hypot(m-r,n-t)||1);
+      const px=m+(r-m)*k-u,pz=n+(t-n)*k-v;
+      const od=Math.hypot(px,pz);
+      if(od<blizko){brana=px*a+pz*b;blizko=od;}
+    }
+    for(const [s,t] of [[min-1.6,brana-1.85],[max+1.6,brana+1.85]]){
+      if(Math.abs(t-s)<2.2)continue;
+      const p=[bod(t),bod(s)],bok=bod(s,Math.min(.94,12/delka));
+      if(trava(...bok) && trava(...bod(s,.35)) && Math.abs(teren(...bok)-teren(...p[1]))<1.6)p.push(bok);
+      pole.push({p,druh:drevo?'latky':'hedge',h:drevo?1.14:1.02,odhad:true,dum:d});
+    }
+    if(pole.length>=840) break;
+  }
+  return pole;
+}
+
+export function rozmisteniPlotu(data,domy,{teren,voda,uCesty,strecha,okoli,typ},vloz){
+  const plne=data.ploty||[],znamky=new Set(),branky=new Map(),blokace=[];
+  for(const {x,z} of data.branky||[]) {
+    const k=bunka(x,z);
+    if(!branky.has(k)) branky.set(k,[]);
+    branky.get(k).push([x,z]);
+  }
+  function vstup(x,z) {
+    const k=bunka(x,z);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      const b=branky.get(k+i*65536+j);
+      if(b?.some(([u,v])=>(x-u)**2+(z-v)**2<1.85**2))return true;
+    }
+  }
+  const obsazeno=(x,z)=>znamky.has(klic(x,z));
+  const mapovane=new Set();
+  const vysledek={plotyMapa:0,plotyOdhad:0};
+  let prace=92000;
+  function vlozLinii({p,dum,druh='fence',material,h,odhad=false,box,zavrit=false,branka=false}){
+    if(!(p?.length>1) || prace<=0) return;
+    if(!druh || druh==='no' || druh==='yes') druh='fence';
+    const zed=['wall','city_wall','retaining_wall'].includes(druh);
+    if(druh==='fence' && /wood|picket|paling/.test(material)) druh='latky';
+    const vyska=h>=.42 && h<=6?h:zed?1.92:druh==='hedge'?1.5:druh==='railing'?1.05:1.54;
+    let brana=branka;
+    for(let i=1;i<p.length+(zavrit?1:0) && prace>0;i++){
+      const a=p[i-1],b=p[i%p.length];
+      const l=vzd(a,b);
+      if(l<.24 || hranaDlazdice(a,b,box))continue;
+      const n=Math.ceil(l/1.14),x=k=>a[0]+(b[0]-a[0])*k/n,z=k=>a[1]+(b[1]-a[1])*k/n;
+      const otevrit=brana && l>=7;
+      if(otevrit)brana=false;
+      let od=-1;
+      for(let j=0;j<=n && --prace>0;j++){
+        const u=x(j+.5),v=z(j+.5),y=teren(u,v);
+        const vynechat=j===n || Math.max(Math.abs(u),Math.abs(v))>1130 || (otevrit && Math.abs(j+.5-n/2)*l/n<1.55)
+          || y<=.06 || voda?.(u,v)>0 || (odhad && obsazeno(u,v)) || uCesty(u,v,odhad?.87:.42)
+          || strecha(u,v)>y+.14 || vstup(u,v);
+        if(!vynechat && od<0) od=j;
+        if(od<0 || !vynechat && j-od<6) continue;
+        const x0=x(od),z0=z(od),x1=x(j),z1=z(j);
+        const y0=teren(x0,z0),y1=teren(x1,z1),delka=Math.hypot(x1-x0,z1-z0);
+        if(delka>(odhad?1.25:.32) && y0>0 && y1>0 && Math.abs(y0-y1)<delka*.78+.35){
+          const q={a:[x0,z0],b:[x1,z1],y0,y1,druh,h:vyska,odhad};
+          if(dum)dum.predzahradka=true;
+          vloz((x0+x1)/2,(z0+z1)/2,q);
+          vysledek[odhad?'plotyOdhad':'plotyMapa']+=delka;
+          if(!odhad){
+            blokace.push([x0,z0,x1,z1,y0,y1,vyska]);
+            for(let k=od;k<j;k++){
+              const id=klic(x(k+.5),z(k+.5));
+              for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)mapovane.add(id+i*65536+j);
+            }
+          }
+          for(let k=od;k<j;k++)znamky.add(klic(x(k+.5),z(k+.5)));
+        }
+        od=vynechat?-1:j;
+      }
+    }
+  }
+  for(const b of plne) if(b.druh!=='quay') vlozLinii(b);
+  for(const b of [...data.hriste,...data.hranicePozemku]){
+    if(b.plot==='no' || b.typ==='stadium' || b.stadion || b.typ==='track' || b.typ==='ice_rink' ||
+       b.typ==='pitch' && !b.plot && (!b.osa?.hranate || b.osa.w<6 || b.osa.l>67 ||
+         !['tennis','basketball','futsal','multi','padel'].includes(b.sport))) continue;
+    const m=plocha(b.p);
+    if(m<62 || m>210000 || b.typ==='garden' && m>4600)continue;
+    const deti=b.typ==='playground'||b.typ==='kindergarten';
+    const druh=b.plot || (b.typ==='garden'?'hedge':b.typ==='allotments'?'latky':b.typ==='cemetery'?'wall':'fence');
+    vlozLinii({p:b.p,druh,odhad:!b.plot,box:b.box,zavrit:true,branka:true,
+      h:deti?1.14:b.typ==='pitch'?3.15:b.typ==='industrial'?2.09:1.48});
+  }
+  if(prace>0)for(const b of predzahradky(domy,okoli,typ,teren)){
+    // Nepřidávat druhou linii podél oplocení zaznamenaného v mapě.
+    const [a,c]=b.p;
+    if([0,.33,.67,1].some(t=>mapovane.has(klic(a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1])))))b.dum.predzahradka=true;
+    else vlozLinii(b);
+  }
+  data.plotoveUseky=blokace;
+  for(const [k,v] of Object.entries(vysledek)) data.meta[k]=Math.round(v);
+}
+
+// Odhadované hranice nesmějí uzamknout dvůr ani znemožnit chůzi.
+// Kolize se zkouší jen u výslovně mapovaných úseků, včetně výšky.
+export function kolizePlotu(useky) {
+  if(!useky?.length) return;
+  const sit=new Map();
+  for(const p of useky){
+    const [x,z,u,v]=p;
+    for(let i=Math.floor((Math.min(x,u)-.7)/8);i<=Math.floor((Math.max(x,u)+.7)/8);i++)
+      for(let j=Math.floor((Math.min(z,v)-.7)/8);j<=Math.floor((Math.max(z,v)+.7)/8);j++) {
+        const k=i*65536+j;
+        if(!sit.has(k))sit.set(k,[]);
+        sit.get(k).push(p);
+      }
+  }
+  return (x,z,y,r,odX,odZ)=>{
+    const pole=sit.get(bunka(x,z));
+    if(!pole) return false;
+    for(const [a,b,u,v,y0,y1,h] of pole) {
+      const dx=u-a,dz=v-b,d2=dx*dx+dz*dz;
+      const t=(x,z)=>omez(((x-a)*dx+(z-b)*dz)/d2,0,1);
+      const s=t(x,z),d=(x-a-dx*s)**2+(z-b-dz*s)**2,vyska=y0+s*(y1-y0);
+      if(y>=vyska+h || y<vyska-1.8 || d>(r+.052)**2)continue;
+      if(odX!=null){
+        const q=t(odX,odZ);
+        if(d>=(odX-a-q*dx)**2+(odZ-b-q*dz)**2)continue;
+      }
+      return true;
+    }
+    return false;
+  };
+}

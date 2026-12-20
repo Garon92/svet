@@ -2,7 +2,7 @@
 // podélnému i příčnému sklonu. Stíny neúčinkují při fotografickém průzkumu.
 const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
-  terenni:[2.57,5.24], riksa:[1.86,3.54], auto:[2.44,4.91],
+  skutr:[.96,2.5], terenni:[2.57,5.24], riksa:[1.86,3.54], auto:[2.44,4.91],
   volavka:[.53,.81], racek:[.49,.67], zebra:[1.47,2.84], lavicka:[1.25,1.3],
   holub:[.35,.49], pevec:[.23,.38], pes:[.64,1.26], tapir:[1.54,2.67], kapybara:[.79,1.63], liska:[.54,1.12],
 };
@@ -50,7 +50,7 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       const zleva=teren(o.x+o.dz*r,o.z-o.dx*r,o.most), zprava=teren(o.x-o.dz*r,o.z+o.dx*r,o.most);
       matice.position.set(o.x,y+.018,o.z);
       matice.rotation.set(Math.atan2(vpredu-vzadu,2*d),Math.atan2(-o.dx,-o.dz),Math.atan2(zprava-zleva,2*r),'YXZ');
-      matice.scale.set(sirka*velikost,1,delka*velikost);
+      matice.scale.set(o.vuz ? o.vuz[1]+.63 : sirka*velikost,1,o.vuz ? o.vuz[0]+.82 : delka*velikost);
       matice.updateMatrix();
       sit.setMatrixAt(sit.count,matice.matrix);
       const sila=(o.auto ? .45 : .325)*Math.min(1,(68**2-o.dalka)/2350);

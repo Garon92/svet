@@ -1,7 +1,7 @@
-import { objev } from './objevy.js?v=ef895bd4';
+import { objev } from './objevy.js?v=dab74465';
 // Místní motivy rozmístěné podle břehu. Pozice lodí, sítí, ptáků a travin jsou odhady hry.
 // Vzor vahadla a kamenných závaží: https://www.keralatourism.org/kochi/chinese-fishing-nets-kochi
-import { generator, povrch } from './prostor.js?v=ef895bd4';
+import { generator, povrch } from './prostor.js?v=dab74465';
 
 // Sdružená geometrie s barvami vrcholů. Každá loď se hýbe jako celek.
 function model(T, scena) {
@@ -68,7 +68,7 @@ function lod(T, scena, x, u, smer, lak, striska, velikost = 1) {
   tyc(drevo, [2.28, .5, 0], [2.28, 2.74, 0], .052);
   stena(koral, [2.28, 2.74, 0], [3.19, 2.51, .12], [2.28, 2.28, 0]);
   const sit = pridej();
-  sit.userData.objev = objev.lod;
+  sit.userData.objev = { ...objev.lod, puvod: 'Jde o kulisu pobřežní výpravy. Tvar člunu i jeho polohu odhadla hra.' };
   sit.scale.setScalar(velikost);
   sit.position.set(x, 0, -u);
   return (cas) => {
@@ -284,7 +284,7 @@ function plaz(T, scena, data) {
   plachetnice.stena(koral, [-5, 1.08, -1.15], [-5, 1.08, 1.15], [-4, -.3, .78], [-4, -.3, -.78]);
   plachetnice.stena(platno, [-5, 1.3, -1.15], [-5, 1.3, 1.15], [5, 1.3, 0]);
   const lodka = plachetnice.pridej();
-  lodka.userData.objev = objev.lod;
+  lodka.userData.objev = { ...objev.lod, nazev: 'Plachetnice', puvod: 'Plachetnice je součástí výpravy. Hra odhadla její podobu i místo na vodě.' };
   lodka.position.set(62, 0, 69);
   lodka.rotation.y = 1.17;
   return (t) => {

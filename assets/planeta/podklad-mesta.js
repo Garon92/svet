@@ -123,10 +123,26 @@ function vyhlad(src,n,r,b,d) {
   pruchod(b,d,n);
 }
 
+// Dvojí průměrování zbytečně zakulatí i souvislý nástup do kopce.
+// Sledujeme dvě sousední poloviny 48m profilu po hlavním směru spádu.
+// Pokud mají stejné znaménko a odpovídají jemnějšímu výškopisu,
+// zachováme část prvního průchodu. Odlehlý vrchol tuto podmínku nesplní.
+function plynulySvah(a,b,i,n,step) {
+  const x=b[i+3]-b[i-3], z=b[i+3*n]-b[i-3*n];
+  const k=Math.abs(x)>Math.abs(z)?3:3*n;
+  if(!(b[i-k]>0 && b[i+k]>0 && a[i-k]>0 && a[i+k]>0)) return 0;
+  const d=b[i+k]-b[i-k];
+  if(Math.abs(d)<step*.18) return 0;
+  const podil=(a[i]-a[i-k])/d;
+  const pomer=(a[i+k]-a[i])/d;
+  if(pomer<=.72 || pomer>=1.45 || podil<.09 || podil>pomer-.09) return 0;
+  return Math.min(1,Math.abs(d)/(step*.6),4*podil,4*(pomer-podil));
+}
+
 // Ulice ve svahu vede obvykle po mírnějším příčném profilu než okolní
 // parcely. Každý vrchol v dosahu přiblížíme k výšce kolmého průmětu na osu.
 // V křižovatkách rozhodne vážený průměr, nezáleží na pořadí kreslení.
-function pricnySklon({size:n,step,roads,heights:h},a,b) {
+function pricnySklon({size:n,step,roads,heights:h,cover},a,b) {
   if (!roads?.length) return;
   const c=(n-1)/2;
   a.fill(0);
@@ -146,13 +162,14 @@ function pricnySklon({size:n,step,roads,heights:h},a,b) {
         const index=k+n*j;
         const rx=(k-c)*step-x, rz=(j-c)*step-z;
         const t=(dx*rx+dz*rz)/delka2;
-        if (t<0 || t>1 || h[index]<=0) continue;
+        if (t<0 || t>1 || h[index]<=0 || cover[index]===80) continue;
         const qx=dx*t-rx, qz=dz*t-rz, d2=qx*qx+qz*qz;
         if (d2>=dosah*dosah) continue;
         const l=k+qx/step, m=j+qz/step, X=Math.floor(l), Z=Math.floor(m);
         if (X<0 || Z<0 || X>=n-1 || Z>=n-1) continue;
         const S=X+Z*n, A=h[S], B=h[S+1], C=h[S+n], D=h[S+n+1];
-        if (Math.min(A,B,C,D)<=0) continue;
+        if (Math.min(A,B,C,D)<=0 || cover[S]===80 || cover[S+1]===80 ||
+            cover[S+n]===80 || cover[S+n+1]===80) continue;
         const f=l-X, g=m-Z, vys=(A+(B-A)*f)*(1-g)+(C+(D-C)*f)*g;
         const w=Math.min(1,1.3*(1-d2/(dosah*dosah)));
         a[index]+=w*Math.max(-2.2,Math.min(2.2,vys-h[index]));
@@ -174,13 +191,19 @@ export function terenMesta(data) {
   if (!meta || meta.dmr5g || meta.zaloha || !buildings.length || !cover) return;
   const m=maskaMesta(data),src=new Float32Array(h);
   const b=new Float32Array(h.length), d=new Float32Array(h.length);
+  if(meta.spad) for(let i=0;i<h.length;i++) if(cover[i]===80) src[i]=0;
   odstranStrechy(src,n,m,b,d,meta.usgs3dep);
   const r=meta.usgs3dep ? 2 : 3;
   vyhlad(src,n,r,b,d);
   vyhlad(d,n,r,b,src);
   for (let i=0;i<h.length;i++) {
     if (!m[i] || h[i]<=0 || src[i]<=0) continue;
-    h[i]+=(src[i]-h[i])*Math.min(1,m[i]/8);
+    let cil=src[i];
+    if(i>3*n && i<h.length-3*n && i%n>=3 && i%n<n-3) {
+      const podil=plynulySvah(d,src,i,n,data.step)*(meta.usgs3dep?.82:.55);
+      cil+=podil*Math.max(-.72,Math.min(.72,d[i]-cil));
+    }
+    h[i]+=(cil-h[i])*Math.min(1,m[i]/8);
   }
   pricnySklon(data,b,d);
 }

@@ -1,7 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=ef895bd4';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=dab74465';
 
-import { stupne, nastup } from './mosty.js?v=ef895bd4';
-import { obruba } from './krizovatka.js?v=ef895bd4';
+import { stupne, nastup } from './mosty.js?v=dab74465';
+import { vyskaLoze } from './koleje.js?v=dab74465';
+import { obruba } from './krizovatka.js?v=dab74465';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -16,7 +17,12 @@ export const OCI = KYCLE + POSTAVA.trup + POSTAVA.krk + .24 * POSTAVA.prilba;
 export function pohled(kamera, p, zem, y, pristani, prvni, dalekohled) {
   const naVysku = kamera.aspect < .75;
   const fov = dalekohled ? 16 : naVysku ? 67 : 62;
-  if (kamera.fov !== fov) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
+  // Při pohledu z výšky by se čáry, dráhy a trávník lišily o méně
+  // než jeden krok hloubkové paměti. U země zůstává sedm a půl cm.
+  const blizko=omez((p.vyska||0)*.009,.075,1.35);
+  if (kamera.fov !== fov || Math.abs(kamera.near-blizko)>.005) {
+    kamera.fov = fov; kamera.near=blizko; kamera.updateProjectionMatrix();
+  }
   const uhel = p.sklon - pristani * .54;
   kamera.rotation.set(uhel, -p.smer, 0, 'YXZ');
   kamera.position.set(p.x, y + OCI, p.z);
@@ -55,13 +61,14 @@ export function povrchCesty(data) {
   const bunky = new Map(), bunka = x => Math.floor(x / 24);
   let jsouMosty=false;
   const teren=vyskopis(data);
-  for (const { p, w, trida, podtrida, povrch, zebry, niveleta } of trasy || []) for (let i = 1; i < p.length; i++) {
+  for (const { p, w, trida, podtrida, povrch, zebry, niveleta, loze, kraje, chodnik } of trasy || []) for (let i = 1; i < p.length; i++) {
     const [x,z] = p[i-1], [xx,zz] = p[i];
     const dx = xx-x, dz = zz-z, delka2 = dx*dx+dz*dz;
     if (delka2 < .0025) continue;
-    if (!niveleta && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
+    if (!niveleta && !chodnik && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
     const r = w/2, kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
-    const usek = { x, z, dx, dz, delka2, r, kraj, prechody:zebry?.[i] };
+    const usek = { x, z, dx, dz, delka2, r, kraj, chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
+    if(loze?.[i]) usek.loze=loze[i];
     if(podtrida==='steps' && !niveleta) usek.schody=stupne(teren(x,z),teren(xx,zz),Math.sqrt(delka2));
     if(niveleta){
       jsouMosty=true;
@@ -83,8 +90,22 @@ export function povrchCesty(data) {
       const dx = x-u.x, dz = z-u.z;
       const t = omez((dx*u.dx+dz*u.dz)/u.delka2, 0, 1);
       const d = (dx-t*u.dx)**2 + (dz-t*u.dz)**2;
+      if(u.loze) {
+        if(d<u.r**2) {
+          const bok=Math.sqrt(d);
+          const nad=Math.abs(bok-.75)<.075 ? .235 : bok<1.23 ? .089 : .049;
+          const svah=omez((2-bok)/.66,0,1);
+          vyska=Math.max(vyska,svah*(vyskaLoze(u.loze,t)+nad-teren(x,z)));
+        }
+        continue;
+      }
+      if (u.chodnik && !u.schody && d<=u.r**2) {
+        vyska=Math.max(vyska,.026+.089*omez((u.r-Math.sqrt(d))/.095,0,1));
+        continue;
+      }
       if (d <= u.r**2) return u.schody ? nastup(u.schody,t) : .048;
       if (d <= u.kraj**2) {
+        if(u.kraje && !u.kraje[dx*u.dz-dz*u.dx>0?0:1])continue;
         let hrana=.17;
         if(u.prechody) for(const poloha of u.prechody) hrana=obruba(t*Math.sqrt(u.delka2),poloha,hrana);
         vyska=Math.max(vyska,hrana);

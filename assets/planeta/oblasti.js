@@ -1,6 +1,6 @@
 // Pás krajiny určuje školní atlas (Ecoregions 2017 © RESOLVE, CC BY 4.0).
 // Modely domů a rostlin jsou výtvarný odhad, poloha budov je z mapy.
-import { meze, uvnitr, omez, zMapy } from './prostor.js?v=ef895bd4';
+import { meze, uvnitr, omez, zMapy } from './prostor.js?v=dab74465';
 
 let cteni;
 export function atlas() {
@@ -109,17 +109,50 @@ function naPobrezi(vrstva, bod) {
   return null;
 }
 
+// Hrubý atlas někdy vynechá celý obydlený poloostrov. Pro odhad
+// dopravy porovnáme vzdálenost ke všem úsekům pobřeží. Druhý stát do
+// 12 km od středu je důvodem odhad vynechat, i kdyby byl první blíž.
+// Předpokládanou zemi nepoužíváme do cestovního pasu ani pro výběr fauny.
+function dopravaNaPobrezi(vrstva,bod) {
+  if(!vrstva || Math.abs(bod[1])>=85) return null;
+  let stat=null,nej=Infinity;
+  for(const {properties:{id},geometry:g} of vrstva.features) {
+    for(const p of g.type==='Polygon'?[g.coordinates]:g.coordinates) for(const r of p) {
+      const {z0,z1}=mezePrstencu.get(r)||meze(r);
+      if(bod[1]<z0-.109 || bod[1]>z1+.109) continue;
+      let [x,z]=zMapy(bod,r[r.length-1]);
+      for(const q of r) {
+        const [u,v]=zMapy(bod,q),dx=u-x,dz=v-z;
+        // Při přechodu protilehlého poledníku nemůže čára vést přes střed.
+        if(Math.abs(dx)<1e7*Math.cos(bod[1]*Math.PI/180)) {
+          const t=omez(-(x*dx+z*dz)/(dx*dx+dz*dz||1),0,1);
+          const d=(x+dx*t)**2+(z+dz*t)**2;
+          if(d<=12000**2) {
+            if(!id || stat && stat!==id) return null;
+            stat=id;
+            nej=Math.min(nej,d);
+          }
+        }
+        x=u; z=v;
+      }
+    }
+  }
+  return nej<=8000**2 ? stat:null;
+}
+
 export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [lon, lat] = bod;
   const pasmo = Math.abs(lat);
   const blizko = kolemVypravy.find(([x, y]) => Math.hypot(lon - x, lat - y) < .045);
   let [stat, biom, nazev, vlevo] = vypravy[lokalita] || vypravy[blizko?.[2]] || [];
+  let odhadJizdy=null;
   if (!stat) {
-    stat = naPobrezi(vrstvy.staty, bod)?.id || null;
+    stat = najdi(vrstvy.staty, bod)?.id || null;
+    if(!stat) odhadJizdy=dopravaNaPobrezi(vrstvy.staty,bod);
     const kraj = naPobrezi(vrstvy.biomy, bod);
     biom = kraj?.bid || null;
     nazev = kraj?.nazev || null;
-    const strana = vrstvy.jizda?.[stat];
+    const strana = vrstvy.jizda?.[stat||odhadJizdy];
     vlevo = strana ? strana === 'L' : null;
   }
   // Hrubá výšková pásma jsou herní odhad. Střed i jednotlivé body terénu
@@ -136,7 +169,7 @@ export function oblast(bod, lokalita, vrstvy = {}, nadMorem = 0) {
   const [valba, fasady, strechy] = palety[styl];
   const [stromy, louka, les, skala, hlina] = krajiny[pas];
   const druhy = styl === 'vychod' && pas === 'mirne' ? ['listnac', 'borovice'] : stromy;
-  return { stat, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && nadMorem < 2700, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
+  return { stat, odhadJizdy, biom, nazev, vlevo, pas, prales: Number(biom) === 1 && nadMorem < 2700, region: styl, valba, fasady, strechy, vyskovyPas: !!vyskovyPas,
     stromy: druhy, louka, les, skala, hlina, hranice, snih };
 }
 

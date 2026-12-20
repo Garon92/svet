@@ -1,9 +1,11 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { krajina } from './krajina.js?v=ef895bd4';
-import { pohyb } from './pohyb.js?v=ef895bd4';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=ef895bd4';
+import { krajina } from './krajina.js?v=dab74465';
+import { pohyb } from './pohyb.js?v=dab74465';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=dab74465';
+// Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
+let dalsiOkraje=0;
 const adresa = new URL('./svet.js', import.meta.url);
 adresa.search = new URL(import.meta.url).search;
 
@@ -44,7 +46,10 @@ export function proud({ uspora, internet, oznam, zmena, chyba }) {
       };
       const pruzkumPMTiles = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) &&
         new URLSearchParams(location.search).get('pruzkum')==='overture';
-      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, internet: internet() && navigator.onLine !== false, puvod: m.puvod, mrizka: m.mrizka });
+      const online=internet() && navigator.onLine!==false;
+      const okraje=online && m.id==='online' && performance.now()>=dalsiOkraje;
+      if(okraje)dalsiOkraje=performance.now()+6000;
+      w.postMessage({ id: m.id, bod: m.origin, pruzkumPMTiles, internet:online, okraje, puvod: m.puvod, mrizka: m.mrizka });
     } catch { queueMicrotask(() => selhani('Prohlížeč neumí připravit mapu na pozadí.')); }
     return a;
   }

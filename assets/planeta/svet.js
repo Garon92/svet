@@ -1,34 +1,45 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=ef895bd4';
-import { atlas, oblast, upravEverest } from './oblasti.js?v=ef895bd4';
-import { upravPodklad } from './pamatky.js?v=ef895bd4';
-import { modelDomu, okoliDomu } from './zastavba.js?v=ef895bd4';
-import { oddelZvonice } from './zvonice.js?v=ef895bd4';
-import { sjednotRady } from './rady-domu.js?v=ef895bd4';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=ef895bd4';
-import { mobiliar, smerMobiliaru } from './mobiliar.js?v=ef895bd4';
+import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=dab74465';
+import { atlas, oblast, upravEverest } from './oblasti.js?v=dab74465';
+import { upravPodklad } from './pamatky.js?v=dab74465';
+import { modelDomu, okoliDomu } from './zastavba.js?v=dab74465';
+import { oddelZvonice } from './zvonice.js?v=dab74465';
+import { sjednotRady } from './rady-domu.js?v=dab74465';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=dab74465';
+import { mobiliar, smerMobiliaru } from './mobiliar.js?v=dab74465';
 
-import { prechod, obruba } from './krizovatka.js?v=ef895bd4';
-import { zahon } from './osev.js?v=ef895bd4';
-import { obrysOkoli } from './horizont.js?v=ef895bd4';
-import { okoliTerenu } from './podlozi.js?v=ef895bd4';
+import { prechod, obruba } from './krizovatka.js?v=dab74465';
+import { zahon } from './osev.js?v=dab74465';
+import { obrysOkoli } from './horizont.js?v=dab74465';
+import { okoliTerenu } from './podlozi.js?v=dab74465';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=ef895bd4';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=ef895bd4';
-import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=ef895bd4';
-import { podrobneDomy, spojDomy } from './overture.js?v=ef895bd4';
-import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=ef895bd4';
-import { upravBreh, zdiNabrezi } from './brehy.js?v=ef895bd4';
-import { terenMesta } from './podklad-mesta.js?v=ef895bd4';
-import { pruchody } from './pruchody.js?v=ef895bd4';
-import { mostniPole, urciPrechody } from './mostni-pole.js?v=ef895bd4';
-import { pripravSpad, hloubkaVody } from './spad.js?v=ef895bd4';
-import { pripravMosty, konstrukce, stupne } from './mosty.js?v=ef895bd4';
-import { cetnost, rozestupy, vyberKmen } from './koruny.js?v=ef895bd4';
-import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=ef895bd4';
-import { porost } from './porost.js?v=ef895bd4';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=dab74465';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=dab74465';
+import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=dab74465';
+import { podrobneDomy, spojDomy } from './overture.js?v=dab74465';
+import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=dab74465';
+import { upravBreh, zdiNabrezi } from './brehy.js?v=dab74465';
+import { terenMesta } from './podklad-mesta.js?v=dab74465';
+import { priradProvoz } from './provoz.js?v=dab74465';
+import { pruchody } from './pruchody.js?v=dab74465';
+import { mostniPole, urciPrechody } from './mostni-pole.js?v=dab74465';
+import { pripravSpad, hloubkaVody } from './spad.js?v=dab74465';
+import { profily } from './profily.js?v=dab74465';
+import { kolejiste } from './koleje.js?v=dab74465';
+import { pripravMosty, konstrukce, stupne } from './mosty.js?v=dab74465';
+import { cetnost, rozestupy, vyberKmen } from './koruny.js?v=dab74465';
+import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=dab74465';
+import { porost } from './porost.js?v=dab74465';
 
+import { podrobneArealy, pripojArealy } from './arealy-data.js?v=dab74465';
+import { navrhStani } from './zivot-stani.js?v=dab74465';
+
+import { pripravSport, srovnejHriste } from './sport.js?v=dab74465';
+import { rozmisteni, vykresliArealy } from './arealy.js?v=dab74465';
+
+import { rozlisChodniky } from './chodniky.js?v=dab74465';
+let obsazeno;
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
 const useky = new Map();
@@ -39,7 +50,7 @@ function barva(hex) {
 }
 function dil(x, z) {
   const id = klic(Math.floor(x / DIL), Math.floor(z / DIL));
-  if (!ctverce.has(id)) ctverce.set(id, { domy: [], cesty: [], vybaveni: [], brehy: [] });
+  if (!ctverce.has(id)) ctverce.set(id, { domy: [], cesty: [], vybaveni: [], brehy: [], arealy: [], oploceni: [], stani: [] });
   return ctverce.get(id);
 }
 
@@ -98,6 +109,8 @@ function pripravUlice(){
       for (let d = 18 - cesta.delka % 36; lampy && d < len; d += 36) {
         if (d < 0 || zebra!=null && Math.abs(zebra-d)<2.1) continue;
         const k = (r + .46) * (profil.vlevo ? -1 : 1);
+        const kraje=trasa.kraje?.[i];
+        if(kraje && !kraje[k>0?0:1])continue;
         const a = x + (dx*d + dz*k)/len, b = z + (dz*d - dx*k)/len, h = teren(a,b);
         if (h <= 0 || strecha(a,b) > h || uCesty(a,b,.38,cesta)) continue;
         if (data.bezStromu?.some(p => uvnitr(p, a, b))) continue;
@@ -114,6 +127,8 @@ function priprav() {
   const { size, step, buildings, roads, areas, heights } = data;
   if (data.meta?.spad) pripravSpad(data);
   else upravBreh(data,data.cover || []);
+  if(data.hriste) { pripravSport(data); srovnejHriste(data); }
+  profily(data);
   zdiNabrezi(data,(plocha,okraj)=>dil(okraj[0][0],okraj[0][2]).brehy.push({plocha,okraj}));
   teren = povrch(data);
   const voda = hloubkaVody(data);
@@ -140,11 +155,18 @@ function priprav() {
       }
     }
   }
+  if(data.meta) priradProvoz(data);
   oddelZvonice(buildings,profil,data.meta);
   const domy = [], okoli = okoliDomu(buildings);
   for (const b of buildings) {
     if (b.p.length < 3) continue;
     const d = modelDomu(b, data, profil, teren, okoli);
+    if(b.prstenec && d.vyska>8) {
+      d.min=d.y-omez(d.vyska*.078,1,4.1);
+      d.podchod=true;
+      d.stadion=true;
+      for(const t of data.tribuny) if(t.obvod===b.p)t.strecha=d.min;
+    }
     if (b.zvoniceLod || b.zvoniceVez) d.odvozenyTvar = true;
     const x = (d.x0+d.x1)/2, z = (d.z0+d.z1)/2;
     if (d.zdroj==='ghsl') profil.snimky.odhady++;
@@ -160,8 +182,11 @@ function priprav() {
     domy.push(d);
     dil(x, z).domy.push(d);
   }
-  if(data.tunely?.length && data.meta) data.meta.pruchody=pruchody(domy,roads,data.tunely,teren);
-  if(data.meta) sjednotRady(domy,buildings,data.meta);
+  if(data.tunely && data.meta) data.meta.pruchody=pruchody(domy,roads,data.tunely,teren);
+  if(data.meta){
+    sjednotRady(domy,buildings,data.meta);
+    data.meta.halyBudov=domy.filter(d=>d.sportovniHala).length;
+  }
   strecha = indexBudov(domy);
   upravPokryv(data, kod, strecha, profil);
   const zahrady=maskaZahrad(data,kod);
@@ -200,6 +225,20 @@ function priprav() {
     }
   }
 
+  obsazeno=null;
+  if (data.parkoviste) {
+    function okoli(x,z) {
+      const seznam=new Set();
+      for(let i=Math.floor((x-24)/16);i<=Math.floor((x+24)/16);i++)
+        for(let j=Math.floor((z-24)/16);j<=Math.floor((z+24)/16);j++)
+          for(const s of useky.get(klic(i,j))||[]) seznam.add(s);
+      return seznam;
+    }
+    obsazeno=rozmisteni(data,domy,{teren,voda,strecha,uCesty,typ,okoli},dil);
+    data.stani=navrhStani(data.parkoviste,roads).filter(({x,z})=>teren(x,z)>0 && !(voda?.(x,z)>0) && strecha(x,z)<=teren(x,z));
+    for(const s of data.stani) dil(s.x,s.z).stani.push(s);
+    Object.assign(data.meta,{stani:data.stani.length,parkoviste:data.parkoviste.length,pristavy:data.pristavy.length});
+  }
   const geo = new BufferGeometry(), body = new Float32Array(size * size * 3);
   const barvyZeme = new Float32Array(body.length), hloubka = new Uint8Array(heights.length);
   const pole = new Uint32Array(6 * (size - 1) ** 2);
@@ -249,6 +288,7 @@ function priprav() {
   const horizont=obrysOkoli(teren,strecha,pripravUlice());
   postMessage({ druh: 'zaklad', horizont, zahrady, teren: { body, barvy: barvyZeme, normaly, pole, uv: povrchy }, hloubka, mapa,
     data: { size, step, heights, hloubky:data.hloubky, nabrezi:data.nabrezi, kod, domy, dalka: data.dalka, predhuri:data.predhuri, pohori:data.pohori, trasy: roads, oblast: profil, pamatky: data.pamatky, spawn: data.spawn, origin: data.origin, waterLevel: data.waterLevel,
+      pristavy:data.pristavy, mola:data.mola, plotoveUseky:data.plotoveUseky, tribuny:data.tribuny, stani:data.stani, parkoviste:data.parkoviste,
       budovy: buildings.length, cesty: roads.length, vybaveni: data.vybaveni, populace: data.populace, lanovky: data.lanovky, pokryv: !!data.cover, meta: data.meta } },
   [horizont.body.buffer, body.buffer, barvyZeme.buffer, normaly.buffer, pole.buffer, povrchy.buffer, hloubka.buffer, mapa.buffer]);
 }
@@ -265,6 +305,13 @@ function vytvorDil(a, b, detail) {
   for(const {plocha,okraj:[a,b]} of brehy){
     for(let i=2;i<plocha.length;i++) for(const p of [plocha[0],plocha[i-1],plocha[i]])
       bod(p[0],p[1]+.014,p[2],barva(0xadaba3),-4,.37*p[0]+p[2]);
+    // Světlá krycí hrana nábřeží, která sleduje skutečný průsečík
+    // terénu a hladiny. Nezvedáme ji nad navazující pěší trasu.
+    if(detail && Math.min(a[1],b[1])>.3){
+      const dx=b[0]-a[0],dz=b[2]-a[2],d=Math.hypot(dx,dz);
+      if(d>.08)for(const [p,u] of [[a,-1],[a,1],[b,1],[a,-1],[b,1],[b,-1]])
+        bod(p[0]+u*dz*.15/d,p[1]+.045,p[2]-u*dx*.15/d,barva(0xd0c7ae),-6,dx*p[0]/d+dz*p[2]/d);
+    }
     for(const [p,vrch] of [[a,0],[b,0],[a,1],[a,1],[b,0],[b,1]])
       bod(p[0],vrch?p[1]+.014:-.48,p[2],barva(0x958877),-6,0,vrch?.96:.44);
   }
@@ -272,6 +319,7 @@ function vytvorDil(a, b, detail) {
   // Sloučená geometrie zůstane jedinou sítí. Karta předmětu se váže
   // jen na jeho trojúhelníky, aby se pod ním dalo také kliknout na zem.
   const predmety = [], voda = hloubkaVody(data);
+  if (data.parkoviste) vykresliArealy(dil(x0,z0),detail,bod,barva,teren,predmety,()=>body.length/9);
   if (detail) for (const p of vybaveni) {
     const od = body.length / 9;
     const okoli = useky.get(klic(Math.floor(p.x / 16), Math.floor(p.z / 16)));
@@ -284,7 +332,7 @@ function vytvorDil(a, b, detail) {
     // Horolezecká trasa a průchod dlážděným náměstím nepotřebují vlastní dlažbu.
     const most=cesta.trasa.niveleta;
     const schody=!most && cesta.podtrida==='steps' && stupne(teren(x,z),teren(x+dx,z+dz),len);
-    if (!most && !schody && w < 3 && (typ(x + dx/2, z + dz/2) === 102 || teren(x, z) + data.waterLevel > profil.snih)) continue;
+    if (!most && !schody && !cesta.trasa.chodnik && w < 3 && (typ(x + dx/2, z + dz/2) === 102 || teren(x, z) + data.waterLevel > profil.snih)) continue;
     const sypka=cesta.povrch==='unpaved' || cesta.trida==='track';
     const chodnik = !cesta.trasa.koleje && w >= 5 && cesta.trida!=='path' && (detail || most) && !sypka;
     // Do průzkumu přeneseme jen původ mostu a rozsah trojúhelníků,
@@ -339,14 +387,14 @@ function vytvorDil(a, b, detail) {
     if(cesta.trasa.koleje){
       // Na předmostí se obě kolejnice plynule vracejí k výškopisu.
       if (most) oznacMost();
-      else {
+      else if(!kolejiste(cesta,teren,bod,barva,detail)) {
         pruh(-w/2,w/2,0x645f56,.044,-3);
         for(const k of [-.75,.75]) pruh(k-.059,k+.059,0xbbbbb9,.104,-1);
       }
       continue;
     }
     const r = w / 2, dlazba = profil.region === 'monzun' ? 0xbf9a84 : 0xc3bdb0;
-    const barvaCesty=cesta.trasa.zavesy ? 0xaaa79c : sypka ? profil.hlina : cesta.trida==='path' && w>=3 ? 0xb7a78e : cesta.podtrida==='cycleway' ? 0x995344 : w<3 ? 0xc9baa4 : 0x686a6b;
+    const barvaCesty=cesta.trasa.dlazdeni==='asphalt'?0x777777:cesta.trasa.chodnik?dlazba:cesta.trasa.zavesy ? 0xaaa79c : sypka ? profil.hlina : cesta.trida==='path' && w>=3 ? 0xb7a78e : cesta.podtrida==='cycleway' ? 0x995344 : w<3 ? 0xc9baa4 : 0x686a6b;
     if(schody){
       const roh=(i,s,v,c)=>{
         const a=x+dx*i/schody.n+dz*r*s/len,b=z+dz*i/schody.n-dx*r*s/len;
@@ -359,6 +407,10 @@ function vytvorDil(a, b, detail) {
         for(const [v,s] of [[0,1],[0,-1],[1,-1],[0,1],[1,-1],[1,1]])
           roh(a,s,v*schody.v,0x897e70);
       }
+    }else if(cesta.trasa.chodnik && !most && !sypka) {
+      // Chodník s vlastní osou. Úzká obruba sleduje skutečnou šířku.
+      pruh(-r+.095,r-.095,barvaCesty,.115,cesta.trasa.dlazdeni==='asphalt'?-3:-4);
+      for(const s of [-1,1]) pruh((r-.095)*s,r*s,0xaaa79c,.115,-1,.026);
     }else pruh(-r,r,barvaCesty,.048,(w<3 || cesta.trida==='path') && !sypka ? -4 : -3);
     if(zebra!=null){
       const pocet=Math.floor((w-.5)/.83);
@@ -374,11 +426,18 @@ function vytvorDil(a, b, detail) {
       }
     }
     if (chodnik) {
-      pruh(-r - 1.53, -r - .16, dlazba, .17, -4);
-      pruh(r + .16, r + 1.53, dlazba, .17, -4);
-      pruh(-r - .16, -r, 0xb5b0a7, .18, -1, .05);
-      pruh(r, r + .16, 0xb5b0a7, .05, -1, .18);
-      if (w >= 6) pruh(-.065, .065, 0xe9e5d7, .061, -5);
+      const [vlevo,vpravo]=cesta.trasa.kraje?.[cesta.i]||[1.53,1.53];
+      if(vpravo) {
+        pruh(-r-vpravo,-r-.16,dlazba,.145,-4,.17);
+        pruh(-r-.16,-r,0xb5b0a7,.18,-1,.05);
+        pruh(-r-vpravo-.09,-r-vpravo,0x928d82,.015,-1,.145);
+      }
+      if(vlevo) {
+        pruh(r+.16,r+vlevo,dlazba,.17,-4,.145);
+        pruh(r,r+.16,0xb5b0a7,.05,-1,.18);
+        pruh(r+vlevo,r+vlevo+.09,0x928d82,.145,-1,.015);
+      }
+      if (w >= 6 && cesta.podtrida!=='parking_aisle') pruh(-.065, .065, 0xe9e5d7, .061, -5);
       for(const [a,b,h] of cesta.osvetleni || []) lucerna(a,h,b,bod,barva);
     }
     if (most) oznacMost();
@@ -415,7 +474,7 @@ function vytvorDil(a, b, detail) {
     const u = data.uziti?.[bunka];
     const prales = profil.prales && (t===10 || t===95);
     const presna = data.koruna?.(x,z);
-    if (presna === 0 || t===80) continue;
+    if (presna === 0 || t===80 || obsazeno?.(x,z)) continue;
     const koruna = presna ?? (data.koruny?.[bunka] || 0);
     let hustota = sad ? .82 : t === 10 || t === 95 ? .92 - .023*Math.max(0,koruna-14) :
       t === 20 || t === 90 ? .21 : t === 40 && data.meta?.worldcover ? .0014 :
@@ -498,7 +557,7 @@ function vytvorDil(a, b, detail) {
       if (![10,20,30,40,90,95,41].includes(t) || h < .24 || h > profil.snihNadHladinou) continue;
       if (sucho && t !== 40 && t !== 90) continue;
       if(data.uziti?.[Math.round(x/data.step)+Math.round(z/data.step)*data.size+(data.size**2-1)/2]===HRISTE) continue;
-      if (uCesty(x,z,1.9) || strecha(x,z)>h || data.bezStromu?.some(p=>uvnitr(p,x,z))) continue;
+      if (obsazeno?.(x,z) || uCesty(x,z,1.9) || strecha(x,z)>h || data.bezStromu?.some(p=>uvnitr(p,x,z))) continue;
       if (Math.abs(teren(x+1,z)-h)>.51 || Math.abs(teren(x,z+1)-h)>.51) continue;
       const pole = t===40, les=t===10 || t===95;
       let mira=park && t===30 ? .31 : les ? .59 : .84;
@@ -557,7 +616,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=ef895bd4');
+      const { online } = await import('./online.js?v=dab74465');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {
@@ -574,12 +633,13 @@ self.onmessage = async ({ data: zprava }) => {
     const domy = pripojeno && onlineRezim ? podrobneDomy(bod,zprava.pruzkumPMTiles===true,vrstvy) : null;
     const rgb = druzice(r);
     const pomalu = globalThis.navigator?.connection?.saveData;
+    const arealy = onlineRezim && pripojeno && !pomalu ? podrobneArealy(bod,vrstvy,zprava.okraje!==false) : null;
     const letecky = pripojeno && onlineRezim && !pomalu ? ortofoto(bod) : null;
     const ulice = pomalu ? null : pruzkum(r,bod);
     const zastavba = pripojeno && !pomalu ? vyskyDomu(bod) : null;
     const jemne = pripojeno && !onlineRezim ? podrobnosti(bod,false,true) : null;
     const hory = pripojeno && !onlineRezim && !pomalu ?
-      import('./online.js?v=ef895bd4').then(m=>m.dohled(data)).catch(()=>{}) : null;
+      import('./online.js?v=dab74465').then(m=>m.dohled(data)).catch(()=>{}) : null;
     const obyvatele = pripojeno && !pomalu ? obyvatelstvo(bod) : null;
     if (onlineRezim) {
       data = await zaklad;
@@ -594,7 +654,10 @@ self.onmessage = async ({ data: zprava }) => {
         domy,rgb,ulice,zastavba,obyvatele,porost(vegetace,web).catch(()=>{}),hory]);
       spojDomy(data,sektory);
       if (vegetace.koruny) data.koruny = vegetace.koruny;
-      if (onlineRezim) dokonciPodrobnosti(data);
+      if (onlineRezim) {
+        dokonciPodrobnosti(data);
+        pripojArealy(data,await arealy);
+      }
       else if(jemne) dokonciVypravu(data, info, await jemne);
       data.orto = await letecky;
       data.rgb = snimek;
@@ -623,6 +686,7 @@ self.onmessage = async ({ data: zprava }) => {
     profil.posun = mrizka.map((v,i) => v * DIL * 4 + kotva[i]%8192);
     ctverce.clear();
     useky.clear();
+    if(data.meta) rozlisChodniky(data);
     urciPrechody(data.roads,data.obrysyMostu);
     terenMesta(data);
     upravPodklad(data);

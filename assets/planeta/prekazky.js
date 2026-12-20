@@ -1,10 +1,12 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
+import { kolizePlotu } from './oploceni.js?v=dab74465';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
 export function prekazky(data){
   if(data[kmeny]) return data[kmeny];
+  const oploceni=kolizePlotu(data.plotoveUseky);
   const dilky=new Map(), okoli=new Map();
 
   function odeber(id){
@@ -43,6 +45,7 @@ export function prekazky(data){
   }
 
   function naraz(x,z,y,r=.265,odX,odZ){
+    if(oploceni?.(x,z,y,r,odX,odZ)) return true;
     const body=okoli.get(bunka(x,z));
     if(!body) return false;
     for(const p of body){

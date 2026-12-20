@@ -5,6 +5,9 @@ Volba **Přistát tady** na glóbu otevře kolem zvoleného bodu oblast o rozmě
 Při pokračování v cestě se [sousední výřez](../assets/planeta/cesta.js) posune o 1 024 m.
 Polární oblasti za 85° severně i jižně využívají světový přehled uložený u atlasu.
 
+[Sportoviště, parkoviště a ploty](planeta-arealy.md) využívají také tři doplňkové vrstvy.
+[Porovnání výšek a sklonů](planeta-profily.md) vysvětluje různé hladiny vody, úpravu cest a návaznost kolejí.
+
 ## Bez internetu a v blízkosti pólů
 
 Po uložení map a dat do zařízení umí hra sestavit i dosud nenavštívené místo bez internetu.

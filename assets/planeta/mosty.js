@@ -1,4 +1,4 @@
-import { omez, meze, uvnitr } from './prostor.js?v=ef895bd4';
+import { omez, meze, uvnitr } from './prostor.js?v=dab74465';
 
 // Vrcholy sdílejí výšku i na švu mapových dlaždic. Niveleta mostu
 // vychází z nástupů, pod vodou se nikdy neřídí hloubkou říčního dna.
@@ -30,6 +30,7 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
         const voda = Math.max(0, hloubka?.(...bod) || 0);
         spoje.set(id,{h:teren(...bod)+voda,voda,bod,hrany:[],brehy:[]});
       }
+      if(cesta.koleje) spoje.get(id).koleje=true;
       return spoje.get(id);
     });
     for(let i=1;i<p.length;i++){
@@ -41,6 +42,16 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
     mosty.push({cesta,uzly});
   }
   if(!mosty.length) return 0;
+  // Kolejový most začíná na loži, které může být o několik centimetrů
+  // nad terénem. Respektujeme i konec linie vedené proti směru mostu.
+  for(const t of trasy) if(t.koleje && t.loze) {
+    for(const i of [0,t.p.length-1]){
+      const u=spoje.get(klic(t.p[i]));
+      if(!u?.koleje || u.voda || u.hrany.length!==1) continue;
+      const vyska=i ? t.loze[i]?.at(-1) : t.loze[1]?.[0];
+      if(Number.isFinite(vyska)) u.h=vyska;
+    }
+  }
   // Vzdálenost od břehu omezí stoupání na nájezdu. Ve spojích pokračuje
   // cesta k druhému břehu i tehdy, když mapář most rozdělil na více linií.
   const fronta=[];
@@ -68,7 +79,9 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
   for(const a of spoje.values()) {
     const [od,dojezd]=a.brehy;
     a.vzd=od?.vzd??Infinity;
-    const zdvih=Math.min(5.2,.084*a.vzd);
+    // Vložené vzepětí kolejí musí být podstatně mírnější než u silnice.
+    // Skutečné převýšení obou předmostí zůstává součástí nastupu.
+    const zdvih=Math.min(5.2,(a.koleje?.019:.084)*a.vzd);
     // Voda pod mostem smí klesat libovolně hluboko, nástup zůstává
     // v úrovni břehu. Na souši jde o odhad mimoúrovňového křížení.
     const nastup=dojezd ? od.cil.h+(dojezd.cil.h-od.cil.h)*od.vzd/(od.vzd+dojezd.vzd) : od?.cil.h ?? .62;

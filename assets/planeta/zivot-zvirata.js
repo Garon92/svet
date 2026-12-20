@@ -1,8 +1,8 @@
 // Nejde o výskyt hlášený pozorovateli. Profil z atlasu vybere možné
 // druhy, místní pokryv a terén omezí místa, kam je hra může doplnit.
-import { generator, omez } from './prostor.js?v=ef895bd4';
-import { pokryv, povrchCesty } from './meritko.js?v=ef895bd4';
-import { prekazky } from './prekazky.js?v=ef895bd4';
+import { generator, omez } from './prostor.js?v=dab74465';
+import { pokryv, povrchCesty } from './meritko.js?v=dab74465';
+import { prekazky } from './prekazky.js?v=dab74465';
 
 const druhy={
   ara:['Ara arakanga','Všimni si žlutého pásu na křídlech, zahnutého zobáku a dlouhého ocasu. Při letu se ary někdy drží ve dvojicích.'],

@@ -1,4 +1,5 @@
-import { omez, povrch } from './prostor.js?v=ef895bd4';
+import { omez, povrch } from './prostor.js?v=dab74465';
+import { upravBreh } from './brehy.js?v=dab74465';
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.
@@ -6,14 +7,21 @@ import { omez, povrch } from './prostor.js?v=ef895bd4';
 export function pripravSpad(data) {
   const { size:n, cover, heights:h, step, breh } = data;
   const hloubky = data.hloubky = new Float32Array(h.length).fill(-.55);
+  const more=data.meta?.pobrezi;
+  if(more) {
+    // Při souběhu necháme základní hladině její původní pobřeží,
+    // nábřežní zdi i odraz. Kladné vodní uzly patří samostatné síti.
+    upravBreh(data,cover.map((t,i)=>t===80 && h[i]>0?0:t));
+    for(let i=0;i<h.length;i++) if(h[i]<=0) hloubky[i]=-h[i];
+  }
   const sousedi = [-1, 1, n, -n, n-1, 1-n];
   function vedle(k,d) {
     if (k+d<0 || k+d>=h.length || Math.abs((k+d)%n-k%n)>1) return false;
-    return cover[k+d] === 80;
+    return cover[k+d] === 80 && h[k+d]>0;
   }
   const uzly = [], hladina = new Float32Array(h.length), dalsi = new Float32Array(h.length);
   for (let i=0; i<h.length; i++) {
-    if (cover[i] !== 80 || hloubky[i]>0) continue;
+    if (cover[i] !== 80 || h[i]<=0 || hloubky[i]>0) continue;
     const od=uzly.length, vysky=[];
     uzly.push(i);
     hloubky[i]=1;
@@ -54,7 +62,14 @@ export function pripravSpad(data) {
   for (const k of uzly) for (const d of sousedi) {
     const j=k+d;
     if (j<0 || j>=h.length || Math.abs(j%n-k%n)>1 || cover[j]===80) continue;
-    hloubky[j]=Math.min(hloubky[j],hladina[k]-h[j]);
+    // Nízký vzorek na břehu by táhl hladinu v posledním trojúhelníku
+    // pod úroveň vody. Dosypeme jen první suchý uzel, ne celé údolí.
+    h[j]=Math.max(h[j],hladina[k]+.14);
+    hloubky[j]=hladina[k]-h[j];
+  }
+  if(more) for(let k=0;k<h.length;k++) if(h[k]<=0) for(const d of sousedi) {
+    const j=k+d;
+    if(j>=0 && j<h.length && Math.abs(j%n-k%n)<=1 && cover[j]!==80) hloubky[j]=-h[j];
   }
   delete data.breh;
 }
@@ -77,7 +92,8 @@ export function sitToku({ size:n, step, heights:h, hloubky }) {
     return index[k];
   }
   function plocha(a,b,d) {
-    if (hloubky[a]>0 || hloubky[b]>0 || hloubky[d]>0) pole.push(vrchol(a),vrchol(b),vrchol(d));
+    if (hloubky[a]>0 && h[a]>0 || hloubky[b]>0 && h[b]>0 || hloubky[d]>0 && h[d]>0)
+      pole.push(vrchol(a),vrchol(b),vrchol(d));
   }
   for (let z=0;z<n-1;z++) for (let x=0;x<n-1;x++) {
     const k=x+z*n;

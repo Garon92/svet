@@ -1,8 +1,8 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=ef895bd4';
-import { zaklad, obloha } from './obloha.js?v=ef895bd4';
-import { sitToku } from './spad.js?v=ef895bd4';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=ef895bd4';
+import { generator } from './prostor.js?v=dab74465';
+import { zaklad, obloha } from './obloha.js?v=dab74465';
+import { sitToku } from './spad.js?v=dab74465';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=dab74465';
 
 function sum() {
   const gen = generator('obloha');
@@ -64,17 +64,24 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
     zrcadlit: { value: 0 }, zrcadlo: { value: null }, promitni: { value: new T.Matrix4() },
   };
   const nebe = sit(new T.SphereGeometry(4400, 32, 16), uniformy, true);
-  let povrch;
+  let povrch, nadrze;
   if (data.hloubky) {
     const { body, pole } = sitToku(data);
     povrch = new T.BufferGeometry();
     povrch.setAttribute('position', new T.BufferAttribute(body,3));
     povrch.setIndex(new T.BufferAttribute(pole,1));
-    uniformy.jezero.value = true;
+    if(data.meta?.pobrezi) {
+      // Na pobřeží zůstane rovina moře až k obzoru. Samostatná síť
+      // zvýšených jezer nesmí převzít odraz z nulové hladiny.
+      nadrze=sit(povrch,{...uniformy,jezero:{value:true},zrcadlit:{value:0},zrcadlo:{value:null}},false);
+      s.add(nadrze);
+      povrch=hladina();
+    } else uniformy.jezero.value = true;
   } else povrch = hladina();
   const more = sit(povrch, uniformy, false);
   // Zrcadlová kamera pro jedinou rovinu by na svahu odrážela dno.
-  const zrusOdrazy = !data.hloubky && hloubka.some(h => h > 128) ? odrazy(more, nebe, uniformy) : null;
+  const rovina=!data.hloubky || !!nadrze;
+  const zrusOdrazy = rovina && hloubka.some(h => h > 128) ? odrazy(more, nebe, uniformy) : null;
   const okolni = new T.HemisphereLight(0xfffaff, 0x9f907c, 1.73);
   const zlata = new T.Color(0xff9951), denni = new T.Color(0xffefd6), mesic = new T.Color(0x9bc7ff);
   const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xc2e0ed);
@@ -128,7 +135,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       okolni.color.lerp(svitListi,prales*.21);
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
       nebe.position.copy(kamera);
-      if (!data.hloubky) more.position.set(kamera.x, 0, kamera.z);
+      if (rovina) more.position.set(kamera.x, 0, kamera.z);
       svetlo.target.position.copy(p);
       svetlo.position.copy(p).addScaledVector(sun, sun.y < 0 ? -110 : 110);
     },

@@ -1,11 +1,11 @@
 // Valená klenba nad skutečným průchodem. k měříme napříč, s ve směru
 // průchodu. Seřazené průsečíky jednoho řezu párujeme i u konkávních zdí.
 // Půdorys je jednoduchý mnohoúhelník bez děr.
-import { zed } from './ucel.js?v=ef895bd4';
+import { zed } from './ucel.js?v=dab74465';
 
 const eps=1e-7;
 
-export function klenba(d,detail,bod,c,barva) {
+export function klenba(d,detail,bod,c,barva,otevrene) {
   const {x,z,nx,nz,r,pata,oblouk}=d.pruchod;
   const vrch=d.min, nasada=vrch-oblouk;
   const strop=k=>nasada+oblouk*Math.sqrt(Math.max(0,1-(k/r)**2));
@@ -20,13 +20,13 @@ export function klenba(d,detail,bod,c,barva) {
     const delka=Math.hypot(dk,ds);
     if(delka<eps) continue;
     orientace+=a.k*b.s-b.k*a.s;
-    hrany.push({a,b,dk,ds,delka,od:Math.min(a.k,b.k),doK:Math.max(a.k,b.k)});
+    hrany.push({a,b,i:j,dk,ds,delka,od:Math.min(a.k,b.k),doK:Math.max(a.k,b.k)});
   }
   const smer=Math.sign(orientace);
   const osa=(h,k)=>h.a.s+(k-h.a.k)*h.ds/h.dk;
   // Stejné řezy na podhledu i na čele. Hustší síť u paty zachytí
   // téměř svislý náběh oblouku a vložené rohy uzavřou šikmé vstupy.
-  const n=detail ? 24 : 12;
+  const n=!oblouk ? 2 : detail ? 24 : 12;
   const uzly=[-r,0,r];
   for(let i=1;i<n;i++) if(i!==n/2) uzly.push(-r*Math.cos(i*Math.PI/n));
   for(const p of body) if(Math.abs(p.k)<r-eps) uzly.push(p.k);
@@ -35,7 +35,7 @@ export function klenba(d,detail,bod,c,barva) {
 
   // Souřadnice bodů jsou [k,s,výška]. Žádnou část spodní hrany věže
   // nezavírá původní vodorovná deska, viditelný je jen zakřivený strop.
-  function plocha(a,b,e,f,odstin,jas,u=-6) {
+  function plocha(a,b,e,f,odstin,jas,u=oblouk ? -6 : -1) {
     function vrchol([k,s,y]) {
       bod(x+k*nx-s*nz,y,z+k*nz+s*nx,odstin,u,u===-zed.kamen ? 12.5 : 0,jas);
     }
@@ -65,7 +65,7 @@ export function klenba(d,detail,bod,c,barva) {
     plocha(b,e,E,B,kamen,.55,-1);
   }
   function oblozeni(h,l,u) {
-    if(!detail || Math.abs(h.dk)<.4*h.delka) return;
+    if(!detail || !oblouk || Math.abs(h.dk)<.4*h.delka) return;
     const ven=-smer*Math.sign(h.dk);
     const bodNaZdi=(k,y)=>[k,osa(h,k),y];
     function vne(k) {
@@ -91,18 +91,19 @@ export function klenba(d,detail,bod,c,barva) {
   // Vnější líc zdiva od paty po základnu horní části. Nad otvorem
   // se dolní hrana zvedá až ke koruně klenby.
   for(const h of hrany) {
+    if(otevrene?.has(h.i)) continue;
     if(Math.abs(h.dk)<eps) {
       const k=h.a.k;
       const hranice=Math.abs(k)===r && smer*h.ds*k>0;
       const y=Math.abs(k)<r || hranice ? strop(k) : pata;
-      plocha([k,h.a.s,y],[k,h.a.s,vrch],[k,h.b.s,vrch],[k,h.b.s,y],c,.73,-zed.kamen);
+      plocha([k,h.a.s,y],[k,h.a.s,vrch],[k,h.b.s,vrch],[k,h.b.s,y],c,.73,oblouk ? -zed.kamen : -1);
       continue;
     }
     const kus=(l,u,otvor)=>{
       if(u<=l+eps) return;
       const a=osa(h,l),b=osa(h,u);
       plocha([l,a,otvor ? strop(l) : pata],[l,a,vrch],
-        [u,b,vrch],[u,b,otvor ? strop(u) : pata],c,.73,-zed.kamen);
+        [u,b,vrch],[u,b,otvor ? strop(u) : pata],c,.73,oblouk ? -zed.kamen : -1);
       if(otvor) oblozeni(h,l,u);
     };
     kus(h.od,Math.min(h.doK,-r),false);

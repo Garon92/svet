@@ -1,4 +1,4 @@
-import { meze, uvnitr } from './prostor.js?v=ef895bd4';
+import { meze, uvnitr } from './prostor.js?v=dab74465';
 
 // Dlouhá zeď plavební komory mívá jen building=yes a výšku.
 // Samotná blízkost řeky nebo typ střechy pro přeznačení domu nestačí.
@@ -69,6 +69,23 @@ function soubeh(a,b,mez) {
 function sjednot(a,b) {
   const p=a.t.niveleta, q=b.t.niveleta;
   const zpet=a.ux*b.ux+a.uz*b.uz<0;
+  // Souběžná lávka sleduje již vyrovnanou trať. Její samostatné
+  // vzepětí by mohlo zdvihnout jen jednu ze dvou souběžných kolejí.
+  if(a.t.koleje && !b.t.koleje) {
+    let s=0,j=1,zac=0;
+    for(let i=0;i<q.length;i++) {
+      const k=zpet?q.length-1-i:i;
+      if(i) s+=vzd(b.t.p[k],b.t.p[k+(zpet?1:-1)]);
+      const d=s*a.delka/b.delka;
+      while(j<p.length-1 && zac+vzd(a.t.p[j-1],a.t.p[j])<d) {
+        zac+=vzd(a.t.p[j-1],a.t.p[j]);
+        j++;
+      }
+      const delka=vzd(a.t.p[j-1],a.t.p[j]);
+      q[k]=p[j-1]+(p[j]-p[j-1])*Math.min(1,(d-zac)/Math.max(.0001,delka));
+    }
+    return;
+  }
   const od=Math.max(p[0],zpet?q.at(-1):q[0]), dojezd=Math.max(p.at(-1),zpet?q[0]:q.at(-1));
   const vyska=Math.max(...p,...q);
   for(const [osa,zmena] of [[a,false],[b,zpet]]) {
@@ -78,7 +95,7 @@ function sjednot(a,b) {
       const f=zmena ? 1-s/osa.delka : s/osa.delka;
       const line=od+(dojezd-od)*f;
       const zvedni=Math.min(1,Math.min(f,1-f)*3.2);
-      osa.t.niveleta[i]=line+Math.min(vyska-line,.019*osa.d)*zvedni;
+      osa.t.niveleta[i]=line+Math.min(vyska-line,.006*Math.min(a.d,b.d))*zvedni;
     }
   }
 }

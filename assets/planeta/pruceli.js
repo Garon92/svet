@@ -1,9 +1,9 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=ef895bd4';
-import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=ef895bd4';
-import { zed } from './ucel.js?v=ef895bd4';
+import { omez } from './prostor.js?v=dab74465';
+import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=dab74465';
+import { zed } from './ucel.js?v=dab74465';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -75,11 +75,22 @@ function smerRady(rada,okoli) {
   return smer;
 }
 
+// Je-li v mapě přímo uzel vchodu nebo konec pěšiny, střed nejbližšího
+// pole posuneme na něj. Rytmus dalších oken, zvláště těch ze snímku,
+// zůstane beze změny. Jedno pole nemůže pojmout dvoje vstupní dveře.
+function dvereNaOse(osy,s,delka){
+  let j=0;
+  for(let k=1;k<osy.n;k++) if(Math.abs(stredOkna(osy,k)-s)<Math.abs(stredOkna(osy,j)-s)) j=k;
+  return {sloupec:j,s:omez(s,j ? stredOkna(osy,j-1)+1.15 : .82,
+    j+1<osy.n ? stredOkna(osy,j+1)-1.15 : delka-.82)};
+}
+
 export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
   const p=d.p;
   let celo=null, minimum=Infinity;
-  if (d.kamen || d.sklenik || d.podchod || d.y-d.min<2.6) return;
-  if (d.zed && !d.zvoniceVez && ![zed.lod,zed.oblouk,zed.svetlik].includes(d.zed)) return;
+  const moznosti=[];
+  if (d.kamen || d.sklenik || d.podchod && d.pruchod?.oblouk!==0 || d.y-d.min<2.6) return;
+  if (d.zed && !d.zvoniceVez && ![zed.lod,zed.oblouk,zed.svetlik,zed.sport].includes(d.zed)) return;
   const pristup=d.rada && smerRady(d.rada,okoli);
   for (let i=0;i<p.length;i++) {
     if(d.pruceli?.plne?.includes(i)) continue;
@@ -87,17 +98,56 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     if(d.zvoniceVez && i!==1) continue;
     const [x,z]=p[i], [a,b]=p[(i+1)%p.length];
     const delka=Math.hypot(a-x,b-z);
-    if (delka<2.9) continue;
+    const body=d.vchody?.filter(v=>v.i===i);
+    if (delka<(body?.length ? 2.2 : 2.9)) continue;
     const ux=(a-x)/delka, uz=(b-z)/delka;
-    if(d.rada && Math.abs(ux*d.rada.sx+uz*d.rada.sz)<.78) continue;
+    if(d.rada && !body?.length && Math.abs(ux*d.rada.sx+uz*d.rada.sz)<.78) continue;
     const nx=uz*smer, nz=-ux*smer;
     const foto=d.pruceli?.hrana===i;
     const osazeni=foto ? zFotky : zaklad;
     const osy=poleOken(d,delka,osazeni.modul,foto);
-    const sloupec=Math.floor(osy.n*(d.arch===typ.radovy || d.arch===typ.vila ? .25 : .5));
-    const s=stredOkna(osy,sloupec);
-    if (s<.91 || delka-s<.91) continue;
+    let sloupec=Math.floor(osy.n*(d.arch===typ.radovy || d.arch===typ.vila ? .25 : .5));
+    let s=stredOkna(osy,sloupec);
+    let druh,cil,cena=Infinity;
+    for(const o of d.obchody || []){
+      const u=(o.x-x)*ux+(o.z-z)*uz;
+      const t=omez(u,1.3,delka-1.3);
+      const r=Math.hypot(x+t*ux-o.x,z+t*uz-o.z)+2*Math.abs(t-u);
+      if(r<cena){ druh=o.typ; cil=t; cena=r; }
+    }
+    const vybrane=body?.find(v=>v.typ==='main') || body?.[0];
+    const dalsi=[];
+    if(vybrane || cil!=null && delka>4){
+      const prvni=dvereNaOse(osy,vybrane?.s ?? cil,delka);
+      sloupec=prvni.sloupec;
+      if(vybrane){
+        s=prvni.s;
+        // Neměníme rozdělení hlavního průčelí kvůli neověřené provozovně.
+        if(osy.n<=52){
+          osy.osy ||= Array.from({length:osy.n},(_,k)=>(k+.5)*osy.m);
+          osy.osy[sloupec]=s;
+          for(const v of body){
+            if(v===vybrane || dalsi.length>=5) continue;
+            const q=dvereNaOse(osy,v.s,delka);
+            if(q.sloupec===sloupec || dalsi.some(p=>p.sloupec===q.sloupec)) continue;
+            const X=x+ux*q.s,Z=z+uz*q.s,zem=teren(X,Z);
+            if(d.y-zem<2.52 || okoli?.strecha?.(X+nx*.65,Z+nz*.65)>zem+.41) continue;
+            osy.osy[q.sloupec]=q.s;
+            dalsi.push({...q,zem});
+          }
+        }
+      } else s=stredOkna(osy,sloupec);
+    }
+    if (s<.78 || delka-s<.78) continue;
     const x0=x+ux*s, z0=z+uz*s;
+    if(d.pruchod){
+      const o=d.pruchod;
+      const zasah=(X,Z)=>Math.abs((X-o.x)*o.nx+(Z-o.z)*o.nz)<o.r+1.21;
+      if(zasah(x0,z0)) continue;
+      for(let j=dalsi.length-1;j>=0;j--){
+        if(zasah(x+ux*dalsi[j].s,z+uz*dalsi[j].s)) dalsi.splice(j,1);
+      }
+    }
     const zem=teren(x0,z0);
     if (d.y-zem<2.47) continue;
     let {nej,odstup}=cesta(x0,z0,nx,nz);
@@ -109,12 +159,35 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const odvraceny=pristup && (nx*d.rada.sz-nz*d.rada.sx)*pristup<0;
     // Směr celé řady má přednost před cestou, která zrovna spadla do
     // stejného vykreslovacího dílu. Konkrétní průčelí ze snímku vyhrává.
-    const vaha=nej-Math.min(delka,24)*1.8-(foto ? 3600 : 0)+(odvraceny ? 1680 : 0);
-    if (vaha>=minimum) continue;
+    const priorita=vybrane ? vybrane.typ==='main' ? 27000 : vybrane.typ==='cesta' ? 7200 : 17000 : 0;
+    const blizkost=druh ? Math.min(1400,cena*cena*2) : 0;
+    const vaha=nej+blizkost-Math.min(delka,24)*1.8-(foto ? 3600 : 0)+(odvraceny ? 1680 : 0)-priorita;
+    if(vaha>=minimum && !vybrane && !d.obchody && d.arch!==typ.bytovy && d.arch!==typ.letovisko) continue;
     if (okoli?.strecha?.(x0+nx*.65,z0+nz*.65)>zem+.41) continue;
     if (Math.abs(teren(x0+ux,z0+uz)-teren(x0-ux,z0-uz))>.51) continue;
-    minimum=vaha;
-    celo={i,x,z,nx,nz,ux,uz,x0,z0,zem,s,sloupec,osy,odstup,delka,osazeni};
+    const q={i,x,z,nx,nz,ux,uz,x0,z0,zem,s,sloupec,osy,odstup,delka,osazeni,dalsi,
+      vstup:vybrane?.typ,druh,vyloha:cil,cena:nej+blizkost-Math.min(delka,24)*1.8};
+    moznosti.push(q);
+    if(vaha<minimum){ minimum=vaha; celo=q; }
+  }
+  if(!celo) return;
+  if(d.obchody?.length){
+    const vyloha=moznosti.reduce((a,b)=>a.cena<b.cena ? a : b);
+    vyloha.prodej=true;
+  } else celo.prodej=d.prodejna;
+  celo.vedlejsi=moznosti.filter(q=>q!==celo && (q.vstup || q.prodej)).slice(0,4);
+  if((d.arch===typ.bytovy || d.arch===typ.letovisko) && !d.sportovniHala){
+    // U bytových bloků hledejme otevřenou dlouhou stěnu. Přednost má
+    // strana mimo vstupní schodiště a bez stěny souseda hned za zábradlím.
+    let nej=-Infinity;
+    for(const q of moznosti){
+      if(q.delka<6.9 || q.osy.n<2 || q.osazeni.patra<2) continue;
+      const skore=Math.min(48,q.delka)+Math.min(11,q.odstup)-(q.vstup ? 7 : 0)-
+        6*(q.nx*celo.nx+q.nz*celo.nz);
+      if(skore<=nej) continue;
+      nej=skore;
+      celo.lodzie=q===celo ? {...q} : q;
+    }
   }
   return celo;
 }
@@ -134,19 +207,43 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   // U obsahuje typ a obchodní přízemí. V přenáší parametry skel a podlaží.
   const obchod=cast?.obchod ?? !!d.prodejna;
   const u0=512*(2*arch+Number(obchod))+(Math.floor((d.stylSekce??styl)*137)+i*17)%193;
+  // Tři volné kódy jsou vyhrazeny výlohám v jediném spodním pásu.
+  // Ponecháme přesnost UV i materiál oken bytů v dalších patrech.
+  const druhProvozu=druh=>druh==='jidlo' ? 25 : druh==='knihy' ? 27 : 26;
+  const obchodArch=obchod && cast?.druh ? druhProvozu(cast.druh) : arch;
   const v0=patra-(y-min)/krok;
   const vstup=hrana?.sloupec;
   const ux=(a-x)/delka, uz=(b-z)/delka;
-  const skryte=cast?.teren && n<=80 ? new Uint8Array(n) : null;
+  // Jedna provozovna v přízemí dlouhého bloku nepřepíše desítky dalších
+  // polí fasády. V sousedních výlohách mohou být různé typy provozoven.
+  let druhy;
+  if(obchodArch!==arch && arch!==typ.obchod && delka>15 && d.obchody?.length){
+    druhy=new Uint8Array(n);
+    const cile=d.obchody.map(o=>({s:omez((o.x-x)*ux+(o.z-z)*uz,1,delka-1),
+      vzd:Math.abs((o.x-x)*uz-(o.z-z)*ux),typ:druhProvozu(o.typ)}));
+    for(let j=0;j<n;j++){
+      const s=stredOkna(osy,j);
+      let cena=Infinity;
+      for(const q of cile){
+        const r=Math.abs(s-q.s),c=r+q.vzd*.23;
+        if(r>Math.max(5.5,osy.m*1.6) || c>=cena) continue;
+        druhy[j]=q.typ;
+        cena=c;
+      }
+    }
+  }
+  const skryte=cast?.vyrez || cast?.teren && n<=80 ? new Uint8Array(n) : null;
   if(skryte) {
     const mez=obchod ? .19 : omez((.96-vyska)*.56+.165,.27,.46);
     const zem=y-krok*(patra-mez);
     for(let j=0;j<n;j++) {
       const t=stredOkna(osy,j);
-      if(cast.teren(x+ux*t,z+uz*t)>zem) skryte[j]=1;
+      const otvor=cast.vyrez;
+      if(cast.teren?.(x+ux*t,z+uz*t)>zem ||
+        otvor && t+osy.m*.41>otvor.od && t-osy.m*.41<otvor.doK) skryte[j]=1;
     }
   }
-  const zavreno=j=>j===vstup || !!skryte?.[j];
+  const zavreno=j=>j===vstup || hrana?.dalsi?.some(v=>v.sloupec===j) || !!skryte?.[j];
   const hloubka=arch===typ.sklo ? .066 : arch===typ.mestsky || arch===typ.cihla ? .185 : .118;
   function vrchol(t,h,u,v,jas,hl=0) {
     const souX=hl ? x+ux*t-hrana.nx*hl : x+ux*t;
@@ -156,18 +253,36 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const uroven=v=>y+(v-patra)*krok;
   function pas(l,r,u,v,dole,nahore,hl=0,hotovo=false) {
     if (nahore<=dole+.00001 || r-l<.00001) return;
+    const otvor=cast?.vyrez;
+    if(otvor && dole<otvor.strop && r>otvor.od && l<otvor.doK){
+      const t=Math.max(l,otvor.od), k=Math.min(r,otvor.doK);
+      const a=u+(v-u)*(t-l)/(r-l), b=u+(v-u)*(k-l)/(r-l);
+      if(t>l) pas(l,t,u,a,dole,nahore,hl,hotovo);
+      if(otvor.strop<nahore) pas(t,k,a,b,otvor.strop,nahore,hl,hotovo);
+      if(k<r) pas(k,r,b,v,dole,nahore,hl,hotovo);
+      return;
+    }
     // Stejný příznak vyhradí modul přízemí zárubni i zemnímu náspu.
     // Sloučíme sousední pole beze změny v jediném pruhu stěny.
-    if (!hotovo && dole<1 && (vstup!=null || skryte)) {
+    if (!hotovo && dole<1 && (vstup!=null || skryte || druhy)) {
       let zavrit=zavreno(Math.floor(u));
       for (let j=Math.floor(u)+1;j<v;j++) {
         const dalsi=zavreno(j);
-        if (dalsi===zavrit) continue;
+        if (dalsi===zavrit && (!druhy || druhy[j]===druhy[j-1])) continue;
         const t=l+(r-l)*(j-u)/(v-u), posun=zavrit ? 32768 : 0;
         pas(l,t,u+posun,j+posun,dole,nahore,hl,true);
         l=t; u=j; zavrit=dalsi;
       }
       if(zavrit) { u+=32768; v+=32768; }
+    }
+    if(obchodArch!==arch && dole<1){
+      if(nahore>1){
+        pas(l,r,u,v,1,nahore,hl,true);
+        nahore=1;
+      }
+      const druh=druhy ? druhy[Math.floor(u)%32768] : obchodArch;
+      const posun=druh ? (druh-arch)*1024 : -512;
+      u+=posun; v+=posun;
     }
     const lo=uroven(dole), hi=uroven(nahore);
     const j0=.69+.31*omez((lo-min)/(y-min),0,1), j1=.69+.31*omez((hi-min)/(y-min),0,1);
@@ -181,7 +296,7 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
       pas(l,s,j,j+.5,dole,nahore); pas(s,r,j+.5,j+1,dole,nahore);
     }
   }
-  if (!hrana || !rozpocet || !rozpocet.osteni || d.hospodarska || arch===typ.chram ||
+  if (druhy || !hrana || !rozpocet || !rozpocet.osteni || d.hospodarska || arch===typ.chram ||
       n>22 || delka<3 || patra>48 || v0>.2) {
     souvisle(v0,patra);
     return;

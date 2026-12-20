@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=ef895bd4';
+import { popisDomu } from './podklady.js?v=dab74465';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=ef895bd4';
+import { vBudove, zMapy } from './prostor.js?v=dab74465';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -60,6 +60,23 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     puvod: odhad ? puvod : data.hloubky ? 'Břehy vycházejí z mapy. Výšku vody a její spád, hloubku i barvu odhadla hra.' : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
   if (druh === 'stavba') {
     const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
+    if (predmet?.druh === 'plot') return { id:'oploceni',
+      nazev:predmet.typ==='hedge'?'Živý plot':predmet.typ==='wall'?'Zídka':'Oplocení',
+      popis:'Plot může oddělovat zahradu od ulice nebo chránit hřiště.',
+      puvod:predmet.odhad?'Tenhle plot odhadla hra. Nemusí tu být a můžeš jím projít.':'Oplocení je v mapě. Výšku, barvu a mezery pro branky odhadujeme.' };
+    if (predmet?.druh === 'areal') {
+      const t=predmet.typ;
+      if(t==='parking') return {id:'parkoviste',nazev:'Parkoviště',popis:'Kudy se jede k parkovacím místům?',
+        puvod:'Plocha je z mapy. Jednotlivá stání a zaparkovaná auta doplnila hra.'};
+      if(t==='molo') return {id:'molo',nazev:'Přístavní molo',popis:'U mola mohou zastavit lodě, aby cestující přešli suchou nohou na břeh.',
+        puvod:'Mapa ukazuje, kudy molo vede. Jeho výšku a povrch hra odhaduje.'};
+      const vlastni={tribuna:'Tribuna stadionu',playground:'Dětské hřiště',track:'Sportovní dráha',ice_rink:'Kluziště'}[t];
+      const nazev=vlastni || {tennis:'Tenisový kurt',basketball:'Basketbalové hřiště',soccer:'Fotbalové hřiště',
+        beachvolleyball:'Plážový volejbal',volleyball:'Volejbalové hřiště',futsal:'Futsalové hřiště'}[predmet.sport] || 'Sportoviště';
+      return {id:t,nazev,popis:t==='tribuna'?'Díky stoupajícím řadám diváci vidí přes sebe na hrací plochu.':'Vzleť nad areál a podívej se, jaký má tvar.',
+        puvod:t==='tribuna'?'Podle hrací plochy a obrysu stadionu hra odhadla polohu tribun, řady sedadel a podobu zastřešení.':
+          'Plocha je v mapě.'+(predmet.zapsano?' Mapa uvádí i sport.':predmet.sport?' Sport hra odhadla podle rozměrů.':'')+' Vybavení, barvy a čáry doplnila hra.'};
+    }
     if (predmet?.druh === 'most') {
       const tvar = predmet.zavesy ? 'Pylony a lana' : predmet.klenba ? 'Kamenné oblouky' : predmet.prihrada ? 'Ocelové příhrady' : 'Podpěry a zábradlí';
       return { id: 'most', nazev: predmet.koleje ? 'Železniční most' : predmet.lavka ? 'Lávka nebo pěší most' : 'Most',
@@ -94,8 +111,13 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     if (dum?.kamen) return { id: 'kamen', nazev: 'Kamenná stavba v Gíze',
       popis: 'U pyramid leží pohřebiště s mastabami. Tak se říká staroegyptským hrobkám s plochou střechou.',
       puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
-    if (dum) return { id: 'dum', nazev: dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
-      puvod: popisDomu(dum) + (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
+    if (dum?.stadion) return {id:'stadion',nazev:'Střecha stadionu',popis:'Pod střechou sedí diváci. Uprostřed zůstává hřiště.',
+      puvod:'Prstenec obklopující hřiště je v mapě. Hra odhadla, jak vysoko nad tribunami začíná střecha.'};
+    if (dum) return { id: 'dum', nazev: dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
+      puvod: popisDomu(dum) + (dum.vchody?.some(q=>q.typ!=='cesta') ? ' V mapě je označený vchod.' :
+        dum.vchody?.length ? ' Polohu dveří naznačuje pěšina.' : '') +
+        (dum.obchody?.length ? ' Provozovnu ukazuje bod v mapě. Umístění výlohy odhadujeme.' : '') +
+        (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
         (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
           dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :

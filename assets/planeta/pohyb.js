@@ -1,13 +1,15 @@
-import { hloubkaVody } from './spad.js?v=ef895bd4';
-import { prekazky } from './prekazky.js?v=ef895bd4';
-import { kolizePamatek } from './pamatky.js?v=ef895bd4';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=ef895bd4';
-import { POSTAVA, povrchCesty } from './meritko.js?v=ef895bd4';
+import { hloubkaVody } from './spad.js?v=dab74465';
+import { povrchArealu } from './chodniky.js?v=dab74465';
+import { prekazky } from './prekazky.js?v=dab74465';
+import { kolizePamatek } from './pamatky.js?v=dab74465';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=dab74465';
+import { POSTAVA, povrchCesty } from './meritko.js?v=dab74465';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
 export function pohyb(data, start, smer, zprava) {
   const teren = povrch(data), budova = indexBudov(data.domy);
+  const areal=povrchArealu(data);
   const stavby = kolizePamatek(data.pamatky);
   const cesta = povrchCesty(data), hloubka = hloubkaVody(data);
   const nadVodou = (x,z,h) => {
@@ -20,7 +22,7 @@ export function pohyb(data, start, smer, zprava) {
   const zem = (x, z, y = Infinity, vyska = 1.8) => {
     const h = teren(x,z);
     const d = hloubka?.(x,z);
-    return Math.max(d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z));
+    return Math.max(d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z),areal(x,z));
   };
   zem.nadVodou=nadVodou;
   zem.naraz=prekazky(data).naraz;

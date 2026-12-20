@@ -1,7 +1,8 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=ef895bd4';
-import { plocha } from './zastavba.js?v=ef895bd4';
+import { meze, vBudove } from './prostor.js?v=dab74465';
+import { provozBodu } from './provoz.js?v=dab74465';
+import { plocha } from './zastavba.js?v=dab74465';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -18,17 +19,19 @@ export function vyznam(t) {
   if(tridy.has(t.class)) return t.class;
 }
 
-export function bodyStaveb(vrstva,bod,box,cile) {
+export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
   if(!vrstva || vrstva.length>52000) return;
-  for(let i=0;i<vrstva.length && cile.length<4200;i++) {
+  for(let i=0;i<vrstva.length && (cile.length<4200 || provozovny?.length<6400);i++) {
     const f=vrstva.feature(i);
     if(f.type!==1) continue;
-    const t=f.properties, typ=vyznam(t);
-    if(!typ || t.indoor || t.level<0) continue;
+    const t=f.properties, typ=vyznam(t), provoz=provozovny && provozBodu(t);
+    if(!provoz && !typ || t.indoor || t.level<0) continue;
     const p=f.loadGeometry()[0]?.[0];
     if(!p) continue;
     const [x,z]=bod(p,vrstva.extent);
     if(x<box[0] || z<box[1] || x>=box[2] || z>=box[3]) continue;
+    if(provoz && provozovny.length<6400) provozovny.push({x,z,id:f.id,typ:provoz});
+    if(!typ || cile.length>=4200) continue;
     cile.push({x,z,id:f.id,typ,kostel:t.class==='place_of_worship'||t.subclass==='place_of_worship'});
   }
 }

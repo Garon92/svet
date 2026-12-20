@@ -1,8 +1,8 @@
 // Proč máme roční období? Animace: Země obíhá kolem Slunce a její osa je pořád nakloněná stejným směrem.
 // V červnu je k Slunci natočená severní polokoule (u nás léto), v prosinci jižní (u nás zima). Posuvník měsíců,
 // tlačítko ▶ a pod tím, jak dlouhý je v ten den den v Praze a jak vysoko vystoupá Slunce v poledne.
-import { h } from './dom.js?v=ef895bd4';
-import { ctiSam, tlacitkoCti } from './hlas.js?v=ef895bd4';
+import { h } from './dom.js?v=dab74465';
+import { ctiSam, tlacitkoCti } from './hlas.js?v=dab74465';
 
 const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 const SKLON = 23.44;

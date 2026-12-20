@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=ef895bd4';
-import { pokryv } from './meritko.js?v=ef895bd4';
+import { generator, omez } from './prostor.js?v=dab74465';
+import { pokryv } from './meritko.js?v=dab74465';
 
 export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -29,6 +29,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
   }
   for (const {x,z,druh} of data.vybaveni || []) prekazka(x,z,druh==='bus' ? 11 : 3.3);
   if (data.spawn) prekazka(...data.spawn,3.8);
+  for(const {x,z} of data.stani||[]) prekazka(x,z,5.1);
 
   function vObci(x,z,usek,i) {
     const okoli = bunky.get(index(x)*65536+index(z));
@@ -96,4 +97,34 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
       }
     }
   };
+}
+
+// Polygon parkoviště a polohy průjezdů jsou z mapy. Na dlažbě i v živé
+// scéně používáme stejné osy míst z navrhStani(), aby se kola vešla mezi čáry.
+export function naParkovisti(data,teren,budova,intenzita) {
+  const skupiny=new Map();
+  for(const {x,z,dx,dz} of data.stani||[]) {
+    const nahoda=generator(['stani',data.origin,x,z]);
+    const ruch=intenzita(x,z);
+    if(nahoda()>.31+.46*ruch) continue;
+    if(data.spawn && Math.hypot(data.spawn[0]-x,data.spawn[1]-z)<3.15) continue;
+    const smer=nahoda()<.31 ? -1 : 1;
+    const y=teren(x,z);
+    const p=(teren(x+1.33*dx,z+1.33*dz)-teren(x-1.33*dx,z-1.33*dz))/2.66;
+    const q=(teren(x-.85*dz,z+.85*dx)-teren(x+.85*dz,z-.85*dx))/1.7;
+    if(y<.08 || Math.abs(p)>.16 || Math.abs(q)>.12) continue;
+    let volno=true;
+    for(const a of [-2.32,0,2.32]) for(const b of [-1,0,1]) {
+      const px=x+dx*a-dz*b,pz=z+dz*a+dx*b;
+      if(budova(px,pz)>y || Math.abs(teren(px,pz)-y-a*p-b*q)>.107) volno=false;
+    }
+    if(!volno) continue;
+    const i=Math.floor(x/50),j=Math.floor(z/50),k=i*65536+j;
+    if(!skupiny.has(k)) skupiny.set(k,{x0:i*50,z0:j*50,x1:i*50+50,z1:j*50+50,lide:[]});
+    const odchylka=.032*(nahoda()-.5),u=.116*(nahoda()-.5);
+    skupiny.get(k).lide.push({typ:'stani',stoji:true,auto:true,parkoviste:true,trasa:{plaz:true,w:6.7,ruch},
+      x:x-dz*u,z:z+dx*u,dx:smer*(dx-odchylka*dz),dz:smer*(dz+odchylka*dx),
+      ujeto:0,krok:0,velikost:1,barva:nahoda(),pricny:smer*Math.atan(q)});
+  }
+  return [...skupiny.values()];
 }

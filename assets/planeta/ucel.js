@@ -4,7 +4,7 @@
 export const zed=Object.freeze({
   omitka:29, kamen:30, beton:31, cihla:32, drevo:33, plech:34, zvonice:35,
   lod:36, vez:37, pavilon:38, podstavec:39, sloup:40, svetlik:41,
-  vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47,
+  vetrani:42, parkovani:43, sal:44, oblouk:45, silo:46, hradba:47, sport:50,
 });
 
 const chramy=new Set(['church','chapel','basilica','cathedral','temple','mosque','synagogue',
@@ -15,6 +15,7 @@ const pomniky=new Set(['statue','obelisk','column','pillar','pier','monument','m
 const bezOken=new Set(['roof','carport','canopy','shelter','ruins','construction','bridge','bridge_support','wall',
   'gate','gatehouse','fort','bunker','retaining_wall','grandstand','stadium','sports_centre','sports_hall','stand',
   'platform','steps','fence','foundation','storage','chimney','mast','pylon','ramp','staircase','dam','bastion']);
+const sportovni=new Set(['sports_hall','sports_centre','fieldhouse','arena','ice_rink','gymnasium']);
 const technicke=new Set(['tank','storage_tank','silo','digester','gasometer','cooling_tower','watertower','water_tower']);
 const hala=new Set(['warehouse','hangar','manufacture','industrial','factory','farm_auxiliary','stable','depot']);
 const kulturni=new Set(['theatre','theater','cinema','museum','exhibition_hall','auditorium','opera','concert_hall']);
@@ -119,6 +120,7 @@ export function rozlis(b,profil,celek,m2,v,spodek) {
     else if (sirka<4.2 && hv>3.1 && hv>sirka*1.35 && m2<24) povrch=zed.sloup;
     else povrch=zed.podstavec;
   }
+  else if (sportovni.has(typ) && !spodek && m2>90 && h>3.1) povrch=zed.sport;
   else if (bezOken.has(typ)) povrch=kamen ? zed.kamen : drevo ? zed.drevo : zed.beton;
   else if (technicke.has(typ)) povrch=zed.silo;
   else if (typ==='parking' || typ==='parking_garage' || typ==='multi_storey') povrch=zed.parkovani;

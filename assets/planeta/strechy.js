@@ -121,7 +121,7 @@ const mezi=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 // skutečně vyplní prostor mezi římsou a svahy až k hřebeni.
 export function sikmyPrurez(b,celek,m2) {
   const p=b.p, pult=b.tvar==='skillion';
-  if(p.length>32 || b.diry?.length || !pult && b.tvar!=='gabled') return;
+  if(p.length>32 || b.diry?.length || !pult && b.tvar!=='gabled' && b.tvar!=='round') return;
   let nx=0, nz=0, l=0;
   for(let i=0,j=p.length-1;i<p.length;j=i++) {
     const r=vzdalenost(p[i],p[j]);
@@ -153,22 +153,50 @@ export function sikmyPrurez(b,celek,m2) {
 function profilStitu(d) {
   const [nx,nz,min,delka]=d.svah;
   const v=d.hreben, sedlo=d.modelStrechy==='sedloSlozene';
+  const valena=d.modelStrechy==='valena';
   const body=d.p.map(([x,z])=>{
     const u=Math.max(0,Math.min(1,(x*nx+z*nz-min)/delka));
-    return [x,z,v*(sedlo ? 1-Math.abs(2*u-1) : u),u];
+    return [x,z,v*(valena ? 4*u*(1-u) : sedlo ? 1-Math.abs(2*u-1) : u),u];
   });
-  return {body, sedlo};
+  return {body, sedlo, valena};
 }
 
 function vrcholNaHrebeni(a,b,hreben) {
   const t=(.5-a[3])/(b[3]-a[3]);
   return [...mezi(a,b,t),hreben,.5];
 }
+// Všechny trojúhelníky i štíty rozdělíme ve stejných rovinách.
+// Díky tomu valená střecha sleduje i seříznuté rohy haly.
+const pasu=12;
+function rezKlenby(a,b,u,h){
+  return [...mezi(a,b,(u-a[3])/(b[3]-a[3])),4*h*u*(1-u),u];
+}
+function valenaStrecha(p,h,vloz){
+  for(let k=1;k<pasu;k++){
+    const u=k/pasu;
+    if(p.every(t=>t[3]>=u)) continue;
+    if(p.every(t=>t[3]<=u)) break;
+    const leva=[],prava=[];
+    for(let i=0,j=p.length-1;i<p.length;j=i++){
+      const a=p[j],b=p[i];
+      if((a[3]-u)*(b[3]-u)<0){
+        const q=rezKlenby(a,b,u,h);
+        leva.push(q); prava.push(q);
+      }
+      if(b[3]<=u) leva.push(b);
+      if(b[3]>=u) prava.push(b);
+    }
+    for(let i=2;i<leva.length;i++) vloz(leva[0],leva[i-1],leva[i]);
+    p=prava;
+  }
+  for(let i=2;i<p.length;i++) vloz(p[0],p[i-1],p[i]);
+}
 function sikmeSvahy(d,vloz) {
-  const {body,sedlo}=profilStitu(d);
+  const {body,sedlo,valena}=profilStitu(d);
   const troj=ShapeUtils.triangulateShape(d.p.map(([x,z])=>new Vector2(x,z)),[]);
   for(const t of troj) {
     const [a,b,c]=t.map(i=>body[i]);
+    if(valena){ valenaStrecha([a,b,c],d.hreben,vloz); continue; }
     if(!sedlo || Math.min(a[3],b[3],c[3])>=.5 || Math.max(a[3],b[3],c[3])<=.5) {
       vloz(a,b,c); continue;
     }
@@ -188,7 +216,7 @@ function sikmeSvahy(d,vloz) {
 
 // Svislé plochy jsou pouze stěny. Kolizní síť nad půdorysem je neobsahuje.
 export function vyplneStitu(d,vloz) {
-  const {body,sedlo}=profilStitu(d);
+  const {body,sedlo,valena}=profilStitu(d);
   function pas(a,b) {
     const spodni=p=>[p[0],p[1],0,p[3]];
     if(a[2]>.0001) vloz(spodni(a),a,b);
@@ -196,7 +224,17 @@ export function vyplneStitu(d,vloz) {
   }
   for(let i=0,j=body.length-1;i<body.length;j=i++) {
     const a=body[j], b=body[i];
-    if(sedlo && (a[3]-.5)*(b[3]-.5)<0) {
+    if(valena){
+      let posledni=a;
+      for(let k=1;k<pasu;k++){
+        const u=(b[3]>a[3] ? k : pasu-k)/pasu;
+        if((a[3]-u)*(b[3]-u)>=0) continue;
+        const q=rezKlenby(a,b,u,d.hreben);
+        pas(posledni,q);
+        posledni=q;
+      }
+      pas(posledni,b);
+    } else if(sedlo && (a[3]-.5)*(b[3]-.5)<0) {
       const q=vrcholNaHrebeni(a,b,d.hreben);
       pas(a,q); pas(q,b);
     } else pas(a,b);

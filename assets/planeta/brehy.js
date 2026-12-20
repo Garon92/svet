@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=ef895bd4';
+import { omez } from './prostor.js?v=dab74465';
 
 // Vzdálenost uzlu sítě od skutečné hrany vody. Při zpracování obrysu
 // ignorujeme nové hrany vzniklé pouhým ořezem na mapovou dlaždici.
@@ -28,6 +28,14 @@ export function zaznamenejBreh(data,prstence,box){
 export function upravBreh(data,kod){
   const {breh,heights:h,size:n,step,meta}=data;
   if(!breh || !kod.includes(80)) return;
+  // U zakreslené přístavní hrany nepotřebujeme sousední domy. Otevřený
+  // přístav i pěší promenáda mohou ležet v jinak nezastavěném území.
+  const hrany=data.ploty?.filter(b=>b.druh==='quay');
+  const pristav={size:n,step};
+  for(const {p} of hrany||[]){
+    // Otevřená linie se nesmí poslední úsečkou zavřít přes celé molo.
+    for(let i=1;i<p.length;i++)zaznamenejBreh(pristav,[[p[i-1],p[i]]],[]);
+  }
   const puvodni=new Float32Array(h);
   const zed=new Float32Array(h.length);
   let vyska=0;
@@ -44,18 +52,35 @@ export function upravBreh(data,kod){
       pozemek+=puvodni[k];plocha++;
     }
     if(!plocha || !voda) continue;
-    const urban=domy>=4 && skala===0;
+    const hrana=pristav.breh?.[i]<=step*1.16;
+    const urban=hrana || domy>=4 && skala===0;
     const okoli=pozemek/plocha;
     const sklon=omez(okoli/(step*1.08),.078,1.3);
     const vzd=Math.max(.31,breh[i]);
     if(kod[i]===80) {
       h[i]=-Math.max(.15,Math.min(14,vzd*sklon));
       if(urban && okoli>.62 && okoli<11) {
-        zed[i]=omez(okoli*.79,.42,6.1);
+        // V místě nábřeží má průsečnice terénu s vodou procházet
+        // mapovou hranou. Poměr výšek je poměr vzdáleností od břehu.
+        if(hrana){
+          let soucet=0,vaha=0;
+          for(const d of [1,-1,n,-n,n-1,1-n]){
+            const j=i+d;
+            if(!(puvodni[j]>0) || kod[j]===80 || Math.abs(j%n-x)>1) continue;
+            const r=Math.max(.31,breh[j]);
+            const delka=Math.hypot(j%n-x,Math.floor(j/n)-z)*step;
+            if(vzd+r<.52*delka || vzd+r>1.3*delka) continue;
+            const w=1/(.4+Math.abs(delka-vzd-r));
+            soucet+=w*puvodni[j]*vzd/r;
+            vaha+=w;
+          }
+          if(vaha)h[i]=-omez(soucet/vaha,.15,14);
+          zed[i]=okoli-h[i];
+        } else zed[i]=omez(okoli*.79,.42,6.1);
         vyska++;
       }
     }else if(h[i]>0 && h[i]<12 && !meta?.dmr5g){
-      const cil=vzd*sklon, sila=omez((1.42-breh[i]/step)*1.6,0,.91);
+      const cil=hrana ? omez(okoli,h[i]-.7,h[i]+.7) : vzd*sklon, sila=omez((1.42-breh[i]/step)*1.6,0,.91);
       h[i]=Math.max(.13,h[i]+sila*(cil-h[i]));
     }
   }

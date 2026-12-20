@@ -1,18 +1,21 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=ef895bd4';
-import { namesti, ruch } from './zivot-okoli.js?v=ef895bd4';
-import { parkovani } from './zivot-parkovani.js?v=ef895bd4';
-import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=ef895bd4';
-import { postavCloveka } from './zivot-lide.js?v=ef895bd4';
-import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=ef895bd4';
-import { pohybUlice } from './zivot-chodci.js?v=ef895bd4';
-import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=ef895bd4';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=ef895bd4';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=ef895bd4';
-import { kontaktniStiny } from './zivot-stiny.js?v=ef895bd4';
-import { modelZivota } from './zivot-modely.js?v=ef895bd4';
-import { venci, prochazka } from './zivot-pes.js?v=ef895bd4';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=dab74465';
+import { namesti, ruch } from './zivot-okoli.js?v=dab74465';
+import { lode } from './zivot-lode.js?v=dab74465';
+import { vozy, vyberVozu, vozidloUlice } from './zivot-vozy.js?v=dab74465';
+import { hloubkaVody } from './spad.js?v=dab74465';
+import { parkovani, naParkovisti } from './zivot-parkovani.js?v=dab74465';
+import { zvukovaScena, poslouchej } from './zvuk-prostor.js?v=dab74465';
+import { postavCloveka, teplotaProOdev } from './zivot-lide.js?v=dab74465';
+import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=dab74465';
+import { pohybUlice } from './zivot-chodci.js?v=dab74465';
+import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=dab74465';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=dab74465';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=dab74465';
+import { kontaktniStiny } from './zivot-stiny.js?v=dab74465';
+import { modelZivota } from './zivot-modely.js?v=dab74465';
+import { venci, prochazka } from './zivot-pes.js?v=dab74465';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],
@@ -22,13 +25,14 @@ const popisy = {
   foto: ['chodec', 'Fotografování krajiny', 'Zkus najít stejné místo pro fotku. Co se vejde do záběru z výšky očí?'],
   kolo: ['chodec', 'Jízda na kole', 'Při šlapání opisují chodidla kružnici. Sleduj, kolikrát se otočí zadní kolo na jedno otočení pedálů.'],
   ceka: ['chodec', 'Na zastávce', 'Někdo tu čeká na spoj. Zkus najít označník zastávky.'],
-  stani: ['auto', 'Zaparkované auto', 'Kolik aut by se vešlo za sebe do délky autobusu? Tohle auto měří přibližně čtyři metry.'],
+  stani: ['auto', 'Zaparkované auto', 'Kolik aut by se vešlo za sebe do délky autobusu? Osobní auta tu mají různé délky i výšky.'],
   autobus: ['auto', 'Městský autobus', 'Autobus brzdí už před zastávkou. Podívej se, na které straně se otevřou dveře.'],
   dodavka: ['auto', 'Rozvoz zboží', 'Za řidičem je prostor pro náklad. Kolik krabic by se tam vešlo?'],
   vylet: ['chodec', 'Na výletě', 'Sluneční brýle a kšiltovka chrání oči před sluncem. Co máš při výletě v batohu ty?'],
   telefon: ['chodec', 'Hledání cesty', 'Zkus najít záchytný bod v okolí, podle kterého se dá zorientovat i bez telefonu.'],
   lavicka: ['chodec', 'Chvilka na lavičce', 'Odkud je lepší výhled na ulici, vsedě, nebo vestoje?'],
   auto: ['auto', 'Osobní auto', 'Zkus sledovat dvě auta, která se míjejí.'],
+  skutr: ['auto','Skútr','Malé vozidlo na dvou kolech. Všimni si, jak jezdec v zatáčce naklání celý stroj.'],
   riksa: ['auto', 'Motorová rikša', 'Vepředu má jedno kolo a vzadu dvě. Krátká rikša se vejde i do úzkých ulic.'],
   terenni: ['auto', 'Terénní vůz', 'Mezi podvozkem a zemí má víc místa. Lépe tak překoná nerovnosti.'],
   racek: ['zvire', 'Racek jižní', 'Na tmavých křídlech vyniká bílá hlava. Na pláži hledá potravu i mezi tím, co přinesly vlny.'],
@@ -42,7 +46,7 @@ function popis(typ, vlevo) {
   if(priroda) return priroda;
   const parkuje = typ === 'zaliv' || typ === 'stani';
   const [id, nazev, text] = popisy[parkuje ? 'stani' : typ];
-  const popis = id === 'auto' ? text + (vlevo ? ' Tady se jezdí vlevo.' : ' Tady se jezdí vpravo.') : text;
+  const popis = id === 'auto' && typeof vlevo==='boolean' ? text + (vlevo ? ' Tady se jezdí vlevo.' : ' Tady se jezdí vpravo.') : text;
   const puvod = parkuje ? 'Z mapy známe průběh ulice a okolní domy. Hra odhadla, kde by se dalo stát i kolik aut tam je.' :
     typ === 'autobus' ? 'Poloha zastávky a ulice je z mapy. Průjezd autobusu a čas zastavení jsou vymyšlené.' :
     typ === 'lavicka' ? 'Mapa zaznamenala lavičku nebo zastávku. Sedícího člověka sem přidala hra.' :
@@ -179,7 +183,7 @@ function poloha(o, cas, vlevo) {
     o.blinkr=otaci ? -smer : o.typ==='autobus' && o.tah<.75 ? smer : 0;
     // Přibližná křivost osy mezi nápravami. Totéž místo silnice se
     // v opačném směru zatáčí na druhou stranu.
-    const rozvor=o.typ==='autobus' ? 4.3 : o.typ==='riksa' ? 1.65 : 2.56;
+    const rozvor=o.vuz?.[4] || (o.typ==='autobus' ? 4.3 : o.typ==='riksa' ? 1.65 : o.typ==='skutr' ? 1.31 : 2.56);
     const konec=r ? omez((u-rovne+1.6)*.3,0,.49)*smer*omez((pul-u)/1.4,0,1) : 0;
     o.rizeni=omez(konec-tam*zatacka*rozvor/rozpeti,-.49,.49);
   }
@@ -213,6 +217,7 @@ function provoz(data, vlevo, budova, teren) {
     const lavka = trasa.pesi && usek.most && w>5;
     const okoli = Math.max(intenzita(stred.x,stred.z),
       lavka ? .43*(intenzita(...p[0])+intenzita(...p[p.length-1])) : 0);
+    trasa.ruch=okoli;
     const les=pokryv(data,stred.x,stred.z);
     const prales=les===10 && data.oblast?.pas==='tropy' && okoli<.16;
     const dalnice = trida === 'motorway' || trida === 'trunk';
@@ -226,9 +231,8 @@ function provoz(data, vlevo, budova, teren) {
       const tempo = auto ? (dalnice ? 18 : w>=8 ? 10 : 6) + 2.5*nahoda() - okoli*1.6 : 1.22;
       for (let i = 0; i < n; i++) {
         const znak = nahoda();
-        const typ = auto ? (!dalnice && data.oblast.stat === 'IND' && znak < .48 ? 'riksa' :
-          data.oblast.stat === 'KEN' && znak < .6 ? 'terenni' :
-          znak>.83 && w>=6.5 && !bezPesich && !dalnice ? 'dodavka' : 'auto') :
+        // U neklasifikovaného průjezdu se zákazem chodců neodhadujeme účel.
+        const typ = auto ? (!trida && bezPesich ? 'auto' : vozidloUlice(data.oblast,w,okoli,trida,znak)) :
           znak < .18 ? 'beh' : znak < .31+.21*okoli ? 'nakup' :
           znak > .893 ? 'telefon' : znak>.716 ? 'vylet' : 'cesta';
         const rychlost = auto ? tempo : typ === 'beh' ? 2.42+nahoda()*.76 : 1.08+nahoda()*.51;
@@ -238,7 +242,7 @@ function provoz(data, vlevo, budova, teren) {
           strana: nahoda()<.5 ? 1 : -1, rychlost, velikost, barva: nahoda(), rozvrh: nahoda() });
       }
     }
-    if (!jenPesky && trida!=='busway' && w >= (trasa.jednosmerka ? 3 : 5) && l > 35 && typeof vlevo === 'boolean') skupina(true);
+    if (!jenPesky && podtrida!=='parking_aisle' && trida!=='busway' && w >= (trasa.jednosmerka ? 3 : 5) && l > 35 && typeof vlevo === 'boolean') skupina(true);
     if (!dalnice && !bezPesich && podtrida !== 'cycleway' && trida!=='busway') {
       skupina(false);
       if(lavka) vyhlidky(trasa,lide,cesta,dlazba,budova,okoli,nahoda);
@@ -300,7 +304,7 @@ function provoz(data, vlevo, budova, teren) {
     }
     if(lide.length) ulice.push({x0:x-26, x1:x+26, z0:z-26, z1:z+26, lide});
   }
-  return ulice.concat(namesti(data,intenzita,budova,teren,cesta));
+  return ulice.concat(namesti(data,intenzita,budova,teren,cesta),naParkovisti(data,teren,budova,intenzita));
 }
 
 // Malé příběhy poblíž nástupních bodů. Postavy se pohybují i mimo vozovky.
@@ -365,10 +369,11 @@ function hustota(typ, hodina, noc) {
 export function zivot(T, scena, data, lokalita, uspora) {
   const teren = povrch(data), budova = indexBudov(data.domy || []);
   const zvuky = zvukovaScena(data,budova,teren);
-  const naCeste = vyskaTrasy(data);
+  const naCeste = vyskaTrasy(data), hloubka=hloubkaVody(data);
   const pohyb=pohybUlice(data,teren,naCeste,budova);
   const vlevo = data.oblast?.vlevo;
   const ulice = provoz(data, vlevo, budova, teren), pobrezi = uVody(data, lokalita);
+  const pristav=lode(T,scena,data,uspora);
   const fauna=prirodaKolem(data,teren,budova,lokalita);
   const cas = { value: 0 }, noc = { value: 0 }, matice = new T.Object3D();
   const dosah = uspora ? 125 : 188, limit = uspora ? 9 : 25;
@@ -377,22 +382,44 @@ export function zivot(T, scena, data, lokalita, uspora) {
   for(const druh of fauna.typy) typy.add(druh);
   const obec=lokalita==='online' && data.oblast?.stat && data.domy?.length>=3;
   for (const { lide } of ulice) for (const o of lide) {
-    typy.add(o.typ);
+    if(o.typ==='auto' || o.stoji) {
+      const druh=vyberVozu(data.oblast,o.trasa.w,o.trasa.ruch||0,o.barva*23.87%1,o.stoji);
+      o.vuz=vozy[druh];
+      o.sit=o.typ+':'+druh;
+    }
+    typy.add(o.sit||o.typ);
     if(obec && venci(o)) {
       o.venci=true;
       typy.add('pes');
     }
   }
-  for (const typ of typy) {
-    const sit = modelZivota(T, typ, limit, cas, noc, vlevo);
-    sit.userData.objev = popis(typ, vlevo);
+  for (const klic of typy) {
+    const [typ,druh]=klic.split(':');
+    const sit = modelZivota(T,typ,limit,cas,noc,vlevo,druh);
+    if(druh) sit.userData.karoserie=druh;
+    sit.userData.objev = popis(typ, data.oblast?.odhadJizdy ? null : vlevo);
+    if(druh) {
+      const o=sit.userData.objev;
+      const nazev={male:'Malé městské auto',kombi:'Kombi',sedan:'Sedan',suv:'SUV',pickup:'Pick-up'}[druh];
+      if(typ==='auto') o.nazev=nazev;
+      o.popis+=' Tento model měří přibližně '+vozy[druh][0].toFixed(1).replace('.',',')+' m.';
+      o.puvod=typ==='auto' ? 'Z mapy známe průběh silnice. Hra odhadla typy a počty projíždějících vozů podle ulice a okolí.' :
+        'Z mapy známe ulici nebo hranici parkoviště. Jednotlivá stání, jejich obsazení i druh auta doplnila hra.';
+    }
+    if(data.oblast?.odhadJizdy && typeof vlevo==='boolean' && (sit.userData.objev.id==='auto'||typ==='kolo')) {
+      const o=sit.userData.objev;
+      o.puvod='Hra odhadla stranu jízdy podle blízkého pobřeží. Hranice atlasu tu nejsou přesné. Typy a počty vozidel doplnila hra.';
+      o.popis+=' Ve hře se tu jezdí '+(vlevo?'vlevo.':'vpravo.');
+    }
     sit.name = typ;
-    site.set(typ, sit);
+    site.set(klic, sit);
     scena.add(sit);
   }
   let stiny, x0 = Infinity, z0 = Infinity;
   function krok(t, p, hodina = 14.5, pocasi) {
+    const teplota=teplotaProOdev(data,pocasi,hodina);
     cas.value = t;
+    pristav?.krok(t,p);
     pohyb.krok(t,p,pocasi);
     stiny?.zacni();
     const tma = hodina < 5.5 || hodina >= 20;
@@ -412,7 +439,7 @@ export function zivot(T, scena, data, lokalita, uspora) {
     viditelni.length = 0;
     zvuky.zdroje.length = 0;
     for (const o of pobliz) {
-      const sit = site.get(o.typ);
+      const sit = site.get(o.sit||o.typ);
       const zvire = sit.userData.objev.id === 'zvire';
       if(o.tvor) {
         const dosahTvora=o.dohled+(o.typ==='ara' ? 36 : 14);
@@ -428,41 +455,53 @@ export function zivot(T, scena, data, lokalita, uspora) {
     }
     // Na přeplněné ulici mají přednost blízké postavy bez ohledu na pořadí stažení mapy.
     viditelni.sort((a,b) => a.dalka-b.dalka);
+    let parkuji=0,jedou=0;
     for (const o of viditelni) {
-      const sit = site.get(o.typ);
-      if (sit.count >= limit) continue;
+      const sit = site.get(o.sit||o.typ);
+      if (sit.count >= limit || o.stoji && parkuji>=limit*(data.stani?.length?2:1.55) || o.typ==='auto' && jedou>=limit) continue;
       const zvire = sit.userData.objev.id === 'zvire';
       const cesta=!o.trasa.plaz || o.trasa.vozovka || o.chodnik!=null || o.typ==='ceka';
       const povrch=cesta ? naCeste : teren;
       let y = o.vyskaLetu || povrch(o.x,o.z,o.most);
       const hroch = o.typ === 'hroch', bus=o.typ==='autobus';
       if ((!hroch && y < .02 && o.typ!=='kachna') || budova(o.x, o.z, y, bus ? 3 : o.auto ? 2.1 : 1.85) > y || p.y - y > dosah * 1.4) continue;
-      const delka = bus ? 2.3 : o.auto ? 1.25 : hroch || o.typ === 'zebra' ? .61 : .17;
+      if(hloubka && !o.most && !zvire && hloubka(o.x,o.z)>.02) continue;
+      const delka = bus ? 2.3 : o.vuz ? o.vuz[4]/2 : o.typ==='skutr' ? .657 : o.auto ? 1.25 : hroch || o.typ === 'zebra' ? .61 : .17;
       const vpredu = povrch(o.x + delka * o.dx, o.z + delka * o.dz,o.most);
       const vzadu = povrch(o.x - delka * o.dx, o.z - delka * o.dz,o.most);
       if (o.auto && (Math.min(vpredu, vzadu) <= 0 || Math.abs(vpredu - vzadu) > .84)) continue;
-      if (o.typ === 'zaliv') y += .055;
+      if(o.auto && !o.kolo) {
+        const r=o.vuz ? o.vuz[1]*.429 : .705;
+        const bok=povrch(o.x-o.dz*r,o.z+o.dx*r,o.most)-povrch(o.x+o.dz*r,o.z-o.dx*r,o.most);
+        if(Math.abs(bok)<.32 && !o.stoji) o.pricny=Math.atan2(bok,2*r);
+        const stred=(vpredu+vzadu)*.5;
+        if(Math.abs(stred-y)<.135) y=stred;
+      }
+      if(o.parkoviste) y+=.043;
+      else if (o.typ === 'zaliv') y += .055;
       else if(o.schudek) y+=o.schudek;
       else if(o.sedadlo!=null) y=o.sedadlo;
       if(!o.stoji && !zvire && o.dalka<137**2) pohyb.zarad(o);
       const sklon = o.vyskaLetu ? o.sklon : hroch || o.auto || o.typ === 'zebra' || o.tvor ?
         Math.atan2(vpredu - vzadu, 2 * delka) : 0;
-      const polomer = bus ? .416 : o.typ==='dodavka' ? .353 : o.typ === 'kolo' ? .34 : o.typ === 'riksa' ? .255 : o.typ === 'terenni' ? .399 : .319;
+      const polomer = o.vuz ? o.vuz[3] : o.typ==='skutr' ? .231 : bus ? .416 : o.typ==='dodavka' ? .353 : o.typ === 'kolo' ? .34 : o.typ === 'riksa' ? .255 : o.typ === 'terenni' ? .365 : .319;
       const faze = o.tvor ? o.faze : o.auto ? o.ujeto/polomer+o.barva*6.28 :
         zvire ? o.rychlost*t/(.18*o.velikost)+o.barva*6.28 :
         o.ujeto/((o.typ==='beh' ? 2.08 : 1.364)*o.velikost)+o.barva;
       if(!o.vyskaLetu && !o.schudek) stiny?.pridej(o,y,vpredu,vzadu,delka,o.velikost);
       if (!zvire && !o.auto) {
         o.fazeKroku=faze;
-        y+=postavCloveka(sit,sit.count,o,faze,t,pocasi)*o.velikost;
+        y+=postavCloveka(sit,sit.count,o,faze,t,pocasi,teplota)*o.velikost;
       }
       if (hroch) y = Math.max(-1.11 * o.velikost, y);
       o.y = y;
       if(!o.stoji && o.dalka<106**2) zvuky.zdroje.push(o);
       matice.position.set(o.x, y + (o.auto ? .006 : o.poskoceni || 0), o.z);
-      const naklon=o.kolo ? -o.rizeni*.19*Math.min(1,o.jizda*.42) : o.pricny || 0;
+      const naklon=o.kolo || o.typ==='skutr' ? -o.rizeni*.19*Math.min(1,o.jizda*.42) : o.pricny || 0;
       matice.rotation.set(sklon, Math.atan2(-o.dx, -o.dz)-(o.uhyb || 0), naklon, 'YXZ');
-      if (o.stoji) matice.scale.set(1,.93+.1*((o.barva*7)%1),.967+.125*((o.barva*13)%1));
+      if(o.stoji) parkuji++;
+      if(o.typ==='auto') jedou++;
+      if(o.vuz) matice.scale.set(.987+.026*((o.barva*7)%1),1,.982+.036*((o.barva*13)%1));
       else matice.scale.setScalar(o.velikost);
       matice.updateMatrix();
       sit.setMatrixAt(sit.count, matice.matrix);
@@ -484,13 +523,14 @@ export function zivot(T, scena, data, lokalita, uspora) {
       if(sit.geometry.attributes.provozZ) sit.geometry.attributes.provozZ.needsUpdate=true;
       if(sit.geometry.attributes.levaZ) {
         const a=sit.geometry.attributes;
-        a.levaZ.needsUpdate=a.pravaZ.needsUpdate=a.postojZ.needsUpdate=a.gestoZ.needsUpdate=true;
+        a.vzhledZ.needsUpdate=a.levaZ.needsUpdate=a.pravaZ.needsUpdate=a.postojZ.needsUpdate=a.gestoZ.needsUpdate=true;
       }
       sit.computeBoundingSphere(); // stejný aktuální objem pro kameru i paprsek encyklopedie
     }
   }
   function zrus() {
     zvuky.zrus();
+    pristav?.zrus();
     stiny?.zrus();
     for (const sit of site.values()) {
       sit.removeFromParent();

@@ -15,7 +15,8 @@ const assert = require('node:assert/strict');
     p.on('request', (r) => {
       // MapLibre po návratu na glóbus žádá vlastní světový přehled (úrovně 0–3).
       // Pro výřez hry jsou výšky na úrovni 5–13 včetně hor a vektory od úrovně 11.
-      const doplnek = /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
+      const doplnek = ['overpass.openstreetmap.fr','tiles.versatiles.org'].includes(new URL(r.url()).hostname) ||
+        /^(?:api\.panoramax\.xyz|panoramax[.-]|titiler\.terrascope\.be|overturemaps-extras-|jrc-ghsl\.s3\.)/.test(new URL(r.url()).hostname) ||
         r.url().startsWith('https://storage.googleapis.com/earthenginepartners-hansen/GLCLU') ||
         r.url().startsWith('https://ags.cuzk.gov.cz/') ||
         r.url().startsWith('https://geodata.csu.gov.cz/') || /\.(?:arcgis\.com|source\.coop)$/.test(new URL(r.url()).hostname) ||
@@ -82,7 +83,7 @@ const assert = require('node:assert/strict');
       await klik(id);
       const m = await p.locator('#zp').evaluate((d) => d.mereni);
       assert.equal(m.zaloha, !['kochi', 'naivasha'].includes(id));
-      assert.ok(!m.vrstvy.ortofoto && !m.vrstvy.rso && !m.vrstvy.osmBudovy && !m.vrstvy.vida && !m.vrstvy.overture && !m.vrstvy.druzice && !m.vrstvy.foto && !m.vrstvy.populace && !m.vrstvy.ghsl);
+      assert.ok(!m.vrstvy.detailyOSM && !m.vrstvy.versatiles && !m.vrstvy.sportEsri && !m.vrstvy.ortofoto && !m.vrstvy.rso && !m.vrstvy.osmBudovy && !m.vrstvy.vida && !m.vrstvy.overture && !m.vrstvy.druzice && !m.vrstvy.foto && !m.vrstvy.populace && !m.vrstvy.ghsl);
       console.log(id, m.zaloha ? 'přehled' : 'místní mapa', m.startMs, 'ms');
     }
     assert.deepEqual(mapa, []);

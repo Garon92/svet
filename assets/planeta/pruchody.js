@@ -1,5 +1,6 @@
-import { vBudove, omez } from './prostor.js?v=ef895bd4';
-import { zed } from './ucel.js?v=ef895bd4';
+import { vBudove, omez } from './prostor.js?v=dab74465';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=dab74465';
+import { zed } from './ucel.js?v=dab74465';
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,
@@ -11,42 +12,54 @@ export function pruchody(domy,trasy,tunely,teren){
   for(const t of trasy){
     body+=t.p.length;
     if(t.zakaz || t.bezPesich || !['path','minor','service'].includes(t.trida)) continue;
-    for(const bod of [t.p[0],t.p.at(-1)]){
+    for(const bod of t.p){
       const k=klic(bod);
       if(!konce.has(k) || t.most) konce.set(k,t);
     }
   }
   const veze=[];
   let pocet=0;
-  for(const cesta of tunely){
+  for(const cesta of [...celeSpojky(tunely,konce,klic),...presBlok(domy,trasy)]){
     const p=cesta.p,[x,z]=p[0],[u,v]=p.at(-1);
     const zacatek=konce.get(klic(p[0])),konec=konce.get(klic(p.at(-1)));
-    if(!zacatek || !konec || zacatek===konec || cesta.zakaz || cesta.bezPesich) continue;
+    if(!cesta.prurez && (!zacatek || !konec || zacatek===konec || cesta.zakaz || cesta.bezPesich)) continue;
     const delka=Math.hypot(u-x,v-z);
-    if(delka<2.1 || delka>32 || p.length>14) continue;
+    if(delka<2.1 || delka>32 || p.length>14 || !(cesta.w>0)) continue;
     const dx=(u-x)/delka,dz=(v-z)/delka, nx=-dz,nz=dx;
     if(p.some(([a,b])=>Math.abs((a-x)*nx+(b-z)*nz)>.49))continue;
     const povrch=[0,.25,.5,.75,1].map(t=>teren(x+(u-x)*t,z+(v-z)*t));
     const max=Math.max(...povrch),min=Math.min(...povrch);
     if(min<.1 || max-min>delka*.34+.5) continue;
     const cx=(x+u)/2,cz=(z+v)/2;
-    const most=zacatek.most||konec.most;
+    const most=!cesta.prurez && (zacatek.most || konec.most);
     let sirka=0;
-    for(const d of domy){
-      if(cx<d.x0 || cx>d.x1 || cz<d.z0 || cz>d.z1 || d.podchod || d.diry?.length ||
-        d.p.length>36 || d.p.length<3 || d.y-max<3.45 || !vBudove(d,cx,cz))continue;
+    const sousedi=[];
+    for(const d of cesta.prurez ? [cesta.prurez] : domy){
+      if(cx<d.x0-1 || cx>d.x1+1 || cz<d.z0-1 || cz>d.z1+1 || d.podchod || d.diry?.length ||
+        d.p.length>120 || d.p.length<3 || d.y-max<3.45) continue;
       const uvnitr=(t,k=0)=>vBudove(d,x+t*dx+k*nx,z+t*dz+k*nz);
-      if(uvnitr(-1.25) || uvnitr(delka+1.25) || !uvnitr(1) || !uvnitr(delka-1))continue;
+      const odstup=vodorovny(d) ? Math.min(1.95,delka*.29) : 1;
+      const stena=k=>!uvnitr(-1.55,k) && !uvnitr(delka+1.55,k) &&
+        uvnitr(odstup,k) && uvnitr(delka-odstup,k) && uvnitr(delka*.5,k);
+      if(stena(0)) sousedi.push({d,uvnitr});
+      else if(vodorovny(d) && (stena(.96) || stena(-.96))) sousedi.push({d,uvnitr});
+    }
+    for(const {d,uvnitr} of sousedi){
       const brana=most || [zed.vez,zed.hradba,zed.oblouk].includes(d.zed);
-      const vyska=omez(delka*(brana?.66:.31),brana?4.7:2.86,brana?8.2:4.7);
+      const rovny=!brana && vodorovny(d);
+      const vyska=rovny ? omez(d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1))),2.7,3.8) :
+        omez(delka*(brana?.66:.31),brana?4.7:2.86,brana?8.2:4.7);
       const vrchol=Math.min(d.y-.55,max+vyska);
       let r=Math.min(brana?3.3:2.25,cesta.w*(brana?.84:.58), (vrchol-max-1.6)*1.12);
       // Úzká nebo šikmá stavba nesmí přijít ani o jednu podpěru.
       const mista=[.22,.5,.78].map(t=>t*delka);
-      while(r>=.83 && mista.some(t=>!uvnitr(t,-r-.5) || !uvnitr(t,r+.5))) r-=.15;
-      if(r<.83) continue;
-      const oblouk=Math.min(vrchol-max-2.14,r*(brana?1:.52));
+      const volna=(t,k)=>uvnitr(t,k) || rovny && sousedi.some(s=>s.d!==d && vodorovny(s.d) && s.uvnitr(t,k));
+      if(rovny) r=Math.max(r,1.14);
+      while(r>=.83 && mista.some(t=>!volna(t,-r-.5) || !volna(t,r+.5))) r-=.15;
+      if(r<.83 || druheKridlo(d.p,x,z,dx,dz,delka,r)) continue;
+      const oblouk=rovny ? 0 : Math.min(vrchol-max-2.14,r*(brana?1:.52));
       d.pruchod={x,z,nx,nz,r,pata:d.min,oblouk};
+      if(cesta.prurez) d.pruchod.odhad=true;
       d.min=vrchol;
       d.podchod=true;
       if(most && d.vyska>=16 && d.y-max>delka*1.35){
@@ -56,7 +69,7 @@ export function pruchody(domy,trasy,tunely,teren){
       sirka=Math.max(sirka,2*r);
       pocet++;
     }
-    if(!sirka || trasy.length>=6500 || body+p.length>46000) continue;
+    if(cesta.prurez || !sirka || trasy.length>=6500 || body+p.length>46000) continue;
     trasy.push({...cesta,w:Math.min(cesta.w,sirka-.22),pruchod:true});
     body+=p.length;
   }

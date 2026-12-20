@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=ef895bd4';
+import { skla } from './ctvrt.js?v=dab74465';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -52,7 +52,8 @@ if (dal<93.) {
   if (vyloha) {
     // Směr a poloha celé stěny vyberou provozovnu. Obsah výkladů
     // se mění po polích, ale svítidla a příčky patří k sobě.
-    float provoz=hash2(vec2(floor(dot(misto.xz,normalZdi.xz)*.43+.5),druh));
+    float provoz=druh==25. ? .15 : druh==26. ? .56 : druh==27. ? .88 :
+      hash2(vec2(floor(dot(misto.xz,normalZdi.xz)*.43+.5),druh));
     vec2 pult=pozice+smer*.236;
     if(provoz<.37) {
       // Stoly a židle, teplá závěsná svítidla a opěradlo lavice.
@@ -163,9 +164,11 @@ if (indexSkla>0.) {
   odlesk=mix(odlesk,vzorky[int(indexSkla)],.45);
 }
 float fresnel=pow(1.-min(cosinus,1.),3.);
-float podil=(druh==1. ? .69 : vyloha ? .19 : pracovna ? .48 : .28);
+float podil=(druh==1. ? .69 : vyloha ? .12 : pracovna ? .48 : .28);
 podil+=.44*fresnel+.13*sloupec;
 vec3 sklo=mix(uvnitr,odlesk,podil);
+// Výlohy zůstávají osvětlené i ve stínu protějších domů.
+if(vyloha) totalEmissiveRadiance+=uvnitr*(1.-podil)*.26;
 float osteni=min(min(pul-dx,y-spodek),vrsek-y);
 sklo*=.51+.49*smoothstep(0.,.028,osteni);
 sklo*=.71+.29*smoothstep(0.,.065,vrsek-y);

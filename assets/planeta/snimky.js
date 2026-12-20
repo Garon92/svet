@@ -1,6 +1,6 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=ef895bd4';
+import { metry, omez, vBudove } from './prostor.js?v=dab74465';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -13,8 +13,8 @@ export function ramec([lon,lat]) {
   return { dx, dz, ulice:format(rozsah(460)), snimek:format([b,a,d,c]) };
 }
 
-export async function nacti(url, signal, limit, typ) {
-  const r = await fetch(url,{signal, credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'});
+export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer') {
+  const r = await fetch(url,{signal, credentials:'omit', referrerPolicy, redirect:'error'});
   if (!r.ok || !r.headers.get('content-type')?.startsWith(typ) || +r.headers.get('content-length') > limit) {
     // Na přečtení druhé větve klonované odpovědi nesmíme čekat.
     r.body?.cancel().catch(()=>{});
