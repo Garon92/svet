@@ -1,14 +1,14 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=043d9c8a';
+import { doplnRelief, doplnVodu } from './relief.js?v=0ecac1f9';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=043d9c8a';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=0ecac1f9';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=043d9c8a';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=043d9c8a';
-import { zaznamenejBreh } from './brehy.js?v=043d9c8a';
-import { vyuziti } from './puda.js?v=043d9c8a';
-import { cestaZMapy } from './ulice.js?v=043d9c8a';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=0ecac1f9';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=0ecac1f9';
+import { zaznamenejBreh } from './brehy.js?v=0ecac1f9';
+import { vyuziti } from './puda.js?v=0ecac1f9';
+import { cestaZMapy } from './ulice.js?v=0ecac1f9';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -179,6 +179,15 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
     const bod = (p) => [(i + p.x / vrstva.extent - m.cx) * m.delka, m.Z(j + p.y / vrstva.extent)];
     for (let k = 0; k < vrstva.length; k++) {
       const f = vrstva.feature(k), t = f.properties, trida = t.class;
+      if (t.brunnel === 'tunnel' && typ==='transportation' && f.type===2 && !t.indoor &&
+          trida==='path' && (!t.layer || t.layer>=-1) && t.access!=='private') {
+        const cesta=cestaZMapy(t);
+        if(cesta && !cesta.zakaz && !cesta.bezPesich && !['cycleway','steps'].includes(cesta.podtrida)) for(const linie of f.loadGeometry()){
+          for(const p of clipPolyline(linie.map(bod),box)) if(p.length>1 && p.length<=14 && data.tunely.length<720){
+            data.tunely.push({id:f.id,...cesta,p});
+          }
+        }
+      }
       if (t.brunnel === 'tunnel' || t.indoor || t.hide_3d && typ!=='building') continue;
       const id = f.id ?? `${m.zoom}/${x}/${j}/${k}`;
       const dlazba = typ === 'transportation' && f.type === 3 && trida === 'path' &&
@@ -286,14 +295,14 @@ async function vektory(data, m, sit) {
     if (!odpovedi[i]) continue;
     // Chybná dlaždice nesmí nechat napůl vykreslené objekty ani zničit platné sousedy.
     const { buildings, roads, areas } = data;
-    const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length];
+    const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length,data.tunely.length];
     const kod = data.cover.slice(), dlazba = data.dlazba?.slice(), uziti = data.uziti?.slice(), breh = data.breh?.slice();
     try {
       preved(data, m, m.tiles[i], odpovedi[i],cile,obrysy);
       m.tiles[i].hotovo = true;
       data.meta.vectorLoaded++;
     } catch {
-      [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length] = delky;
+      [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.obrysyMostu.length,data.tunely.length] = delky;
       data.cover = kod;
       data.uziti = uziti;
       data.breh = breh;
@@ -337,7 +346,7 @@ function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=043d9c8a';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=0ecac1f9';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -347,7 +356,7 @@ export async function online(origin, internet = true) {
   if (Math.abs(lon) > 180) origin = [((lon % 360 + 540) % 360) - 180, lat];
   const meta = { terrainZoom: null, vectorZoom: null, vectorTiles: 0,
     vectorLoaded: 0, version: null, bytes: 0, cacheHits: 0, limited: false, zaloha: false };
-  const data = { origin, step: STEP, size: N, obrysyMostu: [], buildings: [], roads: [], areas: [], vybaveni: [],
+  const data = { origin, step: STEP, size: N, obrysyMostu: [], tunely: [], buildings: [], roads: [], areas: [], vybaveni: [],
     cover: new Uint8Array(N * N), spawn: [0, 0], waterLevel: 0, meta };
   const zaloha = async () => {
     await doplnRelief(data);
@@ -377,7 +386,7 @@ export async function online(origin, internet = true) {
   } catch {
     // Neúplný či nečitelný formát nesmí zahodit úspěšně načtené výšky.
     meta.vectorLoaded = 0;
-    data.buildings = []; data.roads = []; data.areas = [];
+    data.buildings = []; data.roads = []; data.tunely = []; data.areas = [];
   } finally { pbf.konec(); }
   meta.bytes = png.bajty + pbf.bajty;
   meta.cacheHits = png.zasahy + pbf.zasahy;

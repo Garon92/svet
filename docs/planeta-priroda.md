@@ -53,6 +53,12 @@ Pružné větve a nízké rostliny jsou průchozí.
   i na hranách dlaždic. U lávek pomáhají příčné řezy mapovým obrysem.
   Pod mostem zůstává řeka nebo cesta. Strop a zábradlí omezují pohyb.
   Výška nad hladinou, podpěry a tvar zábradlí jsou odhady.
+- [Krátké pěší průchody](../assets/planeta/pruchody.js) vyžadují mapovanou
+  pěší spojku, navazující povrchové cesty na obou koncích, vstup a výstup
+  u obvodových stěn a dostatek prostoru pro boční pilíře. Křivá trasa, velký
+  výškový rozdíl nebo nepřístupný tunel průchod nevytvoří. Vnitřní profil
+  [klenby](../assets/planeta/klenba.js) a pilíře omezují i pohyb a vzlet.
+  Přesné rozměry otvoru ani podobu ostění z mapy neznáme.
 - Schody na svahu vycházejí ze známé trasy a výškového rozdílu. Výška
   jednoho stupně nepřekročí 15,8 cm. U krátkého nebo velmi prudkého úseku
   zůstane souvislá plocha. Skutečný počet stupňů hra nezná.

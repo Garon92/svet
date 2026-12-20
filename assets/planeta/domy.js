@@ -1,13 +1,14 @@
-import { osazeni, typ } from './ctvrt.js?v=043d9c8a';
-import { ulice, celoDomu, stena } from './pruceli.js?v=043d9c8a';
-import { prizemi } from './parter.js?v=043d9c8a';
-import { druhStrechy, izolace, vikyr } from './krytina.js?v=043d9c8a';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=043d9c8a';
+import { osazeni, typ } from './ctvrt.js?v=0ecac1f9';
+import { ulice, celoDomu, stena } from './pruceli.js?v=0ecac1f9';
+import { prizemi } from './parter.js?v=0ecac1f9';
+import { druhStrechy, izolace, vikyr } from './krytina.js?v=0ecac1f9';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=0ecac1f9';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=043d9c8a';
-import { zed } from './ucel.js?v=043d9c8a';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=043d9c8a';
+import { bodySedla, svahySedla } from './prostor.js?v=0ecac1f9';
+import { zed } from './ucel.js?v=0ecac1f9';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=0ecac1f9';
+import { klenba } from './klenba.js?v=0ecac1f9';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -153,7 +154,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         fasada({p:dvur,i,x,z,xx,zz,delka,ux,uz,nx:uz*strana,nz:-ux*strana,nej,hlavni:false,dvur:true});
       }
     }
-    if (d.podchod && d.stit) {
+    if (d.pruchod) klenba(d,detail,bod,c,barva);
+    else if (d.podchod && d.stit) {
       const vse = d.diry ? [p,...d.diry].flat() : p;
       for (const t of ShapeUtils.triangulateShape(obrys,(d.diry||[]).map(vektory))) {
         for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
@@ -216,7 +218,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
           const u = (x-cx)*sx+(z-cz)*sz, v = (z-cz)*sx-(x-cx)*sz;
           bod(x,y,z,krytina,d.kamen || d.clanek ? -1 : povrch+u,v);
         }
-        if (d.podchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
+        if (d.podchod && !d.pruchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
       }
     }
     if (vchod) {

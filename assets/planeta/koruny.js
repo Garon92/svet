@@ -1,7 +1,7 @@
 // Výšková mapa popisuje horní obálku korun. Z jednoho vysokého pixelu
 // nelze odvodit polohu kmene, natož zaplnit stromy celý trávník.
-import { omez } from './prostor.js?v=043d9c8a';
-import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=043d9c8a';
+import { omez } from './prostor.js?v=0ecac1f9';
+import { PARK, LOUKA, ZAHRADA, HRISTE, BYDLENI } from './puda.js?v=0ecac1f9';
 
 export function cetnost(t,u,h,sad,vychozi,vyska,x,z) {
   if(h===0 || [80,101,102,70,60].includes(t) || u===HRISTE) return 0;

@@ -1,17 +1,17 @@
 // Mapa určuje cesty a břehy. Veškerý život ve scéně je herní odhad.
 // Pohyb počítáme z místního času výpravy a ujeté dráhy, nezávisle na FPS.
-import { generator, indexBudov, omez, povrch } from './prostor.js?v=043d9c8a';
-import { namesti, ruch } from './zivot-okoli.js?v=043d9c8a';
-import { parkovani } from './zivot-parkovani.js?v=043d9c8a';
-import { zvukovaScena } from './zvuk-prostor.js?v=043d9c8a';
-import { postavCloveka } from './zivot-lide.js?v=043d9c8a';
-import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=043d9c8a';
-import { pohybUlice } from './zivot-chodci.js?v=043d9c8a';
-import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=043d9c8a';
-import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=043d9c8a';
-import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=043d9c8a';
-import { kontaktniStiny } from './zivot-stiny.js?v=043d9c8a';
-import { modelZivota } from './zivot-modely.js?v=043d9c8a';
+import { generator, indexBudov, omez, povrch } from './prostor.js?v=0ecac1f9';
+import { namesti, ruch } from './zivot-okoli.js?v=0ecac1f9';
+import { parkovani } from './zivot-parkovani.js?v=0ecac1f9';
+import { zvukovaScena } from './zvuk-prostor.js?v=0ecac1f9';
+import { postavCloveka } from './zivot-lide.js?v=0ecac1f9';
+import { zastavky, linka, jizdaLinky, nastup } from './zivot-linky.js?v=0ecac1f9';
+import { pohybUlice } from './zivot-chodci.js?v=0ecac1f9';
+import { spojTrasy, presUlici, kZastavce, vyhlidky } from './zivot-trasy.js?v=0ecac1f9';
+import { prirodaKolem, popisZvirete, polohaZvirete } from './zivot-zvirata.js?v=0ecac1f9';
+import { vyskaTrasy, pokryv, povrchCesty } from './meritko.js?v=0ecac1f9';
+import { kontaktniStiny } from './zivot-stiny.js?v=0ecac1f9';
+import { modelZivota } from './zivot-modely.js?v=0ecac1f9';
 
 const popisy = {
   cesta: ['chodec', 'Pěšky s batohem', 'Kam asi míří? Sleduj chodník a zjisti, kam až vede.'],

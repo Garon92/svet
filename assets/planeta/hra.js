@@ -1,17 +1,17 @@
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=043d9c8a';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=0ecac1f9';
 import * as T from '../vendor/three-187/three.module.js';
-import { panel } from './panel.js?v=043d9c8a';
-import { mapaPuvodu } from './puvod.js?v=043d9c8a';
-import { srazky } from './srazky.js?v=043d9c8a';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=043d9c8a';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=043d9c8a';
-import { ozvuceni } from './zvuky.js?v=043d9c8a';
-import { zacatek } from './cesta.js?v=043d9c8a';
-import { proud } from './proud.js?v=043d9c8a';
-import { vytvorCestovatele } from './cestovatel.js?v=043d9c8a';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=043d9c8a';
+import { panel } from './panel.js?v=0ecac1f9';
+import { mapaPuvodu } from './puvod.js?v=0ecac1f9';
+import { srazky } from './srazky.js?v=0ecac1f9';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=0ecac1f9';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=0ecac1f9';
+import { ozvuceni } from './zvuky.js?v=0ecac1f9';
+import { zacatek } from './cesta.js?v=0ecac1f9';
+import { proud } from './proud.js?v=0ecac1f9';
+import { vytvorCestovatele } from './cestovatel.js?v=0ecac1f9';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=0ecac1f9';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=043d9c8a';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=0ecac1f9';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -162,7 +162,7 @@ export function otevri(api) {
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
       gem15: !!data.meta?.gem15, chm: !!snimky.chm, dmr5g: !!data.meta?.dmr5g, dmp: !!data.meta?.dmp, dmpDomy: data.meta?.dmpDomy || 0,
-      osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0,
+      osmBudovy: data.meta?.osmBudovy || 0, vida: data.meta?.vida || 0, mosty: data.meta?.mosty || 0, pruchody: data.meta?.pruchody || 0,
       ortofoto: !!data.meta?.ortofoto, travniky: data.meta?.travniky || 0, sady: data.meta?.sady || 0,
       rso: data.meta?.rso || 0, rsoPatra: data.meta?.rsoPatra || 0, rsoRozsah: data.meta?.rsoRozsah || 0,
       prales: data.oblast.prales,
@@ -296,6 +296,7 @@ export function otevri(api) {
       if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
       if (v.mosty) radek('Mosty', 'Polohu mostů ukazuje mapa. Výšku nad hladinou, tvar mostovky, pilíře a zábradlí odhadla hra.');
+      if (v.pruchody) radek('Průchody', 'Některé krátké pěší spojky vedou skrz budovy. Šířku, výšku i tvar průchodu odhadujeme podle mapy stavby a cest.');
       if (v.overture) radek('Podrobné budovy', 'Z mapy Overture pochází ' + v.overture + ' půdorysů včetně částí staveb.');
       if (v.domy) radek('Rozměry staveb', 'U ' + v.vysky + ' půdorysů je v mapě zapsaná výška. U ' + v.patra + ' ji odvozujeme z počtu pater.');
       if (v.ortofoto) radek('Letecký snímek', 'Podle Ortofota ČR odhadujeme trávníky a odstíny střech. Snímky mohou pocházet z jiného roku než mapa.');

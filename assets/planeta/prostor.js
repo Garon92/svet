@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=043d9c8a';
+import { vyskaStrechy } from './strechy.js?v=0ecac1f9';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -95,6 +95,15 @@ function vyskaStitu(b, x, z) {
   return 0;
 }
 
+// Při pohybu pod obloukem je světlá výška uprostřed největší.
+// Mimo patu oblouku zůstane plný pilíř.
+export function podhled(b,x,z){
+  const u=b.pruchod;
+  if(!u) return b.min;
+  const t=((x-u.x)*u.nx+(z-u.z)*u.nz)/u.r;
+  return Math.abs(t)>=1 ? u.pata : b.min-u.oblouk*(1-Math.sqrt(1-t*t));
+}
+
 // Pohyb, okolní život i lanovka používají neměnnou sadu stejných půdorysů.
 const indexy = new WeakMap();
 export function indexBudov(budovy) {
@@ -114,7 +123,7 @@ export function indexBudov(budovy) {
     let vrch = -Infinity;
     const blizke = blizko(x,z);
     if (blizke) for (const b of blizke) {
-      if (b.podchod && y + vyska <= b.min + 1e-5) continue;
+      if (b.podchod && y + vyska <= podhled(b,x,z) + 1e-5) continue;
       if (b.y + (b.hreben ?? 1.4) > vrch && obsahuje(b,x,z)) {
         vrch = Math.max(vrch, b.y + (b.stit ? vyskaStitu(b, x, z) : 0));
       }
@@ -125,7 +134,10 @@ export function indexBudov(budovy) {
     let strop = Infinity;
     const blizke = blizko(x,z);
     if (blizke) for (const b of blizke) {
-      if (b.podchod && b.min > y && b.min < strop && obsahuje(b,x,z)) strop = b.min;
+      if (b.podchod && b.min > y && obsahuje(b,x,z)){
+        const v=podhled(b,x,z);
+        if(v>y && v<strop) strop=v;
+      }
     }
     return strop;
   };

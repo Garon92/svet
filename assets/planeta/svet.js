@@ -1,28 +1,29 @@
 // Modulový worker. Základ se přenese jednou, podrobnosti až na vyžádání, po dlaždicích.
 import { Color, BufferGeometry, BufferAttribute } from '../vendor/three-187/three.core.js';
-import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=043d9c8a';
-import { atlas, oblast, upravEverest } from './oblasti.js?v=043d9c8a';
-import { upravPodklad } from './pamatky.js?v=043d9c8a';
-import { modelDomu, okoliDomu } from './zastavba.js?v=043d9c8a';
-import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=043d9c8a';
-import { mobiliar, smerMobiliaru } from './mobiliar.js?v=043d9c8a';
+import { DIL, klic, generator, meze, uvnitr, indexBudov, omez, povrch } from './prostor.js?v=0ecac1f9';
+import { atlas, oblast, upravEverest } from './oblasti.js?v=0ecac1f9';
+import { upravPodklad } from './pamatky.js?v=0ecac1f9';
+import { modelDomu, okoliDomu } from './zastavba.js?v=0ecac1f9';
+import { postavDomy, rozdelPruh, lucerna } from './domy.js?v=0ecac1f9';
+import { mobiliar, smerMobiliaru } from './mobiliar.js?v=0ecac1f9';
 
-import { prechod, obruba } from './krizovatka.js?v=043d9c8a';
-import { zahon } from './osev.js?v=043d9c8a';
-import { obrysOkoli } from './horizont.js?v=043d9c8a';
-import { okoliTerenu } from './podlozi.js?v=043d9c8a';
+import { prechod, obruba } from './krizovatka.js?v=0ecac1f9';
+import { zahon } from './osev.js?v=0ecac1f9';
+import { obrysOkoli } from './horizont.js?v=0ecac1f9';
+import { okoliTerenu } from './podlozi.js?v=0ecac1f9';
 
-import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=043d9c8a';
-import { pruzkum, pouzijFotky } from './fotopruskum.js?v=043d9c8a';
-import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=043d9c8a';
-import { podrobneDomy, spojDomy } from './overture.js?v=043d9c8a';
-import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=043d9c8a';
-import { upravBreh, zdiNabrezi } from './brehy.js?v=043d9c8a';
-import { terenMesta } from './podklad-mesta.js?v=043d9c8a';
-import { pripravMosty, konstrukce, stupne } from './mosty.js?v=043d9c8a';
-import { cetnost, rozestupy } from './koruny.js?v=043d9c8a';
-import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=043d9c8a';
-import { porost } from './porost.js?v=043d9c8a';
+import { vyskyDomu, obyvatelstvo } from './vysky-domu.js?v=0ecac1f9';
+import { pruzkum, pouzijFotky } from './fotopruskum.js?v=0ecac1f9';
+import { ramec, druzice, barvaPole, strechaZeSnimku } from './snimky.js?v=0ecac1f9';
+import { podrobneDomy, spojDomy } from './overture.js?v=0ecac1f9';
+import { dokonciPodrobnosti, podrobnosti, dokonciVypravu } from './podrobnosti.js?v=0ecac1f9';
+import { upravBreh, zdiNabrezi } from './brehy.js?v=0ecac1f9';
+import { terenMesta } from './podklad-mesta.js?v=0ecac1f9';
+import { pruchody } from './pruchody.js?v=0ecac1f9';
+import { pripravMosty, konstrukce, stupne } from './mosty.js?v=0ecac1f9';
+import { cetnost, rozestupy } from './koruny.js?v=0ecac1f9';
+import { maskaZahrad, upravPokryv, krytina, ortofoto, ZAHRADA, PARK, LOUKA, HRISTE } from './puda.js?v=0ecac1f9';
+import { porost } from './porost.js?v=0ecac1f9';
 
 let data, teren, strecha, typ, lokalita, profil, mrizka, puvod;
 const ctverce = new Map();
@@ -146,6 +147,7 @@ function priprav() {
     domy.push(d);
     dil(x, z).domy.push(d);
   }
+  if(data.tunely?.length && data.meta) data.meta.pruchody=pruchody(domy,roads,data.tunely,teren);
   strecha = indexBudov(domy);
   upravPokryv(data, kod, strecha, profil);
   const zahrady=maskaZahrad(data,kod);
@@ -522,7 +524,7 @@ self.onmessage = async ({ data: zprava }) => {
     const onlineRezim = lokalita === 'online';
     let zaklad;
     if (onlineRezim) {
-      const { online } = await import('./online.js?v=043d9c8a');
+      const { online } = await import('./online.js?v=0ecac1f9');
       vrstvy = atlas();
       zaklad = online(zprava.bod, zprava.internet);
     } else {
