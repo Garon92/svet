@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=dab74465';
-import { generator } from './prostor.js?v=dab74465';
+import { tropickeRostliny } from './dzungle.js?v=52053080';
+import { generator } from './prostor.js?v=52053080';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -37,7 +37,33 @@ export function trsPodrostu(typ,tropy) {
       bod(od,c,.65,m);bod(doBodu,c,.76,m);bod(spodek,c,.3,m);
     }
   }
-  if(typ===13){
+  if(typ===14) {
+    // Směs klasů s prohnutými listy. Vysoký trs má dole zelené listy,
+    // nad nimi štíhlé stonky různých výšek. Všechna stébla rostou z půdy.
+    for(let i=0;i<81;i++){
+      const a=i*2.39, r=1.38*Math.sqrt(rng());
+      const x=Math.cos(a)*r,z=Math.sin(a)*r,h=.46+rng()*.57;
+      const c=[0x86b945,0xbcc951,0xb9c75d,0x95ab40][i%4];
+      vyhon(h*.72,.012+.023*rng(),a,.13,.06+.32*rng(),c,0,x,z,-.052,.42);
+      if(i%4===0) {
+        const v=h+.071;
+        vyhon(v,.006,a,.092,.03,0x88903e,0,x,z,-.03);
+        const xx=x+.108*Math.cos(a),zz=z+.108*Math.sin(a);
+        for(const s of [-1,1])vyhon(.131,.018,a+s*1.41,.016,.018,0xc3b45e,.8,xx,zz,v-.082);
+      }
+    }
+  }else if(typ===16) {
+    // Lodyhy s páry protilehlých lístků v podrostu a při okraji lesa.
+    for(let i=0;i<7;i++){
+      const a=i*2.39, h=.52+rng()*.8, r=.19+.36*rng();
+      const c=i%2?0x44732c:0x68843b;
+      vyhon(h,.009,a,r,0,c);
+      for(let j=2;j<=6;j++)for(const s of [-1,1]){
+        const t=j/7;
+        vyhon(.082,.069,a+s*1.17,.113,.14,c,t,r*t*Math.cos(a),r*t*Math.sin(a),h*t,.17);
+      }
+    }
+  }else if(typ===13){
     for(let i=0;i<48;i++){
       const a=i*2.39, r=.79*Math.sqrt(rng());
       const x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -104,7 +130,7 @@ export function trsPodrostu(typ,tropy) {
   geo.setAttribute('color',new T.Float32BufferAttribute(barvy,3));
   geo.setAttribute('zila',new T.Float32BufferAttribute(zily,1));
   geo.setAttribute('vaha',new T.Float32BufferAttribute(vahy,1));
-  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ<=2?1:typ<5?.61:typ===13?.39:typ===8||typ===9||typ===12?.34:0),1));
+  geo.setAttribute('rust',new T.Float32BufferAttribute(new Float32Array(vahy.length).fill(typ<=2?1:typ<5||typ===14||typ===16?.61:typ===13?.39:typ===8||typ===9||typ===12||typ===15?.34:0),1));
   geo.computeVertexNormals();
   // Spodní strana listu také propouští světlo.
   const norm=geo.attributes.normal;
@@ -128,7 +154,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
     Object.assign(shader.uniforms,{cas,vitr,sezona,snih,posunVetru,chodec});
     shader.vertexShader=`attribute float vaha, rust, zila;
       uniform vec3 chodec;
-      varying float zilnatina;
+      varying float zilnatina, viditelnost;
       uniform float cas, vitr;
       uniform vec2 posunVetru, snih;
       uniform vec3 sezona;
@@ -143,7 +169,10 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       float tvar=rust>.9 ? 1. : min(1.,vaha);
       float ohyb=position.y>.06 ? tvar*position.y*.076*vitr*vlneni/(1.+.62*position.y) : 0.;
       transformed.xz+=ohyb*vec2(dot(posunVetru,instanceMatrix[0].xz),dot(posunVetru,instanceMatrix[2].xz));
-      transformed.y=transformed.y*blizko-.21*(1.-blizko);
+      // Kořeny a popínavé rostliny zůstávají pevně na kmeni. V dálce
+      // ustoupí jemné detaily bez pohybu jejich vrcholu vůči větvím.
+      viditelnost=rust==0. ? blizko : 1.;
+      if(rust>0.) transformed.y=transformed.y*blizko-.21*(1.-blizko);
       if(rust>.0){
         // Trs před nohama se ohne od postavy. V pohledu přes rameno
         // přikrčíme také vysoké stonky mezi postavou a objektivem.
@@ -165,8 +194,9 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       }
       vColor.rgb=mix(vColor.rgb,vec3(.75,.82,.92),snih.y*max(.0,normal.y));
     `);
-    shader.fragmentShader='varying float zilnatina;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+    shader.fragmentShader='varying float zilnatina, viditelnost;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
+      if(viditelnost<1. && viditelnost<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))) discard;
       if(abs(zilnatina)<=1.){
         float blizko=1.-smoothstep(3.,11.,length(vViewPosition));
         float stred=1.-smoothstep(.015,.093,abs(zilnatina));
@@ -178,7 +208,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   };
   function priprav(typ){
     if(!skupiny.has(typ)){
-      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ<3?1230:455);
+      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ<3?1230:typ===9?72:455);
       sit.raycast=()=>{};
       sit.receiveShadow=true;
       sit.frustumCulled=false;

@@ -1,4 +1,4 @@
-import { omez, meze, uvnitr } from './prostor.js?v=dab74465';
+import { omez, meze, uvnitr } from './prostor.js?v=52053080';
 
 // Vrcholy sdílejí výšku i na švu mapových dlaždic. Niveleta mostu
 // vychází z nástupů, pod vodou se nikdy neřídí hloubkou říčního dna.
@@ -24,13 +24,14 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
         cesta.podleObrysu=true;
       }
     }
-    const uzly=p.map(bod=>{
+    const uzly=p.map((bod,index)=>{
       const id=klic(bod);
       if(!spoje.has(id)) {
         const voda = Math.max(0, hloubka?.(...bod) || 0);
         spoje.set(id,{h:teren(...bod)+voda,voda,bod,hrany:[],brehy:[]});
       }
       if(cesta.koleje) spoje.get(id).koleje=true;
+      if((index===0 && cesta.doseda?.[0]) || (index===p.length-1 && cesta.doseda?.[1]))spoje.get(id).doseda=true;
       return spoje.get(id);
     });
     for(let i=1;i<p.length;i++){
@@ -56,7 +57,7 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
   // cesta k druhému břehu i tehdy, když mapář most rozdělil na více linií.
   const fronta=[];
   for(const a of spoje.values()){
-    const konec=a.hrany.length===1 && a.h>0 && !a.voda && Math.max(...a.bod.map(Math.abs))<1279;
+    const konec=(a.hrany.length===1 || a.doseda) && a.h>0 && !a.voda && Math.max(...a.bod.map(Math.abs))<1279;
     if(konec){a.brehy.push({cil:a,vzd:0});fronta.push([a,a.brehy[0]]);}
   }
   // Sledujeme dvě nejbližší různá předmostí. I na dlouhé lávce vysoko

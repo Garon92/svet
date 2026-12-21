@@ -1,5 +1,5 @@
-import { omez, povrch } from './prostor.js?v=dab74465';
-import { upravBreh } from './brehy.js?v=dab74465';
+import { omez, povrch } from './prostor.js?v=52053080';
+import { upravBreh } from './brehy.js?v=52053080';
 
 // Jedna výška pro celý výřez by v kopcích zaplavila níže položenou souš.
 // Spojíme jen vodní uzly, které spolu sousedí ve vykreslené síti.
@@ -47,8 +47,13 @@ export function pripravSpad(data) {
   for (let j=0;j<20;j++) {
     for (const k of uzly) {
       let v=hladina[k]*2, pocet=2;
-      for (const d of sousedi) if (vedle(k,d)) { v+=hladina[k+d]; pocet++; }
+      let usti=false;
+      for (const d of sousedi) {
+        if (vedle(k,d)) { v+=hladina[k+d]; pocet++; }
+        else if(more && h[k+d]<=0 && Math.abs((k+d)%n-k%n)<=1) usti=true;
+      }
       dalsi[k]=v/pocet;
+      if(usti) dalsi[k]=.45;
     }
     for (const k of uzly) hladina[k]=dalsi[k];
   }

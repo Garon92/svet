@@ -1,14 +1,15 @@
-import { osazeni, typ } from './ctvrt.js?v=dab74465';
-import { ulice, celoDomu, stena } from './pruceli.js?v=dab74465';
-import { prizemi } from './parter.js?v=dab74465';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=dab74465';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=dab74465';
+import { osazeni, typ } from './ctvrt.js?v=52053080';
+import { ulice, celoDomu, stena } from './pruceli.js?v=52053080';
+import { prizemi } from './parter.js?v=52053080';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=52053080';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=52053080';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=dab74465';
-import { zed } from './ucel.js?v=dab74465';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=dab74465';
-import { klenba } from './klenba.js?v=dab74465';
+import { bodySedla, svahySedla } from './prostor.js?v=52053080';
+import { zed } from './ucel.js?v=52053080';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=52053080';
+import { klenba, rezyZdi } from './klenba.js?v=52053080';
+import { stenaProdejny } from './obchodni-dum.js?v=52053080';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -39,7 +40,7 @@ export function lzeZastresit(p, x, z) {
 
 // Litinový sloupek s lucernou. Stejná síť a materiál jako ulice, místo
 // samostatného bodového světla se rozsvítí jen skla pod stříškou.
-export function lucerna(x, y, z, bod, barva) {
+export function lucerna(x, y, z, bod, barva, vyska=4.36) {
   const kov = barva(0x3e4848), sklo = barva(0xf1efd9);
   const profil = [[0,.135],[.48,.135],[.62,.077],[3.58,.054],[3.68,.176],
     [4.1,.222],[4.14,.278],[4.36,0]];
@@ -48,7 +49,7 @@ export function lucerna(x, y, z, bod, barva) {
     const sviti = i === 5;
     function vrchol(j, k) {
       const [a,b] = rohy[j % 4], [h,r] = profil[k];
-      bod(x+a*r, y+h, z+b*r, sviti ? sklo : kov, sviti ? -10 : -1);
+      bod(x+a*r, y+(h<1?h:vyska-4.36+h), z+b*r, sviti ? sklo : kov, sviti ? -10 : -1);
     }
     for (let j = 0; j < 4; j++) {
       vrchol(j,i-1); vrchol(j+1,i-1); vrchol(j,i);
@@ -75,6 +76,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       d.zed===zed.pavilon ? 0x9e3024 : d.zed===zed.podstavec ? 0xbdb6a7 :
       d.zed===zed.lod || d.zed===zed.zvonice || d.zed===zed.vez ? 0xc3b395 :
       d.zed===zed.sport ? 0xb5c4c6 : d.zed===zed.sal ? 0xdacdb9 : d.zed===zed.silo ? 0xb1b5b6 :
+      d.obchodniDum ? (styl<.32?0xb7b9b9:styl<.72?0x8c979b:0xc2b7a3) :
       d.arch===typ.dvorec ? (styl<.56 ? 0x9a9287 : 0xb8b8b0) :
       d.arch===typ.kancelare ? (styl<.5 ? 0x868b8f : 0xb4bbb9) :
       d.arch===typ.radovy ? (styl<.5 ? 0x95513c : 0xb78463) :
@@ -115,6 +117,11 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const vedlejsi=celo?.vedlejsi?.slice(0,vchod ? Math.max(0,Math.min(rozpocet.vchody-1,
       Math.floor((rozpocet.vyzdoba-32)/16))) : 0) || [];
     function fasada(f) {
+      if(d.obchodniDum && !d.pruchod){
+        const vstup=f.hlavni && (celo?.i===f.i?celo:celo?.vedlejsi.find(q=>q.i===f.i));
+        stenaProdejny(d,f,bod,c,teren,vstup||null);
+        return false;
+      }
       const osy=!f.dvur && d.pruceli?.hrana===f.i ? zFotky : zakladni;
       rozvrzeniSteny(d,f,osy,teren,okoli?.strecha);
       if (f.kod || f.min>d.min) celaStena(d,f,c,bod,barva,detail && rozpocet);
@@ -126,15 +133,10 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         // Vyřízneme jen samotný otvor, včetně kratších odskočených stěn.
         otevrene.add(f.i);
         f.min=d.pruchod.pata;
-        const {x,z,nx,nz,r}=d.pruchod;
-        const k=(f.x-x)*nx+(f.z-z)*nz, dk=f.ux*nx+f.uz*nz;
-        const a=Math.abs(dk)>1e-8 ? (-r-k)/dk : Math.abs(k)<r ? 0 : -1;
-        const b=Math.abs(dk)>1e-8 ? (r-k)/dk : Math.abs(k)<r ? f.delka : -1;
-        if(Math.max(a,b)>0 && Math.min(a,b)<f.delka){
-          f.vyrez={od:Math.min(a,b),doK:Math.max(a,b),strop:osy.patra-(d.y-d.min)/osy.krok};
-        }
+        const rezy=rezyZdi(d.pruchod,f.x,f.z,f.ux,f.uz,f.delka);
+        if(rezy.length)f.vyrezy=rezy.map(v=>({...v,strop:osy.patra-(d.y-d.min)/osy.krok}));
       }
-      stena(d,f.i,vstup,osy,c,bod,f.vyrez ? null : rozpocet,f);
+      stena(d,f.i,vstup,osy,c,bod,f.vyrezy ? null : rozpocet,f);
       return true;
     }
     for (let i = 0; i < p.length; i++) {

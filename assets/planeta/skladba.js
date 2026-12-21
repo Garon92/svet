@@ -1,0 +1,73 @@
+import { omez } from './prostor.js?v=52053080';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=52053080';
+
+// Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
+// od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
+// v subtropech předpokládáme hlavně na promenádách a v sídlech.
+export function doplnDruhy(data,profil,kod) {
+  const druhy=profil.dalsiStromy={};
+  if(profil.pas==='led') return;
+  const sirka=Math.abs(data.origin[1]), teple=profil.pas==='more'||profil.region==='stredomori';
+  const mez=teple?46:39;
+  const more=!!data.pasBrehu && sirka<mez && !['tundra','sever','hory'].includes(profil.pas);
+  if(more) {
+    profil.palmy=omez((mez-sirka)/(teple?4:8),.07,1);
+    if(!profil.stromy.includes('palma'))druhy[4]='palma';
+    if(teple && !profil.stromy.includes('listnac'))druhy[8]='listnac';
+  }
+  if(kod.includes(10)||kod.includes(20)||kod.includes(95) || kod.includes(90))druhy[5]='ker';
+  if(profil.prales)druhy[6]='prales';
+}
+
+export function druhStromu(profil,typ) {
+  return typ===3 ? 'ovocny' : profil?.stromy?.[typ] || profil?.dalsiStromy?.[typ];
+}
+
+export function podilPalem(profil,vzd,typ,uziti,nadMorem,koruna) {
+  if(!profil.palmy || vzd>600 || nadMorem>170 || koruna>23 || typ===95 ||
+     typ===41 || typ===90 || typ===40 || typ===20 || uziti===HRISTE)return 0;
+  const tropy=profil.pas==='tropy', les=typ===10 && ![ZAHRADA,BYDLENI,PARK].includes(uziti);
+  const promenada=typ===50 || typ===101 || [ZAHRADA,PARK,BYDLENI].includes(uziti);
+  const podil=les ? tropy?.49:.042 : promenada ? tropy?.93:.79 : tropy?.75:.43;
+  const more=omez((610-vzd)/515,0,1);
+  return podil*profil.palmy*more*more*omez((170-nadMorem)/115,0,1)*omez((24-koruna)/5,0,1);
+}
+
+// Jemný model občas zachytí korunu na okraji písku, ačkoli celá
+// plocha má společný kód pláže. Žádáme vedle sebe několik vysokých
+// vzorků na suché straně. Jediný pixel nebo samotná blízkost moře
+// nestačí pro přisazení stromu do volné pláže.
+export function korunaNaPlazi(x,z,vzd,presna,koruna) {
+  if(!(presna>=4 && vzd>=5 && vzd<=165) || !koruna)return false;
+  let opora=0;
+  for(const s of [-1.65,1.65]) {
+    if(koruna(x+s,z)>=3)opora++;
+    if(koruna(x,z+s)>=3)opora++;
+  }
+  return opora>=2;
+}
+
+// Výška bylin závisí na užívání nejbližšího pozemku. Třicítka ve
+// WorldCover zahrnuje jak městský trávník, tak vysokou louku u lesa.
+export function typLouky(t,u,okoli) {
+  if([ZAHRADA,PARK,BYDLENI,AREAL,HRISTE].includes(u) || t===41)return 0;
+  if(u===LES || t===90 || t===95)return 2;
+  if(t===20)return 2;
+  if(t!==30)return 0;
+  if(okoli>=3)return 0;
+  return u===LOUKA || okoli===0?2:1;
+}
+
+export function sousedniZastavba(kod,n,k) {
+  let pocet=0;
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    const t=kod[k+2*(i+j*n)];
+    if(t===50 || t===102)pocet++;
+  }
+  return pocet;
+}
+
+// Velikost shluků zůstává stejná i po přechodu do sousedního výřezu.
+export function shluky(x,z) {
+  return .5+.17*Math.sin(.133*x+.081*z)+.17*Math.sin(.327*z-.194*x)+.16*Math.sin(.039*x-.048*z);
+}

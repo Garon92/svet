@@ -1,7 +1,7 @@
 // Jediný průchod instancovaných kapek. WebGPU je volitelné, načítá se až při srážkách.
 // Stejné souřadnice používá i varianta pro základní WebGL2 renderer.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=dab74465';
+import { generator } from './prostor.js?v=52053080';
 
 const wgsl = `
 struct Stav {
@@ -94,6 +94,8 @@ function kapky(castice) {
     transparent: true, depthWrite: false,
     uniforms: { unos: {value:new T.Vector2()}, stav: { value: new T.Vector4() }, oko: { value: new T.Matrix4() }, poloha: { value: new T.Vector3() } },
     vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       uniform vec4 stav;
       uniform mat4 oko;
       uniform vec2 unos;
@@ -106,12 +108,17 @@ function kapky(castice) {
         sila=smoothstep(.5,2.,d)*(1.-smoothstep(8.,11.,d))*stav.z*stav.w;
         p.x+=stav.y*.21*sin(stav.x+position.y*77.);
         gl_Position=oko*vec4(p,1.);
+      #include <logdepthbuf_vertex>
+
         gl_PointSize=clamp(mix(96.,29.,stav.y)/max(1.,d),3.,28.);
       }`,
     fragmentShader: `
+      #include <logdepthbuf_pars_fragment>
       uniform vec4 stav;
       varying float sila;
       void main(){
+      #include <logdepthbuf_fragment>
+
         vec2 p=gl_PointCoord-.5;
         p.x=mix((p.x-.15*p.y)*8.,p.x,stav.y);
         gl_FragColor=vec4(.83,.93,1.,sila*mix(.28,.8,stav.y)*(1.-smoothstep(.15,.5,length(p))));

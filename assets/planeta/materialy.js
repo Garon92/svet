@@ -15,6 +15,10 @@ float lesk=0.;
 #ifdef STAVBY
   bool silnice=patro.x>-3.4 && patro.x< -2.6;
   bool chodnik=patro.x>-4.4 && patro.x< -3.6;
+  bool parkoviste=abs(patro.x+90.)<.48;
+  bool dlazbaCesty=patro.x< -75.5 && patro.x> -80.5;
+  // Výplně polygonů mohou mít v datech opačné pořadí vrcholů.
+  if(parkoviste || chodnik || silnice || dlazbaCesty) horni=abs(normalize(vNormal*mat3(viewMatrix)).y);
   bool strecha=patro.x< -100.;
   if (silnice || chodnik) {
     // Mřížky u obrubníků, opravy asfaltu a nepravidelné praskliny.
@@ -49,6 +53,10 @@ float lesk=0.;
       diffuseColor.rgb*=1.+blizkost*(.21*detailKamene-.15*spoj);
       lesk=.044+zvlhceni*.36;
     }
+  } else if (parkoviste) {
+    // Mimo vozovku zůstává sníh souvislý i tam, kde chybí podélná osa.
+    diffuseColor.rgb*=1.+blizkost*(.19*detailKamene+.14*(makroDetail.g-.5));
+    lesk=.064+zvlhceni*.35;
   } else if (strecha) {
     nerovnost+=.008*sin(patro.x*25.)+.003*detailKamene;
     lesk=.086+zvlhceni*.21;

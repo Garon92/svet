@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=dab74465';
+import { omez, povrch } from './prostor.js?v=52053080';
 
 // Vzdálenost uzlu sítě od skutečné hrany vody. Při zpracování obrysu
 // ignorujeme nové hrany vzniklé pouhým ořezem na mapovou dlaždici.
@@ -42,17 +42,18 @@ export function upravBreh(data,kod){
   for(let i=0;i<h.length;i++){
     if(breh[i]>step*1.52) continue;
     const x=i%n,z=Math.floor(i/n);
-    let pozemek=0, plocha=0, domy=0, voda=0, skala=0;
+    let pozemek=0, plocha=0, domy=0, voda=0, skala=0, dlazba=0;
     for(let j=Math.max(0,z-2);j<=Math.min(z+2,n-1);j++) for(let l=Math.max(0,x-2);l<=Math.min(x+2,n-1);l++){
       const k=j*n+l;
       if(kod[k]===80){voda++;continue;}
       if(puvodni[k]<=0) continue;
       if(kod[k]===50||kod[k]===102) domy++;
       if(kod[k]===60||kod[k]===101||kod[k]===95) skala++;
+      if(data.pasBrehu?.mesto?.[k])dlazba++;
       pozemek+=puvodni[k];plocha++;
     }
     if(!plocha || !voda) continue;
-    const hrana=pristav.breh?.[i]<=step*1.16;
+    const hrana=pristav.breh?.[i]<=step*1.16 || dlazba>=2 && skala===0;
     const urban=hrana || domy>=4 && skala===0;
     const okoli=pozemek/plocha;
     const sklon=omez(okoli/(step*1.08),.078,1.3);
@@ -86,6 +87,33 @@ export function upravBreh(data,kod){
   }
   if(vyska) data.nabrezi=zed;
   delete data.breh;
+}
+
+// Rozdělený pruh vozovky už leží uvnitř jediného trojúhelníku
+// výškopisu. Na svislé hraně nábřeží musí skončit přesně u zdi,
+// jinak jeden vrchol ve vodě strhne celý kus vozovky na dno.
+export function orezNabrezi({heights,nabrezi,size,step}) {
+  if(!nabrezi)return;
+  const zem=povrch({size,step,heights});
+  const c=(size-1)/2;
+  return cast=>{
+    const [x,z]=cast[0];
+    const k=c+Math.round(x/step)+(c+Math.round(z/step))*size;
+    if(!nabrezi[k] && !nabrezi[k+1] && !nabrezi[k-1] && !nabrezi[k+size] && !nabrezi[k-size] &&
+      !nabrezi[k+size+1] && !nabrezi[k+size-1] && !nabrezi[k-size+1] && !nabrezi[k-size-1])return cast;
+    let a=cast.at(-1),v=zem(a[0],a[1])-.001;
+    const body=[];
+    for(const b of cast) {
+      const w=zem(b[0],b[1])-.001;
+      if((v>0)!==(w>0)) {
+        const t=v/(v-w);
+        body.push(a.map((x,i)=>x+t*(b[i]-x)));
+      }
+      if(w>0)body.push(b);
+      a=b;v=w;
+    }
+    return body;
+  };
 }
 
 // Původní trojúhelník určuje průsečnici s hladinou. Podél ní přidáme

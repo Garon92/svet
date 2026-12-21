@@ -24,7 +24,7 @@ function postup(hra, sekundy, dx = 0, dz = 0, nahoru = 0, rychle = false, fps = 
     hra.krok(dt, dx, dz, nahoru, rychle);
     const { x, y, z, rychlost, vyska } = hra.p;
     assert.ok(Math.max(Math.abs(x), Math.abs(z)) <= MEZ);
-    assert.ok(rychlost >= 0 && rychlost <= 48.000001);
+    assert.ok(rychlost >= 0 && rychlost <= 120.000001);
     assert.ok(y >= hra.zem(x, z));
     blizko(vyska, y - hra.zem(x, z));
   }
@@ -69,7 +69,7 @@ test('Chůze, běh diagonálně, skok bez druhého odrazu ve vzduchu a dosednut�
   postup(hra, 1, 0, 1);
   blizko(hra.p.z, -1.42);
   postup(hra, 1, 1, 1, 0, true);
-  blizko(Math.hypot(hra.p.x, hra.p.z + 1.42), 3.2);
+  blizko(Math.hypot(hra.p.x, hra.p.z + 1.42), 8.4);
   hra.skok();
   postup(hra, .35);
   blizko(hra.p.vyska, .49, .01);
@@ -100,7 +100,7 @@ test('Zeď zastaví běžce i letce, stoupání umožní přelet a přistání n
   blizko(hra.p.y, 20);
 });
 
-test('Let 48 m/s neprojde úzkou zdí mezi snímky ani při zpomalení vykreslování', () => {
+test('Let 120 m/s neprojde úzkou zdí mezi snímky ani při zpomalení vykreslování', () => {
   for (const fps of [60, 30, 13]) {
     const zed = dum([[.45, -25], [.65, -25], [.65, 25], [.45, 25]], 21);
     const hra = pohyb(zkusebni([zed]), [0, 0], 0, assert.fail);
@@ -151,7 +151,7 @@ test('Všechny hranice výřezu zastaví pohyb, zpráva se neopakuje a lze se vr
     blizko(hra.p.z, -dz * MEZ);
     assert.equal(zpravy.length, 1);
     postup(hra, 1, -dx, -dz, 0, true);
-    blizko(Math.hypot(hra.p.x, hra.p.z), MEZ - 48);
+    blizko(Math.hypot(hra.p.x, hra.p.z), MEZ - 120);
   }
 });
 
@@ -209,10 +209,10 @@ for (const id of ['rio', 'kochi', 'naivasha']) {
     hra.jetpack();
     postup(hra, 25, 0, 0, 1, false, 30);
     assert.ok(hra.p.y > 500);
-    postup(hra, 18, 1, 0, 0, true, 30);
-    blizko(hra.p.rychlost, 48);
+    postup(hra, 7.2, 1, 0, 0, true, 30);
+    blizko(hra.p.rychlost, 120);
     blizko(hra.p.x, x + 864);
-    postup(hra, 18, -1, 0, 0, true, 30);
+    postup(hra, 7.2, -1, 0, 0, true, 30);
     hra.jetpack();
     postup(hra, 30, 0, 0, 0, false, 30);
     assert.ok(hra.p.stoji && !hra.p.leti);

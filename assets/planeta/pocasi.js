@@ -1,5 +1,6 @@
-import { generator, omez } from './prostor.js?v=dab74465';
-import { sezona, smerSlunce } from './obdobi.js?v=dab74465';
+import { teplotaOkoli } from './zivot-teplota.js?v=52053080';
+import { generator, omez } from './prostor.js?v=52053080';
+import { sezona, smerSlunce } from './obdobi.js?v=52053080';
 export const podoby = { auto: 'Proměnlivo', jasno: 'Slunce', oblacno: 'Oblačno', dest: 'Déšť', snih: 'Sníh', mlha: 'Mlha' };
 export const casNaHodinach = (hodina) => [Math.floor(hodina), Math.floor(hodina * 60) % 60].map((n) => String(n).padStart(2, '0')).join(':');
 const hladce = (a, b, x) => {
@@ -20,27 +21,31 @@ export function ovzdusi() {
     stav.soumrak = hladce(-.23, .04, vyska) * (1 - hladce(.04, .43, vyska));
     stav.uhel = uhel;
     const lat=data.origin?.[1] ?? 0;
-    if(stav.volene!==stav.obdobi || stav.poloha!==data.origin) {
+    const zmena=stav.volene!==stav.obdobi || stav.poloha!==data.origin;
+    if(zmena) {
       stav.volene=stav.obdobi; stav.poloha=data.origin;
       stav.rok=sezona(lat,stav.obdobi,mesic,data.oblast?.pas);
     }
     smerSlunce(stav,lat);
     const obdobi = Math.floor(stav.cas / 80);
-    if (etapa !== obdobi) {
+    if (etapa !== obdobi || zmena && obdobi>0) {
       etapa = obdobi;
       const sance = generator([data.origin, etapa])();
-      const chlad = stav.rok.zima>.8 || Math.abs(lat) > 63 || data.waterLevel + p.y > 3200;
       const sucho = data.oblast?.region === 'suche';
-      aktualni = etapa % 2 ? 'oblacno' : sance < (sucho ? .07 : .53) ? (chlad ? 'snih' : 'dest') : !sucho && sance < .66 ? 'mlha' : 'jasno';
+      aktualni = etapa % 2 ? 'oblacno' : sance < (sucho ? .07 : .53) ? 'dest' : !sucho && sance < .66 ? 'mlha' : 'jasno';
     }
-    const volba = stav.pocasi = stav.zdroj?.pocasi ?? (stav.volba === 'auto' ? aktualni : stav.volba);
+    // Rozhoduje teplota u země. Výlet jetpackem nad mraky ji nezmění.
+    // Malá hystereze zabraňuje střídání vloček s deštěm na hranici tání.
+    const zeme=(p.y||0)-(p.vyska||0);
+    const mraz=aktualni==='dest' && teplotaOkoli(data,stav,stav.hodina,zeme)<(stav.snih ? .85 : .05);
+    const volba = stav.pocasi = stav.zdroj?.pocasi ?? (stav.volba === 'auto' ? (mraz ? 'snih' : aktualni) : stav.volba);
     const pada = volba === 'snih' || volba === 'dest';
     const k = 1 - Math.exp(-dt * (!stav.zdroj && stav.volba === 'auto' ? .19 : 2.8));
     const mraky=stav.zdroj?.obloha ?? (pada ? .96 : volba === 'oblacno' ? .74 : volba === 'mlha' ? .85 : .14);
     stav.mraky += (mraky - stav.mraky) * k;
     stav.mlha += ((volba === 'mlha' ? 1 : pada ? .23 : 0) - stav.mlha) * k;
     stav.voda += (Number(pada) - stav.voda) * k;
-    if (pada) stav.snih = volba === 'snih';
+    if (pada || stav.voda<.03) stav.snih = volba === 'snih';
     const smer=stav.zdroj ? stav.zdroj.smer*Math.PI/180 : -.9+.42*Math.cos(stav.cas*.031);
     stav.vitrX=-Math.sin(smer);
     stav.vitrZ=Math.cos(smer);

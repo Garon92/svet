@@ -1,6 +1,8 @@
-import { omez, meze, vBudove } from './prostor.js?v=dab74465';
+import { omez, meze, vBudove } from './prostor.js?v=52053080';
 
-import { schodyTribuny } from './sport.js?v=dab74465';
+import { schodyTribuny } from './sport.js?v=52053080';
+import { vyskaMola } from './nalodeni.js?v=52053080';
+import { BYDLENI, AREAL } from './puda.js?v=52053080';
 
 const klic=(x,z)=>Math.floor(x/24)*65536+Math.floor(z/24);
 function index(){
@@ -26,11 +28,59 @@ function useky(p,vloz){
   }
 }
 
+// Na nezastavěném úbočí, v lese ani mezi poli nedovozujeme městský
+// chodník ze samotné šířky asfaltu. Pozemek, blízká zástavba a předmostí
+// mají přednost. Silnice na snímku někdy sama vypadá jako zástavba,
+// proto WorldCover odečítáme s odstupem po obou stranách.
+function okoliUlice({size:n,step,cover,uziti,buildings,roads,meta}) {
+  if(!cover || !n || !step || !buildings || meta?.zaloha)return ()=>true;
+  const c=(n-1)/2, okoli=new Uint8Array(n*n);
+  const polomer=Math.ceil(47/step);
+  const klic=(x,z)=>{
+    const i=c+Math.round(x/step),j=c+Math.round(z/step);
+    return i<0 || j<0 || i>=n || j>=n?-1:i+j*n;
+  };
+  for(let i=0;i<okoli.length;i++) if(uziti?.[i]===BYDLENI || uziti?.[i]===AREAL ||
+    cover[i]===102)okoli[i]=polomer;
+  function pridej([x,z]) {
+    const k=klic(x,z);
+    if(k>=0)okoli[k]=polomer;
+  }
+  for(const b of buildings)for(const p of b.p||[])pridej(p);
+  for(const t of roads)if(t.most && !t.koleje && t.p?.length) {
+    pridej(t.p[0]);pridej(t.p.at(-1));
+  }
+  for(let i=0;i<okoli.length;i++) {
+    const x=i%n;
+    if(x)okoli[i]=Math.max(okoli[i],okoli[i-1]-1);
+    if(i>=n)okoli[i]=Math.max(okoli[i],okoli[i-n]-1);
+  }
+  for(let i=okoli.length-1;i>=0;i--) {
+    const x=i%n;
+    if(x<n-1)okoli[i]=Math.max(okoli[i],okoli[i+1]-1);
+    if(i<okoli.length-n)okoli[i]=Math.max(okoli[i],okoli[i+n]-1);
+  }
+  return (s,r)=>{
+    const pocet=Math.min(32,Math.ceil(s.d/35));
+    let mestske=0;
+    for(let i=0;i<=pocet;i++){
+      const x=s.x+s.dx*s.d*i/pocet,z=s.z+s.dz*s.d*i/pocet;
+      if(okoli[klic(x,z)])return true;
+      for(const v of [-1,1]) {
+        const k=klic(x+s.dz*v*(r+18),z-s.dx*v*(r+18));
+        if(cover[k]===50)mestske++;
+      }
+    }
+    return mestske>=Math.max(2,pocet*.36);
+  };
+}
+
 // Značka sidewalk:left / right závisí na směru čáry v původní mapě.
 // Vektorová mapa smí pořadí bodů obrátit. Kontrolujeme i rovnoběžnost a
 // skutečnou délku překryvu. Cyklostezka se nikdy nevydává za chodník.
 export function rozlisChodniky(data) {
   const chodci=index(), udaje=index();
+  const vObci=okoliUlice(data);
   for(const b of data.chodniky||[])useky(b.p,s=>udaje.pridej({...s,b},2));
   for(const t of data.roads){
     if(t.most || t.trida!=='path' || t.povrch==='unpaved' || !['footway','pedestrian'].includes(t.podtrida))continue;
@@ -48,13 +98,14 @@ export function rozlisChodniky(data) {
       chodci.pridej(s,12);
     });
   }
-  let oddelene=0;
+  let oddelene=0,mimoObec=0;
   for(const t of data.roads){
     if(t.most || t.koleje || t.w<5 || t.trida==='path' || t.trida==='track' || t.povrch==='unpaved') continue;
     useky(t.p,(s,i)=>{
       const x=s.x+s.dx*s.d*.5,z=s.z+s.dz*s.d*.5,r=t.w/2;
       const pesi=t.bezPesich || ['motorway','trunk'].includes(t.trida) || t.podtrida==='parking_aisle'?0:1.53;
       let vlevo=pesi,vpravo=pesi;
+      let dolozeno=false;
       // Současně vykreslený chodník podél stejné silnice má přednost.
       const zprava=[],zleva=[];
       for(const q of chodci.v(x,z)||[]){
@@ -85,17 +136,28 @@ export function rozlisChodniky(data) {
         const u=(x-q.x)*q.dx+(z-q.z)*q.dz;
         if(u<-.55 || u>q.d+.55) continue;
         const b=q.b.strana;
+        dolozeno=true;
         if(b==='separate' || b==='no') vlevo=vpravo=0;
         if(b===(m>0?'left':'right')) vpravo=0;
         if(b===(m>0?'right':'left')) vlevo=0;
       }
+      if(pesi && !dolozeno && !vObci(s,r)) {
+        for(const str of [0,1]) {
+          if(t.chodnikZMapy?.[str]===1 || t.chodnikPovrch?.[str] || t.parkovani?.[str]>0)continue;
+          if(str===0)vlevo=0;
+          else vpravo=0;
+        }
+        if(!vlevo && !vpravo)mimoObec++;
+      }
+      if(t.chodnikZMapy?.[0]===-1)vlevo=0;
+      if(t.chodnikZMapy?.[1]===-1)vpravo=0;
       if(vlevo!==1.53 || vpravo!==1.53){
         (t.kraje??={})[i]=[vlevo,vpravo];
-        if(pesi) oddelene++;
+        if(pesi && (zprava.length || zleva.length || dolozeno)) oddelene++;
       }
     });
   }
-  if(data.meta)data.meta.oddeleneChodniky=oddelene;
+  if(data.meta)Object.assign(data.meta,{oddeleneChodniky:oddelene,mimoObec});
 }
 
 // Lokální okraj malého mola i sedadla v tribunách musí zůstat pochozí
@@ -103,6 +165,7 @@ export function rozlisChodniky(data) {
 export function povrchArealu(data){
   const plochy=index();
   for(const b of data.mola||[])plochy.pridej(b);
+  for(const b of data.terasy||[])plochy.pridej(b);
   for(const t of data.tribuny||[]){
     const hrany=t.hrany;
     for(let i=0;i<hrany.length;i++){
@@ -121,7 +184,7 @@ export function povrchArealu(data){
     let v=-Infinity;
     for(const b of pole) {
       if(x<b.x0||x>b.x1||z<b.z0||z>b.z1||!vBudove(b,x,z))continue;
-      if(!b.t){v=Math.max(v,b.y);continue;}
+      if(!b.t){v=Math.max(v,vyskaMola(b,x,z));continue;}
       const [a,r,s,c]=b.p;
       const d=vzd(x,z,a,c),f=d/(d+vzd(x,z,r,s)||1);
       const schod=Math.floor(f*b.n);

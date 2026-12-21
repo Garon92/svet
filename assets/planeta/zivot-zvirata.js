@@ -1,10 +1,14 @@
 // Nejde o výskyt hlášený pozorovateli. Profil z atlasu vybere možné
 // druhy, místní pokryv a terén omezí místa, kam je hra může doplnit.
-import { generator, omez } from './prostor.js?v=dab74465';
-import { pokryv, povrchCesty } from './meritko.js?v=dab74465';
-import { prekazky } from './prekazky.js?v=dab74465';
+import { generator, omez } from './prostor.js?v=52053080';
+import { pokryv, povrchCesty } from './meritko.js?v=52053080';
+import { prekazky } from './prekazky.js?v=52053080';
 
 const druhy={
+  tukan:['Tukan','Všimni si dlouhého barevného zobáku. Při přeletu pod korunami se otevřou krátká zakulacená křídla.'],
+  zoborozec:['Zoborožec','Všimni si zvláštního výrůstku na horní straně zobáku. Tito ptáci v lese roznášejí semena plodů.'],
+  malpa:['Malpa','Dlouhý ocas pomáhá s rovnováhou. Sleduj, jak zvíře sedí na větvi a zvedá plod k tlamě.'],
+  racekMorsky:['Racek u pobřeží','Při plachtění drží křídla roztažená. Všimni si tmavých konců dlouhých letek.'],
   ara:['Ara arakanga','Všimni si žlutého pásu na křídlech, zahnutého zobáku a dlouhého ocasu. Při letu se ary někdy drží ve dvojicích.'],
   morfo:['Motýl rodu Morpho','Modrá křídla při pohybu jako by blikala. Všimni si rozdílu mezi lícem a hnědým rubem křídel.'],
   motyl:['Motýl','Poznáš přední a zadní pár křídel? Sleduj, jak motýl mění směr nad porostem.'],
@@ -16,8 +20,9 @@ const druhy={
   tapir:['Tapír jihoamerický','Pohyblivý čenich vypadá trochu jako krátký chobot. Tapír se za potravou často vydává za šera.'],
 };
 
-const vzdalenost={ara:185,morfo:36,motyl:27,holub:69,pevec:45,kachna:93,liska:102,kapybara:124,tapir:114,zebra:169};
-const velikost={ara:162,morfo:39,motyl:43,holub:78,pevec:43,kachna:76,liska:190,kapybara:116,tapir:166,zebra:176};
+const hrad=typ=>typ==='malpa'||typ==='tukan'||typ==='zoborozec';
+const vzdalenost={tukan:61,zoborozec:61,malpa:64,racekMorsky:151,ara:185,morfo:36,motyl:27,holub:69,pevec:45,kachna:93,liska:102,kapybara:124,tapir:114,zebra:169};
+const velikost={tukan:79,zoborozec:79,malpa:126,racekMorsky:146,ara:162,morfo:39,motyl:43,holub:78,pevec:43,kachna:76,liska:190,kapybara:116,tapir:166,zebra:176};
 const mirnyPas=new Set(['CZE','SVK','POL','DEU','AUT','CHE','HUN','ROU','FRA','GBR',
   'ESP','ITA','LUX','NLD','BEL','DNK','SWE','FIN','NOR','EST','LVA','LTU','UKR','SVN','HRV','JPN']);
 const amazonskeZeme=new Set(['BRA','PER','COL','BOL','ECU','VEN','GUY','SUR','GUF']);
@@ -47,18 +52,32 @@ export function popisZvirete(typ) {
 
 function mozneDruhy(data) {
   const {oblast:o,kod,domy}=data;
-  if(!o?.stat || !o.biom || !kod || ['led','tundra'].includes(o.pas)) return [];
-  const vysledek=[],amazon=amazonie(data);
+  if(!kod || ['led','tundra'].includes(o?.pas)) return [];
+  const more=data.meta?.more || data.meta?.ocean || data.meta?.pobrezi;
+  const vysledek=more && kod.includes(80) && (kod.includes(101) || domy?.length>12) ? ['racekMorsky'] : [];
+  if(!o?.stat || !o.biom) return vysledek;
+  const amazon=amazonie(data), [lon,lat]=data.origin;
+  const koruny=o.prales && (o.stromy?.includes('prales') || o.dalsiStromy?.[6]==='prales');
   const dreviny=kod.includes(10)||kod.includes(95), zelen=kod.includes(30)||kod.includes(20);
   const lavka=data.trasy?.some(u=>u.most && !u.koleje && u.trida==='path' && u.w>=5);
   if(domy?.length>=6 && (kod.includes(102) || kod.includes(50) || zelen || lavka)) vysledek.push('holub');
-  if((mirnyPas.has(o.stat) || o.stat==='USA' || o.stat==='CAN') &&
+  // U pobřeží a v ústí řek nemáme v rastru spolehlivou hranici
+  // sladké a slané vody. Na smíšeném výřezu kachny vynecháme.
+  const nejasnyBreh=o.pobrezi || data.meta && (data.meta.zaloha || data.waterLevel<1);
+  if(!more && !nejasnyBreh && (mirnyPas.has(o.stat) || o.stat==='USA' || o.stat==='CAN') &&
      data.waterLevel<2350 && data.heights.some(y=>y<-.1)) vysledek.push('kachna');
   if(amazon) {
     if(dreviny) vysledek.push('morfo','ara','tapir');
+    if(dreviny && koruny) {
+      vysledek.push('tukan');
+      if(lon> -73 && lon< -51 && lat> -11 && lat<3) vysledek.push('malpa');
+    }
     if((dreviny || zelen || kod.includes(90)) && data.heights.some(y=>y<=0)) vysledek.push('kapybara');
   } else {
-    if((dreviny || zelen) && !o.prales) vysledek.push('pevec');
+    const borneo=lon>108 && lon<120 && lat> -4.5 && lat<7.5 && ['MYS','BRN','IDN'].includes(o.stat);
+    const kongo=lon>8 && lon<28 && lat> -6 && lat<5 && ['GAB','COG','COD','CMR','GNQ'].includes(o.stat);
+    if(koruny && dreviny && (borneo || kongo)) vysledek.push('zoborozec');
+    else if((dreviny || zelen) && (!o.prales || koruny)) vysledek.push('pevec');
     if(zelen || (dreviny && o.prales)) vysledek.push('motyl');
     if(mirnyPas.has(o.stat) && dreviny && zelen) vysledek.push('liska');
     if(o.pas==='savana' && ['KEN','TZA'].includes(o.stat) && zelen) vysledek.push('zebra');
@@ -131,6 +150,7 @@ function mostovka(data,cesta,budova,x,z,smer) {
 // Zvíře držíme na krátkém ověřeném úseku. Nevede přes zeď, skálu,
 // vodu ani silnici. Hloubku lesa ověřujeme ještě v okolních buňkách.
 function stanoviste(typ,data,teren,budova,cesta,x,z,nahoda) {
+  if(typ==='racekMorsky') return morskyBreh(data,teren,budova,x,z,nahoda);
   if(typ==='kachna') return zatoka(teren,budova,cesta,x,z,nahoda);
   const y=teren(x,z);
   if(y<=.06 || !vhodne(typ,data,x,z,y,pokryv(data,x,z))) return;
@@ -158,7 +178,7 @@ function stanoviste(typ,data,teren,budova,cesta,x,z,nahoda) {
     }
     if(!voda) return;
   }
-  if(typ==='ara'||typ==='tapir') {
+  if(typ==='ara'||typ==='tapir'||hrad(typ)) {
     let dreviny=0;
     for(let i=0;i<8;i++) {
       const t=i*pi/4;
@@ -168,7 +188,7 @@ function stanoviste(typ,data,teren,budova,cesta,x,z,nahoda) {
     if(dreviny<6) return;
   }
   const smer=tau*nahoda(),dx=Math.cos(smer),dz=Math.sin(smer);
-  const radius=typ==='liska' ? 8 : drobny ? 1 : typ==='motyl' || typ==='morfo' ? 2 : 5;
+  const radius=hrad(typ) ? 1 : typ==='liska' ? 8 : drobny ? 1 : typ==='motyl' || typ==='morfo' ? 2 : 5;
   for(let i=-radius;i<=radius;i++) {
     const a=x+dx*i, b=z+dz*i;
     if(!volno(a,b) || Math.abs(teren(a,b)-teren(a+dx,b+dz))>.48) return;
@@ -193,7 +213,7 @@ function stanoviste(typ,data,teren,budova,cesta,x,z,nahoda) {
 
 function skupina(typ,s,teren,budova,nahoda) {
   const lide=[], {x,z,dx,dz}=s;
-  const n=typ==='ara' ? 2+Math.floor(nahoda()*3) :
+  const n=typ==='malpa' ? 2 : typ==='racekMorsky' ? 1+Math.floor(nahoda()*3) : typ==='ara' ? 2+Math.floor(nahoda()*3) :
     typ==='holub' ? 3+Math.floor(nahoda()*3) :
     typ==='kachna' ? 2 : typ==='pevec' ? 1+Math.floor(1.47*nahoda()) :
     typ==='kapybara'||typ==='zebra' ? 3+Math.floor(nahoda()*3) :
@@ -210,14 +230,14 @@ function skupina(typ,s,teren,budova,nahoda) {
   const rychlost=typ==='ara' ? 9.84 : typ==='liska' ? 1.06 : typ==='holub' ? .34 : .64;
   for(let i=0;i<n;i++) {
     let u=x,v=z;
-    if(i && typ!=='kachna') {
+    if(i && typ!=='kachna' && typ!=='racekMorsky' && !hrad(typ)) {
       const r=typ==='zebra' ? 5 : typ==='holub' ? 1.64 : typ==='kapybara' ? 2.5 : 1.4;
       u+=r*Math.cos(tau*i/n);
       v+=r*Math.sin(tau*i/n);
       if(typ!=='ara' && (!s.volno(u,v) || !s.volno(u+dx*s.radius,v+dz*s.radius) ||
         !s.volno(u-dx*s.radius,v-dz*s.radius))) continue;
     }
-    const mlade=(typ==='kapybara'||typ==='zebra') && i===n-1;
+    const mlade=(typ==='kapybara'||typ==='zebra'||typ==='malpa') && i===n-1;
     const meritko=mlade ? .62 : (typ==='motyl' ? .71 : 1)*(.9+.16*nahoda());
     const barva=typ==='kachna' ? (i+nahoda())*.5 : nahoda();
     lide.push({typ,barva,rychlost,velikost:meritko,trasa:{plaz:true,vozovka:typ==='holub'},
@@ -231,7 +251,7 @@ function skupina(typ,s,teren,budova,nahoda) {
 export function prirodaKolem(data,teren,budova,lokalita) {
   const typy=lokalita==='online' ? mozneDruhy(data) : [];
   const cesty=povrchCesty(data);
-  const kmen=prekazky(data).naraz;
+  const {naraz:kmen,kmen:vyhledej}=prekazky(data);
   const [sx,sz]=data.spawn || [0,0], ulozene=new Map();
   function pobliz(x,z,lide,smer=0) {
     for(const typ of typy) {
@@ -242,7 +262,7 @@ export function prirodaKolem(data,teren,budova,lokalita) {
           if(!ulozene.has(k)) {
             const nahoda=generator([data.origin,'zvirata',k]);
             const ptak=typ==='holub' || typ==='pevec';
-            const n=typ==='kapybara' ? 18 : typ==='kachna' ? 32 :
+            const n=typ==='racekMorsky' ? 19 : hrad(typ) || typ==='tapir' ? 13 : typ==='kapybara' ? 18 : typ==='kachna' ? 32 :
               typ==='liska' ? 13 : ptak ? (!a && !b ? 46 : 10) : 4;
             let oblast=typ==='holub' && !a && !b ? mostovka(data,cesty,budova,sx,sz,smer) : null;
             for(let i=0;i<n && !oblast;i++) {
@@ -252,6 +272,12 @@ export function prirodaKolem(data,teren,budova,lokalita) {
               let u=sx+a*krok+(nahoda()-.5)*rozsah, v=sz+b*krok+(nahoda()-.5)*rozsah;
               // Jen při prvním načtení výchozí buňky upřednostníme u ptáků
               // volné místo na dohled. Při otočení kamery už hejno nepřesouváme.
+              if(!a && !b && i<9 && (hrad(typ)||typ==='tapir')) {
+                const r=(typ==='tapir'?14:typ==='malpa'?10.5:6.4)+nahoda()*3.4;
+                const azimut=smer+(typ==='malpa'?-.36:typ==='tapir'?.48:.062)+(nahoda()-.5)*.49;
+                u=sx+r*Math.sin(azimut);
+                v=sz-r*Math.cos(azimut);
+              }
               if(ptak && !a && !b && i<39) {
                 const r=typ==='pevec' && i<15 ? 4.25+nahoda()*2.13 : 5.1+nahoda()*(i<15 ? 4.3 : 12.2);
                 const azimut=smer+(i<15 ? (.5-nahoda())*(typ==='pevec' ? .81 : 1.25) : i*2.4);
@@ -264,6 +290,7 @@ export function prirodaKolem(data,teren,budova,lokalita) {
             }
             if(oblast) {
               oblast.kmen=kmen;
+              oblast.vyhledej=vyhledej;
               oblast.vychozi=!a && !b;
             }
             ulozene.set(k,oblast ? skupina(typ,oblast,teren,budova,nahoda) : []);
@@ -272,14 +299,14 @@ export function prirodaKolem(data,teren,budova,lokalita) {
         }
     }
   }
-  return {typy,pobliz};
+  return {typy,pobliz,vetve:typy.some(hrad)};
 }
 
 // Kmeny přijdou až s detailní dlaždicí lesa. Hledáme volný průchod
 // v okolí původní stezky a po obou stranách zkontrolujeme i délku těla.
 function obejdiKmen(o,t,teren) {
   const s=o.tvor.s;
-  if(o.typ==='ara' || (o.typ==='holub' || o.typ==='pevec') && o.vyskaLetu) return true;
+  if(o.typ==='ara' || o.typ==='racekMorsky' || (o.typ==='holub' || o.typ==='pevec') && o.vyskaLetu) return true;
   const vzduch=!!o.vyskaLetu;
   const r=vzduch ? .09 : o.typ==='tapir' || o.typ==='zebra' ? .4 : o.typ==='kapybara' ? .255 : .158;
   const n= vzduch ? .17 : r*1.57;
@@ -321,13 +348,13 @@ function zaLetu(o,x,z,vx,vz,y,sklon,naklon) {
 }
 
 function ptak(o,t) {
-  const {s,i}=o.tvor;
-  const a=.349*t+s.start-.098*i, r=28+1.3*(i%2 ? i : -i);
+  const {s,i}=o.tvor,more=o.typ==='racekMorsky';
+  const a=.349*t+s.start-.139*i,r=(more?19:28)+1.3*(i%2 ? i : -i);
   const v=Math.sin(a), u=Math.cos(a);
   const f=t*21+o.barva*17;
   const y=s.vyska+3.1*Math.sin(a*2)+i*.44+.19*Math.sin(f);
   zaLetu(o,s.x+r*u,s.z+r*v,-v,u,y,.19*Math.cos(a*2),-.216);
-  o.krok=hladce(sat(.66+Math.sin(a*4+o.barva)));
+  o.krok=hladce(sat((more?.27:.66)+Math.sin(a*4+o.barva)));
   o.faze=f;
 }
 
@@ -428,13 +455,96 @@ function savec(o,t,p,teren) {
   o.faze=(poloha/s.radius+1)*s.radius/(o.typ==='zebra' ? .19 : o.typ==='liska' ? .1 : .128);
 }
 
+// Nejdříve skutečně načtený kmen, potom volné místo na větvi proti
+// otevřené straně podrostu. Bez vhodného stromu nezůstane ve vzduchu
+// viset zvíře ani větev. Polohu sdílí celá skupina.
+function naVetvi(o,t,p,teren) {
+  const {s,i}=o.tvor;
+  if(s.aktualizace!==t) {
+    s.aktualizace=t;
+    const k=s.vyhledej(s.x,s.z,s.vychozi?15:11.5);
+    if(k!==s.strom) {
+      s.strom=k;
+      s.vetev=null;
+      if(k) {
+        const y=k.y+2.139+.197*s.start;
+        const smer=Math.atan2(s.z-k.z,s.x-k.x);
+        for(let j=0;j<8;j++) {
+          const a=smer+j*2.39996,dx=Math.cos(a),dz=Math.sin(a);
+          let volna=true;
+          for(let d=Math.max(1.14,k.r+.54);d<=3.81;d+=.42) {
+            const x=k.x+d*dx,z=k.z+d*dz;
+            if(teren(x,z)>y-2.02 || !s.volno(x,z) || s.kmen(x,z,y,.29)) { volna=false;break; }
+          }
+          if(volna) {s.vetev={x:k.x,y,z:k.z,dx,dz};break;}
+        }
+      }
+    }
+  }
+  const v=s.vetev;
+  if(!v) return false;
+  const primat=o.typ==='malpa';
+  const d=i ? 1.516 : 2.296;
+  const x=v.x+v.dx*d,z=v.z+v.dz*d;
+  const poloha=t+o.barva*17;
+  // Orientaci volíme bez kmitání hlavy, jinak by se při pohledu
+  // kolmo na větev celá postava v každé periodě otočila o půl kruhu.
+  const zaklad=(i?-1:1)*.94;
+  const uhel=zaklad+.206*Math.sin(poloha*.64);
+  const keMne=(v.dx*x+v.dz*z)*Math.cos(zaklad)+(v.dx*z-v.dz*x)*Math.sin(zaklad);
+  const smer=s.vychozi && keMne>0 ? -1:1;
+  const a=smer*(v.dx*Math.cos(uhel)-v.dz*Math.sin(uhel));
+  const b=smer*(v.dz*Math.cos(uhel)+v.dx*Math.sin(uhel));
+  o.faze=t*34+o.barva*8;
+  o.sedi=true;
+  zaLetu(o,x,z,a,b,v.y,0,0);
+  if(primat) return true;
+  const perioda=13.7+o.barva*6.8;
+  let doba=(t+s.start*.364+perioda-.21)%perioda;
+  if(s.odlet!=null && s.odlet>t) s.odlet=undefined;
+  if(s.odlet!=null && t-s.odlet<perioda) doba=t-s.odlet;
+  if(doba>6 && Math.hypot(p.x-x,p.z-z,p.y+1.6-v.y)<2.57) { s.odlet=t; doba=0; }
+  if(doba<0 || doba>4.17) return true;
+  // Krátký přelet pod klenbou, mimo vlastní kmen. Při sednutí se
+  // roztažené letky složí, dráha končí v úrovni větve.
+  const h=doba*pi/4.17;
+  const u=3.12*(1-Math.cos(2*h)), w=2.15*Math.sin(2*h);
+  const x1=x+u*v.dx-w*v.dz, z1=z+u*v.dz+w*v.dx;
+  const dopredu=3.12*Math.sin(2*h),stranou=2.15*Math.cos(2*h);
+  const y=v.y+Math.sin(h)*Math.max(1.84,teren(x1,z1)-v.y+2);
+  o.sedi=false;
+  zaLetu(o,x1,z1,dopredu*v.dx-stranou*v.dz,dopredu*v.dz+stranou*v.dx,y,
+    .293*Math.cos(h),-.237*Math.sin(h));
+  return obejdiKmen(o,t,teren);
+}
+
+// Bílá silueta nad pobřežím. Hledáme moře s blízkou souší, nikoli
+// neurčenou vodní plochu či otevřený oceán uprostřed výřezu.
+function morskyBreh(data,teren,budova,x,z,nahoda) {
+  if(teren(x,z)>-.08 || pokryv(data,x,z)!==80) return;
+  for(let i=0;i<8;i++) {
+    const a=pi*i/4,dx=Math.sin(a),dz=Math.cos(a);
+    const v=teren(x+48*dx,z+48*dz);
+    if(v<=0 || v>13) continue;
+    const u=x-dx*14,w=z-dz*14;
+    let volno=true;
+    for(let j=0;j<16;j++) {
+      const t=pi*j/8,b=u+Math.sin(t)*23,c=w+Math.cos(t)*23;
+      if(teren(b,c)>1.4 || budova(b,c)>2) {volno=false;break;}
+    }
+    if(volno) return {x:u,z:w,dx,dz,start:nahoda()*tau,vyska:4.7+nahoda()*4.1};
+  }
+}
+
 export function polohaZvirete(o,t,p,hodina,pocasi,teren) {
   const noc=pocasi?.den!=null ? pocasi.den<.39 : hodina<5.5 || hodina>=19;
   switch(o.typ) {
     case 'morfo': case 'motyl':
       if(noc || pocasi?.voda>.43 || pocasi?.zdroj?.teplota<10 || pocasi?.rok?.zima>.52) return false;
       motyl(o,t,teren); break;
-    case 'ara':
+    case 'malpa': case 'tukan': case 'zoborozec':
+      return !noc && naVetvi(o,t,p,teren);
+    case 'ara': case 'racekMorsky':
       if(noc) return false;
       ptak(o,t); break;
     case 'kachna':

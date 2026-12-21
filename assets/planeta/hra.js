@@ -1,19 +1,23 @@
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=dab74465';
-import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=dab74465';
+import { napoveda } from './ovladani.js?v=52053080';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=52053080';
+import { pohled, vyhled, nejblizsiUlice } from './meritko.js?v=52053080';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=dab74465';
-import { panel } from './panel.js?v=dab74465';
-import { mapaPuvodu } from './puvod.js?v=dab74465';
-import { srazky } from './srazky.js?v=dab74465';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=dab74465';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=dab74465';
-import { ozvuceni } from './zvuky.js?v=dab74465';
-import { zacatek } from './cesta.js?v=dab74465';
-import { proud } from './proud.js?v=dab74465';
-import { vytvorCestovatele } from './cestovatel.js?v=dab74465';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=dab74465';
+import { tipNaZvire } from './zivot.js?v=52053080';
+import { nastup, pobliz } from './rizeni.js?v=52053080';
+import { interier } from './kabina.js?v=52053080';
+import { modelRidice } from './zivot-ridic.js?v=52053080';
+import { panel } from './panel.js?v=52053080';
+import { mapaPuvodu } from './puvod.js?v=52053080';
+import { srazky } from './srazky.js?v=52053080';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=52053080';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=52053080';
+import { ozvuceni } from './zvuky.js?v=52053080';
+import { zacatek } from './cesta.js?v=52053080';
+import { proud } from './proud.js?v=52053080';
+import { vytvorCestovatele } from './cestovatel.js?v=52053080';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=52053080';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=dab74465';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=52053080';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -46,6 +50,15 @@ export function otevri(api) {
   const prvniMisto = mistoBodu(api.bod);
   if (Number.isFinite(api.smer)) prvniMisto.smer = api.smer;
   let pripraveno = false, lokalita, scena, grafika, svet, postava, fyzika, data, snimek;
+  let ridic, vuz, kabina;
+  function zrusAuto() {
+    if(!vuz) return;
+    kabina?.zrus();
+    kabina=null;
+    vuz.removeFromParent();
+    vuz.dispose(); vuz.geometry.dispose(); vuz.material.dispose(); vuz.customDepthMaterial?.dispose();
+    vuz=ridic=null;
+  }
   let prvni, dalekohled, uvod, ulozeni = false;
   const ui = panel(d, akce, prvniMisto, () => pripraveno, signal);
   const kamera = new T.PerspectiveCamera(60, 1, .075, 66000);
@@ -85,6 +98,7 @@ export function otevri(api) {
     kapky.odpoj();
     vrstva(false);
     zvuk.krok(null, null, null, true);
+    zrusAuto();
     cesta.zrus();
     scena = null;
     svet = null;
@@ -153,6 +167,14 @@ export function otevri(api) {
       merit.prechody++;
     } else postava = vytvorCestovatele(T, api.ikona);
     scena.add(postava.model);
+    if(vuz) {
+      // Při změně podkladů může pod autem chybět dříve zakreslený most.
+      if(fyzika.p.leti) {
+        zrusAuto();
+        Object.assign(fyzika.p,{ridi:false,rozhled:0,rychlost:0,svahVozu:0,naklonVozu:0});
+        ui.rekni('Na další mapě chybí pevná cesta. Pokračuješ s jetpackem.');
+      } else { scena.add(vuz); if(kabina) scena.add(kabina.skupina); }
+    }
     const snimky = data.oblast.snimky;
     merit.vrstvy = {
       domy: data.domy.length, ulice: data.trasy.length, overture: data.meta?.overture || 0,
@@ -164,7 +186,9 @@ export function otevri(api) {
       druzice: snimky.druzice, strechy: snimky.strechy, foto: snimky.prameny?.length || 0,
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
-      ...Object.fromEntries(['oddeleneChodniky','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles'].map(k=>[k,data.meta?.[k]||0])),
+      ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
+        'mistaMapa','mistaOdhad','povrchyCest','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony'].map(k=>[k,data.meta?.[k]||0])),
+      mista:data.meta?.mista||{},
       zvonice: data.meta?.zvonice || 0, rady: data.meta?.rady || 0, sekce: data.meta?.sekce || 0,
       koleje: data.meta?.koleje || 0, zavesy: data.meta?.zavesy || 0,
       spad: !!data.meta?.spad, dohled: data.pohori ? 40960 : 0, usgs3dep: !!data.meta?.usgs3dep,
@@ -268,16 +292,11 @@ export function otevri(api) {
       obsah.append(p);
     }
     if (pomoc) {
-      radek('Rozhlédni se', 'Táhni prstem nebo myší po obloze. Tlačítkem Pohled se podíváš očima cestovatele.');
-      radek('Projdi se', 'Použij kolečko vlevo, šipky nebo WASD. Přidrž Shift nebo posuň kolečko až na okraj pro běh. Mezerou skočíš.');
-      radek('Vzlétnout a přistát', 'Zapni jetpack tlačítkem nebo klávesou J. Drž šipku výš nebo E pro stoupání, dolů nebo Q pro klesání. Nad vodou jetpack zůstane zapnutý.');
-      radek('Na výpravě', 'V mění pohled, B přiblíží okolí a F uloží obrázek do deníku v pasu. Klepni na název místa pro další výpravy.');
-      radek('Z výšky na ulici', 'Klávesou U nebo přes název místa přejdeš k blízkému chodníku či pěší cestě, pokud je v okolí najdeme.');
-      radek('Výhled bez panelů', 'Klávesou C nebo v nabídce hodin schováš panely. Oko v rohu je vrátí. Poznáš okolí bez názvu a mapky?');
-      radek('Fotografické výpravy', 'Klepni na název místa nahoře. Vyber úkol a vyfoť cíl. Hotové výpravy poznáš podle fajfky.');
-      radek('Co je to?', 'Klepni na strom, zvíře nebo budovu. Tlačítko Poznat nebo P prozkoumá střed obrazu.');
-      radek('Obloha a zvuk', 'Sluníčkem nebo T měníš denní dobu, počasí a zvuky okolí.');
-      radek('Rozsah mapy', 'Když poletíš dál, další krajina se připraví cestou. Bez internetu uvidíš jen přibližný tvar země.');
+      napoveda(obsah,prvek,puvod,j=>{
+        ui.zavri();
+        if(j==='auto' && fyzika.p.leti) ui.rekni('Nejdřív přistaň poblíž auta.');
+        else akce(j);
+      });
       const reset = prvek('button', 'Znovu na místo přistání');
       reset.onclick = () => spust(lokalita.startovni);
       obsah.append(reset);
@@ -325,20 +344,36 @@ export function otevri(api) {
       const sn = data.oblast.snimky, v = merit.vrstvy;
       if (v.osmBudovy) radek('Podrobnosti z mapy', 'K ' + v.osmBudovy + ' půdorysům jsme doplnili údaje o stavbě z další vrstvy OpenStreetMap.');
       if (v.vida) radek('Další půdorysy', 'Z mapy VIDA pochází ' + v.vida + ' půdorysů. Některé vznikly automaticky ze snímků.');
-      if (v.parkoviste) radek('Parkoviště', 'Mapa ukazuje obrys parkoviště. Značky stání, počet aut a jejich rozmístění odhaduje hra.');
+      if (v.parkoviste || v.parkovaniUlice) radek('Parkoviště', 'V mapě hledáme obrysy parkovišť a omezení stání na ulicích. Značky jednotlivých míst, počet aut a jejich rozmístění odhaduje hra.');
+      if(v.mistaMapa || v.mistaOdhad) radek('Vybavení okolí',
+        (v.mistaMapa ? 'Počet modelů umístěných přímo podle OpenStreetMap je ' + v.mistaMapa + '. ' : '') +
+        (v.mistaOdhad ? 'U některých modelů (' + v.mistaOdhad + ') hra polohu odhaduje podle okolí v mapě. ' : '') +
+        'Podobu a barvy doplňuje hra. Stánky a venkovní posezení tu nemusí být po celý rok.');
       if (v.sportoviste) radek('Sportoviště', 'Hra zná polohu hřišť. Čáry, vybavení a tvar tribun odhaduje podle sportu a rozměrů plochy.');
       if (v.pristavy) radek('V přístavu', 'Na mapě hledáme mola, přístaviště a kotviště. Lodě a jejich místa vybírá hra. Skutečné lodě odsud mohou odplout.');
       if (v.plotyMapa || v.plotyOdhad) radek('Ploty a zídky',
-        (v.plotyMapa ? 'Část oplocení je zapsaná v mapě. ' : '') +
-        (v.plotyOdhad ? 'U některých zahrad a areálů hra odhaduje ploty podle zeleně, cest a budov. Odhadovanými ploty můžeš projít. ' : '') +
+        (v.plotyMapa ? 'Mapa ukazuje průběh asi ' + v.plotyMapa + ' m oplocení. ' : '') +
+        (v.plotyOdhad ? 'Podle zeleně, cest a budov hra odhadla dalších ' + v.plotyOdhad + ' m. Odhadovanými ploty můžeš projít. ' : '') +
         'Podle hry se nedá určit, kam se ve skutečnosti smí vstoupit.');
+      if(v.obchodniDomy || v.odhadZony)radek('Typy budov',
+        'Mapa rozlišuje i obchodní a průmyslové zóny. Když chybí účel domu, hra ho někdy odhadne podle těchto ploch, rozměrů a tvaru budovy.');
       if (v.provozovny || v.vstupy || v.vstupyCesty) radek('Výlohy a dveře',
         (v.provozovny ? 'Některé obchody a služby jsou v mapě označené bodem. ' : '') +
-        (v.vstupy ? 'Některé vchody ukazuje přímo mapa. ' : '') +
-        'U dalších vchodů pomáhají konce pěšin a poloha ulice. Výlohy a balkony doplnila hra.');
+        (v.vstupy ? 'Počet vchodů podle bodů v mapě je ' + v.vstupy + '. ' : '') +
+        (v.vstupyCesty ? 'Konce pěšin pomohly určit dalších ' + v.vstupyCesty + '. ' : '') +
+        'Přesnou podobu dveří, výloh a balkonů hra odhaduje.');
+      if(v.obchodniDomy) radek('Obchodní domy','Podle využití stavby, obchodů v mapě a velikosti půdorysu hra odhadla, které domy mají velké prosklené vstupy a převážně plné boční stěny.');
       if (v.halyBudov) radek('Sportovní haly', 'K rozpoznání hal pomáhají značky v mapě. Stěny a okna jsou herní model. Pokud v mapě chybí tvar střechy, odhadujeme ho.');
       if (v.ulice) radek('Život na ulici', 'Postavy a vozidla jsou vymyšlené. Oblečení se mění s počasím. Na druhy vozidel mají vliv ulice a okolní zástavba.');
       if (v.profily || v.oddeleneChodniky) radek('Sklony a chodníky', 'Podél cest a kolejí hra vyrovnává krátké hrboly výškopisu. Chodníky můžou mít vlastní trasu v mapě. Šířku, dlažbu a obrubníky většinou odhadujeme.');
+      if(v.povrchyCest || v.sirkyCest) radek('Povrch cest','U cest v okolí pomohla další data OpenStreetMap. ' +
+        (v.povrchyCest ? 'Druh povrchu jsme doplnili u ' + v.povrchyCest + ' cest. ' : '') +
+        (v.sirkyCest ? 'Šířku jsme zpřesnili u ' + v.sirkyCest + ' cest. ' : '') +
+        'Barvy a kresbu povrchů odhaduje hra.');
+      if(v.lampyMapa || v.lampyOdhad) radek('Pouliční světla', 'Z mapy máme '+v.lampyMapa+' lamp. V zastavěných ulicích hra odhadla dalších '+v.lampyOdhad+'. Dosvit a vzhled jsou herní.');
+      if(v.tunely) radek('Horské tunely','Počet průjezdů podle mapy je '+v.tunely+'. Výšku, tvar portálů a světla odhaduje hra. Krátké mezery ve skále může spojit do jediného tunelu.');
+      if(v.tramMetry) radek('Tramvaje', 'V okolí je zakresleno '+(v.tramMetry/1000).toLocaleString('cs',{maximumFractionDigits:1})+' km kolejí. Počet rozpoznaných zastávek je '+v.tramZastavky+'. Pohyb vozů, troleje a barvy doplňuje hra bez jízdních řádů.');
+      if(v.lanovky) radek('Lanovky','Trasy najdeme na mapě, podobu kabin, výšku lan i rozestupy sloupů odhadujeme.');
       if (v.mosty) radek('Mosty', 'Polohu mostů ukazuje mapa. Výšku nad hladinou, tvar mostovky, pilíře a zábradlí odhadla hra.');
       if (v.koleje) radek('Železnice', 'Polohu kolejí známe z mapy. Příhradové nosníky jsou odhad. Hra při přesunu na ulici vynechává koleje i neveřejné lávky.');
       if (v.zvonice) radek('Věže kostelů', 'U některých kostelů lze z půdorysu a dostupných výšek odhadnout samostatnou zvonici. Její silueta je přibližná.');
@@ -437,7 +472,7 @@ export function otevri(api) {
       const m = merit;
       obsah.append(prvek('p', `${m.fps} FPS · ${m.volani} volání · ${m.hotovo}/${m.celkem} dílů · ${m.dlouhe} snímků nad 50 ms · ${m.startMs} ms do prvního snímku · srážky ${kapky.zdroj()}`));
     }
-    ui.otevri(pomoc ? 'Jak se hraje?' : 'Co víme z mapy?', obsah);
+    ui.otevri(pomoc ? 'Ovládání' : 'Co víme z mapy?', obsah);
   }
   function nastaveniDne() {
     const obsah = prvek('div', '');
@@ -603,6 +638,22 @@ export function otevri(api) {
     if (j === 'pomoc' || j === 'info') return informace(j === 'pomoc');
     uvod = 0;
     const p = fyzika.p;
+    if (j === 'auto' && !p.leti) {
+      if(ridic) {
+        if(!ridic.vystup(fyzika,svet.auta)) return ui.rekni('Není kudy vystoupit. Popojeď kousek.');
+        zrusAuto();
+        fyzika.pokracuj();
+        ui.rekni(uspora ? 'Zaparkováno. Tlačítkem Nastoupit se vrátíš.' : 'Zaparkováno. E tě vrátí za volant.');
+      } else {
+        ridic=nastup(fyzika,svet.auta);
+        if(!ridic) return ui.rekni('Přijdi blíž k osobnímu autu nebo dodávce a zvol Nastoupit.');
+        vuz=modelRidice(T,ridic.vuz);
+        scena.add(vuz);
+        prvni=dalekohled=false;
+        ui.rekni(uspora ? 'Kolečkem řídíš i couváš. Tlačítkem Vystoupit zaparkuješ.' : 'WASD · řízení    Mezera · brzda    E · vystoupit');
+      }
+    }
+    if (ridic && (j === 'ulice' || j === 'raketa')) return ui.rekni('Nejdřív vystup z auta pomocí E.');
     if (j === 'ulice') {
       const cil=nejblizsiUlice(data,fyzika);
       if(cil) {
@@ -614,13 +665,14 @@ export function otevri(api) {
       } else ui.rekni('Do 150 m jsme v mapě nenašli vhodnou cestu.');
     }
     if (j === 'raketa') fyzika.jetpack();
-    if (j === 'nahoru') fyzika.skok();
+    if (j === 'nahoru' && !ridic) fyzika.skok();
     if (j === 'oci') { prvni = !prvni; dalekohled = false; }
     if (j === 'dalekohled') dalekohled = !dalekohled;
     if (j === 'fotka') vyfot();
     if (j === 'rozhled') {
       const k = dalekohled ? .0011 : .0046;
-      p.smer += dx * k;
+      if(ridic) { p.rozhled+=dx*k; p.rozhlizi=true; }
+      else p.smer += dx * k;
       p.sklon = omez(p.sklon - dy * k, -1.42, 1.24);
     }
     ui.platno.focus({ preventScroll: true });
@@ -635,11 +687,12 @@ export function otevri(api) {
     if (api.uspora && rozdil < 31) return;
     const dt = omez(rozdil / 1000, .001, .08);
     posledni = t;
-    const vstup = ui.vstup();
+    const vstup = ui.vstup(!!ridic);
     uvod = vstup.some(Boolean) ? 0 : Math.max(0, uvod - dt);
-    fyzika.krok(dt, ...vstup);
+    if(ridic) ridic.krok(fyzika,svet.auta,dt,...vstup);
+    else fyzika.krok(dt, ...vstup);
     // Po přistání z glóbu i u okraje balíčku počkej, až se hráč vydá na cestu.
-    if (!uvod && (vstup[0] || vstup[1])) cesta.krok(t);
+    if (!uvod && (vstup[0] || vstup[1] || ridic?.rychlost)) cesta.krok(t);
     const { p, zem } = fyzika;
     den.krok(dt, data, p);
     zvuk.krok(p, stav, data, false);
@@ -648,10 +701,19 @@ export function otevri(api) {
     const y = p.y + pristani * 140;
     const smer = vstup[1] < 0 && !p.leti ? -1 : 1;
     const bokem = vstup[0] && p.stoji ? Math.atan2(smer*vstup[0], Math.abs(vstup[1])) : 0;
-    model.visible = pohled(kamera, p, zem, y, pristani, prvni, dalekohled);
+    const videt = pohled(kamera, p, zem, y, pristani, prvni, dalekohled);
+    model.visible = videt && !ridic;
+    if(ridic) {
+      ridic.zobraz(vuz,p,dt,1-stav.den,videt);
+      if(!videt && !dalekohled && !kabina) {
+        kabina=interier(T,ridic.vuz,data.oblast.vlevo);
+        scena.add(kabina.skupina);
+      }
+      kabina?.krok(p,kamera,ridic.rejdy,ridic.rychlost,!videt && !dalekohled);
+    }
     model.position.set(p.x, y, p.z);
     model.rotation.y = -p.smer - bokem;
-    postava.krok(dt, p.rychlost, p.leti || pristani > .002, p.stoji && pristani < .002, p.vy, smer);
+    if(!ridic) postava.krok(dt, p.rychlost, p.leti || pristani > .002, p.stoji && pristani < .002, p.vy, smer);
     // Odečti stejný počátek od celé scény i kamery, fyzika dále pracuje v souřadnicích výřezu.
     pocatek.set(Math.round(p.x / DIL) * DIL, 0, Math.round(p.z / DIL) * DIL);
     scena.position.copy(pocatek).negate();
@@ -660,6 +722,8 @@ export function otevri(api) {
     kapky.priprav(scena, kamera, stav, pocatek);
     grafika.render(scena, kamera);
     if (!(snimky++ % 3)) {
+      p.autoPobliz=!!pobliz(fyzika,svet.auta);
+      Object.assign(merit,{ridi:!!ridic,autoPobliz:p.autoPobliz,kmh:Math.round((ridic?.rychlost||0)*3.6),smer:p.smer});
       ui.ukaz(p, prvni, dalekohled, casNaHodinach(stav.hodina));
       Object.assign(merit, { srazky: kapky.zdroj(), hodina: stav.hodina, pocasi: stav.pocasi, obdobi: stav.rok?.jmeno, meteo: !!stav.zdroj, zvuk: zvuk.zapnuto(), x: p.x, z: p.z, vyska: p.vyska, rychlost: p.rychlost, vyskaKamery: kamera.position.y-y, leti: p.leti, stoji: p.stoji, uvod, sirka: ui.platno.width, vyskaPlatna: ui.platno.height });
     }
@@ -692,7 +756,7 @@ export function otevri(api) {
   css.onload = () => {
     if (signal.aborted) return;
     try {
-      grafika = new T.WebGLRenderer({ canvas: ui.platno, antialias: !uspora, alpha: false });
+      grafika = new T.WebGLRenderer({ canvas: ui.platno, antialias: !uspora, alpha: false, logarithmicDepthBuffer:true });
       grafika.shadowMap.enabled = !uspora;
       grafika.shadowMap.type = T.PCFShadowMap;
     } catch {

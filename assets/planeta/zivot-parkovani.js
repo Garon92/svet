@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=dab74465';
-import { pokryv } from './meritko.js?v=dab74465';
+import { generator, omez } from './prostor.js?v=52053080';
+import { pokryv } from './meritko.js?v=52053080';
 
 export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -50,15 +50,20 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
   return function zaparkuj(usek,trasa,lide) {
     const {w,p,trida,most,bezPesich,podtrida} = usek;
     const {jednosmerka} = trasa;
-    if (most || bezPesich || w>11 || w<(jednosmerka ? 4.3 : 5) ||
+    if (most || usek.zakaz || bezPesich || w>11 || w<(jednosmerka ? 4.3 : 5) ||
         (trida && !['minor','tertiary','secondary','service'].includes(trida)) ||
-        ['pedestrian','cycleway','footway','steps','parking_aisle'].includes(podtrida)) return;
+        ['pedestrian','cycleway','footway','steps','parking_aisle','driveway','alley'].includes(podtrida)) return;
+    // Osa může být proti zdrojové linii otočená. Worker už přepočetl
+    // levou (-1) a pravou (+1) stranu na směr zdejších bodů.
+    const [leva,prava]=usek.parkovani || [0,0];
+    if(leva<0 && prava<0) return;
     const rng = generator([data.origin,'parkovani',usek.id,p[0]]);
-    const strana = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : rng()<.5 ? -1 : 1;
+    const odhad = jednosmerka ? jednosmerka*(vlevo ? -1 : 1) : rng()<.5 ? -1 : 1;
+    const strana=leva===prava?odhad:leva>prava?-1:1;
     // Na úzké obousměrné silnici lze stát jen mimo chodník. Jinak vyčleníme
     // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
-    const zaliv = !!trasa.stanice || (!jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo')));
-    const obe = !zaliv && w>=8.85;
+    const zaliv = !!trasa.stanice || Math.max(leva,prava)===2 || (!jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo')));
+    const obe = !zaliv && w>=8.85 && leva===prava;
     const bok = zaliv ? w/2+2.76 : w/2-1.08;
     // U přechodu potřebuje řidič vidět i člověka čekajícího na chodníku.
     // Měříme podél celé osy, pruhy mohou být až na sousedním segmentu.

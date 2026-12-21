@@ -1,9 +1,12 @@
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { klic, meze, vBudove, omez } from './prostor.js?v=dab74465';
-import { rozdelPruh } from './domy.js?v=dab74465';
-import { lajny, drahy, schodyTribuny } from './sport.js?v=dab74465';
-import { rozmisteniPlotu } from './oploceni.js?v=dab74465';
-import { plocha } from './zastavba.js?v=dab74465';
+import { klic, meze, vBudove, omez } from './prostor.js?v=52053080';
+import { rozdelPruh } from './domy.js?v=52053080';
+import { lajny, drahy, schodyTribuny } from './sport.js?v=52053080';
+import { rozmisteniPlotu } from './oploceni.js?v=52053080';
+import { plocha } from './zastavba.js?v=52053080';
+import { rozmisteniMist } from './mista.js?v=52053080';
+import { postavMisto } from './modely-mist.js?v=52053080';
+import { vyskaMola } from './nalodeni.js?v=52053080';
 
 const barvy={asphalt:0x646569,concrete:0x9d998e,sand:0xd9c38b,clay:0xb26442,artificial_turf:0x427b4c,
   grass:0x588f46,gravel:0xaaa18e,ground:0xa68b68,ice:0xd0e0e5,rubber:0xa94e3d,paving_stones:0xa8a295};
@@ -57,7 +60,7 @@ export function rozmisteni(data,domy,ctx,dil) {
       }
   }
   const plochy=[...data.parkoviste,...data.hriste];
-  const venku=[];
+  const venku=[],detska=[];
   let budget=84000,pocet=0;
   for(const b of plochy) {
     const {typ,p}=b;
@@ -70,11 +73,14 @@ export function rozmisteni(data,domy,ctx,dil) {
     if(typ==='parking' && p.filter(([x,z])=>strecha(x,z)>teren(x,z)).length>.7*p.length)continue;
     if(typ!=='parking')pocet++;
     else venku.push(b);
+    if(typ==='playground')detska.push(b);
     budget-=cena;
     dil(x,z).arealy.push(b);
+    if(b.terasa!=null) (data.terasy??=[]).push({p:b.p,...meze(b.p),y:b.terasa+.056});
     if(typ!=='playground')zapis(b);
   }
   data.mola=mola(data.pristavy,teren,voda);
+  if(data.rampy)data.mola.push(...data.rampy);
   for(const m of data.mola) dil((m.x0+m.x1)*.5,(m.z0+m.z1)*.5).arealy.push(m);
   for(const t of data.tribuny){
     t.zaklad=teren(t.x,t.z)+.145;
@@ -83,6 +89,7 @@ export function rozmisteni(data,domy,ctx,dil) {
   }
   data.parkoviste=venku;
   rozmisteniPlotu(data,domy,ctx,(x,z,b)=>dil(x,z).oploceni.push(b));
+  rozmisteniMist(data,domy,ctx,dil,zapis,detska);
   for(const t of data.tribuny)if(t.strecha) {
     // Mezi nosnými sloupy ponecháme stejná otevřená pole jako v kresbě.
     plast(t,teren,({a,b,dole,y,vstup})=>{
@@ -93,7 +100,8 @@ export function rozmisteni(data,domy,ctx,dil) {
     });
   }
   Object.assign(data.meta,{mola:data.mola.length,sportoviste:pocet});
-  return (x,z)=>obsazeno.get(klic(Math.floor(x/32),Math.floor(z/32)))?.some(b=>vBudove(b,x,z));
+  return (x,z,jenVybaveni=false)=>obsazeno.get(klic(Math.floor(x/32),Math.floor(z/32)))?.some(b=>
+    (!jenVybaveni||b.vybaveni) && vBudove(b,x,z));
 }
 
 function plast(t,teren,vloz){
@@ -151,21 +159,22 @@ function tribuna(t,detail,ctyrka,teren){
   }
 }
 
-export function vykresliArealy({arealy,stani,oploceni},detail,bod,barva,teren,predmety,pozice){
+export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,teren,predmety,pozice){
   let zbyva=155000;
   function ctyrka(a,b,c,d,odstin,k=-1,v){
     for(const i of [0,1,2,0,2,3]){
       const p=i===0?a:i===1?b:i===2?c:d;
-      bod(...p,barva(odstin),k,v?.[i]??0);
+      bod(...p,barva(odstin),typeof k==='number'?k:k[i],v?.[i]??0);
     }
     zbyva-=2;
   }
-  const v3=([x,z],h)=>[x,teren(x,z)+h,z];
+  let terasa;
+  const v3=([x,z],h)=>[x,(terasa??teren(x,z))+h,z];
   function sit(a,b,od,do_,c,sit=true) {
     const d=vzd(a,b);
     ctyrka(v3(a,od),v3(b,od),v3(b,do_),v3(a,do_),c,sit?-72:-1,[0,d,d,0]);
   }
-  function tyc([x,z],od,do_,r,c,base=teren(x,z)){
+  function tyc([x,z],od,do_,r,c,base=terasa??teren(x,z)){
     for(const s of [-1,1]) {
       const a=[x-r,base+od,z+s*r],b=[x+r,base+od,z-s*r];
       ctyrka(a,b,[x+r,base+do_,z-s*r],[x-r,base+do_,z+s*r],c);
@@ -173,7 +182,7 @@ export function vykresliArealy({arealy,stani,oploceni},detail,bod,barva,teren,pr
   }
   function povrch(p,h,c,k=-1,a){
     rozdelPruh(p,8,vrcholy=>{
-      const vrchol=([x,z])=>bod(x,teren(x,z)+h,z,barva(c),k,a?x*a.dx+z*a.dz:0);
+      const vrchol=([x,z])=>bod(x,(terasa??teren(x,z))+h,z,barva(c),k,a?x*a.dx+z*a.dz:0);
       for(let i=2;i<vrcholy.length;i++){
         vrchol(vrcholy[0]);vrchol(vrcholy[i-1]);vrchol(vrcholy[i]);zbyva--;
       }
@@ -196,22 +205,27 @@ export function vykresliArealy({arealy,stani,oploceni},detail,bod,barva,teren,pr
     }
   }
   function molo(b){
-    const y=b.y,bar=b.plocha?0xa59c88:0x967456;
+    const bar=b.rampa?0x92908b:b.plocha?0xa59c88:0x967456;
     trojuhelniky(b,p=>{
-      for(const [x,z] of p)bod(x,y,z,barva(bar),b.plocha?-1:-74,x*(b.dx||1)+z*(b.dz||0));
+      for(const [x,z] of p)bod(x,vyskaMola(b,x,z),z,barva(bar),b.plocha?-1:-74,x*(b.dx||1)+z*(b.dz||0));
     });
-    const q=([x,z],h)=>[x,y+h,z];
+    const q=([x,z],h)=>[x,vyskaMola(b,x,z)+h,z];
     for(let i=0;i<b.p.length;i++){
       const a=b.p[i],d=b.p[(i+1)%b.p.length],len=vzd(a,d);
-      ctyrka(q(a,0),q(d,0),q(d,-.29),q(a,-.29),0x5e4937);
+      const bok=b.rampa?-.51:-.29;
+      ctyrka(q(a,0),q(d,0),q(d,bok),q(a,bok),b.rampa?0x696b69:0x5e4937);
       if(detail && len>3){
         const n=Math.ceil(len/6.4);
-        for(let l=0;l<n;l++)tyc(mez(a,d,(l+.5)/n),-5,.27,.11,0x574535,y);
+        for(let l=0;l<n;l++){
+          const p=mez(a,d,(l+.5)/n);
+          tyc(p,-5,.27,.11,0x574535,vyskaMola(b,...p));
+        }
       }
     }
   }
   for(const b of arealy) {
     if(zbyva<=0)break;
+    terasa=b.terasa;
     const od=pozice();
     if(b.typ==='molo')molo(b);
     else if(b.typ==='tribuna')tribuna(b,detail,ctyrka,teren);
@@ -222,24 +236,31 @@ export function vykresliArealy({arealy,stani,oploceni},detail,bod,barva,teren,pr
         ['soccer','football','cricket','rugby','baseball','american_football'].includes(s));
       const c=barvy[b.povrch]??(asfalt?0x636468:draha?0xa75340:trava?0x528845:
         b.typ==='playground'?0xb69a72:s==='athletics'?0xb85d44:s==='skateboard'?0xa09d91:s==='basketball'?0x966451:s==='tennis'?0x458481:0x708d6c);
-      const h=asfalt?.025:draha?.036:b.typ==='playground'?.029:s==='athletics'?.044:s==='multi'?.05:.056;
-      trojuhelniky(b,p=>povrch(p,h,c,trava&&a?-73:asfalt?-3:-1,a));
+      const h=terasa!=null?.056:asfalt?.025:draha?.036:b.typ==='playground'?.029:s==='athletics'?.044:s==='multi'?.05:.056;
+      if(terasa!=null) {
+        const horni=([x,z])=>[x,terasa+h,z],dolni=([x,z])=>[x,teren(x,z)-.12,z];
+        for(let i=0;i<b.p.length;i++) {
+          const a=b.p[i],u=b.p[(i+1)%b.p.length],n=Math.ceil(vzd(a,u)/1.8);
+          for(let j=0;j<n;j++){
+            const p=mez(a,u,j/n),q=mez(a,u,(j+1)/n);
+            ctyrka(horni(p),horni(q),dolni(q),dolni(p),0x897d6d,-6,[0,1.8,1.8,0]);
+          }
+        }
+      }
+      trojuhelniky(b,p=>povrch(p,h,c,trava&&a?-73:asfalt?-90:-1,a));
       if(b.typ==='pitch')lajny(b,detail,{cara,tyc,sit});
       if(draha && detail && (!s||s==='running'||s==='athletics')) {
         drahy(b,cara);
       }
-      if(detail && b.typ==='playground' && a && a.l>7 && a.w>5 && vBudove(b,a.x,a.z)){
-        // Dvojhoupačka na volném místě, dva závěsy na každou sedačku.
-        const m=(u,v)=>[a.x+u*a.dx-v*a.dz,a.z+u*a.dz+v*a.dx];
-        for(const i of [-1,1]){
-          tyc(m(i*2,0),0,2.51,.112,0xb36732);
-          for(const j of [-1,1])tyc(m(i*.9+j*.27,0),.43,2.45,.019,0x475159);
-          cara(m(i*.9-.32,0),m(i*.9+.32,0),.42,0x355975,.45);
-        }
-        cara(m(-2.1,0),m(2.1,0),.206,0xd18d35,2.48);
-      }
     }
     if(pozice()>od)predmety.push({druh:'areal',typ:b.typ,sport:b.osa?.sport,zapsano:!!b.sport,od,do:pozice()});
+  }
+  terasa=undefined;
+  for(const a of mista||[]){
+    if(zbyva<=0)break;
+    const od=pozice();
+    const pohyb=postavMisto(a,detail,ctyrka,pozice);
+    if(pozice()>od)predmety.push({druh:'misto',typ:a.druh,odhad:a.odhad,h:a.h,pohyb,od,do:pozice()});
   }
   if(detail)for(const {x,z,dx,dz} of stani) {
     const m=(u,v)=>[x+dx*u-dz*v,z+dz*u+dx*v];
@@ -250,17 +271,28 @@ export function vykresliArealy({arealy,stani,oploceni},detail,bod,barva,teren,pr
     if(zbyva<=0)break;
     const od=pozice(),{a,b:k,y0,y1,druh,h}=b,d=vzd(a,k);
     const zed=['wall','city_wall','retaining_wall'].includes(druh),drevo=druh==='latky',ker=druh==='hedge';
-    const c=ker?0x426137:zed?0xa19588:drevo?0x89654b:0x50625e;
+    const c=ker?0x426137:b.material==='brick'?0x9b624b:zed?0xa19588:drevo?0x89654b:druh==='mriz'?0x304541:0x50625e;
     const kolik=Math.ceil(d/2.65);
     const p=(u,v,r=0)=>[a[0]+(k[0]-a[0])*u+(k[1]-a[1])*r/d,y0+(y1-y0)*u+v,a[1]+(k[1]-a[1])*u-(k[0]-a[0])*r/d];
     if(zed || ker) {
       const r=ker?.26:.15;
       for(const s of [-r,r])ctyrka(p(0,-.17,s),p(1,-.17,s),p(1,h,s),p(0,h,s),c,ker?-75:-6,[0,d,d,0]);
       ctyrka(p(0,h,-r),p(1,h,-r),p(1,h,r),p(0,h,r),ker?0x537745:0xb1a699,ker?-75:-1);
+      if(detail)for(const t of [0,1])if(!(t?b.dalsi:b.navazuje))ctyrka(p(t,-.17,-r),p(t,-.17,r),p(t,h,r),p(t,h,-r),c);
     }else{
-      if(detail && druh!=='railing')ctyrka(p(0,.068),p(1,.068),p(1,h),p(0,h),c,drevo?-71:-72,[0,d,d,0]);
-      for(const v of (detail?[h-.06,h*.38]:[h-.06]))ctyrka(p(0,v-.045),p(1,v-.045),p(1,v+.02),p(0,v+.02),c);
-      for(let i=0;i<kolik;i++)tyc(mez(a,k,i/kolik),-.11,h+.04,.049,c,y0+(y1-y0)*i/kolik);
+      const podstavec=b.podmurovka && b.podmurovka!=='no'?Math.min(.46,h*.294):0;
+      if(podstavec){
+        const r=.108,zed=b.podmurovka==='brick'?0xa96551:0xa59c90;
+        for(const s of [-r,r])ctyrka(p(0,-.15,s),p(1,-.15,s),p(1,podstavec,s),p(0,podstavec,s),zed,-6,[0,d,d,0]);
+        ctyrka(p(0,podstavec,-r),p(1,podstavec,-r),p(1,podstavec,r),p(0,podstavec,r),0xc0bcb2);
+      }
+      if(detail && druh!=='railing'){
+        const v=podstavec+.031;
+        ctyrka(p(0,v),p(1,v),p(1,h),p(0,h),c,drevo?-71:druh==='mriz'?-81:-72,[0,d,d,0]);
+      }
+      const posun=drevo?.036:.007;
+      for(const v of (detail?[h-.06,h*.44]:[h-.06]))ctyrka(p(0,v-.045,posun),p(1,v-.045,posun),p(1,v+.02,posun),p(0,v+.02,posun),c);
+      for(let i=b.navazuje?1:0;i<=kolik;i++)tyc(mez(a,k,i/kolik),-.11,h+.04,podstavec?.083:.049,podstavec?0x877b69:c,y0+(y1-y0)*i/kolik);
     }
     predmety.push({druh:'plot',typ:druh,odhad:b.odhad,od,do:pozice()});
   }

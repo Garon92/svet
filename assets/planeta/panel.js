@@ -1,5 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=dab74465';
+import { stavPodkladu } from './podklady.js?v=52053080';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -10,6 +10,9 @@ const cesty = {
   dalekohled: 'M2 15 6 5q2-3 4 0v11M14 16V5q2-3 4 0l4 10M10 10h4M10 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0M22 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   fotka: 'M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5h-1m1-4v.5',
+  auto: 'M3 10l2-5h14l2 5m-18 0h18v8H3ZM4 18v2h2v-2m12 0v2h2v-2M6 14h2m8 0h2',
+  rychle: 'm4 6 6 6-6 6m9-12 6 6-6 6',
+  brzda: 'M8 7v10M16 7v10M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
   pomoc: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v.6m0 3v.2',
   raketa: 'M9 15 6 12Q12 2 22 2q0 10-10 16Zm-3-3H2l3-5 5-1m2 12v4l5-3 1-5M6 17l-3 4 4-2M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   nahoru: 'M12 20V4m-7 7 7-7 7 7',
@@ -30,7 +33,7 @@ export function panel(d, akce, misto, hrat, signal) {
       <button type="button" class="zp-podklady" data-zp="info" title="Co o místě víme?">${ikona('info')}<span></span></button>
       ${tl('den', 'Čas, počasí a zvuk (T)', '14:30')}
       <div class="zp-mereni"><div>${ikona('vyska')}<b>0 m</b></div><small>nad povrchem</small></div>
-      ${tl('pomoc', 'Jak se hraje?')}
+      ${tl('pomoc', 'Ovládání (H)', 'Ovládání')}
     </div>
     <div class="zp-dolni">
       <div class="zp-mapa"><canvas width="240" height="240"></canvas><i>S</i><b></b></div>
@@ -42,10 +45,16 @@ export function panel(d, akce, misto, hrat, signal) {
         ${tl('poznej', 'Prozkoumat krajinu (P)', 'Poznat')}
         ${tl('info', 'Co víme z mapy?', 'Data')}
       </div>
-      <div class="zp-let">
+      <div class="zp-pohyb">
+       <div class="zp-jizda">
+        ${tl('rychle', 'Zrychlit (Shift)', 'Shift')}
+        ${tl('auto', 'Nastoupit do auta (E)', 'Auto')}
+       </div>
+       <div class="zp-let">
         ${tl('dolu', 'Klesat (Q)')}
         ${tl('nahoru', 'Skočit (mezerník)', 'Skok')}
         ${tl('raketa', 'Vzlétnout (J)', 'Vzlétnout')}
+       </div>
       </div>
     </div>
     <button class="zp-vrat-ovladani" data-zp="cisty" type="button" aria-label="Vrátit ovládání (C)">${ikona('oci')}</button>
@@ -60,6 +69,7 @@ export function panel(d, akce, misto, hrat, signal) {
   const $ = (v) => d.querySelector('.zp-' + v);
   const ovladac = $('palec'), platno = $('svet'), okno = $('okno'), zprava = $('zprava');
   const klavesy = new Set(), smer = { x: 0, z: 0 };
+  let rychle=false;
   let timer, palec, tazeni, mys, rezim, posledni;
   function rekni(text, ms = 3200) {
     clearTimeout(timer);
@@ -96,6 +106,7 @@ export function panel(d, akce, misto, hrat, signal) {
     $('start p').textContent = 'Připravujeme krajinu…';
     $('start [data-zp=mista]').hidden = true;
     $('zdroje').textContent = (m.id === 'online' ? 'OpenFreeMap © OpenMapTiles · ' : '') + '© OpenStreetMap contributors · ODbL · Mapzen' + (m.id === 'online' ? '' : ' · ESA');
+    rychle=false;
     rezim = posledni = undefined;
     zprava.hidden = true;
   }
@@ -103,13 +114,24 @@ export function panel(d, akce, misto, hrat, signal) {
   d.addEventListener('click', (e) => {
     const j = e.target.closest('[data-zp]')?.dataset.zp;
     if (j === 'konec' || e.target === okno) return zavri();
+    if(j==='rychle') {
+      rychle=!rychle;
+      platno.focus({ preventScroll:true });
+      return;
+    }
     if (j) akce(j);
   });
   d.addEventListener('cancel', (e) => { if (!okno.hidden) { e.preventDefault(); zavri(); } });
-  const zkratky = { KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
+  const zkratky = { KeyE:'auto', KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
   const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
   d.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || !okno.hidden || !hrat()) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || !hrat()) return;
+    if (!okno.hidden) {
+      if(e.code==='KeyH' && !e.repeat && okno.querySelector('.zp-navod')) {
+        e.preventDefault(); e.stopPropagation(); zavri();
+      }
+      return;
+    }
     if (e.code === 'Space' && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return;
     if (!zkratky[e.code] && !pohyb.includes(e.code)) return;
     e.preventDefault();
@@ -121,7 +143,7 @@ export function panel(d, akce, misto, hrat, signal) {
   window.addEventListener('blur', uvolni, { signal });
   document.addEventListener('visibilitychange', uvolni, { signal });
   signal.addEventListener('abort', () => clearTimeout(timer));
-  for (const [j, kl] of [['nahoru', 'KeyE'], ['dolu', 'KeyQ']]) {
+  for (const [j, kl] of [['nahoru', 'Space'], ['dolu', 'KeyQ']]) {
     const b = $(j);
     b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); klavesy.add(kl); };
     b.onlostpointercapture = () => klavesy.delete(kl);
@@ -219,30 +241,40 @@ export function panel(d, akce, misto, hrat, signal) {
       g.fillStyle = '#fff3d1';
       for (const b of domy) g.fillRect((b.x0 + 1280) / 8, (b.z0 + 1280) / 8, (b.x1 - b.x0) / 8, (b.z1 - b.z0) / 8);
     },
-    vstup() {
+    vstup(ridi) {
       return [smer.x + drzi('KeyD', 'ArrowRight') - drzi('KeyA', 'ArrowLeft'),
         smer.z + drzi('KeyW', 'ArrowUp') - drzi('KeyS', 'ArrowDown'),
-        drzi('Space', 'KeyE') - drzi('KeyQ'), drzi('ShiftLeft', 'ShiftRight') || Math.hypot(smer.x, smer.z) > .93];
+        ridi ? drzi('Space') : drzi('Space', 'KeyE') - drzi('KeyQ'), rychle || drzi('ShiftLeft', 'ShiftRight')];
     },
     ukaz(p, prvni, dalekohled, cas) {
       if ($('den span').textContent !== cas) $('den span').textContent = cas;
-      const stav = [p.leti, p.pristava, prvni, dalekohled].join();
+      const boost=!!(rychle||drzi('ShiftLeft','ShiftRight'));
+      const stav = [p.leti, p.pristava, prvni, dalekohled, p.ridi, p.autoPobliz, boost].join();
       if (rezim !== stav) {
         rezim = stav;
         d.classList.toggle('zp-zoom', dalekohled);
         $('oci').setAttribute('aria-pressed', prvni);
         $('dalekohled').setAttribute('aria-pressed', dalekohled);
+        $('rychle').setAttribute('aria-pressed',boost);
+        $('auto').hidden=p.leti;
+        $('auto').classList.toggle('zp-blizko',!!p.autoPobliz);
+        $('auto span').textContent=p.ridi?'Vystoupit':p.autoPobliz?'Nastoupit':'Auto';
+        $('auto').title=p.ridi?'Vystoupit (E)':'Nastoupit do auta (E)';
+        $('auto').setAttribute('aria-label',$('auto').title);
+        $('mereni small').textContent=p.ridi?'rychlost':'nad povrchem';
+        $('mereni svg').style.display=p.ridi?'none':'';
+        $('raketa').hidden=!!p.ridi;
         const nazev = p.pristava ? 'Zastavit' : p.leti ? 'Přistát' : 'Vzlétnout';
         $('raketa').innerHTML = ikona(p.leti && !p.pristava ? 'pristat' : 'raketa') + '<span>' + nazev + '</span>';
         $('raketa').title = nazev + ' (J)';
         $('raketa').setAttribute('aria-label', $('raketa').title);
         $('dolu').hidden = !p.leti;
-        $('nahoru span').textContent = p.leti ? 'Výš' : 'Skok';
-        $('nahoru').title = p.leti ? 'Stoupat (E)' : 'Skočit (mezerník)';
+        $('nahoru').innerHTML=ikona(p.ridi?'brzda':'nahoru')+'<span>'+(p.ridi?'Brzda':p.leti?'Výš':'Skok')+'</span>';
+        $('nahoru').title = p.ridi ? 'Brzdit (mezerník)' : p.leti ? 'Stoupat (E)' : 'Skočit (mezerník)';
         $('nahoru').setAttribute('aria-label', $('nahoru').title);
       }
-      const m = Math.round(p.vyska);
-      if (m !== posledni) { $('mereni b').textContent = m + ' m'; posledni = m; }
+      const m = p.ridi ? (p.couva?'R ':'')+Math.round(p.rychlost*3.6)+' km/h' : Math.round(p.vyska)+' m';
+      if (m !== posledni) { $('mereni b').textContent = m; posledni = m; }
       if ($('mapa').offsetWidth) {
         mapka.fillStyle = '#40657b';
         mapka.fillRect(0, 0, 240, 240);

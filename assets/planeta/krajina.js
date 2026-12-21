@@ -1,22 +1,26 @@
-import { prekazky } from './prekazky.js?v=dab74465';
-import { detaily } from './podrost.js?v=dab74465';
-import { atlasListi, podStromy, trava } from './vegetace.js?v=dab74465';
-import { obzor } from './obzor.js?v=dab74465';
-import { zivot } from './zivot.js?v=dab74465';
-import { pobrezi } from './pobrezi.js?v=dab74465';
-import { lanovka } from './lanovka.js?v=dab74465';
+import { prekazky } from './prekazky.js?v=52053080';
+import { detaily } from './podrost.js?v=52053080';
+import { atlasListi, podStromy, trava } from './vegetace.js?v=52053080';
+import { obzor } from './obzor.js?v=52053080';
+import { zivot } from './zivot.js?v=52053080';
+import { pobrezi } from './pobrezi.js?v=52053080';
+import { zareLamp } from './osvetleni.js?v=52053080';
+import { atrakce } from './atrakce.js?v=52053080';
+import { tramvaje } from './tramvaj.js?v=52053080';
+import { lanovka } from './lanovka.js?v=52053080';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=dab74465';
-import { postavPamatky } from './pamatky.js?v=dab74465';
-import { DIL, klic } from './prostor.js?v=dab74465';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=52053080';
+import { postavPamatky } from './pamatky.js?v=52053080';
+import { DIL, klic } from './prostor.js?v=52053080';
 
-import { ovzdusi } from './ovzdusi.js?v=dab74465';
+import { ovzdusi } from './ovzdusi.js?v=52053080';
 
-function sit({ body, barvy, normaly, pole, uv }, material) {
+function sit({ body, barvy, normaly, pole, uv, poradi }, material) {
   const geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(body, 3));
   geo.setAttribute('color', new T.BufferAttribute(barvy, 3));
   geo.setAttribute('normal', new T.BufferAttribute(normaly, 3));
+  if(poradi) geo.setAttribute('poradi',new T.BufferAttribute(poradi,1));
   if (pole) geo.setIndex(new T.BufferAttribute(pole, 1));
   if (uv) geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
   const m = new T.Mesh(geo, material);
@@ -34,8 +38,10 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   const obyvatele = zivot(T, scena, zaklad.data, lokalita, uspora);
   obyvatele.kontakt();
   const pristav = pobrezi(T, scena, zaklad.data, lokalita);
+  const kolej=tramvaje(T,scena,zaklad.data,uspora);
   const jizda = lanovka(T, scena, zaklad.data);
   const noc = { value: 0 };
+  const svetla=zareLamp(T,scena,zaklad.data.lampy,noc);
   const osvetleni=osvit(zaklad.horizont,vzduch,cas,uspora,zaklad.zahrady);
   const zeme = materialPovrchu(false, zaklad.data.oblast, noc, osvetleni), domy = materialPovrchu(true, zaklad.data.oblast, noc, osvetleni);
   const relief = sit(zaklad.teren, zeme);
@@ -45,8 +51,17 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   const druhy = [false, true].flatMap((detail) => [false, true].map((p) => strom(p, detail, zaklad.data.oblast)));
   druhy.push(trava(zaklad.data.oblast));
   const sad=zaklad.data.oblast.sady && zaklad.data.oblast.pas==='mirne';
-  if(sad) for(const detail of [false,true]) druhy.push(strom(3,detail,zaklad.data.oblast));
-  const typy=sad ? [0,1,2,3] : [0,1,2];
+  const modely=[[0,2],[1,3],[4,4]];
+  const typy=[0,1,2,7];
+  modely[7]=[druhy.length,druhy.length];
+  druhy.push(trava(zaklad.data.oblast,true));
+  const typyNavic=Object.keys(zaklad.data.oblast.dalsiStromy||{}).map(Number);
+  if(sad)typyNavic.push(3);
+  for(const typ of typyNavic) {
+    typy.push(typ);
+    modely[typ]=[druhy.length,druhy.length+1];
+    for(const detail of [false,true]) druhy.push(strom(typ,detail,zaklad.data.oblast));
+  }
   const vitr = { value: 1 }, smerVetru={value:new T.Vector2(1,0)};
   const sezona=osvetleni.uniformy.sezona, snih=osvetleni.uniformy.pocasiZeme;
   const okoliBot=detaily(scena, zaklad.data.oblast, cas, sezona, vitr, snih, smerVetru);
@@ -71,7 +86,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       opadavost=opada;
       if(uv.x>.502 && uv.x<.582 && uv.y<.41) {
         float vzd=distance(cameraPosition,(modelMatrix*vec4(kmen,1.)).xyz);
-        float blizko=1.-smoothstep(31.,91.,vzd);
+        float blizko=1.-smoothstep(51.,138.,vzd);
         transformed.xz*=1.04-.33*sezona.z;
         vColor.rgb*=mix(vec3(1.),vec3(.83,.78,.58),sezona.z);
         transformed.y=transformed.y*blizko*(1.-sezona.z*.49)-(1.-blizko)*.18;
@@ -127,8 +142,17 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
   // Kontaktní stín pomáhá při dosedání i na zařízení bez dynamických stínů.
   const stin = new T.Mesh(new T.PlaneGeometry(1.75, 1.35).rotateX(-Math.PI / 2), new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { sila: { value: .4 } },
-    vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec2 v; uniform float sila; void main(){gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}',
+    vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      #include <logdepthbuf_vertex>
+}`,
+    fragmentShader: `
+      #include <logdepthbuf_pars_fragment>
+      varying vec2 v; uniform float sila; void main(){
+      #include <logdepthbuf_fragment>
+gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
   }));
   scena.add(stin);
   const kresli = new Map(), ceka = new Map();
@@ -158,11 +182,13 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     if (oblast.has(d.id)) {
       odeber(d.id);
       const skupina = new T.Group();
+      let animace;
       if (d.body.length) {
         const m = sit(d, domy);
         m.castShadow = d.detail;
         m.userData.druh = 'stavba';
         m.userData.predmety = d.predmety;
+        animace=atrakce(m.geometry,d.predmety);
         skupina.add(m);
       }
       if (d.detail) { podrost.pridej(skupina, d.les); kmeny.pridej(d.id,d.les); }
@@ -171,7 +197,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
         let n = 0;
         for (let i = 5; i < d.les.length; i += 7) if (d.les[i] === typ) n++;
         if (!n) continue;
-        const model=typ===3 ? (d.detail?6:5) : typ===2 ? 4 : (d.detail?2:0)+typ;
+        const model=modely[typ][+!!d.detail];
         const m = new T.InstancedMesh(druhy[model], listi, n);
         n = 0;
         for (let i = 0; i < d.les.length; i += 7) {
@@ -186,29 +212,34 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
           const stin=typ===2 && zaklad.data.oblast.pas==='tropy'?.61:1;
           m.setColorAt(n++, c.setRGB(.66 + f * .61, .73 + f * .38, 1.1 - f * .45).multiplyScalar(stin));
         }
-        m.castShadow = d.detail && typ !== 2;
-        if (typ === 2) m.raycast = () => {};
+        m.castShadow = d.detail && typ !== 2 && typ !== 5 && typ !== 7;
+        if (typ === 2 || typ === 7) m.raycast = () => {};
         else m.userData.druh = 'strom';
         skupina.add(m);
       }
       scena.add(skupina);
-      kresli.set(d.id, { detail: d.detail, skupina, detailZeme:d.detailZeme });
+      kresli.set(d.id, { detail: d.detail, skupina, animace, detailZeme:d.detailZeme });
       if(d.detail) okoliBot.obnov();
     }
     dalsi();
   }
   function krok(p, kamera, dt, pocatek, vyska, stav, hrac) {
     stin.visible = vyska < 7;
+    stin.scale.set(hrac.ridi?hrac.sirkaVozu*1.1:1,1,hrac.ridi?hrac.delkaVozu*1.16:1);
+    stin.rotation.set(hrac.svahVozu||0,hrac.ridi?-hrac.smer:0,hrac.naklonVozu||0,'YXZ');
     stin.position.set(p.x, p.y - vyska + .04, p.z);
     stin.material.uniforms.sila.value = .36 * (1 - vyska / 7);
     cas.value = stav.cas;
+    for(const dil of kresli.values()) dil.animace?.(cas.value,p);
     vitr.value = stav.vitr;
     noc.value = 1 - stav.den;
+    if(svetla) svetla.visible=noc.value>.015;
     smerVetru.value.set(stav.vitrX,stav.vitrZ);
-    osvetleni.krok(stav, uroven===2);
+    osvetleni.krok(stav, uroven===2, hrac);
     okoliBot.krok(p,kresli,vyska,uroven);
     obyvatele.krok(cas.value, hrac, stav.hodina, stav);
-    jizda(cas.value);
+    jizda(cas.value,p);
+    kolej(cas.value,p,noc.value);
     pristav(cas.value);
     vzduch.krok(p, kamera, pocatek, stav, vyska, dt);
     okoli(p.x, p.z);
@@ -237,7 +268,7 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       if(nova!==uroven){ uroven=nova; posledni=''; okoliBot.obnov(); }
       return uroven;
     },
-    krok, okoli, pridej, stav: () => [kresli.size, oblast.size],
+    auta:obyvatele.auta, krok, okoli, pridej, stav: () => [kresli.size, oblast.size],
     zrus() {
       for (const id of kresli.keys()) odeber(id);
       okoliBot.zrus();

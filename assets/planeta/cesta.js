@@ -1,5 +1,5 @@
 // Posouváme vždy o celé díly. Když se hráč otočí, vrací se ke stejnému středu a stejnému osivu.
-import { DIL, doMapy, zMapy } from './prostor.js?v=dab74465';
+import { DIL, doMapy, zMapy } from './prostor.js?v=52053080';
 const KROK = DIL * 4;
 const pol = (m) => Math.abs(m.origin[1]) > 85;
 
@@ -8,9 +8,12 @@ export function zacatek(m) {
 }
 
 export function soused(m, p) {
-  if (Math.max(Math.abs(p.x), Math.abs(p.z)) < 532) return null;
-  const x = Math.abs(p.x) > 445 ? Math.sign(p.x) : 0;
-  const z = Math.abs(p.z) > 445 ? Math.sign(p.z) : 0;
+  // Na rychlý přelet zbývají před předáním jen sekundy.
+  const predstih = p.leti && p.rychlost > 65;
+  const mez = predstih ? 312 : 445;
+  if (Math.max(Math.abs(p.x), Math.abs(p.z)) < (predstih ? 375 : 532)) return null;
+  const x = Math.abs(p.x) > mez ? Math.sign(p.x) : 0;
+  const z = Math.abs(p.z) > mez ? Math.sign(p.z) : 0;
   const mrizka = [m.mrizka[0] + x, m.mrizka[1] + z];
   const origin = doMapy(m.origin, x * KROK, z * KROK);
   // Po dlouhé cestě kolem rovnoběžek není stejný součet metrů vždy

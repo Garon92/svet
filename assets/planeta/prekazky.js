@@ -1,6 +1,7 @@
 // Pohyblivá hranice podrobných dlaždic. Kolize se týká kmene,
 // koruny a tráva zůstávají průchozí i pro kameru.
-import { kolizePlotu } from './oploceni.js?v=dab74465';
+import { druhStromu } from './skladba.js?v=52053080';
+import { kolizePlotu } from './oploceni.js?v=52053080';
 const kmeny=Symbol.for('planeta.kmeny');
 const bunka=(x,z)=>Math.floor(x/8)*65536+Math.floor(z/8);
 
@@ -26,14 +27,14 @@ export function prekazky(data){
     dilky.set(id,bunky);
     for(let i=0;i<les.length;i+=7){
       const typ=les[i+5];
-      if(typ===2) continue;
-      const druh=data.oblast?.stromy?.[typ];
+      if(typ===2 || typ===7) continue;
+      const druh=druhStromu(data.oblast,typ);
       if(druh==='ker') continue;
       const x=les[i],z=les[i+2],s=les[i+3];
       const y=les[i+1]+.27*s;
       const r=(typ===3?.16:druh==='prales'?.39:druh==='palma'?.225:.29)*s;
       const h=(typ===3?2.45:druh==='prales'?8.1:druh==='palma'?8.6:4.7)*s;
-      const p={x,z,r,y,h};
+      const p={x,z,r,y,h,prales:druh==='prales'};
       const presah=r+.4;
       for(let a=Math.floor((x-presah)/8);a<=Math.floor((x+presah)/8);a++)
         for(let b=Math.floor((z-presah)/8);b<=Math.floor((z+presah)/8);b++){
@@ -58,7 +59,23 @@ export function prekazky(data){
     }
     return false;
   }
-  const vystup={pridej,odeber,naraz};
+  // Hřad v podrostu může vyrůstat pouze z načteného stromu. Smazáním
+  // dlaždice zmizí i možnost usadit na takový kmen nové zvíře.
+  function kmen(x,z,dosah=5) {
+    let nej=dosah*dosah, vybrany;
+    for(let i=Math.floor((x-dosah)/8);i<=Math.floor((x+dosah)/8);i++)
+      for(let j=Math.floor((z-dosah)/8);j<=Math.floor((z+dosah)/8);j++) {
+        const body=okoli.get(i*65536+j);
+        if(!body) continue;
+        for(const p of body) {
+          if(!p.prales || p.h<8.5) continue;
+          const d=(p.x-x)**2+(p.z-z)**2;
+          if(d<nej) { nej=d; vybrany=p; }
+        }
+      }
+    return vybrany;
+  }
+  const vystup={pridej,odeber,naraz,kmen};
   Object.defineProperty(data,kmeny,{value:vystup});
   return vystup;
 }

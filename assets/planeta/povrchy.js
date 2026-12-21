@@ -1,8 +1,8 @@
-import { N, prameny, osvetli } from './horizont.js?v=dab74465';
-import { povetrnost, jemnyRelief } from './materialy.js?v=dab74465';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=dab74465';
-import { texturaTerenu } from './podlozi.js?v=dab74465';
-import { fasada } from './fasada.js?v=dab74465';
+import { N, prameny, osvetli } from './horizont.js?v=52053080';
+import { povetrnost, jemnyRelief } from './materialy.js?v=52053080';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=52053080';
+import { texturaTerenu } from './podlozi.js?v=52053080';
+import { fasada } from './fasada.js?v=52053080';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -29,6 +29,8 @@ vec3 zrnka = texture2D(zrno, p/3.6).rgb;
 float velke = makro.r + .47 * stred.r;
 float drobne = (stred.g + zrnka.g - 1.) * (1.-smoothstep(8.,85.,dal));
 float svah = 1.-smoothstep(.59,.87,patro.y+.12*(makro.b-.5)+.1*(stred.b-.5));
+float odkrytaSkala=1.-smoothstep(-2.04,-1.34,kryt.x+.21*(stred.g-.5));
+svah=max(svah,odkrytaSkala);
 float dlazba = smoothstep(.40,.64,kryt.x+.18*(stred.r-.5));
 vec2 uvZahrady=misto.xz/1024.+.5;
 float hraniceSnimku=1.-smoothstep(.46,.5,max(abs(uvZahrady.x-.5),abs(uvZahrady.y-.5)));
@@ -43,7 +45,9 @@ if(travnik>.01){
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.37,.33,.278),-travnik*.51);
 }
 float pole = smoothstep(.12,.79,-kryt.y);
-float pisek = max(sucho, smoothstep(.32,.68,kryt.y))*(1.-dlazba)*(1.-pole);
+float plaz=smoothstep(.33,.66,kryt.y)*(1.-odkrytaSkala);
+float pisek = max(sucho,plaz)*(1.-dlazba)*(1.-pole);
+svah*=1.-.91*plaz;
 float rozmanitost = (velke-.72)*.67 + drobne*.38;
 diffuseColor.rgb *= 1. + rozmanitost * (1.-dlazba*.69);
 if (svah>.001 || misto.y > snih-100.) {
@@ -55,6 +59,15 @@ if (svah>.001 || misto.y > snih-100.) {
   float zavete = patro.y + .32*(zlom-.5) + .36*(pas-.5) + .23*(trhlina-.5) + .31*(velke-.72);
   vec3 bridlice = mix(vec3(.015,.021,.032), vec3(.32,.305,.296), pas*.48+trhlina*.33+zlom*.19);
   vec3 kamen = mix(bridlice,diffuseColor.rgb,.37)*(.56+.68*makro.b+.25*stred.b+.14*drobne);
+  if(odkrytaSkala>.01){
+    float vrstva=misto.y*.56+dot(plan,vec2(.042,-.067))+1.31*zlom+.19*velke;
+    float zarez=1.-smoothstep(.008,.075,abs(fract(vrstva)-.5));
+    float lom=1.-smoothstep(.014,.092,abs(fract(.25*stena.x+2.35*pas+.08*stena.y)-.5));
+    float mokro=1.-smoothstep(.14,2.1,misto.y+.47*(pas-.5));
+    vec3 stenaBrehu=mix(vec3(.115,.101,.092),vec3(.54,.467,.36),.24*makro.g+.53*pas+.23*trhlina);
+    stenaBrehu*=1.-.47*mokro-(.32*zarez+.29*lom)*(1.-smoothstep(27.,164.,dal));
+    kamen=mix(kamen,stenaBrehu,odkrytaSkala*.72);
+  }
   diffuseColor.rgb = mix(diffuseColor.rgb,kamen,svah);
   float sneh = smoothstep(.657,.721,zavete);
   vec3 led = mix(vec3(.50,.67,.87), vec3(1.,1.,1.), smoothstep(.7,1.09,zavete));
@@ -89,11 +102,14 @@ if (dlazba>.01 && dal<115.) {
   float pruh = min(abs(fract(m.x/24.)-.5),abs(fract(m.y/24.)-.5));
   dlazdice *= .74 + .26*smoothstep(.017,.024,pruh);
   diffuseColor.rgb *= mix(1.,dlazdice,dlazba*(1.-smoothstep(18.,68.,dal)));
-} else if (pisek>.01 && dal<130.) {
-  float vlnka = sin(q.y*13.+3.*stred.r+.47*zrnka.b+12.*makro.r);
-  float vlny = (.073*vlnka+.41*(zrnka.g-.5)) * (1.-smoothstep(6.,52.,dal));
-  float mokry = (1.-smoothstep(.12,1.9,misto.y+.37*stred.r))*(1.-sucho);
-  diffuseColor.rgb *= 1.+(vlny-.38*mokry)*pisek*(1.-svah);
+} else if (pisek>.01) {
+  float vlnka = sin(q.y*15.+3.*stred.r+.47*zrnka.b+12.*makro.r);
+  float vlny = (.053*vlnka+.31*(zrnka.g-.5)) * (1.-smoothstep(6.,46.,dal));
+  float mokry = (1.-smoothstep(.14,1.16,misto.y+.18*stred.r))*plaz;
+  vec3 pisekNaBrehu=mix(vec3(.63,.48,.31),vec3(.99,.835,.56),.43*makro.r+.57*stred.g);
+  diffuseColor.rgb=mix(diffuseColor.rgb,pisekNaBrehu,.44*plaz);
+  diffuseColor.rgb *= 1.+(vlny-.39*mokry)*pisek*(1.-svah);
+  mapaLesku=max(mapaLesku,.23*mokry);
 } else if (dal < 130. && misto.y < snih && diffuseColor.g > diffuseColor.b * 1.4) {
   // Suché a zelené trsy, tmavší kořeny v prohlubních.
   float trava = smoothstep(.28,.65,stred.r+.37*(zrnka.g-.5));
@@ -129,12 +145,18 @@ export function osvit(horizont, vzduch, cas, uspora, zahrady) {
     mapaZahrad:{value:mapa}, skenyPovrchu:sken.detaily, zapniSkeny:sken.sila,
     zrno:{value:zrno}, siluety:{value:siluety}, datumVysky:{value:horizont.zaklad},
     slunce:{value:vzduch.sun}, oparOblohy:{value:vzduch.opar}, casPovrchu:cas,
+    svetlomety:{value:new T.Vector4(0,0,0,0)},osaVozu:{value:new T.Vector4()},
     pocasiZeme:{value:new T.Vector2()}, sezona:{value:new T.Vector3()},
     zakryti:{value:0}, detailSvetla:{value:uspora ? 0 : 1}
   };
   return {
     uniformy,
-    krok(stav, detail) {
+    krok(stav, detail, hrac) {
+      const svetla=uniformy.svetlomety.value;
+      if(hrac?.ridi) {
+        svetla.set(hrac.x,hrac.y+.69,hrac.z,hrac.delkaVozu*.48);
+        uniformy.osaVozu.value.set(Math.sin(hrac.smer),-Math.cos(hrac.smer),Math.tan(hrac.svahVozu||0),hrac.brzdi||0);
+      } else svetla.w=0;
       uniformy.pocasiZeme.value.set(stav.snih ? 0 : stav.voda, stav.snih ? stav.voda : 0);
       uniformy.zakryti.value=stav.mraky*stav.mraky;
       uniformy.sezona.value.set(stav.rok.jaro,stav.rok.podzim,stav.rok.zima);
@@ -164,6 +186,12 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
     shader.vertexShader = 'varying vec3 misto; varying vec2 patro, kryt;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n misto=position; kryt=uv; patro=${domy ? 'uv' : 'normal.xy'};`);
+    if(domy) shader.vertexShader='attribute float poradi;\n'+shader.vertexShader.replace(
+      '#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
+        #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+          vFragDepth*=1.-.0000026*poradi;
+        #endif
+      `);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
       uniform float noc;
       uniform float snih;
@@ -190,4 +218,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=dab74465';
+export { strom } from './vegetace.js?v=52053080';

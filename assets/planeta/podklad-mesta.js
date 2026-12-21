@@ -23,6 +23,9 @@ function maskaMesta({size:n,heights,roads,step,cover,buildings}) {
     if (a>=0 && a<n && b>=0 && b<n) m[a+b*n]=12;
   };
   for (const b of buildings) if (b.p) for (const [x,z] of b.p) vloz(x,z);
+  // Samotná silnice není důkaz zastavěného území. U průsmyku by
+  // odstraňování střech o poloměru 176 m uřízlo hřeben nad zatáčkou.
+  const domy=rozsir(m.slice(),n);
   for (const cesta of roads || []) {
     if (cesta.w<3 || cesta.most || cesta.tunel || cesta.koleje) continue;
     const p=cesta.p;
@@ -32,7 +35,7 @@ function maskaMesta({size:n,heights,roads,step,cover,buildings}) {
       for (let j=0;j<=pocet;j++) vloz(x+(u-x)*j/pocet,z+(v-z)*j/pocet);
     }
   }
-  return rozsir(m,n);
+  return {m:rozsir(m,n),domy};
 }
 
 // Morfologické otevření. Nejprve nejnižší povrch v okolí, pak nejvyšší
@@ -68,12 +71,12 @@ function otevri(src,n,r,b,d) {
   pruchod(b,d,n,true);
 }
 
-function odstranStrechy(h,n,m,b,d,usgs) {
+function odstranStrechy(h,n,domy,b,d,usgs) {
   const porucha=new Uint8Array(h.length), smery=[3,3*n,2+2*n,2*n-2];
   let zlom=false;
   for (let z=3;z<n-3;z++) for (let x=3;x<n-3;x++) {
     const i=x+n*z;
-    if (!m[i] || h[i]<=0) continue;
+    if (domy[i]<9 || h[i]<=0) continue;
     for (const k of smery) {
       const a=h[i-k],c=h[i+k];
       if (a>0 && c>0 && Math.abs(2*h[i]-a-c)>(usgs ? 16 : 12)) {
@@ -84,16 +87,43 @@ function odstranStrechy(h,n,m,b,d,usgs) {
     }
   }
   if (!zlom) return;
+  // Zbytky vysokých domů někdy tvoří celé bloky se spoustou ostrých
+  // zlomů. Počítáme jen v blízkém okolí a bez přiblížení k hraně.
+  const blok=new Float32Array(h.length);
+  for(let i=8*n;i<h.length-8*n;i++)if(i%n>=8 && i%n<n-8 && domy[i]>=4) {
+    let obsazeno=0,zlomy=0;
+    for(let j=i-8*n;j<=i+8*n;j+=2*n)for(let k=j-8;k<=j+8;k+=2) {
+      if(domy[k]>=11)obsazeno++;
+      if(porucha[k])zlomy++;
+    }
+    blok[i]=Math.min(1,Math.max(0,(obsazeno-47)/25))*Math.min(1,Math.max(0,(zlomy-2)/6));
+  }
   rozsir(porucha,n);
   // Poloměry 48, 104 a 176 m v síti po 8 m. Čím širší návrší,
   // tím větší převýšení musí mít, než uznáme chybu zdroje.
   for (const r of [6,13,22]) {
     otevri(h,n,r,b,d);
+    b.set(h);
     const mez=1.5+r*.54;
     for (let i=0;i<h.length;i++) {
-      if (!porucha[i] || h[i]<=0 || d[i]<=0) continue;
+      if (!porucha[i] || !domy[i] || h[i]<=0 || d[i]<=0) continue;
       const navic=h[i]-d[i];
-      if (navic>mez) h[i]-=Math.min(1,porucha[i]/16)*Math.min(navic,1.5*(navic-mez));
+      if(navic<=mez) continue;
+      // Rozsáhlé okolí velké střechy má převážně nízký okraj. Na
+      // hřebeni zpravidla pokračuje vyvýšená zem oběma směry.
+      const x=i%n,z=Math.floor(i/n),k=r+2;
+      const okraj=Math.min(x,z,n-1-x,n-1-z)-k;
+      if(okraj<=0 && !blok[i]) continue;
+      let prevyseni=Infinity,velkySvah=0;
+      if(okraj>0)for(const s of [k,n*k,k*(n-1),k*(n+1)]) {
+        const l=b[i-s],p=b[i+s];
+        if(l<=0 || p<=0) continue;
+        prevyseni=Math.min(prevyseni,h[i]-.5*(l+p));
+        if(Math.abs(l-p)>Math.max(navic*.9,4*k)) velkySvah++;
+      }
+      const stit=!Number.isFinite(prevyseni) || velkySvah>=2 ? 0 : Math.min(okraj/6,Math.max(0,prevyseni/navic-.35)*2);
+      const sila=Math.min(1,porucha[i]/16,domy[i]/8,Math.max(blok[i],stit));
+      h[i]-=sila*Math.min(navic,1.5*(navic-mez));
     }
   }
 }
@@ -189,10 +219,10 @@ function pricnySklon({size:n,step,roads,heights:h,cover},a,b) {
 export function terenMesta(data) {
   const {size:n,heights:h,cover,meta,buildings}=data;
   if (!meta || meta.dmr5g || meta.zaloha || !buildings.length || !cover) return;
-  const m=maskaMesta(data),src=new Float32Array(h);
+  const {m,domy}=maskaMesta(data),src=new Float32Array(h);
   const b=new Float32Array(h.length), d=new Float32Array(h.length);
   if(meta.spad) for(let i=0;i<h.length;i++) if(cover[i]===80) src[i]=0;
-  odstranStrechy(src,n,m,b,d,meta.usgs3dep);
+  odstranStrechy(src,n,domy,b,d,meta.usgs3dep);
   const r=meta.usgs3dep ? 2 : 3;
   vyhlad(src,n,r,b,d);
   vyhlad(d,n,r,b,src);
@@ -203,7 +233,18 @@ export function terenMesta(data) {
       const podil=plynulySvah(d,src,i,n,data.step)*(meta.usgs3dep?.82:.55);
       cil+=podil*Math.max(-.72,Math.min(.72,d[i]-cil));
     }
-    h[i]+=(cil-h[i])*Math.min(1,m[i]/8);
+    // Při kvalitním měření necháme probíhat drobnější zvlnění i na
+    // úbočí města. Podíl jemného profilu závisí na zástavbě a zdroji.
+    const jemnost=meta.usgs3dep?.44:meta.gem15?.28:.12;
+    const okoli=Math.min(1,domy[i]/8);
+    const odkryto=(1-okoli)*.5+jemnost;
+    const detail=Math.max(-1.6,Math.min(1.6,h[i]-cil));
+    cil+=odkryto*detail*Math.min(1,Math.max(0,2.25-Math.abs(h[i]-cil)*.45));
+    // V otevřené krajině nevyhlazujeme vrchol silničního sedla jako
+    // městskou čtvrť. Zde stačí odstranit jen drobné nerovnosti,
+    // vlastní příčný profil následuje podle osy konkrétní komunikace.
+    const uprava=cil-h[i];
+    h[i]+=(okoli*uprava+(1-okoli)*Math.max(-2.2,Math.min(2.2,uprava)))*Math.min(1,m[i]/8);
   }
   pricnySklon(data,b,d);
 }

@@ -35,6 +35,7 @@ export const prameny = `
 uniform sampler2D siluety;
 uniform float datumVysky, casPovrchu, zakryti, detailSvetla;
 uniform vec3 slunce, oparOblohy, sezona;
+uniform vec4 svetlomety, osaVozu;
 vec2 obrys(vec2 p){
   vec3 b=texture2D(siluety,p/${(N*KROK).toFixed(2)}+.5).rgb;
   return vec2(dot(b.rg,vec2(8160.,31.875))+datumVysky,b.b*63.75);
@@ -108,6 +109,25 @@ if(noc>.03 && vDosahu>.01 && ven.y>-.1) {
     vec2 bod=misto.xz-3.5*zrak.xz;
     float pruh=texture2D(siluety,bod/1602.50+.5).a;
     totalEmissiveRadiance+=teplo*mapaLesku*(.28+1.6*pruh*pruh);
+  }
+}
+// Obě světla na přídi sledují podélný sklon. Osvětlí i dlažbu a
+// fasádu před autem. V prostoru za vozem zůstává jen tlumené červené světlo.
+if(svetlomety.w>0. && noc>.03 && dal<65.) {
+  vec3 od=misto-svetlomety.xyz;
+  float vpred=dot(od.xz,osaVozu.xy);
+  float napric=abs(dot(od.xz,vec2(-osaVozu.y,osaVozu.x)));
+  float d=vpred-svetlomety.w;
+  float h=od.y-vpred*osaVozu.z;
+  if(d>0. && d<46.) {
+    vec2 bod=vec2((napric-.64)/(.58+d*.265),(h+.038*d)/(.4+d*.104));
+    float svit=(1.-smoothstep(.15,1.35,dot(bod,bod)))*(1.-smoothstep(8.,46.,d));
+    float dopad=clamp(.65-dot(ven.xz,osaVozu.xy)*.54+.32*ven.y,0.,1.);
+    reflectedLight.indirectDiffuse+=vec3(1.,.924,.73)*diffuseColor.rgb*(1.9*noc*svit*dopad);
+  } else if(vpred < -svetlomety.w) {
+    vec3 u=vec3(napric-.74,h,(vpred+svetlomety.w)*.55);
+    reflectedLight.indirectDiffuse+=vec3(.76,.029,.007)*diffuseColor.rgb*noc*
+      (.16+osaVozu.w)*(1.-smoothstep(.32,3.54,dot(u,u)));
   }
 }
 if(mapaLesku>.006 && dal<205.){

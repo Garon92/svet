@@ -1,14 +1,14 @@
 // Jednotkou fáze je celý cyklus (došlap stejné nohy). Během opory
 // se kotník vrací stejnou rychlostí, jakou se postava pohybuje vpřed.
-import { POSTAVA } from './meritko.js?v=dab74465';
+import { POSTAVA } from './meritko.js?v=52053080';
 
 const sat = x => Math.max(0, Math.min(1, x));
 const hladce = x => (3-2*x)*x*x;
-export const beh = rychlost => hladce(sat((rychlost-1.6)/(POSTAVA.beh-1.6)));
-export const delkaKroku = v => .73*Math.min(1, .52+v*.39) + .36*beh(v);
+export const beh = rychlost => hladce(sat((rychlost-1.6)/(3.2-1.6)));
+export const delkaKroku = v => .73*Math.min(1, .52+v*.39) + .36*beh(v) + .72*sat((v-3.2)/(POSTAVA.beh-3.2));
 
 function chodidlo(noha, faze, sila, beh, smer, krok, pata, delka, vyskaBoty) {
-  const opora = .51 - .17*beh;
+  const opora = .51 - .17*beh - .14*sat((krok-1.09)/.72);
   const u = faze - Math.floor(faze);
   const t = sat((u-opora)/(1-opora)), v = sat(u/opora);
   const rozkrok = krok * opora * sila;

@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=dab74465';
+import { popisDomu } from './podklady.js?v=52053080';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=dab74465';
+import { vBudove, zMapy } from './prostor.js?v=52053080';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -23,6 +23,9 @@ export const objev = {
   lod: { id: 'lod', nazev: 'Člun', popis: 'Všimni si, jak hluboko sahá trup do vody. S těžším nákladem se ponoří víc.', puvod: 'Tvar, barvu a místo člunu vybrala hra.' },
   ptaci: { id: 'zvire', nazev: 'Hejno nad jezerem', popis: 'Sleduj ptáky. Chvíli mávají křídly a pak plachtí nad hladinou.', puvod: 'Hejno a dráhu letu vytvořila hra.' },
   site: { id: 'site', nazev: 'Rybářské sítě', popis: 'Dlouhá ramena pomáhají zvednout síť z vody. Na opačné straně je vyvažuje závaží.', puvod: 'Sítě jsou pro Fort Kochi typické. Jejich podobu a přesné umístění přibližuje hra.' },
+  tramvaj:{id:'tramvaj',nazev:'Tramvaj',popis:'Kola vede dvojice kolejnic. Sběrač na střeše bere elektřinu z troleje.',puvod:'Koleje jsou v mapě. Typ vozu, směr, rychlost, trolej a časy zastavení volí hra.'},
+  staniceTram:{id:'staniceTram',nazev:'Tramvajová zastávka',popis:'Podle označníku lidé poznají, kde čekat na tramvaj.',puvod:'Zastávka je zakreslená v mapě. Polohu označníku na okraji trati a jeho podobu určila hra.'},
+  lanovkaMapa:{id:'lanovka',nazev:'Visutá lanovka',popis:'Kabina nebo sedačka visí na laně. Všimni si, jak se lano mezi podpěrami prohýbá.',puvod:'Trasa pochází z mapy. Počet a výšku podpěr, průvěs, vzhled i pohyb odhadujeme.'},
   lanovka: { id: 'lanovka', nazev: 'Lanovka na Cukrovou homoli', popis: 'Od pláže vede cesta nejprve na Morro da Urca. Pak kabina překoná sedlo k dalšímu vrcholu.', puvod: 'Trasa pochází z mapy. Výšku lana, podobu kabin i rychlost odhadla hra.' },
   plaz: { id: 'plaz', nazev: 'Slunečník na pláži', popis: 'V poledne bývá stín krátký. Zkus změnit čas a podívej se, kam se posune.', puvod: 'Obrys pláže pochází z mapy. Vybavení na písku přidala hra.' },
 };
@@ -60,6 +63,35 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
     puvod: odhad ? puvod : data.hloubky ? 'Břehy vycházejí z mapy. Výšku vody a její spád, hloubku i barvu odhadla hra.' : 'Pobřeží vychází z mapy. Hloubku u břehu, barvu a vlny upravuje hra.' };
   if (druh === 'stavba') {
     const predmet = zasah.object.userData.predmety?.find(p => zasah.faceIndex >= p.od && zasah.faceIndex < p.do);
+    if(predmet?.druh==='tunel')return {id:'tunel',nazev:'Silniční tunel',popis:'Silnice vede skrz horu. Zkus se nad stejným místem proletět.',puvod:'Směr určuje mapa. Výška vozovky a vzhled tunelu jsou odhady.'};
+    if(predmet?.druh==='misto'){
+      const {typ,h,odhad}=predmet;
+      const [nazev,popis]=({
+        kolo:['Ruské kolo','Ve které kabince bys měl nejlepší výhled na okolí?'],
+        kolotoc:['Kolotoč','Na obvodu ujedeš za jednu otáčku delší cestu než uprostřed.'],
+        volnyPad:['Vyhlídková atrakce','Sedadla na věži projíždějí nahoru a dolů.'],
+        pout:['Zábavní park','Co všechno bys chtěl na pouti vyzkoušet?'],
+        majak:['Maják','Výrazné barvy pomáhají námořníkům za dne. V noci je vede světlo.'],
+        benzin:['Čerpací stanice','Pod velkou střechou mohou řidiči doplnit palivo i za deště.'],
+        metro:['Vstup do metra','Odtud vedou cestující schody pod zem. Hra zobrazuje jen vstup.'],
+        stanek:['Stánek','Co by se tady mohlo prodávat?'],
+        trh:['Tržiště','Na volném prostranství mohou v den trhu vyrůst řady stánků.'],
+        stolky:['Venkovní posezení','Slunečníky poskytují u stolků stín. Kam se stín během dne přesune?'],
+        zahony:['Záhon','Které barvy květů tu najdeš?'],
+        odpad:['Kontejnery','Podívej se, kudy by k nim mohl přijet popelářský vůz.'],
+        zavora:['Závora','Závora může chránit vjezd pro auta.'],
+        zabrana:['Zábrana','Takové zábrany se používají ke zpomalení před nebezpečným místem.'],
+        houpacka:['Houpačka','Jakým směrem se sedátko pohybuje?'],
+        skluzavka:['Skluzavka','Na které straně se dostaneš nahoru?'],
+        domecek:['Herní věž','Vidíš, odkud se dá sklouznout dolů?'],
+        pisek:['Pískoviště','Co bys postavil z písku?'],
+        tocidlo:['Dětský kolotoč','Kde se můžeš přidržet při otáčení?'],
+        vahadlo:['Vahadlová houpačka','Kdo se zvedne, když druhý konec klesne dolů?'],
+        prolezacka:['Prolézačka','Kolik příček musíš přelézt až na vrchol?']
+      })[typ]||['Vybavení místa','K čemu může sloužit?'];
+      return {id:typ,nazev,popis,puvod:odhad?'Podle okolí v mapě odhadla hra druh, umístění i podobu tohoto vybavení.':
+        'Místo je v mapě.'+(h?' Mapa uvádí výšku '+String(h).replace('.',',')+' m.':'')+' Vzhled a uspořádání doplnila hra.'};
+    }
     if (predmet?.druh === 'plot') return { id:'oploceni',
       nazev:predmet.typ==='hedge'?'Živý plot':predmet.typ==='wall'?'Zídka':'Oplocení',
       popis:'Plot může oddělovat zahradu od ulice nebo chránit hřiště.',

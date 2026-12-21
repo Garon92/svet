@@ -1,6 +1,6 @@
 // Jednotky jsou metry a sekundy. Každý vůz dostane vlastní omezení
 // rychlosti. Pořadí vyhodnocení sousedů ani pořadí vykreslení nerozhoduje.
-import { omez } from './prostor.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
 
 const tridy = {motorway:6,trunk:5,primary:4,secondary:3,busway:3,tertiary:2,minor:1};
 const rozmer = {
@@ -125,6 +125,31 @@ function pesi(o,l,hrac=false) {
     zastav(l,keKraji-.49);
 }
 
+// Předek řízeného či nově odstaveného auta může zasahovat do pruhu,
+// přestože jeho střed je už za obrubníkem. Na čtyřech osách obou
+// obdélníků hledáme první dotek ve směru pohybu přijíždějícího vozu.
+function predVozem(o,p) {
+  const x=p.x-o.x,z=p.z-o.z;
+  if(x*x+z*z>42**2 || Math.abs(o.y-p.y)>2) return;
+  const dx=p.ridi ? Math.sin(p.smer):p.dx,dz=p.ridi ? -Math.cos(p.smer):p.dz;
+  const l=(p.delkaVozu||p.vuz?.[0]||4.65)*.5,w=(p.sirkaVozu||p.vuz?.[1]||1.94)*.5;
+  const c=Math.abs(o.dx*dx+o.dz*dz),s=Math.abs(o.dx*dz-o.dz*dx);
+  const od=o.dx*x+o.dz*z;
+  const bok=o.dx*z-o.dz*x;
+  if(od<0 || Math.abs(bok)>o.polovina+w*c+l*s+.13) return;
+  const dosah=o.predni+l*c+w*s;
+  let prvni=od-dosah,posledni=od+dosah;
+  function osa(d,r,v) {
+    if(Math.abs(v)<1e-5) return Math.abs(d)<=r;
+    prvni=Math.max(prvni,(d-Math.sign(v)*r)/v);
+    posledni=Math.min(posledni,(d+Math.sign(v)*r)/v);
+    return prvni<=posledni;
+  }
+  if(!osa(x*dx+z*dz,l+o.predni*c+o.polovina*s,o.dx*dx+o.dz*dz) ||
+     !osa(z*dx-x*dz,w+o.predni*s+o.polovina*c,o.dz*dx-o.dx*dz)) return;
+  zastav(o,prvni-.79);
+}
+
 function naPrechodu(o,dt) {
   o.prechazi=false;
   const trasa=o.trasa;
@@ -139,7 +164,7 @@ function naPrechodu(o,dt) {
   }
 }
 
-export function doprava(vozy,lide,p,dt,vlevo,mokro=0) {
+export function doprava(vozy,lide,p,dt,vlevo,mokro=0,odstavene=[]) {
   for(const l of lide) {
     l.brzda=3;
     l.mez=l.rychlost;
@@ -154,7 +179,9 @@ export function doprava(vozy,lide,p,dt,vlevo,mokro=0) {
     const o=vozy[i];
     for(let j=i+1;j<vozy.length;j++) dvojice(o,vozy[j],vlevo);
     for(const l of lide) pesi(o,l);
-    if(!p.leti) pesi(o,p,true);
+    if(p.ridi) predVozem(o,p);
+    else if(!p.leti) pesi(o,p,true);
+    for(const a of odstavene) if(!a.prevzaty) predVozem(o,a);
   }
   for(const o of vozy) {
     const pred=o.jizda, vmax=o.volne;

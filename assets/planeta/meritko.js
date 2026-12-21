@@ -1,13 +1,13 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=dab74465';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=52053080';
 
-import { stupne, nastup } from './mosty.js?v=dab74465';
-import { vyskaLoze } from './koleje.js?v=dab74465';
-import { obruba } from './krizovatka.js?v=dab74465';
+import { stupne, nastup } from './mosty.js?v=52053080';
+import { vyskaLoze } from './koleje.js?v=52053080';
+import { obruba } from './krizovatka.js?v=52053080';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
   stehno: .35, holen: .336, chodidlo: .14, trup: .04, krk: .55, prilba: .735,
-  chuze: 1.42, beh: 3.2, odraz: 3.14,
+  chuze: 1.42, beh: 8.4, let: 29, rychlyLet: 120, odraz: 3.14,
 });
 export const KYCLE = POSTAVA.chodidlo + POSTAVA.stehno + POSTAVA.holen;
 export const OCI = KYCLE + POSTAVA.trup + POSTAVA.krk + .24 * POSTAVA.prilba;
@@ -23,16 +23,18 @@ export function pohled(kamera, p, zem, y, pristani, prvni, dalekohled) {
   if (kamera.fov !== fov || Math.abs(kamera.near-blizko)>.005) {
     kamera.fov = fov; kamera.near=blizko; kamera.updateProjectionMatrix();
   }
-  const uhel = p.sklon - pristani * .54;
-  kamera.rotation.set(uhel, -p.smer, 0, 'YXZ');
-  kamera.position.set(p.x, y + OCI, p.z);
+  const uhel = p.sklon - pristani * .54 + (p.ridi ?
+    (p.sklonKamery||0)*Math.cos(p.rozhled||0)+(prvni ? .159 : 0) : 0);
+  const smer=p.smer+(p.rozhled||0);
+  kamera.rotation.set(uhel, -smer, 0, 'YXZ');
+  kamera.position.set(p.x, y + (p.ridi?p.sedadlo:OCI), p.z);
   if (prvni || dalekohled) return false;
 
   // Při chůzi je záběr u ramen, při vzletu plynule ukáže i zem pod nohama.
   const vzlet = p.leti ? omez(p.vyska/10,0,1) : 0;
-  const rameno = (naVysku ? 3.8 : 3.5) + 2.9*vzlet + 32*pristani;
-  const cil = y + OCI - .43*(1-vzlet)*Math.cos(uhel);
-  const dx = -Math.sin(p.smer) * Math.cos(uhel), dz = Math.cos(p.smer) * Math.cos(uhel);
+  const rameno = p.ridi ? (naVysku?10:8) : (naVysku ? 3.8 : 3.5) + 2.9*vzlet + 32*pristani;
+  const cil = p.ridi ? y+1.35 : y + OCI - .43*(1-vzlet)*Math.cos(uhel);
+  const dx = -Math.sin(smer) * Math.cos(uhel), dz = Math.cos(smer) * Math.cos(uhel);
   const dy = .042 - Math.sin(uhel);
   let i = 0;
   while (i < rameno) {
@@ -43,7 +45,7 @@ export function pohled(kamera, p, zem, y, pristani, prvni, dalekohled) {
     i = r;
   }
   // U zdi je čitelnější přejít do pohledu z očí než zvětšovat záda přes celý obraz.
-  if (i < 2.45) return false;
+  if (i < (p.ridi?4.1:2.45)) return false;
   kamera.position.set(p.x + dx*i, cil + dy*i, p.z + dz*i);
   return true;
 }

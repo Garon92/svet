@@ -276,7 +276,119 @@ function pes(m) {
   for(let i=0;i<10;i++) tyc(0x293f4c,[0,0,i*.1],[0,0,(i+1)*.1],.0083);
 }
 
-export const priroda={ara,holub,pevec,kachna,pes,tapir,kapybara,liska,morfo:m=>motyl(m,true),motyl:m=>motyl(m,false)};
+// Jednotlivé letky se v sedu složí k bokům, prsty obejmou větev.
+// Proti dlouhému zobáku vyvažuje trup vějíř peří na ocase.
+function pralesniPtak(m,zoborozec) {
+  const {oval,tyc,kloub,pas}=m;
+  const kridlo=0x18202a,svetlo=zoborozec?0xf9db94:0xf9e571;
+  const telo=zoborozec ? 0x30292b:0x172327;
+  oval(telo,0,.137,.025,.089,.092,.159,.521);
+  oval(svetlo,0,.159,-.071,.078,.091,.081,.376);
+  oval(zoborozec?svetla:0xb5331f,0,.084,.093,.062,.047,.093,.48);
+  for(const s of [-1,1]) {
+    kloub(s,.031*s,.093,.026);
+    const noha=zoborozec?0x53534d:0x5d8491;
+    tyc(noha,[.031*s,.094,.026],[.033*s,.014,-.018],.011);
+    for(const k of [-1,1]) {
+      tyc(noha,[.033*s,.014,-.018],[.032*s+k*.011,.006,-.053],.0055);
+      tyc(noha,[.033*s,.014,-.018],[.031*s+k*.009,.002,.034],.0055);
+    }
+    kloub(38,0,.088,.119);
+    for(let j=0;j<3;j++)
+      pero(m,s,j===0&&zoborozec?svetla:kridlo,0x303036,.01,.021+.026*j,.073-.002*j,.094,.333-.014*j,.027);
+    kloub(s*35,s*.054,.147,.025);
+    oval(kridlo,.066*s,.157,.045,.038,.057,.127,.533);
+    oval(0x2c363a,.089*s,.158,.061,.018,.036,.091,.61);
+    if(zoborozec) oval(svetla,.094*s,.153,.106,.007,.029,.028,.44);
+    kloub(s*34,.062*s,.171,-.02);
+    for(let j=0;j<10;j++) {
+      const t=j/9;
+      pero(m,s,kridlo,0x322d27,.041,.44-.196*t*t,.186-.001*j,-.082+.017*j,-.064+.225*t,.037);
+      pero(m,s,zoborozec && j<6 ? svetla:0x303936,0x36302a,.034,.251-.07*t*t,.194-.001*j,-.083+.016*j,-.037+.162*t,.032);
+    }
+  }
+  kloub(43,0,.196,-.059);
+  oval(telo,0,.234,-.071,.077,.082,.089);
+  oval(svetlo,0,.211,-.113,.069,.061,.069);
+  const druh=zoborozec?0xe2ad54:0xef8e16;
+  for(const s of [-1,1]) {
+    oval(zoborozec?0xae7045:0x488baf,s*.068,.25,-.103,.011,.029,.036);
+    oval(0xf4c449,s*.075,.253,-.108,.008,.017,.017);
+    oval(oko,s*.081,.254,-.109,.006,.012,.012);
+    oval(svetla,s*.086,.261,-.113,.002,.003,.003);
+    const rady=[[.13,.263,.052,.044],[.168,.272,.05,.043],[.232,.274,.039,.037],
+      [.294,.265,.022,.031],[.331,.238,.012,.018],[.341,.209,.002,.002]].map(([z,y,w,h])=>
+        [[0,y-h,-z],[.82*s*w,y-.69*h,-z],[s*w,y+.095*h,-z],[.78*s*w,y+.69*h,-z],[0,y+h,-z]]);
+    pas(druh,rady.slice(0,4),s>0);
+    pas(zoborozec?0xb27230:0x241e1b,rady.slice(3),s>0);
+    tyc(0x61341a,[s*.049,.239,-.154],[s*.021,.244,-.294],.0032);
+  }
+  if(zoborozec) oval(0xd38f36,0,.315,-.173,.031,.036,.08,.096);
+}
+
+// Malpa sedí na větvi, obě chodidla zůstávají u kůry. Hlava,
+// paže s plodem a zahnutý ocas mají oddělené osy pohybu.
+function malpa({oval,tyc,kloub}) {
+  const srst=0x6a462f,ruka=0x302427,hlava=0x3a2a27,tvar=0xc18a60;
+  oval(srst,0,.194,.022,.118,.185,.126,-.182);
+  oval(0xb1885d,0,.204,-.051,.105,.148,.086,-.191);
+  for(const s of [-1,1]) {
+    oval(srst,s*.089,.096,-.003,.061,.083,.086,-.26);
+    tyc(hlava,[s*.137,.116,-.036],[s*.112,.026,-.036],.033);
+    oval(ruka,s*.112,.013,-.009,.038,.022,.046);
+    for(let j=0;j<4;j++) tyc(ruka,[s*(.093+j*.012),.011,-.016],[s*(.093+j*.012),-.038,-.069],.006);
+    kloub(s*45,.082*s,.303,-.038);
+    tyc(srst,[.082*s,.303,-.038],[.132*s,.206,-.146],.046);
+    tyc(hlava,[.132*s,.206,-.146],[.067*s,.228,-.254],.033);
+    oval(ruka,.058*s,.233,-.249,.029,.028,.043);
+    if(s>0) oval(0xefaa21,.049,.245,-.254,.035,.038,.034);
+  }
+  kloub(44,0,.309,.006);
+  oval(hlava,0,.365,-.041,.097,.097,.103);
+  oval(0xb48253,0,.356,-.105,.076,.084,.062);
+  oval(tvar,0,.324,-.141,.053,.044,.048);
+  oval(hlava,0,.34,-.181,.021,.012,.01);
+  tyc(hlava,[-.021,.312,-.186],[.021,.312,-.186],.003);
+  for(const s of [-1,1]) {
+    oval(hlava,.088*s,.363,-.031,.02,.034,.016);
+    oval(tvar,.093*s,.364,-.041,.016,.024,.011);
+    oval(0x966344,.038*s,.388,-.141,.035,.028,.021);
+    oval(oko,.038*s,.385,-.155,.017,.018,.012);
+    oval(svetla,.043*s,.391,-.165,.005,.005,.004);
+    oval(hlava,.044*s,.433,-.051,.042,.034,.079,-.18);
+  }
+  kloub(46,0,.119,.078);
+  let p=[0,.119,.078];
+  for(let i=1;i<=16;i++) {
+    const t=i/16;
+    const q=[.047*Math.sin(5.4*t),.105-.414*t+.094*Math.sin(6.6*t),.085+.123*Math.sin(2.84*t)+.132*t];
+    tyc(i<7?srst:hlava,p,q,.032-.019*t);
+    p=q;
+  }
+}
+
+function racekMorsky(m) {
+  const {oval,tyc,kloub}=m;
+  oval(0xfffdf7,0,.024,.026,.086,.084,.218,.193);
+  kloub(36,0,.064,-.127);
+  oval(0xfffdf9,0,.099,-.164,.061,.061,.085);
+  tyc(0xebaf38,[0,.084,-.217],[0,.074,-.303],.021,true);
+  for(const s of [-1,1]) {
+    oval(oko,s*.054,.108,-.188,.008,.007,.008);
+    kloub(38,0,.038,.172);
+    for(let i=0;i<3;i++) pero(m,s,svetla,svetla,.013,.024+.033*i,.05,.122,.311-.014*i,.023);
+    kloub(30*s,.06*s,.055,-.036);
+    for(let i=0;i<7;i++) pero(m,s,0xaab7be,0xf7f6f1,.036,.302,.058+.002*i,-.083+.028*i,-.109+.024*i,.043);
+    kloub(31*s,.286*s,.056,-.07);
+    for(let i=0;i<8;i++) {
+      const t=i/7;
+      pero(m,s,i<3?tmava:0x9ca8b1,i<3?tmava:0xf9f7f2,.266,.634-.22*t*t,.065+.001*i,-.11+.024*i,.019+.131*t,.036);
+      pero(m,s,0xb6c1ca,0xf9f8ee,.236,.442-.131*t*t,.073+.001*i,-.105+.022*i,-.061+.11*t,.029);
+    }
+  }
+}
+
+export const priroda={ara,malpa,racekMorsky,tukan:m=>pralesniPtak(m,false),zoborozec:m=>pralesniPtak(m,true),holub,pevec,kachna,pes,tapir,kapybara,liska,morfo:m=>motyl(m,true),motyl:m=>motyl(m,false)};
 
 export const pohybPrirody=`
 attribute vec4 kloub;
@@ -307,6 +419,10 @@ mat3 pohybZ(){
     a=-1.45*(1.-provozZ.y)*pow(max(0.,cos(cas*4.8)),5.);
   }
   if(i==38.) a=.067*sin(f-.85);
+  if(i==43.) { b=.57*sin(1.47*cas); a=.166*sin(1.95*cas); }
+  if(i==44.) { b=.79*sin(cas)+.19*cos(2.93*cas); a=-.21+.171*sin(2.89*cas); }
+  if(i==45.) a=s>0. ? .76*smoothstep(-.26,.94,sin(2.*cas)) : -.68+.093*sin(1.79*cas);
+  if(i==46.) b=.454*sin(1.36*cas)+.239*sin(1.16*cas);
   float ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
   return mat3(cb,0.,-sb, sb*sa,ca,cb*sa, sb*ca,-sa,cb*ca);
 }

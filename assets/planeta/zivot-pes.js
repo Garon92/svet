@@ -1,6 +1,6 @@
 // Pes patří jedinému člověku. Aktualizuje se pouze tehdy, když vidíme
 // i chovatele. Vzdálenost, krok a vodítko se počítají ve stejných metrech.
-import { omez } from './prostor.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
 
 export function venci(o) {
   if(!(o.rychlost>0) || (o.typ!=='cesta' && o.typ!=='vylet')) return false;
@@ -12,7 +12,7 @@ export function venci(o) {
 
 function misto(o,p,t,cesta,budova,prujezd) {
   const x=o.x,z=o.z,dx=o.dx,dz=o.dz;
-  const u=o.trasa, ulice=!u.plaz && !u.pesi && u.w>=5;
+  const u=o.trasa, ulice=!u.plaz && !u.pesi && (u.silnice || u.w>=5);
   const rychlost=o.rychlost*o.tempo;
   const faze=1.44*t+o.barva*34;
   const daleko=1.05+.19*Math.sin(faze)+.18*o.krok;
@@ -24,7 +24,7 @@ function misto(o,p,t,cesta,budova,prujezd) {
     const k=i===0 ? strana : i===1 ? .085 : i===2 ? .27 : i===3 ? -.21 : i===4 ? .51 : -.51;
     const a=x+d*dx-k*dz, b=z+d*dz+k*dx;
     if(ulice && Math.abs(o.pruh+o.bok+k)<u.w/2+.24) continue;
-    if(!u.plaz && u.w<3.6 && Math.abs(o.pruh+o.bok+k)>u.w*.5-.16) continue;
+    if(!ulice && !u.plaz && u.w<3.6 && Math.abs(o.pruh+o.bok+k)>u.w*.5-.16) continue;
     if(!p.leti && Math.abs(p.y-o.y)<1.9 && (a-p.x)**2+(b-p.z)**2<.88**2) continue;
     if(o.most && Math.abs(o.pruh+o.bok+k)>u.w*.5-.4) continue;
     const h=cesta(a,b,o.most);

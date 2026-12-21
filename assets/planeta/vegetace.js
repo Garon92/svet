@@ -1,7 +1,8 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { generator, povrch } from './prostor.js?v=dab74465';
+import { druhStromu } from './skladba.js?v=52053080';
+import { generator, povrch } from './prostor.js?v=52053080';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -102,14 +103,14 @@ function nakresliListi() {
   g.translate(516,610);
   g.rotate(Math.PI/2);
   g.scale(1,-1);
-  for (let i=0; i<384; i++) {
-    const x = 26+nahoda()*350, u = (nahoda()-.5)*35;
-    const h = (19+nahoda()*49)*Math.min(1,x/61,(405-x)/62);
+  for (let i=0; i<207; i++) {
+    const x = 12+nahoda()*375, u = (nahoda()-.5)*44;
+    const h = (13+nahoda()*57)*Math.min(1,x/103,(400-x)/106)*(.87+.13*Math.cos(.17*x));
     g.fillStyle = jas(142+nahoda()*110);
     g.beginPath();
-    g.moveTo(x-2,0);
-    g.quadraticCurveTo(x-2,h*.75,x+u,h);
-    g.quadraticCurveTo(x+2,h*.68,x+2,0);
+    g.moveTo(x-1.6,0);
+    g.quadraticCurveTo(x-1.5,h*.72,x+u,h);
+    g.quadraticCurveTo(x+1.6,h*.68,x+1.6,0);
     g.fill();
     if (i%9===0) {
       g.fillStyle='#ffedb9';
@@ -141,9 +142,12 @@ export function atlasListi() {
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.
 // Kmeny i listy proto sdílejí indexovanou síť, materiál a stínový průchod.
 export function strom(druhyTyp, detail, oblast) {
-  const druh = druhyTyp===3 ? 'ovocny' : oblast.stromy[Number(druhyTyp)];
+  const druh = druhStromu(oblast,Number(druhyTyp));
+  const sLianami=druhyTyp===6, krovi=druhyTyp===5;
   const sad=druh==='ovocny';
-  const [v, r, h, barvy] = druhy[druh];
+  const [v, r, h, barvy] = sLianami ? [10.1,5.3,4.7,[0x155130,0x29753a,0x87a83b]] :
+    krovi ? [.48,1.35,.86,oblast.pas==='tropy'?[0x1c4e27,0x316c2c,0x58922d]:[0x33551f,0x5d7826,0x88aa3c]] :
+    druhy[druh];
   const body = [], odstiny = [], normaly = [], uv = [], index = [];
   const nahoda = generator(['porost', druh]);
   const palma = druh === 'palma', datle = palma && oblast.pas === 'sucho';
@@ -190,7 +194,7 @@ export function strom(druhyTyp, detail, oblast) {
       bod(x+bx, y+j*vyska, z+bz, bx+x*.34, w*(.88+.48*j), bz+z*.34,
         c,sila*(1+.34*j),u,v);
     }
-    if (detail && !jehlici && Math.abs(sklon) < .8*w && (druh!=='prales' || vyska>h*.25 && sklon>0)) {
+    if (detail && !krovi && !jehlici && Math.abs(sklon) < .8*w && (druh!=='prales' || vyska>h*.25 && sklon>0)) {
       // Vyklenutý střed rozbíjí rovné průsečnice mezi sousedními trsy.
       const stred = body.length/3, k = Math.sin(x*3+y*2+z)*.27*w;
       bod(x-dz*k,y+w*.06,z+dx*k,x*.39,w,z*.39,c,sila,
@@ -202,12 +206,20 @@ export function strom(druhyTyp, detail, oblast) {
 
   const x = palma ? datle ? .13 : 1.15 : .04*v;
   const vrchol = jehlici ? v+h*.68 : v;
-  if (detail) {
+  if (detail && !krovi) {
     vetev(0,-.24,0,x*.62,vrchol*.46,0,sirka*1.12,sirka*.74,7);
     vetev(x*.62,vrchol*.46,0,x,vrchol,0,sirka*.74,sirka*(palma ? .61 : .32),6);
   } else vetev(0,-.24,0,x,vrchol,0,sirka,.5*sirka,3);
 
-  if (palma) {
+  if(krovi) {
+    // Mnoho nízkých, překrývajících se keřů musí být levnějších než
+    // jeden rozvětvený strom. Obvod keře tvoří nakloněné trsy.
+    for(let i=0;i<(detail?7:3);i++) {
+      const a=i*2.39,t=nahoda(),k=.33+t*.35;
+      trs(k*Math.sin(a),.78+.42*t,k*Math.cos(a),r*(.38+.55*t),
+        .49+.41*nahoda(),a,.29,barva[i%3],.65+.23*t,i%2);
+    }
+  } else if (palma) {
     const dilu = detail ? 5 : 2;
     for (let i = 0; i < (detail ? 16 : 8); i++) {
       const a = i*2.4, dx = Math.cos(a), dz = Math.sin(a);
@@ -255,8 +267,8 @@ export function strom(druhyTyp, detail, oblast) {
     const y = v+h*.33;
     if (detail) {
       // Nepravidelná koruna sestává ze spodních větví a stoupajícího středu.
-      for (let i = 0; i < 9; i++) {
-        const a = i*2.4, t = i/9, vzdalenost = r*(.62 + nahoda()*.16 - t*t*.55);
+      for (let i = 0; i < (sLianami?7:9); i++) {
+        const a = i*2.4, t = i/(sLianami?7:9), vzdalenost = r*(.62 + nahoda()*.16 - t*t*.55);
         const dx = Math.cos(a)*vzdalenost, dz = Math.sin(a)*vzdalenost;
         const dy = y + h*((t-.5)*(rozlozita ? .62 : 1.25) + nahoda()*.22);
         // Vysoké tropické koruny mají drobnější převisy, zejména
@@ -278,7 +290,7 @@ export function strom(druhyTyp, detail, oblast) {
           const u=a+j*1.73, rozptyl=trop ? w*.29 : 0;
           trs(dx+rozptyl*Math.cos(u),dy,dz+rozptyl*Math.sin(u),w,
             h*(j===2 ? .14 : trop ? .45+.2*t : .66),u,sklon,c,.84+.34*t,(i+j)%2);
-          if(trop && j===1){
+          if(trop && j===1 && !sLianami){
             trs(dx*1.14,dy-.29*h,dz*1.14,w*.49,h*.17,u+.71,.34*w,c,.92+.31*t,i%2);
           }
         }
@@ -290,7 +302,39 @@ export function strom(druhyTyp, detail, oblast) {
       trs(x,y+.28*h,0,r*1.3,h*.1,.14,r*1.26,barva[2],.97,1);
     }
   }
-  if (detail && !sad && !palma && druh!=='akacie' && druh!=='borovice') {
+  if(sLianami) {
+    // Liána je pevně spojena s korunou ve stejném modelu v obou LOD.
+    // Nezmenšuje se s rostlinami u nohou ani při změně polohy kamery.
+    const odstin=new T.Color(0x596339);
+    for(let j=0;j<2;j++) {
+      const n=detail?6:3, smer=.41+2.55*j;
+      const ax=Math.cos(smer),az=Math.sin(smer),l=j?2.36:1.75;
+      const krivka=t=>[ax*(l+.31*Math.sin(t*7))+.22*Math.sin(t*9+j),
+        v+.36-t*(j?6.8:9.6),az*l+.15*Math.sin(t*13+j)];
+      const prvni=body.length/3, [bx,by,bz]=krivka(0);
+      for(const s of [-1,1]) {
+        bod(x,v+s*.124,0,az,s*.41,-ax,kura,.84,.562,.46);
+        bod(bx,by+s*.067,bz,az,s*.41,-ax,kura,.84,.562,.46);
+      }
+      plocha(prvni,prvni+1,prvni+2,prvni+3);
+      for(let str=0;str<(detail?2:1);str++) {
+        const prvni=body.length/3;
+        for(let i=0;i<=n;i++) {
+          const t=i/n,[x,y,z]=krivka(t);
+          for(const s of [-1,1]) {
+            const r=s*(.057-.027*t);
+            bod(x+(str?az:ax)*r,y,z+(str?-ax:az)*r,ax*s,.45,az*s,odstin,.74+.24*s,.551+.015*s,.461);
+          }
+          if(i)plocha(prvni+2*i-2,prvni+2*i-1,prvni+2*i,prvni+2*i+1);
+        }
+      }
+      if(detail)for(let k=1;k<6;k+=2) {
+        const [x,y,z]=krivka(k/6);
+        trs(x,y,z,.22,.33,k,.24,barva[(j+k)%3],.91,k%2);
+      }
+    }
+  }
+  if (detail && !sLianami && !krovi && !sad && !palma && druh!=='akacie' && druh!=='borovice') {
     // Kořenové náběhy a drobné rozvětvení. Limit 190 trojúhelníků na instanci.
     for(let i=0;i<5;i++){
       const a=i*2.39,dx=Math.cos(a),dz=Math.sin(a);
@@ -323,14 +367,21 @@ export function podStromy(data) {
   const material = new T.ShaderMaterial({
     transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
       varying vec2 misto;
       void main(){
         misto=uv;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      #include <logdepthbuf_vertex>
+
       }`,
     fragmentShader:`
+      #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
       void main(){
+      #include <logdepthbuf_fragment>
+
         float r=dot(misto,misto);
         float stin=.3*exp(-4.3*r)+.4*exp(-96.*r);
         gl_FragColor=vec4(.045,.072,.052,stin);
@@ -338,12 +389,14 @@ export function podStromy(data) {
   });
   const polomer = data.oblast.stromy.map(d => d === 'palma' ? 2.85 : druhy[d][1]*1.12);
   polomer[3]=druhy.ovocny[1]*1.12;
+  for(const [typ,d] of Object.entries(data.oblast.dalsiStromy||{}))
+    polomer[typ]=d==='palma' ? 2.85 : druhy[d][1]*1.12;
   return {
     pridej(skupina, les) {
       if (!les.length) return;
       const body = [], uv = [], index = [];
       for (let i=0; i<les.length; i+=7) {
-        if (les[i+5] === 2) continue;
+        if (les[i+5] === 2 || les[i+5] === 7) continue;
         const x = les[i], z = les[i+2], r = polomer[les[i+5]]*les[i+3];
         const k = body.length/3;
         for (let b=-1; b<=1; b++) for (let a=-1; a<=1; a++) {
@@ -367,23 +420,27 @@ export function podStromy(data) {
 }
 
 // Lehké, nepravidelné trsy se širšími listy u paty a světlejšími špičkami.
-export function trava(oblast) {
+export function trava(oblast,vysoka=false) {
   const geo = new T.BufferGeometry(), body = [], odstiny = [], normaly = [], uv = [];
   const sucho = ['savana','sucho','step'].includes(oblast.pas);
-  const od = new T.Color(sucho ? 0x796f26 : 0x395b20), vrch = new T.Color(sucho ? 0xffdb71 : 0xb9cd59);
+  const od = new T.Color(sucho ? 0x796f26 : vysoka ? 0x507427 : 0x395b20);
+  const vrch = new T.Color(sucho ? 0xffdb71 : vysoka ? 0xd7d66c : 0xb9cd59);
   const index = [];
-  for (let i=0; i<3; i++) {
+  for (let i=0; i<(vysoka?4:3); i++) {
     const a=i*2.15, x=Math.cos(a), z=Math.sin(a);
     const k=body.length/3;
-    for (const t of [0,1]) for (const s of [-1,1]) {
-      const bok = [.11,-.29,.34][i]+t*.05;
-      const delka=[.58,.46,.39][i];
-      body.push(x*s*delka+z*bok, -.052+t*(.46+i*.027), z*s*delka-x*bok);
-      normaly.push(z*.6,.8,-x*.6);
-      (t ? vrch : od).toArray(odstiny,odstiny.length);
+    for (const t of vysoka?[0,.56,1]:[0,1]) for (const s of [-1,1]) {
+      const bok = vysoka?[.29,-.48,.67,-.17][i]+t*t*.16:[.11,-.29,.34][i]+t*.05;
+      const delka=vysoka?[1.23,.99,.84,.83][i]*(.95+.13*t):[.58,.46,.39][i];
+      const vyska=vysoka?-.135+t*(1.12+.19*Math.sin(i*1.59)+s*.103):-.052+t*(.46+i*.027);
+      body.push(x*s*delka+z*bok,vyska,z*s*delka-x*bok);
+      const sklon=vysoka?.21+.49*t:.6;
+      normaly.push(z*sklon,Math.sqrt(1-sklon*sklon),-x*sklon);
+      od.clone().lerp(vrch,t*.79).toArray(odstiny,odstiny.length);
       uv.push((516+t*77)/1024, (213-s*200)/1024);
     }
     index.push(k,k+1,k+2,k+2,k+1,k+3);
+    if(vysoka)index.push(k+2,k+3,k+4,k+4,k+3,k+5);
   }
   geo.setIndex(index);
   geo.setAttribute('opada',new T.Float32BufferAttribute(new Float32Array(body.length/3),1));

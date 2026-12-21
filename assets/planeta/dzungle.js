@@ -29,7 +29,17 @@ export function tropickeRostliny(typ,bod,rng) {
       od=doBodu;
     }
   }
-  if(typ===8){
+  if(typ===15){
+    // Patro širokých listů ve stínu menších stromů. Čepele vyrůstají
+    // z konce nakloněného řapíku a stáčejí se dolů k okolnímu opadu.
+    for(let i=0;i<8;i++){
+      const a=i*2.39,b=.2+rng()*.49,h=.49+.94*rng();
+      const stonek=t=>[b*t*Math.cos(a),t*h+.31*t*(1-t)-.034,b*t*Math.sin(a)];
+      liana(stonek,3,.014,0x345b2b,false);
+      list(...stonek(1),a,.62+rng()*.54,-.22-.33*b,.169+.14*rng(),.19+.13*rng(),
+        [0x205d31,0x326b28,0x527f38,0x39752b][i%4],.88+.23*rng(),5);
+    }
+  }else if(typ===8){
     // Široké listy s květenstvím nad trsem.
     for(let i=0;i<10;i++){
       const a=i*2.399, t=i/10, r=.83+.43*rng()-.55*t;
@@ -69,11 +79,6 @@ export function tropickeRostliny(typ,bod,rng) {
       if(i===1 || typ===10) liana(pole,22,.031,0x4e592b,i===1);
       for(let j=0;j<12;j++)list(.52*Math.cos(t)+.1,y,.52*Math.sin(t),t+(j-6)*.27,
         .31+rng()*.5,j*.072-.45,.079,.26, j%2 ? 0x77a031 : 0x3e872e,.99,4);
-    }
-    if(typ===10) for(let j=0;j<3;j++){
-      const a=j*2.39+.32,d=1.61+j*.39;
-      const provaz=t=>[d*Math.cos(a)+.21*Math.sin(t*7+a),7.66-t*(4.13+j*1.38),d*Math.sin(a)+.19*Math.sin(t*5)];
-      liana(provaz,22,j===0?.049:.025,0x51482d,j===2);
     }
   }else{
     // Opad, drobné semenáčky a výhony srdčitých listů.

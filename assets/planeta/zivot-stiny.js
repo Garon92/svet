@@ -13,17 +13,24 @@ export function kontaktniStiny(T,scena,teren,uspora) {
   const material=new T.ShaderMaterial({
     transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-1,
     vertexShader:`
-    varying vec2 misto;
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec2 misto;
     varying float hustota;
     void main() {
       misto=uv*2.-1.;
       hustota=instanceColor.r;
       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      #include <logdepthbuf_vertex>
+
     }`,
     fragmentShader:`
-    varying vec2 misto;
+      #include <logdepthbuf_pars_fragment>
+      varying vec2 misto;
     varying float hustota;
     void main() {
+      #include <logdepthbuf_fragment>
+
       vec2 u=misto*misto;
       float okraj=dot(u,u);
       float stred=dot(misto,misto);

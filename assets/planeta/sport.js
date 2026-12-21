@@ -1,6 +1,6 @@
 // Osa hrací plochy vychází z obrysu, včetně hřišť pootočených vůči síti.
-import { meze, uvnitr, vBudove, omez } from './prostor.js?v=dab74465';
-import { plocha } from './zastavba.js?v=dab74465';
+import { meze, uvnitr, vBudove, omez } from './prostor.js?v=52053080';
+import { plocha } from './zastavba.js?v=52053080';
 
 export function osy(p) {
   let nej=Infinity, osa;
@@ -115,32 +115,95 @@ export function pripravSport(data) {
   if(data.meta) data.meta.stadiony=tribuny.length;
 }
 
-// Rovné hřiště se zařízne do svahu jen v mezích nejistoty výškopisu.
-// Zachováme vodu, velké srázy i terén bezprostředně za čarou.
+// Počítáme i trojúhelníky, jejichž vrchol leží těsně za čarou. Jinak
+// se kraj kurtu zvedne do svahu a úzká plocha obsahuje jen dva uzly.
+// Malá hřiště s navazujícím výběhem sdílejí terasu, pokud si jsou
+// výškově blízká. Sousedící úrovně oddělené svahem zůstanou samostatné.
 export function srovnejHriste(data) {
-  const {size:n,step,heights:h,cover,hriste}=data;
+  const {size:n,step,heights:h,cover,hriste,hloubky}=data;
   if(!hriste?.length) return;
-  const c=(n-1)/2;
+  const c=(n-1)/2,plochy=[],styk=new Map();
+  function rodic(p) {
+    while(p.rodic) p=p.rodic;
+    return p;
+  }
   for(const b of hriste){
-    if(b.typ!=='pitch' || !b.osa?.hranate || b.osa.w<12 || b.osa.l>160) continue;
-    const bunky=[],vysky=[];
-    for(let j=Math.max(-c,Math.ceil(b.z0/step));j<=Math.min(c,b.z1/step);j++)
-      for(let i=Math.max(-c,Math.ceil(b.x0/step));i<=Math.min(c,b.x1/step);i++) {
-        const k=(j+c)*n+i+c;
-        if(h[k]<=0 || cover?.[k]===80 || !vBudove(b,i*step,j*step)) continue;
-        bunky.push(k); vysky.push(h[k]);
+    const a=b.osa;
+    if(!['pitch','ice_rink'].includes(b.typ) || !a?.hranate || a.w<7 || a.l>178 || a.l<11) continue;
+    const {x,z,dx,dz,l,w}=a;
+    const jadro=[],okoli=[],vysky=[];
+    let mokro=false;
+    const presah=step*3.1;
+    const minX=Math.max(-c,Math.ceil((b.x0-presah)/step)),maxX=Math.min(c,Math.floor((b.x1+presah)/step));
+    const minZ=Math.max(-c,Math.ceil((b.z0-presah)/step)),maxZ=Math.min(c,Math.floor((b.z1+presah)/step));
+    const polomer=step*(Math.abs(dx)+Math.abs(dz));
+    for(let j=minZ;j<=maxZ;j++) for(let i=minX;i<=maxX;i++) {
+      const k=(j+c)*n+i+c;
+      const u=i*step-x,v=j*step-z;
+      const pod=Math.abs(u*dx+v*dz)-l/2,bok=Math.abs(v*dx-u*dz)-w/2;
+      const odsazeni=Math.hypot(Math.max(0,pod),Math.max(0,bok));
+      if(odsazeni>presah)continue;
+      if(h[k]<=0 || cover?.[k]===80 || hloubky?.[k]>0) {
+        if(odsazeni<step*.6)mokro=true;
+        continue;
       }
-    if(vysky.length<6) continue;
+      if(pod<=0 && bok<=0 && vBudove(b,i*step,j*step)) {
+        jadro.push(k);vysky.push(h[k]);
+      }
+      const okraj=Math.max(pod-polomer,bok-polomer,odsazeni-step*1.415);
+      const t=omez(1-okraj/(1.65*step),0,1);
+      if(t>0)okoli.push({k,sila:t*t*(3-2*t),vnitrni:Math.max(pod,bok)<=0});
+    }
+    if(!vysky.length) continue;
     vysky.sort((a,b)=>a-b);
-    const m=vysky[Math.floor(vysky.length/2)];
-    if(vysky.at(-1)-vysky[0]>11) continue;
-    for(const k of bunky){
-      const x=(k%n-c)*step-b.osa.x,z=(Math.floor(k/n)-c)*step-b.osa.z;
-      const {l,w,dx,dz}=b.osa;
-      const sila=omez(Math.min(l/2-Math.abs(x*dx+z*dz),w/2-Math.abs(z*dx-x*dz))/step,0,1);
-      h[k]+=omez(m-h[k],-2.8,2.8)*sila;
+    const stred=Math.floor(vysky.length/2);
+    const m=(vysky[stred]+vysky[vysky.length-1-stred])*.5;
+    const rozsah=vysky.at(-1)-vysky[0];
+    // Prudký izolovaný zlom nebo přesah do vody nejsou doklad pro
+    // vysoký násep. U vody ponecháme původní omezenou opravu jádra.
+    if(rozsah>Math.min(23,l*.32+3))continue;
+    if(mokro) {
+      if(rozsah<=11 && vysky.length>=6) for(const k of jadro) h[k]+=omez(m-h[k],-2.8,2.8);
+      continue;
+    }
+    const p={b,okoli,min:m,max:m,soucet:m*jadro.length,vaha:jadro.length};
+    plochy.push(p);
+    for(const {k,sila} of okoli){
+      if(sila<1)continue;
+      const r=styk.get(k);
+      if(!r){styk.set(k,p);continue;}
+      const q=rodic(r),t=rodic(p);
+      if(q===t || Math.max(q.max,t.max)-Math.min(q.min,t.min)>1.65)continue;
+      t.rodic=q;
+      q.min=Math.min(q.min,t.min); q.max=Math.max(q.max,t.max);
+      q.soucet+=t.soucet;q.vaha+=t.vaha;
     }
   }
+  const uzly=new Map();
+  for(const p of plochy) {
+    const q=rodic(p),m=q.soucet/q.vaha;
+    p.cil=m;
+    for(const {k,sila,vnitrni} of p.okoli){
+      if(hloubky?.[k]<0 &&
+        [1,-1,n,-n,n-1,1-n].some(d=>cover?.[k+d]===80))continue;
+      const vaha=sila*(vnitrni?10:1),u=uzly.get(k);
+      const strop=sila===1 ? m : Infinity;
+      if(!u)uzly.set(k,{cil:vaha*m,vaha,sila,strop});
+      else {u.cil+=vaha*m;u.vaha+=vaha;u.sila=Math.max(u.sila,sila);u.strop=Math.min(u.strop,strop);}
+    }
+  }
+  for(const [k,{cil,vaha,sila,strop}] of uzly)h[k]+=sila*omez(Math.min(strop,cil/vaha)-h[k],-13,10);
+  // Společný vrchol dvou stupňů leží na nižší úrovni. Nad ní doplníme
+  // vyšší hrací plochu a opěrnou stěnu z přesného obvodu vektorové mapy.
+  for(const {b,okoli,cil} of plochy) {
+    let rozdil=0,presah=0;
+    for(const {k,sila} of okoli) if(sila===1) {
+      rozdil=Math.max(rozdil,cil-h[k]);
+      presah=Math.max(presah,h[k]-cil);
+    }
+    if(rozdil>.025 && rozdil<13 && presah<.04) b.terasa=cil;
+  }
+  if(data.meta)data.meta.rovnaHriste=plochy.length;
 }
 
 // Odhad počtu kurtů jen u společné obdélníkové plochy běžných rozměrů.

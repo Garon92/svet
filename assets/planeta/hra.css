@@ -213,3 +213,47 @@
 #zp .zp-podminky .zp-rada button[data-obdobi=ted] { flex-basis:21% }
 #zp .zp-podminky .zp-meteo, #zp .zp-podminky .zp-vyhled { justify-content:center; text-align:center; font-size:14px }
 #zp .zp-zdroje { height:auto; min-height:19px; white-space:normal; text-align:right }
+
+/* Hlavní dvojice zůstávají na stejném místě při změně způsobu pohybu. */
+#zp .zp-horni .zp-pomoc { width:auto; padding:0 15px; border-radius:20px; color:var(--min) }
+#zp .zp-pohyb { display:grid; justify-items:end; gap:9px; pointer-events:none }
+#zp .zp-pohyb button { pointer-events:auto }
+#zp .zp-jizda { display:flex; gap:8px }
+#zp .zp-jizda button { height:47px; font-size:14px; padding:0 12px }
+#zp .zp-jizda .zp-blizko, #zp .zp-rychle[aria-pressed=true] { color:var(--ink); background:var(--min); border-color:white }
+#zp .zp-pohyb [hidden] { display:none }
+@media (max-width:1120px), (max-height:490px) {
+  #zp .zp-pohyb { gap:7px }
+  #zp .zp-jizda { gap:6px; flex-direction:column; align-items:flex-end }
+  #zp .zp-jizda button { height:44px; padding:0 10px; font-size:13px }
+  #zp .zp-horni .zp-pomoc { flex-direction:column; gap:1px; min-width:62px; font-size:11px; padding:0 7px; border-radius:16px }
+}
+@media (max-width:540px) and (min-height:451px), (max-height:450px) {
+  #zp .zp-jizda { flex-direction:row }
+}
+@media (max-height:450px) {
+  #zp .zp-jizda { gap:5px; width:110px; justify-content:flex-end }
+  #zp .zp-jizda button { padding:0 3px; flex-direction:column; gap:0; border-radius:14px; font-size:10px; min-width:46px }
+  #zp .zp-let .zp-nahoru { width:48px }
+}
+@media (min-width:500px) and (max-width:605px) and (max-height:450px) {
+  #zp .zp-nastroje button { width:43px; min-width:43px }
+}
+#zp .zp-okno section:has(.zp-navod) { width:min(770px,100%) }
+#zp .zp-navod { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 21px }
+#zp .zp-navod h3 { margin:0 0 6px; color:var(--min); font-size:15px; padding:0 4px }
+#zp .zp-navod > div > *:not(h3) { display:grid; grid-template-columns:64px 1fr; align-items:start; gap:9px; padding:8px 7px; margin:0; border-radius:12px; box-shadow:none; border:1px solid transparent; font-size:14px }
+#zp .zp-navod > div > button { border-color:#ffffff21; background:#ffffff0b; margin:4px 0 }
+#zp .zp-navod > div > button:hover { background:#235069 }
+#zp .zp-navod > div > button[data-povel=puvod] { background:#1b5662; border-color:#7ff4d7a1 }
+#zp .zp-navod small { margin-top:3px; font-size:13px; line-height:1.35; color:#d5e4ef }
+#zp .zp-navod kbd { display:inline-block; text-align:center; font:700 12px/24px system-ui; color:#f6fafb; background:#091b27; border:1px solid #ffffff50; border-bottom-width:3px; border-radius:8px }
+#zp .zp-navod > small, #zp .zp-navod > button { align-self:center }
+@media (min-width:661px) {
+  #zp .zp-navod > div:nth-child(3) { grid-row:1; grid-column:2 }
+}
+@media (max-width:660px) {
+  #zp .zp-navod { grid-template-columns:1fr; gap:12px }
+  #zp .zp-okno section:has(.zp-navod) { padding:0 13px 15px }
+  #zp .zp-navod > div:nth-child(3) { grid-row:1 }
+}

@@ -1,10 +1,10 @@
 // Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
-import { generator, omez } from './prostor.js?v=dab74465';
-import { delkaKroku } from './kroky.js?v=dab74465';
-import { pokryv, povrchCesty } from './meritko.js?v=dab74465';
-import { banka } from './zvuk-vlny.js?v=dab74465';
-import { amazonie } from './zivot-zvirata.js?v=dab74465';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=dab74465';
+import { generator, omez } from './prostor.js?v=52053080';
+import { delkaKroku } from './kroky.js?v=52053080';
+import { pokryv, povrchCesty } from './meritko.js?v=52053080';
+import { banka } from './zvuk-vlny.js?v=52053080';
+import { amazonie } from './zivot-zvirata.js?v=52053080';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=52053080';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
@@ -73,6 +73,7 @@ function krajina(ctx) {
   const vitr=smycka(vzorky.vitr,'highpass',106), listi=smycka(vzorky.sum,'bandpass',1880,.82);
   const vlna=smycka(vzorky.vitr,'bandpass',248), pena=smycka(vzorky.sum,'bandpass',1850);
   const dest=[-1,1].map(()=>smycka(vzorky.sum,'bandpass',4250));
+  const ridic=smycka(vzorky.motor,'lowpass',920,0,true);
   const motor=smycka(vzorky.vitr,'bandpass',178,1.14), proud=smycka(vzorky.sum,'bandpass',1730);
   const ulice=smycka(vzorky.vitr,'lowpass',431), voda=smycka(vzorky.sum,'bandpass',2730);
   const vozy=[], hlasy=[];
@@ -224,7 +225,7 @@ function krajina(ctx) {
   function nohy(t,p,stav,data) {
     const dt=omez(stav.cas-posledniCas,0,.12);
     posledniCas=stav.cas;
-    if(p.stoji && (p.rychlost>.09 || veVzduchu)) {
+    if(!p.ridi && p.stoji && (p.rychlost>.09 || veVzduchu)) {
       const krok=delkaKroku(p.rychlost);
       faze+=dt*p.rychlost/krok;
       if(faze>=1 || veVzduchu) {
@@ -284,6 +285,7 @@ function krajina(ctx) {
     dest[0](t,.113*prsi,-.63,4380+690*vitrV);
     dest[1](t,.113*prsi,.63,3660+1480*vlneni,.91);
     const tah=sat(p.rychlost/42+.47*Math.abs(p.vy)/18);
+    ridic(t,p.ridi ? .17+.12*tah : 0,0,660+85*p.rychlost,.69+.052*p.rychlost);
     motor(t,p.leti ? .27+.23*tah:0,0,145+245*tah,1+.63*tah);
     proud(t,p.leti ? .073+.1*tah:0,0,1190+1480*tah);
     provoz(t,p,scen,stav);

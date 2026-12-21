@@ -154,13 +154,15 @@ function kontrola(){
     constructor(url,opts){
       super(url,opts);
       if(!String(url).includes('/planeta/svet.js')) return;
-      const test={chyby:[],dilu:0,stromy:0,naLouce:0,velke:0,travniku:0,les:0,mosty:0};
+      const test={chyby:[],dilu:0,stromy:0,naLouce:0,velke:0,travniku:0,les:0,mosty:0,
+        palmy:0,liany:0,krovi:0,vysokaTrava:0};
       this.addEventListener('message',({data:d})=>{
         const over=(ok,n)=>{if(!ok && !test.chyby.includes(n))test.chyby.push(n);};
         if(d.druh==='chyba'){test.chyby.push(d.chyba);return;}
         if(d.druh==='zaklad'){
           window.vyrez=test;
           const {domy,trasy,heights,kod,size,step}=d.data;
+          this.druhy={...d.data.oblast?.stromy,...d.data.oblast?.dalsiStromy};
           for(const prehled of [d.data.pohori,d.data.predhuri]){
             if(prehled) over(prehled.pole.length===prehled.n**2 && prehled.pole.every(Number.isFinite),'obzor');
           }
@@ -184,7 +186,12 @@ function kontrola(){
           }
           if(d.detail) for(let j=0;j<d.les.length;j+=7) {
             const x=d.les[j],z=d.les[j+2];
-            if(d.les[j+5]===2 || x*x+z*z>10000) continue;
+            const typ=d.les[j+5];
+            if(typ===2 || x*x+z*z>10000) continue;
+            if(typ===7) { test.vysokaTrava++; continue; }
+            if(typ===5) { test.krovi++; continue; }
+            if(typ===6) test.liany++;
+            if(this.druhy?.[typ]==='palma') test.palmy++;
             test.stromy++;
             if(d.les[j+3]>.85) test.velke++;
             const t=this.pokryv(x,z);

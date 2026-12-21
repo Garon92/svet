@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=dab74465';
-import { typ } from './ctvrt.js?v=dab74465';
-import { omez } from './prostor.js?v=dab74465';
+import { zed } from './ucel.js?v=52053080';
+import { typ } from './ctvrt.js?v=52053080';
+import { omez } from './prostor.js?v=52053080';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -40,9 +40,22 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
   const spodek=d.podchod ? d.min : d.y-osazeni.patra*osazeni.krok;
   const zem=teren(stredX,stredZ);
   if (!hlavni && strecha) {
-    const blokuje=(u,v)=>strecha(u+nx*.39,v+nz*.39,spodek,.95)>Math.max(zem,spodek)+1.4;
-    if (blokuje(stredX,stredZ) && (L<8 || blokuje(.74*x+.26*xx,.74*z+.26*zz) ||
-        blokuje(.26*x+.74*xx,.26*z+.74*zz))) { f.kod=plna; return; }
+    const soused=(u,v)=>strecha(u+nx*.39,v+nz*.39,spodek,.95);
+    const minimum=Math.max(zem,spodek)+1.4;
+    const vyska=soused(stredX,stredZ);
+    if(vyska>minimum){
+      const bok=L<8?vyska:Math.max(soused(.74*x+.26*xx,.74*z+.26*zz),soused(.26*x+.74*xx,.26*z+.74*zz));
+      if(bok>minimum){
+        // Podnož může sahat ke stejnému sousedovi, o dvacet pater výš
+        // má ale věž znovu volný výhled nad jeho střechou. V některých
+        // městech je celý obytný dům zasazen do širšího nízkého soklu.
+        const n=Math.ceil((Math.max(vyska,bok)-spodek)/osazeni.krok-.05);
+        const nadSoklem=(a===typ.letovisko || a===typ.bytovy && L>.55*nej) &&
+          osazeni.patra>=8 && n<=Math.min(4,osazeni.patra*.34) && L>=4.8;
+        if(!prosklena && !nadSoklem || n>=osazeni.patra-1 || d.pruchod){f.kod=plna;return;}
+        f.min=Math.max(f.min,spodek+n*osazeni.krok);
+      }
+    }
   }
   if (!hlavni && !foto) {
     const stit=d.sedlo!=null && !dvur && (i+d.sedlo)%2===1;
@@ -65,7 +78,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
     const spodni=Math.min(zem,a,b);
     const skryto=Math.ceil((spodni-spodek)/osazeni.krok-.43);
     if (skryto>=osazeni.patra || d.y-zem<2.25) f.kod=plna;
-    else if (skryto>0) f.min=spodek+skryto*osazeni.krok;
+    else if (skryto>0) f.min=Math.max(f.min,spodek+skryto*osazeni.krok);
     else if (nejvyssi>spodek+.21*osazeni.krok) f.teren=teren;
   }
   // Výloha patří do ulice, nikoli do průjezdu nebo zadního dvora.

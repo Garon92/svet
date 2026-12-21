@@ -1,26 +1,27 @@
 // Jednotkou je metr. Siluetu oděvu a končetin tvoří proměnlivé průřezy.
 // Kloub označuje část, která se bude otáčet kolem společného bodu.
-import { omez } from './prostor.js?v=dab74465';
-import { postoj } from './kroky.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
+import { snezi } from './zivot-teplota.js?v=52053080';
+export { teplotaProOdev } from './zivot-teplota.js?v=52053080';
+import { postoj } from './kroky.js?v=52053080';
 
 const plet=-1, triko=-2, vlasy=-8, kalhoty=-9, doplnek=-10, spodniRukav=-24, nohavice=-25;
 const tmava=0x202c38, bila=0xf5eddc, kuze=0x7d4428, zip=0x99a6a8;
 const destniky = new Set(['cesta','nakup','vylet','telefon','ceka']);
-// Přiřazení účesu, stavby těla, odstínu pleti a vlasů je nezávislé
-// na zeměpisných souřadnicích. Typ oděvu vychází z prostředí a aktivity.
+// Nezávisle losujeme účes, stavbu těla i osobní oděvní doplňky.
+// Osvětlení a počasí v průběhu hry nemění identitu postavy.
 const dlouhe=-41, culik=-42, kudrny=-43, vousy=-44, obruba=-45, kabatZ=-46, lem=-47;
-const teploty={tropy:28,savana:26,sucho:28,step:16,mirne:15,more:21,sever:9,tundra:3,hory:8,led:-9};
-export function teplotaProOdev(data,stav,hodina) {
-  if(Number.isFinite(stav?.zdroj?.teplota)) return stav.zdroj.teplota;
-  const {pas}=data.oblast||{},rok=stav?.rok;
-  const zima=rok?.zima||0,leto=rok?.leto||0;
-  const nadMorem=data.waterLevel+(data.heights?.[(data.heights.length-1)/2]||0);
-  const vyska=Number.isFinite(nadMorem) && pas!=='hory' && pas!=='led'?Math.max(0,nadMorem-450):0;
-  const t=(teploty[pas]??17)+8*leto-16*zima-.0058*vyska-
-    3.4*(1-Math.cos((hodina-14.5)*Math.PI/12))-3*(stav?.voda||0);
-  return stav?.snih ? Math.min(t,1):t;
+export const lide = new Set(['cesta','beh','foto','nakup','ceka','rozhovor','lavicka','vylet','telefon',
+  'plaz','odpocinek','plavec','brodeni']);
+const koupani=new Set(['plaz','odpocinek','plavec','brodeni']);
+
+// Široce se překrývající herní palety. Posun preferovaného tónu je
+// plynulý podle zeměpisné šířky. Neukládáme rasy ani složení populace.
+export function paletaMista(data) {
+  const lat=Math.abs(data.origin?.[1]??33);
+  const t=omez((54-lat)/39,0,1);
+  return t*t*(3-2*t);
 }
-export const lide = new Set(['cesta','beh','foto','nakup','ceka','rozhovor','lavicka','vylet','telefon']);
 
 function hlava({profil,kloub,tyc,oval,box},typ) {
   kloub(3,0,1.485,0);
@@ -39,7 +40,7 @@ function hlava({profil,kloub,tyc,oval,box},typ) {
     tyc(vlasy,[.019*s,1.633,-.111],[.044*s,1.636,-.098],.0036);
     tyc(vlasy,[.044*s,1.636,-.098],[.054*s,1.632,-.089],.0029);
     tyc(0x824138,[0,1.555,-.105],[s*.019,1.557,-.101],.0024);
-    if(typ!=='vylet' && typ!=='lavicka') {
+    if(!koupani.has(typ) && typ!=='vylet' && typ!=='lavicka') {
       box(obruba,.035*s,1.617,-.113,.031,.019,.003);
       tyc(obruba,[.065*s,1.625,-.11],[.091*s,1.623,.008],.0028);
       tyc(obruba,[0,1.62,-.116],[.018*s,1.622,-.111],.003);
@@ -49,6 +50,7 @@ function hlava({profil,kloub,tyc,oval,box},typ) {
   profil(plet,[[1.576,.013,.011,0,-.105],[1.586,.012,.017,0,-.111],
     [1.608,.008,.01,0,-.104],[1.63,.011,.007,0,-.101]],8);
   oval(0xa06254,0,1.551,-.102,.014,.003,.004);
+  if(typ==='plavec') return;
   profil(vousy,[[1.504,.022,.035,0,-.058],[1.518,.055,.061,0,-.047],
     [1.539,.07,.07,0,-.035],[1.548,.072,.062,0,-.03]],10);
   profil(vlasy,[
@@ -71,13 +73,13 @@ function hlava({profil,kloub,tyc,oval,box},typ) {
   oval(culik,0,1.599,.109,.061,.069,.056);
   oval(culik,.012,1.493,.126,.037,.113,.048,-.22);
   oval(vlasy,-.036,1.696,-.053,.058,.044,.061,.28);
-  if(typ==='foto' || typ==='vylet' || typ==='beh') {
+  if(typ==='foto' || typ==='vylet' || typ==='beh' || typ==='odpocinek') {
     const lak=typ==='foto'?0xc99858:doplnek;
     oval(lak,0,1.71,0,.111,.075,.126);
-    oval(lak,0,1.687,typ==='foto'?-.01:-.119,typ==='foto' ? .171:.091,.01,typ==='foto' ? .179:.073);
+    oval(lak,0,1.687,typ==='foto'||typ==='odpocinek'?-.01:-.119,typ==='foto'||typ==='odpocinek' ? .171:.091,.01,typ==='foto'||typ==='odpocinek' ? .179:.073);
     if(typ==='foto') oval(kuze,0,1.695,0,.113,.017,.127);
   }
-  if(typ==='lavicka' || typ==='vylet') {
+  if(typ==='lavicka' || typ==='vylet' || typ==='odpocinek') {
     for(const s of [-1,1]) {
       box(tmava,.037*s,1.618,-.111,.036,.021,.004);
       box(0x416579,.037*s,1.618,-.116,.031,.016,.002);
@@ -158,24 +160,23 @@ function ruka({profil,tyc,oval,box,kloub},typ,s) {
     oval(plet,...ruka,.039,.049,.038);
     return;
   }
-  const dlouhy=typ==='lavicka' || typ==='telefon';
+  const hodinky=typ==='lavicka' || typ==='telefon';
   kloub(s*2,.183*s,1.397,0);
   profil(triko,[
-    [dlouhy?1.071:1.215,.052,.059,s*(dlouhy ? .226:.216)],
+    [1.215,.052,.059,s*.216],
     [1.246,.061,.071,.213*s],[1.369,.069,.074,.189*s],[1.414,.053,.058,.176*s],
     [1.438,.025,.041,.161*s],
   ]);
-  if(!dlouhy) profil(spodniRukav,[[1.059,.047,.051,.226*s],
+  profil(spodniRukav,[[1.059,.047,.051,.226*s],
     [1.096,.049,.05,.226*s],[1.179,.053,.058,.219*s],[1.241,.051,.056,.216*s]]);
   oval(triko,.171*s,1.391,0,.061,.048,.067);
-  if(!dlouhy) oval(doplnek,.215*s,1.222,0,.054,.012,.062);
+  oval(doplnek,.215*s,1.222,0,.054,.012,.062);
   kloub(s*16,.226*s,1.092,0);
-  const rukav=dlouhy ? triko : spodniRukav;
-  profil(rukav,[
+  profil(spodniRukav,[
     [.853,.035,.038,.224*s],[.925,.038,.045,.227*s],[1.035,.051,.056,.231*s],
     [1.095,.049,.051,.226*s],[1.13,.027,.039,.225*s],
   ]);
-  if(dlouhy || typ==='beh') oval(dlouhy ? doplnek : tmava,.224*s,.869,0,.039,.018,.042);
+  if(hodinky || typ==='beh') oval(hodinky ? doplnek : tmava,.224*s,.869,0,.039,.018,.042);
   oval(plet,.222*s,.795,-.006,.032,.087,.044);
   oval(plet,.205*s,.804,-.04,.018,.042,.019);
   if(typ==='nakup' && s>0) {
@@ -193,15 +194,15 @@ function ruka({profil,tyc,oval,box,kloub},typ,s) {
 }
 
 function noha({profil,oval,box,kloub},typ,s) {
-  const x = .092*s, beh=typ==='beh', kratke=beh||typ==='vylet'||typ==='cesta'||typ==='rozhovor';
+  const x=.092*s, beh=typ==='beh';
   kloub(s,x,.915,0);
   profil(kalhoty,[
-    [kratke ? .585:.455,.064,.073,x],[.67,.074,.083,x],
+    [beh ? .689:.585,.064,.073,x],[.67,.074,.083,x],
     [.839,.086,.095,x],[.925,.08,.105,x],[.988,.065,.082,x],
   ]);
-  if(kratke) profil(nohavice,[[.45,.056,.06,x],[.53,.057,.061,x],[.69,.069,.08,x]]);
+  profil(nohavice,[[.45,.056,.06,x],[.53,.057,.061,x],[.69,.069,.08,x]]);
   kloub(4*s,x,.483,0);
-  profil(kratke ? nohavice : kalhoty,[
+  profil(nohavice,[
     [.092,.045,.048,x],[.185,.044,.05,x],[.349,.058,.068,x,.012],
     [.433,.054,.06,x],[.49,.061,.068,x],[.521,.046,.054,x],
   ]);
@@ -214,7 +215,78 @@ function noha({profil,oval,box,kloub},typ,s) {
   for(let i=0;i<3;i++) box(bila,x,.073+.008*i,-.102+.018*i,.028,.004,.005);
 }
 
+// Jednodílný sportovní oděv s barevnými panely a plavecké šortky.
+// Paže, ramena a bosá chodidla mají vlastní průřezy bez bot a rukávů.
+function plavky(m,typ) {
+  const {profil,tyc,oval,box,kloub,pas}=m;
+  const panel=-48,sortky=-49,lemovka=-51;
+  kloub();
+  profil(sortky,[[.856,.134,.094],[.904,.166,.126],[.953,.162,.109],[1.022,.146,.11]],12);
+  profil(panel,[[.992,.149,.114],[1.076,.143,.106],[1.166,.134,.096],
+    [1.285,.169,.117,0,-.013],[1.345,.176,.124,0,-.009],[1.398,.177,.101],
+    [1.442,.133,.071],[1.472,.064,.057]],12);
+  profil(plet,[[1.437,.067,.066],[1.517,.052,.054],[1.577,.063,.068]]);
+  oval(lemovka,0,1.456,0,.088,.014,.067);
+  for(const s of [-1,1]) {
+    tyc(lemovka,[.113*s,1.432,-.042],[.083*s,1.298,-.124],.011);
+    tyc(lemovka,[.077*s,1.298,-.124],[.136*s,1.191,-.038],.014);
+    tyc(lemovka,[.139*s,1.181,-.032],[.122*s,1.035,-.068],.008);
+    const x=.091*s;
+    kloub(s*2,.183*s,1.397,0);
+    oval(plet,.178*s,1.386,.002,.058,.068,.071);
+    profil(plet,[[1.066,.041,.046,.226*s],[1.149,.045,.054,.222*s],[1.281,.058,.062,.197*s],
+      [1.38,.061,.068,.178*s],[1.428,.046,.058,.169*s]]);
+    kloub(s*16,.226*s,1.092,0);
+    profil(plet,[[.85,.034,.037,.223*s],[.93,.038,.045,.227*s],[1.035,.051,.056,.231*s],
+      [1.095,.049,.051,.226*s],[1.13,.027,.039,.225*s]]);
+    oval(plet,.222*s,.795,-.006,.032,.087,.044);
+    oval(plet,.205*s,.804,-.04,.018,.042,.019);
+    kloub(s,x,.915,0);
+    profil(sortky,[[.735,.078,.081,x],[.839,.086,.099,x],[.924,.081,.109,x],[.99,.062,.086,x]]);
+    oval(bila,x,.742,0,.079,.014,.085);
+    profil(plet,[[.45,.055,.061,x],[.546,.056,.064,x],[.69,.071,.082,x],[.812,.076,.087,x]]);
+    kloub(s*4,x,.483,0);
+    profil(plet,[[.073,.028,.034,x],[.179,.031,.042,x],[.337,.054,.061,x,.019],
+      [.434,.046,.051,x],[.488,.056,.067,x],[.516,.044,.057,x]]);
+    kloub(s*15,x,.088,0);
+    profil(plet,[[.004,.044,.113,x,-.055],[.024,.049,.119,x,-.053],
+      [.052,.045,.089,x,-.025],[.079,.035,.047,x,.004],[.116,.029,.039,x]]);
+  }
+  hlava(m,typ);
+  if(typ==='plavec') {
+    oval(sortky,0,1.693,.014,.106,.083,.124);
+    for(const s of [-1,1]) {
+      oval(tmava,.037*s,1.617,-.108,.039,.022,.014);
+      oval(0x55abaf,.036*s,1.617,-.118,.029,.013,.008);
+      tyc(tmava,[.069*s,1.618,-.11],[.099*s,1.625,.048],.005);
+    }
+    return;
+  }
+  if(typ!=='odpocinek') return;
+  kloub(24);
+  box(-50,0,.793,-.317,.48,.008,.957);
+  for(const z of [-1.17,.54]) for(const u of [-.04,.04]) box(bila,0,.803,z+u,.478,.003,.021);
+  // Skládací slunečník patří jen části položek. Drží se na závětrné
+  // straně za sedící postavou, vodní hrana zůstává volná.
+  kloub(25);
+  const x=.66,z=.58;
+  tyc(0xb59664,[x,.74,z],[x,3.012,z],.021);
+  for(let i=0;i<12;i++) {
+    function paprsek(k) {
+      const t=k*Math.PI/6,dx=Math.sin(t),dz=Math.cos(t);
+      return [[x,3,z],[x+.67*dx,2.911,z+.67*dz],[x+1.24*dx,2.646,z+1.24*dz],
+        [x+1.23*dx,2.566,z+1.23*dz]];
+    }
+    const p=[paprsek(i),paprsek(i+1)];
+    const lak=i%2 ? 0xf6e2b9:-50;
+    pas(lak,p); pas(lak,p,true);
+    if(!(i%2)) tyc(0xdac9b1,[x,2.58,z],p[0][1],.008);
+  }
+  oval(0xe4c6a9,x,3.012,z,.048,.036,.048);
+}
+
 export function clovek(m,typ) {
+  if(koupani.has(typ)) return plavky(m,typ);
   trup(m,typ);
   hlava(m,typ);
   if(destniky.has(typ)) m.destnik();
@@ -237,26 +309,40 @@ export function clovek(m,typ) {
 // Postoj se spočítá jednou na viditelnou postavu. Pro každý její vrchol
 // i stín stačí v shaderu přenést lokální souřadnice přes dva sousední klouby.
 const nohy=[{},{}];
-export function postavCloveka(sit,i,o,faze,cas,pocasi,teplotaMista=18) {
-  const beh=o.typ==='beh', sedi=o.typ==='lavicka';
+export function postavCloveka(sit,i,o,faze,cas,pocasi,teplotaMista=18,podlaha) {
+  const beh=o.typ==='beh', sedi=o.typ==='lavicka', plave=o.typ==='plavec', lezi=o.typ==='odpocinek';
   const krok=o.krok, t=cas+o.barva*13.7;
-  const h=postoj(nohy,faze,krok,beh ? 1 : 0,1,beh ? 1.04 : .682,0,false,o.vstupuje ? o.podlaha : null);
+  const h=postoj(nohy,faze,krok,beh ? 1 : 0,1,beh ? 1.04 : .682,0,false,o.vstupuje ? o.podlaha : podlaha);
   const attr=sit.geometry.attributes;
-  const mokro=pocasi && !pocasi.snih ? pocasi.voda : 0;
+  const snih=snezi(pocasi);
+  const mokro=pocasi && !snih ? pocasi.voda : 0;
   const destnik=destniky.has(o.typ) && !o.spoj && mokro>.14+1.12*(o.barva*31%1);
   o.destnik=destnik;
   const rozhled=o.prechazi && o.doPrechodu>-.3 ? .83*Math.sin((o.rozhlizi||0)*6.32) : 0;
   const pozdrav=o.mavani ? Math.max(0,Math.min(1,3.8*o.mavani,3.8*(1.72-o.mavani))) : 0;
   attr.gestoZ.setXYZ(i,rozhled || (o.pohled||0)*.74,pozdrav,pozdrav*Math.sin(12.1*(o.mavani||0)));
   const teplota=pocasi?.zdroj?.teplota ?? teplotaMista;
-  const zima=Math.max((14-teplota)*.078, pocasi?.snih ? pocasi.voda : 0);
-  const teplo=omez((teplota-3+(beh?6:0)+11*(o.barva*17%1-.5))/25,0,1);
+  const zima=Math.max((14-teplota)*.078, snih ? 1 : 0);
+  const teplo=o.plaz ? 1 : omez((teplota-2+(beh?6:0)+12*(o.barva*17%1-.5))/24,0,1);
   attr.vzhledZ.setXYZW(i,.86+.289*(o.barva*63%1),.83+.47*(o.barva*103%1),
-    pocasi?.snih ? .035 : teplo,o.barva*37%1);
+    snih ? .035 : teplo,o.barva*37%1);
   const cepice=zima>.19+.76*(o.barva*57%1);
   for(let j=0;j<2;j++) {
     const n=nohy[j], s=j ? 1 : -1;
     const r= j ? attr.pravaZ : attr.levaZ;
+    if(plave) {
+      // Kraul. Ramena se střídají o půl cyklu, kop je rychlejší než záběr.
+      const a=4.26*t+(j?Math.PI:0);
+      const kop=.139*Math.sin(3*a);
+      r.setXYZW(i,kop,kop-.14-.146*Math.cos(3*a),-a,-a+.72*Math.sin(a));
+      attr.postojZ.array[i*4+j]=-.99+kop;
+      continue;
+    }
+    if(lezi) {
+      r.setXYZW(i,1.972+s*.177,1.12-s*.172,-.32,.154+s*.135);
+      attr.postojZ.array[i*4+j]=1.394;
+      continue;
+    }
     const spicka=sedi ? 0 : n.bota;
     const a=sedi ? 1.389 : n.stehno;
     const b=sedi ? .113+.094*s : a+n.ohyb;
@@ -294,6 +380,12 @@ export function postavCloveka(sit,i,o,faze,cas,pocasi,teplotaMista=18) {
     r.setXYZW(i,a,b,rameno,loket);
     attr.postojZ.array[i*4+j]=spicka;
   }
+  if(plave || lezi) {
+    attr.postojZ.array[i*4+2]=0;
+    attr.postojZ.array[i*4+3]=lezi ? .195 : 0;
+    if(plave) attr.gestoZ.setXYZ(i,1.184*Math.max(0,Math.sin(t*2.13))**4,-1,0);
+    return lezi ? -.789 : 0;
+  }
   attr.postojZ.array[i*4+2]=(cepice ? 1 : 0)+(sedi || o.typ==='telefon' || o.typ==='ceka' ? -.21*(1-(o.vstupuje||0)) : 0);
   attr.postojZ.array[i*4+3]=(destnik ? 1 : 0)+(beh ? -.142 : sedi ? -.164 : -.031*krok);
   return sedi ? .561-.915 : h-.915;
@@ -320,7 +412,7 @@ mat3 pohybZ(){
   if(i==17.) a=q.w*.42;
   if(i==3. || i==23.) {
     b=gestoZ.x+(.186*sin(.91*cas)+.125*sin(.527*cas+.53))*(1.-abs(gestoZ.x));
-    a=(postojZ.z-step(.5,postojZ.z))*(.8+.28*sin(.67*cas))+.025*sin(cas*3.1);
+    a=gestoZ.y<0. ? .533+.311*b : (postojZ.z-step(.5,postojZ.z))*(.8+.28*sin(.67*cas))+.025*sin(cas*3.1);
   }
   if(i==5.) a=.95*smoothstep(-.2,.65,sin(cas*.91));
   if(i==18.) a=.085*smoothstep(-.2,.65,sin(cas*.91));
@@ -330,6 +422,9 @@ mat3 pohybZ(){
 vec3 clovekZ(vec3 pos) {
   float i=abs(kloub.w), cas=zCas+zivot.z*13.7;
   vec4 q=kloub.w>0.?pravaZ:levaZ;
+  if(i==24.) return pos;
+  if(povrchZ==51. && fract(zivot.z*73.)<.31) return vec3(0.,1.,0.);
+  if(i==25.) return fract(zivot.z*59.)<.44 ? pos : vec3(0.,1.,0.);
   float styl=vzhledZ.w, p=povrchZ;
   if((p==41. && (styl<.3 || styl>.51)) || (p==42. && (styl<.52 || styl>.66)) ||
     (p==43. && (styl<.78 || postojZ.z>.5)) || (p==44. && styl>.19) ||

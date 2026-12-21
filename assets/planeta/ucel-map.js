@@ -1,8 +1,8 @@
 // Vrstva budov OpenMapTiles často nese pouze render_height. Bod využití
 // pochází ze stejné dlaždice. Nepřenášíme názvy ani se neptáme další služby.
-import { meze, vBudove } from './prostor.js?v=dab74465';
-import { provozBodu } from './provoz.js?v=dab74465';
-import { plocha } from './zastavba.js?v=dab74465';
+import { meze, vBudove } from './prostor.js?v=52053080';
+import { provozBodu } from './provoz.js?v=52053080';
+import { plocha } from './zastavba.js?v=52053080';
 
 const bohosluzby={christian:'church',muslim:'mosque',jewish:'synagogue',buddhist:'temple',
   hindu:'temple',taoist:'temple',shinto:'shrine',sikh:'temple'};
@@ -25,7 +25,7 @@ export function bodyStaveb(vrstva,bod,box,cile,provozovny) {
     const f=vrstva.feature(i);
     if(f.type!==1) continue;
     const t=f.properties, typ=vyznam(t), provoz=provozovny && provozBodu(t);
-    if(!provoz && !typ || t.indoor || t.level<0) continue;
+    if(!provoz && !typ || t.indoor && t.indoor!=='no' || t.level<0) continue;
     const p=f.loadGeometry()[0]?.[0];
     if(!p) continue;
     const [x,z]=bod(p,vrstva.extent);
@@ -149,6 +149,44 @@ export function doplnUcel(domy,body,obrysy) {
     if(!obalky.has(id)) obalky.set(id,[]);
     obalky.get(id).push(b);
   }
+  // Některé trojrozměrné modely mají jako building:part jen vyhlídkové
+  // patro a střechu. Je-li pod nimi jediný přesně dosedající vysoký obrys,
+  // představuje chybějící tělo věže. Široké převisy a mosty jej nezískají.
+  let rozpoctu=125000;
+  for(const b of obrysy){
+    if(rozpoctu<=0)break;
+    if(b.spodek || b.h<10 || b.diry?.length || b.p.length>64)continue;
+    const k=prvek(b);
+    if(k.m2<3 || k.m2>475 || b.h<Math.sqrt(k.m2)*1.74 ||
+       Math.max(k.x1-k.x0,k.z1-k.z0)>31 || !obsahuje(k,k.x,k.z))continue;
+    const okolo=bunky.get(klic(k.x,k.z));
+    if(!okolo)continue;
+    let doseda,zaklad=false;
+    for(const d of okolo){
+      if(--rozpoctu<=0)break;
+      if(!obsahuje(d,k.x,k.z))continue;
+      if(!d.b.spodek || d.b.spodek<b.h-1){zaklad=true;break;}
+      if(Math.abs(d.b.spodek-b.h)<=.76 && d.m2>k.m2*.21 && d.m2<k.m2*1.72 &&
+        d.b.h>d.b.spodek && Math.hypot(d.x-k.x,d.z-k.z)<Math.sqrt(k.m2)*.35) doseda=d;
+    }
+    if(!doseda || zaklad || rozpoctu<=0)continue;
+    // Půdorys na rozhraní buněk může mít sloupy v sousední buňce.
+    // Nestačí prohlédnout jen tu, do níž padl střed střechy.
+    uvnitr(k,id=>{
+      if(zaklad || rozpoctu<=0)return;
+      for(const d of bunky.get(id)||[]){
+        if(--rozpoctu<=0)break;
+        if(!d.b.spodek && d.x>=k.x0 && d.x<=k.x1 && d.z>=k.z0 && d.z<=k.z1 && obsahuje(k,d.x,d.z)){
+          zaklad=true;break;
+        }
+      }
+    });
+    if(zaklad || rozpoctu<=0)continue;
+    const drik={...b,typ:b.typ||'tower',tvar:'flat',drik:true};
+    domy.push(drik);
+    const cast={...k,b:drik};
+    uvnitr(cast,id=>bunky.get(id)?.push(cast));
+  }
   const pouzite=new Set();
   for(const p of body) {
     if(dotazy<=0) break;
@@ -185,8 +223,7 @@ export function doplnUcel(domy,body,obrysy) {
       k.b.typ=p.typ==='station' ? 'train_station' : p.typ==='fuel' ? 'canopy' : p.typ;
     }
   }
-  // Některé půdorysy jsou pouze obálkou označenou hide_3d. Nevytváří
-  // další hmotu. Slouží jako vazba mezi podpěrou, překladem a střechou.
+  // Ostatní obálky hide_3d jen vážou podpěry, překlady a střechy.
   for(const b of obrysy) {
     if(dotazy<=0) break;
     if(pouzite.has(b)) continue;

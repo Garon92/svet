@@ -1,9 +1,9 @@
 // Nejdřív terén a kolize, potom geometrie v pořadí podle vzdálenosti.
 // Během letu existuje nejvýše jeden soused. Každý worker patří k jedinému výřezu.
 import * as T from '../vendor/three-187/three.module.js';
-import { krajina } from './krajina.js?v=dab74465';
-import { pohyb } from './pohyb.js?v=dab74465';
-import { soused, mistniBod, prenes, prechod } from './cesta.js?v=dab74465';
+import { krajina } from './krajina.js?v=52053080';
+import { pohyb } from './pohyb.js?v=52053080';
+import { soused, mistniBod, prenes, prechod } from './cesta.js?v=52053080';
 // Jeden veřejný dotaz na oplocení i při rychlém střídání směrů letu.
 let dalsiOkraje=0;
 const adresa = new URL('./svet.js', import.meta.url);

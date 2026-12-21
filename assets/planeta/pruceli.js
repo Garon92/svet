@@ -1,9 +1,9 @@
 // Velká průčelí sdílejí jediný materiál s jednoduchou vzdálenou sítí.
 // Okna vybraných stěn mají skutečné ostění. Souřadnice v metrech podél
 // fasády se počítají od prvního rohu, kladná hloubka míří směrem do ulice.
-import { omez } from './prostor.js?v=dab74465';
-import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=dab74465';
-import { zed } from './ucel.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
+import { typ, rozvrh, krajOkna, stredOkna } from './ctvrt.js?v=52053080';
+import { zed } from './ucel.js?v=52053080';
 
 // Místní index jen pro volbu hlavního vchodu. Dříve šlo vždy o prvních
 // několik desítek cest z dlaždice bez ohledu na vzdálenost domu.
@@ -142,7 +142,8 @@ export function celoDomu(d, zaklad, zFotky, smer, cesta, teren, okoli) {
     const x0=x+ux*s, z0=z+uz*s;
     if(d.pruchod){
       const o=d.pruchod;
-      const zasah=(X,Z)=>Math.abs((X-o.x)*o.nx+(Z-o.z)*o.nz)<o.r+1.21;
+      const otvory=o.dalsi?[o,...o.dalsi]:[o];
+      const zasah=(X,Z)=>otvory.some(o=>Math.abs((X-o.x)*o.nx+(Z-o.z)*o.nz)<o.r+1.21);
       if(zasah(x0,z0)) continue;
       for(let j=dalsi.length-1;j>=0;j--){
         if(zasah(x+ux*dalsi[j].s,z+uz*dalsi[j].s)) dalsi.splice(j,1);
@@ -232,15 +233,15 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
       }
     }
   }
-  const skryte=cast?.vyrez || cast?.teren && n<=80 ? new Uint8Array(n) : null;
+  const rezy=cast?.vyrezy;
+  const skryte=rezy || cast?.teren && n<=80 ? new Uint8Array(n) : null;
   if(skryte) {
     const mez=obchod ? .19 : omez((.96-vyska)*.56+.165,.27,.46);
     const zem=y-krok*(patra-mez);
     for(let j=0;j<n;j++) {
       const t=stredOkna(osy,j);
-      const otvor=cast.vyrez;
       if(cast.teren?.(x+ux*t,z+uz*t)>zem ||
-        otvor && t+osy.m*.41>otvor.od && t-osy.m*.41<otvor.doK) skryte[j]=1;
+        rezy?.some(o=>t+osy.m*.41>o.od && t-osy.m*.41<o.doK)) skryte[j]=1;
     }
   }
   const zavreno=j=>j===vstup || hrana?.dalsi?.some(v=>v.sloupec===j) || !!skryte?.[j];
@@ -253,8 +254,8 @@ export function stena(d, i, hrana, osazeni, c, bod, rozpocet, cast) {
   const uroven=v=>y+(v-patra)*krok;
   function pas(l,r,u,v,dole,nahore,hl=0,hotovo=false) {
     if (nahore<=dole+.00001 || r-l<.00001) return;
-    const otvor=cast?.vyrez;
-    if(otvor && dole<otvor.strop && r>otvor.od && l<otvor.doK){
+    const otvor=rezy?.find(o=>dole<o.strop && r>o.od && l<o.doK);
+    if(otvor){
       const t=Math.max(l,otvor.od), k=Math.min(r,otvor.doK);
       const a=u+(v-u)*(t-l)/(r-l), b=u+(v-u)*(k-l)/(r-l);
       if(t>l) pas(l,t,u,a,dole,nahore,hl,hotovo);

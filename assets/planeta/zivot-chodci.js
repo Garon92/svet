@@ -1,8 +1,8 @@
 // Krátký výhled na chodník. Všechny odhady směru vycházejí ze stavu
 // předchozího snímku, takže se chodci při míjení rozhodují zároveň.
-import { omez } from './prostor.js?v=dab74465';
-import { doprava, pripravVuz } from './zivot-doprava.js?v=dab74465';
-import { prekazky as prekazkyMapy } from './prekazky.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
+import { doprava, pripravVuz } from './zivot-doprava.js?v=52053080';
+import { prekazky as prekazkyMapy } from './prekazky.js?v=52053080';
 
 const bunka=x=>Math.floor(x/6);
 const id=(a,b)=>a*65536+b;
@@ -59,7 +59,7 @@ function kudy(o,p,sousedi,prekazky,teren,budova,vlevo) {
   else if(trasa.pesi) {
     const mez=Math.max(.08,trasa.w*.5-.34);
     min=-mez-o.pruh; max=mez-o.pruh;
-  } else if(!trasa.plaz && trasa.w>=5) {
+  } else if(!trasa.plaz && (trasa.silnice || trasa.w>=5)) {
     const stred=(trasa.w/2+.83)*Math.sign(o.pruh)-o.pruh;
     min=stred-.635; max=stred+.71;
     if(stred<0) { min-=.075; max-=.075; }
@@ -173,7 +173,15 @@ function chodec(o,p,dt,t,sousedi,prekazky,teren,budova,vlevo) {
 // Cestovní čas zaručuje, že se při zabrzdění neotáčejí kola ani nekloužou
 // nohy. Při novém výřezu mapy a po skoku v čase obnovíme původní rozvrh.
 export function pohybUlice(data,teren,vyska,budova) {
-  const vlevo=data.oblast?.vlevo, vozy=[], lide=[], sousedi=[];
+  const vlevo=data.oblast?.vlevo, vozy=[], lide=[], sousedi=[], odstavene=[];
+  function obrys(p) {
+    const dx=p.ridi ? Math.sin(p.smer) : p.dx, dz=p.ridi ? -Math.cos(p.smer) : p.dz;
+    const r=(p.sirkaVozu||p.vuz?.[1]||1.94)*.5;
+    const d=(p.delkaVozu||p.vuz?.[0]||4.65)*.5-r*.65;
+    for(let i=-2;i<=2;i++) vloz(prekazky.lide,{
+      x:p.x+i*.5*d*dx, z:p.z+i*.5*d*dz, y:p.y,r:r+.07,pevny:true,
+    });
+  }
   const prekazky={lide:new Map(),ulice:vybaveniUlice(data,vyska),kmen:prekazkyMapy(data).naraz};
   let posledni=-Infinity, obdobi=1;
   function krok(t,p,pocasi) {
@@ -181,8 +189,10 @@ export function pohybUlice(data,teren,vyska,budova) {
     posledni=t;
     if(dt<0 || dt>.55) obdobi++;
     else if(dt>0) {
-      doprava(vozy,lide,p,dt,vlevo,pocasi?.voda||0);
+      doprava(vozy,lide,p,dt,vlevo,pocasi?.voda||0,odstavene);
       prekazky.lide.clear();
+      if(p.ridi) obrys(p);
+      for(const a of odstavene) if(!a.prevzaty) obrys(a);
       for(const l of lide) vloz(prekazky.lide,l);
       for(const l of lide) {
         chodec(l,p,dt,t,sousedi,prekazky,teren,budova,vlevo);
@@ -190,7 +200,7 @@ export function pohybUlice(data,teren,vyska,budova) {
       }
       for(const o of vozy) o.zdrzeni+=dt*(1-o.tempo);
     }
-    vozy.length=lide.length=0;
+    vozy.length=lide.length=odstavene.length=0;
   }
   function cas(o,t) {
     if(o.obdobi!==obdobi || t-o.posledni>1) {
@@ -209,6 +219,7 @@ export function pohybUlice(data,teren,vyska,budova) {
     return t-o.zdrzeni;
   }
   function zarad(o) {
+    if(o.stoji) { odstavene.push(o); return; }
     if(o.auto) {
       o.volne=o.jizda;
       o.jizda*=o.tempo;

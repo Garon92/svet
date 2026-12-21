@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=dab74465';
+import { vyskaStrechy } from './strechy.js?v=52053080';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -100,6 +100,7 @@ function vyskaStitu(b, x, z) {
 export function podhled(b,x,z){
   const u=b.pruchod;
   if(!u) return b.min;
+  if(u.dalsi)for(const a of u.dalsi)if(Math.abs((x-a.x)*a.nx+(z-a.z)*a.nz)<a.r)return b.min;
   const t=((x-u.x)*u.nx+(z-u.z)*u.nz)/u.r;
   return Math.abs(t)>=1 ? u.pata : b.min-u.oblouk*(1-Math.sqrt(1-t*t));
 }

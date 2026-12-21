@@ -38,7 +38,10 @@ vysvětluje panel **Data**.
 
 | Akce | Klávesnice a myš | Dotyk |
 | --- | --- | --- |
-| Chůze a běh | WASD nebo šipky, Shift zrychlí | Kolečko vlevo, na okraji běh |
+| Chůze a běh | WASD nebo šipky, Shift zrychlí | Kolečko vlevo, tlačítko Shift přepíná běh |
+| Nastoupit do auta, zastavit a vystoupit | E u auta na zemi | Auto, Nastoupit, Vystoupit |
+| Přidat plyn, brzdit a couvat, zatočit | W, S, A a D, mezerník pro prudké brzdění | Kolečko, Brzda |
+| Zrychlit za letu a za volantem | Drž Shift | Klepnutím na Shift zapnout a vypnout |
 | Rozhlížení | Táhni myší | Táhni po krajině |
 | Skok | Mezerník | Skok |
 | Jetpack a automatické přistání | J | Vzlétnout, Přistát |
@@ -49,9 +52,16 @@ vysvětluje panel **Data**.
 | Čas, roční období, počasí a zvuk | T | Hodiny |
 | Výhled bez panelů a návrat | C | Hodiny → Schovat panely, oko v rohu |
 | Přesun k blízkému chodníku nebo pěšině | U | Název místa → Přejít na ulici |
-| Zvýraznění původu dat | M | Data → Zvýraznit původ v krajině |
-| Co pochází z mapy, návod | I, H | Data, otazník |
+| Zvýraznění původu dat | M | Ovládání → M nebo Data → Zvýraznit původ v krajině |
+| Co pochází z mapy, návod | I, H | Data, Ovládání |
 | Návrat | Esc | Glóbus |
+
+**Ovládání** otevřeš otazníkem nebo klávesou H. Přímo v něm můžeš zvolit třeba M.
+K osobnímu autu nebo dodávce přijď po zemi na šest metrů. Pokud mezi vámi stojí plot,
+zkus bránu. **E** převezme i jedoucí vůz. Přepínač **V** ukáže přístrojovou desku.
+Dalším **E** zastavíš a vystoupíš na volné místo. Když není místo ani na jedné straně,
+popojeď. Za letu zůstává E pro stoupání. Jízda má zjednodušený model řízení, sklonu
+a kolizí. Odstavené auto si pamatuje právě načtená oblast.
 
 Přistání z glóbu zachová vybraný bod i na střeše. **Přejít na ulici** hledá v okruhu
 150 m místo na chodníku nebo pěší cestě s výhledem ve směru ulice. Volba se ukáže,
@@ -101,9 +111,9 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 - [Prostor](../assets/planeta/prostor.js) používá metry na východ, nahoru a na jih.
   Počátek pro vykreslování se posouvá ve stejných krocích jako síť dílů. Fyzika dál používá
   souřadnice výřezu, stejnou diagonálu trojúhelníků jako terén a index půdorysů s buňkami 32 m.
-  [Pohyb](../assets/planeta/pohyb.js) rozkládá snímek na kroky do 10 cm i při letu 48 m/s.
-  Budovy a terén zůstávají pevné i během změny detailu. Stromy, zábradlí, malé dekorace a lana
-  jsou průchozí. Mapa místy slučuje domy a nerozlišuje úrovně vozovek.
+  [Pohyb](../assets/planeta/pohyb.js) rozkládá snímek na kroky do 10 cm i při letu 120 m/s.
+  Budovy a terén zůstávají pevné i během změny detailu. Zblízka mají kmeny stromů kolizi.
+  Větve, drobné dekorace a lana zůstávají průchozí. Mapa místy slučuje domy a nerozlišuje úrovně vozovek.
 - [Krajina](../assets/planeta/krajina.js) používá Three.js a WebGL 2, sloučené stěny, okna
   vykreslená shaderem, instancované stromy, stínovou mapu, mlhu, pohyb listí a vodu s pěnou podle
   hloubky. [Lanovka](../assets/planeta/lanovka.js) a [pobřežní motivy](../assets/planeta/pobrezi.js)
@@ -117,7 +127,14 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
 - [Obrysy okolí](../assets/planeta/horizont.js) doplňují blízkou stínovou mapu.
   Ve vzorcích po 2,5 m sledujeme výšku střech a terénu podél směru světla a odrazu.
   Okna a louže tak zachytí i přibližné siluety sousedních domů. V noci dlažbu a mokrou
-  silnici nasvětlují lampy. Rozmístění lamp, přechodů a snížení obrubníků hra odhaduje.
+  silnici nasvětlují lampy. [Pouliční osvětlení](../assets/planeta/osvetleni.js) dává přednost
+  zmapovaným lampám, další světla podél ulic, přechody a snížení obrubníků hra odhaduje.
+  Vzdálená okna mají při zmenšení plynulý přechod ke svítící ploše. Noční svícení je simulace.
+- Vykreslení používá logaritmickou hloubku. U souběžných vrstev povrchu přidává malý odstup
+  podle druhu povrchu, šířky a směru cesty. Značení má přednost před vozovkou.
+  Sníh pokrývá také parkovací plochy bez průběžných vyjetých kolejí.
+- [Barva moře](../assets/planeta/barva-more.js) a pěna využívají i vzdálenost od břehu.
+  Odhad ovlivňuje vykreslení, hloubku vody pro pohyb hráče nemění.
 - [Vegetace](../assets/planeta/vegetace.js) používá vlastní textury kůry, listů, palmových
   větví a jehličí vytvořené v zařízení. Kolem blízkých stromů se přidávají kontaktní
   stíny a trsy trávy. Zblízka je místy vidět křížení ploch s listy.
@@ -125,8 +142,8 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   a [voda](../assets/planeta/hladina.js) sdílejí směr slunce, čas a stav počasí.
   Odraz krajiny využívá další kameru a menší obraz o delší straně nejvýše 384 px,
   v úsporném režimu 240 px. Při nízkém výkonu a vysoko nad hladinou zůstává odraz oblohy.
-- [Příprava souseda](../assets/planeta/proud.js) začíná ve vzdálenosti 532 m od středu v jedné
-  nebo obou osách. Druhý worker načítá souběžně, obě scény používají jeden renderer.
+- [Příprava souseda](../assets/planeta/proud.js) začíná ve vzdálenosti 532 m od středu
+  v jedné nebo obou osách, při rychlém letu nad 65 m/s už od 375 m. Druhý worker načítá souběžně, obě scény používají jeden renderer.
   Až jsou připravené i okolní díly, [převod souřadnic](../assets/planeta/cesta.js) předá
   směr, rychlost, stav jetpacku a nadmořskou výšku. V nové oblasti má přednost bezpečná výška
   nad zemí. Přechod po 846 m používá překryv obou výřezů, jejich středy jsou od sebe
@@ -135,12 +152,26 @@ pokrytí jednotlivých vrstev a upozorňuje na možná zkreslení.
   výšek se poslední známý okraj protahuje do oparu.
 - [Regionální podoba krajiny a zástavby](planeta-oblasti.md) se mění podle biomu, výšky,
   státu a mapového pokryvu. [Lidé, provoz a zvířata](planeta-zivot.md) jsou herní modely.
-  Auta sledují osy skutečných cest. Chodci a vozidla jsou průchozí a nesimulují všechny
-  dopravní předpisy. [Památky](planeta-pamatky.md) mají vlastní geometrii. U věže mají
+  Běžný provoz sleduje osy cest. [Řízení](../assets/planeta/rizeni.js) kontroluje obrys
+  vozu, prostor pod střechou, kola, sousední auta a volné místo pro výstup. Chodci
+  i vozidla mohou místy procházet překážkami. Hra nesimuluje všechny dopravní předpisy.
+- [Trasy](../assets/planeta/vedeni.js) spojují navazující úseky z vektorové mapy.
+  [Tramvaje](../assets/planeta/tramvaj.js) zpomalují u blízkých zastávek.
+  [Lanovky](../assets/planeta/lanovka.js) doplňují průvěs, podpěry a kabiny.
+  Tvary vozů, počet spojů, jejich směry i časy a pohyb [atrakcí](../assets/planeta/atrakce.js)
+  jsou ilustrativní. Provoz se neřídí skutečným jízdním řádem.
+- [Silniční tunely](../assets/planeta/tunely.js) spojují dvě průjezdné silnice pod horou,
+  pokud mapa obsahuje osu a výškový rozdíl dovoluje plynulý sklon. [Výřez](../assets/planeta/prurez-tunelu.js)
+  odstraňuje průnik země se světlým profilem tunelu, nad stropem ponechá hřeben.
+  Výška stropu, světla a [portál](../assets/planeta/portal.js) jsou odhady.
+  Pokud se na krátkou spojnici mezi tunely promítá nepřekonatelná skála,
+  může hra spojit dvojici do jednoho průjezdu. Městské podjezdy a neúplné osy
+  na okraji načteného výřezu mohou stále chybět.
+- [Památky](planeta-pamatky.md) mají vlastní geometrii. U věže mají
   kolize jen patky. Při vzdáleném pohledu se mohou v mapě skrýt malé detaily.
 - [Simulovaný den](../assets/planeta/pocasi.js) trvá 18 minut. Polohu světla ovlivňuje polokoule
   a herní čas. Čas lze zastavit. Proměnlivá obloha vybírá po 80 s další stav podle místa
-  a nadmořské výšky. Sníh i déšť lze zapnout ručně kdekoli. Poloha hvězd je ilustrativní.
+  a teploty u země i za letu. Sníh i déšť lze zapnout ručně kdekoli. Poloha hvězd je ilustrativní.
   [Roční období](../assets/planeta/obdobi.js) se řídí datem a polokoulí nebo ruční volbou.
   Pouze tlačítko **Načíst zdejší počasí a vítr** pošle prohlížený bod zaokrouhlený na
   setiny stupně do [Open-Meteo](https://open-meteo.com/en/docs) (CC BY 4.0).
@@ -190,6 +221,11 @@ WEBKIT=1 DOTYK=1 node tools/test_planeta_web.cjs
 OPAKOVANI=7 node tools/test_planeta_web.cjs
 CESTA=1 node tools/test_planeta_vypravy.cjs
 WEBKIT=1 DOTYK=1 BEZ_GPU=1 node tools/test_planeta_vypravy.cjs
+node tools/test_planeta_rizeni.cjs
+DOTYK=1 node tools/test_planeta_rizeni.cjs
+WEBKIT=1 node tools/test_planeta_rizeni.cjs
+node tools/test_planeta_hloubka.cjs
+WEBKIT=1 node tools/test_planeta_hloubka.cjs
 node tools/test_planeta_zvuk.cjs
 node tools/test_planeta_obdobi.cjs
 WEBKIT=1 node tools/test_planeta_obdobi.cjs

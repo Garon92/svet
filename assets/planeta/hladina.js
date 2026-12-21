@@ -33,6 +33,9 @@ vec3 vykresli(vec3 dir){
   // Místní hladina řeky nebo jezera neplatí pro další údolí.
   // Pokračování vody za okrajem povolíme jen od mokrého břehu sítě.
   if(jezero && max(abs(bod.x),abs(bod.z))>sirka*.5 && h<=0.) discard;
+  // Za čtvercem se textura opakuje posledním texelem. Ten může
+  // ležet na pevnině, jeho barva se nesmí vytáhnout až k obzoru.
+  if(!jezero)h=mix(h,15.,smoothstep(sirka*.5-70.,sirka*.5+128.,max(abs(p.x),abs(p.y))));
   float melko=1.-smoothstep(.0,3.3,h);
   float dal=1.-smoothstep(70.,640.,d);
   float detail=1.-smoothstep(.7,4.6,max(length(dFdx(p)),length(dFdy(p))));
@@ -43,6 +46,8 @@ vec3 vykresli(vec3 dir){
   vec2 vrasky=velke*.19+stredni*.144+drobne*.094;
   vec3 vlneni=vlna(p,h)*detail;
   vec2 sklon=(vrasky*(.35+.91*vitr)*(jezero?.82:1.)+vlneni.xy)*(.24+.76*dal);
+  // Dlouhé vlny nezmizí za hranicí detailu jemných vrásek.
+  if(!jezero)sklon+=vec2(.079,.148)*velke*(.68+vitr)*(1.-dal);
   // Větrné vlnky se skládají s kruhy dešťových kapek. V dálce
   // zůstane drobná textura bez blikajících hřbetů.
   if(d<48.){

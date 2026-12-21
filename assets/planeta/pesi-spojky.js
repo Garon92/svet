@@ -1,8 +1,8 @@
 // Krátký pěší tunel se může na rozhraní dlaždic rozpadnout. Sjednotíme
 // jen dvě větve pokračující v témže směru. ID sama nestačí, po agregaci
 // v mapě je sdílejí i vzdálené spojky.
-import { typ } from './ctvrt.js?v=dab74465';
-import { vBudove } from './prostor.js?v=dab74465';
+import { typ } from './ctvrt.js?v=52053080';
+import { vBudove } from './prostor.js?v=52053080';
 
 export function celeSpojky(tunely,konce,klic){
   const vetve=new Map();
@@ -66,11 +66,32 @@ function prurez(d,x,z,dx,dz,L){
   if(vBudove(d,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2)) return [p0,p1];
 }
 
+// Týž chodník bývá rozdělen uzly pro povrch nebo vstup. Sjednotíme
+// pouze sousední části jediné lomené čáry, bez přemostění chybějících dat.
+function primeUseky(body){
+  if(body.length<=2)return body;
+  const pole=[body[0]];
+  let j=0;
+  for(let i=2;i<body.length;i++){
+    const [x,z]=body[j],[u,v]=body[i];
+    const dx=u-x,dz=v-z,l=Math.hypot(dx,dz);
+    let uzavri=i-j>16 || l>178 || l<.12;
+    for(let k=j+1;k<i && !uzavri;k++){
+      const a=body[k][0]-x,b=body[k][1]-z;
+      const t=a*dx+b*dz;
+      if(t<0 || t>l*l || Math.abs(a*dz-b*dx)>.39*l)uzavri=true;
+    }
+    if(uzavri){j=i-1;pole.push(body[j]);}
+  }
+  pole.push(body.at(-1));
+  return pole;
+}
+
 export function presBlok(domy,trasy){
   const bunky=new Map(),klic=(x,z)=>Math.floor(x/48)*256+Math.floor(z/48);
   for(const d of domy){
-    if(!panel(d) || d.podchod || d.zed || d.diry?.length || d.p.length>72 || d.vyska<9 ||
-      d.x1-d.x0>200 || d.z1-d.z0>200) continue;
+    if(!panel(d) || d.podchod || d.zed || d.diry?.length || d.p.length>120 || d.vyska<9 ||
+      d.x1-d.x0>320 || d.z1-d.z0>320) continue;
     for(let x=Math.floor(d.x0/48);x<=Math.floor(d.x1/48);x++)
       for(let z=Math.floor(d.z0/48);z<=Math.floor(d.z1/48);z++){
         const k=x*256+z;
@@ -84,8 +105,9 @@ export function presBlok(domy,trasy){
   for(const t of trasy){
     if(t.trida!=='path' || !(t.w>0) || t.zakaz || t.bezPesich || t.most || t.koleje || t.w>4 ||
        !['footway','pedestrian','path'].includes(t.podtrida)) continue;
-    for(let i=1;i<t.p.length;i++){
-      const [x,z]=t.p[i-1],[u,v]=t.p[i],L=Math.hypot(u-x,v-z);
+    const p0=primeUseky(t.p);
+    for(let i=1;i<p0.length;i++){
+      const [x,z]=p0[i-1],[u,v]=p0[i],L=Math.hypot(u-x,v-z);
       if(L<8.2 || L>180) continue;
       const dx=(u-x)/L,dz=(v-z)/L,proverene=new Set();
       for(let j=3;j<L-3;j+=4){

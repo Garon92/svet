@@ -16,7 +16,7 @@ areálů i při podobném počtu cest. Jde o odhad provozu, stání a pohybu cho
 Ve scéně odpovídá jedna jednotka jednomu metru. [Cestovatel](../assets/planeta/cestovatel.js)
 měří včetně přilby zhruba 1,80 m. Výšku očí 1,59 m pro pohled z první osoby
 i pro dalekohled [odvozujeme z rozměrů kostry](../assets/planeta/meritko.js).
-Při chůzi rychlostí 1,42 m/s i při běhu rychlostí 3,2 m/s se krok řídí
+Při chůzi rychlostí 1,42 m/s i při běhu rychlostí 8,4 m/s se krok řídí
 skutečně překonanou vzdáleností. Na rovině vyskočíš do výšky přibližně 49 cm.
 [Hráč](../assets/planeta/pohyb.js) vystoupí na obrubník a v podchodu ho při
 vzletu zastaví strop. Kamera za postavou se před zdí přiblíží. Když zbývá
@@ -42,12 +42,30 @@ nákup či zvednou fotoaparát. Za deště někteří chodci rozevřou deštník
 V zimě si obléknou bundu, šálu a čepici. Za horka potkáš častěji lidi
 v krátkých kalhotách a tričku. Oblečení ovlivňuje aktivita a počasí.
 Při zapnutém místním počasí má přednost teplota z předpovědi. Jinak ji hra
-odhaduje podle přírodního pásu, nadmořské výšky, roční a denní doby.
+[odhaduje](../assets/planeta/zivot-teplota.js) podle zeměpisné šířky,
+přírodního pásu, nadmořské výšky, roční a denní doby. V tropické nížině
+proto potkáš lidi s krátkými rukávy i v prosinci. Naopak na přilehlých horách
+může být o několik stupňů chladněji.
 
 Účes, tělesné proporce, odstín pleti a doplňky se mezi postavami liší.
-Hra těmto znakům nepřiřazuje žádnou národnost. Neznáme složení skutečného
-davu na ulici. Rozdíly mezi místy se projevují především v oblečení,
-činnostech a hustotě pohybu.
+V celé hře se používá stejná paleta odstínů. Jejich četnost se plynule
+mění se zeměpisnou šířkou a na obou stranách státní hranice zůstává stejná.
+Jde o výtvarnou volbu. Hra postavám nepřiřazuje národnost ani etnický
+původ a nezná složení skutečného davu na ulici.
+
+## V létě na pláži
+
+Zkus v poledne letět podél písčitého břehu. Na [pláži](../assets/planeta/zivot-plaz.js)
+si lidé rozkládají osušky, odpočívají pod slunečníkem nebo se v plavkách
+procházejí podél vody. V mělčině se brodí, dál od břehu plavou kraulem.
+Pro plavce se hledá souvislý úsek vody s místem i na záběr paží.
+Při ochlazení, silnějším dešti, sněžení a za tmy plavci mizí.
+
+Hra vybírá pás písku přiléhající k vodě podle označení pláže v mapě
+nebo odhadu z povrchu pobřeží. Zohledňuje místní ruch, teplotu vzduchu
+a přibližnou hloubku v modelu. Nezná skutečnou teplotu ani kvalitu vody,
+proudění či přístupnost pro veřejnost. Zobrazené koupání nelze použít
+jako doporučení, kde se koupat.
 
 [Chodci](../assets/planeta/zivot-chodci.js) porovnávají volné místo před
 sebou i po stranách. Při míjení odhadují, kam druhý člověk dojde za další
@@ -80,7 +98,9 @@ Pokud strana jízdy chybí, jedoucí auta a kola vynecháme.
 [Modely vozů](../assets/planeta/zivot-vozy.js) mají různé rozvory,
 poloměry pneumatik a tvary střech a podběhů. Krátká městská auta se častěji
 objevují v úzkých rušných ulicích. Na širších cestách mimo města je větší
-šance potkat pick-up. Míjejí tě i sedany, kombi, SUV a dodávky.
+šance potkat pick-up. Míjejí tě i sedany, kombi, SUV, kupé, vícemístné
+rodinné vozy a dodávky. Odhad podílů jednotlivých karoserií se liší
+podle skupin zemí i mezi ulicemi ve stejném městě.
 Hra přidává skútry častěji v teplých oblastech a v části jižní a jihovýchodní
 Asie a východní Afriky i motorové rikši. Jde o výtvarný odhad podle prostředí.
 Hra nemá údaje z registru vozidel ani z dopravních kamer.
@@ -91,6 +111,9 @@ Hra nemá údaje z registru vozidel ani z dopravních kamer.
   ze stejných souřadnic. Před vstupem na přechod se chodec rozhlédne.
   Na široké pěší lávce se lidé rozptýlí po celé šířce, někteří se zastaví
   u zábradlí a vyfotí si výhled. Ruch tu ovlivňuje zástavba na obou březích.
+  Na molu mají pod nohama palubu ve stejné výšce jako hráč. U delších
+  mol v marínách se mohou procházet i bez zakreslené pěšiny. Na svahu a při
+  překročení obruby se výška opory u blízkých lidí počítá pro každou nohu zvlášť.
   Na březích tří připravených výprav se procházejí i po ručně navržených trasách.
 - Od osmi do sedmi večer potkáš nakupující. Brzy ráno a později odpoledne
   přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne.
@@ -102,7 +125,10 @@ Hra nemá údaje z registru vozidel ani z dopravních kamer.
   u stojanů a stanovišť sdílených kol. V Nizozemsku a Dánsku má hra
   navíc vyšší základní odhad využití kola.
 - Pro auta vybíráme úseky delší než 35 metrů s šířkou alespoň pět metrů,
-  u vyznačených jednosměrek tři metry. Šířka je orientační. Na konci
+  u vyznačených jednosměrek tři metry. Šířka je orientační. V bočních
+  ulicích hledáme dva uzly silniční sítě. Poslední část slepé uličky,
+  vjezd k domu a průjezd parkovištěm do běžného provozu nezařazujeme.
+  Na obslužných cestách je provoz řidší. Na konci simulovaného úseku
   obousměrné ulice auto zpomalí a po půlkruhu se vrátí opačným pruhem.
   Na jednosměrce začne znovu na začátku. Z online map využíváme také typ
   cesty a dostupná omezení vstupu. Připravené výpravy obsahují méně údajů.
@@ -127,6 +153,12 @@ Skutečné dopravní značky, světelné fáze i místní pravidla se mohou liš
 Na velmi složitých křižovatkách nebo při načtení nového kusu mapy se mohou
 dva modely překrýt. Hra nesimuluje nehody.
 
+Při [převzetí auta](../assets/planeta/zivot-ridic.js) hra odebere vybraný
+vůz z provozu a použije stejnou karoserii a barvu v ovládaném modelu.
+Při vystoupení ho vrátí na místo, kde jsi zastavil. Chodci a řidiči v okolí
+berou v úvahu i jeho šířku, délku a natočení. Parkování trvá jen v načtené
+scéně. Totožnost řízeného vozu se zachová i při přechodu do sousedního výřezu.
+
 ## Parkoviště
 
 Kde je v mapě obrys parkoviště, navrhne hra [rozvržení míst](../assets/planeta/zivot-stani.js).
@@ -140,15 +172,23 @@ stejný návrh. Auta se mohou lišit směrem zaparkování a drobným natočení
 Část míst necháváme prázdných. Hra vynechá auta na prudkém svahu, v budově
 nebo u místa přistání. Obsazenost ani přesný počet a rozměry stání z mapy neznáme.
 
-## Lodě v přístavu
+## Lodě v přístavu a na moři
 
 [Rozmístění lodí](../assets/planeta/zivot-lode.js) vychází z obrysů či os mol,
 marín, kotvišť a zastávek přívozu v online mapě. U mola v maríně může vzniknout
 řada plachetnic, kajutových lodí a menších člunů. U jiných mol zkoušíme
 podélné stání a v pracovních přístavech přibývají lodě s volnou zadní
-palubou. Pro přívoz hledáme delší stranu mola poblíž značky zastávky.
-Jestliže mapa v okolí neuvádí žádná mola ani vhodná kotviště,
-samotná vodní plocha pro přidání lodí nestačí.
+palubou. Dlouhé molo v pracovním přístavu může pojmout i menší nákladní loď.
+Někdy mapa zná jen bod. V jeho okolí hledáme prostor na vodě, menší
+čluny se pak pohupují na více místech u břehu. V teplejších krajích můžeš
+spatřit úzký člun se stříškou, jinde veslici se složenými vesly.
+
+[Plavby přívozů](../assets/planeta/zivot-plavba.js) vycházejí z úseků
+mapových linek. V husté síti zastávek nebo u krátkých mol se častěji
+objeví menší linkové lodě. Nekopírujeme jízdní řády ani celou trasu.
+Na volné hladině před obydleným pobřežím a v blízkosti přístavů se
+mohou ukázat plachetnice pod plachtami, rybářské a motorové lodě.
+Tyto okruhy jsou celé vymyšlené. Na samotný pustý oceán hra lodě nesází.
 
 Kontrolujeme hloubku pod délkou a šířkou trupu, nábřeží, budovy, blízké
 mosty a sousední plavidla. U vody se spádem používáme místní hladinu.
@@ -190,7 +230,15 @@ Na novém výřezu mapy hra u ptáků nejdřív prozkoumá vhodná místa ve sm�
 počátečního pohledu. Při dalším otáčení kamery už stanoviště nepřesouvá.
 Holubi se zvednou před blížícím se člověkem, drobní ptáci v zeleni
 poskakují a přeletují v krátkých obloucích. U břehů řek a rybníků
-ověřujeme celý prostor pro plavání i otáčení kachen.
+ověřujeme celý prostor pro plavání i otáčení kachen. Na výřezu s mořem,
+ústím řeky nebo nejistým pobřežím je vynecháme. U obydleného mořského
+břehu nebo pláže se místo nich mohou objevit plachtící rackové.
+
+V tropickém lese se rozhlédni i nad hlavou. Hra hledá skutečně vykreslený
+vysoký kmen a na jeho volné straně vytvoří [větev](../assets/planeta/zivot-vetve.js).
+Při přiblížení může pták vzlétnout a po krátkém oblouku znovu usednout.
+Malpy na větvi zvedají k tlamě potravu. Aby byly ze země dobře vidět,
+hra je i ptáky často ukazuje na nižších větvích.
 
 [Výběr prostředí](../assets/planeta/zivot-zvirata.js) kombinuje stát, biom,
 polohu, výšku nad mořem a místní pokryv. Používáme jen některé části
@@ -205,7 +253,9 @@ určit nebo je pod námi jen oceán, tato vrstva zůstane prázdná.
 | U země v amazonském pralese | Modří motýli rodu Morpho a za šera častěji tapír jihoamerický | [Muzejní doklad z brazilského státu Amazonas](https://mczbase.mcz.harvard.edu/guid/MCZ%3AEnt%3A212637), [výzkum motýlů rodu Morpho](https://www.nature.com/articles/s41467-021-27549-1) a [prostředí tapíra](https://animaldiversity.org/accounts/Tapirus_terrestris/) |
 | Poblíž amazonského břehu | Skupina kapybar | [Animal Diversity Web o kapybarách](https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/) |
 | Na náměstí, ve volném prostoru mezi domy, na chodníku či široké lávce | Hejno holubů, které před tebou vzlétne | [Rozšíření holubů](https://animaldiversity.org/accounts/Columba_livia/) |
-| U břehu ve vybraných zemích Evropy, Japonsku, USA a Kanadě | Kachna divoká s kačerem | [Rozšíření, prostředí a vzhled](https://animaldiversity.org/accounts/Anas_platyrhynchos/) |
+| Na větvích v části amazonského pralesa | Tukan a malpy | [Prostředí tukanů v San Diego Zoo](https://animals.sandiegozoo.org/animals/toucan) a [areál jedné z malp v Amazonii](https://animaldiversity.org/accounts/Cebus_apella/) |
+| V deštných lesích Bornea a části Konžské pánve | Zoborožec | [Zoborožci afrických a asijských lesů](https://animals.sandiegozoo.org/animals/hornbill) |
+| U vnitrozemské vody ve vybraných zemích Evropy, Japonsku, USA a Kanadě | Kachna divoká s kačerem | [Rozšíření, prostředí a vzhled](https://animaldiversity.org/accounts/Anas_platyrhynchos/) |
 | Na okraji lesa ve vybraných zemích Evropy a v Japonsku | Liška obecná | [Prostředí lišky](https://animaldiversity.org/accounts/Vulpes_vulpes/) |
 | Na savaně Keni a Tanzanie | Pasoucí se zebry | [African Wildlife Foundation o zebrách](https://www.awf.org/wildlife-conservation/zebra) |
 
@@ -233,7 +283,9 @@ z geometrických těles. Každý typ sdílí jednu geometrii a vykresluje se př
 `InstancedMesh`. Shader otáčí klouby, kola i hlavy, liší barvy oděvů a
 vzor pruhů zeber. Stejný pohyb využívají stíny. V jednom snímku se vykreslí
 nejvýše 25 jedinců každého typu do vzdálenosti 188 metrů, v úsporném režimu
-devět do 125 metrů.
+devět do 125 metrů. Lodě mají samostatný vzdálený model s jednodušší
+geometrií. Za vhodných podmínek jsou vidět až přes kilometr daleko,
+v úsporném režimu asi půl kilometru.
 
 Příkaz `node tools/test_planeta_zivot.mjs` ověří bez sítě tři výpravy,
 oba směry jízdy, neznámou stranu provozu, den a noc, moře, opakovatelnost
@@ -249,6 +301,12 @@ a mosty. Soubor `tools/test_planeta_zvirata.mjs`
 kontroluje vhodnost prostředí, let ptáků, míjení kmenů a střídání dne a noci.
 Ověřuje i tipy v nabídce, šířku vodní plochy, chůzi psa s vodítkem a rozdíl
 mezi pěším a železničním mostem.
+Další kontroly lze spustit bez sítě příkazem
+`node --test tools/test_planeta_zivot_*.mjs`. Pokrývají převzetí a parkování
+auta, slepé ulice, omezení vjezdu, denní i sezonní podmínky na pláži,
+došlap na molo, souvislou vodu v trase lodí, mořské pobřeží, teplotu
+v pralese a načítání i odebírání kmenů se zvířaty. Ověřují chování
+modelu, nikoli shodu počtů lidí, zvířat a lodí se skutečností.
 S [lokálním serverem](vyvoj.md) a Playwrightem lze spustit
 `node tools/test_planeta_zvuk.cjs` a pro WebKit `WEBKIT=1 node tools/test_planeta_zvuk.cjs`.
 Test v paměti vytvoří sedmnáct zvukových scén a porovná levý a pravý kanál

@@ -1,10 +1,10 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=dab74465';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=52053080';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=dab74465';
-import { lzeZastresit } from './domy.js?v=dab74465';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=dab74465';
-import { sikmyPrurez } from './strechy.js?v=dab74465';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=dab74465';
+import { meze, omez, generator } from './prostor.js?v=52053080';
+import { lzeZastresit } from './domy.js?v=52053080';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=52053080';
+import { sikmyPrurez } from './strechy.js?v=52053080';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=52053080';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -309,12 +309,15 @@ export function modelDomu(b, data, profil, teren, okoli) {
     zdroj='patra';
   }
   const celek=okoli?.zalozeni?.(b,teren);
+  // Hrubá výška 5 m v dlaždici nemusí být změřená. Rozhodnutí o vzhledu
+  // porovnáme ještě s výsledkem odhadu z okolí a rastru výšek.
+  if(b.obchodniDum==='prodejna' && v>14.5)b={...b,obchodniDum:undefined};
   b=odhadPrvku(b,profil,celek,m2,v);
   const spodek = podlaha > 0 && podlaha < v-.1 ? podlaha : 0;
   const {povrch,clanek,pagoda}=rozlis(b,profil,celek,m2,v,spodek);
   const rozpeti = Math.min(box.x1-box.x0, box.z1-box.z0);
   const sport=povrch===zed.sport;
-  const nakupy=['retail','supermarket','mall','department_store','shop'].includes(b.typ);
+  const nakupy=b.obchodniDum || ['retail','supermarket','mall','department_store','shop'].includes(b.typ);
   // U typických hal hledáme valenou střechu s dlouhou vodorovnou osou.
   // Plochá střecha z mapy nebo vyrovnaný výškový profil mají přednost.
   const klenuti=sport && !b.tvar && m2>=300 && v>=5.6 && v<=26 && !(b.levels>2) &&
@@ -323,12 +326,12 @@ export function modelDomu(b, data, profil, teren, okoli) {
   const sikma = ['gabled','hipped','pyramidal','half-hipped','half_hipped','mansard','gambrel',
     'onion','dome','round','skillion','saltbox'].includes(b.tvar);
   const stred = profil.region==='stred';
-  const arch=sport ? typ.hala : nakupy && !spodek && v<=10 ? typ.obchod :
+  const arch=sport ? typ.hala : nakupy && !spodek && (v<=10 || b.obchodniDum) ? typ.obchod :
     architektura(b,profil,mistni,m2,v,rozpeti,povrch);
   const sklon=b.dmp && Number.isFinite(b.sklonDmp) && b.sklonDmp>=0 ? b.sklonDmp : null;
   const lzeOdhadnout=povrch==null || povrch===zed.lod || povrch===zed.pavilon || povrch===zed.oblouk;
   const mestsky=arch===typ.palac || arch===typ.mestsky;
-  const odhadSklonu = lzeOdhadnout && (!nakupy || sklon>=1.65) && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
+  const odhadSklonu = lzeOdhadnout && !b.obchodniDum && (!nakupy || sklon>=1.65) && !clanek && !b.tvar && !spodek && !celek?.pavilon &&
     v<(mestsky ? 36 : 27) && rozpeti<96 && m2<(mestsky && b.diry ? 6500 : 4700) &&
     (sklon==null || sklon>=.7 && sklon<1.65 ? nahoda()<sklonStrechy(arch,mistni,profil,v) : sklon>=1.65);
   const stit = !b.kamen && !b.greenhouse && v>=2.6 && rozpeti>=(sikma && b.vyskaStrechy>0 ? .23 : 1.8) &&
@@ -377,6 +380,7 @@ export function modelDomu(b, data, profil, teren, okoli) {
   }
   if (clanek) d.clanek=true;
   if (povrch) d.zed=povrch;
+  if(b.drik || b.odhadZony)d.odvozenyTvar=true;
   if(sport) d.sportovniHala=true;
   if(klenuti && stit) d.odvozenyTvar=true;
   if(['apartments','flats','dormitory'].includes(b.typ)) d.bytovy=true;
@@ -395,6 +399,11 @@ export function modelDomu(b, data, profil, teren, okoli) {
   vlastnostiPruceli(d,b,arch,mistni);
   if(b.vchody?.length && !spodek) d.vchody=b.vchody;
   if(!spodek && !povrch && !d.hospodarska && !d.sklenik && d.vyska>=2.6){
+    if(b.obchodniDum && !d.pruceli?.presne && d.vyska<40){
+      d.obchodniDum=b.obchodniDum;
+      if(b.material==='glass')d.obchodniDum='sklo';
+      d.prodejna=true;
+    }
     if(nakupy && v<7.6 && !b.levels && !interval) d.patra=1;
     if(b.obchody?.length && ![typ.chram,typ.skola,typ.ustav].includes(arch)){
       d.obchody=b.obchody;

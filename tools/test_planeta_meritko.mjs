@@ -39,7 +39,7 @@ test('Chůze, běh, chodník, výskok a kamera u stěny', () => {
   krok(1,1,0,0,false);
   blizko(p.x,1.42);
   krok(1,1,0,0,true);
-  blizko(p.x,4.62);
+  blizko(p.x,9.82);
   skok();
   krok(.32,0,0,0,false);
   assert.ok(p.vyska>.47 && p.vyska<.52);

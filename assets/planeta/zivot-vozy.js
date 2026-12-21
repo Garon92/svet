@@ -6,32 +6,51 @@ export const vozy={
   sedan: [4.57,1.81,1.445,.332,2.72,-.285,-.108,.173,.345],
   kombi: [4.65,1.84,1.525,.329,2.77,-.272,-.128,.344,.442],
   suv:   [4.38,1.87,1.679,.365,2.66,-.294,-.142,.272,.405],
+  mpv:   [4.67,1.81,1.838,.325,2.911,-.355,-.22,.366,.438],
+  kupe:  [4.36,1.839,1.334,.344,2.64,-.248,-.07,.124,.382],
   pickup:[5.04,1.927,1.826,.394,3.04,-.235,-.116,.104,.129],
 };
 const lak=-5,sklo=-7,kov=0x9ca7ac,plast=0x181e24,guma=0x202126,mat=0x35434a,bila=0xf5f2e8;
 
-// Pravděpodobnosti jsou herní pomůcka. Velké vozy se hůře vejdou do
-// úzkých ulic a mezi stání. Provoz neodvozujeme od vzhledu řidiče.
+// Herní váhy siluet, nikoli statistika registrací. Velikost ulice,
+// použití pro zásobování a hustota zástavby působí i uvnitř zemí.
+// Skupiny se překrývají, neomezují výběr na jediný druh vozidla.
+const pracovni=new Set(['USA','CAN','AUS','NZL','MEX','ARG','ZAF','THA']);
+const maleVozy=new Set(['JPN','KOR','ITA','FRA','ESP','PRT','GRC','GBR','IND','PAK','IDN','BRA']);
+const kombiky=new Set(['CZE','SVK','POL','DEU','AUT','CHE','SWE','FIN','NOR','DNK','NLD','BEL','HUN']);
+const viceMist=new Set(['JPN','IDN','MYS','PHL','THA','IND','PAK','KEN','UGA','ZAF','GHA','TZA','NGA']);
+const dveKola=new Set(['VNM','IDN','THA','TWN','KHM','MYS','PHL','MMR','LAO','IND','LKA','NPL','UGA','RWA','BEN','BFA']);
+const triKola=new Set(['IND','LKA','BGD','PAK','NPL','THA','KHM','PHL','IDN','MMR','KEN','TZA','UGA','NGA','ETH','PER']);
 export function vozidloUlice(oblast,w,ruch,trida,znak) {
+  const stat=oblast?.stat||oblast?.odhadJizdy;
   const dalnice=trida==='motorway'||trida==='trunk';
   const teplo=['tropy','sucho','savana','more'].includes(oblast?.pas);
-  const riksa=['IND','LKA','BGD','PAK','NPL','THA','KHM','PHL','IDN','MMR','KEN','TZA','UGA'].includes(oblast?.stat||oblast?.odhadJizdy);
-  if(!dalnice && riksa && znak<(w<8 ? .22:.105)) return 'riksa';
-  if(!dalnice && znak>(.986-(teplo ? .12:.021)-ruch*(teplo ? .22:.066))) return 'skutr';
-  if(!dalnice && znak>.631 && znak<.746 && w>=6.5) return 'dodavka';
-  if(w>=5.6 && ruch<.245 && znak>.49 && znak<.58) return 'terenni';
+  const rozvoz=trida==='service'||trida==='minor'||trida==='tertiary';
+  const skutr=dveKola.has(stat) ? .266+.206*ruch : teplo ? .121+.191*ruch : .027+.061*ruch;
+  if(!dalnice && triKola.has(stat) && znak<(w<8 ? .22:.105)) return 'riksa';
+  if(!dalnice && znak>1-skutr) return 'skutr';
+  const sluzby=rozvoz ? .142 : dalnice ? .05 : .103;
+  if(znak>.435 && znak<.435+sluzby && w>=5.92) return 'dodavka';
+  if(w>=5.6 && ruch<.245 && znak>.334 && znak<.427) return 'terenni';
   return 'auto';
 }
 export function vyberVozu(oblast,w,ruch,znak,stoji) {
+  const stat=oblast?.stat||oblast?.odhadJizdy;
   const mesto=ruch>.56, sirsi=w>=8.25, uzke=w<6;
-  const velke=(!mesto && !uzke && ['step','savana','sucho','hory'].includes(oblast?.pas)) || (sirsi && !mesto);
-  const obytna=uzke || mesto;
-  const prace=stoji ? 0 : velke ? .213 : obytna ? .006 : .052;
-  if(znak<prace) return 'pickup';
-  const f=(znak-prace)/(1-prace);
-  if(f<(uzke ? .47 : mesto ? .339 : velke ? .096 : .215)) return 'male';
-  if(f<(velke ? .32 : obytna ? .69 : .55)) return 'sedan';
-  if(f<(velke ? .48 : .762)) return 'kombi';
+  const kraj=(!mesto && !uzke && ['step','savana','sucho','hory'].includes(oblast?.pas)) || (sirsi && !mesto);
+  const velke=pracovni.has(stat), male=maleVozy.has(stat);
+  // Dlouhý pick-up i s nárazníky přesahuje délku běžného stání.
+  const vahy=[
+    ['pickup',stoji ? 0 : (kraj ? 18 : uzke ? 1 : 4)*(velke ? 2.8 : 1)],
+    ['male',(uzke ? 47 : mesto ? 32 : kraj ? 9 : 20)*(male ? 1.59 : velke ? .49 : 1)],
+    ['sedan',32],
+    ['kombi',kombiky.has(stat) ? 29 : velke ? 4 : 11],
+    ['kupe',uzke ? 2 : 5],
+    ['mpv',viceMist.has(stat) ? 23 : 8],
+    ['suv',(kraj ? 33 : uzke ? 15 : 23)*(velke ? 1.88 : 1)],
+  ];
+  let cil=znak*vahy.reduce((a,b)=>a+b[1],0);
+  for(const [druh,vaha] of vahy) if((cil-=vaha)<0) return druh;
   return 'suv';
 }
 
@@ -65,11 +84,12 @@ export function karoserie(m,druh,typ) {
   const [delka,sirka,H,r,rozvor,a,b,c,d]=vozy[druh];
   const W=sirka*.5,L=delka*.5, R=r+.043;
   const stoji=typ==='stani'||typ==='zaliv', suv=druh==='suv', pickup=druh==='pickup', kombi=druh==='kombi';
+  const kupe=druh==='kupe', mpv=druh==='mpv';
   const vysoke=suv||pickup;
   const lampy=stoji ? 0xc3cdda:-4,brzda=stoji ? 0x931620:-6,smer=stoji ? 0xb15b24:-17;
   const podlaha=vysoke ? .23:.156;
   const osa=[-rozvor*.5-.021,rozvor*.5-.021];
-  const kapota=.552*H+.046, nos=kapota-(pickup ? .091:suv ? .145:.186);
+  const kapota=(mpv?.479:.552)*H+.046, nos=kapota-(pickup ? .091:suv ? .145:kupe?.137:.186);
   const hrana=z=>kapota+.068*(z/L+.5);
   const sirkaV=z=>W*(1-.211*Math.max(0,(Math.abs(z/L)-.72)/.28)**2);
   if(typ==='terenni') {
@@ -151,8 +171,15 @@ export function karoserie(m,druh,typ) {
     tyc(plast,base(Z[3]-.105),[C[0],C[1]-.054,C[2]-.035],.023);
     tyc(kov,[A[0],A[1]-.024,A[2]],[D[0],D[1]-.024,D[2]],.005);
     tyc(plast,A,D,.018);
-    const pricka=Z[1]+(Z[2]-Z[1])*(pickup ? .52:kombi ? .38:.47);
+    const pricka=Z[1]+(Z[2]-Z[1])*(pickup ? .52:kombi || mpv ? .38:kupe?.76:.47);
     tyc(plast,base(pricka),strop(pricka),.043);
+    if(mpv) {
+      // Posuvné zadní dveře, třetí řada oken a vodicí lišta.
+      tyc(plast,base(pricka+.89),strop(pricka+.89),.048);
+      box(mat,s*(W-.003),.838,pricka+.918,.009,.009,.74);
+      box(plast,s*(W-.005),.595,pricka+.951,.009,.309,.007);
+      tyc(lak,[s*.7,H-.111,Z[2]],[s*.715,H-.189,Z[3]],.06);
+    }
     if(kombi||suv) tyc(plast,base(Z[2]-.26),strop(Z[2]-.31),.027);
     if(kombi||suv) {
       const l=Z[1]+.14,p=Z[2]-.095;
@@ -160,7 +187,7 @@ export function karoserie(m,druh,typ) {
       for(const z of [l,p]) box(plast,s*W*.676,H-.002,z,.034,.036,.099);
     }
     // Kliky, zrcátka a jemná spára oddělující dveře.
-    for(const z of [pricka-.206,Math.min(Z[2]-.09,pricka+.744)]) {
+    for(const z of kupe ? [pricka-.206] : [pricka-.206,mpv ? pricka+.176 : Math.min(Z[2]-.09,pricka+.744)]) {
       oval(plast,s*W,hrana(z)-.141,z,.012,.029,.114);
       box(kov,s*(W+.009),hrana(z)-.13,z,.013,.012,.097);
     }
@@ -186,6 +213,12 @@ export function karoserie(m,druh,typ) {
     box(kov,u*.577,podlaha+.167,-L-.098,.108,.008,.006);
     box(0x951515,u*.572,podlaha+.159,L+.083,.091,.013,.009);
     tyc(mat,[u*.313,y-.055,L+.047],[u*.334,podlaha+.231,L+.081],.005);
+    if(mpv) tyc(brzda,[u*.728,y,L+.052],[u*.732,y+.564,L-.169],.055);
+    if(kupe) {
+      box(plast,u*.457,y-.012,L+.038,W*.421,.023,.013);
+      box(brzda,u*.432,y-.021,L+.058,W*.441,.012,.007);
+      box(lak,u*.559,hrana(L)-.056,.945*L,.216,.042,.124);
+    }
     if(kombi||suv) tyc(brzda,[u*.693,y,L+.046],[u*.743,y+.101,L+.014],.014);
     if(!pickup) {
       oval(kov,u*.502,podlaha+.035,L+.069,.08,.034,.048);
@@ -221,6 +254,10 @@ export function karoserie(m,druh,typ) {
   }
   box(kov,0,hrana(L)-.229,L+.042,.043,.024,.012);
   tyc(mat,[-W*.69,podlaha+.21,L+.085],[W*.69,podlaha+.21,L+.085],.009);
+  if(kupe) {
+    plech(lak,0,hrana(L)+.02,L-.06,W*.819,.017,.106);
+    box(plast,0,podlaha+.027,-L-.063,W*.771,.019,.083);
+  }
   if(pickup) {
     box(plast,0,hrana(.83*L)+.052,.616*L,W*.864,.018,.341*L);
     box(lak,0,hrana(.97*L)+.066,.953*L,W*.879,.091,.045);

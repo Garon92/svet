@@ -1,7 +1,7 @@
 // Jedna ulice může v mapě končit na hraně dlaždice nebo uprostřed
 // křižovatky. Pro pohyb spojíme pouze odpovídající konce jejích os.
 // Původní polylinie (i fyzika, dlažba a mosty v mapě) se nemění.
-import { generator, omez } from './prostor.js?v=dab74465';
+import { generator, omez } from './prostor.js?v=52053080';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 function konec(silnice,i) {
@@ -18,19 +18,25 @@ function souhlas(a,b) {
   if(u===v || !!u.bezPesich!==!!v.bezPesich || u.trida!==v.trida ||
     u.podtrida!==v.podtrida || Math.abs(u.w-v.w)>.05 ||
     (a.x-b.x)**2+(a.z-b.z)**2>.42**2) return false;
+  // Zákaz stání z jedné části ulice nesmí zmizet po spojení se
+  // sousední osou. U protisměrných linií jsou levá a pravá opačně.
+  if(u.parkovani || v.parkovani) {
+    for(let i=0;i<2;i++) if((u.parkovani?.[i]||0)!==(v.parkovani?.[a.i===b.i?1-i:i]||0)) return false;
+  }
   const tam=(u.jednosmerka||0)*(a.i ? 1 : -1);
   const odtud=(v.jednosmerka||0)*(b.i ? -1 : 1);
   return tam===odtud;
 }
 
 function spoj(casti) {
-  const puvod=casti[0].silnice, p=[], vysky=[], zebry={};
+  const puvod=casti[0].silnice, p=[], vysky=[], zebry={}, kraje={};
   let prechod=false, most=false;
   for(const {silnice:u,i:obracene} of casti) {
     const k=obracene ? u.p.length-1 : 0;
     if(!p.length) p.push(u.p[k]);
     for(let n=1;n<u.p.length;n++) {
       const i=obracene ? k-n+1 : n;
+      if(u.kraje?.[i]) kraje[p.length]=obracene ? [...u.kraje[i]].reverse() : u.kraje[i];
       if(u.zebry?.[i]) {
         const [x,z]=u.p[i], [a,b]=u.p[i-1];
         const d=Math.hypot(x-a,z-b);
@@ -41,7 +47,9 @@ function spoj(casti) {
       p.push(u.p[obracene ? i-1 : i]);
     }
   }
-  return {...puvod,p,most,usekyMostu:most ? vysky : undefined,
+  return {...puvod,p,most,kraje:Object.keys(kraje).length ? kraje : undefined,
+    parkovani:puvod.parkovani && casti[0].i ? [...puvod.parkovani].reverse() : puvod.parkovani,
+    usekyMostu:most ? vysky : undefined,
     jednosmerka:(puvod.jednosmerka||0)*(casti[0].i ? -1 : 1),zebry:prechod ? zebry : undefined};
 }
 
@@ -190,5 +198,84 @@ export function vyhlidky(trasa,lide,cesta,dlazba,budova,ruch,rng) {
       pridej('rozhovor',.71,.89,-1,-.31);
       if(rng()<.59) pridej('rozhovor',0,1.81,.06,1);
     }
+  }
+}
+
+// Z mapy neznáme počet jízd k jednotlivým domům. Simulujeme průjezd
+// jen mezi uzly silniční sítě. Vjezd na dvůr ani pokračování po pěšině
+// neudělají ze slepé obytné uličky průjezdnou. Oříznutí na okraji
+// mapového výřezu naopak nepovažujeme za skutečný konec silnice.
+export function prujezdnost(trasy,okraj=1100) {
+  const bunky=new Map(),index=x=>Math.floor(x/24);
+  const vedlejsi=t=>t==='minor'||t==='service'||t==='living_street'||t==='residential'||t==='track';
+  const prijezd=u=>u.trida==='service'||u.trida==='track'||['driveway','parking_aisle','alley'].includes(u.podtrida);
+  const prujezd=u=>!u.zakaz&&!u.koleje&&!prijezd(u)&&u.w>=3 &&
+    !['rail','path','pedestrian','busway'].includes(u.trida) &&
+    !['footway','steps','pedestrian','cycleway'].includes(u.podtrida);
+  for(const u of trasy) {
+    if(!prujezd(u)) continue;
+    for(let i=1;i<u.p.length;i++) {
+      const [x,z]=u.p[i-1],[a,b]=u.p[i],dx=a-x,dz=b-z,d=dx*dx+dz*dz;
+      if(d<.01) continue;
+      const s={u,x,z,dx,dz,d,most:!!(u.usekyMostu ? u.usekyMostu[i] : u.most)};
+      for(let j=index(Math.min(x,a)-1.2);j<=index(Math.max(x,a)+1.2);j++)
+        for(let l=index(Math.min(z,b)-1.2);l<=index(Math.max(z,b)+1.2);l++) {
+          const k=j*65536+l;
+          if(!bunky.has(k)) bunky.set(k,[]);
+          bunky.get(k).push(s);
+        }
+    }
+  }
+  function spojeno(u,i) {
+    const [x,z]=u.p[i];
+    if(Math.max(Math.abs(x),Math.abs(z))>=okraj) return true;
+    const most=!!(u.usekyMostu ? u.usekyMostu[i||1] : u.most);
+    const okoli=bunky.get(index(x)*65536+index(z));
+    if(!okoli) return false;
+    for(const s of okoli) {
+      if(s.u===u) continue;
+      const a=x-s.x,b=z-s.z;
+      const t=omez((a*s.dx+b*s.dz)/s.d,0,1);
+      // Most smí navazovat na běžnou silnici jen na skutečném uzlu.
+      if(most!==s.most && Math.min(t,1-t)**2*s.d>1.44) continue;
+      if((a-t*s.dx)**2+(b-t*s.dz)**2<1.44) return true;
+    }
+    return false;
+  }
+  return function prujezdnyUsek(u,trasa) {
+    if(u.podtrida==='parking_aisle'||u.podtrida==='driveway') return 0;
+    if(!vedlejsi(u.trida)) return 1;
+    const konec=u.p.length-1;
+    let a=0,b=konec;
+    while(a<konec && !spojeno(u,a)) a++;
+    while(b>a && !spojeno(u,b)) b--;
+    if(b<=a || trasa.s[b]-trasa.s[a]<36) return 0;
+    // Jen pohyb aut. Chodec, stojící auta či zastávka mohou být i za posledním uzlem.
+    trasa.odUzlu=trasa.s[a];
+    trasa.poUzel=trasa.s[b];
+    return prijezd(u) ? .135 : u.trida==='living_street' ? .31 : .78;
+  };
+}
+
+// Ulice bez chodníku nemůže vést chodce středem vozovky. Pěší trasy
+// rozdělíme v místě, kde se mění přístupná strana. Samostatnou pěšinu
+// z mapy máme v seznamu cest zvlášť, nevytváříme ji na kraji pruhu podruhé.
+export function poChodniku(usek,trasa,cesta,pridej) {
+  if(!usek.kraje || !trasa.silnice) { pridej(false);return; }
+  let od=0,strany=-1;
+  for(let i=1;i<=usek.p.length;i++) {
+    const okraj=usek.kraje[i];
+    const dalsi=!okraj ? 3 : Number(okraj[0]>.4)+2*Number(okraj[1]>.4);
+    if(strany===dalsi && i<usek.p.length) continue;
+    if(strany>0 && trasa.s[i-1]-trasa.s[od]>13) {
+      const o=cesta(trasa.p.slice(od,i),trasa.w);
+      if(trasa.usekyMostu) o.usekyMostu=trasa.usekyMostu.slice(od,i);
+      o.silnice=true;
+      o.most=trasa.most;
+      o.trida=trasa.trida;
+      o.jednosmerka=trasa.jednosmerka;
+      pridej(false,o,strany===3 ? 0:strany===1 ? -1:1);
+    }
+    od=i-1; strany=dalsi;
   }
 }

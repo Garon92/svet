@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=dab74465';
+import { omez } from './prostor.js?v=52053080';
 
 // Při překryvu odlišně výškově usazených rastrů nesmí přechod přes
 // masku přesnějšího zdroje vytvořit nový kopec. Měříme pouze na souši.
@@ -125,7 +125,7 @@ export function rozlisHladiny(data) {
     if(!voda(cover[i])) { minimum=Math.min(minimum,h[i]); continue; }
     if(mapa[i]) continue;
     const od=konec, hodnoty=[],vnitrni=[],brehy=[];
-    let ocean=false,jezero=0,reka=0,okraj=false;
+    let ocean=false,jezero=0,reka=0,okraj=false,usti=false;
     mapa[i]=1;
     pole[konec++]=i;
     for(let j=od;j<konec;j++) {
@@ -138,6 +138,9 @@ export function rozlisHladiny(data) {
         const q=k+d;
         if(q<0 || q>=h.length || Math.abs(q%n-k%n)>1) {okraj=true;continue;}
         if(!voda(cover[q])) {brehy.push(h[q]);breh=true;continue;}
+        // Ústí není důvod snížit celý horní tok na nulu. V některých
+        // dlaždicích i horská řeka nese obecnou značku stojaté vody.
+        if((cover[q]===81)!==(cover[k]===81)) {usti=true;continue;}
         if(!mapa[q]) {
           mapa[q]=1;
           pole[konec++]=q;
@@ -157,7 +160,9 @@ export function rozlisHladiny(data) {
     let vyska=q(uvnitr,.5);
     // Mapa rozlišuje i velké stojaté plochy. U neoznačené tůně
     // spoléháme na uzavřený obrys a nízký podíl břehů vůči ploše.
-    const stojata=jezero>pocet*.6 || (!okraj && !reka && pocet>=8 && vnitrni.length>.28*pocet);
+    const tok=pocet>=18 && rozpeti>=4 && (usti || okraj || brehy.length>pocet*.67) &&
+      souvislySpad(pole,od,konec,h,n);
+    const stojata=!tok && (jezero>pocet*.6 || (!okraj && !reka && pocet>=8 && vnitrni.length>.28*pocet));
     if(pristav && okraj && pocet>h.length*.1 && Math.abs(vyska)<1.1) {
       cover[i]=81;more=true;
       skupiny.push({od,konec,more:true});
@@ -177,11 +182,11 @@ export function rozlisHladiny(data) {
     }
     // Těsně u ústí nebo v přístavu je rozdíl menší než nejistota
     // výškopisu. Zůstává zde jedna společná hladina moře.
-    const uMore=more && (vyska<1.1 || pocet<5 && vyska<3);
+    const uMore=more && (usti && !tok || vyska<1.1 && !tok || pocet<5 && vyska<3);
     if(!uMore && (pocet>=5 || more && vyska>=3)) {
       spodni=Math.min(spodni,vyska);
       horni=Math.max(horni,vyska);
-      if(!rovina && rozpeti>3.5 && pocet>=40) spad=true;
+      if(tok || !rovina && rozpeti>3.5 && pocet>=40) spad=true;
     }
     skupiny.push({od,konec,more:uMore,rovina,vyska});
   }

@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=dab74465';
+import { skla } from './ctvrt.js?v=52053080';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -188,7 +188,7 @@ if(vyloha) pric=min(abs(dx-.157),abs(h-.805)*.66);
 float deleni=(1.-smoothstep(.006,.014,pric))*(1.-smoothstep(70.,170.,dal));
 zed=mix(sklo,ram,deleni);
 mapaLesku=.84*(1.-deleni);
-float sviti=noc*smoothstep(vyloha ? .05 : .53,vyloha ? .37 : .7,nahoda)*(1.-smoothstep(300.,570.,dal));
-totalEmissiveRadiance+=(pracovna ? vec3(.448,.485,.512) : mix(vec3(.88,.371,.12),vec3(.78,.596,.377),sloupec))
+float sviti=noc*rozsviceno*(1.-dalkove);
+totalEmissiveRadiance+=teplotaSvetla
   *sviti*svetlo*(1.-deleni)*(.53+.33*h);
 `;

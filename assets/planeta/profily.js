@@ -1,7 +1,8 @@
 // Jediný upravený terén je společný budovám, vozovce, chůzi i kolejím.
 // Příčný sklon korigujeme vůči kolmému průmětu na osu konkrétní trasy.
 // Podélně tlumíme změny sklonu. I strmá přímá rampa má nulovou křivost.
-import { omez, povrch } from './prostor.js?v=dab74465';
+import { pricneRezy } from './pricny-rez.js?v=52053080';
+import { omez, povrch } from './prostor.js?v=52053080';
 
 function vzorky(p,krok,h,voda) {
   const x=[],z=[],y=[],d=[],rohy=[0];
@@ -34,6 +35,44 @@ function plynule({y,d},pruchodu) {
     }
     for(let i=1;i<d.length;i++) y[i]=dalsi[i];
   }
+}
+
+// Nadmořská výška v ose horské silnice může omylem přejít na
+// skálu nad ní, vzápětí na svah pod ní. Hledáme změnu sklonu,
+// nikoli samotné převýšení. Ustálenou šikmou rovinu regrese zachová.
+function zlomSilnice({d,y},trida){
+  if(y.length<8 || !['primary','secondary','trunk','motorway','tertiary'].includes(trida))return false;
+  const z=new Float64Array(y.length),s=new Float64Array(y.length);
+  const dosah=trida==='tertiary'?64:203;
+  let zlom=false;
+  for(let i=1;i<y.length;i++) {
+    s[i]=s[i-1]+d[i-1];
+    if(Math.abs(y[i]-y[i-1])>d[i-1]*.25)zlom=true;
+  }
+  if(!zlom)return false;
+  for(let i=0;i<y.length;i++){
+    z[i]=y[i];
+    if(!Number.isFinite(y[i]))continue;
+    let n=0,x=0,xx=0,h=0,xh=0,hh=0;
+    for(const krok of [-1,1]) for(let j=i;j>=0 && j<y.length;j+=krok){
+      const a=s[j]-s[i],b=y[j]-y[i];
+      if(Math.abs(a)>dosah || !Number.isFinite(b))break;
+      const w=((d[j]||0)+(d[j-1]||0))*(1-(a/dosah)**2)*(j===i?.5:1);
+      n+=w;x+=a*w;xx+=a*a*w;h+=b*w;xh+=a*b*w;hh+=b*b*w;
+    }
+    const det=n*xx-x*x;
+    if(det<1)continue;
+    const sklon=(n*xh-x*h)/det;
+    const odhad=(h-sklon*x)/n;
+    const chyba=Math.sqrt(Math.max(0,(hh-sklon*xh-h*odhad)/n));
+    const sila=omez((chyba-1.6)/3.2,0,1);
+    z[i]+=sila*omez((h-omez(sklon,-.092,.092)*x)/n,-48,48);
+  }
+  for(let i=0;i<y.length;i++) {
+    const rozdil=Math.abs(z[i]-y[i]);
+    y[i]=z[i]; z[i]=rozdil||0;
+  }
+  return z;
 }
 
 // Koleje pokračují i přes hranice jednotlivých linií. Na spojích
@@ -103,20 +142,23 @@ function loze(trate,teren) {
 }
 
 export function profily(data) {
-  const {roads,size:n,heights:h,step,cover,meta,hloubky}=data;
-  if(!meta || meta.zaloha || !roads?.length || !cover) return;
+  const {roads,size:n,heights:h,step,cover,meta,hloubky,pasBrehu}=data;
+  if(meta?.zaloha || !roads?.length || !cover) return;
   const teren=povrch(data),voda=hloubky && povrch({size:n,step,heights:hloubky});
   const soucet=new Float32Array(h.length),vaha=new Float32Array(h.length),sila=new Float32Array(h.length);
   const sx=new Float32Array(h.length),sz=new Float32Array(h.length);
   const c=(n-1)/2;
-  const trat=[];
-  function otiskni({x,z,y,d},r,vlak,pesky) {
-    const rameno=r+step*(vlak?1.95:1.55), rr=rameno*rameno;
-    const plne=r+step*(vlak?1:.53);
+  const trat=[],koleje=new Uint8Array(h.length);
+  function otiskni({x,z,y,d},r,vlak,pesky,svah) {
+    const sirka=r+step*(vlak?1.95:pesky?1.66:2.08);
+    const plne=r+step*(vlak?1:pesky?.75:1.13);
     const prednost=vlak?24:pesky?1:2.1;
-    const mez=vlak?7:pesky?4.7:5.6;
+
     for(let i=0;i<d.length;i++) {
       const a=x[i], b=z[i],u=x[i+1],v=z[i+1];
+      const uprava=svah?Math.max(svah[i],svah[i+1]):0;
+      const mez=vlak?7:pesky?6.7:12.3+uprava;
+      const rameno=sirka+uprava*.58,rr=rameno*rameno;
       const zac=y[i],dy=y[i+1]-zac;
       if(!Number.isFinite(dy)) continue;
       const dx=u-a,dz=v-b,k=1/(d[i]*d[i]);
@@ -130,13 +172,16 @@ export function profily(data) {
         const rx=(l-c)*step-a,rz=(j-c)*step-b;
         const t=(dx*rx+dz*rz)*k;
         const rezerva=Math.min(.52,(vlak?3.5:1.55)/d[i]);
-        if(t< -rezerva || t>1+rezerva) continue;
-        const qx=dx*t-rx,qz=dz*t-rz,d2=qx*qx+qz*qz;
+        const konec=uprava>1 && (i===0 && t<0 || i===d.length-1 && t>1);
+        if(!konec && (t< -rezerva || t>1+rezerva)) continue;
+        const osa=konec?omez(t,0,1):t;
+        const qx=dx*osa-rx,qz=dz*osa-rz,d2=qx*qx+qz*qz;
         if(d2>=rr) continue;
         const m=omez((rameno-Math.sqrt(d2))/(rameno-plne),0,1);
         const s=m*m*(3-2*m);
         const w=s*prednost/(1+2*d2/rr);
-        const delta=zac+dy*t-h[id];
+        const delta=zac+dy*osa-h[id];
+        if(vlak && w>7)koleje[id]=1;
         soucet[id]+=w*omez(delta,-mez,mez);
         vaha[id]+=w;
         sila[id]=Math.max(sila[id],s);
@@ -152,7 +197,9 @@ export function profily(data) {
     if(!s.d.length) continue;
     if(vlak) { s.trasa=t; trat.push(s); continue; }
     plynule(s,pesky?4:8);
-    otiskni(s,Math.min(11,t.w*.5),false,pesky);
+    const svah=!pesky && zlomSilnice(s,t.trida);
+    if(svah)plynule(s,4);
+    otiskni(s,Math.min(11,t.w*.5),false,pesky,svah);
   }
   if(trat.length) {
     vyrovnejKoleje(trat);
@@ -177,10 +224,14 @@ export function profily(data) {
     }
     for(let i=n+1;i<h.length-n-1;i++) if(sila[i] && i%n!==0 && i%n!==n-1) cil[i]+=soucet[i];
   }
+  pricneRezy(data,cil,koleje);
   let pocet=0;
-  for(let k=0;k<h.length;k++) if(vaha[k]) {
+  for(let k=0;k<h.length;k++) if(vaha[k] || h[k]!==cil[k]) {
     const puvodni=h[k];
     let uprava=Math.max(Math.min(.27,puvodni),cil[k]);
+    // Chodník na nábřeží nesmí přenést výšku zdi až do příboje.
+    // Na vymezené pláži může úprava cesty doladit jen drobné nerovnosti.
+    if(pasBrehu?.p[k]===1)uprava=omez(uprava,puvodni-.13,puvodni+.13);
     // Místní břeh musí dál protínat stejnou hladinu, i když se
     // v jeho těsné blízkosti nachází cesta.
     if(hloubky) for(const d of [1,-1,n,-n,1-n,n-1]) {
@@ -194,6 +245,6 @@ export function profily(data) {
     h[k]=uprava;
     if(Math.abs(uprava-puvodni)>.04) pocet++;
   }
-  if(pocet) meta.profily=pocet;
+  if(pocet && meta) meta.profily=pocet;
   if(trat.length) loze(trat,teren);
 }

@@ -1,7 +1,8 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=dab74465';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=52053080';
+import { vstupProdejny } from './obchodni-dum.js?v=52053080';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -64,6 +65,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   }
 
   // Vchod patří mezi krajní osy vybraného modulu i při nepravidelné fasádě.
+  if(d.obchodniDum && !d.pruchod)return vstupProdejny(d,celo,barva,{deska,kvadr,lista},vedlejsi);
   const polovina=Math.min(s-krajOkna(osy,sloupec),krajOkna(osy,sloupec+1)-s);
   const sirka=Math.min(polovina*.81,kostel ? 1.34 : a===typ.hala ? 2.19 : vchodSklo ? 1.06 : .685);
   const strop=Math.min(v-.22,Math.max(2.12,h-.23),kostel ? 4.31 : sport ? 2.85 : a===typ.hala ? 3.65 : vchodSklo ? 2.61 : 2.34);
@@ -282,7 +284,8 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
       }
     }
   }
-  if (d.predzahradka || rozpocet.vyzdoba<30 || prodej || patra>3 || odstup<3.36 || L<5.4 || !okoli ||
+  if (d.predzahradka || rozpocet.vyzdoba<30 || prodej || patra>3 || d.bytovy || d.hospodarska ||
+      panel || d.sportovniHala || a===typ.hala || odstup<3.36 || L<5.4 || !okoli ||
       a===typ.posuvne && d.styl<.5 || d.pruceli?.zelena===0) return;
   const zadni=Math.min(3.5,odstup-2.15);
   // Pásy po obou stranách branky. U zdi, napříč chodníkem, nad vodou ani
@@ -298,6 +301,10 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     }
     if (!prazdne) continue;
     const R=zadni-.05;
+    if(okoli.typ && !teple && !(d.pruceli?.zelena>.09)){
+      const X=x+ux*(l+r)/2,Z=z+uz*(l+r)/2;
+      if(![.5,R].some(t=>[10,20,30,41].includes(okoli.typ(X+nx*t,Z+nz*t))))continue;
+    }
     const podezdivka=teple || a===typ.hlineny || a===typ.veranda;
     const vyska=podezdivka ? .78 : .33;
     kvadr(podezdivka ? omitka : sokl,l,r,-.26,vyska,R-.16,R,.88);

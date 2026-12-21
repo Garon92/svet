@@ -1,9 +1,10 @@
-import { hloubkaVody } from './spad.js?v=dab74465';
-import { povrchArealu } from './chodniky.js?v=dab74465';
-import { prekazky } from './prekazky.js?v=dab74465';
-import { kolizePamatek } from './pamatky.js?v=dab74465';
-import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=dab74465';
-import { POSTAVA, povrchCesty } from './meritko.js?v=dab74465';
+import { uvnitrTunelu } from './tunely.js?v=52053080';
+import { hloubkaVody } from './spad.js?v=52053080';
+import { povrchArealu } from './chodniky.js?v=52053080';
+import { prekazky } from './prekazky.js?v=52053080';
+import { kolizePamatek } from './pamatky.js?v=52053080';
+import { MEZ, povrch, indexBudov, omez } from './prostor.js?v=52053080';
+import { POSTAVA, povrchCesty } from './meritko.js?v=52053080';
 
 // Fyzika nečeká na grafiku. Vysoká zeď nepřenese běžce na střechu.
 // Voda vrací jetpack do visu, na suchu stačí spustit automatické klesání.
@@ -18,14 +19,27 @@ export function pohyb(data, start, smer, zprava) {
     const d=hloubka(x,z);
     return d>0 && h<=teren(x,z)+d+.001;
   };
-  const nadHlavou=(x,z,y)=>Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true));
+  const tunel=uvnitrTunelu(data.silnicniTunely);
+  const nadHlavou=(x,z,y)=>{
+    const t=tunel?.(x,z,y);
+    if(t && y<t.strop && t.bok<0)return t.strop;
+    return Math.min(budova.strop(x,z,y),cesta.most(x,z,y,1.81,true));
+  };
   const zem = (x, z, y = Infinity, vyska = 1.8) => {
     const h = teren(x,z);
+    const t=tunel?.(x,z,y);
+    if(t && y<t.strop && t.bok<0)return t.h;
     const d = hloubka?.(x,z);
-    return Math.max(d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z),areal(x,z));
+    return Math.max(t?.vrch??-Infinity,d>0 ? h+d : h > 0 ? h + cesta(x,z) : 0, cesta.most(x,z,y,vyska),budova(x,z,y,vyska), stavby(x,z),areal(x,z));
   };
   zem.nadVodou=nadVodou;
-  zem.naraz=prekazky(data).naraz;
+  zem.zabradli=cesta.zabradli;
+  const prekazka=prekazky(data).naraz;
+  zem.naraz=tunel?(x,z,y,r=.265,odX,odZ)=>{
+    const t=tunel(x,z,y,r);
+    if(t && y<t.vrch-.07)return t.bok> -r;
+    return prekazka(x,z,y,r,odX,odZ);
+  }:prekazka;
   zem.strop=nadHlavou;
   const vyskaStartu=Math.max(teren(...start),cesta.most(...start));
   const p = { x: start[0], z: start[1], y: zem(...start, vyskaStartu), vy: 0, rychlost: 0,
@@ -49,7 +63,7 @@ export function pohyb(data, start, smer, zprava) {
   function krok(dt, smerX, smerZ, stoupani, rychle) {
     if (!(dt > 0)) return;
     if (stoupani) { p.pristava = false; vzlet = -Infinity; }
-    const rychlost = p.leti ? (rychle ? 48 : 29) : rychle ? POSTAVA.beh : POSTAVA.chuze;
+    const rychlost = p.leti ? (rychle ? POSTAVA.rychlyLet : POSTAVA.let) : rychle ? POSTAVA.beh : POSTAVA.chuze;
     const k = rychlost / Math.max(1, Math.hypot(smerX, smerZ));
     const dx = (Math.cos(p.smer) * smerX + Math.sin(p.smer) * smerZ) * k;
     const dz = (Math.sin(p.smer) * smerX - Math.cos(p.smer) * smerZ) * k;
@@ -67,7 +81,7 @@ export function pohyb(data, start, smer, zprava) {
         const u=osa==='x'?Math.sign(d):0, v=osa==='z'?Math.sign(d):0;
         const pred = Math.max(budova(x+u*.28,z+v*.28,p.y),
           budova(x+u*.18-v*.18,z+v*.18+u*.18,p.y),budova(x+u*.18+v*.18,z+v*.18-u*.18,p.y));
-        if (pred > p.y + .16 || h > p.y + (p.leti ? 1 : .24)) continue;
+        if ((pred > p.y + .16 && !(tunel?.(x,z,p.y)?.strop>p.y)) || h > p.y + (p.leti ? 1 : .24)) continue;
         if (Math.max(h,p.y) + 1.81 > nadHlavou(x,z,p.y)+1e-6) continue;
         if (!p.leti && nadVodou(x,z,h)) { zapni(); zprava('Jetpack tě nad vodou podrží.'); }
         p[osa] = cil;
@@ -77,7 +91,7 @@ export function pohyb(data, start, smer, zprava) {
       const strop = nadHlavou(p.x, p.z, p.y);
       if (p.leti) {
         if (p.pristava && voda) { p.pristava = false; zprava('K přistání potřebuješ souš.'); }
-        const rychlostY = p.pristava ? -omez((p.y - h) * 2, 1.8, 24) : stoupani ? 21 * stoupani : omez((vzlet - p.y) * 3, 0, 13);
+        const rychlostY = p.pristava ? -omez((p.y - h) * 2, 1.8, 24) : stoupani ? (rychle ? 54 : 21) * stoupani : omez((vzlet - p.y) * 3, 0, 13);
         p.vy += (rychlostY - p.vy) * (1 - Math.exp(-7 * t));
         if (p.y >= vzlet - .15) vzlet = -Infinity;
         p.y = Math.min(Math.max(600, h + 300), p.y + p.vy * t);

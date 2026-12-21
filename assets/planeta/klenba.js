@@ -1,11 +1,48 @@
 // Valená klenba nad skutečným průchodem. k měříme napříč, s ve směru
 // průchodu. Seřazené průsečíky jednoho řezu párujeme i u konkávních zdí.
 // Půdorys je jednoduchý mnohoúhelník bez děr.
-import { zed } from './ucel.js?v=dab74465';
+import { zed } from './ucel.js?v=52053080';
 
 const eps=1e-7;
 
+// Jednotný seznam otvorů pro členěnou fasádu i plnou boční stěnu.
+export function rezyZdi(o,x,z,ux,uz,delka){
+  const rezy=[];
+  for(const {x:a,z:b,nx,nz,r} of o.dalsi?[o,...o.dalsi]:[o]){
+    const k=(x-a)*nx+(z-b)*nz,dk=ux*nx+uz*nz;
+    const u=Math.abs(dk)>eps?(-r-k)/dk:Math.abs(k)<r?0:-1;
+    const v=Math.abs(dk)>eps?(r-k)/dk:Math.abs(k)<r?delka:-1;
+    const od=Math.max(0,Math.min(u,v)),doK=Math.min(delka,Math.max(u,v));
+    if(doK>od+eps)rezy.push({od,doK});
+  }
+  return rezy.sort((a,b)=>a.od-b.od);
+}
+
+function viceOtvoru(d,detail,bod,c,barva,otevrene){
+  const p=d.p,o=d.pruchod;
+  const cele=new Set();
+  for(let i=0;i<p.length;i++){
+    cele.add(i);
+    if(otevrene?.has(i))continue;
+    const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=Math.hypot(u-x,v-z);
+    if(L<eps)continue;
+    const dx=(u-x)/L,dz=(v-z)/L;
+    const rez=rezyZdi(o,x,z,dx,dz,L);
+    let a=0;
+    for(const {od,doK} of [...rez,{od:L,doK:L}]){
+      if(od>a+eps){
+        const q=(s,y)=>bod(x+s*dx,y,z+s*dz,c,-1,0,.73);
+        q(a,o.pata);q(od,o.pata);q(od,d.min);
+        q(od,d.min);q(a,d.min);q(a,o.pata);
+      }
+      a=Math.max(a,doK);
+    }
+  }
+  for(const otvor of [o,...o.dalsi])klenba({...d,pruchod:{...otvor,dalsi:null}},detail,bod,c,barva,cele);
+}
+
 export function klenba(d,detail,bod,c,barva,otevrene) {
+  if(d.pruchod.dalsi?.length)return viceOtvoru(d,detail,bod,c,barva,otevrene);
   const {x,z,nx,nz,r,pata,oblouk}=d.pruchod;
   const vrch=d.min, nasada=vrch-oblouk;
   const strop=k=>nasada+oblouk*Math.sqrt(Math.max(0,1-(k/r)**2));

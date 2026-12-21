@@ -1,28 +1,7 @@
-import { objev } from './objevy.js?v=dab74465';
-// Půdorysy obou úseků jsou z OSM. Výšku lana, průvěs, vzhled i jízdní řád odhadujeme.
-import { indexBudov, povrch } from './prostor.js?v=dab74465';
-
-// Sloučí barevné části do jedné sítě. Všechny čtyři kabiny sdílejí geometrii.
-function model(T, sestav) {
-  const body = [], odstiny = [], bod = new T.Vector3(), barva = new T.Color();
-  const kvadr = new T.BoxGeometry();
-  sestav((rgb, x, y, z, w, h, d, sklon = 0, otoceni = 0) => {
-    barva.setHex(rgb);
-    const matice = new T.Matrix4().makeRotationFromEuler(new T.Euler(sklon, otoceni, 0, 'YXZ'));
-    matice.scale(new T.Vector3(w, h, d)).setPosition(x, y, z);
-    for (let i = 0; i < kvadr.index.count; i++) {
-      bod.fromBufferAttribute(kvadr.attributes.position, kvadr.index.getX(i)).applyMatrix4(matice);
-      bod.toArray(body, body.length);
-      barva.toArray(odstiny, odstiny.length);
-    }
-  });
-  kvadr.dispose();
-  const sit = new T.BufferGeometry();
-  sit.setAttribute('position', new T.Float32BufferAttribute(body, 3));
-  sit.setAttribute('color', new T.Float32BufferAttribute(odstiny, 3));
-  sit.computeVertexNormals();
-  return sit;
-}
+import { model } from './dily.js?v=52053080';
+import { objev } from './objevy.js?v=52053080';
+// Trasy jsou z OSM. Výšku lana, průvěs, vzhled i jízdní řád odhadujeme.
+import { indexBudov, povrch } from './prostor.js?v=52053080';
 
 function kabina(kvadr) {
   const ram = 0x20354a, kremova = 0xfff1cf;
@@ -41,59 +20,103 @@ function kabina(kvadr) {
   }
 }
 
-// Osa kabiny zůstává svislá i při stoupání. Protisměrné kabiny se míjejí
-// na rovnoběžných lanech, obě vždy současně zastaví ve stanicích.
-export function lanovka(T, scena, data) {
-  if (!data.lanovky?.length) return () => {};
-  const teren = povrch(data), strecha = indexBudov(data.domy || []);
-  const podklad = (x, z) => Math.max(teren(x, z), strecha(x, z));
-  const sit = model(T, kabina), material = new T.MeshLambertMaterial({ vertexColors: true });
-  const lana = [], pohyby = [];
-  const podpory = model(T, (kvadr) => {
-    for (const { p } of data.lanovky) {
-      const [[x, z], [xx, zz]] = p;
-      const dx = xx - x, dz = zz - z, delka = Math.hypot(dx, dz);
-      const smer = Math.atan2(dx, dz);
-      const pruh = 3.6, bokX = pruh * dz / delka, bokZ = -pruh * dx / delka;
-      const vrch = (a, b) => Math.max(podklad(a, b), podklad(a + bokX, b + bokZ), podklad(a - bokX, b - bokZ));
-      const y = vrch(x, z) + 10, yy = vrch(xx, zz) + 10;
-      const vyska = (t) => y + (yy - y) * t - delka * .075 * t * (1 - t);
-      // Korekce kvůli možné odchylce reliéfu a odhadnutým výškám střech u nástupiště.
-      let zdvih = 0;
-      for (let i = 0; i <= 160; i++) {
-        const t = i / 160;
-        zdvih = Math.max(zdvih, vrch(x + t * dx, z + t * dz) + 8 - vyska(t));
-      }
-      for (const [a, b, h] of [[x, z, y + zdvih], [xx, zz, yy + zdvih]]) {
-        kvadr(0x324855, a, h + .32, b, 11, .65, .82, 0, smer);
-        for (const s of [-1, 1]) {
-          const u = a + s * 1.32 * bokX, v = b + s * 1.32 * bokZ;
-          const dole = teren(u, v) - 1;
-          kvadr(0xd6e0e1, u, (h + dole) / 2, v, .53, h - dole, .53, 0, smer);
+function sedacka(k) {
+  k(0x474f5b,0,-1.24,0,.089,2.52,.087);
+  k(0x454954,0,-2.16,0,2.42,.09,.08);
+  k(0x294358,0,-2.98,.11,2.52,.16,.74);
+  k(0x304356,0,-2.66,.47,2.49,.72,.127,.12);
+  for(const s of [-1,1])k(0x444955,s*1.17,-2.59,0,.07,.78,.08);
+}
+
+// Každý lom i hranice dlaždice musí zachovat výšku lana na obou
+// stranách. Přidáme podpěru, pokud by prověšená dráha protínala hřeben.
+export function podpory(p,druh,zem) {
+  const otevrena=druh==='chair_lift',kabina=!druh || druh==='cable_car';
+  const mez=kabina?1100:otevrena?137:262,h=kabina?12:otevrena?8:11;
+  const rozpeti=[];
+  function pridej(a,b,hloubka=0) {
+    const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+    if(d<.05)return;
+    const s=dx/d,c=dz/d;
+    const vyska=t=>a.y+(b.y-a.y)*t-d*.071*t*(1-t);
+    let stred,nej=0;
+    for(let i=1,n=Math.max(2,Math.ceil(d/5));i<n;i++){
+      const t=i/n,x=a.x+dx*t,z=a.z+dz*t;
+      const potreba=zem(x,z)+(otevrena?4.7:6.7)-vyska(t);
+      if(potreba>nej){ nej=potreba;stred={x,z,y:zem(x,z)+h}; }
+    }
+    if(stred && hloubka<5 && d>18){
+      pridej(a,stred,hloubka+1);pridej(stred,b,hloubka+1);return;
+    }
+    const l=rozpeti.at(-1)?.konec||0;
+    rozpeti.push({a,b,d,s,c,vyska,od:l,konec:l+d});
+  }
+  let posledni;
+  for(let i=1;i<p.length;i++){
+    const [x,z]=p[i-1],[u,v]=p[i],d=Math.hypot(u-x,v-z);
+    const n=Math.ceil(d/mez);
+    for(let j=posledni?1:0;j<=n && n;j++){
+      const a=x+(u-x)*j/n,b=z+(v-z)*j/n,bod={x:a,z:b,y:zem(a,b)+h};
+      if(posledni)pridej(posledni,bod);
+      posledni=bod;
+    }
+  }
+  return rozpeti;
+}
+
+export function lanovka(T,scena,data) {
+  if(!data.lanovky?.length)return ()=>{};
+  const teren=povrch(data),strecha=indexBudov(data.domy||[]);
+  const zaklad=(x,z)=>Math.max(teren(x,z),strecha(x,z));
+  const site=new Map(),material=new T.MeshLambertMaterial({vertexColors:true});
+  const lana=[],pohyby=[];
+  const sloupy=model(T,k=>{
+    for(const {p,druh} of data.lanovky) {
+      const velka=!druh || druh==='cable_car',sed=druh==='chair_lift';
+      const bok=velka?3.6:sed?1.84:1.75;
+      const osa=podpory(p,druh,(x,z)=>Math.max(zaklad(x,z),zaklad(x+bok,z),zaklad(x-bok,z),
+        zaklad(x,z-bok),zaklad(x,z+bok)));
+      if(!osa.length)continue;
+      for(const r of osa) {
+        const smer=Math.atan2(r.s,r.c);
+        for(const a of r===osa[0]?[r.a,r.b]:[r.b]){
+          const {x,y,z}=a;
+          k(0x45535b,x,y+.31,z,bok*2+.97,.4,.47,0,smer);
+          const dole=teren(x,z)-.48;
+          k(0x858c8c,x,(y+dole)*.5,z,.51,y-dole,.51,0,smer);
+          k(0xa6a7a5,x,dole+.62,z,1.22,1.51,1.18,0,smer);
+          for(const s of [-1,1]) k(0x313c45,x+s*bok*r.c,y+.145,z-s*bok*r.s,.27,.39,1.56,0,smer);
+        }
+        const n=Math.max(3,Math.ceil(r.d/9));
+        for(const s of [-1,1])for(let i=0;i<n;i++)for(const t of [i/n,(i+1)/n]){
+          lana.push(r.a.x+r.s*r.d*t+s*bok*r.c,r.vyska(t),r.a.z+r.c*r.d*t-s*bok*r.s);
         }
       }
-      for (const s of [-1, 1]) {
-        const a = x + s * bokX, b = z + s * bokZ;
-        const vuz = new T.Mesh(sit, material);
-        vuz.userData.objev = objev.lanovka;
-        vuz.rotation.y = smer;
+      const delka=osa.at(-1).konec;
+      const pocet=velka?1:Math.min(14,Math.max(1,Math.floor(delka/(sed?60:135))));
+      if(!site.has(sed))site.set(sed,model(T,sed?sedacka:kabina));
+      for(const s of [-1,1]) for(let i=0;i<pocet;i++){
+        const vuz=new T.Mesh(site.get(sed),material);
+        if(!sed && !velka)vuz.scale.set(.6,.713,.445);
+        vuz.userData.objev=druh?objev.lanovkaMapa:objev.lanovka;
         scena.add(vuz);
-        for (let i = 0; i < 48; i++) for (const t of [i / 48, (i + 1) / 48]) {
-          lana.push(a + dx * t, vyska(t) + zdvih, b + dz * t);
-        }
-        pohyby.push((cas) => {
-          const faze = (cas * 10 / delka + .32) % 2;
-          const u = Math.min(1, (1 - Math.abs(1 - faze)) / .93);
-          const f = u * u * (3 - 2 * u), t = s < 0 ? 1 - f : f;
-          vuz.position.set(a + dx * t, vyska(t) + zdvih, b + dz * t);
+        pohyby.push((cas,p)=>{
+          const faze=velka?(cas*8.6/delka+.32)%2:(cas*(sed?2.36:5)/delka+(i+.39)/pocet)%1;
+          const t=velka?Math.min(1,(1-Math.abs(1-faze))/.93):faze;
+          const f=velka?t*t*(3-2*t):t;
+          const d=(s<0?1-f:f)*delka,r=osa.find(r=>r.konec>=d)||osa.at(-1);
+          const x=r.a.x+r.s*(d-r.od)+s*bok*r.c,z=r.a.z+r.c*(d-r.od)-s*bok*r.s;
+          vuz.position.set(x,r.vyska((d-r.od)/r.d),z);
+          vuz.rotation.y=Math.atan2(r.s,r.c)+(s>0?Math.PI:0);
+          vuz.visible=!p || Math.hypot(p.x-x,p.z-z)<1050;
         });
       }
     }
   });
-  const draha = new T.BufferGeometry();
-  draha.setAttribute('position', new T.Float32BufferAttribute(lana, 3));
-  scena.add(new T.Mesh(podpory, material), new T.LineSegments(draha, new T.LineBasicMaterial({ color: 0x293d54 })));
-  const krok = (cas) => { for (const pohyb of pohyby) pohyb(cas); };
+  const draha=new T.BufferGeometry();
+  draha.setAttribute('position',new T.Float32BufferAttribute(lana,3));
+  scena.add(new T.Mesh(sloupy,material),new T.LineSegments(draha,new T.LineBasicMaterial({color:0x293d54})));
+  const krok=(cas,p)=>{for(const pohyb of pohyby)pohyb(cas,p);};
   krok(0);
   return krok;
 }

@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa } from './zivot-vozy.js?v=dab74465';
-import { autobus, dodavka } from './zivot-autobusy.js?v=dab74465';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=dab74465';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=dab74465';
+import { karoserie, skutr, riksa } from './zivot-vozy.js?v=52053080';
+import { autobus, dodavka } from './zivot-autobusy.js?v=52053080';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=52053080';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=52053080';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -343,12 +343,14 @@ function uprav(shader, cas, jeClovek, zPrirody) {
 }
 
 // Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
-export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan') {
+export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan', paleta=.5) {
   const m = stavebnice(T);
   const zPrirody=!!priroda[typ];
   if(zPrirody) priroda[typ](m);
   else if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
   else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
+  else if (typ==='stani' && typVozu==='dodavka') dodavka(m);
+  else if (typ==='stani' && typVozu==='terenni') karoserie(m,'suv','terenni');
   else if (['auto','stani','zaliv'].includes(typ)) karoserie(m,typVozu,typ);
   else if (typ==='skutr') skutr(m);
   else if (typ==='riksa') riksa(m);
@@ -372,6 +374,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
     skutr:[.35,.8,.904], riksa:[.756,.94,1.36], kolo:[.315,.875,.914], zebra:[.38,.83,1.39], hroch:[.65,.83,1.4],
     liska:[.143,.33,.41], kapybara:[.235,.31,.598], tapir:[.38,.6,1.02],
     ara:[.091,.139,.24], holub:[.072,.125,.17], pevec:[.046,.102,.107],
+    tukan:[.095,.137,.2],zoborozec:[.126,.165,.247],malpa:[.127,.251,.161],racekMorsky:[.094,.109,.245],
     kachna:[.113,.129,.247], pes:[.162,.317,.423], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
     racek:[.15,.22,.38], volavka:[.22,.42,.41]
   };
@@ -382,6 +385,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
   mat.onBeforeCompile = (shader) => {
     uprav(shader, cas, jeClovek, zPrirody);
     shader.uniforms.zNoc = noc;
+    shader.uniforms.zPaleta={value:paleta};
     shader.uniforms.zObalka={value:obalka};
     const signal = vozidloSeSklem ? `zBrzdi=provozZ.w;
        zOdbocuje=step(.5,provozZ.y*sign(position.x))*step(.47,fract(zCas*1.52+zivot.z));` : '';
@@ -404,7 +408,7 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
           f<.635 ? vec3(.219,.073,.068) : f<.846 ? vec3(.119,.124,.071) :vec3(.425,.272,.114);
       }
       if(povrchZ==47.) vColor.rgb=vec3(.017,.027,.039);` : '';
-    shader.vertexShader = 'uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
+    shader.vertexShader = 'uniform float zPaleta; uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
         zPoloha=position+vec3(0.,0.,.096*zivot.z);
         zPovrch=povrchZ;
@@ -430,7 +434,25 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
             vec3(.914,.682,.369) : zivot.z<.79 ? vec3(.558,.195,.046) : vec3(.23,.081,.026);
           if(povrchZ==37.) vColor.rgb*=.517;
         }
-        if(povrchZ==1. || povrchZ==24. || povrchZ==25.) vColor.rgb=mix(vec3(.185,.068,.035),vec3(.99,.664,.415),fract(zivot.z*11.3));
+        bool plavky=fract(zivot.z*73.)<.31;
+        if(povrchZ==1. || povrchZ==24. || povrchZ==25. || (povrchZ==48. && plavky)) {
+          // Lineární RGB. Část losování zůstává stejná v každém prostředí.
+          float t=fract(zivot.z*117.83);
+          if(fract(zivot.z*313.5)>.174) t=pow(t,mix(.53,3.38,zPaleta));
+          vec3 a=mix(vec3(.058,.018,.009),vec3(.187,.064,.029),clamp(t*3.,0.,1.));
+          vec3 b=mix(vec3(.187,.064,.029),vec3(.467,.194,.097),clamp(t*3.-1.,0.,1.));
+          vec3 c=mix(vec3(.467,.194,.097),vec3(.932,.569,.37),clamp(t*3.-2.,0.,1.));
+          vColor.rgb=(t<.33333 ? a:t<.66667 ? b:c)*mix(.87,1.121,fract(zivot.z*163.));
+        }
+        if(povrchZ==51.) vColor.rgb=vec3(.895,.853,.74);
+        if((povrchZ==48. && !plavky) || povrchZ==49. || povrchZ==50.) {
+          float f=fract(zivot.z*(povrchZ==50. ? 19.:41.));
+          vec3 vzor=f<.21 ? vec3(.016,.413,.507) : f<.376 ? vec3(.974,.103,.071) :
+              f<.545 ? vec3(.029,.107,.361) : f<.671 ? vec3(.771,.402,.015) :
+              f<.78 ? vec3(.052,.302,.183) : f<.91 ? vec3(.464,.027,.169) : vec3(.376,.231,.535);
+          if(povrchZ==49. && !plavky) vzor=fract(zivot.z*57.)<.6 ? vec3(.014,.036,.076) : vzor*.56;
+          vColor.rgb=vzor;
+        }
         if(povrchZ==8.) {
           float f=fract(zivot.z*47.);
           vColor.rgb=f<.32 ? vec3(.022,.012,.01) : f<.58 ? vec3(.107,.043,.018) :
@@ -523,7 +545,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
       paprsek.call(this,raycaster,zasahy);
       for(let j=n;j<zasahy.length;j++) {
         const zasah=zasahy[j], id=Math.abs(kloub.getW(zasah.face.a));
-        if(id===21 && postojZ.getW(zasah.instanceId)<.5 || id>=22 && postojZ.getZ(zasah.instanceId)<.5) continue;
+        if(id===21 && postojZ.getW(zasah.instanceId)<.5 || (id===22||id===23) && postojZ.getZ(zasah.instanceId)<.5 ||
+           id===25 && stav.getZ(zasah.instanceId)*59%1>=.44) continue;
         zasahy[n++]=zasah;
       }
       zasahy.length=n;

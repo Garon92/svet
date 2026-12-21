@@ -1,8 +1,8 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=dab74465';
-import { zaklad, obloha } from './obloha.js?v=dab74465';
-import { sitToku } from './spad.js?v=dab74465';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=dab74465';
+import { generator } from './prostor.js?v=52053080';
+import { zaklad, obloha } from './obloha.js?v=52053080';
+import { sitToku } from './spad.js?v=52053080';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=52053080';
 
 function sum() {
   const gen = generator('obloha');
@@ -18,7 +18,10 @@ function sum() {
 function sit(geo, uniforms, nebe) {
   const material = new T.ShaderMaterial({
     uniforms, side: nebe ? T.BackSide : T.FrontSide, depthWrite: !nebe,
-    vertexShader: `varying vec3 bod;
+    vertexShader: `
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+      varying vec3 bod;
     ${nebe ? '' : zaklad + vlny}
     void main(){
       vec4 world=modelMatrix*vec4(position,1.);
@@ -29,12 +32,18 @@ function sit(geo, uniforms, nebe) {
       `}
       bod=world.xyz;
       gl_Position=projectionMatrix*viewMatrix*world;
+      ${nebe ? '' : '#include <logdepthbuf_vertex>'}
+
       ${nebe ? 'gl_Position.z=gl_Position.w;' : ''}
     }`,
-    fragmentShader: `varying vec3 bod;
+    fragmentShader: `
+      #include <logdepthbuf_pars_fragment>
+      varying vec3 bod;
     ${zaklad}
     ${nebe ? obloha : vlny + voda}
     void main(){
+      ${nebe ? '' : '#include <logdepthbuf_fragment>'}
+
       gl_FragColor=vec4(vykresli(normalize(bod-cameraPosition)),1.);
       #include <colorspace_fragment>
     }`,
