@@ -1,8 +1,8 @@
-import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=52053080';
+import { omez, MEZ, povrch as vyskopis } from './prostor.js?v=84622dea';
 
-import { stupne, nastup } from './mosty.js?v=52053080';
-import { vyskaLoze } from './koleje.js?v=52053080';
-import { obruba } from './krizovatka.js?v=52053080';
+import { stupne, nastup } from './mosty.js?v=84622dea';
+import { vyskaLoze } from './koleje.js?v=84622dea';
+import { obruba } from './krizovatka.js?v=84622dea';
 
 // Jednotkou scény je metr. Výšku hledí počítáme ze stejných částí jako kostru.
 export const POSTAVA = Object.freeze({
@@ -69,7 +69,7 @@ export function povrchCesty(data) {
     if (delka2 < .0025) continue;
     if (!niveleta && !chodnik && podtrida!=='steps' && w < 3 && pokryv(data, x+dx/2,z+dz/2) === 102) continue;
     const r = w/2, kraj = w >= 5 && trida!=='path' && trida!=='track' && povrch!=='unpaved' ? r+1.53 : r;
-    const usek = { x, z, dx, dz, delka2, r, kraj, chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
+    const usek = { x, z, dx, dz, delka2, r, kraj, sypky:povrch==='unpaved'||trida==='track', chodnik:chodnik && povrch!=='unpaved', kraje:kraje?.[i], prechody:zebry?.[i] };
     if(loze?.[i]) usek.loze=loze[i];
     if(podtrida==='steps' && !niveleta) usek.schody=stupne(teren(x,z),teren(xx,zz),Math.sqrt(delka2));
     if(niveleta){
@@ -140,6 +140,21 @@ export function povrchCesty(data) {
     }
     return vrch;
   }
+  // Pro pneumatiky stačí místní výřez stejného indexu. Zpevněná hlavní
+  // cesta má na křížení přednost před polní cestou.
+  povrch.sypky=(x,z,y)=>{
+    if(Number.isFinite(most(x,z,y)))return false;
+    let sypky;
+    for(const u of bunky.get(bunka(x)*65536+bunka(z))||[]){
+      if(u.most || u.loze)continue;
+      const dx=x-u.x,dz=z-u.z;
+      const t=omez((dx*u.dx+dz*u.dz)/u.delka2,0,1);
+      if((dx-t*u.dx)**2+(dz-t*u.dz)**2>u.kraj**2)continue;
+      if(!u.sypky)return false;
+      sypky=true;
+    }
+    return sypky;
+  };
   povrch.zabradli=(x,z,y,predX,predZ)=>{
     if(!jsouMosty) return false;
     const seznam=bunky.get(bunka(x)*65536+bunka(z));
@@ -241,4 +256,29 @@ export function vyhled(p,zem) {
     if(skore>nej) { nej=skore; uhel=s; }
   }
   return uhel;
+}
+
+// Volitelný pohled k vybranému objektu. Zkoušíme zem před průchodem
+// a z více stran hřiště. Nepřesazujeme hráče na střechu ani do vody.
+export function predCilem(data,{p,zem,strop},cil,auta) {
+  const teren=vyskopis(data), otvor=cil.typ==='pruchod';
+  const osa=otvor ? Math.atan2(cil.dx,-cil.dz):Math.atan2(cil.x-p.x,p.z-cil.z);
+  const uhly=otvor?[0,.14,-.14,.28,-.28]:[0,.25,-.25,.5,-.5,.75,-.75,1].map(n=>n*Math.PI);
+  for(const u of uhly)for(const d of (otvor?[5,3.8,2.4,1.6]:[8,6,4,3])){
+    const smer=osa+u, dx=Math.sin(smer), dz=-Math.cos(smer);
+    const x=cil.x-d*dx,z=cil.z-d*dz,h=teren(x,z);
+    if(!(h>0) || Math.max(Math.abs(x),Math.abs(z))>MEZ-3)continue;
+    const y=zem(x,z,h);
+    if(Math.abs(y-h)>.34 || zem.nadVodou?.(x,z,y) || strop(x,z,h)<y+2 ||
+        zem.naraz?.(x,z,y,.55) || auta?.okoli({x,y,z},6).some(a=>Math.abs(a.y-y)<1.9 &&
+          Math.hypot(a.x-x,a.z-z)<a.delka*.5+.52))continue;
+    let volno=true, pred=y;
+    for(let i=.2;i<=d+(otvor?1.5:-.75);i+=.2){
+      const a=x+i*dx,b=z+i*dz,t=zem(a,b,pred);
+      if(Math.abs(t-pred)>.28 || zem.nadVodou?.(a,b,t) || strop(a,b,t)<t+1.86 ||
+          zem.naraz?.(a,b,t,.31,a-.2*dx,b-.2*dz)){volno=false;break}
+      pred=t;
+    }
+    if(volno)return {x,z,y,smer,sklon:otvor?-.025:-.119};
+  }
 }

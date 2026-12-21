@@ -1,8 +1,8 @@
-import { omez, meze, vBudove } from './prostor.js?v=52053080';
+import { omez, meze, vBudove } from './prostor.js?v=84622dea';
 
-import { schodyTribuny } from './sport.js?v=52053080';
-import { vyskaMola } from './nalodeni.js?v=52053080';
-import { BYDLENI, AREAL } from './puda.js?v=52053080';
+import { schodyTribuny } from './sport.js?v=84622dea';
+import { vyskaMola } from './nalodeni.js?v=84622dea';
+import { BYDLENI, AREAL } from './puda.js?v=84622dea';
 
 const klic=(x,z)=>Math.floor(x/24)*65536+Math.floor(z/24);
 function index(){
@@ -75,6 +75,65 @@ function okoliUlice({size:n,step,cover,uziti,buildings,roads,meta}) {
   };
 }
 
+// Dlouhá přímka může vést z obce několik set metrů mezi poli.
+// Dělíme jen úseky, na nichž se skutečně mění okolí. Délka, směr
+// i spojení ulice zůstávají stejné pro dopravu a kolize.
+function hraniceObce(t,vObci) {
+  if(t.kraje || t.bezPesich || t.trida==='motorway' || t.trida==='trunk' ||
+     t.chodnikZMapy?.every(Boolean) || t.podtrida==='parking_aisle')return;
+  const p=t.p, dopln=new Map();
+  useky(p,(s,i)=>{
+    if(s.d<96)return;
+    const n=Math.ceil(s.d/42),d=s.d/n;
+    let obec;
+    for(let j=0;j<n;j++){
+      const x=s.x+s.dx*j*d,z=s.z+s.dz*j*d;
+      const stav=vObci({x,z,dx:s.dx,dz:s.dz,d},t.w*.5);
+      if(j && stav!==obec) {
+        if(!dopln.has(i))dopln.set(i,[]);
+        dopln.get(i).push([x,z]);
+      }
+      obec=stav;
+    }
+  });
+  if(dopln.size)t.p=p.flatMap((bod,i)=>dopln.has(i)?[...dopln.get(i),bod]:[bod]);
+}
+
+// Obě poloviny rozdělené silnice se v mapě vedou jako jednosměrky.
+// Uprostřed by automatický chodník překrýval protisměrný jízdní pruh.
+// Nestačí blízkost na křižovatce. Vyžadujeme i souběh po většině úseku.
+function deliciPasy(roads){
+  const osy=index();
+  for(const t of roads){
+    if(!t.jednosmerka || t.most || !['motorway','primary','secondary','trunk','tertiary'].includes(t.trida))continue;
+    useky(t.p,q=>osy.pridej({...q,t},18));
+  }
+  return (t,s,x,z)=>{
+    if(!t.jednosmerka || t.most)return;
+    const soubeh=[[],[]];
+    for(const q of osy.v(x,z)||[]){
+      if(q.t===t || q.t.trida!==t.trida || (q.t.vrstva||0)!==(t.vrstva||0))continue;
+      const m=q.dx*s.dx+q.dz*s.dz;
+      if(m*t.jednosmerka*q.t.jednosmerka>-.977)continue;
+      const start=(q.x-s.x)*s.dx+(q.z-s.z)*s.dz, konec=start+m*q.d;
+      const u=Math.max(0,Math.min(start,konec)),v=Math.min(s.d,Math.max(start,konec));
+      if(v-u<.45)continue;
+      const bok=(q.x-s.x)*s.dz-(q.z-s.z)*s.dx+(q.dx*s.dz-q.dz*s.dx)*((u+v)*.5-start)/m;
+      const mezera=Math.abs(bok)-(q.t.w+t.w)*.5;
+      if(mezera< -1.6 || mezera>6.2)continue;
+      soubeh[bok>0?0:1].push([u,v,mezera]);
+    }
+    for(const str of [0,1]){
+      let n=0,sirka=0,konec=0;
+      for(const [a,b,d] of soubeh[str].sort((a,b)=>a[0]-b[0])){
+        const l=Math.max(0,b-Math.max(a,konec));
+        n+=l; sirka+=d*l; konec=Math.max(b,konec);
+      }
+      if(n>s.d*.68 && n>3)return {str,mezera:sirka/n};
+    }
+  };
+}
+
 // Značka sidewalk:left / right závisí na směru čáry v původní mapě.
 // Vektorová mapa smí pořadí bodů obrátit. Kontrolujeme i rovnoběžnost a
 // skutečnou délku překryvu. Cyklostezka se nikdy nevydává za chodník.
@@ -98,9 +157,11 @@ export function rozlisChodniky(data) {
       chodci.pridej(s,12);
     });
   }
+  const pas=deliciPasy(data.roads);
   let oddelene=0,mimoObec=0;
   for(const t of data.roads){
-    if(t.most || t.koleje || t.w<5 || t.trida==='path' || t.trida==='track' || t.povrch==='unpaved') continue;
+    if(t.most || t.koleje || t.w<5 && !t.jednosmerka || t.trida==='path' || t.trida==='track' || t.povrch==='unpaved') continue;
+    hraniceObce(t,vObci);
     useky(t.p,(s,i)=>{
       const x=s.x+s.dx*s.d*.5,z=s.z+s.dz*s.d*.5,r=t.w/2;
       const pesi=t.bezPesich || ['motorway','trunk'].includes(t.trida) || t.podtrida==='parking_aisle'?0:1.53;
@@ -149,6 +210,14 @@ export function rozlisChodniky(data) {
         }
         if(!vlevo && !vpravo)mimoObec++;
       }
+      const stred=pas(t,s,x,z);
+      if(stred && !dolozeno && t.chodnikZMapy?.[stred.str]!==1 && !t.chodnikPovrch?.[stred.str] &&
+        !(t.parkovani?.[stred.str]>0)){
+        (t.delici??={})[i]=stred;
+        if(stred.str===0)vlevo=0;
+        else vpravo=0;
+      }
+      if(t.w<5)return;
       if(t.chodnikZMapy?.[0]===-1)vlevo=0;
       if(t.chodnikZMapy?.[1]===-1)vpravo=0;
       if(vlevo!==1.53 || vpravo!==1.53){

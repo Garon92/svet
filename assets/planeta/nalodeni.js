@@ -1,4 +1,4 @@
-import { meze, omez, povrch, uvnitr } from './prostor.js?v=52053080';
+import { meze, omez, povrch, uvnitr } from './prostor.js?v=84622dea';
 
 // Přístaviště se od běžného konce ulice pozná podle společného
 // koncového bodu na vodní lince. Směr nájezdu určuje pozemní cesta.

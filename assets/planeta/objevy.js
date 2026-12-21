@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=52053080';
+import { popisDomu } from './podklady.js?v=84622dea';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=52053080';
+import { vBudove, zMapy } from './prostor.js?v=84622dea';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -86,12 +86,19 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
         domecek:['Herní věž','Vidíš, odkud se dá sklouznout dolů?'],
         pisek:['Pískoviště','Co bys postavil z písku?'],
         tocidlo:['Dětský kolotoč','Kde se můžeš přidržet při otáčení?'],
+        sit:['Lanová pyramida','Jak lana drží kolem hlavního sloupu?'],
+        kladina:['Kladina','Kde se můžeš při balancování přidržet?'],
+        trampolina:['Trampolína','Čím je pružná plocha přichycená k okraji?'],
+        pruzina:['Houpadlo','Která část koníka se při pohybu ohýbá?'],
         vahadlo:['Vahadlová houpačka','Kdo se zvedne, když druhý konec klesne dolů?'],
         prolezacka:['Prolézačka','Kolik příček musíš přelézt až na vrchol?']
       })[typ]||['Vybavení místa','K čemu může sloužit?'];
       return {id:typ,nazev,popis,puvod:odhad?'Podle okolí v mapě odhadla hra druh, umístění i podobu tohoto vybavení.':
         'Místo je v mapě.'+(h?' Mapa uvádí výšku '+String(h).replace('.',',')+' m.':'')+' Vzhled a uspořádání doplnila hra.'};
     }
+    if (predmet?.druh === 'plot' && predmet.malba) return {id:'oploceni',nazev:'Zeď pro pouliční umění',
+      popis:'Jaké tvary a barvy bys na tuhle zeď namaloval?',
+      puvod:'Mapa naznačuje, že tady vzniká pouliční umění. Barvy a obrazce vymyslela hra.'};
     if (predmet?.druh === 'plot') return { id:'oploceni',
       nazev:predmet.typ==='hedge'?'Živý plot':predmet.typ==='wall'?'Zídka':'Oplocení',
       popis:'Plot může oddělovat zahradu od ulice nebo chránit hřiště.',

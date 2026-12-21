@@ -1,8 +1,8 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=52053080';
-import { vstupProdejny } from './obchodni-dum.js?v=52053080';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=84622dea';
+import { vstupProdejny } from './obchodni-dum.js?v=84622dea';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -17,7 +17,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   const sport=d.sportovniHala;
   const kostel=a===typ.chram, historicky=a===typ.mestsky || a===typ.radovy || a===typ.palac || kostel;
   const letni=a===typ.veranda || a===typ.letovisko || a===typ.okenice || a===typ.bungalov;
-  const vchodSklo=sport || a===typ.sklo || prodej || a===typ.bytovy || a===typ.kancelare || a===typ.skola;
+  const vchodSklo=sport || d.moderni || a===typ.sklo || prodej || a===typ.bytovy || a===typ.kancelare || a===typ.skola;
   const teple=a===typ.hlineny || profil.pas==='sucho';
   const rimsa=barva(kostel ? 0xf3dbba : teple ? 0xd1a073 : 0xf6ebd0);
   const kov=barva(historicky ? 0x2c3634 : 0x3c474a);
@@ -100,6 +100,21 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     deska(ram,t-.082,t+.082,-.08,strop,.157,.157,.9);
   }
   if (plech) return;
+  if(!kostel && !prodej && !sport && ven+.32<L-s && rozpocet.vyzdoba>30){
+    // Malý zvonkový panel na zárubni. Bez nápisů a čísel skutečných bytů.
+    const t=s+ven+.127;
+    const rada=a===typ.bytovy || patra>3;
+    deska(kov,t-.086,t+.086,1.05,rada?1.49:1.28,.071,.071,.88);
+    for(let i=0;i<(rada?4:1);i++){
+      const y=1.09+i*.067;
+      deska(rimsa,t-.054,t+.011,y,y+.036,.083,.083,.78);
+      deska(barva(0x9abdb9),t+.027,t+.059,y,y+.031,.083,.083);
+    }
+    if(strop>1.92 && odstup>1.1){
+      deska(rimsa,t-.09,t+.09,strop-.25,strop-.127,.085,.085,.9,-10);
+      lista(kov,t-.127,t+.127,strop-.117,strop-.063,.133);
+    }
+  }
   if(sport){
     // Široké prosklené zádveří a vyložená stříška místo vrat skladu.
     const W=Math.min(5.2,s-.1,L-s-.1), y=Math.min(v-.16,strop+.29);
@@ -151,6 +166,20 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     }
   }
 
+  if(d.moderni && v>5.2 && L>8 && !prodej && !osy.osy){
+    // Prosklené přízemí administrativních budov. Pilíře vycházejí
+    // z mezer mezi okny, hlavice končí pod vyloženou deskou.
+    const W=Math.min(.325,.098*osy.m);
+    const Y=Math.min(h,v-.68);
+    if(Y>2.42){
+      lista(rimsa,0,L,Y-.12,Y+.18,.84);
+      for(let j=1;j<osy.n && rozpocet.vyzdoba>=18;j++){
+        const t=krajOkna(osy,j);
+        kvadr(rimsa,t-W,t+W,-.41,Y-.124,.014,.491,.86);
+        deska(sokl,t-W,t+W,-.17,.445,.527,.527,.76);
+      }
+    }
+  }
   if (v>3 && L>4.8 && (historicky || teple || a===typ.drevo)) {
     const material=teple ? sokl : rimsa;
     lista(material,0,L,v-.34,v-.191,.243);
@@ -159,8 +188,14 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
       const pilastry=a===typ.palac && !osy.osy && osy.n<=9 ? osy.n : 1;
       for (let j=0;j<=pilastry && rozpocet.vyzdoba>16;j++) {
         const t=.245+(L-.49)*j/pilastry;
-        const w=.167;
-        kvadr(material,t-w,t+w,.02,v-.301,.003,.186,.91);
+        const sloup=d.sloh==='klasicismus' && pilastry>1 && h<v*.73;
+        const w=sloup?.245:.167;
+        kvadr(material,t-w,t+w,sloup?h:.02,v-.301,.003,sloup?.525:.186,.91);
+        if(sloup){
+          kvadr(material,t-.339,t+.339,h,h+.44,.003,.647,.96);
+          kvadr(material,t-.364,t+.364,v-.845,v-.321,.003,.671,.99);
+          continue;
+        }
         deska(material,t-w-.043,t+w+.043,.0,.58,.213,.213,.79);
         deska(material,t-w-.067,t+w+.067,v-.683,v-.301,.219,.219,1.07);
       }
@@ -273,6 +308,12 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
           const t=l+.113+(r-l-.226)*i/n;
           const dole=y0<1 && !volno(t,R-.09) ? y : y0;
           if (dole<y-.21) kvadr(rimsa,t-.093,t+.093,dole,y-.181,R-.16,R-.008,.91);
+          if(j===patra-1 && v>y+1.91 && rozpocet.vyzdoba>15)
+            kvadr(rimsa,t-.078,t+.078,y+.81,v-.34,R-.16,R-.008,.88);
+        }
+        if(j===patra-1 && v>y+1.91 && rozpocet.vyzdoba>9){
+          deska(rimsa,l,r,v-.232,v-.392,.035,R+.148,.83);
+          deska(rimsa,l,r,v-.53,v-.39,R+.148,R+.148,.89);
         }
       }
       const zelena=d.pruceli?.zelena ?? (teple ? .08 : letni ? .32 : .19);
@@ -284,7 +325,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
       }
     }
   }
-  if (d.predzahradka || rozpocet.vyzdoba<30 || prodej || patra>3 || d.bytovy || d.hospodarska ||
+  if (d.bezPlotu || d.predzahradka || rozpocet.vyzdoba<30 || prodej || patra>3 || d.bytovy || d.hospodarska ||
       panel || d.sportovniHala || a===typ.hala || odstup<3.36 || L<5.4 || !okoli ||
       a===typ.posuvne && d.styl<.5 || d.pruceli?.zelena===0) return;
   const zadni=Math.min(3.5,odstup-2.15);
@@ -361,7 +402,7 @@ function lodzieBytu(d,q,bod,teren,okoli,rozpocet,omitka,kov,rimsa){
   for(let j=1;j<Math.min(patra,17);j++){
     const y=spodek+j*krok;
     for(const {l,r,zem} of sloupy){
-      if(rozpocet.vyzdoba<22) return;
+      if(rozpocet.vyzdoba<26) return;
       if(y-zem<2.61 || y>d.y-1.6) continue;
       deska(l,r,y-.15,y-.15,0,R,omitka,.51);
       deska(l,r,y-.15,y,R,R,rimsa,.89);
@@ -369,6 +410,11 @@ function lodzieBytu(d,q,bod,teren,okoli,rozpocet,omitka,kov,rimsa){
       deska(l,r,y,y+.65,R,R,omitka,.83);
       deska(l,r,y+.65,y+.97,R,R,kov,.8,-8);
       deska(l,r,y+.97,y+1.03,R,R,kov,.98);
+      if((j*.399+d.styl+l*.183)%1>.73 && rozpocet.vyzdoba>34){
+        // Květináč na vnitřní straně parapetu, stejná hloubka jako zábradlí.
+        deska(l+.13,l+.88,y+.69,y+.917,R-.088,R-.088,kov,.91);
+        deska(l+.095,l+.964,y+.839,y+1.186,R-.081,R-.081,omitka,.79,-18);
+      }
       const h=boky ? Math.min(y+krok,d.y-.12) : y+1.03;
       bok(l,y,h); bok(r,y,h);
       if(boky && j===patra-1){

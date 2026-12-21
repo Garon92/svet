@@ -1,19 +1,19 @@
 // Jeden výřez na worker, podrobnosti v docs/planeta-online.md.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { doplnRelief, doplnVodu } from './relief.js?v=52053080';
+import { doplnRelief, doplnVodu } from './relief.js?v=84622dea';
 
-import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=52053080';
+import { nejblizsiPopis, vybaveniUlic, omezVybaveni } from './ulice.js?v=84622dea';
 
-import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=52053080';
-import { bodyStaveb, doplnUcel } from './ucel-map.js?v=52053080';
-import { typZony } from './provoz.js?v=52053080';
-import { zaznamenejBreh } from './brehy.js?v=52053080';
-import { rozlisHladiny } from './vodni-plochy.js?v=52053080';
-import { vyuziti } from './puda.js?v=52053080';
-import { cestaZMapy } from './ulice.js?v=52053080';
+import { atributyBudovy, plocha, vyberSektory } from './zastavba.js?v=84622dea';
+import { bodyStaveb, doplnUcel } from './ucel-map.js?v=84622dea';
+import { typZony } from './provoz.js?v=84622dea';
+import { zaznamenejBreh } from './brehy.js?v=84622dea';
+import { rozlisHladiny } from './vodni-plochy.js?v=84622dea';
+import { vyuziti } from './puda.js?v=84622dea';
+import { cestaZMapy } from './ulice.js?v=84622dea';
 
-import { zDlazdice } from './arealy-data.js?v=52053080';
-import { vedeni } from './vedeni.js?v=52053080';
+import { zDlazdice } from './arealy-data.js?v=84622dea';
+import { vedeni } from './vedeni.js?v=84622dea';
 
 const PLANET = 'https://tiles.openfreemap.org/planet';
 const TEREN = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium';
@@ -47,10 +47,17 @@ async function zahod(url) {
 }
 
 // Do limitu počítáme i rozbalené bajty z mezipaměti a odpovědi bez Content-Length.
-function prenos(limit, ms) {
+function prenos(limit, ms, rezerva = 0) {
   const kontrola = new AbortController();
-  const cas = setTimeout(() => kontrola.abort(), ms);
-  let bajty = 0, zasahy = 0;
+  let bajty = 0, zasahy = 0, zeSite = 0;
+  // V husté zástavbě se několik velkých dlaždic stahuje současně.
+  // Při skutečném přenosu dovolíme jedno prodloužení pro celou skupinu.
+  // Index ani čtení z disku k němu nestačí. Velikostní limity platí dál.
+  let cas = setTimeout(() => {
+    if (rezerva && zeSite >= 32768 && !kontrola.signal.aborted) {
+      cas = setTimeout(() => kontrola.abort(), rezerva);
+    } else kontrola.abort();
+  }, ms);
   return {
     get bajty() { return bajty; },
     get zasahy() { return zasahy; },
@@ -67,6 +74,7 @@ function prenos(limit, ms) {
         const { done, value } = await ctecka.read();
         if (done) break;
         bajty += value.length;
+        if (!mistni && url !== PLANET) zeSite += value.length;
         n += value.length;
         if (n > max || bajty > limit) {
           if (bajty > limit) kontrola.abort();
@@ -246,7 +254,8 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
     for (let k = 0; k < vrstva.length; k++) {
       const f = vrstva.feature(k), t = f.properties, trida = t.class;
       if (t.brunnel === 'tunnel' && typ==='transportation' && f.type===2 && !t.indoor &&
-          trida==='path' && (!t.layer || t.layer>=-1) && t.access!=='private') {
+          (trida==='path' || trida==='service' && !t.layer && t.service!=='parking_aisle') &&
+          (!t.layer || t.layer>=-1) && t.access!=='private' && t.foot!=='private') {
         const cesta=cestaZMapy(t);
         if(cesta && !cesta.zakaz && !cesta.bezPesich && !['cycleway','steps'].includes(cesta.podtrida)) for(const linie of f.loadGeometry()){
           for(const p of clipPolyline(linie.map(bod),box)) if(p.length>1 && p.length<=14 && data.tunely.length<720){
@@ -270,6 +279,12 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
         if (f.type !== 2) continue;
         const cesta = cestaZMapy(t);
         if (!cesta) continue;
+        // Pořadí nadjezdů je relativní. Vrstva 2 neznamená výšku 2 m.
+        if (Number.isInteger(t.layer) && t.layer>=-8 && t.layer<=8) cesta.vrstva=t.layer;
+        const svetlost=Number(t['maxheight:physical'] ?? t.maxheight);
+        if (svetlost>=1.8 && svetlost<9) cesta.prujezdnaVyska=svetlost;
+        const nadVodou=Number(t['bridge:clearance']);
+        if (cesta.most && nadVodou>=.6 && nadVodou<=95) cesta.nadVodou=nadVodou;
         if(t.surface==='unpaved') cesta.povrch=t.surface;
         if(t.lit==='yes' || t.lit==='no') cesta.lit=t.lit;
         if(t.service==='parking_aisle' && trida!=='path') {
@@ -291,7 +306,11 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
       if (typ === 'water' && !t.intermittent && trida !== 'swimming_pool')
         kod = trida === 'ocean' ? 81 : trida==='lake' ? 82 : trida==='river' ? 83 : 80;
       const ucel = vyuziti(typ, trida, t.subclass);
-      if (typ !== 'building' && !kod && !ucel) continue;
+      const zona=typ==='landuse' && typZony(trida);
+      const puvod=typ==='landuse' && ['brownfield','greenfield','disused'].includes(trida) ? 3 :
+        typ!=='landcover' ? 0 : ['scrub','heath','brush'].includes(t.subclass) ? 2 :
+        ['meadow','grassland'].includes(t.subclass) ? 1 : trida==='wood' ? 4 : 0;
+      if (typ !== 'building' && !kod && !ucel && !puvod && !zona) continue;
       for (const [cast, poly] of classifyRings(f.loadGeometry()).entries()) {
         if (!poly.length) continue;
         const obrys = clipPolygon(poly[0].map(bod), box);
@@ -328,14 +347,17 @@ function preved(data, m, { i, j, x }, buf, cile, obrysy) {
             data.dlazba ??= new Uint8Array(N * N);
             vybarvi(data.dlazba, [p, ...diry], kod);
           } else if (kod) vybarvi(data.cover, [p, ...diry], kod);
+          if (puvod) {
+            data.porostMapy??=new Uint8Array(N*N);
+            vybarvi(data.porostMapy,[p,...diry],puvod);
+          }
           if (ucel) {
             data.uziti ??= new Uint8Array(N * N);
             vybarvi(data.uziti, [p, ...diry], ucel);
-            const zona=typ==='landuse' && typZony(trida);
-            if(zona){
-              data.zony??=new Uint8Array(N*N);
-              vybarvi(data.zony,[p,...diry],zona);
-            }
+          }
+          if(zona){
+            data.zony??=new Uint8Array(N*N);
+            vybarvi(data.zony,[p,...diry],zona);
           }
           if(typ==='landcover' && (trida==='rock' || trida==='sand' || t.subclass==='beach')) {
             data.druhBrehu??=new Uint8Array(N*N);
@@ -386,7 +408,7 @@ async function vektory(data, m, sit) {
     // Chybná dlaždice nesmí nechat napůl vykreslené objekty ani zničit platné sousedy.
     const { buildings, roads, areas } = data;
     const delky = [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length];
-    const druhBrehu=data.druhBrehu?.slice();
+    const druhBrehu=data.druhBrehu?.slice(),porostMapy=data.porostMapy?.slice(),zony=data.zony?.slice();
     const kod = data.cover.slice(), dlazba = data.dlazba?.slice(), uziti = data.uziti?.slice(), breh = data.breh?.slice();
     try {
       preved(data, m, m.tiles[i], odpovedi[i],cile,obrysy);
@@ -396,6 +418,8 @@ async function vektory(data, m, sit) {
       [buildings.length, roads.length, areas.length,cile.length,obrysy.length,data.provozovny.length,data.obrysyMostu.length,data.tunely.length] = delky;
       data.cover = kod;
       data.druhBrehu=druhBrehu;
+      data.porostMapy=porostMapy;
+      data.zony=zony;
       data.uziti = uziti;
       data.breh = breh;
       data.dlazba = dlazba;
@@ -463,7 +487,7 @@ export function voda(data) {
   }
 }
 
-import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=52053080';
+import { podrobnosti, zpresniTeren } from './podrobnosti.js?v=84622dea';
 
 export async function online(origin, internet = true) {
   const [lon, lat] = origin;
@@ -500,7 +524,7 @@ export async function online(origin, internet = true) {
   meta.terrainZoom = dem.zoom;
   meta.vectorZoom = mapa.zoom;
   meta.vectorTiles = mapa.tiles.length;
-  const pbf = prenos(8000000, 2800);
+  const pbf = prenos(8000000, 2800, 2700);
   try {
     await vektory(data, mapa, pbf);
   } catch {

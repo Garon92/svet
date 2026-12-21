@@ -83,5 +83,6 @@ export function cestaZMapy(t) {
   else if (jednosmerka && (trida === 'minor' || trida === 'tertiary')) w = 4.3;
   else if (t.service === 'driveway' || t.service === 'alley') w = 3;
   if (t.width > .5 && t.width <= 30) w = Number(t.width);
-  return { w, trida, podtrida, jednosmerka, most:t.brunnel === 'bridge', zakaz:t.access === 'no' || t.access === 'private', bezPesich:t.foot === 'no' };
+  const pruhy=Number.isInteger(+t.lanes) && +t.lanes>0 && +t.lanes<=8 ? +t.lanes : undefined;
+  return { w, trida, podtrida, jednosmerka, pruhy, most:t.brunnel === 'bridge', zakaz:t.access === 'no' || t.access === 'private', bezPesich:t.foot === 'no' };
 }

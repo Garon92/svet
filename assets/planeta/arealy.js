@@ -1,12 +1,13 @@
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { klic, meze, vBudove, omez } from './prostor.js?v=52053080';
-import { rozdelPruh } from './domy.js?v=52053080';
-import { lajny, drahy, schodyTribuny } from './sport.js?v=52053080';
-import { rozmisteniPlotu } from './oploceni.js?v=52053080';
-import { plocha } from './zastavba.js?v=52053080';
-import { rozmisteniMist } from './mista.js?v=52053080';
-import { postavMisto } from './modely-mist.js?v=52053080';
-import { vyskaMola } from './nalodeni.js?v=52053080';
+import { klic, meze, vBudove, omez } from './prostor.js?v=84622dea';
+import { rozdelPruh } from './domy.js?v=84622dea';
+import { lajny, drahy, schodyTribuny } from './sport.js?v=84622dea';
+import { rozmisteniPlotu } from './oploceni.js?v=84622dea';
+import { plocha } from './zastavba.js?v=84622dea';
+import { cilePruchodu } from './pruchody.js?v=84622dea';
+import { rozmisteniMist } from './mista.js?v=84622dea';
+import { postavMisto } from './modely-mist.js?v=84622dea';
+import { vyskaMola } from './nalodeni.js?v=84622dea';
 
 const barvy={asphalt:0x646569,concrete:0x9d998e,sand:0xd9c38b,clay:0xb26442,artificial_turf:0x427b4c,
   grass:0x588f46,gravel:0xaaa18e,ground:0xa68b68,ice:0xd0e0e5,rubber:0xa94e3d,paving_stones:0xa8a295};
@@ -48,6 +49,31 @@ export function mola(pristavy,teren,voda){
   return vystup;
 }
 
+// Shortbread slévá do stejného znaku i parkování pod náměstími. Větší
+// nezávisle nepotvrzenou plochu přijmeme teprve s parkovací uličkou
+// nebo obslužnou cestou zasahující dostatečně hluboko do plochy.
+// Slepá příjezdová rampa u vnějšího okraje k tomu nestačí.
+export function povrchoveParkovani(b,okoli){
+  if(!b.vt || b.osm || plocha(b.p)<1100)return true;
+  const dx=b.x1-b.x0,dz=b.z1-b.z0;
+  let pesi=0,prujezd=0;
+  for(let x=b.x0+dx*.13;x<=b.x1;x+=Math.max(19,dx*.14)){
+    for(let z=b.z0+dz*.13;z<=b.z1;z+=Math.max(19,dz*.14)){
+      if(!vBudove(b,x,z))continue;
+      for(const s of okoli(x,z)){
+        if(s.most || !s.len || s.koleje || !['path','service'].includes(s.trida))continue;
+        const t=omez(((x-s.x)*s.dx+(z-s.z)*s.dz)/s.len**2,0,1);
+        const u=s.x+t*s.dx,v=s.z+t*s.dz;
+        if(!vBudove(b,u,v) || Math.hypot(u-x,v-z)>15)continue;
+        if(s.podtrida==='parking_aisle')return true;
+        if(s.trida==='path')pesi++;
+        else if(vBudove(b,u+4,v) && vBudove(b,u-4,v) && vBudove(b,u,v+4) && vBudove(b,u,v-4))prujezd++;
+      }
+    }
+  }
+  return prujezd>0 || !pesi && plocha(b.p)<3800;
+}
+
 export function rozmisteni(data,domy,ctx,dil) {
   const {teren,voda,strecha}=ctx;
   const obsazeno=new Map();
@@ -59,7 +85,7 @@ export function rozmisteni(data,domy,ctx,dil) {
         obsazeno.get(k).push(b);
       }
   }
-  const plochy=[...data.parkoviste,...data.hriste];
+  const plochy=[...data.hriste,...data.parkoviste];
   const venku=[],detska=[];
   let budget=84000,pocet=0;
   for(const b of plochy) {
@@ -70,7 +96,8 @@ export function rozmisteni(data,domy,ctx,dil) {
     const x=(b.x0+b.x1)*.5,z=(b.z0+b.z1)*.5;
     if(Math.max(Math.abs(x),Math.abs(z))>1190 || teren(x,z)<=0 || voda?.(x,z)>0)continue;
     if(vBudove(b,x,z) && strecha(x,z)>teren(x,z)+.48) continue;
-    if(typ==='parking' && p.filter(([x,z])=>strecha(x,z)>teren(x,z)).length>.7*p.length)continue;
+    if(typ==='parking' && (p.filter(([x,z])=>strecha(x,z)>teren(x,z)).length>.7*p.length ||
+       !povrchoveParkovani(b,ctx.okoli)))continue;
     if(typ!=='parking')pocet++;
     else venku.push(b);
     if(typ==='playground')detska.push(b);
@@ -89,7 +116,9 @@ export function rozmisteni(data,domy,ctx,dil) {
   }
   data.parkoviste=venku;
   rozmisteniPlotu(data,domy,ctx,(x,z,b)=>dil(x,z).oploceni.push(b));
-  rozmisteniMist(data,domy,ctx,dil,zapis,detska);
+  const blizko=rozmisteniMist(data,domy,ctx,dil,zapis,detska);
+  blizko.push(...cilePruchodu(domy,teren,strecha));
+  data.meta.uzitecnaMista=blizko.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)).slice(0,256);
   for(const t of data.tribuny)if(t.strecha) {
     // Mezi nosnými sloupy ponecháme stejná otevřená pole jako v kresbě.
     plast(t,teren,({a,b,dole,y,vstup})=>{
@@ -159,7 +188,7 @@ function tribuna(t,detail,ctyrka,teren){
   }
 }
 
-export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,teren,predmety,pozice){
+export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,teren,predmety,pozice,vrstvy=[],krok=8){
   let zbyva=155000;
   function ctyrka(a,b,c,d,odstin,k=-1,v){
     for(const i of [0,1,2,0,2,3]){
@@ -181,7 +210,7 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
     }
   }
   function povrch(p,h,c,k=-1,a){
-    rozdelPruh(p,8,vrcholy=>{
+    rozdelPruh(p,krok,vrcholy=>{
       const vrchol=([x,z])=>bod(x,(terasa??teren(x,z))+h,z,barva(c),k,a?x*a.dx+z*a.dz:0);
       for(let i=2;i<vrcholy.length;i++){
         vrchol(vrcholy[0]);vrchol(vrcholy[i-1]);vrchol(vrcholy[i]);zbyva--;
@@ -247,11 +276,15 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
           }
         }
       }
+      const zacatek=pozice()*3;
       trojuhelniky(b,p=>povrch(p,h,c,trava&&a?-73:asfalt?-90:-1,a));
+      vrstvy.push([zacatek,pozice()*3,b.vrstva||1]);
+      const znacky=pozice()*3;
       if(b.typ==='pitch')lajny(b,detail,{cara,tyc,sit});
       if(draha && detail && (!s||s==='running'||s==='athletics')) {
         drahy(b,cara);
       }
+      if(pozice()*3>znacky)vrstvy.push([znacky,pozice()*3,12+(b.vrstva||1)]);
     }
     if(pozice()>od)predmety.push({druh:'areal',typ:b.typ,sport:b.osa?.sport,zapsano:!!b.sport,od,do:pozice()});
   }
@@ -262,11 +295,13 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
     const pohyb=postavMisto(a,detail,ctyrka,pozice);
     if(pozice()>od)predmety.push({druh:'misto',typ:a.druh,odhad:a.odhad,h:a.h,pohyb,od,do:pozice()});
   }
+  const cary=pozice()*3;
   if(detail)for(const {x,z,dx,dz} of stani) {
     const m=(u,v)=>[x+dx*u-dz*v,z+dz*u+dx*v];
     for(const i of [-1.285,1.285])cara(m(-2.48,i),m(2.5,i),.078,0xe2dfcc,.054);
     cara(m(2.45,-1.28),m(2.45,1.28),.09,0xe2dfcc,.054);
   }
+  if(pozice()*3>cary)vrstvy.push([cary,pozice()*3,12]);
   for(const b of oploceni) {
     if(zbyva<=0)break;
     const od=pozice(),{a,b:k,y0,y1,druh,h}=b,d=vzd(a,k);
@@ -276,7 +311,10 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
     const p=(u,v,r=0)=>[a[0]+(k[0]-a[0])*u+(k[1]-a[1])*r/d,y0+(y1-y0)*u+v,a[1]+(k[1]-a[1])*u-(k[0]-a[0])*r/d];
     if(zed || ker) {
       const r=ker?.26:.15;
-      for(const s of [-r,r])ctyrka(p(0,-.17,s),p(1,-.17,s),p(1,h,s),p(0,h,s),c,ker?-75:-6,[0,d,d,0]);
+      const naZdi=b.malba?-94:b.material==='concrete'?-95:0;
+      const kod=ker?-75:naZdi?[naZdi-.38,naZdi-.38,naZdi+.38,naZdi+.38]:-6;
+      const u=b.prubeh||0;
+      for(const s of [-r,r])ctyrka(p(0,-.17,s),p(1,-.17,s),p(1,h,s),p(0,h,s),c,kod,[u,u+d,u+d,u]);
       ctyrka(p(0,h,-r),p(1,h,-r),p(1,h,r),p(0,h,r),ker?0x537745:0xb1a699,ker?-75:-1);
       if(detail)for(const t of [0,1])if(!(t?b.dalsi:b.navazuje))ctyrka(p(t,-.17,-r),p(t,-.17,r),p(t,h,r),p(t,h,-r),c);
     }else{
@@ -294,6 +332,17 @@ export function vykresliArealy({arealy,stani,oploceni,mista},detail,bod,barva,te
       for(const v of (detail?[h-.06,h*.44]:[h-.06]))ctyrka(p(0,v-.045,posun),p(1,v-.045,posun),p(1,v+.02,posun),p(0,v+.02,posun),c);
       for(let i=b.navazuje?1:0;i<=kolik;i++)tyc(mez(a,k,i/kolik),-.11,h+.04,podstavec?.083:.049,podstavec?0x877b69:c,y0+(y1-y0)*i/kolik);
     }
-    predmety.push({druh:'plot',typ:druh,odhad:b.odhad,od,do:pozice()});
+    // U skutečného otvoru končí linie dvěma silnějšími sloupky.
+    // Nedoplňujeme zavřené křídlo brány ani žádnou další kolizi.
+    if(detail && (b.brana0 || b.brana1)){
+      const r=(zed || ker) ? .192 : .109,v=h+.18;
+      for(const i of [0,1])if(i?b.brana1:b.brana0){
+        const l=i-r/d,t=i+r/d;
+        for(const s of [-r,r])ctyrka(p(l,-.12,s),p(t,-.12,s),p(t,v,s),p(l,v,s),c);
+        for(const k of [l,t])ctyrka(p(k,-.12,-r),p(k,-.12,r),p(k,v,r),p(k,v,-r),c);
+        ctyrka(p(l,v,-r),p(t,v,-r),p(t,v,r),p(l,v,r),0xc0b7ad);
+      }
+    }
+    predmety.push({druh:'plot',typ:druh,odhad:b.odhad,malba:b.malba,od,do:pozice()});
   }
 }

@@ -1,8 +1,8 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { generator } from './prostor.js?v=52053080';
-import { zaklad, obloha } from './obloha.js?v=52053080';
-import { sitToku } from './spad.js?v=52053080';
-import { hladina, vlny, voda, odrazy } from './hladina.js?v=52053080';
+import { generator } from './prostor.js?v=84622dea';
+import { zaklad, obloha } from './obloha.js?v=84622dea';
+import { sitToku } from './spad.js?v=84622dea';
+import { hladina, vlny, voda, odrazy } from './hladina.js?v=84622dea';
 
 function sum() {
   const gen = generator('obloha');
@@ -65,6 +65,7 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   const svitListi=new T.Color(0x9dcaab);
   let prales=0;
   const uniformy = {
+    polohaMraku:{value:new T.Vector2()},
     unos:{value:new T.Vector2()}, smerVetru:{value:new T.Vector2(1,0)}, kapky:{value:0},
     cas, den: { value: 1 }, teplo: { value: 0 }, mraky: { value: .14 }, mlha: { value: .00098 },
     vyska: { value: 0 }, vitr: { value: .4 }, pocatek: { value: new T.Vector3() },
@@ -96,6 +97,8 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
   const rano = new T.Color(0xff995d), nocni = new T.Color(0x182b48), denniOpar = new T.Color(0xc2e0ed);
   const vysoko = new T.Color(0x7fa2ca), soumrak = new T.Color(0xe4abc6), podMrakem = new T.Color(0x9caab5);
   const sede = new T.Color(0x9aaab6), barva = new T.Color();
+  const [offsetX,offsetZ]=data.oblast?.posun||[0,0];
+  const osaX=new T.Vector3(),osaY=new T.Vector3(),osaZ=new T.Vector3();
   const svetlo = new T.DirectionalLight(0xffebc8, 2.12);
   Object.assign(svetlo.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: .5, far: 240 });
   svetlo.shadow.mapSize.set(1024, 1024);
@@ -130,6 +133,8 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       uniformy.den.value = den;
       uniformy.teplo.value = teplo;
       uniformy.mraky.value = mraky;
+      // Výřez i pozorovatel se při přechodu mezi díly posunou opačně.
+      uniformy.polohaMraku.value.set(27.5+(offsetX+kamera.x)*.0015,19.5+(offsetZ+kamera.z)*.0015);
       uniformy.vyska.value = vyska;
       uniformy.vitr.value = stav.vitr;
       uniformy.smerVetru.value.set(stav.vitrX??1,stav.vitrZ??0);
@@ -145,8 +150,19 @@ export function ovzdusi(s, cas, hloubka, data, jezero) {
       svetlo.castShadow = mraky < .84 && Math.abs(sun.y) > .06;
       nebe.position.copy(kamera);
       if (rovina) more.position.set(kamera.x, 0, kamera.z);
-      svetlo.target.position.copy(p);
-      svetlo.position.copy(p).addScaledVector(sun, sun.y < 0 ? -110 : 110);
+      // Kotva stínové mapy se v rovině kolmé na světlo posouvá
+      // po celých texelech. U drobného pohybu tak neskáčou hrany stínů.
+      const cil=svetlo.target.position.copy(p);
+      if(svetlo.castShadow){
+        osaZ.copy(sun).multiplyScalar(sun.y<0?-1:1);
+        osaX.crossVectors(svetlo.up,osaZ).normalize();
+        osaY.crossVectors(osaZ,osaX);
+        const krok=64/svetlo.shadow.mapSize.x;
+        const x=osaX.dot(cil), y=osaY.dot(cil);
+        cil.addScaledVector(osaX,Math.round(x/krok)*krok-x);
+        cil.addScaledVector(osaY,Math.round(y/krok)*krok-y);
+      }
+      svetlo.position.copy(cil).addScaledVector(sun, sun.y < 0 ? -110 : 110);
     },
     zrus() { zrusOdrazy?.(); textura.dispose(); mracna.dispose(); svetlo.shadow.dispose(); },
   };

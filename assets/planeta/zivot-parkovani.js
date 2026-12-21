@@ -1,7 +1,7 @@
 // Obsazenost i jednotlivá stání jsou odhady. Předem vyřadíme křižovatky,
 // zastávky, průjezdy, otevřenou krajinu a svahy, kde by vozu viselo kolo.
-import { generator, omez } from './prostor.js?v=52053080';
-import { pokryv } from './meritko.js?v=52053080';
+import { generator, omez } from './prostor.js?v=84622dea';
+import { pokryv } from './meritko.js?v=84622dea';
 
 export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (typeof vlevo !== 'boolean' || !data.domy?.length) return () => {};
@@ -31,7 +31,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
   if (data.spawn) prekazka(...data.spawn,3.8);
   for(const {x,z} of data.stani||[]) prekazka(x,z,5.1);
 
-  function vObci(x,z,usek,i) {
+  function vObci(x,z,usek,i,tx,tz) {
     const okoli = bunky.get(index(x)*65536+index(z));
     let obec = false;
     for (const b of okoli || []) {
@@ -41,7 +41,11 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
         if (a*a+c*c < 43**2) obec=true;
       } else if (b.usek) {
         const t = omez((a*b.dx+c*b.dz)/(b.l || 1),0,1);
-        if ((a-t*b.dx)**2+(c-t*b.dz)**2 < b.r2) return false;
+        // Samostatná osa souběžného chodníku nemá vyřadit celý blok.
+        // Kolmý přístup k přechodu naopak potřebuje volný průchod i výhled.
+        const chodnik=b.usek.trida==='path' && Math.abs(tx*b.dz-tz*b.dx)<.11*Math.sqrt(b.l);
+        const rezerva=chodnik ? (b.usek.w/2+1.49)**2 : b.r2;
+        if ((a-t*b.dx)**2+(c-t*b.dz)**2 < rezerva) return false;
       } else if (a*a+c*c < b.r2) return false;
     }
     return obec;
@@ -62,7 +66,7 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
     const strana=leva===prava?odhad:leva>prava?-1:1;
     // Na úzké obousměrné silnici lze stát jen mimo chodník. Jinak vyčleníme
     // pás 2,16 m u obrubníku a jízdní dráhy posuneme do zbývajícího prostoru.
-    const zaliv = !!trasa.stanice || Math.max(leva,prava)===2 || (!jednosmerka && (w<6.65 || lide.some(o=>o.typ==='kolo')));
+    const zaliv = Math.max(leva,prava)===2 || (!jednosmerka && w<(trasa.stanice?7.46:6.8));
     const obe = !zaliv && w>=8.85 && leva===prava;
     const bok = zaliv ? w/2+2.76 : w/2-1.08;
     // U přechodu potřebuje řidič vidět i člověka čekajícího na chodníku.
@@ -78,8 +82,9 @@ export function parkovani(data, teren, budova, vlevo, intenzita) {
           if (trasa.s[i-1]+d<8 || trasa.delka-trasa.s[i-1]-d<8) continue;
           if (zebry.some(k=>Math.abs(k-trasa.s[i-1]-d)<6.4)) continue;
           const x=u+tx*d-tz*bok*s, z=v+tz*d+tx*bok*s;
-          if (rng() > (.13+.54*intenzita(x,z))*(zaliv ? .68 : 1)) continue;
-          if (!vObci(x,z,usek,i) || pokryv(data,x,z)===102) continue;
+          const dolozeno=(s<0?leva:prava)>0;
+          if (rng() > (.13+.65*intenzita(x,z))*(dolozeno ? 1.24 : zaliv ? .68 : 1)) continue;
+          if (!vObci(x,z,usek,i,tx,tz) || pokryv(data,x,z)===102) continue;
           if (zaliv && [10,20,40,41,70,80,90,95,101].includes(pokryv(data,x,z))) continue;
           const y=teren(x,z);
           const sklon=(teren(x+1.25*dx,z+1.25*dz)-teren(x-1.25*dx,z-1.25*dz))/2.5;

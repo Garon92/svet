@@ -79,7 +79,7 @@ const assert = require('node:assert/strict');
     assert.ok(await stranka.evaluate(() => window.globus.pas.d.odznaky.planetaFoto));
     await klik('.zp-den');
     await klik('[data-pocasi=snih]');
-    await klik('.zp-zvuk');
+    if(await stranka.getAttribute('.zp-zvuk','aria-pressed')!=='true')await klik('.zp-zvuk');
     await klik('.zp-potvrd');
     await stranka.waitForFunction(() => {
       const m = document.querySelector('#zp').mereni;

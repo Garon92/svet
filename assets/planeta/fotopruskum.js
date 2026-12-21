@@ -1,33 +1,50 @@
 // Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
 // náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
 // Z náhledu si ponecháme číselné údaje bez obrázků nebo identifikace osob.
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=52053080';
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=52053080';
-import { nacti, rastr } from './snimky.js?v=52053080';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=84622dea';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=84622dea';
+import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=84622dea';
+import { nacti, rastr } from './snimky.js?v=84622dea';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
-  'panoramax.ign.fr','panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net']);
+  'panoramax.osm-hr.org','images.panoramax.osm.be','images.panoramax.basi.re','nl.panoramax.xyz',
+  'panoramax.osm.tw','panoramax.multimodall.com','panoramax.veloroute.hamburg','pano.kasik-gis.eu',
+  'panoramax.ocarroeletrico.com','panoramax.koenhabets.nl',
+  'panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net']);
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const W=128, H=80;
 export function kamera(f,origin) {
   const p = f?.properties;
   if (!p || !['etalab-2.0','CC-BY-SA-4.0','CC-BY-4.0','CC0-1.0'].includes(p.license) ||
       !uuid.test(f.id) || !uuid.test(f.collection) || f.geometry?.type!=='Point') return;
-  const src=f.assets?.thumb?.href;
-  if (!src || !/^https:\/\/[a-z0-9.-]+\/deriva(?:tes|tives)\/[a-f0-9/-]+\/thumb\.jpg$/.test(src) ||
+  let src=f.assets?.thumb?.href;
+  // Novější katalog předává místo souboru cesty API. U IGN vrací API
+  // přesměrování. Vytvoříme přímo adresu veřejného úložiště z ověřeného
+  // ID, aby fetch nemusel povolit libovolné přesměrování z metadat.
+  const api='/api/pictures/'+f.id+'/thumb.jpg';
+  if(src==='https://panoramax.ign.fr'+api) {
+    const prefix=f.id.slice(0,8).match(/../g).join('/');
+    src='https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/derivates/'+prefix+'/'+f.id.slice(9)+'/thumb.jpg';
+  }
+  const prime=typeof src==='string' && src.endsWith(api) && /^https:\/\/[a-z0-9.-]+\/api\/pictures\/[0-9a-f-]+\/thumb\.jpg$/.test(src);
+  if (typeof src!=='string' || (!prime && !/^https:\/\/[a-z0-9.-]+\/deriva(?:tes|tives)\/[a-f0-9/-]+\/thumb\.jpg$/.test(src)) ||
       !servery.has(new URL(src).hostname)) return;
   const autor=p['geovisio:producer'];
+  if(!Array.isArray(f.geometry.coordinates) || !f.geometry.coordinates.slice(0,2).every(Number.isFinite))return;
   const [x,z]=zMapy(origin,f.geometry.coordinates);
   const a=p['view:azimuth'], odchylka=p['quality:horizontal_accuracy'] ?? 9;
-  if (!Number.isFinite(a) || !(Math.hypot(x,z)<850) || !(odchylka<=12) || typeof autor!=='string' || !autor.trim()) return;
+  if (!Number.isFinite(a) || a<0 || a>360 || !(Math.hypot(x,z)<850) || !(Number.isFinite(odchylka)&&odchylka>=0&&odchylka<=12) || typeof autor!=='string' || !autor.trim()) return;
   const o=p['pers:interior_orientation'] || {};
   const f35=Number(p.exif?.['Exif.Photo.FocalLengthIn35mmFilm']);
   const zaber=o.field_of_view || (f35>0 ? 2*Math.atan(18/f35)/rad : 0);
-  const [w,h]=o.sensor_array_dimensions || [];
+  if(!Array.isArray(o.sensor_array_dimensions))return;
+  const [w,h]=o.sensor_array_dimensions;
   if (!(w>0 && h>0 && (zaber===360 || zaber>=34 && zaber<=115))) return;
   const udaje={autor:autor.slice(0,100),licence:p.license,id:f.id,sada:f.collection,rok:String(p.datetime).slice(0,4)};
-  return {x,z,src,udaje,odchylka,smer:a*rad, zaber:zaber*rad, pomer:h/w};
+  const sklon=p['pers:pitch']??0, otoceni=p['pers:roll']??0;
+  if(!Number.isFinite(sklon) || !Number.isFinite(otoceni) || Math.abs(sklon)>25 || Math.abs(otoceni)>28)return;
+  return {x,z,src,udaje,odchylka,smer:a*rad, zaber:zaber*rad, pomer:h/w,sklon:sklon*rad,otoceni:otoceni*rad};
 }
 
 export async function pruzkum(r,origin) {
@@ -51,7 +68,7 @@ export async function pruzkum(r,origin) {
         const k=fotky[dalsi++];
         try {
           k.sirka=W*4; k.vyska=H*4;
-          k.detail=await rastr(await nacti(k.src,uc.signal,145000,'image/jpeg'),k.sirka,k.vyska);
+          k.detail=vyrovnej(k,await rastr(await nacti(k.src,uc.signal,145000,'image/jpeg'),k.sirka,k.vyska));
           // Menší rastr pro robustní barvu a hranu mezi domem a oblohou.
           k.pixely=new Uint8ClampedArray(W*H*4);
           for(let y=0;y<H;y++) for(let x=0;x<W;x++){
@@ -117,14 +134,14 @@ function odstin(vzorky) {
 // odhadneme výšku průsečíku s průčelím z úhlu zdvihu a vzdálenosti.
 // Samotné jedno pozorování k úpravě domu nestačí.
 function silueta(k,x,vzd) {
-  if(k.zaber<6 || Math.abs(k.pomer-.5)>.02 || k.odchylka>3 || vzd<12 || vzd>60) return;
+  if(k.zaber<6 || Math.abs(k.pomer-.5)>.02 || k.odchylka>4 || vzd<Math.max(12,k.odchylka*5)  || vzd>60) return;
   let y=10;
   for(;y<38;y++) {
     const i=4*(y*W+x), r=k.pixely[i], g=k.pixely[i+1], b=k.pixely[i+2];
     if(!(b>145 && b>r+18 && b>g+3)) break;
   }
   if(y<=15 || y>=37) return;
-  return 2+vzd*Math.tan(Math.PI*(.5-y/H));
+  return 2.25+vzd*Math.tan(Math.PI*(.5-y/H));
 }
 
 export function shoda(pozorovani) {
@@ -145,6 +162,8 @@ export function pouzijFotky(data,fotky,profil) {
     const blizke=seznam.filter(d=>k.x>d.x0-96 && k.x<d.x1+96 && k.z>d.z0-96 && k.z<d.z1+96)
       .map(d=>d.b).filter(b=>!b.spodek && !b.kamen);
     if(blizke.some(d=>uvnitr(d.p,k.x,k.z))) continue;
+    const vzorky=vzorkyZeme(k);
+    if(vzorky.length>=7)(data.vzorkyZeme??=[]).push({x:k.x,z:k.z,udaje:k.udaje,vzorky});
     const pozorovani=new Map();
     for(let x=1;x<W-1;x++) {
       const stena=zasah(k,blizke,x/W);

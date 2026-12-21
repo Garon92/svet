@@ -17,7 +17,7 @@ const assert=require('node:assert/strict');
       const {zvukovaScena}=await import(zdroj.name);
       const vysledky={};
       const hz=44100;
-      for(const typ of ['more','auto','mesto','les','beh','jet','dest','snih','prales','noc','ara','kolo','hejno','bezec','pevec','kachna','pes']) {
+      for(const typ of ['more','auto','mesto','les','beh','jet','dest','snih','prales','noc','ara','kolo','hejno','bezec','pevec','kachna','pes','benzin','nafta','elektro','sterk']) {
         const ctx=new OfflineAudioContext(2,6*hz,hz);
         let cas=0,otevreno=0,zavreno=0,ticho=0;
         // OfflineAudioContext začne počítat až na konci. Předem rozvrhneme
@@ -47,6 +47,10 @@ const assert=require('node:assert/strict');
           vy:0,stoji:typ!=='jet',leti:typ==='jet',vyska:0};
         const stav={den:typ==='les'||typ==='noc'?0:1,voda:Number(typ==='dest'||typ==='snih'),
           snih:typ==='snih',vitr:.47,soumrak:0,cas};
+        if(['benzin','nafta','elektro','sterk'].includes(typ)){
+          Object.assign(p,{ridi:true,motor:typ==='sterk'?'benzin':typ,stupen:1,otacky:typ==='elektro'?0:850});
+          if(typ==='sterk')d.trasy=[{p:[[-15,0],[15,0]],w:4,trida:'track'}];
+        }
         if(typ==='mesto')s.zdroje=[{x:3,y:3,z:0,typ:'rozhovor',barva:.3,dalka:9}];
         if(typ==='auto')s.zdroje=[{x:5,y:3,z:0,typ:'auto',barva:.3,auto:true,dalka:25,jizda:9}];
         if(typ==='kolo')s.zdroje=[{x:2,y:3,z:0,typ:'kolo',barva:.3,auto:true,dalka:4,jizda:4}];
@@ -61,6 +65,7 @@ const assert=require('node:assert/strict');
         scena.krok(p,stav,d,true);
         for(let i=0;i<180;i++){
           cas=stav.cas=i/30;
+          if(p.ridi && cas>=3)Object.assign(p,{rychlost:14,otacky:typ==='elektro'?3800:2640,zaberMotoru:.88,stupen:3});
           if(typ==='bezec') s.zdroje[0].fazeKroku=1.5*cas;
           p.smer=i>90?Math.PI:0;
           scena.krok(p,stav,d,false);
@@ -96,6 +101,11 @@ const assert=require('node:assert/strict');
     for(const druh of ['pevec','kachna','pes']) assert.ok(data[druh][1][3]>data[druh][0][3]+.65,druh);
     assert.ok(data.prales[0][0]>data.les[0][0]+1);
     assert.ok(Math.abs(data.noc[1][1]-data.prales[1][1])>.4);
-    console.log('Zvuk v pořádku. Otočení, přestávka, hlasitost a rozsah v sedmnácti scénách.');
+    for(const typ of ['benzin','nafta','elektro','sterk']){
+      assert.ok(data[typ][0][1]>data[typ][0][0]+1,typ+' nereaguje na rozjezd');
+    }
+    assert.ok(data.elektro[0][0]<data.benzin[0][0]-4);
+    assert.ok(data.sterk[0][1]>data.benzin[0][1]);
+    console.log('Zvuk v pořádku. Počet scén',Object.keys(data).length);
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});

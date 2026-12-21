@@ -1,6 +1,6 @@
 // Pro každou mapovou zastávku hledáme jedinou vhodnou ulici a správný
 // směr jízdy podél nástupiště. Doba stání a pohyb autobusu jsou herní.
-import { omez } from './prostor.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
 
 export function zastavky(data,vlevo) {
   const linky=new Map(), bunky=new Map();
@@ -179,4 +179,53 @@ export function nastup(o,t,vlevo) {
   o.podlaha ||= z=>(vyskaPrahu(o.odDveri+z*o.velikost)-o.schudek)/o.velikost;
   if(u===1) o.veVoze=true;
   return !o.odjel;
+}
+
+// Zadní dveře jsou 0,749 m za středem. Výstup dovolíme jen tam,
+// kde ke skutečnému chodníku navazuje dostatečně dlouhá volná trasa.
+// Po vystoupení už pokračuje jeden a týž člověk v běžném pěším provozu.
+export function vystup(o,t,vlevo,zem,budova,dlazba,cesta) {
+  const {spoj:bus,oznacnik:p}=o.vystup;
+  if(!o.vychod) {
+    if(bus.posledni!==t || bus.nastupiste!==p || bus.stani<.958 || bus.stani>1.58 || bus.most) return false;
+    const {dx,dz}=bus;
+    const x=bus.x-dx*.749,z=bus.z-dz*.749;
+    const nx=vlevo?dz:-dz,nz=vlevo?-dx:dx;
+    const bok=(p.x-x)*nx+(p.z-z)*nz;
+    if(bok<1.67 || bok>5.33) return false;
+    const U=x+nx*bok,V=z+nz*bok, h=zem(U,V);
+    if(!(h>.1) || dlazba(U,V)<.065) return false;
+    let delka=0;
+    for(let d=0;d<23;d+=.67) {
+      const a=U-dx*d,b=V-dz*d,y=zem(a,b);
+      if(dlazba(a,b)<.06 || !(y>.1) || Math.abs(y-h)>.29+.081*d || budova(a,b,y)>y) break;
+      delka=d;
+    }
+    if(delka<7.3) return false;
+    const trasa=cesta([[U,V],[U-dx*delka,V-dz*delka]],0,true);
+    trasa.vozovka=true;
+    o.vychod={x,z,dx,dz,nx,nz,bok,od:t-bus.stani+.958,trasa};
+  }
+  const {x,z,dx,dz,nx,nz,bok,od,trasa}=o.vychod;
+  const s=omez((t-od)*1.22,0,bok-.39);
+  const u=.39+s, otoc=omez((u-bok+.44)/.44,0,1)*Math.PI/2;
+  o.x=x+nx*u; o.z=z+nz*u;
+  o.dx=nx*Math.cos(otoc)-dx*Math.sin(otoc);
+  o.dz=nz*Math.cos(otoc)-dz*Math.sin(otoc);
+  o.ujeto=s;
+  o.krok=Math.min(1,s*5);
+  o.schudek=vyskaPrahu(u);
+  o.vstupuje=u<=1.91 ? 1:0;
+  o.odDveri=u;
+  o.podlaha ||= z=>(vyskaPrahu(o.odDveri-z*o.velikost)-o.schudek)/o.velikost;
+  if(u>=bok-.00001) {
+    o.trasa=trasa;
+    o.vychod=o.vystup=o.podlaha=null;
+    o.schudek=o.vstupuje=0;
+    o.rychlost=o.pruchod=1.16+.2*o.barva;
+    o.rozvrh=.127+.364*o.barva;
+    o.zdrzeni=t;
+    o.posunKroku=s;
+  }
+  return true;
 }

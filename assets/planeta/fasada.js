@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=52053080';
-import { okno } from './okna.js?v=52053080';
-import { rozmery } from './ctvrt.js?v=52053080';
-import { zdivo } from './ornament.js?v=52053080';
+import { povrchStrechy } from './krytina.js?v=84622dea';
+import { okno } from './okna.js?v=84622dea';
+import { rozmery } from './ctvrt.js?v=84622dea';
+import { zdivo } from './ornament.js?v=84622dea';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -37,12 +37,13 @@ if (patro.x>=0. && dal<1640.) {
   bool parter=klic.y==0.;
   bool vstup=parter && patro.x>=32768.;
   bool vyloha=parter && !vstup && mod(floor(patro.x/512.),2.)>.5;
-  bool zdobena=druh==6. || druh==11. || druh==20. || druh==23.;
+  bool moderni=druh==20. && sirka>.62;
+  bool zdobena=druh==6. || druh==11. || druh==20. && !moderni || druh==23.;
   bool rolety=!vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || druh==24. || (okenice && druh==0. && sloupec>.21));
   float pul=vyloha ? .409 : sirka*.5;
   float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
   float vrsek=spodek+(vyloha ? .685 : vyska);
-  bool oblouk=(druh==6. && parter && !vyloha) || druh==9. || (druh==20. && parter) ||
+  bool oblouk=(druh==6. && parter && !vyloha) || druh==9. || (druh==20. && parter && !moderni) ||
     (druh==23. && (parter || klic.y==1.));
   if (oblouk) {
     float delka=max(.01,pul);
@@ -87,7 +88,11 @@ if (patro.x>=0. && dal<1640.) {
     float znecisteni=.55+.19*noise2(misto.xz*1.41);
     zed*=znecisteni*.85+.21*smoothstep(.05,.13,cisloPatra);
   }
-  if (druh==23.) {
+  if (moderni) {
+    if(dx>.415) zed*=dx>.444?1.08:.59;
+    if(y<.08 || y>.931)zed*=y>.931?.46:1.04;
+    if(parter && dx<.365 && y<.086)zed*=.18+.36*step(.291,fract(patro.x*11.));
+  } else if (druh==23.) {
     if(dx>.428) zed*=dx>.455 ? 1.16 : .67;
     if(y<.103) zed*=y<.042 ? 1.21 : .54;
     if(klic.y==1. && y>.86) zed*=y>.914 ? .582 : 1.18;
@@ -144,8 +149,17 @@ if (patro.x>=0. && dal<1640.) {
   } else if (druh==7. || druh==15. || druh==10.) {
     if (y<.086) zed*=.61+.48*step(.027,y);
     if (dx>.491 || y>.985) zed*=.69;
-    if (druh==7. && dx<.416 && (y<spodek-.071 || y>vrsek+.04) && y>.09) {
-      zed=mix(zed,vec3(.16,.18,.21),.34);
+    if (druh==7.) {
+      // Barevný styk sekcí prochází přes všechna podlaží. Stejné
+      // parapety a rámy sdílí celý sloupec, rolety se liší po bytech.
+      float dil=mod(klic.x,6.);
+      if(dil==0. || dil==1.)zed=mix(zed,vec3(.294,.339,.349),dil==1.?.19:.42);
+      else if(sloupec>.82)zed=mix(zed,vec3(.55,.394,.229),.42);
+      if(dx<pul+.062 && (y<spodek-.045 || y>vrsek+.04) && y>.09)
+        zed*=.9+.08*sloupec;
+      if(dx<pul+.044 && y>vrsek+.011 && y<vrsek+.059)zed*=.73;
+      if(cisloPatra<.22 && dx<.169 && y>.067 && y<.148)
+        zed*=.13+.39*step(.7,fract(uvOkna.x*19.));
     }
     if (druh==10.) {
       vec2 keramika=abs(fract(vec2(patro.x*18.,misto.y*15.))-.5);
@@ -189,7 +203,8 @@ if (patro.x>=0. && dal<1640.) {
     float lem=zdobena ? .046 : druh==1. || druh==7. ? .019 : .033;
     if (dx<pul+lem+.023 && y<spodek && y>spodek-.067) zed*=y<spodek-.044 ? .51 : 1.21;
     if (dx<pul+lem && y>spodek-lem && y<vrsek+lem) {
-      vec3 ram=vyloha || druh==1. || druh==10. || druh==19. ? vec3(.067,.08,.088) :
+      vec3 ram=vyloha || moderni || druh==1. || druh==10. || druh==19. ? vec3(.067,.08,.088) :
+        druh==7. && sloupec>.92 ? vec3(.139,.099,.063) :
         druh==7. || druh==3. || druh==11. ? vec3(.75,.727,.653) :
         druh==9. || druh==21. || rolety ? vec3(.129,.066,.032) :
         mix(vec3(.159,.113,.067),vec3(.67,.618,.486),smoothstep(.2,.52,sloupec));
@@ -211,6 +226,109 @@ if (patro.x>=0. && dal<1640.) {
   }
 } else if (patro.x < -100.) {
   ${povrchStrechy}
+} else if (patro.x < -98.5) {
+  // Svítilna zapuštěná do podhledu. Její odstup určuje i měkké
+  // osvětlení obou stěn a svislých rámů bez dalších světel ve scéně.
+  float s=patro.y,os=abs(mod(s+2.6,5.2)-2.6);
+  vec3 tepla=vec3(1.,.772,.448);
+  if(patro.x< -99.) {
+    float k=abs((patro.x+99.24)/.048);
+    float radius=length(vec2(k,os*.53));
+    float spara=1.-smoothstep(.021,.055,2.6-os);
+    float kabel=1.-smoothstep(.027,.047,k);
+    float svetlo=exp(-k*k*1.1-os*os*.71);
+    diffuseColor.rgb*=.87+.22*noise2(vec2(k,s)*4.3)-.32*kabel-.41*spara;
+    totalEmissiveRadiance+=tepla*svetlo*.21;
+    if(radius<.206){
+      diffuseColor.rgb=vec3(.041,.039,.037);
+      float sklo=1.-smoothstep(.147,.163,radius);
+      totalEmissiveRadiance+=sklo*tepla*(1.71+noc*.42);
+      mapaLesku=.48;
+    }
+  } else {
+    float v=(patro.x+98.965)/.03;
+    vec2 sour=vec2(s,v);
+    float svetlo=exp(-.51*os*os-.44*v*v);
+    vec3 nater=diffuseColor.rgb;
+    if(v>1.91) {
+      vec2 dlazdice=sour*vec2(1.65,3.54);
+      dlazdice.x+=.5*mod(floor(dlazdice.y),2.);
+      vec2 f=abs(fract(dlazdice)-.5);
+      nater=mix(nater,vec3(.081,.095,.102),.67)*(.74+.31*hash2(floor(dlazdice)));
+      nater*=1.+.33*smoothstep(.462,.499,max(f.x,f.y));
+    }
+    if(v<.121 || abs(v-1.91)<.051)nater*=v<.04 || v>1.91?.48:1.04;
+    if(os>2.42)nater*=os>2.455?1.09:.51;
+    nater*=.71+.28*noise2(sour*3.1)+.14*noise2(sour*57.);
+    diffuseColor.rgb=nater*(.73+.27*smoothstep(.11,.41,v));
+    totalEmissiveRadiance+=tepla*(.175*svetlo+.024);
+  }
+} else if (patro.x < -97.5) {
+  float u=abs(fract((patro.x+98.)*10.)-.5),v=patro.y;
+  float sirka=.12+.107*sin(v*6.28)+.047*cos(v*16.);
+  if(v>.12 && v<.87 && u>sirka)discard;
+  diffuseColor.rgb*=.72+.42*smoothstep(.22,1.,v);
+} else if (patro.x < -96.5) {
+  // Patro nad podloubím. Oblouková okna, klenáky a kamenné kuželky.
+  float u=(patro.x+97.)*1.25, v=fract(patro.y), dx=abs(u);
+  float t=length(vec2(u,(v-.65)*1.32));
+  vec3 zed=diffuseColor.rgb*(.82+.24*noise2(vec2(u,v)*7.));
+  if(v>.18 && (v<.65?dx:t)<.311) {
+    vec2 sklo=vec2(u*10.,v*9.);
+    if(min(abs(fract(sklo.x)-.5),abs(fract(sklo.y)-.5))<.055 || dx<.018 || abs(v-.65)<.023)
+      zed=vec3(.086,.048,.022);
+    else {
+      zed=mix(vec3(.029,.033,.036),vec3(.157,.184,.198),v);
+      totalEmissiveRadiance+=vec3(.188,.126,.049)*noc;
+      mapaLesku=.51;
+    }
+  } else if(v>.146 && (v<.65?dx:t)<.39){
+    zed*=.61+.62*step(.337,v<.65?dx:t);
+    if(v>.65)zed*=.69+.38*step(.135,fract(atan((v-.65)*1.32,u)*4.));
+  }
+  if(v<.166 || v>.936)zed*=v<.086 || v>.965?1.19:.64;
+  if(v>.14 && v<.272 && dx<.392 && abs(fract(u*12.)-.5)<.242+.13*sin(v*54.))
+    zed=diffuseColor.rgb*1.17;
+  if(abs(v-.272)<.016)zed=diffuseColor.rgb*1.16;
+  diffuseColor.rgb=zed;
+} else if (patro.x < -95.5) {
+  // Žaluzie na strojovně. Na dálku nahradí drobné lamely střední jas.
+  vec2 panel=vec2((patro.x+96.)/.78+.5,patro.y);
+  vec2 okraj=abs(panel-.5);
+  if(okraj.y<.373 && okraj.x<.4 && abs(panel.x-.5)>.02){
+    float lamely=smoothstep(.04,.91,fract(panel.y*13.));
+    diffuseColor.rgb*=mix(.18+.43*lamely,.39,smoothstep(27.,91.,dal));
+  } else if(max(okraj.y,okraj.x)>.473)diffuseColor.rgb*=.71;
+} else if (patro.x < -94.5) {
+  // Litý beton s otvory po táhlech bednění a úzkou hlavicí.
+  vec2 panel=vec2(patro.y*.41667,(patro.x+95.)*1.3158+.5);
+  vec2 otisk=abs(fract(panel)-.5);
+  float styk=1.-smoothstep(.0,.012,.5-otisk.x);
+  float tmel=1.-smoothstep(.009,.017,length(otisk-vec2(.39,.28)));
+  float zrno=noise2(vec2(patro.y*2.7,misto.y*3.1))+.48*noise2(misto.xy*14.);
+  diffuseColor.rgb=mix(vec3(.348,.348,.334),diffuseColor.rgb,.52)*
+    (.73+.3*zrno-.34*styk-.25*tmel-.29*smoothstep(.35,.47,otisk.y)+.11*step(.954,panel.y));
+} else if (patro.x < -93.5) {
+  // Jen u označené zdi. Hra skládá vlastní různobarevné tvary,
+  // nezobrazuje žádnou cizí předlohu ani text z názvu místa.
+  vec2 q=vec2(patro.y*.53,(patro.x+94.)*1.3158+.5);
+  float zrno=noise2(q*12.);
+  float okraj=smoothstep(.061,.135,min(q.y,1.-q.y)+.036*zrno);
+  q.y+=.043*sin(6.7*q.x)+.008*zrno;
+  q.x+=q.y*.24+.034*sin(16.*q.y);
+  float pole=floor(q.x);
+  vec2 t=vec2(fract(q.x)-.5,q.y-.53);
+  float ton=hash2(vec2(pole,6.1));
+  t.x+=(ton-.5)*t.y*.94;
+  float tah=ton>.7?abs(abs(t.x)-.24+.32*t.y):abs(t.x+.19*sin((7.+ton*11.)*t.y+ton*12.));
+  float obrys=ton<.32?abs(abs(t.x)+.72*abs(t.y)-.331):abs(length(t*vec2(1.1,.89+.34*ton))-.28);
+  float znak=min(obrys,tah);
+  if(ton>.24 && ton<.57)znak=min(znak,abs(t.y-.56*t.x+.08));
+  vec3 barva=vec3(.46,.395,.355)+.34*cos(vec3(2.,.31,4.)+ton*5.91);
+  vec3 nater=mix(barva.brg,vec3(.033,.021,.022),1.-smoothstep(.118,.131,znak));
+  nater=mix(nater,barva,1.-smoothstep(.079,.086,znak));
+  nater+=.23*smoothstep(.047,.06,znak)*(1.-smoothstep(.061,.073,znak));
+  diffuseColor.rgb=mix(vec3(.084,.071,.061),nater,okraj)*(.81+.22*zrno+.13*noise2(q*142.));
 } else if (patro.x < -92.5) {
   // Světlo majáku zesílí při přechodu směru paprsku přes pozorovatele.
   vec3 smerPaprsku=vec3(sin(casPovrchu*.78),0.,cos(casPovrchu*.78));

@@ -35,6 +35,8 @@ export function napoveda(obsah,prvek,puvod,spust) {
   auto('Mezera','Brzda','Přidrž mezerník nebo tlačítko Brzda.');
 
   const mapa=skupina('Mapa a objevování');
+  mapa('N','V okolí','Najdi v modelu hřiště nebo průchod. Šipka ukazuje vzdušnou čáru.','okoli');
+  mapa('Z','Zvuky krajiny a aut','Zvuk se spustí při pohybu. Hlasitost změníš pod hodinami.','hlas');
   mapa('M',puvod?'Skrýt původ dat':'Zvýraznit původ dat','Barvy rozliší mapu, odvozenou výšku a odhad.','puvod');
   mapa('I','Data o místě','Zdroje a jejich přesnost.','info');
   mapa('P','Poznat','Klepni na věc nebo prozkoumej střed obrazu.','poznej');

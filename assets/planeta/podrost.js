@@ -1,6 +1,6 @@
 import * as T from '../vendor/three-187/three.module.js';
-import { tropickeRostliny } from './dzungle.js?v=52053080';
-import { generator } from './prostor.js?v=52053080';
+import { tropickeRostliny } from './dzungle.js?v=84622dea';
+import { generator } from './prostor.js?v=84622dea';
 
 // Tvar různých trsů, listů, plodů a kamenů vznikne jednou pro všechny
 // instance. Přibyde až do vzdálenosti desítek metrů od chodce.
@@ -143,19 +143,36 @@ export function trsPodrostu(typ,tropy) {
   return geo;
 }
 
-// Sdílené sítě, bez nových instancí při každém snímku. Přestavění
-// je vázané na přesun o šest metrů nebo příchod nového dílu od workeru.
+// Index vzniká jednou na podrobný díl. Jeho uvolněním zmizí i index.
+// Zhruba 20 000 rostlin na díl není třeba procházet při každém kroku.
+export function roztridByliny(body) {
+  const mapa=new Map();
+  for(let i=0;i<body.length;i+=7) {
+    const id=Math.floor(body[i]/16)*65536+Math.floor(body[i+2]/16);
+    if(!mapa.has(id))mapa.set(id,[]);
+    mapa.get(id).push(i);
+  }
+  return mapa;
+}
+
+export function dosahBylin(uroven,prales) {
+  return uroven===2 ? 46 : uroven===1 ? 32 : prales ? 22 : 0;
+}
+
+// Prolnutí končí před hranou výběru, včetně rezervy pro obě kamery.
+// Obnovu vyžádá pohyb o čtyři metry nebo příchod podrobného dílu.
 export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   const tropy=oblast.pas==='tropy', skupiny=new Map(), objekt=new T.Object3D();
   const barva=new T.Color(), chodec={value:new T.Vector3()};
+  const indexy=new WeakMap(), dosah={value:0};
   let posledni='', spinave=true;
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{cas,vitr,sezona,snih,posunVetru,chodec});
-    shader.vertexShader=`attribute float vaha, rust, zila;
+    Object.assign(shader.uniforms,{cas,vitr,sezona,snih,posunVetru,chodec,dosah});
+    shader.vertexShader=`attribute float vaha, rust, zila, dosahDruhu;
       uniform vec3 chodec;
       varying float zilnatina, viditelnost;
-      uniform float cas, vitr;
+      uniform float cas, vitr, dosah;
       uniform vec2 posunVetru, snih;
       uniform vec3 sezona;
     `+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -165,14 +182,14 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
       float faze=dot(stred.xz,posunVetru);
       float vlneni=sin(cas*2.56-faze*.68)+.35*sin(5.2*cas+(rust>.9?0.:position.z*7.)-faze*1.18);
       float vzdal=distance(cameraPosition,(modelMatrix*vec4(stred,1.)).xyz);
-      float blizko=1.-smoothstep(20.,36.,vzdal);
+      float polomer=min(dosahDruhu,dosah);
+      float blizko=1.-smoothstep(.59*polomer,polomer,vzdal);
       float tvar=rust>.9 ? 1. : min(1.,vaha);
       float ohyb=position.y>.06 ? tvar*position.y*.076*vitr*vlneni/(1.+.62*position.y) : 0.;
       transformed.xz+=ohyb*vec2(dot(posunVetru,instanceMatrix[0].xz),dot(posunVetru,instanceMatrix[2].xz));
-      // Kořeny a popínavé rostliny zůstávají pevně na kmeni. V dálce
-      // ustoupí jemné detaily bez pohybu jejich vrcholu vůči větvím.
-      viditelnost=rust==0. ? blizko : 1.;
-      if(rust>0.) transformed.y=transformed.y*blizko-.21*(1.-blizko);
+      // Zvětšuje se pouze průhlednost sítě. Listy, kořeny i plodiny
+      // zachovávají vůči zemi stejnou výšku za chůze i při příletu.
+      viditelnost=blizko;
       if(rust>.0){
         // Trs před nohama se ohne od postavy. V pohledu přes rameno
         // přikrčíme také vysoké stonky mezi postavou a objektivem.
@@ -196,7 +213,7 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
     `);
     shader.fragmentShader='varying float zilnatina, viditelnost;\n'+shader.fragmentShader.replace('#include <normal_fragment_begin>',`
       #include <normal_fragment_begin>
-      if(viditelnost<1. && viditelnost<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))) discard;
+      if(viditelnost<1. && viditelnost<=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))) discard;
       if(abs(zilnatina)<=1.){
         float blizko=1.-smoothstep(3.,11.,length(vViewPosition));
         float stred=1.-smoothstep(.015,.093,abs(zilnatina));
@@ -208,7 +225,11 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   };
   function priprav(typ){
     if(!skupiny.has(typ)){
-      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ<3?1230:typ===9?72:455);
+      const sit=new T.InstancedMesh(trsPodrostu(typ,tropy),material,typ<3?1230:typ===9?124:typ===12?630:490);
+      // Dlouhé pole trávy může narazit na rozpočet instancí ještě
+      // před nominálním dohledem. Hranici zjemníme i v tomto případě.
+      const mez=new T.InstancedBufferAttribute(new Float32Array(1),1,false,sit.instanceMatrix.count);
+      sit.geometry.setAttribute('dosahDruhu',mez);
       sit.raycast=()=>{};
       sit.receiveShadow=true;
       sit.frustumCulled=false;
@@ -220,23 +241,33 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
   }
   function krok(p,kresli,vyska,uroven){
     chodec.value.copy(p);
-    const limit=uroven===2 ? 38 : uroven===1 ? 25 : oblast.prales ? 16 : 0;
-    const k=[Math.round(p.x/6),Math.round(p.z/6),vyska>45,limit].join('/');
+    const limit=dosahBylin(uroven,oblast.prales);
+    dosah.value=limit;
+    const nad=vyska>limit+12;
+    const k=[Math.round(p.x/4),Math.round(p.z/4),nad,limit].join('/');
     if(!spinave && k===posledni) return;
     spinave=false; posledni=k;
     for(const sit of skupiny.values()) sit.count=0;
-    if(limit && vyska<=45) {
-      const body=[];
+    if(limit && !nad) {
+      const body=[],r=limit+8;
+      const x0=Math.floor((p.x-r)/16),x1=Math.floor((p.x+r)/16);
+      const z0=Math.floor((p.z-r)/16),z1=Math.floor((p.z+r)/16);
       for(const dil of kresli.values()) {
         const a=dil.detailZeme;
-        if(!a) continue;
-        for(let i=0;i<a.length;i+=7){
-          const d=(a[i]-p.x)**2+(a[i+2]-p.z)**2;
-          if(d<limit*limit) body.push({a,i,d});
+        if(!a?.length)continue;
+        if(!indexy.has(a))indexy.set(a,roztridByliny(a));
+        const mapa=indexy.get(a);
+        for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+          const bunky=mapa.get(x*65536+z);
+          if(!bunky)continue;
+          for(const i of bunky) {
+            const d=(a[i]-p.x)**2+(a[i+2]-p.z)**2;
+            if(d<r*r) body.push({a,i,d});
+          }
         }
       }
       body.sort((a,b)=>a.d-b.d);
-      for(const {a,i} of body){
+      for(const {a,i,d} of body){
         const typ=a[i+5],sit=priprav(typ),n=sit.count;
         if(n>=sit.instanceMatrix.count) continue;
         objekt.position.fromArray(a,i);
@@ -245,11 +276,14 @@ export function detaily(scena, oblast, cas, sezona, vitr, snih, posunVetru) {
         objekt.updateMatrix(); sit.setMatrixAt(n,objekt.matrix);
         const sila=a[i+6];
         sit.setColorAt(n,barva.setRGB(.63+.62*sila,.68+.58*sila,.88+.2*sila));
-        sit.count++;
+        sit.count++;sit.userData.posledni=d;
       }
     }
     for(const sit of skupiny.values()) {
       sit.visible=sit.count>0;
+      const mez=sit.geometry.attributes.dosahDruhu;
+      const hranice=sit.count<sit.instanceMatrix.count?limit:Math.max(3,Math.sqrt(sit.userData.posledni)-5);
+      mez.setX(0,hranice);mez.needsUpdate=true;
       sit.instanceMatrix.needsUpdate=true;
       if(sit.instanceColor) sit.instanceColor.needsUpdate=true;
       sit.castShadow=uroven>1;

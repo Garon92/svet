@@ -1,7 +1,7 @@
-import { karoserie, skutr, riksa } from './zivot-vozy.js?v=52053080';
-import { autobus, dodavka } from './zivot-autobusy.js?v=52053080';
-import { priroda, pohybPrirody } from './zivot-priroda.js?v=52053080';
-import { clovek, lide, pohybLidi } from './zivot-lide.js?v=52053080';
+import { karoserie, skutr, riksa, vozy } from './zivot-vozy.js?v=84622dea';
+import { autobus, dodavka } from './zivot-autobusy.js?v=84622dea';
+import { priroda, pohybPrirody } from './zivot-priroda.js?v=84622dea';
+import { clovek, lide, pohybLidi } from './zivot-lide.js?v=84622dea';
 // Jedna geometrie pro každý druh postavy, zvířete nebo vozu. Dopředu míří −Z.
 // Všechny instance sdílejí geometrii i materiál. Každý vrchol zná kloub, kolem
 // kterého se otáčí. Rozdílné fáze kroků a zbarvení počítá grafická karta.
@@ -9,16 +9,16 @@ const tmava = 0x182333, bila = 0xfff9e3, kov = 0x92acbc, sklo = 0x23556e;
 const zlata = 0xffb71e;
 const plet = -1, lak = -2, pruhy = -3, svetlo = -4;
 
-export function stavebnice(T) {
+export function stavebnice(T,zdalky=false) {
   const pozice = [], barvy = [], klouby = [], povrchy = [], index = [];
   const c = new T.Color(), bod = new T.Vector3(), q = new T.Quaternion(), osa = new T.Vector3(0, 1, 0);
-  const koule = new T.SphereGeometry(1, 8, 5), bedna = new T.BoxGeometry(2, 2, 2);
+  const koule = new T.SphereGeometry(1, zdalky?6:8, zdalky?3:5), bedna = new T.BoxGeometry(2, 2, 2);
   const kabina = bedna.clone();
   const roh = kabina.attributes.position;
   for (let i = 0; i < roh.count; i++) {
     if (roh.getY(i) > 0) roh.setZ(i, roh.getZ(i) < 0 ? -.67 : .87);
   }
-  const valec = new T.CylinderGeometry(1, 1, 1, 10), kuzel = new T.CylinderGeometry(.13, 1, 1, 6);
+  const valec = new T.CylinderGeometry(1, 1, 1, zdalky?5:10), kuzel = new T.CylinderGeometry(.13, 1, 1, 6);
   let kost = [0, 0, 0, 0];
   function kloub(id = 0, x = 0, y = 0, z = 0) { kost = [x, y, z, id]; }
   function dil(geo, rgb, x, y, z, w, h, d) {
@@ -73,6 +73,10 @@ export function stavebnice(T) {
     kloub(21,-.222,1.116,-.367);
     tyc(tmava,[-.222,1.014,-.379],[-.222,1.19,-.359],.019);
     tyc(kov,[-.222,1.15,-.364],[-.119,2.214,-.18],.008);
+    if(zdalky) {
+      profil(-18,[[1.89,.59,.59,-.119,-.18],[2.114,.346,.346,-.119,-.18],[2.179,.036,.036,-.119,-.18]],8);
+      return;
+    }
     const vrchol=(i,j,spodek)=>{
       const r=j/4, u=i*Math.PI/8, hrana=i%2;
       pozice.push(-.119+Math.cos(u)*r*.59,
@@ -158,7 +162,7 @@ export function stavebnice(T) {
     for (const geo of [koule, bedna, kabina, valec, kuzel]) geo.dispose();
     return g;
   }
-  return { pas, list, destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
+  return { zdalky, pas, list, destnik, profil, plech, oval: prvek(koule), box: prvek(bedna), okna: prvek(kabina), kloub, tyc, obruc, spoj };
 }
 
 // Rozvor 1,07 m. Šlapky, nohy i výplet se animují podle ujeté vzdálenosti.
@@ -330,7 +334,8 @@ function uprav(shader, cas, jeClovek, zPrirody) {
      if(abs(kloub.w)==20.) {
        transformed.z+=sign(kloub.w)*provozZ.z*.481;
        transformed.x+=sign(position.x)*provozZ.z*.054;
-     }`;
+     }
+     if(kloub.w==27. && fract(zivot.z*23.4)>.294) transformed=vec3(0.,.71,.51);`;
   shader.vertexShader = (jeClovek ? pohybLidi : zPrirody ? pohybPrirody : animace) + '\n' + shader.vertexShader
     .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
       objectNormal=pohybZ()*objectNormal;`)
@@ -342,26 +347,75 @@ function uprav(shader, cas, jeClovek, zPrirody) {
       ${uprava}`);
 }
 
+// Okno funguje jako řez kabinou. Podle polohy oka a lokálního paprsku
+// vykreslíme stín opěrky, hlavu a ramena. Stovky dalších průhledných
+// ploch a sedících postav by na telefonu prodražily každý průjezd.
+const parametrySkla=`
+varying vec3 zOko;
+varying vec2 zAuto;
+uniform vec4 zSedadlo;
+`;
+const sedadla=parametrySkla+`
+float elipsoid(vec3 p, vec3 smer, vec3 delitel) {
+  p*=delitel;
+  smer*=delitel;
+  p+=smer*max(0.,-dot(p,smer)/dot(smer,smer));
+  return 1.-smoothstep(.73,1.12,dot(p,p));
+}
+vec3 pruhled(vec3 sklo) {
+  if(zSedadlo.x==0. || dot(zOko,zOko)>55.*55.) return sklo;
+  vec3 smer=normalize(zPoloha-zOko);
+  float sedici=0., stin=0., tvar=0.;
+  bool linka=zSedadlo.w>1.5;
+  for(int j=0;j<2;j++) {
+    vec3 misto=zSedadlo.xyz;
+    if(j==1) misto.x=-misto.x;
+    // V autobusu a minibusu testujeme nejbližší řadu vůči průsečíku
+    // s rovinou sedadel. Při pohledu z boku se hlavy míjejí s rámy.
+    float rada=0.;
+    if(zSedadlo.w>.5) {
+      float delka=(misto.x-zPoloha.x)/max(.17,abs(smer.x))*sign(smer.x);
+      float roztec=linka?1.013:.98;
+      rada=clamp(floor(.5+(zPoloha.z+clamp(delka,0.,1.4)*smer.z-misto.z)/roztec),0.,linka?6.:2.);
+      misto.z+=rada*roztec;
+      if(linka && j==1 && rada==0.) continue;
+    }
+    float r=fract(zAuto.y*87.231+rada*.791+float(j)*.43);
+    vec3 q=zPoloha-misto;
+    stin=max(stin,elipsoid(q+vec3(0.,.356,-.17),smer,vec3(4.71,2.77,10.)));
+    stin=max(stin,elipsoid(q+vec3(0.,.07,-.172),smer,vec3(8.7,9.,12.)));
+    if(zSedadlo.w<0. || ((j==1 || rada>0.) && r>(linka?.72:.41))) continue;
+    q.y+=.063*(r-.5);
+    float hlava=elipsoid(q,smer,vec3(9.1,7.4,8.4));
+    float ramena=elipsoid(q+vec3(0.,.42,0.),smer,vec3(4.52,3.15,6.6));
+    sedici=max(sedici,max(hlava,ramena));
+    tvar=max(tvar,hlava*elipsoid(q+vec3(.008,.045,.054),smer,vec3(10.,10.4,11.)));
+  }
+  vec3 pozadi=mix(sklo,vec3(.011,.022,.036),stin*.57);
+  vec3 silueta=mix(vec3(.009,.014,.019),vec3(.091,.059,.046),tvar);
+  return mix(pozadi,silueta+sklo*.075,sedici*.89);
+}`;
+
 // Stejná animace ve stínovém průchodu, aby nohy ani kopyta neodskakovala od stínů.
-export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan', paleta=.5) {
-  const m = stavebnice(T);
+export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sedan', paleta=.5, stat, zdalky=false) {
+  const m = stavebnice(T,zdalky);
   const zPrirody=!!priroda[typ];
   if(zPrirody) priroda[typ](m);
   else if (typ === 'zebra' || typ === 'hroch') savec(m, typ === 'hroch');
   else if (typ === 'racek' || typ === 'volavka') ptak(m, typ === 'volavka');
   else if (typ==='stani' && typVozu==='dodavka') dodavka(m);
-  else if (typ==='stani' && typVozu==='terenni') karoserie(m,'suv','terenni');
-  else if (['auto','stani','zaliv'].includes(typ)) karoserie(m,typVozu,typ);
+  else if (typ==='stani' && typVozu==='terenni') karoserie(m,'suv','terenni',stat);
+  else if (['auto','stani','zaliv'].includes(typ)) karoserie(m,typVozu,typ,stat);
   else if (typ==='skutr') skutr(m);
   else if (typ==='riksa') riksa(m);
-  else if (typ==='terenni') karoserie(m,'suv',typ);
+  else if (typ==='terenni') karoserie(m,'suv',typ,stat);
   else if (typ === 'autobus') autobus(m,vlevo);
   else if (typ === 'dodavka') dodavka(m);
   else if (typ === 'kolo') cyklista(m);
   else clovek(m, typ);
   const geo = m.spoj();
   const jeClovek=lide.has(typ);
-  if(jeClovek) geo.setAttribute('gestoZ',new T.InstancedBufferAttribute(new Float32Array(pocet*3),3).setUsage(T.DynamicDrawUsage));
+  if(jeClovek) geo.setAttribute('gestoZ',new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
   if(jeClovek) geo.setAttribute('vzhledZ',new T.InstancedBufferAttribute(new Float32Array(pocet*4),4).setUsage(T.DynamicDrawUsage));
   const vozidloSeSklem=['autobus','dodavka','auto','skutr','riksa','terenni','stani','zaliv'].includes(typ);
   for(const jmeno of jeClovek ? ['levaZ','pravaZ','postojZ'] : ['provozZ']) {
@@ -378,7 +432,18 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
     kachna:[.113,.129,.247], pes:[.162,.317,.423], motyl:[.05,.02,.025], morfo:[.05,.02,.025],
     racek:[.15,.22,.38], volavka:[.22,.42,.41]
   };
+  const karoserieVozu=typ==='auto'||typ==='stani'||typ==='zaliv' ? vozy[typVozu] : null;
   const obalka=new T.Vector3(...(rozmery[typ] || (jeClovek ? [.24,.887,.226] : [.946,.814,2.03])));
+  const misto=new T.Vector4(0,0,0,0);
+  if(karoserieVozu) {
+    const [l,w,h,,,,b]=karoserieVozu;
+    obalka.set(w/2,h/2,l/2);
+    misto.set(w*.208,h-(typVozu==='minibus'?.482:.344),l*b+.213,typVozu==='minibus'?1:0);
+  } else if(typ==='autobus') misto.set(.59,1.838,-3.18,2);
+  else if(typ==='dodavka'||typVozu==='dodavka') misto.set(.411,1.599,-1.272,0);
+  else if(typ==='terenni'||typVozu==='terenni') misto.set(.398,1.358,-.412,0);
+  if(!vlevo) misto.x*=-1;
+  if(typ==='stani'||typ==='zaliv') misto.w=-1;
   const mat = vozidloSeSklem ? new T.MeshPhongMaterial({vertexColors:true,shininess:54,specular:0x171b21}) :
     new T.MeshLambertMaterial({vertexColors:true});
   mat.customProgramCacheKey=()=>jeClovek ? 'chodci' : vozidloSeSklem ? 'karoserie' : zPrirody ? 'priroda' : 'zvirata';
@@ -387,11 +452,17 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
     shader.uniforms.zNoc = noc;
     shader.uniforms.zPaleta={value:paleta};
     shader.uniforms.zObalka={value:obalka};
+    shader.uniforms.zSedadlo={value:misto};
     const signal = vozidloSeSklem ? `zBrzdi=provozZ.w;
+       zOko=misto+vec3(0.,zObalka.y,0.);
+       zPoloha=position;
+       zAuto=zivot.yz;
        zOdbocuje=step(.5,provozZ.y*sign(position.x))*step(.47,fract(zCas*1.52+zivot.z));` : '';
     const odev=jeClovek ? `
+      zVarianta=zivot.z;
       float typUcesu=fract(zivot.z*47.);
-      if(povrchZ>=41. && povrchZ<=44.) vColor.rgb=typUcesu<.32 ? vec3(.022,.012,.01) :
+      if(vzhledZ.w>=1.) typUcesu*=.845;
+      if(povrchZ==8. || (povrchZ>=41. && povrchZ<=44.)) vColor.rgb=typUcesu<.32 ? vec3(.022,.012,.01) :
         typUcesu<.58 ? vec3(.107,.043,.018) : typUcesu<.71 ? vec3(.25,.083,.026) :
         typUcesu<.87 ? vec3(.42,.247,.111) : vec3(.295,.274,.261);
       if(povrchZ==45.) vColor.rgb=vec3(.039,.071,.086);
@@ -407,8 +478,13 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         vColor.rgb=f<.21 ? vec3(.066,.099,.156) : f<.44 ? vec3(.038,.049,.056) :
           f<.635 ? vec3(.219,.073,.068) : f<.846 ? vec3(.119,.124,.071) :vec3(.425,.272,.114);
       }
+      if(povrchZ==54.) {
+        float u=fract(zivot.z*169.);
+        vColor.rgb=u<.33 ? vec3(.024,.072,.118):u<.55?vec3(.334,.078,.044):u<.783?vec3(.254,.177,.084):vec3(.102,.208,.184);
+      }
       if(povrchZ==47.) vColor.rgb=vec3(.017,.027,.039);` : '';
-    shader.vertexShader = 'uniform float zPaleta; uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
+    const textilie=jeClovek?'varying float zVarianta;\n':'';
+    shader.vertexShader = textilie+(vozidloSeSklem?parametrySkla:'')+'uniform float zPaleta; uniform vec3 zObalka; varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost;\n' + shader.vertexShader
       .replace('#include <color_vertex>', `#include <color_vertex>
         zPoloha=position+vec3(0.,0.,.096*zivot.z);
         zPovrch=povrchZ;
@@ -478,7 +554,12 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
             f<.87 ? vec3(.206,.017,.024) : f<.929 ? vec3(.017,.095,.229) :
             f<.964 ? vec3(.098,.301,.469) : vec3(.751,.365,.061);
           vColor.rgb*=.855+.27*fract(zivot.z*97.);
+          // Pomalé blednutí laku a více prachu u prahů.
+          float vek=smoothstep(4.,28.,zivot.y);
+          vColor.rgb=mix(vColor.rgb,vec3(.39,.376,.353),vek*.126);
+          vColor.rgb=mix(vColor.rgb,vec3(.154,.122,.083),(.07+.22*vek)*(1.-smoothstep(.21,.56,position.y)));
         }
+        if(povrchZ==53.) vColor.rgb=vec3(.614,.752,.863);
         if(povrchZ==6.) vColor.rgb=vec3(.44,.015,.008);
         if(povrchZ==16.) {
           float f=fract(zivot.z*16.);
@@ -486,6 +567,11 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
             f<.77 ? vec3(.94,.41,.026) : vec3(.56,.036,.051);
         }
         if(povrchZ==17.) vColor.rgb=vec3(.497,.161,.015);
+        if(povrchZ==56.) {
+          float i=fract(zivot.z*73.);
+          vColor.rgb=i<.435 ? vec3(.008,.123,.065) : i<.719 ? vec3(.013,.015,.022) :
+             i<.828 ? vec3(.027,.126,.26) : vec3(.458,.036,.012);
+        }
         if(povrchZ==18.) {
           float f=fract(zivot.z*97.);
           vColor.rgb*=f<.23 ? vec3(.015,.046,.09) : f<.45 ? vec3(.77,.066,.032) :
@@ -500,17 +586,30 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         }
         ${odev}`);
     const brzdovaSvetla = vozidloSeSklem ? `
+        if(zPovrch==53.) totalEmissiveRadiance+=vec3(.561,.763,.972)*(.61+.96*zNoc);
         if(zPovrch==6.) totalEmissiveRadiance+=vec3(.97,.03,.004)*(.68*zNoc+1.63*zBrzdi);
         if(zPovrch==17.) totalEmissiveRadiance+=vec3(1.87,.635,.019)*zOdbocuje;` : '';
-    shader.fragmentShader = 'varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost; uniform float zNoc;\n' + shader.fragmentShader
+    shader.fragmentShader = textilie+'varying vec3 zPoloha; varying float zPovrch, zBrzdi, zOdbocuje, zViditelnost; uniform float zNoc;\n'+(vozidloSeSklem?sedadla+'\n':'') + shader.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         if(zViditelnost<1. && zViditelnost<=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))) discard;
+        ${jeClovek?`
+        if(zPovrch==2. || zPovrch==54.) {
+          float styl=fract(zVarianta*76.5);
+          float x=zPoloha.x*15.+zPoloha.z*12.;
+          float y=zPoloha.y*14.;
+          float vzor=styl<.163 ? step(.63,fract(y)) :
+            styl<.283 ? .58*step(.69,fract(x))+.42*step(.69,fract(y)) :
+            styl<.361 ? 1.-smoothstep(.102,.172,length(fract(vec2(x,y))-.5)) : 0.;
+          float kryti=1.-smoothstep(.05,.46,fwidth(x)+fwidth(y));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.831,.724),kryti*vzor*.58);
+        }`:''}
         if(zPovrch==7. || zPovrch==15.){
           float vyskaOkna=zPoloha.y-(zPovrch==15. ? .53 : 0.);
           float f=smoothstep(.86,1.54,vyskaOkna);
           float pas=abs(fract(zPoloha.x*.46+zPoloha.z*.51-.48*zPoloha.y)-.5);
-          diffuseColor.rgb=mix(vec3(.006,.026,.057),vec3(.125,.22,.295),f)
-            +vec3(.064,.087,.11)*(1.-smoothstep(.043,.112,pas));
+          diffuseColor.rgb=mix(vec3(.016,.039,.051),vec3(.116,.178,.207),f)
+            +vec3(.044,.067,.079)*(1.-smoothstep(.043,.112,pas));
+          ${vozidloSeSklem?'diffuseColor.rgb=pruhled(diffuseColor.rgb);':''}
         }
         if(zPovrch==3.){
           float p=zPoloha.z*40.+5.*sin(4.5*zPoloha.y+zPoloha.z*3.+zPoloha.x);
@@ -530,7 +629,8 @@ export function modelZivota(T, typ, pocet, cas, noc, vlevo = false, typVozu='sed
         vec3 odraz=inverseTransformDirection(reflect(-pohled,normal),viewMatrix);
         float fresnel=pow(1.-clamp(dot(normal,pohled),0.,1.),3.);
         vec3 barvaOblohy=mix(vec3(.045,.065,.074),vec3(.43,.664,.83),smoothstep(-.05,.41,odraz.y));
-        float odlesk=zPovrch==5. ? .018+.22*fresnel : .21+.53*fresnel;
+        float patina=1.-.56*smoothstep(4.,29.,zAuto.x);
+        float odlesk=zPovrch==5. ? (.028+.29*fresnel)*patina : .089+.59*fresnel;
         diffuseColor.rgb=mix(diffuseColor.rgb,barvaOblohy,odlesk*(1.-.56*zNoc));
       }
     `);

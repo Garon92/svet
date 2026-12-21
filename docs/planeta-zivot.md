@@ -37,8 +37,21 @@ na kola. Čím méně údajů máme, tím méně spolehlivě odhadneme, jak je m
 rušné. Na pěších plochách z mapy (kód 102) se lidé procházejí, fotografují
 a potkávají ve skupinkách i bez zakreslených tras. U označníků čekají cestující.
 
+[Rodiny a skupinky návštěvníků](../assets/planeta/zivot-setkani.js) mají
+společnou trasu. Na široké pěší cestě mohou jít vedle sebe, v úzkém místě
+se zařadí za sebe. Dítě má vlastní proporce, batůžek a kratší krok.
+Objeví se jen s dospělým a na volném místě. Když pro druhého člověka
+nenajdeme bezpečný pokračující průchod, může doprovod ze záběru zmizet.
+
+U domu se zakreslenou provozovnou hledáme průčelí obrácené k chodníku
+nebo pěší ploše. Pokud mapa zná i vchod, má při výběru přednost. Během
+dne tu může kolemjdoucí zpomalit, otočit se k výloze a vrátit se k ulici.
+Poloha výlohy, otevírací doba a zákazníci jsou odhad.
+
 [Postavy](../assets/planeta/zivot-lide.js) se rozhlížejí, mrkají, nesou
-nákup či zvednou fotoaparát. Za deště někteří chodci rozevřou deštník.
+nákup či zvednou fotoaparát. Zápěstí se může natočit jinak než loket.
+Prsty se ohnou kolem ucha tašky nebo telefonu. U cestujících se zavazadlem
+se kolečka kufru drží při chůzi u země. Za deště někteří chodci rozevřou deštník.
 V zimě si obléknou bundu, šálu a čepici. Za horka potkáš častěji lidi
 v krátkých kalhotách a tričku. Oblečení ovlivňuje aktivita a počasí.
 Při zapnutém místním počasí má přednost teplota z předpovědi. Jinak ji hra
@@ -99,11 +112,44 @@ Pokud strana jízdy chybí, jedoucí auta a kola vynecháme.
 poloměry pneumatik a tvary střech a podběhů. Krátká městská auta se častěji
 objevují v úzkých rušných ulicích. Na širších cestách mimo města je větší
 šance potkat pick-up. Míjejí tě i sedany, kombi, SUV, kupé, vícemístné
-rodinné vozy a dodávky. Odhad podílů jednotlivých karoserií se liší
+rodinné vozy a dodávky. Potkáš i drobný městský minivůz, minibus se třemi
+řadami oken, starší sedan s kulatými světly a fastback se splývavou zádí.
+Odhad podílů jednotlivých karoserií se liší
 podle skupin zemí i mezi ulicemi ve stejném městě.
 Hra přidává skútry častěji v teplých oblastech a v části jižní a jihovýchodní
 Asie a východní Afriky i motorové rikši. Jde o výtvarný odhad podle prostředí.
-Hra nemá údaje z registru vozidel ani z dopravních kamer.
+Barvy, tvary tabulek a stylizované znaky slouží jen k odlišení vozů.
+Konkrétní auta v ulici ani registrační značky hra nezjišťuje.
+
+### Co víme o stáří a pohonu
+
+Zdrojem souhrnných podílů za rok 2024 je Eurostat. Hra využívá
+[osobní auta podle stáří](https://doi.org/10.2908/road_eqs_carage)
+a [osobní auta podle druhu pohonu](https://doi.org/10.2908/road_eqs_carpda)
+pro země EU a ESVO. [Podmínky dalšího využití](https://ec.europa.eu/eurostat/help/copyright-notice)
+dovolují přepočet s uvedením zdroje. Za úpravy ani herní model Eurostat neodpovídá.
+
+[Přepočet](../tools/planeta_vozy_eurostat.mjs) ukládá [malou tabulku](../assets/planeta/zivot-flotila.js)
+podílů v desetitisícinách. Stáří do 2, 5 a 10 let lze určit u 26 z 31 zemí.
+U Česka a Itálie rozdělujeme poslední společné pásmo 10 let a více už
+odhadem. U zbylých zemí s věkovými daty známe i samostatné pásmo nad 20 let.
+Zařadíme pouze tabulky, ve kterých se součet pásem liší od celkového počtu
+o méně než půl procenta. Podíl čistě elektrických vozů je k dispozici
+pro všech 31 zemí, podíl nafty včetně hybridů pro 29 zemí.
+
+Stáří uvnitř pásma a jeho souvislost s typem motoru či karoserií hra odhaduje.
+Elektromobily vybírá mezi mladšími vozy, ostatní pohony mimo naftu
+zjednodušuje na benzin. Dodávky a speciální vozy mají samostatný herní
+odhad. Chybějící údaje, místa mimo pokrytí i místa bez jistého státu
+používají náhradní odhad. **Poznat** u osobního auta prozradí, které
+podklady jsou pro jeho oblast k dispozici. Vozový park celého státu může
+mít jiné složení než provoz na jedné ulici.
+
+Pro obnovení podkladů stačí v kořeni projektu spustit
+`node tools/planeta_vozy_eurostat.mjs > /tmp/vozy.js` a porovnat výstup
+s uloženou tabulkou. Hra sama Eurostat při hraní nekontaktuje.
+
+### Pohyb v ulicích
 
 - Chodci využívají hlavně cesty delší než 22 metrů. U širokých ulic chodí podél okrajů.
   Na vybraných křižovatkách hra odhaduje polohu přechodu. Pruhy na asfaltu,
@@ -118,7 +164,8 @@ Hra nemá údaje z registru vozidel ani z dopravních kamer.
 - Od osmi do sedmi večer potkáš nakupující. Brzy ráno a později odpoledne
   přibude běžců. Po osmé večer a před půl šestou ráno provoz řídne.
   Světla reagují na soumrak, mlhu i srážky. Při otáčení auta bliká
-  směrovka a při zpomalení se rozsvítí brzdová světla.
+  směrovka a při zpomalení se rozsvítí brzdová světla. Za tmy vidíš
+  na vozovce před blízkými vozy i krátké světelné kužely.
 - Cyklisté jezdí po cyklostezkách a vybraných ulicích. Rytmus šlapání
   a otáčení výpletu závisí na ujeté vzdálenosti. V zatáčce se nakloní,
   při zastavení sundají jednu nohu z pedálu. Jejich počet ve hře roste
@@ -141,6 +188,9 @@ Hra nemá údaje z registru vozidel ani z dopravních kamer.
   otevře dveře na straně chodníku, po několika sekundách je zavře a rozjede se.
   Je-li mezi označníkem a předními dveřmi dost místa, můžeš sledovat
   nástup čekajícího cestujícího. Práh překročí každou nohou zvlášť.
+  Pokud u zadních dveří pokračuje volný chodník, může tam jiný cestující
+  vystoupit a pokračovat po něm pěšky. V oknech lze zahlédnout siluety
+  cestujících, které hra dopočítává podle směru pohledu.
   Auta za ním na témže úseku zpomalují také. Pohyb vzniká ve hře, skutečné
   jízdní řády ani trasy linek neznáme.
 
@@ -154,7 +204,9 @@ Na velmi složitých křižovatkách nebo při načtení nového kusu mapy se mo
 dva modely překrýt. Hra nesimuluje nehody.
 
 Při [převzetí auta](../assets/planeta/zivot-ridic.js) hra odebere vybraný
-vůz z provozu a použije stejnou karoserii a barvu v ovládaném modelu.
+vůz z provozu a použije stejnou karoserii, barvu, věk a pohon v ovládaném modelu.
+[Přístroje v kabině](../assets/planeta/kabina.js) ukazují rychlost a převod
+ze simulace. Otáčkoměr má rozdílnou stupnici podle motoru.
 Při vystoupení ho vrátí na místo, kde jsi zastavil. Chodci a řidiči v okolí
 berou v úvahu i jeho šířku, délku a natočení. Parkování trvá jen v načtené
 scéně. Totožnost řízeného vozu se zachová i při přechodu do sousedního výřezu.
@@ -166,6 +218,10 @@ Přednost mají řady vedle zakreslených průjezdů. Když průjezdy chybí, ur
 směr nejdelší hrana plochy. Mezi protilehlými řadami se nechává ulička široká
 přibližně šest metrů. Jedno stání zabírá 2,64 × 5,2 m. Hra kontroluje rohy,
 vnitřní ostrovy a odstup od dalších řad i vozovky.
+Na úzkém pásu těsně podél silnice mohou auta stát kolmo nebo podélně
+a zajíždět přímo z vozovky. Souběžný chodník z mapy ponechá hře prostor
+pro stání u obrubníku. Tam, kde auta stojí v ulici, se cyklisté i řidiči
+drží ve zbývající části vozovky.
 
 Značení a [zaparkovaná auta](../assets/planeta/zivot-parkovani.js) používají
 stejný návrh. Auta se mohou lišit směrem zaparkování a drobným natočením.
@@ -200,11 +256,21 @@ rozmístěné čluny a plachetnice.
 
 ## Co uslyšíš
 
-V nabídce **Obloha a zvuk** zapni zvuk krajiny. Zkus se otočit u pobřeží
+Zvuk se spouští při prvním pohybu, skoku či nástupu do auta. Tlačítko
+reproduktoru a klávesa **Z** zvuk přepínají. Hlasitost hry nastavíš pod
+hodinami v nabídce **Obloha a zvuk**. Vypnutí i hlasitost se pamatují
+v daném prohlížeči, pokud dovoluje místní ukládání. Zkus se otočit u pobřeží
 nebo stát u silnice. Zvuk přejíždí mezi ušima a při průjezdu kolem tebe
 se mění výška zvuku motoru. Při chůzi poznáš i rozdíl mezi sněhem, trávou,
 pískem a dlažbou. Hra [vytváří krátké vzorky](../assets/planeta/zvuk-vlny.js)
 přímo v zařízení. Nepotřebuje nahrávky lidí, mikrofon ani další stahování.
+
+Při jízdě je motor vlastního vozu uprostřed. [Pohon](../assets/planeta/pohon.js)
+odvozuje otáčky z obvodu kola, rychlosti a převodu. Přeřazení na okamžik
+utlumí tah. Vznětový motor má výraznější pulzy, elektrický při zastavení
+utichá. Hlasitost pneumatik se mění s rychlostí, štěrkem a deštěm. Při
+brzdění, nástupu a výstupu jsou slyšet krátké mechanické ruchy. Zvuky jsou
+syntetické a neodpovídají žádné konkrétní značce auta.
 
 [Poslechové místo](../assets/planeta/zvuk-prostor.js) leží ve výšce očí
 postavy. Zvuk tlumí vzdálenost, záda posluchače i budovy mezi ním a zdrojem.
@@ -283,7 +349,11 @@ z geometrických těles. Každý typ sdílí jednu geometrii a vykresluje se př
 `InstancedMesh`. Shader otáčí klouby, kola i hlavy, liší barvy oděvů a
 vzor pruhů zeber. Stejný pohyb využívají stíny. V jednom snímku se vykreslí
 nejvýše 25 jedinců každého typu do vzdálenosti 188 metrů, v úsporném režimu
-devět do 125 metrů. Lodě mají samostatný vzdálený model s jednodušší
+devět do 125 metrů. Vzdálené postavy a osobní auta mají jednodušší síť
+se stejnou polohou, klouby, rozvorem a odstíny. Přechod mezi oběma
+úrovněmi je u lidí kolem 34 metrů a u aut kolem 51 metrů. Úsporný režim
+je přepíná už kolem 18 a 28 metrů. Vodítko psa zůstává u podrobné ruky
+jeho majitele. Lodě mají samostatný vzdálený model s jednodušší
 geometrií. Za vhodných podmínek jsou vidět až přes kilometr daleko,
 v úsporném režimu asi půl kilometru.
 
@@ -307,7 +377,24 @@ auta, slepé ulice, omezení vjezdu, denní i sezonní podmínky na pláži,
 došlap na molo, souvislou vodu v trase lodí, mořské pobřeží, teplotu
 v pralese a načítání i odebírání kmenů se zvířaty. Ověřují chování
 modelu, nikoli shodu počtů lidí, zvířat a lodí se skutečností.
+
+`node --test tools/test_planeta_zivot_mix.mjs` ověřuje také pohon a stáří
+ve všech 31 zemích tabulky, dva druhy stání u vozovky, skupiny, výlohy,
+kufry, výstup z autobusu, osvětlení a přepínání detailu.
+`node tools/mereni_planeta_zivot.mjs` vypíše do JSONL pro různé oblasti
+vždy 30 000 vzorků na třech stejných profilech ulic. Porovnává zvlášť
+výběr dopravního prostředku a vlastnosti osobních aut. Jde o kontrolu
+vlivu prostředí při stejných vstupních podmínkách.
+
+S argumenty `node tools/mereni_planeta_zivot.mjs mesto1.json mesto2.json`
+se místo toho přehraje základní zpráva workeru každého výřezu. Předává se
+objekt `data`, v němž jsou typovaná pole uložena jako běžná pole JSON.
+Měří se jediný snímek v čase 1 s ve 14.30 herního času u místa přistání.
+Počítají se i objekty za zády hráče. Výstup uvádí počet trojúhelníků
+všech aktivních instancí lidí a vozidel a vedle něj počet pro tytéž
+objekty v plném detailu. Obě měření běží bez sítě.
+
 S [lokálním serverem](vyvoj.md) a Playwrightem lze spustit
 `node tools/test_planeta_zvuk.cjs` a pro WebKit `WEBKIT=1 node tools/test_planeta_zvuk.cjs`.
-Test v paměti vytvoří sedmnáct zvukových scén a porovná levý a pravý kanál
+Test v paměti vytvoří 21 zvukových scén a porovná levý a pravý kanál
 před otočením a po něm. Zvuk nejde do reproduktorů.

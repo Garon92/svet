@@ -17,6 +17,12 @@ const assert=require('node:assert/strict');
     const vysledek=await p.evaluate(async()=>{
       const T=await import('../vendor/three-187/three.module.js');
       const {materialPovrchu}=await import('./povrchy.js');
+      const {rozlisVrstvy}=await import('./vrstvy-zeme.js');
+      // Oba úseky mají stejnou šířku, podobný směr a patří jiným dílům.
+      const prvni={x:-8,z:-12,dx:1,dz:24,len:Math.hypot(1,24),w:6};
+      const druhy={...prvni,x:-6,dx:-1};
+      rozlisVrstvy([{cesty:[druhy]},{cesty:[prvni]}]);
+      if(druhy.vrstva!==prvni.vrstva+1)throw Error('Nerozlišený překryv');
       const grafika=new T.WebGLRenderer({logarithmicDepthBuffer:true,antialias:false});
       grafika.setSize(128,128);
       const scena=new T.Scene();
@@ -26,7 +32,7 @@ const assert=require('node:assert/strict');
         const g=new T.PlaneGeometry(880,860,zeleny?3:1,zeleny?1:4);
         g.rotateX(-Math.PI/2);
         const n=g.attributes.position.count;
-        g.setAttribute('poradi',new T.BufferAttribute(new Uint8Array(n).fill(zeleny?14:2),1));
+        g.setAttribute('poradi',new T.BufferAttribute(new Uint8Array(n).fill(zeleny?druhy.vrstva:prvni.vrstva),1));
         g.setAttribute('color',new T.Float32BufferAttribute(Array.from({length:n},()=>zeleny?[0,1,0]:[1,0,0]).flat(),3));
         for(let i=0;i<n;i++)g.attributes.uv.setXY(i,-3.04,i);
         const m=new T.Mesh(g,material);

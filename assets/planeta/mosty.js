@@ -1,11 +1,12 @@
-import { omez, meze, uvnitr } from './prostor.js?v=52053080';
+import { omez, meze, uvnitr } from './prostor.js?v=84622dea';
+import { zaveseni } from './visute.js?v=84622dea';
+import { sitMostu, nivelace } from './niveleta.js?v=84622dea';
 
 // Vrcholy sdílejí výšku i na švu mapových dlaždic. Niveleta mostu
 // vychází z nástupů, pod vodou se nikdy neřídí hloubkou říčního dna.
 export function pripravMosty(trasy,teren,plochy=[],hloubka) {
   const tvary=plochy.map(p=>({p,...meze(p)}));
-  const spoje=new Map(), mosty=[];
-  const klic=([x,z])=>Math.round(x*2)+'/'+Math.round(z*2);
+  const sit=sitMostu(teren,hloubka), mosty=[];
   for(const cesta of trasy){
     if(!cesta.most || cesta.p.length<2) continue;
     const p=[cesta.p[0]];
@@ -16,6 +17,7 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
     }
     if(p.length<2) continue;
     cesta.p=p;
+    delete cesta.bezPodper;
     if(!cesta.sirkaZMapy && cesta.trida==='path'){
       const sirka=sirkaLavky(p,tvary);
       const mez=cesta.podtrida==='pedestrian'?17:4.7;
@@ -25,14 +27,9 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
       }
     }
     const uzly=p.map((bod,index)=>{
-      const id=klic(bod);
-      if(!spoje.has(id)) {
-        const voda = Math.max(0, hloubka?.(...bod) || 0);
-        spoje.set(id,{h:teren(...bod)+voda,voda,bod,hrany:[],brehy:[]});
-      }
-      if(cesta.koleje) spoje.get(id).koleje=true;
-      if((index===0 && cesta.doseda?.[0]) || (index===p.length-1 && cesta.doseda?.[1]))spoje.get(id).doseda=true;
-      return spoje.get(id);
+      const a=sit.pridej(bod,cesta,index===0?p[1]:index===p.length-1?p.at(-2):null);
+      if((index===0 && cesta.doseda?.[0]) || (index===p.length-1 && cesta.doseda?.[1]))a.doseda=true;
+      return a;
     });
     for(let i=1;i<p.length;i++){
       const a=uzly[i-1],b=uzly[i];
@@ -43,63 +40,8 @@ export function pripravMosty(trasy,teren,plochy=[],hloubka) {
     mosty.push({cesta,uzly});
   }
   if(!mosty.length) return 0;
-  // Kolejový most začíná na loži, které může být o několik centimetrů
-  // nad terénem. Respektujeme i konec linie vedené proti směru mostu.
-  for(const t of trasy) if(t.koleje && t.loze) {
-    for(const i of [0,t.p.length-1]){
-      const u=spoje.get(klic(t.p[i]));
-      if(!u?.koleje || u.voda || u.hrany.length!==1) continue;
-      const vyska=i ? t.loze[i]?.at(-1) : t.loze[1]?.[0];
-      if(Number.isFinite(vyska)) u.h=vyska;
-    }
-  }
-  // Vzdálenost od břehu omezí stoupání na nájezdu. Ve spojích pokračuje
-  // cesta k druhému břehu i tehdy, když mapář most rozdělil na více linií.
-  const fronta=[];
-  for(const a of spoje.values()){
-    const konec=(a.hrany.length===1 || a.doseda) && a.h>0 && !a.voda && Math.max(...a.bod.map(Math.abs))<1279;
-    if(konec){a.brehy.push({cil:a,vzd:0});fronta.push([a,a.brehy[0]]);}
-  }
-  // Sledujeme dvě nejbližší různá předmostí. I na dlouhé lávce vysoko
-  // nad údolím tak vychází střed z obou nájezdů.
-  for(let i=0;i<fronta.length;i++){
-    const [a,cesta]=fronta[i];
-    if(!a.brehy.includes(cesta)) continue;
-    for(const [b,d] of a.hrany){
-      const vzd=cesta.vzd+d, cil=cesta.cil;
-      if(b.brehy.length===2 && b.brehy[1].vzd<=vzd) continue;
-      const index=b.brehy.findIndex(v=>v.cil===cil);
-      if(index!==-1 && b.brehy[index].vzd<=vzd) continue;
-      const kratsi={cil,vzd};
-      b.brehy[index===-1?b.brehy.length:index]=kratsi;
-      b.brehy.sort((x,y)=>x.vzd-y.vzd);
-      if(b.brehy.length>2) b.brehy.pop();
-      fronta.push([b,kratsi]);
-    }
-  }
-  for(const a of spoje.values()) {
-    const [od,dojezd]=a.brehy;
-    a.vzd=od?.vzd??Infinity;
-    // Vložené vzepětí kolejí musí být podstatně mírnější než u silnice.
-    // Skutečné převýšení obou předmostí zůstává součástí nastupu.
-    const zdvih=Math.min(5.2,(a.koleje?.019:.084)*a.vzd);
-    // Voda pod mostem smí klesat libovolně hluboko, nástup zůstává
-    // v úrovni břehu. Na souši jde o odhad mimoúrovňového křížení.
-    const nastup=dojezd ? od.cil.h+(dojezd.cil.h-od.cil.h)*od.vzd/(od.vzd+dojezd.vzd) : od?.cil.h ?? .62;
-    a.y=a.h>0 ? Math.max(a.h,Math.min(a.h+zdvih,nastup+zdvih)) :
-      Math.max(.74,nastup+Math.min(zdvih,Math.max(.63,5.8-nastup)));
-  }
-  // Oblouk plynule navazuje na nástup i tam, kde výškopis zachytil
-  // kus mostovky. Uprostřed dlouhého mostu neprohneme vozovku do vody.
-  for(let k=0;k<18;k++){
-    for(const a of spoje.values()){
-      if(!a.vzd || !a.hrany.length) continue;
-      let vaha=0, soucet=0;
-      for(const [b,d] of a.hrany){soucet+=b.y/d;vaha+=1/d;}
-      a.y=Math.max(a.h+(a.voda ? Math.min(.55,a.vzd*.075) : 0),.61*a.y+.39*soucet/vaha);
-    }
-  }
-  for(const {cesta,uzly} of mosty) cesta.niveleta=uzly.map(a=>a.y);
+  sit.prijezdy(trasy);
+  nivelace(trasy,mosty,sit.uzly,teren,hloubka);
   return mosty.length;
 }
 
@@ -256,14 +198,26 @@ export function konstrukce(usek,teren,detail,bod,barva,hloubka) {
     nosnik(-.01,1.01,-.61,.61,h+.37,h+1.23,0x506660);
     nosnik(-.01,1.01,-.67,.67,h+1.23,h+1.39,0x928978);
   }
+  const visuty=trasa.visuty && zaveseni(trasa,i);
+  if(visuty) {
+    for(const [od,do_,r,k,c] of visuty)prut(od,do_,r,k,barva(c),bod);
+    return;
+  }
   if(trasa.zavesy || trasa.priTrati || trasa.jez) return;
-  const roztec=trasa.prihrada ? 52 : 34;
+  const roztec=trasa.prihrada ? 52 : trasa.rozpeti || 34;
   const vzd=(roztec/2-(delka%roztec)+roztec)%roztec;
   if(vzd>=len) return;
   const t=vzd/len,[u,v]=xz(t,0);
-  if(teren(u,v)>0 && !(hloubka?.(u,v)>0)) return;
+  if(trasa.bezPodper?.some(([od,sirka])=>Math.abs(delka+vzd-od)<sirka))return;
+  const zem=teren(u,v),sucho=zem>0 && !(hloubka?.(u,v)>0);
+  if(sucho && y(t)-zem<2.1)return;
   const p=Math.min(1.65,r*.48);
-  nosnik(t-p/len,t+p/len,-r*.73,r*.73,Math.min(teren(u,v)-1,hladina(t)-2)-y(t),-.36,0x888379);
+  if(sucho){
+    const hrana=Math.max(.68,Math.min(r*.48,2.4)), mez=Math.min(y(t)-zem,.038*roztec+1.1);
+    const zaklad=Math.min(zem,teren(...xz(t,hrana)),teren(...xz(t,-hrana)))-y(t)-.9;
+    nosnik(t-p/len,t+p/len,-hrana,hrana,zaklad,-mez+.25,0x89857d);
+    nosnik(t-(p+.3)/len,t+(p+.3)/len,-r*.85,r*.85,-mez,-.35,0x968f83);
+  }else nosnik(t-p/len,t+p/len,-r*.73,r*.73,Math.min(zem-1,hladina(t)-2)-y(t),-.36,0x888379);
 }
 
 // Čtyřboký prut s vlastní osou pro lana, šikmé pásy a pylony.

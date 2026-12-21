@@ -1,7 +1,7 @@
 // Jedna ulice může v mapě končit na hraně dlaždice nebo uprostřed
 // křižovatky. Pro pohyb spojíme pouze odpovídající konce jejích os.
 // Původní polylinie (i fyzika, dlažba a mosty v mapě) se nemění.
-import { generator, omez } from './prostor.js?v=52053080';
+import { generator, omez } from './prostor.js?v=84622dea';
 
 const klic=(x,z)=>Math.floor(x)*65536+Math.floor(z);
 function konec(silnice,i) {
@@ -163,7 +163,7 @@ export function kZastavce(p,lide,cesta,teren,budova,rng,dlazba) {
   const trasa=cesta([[x+a*d-b*k,z+b*d+a*k],[x+a*od-b*k,z+b*od+a*k]],0,true);
   trasa.pauza=4.2+5.9*rng();
   trasa.vozovka=true;
-  lide.push({ typ:'cesta', trasa, rychlost:1.26+.2*rng(), rozvrh:rng(), barva:rng(),
+  lide.push({ typ:'cestujici', trasa, rychlost:1.16+.2*rng(), rozvrh:rng(), barva:rng(),
     velikost:.94+.11*rng(), start:rng() });
 }
 

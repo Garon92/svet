@@ -1,5 +1,7 @@
 # Kontrola Živé planety na různých místech světa
 
+**Hlavní vizuální kontrola porovnává výhled s fotografií.** [Postup pro tentýž bod a směr](planeta-fototest.md) zachová také hůře vycházející záběry. Vizuální shoda sama neodhalí například průchozí kolizi, ticho v autě ani vymazání jednotlivého snímku po změně velikosti. Tyto chyby mají vlastní zkoušky.
+
 [Test přistání](../tools/test_planeta_globus.cjs) vybere 24 míst mimo Česko, otevře je postupně v Chromiu a uloží i neúspěchy. [Vyhodnocení](../tools/kontrola_planety.cjs) pracuje se stejnou geometrií, jakou dostala hra od svého workeru.
 
 **Výsledek měří dostupnost podkladů a vlastnosti herního modelu ve vzorku.** Podíl zapsaných výšek nevypovídá o jejich přesnosti. Ke zjištění přesnosti by bylo třeba porovnat konkrétní stavby, trasy a výšky s nezávislým podkladem. Ani výřez bez varování nemusí být věrný.

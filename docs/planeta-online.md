@@ -113,7 +113,7 @@ Odvozená mapová data mají stejné zdroje a licenci ODbL uvedené výše.
 | --- | --- | --- |
 | Výšková mapa | 1 až 4 PNG, do 1,2 MB, síťový limit 4 s | Místo neúplné sítě se použije světový přehled. Totéž platí, když prohlížeč neumí ve workeru přečíst PNG. |
 | Okolní reliéf | Dva přehledy po 1 až 4 PNG, celkem do 1,25 MB a 2,35 s | Nedostupný pás se vynechá, místní výšky zůstanou. |
-| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, síťový limit 2,8 s | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
+| Vektorová mapa | TileJSON a nejvýše 9 PBF, do 8 MB, 2,8 s a jednorázově dalších 2,7 s při stažení alespoň 32 KiB ze sítě mimo index | Chybějící a poškozené dlaždice se přeskočí. V proláklinách a u moře může pomoci místní maska vody. |
 | Geometrie | 18 000 půdorysů do 112 000 vrcholů, 6 500 cest do 46 000 vrcholů | Prioritu mají mosty a objekty z nejbližších pásem po 256 m. Na okraji hustě zastavěného města může část geometrie chybět. |
 
 Výšková a vektorová mapa se stahují po sobě. Na každou jdou nejvýše čtyři souběžné požadavky. Okolní reliéf se načítá souběžně s vektorovou mapou. Limit se kontroluje po blocích rozbalených dat. Při překročení se čtení přeruší. V `meta` najdeš přiblížení `terrainZoom` a `vectorZoom`, skutečný a očekávaný počet vektorových dlaždic `vectorLoaded` a `vectorTiles`, vydání OpenFreeMap `version`, objem přečtených bajtů `bytes` a příznak zjednodušení `limited`.

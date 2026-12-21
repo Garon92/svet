@@ -15,8 +15,8 @@ export function obrysOkoli(teren, strecha, lampy=[]) {
   }
   // Volný čtvrtý kanál zachovává kužely světla bez samostatného
   // kreslení průsvitné plochy nebo světelného zdroje pro každý stožár.
-  for(const [x,z] of lampy){
-    const u=x/KROK+(N-1)/2,v=z/KROK+(N-1)/2;
+  for(const [x,z,,,,dx=0,dz=0] of lampy){
+    const u=(x+dx)/KROK+(N-1)/2,v=(z+dz)/KROK+(N-1)/2;
     for(let j=Math.max(0,Math.ceil(v-5));j<=Math.min(N-1,v+5);j++){
       for(let i=Math.max(0,Math.ceil(u-5));i<=Math.min(N-1,u+5);i++){
         const a=4*(i+j*N)+3;

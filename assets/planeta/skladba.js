@@ -1,5 +1,5 @@
-import { omez } from './prostor.js?v=52053080';
-import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
+import { LOUKA, ZAHRADA, PARK, HRISTE, BYDLENI, AREAL, LES } from './puda.js?v=84622dea';
 
 // Druh je odhad z pásma atlasu, nadmořské výšky a skutečné vzdálenosti
 // od moře. Vysokohorské jezero ani samotná nízká výška nestačí. Palmy
@@ -15,8 +15,8 @@ export function doplnDruhy(data,profil,kod) {
     if(!profil.stromy.includes('palma'))druhy[4]='palma';
     if(teple && !profil.stromy.includes('listnac'))druhy[8]='listnac';
   }
-  if(kod.includes(10)||kod.includes(20)||kod.includes(95) || kod.includes(90))druhy[5]='ker';
-  if(profil.prales)druhy[6]='prales';
+  if(kod.includes(10)||kod.includes(20)||kod.includes(95) || kod.includes(90) || data.nalet?.some(v=>v>65))druhy[5]='ker';
+  if(profil.prales || profil.pas==='tropy' && sirka<25 && (kod.includes(95) || data.koruna && kod.includes(10)))druhy[6]='prales';
 }
 
 export function druhStromu(profil,typ) {

@@ -98,7 +98,9 @@ test('Plošné parkoviště dovolí výslovné no, vynechá garáž, otevřenou 
   const elements=[cesta(uzavri(p),{...parking,covered:'no',building:'no'}),cesta(p,parking),
     cesta(uzavri(p),{...parking,building:'yes'}),cesta(uzavri(p),{...parking,covered:'yes'}),
     cesta(uzavri(p),{...parking,parking:'multi-storey'})];
-  assert.equal(okrajeOSM(puvod,{elements:elements.slice(1)}).length,0);
+  const vyloucene=okrajeOSM(puvod,{elements:elements.slice(1)});
+  assert.equal(vyloucene.length,3);
+  assert(vyloucene.every(a=>a.typ==='garaz'));
   const pole=okrajeOSM(puvod,{elements:[elements[0]]});
   assert.equal(pole.length,1);
   assert.equal(pole[0].typ,'parking');
@@ -120,12 +122,15 @@ function vzorekVT(druh){
     ...pole(4,text(1,druh)),40,100,120,2]));
 }
 
-test('Shortbread použije jen parkování, osy i měřítko přepočte z rozsahu vrstvy',()=>{
+test('Shortbread odliší parkování od školního areálu a zachová osy i měřítko',()=>{
   const prevod=(a,b)=>[a*100-20,b*100-30];
   const [b]=staniVT(vzorekVT('parking'),prevod);
   assert(b.vt);
   assert.deepEqual(meze(b.p),{x0:-10,z0:-20,x1:15,z1:-5});
-  assert.deepEqual(staniVT(vzorekVT('school'),prevod),[]);
+  const [a]=staniVT(vzorekVT('school'),prevod);
+  assert.equal(a.typ,'instituce');
+  assert.equal(a.druh,'school');
+  assert.deepEqual(staniVT(vzorekVT('other'),prevod),[]);
 });
 
 test('Chyba dvou podkladů nevyřadí třetí a žádný dotaz neposílá cookies',async t=>{
@@ -431,4 +436,22 @@ test('Vnitřní bazén plošného mola zůstává vodou i v kolizích a trojúhe
     }
     blizko(plocha,30*18-12*10);
   }
+});
+
+test('Dělicí pás mezi dvěma směry široké silnice není dvojitý chodník',()=>{
+  const sever=()=>({...ulice([[0,40],[0,-40]]),trida:'primary',jednosmerka:1});
+  const jih=()=>({...ulice([[-9,-40],[-9,40]]),trida:'primary',jednosmerka:1});
+  const a=sever(),b=jih();
+  rozlisChodniky({roads:[a,b]});
+  assert.deepEqual(a.kraje[1],[0,1.53]);
+  assert.deepEqual(b.kraje[1],[0,1.53]);
+  assert.equal(a.delici[1].mezera,3);
+  for(const kopie of [{jednosmerka:-1},{vrstva:1},{p:[[-9,-40],[-9,-25]]},{most:true}]){
+    const t=sever();
+    rozlisChodniky({roads:[t,{...jih(),...kopie}]});
+    assert.equal(t.kraje,undefined);
+  }
+  const t={...sever(),chodnikZMapy:[1,-1]};
+  rozlisChodniky({roads:[t,jih()]});
+  assert.deepEqual(t.kraje[1],[1.53,0]);
 });

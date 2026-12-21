@@ -1,15 +1,15 @@
 // Jediný výběr pro aktuální okolí. Objemné rastry zůstávají ve workeru.
-import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=52053080';
-import { ceskeBudovy } from './rso.js?v=52053080';
-import { ceskeDomy, chranenaCast } from './domy-cz.js?v=52053080';
-import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=52053080';
-import { openBuildings } from './open-buildings.js?v=52053080';
-import { chm } from './chm.js?v=52053080';
-import { gem15 } from './gem.js?v=52053080';
-import { atlas, najdi } from './oblasti.js?v=52053080';
-import { meze, vBudove } from './prostor.js?v=52053080';
-import { plocha } from './zastavba.js?v=52053080';
-import { srovnejPodklady } from './vodni-plochy.js?v=52053080';
+import { ceskyVyskopis, oblastCZ } from './cz-vyskopis.js?v=84622dea';
+import { ceskeBudovy } from './rso.js?v=84622dea';
+import { ceskeDomy, chranenaCast } from './domy-cz.js?v=84622dea';
+import { LES, LOUKA, PARK, ZAHRADA, SAD } from './puda.js?v=84622dea';
+import { openBuildings } from './open-buildings.js?v=84622dea';
+import { chm } from './chm.js?v=84622dea';
+import { gem15 } from './gem.js?v=84622dea';
+import { atlas, najdi } from './oblasti.js?v=84622dea';
+import { meze, vBudove } from './prostor.js?v=84622dea';
+import { plocha } from './zastavba.js?v=84622dea';
+import { srovnejPodklady } from './vodni-plochy.js?v=84622dea';
 
 const vrstvy = new WeakMap();
 
@@ -173,6 +173,9 @@ export function dokonciVypravu(data, info, jemne) {
   const {size,step,cover}=data, c=(size**2-1)/2;
   const zaloha=data.koruna;
   const chm=jemne.koruna;
+  // Hodnota 1–2 m není důkaz rozvinuté koruny, ale v souvislém
+  // shluku pomůže odlišit nízké křoví od čistého trávníku.
+  data.nizkaKoruna=(x,z)=>chm(x,z,false,true);
   info.chm=true;
   data.koruna=(x,z)=>{
     const t=cover[c+Math.round(x/step)+size*Math.round(z/step)];

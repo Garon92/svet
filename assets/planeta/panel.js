@@ -1,5 +1,5 @@
 // Ovládání v nativním dialogu, oddělené od klávesových zkratek a dotyků glóbu.
-import { stavPodkladu } from './podklady.js?v=52053080';
+import { stavPodkladu } from './podklady.js?v=84622dea';
 const cesty = {
   zpet: 'M20 12H4m7-7-7 7 7 7',
   den: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20',
@@ -13,6 +13,8 @@ const cesty = {
   auto: 'M3 10l2-5h14l2 5m-18 0h18v8H3ZM4 18v2h2v-2m12 0v2h2v-2M6 14h2m8 0h2',
   rychle: 'm4 6 6 6-6 6m9-12 6 6-6 6',
   brzda: 'M8 7v10M16 7v10M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+  hlas: 'M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  ticho: 'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m-6 0 6-6',
   pomoc: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v.6m0 3v.2',
   raketa: 'M9 15 6 12Q12 2 22 2q0 10-10 16Zm-3-3H2l3-5 5-1m2 12v4l5-3 1-5M6 17l-3 4 4-2M17 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   nahoru: 'M12 20V4m-7 7 7-7 7 7',
@@ -33,8 +35,10 @@ export function panel(d, akce, misto, hrat, signal) {
       <button type="button" class="zp-podklady" data-zp="info" title="Co o místě víme?">${ikona('info')}<span></span></button>
       ${tl('den', 'Čas, počasí a zvuk (T)', '14:30')}
       <div class="zp-mereni"><div>${ikona('vyska')}<b>0 m</b></div><small>nad povrchem</small></div>
+      ${tl('hlas', 'Zapnout zvuk (Z)', '', 'ticho')}
       ${tl('pomoc', 'Ovládání (H)', 'Ovládání')}
     </div>
+    <button class="zp-cil" type="button" data-zp="zrusCil" title="Ukončit navádění" hidden>${ikona('nahoru')}<span></span>${ikona('konec')}</button>
     <div class="zp-dolni">
       <div class="zp-mapa"><canvas width="240" height="240"></canvas><i>S</i><b></b></div>
       <div class="zp-palec"><i></i></div>
@@ -122,7 +126,7 @@ export function panel(d, akce, misto, hrat, signal) {
     if (j) akce(j);
   });
   d.addEventListener('cancel', (e) => { if (!okno.hidden) { e.preventDefault(); zavri(); } });
-  const zkratky = { KeyE:'auto', KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
+  const zkratky = { KeyZ:'hlas', KeyN:'okoli', KeyE:'auto', KeyU:'ulice', KeyC:'cisty', KeyM: 'puvod', KeyT: 'den', KeyP: 'poznej', KeyV: 'oci', KeyB: 'dalekohled', KeyJ: 'raketa', KeyF: 'fotka', KeyH: 'pomoc', KeyI: 'info', Space: 'nahoru' };
   const pohyb = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space'];
   d.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || !hrat()) return;
@@ -190,6 +194,13 @@ export function panel(d, akce, misto, hrat, signal) {
   let podklad;
   return {
     platno, rekni, otevri, zavri, zacni, uvolni,
+    reproduktor(hraje){
+      const b=$('hlas');
+      b.innerHTML=ikona(hraje?'hlas':'ticho');
+      b.title=(hraje?'Vypnout':'Zapnout')+' zvuk (Z)';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',hraje);
+    },
     legenda(zapnout) {
       // Skrytím aktivního tlačítka by se klávesnice vrátila na stránku pod hrou.
       const legenda = $('legenda');
@@ -246,7 +257,21 @@ export function panel(d, akce, misto, hrat, signal) {
         smer.z + drzi('KeyW', 'ArrowUp') - drzi('KeyS', 'ArrowDown'),
         ridi ? drzi('Space') : drzi('Space', 'KeyE') - drzi('KeyQ'), rychle || drzi('ShiftLeft', 'ShiftRight')];
     },
-    ukaz(p, prvni, dalekohled, cas) {
+    ukaz(p, prvni, dalekohled, cas, cil) {
+      const znacka=$('cil');
+      znacka.hidden=!cil;
+      if(cil){
+        const x=cil.x-p.x,z=cil.z-p.z, vzd=Math.hypot(x,z);
+        const smer=Math.atan2(x,-z)-p.smer-(p.rozhled||0);
+        const uCile=vzd<(cil.typ==='pruchod'?2.4:5);
+        znacka.firstElementChild.style.transform='rotate('+smer+'rad)';
+        znacka.firstElementChild.style.visibility=uCile?'hidden':'';
+        const text=cil.nazev+' · '+(uCile?'jsi na místě':Math.round(vzd)+' m')+(cil.odhad?' · odhad':'');
+        if(text!==znacka.children[1].textContent){
+          znacka.children[1].textContent=text;
+          znacka.setAttribute('aria-label',text+'. Ukončit navádění');
+        }
+      }
       if ($('den span').textContent !== cas) $('den span').textContent = cas;
       const boost=!!(rychle||drzi('ShiftLeft','ShiftRight'));
       const stav = [p.leti, p.pristava, prvni, dalekohled, p.ridi, p.autoPobliz, boost].join();
@@ -279,6 +304,12 @@ export function panel(d, akce, misto, hrat, signal) {
         mapka.fillStyle = '#40657b';
         mapka.fillRect(0, 0, 240, 240);
         mapka.drawImage(podklad, (p.x + 1280) / 8 - 37, (p.z + 1280) / 8 - 37, 74, 74, 0, 0, 240, 240);
+        if(cil){
+          const x=cil.x-p.x,z=cil.z-p.z, m=Math.min(240/592,105/(Math.hypot(x,z)||1));
+          mapka.beginPath();mapka.arc(120+m*x,120+m*z,9,0,Math.PI*2);
+          mapka.fillStyle='#ffcb53';mapka.strokeStyle='#122537';mapka.lineWidth=4;
+          mapka.fill();mapka.stroke();
+        }
         $('mapa b').style.transform = 'rotate(' + p.smer + 'rad)';
       }
     },

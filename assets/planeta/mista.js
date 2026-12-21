@@ -1,11 +1,10 @@
-import { meze, vBudove, omez } from './prostor.js?v=52053080';
-import { misto, osy } from './sport.js?v=52053080';
+import { meze, vBudove, omez } from './prostor.js?v=84622dea';
+import { hracky, dotykHracek, doplnHriste } from './detska-hriste.js?v=84622dea';
+import { misto, osy } from './sport.js?v=84622dea';
 
-const vybaveni={houpacka:[4.1,2.4],skluzavka:[4,1.3],pisek:[2.75,2.75],domecek:[4.9,2.2],
-  vahadlo:[3,1.2],prolezacka:[2.2,2.3],tocidlo:[2.5,2.5]};
-const velikosti={...vybaveni,stanek:[3.1,2.35],stolky:[2.3,2.3],zavora:[4.2,.6],zabrana:[1.85,.56],zahony:[2.4,1.45],
+const velikosti={...hracky,stanek:[3.1,2.35],stolky:[2.3,2.3],zavora:[4.2,.6],zabrana:[1.85,.56],zahony:[2.4,1.45],
   metro:[4.8,2.94],majak:[5,5],benzin:[16,9],odpad:[2.9,1.14],kolotoc:[9,9],volnyPad:[4.2,4.2],pout:[7,1.1]};
-const jeHerni=s=>Object.hasOwn(vybaveni,s);
+const jeHerni=s=>Object.hasOwn(hracky,s);
 const klic=(x,z)=>Math.floor(x/10)*1024+Math.floor(z/10);
 
 function blizkaCesta(a,okoli){
@@ -73,7 +72,7 @@ function zabrany(pole,a){
 export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
   const {teren,voda,strecha,okoli}=ctx;
   const pole=data.mista||[],obsazene=new Map(),pocty={};
-  const hraci=pole.filter(m=>jeHerni(m.druh));
+  const hraci=[];
   let rezerva=1190,odhad=0,mapa=0;
   function postav(a,obrys){
     if(rezerva<=0 && !a.pudorys && a.druh!=='kolo')return;
@@ -86,10 +85,10 @@ export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
     if(!a.l || !a.w)[a.l,a.w]=velikosti[druh]||[3,3];
     if(!a.dx && !a.dz){a.dx=1;a.dz=0;}
     const r=Math.min(a.l*.47,a.w*.47,5.6);
-    const k=klic(x,z);
+    const k=klic(x,z),hracka=jeHerni(druh);
     if(!a.pudorys && !vodni)for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
       const b=obsazene.get(k+i*1024+j);
-      if(b?.some(b=>(b.x-x)**2+(b.z-z)**2<(b.r+r)**2))return;
+      if(b?.some(q=>hracka && q.hracka?dotykHracek(a,q.hracka):(q.x-x)**2+(q.z-z)**2<(q.r+r)**2))return;
     }
     const p=[];
     let podlaha=y;
@@ -107,15 +106,20 @@ export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
       }
       p.push(bod);
     }
+    if(hracka && obrys)for(const d of [0,.5,-.5])for(const t of [-1,1]){
+      if(!vBudove(obrys,...misto(a,d*a.l*.5,t*a.w*.5)) || !vBudove(obrys,...misto(a,t*a.l*.5,d*a.w*.5)))return;
+    }
     if(!vodni && !a.pudorys && !['zavora','zabrana','benzin','metro'].includes(druh)){
       for(const s of okoli(x,z)){
-        if(s.most || s.trida==='path' || s.trasa?.koleje || !(s.len>0))continue;
+        if(s.most || !(s.len>0) || (s.trida==='path'||s.trasa?.koleje) && !(hracka && a.odhad))continue;
         const t=omez(((x-s.x)*s.dx+(z-s.z)*s.dz)/s.len**2,0,1);
-        if(Math.hypot(x-s.x-s.dx*t,z-s.z-s.dz*t)<s.w*.5+r*.82)return;
+        const mezera=hracka && a.odhad?Math.hypot(a.l,a.w)*.48:r*.82;
+        if(Math.hypot(x-s.x-s.dx*t,z-s.z-s.dz*t)<s.w*.5+mezera)return;
       }
     }
     if(!obsazene.has(k))obsazene.set(k,[]);
-    obsazene.get(k).push({x,z,r});
+    obsazene.get(k).push({x,z,r,hracka:hracka?a:undefined});
+    if(hracka)hraci.push(a);
     zapis({p,...meze(p),vybaveni:true});
     // Velké zapsané objekty se drží v obou úrovních detailu. Body dávají
     // pouze místo, ne předpis rozměrů ani jistotu o barvě vybavení.
@@ -186,6 +190,9 @@ export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
         }
       }
     }
+    if(jeHerni(a.druh) && a.smer!=null){
+      a.dx=Math.sin(a.smer*Math.PI/180);a.dz=-Math.cos(a.smer*Math.PI/180);
+    }
     if(a.druh==='metro'){
       if(cesta && !cesta.path && cesta.r<-.9)continue;
       if(strecha(a.x,a.z)>teren(a.x,a.z)+.49){
@@ -210,19 +217,8 @@ export function rozmisteniMist(data,domy,ctx,dil,zapis,detska=data.hriste||[]){
       else radky(b,'stolky');
     }
   }
-  for(const b of detska){
-    if(b.typ!=='playground' || !b.osa || b.uvnitr || b.diry?.length>20)continue;
-    const a=b.osa;
-    if(hraci.some(q=>q.x>=b.x0 && q.x<=b.x1 && q.z>=b.z0 && q.z<=b.z1 && vBudove(b,q.x,q.z)))continue;
-    // Jen na doložené ploše, ne první volné louce. Menší hřiště mohou
-    // mít jednu atrakci. U většího odhadujeme i rozestupy mezi prvky.
-    const n=omez(Math.floor(a.l/6),1,4), m=omez(Math.floor(a.w/5),1,2);
-    const druhy=['domecek','houpacka','pisek','prolezacka','vahadlo','tocidlo','skluzavka'];
-    for(let i=0;i<n*m;i++){
-      const [x,z]=misto(a,a.l*((i%n+.5)/n-.5),a.w*((Math.floor(i/n)+.5)/m-.5));
-      const druh=n===1&&a.l<5?'pisek':druhy[i%druhy.length];
-      postav({x,z,dx:a.dx,dz:a.dz,druh,odhad:true},b);
-    }
-  }
-  if(data.meta)Object.assign(data.meta,{mista:pocty,mistaOdhad:odhad,mistaMapa:mapa});
+  const cile=doplnHriste(detska,data.bodyHrist,hraci,postav);
+  if(data.meta)Object.assign(data.meta,{mista:pocty,mistaOdhad:odhad,mistaMapa:mapa,hristeDeti:cile.length,
+    hrackyMapa:hraci.filter(a=>!a.odhad).length,hrackyOdhad:hraci.filter(a=>a.odhad).length});
+  return cile;
 }

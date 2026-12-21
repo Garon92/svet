@@ -1,4 +1,4 @@
-// Jediný průchod pro všechny kontaktní stíny. Rovina se přizpůsobí
+// Jediný průchod pro kontaktní stíny a odlesky světel na silnici. Rovina se přizpůsobí
 // podélnému i příčnému sklonu. Stíny neúčinkují při fotografickém průzkumu.
 const rozmery={
   autobus:[3.02,9.49], dodavka:[2.59,5.67], kolo:[.85,2.38],
@@ -16,10 +16,10 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       #include <common>
       #include <logdepthbuf_pars_vertex>
       varying vec2 misto;
-    varying float hustota;
+    varying vec3 vrstva;
     void main() {
       misto=uv*2.-1.;
-      hustota=instanceColor.r;
+      vrstva=instanceColor;
       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       #include <logdepthbuf_vertex>
 
@@ -27,15 +27,22 @@ export function kontaktniStiny(T,scena,teren,uspora) {
     fragmentShader:`
       #include <logdepthbuf_pars_fragment>
       varying vec2 misto;
-    varying float hustota;
+    varying vec3 vrstva;
     void main() {
       #include <logdepthbuf_fragment>
 
+      if(vrstva.g>0.) {
+        float u=misto.y*.5+.5;
+        float d=(abs(misto.x)-vrstva.b)/(u*.42+.133);
+        float kuzel=exp(-d*d)*smoothstep(0.,.144,u)*(1.-smoothstep(.19,1.,u));
+        gl_FragColor=vec4(.978,.897,.714,kuzel*vrstva.g);
+        return;
+      }
       vec2 u=misto*misto;
       float okraj=dot(u,u);
       float stred=dot(misto,misto);
       float a=.44*(1.-smoothstep(.07,.96,okraj))+.56*(1.-smoothstep(0.,.61,stred));
-      gl_FragColor=vec4(.028,.033,.049,a*hustota);
+      gl_FragColor=vec4(.028,.033,.049,a*vrstva.r);
     }`,
   });
   const limit=uspora ? 60 : 160;
@@ -50,7 +57,7 @@ export function kontaktniStiny(T,scena,teren,uspora) {
   scena.add(sit);
   return {
     zacni(){sit.count=0;},
-    pridej(o,y,vpredu,vzadu,d,velikost) {
+    pridej(o,y,vpredu,vzadu,d,velikost,noc=0) {
       if(sit.count>=limit || o.dalka>68**2 || o.typ==='hroch') return;
       const [sirka,delka]=rozmery[o.typ] || (o.auto ? rozmery.auto : chodec);
       const r=o.auto ? .75 : .295;
@@ -62,6 +69,21 @@ export function kontaktniStiny(T,scena,teren,uspora) {
       sit.setMatrixAt(sit.count,matice.matrix);
       const sila=(o.auto ? .45 : .325)*Math.min(1,(68**2-o.dalka)/2350);
       sit.setColorAt(sit.count++,barva.setRGB(sila,0,0));
+      if(!o.auto || o.stoji || o.kolo || noc<.14 || o.dalka>45**2 || sit.count>=limit) return;
+      // Dva krátké kužely, u skútru jeden. Svahem se řídí jejich osa.
+      // Přes velký schod, hranu nábřeží či mostu světlo neprotahujeme.
+      const od=o.vuz ? o.vuz[0]*.49 : delka*.426;
+      const k=o.typ==='skutr'?4.1:6.86;
+      const vyska=a=>teren(o.x+a*o.dx,o.z+a*o.dz,o.most);
+      const prvni=vyska(od),druhy=vyska(od+k),stred=vyska(od+.5*k);
+      if(Math.min(prvni,druhy)<=0 || Math.abs(druhy-prvni)>k*.16 ||
+         Math.abs(stred-(prvni+druhy)/2)>.135) return;
+      matice.position.set(o.x+(od+.5*k)*o.dx,stred+.036,o.z+(od+.5*k)*o.dz);
+      matice.rotation.x=Math.atan2(druhy-prvni,k);
+      matice.scale.set(5.71,1,k);
+      matice.updateMatrix();
+      sit.setMatrixAt(sit.count,matice.matrix);
+      sit.setColorAt(sit.count++,barva.setRGB(0,.274*noc*(1-o.dalka/45**2),o.typ==='skutr'?0:sirka*.081));
     },
     hotovo(){
       sit.visible=sit.count>0;

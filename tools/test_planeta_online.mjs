@@ -69,6 +69,50 @@ test('Úplná online mapa si přehled ETOPO nevyžádá ani pod hladinou moře',
   assert.equal(prehled, 0);
 });
 
+test('Rozběhnuté stahování mapy dostane jedinou rezervu, tiché spojení ji nedostane', async t => {
+  const timeout=globalThis.setTimeout, nacti=globalThis.fetch;
+  let terminy, signal;
+  t.mock.method(globalThis,'setTimeout',(fn,ms,...a)=>{
+    if(ms!==2800 && ms!==2700)return timeout(fn,ms,...a);
+    terminy.push({fn,ms});
+    return 0;
+  });
+  for(const velikost of [1,32768]){
+    terminy=[];ulozene.clear();
+    let prvni=true, spust;
+    const ceka=new Promise(ok=>{spust=ok});
+    t.mock.method(globalThis,'fetch',async(url,volby)=>{
+      if(typeof url!=='string' || !url.endsWith('.pbf'))return nacti(url,volby);
+      signal=volby.signal;
+      if(prvni){
+        prvni=false;
+        return new Response(new Uint8Array(velikost));
+      }
+      await ceka;
+      return new Response(new Uint8Array());
+    });
+    try {
+      const beh=online([14.445,50.081]);
+      for(let i=0;i<100 && !signal;i++)await new Promise(ok=>setImmediate(ok));
+      await new Promise(ok=>setImmediate(ok));
+      assert.ok(signal && !signal.aborted);
+      assert.equal(terminy[0].ms,2800);
+      terminy[0].fn();
+      assert.equal(signal.aborted,velikost===1);
+      if(!signal.aborted){
+        assert.equal(terminy[1].ms,2700);
+        terminy[1].fn();
+        assert.ok(signal.aborted);
+      }
+      assert.equal(terminy.length,velikost===1?1:2);
+      spust();await beh;
+    }finally{
+      globalThis.fetch.mock.restore();
+      signal=null;spust();
+    }
+  }
+});
+
 test('Při výpadku vektorů i masky zůstanou dostupné původní výšky', async () => {
   vyska = -18;
   bezPrehledu = true;

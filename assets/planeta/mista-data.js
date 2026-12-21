@@ -1,10 +1,12 @@
 // Rozhodují běžné mapové značky. Z názvů památek neurčujeme typ stavby.
 // Vstup pod zem bývá na úrovni 0 i při záporné úrovni stanice.
 const hradiste={swing:'houpacka',slide:'skluzavka',sandpit:'pisek',seesaw:'vahadlo',climbingframe:'prolezacka',
-  climbing_frame:'prolezacka',playhouse:'domecek',structure:'domecek',roundabout:'tocidlo'};
+  climbing_frame:'prolezacka',playhouse:'domecek',structure:'domecek',roundabout:'tocidlo',play_structure:'domecek',
+  springy:'pruzina',spring_rider:'pruzina',balancebeam:'kladina',balance_beam:'kladina',
+  climbing_net:'sit',rope_pyramid:'sit',climbing_pyramid:'sit',trampoline:'trampolina'};
 const atrakce={big_wheel:'kolo',ferris_wheel:'kolo',carousel:'kolotoc',merry_go_round:'kolotoc',drop_tower:'volnyPad'};
 const stanky=new Set(['kiosk','street_vendor','market_stall']);
-const druhy={marketplace:'trh',fuel:'benzin',biergarten:'stolky',outdoor_seating:'stolky',flowerbed:'zahony',
+const druhy={playground:'hriste',marketplace:'trh',fuel:'benzin',biergarten:'stolky',outdoor_seating:'stolky',flowerbed:'zahony',
   waste_disposal:'odpad',waste_basket:'waste_basket',recycling:'recycling',subway_entrance:'metro',lighthouse:'majak',
   theme_park:'pout',street_lamp:'lampa',lift_gate:'zavora',bollard:'bollard',cycle_barrier:'zabrana'};
 const znamy=(slovnik,s)=>Object.hasOwn(slovnik,s)?slovnik[s]:undefined;

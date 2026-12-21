@@ -1,8 +1,8 @@
 // Krátký výhled na chodník. Všechny odhady směru vycházejí ze stavu
 // předchozího snímku, takže se chodci při míjení rozhodují zároveň.
-import { omez } from './prostor.js?v=52053080';
-import { doprava, pripravVuz } from './zivot-doprava.js?v=52053080';
-import { prekazky as prekazkyMapy } from './prekazky.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
+import { doprava, pripravVuz } from './zivot-doprava.js?v=84622dea';
+import { prekazky as prekazkyMapy } from './prekazky.js?v=84622dea';
 
 const bunka=x=>Math.floor(x/6);
 const id=(a,b)=>a*65536+b;
@@ -81,6 +81,7 @@ function kudy(o,p,sousedi,prekazky,teren,budova,vlevo) {
     if(cena>=nej) continue;
     let volno=d, stena=false;
     for(const q of sousedi) {
+      if(q.pruvodce===o) continue;
       if(Math.abs(o.y-q.y)>1.85) continue;
       const ux=q.x-x,uz=q.z-z, dopredu=ux*dx+uz*dz, stranou=dx*uz-dz*ux;
       const r=sirka+(q===p ? .49 : q.r || (q.destnik ? .52 : .338));
@@ -195,6 +196,7 @@ export function pohybUlice(data,teren,vyska,budova) {
       for(const a of odstavene) if(!a.prevzaty) obrys(a);
       for(const l of lide) vloz(prekazky.lide,l);
       for(const l of lide) {
+        if(l.pruvodce) continue;
         chodec(l,p,dt,t,sousedi,prekazky,teren,budova,vlevo);
         l.zdrzeni+=dt*(1-l.tempo);
       }
@@ -226,7 +228,7 @@ export function pohybUlice(data,teren,vyska,budova) {
       if(o.brzdeni) o.brzdi=1;
       vozy.push(o);
     } else {
-      o.krok*=o.tempo;
+      if(!o.pruvodce) o.krok*=o.tempo;
       lide.push(o);
     }
   }
@@ -236,6 +238,7 @@ export function pohybUlice(data,teren,vyska,budova) {
     okoli(prekazky.lide,pan,sousedi);
     okoli(prekazky.ulice,pan,sousedi);
     for(const q of sousedi) {
+      if(q.pruvodce===pan) continue;
       if(Math.abs(y-q.y)<1.12 && (q.x-x)**2+(q.z-z)**2<(.273+(q.r || .292))**2) return false;
     }
     return true;

@@ -1,8 +1,8 @@
-import { N, prameny, osvetli } from './horizont.js?v=52053080';
-import { povetrnost, jemnyRelief } from './materialy.js?v=52053080';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=52053080';
-import { texturaTerenu } from './podlozi.js?v=52053080';
-import { fasada } from './fasada.js?v=52053080';
+import { N, prameny, osvetli } from './horizont.js?v=84622dea';
+import { povetrnost, jemnyRelief } from './materialy.js?v=84622dea';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=84622dea';
+import { texturaTerenu } from './podlozi.js?v=84622dea';
+import { fasada } from './fasada.js?v=84622dea';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -189,7 +189,9 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     if(domy) shader.vertexShader='attribute float poradi;\n'+shader.vertexShader.replace(
       '#include <logdepthbuf_vertex>',`#include <logdepthbuf_vertex>
         #ifdef USE_LOGARITHMIC_DEPTH_BUFFER
-          vFragDepth*=1.-.0000026*poradi;
+          // Sousední pořadí musí přežít rozdílnou triangulaci i interpolaci
+          // po ořezu. Posun se děje jen ve směru paprsku, ne v geometrii.
+          vFragDepth*=1.-.000032*poradi;
         #endif
       `);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
@@ -218,4 +220,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=52053080';
+export { strom } from './vegetace.js?v=84622dea';

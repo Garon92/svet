@@ -1,9 +1,9 @@
 // WRI a Meta CHMv2, © Meta / Data for Good. Cloudová úprava Taylor
 // Geospatial Engine Labs, CC BY 4.0, https://source.coop/tge-labs/meta-chm-v2
 // Původní rastr v blízkém okolí, vzdálenější lesy z jeho menšího náhledu.
-import { vyrezSouboru } from './vyrezy.js?v=52053080';
-import { rozbalBlok } from './komprese.js?v=52053080';
-import { metry } from './prostor.js?v=52053080';
+import { vyrezSouboru } from './vyrezy.js?v=84622dea';
+import { rozbalBlok } from './komprese.js?v=84622dea';
+import { metry } from './prostor.js?v=84622dea';
 
 const ROOT='https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/tge-labs/meta-chm-v2/chm/';
 const N=512, S=32768, Z=1024, HLAVICKA=90054;
@@ -119,7 +119,7 @@ async function ctiRadek({url,od,n,blokyRadku,etag},signal,cil) {
 
 function vzorkovac({a,b,sirka,blizko,daleko},bloky) {
   const k=1/sirka;
-  function bod(u,v,l,les) {
+  function bod(u,v,l,les,podrost) {
     const n=S>>l;
     const i=Math.floor(u*n), j=Math.floor(v*n);
     const blok=bloky.get(l*1e10+Math.floor(j/N)*1e5+Math.floor(i/N));
@@ -127,14 +127,15 @@ function vzorkovac({a,b,sirka,blizko,daleko},bloky) {
     const p=(j&511)*512+(i&511);
     const h=blok.vysky[p];
     if (h===255) return;
+    if (podrost) return h;
     // Nulový blok může také značit neznámou výšku. V takovém případě
     // zachováme mapové lesy. Nízké křoví nevyroste v dospělé stromy.
     if (h<3) return les && (!blok.pocet || h>0) ? undefined : 0;
     return h;
   }
-  return (x,z,les=false)=>{
+  return (x,z,les=false,podrost=false)=>{
     const u=a+x*k, v=b+z*k;
-    return bod(u,v,blizko,les) ?? bod(u,v,daleko,les);
+    return bod(u,v,blizko,les,podrost) ?? bod(u,v,daleko,les,podrost);
   };
 }
 

@@ -111,3 +111,16 @@ test('Přistání před zdí zachová bod a otočí pohled do volného prostoru'
   assert(Math.cos(s)<.14);
   assert.deepEqual(p,{x:0,y:0,z:0,smer:0});
 });
+
+test('Náhled přes API musí patřit konkrétnímu snímku a ověřené službě',()=>{
+  const id='12345678-1234-1234-1234-1234567890ab';
+  const f={id,collection:id,geometry:{type:'Point',coordinates:[0,0]},
+    properties:{'geovisio:producer':'Autor','view:azimuth':45,'pers:interior_orientation':{sensor_array_dimensions:[1600,800],field_of_view:360},license:'etalab-2.0'},
+    assets:{thumb:{href:'https://panoramax.ign.fr/api/pictures/'+id+'/thumb.jpg'}}};
+  assert.equal(kamera(f,[0,0]).src,'https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net/derivates/12/34/56/78/'+id.slice(9)+'/thumb.jpg');
+  f.assets.thumb.href='https://panoramax.osm.tw/api/pictures/'+id+'/thumb.jpg';
+  assert.equal(kamera(f,[0,0]).src,f.assets.thumb.href);
+  for(const href of [f.assets.thumb.href+'?redirect',f.assets.thumb.href.replace(id,'0'+id.slice(1)),f.assets.thumb.href.replace('tw','tw.example.org')]){
+    assert.equal(kamera({...f,assets:{thumb:{href}}},[0,0]),undefined);
+  }
+});

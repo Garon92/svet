@@ -1,15 +1,17 @@
-import { osazeni, typ } from './ctvrt.js?v=52053080';
-import { ulice, celoDomu, stena } from './pruceli.js?v=52053080';
-import { prizemi } from './parter.js?v=52053080';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=52053080';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=52053080';
+import { osazeni, typ } from './ctvrt.js?v=84622dea';
+import { ulice, celoDomu, stena } from './pruceli.js?v=84622dea';
+import { prizemi } from './parter.js?v=84622dea';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=84622dea';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=84622dea';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=52053080';
-import { zed } from './ucel.js?v=52053080';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=52053080';
-import { klenba, rezyZdi } from './klenba.js?v=52053080';
-import { stenaProdejny } from './obchodni-dum.js?v=52053080';
+import { bodySedla, svahySedla } from './prostor.js?v=84622dea';
+import { zed } from './ucel.js?v=84622dea';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=84622dea';
+import { stavPodloubi } from './podloubi.js?v=84622dea';
+import { vykresliNastavby } from './vybaveni-strech.js?v=84622dea';
+import { klenba, rezyZdi } from './klenba.js?v=84622dea';
+import { stenaProdejny } from './obchodni-dum.js?v=84622dea';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -61,15 +63,27 @@ export function lucerna(x, y, z, bod, barva, vyska=4.36) {
 // Podrobnosti plánujeme jen pro nejbližší výřezy. U husté zástavby drží
 // rozpočet stálou mez i při několika stech domech v jediné dlaždici.
 export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli) {
-  const rimsa = barva(0xffefd7);
+  // Pořadí v souboru může ponechat bez okapů i dům přímo před hráčem.
+  // Při stavbě blízké sítě přidělujeme rozpočet podle vzdálenosti
+  // k nejbližší části obrysu. Původní seznam a fyziku neměníme.
+  if(detail && domy.length>12){
+    const {px=0,pz=0}=okoli || {};
+    const vzd=d=>Math.max(0,d.x0-px,px-d.x1)**2+Math.max(0,d.z0-pz,pz-d.z1)**2;
+    domy=domy.slice().sort((a,b)=>vzd(a)-vzd(b));
+  }
+  const pisek = barva(0xffefd7),bila=barva(0xf0f0e9);
+  const omitkyBloku=[0xe7e6df,0xe2e1db,0xd4d8d6,0xe8e5da,0xe2d6c1,0xddd9cb,0xe0e3de,0xe4e2db];
+  const plotyCihel=[0x8f4f3a,0xac6749,0x884530,0xb98562,0x9f4b39,0xbc7056];
   const cesta=domy.length ? ulice(cesty) : null;
-  const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880};
+  const rozpocet={osteni:320,vyzdoba:12120,vchody:225,okapy:315,osobite:1880,krovy:118};
   let zbyva=domy.length;
   const kamen = [0xc59c71, 0xd9b690, 0xd3a675, 0xe7c494];
   for (const d of domy) {
     zbyva--;
     const { min, y, p, styl } = d;
-    const odstiny = d.kamen ? kamen : profil.fasady;
+    const panel=d.arch===typ.bytovy && (d.rada || d.bytovy || d.material==='panels') && !d.stit;
+    const rimsa=panel || d.arch===typ.sklo || d.arch===typ.kancelare ? bila : pisek;
+    const odstiny = d.kamen ? kamen : panel ? omitkyBloku : profil.fasady;
     const zaklad = odstiny[Math.floor(styl * odstiny.length)];
     const vezicka=d.clanek && d.stit && d.arch===typ.chram;
     const omitka=vezicka ? 0x5b5754 : d.clanek ? 0xb9a894 :
@@ -79,9 +93,11 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       d.obchodniDum ? (styl<.32?0xb7b9b9:styl<.72?0x8c979b:0xc2b7a3) :
       d.arch===typ.dvorec ? (styl<.56 ? 0x9a9287 : 0xb8b8b0) :
       d.arch===typ.kancelare ? (styl<.5 ? 0x868b8f : 0xb4bbb9) :
-      d.arch===typ.radovy ? (styl<.5 ? 0x95513c : 0xb78463) :
+      d.arch===typ.radovy || d.povrch===2 ? plotyCihel[Math.floor(styl*plotyCihel.length)] :
+      d.material==='stone' ? (styl<.51?0xae9e87:0xbdb6a9) :
+      d.material==='concrete' && !panel ? (styl<.45?0xb7b8b2:0xc2bdb2) :
       d.arch===typ.zdeny ? (styl<.48 ? 0xa68263 : 0xd1ae85) :
-      d.povrch===2 ? 0xb0674e : d.povrch===3 && profil.region!=='sever' ? 0x9b6946 :
+      d.povrch===3 && profil.region!=='sever' ? 0x9b6946 :
       d.povrch===4 ? 0xadb4b5 : zaklad;
     const barvaZdi=d.omitka ?? omitka;
     const c=barva(d.kamen ? zaklad : d.zed===zed.pavilon ? barvaZdi : stavebniBarva(barvaZdi));
@@ -103,10 +119,15 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const zakladni=osazeni(d,d.pruceli?.hrana!=null ? null : d.pruceli);
     const zFotky=d.pruceli?.hrana!=null ? osazeni(d) : zakladni;
     const smer = ShapeUtils.isClockWise(obrys) ? -1 : 1;
+    const letni=[typ.veranda,typ.bungalov].includes(d.arch);
+    const vylozeni=d.stit && !d.podchod && !d.zed && !d.kamen && !d.schody && !d.spoje && d.vyska>2.42 &&
+      (letni || [typ.posuvne,typ.statek,typ.vila,typ.drevo,typ.okenice].includes(d.arch));
+    const presah=vylozeni ? (letni?.86:d.arch===typ.posuvne?.64:.42)+styl*.25 : 0;
+    let celaPresahu;
     // Směr k ulici vybíráme i za hranicí detailu. Obchodní parter a slepé
     // boky tak při přechodu mezi sítěmi nezmění umístění.
     const celo=d.clanek ? null : celoDomu(d,zakladni,zFotky,smer,cesta,teren,okoli);
-    const vchod=detail && rozpocet.vchody && rozpocet.vyzdoba>32 ? celo : null;
+    const vchod=detail && (!d.podloubi || d.podloubi.i!==celo?.i) && rozpocet.vchody && rozpocet.vyzdoba>32 ? celo : null;
     let nej = 0, sx = 1, sz = 0;
     for (let i=0,j=p.length-1;i<p.length;j=i++) {
       const dx=p[i][0]-p[j][0], dz=p[i][1]-p[j][1];
@@ -117,6 +138,14 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
     const vedlejsi=celo?.vedlejsi?.slice(0,vchod ? Math.max(0,Math.min(rozpocet.vchody-1,
       Math.floor((rozpocet.vyzdoba-32)/16))) : 0) || [];
     function fasada(f) {
+      if(!f.dvur && d.podloubi?.i===f.i){
+        stavPodloubi(d,bod,barva,c,detail);
+        if(!d.podloubi.oblouk){
+          const osy=d.pruceli?.hrana===f.i ? zFotky : zakladni;
+          stena(d,f.i,null,osy,c,bod,null,{...f,min:d.podloubi.y,obchod:false});
+        }
+        return false;
+      }
       if(d.obchodniDum && !d.pruchod){
         const vstup=f.hlavni && (celo?.i===f.i?celo:celo?.vedlejsi.find(q=>q.i===f.i));
         stenaProdejny(d,f,bod,c,teren,vstup||null);
@@ -157,6 +186,38 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       }
       if (detail && rozpocet.okapy && okna) {
         rozpocet.okapy--;
+        // Před sluncem a deštěm kryje verandu šikmý přesah. Průsečík
+        // odsazených hran u nároží spojí obě desky střechy bez mezery.
+        if(presah && delka>2.25 && rozpocet.krovy>0 && [.14,.5,.86].every(t=>
+            !(okoli?.strecha?.(x+ux*delka*t+nx*presah,z+uz*delka*t+nz*presah)>y-.69))){
+          rozpocet.krovy--;
+          const roh=(a,b,t)=>{
+            const [u,v]=p[(i+(t?2:p.length-1))%p.length];
+            const l=Math.hypot(u-a,v-b) || 1;
+            const dx=(v-b)*smer*(t?1:-1)/l,dz=(a-u)*smer*(t?1:-1)/l;
+            const k=Math.max(.56,1+nx*dx+nz*dz);
+            return [a+presah*(nx+dx)/k,b+presah*(nz+dz)/k];
+          };
+          const q=[p[i],p[(i+1)%p.length],roh(xx,zz,true),roh(x,z,false)];
+          const sklon=presah*(letni?.19:.31),kraj=y-sklon;
+          function deska(i,j,k,l,c,jas,strecha=false){
+            for(const a of [i,j,k,i,k,l]){
+              const [u,v]=q[a%4];
+              bod(u,(a%4<2?y:kraj)-(a>=4?.149:0),v,c,
+                strecha?povrch+(u-x)*ux+(v-z)*uz:-1,strecha?(a%4<2?0:presah):0,jas);
+            }
+          }
+          deska(0,1,2,3,krytina,1,true);
+          deska(4,7,6,5,rimsa,.48);
+          deska(3,2,6,7,rimsa,.85);
+          // U krátké sousední hrany či zdi vedlejšího domu může kraj
+          // přesahu zůstat otevřený. Ve společném rohu čela vynecháme.
+          celaPresahu??=new Map();
+          const j=(i+1)%p.length;
+          if(!celaPresahu.delete(i))celaPresahu.set(i,()=>deska(0,3,7,4,rimsa,.81));
+          if(!celaPresahu.delete(j))celaPresahu.set(j,()=>deska(2,1,5,6,rimsa,.81));
+          continue;
+        }
         // Profil římsy vystupuje 16 cm ven, zůstává pod hranou pro přistání.
         function kraj(k, pokles, sirka, jas) {
           bod((k ? xx : x) + nx*sirka, y-pokles, (k ? zz : z) + nz*sirka, rimsa, -1, 0, jas);
@@ -167,6 +228,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         kraj(0,.22,0,.33); kraj(1,.22,.16,.48); kraj(1,.22,0,.33);
       }
     }
+    if(celaPresahu)for(const uzavri of celaPresahu.values())uzavri();
     for (const dvur of d.diry || []) {
       const strana=ShapeUtils.isClockWise(vektory(dvur)) ? 1 : -1;
       for (let i=0; i<dvur.length; i++) {
@@ -247,6 +309,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         if (d.podchod && !d.pruchod) for (const k of t) bod(vse[k][0],min,vse[k][1],c,-1,0,.43);
       }
     }
+    if(d.nastavby)vykresliNastavby(d,bod,barva,detail);
     if (vchod) {
       rozpocet.vchody-=1+vedlejsi.length;
       // Z větší dávky nevyčerpáme vše na prvních pár domech. Rezerva na
@@ -254,7 +317,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       const rezerva=Math.min(zbyva,rozpocet.vchody)*25;
       const limit=Math.max(26,rozpocet.vyzdoba-rezerva);
       const cast={vyzdoba:limit};
-      for(const q of vedlejsi) prizemi(d,q,profil,bod,barva,teren,okoli,cast,c,true);
+      for(const q of vedlejsi) if(d.podloubi?.i!==q.i) prizemi(d,q,profil,bod,barva,teren,okoli,cast,c,true);
       prizemi(d,vchod,profil,bod,barva,teren,okoli,cast,c);
       rozpocet.vyzdoba-=limit-cast.vyzdoba;
     }

@@ -1,10 +1,10 @@
-// Posluchač se otáčí s hráčem. Kontext otevírá až tlačítko v nabídce zvuku.
-import { generator, omez } from './prostor.js?v=52053080';
-import { delkaKroku } from './kroky.js?v=52053080';
-import { pokryv, povrchCesty } from './meritko.js?v=52053080';
-import { banka } from './zvuk-vlny.js?v=52053080';
-import { amazonie } from './zivot-zvirata.js?v=52053080';
-import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=52053080';
+// Posluchač se otáčí s hráčem. Kontext otevírá ovládání výpravy.
+import { generator, omez } from './prostor.js?v=84622dea';
+import { delkaKroku } from './kroky.js?v=84622dea';
+import { pokryv, povrchCesty } from './meritko.js?v=84622dea';
+import { banka } from './zvuk-vlny.js?v=84622dea';
+import { amazonie } from './zivot-zvirata.js?v=84622dea';
+import { poslouchej, prostredi, smerZvuku, strana } from './zvuk-prostor.js?v=84622dea';
 
 const cil = (param,v,t,d=.082) => param.setTargetAtTime(v,t,d);
 const sat = k => omez(k,0,1);
@@ -73,7 +73,45 @@ function krajina(ctx) {
   const vitr=smycka(vzorky.vitr,'highpass',106), listi=smycka(vzorky.sum,'bandpass',1880,.82);
   const vlna=smycka(vzorky.vitr,'bandpass',248), pena=smycka(vzorky.sum,'bandpass',1850);
   const dest=[-1,1].map(()=>smycka(vzorky.sum,'bandpass',4250));
-  const ridic=smycka(vzorky.motor,'lowpass',920,0,true);
+  let kabina, jede=false, posledniStupen;
+  // Vlastní auto je uprostřed, prostorový zdroj patří projíždějícím autům.
+  // U tichého elektrického pohonu s rychlostí převažují kola a vítr.
+  function jizda(t,p,stav,data){
+    if(!p.ridi && !jede)return;
+    if(!kabina)kabina={
+      benzin:smycka(vzorky.motor,'lowpass',920,0),
+      nafta:smycka(vzorky.nafta,'lowpass',850,0),
+      elektro:smycka(vzorky.elektromotor,'lowpass',1650,0),
+      kola:smycka(vzorky.sum,'bandpass',890,.86),
+      nerovnosti:smycka(vzorky.vitr,'bandpass',185,1.3),
+      brzdy:smycka(vzorky.sum,'bandpass',2820,2.1)
+    };
+    if(jede!==!!p.ridi){
+      zvuk(t,1.1,.88,.42,.49,-.32,vzorky.dvere,2300);
+      if(p.ridi && p.motor!=='elektro')zvuk(t+.06,.37,.87,.49,.33,0,vzorky.motor,860);
+      posledniStupen=p.stupen;
+    }
+    jede=!!p.ridi;
+    if(!jede){for(const z of Object.values(kabina))z(t,0);return}
+    const motor=p.motor||'benzin', tah=p.zaberMotoru||0, stari=p.opotrebeni||0;
+    const ot=p.otacky??870, v=p.rychlost, rychlost=sat(v/22);
+    if(p.stupen!==posledniStupen){
+      zvuk(t,.92,.78,.23,.228,.07,vzorky.prevod,1270);
+      posledniStupen=p.stupen;
+    }
+    const ton=omez(ot/1200,.48,5.25)*(1+.007*stari*Math.sin(t*23));
+    const hlas=(.259+.165*tah+.049*stari+.057*(p.tezky||0))*(p.razeni>.045?.63:1);
+    kabina.benzin(t,motor==='benzin'?hlas:0,0,640+1070*tah+170*ton,ton,.047);
+    kabina.nafta(t,motor==='nafta'?hlas*.9:0,0,670+655*tah+246*stari,ton,.053);
+    kabina.elektro(t,motor==='elektro'?(.15+.089*tah)*sat(v*.62):0,0,1600+700*tah,.45+ot/2650,.051);
+    const povrch=podklad.sypky(p.x,p.z,p.y), typ=pokryv(data,p.x,p.z);
+    const drsny=povrch??[10,20,30,40,41,60,95].includes(typ);
+    const mokro=stav.snih?0:stav.voda, snih=stav.snih?stav.voda:0;
+    const hluk=sat(v/13)*(.67+.33*rychlost);
+    kabina.kola(t,hluk*(.13+.14*mokro+.059*drsny),0,850+990*mokro+540*rychlost-300*snih,.87+rychlost*.53);
+    kabina.nerovnosti(t,hluk*(drsny?.22:.071)*(1+.19*Math.sin(t*23)),0,127+103*rychlost,.69+rychlost);
+    kabina.brzdy(t,p.brzdi?.145*sat(v/6):0,0,1930+980*rychlost);
+  }
   const motor=smycka(vzorky.vitr,'bandpass',178,1.14), proud=smycka(vzorky.sum,'bandpass',1730);
   const ulice=smycka(vzorky.vitr,'lowpass',431), voda=smycka(vzorky.sum,'bandpass',2730);
   const vozy=[], hlasy=[];
@@ -201,7 +239,7 @@ function krajina(ctx) {
         const v=o.jizda??o.rychlost, tezky=o.typ==='autobus'||o.typ==='dodavka';
         const otacky=(tezky ? .78 : o.typ==='riksa' ? 1.53 : 1.02)+.095*v;
         const posun=343/(343+omez(s.radialni,-30,30));
-        slot.motor(t,(tezky ? .39 : .264)*s.hlas,s,Math.min(s.mez,650+93*v),otacky*posun*(.91+.18*o.barva),.06);
+        slot.motor(t,(o.motor==='elektro'?.043:tezky ? .39 : .264)*s.hlas,s,Math.min(s.mez,650+93*v),otacky*posun*(.91+.18*o.barva),.06);
         slot.kola(t,.14*sat(v/10)*s.hlas*(1+.68*stav.voda),s,Math.min(s.mez,900+80*v),.96+.015*v);
       } else if(mluvi && lidi<3 && s.r<28) {
         const i=lidi++;
@@ -285,7 +323,7 @@ function krajina(ctx) {
     dest[0](t,.113*prsi,-.63,4380+690*vitrV);
     dest[1](t,.113*prsi,.63,3660+1480*vlneni,.91);
     const tah=sat(p.rychlost/42+.47*Math.abs(p.vy)/18);
-    ridic(t,p.ridi ? .17+.12*tah : 0,0,660+85*p.rychlost,.69+.052*p.rychlost);
+    jizda(t,p,stav,data);
     motor(t,p.leti ? .27+.23*tah:0,0,145+245*tah,1+.63*tah);
     proud(t,p.leti ? .073+.1*tah:0,0,1190+1480*tah);
     provoz(t,p,scen,stav);
@@ -332,11 +370,11 @@ function krajina(ctx) {
       dalsiHmyz=t+.99+nahoda()*1.14;
     }
   }
-  return { krok };
+  return { krok, hlasitost(v){cil(hlavni.gain,.42*sat(v),ctx.currentTime,.028);} };
 }
 
 export function ozvuceni() {
-  let ctx, scena, pauza=false;
+  let ctx, scena, pauza=false, hlas=1;
   function zapni() {
     if(ctx) return true;
     const Audio=window.AudioContext || window.webkitAudioContext;
@@ -344,6 +382,7 @@ export function ozvuceni() {
     try {
       ctx=new Audio();
       scena=krajina(ctx);
+      scena.hlasitost(hlas);
       pauza=false;
       ctx.resume().catch(()=>{});
       return true;
@@ -362,5 +401,9 @@ export function ozvuceni() {
     if(ctx) ctx.close().catch(()=>{});
     ctx=scena=null;
   }
-  return { zapni, zrus, krok, zapnuto:()=>!!ctx };
+  function hlasitost(v){
+    if(Number.isFinite(v)){hlas=sat(v);scena?.hlasitost(hlas)}
+    return hlas;
+  }
+  return { zapni, zrus, krok, hlasitost, zapnuto:()=>!!ctx };
 }

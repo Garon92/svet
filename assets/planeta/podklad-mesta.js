@@ -201,7 +201,8 @@ function pricnySklon({size:n,step,roads,heights:h,cover},a,b) {
         if (Math.min(A,B,C,D)<=0 || cover[S]===80 || cover[S+1]===80 ||
             cover[S+n]===80 || cover[S+n+1]===80) continue;
         const f=l-X, g=m-Z, vys=(A+(B-A)*f)*(1-g)+(C+(D-C)*f)*g;
-        const w=Math.min(1,1.3*(1-d2/(dosah*dosah)));
+        const zelen=cover[index]===10 || cover[index]===20 || cover[index]===30;
+        const w=Math.min(1,1.3*(1-d2/(dosah*dosah)))*(zelen && d2>(cesta.w*.5+step*.5)**2?.56:1);
         a[index]+=w*Math.max(-2.2,Math.min(2.2,vys-h[index]));
         b[index]+=w;
       }
@@ -235,9 +236,10 @@ export function terenMesta(data) {
     }
     // Při kvalitním měření necháme probíhat drobnější zvlnění i na
     // úbočí města. Podíl jemného profilu závisí na zástavbě a zdroji.
-    const jemnost=meta.usgs3dep?.44:meta.gem15?.28:.12;
+    const zelen=cover[i]===10 || cover[i]===20 || cover[i]===30;
+    const jemnost=(meta.usgs3dep?.44:meta.gem15?.28:.12)+(zelen && meta.gem15?.23:0);
     const okoli=Math.min(1,domy[i]/8);
-    const odkryto=(1-okoli)*.5+jemnost;
+    const odkryto=Math.min(1,(1-okoli)*.5+jemnost);
     const detail=Math.max(-1.6,Math.min(1.6,h[i]-cil));
     cil+=odkryto*detail*Math.min(1,Math.max(0,2.25-Math.abs(h[i]-cil)*.45));
     // V otevřené krajině nevyhlazujeme vrchol silničního sedla jako

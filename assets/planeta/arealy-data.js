@@ -2,14 +2,14 @@
 // Detaily jsou nepovinné. Na síti zůstává jediný zaokrouhlený výřez
 // pro každý zdroj a na zařízení si nenecháváme adresy ani jména.
 import { VectorTile, PbfReader, classifyRings, clipPolygon, clipPolyline } from '../vendor/vektor/vektor.js';
-import { metry, meze, vBudove, zMapy } from './prostor.js?v=52053080';
-import { plocha } from './zastavba.js?v=52053080';
-import { regionOSM, servery } from './osm-budovy.js?v=52053080';
-import { najdi } from './oblasti.js?v=52053080';
-import { nacti } from './snimky.js?v=52053080';
-import { zarizeni, pripojMista } from './mista-data.js?v=52053080';
-import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=52053080';
-import { omezVybaveni } from './ulice.js?v=52053080';
+import { metry, meze, vBudove, zMapy } from './prostor.js?v=84622dea';
+import { atributyBudovy, plocha } from './zastavba.js?v=84622dea';
+import { regionOSM, servery } from './osm-budovy.js?v=84622dea';
+import { najdi } from './oblasti.js?v=84622dea';
+import { nacti } from './snimky.js?v=84622dea';
+import { zarizeni, pripojMista } from './mista-data.js?v=84622dea';
+import { podrobnostCesty, priradVozovky } from './ulice-data.js?v=84622dea';
+import { omezVybaveni } from './ulice.js?v=84622dea';
 
 const sport=new Set(['pitch','track','stadium','sports_centre','sports_hall','ice_rink','playground','tennis','marina']);
 const hranice=new Set(['school','kindergarten','industrial','cemetery','allotments','garden','orchard']);
@@ -79,6 +79,7 @@ export function urlSport(bod,stat) {
   return 'https://'+servery[k]+'/arcgis/rest/services/'+vrstva+'/FeatureServer/0/query?'+q;
 }
 
+const metr=v=>typeof v==='string'?Number(v.replace(/\s*m$/,'').replace(',','.')):Number(v);
 const kod=s=>typeof s==='string' && !Object.hasOwn(Object.prototype,s) && /^[a-z_]{1,35}$/.test(s)?s:undefined;
 export function sportEsri(o,j) {
   const vysledek=[];
@@ -103,16 +104,20 @@ export function urlOkraje(bod) {
   if(!box) return;
   const [x,y,a,b]=box;
   const q='[out:json][timeout:4][bbox:'+ [y,x,b,a].join(',')+'];'+
-    '(way[barrier~"^(fence|hedge|wall|railing|city_wall|retaining_wall)$"];way[amenity=parking];way["disused:amenity"=parking];'+
-    'way[man_made=quay];way[mooring];way[highway][sidewalk];way[footway=sidewalk];'+
-    'node[barrier];node[entrance];node[mooring];);out geom qt 1080;'+
+    'way[barrier~"^(fence|hedge|wall|railing|city_wall|retaining_wall)$"];out geom qt 460;'+
+    'node[barrier];out qt 130;way[tunnel=building_passage];out geom qt 118;'+
+    '(nw[leisure=playground];nw[playground];);out geom qt 115;'+
+    '(way[amenity=parking];way["disused:amenity"=parking];way[man_made=quay];way[mooring];'+
+    'way[highway][sidewalk];way[footway=sidewalk];node[mooring];);out geom qt 160;node[entrance];out qt 205;'+
     '(nwr[attraction~"^(big_wheel|ferris_wheel|carousel|merry_go_round|drop_tower)$"];nw[man_made=lighthouse];'+
-    'node[railway=subway_entrance];nw[amenity~"^(fuel|marketplace)$"];nw[shop=kiosk];way[tunnel=building_passage];);out geom qt 100;'+
-    '(nw[playground];nw[amenity~"^(waste_disposal|recycling)$"];'+
-    'nw[leisure=outdoor_seating];way[landuse=flowerbed];node[outdoor_seating=yes];);out geom qt 165;'+
+    'node[railway=subway_entrance];nw[amenity~"^(fuel|marketplace)$"];nw[shop=kiosk];);out geom qt 50;'+
+    '(nw[amenity~"^(waste_disposal|recycling)$"];'+
+    'nw[leisure=outdoor_seating];way[landuse=flowerbed];node[outdoor_seating=yes];);out geom qt 110;'+
     '(way[highway][width];way[highway][lanes];way[highway][lit=no];way["parking:both"];way["parking:right"];way["parking:left"];'+
     'way["sidewalk:left"];way["sidewalk:right"];way["sidewalk:both:surface"];'+
-    ');out geom qt 245;node[highway=street_lamp];out qt 165;node[amenity=waste_basket];out qt 45;';
+    ');out geom qt 197;node[highway=street_lamp];out qt 165;node[amenity=waste_basket];out qt 48;'+
+    'node[man_made=chimney];out qt 8;'+
+    '(way[building~"^(church|cathedral|basilica|chapel|mosque|synagogue|temple)$"];way[building]["building:architecture"];);out tags center qt 34;';
   return 'https://overpass.openstreetmap.fr/api/interpreter?data='+encodeURIComponent(q);
 }
 
@@ -123,24 +128,46 @@ export function okrajeOSM(o,j) {
   const zpracovano=new Set();
   for(const e of j.elements) {
     const t=e.tags;
-    if(t?.tunnel==='building_passage' && ['footway','pedestrian','path','service'].includes(t.highway) &&
-      !['private','no'].includes(t.access) && t.foot!=='no' && (!t.indoor || t.indoor==='no') && e.geometry?.length>1 && e.geometry.length<=24){
-      const p=e.geometry.map(prevod);
-      if(p.every(bodOkoli))seznam.push({typ:'pruchod',p,druh:t.highway,w:+t.width>=.9 && +t.width<=6?+t.width:t.highway==='service'?3.2:2});
-    }
-    if(!t || (t.indoor && t.indoor!=='no') || (t.tunnel && t.tunnel!=='no') || t.location==='underground') continue;
     if(e.id!=null){
       const k=e.type+e.id;
       if(zpracovano.has(k))continue;
       zpracovano.add(k);
     }
+    const auto=['service','living_street','residential'].includes(t?.highway);
+    if(t?.tunnel==='building_passage' && (auto || ['footway','pedestrian','path','cycleway'].includes(t.highway)) &&
+      !['private','no'].includes(t.access) && !['no','private'].includes(t.foot) && t.location!=='underground' && (!t.indoor || t.indoor==='no') && e.geometry?.length>1 && e.geometry.length<=24){
+      const p=e.geometry.map(prevod);
+      if(p.every(bodOkoli))seznam.push({typ:'pruchod',p,druh:t.highway,w:+t.width>=.9 && +t.width<=6?+t.width:auto?3.2:2});
+    }
+    // Neviditelná garáž je pro vrstvu sites důležitou zápornou
+    // informací. V jejím obrysu nemá vzniknout povrchové parkoviště.
+    if(t?.amenity==='parking' && e.type==='way' && e.geometry?.length>=4 && e.geometry.length<=700 &&
+       (['underground','multi-storey','rooftop','garage_boxes'].includes(t.parking) || t.location==='underground' ||
+        +t.layer<0 || +t.level<0 || t.indoor==='yes' || t.covered==='yes' || t.building && t.building!=='no')){
+      const p=e.geometry.map(prevod);
+      if(p[0][0]===p.at(-1)[0] && p[0][1]===p.at(-1)[1]){
+        const b=obrys('garaz',[p],{osm:true});
+        if(b)seznam.push(b);
+      }
+      continue;
+    }
+    if(!t || (t.indoor && t.indoor!=='no') || (t.tunnel && t.tunnel!=='no') || t.location==='underground') continue;
     const detail=zarizeni(t);
+    if(e.type==='way' && t.building && e.center){
+      const [x,z]=prevod(e.center);
+      const styl=String(t['building:architecture'] || '').toLowerCase().replace(/[- ]/g,'_');
+      const sloh=/^(neo_?classical|classicism|neoclassicism|classical)$/.test(styl)?'klasicismus':
+        /^(neo_?baroque|baroque|neo_?renaissance|renaissance|historicism)$/.test(styl)?'palac':
+        /^(modern|modernism|modernist|brutalism|functionalism)$/.test(styl)?'moderni':undefined;
+      if(poloha(x,z,site))seznam.push({typ:'sloh',x,z,sloh,prvky:atributyBudovy(t)});
+    }
     if(e.type==='node') {
       const [x,z]=prevod(e);
       if(!poloha(x,z,site)) continue;
+      if(t.man_made==='chimney')seznam.push({typ:'komin',x,z});
       if(t.entrance && !['no','emergency','exit'].includes(t.entrance)) seznam.push({typ:'vchod',x,z,druh:kod(t.entrance)});
       if(t.barrier && /gate|lift|entrance|stile|cycle_barrier|block|bollard/.test(t.barrier))
-        seznam.push({typ:'branka',x,z,druh:kod(t.barrier),sirka:+t.width});
+        seznam.push({typ:'branka',x,z,druh:kod(t.barrier),sirka:metr(t.width)});
       if(detail)seznam.push({...detail,x,z});
       if(t.mooring && t.mooring!=='no') seznam.push({typ:'kotviste',p:[[x,z]]});
     }
@@ -153,7 +180,10 @@ export function okrajeOSM(o,j) {
     if(e.type!=='way' || !e.geometry?.length || e.geometry.length>700) continue;
     const p=e.geometry.map(prevod);
     if(p.length<2 || !p.every(bodOkoli)) continue;
-    if(detail){
+    if(detail?.druh==='hriste' && p.length>=4 && p[0][0]===p.at(-1)[0] && p[0][1]===p.at(-1)[1]){
+      const b=obrys('playground',[p],{povrch:kod(t.surface),plot:kod(t.barrier),osm:true,plocha:true});
+      if(b)seznam.push(b);
+    }else if(detail){
       const [x,z]=stred(meze(p));
       if(poloha(x,z,site))seznam.push({...detail,x,z,p});
     }
@@ -169,12 +199,58 @@ export function okrajeOSM(o,j) {
     const cesta=podrobnostCesty(t);
     if(cesta)seznam.push({...cesta,p});
     if(t.barrier && /^(fence|hedge|wall|railing|city_wall|retaining_wall)$/.test(t.barrier) || t.man_made==='quay'){
+      const forma=kod(t.fence_type)||kod(t['fence:type']);
+      const material=kod(t.fence_material)||kod(t['fence:material'])||kod(t.material)||kod(t['barrier:material']);
+      const malba=t.barrier==='wall' && t.graffiti!=='no' && (t.graffiti==='yes' || t.wall==='graffiti' ||
+        ['graffiti','mural'].includes(t.artwork_type) || /\b(graffiti|street[ _-]?art|mural)\b/i.test(t.name));
       for(const q of clipPolyline(p,site)) if(q.length>1)
-        seznam.push({typ:'plot',p:q,druh:kod(t.barrier)||'quay',material:kod(t.fence_type)||kod(t['fence:type'])||
-          kod(t.fence_material)||kod(t.material)||kod(t['barrier:material']),podmurovka:kod(t['fence:base'])||kod(t.wall),h:+t.height});
+        seznam.push({typ:'plot',p:q,druh:kod(t.barrier)||'quay',material:material||forma,forma,
+          podmurovka:kod(t['fence:base'])||kod(t['fence:foundation'])||kod(t.wall),h:metr(t.height),malba});
     }
   }
   return seznam;
+}
+
+// Overpass pro way poskytuje střed ohraničujícího obdélníku. Uvnitř
+// dvora by prosté hledání bodu v polygonu omylem vybralo jinou budovu.
+function doplnSloh(domy,zaznamy){
+  if(!zaznamy.length || !domy?.length)return 0;
+  const kandidati=domy.filter(b=>!b.spodek && !b.rodic && !b.kamen && !b.greenhouse && !b.dilOMT)
+    .map(b=>({b,...meze(b.p)}));
+  let pocet=0;
+  for(const {typ,x,z,sloh,prvky:t} of zaznamy){
+    let b;
+    for(const q of kandidati){
+      if(typ==='komin'){
+        if(x<q.x0 || x>q.x1 || z<q.z0 || z>q.z1 || !vBudove(q.b,x,z))continue;
+      }else if(Math.hypot((q.x0+q.x1)/2-x,(q.z0+q.z1)/2-z)>1.16)continue;
+      if(b){b=null;break;} // souběžné půdorysy nelze rozlišit
+      b=q.b;
+    }
+    if(!b)continue;
+    if(typ==='komin'){
+      b.komin??={x,z};
+      continue;
+    }
+    if(!t || t.spodek || t.typ && b.typ && t.typ!==b.typ && !['building','yes','place_of_worship'].includes(b.typ))continue;
+    if(sloh)b.sloh=sloh;
+    if(t.typ)b.typ=t.typ;
+    for(const k of ['material','tvar','materialStrechy','vyskaStrechy','orientaceStrechy','smerStrechy','omitka','barvaStrechy']){
+      if(t[k]!=null && b[k]==null)b[k]=t[k];
+    }
+    if(t.levels && (!b.levels || b.rsoPatra)){
+      b.levels=t.levels;
+      delete b.rsoPatra;
+    }
+    if(t.mereni && !b.mereni && !b.vyskaOSM && b.zdroj!=='vyska'){
+      b.vyskaOSM=b.h=t.h;
+      b.mereni=true;
+      delete b.dmp;
+      delete b.openBuildings;
+    }
+    pocet++;
+  }
+  return pocet;
 }
 
 // Dlaždice Shortbread rozlišuje parkoviště jako plochu. Použijeme jen
@@ -189,15 +265,18 @@ export function dlazdiceStani([x,y]) {
 }
 export function staniVT(buf,sour) {
   const layers=new VectorTile(new PbfReader(new Uint8Array(buf))).layers;
-  const v=layers.sites;
   const seznam=[];
-  if(v && v.length<=30000){
+  for(const [v,typ] of [[layers.land,'playground'],[layers.sites,'parking']]){
+    if(!v || v.length>30000)continue;
     const bod=a=>sour(a.x/v.extent,a.y/v.extent);
     for(let i=0;i<v.length && seznam.length<650;i++){
       const f=v.feature(i);
-      if(f.type!==3 || f.properties.kind!=='parking') continue;
+      const t=f.properties;
+      const areal=typ==='parking' && ['school','college','hospital','university','kindergarten'].includes(t.kind);
+      if(f.type!==3 || !areal && t.kind!==typ || t.layer<0 || t.indoor===true || t.location==='underground' ||
+         !areal && typ==='parking' && t.parking && !['surface','street_side','layby'].includes(t.parking))continue;
       for(const poly of classifyRings(f.loadGeometry())){
-        const b=obrys('parking',poly.map(p=>clipPolygon(p.map(bod),site)),{vt:true});
+        const b=obrys(areal?'instituce':typ,poly.map(p=>clipPolygon(p.map(bod),site)),{vt:true,druh:areal?t.kind:undefined});
         if(b) seznam.push(b);
       }
     }
@@ -218,7 +297,18 @@ export function staniVT(buf,sour) {
   for(let i=0;i<linie?.length && i<30000 && seznam.length<9500;i++){
     const f=linie.feature(i);
     if(f.type!==2)continue;
-    const cesta=podrobnostCesty(f.properties);
+    // Shortbread nerozlišuje průchod domem od podchodu. Obě ústí
+    // proto ještě musí navázat na povrchové pěšiny i stěny domu.
+    const t=f.properties;
+    if(t.tunnel===true && !t.bridge && !t.rail && ['footway','path','pedestrian'].includes(t.kind) &&
+       !['private','no','limited'].includes(t.foot) && !['private','no'].includes(t.access)){
+      for(const q of f.loadGeometry()){
+        if(q.length<2 || q.length>14)continue;
+        const p=q.map(a=>sour(a.x/linie.extent,a.y/linie.extent));
+        if(p.every(a=>poloha(...a,site)))seznam.push({typ:'pruchod',p,druh:t.kind,vt:true,w:t.kind==='pedestrian'?2.8:1.75});
+      }
+    }
+    const cesta=podrobnostCesty(t);
     if(!cesta)continue;
     const bod=a=>sour(a.x/linie.extent,a.y/linie.extent);
     for(const q of f.loadGeometry()) if(q.length<480)
@@ -252,17 +342,24 @@ export async function podrobneArealy(bod,atlas,okraje=true) {
 
 export function pripojArealy(data,navic) {
   const pozemky=data.pozemky||[], presne=navic?.pole||[];
-  const sportovni=presne.filter(a=>a.esri);
-  const park=presne.filter(a=>a.osm);
+  data.meta.architekturaMapa=doplnSloh(data.buildings,presne.filter(a=>a.typ==='sloh' || a.typ==='komin').slice(0,42));
+  const garaze=presne.filter(a=>a.typ==='garaz');
+  const park=presne.filter(a=>a.osm && a.typ==='parking');
   const mista=[],vozovky=[];
   const pristavy=[],ploty=[],branky=[],vstupy=[],haly=[],hriste=[],hranicePozemku=[],chodniky=[];
-  for(const b of [...presne,...pozemky]){
+  // Zgeneralizovaný obrys uprostřed dlaždice je až další možnost po
+  // dvou celých polygonech. Přednost nezávisí na rychlosti sítě.
+  const priorita=a=>a.osm?0:a.esri?1:a.vt?2:3;
+  const bodyHrist=[];
+  for(const b of [...presne,...pozemky].sort((a,b)=>priorita(a)-priorita(b))){
     const {typ,p}=b;
     if(typ==='vchod') vstupy.push({x:b.x,z:b.z,typ:b.druh});
-    else if(typ==='misto') mista.push(b);
+    else if(typ==='instituce')(data.instituce??=[]).push(b);
+    else if(typ==='misto') (b.druh==='hriste'?bodyHrist:mista).push(b);
     else if(typ==='pruchod'){
       const {p,w,druh}=b;
-      (data.tunely??=[]).push({p,w,primo:true,trida:druh==='service'?'service':'path',podtrida:druh});
+      if(b.vt && data.tunely?.length>=900)continue;
+      (data.tunely??=[]).push({p,w,primo:!b.vt,vt:b.vt,trida:['service','living_street','residential'].includes(druh)?'service':'path',podtrida:druh});
     }
     else if(typ==='vozovka') vozovky.push(b);
     else if(typ==='obchod') (data.provozovny??=[]).push({x:b.x,z:b.z,typ:b.druh});
@@ -270,17 +367,26 @@ export function pripojArealy(data,navic) {
     else if(typ==='plot') ploty.push(b);
     else if(typ==='strana'||typ==='chodnik') chodniky.push(b);
     else if(typ==='parking') {
-      if(b.vt && !park.some(a=>vBudove(a,...stred(b)) || vBudove(b,...stred(a)))) park.push(b);
+      if(b.vt && !park.some(a=>vBudove(a,...stred(b)) || vBudove(b,...stred(a))) &&
+        !garaze.some(a=>vBudove(a,...stred(b)) || vBudove(b,...stred(a))))park.push(b);
     } else if(['kotviste','molo','trajekt','pristav','marina','linka'].includes(typ)) pristavy.push({typ,p,diry:b.diry,plocha:!!b.plocha});
     else if(hranice.has(typ)) hranicePozemku.push(b);
     else if(sport.has(typ)){
       const [x,z]=stred(b);
-      if(!b.esri && sportovni.some(a=>a.typ===typ && x>=a.x0-2 && x<=a.x1+2 && z>=a.z0-2 && z<=a.z1+2)) continue;
+      if(hriste.some(a=>a.typ===typ && priorita(a)<priorita(b) &&
+         (x>=a.x0-1 && x<=a.x1+1 && z>=a.z0-1 && z<=a.z1+1 || vBudove(b,...stred(a)))))continue;
       if(typ==='stadium' && b.diry.length) hriste.push(b);
       else if(b.uvnitr || typ==='sports_hall') haly.push({x,z,typ});
       else hriste.push(b);
     }
   }
+  const body=[];
+  for(const {x,z} of bodyHrist){
+    if(hriste.some(a=>a.typ==='playground' && x>=a.x0-3 && x<=a.x1+3 && z>=a.z0-3 && z<=a.z1+3) ||
+       body.some(q=>Math.hypot(q.x-x,q.z-z)<6))continue;
+    if(body.length<240)body.push({x,z});
+  }
+  data.bodyHrist=body;
   const blizko=b=>Math.hypot(...stred(b));
   const serad=a=>a.sort((u,v)=>blizko(u)-blizko(v));
   Object.assign(data,{pristavy:pristavy.slice(0,600),vstupy,haly,chodniky,branky,ploty,
@@ -289,5 +395,9 @@ export function pripojArealy(data,navic) {
   pripojMista(data,mista);
   omezVybaveni(data.vybaveni);
   Object.assign(data.meta,navic?.metriky);
+  if(data.meta.detailyOSM && data.origin){
+    const box=ramec(data.origin,580)?.map(Number);
+    if(box)data.vyrezPlotu=[...zMapy(data.origin,[box[0],box[3]]),...zMapy(data.origin,[box[2],box[1]])];
+  }
   delete data.pozemky;
 }

@@ -1,4 +1,4 @@
-import { vyskaStrechy } from './strechy.js?v=52053080';
+import { vyskaStrechy } from './strechy.js?v=84622dea';
 // Pravotočivá soustava v metrech. +X je východ, +Z jih, Y výška nad hladinou.
 export const DIL = 256;
 export const MEZ = 1000;
@@ -68,7 +68,7 @@ export function bodySedla(b) {
   return [...p,pul(p[0],p[3]),pul(p[1],p[2])];
 }
 
-function vyskaStitu(b, x, z) {
+export function vyskaStitu(b, x, z) {
   if (b.modelStrechy) return vyskaStrechy(b,x,z);
   if (b.sedlo != null) {
     const p = bodySedla(b);
@@ -97,10 +97,25 @@ function vyskaStitu(b, x, z) {
 
 // Při pohybu pod obloukem je světlá výška uprostřed největší.
 // Mimo patu oblouku zůstane plný pilíř.
+function vRozsahu(o,x,z){
+  if(o.s0==null)return true;
+  const s=(z-o.z)*o.nx-(x-o.x)*o.nz;
+  return s>=o.s0 && s<=o.s1;
+}
 export function podhled(b,x,z){
+  const a=b.podloubi;
+  if(a){
+    const l=(x-a.x)*a.ux+(z-a.z)*a.uz-a.od;
+    const k=(x-a.x)*a.nx+(z-a.z)*a.nz;
+    if(l<0 || l>a.doK-a.od || k<0 || k>a.hloubka)return b.min;
+    if(k>.84)return a.y;
+    const f=Math.abs(l%a.krok-a.krok*.5)/(a.krok*.5-a.pilir);
+    return f>=1?b.min:a.y-a.oblouk*(1-Math.sqrt(1-f*f));
+  }
   const u=b.pruchod;
   if(!u) return b.min;
-  if(u.dalsi)for(const a of u.dalsi)if(Math.abs((x-a.x)*a.nx+(z-a.z)*a.nz)<a.r)return b.min;
+  if(u.dalsi)for(const a of u.dalsi)if(Math.abs((x-a.x)*a.nx+(z-a.z)*a.nz)<a.r && vRozsahu(a,x,z))return b.min;
+  if(!vRozsahu(u,x,z))return u.pata;
   const t=((x-u.x)*u.nx+(z-u.z)*u.nz)/u.r;
   return Math.abs(t)>=1 ? u.pata : b.min-u.oblouk*(1-Math.sqrt(1-t*t));
 }
@@ -124,9 +139,13 @@ export function indexBudov(budovy) {
     let vrch = -Infinity;
     const blizke = blizko(x,z);
     if (blizke) for (const b of blizke) {
-      if (b.podchod && y + vyska <= podhled(b,x,z) + 1e-5) continue;
-      if (b.y + (b.hreben ?? 1.4) > vrch && obsahuje(b,x,z)) {
+      if ((b.podchod || b.podloubi) && y + vyska <= podhled(b,x,z) + 1e-5) continue;
+      if ((b.dosah ?? b.y + (b.hreben ?? 1.4)) > vrch && obsahuje(b,x,z)) {
         vrch = Math.max(vrch, b.y + (b.stit ? vyskaStitu(b, x, z) : 0));
+        if(b.nastavby && b.dosah>vrch)for(const o of b.nastavby){
+          const a=x-o.x,c=z-o.z;
+          if(o.vrch>vrch && Math.abs(a*o.dx+c*o.dz)<=o.r && Math.abs(c*o.dx-a*o.dz)<=o.s)vrch=o.vrch;
+        }
       }
     }
     return vrch;
@@ -135,7 +154,7 @@ export function indexBudov(budovy) {
     let strop = Infinity;
     const blizke = blizko(x,z);
     if (blizke) for (const b of blizke) {
-      if (b.podchod && b.min > y && obsahuje(b,x,z)){
+      if ((b.podchod && b.min > y || b.podloubi) && obsahuje(b,x,z)){
         const v=podhled(b,x,z);
         if(v>y && v<strop) strop=v;
       }

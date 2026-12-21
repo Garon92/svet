@@ -206,12 +206,15 @@ test('U celistvého obrysu ruského kola nevznikne uvnitř další stejně vysok
   }
 });
 
-test('Odhad doplní jen prázdné hřiště uvnitř obrysu, mapované prvky nezastíní',()=>{
+test('Odhad doplní volná místa uvnitř obrysu hřiště, mapované prvky nezastíní',()=>{
   const p=obdelnik(13,7),b=obrys('playground',[p],{osa:osy(p)});
   const m=rozmistit([],[b]);
   assert(m.length>=5);
   assert(m.every(a=>a.odhad && vBudove(b,a.x,a.z)));
-  assert.equal(rozmistit([zde('pisek')],[b]).length,1);
+  const mix=rozmistit([zde('pisek')],[b]);
+  assert.equal(mix.filter(a=>!a.odhad).length,1);
+  assert(mix.some(a=>a.odhad) && mix[0].druh==='pisek');
+  assert(mix.slice(1).every(a=>Math.hypot(a.x,a.z)>2.25 && a.druh!=='pisek'));
   assert.equal(rozmistit([],[{...b,uvnitr:true}]).length,0);
   assert.equal(rozmistit([],[b],[],{...volno,voda:()=>2}).length,0);
   const odhad=rozmistit([{...zde('trh'),p}]);

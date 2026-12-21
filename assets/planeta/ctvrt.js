@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=52053080';
-import { zed, trida } from './ucel.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
+import { zed, trida } from './ucel.js?v=84622dea';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -61,6 +61,8 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   if (ucel===zed.svetlik) return typ.hala;
   if (ucel!=null) return typ.omitka;
   if (prumysl.has(b.typ) || b.material==='metal') return typ.hala;
+  if ((b.sloh==='klasicismus' || b.sloh==='palac') && v>=7 && m2>110)return typ.palac;
+  if (b.sloh==='moderni' && !rodinne.has(b.typ) && !obytne.has(b.typ) && m2>220)return typ.ustav;
   if (b.material==='wood' || b.material==='timber') return typ.drevo;
   if (b.material==='brick' || b.material==='bricks') return typ.cihla;
   if (b.material==='glass' || (!b.material && b.typ==='office' && (v>17 || r!=='stred'))) return typ.sklo;
@@ -92,7 +94,9 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
   }
   if (r==='vychod') return v>11 && !rodinny ? typ.bytovy : typ.posuvne;
   if (r==='stredomori') return v>15 && !c?.stred ? typ.letovisko : typ.okenice;
-  if (r==='sever' && v<=10 && !c?.stred) return typ.drevo;
+  if (r==='sever' && v<=13 && !rodinny && !sluzba && !obytne.has(druh) && m2>660 && b.p.length>=8)
+    return typ.ustav;
+  if (r==='sever' && v<=10 && !c?.stred && (m2<480 || rodinny)) return typ.drevo;
   if (r==='vysocina') return v>11 ? typ.bytovy : m2>270 && c?.stred ? typ.veranda : typ.zdeny;
   if (b.typ==='terrace' || (['GBR','IRL','NLD','BEL'].includes(stat) && v<=13 && (c?.husta || c?.male))) return typ.radovy;
   if (r==='stred' && !c?.husta && v<10 && !sluzba && !obytne.has(b.typ) &&
@@ -108,6 +112,7 @@ export function architektura(b,profil,c,m2,v,rozpeti,ucel) {
 }
 
 export function sklonStrechy(arch, lokalni, profil, v) {
+  if(arch===typ.ustav && profil.region==='sever' && v<13)return .08;
   let s=profil.region==='stred' && v<22 ? .92 : profil.valba;
   if (arch===typ.statek) return .96;
   if (arch===typ.palac) return .87;
@@ -201,9 +206,9 @@ export function osazeni(d, p=d.pruceli) {
   const smes=(a,b)=> b==null ? a : a+(b-a)*w;
   const k=d.styl-.5;
   const modul=smes(m*(1+.233*k),p?.roztec);
-  const sirka=smes(s-.109*k,p?.sirka);
-  const vyska=smes(v+.091*k,p?.vyska);
-  const patra=d.patra || Math.max(1,Math.round((d.vyska || d.y-d.min-1.5)/patro));
+  const sirka=smes((d.moderni?.77:s)-.109*k,p?.sirka);
+  const vyska=smes((d.moderni?.69:v)+.091*k,p?.vyska);
+  const patra=d.patra || Math.max(1,Math.round((d.vyska || d.y-d.min-1.5)/(d.moderni?3.72:patro)));
   // Osm pásem na každou osu. 64 jednotek stačí pro okna až do 54. patra
   // a zápornou rezervu soklu. Vyšší stavby používají výchozí podíly typu.
   const qs=omez(Math.round((sirka-.21)*10),0,7), qv=omez(Math.round((vyska-.21)*11),0,7);

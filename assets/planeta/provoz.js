@@ -1,8 +1,8 @@
 // Bod provozovny určuje využití přízemí, nikoliv všech pater. Ze stejné
 // vektorové dlaždice stačí souřadnice, druh a vazba na obrys, bez názvů.
-import { meze, vBudove } from './prostor.js?v=52053080';
-import { plocha } from './zastavba.js?v=52053080';
-import { rozlisObrysy } from './obrysy-mist.js?v=52053080';
+import { meze, vBudove } from './prostor.js?v=84622dea';
+import { plocha } from './zastavba.js?v=84622dea';
+import { rozlisObrysy } from './obrysy-mist.js?v=84622dea';
 
 const haly=new Set(['ice_rink','sports_hall','sports_centre','fieldhouse','arena']);
 const stravovani=new Set(['restaurant','cafe','fast_food','bar','pub','ice_cream']);
@@ -19,27 +19,43 @@ export function provozBodu(t){
   return t.class==='books' || t.subclass==='books' ? 'knihy' : 'obchod';
 }
 
-const zony=['','retail','industrial','garages','commercial'];
+const zony=['','retail','industrial','garages','commercial','school','university','college','hospital','kindergarten'];
 export const typZony=k=>Math.max(0,zony.indexOf(k));
 
 // Zóna je slabší vodítko než účel konkrétní stavby. Použijeme ji jen
 // u odpovídajícího půdorysu a výšky, nikoliv pro drobné stavby ve dvoře.
-function doplnZeZony({zony:p,size:n,step},b){
-  if(!p || !n || !step || b.spodek || b.rodic || b.rodicTyp || b.sklenik || b.greenhouse ||
+function doplnZeZony({zony:p,size:n,step,instituce},b){
+  if(!p && !instituce || b.spodek || b.rodic || b.rodicTyp || b.sklenik || b.greenhouse ||
     b.kamen || b.diry?.length || b.pruceli?.presne || b.p.length>130 || b.p.length<3 ||
     b.typ && !['building','yes'].includes(b.typ) || b.subtype && b.subtype!=='other' ||
     b.tvar && !['flat','skillion'].includes(b.tvar))return;
   const {x0,x1,z0,z1}=meze(b.p);
   const x=(x0+x1)/2,z=(z0+z1)/2;
+  const m2=plocha(b.p);
+  if(instituce && m2>135 && b.h<=57 && !b.obchody && b.material!=='metal'){
+    for(const a of instituce){
+      if(x<a.x0 || x>a.x1 || z<a.z0 || z>a.z1 || !vBudove(a,x,z))continue;
+      let n=0;
+      for(const [u,v] of b.p)if(vBudove(a,u*.96+x*.04,v*.96+z*.04))n++;
+      if(n<b.p.length*.8)continue;
+      b.typ=a.druh;
+      b.odhadZony=true;
+      return;
+    }
+  }
+  if(!p || !n || !step)return;
   const vzorek=(x,z)=>{
     const i=Math.round(x/step)+(n-1)/2,j=Math.round(z/step)+(n-1)/2;
     return i>=0 && j>=0 && i<n && j<n?p[i+n*j]:0;
   };
   const v=vzorek(x,z),zona=zony[v];
-  if(!zona || !vBudove(b,x,z))return;
-  const m2=plocha(b.p);
+  if(!zona || v<5 && !vBudove(b,x,z))return;
   const patra=Math.max(b.levels||0,b.rozsahPater?.[0]||0);
-  if(zona==='retail'){
+  if(v>=5){
+    // Pavilon ve tvaru L bývá mimo svůj střed, přesto celý leží
+    // na školní parcele. Sportovní halu a známou prodejnu necháme být.
+    if(m2<135 || b.h>57 || b.obchody?.length || b.material==='metal')return;
+  }else if(zona==='retail'){
     if(m2<930 || b.h<3.6 || b.h>15 || patra>2 || b.sklonDmp>2.65)return;
   }else if(zona==='industrial'){
     if(m2<450 || b.h>18 || patra>1 || b.obchody?.length)return;
@@ -51,6 +67,53 @@ function doplnZeZony({zony:p,size:n,step},b){
   if(uvnitr<.75*b.p.length)return;
   b.typ=zona;
   b.odhadZony=true;
+}
+
+// Přístavek naproti velkému školnímu či nemocničnímu pavilonu může
+// sdílet stejný výškový pixel. Pokud má úzký členěný půdorys a souběžnou
+// stěnu přes dvůr, nepřenášíme na něj automaticky výšku hlavní budovy.
+// Účel samotného přístavku přitom zůstává neznámý.
+function nizkaKridla(data){
+  const hlavni=[];
+  for(const b of data.buildings){
+    if(b.spodek || b.rodic || b.p.length>100 || !['school','hospital','university','college'].includes(b.typ))continue;
+    const m=plocha(b.p);
+    if(m>580)hlavni.push({...meze(b.p),m,b});
+    if(hlavni.length>=120)break;
+  }
+  if(!hlavni.length)return;
+  let prace=135000;
+  for(const b of data.buildings){
+    if(b.typ && !['yes','building'].includes(b.typ) || b.subtype || b.levels || b.h!==5 ||
+       b.dmp || b.openBuildings || b.rozsahPater || b.rodic || b.rodicTyp || b.pruceli || b.mereni ||
+       b.obchody || b.spodek || b.diry || b.vyskaOSM || b.p.length<7 || b.p.length>36 || b.tvar)continue;
+    const m=plocha(b.p);
+    if(m<170 || m>1300)continue;
+    const {x0,x1,z0,z1}=meze(b.p);
+    if(m>.59*(x1-x0)*(z1-z0) || Math.max(x1-x0,z1-z0)**2<2.8*m)continue;
+    for(const a of hlavni){
+      if(--prace<=0)return;
+      const mezera=Math.max(x0-a.x1,a.x0-x1,z0-a.z1,a.z0-z1);
+      if(a.m<2.35*m || mezera<.3 || mezera>10)continue;
+      const p=a.b.p;
+      for(let i=0;i<p.length && !b.kridlo;i++){
+        const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=Math.hypot(u-x,v-z);
+        if(L<11)continue;
+        const dx=(u-x)/L,dz=(v-z)/L;
+        for(let j=0;j<b.p.length;j++){
+          if(--prace<=0)return;
+          const [k,l]=b.p[j],[r,s]=b.p[(j+1)%b.p.length];
+          const U=(k-x)*dx+(l-z)*dz,V=(r-x)*dx+(s-z)*dz;
+          const K=(k-x)*dz-(l-z)*dx,R=(r-x)*dz-(s-z)*dx;
+          if(Math.min(Math.max(U,V),L)-Math.max(0,Math.min(U,V))<9 ||
+             Math.abs(K-R)>.092*Math.abs(V-U) || Math.max(Math.abs(K),Math.abs(R))>11.5)continue;
+          b.kridlo=true;
+          break;
+        }
+      }
+      if(b.kridlo)break;
+    }
+  }
 }
 
 // Pouze osamocený konec pěšiny mířící do stěny. Rozdělení linie na
@@ -179,8 +242,9 @@ export function priradProvoz(data){
     b.typ=typ;
   }
   let obchodniDomy=0,odhadZony=0;
+  nizkaKridla(data);
   for(const b of data.buildings){
-    if(data.zony){
+    if(data.zony || data.instituce){
       doplnZeZony(data,b);
       if(b.odhadZony)odhadZony++;
     }
@@ -204,5 +268,6 @@ export function priradProvoz(data){
     obchodniDomy++;
   }
   delete data.zony;
+  delete data.instituce;
   if(data.meta) Object.assign(data.meta,{vstupy,vstupyCesty,provozovny,halyBudov,obchodniDomy,odhadZony});
 }

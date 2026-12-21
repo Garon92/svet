@@ -151,11 +151,11 @@ export function priradVozovky(data,zdroje){
       ovlivneno++;
     }
     if(t.trida==='service' && servis)t.podtrida=servis;
+    if(lanes && !['path','track'].includes(t.trida))t.pruhy=lanes;
     if(!t.sirkaZMapy){
       if(w && (t.trida!=='path' || w<=9)){t.w=w;t.sirkaZMapy=true;sirky++;}
       else if(lanes && !['path','track'].includes(t.trida)){
         t.w=Math.round(lanes*31)/10;
-        t.pruhy=lanes;
       }else if(servis==='parking_aisle' && t.trida==='service')t.w=4.8;
     }
     if(vyber('zakaz') && t.trida!=='path'){

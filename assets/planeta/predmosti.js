@@ -1,5 +1,5 @@
-import { povrch } from './prostor.js?v=52053080';
-import { hloubkaVody } from './spad.js?v=52053080';
+import { povrch } from './prostor.js?v=84622dea';
+import { hloubkaVody } from './spad.js?v=84622dea';
 
 // U konce nosné konstrukce se vektorové čáry mohou lišit o několik
 // pixelů zdroje. Připojujeme jen dvě čelní ukončení stejného druhu.
@@ -24,6 +24,7 @@ export function predmosti(data) {
       if(t.most)mosty.push(bod);
     }
   }
+  const napojene=[];
   let pocet=0;
   for(const {t,zacatek,x,z,dx,dz} of mosty) {
     const k=klic(x,z),sucho=zem(x,z);
@@ -51,10 +52,16 @@ export function predmosti(data) {
     }
     if(!cil || spoj && cena>.34)continue;
     (t.doseda??=[false,false])[zacatek?0:1]=true;
+    if(dx*cil.dx+dz*cil.dz<-.78 && cil.t.podtrida!=='steps') {
+      const [a,b]=zacatek?t.p.at(-1):t.p[0];
+      // Zatáčka na mostě má jinou tečnu než spojnice obou konců.
+      if(Math.abs((x-a)*dz-(z-b)*dx)<6)napojene.push({t,x:cil.x,z:cil.z,dx,dz,cil,d:Math.hypot(a-x,b-z)+cena});
+    }
     if(cena<=.09)continue;
     if(zacatek)t.p.unshift([cil.x,cil.z]);
     else t.p.push([cil.x,cil.z]);
     pocet++;
   }
+  if(napojene.length)data.predmosti=napojene;
   if(data.meta)data.meta.pripojeneMosty=pocet;
 }

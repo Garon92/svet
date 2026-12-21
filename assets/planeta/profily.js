@@ -1,8 +1,9 @@
 // Jediný upravený terén je společný budovám, vozovce, chůzi i kolejím.
 // Příčný sklon korigujeme vůči kolmému průmětu na osu konkrétní trasy.
 // Podélně tlumíme změny sklonu. I strmá přímá rampa má nulovou křivost.
-import { pricneRezy } from './pricny-rez.js?v=52053080';
-import { omez, povrch } from './prostor.js?v=52053080';
+import { najezdy } from './najezdy.js?v=84622dea';
+import { pricneRezy } from './pricny-rez.js?v=84622dea';
+import { omez, povrch } from './prostor.js?v=84622dea';
 
 function vzorky(p,krok,h,voda) {
   const x=[],z=[],y=[],d=[],rohy=[0];
@@ -145,6 +146,10 @@ export function profily(data) {
   const {roads,size:n,heights:h,step,cover,meta,hloubky,pasBrehu}=data;
   if(meta?.zaloha || !roads?.length || !cover) return;
   const teren=povrch(data),voda=hloubky && povrch({size:n,step,heights:hloubky});
+  if(data.predmosti){
+    najezdy(data,data.predmosti,teren,(x,z)=>teren(x,z)>0 && !(voda?.(x,z)>0));
+    delete data.predmosti;
+  }
   const soucet=new Float32Array(h.length),vaha=new Float32Array(h.length),sila=new Float32Array(h.length);
   const sx=new Float32Array(h.length),sz=new Float32Array(h.length);
   const c=(n-1)/2;
@@ -177,10 +182,17 @@ export function profily(data) {
         const osa=konec?omez(t,0,1):t;
         const qx=dx*osa-rx,qz=dz*osa-rz,d2=qx*qx+qz*qz;
         if(d2>=rr) continue;
-        const m=omez((rameno-Math.sqrt(d2))/(rameno-plne),0,1);
-        const s=m*m*(3-2*m);
-        const w=s*prednost/(1+2*d2/rr);
+        const vzd=Math.sqrt(d2);
+        const m=omez((rameno-vzd)/(rameno-plne),0,1);
         const delta=zac+dy*osa-h[id];
+        // V travnatém nebo lesním svahu za krajnicí se vracíme k
+        // výškopisu dřív. Samotné jízdní pruhy a koleje zůstávají rovné.
+        let s=m*m*(3-2*m);
+        if(!vlak && vzd>r+step*.5 && (cover[id]===10 || cover[id]===20 || cover[id]===30)) {
+          const kopec=omez((Math.abs(delta)/vzd-.035)*14,0,1)*omez((.72-Math.abs(delta)/vzd)*3,0,1);
+          s*=1-.76*kopec*omez((vzd-r-step*.5)/step,0,1);
+        }
+        const w=s*prednost/(1+2*d2/rr);
         if(vlak && w>7)koleje[id]=1;
         soucet[id]+=w*omez(delta,-mez,mez);
         vaha[id]+=w;

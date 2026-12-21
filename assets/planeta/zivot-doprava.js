@@ -1,6 +1,6 @@
 // Jednotky jsou metry a sekundy. Každý vůz dostane vlastní omezení
 // rychlosti. Pořadí vyhodnocení sousedů ani pořadí vykreslení nerozhoduje.
-import { omez } from './prostor.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
 
 const tridy = {motorway:6,trunk:5,primary:4,secondary:3,busway:3,tertiary:2,minor:1};
 const rozmer = {
@@ -15,6 +15,9 @@ export function pripravVuz(o) {
   o.polovina=o.vuz ? o.vuz[1]/2+.065 : sirka;
   o.hlavni=tridy[o.trasa.trida] || 0;
   o.kolo=o.typ==='kolo';
+  const pomaly=o.typ==='autobus'||o.typ==='dodavka'||o.druh==='minibus';
+  const rychly=o.motor==='elektro'||o.druh==='kupe';
+  o.zrychleni=o.kolo ? 1.28 : (pomaly?1.86:rychly?3.14:2.62)*(1-.006*Math.min(26,o.stari||0));
 }
 
 function zpomal(o,v) {
@@ -185,7 +188,7 @@ export function doprava(vozy,lide,p,dt,vlevo,mokro=0,odstavene=[]) {
   }
   for(const o of vozy) {
     const pred=o.jizda, vmax=o.volne;
-    const v=Math.min(o.mez,pred+dt*(o.kolo ? 1.28 : o.typ==='autobus' ? 1.86 : 2.62));
+    const v=Math.min(o.mez,pred+dt*o.zrychleni);
     // Při stání v zastávce běží hodiny dveří dál i při nulové rychlosti.
     o.tempo=vmax>.015 ? omez(v/vmax,0,1) : 1;
     // Při rozjezdu ponecháme získané pořadí až do vjezdu do křižovatky.

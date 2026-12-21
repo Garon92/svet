@@ -4,7 +4,7 @@ import { nastup, pobliz } from '../assets/planeta/rizeni.js';
 import { pohyb } from '../assets/planeta/pohyb.js';
 import { prenes, zacatek, soused, prechod } from '../assets/planeta/cesta.js';
 import { ovzdusi } from '../assets/planeta/pocasi.js';
-import { lucerny } from '../assets/planeta/osvetleni.js';
+import { lucerny, natocLampu, stozar } from '../assets/planeta/osvetleni.js';
 import { delkaKroku } from '../assets/planeta/kroky.js';
 import { POSTAVA } from '../assets/planeta/meritko.js';
 
@@ -132,4 +132,52 @@ test('Mapované lampy mají přednost před odhady včetně výšky a prázdnéh
   assert.equal(l.pridej(14,3,7),false);
   assert.ok(l.pridej(31,3,7));
   assert.equal(l.pridej(35,3,7),false);
+});
+
+test('Výložník míří nad vozovku a respektuje výšku lampy z mapy',()=>{
+  const dil={},data={lampy:[{x:0,z:0,h:6},{x:7,z:0},{x:10,z:0,h:4}]};
+  const {svetla}=lucerny(data,()=>3,()=>-Infinity,()=>dil);
+  const u={x:-10,z:-6,w:10,dx:30,dz:0,len:30,trida:'primary'};
+  natocLampu(svetla[0],[{...u,most:true},{...u,trida:'footway'}]);
+  assert.equal(svetla[0][6],0);
+  for(const p of svetla) natocLampu(p,[u]);
+  assert.equal(svetla[0][3],6);
+  assert.ok(svetla[1][3]>8);
+  assert.equal(svetla[0][5],0);
+  assert.ok(svetla[0][6]<-1);
+  assert.equal(svetla[2][6],0);
+  const vrcholy=[];
+  stozar(0,3,0,6,0,svetla[0][6],(...v)=>vrcholy.push(v),x=>x);
+  assert.ok(vrcholy.every(v=>v.every(Number.isFinite)));
+  assert.ok(vrcholy.some(([x,y,z,,typ])=>typ===-10 && y>8 && z< -1));
+});
+
+test('Velikost kol, pohon a řazení se projeví v kabině i při stejném plynu',()=>{
+  const hodnoty=[];
+  for(const [motor,polomerKola] of [['benzin',.298],['benzin',.36],['nafta',.298],['elektro',.298]]){
+    const {p,fyzika:f,auta:a,vuz}=ulice();
+    Object.assign(vuz,{motor,polomerKola,hmotnost:1390,rozvor:2.66});
+    const r=nastup(f,a);
+    assert.equal(p.motor,motor);
+    assert.equal(p.otacky===0,motor==='elektro');
+    jed(r,f,a,1.4,0,1);
+    hodnoty.push(p.otacky);
+    const prevody=new Set();
+    let minulost=p.otacky,pokles=false;
+    for(let i=0;i<42;i++){
+      jed(r,f,a,.1,0,1,false,true);
+      assert.ok(Number.isFinite(p.otacky));
+      prevody.add(p.stupen);
+      if(p.otacky<minulost-100)pokles=true;
+      minulost=p.otacky;
+    }
+    if(motor==='elektro') assert.deepEqual([...prevody],['D']);
+    else assert.ok(pokles && prevody.size>=3);
+    jed(r,f,a,3,0,0,true);
+    jed(r,f,a,.5,0,-1);
+    assert.equal(p.stupen,'R');
+    assert.ok(r.vystup(f,a));
+    assert.deepEqual([p.stupen,p.otacky],['P',0]);
+  }
+  assert.ok(hodnoty[0]>hodnoty[1] && hodnoty[0]>hodnoty[2]);
 });

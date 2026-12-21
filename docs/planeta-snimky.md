@@ -81,9 +81,16 @@ lze obohatit místní paletu. Záznam v mapě má vždy přednost.
 U vhodných celých panoramat zkoušíme také porovnat úhel přechodu mezi domem a oblohou
 se vzdáleností k průčelí. Odhad výšky vyžaduje dva pohledy alespoň šest metrů od sebe
 se shodou do 14 %. Velká část snímků podmínky nesplní. Záběry mohou být zastaralé,
-GPS nepřesná, výhled zakrytý a fotoaparát nakloněný. Metoda předpokládá vyrovnaný
-horizont. Nevytváří plnou fotogrammetrickou síť. Samotné fotky s uvedeným místem
+GPS nepřesná, výhled zakrytý a fotoaparát nakloněný. Kde jsou v katalogu údaje o náklonu, průzkum [vyrovná horizont](../assets/planeta/foto-povrch.js).
+Velmi nakloněné snímky vynechá. Jinak předpokládá rovně držený fotoaparát. Nevytváří plnou fotogrammetrickou síť. Samotné fotky s uvedeným místem
 bez směru a známého zorného úhlu by snadno obarvily jinou stavbu.
+
+Průzkum dále zkouší odhadnout odstín cest a náměstí. Z malých ploch pod
+horizontem vyřadí vegetaci, přepaly i silné hrany. Pomáhají pouze dva
+podobné pohledy na stejný druh povrchu z poloh 5 až 49 metrů od sebe.
+Vliv barvy klesá do nuly ve vzdálenosti 42 metrů. Neurčujeme podle ní
+trasu ulice a neodstraňujeme doložený materiál povrchu. Výpočet může zkreslit
+zaparkované auto, stín či prudký sklon ulice.
 
 [Analýza průčelí](../assets/planeta/okenni-rytmus.js) promítne stejný náhled na rovinu
 viditelné části stěny. Pracuje s obrazem 512 × 320 bodů. Převzorkování na pravidelnou

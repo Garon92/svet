@@ -1,6 +1,6 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=52053080';
+import { metry, omez, vBudove } from './prostor.js?v=84622dea';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -15,7 +15,11 @@ export function ramec([lon,lat]) {
 
 export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer') {
   const r = await fetch(url,{signal, credentials:'omit', referrerPolicy, redirect:'error'});
-  if (!r.ok || !r.headers.get('content-type')?.startsWith(typ) || +r.headers.get('content-length') > limit) {
+  const mime=r.headers.get('content-type')||'';
+  // Některé instance Panoramaxu posílají náhled z objektového úložiště
+  // jako binární soubor. Před dekódováním vynutíme signaturu JPEG.
+  const binarni=typ==='image/jpeg' && /^(?:application|binary)\/octet-stream(?:;|$)/i.test(mime);
+  if (!r.ok || (!mime.startsWith(typ) && !binarni) || +r.headers.get('content-length') > limit) {
     // Na přečtení druhé větve klonované odpovědi nesmíme čekat.
     r.body?.cancel().catch(()=>{});
     throw new Error('Nevhodný snímek.');
@@ -24,7 +28,14 @@ export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer
   let delka = 0;
   for (;;) {
     const {value,done} = await cteni.read();
-    if (done) return new Blob(dily,{type:typ});
+    if (done) {
+      const soubor=new Blob(dily,{type:typ});
+      if(binarni){
+        const h=new Uint8Array(await soubor.slice(0,3).arrayBuffer());
+        if(h[0]!==255 || h[1]!==216 || h[2]!==255)throw Error('Chybí JPEG.');
+      }
+      return soubor;
+    }
     delka += value.length;
     if (delka>limit) { await cteni.cancel(); throw new Error('Datový limit snímku.'); }
     dily.push(value);

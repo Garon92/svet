@@ -1,11 +1,11 @@
-import { modelZivota } from './zivot-modely.js?v=52053080';
-import { vozy } from './zivot-vozy.js?v=52053080';
+import { modelZivota } from './zivot-modely.js?v=84622dea';
+import { vozy, hmotnostVozu } from './zivot-vozy.js?v=84622dea';
 
 // Stejná geometrie, světla i lak jako u právě převzaté instance na ulici.
 export function modelRidice(T,vuz) {
   const typ=vuz.druh==='dodavka'||vuz.druh==='terenni' ? vuz.druh : 'auto';
   const cas={value:0},noc={value:0};
-  const sit=modelZivota(T,typ,1,cas,noc,false,vuz.druh);
+  const sit=modelZivota(T,typ,1,cas,noc,vuz.vlevo,vuz.druh,.5,vuz.stat);
   const a=sit.geometry.attributes;
   const r=vozy[vuz.druh]?.[3] || (typ==='dodavka' ? .353 : .365);
   const barva=vuz.barva;
@@ -17,7 +17,7 @@ export function modelRidice(T,vuz) {
     cas.value+=dt;
     noc.value=Number(sit.userData.noc)||0;
     faze=(faze+rychlost*dt/r)%(2*Math.PI);
-    a.zivot.setXYZ(0,faze,0,barva);
+    a.zivot.setXYZ(0,faze,vuz.stari||0,barva);
     a.provozZ.setXYZW(0,-rejdy,0,0,Number(brzdi));
     a.zivot.needsUpdate=a.provozZ.needsUpdate=true;
   };
@@ -41,10 +41,12 @@ export function riditelnaAuta(zaparkujNaMape) {
     const vysledek=[];
     for(const o of videt) {
       if(vzd(o,p)>dosah**2) continue;
-      const druh=o.druh||o.typ, [l,w,h]=vozy[druh]||rozmery[druh];
+      const druh=o.druh||o.typ, [l,w,h,polomerKola,r]=vozy[druh]||rozmery[druh];
       let vuz=totoznost.get(o);
       if(!vuz) {
-        vuz={id:++cislo,typ:o.typ,druh,barva:o.barva,stoji:!!o.stoji,
+        vuz={id:++cislo,typ:o.typ,druh,barva:o.barva,stoji:!!o.stoji,vlevo:o.vlevo,stat:o.stat,
+          polomerKola,rozvor:vozy[druh]?r*delka(o.barva):r,stari:o.stari,motor:o.motor,
+          hmotnost:hmotnostVozu(druh,o.motor,o.stari,o.barva),
           delka:vozy[druh]?l*delka(o.barva):l,sirka:vozy[druh]?w*sirka(o.barva):w,vyska:h};
         totoznost.set(o,vuz);
       }
@@ -61,7 +63,7 @@ export function riditelnaAuta(zaparkujNaMape) {
     const i=videt.findIndex(o=>vuz && totoznost.get(o)===vuz);
     if(i<0) return false;
     const o=videt[i], sit=o.zobrazenaSit, j=o.poradiSite;
-    prevzate.set(vuz,{barva:o.barva,druh:o.druh||o.typ});
+    prevzate.set(vuz,{barva:o.barva,druh:o.druh||o.typ,stari:o.stari,motor:o.motor,vlevo:o.vlevo,stat:o.stat});
     o.prevzaty=true;
     videt.splice(i,1);
     // Odstraň instanci hned, i kdyby se hra v témže snímku zastavila.
@@ -82,8 +84,8 @@ export function riditelnaAuta(zaparkujNaMape) {
   function zaparkuj(vuz,p,smer=p?.smer) {
     const zaznam=prevzate.get(vuz);
     if(vypnuto||!zaznam||![p?.x,p?.z,smer].every(Number.isFinite)) return false;
-    const {druh,barva}=zaznam;
-    const o={typ:'stani',stoji:true,auto:true,trasa:{plaz:false},vuz:vozy[druh],druh,barva,
+    const {druh}=zaznam;
+    const o={typ:'stani',stoji:true,auto:true,trasa:{plaz:false},vuz:vozy[druh],...zaznam,
       x:p.x,z:p.z,vyskaStani:Number.isFinite(p.y)?p.y:undefined, dx:Math.sin(smer),dz:-Math.cos(smer),
       ujeto:0,krok:0,rychlost:0,velikost:1,sit:'stani:'+druh};
     zaparkujNaMape(o,vuz);

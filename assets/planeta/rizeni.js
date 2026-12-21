@@ -1,4 +1,5 @@
-import { MEZ, omez } from './prostor.js?v=52053080';
+import { pohon } from './pohon.js?v=84622dea';
+import { MEZ, omez } from './prostor.js?v=84622dea';
 
 // Vše v metrech. Vpravo je (cos, sin), příď míří (sin, −cos).
 // Nástup i výstup kontrolují celou cestu mezi chodcem a autem.
@@ -35,7 +36,9 @@ export function nastup(fyzika,auta,vuz=pobliz(fyzika,auta)) {
   const {x,y,z,smer,sirka,delka,vyska}=vuz;
   Object.assign(fyzika.p,{x,y,z,smer,sklon:-.235,vy:0,rychlost:0,leti:false,pristava:false,
     vyska:0,stoji:true,ridi:true,delkaVozu:delka,sirkaVozu:sirka,rozhled:0,sedadlo:vyska*.8});
-  const rozvor=delka*.612, bok=sirka*.405;
+  const motor=pohon(vuz);
+  motor.krok(fyzika.p,0,0,0,false);
+  const rozvor=vuz.rozvor||delka*.612, bok=sirka*.405;
   let v=omez(vuz.rychlost||0,0,13), rejd=0, brzdi=0;
   let sklon=vuz.sklon||0,naklon=vuz.naklon||0;
   let sklonKamery=sklon;
@@ -54,7 +57,7 @@ export function nastup(fyzika,auta,vuz=pobliz(fyzika,auta)) {
       const y=pruchod(zem,p,x,z);
       if(y==null || zem.naraz(x,z,y,.29)) continue;
       if(!auta.zaparkuj(vuz,p)) return false;
-      Object.assign(p,{x,y,z,ridi:false,rozhled:0,sklon:-.075,svahVozu:0,naklonVozu:0,sklonKamery:0,couva:false,brzdi:0});
+      Object.assign(p,{x,y,z,ridi:false,rozhled:0,sklon:-.075,svahVozu:0,naklonVozu:0,sklonKamery:0,couva:false,brzdi:0,otacky:0,stupen:'P',zaberMotoru:0,razeni:0});
       return true;
     }
     return false;
@@ -103,7 +106,9 @@ export function nastup(fyzika,auta,vuz=pobliz(fyzika,auta)) {
       const proti=plyn*v<0;
       brzdi=Number(!!brzda||proti);
       const cil=brzda?0:plyn*(plyn<0?7:rychle?34:20);
-      const dv=t*(brzda?14:proti?9:plyn?4.6:1.55+.088*Math.abs(v));
+      const sklonPoSmeru=Math.sin(sklon)*Math.sign(v||plyn);
+      const dv=t*(brzda?14:proti?9:plyn?Math.max(.82,motor.akcelerace-8*sklonPoSmeru):
+        Math.max(.22,1.55+.088*Math.abs(v)+7*sklonPoSmeru));
       v+=omez(cil-v,-dv,dv);
       rejd+=(bok*.59/(1+.012*v*v)-rejd)*(1-Math.exp(-9*t));
       if(v && !popojed(p,zem,kolem,v*t)) { v=0; brzdi=1; break; }
@@ -111,6 +116,7 @@ export function nastup(fyzika,auta,vuz=pobliz(fyzika,auta)) {
     p.rychlost=Math.abs(v);
     sklonKamery+=(sklon-sklonKamery)*(1-Math.exp(-dt*5.5));
     Object.assign(p,{svahVozu:sklon,naklonVozu:naklon,sklonKamery,couva:v<-.05,brzdi});
+    motor.krok(p,v,dt,plyn,brzdi);
     if(Math.abs(v)>1 && !p.rozhlizi) p.rozhled*=Math.exp(-dt*3);
     p.rozhlizi=false;
   }

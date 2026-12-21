@@ -13,7 +13,7 @@ export function lucerny(data,teren,strecha,dil) {
         if((svetlo[0]-x)**2+(svetlo[1]-z)**2<r*r) return false;
       }
     }
-    const p=[x,z,y,h,podleMapy];
+    const p=[x,z,y,h,podleMapy,0,0,podleMapy && h===vyska];
     const k=a*1024+b;
     if(!blizko.has(k)) blizko.set(k,[]);
     blizko.get(k).push(p);
@@ -26,12 +26,56 @@ export function lucerny(data,teren,strecha,dil) {
   return {pridej,svetla};
 }
 
+// Široké městské tahy osvětluje užší stožár s výložníkem nad jízdním
+// pruhem. U pěších cest a v parku zůstane nízká lucerna. Osa je důležitá
+// i pro společnou světelnou mapu a pro záblesk v dálce.
+export function natocLampu(p,ulice){
+  const [x,z]=p,vyskaZMapy=p[7];
+  let blizko=Infinity, rameno;
+  for(const u of ulice||[]){
+    if(u.most || !(u.w>=4) || !['primary','secondary','trunk','motorway','tertiary'].includes(u.trida))continue;
+    const t=Math.max(0,Math.min(1,((x-u.x)*u.dx+(z-u.z)*u.dz)/u.len**2));
+    const a=u.x+t*u.dx-x,b=u.z+t*u.dz-z,d=Math.hypot(a,b);
+    const okraj=d-u.w*.5;
+    if(okraj<-.4 || okraj>3.1 || d>=blizko)continue;
+    blizko=d;
+    const delka=Math.min(d-.4,1.16+.085*u.w);
+    rameno=[a*delka/d,b*delka/d,u.w];
+  }
+  if(!rameno)return;
+  if(!vyskaZMapy)p[3]=Math.min(10,6.1+rameno[2]*.31);
+  if(p[3]<5)return;
+  p[5]=rameno[0];p[6]=rameno[1];
+}
+
+export function stozar(x,y,z,h,dx,dz,bod,barva){
+  const d=Math.hypot(dx,dz),a=dx/d,b=dz/d;
+  // Profil výložníku a těla svítidla v rovině kolmé na vozovku.
+  const profily=[[0,0,.118,.118],[0,.57,.118,.118],[0,.68,.084,.084],
+    [0,h-1.28,.052,.052],[.08*d,h-.63,.059,.048],[.25*d,h-.28,.09,.04],
+    [.50*d,h-.14,.13,.04],[d-.34,h-.10,.087,.032]];
+  function roh(u,v,w,c,sklo){
+    bod(x+a*u-b*w,y+v,z+b*u+a*w,barva(c),sklo?-10:-1,0);
+  }
+  function pas(A,B,c,sklo=false){
+    for(let i=0;i<4;i++)for(const [v,k] of [[A,0],[A,1],[B,0],[B,0],[A,1],[B,1]]){
+      const j=(i+k)%4;
+      roh(v[0]+(j<2?1:-1)*v[2],v[1],(j===0||j===3?1:-1)*v[3],c,sklo);
+    }
+  }
+  for(let i=1;i<profily.length;i++)pas(profily[i-1],profily[i],i===1?0x666d6e:0x9ca5a5);
+  pas([d,h-.19,.28,.105],[d,h-.13,.395,.178],0xfff6d5,true);
+  pas([d,h-.13,.395,.178],[d,h,.293,.123],0x526265);
+  for(const [v,w,r] of [[h-.19,.105,.28],[h,.123,.293]])for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])
+    roh(d+i*r,v,w*j,v===h?0x718283:0xfff5df,v!==h);
+}
+
 // I při vzdálenosti, ve které je sklo lucerny menší než pixel, zůstává
 // vidět zdroj světla. Celá síť má jediný průchod a respektuje zakrytí.
 export function zareLamp(T,scena,lampy,noc) {
   if(!lampy?.length) return;
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(lampy.flatMap(([x,z,y,h])=>[x,y+h-.47,z]),3));
+  g.setAttribute('position',new T.Float32BufferAttribute(lampy.flatMap(([x,z,y,h,,dx=0,dz=0])=>[x+dx,y+h-((dx||dz) ? .16 : .47),z+dz]),3));
   const m=new T.ShaderMaterial({
     transparent:true,blending:T.AdditiveBlending,depthWrite:false,uniforms:{noc},
     vertexShader:`

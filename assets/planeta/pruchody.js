@@ -1,6 +1,7 @@
-import { vBudove, omez } from './prostor.js?v=52053080';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=52053080';
-import { zed } from './ucel.js?v=52053080';
+import { vBudove, omez } from './prostor.js?v=84622dea';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=84622dea';
+import { otvorKridla } from './rez-pruchodu.js?v=84622dea';
+import { zed } from './ucel.js?v=84622dea';
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,
@@ -18,16 +19,39 @@ export function pruchody(domy,trasy,tunely,teren){
     }
   }
   const veze=[];
+  // Jednotlivé vektorové vrstvy se zaokrouhlují na jiné mřížce.
+  // Povolíme rozdíl do 90 cm pouze u konců z druhé mapy.
+  if(tunely.some(t=>t.vt)){
+    const index=new Map(),id=(x,z)=>Math.floor(x)*4096+Math.floor(z);
+    for(const cesta of trasy)for(const bod of cesta.p){
+      const k=id(...bod);
+      if(konce.has(klic(bod)))index.set(k,bod);
+    }
+    for(const t of tunely)if(t.vt)for(const i of [0,t.p.length-1]){
+      const [x,z]=t.p[i];
+      let nej=.91;
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+        const q=index.get(id(x+a,z+b));
+        if(!q)continue;
+        const d=Math.hypot(q[0]-x,q[1]-z);
+        if(d<nej){nej=d;t.p[i]=q;}
+      }
+    }
+  }
   let pocet=0;
   const primo=tunely.filter(t=>t.primo);
   for(const cesta of [...primo,...celeSpojky(tunely.filter(t=>!t.primo),konce,klic),...presBlok(domy,trasy)]){
+    if(!cesta.p?.length)continue;
     const p=cesta.p,[x,z]=p[0],[u,v]=p.at(-1);
     const zacatek=konce.get(klic(p[0])),konec=konce.get(klic(p.at(-1)));
     if(!cesta.prurez && !cesta.primo && (!zacatek || !konec || zacatek===konec || cesta.zakaz || cesta.bezPesich)) continue;
     const delka=Math.hypot(u-x,v-z);
-    if(delka<2.1 || delka>32 || p.length>14 || !(cesta.w>0)) continue;
+    if(!cesta.primo && cesta.trida==='service' && (delka>23 || zacatek?.most || konec?.most))continue;
+    if(delka<(cesta.primo?1.32:2.1) || delka>(cesta.primo?104:32) || p.length>24 || !(cesta.w>0) ||
+       cesta.zakaz || cesta.bezPesich) continue;
     const dx=(u-x)/delka,dz=(v-z)/delka, nx=-dz,nz=dx;
-    if(p.some(([a,b])=>Math.abs((a-x)*nx+(b-z)*nz)>.49))continue;
+    const chyba=Math.max(...p.map(([a,b])=>Math.abs((a-x)*nx+(b-z)*nz)));
+    if(chyba>(cesta.primo?Math.min(1.23,cesta.w*.49):.49))continue;
     const povrch=[0,.25,.5,.75,1].map(t=>teren(x+(u-x)*t,z+(v-z)*t));
     const max=Math.max(...povrch),min=Math.min(...povrch);
     if(min<.1 || max-min>delka*.34+.5) continue;
@@ -36,7 +60,7 @@ export function pruchody(domy,trasy,tunely,teren){
     let sirka=0;
     const sousedi=[];
     for(const d of cesta.prurez ? [cesta.prurez] : domy){
-      if(cx<d.x0-1 || cx>d.x1+1 || cz<d.z0-1 || cz>d.z1+1 || d.podchod && d.pruchod?.oblouk!==0 || d.diry?.length ||
+      if(delka>32 || chyba>.49 || cx<d.x0-1 || cx>d.x1+1 || cz<d.z0-1 || cz>d.z1+1 || d.podchod && d.pruchod?.oblouk!==0 || d.diry?.length ||
         d.p.length>120 || d.p.length<3 || d.y-max<3.45) continue;
       const uvnitr=(t,k=0)=>vBudove(d,x+t*dx+k*nx,z+t*dz+k*nz);
       const odstup=vodorovny(d) ? Math.min(1.95,delka*.29) : 1;
@@ -59,14 +83,14 @@ export function pruchody(domy,trasy,tunely,teren){
       while(r>=.83 && mista.some(t=>!volna(t,-r-.5) || !volna(t,r+.5))) r-=.15;
       if(r<.83 || druheKridlo(d.p,x,z,dx,dz,delka,r)) continue;
       const oblouk=rovny ? 0 : Math.min(vrchol-max-2.14,r*(brana?1:.52));
-      const otvor={x,z,nx,nz,r,pata:d.pruchod?.pata??d.min,oblouk};
+      const otvor={x,z,nx,nz,r,pata:d.pruchod?.pata??d.min,oblouk,od:0,doK:delka};
       if(cesta.prurez)otvor.odhad=true;
       if(cesta.primo)otvor.primo=true;
       if(d.pruchod){
         // Dvě sousední přímé spojky dovolíme pouze u průchozího přízemí
         // se společnou výškou podhledu. Odmítneme překryv i opačný duplikát.
         const prvni=d.pruchod;
-        if(!rovny || Math.abs(d.min-vrchol)>.69 || (prvni.dalsi?.length||0)>=5) continue;
+        if(!rovny || prvni.s0!=null || Math.abs(d.min-vrchol)>.69 || (prvni.dalsi?.length||0)>=5) continue;
         if([prvni,...(prvni.dalsi||[])].some(a=>Math.abs(a.nx*nx+a.nz*nz)<.986 ||
           [[x,z],[u,v],[cx,cz]].some(([m,n])=>Math.abs((m-a.x)*a.nx+(n-a.z)*a.nz)<a.r+r+.82)))continue;
         (prvni.dalsi??=[]).push(otvor);
@@ -78,6 +102,23 @@ export function pruchody(domy,trasy,tunely,teren){
         veze.push(d);
       }
       sirka=Math.max(sirka,2*r);
+      pocet++;
+    }
+    // Druhý průchod páruje každou zeď zvlášť. Hodí se i pro domy
+    // se dvorem, které by nekonečný řez rozpůlil přes několik křídel.
+    if(!cesta.prurez && !most)for(const d of domy){
+      if(Math.min(x,u)>d.x1+.3 || Math.max(x,u)<d.x0-.3 || Math.min(z,v)>d.z1+.3 || Math.max(z,v)<d.z0-.3 ||
+         d.podchod && !d.pruchod || d.y-max<3.19 || d.zed && !(cesta.primo && [zed.svetlik,zed.parkovani,zed.sal].includes(d.zed)) || d.stadion || d.sklenik || d.clanek ||
+         !cesta.primo && !d.diry?.length && !vodorovny(d))continue;
+      const patro=d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1)));
+      const vrchol=Math.min(d.y-.55,max+omez(patro,cesta.trida==='service'?3.16:2.71,3.8));
+      const o=otvorKridla(d,cesta,x,z,dx,dz,delka,Math.min(cesta.w*.59,(vrchol-max-1.6)*1.23),vrchol);
+      if(!o)continue;
+      if(d.pruchod)(d.pruchod.dalsi??=[]).push(o);
+      else d.pruchod=o;
+      d.min=Math.max(d.min,vrchol);
+      d.podchod=true;
+      sirka=Math.max(sirka,2*o.r);
       pocet++;
     }
     if(cesta.prurez || !sirka || trasy.length>=6500 || body+p.length>46000) continue;
@@ -98,4 +139,34 @@ export function pruchody(domy,trasy,tunely,teren){
     }
   }
   return pocet;
+}
+
+// Pro orientaci po přistání nabízíme pouze skutečně otevřené portály.
+// Jediná spojka mezi dotýkajícími se domy má společnou značku.
+export function cilePruchodu(domy,teren,strecha){
+  const cile=[];
+  for(const d of domy){
+    if(d.podloubi){
+      const a=d.podloubi,t=(a.od+a.doK)*.5;
+      const x=a.x+a.ux*t+a.nx*a.osa,z=a.z+a.uz*t+a.nz*a.osa;
+      if(strecha(x,z,teren(x,z))<=teren(x,z))
+        cile.push({typ:'pruchod',x,z,dx:a.ux,dz:a.uz,odhad:!a.primo});
+    }
+    if(!d.pruchod)continue;
+    for(const o of [d.pruchod,...(d.pruchod.dalsi||[])]){
+      const {x,z,nx,nz,od,doK}=o;
+      if(!(doK>od))continue;
+      const blizsi=Math.hypot(x+nz*od,z-nx*od)<Math.hypot(x+nz*doK,z-nx*doK);
+      const smer=blizsi?1:-1,dx=nz*smer,dz=-nx*smer,t=blizsi?od:doK;
+      const u=x+t*nz,v=z-t*nx;
+      if(cile.some(a=>(a.x-u)**2+(a.z-v)**2<3.6))continue;
+      let volno=true;
+      for(let i=0;i<doK-od && volno;i+=.75){
+        const m=u+dx*i,n=v+dz*i,y=teren(m,n);
+        if(y<=0 || strecha(m,n,y)>y+.15)volno=false;
+      }
+      if(volno)cile.push({typ:'pruchod',x:u+dx*.38,z:v+dz*.38,odhad:!o.primo,dx,dz});
+    }
+  }
+  return cile;
 }

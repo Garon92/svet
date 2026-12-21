@@ -1,29 +1,39 @@
 // Valená klenba nad skutečným průchodem. k měříme napříč, s ve směru
 // průchodu. Seřazené průsečíky jednoho řezu párujeme i u konkávních zdí.
-// Půdorys je jednoduchý mnohoúhelník bez děr.
-import { zed } from './ucel.js?v=52053080';
+// Směr s je opačný než směr trasy. Dvory mají samostatné prstence.
+import { zed } from './ucel.js?v=84622dea';
 
 const eps=1e-7;
 
 // Jednotný seznam otvorů pro členěnou fasádu i plnou boční stěnu.
 export function rezyZdi(o,x,z,ux,uz,delka){
   const rezy=[];
-  for(const {x:a,z:b,nx,nz,r} of o.dalsi?[o,...o.dalsi]:[o]){
+  for(const {x:a,z:b,nx,nz,r,s0,s1} of o.dalsi?[o,...o.dalsi]:[o]){
     const k=(x-a)*nx+(z-b)*nz,dk=ux*nx+uz*nz;
     const u=Math.abs(dk)>eps?(-r-k)/dk:Math.abs(k)<r?0:-1;
     const v=Math.abs(dk)>eps?(r-k)/dk:Math.abs(k)<r?delka:-1;
-    const od=Math.max(0,Math.min(u,v)),doK=Math.min(delka,Math.max(u,v));
+    let od=Math.max(0,Math.min(u,v)),doK=Math.min(delka,Math.max(u,v));
+    if(s0!=null){
+      const s=(z-b)*nx-(x-a)*nz,ds=uz*nx-ux*nz;
+      if(Math.abs(ds)<eps){
+        if(s<s0 || s>s1)continue;
+      }else{
+        const l=(s0-s)/ds,p=(s1-s)/ds;
+        od=Math.max(od,Math.min(l,p));doK=Math.min(doK,Math.max(l,p));
+      }
+    }
     if(doK>od+eps)rezy.push({od,doK});
   }
   return rezy.sort((a,b)=>a.od-b.od);
 }
 
 function viceOtvoru(d,detail,bod,c,barva,otevrene){
-  const p=d.p,o=d.pruchod;
-  const cele=new Set();
-  for(let i=0;i<p.length;i++){
-    cele.add(i);
-    if(otevrene?.has(i))continue;
+  const o=d.pruchod;
+  const cele=new Set([-1]);
+  for(const p of [d.p,...(d.diry||[])])for(let i=0;i<p.length;i++){
+    const index=p===d.p?i:-1;
+    cele.add(index);
+    if(otevrene?.has(index))continue;
     const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=Math.hypot(u-x,v-z);
     if(L<eps)continue;
     const dx=(u-x)/L,dz=(v-z)/L;
@@ -38,26 +48,30 @@ function viceOtvoru(d,detail,bod,c,barva,otevrene){
       a=Math.max(a,doK);
     }
   }
-  for(const otvor of [o,...o.dalsi])klenba({...d,pruchod:{...otvor,dalsi:null}},detail,bod,c,barva,cele);
+  for(const otvor of [o,...(o.dalsi||[])])klenba({...d,pruchod:{...otvor,dalsi:null}},detail,bod,c,barva,cele);
 }
 
 export function klenba(d,detail,bod,c,barva,otevrene) {
-  if(d.pruchod.dalsi?.length)return viceOtvoru(d,detail,bod,c,barva,otevrene);
+  if(d.pruchod.dalsi?.length || d.pruchod.s0!=null && !otevrene?.has(-1))return viceOtvoru(d,detail,bod,c,barva,otevrene);
   const {x,z,nx,nz,r,pata,oblouk}=d.pruchod;
   const vrch=d.min, nasada=vrch-oblouk;
   const strop=k=>nasada+oblouk*Math.sqrt(Math.max(0,1-(k/r)**2));
-  const body=d.p.map(([u,v])=>{
-    const k=(u-x)*nx+(v-z)*nz;
-    return {k:Math.abs(Math.abs(k)-r)<eps ? Math.sign(k)*r : k,s:(v-z)*nx-(u-x)*nz};
-  });
-  const hrany=[];
+  const {s0=-Infinity,s1=Infinity}=d.pruchod;
+  const hrany=[],body=[];
   let orientace=0;
-  for(let i=0,j=body.length-1;i<body.length;j=i++) {
-    const a=body[j], b=body[i], dk=b.k-a.k, ds=b.s-a.s;
-    const delka=Math.hypot(dk,ds);
-    if(delka<eps) continue;
-    orientace+=a.k*b.s-b.k*a.s;
-    hrany.push({a,b,i:j,dk,ds,delka,od:Math.min(a.k,b.k),doK:Math.max(a.k,b.k)});
+  for(const p of [d.p,...(d.diry||[])]){
+    const prstenec=p.map(([u,v])=>{
+      const k=(u-x)*nx+(v-z)*nz;
+      return {k:Math.abs(Math.abs(k)-r)<eps ? Math.sign(k)*r : k,s:(v-z)*nx-(u-x)*nz};
+    });
+    body.push(...prstenec);
+    for(let i=0,j=prstenec.length-1;i<prstenec.length;j=i++) {
+      const a=prstenec[j], b=prstenec[i], dk=b.k-a.k, ds=b.s-a.s;
+      const delka=Math.hypot(dk,ds);
+      if(delka<eps) continue;
+      orientace+=a.k*b.s-b.k*a.s;
+      hrany.push({a,b,i:p===d.p?j:-1,dk,ds,delka,od:Math.min(a.k,b.k),doK:Math.max(a.k,b.k)});
+    }
   }
   const smer=Math.sign(orientace);
   const osa=(h,k)=>h.a.s+(k-h.a.k)*h.ds/h.dk;
@@ -74,7 +88,11 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
   // nezavírá původní vodorovná deska, viditelný je jen zakřivený strop.
   function plocha(a,b,e,f,odstin,jas,u=oblouk ? -6 : -1) {
     function vrchol([k,s,y]) {
-      bod(x+k*nx-s*nz,y,z+k*nz+s*nx,odstin,u,u===-zed.kamen ? 12.5 : 0,jas);
+      // Strop i ostění mají vlastní souřadnice v metrech. Svítilny
+      // jsou zapuštěné ve stropu a nesnižují průchozí výšku.
+      const uv=u===-99?-99.24+.048*Math.max(-4,Math.min(4,k)):
+        u===-98.8?-98.965+.03*Math.min(14,nasada-y):u;
+      bod(x+k*nx-s*nz,y,z+k*nz+s*nx,odstin,uv,u===-99 || u===-98.8 ? s : u===-zed.kamen ? 12.5 : 0,jas);
     }
     function trojuhelnik(a,b,e) {
       const i=b[0]-a[0],j=b[1]-a[1],l=b[2]-a[2];
@@ -156,12 +174,28 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
       kladny ? h.od<=k && k<h.doK : h.od<k && k<=h.doK);
     return hranyRezu.sort((a,b)=>osa(a,k)-osa(b,k));
   }
+  // Vyložená šambrána pouze na vnějším líci zdi. Řez může končit
+  // uprostřed dvora, proto ignorujeme vzdálenější křídlo.
+  if(detail && !oblouk){
+    const stred=prurezy(0);
+    for(let i=0;i<stred.length;i++){
+      const h=stred[i],s=osa(h,0);
+      if(s<s0 || s>s1 || Math.abs(h.dk)<.74*h.delka || h.od> -r-.185 || h.doK<r+.185)continue;
+      const ven=i%2?.105:-.105;
+      const lem=(l,u,a,b,k,jas)=>kvadr([l,osa(h,l),a],[u,osa(h,u),a],[u,osa(h,u),b],[l,osa(h,l),b],k,jas);
+      for(const q of [-1,1]){
+        lem(q*r,q*(r+.18),pata,vrch,ven,.87);
+        lem(q*r,q*(r+.18),Math.max(pata,vrch-.21),vrch,ven*1.31,1.03);
+      }
+      if(d.y>vrch+.24)lem(-r-.18,r+.18,vrch,vrch+.196,ven*1.51,.94);
+    }
+  }
   for(const k of [-r,r]) {
     const uvnitr=prurezy(k,k<0), za=prurezy(k,k>0);
     for(let i=1;i<uvnitr.length;i+=2) for(let j=1;j<za.length;j+=2) {
-      const a=Math.max(osa(uvnitr[i-1],k),osa(za[j-1],k));
-      const b=Math.min(osa(uvnitr[i],k),osa(za[j],k));
-      if(b>a+eps) plocha([k,a,pata],[k,a,nasada],[k,b,nasada],[k,b,pata],c,.48);
+      const a=Math.max(s0,osa(uvnitr[i-1],k),osa(za[j-1],k));
+      const b=Math.min(s1,osa(uvnitr[i],k),osa(za[j],k));
+      if(b>a+eps) plocha([k,a,pata],[k,a,nasada],[k,b,nasada],[k,b,pata],c,.61,-98.8);
     }
   }
   for(let i=1;i<rezy.length;i++) {
@@ -169,7 +203,8 @@ export function klenba(d,detail,bod,c,barva,otevrene) {
     const strany=prurezy((l+u)/2);
     for(let j=1;j<strany.length;j+=2) {
       const a=strany[j-1],b=strany[j];
-      plocha([l,osa(a,l),y],[u,osa(a,u),v],[u,osa(b,u),v],[l,osa(b,l),y],c,.395);
+      if(osa(a,(l+u)/2)<s0 || osa(b,(l+u)/2)>s1)continue;
+      plocha([l,osa(a,l),y],[u,osa(a,u),v],[u,osa(b,u),v],[l,osa(b,l),y],c,.395,-99);
     }
   }
 }

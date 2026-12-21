@@ -1,4 +1,5 @@
-import { meze, uvnitr } from './prostor.js?v=52053080';
+import { velkaRozpeti } from './visute.js?v=84622dea';
+import { meze, uvnitr } from './prostor.js?v=84622dea';
 
 // Dlouhá zeď plavební komory mívá jen building=yes a výšku.
 // Samotná blízkost řeky nebo typ střechy pro přeznačení domu nestačí.
@@ -59,44 +60,35 @@ function osa(t,teren,hloubka) {
 
 // Souběžné osy na témže mostě musí mít shodné nástupy, délku i směr.
 function soubeh(a,b,mez) {
-  if(a===b || Math.abs(a.d-b.d)>6 || Math.abs(a.x-b.x)>mez || Math.abs(a.z-b.z)>mez) return;
+  if(a===b || (a.t.vrstva??1)!==(b.t.vrstva??1) || Math.abs(a.d-b.d)>6 || Math.abs(a.x-b.x)>mez || Math.abs(a.z-b.z)>mez) return;
   if(Math.abs(a.ux*b.uz-a.uz*b.ux)*a.d>2.5) return;
   const k=(b.x-a.x)*a.uz-(b.z-a.z)*a.ux;
   if(Math.abs(k)>mez || Math.abs(k)<1.9 || Math.abs((b.x-a.x)*a.ux+(b.z-a.z)*a.uz)>4) return;
   return k;
 }
 
-function sjednot(a,b) {
+// Přeneseme řešenou niveletu, včetně průjezdné výšky nad dolní
+// cestou. Volné konce nesmí odskočit ani na švu mapových dlaždic.
+function prenes(a,b,teren,spolecne) {
   const p=a.t.niveleta, q=b.t.niveleta;
   const zpet=a.ux*b.ux+a.uz*b.uz<0;
-  // Souběžná lávka sleduje již vyrovnanou trať. Její samostatné
-  // vzepětí by mohlo zdvihnout jen jednu ze dvou souběžných kolejí.
-  if(a.t.koleje && !b.t.koleje) {
-    let s=0,j=1,zac=0;
-    for(let i=0;i<q.length;i++) {
-      const k=zpet?q.length-1-i:i;
-      if(i) s+=vzd(b.t.p[k],b.t.p[k+(zpet?1:-1)]);
-      const d=s*a.delka/b.delka;
-      while(j<p.length-1 && zac+vzd(a.t.p[j-1],a.t.p[j])<d) {
-        zac+=vzd(a.t.p[j-1],a.t.p[j]);
-        j++;
-      }
-      const delka=vzd(a.t.p[j-1],a.t.p[j]);
-      q[k]=p[j-1]+(p[j]-p[j-1])*Math.min(1,(d-zac)/Math.max(.0001,delka));
+  let s=0,j=1,zac=0;
+  for(let i=0;i<q.length;i++) {
+    const k=zpet?q.length-1-i:i;
+    if(i)s+=vzd(b.t.p[k],b.t.p[k+(zpet?1:-1)]);
+    const d=s*a.delka/b.delka;
+    while(j<p.length-1 && zac+vzd(a.t.p[j-1],a.t.p[j])<d) {
+      zac+=vzd(a.t.p[j-1],a.t.p[j]);
+      j++;
     }
-    return;
-  }
-  const od=Math.max(p[0],zpet?q.at(-1):q[0]), dojezd=Math.max(p.at(-1),zpet?q[0]:q.at(-1));
-  const vyska=Math.max(...p,...q);
-  for(const [osa,zmena] of [[a,false],[b,zpet]]) {
-    let s=0;
-    for(let i=0;i<osa.t.p.length;i++) {
-      if(i) s+=vzd(osa.t.p[i-1],osa.t.p[i]);
-      const f=zmena ? 1-s/osa.delka : s/osa.delka;
-      const line=od+(dojezd-od)*f;
-      const zvedni=Math.min(1,Math.min(f,1-f)*3.2);
-      osa.t.niveleta[i]=line+Math.min(vyska-line,.006*Math.min(a.d,b.d))*zvedni;
-    }
+    const delka=vzd(a.t.p[j-1],a.t.p[j]);
+    const cil=p[j-1]+(p[j]-p[j-1])*Math.min(1,(d-zac)/Math.max(.0001,delka));
+    const u=cil-q[k];
+    if(!k || k===q.length-1 || spolecne && u<=0)continue;
+    // Při výrazném výškovém rozdílu může jít o samostatná tělesa.
+    if(!a.t.koleje && Math.abs(u)>2.6)continue;
+    const posun=Math.min(1,Math.min(s,b.delka-s)/Math.max(.01,Math.abs(u)*19));
+    q[k]=Math.max(teren(...b.t.p[k]),q[k]+posun*u);
   }
 }
 
@@ -132,7 +124,8 @@ export function mostniPole(trasy,teren,stavby=[],hloubka) {
       t.druhaKolej=k;
       b.t.druhaKolej=soubeh(b,a,5.35);
       t.w=b.t.w=Math.min(4.9,Math.abs(k)+.08);
-      sjednot(a,b);
+      prenes(a,b,teren,true);
+      prenes(b,a,teren,true);
       break;
     }
   }
@@ -142,9 +135,14 @@ export function mostniPole(trasy,teren,stavby=[],hloubka) {
     stavidla(a,stavby);
     const kolej=trat.find(b=>soubeh(a,b,5.1));
     if(kolej) {
-      sjednot(kolej,a);
+      prenes(kolej,a,teren,false);
       t.priTrati=true;
       if(!t.sirkaZMapy) t.w=Math.min(3.2,Math.max(1.65,2*Math.abs(soubeh(a,kolej,5.1))-kolej.t.w-.13));
+      continue;
+    }
+    const vozovka=osy.find(b=>!b.t.koleje && b.t.trida!=='path' && soubeh(a,b,(t.w+b.t.w)/2+2.2));
+    if(vozovka) {
+      prenes(vozovka,a,teren,false);
       continue;
     }
     if(t.w>5 && t.podtrida==='pedestrian' && a.voda>16 && a.d>30) {
@@ -159,4 +157,5 @@ export function mostniPole(trasy,teren,stavby=[],hloubka) {
     const pole=Math.min(a.delka*.75,Math.max(a.delka*.5,a.voda+12));
     t.zavesy={delka:a.delka, pole, vyska:Math.min(42,pole*.18)};
   }
+  return velkaRozpeti(osy,teren,hloubka,stavby);
 }

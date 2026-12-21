@@ -1,6 +1,6 @@
 // Výsek fragmentového shaderu. Všechny výpočty skla sdílí jeden materiál.
 // Barvy přecházejí ze sRGB do lineárního prostoru při sestavení zdroje.
-import { skla } from './ctvrt.js?v=52053080';
+import { skla } from './ctvrt.js?v=84622dea';
 
 function linearni(rgb) {
   const hodnoty=[16,8,0].map(posun=>{
@@ -176,11 +176,18 @@ float pric=min(dx,abs(h-.72)*.66);
 if(druh==1. || druh==4.) pric=.36;
 if(druh==18.) pric=min(abs(dx-pul*.33),abs(h-.716)*.48);
 if(druh==19.) pric=abs(h-.823)*.51;
-if(druh==20.) pric=min(dx,abs(h-.724)*.63);
+if(druh==20.) pric=moderni && parter?.36:min(dx,abs(h-.724)*.63);
 if(druh==21.) pric=min(abs(fract(.5+sx*2.5)-.5)*.11,abs(fract(h*4.)-.5)*.13);
 if(druh==23.) pric=min(dx,abs(h-.64)*.67);
 if(druh==24.) pric=min(abs(dx-pul*.334),abs(h-.547)*.51);
-if(druh==7. || druh==15.) pric=min(abs(dx-pul*.33),abs(h-.8)*.55);
+if(druh==7. || druh==15.) {
+  pric=sirka>.64 || sloupec<.55 ? abs(dx-pul*.33) : abs((uvOkna.x-.5)-pul*.18);
+  if(sloupec>.62 || druh==15.)pric=min(pric,abs(h-.78)*.55);
+  if(nahoda<.15 && blizko>.1 && h>.38+3.41*nahoda){
+    sklo=mix(sklo,vec3(.49,.491,.462)*(.79+.21*cos(h*113.)),.72*blizko);
+    svetlo*=.52;
+  }
+}
 if(druh==10.) pric=min(dx,min(abs(h-.81)*.44,abs(dx-pul*.48)));
 if(druh==17.) pric=min(abs(dx-.064),abs(h-.5)*.51);
 if(druh==9.) pric=min(dx,abs(h-.47)*.33);

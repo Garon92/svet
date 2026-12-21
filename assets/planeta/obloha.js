@@ -4,7 +4,7 @@ export const zaklad = `
 uniform float cas, sirka, den, teplo, mraky, mlha, vitr, vyska;
 uniform vec3 opar, sun, pocatek;
 uniform float kapky;
-uniform vec2 smerVetru, unos;
+uniform vec2 smerVetru, unos, polohaMraku;
 uniform sampler2D poleSumu, hloubka;
 uniform bool jezero;
 
@@ -74,7 +74,7 @@ vec3 vykresli(vec3 dir){
   }
   if(y<=.001) return rgb;
   float zakal=smoothstep(.001,.12,y)*(1.-smoothstep(.0018,.008,mlha));
-  vec2 q=p*vec2(2.12,2.44)+vec2(27.5,19.5)-unos*.017;
+  vec2 q=p*vec2(1.95,2.26)+polohaMraku-unos*.017;
   float pruhy=hustota((otoc*q)*vec2(.81,3.6)+vec2(53.3-cas*.014,7.6));
   vec3 vysoke=mix(vec3(.01,.017,.041),vec3(.87,.916,.99),den);
   vysoke=mix(vysoke,vec3(1.,.462,.305),teplo*.85);
@@ -85,7 +85,10 @@ vec3 vykresli(vec3 dir){
   // Horní část kupovitého oblaku protne paprsek blíž k pozorovateli.
   float vrsek=hustota(q-p*vec2(.263,.336)+.051*deformace);
   float husty=max(hmota,vrsek-.044);
-  float prah=.606-.342*mraky;
+  // Slunečný režim mívá volné nebe a jemné vysoké pruhy. V oblačném
+  // se drobné kupy spojují do větších celků.
+  float prah=.682-.414*mraky;
+  husty+=.112*(sum(q*.24)-.5);
   float kryti=smoothstep(prah-.034,prah+.1,husty);
   float osvit=hustota(q+.182*sun.xz+vec2(.041,.065));
   float prusvit=clamp(.67-(osvit-prah)*1.79+(husty-osvit)*1.87+(vrsek-hmota)*1.07,.0,1.);

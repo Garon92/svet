@@ -1,6 +1,6 @@
 // Původní krátké vzorky. Vznikají lokálně z šumu, mechanických pulzů a
 // rezonancí, bez mikrofonu, nahrávek řeči a stahování zvukových souborů.
-import { generator } from './prostor.js?v=52053080';
+import { generator } from './prostor.js?v=84622dea';
 export function banka(ctx) {
   const f=Math.min(24000,ctx.sampleRate), nahoda=generator('vlny na brehu');
   function vlna(delka, vzorek, smycka=false) {
@@ -93,5 +93,21 @@ export function banka(ctx) {
     return Math.min(1,t*73)*Math.exp(-4.9*t)*(
       .195*Math.sin(hlas)+.314*Math.sin(hlas*2)+.252*Math.sin(hlas*3.01)+.217*Math.sin(hlas*5)+r*.14);
   });
-  return { sum, vitr, motor, hlasy, krok, zvonek, retez, kridla, skrek, cikady, kvaknuti, kachna };
+  const nafta=vlna(1.8,(t,r)=>{
+    const a=2*Math.PI*40*t+.071*Math.sin(2*Math.PI*t*10);
+    const zapal=Math.max(0,Math.sin(a))**9;
+    return .34*Math.sin(a)+.21*Math.sin(a*.5)+.19*Math.sin(2*a+.55)+
+      .074*Math.sin(3*a)+.14*Math.sin(4*a)+zapal*(.39*r+.18*Math.sin(a*9));
+  },true);
+  const elektromotor=vlna(1.5,(t,r)=>{
+    const a=2*Math.PI*220*t+.056*Math.sin(2*Math.PI*12*t);
+    return .21*Math.sin(a)+.135*Math.sin(1.5*a)+.067*Math.sin(2*a)+
+      .022*Math.sin(a*5)+.021*r;
+  },true);
+  const prevod=vlna(.24,(t,r)=>Math.exp(-t*27)*(.42*r+.58*Math.sin(2*Math.PI*(148-148*t)*t)));
+  const dvere=vlna(.42,(t,r)=>{
+    const u=t-.067, naraz=u<0?0:Math.exp(-u*21);
+    return .52*r*Math.exp(-t*65)+naraz*(.3*r+.69*Math.sin(2*Math.PI*(95-90*u)*u));
+  });
+  return { sum, vitr, motor, nafta, elektromotor, prevod, dvere, hlasy, krok, zvonek, retez, kridla, skrek, cikady, kvaknuti, kachna };
 }

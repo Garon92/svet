@@ -1,12 +1,13 @@
 // Společná síť s domy, polohy v místních metrech od středu objektu.
 // Vzdálená varianta ponechá siluety velkých objektů a barvy průčelí.
-import { omez } from './prostor.js?v=52053080';
+import { omez } from './prostor.js?v=84622dea';
 
 const kov=0x46525a,ocel=0x9ca7a9,bila=0xf2eee3,tmava=0x263039,svetlo=0xffdb72,sklo=0x537586,
   cervena=0xc5382d,drevo=0xa46939,modra=0x29659b,zluta=0xecaa32,zelena=0x2d8464;
 const barvy=[cervena,zluta,modra,zelena,0xd66b32,0x4c969a];
 const tau=2*Math.PI;
-const daleko=new Set(['majak','kolo','kolotoc','benzin','trh','stanek','volnyPad','pout','metro','domecek','houpacka']);
+const daleko=new Set(['majak','kolo','kolotoc','benzin','trh','stanek','volnyPad','pout','metro','domecek','houpacka',
+  'skluzavka','prolezacka','pisek','vahadlo','tocidlo','pruzina','sit','kladina','trampolina']);
 export function postavMisto(a,detail,plocha,pozice=()=>0){
   if(!detail && !daleko.has(a.druh))return;
   const {x,y,z,dx,dz,druh,l,w,poradi=0}=a;
@@ -302,15 +303,92 @@ export function postavMisto(a,detail,plocha,pozice=()=>0){
       const u=(i/n-.46)*l,k=((i*3)%7/7-.42)*w;
       kv(u,.352,k,.268,.131,.253,[cervena,zluta,bila,0x93579b][i%4]);
     }
-  }else hriste(druh,detail,{q,kv,tyc,stojka,valec,deska},w);
+  }else hriste(druh,detail,{q,kv,tyc,stojka,valec,deska},w,c);
 }
 
-function hriste(druh,detail,{q,kv,tyc,stojka,valec,deska},w){
-  if(druh==='houpacka'){
+function hriste(druh,detail,{q,kv,tyc,stojka,valec,deska},w,c){
+  if(!detail){
+    // Siluety bez provazů, úchytů a šroubů. Zachováme druh a umístění
+    // atrakce, i když se při letu přepne okolí do úsporné geometrie.
+    if(druh==='houpacka'){
+      for(const i of [-1,1])for(const s of [-1,1]){
+        q([i*1.89,-.15,s],[i*1.89,-.15,s+.16],[i*1.89,2.52,.16],[i*1.89,2.52,0],drevo);
+      }
+      kv(0,2.51,0,4,.2,.17,zluta);
+    }else if(druh==='skluzavka'||druh==='domecek'){
+      const dum=druh==='domecek',r=dum?.79:.46;
+      kv(-1.18,dum?1.31:.87,0,2*r,dum?2.75:1.88,2*r,dum?modra:zelena);
+      if(dum)for(const s of [-1,1])q([-2.14,2.65,s*.97],[-.2,2.65,s*.97],[-.2,3.33,0],[-2.14,3.33,0],c);
+      q([-1.18+r,1.38,.4],[-1.18+r,1.38,-.4],[1.17+r,.35,-.4],[1.17+r,.35,.4],zluta);
+    }else if(druh==='sit'){
+      stojka(0,0,-.17,3.3,.09,modra);
+      for(let i=0;i<6;i++)tyc([0,3.2,0],[2.12*Math.cos(i*tau/6),0,2.12*Math.sin(i*tau/6)],.056,c,3);
+    }else if(druh==='prolezacka'){
+      for(const x of [-1,1])for(const z of [-1,1])stojka(x,z,-.11,2.22,.084,modra);
+      for(const z of [-1,1])kv(0,2.22,z,2,.11,.13,zluta);
+    }else if(druh==='vahadlo'||druh==='kladina'){
+      tyc([-1.4,.34,0],[1.4,druh==='vahadlo'?.94:.34,0],.16,zluta);
+    }else if(druh==='pruzina'){
+      kv(0,.68,0,.94,.46,.39,c);
+    }else if(druh==='pisek')kv(0,.035,0,w,.21,w,0xe3c996);
+    else {
+      deska(0,0,.21,1.16,modra,8);
+      if(druh==='tocidlo')stojka(0,0,-.17,1.12,.074,cervena);
+    }
+    return;
+  }
+  if(druh==='pruzina'){
+    const pruz=i=>[.105*Math.cos(i*.79),.095+i*.014,.105*Math.sin(i*.79)];
+    valec(0,0,-.16,.114,.19,.19,kov,7);
+    for(let i=0;i<25;i++)tyc(pruz(i),pruz(i+1),.033,kov,3);
+    kv(0,.49,0,.58,.103,.38,zluta);
+    // Sedátko na pružině ve tvaru koníka.
+    for(const s of [-1,1]){
+      const z=s*.179;
+      tyc([-.41,.72,z],[.34,.4,z],.146,c);
+      tyc([.28,.51,z],[.33,.94,z],.159,c);
+      kv(.42,.93,z,.391,.205,.135,c);
+      kv(.28,1.09,z,.071,.168,.1,c);
+      kv(.38,.968,z+s*.082,.06,.053,.015,tmava);
+    }
+    for(const h of [.31,.84])tyc([.26,h,-.36],[.26,h,.36],.053,modra,6);
+  }else if(druh==='sit'){
+    stojka(0,0,-.22,3.61,.111,modra);
+    valec(0,0,3.47,3.65,.17,.082,zluta,8);
+    const roh=(i,t)=>[2.12*t*Math.cos(i*tau/6),3.49*(1-t)-.036,2.12*t*Math.sin(i*tau/6)];
+    for(let i=0;i<6;i++){
+      tyc(roh(i,0),roh(i,1),.044,c,5);
+      for(let j=1;j<=6;j++){
+        const a=roh(i,j/7),b=roh(i+1,j/7);
+        tyc(a,b,.026,j%3===0?modra:c);
+        if(j>2)tyc(a,roh(i+1,(j-1)/7),.018,kov,3);
+        stojka(a[0],a[2],a[1]-.055,a[1]+.057,.069,zluta);
+      }
+    }
+  }else if(druh==='kladina'){
+    for(const s of [-1,1])kv(s*1.16,.136,0,.24,.49,.21,modra);
+    kv(0,.411,0,3.1,.155,.184,drevo);
+    for(const i of [-1,0,1])stojka(i,.41,-.14,1.35,.052,c);
+    tyc([-1,1.35,.41],[1,1.35,.41],.037,zluta,6);
+  }else if(druh==='trampolina'){
+    deska(0,0,.204,1.01,0x29313a,16);
+    valec(0,0,-.1,.241,1.145,1.175,modra,16);
+    valec(0,0,.241,.205,1.175,.99,c,16);
+    for(let i=0;i<24;i++){
+      const x=Math.sin(i*tau/24),z=Math.cos(i*tau/24);
+      tyc([x*.83,.211,z*.83],[x, .211,z],.016,ocel,3);
+    }
+  }else if(druh==='houpacka'){
     for(const i of [-1,1]){
       for(const s of [-1,1])tyc([i*1.89,-.18,s*1.03],[i*1.89,2.52,0],.088,drevo);
       for(const s of [-1,1])tyc([i*.8+s*.29,.49,-.18],[i*.8+s*.29,2.51,0],.021,kov);
       kv(i*.8,.48,-.18,.67,.075,.39,modra);
+      kv(i*1.89,1.13,0,.124,.119,1.15,c);
+      for(const s of [-1,1])kv(i*.8+s*.29,2.414,0,.095,.134,.159,kov);
+      if(i<0){
+        kv(-.8,.58,.019,.61,.173,.073,modra);
+        for(const s of [-1,1])kv(-.8+s*.29,.581,-.18,.055,.17,.39,modra);
+      }
     }
     kv(0,2.51,0,4,.2,.17,zluta);
   }else if(druh==='skluzavka'||druh==='domecek'){
@@ -321,12 +399,20 @@ function hriste(druh,detail,{q,kv,tyc,stojka,valec,deska},w){
     kv(-1.18,1.31,0,2*r,.133,2*r,drevo);
     for(const s of [-1,1]){
       kv(-1.18,1.71,r*s,2*r,.62,.074,s<0?zelena:modra);
-      if(dum)q([-2.14,2.65,s*.97],[-.2,2.65,s*.97],[-.2,3.33,0],[-2.14,3.33,0],cervena);
+      if(dum){
+        q([-2.14,2.65,s*.97],[-.2,2.65,s*.97],[-.2,3.33,0],[-2.14,3.33,0],c);
+        kv(-1.17,2.621,s*.955,1.95,.104,.067,drevo);
+        const u=-1.18+s*.932;
+        q([u,2.63,-.955],[u,2.63,.955],[u,3.33,0],[u,3.33,0],drevo);
+        for(let i=-1;i<=1;i++)kv(-1.17+i*.39,1.721,s*(r+.048),.23,.371,.038,zluta);
+        tyc([-1.98,2.09,s*r],[-.39,2.09,s*r],.046,zluta,6);
+      }
     }
     const p=(u,s,h)=>[-1.18+r+u*2.35,1.38-u*1.037-.184*Math.sin(Math.PI*u)+h,s*.4];
     for(let i=0;i<5;i++){
       const a=i/5,b=(i+1)/5;
       q(p(a,1,0),p(b,1,0),p(b,-1,0),p(a,-1,0),ocel);
+      for(const s of [-1,1])tyc(p(a,s,.181),p(b,s,.181),.032,c,5);
       for(const s of [-1,1])q(p(a,s,0),p(b,s,0),p(b,s,.182),p(a,s,.182),zluta);
     }
     for(const s of [-1,1])stojka(p(.93,s,0)[0],s*.34,-.16,.36,.044,kov);

@@ -49,7 +49,9 @@ vysvětluje panel **Data**.
 | První a třetí osoba, dalekohled | V, B | Pohled, Přiblížit |
 | Uložit snímek do deníku | F | Vyfotit |
 | Poznat věc v krajině | Kliknout přímo na věc, P pro střed | Klepnout na věc nebo Poznat |
-| Čas, roční období, počasí a zvuk | T | Hodiny |
+| Čas, roční období, počasí a hlasitost | T | Hodiny |
+| Zapnout či vypnout zvuk | Z | Reproduktor |
+| Najít hřiště nebo průchod | N | Ovládání → V okolí |
 | Výhled bez panelů a návrat | C | Hodiny → Schovat panely, oko v rohu |
 | Přesun k blízkému chodníku nebo pěšině | U | Název místa → Přejít na ulici |
 | Zvýraznění původu dat | M | Ovládání → M nebo Data → Zvýraznit původ v krajině |
@@ -66,6 +68,13 @@ a kolizí. Odstavené auto si pamatuje právě načtená oblast.
 Přistání z glóbu zachová vybraný bod i na střeše. **Přejít na ulici** hledá v okruhu
 150 m místo na chodníku nebo pěší cestě s výhledem ve směru ulice. Volba se ukáže,
 pokud hra najde vhodný bod. Jde o pomůcku při prohlížení virtuální krajiny.
+
+V nabídce **V okolí** máš nejbližší hřiště a průchod v načtené části
+modelu do 950 m. Název zapne šipku a údaj o vzdálenosti vzdušnou čarou.
+Klepnutím na šipku ji zase schováš. Tlačítko **Přejít** přesune pěšího
+hráče před vchod nebo k vybavení hřiště. Hra zkontroluje povrch a průchozí
+prostor před cílem. Když ho nenajde, ukáže jen směr. Označení „z mapy“
+se týká umístění cíle. Přesná velikost a vzhled bývají odhadem.
 
 Nad vodou tě jetpack udrží ve vzduchu. V nápovědě můžeš kdykoli obnovit výchozí pozici.
 **Data** ukazují polohu, výšku, typ nejbližšího povrchu nebo půdorys pod hráčem.
@@ -226,6 +235,9 @@ DOTYK=1 node tools/test_planeta_rizeni.cjs
 WEBKIT=1 node tools/test_planeta_rizeni.cjs
 node tools/test_planeta_hloubka.cjs
 WEBKIT=1 node tools/test_planeta_hloubka.cjs
+node tools/test_planeta_snimek.cjs
+node tools/test_planeta_okoli.cjs
+DOTYK=1 node tools/test_planeta_okoli.cjs
 node tools/test_planeta_zvuk.cjs
 node tools/test_planeta_obdobi.cjs
 WEBKIT=1 node tools/test_planeta_obdobi.cjs
