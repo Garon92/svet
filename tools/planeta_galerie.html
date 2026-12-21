@@ -91,6 +91,13 @@ dialog img{max-height:76vh;object-fit:contain;margin:12px auto;width:min(1240px,
 [hidden]{display:none!important}
 @media(max-width:945px){.uvod,.grid{grid-template-columns:1fr}.procenta{grid-template-columns:1fr 1fr}.uvod p{margin-top:6px}dl{max-width:550px}.uvod{gap:12px}.grid{gap:14px}figcaption small{display:none}#mistni{max-width:60vw}}
 @media(max-width:720px){main{padding-top:15px}#pohledy{grid-template-columns:1fr}.metriky{gap:14px}.procenta{grid-template-columns:1fr}#mistni{max-width:calc(100vw - 150px)}#poradi{margin-left:0}nav{gap:8px}#prepinac button{font-size:13px}.logo span{display:none}figcaption small{display:block}.info{margin-bottom:14px}.sada button{padding:6px 9px}dd span{margin:0 3px}}
+#doklady summary{color:var(--mint)}
+#zaber{position:relative;max-width:960px;margin:12px auto}
+#zaber img{display:block;width:100%;height:auto}
+#zaber svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 2px #151b1e)}
+#zdroje a{display:inline-block;margin:3px 12px 3px 0}
+#barvy{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+#doklady input{accent-color:var(--mint)}
 </style>
 </head>
 <body><main>
@@ -101,7 +108,7 @@ dialog img{max-height:76vh;object-fit:contain;margin:12px auto;width:min(1240px,
 </div>
 <nav aria-label="Výběr místa">
 <div class="sada"><button data-krok="-1" aria-label="Předchozí místo">←</button><select id="mistni" aria-label="Místo"></select><button data-krok="1" aria-label="Další místo">→</button></div>
-<select id="filtr" aria-label="Skupina míst"><option value="vse">Všechna místa</option><option value="kontrola">Kontrolní vzorek</option><option value="vyvoj">Vývojový vzorek</option><option value="minus">Pokles shody ploch</option><option value="plus">Růst shody ploch</option></select>
+<select id="filtr" aria-label="Skupina míst"><option value="vse">Všechna místa</option><option value="kontrola">Kontrolní vzorek</option><option value="vyvoj">Vývojový vzorek</option><option value="obrysy">S projekcí na fotku</option><option value="minus">Pokles shody ploch</option><option value="plus">Růst shody ploch</option></select>
 <div class="sada" id="prepinac"><button data-mod="tri" aria-pressed="true">Vedle sebe</button><button data-mod="real">Foto a hra</button><button data-mod="pred">Před a po</button></div>
 </nav>
 <div class="info"><h2 id="nazev"></h2><span id="trida"></span><span id="varovani"></span><span class="cislo" id="poradi"></span></div>
@@ -114,17 +121,25 @@ dialog img{max-height:76vh;object-fit:contain;margin:12px auto;width:min(1240px,
 <section id="posuv" hidden><div class="radek"><span id="vlevo"></span><span>Po úpravách</span></div><div class="pres"><img alt="Původní pohled"><img class="nova" alt="Nová simulace"></div><input id="pomer" type="range" min="0" max="100" value="50" aria-label="Rozdělení snímků"></section>
 <div id="popis" class="cislo"></div>
 <div class="grid"><section><p id="postreh"></p><p id="hodnoceni" class="male"></p></section><div class="metriky" id="mereni"></div></div>
+<details class="metoda" id="doklady">
+<summary id="kolik">Kam se odhady promítnou na fotce?</summary>
+<p id="stav"></p>
+<div id="obraz"><label><input id="ukaz" type="checkbox" checked> Zobrazit odhadnuté obrysy</label>
+<div id="zaber"><img id="preklad" alt="Odložená fotografie s polohami odhadů"><svg id="vrstva" aria-label="Promítnuté obrysy"></svg></div>
+<div id="barvy"><span style="color:#ffdc81">Okna</span><span style="color:#8bf6ae">Stromy</span><span style="color:#89daff">Keře a živé ploty</span><span style="color:#ff9ebe">Horní hrana budovy</span></div>
+<p>Obrysy vycházejí z dalších snímků ulice a z mapy. Při najetí na obrys uvidíš počet zdrojů. Jistota vyjadřuje soulad vstupů a geometrie. Hodnota 70 ze 100 neznamená 70% pravděpodobnost správnosti. Vynecháváme středy skryté za jinými půdorysy. Tvar koruny je přibližný, některé překážky a odchylky kompasu v projekci zůstávají.</p></div>
+</details>
 <details class="metoda" id="rozhlidka" hidden><summary>Rozhlédnout se ve hře ze stejného místa</summary>
 <p>Fotografie zůstává stejná. Otáčíš jen herní kameru po 45°. Vyzkoušej, jestli se neliší směr zapsaný ve fotce od pohledu fotografa. Tyto záběry vznikly při samostatném přistání a nebodují se.</p>
 <div class="sada" id="azimut"></div>
 <div class="dvojice"><div><b id="fotoSmer"></b><img id="fotoRef" alt="Původní fotografie"></div><div><b id="hraSmer"></b><img id="otoceny" alt="Otočená kamera ve hře"></div></div></details>
-<details class="metoda"><summary>Z jakých dat hra postavila okolí?</summary><div id="mapy"></div>
-<p>Údaje platí pro celý načtený výřez. Dům se může skládat z více částí, ulici tvoří více úseků. Síťové zdroje, jejich dostupnost i způsob zpracování se mezi běhy mohou lišit. Fotografie ze stejné série jako srovnávací snímek jsme při měření vynechali.</p></details>
-<details class="metoda"><summary>Jaké části výhledu počítač rozpoznal?</summary><p>Podíl obrazu v procentech. V každé řadě je nejdřív fotografie, pak původní hra a nakonec nová hra. Rozpoznávání se může mýlit.</p><div id="tridy" class="procenta"></div></details>
+<details class="metoda"><summary>Z jakých dat hra postavila okolí?</summary><div id="mapy"></div><div id="zdroje"></div>
+<p>Údaje platí pro celý načtený výřez. Dům se může skládat z více částí, ulici tvoří více úseků. U pevného výřezu dostaly obě verze stejné podklady. Fotku použitou ke srovnání jsme vyřadili ze vstupů. Další záběry mohou být ze stejné série.</p></details>
+<details class="metoda"><summary>Které tóny a hrany převažují?</summary><p>Podíl obrazu v procentech. V každé řadě je nejdřív fotografie, pak původní hra a nakonec nová hra. Tóny měříme podle barev a kontrastu sousedních pixelů.</p><div id="tridy" class="procenta"></div></details>
 <details class="metoda"><summary>Výsledky všech míst a postup měření</summary><div id="postup"></div><div id="prehl"></div>
-<p>Z katalogu Panoramax jsme před testem vybrali otevřeně licencované snímky s údaji o poloze, směru a objektivu. Dva interiéry a detail plánu se do srovnání ulic nezapočítaly. Vývojové záběry pomáhaly najít chyby, kontrolní místa byla vyčleněna před úpravami. Referenční série se při měření vynechaly z fotografického průzkumu obou verzí.</p>
+<p>Z katalogu Panoramax jsme před testem vybrali otevřeně licencované snímky s údaji o poloze, směru a objektivu. Vybrali jsme místa s několika blízkými pohledy. Vývojové záběry pomáhaly najít chyby. Zbylá místa jsme vyčlenili ke kontrole před vyhodnocením nové verze. Oba výpočty dostaly až sedm dalších pohledů. Jedna odložená fotografie z místa slouží pouze ke srovnání.</p>
 <p>U fotek držíme poměr stran a úhel objektivu, u panoramat používáme perspektivní výřezy po 90°. Předpokládaná výška fotoaparátu je 1,65 m u běžného snímku a 2,25 m u panoramatu. V obou verzích hry nastavujeme přibližnou hodinu a roční období podle fotografie, počasí na slunce. Skutečnou polohu, náklon ani čas fotoaparátu nelze vždy spolehlivě ověřit. Člověk, který drží telefon, také může mířit jinam, než udává kompas.</p>
-<p>Shoda ploch porovnává v 16 částech obrazu podíl devíti skupin rozpoznaných modelem <a href="https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512">SegFormer B0</a>. Shoda hran porovnává v těchto částech množství, sílu a směr kontrastních obrysů. Obě stupnice mají 0 až 100 bodů. Stejná barva oblohy, přesnost jednotlivé adresy ani počet správných budov se z nich vyčíst nedají.</p>
+<p>Shoda ploch porovnává v 16 částech obrazu podíl devíti skupin určených pevnými pravidly podle barev, světlosti a členitosti. Světlý vršek zahrnuje i světlé stěny splývající s oblohou. Shoda hran porovnává v těchto částech množství, sílu a směr kontrastních obrysů. Obě stupnice mají 0 až 100 bodů. Stejná barva oblohy, přesnost jednotlivé adresy ani počet správných budov se z nich vyčíst nedají.</p>
 <p>Každé místo má v hlavním výsledku jeden hlas. Vedlejší směry panoramat počítáme zvlášť. Mapové podklady se během stahování mohou měnit a provoz v ulicích je simulovaný. Výsledky popisují jen dostupný vzorek, který se soustředí hlavně na evropské lokality. Vypovídají málo o místech bez snímků.</p>
 </details>
 <footer><span id="autor"></span><a href="https://docs.panoramax.fr/federated-catalog/">Katalog Panoramax ↗</a></footer>
@@ -191,7 +206,8 @@ function prepni(){
  $('smer').hidden=k.uhly.length===1;
  k.uhly.forEach((v,n)=>{
    const b=document.createElement('button');
-   b.textContent=['Vpřed','Vpravo','Dozadu','Vlevo'][v.u/90]+' · '+Math.round(v.heading)+'°';
+   b.textContent=['Vpřed','Vpravo','Dozadu','Vlevo'][v.u/90]+' · '+Math.round(v.heading)+'°'+(v.dukazy?.length?' ◇':'');
+   if(v.dukazy?.length)b.title='Lze promítnout odhady na fotku';
    b.setAttribute('aria-pressed',j===n);
    b.onclick=()=>{j=n;prepni();$('smer').children[n].focus({preventScroll:true})};
    $('smer').append(b);
@@ -208,7 +224,7 @@ function prepni(){
  $('popis').textContent=[k.lat.toFixed(5)+'°, '+k.lon.toFixed(5)+'°',gps,'směr '+fmt(v.heading)+'°','záběr '+fmt(k.fov)+'°','výška odhadem '+k.height.toLocaleString('cs-CZ')+' m',k.datum.slice(0,10)].join('  ·  ');
  const rozdil=Object.keys(v.real).filter(q=>q!=='ostatní').sort((a,b)=>Math.abs(v.real[b]-v.po.podily[b])-Math.abs(v.real[a]-v.po.podily[a]))[0];
  const odchylka='Největší rozdíl v podílu obrazu má kategorie „'+rozdil+'“. Na fotce zabírá '+fmt(v.real[rozdil])+' %, v nové hře '+fmt(v.po.podily[rozdil])+' %.';
- const prvky=['Podrobné mapové dlaždice','Části budov','Úseky cest','Využité snímky z ulice','Upravené fasády podle snímků','Družicový podklad'];
+ const prvky=['Podrobné mapové dlaždice','Části budov','Úseky cest','Využité snímky z ulice','Upravené fasády podle snímků','Družicový podklad','Upravené kamery','Body ze tří a více pohledů','Stěny podle více snímků','Osy oken','Řady oken','Odhadnuté výšky','Stromy z fotografií','Keře a živé ploty z fotografií'];
  const t=document.createElement('table');
  t.innerHTML='<thead><tr><th>Zdroj nebo prvek</th><th>Dřív</th><th>Nyní</th></tr></thead>';
  const telo=t.createTBody();
@@ -220,8 +236,39 @@ function prepni(){
    }
  }
  $('mapy').replaceChildren(t);
- $('postreh').textContent=pozorovani[v.key]||odchylka;
- $('hodnoceni').textContent=(orig?'Hlavní výhled. ':'Vedlejší směr panoramatu. ')+(pozorovani[v.key]?odchylka:'Body hodnotí podobnost obrazu. Nepotvrzují správnost konkrétních detailů.');
+ $('zdroje').replaceChildren();
+ for(const p of k.prameny||[]){
+   const link=document.createElement('a');
+   link.href='https://api.panoramax.xyz/api/collections/'+p.sada+'/items/'+p.id;
+   link.textContent=p.autor+' · '+p.rok+' · '+p.licence;
+   $('zdroje').append(link);
+ }
+ const tvary=v.dukazy||[], pocet=tvary.filter(d=>d.druh!=='obrys').length;
+ const pocetHran=tvary.some(d=>d.druh==='obrys');
+ $('kolik').textContent='Kam se odhady promítnou na fotce?'+(tvary.length?'  ·  '+(pocet?'počet tvarů '+pocet:'')+(pocetHran?(pocet?' a horní hrana':'horní hrana'):''):'');
+ $('obraz').hidden=!tvary.length;
+ $('stav').textContent=tvary.length?'Promítáme ze stejné pozice a pod stejným úhlem jako při hodnocení. Vypni obrysy pro kontrolu detailu.':'V tomto směru nemáme odhad, který lze promítnout. U panoramatu zkus jiný směr.';
+ const svg=$('vrstva');
+ svg.replaceChildren();
+ if(tvary.length){
+   $('preklad').src=img(v,'real');
+   svg.setAttribute('viewBox','0 0 960 '+Math.round(k.ratio*960));
+   const barvy={strom:'#8bf6ae',ker:'#89daff',plot:'#89daff',okno:'#ffdc81',obrys:'#ff9ebe'};
+   for(const tvar of tvary){
+     const g=document.createElementNS(svg.namespaceURI,tvar.druh==='obrys'?'polyline':'polygon');
+     const c=barvy[tvar.druh];
+     g.setAttribute('points',tvar.body.map(p=>p.join(',')).join(' '));
+     g.setAttribute('stroke',c);g.setAttribute('stroke-width',2.45);
+     g.setAttribute('fill',tvar.druh==='obrys'?'none':c+'21');
+     const t=document.createElementNS(svg.namespaceURI,'title');
+     t.textContent='Počet záběrů '+tvar.n+' · jistota '+tvar.jistota+' ze 100';
+     g.append(t);svg.append(g);
+   }
+ }
+ $('ukaz').onchange=()=>svg.style.display=$('ukaz').checked?'':'none';
+ const postreh=v.postreh||pozorovani[v.key];
+ $('postreh').textContent=postreh||odchylka;
+ $('hodnoceni').textContent=(orig?'Hlavní výhled. ':'Vedlejší směr panoramatu. ')+(postreh?odchylka:'Body hodnotí podobnost obrazu. Nepotvrzují správnost konkrétních detailů.');
  $('mereni').innerHTML=Object.entries(mena).map(([m,t])=>'<div>'+t+['pred','po'].map((h,n)=>{
     const x=v[h][m];
     return '<div class="sl">'+(n?'Nyní':'Dřív')+'<div class="kolej"><i style="width:'+(x||0)+'%"></i></div><span class="cislo">'+fmt(x)+'</span></div>';
@@ -237,14 +284,15 @@ function prepni(){
 function vyber(prvni){
  if(!data.length)return;
  const f=$('filtr').value;
- seznam=data.filter(k=>f==='vse'||(f==='kontrola'?k.kontrola:f==='vyvoj'?!k.kontrola:f==='plus'?k.uhly[0].po.body>k.uhly[0].pred.body:k.uhly[0].po.body<k.uhly[0].pred.body));
+ seznam=data.filter(k=>f==='vse'||(f==='kontrola'?k.kontrola:f==='vyvoj'?!k.kontrola:f==='obrysy'?k.uhly.some(u=>u.dukazy?.length):f==='plus'?k.uhly[0].po.body>k.uhly[0].pred.body:k.uhly[0].po.body<k.uhly[0].pred.body));
  if(!seznam.length){$('filtr').value='vse';return vyber(prvni)}
  i=Math.max(0,seznam.findIndex(k=>k.uhly.some(v=>v.key===prvni)));
  j=Math.max(0,seznam[i].uhly.findIndex(v=>v.key===prvni));
+ if(f==='obrysy'&&!seznam[i].uhly[j].dukazy?.length)j=seznam[i].uhly.findIndex(v=>v.dukazy.length);
  $('mistni').replaceChildren(...seznam.map(k=>new Option(k.title,k.key)));
  prepni();
 }
-function krok(d){if(!seznam.length)return;i=(i+d+seznam.length)%seznam.length;j=0;prepni()}
+function krok(d){if(!seznam.length)return;i=(i+d+seznam.length)%seznam.length;j=$('filtr').value==='obrysy'?seznam[i].uhly.findIndex(v=>v.dukazy.length):0;prepni()}
 $('mistni').onchange=e=>vyber(e.target.value);
 $('filtr').onchange=()=>vyber(seznam[i].key);
 document.querySelectorAll('button[data-krok]').forEach(b=>b.onclick=()=>krok(+b.dataset.krok));

@@ -1,8 +1,8 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=84622dea';
-import { vstupProdejny } from './obchodni-dum.js?v=84622dea';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=baaf51ea';
+import { vstupProdejny } from './obchodni-dum.js?v=baaf51ea';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
@@ -212,7 +212,7 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
     }
     if (statek) lista(rimsa,0,L,v-.273,v-.137,.23);
   }
-  if ((historicky || statek || a===typ.okenice) && L>4.8 && osy.n<=12 && rozpocet.vyzdoba>30) {
+  if (!osazeni.foto && (historicky || statek || a===typ.okenice) && L>4.8 && osy.n<=12 && rozpocet.vyzdoba>30) {
     const horni=patra>1 && !statek;
     const zaklad=horni ? h : h-krok;
     const parapet=zaklad+krok*(.96-osazeni.vyska)*.56;

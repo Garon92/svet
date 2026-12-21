@@ -19,6 +19,7 @@ const sportovni=new Set(['sports_hall','sports_centre','fieldhouse','arena','ice
 const technicke=new Set(['tank','storage_tank','silo','digester','gasometer','cooling_tower','watertower','water_tower']);
 const hala=new Set(['warehouse','hangar','manufacture','industrial','factory','farm_auxiliary','stable','depot']);
 const kulturni=new Set(['theatre','theater','cinema','museum','exhibition_hall','auditorium','opera','concert_hall']);
+export const jeSal=b=>kulturni.has(b.typ);
 const bezna=new Set(['house','houses','apartments','residential','dormitory','detached','commercial','office','hotel',
   'retail','school','hospital','university','terrace','mixed_use','bungalow','semidetached_house']);
 const asie=new Set(['CHN','TWN','KOR','PRK','JPN','VNM','MNG']);

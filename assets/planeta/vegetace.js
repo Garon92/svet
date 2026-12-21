@@ -1,8 +1,8 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { druhStromu } from './skladba.js?v=84622dea';
-import { generator, povrch } from './prostor.js?v=84622dea';
+import { druhStromu } from './skladba.js?v=baaf51ea';
+import { generator, povrch } from './prostor.js?v=baaf51ea';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -141,10 +141,62 @@ export function atlasListi() {
 
 // Bezindexové opakování vrcholů by výrazně zdražilo zejména palmové listy.
 // Kmeny i listy proto sdílejí indexovanou síť, materiál a stínový průchod.
+// Výška je normalizovaná na modelovou hodnotu 12 m a poloměr na
+// 4 m. Spodní větve plynule navážou na kmen pod skutečnou korunou.
+function upravFotokorunu(typ,body,uv) {
+  if(!(typ>=10 && typ<=15))return;
+  let od=Infinity,doY=-Infinity,r=0;
+  for(let i=0;i<body.length;i+=3) {
+    const j=i/3*2;
+    if(uv[j]>.50 && uv[j]<.584 && uv[j+1]>.416 && uv[j+1]<.5)continue;
+    od=Math.min(od,body[i+1]);doY=Math.max(doY,body[i+1]);
+    r=Math.max(r,Math.hypot(body[i],body[i+2]));
+  }
+  if(!(r>0 && doY>od))return;
+  const ker=typ===14,vrch=ker?2:12,zac=ker?0:typ===15?.54*vrch:[.16,.33,.49,.63][typ-10]*vrch;
+  for(let i=0;i<body.length;i+=3) {
+    const y=body[i+1];
+    body[i+1]=y<od && od>0 ? y*zac/od : Math.min(vrch,zac+(vrch-zac)*(y-od)/(doY-od));
+    const s=(ker?1.32:4.7)/r;
+    body[i]*=s;body[i+2]*=s;
+  }
+}
+
+// Měníme pouze data instancí, pro které existují měření z odpovídající
+// části roku. Koruny v bezprostředním okolí dostanou slabší lokální odhad.
+export function prusvitKorun(geo,info,dil,indexy) {
+  if(!info || !geo.userData.opada)return;
+  let pole;
+  for(const [j,i] of indexy.entries()){
+    const b=info.objekty[dil.fotoStromy?.[i/7]];
+    const x=dil.les[i],z=dil.les[i+2];
+    if(!b && (!(info.jaro||info.podzim)||Math.abs(x)>200||Math.abs(z)>200))continue;
+    const vliv=k=>{
+      if(b?.prusvit?.[k])return b.prusvit[k].podil;
+      if(!info[k])return 0;
+      let vzd=100;
+      for(const q of info.objekty)if(q.prusvit?.[k])vzd=Math.min(vzd,Math.hypot(q.x-x,q.z-z));
+      return info[k]*Math.max(0,Math.min(.91,(88-vzd)/55));
+    };
+    const jaro=vliv('jaro'),podzim=vliv('podzim');
+    if(!(jaro||podzim))continue;
+    if(!pole){
+      pole=new Float32Array(indexy.length*3);
+      for(let n=0;n<pole.length;n+=3)pole[n]=1;
+    }
+    pole[3*j+1]=jaro;pole[3*j+2]=podzim;
+  }
+  if(!pole)return;
+  const kopie=geo.clone();
+  kopie.setAttribute('opada',new T.InstancedBufferAttribute(pole,3));
+  return kopie;
+}
+
 export function strom(druhyTyp, detail, oblast) {
   const druh = druhStromu(oblast,Number(druhyTyp));
-  const sLianami=druhyTyp===6, krovi=druhyTyp===5;
-  const alej=druhyTyp===8;
+  const sLianami=druhyTyp===6, krovi=druhyTyp===5 || druhyTyp===14;
+  const alej=druhyTyp===8 || druhyTyp>=10 && druhyTyp<=13;
+  const ridke=alej && oblast.snimky?.fotovegetace?.objekty.some(b=>b.prusvit);
   const sad=druh==='ovocny';
   const [v, r, h, barvy] = sLianami ? [10.1,5.3,4.7,[0x155130,0x29753a,0x87a83b]] :
     krovi ? [.48,1.35,.86,oblast.pas==='tropy'?[0x1c4e27,0x316c2c,0x58922d]:[0x33551f,0x5d7826,0x88aa3c]] :
@@ -165,6 +217,14 @@ export function strom(druhyTyp, detail, oblast) {
     uv.push(u,v);
   }
   function plocha(a,b,c,d) { index.push(a,b,c, c,b,d); }
+  // Konce větévek zůstanou připojené i v bezlisté koruně. Trojúhelník
+  // s rozšířenou patou tu nahrazuje mnohem dražší válcovou síť.
+  function vyhon(x,y,z,a,b,c,r,ton,sila) {
+    const i=body.length/3,dx=a-x,dz=c-z,k=r/(Math.hypot(dx,dz)||1);
+    for(const s of [-1,1])bod(x+s*dz*k,y,z-s*dx*k,dx,.58,dz,ton,sila,.54+.02*s,.425);
+    bod(a,b,c,dx,.88,dz,ton,sila*1.1,.54,.49);
+    index.push(i,i+1,i+2);
+  }
   function vetev(x,y,z, a,b,c, dolni, horni, n) {
     const prvni = body.length/3;
     // Průřez kolmý na osu zachová tloušťku i u téměř vodorovných větví.
@@ -206,7 +266,7 @@ export function strom(druhyTyp, detail, oblast) {
     } else plocha(prvni,prvni+1,prvni+2,prvni+3);
   }
 
-  const x = palma ? datle ? .13 : 1.15 : .04*v;
+  const x = palma ? datle ? .13 : druhyTyp===15?.51:1.15 : .04*v;
   const vrchol = jehlici ? v+h*.68 : v;
   if (detail && !krovi) {
     vetev(0,-.24,0,x*.62,vrchol*.46,0,sirka*1.12,sirka*.74,7);
@@ -240,20 +300,34 @@ export function strom(druhyTyp, detail, oblast) {
         .49+.41*nahoda(),a,.29,barva[i%3],.65+.23*t,i%2);
     }
   } else if (palma) {
-    const dilu = detail ? 5 : 2;
-    for (let i = 0; i < (detail ? 16 : 8); i++) {
+    const foto=druhyTyp===15;
+    const dilu = detail ? foto?7:5 : foto?3:2;
+    for (let i = 0; i < (detail ? foto?22:16 : foto?12:8); i++) {
       const a = i*2.4, dx = Math.cos(a), dz = Math.sin(a);
-      const u = (i%5)/4, delka = r*(.92+nahoda()*.18-u*.34);
-      const zdvih = (datle ? 6.5 : 5.55)*u - 3.08 + nahoda()*.56;
-      const sirka = detail ? .83 : 1.1;
+      const u = foto ? (i%7)/6 : (i%5)/4;
+      const delka = r*(foto?.5+.54*Math.sin(.28+u*2.89)+nahoda()*.14:.92+nahoda()*.18-u*.34);
+      const zdvih = foto?7.3*u-3.68+nahoda()*.72:(datle ? 6.5 : 5.55)*u - 3.08 + nahoda()*.56;
+      const sirka = foto?(detail?.46:.96):detail?.83:1.1;
       for (let j = 0; j <= dilu; j++) {
-        const t = j/dilu, y = v+t*zdvih+6.6*t*(1-t);
+        const t = j/dilu, y = v+t*zdvih+(foto?5.4+2.25*u:6.6)*t*(1-t);
         for (const s of [-1,1]) {
-          bod(x+dx*delka*t+dz*s*sirka,y+s*sirka*.18*Math.sin(t*4+a),dz*delka*t-dx*s*sirka,
-            dx*t,1-t*.58,dz*t,barva[Math.floor(u*2.8)],.79 + t*.46,.25+s*.246,.006+t*.49);
+          const bok=foto?s*sirka+.37*Math.sin(a*5)*t*t:s*sirka;
+          bod(x+dx*delka*t+dz*bok,y+s*sirka*(foto?.47:.18)*Math.sin(t*4+a),dz*delka*t-dx*bok,
+            dx*t,1-t*.58,dz*t,barva[Math.floor(u*2.8)],(foto?.5:.79) + t*.46,.25+s*.246,.006+t*.49);
         }
         const k = body.length/3;
         if (j) plocha(k-4,k-3,k-2,k-1);
+      }
+      if(foto && detail){
+        // Jednotlivé úkrojky se podél hlavní osy ohýbají vlastní vahou.
+        for(let l=1;l<15;l++)for(const s of [-1,1]){
+          const t=(l+.19*s)/16,y=v+t*zdvih+(5.4+2.25*u)*t*(1-t);
+          const bok=.37*Math.sin(a*5)*t*t;
+          const X=x+dx*delka*t+dz*bok,Z=dz*delka*t-dx*bok;
+          const w=(.52+.22*Math.sin(l*2.2+s))*Math.sin(Math.PI*t)**.52;
+          vyhon(X,y,Z,X+w*(dz*s+.45*dx),y-w*(.62+.53*t),Z+w*(.45*dz-dx*s),.104,
+            barva[Math.floor(u*2.8)],.79+.41*t);
+        }
       }
     }
   } else if (sad && detail) {
@@ -302,6 +376,25 @@ export function strom(druhyTyp, detail, oblast) {
             vetev(x*k,v*t,0,bx,by,bz,sirka*.51,sirka*.28,3);
             vetev(bx,by,bz,dx,dy,dz,sirka*.28,sirka*.074,3);
           } else vetev(x*k,v*t,0,dx,dy,dz,sirka*.45,sirka*.08,3);
+          if(ridke) {
+            // Při pohledu skrz jarní korunu je vidět i jemné větvení.
+            for(let s=-1;s<=1;s++){
+              const b=a+s*.92;
+              const bx=dx+.74*Math.cos(b),bz=dz+.74*Math.sin(b);
+              const by=dy+.97+.51*Math.sin(a*3+b);
+              vetev(dx,dy,dz,bx,by,bz,.045,.024,3);
+              for(const u of [-.64,.64]){
+                const d=.39+.46*Math.cos(b+u)**2;
+                const X=bx+d*Math.cos(b+u),Y=by+.53+d*.61,Z=bz+d*Math.sin(b+u);
+                vetev(bx,by,bz,X,Y,Z,.024,.013,3);
+                for(const m of [-1,0,1]){
+                  const f=b+u+.87*m,q=.34+.17*Math.sin(7*f);
+                  vyhon(X,Y,Z,X+Math.cos(f)*q,Y+.57+.31*Math.cos(f*5),Z+Math.sin(f)*q,
+                    .028,kura,1.21);
+                }
+              }
+            }
+          }
         }
         const c = barva[Math.floor(t*2.99)];
         for (let j = 0; j < 3; j++) {
@@ -368,6 +461,7 @@ export function strom(druhyTyp, detail, oblast) {
       vetev(x*.58,by,0,delka*Math.cos(a),by-.25,delka*Math.sin(a),sirka*.38,sirka*.04,3);
     }
   }
+  upravFotokorunu(druhyTyp,body,uv);
   const geo = new T.BufferGeometry();
   geo.userData.opada=['ovocny','listnac','briza','ker'].includes(druh);
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
@@ -410,12 +504,14 @@ export function podStromy(data) {
   for(const [typ,d] of Object.entries(data.oblast.dalsiStromy||{}))
     polomer[typ]=d==='palma' ? 2.85 : druhy[d][1]*1.12;
   return {
-    pridej(skupina, les) {
+    pridej(skupina, les, fotoStromy) {
       if (!les.length) return;
       const body = [], uv = [], index = [];
       for (let i=0; i<les.length; i+=7) {
         if (les[i+5] === 2 || les[i+5] === 7) continue;
-        const x = les[i], z = les[i+2], r = polomer[les[i+5]]*les[i+3];
+        const id=fotoStromy?.[i/7];
+        const x = les[i], z = les[i+2], r = id!=null ? data.oblast.snimky.fotovegetace.objekty[id].polomer :
+          polomer[les[i+5]]*les[i+3];
         const k = body.length/3;
         for (let b=-1; b<=1; b++) for (let a=-1; a<=1; a++) {
           const u = x+a*r, v = z+b*r;

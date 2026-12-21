@@ -68,8 +68,8 @@ Měřítko hry neznamená centimetrovou přesnost podkladů.
 ## Jak používáme pouliční fotografie
 
 [Panoramax](https://docs.panoramax.fr/federated-catalog/) umožňuje hledat snímky v okolí.
-[Průzkum](../assets/planeta/fotopruskum.js) vybírá z nejvýše 24 záznamů až pět malých
-náhledů z povolených serverů s uvedenou použitelnou licencí, autorem, směrem a úhlem záběru.
+[Průzkum](../assets/planeta/fotopruskum.js) vybírá z nejvýše 48 záznamů až sedm
+snímků z povolených serverů s uvedenou použitelnou licencí, autorem, směrem a úhlem záběru.
 Uživateli zobrazuje autora, licenci, rok a odkaz na metadata v panelu **Data**.
 Fotografie se do atlasu ani herní scény nevkládají. Zpracování probíhá ve workeru na zařízení.
 Odvozené údaje o průčelích a okolí zveřejňujeme jako otevřená data pod ODbL 1.0 v souladu
@@ -78,12 +78,13 @@ s [podmínkami federovaného katalogu](https://docs.panoramax.fr/federated-catal
 Paprsek z místa pořízení snímku najde první viditelnou stěnu. Pro odstín využíváme
 medián světlejších málo členitých ploch nad úrovní očí. Z více pozorovaných fasád
 lze obohatit místní paletu. Záznam v mapě má vždy přednost.
-U vhodných celých panoramat zkoušíme také porovnat úhel přechodu mezi domem a oblohou
-se vzdáleností k průčelí. Odhad výšky vyžaduje dva pohledy alespoň šest metrů od sebe
-se shodou do 14 %. Velká část snímků podmínky nesplní. Záběry mohou být zastaralé,
-GPS nepřesná, výhled zakrytý a fotoaparát nakloněný. Kde jsou v katalogu údaje o náklonu, průzkum [vyrovná horizont](../assets/planeta/foto-povrch.js).
-Velmi nakloněné snímky vynechá. Jinak předpokládá rovně držený fotoaparát. Nevytváří plnou fotogrammetrickou síť. Samotné fotky s uvedeným místem
-bez směru a známého zorného úhlu by snadno obarvily jinou stavbu.
+[Kalibrace fotoaparátu](planeta-fotokalibrace.md) upravuje náklon,
+směr i polohu podle viditelných přímek, obrysů budov a shody pohledů.
+Z výšky přechodu mezi domem a oblohou lze porovnáním několika
+pohledů určit výšku průčelí. U sálů se zkoumá i poloha římsy.
+[Rekonstrukce ze série](planeta-rekonstrukce.md) popisuje podmínky,
+zdroje chyb, místní předvýpočet a kontrolu na vynechaných fotografiích.
+GPS může být nepřesná, záběry zastaralé, výhled zakrytý a fotoaparát nakloněný.
 
 Průzkum dále zkouší odhadnout odstín cest a náměstí. Z malých ploch pod
 horizontem vyřadí vegetaci, přepaly i silné hrany. Pomáhají pouze dva
@@ -91,6 +92,10 @@ podobné pohledy na stejný druh povrchu z poloh 5 až 49 metrů od sebe.
 Vliv barvy klesá do nuly ve vzdálenosti 42 metrů. Neurčujeme podle ní
 trasu ulice a neodstraňujeme doložený materiál povrchu. Výpočet může zkreslit
 zaparkované auto, stín či prudký sklon ulice.
+
+[Měření jednotlivých stěn](planeta-fotodomy.md) určuje polohu a rozměry
+otvorů i barevné plochy přímo pro příslušnou hranu půdorysu.
+Pro neúplná měření zůstávají následující základní odhady.
 
 [Analýza průčelí](../assets/planeta/okenni-rytmus.js) promítne stejný náhled na rovinu
 viditelné části stěny. Pracuje s obrazem 512 × 320 bodů. Převzorkování na pravidelnou
@@ -106,13 +111,15 @@ Oblohu a zelené listy z porovnání vyřadíme.
 - U podobných domů do 85 m přebíráme jen poměry a rytmus, když se shodují alespoň
   dvě průčelí. V **Datech** se uvádějí jednotlivé počty odděleně.
 - Dva či více snímků mohou napovědět podíl zeleně v ulici. Upravujeme jím jen hustotu
-  vegetace v okolí, kde chybí jemná mapa korun. Přesná poloha jednotlivých stromů
-  se z fotek neurčuje. Chybějící údaje doplní model čtvrti a místní vegetace.
+  vegetace v okolí, kde chybí jemná mapa korun. Při průniku více pohledů lze navíc odhadnout
+  jednotlivé koruny, keře i živé ploty. Hra kontroluje jejich umístění také
+  podle terénu, cest a staveb. Chybějící údaje doplní model čtvrti a místní vegetace.
 
 ## Přenos, soukromí a ověření
 
-Střed dotazu na kompozit a katalog fotek zaokrouhlujeme na 0,004°. Služby tak
-mohou určit prohlíženou oblast. Adresy náhledů jsou omezené na vybrané veřejné
+Střed dotazu na kompozit zaokrouhlujeme na 0,004°. Pro katalog fotek má
+mřížka krok 0,001° a strana dotazu měří asi 210 m. Služby tak
+mohou určit prohlíženou oblast. Adresy snímků jsou omezené na vybrané veřejné
 servery Panoramaxu. Dotazy jsou bez přihlašovacích údajů. Při aktivním nastavení
 prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů probíhá souběžně.
 
@@ -125,9 +132,14 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | GHS-BUILT-H a GHS-POP | každá vrstva 1,599 MB | 1,9 s |
 | GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
 | Barevný kompozit | 680 kB | 3 s |
-| Panoramax | katalog 750 kB a 5 × 145 kB | 2,7 s |
+| Panoramax | katalog 750 kB a až 7 snímků, každý nejvýše 145 kB u běžného pohledu a 625 kB u panoramatu | 3,8 s |
 
 Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrstvy](planeta-podrobnosti.md).
+
+Malé náhledy panoramat ukazují jen část ulice. Pro záběr se zorným úhlem 360°
+proto načítáme variantu SD a kontrolujeme poměr stran 2 : 1. Pokud překročí limit
+nebo poměr nesedí, záběr vynecháme. U běžných fotografií musí poměr stran
+náhledu odpovídat údajům fotoaparátu. Povolujeme odchylku do 8 %.
 
 [Mezipaměť výřezů](../assets/planeta/vyrezy.js) uchovává jen části veřejných
 verzovaných mapových souborů (cílově do 28 MiB a 112 bloků, nejvýše týden do obnovy).

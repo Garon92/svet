@@ -1,17 +1,17 @@
-import { osazeni, typ } from './ctvrt.js?v=84622dea';
-import { ulice, celoDomu, stena } from './pruceli.js?v=84622dea';
-import { prizemi } from './parter.js?v=84622dea';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=84622dea';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=84622dea';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=baaf51ea';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=baaf51ea';
+import { prizemi } from './parter.js?v=baaf51ea';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=baaf51ea';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=baaf51ea';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=84622dea';
-import { zed } from './ucel.js?v=84622dea';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=84622dea';
-import { stavPodloubi } from './podloubi.js?v=84622dea';
-import { vykresliNastavby } from './vybaveni-strech.js?v=84622dea';
-import { klenba, rezyZdi } from './klenba.js?v=84622dea';
-import { stenaProdejny } from './obchodni-dum.js?v=84622dea';
+import { bodySedla, svahySedla } from './prostor.js?v=baaf51ea';
+import { zed } from './ucel.js?v=baaf51ea';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=baaf51ea';
+import { stavPodloubi } from './podloubi.js?v=baaf51ea';
+import { vykresliNastavby } from './vybaveni-strech.js?v=baaf51ea';
+import { klenba, rezyZdi } from './klenba.js?v=baaf51ea';
+import { stenaProdejny } from './obchodni-dum.js?v=baaf51ea';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -151,9 +151,17 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         stenaProdejny(d,f,bod,c,teren,vstup||null);
         return false;
       }
-      const osy=!f.dvur && d.pruceli?.hrana===f.i ? zFotky : zakladni;
+      const osy=f.dvur ? zakladni : osazeniSteny(d,f.i,zakladni,zFotky);
+      const snimek=!f.dvur && d.fotosteny?.find(v=>v.hrana===f.i);
+      const odstin=snimek?.omitka!=null?barva(stavebniBarva(snimek.omitka)):c;
+      if(snimek?.prizemi) f.sokl=barva(stavebniBarva(snimek.prizemi.odstin));
+      if(snimek && d.zed===zed.sal && !d.podchod && vyplneSalu(d,f,snimek,bod,odstin)){
+        f.kod=zed.sal;
+        if(detail)celaStena(d,f,odstin,bod,barva,rozpocet,snimek);
+        return false;
+      }
       rozvrzeniSteny(d,f,osy,teren,okoli?.strecha);
-      if (f.kod || f.min>d.min) celaStena(d,f,c,bod,barva,detail && rozpocet);
+      if (f.kod || f.min>d.min) celaStena(d,f,odstin,bod,barva,detail && rozpocet);
       if (f.kod) return false;
       const vstup=f.hlavni && f.min===d.min ? (vchod?.i===f.i ? vchod : vedlejsi.find(q=>q.i===f.i)) : null;
       if(f.obchod) f.obchod=!!f.prodej;
@@ -165,7 +173,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
         const rezy=rezyZdi(d.pruchod,f.x,f.z,f.ux,f.uz,f.delka);
         if(rezy.length)f.vyrezy=rezy.map(v=>({...v,strop:osy.patra-(d.y-d.min)/osy.krok}));
       }
-      stena(d,f.i,vstup,osy,c,bod,f.vyrezy ? null : rozpocet,f);
+      stena(d,f.i,vstup,osy,odstin,bod,f.vyrezy ? null : rozpocet,f);
       return true;
     }
     for (let i = 0; i < p.length; i++) {

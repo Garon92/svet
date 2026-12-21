@@ -1,23 +1,23 @@
-import { napoveda } from './ovladani.js?v=84622dea';
-import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=84622dea';
-import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=84622dea';
+import { napoveda } from './ovladani.js?v=baaf51ea';
+import { stavPodkladu, vyskyPobliz, popisDomu } from './podklady.js?v=baaf51ea';
+import { pohled, vyhled, nejblizsiUlice, predCilem } from './meritko.js?v=baaf51ea';
 import * as T from '../vendor/three-187/three.module.js';
-import { tipNaZvire } from './zivot.js?v=84622dea';
-import { nastup, pobliz } from './rizeni.js?v=84622dea';
-import { interier } from './kabina.js?v=84622dea';
-import { modelRidice } from './zivot-ridic.js?v=84622dea';
-import { panel } from './panel.js?v=84622dea';
-import { mapaPuvodu } from './puvod.js?v=84622dea';
-import { srazky } from './srazky.js?v=84622dea';
-import { pocasiVMiste, obdobi } from './obdobi.js?v=84622dea';
-import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=84622dea';
-import { ozvuceni } from './zvuky.js?v=84622dea';
-import { zacatek } from './cesta.js?v=84622dea';
-import { proud } from './proud.js?v=84622dea';
-import { vytvorCestovatele } from './cestovatel.js?v=84622dea';
-import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=84622dea';
+import { tipNaZvire } from './zivot.js?v=baaf51ea';
+import { nastup, pobliz } from './rizeni.js?v=baaf51ea';
+import { interier } from './kabina.js?v=baaf51ea';
+import { modelRidice } from './zivot-ridic.js?v=baaf51ea';
+import { panel } from './panel.js?v=baaf51ea';
+import { mapaPuvodu } from './puvod.js?v=baaf51ea';
+import { srazky } from './srazky.js?v=baaf51ea';
+import { pocasiVMiste, obdobi } from './obdobi.js?v=baaf51ea';
+import { ovzdusi, podoby, casNaHodinach } from './pocasi.js?v=baaf51ea';
+import { ozvuceni } from './zvuky.js?v=baaf51ea';
+import { zacatek } from './cesta.js?v=baaf51ea';
+import { proud } from './proud.js?v=baaf51ea';
+import { vytvorCestovatele } from './cestovatel.js?v=baaf51ea';
+import { DIL, vBudove, doMapy, zMapy, omez, MEZ } from './prostor.js?v=baaf51ea';
 
-import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=84622dea';
+import { vypravy, rozpoznej, vypravaNaBodu, splneno } from './objevy.js?v=baaf51ea';
 
 const verze = new URL(import.meta.url).search;
 const soubor = (cesta) => new URL(cesta + verze, import.meta.url);
@@ -219,6 +219,11 @@ export function otevri(api) {
       worldcover: !data.meta || !!data.meta.worldcover, porost: snimky.pocetKorun, ghsl: snimky.odhady, populace: snimky.populace,
       druzice: snimky.druzice, strechy: snimky.strechy, foto: snimky.prameny?.length || 0,
       fasady: snimky.fasady || 0, obrysy: snimky.vysky || 0,
+      fotodomy: snimky.fotodomy?.domy||0, fotosteny:snimky.fotodomy?.steny||0,
+      fotoosy:snimky.fotodomy?.osy||0, fotorady:snimky.fotodomy?.rady||0,
+      fotokalibrace:snimky.kalibrace?.upraveno||0, fotobody:snimky.stereo?.potvrzene||0,
+      fotostromy:snimky.fotovegetace?.stromy||0, fotokere:snimky.fotovegetace?.kere||0,
+      fotoploty:snimky.fotovegetace?.ploty||0, fotomerene:snimky.fotovegetace?.merene||0,
       vyplne: snimky.vyplne || 0, cleneni: snimky.clenenych || 0, dvojice: snimky.shod || 0, okoli: snimky.okolnich || 0,
       ...Object.fromEntries(['oddeleneChodniky','lampyMapa','lampyOdhad','tramMetry','tramZastavky','lanovky','tunely','nadrze','profily','stani','parkoviste','mola','pristavy','sportoviste','stadiony','plotyMapa','plotyOdhad','provozovny','vstupy','vstupyCesty','halyBudov','sportEsri','detailyOSM','versatiles',
         'mistaMapa','mistaOdhad','povrchyCest','sirkyCest','parkovaniUlice','obchodniDomy','odhadZony'].map(k=>[k,data.meta?.[k]||0])),
@@ -486,10 +491,24 @@ export function otevri(api) {
       if (sn.populace) radek('Ruch v ulicích', 'Počet lidí a vozidel hra odhaduje podle místních cest, domů, zastávek, denní doby a hustoty obyvatel z roku 2020.');
       if (sn.druzice) radek('Pohled z družice', 'Barvy země a některých střech vycházejí ze snímků Sentinel-2 z roku 2021. Jeden bod zachycuje asi 10 × 10 m. Ze všech dostupných snímků máme odhad pro ' + sn.strechy + ' střešních ploch.');
       if (sn.prameny?.length) {
-        radek('Fotky z ulic', 'Z náhledů Panoramax jsme odvodili barvu pro ' + sn.fasady + ' fasád' + (sn.paleta ? ' i paletu odstínů v okolí' : '') + '.' +
+        const pocet=(n,jeden,malo,hodne)=>n+' '+(n===1?jeden:n<5?malo:hodne);
+        radek('Fotky z ulic', 'V okolí jsme využili ' + pocet(sn.prameny.length,'snímek','snímky','snímků') + ' z Panoramaxu.' +
+          (sn.fasady ? ' Podle nich jsme obarvili ' + pocet(sn.fasady,'fasádu','fasády','fasád') + '.' : '') +
+          (sn.predpocet ? ' Část odhadů je z předem zpracované série.' : '') +
+          (sn.paleta ? ' Fotky pomohly určit obvyklé odstíny v okolí.' : '') +
           (data.oblast.ulicniZelen ? ' V blízkosti záběrů pomohl odhad viditelné zeleně.' : '') +
           (sn.povrch ? ' Odstín cest nebo náměstí vychází i ze shody několika snímků.' : '') +
-          (sn.vysky ? ' U ' + sn.vysky + ' částí budov jsme porovnali i obrysy ve více záběrech.' : ''));
+          (sn.vysky ? ' Z obrysů na více snímcích jsme odhadli výšku pro ' + pocet(sn.vysky,'část budovy','části budov','částí budov') + '.' : ''));
+        if(sn.kalibrace?.upraveno)radek('Poloha fotoaparátu','Podle hran a mapy jsme upravili ' +
+          sn.kalibrace.upraveno+' z '+sn.kalibrace.celkem+' záběrů. Směr i poloha mohou být dál nepřesné.');
+        if(v.fotobody)radek('Pohled z více stran','Alespoň na třech snímcích jsme našli '+pocet(v.fotobody,'společný bod','společné body','společných bodů')+'.');
+        if(v.fotosteny)radek('Jednotlivé stěny','Z různých míst jsme viděli '+pocet(v.fotosteny,'stěnu','stěny','stěn')+'. '+
+          (v.fotoosy?'U oken jsme odhadli '+pocet(v.fotoosy,'svislou osu','svislé osy','svislých os')+
+            ' a '+pocet(v.fotorady,'řadu','řady','řad')+'. ':'')+
+          'Každá viditelná strana může být jiná. Skryté části dotváří hra.');
+        if(v.fotostromy+v.fotokere+v.fotoploty)radek('Zeleň v záběru','Stromy '+v.fotostromy+' · keře '+v.fotokere+' · živé ploty '+v.fotoploty+
+          '. '+(v.fotomerene?'Podle průsečíku pohledů jsme určili polohu a výšku pro '+
+            pocet(v.fotomerene,'rostlinu','rostliny','rostlin')+'. ':'')+'Tvar i druh doplnila hra.');
         if (v.plne) radek('Stěny bez oken', 'U ' + v.plne + ' stěn jsme na dvou snímcích nenašli zřetelné otvory. Okna tam hra vynechala.');
         if (v.vyplne) radek('Šířka oken', 'U ' + v.vyplne + ' průčelí jsme podle tmavších ploch odhadli podíl oken. Umístění doplnila hra.');
         if (v.cleneni) radek('Rozložení oken', 'Z opakování tmavých a světlých ploch jsme odhadli členění u ' + v.cleneni + ' průčelí. ' +

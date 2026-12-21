@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=84622dea';
+import { popisDomu } from './podklady.js?v=baaf51ea';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=84622dea';
+import { vBudove, zMapy } from './prostor.js?v=baaf51ea';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -56,6 +56,15 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
   const i = Math.round(bod.x / data.step) + data.size * Math.round(bod.z / data.step) + (data.size ** 2 - 1) / 2;
   const h = 'Přibližná výška tohoto bodu je ' + vyska.toLocaleString('cs-CZ') + ' m n. m.';
   const puvod = odhad ? 'Přehledová mapa ukazuje velké tvary zemského povrchu. Podrobnosti jsou odhad.' : (data.oblast?.snimky?.druzice ? 'Výška terénu je z mapy. Barvu upravujeme podle družicového snímku, nerovnosti povrchu přidala hra.' : 'Výška terénu vychází z mapy. Barvu a drobné nerovnosti přidala hra.');
+  const rostlina=zasah.object.userData.fotoZelen?.[zasah.instanceId];
+  if(druh==='strom' && rostlina) {
+    const nazev=({strom:'Strom',ker:'Keř',plot:'Živý plot'})[rostlina.druh];
+    const n=rostlina.zdroje.length,v=rostlina.vyska.toLocaleString('cs-CZ',{maximumFractionDigits:1});
+    const puvod=rostlina.mereno ? 'Hra určila polohu z průsečíku směrů pohledu a výšku z úhlů k vrcholu.' :
+      rostlina.chm?'Hra porovnala snímky z ulice s mapou výšek porostu.':'Hra odhadla rozměry a polohu podle obrysů zeleně na snímcích z ulice.';
+    return {id:'strom',nazev,popis:'Přibližná výška je '+v+' m. Hra využila '+n+(n<5?' snímky.':' snímků.'),
+      puvod:puvod+' Druh a přesný tvar hra odhadla.'};
+  }
   if (druh === 'strom') return { id: 'strom', nazev: 'Strom', popis: 'Porovnej koruny blízkých stromů. ' + (data.oblast?.nazev ? 'Krajina kolem nás patří do oblasti „' + data.oblast.nazev + '“.' : 'Který z nich bude mít největší stín?'),
     puvod: (data.oblast?.snimky?.pocetKorun || data.oblast?.snimky?.chm) ? 'U některých stromů pomohl odhad výšky porostu z družice. Přesné místo kmene, druh i tvar koruny vybrala hra.' : 'Mapa ukazuje typ krajiny. Polohu tohoto stromu, tvar koruny a výšku odhadla hra.' };
   if (druh === 'voda') return { id: 'voda', nazev: misto.id === 'naivasha' ? 'Jezero Naivasha' : 'Vodní hladina',
@@ -152,16 +161,34 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       puvod: 'Mapa ukazuje půdorys. Účel této konkrétní stavby neznáme. Její podobu jsme odhadli.' };
     if (dum?.stadion) return {id:'stadion',nazev:'Střecha stadionu',popis:'Pod střechou sedí diváci. Uprostřed zůstává hřiště.',
       puvod:'Prstenec obklopující hřiště je v mapě. Hra odhadla, jak vysoko nad tribunami začíná střecha.'};
+    let popisSteny='';
+    if(dum?.fotosteny?.length && bod.y<dum.y-.02){
+      let hrana=-1,vzd=.26;
+      for(let i=0;i<dum.p.length;i++){
+        const [x,z]=dum.p[i],[a,b]=dum.p[(i+1)%dum.p.length],dx=a-x,dz=b-z;
+        const t=Math.max(0,Math.min(1,((bod.x-x)*dx+(bod.z-z)*dz)/(dx*dx+dz*dz)));
+        const r=Math.hypot(bod.x-x-t*dx,bod.z-z-t*dz);
+        if(r<vzd){hrana=i;vzd=r;}
+      }
+      const stena=dum.fotosteny.find(q=>q.hrana===hrana);
+      if(stena){
+        const n=stena.zdroje.length;
+        const co=stena.osy.length?'polohu oken':stena.plna?'stěnu bez viditelných oken':'barvu zdi';
+        popisSteny=' Hra porovnala '+n+(n<5?' snímky':' snímků')+' této stěny a odhadla '+co+'.'+
+          (stena.jistota<.54?' Shoda mezi snímky je slabší.':'');
+      }
+    }
     if (dum) return { id: 'dum', nazev: dum.sportovniHala ? 'Sportovní hala' : dum.obchody?.length ? 'Dům s obchodem nebo službou' : dum.odvozenyTvar ? (dum.zvoniceVez ? 'Věž kostela' : 'Kostel') : dum.sklenik ? 'Skleník' : 'Dům', popis: 'Obrys domu při pohledu shora se jmenuje půdorys. Zkus vyletět nad střechu a prohlédni si ho.',
       puvod: popisDomu(dum) + (dum.vchody?.some(q=>q.typ!=='cesta') ? ' V mapě je označený vchod.' :
         dum.vchody?.length ? ' Polohu dveří naznačuje pěšina.' : '') +
         (dum.obchody?.length ? ' Provozovnu ukazuje bod v mapě. Umístění výlohy odhadujeme.' : '') +
-        (dum.zFotky ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
-        (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
+        (dum.fotoPatra ? ' Počet podlaží jsme odhadli podle rozestupů řad oken.' : '') +
+        (dum.zFotky && !popisSteny ? ' Barvu průčelí jsme odhadli z fotky ulice.' : '') +
+        (popisSteny || (dum.pruceli?.plne?.length && !dum.pruceli.roztec ? ' Na části stěn ve dvou záběrech nebyly patrné otvory.' :
           dum.pruceli?.okoli ? ' Rytmus oken jsme odhadli podle sousedních domů.' :
           dum.pruceli?.presne ? ' Rozestupy oken na průčelí naznačují dva záběry z ulice.' :
           dum.pruceli?.roztec ? ' Členění průčelí jsme odhadli z jednoho záběru.' :
-          dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '') +
+          dum.pruceli?.sirka ? ' Podíl oken jsme odhadli podle tmavších ploch na fotce.' : '')) +
         (dum.letecky ? ' Odstín střechy vychází z leteckého snímku ČÚZK.' : dum.krytina != null ? ' Odstín střechy jsme odhadli podle družicového snímku.' : '') + ' Tvar oken a další podrobnosti doplnila hra.' };
     return { id: 'cesta', nazev: 'Cesta a její okolí', popis: 'Z výšky uvidíš, jak cesty propojují domy a celé čtvrti.',
       puvod: 'Z mapy známe průběh cest. Povrch, obrubníky a chybějící údaje o šířce doplnila hra.' };

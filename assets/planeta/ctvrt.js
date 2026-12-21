@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=84622dea';
-import { zed, trida } from './ucel.js?v=84622dea';
+import { omez } from './prostor.js?v=baaf51ea';
+import { zed, trida } from './ucel.js?v=baaf51ea';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -163,7 +163,26 @@ export function vlastnostiPruceli(d,b,arch,c) {
   const pruceli=d.zed ? undefined : upravPruceli(b.pruceli,b.p);
   if (pruceli) d.pruceli=pruceli;
   if (holy.has(b.typ)) d.hospodarska=true;
+  // Sál nemá bytové moduly. Lze na něm samostatně vykreslit jen
+  // skutečně pozorované řady bez domýšlení dalších pater.
+  if(d.zed===zed.sal && !d.podchod && !d.clanek && b.fotosteny?.length)d.fotosteny=b.fotosteny;
   if (d.zed || d.podchod || d.kamen || d.sklenik || d.hospodarska || d.vyska<2.8) return;
+  if(b.fotosteny?.length && !b.zvoniceLod && !b.zvoniceVez){
+    d.fotosteny=b.fotosteny.map(v=>v.plna && b.vchody?.some(q=>q.i===v.hrana)?
+      {...v,plna:false}:v);
+    // Přiřazení vchodů může následovat až po práci se snímky. Vstup
+    // z mapy má před odhadem prázdné zdi přednost.
+    const plne=new Set(d.pruceli?.plne||[]);
+    for(const v of d.fotosteny){
+      if(v.plna)plne.add(v.hrana);
+      if(v.osy.length || b.vchody?.some(q=>q.i===v.hrana))plne.delete(v.hrana);
+    }
+    if(plne.size || d.pruceli?.plne)d.pruceli={...d.pruceli,plne:[...plne]};
+    if(!b.levels && Number.isInteger(b.fotoPatra) && d.vyska/b.fotoPatra>=2.44 &&
+       d.vyska/b.fotoPatra<=4.85 && !b.obchodniDum && !d.rsoPatra){
+      d.fotoPatra=d.patra=b.fotoPatra;
+    }
+  }
   const druh=trida(b);
   const sluzba=sluzby.has(druh) || arch===typ.obchod;
   const klid=rodinne.has(druh) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||
@@ -216,6 +235,17 @@ export function osazeni(d, p=d.pruceli) {
   const krok=Math.max(2.35,d.rada?.krok ?? (d.vyska || d.y-d.min-1.5)/patra);
   const posun=patra<=54 && d.y-d.min<krok*(patra+8) ? 520+64*kod : 0;
   return {arch,modul,patra,krok,posun,sirka:posun ? .21+.1*qs : s,vyska:posun ? .21+qv/11 : v};
+}
+
+// Všechny části modelu používají tutéž polohu oken, včetně přiřazení
+// vchodu. Záznam o sousední stěně nikdy neurčuje polohu na této hraně.
+export function osazeniSteny(d,i,zaklad,zFotky) {
+  const v=d.fotosteny?.find(v=>v.hrana===i);
+  const puvodni=d.pruceli?.hrana===i?zFotky:zaklad;
+  if(!v?.osy.length || !v.roztec)return puvodni;
+  const a=osazeni(d,{...v,presne:true});
+  a.foto=v;
+  return a;
 }
 
 // Úsek je popsaný v metrech od prvního vrcholu mapového obrysu.

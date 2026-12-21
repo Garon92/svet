@@ -1,9 +1,9 @@
 // Jednotky větrání, strojovny a komíny jsou stylizované. Je-li v mapě
 // komín, dostane přednost jeho poloha. Výšku střechy pod všemi rohy
 // spočteme ze stejných trojúhelníků jako při chůzi po střeše.
-import { DIL, omez, vBudove, vyskaStitu } from './prostor.js?v=84622dea';
-import { typ } from './ctvrt.js?v=84622dea';
-import { zed } from './ucel.js?v=84622dea';
+import { DIL, omez, vBudove, vyskaStitu } from './prostor.js?v=baaf51ea';
+import { typ } from './ctvrt.js?v=baaf51ea';
+import { zed } from './ucel.js?v=baaf51ea';
 
 export function pripravStrechy(domy,profil,strecha,meta){
   const chladno=['stred','sever','vysocina'].includes(profil.region);

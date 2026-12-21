@@ -14,6 +14,7 @@ fs.mkdirSync(slozka,{recursive:true});
  let chyby=0;
  try{
  const kontext=await b.newContext({reducedMotion:'reduce',serviceWorkers:'block'});
+ if(process.env.PEVNE)await require('./planeta_opakovani.cjs').obnov(kontext,d,vyber,process.env.PLANETA_URL);
  let vynechano=0;
  await kontext.route('https://api.panoramax.xyz/api/search*',async r=>{
     try {
@@ -42,13 +43,14 @@ fs.mkdirSync(slozka,{recursive:true});
  for(const k of vyber){
    if(Object.hasOwn(mimo,k.key))continue;
    if(pouze.length?!pouze.includes(k.key):k.kontrola!==!!process.env.KONTROLA)continue;
-   const uhly=otocit?rozhled(k):process.env.BOKY?boky(k):[k];
+   const uhly=process.env.PEVNE?[k,...boky(k)]:otocit?rozhled(k):process.env.BOKY?boky(k):[k];
    if(uhly.every(q=>fs.existsSync(slozka+'/'+q.key+'.json')&&!process.env.ZNOVU))continue;
    try{
     vynechano=0;
     const err=[];
     if(!p){
       p=await kontext.newPage();p.setDefaultTimeout(75000);
+      if(process.env.PEVNE)p.on('console',m=>{if(m.text().includes('Chyba workeru'))console.log(m.text())});
       p.on('pageerror',e=>{p.chyba=String(e);console.log(String(e))});
       p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/i.test(m.text())) {p.chyba=m.text();console.log(m.text().slice(-800))}});
       await p.goto(process.env.PLANETA_URL+'?test=1',{waitUntil:'domcontentloaded'});
@@ -56,9 +58,9 @@ fs.mkdirSync(slozka,{recursive:true});
       console.log(await p.locator('script[src*="assets/app.js"]').getAttribute('src'));
     }
     await p.setViewportSize({width:960,height:Math.round(960*k.ratio)});
-    await p.evaluate(({lon,lat,heading})=>{window.foto=null;globus.map.jumpTo({center:[lon,lat],zoom:18.55,bearing:heading,pitch:0})},k);
+    await p.evaluate(({lon,lat,heading})=>{window.foto=null;window.stromyTest?.clear();globus.map.jumpTo({center:[lon,lat],zoom:18.55,bearing:heading,pitch:0})},k);
     await p.click('.pristani-start');
-    await p.waitForFunction(()=>{const m=document.querySelector('#zp')?.mereni;return m&&m.startMs>0&&!m.uvod&&m.hotovo>0&&m.hotovo===m.celkem},null,{timeout:125000});
+    await p.waitForFunction(()=>{const m=document.querySelector('#zp')?.mereni;return m&&m.startMs>0&&!m.uvod&&m.hotovo>0&&m.hotovo===m.celkem},null,{timeout:process.env.PEVNE?30000:125000});
     const m=await p.locator('#zp').evaluate(d=>d.mereni);
     assert(!m.zaloha);
     await p.keyboard.press('c');await p.mouse.move(1,1);
@@ -77,7 +79,8 @@ fs.mkdirSync(slozka,{recursive:true});
       const y=(kolize?chodnik:strop)+k.height;
       Object.assign(hrac.p,{x,z,y,smer:k.heading*Math.PI/180,leti:true,vyska:k.height,stoji:false});
       window.foto={...k,x,z,y};
-      return {x,z,y,obdobi,kolize,strop,meta:dataFoto.meta};
+      const stromy=window.stromyTest ? [...window.stromyTest.values()].flat() : undefined;
+      return {x,z,y,obdobi,kolize,strop,meta:dataFoto.meta,stromy};
     },k);
     const {vectorLoaded,vectorTiles}=detaily.meta;
     assert.ok(vectorTiles && vectorTiles===vectorLoaded,
@@ -88,6 +91,7 @@ fs.mkdirSync(slozka,{recursive:true});
       await p.waitForTimeout(otocit && kamera!==uhly[0]?760:1700);
       const soubor=slozka+'/'+kamera.key;
       await p.screenshot({path:soubor+'.jpg',quality:94});
+      if(process.env.PEVNE)assert.ok(detaily.stromy && detaily.meta.fototest,'Nejsou použita zmrazená data');
       if(p.chyba)err.push(p.chyba);
       assert.deepEqual(err,[]);
       fs.writeFileSync(soubor+'.json',JSON.stringify({kamera,vynechano,vrstvy:m.vrstvy,origin:m.origin,...detaily}));

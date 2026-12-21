@@ -1,10 +1,12 @@
 # Porovnání herního výhledu s fotografií
 
+Pro kontrolu měření z více úhlů slouží novější [postup s neměnnými vstupy](planeta-rekonstrukce.md).
+Tady zůstává postup pro nezávislou zkoušku s živým stahováním mapy a jiných fotografických sérií.
+
 [Seznam záběrů](../tools/planeta-vyhledy.json) uchovává 43 veřejných fotografií
 z [federovaného katalogu Panoramax](https://docs.panoramax.fr/federated-catalog/)
 pomocí identifikátorů, popisných údajů, autora a licence. Metadata jsou
-pod ODbL 1.0, jednotlivé snímky mají vlastní licence. Fotografie ani model
-pro vyhodnocení se nestahují s hrou. Galerie je lokální výstup testu.
+pod ODbL 1.0, jednotlivé snímky mají vlastní licence. Kontrolní fotografie se nestahují s hrou. Galerie je lokální výstup testu.
 
 ## Co srovnáváme
 
@@ -37,13 +39,17 @@ pro vyhodnocení se nestahují s hrou. Galerie je lokální výstup testu.
   velikosti a směru gradientu jasu v osmi orientacích. Součet průniků dělí
   průměrným množstvím hran v obou obrazech. Z každého obrazu jsou vynechány
   okraje kvůli ovládacím prvkům a popiskům.
-- Model [SegFormer B0 pro ADE20K](https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512)
-  může např. zaměnit plochu hřiště s ulicí nebo stěnu s obrazem.
+- Nynější hodnocení používá devět skupin podle barvy, světlosti a členitosti.
+  Světlé stěny mohou splývat s oblohou, stejně jako zelená auta s listy.
   Proto procházíme i fotografie a oba herní snímky vedle sebe. Body nejsou
   procenta věrnosti celé planety. Dostupná místa se soustředí hlavně v Evropě.
   Přesnost polohy v metrech je údaj poskytovatele, chybí-li, galerie to uvede.
 
 ## První srovnání z 21. prosince 2026
+
+Toto historické měření používalo SegFormer B0. Dnešní hodnocení počítá
+plochy podle pevných pravidel bez neuronové sítě. Nové body za plochy
+nelze přímo srovnávat se starou tabulkou.
 
 Výchozí hrou je revize `d9264d20` s verzí prostředků `52053080`.
 Hlavní výhledy vznikly při ověřování grafiky `4efb680e`. V průběhu zkoušky
@@ -90,17 +96,7 @@ novou na portu 8762 a Node.js s Playwrightem a Chromiem podle
 export PLANETA_FOTO=$(mktemp -d)
 node tools/planeta_fototest.mjs
 python3 -m venv "$PLANETA_FOTO/env"
-"$PLANETA_FOTO/env/bin/python" -m pip install numpy pillow onnxruntime
-mkdir -p "$PLANETA_FOTO/model/onnx"
-curl -fL 'https://huggingface.co/Xenova/segformer-b0-finetuned-ade-512-512/resolve/main/onnx/model.onnx' \
-  -o "$PLANETA_FOTO/model/onnx/model.onnx"
-```
-
-Otisk použitého souboru ONNX pro reprodukci je
-`3e5c18a4be395f16646438d54c42377ddc202edfa33d5eced0c9506de75c44c2` (SHA-256).
-Váhy nejsou potřeba pro samotné pořízení snímků.
-
-```sh
+"$PLANETA_FOTO/env/bin/python" -m pip install numpy pillow
 for verze in drive nyni; do
   if [ "$verze" = drive ]; then port=8763; else port=8762; fi
   export PLANETA_URL="http://127.0.0.1:$port/"

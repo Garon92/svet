@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=84622dea';
-import { okno } from './okna.js?v=84622dea';
-import { rozmery } from './ctvrt.js?v=84622dea';
-import { zdivo } from './ornament.js?v=84622dea';
+import { povrchStrechy } from './krytina.js?v=baaf51ea';
+import { okno } from './okna.js?v=baaf51ea';
+import { rozmery } from './ctvrt.js?v=baaf51ea';
+import { zdivo } from './ornament.js?v=baaf51ea';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -35,17 +35,18 @@ if (patro.x>=0. && dal<1640.) {
   float sloupec=hash2(vec2(klic.x,11.));
   float dx=abs(uvOkna.x-.5), y=uvOkna.y;
   bool parter=klic.y==0.;
+  bool zaber=mod(patro.x,512.)>468.;
   bool vstup=parter && patro.x>=32768.;
   bool vyloha=parter && !vstup && mod(floor(patro.x/512.),2.)>.5;
   bool moderni=druh==20. && sirka>.62;
-  bool zdobena=druh==6. || druh==11. || druh==20. && !moderni || druh==23.;
-  bool rolety=!vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || druh==24. || (okenice && druh==0. && sloupec>.21));
+  bool zdobena=!zaber && (druh==6. || druh==11. || druh==20. && !moderni || druh==23.);
+  bool rolety=!zaber && !vyloha && (druh==16. && sloupec>.41 || druh==8. || druh==13. || druh==24. || (okenice && druh==0. && sloupec>.21));
   float pul=vyloha ? .409 : sirka*.5;
   float spodek=vyloha ? .105 : druh==4. ? .59 : (.96-vyska)*.56;
   float vrsek=spodek+(vyloha ? .685 : vyska);
   bool oblouk=(druh==6. && parter && !vyloha) || druh==9. || (druh==20. && parter && !moderni) ||
     (druh==23. && (parter || klic.y==1.));
-  if (oblouk) {
+  if (oblouk && !zaber) {
     float delka=max(.01,pul);
     float oblost=sqrt(max(0.,1.-dx*dx/(delka*delka)));
     vrsek-=min(vyska*.36,pul*.74)*(1.-oblost);
@@ -149,7 +150,7 @@ if (patro.x>=0. && dal<1640.) {
   } else if (druh==7. || druh==15. || druh==10.) {
     if (y<.086) zed*=.61+.48*step(.027,y);
     if (dx>.491 || y>.985) zed*=.69;
-    if (druh==7.) {
+    if (druh==7. && !zaber) {
       // Barevný styk sekcí prochází přes všechna podlaží. Stejné
       // parapety a rámy sdílí celý sloupec, rolety se liší po bytech.
       float dil=mod(klic.x,6.);

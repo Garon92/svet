@@ -1,4 +1,4 @@
-"""Lokální kontrola rozložení scény. Fotografie a váhy modelu zůstanou mimo hru."""
+"""Srovnání rozložení barev, světlosti a hran čistě z obrazových dat."""
 from pathlib import Path
 import json
 import os
@@ -6,44 +6,39 @@ import sys
 
 import numpy as np
 from PIL import Image
-import onnxruntime as rt
 
 SLOZKA = Path(os.environ["PLANETA_FOTO"])
-TRIDY = {
-    "obloha": [2],
-    "stavby": [0, 1, 8, 14, 25, 32, 38, 42, 48, 51, 58, 61, 79, 84, 86, 88, 106],
-    "vegetace": [4, 9, 17, 29, 66, 72],
-    "cesty": [3, 6, 11, 52, 53, 54, 59, 91, 121],
-    "zem": [13, 16, 34, 46, 68, 94],
-    "voda": [21, 26, 60, 109, 113, 128],
-    "doprava": [20, 76, 80, 83, 90, 102, 103, 116, 127],
-    "lidé": [12],
-    "ostatní": [],
-}
-TRIDA = np.full(150, len(TRIDY) - 1)
-for i, ids in enumerate(TRIDY.values()):
-    TRIDA[ids] = i
+TRIDY = ["tmavá", "šedá", "světlá", "jemná kresba", "výrazné hrany",
+         "zelená", "modrá", "teplé tóny", "světlý vršek"]
 
 
 def precti(soubor):
     return (SLOZKA / soubor).read_text(encoding="utf-8")
 
 
-def mapa(model, soubor):
-    # Předzpracování podle preprocessor_config.json. Výsledek ponecháme
-    # v nativním rozlišení výstupu, běžně 128 × 128.
+def mapa(soubor):
+    # Stejné pevné podmínky pro fotku i oba snímky hry. Barvy a členitost
+    # jsou měřitelné vlastnosti obrazu, samy o sobě neurčují druh objektu.
     with Image.open(SLOZKA / soubor) as img:
-        pix = img.convert("RGB").resize((512, 512), Image.Resampling.BILINEAR)
-    x = np.asarray(pix, dtype=np.float32) / 255
-    x -= [.485, .456, .406]
-    x /= [.229, .224, .225]
-    z = model.run(None, {model.get_inputs()[0].name: x.transpose(2, 0, 1)[None]})[0]
-    assert z.shape == (1, 150, 128, 128)
-    maska = TRIDA[z[0].argmax(axis=0)]
-    # Nehodnotíme ikonku návratu k ovládání a kredit zdrojů u spodního okraje.
-    maska = maska[8:120, 4:124]
+        pix = img.convert("RGB").resize((384, 256), Image.Resampling.BILINEAR)
+    r, g, b = np.asarray(pix, dtype=np.float32).transpose(2, 0, 1)
+    jas = .299 * r + .587 * g + .114 * b
+    sila = np.hypot(*np.gradient(jas))
+    ton = np.maximum(50, jas)
+    barva = np.where(jas < 76, 0, np.where(jas >= 161, 2, 1))
+    barva[sila >= 9] = 3
+    barva[sila >= 29] = 4
+    barva[(g - r >= -.035 * ton) & (g - b > .11 * ton) & (2*g - r - b > .14*ton)] = 5
+    barva[(b - r > .15 * ton) & (b - g > .025 * ton)] = 6
+    barva[(r - g > .085 * ton) & (r - b > .15 * ton)] = 7
+    # Světlé nebo modré plochy spojité od horního okraje. Hledáme
+    # pruhy včetně malých mezer způsobených dráty nebo kompresí.
+    bledy = ((jas > 174) | ((barva == 6) & (jas > 104))) & (sila < 18)
+    barva[bledy & ((~bledy).cumsum(axis=0) <= 5)] = 8
+    # Vynecháme ovládání a kredit u okraje snímku.
+    maska = barva[16:240, 12:372]
     vys = np.eye(len(TRIDY), dtype=np.float32)[maska]
-    return vys.reshape(4, 28, 4, 30, -1).mean(axis=(1, 3))
+    return vys.reshape(4, 56, 4, 90, -1).mean(axis=(1, 3))
 
 
 def hrany(soubor):
@@ -80,10 +75,6 @@ def podily(m):
 
 
 def main():
-    nastaveni = rt.SessionOptions()
-    nastaveni.intra_op_num_threads = 2
-    model = rt.InferenceSession(str(SLOZKA / "model/onnx/model.onnx"),
-                                sess_options=nastaveni, providers=["CPUExecutionProvider"])
     varianty = sys.argv[1:] or ["predtim", "nyni"]
     vyjimky = SLOZKA / "vyjimky.json"
     mimo = json.loads(vyjimky.read_text()) if vyjimky.exists() else {}
@@ -97,13 +88,13 @@ def main():
         if not all((SLOZKA / v / (j + ".json")).exists() for v in varianty):
             print(j, "chybí simulace")
             continue
-        m = mapa(model, "vzor/" + j + ".jpg")
+        m = mapa("vzor/" + j + ".jpg")
         h = hrany("vzor/" + j + ".jpg")
         radek = {"key": j, "kontrola": k["kontrola"], "vzor": podily(m)}
         for v in varianty:
             info = json.loads(precti(v + "/" + j + ".json"))
             assert info["kamera"] == k, "Změna polohy snímku nebo úhlu pohledu"
-            g = mapa(model, v + "/" + j + ".jpg")
+            g = mapa(v + "/" + j + ".jpg")
             radek[v] = {"body": shoda(m, g), "podily": podily(g), "kolize": info.get("kolize"),
                         "hrany": podobnost_hran(h, hrany(v + "/" + j + ".jpg"))}
         vysledky.append(radek)

@@ -1,6 +1,6 @@
 // Medián bezoblačných snímků Sentinel-2 za rok 2021. Nezobrazuje
 // dnešní stav, jednotlivý pixel zachycuje plochu přibližně 10 × 10 m.
-import { metry, omez, vBudove } from './prostor.js?v=84622dea';
+import { metry, omez, vBudove } from './prostor.js?v=baaf51ea';
 
 export function ramec([lon,lat]) {
   // Zaokrouhlení zabrání odeslání přesného bodu hráče, i při změně zoomu.
@@ -10,7 +10,11 @@ export function ramec([lon,lat]) {
   const [a,b,c,d] = rozsah(1536);
   if (b < -60 || d > 83 || a < -180 || c > 180) return null;
   const format = cisla => cisla.map(n => n.toFixed(5)).join(',');
-  return { dx, dz, ulice:format(rozsah(460)), snimek:format([b,a,d,c]) };
+  // Katalog upřednostňuje snímky uprostřed výřezu. Při shodném středu
+  // s družicí často celá série mířila na ulici o dva bloky dál.
+  const u=Math.round(lon*1000)/1000, v=Math.round(lat*1000)/1000;
+  const r=105/metry(v), s=105/111320;
+  return { dx, dz, ulice:format([u-r,v-s,u+r,v+s]), snimek:format([b,a,d,c]) };
 }
 
 export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer') {
@@ -42,10 +46,11 @@ export async function nacti(url, signal, limit, typ, referrerPolicy='no-referrer
   }
 }
 
-export async function rastr(blob, sirka, vyska, puvodni = false) {
+export async function rastr(blob, sirka, vyska, puvodni = false, pomer) {
   const obraz = await createImageBitmap(blob);
   try {
     if (puvodni && (obraz.width!==sirka || obraz.height!==vyska)) return;
+    if (pomer && Math.abs(obraz.height/obraz.width-pomer)>.08*pomer) return;
     const g = new OffscreenCanvas(sirka,vyska).getContext('2d',{ willReadFrequently:true });
     g.drawImage(obraz,0,0,sirka,vyska);
     return g.getImageData(0,0,sirka,vyska).data;

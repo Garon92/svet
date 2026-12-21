@@ -1,4 +1,55 @@
-import { omez } from './prostor.js?v=84622dea';
+import { omez } from './prostor.js?v=baaf51ea';
+
+// Potřebujeme číslo pixelu, nikoli celý úhel. V tabulce uvádíme číslo
+// pouze pro rozsahy ležící celé uvnitř jediného pixelu. Na hranicích
+// zůstává −1 a použije se původní přesný výpočet přes atan2.
+const dilu=8192;
+function pasma(pocet,krok,funkce) {
+  const pole=new Int16Array(dilu+1).fill(-1);
+  let od=0;
+  for(let i=0;i<pocet;i++){
+    const doK=dilu*funkce((i+1)*krok);
+    // Odstup i u meze procházející přesně celým číslem.
+    pole.fill(i,Math.floor(od)+1,Math.ceil(doK)-1);
+    od=doK;
+  }
+  return pole;
+}
+
+function panorama(w,h,cil,pixely,c,s,a,b){
+  const uhel=pasma(w/8,2*Math.PI/w,Math.tan);
+  const vyska=pasma(h/2,Math.PI/h,Math.sin);
+  const sin=new Float64Array(w),cos=new Float64Array(w);
+  for(let x=0;x<w;x++){
+    const u=((x+.5)/w-.5)*2*Math.PI;
+    sin[x]=Math.sin(u);cos[x]=Math.cos(u);
+  }
+  for(let y=0;y<h;y++){
+    const v=Math.PI*(.5-(y+.5)/h),cp=Math.cos(v),sp=Math.sin(v);
+    for(let x=0;x<w;x++){
+      const X=cp*sin[x],Z=cp*cos[x];
+      const m=c*sp-s*Z,n=s*sp+c*Z;
+      const r=a*X+b*m,p=a*m-b*X;
+      // Vodorovný směr složíme z osminy kruhu, svislý z výšky
+      // jednotkového vektoru. Na pólech a švu funguje tatáž pojistka.
+      const R=Math.abs(r),N=Math.abs(n);
+      const t=uhel[Math.floor(dilu*(R>N?N/R:R/N))];
+      let i,j;
+      if(t>=0) {
+        const d=R>N?w/4-1-t:t;
+        const q=n<0?w/2-1-d:d;
+        i=r<0?w/2-1-q:w/2+q;
+      } else i=Math.floor(w*(.5+Math.atan2(r,n)/(2*Math.PI)));
+      const e=vyska[Math.floor(dilu*Math.abs(p))];
+      if(e>=0)j=p>0?h/2-1-e:h/2+e;
+      else j=Math.floor(h*(.5-Math.atan2(p,Math.hypot(n,r))/Math.PI));
+      if(i<0||i>=w||j<0||j>=h)continue;
+      const od=4*(i+w*j),doB=4*(x+w*y);
+      cil[doB]=pixely[od];cil[doB+1]=pixely[od+1];cil[doB+2]=pixely[od+2];cil[doB+3]=255;
+    }
+  }
+  return cil;
+}
 
 // Inverzní projekce. Vektor ve vyrovnaném obraze vracíme do souřadnic
 // snímače, abychom v nakloněné kameře neměřili výšku okna od šikmého horizontu.
@@ -8,6 +59,7 @@ export function vyrovnej(k,pixely){
   const c=Math.cos(k.sklon||0),s=Math.sin(k.sklon||0);
   const a=Math.cos(k.otoceni||0),b=Math.sin(k.otoceni||0);
   const pano=k.zaber>6, f=2*Math.tan(k.zaber/2), pi=Math.PI;
+  if(pano && w%8===0 && h%2===0 && w<=4096 && h<=4096)return panorama(w,h,cil,pixely,c,s,a,b);
   for(let y=0;y<h;y++){
     const v=.5-(y+.5)/h, cp=Math.cos(pi*v), sp=Math.sin(pi*v);
     for(let x=0;x<w;x++){

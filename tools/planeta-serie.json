@@ -1,0 +1,1512 @@
+[
+  {
+    "key": "ban",
+    "title": "Tchaj-wan, řeka",
+    "origin": [
+      121.46600401,
+      25.012078
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "0108b67b-9df8-41c3-b4c1-ee0de6c2a049",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "49adadc1-b435-428f-a1ef-33696dfaf724",
+        "sada": "ecdcd739-6462-488f-947f-a7932c593e5f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "216b774c-922f-40a6-b3fb-7fbda33054d8",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "52e078e7-e3eb-4d83-b1f0-3f87913fbbfb",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "6e5ef566-9fef-487a-954b-3251d6f838b7",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "8c90976a-802d-45b8-a4a3-df0c68a5933b",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "45416a65-be68-4dfa-b593-c05c383faa19",
+        "sada": "ecdcd739-6462-488f-947f-a7932c593e5f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "4230f332-d150-43b1-9ddd-f00d89579907",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "738d521f-77d5-4acb-bf29-73404a9b9082",
+        "sada": "6acc5772-2a12-4391-aaa3-dbfc62dd6bfe",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "benatky",
+    "title": "Benátky",
+    "origin": [
+      12.3396053,
+      45.4338428
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "229d994a-fb7c-4d34-846c-07d1fe65c31f",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "bf47a02e-f4ce-42d9-ad0f-a3fa8832e6cf",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "ec6bb987-31f1-4463-a8ee-4ced309ca0b5",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "dcea391d-2271-403c-a609-3f6c9c90f85b",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d0e66158-5488-40f4-9590-5ac5eb02ef4d",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "cc813f93-0a60-4274-9db6-f3e257ad7562",
+        "sada": "0445b12c-c12d-4bc6-a581-716bc3d97346",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "4d9cb0aa-dd73-4388-b945-aa005b2ac2fb",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "e5efe153-f9b3-40b2-ab68-bb1296b88eaf",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "9272e99e-31eb-45d9-b08c-7dc7d20c7a73",
+        "sada": "c5b1af4c-427e-47e7-b5ad-9a2dd45629de",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "berlin",
+    "title": "Berlín",
+    "origin": [
+      13.415833333,
+      52.51
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "eeed416e-36bc-4e87-a819-f2c46db5863e",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "2f74e9af-b8f6-4517-95aa-d2ab149eb419",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "a02095aa-9591-4b48-90be-d550b187591a",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "79c2249b-8d0b-4e21-9561-3bf3aeb478ca",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "a7440378-9736-4a8a-baa4-90340328fbc8",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f7fcfd8a-8773-4f67-a24b-60ee9673a137",
+        "sada": "d13c9292-b1f2-4720-900f-220f935319d4",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "brest",
+    "title": "Brest",
+    "origin": [
+      -4.49103931,
+      48.38917718
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "73cb0afb-3802-44be-b159-aec57d7cdb6d",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "125bb803-7fbd-42c7-89f4-a605e4e77e1d",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "4accbf91-83ed-4e08-918d-88e32a1edec8",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "7991199e-995a-493d-944d-cbb34d655763",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "11796de0-da4f-43b9-9f93-f9009407a468",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "42bd1915-569b-452f-b7db-17c41c2edb04",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "f223fc21-ed2b-474a-a654-7e0ba865adea",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "3e5f6eeb-c5b6-43a6-bd93-7104eff68d1d",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "92abfd7d-701e-43e1-8c01-fc9ae21e5a0a",
+        "sada": "90ef1bff-cfdb-4135-b70c-7e5ba74eefeb",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "brno2",
+    "title": "Brno, Lesná",
+    "origin": [
+      16.6226467,
+      49.2231348
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "6ca9d775-07a6-4ba7-999c-a90534455304",
+        "sada": "5b7395c2-c00a-4e98-9d31-251e5f368564",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "c5dcfae4-372f-4fd7-ad0e-ea2673f9b308",
+        "sada": "5b7395c2-c00a-4e98-9d31-251e5f368564",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "7a001b1e-d796-40be-9985-5ffb8b7f964c",
+        "sada": "5b7395c2-c00a-4e98-9d31-251e5f368564",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "2c5321fc-415f-4ddb-9d0d-db04c9729c52",
+        "sada": "5b7395c2-c00a-4e98-9d31-251e5f368564",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "bruss",
+    "title": "Brusel",
+    "origin": [
+      4.3501013,
+      50.8488771
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "eba9e72f-c66f-41e6-afe6-cd313541796f",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "2ca2d1b1-4af0-43d9-82cc-4d657667a8d7",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "ff7c01ff-561f-4e25-a425-f6b10e75084f",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "f831100d-f7e7-4084-b7cb-1dfb5de398dc",
+        "sada": "e92d236f-6b95-4fd0-8c82-09bb79a2b8a8",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "238c29a0-2efc-4a49-b60d-4919c32e6d5f",
+        "sada": "e92d236f-6b95-4fd0-8c82-09bb79a2b8a8",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "8fa5ebf3-7219-422d-980a-e27ca9baae5f",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "abb68bcb-2db2-4ae5-9413-f21abf9770c9",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "5b979d4e-9e6c-4f8b-87c7-20bdfcbf497c",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "c7404172-fe8a-4c1d-81db-053d80c8cb2b",
+        "sada": "4303bbcc-ced8-4e4f-87a3-e51cd2df2eea",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "cayenne",
+    "title": "Cayenne",
+    "origin": [
+      -52.3290233,
+      4.9381246
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "4a8ba4c2-c220-46c2-bc05-bc4597342511",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "ba837a7b-0e87-42bb-aeac-6503e4874706",
+        "sada": "7119892e-b78a-49d8-8657-444750d09af8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "8dfa1a04-0da5-4d67-ac42-d40c4045a1da",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "e300af54-9603-4d15-950a-11ced1030645",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "665a8bfa-dec2-4296-b0c5-c3123edf5feb",
+        "sada": "7119892e-b78a-49d8-8657-444750d09af8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "b5170892-68d4-4c87-951e-55f980cd8a6b",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "378ae134-6e94-4697-992f-19445cdec5f5",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "9dbb1386-0669-4539-9996-e5941665c895",
+        "sada": "7119892e-b78a-49d8-8657-444750d09af8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "680441bb-43ad-4597-b24d-0f3ac9e29de2",
+        "sada": "83ef5ba1-7951-44bb-83c2-9398e2e8927d",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "copen",
+    "title": "Kodaň",
+    "origin": [
+      12.584444444,
+      55.677222222
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "7e61d22b-ee50-4bad-a2bc-7d2b2453152f",
+        "sada": "ac825687-1e3d-4bd0-9d53-58cd9c076ab3",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "546ff114-2dd8-4f51-ab67-3d370203c092",
+        "sada": "ac825687-1e3d-4bd0-9d53-58cd9c076ab3",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "bf3c6dbe-657c-459c-98bf-d10e7d78aae7",
+        "sada": "05a8fef1-27d2-4379-94a4-b504d500b08e",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "d1295db3-8946-4892-8890-b9d1a41b4b33",
+        "sada": "ac825687-1e3d-4bd0-9d53-58cd9c076ab3",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "dub",
+    "title": "Dubrovník",
+    "origin": [
+      18.10745122,
+      42.64034069
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "75e3ba83-6b51-48e4-8c4d-b0e88fb8d8c7",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "952b450f-48d0-4c04-ae12-ca23a0a60b0d",
+        "sada": "1c9579b4-5c31-4d66-b9f6-2d68643b1694",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "e8aef704-ee8b-4aaf-b295-c7880eb44ee4",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "35599a0d-988e-4334-85a7-b7ec2befba4e",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "e769f428-ad29-482e-9aa8-46e6a0940459",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "6eb6654e-fdd6-4cfc-84e3-45612755df4f",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "f9b7f91b-cc38-4243-9abb-08309ffad930",
+        "sada": "2f327b9f-019a-496e-979a-0e4ad61d1f77",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "fj",
+    "title": "Norsko, přístav",
+    "origin": [
+      5.3232275,
+      60.3974177
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "051b1db8-8b22-4400-a252-cc5557b86acf",
+        "sada": "35c1e1c6-ea63-439c-ad99-36077f3af256",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "dc9cf389-0738-4842-a9f3-7c75c3ebf88f",
+        "sada": "35c1e1c6-ea63-439c-ad99-36077f3af256",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "0f4d5451-f336-40b9-af1e-e1cb54394c08",
+        "sada": "bf592c87-538b-494d-a2a0-e7b56cca50e1",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "1aee4289-8853-4486-b843-3ecb01f446e8",
+        "sada": "35c1e1c6-ea63-439c-ad99-36077f3af256",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f75cfea9-97a0-43f2-a698-b6986e25b42e",
+        "sada": "bf592c87-538b-494d-a2a0-e7b56cca50e1",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "guade",
+    "title": "Guadeloupe",
+    "origin": [
+      -61.531058372,
+      16.239323984
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "4c8ac685-f8bb-4636-8de4-6894114c2808",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "3e9d1708-769b-4336-9a86-8dd6a7ac7a7a",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "0c6629cf-6d83-4713-8788-1ae79cb595a7",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "a6be35a3-3986-4e81-981e-5739f47ddc99",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "5cf26eae-4dd9-4483-aef8-8f6a2bcccf4f",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "78a220f7-08e9-423c-a901-1eef43563a8c",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "652ef3f6-f7d9-47a9-a21e-831debfe1908",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f3cda266-ca6f-47eb-a1e3-702a48909e48",
+        "sada": "b656fd8c-a193-47a3-8a24-a981916723e8",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "hal",
+    "title": "Hamburk, přístav",
+    "origin": [
+      9.982743,
+      53.5434997
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "cf063afa-6927-422e-9b9f-7a4aa06f4e56",
+        "sada": "372e73fe-168d-453e-909a-69053cfc00e1",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "5ded2cc6-0fa7-4fa1-8834-f25478b10b64",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "7957b5dd-52e8-46a7-a73f-5ed2b72ef40c",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "cefe23fa-8e9f-4fbe-9340-285cac466c65",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "dd0bf901-8c8d-4154-9a68-25bfe202023e",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a0f9c7b5-38dd-4f26-ab1e-8739204f50bb",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "eeb63665-5a67-4632-9c45-84018e46190f",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "90e59c7e-6c81-40e5-b124-c43d25ae224f",
+        "sada": "70211437-8707-483c-add1-663f111322ce",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "hanoi",
+    "title": "Hanoj",
+    "origin": [
+      105.847785944,
+      21.026952722
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "68467d22-6f54-4029-8a4b-098bdfaf52d5",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "27c2bdb3-8355-458e-9eb5-dc3a56418e75",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "bd6d8faa-dd97-490c-8c46-1b91587565be",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "951f1613-4a80-464d-90c0-16cc1d4449f7",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "ca5473d1-d299-410e-a4e6-e73f977e524f",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "4d3e4086-47ad-48f3-bc96-7f14e9322e29",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "25d2b39c-10c3-4eff-8573-604bef9fbf16",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "3ea8ae5d-bace-43ac-a958-c195dc4c94bd",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "b85d377d-da56-4d29-9644-9953d0c35fc9",
+        "sada": "8b0563f0-408d-43fc-b3b6-630c7bad66b9",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "london",
+    "title": "Londýn",
+    "origin": [
+      -0.128577895,
+      51.512140724
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "9d0df77f-cd7b-40dc-a25b-06c9c2a48a86",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d7cb25d5-38af-4d49-8d07-1def6bd3ae19",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a303b1e2-a569-4280-b4ba-84f425e13c8b",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "54bf7e5c-68d1-450b-8053-c25fd56fb359",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "575090ac-345a-4b9f-87e2-16defbde4023",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "62da2f65-b373-4ea8-a062-d933121d3d05",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "1b7b0ff4-96d5-4737-988d-4aef50c8e0b8",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "fd0c1bfa-c577-4e31-b935-99d86f516386",
+        "sada": "31a25e1e-51ac-4c10-bc72-55c9b18820e9",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "398b24e2-7e77-46c2-9400-29605b111ec2",
+        "sada": "dceb0d36-bb48-495e-a74a-566dc3fa26af",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "luberon",
+    "title": "Provence",
+    "origin": [
+      5.20925735,
+      43.910721978
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "b0dcbf7b-9d18-413d-9f85-225d283c4a50",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "61091614-9401-4c0a-aa69-dd132fbccd57",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "25a38010-dad3-4f13-b12a-8a1a01cb5d60",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "dc566a96-8e62-4c28-8877-3dfbc6faf3f3",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a85304ed-d194-491f-a682-1f466a107edf",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "70e723a6-5870-4cf3-b1f2-05065f723289",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "83e696de-6a71-4917-bb22-75b45cd70d46",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "45a5d4ad-511a-4de2-9248-81bf039c70ad",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "2ca09370-03ae-458d-aea2-8648c2cc3c52",
+        "sada": "a59922c5-b523-4a68-9748-d258c2d9eb0f",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "lyon",
+    "title": "Lyon",
+    "origin": [
+      4.8312793,
+      45.7580264
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "e389e1c6-b4ab-4c61-966d-f1964049114b",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "537cccd5-58ab-4690-8176-de2d7cbb5895",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "37f02683-d1dc-4235-a10c-1151e4655cc7",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "07774b19-801a-476d-8b69-3b6c3490c4d2",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "7f6161aa-6cc3-4388-92f8-ecfb029acdff",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "1d0d48c9-42a2-419e-9847-0d323f632405",
+        "sada": "b365587c-61cb-4745-ad5f-690cdb516fe6",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "a02928cf-7238-4265-816d-589b0743b264",
+        "sada": "1da02202-b48d-42d8-b855-be5af206e294",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "dcf0ddc2-5a4a-4c36-9bfb-a801d5fb1672",
+        "sada": "1da02202-b48d-42d8-b855-be5af206e294",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "079fdd61-1b5d-4256-844f-eb6baa6843c9",
+        "sada": "1da02202-b48d-42d8-b855-be5af206e294",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "lyon2",
+    "title": "Lyon, předměstí",
+    "origin": [
+      4.9037789,
+      45.7661959
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "c1cbe1ef-295d-45f7-8575-c06d1f042176",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "7b4e4809-db0e-493f-84bb-f1ca37e39412",
+        "sada": "ab0290ea-7ff7-46f4-bfc7-3902456019ba",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "ba9dc936-d957-4480-8664-b153f7b8916d",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "d2dd6f6a-105e-497f-99e6-3fe51d1e7638",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "6269c82a-9d58-4226-9483-8f3ccf5acefe",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "0d744659-a568-4814-a425-75a05c6678b9",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f7a740e9-fe60-40e8-ba59-3f265e70cff1",
+        "sada": "51dc6748-7079-4ce7-9cd5-08b3c2308279",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "4bbeb116-afb9-4b7a-9efe-53aa07a438f4",
+        "sada": "ab0290ea-7ff7-46f4-bfc7-3902456019ba",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "mayotte",
+    "title": "Mayotte",
+    "origin": [
+      45.2253498,
+      -12.7816793
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "049dc39f-c9bd-404c-a9b8-e9174b7156d9",
+        "sada": "c1f0282b-4ee9-43c9-88f1-5ccc4b8a2a03",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "906bd107-938d-48fc-ad9a-fafd177d64a6",
+        "sada": "514c3437-c475-444c-ada4-d2c75a2f1135",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "9150aca0-89eb-4581-8f59-533baf9266e1",
+        "sada": "c1f0282b-4ee9-43c9-88f1-5ccc4b8a2a03",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "256da222-76cc-4a67-ab3a-e11d3d6ed08b",
+        "sada": "514c3437-c475-444c-ada4-d2c75a2f1135",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "6b2302f6-50e0-407e-be14-c94a61bfbada",
+        "sada": "c1f0282b-4ee9-43c9-88f1-5ccc4b8a2a03",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "7552eef0-dd65-472f-8b9a-2d29e434c8a2",
+        "sada": "514c3437-c475-444c-ada4-d2c75a2f1135",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "9c7294b0-4042-42ee-b415-937e438b1459",
+        "sada": "c1f0282b-4ee9-43c9-88f1-5ccc4b8a2a03",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "676c407b-73a8-425a-bfd0-6301f54691c5",
+        "sada": "514c3437-c475-444c-ada4-d2c75a2f1135",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f63ca7db-d51f-464e-a755-3277239ca3c2",
+        "sada": "c1f0282b-4ee9-43c9-88f1-5ccc4b8a2a03",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "mme",
+    "title": "Mayotte, pobřeží",
+    "origin": [
+      45.1490385,
+      -12.8521757
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "bc07e47e-4222-474b-9b1b-8e191a3a44b3",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "e235b987-c842-42ed-a02d-2a23fd713e91",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "93fbfd17-dd5c-43c0-b30d-ec40b89ba8ae",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "80243f8d-aaca-4a4a-bf48-5f5639a26c21",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "a4e7f425-6968-468b-8db7-1f6aa0c6a63e",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "87326d19-b146-4fd4-bcc9-baf8feaf5801",
+        "sada": "e4ceb43d-7e5a-43a0-a2ca-8a23490fbe31",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f257b007-9809-4937-9b64-2ee0cee7897b",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "72e88e67-aed1-4900-ae1b-96504450316b",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "4872e858-c9a2-43aa-88bc-80b2ba20c802",
+        "sada": "280eac0a-7f85-4f92-919c-801dcd3bb272",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "morava",
+    "title": "Olomouc",
+    "origin": [
+      17.2498446,
+      49.5892072
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "4ea39da9-13ab-4448-90a1-6a899bee350e",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "b4b9a673-c636-4a01-a7ee-0531a50cf7e9",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "58fb5e54-ec30-496c-9e81-7dc31e0d3ffe",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "c6f95c82-6785-4dc8-aa5a-a4b98b830622",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "49a411d9-19bb-4a44-9a45-014acbeeb053",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "360184fb-57b1-48f7-a16a-89a7665e63bf",
+        "sada": "938deb54-8f4a-467d-b0f2-8f97483d6da4",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "84076866-d6ef-4887-91b2-55b66cb17d06",
+        "sada": "938deb54-8f4a-467d-b0f2-8f97483d6da4",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d3b54b5d-882c-4d5a-ac6a-d68b9cb3a5a1",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "aa0e87be-926b-43d7-a7b6-0e0b244adc0d",
+        "sada": "dfcb9701-99ac-4e61-927f-c71a01e4830c",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "praha",
+    "title": "Praha",
+    "origin": [
+      14.4260081,
+      50.0819758
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "ffa6cbd6-73de-4edf-91de-8a46ea182166",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "4b8afd2b-4eab-4b19-abf3-a7d606751998",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "18c424c4-5605-48d3-b4a5-e3eb38dd40db",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d37250b0-6371-4c99-99d5-0ce40dcfcba9",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d85b9161-e659-45d6-8f33-395be2f36b96",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "89d83db4-54d0-4ce6-aa1d-e968a27983e7",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "e72a9968-1001-4a96-94f2-e76844b492e6",
+        "sada": "1d0f2c69-2a17-47e3-ac79-a994ab9e40ce",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "aadb454d-1fc0-4883-9c4c-a1b044b3e8ff",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "1639a152-757b-45dd-ad81-e835be9d51cc",
+        "sada": "27b7951f-a0aa-42be-b722-09e5e2b20840",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "reunion",
+    "title": "Réunion",
+    "origin": [
+      55.4513591,
+      -20.8789202
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "8aad0a32-85f7-4505-a164-effab866fad8",
+        "sada": "bac6f346-51e5-4727-b6de-c51823b9b48a",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "3539eef1-2978-40b1-b164-6dbe9f311011",
+        "sada": "4fdf6bf3-0595-4328-9cbc-bdba8889ce46",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "ed4051b8-b34a-4ef9-b2f2-5ed7107f72eb",
+        "sada": "bac6f346-51e5-4727-b6de-c51823b9b48a",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "fb9c1471-ec8d-48e9-b0b9-0ca1c76f50b7",
+        "sada": "bac6f346-51e5-4727-b6de-c51823b9b48a",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "e2ea4384-f6ce-4667-a1ae-bedf1b32d0dd",
+        "sada": "4fdf6bf3-0595-4328-9cbc-bdba8889ce46",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "46a55fa7-8437-4ce6-84ee-cc3f289fefef",
+        "sada": "bac6f346-51e5-4727-b6de-c51823b9b48a",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "76069227-6f38-48d2-a883-10f327e8574f",
+        "sada": "4fdf6bf3-0595-4328-9cbc-bdba8889ce46",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "1ef2c831-958b-4c10-963f-40b14a84080c",
+        "sada": "bac6f346-51e5-4727-b6de-c51823b9b48a",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "cf4c24ee-5c8f-4228-9a5a-126f0f26a5f7",
+        "sada": "4fdf6bf3-0595-4328-9cbc-bdba8889ce46",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "rou",
+    "title": "Les nad Rouenem",
+    "origin": [
+      1.098177759,
+      49.500630219
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "831c5ffc-5874-41e9-b6a1-fbe378659621",
+        "sada": "00ed1121-c32a-406b-9dac-48ccdad6de8b",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "f9b3f575-1b31-4055-8e2b-d07c767c9e65",
+        "sada": "00ed1121-c32a-406b-9dac-48ccdad6de8b",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "c8945014-06fb-4caa-9eb5-19bd8d5f07c6",
+        "sada": "00ed1121-c32a-406b-9dac-48ccdad6de8b",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "b9348d11-3f3c-437e-95d4-91552216a197",
+        "sada": "00ed1121-c32a-406b-9dac-48ccdad6de8b",
+        "licence": "etalab-2.0"
+      },
+      {
+        "id": "3c8f7938-8e73-47d2-918d-edc7af326f59",
+        "sada": "00ed1121-c32a-406b-9dac-48ccdad6de8b",
+        "licence": "etalab-2.0"
+      }
+    ]
+  },
+  {
+    "key": "saone",
+    "title": "Francie, vesnice",
+    "origin": [
+      4.764832775,
+      46.89384337
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "e047c312-9373-47a7-beb2-8b521dfbd9c9",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "fccb5a3c-a8c9-47e9-9401-e6d1bc26a692",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "2874aa03-8ca0-41a4-bc4f-7a0efd1794e1",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "265ac809-0cfe-4701-8318-1b3e164baec9",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "022dce65-0048-41f6-ab31-88c5fa6726d0",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "18f4c1ec-bb14-4895-b56f-73f35c07de5d",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "92b4288c-4fdc-4933-be57-66068aaaba9b",
+        "sada": "a0920c1c-39bb-48f3-9f7e-0bb333f63e80",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "c822db61-17c8-45f7-9910-b3eea34ac25d",
+        "sada": "3e9f9491-e531-47d3-91ab-6d12a925ab97",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "8a3f6bb4-56b1-49eb-9e88-19b59aecbe52",
+        "sada": "3e9f9491-e531-47d3-91ab-6d12a925ab97",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "split",
+    "title": "Split",
+    "origin": [
+      16.4410288,
+      43.5107334
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "672ba4ae-150d-4455-8823-33aa2c282144",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "2a925425-ab46-4854-81e3-1b76271ae42b",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "3592d088-7709-431b-9fbc-49ba21dcca50",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "97029af9-08e8-4fbc-b06f-2422934dc10b",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a3edd422-c9b4-4487-a956-9a3e211a78dd",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "490e32f6-f969-47a2-a4d5-233217fd8d83",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "55d19572-f619-4bf5-9848-a7544070df6a",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "e90ae517-c462-4fe7-9122-1a084459fb67",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "12464910-fbb1-48b8-b4eb-32f81575a477",
+        "sada": "536fa29b-4eaa-4752-bb8d-eb4911aaaa60",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "stockholm",
+    "title": "Stockholm",
+    "origin": [
+      18.0603299,
+      59.3297363
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "5e2c0895-c83a-4008-9b62-4c5a2218858d",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "41d8c276-f451-442f-a8e2-2356fc65aa88",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a5a620dc-ec97-41b3-9103-1491d43a5c8c",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "6b2cd4d9-1753-43dc-8bc6-067b2c25c491",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "43d03e41-6141-4d9a-a65f-a2ee8f8baa99",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "07023a4b-9b96-4ff4-8c81-4dc5fb4063ce",
+        "sada": "4225b80d-8eb4-466a-83d4-8bae9ea55096",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "tahiti",
+    "title": "Tahiti",
+    "origin": [
+      -149.569605556,
+      -17.540277778
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "117b3a9a-40eb-4288-8a93-9641a10db7c7",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "0f17b5f6-36be-4858-b43f-48ccb3efa2d0",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "f3046a95-41fb-44db-92e1-1a799c60d9b3",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "9316b7e6-9c36-4ec5-9343-ba60df6b99c0",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "7b6721ee-c7f9-4bac-a3b4-a5f94ab37501",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "0e4109da-dc01-4919-8f3e-17eb74601c59",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "730120f0-dfdf-46d1-a241-a3642fc2f643",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "73b1a7b4-fa25-47ed-a9c1-e273a7909519",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "77666afe-fc84-4435-bd26-655ef9de5e01",
+        "sada": "39c948c3-942d-4ad2-a06f-d3e52359b73f",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "taipei",
+    "title": "Tchaj-pej",
+    "origin": [
+      121.51694,
+      25.0502125
+    ],
+    "kontrola": false,
+    "snimky": [
+      {
+        "id": "350ef611-b540-4171-9b51-7cb478207638",
+        "sada": "7fc71b9f-aace-47ee-bf72-42df359d8cdb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "d99e9a3a-2c13-4b5c-b86c-641588eebe53",
+        "sada": "cd740215-69c7-48a0-a801-1c7e92f1ce5d",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "01846b37-3f7c-4bf6-b387-f4e9738c2bc4",
+        "sada": "cd740215-69c7-48a0-a801-1c7e92f1ce5d",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "3253547c-0f85-4470-b41a-97a1645956aa",
+        "sada": "cd740215-69c7-48a0-a801-1c7e92f1ce5d",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a531b601-b0c7-4c80-a108-0194b5a92da6",
+        "sada": "7fc71b9f-aace-47ee-bf72-42df359d8cdb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "36cff4bd-4aa7-44d0-873f-d2bf2b9870e0",
+        "sada": "7fc71b9f-aace-47ee-bf72-42df359d8cdb",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "b13e080f-0b07-46cb-8295-552a769ef3a3",
+        "sada": "cd740215-69c7-48a0-a801-1c7e92f1ce5d",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "ce52cb6b-cb63-4722-a9a8-8f839ed237cc",
+        "sada": "cd740215-69c7-48a0-a801-1c7e92f1ce5d",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "utrecht",
+    "title": "Utrecht",
+    "origin": [
+      5.1223692,
+      52.0965437
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "60df0428-8f4d-41ed-8aef-b69fc1ba591b",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "3a2f4d90-e21f-4c26-b3d7-154e0f359949",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "c5edd26d-6966-4f57-a6fe-12c9d8275d7f",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "61a8ef99-d144-4c62-9185-5cfb8d93a400",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "a5a44210-3914-4aca-9244-4522d0e8388d",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "46044981-ec1b-4ad3-8ec4-0e912cee994e",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "842cb230-7c8c-4b78-bad8-af06d656b09c",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "6e0fa655-3ea2-4f86-a055-5f26cdc2434c",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "77c3ac95-a282-44bb-9813-aebeadf97374",
+        "sada": "653990f5-4051-4787-824e-a2cf4e385646",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  },
+  {
+    "key": "verdun",
+    "title": "Verdun",
+    "origin": [
+      5.4071944,
+      49.1961843
+    ],
+    "kontrola": true,
+    "snimky": [
+      {
+        "id": "de879746-1385-4e71-b9a7-043c71781e28",
+        "sada": "b1b6f7e1-dea3-4ffd-b931-5821c555c862",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "005090c9-2bdf-4565-ad5e-fa78f75f9055",
+        "sada": "b1b6f7e1-dea3-4ffd-b931-5821c555c862",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "f4f94511-4c64-4fcc-8cb5-16ea7216e46b",
+        "sada": "b1b6f7e1-dea3-4ffd-b931-5821c555c862",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "5f79aec5-6478-423b-ab98-a54f6b4ac6e6",
+        "sada": "b1b6f7e1-dea3-4ffd-b931-5821c555c862",
+        "licence": "CC-BY-SA-4.0"
+      },
+      {
+        "id": "5b426cd3-99d5-4257-a527-37a444311d10",
+        "sada": "b1b6f7e1-dea3-4ffd-b931-5821c555c862",
+        "licence": "CC-BY-SA-4.0"
+      }
+    ]
+  }
+]

@@ -1,10 +1,16 @@
-// Barevný průzkum ulice. Z veřejného katalogu Panoramax použijeme jen malé
-// náhledy s uvedenou otevřenou licencí, směrem, autorem a známým úhlem záběru.
-// Z náhledu si ponecháme číselné údaje bez obrázků nebo identifikace osob.
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=84622dea';
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=84622dea';
-import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=84622dea';
-import { nacti, rastr } from './snimky.js?v=84622dea';
+// Snímky z veřejného katalogu Panoramax s otevřenou licencí, směrem,
+// autorem a známým úhlem záběru. Ponecháme jen číselné údaje a zdroje.
+import { kalibruj } from './fotokalibrace.js?v=baaf51ea';
+import { spojBody } from './fotobody.js?v=baaf51ea';
+import { pohledyDomu } from './foto-rovina.js?v=baaf51ea';
+import { fotovysky } from './fotovyska.js?v=baaf51ea';
+import { fotodomy } from './fotodomy.js?v=baaf51ea';
+import { fotovegetace } from './fotovegetace.js?v=baaf51ea';
+import { vyberKamery } from './fotopary.js?v=baaf51ea';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=baaf51ea';
+import { zMapy, meze, omez, uvnitr } from './prostor.js?v=baaf51ea';
+import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=baaf51ea';
+import { nacti, rastr } from './snimky.js?v=baaf51ea';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
@@ -40,49 +46,58 @@ export function kamera(f,origin) {
   const zaber=o.field_of_view || (f35>0 ? 2*Math.atan(18/f35)/rad : 0);
   if(!Array.isArray(o.sensor_array_dimensions))return;
   const [w,h]=o.sensor_array_dimensions;
-  if (!(w>0 && h>0 && (zaber===360 || zaber>=34 && zaber<=115))) return;
+  if (![w,h,zaber].every(Number.isFinite) || !(w>0 && h>0 && (zaber===360 || zaber>=34 && zaber<=115))) return;
   const udaje={autor:autor.slice(0,100),licence:p.license,id:f.id,sada:f.collection,rok:String(p.datetime).slice(0,4)};
   const sklon=p['pers:pitch']??0, otoceni=p['pers:roll']??0;
   if(!Number.isFinite(sklon) || !Number.isFinite(otoceni) || Math.abs(sklon)>25 || Math.abs(otoceni)>28)return;
-  return {x,z,src,udaje,odchylka,smer:a*rad, zaber:zaber*rad, pomer:h/w,sklon:sklon*rad,otoceni:otoceni*rad};
+  return {x,z,src,udaje,odchylka,mesic:Number(String(p.datetime).slice(5,7))||undefined,oko:zaber===360?2.25:1.65,smer:a*rad, zaber:zaber*rad, pomer:h/w,sklon:sklon*rad,otoceni:otoceni*rad};
+}
+
+// Jediný vstup pro živý průzkum i předvýpočet z vybraných snímků.
+export function pripravKameru(k,obraz){
+  k.sirka=W*4;k.vyska=H*4;
+  if(obraz?.length!==4*k.sirka*k.vyska)throw Error('Chybné rozměry fotografie');
+  k.detail=vyrovnej(k,obraz);
+  k.pixely=new Uint8ClampedArray(W*H*4);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const stred=(y*4+1)*k.sirka+x*4+1;
+    for(let c=0;c<3;c++){
+      const i=stred*4+c;
+      k.pixely[(y*W+x)*4+c]=(k.detail[i]+k.detail[i+4]+k.detail[i+k.sirka*4]+k.detail[i+k.sirka*4+4])/4;
+    }
+  }
+  return k;
+}
+
+// U panoramat je běžný náhled perspektivním výřezem. Vztáhnout ho na
+// všech 360° by přiřadilo část obrazu i ke stavbám za zády fotografa.
+// Hostitel a cesta pocházejí výhradně z ověřené adresy náhledu.
+export function obrazKamery(k){
+  if(k.zaber>6)return {url:k.src.replace(/\/thumb\.jpg$/,'/sd.jpg'),limit:625000,pomer:.5};
+  return {url:k.src,limit:145000,pomer:k.pomer};
 }
 
 export async function pruzkum(r,origin) {
   if (!r) return [];
-  const uc=new AbortController(), cas=setTimeout(()=>uc.abort(),2700);
+  const uc=new AbortController(), cas=setTimeout(()=>uc.abort(),3800);
   try {
-    const url='https://api.panoramax.xyz/api/search?bbox='+r.ulice+'&limit=24';
+    const url='https://api.panoramax.xyz/api/search?bbox='+r.ulice+'&limit=48';
     const blob=await nacti(url,uc.signal,750000,'application/');
-    const list=JSON.parse(await blob.text()).features.map(f=>kamera(f,origin)).filter(Boolean);
-    list.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z)||a.udaje.id.localeCompare(b.udaje.id));
-    const fotky=[];
-    for(const k of list) {
-      // Pro další pohled je užitečnější odstup než série téměř shodných snímků.
-      if(fotky.some(q=>Math.hypot(q.x-k.x,q.z-k.z)<6 && Math.cos(q.smer-k.smer)>.7)) continue;
-      fotky.push(k);
-      if(fotky.length>=5) break;
-    }
+    const list=JSON.parse(await blob.text()).features.slice(0,48).map(f=>kamera(f,origin)).filter(Boolean);
+    const fotky=vyberKamery(list);
     let dalsi=0;
     async function nactiDalsi(){
       while(dalsi<fotky.length && !uc.signal.aborted){
         const k=fotky[dalsi++];
-        try {
-          k.sirka=W*4; k.vyska=H*4;
-          k.detail=vyrovnej(k,await rastr(await nacti(k.src,uc.signal,145000,'image/jpeg'),k.sirka,k.vyska));
-          // Menší rastr pro robustní barvu a hranu mezi domem a oblohou.
-          k.pixely=new Uint8ClampedArray(W*H*4);
-          for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-            const stred=(y*4+1)*k.sirka+x*4+1;
-            for(let c=0;c<3;c++){
-              const i=stred*4+c;
-              k.pixely[(y*W+x)*4+c]=(k.detail[i]+k.detail[i+4]+k.detail[i+k.sirka*4]+k.detail[i+k.sirka*4+4])/4;
-            }
-          }
-        }
-        catch { /* Náhled může chybět, původní snímek nestahovat. */ }
+        try{
+          const {url,limit,pomer}=obrazKamery(k);
+          const jpeg=await nacti(url,uc.signal,limit,'image/jpeg');
+          const obraz=await rastr(jpeg,W*4,H*4,false,pomer);
+          if(obraz)pripravKameru(k,obraz);
+        }catch { /* Chybějící nebo nadměrný náhled nepřeruší zbytek série. */ }
       }
     }
-    await Promise.all([nactiDalsi(),nactiDalsi()]);
+    await Promise.all([nactiDalsi(),nactiDalsi(),nactiDalsi()]);
     return fotky.filter(k=>k.pixely);
   } catch { return []; }
   finally { clearTimeout(cas); }
@@ -152,8 +167,32 @@ export function shoda(pozorovani) {
   }
 }
 
-export function pouzijFotky(data,fotky,profil) {
-  if(!fotky?.length) return;
+export function pouzijFotky(data,vstup,profil) {
+  if(!vstup?.length) return;
+  const fotky=vstup.map(k=>({...k}));
+  const sn=profil.snimky??={};
+  if(data.heights && data.step && data.size){
+    kalibruj(data,fotky,profil);
+    data.fotobody=spojBody(data,fotky,profil);
+  }
+  zakladniOdhady(data,fotky,profil);
+  if(fotky.length<2 || !data.size || !data.step || !data.heights)return;
+  const steny=pohledyDomu(data,fotky);
+  fotovysky(data,fotky,profil,steny);
+  fotodomy(data,fotky,profil,steny);
+  fotovegetace(data,fotky,profil);
+  // Zdroje zahrnují i pohledy, které přispěly jen kalibrací či kontrolou.
+  const seznam=new Map((sn.prameny||[]).filter(k=>k?.id).map(k=>[k.id,k]));
+  if(sn.stereo?.body || sn.kalibrace?.upraveno || sn.fotodomy?.steny || sn.fotovegetace)
+    for(const k of fotky)if(k.udaje?.id)seznam.set(k.udaje.id,k.udaje);
+  if(seznam.size){
+    sn.prameny=[...seznam.values()].sort((a,b)=>a.id<b.id?-1:1);
+    sn.fasady??=0;
+  }
+  delete data.fotobody;
+}
+
+function zakladniOdhady(data,fotky,profil){
   const zdi=new Map(), prameny=[], paleta=[], zelen=[];
   const seznam=data.buildings.map(b=>({b,...meze(b.p)}));
   for(const k of fotky) {
@@ -181,7 +220,7 @@ export function pouzijFotky(data,fotky,profil) {
       const rgb=omitka(k.pixely,x);
       if(!rgb) continue;
       p.barvy.push(rgb);
-      const vyska=silueta(k,x,vzd);
+      const vyska=data.heights ? undefined : silueta(k,x,vzd);
       if(vyska) p.obrys.push(vyska);
     }
     let vyuzito=false;

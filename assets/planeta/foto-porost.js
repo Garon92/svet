@@ -1,0 +1,86 @@
+// Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
+// nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
+import { omez, uvnitr } from './prostor.js?v=baaf51ea';
+import { souhrnPorostu } from './fotovegetace.js?v=baaf51ea';
+import { podilPalem } from './skladba.js?v=baaf51ea';
+import { HRISTE } from './puda.js?v=baaf51ea';
+
+const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
+const podily=[.16,.33,.49,.63];
+function tvar(b,palmy) {
+  if(b.druh!=='strom')return 14;
+  let typ=0;
+  const podil=b.od/b.vyska;
+  if(palmy>.36 && podil>.39 && b.vyska>=4.35 && b.polomer<.54*b.vyska)return 15;
+  for(let i=1;i<podily.length;i++)if(Math.abs(podil-podily[i])<Math.abs(podil-podily[typ]))typ=i;
+  return typ+10;
+}
+
+export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ},dil) {
+  const zaznam=data.fotoPorost,info=profil.snimky?.fotovegetace;
+  if(!zaznam||!info)return;
+  const potvrzene=[],vysazeno=new Set();
+  const index=(x,z)=>(data.size**2-1)/2+Math.round(x/data.step)+data.size*Math.round(z/data.step);
+  const volne=(x,z,r)=>{
+    if(data.spawn && Math.hypot(x-data.spawn[0],z-data.spawn[1])<2.64 || obsazeno?.(x,z) ||
+       uCesty(x,z,r) || data.bezStromu?.some(p=>uvnitr(p,x,z)))return false;
+    const h=teren(x,z);
+    if(!(h>.23) || h+data.waterLevel>profil.hranice || data.uziti?.[index(x,z)]===HRISTE ||
+       [70,80,81,82,83].includes(typ(x,z)) || strecha(x,z)>h)return false;
+    for(const d of [-r,r])if(strecha(x+d,z)>h+1 || strecha(x,z+d)>h+1 ||
+        Math.abs(teren(x+d,z)-h)>.94 || Math.abs(teren(x,z+d)-h)>.94)return false;
+    return !dil(x,z).lampy?.some(([a,b])=>(x-a)**2+(z-b)**2<1.6);
+  };
+  for(const b of zaznam.objekty) {
+    const k=index(b.x,b.z);
+    const palma=podilPalem(profil,data.pasBrehu?.d[k]??Infinity,typ(b.x,b.z),data.uziti?.[k],
+      teren(b.x,b.z)+data.waterLevel,b.vyska);
+    const druh=tvar(b,palma),strom=druh!==14;
+    const r=strom?omez(b.polomer*.14,.38,.76):.57;
+    const n=b.delka?Math.ceil(b.delka/.82):1;
+    const kusy=[];
+    for(let i=0;i<n;i++) {
+      const od=n>1?((i+.5)/n-.5)*b.delka:0;
+      const x=b.x+(od?od*Math.sin(b.uhel):0),z=b.z+(od?od*Math.cos(b.uhel):0);
+      if(!volne(x,z,r))break;
+      kusy.push({x,z,h:teren(x,z)});
+    }
+    // Neprotáhneme živý plot přes výjezd ani mezeru uzavřenou domem.
+    if(kusy.length!==n)continue;
+    const poradi=potvrzene.push(b)-1;
+    (profil.dalsiStromy??={})[druh]=druh===15?'palma':strom?'listnac':'ker';
+    const sirka=strom?omez(.82*b.polomer,1.65,4.2):.89;
+    for(const [i,{x,z,h}] of kusy.entries()){
+      const pole=dil(x,z);
+      const f=.23+.57*(.5+.5*Math.sin(5.1*x+1.79*z));
+      (pole.fotoStromy??=[]).push({x,z,h,druh,poradi,f,u:b.uhel??(i+f)*7});
+      for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if((dx*dx+dz*dz)*4<=(sirka+.65)**2)
+        vysazeno.add(ctverec(x+dx*2,z+dz*2));
+    }
+  }
+  zaznam.vysazeno=vysazeno;
+  zaznam.objekty=potvrzene;
+  souhrnPorostu(info,potvrzene);
+}
+
+export function vynechZFotky(data,x,z){
+  const q=data.fotoPorost;
+  if(!q)return false;
+  const k=ctverec(x,z);
+  return q.volno.has(k)||q.vysazeno?.has(k);
+}
+
+// První instance v poli les nesou ještě index zdroje, po přepnutí
+// detailu se použije stejně vysoká a stejně široká koruna.
+export function vlozZFotky(dil,profil,les,misto) {
+  if(!dil.fotoStromy?.length)return;
+  const id=[];
+  for(const {x,z,h,druh,poradi,f,u} of dil.fotoStromy){
+    const b=profil.snimky.fotovegetace.objekty[poradi];
+    const strom=b.druh==='strom',s=b.vyska/(strom?12:2);
+    misto(x,z,strom?omez(.72*b.polomer,1.75,4.2):.66);
+    id.push(poradi);
+    les.push(x,h-(strom?.27:.025)*s,z,s,u,druh,f);
+  }
+  return id;
+}

@@ -1,7 +1,7 @@
-import { vBudove, omez } from './prostor.js?v=84622dea';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=84622dea';
-import { otvorKridla } from './rez-pruchodu.js?v=84622dea';
-import { zed } from './ucel.js?v=84622dea';
+import { vBudove, omez } from './prostor.js?v=baaf51ea';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=baaf51ea';
+import { otvorKridla } from './rez-pruchodu.js?v=baaf51ea';
+import { zed } from './ucel.js?v=baaf51ea';
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,

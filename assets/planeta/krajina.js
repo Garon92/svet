@@ -1,20 +1,20 @@
-import { prekazky } from './prekazky.js?v=84622dea';
-import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=84622dea';
-import { detaily } from './podrost.js?v=84622dea';
-import { atlasListi, podStromy, trava } from './vegetace.js?v=84622dea';
-import { obzor } from './obzor.js?v=84622dea';
-import { zivot } from './zivot.js?v=84622dea';
-import { pobrezi } from './pobrezi.js?v=84622dea';
-import { zareLamp } from './osvetleni.js?v=84622dea';
-import { atrakce } from './atrakce.js?v=84622dea';
-import { tramvaje } from './tramvaj.js?v=84622dea';
-import { lanovka } from './lanovka.js?v=84622dea';
+import { prekazky } from './prekazky.js?v=baaf51ea';
+import { rozdelPatra, dosahPatra, podrobnyDil } from './patro-lesa.js?v=baaf51ea';
+import { detaily } from './podrost.js?v=baaf51ea';
+import { atlasListi, podStromy, prusvitKorun, trava } from './vegetace.js?v=baaf51ea';
+import { obzor } from './obzor.js?v=baaf51ea';
+import { zivot } from './zivot.js?v=baaf51ea';
+import { pobrezi } from './pobrezi.js?v=baaf51ea';
+import { zareLamp } from './osvetleni.js?v=baaf51ea';
+import { atrakce } from './atrakce.js?v=baaf51ea';
+import { tramvaje } from './tramvaj.js?v=baaf51ea';
+import { lanovka } from './lanovka.js?v=baaf51ea';
 import * as T from '../vendor/three-187/three.module.js';
-import { materialPovrchu, strom, osvit } from './povrchy.js?v=84622dea';
-import { postavPamatky } from './pamatky.js?v=84622dea';
-import { DIL, klic } from './prostor.js?v=84622dea';
+import { materialPovrchu, strom, osvit } from './povrchy.js?v=baaf51ea';
+import { postavPamatky } from './pamatky.js?v=baaf51ea';
+import { DIL, klic } from './prostor.js?v=baaf51ea';
 
-import { ovzdusi } from './ovzdusi.js?v=84622dea';
+import { ovzdusi } from './ovzdusi.js?v=baaf51ea';
 
 function sit({ body, barvy, normaly, pole, uv, poradi }, material) {
   const geo = new T.BufferGeometry();
@@ -78,8 +78,8 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
     shader.uniforms.cas = cas;
     shader.uniforms.vitr = vitr;
     Object.assign(shader.uniforms,{dosah,sezona,snih,smerVetru,prales:{value:zaklad.data.oblast.prales?1:0}});
-    const promenne='uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost; uniform float dosah;\n';
-    shader.vertexShader = promenne+'attribute float opada; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    const promenne='uniform vec3 sezona; uniform vec2 snih, smerVetru; varying vec3 mistoListu; varying float opadavost, viditelnost, prusvit; uniform float dosah;\n';
+    shader.vertexShader = promenne+'attribute vec3 opada; uniform float cas, vitr, prales;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 kmen=instanceMatrix[3].xyz;
       vec2 tok=vec2(dot(smerVetru,instanceMatrix[0].xz),dot(smerVetru,instanceMatrix[2].xz));
@@ -88,9 +88,10 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
       float los=fract(103.7*instanceColor.r+29.7*instanceColor.g);
       float tvar=position.y*.29+6.283*los;
       mistoListu=position;
-      opadavost=opada==-1.?1.:max(0.,opada);
+      opadavost=opada.x==-1.?1.:max(0.,opada.x);
+      prusvit=clamp(dot(opada.yz,sezona.xy),0.,1.);
       viditelnost=1.;
-      if(opada<0.) {
+      if(opada.x<0.) {
         float vzd=distance(cameraPosition,(modelMatrix*vec4(kmen,1.)).xyz);
         viditelnost=1.-smoothstep(.64*dosah,dosah,vzd);
       }
@@ -140,6 +141,12 @@ export function krajina(s, worker, zaklad, lokalita, uspora) {
         diffuseColor.rgb*=mix(vec3(1.),zbarveni,podzim);
         diffuseColor.rgb*=mix(vec3(1.),vec3(.85,1.22,.54),sezona.x);
         float zima=opadavost*sezona.z;
+        if(prusvit>.03) {
+          // Mezery mezi trsy zůstanou vázané na větev i při pohybu kamery.
+          float trs=fract(52.982*fract(dot(floor(mistoListu*13.7),vec3(.06711,.00584,.0396))));
+          if(trs<.992*(1.-pow(1.-prusvit,1.51)) || diffuseColor.a<.31+.52*prusvit) discard;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.117,.075),.74*prusvit);
+        }
         if(zima>.01 && diffuseColor.a < .31+.64*zima+.045*odchylka) discard;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.086,.041),zima*.87);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.82,.91),snih.y*abs(vNormal.y)*.86);
@@ -178,7 +185,10 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
     const stary = kresli.get(id);
     if (!stary) return;
     for (const m of stary.skupina.children) {
-      if (m.isInstancedMesh) m.dispose();
+      if (m.isInstancedMesh) {
+        if(m.userData.vlastniKoruna)m.geometry.dispose();
+        m.dispose();
+      }
       else m.geometry.dispose();
     }
     kmeny.odeber(id);
@@ -200,18 +210,26 @@ gl_FragColor=vec4(.08,.075,.09,sila*(1.-smoothstep(.03,.5,length(v-.5))));}`,
         animace=atrakce(m.geometry,d.predmety);
         skupina.add(m);
       }
-      if (d.detail) { podrost.pridej(skupina, d.les); kmeny.pridej(d.id,d.les); }
+      if (d.detail) { podrost.pridej(skupina, d.les,d.fotoStromy); kmeny.pridej(d.id,d.les); }
       const p = new T.Object3D(), c = new T.Color();
       const nizke=[];
       for (const {typ,male,x,z,indexy} of rozdelPatra(d.les,kapradi,d.detail)) {
         const model=modely[typ][+!!d.detail];
-        const m = new T.InstancedMesh(druhy[model], listi, indexy.length);
+        const vlastni=!male && typ!==14 && prusvitKorun(druhy[model],zaklad.data.oblast.snimky?.fotovegetace,d,indexy);
+        const m = new T.InstancedMesh(vlastni||druhy[model], listi, indexy.length);
+        if(vlastni)m.userData.vlastniKoruna=true;
         let n=0;
         for (const i of indexy) {
           p.position.fromArray(d.les, i);
           p.rotation.y = d.les[i + 4];
           const velikost = d.les[i + 3];
-          p.scale.set(velikost, velikost * (.9 + d.les[i+6] * .24), velikost * (1.07 - d.les[i+6] * .17));
+          const id=d.fotoStromy?.[i/7];
+          const t=id!=null && zaklad.data.oblast.snimky.fotovegetace.objekty[id];
+          if(t) {
+            const sirka=t.polomer/(typ===14?1:4);
+            p.scale.set(sirka,velikost,sirka);
+            (m.userData.fotoZelen??=[])[n]=t;
+          } else p.scale.set(velikost, velikost * (.9 + d.les[i+6] * .24), velikost * (1.07 - d.les[i+6] * .17));
           p.updateMatrix();
           m.setMatrixAt(n, p.matrix);
           const f = d.les[i + 6];

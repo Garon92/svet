@@ -1,8 +1,8 @@
 // Jedna volba průčelí pro obě vzdálenosti i pro stěny nádvoří.
 // Ustoupené ostění, pásy a pilíře jsou až druhý krok, nemění typ otvoru.
-import { zed } from './ucel.js?v=84622dea';
-import { typ } from './ctvrt.js?v=84622dea';
-import { omez } from './prostor.js?v=84622dea';
+import { zed } from './ucel.js?v=baaf51ea';
+import { typ } from './ctvrt.js?v=baaf51ea';
+import { omez } from './prostor.js?v=baaf51ea';
 
 export function bezOtvoru(d) {
   if (d.kamen || d.clanek || d.arch===typ.chram) return zed.kamen;
@@ -28,7 +28,7 @@ export function rozvrzeniSteny(d,f,osazeni,teren,strecha) {
       !dvur && d.pruceli?.plne?.includes(i)) {
     f.kod=plna; return;
   }
-  const foto=!dvur && i===d.pruceli?.hrana && !!(d.pruceli.roztec || d.pruceli.osy?.length);
+  const foto=!dvur && (osazeni.foto || i===d.pruceli?.hrana && !!(d.pruceli.roztec || d.pruceli.osy?.length));
   if (d.rada && !dvur && !foto && Math.abs(f.ux*d.rada.sx+f.uz*d.rada.sz)<.21) {
     f.kod=plna;
     return;
@@ -94,7 +94,7 @@ function pocet(k,L) {
 
 // UV.x kóduje jeden celý úsek, UV.y počet polí a výšku od soklu po římsu.
 // Na rozdíl od modulu obytného okna je na celé věži jen jedna zvonice.
-export function celaStena(d,f,c,bod,barva,rozpocet) {
+export function celaStena(d,f,c,bod,barva,rozpocet,snimek) {
   const {x,z,xx,zz,nx,nz,ux,uz,delka:L,dvur}=f;
   const kod=f.kod || bezOtvoru(d);
   const min=d.min, y=f.kod ? d.y : f.min;
@@ -103,8 +103,10 @@ export function celaStena(d,f,c,bod,barva,rozpocet) {
   const h=Math.min(y-min,Math.max(.32,d.vyska || y-min-1.5));
   const v=8*n+5, w=v-Math.min(4.98,(y-min)/h);
   const a=-kod-.4, b=-kod+.4, j=dvur ? .77 : 1, k=(d.podchod ? .54 : .69)*j;
-  bod(x,min,z,c,a,w,k); bod(x,y,z,c,a,v,j); bod(xx,y,zz,c,b,v,j);
-  bod(xx,y,zz,c,b,v,j); bod(xx,min,zz,c,b,w,k); bod(x,min,z,c,a,w,k);
+  if(!snimek){
+    bod(x,min,z,c,a,w,k); bod(x,y,z,c,a,v,j); bod(xx,y,zz,c,b,v,j);
+    bod(xx,y,zz,c,b,v,j); bod(xx,min,zz,c,b,w,k); bod(x,min,z,c,a,w,k);
+  }
   if (!rozpocet || !f.kod || rozpocet.osobite<28 || dvur || h<3.4 || L<1.6) return;
   const pagoda=kod===zed.pavilon;
   const chram=kod===zed.zvonice || kod===zed.lod || kod===zed.oblouk;
@@ -137,6 +139,20 @@ export function celaStena(d,f,c,bod,barva,rozpocet) {
   }
   const presah=pagoda ? .64 : .34;
   profil(0,L,y-.35,y,presah,rimsa,.83);
+  if(snimek){
+    // Při skutečném rozměření sálu se římsa vrací nad okna.
+    // Pilastry smějí růst jen v mezeře mezi sousedními osami.
+    const osy=snimek.osy,pul=snimek.roztec*snimek.sirka*.5;
+    if(snimek.rady.at(-1).y+.5*snimek.rady.at(-1).vyska<h-1)
+      profil(0,L,y-.77,y-.62,.16,c,.88);
+    for(let i=0;i<=osy.length;i++){
+      const od=i?osy[i-1]+pul:0,doK=i<osy.length?osy[i]-pul:L;
+      if(doK-od<.44)continue;
+      const t=!i?.19:i===osy.length?L-.19:(od+doK)*.5;
+      profil(t-.123,t+.123,Math.max(min,spodek-.38),y-.35,.128,c,1.04);
+    }
+    return;
+  }
   if (kod===zed.zvonice || kod===zed.vez) {
     for (const t of [.66,.931]) profil(0,L,spodek+t*h-.15,spodek+t*h+.071,.24,rimsa,.93);
   }
