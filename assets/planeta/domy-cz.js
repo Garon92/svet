@@ -1,9 +1,9 @@
 // Odhad výšky domu z číselných rastrů ČÚZK a z počtů podlaží ČSÚ.
 // Žádné body RSO neodcházejí z workeru, pouze výsledné vlastnosti domů.
-import { meze, vBudove } from './prostor.js?v=baaf51ea';
-import { plocha } from './zastavba.js?v=baaf51ea';
-import { priradRSO, pouzijRSO } from './rso.js?v=baaf51ea';
-import { zmerZvonici } from './zvonice.js?v=baaf51ea';
+import { meze, vBudove } from './prostor.js?v=d20a292a';
+import { plocha } from './zastavba.js?v=d20a292a';
+import { priradRSO, pouzijRSO } from './rso.js?v=d20a292a';
+import { zmerZvonici } from './zvonice.js?v=d20a292a';
 
 const obytne=new Set(['house','residential','apartments','detached','semidetached_house','dormitory','terrace']);
 const mensi=new Set(['garage','garages','shed','hut','carport']);

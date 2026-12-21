@@ -6,9 +6,10 @@ Hra odhaduje členění konkrétní zdi ve směru hrany půdorysu. V nabídce
 budovy, poloha oken a odstín zdi mají každý vlastní míru nejistoty.
 Počet zjištěných řad proto nemusí odpovídat počtu podlaží.
 
-Vstupem jsou stejné [pouliční fotografie](planeta-snimky.md) a mapové
-obrysy jako pro zbytek ulice. Výpočet ve workeru nepřidává síťové
-požadavky. Stejná číselná pozorování lze připojit z [místní
+Vstupem jsou [pouliční fotografie](planeta-snimky.md) a mapové
+obrysy. Pokud je k dispozici větší rastr celého záběru, použije se jeho
+skutečné rozlišení pro viditelnost, siluetu i měření otvorů. Při chybějícím
+detailu zůstává k dispozici menší náhled. Stejná číselná pozorování lze připojit z [místní
 dlaždice](../assets/planeta/fotodlazdice.js) při shodě půdorysu a směru
 hran. V modelu ani v dlaždici nejsou snímky ani výřezy fotografií.
 
@@ -34,22 +35,56 @@ hran. V modelu ani v dlaždici nejsou snímky ani výřezy fotografií.
    kontroluje zakrytí jinou budovou. Nenalezené vzorky se do průměrů
    nezapočítají.
 4. V překryvu se hledají obdélníky s tmavším středem, světlými boky
-   a rozlišitelným horním či dolním okrajem. Po úpravě středu a rozměrů
+   a rozlišitelným horním či dolním okrajem. U podrobných snímků
+   se zkouší také opačný kontrast pro světlé výplně a místní úprava
+   expozice pro části zdi ve stínu. Po úpravě středu a rozměrů
    se kandidát promítne zpět do obou původních rastrů. V každém z nich
    musí projít samostatnou kontrolou kontrastu. Hledáme ještě opakování
    v řadách a osách. Jediný tmavý pruh na snímku nestačí.
 5. [Sloučení na stěně](../assets/planeta/fotodomy.js) dovoluje napojit
    další dvojici, když souhlasí rozteč a poloha společného otvoru.
-   Třetí a další pohledy mohou podpořit malý posun celé sestavy.
+   U neúplných řad musí alespoň dva společné otvory potvrdit stejný
+   posun mezi dílčími pozorováními. Třetí a další pohledy mohou
+   podpořit malý posun celé sestavy, jedné osy nebo řady.
    Pro každou zkoušenou polohu se porovnávají stejné vzorky na stejných
    snímcích. Dvě fotografie téhož místa mohou sdílet stejnou chybu GPS.
 
-Výpočet je omezen na 27 dvojic, nejvýše pět na stěnu, a dohromady
-256 000 buněk. Jedna dvojice zkoumá nejvýše 36 × 26 m. Delší nebo
+Živý výpočet rozvržení používá až 32 dvojic, nejvýše pět na stěnu,
+a dohromady 286 000 buněk. Podrobný výpočet dovoluje až 96 dvojic,
+deset na stěnu a celkem 960 000 buněk. Jedna dvojice zkoumá nejvýše
+36 × 26 m. Delší nebo
 vzdálenější průčelí tak může mít jen částečný záznam. Přijetí zdi
 bez viditelných oken vyžaduje téměř celý pohled ve dvou snímcích,
 známou nebo dostatečně doloženou výšku a klidný povrch s čitelným
 odstínem. Zmapovaný vchod má přednost.
+
+## Jemnější měření v původních snímcích
+
+[Měření detailu](../assets/planeta/foto-detail.js) obrátí vyrovnání
+každé dvojice. U každé kandidátní šířky se porovnává vnitřek otvoru
+s levým a pravým ostěním, parapetem a nadpražím. Pro změnu rozměru
+jsou potřeba dva souhlasné odhady. V ostatních případech zůstane šířka
+odvozená z typického modulu stěny. Opravu jedné osy či řady zkoušíme
+po deseti centimetrech do dvaceti centimetrů na obě strany.
+
+U dveří se měří výplň i těsně nad zemí. Širší výplň může být výloha,
+pokud tomu odpovídají také další znaky přízemí nebo využití stavby.
+Odhad průjezdu smí upravit rozměry již ověřené mapové spojky.
+Samotná fotka průchod chodcům neotevře. Pro balkon se porovnává poloha
+desky a zábradlí při různém odsazení od stěny. Odsazená konstrukce musí
+ve dvou pohledech lépe vysvětlit posun okrajů než římsa v rovině zdi.
+
+Na čtyřúhelníkovém domě bez známé výšky či střechy se navíc zkoušejí
+[dvě šikmé hrany štítu](../assets/planeta/fotovyska.js). Musejí se sejít
+nad středem zdi. Nejméně dvě oddělené kamery musí potvrdit jak výšku
+hřebene, tak rozdíl mezi ním a okapem. Výška štítu v metrech je
+v `silueta.strecha`. Hrana půdorysu určuje orientaci sedla.
+
+Na částech stěny mimo okna se porovnávají rozdíly jasu a směr drobných
+změn. U stěn bez rozvržení oken může další [porovnání ploch](../assets/planeta/foto-obklad.js)
+potvrdit alespoň společný odstín a strukturu. Údaj o látce povrchu je
+odhad z barvy a změn jasu. Vodorovné spáry může napodobit stín římsy.
+Z výslovného údaje o materiálu v mapě má hra vycházet přednostně.
 
 ## Co se předává do hry
 
@@ -63,7 +98,9 @@ bez pravidelného členění zůstanou pole `osy` a `rady` prázdná.
 | `chyba`, `posun` | Velikost vzájemného posunu dvojice a případná další vodorovná oprava v metrech. Neurčují přesnost GPS. |
 | `body3d` | Počet podporujících prostorových bodů ze stejných pohledů poblíž zdi, nejvýše sedm |
 | `osy`, `roztec` | Polohy doložených sloupců a přibližná vzdálenost mezi nimi v metrech |
-| `rady` | Každá řada má výšku středu `y`, velikost otvoru `vyska` v metrech, vlastní `osy` a jejich `pocet` |
+| `rady` | Každá řada má výšku středu `y`, velikost otvoru `vyska` v metrech, vlastní `osy`, jejich `pocet` a případně jednotlivé `sirky` v metrech |
+| `kresba` | Rozsah `od`, `doK`, `vyska` v metrech, směr struktury `druh`, volitelný materiál `latka` a mřížka `n` × `m` s nejvýše 96 odchylkami `jas` od −24 do +24 |
+| `prvky` | Nejvýše 16 odhadů dveří, výloh, průjezdů nebo balkonů. Střed `x` podél zdi a dolní hrana `y`, rozměry v metrech, síla dokladů `jistota` a u balkonů odsazení `hloubka` |
 | `krok`, `sirka`, `vyska` | Svislá rozteč v metrech a typické podíly šířky a výšky otvoru v modulu |
 | `plna`, `omitka`, `sklo`, `prizemi.odstin` | Možná souvislá zeď, odhad barev a případný odlišný pás přízemí. Odstín sám neurčuje přítomnost obchodu. |
 
@@ -88,16 +125,63 @@ detaily zůstávají výtvarnou interpretací.
 
 `profil.snimky.fotodomy` uvádí počet domů, stěn, os, řad, plných stěn,
 odhadů podlaží, odlišných přízemí a odstínů omítky, průměrnou sílu
-dokladů a počet různých snímků. Souhrn vzniká před výběrem modelů do
+dokladů a počet různých snímků. Počet dvojic osa–řada uvádí `pole`.
+Samostatně se počítají `textury`, `dvere`, `vylohy`, `prujezdy`,
+`balkony` a `strechy`. Souhrn vzniká před výběrem modelů do
 scény. Počet skutečně viditelných oken závisí i na účelu stavby, vchodech,
 vzdálenosti, zakrytí a terénu.
 
 ## Kontrola a omezení
 
-`node --test tools/test_planeta_fotodomy.mjs` ověří metrickou scénu
+`node --test tools/test_planeta_fotodomy.mjs tools/test_planeta_fotodetail.mjs` ověří metrickou scénu
 se známými otvory, záměrnou chybou polohy, panoramatem přes šev, svahem,
 zakrytím garáží, zelení i slepou stěnou. Kontroluje i to, že blízká
-a vzdálená síť skutečně obsahuje upravené vrcholy a barvy.
+a vzdálená síť skutečně obsahuje upravené vrcholy a barvy. Podrobná
+zkouška zahrnuje 24 kamer, rozdílné šířky oken, dveře, výlohu, balkon,
+průjezd, výšku štítu i odmítnutí poškozených údajů. Jde o připravenou
+scénu se známými rozměry, která neříká, jak často se prvek podaří
+nalézt na běžných pouličních záběrech.
+
+## Podrobné snímky na vývojové sadě
+
+Tabulka vychází z původních 13 vývojových míst a 87 dostupných vstupních
+snímků. Pro každé místo jsme ponechali první záběr stranou. Zkouška s
+omezením na 1 024 pixelů představuje levnější výpočet. Podrobná zkouška
+použila větší rozlišení podle dostupnosti až do šířky 2 048 pixelů.
+Počet záběrů zůstal stejný. Tyto série patřily k vývoji, výsledky nelze
+považovat za slepou kontrolu.
+
+| Zkouška | Místa se stěnou | Domy | Stěny | Otvory | Ověřitelné otvory | Srovnatelné otvory | Kontrast původní osy | Kontrast nové osy |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Do 1 024 px | 6 | 17 | 19 | 39 | 27 | 10 | −1,47 | −8,84 |
+| Do 2 048 px | 8 | 30 | 33 | 55 | 34 | 17 | +2,55 | −1,09 |
+
+Ověřitelný otvor má na vynechaném snímku čitelný střed a oba boky.
+U srovnatelného otvoru jde změřit také původní nejbližší osu. Kladné
+číslo značí tmavší střed. U podrobné zkoušky pocházelo všech 17
+srovnatelných otvorů z jediného vynechaného záběru. V obou řádcích se
+průměrný kontrast na srovnatelných osách zhoršil. Samotné vyšší pokrytí
+proto nedokazuje přesnější rozmístění oken. Odhady vstupů, výloh,
+průjezdů, balkonů a sedlových střech zatím na těchto podrobných
+záběrech neprošly všemi podmínkami. Vykreslení takových detailů dál
+často vychází z mapy a obecných pravidel.
+
+Reprodukce používá `PLANETA_FOTO` se zmrazenými vstupy a Python s Pillow.
+První dva příkazy vynechávají výchozí záběr série. Třetí postupně
+vynechává každý z ostatních snímků a výchozí záběr vůbec neotevírá.
+Při této křížové zkoušce vyšlo v 87 opakováních 143 ověřitelných
+otvorů a 93 srovnatelných. Průměrný kontrast na srovnatelných osách
+vzrostl z −0,69 na +2,16. Srovnání šlo provést ve dvou lokalitách
+a opakovaně zahrnuje tytéž stěny.
+
+```sh
+set -- brest saone lyon2 bruss cayenne morava brno2 taipei guade lyon tahiti benatky praha
+PLANETA_HD=1 node tools/mereni_planeta_serie.mjs "$@"
+PLANETA_HLOUBKA=1 node tools/mereni_planeta_serie.mjs "$@"
+PLANETA_HLOUBKA=1 node tools/mereni_planeta_fotodomy.mjs --krizem "$@"
+```
+
+## Výsledky starší verze nad náhledy
 
 Ve 13 vývojových sériích z [místní přípravy snímků](../tools/planeta_pary.mjs)
 jsme první záběr každé série vynechali z výpočtu. U celkem 12 stěn

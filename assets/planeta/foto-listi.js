@@ -1,6 +1,7 @@
 // Jediný narovnaný snímek poskytne směry a úhlové obrysy. Vzdálenost
 // se určuje až ze souhlasu pohledů nebo z výškového modelu korun.
-import { omez } from './prostor.js?v=baaf51ea';
+import { omez } from './prostor.js?v=d20a292a';
+import { zeleny } from './foto-textura.js?v=d20a292a';
 
 const pi=Math.PI;
 const tau=2*pi;
@@ -20,7 +21,7 @@ function integruj(p,w,h,pano) {
   function soucet(a,b,c,d) {
     return s[c+krok*d]-s[a+krok*d]-s[c+krok*b]+s[a+krok*b];
   }
-  return (a,b,c,d)=>{
+  const prumer=(a,b,c,d)=>{
     b=Math.max(0,Math.floor(b));d=Math.min(h,Math.ceil(d));
     a=Math.floor(a);c=Math.ceil(c);
     if(!pano){a=Math.max(0,a);c=Math.min(w,c);}
@@ -30,6 +31,23 @@ function integruj(p,w,h,pano) {
     if(c>w)return (soucet(a,b,w,d)+soucet(0,b,c-w,d))/n;
     return soucet(a,b,c,d)/n;
   };
+  // Při subpixelovém ladění velikosti by zaokrouhlení obou hran ven
+  // systematicky zmenšovalo koruny. Interpolace kumulativního obrazu
+  // dává přesnou plochu i pro částečné krajní buňky.
+  function roh(x,y) {
+    const i=Math.min(w-1,Math.floor(x)),j=Math.min(h-1,Math.floor(y));
+    const a=x-i,b=y-j,k=i+j*krok;
+    return (s[k]*(1-a)+s[k+1]*a)*(1-b)+(s[k+krok]*(1-a)+s[k+krok+1]*a)*b;
+  }
+  prumer.presne=(a,b,c,d)=>{
+    b=Math.max(0,b);d=Math.min(h,d);
+    if(!pano){a=Math.max(0,a);c=Math.min(w,c);}
+    if(c<=a || d<=b || a < -w || c>2*w || c-a>w)return 0;
+    const f=(x,y)=>roh(y,d)-roh(y,b)-roh(x,d)+roh(x,b);
+    const v=a<0?f(0,c)+f(w+a,w):c>w?f(a,w)+f(0,c-w):f(a,c);
+    return v/((c-a)*(d-b));
+  };
+  return prumer;
 }
 
 function masky(k,w,h,pano) {
@@ -44,8 +62,7 @@ function masky(k,w,h,pano) {
       const a=data[q],b=data[q+1],c=data[q+2];
       if(!data[q+3] || !(a||b||c))continue;
       n++;j+=a+b*2+c;
-      if(b>=19 && b-c>=Math.max(4,b*.053) && b-a>-.18*b &&
-          2*b-a-c>Math.max(12,.122*b) && c<215)zel++;
+      if(zeleny(a,b,c))zel++;
       if(y<h*.5 && (c>120 && c-a>18 && c>=b || c>185 && a>167 && b>167))nebe++;
     }
     jas[i]=n?j/(4*n):0;
@@ -172,7 +189,8 @@ export function pohledNaListi(k,teren) {
   const f=2*Math.tan(k.zaber/2),p=f*k.pomer;
   const azimut=u=>pano?(u/w-.5)*tau:Math.atan((u/w-.5)*f);
   const m={k,w,h,y,pano,id:k.udaje.id,azimut,...masky(k,w,h,pano),
-    jistota:omez(Number.isFinite(k.kalibrace?.jistota)?k.kalibrace.jistota:1-(k.odchylka??6)*.056,.06,1),
+    jistota:omez(!k.kalibrace?.jenSvazek && Number.isFinite(k.kalibrace?.jistota)?
+      k.kalibrace.jistota:1-(k.odchylka??6)*.056,.06,1),
     paprsek(x,z){
       const dx=x-k.x,dz=z-k.z,d=Math.hypot(dx,dz);
       if(d<1.75 || d>55)return;

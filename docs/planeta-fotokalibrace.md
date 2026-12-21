@@ -32,6 +32,10 @@ terénu. Nepotřebuje natrénovaný model ani výsledek vykreslení hry.
    fotoaparátů ležet přibližně v jedné rovině. Ověřujeme také, že po
    zásahu do první stěny vyjde při pohledu z druhé kamery správný úhel.
    Zřetelné zhoršení těchto shod je důvod návrh nepřijmout.
+5. **Společné vyrovnání.** Při [výpočtu hloubek](planeta-stereo.md)
+   se mohou ještě upravit polohy, výšky a azimuty více kamer současně
+   s polohami zaměřených bodů. Další posun přijímáme jen při zlepšení
+   také na vynechaných bodech.
 
 Při slabých dokladech zůstává snímek bez opravy. To bývá časté mimo
 zástavbu, ve vegetaci, při opakujících se tvarech nebo pokud bod GPS
@@ -42,11 +46,14 @@ viditelnost stěny za stromy. Výsledek závisí i na zadaném zorném poli.
 ## Rozhraní workeru
 
 Funkce `kalibruj(data,fotky,profil)` pracuje s kamerami po základním
-narovnání podle metadat. Nejvýše devět záběrů 512 × 320 a dvanáct
-blízkých dvojic omezuje práci workeru. Všechny návrhy vzniknou před
+narovnání podle metadat. Základní kalibrace zpracuje nejvýše devět záběrů
+512 × 320 a dvanáct blízkých dvojic. Podrobný předvýpočet zvyšuje
+meze na 24 záběrů a 36 dvojic. Všechny návrhy vzniknou před
 první změnou kamery. Při přijetí se změní příslušné souřadnice `x,z`
 a `smer`. Při náklonu se navíc přepočte `detail` i zmenšený rastr
-`pixely`. Údaje poskytovatele včetně licence zůstávají zachovány.
+`pixely` a stejnou transformací projde i případný větší rastr
+`hd.pixely`. Neplatné okraje zůstávají průhledné. Údaje poskytovatele
+včetně licence zůstávají zachovány.
 Popisy bodů ani výřezy se neukládají.
 
 [Přepočet panoramatu](../assets/planeta/foto-povrch.js) spočítá směry
@@ -66,7 +73,8 @@ Jinak obsahuje následující hodnoty.
 | `smer` | Změna azimutu v radiánech, kladně po směru ručiček |
 | `sklon,otoceni` | Dodatečný podélný a příčný náklon použitý při narovnání, v radiánech |
 | `hrany,svislice` | Počet dostupných mapových opor řešení a počet souhlasných svislých úseků |
-| `shody` | Počet podporujících pohledů v nejsilnější kontrole |
+| `shody` | Počet podporujících pohledů v nejsilnější kontrole zvýšený o jednu při přijetí společného vyrovnání |
+| `svazek`, `jenSvazek` | Společné vyrovnání upravilo kameru, případně šlo o její jedinou opravu |
 | `jistota` | Pomocná síla dokladů od 0 do 1. Není to pravděpodobnost správnosti. |
 
 `profil.snimky.kalibrace` sčítá `celkem` dodaných a `upraveno`
@@ -99,7 +107,7 @@ rovný terén. Při původních údajích kontrolního záběru dostaneme údaj
 `po`. Pro `oddelene` kalibrujeme navíc kopii každého kontrolního záběru
 samostatně podle mapy bez jakékoli informace z ostatních fotografií.
 
-### Vývojové měření z 13 míst
+### Vývojové měření z 13 míst před zavedením společného vyrovnání
 
 Ve vzorku z Panoramaxu bylo vybráno 87 kamer. Změnilo se 48 z nich,
 u 43 náklon, u 18 směr, u dvou i poloha. Další pohled podpořil 13 úprav.

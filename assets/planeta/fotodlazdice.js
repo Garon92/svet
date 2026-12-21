@@ -1,11 +1,13 @@
 // Archiv malých číselných rekonstrukcí. Vzniká mimo prohlížeč.
 // Ke klíči fotografie se ukládá autor a licence, žádný obraz ani popis bodů.
-import { zMapy, doMapy } from './prostor.js?v=baaf51ea';
-import { katalog } from './fotokatalog.js?v=baaf51ea';
-import { nacti } from './snimky.js?v=baaf51ea';
-import { souhrnPorostu } from './fotovegetace.js?v=baaf51ea';
-import { lzeOdhadnout } from './fotovyska.js?v=baaf51ea';
-import { souhrnDomu } from './fotodomy.js?v=baaf51ea';
+import { zMapy, doMapy } from './prostor.js?v=d20a292a';
+import { katalog } from './fotokatalog.js?v=d20a292a';
+import { nacti } from './snimky.js?v=d20a292a';
+import { overDetaily } from './foto-detail.js?v=d20a292a';
+import { overKorunu } from './foto-objem.js?v=d20a292a';
+import { souhrnPorostu } from './fotovegetace.js?v=d20a292a';
+import { lzeOdhadnout } from './fotovyska.js?v=d20a292a';
+import { souhrnDomu } from './fotodomy.js?v=d20a292a';
 
 const cm=a=>Math.round(a*100)/100;
 export function vytvorDlazdici(data,profil){
@@ -21,7 +23,7 @@ const bod=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
 const poloha=o=>bod(o)&&Math.abs(o[0])<=180&&Math.abs(o[1])<=85;
 const id=s=>typeof s==='string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s);
 const pole=(a,n)=>Array.isArray(a)&&a.length<=n;
-function over(q){
+export function overDlazdici(q){
   if(q?.verze!==1 || !poloha(q.origin) || !pole(q.domy,128) || !pole(q.prameny,48) ||
     !pole(q.porost,384) || !pole(q.volno,4096))return false;
   const prameny=new Set();
@@ -36,9 +38,15 @@ function over(q){
     if(!pole(d?.p,1024)||d.p.length<3||!d.p.every(bod)||!pole(d.steny,4))return false;
     const h=d.silueta;
     if(h && !(ok(h)&&Number.isFinite(h.h)&&h.h>=3&&h.h<=60))return false;
+    if(h?.strecha!=null && !(Number.isFinite(h.strecha) && h.strecha>=.9 && h.strecha<=7 && h.strecha<.5*h.h &&
+      d.p.length===4 && Number.isInteger(h.hrana) && d.p[h.hrana]))return false;
     for(const s of d.steny){
       if(!ok(s) || !Number.isInteger(s.hrana) || !d.p[s.hrana] || !pole(s.osy,128)||!pole(s.rady,64))return false;
       const [x,z]=d.p[s.hrana],[u,v]=d.p[(s.hrana+1)%d.p.length],L=Math.hypot(u-x,v-z);
+      if(!overDetaily(s,L))return false;
+      if(s.pouzePovrch!=null && (s.pouzePovrch!==true || s.osy.length || s.rady.length ||
+        s.plna || s.prvky?.length || !s.kresba || !Number.isInteger(s.omitka) ||
+        s.omitka<0 || s.omitka>0xffffff))return false;
       if(s.osy.length && !(s.roztec>=1.28 && s.roztec<=5.4 && s.sirka>=.21 && s.sirka<=.87 &&
         s.vyska>=.24 && s.vyska<=.82 && s.osy.every((a,i)=>Number.isFinite(a) && a>=0 && a<=L &&
           (!i||a-s.osy[i-1]>=.799))))return false;
@@ -47,6 +55,8 @@ function over(q){
     }
   }
   for(const a of q.porost){
+    if(a?.koruna3d!=null&&!overKorunu(a.koruna3d) ||
+      a?.podrost!=null&&typeof a.podrost!=='boolean'||a?.vrstva!=null&&typeof a.vrstva!=='boolean')return false;
     if(!ok(a)||!['strom','ker','plot'].includes(a.druh)||![a.x,a.z,a.vyska,a.polomer,a.od].every(Number.isFinite)||
        Math.hypot(a.x,a.z)>250 || !(a.vyska>a.od&&a.od>=0&&a.vyska<=70&&a.polomer>0&&a.polomer<=12)||
        a.delka!=null && !(Number.isFinite(a.delka)&&a.delka>0&&a.delka<80&&Number.isFinite(a.uhel)))return false;
@@ -57,7 +67,7 @@ function over(q){
 // Hrany jsou vztažené k počátku a směru konkrétní zdi. I při téměř
 // shodném těžišti musíme odmítnout přestavěný nebo přeznačený půdorys.
 export function pripojDlazdici(data,profil,q){
-  if(!over(q) || !poloha(data.origin) || Math.hypot(...zMapy(data.origin,q.origin))>145)return false;
+  if(!overDlazdici(q) || !poloha(data.origin) || Math.hypot(...zMapy(data.origin,q.origin))>145)return false;
   const mistni=(x,z)=>zMapy(data.origin,doMapy(q.origin,x,z));
   const sn=profil.snimky??={};
   let zmeny=0;
@@ -73,6 +83,9 @@ export function pripojDlazdici(data,profil,q){
       f.push(s);zmeny++;
     }
     if(d.silueta && lzeOdhadnout(b)){
+      if(d.silueta.strecha && !b.tvar && !b.vyskaStrechy){
+        b.tvar='gabled';b.vyskaStrechy=d.silueta.strecha;
+      }
       b.h=d.silueta.h;b.fotoVyska=true;b.silueta=d.silueta;sn.vysky=(sn.vysky||0)+1;zmeny++;
     }
     if(!b.fotoPatra && !b.levels && !b.rsoPatra && !b.rodic && !b.rodicTyp &&
@@ -97,7 +110,7 @@ export function pripojDlazdici(data,profil,q){
   if(!zmeny)return false;
   sn.prameny=[...new Map([...(sn.prameny||[]),...q.prameny].map(p=>[p.id,p])).values()];
   sn.fasady??=0;
-  sn.fotodomy=souhrnDomu(data.buildings.filter(b=>b.fotosteny?.length));
+  sn.fotodomy=souhrnDomu(data.buildings.filter(b=>b.fotosteny?.length||b.silueta));
   if(f.objekty.length||f.volno.size){
     data.fotoPorost=f;
     const v=sn.fotovegetace??={pohledy:q.prameny.length};

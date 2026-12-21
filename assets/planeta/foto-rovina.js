@@ -1,6 +1,6 @@
 // Jediná místní soustava pro průsečík paprsku i zpětné promítnutí.
 // U stěny měříme t od začátku hrany a y od země, obojí v metrech.
-import { omez, meze, vBudove, povrch } from './prostor.js?v=baaf51ea';
+import { omez, meze, vBudove, povrch } from './prostor.js?v=d20a292a';
 
 const pi=Math.PI;
 export const krok=.2;
@@ -15,7 +15,14 @@ function kamera(k){
   const jistota=omez(k.kalibrace?.jistota || 0,0,1);
   const rozptyl=Math.max(.15,k.odchylka*(1-.64*jistota));
   const f=pano ? 2*pi : 2*Math.tan(k.zaber/2);
-  return {k,pano,oko,rozptyl,jistota,f,s:Math.sin(k.smer),c:Math.cos(k.smer),
+  // Oba rastry představují celý záběr ve stejné poloze. Záměna pouze zde
+  // udrží viditelnost, siluetu i měření šířky okna ve stejné projekci.
+  const hd=k.hd;
+  const detail=hd && Number.isInteger(hd.sirka) && Number.isInteger(hd.vyska) &&
+    hd.sirka>k.sirka && hd.vyska>=k.vyska && hd.sirka<=4096 && hd.vyska<=4096 &&
+    hd.pixely?.length===4*hd.sirka*hd.vyska;
+  if(detail)k={...k,detail:hd.pixely,sirka:hd.sirka,vyska:hd.vyska};
+  return {k,pano,oko,rozptyl,jistota,f,detail:!!detail,s:Math.sin(k.smer),c:Math.cos(k.smer),
     meritko:k.sirka/f,meritkoY:k.vyska/(pano?pi:k.pomer*f)};
 }
 
@@ -89,7 +96,7 @@ export function pohledyDomu(data,fotky){
     const a=kamera(k);
     if(!a || ids.has(k.udaje.id))continue;
     ids.add(k.udaje.id);kamery.push(a);
-    if(kamery.length===10)break;
+    if(kamery.length===(data.podrobneFoto?25:12))break;
   }
   if(kamery.length<2)return [];
   kamery.sort((a,b)=>a.k.udaje.id<b.k.udaje.id?-1:1);
@@ -130,7 +137,7 @@ export function pohledyDomu(data,fotky){
 
 // Z každého skutečně viditelného průčelí nejvýše několik dobře
 // rozlišených párů. Dva téměř totožné snímky nejsou nezávislý doklad.
-export function spolecnePlochy(steny){
+export function spolecnePlochy(steny,podrobne=false){
   const vse=[];
   for(const s of steny){
     const list=[];
@@ -143,18 +150,18 @@ export function spolecnePlochy(steny){
       if(L<4.2)continue;
       const px=Math.min(a.pix/(a.doK-a.od),b.pix/(b.doK-b.od));
       if(px*L<17)continue;
-      const w=Math.min(18,L)*Math.min(14,px)*Math.min(1,d/5)/(1+(a.a.rozptyl+b.a.rozptyl)*.07);
+      const w=Math.min(21,L)*Math.min(16,px)*Math.min(1,d/5)/(1+(a.a.rozptyl+b.a.rozptyl)*.07);
       const stred=(od+doK)*.5;
       const n=Math.floor(Math.min(36,L)/krok);
-      const h=s.b.h || s.b.levels*3.4;
+      const h=(s.b.h || s.b.levels*3.4)-(s.b.silueta?.strecha||0);
       const y=h>3 && (h!==5 || s.b.mereni || s.b.openBuildings || s.b.dmp)?h:19;
-      const m=Math.ceil(omez(y+1,5,26)/krok);
-      list.push({s,a,b,n,m,od:stred-.5*n*krok,w});
+      const m=Math.ceil(omez(y+(s.b.silueta?.strecha?0:1),5,26)/krok);
+      list.push({s,a,b,n,m,od:stred-.5*n*krok,w,podrobne:podrobne && a.a.detail && b.a.detail});
     }
     list.sort((a,b)=>b.w-a.w);
-    list.slice(0,5).forEach((q,i)=>{q.w/=1+.32*i;vse.push(q)});
+    list.slice(0,podrobne?10:5).forEach((q,i)=>{q.w/=1+.42*i;vse.push(q)});
   }
-  return vse.sort((a,b)=>b.w-a.w).slice(0,27);
+  return vse.sort((a,b)=>b.w-a.w).slice(0,podrobne?96:32);
 }
 
 // Pro každý sloupec vracíme sloupcovou souřadnici a svislou perspektivu.
@@ -180,11 +187,23 @@ export function vzorek(k,u,v){
   const i=4*(x+y*k.sirka),j=i+4*k.sirka,p=k.detail;
   const slozka=c=>(1-b)*((1-a)*p[i+c]+a*p[i+c+4])+b*((1-a)*p[j+c]+a*p[j+c+4]);
   const r=slozka(0),g=slozka(1),m=slozka(2);
-  if((r+2*g+m)<58 || Math.min(r,g,m)>243 || m>150 && m>r+22 && m>g+5 ||
+  if((r+2*g+m)<58 || Math.min(r,g,m)>243 || m>(k.hd?117:150) && m>r+22 && m>g+5 ||
      g>38 && g>r*1.092 && g>m*1.14 || Math.max(r,g,m)-Math.min(r,g,m)>115)return 0;
   return ((r+.5)<<16)|((g+.5)<<8)|(m+.5);
 }
 export const jas=rgb=>((rgb>>16)+2*(rgb>>8&255)+(rgb&255))>>2;
+
+// Jedna buňka měří 20 cm. V podrobném snímku se do ní může vejít
+// několik lamel, spár i tenký rám. Pro registraci jejich jas zprůměrujeme.
+function filtr(k,u,v,pol){
+  const c=vzorek(k,u,v);
+  if(!c || pol<.55)return c;
+  const a=vzorek(k,u-pol,v-pol),b=vzorek(k,u+pol,v-pol);
+  const d=vzorek(k,u-pol,v+pol),e=vzorek(k,u+pol,v+pol);
+  if(!a || !b || !d || !e)return c;
+  const slozka=i=>(4*(c>>i&255)+(a>>i&255)+(b>>i&255)+(d>>i&255)+(e>>i&255)+4)>>3;
+  return slozka(16)<<16|slozka(8)<<8|slozka(0);
+}
 
 export function narovnej(q,p){
   const {n,m,od}=q;
@@ -194,9 +213,10 @@ export function narovnej(q,p){
     if(!a)continue;
     for(let j=0;j<m;j++){
       const h=(j+.5)*krok;
-      if(a.radek(h-.5)-a.radek(h+.5)<1.9)continue;
+      const rozliseni=a.radek(h-.5)-a.radek(h+.5);
+      if(rozliseni<1.9)continue;
       const u=i+j*n;
-      const rgb=vzorek(k,a.u,a.radek(h));
+      const rgb=p.a.detail?filtr(k,a.u,a.radek(h),Math.min(2.5,rozliseni*.059)):vzorek(k,a.u,a.radek(h));
       barvy[u]=rgb;hodnoty[u]=jas(rgb);
     }
   }

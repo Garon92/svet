@@ -1,13 +1,55 @@
 // Viditelné podrobnosti přízemí, lodžií a předzahrádek. Vše v metrech podél
 // vybraného průčelí. Nula výšky je terén pod dveřmi. Dekorativní prvky
 // nemění půdorys budovy ani nepřidávají neviditelnou překážku chodci.
-import { typ, krajOkna, stredOkna } from './ctvrt.js?v=baaf51ea';
-import { vstupProdejny } from './obchodni-dum.js?v=baaf51ea';
+import { typ, krajOkna, stredOkna } from './ctvrt.js?v=d20a292a';
+import { vstupProdejny } from './obchodni-dum.js?v=d20a292a';
 
 const plachty=[0x287a68,0x993923,0xd18d37,0x304364,0x712e39,0x257285];
 const dvere=[0x814827,0x184741,0x682f26,0x3e4d59,0x775135];
 const kvetiny=[0xb33132,0xdd9664,0xa54a5a,0xdab545];
 const zelene=[0x597832,0x57784b,0x396654,0x446135];
+
+// Ověřené balkony i výlohy patří na konkrétní stranu domu. Není nutné,
+// aby na ní byl i hlavní vchod nebo aby u domu byl známý obchod.
+export function prvkySteny(d,f,prvky,bod,barva,teren,okoli,rozpocet,vchod){
+  const {x,z,ux,uz,nx,nz,delka:L}=f;
+  const kov=barva(0x444b4c),deska=barva(0xd8d4c8);
+  const roh=([t,h,r],c,u,v,jas)=>bod(x+ux*t+nx*r,h,z+uz*t+nz*r,c,u,v,jas);
+  function plocha(c,a,b,e,g,jas=1,znak=-1){
+    const u=znak===-22?-.2:0;
+    roh(a,c,znak+u,0,jas);roh(b,c,znak+u,1,jas);roh(e,c,znak-u,1,jas);
+    roh(e,c,znak-u,1,jas);roh(g,c,znak-u,0,jas);roh(a,c,znak+u,0,jas);
+    rozpocet.vyzdoba-=2;
+  }
+  for(const p of prvky){
+    if(p.jistota<.47 || rozpocet.vyzdoba<20)continue;
+    const l=p.x-.5*p.sirka,r=p.x+.5*p.sirka;
+    if(l<.04 || r>L-.04)continue;
+    const a=teren(x+ux*l,z+uz*l),b=teren(x+ux*r,z+uz*r);
+    if(p.typ==='balkon'){
+      const h=d.y-d.vyska+p.y,R=p.hloubka,H=h+p.vyska;
+      if(h<Math.max(a,b)+2.36 || H>d.y-.35 ||
+        [l,p.x,r].some(t=>okoli?.strecha?.(x+ux*t+nx*R,z+uz*t+nz*R)>h-.2))continue;
+      plocha(deska,[l,h-.16,R],[l,h,R],[r,h,R],[r,h-.16,R]);
+      plocha(deska,[l,h,R],[l,h,0],[r,h,0],[r,h,R]);
+      plocha(deska,[l,h-.16,0],[l,h-.16,R],[r,h-.16,R],[r,h-.16,0],.49);
+      plocha(kov,[l,h,R],[l,H,R],[r,H,R],[r,h,R],.87,-8);
+      plocha(kov,[l,H-.06,R],[l,H,R],[r,H,R],[r,H-.06,R]);
+      for(const t of [l,r]){
+        plocha(deska,[t,h-.16,0],[t,h,0],[t,h,R],[t,h-.16,R],.88);
+        plocha(kov,[t,h,0],[t,H,0],[t,H,R],[t,h,R],.74,-8);
+      }
+    }else if(p.typ==='vyloha'){
+      if(Math.abs(a-b)>.39 || vchod && [vchod,...(vchod.dalsi||[])].some(o=>o.s>=l-.8 && o.s<=r+.8))continue;
+      const h=Math.max(a,b)+.12,H=Math.min(d.y-.21,h+p.vyska-.12);
+      if(H-h<1.7)continue;
+      plocha(kov,[l,h,.066],[l,H,.066],[r,H,.066],[r,h,.066]);
+      const c=barva(p.odstin??0x51616d);
+      plocha(c,[l+.07,h+.08,.079],[l+.07,H-.08,.079],[r-.07,H-.08,.079],[r-.07,h+.08,.079],1,-22);
+      (f.vylohy??=[]).push(p);
+    }
+  }
+}
 
 export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedlejsi=false) {
   const {x,z,ux,uz,nx,nz,s,sloupec,osy,odstup,delka:L,zem,osazeni}=celo;
@@ -67,14 +109,15 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   // Vchod patří mezi krajní osy vybraného modulu i při nepravidelné fasádě.
   if(d.obchodniDum && !d.pruchod)return vstupProdejny(d,celo,barva,{deska,kvadr,lista},vedlejsi);
   const polovina=Math.min(s-krajOkna(osy,sloupec),krajOkna(osy,sloupec+1)-s);
-  const sirka=Math.min(polovina*.81,kostel ? 1.34 : a===typ.hala ? 2.19 : vchodSklo ? 1.06 : .685);
-  const strop=Math.min(v-.22,Math.max(2.12,h-.23),kostel ? 4.31 : sport ? 2.85 : a===typ.hala ? 3.65 : vchodSklo ? 2.61 : 2.34);
+  const sirka=Math.min(polovina*.81,celo.dvere?celo.dvere.sirka*.5:kostel ? 1.34 : a===typ.hala ? 2.19 : vchodSklo ? 1.06 : .685);
+  const strop=Math.min(v-.22,Math.max(2.12,h-.23),celo.dvere?.vyska??(kostel ? 4.31 : sport ? 2.85 : a===typ.hala ? 3.65 : vchodSklo ? 2.61 : 2.34));
   const ven=Math.min(s,L-s,sirka+.19);
   const ram=historicky ? rimsa : a===typ.hlineny ? sokl : vchodSklo ? kov : drevo;
   const plech=!prodej && !sport && a===typ.hala || d.hospodarska;
   const material=plech ? -23 : kostel ? -24 : vchodSklo ? -22 : -21;
   deska(ram,s-ven,s+ven,-.22,strop+.09,.045,.045,.91);
-  deska(plech ? sokl : vchodSklo ? kov : drevo,s-sirka,s+sirka,-.087,strop,.064,.064,1,material);
+  const vypln=celo.dvere?.odstin!=null?barva(celo.dvere.odstin):plech ? sokl : vchodSklo ? kov : drevo;
+  deska(vypln,s-sirka,s+sirka,-.087,strop,.064,.064,1,material);
   // Další vchody na téže straně mají vlastní výšku prahu i osu.
   for(const q of celo.dalsi || []){
     const y=q.zem-zem, t=q.s, k=Math.min(1.02,(t-krajOkna(osy,q.sloupec))*.84,
@@ -273,12 +316,13 @@ export function prizemi(d,celo,profil,bod,barva,teren,okoli,rozpocet,omitka,vedl
   // před střední osou. Ve svahu musí zůstat průchozí prostor nad chodníkem.
   const francouzsky=a===typ.mestsky || a===typ.okenice || a===typ.palac;
   const panel=a===typ.bytovy || a===typ.letovisko;
-  if(celo.lodzie && (d.rada || a===typ.bytovy || !d.obchody)){
+  const zFotky=i=>d.fotosteny?.some(v=>v.hrana===i && v.prvky?.some(p=>p.typ==='balkon' && p.jistota>=.47));
+  if(celo.lodzie && !zFotky(celo.lodzie.i) && (d.rada || a===typ.bytovy || !d.obchody)){
     lodzieBytu(d,celo.lodzie,bod,teren,okoli,rozpocet,omitka,kov,rimsa);
   }
   const balkon=!panel && (veranda || a===typ.okenice || a===typ.palac || (a===typ.mestsky && styl>.32) ||
     (a===typ.omitka && styl>.72));
-  if (balkon && patra>1 && L>3.9 && rozpocet.vyzdoba>=28) {
+  if (balkon && patra>1 && L>3.9 && rozpocet.vyzdoba>=28 && !zFotky(celo.i)) {
     const W=veranda ? Math.min(L*.46,9.) : Math.min(osy.m*.6,2.1,s-.145,L-s-.145);
     const stred=veranda ? L*.5 : Math.max(W+.08,Math.min(L-W-.08,s));
     const l=stred-W, r=stred+W, R=bezpecnaHloubka*(francouzsky ? .71 : 1);

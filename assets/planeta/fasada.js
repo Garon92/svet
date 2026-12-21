@@ -1,7 +1,7 @@
-import { povrchStrechy } from './krytina.js?v=baaf51ea';
-import { okno } from './okna.js?v=baaf51ea';
-import { rozmery } from './ctvrt.js?v=baaf51ea';
-import { zdivo } from './ornament.js?v=baaf51ea';
+import { povrchStrechy } from './krytina.js?v=d20a292a';
+import { okno } from './okna.js?v=d20a292a';
+import { rozmery } from './ctvrt.js?v=d20a292a';
+import { zdivo } from './ornament.js?v=d20a292a';
 
 // Jedna síť se společným materiálem pro zdi, doplňky i povrchy ulic.
 // Na střeše jsou souřadnice v metrech podél a napříč spádem.
@@ -11,6 +11,8 @@ import { zdivo } from './ornament.js?v=baaf51ea';
 export const fasada=`
 if (patro.x>=0. && dal<1640.) {
   float druh=floor(mod(patro.x,32768.)/1024.);
+  float struktura=druh>=28. ? druh-27. : 0.;
+  if(struktura>0.)druh=0.;
   float cisloPatra=patro.y;
   float indexSkla=0.;
   float sirka, vyska;
@@ -84,6 +86,15 @@ if (patro.x>=0. && dal<1640.) {
   vec2 rastr=fwidth(zdivo);
   float zrno=1.-smoothstep(.007,.032,max(rastr.x,rastr.y));
   zed*=.902+.16*noise2(zdivo*2.7)+zrno*.15*(noise2(zdivo*96.)-.5);
+  if(struktura>0. && zrno>0.){
+    if(struktura==1.)zed*=1.+.27*zrno*(noise2(zdivo*39.)-.5);
+    else if(struktura==4.){
+      zed*=.93+zrno*(.13*cos(modul.x*131.)-.18*smoothstep(.90,.99,fract(modul.x*3.1)));
+    }else {
+      float pruh=struktura==2. ? misto.y*4.4 : modul.x*12.;
+      zed*=1.+zrno*(.05*cos(pruh*6.283185)-.21*smoothstep(.86,.99,fract(pruh)));
+    }
+  }
   zed*=1.-blizko*.12*smoothstep(.56,.84,noise2(zdivo*vec2(17.,.86)));
   if (cisloPatra<.14) {
     float znecisteni=.55+.19*noise2(misto.xz*1.41);

@@ -12,6 +12,12 @@ fs.mkdirSync(d+'/mapy',{recursive:true});
  const b=await chromium.launch({headless:true,...process.platform==='darwin'?{channel:'chromium'}:{}});
  const p=await b.newPage({serviceWorkers:'block'});
  await p.route('**/preview.html' ,r=>r.fulfill({status:200,contentType:'text/html',body:'<body>'}));
+ // Vysoká hustota budov může překročit přenosový limit hry.
+ // Jen u místního zmrazení dovolíme dokončit stejných devět dlaždic.
+ if(process.env.PLANETA_UPLNE==='1')await p.route('**/planeta/online.js*',async r=>{
+  const response=await r.fetch(),src=await response.text();
+  await r.fulfill({response,body:src.replace('prenos(8000000, 2800, 2700)','prenos(24000000, 8000, 6000)')});
+ });
  await p.goto(new URL('preview.html',url).href);
  await p.evaluate(async()=>{
   const base=new URL('./assets/planeta/',location.href).href;
@@ -42,8 +48,10 @@ fs.mkdirSync(d+'/mapy',{recursive:true});
   if(!Object.hasOwn(mista,key))throw Error('Chybí místo '+key);
   try{
    const c=await p.evaluate(o=>window.testuj(o),mista[key]);if(!c)throw Error('Nedostupná mapa')
+   const d=JSON.parse(c);
+   if(d.meta.vectorLoaded!==d.meta.vectorTiles)throw Error('Nedokončený výřez '+d.meta.vectorLoaded+'/'+d.meta.vectorTiles);
    fs.writeFileSync(process.env.PLANETA_FOTO+'/mapy/'+key+'.json',c);
-   const d=JSON.parse(c);console.log(key,d.roads.length,d.hriste?.filter(x=>x.typ==='pitch').length,d.roads.filter(x=>x.most).length,d.buildings.length,d.profil.pas,d.meta.gem15?'gem':d.meta.usgs3dep?'usgs':d.meta.dmr5g?'dmr':'base');
+   console.log(key,d.roads.length,d.hriste?.filter(x=>x.typ==='pitch').length,d.roads.filter(x=>x.most).length,d.buildings.length,d.profil.pas,d.meta.gem15?'gem':d.meta.usgs3dep?'usgs':d.meta.dmr5g?'dmr':'base');
   }catch(e){console.error(key,e.message);process.exitCode=1;continue}
  }
  await b.close();

@@ -45,11 +45,16 @@ async function obnov(kontext,d,vyber,adresa){
     assert.ok(q.vstupy.every(c=>!odlozene.has(c.udaje.id)));
     return {...q,key:k.key,bod:[k.lon,k.lat]};
   });
+  const hd=process.env.PLANETA_HD==='1';
+  const snimky=new Map();
+  if(hd)for(const m of mapy)for(const k of m.vstupy)
+    snimky.set(k.udaje.id+'.jpg',path.join(d,'sady',m.key,k.udaje.id+'.jpg'));
   const soubory=new Set(mapy.flatMap(q=>q.vstupy.map(a=>a.udaje.id)));
   for(const id of soubory)assert.match(id,/^[a-f0-9-]{36}$/);
   await kontext.route('**/__mereni/**',async r=>{
     const j=new URL(r.request().url()),id=j.pathname.split('/').at(-1);
     if(j.origin!==u.origin)return r.abort();
+    if(snimky.has(id))return r.fulfill({path:snimky.get(id),contentType:'image/jpeg'});
     if(soubory.has(id))return r.fulfill({path:path.join(d,'vstupy',id+'.rgba'),contentType:'application/octet-stream'});
     const k=mapy.find(m=>m.key===id);
     if(k)return r.fulfill({path:path.join(d,'mapy',k.key+'.json'),contentType:'application/json'});
@@ -91,11 +96,15 @@ async function obnov(kontext,d,vyber,adresa){
     data=(${vyrez.toString()})(await (await zdroj(sada.key)).json());
     const info=data.meta;
     vrstvy=await atlas();
+    ${hd?`const {nactiDetail}=await import('./foto-rastr.js'+new URL(import.meta.url).search);
+    const {vytvorDlazdici}=await import('./fotodlazdice.js'+new URL(import.meta.url).search);`:''}
     const fota=await Promise.all(sada.vstupy.map(async k=>{
       const buf=await (await zdroj(k.udaje.id)).arrayBuffer();
       if(buf.byteLength!==512*320*4+128*80*4)throw Error('Rozměry chybné');
       k.detail=new Uint8ClampedArray(buf,0,512*320*4);
       k.pixely=new Uint8ClampedArray(buf,512*320*4);
+      ${hd?`await nactiDetail(k,await(await zdroj(k.udaje.id+'.jpg')).blob(),${process.env.PLANETA_HLOUBKA==='1'?1536:1024});
+        data.podrobneFoto=${process.env.PLANETA_HLOUBKA==='1'};`:''}
       return k;
     }));
     `;
@@ -103,7 +112,7 @@ async function obnov(kontext,d,vyber,adresa){
       .replace("postMessage({ druh: 'chyba', chyba: String(e.message) });","console.error('Chyba workeru',e.stack);postMessage({ druh: 'chyba', chyba: String(e.message) });")
       .replace('  rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ},dil);',
         '$& data.meta.vysazeno=structuredClone(profil.snimky.fotovegetace);')
-      .replace('    profil.everest = everest;', '    info.fototest=structuredClone(profil.snimky);profil.everest = everest;');
+      .replace('    profil.everest = everest;', `    info.fototest=structuredClone(profil.snimky);${hd?'info.rekonstrukce=vytvorDlazdici(data,profil);':''}profil.everest = everest;`);
     await r.fulfill({response,body});
   });
 }

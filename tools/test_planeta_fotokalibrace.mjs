@@ -89,6 +89,23 @@ for(const pano of [true,false]){
     assert.equal(k.detail,original);
     assert.equal(k.smer,0);
   });
+
+  test(druh+' – dodatečný náklon platí i ve vyšším rozlišení se shodným zorným polem',()=>{
+    const data=mesto(),k=snimek(data,pano,1.14,-1.62,4,3,-4);
+    const sirka=1024,vyska=pano?512:640,pixely=new Uint8ClampedArray(sirka*vyska*4);
+    for(let y=0;y<vyska;y++)for(let x=0;x<sirka;x++){
+      const i=4*(x+y*sirka);
+      pixely[i]=x%239;pixely[i+1]=y%233;pixely[i+3]=255;
+    }
+    const zdroj=pixely.slice();
+    k.hd={sirka,vyska,pixely};
+    kalibruj(data,[k],{});
+    const {sklon,otoceni}=k.kalibrace;
+    assert.ok(Math.abs(sklon)>.04 && Math.abs(otoceni)>.03);
+    assert.notEqual(k.hd.pixely,pixely);
+    assert.deepEqual(pixely,zdroj);
+    assert.deepEqual(k.hd.pixely,vyrovnej({...k,sirka,vyska,sklon,otoceni},zdroj));
+  });
 }
 
 test('Vedle běžného rozsahu kompasu musí souhlasit i odložené rohy',()=>{

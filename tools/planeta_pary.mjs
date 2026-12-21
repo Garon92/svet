@@ -26,12 +26,17 @@ try{
     const dir=join(slozka,key);
     const {origin,prvky,title}=json(join(dir,'meta.json'));
     if(!origin?.every(Number.isFinite)||!prvky?.length)throw Error('Chybné souřadnice nebo metadata');
+    if(Number(process.env.PLANETA_DOPLNIT)>0){
+      const dalsi=json(join(dir,'doplnek.json'));
+      if(prvky.length+dalsi.length>25)throw Error('Příliš mnoho kamer');
+      prvky.push(...dalsi);
+    }
     const f=prvky[0], k=kamera(f,origin);
     if(!k)throw Error('Chybí metadata kontrolního snímku '+key);
     cile.add(k.udaje.id);
     const dostupne=prvky.slice(1).map(o=>kamera(o,origin))
       .filter(q=>q && q.udaje.id!==k.udaje.id && existsSync(join(dir,q.udaje.id+'.jpg')));
-    const vstupy=vyberKamery(dostupne);
+    const vstupy=vyberKamery(dostupne,process.env.PLANETA_HLOUBKA==='1'?24:7);
     const p=f.properties,datum=p.datetime;
     const [lon,lat]=f.geometry.coordinates,hod=new Date(datum);
     const hour=(hod.getUTCHours()+hod.getUTCMinutes()/60+lon/15+24)%24;

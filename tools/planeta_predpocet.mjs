@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { vyrez,vstupy } from './planeta_opakovani.cjs';
 import { pouzijFotky } from '../assets/planeta/fotopruskum.js';
 import { vytvorDlazdici,pripojDlazdici } from '../assets/planeta/fotodlazdice.js';
+import { detaily } from './planeta_detail.mjs';
 import assert from 'node:assert/strict';
 
 const d=process.env.PLANETA_FOTO;
@@ -24,7 +25,10 @@ for(const {key,id} of cile){
   const data=vyrez(json(druh,klic)),profil=data.profil;
   assert.deepEqual(data.origin,a.origin);
   profil.snimky={};
+  data.podrobneFoto=process.env.PLANETA_HLOUBKA==='1';
   const t=performance.now();
+  if(data.podrobneFoto || process.env.PLANETA_HD==='1')
+    detaily(d,key,a.vstupy,rezervovane,data.podrobneFoto?2048:1024);
   pouzijFotky(data,a.vstupy,profil);
   const cas=Math.round(performance.now()-t),sn=profil.snimky;
   const q=vytvorDlazdici(data,profil),obsah=JSON.stringify(q);
@@ -34,7 +38,7 @@ for(const {key,id} of cile){
     index.push([q.origin,klic]);
   }
   writeFileSync(join(d,'fotometrie',klic),obsah);
-  console.log(key,a.vstupy.length,'fotek',sn.kalibrace?.upraveno||0,'úprav',sn.stereo?.potvrzene||0,
+  console.log(key,a.vstupy.length,'fotek',sn.detail?.pocet||0,'HD',sn.kalibrace?.upraveno||0,'úprav',sn.stereo?.potvrzene||0,
     '3D bodů ze 3+ pohledů',sn.fotodomy?.steny||0,'zdí',sn.fotodomy?.osy||0,'os',sn.fotodomy?.rady||0,
     'řad',sn.vysky||0,'výšek',q.porost.length,'porostů',q.volno.length,'mezer',cas,'ms');
 }

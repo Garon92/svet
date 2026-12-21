@@ -4,7 +4,8 @@ import * as T from '../assets/vendor/three-187/three.module.js';
 import { fotovegetace, souhrnPorostu } from '../assets/planeta/fotovegetace.js';
 import { pohledNaListi } from '../assets/planeta/foto-listi.js';
 import { rozmisteniZFotky, vynechZFotky, vlozZFotky } from '../assets/planeta/foto-porost.js';
-import { strom, podStromy, prusvitKorun } from '../assets/planeta/vegetace.js';
+import { strom, podStromy, prusvitKorun, sousedniKoruny } from '../assets/planeta/vegetace.js';
+import { overKorunu, zpresniKoruny, podrost, patroKorun } from '../assets/planeta/foto-objem.js';
 import { zmer } from './mereni_planeta_fotovegetace.mjs';
 import { prekazky } from '../assets/planeta/prekazky.js';
 import { rozpoznej } from '../assets/planeta/objevy.js';
@@ -36,7 +37,8 @@ function kamera(i,x,z,pano,co,otoc=0) {
       const d=-(x*ax+z*az+(oko-6.5)*ay)/(1+ay**2);
       const koule=co==='strom' && d>0 && (x+ax*d)**2+(z+az*d)**2+(oko+ay*d-6.5)**2<3.25**2;
       const plot=co==='plot' && doM>od && oko+ay*od>0 && oko+ay*doM<1.6;
-      detail.set(koule||plot?[48,119,38,255]:b>0?[125,182,242,255]:[125,119,111,255],4*(u+y*w));
+      const barva=typeof co==='function' && co(x,z,oko,ax,az,ay);
+      detail.set(barva || (koule||plot?[48,119,38,255]:b>0?[125,182,242,255]:[125,119,111,255]),4*(u+y*w));
     }
   }
   return k;
@@ -57,6 +59,11 @@ for(const pano of [true,false]){
     assert.ok(Math.hypot(b.x,b.z)<.32 && Math.abs(9.75-b.vyska)<.32 && Math.abs(3.25-b.od)<.3);
     assert.ok(Math.abs(3.25-b.polomer)<.3 && Math.abs(b.objem/(4*Math.PI*3.25**3/3)-1)<.18);
     assert.ok(b.jistota>.65 && b.jistota<=1 && b.rozdilVysek<.37 && b.mereno);
+    const t=b.koruna3d;
+    assert.ok(overKorunu(t) && t.jemnych>32 && t.jemnych<t.bunek);
+    assert.ok(t.po>=t.pred && t.protazeni<=1.05 && t.pokryti>.87 && t.hustota>.85);
+    assert.ok(t.objem<=b.objem && t.objem>b.objem*.75);
+    assert.equal(info.prostorove,1);
     assert.deepEqual(b.zdroje,['s1','s2','s3']);
     assert.deepEqual(profil.snimky.prameny.map(q=>q.id),['ext','s1','s2','s3']);
     assert.doesNotMatch(JSON.stringify(profil.snimky),/detail|pixely/);
@@ -210,5 +217,120 @@ test('Letní a jarní zelená koule bez průhledu nesmí přijít o listí',()=>
     const info=fotovegetace(data,snimky.map(k=>({...k,mesic})),profil);
     assert.equal(info.stromy,1);
     assert.equal(info.objekty[0].prusvit,undefined);
+  }
+});
+
+test('Přesné plochy spojí i necelé pixely na obou koncích panoramatu',()=>{
+  const k=kamera(1,-10,13,true,'strom',Math.PI);
+  const m=pohledNaListi(k,()=>5);
+  for(const j of [59,60.87,69.93]){
+    const f=m.plocha.presne;
+    const vlevo=f(255.3,j,256,j+.65),vpravo=f(0,j,1.12,j+.65);
+    const ocekavany=(vlevo*.7+vpravo*1.12)/1.82;
+    for(const x of [0,256])assert.ok(Math.abs(f(x-.7,j,x+1.12,j+.65)-ocekavany)<1e-8);
+  }
+  assert.equal(pohledNaListi({...k,kalibrace:{jenSvazek:true,jistota:.34}},()=>5).jistota,m.jistota);
+});
+
+test('Asymetrická koruna se protáhne ve směru pozorované dlouhé osy',()=>{
+  function elipsoid(x,z,y,ax,az,ay) {
+    const d=-(x*ax/16+z*az/4+(y-6.5)*ay/9)/(ax*ax/16+az*az/4+ay*ay/9);
+    if(d>0 && ((x+ax*d)/4)**2+((z+az*d)/2)**2+((y+ay*d-6.5)/3)**2<1)return [46,132,27,255];
+    const t=-(x*ax+z*az);
+    if(t>0 && (x+ax*t)**2+(z+az*t)**2<.15**2 && y+ay*t>0 && y+ay*t<5)return [34,26,19,255];
+  }
+  const {data,profil}=mesto();
+  const teren=()=>5;
+  const fotky=[...sada(false,elipsoid),kamera(4,0,15,false,elipsoid),kamera(5,15,0,false,elipsoid)];
+  const kamery=fotky.map(k=>Object.assign(pohledNaListi({...k,
+    hd:{sirka:k.sirka,vyska:k.vyska,pixely:k.detail}},teren),{zakryva:()=>false}));
+  data.podrobneFoto=true;
+  const b={x:.16,z:.13,druh:'strom',vyska:9.6,od:3.34,polomer:3.25,mereno:true,merenaSirka:true,
+    rozdilVysek:.31,zdroje:kamery.map(m=>m.id)};
+  zpresniKoruny(data,[b],kamery,teren,()=>true);
+  const t=b.koruna3d;
+  assert.ok(t.hd && t.bunek>500 && t.po>=t.pred && t.kmen>=2);
+  assert.ok(Math.hypot(b.x,b.z)<.15);
+  assert.ok(t.protazeni>1.08 && Math.abs(Math.sin(t.uhel))>.87);
+  assert.ok(t.ton>0 && t.vypln<.9);
+  assert.doesNotMatch(JSON.stringify(b),/detail|pixely/);
+  const info={objekty:[b]};
+  profil.dalsiStromy={11:'listnac'};
+  const geo=strom(11,true,profil);
+  const kopie=prusvitKorun(geo,info,{les:[0,5,0,1,1,11,.5],fotoStromy:[0]},[0]);
+  assert.ok(kopie.attributes.obal.array.every(Number.isFinite));
+  assert.ok(Math.abs(kopie.attributes.obal.getW(0)-b.od/b.vyska)<.00001);
+  assert.equal(geo.attributes.obal,undefined);
+  kopie.dispose();geo.dispose();
+});
+
+test('Rastr sám nepřidá keř ani neviditelný strom za zdí',()=>{
+  const {data}=mesto();
+  data.koruna=()=>9;
+  data.orto=()=>0x337228;
+  const cil={x:0,z:0};
+  const pohledy=(k,blok=false)=>k.map(f=>{
+    const m=Object.assign(pohledNaListi(f,()=>5),{zakryva:(_p,y)=>blok || y<5});
+    return {m,p:m.paprsek(0,0)};
+  });
+  assert.equal(patroKorun(data,cil,pohledy(obloha),5,9),undefined);
+  assert.equal(patroKorun(data,cil,pohledy(snimky,true),5,9),undefined);
+  const a=patroKorun(data,cil,pohledy(snimky),5,9);
+  assert.ok(a?.vrstva && !a.mereno && a.chm);
+  const kere=sada(false,'plot');
+  assert.equal(podrost(data,cil,pohledy(obloha),5,1),undefined);
+  assert.equal(podrost(data,cil,pohledy(kere,true),5,1),undefined);
+  const b=podrost(data,cil,pohledy(kere),5,1);
+  assert.ok(b?.podrost && b.vyska>1 && b.vyska<2);
+  const stereo=podrost(data,cil,pohledy(kere),5,undefined,{y:1.41,zdroje:['s1','s2','s3']});
+  assert.ok(stereo?.podrost && stereo.body && !stereo.chm);
+});
+
+test('Podrobný průchod zpracuje 24 stanovišť, rychlý má omezený rozpočet',()=>{
+  const {data,profil}=mesto();
+  const k=Array.from({length:24},(_,i)=>{
+    const a=2*Math.PI*i/24;
+    const m=kamera(i+1,15*Math.cos(a),15*Math.sin(a),true,'strom');
+    m.hd={sirka:m.sirka,vyska:m.vyska,pixely:m.detail};
+    return m;
+  });
+  assert.equal(fotovegetace(data,k,profil).pohledy,10);
+  data.podrobneFoto=true;
+  const info=fotovegetace(data,k,profil);
+  assert.equal(info.pohledy,24);
+  assert.equal(info.stromy,1);
+  const b=info.objekty[0];
+  assert.equal(b.zdroje.length,24);
+  assert.ok(overKorunu(b.koruna3d) && b.koruna3d.hd>10000);
+});
+
+test('V předpočtu zůstanou jen platné číselné charakteristiky koruny',()=>{
+  const {data,profil}=mesto();
+  const t=fotovegetace(data,snimky,profil).objekty[0].koruna3d;
+  for(const chyby of [{vrsek:NaN},{hustota:1.04},{uhel:18},{posunX:3},{ton:-.65},
+    {pixely:[1,2]}, {po:-2,pred:1}, {objem:null}, {jemnych:t.bunek+1}]){
+    assert.ok(!overKorunu({...t,...chyby}));
+  }
+  const geo=profil.dalsiStromy={16:'smrk',17:'prales',18:'ovocny'};
+  for(const typ of Object.keys(geo).map(Number))for(const detail of [true,false]){
+    const g=strom(typ,detail,profil);
+    g.computeBoundingBox();
+    assert.equal(g.boundingBox.max.y,12);
+    assert.ok(g.boundingBox.min.y<=0);
+    assert.ok(g.attributes.position.array.every(Number.isFinite));
+    g.dispose();
+  }
+});
+
+test('Opadaví sousedé ovlivní jen blízké doplňované smrky',()=>{
+  const {profil}=mesto();
+  const info=profil.snimky.fotovegetace={podzim:.48,objekty:[]};
+  const les=[0,5,0,1,0,0,.4, 45,5,0,1,0,0,.4, 4,5,0,1,0,16,.4];
+  for(let i=0;i<3;i++){
+    info.objekty.push({x:i*3,z:2,jistota:.86,prusvit:{podzim:{podil:.48}},koruna3d:{pokryti:.85}});
+    sousedniKoruny(les,profil);
+    assert.equal(les[5],i<2?0:1);
+    assert.equal(les[12],0);
+    assert.equal(les[19],16);
   }
 });

@@ -1,6 +1,6 @@
 // Fotometrie na svislé rovině určené hranou půdorysu. Nevyžaduje přenos
 // plného snímku. Histogramy a pracovní mřížky se nepředávají do hry.
-import { omez } from './prostor.js?v=baaf51ea';
+import { omez } from './prostor.js?v=d20a292a';
 
 const krok = .20;
 const radky = 42;

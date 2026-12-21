@@ -1,7 +1,25 @@
-import { vBudove, omez } from './prostor.js?v=baaf51ea';
-import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=baaf51ea';
-import { otvorKridla } from './rez-pruchodu.js?v=baaf51ea';
-import { zed } from './ucel.js?v=baaf51ea';
+import { vBudove, omez } from './prostor.js?v=d20a292a';
+import { celeSpojky, presBlok, vodorovny, druheKridlo } from './pesi-spojky.js?v=d20a292a';
+import { otvorKridla } from './rez-pruchodu.js?v=d20a292a';
+import { zed } from './ucel.js?v=d20a292a';
+
+// Fotografie dovoluje zpřesnit rozměr už doloženého průchodu, nikdy
+// sama neotevře průchozí díru ve zdi. Osa zůstává na mapové trase.
+function portal(d,x,z,u,v,nx,nz){
+  for(const s of d.fotosteny||[]){
+    if(!s.prvky?.length)continue;
+    const [a,b]=d.p[s.hrana],[c,e]=d.p[(s.hrana+1)%d.p.length];
+    const L=Math.hypot(c-a,e-b),kolmo=Math.abs((c-a)*nx+(e-b)*nz)/L;
+    if(kolmo<.85)continue;
+    for(const o of s.prvky){
+      if(o.typ!=='prujezd' || o.jistota<.54)continue;
+      const X=a+(c-a)*o.x/L,Z=b+(e-b)*o.x/L;
+      const od=Math.abs((X-x)*nx+(Z-z)*nz);
+      if(od<.5 && Math.min(Math.hypot(X-x,Z-z),Math.hypot(X-u,Z-v))<1.6)
+        return {r:o.sirka*.5*kolmo-od,vyska:o.vyska};
+    }
+  }
+}
 
 // Ve vektorových dlaždicích má krátká pěší spojka v podloubí stejnou
 // značku jako podzemní tunel. Vyžadujeme oba portály u stěny téže stavby,
@@ -74,8 +92,10 @@ export function pruchody(domy,trasy,tunely,teren){
       const rovny=!brana && vodorovny(d);
       const vyska=rovny ? omez(d.vyska/(d.patra || Math.max(1,Math.round(d.vyska/3.1))),2.7,3.8) :
         omez(delka*(brana?.66:.31),brana?4.7:2.86,brana?8.2:4.7);
-      const vrchol=Math.min(d.y-.55,max+vyska);
+      const foto=rovny && portal(d,x,z,u,v,nx,nz);
+      const vrchol=Math.min(d.y-.55,max+(foto?omez(foto.vyska,2.7,4.4):vyska));
       let r=Math.min(brana?3.3:2.25,cesta.w*(brana?.84:.58), (vrchol-max-1.6)*1.12);
+      if(foto)r=omez(foto.r,r*.82,Math.min(2.65,r*1.35));
       // Úzká nebo šikmá stavba nesmí přijít ani o jednu podpěru.
       const mista=[.22,.5,.78].map(t=>t*delka);
       const volna=(t,k)=>uvnitr(t,k) || rovny && sousedi.some(s=>s.d!==d && vodorovny(s.d) && s.uvnitr(t,k));

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { kalibruj } from '../assets/planeta/fotokalibrace.js';
+import { srovnejKamery } from '../assets/planeta/fotobody.js';
 import { vyberKamery } from '../assets/planeta/fotopary.js';
 
 function prusecik(k,x,z,domy) {
@@ -82,11 +83,12 @@ function radek(k,k2,v,po,domy) {
 }
 
 export function zmer(data,fotky,kontrola) {
-  const snimky=vyberKamery(fotky);
+  const snimky=vyberKamery(fotky,data.podrobneFoto?24:7);
   if(kontrola.some(k=>snimky.some(q=>q.udaje.id===k.udaje.id)))throw Error('Snímek v obou skupinách');
   const kopie=snimky.map(k=>({...k})),profil={};
   const t=performance.now();
   kalibruj(data,kopie,profil);
+  srovnejKamery(data,kopie,profil);
   const cas=Math.round(performance.now()-t);
   const hodnoty=[];
   let vsech=0;

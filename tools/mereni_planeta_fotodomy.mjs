@@ -10,6 +10,7 @@ import { vyberKamery } from '../assets/planeta/fotopary.js';
 import { modelDomu, okoliDomu } from '../assets/planeta/zastavba.js';
 import { osazeni, rozvrh, stredOkna } from '../assets/planeta/ctvrt.js';
 import { vyrez,vstupy as nactiVstupy } from './planeta_opakovani.cjs';
+import { detaily } from './planeta_detail.mjs';
 
 // V měřené výšce porovnáme střed předpokládaného okna s oběma
 // sousedními ostěními. Neměníme polohu podle výsledku kontroly.
@@ -34,7 +35,7 @@ function kontrast(p,x,y,h,sirka){
 
 export function zmerDomy({data,fotky,kontrola,profil=data.profil}){
   if(kontrola.some(k=>fotky.some(v=>k.udaje.id===v.udaje.id)))throw Error('Kontrolní snímek je mezi zdroji');
-  const ks=vyberKamery(fotky);
+  const ks=vyberKamery(fotky,data.podrobneFoto?24:7);
   profil.snimky={};
   pouzijFotky(data,ks,profil);
   const okoli=okoliDomu(data.buildings);
@@ -44,7 +45,7 @@ export function zmerDomy({data,fotky,kontrola,profil=data.profil}){
   for(const b of data.buildings)for(const v of b.fotosteny||[])for(const q of v.rady)r.otvory+=q.osy.length;
   for(const k of kontrola){
     for(const s of pohledyDomu(data,[k,...ks])){
-      const p=s.pohledy.find(p=>p.a.k===k);
+      const p=s.pohledy.find(p=>p.a.k.udaje.id===k.udaje.id);
       const v=s.b.fotosteny?.find(v=>v.hrana===s.hrana);
       if(!p || !v?.osy.length)continue;
       // Výchozí modul včetně původního odhadu z ulice. Srovnáváme
@@ -54,8 +55,8 @@ export function zmerDomy({data,fotky,kontrola,profil=data.profil}){
       const o=rozvrh(s.L,osazeni(d,c).modul,c?.osy);
       const puvodni=d.zed || c?.plne?.includes(s.hrana)?[]:
         Array.from({length:o.n},(_,i)=>stredOkna(o,i));
-      for(const q of v.rady)for(const x of q.osy){
-        const cena=t=>kontrast(p,t,q.y,q.vyska,v.roztec*v.sirka);
+      for(const q of v.rady)for(const [i,x] of q.osy.entries()){
+        const cena=t=>kontrast(p,t,q.y,q.vyska,q.sirky?.[i]??v.roztec*v.sirka);
         const j=cena(x);
         if(!Number.isFinite(j))continue;
         r.viditelnych++;r.kontrast+=j;
@@ -79,9 +80,12 @@ async function krizem(slozka,mista){
   for(const jmeno of mista){
     if(!/^[a-z0-9_-]+$/.test(jmeno))throw Error('Neplatný název série');
     const {vstupy}=nactiVstupy(slozka,jmeno,rezervovane);
+    const podrobne=process.env.PLANETA_HLOUBKA==='1';
+    if(podrobne || process.env.PLANETA_HD==='1')detaily(slozka,jmeno,vstupy,rezervovane,podrobne?2048:1024);
     const mapa=await readFile(join(slozka,'mapy',jmeno+'.json'),'utf8');
     for(const k of vstupy){
       const data=vyrez(JSON.parse(mapa));
+      data.podrobneFoto=podrobne;
       const m=zmerDomy({data,fotky:vstupy.filter(a=>a!==k),kontrola:[k]});
       for(const pole of ['kontrolnich','otvory','viditelnych','tmavsich','kontrast','srovnatelnych','pred','po'])
         soucet[pole]=(soucet[pole]||0)+m[pole];

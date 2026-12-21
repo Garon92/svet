@@ -1,4 +1,4 @@
-import { omez } from './prostor.js?v=baaf51ea';
+import { omez } from './prostor.js?v=d20a292a';
 
 // Potřebujeme číslo pixelu, nikoli celý úhel. V tabulce uvádíme číslo
 // pouze pro rozsahy ležící celé uvnitř jediného pixelu. Na hranicích
@@ -45,7 +45,7 @@ function panorama(w,h,cil,pixely,c,s,a,b){
       else j=Math.floor(h*(.5-Math.atan2(p,Math.hypot(n,r))/Math.PI));
       if(i<0||i>=w||j<0||j>=h)continue;
       const od=4*(i+w*j),doB=4*(x+w*y);
-      cil[doB]=pixely[od];cil[doB+1]=pixely[od+1];cil[doB+2]=pixely[od+2];cil[doB+3]=255;
+      cil[doB]=pixely[od];cil[doB+1]=pixely[od+1];cil[doB+2]=pixely[od+2];cil[doB+3]=pixely[od+3];
     }
   }
   return cil;
@@ -73,7 +73,7 @@ export function vyrovnej(k,pixely){
       const j=Math.floor(h*(.5-(pano?Math.atan2(p,Math.hypot(n,r))/pi:p/(n*f*k.pomer))));
       if(i<0||i>=w||j<0||j>=h)continue;
       const od=4*(i+w*j),doB=4*(x+w*y);
-      cil[doB]=pixely[od];cil[doB+1]=pixely[od+1];cil[doB+2]=pixely[od+2];cil[doB+3]=255;
+      cil[doB]=pixely[od];cil[doB+1]=pixely[od+1];cil[doB+2]=pixely[od+2];cil[doB+3]=pixely[od+3];
     }
   }
   return cil;

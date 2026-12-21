@@ -1,16 +1,19 @@
 // Snímky z veřejného katalogu Panoramax s otevřenou licencí, směrem,
 // autorem a známým úhlem záběru. Ponecháme jen číselné údaje a zdroje.
-import { kalibruj } from './fotokalibrace.js?v=baaf51ea';
-import { spojBody } from './fotobody.js?v=baaf51ea';
-import { pohledyDomu } from './foto-rovina.js?v=baaf51ea';
-import { fotovysky } from './fotovyska.js?v=baaf51ea';
-import { fotodomy } from './fotodomy.js?v=baaf51ea';
-import { fotovegetace } from './fotovegetace.js?v=baaf51ea';
-import { vyberKamery } from './fotopary.js?v=baaf51ea';
-import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=baaf51ea';
-import { zMapy, meze, omez, uvnitr } from './prostor.js?v=baaf51ea';
-import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=baaf51ea';
-import { nacti, rastr } from './snimky.js?v=baaf51ea';
+import { kalibruj } from './fotokalibrace.js?v=d20a292a';
+import { spojBody } from './fotobody.js?v=d20a292a';
+import { pohledyDomu } from './foto-rovina.js?v=d20a292a';
+import { fotovysky } from './fotovyska.js?v=d20a292a';
+import { barevnost } from './foto-ton.js?v=d20a292a';
+import { dolozPovrchy } from './foto-obklad.js?v=d20a292a';
+import { fotodomy, souhrnDomu } from './fotodomy.js?v=d20a292a';
+import { fotovegetace } from './fotovegetace.js?v=d20a292a';
+import { nactiDetail } from './foto-rastr.js?v=d20a292a';
+import { doplnKamery, vyberKamery } from './fotopary.js?v=d20a292a';
+import { rozbor, spojRozvrhy, podilZelene } from './okenni-rytmus.js?v=d20a292a';
+import { doMapy, zMapy, meze, omez, uvnitr } from './prostor.js?v=d20a292a';
+import { vyrovnej, vzorkyZeme } from './foto-povrch.js?v=d20a292a';
+import { nacti, ramec } from './snimky.js?v=d20a292a';
 
 const rad = Math.PI/180;
 const servery = new Set(['panoramax.openstreetmap.fr','panoramax.mapcomplete.org',
@@ -77,30 +80,76 @@ export function obrazKamery(k){
   return {url:k.src,limit:145000,pomer:k.pomer};
 }
 
-export async function pruzkum(r,origin) {
+export function okoliKamer(origin){
+  const m=new Set();
+  for(const [x,z] of [[0,0],[104,0],[-104,0],[0,104],[0,-104]]){
+    const r=ramec(doMapy(origin,x,z));
+    if(r)m.add(r.ulice);
+  }
+  return [...m];
+}
+
+async function seznam(ulice,origin,signal){
+  const url='https://api.panoramax.xyz/api/search?bbox='+ulice+'&limit=48';
+  const blob=await nacti(url,signal,750000,'application/');
+  return JSON.parse(await blob.text()).features.slice(0,48).map(f=>kamera(f,origin)).filter(Boolean);
+}
+
+async function rozbal(fotky,signal,limit,uchovat){
+  let dalsi=0;
+  async function nactiDalsi(){
+    while(dalsi<fotky.length && !signal.aborted){
+      const k=fotky[dalsi++];
+      const nahled=obrazKamery(k);
+      const sd={url:k.src.replace('/thumb.jpg','/sd.jpg'),limit:limit>1024?950000:625000};
+      const vyber=k.zaber>6?[sd]:limit>768?[sd,nahled]:[nahled];
+      for(const {url,limit:mez} of vyber){
+        try{
+          const jpeg=await nacti(url,signal,mez,'image/jpeg');
+          if(await nactiDetail(k,jpeg,limit,pripravKameru)){
+            if(uchovat)k.jpeg=jpeg;
+            break;
+          }
+        }catch { /* Při nedostupném detailu zkusíme menší perspektivní náhled. */ }
+        if(signal.aborted)break;
+      }
+    }
+  }
+  await Promise.all([nactiDalsi(),nactiDalsi(),nactiDalsi()]);
+  return fotky.filter(k=>k.pixely);
+}
+
+export async function pruzkum(r,origin,uspora=false,uchovat=false) {
   if (!r) return [];
   const uc=new AbortController(), cas=setTimeout(()=>uc.abort(),3800);
   try {
-    const url='https://api.panoramax.xyz/api/search?bbox='+r.ulice+'&limit=48';
-    const blob=await nacti(url,uc.signal,750000,'application/');
-    const list=JSON.parse(await blob.text()).features.slice(0,48).map(f=>kamera(f,origin)).filter(Boolean);
+    const list=await seznam(r.ulice,origin,uc.signal);
     const fotky=vyberKamery(list);
-    let dalsi=0;
-    async function nactiDalsi(){
-      while(dalsi<fotky.length && !uc.signal.aborted){
-        const k=fotky[dalsi++];
-        try{
-          const {url,limit,pomer}=obrazKamery(k);
-          const jpeg=await nacti(url,uc.signal,limit,'image/jpeg');
-          const obraz=await rastr(jpeg,W*4,H*4,false,pomer);
-          if(obraz)pripravKameru(k,obraz);
-        }catch { /* Chybějící nebo nadměrný náhled nepřeruší zbytek série. */ }
-      }
-    }
-    await Promise.all([nactiDalsi(),nactiDalsi(),nactiDalsi()]);
-    return fotky.filter(k=>k.pixely);
+    const vysledek=await rozbal(fotky,uc.signal,uspora?768:1024,uchovat);
+    if(uchovat && vysledek.length)vysledek[0].sousedi=list.filter(k=>!fotky.includes(k));
+    return vysledek;
   } catch { return []; }
   finally { clearTimeout(cas); }
+}
+
+// Jeden sousední výřez, přednost má kolmý směr k původní sérii.
+export async function okoliUlice(origin,fotky,domy){
+  const uc=new AbortController(),cas=setTimeout(()=>uc.abort(),6500);
+  try{
+    const [a,b]=fotky,dx=b.x-a.x,dz=b.z-a.z;
+    const sousedi=a.sousedi||[];
+    const r=okoliKamer(origin).slice(1).sort((a,b)=>{
+      const vzd=u=>{
+        const [x,z,X,Z]=u.split(',').map(Number);
+        const [i,j]=zMapy(origin,[(x+X)/2,(z+Z)/2]);
+        return Math.abs(dx*i+dz*j)+.01*Math.hypot(i,j);
+      };
+      return vzd(a)-vzd(b);
+    })[0];
+    if(r)sousedi.push(...await seznam(r,origin,uc.signal).catch(()=>[]));
+    const dalsi=doplnKamery(fotky,sousedi,domy,4);
+    return await rozbal(dalsi,uc.signal,1536,false);
+  }finally{clearTimeout(cas)}
 }
 
 // Nejdříve najdeme stěnu, která je z místa fotografování skutečně vidět.
@@ -171,19 +220,25 @@ export function pouzijFotky(data,vstup,profil) {
   if(!vstup?.length) return;
   const fotky=vstup.map(k=>({...k}));
   const sn=profil.snimky??={};
+  const hd=fotky.filter(k=>k.hd);
+  if(hd.length)sn.detail={pocet:hd.length,max:Math.max(...hd.map(k=>k.hd.sirka)),
+    pixely:hd.reduce((n,k)=>n+k.hd.pixely.byteLength/4,0),podrobne:!!data.podrobneFoto};
   if(data.heights && data.step && data.size){
     kalibruj(data,fotky,profil);
     data.fotobody=spojBody(data,fotky,profil);
   }
   zakladniOdhady(data,fotky,profil);
+  const ton=barevnost(fotky);
+  if(ton)sn.barevnost=ton;
   if(fotky.length<2 || !data.size || !data.step || !data.heights)return;
   const steny=pohledyDomu(data,fotky);
   fotovysky(data,fotky,profil,steny);
   fotodomy(data,fotky,profil,steny);
+  if(dolozPovrchy(steny,data.podrobneFoto))sn.fotodomy=souhrnDomu(data.buildings);
   fotovegetace(data,fotky,profil);
   // Zdroje zahrnují i pohledy, které přispěly jen kalibrací či kontrolou.
   const seznam=new Map((sn.prameny||[]).filter(k=>k?.id).map(k=>[k.id,k]));
-  if(sn.stereo?.body || sn.kalibrace?.upraveno || sn.fotodomy?.steny || sn.fotovegetace)
+  if(sn.barevnost || sn.stereo?.body || sn.kalibrace?.upraveno || sn.fotodomy?.steny || sn.fotovegetace)
     for(const k of fotky)if(k.udaje?.id)seznam.set(k.udaje.id,k.udaje);
   if(seznam.size){
     sn.prameny=[...seznam.values()].sort((a,b)=>a.id<b.id?-1:1);

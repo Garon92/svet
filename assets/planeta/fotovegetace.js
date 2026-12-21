@@ -1,9 +1,10 @@
 // Počítá se výhradně v místních metrech výřezu. Polohu kmene a výšku
 // lze změřit jen při vhodném úhlu obou pozorování. Souhlas fotografie
 // s rastrem výšek je odhad a pozná se i po předání výsledku do hry.
-import { meze, vBudove, uvnitr, povrch, omez } from './prostor.js?v=baaf51ea';
-import { HRISTE } from './puda.js?v=baaf51ea';
-import { pohledNaListi } from './foto-listi.js?v=baaf51ea';
+import { meze, vBudove, uvnitr, povrch, omez } from './prostor.js?v=d20a292a';
+import { HRISTE } from './puda.js?v=d20a292a';
+import { pohledNaListi } from './foto-listi.js?v=d20a292a';
+import { patroKorun, podrost, pruhled, zpresniKoruny } from './foto-objem.js?v=d20a292a';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const zaokr=x=>Math.round(x*100)/100;
@@ -316,6 +317,11 @@ export function souhrnPorostu(info,objekty){
   info.ploty=objekty.filter(b=>b.druh==='plot').length;
   info.merene=objekty.filter(b=>b.mereno).length;
   info.odhady=objekty.length-info.merene;
+  const prostor=objekty.filter(b=>b.koruna3d);
+  info.prostorove=prostor.length;
+  info.kmeny=prostor.filter(b=>b.koruna3d.kmen).length;
+  info.zpresnene=prostor.filter(b=>b.koruna3d.po>b.koruna3d.pred).length;
+  info.podrost=objekty.filter(b=>b.podrost).length;
   for(const k of ['jaro','podzim']){
     const dukazy=objekty.filter(b=>b.prusvit?.[k]?.podil>0 && b.prusvit[k].podil<=1);
     info[k]=dukazy.length>=2?zaokr(med(dukazy.map(b=>b.prusvit[k].podil))):0;
@@ -328,10 +334,11 @@ export function fotovegetace(data,fotky,profil) {
   if(!profil || !data?.heights?.length || !data.size || !data.step || !fotky?.length ||
       profil?.pas==='led' || profil?.pas==='tundra')return;
   const teren=povrch(data),kamery=[],ids=new Set();
+  const limit=data.podrobneFoto===true?24:10;
   const poradiKamer=(a,b)=>String(a?.udaje?.id).localeCompare(String(b?.udaje?.id),'en');
   for(const k of [...fotky].sort(poradiKamer)) if(k?.udaje?.id && !ids.has(k.udaje.id)){
     ids.add(k.udaje.id);kamery.push(k);
-    if(kamery.length===10)break;
+    if(kamery.length===limit)break;
   }
   if(kamery.length<2)return;
   const oblast=okoli(data,kamery,teren);
@@ -350,23 +357,34 @@ export function fotovegetace(data,fotky,profil) {
     }
   }
   pary(pohledy,teren,pridej);
+  const nizkeBody=new Map();
   for(const p of data.fotobody||[]) {
-    if(!p.zelen || !(p.y>3 && p.y<32) || !(p.jistota>.34) || !(p.chyba<1.6) ||
+    if(!p.zelen || !(p.y>.68 && p.y<32) || !(p.jistota>.34) || !(p.chyba<1.6) ||
        !(p.zdroje?.length>=2) || !p.zdroje.every(id=>ids.has(id)))continue;
     const k=ctverec(p.x,p.z);
+    if(p.y<=3){
+      if(p.chyba<.4 && p.jistota>.46 && (nizkeBody.get(k)?.jistota??0)<p.jistota)nizkeBody.set(k,p);
+      continue;
+    }
     const v=zasahy.get(k);
     if(!v || p.y>v.y)zasahy.set(k,p);
   }
   for(const p of zasahy.values())pridej({x:p.x,z:p.z,vyska:p.y*1.2,jistota:.4*p.jistota+.24,body:p});
   const stromy=[],kere=[];
   const poradi=(a,b)=>b.jistota-a.jistota||a.x-b.x||a.z-b.z;
-  for(const [k,b] of kandidati) {
-    const {x,z}=b,h=teren(x,z);
+  function stanoviste(x,z) {
+    const h=teren(x,z);
     if(h<.24 || h+data.waterLevel>profil.hranice || oblast.zasah(x,z) ||
        data.spawn && Math.hypot(x-data.spawn[0],z-data.spawn[1])<2.45 ||
-       data.bezStromu?.some(p=>uvnitr(p,x,z)))continue;
+       data.bezStromu?.some(p=>uvnitr(p,x,z)))return;
     const index=(data.size**2-1)/2+Math.round(x/data.step)+data.size*Math.round(z/data.step);
-    if([70,80,81,82,83].includes(data.cover?.[index]) || data.uziti?.[index]===HRISTE)continue;
+    if([70,80,81,82,83].includes(data.cover?.[index]) || data.uziti?.[index]===HRISTE)return;
+    return {h,index};
+  }
+  for(const [k,b] of kandidati) {
+    const {x,z}=b,misto=stanoviste(x,z);
+    if(!misto)continue;
+    const {h,index}=misto;
     const chm=data.koruna?.(x,z);
     const vzorky=[];
     for(const m of pohledy){
@@ -374,7 +392,7 @@ export function fotovegetace(data,fotky,profil) {
       if(p && p.d<43)vzorky.push(vyhodnot(m,p,h));
     }
     if(vzorky.length<2)continue;
-    const ano=strom(b,vzorky,chm,h);
+    const ano=strom(b,vzorky,chm,h) || patroKorun(data,b,vzorky,h,chm);
     // Při shodě nezávisle spárovaného detailu s korunou nepřidáváme
     // druhý kmen u stejného stromu. Uchováme obě sady pozorování.
     const bod=zasahy.get(k);
@@ -387,12 +405,16 @@ export function fotovegetace(data,fotky,profil) {
       zmerPrusvit(ano,vzorky,h,data.origin?.[1],profil.pas);
       stromy.push(ano);
     }
-    const nizke=ker(b,vzorky,data.nizkaKoruna?.(x,z),data.cover?.[index]);
+    const spodni=data.nizkaKoruna?.(x,z);
+    const nizke=ker(b,vzorky,spodni,data.cover?.[index]) || podrost(data,b,vzorky,h,spodni,nizkeBody.get(k));
     if(nizke)kere.push(nizke);
     if(ano||nizke)continue;
     const ne=vzorky.filter(q=>q.volno);
     if(ne.length>=(chm>=3?3:2) && nejSirsi(ne)>.28 && !vzorky.some(q=>q.ker || q.koruna && !q.koruna.suche)){
       volno.set(k,ne.map(q=>q.m.id));
+    }else if(vzorky.length>=3){
+      const mezi=pruhled(vzorky,h,chm);
+      if(mezi)volno.set(k,mezi);
     }
   }
   const objekty=[];
@@ -415,10 +437,12 @@ export function fotovegetace(data,fotky,profil) {
     objekty.push(a);
   }
   if(!objekty.length && !volno.size)return;
+  zpresniKoruny(data,objekty,pohledy,teren,stanoviste);
   for(const b of objekty){
     for(const k of ['x','z','vyska','od','polomer','delka','uhel','jistota'])if(b[k]!=null)b[k]=zaokr(b[k]);
     const v=b.vyska-b.od;
     b.objem=zaokr(b.delka?b.delka*2*b.polomer*v:Math.PI*2/3*b.polomer**2*v);
+    if(b.koruna3d)b.koruna3d.objem=zaokr(b.objem*b.koruna3d.vypln);
     volno.delete(ctverec(b.x,b.z));
   }
   const sn=profil.snimky??={};

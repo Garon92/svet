@@ -70,6 +70,7 @@ Měřítko hry neznamená centimetrovou přesnost podkladů.
 [Panoramax](https://docs.panoramax.fr/federated-catalog/) umožňuje hledat snímky v okolí.
 [Průzkum](../assets/planeta/fotopruskum.js) vybírá z nejvýše 48 záznamů až sedm
 snímků z povolených serverů s uvedenou použitelnou licencí, autorem, směrem a úhlem záběru.
+Na výkonnějších zařízeních může při pobytu v místě přibýt jeden sousední výřez katalogu a nejvýše čtyři další pohledy.
 Uživateli zobrazuje autora, licenci, rok a odkaz na metadata v panelu **Data**.
 Fotografie se do atlasu ani herní scény nevkládají. Zpracování probíhá ve workeru na zařízení.
 Odvozené údaje o průčelích a okolí zveřejňujeme jako otevřená data pod ODbL 1.0 v souladu
@@ -132,9 +133,16 @@ prohlížeče Save-Data vynecháváme fotky a GHSL. Načítání podkladů prob�
 | GHS-BUILT-H a GHS-POP | každá vrstva 1,599 MB | 1,9 s |
 | GLAD a WorldCover | 2,3 MB a 430 kB | 2,5 s |
 | Barevný kompozit | 680 kB | 3 s |
-| Panoramax | katalog 750 kB a až 7 snímků, každý nejvýše 145 kB u běžného pohledu a 625 kB u panoramatu | 3,8 s |
+| Panoramax při přistání | katalog 750 kB a až 7 snímků, každý SD do 625 kB, případný náhradní perspektivní náhled do 145 kB | 3,8 s |
+| Panoramax při doplnění na pozadí | katalog 750 kB a až 4 snímky SD do 950 kB, případný náhradní perspektivní náhled do 145 kB | 6,5 s |
 
 Další samostatné rozpočty a přípravu rejstříků popisují [podrobné vrstvy](planeta-podrobnosti.md).
+
+V dotykovém či úsporném režimu bereme u perspektivních záběrů pouze náhledy.
+Při požadavku prohlížeče na úsporu dat se celé pouliční měření vynechá.
+Po první fázi může na stejné stránce zůstat nejvýše dvanáct číselných rekonstrukcí
+po dobu třiceti minut. Při shodě středu výřezu se před použitím kontrolují půdorysy domů.
+Během pobytu se nemění poloha kmenů ani výška domů pod nohama hráče.
 
 Malé náhledy panoramat ukazují jen část ulice. Pro záběr se zorným úhlem 360°
 proto načítáme variantu SD a kontrolujeme poměr stran 2 : 1. Pokud překročí limit

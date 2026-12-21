@@ -1,17 +1,29 @@
 // Po sloučení fotografií ještě může přibýt nábřeží, upravený terén
 // nebo vybavení ulice. Teprve tady se potvrdí místo pro každý kmen.
-import { omez, uvnitr } from './prostor.js?v=baaf51ea';
-import { souhrnPorostu } from './fotovegetace.js?v=baaf51ea';
-import { podilPalem } from './skladba.js?v=baaf51ea';
-import { HRISTE } from './puda.js?v=baaf51ea';
+import { omez, uvnitr } from './prostor.js?v=d20a292a';
+import { souhrnPorostu } from './fotovegetace.js?v=d20a292a';
+import { podilPalem } from './skladba.js?v=d20a292a';
+import { HRISTE, SAD, LES } from './puda.js?v=d20a292a';
 
 const ctverec=(x,z)=>Math.round(x/2)*65536+Math.round(z/2);
 const podily=[.16,.33,.49,.63];
-function tvar(b,palmy) {
+const druhy={14:'ker',15:'palma',16:'smrk',17:'prales',18:'ovocny'};
+function tvar(b,palmy,profil,povrch,uziti) {
   if(b.druh!=='strom')return 14;
   let typ=0;
   const podil=b.od/b.vyska;
-  if(palmy>.36 && podil>.39 && b.vyska>=4.35 && b.polomer<.54*b.vyska)return 15;
+  const t=b.koruna3d;
+  // Jde o výběr růstového tvaru, ne určení botanického druhu.
+  // Slabé nebo zákrytem zkrácené pozorování necháme na původním odhadu.
+  if(uziti===SAD && b.vyska<7.8 && podil<.54)return 18;
+  if(palmy>.36 && podil>.39 && b.vyska>=4.35 && b.polomer<.54*b.vyska &&
+     !(t?.pokryti>.64 && t.vrsek<t.spodek-.14))return 15;
+  if(t?.pokryti>.52){
+    if(profil.stromy?.includes('smrk') && b.polomer/b.vyska<.31 && podil<.4 &&
+      t.spodek>t.vrsek+.08 && !b.prusvit)return 16;
+    if(profil.pas==='tropy' && b.vyska>8.5 && (uziti===LES || povrch===10 || povrch===95) &&
+      (profil.prales || t.hustota>.49))return 17;
+  }
   for(let i=1;i<podily.length;i++)if(Math.abs(podil-podily[i])<Math.abs(podil-podily[typ]))typ=i;
   return typ+10;
 }
@@ -35,7 +47,7 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
     const k=index(b.x,b.z);
     const palma=podilPalem(profil,data.pasBrehu?.d[k]??Infinity,typ(b.x,b.z),data.uziti?.[k],
       teren(b.x,b.z)+data.waterLevel,b.vyska);
-    const druh=tvar(b,palma),strom=druh!==14;
+    const druh=tvar(b,palma,profil,typ(b.x,b.z),data.uziti?.[k]),strom=druh!==14;
     const r=strom?omez(b.polomer*.14,.38,.76):.57;
     const n=b.delka?Math.ceil(b.delka/.82):1;
     const kusy=[];
@@ -48,12 +60,14 @@ export function rozmisteniZFotky(data,profil,{teren,strecha,uCesty,obsazeno,typ}
     // Neprotáhneme živý plot přes výjezd ani mezeru uzavřenou domem.
     if(kusy.length!==n)continue;
     const poradi=potvrzene.push(b)-1;
-    (profil.dalsiStromy??={})[druh]=druh===15?'palma':strom?'listnac':'ker';
+    (profil.dalsiStromy??={})[druh]=druhy[druh]||'listnac';
     const sirka=strom?omez(.82*b.polomer,1.65,4.2):.89;
     for(const [i,{x,z,h}] of kusy.entries()){
       const pole=dil(x,z);
-      const f=.23+.57*(.5+.5*Math.sin(5.1*x+1.79*z));
-      (pole.fotoStromy??=[]).push({x,z,h,druh,poradi,f,u:b.uhel??(i+f)*7});
+      const t=b.koruna3d;
+      const odhad=.23+.57*(.5+.5*Math.sin(5.1*x+1.79*z));
+      const f=t?.ton==null?odhad:omez(.28*odhad+.72*(.41+.72*t.ton),.17,.9);
+      (pole.fotoStromy??=[]).push({x,z,h,druh,poradi,f,u:b.uhel??t?.uhel??(i+f)*7});
       for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)if((dx*dx+dz*dz)*4<=(sirka+.65)**2)
         vysazeno.add(ctverec(x+dx*2,z+dz*2));
     }

@@ -1,8 +1,8 @@
 // Jediný atlas pro všechny druhy. Každý lístek a každý úkrojek palmového
 // listu se kreslí při sestavení krajiny. Nepotřebujeme obrázky ani síť.
 import * as T from '../vendor/three-187/three.module.js';
-import { druhStromu } from './skladba.js?v=baaf51ea';
-import { generator, povrch } from './prostor.js?v=baaf51ea';
+import { druhStromu } from './skladba.js?v=d20a292a';
+import { generator, povrch } from './prostor.js?v=d20a292a';
 
 const druhy = {
   // výška nasazení koruny, poloměr, svislý poloměr, odstíny listí
@@ -143,8 +143,33 @@ export function atlasListi() {
 // Kmeny i listy proto sdílejí indexovanou síť, materiál a stínový průchod.
 // Výška je normalizovaná na modelovou hodnotu 12 m a poloměr na
 // 4 m. Spodní větve plynule navážou na kmen pod skutečnou korunou.
+const nasazeni=[.16,.33,.49,.63,0,.54,.16,.34,.28];
+
+// U dopočítaných stromů na okraji měření se výběr druhu řídí také
+// sousedy. Na malé ploše s několika průsvitnými podzimními korunami
+// omezíme podíl smrků. Změnu provedeme před výpočtem stínů a kolizí.
+export function sousedniKoruny(les,oblast){
+  const info=oblast.snimky?.fotovegetace;
+  if(!(info?.jaro || info?.podzim))return;
+  const smrk=oblast.stromy.indexOf('smrk'),listnac=oblast.stromy.indexOf('listnac');
+  if(smrk<0 || listnac<0)return;
+  const mereni=info.objekty.filter(b=>b.prusvit && b.koruna3d?.pokryti>.48);
+  if(mereni.length<3)return;
+  for(let i=0;i<les.length;i+=7) {
+    if(les[i+5]!==smrk || Math.abs(les[i])>200 || Math.abs(les[i+2])>200)continue;
+    let podpora=0,n=0;
+    for(const b of mereni) {
+      const d=(b.x-les[i])**2+(b.z-les[i+2])**2;
+      if(d>22**2)continue;
+      podpora+=(1-d/22**2)*b.jistota;
+      n++;
+    }
+    if(n>=3 && podpora>1.18+les[i+6]*1.3)les[i+5]=listnac;
+  }
+}
+
 function upravFotokorunu(typ,body,uv) {
-  if(!(typ>=10 && typ<=15))return;
+  if(!(typ>=10 && typ<10+nasazeni.length))return;
   let od=Infinity,doY=-Infinity,r=0;
   for(let i=0;i<body.length;i+=3) {
     const j=i/3*2;
@@ -153,7 +178,7 @@ function upravFotokorunu(typ,body,uv) {
     r=Math.max(r,Math.hypot(body[i],body[i+2]));
   }
   if(!(r>0 && doY>od))return;
-  const ker=typ===14,vrch=ker?2:12,zac=ker?0:typ===15?.54*vrch:[.16,.33,.49,.63][typ-10]*vrch;
+  const ker=typ===14,vrch=ker?2:12,zac=nasazeni[typ-10]*vrch;
   for(let i=0;i<body.length;i+=3) {
     const y=body[i+1];
     body[i+1]=y<od && od>0 ? y*zac/od : Math.min(vrch,zac+(vrch-zac)*(y-od)/(doY-od));
@@ -165,10 +190,14 @@ function upravFotokorunu(typ,body,uv) {
 // Měníme pouze data instancí, pro které existují měření z odpovídající
 // části roku. Koruny v bezprostředním okolí dostanou slabší lokální odhad.
 export function prusvitKorun(geo,info,dil,indexy) {
-  if(!info || !geo.userData.opada)return;
-  let pole;
+  if(!info)return;
+  const prostor=dil.fotoStromy?.length && indexy.some(i=>info.objekty[dil.fotoStromy[i/7]]?.koruna3d);
+  if(!prostor && !geo.userData.opada)return;
+  const krok=prostor?4:3;
+  let pole,obal;
   for(const [j,i] of indexy.entries()){
     const b=info.objekty[dil.fotoStromy?.[i/7]];
+    const t=b?.koruna3d;
     const x=dil.les[i],z=dil.les[i+2];
     if(!b && (!(info.jaro||info.podzim)||Math.abs(x)>200||Math.abs(z)>200))continue;
     const vliv=k=>{
@@ -178,23 +207,32 @@ export function prusvitKorun(geo,info,dil,indexy) {
       for(const q of info.objekty)if(q.prusvit?.[k])vzd=Math.min(vzd,Math.hypot(q.x-x,q.z-z));
       return info[k]*Math.max(0,Math.min(.91,(88-vzd)/55));
     };
-    const jaro=vliv('jaro'),podzim=vliv('podzim');
-    if(!(jaro||podzim))continue;
+    const opada=geo.userData.opada && b?.druh!=='ker' && b?.druh!=='plot';
+    const jaro=opada?vliv('jaro'):0,podzim=opada?vliv('podzim'):0;
+    if(!(jaro||podzim||t))continue;
     if(!pole){
-      pole=new Float32Array(indexy.length*3);
-      for(let n=0;n<pole.length;n+=3)pole[n]=1;
+      pole=new Float32Array(indexy.length*krok);
+      for(let n=0;n<pole.length;n+=krok)pole[n]=Number(geo.userData.opada);
     }
-    pole[3*j+1]=jaro;pole[3*j+2]=podzim;
+    pole[krok*j+1]=jaro;pole[krok*j+2]=podzim;
+    if(t){
+      obal??=new Float32Array(indexy.length*4);
+      pole[krok*j+3]=geo.userData.nasazeni;
+      obal[4*j]=t.spodek;obal[4*j+1]=t.vrsek;
+      obal[4*j+2]=Math.min(.6,t.prusvit*.74+(1-t.hustota)*.36)*t.pokryti*(b.prusvit?.44:1);
+      obal[4*j+3]=b.od/b.vyska;
+    }
   }
   if(!pole)return;
   const kopie=geo.clone();
-  kopie.setAttribute('opada',new T.InstancedBufferAttribute(pole,3));
+  kopie.setAttribute('opada',new T.InstancedBufferAttribute(pole,krok));
+  if(obal)kopie.setAttribute('obal',new T.InstancedBufferAttribute(obal,4));
   return kopie;
 }
 
 export function strom(druhyTyp, detail, oblast) {
   const druh = druhStromu(oblast,Number(druhyTyp));
-  const sLianami=druhyTyp===6, krovi=druhyTyp===5 || druhyTyp===14;
+  const sLianami=druhyTyp===6 || druhyTyp===17, krovi=druhyTyp===5 || druhyTyp===14;
   const alej=druhyTyp===8 || druhyTyp>=10 && druhyTyp<=13;
   const ridke=alej && oblast.snimky?.fotovegetace?.objekty.some(b=>b.prusvit);
   const sad=druh==='ovocny';
@@ -464,6 +502,7 @@ export function strom(druhyTyp, detail, oblast) {
   upravFotokorunu(druhyTyp,body,uv);
   const geo = new T.BufferGeometry();
   geo.userData.opada=['ovocny','listnac','briza','ker'].includes(druh);
+  geo.userData.nasazeni=nasazeni[druhyTyp-10]||0;
   for (const [jmeno, data, n] of [['position',body,3],['color',odstiny,3],['normal',normaly,3],['uv',uv,2]]) {
     geo.setAttribute(jmeno,new T.Float32BufferAttribute(data,n));
   }
@@ -510,11 +549,16 @@ export function podStromy(data) {
       for (let i=0; i<les.length; i+=7) {
         if (les[i+5] === 2 || les[i+5] === 7) continue;
         const id=fotoStromy?.[i/7];
-        const x = les[i], z = les[i+2], r = id!=null ? data.oblast.snimky.fotovegetace.objekty[id].polomer :
-          polomer[les[i+5]]*les[i+3];
+        const strom=id!=null && data.oblast.snimky.fotovegetace.objekty[id];
+        const x = les[i], z = les[i+2], r = strom ? strom.polomer : polomer[les[i+5]]*les[i+3];
+        const t=strom?.koruna3d;
+        const natahni=t && (t.protazeni>1.015 || Math.hypot(t.posunX,t.posunZ)>.035);
+        const c=natahni?Math.cos(t.uhel):1,s=natahni?Math.sin(t.uhel):0;
+        const q=natahni?t.protazeni:1;
         const k = body.length/3;
         for (let b=-1; b<=1; b++) for (let a=-1; a<=1; a++) {
-          const u = x+a*r, v = z+b*r;
+          const u=x+r*(c*a/q+s*b*q)+(natahni?t.posunX:0);
+          const v=z+r*(c*b*q-s*a/q)+(natahni?t.posunZ:0);
           body.push(u,teren(u,v)+.055,v);
           uv.push(a,b);
         }

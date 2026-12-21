@@ -1,7 +1,7 @@
 // Jediný výběr typu domu pro půdorys, střechu, výzdobu i vzdálené průčelí.
 // Prvních šest hodnot odpovídá původním materiálům. Číslo není údaj z mapy.
-import { omez } from './prostor.js?v=baaf51ea';
-import { zed, trida } from './ucel.js?v=baaf51ea';
+import { omez } from './prostor.js?v=d20a292a';
+import { zed, trida } from './ucel.js?v=d20a292a';
 
 export const typ = Object.freeze({
   omitka:0, sklo:1, cihla:2, drevo:3, hala:4, chram:5, mestsky:6, bytovy:7,
@@ -156,13 +156,7 @@ export function upravPruceli(p,obrys) {
   if (Object.keys(vysledek).length) return {...vysledek,presne:p.presne===true && !p.okoli};
 }
 
-export function vlastnostiPruceli(d,b,arch,c) {
-  d.arch=arch;
-  if (arch>0 && arch<=5) d.povrch=arch;
-  // Rytmus na sousedním průčelí není důvodem pro okna v nosném pilíři.
-  const pruceli=d.zed ? undefined : upravPruceli(b.pruceli,b.p);
-  if (pruceli) d.pruceli=pruceli;
-  if (holy.has(b.typ)) d.hospodarska=true;
+export function obnovSteny(d,b) {
   // Sál nemá bytové moduly. Lze na něm samostatně vykreslit jen
   // skutečně pozorované řady bez domýšlení dalších pater.
   if(d.zed===zed.sal && !d.podchod && !d.clanek && b.fotosteny?.length)d.fotosteny=b.fotosteny;
@@ -183,6 +177,17 @@ export function vlastnostiPruceli(d,b,arch,c) {
       d.fotoPatra=d.patra=b.fotoPatra;
     }
   }
+}
+
+export function vlastnostiPruceli(d,b,arch,c) {
+  d.arch=arch;
+  if (arch>0 && arch<=5) d.povrch=arch;
+  // Rytmus na sousedním průčelí není důvodem pro okna v nosném pilíři.
+  const pruceli=d.zed ? undefined : upravPruceli(b.pruceli,b.p);
+  if (pruceli) d.pruceli=pruceli;
+  if (holy.has(b.typ)) d.hospodarska=true;
+  obnovSteny(d,b);
+  if (d.zed || d.podchod || d.kamen || d.sklenik || d.hospodarska || d.vyska<2.8) return;
   const druh=trida(b);
   const sluzba=sluzby.has(druh) || arch===typ.obchod;
   const klid=rodinne.has(druh) || arch===typ.hala || arch===typ.chram || arch===typ.drevo ||

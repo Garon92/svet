@@ -1,7 +1,7 @@
 // Nezávislé na vykreslovači. Srovnáváme přímky ze snímku s geometrií mapy.
 // Metry v osách x východ, z jih. Směr v radiánech od severu po směru hodin.
-import { vyrovnej } from './foto-povrch.js?v=baaf51ea';
-import { povrch, uvnitr } from './prostor.js?v=baaf51ea';
+import { vyrovnej } from './foto-povrch.js?v=d20a292a';
+import { povrch, uvnitr } from './prostor.js?v=d20a292a';
 
 const pi=Math.PI, rad=pi/180, w=512,h=320;
 const mez=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -676,6 +676,15 @@ function zvol(m) {
     const j=.49+.43*tilt.podil;
     sila=sila?Math.min(j+.09,sila):j;
     const detail=vyrovnej({...k,sklon:p,otoceni:r},k.detail);
+    if(k.hd){
+      // Vysoké rozlišení sdílí zorné pole i úhlový počátek s náhledem.
+      // Nepřepisujeme zdrojové pole, další průchod musí začít ze stejné kamery.
+      const {sirka,vyska,pixely}=k.hd;
+      if(Number.isInteger(sirka) && Number.isInteger(vyska) && sirka>=w && vyska>=h &&
+         sirka<=4096 && vyska<=4096 && pixely?.length===sirka*vyska*4)
+        k.hd={sirka,vyska,pixely:vyrovnej({...k,sirka,vyska,sklon:p,otoceni:r},pixely)};
+      else delete k.hd;
+    }
     const pixely=new Uint8ClampedArray(128*80*4);
     for(let y=0;y<80;y++)for(let x=0;x<128;x++){
       const i=((y*4+1)*w+x*4+1)*4;
@@ -699,7 +708,7 @@ export function kalibruj(data,fotky,profil) {
   const zabery=[],zpracovane=new Set();
   for(const k of fotky) {
     k.kalibrace=null;
-    if(zabery.length>=9 || k.detail?.length!==4*w*h || k.sirka!==w || k.vyska!==h ||
+    if(zabery.length>=(data?.podrobneFoto?24:9) || k.detail?.length!==4*w*h || k.sirka!==w || k.vyska!==h ||
        ![k.x,k.z,k.smer,k.zaber,k.pomer,k.odchylka].every(Number.isFinite) ||
        k.pomer<.32 || k.pomer>2.4 || k.zaber<=0 || k.zaber>2*pi+.001 || k.odchylka<0)continue;
     const id=k.udaje?.id||k;
@@ -724,7 +733,7 @@ export function kalibruj(data,fotky,profil) {
     if(od<3.6 || od>25 || (a.k.zaber>6)!==(b.k.zaber>6))continue;
     blizke.push({a,b,od});
   }
-  for(const {a,b} of blizke.sort((a,b)=>a.od-b.od).slice(0,12)) {
+  for(const {a,b} of blizke.sort((a,b)=>a.od-b.od).slice(0,data?.podrobneFoto?36:12)) {
     const body=pary(a,b);
     if(body.length<3)continue;
     porovnej(a,b,body);

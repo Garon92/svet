@@ -1,8 +1,8 @@
-import { N, prameny, osvetli } from './horizont.js?v=baaf51ea';
-import { povetrnost, jemnyRelief } from './materialy.js?v=baaf51ea';
-import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=baaf51ea';
-import { texturaTerenu } from './podlozi.js?v=baaf51ea';
-import { fasada } from './fasada.js?v=baaf51ea';
+import { N, prameny, osvetli } from './horizont.js?v=d20a292a';
+import { povetrnost, jemnyRelief } from './materialy.js?v=d20a292a';
+import { skeny, povrchSkenu, normalySkenu } from './skeny.js?v=d20a292a';
+import { texturaTerenu } from './podlozi.js?v=d20a292a';
+import { fasada } from './fasada.js?v=d20a292a';
 import * as T from '../vendor/three-187/three.module.js';
 
 const sum = `
@@ -181,6 +181,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
     shader.uniforms.sucho = { value: oblast.pas === 'sucho' ? 1 : 0 };
     shader.uniforms.posun = { value: new T.Vector2(...(oblast.posun || [0, 0])) };
     shader.uniforms.noc = noc;
+    shader.uniforms.tonUlice = { value:new T.Vector4(...(oblast.snimky?.barevnost || [0,0,0,0])) };
     shader.uniforms.snih = { value: oblast?.snihNadHladinou ?? 4800 };
     shader.uniforms.evropa = { value: ['stred','sever'].includes(oblast?.region) };
     shader.uniforms.okenice = { value: ['monzun', 'stredomori', 'atlantik'].includes(oblast?.region) };
@@ -196,6 +197,7 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       `);
     shader.fragmentShader = `varying vec3 misto; varying vec2 patro, kryt;
       uniform float noc;
+      uniform vec4 tonUlice;
       uniform float snih;
       uniform sampler2D zrno, mapaZahrad;
       uniform highp sampler2DArray skenyPovrchu;
@@ -211,6 +213,19 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
       float mapaLesku=0.;
       ${domy ? fasada : zem}
       ${povrchSkenu}
+      // Plynulý přechod k původním materiálům mimo dosah kamer.
+      // Změna se týká odrazivosti před osvětlením, bez vlivu na světla,
+      // oblohu, mlhu, déšť a sníh přidané až v dalších krocích.
+      if(tonUlice.z+tonUlice.w>.001){
+        float vaha=(1.-smoothstep(42.,116.,length(misto.xz-tonUlice.xy)))*(1.-noc);
+        vec3 c=diffuseColor.rgb;
+        float l=dot(c,vec3(.243,.689,.068));
+        float nedejZelen=1.-smoothstep(.01,.08,c.g-max(c.r,c.b));
+        float bezNateru=1.-smoothstep(.07,.31,abs(c.r-c.b));
+        float stin=smoothstep(.04,.44,l)-.54;
+        c=mix(c,vec3(l),vaha*tonUlice.w*bezNateru*nedejZelen);
+        diffuseColor.rgb=c*(1.+vaha*tonUlice.z*stin*1.57);
+      }
       ${povetrnost}
     `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n ${jemnyRelief}
  ${normalySkenu}`)
@@ -220,4 +235,4 @@ export function materialPovrchu(domy, oblast, noc = { value:0 }, osvetleni) {
   return mat;
 }
 
-export { strom } from './vegetace.js?v=baaf51ea';
+export { strom } from './vegetace.js?v=d20a292a';

@@ -68,3 +68,61 @@ export function vyberKamery(kandidati,limit=7){
   }
   return vybrane.map(i=>a[i]);
 }
+
+// Zorné pole ukončíme na první zdi. Před ní zaznamenáme i buňky
+// zeleně a volného prostoru, kde se mohou protínat paprsky k porostu.
+function pokryti(k,zdi){
+  const cil=new Map(), n=Math.ceil(16*k.zaber);
+  for(let i=0;i<n;i++){
+    const u=k.smer+((i+.5)/n-.5)*k.zaber,dx=Math.sin(u),dz=-Math.cos(u);
+    let stena,d=56,sklon;
+    for(const s of zdi){
+      if(k.x<s.x0 || k.x>s.x1 || k.z<s.z0 || k.z>s.z1)continue;
+      const det=dx*s.dz-dz*s.dx;
+      if(Math.abs(det)<.01)continue;
+      const x=s.x-k.x,z=s.z-k.z;
+      const t=(x*s.dz-z*s.dx)/det,m=(x*dz-z*dx)/det;
+      if(t<1||t>=d||m<0||m>1)continue;
+      d=t;stena=s;sklon=Math.abs(det)/s.l;
+    }
+    if(stena && d>4 && sklon>.32)cil.set(stena,(cil.get(stena)||0)+sklon*20/(12+d));
+    for(let t=7;t<d-1;t+=8){
+      const x=Math.round((k.x+dx*t)/8),z=Math.round((k.z+dz*t)/8);
+      if(Math.abs(x)<17&&Math.abs(z)<17)cil.set(x*256+z,.34);
+    }
+  }
+  return cil;
+}
+
+export function doplnKamery(zaklad,kandidati,domy,pocet){
+  const zdi=[];
+  for(const {p} of domy){
+    if(!p?.some(([x,z])=>Math.abs(x)<195&&Math.abs(z)<195))continue;
+    for(let i=0;i<p.length;i++){
+      const [x,z]=p[i],[u,v]=p[(i+1)%p.length],dx=u-x,dz=v-z,l=Math.hypot(dx,dz);
+      if(l>.35)zdi.push({x,z,dx,dz,l,x0:Math.min(x,u)-56,x1:Math.max(x,u)+56,z0:Math.min(z,v)-56,z1:Math.max(z,v)+56});
+    }
+  }
+  const obsazeno=new Map(),vybrane=[...zaklad],vysledek=[];
+  const pridej=a=>{for(const t of a.keys())obsazeno.set(t,(obsazeno.get(t)||0)+1)};
+  for(const k of vybrane)pridej(pokryti(k,zdi));
+  const zasoba=vyberKamery(kandidati.filter(a=>vzd(a)<158),48).map(k=>[k,pokryti(k,zdi)]);
+  while(vysledek.length<pocet){
+    let vit,nej=0;
+    for(const [k,a] of zasoba){
+      if(vybrane.some(b=>k.udaje.id===b.udaje.id || Math.hypot(k.x-b.x,k.z-b.z)<3.6 &&
+         (k.zaber>6 || b.zaber>6 || Math.cos(k.smer-b.smer)>.78)))continue;
+      let suma=0;
+      for(const [t,h] of a){
+        const n=obsazeno.get(t)||0;
+        suma+=h*(!n?1:n===1?2.3:n===2?1.5:.22);
+      }
+      const prekryti=Math.max(0,...vybrane.map(b=>prekryv(k,b)));
+      const s=suma*(.54+prekryti)/(55+vzd(k))/(1+.04*k.odchylka);
+      if(s>nej){nej=s;vit=[k,a]}
+    }
+    if(!vit)break;
+    vybrane.push(vit[0]);vysledek.push(vit[0]);pridej(vit[1]);
+  }
+  return vysledek;
+}

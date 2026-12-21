@@ -1,7 +1,7 @@
 // Počítáme místní intenzitu činnosti z mapy, nikoli počet skutečných lidí.
 // Sto metrů je dost pro jednu stranu bloku, mírné vyhlazení přidá i okolní ulice.
-import { pokryv, povrchCesty } from './meritko.js?v=baaf51ea';
-import { generator, omez } from './prostor.js?v=baaf51ea';
+import { pokryv, povrchCesty } from './meritko.js?v=d20a292a';
+import { generator, omez } from './prostor.js?v=d20a292a';
 
 export function ruch(data) {
   const N = 32, D = 100;

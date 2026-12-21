@@ -1,6 +1,6 @@
-import { popisDomu } from './podklady.js?v=baaf51ea';
+import { popisDomu } from './podklady.js?v=d20a292a';
 import * as T from '../vendor/three-187/three.module.js';
-import { vBudove, zMapy } from './prostor.js?v=baaf51ea';
+import { vBudove, zMapy } from './prostor.js?v=d20a292a';
 
 export const vypravy = [
   { id: 'rio', nazev: 'Praia Vermelha', stat: 'BRA', vlajka: '🇧🇷', popis: 'Rio de Janeiro · Brazílie', origin: [-43.16425, -22.955], smer: 60,
@@ -173,8 +173,13 @@ export function rozpoznej(scena, kamera, x, y, data, misto) {
       const stena=dum.fotosteny.find(q=>q.hrana===hrana);
       if(stena){
         const n=stena.zdroje.length;
-        const co=stena.osy.length?'polohu oken':stena.plna?'stěnu bez viditelných oken':'barvu zdi';
+        let co=stena.osy.length?'polohu oken':stena.plna?'stěnu bez viditelných oken':'barvu zdi';
+        if(stena.kresba)co+=' a strukturu povrchu';
+        const prvky=stena.prvky?.filter(p=>p.jistota>=.51).map(p=>p.typ);
+        const prvek=prvky?.includes('balkon')?'balkon':prvky?.includes('dvere')?'vchod':
+          prvky?.includes('vyloha')?'výloha':prvky?.includes('prujezd')?'průjezd':'';
         popisSteny=' Hra porovnala '+n+(n<5?' snímky':' snímků')+' této stěny a odhadla '+co+'.'+
+          (prvek?' Na snímcích je možná i '+prvek+'.':'')+
           (stena.jistota<.54?' Shoda mezi snímky je slabší.':'');
       }
     }

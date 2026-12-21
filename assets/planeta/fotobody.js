@@ -1,67 +1,78 @@
-// Řídká rekonstrukce detailů. Vstupy jsou vyrovnané kamery a místní výšky.
+// Rekonstrukce detailů. Vstupy jsou vyrovnané kamery a místní výšky.
 // Popisy malých výřezů, pixely ani stopy bodů se z workeru neodesílají.
-import { omez, povrch } from './prostor.js?v=baaf51ea';
-import { prekryv } from './fotopary.js?v=baaf51ea';
+import { omez, povrch } from './prostor.js?v=d20a292a';
+import { opakovany, zeleny } from './foto-textura.js?v=d20a292a';
+import { prekryv } from './fotopary.js?v=d20a292a';
+import { vyrovnejSvazek } from './foto-svazek.js?v=d20a292a';
+import { hustsi } from './foto-hloubka.js?v=d20a292a';
+import { paprsek, protni, doKamery, chybaBodu, zpresniBod } from './foto-paprsek.js?v=d20a292a';
+export { paprsek, protni, doKamery, zpresniBod };
 
-const pi=Math.PI;
-export function paprsek(k,u,v,teren){
-  const pano=k.zaber>6, f=2*Math.tan(k.zaber/2);
-  const a=pano ? (u-.5)*2*pi : Math.atan((u-.5)*f);
-  const sklon=pano ? Math.tan((.5-v)*pi) : (.5-v)*f*k.pomer*Math.cos(a);
-  const oko=k.oko??(pano?2.25:1.65);
-  return {x:k.x,z:k.z,y:teren+oko,dx:Math.sin(k.smer+a),dz:-Math.cos(k.smer+a),sklon};
+function silaRohu(jas,o,w,krok){
+  let a=0,b=0,c=0;
+  for(let j=-2;j<=2;j+=krok)for(let i=-2;i<=2;i+=krok){
+    const p=o+j*w+i,r=jas[p+1]-jas[p-1],s=jas[p+w]-jas[p-w];
+    a+=r*r;b+=s*s;c+=r*s;
+  }
+  if(a<1600||b<1600)return 0;
+  return a+b-Math.sqrt((a-b)**2+4*c*c);
 }
 
-export function protni(a,b){
-  // Úhel průsečíku a délka obou paprsků omezí nestabilní hloubky.
-  const det=a.dx*b.dz-a.dz*b.dx;
-  if(Math.abs(det)<.129 || a.dx*b.dx+a.dz*b.dz<.35)return;
-  const x=b.x-a.x,z=b.z-a.z;
-  const t=(x*b.dz-z*b.dx)/det,s=(x*a.dz-z*a.dx)/det;
-  if(!(t>2 && t<70 && s>2 && s<70) || t>2.5*s || s>2.5*t)return;
-  const y=a.y+t*a.sklon,h=b.y+s*b.sklon,chyba=Math.abs(y-h);
-  if(!(chyba<.43+.024*Math.min(t,s)))return;
-  return {x:a.x+a.dx*t,z:a.z+a.dz*t,y:(y+h)/2,chyba,sinus:Math.abs(det),t,s};
+// Z hrubé mřížky přejdeme na skutečné lokální maximum včetně
+// podpixelové polohy. Jediný pixel může u vzdálené zdi znamenat metr.
+function zpresniRoh(p,jas,w){
+  let v=0,dx=0,dy=0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+    const s=silaRohu(jas,p.o+j*w+i,w,1);
+    if(s>v){v=s;dx=i;dy=j}
+  }
+  p.o+=dx+dy*w;
+  function posun(k){
+    const a=silaRohu(jas,p.o-k,w,1),b=silaRohu(jas,p.o+k,w,1);
+    const q=2*v-a-b;
+    return q>0?omez((b-a)*.5/q,-.5,.5):0;
+  }
+  p.x+=dx+posun(1);p.y+=dy+posun(w);
 }
 
 // Lokální maxima menšího vlastního čísla matice gradientů. Rozložíme
 // je po snímku, aby jedna mříž nebo koruna nespotřebovala celý rozpočet.
-function body(k,teren){
-  const {sirka:w,vyska:h,detail}=k;
+function body(k,teren,podrobne,hd){
+  const {sirka:w,vyska:h}=hd||k,detail=hd?hd.pixely:k.detail;
   const jas=new Uint8Array(w*h);
   for(let i=0,q=0;i<jas.length;i++,q+=4)
     jas[i]=(detail[q]*2+detail[q+1]*5+detail[q+2])>>3;
   const mriz=new Map();
-  const pano=k.zaber>6;
-  for(let y=pano?Math.ceil(h*.205):10;y<(pano?h*.705:h-10);y+=2){
-    for(let x=10;x<w-10;x+=2){
+  const pano=k.zaber>6,policko=(podrobne?9:12)*w/k.sirka;
+  const krok=Math.max(2,Math.round(w/(podrobne?700:510)));
+  const omezeni=hd?(podrobne?510:238):(podrobne?620:360);
+  for(let y=pano?Math.ceil(h*.205):10;y<(pano?h*.705:h-10);y+=krok){
+    for(let x=10;x<w-10;x+=krok){
       const o=y*w+x;
       if(!detail[(o-8*w-8)*4+3]||!detail[(o+8*w+8)*4+3]||
         !detail[(o-8*w+8)*4+3]||!detail[(o+8*w-8)*4+3])continue;
-      let a=0,b=0,c=0;
-      for(let j=-2;j<=2;j+=2)for(let i=-2;i<=2;i+=2){
-        const p=o+j*w+i,r=jas[p+1]-jas[p-1],s=jas[p+w]-jas[p-w];
-        a+=r*r;b+=s*s;c+=r*s;
-      }
-      if(a<1600||b<1600)continue;
-      const sila=a+b-Math.sqrt((a-b)**2+4*c*c);
+      const sila=silaRohu(jas,o,w,2);
       if(sila<3400)continue;
-      const id=(x>>4)+128*(y>>4);
+      const id=Math.floor(x/policko)+w*Math.floor(y/policko);
       if(sila>(mriz.get(id)?.sila||0))mriz.set(id,{x,y,o,sila});
     }
   }
-  const vystup=[];
+  const vystup=[],vybrane=new Set();
   for(const p of [...mriz.values()].sort((a,b)=>b.sila-a.sila)){
-    if(vystup.length>=196)break;
+    if(vystup.length>=omezeni)break;
+    zpresniRoh(p,jas,w);
+    if(vybrane.has(p.o) || opakovany(jas,p.o,w))continue;
+    vybrane.add(p.o);
     // Směr a síla gradientů v devíti hladce se prolínajících oblastech.
     // Malá změna měřítka nebo posun o pixel nemá skokově vyměnit popis.
-    const popis=new Float32Array(36);
+    const popis=new Float32Array(36),svetlo=new Float32Array(25);
     let zelen=0;
     for(let v=-7;v<=7;v++)for(let u=-7;u<=7;u++){
       const i=p.o+v*w+u,q=i*4;
+      svetlo[Math.floor((u+7)/3)+5*Math.floor((v+7)/3)]+=jas[i];
       const a=jas[i+1]-jas[i-1],b=jas[i+w]-jas[i-w];
       const tx=1+u*.2,ty=1+v*.2;
-      if(detail[q+1]>detail[q]+5 && detail[q+1]>detail[q+2]+9)zelen++;
+      if(zeleny(detail[q],detail[q+1],detail[q+2]))zelen++;
       for(let y=Math.max(0,Math.floor(ty));y<=Math.min(2,Math.floor(ty)+1);y++)
         for(let x=Math.max(0,Math.floor(tx));x<=Math.min(2,Math.floor(tx)+1);x++){
           const vaha=(1-Math.abs(ty-y))*(1-Math.abs(tx-x));
@@ -75,10 +86,26 @@ function body(k,teren){
     if(norma<64000)continue;
     norma=1/Math.sqrt(norma);
     for(let i=0;i<36;i++)popis[i]*=norma;
+    let prumer=0;
+    for(let i=0;i<25;i++)prumer+=svetlo[i]/25;
+    norma=0;
+    for(let i=0;i<25;i++){svetlo[i]-=prumer;norma+=svetlo[i]**2}
+    if(norma<2000)continue;
+    norma=1/Math.sqrt(norma);
+    for(let i=0;i<25;i++)svetlo[i]*=norma;
     const u=(p.x+.5)/w,v=(p.y+.5)/h;
-    vystup.push({paprsek:paprsek(k,u,v,teren),popis,zelen:zelen>56,u,v});
+    vystup.push({paprsek:paprsek(k,u,v,teren),popis,svetlo,zelen:zelen>56,u,v});
   }
   return vystup;
+}
+
+function porovnej(a,b){
+  let g=0;
+  for(let n=0;n<36;n++)g+=a.popis[n]*b.popis[n];
+  if(g<.7)return 0;
+  let j=0;
+  for(let n=0;n<25;n++)j+=a.svetlo[n]*b.svetlo[n];
+  return .88*g+.12*j;
 }
 
 function pary(A,B){
@@ -93,14 +120,13 @@ function pary(A,B){
     for(let j=0;j<B.length;j++){
       const b=B[j],pb=b.paprsek;
       if(Math.abs(pa.sklon-pb.sklon)>.52 || !protni(pa,pb))continue;
-      let s=0;
-      for(let n=0;n<36;n++)s+=a.popis[n]*b.popis[n];
+      const s=porovnej(a,b);
       if(s>.66){zapis(leva[i],s,j);zapis(prava[j],s,i)}
     }
   }
   const navrhy=[];
   for(const [i,m] of leva.entries()){
-    if(m.prvni<.91)continue;
+    if(m.prvni<.886)continue;
     const j=m.protikus,p=prava[j];
     if(p.protikus!==i || 1-m.prvni>.66*(1-Math.max(p.druhy,m.druhy)))continue;
     const a=A[i],b=B[j],bod=protni(a.paprsek,b.paprsek);
@@ -109,43 +135,21 @@ function pary(A,B){
   return navrhy;
 }
 
-// Zpětný průmět do nezávislé kamery. Vzdálenost uvádíme v pixelech
-// místního rastru, v panoramatu po kratší straně přes poledník.
-export function doKamery(k,x,y,z){
-  const dx=x-k.x,dz=z-k.z,d=Math.hypot(dx,dz),pano=k.zaber>6;
-  if(d<1.6 || d>80)return;
-  const a=Math.atan2(dx,-dz)-k.smer;
-  const smer=a-2*pi*Math.round(a/(2*pi)),f=2*Math.tan(k.zaber/2);
-  if(!pano && Math.abs(smer)>.5*k.zaber)return;
-  const u=pano?.5+smer/(2*pi):.5+Math.tan(smer)/f;
-  const v=pano?.5-Math.atan2(y,d)/pi:.5-y/(d*Math.cos(smer)*f*k.pomer);
-  if(v>.95||v<.05)return;
-  return {u,v,d};
-}
-
-function chybaBodu(p,k,b){
-  const q=doKamery(k,p.x,p.y-b.paprsek.y,p.z);
-  if(!q)return;
-  let dx=q.u-b.u;
-  if(k.zaber>6)dx-=Math.round(dx);
-  return [dx*k.sirka,(q.v-b.v)*k.vyska];
-}
-
 function potvrzeni(p,m,a,b,pamet){
   const dalsi=[];
   for(const [k,list] of pamet){
     if(k===a || k===b || !list.length)continue;
+    if(Math.hypot(k.x-a.x,k.z-a.z)<2.8 || Math.hypot(k.x-b.x,k.z-b.z)<2.8 ||
+        dalsi.some(([v])=>Math.hypot(k.x-v.x,k.z-v.z)<2.8))continue;
     const q=doKamery(k,p.x,p.y-list[0].paprsek.y,p.z);
     if(!q)continue;
-    let nej=.89,zapas;
+    let nej=.86,zapas;
     for(const bod of list){
       let dx=Math.abs(bod.u-q.u);
       if(k.zaber>6)dx=Math.min(dx,1-dx);
       const e=(dx*k.sirka)**2+((bod.v-q.v)*k.vyska)**2;
       if(e>49)continue;
-      let s=0;
-      for(let n=0;n<36;n++)s+=bod.popis[n]*(m.a.popis[n]+m.b.popis[n])*.5;
-      s-=e*.0011;
+      const s=.5*(porovnej(bod,m.a)+porovnej(bod,m.b))-e*.0011;
       if(s>nej){nej=s;zapas=bod}
     }
     if(zapas)dalsi.push([k,zapas]);
@@ -153,67 +157,47 @@ function potvrzeni(p,m,a,b,pamet){
   return dalsi;
 }
 
-// Počáteční průsečík dvou paprsků minimalizuje vzdálenost v metrech.
-// Následuje lokální minimalizace chyby v pixelech všech pozorování.
-// Robustní váha omezuje odlehlou shodu, zvlášť u opakujících se oken.
-export function zpresniBod(p,poz){
-  const chyba=v=>poz.map(([k,b])=>chybaBodu(v,k,b));
-  const cena=e=>e.reduce((s,q)=>{
-    if(!q)return Infinity;
-    const d=Math.hypot(...q);
-    return s+(d<2?d*d:4*d-4);
-  },0);
-  let e=chyba(p),c=cena(e);
-  if(!Number.isFinite(c))return;
-  const puvodni=c;
-  for(let i=0;i<5 && c>.001;i++){
-    const j=['x','y','z'].map(o=>chyba({...p,[o]:p[o]+.004}));
-    if(j.some(q=>q.some(x=>!x)))break;
-    // Normální rovnice se slabým tlumením, 3 neznámé.
-    const m=[[.06,0,0,0],[0,.06,0,0],[0,0,.06,0]];
-    for(let n=0;n<e.length;n++){
-      const vaha=Math.min(1,2/Math.hypot(...e[n]));
-      for(let r=0;r<2;r++){
-        const d=j.map(q=>(q[n][r]-e[n][r])*250);
-        for(let l=0;l<3;l++){
-          m[l][3]-=vaha*d[l]*e[n][r];
-          for(let t=0;t<3;t++)m[l][t]+=vaha*d[l]*d[t];
-        }
-      }
-    }
-    for(let l=0;l<3;l++)for(let r=0;r<3;r++)if(r!==l){
-      const f=m[r][l]/m[l][l];
-      for(let t=l;t<4;t++)m[r][t]-=f*m[l][t];
-    }
-    const [x,y,z]=m.map((r,l)=>r[3]/r[l]);
-    if(Math.hypot(x,y,z)>2.5)break;
-    const nove={x:p.x+x,y:p.y+y,z:p.z+z},qe=chyba(nove),qc=cena(qe);
-    if(!(qc<c))break;
-    p=nove;e=qe;c=qc;
-  }
-  return {x:p.x,y:p.y,z:p.z,odchylky:e.map(v=>Math.hypot(...v)),cena:c,puvodni};
-}
-
-export function spojBody(data,fotky,profil){
-  if(!data.heights || !data.step || !data.size || fotky.length<2)return [];
-  const zem=povrch(data);
+// Samostatné volání umožňuje zkontrolovat finální polohy kamer bez
+// opakovaného výpočtu hloubek. Vrácená měření zůstávají uvnitř workeru.
+export function srovnejKamery(data,fotky,profil){
+  if(!(data?.size>=2 && data.step>0 && data.heights?.length===data.size**2) || fotky.length<2)return;
+  const zem=povrch(data),podrobne=data.podrobneFoto===true;
   const mozne=[...new Map(fotky.filter(k=>k.detail?.length===4*k.sirka*k.vyska && k.udaje?.id)
-    .map(k=>[k.udaje.id,k])).values()];
+    .map(k=>[k.udaje.id,k])).values()]
+    .sort((a,b)=>a.udaje.id<b.udaje.id?-1:a.udaje.id>b.udaje.id?1:0);
   const dvojice=[];
   for(let i=0;i<mozne.length;i++)for(let j=i+1;j<mozne.length;j++){
     const a=mozne[i],b=mozne[j],shoda=prekryv(a,b);
     if(shoda>.065)dvojice.push({a,b,shoda});
   }
-  const pamet=new Map(),stopy=new Map(),vystup=[];
-  function ziskej(k){
-    if(!pamet.has(k))pamet.set(k,body(k,zem(k.x,k.z)));
-    return pamet.get(k);
+  const pamet=new Map(),jemne=new Map(),stopy=new Set(),mereni=[];
+  function priprav(k){
+    if(pamet.has(k))return;
+    const h=zem(k.x,k.z),hd=k.hd;
+    pamet.set(k,body(k,h,podrobne));
+    if(hd?.sirka>=k.sirka*1.5 && hd.vyska>=k.vyska*1.5 &&
+       hd.sirka<=4096 && hd.vyska<=4096 && hd.pixely?.length===4*hd.sirka*hd.vyska)
+      jemne.set(k,body(k,h,podrobne,hd));
   }
-  const volba=dvojice.sort((a,b)=>b.shoda-a.shoda).slice(0,20);
-  for(const {a,b} of volba){ziskej(a);ziskej(b)}
-  for(const {a,b} of volba){
-    const navrhy=pary(ziskej(a),ziskej(b));
+  // Každé kameře ponecháme nejsilnějšího partnera, i když se většina
+  // dobrých dvojic potkává jen na jednom konci ulice.
+  dvojice.sort((a,b)=>b.shoda-a.shoda);
+  const videne=new Set(),nutne=new Set();
+  for(const d of dvojice){
+    if(!videne.has(d.a)||!videne.has(d.b))nutne.add(d);
+    videne.add(d.a);videne.add(d.b);
+  }
+  const limit=podrobne?64:21;
+  let zbyva=Math.max(0,limit-nutne.size);
+  const volba=dvojice.filter(d=>nutne.has(d) || zbyva-- > 0).slice(0,limit);
+  for(const {a,b} of volba){priprav(a);priprav(b)}
+  // Srovnáváme výřezy na příslušné úrovni pyramidy. Tentýž obrazový
+  // roh z náhledu a detailu může v jedné kameře podpořit jen jednu stopu.
+  for(const vrstva of [jemne,pamet])for(const {a,b} of volba){
+    if(!vrstva.has(a) || !vrstva.has(b))continue;
+    const navrhy=pary(vrstva.get(a),vrstva.get(b));
     for(const n of navrhy){
+      if(stopy.has(n.a)||stopy.has(n.b))continue;
       const {x,z,y,chyba,sinus,t,s}=n.bod;
       const vyska=y-zem(x,z);
       if(!(vyska>.15 && vyska<68))continue;
@@ -223,12 +207,11 @@ export function spojBody(data,fotky,profil){
         (m.a.u-n.a.u)**2+(m.a.v-n.a.v)**2<.041 &&
         (m.a.u-n.a.u-m.b.u+n.b.u)**2+(m.a.v-n.a.v-m.b.v+n.b.v)**2<.003 &&
         Math.hypot(m.bod.x-x,m.bod.z-z)<Math.min(11,t*.48));
-      const dalsi=potvrzeni(n.bod,n,a,b,pamet);
-      if(!opora && !dalsi.length && (n.s<.975 || chyba>.4 || sinus<.2))continue;
       // Opětovné párování nesmí stejný bod se dvěma různými okny
       // započítat jako nezávislé potvrzení. Ve stopě je jedno měření na kameru.
-      if(stopy.has(n.a)||stopy.has(n.b))continue;
-      let poz=[[a,n.a],[b,n.b],...dalsi.filter(([,v])=>!stopy.has(v))];
+      const dalsi=potvrzeni(n.bod,n,a,b,vrstva).filter(([,v])=>!stopy.has(v));
+      if(!opora && !dalsi.length && (n.s<.975 || chyba>.4 || sinus<.2))continue;
+      let poz=[[a,n.a],[b,n.b],...dalsi];
       let q=zpresniBod(n.bod,poz);
       if(!q)continue;
       if(q.odchylky.some(d=>d>4.5)){
@@ -238,7 +221,7 @@ export function spojBody(data,fotky,profil){
       if(!q || q.odchylky.some(d=>d>4.5) || Math.hypot(x-q.x,z-q.z)>.65+.07*Math.min(t,s))continue;
       const h=q.y-zem(q.x,q.z);
       if(!(h>.15 && h<68))continue;
-      const nejistota=(a.odchylka+b.odchylka)*.5;
+      const nejistota=((a.odchylka??3)+(b.odchylka??3))*.5;
       const odchylka=Math.sqrt(q.odchylky.reduce((a,b)=>a+b*b,0)/poz.length);
       const jistota=omez(.38+(n.s-.88)*2.1+sinus*.18+(opora?.14:0)-
         chyba*.18-nejistota*.018+Math.min(a.kalibrace?.jistota||0,b.kalibrace?.jistota||0)*.09,.12,.87);
@@ -246,14 +229,47 @@ export function spojBody(data,fotky,profil){
       const bod={x:q.x,z:q.z,y:h,chyba,odchylka,pred:Math.sqrt(pred),jistota:poz.length>=3?
         Math.min(.94,jistota+.14-.034*odchylka):Math.min(.49,jistota),
         zelen:n.a.zelen&&n.b.zelen,zdroje:poz.map(([k])=>k.udaje.id).sort()};
-      for(const [,v] of poz)stopy.set(v,bod);
-      vystup.push(bod);
+      for(const [k,v] of poz){
+        stopy.add(v);
+        if(vrstva===jemne)for(const o of pamet.get(k))
+          if(((o.u-v.u)*k.sirka)**2+((o.v-v.v)*k.vyska)**2<12)stopy.add(o);
+      }
+      mereni.push({bod:q,poz,detail:bod});
     }
   }
-  const body3d=vystup.sort((a,b)=>b.jistota-a.jistota).slice(0,512);
-  const vice=body3d.filter(p=>p.zdroje.length>2);
+  const svazek=vyrovnejSvazek(mereni,zem,profil);
+  return {svazek,mereni,zem,podrobne,volba,pamet};
+}
+
+export function spojBody(data,fotky,profil){
+  const reseni=srovnejKamery(data,fotky,profil);
+  if(!reseni)return [];
+  const {svazek,mereni,zem,podrobne,volba,pamet}=reseni;
+  const platne=[];
+  for(const t of mereni){
+    if(svazek.kamery){
+      // Po změně poloh znovu zaměříme i kontrolní body, včetně ověření
+      // úhlu a souhlasu výšek prvních dvou paprsků.
+      const p=protni(t.poz[0][1].paprsek,t.poz[1][1].paprsek);
+      if(!p)continue;
+      const q=zpresniBod(p,t.poz);
+      if(!q || q.odchylky.some(d=>d>4.5) || Math.hypot(p.x-q.x,p.z-q.z)>.65+.07*Math.min(p.t,p.s))continue;
+      const h=q.y-zem(q.x,q.z);
+      if(!(h>.15 && h<68))continue;
+      const odchylka=Math.sqrt(q.odchylky.reduce((a,b)=>a+b*b,0)/t.poz.length);
+      t.bod=q;
+      Object.assign(t.detail,{x:q.x,z:q.z,y:h,odchylka,chyba:p.chyba});
+    }
+    platne.push(t);
+  }
+  const rohy=platne.map(t=>t.detail).sort((a,b)=>b.jistota-a.jistota).slice(0,podrobne?1800:512);
+  const vice=rohy.filter(p=>p.zdroje.length>2);
   const prumer=k=>vice.length?Math.round(1000*vice.reduce((s,p)=>s+p[k],0)/vice.length)/1000:null;
-  profil.snimky.stereo={dvojice:Math.min(dvojice.length,20),body:body3d.length,
-    potvrzene:vice.length,pred:prumer('pred'),po:prumer('odchylka')};
-  return body3d;
+  const {body:hloubky,statistika:hustota}=hustsi(platne,volba,zem,podrobne,pamet);
+  // Chybu průmětu měříme jen na pozorovaných rozích. Zpětný nesoulad
+  // plošných shod má jiný význam a jeho přičtení by průměr zkreslilo.
+  (profil.snimky??={}).stereo={dvojice:volba.length,body:rohy.length+hloubky.length,
+    rohy:rohy.length,rohyPotvrzene:vice.length,potvrzene:vice.length+hustota.potvrzene,
+    pred:prumer('pred'),po:prumer('odchylka'),svazek,hustota};
+  return rohy.concat(hloubky);
 }

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { detaily } from './planeta_detail.mjs';
 import assert from 'node:assert/strict';
 import { zmer as zmerKamery } from './mereni_planeta_fotokalibrace.mjs';
 import { zmerDomy } from './mereni_planeta_fotodomy.mjs';
@@ -21,6 +22,9 @@ for(const {key,id,kontrola} of vzorek){
   const a=vstupy(dir,key,cile),data=vyrez(json('mapy',key+'.json'));
   assert.ok(a.kontrola===id);
   assert.deepEqual(data.origin,a.origin);
+  data.podrobneFoto=process.env.PLANETA_HLOUBKA==='1';
+  if(data.podrobneFoto || process.env.PLANETA_HD==='1')
+    detaily(dir,key,a.vstupy,cile,data.podrobneFoto?2048:1024);
   const prvni=kamera(json('sady',key,'meta.json').prvky[0],a.origin);
   assert.equal(prvni.udaje.id,id);
   const soubor=join(dir,'sady',key,id+'.jpg');
@@ -38,6 +42,8 @@ for(const kontrola of [false,true]){
   const suma=f=>m.reduce((s,v)=>s+(f(v)||0),0);
   const prumer=(s,n)=>n?+(s/n).toFixed(4):null;
   const pocet=suma(v=>v.kalibrace.pruhu),body=suma(v=>v.stereo?.potvrzene);
+  const rohy=v=>v.stereo?.rohyPotvrzene??v.stereo?.potvrzene;
+  const rohyPotvrzene=suma(rohy);
   const kontrast=suma(v=>v.domy.viditelnych),srovnani=suma(v=>v.domy.srovnatelnych);
   const vypis={
     kontrola,mist:m.length,snimky:suma(v=>v.kalibrace.celkem),kalibrovano:suma(v=>v.kalibrace.upraveno),
@@ -49,8 +55,9 @@ for(const kontrola of [false,true]){
     vysky:suma(v=>v.vysky),overitelnych:kontrast,tmavsich:suma(v=>v.domy.tmavsich),
     kontrast:prumer(suma(v=>v.domy.kontrast),kontrast),srovnani,
     kontrastPred:prumer(suma(v=>v.domy.pred),srovnani),kontrastPo:prumer(suma(v=>v.domy.po),srovnani),
-    body,chybaPred:prumer(suma(v=>v.stereo?.pred*v.stereo?.potvrzene),body),
-    chybaPo:prumer(suma(v=>v.stereo?.po*v.stereo?.potvrzene),body)
+    body,rohyPotvrzene,hloubky:suma(v=>v.stereo?.hustota?.potvrzene),
+    chybaPred:prumer(suma(v=>v.stereo?.pred*rohy(v)),rohyPotvrzene),
+    chybaPo:prumer(suma(v=>v.stereo?.po*rohy(v)),rohyPotvrzene)
   };
   console.log(JSON.stringify(vypis));
 }

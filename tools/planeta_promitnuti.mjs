@@ -57,13 +57,19 @@ export function obrysy(o,q,data){
       if(s===d.silueta){
         for(let i=0;i<16;i++){
           const t=L*(i+.5)/16;
-          if(over(x+a*t,z+b*t,pata+s.h))pridej('obrys',s,[bod(i*L/16,s.h),bod((i+1)*L/16,s.h)]);
+          const hrana=t=>s.h-(s.strecha||0)*Math.abs(t/8-1);
+          if(over(x+a*t,z+b*t,pata+hrana(i+.5)))pridej('obrys',s,[bod(i*L/16,hrana(i)),bod((i+1)*L/16,hrana(i+1))]);
         }
         continue;
       }
-      for(const r of s.rady)for(const t of r.osy){
+      for(const p of s.prvky||[]){
+        const {x:t,sirka:w,y,vyska:h}=p;
+        if(!over(x+a*t,z+b*t,pata+y+h/2))continue;
+        pridej(p.typ,{...s,jistota:p.jistota},[bod(t-w/2,y),bod(t+w/2,y),bod(t+w/2,y+h),bod(t-w/2,y+h)]);
+      }
+      for(const r of s.rady)for(const [i,t] of r.osy.entries()){
         if(!over(x+a*t,z+b*t,pata+r.y))continue;
-        const u=.5*s.roztec*s.sirka,v=.5*r.vyska;
+        const u=.5*(r.sirky?.[i]??s.roztec*s.sirka),v=.5*r.vyska;
         pridej('okno',s,[bod(t-u,r.y-v),bod(t+u,r.y-v),bod(t+u,r.y+v),bod(t-u,r.y+v)]);
       }
     }
@@ -77,8 +83,11 @@ export function obrysy(o,q,data){
     const stred=teren(x,z)+.5*(a.vyska+a.od),v=.5*(a.vyska-a.od);
     if(r<3 || r>50 || !over(x,z,stred))continue;
     const body=Array.from({length:28},(_,i)=>{
-      const u=i*Math.PI/14,c=Math.cos(u)*polomer/r;
-      return kamera(x+c*dz,stred+v*Math.sin(u),z-c*dx);
+      const u=i*Math.PI/14,t=a.koruna3d;
+      const k=t?.protazeni||1,alfa=(t?.uhel||0)-Math.atan2(-dx,dz);
+      const skala=t?Math.hypot(k*Math.cos(alfa),Math.sin(alfa)/k):1;
+      const c=Math.cos(u)*polomer*skala/r*(t?(Math.sin(u)>0?t.vrsek:t.spodek):1);
+      return kamera(x+c*dz+(t?.posunX||0),stred+v*Math.sin(u),z-c*dx+(t?.posunZ||0));
     });
     pridej(a.druh,a,body);
   }

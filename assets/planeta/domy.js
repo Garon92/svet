@@ -1,17 +1,17 @@
-import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=baaf51ea';
-import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=baaf51ea';
-import { prizemi } from './parter.js?v=baaf51ea';
-import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=baaf51ea';
-import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=baaf51ea';
+import { osazeni, osazeniSteny, typ } from './ctvrt.js?v=d20a292a';
+import { ulice, celoDomu, stena, vyplneSalu } from './pruceli.js?v=d20a292a';
+import { prizemi, prvkySteny } from './parter.js?v=d20a292a';
+import { druhStrechy, izolace, vikyr, otvorLucerny } from './krytina.js?v=d20a292a';
+import { sitStrechy, rohy, vyplneStitu } from './strechy.js?v=d20a292a';
 // Zdi, střechy a vybavení se vkládají do jediné sdílené sítě dlaždice.
 import { ShapeUtils, Vector2 } from '../vendor/three-187/three.core.js';
-import { bodySedla, svahySedla } from './prostor.js?v=baaf51ea';
-import { zed } from './ucel.js?v=baaf51ea';
-import { rozvrzeniSteny, celaStena } from './zdivo.js?v=baaf51ea';
-import { stavPodloubi } from './podloubi.js?v=baaf51ea';
-import { vykresliNastavby } from './vybaveni-strech.js?v=baaf51ea';
-import { klenba, rezyZdi } from './klenba.js?v=baaf51ea';
-import { stenaProdejny } from './obchodni-dum.js?v=baaf51ea';
+import { bodySedla, svahySedla } from './prostor.js?v=d20a292a';
+import { zed } from './ucel.js?v=d20a292a';
+import { rozvrzeniSteny, celaStena } from './zdivo.js?v=d20a292a';
+import { stavPodloubi } from './podloubi.js?v=d20a292a';
+import { vykresliNastavby } from './vybaveni-strech.js?v=d20a292a';
+import { klenba, rezyZdi } from './klenba.js?v=d20a292a';
+import { stenaProdejny } from './obchodni-dum.js?v=d20a292a';
 
 // Značka barvy v mapě bývá plně sytý vzorník. Na velké ploše zdiva
 // stáhneme jen jeho extrémy. V modelu domu zůstává původní hodnota.
@@ -153,6 +153,7 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       }
       const osy=f.dvur ? zakladni : osazeniSteny(d,f.i,zakladni,zFotky);
       const snimek=!f.dvur && d.fotosteny?.find(v=>v.hrana===f.i);
+      if(snimek?.kresba)f.kresba=snimek.kresba;
       const odstin=snimek?.omitka!=null?barva(stavebniBarva(snimek.omitka)):c;
       if(snimek?.prizemi) f.sokl=barva(stavebniBarva(snimek.prizemi.odstin));
       if(snimek && d.zed===zed.sal && !d.podchod && vyplneSalu(d,f,snimek,bod,odstin)){
@@ -164,6 +165,8 @@ export function postavDomy(domy, cesty, profil, detail, bod, barva, teren, okoli
       if (f.kod || f.min>d.min) celaStena(d,f,odstin,bod,barva,detail && rozpocet);
       if (f.kod) return false;
       const vstup=f.hlavni && f.min===d.min ? (vchod?.i===f.i ? vchod : vedlejsi.find(q=>q.i===f.i)) : null;
+      if(detail && snimek?.prvky && !d.pruchod && !d.zed && f.min===d.min)
+        prvkySteny(d,f,snimek.prvky,bod,barva,teren,okoli,rozpocet,vstup);
       if(f.obchod) f.obchod=!!f.prodej;
       if(otevrene && !f.dvur && f.min===d.min){
         // Přízemí dlouhého bloku pokračuje na obou stranách průchodu.

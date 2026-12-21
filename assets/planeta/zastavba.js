@@ -1,10 +1,10 @@
-import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=baaf51ea';
+import { typ, architektura, vlastnostiPruceli, ctvrt, secti, statistika, sklonStrechy } from './ctvrt.js?v=d20a292a';
 // Nezávislé na vykreslovači. Každý půdorys nese původ výšky až k průzkumu.
-import { meze, omez, generator } from './prostor.js?v=baaf51ea';
-import { lzeZastresit } from './domy.js?v=baaf51ea';
-import { zed, rozlis, odhadPrvku } from './ucel.js?v=baaf51ea';
-import { sikmyPrurez } from './strechy.js?v=baaf51ea';
-import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=baaf51ea';
+import { meze, omez, generator } from './prostor.js?v=d20a292a';
+import { lzeZastresit } from './domy.js?v=d20a292a';
+import { zed, rozlis, odhadPrvku } from './ucel.js?v=d20a292a';
+import { sikmyPrurez } from './strechy.js?v=d20a292a';
+import { porovnani, vedlejsi, mezOdhadu } from './podobne-domy.js?v=d20a292a';
 
 const nazvy = { white:0xf2eee6, black:0x282728, brown:0x945d3d, gray:0x999994, grey:0x999994,
   darkgray:0x626568, red:0xb04e3e, yellow:0xe6c16c, beige:0xe6d7bd, bisque:0xffe4c4,
@@ -232,6 +232,8 @@ function krajeTerenu(b,teren,krok,rohy) {
 // U pultové střechy je prvním okrajem nejnižší hrana. Azimut ukazuje
 // směr spádu. Chybí-li u dílčího přesahu, míří ven ze společného tělesa.
 function osaStrechy(b,delka,sirka,celek,x,z) {
+  if(b.silueta?.strecha && !b.orientaceStrechy && !Number.isFinite(b.smerStrechy))
+    return (b.silueta.hrana+1)%2;
   const napric=b.orientaceStrechy==='across';
   const bezna=(delka>=sirka)!==napric ? 0 : 1;
   const pult=b.tvar==='skillion', azimut=b.smerStrechy;

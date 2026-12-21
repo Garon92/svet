@@ -1,11 +1,12 @@
 // Po dosavadním základním přiřazení snímků ověřujeme jednotlivé hrany.
 // Žádné fotografie ani pracovní rastry neputují do modelu.
-import { omez } from './prostor.js?v=baaf51ea';
-import { krok, jas, pohledyDomu, spolecnePlochy } from './foto-rovina.js?v=baaf51ea';
-import { rozlisOkna, overRozvrh } from './foto-shoda.js?v=baaf51ea';
-import { lzeOdhadnout } from './fotovyska.js?v=baaf51ea';
-import { jeSal } from './ucel.js?v=baaf51ea';
-import { konecSalu, horniPas } from './foto-rimsa.js?v=baaf51ea';
+import { omez } from './prostor.js?v=d20a292a';
+import { krok, jas, pohledyDomu, spolecnePlochy } from './foto-rovina.js?v=d20a292a';
+import { rozlisOkna, overRozvrh } from './foto-shoda.js?v=d20a292a';
+import { lzeOdhadnout } from './fotovyska.js?v=d20a292a';
+import { jeSal } from './ucel.js?v=d20a292a';
+import { konecSalu, horniPas } from './foto-rimsa.js?v=d20a292a';
+import { detailSteny } from './foto-detail.js?v=d20a292a';
 
 const cm=x=>Math.round(x*100)/100;
 function median(a){
@@ -138,7 +139,7 @@ function rytmus(okna){
   const vzdalenosti=sloupceOken.slice(1).map((x,i)=>x-sloupceOken[i]).filter(t=>t<=5.4);
   if(!vzdalenosti.length)return;
   const opravena=median(vzdalenosti);
-  return {osy:sloupceOken,roztec:cm(opravena),sirka:cm(omez(sirka*roztec/opravena,.21,.87)),vyska:cm(omez(vyska/(opakovani||3.2),.24,.82)),
+  return {osy:sloupceOken,svetle:pouzite[0].svetle||undefined,roztec:cm(opravena),sirka:cm(omez(sirka*roztec/opravena,.21,.87)),vyska:cm(omez(vyska/(opakovani||3.2),.24,.82)),
     rady:potvrzene,krok:opakovani,sklo:sklo.length>=9?barva(sklo):undefined};
 }
 
@@ -192,6 +193,44 @@ function spojPozorovani(pole){
     a.jistota=cm(Math.min(.94,a.jistota+.038));
   }
   return a;
+}
+
+// Jednotlivý pár někdy zachytí jen dvě okna mezi korunami stromů.
+// Před sestavením řad spojíme i tyto dílčí nálezy. Dvě společná okna
+// musí určit stejný posun, jedna tmavá skvrna registraci neurčuje.
+function doplnRady(data,pary){
+  if(pary.length<2)return;
+  const serazene=pary.slice().sort((a,b)=>b.p.cena-a.p.cena);
+  let nej;
+  for(const a of serazene.slice(0,4)){
+    const okna=[...a.okna],id=new Set([a.q.a.a.k.udaje.id,a.q.b.a.k.udaje.id]);
+    for(const b of serazene){
+      if(a===b || a.okna[0].svetle!==b.okna[0].svetle)continue;
+      const dvojice=[];
+      for(const o of a.okna){
+        const q=b.okna.find(v=>Math.abs(v.x-o.x)<.45 && Math.abs(v.y-o.y)<.49 &&
+          Math.abs(v.w-o.w)<.52 && Math.abs(v.h-o.h)<.61);
+        if(q)dvojice.push([o.x-q.x,o.y-q.y]);
+      }
+      if(dvojice.length<2)continue;
+      const dx=median(dvojice.map(t=>t[0])),dy=median(dvojice.map(t=>t[1]));
+      if(dvojice.filter(([x,y])=>Math.abs(x-dx)<.19 && Math.abs(y-dy)<.24).length<2)continue;
+      const n=okna.length;
+      for(const o of b.okna){
+        const x=o.x+dx,y=o.y+dy;
+        if(o.sila<21 || x<o.w*.5 || x>a.q.s.L-o.w*.5 || y<o.h*.5 ||
+          okna.some(t=>Math.abs(x-t.x)<Math.max(.94,(o.w+t.w)*.46) && Math.abs(y-t.y)<1.9))continue;
+        okna.push({...o,x,y});
+      }
+      if(okna.length>n){id.add(b.q.a.a.k.udaje.id);id.add(b.q.b.a.k.udaje.id)}
+    }
+    if(id.size<3 || okna.length<4)continue;
+    const v=stena(data,{...a,okna});
+    if(!v?.osy.length)continue;
+    v.zdroje=[...id].sort();v.jistota=cm(Math.min(.94,v.jistota+.026));
+    if(!nej || v.rady.reduce((n,r)=>n+r.pocet,0)>nej.rady.reduce((n,r)=>n+r.pocet,0))nej=v;
+  }
+  return nej;
 }
 
 function stena(data,v){
@@ -250,14 +289,24 @@ function patra(b,v){
 }
 
 export function souhrnDomu(domy){
-  const m={domy:0,steny:0,osy:0,rady:0,plne:0,patra:0,prizemi:0,omitky:0,jistota:0,zdroje:0};
+  const m={domy:0,steny:0,osy:0,rady:0,plne:0,patra:0,prizemi:0,omitky:0,jistota:0,zdroje:0,
+    pole:0,textury:0,dvere:0,vylohy:0,balkony:0,prujezdy:0,strechy:0};
   const id=new Set();
   for(const b of domy){
+    if(b.silueta?.strecha)m.strechy++;
     if(!b.fotosteny?.length)continue;
     m.domy++;
     if(b.fotoPatra)m.patra++;
     for(const a of b.fotosteny){
       m.steny++;m.osy+=a.osy.length;m.rady+=a.rady.length;
+      m.pole+=a.rady.reduce((n,r)=>n+r.osy.length,0);
+      if(a.kresba)m.textury++;
+      for(const p of a.prvky||[]){
+        if(p.typ==='balkon')m.balkony++;
+        if(p.typ==='vyloha')m.vylohy++;
+        if(p.typ==='dvere')m.dvere++;
+        if(p.typ==='prujezd')m.prujezdy++;
+      }
       m.plne+=Number(!!a.plna);m.omitky+=Number(a.omitka!=null);m.prizemi+=Number(!!a.prizemi);
       m.jistota+=a.jistota;
       for(const q of a.zdroje)id.add(q);
@@ -270,17 +319,29 @@ export function souhrnDomu(domy){
 
 export function fotodomy(data,fotky,profil,steny) {
   if(!(fotky?.length>=2) || !data.buildings?.length)return;
-  const vysledky=new Map();
-  const plochy=spolecnePlochy(steny??pohledyDomu(data,fotky));
+  const vysledky=new Map(),registrace=new Map(),dilci=new Map();
+  const plochy=spolecnePlochy(steny??pohledyDomu(data,fotky),data.podrobneFoto);
   let prace=0;
   for(const q of plochy){
-    if((prace+=q.n*q.m)>256000)break;
+    if((prace+=q.n*q.m)>(data.podrobneFoto?960000:286000))break;
     const v=rozlisOkna(q);
     if(!v)continue;
+    if(!registrace.has(q.s))registrace.set(q.s,[]);
+    registrace.get(q.s).push({q,p:v.p});
+    if(q.a.a.detail && q.b.a.detail && v.okna?.length>=2 && v.p.cena>.3){
+      if(!dilci.has(q.s))dilci.set(q.s,[]);
+      dilci.get(q.s).push(v);
+    }
     const a=stena(data,v);
     if(!a)continue;
     if(!vysledky.has(q.s))vysledky.set(q.s,[]);
     vysledky.get(q.s).push(a);
+  }
+  for(const [s,pary] of dilci){
+    const navrh=doplnRady(data,pary);
+    if(!navrh)continue;
+    if(!vysledky.has(s))vysledky.set(s,[]);
+    vysledky.get(s).push(navrh);
   }
   const info=profil.snimky??={};
   const upravy=new Map(),id=new Set(),rimsy=new Map();
@@ -288,6 +349,7 @@ export function fotodomy(data,fotky,profil,steny) {
     if(!upravy.has(s.b))upravy.set(s.b,[]);
     const v=spojPozorovani(pole);
     overRozvrh(s,v);
+    detailSteny(data,s,v,registrace.get(s));
     if(jeSal(s.b) && lzeOdhadnout(s.b)){
       const r=konecSalu(s,v);
       if(r && r.jistota>(rimsy.get(s.b)?.r.jistota??0))rimsy.set(s.b,{r,s,v});
@@ -311,7 +373,7 @@ export function fotodomy(data,fotky,profil,steny) {
       if(n && !b.fotoPatra)b.fotoPatra=n;
     }
   }
-  info.fotodomy=souhrnDomu(upravy.keys());
+  info.fotodomy=souhrnDomu(data.buildings);
   if(id.size){
     const seznam=new Map();
     for(const a of info.prameny||[])seznam.set(a.id,a);

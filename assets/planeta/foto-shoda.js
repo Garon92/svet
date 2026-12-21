@@ -1,8 +1,8 @@
 // Po zaměření kamery vůči mapě ještě zbývá malá chyba vzájemné
 // registrace snímků. Hledáme podobnost pouze na rovině jedné stěny.
 // Následující korekce nemění polohu kamer ani půdorys stavby.
-import { krok, narovnej, promitni, jas, vzorek } from './foto-rovina.js?v=baaf51ea';
-import { omez } from './prostor.js?v=baaf51ea';
+import { krok, narovnej, promitni, jas, vzorek } from './foto-rovina.js?v=d20a292a';
+import { omez } from './prostor.js?v=d20a292a';
 
 const stred=a=>a.sort((x,y)=>x-y)[a.length>>1];
 
@@ -21,13 +21,34 @@ function kontrast(v,n,m){
   return k;
 }
 
+// Lokální úprava expozice se používá jen pro vyhledání kandidátů.
+// Hodnotu barvy, ostění a přesnou polohu odečítáme z původních snímků.
+function vyrovnej(v,n,m){
+  const N=n+1,S=new Int32Array(N*(m+1)),C=new Int32Array(S.length),V=new Uint8Array(v.length);
+  for(let y=0;y<m;y++)for(let x=0,s=0,c=0;x<n;x++){
+    const b=v[x+y*n],i=x+1+(y+1)*N;
+    s+=b;c+=b?1:0;S[i]=s+S[i-N];C[i]=c+C[i-N];
+  }
+  for(let y=0;y<m;y++)for(let x=0;x<n;x++){
+    const i=x+y*n;
+    if(!v[i])continue;
+    const l=Math.max(0,x-8),r=Math.min(n,x+9);
+    const b=N*Math.max(0,y-7),t=N*Math.min(m,y+8);
+    const c=C[t+r]-C[b+r]-C[t+l]+C[b+l];
+    if(c<34)continue;
+    const a=(S[t+r]-S[b+r]-S[t+l]+S[b+l])/c;
+    V[i]=omez(127+(v[i]-a)*omez(173/(a+32),.86,2.1),16,239);
+  }
+  return V;
+}
+
 // Normalizovaná korelace nad maskou. Nejprve posun, dále měřítko
 // a zbytkové natočení. Při shodě rozhodne nejmenší změna proti mapě.
 function srovnej(q,A,B){
   const {n,m}=q,a=kontrast(A,n,m),b=kontrast(B,n,m);
   const x0=n*.5,y0=Math.min(34,m*.5);
   const prvek=Math.max(q.a.a.rozptyl,q.b.a.rozptyl);
-  const mez=Math.min(8,Math.ceil((.36+prvek*.33)/krok));
+  const mez=Math.min(q.podrobne?12:8,Math.ceil((.36+prvek*(q.podrobne?.48:.33))/krok));
   const body=[];
   const stride=n*m>3700?3:2;
   for(let j=4;j<m-1;j+=stride){
@@ -57,7 +78,13 @@ function srovnej(q,A,B){
     const cena=shoda*Math.min(1,.7+1.23*p/body.length)-.005*Math.abs(x)-.006*Math.abs(y)-.34*(Math.abs(k-1)+Math.abs(r));
     if(!nej || cena>nej.cena)nej={cena,shoda,p,x,y,k,r,x0,y0};
   }
-  for(let y=-4;y<=4;y+=2)for(let x=-mez;x<=mez;x+=2)zkus(x,y,1,0);
+  for(let y=-4;y<=4;y+=2)for(let x=-mez;x<=mez;x+=2){
+    zkus(x,y,1,0);
+    if(q.podrobne && Math.abs(x)%4<=1){
+      zkus(x,y,.924,0);
+      zkus(x,y,1.076,0);
+    }
+  }
   zkus(0,0,1,0);
   if(!nej || nej.cena<.08)return;
   for(const d of [1,.5]){
@@ -93,10 +120,10 @@ function velikost(q,p,A,B){
 // Obdélníkové okno s dvojicí ostění a parapetem nebo překladem.
 // Integrální součet jasu i platných vzorků dává cenu každého návrhu
 // v konstantním čase. Velikost okna nezávisí na vzdálenosti kamery.
-function rezy(v,n,m){
+function rezy(v,n,m,svetle=false){
   const k=n+1,S=new Int32Array(k*(m+1)),N=new Int32Array(S.length);
   for(let y=0;y<m;y++)for(let x=0,xs=0,xn=0;x<n;x++){
-    const a=v[x+y*n],i=x+1+k*(y+1);
+    const b=v[x+y*n],a=b&&svetle?256-b:b,i=x+1+k*(y+1);
     xs+=a;xn+=a?1:0;
     S[i]=xs+S[i-k];N[i]=xn+N[i-k];
   }
@@ -145,7 +172,7 @@ function rezy(v,n,m){
         if(t>s){x=a;y=b;w=u;h=v;s=t;}
       }
     }
-    if(s>31)otvory.push({x:x-.5*(1-w%2),y:y-.5*(1-h%2),w,h});
+    if(s>(svetle?38:31))otvory.push({x:x-.5*(1-w%2),y:y-.5*(1-h%2),w,h,svetle});
   }
   return otvory;
 }
@@ -163,32 +190,47 @@ function over(q,p,t,druhy){
     const c=vzorek(a.a.k,r.u,r.radek(((druhy?o.v:y)+.5)*krok));
     if(!c)continue;
     const i=u<-.5?1:u>.5?2:v<-.5?3:v>.5?4:0;
-    jasnost[i].push(jas(c));
+    jasnost[i].push(t.svetle?256-jas(c):jas(c));
     if(!i)sklo.push(c);
   }
   if(jasnost[0].length<6 || jasnost[1].length<2 || jasnost[2].length<2)return;
   const [m,l,r,b,h]=jasnost.map(stred);
   const bok=Math.min(l,r)-m,strop=Math.max(b||0,h||0)-m;
-  if(bok<12 || strop<8 || Math.min(b??m,h??m)<m-44)return;
+  const stin=a.a.detail && !t.svetle && m<107 && p.cena>.34;
+  if(bok<(stin?9:12) || strop<(stin?6:8) || Math.min(b??m,h??m)<m-44)return;
   return {sila:bok+.34*strop,sklo};
 }
 
 function najdi(q,p,v){
   const okna=[];
-  for(const o of rezy(v,q.n,q.m)){
+  const navrhy=rezy(v,q.n,q.m);
+  const detail=q.a.a.detail && q.b.a.detail;
+  if(detail){
+    const V=vyrovnej(v,q.n,q.m);
+    navrhy.push(...rezy(V,q.n,q.m));
+    if(p.cena>.34)navrhy.push(...rezy(V,q.n,q.m,true));
+  }
+  for(const o of navrhy){
     const a=over(q,p,o,false);
     if(!a)continue;
     const b=over(q,p,o,true);
     if(!b)continue;
     const sila=Math.min(a.sila,b.sila);
-    if(sila<19)continue;
+    if(sila<(o.svetle?27:detail&&p.cena>.34?14:19))continue;
     const r=prevod(q,p,o.x,o.y),x=q.od+(r.x+.5)*krok,y=(r.y+.5)*krok;
     const w=o.w*krok,h=o.h*krok;
     if(y<1.02 || x<w*.5+.18 || x>q.s.L-w*.5-.18 || y-h*.5<.01 || y+h*.5>q.m*krok-.32)continue;
     const chyba=krok*Math.hypot(r.u-o.x,r.v-o.y);
-    okna.push({x,y,w,h,sila,chyba,sklo:[...a.sklo,...b.sklo]});
+    const otvor={x,y,w,h,sila,chyba,svetle:o.svetle,sklo:[...a.sklo,...b.sklo]};
+    const i=okna.findIndex(t=>t.svetle===o.svetle &&
+      Math.abs(t.x-x)<(t.w+w)*.42 && Math.abs(t.y-y)<(t.h+h)*.43);
+    if(i===-1)okna.push(otvor);
+    else if(sila>okna[i].sila)okna[i]=otvor;
   }
-  return okna;
+  // Řada prosvětlených oken nebo stažených bílých žaluzií má
+  // opačný kontrast. Na jedné stěně nepokládáme za okna i sloupky.
+  const svetla=okna.filter(o=>o.svetle);
+  return svetla.length>=3 && svetla.length>okna.length*.6?svetla:okna.filter(o=>!o.svetle);
 }
 
 function plna(q,g){
@@ -248,7 +290,7 @@ export function overRozvrh(s,v){
       const kandidati=posuny.map(t=>{
         const l=pruh(x+t-.69*sirka),r=pruh(x+t+.69*sirka);
         const stred=(pruh(x+t-.19*sirka)+pruh(x+t+.19*sirka))*.5;
-        return omez(.33*(l+r)+.34*Math.min(l,r)-stred,-42,70);
+        return omez(v.svetle?stred-.33*(l+r)-.34*Math.max(l,r):.33*(l+r)+.34*Math.min(l,r)-stred,-42,70);
       });
       if(!kandidati.every(Number.isFinite))continue;
       for(let j=0;j<ceny.length;j++)ceny[j]+=kandidati[j];

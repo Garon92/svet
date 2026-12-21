@@ -15,7 +15,9 @@ function podklady({vrstvy:v,meta:m}){
   if(!m.vectorTiles || m.vectorTiles!==m.vectorLoaded)throw Error('Chybí část podrobné mapy');
   const sn=m.fototest||{},f=sn.fotodomy,p=m.vysazeno??sn.fotovegetace;
   return [m.vectorLoaded,v.domy,v.ulice,v.foto||0,v.fasady||0,!!v.druzice,sn.kalibrace?.upraveno||0,
-    sn.stereo?.potvrzene||0,f?.steny||0,f?.osy||0,f?.rady||0,sn.vysky||0,v.fotostromy??p?.stromy??0,(v.fotokere??p?.kere??0)+(v.fotoploty??p?.ploty??0)];
+    sn.stereo?.potvrzene||0,f?.steny||0,f?.osy||0,f?.rady||0,sn.vysky||0,v.fotostromy??p?.stromy??0,(v.fotokere??p?.kere??0)+(v.fotoploty??p?.ploty??0),
+    sn.detail?.pocet||0,f?.textury||0,f?.dvere||0,f?.balkony||0,f?.vylohy||0,f?.prujezdy||0,
+    p?.prostorove||0,p?.podrost||0];
 }
 mkdirSync(join(cil,'snimky'),{recursive:true});
 for(const k of json('vzorek')){
@@ -23,7 +25,8 @@ for(const k of json('vzorek')){
   if(!zaznamy.has(key))continue;
   if(!/^[a-z0-9_-]+$/.test(key))throw Error('Neplatný klíč');
   const soubor='fotometrie/'+key;
-  const rekonstrukce=existsSync(join(d,soubor+'.json'))?json(soubor):null;
+  const rekonstrukce=json(po+'/'+key).meta.rekonstrukce??
+    (existsSync(join(d,soubor+'.json'))?json(soubor):null);
   const mapa=rekonstrukce?json('mapy/'+key):null;
   const uhly=[];
   for(const u of [0,90,180,270]){

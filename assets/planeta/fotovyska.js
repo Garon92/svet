@@ -1,7 +1,7 @@
 // Odhad svislé vzdálenosti od paty zdi k horní siluetě.
 // Každá kamera hlasuje jednou. Pruh oblohy nemusí být modrý.
-import { pohledyDomu, promitni } from './foto-rovina.js?v=baaf51ea';
-import { povrch, omez } from './prostor.js?v=baaf51ea';
+import { pohledyDomu, promitni } from './foto-rovina.js?v=d20a292a';
+import { povrch, omez } from './prostor.js?v=d20a292a';
 
 const median=a=>a.sort((x,y)=>x-y)[a.length>>1];
 function obrys(k,x){
@@ -63,10 +63,50 @@ function pozoruj(q,zem,cache){
       vzorky.push({vyska,p,zaklad,hrana,t});
   }
   if(vzorky.length<7 || vzorky.length<navstivene.size*.38)return;
+  const stit=a.detail && odhadStitu(s,vzorky);
   const v=median(vzorky.map(o=>o.vyska));
   const dobre=vzorky.filter(o=>Math.abs(o.vyska-v)<.47+.059*v);
-  if(dobre.length<.69*vzorky.length || dobre.at(-1).t-dobre[0].t<2.8)return;
-  return {k,v,dobre,podil:dobre.length/navstivene.size,rozptyl:a.rozptyl};
+  if(!stit && (dobre.length<.69*vzorky.length || dobre.at(-1).t-dobre[0].t<2.8))return;
+  return {k,v,stit,dobre,podil:dobre.length/navstivene.size,rozptyl:a.rozptyl};
+}
+
+// Dva skloněné úseky se společným vrcholem nad středem obdélníkové
+// stěny. Komínům a části zakryté korunou omezíme váhu druhým průchodem.
+function odhadStitu(s,vzorky){
+  const {b,L}=s;
+  if(b.tvar || b.vyskaStrechy || b.orientaceStrechy || b.smerStrechy!=null || b.p.length!==4 || L>27 || vzorky.length<18 ||
+    vzorky[0].t>L*.21 || vzorky.at(-1).t<L*.79)return;
+  if(!b.p.every(([x,z],i)=>{
+    const [u,v]=b.p[(i+1)%4],[l,r]=b.p[(i+3)%4];
+    return Math.abs((x-u)*(x-l)+(z-v)*(z-r))<.32*Math.hypot(x-u,z-v)*Math.hypot(x-l,z-r);
+  }))return;
+  const a=vzorky.map(o=>({...o,u:Math.abs(2*o.t/L-1)}));
+  let c=a,h,d;
+  for(let i=0;i<2;i++){
+    const n=c.length;
+    if(n<a.length*.78 || c.filter(o=>o.u<.23).length<3 ||
+      c.filter(o=>o.t<L*.3).length<3 || c.filter(o=>o.t>L*.7).length<3)return;
+    let u=0,v=0,uu=0,uv=0;
+    for(const o of c){u+=o.u;v+=o.vyska;uu+=o.u*o.u;uv+=o.u*o.vyska}
+    d=(u*v-n*uv)/(n*uu-u*u);h=(v+d*u)/n;
+    c=a.filter(o=>Math.abs(o.vyska-h+d*o.u)<.21+.014*h);
+  }
+  if(!(d>=.93 && d<=7 && d<L*.65 && d>.083*L && d<h*.49 && h<32 && h-d>2.65))return;
+  const chyba=c.reduce((t,o)=>t+Math.abs(o.p.radek(h-d*o.u+o.zaklad)-o.hrana),0)/c.length;
+  if(chyba<3.2)return {h,d,chyba};
+}
+
+function spolecnyStit(m,s){
+  const stity=m.filter(a=>a.stit);
+  if(stity.length<2 || stity.length<=m.length/2)return;
+  const h=median(stity.map(a=>a.stit.h)),d=median(stity.map(a=>a.stit.d));
+  if(Math.round(10*d)*2>=Math.round(10*h))return;
+  const shoda=stity.filter(a=>Math.abs(a.stit.h-h)<.34+.076*h && Math.abs(a.stit.d-d)<.28+.17*d);
+  if(shoda.length<=m.length/2 || !shoda.some(a=>shoda.some(b=>
+    Math.hypot(a.k.x-b.k.x,a.k.z-b.k.z)>Math.max(4.5,a.rozptyl,b.rozptyl))))return;
+  const chyba=shoda.reduce((u,a)=>u+a.stit.chyba,0)/shoda.length;
+  return {h:Math.round(10*h)/10,strecha:Math.round(10*d)/10,hrana:s.hrana,chyba,
+    jistota:omez(.85-.045*chyba+.024*(shoda.length-2),.5,.91),zdroje:shoda.map(a=>a.k.udaje.id).sort()};
 }
 
 // Volba výšky s nejmenší odchylkou promítnutého obrysu od pozorované
@@ -77,10 +117,12 @@ function odchylka(o,h){
 export function navrhVysky(stena,zem,cache=new Map()){
   const m=stena.pohledy.map(q=>pozoruj(q,zem,cache)).filter(Boolean);
   if(m.length<2)return;
+  const stit=spolecnyStit(m,stena);
+  if(stit)return stit;
   let nej;
   for(const a of m){
-    if(a.v<3.1)continue;
-    const shoda=m.filter(b=>Math.abs(a.v-b.v)<=.48+.115*Math.min(a.v,b.v));
+    if(a.v<3.1 || a.stit)continue;
+    const shoda=m.filter(b=>!b.stit && Math.abs(a.v-b.v)<=.48+.115*Math.min(a.v,b.v));
     if(shoda.length<2 || shoda.length<=m.length/2)continue;
     const zakladna=Math.max(...shoda.map(b=>Math.hypot(a.k.x-b.k.x,a.k.z-b.k.z)));
     if(zakladna<Math.max(4.5,.75*median(shoda.map(o=>o.rozptyl))))continue;
@@ -116,6 +158,7 @@ export function fotovysky(data,fotky,profil,steny){
   const sn=profil.snimky,prameny=sn.prameny??=[];
   for(const [b,q] of nej){
     b.h=q.h;b.fotoVyska=true;b.silueta=q;
+    if(q.strecha){b.tvar='gabled';b.vyskaStrechy=q.strecha}
     for(const k of fotky)if(q.zdroje.includes(k.udaje.id)&&!prameny.some(p=>p.id===k.udaje.id))prameny.push(k.udaje);
   }
   sn.vysky=nej.size;
